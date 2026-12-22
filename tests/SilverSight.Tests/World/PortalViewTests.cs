@@ -97,6 +97,30 @@ public sealed class PortalViewTests
     }
 
     [Fact]
+    public void AShutDoor_HidesTheRoomBeyond_UnlessItHasAVisionPanel_AndYouLookThroughIt()
+    {
+        // Play-test, 23 Dec 2026: "glass in doors goes opaque when closed and trans when opening".
+        DoorDef plain = new(DoorKind.Slide, "door");
+        Level solid = TestLevels.TwoRooms(plain), panelled = TestLevels.TwoRooms(plain with { Window = true });
+        Vector3 eye = new(-2f, 1.6f, 3f);
+
+        // Standing in front of it at eye height: nothing through a plain door, the east room through a panel.
+        Assert.DoesNotContain("east", Seen(solid, new LevelState(solid), eye, East));
+        Assert.Contains("east", Seen(panelled, new LevelState(panelled), eye, East));
+
+        // The panel is at head height. Looking down at the foot of the door, it is out of the picture, and
+        // so is the room behind it.
+        PortalView view = new();
+        view.Flood(panelled, new LevelState(panelled), eye, panelled.FindRoom(eye), ViewProjection(eye, East, -1.1f));
+        Assert.DoesNotContain(panelled.RoomIndex("east"), view.Visible);
+
+        // What is seen through it is seen through a window no bigger than the panel.
+        view.Flood(panelled, new LevelState(panelled), eye, panelled.FindRoom(eye), ViewProjection(eye, East));
+        ScreenRect through = view.WindowOf(panelled.RoomIndex("east"));
+        Assert.True(through.MaxX - through.MinX < 0.5f && through.MaxY - through.MinY < 0.8f, through.ToString());
+    }
+
+    [Fact]
     public void CameraOutsideTheLevel_ShowsEverything()
     {
         Level level = TestLevels.TwoRooms();

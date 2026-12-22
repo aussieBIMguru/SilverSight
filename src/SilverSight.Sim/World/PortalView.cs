@@ -107,12 +107,17 @@ public sealed class PortalView
             foreach (int portalIndex in level.Rooms[roomIndex].Portals)
             {
                 Portal portal = level.Portals[portalIndex];
-                if (portal.Door >= 0 && state is not null && state.DoorOpen[portal.Door] <= 0f)
+                // A shut door hides what is behind it, unless it has a vision panel: then the room beyond
+                // shows through the panel and nowhere else. (Without this the panel was a hole onto nothing
+                // until the door began to open: Gavin, 23 Dec 2026.)
+                bool shut = portal.Door >= 0 && state is not null && state.DoorOpen[portal.Door] <= 0f;
+                bool panelOnly = shut && portal.Def.Door is { Window: true };
+                if (shut && !panelOnly)
                 {
                     continue;
                 }
 
-                ScreenRect through = PortalWindow(portal, eye, viewProjection).Intersect(window);
+                ScreenRect through = PortalWindow(portal, eye, viewProjection, panelOnly).Intersect(window);
                 if (through.IsEmpty)
                 {
                     continue;
@@ -149,21 +154,35 @@ public sealed class PortalView
         SeesSky |= level.Rooms[room].Def.OpenSky;
     }
 
-    /// <summary>The screen window a portal's opening covers, or an empty one if it is behind the eye.</summary>
-    private ScreenRect PortalWindow(Portal portal, Vector3 eye, in Matrix4x4 viewProjection)
+    /// <summary>
+    /// The screen window a portal's opening covers, or an empty one if it is behind the eye. With
+    /// <paramref name="panelOnly"/>, only the door's vision panel counts as the opening.
+    /// </summary>
+    private ScreenRect PortalWindow(Portal portal, Vector3 eye, in Matrix4x4 viewProjection, bool panelOnly = false)
     {
+        Vector2 a = portal.A, b = portal.B;
+        float sill = portal.Sill, head = portal.Head;
+        if (panelOnly)
+        {
+            Vector2 middle = (a + b) / 2f, along = Vector2.Normalize(b - a);
+            a = middle - along * DoorRules.WindowHalfWidth;
+            b = middle + along * DoorRules.WindowHalfWidth;
+            head = sill + DoorRules.WindowTop;
+            sill += DoorRules.WindowBottom;
+        }
+
         // Close to the opening its projection is huge and unstable, and the eye may be in it: show it all.
-        Vector2 nearest = BodyCollider.ClosestOnSegment(new Vector2(eye.X, eye.Z), portal.A, portal.B);
-        float height = Math.Clamp(eye.Y, portal.Sill, portal.Head);
+        Vector2 nearest = BodyCollider.ClosestOnSegment(new Vector2(eye.X, eye.Z), a, b);
+        float height = Math.Clamp(eye.Y, sill, head);
         if (Vector3.DistanceSquared(eye, new Vector3(nearest.X, height, nearest.Y)) < NearPortal * NearPortal)
         {
             return ScreenRect.Full;
         }
 
-        _corners[0] = Vector4.Transform(new Vector4(portal.A.X, portal.Sill, portal.A.Y, 1f), viewProjection);
-        _corners[1] = Vector4.Transform(new Vector4(portal.B.X, portal.Sill, portal.B.Y, 1f), viewProjection);
-        _corners[2] = Vector4.Transform(new Vector4(portal.B.X, portal.Head, portal.B.Y, 1f), viewProjection);
-        _corners[3] = Vector4.Transform(new Vector4(portal.A.X, portal.Head, portal.A.Y, 1f), viewProjection);
+        _corners[0] = Vector4.Transform(new Vector4(a.X, sill, a.Y, 1f), viewProjection);
+        _corners[1] = Vector4.Transform(new Vector4(b.X, sill, b.Y, 1f), viewProjection);
+        _corners[2] = Vector4.Transform(new Vector4(b.X, head, b.Y, 1f), viewProjection);
+        _corners[3] = Vector4.Transform(new Vector4(a.X, head, a.Y, 1f), viewProjection);
 
         // Clip the quad to in front of the eye, then take the box round what is left.
         int kept = 0;
