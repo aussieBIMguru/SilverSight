@@ -29,7 +29,7 @@ The room and portal format, collision, weapons, guards, sound and the designer.
 |---|---|---|---|
 | P0 | Solution | The starter solution passes `.\dev.ps1 check` on Gavin's PC with 0 warnings, and it runs from Visual Studio. `develop` branch created, everything committed. | Done, except the Visual Studio F5 run, which Gavin checks |
 | P1 | MonoGame proof | A window opens on .NET 10. A custom `.fx` shader compiles and draws a triangle. **If either fails, stop and tell Gavin.** | Done |
-| P2 | Loop and input | `FixedTimestep` and `SceneRefreshClock` copied with their tests. 60 Hz sim and scene, HUD every frame, slower scene rates as toggles. Keyboard, mouse and gamepad mapped to actions. Mouse look stays smooth. | |
+| P2 | Loop and input | `FixedTimestep` and `SceneRefreshClock` copied with their tests. 60 Hz sim and scene, HUD every frame, slower scene rates as toggles. Keyboard, mouse and gamepad mapped to actions. Mouse look stays smooth. | Done; feel not yet played |
 | P3 | Retro renderer | `MeshBuilder` with texture coordinates. World shader: vertex colours, three-point filter, smooth fog. Low-res target, letterboxing, 15-bit dither. | |
 | P4 | A room to stand in | One room with a doorway, crates and a few textures drawn in code, lit by vertex colours. A free camera flies round it. | |
 | P5 | Debug overlay and wrap-up | F1 to F6 toggle resolution, refresh rate, filter, fog, dither and wireframe. FPS, sim ticks and triangles on screen. Launch arguments for opening to a view and saving a screenshot. | |
@@ -59,6 +59,15 @@ The room and portal format, collision, weapons, guards, sound and the designer.
 - After a failed load, MonoGame's `Effect.Dispose` throws a NullReferenceException on shutdown, and `using` in `Program` let that second error replace the first. `Program` now runs and disposes separately and reports both errors.
 
 New tests: `ContentTests` checks that every `/build:` entry exists and every `.fx` is listed. 7 tests pass.
+
+**22 Dec 2026, P2:** loop and input.
+- Sim: `Input/PlayerCommand` (move, look delta, held-button flags; the sim works out presses) and `Player/Spectator`, a free camera with `SpectatorTuning` (first guesses).
+- Engine: `Input/InputDevices` polls once a frame. While the window is focused, and never in a smoke run, the mouse is hidden and recentred each frame to give a look delta. `Rendering/SceneRefreshClock` copied from PolyGunner with its tests.
+- Game: `Input/InputBindings` follows the brief's control table. `Input/CommandReader` gathers look every frame and hands it to the next step, and `Rendering/CameraView` draws sim angles plus not-yet-handed-over look, so the mouse never waits for a step. Position is blended between steps. `Debug/DebugToggles`: F2 cycles the scene redraw rate 60 → 30 → 20; the sim stays at 60.
+- The test project now targets `net10.0-windows` and references Engine and Game. Sim purity is still guarded by `ArchitectureTests`.
+- Not done yet: weapon keys 1–9 (R4), and the gamepad's context rules (X reloads when nothing's in reach, the stick leans while aiming), which belong to the sim later.
+- **Not seen on screen:** mouse look, WASD flying and F2's choppy redraw. The smoke run doesn't capture the mouse or press keys. The picture matched P1 exactly, which confirms the camera's axes.
+- 30 tests pass.
 
 ## Feedback
 

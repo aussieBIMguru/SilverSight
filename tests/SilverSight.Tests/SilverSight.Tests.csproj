@@ -1,6 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <!-- Windows, so tests can reach Engine and Game too. Sim's purity is still checked by ArchitectureTests. -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
@@ -17,6 +20,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\SilverSight.Sim\SilverSight.Sim.csproj" />
+    <ProjectReference Include="..\..\src\SilverSight.Engine\SilverSight.Engine.csproj" />
+    <ProjectReference Include="..\..\src\SilverSight.Game\SilverSight.Game.csproj" />
   </ItemGroup>
 
 </Project>

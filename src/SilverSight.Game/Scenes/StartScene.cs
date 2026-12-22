@@ -50,12 +50,14 @@ public sealed class StartScene : IDisposable
     public void Update(float deltaSeconds) => _angle += TurnRadiansPerSecond * deltaSeconds;
 
     /// <summary>Draws the scene into the low-res target.</summary>
-    public void Draw(RetroTarget target)
+    /// <param name="target">The low-res target.</param>
+    /// <param name="view">The camera's view matrix.</param>
+    public void Draw(RetroTarget target, Matrix view)
     {
         target.Begin(FogColour);
 
         _effect.World = Matrix.CreateRotationY(_angle);
-        _effect.View = Matrix.CreateLookAt(new Vector3(0f, 1.6f, 4f), Vector3.Zero, Vector3.Up);
+        _effect.View = view;
         _effect.Projection = Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(60f), target.Aspect, 0.1f, 50f);
 
         foreach (EffectPass pass in _effect.CurrentTechnique.Passes)

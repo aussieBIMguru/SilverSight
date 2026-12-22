@@ -1,13 +1,22 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using SilverSight.Engine.Input;
 using SilverSight.Engine.Rendering;
+using SilverSight.Game.Debug;
+using SilverSight.Game.Input;
+using SilverSight.Game.Rendering;
 using SilverSight.Game.Scenes;
 using SilverSight.Sim.Core;
+using SilverSight.Sim.Input;
+using SilverSight.Sim.Player;
 
 namespace SilverSight;
 
-/// <summary>The window and main loop: a fixed 60 Hz simulation with one redraw per frame.</summary>
+/// <summary>
+/// The window and main loop. Each frame: read devices, run 0 to 5 fixed 60 Hz sim steps, redraw the 3D scene
+/// if it is due, then present. Mouse look reaches the camera every frame, between steps.
+/// </summary>
 /// <remarks>The base class is written in full because <c>Game</c> alone means the SilverSight.Game namespace here.</remarks>
 public sealed class GameHost : Microsoft.Xna.Framework.Game
 {
@@ -18,6 +27,11 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
 
     private readonly LaunchOptions _options;
     private readonly FixedTimestep _clock = new();
+    private readonly SceneRefreshClock _sceneClock = new();
+    private readonly InputDevices _devices = new();
+    private readonly CommandReader _reader = new();
+    private readonly DebugToggles _toggles = new();
+    private readonly Spectator _spectator = new(new System.Numerics.Vector3(0f, 1.6f, 4f), yaw: 0f, pitch: -0.38f);
     private RetroTarget? _target;
     private StartScene? _scene;
     private int _framesDrawn;
@@ -33,15 +47,18 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
             GraphicsProfile = GraphicsProfile.HiDef,
             PreferredBackBufferWidth = SceneWidth * WindowScale,
             PreferredBackBufferHeight = SceneHeight * WindowScale,
+            SynchronizeWithVerticalRetrace = true,
         };
 
         // FixedTimestep is the only clock, so MonoGame's own fixed step stays off.
         IsFixedTimeStep = false;
         Content.RootDirectory = "Content";
-        IsMouseVisible = true;
         Window.Title = "SilverSight";
         Window.AllowUserResizing = true;
     }
+
+    /// <summary>True when the mouse should be captured for look: never in a smoke run, and only while focused.</summary>
+    private bool WantsMouse => _options.SmokePath is null && IsActive;
 
     /// <inheritdoc />
     protected override void LoadContent()
@@ -53,14 +70,19 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     /// <inheritdoc />
     protected override void Update(GameTime gameTime)
     {
-        if (Keyboard.GetState().IsKeyDown(Keys.Escape))
-        {
-            Exit();
-        }
+        float frameSeconds = (float)gameTime.ElapsedGameTime.TotalSeconds;
+
+        _devices.Poll(Window, WantsMouse);
+        IsMouseVisible = !_devices.MouseCaptured;
+        HandleDebugKeys();
+
+        _reader.AddFrame(_devices.MouseDelta, _devices.Pad.ThumbSticks.Right, _devices.WheelDelta, frameSeconds);
 
         int steps = _clock.Advance(gameTime.ElapsedGameTime.TotalSeconds);
         for (int i = 0; i < steps; i++)
         {
+            PlayerCommand command = _reader.TakeCommand(_devices.Keyboard, _devices.Mouse, _devices.Pad);
+            _spectator.Step(command, (float)_clock.StepSeconds);
             _scene?.Update((float)_clock.StepSeconds);
         }
 
@@ -72,7 +94,14 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     {
         if (_target is not null && _scene is not null)
         {
-            _scene.Draw(_target);
+            if (_sceneClock.Tick(gameTime.ElapsedGameTime.TotalSeconds, _toggles.SceneRefreshHz))
+            {
+                Matrix view = CameraView.FromSpectator(
+                    _spectator, (float)_clock.Alpha, _reader.PendingYaw, _reader.PendingPitch);
+                _scene.Draw(_target, view);
+            }
+
+            // The HUD will be drawn here every frame, whether or not the scene was redrawn.
             _target.Present();
             FinishSmokeRun(_target);
         }
@@ -90,6 +119,22 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         }
 
         base.Dispose(disposing);
+    }
+
+    /// <summary>Esc quits until there is a pause screen; F2 cycles the scene redraw rate.</summary>
+    private void HandleDebugKeys()
+    {
+        if (_devices.Keyboard.IsKeyDown(Keys.Escape))
+        {
+            Exit();
+        }
+
+        if (_devices.WasKeyPressed(Keys.F2))
+        {
+            _toggles.CycleSceneRefresh();
+            _sceneClock.ForceRefresh();
+            Window.Title = $"SilverSight · scene {_toggles.SceneRefreshHz} Hz";
+        }
     }
 
     /// <summary>In a smoke run, saves a picture after a few frames and closes the game.</summary>
