@@ -1,20 +1,26 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using SilverSight.Engine.Rendering;
+using SilverSight.Game.Art;
 
 namespace SilverSight.Game.Scenes;
 
 /// <summary>
-/// A turning crate in fog. It only proves that the window, device and matrices work; R1 replaces it with a real room.
+/// A turning crate on a tiled floor in fog, drawn with the world shader, plus the P1 proof triangle.
+/// Proves the retro renderer (R1 P3); P4 replaces it with a real room.
 /// </summary>
 public sealed class StartScene : IDisposable
 {
     private const float TurnRadiansPerSecond = 0.8f;
-    private static readonly Color FogColour = new(70, 84, 98);
+    private const float FieldOfViewDegrees = 60f;
+    private static readonly Fog SceneFog = new(new Color(70, 84, 98), Start: 3f, End: 14f);
 
     private readonly GraphicsDevice _device;
-    private readonly BasicEffect _effect;
-    private readonly VertexPositionColor[] _crate = BuildCrate();
+    private readonly WorldEffect _world;
+    private readonly Mesh _crate;
+    private readonly Mesh _floor;
+    private readonly Texture2D _crateTexture;
+    private readonly Texture2D _floorTexture;
     private readonly Effect _proofEffect;
     private readonly EffectParameter _proofWorldViewProjection;
     private readonly VertexPositionColor[] _proofTriangle =
@@ -27,23 +33,33 @@ public sealed class StartScene : IDisposable
 
     /// <summary>Creates the scene's GPU resources.</summary>
     /// <param name="device">The graphics device.</param>
+    /// <param name="worldEffect">The world shader, loaded from content.</param>
     /// <param name="proofEffect">The custom proof shader (R1 P1), loaded from content.</param>
-    public StartScene(GraphicsDevice device, Effect proofEffect)
+    public StartScene(GraphicsDevice device, Effect worldEffect, Effect proofEffect)
     {
         _device = device;
+        _world = new WorldEffect(worldEffect);
         _proofEffect = proofEffect;
         _proofWorldViewProjection = proofEffect.Parameters["WorldViewProjection"];
-        // A slight warm tint, so a broken Tint parameter (black, or ignored) would show.
         proofEffect.Parameters["Tint"].SetValue(new Vector4(1f, 0.9f, 0.9f, 1f));
-        _effect = new BasicEffect(device)
-        {
-            VertexColorEnabled = true,
-            FogEnabled = true,
-            FogColor = FogColour.ToVector3(),
-            FogStart = 3f,
-            FogEnd = 9f,
-        };
+
+        _crateTexture = CodeTexture.Create(device, Textures.Size, Textures.Size, Textures.Crate);
+        _floorTexture = CodeTexture.Create(device, Textures.Size, Textures.Size, Textures.FloorTiles);
+
+        // Stand-in light until M2 bakes it: tops bright, sides by direction, so the shape reads.
+        _crate = new MeshBuilder()
+            .AddBox(new Vector3(-1f), new Vector3(1f), ShadeByFacing, metresPerRepeat: 2f)
+            .Upload(device);
+        _floor = new MeshBuilder()
+            .AddQuadFacing(
+                new Vector3(-20f, -1f, -20f), new Vector3(-20f, -1f, 20f),
+                new Vector3(20f, -1f, 20f), new Vector3(20f, -1f, -20f),
+                new Color(200, 200, 200), Vector3.UnitY, metresPerRepeat: 2f)
+            .Upload(device);
     }
+
+    /// <summary>Triangles drawn per redraw, for the debug overlay.</summary>
+    public int TriangleCount => _crate.TriangleCount + _floor.TriangleCount + 1;
 
     /// <summary>Advances the scene by one fixed step.</summary>
     /// <param name="deltaSeconds">Length of the step.</param>
@@ -52,23 +68,28 @@ public sealed class StartScene : IDisposable
     /// <summary>Draws the scene into the low-res target.</summary>
     /// <param name="target">The low-res target.</param>
     /// <param name="view">The camera's view matrix.</param>
-    public void Draw(RetroTarget target, Matrix view)
+    /// <param name="look">Picture switches.</param>
+    public void Draw(RetroTarget target, Matrix view, WorldLook look)
     {
-        target.Begin(FogColour);
+        target.Begin(SceneFog.Colour);
 
-        _effect.World = Matrix.CreateRotationY(_angle);
-        _effect.View = view;
-        _effect.Projection = Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(60f), target.Aspect, 0.1f, 50f);
+        Matrix projection = Matrix.CreatePerspectiveFieldOfView(
+            MathHelper.ToRadians(FieldOfViewDegrees), target.Aspect, 0.1f, 100f);
+        _world.SetCamera(view, projection);
+        _world.SetFog(SceneFog);
+        _world.SetLook(look);
 
-        foreach (EffectPass pass in _effect.CurrentTechnique.Passes)
-        {
-            pass.Apply();
-            _device.DrawUserPrimitives(PrimitiveType.TriangleList, _crate, 0, _crate.Length / 3);
-        }
+        _world.SetTexture(_floorTexture);
+        _world.SetWorld(Matrix.Identity);
+        _world.Draw(_device, _floor);
+
+        _world.SetTexture(_crateTexture);
+        _world.SetWorld(Matrix.CreateRotationY(_angle));
+        _world.Draw(_device, _crate);
 
         // The proof triangle stands to the crate's left, drawn with the custom shader.
-        Matrix world = Matrix.CreateTranslation(-2.2f, -0.5f, 0f);
-        _proofWorldViewProjection.SetValue(world * _effect.View * _effect.Projection);
+        Matrix triangleWorld = Matrix.CreateTranslation(-2.2f, -0.5f, 0f);
+        _proofWorldViewProjection.SetValue(triangleWorld * view * projection);
         foreach (EffectPass pass in _proofEffect.CurrentTechnique.Passes)
         {
             pass.Apply();
@@ -79,33 +100,17 @@ public sealed class StartScene : IDisposable
     }
 
     /// <inheritdoc />
-    public void Dispose() => _effect.Dispose();
-
-    /// <summary>A two-metre cube with counter-clockwise faces, each side a different shade so its facing is obvious.</summary>
-    private static VertexPositionColor[] BuildCrate()
+    public void Dispose()
     {
-        var vertices = new List<VertexPositionColor>();
+        _crate.Dispose();
+        _floor.Dispose();
+        _crateTexture.Dispose();
+        _floorTexture.Dispose();
+    }
 
-        void AddFace(Vector3 normal, Vector3 up, Color colour)
-        {
-            Vector3 right = Vector3.Cross(up, normal);
-            Vector3 bottomLeft = normal - right - up;
-            Vector3 bottomRight = normal + right - up;
-            Vector3 topRight = normal + right + up;
-            Vector3 topLeft = normal - right + up;
-
-            foreach (Vector3 corner in (Vector3[])[bottomLeft, bottomRight, topRight, bottomLeft, topRight, topLeft])
-            {
-                vertices.Add(new VertexPositionColor(corner, colour));
-            }
-        }
-
-        AddFace(Vector3.UnitY, -Vector3.UnitZ, new Color(214, 176, 106));
-        AddFace(-Vector3.UnitY, Vector3.UnitZ, new Color(60, 46, 28));
-        AddFace(Vector3.UnitZ, Vector3.UnitY, new Color(172, 134, 74));
-        AddFace(-Vector3.UnitZ, Vector3.UnitY, new Color(112, 86, 48));
-        AddFace(Vector3.UnitX, Vector3.UnitY, new Color(142, 110, 60));
-        AddFace(-Vector3.UnitX, Vector3.UnitY, new Color(128, 98, 54));
-        return [.. vertices];
+    private static Color ShadeByFacing(Vector3 outward)
+    {
+        float light = 0.6f + 0.3f * outward.Y + 0.1f * outward.X + 0.05f * outward.Z;
+        return new Color(new Vector3(light));
     }
 }

@@ -44,11 +44,19 @@ public sealed class RetroTarget : IDisposable
     /// <summary>Finishes the low-res picture and goes back to drawing on the window.</summary>
     public void End() => _device.SetRenderTarget(null);
 
-    /// <summary>Scales the low-res picture up to fill the window, keeping its shape.</summary>
+    /// <summary>
+    /// Blend between low-res pixels when scaling up, for the slight softness of a TV picture. Off gives hard
+    /// square pixels. On by default (ENGINE §3); a first guess until seen on Gavin's screen.
+    /// </summary>
+    public bool SoftScale { get; set; } = true;
+
+    /// <summary>Scales the low-res picture up to fill the window, keeping its shape, with black bars.</summary>
     public void Present()
     {
         _device.Clear(Color.Black);
-        _sprites.Begin(blendState: BlendState.Opaque, samplerState: SamplerState.PointClamp);
+        _sprites.Begin(
+            blendState: BlendState.Opaque,
+            samplerState: SoftScale ? SamplerState.LinearClamp : SamplerState.PointClamp);
         _sprites.Draw(_target, FitInside(_device.PresentationParameters), Color.White);
         _sprites.End();
     }

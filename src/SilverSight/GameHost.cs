@@ -64,7 +64,8 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     protected override void LoadContent()
     {
         _target = new RetroTarget(GraphicsDevice, SceneWidth, SceneHeight);
-        _scene = new StartScene(GraphicsDevice, Content.Load<Effect>("Shaders/Proof"));
+        _scene = new StartScene(
+            GraphicsDevice, Content.Load<Effect>("Shaders/World"), Content.Load<Effect>("Shaders/Proof"));
     }
 
     /// <inheritdoc />
@@ -76,12 +77,19 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         IsMouseVisible = !_devices.MouseCaptured;
         HandleDebugKeys();
 
-        _reader.AddFrame(_devices.MouseDelta, _devices.Pad.ThumbSticks.Right, _devices.WheelDelta, frameSeconds);
+        // A smoke run ignores the devices, so its picture never depends on what is pressed elsewhere.
+        bool readDevices = _options.SmokePath is null;
+        if (readDevices)
+        {
+            _reader.AddFrame(_devices.MouseDelta, _devices.Pad.ThumbSticks.Right, _devices.WheelDelta, frameSeconds);
+        }
 
         int steps = _clock.Advance(gameTime.ElapsedGameTime.TotalSeconds);
         for (int i = 0; i < steps; i++)
         {
-            PlayerCommand command = _reader.TakeCommand(_devices.Keyboard, _devices.Mouse, _devices.Pad);
+            PlayerCommand command = readDevices
+                ? _reader.TakeCommand(_devices.Keyboard, _devices.Mouse, _devices.Pad)
+                : PlayerCommand.Idle;
             _spectator.Step(command, (float)_clock.StepSeconds);
             _scene?.Update((float)_clock.StepSeconds);
         }
@@ -98,7 +106,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
             {
                 Matrix view = CameraView.FromSpectator(
                     _spectator, (float)_clock.Alpha, _reader.PendingYaw, _reader.PendingPitch);
-                _scene.Draw(_target, view);
+                _scene.Draw(_target, view, _toggles.Look);
             }
 
             // The HUD will be drawn here every frame, whether or not the scene was redrawn.

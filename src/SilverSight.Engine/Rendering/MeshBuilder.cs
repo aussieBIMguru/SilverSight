@@ -1,0 +1,157 @@
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+
+namespace SilverSight.Engine.Rendering;
+
+/// <summary>
+/// Builds textured, vertex-coloured triangles in code. Counter-clockwise, seen from the front, is the visible side.
+/// Texture coordinates come from world positions, so a texture tiles at the same size on every face.
+/// </summary>
+/// <remarks>Based on PolyGunner's MeshBuilder, with texture coordinates instead of face normals.</remarks>
+public sealed class MeshBuilder
+{
+    /// <summary>Triangles with a smaller cross-product length than this are skipped as degenerate.</summary>
+    private const float DegenerateEpsilon = 1e-8f;
+
+    private readonly List<VertexPositionColorTexture> _vertices = [];
+
+    /// <summary>Triangles added so far.</summary>
+    public int TriangleCount => _vertices.Count / 3;
+
+    /// <summary>Degenerate (zero-area) triangles that were ignored.</summary>
+    public int SkippedTriangles { get; private set; }
+
+    /// <summary>The vertices so far, three per triangle.</summary>
+    public IReadOnlyList<VertexPositionColorTexture> Vertices => _vertices;
+
+    /// <summary>Adds a triangle with its own texture coordinates.</summary>
+    public MeshBuilder AddTriangle(
+        Vector3 a, Vector3 b, Vector3 c, Vector2 uvA, Vector2 uvB, Vector2 uvC, Color colour)
+    {
+        if (Vector3.Cross(b - a, c - a).LengthSquared() < DegenerateEpsilon)
+        {
+            SkippedTriangles++;
+            return this;
+        }
+
+        _vertices.Add(new VertexPositionColorTexture(a, colour, uvA));
+        _vertices.Add(new VertexPositionColorTexture(b, colour, uvB));
+        _vertices.Add(new VertexPositionColorTexture(c, colour, uvC));
+        return this;
+    }
+
+    /// <summary>
+    /// Adds a flat quad given as top-left a, bottom-left b, bottom-right c, top-right d as seen from the front,
+    /// which is counter-clockwise. U runs from a to d (right), V from a to b (down), one repeat every
+    /// <paramref name="metresPerRepeat"/>, so the texture stands upright.
+    /// </summary>
+    public MeshBuilder AddQuad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color colour, float metresPerRepeat = 1f)
+    {
+        Vector3 uAxis = d - a;
+        Vector3 vAxis = b - a;
+        float uLength = uAxis.Length();
+        float vLength = vAxis.Length();
+        if (uLength < 1e-6f || vLength < 1e-6f)
+        {
+            SkippedTriangles += 2;
+            return this;
+        }
+
+        uAxis /= uLength;
+        vAxis /= vLength;
+
+        Vector2 Uv(Vector3 p) =>
+            new(Vector3.Dot(p - a, uAxis) / metresPerRepeat, Vector3.Dot(p - a, vAxis) / metresPerRepeat);
+
+        return AddTriangle(a, b, c, Uv(a), Uv(b), Uv(c), colour)
+            .AddTriangle(a, c, d, Uv(a), Uv(c), Uv(d), colour);
+    }
+
+    /// <summary>
+    /// Adds a quad (same corner order as <see cref="AddQuad"/>) whose visible side faces along
+    /// <paramref name="outward"/>. If the corners face the other way, the winding is reversed; V still runs
+    /// down, and the texture is mirrored left to right.
+    /// </summary>
+    public MeshBuilder AddQuadFacing(
+        Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color colour, Vector3 outward, float metresPerRepeat = 1f)
+    {
+        bool frontFacing = Vector3.Dot(Vector3.Cross(b - a, c - a), outward) >= 0f;
+        return frontFacing
+            ? AddQuad(a, b, c, d, colour, metresPerRepeat)
+            : AddQuad(d, c, b, a, colour, metresPerRepeat);
+    }
+
+    /// <summary>Adds an axis-aligned box seen from outside, like a crate.</summary>
+    public MeshBuilder AddBox(Vector3 min, Vector3 max, Color colour, float metresPerRepeat = 1f) =>
+        AddBoxFaces(min, max, _ => colour, metresPerRepeat, inward: false);
+
+    /// <summary>Adds an axis-aligned box seen from outside, colouring each face by its outward direction.</summary>
+    public MeshBuilder AddBox(Vector3 min, Vector3 max, Func<Vector3, Color> colourForFacing, float metresPerRepeat = 1f) =>
+        AddBoxFaces(min, max, colourForFacing, metresPerRepeat, inward: false);
+
+    /// <summary>Adds an axis-aligned box seen from inside, like a simple room.</summary>
+    public MeshBuilder AddRoomBox(Vector3 min, Vector3 max, Color colour, float metresPerRepeat = 1f) =>
+        AddBoxFaces(min, max, _ => colour, metresPerRepeat, inward: true);
+
+    /// <summary>Copies the triangles to the GPU.</summary>
+    public Mesh Upload(GraphicsDevice device) => new(device, [.. _vertices]);
+
+    private MeshBuilder AddBoxFaces(
+        Vector3 min, Vector3 max, Func<Vector3, Color> colourFor, float metresPerRepeat, bool inward)
+    {
+        float sign = inward ? -1f : 1f;
+
+        void Face(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 outward) =>
+            AddQuadFacing(a, b, c, d, colourFor(outward), outward, metresPerRepeat);
+
+        // t = top, b = bottom; digits are x and z (0 = min, 1 = max). Each face is listed top-left, bottom-left,
+        // bottom-right, top-right as seen from outside. The top's "up" is −Z; the bottom's is +Z.
+        Vector3 t00 = new(min.X, max.Y, min.Z), t10 = new(max.X, max.Y, min.Z);
+        Vector3 t01 = new(min.X, max.Y, max.Z), t11 = new(max.X, max.Y, max.Z);
+        Vector3 b00 = new(min.X, min.Y, min.Z), b10 = new(max.X, min.Y, min.Z);
+        Vector3 b01 = new(min.X, min.Y, max.Z), b11 = new(max.X, min.Y, max.Z);
+
+        Face(t01, b01, b11, t11, Vector3.UnitZ * sign);
+        Face(t10, b10, b00, t00, -Vector3.UnitZ * sign);
+        Face(t11, b11, b10, t10, Vector3.UnitX * sign);
+        Face(t00, b00, b01, t01, -Vector3.UnitX * sign);
+        Face(t00, t01, t11, t10, Vector3.UnitY * sign);
+        Face(b01, b00, b10, b11, -Vector3.UnitY * sign);
+        return this;
+    }
+}
+
+/// <summary>Triangles on the GPU, ready to draw with any effect whose vertex input is position, colour, texture.</summary>
+public sealed class Mesh : IDisposable
+{
+    private readonly VertexBuffer _buffer;
+
+    /// <summary>Uploads the vertices.</summary>
+    public Mesh(GraphicsDevice device, VertexPositionColorTexture[] vertices)
+    {
+        TriangleCount = vertices.Length / 3;
+        _buffer = new VertexBuffer(device, VertexPositionColorTexture.VertexDeclaration, Math.Max(vertices.Length, 3), BufferUsage.WriteOnly);
+        if (vertices.Length > 0)
+        {
+            _buffer.SetData(vertices);
+        }
+    }
+
+    /// <summary>Triangles in the mesh.</summary>
+    public int TriangleCount { get; }
+
+    /// <summary>Draws every triangle with the effect pass already applied.</summary>
+    public void Draw(GraphicsDevice device)
+    {
+        if (TriangleCount == 0)
+        {
+            return;
+        }
+
+        device.SetVertexBuffer(_buffer);
+        device.DrawPrimitives(PrimitiveType.TriangleList, 0, TriangleCount);
+    }
+
+    /// <inheritdoc />
+    public void Dispose() => _buffer.Dispose();
+}

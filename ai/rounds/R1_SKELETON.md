@@ -30,7 +30,7 @@ The room and portal format, collision, weapons, guards, sound and the designer.
 | P0 | Solution | The starter solution passes `.\dev.ps1 check` on Gavin's PC with 0 warnings, and it runs from Visual Studio. `develop` branch created, everything committed. | Done, except the Visual Studio F5 run, which Gavin checks |
 | P1 | MonoGame proof | A window opens on .NET 10. A custom `.fx` shader compiles and draws a triangle. **If either fails, stop and tell Gavin.** | Done |
 | P2 | Loop and input | `FixedTimestep` and `SceneRefreshClock` copied with their tests. 60 Hz sim and scene, HUD every frame, slower scene rates as toggles. Keyboard, mouse and gamepad mapped to actions. Mouse look stays smooth. | Done; feel not yet played |
-| P3 | Retro renderer | `MeshBuilder` with texture coordinates. World shader: vertex colours, three-point filter, smooth fog. Low-res target, letterboxing, 15-bit dither. | |
+| P3 | Retro renderer | `MeshBuilder` with texture coordinates. World shader: vertex colours, three-point filter, smooth fog. Low-res target, letterboxing, 15-bit dither. | Done |
 | P4 | A room to stand in | One room with a doorway, crates and a few textures drawn in code, lit by vertex colours. A free camera flies round it. | |
 | P5 | Debug overlay and wrap-up | F1 to F6 toggle resolution, refresh rate, filter, fog, dither and wireframe. FPS, sim ticks and triangles on screen. Launch arguments for opening to a view and saving a screenshot. | |
 
@@ -68,6 +68,16 @@ New tests: `ContentTests` checks that every `/build:` entry exists and every `.f
 - Not done yet: weapon keys 1–9 (R4), and the gamepad's context rules (X reloads when nothing's in reach, the stick leans while aiming), which belong to the sim later.
 - **Not seen on screen:** mouse look, WASD flying and F2's choppy redraw. The smoke run doesn't capture the mouse or press keys. The picture matched P1 exactly, which confirms the camera's axes.
 - 30 tests pass.
+
+**22 Dec 2026, P3:** retro renderer.
+- Engine: `MeshBuilder` builds position + colour + texture-coordinate triangles. Quads are given top-left, bottom-left, bottom-right, top-right (counter-clockwise from the front), with U to the right and V down, tiled by world size. It also does boxes seen from outside, room boxes seen from inside, and per-face colour. `Mesh` holds the vertex buffer. `CodeTexture` paints textures from functions, plus a repeatable hash for grain. `WorldEffect` wraps the shader with typed setters, `Fog` and `WorldLook`. `RetroTarget.SoftScale` blends pixels on scale-up (on by default, a first guess).
+- `Shaders/World.fx`: texture × vertex colour, three-point filter, per-pixel distance fog, and 15-bit colour with a 4×4 ordered dither. Each switch is a float, so one technique covers every combination.
+- Game: `Art/Textures` has a crate and floor tiles, 64×64, drawn in code. `StartScene` draws a turning crate on a 40 m tiled floor with the world shader; the P1 triangle stays until P4.
+- **Bug found by looking:** the floor came out pure fog colour. Fog was worked out per vertex, and all four floor corners are 20+ m away. Fog is now per pixel. The smoke picture is the test; shader maths can't be unit-tested here.
+- **Bug found by looking:** two smoke runs gave different views, because live device input reached the sim. Smoke runs now feed idle commands; two runs since give the same picture.
+- Fixed an FXC warning (integer modulus) by using `uint`. FXC warnings don't fail the build; watch the build output for `W:` lines.
+- **Not seen on screen:** the soft scale-up (the smoke picture is the low-res target, not the window). Dither is too fine to judge in a 426×240 PNG at this size.
+- 38 tests pass.
 
 ## Feedback
 
