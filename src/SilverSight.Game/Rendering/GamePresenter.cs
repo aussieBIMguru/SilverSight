@@ -204,7 +204,7 @@ public sealed class GamePresenter : IDisposable
         float fieldOfView = request.FirstPerson ? sim.Aim.FieldOfViewDegrees : LevelView.FieldOfViewDegrees;
         _lights.AlarmOn = sim.State.AlarmOn;
         _lights.Off = sim.State.MovingLightOff;
-        _level.Draw(target, camera, request.Look, _lights, sim.Seconds, sim.Figures, _effects, fieldOfView, sim.Guards);
+        _level.Draw(target, camera, request.Look, _lights, sim.Seconds, sim.Figures, _effects, fieldOfView, sim.Guards, sim.Devices);
         int triangles = _level.TriangleCount;
 
         _effects.AddTracerLines(_lines);

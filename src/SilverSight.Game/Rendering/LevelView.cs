@@ -38,6 +38,7 @@ public sealed class LevelView : IDisposable
     private readonly LevelState _state;
     private readonly SkyView _sky;
     private readonly FigureView _figures;
+    private readonly GearView _gear;
     private readonly List<(Texture2D Texture, Mesh Mesh)>[] _rooms;
     private readonly DoorView[] _doors;
     private readonly PortalView _portals = new();
@@ -57,6 +58,7 @@ public sealed class LevelView : IDisposable
         _state = state;
         _sky = new SkyView(device, level.Def.Sky, textures);
         _figures = new FigureView(device, level, textures);
+        _gear = new GearView(device, level, textures);
 
         _rooms = new List<(Texture2D, Mesh)>[level.Rooms.Count];
         for (int i = 0; i < _rooms.Length; i++)
@@ -171,9 +173,11 @@ public sealed class LevelView : IDisposable
     /// <param name="effects">Bullet marks to draw with the world.</param>
     /// <param name="fieldOfViewDegrees">Vertical field of view: narrower while aiming.</param>
     /// <param name="guards">The guards, for the guns they have dropped; null draws none.</param>
+    /// <param name="gear">Devices and items, with the glass; null draws none.</param>
     public void Draw(
         RetroTarget target, CameraPose camera, WorldLook look, DynamicLights lights, double simSeconds,
-        Figures figures, EffectsView effects, float fieldOfViewDegrees = FieldOfViewDegrees, Guards? guards = null)
+        Figures figures, EffectsView effects, float fieldOfViewDegrees = FieldOfViewDegrees, Guards? guards = null,
+        SilverSight.Sim.Gear.Devices? gear = null)
     {
         Span<ShaderLight> reaching = stackalloc ShaderLight[WorldEffect.MaxLights];
         N.Vector3 forward = Sim.Player.Spectator.Forward(camera.Yaw, camera.Pitch);
@@ -237,6 +241,11 @@ public sealed class LevelView : IDisposable
             }
         }
 
+        if (gear is not null)
+        {
+            triangles += _gear.Draw(_device, _world, _level, _state, _portals, gear, simSeconds);
+        }
+
         foreach (DoorView door in _doors)
         {
             Portal portal = _level.Portals[_level.Doors[door.Index]];
@@ -274,6 +283,7 @@ public sealed class LevelView : IDisposable
 
         _sky.Dispose();
         _figures.Dispose();
+        _gear.Dispose();
     }
 
     /// <summary>The fog of the first open-sky room in view, for the sea.</summary>

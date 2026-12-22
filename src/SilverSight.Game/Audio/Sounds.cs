@@ -76,6 +76,18 @@ public static class Sounds
     /// <summary>One ring of the alarm bell; it is played over and over while the alarm is on.</summary>
     public const string AlarmBell = "alarm_bell";
 
+    /// <summary>The decoder at work, and a reader accepting a card: a short high pip.</summary>
+    public const string Beep = "beep";
+
+    /// <summary>No: a locked door, a reader that wants a card you haven't got. A low double buzz.</summary>
+    public const string Refused = "refused";
+
+    /// <summary>Something picked up off the floor.</summary>
+    public const string PickUp = "pick_up";
+
+    /// <summary>A pane of glass, a camera or a lamp going: a sharp crack and a fall of pieces.</summary>
+    public const string GlassBreak = "glass_break";
+
     /// <summary>
     /// A voice with no words in it: a run of short buzzes, each at its own pitch, like speech heard through a
     /// wall. Guards speak in text; this is only the sound of someone speaking (BRIEF §12).
@@ -335,6 +347,35 @@ public static class Sounds
             new SynthVoice { Wave = Waveform.Square, Frequency = 1244f, Duty = 0.5f, Volume = 0.6f, Delay = 0.36f, Attack = 0.002f, Decay = 0.05f, Sustain = 0.6f, Hold = 0.12f, Release = 0.1f, VibratoRate = 28f, VibratoDepth = 0.02f, Lowpass = 3000f },
         ])
         { TailSeconds = 0.25f, TailAmount = 0.3f, Volume = 0.6f },
+
+        new SfxPreset(Beep,
+        [
+            new SynthVoice { Wave = Waveform.Square, Frequency = 1480f, Duty = 0.5f, Volume = 0.5f, Attack = 0.002f, Decay = 0.02f, Sustain = 0.7f, Hold = 0.04f, Release = 0.03f, Lowpass = 4000f },
+        ])
+        { Volume = 0.45f },
+
+        new SfxPreset(Refused,
+        [
+            new SynthVoice { Wave = Waveform.Square, Frequency = 150f, Duty = 0.4f, Volume = 0.6f, Attack = 0.003f, Decay = 0.03f, Sustain = 0.7f, Hold = 0.05f, Release = 0.03f, Lowpass = 900f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 132f, Duty = 0.4f, Volume = 0.6f, Delay = 0.13f, Attack = 0.003f, Decay = 0.03f, Sustain = 0.7f, Hold = 0.07f, Release = 0.04f, Lowpass = 900f },
+        ])
+        { Volume = 0.5f },
+
+        new SfxPreset(PickUp,
+        [
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 660f, Sweep = 1.5f, Volume = 0.6f, Attack = 0.003f, Decay = 0.05f, Sustain = 0.2f, Hold = 0.02f, Release = 0.06f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 3000f, Volume = 0.25f, Attack = 0.001f, Decay = 0.03f, Sustain = 0f, Hold = 0f, Release = 0.01f, Lowpass = 2200f },
+        ])
+        { Volume = 0.5f },
+
+        new SfxPreset(GlassBreak,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 9000f, Volume = 1f, Attack = 0.0005f, Decay = 0.03f, Sustain = 0.1f, Hold = 0.02f, Release = 0.05f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 2900f, Sweep = 1.2f, Duty = 0.2f, Volume = 0.25f, Decay = 0.05f, Sustain = 0f, Hold = 0f, Release = 0.03f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 7000f, Volume = 0.5f, Delay = 0.09f, Attack = 0.002f, Decay = 0.12f, Sustain = 0.1f, Hold = 0.05f, Release = 0.15f, Lowpass = 6000f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 3600f, Sweep = 0.9f, Duty = 0.15f, Volume = 0.15f, Delay = 0.2f, Decay = 0.04f, Sustain = 0f, Hold = 0f, Release = 0.03f },
+        ])
+        { TailSeconds = 0.25f, TailAmount = 0.3f, Volume = 0.8f },
 
         new SfxPreset(BodyFall,
         [

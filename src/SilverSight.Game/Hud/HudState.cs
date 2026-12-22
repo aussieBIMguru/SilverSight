@@ -65,6 +65,15 @@ public readonly record struct HudState
     /// <summary>True when the words were shouted: drawn brighter.</summary>
     public bool SubtitleShout { get; init; }
 
+    /// <summary>What Use would do now, or null: the one prompt on screen ("Use card", "Needs amber card").</summary>
+    public string? Prompt { get; init; }
+
+    /// <summary>How far through a job that takes time the prompt's device is, 0 to 1; 0 shows no bar.</summary>
+    public float PromptProgress { get; init; }
+
+    /// <summary>False when the prompt names something you lack: drawn dimmer.</summary>
+    public bool PromptPossible { get; init; }
+
     /// <summary>How far the picture has faded to black after dying, 0 to 1.</summary>
     public float DeathFade { get; init; }
 
@@ -92,6 +101,9 @@ public readonly record struct HudState
         MessageAlpha = 1f,
         Subtitle = "WHO'S THERE?",
         SubtitleAlpha = 1f,
+        Prompt = "DECODE LOCK",
+        PromptProgress = 0.6f,
+        PromptPossible = true,
         HitFlash = 0.8f,
         HitAngle = -MathF.PI / 2f,
     };
@@ -255,6 +267,9 @@ public sealed class HudDirector
             DeathFade = Math.Clamp((sim.DeadSeconds - DeathFadeAfter) / DeathFadeSeconds, 0f, DeathFadeMost),
             Message = sim.PlayerDead ? "YOU ARE DOWN - PRESS ANY KEY" : _messageLeft > 0f ? _message : null,
             MessageAlpha = sim.PlayerDead ? 1f : MathF.Min(1f, _messageLeft / 0.5f),
+            Prompt = sim.PlayerDead || sim.Devices.Prompt.Text.Length == 0 ? null : sim.Devices.Prompt.Text,
+            PromptProgress = sim.Devices.Prompt.Progress,
+            PromptPossible = sim.Devices.Prompt.Possible,
             Subtitle = _subtitleLeft > 0f ? _subtitle : null,
             SubtitleAlpha = MathF.Min(1f, _subtitleLeft / 0.5f),
             SubtitleShout = _subtitleShout,

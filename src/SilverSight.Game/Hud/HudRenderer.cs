@@ -90,6 +90,24 @@ public sealed class HudRenderer
             canvas.Text(_text, Margin, y, Ink * state.MessageAlpha);
         }
 
+        if (state.Prompt is not null)
+        {
+            // The one prompt: just below the middle of the view, with a bar under it while a job runs.
+            _text.Clear().Append(state.Prompt);
+            int width = _text.Length * PixelFont.Advance;
+            int x = (canvas.Width - width) / 2;
+            int y = canvas.Height * PromptAtPercent / 100;
+            Color ink = state.PromptPossible ? Ink : Ink * 0.55f;
+            canvas.Text(_text, x + 1, y + 1, Shadow);
+            canvas.Text(_text, x, y, ink);
+            if (state.PromptProgress > 0f)
+            {
+                int barY = y + PixelFont.GlyphHeight + 3;
+                canvas.Rect(x - 1, barY - 1, width + 2, PromptBarPixels + 2, Shadow);
+                canvas.Rect(x, barY, (int)(width * Math.Clamp(state.PromptProgress, 0f, 1f)), PromptBarPixels, HealthColour);
+            }
+        }
+
         if (state.Subtitle is not null && state.SubtitleAlpha > 0f)
         {
             // What someone said: centred, a few lines up from the bottom, clear of the message and the ammo.
@@ -102,6 +120,12 @@ public sealed class HudRenderer
             canvas.Text(_text, x, y, (state.SubtitleShout ? ShoutInk : SpeechInk) * state.SubtitleAlpha);
         }
     }
+
+    /// <summary>How far down the view the Use prompt sits, as a percentage of its height, and how thick its bar is.</summary>
+    public const int PromptAtPercent = 62;
+
+    /// <inheritdoc cref="PromptAtPercent"/>
+    public const int PromptBarPixels = 3;
 
     /// <summary>How far above the message line a subtitle sits, in low-res pixels.</summary>
     public const int SubtitleRisePixels = 26;

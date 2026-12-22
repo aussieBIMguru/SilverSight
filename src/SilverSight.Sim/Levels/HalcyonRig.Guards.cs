@@ -12,6 +12,8 @@ public enum RigGuards
     Garrison,
     /// <summary>Four soldiers and an officer on the deck, facing the door: the <c>ambush</c> bay.</summary>
     Ambush,
+    /// <summary>Two guards in the secure wing, each with a keycard on him: the <c>devices</c> bay.</summary>
+    Wing,
 }
 
 public static partial class HalcyonRig
@@ -92,7 +94,7 @@ public static partial class HalcyonRig
 
         b.Pad("bay.guards", "store", new Vector3(1.4f, 0f, -4.2f), -90f);
         BuildAlarm(b);
-        if (who == RigGuards.None)
+        if (who is RigGuards.None or RigGuards.Wing)
         {
             return;
         }

@@ -279,6 +279,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     private Level BuildRig(RigTime time, int maxGuards)
     {
         RigGuards guards = _options.Bay == "ambush" ? RigGuards.Ambush
+            : _options.Bay == "devices" ? RigGuards.Wing
             : _options.Bay == "guards" || maxGuards >= 0 ? RigGuards.Garrison
             : RigGuards.None;
         LevelDef def = HalcyonRig.Build(time, out IReadOnlyList<string> builderProblems, guards: guards);

@@ -8,7 +8,8 @@ None yet.
 
 ## Feedback to act on
 
-- Doors with vision panels, and glass in the game (Gavin, 22 Dec 2026). Needs glass that blends, breaks and lets a bullet through (BRIEF §6: glass and thin doors only), then a door kind with a window in it. Not done in R4: glass is still an opaque panel that takes a cracked mark.
+- Doors with vision panels, and glass (Gavin, 22 Dec 2026): built in R7. To judge: glass is only a faint sheen and may be too hard to see; a pane stops the first bullet rather than letting it through (BRIEF §6 says glass lets a bullet through: decide which); the older "glass" panels on the range and the control room wall are still opaque props.
+- Devices, left rough in R7: the `hud` bay's buttons are not `DeviceDef` rows; an open door is never a trace; guards pass any locked door (no clearance by guard); a door's vision panel has no pane to break; devices are plain boxes; one prompt can hide another when two devices are close; nothing shows which cards and gadgets you carry (the wrist computer, R12); the red card opens nothing yet.
 - The pacifist route (Gavin, 22 Dec 2026; D-81): holding up, the knock-out and its own falls are built (R5). Still to do: the results screen counts knock-outs apart from kills and marks a no-kill run (R12); a strike with nothing in hand (holstered).
 - **From R6, to judge by play:** whether the fight is fun (the round's whole point); whether 14 a round and the 0.15 s after-hit window feel fair (a bot set them, D-100); whether Agent is easy enough for someone who rarely plays.
 - The fairness bot has no notion of cover, so the middle of R6's table isn't met (the good bot wins 96% on Secret Agent and 2% on Covert Agent). Teach it to break line of sight when hurt and come back out, then measure again. Until then the table can't say whether cover makes Covert Agent winnable for a good player.

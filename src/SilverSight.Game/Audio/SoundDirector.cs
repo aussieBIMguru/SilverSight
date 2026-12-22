@@ -172,6 +172,22 @@ public sealed class SoundDirector : IDisposable
                 case SimEventKind.AlarmButtonBroken:
                     Placed(sim, Sounds.LampBreak, simEvent.Position, SmallSoundMetres);
                     break;
+
+                case SimEventKind.ItemPickedUp:
+                    _player.Play(Sounds.PickUp, 0.9f);
+                    break;
+
+                case SimEventKind.DeviceUsed or SimEventKind.DecoderBeep or SimEventKind.CameraJammed:
+                    Placed(sim, Sounds.Beep, simEvent.Position, SmallSoundMetres);
+                    break;
+
+                case SimEventKind.Refused:
+                    _player.Play(Sounds.Refused, 0.8f);
+                    break;
+
+                case SimEventKind.DeviceBroken or SimEventKind.GlassBroken or SimEventKind.SpotlightBroken:
+                    Placed(sim, Sounds.GlassBreak, simEvent.Position, ImpactMetres);
+                    break;
             }
         }
 

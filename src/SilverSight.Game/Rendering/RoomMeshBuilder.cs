@@ -63,6 +63,12 @@ public static class RoomMeshBuilder
         foreach (int index in room.Props)
         {
             PropDef prop = level.Props[index].Def;
+            if (prop.Glass)
+            {
+                // A pane is see-through and can be broken, so it is drawn each frame by the gear view, not baked.
+                continue;
+            }
+
             MeshBuilder builder = For(meshes.Lit, prop.Texture);
             builder.MaxCellMetres = cell;
             builder.AddBox(prop.Min.ToXna(), prop.Max.ToXna(), Color.White, prop.TextureMetres);

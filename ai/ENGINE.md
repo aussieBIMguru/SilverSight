@@ -1,6 +1,6 @@
 # SilverSight: Engine design
 
-*Version 0.9 · 23 Dec 2026. The design from the top down: the whole first, then each system, then how each is proven. `BRIEF.md` says what the game is; this says how the engine is put together. Numbers are first guesses.*
+*Version 0.10 · 23 Dec 2026. The design from the top down: the whole first, then each system, then how each is proven. `BRIEF.md` says what the game is; this says how the engine is put together. Numbers are first guesses.*
 
 *0.7 adds what R4 settled while building §5 and §6: precision aim, what a kick does, hit zones, the HUD canvas and dials, and how sound is made and placed.*
 
@@ -306,6 +306,16 @@ Every device has a **state**, an optional **need** (a key item or gadget), a **u
 - **Nothing can lock you out.** If you destroy something an objective needs, that objective fails at once and says so. The way out of a level never depends on something breakable.
 - The one prompt on screen says what will happen: "Crack safe", "Needs amber card".
 - The validator and the bot both check that every key can be reached before its door.
+
+### As built (R7): doors, keys, glass and watching eyes
+
+- **`Sim/Gear/Devices`** holds what you carry and every device's state (D-102). Each step: pick up what you walk over; run the cameras, microphones and spotlights; find the device Use would work (nearest in reach, roughly ahead, in sight); work it while Use is held. It tells the sim whether it took Use, so one press never also opens the door beside a reader.
+- **State that others must read is in `LevelState`:** `DoorLocked`, `PropGone` (broken glass), `MovingLightOff` (a lamp shot out or unpowered), `AlarmOn`. Rays, bodies, light on the player, guards and the view all read those.
+- **`RayCast(..., sight)`** is the one place glass and vision panels are decided (D-103). `HasLineOfSight` is a sight ray.
+- **Cameras** see as guards do, one ray a step round three heights, with their own 0.9 s meter. **Microphones** use `SoundPaths`. **Spotlights** use `MovingLights.Strength`. None of them is a new way of seeing or hearing.
+- **Traces** live with the guards (`Guards.Traces`): devices report what was left; guards consider each once.
+- **`LockCheck`** is the validator's first rule: from a pad with empty pockets, every room and item must be reachable without the decoder.
+- **Drawing** (`Game/Rendering/GearView`): boxes in telling colours, drawn each frame; glass added over the scene after the solid world, writing no depth.
 
 ## 9. How each system is proven
 

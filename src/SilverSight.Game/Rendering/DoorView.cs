@@ -54,7 +54,22 @@ public sealed class DoorView : IDisposable
 
         // Built in its own space: X along the opening from the hinge side, Y up from the sill.
         MeshBuilder builder = new();
-        builder.AddBox(new Vector3(0f, 0f, -Thickness / 2f), new Vector3(_width, _height, Thickness / 2f), Color.White, MathF.Max(_width, _height));
+        float repeat = MathF.Max(_width, _height);
+        if (def.Window)
+        {
+            // A vision panel: the leaf is built as four pieces round a hole at head height.
+            float left = _width / 2f - DoorRules.WindowHalfWidth, right = _width / 2f + DoorRules.WindowHalfWidth;
+            float back = -Thickness / 2f, front = Thickness / 2f;
+            builder.AddBox(new Vector3(0f, 0f, back), new Vector3(_width, DoorRules.WindowBottom, front), Color.White, repeat);
+            builder.AddBox(new Vector3(0f, DoorRules.WindowTop, back), new Vector3(_width, _height, front), Color.White, repeat);
+            builder.AddBox(new Vector3(0f, DoorRules.WindowBottom, back), new Vector3(left, DoorRules.WindowTop, front), Color.White, repeat);
+            builder.AddBox(new Vector3(right, DoorRules.WindowBottom, back), new Vector3(_width, DoorRules.WindowTop, front), Color.White, repeat);
+        }
+        else
+        {
+            builder.AddBox(new Vector3(0f, 0f, -Thickness / 2f), new Vector3(_width, _height, Thickness / 2f), Color.White, repeat);
+        }
+
         _mesh = builder.Upload(device);
 
         // One small square, facing +Z, drawn once for each bullet mark on the leaf.
