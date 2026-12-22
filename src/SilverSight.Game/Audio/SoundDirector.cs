@@ -1,0 +1,164 @@
+using SilverSight.Engine.Audio;
+using SilverSight.Sim;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Player;
+using SilverSight.Sim.World;
+using N = System.Numerics;
+
+namespace SilverSight.Game.Audio;
+
+/// <summary>How a sound should be played for a listener.</summary>
+/// <param name="Volume">Loudness, 0 to 1.</param>
+/// <param name="Pan">−1 hard left to 1 hard right.</param>
+/// <param name="Muffled">Whether it comes through a shut door.</param>
+public readonly record struct SoundPlacement(float Volume, float Pan, bool Muffled);
+
+/// <summary>
+/// Turns the sim's events into sound (BRIEF §12). The player's own gun is played straight; everything else
+/// is placed: quieter with distance along the route sound takes through the rooms, panned to where it comes
+/// from, and muffled through a shut door. The same route guards will hear by.
+/// </summary>
+public sealed class SoundDirector : IDisposable
+{
+    /// <summary>How far each kind of sound carries in the open, in metres. First guesses.</summary>
+    public const float ImpactMetres = 22f;
+
+    /// <summary>How far a door is heard.</summary>
+    public const float DoorMetres = 16f;
+
+    /// <summary>How far a button, a breaking lamp or a falling body is heard.</summary>
+    public const float SmallSoundMetres = 14f;
+
+    /// <summary>How far to one side a sound can be placed, 0 to 1. Short of 1 so nothing is in one ear only.</summary>
+    public const float WidestPan = 0.8f;
+
+    /// <summary>Landing speed, in metres a second, at which a landing is at full volume.</summary>
+    private const float HardLanding = 9f;
+
+    private readonly SoundPlayer _player = new();
+
+    /// <summary>Renders every sound. Takes a moment; done once at start-up.</summary>
+    public SoundDirector()
+    {
+        foreach (SfxPreset preset in Sounds.All)
+        {
+            _player.Load(preset.Name, Synth.Render(preset));
+        }
+    }
+
+    /// <summary>The player underneath, for its master level and whether it is silent.</summary>
+    public SoundPlayer Player => _player;
+
+    /// <summary>Plays a sound for each thing the sim reported since last time.</summary>
+    public void ApplyEvents(GameSim sim)
+    {
+        foreach (SimEvent simEvent in sim.Events)
+        {
+            switch (simEvent.Kind)
+            {
+                case SimEventKind.ShotFired:
+                    if (simEvent.Detail >= 0 && simEvent.Detail < sim.Weapons.Slots.Count)
+                    {
+                        _player.Play(Sounds.GunShot(sim.Weapons.Slots[simEvent.Detail].Definition.Id));
+                    }
+
+                    break;
+
+                case SimEventKind.BulletHit:
+                    Placed(sim, Sounds.Impact((SurfaceKind)simEvent.Detail), simEvent.Position, ImpactMetres);
+                    break;
+
+                case SimEventKind.DryFire:
+                    _player.Play(Sounds.DryFire, 0.8f);
+                    break;
+
+                case SimEventKind.ReloadStarted:
+                    _player.Play(Sounds.ReloadStart, 0.8f);
+                    break;
+
+                case SimEventKind.ReloadClicked:
+                    _player.Play(Sounds.ReloadClick, 0.9f);
+                    break;
+
+                case SimEventKind.WeaponSwitched:
+                    _player.Play(Sounds.WeaponSwitch, 0.7f);
+                    break;
+
+                case SimEventKind.DoorOpening or SimEventKind.DoorClosing:
+                    Placed(sim, Sounds.DoorMove, simEvent.Position, DoorMetres);
+                    break;
+
+                case SimEventKind.DoorOpened or SimEventKind.DoorClosed:
+                    Placed(sim, Sounds.DoorStop, simEvent.Position, DoorMetres);
+                    break;
+
+                case SimEventKind.ButtonPressed:
+                    Placed(sim, Sounds.Button, simEvent.Position, SmallSoundMetres);
+                    break;
+
+                case SimEventKind.LampBroken:
+                    Placed(sim, Sounds.LampBreak, simEvent.Position, SmallSoundMetres);
+                    break;
+
+                case SimEventKind.FigureDown:
+                    Placed(sim, Sounds.BodyFall, simEvent.Position, SmallSoundMetres);
+                    break;
+
+                case SimEventKind.PlayerHurt:
+                    _player.Play(Sounds.Hurt);
+                    break;
+
+                case SimEventKind.Landed:
+                    _player.Play(Sounds.Land, Math.Clamp(simEvent.Amount / HardLanding, 0.25f, 1f));
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Works out how a sound made at a point should be played for a listener: how loud, how far to one side,
+    /// and whether muffled. Pure, so it can be tested without a sound device.
+    /// </summary>
+    /// <param name="level">The level.</param>
+    /// <param name="state">Door positions.</param>
+    /// <param name="source">Where the sound is made.</param>
+    /// <param name="loudnessMetres">How far it carries in the open.</param>
+    /// <param name="ear">Where the listener's head is.</param>
+    /// <param name="earRoom">The room the listener is in.</param>
+    /// <param name="yaw">Which way the listener faces.</param>
+    public static SoundPlacement Place(
+        Level level, LevelState state, N.Vector3 source, float loudnessMetres, N.Vector3 ear, int earRoom, float yaw)
+    {
+        // A point on a wall or floor can sit on a room's boundary; nudge towards the listener to find its room.
+        N.Vector3 towardsEar = ear - source;
+        N.Vector3 inside = towardsEar.LengthSquared() > 1e-6f ? source + N.Vector3.Normalize(towardsEar) * 0.05f : source;
+        int sourceRoom = level.FindRoom(inside, earRoom);
+        HeardSound heard = SoundPaths.Heard(level, state, source, sourceRoom, loudnessMetres, ear, earRoom);
+        if (heard.Strength <= 0f)
+        {
+            return default;
+        }
+
+        // Pan by where it seems to come from: the source, or the opening it came through.
+        N.Vector3 direction = heard.From - ear;
+        N.Vector2 flat = new(direction.X, direction.Z);
+        float pan = 0f;
+        if (flat.LengthSquared() > 0.01f)
+        {
+            N.Vector3 right = Spectator.Right(yaw);
+            pan = N.Vector2.Dot(N.Vector2.Normalize(flat), new N.Vector2(right.X, right.Z)) * WidestPan;
+        }
+
+        return new SoundPlacement(heard.Strength, pan, heard.Muffled);
+    }
+
+    /// <inheritdoc />
+    public void Dispose() => _player.Dispose();
+
+    private void Placed(GameSim sim, string sound, N.Vector3 position, float loudnessMetres)
+    {
+        SoundPlacement placement = Place(
+            sim.Level, sim.State, position, loudnessMetres, sim.Player.Eye, sim.Level.FindRoom(sim.Player.Eye, sim.Player.Room), sim.Player.Yaw);
+        _player.Play(sound, placement.Volume, placement.Pan, placement.Muffled);
+    }
+}

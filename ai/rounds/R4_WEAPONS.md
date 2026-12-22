@@ -89,6 +89,14 @@ Guards and their reactions, pickups dropped by guards, knife, shotgun, grenades,
 - **Pictures looked at:** the demo at 426×240 and 320×240; normal play with only the ammo count and the gun's name; aiming the pistol with the crosshair on the 3 m guard's face; the Longacre's scope.
 - 429 tests pass.
 
+**22 Dec 2026, P5:** sound. **Nothing here has been heard**: it is measured by tests only.
+- Engine `Audio/Synth.cs` and `SfxPreset.cs`, copied from PolyGunner as the brief says, plus a room tail (four damped echoes that die away over a set time), a muffled copy of any sound for hearing it through a door, and a WAV writer. `Audio/SoundPlayer.cs` plays through MonoGame and stays silent, without failing, on a machine with no sound device.
+- Game `Audio/Sounds.cs`: 20 recipes. Four guns (click, body, tail), dry fire, reload out and click, weapon switch, an impact for each surface, door move and stop, button, hurt, lamp break, landing, body fall. `Audio/SoundDirector.cs` plays the player's own gun straight and places everything else: volume by the route sound takes through the rooms (`SoundPaths`), pan by where it seems to come from, muffled through a shut door.
+- `--dump-sounds [folder]` writes every sound, clear and muffled, as WAV files without opening a window. Done once into `artifacts/sounds`.
+- A smoke run builds and plays every sound at zero volume, so the whole sound path is exercised without a noise; it ran clean.
+- **Found by test:** the first recipes didn't match their own descriptions. Measured by zero crossings in the first 50 ms, the rifle was duller than the pocket pistol and the silenced pistol only 30% duller than the unsilenced. Retuned until the order is right: rifle brightest, then pistol, silenced, sniper deepest.
+- 458 tests pass.
+
 ## Feedback
 
 **22 Dec 2026, while P4 was being built.** Gavin, on seeing the first dials: "the hud health/armor should be a continuous arc with slices through it vs rotated pieces in shape, more like ge64".

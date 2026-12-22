@@ -7,11 +7,17 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        LaunchOptions options = LaunchOptions.Parse(args);
+        if (options.DumpSoundsPath is string folder)
+        {
+            return DumpSounds(folder);
+        }
+
         GameHost? game = null;
         Exception? runError = null;
         try
         {
-            game = new GameHost(LaunchOptions.Parse(args));
+            game = new GameHost(options);
             game.Run();
         }
         catch (Exception error)
@@ -41,6 +47,32 @@ internal static class Program
         Console.Error.WriteLine(reported);
         TryWriteCrashLog(reported);
         return 1;
+    }
+
+    /// <summary>
+    /// Renders every sound to a WAV file in a folder, without opening a window, so the sounds can be listened
+    /// to and compared in any player.
+    /// </summary>
+    private static int DumpSounds(string folder)
+    {
+        try
+        {
+            foreach (SilverSight.Engine.Audio.SfxPreset preset in SilverSight.Game.Audio.Sounds.All)
+            {
+                short[] samples = SilverSight.Engine.Audio.Synth.Render(preset);
+                SilverSight.Engine.Audio.Synth.SaveWav(Path.Combine(folder, preset.Name + ".wav"), samples);
+                SilverSight.Engine.Audio.Synth.SaveWav(
+                    Path.Combine(folder, "muffled", preset.Name + ".wav"), SilverSight.Engine.Audio.Synth.Muffle(samples));
+            }
+
+            Console.WriteLine($"Wrote {SilverSight.Game.Audio.Sounds.All.Count} sounds to {Path.GetFullPath(folder)}");
+            return 0;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            Console.Error.WriteLine($"Couldn't write the sounds: {error.Message}");
+            return 1;
+        }
     }
 
     /// <summary>Writes crash.log beside the exe. A failure here must not hide the original error.</summary>

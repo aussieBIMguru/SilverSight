@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework.Input;
 using SilverSight.Engine.Input;
 using SilverSight.Engine.Rendering;
 using SilverSight.Game.Art;
+using SilverSight.Game.Audio;
 using SilverSight.Game.Debug;
 using SilverSight.Game.Hud;
 using SilverSight.Game.Input;
@@ -51,6 +52,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     private TextureSet? _textures;
     private GamePresenter? _presenter;
     private HudCanvas? _hudCanvas;
+    private SoundDirector? _sounds;
     private readonly HudDirector _hud = new();
     private readonly HudRenderer _hudRenderer = new();
     private DebugOverlay? _overlay;
@@ -127,6 +129,14 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         _textures = TextureFiles.LoadSet(GraphicsDevice);
         _presenter = new GamePresenter(GraphicsDevice, Content.Load<Effect>("Shaders/World"), _sim, _textures);
         _hudCanvas = new HudCanvas(GraphicsDevice, width, height);
+
+        // A smoke run goes through every step of making and playing sounds, but with the level at nothing:
+        // it may run while Gavin is working, and it still proves the sound path doesn't crash.
+        _sounds = new SoundDirector();
+        if (!ReadsDevices)
+        {
+            _sounds.Player.Volume = 0f;
+        }
         _overlay = new DebugOverlay(GraphicsDevice);
     }
 
@@ -176,6 +186,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         // Everyone who listens to the sim hears the same events, then the lists are emptied.
         _presenter?.ApplyEvents(_sim);
         _hud.ApplyEvents(_sim);
+        _sounds?.ApplyEvents(_sim);
         _sim.Events.Clear();
         _sim.Messages.Clear();
         _presenter?.Update(_sim, frameSeconds);
@@ -242,6 +253,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
             _overlay?.Dispose();
             _presenter?.Dispose();
             _hudCanvas?.Dispose();
+            _sounds?.Dispose();
             _textures?.Dispose();
             _target?.Dispose();
         }

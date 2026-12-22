@@ -1,0 +1,224 @@
+using SilverSight.Engine.Audio;
+using SilverSight.Game.Audio;
+using SilverSight.Sim.Weapons;
+using SilverSight.Sim.World;
+using SilverSight.Tests.World;
+using N = System.Numerics;
+
+namespace SilverSight.Tests.Audio;
+
+/// <summary>
+/// The synth and the sounds, measured rather than heard: nobody has listened to these yet. The tests check
+/// what can be checked by numbers: that each sound exists, is the right sort of length and level, and that
+/// the guns differ from each other in the ways the design says.
+/// </summary>
+public sealed class SoundTests
+{
+    public static TheoryData<string> Names => [.. Sounds.All.Select(preset => preset.Name)];
+
+    private static short[] Render(string name) => Synth.Render(Sounds.All.Single(preset => preset.Name == name));
+
+    /// <summary>Loudness: root mean square of the samples, 0 to 1.</summary>
+    private static double Level(ReadOnlySpan<short> samples)
+    {
+        double sum = 0;
+        foreach (short sample in samples)
+        {
+            sum += (double)sample * sample;
+        }
+
+        return Math.Sqrt(sum / Math.Max(1, samples.Length)) / short.MaxValue;
+    }
+
+    /// <summary>Brightness: how often the wave crosses zero, per second. Hiss is high, a thump is low.</summary>
+    private static double Brightness(short[] samples)
+    {
+        int crossings = 0;
+        for (int i = 1; i < samples.Length; i++)
+        {
+            crossings += (samples[i - 1] < 0) != (samples[i] < 0) ? 1 : 0;
+        }
+
+        return crossings * (double)Synth.DefaultSampleRate / samples.Length;
+    }
+
+    [Fact]
+    public void EveryEventThatMakesNoise_HasASound()
+    {
+        HashSet<string> names = [.. Sounds.All.Select(preset => preset.Name)];
+
+        Assert.Equal(names.Count, Sounds.All.Count);
+        Assert.All(Arsenal.CoreFour, gun => Assert.Contains(Sounds.GunShot(gun.Id), names));
+        Assert.All(Enum.GetValues<SurfaceKind>(), kind => Assert.Contains(Sounds.Impact(kind), names));
+        Assert.All(
+            new[] { Sounds.DryFire, Sounds.ReloadStart, Sounds.ReloadClick, Sounds.WeaponSwitch, Sounds.DoorMove, Sounds.DoorStop, Sounds.Button, Sounds.Hurt, Sounds.LampBreak, Sounds.Land, Sounds.BodyFall },
+            name => Assert.Contains(name, names));
+    }
+
+    [Theory]
+    [MemberData(nameof(Names))]
+    public void Sound_IsAudible_NotClipped_AShortEffect_AndTheSameEveryTime(string name)
+    {
+        short[] samples = Render(name);
+
+        Assert.InRange(samples.Length / (double)Synth.DefaultSampleRate, 0.01, 2.0);
+        Assert.InRange(Level(samples), 0.01, 0.6);
+        Assert.True(samples.Max(s => Math.Abs((int)s)) > 2500, "it should have a clear peak");
+        Assert.True(samples.Max(s => Math.Abs((int)s)) < short.MaxValue, "it shouldn't hit the ceiling");
+
+        // It ends quietly rather than being cut off, which would click: the last millisecond is near silence.
+        int peak = samples.Max(s => Math.Abs((int)s));
+        int ending = samples[^22..].Max(s => Math.Abs((int)s));
+        Assert.True(ending < peak * 0.2, $"ends at {ending} of a peak of {peak}");
+
+        Assert.Equal(samples, Render(name));
+    }
+
+    [Fact]
+    public void TheFourGuns_DifferTheWayTheDesignSays()
+    {
+        short[] wren = Render(Sounds.GunShot("wren9"));
+        short[] halden = Render(Sounds.GunShot("halden_s"));
+        short[] rifle = Render(Sounds.GunShot("kolt_varga_74"));
+        short[] sniper = Render(Sounds.GunShot("longacre"));
+
+        // Compare the shot itself, the first twentieth of a second, so a long tail doesn't swamp the measure.
+        static short[] Crack(short[] sound) => sound[..(Synth.DefaultSampleRate / 20)];
+        double wrenBright = Brightness(Crack(wren)), haldenBright = Brightness(Crack(halden));
+        double rifleBright = Brightness(Crack(rifle)), sniperBright = Brightness(Crack(sniper));
+        string measured = $"brightness wren {wrenBright:0}, halden {haldenBright:0}, rifle {rifleBright:0}, sniper {sniperBright:0}; " +
+            $"peaks {Peak(wren)}, {Peak(halden)}, {Peak(rifle)}, {Peak(sniper)}";
+
+        // The silenced pistol is much shorter (no tail), quieter and duller.
+        Assert.True(samples(halden) < samples(wren) * 0.55, "the silenced shot should be shorter");
+        Assert.True(Peak(halden) < Peak(wren) * 0.7, measured);
+        Assert.True(haldenBright < wrenBright * 0.6, measured);
+
+        // The sniper rifle is the longest and the deepest; the assault rifle the brightest.
+        Assert.True(sniper.Length > rifle.Length * 2);
+        Assert.True(sniper.Length > wren.Length * 2);
+        Assert.True(sniperBright < rifleBright, measured);
+        Assert.True(rifleBright > haldenBright * 1.5, measured);
+
+        // A burst must not smear: the rifle's shot is mostly over before the next one, a tenth of a second on.
+        int tenth = Synth.DefaultSampleRate / 10;
+        Assert.True(Level(rifle.AsSpan(tenth)) < Level(rifle.AsSpan(0, tenth)) * 0.5);
+
+        static int samples(short[] sound) => sound.Length;
+        static int Peak(short[] sound) => sound.Max(s => Math.Abs((int)s));
+    }
+
+    [Fact]
+    public void Impacts_SoundDifferentBySurface()
+    {
+        double metal = Brightness(Render(Sounds.Impact(SurfaceKind.Metal)));
+        double glass = Brightness(Render(Sounds.Impact(SurfaceKind.Glass)));
+        double wood = Brightness(Render(Sounds.Impact(SurfaceKind.Wood)));
+        double flesh = Brightness(Render(Sounds.Impact(SurfaceKind.Flesh)));
+
+        Assert.True(glass > wood * 2);
+        Assert.True(metal > wood);
+        Assert.True(flesh < metal * 0.5);
+    }
+
+    [Fact]
+    public void Tail_MakesASoundLonger_AndItFadesOut()
+    {
+        SfxPreset dry = new("dry", [new SynthVoice { Wave = Waveform.Noise, Frequency = 4000f, Decay = 0.03f, Sustain = 0f, Hold = 0f, Release = 0f }]);
+        SfxPreset wet = dry with { TailSeconds = 0.4f };
+
+        short[] drySamples = Synth.Render(dry), wetSamples = Synth.Render(wet);
+
+        Assert.True(wetSamples.Length > drySamples.Length + Synth.DefaultSampleRate * 0.35);
+        double early = Level(wetSamples.AsSpan(drySamples.Length, 2000));
+        double late = Level(wetSamples.AsSpan(wetSamples.Length - 2000));
+        Assert.True(early > 0.002, "the tail should be heard after the dry sound ends");
+        Assert.True(late < early * 0.3);
+    }
+
+    [Fact]
+    public void Muffle_TakesTheHighsOff_AndMakesItQuieter()
+    {
+        short[] clear = Render(Sounds.GunShot("kolt_varga_74"));
+
+        short[] muffled = Synth.Muffle(clear);
+
+        Assert.Equal(clear.Length, muffled.Length);
+        Assert.True(Brightness(muffled) < Brightness(clear) * 0.5);
+        Assert.True(Level(muffled) < Level(clear));
+        Assert.True(Level(muffled) > 0.01, "it should still be heard");
+    }
+
+    [Fact]
+    public void Envelope_RisesHoldsAndFalls()
+    {
+        SynthVoice voice = new() { Delay = 0.1f, Attack = 0.1f, Decay = 0.1f, Sustain = 0.5f, Hold = 0.1f, Release = 0.1f };
+
+        Assert.Equal(0f, Synth.Envelope(voice, 0.05f));
+        Assert.Equal(0.5f, Synth.Envelope(voice, 0.15f), 3);
+        Assert.Equal(1f, Synth.Envelope(voice, 0.2f), 3);
+        Assert.Equal(0.5f, Synth.Envelope(voice, 0.35f), 3);
+        Assert.Equal(0.25f, Synth.Envelope(voice, 0.45f), 3);
+        Assert.Equal(0f, Synth.Envelope(voice, 0.6f));
+    }
+
+    [Fact]
+    public void Wav_HasAProperHeader_AndTheSamples()
+    {
+        string path = Path.Combine(Path.GetTempPath(), "silversight-" + Guid.NewGuid().ToString("N") + ".wav");
+        try
+        {
+            Synth.SaveWav(path, [0, 1000, -1000, short.MaxValue]);
+            byte[] bytes = File.ReadAllBytes(path);
+
+            Assert.Equal("RIFF", System.Text.Encoding.ASCII.GetString(bytes, 0, 4));
+            Assert.Equal("WAVE", System.Text.Encoding.ASCII.GetString(bytes, 8, 4));
+            Assert.Equal(44 + 8, bytes.Length);
+            Assert.Equal(Synth.DefaultSampleRate, BitConverter.ToInt32(bytes, 24));
+            Assert.Equal(1000, BitConverter.ToInt16(bytes, 46));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void ASoundToTheRight_IsPlayedOnTheRight_AndQuieterWithDistance()
+    {
+        Level level = TestLevels.OneRoom();
+        LevelState state = new(level);
+        N.Vector3 ear = new(5f, 1.6f, 5f);
+
+        // Facing north (−Z), east (+X) is to the right.
+        SoundPlacement right = SoundDirector.Place(level, state, new N.Vector3(8f, 1f, 5f), 20f, ear, 0, yaw: 0f);
+        SoundPlacement left = SoundDirector.Place(level, state, new N.Vector3(2f, 1f, 5f), 20f, ear, 0, yaw: 0f);
+        SoundPlacement ahead = SoundDirector.Place(level, state, new N.Vector3(5f, 1f, 1f), 20f, ear, 0, yaw: 0f);
+        SoundPlacement tooFar = SoundDirector.Place(level, state, new N.Vector3(9f, 1f, 9f), 3f, ear, 0, yaw: 0f);
+
+        Assert.Equal(SoundDirector.WidestPan, right.Pan, 2);
+        Assert.Equal(-SoundDirector.WidestPan, left.Pan, 2);
+        Assert.Equal(0f, ahead.Pan, 2);
+        Assert.True(right.Volume > 0.8f && ahead.Volume < right.Volume);
+        Assert.Equal(0f, tooFar.Volume);
+    }
+
+    [Fact]
+    public void ASoundBehindAShutDoor_IsMuffled_AndSeemsToComeFromTheDoorway()
+    {
+        Level level = TestLevels.TwoRooms(new DoorDef(DoorKind.Slide, "door"));
+        LevelState state = new(level);
+        N.Vector3 ear = new(3f, 1.6f, 1f);
+        int east = level.RoomIndex("east");
+
+        // The listener faces north in the east room; the doorway is to his left and behind, the source beyond it.
+        SoundPlacement shut = SoundDirector.Place(level, state, new N.Vector3(-3f, 1f, 3f), 40f, ear, east, yaw: 0f);
+        state.DoorOpen[0] = 1f;
+        SoundPlacement open = SoundDirector.Place(level, state, new N.Vector3(-3f, 1f, 3f), 40f, ear, east, yaw: 0f);
+
+        Assert.True(shut.Muffled);
+        Assert.False(open.Muffled);
+        Assert.True(open.Volume > shut.Volume);
+        Assert.True(shut.Pan < -0.3f);
+    }
+}

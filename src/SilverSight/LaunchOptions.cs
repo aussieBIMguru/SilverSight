@@ -50,6 +50,9 @@ public sealed record LaunchOptions
     /// <summary>Draw the HUD from made-up state instead of the game's, to see every part of it at once.</summary>
     public bool HudDemo { get; init; }
 
+    /// <summary>When set, write every sound as a WAV file into this folder and exit without opening a window.</summary>
+    public string? DumpSoundsPath { get; init; }
+
     /// <summary>Arguments that couldn't be read; reported, never fatal.</summary>
     public IReadOnlyList<string> Warnings { get; init; } = [];
 
@@ -115,6 +118,10 @@ public sealed record LaunchOptions
 
                 case "--hud-demo":
                     options = options with { HudDemo = true };
+                    break;
+
+                case "--dump-sounds":
+                    options = options with { DumpSoundsPath = HasValue(args, i) ? args[++i] : "sounds" };
                     break;
 
                 case "--weapon":
