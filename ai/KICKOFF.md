@@ -28,7 +28,7 @@ Gavin names a stage ("follow Stage A"). Read `CLAUDE.md`, `ai/HANDOVER.md` and `
 
 1. **Review `ai/ENGINE.md` as a sceptic.** Look for missing pieces, wrong dependencies and things that will hurt later, above all: open areas in a room-and-portal world, moving lights at 60 frames a second, and splitting faces for baked light. Fix the document and log the changes.
 2. **Round R2, milestone M1:** rooms, portals, doors, movement, the small jump, debug overlays, and the first eight rooms of the Halcyon rig, one of them outdoors. Test bays `move` and `deck`.
-3. **Round R3, milestone M2:** lighting and graphics as in ENGINE §3, and jointed characters, posed and lit. Test bay `light`.
+3. **Round R3, milestone M2:** lighting and graphics as in ENGINE §4, and jointed characters, posed and lit. Test bay `light`.
 4. Stop.
 
 ## Stage C: weapons and HUD (unattended)

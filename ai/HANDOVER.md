@@ -4,7 +4,7 @@
 
 ## Now
 
-- **Current round:** [R1 Skeleton](rounds/R1_SKELETON.md), all phases built, **waiting for Gavin's play-test**.
+- **Current round:** [R2 Rooms and movement](rounds/R2_ROOMS.md), **building**, unattended (KICKOFF Stage B). R1 is built and still waits for Gavin's play-test.
 - **State:** builds with 0 warnings, 58 tests pass, smoke run green. A free camera flies round a textured, fogged, lamp-lit storeroom and corridor with the late-90s picture.
 - **Next step:** Gavin looks at the room (and tries F5 in Visual Studio). Then Stage B of [`KICKOFF.md`](KICKOFF.md): the sceptical ENGINE review, then R2 and R3, unattended.
 - **Tooling:** `git` isn't on PATH; use GitHub Desktop's copy (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`). Shaders build through the `dotnet-mgcb` local tool, restored automatically by the build.

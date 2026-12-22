@@ -1,20 +1,22 @@
 # SilverSight: Engine design
 
-*Version 0.4 · 22 Dec 2026. The design from the top down: the whole first, then each system, then how each is proven. `BRIEF.md` says what the game is; this says how the engine is put together. Numbers are first guesses.*
+*Version 0.5 · 22 Dec 2026. The design from the top down: the whole first, then each system, then how each is proven. `BRIEF.md` says what the game is; this says how the engine is put together. Numbers are first guesses.*
+
+*0.5 is the sceptical review before R2 (DECISIONS D-49 to D-58). What changed: a world model section (§3), light sampling moved into the sim, moving lights done in the shader, faces split on a world grid, open areas spelled out, textures as PNG files, and the systems table put in an order that can be built.*
 
 **Rule for this stage:** no missions, story or menus until every system here works on the test level (Halcyon Platform).
 
 ## 1. The whole
 
 ```
- input ──> SIM (60 Hz, no MonoGame) ──> snapshot + events ──> VIEW (redraw rate)
-           player, weapons, guards,                           renderer, weapon view,
-           rooms, doors, damage                               HUD, audio, effects
+ input ──> SIM (60 Hz, no MonoGame) ──> state + events ──> VIEW (redraw rate)
+           player, weapons, guards,                        renderer, weapon view,
+           rooms, doors, lights, damage                    HUD, audio, effects
 ```
 
 - **The sim decides; the view shows.** The view never changes the sim.
-- **Snapshot:** what exists now (positions, poses, ammo, health). The view blends the last two for smooth movement.
-- **Events:** things that happened once (shot fired, bullet hit metal, guard shouted). Each becomes sound, a decal, a flash or a HUD message.
+- **State:** what exists now (positions, poses, ammo, health, door and lamp states). Anything that moves keeps its last two steps, and the view blends them. There is no whole-world snapshot copy: it would cost an allocation every step to give the same result.
+- **Events:** things that happened once (shot fired, door opened, lamp broken, guard shouted). Each becomes sound, a decal, a flash, a rebuilt room mesh or a HUD message. The sim adds them to a queue; the view empties it every frame.
 - **Inputs are plain data** (`PlayerCommand`: move, look, fire, reload...), so a test, the bot, a replay or a gamepad can all drive the same game.
 
 ### One frame
@@ -22,45 +24,115 @@
 1. Read devices into a `PlayerCommand`. Mouse look goes straight to the camera, so aiming never lags.
 2. Run 0 to 5 sim steps.
 3. Turn the new events into sounds and effects.
-4. Redraw the 3D scene if it's due: rooms, props, characters, effects, then the weapon on its own depth range.
+4. Redraw the 3D scene if it's due: sky, rooms, props, characters, effects, then the weapon on its own depth range.
 5. Draw the HUD every frame, scale up, present.
 
 ## 2. Systems
 
 | System | Lives in | Owns | Needs |
 |---|---|---|---|
-| **World** | Sim | Rooms, portals, doors, ray casts, sound spread, routes | Nothing |
-| **Player** | Sim | Movement, small jump, stance, health, armour, view angles | World |
-| **Weapons** | Sim | Fire, reload, switch, spread, ray hits, noise | World, bodies |
+| **World** | Sim | Rooms, portals, door movement, lamps and moving lights, ray casts, light at a point, what can be seen from where, sound spread, routes | Nothing |
+| **Player** | Sim | Movement, small jump, stance, ladders, health, armour, view angles | World |
 | **Bodies** | Sim | Joints, poses, hit zones, animation timing | Nothing |
-| **Devices** | Sim | Doors, locks, terminals, safes, cameras, spotlights, planted items, links between them | World |
+| **Weapons** | Sim | Fire, reload, switch, spread, ray hits, noise | World, Bodies |
+| **Devices** | Sim | Locks, terminals, safes, cameras, spotlight controls, planted items, links between them | World |
 | **Guards** | Sim | Senses, decisions, movement, shooting | World, Bodies, Weapons, Devices |
-| **Renderer** | Engine | Meshes, textures, lighting, fog, low-res target | Nothing |
+| **Renderer** | Engine | Meshes, textures, the world shader, fog, low-res target, lines for debug overlays | Nothing |
+| **Level view** | Game | Room meshes built from the world, baked light, sky, doors, characters | Renderer, World |
 | **Weapon view** | Game | The gun and hands on screen: sway, kick, reload dip | Renderer |
 | **HUD** | Game | Dials, ammo, crosshair, messages | Renderer |
 | **Audio** | Engine | Synth, voices, position, reverb | Nothing |
 
 "Needs" only ever points up the table within the sim, so systems can be built and tested in this order.
 
-## 3. Lighting and graphics
+**Who owns a door:** the World moves it and knows whether it blocks walking, sight and sound. Devices decide who may open it (locks, cards, links). A plain door needs no device.
+
+**Why light is in the World:** guards see you more easily when you're lit, and a broken lamp must make a room darker for them as well as for the picture. So "how much light reaches this point" is one pure function in the sim. The view bakes room meshes with it; guards will ask it about the player.
+
+## 3. The world model
+
+One structure for drawing, collision, navigation, sight, hearing and light (BRIEF §7). The details that the brief leaves open:
+
+- **A room is convex.** Its floor outline is a convex polygon, with a floor height (flat or one slope), and a ceiling height or open sky. An L-shaped or large space is several rooms joined by **open portals** along their shared edges. Convex rooms make "inside", "straight line across" and "which wall is next" trivial and exact. The designer (M6) will split drawn shapes into convex rooms itself.
+- **Edges** are wall (full height), rail (blocks walking, not sight) or carry portals. A portal is a span of an edge with a sill and a head height, so one type covers doorways, windows, vents, ledges you can drop off, and fully open joins.
+- **Walls have thickness** because a doorway is its own small room filling the gap between two rooms. A door sits in the portal in the middle of it.
+- **Rooms stack.** Finding a room uses the outline and the height range, so a pump room can sit under a mess hall.
+- **Stairs** are a run of thin rooms, each a step higher. **Ramps** are sloped rooms. **Ladders** are a strip on a wall under a raised portal.
+- **Props** are boxes owned by one room: they block, can be stood on, and stop rays.
+- **Pads** are named points with a facing. Test bays start at one.
+
+### Open areas
+
+Rooms and portals suit buildings; outdoors needs care (BRIEF §14's biggest risk).
+
+- An open area is a **grid of open-sky rooms**, roughly 8 to 12 m across, joined by open portals. Portal drawing then still cuts out what is behind the camera or a building, and collision and rays still only look at nearby rooms.
+- **Height outdoors** (a helipad, a ledge, a ramp) is more rooms with different floor heights. A drop is a portal whose sill is the higher floor: you can walk off it, see over it, and not walk back up.
+- **The edge of the world** is a rail or a wall, never an open edge. A ray that leaves over a rail hits nothing.
+- **Sky and sea** are drawn first, whenever any open-sky room is on screen. The outdoor fog colour is the horizon colour, so the far edge fades into it.
+- **Fog belongs to the surface, not the camera.** Each room's surfaces fade to that room's fog, so looking out of a dark doorway shows a bright hazy deck, and nothing pops when you step through.
+- **Cost:** the flood visits each room once however many ways lead to it (it tracks the screen area per room and only revisits when that grows), so a 3×3 grid costs 9 visits, not every path through it.
+- **Not solved yet:** uneven ground (jungle) and foliage. Sloped rooms cover gentle terrain; a height field per room is the likely answer, decided before Mission 8.
+
+### Questions the world answers
+
+| Question | Used by |
+|---|---|
+| Which room is this point in? | Everything |
+| What does this ray hit first? (walks room to room through portals; closed doors stop it) | Sight, bullets, shadows, use |
+| What blocks this body here? (walls, jambs, rails, shut doors, props, steps too high) | Player, guards |
+| Which rooms can be seen from here? (portal flood) | Drawing; later, which guards are awake |
+| How much light reaches this point? | Baking, characters, guard sight |
+
+## 4. Lighting and graphics
 
 | Layer | What it does |
 |---|---|
-| **Baked light** | Each room's lamps are spread over wall and floor vertices at load, with simple shadowing. Big faces are split to about 1 metre so light has shape. |
-| **Portal spill** | Light passes through doorways, so a bright corridor leaks into a dark room. |
-| **Character light** | One colour and direction sampled from the room, blended as they move. |
-| **Dynamic light** | Up to 4 short-lived lights: muzzle flash, explosion. |
-| **Moving light** | Searchlights and alarm beacons: a cone that sweeps over surfaces and characters. Standing in one makes you easier to see. |
-| **Lamps can break** | Shooting one re-bakes that room without it. Darker rooms help you hide. |
-| **Surface** | 32 to 64 pixel textures made in code, three-point filter, texture × vertex colour. |
-| **Air** | Smooth fog per room, blended through portals. |
+| **Baked light** | Each room's lamps are spread over wall, floor and prop vertices at load, with a shadow ray to each lamp. Stored as vertex colour. |
+| **Portal spill** | The shadow ray walks through portals, so a bright corridor leaks into a dark room through an open doorway. A portal that holds a door passes no baked light: a shut door with light under it would look wrong, and re-baking as it swings would pop. |
+| **Lamps can break** | The sim marks the lamp dead and raises an event; the view re-bakes that room and the rooms its light reached. Darker rooms help you hide. |
+| **Character light** | One colour and one direction sampled from the same function at the chest, eased as they move. |
+| **Dynamic light** | Muzzle flash, explosion: a short-lived point light. |
+| **Moving light** | Searchlights and alarm beacons: a cone that sweeps on the sim clock. Standing in one makes you easier to see. |
+| **Surface** | 32 to 64 pixel PNG textures (below), three-point filter, texture × vertex colour. |
+| **Air** | Smooth fog per room. |
 | **Finish** | 426×240 target, 15-bit dither, slight softness on scale-up. |
 
-Render order: sky → rooms front to back → props → characters → decals → glass and smoke back to front → weapon.
+Render order: sky → rooms near to far → props → characters → decals → glass and smoke back to front → weapon.
 
-**Budget:** 5,000 triangles a frame, 60 frames a second on a laptop's built-in graphics.
+### Splitting faces for baked light
 
-## 4. Weapons: display, fire, reload
+Vertex light needs vertices, so big faces are split. Three traps, and the answers:
+
+- **Cracks.** If each face is split from its own corner, neighbouring faces get vertices in different places, and single-pixel gaps sparkle along the join. So everything is split on **one world grid**: floors and ceilings along the grid lines, walls where the grid lines cross them and at fixed heights. Faces that meet share their vertices.
+- **Texture seams.** Texture coordinates also come from world position, so a floor tiles straight across the join between two rooms.
+- **Triangle count.** A 1 m grid makes a plain room about 600 triangles and would make the deck thousands. The cell size is set per room: 1 m indoors, 2 m or more outdoors where light is flat.
+
+### Moving and dynamic lights
+
+Baked vertex light can't move, and re-baking 60 times a second is out of the question. So these are done **in the world shader, per pixel**: up to 4 lights for each room drawn, each a point or a cone, added to the baked colour. The facing comes from the surface itself (screen-space derivatives), so meshes need no normals.
+
+- The sim owns the light's position and aim; it steps on the sim clock, so a sweep is the same in a replay.
+- A light is applied only to its own room and the rooms the world says it reaches through open portals. That stops a searchlight shining through a wall into the room behind. Inside those rooms it has no shadows; props don't block it. Accepted for now.
+- "Am I lit?" for guard sight is answered in the sim with a real ray, so standing behind a crate does hide you even though the picture shows no shadow.
+
+### Textures
+
+Textures are **PNG files**, 32 to 64 pixels a side, with small palettes (D-49).
+
+- `tools/SilverSight.TextureGen` draws the starter set in code and writes `assets/textures/generated/`. It also checks that each one tiles and saves a contact sheet.
+- The game loads every PNG at startup. A file of the same name in `assets/textures/custom/` **always wins**, and the generator never writes there, so a repaint is safe.
+- A level names its textures. A missing name draws as an obvious checker and is logged; it never stops the game.
+- Fully transparent texels are cut out (gratings, rails). There is no blending except for glass.
+
+### Budget
+
+60 frames a second on a laptop's built-in graphics.
+
+- **Things with a silhouette** (props, characters, weapons, effects): 5,000 triangles a frame. This is the number that keeps the period look.
+- **Flat world surfaces** are split only to carry light, which changes nothing about their shape, so they are counted apart: 20,000 a frame as a first limit. Measured in the `all` bay at M5.
+- Draw calls: one per texture per visible room, plus one per body part. Fine at this scale; batch body parts if guards ever cost more than the world.
+
+## 5. Weapons: display, fire, reload
 
 One state machine for every gun. The sim owns it; the weapon view only animates it.
 
@@ -87,15 +159,15 @@ Raising ──> Ready ──trigger──> Firing ──cooldown──> Ready
 
 A normal guard has 100 health, so a pistol needs four body shots or one to the head. Knife, shotgun, grenades and remote charges follow the core four, through the same state machine.
 
-## 5. HUD
+## 6. HUD
 
 - Drawn on a fixed low-res canvas over the scene, at full frame rate.
 - **Health and armour dials:** left and right of the view, segmented, appear when hit, fade after 2 seconds.
 - **Ammo:** magazine and reserve, bottom right, with an icon for the round. The magazine number counts back up at the reload click.
 - **Crosshair:** only while aiming. **Messages:** one line, lower left. **Hit direction:** red edge flash.
-- The HUD reads the snapshot and events only. A picture test feeds it a made-up snapshot, with no game running.
+- The HUD reads the state and events only. A picture test feeds it made-up state, with no game running.
 
-## 6. Enemies
+## 7. Enemies
 
 Built in layers, each usable before the next exists:
 
@@ -112,7 +184,7 @@ First-guess chance to hit, each shot, on Secret Agent:
 |---|---:|---:|---:|---:|
 | Chance | 70% | 45% | 25% | 8% |
 
-## 7. Devices: doors, keys, terminals and gadgets
+## 8. Devices: doors, keys, terminals and gadgets
 
 One system covers everything you can use, plant, crack, hack or break. A new device is mostly new data, not new code.
 
@@ -158,7 +230,7 @@ Every device has a **state**, an optional **need** (a key item or gadget), a **u
 - The one prompt on screen says what will happen: "Crack safe", "Needs amber card".
 - The validator and the bot both check that every key can be reached before its door.
 
-## 8. How each system is proven
+## 9. How each system is proven
 
 Every system gets three kinds of proof before the next one starts:
 

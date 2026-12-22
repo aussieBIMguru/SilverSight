@@ -1,6 +1,6 @@
 # SilverSight: Project Brief
 
-*Version 0.8 · 22 Dec 2026 · Owner: Gavin Nicholls*
+*Version 0.9 · 22 Dec 2026 · Owner: Gavin Nicholls*
 
 ## 1. Vision
 
@@ -70,7 +70,8 @@ Code is **copied in**, not shared through a library. The games will pull in diff
 | Framework | **MonoGame 3.8.6.1**, `WindowsDX` (DirectX 11) |
 | Maths in the sim | `System.Numerics`, so PolyGunner's pure code moves across unchanged; converted to MonoGame types only when drawing |
 | Shaders | HLSL `.fx`, the only thing in the content pipeline |
-| Models, textures, sounds, music | Built in code. No external asset files for now. |
+| Models, sounds, music, font | Built in code. No external asset files for now. |
+| Textures | **PNG files**, 32 to 64 pixels with small palettes. A generator tool (`tools/SilverSight.TextureGen`) draws the starter set in code into `assets/textures/generated`. The game loads PNGs at startup, and a file of the same name in `assets/textures/custom` always wins, so a hand repaint is never overwritten (D-49). |
 | Data | JSON through `System.Text.Json` source generation: camelCase, enums as strings, `schemaVersion` with migrations |
 | Designer UI | Dear ImGui through `ImGui.NET`, from M6 |
 | Tests | xUnit |
@@ -107,7 +108,12 @@ SilverSight/
     SilverSight.Game/          scenes and HUD: turn sim state into pictures and sound     [Engine + Sim]
     SilverSight.Sim/           levels, movement, weapons, guards, hostages, objectives    [no MonoGame]
   tests/
-    SilverSight.Tests/         tests Sim directly
+    SilverSight.Tests/         tests every project
+  tools/
+    SilverSight.TextureGen/    draws the starter textures and their contact sheet             [no MonoGame]
+  assets/textures/
+    generated/                 written by the tool; safe to regenerate
+    custom/                    Gavin's repaints; same file name wins; never written by tools
   missions/                  shipped missions (JSON)
 ```
 
@@ -125,7 +131,7 @@ PolyGunner imitates flat-shaded 16-bit polygons. This game is one generation lat
 
 | Feature | PolyGunner | SilverSight |
 |---|---|---|
-| Surfaces | Flat colour | Small textures, 32×32 or 64×64, few colours |
+| Surfaces | Flat colour | Small PNG textures, 32×32 or 64×64, few colours |
 | Filtering | None | **Three-point filter**, the smeary look of that hardware |
 | Lighting | One sun, hard bands | **Baked vertex colours** per room, smoothly blended, plus muzzle flashes |
 | Vertex wobble | On | **Off.** Wobble belongs to a different console; kept as a toggle |
@@ -196,15 +202,16 @@ All names and shapes are ours; the type in brackets says what each should *feel*
 - **Penetration:** glass and thin doors only.
 - **Pickups:** guards drop what they carried, and you keep **every weapon you find**. A second copy gives ammo.
 - **Reload:** the gun dips out of view and comes back. Unused rounds return to the pool; nothing is lost.
-- **Gadgets** are given per mission: lock decoder, data copier, bugs, tracker, camera jammer, charges, sleeper darts. What they work on (doors, keycards, terminals, safes, cameras, spotlights) is one shared system, designed in [`ENGINE.md`](ENGINE.md) §7.
+- **Gadgets** are given per mission: lock decoder, data copier, bugs, tracker, camera jammer, charges, sleeper darts. What they work on (doors, keycards, terminals, safes, cameras, spotlights) is one shared system, designed in [`ENGINE.md`](ENGINE.md) §8.
 - **Destructible props:** crates, monitors, glass, and fuel drums that explode and chain.
 
 ## 7. Levels: rooms and portals
 
 One data model drives drawing, collision, navigation, sight and hearing. This is the most important technical decision in the project.
 
-- A **room** is a floor outline (polygon), a floor height with an optional slope, a ceiling height, wall, floor and ceiling textures, a light colour, and a list of props. Rooms can sit above each other.
+- A **room** is a convex floor outline, a floor height with an optional slope, a ceiling height or open sky, wall, floor and ceiling textures, a light colour, and a list of props. Rooms can sit above each other. A bigger or L-shaped space is several rooms joined by open portals (D-50).
 - A **portal** joins two rooms: a doorway, window, stairwell or open edge. It can hold a **door** (sliding, swinging, locked, keyed, one-way).
+- The details, and how open areas fit this, are in [`ENGINE.md`](ENGINE.md) §3.
 - **Pads** are named points with a facing: guard posts, patrol stops, cover, alarm buttons, spawn points, hostage spots.
 
 | System | Uses rooms and portals for |
@@ -436,7 +443,7 @@ Work happens in **rounds**. The rules are in [`CLAUDE.md`](../CLAUDE.md), and on
 |---|---|---|
 | **M0** | Skeleton | Solution builds on .NET 10; MonoGame window; 60 Hz sim; low-res target; a textured, fogged, three-point-filtered room; port traps checked |
 | **M1** | Rooms and movement | Room and portal format; walking, crouching, stairs, sliding; doors; portal drawing; debug overlays; the first eight rooms of the rig, one of them outdoors |
-| **M2** | Lighting and graphics | Baked room light, light through doorways, breakable lamps, muzzle-flash light, fog, textures made in code, jointed characters posed and lit |
+| **M2** | Lighting and graphics | Baked room light, light through doorways, breakable lamps, muzzle-flash light, searchlights and beacons, fog, the PNG texture set and its generator, jointed characters posed and lit |
 | **M3** | Weapons and HUD | The core four guns: on-screen display, fire, reload, switch, precision aim, decals, noise, sounds; ammo, crosshair and the health and armour dials |
 | **M4** | Enemies | Hit reactions on a dummy, then movement, senses, decisions and shooting back; player damage and death. **"Is it fun?" check.** |
 | **M5** | Devices and engine proof | Doors with keys and cards, terminals, safes, cameras, spotlights, bugs and charges, all linkable. Then every test bay passes together, within the performance budget; the bot clears the rig; loose ends fixed. **Gavin signs off the feel.** |
@@ -462,7 +469,7 @@ M4 and M5 are the gate. If fighting a handful of guards on the rig isn't fun, we
 
 ## 18. Settled and still open
 
-**Settled with Gavin on 22 Dec 2026** (D-19 to D-30): art in code; authentic picture at 60 fps; widescreen; mouse and keyboard first; auto-aim on gamepad only; small jump; red hit marks; dip reload; carry everything; dials only when hit; guard toughness and brains; alarms; restart on failure; tone and era; disguise, Vienna, Corvane, jungle and hostages.
+**Settled with Gavin on 22 Dec 2026** (D-19 to D-30, D-49): art in code, except textures, which are PNG files he can repaint; authentic picture at 60 fps; widescreen; mouse and keyboard first; auto-aim on gamepad only; small jump; red hit marks; dip reload; carry everything; dials only when hit; guard toughness and brains; alarms; restart on failure; tone and era; disguise, Vienna, Corvane, jungle and hostages.
 
 **Hit marks:** a small red mark on the body where the shot landed, and nothing more: no pools, sprays or gore.
 
