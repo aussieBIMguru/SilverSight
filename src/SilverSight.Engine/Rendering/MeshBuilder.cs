@@ -40,6 +40,22 @@ public sealed class MeshBuilder
         return this;
     }
 
+    /// <summary>Adds a triangle with its own texture coordinates and a colour for each corner.</summary>
+    public MeshBuilder AddTriangle(
+        Vector3 a, Vector3 b, Vector3 c, Vector2 uvA, Vector2 uvB, Vector2 uvC, Color colourA, Color colourB, Color colourC)
+    {
+        if (Vector3.Cross(b - a, c - a).LengthSquared() < DegenerateEpsilon)
+        {
+            SkippedTriangles++;
+            return this;
+        }
+
+        _vertices.Add(new VertexPositionColorTexture(a, colourA, uvA));
+        _vertices.Add(new VertexPositionColorTexture(b, colourB, uvB));
+        _vertices.Add(new VertexPositionColorTexture(c, colourC, uvC));
+        return this;
+    }
+
     /// <summary>
     /// Adds a flat quad given as top-left a, bottom-left b, bottom-right c, top-right d as seen from the front,
     /// which is counter-clockwise. U runs from a to d (right), V from a to b (down), one repeat every

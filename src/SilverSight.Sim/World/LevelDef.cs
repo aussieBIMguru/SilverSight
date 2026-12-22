@@ -155,9 +155,19 @@ public sealed record LadderDef(string Id, string Room, Vector2 A, Vector2 B, flo
 /// <param name="Breakable">Whether it can be shot out.</param>
 public sealed record LampDef(string Id, string Room, Vector3 Position, Vector3 Colour, float Radius, bool Breakable = true);
 
+/// <summary>What lies beyond the level's edge outdoors.</summary>
+/// <param name="Zenith">Sky colour overhead, 0..1 per channel.</param>
+/// <param name="Horizon">Sky colour at the horizon. Outdoor fog should match it.</param>
+/// <param name="SeaLevel">Height of the sea.</param>
+/// <param name="SeaTexture">Texture name for the sea.</param>
+public sealed record SkyDef(Vector3 Zenith, Vector3 Horizon, float SeaLevel, string SeaTexture);
+
 /// <summary>A whole level as data.</summary>
 public sealed record LevelDef
 {
+    /// <summary>Sky and sea, drawn whenever an open-sky room is in view.</summary>
+    public SkyDef Sky { get; init; } = new(new Vector3(0.3f, 0.36f, 0.45f), new Vector3(0.62f, 0.66f, 0.7f), -18f, "sea");
+
     /// <summary>Stable name.</summary>
     public required string Id { get; init; }
 

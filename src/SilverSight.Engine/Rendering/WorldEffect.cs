@@ -38,6 +38,7 @@ public sealed class WorldEffect
     private readonly EffectParameter _textureSize;
     private readonly EffectParameter _threePoint;
     private readonly EffectParameter _dither;
+    private readonly EffectParameter _tint;
 
     /// <summary>Wraps the loaded effect. The content manager that loaded it owns and disposes it.</summary>
     public WorldEffect(Effect effect)
@@ -54,7 +55,9 @@ public sealed class WorldEffect
         _textureSize = Parameter("TextureSize");
         _threePoint = Parameter("ThreePointFilter");
         _dither = Parameter("DitherEnabled");
+        _tint = Parameter("Tint");
         SetWorld(Matrix.Identity);
+        SetTint(Vector3.One);
     }
 
     /// <summary>Sets the view and projection for this redraw.</summary>
@@ -89,6 +92,11 @@ public sealed class WorldEffect
 
     /// <summary>Places the next mesh.</summary>
     public void SetWorld(Matrix world) => _world.SetValue(world);
+
+    /// <summary>
+    /// Multiplies the next meshes by a colour: the light on something that moves. White for baked meshes.
+    /// </summary>
+    public void SetTint(Vector3 tint) => _tint.SetValue(tint);
 
     /// <summary>Draws a mesh with the current settings.</summary>
     public void Draw(GraphicsDevice device, Mesh mesh)

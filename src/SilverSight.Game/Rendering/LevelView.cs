@@ -1,0 +1,235 @@
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using SilverSight.Engine.Rendering;
+using SilverSight.Game.Art;
+using SilverSight.Sim.World;
+using N = System.Numerics;
+
+namespace SilverSight.Game.Rendering;
+
+/// <summary>Where the camera is and which way it looks.</summary>
+/// <param name="Eye">Position.</param>
+/// <param name="Yaw">Turn in radians; positive is left, 0 faces −Z.</param>
+/// <param name="Pitch">Tilt in radians; positive is up.</param>
+/// <param name="Room">The room the eye is in, or −1 outside the level.</param>
+public readonly record struct CameraPose(N.Vector3 Eye, float Yaw, float Pitch, int Room);
+
+/// <summary>
+/// Draws a level: builds each room's mesh from the level data with its light baked in, then each redraw
+/// floods out from the camera's room through the portals in view and draws only those rooms, each with its
+/// own fog. Doors are drawn where the sim says they are.
+/// </summary>
+public sealed class LevelView : IDisposable
+{
+    /// <summary>Vertical field of view in degrees. A first guess.</summary>
+    public const float FieldOfViewDegrees = 60f;
+
+    /// <summary>Nearest thing drawn, in metres: well inside the player's 0.3 m radius.</summary>
+    public const float NearPlane = 0.05f;
+
+    /// <summary>Farthest thing drawn. Fog hides the world long before this.</summary>
+    public const float FarPlane = 400f;
+
+    private readonly GraphicsDevice _device;
+    private readonly WorldEffect _world;
+    private readonly TextureSet _textures;
+    private readonly Level _level;
+    private readonly LevelState _state;
+    private readonly SkyView _sky;
+    private readonly List<(Texture2D Texture, Mesh Mesh)>[] _rooms;
+    private readonly DoorView[] _doors;
+    private readonly PortalView _portals = new();
+
+    /// <summary>Builds every room's mesh.</summary>
+    /// <param name="device">The graphics device.</param>
+    /// <param name="worldEffect">The world shader, loaded from content.</param>
+    /// <param name="level">The level to draw.</param>
+    /// <param name="state">Its doors and lamps, read each redraw.</param>
+    /// <param name="textures">Textures by name. The caller owns them.</param>
+    public LevelView(GraphicsDevice device, Effect worldEffect, Level level, LevelState state, TextureSet textures)
+    {
+        _device = device;
+        _world = new WorldEffect(worldEffect);
+        _textures = textures;
+        _level = level;
+        _state = state;
+        _sky = new SkyView(device, level.Def.Sky, textures);
+
+        _rooms = new List<(Texture2D, Mesh)>[level.Rooms.Count];
+        for (int i = 0; i < _rooms.Length; i++)
+        {
+            _rooms[i] = [];
+            RebuildRoom(i);
+        }
+
+        _doors = new DoorView[level.Doors.Count];
+        for (int i = 0; i < _doors.Length; i++)
+        {
+            _doors[i] = new DoorView(device, level, i, textures);
+            _doors[i].Relight(level, state);
+        }
+    }
+
+    /// <summary>Which rooms were in view at the last redraw.</summary>
+    public PortalView Portals => _portals;
+
+    /// <summary>Triangles drawn at the last redraw.</summary>
+    public int TriangleCount { get; private set; }
+
+    /// <summary>Triangles in every room of the level.</summary>
+    public int TotalTriangles => _rooms.Sum(room => room.Sum(draw => draw.Mesh.TriangleCount));
+
+    /// <summary>The view matrix used at the last redraw.</summary>
+    public Matrix View { get; private set; }
+
+    /// <summary>The projection matrix used at the last redraw.</summary>
+    public Matrix Projection { get; private set; }
+
+    /// <summary>
+    /// Builds a room's mesh again and bakes its light: at load, and whenever a lamp that reaches it breaks.
+    /// </summary>
+    public void RebuildRoom(int roomIndex)
+    {
+        foreach ((_, Mesh mesh) in _rooms[roomIndex])
+        {
+            mesh.Dispose();
+        }
+
+        _rooms[roomIndex].Clear();
+        Room room = _level.Rooms[roomIndex];
+        RoomMeshes meshes = RoomMeshBuilder.Build(_level, _state, room);
+
+        // Six triangles meet at most grid points; remember each point's light rather than cast its rays six times.
+        Dictionary<(Vector3, Vector3), Color> remembered = [];
+        Color LightAt(Vector3 position, Vector3 normal)
+        {
+            if (!remembered.TryGetValue((position, normal), out Color light))
+            {
+                light = LightSampler.At(_level, _state, position.ToNumerics(), normal.ToNumerics(), roomIndex).ToColour();
+                remembered[(position, normal)] = light;
+            }
+
+            return light;
+        }
+
+        foreach ((string texture, MeshBuilder builder) in meshes.Lit)
+        {
+            builder.ApplyLighting(LightAt);
+            _rooms[roomIndex].Add((_textures.Get(texture), builder.Upload(_device)));
+        }
+
+        foreach ((string texture, MeshBuilder builder) in meshes.Unlit)
+        {
+            _rooms[roomIndex].Add((_textures.Get(texture), builder.Upload(_device)));
+        }
+    }
+
+    /// <summary>Re-bakes every room a lamp's light reaches, and the doors in them, after it breaks.</summary>
+    public void RebuildForLamp(int lampIndex)
+    {
+        foreach (Room room in _level.Rooms)
+        {
+            if (room.LightSources.Contains(lampIndex))
+            {
+                RebuildRoom(room.Index);
+            }
+        }
+
+        foreach (DoorView door in _doors)
+        {
+            door.Relight(_level, _state);
+        }
+    }
+
+    /// <summary>Draws the level into the low-res target. Leaves the target open; call <see cref="RetroTarget.End"/> after any overlays.</summary>
+    /// <param name="target">The low-res target.</param>
+    /// <param name="camera">Where the camera is.</param>
+    /// <param name="look">Picture switches.</param>
+    public void Draw(RetroTarget target, CameraPose camera, WorldLook look)
+    {
+        N.Vector3 forward = Sim.Player.Spectator.Forward(camera.Yaw, camera.Pitch);
+        N.Matrix4x4 view = N.Matrix4x4.CreateLookAt(camera.Eye, camera.Eye + forward, N.Vector3.UnitY);
+        N.Matrix4x4 projection = N.Matrix4x4.CreatePerspectiveFieldOfView(
+            MathHelper.ToRadians(FieldOfViewDegrees), target.Aspect, NearPlane, FarPlane);
+        View = view.ToXna();
+        Projection = projection.ToXna();
+
+        _portals.Flood(_level, _state, camera.Eye, camera.Room, view * projection);
+
+        Fog eyeFog = camera.Room >= 0
+            ? _level.Rooms[camera.Room].Def.Fog.ToFog()
+            : new Fog(_level.Def.Sky.Horizon.ToColour(), 20f, 120f);
+        target.Begin(eyeFog.Colour);
+        _world.SetCamera(View, Projection);
+        _world.SetLook(look);
+        _world.SetWorld(Matrix.Identity);
+        _world.SetTint(Vector3.One);
+
+        int triangles = 0;
+        if (_portals.SeesSky)
+        {
+            _sky.Draw(_world, camera.Eye.ToXna(), look, OutdoorFog(eyeFog));
+            triangles += _sky.TriangleCount;
+        }
+
+        foreach (int roomIndex in _portals.Visible)
+        {
+            _world.SetFog(_level.Rooms[roomIndex].Def.Fog.ToFog());
+            foreach ((Texture2D texture, Mesh mesh) in _rooms[roomIndex])
+            {
+                _world.SetTexture(texture);
+                _world.Draw(_device, mesh);
+                triangles += mesh.TriangleCount;
+            }
+        }
+
+        foreach (DoorView door in _doors)
+        {
+            Portal portal = _level.Portals[_level.Doors[door.Index]];
+            if (!_portals.IsVisible(portal.RoomA) && !_portals.IsVisible(portal.RoomB))
+            {
+                continue;
+            }
+
+            _world.SetFog(_level.Rooms[portal.RoomA].Def.Fog.ToFog());
+            triangles += door.Draw(_device, _world, _state.DoorOpen[door.Index]);
+        }
+
+        _world.SetWorld(Matrix.Identity);
+        _world.SetTint(Vector3.One);
+        TriangleCount = triangles;
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        foreach (List<(Texture2D Texture, Mesh Mesh)> room in _rooms)
+        {
+            foreach ((_, Mesh mesh) in room)
+            {
+                mesh.Dispose();
+            }
+        }
+
+        foreach (DoorView door in _doors)
+        {
+            door.Dispose();
+        }
+
+        _sky.Dispose();
+    }
+
+    /// <summary>The fog of the first open-sky room in view, for the sea.</summary>
+    private Fog OutdoorFog(Fog fallback)
+    {
+        foreach (int roomIndex in _portals.Visible)
+        {
+            if (_level.Rooms[roomIndex].Def.OpenSky)
+            {
+                return _level.Rooms[roomIndex].Def.Fog.ToFog();
+            }
+        }
+
+        return fallback;
+    }
+}

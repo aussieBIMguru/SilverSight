@@ -3,19 +3,23 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using SilverSight.Engine.Input;
 using SilverSight.Engine.Rendering;
+using SilverSight.Game.Art;
 using SilverSight.Game.Debug;
 using SilverSight.Game.Input;
 using SilverSight.Game.Rendering;
-using SilverSight.Game.Scenes;
+using SilverSight.Sim;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Input;
+using SilverSight.Sim.Levels;
 using SilverSight.Sim.Player;
+using SilverSight.Sim.World;
 
 namespace SilverSight;
 
 /// <summary>
-/// The window and main loop. Each frame: read devices, run 0 to 5 fixed 60 Hz sim steps, redraw the 3D scene
-/// if it is due, then present it with the debug overlay on top. Mouse look reaches the camera every frame.
+/// The window and main loop. Each frame: read devices, run 0 to 5 fixed 60 Hz sim steps, turn the sim's events
+/// into changes to the view, redraw the 3D scene if it is due, then present it with the debug overlay on top.
+/// Mouse look reaches the camera every frame.
 /// </summary>
 /// <remarks>The base class is written in full because <c>Game</c> alone means the SilverSight.Game namespace here.</remarks>
 public sealed class GameHost : Microsoft.Xna.Framework.Game
@@ -31,14 +35,19 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     private readonly CommandReader _reader = new();
     private readonly DebugToggles _toggles = new();
     private readonly FrameStats _stats = new();
-    private readonly Spectator _spectator;
+    private readonly Level _level;
+    private readonly GameSim _sim;
+    private Spectator _spectator;
+    private int _spectatorRoom = -1;
     private RetroTarget? _target;
-    private RoomScene? _scene;
+    private TextureSet? _textures;
+    private LevelView? _view;
+    private LineBatch? _lines;
     private DebugOverlay? _overlay;
     private int _framesDrawn;
     private int _stepsThisFrame;
 
-    /// <summary>Sets up the window.</summary>
+    /// <summary>Sets up the window and the sim.</summary>
     public GameHost(LaunchOptions options)
     {
         _options = options;
@@ -47,14 +56,41 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
             Console.WriteLine($"Launch argument ignored: {warning}");
         }
 
+        _level = Level.Build(HalcyonRig.Build(out IReadOnlyList<string> builderProblems));
+        foreach (string problem in builderProblems.Concat(_level.Problems))
+        {
+            Console.WriteLine($"Level problem: {problem}");
+        }
+
+        string pad = options.Bay is null ? HalcyonRig.StartPad : $"bay.{options.Bay}";
+        if (_level.FindPad(pad) is null)
+        {
+            Console.WriteLine($"There is no bay '{options.Bay}'; starting at the usual place.");
+            pad = HalcyonRig.StartPad;
+        }
+
+        _sim = GameSim.AtPad(_level, pad);
+        if (options.DoorsOpen)
+        {
+            Array.Fill(_sim.State.DoorOpen, 1f);
+        }
+
         if (options.FourByThree)
         {
             _toggles.CycleSize();
         }
 
-        _spectator = options.View is ViewPlacement view
-            ? new Spectator(view.Position, MathHelper.ToRadians(view.YawDegrees), MathHelper.ToRadians(view.PitchDegrees))
-            : new Spectator(RoomScene.Spawn.Position, RoomScene.Spawn.Yaw, RoomScene.Spawn.Pitch);
+        if (options.MapLines)
+        {
+            _toggles.ToggleMapLines();
+        }
+
+        _spectator = new Spectator(_sim.Player.Eye, _sim.Player.Yaw, 0f);
+        if (options.View is ViewPlacement view)
+        {
+            _spectator = new Spectator(view.Position, MathHelper.ToRadians(view.YawDegrees), MathHelper.ToRadians(view.PitchDegrees));
+            _toggles.ToggleFlyCamera();
+        }
 
         _ = new GraphicsDeviceManager(this)
         {
@@ -81,7 +117,9 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     {
         (int width, int height) = _toggles.Resolution;
         _target = new RetroTarget(GraphicsDevice, width, height);
-        _scene = new RoomScene(GraphicsDevice, Content.Load<Effect>("Shaders/World"));
+        _textures = Textures.CreateSet(GraphicsDevice);
+        _view = new LevelView(GraphicsDevice, Content.Load<Effect>("Shaders/World"), _level, _sim.State, _textures);
+        _lines = new LineBatch(GraphicsDevice);
         _overlay = new DebugOverlay(GraphicsDevice);
     }
 
@@ -104,16 +142,28 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
             PlayerCommand command = ReadsDevices
                 ? _reader.TakeCommand(_devices.Keyboard, _devices.Mouse, _devices.Pad)
                 : PlayerCommand.Idle;
-            _spectator.Step(command, (float)_clock.StepSeconds);
+
+            // The free camera takes the controls while it is out; the player stands still but the world goes on.
+            float stepSeconds = (float)_clock.StepSeconds;
+            if (_toggles.FlyCamera)
+            {
+                _spectator.Step(command, stepSeconds);
+                _sim.Step(PlayerCommand.Idle, stepSeconds);
+            }
+            else
+            {
+                _sim.Step(command, stepSeconds);
+            }
         }
 
+        ApplyEvents();
         base.Update(gameTime);
     }
 
     /// <inheritdoc />
     protected override void Draw(GameTime gameTime)
     {
-        if (_target is null || _scene is null || _overlay is null)
+        if (_target is null || _view is null || _overlay is null || _lines is null)
         {
             base.Draw(gameTime);
             return;
@@ -122,10 +172,21 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         bool redraw = _sceneClock.Tick(gameTime.ElapsedGameTime.TotalSeconds, _toggles.SceneRefreshHz);
         if (redraw)
         {
-            Matrix view = CameraView.FromSpectator(
-                _spectator, (float)_clock.Alpha, _reader.PendingYaw, _reader.PendingPitch);
+            float alpha = (float)_clock.Alpha;
+            CameraPose camera = _toggles.FlyCamera
+                ? CameraView.FromSpectator(_level, _spectator, alpha, _reader.PendingYaw, _reader.PendingPitch, _spectatorRoom)
+                : CameraView.FromPlayer(_level, _sim.Player, alpha, _reader.PendingYaw, _reader.PendingPitch);
+            _spectatorRoom = camera.Room;
+
             _target.Wireframe = _toggles.Wireframe;
-            _scene.Draw(_target, view, _toggles.Look);
+            _view.Draw(_target, camera, _toggles.Look);
+            if (_toggles.MapLines)
+            {
+                LevelOverlay.Add(_lines, _level, _sim.State, _view.Portals, _sim.Player);
+                _lines.Draw(_view.View, _view.Projection);
+            }
+
+            _target.End();
         }
 
         _target.Present();
@@ -133,7 +194,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         _stats.AddFrame(gameTime.ElapsedGameTime.TotalSeconds, _stepsThisFrame, redraw);
         if (_toggles.OverlayVisible)
         {
-            _overlay.Update(_stats, _toggles, _scene.TriangleCount, (_target.Width, _target.Height));
+            _overlay.Update(_stats, _toggles, _view.TriangleCount, (_target.Width, _target.Height), Readout(_view));
             _overlay.Draw(_target.PresentedArea);
         }
 
@@ -147,14 +208,39 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         if (disposing)
         {
             _overlay?.Dispose();
-            _scene?.Dispose();
+            _lines?.Dispose();
+            _view?.Dispose();
+            _textures?.Dispose();
             _target?.Dispose();
         }
 
         base.Dispose(disposing);
     }
 
-    /// <summary>Esc quits until there is a pause screen. F1 to F7 flip the debug switches; F12 saves a picture.</summary>
+    /// <summary>Turns what the sim reported into changes to the view. Sound joins in here in R4.</summary>
+    private void ApplyEvents()
+    {
+        foreach (SimEvent simEvent in _sim.Events)
+        {
+            if (simEvent.Kind == SimEventKind.LampBroken)
+            {
+                _view?.RebuildForLamp(simEvent.Subject);
+            }
+        }
+
+        _sim.Events.Clear();
+    }
+
+    private PlayerReadout Readout(LevelView view)
+    {
+        PlayerBody player = _sim.Player;
+        string stance = player.OnLadder ? "LADDER" : !player.Grounded ? "AIR" : player.Crouched ? "CROUCH" : "GROUND";
+        float speed = new System.Numerics.Vector2(player.Velocity.X, player.Velocity.Z).Length();
+        string room = player.Room >= 0 ? _level.Rooms[player.Room].Def.Id : "NOWHERE";
+        return new PlayerReadout(room, player.Position, speed, stance, view.Portals.Visible.Count, _level.Rooms.Count);
+    }
+
+    /// <summary>Esc quits until there is a pause screen. F1 to F9 flip the debug switches; F12 saves a picture.</summary>
     private void HandleDebugKeys()
     {
         if (_devices.Keyboard.IsKeyDown(Keys.Escape))
@@ -175,6 +261,17 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         else if (_devices.WasKeyPressed(Keys.F5)) _toggles.ToggleDither();
         else if (_devices.WasKeyPressed(Keys.F6)) _toggles.ToggleWireframe();
         else if (_devices.WasKeyPressed(Keys.F7)) _toggles.ToggleOverlay();
+        else if (_devices.WasKeyPressed(Keys.F8))
+        {
+            // The free camera sets off from wherever the player is looking.
+            _toggles.ToggleFlyCamera();
+            if (_toggles.FlyCamera)
+            {
+                _spectator = new Spectator(_sim.Player.Eye, _sim.Player.Yaw, _sim.Player.Pitch);
+                _spectatorRoom = _sim.Player.Room;
+            }
+        }
+        else if (_devices.WasKeyPressed(Keys.F9)) _toggles.ToggleMapLines();
         else if (_devices.WasKeyPressed(Keys.F12)) SaveScreenshot();
         else changed = false;
 

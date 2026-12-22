@@ -14,6 +14,9 @@ float FogStart;
 float FogEnd;
 float FogEnabled;
 
+// Multiplies the whole mesh: the light on something that moves (a door, a body part). White for baked meshes.
+float3 Tint = float3(1, 1, 1);
+
 float2 TextureSize;
 float ThreePointFilter;
 float DitherEnabled;
@@ -97,7 +100,7 @@ float4 MainPS(VertexOut input) : SV_TARGET
         ? SampleThreePoint(input.TexCoord)
         : tex2D(TextureSampler, input.TexCoord);
 
-    float3 colour = texColour.rgb * input.Colour.rgb;
+    float3 colour = texColour.rgb * input.Colour.rgb * Tint;
 
     // Fog per pixel, not per vertex: a big floor's corners are all far away, and per-vertex fog would
     // wash the whole face out even where it passes right under the camera.

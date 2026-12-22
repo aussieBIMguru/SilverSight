@@ -123,6 +123,12 @@ public sealed class Room
     /// <summary>Indices of its lamps.</summary>
     public List<int> Lamps { get; } = [];
 
+    /// <summary>
+    /// Indices of every lamp whose light can reach this room: its own, and those a few open portals away
+    /// whose radius gets this far. Portals that hold a door pass no baked light (D-56).
+    /// </summary>
+    public List<int> LightSources { get; } = [];
+
     /// <summary>Lowest plan corner of its bounds.</summary>
     public Vector2 BoundsMin { get; }
 
@@ -237,6 +243,9 @@ public sealed partial class Level
 
     /// <summary>Head height used for portals between two open-sky rooms: far above anything walkable.</summary>
     public const float OpenSkyHead = 60f;
+
+    /// <summary>How many open portals away a lamp can be and still light a room.</summary>
+    public const int MaxLightHops = 4;
 
     private readonly Dictionary<string, int> _roomIndex = new(StringComparer.Ordinal);
     private readonly List<Room> _rooms = [];
@@ -458,66 +467,11 @@ public sealed partial class Level
                 _problems.Add($"Pad '{pad.Id}' is not inside room '{pad.Room}'.");
             }
         }
-    }
 
-    /// <summary>The edge of a room that a plan segment lies along, with the span it covers, or −1.</summary>
-    private static int FindEdge(Room room, Vector2 a, Vector2 b, out float t0, out float t1)
-    {
-        for (int i = 0; i < room.Edges.Length; i++)
+        foreach (Room room in _rooms)
         {
-            RoomEdge edge = room.Edges[i];
-            float offA = MathF.Abs(Vector2.Dot(a - edge.A, edge.InwardNormal));
-            float offB = MathF.Abs(Vector2.Dot(b - edge.A, edge.InwardNormal));
-            float alongA = Vector2.Dot(a - edge.A, edge.Direction);
-            float alongB = Vector2.Dot(b - edge.A, edge.Direction);
-            float low = MathF.Min(alongA, alongB), high = MathF.Max(alongA, alongB);
-            if (offA <= OnEdgeTolerance && offB <= OnEdgeTolerance &&
-                low >= -OnEdgeTolerance && high <= edge.Length + OnEdgeTolerance)
-            {
-                t0 = MathF.Max(0f, low);
-                t1 = MathF.Min(edge.Length, high);
-                return i;
-            }
+            FindLightSources(room);
         }
-
-        t0 = t1 = 0f;
-        return -1;
     }
 
-    private static bool IsConvex(Room room)
-    {
-        // Every corner must lie on the inner side of every edge.
-        foreach (Vector2 corner in room.Outline)
-        {
-            if (!room.ContainsPlan(corner, OnEdgeTolerance))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-}
-
-/// <summary>The parts of a level that change while it runs: how far each door is open and which lamps still work.</summary>
-public sealed class LevelState
-{
-    /// <summary>Creates the starting state for a level.</summary>
-    public LevelState(Level level)
-    {
-        DoorOpen = new float[level.Doors.Count];
-        for (int i = 0; i < DoorOpen.Length; i++)
-        {
-            DoorOpen[i] = level.Portals[level.Doors[i]].Def.Door!.StartsOpen ? 1f : 0f;
-        }
-
-        LampLit = new bool[level.Lamps.Count];
-        Array.Fill(LampLit, true);
-    }
-
-    /// <summary>How far each door is open: 0 shut, 1 fully open.</summary>
-    public float[] DoorOpen { get; }
-
-    /// <summary>Whether each lamp still works.</summary>
-    public bool[] LampLit { get; }
 }

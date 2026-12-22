@@ -1,0 +1,202 @@
+using System.Numerics;
+using SilverSight.Game.Art;
+using SilverSight.Sim;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Input;
+using SilverSight.Sim.Levels;
+using SilverSight.Sim.World;
+using SilverSight.Tests.Support;
+
+namespace SilverSight.Tests.Levels;
+
+/// <summary>The test level itself: sound data, and every part of it reachable by a walking player.</summary>
+public sealed class HalcyonRigTests
+{
+    private static Level Rig()
+    {
+        Level level = Level.Build(HalcyonRig.Build(out IReadOnlyList<string> builderProblems));
+        Assert.Empty(builderProblems);
+        Assert.Empty(level.Problems);
+        return level;
+    }
+
+    [Fact]
+    public void Rig_BuildsWithNoProblems_AndHasItsEightNamedRooms()
+    {
+        Level level = Rig();
+
+        foreach (string id in new[] { "corridor", "store", "control", "mess", "stairs.top", "pump", "move.hall", "deck.1" })
+        {
+            Assert.True(level.RoomIndex(id) >= 0, $"room '{id}' is missing");
+        }
+
+        Assert.Contains(level.Rooms, r => r.Def.OpenSky);
+    }
+
+    [Fact]
+    public void PumpRoom_SitsDirectlyUnderTheMess()
+    {
+        Level level = Rig();
+
+        Assert.Equal(level.RoomIndex("mess"), level.FindRoom(new Vector3(3f, 1f, 3f)));
+        Assert.Equal(level.RoomIndex("pump"), level.FindRoom(new Vector3(3f, -2f, 3f)));
+    }
+
+    [Fact]
+    public void EveryRoom_CanBeReachedFromTheStart()
+    {
+        Level level = Rig();
+        HashSet<int> reached = [level.RoomIndex("corridor")];
+        Queue<int> queue = new(reached);
+        while (queue.Count > 0)
+        {
+            int room = queue.Dequeue();
+            foreach (int portal in level.Rooms[room].Portals)
+            {
+                int next = level.Portals[portal].Other(room);
+                if (reached.Add(next))
+                {
+                    queue.Enqueue(next);
+                }
+            }
+        }
+
+        Assert.Equal(level.Rooms.Count, reached.Count);
+    }
+
+    [Fact]
+    public void EveryBayPad_Exists()
+    {
+        Level level = Rig();
+
+        Assert.NotNull(level.FindPad(HalcyonRig.StartPad));
+        Assert.NotNull(level.FindPad("bay.move"));
+        Assert.NotNull(level.FindPad("bay.deck"));
+    }
+
+    [Fact]
+    public void EveryTextureTheRigNames_Exists()
+    {
+        LevelDef def = HalcyonRig.Build();
+        IEnumerable<string> named = def.Rooms.SelectMany(r => new[] { r.Look.Wall, r.Look.Floor }.Concat(r.OpenSky ? [] : [r.Look.Ceiling]))
+            .Concat(def.Props.Select(p => p.Texture))
+            .Concat(def.Ladders.Select(l => l.Texture))
+            .Concat(def.Portals.Where(p => p.Door is not null).Select(p => p.Door!.Texture))
+            .Append(def.Sky.SeaTexture)
+            .Distinct();
+
+        Assert.All(named, name => Assert.True(Textures.All.ContainsKey(name), $"no texture called '{name}'"));
+    }
+
+    [Fact]
+    public void ABot_CanWalkTheBlock_ThroughItsDoors_AndDownToThePumpRoom()
+    {
+        GameSim sim = GameSim.AtPad(Rig(), HalcyonRig.StartPad);
+        WalkerBot bot = new(sim);
+
+        Go(bot, 3f, -1f, "corridor");
+        Go(bot, 3f, -3.5f, "store");
+        Go(bot, 3f, -1f, "corridor");
+        Go(bot, 10f, -1f, "corridor");
+        Go(bot, 10f, -4f, "control");
+        Go(bot, 10f, -1f, "corridor");
+        Go(bot, 3f, -1f, "corridor");
+        Go(bot, 3f, 1.2f, "mess");
+        Go(bot, 3f, -1f, "corridor");
+        Go(bot, 7.8f, -1f, "corridor");
+        Go(bot, 7.8f, 0.8f, "stairs.top");
+        Go(bot, 7.8f, 4.8f, "stairs.bottom");
+        Assert.Equal(-3.2f, sim.Player.Position.Y, 3);
+        Go(bot, 5f, 4.8f, "pump");
+
+        // And back up the stairs.
+        Go(bot, 7.8f, 4.8f, "stairs.bottom");
+        Go(bot, 7.8f, 0.8f, "stairs.top");
+        Assert.Equal(0f, sim.Player.Position.Y, 3);
+        Assert.DoesNotContain(sim.Events, e => e.Kind == SimEventKind.Landed);
+    }
+
+    [Fact]
+    public void ABot_CanUseEverythingInTheMoveBay()
+    {
+        GameSim sim = GameSim.AtPad(Rig(), "bay.move");
+        WalkerBot bot = new(sim);
+
+        // Up the ramp to the gantry, along it, and down the steps.
+        Go(bot, -13.3f, -1f, "move.hall");
+        Go(bot, -13.3f, -7.5f, "move.gantry");
+        Assert.Equal(1.5f, sim.Player.Position.Y, 3);
+        Go(bot, -11f, -7.5f, "move.gantry");
+        Go(bot, -11f, -5f, "move.landing");
+        Go(bot, -11f, -1f, "move.hall");
+        Assert.Equal(0f, sim.Player.Position.Y, 3);
+
+        // Up the ladder, and back down it without a fall.
+        Go(bot, -9.1f, -1f, "move.hall");
+        Go(bot, -9.1f, -7.5f, "move.gantry");
+        Assert.Equal(1.5f, sim.Player.Position.Y, 3);
+        sim.Events.Clear();
+        Go(bot, -9.1f, -4f, "move.shaft");
+        Assert.Equal(0f, sim.Player.Position.Y, 3);
+        Assert.DoesNotContain(sim.Events, e => e.Kind == SimEventKind.Landed && e.Amount > 3f);
+
+        // The vent refuses a standing body and lets a crouched one through.
+        Assert.False(bot.WalkTo(-7.45f, -3.6f, seconds: 2f));
+        Go(bot, -9.1f, -3.6f, "move.shaft");
+        Go(bot, -7.45f, -3.6f, "move.zig.1", CommandButtons.Crouch);
+
+        // Round the tight corners and out through the lift door.
+        Go(bot, -7.45f, -5.45f, "move.zig.2");
+        Go(bot, -4.95f, -5.45f, "move.zig.2");
+        Go(bot, -4.95f, -4f, "move.zig.3");
+        Go(bot, -4.95f, -2.75f, "move.zig.4");
+        Go(bot, -2.45f, -2.75f, "move.zig.4");
+        Go(bot, -2.45f, -2f, "move.zig.5");
+        Go(bot, -2.45f, 0f, "move.hall");
+
+        // Boxes: step onto the low one, jump to the next, step up to the high one.
+        Go(bot, -12.9f, 2.5f, "move.hall");
+        Go(bot, -12.9f, 4.4f, "move.hall");
+        Assert.Equal(0.3f, sim.Player.Position.Y, 3);
+        Assert.True(bot.WalkTo(-11.7f, 4.4f, hop: true));
+        Assert.Equal(0.6f, sim.Player.Position.Y, 3);
+        Go(bot, -10.5f, 4.4f, "move.hall");
+        Assert.Equal(1f, sim.Player.Position.Y, 3);
+    }
+
+    [Fact]
+    public void ABot_CanCrossTheDeck_ClimbToTheHelipad_DropOff_AndClimbTheCargo()
+    {
+        GameSim sim = GameSim.AtPad(Rig(), HalcyonRig.StartPad);
+        WalkerBot bot = new(sim);
+
+        Go(bot, 13f, -1f, "corridor");
+        Go(bot, 16f, -1f, "deck.1");
+        Go(bot, 28f, -4.5f, "deck.2");
+        Go(bot, 34.5f, -4.5f, "deck.pad.a");
+        Assert.Equal(1.2f, sim.Player.Position.Y, 3);
+
+        // Off the south edge of the pad: a 1.2 m drop.
+        Go(bot, 34.5f, 3f, "deck.6");
+        Assert.Equal(0f, sim.Player.Position.Y, 3);
+        Assert.Contains(sim.Events, e => e.Kind == SimEventKind.Landed);
+
+        // The rail holds at the deck's edge.
+        Assert.False(bot.WalkTo(34.5f, 12f, seconds: 3f));
+        Assert.Equal(10f - sim.Player.Tuning.Radius, sim.Player.Position.Z, 2);
+
+        // Crate by crate up onto the container.
+        Go(bot, 22f, 8.2f, "deck.4");
+        Assert.True(bot.WalkTo(19.6f, 8.2f, hop: true));
+        Assert.True(bot.WalkTo(19.6f, 7f, hop: true));
+        Assert.True(bot.WalkTo(19.6f, 5.8f, hop: true));
+        Assert.True(bot.WalkTo(17.8f, 5.8f, hop: true));
+        Assert.Equal(2.4f, sim.Player.Position.Y, 3);
+    }
+
+    private static void Go(WalkerBot bot, float x, float z, string expectedRoom, CommandButtons hold = CommandButtons.None)
+    {
+        Assert.True(bot.WalkTo(x, z, hold), $"never reached ({x}, {z}); stopped in {bot.Room}");
+        Assert.Equal(expectedRoom, bot.Room);
+    }
+}

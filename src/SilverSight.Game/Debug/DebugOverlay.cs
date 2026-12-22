@@ -30,10 +30,13 @@ public sealed class DebugOverlay : IDisposable
     public string Text => _text.ToString();
 
     /// <summary>Rebuilds the text if the stats or toggles changed.</summary>
-    public void Update(FrameStats stats, DebugToggles toggles, int triangles, (int Width, int Height) resolution)
+    public void Update(
+        FrameStats stats, DebugToggles toggles, int triangles, (int Width, int Height) resolution, in PlayerReadout player)
     {
         // Rebuild when the rates update or any switch flips. A value-type record compares without allocating.
-        Shown shown = new(toggles.SceneRefreshHz, toggles.Look, toggles.Wireframe, resolution, triangles);
+        // The player's line changes all the time, so it rides along with the rates, twice a second.
+        Shown shown = new(
+            toggles.SceneRefreshHz, toggles.Look, toggles.Wireframe, resolution, triangles, toggles.FlyCamera, toggles.MapLines);
         if (!stats.Updated && shown == _lastShown)
         {
             return;
@@ -53,7 +56,17 @@ public sealed class DebugOverlay : IDisposable
             .Append('\n')
             .Append("F5 DITHER ").Append(OnOff(toggles.Look.Dither))
             .Append("  F6 WIRE ").Append(OnOff(toggles.Wireframe))
-            .Append("  F7 HIDE  F12 SHOT");
+            .Append("  F7 HIDE  F12 SHOT")
+            .Append('\n')
+            .Append("F8 FLY ").Append(OnOff(toggles.FlyCamera))
+            .Append("  F9 MAP ").Append(OnOff(toggles.MapLines))
+            .Append("  ROOMS ").Append(player.RoomsInView).Append('/').Append(player.RoomsInLevel)
+            .Append('\n')
+            .Append("IN ").Append(player.Room)
+            .Append("  AT ").Append(MathF.Round(player.Position.X, 1)).Append(' ')
+            .Append(MathF.Round(player.Position.Y, 1)).Append(' ').Append(MathF.Round(player.Position.Z, 1))
+            .Append("  SPEED ").Append(MathF.Round(player.Speed, 1))
+            .Append("  ").Append(player.Stance);
     }
 
     /// <summary>Draws the text in the top-left of the picture area, at a whole-number scale for crisp pixels.</summary>
@@ -79,5 +92,15 @@ public sealed class DebugOverlay : IDisposable
 
     /// <summary>Everything the text shows apart from the rates.</summary>
     private readonly record struct Shown(
-        int SceneHz, WorldLook Look, bool Wireframe, (int Width, int Height) Resolution, int Triangles);
+        int SceneHz, WorldLook Look, bool Wireframe, (int Width, int Height) Resolution, int Triangles, bool Fly, bool Map);
 }
+
+/// <summary>What the overlay says about the player and the view.</summary>
+/// <param name="Room">Id of the room the player is in.</param>
+/// <param name="Position">Where the player's feet are.</param>
+/// <param name="Speed">Speed across the floor in metres per second.</param>
+/// <param name="Stance">One word: GROUND, AIR, LADDER or CROUCH.</param>
+/// <param name="RoomsInView">Rooms the portal flood reached.</param>
+/// <param name="RoomsInLevel">Rooms in the level.</param>
+public readonly record struct PlayerReadout(
+    string Room, System.Numerics.Vector3 Position, float Speed, string Stance, int RoomsInView, int RoomsInLevel);

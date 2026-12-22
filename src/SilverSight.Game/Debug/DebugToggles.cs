@@ -13,7 +13,7 @@ public enum PictureSize
 
 /// <summary>
 /// Picture and timing switches behind the debug keys: F1 size, F2 scene redraw rate, F3 filter, F4 fog,
-/// F5 dither, F6 wireframe, F7 the overlay itself.
+/// F5 dither, F6 wireframe, F7 the overlay itself, F8 free camera, F9 room and portal lines.
 /// </summary>
 public sealed class DebugToggles
 {
@@ -61,4 +61,16 @@ public sealed class DebugToggles
 
     /// <summary>F7: overlay on or off.</summary>
     public void ToggleOverlay() => OverlayVisible = !OverlayVisible;
+
+    /// <summary>Whether the free camera is flying instead of the player walking.</summary>
+    public bool FlyCamera { get; private set; }
+
+    /// <summary>Whether room outlines, portals and the body are drawn over the scene.</summary>
+    public bool MapLines { get; private set; }
+
+    /// <summary>F8: free camera on or off.</summary>
+    public void ToggleFlyCamera() => FlyCamera = !FlyCamera;
+
+    /// <summary>F9: room and portal lines on or off.</summary>
+    public void ToggleMapLines() => MapLines = !MapLines;
 }

@@ -47,4 +47,30 @@ public sealed class LaunchOptionsTests
     {
         Assert.True(LaunchOptions.Parse(["--4x3"]).FourByThree);
     }
+
+    [Fact]
+    public void Bay_NamesATestBay_AndNeedsAName()
+    {
+        Assert.Equal("move", LaunchOptions.Parse(["--bay", "move"]).Bay);
+
+        LaunchOptions missing = LaunchOptions.Parse(["--bay", "--map"]);
+        Assert.Null(missing.Bay);
+        Assert.True(missing.MapLines);
+        Assert.Single(missing.Warnings);
+    }
+
+    [Fact]
+    public void View_AcceptsANegativeFirstNumber()
+    {
+        Assert.NotNull(LaunchOptions.Parse(["--view", "-11,1.6,1.5,-10,-5"]).View);
+    }
+
+    [Fact]
+    public void MapAndDoorsOpen_AreFlags()
+    {
+        LaunchOptions options = LaunchOptions.Parse(["--map", "--doors-open"]);
+
+        Assert.True(options.MapLines);
+        Assert.True(options.DoorsOpen);
+    }
 }

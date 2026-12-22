@@ -10,25 +10,39 @@ namespace SilverSight;
 public readonly record struct ViewPlacement(Vector3 Position, float YawDegrees, float PitchDegrees);
 
 /// <summary>What the command line asked for.</summary>
-/// <param name="SmokePath">
-/// When set, run for a moment, save the low-res picture here (and the window beside it) and exit.
-/// </param>
-/// <param name="View">When set, the camera starts here instead of the scene's spawn point.</param>
-/// <param name="FourByThree">Start at 320×240 instead of 426×240.</param>
-/// <param name="Warnings">Arguments that couldn't be read; reported, never fatal.</param>
-public sealed record LaunchOptions(string? SmokePath, ViewPlacement? View, bool FourByThree, IReadOnlyList<string> Warnings)
+public sealed record LaunchOptions
 {
     private const string DefaultSmokePath = "smoke.png";
 
+    /// <summary>When set, run for a moment, save the low-res picture here (and the window beside it) and exit.</summary>
+    public string? SmokePath { get; init; }
+
+    /// <summary>When set, the free camera starts here instead of the player walking.</summary>
+    public ViewPlacement? View { get; init; }
+
+    /// <summary>Start at 320×240 instead of 426×240.</summary>
+    public bool FourByThree { get; init; }
+
+    /// <summary>The test bay to start in, such as <c>move</c>; null starts at the rig's usual start.</summary>
+    public string? Bay { get; init; }
+
+    /// <summary>Start with the room and portal lines showing.</summary>
+    public bool MapLines { get; init; }
+
+    /// <summary>Start with every door open, to see through them in a picture.</summary>
+    public bool DoorsOpen { get; init; }
+
+    /// <summary>Arguments that couldn't be read; reported, never fatal.</summary>
+    public IReadOnlyList<string> Warnings { get; init; } = [];
+
     /// <summary>
-    /// Reads the arguments: <c>--smoke [file.png]</c>, <c>--view x,y,z,yaw,pitch</c> (degrees) and <c>--4x3</c>.
-    /// Unknown arguments are ignored; malformed ones are skipped with a warning.
+    /// Reads the arguments: <c>--smoke [file.png]</c>, <c>--bay name</c>, <c>--view x,y,z,yaw,pitch</c>
+    /// (degrees), <c>--4x3</c>, <c>--map</c> and <c>--doors-open</c>. Unknown arguments are ignored;
+    /// malformed ones are skipped with a warning.
     /// </summary>
     public static LaunchOptions Parse(IReadOnlyList<string> args)
     {
-        string? smokePath = null;
-        ViewPlacement? view = null;
-        bool fourByThree = false;
+        LaunchOptions options = new();
         List<string> warnings = [];
 
         for (int i = 0; i < args.Count; i++)
@@ -36,13 +50,25 @@ public sealed record LaunchOptions(string? SmokePath, ViewPlacement? View, bool 
             switch (args[i])
             {
                 case "--smoke":
-                    smokePath = HasValue(args, i) ? args[++i] : DefaultSmokePath;
+                    options = options with { SmokePath = HasValue(args, i) ? args[++i] : DefaultSmokePath };
+                    break;
+
+                case "--bay":
+                    if (HasValue(args, i))
+                    {
+                        options = options with { Bay = args[++i] };
+                    }
+                    else
+                    {
+                        warnings.Add("--bay needs a name, e.g. --bay move");
+                    }
+
                     break;
 
                 case "--view":
                     if (HasValue(args, i) && TryParseView(args[i + 1], out ViewPlacement placement))
                     {
-                        view = placement;
+                        options = options with { View = placement };
                         i++;
                     }
                     else
@@ -53,14 +79,23 @@ public sealed record LaunchOptions(string? SmokePath, ViewPlacement? View, bool 
                     break;
 
                 case "--4x3":
-                    fourByThree = true;
+                    options = options with { FourByThree = true };
+                    break;
+
+                case "--map":
+                    options = options with { MapLines = true };
+                    break;
+
+                case "--doors-open":
+                    options = options with { DoorsOpen = true };
                     break;
             }
         }
 
-        return new LaunchOptions(smokePath, view, fourByThree, warnings);
+        return options with { Warnings = warnings };
     }
 
+    // A value may start with a minus sign (a negative x in --view), but not with two.
     private static bool HasValue(IReadOnlyList<string> args, int i) =>
         i + 1 < args.Count && !args[i + 1].StartsWith("--", StringComparison.Ordinal);
 

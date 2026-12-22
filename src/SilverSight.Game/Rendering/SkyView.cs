@@ -1,0 +1,120 @@
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using SilverSight.Engine.Rendering;
+using SilverSight.Game.Art;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Game.Rendering;
+
+/// <summary>
+/// The sky and the sea, drawn first whenever an open-sky room is in view (D-51). The sky is a dome of plain
+/// colour, horizon to zenith, that travels with the eye; the sea is a flat textured sheet that fades into the
+/// outdoor fog, which is the horizon colour.
+/// </summary>
+public sealed class SkyView : IDisposable
+{
+    private const int Sides = 16;
+    private const float DomeRadius = 150f;
+    private const float SeaHalfSize = 320f;
+    private const float SeaTextureMetres = 8f;
+
+    // Degrees above the horizon of each ring of the dome, and how far towards the zenith colour it is.
+    private static readonly (float Elevation, float Blend)[] Rings =
+        [(-12f, 0f), (0f, 0f), (8f, 0.25f), (22f, 0.6f), (45f, 0.9f), (90f, 1f)];
+
+    private readonly GraphicsDevice _device;
+    private readonly Mesh _dome;
+    private readonly Mesh _sea;
+    private readonly Texture2D _white;
+    private readonly Texture2D _seaTexture;
+    private readonly float _seaLevel;
+
+    /// <summary>Builds the dome and sea for a level.</summary>
+    public SkyView(GraphicsDevice device, SkyDef sky, TextureSet textures)
+    {
+        _device = device;
+        _white = textures.White;
+        _seaTexture = textures.Get(sky.SeaTexture);
+        _seaLevel = sky.SeaLevel;
+
+        MeshBuilder dome = new();
+        for (int ring = 0; ring + 1 < Rings.Length; ring++)
+        {
+            for (int side = 0; side < Sides; side++)
+            {
+                Vector3 lowLeft = OnDome(side, Rings[ring].Elevation), lowRight = OnDome(side + 1, Rings[ring].Elevation);
+                Vector3 highLeft = OnDome(side, Rings[ring + 1].Elevation), highRight = OnDome(side + 1, Rings[ring + 1].Elevation);
+                Color low = System.Numerics.Vector3.Lerp(sky.Horizon, sky.Zenith, Rings[ring].Blend).ToColour();
+                Color high = System.Numerics.Vector3.Lerp(sky.Horizon, sky.Zenith, Rings[ring + 1].Blend).ToColour();
+                AddInward(dome, lowLeft, lowRight, highRight, low, low, high);
+                AddInward(dome, lowLeft, highRight, highLeft, low, high, high);
+            }
+        }
+
+        _dome = dome.Upload(device);
+
+        MeshBuilder sea = new();
+        sea.AddQuadFacing(
+            new Vector3(-SeaHalfSize, 0f, -SeaHalfSize), new Vector3(-SeaHalfSize, 0f, SeaHalfSize),
+            new Vector3(SeaHalfSize, 0f, SeaHalfSize), new Vector3(SeaHalfSize, 0f, -SeaHalfSize),
+            Color.White, Vector3.UnitY, SeaTextureMetres);
+        _sea = sea.Upload(device);
+    }
+
+    /// <summary>Triangles drawn by <see cref="Draw"/>.</summary>
+    public int TriangleCount => _dome.TriangleCount + _sea.TriangleCount;
+
+    /// <summary>Draws the sky, then the sea. Leaves the effect's world matrix at identity and its fog changed.</summary>
+    /// <param name="world">The world shader, with camera and look already set.</param>
+    /// <param name="eye">Where the camera is.</param>
+    /// <param name="look">The picture switches in use.</param>
+    /// <param name="outdoorFog">The fog of the open-sky room in view.</param>
+    public void Draw(WorldEffect world, Vector3 eye, WorldLook look, Fog outdoorFog)
+    {
+        // The dome: no fog, and no depth, so everything else draws over it.
+        _device.DepthStencilState = DepthStencilState.None;
+        world.SetLook(look with { FogEnabled = false });
+        world.SetWorld(Matrix.CreateTranslation(eye));
+        world.SetTexture(_white);
+        world.Draw(_device, _dome);
+        _device.DepthStencilState = DepthStencilState.Default;
+
+        // The sea slides under the eye in whole texture repeats, so it never seems to move.
+        float snapX = MathF.Floor(eye.X / SeaTextureMetres) * SeaTextureMetres;
+        float snapZ = MathF.Floor(eye.Z / SeaTextureMetres) * SeaTextureMetres;
+        world.SetLook(look);
+        world.SetFog(outdoorFog);
+        world.SetWorld(Matrix.CreateTranslation(snapX, _seaLevel, snapZ));
+        world.SetTexture(_seaTexture);
+        world.Draw(_device, _sea);
+        world.SetWorld(Matrix.Identity);
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _dome.Dispose();
+        _sea.Dispose();
+    }
+
+    private static Vector3 OnDome(int side, float elevationDegrees)
+    {
+        float around = MathHelper.TwoPi * side / Sides;
+        float up = MathHelper.ToRadians(elevationDegrees);
+        return new Vector3(MathF.Cos(around) * MathF.Cos(up), MathF.Sin(up), MathF.Sin(around) * MathF.Cos(up)) * DomeRadius;
+    }
+
+    /// <summary>Adds a triangle with a colour per corner, wound to face the middle of the dome.</summary>
+    private static void AddInward(MeshBuilder builder, Vector3 a, Vector3 b, Vector3 c, Color colourA, Color colourB, Color colourC)
+    {
+        bool facesIn = Vector3.Dot(Vector3.Cross(b - a, c - a), -(a + b + c)) >= 0f;
+        if (facesIn)
+        {
+            builder.AddTriangle(a, b, c, Vector2.Zero, Vector2.Zero, Vector2.Zero, colourA, colourB, colourC);
+        }
+        else
+        {
+            builder.AddTriangle(a, c, b, Vector2.Zero, Vector2.Zero, Vector2.Zero, colourA, colourC, colourB);
+        }
+    }
+}

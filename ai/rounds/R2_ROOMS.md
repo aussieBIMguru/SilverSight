@@ -1,6 +1,6 @@
 # R2: Rooms and movement
 
-*Started 22 Dec 2026 · Milestone M1 · Unattended · Status: Building*
+*Started 22 Dec 2026 · Milestone M1 · Unattended · Status: Play-test*
 
 ## Goal
 
@@ -30,12 +30,12 @@ Shadows, light through doorways, PNG textures and characters (R3). Weapons, heal
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | World format and queries | Rooms, portals, props, pads and ladders as records with a builder that links rooms and makes doorways. Find-room and ray cast walk through portals. Problems in a level are listed, not thrown. Tests. | |
-| P1 | Player body | Walk, run, crouch, small jump, wall sliding, steps up and down, ramps, ladders, standing on props, low openings need a crouch. All numbers in `PlayerTuning`. Tests for each. | |
-| P2 | Doors and events | Sliding and swinging doors open on Use, hold, and close unless someone is in the way. Shut doors block bodies and rays. The sim raises events. Tests. | |
-| P3 | Drawing the world | Room meshes built from the format on the world grid, drawn by portal flood, each room with its own fog; doors move; sky and sea when outdoors. The rig's indoor rooms replace R1's hard-coded scene. `--bay`. | |
-| P4 | The rig | Eight rooms, one outdoors, one below another; bays `move` and `deck` complete. A test walks a scripted player round the whole rig. Pictures of each. | |
-| P5 | Debug tools and wrap-up | Room and portal overlay, player read-out, free camera toggle. Handover, backlog, decisions. | |
+| P0 | World format and queries | Rooms, portals, props, pads and ladders as records with a builder that links rooms and makes doorways. Find-room and ray cast walk through portals. Problems in a level are listed, not thrown. Tests. | Done |
+| P1 | Player body | Walk, run, crouch, small jump, wall sliding, steps up and down, ramps, ladders, standing on props, low openings need a crouch. All numbers in `PlayerTuning`. Tests for each. | Done; feel not yet played |
+| P2 | Doors and events | Sliding and swinging doors open on Use, hold, and close unless someone is in the way. Shut doors block bodies and rays. The sim raises events. Tests. | Done; not seen moving |
+| P3 | Drawing the world | Room meshes built from the format on the world grid, drawn by portal flood, each room with its own fog; doors move; sky and sea when outdoors. The rig's indoor rooms replace R1's hard-coded scene. `--bay`. | Done |
+| P4 | The rig | Eight rooms, one outdoors, one below another; bays `move` and `deck` complete. A test walks a scripted player round the whole rig. Pictures of each. | Done |
+| P5 | Debug tools and wrap-up | Room and portal overlay, player read-out, free camera toggle. Handover, backlog, decisions. | Done |
 
 ### Watch for
 
@@ -46,10 +46,10 @@ Shadows, light through doorways, PNG textures and characters (R3). Weapons, heal
 
 ## Done when
 
-- [ ] Every phase is done
-- [ ] 0 warnings, all tests pass
-- [ ] Seen on screen, or listed in the handover as not seen
-- [ ] HANDOVER, DECISIONS and BACKLOG are current
+- [x] Every phase is done
+- [x] 0 warnings, all tests pass (134)
+- [x] Seen on screen, or listed in the handover as not seen
+- [x] HANDOVER, DECISIONS and BACKLOG are current
 
 ## Progress log
 
@@ -72,6 +72,23 @@ Shadows, light through doorways, PNG textures and characters (R3). Weapons, heal
 - A seeded test wanders for 6,000 steps with random input and checks the body never leaves the level or enters a wall.
 - 104 tests pass.
 
+**22 Dec 2026, P3 to P5:** drawing, the rig and the debug tools.
+- Sim: `World/PortalView.cs` floods from the eye's room through the portals on screen, visiting each room once however many ways lead to it. `World/LightSampler.cs` is the one "light at this point" function (ambient plus lamps, with a shadow ray that walks through open portals); it moved here from the Engine (D-52). `Levels/HalcyonRig.cs` and `HalcyonRig.Bays.cs` are the rig: 60 rooms counting every step, doorway and deck sector.
+- Engine: a `Tint` on the world shader for things that move, `LineBatch` for overlay lines, per-corner colours in `MeshBuilder`. `Lamp.cs` removed.
+- Game: `RoomMeshBuilder` turns a room into triangles split on the world grid, with textures anchored to the world and walls to the floor (clears the R1 backlog item). `LevelView` bakes and draws; `DoorView` moves the leaves; `SkyView` draws a sky dome and the sea. `TextureSet` holds textures by name with a checker for a missing one. `RoomScene` removed.
+- Exe: `--bay <name>`, `--map`, `--doors-open`; F8 free camera, F9 room and portal lines; the overlay shows the room, position, speed and stance.
+- **Pictures looked at:** the corridor (start), `--bay move`, `--bay deck`, `--bay pump`, the hall with `--map`, the steps and ladder shaft from the hall, down the stairwell, the deck from the helipad, and the corridor with `--doors-open` looking out to the deck. All as built: stairs, risers under the helipad, the ramp's side wedge, bright deck fog through a dark doorway.
+- **Seen and left for R3:** the concrete wall's dark band repeats at 2 m because the texture is 2 m tall on a 3 m wall; the deck plate shimmers in the distance (no mipmaps); rails are solid panels until textures can have holes.
+- A bot test walks the whole rig with ordinary commands: every door, the stairs down to the pump room and back, ramp, steps, ladder up and down, the vent (refused standing, passed crouching), the zigzag, the lift door, the helipad and its drop, the rail, and the crate climb onto the container.
+- `Level.cs` was heading past 500 lines; `LevelState` and the build-time geometry helpers moved to their own files.
+- 134 tests pass.
+
 ## Feedback
 
 ## Result
+
+**Built, waiting for Gavin's play-test.** You can walk, run, crouch, jump and climb round the Halcyon rig: an accommodation block with five rooms and a pump room under the mess, a drill hall that is the `move` bay, and an open main deck with a helipad that is the `deck` bay. Doors open on E. The world is drawn through its portals, each room with its own fog, with sky and sea outdoors.
+
+Not built: JSON for levels, routes for guards, and locks (all planned later). Moved to the backlog: a scripted `--walk` for motion pictures, rotated props, and bullet-stopping rails.
+
+Play-test: `.\dev.ps1 run`, or add `--bay move` or `--bay deck` after `dotnet run --project src/SilverSight --`. The things most worth judging are in the handover's "Tune by feel".
