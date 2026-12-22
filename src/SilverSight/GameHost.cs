@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using SilverSight.Engine.Rendering;
 using SilverSight.Game.Scenes;
@@ -27,12 +28,16 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         _options = options;
         _ = new GraphicsDeviceManager(this)
         {
+            // HiDef means Direct3D feature level 10+, which our shader model 4 effects need. The default,
+            // Reach, rejects them with E_INVALIDARG when the effect loads.
+            GraphicsProfile = GraphicsProfile.HiDef,
             PreferredBackBufferWidth = SceneWidth * WindowScale,
             PreferredBackBufferHeight = SceneHeight * WindowScale,
         };
 
         // FixedTimestep is the only clock, so MonoGame's own fixed step stays off.
         IsFixedTimeStep = false;
+        Content.RootDirectory = "Content";
         IsMouseVisible = true;
         Window.Title = "SilverSight";
         Window.AllowUserResizing = true;
@@ -42,7 +47,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     protected override void LoadContent()
     {
         _target = new RetroTarget(GraphicsDevice, SceneWidth, SceneHeight);
-        _scene = new StartScene(GraphicsDevice);
+        _scene = new StartScene(GraphicsDevice, Content.Load<Effect>("Shaders/Proof"));
     }
 
     /// <inheritdoc />

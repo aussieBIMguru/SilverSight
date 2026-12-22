@@ -4,24 +4,28 @@
 
 ## Now
 
-- **Current round:** [R1 Skeleton](rounds/R1_SKELETON.md), P0 is written but not proven.
-- **State:** a starter solution, written in a cloud session that couldn't build it. **It has never been compiled or run.** Expect to fix small things on the first build.
-- **Next step:** Stage A of [`KICKOFF.md`](KICKOFF.md), which covers R1 to R4.
+- **Current round:** [R1 Skeleton](rounds/R1_SKELETON.md), building. P0 and P1 done; P2 (loop and input) next.
+- **State:** builds with 0 warnings, 7 tests pass, the smoke run is green. MonoGame on .NET 10 and custom `.fx` shaders both proven.
+- **Next step:** carry on with Stage A of [`KICKOFF.md`](KICKOFF.md): finish R1.
+- **Tooling:** `git` isn't on PATH; use GitHub Desktop's copy. Shaders build through the `dotnet-mgcb` local tool, restored automatically.
 - **Order of work:** engine systems first (M0 to M6, see `ENGINE.md`), then the game.
 
 ## Rounds
 
 | Round | Milestone | Status |
 |---|---|---|
-| R1 Skeleton | M0 | Planned; P0 code in place |
+| R1 Skeleton | M0 | Building; P0–P1 done |
 
 ## Working
 
-Nothing yet.
+- Window, device (HiDef) and the 426×240 low-res target, seen in the smoke picture.
+- Custom shaders: `.fx` → `Content.mgcb` → `.xnb` beside the exe, loaded with `Content.Load<Effect>`.
+- Crash reporting keeps the first error even if shutdown fails too.
 
 ## Not seen on screen
 
-- Everything. The crate, the low-res target, the letterboxing and the smoke picture are all unproven.
+- Letterboxing in a resized window (the smoke picture is the low-res target, not the window).
+- F5 from Visual Studio.
 
 List here anything only tests have checked.
 
@@ -38,9 +42,10 @@ None yet.
 ```
 src/SilverSight/          Program (crash log, exit code), LaunchOptions, GameHost (window, 60 Hz sim loop)
 src/SilverSight.Engine/   Rendering/RetroTarget (426x240 target, scale-up, save PNG)
-src/SilverSight.Game/     Scenes/StartScene (a placeholder turning crate in fog)
+                          Content/Content.mgcb + Shaders/*.fx (built at compile time, D-41)
+src/SilverSight.Game/     Scenes/StartScene (a placeholder turning crate, plus the P1 proof triangle)
 src/SilverSight.Sim/      Core/FixedTimestep (from PolyGunner)
-tests/SilverSight.Tests/  FixedTimestep, and a check that Sim references no MonoGame
+tests/SilverSight.Tests/  FixedTimestep, a check that Sim references no MonoGame, and content list vs files
 ```
 
 `Game` on its own means the `SilverSight.Game` namespace, so write MonoGame's class as `Microsoft.Xna.Framework.Game`.

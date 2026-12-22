@@ -7,18 +7,40 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        GameHost? game = null;
+        Exception? runError = null;
         try
         {
-            using var game = new GameHost(LaunchOptions.Parse(args));
+            game = new GameHost(LaunchOptions.Parse(args));
             game.Run();
-            return 0;
         }
         catch (Exception error)
         {
-            Console.Error.WriteLine(error);
-            TryWriteCrashLog(error);
-            return 1;
+            runError = error;
         }
+
+        // Shut down separately: with `using`, an error while disposing would replace the one that caused it.
+        Exception? shutdownError = null;
+        try
+        {
+            game?.Dispose();
+        }
+        catch (Exception error)
+        {
+            shutdownError = error;
+        }
+
+        if (runError is null && shutdownError is null)
+        {
+            return 0;
+        }
+
+        Exception reported = runError is not null && shutdownError is not null
+            ? new AggregateException("The game crashed, then failed to shut down.", runError, shutdownError)
+            : (runError ?? shutdownError)!;
+        Console.Error.WriteLine(reported);
+        TryWriteCrashLog(reported);
+        return 1;
     }
 
     /// <summary>Writes crash.log beside the exe. A failure here must not hide the original error.</summary>

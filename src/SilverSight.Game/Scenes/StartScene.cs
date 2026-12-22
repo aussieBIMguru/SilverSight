@@ -15,12 +15,26 @@ public sealed class StartScene : IDisposable
     private readonly GraphicsDevice _device;
     private readonly BasicEffect _effect;
     private readonly VertexPositionColor[] _crate = BuildCrate();
+    private readonly Effect _proofEffect;
+    private readonly EffectParameter _proofWorldViewProjection;
+    private readonly VertexPositionColor[] _proofTriangle =
+    [
+        new(new Vector3(-0.5f, 0f, 0f), Color.Red),
+        new(new Vector3(0.5f, 0f, 0f), Color.Lime),
+        new(new Vector3(0f, 1f, 0f), Color.Blue),
+    ];
     private float _angle;
 
     /// <summary>Creates the scene's GPU resources.</summary>
-    public StartScene(GraphicsDevice device)
+    /// <param name="device">The graphics device.</param>
+    /// <param name="proofEffect">The custom proof shader (R1 P1), loaded from content.</param>
+    public StartScene(GraphicsDevice device, Effect proofEffect)
     {
         _device = device;
+        _proofEffect = proofEffect;
+        _proofWorldViewProjection = proofEffect.Parameters["WorldViewProjection"];
+        // A slight warm tint, so a broken Tint parameter (black, or ignored) would show.
+        proofEffect.Parameters["Tint"].SetValue(new Vector4(1f, 0.9f, 0.9f, 1f));
         _effect = new BasicEffect(device)
         {
             VertexColorEnabled = true,
@@ -48,6 +62,15 @@ public sealed class StartScene : IDisposable
         {
             pass.Apply();
             _device.DrawUserPrimitives(PrimitiveType.TriangleList, _crate, 0, _crate.Length / 3);
+        }
+
+        // The proof triangle stands to the crate's left, drawn with the custom shader.
+        Matrix world = Matrix.CreateTranslation(-2.2f, -0.5f, 0f);
+        _proofWorldViewProjection.SetValue(world * _effect.View * _effect.Projection);
+        foreach (EffectPass pass in _proofEffect.CurrentTechnique.Passes)
+        {
+            pass.Apply();
+            _device.DrawUserPrimitives(PrimitiveType.TriangleList, _proofTriangle, 0, 1);
         }
 
         target.End();

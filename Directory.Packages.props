@@ -6,6 +6,8 @@
   <ItemGroup>
     <!-- MonoGame (Ms-PL), DirectX 11 backend. -->
     <PackageVersion Include="MonoGame.Framework.WindowsDX" Version="3.8.6.1" />
+    <!-- Builds Content.mgcb (shaders) at compile time; needs the dotnet-mgcb tool in .config. Ms-PL. -->
+    <PackageVersion Include="MonoGame.Content.Builder.Task" Version="3.8.6.1" />
 
     <!-- Tests -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
