@@ -1,8 +1,8 @@
 # R9: The rest of the arsenal
 
-*Outlined 22 Dec 2026 · Milestone M5, part 3 of 3 · Unattended · Status: Outlined*
+*Outlined 22 Dec 2026 · Started 23 Dec 2026 · Milestone M5, part 3 of 3 · Unattended · Status: Building*
 
-**This is an outline, written before the rounds ahead of it were built.** Start by checking it against the code, the handover and Gavin's latest feedback. Correct it, fill in the numbers, then build.
+Checked against the code at the start. What was already there: guns dropped by guards lie where they fall and give a magazine (R6); R8's `Blast` is the explosion grenades need; the detonator for remote charges is the Gadget button (R8), so "remote charges in your hands" is done and not repeated here.
 
 ## Goal
 
@@ -51,6 +51,8 @@ Rebinding screens (M9), dual weapons, the bosses' weapons.
 - [ ] The play-test sheet is in this file
 
 ## Progress log
+
+- **23 Dec, P0 to P2 (sim).** `WeaponKind` (gun, knife, grenade), pellets, `Arsenal.Harrow12`, `.Knife`, `.Grenade`, `.Everything`. `PlayerWeapons`: cooking, throwing, slots that run out are passed over, `Give`. `GameSim.Weapons` (shots moved here: pellets gathered into one reaction, rounds through glass at 0.75 and wooden doors at 0.5, auto-aim), `GameSim.Thrown` (flight, bounce, knife sticks and is picked up, grenade uses R8's blast). `Guards.Arsenal`: knifed, run from a grenade, shout then lob one. 18 tests in `ArsenalTests`; 746 in all.
 
 ## Feedback
 

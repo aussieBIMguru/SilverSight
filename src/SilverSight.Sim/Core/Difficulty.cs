@@ -37,10 +37,14 @@ public sealed record Difficulty
     /// <summary>Armour you start a test bay with: one vest, or none.</summary>
     public required float StartArmour { get; init; }
 
+    /// <summary>Whether soldiers ever throw a grenade to move you out of cover (R9). Not on the easiest setting.</summary>
+    public bool GuardsThrowGrenades { get; init; } = true;
+
     /// <summary>For anyone: most players finish on the first or second try.</summary>
     public static Difficulty Agent { get; } = new()
     {
         Name = "agent",
+        GuardsThrowGrenades = false,
         ReactionSeconds = 1.2f,
         Accuracy = 0.6f,
         DamageToYou = 0.6f,

@@ -11,12 +11,38 @@ public enum FireMode
     Bolt,
 }
 
+/// <summary>What sort of thing a weapon is: it decides what the trigger does.</summary>
+public enum WeaponKind
+{
+    /// <summary>Fires rounds from a magazine.</summary>
+    Gun,
+    /// <summary>Slashes; thrown while aiming. Its "magazine" is how many are in hand.</summary>
+    Knife,
+    /// <summary>Thrown: hold the trigger to cook it, let go to throw. Its "magazine" is how many are carried.</summary>
+    Grenade,
+}
+
 /// <summary>
 /// Everything about a gun, as data (ENGINE §5). All names and shapes are our own; every number is a first
 /// guess until played.
 /// </summary>
 public sealed record WeaponDefinition
 {
+    /// <summary>What sort of weapon it is.</summary>
+    public WeaponKind Kind { get; init; } = WeaponKind.Gun;
+
+    /// <summary>Projectiles in each shot: one for a rifle, several for a shotgun. Each does <see cref="Damage"/>.</summary>
+    public int Pellets { get; init; } = 1;
+
+    /// <summary>Rounds in the magazine when first given; −1 for a full one. For knives and grenades, how many you start with.</summary>
+    public int StartingMagazine { get; init; } = -1;
+
+    /// <summary>For a grenade: seconds from pulling the pin to the bang.</summary>
+    public float FuseSeconds { get; init; }
+
+    /// <summary>For anything thrown: how fast it leaves the hand, in metres a second.</summary>
+    public float ThrowSpeed { get; init; }
+
     /// <summary>Stable id, also used to find its sound and its model.</summary>
     public required string Id { get; init; }
 
@@ -210,6 +236,99 @@ public static class Arsenal
         FlashRadius = 9f,
     };
 
+    /// <summary>
+    /// Pump shotgun: nine pellets in a wide cone, worked by hand between shots. Murderous across a room,
+    /// little use across a yard, and heard everywhere.
+    /// </summary>
+    public static WeaponDefinition Harrow12 { get; } = new()
+    {
+        Id = "harrow12",
+        Name = "HARROW 12",
+        Mode = FireMode.Bolt,
+        Pellets = 9,
+        MagazineSize = 5,
+        StartingReserve = 20,
+        ShotsPerSecond = 1.15f,
+        Damage = 16f,
+        ReloadSeconds = 2.8f,
+        ReloadClickSeconds = 2f,
+        RaiseSeconds = 0.45f,
+        BaseSpreadDegrees = 3.4f,
+        MoveSpreadDegrees = 0.8f,
+        SpreadPerShotDegrees = 0f,
+        AimSpreadScale = 0.75f,
+        FullDamageRange = 7f,
+        LongRange = 26f,
+        LongRangeDamageScale = 0.2f,
+        NoiseMetres = 55f,
+        MaxNoiseMetres = 55f,
+        AimFieldOfViewDegrees = 50f,
+        KickDegrees = 4f,
+        FlashRadius = 10f,
+    };
+
+    /// <summary>
+    /// The knife: a slash that kills a man who hasn't seen you and wounds one who has; thrown while aiming,
+    /// and picked up again where it lands. It kills, where a strike with a gun only knocks out: quiet, but
+    /// never clean.
+    /// </summary>
+    public static WeaponDefinition Knife { get; } = new()
+    {
+        Id = "knife",
+        Name = "KNIFE",
+        Kind = WeaponKind.Knife,
+        MagazineSize = 3,
+        StartingMagazine = 1,
+        ShotsPerSecond = 1.6f,
+        Damage = 55f,
+        ReloadSeconds = 0f,
+        ReloadClickSeconds = 0f,
+        RaiseSeconds = 0.35f,
+        NoiseMetres = 2f,
+        MaxNoiseMetres = 2f,
+        ThrowSpeed = 24f,
+        KickDegrees = 0f,
+        FlashRadius = 0f,
+    };
+
+    /// <summary>The grenade: hold to cook, let go to throw. Three and a half seconds from the pin.</summary>
+    public static WeaponDefinition Grenade { get; } = new()
+    {
+        Id = "grenade",
+        Name = "GRENADE",
+        Kind = WeaponKind.Grenade,
+        MagazineSize = 6,
+        StartingMagazine = 3,
+        ShotsPerSecond = 1.2f,
+        Damage = 200f,
+        ReloadSeconds = 0f,
+        ReloadClickSeconds = 0f,
+        RaiseSeconds = 0.35f,
+        NoiseMetres = 3f,
+        MaxNoiseMetres = 3f,
+        FuseSeconds = 3.5f,
+        ThrowSpeed = 13f,
+        KickDegrees = 0f,
+        FlashRadius = 0f,
+    };
+
     /// <summary>The core four, in the order the number keys pick them.</summary>
     public static IReadOnlyList<WeaponDefinition> CoreFour { get; } = [Wren9, HaldenS, KoltVarga74, Longacre];
+
+    /// <summary>Everything, in number-key order: the core four, then the shotgun, the knife and grenades (R9).</summary>
+    public static IReadOnlyList<WeaponDefinition> Everything { get; } = [Wren9, HaldenS, KoltVarga74, Longacre, Harrow12, Knife, Grenade];
+
+    /// <summary>The weapon with an id, or null.</summary>
+    public static WeaponDefinition? Find(string id)
+    {
+        foreach (WeaponDefinition weapon in Everything)
+        {
+            if (weapon.Id == id)
+            {
+                return weapon;
+            }
+        }
+
+        return null;
+    }
 }

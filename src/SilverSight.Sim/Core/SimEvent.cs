@@ -116,6 +116,14 @@ public enum SimEventKind
     /// raised now so one that depended on it can fail at once.
     /// </summary>
     NeededThingDestroyed,
+    /// <summary>A grenade's pin was pulled by the player.</summary>
+    GrenadePin,
+    /// <summary>Something was thrown. Detail is the kind of weapon; Direction the way it went.</summary>
+    Thrown,
+    /// <summary>Something thrown struck the world. Amount is how hard, in metres a second; Detail the surface.</summary>
+    ThrownLanded,
+    /// <summary>The player took a step. Detail is the surface underfoot; Amount 1 for a run, less for a walk.</summary>
+    Footstep,
 }
 
 /// <summary>One event.</summary>

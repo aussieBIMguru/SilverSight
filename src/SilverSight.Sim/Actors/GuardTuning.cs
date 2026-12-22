@@ -256,6 +256,15 @@ public sealed record GuardTuning
     /// </summary>
     public bool FightMoves { get; init; } = true;
 
+    /// <summary>
+    /// The chance a soldier throws his grenade when the moment comes: you out of sight in a fight, in range,
+    /// and nobody has thrown one for a while (R9). 0 means guards never throw. A first guess.
+    /// </summary>
+    public float GrenadeChance { get; init; } = 0.5f;
+
+    /// <summary>Grenades each soldier carries. Officers carry none.</summary>
+    public int GrenadesEach { get; init; } = 1;
+
     /// <summary>Seconds between spotting you and his first shot.</summary>
     public float ReactionSeconds { get; init; } = 0.7f;
 
@@ -384,5 +393,6 @@ public sealed record GuardTuning
         SenseRangeScale = difficulty.SenseRange,
         WaveSize = difficulty.WaveSize,
         WaveGapSeconds = difficulty.WaveGapSeconds,
+        GrenadeChance = difficulty.GuardsThrowGrenades ? GrenadeChance : 0f,
     };
 }

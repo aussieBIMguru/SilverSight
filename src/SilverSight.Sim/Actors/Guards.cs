@@ -81,6 +81,7 @@ public sealed partial class Guards
             figures.States[i].Health = Figures.FullHealth * Tuning.HealthScale;
             guard.HabitIn = Tuning.HabitGapMin + (Tuning.HabitGapMax - Tuning.HabitGapMin) * random.NextFloat();
             guard.Magazine = def.Guard.Kind == GuardKind.Officer ? PistolRounds : RifleRounds;
+            guard.Grenades = def.Guard.Kind == GuardKind.Officer || def.Guard.Dummy ? 0 : Tuning.GrenadesEach;
             guard.Wave = def.Guard.Wave;
             if (guard.Wave > 0)
             {
@@ -148,7 +149,11 @@ public sealed partial class Guards
             guard.MindSeconds += stepSeconds;
             guard.SinceReaction += stepSeconds;
             bool reacting = StepReaction(i, stepSeconds);
-            if (!reacting && !Frozen)
+            if (!reacting && !Frozen && StepFlee(i, stepSeconds))
+            {
+                // Running from a grenade: nothing else gets a thought until he is clear or out of time.
+            }
+            else if (!reacting && !Frozen)
             {
                 // A dummy walks his route and reacts to hits, but sees and hears nothing.
                 if (!guard.Def.Dummy)

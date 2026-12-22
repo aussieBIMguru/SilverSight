@@ -131,6 +131,11 @@ public sealed partial class Guards
         {
             StopFiring(guard);
             guard.Stance = null;
+            if (ThinkAboutGrenade(index, stepSeconds, events))
+            {
+                return;
+            }
+
             if (guard.UnseenSeconds >= Tuning.LoseSeconds)
             {
                 StartSearch(index, Tuning.SearchPlaces);

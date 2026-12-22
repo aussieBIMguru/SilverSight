@@ -36,6 +36,12 @@ public static class GuardLines
     /// <summary>Heard gunfire and is going to look.</summary>
     public static readonly string[] Gunfire = ["Gunfire!", "Shots! That way!", "That was a shot."];
 
+    /// <summary>On seeing a grenade land near him.</summary>
+    public static readonly string[] GrenadeSeen = ["Grenade!", "Get back!", "Down!"];
+
+    /// <summary>Before throwing one of his own.</summary>
+    public static readonly string[] GrenadeOut = ["Grenade out!", "Flush him out!", "Fire in the hole!"];
+
     /// <summary>What two guards say to each other at a post: two voices, a line each in turn.</summary>
     public static readonly string[][] Chats =
     [

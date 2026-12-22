@@ -17,8 +17,10 @@ public enum WeaponPhase
     Reloading,
     /// <summary>Going down, to be put away or swapped.</summary>
     Lowering,
-    /// <summary>Swinging the gun as a club.</summary>
+    /// <summary>Swinging the gun as a club, or slashing with the knife.</summary>
     Striking,
+    /// <summary>Holding a grenade with the pin out.</summary>
+    Cooking,
 }
 
 /// <summary>Something a step of the weapon machine did that the rest of the sim or the view must hear about.</summary>
@@ -40,6 +42,12 @@ public enum WeaponSignal
     StrikeStarted,
     /// <summary>The strike reached the moment it connects, if anything is there.</summary>
     StrikeLanded,
+    /// <summary>The knife left the hand.</summary>
+    KnifeThrown,
+    /// <summary>A grenade's pin came out: its fuse is running in the hand.</summary>
+    GrenadePinPulled,
+    /// <summary>The grenade left the hand, or went off in it. <see cref="PlayerWeapons.Cooked"/> says how long it was held.</summary>
+    GrenadeThrown,
 }
 
 /// <summary>One gun being carried.</summary>
@@ -48,9 +56,12 @@ public sealed class WeaponSlot
     internal WeaponSlot(WeaponDefinition definition)
     {
         Definition = definition;
-        Magazine = definition.MagazineSize;
+        Magazine = definition.StartingMagazine >= 0 ? definition.StartingMagazine : definition.MagazineSize;
         Reserve = definition.StartingReserve;
     }
+
+    /// <summary>Whether it can be brought out: a gun always can; a knife or grenades only while there is one left.</summary>
+    public bool Usable => Definition.Kind == WeaponKind.Gun || Magazine > 0;
 
     /// <summary>The gun.</summary>
     public WeaponDefinition Definition { get; }
@@ -87,6 +98,7 @@ public sealed class PlayerWeapons
     private CommandButtons _previousButtons;
     private int _target = NoTarget;
     private int _lastDrawn;
+    private int _lastGun;
     private bool _triggerRemembered;
     private bool _clicked;
     private bool _struck;
@@ -166,14 +178,65 @@ public sealed class PlayerWeapons
         return MathF.Min(loudest, gun.NoiseMetres * (1f + gun.NoiseGrowthPerShot * BurstCount));
     }
 
-    /// <summary>Adds rounds to a carried gun's reserve; a second copy of a gun gives ammo this way (BRIEF §6).</summary>
+    /// <summary>
+    /// Adds rounds to a carried gun's reserve; a second copy of a gun gives ammo this way (BRIEF §6). Knives
+    /// and grenades have no reserve: they go straight to hand, up to what can be carried.
+    /// </summary>
     public void AddAmmo(int slot, int rounds)
     {
-        if (slot >= 0 && slot < _slots.Count)
+        if (slot < 0 || slot >= _slots.Count)
         {
-            _slots[slot].Reserve += Math.Max(0, rounds);
+            return;
+        }
+
+        WeaponSlot carried = _slots[slot];
+        if (carried.Definition.Kind == WeaponKind.Gun)
+        {
+            carried.Reserve += Math.Max(0, rounds);
+        }
+        else
+        {
+            carried.Magazine = Math.Min(carried.Definition.MagazineSize, carried.Magazine + Math.Max(0, rounds));
         }
     }
+
+    /// <summary>The slot holding a weapon, or −1 if it isn't carried.</summary>
+    public int SlotOf(string id)
+    {
+        for (int i = 0; i < _slots.Count; i++)
+        {
+            if (_slots[i].Definition.Id == id)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>
+    /// Takes up a weapon found in the world. One already carried gives its magazine as ammunition; a new one
+    /// goes on the end of the number keys. Returns its slot, and whether it was new.
+    /// </summary>
+    public int Give(WeaponDefinition weapon, out bool isNew)
+    {
+        int slot = SlotOf(weapon.Id);
+        isNew = slot < 0;
+        if (isNew)
+        {
+            _slots.Add(new WeaponSlot(weapon));
+            return _slots.Count - 1;
+        }
+
+        AddAmmo(slot, weapon.Kind == WeaponKind.Gun ? weapon.MagazineSize : 1);
+        return slot;
+    }
+
+    /// <summary>For a grenade just thrown: how long it was held with the pin out, in seconds.</summary>
+    public float Cooked { get; private set; }
+
+    /// <summary>True when the strike under way is a slash with the knife: it cuts, where a gun only clubs.</summary>
+    public bool StrikeIsSlash => Phase == WeaponPhase.Striking && Current?.Definition.Kind == WeaponKind.Knife;
 
     /// <summary>Advances one fixed step and says what happened.</summary>
     /// <param name="command">What the player asks for.</param>
@@ -279,6 +342,19 @@ public sealed class PlayerWeapons
 
                 return WeaponSignal.None;
 
+            case WeaponPhase.Cooking:
+                // The pin is out. Let go and it is thrown; hold on too long and it goes off in the hand.
+                if (fireHeld && PhaseSeconds < gun.FuseSeconds)
+                {
+                    return WeaponSignal.None;
+                }
+
+                Cooked = MathF.Min(PhaseSeconds, gun.FuseSeconds);
+                slot.Magazine--;
+                _sinceShot = 0f;
+                Enter(WeaponPhase.Firing);
+                return WeaponSignal.GrenadeThrown;
+
             case WeaponPhase.Firing:
                 // A press in the last moment before the gun is ready again is remembered.
                 if (firePressed && gun.ShotInterval - PhaseSeconds <= TriggerMemorySeconds)
@@ -310,12 +386,51 @@ public sealed class PlayerWeapons
             return WeaponSignal.None;
         }
 
+        // The last knife thrown, the last grenade gone: back to the gun that was out before.
+        if (!slot.Usable)
+        {
+            _target = _lastGun != CurrentIndex && _slots[_lastGun].Usable ? _lastGun : HolsterTarget;
+            Enter(WeaponPhase.Lowering);
+            return WeaponSignal.None;
+        }
+
         if ((pressed & CommandButtons.Melee) != 0)
         {
             // Any gun can be swung as a club. It costs no ammunition and makes almost no noise.
             _struck = false;
             Enter(WeaponPhase.Striking);
             return WeaponSignal.StrikeStarted;
+        }
+
+        if (gun.Kind == WeaponKind.Knife)
+        {
+            if (!firePressed)
+            {
+                return WeaponSignal.None;
+            }
+
+            // Aiming, the trigger throws it; from the hip it slashes.
+            if (command.IsHeld(CommandButtons.Aim))
+            {
+                slot.Magazine--;
+                Enter(WeaponPhase.Firing);
+                return WeaponSignal.KnifeThrown;
+            }
+
+            _struck = false;
+            Enter(WeaponPhase.Striking);
+            return WeaponSignal.StrikeStarted;
+        }
+
+        if (gun.Kind == WeaponKind.Grenade)
+        {
+            if (!firePressed)
+            {
+                return WeaponSignal.None;
+            }
+
+            Enter(WeaponPhase.Cooking);
+            return WeaponSignal.GrenadePinPulled;
         }
 
         bool wantsFire = gun.Mode == FireMode.Automatic ? fireHeld : firePressed;
@@ -354,22 +469,30 @@ public sealed class PlayerWeapons
             return;
         }
 
+        // A grenade with its pin out stays in the hand until it is thrown.
+        if (Phase == WeaponPhase.Cooking)
+        {
+            return;
+        }
+
         int wanted = NoTarget;
         int from = _target >= 0 ? _target : CurrentIndex;
         if (command.SelectWeapon >= 1 && command.SelectWeapon <= _slots.Count)
         {
             wanted = command.SelectWeapon - 1;
         }
-        else if ((pressed & CommandButtons.NextWeapon) != 0)
+        else if ((pressed & (CommandButtons.NextWeapon | CommandButtons.PreviousWeapon)) != 0)
         {
-            wanted = (from + 1) % _slots.Count;
-        }
-        else if ((pressed & CommandButtons.PreviousWeapon) != 0)
-        {
-            wanted = (from + _slots.Count - 1) % _slots.Count;
+            // Round the slots, passing over a knife that has been thrown and grenades that have run out.
+            int step = (pressed & CommandButtons.NextWeapon) != 0 ? 1 : _slots.Count - 1;
+            wanted = (from + step) % _slots.Count;
+            for (int tries = 0; tries < _slots.Count && !_slots[wanted].Usable; tries++)
+            {
+                wanted = (wanted + step) % _slots.Count;
+            }
         }
 
-        if (wanted == NoTarget)
+        if (wanted == NoTarget || !_slots[wanted].Usable)
         {
             return;
         }
@@ -392,6 +515,10 @@ public sealed class PlayerWeapons
         {
             _lastDrawn = CurrentIndex;
             Bloom = 0f;
+            if (_slots[CurrentIndex].Definition.Kind == WeaponKind.Gun)
+            {
+                _lastGun = CurrentIndex;
+            }
         }
     }
 
@@ -402,6 +529,7 @@ public sealed class PlayerWeapons
         WeaponPhase.Reloading => slot.Definition.ReloadSeconds,
         WeaponPhase.Firing => slot.Definition.ShotInterval,
         WeaponPhase.Striking => StrikeSeconds,
+        WeaponPhase.Cooking => slot.Definition.FuseSeconds,
         _ => 0f,
     };
 }

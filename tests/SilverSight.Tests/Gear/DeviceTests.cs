@@ -4,6 +4,7 @@ using SilverSight.Sim.Actors;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Gear;
 using SilverSight.Sim.Input;
+using SilverSight.Sim.Weapons;
 using SilverSight.Sim.World;
 using static SilverSight.Tests.Actors.GuardWorld;
 
@@ -257,7 +258,7 @@ public sealed class DeviceTests
     }
 
     [Fact]
-    public void Glass_LetsSightThrough_StopsYou_AndBreaksAtTheFirstBullet()
+    public void Glass_LetsSightThrough_StopsYou_AndBreaksAtTheFirstBullet_WhichGoesOnWeaker()
     {
         Level level = Hall(b =>
         {
@@ -274,12 +275,17 @@ public sealed class DeviceTests
         Run(sim, 2f, new PlayerCommand(new Vector2(0f, 1f), 0f, 0f, CommandButtons.Walk));
         Assert.True(sim.Player.Position.X > 15.2f, $"the player got to x = {sim.Player.Position.X:0.00}");
 
-        // The first shot breaks it and goes no further; the pane is then gone for everyone.
+        // The first shot breaks it and carries on with three quarters of its force (R9); the pane is then
+        // gone for everyone.
         Clear(sim);
+        float before = sim.Figures.States[0].Health;
         sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Fire }, Step);
         SimEvent broke = Assert.Single(sim.Events, e => e.Kind == SimEventKind.GlassBroken);
         Assert.True(sim.State.PropGone[broke.Subject]);
-        Assert.DoesNotContain(sim.Events, e => e.Kind == SimEventKind.BulletHit && e.Subject >= 0);
+        Assert.Single(sim.Events, e => e.Kind == SimEventKind.BulletHit && e.Subject >= 0);
+
+        // It struck his head, which takes four times what a torso does: three quarters of that.
+        Assert.Equal(Arsenal.Wren9.Damage * 4f * GameSim.GlassKeeps, before - sim.Figures.States[0].Health, 1);
         Assert.Equal(1, sim.Guards.TraceCount);
 
         Run(sim, 2.5f, new PlayerCommand(new Vector2(0f, 1f), 0f, 0f, CommandButtons.Walk));

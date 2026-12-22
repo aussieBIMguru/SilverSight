@@ -128,6 +128,15 @@ public sealed class GuardState
     /// <summary>Seconds since he last saw you.</summary>
     public float UnseenSeconds { get; internal set; } = 999f;
 
+    /// <summary>Seconds he will go on running from a grenade before he thinks of anything else.</summary>
+    public float FleeLeft { get; internal set; }
+
+    /// <summary>Seconds until the grenade he has shouted about leaves his hand; 0 when he isn't throwing.</summary>
+    public float ThrowIn { get; internal set; }
+
+    /// <summary>Grenades he still carries.</summary>
+    public int Grenades { get; internal set; }
+
     /// <summary>Seconds left of the reaction to a hit he is playing; he does nothing else meanwhile.</summary>
     public float ReactionLeft { get; internal set; }
 

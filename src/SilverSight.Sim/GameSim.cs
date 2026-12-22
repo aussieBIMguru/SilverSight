@@ -222,7 +222,18 @@ public sealed partial class GameSim
             case WeaponSignal.StrikeLanded:
                 LandStrike();
                 break;
+            case WeaponSignal.KnifeThrown:
+                ThrowKnife();
+                break;
+            case WeaponSignal.GrenadePinPulled:
+                Events.Add(new SimEvent(SimEventKind.GrenadePin, -1, Player.Eye));
+                break;
+            case WeaponSignal.GrenadeThrown:
+                ThrowGrenade();
+                break;
         }
+
+        StepThrown(stepSeconds);
 
         // Devices first: holding Use on a reader mustn't also open the door beside it with the same press.
         bool deviceTookUse = Devices.Step(SeenPlayer(), input.IsHeld(CommandButtons.Use), usePressed, stepSeconds, Seconds, Events, Messages);
@@ -254,29 +265,28 @@ public sealed partial class GameSim
     }
 
     /// <summary>
-    /// Walking over a gun on the floor takes its magazine: the rounds go to the same gun if the player
-    /// carries one. (Taking the gun itself as a new weapon comes with pickups, in a later round.)
+    /// Walking over a gun on the floor takes it: its magazine as ammunition if the player already carries
+    /// one like it, the gun itself if not.
     /// </summary>
     private void PickUpGuns()
     {
-        if (!Guards.TakeGunNear(Player.Position, out string gunId))
+        if (Guards.TakeGunNear(Player.Position, out string gunId) && Arsenal.Find(gunId) is WeaponDefinition found)
         {
-            return;
+            TakeWeapon(found);
         }
+    }
 
-        for (int i = 0; i < Weapons.Slots.Count; i++)
-        {
-            WeaponDefinition gun = Weapons.Slots[i].Definition;
-            if (gun.Id == gunId)
-            {
-                Weapons.AddAmmo(i, gun.MagazineSize);
-                Events.Add(new SimEvent(SimEventKind.GunPickedUp, -1, Player.Position, gun.MagazineSize, Detail: i));
-                Messages.Add($"{gun.Name.ToUpperInvariant()}: {gun.MagazineSize} ROUNDS");
-                return;
-            }
-        }
-
-        Events.Add(new SimEvent(SimEventKind.GunPickedUp, -1, Player.Position, Detail: -1));
+    /// <summary>
+    /// A weapon comes into the player's hands (R9): one already carried gives its magazine as ammunition, a
+    /// new one joins the number keys. You carry everything you find.
+    /// </summary>
+    public void TakeWeapon(WeaponDefinition weapon)
+    {
+        int slot = Weapons.Give(weapon, out bool isNew);
+        Events.Add(new SimEvent(SimEventKind.GunPickedUp, -1, Player.Position, weapon.MagazineSize, Detail: slot));
+        Messages.Add(isNew ? "PICKED UP " + weapon.Name
+            : weapon.Kind == WeaponKind.Gun ? $"{weapon.Name}: {weapon.MagazineSize} ROUNDS"
+            : weapon.Name);
     }
 
     /// <summary>How often the player's footsteps and gunfire are passed to the guards' ears, in seconds.</summary>
@@ -341,105 +351,6 @@ public sealed partial class GameSim
             // Standing exactly on it (never in play): back out the way the player came.
             Vector2 away = distance > 1e-4f ? offset / distance : new Vector2(MathF.Sin(Player.Yaw), MathF.Cos(Player.Yaw));
             Player.Nudge(away * (apart - distance));
-        }
-    }
-
-    /// <summary>
-    /// Traces the shot just fired: from the eye, through the crosshair, off by the gun's spread. The nearest
-    /// thing wins, whether wall, prop, door or body part (BRIEF §2). Reports the shot, what it struck, and
-    /// its flash.
-    /// </summary>
-    private void FireShot()
-    {
-        WeaponDefinition gun = Weapons.Current!.Definition;
-        Vector3 eye = ViewEye;
-        bool moving = new Vector2(Player.Velocity.X, Player.Velocity.Z).Length() > SpeedCountsAsMoving || !Player.Grounded;
-
-        // Spread: tilt the aim by a random point in a disc whose radius is the tangent of the spread angle.
-        // The shot that was just fired has already added its own bloom, which belongs to the next one.
-        Vector3 aim = Aim.Direction(Player.Yaw, Player.Pitch);
-        float degrees = MathF.Max(0f, Weapons.SpreadDegrees(moving, Aim.Aiming) - gun.SpreadPerShotDegrees * (Aim.Aiming ? gun.AimSpreadScale : 1f));
-        float spread = MathF.Tan(degrees * MathF.PI / 180f);
-        Vector2 off = _random.NextInDisc() * spread;
-        Vector3 right = Vector3.Normalize(Vector3.Cross(aim, Vector3.UnitY));
-        Vector3 up = Vector3.Cross(right, aim);
-        Vector3 direction = Vector3.Normalize(aim + right * off.X + up * off.Y);
-
-        Events.Add(new SimEvent(SimEventKind.ShotFired, -1, eye, Weapons.LastShotNoiseMetres, direction, Weapons.CurrentIndex));
-        if (gun.FlashRadius > 0f)
-        {
-            Flash(eye + aim * 0.6f, gun.FlashRadius);
-        }
-
-        int eyeRoom = Level.FindRoom(eye, Player.Room);
-
-        // Guards hear it by the same routes the player's ears use. A burst is one noise, not ten.
-        if (_shotNoiseIn <= 0f)
-        {
-            _shotNoiseIn = NoiseEverySeconds;
-            Guards.OnNoise(eye, eyeRoom, Weapons.LastShotNoiseMetres, gunshot: true);
-            Devices.OnNoise(eye, eyeRoom, Weapons.LastShotNoiseMetres);
-        }
-
-        bool hitWorld = Level.RayCast(State, eye, direction, ShotRange, eyeRoom, out RayHit worldHit);
-        float reach = hitWorld ? worldHit.Distance : ShotRange;
-
-        if (Figures.RayCast(eye, direction, reach, Seconds, out int figure, out BodyHit bodyHit))
-        {
-            Vector3 point = eye + direction * bodyHit.Distance;
-            float roundDamage = gun.DamageAt(bodyHit.Distance);
-            FigureHit result = Figures.ApplyHit(figure, bodyHit, roundDamage, direction, point, Seconds, Events);
-            Guards.OnShot(figure, result, bodyHit.Part, bodyHit.LocalPoint, direction, eye, roundDamage, Events);
-            Events.Add(new SimEvent(SimEventKind.BulletHit, figure, point, bodyHit.Distance, -direction, (int)SurfaceKind.Flesh));
-            return;
-        }
-
-        if (!hitWorld)
-        {
-            return;
-        }
-
-        // A shot that strikes a lamp's fitting puts it out; one on an alarm button breaks it.
-        StrikeWorld(worldHit);
-    }
-
-    /// <summary>How far a strike with a gun reaches, in metres across the floor. A first guess.</summary>
-    public const float MeleeReach = 1.5f;
-
-    /// <summary>How far off the view's centre line someone can be and still be struck, as a cosine (about 40°).</summary>
-    public const float MeleeConeCosine = 0.77f;
-
-    /// <summary>
-    /// The moment a strike connects. Someone on their feet within reach and ahead, with nothing between, is
-    /// knocked out: down for good, but alive (D-81). Otherwise the gun thumps whatever is in front, or
-    /// swings through air.
-    /// </summary>
-    /// <remarks>
-    /// For now every figure counts as unaware, so every blow knocks out. When guards arrive (M4) the same
-    /// blow will knock out only one who is unaware or has surrendered, and merely hurt one who is fighting.
-    /// </remarks>
-    private void LandStrike()
-    {
-        Vector3 eye = Player.Eye;
-        int eyeRoom = Level.FindRoom(eye, Player.Room);
-        int figure = Figures.FindInReach(eye, Player.Yaw, MeleeReach, MeleeConeCosine);
-        if (figure >= 0)
-        {
-            Vector3 point = Figures.StrikePoint(figure);
-            if (Level.HasLineOfSight(State, eye, point, eyeRoom))
-            {
-                // Knocked out if he didn't see it coming or has his hands up; otherwise only hurt.
-                Guards.OnStruck(figure, Player.Position, Seconds, Events);
-                Events.Add(new SimEvent(SimEventKind.MeleeHit, figure, point, Detail: (int)SurfaceKind.Flesh));
-                return;
-            }
-        }
-
-        Vector3 forward = Spectator.Forward(Player.Yaw, Player.Pitch);
-        if (Level.RayCast(State, eye, forward, MeleeReach, eyeRoom, out RayHit hit))
-        {
-            SurfaceKind surface = Surfaces.FromTexture(Level.TextureAt(hit));
-            Events.Add(new SimEvent(SimEventKind.MeleeHit, -1, hit.Point, Direction: hit.Normal, Detail: (int)surface));
         }
     }
 
