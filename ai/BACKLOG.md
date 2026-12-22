@@ -1,0 +1,27 @@
+# SilverSight: Backlog
+
+Anything not in the current round. Starting a round picks from here; closing one and play-testing add to it. Delete an item once a round has finished it.
+
+## Bugs
+
+None yet.
+
+## Feedback to act on
+
+None yet.
+
+## Ideas
+
+- Target-time cheats: big heads, paintball decals, unlimited ammo.
+- Replays recorded from the sim's seed and input stream.
+- Classic single-stick control preset.
+- Share a mission as one file; export a stand-alone game.
+- Split-screen multiplayer. Out of scope for now, but avoid assuming a single player in the sim where it costs nothing.
+- Machine pistol, one in each hand.
+- Halcyon Platform as a bonus mission.
+
+## Before release
+
+- Check the name SilverSight for clashes with existing products.
+- Sweep names, text, levels and music for anything too close to existing IP.
+- Third-party notices and licences.

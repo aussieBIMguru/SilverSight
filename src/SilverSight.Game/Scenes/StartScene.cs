@@ -1,0 +1,86 @@
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using SilverSight.Engine.Rendering;
+
+namespace SilverSight.Game.Scenes;
+
+/// <summary>
+/// A turning crate in fog. It only proves that the window, device and matrices work; R1 replaces it with a real room.
+/// </summary>
+public sealed class StartScene : IDisposable
+{
+    private const float TurnRadiansPerSecond = 0.8f;
+    private static readonly Color FogColour = new(70, 84, 98);
+
+    private readonly GraphicsDevice _device;
+    private readonly BasicEffect _effect;
+    private readonly VertexPositionColor[] _crate = BuildCrate();
+    private float _angle;
+
+    /// <summary>Creates the scene's GPU resources.</summary>
+    public StartScene(GraphicsDevice device)
+    {
+        _device = device;
+        _effect = new BasicEffect(device)
+        {
+            VertexColorEnabled = true,
+            FogEnabled = true,
+            FogColor = FogColour.ToVector3(),
+            FogStart = 3f,
+            FogEnd = 9f,
+        };
+    }
+
+    /// <summary>Advances the scene by one fixed step.</summary>
+    /// <param name="deltaSeconds">Length of the step.</param>
+    public void Update(float deltaSeconds) => _angle += TurnRadiansPerSecond * deltaSeconds;
+
+    /// <summary>Draws the scene into the low-res target.</summary>
+    public void Draw(RetroTarget target)
+    {
+        target.Begin(FogColour);
+
+        _effect.World = Matrix.CreateRotationY(_angle);
+        _effect.View = Matrix.CreateLookAt(new Vector3(0f, 1.6f, 4f), Vector3.Zero, Vector3.Up);
+        _effect.Projection = Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(60f), target.Aspect, 0.1f, 50f);
+
+        foreach (EffectPass pass in _effect.CurrentTechnique.Passes)
+        {
+            pass.Apply();
+            _device.DrawUserPrimitives(PrimitiveType.TriangleList, _crate, 0, _crate.Length / 3);
+        }
+
+        target.End();
+    }
+
+    /// <inheritdoc />
+    public void Dispose() => _effect.Dispose();
+
+    /// <summary>A two-metre cube with counter-clockwise faces, each side a different shade so its facing is obvious.</summary>
+    private static VertexPositionColor[] BuildCrate()
+    {
+        var vertices = new List<VertexPositionColor>();
+
+        void AddFace(Vector3 normal, Vector3 up, Color colour)
+        {
+            Vector3 right = Vector3.Cross(up, normal);
+            Vector3 bottomLeft = normal - right - up;
+            Vector3 bottomRight = normal + right - up;
+            Vector3 topRight = normal + right + up;
+            Vector3 topLeft = normal - right + up;
+
+            foreach (Vector3 corner in (Vector3[])[bottomLeft, bottomRight, topRight, bottomLeft, topRight, topLeft])
+            {
+                vertices.Add(new VertexPositionColor(corner, colour));
+            }
+        }
+
+        AddFace(Vector3.UnitY, -Vector3.UnitZ, new Color(214, 176, 106));
+        AddFace(-Vector3.UnitY, Vector3.UnitZ, new Color(60, 46, 28));
+        AddFace(Vector3.UnitZ, Vector3.UnitY, new Color(172, 134, 74));
+        AddFace(-Vector3.UnitZ, Vector3.UnitY, new Color(112, 86, 48));
+        AddFace(Vector3.UnitX, Vector3.UnitY, new Color(142, 110, 60));
+        AddFace(-Vector3.UnitX, Vector3.UnitY, new Color(128, 98, 54));
+        return [.. vertices];
+    }
+}

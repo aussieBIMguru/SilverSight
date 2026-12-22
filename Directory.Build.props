@@ -1,0 +1,17 @@
+<Project>
+  <!-- Shared settings for every project in the SilverSight solution. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Missing XML comments are not worth a warning on every private helper. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- A newly published package advisory should be seen, not break the build. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+    <Version>0.1.0</Version>
+    <Authors>Gavin Nicholls</Authors>
+    <Product>SilverSight</Product>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The rules of the game. Never add a MonoGame or Engine reference here. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="SilverSight.Tests" />
+  </ItemGroup>
+
+</Project>
