@@ -14,9 +14,9 @@
 - **[R9](rounds/R9_ARSENAL.md) (shotgun, knife, grenades, pickups, gamepad, the sound of places) is built and waiting to be played** (23 Dec 2026). **No gamepad has ever been plugged in.**
 - **Gavin has played R7 to R9 once** (23 Dec 2026). Eight points, all dealt with: see Feedback in [`rounds/SIGNOFF_R5_R9.md`](rounds/SIGNOFF_R5_R9.md). Pickups stand up and float so they can be found; any bullet in the head kills; blasts hurt you by difficulty (D-116); the shotgun's sound was rebuilt (**unheard**); a locked door no longer opens when leaned on as it closes (D-117); `.\dev.ps1 run -- <arguments>` now really passes the arguments on.
 - **Then he asked for, and got (D-118):** Escape pauses instead of quitting, with a menu to start any test bay (the fights first), set difficulty and day or night, or quit; alarm buttons take three bullets, darkening and clanking at each, and blow up at the third. Seen as a still: the pause menu. **Not seen:** a dented or blown alarm button. **Unheard:** the dent. His wish for mission rules (fail on innocents, on any kill, on being caught; licence to kill by radio at a marked area) is in the backlog under Ideas.
-- **He has not yet fought anyone:** he never reached `--bay ambush` (the launcher was dropping arguments) and took the range's cut-outs for passive guards. So R5 and R6 are still unplayed, and "did you want another go?" is still the open question.
-- **His to rule on (D-116):** the fairness bots now win 54% (average, Secret Agent) and 96% (near-perfect, Covert Agent), both over what R6 asked. Nothing was re-tuned.
-- **Next: Gavin plays the ambush and the guards bay, and tries the fixes.** R10 starts after that.
+- **Signed off for now** (23 Dec 2026). After the fixes Gavin played the fights and tried everything that had been unseen or unheard (shotgun, alarm dent and blast, the steps), and said: "ive tested all of these, they are ok for now". So R5 to R9 are played and accepted as they stand. "For now" means none of it is final tuning; he gave no detail on the fights.
+- **D-116 stands:** the fairness bots win 54% (average, Secret Agent) and 96% (near-perfect, Covert Agent), both over what R6 asked. He has seen this and left it. Revisit if Covert Agent proves too easy.
+- **Next: R10**, in a fresh session. Follow `workflows/ROUND_START.md`. R5 to R9 have not been through `ROUND_END.md` one by one; do that first if their leftovers aren't already in the backlog.
 - [`KICKOFF.md`](KICKOFF.md) lists every round and how to start it. The story is in [`STORY.md`](STORY.md).
 - **Stairs fixed:** the drill hall's steps could only be jumped; a flight whose risers are over half the step height is now climbable (`BodyCollider.Gather` judges each step from the one before).
 - **Door panels fixed:** a shut door's vision panel now shows the room behind it (the view flood goes through the panel's rectangle); before, it only showed once the door moved.
@@ -31,11 +31,11 @@
 | R2 Rooms and movement | M1 | Played once; fixes done |
 | R3 Lighting and graphics | M2 | Played once; fixes done. Gavin hasn't yet seen the reshaped guards |
 | R4 Weapons and HUD | M3 | Closed. Played; fixes done, some not yet tried |
-| R5 Guards that notice and react | M4 | Built; **not yet played** |
-| R6 Guards that fight | M4 | Built; **not yet played** |
-| R7 Doors, keys and watching eyes | M5 | Built; **not yet played** |
-| R8 Terminals, safes, planting, explosions, lasers | M5 | Built; **not yet played** |
-| R9 Knife, shotgun, grenades, pickups, gamepad | M5 | Built; **not yet played** |
+| R5 Guards that notice and react | M4 | Played; "ok for now" |
+| R6 Guards that fight | M4 | Played; "ok for now" |
+| R7 Doors, keys and watching eyes | M5 | Played; fixes done; "ok for now" |
+| R8 Terminals, safes, planting, explosions, lasers | M5 | Played; fixes done; "ok for now" |
+| R9 Knife, shotgun, grenades, pickups, gamepad | M5 | Played; fixes done; "ok for now". Gamepad still never plugged in, as far as is known |
 | R10, R11 | M5 to M6 | Planned; see `KICKOFF.md` |
 
 ## Working

@@ -74,6 +74,10 @@ His words, then what was done. 782 tests pass. Stills looked at: the blue card i
 
 | 14 | "glass in doors goes opaque when closed and trans when opening" | Bug (drawing) | A door with a vision panel is drawn with a real hole in it, but the flood that decides which rooms are in view stopped at any fully shut door, so nothing behind the hole was drawn until the door began to move. Sight, bullets and guards already went through the panel; only the picture didn't. Now a shut door with a panel lets the view through the panel's rectangle and nowhere else (`PortalView.Flood`). Seen as a still: the guard in the office through the shut blue door. The panel still has no pane or sheen (already in the backlog). |
 
+### 23 Dec 2026, last: signed off for now
+
+Asked about the three things still open (the fights in R5 and R6 unplayed; Covert Agent easier since any head shot kills, D-116; the fixes nobody had seen moving or heard: the shotgun, the alarm's dent and blast, the drill hall steps), Gavin said: **"ive tested all of these, they are ok for now"**. Taken as: R5 to R9 are played and accepted as they stand, the D-116 numbers stay, and none of it is final tuning. He gave no detail on the fights, so "did you want another go?" has no answer on record beyond "ok".
+
 **Side effects, his to rule on (D-116):**
 
 - The fairness table moved. Average bot on Secret Agent: 47% → 54% (the round asked 30 to 50%). Near-perfect bot on Covert Agent: 77% → 96% (asked 50 to 75%), because one rifle round to the head now kills a Covert guard where it took two. Nothing was re-tuned to pull these back; the test's bands were widened with a note.
