@@ -131,16 +131,17 @@ public sealed partial class GameSim
 
     /// <summary>Starts at a named pad. Falls back to the middle of the first room if the pad is missing.</summary>
     public static GameSim AtPad(
-        Level level, string padId, PlayerTuning? tuning = null, GuardTuning? guardTuning = null, Difficulty? difficulty = null, uint seed = 1)
+        Level level, string padId, PlayerTuning? tuning = null, GuardTuning? guardTuning = null, Difficulty? difficulty = null, uint seed = 1,
+        IReadOnlyList<WeaponDefinition>? loadout = null)
     {
         if (level.FindPad(padId) is PadDef pad)
         {
-            return new GameSim(level, pad.Position, pad.YawDegrees * MathF.PI / 180f, tuning, seed, guardTuning: guardTuning, difficulty: difficulty);
+            return new GameSim(level, pad.Position, pad.YawDegrees * MathF.PI / 180f, tuning, seed, loadout, guardTuning, difficulty);
         }
 
         Room first = level.Rooms[0];
         return new GameSim(
-            level, new Vector3(first.Centre.X, first.FloorAt(first.Centre), first.Centre.Y), 0f, tuning, seed, guardTuning: guardTuning, difficulty: difficulty);
+            level, new Vector3(first.Centre.X, first.FloorAt(first.Centre), first.Centre.Y), 0f, tuning, seed, loadout, guardTuning, difficulty);
     }
 
     /// <summary>
@@ -193,6 +194,13 @@ public sealed partial class GameSim
 
         // Aim first: while aiming it turns look into crosshair movement and keeps the wheel for zoom.
         bool gunUp = Weapons.Phase is WeaponPhase.Ready or WeaponPhase.Firing;
+        if (_reloadNextStep)
+        {
+            // Last step's Use found nothing to use: on a gamepad that means reload.
+            _reloadNextStep = false;
+            input = input with { Buttons = input.Buttons | CommandButtons.Reload };
+        }
+
         PlayerCommand acted = Aim.Step(input, gunUp ? Weapons.Current?.Definition : null, stepSeconds);
         StepLean(input, stepSeconds);
         Player.SpeedScale = 1f + (Aim.Tuning.MoveScale - 1f) * Aim.Zoom;
@@ -237,9 +245,9 @@ public sealed partial class GameSim
 
         // Devices first: holding Use on a reader mustn't also open the door beside it with the same press.
         bool deviceTookUse = Devices.Step(SeenPlayer(), input.IsHeld(CommandButtons.Use), usePressed, stepSeconds, Seconds, Events, Messages);
-        if (usePressed && !deviceTookUse)
+        if (usePressed && !deviceTookUse && !UseWhatIsAhead() && UseAlsoReloads && Devices.Prompt.Text.Length == 0)
         {
-            UseWhatIsAhead();
+            _reloadNextStep = true;
         }
 
         MakeFootstepNoise(stepSeconds);
@@ -298,6 +306,7 @@ public sealed partial class GameSim
     /// </summary>
     private void MakeFootstepNoise(float stepSeconds)
     {
+        StepFootfalls(stepSeconds);
         _shotNoiseIn -= stepSeconds;
         _footNoiseIn -= stepSeconds;
         if (_footNoiseIn > 0f)
@@ -306,7 +315,7 @@ public sealed partial class GameSim
         }
 
         _footNoiseIn = NoiseEverySeconds;
-        float speed = new Vector2(Player.Velocity.X, Player.Velocity.Z).Length();
+        float speed = PlanSpeed;
         GuardTuning tuning = Guards.Tuning;
         float metres = !Player.Grounded || Player.Crouched || speed < SpeedCountsAsMoving ? 0f
             : speed > tuning.RunningAbove ? tuning.RunStepMetres
@@ -317,6 +326,49 @@ public sealed partial class GameSim
             Devices.OnNoise(Player.Position + Vector3.UnitY * 0.2f, Player.Room, metres);
         }
     }
+
+    /// <summary>Metres between footfalls at a slow walk, and how much longer the stride gets for each metre a second.</summary>
+    public const float StrideMetres = 0.62f;
+
+    /// <inheritdoc cref="StrideMetres"/>
+    public const float StridePerSpeed = 0.13f;
+
+    private float _strideLeft = StrideMetres;
+
+    private float PlanSpeed => new Vector2(Player.Velocity.X, Player.Velocity.Z).Length();
+
+    /// <summary>
+    /// Reports each of the player's footfalls, for the sound of it: one every stride, by what the floor is
+    /// made of. Crouched feet are placed, not dropped, and report nothing. (What guards hear of your feet is
+    /// the noise above; this is only for your own ears.)
+    /// </summary>
+    private void StepFootfalls(float stepSeconds)
+    {
+        float speed = PlanSpeed;
+        if (!Player.Grounded || Player.Crouched || speed < SpeedCountsAsMoving || Player.Room < 0)
+        {
+            return;
+        }
+
+        _strideLeft -= speed * stepSeconds;
+        if (_strideLeft > 0f)
+        {
+            return;
+        }
+
+        _strideLeft = StrideMetres + StridePerSpeed * speed;
+        Events.Add(new SimEvent(
+            SimEventKind.Footstep, -1, Player.Position, MathF.Min(1f, speed / Player.Tuning.RunSpeed),
+            Detail: (int)RoomSound.FloorOf(Level.Rooms[Player.Room])));
+    }
+
+    /// <summary>
+    /// When true, a press of Use with nothing in reach to use is a press of Reload instead: the gamepad's
+    /// one button for both (BRIEF §5). The host sets it from the device in use.
+    /// </summary>
+    public bool UseAlsoReloads { get; set; }
+
+    private bool _reloadNextStep;
 
     /// <summary>What guards may know of the player at this step.</summary>
     private PlayerSeen SeenPlayer()
@@ -374,8 +426,11 @@ public sealed partial class GameSim
         return nearest;
     }
 
-    /// <summary>Use: the nearest button within reach and ahead, or failing that the nearest door.</summary>
-    private void UseWhatIsAhead()
+    /// <summary>
+    /// Use: the nearest button within reach and ahead, or failing that the nearest door. Returns false if
+    /// there was nothing there to use.
+    /// </summary>
+    private bool UseWhatIsAhead()
     {
         PlayerTuning tuning = Player.Tuning;
         Vector3 eye = Player.Eye;
@@ -399,13 +454,13 @@ public sealed partial class GameSim
         if (button >= 0)
         {
             PressButton(button);
-            return;
+            return true;
         }
 
         int door = Doors.FindUsable(eye, Player.Yaw, Player.Room, tuning.UseReach, tuning.UseConeCosine);
         if (door < 0)
         {
-            return;
+            return false;
         }
 
         // A locked door, or one with no handle on this side, says so and stays shut.
@@ -418,6 +473,8 @@ public sealed partial class GameSim
             Messages.Add(why);
             Events.Add(new SimEvent(SimEventKind.Refused, door, eye));
         }
+
+        return true;
     }
 
     private void PressButton(int index)

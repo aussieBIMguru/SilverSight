@@ -17,6 +17,7 @@ public sealed class CommandReader
     private readonly InputBindings _bindings;
     private readonly LookTuning _look;
     private int _pendingWheel;
+    private bool _movedMouse;
 
     /// <summary>Creates a reader.</summary>
     public CommandReader(InputBindings? bindings = null, LookTuning? look = null)
@@ -39,6 +40,7 @@ public sealed class CommandReader
     public void AddFrame(Point mouseDelta, Vector2 rightStick, int wheelDelta, float frameSeconds)
     {
         float invert = _look.InvertY ? -1f : 1f;
+        _movedMouse |= mouseDelta != Point.Zero || wheelDelta != 0;
 
         PendingYaw -= mouseDelta.X * _look.MouseRadiansPerCount;
         PendingPitch -= mouseDelta.Y * _look.MouseRadiansPerCount * invert;
@@ -49,9 +51,53 @@ public sealed class CommandReader
         _pendingWheel += wheelDelta;
     }
 
+    /// <summary>How far over the left stick must be, while aiming, to lean and not sidestep.</summary>
+    public const float LeanStick = 0.7f;
+
+    /// <summary>
+    /// True when the last thing touched was the gamepad: the game then helps the aim, lets Use reload, and
+    /// shakes the pad. Any key, mouse button or mouse movement hands it back.
+    /// </summary>
+    public bool UsingPad { get; private set; }
+
+    /// <summary>
+    /// Whether the pad or the keyboard and mouse was touched last. A stick must move a fair way to count, so
+    /// a worn one that drifts doesn't steal the game from the mouse.
+    /// </summary>
+    public static bool PadWasTouched(bool usingPad, KeyboardState keys, MouseState mouse, Point mouseDelta, GamePadState pad)
+    {
+        bool padActive = pad.IsConnected && (pad.ThumbSticks.Left.LengthSquared() > 0.09f || pad.ThumbSticks.Right.LengthSquared() > 0.09f
+            || pad.Triggers.Left > 0.2f || pad.Triggers.Right > 0.2f || AnyPadButton(pad));
+        bool deskActive = keys.GetPressedKeyCount() > 0 || mouseDelta != Point.Zero
+            || mouse.LeftButton == ButtonState.Pressed || mouse.RightButton == ButtonState.Pressed || mouse.MiddleButton == ButtonState.Pressed;
+        return deskActive ? false : padActive || usingPad;
+    }
+
+    private static bool AnyPadButton(GamePadState pad) =>
+        pad.Buttons.A == ButtonState.Pressed || pad.Buttons.B == ButtonState.Pressed || pad.Buttons.X == ButtonState.Pressed
+        || pad.Buttons.Y == ButtonState.Pressed || pad.Buttons.LeftShoulder == ButtonState.Pressed || pad.Buttons.RightShoulder == ButtonState.Pressed
+        || pad.Buttons.Start == ButtonState.Pressed || pad.Buttons.LeftStick == ButtonState.Pressed || pad.Buttons.RightStick == ButtonState.Pressed
+        || pad.DPad.Up == ButtonState.Pressed || pad.DPad.Down == ButtonState.Pressed || pad.DPad.Left == ButtonState.Pressed || pad.DPad.Right == ButtonState.Pressed;
+
+    /// <summary>
+    /// The gamepad's lean (BRIEF §5): while the aim trigger is held, the left stick pushed well over leans
+    /// that way and stops being a sidestep. Returns the buttons to add and the move to use.
+    /// </summary>
+    public static (CommandButtons Lean, System.Numerics.Vector2 Move) StickLean(bool padAiming, System.Numerics.Vector2 stick, System.Numerics.Vector2 move)
+    {
+        if (!padAiming || MathF.Abs(stick.X) < LeanStick)
+        {
+            return (CommandButtons.None, move);
+        }
+
+        return (stick.X > 0f ? CommandButtons.LeanRight : CommandButtons.LeanLeft, new System.Numerics.Vector2(0f, move.Y));
+    }
+
     /// <summary>Builds the command for one sim step, handing over all gathered look.</summary>
     public PlayerCommand TakeCommand(KeyboardState keys, MouseState mouse, GamePadState pad)
     {
+        UsingPad = PadWasTouched(UsingPad, keys, mouse, _movedMouse ? new Point(1, 0) : Point.Zero, pad);
+        _movedMouse = false;
         CommandButtons held = CommandButtons.None;
         foreach (CommandButtons button in AllButtons)
         {
@@ -82,7 +128,10 @@ public sealed class CommandReader
             }
         }
 
-        PlayerCommand command = new(ReadMove(keys, pad), PendingYaw, PendingPitch, held, select);
+        bool padAiming = pad.IsConnected && _bindings.PadButtons.TryGetValue(CommandButtons.Aim, out Buttons[]? aimButtons) && aimButtons.Any(pad.IsButtonDown);
+        Vector2 left = pad.IsConnected ? pad.ThumbSticks.Left : Vector2.Zero;
+        (CommandButtons lean, System.Numerics.Vector2 move) = StickLean(padAiming, new System.Numerics.Vector2(left.X, left.Y), ReadMove(keys, pad));
+        PlayerCommand command = new(move, PendingYaw, PendingPitch, held | lean, select);
         PendingYaw = 0f;
         PendingPitch = 0f;
         _pendingWheel = 0;

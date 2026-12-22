@@ -8,7 +8,7 @@ namespace SilverSight.Game.Audio;
 /// click, a body and a room tail, built so the four can be told apart with your eyes shut. All first
 /// guesses: none has been heard yet, only measured.
 /// </summary>
-public static class Sounds
+public static partial class Sounds
 {
     /// <summary>Name of the sound a gun makes: <c>gun_</c> plus the weapon's id.</summary>
     public static string GunShot(string weaponId) => "gun_" + weaponId;
@@ -141,8 +141,12 @@ public static class Sounds
         return voices;
     }
 
-    /// <summary>Every preset.</summary>
-    public static IReadOnlyList<SfxPreset> All { get; } =
+    private static IReadOnlyList<SfxPreset>? _all;
+
+    /// <summary>Every preset: the first rounds' here, R9's in <c>Sounds.Arsenal.cs</c>.</summary>
+    public static IReadOnlyList<SfxPreset> All => _all ??= [.. Core, .. Later];
+
+    private static readonly SfxPreset[] Core =
     [
         // Guns were reworked after the first play-test ("a bit too pew pew, need more oomph"). What made the
         // pew was a tone falling two octaves in a twentieth of a second. Now each thump starts low and barely

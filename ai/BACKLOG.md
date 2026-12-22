@@ -22,7 +22,7 @@ None yet.
 ## Engine notes
 
 - FXC shader warnings show as `W:` lines in the build output but don't fail the build. Make `dev.ps1 build` fail on them.
-- Input still to do: gamepad auto-aim; the gamepad's context rules (X reloads when nothing is in reach, the left stick leans while aiming), which the sim decides; saving and loading bindings as JSON (D-80).
+- Input still to do: a rebinding screen (M9); movement and look are not in `bindings.json` (WASD and the sticks are fixed).
 - The overlay's drop shadow smudges thin glyphs slightly at 2× scale. Try a dark panel behind the text instead.
 - Levels as JSON (`level.json`), with a test that the file matches the C# builder (D-59). Wait until devices have added their records (M5).
 - A scripted `--walk` launch argument (a short list of moves) so a smoke run can take a picture after moving: doors mid-swing, the view from a ladder. Until then motion is proven by tests, not seen.
@@ -52,6 +52,16 @@ None yet.
   - Guards don't react to lasers going dark or to a terminal left switched off; only cameras, spotlights and breakers leave traces.
   - The inventory is a list while I is held; nothing can be selected or used from it. The wrist computer (M7) replaces it.
   - `NeededThingDestroyed` is raised and shown, but nothing fails yet: objectives arrive in M7.
+- The arsenal and gamepad, left rough in R9:
+  - **No gamepad has been plugged in.** Stick speeds, the curve, auto-aim's 7°, the lean threshold and every vibration strength are guesses nobody has felt.
+  - Guards' bullets still stop at glass and wooden doors; only yours go through (D-112). Switch theirs on after play-testing whether being shot through a door is fair.
+  - A guard runs from a grenade in a straight line or to one side, with no thought for cover or for running towards you. A grenade doesn't bounce off people, and nobody can throw one back.
+  - A guard's lob takes no account of ceilings or doorways: it may bounce off a lintel and come back at him.
+  - The knife and grenade in hand are a few boxes; the thrown knife is a sliver. The shotgun has no separate pump animation: the pump is only in its sound.
+  - No weapons lie about a level to be picked up, only what guards drop. `ItemKind` needs a weapon kind when a mission wants a shotgun on a rack.
+  - Seven weapons on the wheel is a lot of scrolling. A "last weapon" key, or grouping, when it annoys.
+  - Echo is the same sound replayed (D-114), and only for your own gun: guards' shots and explosions have none. Loops don't pan or muffle. Footsteps take the room's floor, not the prop or stair you are standing on.
+  - `Devices.cs` and `Guards.Alert.cs` are past 500 lines; split by concern (inventory out of the first, alarm running out of the second).
 - Recoil is only drawn (D-76). If the guns feel tame, give the sim a small real kick that the player has to pull down.
 - Guns in view are plain boxes. If they read as too crude next to the reshaped guards, give them the same treatment: tapered, cut corners, more parts. Reload is a dip out of view with no magazine seen.
 - No shell cases, no smoke, no sparks at a bullet strike, no flash on a figure's own gun. Tracers are single lines.

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.Xna.Framework.Input;
 using SilverSight.Sim.Input;
 
@@ -72,7 +73,129 @@ public sealed class InputBindings
         b.PadButtons[CommandButtons.Jump] = [Buttons.A];
         b.PadButtons[CommandButtons.Holster] = [Buttons.DPadDown];
         b.PadButtons[CommandButtons.Pause] = [Buttons.Start];
+        b.PadButtons[CommandButtons.Inventory] = [Buttons.Back];
+        b.PadButtons[CommandButtons.Walk] = [Buttons.LeftStick];
 
         return b;
+    }
+
+    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+
+    /// <summary>
+    /// The bindings as JSON (D-80): three tables, <c>keys</c>, <c>mouse</c> and <c>pad</c>, each from a
+    /// button's name to the names of what holds it. Made to be edited by hand.
+    /// </summary>
+    public string ToJson()
+    {
+        static SortedDictionary<string, string[]> Named<T>(Dictionary<CommandButtons, T[]> table) where T : struct, Enum
+        {
+            SortedDictionary<string, string[]> named = new(StringComparer.Ordinal);
+            foreach ((CommandButtons button, T[] inputs) in table)
+            {
+                named[button.ToString()] = [.. inputs.Select(input => input.ToString())];
+            }
+
+            return named;
+        }
+
+        return JsonSerializer.Serialize(
+            new SortedDictionary<string, SortedDictionary<string, string[]>>(StringComparer.Ordinal)
+            {
+                ["keys"] = Named(Keys),
+                ["mouse"] = Named(MouseButtons),
+                ["pad"] = Named(PadButtons),
+            },
+            JsonOptions);
+    }
+
+    /// <summary>
+    /// Reads bindings from JSON. Anything it can't make sense of (a misspelt key, an unknown button) is
+    /// skipped and listed in <paramref name="problems"/>; text that isn't JSON at all gives the defaults.
+    /// A button the file doesn't mention keeps its default, so an old file still works after a new button
+    /// is added.
+    /// </summary>
+    public static InputBindings FromJson(string json, out IReadOnlyList<string> problems)
+    {
+        List<string> found = [];
+        problems = found;
+        InputBindings bindings = CreateDefault();
+        Dictionary<string, Dictionary<string, string[]>>? tables;
+        try
+        {
+            tables = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string[]>>>(json);
+        }
+        catch (JsonException error)
+        {
+            found.Add("Not readable as bindings: " + error.Message);
+            return bindings;
+        }
+
+        if (tables is null)
+        {
+            found.Add("Empty bindings file.");
+            return bindings;
+        }
+
+        void Fill<T>(string table, Dictionary<CommandButtons, T[]> into) where T : struct, Enum
+        {
+            if (!tables.TryGetValue(table, out Dictionary<string, string[]>? named) || named is null)
+            {
+                return;
+            }
+
+            foreach ((string button, string[] inputs) in named)
+            {
+                if (!Enum.TryParse(button, ignoreCase: true, out CommandButtons flag) || flag == CommandButtons.None || !Enum.IsDefined(flag))
+                {
+                    found.Add($"{table}: no button called '{button}'.");
+                    continue;
+                }
+
+                List<T> read = [];
+                foreach (string input in inputs ?? [])
+                {
+                    if (Enum.TryParse(input, ignoreCase: true, out T value) && Enum.IsDefined(value))
+                    {
+                        read.Add(value);
+                    }
+                    else
+                    {
+                        found.Add($"{table}.{button}: nothing called '{input}'.");
+                    }
+                }
+
+                into[flag] = [.. read];
+            }
+        }
+
+        Fill("keys", bindings.Keys);
+        Fill("mouse", bindings.MouseButtons);
+        Fill("pad", bindings.PadButtons);
+        return bindings;
+    }
+
+    /// <summary>
+    /// Loads bindings from a file, or writes the defaults there if there is none, so there is always a file
+    /// to edit. Never throws: a file that can't be read or written just means the defaults.
+    /// </summary>
+    public static InputBindings LoadOrCreate(string path, out IReadOnlyList<string> problems)
+    {
+        try
+        {
+            if (File.Exists(path))
+            {
+                return FromJson(File.ReadAllText(path), out problems);
+            }
+
+            InputBindings defaults = CreateDefault();
+            File.WriteAllText(path, defaults.ToJson());
+            problems = [];
+            return defaults;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or NotSupportedException)
+        {
+            problems = [$"Bindings file {path}: {error.Message}"];
+            return CreateDefault();
+        }
     }
 }

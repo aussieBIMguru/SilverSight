@@ -174,10 +174,11 @@ public sealed class LevelView : IDisposable
     /// <param name="fieldOfViewDegrees">Vertical field of view: narrower while aiming.</param>
     /// <param name="guards">The guards, for the guns they have dropped; null draws none.</param>
     /// <param name="gear">Devices and items, with the glass; null draws none.</param>
+    /// <param name="thrown">Knives and grenades in the air or lying about; null draws none.</param>
     public void Draw(
         RetroTarget target, CameraPose camera, WorldLook look, DynamicLights lights, double simSeconds,
         Figures figures, EffectsView effects, float fieldOfViewDegrees = FieldOfViewDegrees, Guards? guards = null,
-        SilverSight.Sim.Gear.Devices? gear = null)
+        SilverSight.Sim.Gear.Devices? gear = null, IReadOnlyList<SilverSight.Sim.ThrownThing>? thrown = null)
     {
         Span<ShaderLight> reaching = stackalloc ShaderLight[WorldEffect.MaxLights];
         N.Vector3 forward = Sim.Player.Spectator.Forward(camera.Yaw, camera.Pitch);
@@ -239,6 +240,11 @@ public sealed class LevelView : IDisposable
                     triangles += _figures.DrawLooseGun(_device, _world, gun.GunId, gun.Position, gun.Yaw, light);
                 }
             }
+        }
+
+        if (thrown is not null)
+        {
+            triangles += _gear.DrawThrown(_device, _world, _level, _state, _portals, thrown, simSeconds);
         }
 
         if (gear is not null)

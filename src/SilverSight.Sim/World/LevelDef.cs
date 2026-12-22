@@ -70,6 +70,15 @@ public sealed record RoomDef
 
     /// <summary>Metres per texture repeat on its walls, floor and ceiling.</summary>
     public float TextureMetres { get; init; } = 2f;
+
+    /// <summary>
+    /// How much the room rings, 0 (dead) to 1 (a tiled hall); negative to have it worked out from the room's
+    /// size and what its walls are made of (<see cref="RoomSound.EchoOf"/>).
+    /// </summary>
+    public float Echo { get; init; } = -1f;
+
+    /// <summary>How loud the hum of machinery is here, 0 to 1. Most rooms have none.</summary>
+    public float Hum { get; init; }
 }
 
 /// <summary>How a door moves.</summary>

@@ -19,7 +19,7 @@ public readonly record struct SoundPlacement(float Volume, float Pan, bool Muffl
 /// is placed: quieter with distance along the route sound takes through the rooms, panned to where it comes
 /// from, and muffled through a shut door. The same route guards will hear by.
 /// </summary>
-public sealed class SoundDirector : IDisposable
+public sealed partial class SoundDirector : IDisposable
 {
     /// <summary>How far each kind of sound carries in the open, in metres. First guesses.</summary>
     public const float ImpactMetres = 22f;
@@ -45,6 +45,11 @@ public sealed class SoundDirector : IDisposable
         {
             _player.Load(preset.Name, Synth.Render(preset));
         }
+
+        foreach (LoopPreset loop in Sounds.Loops)
+        {
+            _player.LoadLoop(loop.Name, LoopSynth.Render(loop));
+        }
     }
 
     /// <summary>The player underneath, for its master level and whether it is silent.</summary>
@@ -60,9 +65,30 @@ public sealed class SoundDirector : IDisposable
                 case SimEventKind.ShotFired:
                     if (simEvent.Detail >= 0 && simEvent.Detail < sim.Weapons.Slots.Count)
                     {
-                        _player.Play(Sounds.GunShot(sim.Weapons.Slots[simEvent.Detail].Definition.Id));
+                        // The shot, and then the room's answer to it. A silenced gun gets none.
+                        string shot = Sounds.GunShot(sim.Weapons.Slots[simEvent.Detail].Definition.Id);
+                        _player.Play(shot);
+                        AddEcho(sim, shot, sim.Weapons.Slots[simEvent.Detail].Definition.NoiseMetres);
                     }
 
+                    break;
+
+                case SimEventKind.Footstep:
+                    // Your own feet: quiet at a walk, plain at a run, never quite the same twice.
+                    _footfalls++;
+                    _player.Play(Sounds.Footstep((SurfaceKind)simEvent.Detail), 0.2f + 0.4f * simEvent.Amount, pitch: (_footfalls % 3 - 1) * 0.06f);
+                    break;
+
+                case SimEventKind.GrenadePin:
+                    _player.Play(Sounds.GrenadePin);
+                    break;
+
+                case SimEventKind.Thrown:
+                    Placed(sim, Sounds.MeleeSwing, simEvent.Position, SmallSoundMetres);
+                    break;
+
+                case SimEventKind.ThrownLanded:
+                    Placed(sim, Sounds.Clink, simEvent.Position, ImpactMetres, Math.Clamp(simEvent.Amount / 8f, 0.3f, 1f));
                     break;
 
                 case SimEventKind.BulletHit:
@@ -111,9 +137,14 @@ public sealed class SoundDirector : IDisposable
 
                 case SimEventKind.MeleeHit:
                     // On a person, the whack at full volume; on a wall or a crate, a quieter knock.
+                    // The knife (Amount 1) cuts instead.
                     if (simEvent.Subject >= 0)
                     {
-                        _player.Play(Sounds.MeleeWhack);
+                        Placed(sim, simEvent.Amount >= 1f ? Sounds.KnifeCut : Sounds.MeleeWhack, simEvent.Position, SmallSoundMetres);
+                    }
+                    else if (simEvent.Amount >= 1f)
+                    {
+                        _player.Play(Sounds.Clink, 0.6f);
                     }
                     else
                     {
@@ -241,9 +272,13 @@ public sealed class SoundDirector : IDisposable
     private bool _alarmOn;
     private float _alarmIn;
 
-    /// <summary>Keeps the alarm ringing, from where it was raised, for as long as it is on.</summary>
+    /// <summary>
+    /// What goes on between events: echoes coming back, the background loops, other people's footsteps, and
+    /// the alarm ringing from where it was raised for as long as it is on.
+    /// </summary>
     public void Update(GameSim sim, float frameSeconds)
     {
+        UpdateRoomSound(sim, frameSeconds);
         if (!_alarmOn)
         {
             return;
@@ -297,10 +332,10 @@ public sealed class SoundDirector : IDisposable
     /// <inheritdoc />
     public void Dispose() => _player.Dispose();
 
-    private void Placed(GameSim sim, string sound, N.Vector3 position, float loudnessMetres)
+    private void Placed(GameSim sim, string sound, N.Vector3 position, float loudnessMetres, float scale = 1f)
     {
         SoundPlacement placement = Place(
             sim.Level, sim.State, position, loudnessMetres, sim.Player.Eye, sim.Level.FindRoom(sim.Player.Eye, sim.Player.Room), sim.Player.Yaw);
-        _player.Play(sound, placement.Volume, placement.Pan, placement.Muffled);
+        _player.Play(sound, placement.Volume * scale, placement.Pan, placement.Muffled);
     }
 }

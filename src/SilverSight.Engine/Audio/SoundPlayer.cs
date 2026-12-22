@@ -9,6 +9,7 @@ namespace SilverSight.Engine.Audio;
 public sealed class SoundPlayer : IDisposable
 {
     private readonly Dictionary<string, (SoundEffect Clear, SoundEffect Muffled)> _sounds = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (SoundEffect Effect, SoundEffectInstance Voice)> _loops = new(StringComparer.OrdinalIgnoreCase);
     private bool _silent;
 
     /// <summary>True if no sound device could be used; every call then does nothing.</summary>
@@ -66,9 +67,75 @@ public sealed class SoundPlayer : IDisposable
         }
     }
 
+    /// <summary>Adds a background loop under a name. It makes no sound until <see cref="SetLoop"/> gives it a level.</summary>
+    public void LoadLoop(string name, short[] samples, int sampleRate = Synth.DefaultSampleRate)
+    {
+        if (_silent)
+        {
+            return;
+        }
+
+        try
+        {
+            SoundEffect effect = new(Synth.ToBytes(samples), sampleRate, AudioChannels.Mono);
+            SoundEffectInstance voice = effect.CreateInstance();
+            voice.IsLooped = true;
+            voice.Volume = 0f;
+            _loops[name] = (effect, voice);
+        }
+        catch (Exception error) when (error is NoAudioHardwareException or InvalidOperationException or DllNotFoundException)
+        {
+            _silent = true;
+            Console.WriteLine($"Sound is off: {error.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Sets how loud a background loop is, 0 to 1 before the master level. It starts when first given a
+    /// level and pauses at none, so a silent loop costs nothing.
+    /// </summary>
+    public void SetLoop(string name, float volume)
+    {
+        if (_silent || !_loops.TryGetValue(name, out (SoundEffect Effect, SoundEffectInstance Voice) loop))
+        {
+            return;
+        }
+
+        try
+        {
+            float level = Math.Clamp(volume * Volume, 0f, 1f);
+            if (level <= 0.003f)
+            {
+                if (loop.Voice.State == SoundState.Playing)
+                {
+                    loop.Voice.Pause();
+                }
+
+                return;
+            }
+
+            loop.Voice.Volume = level;
+            if (loop.Voice.State != SoundState.Playing)
+            {
+                loop.Voice.Play();
+            }
+        }
+        catch (Exception error) when (error is InstancePlayLimitException or NoAudioHardwareException or InvalidOperationException)
+        {
+            // The device went away: carry on without it.
+        }
+    }
+
     /// <inheritdoc />
     public void Dispose()
     {
+        foreach ((SoundEffect effect, SoundEffectInstance voice) in _loops.Values)
+        {
+            voice.Dispose();
+            effect.Dispose();
+        }
+
+        _loops.Clear();
         foreach ((SoundEffect clear, SoundEffect muffled) in _sounds.Values)
         {
             clear.Dispose();

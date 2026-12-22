@@ -273,6 +273,52 @@ public sealed class GearView : IDisposable
         return triangles;
     }
 
+    /// <summary>
+    /// Draws thrown things (R9): a knife as a sliver of steel, turning end over end in flight and lying flat
+    /// after; a grenade as a dark lump that tumbles, with a red spark that quickens as its fuse runs down.
+    /// </summary>
+    public int DrawThrown(
+        GraphicsDevice device, WorldEffect world, Level level, LevelState state, PortalView inView,
+        IReadOnlyList<SilverSight.Sim.ThrownThing> thrown, double simSeconds)
+    {
+        int triangles = 0;
+        world.SetFacingLight(Vector3.Up, 0f);
+        for (int i = 0; i < thrown.Count; i++)
+        {
+            SilverSight.Sim.ThrownThing thing = thrown[i];
+            if (thing.Room < 0 || !inView.IsVisible(thing.Room))
+            {
+                continue;
+            }
+
+            world.SetFog(level.Rooms[thing.Room].Def.Fog.ToFog());
+            Vector3 light = LightSampler.At(level, state, thing.Position, N.Vector3.Zero, thing.Room).ToXna() + new Vector3(0.15f);
+            float heading = MathF.Atan2(-thing.Velocity.X, -thing.Velocity.Z);
+            float tumble = thing.Resting ? 0f : thing.Age * 22f;
+            if (thing.Kind == SilverSight.Sim.Weapons.WeaponKind.Knife)
+            {
+                Matrix placed = Matrix.CreateScale(0.02f, 0.035f, 0.28f) * Matrix.CreateRotationX(tumble)
+                    * Matrix.CreateRotationY(thing.Resting ? thing.Position.X * 3f : heading) * Matrix.CreateTranslation(thing.Position.ToXna());
+                triangles += Draw(device, world, _plain, placed, light * 1.4f);
+                continue;
+            }
+
+            Matrix body = Matrix.CreateScale(0.1f, 0.12f, 0.1f) * Matrix.CreateRotationX(tumble) * Matrix.CreateRotationY(heading)
+                * Matrix.CreateTranslation(thing.Position.ToXna() + Vector3.Up * 0.04f);
+            triangles += Draw(device, world, _plain, body, light * 0.45f);
+
+            // The spark: blinks faster as the fuse runs out, so a glance tells you how long you have.
+            double blink = 0.12 + Math.Max(0f, thing.Fuse) * 0.12;
+            if (simSeconds % blink < blink / 2)
+            {
+                triangles += Box(device, world, _plain, thing.Position + N.Vector3.UnitY * 0.12f, new Vector3(0.04f), 0f, new Vector3(2.4f, 0.4f, 0.2f));
+            }
+        }
+
+        world.SetTint(Vector3.One);
+        return triangles;
+    }
+
     /// <inheritdoc />
     public void Dispose()
     {

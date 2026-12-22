@@ -254,12 +254,16 @@ public sealed partial class HudRenderer
     /// <summary>Magazine (large) and reserve (small) at lower right, with a round drawn beside them.</summary>
     private void DrawAmmo(HudCanvas canvas, in HudState state)
     {
-        _text.Clear().Append(state.Reserve);
-        int reserveWidth = HudCanvas.TextWidth(_text.Length);
         int right = canvas.Width - Margin;
         int bottom = canvas.Height - Margin;
-        canvas.Text(_text, right - reserveWidth + 1, bottom - PixelFont.GlyphHeight + 1, Shadow);
-        canvas.Text(_text, right - reserveWidth, bottom - PixelFont.GlyphHeight, Ink * 0.75f);
+        int reserveWidth = 0;
+        if (!state.CountOnly)
+        {
+            _text.Clear().Append(state.Reserve);
+            reserveWidth = HudCanvas.TextWidth(_text.Length);
+            canvas.Text(_text, right - reserveWidth + 1, bottom - PixelFont.GlyphHeight + 1, Shadow);
+            canvas.Text(_text, right - reserveWidth, bottom - PixelFont.GlyphHeight, Ink * 0.75f);
+        }
 
         _text.Clear();
         if (state.Magazine < 10)
@@ -273,6 +277,14 @@ public sealed partial class HudRenderer
         int magazineY = bottom - PixelFont.GlyphHeight * 2;
         canvas.Text(_text, magazineX + 1, magazineY + 1, Shadow, 2);
         canvas.Text(_text, magazineX, magazineY, state.Magazine == 0 ? HealthLow : Ink, 2);
+
+        if (state.CountOnly)
+        {
+            // A knife or grenades: just how many, with a small dark block for the thing itself.
+            canvas.Rect(magazineX - 9, bottom - 8, 6, 8, Unlit);
+            canvas.Rect(magazineX - 8, bottom - 10, 4, 2, Ink * 0.6f);
+            return;
+        }
 
         // The round: a brass case with a darker tip, longer for a rifle.
         int caseHeight = state.RifleRound ? 9 : 6;

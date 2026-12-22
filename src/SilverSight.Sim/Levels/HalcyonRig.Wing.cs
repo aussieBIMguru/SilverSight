@@ -120,7 +120,7 @@ public static partial class HalcyonRig
     private static void BuildWingGadgets(LevelBuilder b, string lobby, string office, string vault, string closet)
     {
         // The generator room, off the lobby. Everything electric in the wing hangs off this.
-        string plant = b.Box("wing.plant", -0.3f, 5.6f, 4.1f, 7.7f, 0f, 2.8f, Plant);
+        string plant = b.Box("wing.plant", -0.3f, 5.6f, 4.1f, 7.7f, 0f, 2.8f, Plant, r => r with { Hum = 1f });
         b.Doorway(lobby, plant, new Vector2(-0.45f, 6.6f), 1f, 2.1f, Frame, SlidingDoor);
         b.Lamp("wing.plant.1", plant, new Vector3(1.6f, 2.65f, 6.6f), RedLamp, 5f);
         b.Prop("wing.generator.body", plant, new Vector3(2.9f, 0f, 6.1f), new Vector3(4f, 1.3f, 7.1f), "console");

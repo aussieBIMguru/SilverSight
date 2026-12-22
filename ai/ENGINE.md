@@ -192,6 +192,21 @@ A normal guard has 100 health, so a pistol needs four body shots or one to the h
 - **The gun on screen** is boxes in view space, drawn after the scene on a cleared depth buffer with its own 50° field of view, lit by the light where the player stands.
 - **Marks:** 32 for each kind of surface in fixed pools, lit like the surface; up to 8 red marks on a figure, fixed to the part struck.
 
+### As built (R9): the rest of the arsenal
+
+| First guesses | Carried | Rate | Damage | Notes |
+|---|---:|---:|---:|---|
+| Harrow 12 (pump shotgun) | 5 + 20 | 1.15 a second | 9 × 16 | 3.4° cone; full damage to 7 m, a fifth of it by 26 m |
+| Knife | 1 (up to 3) | 1.6 a second | kills unaware, else 55 | Reach 1.25 m. Thrown while aiming: 24 m/s |
+| Grenade | 3 (up to 6) | | 200 at the centre, 5.5 m | 3.5 s from the pin |
+
+- **Kinds** (D-109): `WeaponDefinition.Kind` decides what the trigger does. Knife and grenade add no new machine, only the `Cooking` phase and three signals.
+- **Shots** are in `GameSim.Weapons`: a shot is `Pellets` rays; a round may pass glass and wooden doors, weaker (D-112); hits on one figure are gathered so he reacts once.
+- **Thrown things** are in `GameSim.Thrown`: a small body under gravity, moved by a ray each step. A knife stops where it strikes and waits to be picked up; a grenade bounces, rests, and becomes one of R8's blasts.
+- **Guards** (`Guards.Arsenal`, D-111): knifed, running from a grenade (nothing else is thought of meanwhile), and shouting then lobbing one of their own.
+- **Auto-aim** (D-113) bends a hip shot onto the nearest chest within a few degrees and in plain sight. It is a number on the sim that the host sets from the device in use; precision aim is never helped.
+- **Pickups:** a fallen guard's gun is taken up if you have none like it, or gives its magazine if you have.
+
 ## 6. HUD
 
 - Drawn on a fixed low-res canvas over the scene, at full frame rate.
@@ -216,6 +231,7 @@ A normal guard has 100 health, so a pistol needs four body shots or one to the h
 - **No falling tones in a gunshot** (D-83). A pitched layer that drops fast is a zap, and the first set sounded "pew pew" for exactly that reason. Weight comes from a low thump that holds its pitch, a layer of low filtered noise, and driving the mix into the soft clip.
 - A gun is a click, a body and a tail. The four are built to differ: the rifle brightest, the pocket pistol next, the silenced pistol dull and dry with no tail, the sniper rifle deepest and longest with the bolt after it.
 - **Checked by numbers, not by ear.** Tests measure length, level and brightness, and that the guns keep that order. Whether they sound good is Gavin's to judge; `--dump-sounds` writes them as WAV files.
+- **Places** (R9, D-114): `RoomSound` in the sim says how much a room rings and what its floor is. Your footfalls are sim events; other people's are worked out from how far each figure moved. A room's echo is the shot replayed twice, later, duller and quieter. Wind, sea and hum are loops (`LoopSynth`) whose levels follow the room your head is in.
 
 ## 7. Enemies
 

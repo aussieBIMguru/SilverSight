@@ -84,6 +84,9 @@ public readonly record struct HudState
     /// <summary>Where the last hit came from, as an angle round the player: 0 ahead, positive to the left, in radians.</summary>
     public float HitAngle { get; init; }
 
+    /// <summary>True for a knife or grenades: the number is how many are left, and there is no reserve to show.</summary>
+    public bool CountOnly { get; init; }
+
     /// <summary>The panel over the view, if any: a terminal's menu, a safe's dial, or what is carried.</summary>
     public HudScreen Screen { get; init; }
 
@@ -326,6 +329,7 @@ public sealed class HudDirector
             Magazine = (int)_shownMagazine,
             Reserve = slot?.Reserve ?? 0,
             RifleRound = slot is not null && slot.Definition.Mode != FireMode.Single,
+            CountOnly = slot is not null && slot.Definition.Kind != WeaponKind.Gun,
             Crosshair = sim.Aim.Aiming,
             CrosshairTangents = crosshair,
             FieldOfViewDegrees = sim.Aim.FieldOfViewDegrees,

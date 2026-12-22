@@ -34,6 +34,9 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     private const float FlashAhead = 0.6f;
     private const float FlashRadius = 7f;
 
+    /// <summary>The file beside the exe that holds the key, mouse and pad bindings.</summary>
+    public const string BindingsFile = "bindings.json";
+
     /// <summary>Seconds run before the first frame when a gun is picked on the command line, so it is up and ready.</summary>
     private const float WeaponPickSeconds = 1.2f;
 
@@ -41,7 +44,9 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     private readonly FixedTimestep _clock = new();
     private readonly SceneRefreshClock _sceneClock = new();
     private readonly InputDevices _devices = new();
-    private readonly CommandReader _reader = new();
+    private readonly CommandReader _reader;
+    private readonly Rumble _rumble = new();
+    private bool _padShaking;
     private readonly DebugToggles _toggles = new();
     private readonly FrameStats _stats = new();
     private readonly string _startPad;
@@ -71,6 +76,19 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
             Console.WriteLine($"Launch argument ignored: {warning}");
         }
 
+        // Bindings come from a file beside the exe, written with the defaults the first time so there is
+        // something to edit (D-80). A smoke run reads no devices and touches no files.
+        InputBindings bindings = InputBindings.CreateDefault();
+        if (options.SmokePath is null)
+        {
+            bindings = InputBindings.LoadOrCreate(Path.Combine(AppContext.BaseDirectory, BindingsFile), out IReadOnlyList<string> problems);
+            foreach (string problem in problems)
+            {
+                Console.WriteLine($"Bindings: {problem}");
+            }
+        }
+
+        _reader = new CommandReader(bindings);
         _time = options.Night ? RigTime.Night : RigTime.Day;
         _level = BuildRig(_time, options.MaxGuards);
 
@@ -170,6 +188,11 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
                 ? _reader.TakeCommand(_devices.Keyboard, _devices.Mouse, _devices.Pad)
                 : PlayerCommand.Idle with { Buttons = _options.Hold };
 
+            // The gamepad gets what the mouse doesn't need: help with the aim, and Use that reloads (BRIEF §5).
+            bool pad = ReadsDevices && _reader.UsingPad;
+            _sim.AutoAim = pad || _options.AutoAimAlways ? _options.AutoAim : 0f;
+            _sim.UseAlsoReloads = pad;
+
             // The free camera takes the controls while it is out; the player stands still but the world goes on.
             float stepSeconds = (float)_clock.StepSeconds;
             if (_toggles.FlyCamera)
@@ -197,6 +220,9 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         _hud.ApplyEvents(_sim);
         _sounds?.ApplyEvents(_sim);
         _sounds?.Update(_sim, frameSeconds);
+        _rumble.ApplyEvents(_sim);
+        _rumble.Update(frameSeconds);
+        ShakePad();
         _sim.Events.Clear();
         _sim.Messages.Clear();
         _sim.Guards.Spoken.Clear();
@@ -257,10 +283,30 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     }
 
     /// <inheritdoc />
+    /// <summary>
+    /// Sends the shake to the pad, while the pad is what is being played with. It is always told to stop
+    /// once, when the shake ends or the mouse takes over, so it is never left buzzing.
+    /// </summary>
+    private void ShakePad()
+    {
+        bool shake = ReadsDevices && _reader.UsingPad && _devices.Pad.IsConnected && (_rumble.Low > 0f || _rumble.High > 0f);
+        if (shake || _padShaking)
+        {
+            GamePad.SetVibration(PlayerIndex.One, shake ? _rumble.Low : 0f, shake ? _rumble.High : 0f);
+            _padShaking = shake;
+        }
+    }
+
+    /// <inheritdoc />
     protected override void Dispose(bool disposing)
     {
         if (disposing)
         {
+            if (_padShaking)
+            {
+                GamePad.SetVibration(PlayerIndex.One, 0f, 0f);
+            }
+
             _overlay?.Dispose();
             _presenter?.Dispose();
             _hudCanvas?.Dispose();
@@ -308,7 +354,8 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     /// </summary>
     private GameSim NewSim()
     {
-        _sim = GameSim.AtPad(_level, _startPad, difficulty: Difficulty.Find(_options.Difficulty));
+        // Every bay starts with everything: these are test bays, and each weapon should be to hand in all of them.
+        _sim = GameSim.AtPad(_level, _startPad, difficulty: Difficulty.Find(_options.Difficulty), loadout: SilverSight.Sim.Weapons.Arsenal.Everything);
         if (_options.Bay is "guards" or "ambush")
         {
             _sim.Vitals.AddArmour(_sim.Difficulty.StartArmour);

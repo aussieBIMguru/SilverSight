@@ -74,6 +74,12 @@ public sealed record LaunchOptions
     /// <summary>With <see cref="HudDemo"/>: the panel to show over it (<c>--hud-demo terminal|safe|inventory</c>).</summary>
     public SilverSight.Game.Hud.HudScreen HudDemoScreen { get; init; }
 
+    /// <summary>How strong auto-aim is when it is on, 0 to 1 (<c>--auto-aim x</c>). It is on while the gamepad is in use.</summary>
+    public float AutoAim { get; init; } = 1f;
+
+    /// <summary>Auto-aim for the mouse too (<c>--auto-aim-always</c>): for trying it without a pad.</summary>
+    public bool AutoAimAlways { get; init; }
+
     /// <summary>When set, write every sound as a WAV file into this folder and exit without opening a window.</summary>
     public string? DumpSoundsPath { get; init; }
 
@@ -204,6 +210,23 @@ public sealed record LaunchOptions
                     {
                         options = options with { HudDemoScreen = panel };
                         i++;
+                    }
+
+                    break;
+
+                case "--auto-aim-always":
+                    options = options with { AutoAimAlways = true };
+                    break;
+
+                case "--auto-aim":
+                    if (HasValue(args, i) && float.TryParse(args[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out float autoAim))
+                    {
+                        options = options with { AutoAim = Math.Clamp(autoAim, 0f, 1f) };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--auto-aim needs a number from 0 to 1");
                     }
 
                     break;

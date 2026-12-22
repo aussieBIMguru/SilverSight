@@ -107,16 +107,22 @@ public sealed class WeaponView : IDisposable
     {
         _device = device;
         _tuning = tuning ?? WeaponViewTuning.Default;
-        foreach (WeaponSlot slot in weapons.Slots)
+        // Every weapon there is, not only those carried now: anything can be picked up later (R9).
+        foreach (WeaponDefinition weapon in Arsenal.Everything.Concat(weapons.Slots.Select(slot => slot.Definition)))
         {
-            GunModel model = GunModels.Build(slot.Definition.Id);
+            if (_guns.ContainsKey(weapon.Id))
+            {
+                continue;
+            }
+
+            GunModel model = GunModels.Build(weapon.Id);
             List<(Texture2D, Mesh)> meshes = [];
             foreach ((string texture, MeshBuilder builder) in model.Parts)
             {
                 meshes.Add((textures.Get(texture), builder.Upload(device)));
             }
 
-            _guns[slot.Definition.Id] = (model, meshes);
+            _guns[weapon.Id] = (model, meshes);
         }
 
         float half = _tuning.FlashSize / 2f;
@@ -180,7 +186,7 @@ public sealed class WeaponView : IDisposable
     public int Draw(WorldEffect world, GameSim sim, float aspect, WorldLook look, Vector3 light, Vector3 towardsLightInView, Vector2 crosshair)
     {
         PlayerWeapons weapons = sim.Weapons;
-        if (weapons.Current is not WeaponSlot slot || weapons.Phase == WeaponPhase.Holstered || Scoped ||
+        if (weapons.Current is not WeaponSlot slot || weapons.Phase == WeaponPhase.Holstered || Scoped || !slot.Usable ||
             !_guns.TryGetValue(slot.Definition.Id, out (GunModel Model, List<(Texture2D Texture, Mesh Mesh)> Meshes) gun))
         {
             return 0;
@@ -212,6 +218,14 @@ public sealed class WeaponView : IDisposable
             place += new Vector3(-_tuning.StrikeAcross, _tuning.StrikeLift, -_tuning.StrikeThrust) * swing;
             pitch += _tuning.StrikeTip * swing;
             yaw += _tuning.StrikeTurn * swing;
+        }
+
+        else if (weapons.Phase == WeaponPhase.Cooking)
+        {
+            // The pin is out: the hand comes up and back by the shoulder, further the longer it is held.
+            float back = CookAmount(weapons.PhaseSeconds);
+            place += new Vector3(0.03f, 0.1f, 0.12f) * back;
+            pitch += 0.5f * back;
         }
 
         Matrix placed = Matrix.CreateRotationX(pitch) * Matrix.CreateRotationY(yaw) * Matrix.CreateTranslation(place);
@@ -276,6 +290,14 @@ public sealed class WeaponView : IDisposable
 
         _flash.Dispose();
     }
+
+    /// <summary>
+    /// How far back the hand is drawn with a grenade's pin out, 0 to 1: most of the way in the first third
+    /// of a second, then creeping on, so a long cook looks like one.
+    /// </summary>
+    /// <param name="seconds">Seconds the pin has been out.</param>
+    public static float CookAmount(float seconds) =>
+        Math.Clamp(0.7f * MathF.Min(1f, seconds / 0.3f) + 0.3f * MathF.Min(1f, seconds / 3f), 0f, 1f);
 
     /// <summary>
     /// How far through its swing a strike is, 0 (at rest) to 1 (fully out): it snaps out to land, then comes

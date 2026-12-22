@@ -33,8 +33,53 @@ public static class GunModels
         "halden_s" => HaldenS(),
         "kolt_varga_74" => KoltVarga74(),
         "longacre" => Longacre(),
+        "harrow12" => Harrow12(),
+        "knife" => Knife(),
+        "grenade" => Grenade(),
         _ => Wren9(),
     };
+
+    /// <summary>The pump shotgun: a fat barrel over a tube, a wooden slide under the left hand, a plain stock.</summary>
+    private static GunModel Harrow12()
+    {
+        Kit kit = new();
+        kit.Box(Steel, 0f, 0.025f, -0.08f, 0.046f, 0.062f, 0.28f);
+        kit.Box(Steel, 0f, 0.04f, -0.5f, 0.03f, 0.03f, 0.58f);
+        kit.Box(Black, 0f, 0.008f, -0.44f, 0.026f, 0.026f, 0.44f);
+        kit.Box(Steel, 0f, 0.06f, -0.77f, 0.008f, 0.012f, 0.012f);
+        kit.Box(Wood, 0f, 0.006f, -0.4f, 0.05f, 0.046f, 0.17f);
+        kit.Box(Wood, 0f, -0.005f, 0.2f, 0.042f, 0.095f, 0.3f, pitch: -7f);
+        kit.Box(Wood, 0f, -0.058f, 0.02f, 0.034f, 0.085f, 0.042f, pitch: -18f);
+        kit.GripHand();
+        kit.ForeHand(-0.4f);
+        return kit.Finish(new Vector3(0f, 0.04f, -0.8f), new Vector3(0.12f, -0.135f, -0.2f), twoHanded: true);
+    }
+
+    /// <summary>The knife, point forward in the fist: a short grip, a guard, and a blade with a clipped tip.</summary>
+    private static GunModel Knife()
+    {
+        Kit kit = new();
+        kit.Box(Black, 0f, -0.02f, 0.01f, 0.026f, 0.034f, 0.11f);
+        kit.Box(Steel, 0f, -0.02f, -0.052f, 0.05f, 0.012f, 0.012f);
+        kit.Box(Steel, 0f, -0.02f, -0.14f, 0.005f, 0.032f, 0.17f);
+        kit.Box(Steel, 0f, -0.014f, -0.235f, 0.005f, 0.02f, 0.03f, pitch: -18f);
+        kit.Box(Skin, 0.004f, -0.03f, 0.012f, 0.052f, 0.06f, 0.07f);
+        kit.Box(Sleeve, 0.03f, -0.105f, 0.2f, 0.08f, 0.08f, 0.36f, pitch: -24f, yaw: -6f);
+        return kit.Finish(new Vector3(0f, -0.02f, -0.25f), new Vector3(0.14f, -0.12f, -0.3f), twoHanded: false);
+    }
+
+    /// <summary>A grenade in the open hand: a ribbed body, a neck and a lever.</summary>
+    private static GunModel Grenade()
+    {
+        Kit kit = new();
+        kit.Box(Black, 0f, 0.01f, -0.02f, 0.06f, 0.075f, 0.06f);
+        kit.Box(Black, 0f, 0.01f, -0.02f, 0.068f, 0.02f, 0.068f);
+        kit.Box(Steel, 0f, 0.058f, -0.02f, 0.026f, 0.024f, 0.026f);
+        kit.Box(Steel, 0.02f, 0.045f, -0.02f, 0.008f, 0.07f, 0.02f, pitch: 0f);
+        kit.Box(Skin, 0.004f, -0.035f, 0f, 0.07f, 0.03f, 0.09f);
+        kit.Box(Sleeve, 0.03f, -0.115f, 0.2f, 0.08f, 0.08f, 0.36f, pitch: -24f, yaw: -6f);
+        return kit.Finish(new Vector3(0f, 0.02f, -0.08f), new Vector3(0.15f, -0.13f, -0.3f), twoHanded: false);
+    }
 
     private static GunModel Wren9()
     {
