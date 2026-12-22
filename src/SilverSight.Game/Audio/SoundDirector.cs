@@ -30,6 +30,12 @@ public sealed partial class SoundDirector : IDisposable
     /// <summary>How far a button, a breaking lamp or a falling body is heard.</summary>
     public const float SmallSoundMetres = 14f;
 
+    /// <summary>How far the dent in an alarm button is heard, and how much lower each one after the first is played (−1 is an octave).</summary>
+    public const float DentMetres = 30f;
+
+    /// <inheritdoc cref="DentMetres"/>
+    public const float DentPitchPerHit = -0.3f;
+
     /// <summary>How far to one side a sound can be placed, 0 to 1. Short of 1 so nothing is in one ear only.</summary>
     public const float WidestPan = 0.8f;
 
@@ -204,6 +210,12 @@ public sealed partial class SoundDirector : IDisposable
                     Placed(sim, Sounds.LampBreak, simEvent.Position, SmallSoundMetres);
                     break;
 
+                case SimEventKind.AlarmButtonHit:
+                    // Dented but working: a clank on top of the bullet's own strike, lower at each hit, so
+                    // you can hear it giving way.
+                    Placed(sim, Sounds.Dent, simEvent.Position, DentMetres, pitch: DentPitchPerHit * (simEvent.Amount - 1f));
+                    break;
+
                 case SimEventKind.ItemPickedUp:
                     _player.Play(Sounds.PickUp, 0.9f);
                     break;
@@ -332,10 +344,10 @@ public sealed partial class SoundDirector : IDisposable
     /// <inheritdoc />
     public void Dispose() => _player.Dispose();
 
-    private void Placed(GameSim sim, string sound, N.Vector3 position, float loudnessMetres, float scale = 1f)
+    private void Placed(GameSim sim, string sound, N.Vector3 position, float loudnessMetres, float scale = 1f, float pitch = 0f)
     {
         SoundPlacement placement = Place(
             sim.Level, sim.State, position, loudnessMetres, sim.Player.Eye, sim.Level.FindRoom(sim.Player.Eye, sim.Player.Room), sim.Player.Yaw);
-        _player.Play(sound, placement.Volume * scale, placement.Pan, placement.Muffled);
+        _player.Play(sound, placement.Volume * scale, placement.Pan, placement.Muffled, pitch);
     }
 }

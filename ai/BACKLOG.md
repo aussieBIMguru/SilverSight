@@ -84,6 +84,7 @@ None yet.
 
 ## Ideas
 
+- **Mission rules of engagement (Gavin, 23 Dec 2026; for the mission system, after M5).** "We will eventually want mission failure for innocents or mission failure for killing anyone, or being caught at certain mission stages. We also want an area where you get radioed in with license to kill on some missions that switch mode." As a mission has stages, each stage carries rules: fail if an innocent is killed; fail if anyone is killed (knock-outs allowed: the strike and hold-up are the tools, D-81); fail if you are caught (spotted for sure, or the alarm raised). Reaching a marked area, or an objective, can change the rules mid-mission: a radio message gives licence to kill and the stage's rules switch. What the engine needs for it: figures marked innocent (civilians, scientists) who never fight; kills and knock-outs counted apart (already wanted for the results screen); a "caught" signal (spotted and alarm events exist); trigger areas as rooms or boxes in a room; a radio line (the subtitle line and wordless voice exist); and the HUD saying which rules are in force when they change. Belongs in CAMPAIGN.md's objectives once the mission system is designed; agree with Gavin which missions use which.
 - Target-time cheats: big heads, paintball decals, unlimited ammo.
 - Replays recorded from the sim's seed and input stream.
 - Classic single-stick control preset.

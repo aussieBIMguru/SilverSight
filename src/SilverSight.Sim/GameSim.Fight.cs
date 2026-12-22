@@ -110,7 +110,21 @@ public sealed partial class GameSim
             BreakLamp(lamp);
         }
 
-        Guards.BreakAlarmButtonNear(hit.Point, Events);
+        // An alarm button sparks at the first two bullets and blows up at the third: a small blast, enough
+        // to hurt whoever has a hand on it, and nothing like as loud as a grenade.
+        if (Guards.HitAlarmButtonNear(hit.Point, Events, out Vector3 button, out bool destroyed))
+        {
+            Vector3 off = button + hit.Normal * 0.12f;
+            if (destroyed)
+            {
+                Explode(new Blast(off, hit.Room, AlarmBlastRadius, AlarmBlastDamage), AlarmBlastNoiseMetres);
+            }
+            else
+            {
+                Flash(off, AlarmSparkRadius);
+            }
+        }
+
         Devices.OnBulletHit(hit.Point, Events);
 
         // A bullet in a fuel drum sets it off.

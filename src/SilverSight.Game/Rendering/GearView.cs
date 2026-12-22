@@ -28,6 +28,9 @@ public sealed class GearView : IDisposable
     private readonly int[] _laserRooms;
     private readonly int[] _deviceRooms;
     private readonly int[] _itemRooms;
+    private readonly int[] _buttonRooms;
+    private readonly Texture2D[] _buttonFaces;
+    private readonly Vector3[] _buttonSizes;
 
     /// <summary>Builds the few meshes it needs: one unit box, and a box for each pane of glass.</summary>
     public GearView(GraphicsDevice device, Level level, TextureSet textures)
@@ -53,6 +56,30 @@ public sealed class GearView : IDisposable
 
         _deviceRooms = [.. level.Def.Devices.Select(d => level.RoomIndex(d.Room))];
         _itemRooms = [.. level.Def.Items.Select(i => level.RoomIndex(i.Room))];
+
+        // Each wall button's face, and a plate a hair bigger than the one built into the room, thin along
+        // the wall it is on: drawn over the room's own when the button has been shot.
+        int buttons = level.Def.Buttons.Count;
+        _buttonRooms = new int[buttons];
+        _buttonFaces = new Texture2D[buttons];
+        _buttonSizes = new Vector3[buttons];
+        const float proud = 0.006f;
+        for (int i = 0; i < buttons; i++)
+        {
+            ButtonDef button = level.Def.Buttons[i];
+            _buttonRooms[i] = level.RoomIndex(button.Room);
+            _buttonFaces[i] = textures.Get(button.Texture);
+            float wide = (RoomMeshBuilder.ButtonHalfSize + proud) * 2f, thin = (RoomMeshBuilder.ButtonDepth + proud) * 2f;
+            bool alongX = false;
+            if (_buttonRooms[i] >= 0)
+            {
+                N.Vector2 plan = new(button.Position.X, button.Position.Z);
+                RoomEdge nearest = level.Rooms[_buttonRooms[i]].Edges.MinBy(edge => MathF.Abs(N.Vector2.Dot(plan - edge.A, edge.InwardNormal)))!;
+                alongX = MathF.Abs(nearest.InwardNormal.X) > 0.5f;
+            }
+
+            _buttonSizes[i] = new Vector3(alongX ? thin : wide, wide, alongX ? wide : thin);
+        }
     }
 
     /// <summary>The colour that stands for a card level, on readers and on the cards themselves.</summary>
@@ -269,6 +296,52 @@ public sealed class GearView : IDisposable
 
         device.BlendState = blend;
         device.DepthStencilState = depth;
+        world.SetTint(Vector3.One);
+        return triangles;
+    }
+
+    /// <summary>How big the burnt-out lump drawn over a destroyed alarm button is, in metres.</summary>
+    public const float BurntButtonMetres = 0.22f;
+
+    /// <summary>
+    /// How bright an alarm button that has been shot is drawn, against one that hasn't: darker with each
+    /// bullet, so you can see you are getting somewhere (Gavin, 23 Dec 2026), and nearly black once destroyed.
+    /// </summary>
+    /// <param name="hits">Bullets it has taken.</param>
+    /// <param name="broken">Whether it has been destroyed.</param>
+    public static float ButtonShade(int hits, bool broken) =>
+        broken ? 0.1f : MathF.Max(0.25f, 1f - 0.35f * Math.Max(0, hits));
+
+    /// <summary>
+    /// Draws each alarm button that has been shot: its own face again, a hair proud of the wall plate and
+    /// darker with each bullet; and once it has been destroyed, a burnt lump over it, so a glance says it is
+    /// no use to anyone. The blast leaves its own scorch on the wall round it.
+    /// </summary>
+    public int DrawAlarmButtons(
+        GraphicsDevice device, WorldEffect world, Level level, LevelState state, PortalView inView, SilverSight.Sim.Actors.Guards guards)
+    {
+        int triangles = 0;
+        world.SetFacingLight(Vector3.Up, 0f);
+        for (int i = 0; i < level.Def.Buttons.Count; i++)
+        {
+            ButtonDef button = level.Def.Buttons[i];
+            int hits = button.Action == ButtonAction.Alarm ? guards.AlarmButtonHits(i) : 0;
+            int room = _buttonRooms[i];
+            if (hits <= 0 || room < 0 || !inView.IsVisible(room))
+            {
+                continue;
+            }
+
+            bool broken = guards.IsAlarmButtonBroken(i);
+            world.SetFog(level.Rooms[room].Def.Fog.ToFog());
+            Vector3 light = LightSampler.At(level, state, button.Position, N.Vector3.Zero, room).ToXna() + new Vector3(0.12f);
+            triangles += Box(device, world, _buttonFaces[i], button.Position, _buttonSizes[i], 0f, light * ButtonShade(hits, broken));
+            if (broken)
+            {
+                triangles += Box(device, world, _plain, button.Position, new Vector3(BurntButtonMetres), 0f, Dead);
+            }
+        }
+
         world.SetTint(Vector3.One);
         return triangles;
     }

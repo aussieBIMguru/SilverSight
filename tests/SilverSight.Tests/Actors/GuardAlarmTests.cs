@@ -110,11 +110,27 @@ public sealed class GuardAlarmTests
         });
         GameSim sim = Start(level, new Vector3(0.9f, 0f, 8f), yawDegrees: 90f);
 
-        // A bullet a hand's width from it breaks it; one a metre away doesn't.
-        Assert.False(sim.Guards.BreakAlarmButtonNear(ButtonAt + new Vector3(0f, 0f, 1f), sim.Events));
-        Assert.True(sim.Guards.BreakAlarmButtonNear(ButtonAt + new Vector3(0f, 0.1f, 0.1f), sim.Events));
+        // A bullet a metre away doesn't touch it. Two a hand's width from it leave it working; the third
+        // finishes it (Gavin, 23 Dec 2026: "3 shots and they blow up").
+        Vector3 near = ButtonAt + new Vector3(0f, 0.1f, 0.1f);
+        Assert.False(sim.Guards.HitAlarmButtonNear(ButtonAt + new Vector3(0f, 0f, 1f), sim.Events, out _, out _));
+        for (int shot = 1; shot < Guards.ButtonShots; shot++)
+        {
+            Assert.True(sim.Guards.HitAlarmButtonNear(near, sim.Events, out _, out bool gone));
+            Assert.False(gone);
+            Assert.False(sim.Guards.IsAlarmButtonBroken(0));
+            Assert.Equal(shot, sim.Guards.AlarmButtonHits(0));
+        }
+
+        Assert.Equal(Guards.ButtonShots - 1, sim.Events.Count(e => e.Kind == SimEventKind.AlarmButtonHit));
+        Assert.True(sim.Guards.HitAlarmButtonNear(near, sim.Events, out Vector3 at, out bool destroyed));
+        Assert.True(destroyed);
+        Assert.Equal(ButtonAt, at);
         Assert.True(sim.Guards.IsAlarmButtonBroken(0));
         Assert.Contains(sim.Events, e => e.Kind == SimEventKind.AlarmButtonBroken);
+
+        // What is left takes no more hits.
+        Assert.False(sim.Guards.HitAlarmButtonNear(near, sim.Events, out _, out _));
 
         // A guard who finds a body has nowhere to run to: he searches instead.
         sim.Guards.OnStruck(1, new Vector3(11f, 0f, 7f), sim.Seconds, sim.Events);
@@ -129,19 +145,39 @@ public sealed class GuardAlarmTests
     }
 
     [Fact]
-    public void ShootingTheButton_BreaksIt()
+    public void ShootingTheButtonThreeTimes_BlowsItUp_AndHurtsWhoeverStandsAtIt()
     {
-        Level level = Hall(b => b.Button("alarm", "hall", new Vector3(0.03f, 1.62f, 5f), ButtonAction.Alarm, "button_hurt"));
+        Level level = Hall(b =>
+        {
+            b.Button("alarm", "hall", new Vector3(0.03f, 1.62f, 5f), ButtonAction.Alarm, "button_hurt");
+            b.Guard("at.it", "hall", new Vector3(0.6f, 0f, 5.9f), 180f, Soldier());
+            b.Guard("far", "hall", new Vector3(6f, 0f, 9f), 180f, Soldier());
+        });
         GameSim sim = Start(level, new Vector3(4f, 0f, 5f), yawDegrees: 90f, gunAway: false);
 
-        // Facing the west wall, the button dead ahead at eye height.
-        for (int i = 0; i < 4 && !sim.Guards.IsAlarmButtonBroken(0); i++)
+        // Facing the west wall, the button dead ahead at eye height. Two shots: sparks, and it still works.
+        for (int i = 0; i < 2; i++)
         {
             sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Fire }, Step);
             Run(sim, 0.4f);
         }
 
+        Assert.Equal(2, sim.Guards.AlarmButtonHits(0));
+        Assert.False(sim.Guards.IsAlarmButtonBroken(0));
+        Assert.Equal(0, sim.Explosions);
+        Assert.Equal(Figures.FullHealth, Body(sim, 0).Health);
+
+        sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Fire }, Step);
+
         Assert.True(sim.Guards.IsAlarmButtonBroken(0));
+        Assert.Equal(1, sim.Explosions);
+        SimEvent bang = Assert.Single(sim.Events, e => e.Kind == SimEventKind.Explosion);
+        Assert.Equal(GameSim.AlarmBlastRadius, bang.Amount);
+
+        // The man beside it is hurt; the one across the hall, and you four metres off, are not.
+        Assert.True(Body(sim, 0).Health < Figures.FullHealth);
+        Assert.Equal(Figures.FullHealth, Body(sim, 1).Health);
+        Assert.Equal(100f, sim.Vitals.Health);
     }
 
     [Theory]

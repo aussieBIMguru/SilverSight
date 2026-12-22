@@ -80,6 +80,9 @@ public sealed record LaunchOptions
     /// <summary>Auto-aim for the mouse too (<c>--auto-aim-always</c>): for trying it without a pad.</summary>
     public bool AutoAimAlways { get; init; }
 
+    /// <summary>Start with the pause menu up (<c>--paused</c>): for a picture of it.</summary>
+    public bool Paused { get; init; }
+
     /// <summary>When set, write every sound as a WAV file into this folder and exit without opening a window.</summary>
     public string? DumpSoundsPath { get; init; }
 
@@ -128,6 +131,10 @@ public sealed record LaunchOptions
                         warnings.Add("--view needs x,y,z,yaw,pitch (metres and degrees), e.g. --view 0,1.6,-9,180,0");
                     }
 
+                    break;
+
+                case "--paused":
+                    options = options with { Paused = true };
                     break;
 
                 case "--4x3":

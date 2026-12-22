@@ -81,6 +81,8 @@ public enum SimEventKind
     PlayerDied,
     /// <summary>An alarm button was shot out: nobody can raise the alarm from it now. Subject is the button.</summary>
     AlarmButtonBroken,
+    /// <summary>An alarm button took a bullet and still works. Subject is the button; Amount is how many it has taken.</summary>
+    AlarmButtonHit,
     /// <summary>A wave of guards set out in answer to the alarm. Detail is which wave, 1 or 2.</summary>
     WaveSetOut,
     /// <summary>The player picked something up. Subject is the item's index; Detail its kind.</summary>

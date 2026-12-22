@@ -16,6 +16,12 @@ public static partial class Sounds
     /// <summary>A grenade, or a knife, striking something hard.</summary>
     public const string Clink = "clink";
 
+    /// <summary>
+    /// A bullet denting an alarm button that still works: a dull clank of thin steel. Played lower each
+    /// time, so the ear hears it giving way.
+    /// </summary>
+    public const string Dent = "dent";
+
     /// <summary>Machinery humming through the walls. A loop.</summary>
     public const string Hum = "loop_hum";
 
@@ -72,6 +78,17 @@ public static partial class Sounds
             new SynthVoice { Wave = Waveform.Noise, Frequency = 4000f, Volume = 0.36f, Delay = 0.55f, Attack = 0.001f, Decay = 0.04f, Sustain = 0f, Hold = 0f, Release = 0.02f, Lowpass = 650f },
         ])
         { TailSeconds = 0.6f, TailAmount = 0.55f, Volume = 2.4f },
+
+        // A dent: the knock of the bullet, a short clank of the plate buckling, and a rattle of loose parts.
+        // Unheard: a first guess.
+        new SfxPreset(Dent,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 6000f, Volume = 0.7f, Attack = 0.0005f, Decay = 0.012f, Sustain = 0f, Hold = 0f, Release = 0.004f, Lowpass = 3600f },
+            new SynthVoice { Wave = Waveform.Triangle, Frequency = 420f, Sweep = 0.9f, Volume = 0.6f, Attack = 0.001f, Decay = 0.06f, Sustain = 0.15f, Hold = 0.01f, Release = 0.07f, VibratoRate = 31f, VibratoDepth = 0.03f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 150f, Sweep = 0.8f, Volume = 0.7f, Attack = 0.001f, Decay = 0.05f, Sustain = 0f, Hold = 0f, Release = 0.03f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 2200f, Volume = 0.3f, Delay = 0.05f, Attack = 0.002f, Decay = 0.05f, Sustain = 0f, Hold = 0f, Release = 0.03f, Lowpass = 1300f },
+        ])
+        { TailSeconds = 0.12f, TailAmount = 0.25f, Volume = 0.9f },
 
         new SfxPreset(KnifeCut,
         [

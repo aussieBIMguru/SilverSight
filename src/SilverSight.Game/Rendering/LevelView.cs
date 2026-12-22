@@ -252,6 +252,11 @@ public sealed class LevelView : IDisposable
             triangles += _gear.Draw(_device, _world, _level, _state, _portals, gear, simSeconds);
         }
 
+        if (guards is not null)
+        {
+            triangles += _gear.DrawAlarmButtons(_device, _world, _level, _state, _portals, guards);
+        }
+
         foreach (DoorView door in _doors)
         {
             Portal portal = _level.Portals[_level.Doors[door.Index]];

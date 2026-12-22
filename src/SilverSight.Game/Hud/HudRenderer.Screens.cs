@@ -44,7 +44,50 @@ public sealed partial class HudRenderer
             case HudScreen.Inventory:
                 DrawInventory(canvas, state);
                 break;
+            case HudScreen.Pause:
+                DrawPause(canvas, state);
+                break;
         }
+    }
+
+    /// <summary>Pixels from one line of the pause menu to the next: tighter than a terminal's, to fit them all.</summary>
+    public const int PauseLinePitch = PixelFont.GlyphHeight + 4;
+
+    /// <summary>The pause menu: the view dimmed, a panel in the middle, one line picked out.</summary>
+    private void DrawPause(HudCanvas canvas, in HudState state)
+    {
+        canvas.Rect(0, 0, canvas.Width, canvas.Height, new Color(0, 0, 0, 170));
+        IReadOnlyList<string>? lines = state.ScreenLines;
+        int count = lines?.Count ?? 0;
+        int widest = 0;
+        for (int i = 0; i < count; i++)
+        {
+            widest = Math.Max(widest, lines![i].Length);
+        }
+
+        int width = (widest + 3) * PixelFont.Advance + 16;
+        int height = (count + 1) * PauseLinePitch + 18;
+        int left = (canvas.Width - width) / 2, top = Math.Max(2, (canvas.Height - height - PauseLinePitch) / 2);
+        canvas.Rect(left, top, width, height, new Color(8, 10, 12, 230));
+        Frame(canvas, left, top, width, height, Ink * 0.5f);
+
+        int x = left + 8, y = top + 7;
+        Line(canvas, "PAUSED", x, y, HealthColour);
+        y += PauseLinePitch + 4;
+        for (int i = 0; i < count; i++)
+        {
+            bool picked = i == state.ScreenSelected;
+            if (picked)
+            {
+                canvas.Rect(x - 3, y - 2, width - 10, PixelFont.GlyphHeight + 3, Ink * 0.22f);
+                Line(canvas, ">", x, y, Ink);
+            }
+
+            Line(canvas, lines![i], x + PixelFont.Advance * 2, y, picked ? Ink : Ink * 0.6f);
+            y += PauseLinePitch;
+        }
+
+        Centred(canvas, "W S: MOVE   ENTER: CHOOSE   ESC: BACK", top + height + 3, Ink * 0.6f);
     }
 
     /// <summary>A terminal: the whole view goes to its screen. Green on black, one line picked out.</summary>

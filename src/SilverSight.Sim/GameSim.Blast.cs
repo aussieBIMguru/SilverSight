@@ -23,6 +23,21 @@ public sealed partial class GameSim
     /// <summary>How far an explosion is heard by guards, in metres.</summary>
     public const float BlastNoiseMetres = 90f;
 
+    /// <summary>
+    /// An alarm button blowing up: how far it reaches, what it does at its centre, and how far guards hear
+    /// it. Small: it is a box of wiring, not a bomb. First guesses.
+    /// </summary>
+    public const float AlarmBlastRadius = 1.6f;
+
+    /// <inheritdoc cref="AlarmBlastRadius"/>
+    public const float AlarmBlastDamage = 60f;
+
+    /// <inheritdoc cref="AlarmBlastRadius"/>
+    public const float AlarmBlastNoiseMetres = 25f;
+
+    /// <summary>How far the spark lights when an alarm button takes a bullet and survives it, in metres.</summary>
+    public const float AlarmSparkRadius = 2.5f;
+
     /// <summary>The share of a blast's radius within which lamps break.</summary>
     private const float LampBlastShare = 0.8f;
 
@@ -74,13 +89,15 @@ public sealed partial class GameSim
     /// to nothing at the edge: the player, guards, lamps, panes of glass, devices. Fuel drums in reach go up
     /// a moment later. Every guard for a long way hears it.
     /// </summary>
-    private void Explode(in Blast blast)
+    /// <param name="blast">Where, how far and how hard.</param>
+    /// <param name="noiseMetres">How far guards hear it.</param>
+    private void Explode(in Blast blast, float noiseMetres = BlastNoiseMetres)
     {
         Explosions++;
         Events.Add(new SimEvent(SimEventKind.Explosion, -1, blast.Position, blast.Radius));
         Flash(blast.Position + Vector3.UnitY * 0.5f, blast.Radius * 2f);
-        Guards.OnNoise(blast.Position, blast.Room, BlastNoiseMetres, gunshot: true);
-        Devices.OnNoise(blast.Position, blast.Room, BlastNoiseMetres);
+        Guards.OnNoise(blast.Position, blast.Room, noiseMetres, gunshot: true);
+        Devices.OnNoise(blast.Position, blast.Room, noiseMetres);
 
         Vector3 chest = Player.Position + Vector3.UnitY * (Player.Height * 0.6f);
         if (!PlayerDead && Felt(blast, chest, out float share))

@@ -40,7 +40,10 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     /// <summary>Seconds run before the first frame when a gun is picked on the command line, so it is up and ready.</summary>
     private const float WeaponPickSeconds = 1.2f;
 
-    private readonly LaunchOptions _options;
+    // Not readonly: the pause menu changes the bay, the difficulty and the time of day for the next start.
+    private LaunchOptions _options;
+    private readonly PauseMenu _pauseMenu;
+    private bool _paused;
     private readonly FixedTimestep _clock = new();
     private readonly SceneRefreshClock _sceneClock = new();
     private readonly InputDevices _devices = new();
@@ -49,7 +52,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     private bool _padShaking;
     private readonly DebugToggles _toggles = new();
     private readonly FrameStats _stats = new();
-    private readonly string _startPad;
+    private string _startPad;
     private Level _level;
     private GameSim _sim;
     private RigTime _time;
@@ -90,6 +93,8 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
 
         _reader = new CommandReader(bindings);
         _time = options.Night ? RigTime.Night : RigTime.Day;
+        _pauseMenu = new PauseMenu(Difficulty.Find(options.Difficulty).Name, options.Night);
+        _paused = options.Paused;
         _level = BuildRig(_time, options.MaxGuards);
 
         string pad = options.Bay is null ? HalcyonRig.StartPad : $"bay.{options.Bay}";
@@ -164,14 +169,37 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     {
         float frameSeconds = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-        _devices.Poll(Window, captureMouse: ReadsDevices && IsActive);
+        // Paused, the mouse is let go: the window can be left, and the first frame back gives no look.
+        _devices.Poll(Window, captureMouse: ReadsDevices && IsActive && !_paused);
         IsMouseVisible = !_devices.MouseCaptured;
+        if (ReadsDevices && (_devices.WasKeyPressed(Keys.Escape) || PadPressed(Buttons.Start)))
+        {
+            _paused = !_paused;
+            _pauseMenu.Open();
+            _sceneClock.ForceRefresh();
+        }
+        else if (ReadsDevices && _paused)
+        {
+            StepPauseMenu();
+        }
+
+        _previousPad = _devices.Pad;
+        if (_paused)
+        {
+            // Nothing moves and nothing is heard afresh: no sim steps, no events, no timers. The picture
+            // and the menu over it are still drawn. Leaving and coming back never makes the clock catch up.
+            _stepsThisFrame = 0;
+            base.Update(gameTime);
+            return;
+        }
+
         if (ReadsDevices)
         {
             // Down: any key or the mouse button, freshly pressed, and you are trying again.
             bool pressed = (_devices.Keyboard.GetPressedKeyCount() > 0 && _devices.PreviousKeyboard.GetPressedKeyCount() == 0)
                 || _devices.Mouse.LeftButton == ButtonState.Pressed;
-            if (_sim.PlayerDead && _sim.DeadSeconds > RestartAfterSeconds && pressed && !_devices.Keyboard.IsKeyDown(Keys.Escape))
+            bool leavingMenu = _devices.Keyboard.IsKeyDown(Keys.Escape) || _devices.Keyboard.IsKeyDown(Keys.Enter);
+            if (_sim.PlayerDead && _sim.DeadSeconds > RestartAfterSeconds && pressed && !leavingMenu)
             {
                 RestartBay();
             }
@@ -261,6 +289,12 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         if (_options.HudDemo)
         {
             _hudRenderer.Draw(_hudCanvas, HudState.DemoOf(_options.HudDemoScreen));
+        }
+        else if (_paused)
+        {
+            // The game's HUD underneath, unless the free camera is out, with the menu laid over it.
+            HudState under = _toggles.FlyCamera ? default : _hud.Build(_sim, crosshair, _presenter.Weapon.Scoped);
+            _hudRenderer.Draw(_hudCanvas, under with { Screen = HudScreen.Pause, ScreenLines = _pauseMenu.Lines, ScreenSelected = _pauseMenu.Selected });
         }
         else if (!_toggles.FlyCamera)
         {
@@ -462,14 +496,88 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         return new PlayerReadout(room, player.Position, speed, stance, view.Portals.Visible.Count, _level.Rooms.Count);
     }
 
-    /// <summary>Esc quits until there is a pause screen. F1 to F11 flip the debug switches; F12 saves a picture.</summary>
-    private void HandleDebugKeys()
+    private GamePadState _previousPad;
+
+    /// <summary>True on the frame a pad button goes down.</summary>
+    private bool PadPressed(Buttons button) => _devices.Pad.IsButtonDown(button) && _previousPad.IsButtonUp(button);
+
+    /// <summary>
+    /// The pause menu's keys: W and S or the arrows (or the D-pad) move, Enter (or A) chooses. Escape and
+    /// Start, which open and shut it, are read by the caller.
+    /// </summary>
+    private void StepPauseMenu()
     {
-        if (_devices.Keyboard.IsKeyDown(Keys.Escape))
+        if (_devices.WasKeyPressed(Keys.Up) || _devices.WasKeyPressed(Keys.W) || PadPressed(Buttons.DPadUp))
         {
-            Exit();
+            _pauseMenu.Move(-1);
+        }
+        else if (_devices.WasKeyPressed(Keys.Down) || _devices.WasKeyPressed(Keys.S) || PadPressed(Buttons.DPadDown))
+        {
+            _pauseMenu.Move(1);
+        }
+        else if (_devices.WasKeyPressed(Keys.Enter) || PadPressed(Buttons.A))
+        {
+            Apply(_pauseMenu.Choose());
+        }
+    }
+
+    /// <summary>Does what was chosen from the pause menu.</summary>
+    private void Apply(PauseChoice choice)
+    {
+        switch (choice.Action)
+        {
+            case PauseAction.Resume:
+                _paused = false;
+                break;
+
+            case PauseAction.Restart:
+                StartBay(_options.Bay);
+                break;
+
+            case PauseAction.GoToBay:
+                StartBay(choice.Bay);
+                break;
+
+            case PauseAction.NextDifficulty:
+                // Kept for the next start, so a fight under way isn't changed under your feet.
+                _options = _options with { Difficulty = PauseMenu.DifficultyAfter(Difficulty.Find(_options.Difficulty).Name) };
+                _pauseMenu.Show(_options.Difficulty, _time == RigTime.Night);
+                break;
+
+            case PauseAction.SwitchTime:
+                _time = _time == RigTime.Day ? RigTime.Night : RigTime.Day;
+                _pauseMenu.Show(Difficulty.Find(_options.Difficulty).Name, _time == RigTime.Night);
+                break;
+
+            case PauseAction.Quit:
+                Exit();
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Starts a bay from the top, with the difficulty and time of day now set, and goes back to the game.
+    /// A name with no such bay starts at the rig's usual place.
+    /// </summary>
+    private void StartBay(string? bay)
+    {
+        _options = _options with { Bay = bay };
+        if (_toggles.FlyCamera)
+        {
+            _toggles.ToggleFlyCamera();
         }
 
+        // The rig is rebuilt first: who is on it depends on the bay.
+        _level = BuildRig(_time, _options.MaxGuards);
+        string pad = bay is null ? HalcyonRig.StartPad : $"bay.{bay}";
+        _startPad = _level.FindPad(pad) is null ? HalcyonRig.StartPad : pad;
+        RestartBay();
+        _paused = false;
+    }
+
+    /// <summary>F1 to F11 flip the debug switches; F12 saves a picture. Escape is the pause menu's.</summary>
+    private void HandleDebugKeys()
+    {
         bool changed = true;
         if (_devices.WasKeyPressed(Keys.F1))
         {

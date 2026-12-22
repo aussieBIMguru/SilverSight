@@ -12,7 +12,11 @@ public sealed partial class Guards
     /// <summary>A bullet landing this close to an alarm button breaks it, in metres.</summary>
     public const float ButtonHitRadius = 0.3f;
 
+    /// <summary>Bullets an alarm button takes before it blows up (Gavin, 23 Dec 2026). A blast near it does it in one.</summary>
+    public const int ButtonShots = 3;
+
     private bool[] _buttonBroken = [];
+    private int[] _buttonHits = [];
     private int _nextWave;
     private float _waveIn;
     private Vector3 _alarmRaisedAt;
@@ -28,23 +32,49 @@ public sealed partial class Guards
         return slot >= 0 && _buttonBroken[slot];
     }
 
-    /// <summary>
-    /// A bullet has struck the world here. If it is on an alarm button, the button is broken for good:
-    /// nobody can raise the alarm from it, or shut it off there. Returns true if one broke.
-    /// </summary>
-    public bool BreakAlarmButtonNear(Vector3 point, List<SimEvent> events)
+    /// <summary>How many bullets an alarm button has taken. The index is the button's in the level.</summary>
+    public int AlarmButtonHits(int button)
     {
+        int slot = Array.IndexOf(_alarmButtons, button);
+        return slot >= 0 ? _buttonHits[slot] : 0;
+    }
+
+    /// <summary>
+    /// A bullet has struck the world here. If it is on an alarm button that still works, the button takes
+    /// the hit; at the third it is destroyed for good: nobody can raise the alarm from it, or shut it off
+    /// there. Returns true if a button was hit.
+    /// </summary>
+    /// <param name="point">Where the bullet landed.</param>
+    /// <param name="events">Where to report a hit, and the button breaking.</param>
+    /// <param name="at">The button struck.</param>
+    /// <param name="destroyed">True if this was the hit that finished it: the caller blows it up.</param>
+    public bool HitAlarmButtonNear(Vector3 point, List<SimEvent> events, out Vector3 at, out bool destroyed)
+    {
+        destroyed = false;
         for (int i = 0; i < _alarmButtons.Length; i++)
         {
-            Vector3 at = _level.Def.Buttons[_alarmButtons[i]].Position;
-            if (!_buttonBroken[i] && Vector3.DistanceSquared(at, point) < ButtonHitRadius * ButtonHitRadius)
+            at = _level.Def.Buttons[_alarmButtons[i]].Position;
+            if (_buttonBroken[i] || Vector3.DistanceSquared(at, point) >= ButtonHitRadius * ButtonHitRadius)
+            {
+                continue;
+            }
+
+            _buttonHits[i]++;
+            destroyed = _buttonHits[i] >= ButtonShots;
+            if (destroyed)
             {
                 _buttonBroken[i] = true;
                 events.Add(new SimEvent(SimEventKind.AlarmButtonBroken, _alarmButtons[i], at));
-                return true;
             }
+            else
+            {
+                events.Add(new SimEvent(SimEventKind.AlarmButtonHit, _alarmButtons[i], at, _buttonHits[i]));
+            }
+
+            return true;
         }
 
+        at = default;
         return false;
     }
 

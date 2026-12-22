@@ -13,11 +13,12 @@
 - **[R8](rounds/R8_DEVICES_GADGETS.md) (terminals, the safe, planting, explosions, lasers) is built and waiting to be played** (23 Dec 2026): `--bay devices`, second half.
 - **[R9](rounds/R9_ARSENAL.md) (shotgun, knife, grenades, pickups, gamepad, the sound of places) is built and waiting to be played** (23 Dec 2026). **No gamepad has ever been plugged in.**
 - **Gavin has played R7 to R9 once** (23 Dec 2026). Eight points, all dealt with: see Feedback in [`rounds/SIGNOFF_R5_R9.md`](rounds/SIGNOFF_R5_R9.md). Pickups stand up and float so they can be found; any bullet in the head kills; blasts hurt you by difficulty (D-116); the shotgun's sound was rebuilt (**unheard**); a locked door no longer opens when leaned on as it closes (D-117); `.\dev.ps1 run -- <arguments>` now really passes the arguments on.
+- **Then he asked for, and got (D-118):** Escape pauses instead of quitting, with a menu to start any test bay (the fights first), set difficulty and day or night, or quit; alarm buttons take three bullets, darkening and clanking at each, and blow up at the third. Seen as a still: the pause menu. **Not seen:** a dented or blown alarm button. **Unheard:** the dent. His wish for mission rules (fail on innocents, on any kill, on being caught; licence to kill by radio at a marked area) is in the backlog under Ideas.
 - **He has not yet fought anyone:** he never reached `--bay ambush` (the launcher was dropping arguments) and took the range's cut-outs for passive guards. So R5 and R6 are still unplayed, and "did you want another go?" is still the open question.
 - **His to rule on (D-116):** the fairness bots now win 54% (average, Secret Agent) and 96% (near-perfect, Covert Agent), both over what R6 asked. Nothing was re-tuned.
 - **Next: Gavin plays the ambush and the guards bay, and tries the fixes.** R10 starts after that.
 - [`KICKOFF.md`](KICKOFF.md) lists every round and how to start it. The story is in [`STORY.md`](STORY.md).
-- **State:** builds with 0 warnings, 782 tests pass (they take about 20 s: 900 bot fights), smoke run green. All committed on `develop`, nothing pushed.
+- **State:** builds with 0 warnings, 788 tests pass (they take about 20 s: 900 bot fights), smoke run green. All committed on `develop`, nothing pushed.
 - **Tooling:** `git` isn't on PATH; use GitHub Desktop's copy (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`). Shaders build through the `dotnet-mgcb` local tool, restored by the build. Don't add `2>&1` to `dotnet` commands in PowerShell 5.1: it turns stderr lines into errors.
 
 ## Rounds
@@ -155,13 +156,15 @@ After `dotnet run --project src/SilverSight --`:
 - `--hud-demo [terminal|safe|inventory]`: draw the HUD, or one of its panels, from made-up state. `--dump-sounds [folder]`: write WAV files and exit.
 - `--view x,y,z,yaw,pitch`: free camera there. `--map`: room and portal lines. `--doors-open`.
 - `--break id,id`: break lamps first. `--flash`. `--time seconds`: run the sim on before the first frame.
+- `--paused`: start with the pause menu up, for a picture of it.
 - `--4x3`: 320×240. `--smoke [file.png]`: 30 frames, save the low-res picture (HUD stamped on) and `<file>_window.png`, exit.
 
 ## Controls and debug keys
 
 - Mouse look, WASD, Shift walk, Left Ctrl crouch, Space jump, E use. Left mouse fire, right mouse aim (hold), R reload, wheel or 1 to 7 change weapon (5 shotgun, 6 knife, 7 grenades), H holster, F or middle mouse strike, Q and E lean while aiming. Hold I for what you carry. G sets off planted remote charges. At a terminal: W and S move, E or fire chooses, Space leaves. At a safe: the mouse turns the dial, Space leaves. Knife: fire slashes, fire while aiming throws. Grenade: hold fire to cook, let go to throw. Any key after dying starts the bay again.
 - Gamepad: sticks move and look, right trigger fire, left trigger aim (left stick then leans), A jump, B crouch, X use or reload, Y next weapon, left bumper previous, right bumper gadget, right stick click strike, left stick click walk, Back inventory, D-pad down holster.
-- F1 picture size · F2 scene rate · F3 filter · F4 fog · F5 dither · F6 wireframe · F7 hide overlay · F8 free camera · F9 room, portal and guard lines · F10 break the nearest lamp · F11 flash · F12 screenshot · N day or night. Esc quits.
+- F1 picture size · F2 scene rate · F3 filter · F4 fog · F5 dither · F6 wireframe · F7 hide overlay · F8 free camera · F9 room, portal and guard lines · F10 break the nearest lamp · F11 flash · F12 screenshot · N day or night.
+- **Esc (or Start) pauses** and opens the menu: W and S or the arrows move, Enter (or A) chooses, Esc goes back. Quit is its last line.
 
 ## Commands
 

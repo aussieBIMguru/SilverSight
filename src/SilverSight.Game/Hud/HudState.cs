@@ -160,6 +160,8 @@ public enum HudScreen
     Safe,
     /// <summary>What is carried, down the left side, while its button is held.</summary>
     Inventory,
+    /// <summary>The pause menu, over a dimmed view. Its lines and the one picked out are the screen's.</summary>
+    Pause,
 }
 
 /// <summary>

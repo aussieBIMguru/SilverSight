@@ -69,6 +69,7 @@ public sealed partial class Guards
         _alarmButtons = [.. buttons];
         _alarmStands = [.. stands];
         _buttonBroken = new bool[_alarmButtons.Length];
+        _buttonHits = new int[_alarmButtons.Length];
     }
 
     /// <summary>Changes what a guard is doing, starts the clock on it, and drops whatever habit he was in.</summary>

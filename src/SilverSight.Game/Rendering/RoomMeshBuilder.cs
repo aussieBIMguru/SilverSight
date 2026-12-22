@@ -39,7 +39,7 @@ public static class RoomMeshBuilder
 
     /// <summary>Half the width of a wall button's plate, and how far it stands out, in metres.</summary>
     public const float ButtonHalfSize = 0.16f;
-    private const float ButtonDepth = 0.03f;
+    public const float ButtonDepth = 0.03f;
 
     private const float LampHalfWidth = 0.3f;
     private const float MergeCuts = 1e-3f;
