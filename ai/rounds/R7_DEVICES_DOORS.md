@@ -1,8 +1,17 @@
 # R7: Doors, keys and watching eyes
 
-*Outlined 22 Dec 2026 · Milestone M5, part 1 of 3 · Unattended · Status: Outlined*
+*Outlined 22 Dec 2026 · Milestone M5, part 1 of 3 · Unattended · Status: Building (started 23 Dec 2026)*
 
-**This is an outline, written before the rounds ahead of it were built.** Start by checking it against the code, the handover and Gavin's latest feedback. Correct it, fill in the numbers, then build.
+Started straight after R6, with R5 and R6 not yet played, on Gavin's instruction (D-99).
+
+**Checked against the code first** (23 Dec 2026), and the outline corrected:
+- The alarm button already exists as a wall button a guard can press and a bullet can break (R5, R6). It stays one; "alarm box" is the same thing.
+- The `hud` bay's wall buttons stay as instant buttons. They share Use and the one prompt with devices, which is what matters to the player; turning them into `DeviceDef` rows would change nothing on screen. Left as is, noted in the backlog.
+- Spotlights are R3's moving lights with a flag (`MovingLightDef.Spotlight`), not a new kind of device.
+- Guards pass locked doors freely: they carry what they need. "Guards open doors they have the right to" would need each guard's clearance; backlog.
+- A link is plain data with stable ids, as the outline asks: a reader names its door by a point on the doorway; a breaker names devices and lights by id.
+
+**Numbers, all first guesses** (`Sim/Gear/Devices.cs`): card 0.35 s; key 1 s; decoder 6 s, a beep every 0.8 s heard 6 m off; breaker 0.6 s; cut a wire 1.5 s; jam 0.8 s from up to 6 m, lasting 30 s; a camera raises the alarm after 0.9 s of seeing all of you, sees 14 m and half that in the dark, and forgets at half the rate it noticed; a guard who sees a trace checks it half the time.
 
 ## Goal
 

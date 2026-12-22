@@ -110,6 +110,15 @@ public sealed partial class GameSim
         }
 
         Guards.BreakAlarmButtonNear(hit.Point, Events);
+        Devices.OnBulletHit(hit.Point, Events);
+
+        // A pane of glass stops the first bullet and is gone: nothing to stop the next, or a body.
+        if (hit.Kind == RayHitKind.Prop && Level.Props[hit.Index].Def.Glass)
+        {
+            State.PropGone[hit.Index] = true;
+            Events.Add(new SimEvent(SimEventKind.GlassBroken, hit.Index, hit.Point, Direction: hit.Normal));
+            Guards.AddTrace(hit.Point, hit.Room, loud: true);
+        }
     }
 
     /// <summary>The player is hit. Armour first, then health; at nothing, they are down.</summary>

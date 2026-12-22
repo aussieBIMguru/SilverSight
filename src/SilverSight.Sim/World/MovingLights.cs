@@ -66,9 +66,12 @@ public static class MovingLights
     public static Vector3 LightAt(Level level, double seconds, Vector3 point, int room, LevelState? state = null)
     {
         Vector3 total = Vector3.Zero;
-        foreach (MovingLight light in level.MovingLights)
+        IReadOnlyList<MovingLight> lights = level.MovingLights;
+        for (int i = 0; i < lights.Count; i++)
         {
-            if (!Reaches(light, room) || !IsLit(light.Def, state?.AlarmOn ?? false))
+            MovingLight light = lights[i];
+            bool dark = state is not null && state.MovingLightOff[i];
+            if (dark || !Reaches(light, room) || !IsLit(light.Def, state?.AlarmOn ?? false))
             {
                 continue;
             }

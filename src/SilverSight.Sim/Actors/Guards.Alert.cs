@@ -356,6 +356,20 @@ public sealed partial class Guards
     /// <summary>The alarm goes off: it rings, the beacons light, and every guard is on alert from now on.</summary>
     public void RaiseAlarm(int button, List<SimEvent> events)
     {
+        ButtonDef def = _level.Def.Buttons[button];
+        RaiseAlarmAt(def.Position with { Y = def.Position.Y - 1.3f }, _level.RoomIndex(def.Room), events, button);
+    }
+
+    /// <summary>
+    /// The alarm goes off from somewhere that isn't a button: a camera that has seen enough. The waves run
+    /// to that place unless a guard has seen where the player is.
+    /// </summary>
+    /// <param name="position">Where it was raised, at floor level.</param>
+    /// <param name="room">The room that is in.</param>
+    /// <param name="events">Where to report it.</param>
+    /// <param name="button">The button pressed, or −1.</param>
+    public void RaiseAlarmAt(Vector3 position, int room, List<SimEvent> events, int button = -1)
+    {
         if (AlarmOn)
         {
             return;
@@ -363,13 +377,13 @@ public sealed partial class Guards
 
         AlarmOn = true;
         _state.AlarmOn = true;
-        _alarmRaisedAt = _level.Def.Buttons[button].Position with { Y = _level.Def.Buttons[button].Position.Y - 1.3f };
-        _alarmRaisedRoom = _level.RoomIndex(_level.Def.Buttons[button].Room);
+        _alarmRaisedAt = position;
+        _alarmRaisedRoom = room;
 
         // The first wave sets out in a moment; raised again after being shut off, the next one does.
         _nextWave = Math.Max(1, _nextWave);
         _waveIn = Tuning.WaveDelaySeconds;
-        events.Add(new SimEvent(SimEventKind.AlarmRaised, button, _level.Def.Buttons[button].Position));
+        events.Add(new SimEvent(SimEventKind.AlarmRaised, button, position + Vector3.UnitY * 1.3f));
         for (int i = 0; i < _guards.Length; i++)
         {
             GuardState guard = _guards[i];

@@ -145,6 +145,7 @@ public sealed partial class Guards
         if ((_steps + index * 7) % BodiesEverySteps == 0)
         {
             LookForBodies(index, eye);
+            LookForTraces(index, eye);
         }
     }
 

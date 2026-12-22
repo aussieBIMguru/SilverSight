@@ -50,6 +50,7 @@ internal static class GuardWorld
     {
         GameSim sim = new(level, player, yawDegrees * MathF.PI / 180f, seed: seed, guardTuning: tuning ?? Quiet);
         sim.Guards.Frozen = true;
+        sim.Devices.Paused = true;
         if (gunAway)
         {
             sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Holster }, Step);
@@ -62,6 +63,7 @@ internal static class GuardWorld
 
         Clear(sim);
         sim.Guards.Frozen = false;
+        sim.Devices.Paused = false;
         return sim;
     }
 

@@ -207,6 +207,9 @@ public sealed partial class Guards
         }
     }
 
+    /// <summary>A guard's body.</summary>
+    public FigureState BodyOf(int guard) => _figures.States[_guards[guard].Figure];
+
     /// <summary>Where a guard's eyes are.</summary>
     public Vector3 EyeOf(int guard) => _figures.States[_guards[guard].Figure].Position + Vector3.UnitY * Tuning.EyeHeight;
 

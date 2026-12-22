@@ -284,9 +284,25 @@ public sealed class LevelBuilder
     public void Button(string id, string room, Vector3 position, ButtonAction action, string texture) =>
         _buttons.Add(new ButtonDef(id, room, position, action, texture));
 
+    /// <summary>Adds a device: a reader, a lock, a camera, a microphone or a breaker box.</summary>
+    public void Device(DeviceDef device) => _devices.Add(device);
+
+    /// <summary>Adds something to pick up.</summary>
+    public void Item(string id, string room, Vector3 position, ItemKind kind, CardLevel card = CardLevel.None) =>
+        _items.Add(new ItemDef(id, room, position, kind, card));
+
+    /// <summary>Adds a pane of glass: a thin box that stops bodies, lets sight through, and breaks when shot.</summary>
+    public void Glass(string id, string room, Vector3 min, Vector3 max) =>
+        _props.Add(new PropDef(id, room, min, max, "glass", 1f, Glass: true));
+
+    private readonly List<DeviceDef> _devices = [];
+    private readonly List<ItemDef> _items = [];
+
     /// <summary>The finished level data.</summary>
     public LevelDef Build() => new()
     {
+        Devices = [.. _devices],
+        Items = [.. _items],
         Buttons = [.. _buttons],
         Figures = [.. _figures],
         MovingLights = [.. _movingLights],

@@ -83,6 +83,24 @@ public enum SimEventKind
     AlarmButtonBroken,
     /// <summary>A wave of guards set out in answer to the alarm. Detail is which wave, 1 or 2.</summary>
     WaveSetOut,
+    /// <summary>The player picked something up. Subject is the item's index; Detail its kind.</summary>
+    ItemPickedUp,
+    /// <summary>A device was worked: a reader accepted a card, a lock a key, a breaker was thrown. Subject is the device.</summary>
+    DeviceUsed,
+    /// <summary>The decoder beeped while working on a reader. Subject is the device.</summary>
+    DecoderBeep,
+    /// <summary>A device was broken by a bullet. Subject is the device.</summary>
+    DeviceBroken,
+    /// <summary>A camera was jammed. Subject is the device.</summary>
+    CameraJammed,
+    /// <summary>A camera has seen enough and raised the alarm. Subject is the device.</summary>
+    CameraAlarm,
+    /// <summary>A pane of glass broke. Subject is the prop's index.</summary>
+    GlassBroken,
+    /// <summary>A spotlight's lamp was shot out. Subject is the moving light's index.</summary>
+    SpotlightBroken,
+    /// <summary>The player tried something that needs what they haven't got: a locked door, a reader without its card.</summary>
+    Refused,
 }
 
 /// <summary>One event.</summary>

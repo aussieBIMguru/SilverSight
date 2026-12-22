@@ -2,6 +2,7 @@ using System.Numerics;
 using SilverSight.Sim.Actors;
 using SilverSight.Sim.Bodies;
 using SilverSight.Sim.Core;
+using SilverSight.Sim.Gear;
 using SilverSight.Sim.Input;
 using SilverSight.Sim.Player;
 using SilverSight.Sim.Weapons;
@@ -55,6 +56,7 @@ public sealed partial class GameSim
 
         // Guards draw from their own stream, so a change to how they think never shifts where shots land.
         Guards = new Guards(level, State, Doors, Figures, new SimRandom(seed * 7919u + 17u), guardTuning);
+        Devices = new Devices(level, State, Doors, Guards);
         _footprints = new BodyFootprint[1 + level.Figures.Count];
     }
 
@@ -84,6 +86,9 @@ public sealed partial class GameSim
 
     /// <summary>The guards: the figures that walk, notice and react.</summary>
     public Guards Guards { get; }
+
+    /// <summary>What can be picked up, used, jammed, switched or broken, and what the player carries of it.</summary>
+    public Devices Devices { get; }
 
     /// <summary>The difficulty this sim runs at.</summary>
     public Difficulty Difficulty { get; }
@@ -206,7 +211,9 @@ public sealed partial class GameSim
                 break;
         }
 
-        if (usePressed)
+        // Devices first: holding Use on a reader mustn't also open the door beside it with the same press.
+        bool deviceTookUse = Devices.Step(SeenPlayer(), input.IsHeld(CommandButtons.Use), usePressed, stepSeconds, Seconds, Events, Messages);
+        if (usePressed && !deviceTookUse)
         {
             UseWhatIsAhead();
         }
@@ -284,6 +291,7 @@ public sealed partial class GameSim
         if (metres > 0f)
         {
             Guards.OnNoise(Player.Position + Vector3.UnitY * 0.2f, Player.Room, metres, gunshot: false, NoiseEverySeconds);
+            Devices.OnNoise(Player.Position + Vector3.UnitY * 0.2f, Player.Room, metres);
         }
     }
 
@@ -357,6 +365,7 @@ public sealed partial class GameSim
         {
             _shotNoiseIn = NoiseEverySeconds;
             Guards.OnNoise(eye, eyeRoom, Weapons.LastShotNoiseMetres, gunshot: true);
+            Devices.OnNoise(eye, eyeRoom, Weapons.LastShotNoiseMetres);
         }
 
         bool hitWorld = Level.RayCast(State, eye, direction, ShotRange, eyeRoom, out RayHit worldHit);
@@ -470,9 +479,20 @@ public sealed partial class GameSim
         }
 
         int door = Doors.FindUsable(eye, Player.Yaw, Player.Room, tuning.UseReach, tuning.UseConeCosine);
-        if (door >= 0)
+        if (door < 0)
+        {
+            return;
+        }
+
+        // A locked door, or one with no handle on this side, says so and stays shut.
+        if (Devices.MayOpen(door, Player.Room, new Vector2(Player.Position.X, Player.Position.Z), out string why))
         {
             Doors.Use(door, Events);
+        }
+        else
+        {
+            Messages.Add(why);
+            Events.Add(new SimEvent(SimEventKind.Refused, door, eye));
         }
     }
 

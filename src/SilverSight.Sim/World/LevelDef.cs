@@ -89,8 +89,18 @@ public enum DoorKind
 /// <param name="OpenSeconds">Time to open or close fully.</param>
 /// <param name="HoldSeconds">Time it stays open before closing by itself; 0 means until used again.</param>
 /// <param name="StartsOpen">Open when the level starts.</param>
+/// <param name="Locked">
+/// Locked when the level starts: Use does nothing until a card reader, a key lock or a switch linked to it
+/// unlocks it. Guards carry what they need and pass regardless.
+/// </param>
+/// <param name="OneWay">Opens for the player only from its portal's room A side: a door with no handle on the other.</param>
+/// <param name="Window">
+/// Has a vision panel at head height: you and the guards can see through it, and a bullet goes through it,
+/// while the door is shut.
+/// </param>
 public sealed record DoorDef(
-    DoorKind Kind, string Texture, float OpenSeconds = 0.7f, float HoldSeconds = 4f, bool StartsOpen = false);
+    DoorKind Kind, string Texture, float OpenSeconds = 0.7f, float HoldSeconds = 4f, bool StartsOpen = false,
+    bool Locked = false, bool OneWay = false, bool Window = false);
 
 /// <summary>An opening between two rooms along a shared stretch of edge.</summary>
 public sealed record PortalDef
@@ -127,7 +137,107 @@ public sealed record PortalDef
 /// <param name="Max">Highest corner.</param>
 /// <param name="Texture">Texture name.</param>
 /// <param name="TextureMetres">Metres per texture repeat.</param>
-public sealed record PropDef(string Id, string Room, Vector3 Min, Vector3 Max, string Texture, float TextureMetres = 1f);
+/// <param name="Glass">
+/// A pane of glass: it stops bodies, but sight passes through it, and the first bullet to strike it breaks
+/// it, after which it is gone.
+/// </param>
+public sealed record PropDef(
+    string Id, string Room, Vector3 Min, Vector3 Max, string Texture, float TextureMetres = 1f, bool Glass = false);
+
+/// <summary>A keycard's level. A higher card opens every reader a lower one does.</summary>
+public enum CardLevel
+{
+    /// <summary>No card.</summary>
+    None,
+    /// <summary>The lowest: outer doors.</summary>
+    Blue,
+    /// <summary>The middle.</summary>
+    Amber,
+    /// <summary>The highest.</summary>
+    Red,
+}
+
+/// <summary>What a thing lying about to be picked up is.</summary>
+public enum ItemKind
+{
+    /// <summary>A keycard of some level.</summary>
+    Card,
+    /// <summary>A metal key for one old lock; its id is what the lock asks for.</summary>
+    Key,
+    /// <summary>The decoder: opens any card reader, slowly, beeping as it works.</summary>
+    Decoder,
+    /// <summary>The jammer: blinds a camera for half a minute without anyone noticing.</summary>
+    Jammer,
+}
+
+/// <summary>Something to pick up by walking over it.</summary>
+/// <param name="Id">Stable name. For a metal key, the name its lock asks for.</param>
+/// <param name="Room">Id of the room it lies in.</param>
+/// <param name="Position">Where it lies.</param>
+/// <param name="Kind">What it is.</param>
+/// <param name="Card">For a keycard, its level.</param>
+public sealed record ItemDef(string Id, string Room, Vector3 Position, ItemKind Kind, CardLevel Card = CardLevel.None);
+
+/// <summary>The kinds of device: things you use, break, jam or switch (ENGINE §8).</summary>
+public enum DeviceKind
+{
+    /// <summary>Opens its door for a card of its level or higher, or for the decoder. Shot, it jams the door shut.</summary>
+    CardReader,
+    /// <summary>An old lock: opens its door for the metal key it names.</summary>
+    KeyLock,
+    /// <summary>Sweeps, watches, and raises the alarm after a short sighting. Jam it, shoot it, or cut its power.</summary>
+    Camera,
+    /// <summary>Hears with a guard's ears and sends the nearest guard to look. Cut its wire, or go quietly.</summary>
+    Microphone,
+    /// <summary>A breaker box: switches the power to whatever it is linked to.</summary>
+    BreakerBox,
+}
+
+/// <summary>A device in the level. Every device has a state, a need, a use time and links; the rest depends on its kind.</summary>
+public sealed record DeviceDef
+{
+    /// <summary>Stable name.</summary>
+    public required string Id { get; init; }
+
+    /// <summary>Id of the room it is in.</summary>
+    public required string Room { get; init; }
+
+    /// <summary>Where it is: on a wall for most kinds.</summary>
+    public required Vector3 Position { get; init; }
+
+    /// <summary>What it is.</summary>
+    public required DeviceKind Kind { get; init; }
+
+    /// <summary>For a reader, the card it asks for.</summary>
+    public CardLevel Card { get; init; }
+
+    /// <summary>For a key lock, the id of the key it asks for.</summary>
+    public string? Key { get; init; }
+
+    /// <summary>Seconds Use must be held to work it. 0 works at a touch.</summary>
+    public float UseSeconds { get; init; }
+
+    /// <summary>For a reader or lock: a point in plan on the doorway it opens. The door nearest it is the one.</summary>
+    public Vector2? Door { get; init; }
+
+    /// <summary>Ids of what it is linked to: for a breaker box, the devices and moving lights it powers.</summary>
+    public string[] Links { get; init; } = [];
+
+    /// <summary>For a camera: the middle of its sweep; 0 faces −Z, positive turns left.</summary>
+    public float YawDegrees { get; init; }
+
+    /// <summary>For a camera: full width of its sweep, and seconds there and back.</summary>
+    public float SweepDegrees { get; init; } = 80f;
+
+    /// <inheritdoc cref="SweepDegrees"/>
+    public float PeriodSeconds { get; init; } = 8f;
+
+    /// <summary>For a camera, how far it sees; for a microphone, nothing (it hears as a guard does).</summary>
+    public float RangeMetres { get; init; } = 14f;
+
+    /// <summary>For a camera: full width of what it sees, in degrees.</summary>
+    public float ConeDegrees { get; init; } = 50f;
+}
 
 /// <summary>A named point with a facing: a start point now; guard posts and the rest later.</summary>
 /// <param name="Id">Stable name, such as <c>bay.move</c>.</param>
@@ -179,8 +289,10 @@ public enum GuardKind
 /// 1 or 2 for a guard who waits out of sight and comes only when the alarm is raised, in the first or second
 /// wave; 0 for one who is on duty from the start.
 /// </param>
+/// <param name="Carries">A keycard he has on him. It falls where he does, to be picked up.</param>
 public sealed record GuardDef(
-    GuardKind Kind = GuardKind.Soldier, string[]? Route = null, bool Dummy = false, string? ChatsWith = null, int Wave = 0);
+    GuardKind Kind = GuardKind.Soldier, string[]? Route = null, bool Dummy = false, string? ChatsWith = null, int Wave = 0,
+    CardLevel Carries = CardLevel.None);
 
 /// <summary>
 /// A character in the level. Without <see cref="Guard"/> it only stands and plays its clip: a target. With
@@ -266,6 +378,12 @@ public sealed record MovingLightDef
 
     /// <summary>True for an alarm beacon: it shines only while the alarm is on.</summary>
     public bool OnAlarm { get; init; }
+
+    /// <summary>
+    /// True for a spotlight: being caught in its beam gives you away to every guard who can see you, its
+    /// lamp can be shot out, and a breaker box linked to it cuts its power.
+    /// </summary>
+    public bool Spotlight { get; init; }
 }
 
 /// <summary>What lies beyond the level's edge outdoors.</summary>
@@ -311,4 +429,10 @@ public sealed record LevelDef
 
     /// <summary>Wall buttons.</summary>
     public IReadOnlyList<ButtonDef> Buttons { get; init; } = [];
+
+    /// <summary>Devices: readers, locks, cameras, microphones, breaker boxes.</summary>
+    public IReadOnlyList<DeviceDef> Devices { get; init; } = [];
+
+    /// <summary>Things to pick up: cards, keys, the decoder, the jammer.</summary>
+    public IReadOnlyList<ItemDef> Items { get; init; } = [];
 }

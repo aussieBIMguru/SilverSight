@@ -133,7 +133,8 @@ public sealed class DynamicLights
         IReadOnlyList<MovingLight> moving = level.MovingLights;
         for (int i = 0; i < moving.Count && count < into.Length; i++)
         {
-            if (MovingLights.Reaches(moving[i], room) && MovingLights.IsLit(moving[i].Def, AlarmOn))
+            bool dark = Off is not null && i < Off.Length && Off[i];
+            if (!dark && MovingLights.Reaches(moving[i], room) && MovingLights.IsLit(moving[i].Def, AlarmOn))
             {
                 LightBeam beam = MovingLights.BeamAt(moving[i].Def, simSeconds);
                 into[count++] = new ShaderLight(
@@ -146,6 +147,9 @@ public sealed class DynamicLights
 
     /// <summary>Whether the alarm is on: alarm beacons are drawn only then. Set from the sim before each redraw.</summary>
     public bool AlarmOn { get; set; }
+
+    /// <summary>Which moving lights are dark (lamp shot out, or power cut), by index; null for none. The sim's own array.</summary>
+    public bool[]? Off { get; set; }
 
     private sealed class Flash
     {

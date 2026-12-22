@@ -14,7 +14,25 @@ public sealed class LevelState
 
         LampLit = new bool[level.Lamps.Count];
         Array.Fill(LampLit, true);
+
+        DoorLocked = new bool[level.Doors.Count];
+        for (int i = 0; i < DoorLocked.Length; i++)
+        {
+            DoorLocked[i] = level.Portals[level.Doors[i]].Def.Door!.Locked;
+        }
+
+        PropGone = new bool[level.Props.Count];
+        MovingLightOff = new bool[level.MovingLights.Count];
     }
+
+    /// <summary>Whether each door is locked: Use does nothing to a locked door.</summary>
+    public bool[] DoorLocked { get; }
+
+    /// <summary>Whether each prop has been destroyed: a broken pane of glass is gone for rays, bodies and the eye.</summary>
+    public bool[] PropGone { get; }
+
+    /// <summary>Whether each moving light is dark: its lamp shot out, or its power cut.</summary>
+    public bool[] MovingLightOff { get; }
 
     /// <summary>How far each door is open: 0 shut, 1 fully open.</summary>
     public float[] DoorOpen { get; }

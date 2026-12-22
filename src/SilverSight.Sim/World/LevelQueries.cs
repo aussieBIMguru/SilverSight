@@ -34,6 +34,27 @@ public static class DoorRules
 
     /// <summary>A door open less than this stops bodies.</summary>
     public const float BlocksBodiesBelow = 0.8f;
+
+    /// <summary>A door's vision panel: its half-width, and its bottom and top above the sill, in metres.</summary>
+    public const float WindowHalfWidth = 0.28f;
+
+    /// <inheritdoc cref="WindowHalfWidth"/>
+    public const float WindowBottom = 1.25f;
+
+    /// <inheritdoc cref="WindowHalfWidth"/>
+    public const float WindowTop = 1.85f;
+
+    /// <summary>
+    /// Whether a ray crossing a shut door goes through its vision panel: the door has one, and the ray
+    /// crosses within it.
+    /// </summary>
+    /// <param name="portal">The door's portal.</param>
+    /// <param name="fromMiddle">How far along the doorway from its middle the ray crosses, in metres.</param>
+    /// <param name="height">The height it crosses at.</param>
+    public static bool ThroughWindow(Portal portal, float fromMiddle, float height) =>
+        portal.Def.Door is { Window: true }
+        && MathF.Abs(fromMiddle) <= WindowHalfWidth
+        && height >= portal.Sill + WindowBottom && height <= portal.Sill + WindowTop;
 }
 
 public sealed partial class Level
@@ -102,8 +123,12 @@ public sealed partial class Level
     /// <param name="maxDistance">How far to look, in metres.</param>
     /// <param name="startRoom">The room <paramref name="origin"/> is in, or −1 to look it up.</param>
     /// <param name="hit">The hit, when the result is true.</param>
+    /// <param name="sight">
+    /// True for a line of sight rather than a bullet: it passes through panes of glass and through the
+    /// vision panel of a shut door. (A bullet goes through the panel too, but stops at a pane and breaks it.)
+    /// </param>
     public bool RayCast(
-        LevelState? state, Vector3 origin, Vector3 direction, float maxDistance, int startRoom, out RayHit hit)
+        LevelState? state, Vector3 origin, Vector3 direction, float maxDistance, int startRoom, out RayHit hit, bool sight = false)
     {
         hit = default;
         int roomIndex = startRoom >= 0 ? startRoom : FindRoom(origin);
@@ -141,7 +166,7 @@ public sealed partial class Level
             }
 
             float limit = MathF.Min(exit, maxDistance);
-            if (HitInside(room, origin, direction, entered, limit, out hit))
+            if (HitInside(room, state, sight, origin, direction, entered, limit, out hit))
             {
                 return true;
             }
@@ -170,7 +195,8 @@ public sealed partial class Level
                     break;
                 }
 
-                if (portal.Door >= 0 && (state is null || state.DoorOpen[portal.Door] < DoorRules.BlocksRaysBelow))
+                bool shut = portal.Door >= 0 && (state is null || state.DoorOpen[portal.Door] < DoorRules.BlocksRaysBelow);
+                if (shut && !DoorRules.ThroughWindow(portal, along - (opening.T0 + opening.T1) / 2f, point.Y))
                 {
                     hit = new RayHit(RayHitKind.Door, exit, point, normal, roomIndex, portal.Door);
                     return true;
@@ -210,7 +236,7 @@ public sealed partial class Level
             return true;
         }
 
-        return !RayCast(state, from, offset / distance, distance - RayEpsilon, fromRoom, out _);
+        return !RayCast(state, from, offset / distance, distance - RayEpsilon, fromRoom, out _, sight: true);
     }
 
     private static bool Holds(Room room, Vector3 point, float belowFloor)
@@ -222,7 +248,7 @@ public sealed partial class Level
     }
 
     /// <summary>The nearest hit on a room's floor, ceiling or props between two distances along the ray.</summary>
-    private bool HitInside(Room room, Vector3 origin, Vector3 direction, float from, float to, out RayHit hit)
+    private bool HitInside(Room room, LevelState? state, bool sight, Vector3 origin, Vector3 direction, float from, float to, out RayHit hit)
     {
         hit = default;
         float nearest = to;
@@ -258,6 +284,13 @@ public sealed partial class Level
         foreach (int propIndex in room.Props)
         {
             PropDef prop = _props[propIndex].Def;
+
+            // A broken pane is gone; a whole one doesn't stop a look, only a bullet.
+            if ((state is not null && state.PropGone[propIndex]) || (sight && prop.Glass))
+            {
+                continue;
+            }
+
             if (RayBox(origin, direction, prop.Min, prop.Max, out float t, out Vector3 normal) && t >= from - 1e-3f && t <= nearest)
             {
                 nearest = t;
