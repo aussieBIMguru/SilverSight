@@ -17,6 +17,8 @@ public enum WeaponPhase
     Reloading,
     /// <summary>Going down, to be put away or swapped.</summary>
     Lowering,
+    /// <summary>Swinging the gun as a club.</summary>
+    Striking,
 }
 
 /// <summary>Something a step of the weapon machine did that the rest of the sim or the view must hear about.</summary>
@@ -34,6 +36,10 @@ public enum WeaponSignal
     ReloadClicked,
     /// <summary>The gun in hand changed, or came out, or was put away.</summary>
     Switched,
+    /// <summary>A strike with the gun began.</summary>
+    StrikeStarted,
+    /// <summary>The strike reached the moment it connects, if anything is there.</summary>
+    StrikeLanded,
 }
 
 /// <summary>One gun being carried.</summary>
@@ -68,6 +74,12 @@ public sealed class PlayerWeapons
     /// <summary>Sustained fire stops counting as one burst after this long without a shot, in seconds.</summary>
     public const float BurstGapSeconds = 0.45f;
 
+    /// <summary>Seconds a strike with the gun takes, swing and recovery. Any gun can strike (D-81). A first guess.</summary>
+    public const float StrikeSeconds = 0.5f;
+
+    /// <summary>Seconds into a strike when it connects.</summary>
+    public const float StrikeLandsSeconds = 0.16f;
+
     private const int NoTarget = -1;
     private const int HolsterTarget = -2;
 
@@ -77,6 +89,7 @@ public sealed class PlayerWeapons
     private int _lastDrawn;
     private bool _triggerRemembered;
     private bool _clicked;
+    private bool _struck;
     private float _sinceShot = float.MaxValue;
 
     /// <summary>Starts with these guns, the first in hand and coming up.</summary>
@@ -252,6 +265,20 @@ public sealed class PlayerWeapons
 
                 return WeaponSignal.None;
 
+            case WeaponPhase.Striking:
+                if (!_struck && PhaseSeconds >= StrikeLandsSeconds)
+                {
+                    _struck = true;
+                    return WeaponSignal.StrikeLanded;
+                }
+
+                if (PhaseSeconds >= StrikeSeconds)
+                {
+                    Enter(WeaponPhase.Ready);
+                }
+
+                return WeaponSignal.None;
+
             case WeaponPhase.Firing:
                 // A press in the last moment before the gun is ready again is remembered.
                 if (firePressed && gun.ShotInterval - PhaseSeconds <= TriggerMemorySeconds)
@@ -281,6 +308,14 @@ public sealed class PlayerWeapons
         {
             Enter(WeaponPhase.Lowering);
             return WeaponSignal.None;
+        }
+
+        if ((pressed & CommandButtons.Melee) != 0)
+        {
+            // Any gun can be swung as a club. It costs no ammunition and makes almost no noise.
+            _struck = false;
+            Enter(WeaponPhase.Striking);
+            return WeaponSignal.StrikeStarted;
         }
 
         bool wantsFire = gun.Mode == FireMode.Automatic ? fireHeld : firePressed;
@@ -366,6 +401,7 @@ public sealed class PlayerWeapons
         WeaponPhase.Lowering => slot.Definition.LowerSeconds,
         WeaponPhase.Reloading => slot.Definition.ReloadSeconds,
         WeaponPhase.Firing => slot.Definition.ShotInterval,
+        WeaponPhase.Striking => StrikeSeconds,
         _ => 0f,
     };
 }

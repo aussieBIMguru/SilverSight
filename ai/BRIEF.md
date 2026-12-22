@@ -1,6 +1,6 @@
 # SilverSight: Project Brief
 
-*Version 0.9 · 22 Dec 2026 · Owner: Gavin Nicholls*
+*Version 0.10 · 22 Dec 2026 · Owner: Gavin Nicholls*
 
 ## 1. Vision
 
@@ -176,6 +176,7 @@ PolyGunner imitates flat-shaded 16-bit polygons. This game is one generation lat
 | Crouch | Left Ctrl | B |
 | Jump | Space | A |
 | Holster weapon | H | D-pad down |
+| Strike (knock out) | F, middle mouse | Right stick click |
 | Lean (while aiming) | Q / E | Left stick |
 | Run | Always on; Shift walks | Stick distance |
 | Wrist computer (pause) | Tab / Esc | Start |
@@ -197,6 +198,7 @@ All names and shapes are ours; the type in brackets says what each should *feel*
 | **Grenade** | Thrown | Very high | Bounces, short fuse |
 | **Remote charge** | Placed | Very high | Also used for sabotage objectives |
 
+- **Every gun can strike.** One button swings whatever is in hand as a club: no ammunition, almost no noise, arm's reach. A blow on someone unaware or surrendered **knocks them out**: down for the rest of the mission, alive. A blow on a guard who is fighting only hurts and staggers him. The knife stays the silent kill; the strike is the quiet way that kills nobody (D-81).
 - **Shots are instant rays** from the camera, tested against walls, props, then body parts. Grenades and charges are simulated objects.
 - **Zone damage:** head ×4, torso ×1, limbs ×0.5. Guards' hats and helmets can be shot off.
 - **Penetration:** glass and thin doors only.
@@ -261,6 +263,7 @@ Idle / Patrol ──noise──> Investigate ──nothing found──> Return
 - **Toughness:** on Secret Agent an ordinary guard takes 3 to 4 pistol shots to the body, or one to the head.
 - **Hit reactions** depend on the body part and interrupt what the guard was doing. They're a reward for accuracy, not decoration.
 - **Surrender:** possible when you aim at an unaware or wounded guard up close. They drop the weapon; some try something if you look away.
+- **Holding a guard up, then knocking him out, is the default.** Once his hands are up, walk in and strike: he is out for the mission and nobody heard a thing. You may shoot him instead, but the game should make the pacifist route the natural one: it is quieter, it costs nothing, and the results screen counts it. An unconscious guard who is found raises the alarm, as a body does.
 - Guards call for each other within a squad, not across the map.
 
 ### Alarms and cameras
@@ -319,7 +322,7 @@ Objectives are data: a condition over sim events, plus text and the difficulties
 
 The numbers, and how we check them, are in [`CAMPAIGN.md`](CAMPAIGN.md).
 
-**After the mission:** time, accuracy, head/body/limb split, kills, hostages saved, alarms raised. Beating the target time unlocks a cheat option (big heads, paintball decals, unlimited ammo).
+**After the mission:** time, accuracy, head/body/limb split, kills and knock-outs counted apart, hostages saved, alarms raised. A mission finished with no kills is marked as such. Beating the target time unlocks a cheat option (big heads, paintball decals, unlimited ammo).
 
 ## 11. HUD and screens
 

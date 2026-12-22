@@ -106,6 +106,35 @@ Guards and their reactions, pickups dropped by guards, knife, shotgun, grenades,
 - **Design change, done at once (D-74).** The first dials were ten separate tilted blocks along a curve. Each is now one continuous curved band with thin slices cut through it, making ten segments that drain from the top; a darker rim gives the band an edge. The arrangement is the classic one; the colours (amber health turning red when low, blue armour) and the drawing are ours.
 - Looked at in the demo picture at both picture sizes. A test checks it is one band several pixels thick, that neighbouring segments never touch, and that segment 0 is at the bottom.
 
+**22 Dec 2026, Gavin's play-test of R4.** His words, then what was done.
+
+| # | Gavin said | Kind | What happened |
+|---|---|---|---|
+| 1 | "guns felt great" | None | Kept: rates, spread, reload, the gun on screen. |
+| 2 | "except for sniper when zoomed, it feels locked to a grid when moving the mouse down the sights" | Bug | Found and fixed, below. |
+| 3 | "the guns are a bit too pew pew, maybe need a bit more oomph" | Tuning (sound) | Gun recipes rebuilt, below. **Still not heard by Claude**: judge again. |
+| 4 | "can we also have a melee attack for all weapons, its also the default knock out option as well when you hold up a guard if its not already in there (you can shoot a guard as well in that case, but ideally people take pacifist route)" | Design change | The strike and the knock-out are built now. Holding a guard up needs guards, so that half is written into the brief and waits for M4. |
+
+**2, the scope (D-82).** Cause, found before changing anything: look was not slowed with the zoom. One count of the mouse turns the view 0.0022 radians; at the Longacre's 20° zoom a low-res pixel is 0.00145 radians and at 9° it is 0.00065, so each count moved the picture 1.5 or 3.4 pixels: a grid. On top of that, the scope was feeding look into the free crosshair it doesn't show, so the view only began to turn once that hidden crosshair reached the edge of its area.
+- Look is now scaled by how much less the zoomed view takes in (`PlayerAim.LookScale`: 0.30 at 20°, 0.14 at 9°), for every gun while aiming, mouse and stick alike. One count is now under half a pixel at both zooms.
+- A scoped gun has no free crosshair: all look turns the view. The view's between-step prediction uses the same function (`PlayerAim.ApplyLook`), so sim and picture agree.
+- New test `ThroughTheScope_LookTurnsTheViewItself_Smoothly_NotInJumps`, at both zooms: the first count turns the view, none goes into a hidden crosshair, and it moves less than one pixel. Written with the fix rather than seen to fail first; the numbers above are the old behaviour worked out by hand.
+- **Side effect to judge:** aiming the other three guns is also a little slower now (about 0.75× at their zoom), which should make the crosshair steadier. If it feels sluggish, that is `LookScale`.
+
+**3, the sound (D-83).** A new test showed what "pew" was: every unsilenced gun had a tone that fell two octaves in a twentieth of a second (sweeps of 0.25 to 0.3), which is the sound of a zap. The low end was already there by measure, so the fix is the shape, not just more bass.
+- Each thump now starts low and barely falls: Wren 210 Hz falling to 63 → 98 falling to 59; Kolt-Varga 160 → 82; Longacre 120 → 62. Each gun gained a layer of low filtered noise (the boom). The rifle lost its square-wave ring. All three are driven harder into the soft clip (volume 0.95–1.0 → 1.6–1.7) and have longer, louder tails (Wren 0.35 s → 0.5; rifle 0.3 → 0.4; Longacre 0.9 → 1.2). The silenced pistol got a lower thud and stays dry.
+- Tests: no pitched layer of a gun may fall more than an octave; a share of each shot must be low end; the four still keep their order of brightness.
+- If they still lack weight after a listen, say so rather than stacking tweaks: the next step would be a different kind of body (two detuned low tones, or a shaped noise burst), not more of the same.
+
+**4, the strike (D-81).**
+- **F**, the middle mouse button, or a click of the right stick. Any gun is swung as a club: 0.5 s, landing at 0.16 s, no ammunition, no gunshot noise. The gun can't fire during it.
+- Someone on their feet within 1.5 m and about 40° of straight ahead, with nothing between, is **knocked out**: down for good, alive, health untouched. A knocked-out figure can still be shot. A strike at a wall thumps it; at nothing, it swishes.
+- On screen the gun thrusts forward and tips up so the butt leads. Two new sounds (22 now).
+- For now every figure counts as unaware, so every blow knocks out. Written into BRIEF §6 and §8 for M4: a blow knocks out a guard who is unaware or has surrendered, and only hurts one who is fighting; holding a guard up and knocking him out is the default, quiet way; shooting him is allowed.
+- **Not seen:** the swing in motion. Ten tests cover it.
+
+481 tests pass.
+
 ## Play-test sheet
 
 ### Opening each bay
@@ -124,7 +153,7 @@ Add `--hud-demo` to see every part of the HUD at once. `dotnet run --project src
 
 ### Controls
 
-Mouse look · WASD · Shift walk · Ctrl crouch · Space jump · E use · **left mouse fire · right mouse hold to aim · R reload · wheel or 1 to 4 change gun · H holster**. While aiming with the Longacre the wheel changes zoom. F10 breaks the nearest lamp, F8 is the free camera, Esc quits.
+Mouse look · WASD · Shift walk · Ctrl crouch · Space jump · E use · **left mouse fire · right mouse hold to aim · R reload · wheel or 1 to 4 change gun · H holster · F or middle mouse strike**. While aiming with the Longacre the wheel changes zoom. F10 breaks the nearest lamp, F8 is the free camera, Esc quits.
 
 ### The ten things most worth judging
 
@@ -144,6 +173,13 @@ Every number is a first guess. Change it, run again, say what's wrong.
 | 10 | **Sound in the place.** Shoot a far wall, then a near one to your left. Shut a door on a noise. | Impacts come from where they land; a shut door dulls and quietens | `ImpactMetres`, `DoorMetres`, `WidestPan`; `PortalLossMetres`, `ShutDoorLossMetres`; muffle cutoff | `Game/Audio/SoundDirector.cs`; `Sim/World/SoundPaths.cs`; `Engine/Audio/Synth.cs` (`Muffle`) |
 
 Also worth a glance: movement while aiming (40% speed), and whether the red hit marks are the right size.
+
+Added after the first play-test:
+
+| # | Judge | Should feel like | Setting | Where |
+|---|---|---|---|---|
+| 11 | **The strike.** Walk up behind the 3 m guard and press F. Try it from too far, and against a wall. | A quick, solid blow; he drops; you have to be close | `StrikeSeconds`, `StrikeLandsSeconds`; `MeleeReach`, `MeleeConeCosine`; the swing: `StrikeThrust`, `StrikeTip` | `Sim/Weapons/PlayerWeapons.cs`; `Sim/GameSim.cs`; `WeaponViewTuning` |
+| 12 | **The scope again, and aiming the others.** | The scoped view glides; the crosshair on the other guns is steady, not sluggish | `LookScale` (how much zoom slows look) | `Sim/Player/PlayerAim.cs` |
 
 ### What Claude could not check
 

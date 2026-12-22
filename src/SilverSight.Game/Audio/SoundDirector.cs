@@ -100,8 +100,16 @@ public sealed class SoundDirector : IDisposable
                     Placed(sim, Sounds.LampBreak, simEvent.Position, SmallSoundMetres);
                     break;
 
-                case SimEventKind.FigureDown:
+                case SimEventKind.FigureDown or SimEventKind.FigureKnockedOut:
                     Placed(sim, Sounds.BodyFall, simEvent.Position, SmallSoundMetres);
+                    break;
+
+                case SimEventKind.MeleeSwing:
+                    _player.Play(Sounds.MeleeSwing, 0.8f);
+                    break;
+
+                case SimEventKind.MeleeHit:
+                    _player.Play(Sounds.MeleeThud);
                     break;
 
                 case SimEventKind.PlayerHurt:

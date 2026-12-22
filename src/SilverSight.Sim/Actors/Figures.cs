@@ -35,8 +35,14 @@ public sealed class FigureState
     /// <summary>How far a loose hat has tumbled, in radians.</summary>
     public float HatTumble { get; internal set; }
 
-    /// <summary>True once health has run out.</summary>
-    public bool IsDown => Health <= 0f;
+    /// <summary>True once knocked out by a strike: down for good, but alive.</summary>
+    public bool KnockedOut { get; internal set; }
+
+    /// <summary>True while it has any health left; a knocked-out figure is still alive.</summary>
+    public bool IsAlive => Health > 0f;
+
+    /// <summary>True once it is on the floor, whether dead or knocked out.</summary>
+    public bool IsDown => Health <= 0f || KnockedOut;
 
     /// <summary>Sim time at which it went down.</summary>
     public double DownAtSeconds { get; internal set; }
@@ -70,6 +76,9 @@ public sealed class Figures
 
     /// <summary>Speed a hat leaves the head at, along the shot and upwards, in metres per second.</summary>
     public const float HatKnockSpeed = 3.2f;
+
+    /// <summary>Height above a figure's feet where a blow lands, in metres.</summary>
+    public const float StrikeHeight = 1.55f;
 
     private const float Gravity = 12f;
     private const float HatRestHeight = 0.04f;
@@ -185,6 +194,7 @@ public sealed class Figures
             state.Marks[state.NextMark++ % FigureState.MaxMarks] = mark;
         }
 
+        // A knocked-out figure can still be shot; it is already down, so it doesn't go down again.
         bool wasUp = !state.IsDown;
         float dealt = damage * HitZones.DamageScale(zone);
         state.Health = MathF.Max(0f, state.Health - dealt);
@@ -197,6 +207,59 @@ public sealed class Figures
 
         return new FigureHit(figure, zone, dealt, wentDown);
     }
+
+    /// <summary>
+    /// The nearest figure still on its feet that a strike from a point could reach: within reach, and within
+    /// a cone about the way the striker faces. −1 if none.
+    /// </summary>
+    /// <param name="from">Where the striker's eye is.</param>
+    /// <param name="yaw">Which way the striker faces.</param>
+    /// <param name="reach">How far a strike reaches, in metres, measured across the floor.</param>
+    /// <param name="coneCosine">How far off the centre line the figure may be, as a cosine.</param>
+    public int FindInReach(Vector3 from, float yaw, float reach, float coneCosine)
+    {
+        Vector2 forward = new(-MathF.Sin(yaw), -MathF.Cos(yaw));
+        int nearest = -1;
+        float best = reach;
+        for (int i = 0; i < _states.Length; i++)
+        {
+            Vector3 position = _level.Figures[i].Def.Position;
+            Vector2 to = new(position.X - from.X, position.Z - from.Z);
+            float distance = to.Length();
+
+            // A step up or down still counts; a figure on the floor above or below doesn't.
+            bool sameFloor = MathF.Abs(position.Y + StrikeHeight - from.Y) < 1.2f;
+            bool ahead = distance < 0.2f || Vector2.Dot(to / distance, forward) >= coneCosine;
+            if (!_states[i].IsDown && sameFloor && ahead && distance < best)
+            {
+                best = distance;
+                nearest = i;
+            }
+        }
+
+        return nearest;
+    }
+
+    /// <summary>
+    /// Knocks a figure out with a blow: it goes down and stays down, alive. Returns false if it was already
+    /// down.
+    /// </summary>
+    public bool KnockOut(int figure, double seconds, List<SimEvent>? events)
+    {
+        FigureState state = _states[figure];
+        if (state.IsDown)
+        {
+            return false;
+        }
+
+        state.KnockedOut = true;
+        state.DownAtSeconds = seconds;
+        events?.Add(new SimEvent(SimEventKind.FigureKnockedOut, figure, StrikePoint(figure)));
+        return true;
+    }
+
+    /// <summary>Where a blow lands on a standing figure: about the side of the head.</summary>
+    public Vector3 StrikePoint(int figure) => _level.Figures[figure].Def.Position + Vector3.UnitY * StrikeHeight;
 
     /// <summary>Advances loose hats one step: they fly, fall and come to rest on the floor.</summary>
     public void Step(float stepSeconds)

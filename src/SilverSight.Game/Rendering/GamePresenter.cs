@@ -138,10 +138,11 @@ public sealed class GamePresenter : IDisposable
     public CameraPose PlayerCamera(GameSim sim, float alpha, float pendingYaw, float pendingPitch, out N.Vector2 crosshair)
     {
         crosshair = N.Vector2.Zero;
-        if (sim.Aim.Aiming)
+        if (sim.Aim.Aiming && sim.Weapons.Current is WeaponSlot slot)
         {
-            (crosshair, pendingYaw, pendingPitch) = PlayerAim.MoveCrosshair(
-                sim.Aim.Offset, pendingYaw, pendingPitch, sim.Aim.FieldOfViewDegrees, sim.Aim.Tuning);
+            (crosshair, pendingYaw, pendingPitch) = PlayerAim.ApplyLook(
+                sim.Aim.Offset, pendingYaw, pendingPitch, sim.Aim.FieldOfViewDegrees, sim.Aim.Tuning,
+                PlayerAim.HasFreeCrosshair(slot.Definition));
         }
 
         CameraPose camera = CameraView.FromPlayer(sim.Level, sim.Player, alpha, pendingYaw, pendingPitch);

@@ -56,17 +56,62 @@ public sealed class AimAndVitalsTests
         Run(sim, Aim, 0.3f);
         float yawBefore = sim.Player.Yaw;
 
+        // Look is slowed to suit the zoom, so the crosshair crosses the screen at the pace the view would turn.
+        float scale = PlayerAim.LookScale(sim.Aim.FieldOfViewDegrees, sim.Aim.Tuning);
+        Assert.InRange(scale, 0.7f, 0.85f);
+
         // A small look to the right: the crosshair moves, the view doesn't.
         sim.Step(Aim with { LookYaw = -0.05f, LookPitch = 0.02f }, Step);
-        Assert.Equal(0.05f, sim.Aim.Offset.X, 4);
-        Assert.Equal(0.02f, sim.Aim.Offset.Y, 4);
+        Assert.Equal(0.05f * scale, sim.Aim.Offset.X, 4);
+        Assert.Equal(0.02f * scale, sim.Aim.Offset.Y, 4);
         Assert.Equal(yawBefore, sim.Player.Yaw);
 
         // A big one: the crosshair stops at the edge of its area and the rest turns the view.
         sim.Step(Aim with { LookYaw = -1f }, Step);
         float limit = MathF.Tan(sim.Aim.FieldOfViewDegrees * MathF.PI / 360f) * sim.Aim.Tuning.Aspect * sim.Aim.Tuning.FreeArea;
         Assert.Equal(limit, sim.Aim.Offset.X, 4);
-        Assert.Equal(yawBefore - (1.05f - limit), sim.Player.Yaw, 3);
+        Assert.Equal(yawBefore - (1.05f * scale - limit), sim.Player.Yaw, 3);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ThroughTheScope_LookTurnsTheViewItself_Smoothly_NotInJumps(bool secondZoom)
+    {
+        // Play-test, R4: the scope "feels locked to a grid". One count of the mouse moved the scoped picture
+        // 1.5 low-res pixels at the first zoom and 3.4 at the second, and look went into a crosshair the
+        // scope doesn't show before it turned the view.
+        GameSim sim = InRoom(Arsenal.Longacre);
+        Run(sim, Aim, 0.4f);
+        if (secondZoom)
+        {
+            sim.Step(Aim with { Buttons = CommandButtons.Aim | CommandButtons.NextWeapon }, Step);
+            Run(sim, Aim, 0.4f);
+        }
+
+        float mouseCount = SilverSight.Game.Input.LookTuning.Default.MouseRadiansPerCount;
+        float yawBefore = sim.Player.Yaw, pitchBefore = sim.Player.Pitch;
+        sim.Step(Aim with { LookYaw = -mouseCount, LookPitch = -mouseCount }, Step);
+
+        // All of it turned the view, at once, and none went into a hidden crosshair.
+        float turned = yawBefore - sim.Player.Yaw;
+        Assert.True(turned > 0f, "the very first count should turn the view");
+        Assert.Equal(turned, pitchBefore - sim.Player.Pitch, 5);
+        Assert.Equal(Vector2.Zero, sim.Aim.Offset);
+
+        // And by less than one low-res pixel of the 240-line picture, so the view glides.
+        float radiansPerPixel = sim.Aim.FieldOfViewDegrees * MathF.PI / 180f / 240f;
+        Assert.InRange(turned / radiansPerPixel, 0.05f, 1f);
+    }
+
+    [Fact]
+    public void LookIsSlowedInProportionToTheZoom()
+    {
+        AimTuning tuning = AimTuning.Default;
+
+        Assert.Equal(1f, PlayerAim.LookScale(tuning.HipFieldOfViewDegrees, tuning), 4);
+        Assert.InRange(PlayerAim.LookScale(20f, tuning), 0.29f, 0.32f);
+        Assert.InRange(PlayerAim.LookScale(9f, tuning), 0.13f, 0.14f);
     }
 
     [Fact]
@@ -79,9 +124,10 @@ public sealed class AimAndVitalsTests
 
         sim.Step(Aim with { Buttons = CommandButtons.Aim | CommandButtons.Fire }, Step);
 
-        // Facing north from x = 5, z = 8 with the crosshair a tenth to the right: the far wall is hit 0.8 m right of centre.
+        // Facing north from x = 5, z = 8, the wall is 8 m off: the shot lands 8 m times the crosshair's offset to the right.
         SimEvent hit = Assert.Single(sim.Events, e => e.Kind == SimEventKind.BulletHit);
-        Assert.Equal(5.8f, hit.Position.X, 2);
+        Assert.True(sim.Aim.Offset.X > 0.05f);
+        Assert.Equal(5f + 8f * sim.Aim.Offset.X, hit.Position.X, 2);
         Assert.Equal(sim.Player.Eye.Y, hit.Position.Y, 2);
     }
 

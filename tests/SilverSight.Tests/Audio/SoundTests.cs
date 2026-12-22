@@ -108,6 +108,35 @@ public sealed class SoundTests
         static int Peak(short[] sound) => sound.Max(s => Math.Abs((int)s));
     }
 
+    [Theory]
+    [InlineData("wren9", 0.4)]
+    [InlineData("kolt_varga_74", 0.4)]
+    [InlineData("longacre", 0.5)]
+    public void AnUnsilencedGun_HasWeight_NotJustACrack(string id, double leastLowShare)
+    {
+        // Play-test, R4: "a bit too pew pew, maybe need a bit more oomph". Oomph is low end: here, how much
+        // of the shot's first 0.15 s is left when everything above about 250 Hz is filtered off.
+        short[] shot = Render(Sounds.GunShot(id))[..(Synth.DefaultSampleRate * 15 / 100)];
+        double lowShare = Level(Synth.Muffle(shot, cutoffHz: 250f)) / Level(shot);
+
+        Assert.True(lowShare >= leastLowShare, $"{id}: only {lowShare:0.00} of the shot is low end");
+    }
+
+    [Theory]
+    [InlineData("wren9")]
+    [InlineData("kolt_varga_74")]
+    [InlineData("longacre")]
+    public void AGunshot_DoesNotSwoopDownInPitch_LikeAZap(string id)
+    {
+        // A tone that falls a long way fast is what makes a "pew". No pitched layer of a gun may fall by
+        // more than an octave.
+        SfxPreset preset = Sounds.All.Single(p => p.Name == Sounds.GunShot(id));
+
+        Assert.All(
+            preset.Voices.Where(voice => voice.Wave != Waveform.Noise),
+            voice => Assert.InRange(voice.Sweep, 0.5f, 1.2f));
+    }
+
     [Fact]
     public void Impacts_SoundDifferentBySurface()
     {

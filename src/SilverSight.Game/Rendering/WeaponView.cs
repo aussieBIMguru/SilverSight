@@ -53,6 +53,21 @@ public sealed record WeaponViewTuning
     /// <summary>How far towards the middle of the view the gun moves when aiming, 0 to 1.</summary>
     public float AimCentre { get; init; } = 0.45f;
 
+    /// <summary>How far forward a strike thrusts the gun, in metres.</summary>
+    public float StrikeThrust { get; init; } = 0.17f;
+
+    /// <summary>How far a strike carries the gun across towards the middle of the view.</summary>
+    public float StrikeAcross { get; init; } = 0.07f;
+
+    /// <summary>How far a strike lifts the gun.</summary>
+    public float StrikeLift { get; init; } = 0.06f;
+
+    /// <summary>How far a strike tips the muzzle up, in radians, so the butt leads.</summary>
+    public float StrikeTip { get; init; } = 0.95f;
+
+    /// <summary>How far a strike turns the gun inwards, in radians.</summary>
+    public float StrikeTurn { get; init; } = 0.5f;
+
     /// <summary>Seconds the flash at the muzzle shows.</summary>
     public float FlashSeconds { get; init; } = 0.05f;
 
@@ -190,6 +205,15 @@ public sealed class WeaponView : IDisposable
         float pitch = _swayPitch + MathF.Atan(crosshair.Y) * 0.9f
             + MathHelper.ToRadians(definition.KickDegrees * _tuning.KickRise) * _kick
             - (1f - up) * 0.9f;
+        if (weapons.Phase == WeaponPhase.Striking)
+        {
+            // A strike: the gun is thrust forward and across, tipped up so the butt leads.
+            float swing = StrikeAmount(weapons.PhaseProgress, PlayerWeapons.StrikeLandsSeconds / PlayerWeapons.StrikeSeconds);
+            place += new Vector3(-_tuning.StrikeAcross, _tuning.StrikeLift, -_tuning.StrikeThrust) * swing;
+            pitch += _tuning.StrikeTip * swing;
+            yaw += _tuning.StrikeTurn * swing;
+        }
+
         Matrix placed = Matrix.CreateRotationX(pitch) * Matrix.CreateRotationY(yaw) * Matrix.CreateTranslation(place);
 
         // Its own projection and a clean depth buffer: the gun is in view space, in front of everything.
@@ -251,6 +275,19 @@ public sealed class WeaponView : IDisposable
         }
 
         _flash.Dispose();
+    }
+
+    /// <summary>
+    /// How far through its swing a strike is, 0 (at rest) to 1 (fully out): it snaps out to land, then comes
+    /// back more slowly.
+    /// </summary>
+    /// <param name="progress">How far through the whole strike, 0 to 1.</param>
+    /// <param name="landsAt">The share of the strike at which it connects.</param>
+    public static float StrikeAmount(float progress, float landsAt)
+    {
+        float amount = progress <= landsAt ? progress / landsAt : 1f - (progress - landsAt) / (1f - landsAt);
+        amount = Math.Clamp(amount, 0f, 1f);
+        return amount * amount * (3f - 2f * amount);
     }
 
     /// <summary>

@@ -49,47 +49,61 @@ public static class Sounds
     /// <summary>A body going down.</summary>
     public const string BodyFall = "body_fall";
 
+    /// <summary>A gun swung as a club.</summary>
+    public const string MeleeSwing = "melee_swing";
+
+    /// <summary>A strike landing: a dull, heavy knock.</summary>
+    public const string MeleeThud = "melee_thud";
+
     /// <summary>Every preset.</summary>
     public static IReadOnlyList<SfxPreset> All { get; } =
     [
-        // Wren 9: a sharp, small crack. Bright click, short body, a quick tail.
+        // Guns were reworked after the first play-test ("a bit too pew pew, need more oomph"). What made the
+        // pew was a tone falling two octaves in a twentieth of a second. Now each thump starts low and barely
+        // falls, a layer of low filtered noise gives the boom, and the whole shot is driven harder into the
+        // soft clip so it lands as one heavy hit.
+
+        // Wren 9: a sharp crack with a punch under it. Bright click, short body, a quick tail.
         new SfxPreset(GunShot("wren9"),
         [
             new SynthVoice { Wave = Waveform.Noise, Frequency = 9000f, Volume = 1f, Attack = 0.0005f, Decay = 0.006f, Sustain = 0f, Hold = 0f, Release = 0f },
-            new SynthVoice { Wave = Waveform.Noise, Frequency = 4600f, Volume = 0.9f, Decay = 0.045f, Sustain = 0.15f, Hold = 0.01f, Release = 0.05f, Lowpass = 2600f },
-            new SynthVoice { Wave = Waveform.Sine, Frequency = 210f, Sweep = 0.3f, Volume = 0.8f, Decay = 0.05f, Sustain = 0.2f, Hold = 0f, Release = 0.04f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 4600f, Volume = 1f, Decay = 0.05f, Sustain = 0.15f, Hold = 0.01f, Release = 0.06f, Lowpass = 2600f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 98f, Sweep = 0.6f, Volume = 1f, Decay = 0.08f, Sustain = 0.1f, Hold = 0f, Release = 0.05f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 700f, Volume = 0.8f, Attack = 0.001f, Decay = 0.08f, Sustain = 0.1f, Hold = 0f, Release = 0.06f, Lowpass = 320f },
         ])
-        { TailSeconds = 0.35f, TailAmount = 0.4f, Volume = 0.95f },
+        { TailSeconds = 0.5f, TailAmount = 0.5f, Volume = 1.6f },
 
         // Halden S: a soft, dry thup with the slide's clack after it. No tail: that is the point of it.
         new SfxPreset(GunShot("halden_s"),
         [
             new SynthVoice { Wave = Waveform.Noise, Frequency = 1800f, Volume = 0.55f, Attack = 0.003f, Decay = 0.03f, Sustain = 0.1f, Hold = 0f, Release = 0.03f, Lowpass = 650f },
-            new SynthVoice { Wave = Waveform.Sine, Frequency = 150f, Sweep = 0.5f, Volume = 0.4f, Decay = 0.03f, Sustain = 0f, Hold = 0f, Release = 0.01f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 95f, Sweep = 0.7f, Volume = 0.6f, Decay = 0.045f, Sustain = 0f, Hold = 0f, Release = 0.02f },
             new SynthVoice { Wave = Waveform.Noise, Frequency = 3000f, Volume = 0.14f, Delay = 0.035f, Attack = 0.0005f, Decay = 0.008f, Sustain = 0f, Hold = 0f, Release = 0f, Lowpass = 1800f },
         ])
-        { Volume = 0.6f },
+        { Volume = 0.75f },
 
-        // Kolt-Varga 74: a hard, clattering bark with a metallic ring, made to be heard in bursts.
+        // Kolt-Varga 74: a hard, heavy bark, made to be heard in bursts: a bright crack on top of a thump.
         new SfxPreset(GunShot("kolt_varga_74"),
         [
             new SynthVoice { Wave = Waveform.Noise, Frequency = 10000f, Volume = 1f, Attack = 0.0005f, Decay = 0.008f, Sustain = 0f, Hold = 0f, Release = 0f },
-            new SynthVoice { Wave = Waveform.Noise, Frequency = 9000f, Volume = 1f, Decay = 0.04f, Sustain = 0.2f, Hold = 0.015f, Release = 0.05f, Lowpass = 6500f },
-            new SynthVoice { Wave = Waveform.Sine, Frequency = 160f, Sweep = 0.28f, Volume = 0.55f, Decay = 0.06f, Sustain = 0.15f, Hold = 0f, Release = 0.04f },
-            new SynthVoice { Wave = Waveform.Square, Frequency = 880f, Sweep = 0.85f, Duty = 0.3f, Volume = 0.16f, Decay = 0.03f, Sustain = 0f, Hold = 0f, Release = 0.02f, Lowpass = 2500f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 9000f, Volume = 0.9f, Decay = 0.035f, Sustain = 0.2f, Hold = 0.01f, Release = 0.04f, Lowpass = 6500f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 2400f, Volume = 0.9f, Decay = 0.04f, Sustain = 0.2f, Hold = 0.01f, Release = 0.04f, Lowpass = 1400f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 82f, Sweep = 0.6f, Volume = 1f, Decay = 0.06f, Sustain = 0.1f, Hold = 0f, Release = 0.035f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 600f, Volume = 0.8f, Attack = 0.001f, Decay = 0.05f, Sustain = 0.1f, Hold = 0f, Release = 0.035f, Lowpass = 300f },
         ])
-        { TailSeconds = 0.3f, TailAmount = 0.35f, Volume = 1f },
+        { TailSeconds = 0.4f, TailAmount = 0.4f, Volume = 1.6f },
 
         // Longacre: a deep boom that rolls away, then the bolt worked by hand.
         new SfxPreset(GunShot("longacre"),
         [
             new SynthVoice { Wave = Waveform.Noise, Frequency = 8000f, Volume = 1f, Attack = 0.0005f, Decay = 0.01f, Sustain = 0f, Hold = 0f, Release = 0f },
             new SynthVoice { Wave = Waveform.Noise, Frequency = 2600f, Volume = 1f, Decay = 0.1f, Sustain = 0.25f, Hold = 0.03f, Release = 0.12f, Lowpass = 2000f },
-            new SynthVoice { Wave = Waveform.Sine, Frequency = 120f, Sweep = 0.25f, Volume = 1f, Decay = 0.14f, Sustain = 0.2f, Hold = 0f, Release = 0.08f },
-            new SynthVoice { Wave = Waveform.Noise, Frequency = 6000f, Volume = 0.3f, Delay = 0.42f, Attack = 0.0005f, Decay = 0.012f, Sustain = 0f, Hold = 0f, Release = 0f, Lowpass = 4500f },
-            new SynthVoice { Wave = Waveform.Noise, Frequency = 5000f, Volume = 0.34f, Delay = 0.62f, Attack = 0.0005f, Decay = 0.016f, Sustain = 0f, Hold = 0f, Release = 0f, Lowpass = 3800f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 62f, Sweep = 0.6f, Volume = 1f, Decay = 0.2f, Sustain = 0.2f, Hold = 0f, Release = 0.14f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 500f, Volume = 1f, Attack = 0.001f, Decay = 0.18f, Sustain = 0.2f, Hold = 0f, Release = 0.16f, Lowpass = 260f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 6000f, Volume = 0.3f, Delay = 0.5f, Attack = 0.0005f, Decay = 0.012f, Sustain = 0f, Hold = 0f, Release = 0f, Lowpass = 4500f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 5000f, Volume = 0.34f, Delay = 0.7f, Attack = 0.0005f, Decay = 0.016f, Sustain = 0f, Hold = 0f, Release = 0f, Lowpass = 3800f },
         ])
-        { TailSeconds = 0.9f, TailAmount = 0.5f, Volume = 1f },
+        { TailSeconds = 1.2f, TailAmount = 0.6f, Volume = 1.7f },
 
         new SfxPreset(DryFire,
         [
@@ -200,6 +214,21 @@ public static class Sounds
             new SynthVoice { Wave = Waveform.Noise, Frequency = 1600f, Volume = 0.3f, Attack = 0.002f, Decay = 0.03f, Sustain = 0f, Hold = 0f, Release = 0.02f, Lowpass = 800f },
         ])
         { Volume = 0.5f },
+
+        // A strike: a short rush of air, then a blunt knock with no ring to it.
+        new SfxPreset(MeleeSwing,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 2600f, Sweep = 1.8f, Volume = 0.5f, Attack = 0.05f, Decay = 0.07f, Sustain = 0f, Hold = 0f, Release = 0.03f, Lowpass = 1300f },
+        ])
+        { Volume = 0.5f },
+
+        new SfxPreset(MeleeThud,
+        [
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 105f, Sweep = 0.7f, Volume = 1f, Decay = 0.06f, Sustain = 0f, Hold = 0f, Release = 0.03f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1700f, Volume = 0.6f, Attack = 0.001f, Decay = 0.035f, Sustain = 0f, Hold = 0f, Release = 0.02f, Lowpass = 800f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 5000f, Volume = 0.25f, Attack = 0.0005f, Decay = 0.008f, Sustain = 0f, Hold = 0f, Release = 0f, Lowpass = 3000f },
+        ])
+        { Volume = 1.1f },
 
         new SfxPreset(BodyFall,
         [

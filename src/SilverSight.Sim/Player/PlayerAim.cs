@@ -101,14 +101,46 @@ public sealed class PlayerAim
             SecondZoom = !SecondZoom;
         }
 
-        (Vector2 offset, float yaw, float pitch) = MoveCrosshair(Offset, command.LookYaw, command.LookPitch, FieldOfViewDegrees, _tuning);
+        (Vector2 offset, float yaw, float pitch) = ApplyLook(
+            Offset, command.LookYaw, command.LookPitch, FieldOfViewDegrees, _tuning, HasFreeCrosshair(gun!));
         Offset = offset;
         return command with { LookYaw = yaw, LookPitch = pitch, Buttons = command.Buttons & ~wheel };
     }
 
     /// <summary>
-    /// Moves a crosshair by a look input and says how much of the input is left over to turn the view. Used
-    /// by the sim each step and by the view between steps, so the crosshair follows the mouse at once.
+    /// Whether a gun's crosshair floats free of the view's centre when aimed. A scoped gun's doesn't: the
+    /// scope is the view, so look turns the view itself.
+    /// </summary>
+    public static bool HasFreeCrosshair(WeaponDefinition gun) => gun.SecondAimFieldOfViewDegrees <= 0f;
+
+    /// <summary>
+    /// How much slower look is at a field of view than from the hip: the ratio of what the two views take in.
+    /// Zoomed in, the same hand movement then moves the picture the same distance on screen, instead of
+    /// jumping several pixels for every count of the mouse.
+    /// </summary>
+    public static float LookScale(float fieldOfViewDegrees, AimTuning tuning) =>
+        MathF.Tan(fieldOfViewDegrees * MathF.PI / 360f) / MathF.Tan(tuning.HipFieldOfViewDegrees * MathF.PI / 360f);
+
+    /// <summary>
+    /// Turns a look input into crosshair movement and view turn while aiming. Look is first slowed to suit the
+    /// zoom. Then, with a free crosshair, it moves the crosshair and only what pushes past its area turns
+    /// the view; without one (a scope) all of it turns the view. Used by the sim each step and by the view
+    /// between steps, so what is seen follows the mouse at once and agrees with the sim.
+    /// </summary>
+    public static (Vector2 Offset, float Yaw, float Pitch) ApplyLook(
+        Vector2 offset, float lookYaw, float lookPitch, float fieldOfViewDegrees, AimTuning tuning, bool freeCrosshair)
+    {
+        float scale = LookScale(fieldOfViewDegrees, tuning);
+        lookYaw *= scale;
+        lookPitch *= scale;
+        return freeCrosshair
+            ? MoveCrosshair(offset, lookYaw, lookPitch, fieldOfViewDegrees, tuning)
+            : (Vector2.Zero, lookYaw, lookPitch);
+    }
+
+    /// <summary>
+    /// Moves a crosshair by a look input and says how much of the input is left over to turn the view.
+    /// Callers go through <see cref="ApplyLook"/>, which slows look for the zoom first.
     /// </summary>
     /// <param name="offset">Where the crosshair is, as tangents.</param>
     /// <param name="lookYaw">Radians of turn asked for; positive is left.</param>

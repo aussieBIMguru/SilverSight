@@ -152,6 +152,12 @@ public sealed class GameSim
             case WeaponSignal.Switched:
                 Events.Add(new SimEvent(SimEventKind.WeaponSwitched, -1, Player.Eye, Detail: Weapons.CurrentIndex));
                 break;
+            case WeaponSignal.StrikeStarted:
+                Events.Add(new SimEvent(SimEventKind.MeleeSwing, -1, Player.Eye));
+                break;
+            case WeaponSignal.StrikeLanded:
+                LandStrike();
+                break;
         }
 
         if (usePressed)
@@ -216,6 +222,44 @@ public sealed class GameSim
         if (lamp >= 0)
         {
             BreakLamp(lamp);
+        }
+    }
+
+    /// <summary>How far a strike with a gun reaches, in metres across the floor. A first guess.</summary>
+    public const float MeleeReach = 1.5f;
+
+    /// <summary>How far off the view's centre line someone can be and still be struck, as a cosine (about 40°).</summary>
+    public const float MeleeConeCosine = 0.77f;
+
+    /// <summary>
+    /// The moment a strike connects. Someone on their feet within reach and ahead, with nothing between, is
+    /// knocked out: down for good, but alive (D-81). Otherwise the gun thumps whatever is in front, or
+    /// swings through air.
+    /// </summary>
+    /// <remarks>
+    /// For now every figure counts as unaware, so every blow knocks out. When guards arrive (M4) the same
+    /// blow will knock out only one who is unaware or has surrendered, and merely hurt one who is fighting.
+    /// </remarks>
+    private void LandStrike()
+    {
+        Vector3 eye = Player.Eye;
+        int eyeRoom = Level.FindRoom(eye, Player.Room);
+        int figure = Figures.FindInReach(eye, Player.Yaw, MeleeReach, MeleeConeCosine);
+        if (figure >= 0)
+        {
+            Vector3 point = Figures.StrikePoint(figure);
+            if (Level.HasLineOfSight(State, eye, point, eyeRoom) && Figures.KnockOut(figure, Seconds, Events))
+            {
+                Events.Add(new SimEvent(SimEventKind.MeleeHit, figure, point, Detail: (int)SurfaceKind.Flesh));
+                return;
+            }
+        }
+
+        Vector3 forward = Spectator.Forward(Player.Yaw, Player.Pitch);
+        if (Level.RayCast(State, eye, forward, MeleeReach, eyeRoom, out RayHit hit))
+        {
+            SurfaceKind surface = Surfaces.FromTexture(Level.TextureAt(hit));
+            Events.Add(new SimEvent(SimEventKind.MeleeHit, -1, hit.Point, Direction: hit.Normal, Detail: (int)surface));
         }
     }
 

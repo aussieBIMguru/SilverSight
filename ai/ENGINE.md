@@ -184,6 +184,8 @@ A normal guard has 100 health, so a pistol needs four body shots or one to the h
 - **A shot** is one ray from the eye through the crosshair, tilted by a random point inside the spread cone from the sim's own seeded generator. It is cast against the world and against every figure near its line; the nearest hit wins.
 - **Hit zones** are the bones' blocks, placed by the pose that draws them: head ×4, torso and pelvis ×1, limbs ×0.5. The hat is a zone of its own that takes no damage and comes off.
 - **Precision aim:** hold to zoom and slow to 40% speed. Look moves a crosshair over the middle 62% of the screen; pushing past that turns the view. The view applies look the sim hasn't taken in yet to the crosshair, so it never lags. The wheel changes zoom on a gun with two.
+- **Look is slowed by the zoom** (D-82), by the ratio of what the two views take in. Without that, one count of the mouse moves a scoped picture several low-res pixels and aiming feels locked to a grid. A scoped gun has no free crosshair: look turns the view.
+- **The strike** (D-81) is one more state of the same machine: any gun, 0.5 s, connecting at 0.16 s. It knocks out whoever is within 1.5 m and roughly ahead with nothing between: down for good, alive. From M4 that applies to a guard who is unaware or has surrendered; one who is fighting is only hurt.
 - **Kick is only seen.** A shot knocks the gun back and tips the camera up for a moment, but the sim's aim doesn't move: where you point is where the next shot goes, widened by spread. Real recoil can be added to the sim later if the guns feel too tame.
 - **Noise** is a distance in metres. Each shot of a burst is 10% louder than the last, up to the gun's limit. How well it is heard somewhere is worked out along the least-lossy route through portals: 1.5 m lost at each opening, 16 m at a shut door.
 - **A bullet that lands on a lamp's fitting breaks it.**
@@ -211,6 +213,7 @@ A normal guard has 100 health, so a pistol needs four body shots or one to the h
 - **Made in code.** The synth is PolyGunner's: layered oscillators with envelopes. Added: a room tail (four damped echoes), which is what makes a gunshot sound like it happened in a place; and a muffled copy of every sound.
 - Rendered once at start-up at 22,050 Hz. The low rate is part of the period sound.
 - **The sim never plays a sound.** It raises events; `SoundDirector` plays the player's own gun straight and places the rest: volume by the route through the rooms, pan by the opening it came through, the muffled copy if that route passed a shut door.
+- **No falling tones in a gunshot** (D-83). A pitched layer that drops fast is a zap, and the first set sounded "pew pew" for exactly that reason. Weight comes from a low thump that holds its pitch, a layer of low filtered noise, and driving the mix into the soft clip.
 - A gun is a click, a body and a tail. The four are built to differ: the rifle brightest, the pocket pistol next, the silenced pistol dull and dry with no tail, the sniper rifle deepest and longest with the bolt after it.
 - **Checked by numbers, not by ear.** Tests measure length, level and brightness, and that the guns keep that order. Whether they sound good is Gavin's to judge; `--dump-sounds` writes them as WAV files.
 

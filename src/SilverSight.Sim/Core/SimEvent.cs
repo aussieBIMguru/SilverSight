@@ -47,6 +47,15 @@ public enum SimEventKind
     HatShotOff,
     /// <summary>A figure went down. Subject is the figure index.</summary>
     FigureDown,
+    /// <summary>The player swung the gun as a club.</summary>
+    MeleeSwing,
+    /// <summary>
+    /// A strike connected. Position is where, Detail the surface kind, Subject the figure struck (or −1 for
+    /// a wall or prop).
+    /// </summary>
+    MeleeHit,
+    /// <summary>A figure was knocked out, alive. Subject is the figure index.</summary>
+    FigureKnockedOut,
 }
 
 /// <summary>One event.</summary>

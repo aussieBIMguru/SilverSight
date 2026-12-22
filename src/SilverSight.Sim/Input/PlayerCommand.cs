@@ -36,6 +36,8 @@ public enum CommandButtons
     LeanRight = 1 << 12,
     /// <summary>Wrist computer (pause).</summary>
     Pause = 1 << 13,
+    /// <summary>Strike with the gun in hand: a knock-out blow up close.</summary>
+    Melee = 1 << 14,
 }
 
 /// <summary>

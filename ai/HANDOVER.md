@@ -5,9 +5,9 @@
 ## Now
 
 - **KICKOFF Stage C is finished**: R4 (weapons and HUD) is built. **Stopped there on purpose: no guards.** Nothing is in progress.
-- **Waiting for Gavin's play-test of R4.** The sheet is in [R4](rounds/R4_WEAPONS.md) under "Play-test sheet": how to open each bay and the ten things to judge, each with its setting and file.
-- **Next:** feedback through `ai/workflows/PLAYTEST.md`. After that, R5 is milestone M4 (enemies). KICKOFF has no stage for it; follow `ROUND_START.md`. `ai/KICKOFF.md` can be deleted once R4 is closed.
-- **State:** builds with 0 warnings, 458 tests pass, smoke run green.
+- **R4 was play-tested by Gavin on 22 Dec 2026.** Guns "felt great". Three things came back and are done (R4, under Feedback): the scope felt locked to a grid (look is now slowed by the zoom); the guns sounded "too pew pew" (recipes rebuilt); and he asked for a melee strike that knocks out, on every gun (built). **He hasn't yet tried any of the three fixes**, nor the reshaped guards from R3.
+- **Next:** a second look at those, through `ai/workflows/PLAYTEST.md`. Then R5 is milestone M4 (enemies), which is where holding a guard up comes in (D-81). KICKOFF has no stage for it; follow `ROUND_START.md`. `ai/KICKOFF.md` can be deleted once R4 is closed.
+- **State:** builds with 0 warnings, 481 tests pass, smoke run green.
 - **Tooling:** `git` isn't on PATH; use GitHub Desktop's copy (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`). Shaders build through the `dotnet-mgcb` local tool, restored by the build. Don't add `2>&1` to `dotnet` commands in PowerShell 5.1: it turns stderr lines into errors.
 
 ## Rounds
@@ -17,17 +17,17 @@
 | R1 Skeleton | M0 | Built; never played on its own (R2 replaced its scene) |
 | R2 Rooms and movement | M1 | Played once; fixes done |
 | R3 Lighting and graphics | M2 | Played once; fixes done. Gavin hasn't yet seen the reshaped guards |
-| R4 Weapons and HUD | M3 | Built; play-test |
+| R4 Weapons and HUD | M3 | Played once; fixes done, to be tried again |
 
 ## Working
 
 - **World (sim):** convex rooms joined by portals; doorways are small rooms; rooms stack. Find-room, ray cast, portal flood, light at a point, how far a sound carries through portals and doors.
 - **Player (sim):** run, walk, crouch, jump, steps, ramps, ladders; precision aim with a free crosshair and zoom; health and armour.
-- **Guns (sim):** the core four on one state machine: raise, fire, reload at the click, switch, holster; spread; noise. A shot is a ray; the nearest of wall, prop, door or body part wins.
-- **Figures (sim):** posed characters with hit zones on their parts. Zone damage, red marks, hats shot off, a "down" pose at 0 health. Not guards: no reactions, movement or senses.
+- **Guns (sim):** the core four on one state machine: raise, fire, reload at the click, switch, holster, strike; spread; noise. A shot is a ray; the nearest of wall, prop, door or body part wins. Look slows with the zoom.
+- **Figures (sim):** posed characters with hit zones on their parts. Zone damage, red marks, hats shot off, a "down" pose at 0 health or when knocked out by a strike. Not guards: no reactions, movement or senses.
 - **Drawing:** the level through its portals with baked and live light; figures; the gun and hands; bullet marks by surface; tracers; muzzle flash.
 - **HUD:** its own low-res picture every frame: ammo, crosshair when aiming, two dials (continuous sliced arcs) when hit, one message line, hit direction, scope.
-- **Sound:** 20 synthesised effects, placed by position and muffled through shut doors.
+- **Sound:** 22 synthesised effects, placed by position and muffled through shut doors.
 - **Textures:** 53 PNGs from `tools/SilverSight.TextureGen`; a file in `assets/textures/custom` wins.
 - **The rig:** block, pump room, drill hall, deck and helipad, lamp store, firing range. Bays: `move`, `deck`, `light`, `range`, `hud`.
 
@@ -39,8 +39,8 @@ Copy the PNG from `assets/textures/generated` to `assets/textures/custom` with t
 
 Smoke runs send no key presses, so anything that needs input or time is proven by tests and by stills set up from the command line.
 
-- **Sound: nothing has been heard.** Tests measure length, level and brightness; a smoke run builds and plays every sound at zero volume without error. `--dump-sounds` writes WAV files.
-- Firing by hand; the reload dip; sway and bob; a tracer; the dials sweeping in; the crosshair following the mouse; mouse feel while zoomed.
+- **Sound: Claude has heard nothing.** Gavin has heard the first set (guns "too pew pew") but not the rebuilt one. Tests measure length, level, brightness, low end, and that no gun has a falling tone. `--dump-sounds` writes WAV files.
+- Firing by hand; the reload dip; the strike's swing; sway and bob; a tracer; the dials sweeping in; the crosshair following the mouse; the scope gliding after its fix.
 - Walking, jumping, climbing; doors moving; the searchlight sweeping; the walk clip; a hat in flight (one still caught it in the air).
 - The debug keys when pressed; the free camera in flight; gamepad; the scene at 20 or 30 Hz in motion; F5 from Visual Studio.
 
@@ -120,7 +120,7 @@ After `dotnet run --project src/SilverSight --`:
 
 ## Controls and debug keys
 
-- Mouse look, WASD, Shift walk, Left Ctrl crouch, Space jump, E use. Left mouse fire, right mouse aim (hold), R reload, wheel or 1 to 4 change gun, H holster.
+- Mouse look, WASD, Shift walk, Left Ctrl crouch, Space jump, E use. Left mouse fire, right mouse aim (hold), R reload, wheel or 1 to 4 change gun, H holster, F or middle mouse strike.
 - F1 picture size · F2 scene rate · F3 filter · F4 fog · F5 dither · F6 wireframe · F7 hide overlay · F8 free camera · F9 room and portal lines · F10 break the nearest lamp · F11 flash · F12 screenshot. Esc quits.
 
 ## Commands
