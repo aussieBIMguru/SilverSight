@@ -90,6 +90,27 @@ Weapons and real muzzle flashes, hit zones, animation driven by behaviour, decal
 
 ## Feedback
 
+**22 Dec 2026, Gavin's play-test of R2 and R3.** His words, then what was done.
+
+| # | Gavin said | Kind | What happened |
+|---|---|---|---|
+| 1 | "run speed feels about right for now, maybe ever so slightly slow" | Tuning | `PlayerTuning.RunSpeed` 5.5 → 5.8 m/s. One small step; say if it wants more. |
+| 2 | (the jump onto the 0.6 m boxes) "worked as intended" | None | Kept. |
+| 3 | (stairs and both ends of the ladder) "feels right" | None | Kept. |
+| 4 | (door timing) "feels about right, eventually will want some doors w visiaon panels and glass in game" | New idea | Timing kept. Doors with vision panels, and glass, are in the backlog; glass that blends was already due with R4. |
+| 5 | (how dark the dark room is; the searchlight) "rooms gneerally bright-ish but its a daytime level ig uess" | None for now | Nothing changed. Noted in the backlog: a night or dusk setting for the rig would show the lighting off far better. |
+| 6 | "the people are slightly derpy, very blocky/minecrafty, ideally need slightly more sculpted heads, bodies, hats sometimes you can shoot off heads etc." | Design change | Done now, see below. Shooting a hat off needs R4's bullets; the hat is now its own part so it can be. |
+
+**Point 6, what changed (D-72):**
+- Each part is now tapered and has its corners cut: eight sides, not four. Torsos narrow to the waist, limbs to their joints, heads to the jaw. `Bone` carries the taper; `Game/Rendering/PartShapes.cs` makes the shape, which always stays inside the bone's block (tested), so R4's hit zones are unaffected.
+- The face and the uniform wrap the front and its two cut corners instead of sitting on one flat side. The head has a small nose, so it has a profile.
+- **The cap is its own part** (`BodyPart.Hat`, jointed to the head) with a crown, a badge and a peak. An outfit with no hat (`guard_bare`) shows hair. One guard in the bright room is bare-headed.
+- Textures: the face no longer has a cap painted on (it has a fringe and forehead); `hair_dark` and `hair_brown` cover the head; `cap_olive` and `cap_grey` are now cap fronts. 39 textures.
+- A figure is about 456 triangles, inside the brief's 300 to 500.
+- The run-speed change shifted the timing of two bot tests that checked height the instant the bot arrived, mid-hop; they now wait for it to land.
+- **Pictures looked at:** officer and bare-headed guard in the bright room, the guard walking in the hall, a head in profile. Clearly less boxy; still built of flat-sided parts, which is the period look. Seen as stills only.
+- 311 tests pass.
+
 ## Result
 
 **Built, waiting for Gavin's play-test.** The rig is drawn with 37 original PNG textures that Gavin can repaint (`assets/textures/custom` wins and is never written by the tool). Lamps cast shadows, spill through open doorways and can be broken; a searchlight sweeps the deck and a beacon turns in the lamp store; a flash lights a room for a moment; and six posed guards stand in bright, dark and coloured light.

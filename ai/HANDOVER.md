@@ -5,9 +5,9 @@
 ## Now
 
 - **KICKOFF Stage B is finished**: the ENGINE review, R2 and R3 are built. Nothing is in progress.
-- **Waiting for Gavin's play-test:** [R1 Skeleton](rounds/R1_SKELETON.md), [R2 Rooms and movement](rounds/R2_ROOMS.md), [R3 Lighting and graphics](rounds/R3_LIGHT.md).
-- **Next:** Gavin plays and gives feedback (follow `ai/workflows/PLAYTEST.md`), or says "follow Stage C" for R4: weapons and HUD.
-- **State:** builds with 0 warnings, 302 tests pass, smoke run green.
+- **Play-tested by Gavin on 22 Dec 2026** (R2 and R3; notes and fixes in [R3](rounds/R3_LIGHT.md) under Feedback). Movement, jump, stairs, ladder and doors were right; run speed went up a touch; the guards were reshaped. He hasn't yet seen the reshaped guards.
+- **Next:** "follow Stage C" for R4: weapons and HUD. More feedback goes through `ai/workflows/PLAYTEST.md`.
+- **State:** builds with 0 warnings, 311 tests pass, smoke run green.
 - **Tooling:** `git` isn't on PATH; use GitHub Desktop's copy (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`). Shaders build through the `dotnet-mgcb` local tool, restored by the build. Don't add `2>&1` to `dotnet` commands in PowerShell 5.1: it turns stderr lines into errors.
 - **Found on the way:** the stock `.gitignore` ignored every `Debug/` folder, so R1's `Game/Debug` sources had never been committed. Fixed; they are in now.
 
@@ -16,8 +16,8 @@
 | Round | Milestone | Status |
 |---|---|---|
 | R1 Skeleton | M0 | Built; play-test |
-| R2 Rooms and movement | M1 | Built; play-test |
-| R3 Lighting and graphics | M2 | Built; play-test |
+| R2 Rooms and movement | M1 | Played once; fixes done |
+| R3 Lighting and graphics | M2 | Played once; fixes done, guards to be looked at again |
 
 ## Working
 
@@ -25,9 +25,9 @@
 - **Player (sim):** run, walk, crouch, small jump, wall sliding, steps, ramps, ladders, standing on props; low openings need a crouch. Every number is in `PlayerTuning`.
 - **Doors (sim):** slide, swing and lift; open on Use, hold, close unless someone is in the way.
 - **Light (sim):** one "light at this point" function with shadow rays; lamps break; searchlights and beacons move on the sim clock.
-- **Bodies (sim):** a 15-part skeleton, named poses, blending, clips.
+- **Bodies (sim):** a 16-part skeleton (the hat is its own part), each part a block with a tapered, eight-sided shape inside it; named poses, blending, clips.
 - **Drawing:** room meshes built on one world grid with baked light; only rooms seen through portals are drawn, each with its own fog; sky dome with clouds, and sea; doors; posed figures with faces and uniforms; up to 4 live lights per room in the shader.
-- **Textures:** 37 PNGs from `tools/SilverSight.TextureGen`, loaded at startup; a file in `assets/textures/custom` replaces the one of the same name in `generated`.
+- **Textures:** 39 PNGs from `tools/SilverSight.TextureGen`, loaded at startup; a file in `assets/textures/custom` replaces the one of the same name in `generated`.
 - **Picture:** 426×240 or 320×240, three-point filter with mipmaps, cut-outs, per-pixel fog, 15-bit dither, soft scale-up. Fixed 60 Hz sim; scene at 60, 30 or 20 Hz.
 - **The rig:** corridor, storeroom, control room, mess, stairwell, pump room (under the mess), drill hall, main deck with a helipad, and the lamp store. Bays: `move`, `deck`, `light`.
 
@@ -56,7 +56,8 @@ All first guesses.
 
 | Setting | Where | Look for |
 |---|---|---|
-| Run 5.5, walk 2.2, crouch 1.8 m/s; ground acceleration | `Sim/Player/PlayerTuning.cs` | Brisk, crisp starts and stops, no ice |
+| Run 5.8 (was 5.5; Gavin found it a touch slow), walk 2.2, crouch 1.8 m/s; ground acceleration | `Sim/Player/PlayerTuning.cs` | Brisk, crisp starts and stops, no ice |
+| How sculpted the guards are: taper per part, corner cut, nose, cap | `Sim/Bodies/Skeleton.cs`, `Game/Rendering/PartShapes.cs`, `FigureView.cs` | People, not stacks of boxes |
 | Jump height 0.62 m, gravity 18, air control | same | A quick hop that clears the 0.6 m boxes in the `move` bay, not a float |
 | Step height 0.4 m; step smoothing | same | Stairs feel like a ramp, no judder |
 | Ladder speed, reach, jump-off | same | Easy to get on and off at both ends |
@@ -87,7 +88,7 @@ src/SilverSight.Engine/   Input/InputDevices
                           MipChain, LineBatch, CodeTexture, PixelFont, SceneRefreshClock
                           Content/Content.mgcb + Shaders/World.fx
 src/SilverSight.Game/     Input/InputBindings, CommandReader, LookTuning
-                          Rendering/LevelView, RoomMeshBuilder, DoorView, FigureView, SkyView, DynamicLights,
+                          Rendering/LevelView, RoomMeshBuilder, DoorView, FigureView, PartShapes, SkyView, DynamicLights,
                           CameraView, Conversions
                           Art/TextureFiles (finds and loads PNGs), TextureSet
                           Debug/DebugToggles, DebugOverlay, LevelOverlay, FrameStats

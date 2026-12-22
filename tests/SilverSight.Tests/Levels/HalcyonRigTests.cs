@@ -164,6 +164,7 @@ public sealed class HalcyonRigTests
         Go(bot, -12.9f, 4.4f, "move.hall");
         Assert.Equal(0.3f, sim.Player.Position.Y, 3);
         Assert.True(bot.WalkTo(-11.7f, 4.4f, hop: true));
+        Settle(sim);
         Assert.Equal(0.6f, sim.Player.Position.Y, 3);
         Go(bot, -10.5f, 4.4f, "move.hall");
         Assert.Equal(1f, sim.Player.Position.Y, 3);
@@ -196,7 +197,17 @@ public sealed class HalcyonRigTests
         Assert.True(bot.WalkTo(19.6f, 7f, hop: true));
         Assert.True(bot.WalkTo(19.6f, 5.8f, hop: true));
         Assert.True(bot.WalkTo(17.8f, 5.8f, hop: true));
+        Settle(sim);
         Assert.Equal(2.4f, sim.Player.Position.Y, 3);
+    }
+
+    /// <summary>Stands still for a moment, so a hop that was in the air when the bot arrived has landed.</summary>
+    private static void Settle(GameSim sim)
+    {
+        for (int i = 0; i < 45; i++)
+        {
+            sim.Step(PlayerCommand.Idle, WalkerBot.Step);
+        }
     }
 
     private static void Go(WalkerBot bot, float x, float z, string expectedRoom, CommandButtons hold = CommandButtons.None)

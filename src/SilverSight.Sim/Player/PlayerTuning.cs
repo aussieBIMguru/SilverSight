@@ -22,7 +22,7 @@ public sealed record PlayerTuning
     public float CrouchRate { get; init; } = 5f;
 
     /// <summary>Running speed in metres per second: the default pace.</summary>
-    public float RunSpeed { get; init; } = 5.5f;
+    public float RunSpeed { get; init; } = 5.8f;
 
     /// <summary>Speed with Walk held.</summary>
     public float WalkSpeed { get; init; } = 2.2f;

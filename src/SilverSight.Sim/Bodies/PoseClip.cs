@@ -140,21 +140,25 @@ public static class Poses
 /// <summary>What a character wears, as texture names. The view picks the textures up by these.</summary>
 /// <param name="Name">The name levels refer to it by.</param>
 /// <param name="Face">Front of the head.</param>
-/// <param name="Head">Sides, back and top of the head.</param>
+/// <param name="Head">Hair: the sides, back and top of the head.</param>
+/// <param name="Hat">Front of the cap, with its badge; null for a bare head. The rest of the cap is cloth.</param>
 /// <param name="Chest">Front of the torso.</param>
 /// <param name="Cloth">Sleeves, trousers and back.</param>
-/// <param name="Skin">Hands.</param>
+/// <param name="Skin">Hands and nose.</param>
 /// <param name="Boot">Feet.</param>
-public sealed record Outfit(string Name, string Face, string Head, string Chest, string Cloth, string Skin, string Boot)
+public sealed record Outfit(string Name, string Face, string Head, string? Hat, string Chest, string Cloth, string Skin, string Boot)
 {
-    /// <summary>A guard in olive fatigues.</summary>
-    public static Outfit Guard { get; } = new("guard", "face_guard_a", "cap_olive", "uniform_olive", "cloth_olive", "skin", "boot");
+    /// <summary>A guard in olive fatigues and a cap.</summary>
+    public static Outfit Guard { get; } = new("guard", "face_guard_a", "hair_dark", "cap_olive", "uniform_olive", "cloth_olive", "skin", "boot");
 
-    /// <summary>An officer in grey.</summary>
-    public static Outfit Officer { get; } = new("officer", "face_guard_b", "cap_grey", "uniform_grey", "cloth_grey", "skin", "boot");
+    /// <summary>An officer in grey and a cap.</summary>
+    public static Outfit Officer { get; } = new("officer", "face_guard_b", "hair_brown", "cap_grey", "uniform_grey", "cloth_grey", "skin", "boot");
+
+    /// <summary>A guard who has lost his cap.</summary>
+    public static Outfit BareHeaded { get; } = Guard with { Name = "guard_bare", Hat = null };
 
     /// <summary>Every outfit.</summary>
-    public static IReadOnlyList<Outfit> All { get; } = [Guard, Officer];
+    public static IReadOnlyList<Outfit> All { get; } = [Guard, Officer, BareHeaded];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>
     public static Outfit Find(string name) =>

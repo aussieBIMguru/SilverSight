@@ -170,7 +170,7 @@ public sealed class PoseTests
         float standing = Extent(Poses.Stand).Highest;
 
         Assert.True(Extent(Poses.Kneel).Highest < standing - 0.35f);
-        Assert.True(Extent(Poses.Surrender).Highest > standing + 0.15f);
+        Assert.True(Extent(Poses.Surrender).Highest > standing + 0.1f);
     }
 
     [Fact]

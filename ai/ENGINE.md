@@ -124,9 +124,10 @@ Baked vertex light can't move, and re-baking 60 times a second is out of the que
 
 ### Characters
 
-- A character is 15 rigid blocks on a skeleton: pelvis, torso, head, and three parts to each limb. The skeleton, the poses and the blending between them are in the sim (`Bodies`), so hit zones will sit exactly where the body is drawn.
+- A character is 16 rigid parts on a skeleton: pelvis, torso, head, three parts to each limb, and a hat. The skeleton, the poses and the blending between them are in the sim (`Bodies`), so hit zones will sit exactly where the body is drawn.
+- Each part has a block (for hit zones) and a drawn shape inside it: tapered towards one end, with its corners cut to give eight sides. That is what stops a figure looking like a stack of boxes (D-72). The hat is its own part so it can be shot off.
 - A pose is a turn for each joint plus a hip offset. A clip is a few poses at set times, sampled as a pure function of sim time.
-- Each block is drawn on its own with the world shader. The head's front carries a face texture and the chest a uniform; the rest is cloth, skin and boot.
+- Each part is drawn on its own with the world shader. A face wraps the front of the head and a uniform the front of the chest; the rest is hair, cloth, skin and boot.
 - Light: one colour and one direction from the sim's light function at the chest, eased as it changes. The shader shades each face by how squarely it meets that direction, so a figure has a lit side. Moving lights and flashes fall on figures like anything else.
 
 ### Textures

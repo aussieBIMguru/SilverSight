@@ -22,8 +22,21 @@ public sealed class FigureView : IDisposable
     /// <summary>Height above the feet at which a figure's light is sampled: about the chest.</summary>
     public const float ChestHeight = 1.25f;
 
-    /// <summary>Metres per repeat of plain cloth on limbs.</summary>
+    /// <summary>Metres per repeat of plain cloth on hands, feet and small boxes.</summary>
     private const float ClothMetres = 0.3f;
+
+    // The nose: a small block on the face, placed to sit under the painted one (head space, metres).
+    private const float NoseHalfWidth = 0.017f;
+    private const float NoseBottom = 0.1f;
+    private const float NoseTop = 0.155f;
+    private const float NoseLength = 0.022f;
+
+    /// <summary>How far out from the head's middle the face is at nose height, as a share of the block's depth.</summary>
+    private const float NoseAtDepth = 0.84f;
+
+    // A cap's peak: how far it sticks out in front of the crown, and how thick it is.
+    private const float PeakLength = 0.075f;
+    private const float PeakThickness = 0.018f;
 
     private readonly Dictionary<string, List<(BodyPart Part, Texture2D Texture, Mesh Mesh)>> _outfits = new(StringComparer.OrdinalIgnoreCase);
     private readonly N.Matrix4x4[] _parts = new N.Matrix4x4[Skeleton.PartCount];
@@ -135,27 +148,45 @@ public sealed class FigureView : IDisposable
             switch (bone.Part)
             {
                 case BodyPart.Head:
-                    // The face fills the front; the cap texture's bands (cap, hair, neck) wrap the sides and
-                    // back, its top rows cover the crown and its bottom rows the underside.
-                    parts.Add((bone.Part, outfit.Face, new MeshBuilder().AddBoxFace(min, max, BoxSide.Front, Vector2.Zero, Vector2.One)));
-                    parts.Add((bone.Part, outfit.Head, new MeshBuilder()
-                        .AddBoxFace(min, max, BoxSide.Back, Vector2.Zero, Vector2.One)
-                        .AddBoxFace(min, max, BoxSide.Left, Vector2.Zero, Vector2.One)
-                        .AddBoxFace(min, max, BoxSide.Right, Vector2.Zero, Vector2.One)
-                        .AddBoxFace(min, max, BoxSide.Top, new Vector2(0f, 0.02f), new Vector2(1f, 0.18f))
-                        .AddBoxFace(min, max, BoxSide.Bottom, new Vector2(0f, 0.8f), new Vector2(1f, 0.98f))));
+                {
+                    // The face wraps the front and its cut corners; hair covers the rest. A small nose
+                    // stands out from the face, so the head has a profile.
+                    MeshBuilder face = new(), hair = new();
+                    PartShapes.Add(bone, face, hair);
+                    parts.Add((bone.Part, outfit.Face, face));
+                    parts.Add((bone.Part, outfit.Head, hair));
+                    parts.Add((bone.Part, outfit.Skin, new MeshBuilder().AddBox(
+                        new Vector3(-NoseHalfWidth, NoseBottom, min.Z * NoseAtDepth - NoseLength),
+                        new Vector3(NoseHalfWidth, NoseTop, min.Z * NoseAtDepth), Color.White, ClothMetres)));
                     break;
+                }
 
                 case BodyPart.Torso:
-                    parts.Add((bone.Part, outfit.Chest, new MeshBuilder().AddBoxFace(min, max, BoxSide.Front, Vector2.Zero, Vector2.One)));
-                    MeshBuilder rest = new();
-                    foreach (BoxSide side in new[] { BoxSide.Back, BoxSide.Left, BoxSide.Right, BoxSide.Top, BoxSide.Bottom })
+                {
+                    MeshBuilder chest = new(), back = new();
+                    PartShapes.Add(bone, chest, back);
+                    parts.Add((bone.Part, outfit.Chest, chest));
+                    parts.Add((bone.Part, outfit.Cloth, back));
+                    break;
+                }
+
+                case BodyPart.Hat:
+                {
+                    if (outfit.Hat is null)
                     {
-                        rest.AddBoxFace(min, max, side, Vector2.Zero, Vector2.One);
+                        break;
                     }
 
-                    parts.Add((bone.Part, outfit.Cloth, rest));
+                    // The crown, with the badge on its front, and a peak sticking forward from its brim.
+                    MeshBuilder badge = new(), crown = new();
+                    PartShapes.Add(bone, badge, crown);
+                    crown.AddBox(
+                        new Vector3(min.X * 0.8f, 0f, min.Z - PeakLength), new Vector3(max.X * 0.8f, PeakThickness, min.Z + 0.02f),
+                        Color.White, ClothMetres);
+                    parts.Add((bone.Part, outfit.Hat, badge));
+                    parts.Add((bone.Part, outfit.Cloth, crown));
                     break;
+                }
 
                 case BodyPart.HandLeft or BodyPart.HandRight:
                     parts.Add((bone.Part, outfit.Skin, new MeshBuilder().AddBox(min, max, Color.White, ClothMetres)));
@@ -166,8 +197,12 @@ public sealed class FigureView : IDisposable
                     break;
 
                 default:
-                    parts.Add((bone.Part, outfit.Cloth, new MeshBuilder().AddBox(min, max, Color.White, ClothMetres)));
+                {
+                    MeshBuilder cloth = new();
+                    PartShapes.Add(bone, cloth, cloth);
+                    parts.Add((bone.Part, outfit.Cloth, cloth));
                     break;
+                }
             }
         }
 

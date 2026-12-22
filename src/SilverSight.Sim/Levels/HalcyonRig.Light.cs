@@ -78,7 +78,7 @@ public static partial class HalcyonRig
 
         // Posed figures, one in each kind of light. They only stand and play a clip until guards arrive (M4).
         b.Figure("light.guard.hall", hall, new Vector3(10.6f, 0f, 7.3f), -90f, "walk", "guard");
-        b.Figure("light.guard.bright", bright, new Vector3(13.2f, 0f, 9.4f), 150f, "idle", "guard");
+        b.Figure("light.guard.bright", bright, new Vector3(13.2f, 0f, 9.4f), 150f, "idle", "guard_bare");
         b.Figure("light.officer.bright", bright, new Vector3(11.6f, 0f, 11.2f), -120f, "surrender", "officer");
         b.Figure("light.guard.dark", dark, new Vector3(9.9f, 0f, 9.3f), -20f, "aim", "guard");
         b.Figure("light.guard.red", coloured, new Vector3(6.6f, 0f, 9.4f), 20f, "kneel", "guard");

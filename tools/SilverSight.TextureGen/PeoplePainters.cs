@@ -10,17 +10,26 @@ internal static class PeoplePainters
     private static readonly Rgba Tan = C(0xC8946C);
     private static readonly Rgba Pale = C(0xD8AC8C);
 
-    /// <summary>A lean guard with dark brows, under an olive cap.</summary>
-    public static Canvas FaceGuardA() => Face(Tan, Olive, C(0x2E2218), moustache: false, stubble: true, wideJaw: false);
+    private static readonly Rgba DarkHair = C(0x2E2218);
+    private static readonly Rgba BrownHair = C(0x6A4A2A);
 
-    /// <summary>A heavier guard with a moustache, under a grey cap.</summary>
-    public static Canvas FaceGuardB() => Face(Pale, Grey, C(0x6A4A2A), moustache: true, stubble: false, wideJaw: true);
+    /// <summary>A lean guard with dark hair and brows, and stubble.</summary>
+    public static Canvas FaceGuardA() => Face(Tan, DarkHair, moustache: false, stubble: true, wideJaw: false);
 
-    /// <summary>The sides and back of a head in an olive cap: cap, hair, neck.</summary>
-    public static Canvas CapOlive() => HeadSide(Tan, Olive, C(0x2E2218));
+    /// <summary>A heavier guard with brown hair and a moustache.</summary>
+    public static Canvas FaceGuardB() => Face(Pale, BrownHair, moustache: true, stubble: false, wideJaw: true);
 
-    /// <summary>The sides and back of a head in a grey cap.</summary>
-    public static Canvas CapGrey() => HeadSide(Pale, Grey, C(0x6A4A2A));
+    /// <summary>The sides, back and top of a dark-haired head: cropped hair down to a bare neck.</summary>
+    public static Canvas HairDark() => HeadSide(Tan, DarkHair);
+
+    /// <summary>The same for a brown-haired head.</summary>
+    public static Canvas HairBrown() => HeadSide(Pale, BrownHair);
+
+    /// <summary>The front of an olive cap.</summary>
+    public static Canvas CapOlive() => CapFront(Olive, 48);
+
+    /// <summary>The front of a grey cap.</summary>
+    public static Canvas CapGrey() => CapFront(Grey, 49);
 
     /// <summary>The front of an olive field jacket.</summary>
     public static Canvas UniformOlive() => Uniform(Olive, C(0x2C2A24), C(0xB8A050), tie: false);
@@ -54,7 +63,7 @@ internal static class PeoplePainters
     /// A face, 32 pixels square, seen from the front: the cap's band and peak across the top, then brows,
     /// eyes, nose, mouth and chin, shaded as if lit from above.
     /// </summary>
-    private static Canvas Face(Rgba skin, Rgba cap, Rgba hair, bool moustache, bool stubble, bool wideJaw)
+    private static Canvas Face(Rgba skin, Rgba hair, bool moustache, bool stubble, bool wideJaw)
     {
         const int size = 32;
         Rgba shade = skin.Scaled(0.78f), deep = skin.Scaled(0.58f), lit = skin.Scaled(1.12f);
@@ -74,12 +83,16 @@ internal static class PeoplePainters
             return y > 12 && fromSide < jaw + 2 ? shade : colour;
         });
 
-        // Cap: crown, band and a peak that throws a shadow on the brow.
-        canvas.Rect(0, 0, size, 7, cap).Rect(0, 0, size, 1, cap.Scaled(1.25f));
-        canvas.Rect(0, 7, size, 2, cap.Scaled(0.62f));
-        canvas.Rect(13, 2, 6, 4, cap.Scaled(1.5f)).Rect(15, 3, 2, 2, C(0xC8B048));
-        canvas.Rect(2, 9, size - 4, 2, cap.Scaled(0.45f));
-        canvas.Rect(2, 11, size - 4, 2, shade);
+        // Hair: a cropped fringe with an uneven edge, coming down at the temples, and a lit forehead under
+        // it. A cap, when worn, is its own part and covers the top third of this.
+        for (int x = 0; x < size; x++)
+        {
+            int fromSide = Math.Min(x, size - 1 - x);
+            int fringe = 5 + (fromSide < 4 ? 6 - fromSide : 0) + (int)(Noise.Hash(x, 0, 60) * 2f);
+            canvas.Rect(x, 0, 1, fringe, hair.Scaled(0.9f + 0.3f * Noise.Hash(x, 1, 61)));
+        }
+
+        canvas.Rect(9, 9, 14, 2, lit);
 
         // Brows and eyes.
         canvas.Rect(7, 14, 7, wideJaw ? 1 : 2, hair).Rect(18, 14, 7, wideJaw ? 1 : 2, hair);
@@ -105,30 +118,35 @@ internal static class PeoplePainters
                 y >= 22 && (x + y) % 2 == 0 && colour == skin ? skin.Mixed(hair, 0.3f) : colour);
         }
 
-        return canvas.Quantise(Join(Ramp(skin, 5, 0.58f, 1.12f), Ramp(cap, 4, 0.45f, 1.5f), [hair, white, pupil, lip, C(0xC8B048), skin.Mixed(hair, 0.3f)]));
+        return canvas.Quantise(Join(Ramp(skin, 5, 0.58f, 1.12f), Ramp(hair, 3, 0.9f, 1.2f), [white, pupil, lip, skin.Mixed(hair, 0.3f)]));
     }
 
-    /// <summary>Cap above, cropped hair below it, bare neck at the bottom. Tiles round the head.</summary>
-    private static Canvas HeadSide(Rgba skin, Rgba cap, Rgba hair) =>
+    /// <summary>
+    /// The front of a cap, 32 pixels square: cloth, a darker band along the bottom, and a brass badge in the
+    /// middle. The rest of the cap is plain cloth.
+    /// </summary>
+    private static Canvas CapFront(Rgba cloth, int seed)
+    {
+        Rgba brass = C(0xC8B048);
+        Canvas canvas = new Canvas(32, 32).Paint((x, y) => Weave(cloth, x, y, 32, seed));
+        canvas.Rect(0, 22, 32, 10, cloth.Scaled(0.6f)).Rect(0, 22, 32, 1, cloth.Scaled(0.45f));
+        canvas.Rect(13, 6, 6, 9, brass).Rect(14, 5, 4, 1, brass).Rect(14, 15, 4, 1, brass);
+        canvas.Rect(15, 8, 2, 5, brass.Scaled(0.55f)).Rect(13, 6, 6, 1, brass.Scaled(1.25f));
+        return canvas.Quantise(Join(Ramp(cloth, 6, 0.45f, 1.2f), Ramp(brass, 3, 0.55f, 1.25f)));
+    }
+
+    /// <summary>Cropped hair with a ragged lower edge, then bare neck. Tiles round the head.</summary>
+    private static Canvas HeadSide(Rgba skin, Rgba hair) =>
         new Canvas(32, 32).Paint((x, y) =>
         {
-            if (y < 7)
-            {
-                return y == 0 ? cap.Scaled(1.25f) : Worn(cap, x, y, 32, 8, 44, 0.12f);
-            }
-
-            if (y < 9)
-            {
-                return cap.Scaled(0.62f);
-            }
-
-            if (y < 22)
+            int hairline = 21 + (int)(Noise.Hash(x % 32, 0, 62) * 3f);
+            if (y < hairline)
             {
                 return hair.Scaled(0.85f + 0.4f * Noise.Grain(x, y, 32, 45));
             }
 
-            return y == 22 ? skin.Scaled(0.7f) : Worn(skin, x, y, 32, 8, 46, 0.08f);
-        }).Quantise(Join(Ramp(cap, 4, 0.62f, 1.25f), Ramp(hair, 3, 0.85f, 1.25f), Ramp(skin, 3, 0.7f, 1.08f)));
+            return y == hairline ? skin.Scaled(0.7f) : Worn(skin, x, y, 32, 8, 46, 0.08f);
+        }).Quantise(Join(Ramp(hair, 4, 0.85f, 1.25f), Ramp(skin, 3, 0.7f, 1.08f)));
 
     /// <summary>
     /// The front of a jacket, 64 pixels square: collar, a row of buttons, two flapped chest pockets, and a

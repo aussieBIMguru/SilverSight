@@ -8,7 +8,10 @@ None yet.
 
 ## Feedback to act on
 
-None yet.
+- Doors with vision panels, and glass in the game (Gavin, 22 Dec 2026). Needs glass that blends and can be shot through, due with weapons (R4); then a door kind with a window in it.
+- Hats that can be shot off (Gavin, 22 Dec 2026). The cap is already its own part; R4's bullets need a hit zone on it and a way to send it flying.
+- "Rooms generally bright-ish" (Gavin, 22 Dec 2026; he put it down to a daytime level). A dusk or night setting for the rig would show lamps, spill and the searchlight far better. Try it as a second sky and ambient set, switchable.
+- Characters could go further if they still read as blocky after R4: a neck, shaped shoulders, a chin, more faces, helmets.
 
 ## Engine notes
 

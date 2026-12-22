@@ -64,8 +64,10 @@ public static class TextureCatalog
         // People
         new("face_guard_a", Tiling.None, PeoplePainters.FaceGuardA),
         new("face_guard_b", Tiling.None, PeoplePainters.FaceGuardB),
-        new("cap_olive", Tiling.Across, PeoplePainters.CapOlive),
-        new("cap_grey", Tiling.Across, PeoplePainters.CapGrey),
+        new("hair_dark", Tiling.Across, PeoplePainters.HairDark),
+        new("hair_brown", Tiling.Across, PeoplePainters.HairBrown),
+        new("cap_olive", Tiling.None, PeoplePainters.CapOlive),
+        new("cap_grey", Tiling.None, PeoplePainters.CapGrey),
         new("uniform_olive", Tiling.None, PeoplePainters.UniformOlive),
         new("uniform_grey", Tiling.None, PeoplePainters.UniformGrey),
         new("cloth_olive", Tiling.Both, PeoplePainters.ClothOlive),
