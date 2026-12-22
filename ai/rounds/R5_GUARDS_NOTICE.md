@@ -44,7 +44,7 @@ Shooting at the player, player death, alarm waves, lean, grenades, disguise, cam
 | P0 | Night rig | A second set of sky, fog, ambient and lamp settings, chosen with `--night` and a debug key. Night has pools of lamp light with real dark between them. Pictures of both. | Done |
 | P1 | Guards are bodies | They block the player and each other, stop rays, and carry the gun they're drawn with. Clips blend, and a proper walk and run cycle has feet that don't slide. Fixed storage; no allocation per step. Tests. | Done; motion not seen |
 | P2 | Reactions and deaths | Everything in the tables below, in the `dummy` bay, on guards that only stand there. Tests for which reaction follows which hit. Contact sheets of every clip, looked at. | Done; motion not seen |
-| P3 | Getting about | Routes through portals, round props, up stairs, through doors they open themselves. They pass each other in a doorway without jamming. A soak test walks 12 guards for 10 simulated minutes with none stuck. | |
+| P3 | Getting about | Routes through portals, round props, up stairs, through doors they open themselves. They pass each other in a doorway without jamming. A soak test walks 12 guards for 10 simulated minutes with none stuck. | Done |
 | P4 | Senses | Sight and hearing as below. Tests: walls and shut doors block sight; dark halves range; crouching slows it; a silenced shot next door goes unheard and a rifle doesn't. | |
 | P5 | Decisions | Patrol, idle, chat, suspicious, investigate, search, find a body or a sleeper, surrender, run for the alarm, warier afterwards. A test for every arrow, and no state without a way out. | |
 | P6 | Wrap-up | The `guards` bay plays through quietly. Handover, backlog, decisions, ENGINE §7 and BRIEF §8 match what was built; play-test sheet. | |
@@ -195,6 +195,14 @@ Sight cones, notice meters, state names, routes and noise ripples on a debug key
 - **Pictures looked at:** three sheets of reactions and four of falls (ended and half-way), on the row in the dummy bay. They read as people: doubled over, on a knee, arched, flat on back and face, on a side, sat against the wall.
 - **Not seen:** any of them in motion, which is what will decide whether they are a pleasure to watch. No sound for a flinch or a dropped gun yet.
 - 539 tests pass.
+
+**22 Dec 2026, P3:** getting about. The planner and mover were written with P1; this phase put a garrison on the rig and soaked it.
+- `Levels/HalcyonRig.Guards.cs`: `BuildGarrison`: eleven guards with posts and patrols (corridor; two in the control room, one of whom wanders to the mess; the mess; stairs and pump room; drill hall floor and gantry; two round the deck in opposite directions; one at the rail; one at the cargo; the officer on the helipad), twenty posts, two alarm buttons. `--bay guards` starts in the storeroom.
+- `GarrisonSoakTests`: every route on the rig can be planned; and the whole garrison walks for ten simulated minutes (36,000 steps): nobody stands wanting to move for 4 s, every patrol covers over 150 m, nobody plans again more than 6 times, and between them they have been down to the pump room, into the mess and up to the gantry.
+- **Found by the soak:** the drill hall's guard stood at the foot of the steps for ever (481 re-plans). His feet took the floor under his centre, which was still the hall's when his toes met the second step, so that step was always too high. His feet now rest on the highest floor under his body that is within a step (`FloorUnder`).
+- **Picture looked at:** the deck from above after 40 s, four guards about their rounds.
+- The alarm buttons use the red `button_hurt` texture for now (backlog: its own).
+- 541 tests pass.
 
 ## Feedback
 

@@ -40,6 +40,7 @@ public static partial class HalcyonRig
         BuildLightBay(b);
         BuildRange(b);
         BuildDummyBay(b);
+        BuildGarrison(b);
         problems = b.Problems;
         return b.Build();
     }

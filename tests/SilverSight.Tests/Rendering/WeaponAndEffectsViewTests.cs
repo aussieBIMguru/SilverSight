@@ -130,7 +130,7 @@ public sealed class WeaponAndEffectsViewTests
         Assert.Equal(level.RoomIndex("range"), level.FindRoom(pad.Position + N.Vector3.UnitY));
         Assert.Equal(
             [ButtonAction.Hurt, ButtonAction.Heal, ButtonAction.Armour, ButtonAction.Ammo],
-            rig.Buttons.Select(b => b.Action));
+            rig.Buttons.Where(b => b.Room == "range").Select(b => b.Action));
         Assert.All(rig.Buttons, button => Assert.Contains(button.Texture, Painted));
 
         // A panel of every kind of surface hangs by the line.

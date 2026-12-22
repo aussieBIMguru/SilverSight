@@ -77,7 +77,7 @@ public sealed partial class Guards
             room = body.Room;
         }
 
-        float y = Approach(body.Position.Y, _level.Rooms[room].FloorAt(plan), Tuning.ClimbSpeed * stepSeconds);
+        float y = Approach(body.Position.Y, FloorUnder(plan, body.Position.Y, room), Tuning.ClimbSpeed * stepSeconds);
         float wantYaw = guard.Facing ? guard.FaceYaw : heading != default ? MathF.Atan2(-heading.X, -heading.Y) : body.Yaw;
         float yaw = TurnTowards(body.Yaw, wantYaw, Tuning.TurnDegreesPerSecond * MathF.PI / 180f * stepSeconds);
         _figures.Place(guard.Figure, new Vector3(plan.X, y, plan.Y), yaw, room);
@@ -85,6 +85,33 @@ public sealed partial class Guards
         float walked = Vector2.Distance(plan - knock, from) / stepSeconds;
         NoteProgress(guard, body, target, walked, stepSeconds);
         ApplyGait(guard, walked);
+    }
+
+    /// <summary>
+    /// The floor his feet rest on: the highest floor under his body that is no more than a step above where
+    /// he stands. Taking only the floor under his centre would leave him at the foot of a flight of steps for
+    /// ever: with his toes against the second step, his centre has not yet crossed onto the first.
+    /// </summary>
+    private float FloorUnder(Vector2 plan, float feetY, int room)
+    {
+        float floor = _level.Rooms[room].FloorAt(plan);
+        float foot = _shape.Radius * BodyCollider.SupportFraction;
+
+        // By index: walking the list through its interface would allocate every step.
+        IReadOnlyList<int> reached = _collider.Rooms;
+        for (int i = 0; i < reached.Count; i++)
+        {
+            int index = reached[i];
+            Room near = _level.Rooms[index];
+            float there = near.FloorAt(plan);
+            bool tallEnough = near.Top - there >= _shape.Height - 1e-3f;
+            if (index != room && there > floor && there <= feetY + _shape.StepUp + 1e-3f && tallEnough && near.ContainsPlan(plan, foot))
+            {
+                floor = there;
+            }
+        }
+
+        return floor;
     }
 
     /// <summary>

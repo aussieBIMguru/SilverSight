@@ -41,4 +41,67 @@ public static partial class HalcyonRig
 
         b.Pad("bay.dummy", hall, new Vector3(7f, 0f, -9.6f), 0f);
     }
+
+    /// <summary>
+    /// The rig's garrison: the <c>guards</c> bay. Eleven guards on posts and patrols through the block, the
+    /// drill hall, the deck and the helipad, with two alarm buttons. The player starts in the storeroom,
+    /// behind a shut door, with the helipad as somewhere to get to.
+    /// </summary>
+    private static void BuildGarrison(LevelBuilder b)
+    {
+        const float padY = 1.2f, pumpY = -3.2f;
+
+        // Posts. A pad's facing is the way a guard stands when he stops there.
+        b.Pad("post.corridor.west", "corridor", new Vector3(1.4f, 0f, -1f), -90f);
+        b.Pad("post.corridor.east", "corridor", new Vector3(12.4f, 0f, -1.1f), 90f);
+        b.Pad("post.control.a", "control", new Vector3(11.9f, 0f, -3.5f), 90f);
+        b.Pad("post.control.b", "control", new Vector3(10.4f, 0f, -3.5f), -90f);
+        b.Pad("post.mess.door", "mess", new Vector3(3f, 0f, 1.5f), 180f);
+        b.Pad("post.mess.corner", "mess", new Vector3(0.9f, 0f, 4.5f), -90f);
+        b.Pad("post.stairs", "stairs.top", new Vector3(7.8f, 0f, 0.8f), 0f);
+        b.Pad("post.pump", "pump", new Vector3(3f, pumpY, 3.9f), 0f);
+        b.Pad("post.hall.east", "move.hall", new Vector3(-2.5f, 0f, 2f), 90f);
+        b.Pad("post.hall.west", "move.hall", new Vector3(-12.6f, 0f, 1.2f), -90f);
+        b.Pad("post.gantry", "move.gantry", new Vector3(-10f, 1.5f, -7.5f), 180f);
+        b.Pad("post.deck.door", "deck.1", new Vector3(16.6f, 0f, -2.6f), -90f);
+        b.Pad("post.deck.north", "deck.2", new Vector3(26f, 0f, -7.4f), 0f);
+        b.Pad("post.deck.east", "deck.6", new Vector3(35f, 0f, 6f), -90f);
+        b.Pad("post.deck.south", "deck.4", new Vector3(21.6f, 0f, 8.6f), 180f);
+        b.Pad("post.deck.rail", "deck.5", new Vector3(29.6f, 0f, 9.1f), 180f);
+        b.Pad("post.deck.store", "deck.4", new Vector3(16f, 0f, 2.2f), 90f);
+        b.Pad("post.deck.cargo", "deck.4", new Vector3(21.4f, 0f, 2.6f), -90f);
+        b.Pad("post.pad", "deck.pad.a", new Vector3(35.5f, padY, -4f), 90f);
+        b.Pad("post.pad.edge", "deck.pad.a", new Vector3(36.8f, padY, -8.6f), 0f);
+
+        GuardDef Soldier(params string[] route) => new(GuardKind.Soldier, route);
+
+        // The block: one walks the corridor; two talk in the control room, and one of them wanders off to the
+        // mess and back; one stands in the mess; one goes up and down the stairs to the pump room.
+        b.Guard("guard.corridor", "corridor", new Vector3(12.4f, 0f, -1.1f), 90f, Soldier("post.corridor.east", "post.corridor.west"));
+        b.Guard("guard.control", "control", new Vector3(11.9f, 0f, -3.5f), 90f, Soldier("post.control.a") with { ChatsWith = "guard.wanderer" });
+        b.Guard("guard.wanderer", "control", new Vector3(10.4f, 0f, -3.5f), -90f, Soldier("post.control.b", "post.mess.door") with { ChatsWith = "guard.control" });
+        b.Guard("guard.mess", "mess", new Vector3(0.9f, 0f, 4.5f), -90f, Soldier("post.mess.corner"));
+        b.Guard("guard.stairs", "stairs.top", new Vector3(7.8f, 0f, 0.8f), 0f, Soldier("post.stairs", "post.pump"));
+
+        // The drill hall: one man, the floor and the gantry.
+        b.Guard("guard.hall", "move.hall", new Vector3(-12.6f, 0f, 1.2f), -90f, Soldier("post.hall.west", "post.gantry", "post.hall.east"));
+
+        // The deck: two walk it in opposite directions, one watches the sea, one keeps to the cargo.
+        b.Guard("guard.deck.one", "deck.2", new Vector3(26f, 0f, -7.4f), 0f,
+            Soldier("post.deck.north", "post.deck.east", "post.deck.south", "post.deck.door"));
+        b.Guard("guard.deck.two", "deck.4", new Vector3(21.6f, 0f, 8.6f), 180f,
+            Soldier("post.deck.south", "post.deck.east", "post.deck.north", "post.deck.door") with { ChatsWith = "guard.deck.one" });
+        b.Guard("guard.rail", "deck.5", new Vector3(29.6f, 0f, 9.1f), 180f, Soldier("post.deck.rail"));
+        b.Guard("guard.cargo", "deck.4", new Vector3(16f, 0f, 2.2f), 90f, Soldier("post.deck.store", "post.deck.cargo"));
+
+        // The officer keeps the helipad.
+        b.Guard("guard.officer", "deck.pad.a", new Vector3(35.5f, padY, -4f), 90f,
+            new GuardDef(GuardKind.Officer, ["post.pad", "post.pad.edge"]));
+
+        // Alarm buttons: inside by the blast door, and outside on the block wall.
+        b.Button("alarm.corridor", "corridor", new Vector3(13.97f, 1.3f, -0.2f), ButtonAction.Alarm, "button_hurt");
+        b.Button("alarm.deck", "deck.4", new Vector3(14.33f, 1.3f, 3.4f), ButtonAction.Alarm, "button_hurt");
+
+        b.Pad("bay.guards", "store", new Vector3(1.4f, 0f, -4.2f), -90f);
+    }
 }
