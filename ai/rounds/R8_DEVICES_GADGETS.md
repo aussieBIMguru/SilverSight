@@ -1,6 +1,6 @@
 # R8: Terminals, safes, gadgets and the laser grid
 
-*Outlined 22 Dec 2026 · Built 23 Dec 2026 · Milestone M5, part 2 of 3 · Unattended · Status: Play-test (combined sign-off after R9, D-99)*
+*Outlined 22 Dec 2026 · Built 23 Dec 2026 · Milestone M5, part 2 of 3 · Unattended · Status: Closed 23 Dec 2026 (played; fixes done; "ok for now"; see `SIGNOFF_R5_R9.md`)*
 
 Checked against the code at the start: R7's `Devices` already had the hold-to-use prompt, links and inventory, so everything here hangs off it. Decisions D-104 to D-108.
 

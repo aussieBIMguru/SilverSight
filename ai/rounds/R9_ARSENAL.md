@@ -1,6 +1,6 @@
 # R9: The rest of the arsenal
 
-*Outlined 22 Dec 2026 · Started 23 Dec 2026 · Milestone M5, part 3 of 3 · Unattended · Status: Play-test (combined sign-off for R5 to R9, D-99)*
+*Outlined 22 Dec 2026 · Started 23 Dec 2026 · Milestone M5, part 3 of 3 · Unattended · Status: Closed 23 Dec 2026 (played; fixes done; "ok for now"; see `SIGNOFF_R5_R9.md`)*
 
 Checked against the code at the start. What was already there: guns dropped by guards lie where they fall and give a magazine (R6); R8's `Blast` is the explosion grenades need; the detonator for remote charges is the Gadget button (R8), so "remote charges in your hands" is done and not repeated here.
 

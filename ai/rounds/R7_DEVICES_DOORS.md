@@ -1,6 +1,6 @@
 # R7: Doors, keys and watching eyes
 
-*Outlined 22 Dec 2026 · Milestone M5, part 1 of 3 · Unattended · Status: Play-test (built 23 Dec 2026; not yet played)*
+*Outlined 22 Dec 2026 · Milestone M5, part 1 of 3 · Unattended · Status: Closed 23 Dec 2026 (played; fixes done; "ok for now"; see `SIGNOFF_R5_R9.md`)*
 
 Started straight after R6, with R5 and R6 not yet played, on Gavin's instruction (D-99).
 

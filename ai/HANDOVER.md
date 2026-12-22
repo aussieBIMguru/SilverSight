@@ -16,7 +16,7 @@
 - **Then he asked for, and got (D-118):** Escape pauses instead of quitting, with a menu to start any test bay (the fights first), set difficulty and day or night, or quit; alarm buttons take three bullets, darkening and clanking at each, and blow up at the third. Seen as a still: the pause menu. **Not seen:** a dented or blown alarm button. **Unheard:** the dent. His wish for mission rules (fail on innocents, on any kill, on being caught; licence to kill by radio at a marked area) is in the backlog under Ideas.
 - **Signed off for now** (23 Dec 2026). After the fixes Gavin played the fights and tried everything that had been unseen or unheard (shotgun, alarm dent and blast, the steps), and said: "ive tested all of these, they are ok for now". So R5 to R9 are played and accepted as they stand. "For now" means none of it is final tuning; he gave no detail on the fights.
 - **D-116 stands:** the fairness bots win 54% (average, Secret Agent) and 96% (near-perfect, Covert Agent), both over what R6 asked. He has seen this and left it. Revisit if Covert Agent proves too easy.
-- **Next: R10**, in a fresh session. Follow `workflows/ROUND_START.md`. R5 to R9 have not been through `ROUND_END.md` one by one; do that first if their leftovers aren't already in the backlog.
+- **[R10](rounds/R10_ENGINE_PROOF.md) (engine proof) is building** (started 23 Dec 2026, unattended until its last phase). Resume from its progress log. Its plan was corrected at the start (D-119): a boat landing is added to the rig, "infiltration" is a route and not objectives, and the speed target is measured on this PC. R5 to R9 are marked Closed; their leftovers were already in the backlog.
 - [`KICKOFF.md`](KICKOFF.md) lists every round and how to start it. The story is in [`STORY.md`](STORY.md).
 - **Stairs fixed:** the drill hall's steps could only be jumped; a flight whose risers are over half the step height is now climbable (`BodyCollider.Gather` judges each step from the one before).
 - **Door panels fixed:** a shut door's vision panel now shows the room behind it (the view flood goes through the panel's rectangle); before, it only showed once the door moved.
@@ -36,7 +36,8 @@
 | R7 Doors, keys and watching eyes | M5 | Played; fixes done; "ok for now" |
 | R8 Terminals, safes, planting, explosions, lasers | M5 | Played; fixes done; "ok for now" |
 | R9 Knife, shotgun, grenades, pickups, gamepad | M5 | Played; fixes done; "ok for now". Gamepad still never plugged in, as far as is known |
-| R10, R11 | M5 to M6 | Planned; see `KICKOFF.md` |
+| R10 Engine proof | M5 | **Building** |
+| R11 Level designer | M6 | Planned; see `KICKOFF.md` |
 
 ## Working
 

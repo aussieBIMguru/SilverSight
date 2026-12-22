@@ -15,12 +15,12 @@ Change the number, the name and the model to match the table. If a limit stops i
 | Round | What | Model | Before it starts |
 |---|---|---|---|
 | R1 to R4 | Skeleton, rooms, light, guns and HUD | | Done |
-| **[R5](rounds/R5_GUARDS_NOTICE.md)** | Guards that notice, react and give up; the night rig | Fable | Built 22 Dec; **to be played** |
-| **[R6](rounds/R6_GUARDS_FIGHT.md)** | Guards that fight | Fable | Built 23 Dec; **to be played** |
-| **[R7](rounds/R7_DEVICES_DOORS.md)** | Doors, keys, glass, cameras, spotlights | Fable | Built 23 Dec; **to be played** |
-| **[R8](rounds/R8_DEVICES_GADGETS.md)** | Terminals, safes, planting, explosions, lasers | Fable | Built 23 Dec; **to be played** |
-| **[R9](rounds/R9_ARSENAL.md)** | Knife, shotgun, grenades, pickups, gamepad | Fable | Built 23 Dec; **to be played** |
-| **[R10](rounds/R10_ENGINE_PROOF.md)** | Review, speed, sign-off | Fable | Gavin has played R7 to R9 |
+| **[R5](rounds/R5_GUARDS_NOTICE.md)** | Guards that notice, react and give up; the night rig | Fable | Closed 23 Dec; played, "ok for now" |
+| **[R6](rounds/R6_GUARDS_FIGHT.md)** | Guards that fight | Fable | Closed 23 Dec; played, "ok for now" |
+| **[R7](rounds/R7_DEVICES_DOORS.md)** | Doors, keys, glass, cameras, spotlights | Fable | Closed 23 Dec; played, "ok for now" |
+| **[R8](rounds/R8_DEVICES_GADGETS.md)** | Terminals, safes, planting, explosions, lasers | Fable | Closed 23 Dec; played, "ok for now" |
+| **[R9](rounds/R9_ARSENAL.md)** | Knife, shotgun, grenades, pickups, gamepad | Fable | Closed 23 Dec; played, "ok for now" |
+| **[R10](rounds/R10_ENGINE_PROOF.md)** | Review, the `all` bay, speed, sign-off | Fable | **Building** (started 23 Dec). Its last phase needs Gavin |
 | **[R11](rounds/R11_DESIGNER.md)** | Level designer | Fable | **Gavin has signed off the engine** |
 | R12 | Mission loop: objectives, wrist computer, results, hostages (M7) | | Written when R11 closes |
 | R13 | Mission 1: Barracks (M8) | | |

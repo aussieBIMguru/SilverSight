@@ -1,6 +1,6 @@
 # R6: Guards that fight
 
-*Planned 22 Dec 2026 with Gavin · Milestone M4, part 2 of 2 · Unattended · Status: Play-test (built 23 Dec 2026; not yet played)*
+*Planned 22 Dec 2026 with Gavin · Milestone M4, part 2 of 2 · Unattended · Status: Closed 23 Dec 2026 (played; "ok for now"; see `SIGNOFF_R5_R9.md`)*
 
 Started straight after R5 was built, **before Gavin had played it**, on his instruction: "start R5 and go straight on to R6 when it's closed" (D-91). So everything here stands on guards nobody has yet seen move. Where R5's play-test later changes something R6 leans on, R6 follows.
 
