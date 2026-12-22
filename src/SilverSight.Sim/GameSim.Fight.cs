@@ -1,0 +1,187 @@
+using System.Numerics;
+using SilverSight.Sim.Actors;
+using SilverSight.Sim.Bodies;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Input;
+using SilverSight.Sim.Player;
+using SilverSight.Sim.Weapons;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim;
+
+// The player's side of a fight (R6): leaning out of cover, being shot, and dying.
+public sealed partial class GameSim
+{
+    /// <summary>How far a guard's shot is traced, in metres.</summary>
+    public const float GuardShotRange = 200f;
+
+    /// <summary>How far short of a wall a lean stops, in metres, so the eye never sits in it.</summary>
+    private const float LeanClearance = 0.2f;
+
+    /// <summary>Radius of the player's head for a bullet, in metres: what shows when they lean out.</summary>
+    private const float HeadRadius = 0.13f;
+
+    /// <summary>
+    /// Leaning: while aiming, the lean buttons move the eye out sideways, as far as there is room. Only the
+    /// head goes: guards see and shoot at what is really round the corner.
+    /// </summary>
+    private void StepLean(in PlayerCommand input, float stepSeconds)
+    {
+        float want = Aim.Aiming && !PlayerDead
+            ? (input.IsHeld(CommandButtons.LeanRight) ? 1f : 0f) - (input.IsHeld(CommandButtons.LeanLeft) ? 1f : 0f)
+            : 0f;
+        float change = LeanPerSecond * stepSeconds;
+        Lean = Lean < want ? MathF.Min(want, Lean + change) : MathF.Max(want, Lean - change);
+        if (MathF.Abs(Lean) < 1e-4f)
+        {
+            Lean = 0f;
+            LeanOffset = Vector3.Zero;
+            return;
+        }
+
+        Vector3 towards = Spectator.Right(Player.Yaw) * MathF.Sign(Lean);
+        float reach = MathF.Abs(Lean) * LeanMetres;
+        if (Level.RayCast(State, Player.Eye, towards, reach + LeanClearance, Level.FindRoom(Player.Eye, Player.Room), out RayHit wall))
+        {
+            reach = MathF.Max(0f, wall.Distance - LeanClearance);
+        }
+
+        LeanOffset = towards * reach;
+    }
+
+    /// <summary>
+    /// Traces every shot the guards fired this step. Each is an ordinary ray: the nearest of a wall, a prop,
+    /// a door, another guard or the player stops it. So a crate saves you, a miss can break a lamp, and a
+    /// man who steps into his friend's line of fire gets hit.
+    /// </summary>
+    private void ResolveGuardShots()
+    {
+        for (int i = 0; i < Guards.Shots.Count; i++)
+        {
+            GuardShot shot = Guards.Shots[i];
+            int shooter = Guards.All[shot.Guard].Figure;
+            int room = Level.FindRoom(shot.Origin, Figures.States[shooter].Room);
+            bool hitWorld = Level.RayCast(State, shot.Origin, shot.Direction, GuardShotRange, room, out RayHit worldHit);
+            float reach = hitWorld ? worldHit.Distance : GuardShotRange;
+
+            bool hitFigure = Figures.RayCast(shot.Origin, shot.Direction, reach, Seconds, out int figure, out BodyHit bodyHit) && figure != shooter;
+            if (hitFigure)
+            {
+                reach = bodyHit.Distance;
+            }
+
+            if (!PlayerDead && RayHitsPlayer(shot.Origin, shot.Direction, reach, out float at))
+            {
+                HurtPlayer(shot.Damage, -shot.Direction, shot.Origin + shot.Direction * at);
+                continue;
+            }
+
+            if (hitFigure)
+            {
+                // An accident, and it counts: the round does to him what it would do to anyone.
+                Vector3 point = shot.Origin + shot.Direction * bodyHit.Distance;
+                float roundDamage = GunById(shot.GunId).DamageAt(bodyHit.Distance);
+                FigureHit result = Figures.ApplyHit(figure, bodyHit, roundDamage, shot.Direction, point, Seconds, Events);
+                Guards.OnShot(figure, result, bodyHit.Part, bodyHit.LocalPoint, shot.Direction, shot.Origin, roundDamage, Events, byGuard: true);
+                Events.Add(new SimEvent(SimEventKind.BulletHit, figure, point, bodyHit.Distance, -shot.Direction, (int)SurfaceKind.Flesh));
+                continue;
+            }
+
+            if (hitWorld)
+            {
+                StrikeWorld(worldHit);
+            }
+        }
+
+        Guards.Shots.Clear();
+    }
+
+    /// <summary>A bullet lands on the world: a mark and a sound, and a lamp or an alarm button it hits is broken.</summary>
+    private void StrikeWorld(in RayHit hit)
+    {
+        SurfaceKind surface = Surfaces.FromTexture(Level.TextureAt(hit));
+        int door = hit.Kind == RayHitKind.Door ? hit.Index : -1;
+        Events.Add(new SimEvent(SimEventKind.BulletHit, -1, hit.Point, hit.Distance, hit.Normal, (int)surface, door));
+
+        int lamp = NearestLitLamp(hit.Point, LampHitRadius);
+        if (lamp >= 0)
+        {
+            BreakLamp(lamp);
+        }
+
+        Guards.BreakAlarmButtonNear(hit.Point, Events);
+    }
+
+    /// <summary>The player is hit. Armour first, then health; at nothing, they are down.</summary>
+    private void HurtPlayer(float damage, Vector3 towardsHarm, Vector3 point)
+    {
+        bool wasUp = !PlayerDead;
+        Vitals.Hurt(damage, towardsHarm, Player.Position, Events);
+        Events.Add(new SimEvent(SimEventKind.BulletHit, -1, point, 0f, towardsHarm, (int)SurfaceKind.Flesh));
+        if (wasUp && PlayerDead)
+        {
+            Events.Add(new SimEvent(SimEventKind.PlayerDied, -1, Player.Position, Direction: towardsHarm));
+            Messages.Add("YOU ARE DOWN");
+        }
+    }
+
+    /// <summary>
+    /// Whether a ray strikes the player within a distance: an upright cylinder from feet to the top of the
+    /// head, plus the head itself where it really is, which is all that shows when leaning out.
+    /// </summary>
+    private bool RayHitsPlayer(Vector3 origin, Vector3 direction, float within, out float at)
+    {
+        at = float.MaxValue;
+        float radius = Player.Tuning.Radius * 0.92f;
+        float bottom = Player.Position.Y, top = Player.Position.Y + Player.Height;
+
+        // The cylinder's side, in plan.
+        Vector2 o = new(origin.X - Player.Position.X, origin.Z - Player.Position.Z), d = new(direction.X, direction.Z);
+        float a = Vector2.Dot(d, d), b = 2f * Vector2.Dot(o, d), c = Vector2.Dot(o, o) - radius * radius;
+        float disc = b * b - 4f * a * c;
+        if (a > 1e-8f && disc >= 0f)
+        {
+            float t = (-b - MathF.Sqrt(disc)) / (2f * a);
+            float y = origin.Y + direction.Y * t;
+            if (t >= 0f && y >= bottom && y <= top)
+            {
+                at = t;
+            }
+        }
+
+        // Its top, for a shot coming down from above.
+        if (direction.Y < -1e-5f && origin.Y > top)
+        {
+            float t = (top - origin.Y) / direction.Y;
+            Vector2 where = o + d * t;
+            if (where.LengthSquared() <= radius * radius)
+            {
+                at = MathF.Min(at, t);
+            }
+        }
+
+        // The head, where the eye is.
+        Vector3 toHead = ViewEye - origin;
+        float along = Vector3.Dot(toHead, direction);
+        float missBy = (toHead - direction * along).LengthSquared();
+        if (along > 0f && missBy <= HeadRadius * HeadRadius)
+        {
+            at = MathF.Min(at, along - MathF.Sqrt(HeadRadius * HeadRadius - missBy));
+        }
+
+        return at <= within;
+    }
+
+    private static WeaponDefinition GunById(string id)
+    {
+        foreach (WeaponDefinition gun in Arsenal.CoreFour)
+        {
+            if (gun.Id == id)
+            {
+                return gun;
+            }
+        }
+
+        return Arsenal.KoltVarga74;
+    }
+}

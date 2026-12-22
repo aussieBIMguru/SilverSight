@@ -15,6 +15,9 @@ internal static class GuardWorld
     public static readonly Vector3 Lit = new(0.7f, 0.7f, 0.7f);
     public static readonly Vector3 Dark = new(0.02f, 0.02f, 0.02f);
 
+    /// <summary>Guards who notice and decide but never fire: R5's.</summary>
+    public static readonly GuardTuning Quiet = GuardTuning.Default with { Shoots = false };
+
     /// <summary>
     /// A hall 40 m long (x 0..40) and 10 m wide (z 0..10), evenly lit or dark, with whatever a test adds.
     /// Guards are usually put near x = 5 facing east (yaw −90°), with the player further east.
@@ -39,9 +42,13 @@ internal static class GuardWorld
     }
 
     /// <summary>A sim with the player's gun put away, so nobody is held up by accident, and settled for a moment.</summary>
+    /// <remarks>
+    /// Unless a test passes its own numbers, these guards don't shoot: they are R5's guards, for tests of
+    /// what a guard notices and decides. The fight has its own tests.
+    /// </remarks>
     public static GameSim Start(Level level, Vector3 player, float yawDegrees = 90f, bool gunAway = true, GuardTuning? tuning = null, uint seed = 1)
     {
-        GameSim sim = new(level, player, yawDegrees * MathF.PI / 180f, seed: seed, guardTuning: tuning);
+        GameSim sim = new(level, player, yawDegrees * MathF.PI / 180f, seed: seed, guardTuning: tuning ?? Quiet);
         sim.Guards.Frozen = true;
         if (gunAway)
         {

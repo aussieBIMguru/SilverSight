@@ -16,8 +16,10 @@ namespace SilverSight.Sim.Actors;
 /// <param name="Aim">The way the player's gun points.</param>
 /// <param name="GunUp">Whether the player has a gun up and ready.</param>
 /// <param name="Alive">Whether the player is still on their feet.</param>
+/// <param name="Leaning">Whether the player is leaning out: only the head is where <paramref name="Eye"/> is.</param>
 public readonly record struct PlayerSeen(
-    Vector3 Feet, Vector3 Eye, float Height, int Room, float Speed, bool Crouched, float Yaw, Vector3 Aim, bool GunUp, bool Alive = true);
+    Vector3 Feet, Vector3 Eye, float Height, int Room, float Speed, bool Crouched, float Yaw, Vector3 Aim, bool GunUp, bool Alive = true,
+    bool Leaning = false);
 
 /// <summary>Something a guard said: text for the bottom of the screen, and a voice for the speaker.</summary>
 /// <param name="Guard">Who said it.</param>
@@ -76,7 +78,14 @@ public sealed partial class Guards
             guards.Add(guard);
             figures.Play(i, Poses.Find("idle"), 0f);
             figures.SetGun(i, GunOf(def.Guard.Kind));
+            figures.States[i].Health = Figures.FullHealth * Tuning.HealthScale;
             guard.HabitIn = Tuning.HabitGapMin + (Tuning.HabitGapMax - Tuning.HabitGapMin) * random.NextFloat();
+            guard.Magazine = def.Guard.Kind == GuardKind.Officer ? PistolRounds : RifleRounds;
+            guard.Wave = def.Guard.Wave;
+            if (guard.Wave > 0)
+            {
+                guard.Mind = GuardMind.Reserve;
+            }
         }
 
         _guards = [.. guards];
@@ -112,7 +121,9 @@ public sealed partial class Guards
     /// <param name="events">Where to report what happens.</param>
     public void Step(in PlayerSeen player, float stepSeconds, double seconds, List<SimEvent> events)
     {
+        _now = seconds;
         SampleLightOnPlayer(player, seconds);
+        StepWaves(stepSeconds, events);
         _steps++;
         for (int i = 0; i < _guards.Length; i++)
         {
@@ -129,7 +140,7 @@ public sealed partial class Guards
                 continue;
             }
 
-            if (guard.Posed)
+            if (guard.Posed || guard.Mind == GuardMind.Reserve)
             {
                 continue;
             }
@@ -211,7 +222,12 @@ public sealed partial class Guards
         state.Notice = 0f;
         state.SeesPlayer = false;
         state.ReactionLeft = 0f;
+        StopFiring(state);
         _figures.SetArms(state.Figure, null);
         EndChat(guard);
+        if (state.Def.Kind == GuardKind.Officer)
+        {
+            NoteOfficerDown();
+        }
     }
 }

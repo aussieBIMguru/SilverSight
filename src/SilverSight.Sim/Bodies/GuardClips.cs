@@ -86,8 +86,39 @@ public static class GuardClips
             .Turn(BodyPart.UpperLegLeft, pitch: 8f).Turn(BodyPart.LowerLegLeft, pitch: -8f)),
     ];
 
+    /// <summary>
+    /// A roll to one side in a fight: down onto a shoulder, over, and up on a knee. The body is carried
+    /// sideways by the mover while it plays.
+    /// </summary>
+    public static PoseClip Roll { get; } = new(
+        "guard_roll", 0.75f, loops: false,
+        (0f, new Pose()
+            .Hips(y: -0.35f)
+            .Turn(BodyPart.Torso, pitch: -40f).Turn(BodyPart.Head, pitch: -20f)
+            .Turn(BodyPart.UpperLegLeft, pitch: 70f).Turn(BodyPart.LowerLegLeft, pitch: -110f)
+            .Turn(BodyPart.UpperLegRight, pitch: 60f).Turn(BodyPart.LowerLegRight, pitch: -100f)
+            .Turn(BodyPart.UpperArmLeft, pitch: 60f, roll: 20f).Turn(BodyPart.LowerArmLeft, pitch: 90f)
+            .Turn(BodyPart.UpperArmRight, pitch: 60f, roll: -20f).Turn(BodyPart.LowerArmRight, pitch: 90f)),
+        (0.25f, new Pose()
+            .Hips(y: 0.3f - Skeleton.Human.HipHeight)
+            .Turn(BodyPart.Pelvis, roll: 90f, pitch: 20f)
+            .Turn(BodyPart.Torso, pitch: -50f).Turn(BodyPart.Head, pitch: -30f)
+            .Turn(BodyPart.UpperLegLeft, pitch: 95f).Turn(BodyPart.LowerLegLeft, pitch: -120f)
+            .Turn(BodyPart.UpperLegRight, pitch: 95f).Turn(BodyPart.LowerLegRight, pitch: -120f)
+            .Turn(BodyPart.UpperArmLeft, pitch: 70f).Turn(BodyPart.LowerArmLeft, pitch: 100f)
+            .Turn(BodyPart.UpperArmRight, pitch: 70f).Turn(BodyPart.LowerArmRight, pitch: 100f)),
+        (0.45f, new Pose()
+            .Hips(y: 0.3f - Skeleton.Human.HipHeight)
+            .Turn(BodyPart.Pelvis, roll: -90f, pitch: 20f)
+            .Turn(BodyPart.Torso, pitch: -50f).Turn(BodyPart.Head, pitch: -30f)
+            .Turn(BodyPart.UpperLegLeft, pitch: 95f).Turn(BodyPart.LowerLegLeft, pitch: -120f)
+            .Turn(BodyPart.UpperLegRight, pitch: 95f).Turn(BodyPart.LowerLegRight, pitch: -120f)
+            .Turn(BodyPart.UpperArmLeft, pitch: 70f).Turn(BodyPart.LowerArmLeft, pitch: 100f)
+            .Turn(BodyPart.UpperArmRight, pitch: 70f).Turn(BodyPart.LowerArmRight, pitch: 100f)),
+        (0.75f, Poses.Kneel));
+
     /// <summary>Every clip here, by name.</summary>
-    public static IReadOnlyList<PoseClip> All { get; } = [Walk.Clip, Run.Clip, Limp.Clip, .. Habits];
+    public static IReadOnlyList<PoseClip> All { get; } = [Walk.Clip, Run.Clip, Limp.Clip, .. Habits, Roll];
 
     /// <summary>A habit: up into the pose, held with a little movement, and back to standing.</summary>
     private static PoseClip Habit(string name, float seconds, Pose pose)

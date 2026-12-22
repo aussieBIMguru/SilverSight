@@ -30,6 +30,9 @@ public static class GuardLines
     /// <summary>Held at gunpoint.</summary>
     public static readonly string[] HandsUp = ["All right. All right.", "Easy. Don't shoot.", "Steady. I'm not moving."];
 
+    /// <summary>Hit by one of his own side.</summary>
+    public static readonly string[] WatchIt = ["Watch it!", "That's me, you fool!", "Mind your fire!"];
+
     /// <summary>Heard gunfire and is going to look.</summary>
     public static readonly string[] Gunfire = ["Gunfire!", "Shots! That way!", "That was a shot."];
 

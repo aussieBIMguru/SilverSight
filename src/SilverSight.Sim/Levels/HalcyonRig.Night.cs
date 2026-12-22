@@ -54,9 +54,10 @@ public static partial class HalcyonRig
     private static readonly Vector3 FloodLamp = new(2.3f, 2.0f, 1.45f);
 
     /// <summary>Builds the rig's data for a time of day.</summary>
-    public static LevelDef Build(RigTime time, out IReadOnlyList<string> problems, NightTuning? night = null, bool garrison = true)
+    public static LevelDef Build(
+        RigTime time, out IReadOnlyList<string> problems, NightTuning? night = null, RigGuards guards = RigGuards.Garrison)
     {
-        LevelDef day = Build(out problems, garrison);
+        LevelDef day = Build(out problems, guards);
         return time == RigTime.Night ? AtNight(day, night ?? NightTuning.Default) : day;
     }
 

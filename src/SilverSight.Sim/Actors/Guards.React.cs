@@ -47,9 +47,13 @@ public sealed partial class Guards
     /// heavy wherever it lands; a pistol shot to the head is deadly but not heavy.
     /// </param>
     /// <param name="events">Where to report what happens.</param>
+    /// <param name="byGuard">
+    /// True when another guard fired it by accident. He reacts and can die of it like any hit, but nobody
+    /// takes it for the enemy's work: no hunt for the shooter, and a word for him instead.
+    /// </param>
     public void OnShot(
         int figure, in FigureHit hit, BodyPart part, Vector3 localPoint, Vector3 shotDirection, Vector3 shotFrom,
-        float roundDamage, List<SimEvent> events)
+        float roundDamage, List<SimEvent> events, bool byGuard = false)
     {
         int index = GuardOf(figure);
         if (index < 0)
@@ -70,7 +74,11 @@ public sealed partial class Guards
             _figures.Play(figure, ChooseFall(body, hit.Zone, part, localPoint, along, big), 0.08f);
             guard.Knock += push * (big ? Tuning.BigKnockMetres : Tuning.KnockMetres);
             DropGun(index, push, nearby: true, events);
-            WitnessFall(index, shotFrom, _level.FindRoom(shotFrom, body.Room));
+            if (!byGuard)
+            {
+                WitnessFall(index, shotFrom, _level.FindRoom(shotFrom, body.Room));
+            }
+
             return;
         }
 
@@ -79,7 +87,14 @@ public sealed partial class Guards
             return;
         }
 
-        NoteHurt(index, shotFrom);
+        if (byGuard)
+        {
+            Say(index, Pick(GuardLines.WatchIt), shout: true);
+        }
+        else
+        {
+            NoteHurt(index, shotFrom);
+        }
         ReactionKind kind = hit.Zone == HitZone.Hat ? ReactionKind.HatOff
             : big ? ReactionKind.BigHit
             : part switch
@@ -277,6 +292,8 @@ public sealed partial class Guards
             }
         }
 
+        // A guard hit in the middle of a burst stops firing.
+        StopFiring(guard);
         guard.LastReaction = (int)kind * 2 + version;
         guard.ReactionLeft = versions[version].Length;
         guard.ReactionWeight = weight;

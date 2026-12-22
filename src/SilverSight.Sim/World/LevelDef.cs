@@ -175,7 +175,12 @@ public enum GuardKind
 /// the <c>dummy</c> bay.
 /// </param>
 /// <param name="ChatsWith">Id of another guard he stops to talk to when they meet at a post, or null.</param>
-public sealed record GuardDef(GuardKind Kind = GuardKind.Soldier, string[]? Route = null, bool Dummy = false, string? ChatsWith = null);
+/// <param name="Wave">
+/// 1 or 2 for a guard who waits out of sight and comes only when the alarm is raised, in the first or second
+/// wave; 0 for one who is on duty from the start.
+/// </param>
+public sealed record GuardDef(
+    GuardKind Kind = GuardKind.Soldier, string[]? Route = null, bool Dummy = false, string? ChatsWith = null, int Wave = 0);
 
 /// <summary>
 /// A character in the level. Without <see cref="Guard"/> it only stands and plays its clip: a target. With

@@ -86,7 +86,7 @@ public sealed partial class Guards
         // In the dark he sees less far.
         float rangeScale = 1f + (Tuning.DarkScale - 1f) * _playerDark;
         float timeScale = 0f;
-        if (player.Alive && distance < Tuning.SightMetres * rangeScale && distance > 0.01f)
+        if (player.Alive && distance < Tuning.SightMetres * Tuning.SenseRangeScale * rangeScale && distance > 0.01f)
         {
             // Where you are in his view: clear, at the edge, or out of it.
             Vector2 forward = new(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw));
@@ -102,8 +102,9 @@ public sealed partial class Guards
         {
             // One ray a step, going round head, chest and legs: each is fresh three times in every tenth of
             // a second, at a third of the cost.
+            // The head ray goes to where the head really is, which matters when it is leaning out of cover.
             int ray = guard.SightRay++ % SightHeights.Length;
-            Vector3 target = player.Feet + Vector3.UnitY * (player.Height * SightHeights[ray]);
+            Vector3 target = ray == 0 ? player.Eye : player.Feet + Vector3.UnitY * (player.Height * SightHeights[ray]);
             bool seen = _level.HasLineOfSight(_state, eye, target, body.Room);
             guard.ClearRays = seen ? guard.ClearRays | (1 << ray) : guard.ClearRays & ~(1 << ray);
         }
@@ -266,12 +267,13 @@ public sealed partial class Guards
         strength = 0f;
         GuardState guard = _guards[index];
         FigureState body = _figures.States[guard.Figure];
-        if (guard.Def.Dummy || body.IsDown || guard.Posed)
+        if (guard.Def.Dummy || body.IsDown || guard.Posed || guard.Mind == GuardMind.Reserve)
         {
             return false;
         }
 
         // A sound never carries further than it would in the open, so most guards are ruled out at once.
+        loudnessMetres *= Tuning.SenseRangeScale;
         Vector3 ear = body.Position + Vector3.UnitY * Tuning.EyeHeight;
         if (Vector3.DistanceSquared(ear, position) > loudnessMetres * loudnessMetres)
         {
@@ -294,7 +296,7 @@ public sealed partial class Guards
         {
             GuardState guard = _guards[i];
             FigureState body = _figures.States[guard.Figure];
-            if (i == victim || guard.Def.Dummy || body.IsDown || guard.Posed || guard.Mind == GuardMind.HandsUp)
+            if (i == victim || guard.Def.Dummy || body.IsDown || guard.Posed || guard.Mind is GuardMind.HandsUp or GuardMind.Reserve)
             {
                 continue;
             }

@@ -55,6 +55,12 @@ public sealed class HudRenderer
             DrawScope(canvas);
         }
 
+        if (state.DeathFade > 0f)
+        {
+            // Under everything else the HUD draws, so the dials and the message stay readable.
+            canvas.Rect(0, 0, canvas.Width, canvas.Height, new Color(20, 0, 0) * state.DeathFade);
+        }
+
         if (state.HitFlash > 0f)
         {
             DrawHitFlash(canvas, state.HitFlash, state.HitAngle);

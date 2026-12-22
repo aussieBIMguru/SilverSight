@@ -27,10 +27,27 @@ public enum GuardMind
     RunForAlarm,
     /// <summary>Hands up, held at gunpoint.</summary>
     HandsUp,
+    /// <summary>Waiting out of sight for the alarm: one of a wave. Sees and hears nothing until it rings.</summary>
+    Reserve,
     /// <summary>Going to pick up the gun that was shot out of his hand.</summary>
     FetchGun,
     /// <summary>Dead or knocked out. Never thinks again.</summary>
     Down,
+}
+
+/// <summary>What a guard in a fight is doing between bursts. No cover, no flanking (BRIEF §8).</summary>
+public enum FightMove
+{
+    /// <summary>Stands and fires.</summary>
+    Stand,
+    /// <summary>Drops to a knee and fires: steadier.</summary>
+    Kneel,
+    /// <summary>Steps a metre or two to one side.</summary>
+    Sidestep,
+    /// <summary>Rolls to one side. Rare, and only with room.</summary>
+    Roll,
+    /// <summary>Walks in to about six metres, firing as he comes.</summary>
+    Advance,
 }
 
 /// <summary>What changes about one guard while the level runs. Fixed storage: nothing here grows.</summary>
@@ -153,6 +170,21 @@ public sealed class GuardState
     /// <summary>True when what he is looking into deserves a proper search, not one glance round.</summary>
     public bool Searches { get; internal set; }
 
+    /// <summary>What he is doing in a fight just now.</summary>
+    public FightMove Move { get; internal set; }
+
+    /// <summary>True while it is his turn to fire: only a few may at once.</summary>
+    public bool Firing { get; internal set; }
+
+    /// <summary>Rounds left in his gun.</summary>
+    public int Magazine { get; internal set; }
+
+    /// <summary>Seconds left of a reload; he can't fire meanwhile.</summary>
+    public float ReloadLeft { get; internal set; }
+
+    /// <summary>Which alarm wave he waits in reserve for: 1 or 2; 0 for a guard already on the rig.</summary>
+    public int Wave { get; internal set; }
+
     /// <summary>A line he has just said, for the debug overlay.</summary>
     public string LastLine { get; internal set; } = string.Empty;
 
@@ -187,4 +219,12 @@ public sealed class GuardState
     internal bool LookingAbout;
     internal bool ChatLeads;
     internal float ReplanIn;
+    internal float MoveLeft;
+    internal FightMove LastMove;
+    internal int BurstLeft;
+    internal float ShotIn;
+    internal float PauseLeft;
+    internal bool FirstShot;
+    internal float ReactionDelay;
+    internal bool TriedGun;
 }

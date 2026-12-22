@@ -1,8 +1,16 @@
 # R6: Guards that fight
 
-*Planned 22 Dec 2026 with Gavin · Milestone M4, part 2 of 2 · Unattended · Status: Planned*
+*Planned 22 Dec 2026 with Gavin · Milestone M4, part 2 of 2 · Unattended · Status: Building (started 22 Dec 2026)*
 
-**Don't start until R5 is closed and Gavin has played it.** Check this file against what R5 made, and correct it where they differ.
+Started straight after R5 was built, **before Gavin had played it**, on his instruction: "start R5 and go straight on to R6 when it's closed" (D-91). So everything here stands on guards nobody has yet seen move. Where R5's play-test later changes something R6 leans on, R6 follows.
+
+**Checked against what R5 made** (22 Dec 2026), and corrected where they differ:
+- "Spotted" in R5 means he follows to 5 m and holds his aim (`Guards.Alert.cs`, `ThinkSpotted`). R6 replaces that with the fight; the old behaviour stays behind `GuardTuning.Shoots = false`, which R5's own tests use.
+- Surrender, the dropped gun, fetching it and running for the alarm exist. New here is only the gamble when you look away.
+- The alarm exists as a flag, a bell and beacons, raised by a guard at a button and shut off by the player. New here: the waves, and breaking a button.
+- R5 has no notion of difficulty beyond one number (`DifficultyTimeScale`). The settings are new here.
+- A guard's gun is in his hand but has no muzzle or magazine in the sim yet.
+- Lean is bound (Q and E) and does nothing.
 
 ## Goal
 
@@ -115,6 +123,21 @@ The bot finds unfair fights. **It can't tell whether they're fun.** Gavin decide
 - [ ] The play-test sheet is in this file
 
 ## Progress log
+
+**22 Dec 2026, P0 to P2, with the sim side of P3 and P4:** guards shoot, you can die, and they move about in a fight.
+- `Core/Difficulty.cs`: Agent, Secret Agent, Covert Agent from CAMPAIGN's table, laid over `GuardTuning` (`GuardTuning.For`). `--difficulty agent|secret|covert`.
+- `Actors/Guards.Fight.cs`: a guard who has spotted you and holds a gun fights. After his reaction time he fires bursts of 2 to 4 (an officer, single shots) with 0.6 to 1.4 s between, reloads when empty, and loses you after 4 s out of sight. **The dice choose, then a real shot is fired** from his muzzle: at the part of you he can see, or 0.45 to 1.1 m to one side. The first shot after spotting you always misses.
+- `GameSim.Fight.cs`: each of those shots is traced like any other. The nearest of wall, prop, door, another guard or you stops it. A crate saves you; a stray breaks a lamp or an alarm button; a friend who is hit reacts, can die of it, and says so.
+- **Turns:** three may fire at once; the turn passes on after each burst. A friend in the half-metre lane to you means no burst.
+- **Moves:** every 1 to 2 s he picks stand, kneel, sidestep, roll or advance to 6 m, weighted by distance, less likely to repeat, never two rolls running, never a step or roll with no floor to take it.
+- **Dying:** at no health you are down: nothing you press does anything, guards stop firing and go back to their posts, the view drops and tips, the picture fades, and any key starts the bay again after half a second.
+- **Lean:** Q and E while aiming move the eye out up to 0.5 m, less if a wall is nearer. Guards' rays go to where your head really is, so only what is round the corner is seen and shot.
+- **Corrected against the plan:** "strafing × 0.75" is applied whenever you are moving but not running; the sim can't tell a strafe from a walk towards him, and a walk towards a rifle shouldn't be safer than a walk across it.
+- Tests (`GuardFightTests`, 22): the curve; hit rates at 3, 8, 15 and 28 m over three minutes each, within 6 points of the table, and every called hit a real wound; reaction time then a first miss, on twelve seeds; bursts and gaps; the reload; damage by difficulty; death; three at once and the turn going round all five; a friend in the lane; stepping out to get a shot; a stray on a friend; a crate; hit mid-burst; all five moves; difficulty's reaction, health and notice time.
+- **Found by test:** he could roll twice running: the rule looked at the move before last.
+- R5's tests of noticing and deciding run with `Shoots = false`, which is R5's guard.
+- **Not seen or heard:** any of it.
+- 622 tests pass.
 
 ## Feedback
 

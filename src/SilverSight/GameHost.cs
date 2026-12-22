@@ -44,6 +44,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     private readonly CommandReader _reader = new();
     private readonly DebugToggles _toggles = new();
     private readonly FrameStats _stats = new();
+    private readonly string _startPad;
     private Level _level;
     private GameSim _sim;
     private RigTime _time;
@@ -80,8 +81,8 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
             pad = HalcyonRig.StartPad;
         }
 
-        _sim = GameSim.AtPad(_level, pad);
-        ApplyStartOptions(options);
+        _startPad = pad;
+        _sim = NewSim();
 
         if (options.FourByThree)
         {
@@ -149,6 +150,14 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         IsMouseVisible = !_devices.MouseCaptured;
         if (ReadsDevices)
         {
+            // Down: any key or the mouse button, freshly pressed, and you are trying again.
+            bool pressed = (_devices.Keyboard.GetPressedKeyCount() > 0 && _devices.PreviousKeyboard.GetPressedKeyCount() == 0)
+                || _devices.Mouse.LeftButton == ButtonState.Pressed;
+            if (_sim.PlayerDead && _sim.DeadSeconds > RestartAfterSeconds && pressed && !_devices.Keyboard.IsKeyDown(Keys.Escape))
+            {
+                RestartBay();
+            }
+
             HandleDebugKeys();
             _reader.AddFrame(_devices.MouseDelta, _devices.Pad.ThumbSticks.Right, _devices.WheelDelta, frameSeconds);
         }
@@ -269,8 +278,10 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     /// </summary>
     private Level BuildRig(RigTime time, int maxGuards)
     {
-        bool garrison = _options.Bay == "guards" || maxGuards >= 0;
-        LevelDef def = HalcyonRig.Build(time, out IReadOnlyList<string> builderProblems, garrison: garrison);
+        RigGuards guards = _options.Bay == "ambush" ? RigGuards.Ambush
+            : _options.Bay == "guards" || maxGuards >= 0 ? RigGuards.Garrison
+            : RigGuards.None;
+        LevelDef def = HalcyonRig.Build(time, out IReadOnlyList<string> builderProblems, guards: guards);
         if (maxGuards >= 0)
         {
             // Keep the posed targets and the first few guards; drop the rest.
@@ -285,6 +296,41 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         }
 
         return level;
+    }
+
+    /// <summary>Seconds after dying before a key press starts the bay again: long enough not to be an accident.</summary>
+    private const float RestartAfterSeconds = 0.5f;
+
+    /// <summary>
+    /// A fresh sim at the bay's start, set up as the command line asked. In the bays with guards who fight,
+    /// the player starts with whatever armour the difficulty allows.
+    /// </summary>
+    private GameSim NewSim()
+    {
+        _sim = GameSim.AtPad(_level, _startPad, difficulty: Difficulty.Find(_options.Difficulty));
+        if (_options.Bay is "guards" or "ambush")
+        {
+            _sim.Vitals.AddArmour(_sim.Difficulty.StartArmour);
+        }
+
+        ApplyStartOptions(_options);
+        return _sim;
+    }
+
+    /// <summary>After dying: the bay starts again from the top, at once.</summary>
+    private void RestartBay()
+    {
+        if (_worldEffect is null || _textures is null)
+        {
+            return;
+        }
+
+        _level = BuildRig(_time, _options.MaxGuards);
+        NewSim();
+        _presenter?.Dispose();
+        _presenter = new GamePresenter(GraphicsDevice, _worldEffect, _sim, _textures);
+        _spectatorRoom = -1;
+        _sceneClock.ForceRefresh();
     }
 
     /// <summary>

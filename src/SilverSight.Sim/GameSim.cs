@@ -13,7 +13,8 @@ namespace SilverSight.Sim;
 /// The whole simulation: a level, what changes in it, the player, the guns and the figures. It steps at a
 /// fixed rate from plain commands and reports what happened as events; it never draws or plays anything.
 /// </summary>
-public sealed class GameSim
+/// <remarks>Being shot at, leaning and dying are in <c>GameSim.Fight.cs</c>.</remarks>
+public sealed partial class GameSim
 {
     /// <summary>How far a shot is traced, in metres.</summary>
     public const float ShotRange = 400f;
@@ -36,11 +37,14 @@ public sealed class GameSim
     /// <param name="tuning">Player feel numbers; the defaults if null.</param>
     /// <param name="seed">Seed for the sim's random numbers (shot spread).</param>
     /// <param name="loadout">The guns carried; the core four if null.</param>
-    /// <param name="guardTuning">Guard feel numbers; the defaults if null.</param>
+    /// <param name="guardTuning">Guard feel numbers; the defaults if null. The difficulty is laid over them.</param>
+    /// <param name="difficulty">The difficulty; the middle one if null.</param>
     public GameSim(
         Level level, Vector3 start, float yaw, PlayerTuning? tuning = null, uint seed = 1,
-        IReadOnlyList<WeaponDefinition>? loadout = null, GuardTuning? guardTuning = null)
+        IReadOnlyList<WeaponDefinition>? loadout = null, GuardTuning? guardTuning = null, Difficulty? difficulty = null)
     {
+        Difficulty = difficulty ?? Difficulty.SecretAgent;
+        guardTuning = (guardTuning ?? GuardTuning.Default).For(Difficulty);
         Level = level;
         State = new LevelState(level);
         Doors = new Doors(level, State);
@@ -81,6 +85,30 @@ public sealed class GameSim
     /// <summary>The guards: the figures that walk, notice and react.</summary>
     public Guards Guards { get; }
 
+    /// <summary>The difficulty this sim runs at.</summary>
+    public Difficulty Difficulty { get; }
+
+    /// <summary>True once the player's health has run out. Nothing they press does anything after that.</summary>
+    public bool PlayerDead => Vitals.IsDown;
+
+    /// <summary>Seconds since the player died; 0 while alive. The view tips and fades by it.</summary>
+    public float DeadSeconds { get; private set; }
+
+    /// <summary>How far the player is leaning out while aiming: −1 fully left, 1 fully right.</summary>
+    public float Lean { get; private set; }
+
+    /// <summary>Where the player sees and shoots from: the eye, moved sideways by a lean.</summary>
+    public Vector3 ViewEye => Player.Eye + LeanOffset;
+
+    /// <summary>How far the eye is moved by leaning, after any wall in the way.</summary>
+    public Vector3 LeanOffset { get; private set; }
+
+    /// <summary>How far a full lean moves the eye, in metres, and how fast a lean comes on, per second.</summary>
+    public const float LeanMetres = 0.5f;
+
+    /// <inheritdoc cref="LeanMetres"/>
+    public const float LeanPerSecond = 6f;
+
     /// <summary>Steps taken so far. The sim's only clock.</summary>
     public long Tick { get; private set; }
 
@@ -94,15 +122,17 @@ public sealed class GameSim
     public double Seconds { get; private set; }
 
     /// <summary>Starts at a named pad. Falls back to the middle of the first room if the pad is missing.</summary>
-    public static GameSim AtPad(Level level, string padId, PlayerTuning? tuning = null)
+    public static GameSim AtPad(
+        Level level, string padId, PlayerTuning? tuning = null, GuardTuning? guardTuning = null, Difficulty? difficulty = null, uint seed = 1)
     {
         if (level.FindPad(padId) is PadDef pad)
         {
-            return new GameSim(level, pad.Position, pad.YawDegrees * MathF.PI / 180f, tuning);
+            return new GameSim(level, pad.Position, pad.YawDegrees * MathF.PI / 180f, tuning, seed, guardTuning: guardTuning, difficulty: difficulty);
         }
 
         Room first = level.Rooms[0];
-        return new GameSim(level, new Vector3(first.Centre.X, first.FloorAt(first.Centre), first.Centre.Y), 0f, tuning);
+        return new GameSim(
+            level, new Vector3(first.Centre.X, first.FloorAt(first.Centre), first.Centre.Y), 0f, tuning, seed, guardTuning: guardTuning, difficulty: difficulty);
     }
 
     /// <summary>
@@ -136,12 +166,17 @@ public sealed class GameSim
     {
         Tick++;
         Seconds += stepSeconds;
-        bool usePressed = command.IsHeld(CommandButtons.Use) && (_previousButtons & CommandButtons.Use) == 0;
-        _previousButtons = command.Buttons;
+
+        // Once the player is down nothing they press does anything; the world goes on without them.
+        PlayerCommand input = PlayerDead ? PlayerCommand.Idle : command;
+        DeadSeconds = PlayerDead ? DeadSeconds + stepSeconds : 0f;
+        bool usePressed = input.IsHeld(CommandButtons.Use) && (_previousButtons & CommandButtons.Use) == 0;
+        _previousButtons = input.Buttons;
 
         // Aim first: while aiming it turns look into crosshair movement and keeps the wheel for zoom.
         bool gunUp = Weapons.Phase is WeaponPhase.Ready or WeaponPhase.Firing;
-        PlayerCommand acted = Aim.Step(command, gunUp ? Weapons.Current?.Definition : null, stepSeconds);
+        PlayerCommand acted = Aim.Step(input, gunUp ? Weapons.Current?.Definition : null, stepSeconds);
+        StepLean(input, stepSeconds);
         Player.SpeedScale = 1f + (Aim.Tuning.MoveScale - 1f) * Aim.Zoom;
         Player.Step(Level, State, acted, stepSeconds, Events);
         Vitals.Step(stepSeconds);
@@ -178,6 +213,7 @@ public sealed class GameSim
 
         MakeFootstepNoise(stepSeconds);
         Guards.Step(SeenPlayer(), stepSeconds, Seconds, Events);
+        ResolveGuardShots();
         KeepPlayerOffBodies();
         PickUpGuns();
         Figures.Step(stepSeconds);
@@ -257,8 +293,8 @@ public sealed class GameSim
         Vector3 velocity = Player.Velocity;
         bool gunUp = Weapons.Phase is WeaponPhase.Ready or WeaponPhase.Firing;
         return new PlayerSeen(
-            Player.Position, Player.Eye, Player.Height, Player.Room, new Vector2(velocity.X, velocity.Z).Length(),
-            Player.Crouched, Player.Yaw, Aim.Direction(Player.Yaw, Player.Pitch), gunUp, !Vitals.IsDown);
+            Player.Position, ViewEye, Player.Height, Player.Room, new Vector2(velocity.X, velocity.Z).Length(),
+            Player.Crouched, Player.Yaw, Aim.Direction(Player.Yaw, Player.Pitch), gunUp, !Vitals.IsDown, MathF.Abs(Lean) > 0.3f);
     }
 
     /// <summary>
@@ -295,7 +331,7 @@ public sealed class GameSim
     private void FireShot()
     {
         WeaponDefinition gun = Weapons.Current!.Definition;
-        Vector3 eye = Player.Eye;
+        Vector3 eye = ViewEye;
         bool moving = new Vector2(Player.Velocity.X, Player.Velocity.Z).Length() > SpeedCountsAsMoving || !Player.Grounded;
 
         // Spread: tilt the aim by a random point in a disc whose radius is the tangent of the spread angle.
@@ -341,16 +377,8 @@ public sealed class GameSim
             return;
         }
 
-        SurfaceKind surface = Surfaces.FromTexture(Level.TextureAt(worldHit));
-        int door = worldHit.Kind == RayHitKind.Door ? worldHit.Index : -1;
-        Events.Add(new SimEvent(SimEventKind.BulletHit, -1, worldHit.Point, worldHit.Distance, worldHit.Normal, (int)surface, door));
-
-        // A shot that strikes a lamp's fitting puts it out.
-        int lamp = NearestLitLamp(worldHit.Point, LampHitRadius);
-        if (lamp >= 0)
-        {
-            BreakLamp(lamp);
-        }
+        // A shot that strikes a lamp's fitting puts it out; one on an alarm button breaks it.
+        StrikeWorld(worldHit);
     }
 
     /// <summary>How far a strike with a gun reaches, in metres across the floor. A first guess.</summary>
@@ -480,8 +508,13 @@ public sealed class GameSim
                 break;
 
             case ButtonAction.Alarm:
-                // The player can shut the alarm off at a button, but has no reason to raise it.
-                if (Guards.AlarmOn)
+                // The player can shut the alarm off at a button, but has no reason to raise it. A button that
+                // has been shot out does nothing for anyone.
+                if (Guards.IsAlarmButtonBroken(index))
+                {
+                    Messages.Add("BROKEN");
+                }
+                else if (Guards.AlarmOn)
                 {
                     Guards.StopAlarm(Events);
                     Messages.Add("ALARM OFF");

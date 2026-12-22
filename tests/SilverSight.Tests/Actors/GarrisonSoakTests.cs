@@ -54,7 +54,7 @@ public sealed class GarrisonSoakTests
     public void ARifleShotInTheStoreroom_BringsThreeAtMost_AndTheyFindYou()
     {
         Level level = Level.Build(HalcyonRig.Build());
-        GameSim sim = GameSim.AtPad(level, "bay.guards");
+        GameSim sim = GameSim.AtPad(level, "bay.guards", guardTuning: GuardWorld.Quiet);
         sim.Step(PlayerCommand.Idle with { SelectWeapon = 3 }, Step);
         for (int i = 0; i < 90; i++)
         {

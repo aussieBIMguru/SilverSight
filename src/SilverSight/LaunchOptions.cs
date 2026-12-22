@@ -32,6 +32,9 @@ public sealed record LaunchOptions
     /// <summary>Build the rig for night instead of day.</summary>
     public bool Night { get; init; }
 
+    /// <summary>The difficulty: <c>agent</c>, <c>secret</c> (the usual one) or <c>covert</c>.</summary>
+    public string Difficulty { get; init; } = "secret";
+
     /// <summary>Guards neither sense, decide nor walk; they still react to being hit.</summary>
     public bool FreezeGuards { get; init; }
 
@@ -128,6 +131,18 @@ public sealed record LaunchOptions
 
                 case "--night":
                     options = options with { Night = true };
+                    break;
+
+                case "--difficulty":
+                    if (HasValue(args, i) && SilverSight.Sim.Core.Difficulty.All.Any(d => string.Equals(d.Name, args[i + 1], StringComparison.OrdinalIgnoreCase)))
+                    {
+                        options = options with { Difficulty = args[++i].ToLowerInvariant() };
+                    }
+                    else
+                    {
+                        warnings.Add("--difficulty needs agent, secret or covert");
+                    }
+
                     break;
 
                 case "--freeze-guards":

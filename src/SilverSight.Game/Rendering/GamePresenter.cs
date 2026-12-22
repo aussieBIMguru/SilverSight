@@ -85,6 +85,12 @@ public sealed class GamePresenter : IDisposable
                     _lights.AddFlash(sim.Level, sim.State, simEvent.Position, simEvent.Amount);
                     break;
 
+                case SimEventKind.GuardFired:
+                    // A guard's shot: a flash at his muzzle and a streak along the way it went.
+                    _lights.AddFlash(sim.Level, sim.State, simEvent.Position, GuardFlashRadius);
+                    _effects.AddTracer(simEvent.Position, simEvent.Position + simEvent.Direction * GuardTracerMetres);
+                    break;
+
                 case SimEventKind.ShotFired:
                     if (barrel is N.Vector3 unfinished)
                     {
@@ -130,6 +136,12 @@ public sealed class GamePresenter : IDisposable
         }
     }
 
+    /// <summary>How far a guard's muzzle flash lights, and how long the streak of his shot is drawn, in metres.</summary>
+    public const float GuardFlashRadius = 5f;
+
+    /// <inheritdoc cref="GuardFlashRadius"/>
+    public const float GuardTracerMetres = 14f;
+
     /// <summary>Advances everything that animates by one frame.</summary>
     public void Update(GameSim sim, float frameSeconds)
     {
@@ -155,8 +167,25 @@ public sealed class GamePresenter : IDisposable
         }
 
         CameraPose camera = CameraView.FromPlayer(sim.Level, sim.Player, alpha, pendingYaw, pendingPitch);
-        return camera with { Pitch = camera.Pitch + _weapon.CameraKickRadians };
+
+        // Leaning moves the eye out sideways. Dying drops it towards the floor and tips it back.
+        float fallen = MathF.Min(1f, sim.DeadSeconds / DeathFallSeconds);
+        fallen = fallen * fallen * (3f - 2f * fallen);
+        return camera with
+        {
+            Eye = camera.Eye + sim.LeanOffset - N.Vector3.UnitY * (DeathDropMetres * fallen),
+            Pitch = camera.Pitch + _weapon.CameraKickRadians + DeathTipRadians * fallen,
+        };
     }
+
+    /// <summary>When the player dies: how far the view drops, how far it tips back, and over how long.</summary>
+    public const float DeathDropMetres = 1.1f;
+
+    /// <inheritdoc cref="DeathDropMetres"/>
+    public const float DeathTipRadians = 0.7f;
+
+    /// <inheritdoc cref="DeathDropMetres"/>
+    public const float DeathFallSeconds = 0.8f;
 
     /// <summary>Draws the scene into the low-res target and leaves the target closed.</summary>
     public void DrawScene(RetroTarget target, GameSim sim, in SceneRequest request)

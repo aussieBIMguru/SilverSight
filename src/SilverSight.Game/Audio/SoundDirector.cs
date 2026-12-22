@@ -155,6 +155,23 @@ public sealed class SoundDirector : IDisposable
                 case SimEventKind.AlarmStopped:
                     _alarmOn = false;
                     break;
+
+                case SimEventKind.GuardFired:
+                    // The same guns as yours, heard from where he stands.
+                    Placed(sim, Sounds.GunShot(simEvent.Detail == 1 ? "kolt_varga_74" : "wren9"), simEvent.Position, GuardGunMetres);
+                    break;
+
+                case SimEventKind.GuardReloading:
+                    Placed(sim, Sounds.ReloadStart, simEvent.Position + N.Vector3.UnitY * 1.3f, SmallSoundMetres);
+                    break;
+
+                case SimEventKind.GuardReloaded:
+                    Placed(sim, Sounds.ReloadClick, simEvent.Position + N.Vector3.UnitY * 1.3f, SmallSoundMetres);
+                    break;
+
+                case SimEventKind.AlarmButtonBroken:
+                    Placed(sim, Sounds.LampBreak, simEvent.Position, SmallSoundMetres);
+                    break;
             }
         }
 
@@ -165,6 +182,9 @@ public sealed class SoundDirector : IDisposable
             Placed(sim, voice, line.Position, line.Shout ? ShoutMetres : TalkMetres);
         }
     }
+
+    /// <summary>How far a guard's gunfire is heard, in metres.</summary>
+    public const float GuardGunMetres = 70f;
 
     /// <summary>How far a guard's talk and a guard's shout are heard, in metres.</summary>
     public const float TalkMetres = 14f;

@@ -241,4 +241,148 @@ public sealed record GuardTuning
 
     /// <summary>How near the player must come to a gun on the floor to pick it up, in metres.</summary>
     public float PlayerPickUpMetres { get; init; } = 0.9f;
+
+    // ── Fighting (R6) ─────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Whether a guard who has spotted you shoots. False gives R5's guard, who only comes close and holds
+    /// his aim: for judging the quiet half on its own, and for tests of it.
+    /// </summary>
+    public bool Shoots { get; init; } = true;
+
+    /// <summary>
+    /// Whether a fighting guard moves about between bursts. False keeps him standing where he spotted you:
+    /// for measuring how well he shoots with nothing else going on.
+    /// </summary>
+    public bool FightMoves { get; init; } = true;
+
+    /// <summary>Seconds between spotting you and his first shot.</summary>
+    public float ReactionSeconds { get; init; } = 0.7f;
+
+    /// <summary>Distances and his chance to hit with each shot at them, read as one curve.</summary>
+    public float[] HitAtMetres { get; init; } = [3f, 8f, 15f, 30f, 45f];
+
+    /// <inheritdoc cref="HitAtMetres"/>
+    public float[] HitChance { get; init; } = [0.7f, 0.45f, 0.25f, 0.08f, 0.02f];
+
+    /// <summary>Every chance to hit is multiplied by this: the difficulty's accuracy.</summary>
+    public float AccuracyScale { get; init; } = 1f;
+
+    /// <summary>What your moving does to his chance: running, crossing his line of fire, crouched, leaning out.</summary>
+    public float RunningHitScale { get; init; } = 0.6f;
+
+    /// <inheritdoc cref="RunningHitScale"/>
+    public float StrafingHitScale { get; init; } = 0.75f;
+
+    /// <inheritdoc cref="RunningHitScale"/>
+    public float CrouchedHitScale { get; init; } = 0.85f;
+
+    /// <inheritdoc cref="RunningHitScale"/>
+    public float LeaningHitScale { get; init; } = 0.6f;
+
+    /// <summary>What his own state does to it: kneeling, on the move, just hit.</summary>
+    public float KneelingHitScale { get; init; } = 1.2f;
+
+    /// <inheritdoc cref="KneelingHitScale"/>
+    public float MovingHitScale { get; init; } = 0.5f;
+
+    /// <inheritdoc cref="KneelingHitScale"/>
+    public float JustHitScale { get; init; } = 0.4f;
+
+    /// <summary>Seconds after a hit during which he counts as just hit.</summary>
+    public float JustHitSeconds { get; init; } = 1f;
+
+    /// <summary>An officer's chance to hit against a soldier's.</summary>
+    public float OfficerHitScale { get; init; } = 1.25f;
+
+    /// <summary>How far to one side of you a shot that misses is aimed, least and most, in metres.</summary>
+    public float MissMinMetres { get; init; } = 0.45f;
+
+    /// <inheritdoc cref="MissMinMetres"/>
+    public float MissMaxMetres { get; init; } = 1.1f;
+
+    /// <summary>Shots in a rifle burst, least and most. A pistol fires one at a time.</summary>
+    public int BurstMin { get; init; } = 2;
+
+    /// <inheritdoc cref="BurstMin"/>
+    public int BurstMax { get; init; } = 4;
+
+    /// <summary>Seconds between a guard's bursts, least and most.</summary>
+    public float BurstGapMin { get; init; } = 0.6f;
+
+    /// <inheritdoc cref="BurstGapMin"/>
+    public float BurstGapMax { get; init; } = 1.4f;
+
+    /// <summary>Seconds a guard takes to reload.</summary>
+    public float ReloadSeconds { get; init; } = 2.2f;
+
+    /// <summary>Damage to you from a guard's rifle round and pistol round, before difficulty.</summary>
+    public float RifleDamage { get; init; } = 7f;
+
+    /// <inheritdoc cref="RifleDamage"/>
+    public float PistolDamage { get; init; } = 9f;
+
+    /// <summary>Every bullet's damage to you is multiplied by this: the difficulty's.</summary>
+    public float DamageScale { get; init; } = 1f;
+
+    /// <summary>Most guards firing at once. The rest move, or wait their turn.</summary>
+    public int MaxFiring { get; init; } = 3;
+
+    /// <summary>Seconds between a fighting guard's choices of what to do next, least and most.</summary>
+    public float MoveGapMin { get; init; } = 1f;
+
+    /// <inheritdoc cref="MoveGapMin"/>
+    public float MoveGapMax { get; init; } = 2f;
+
+    /// <summary>How far a sidestep goes, least and most, and how far a roll goes, in metres.</summary>
+    public float SidestepMin { get; init; } = 1f;
+
+    /// <inheritdoc cref="SidestepMin"/>
+    public float SidestepMax { get; init; } = 2f;
+
+    /// <inheritdoc cref="SidestepMin"/>
+    public float RollMetres { get; init; } = 2.2f;
+
+    /// <summary>How near he comes when he advances, in metres.</summary>
+    public float AdvanceToMetres { get; init; } = 6f;
+
+    /// <summary>Half the width of the lane to you he checks for friends before firing, in metres.</summary>
+    public float LaneMetres { get; init; } = 0.5f;
+
+    /// <summary>Seconds the others are shaken for when their officer goes down, and what it does to their aim.</summary>
+    public float ShakenSeconds { get; init; } = 10f;
+
+    /// <inheritdoc cref="ShakenSeconds"/>
+    public float ShakenHitScale { get; init; } = 0.6f;
+
+    /// <summary>Chance a prisoner you stop watching goes for his gun instead of the alarm. Never the same man twice.</summary>
+    public float GrabGunChance { get; init; } = 0.4f;
+
+    /// <summary>Seconds from the alarm being raised to the first wave setting out, and between waves.</summary>
+    public float WaveDelaySeconds { get; init; } = 3f;
+
+    /// <inheritdoc cref="WaveDelaySeconds"/>
+    public float WaveGapSeconds { get; init; } = 15f;
+
+    /// <summary>Guards in each wave.</summary>
+    public int WaveSize { get; init; } = 3;
+
+    /// <summary>What a guard's health is multiplied by: the difficulty's.</summary>
+    public float HealthScale { get; init; } = 1f;
+
+    /// <summary>What his sight range and the reach of his hearing are multiplied by: the difficulty's.</summary>
+    public float SenseRangeScale { get; init; } = 1f;
+
+    /// <summary>These numbers with a difficulty's laid over them.</summary>
+    public GuardTuning For(Core.Difficulty difficulty) => this with
+    {
+        ReactionSeconds = difficulty.ReactionSeconds,
+        AccuracyScale = difficulty.Accuracy,
+        DamageScale = difficulty.DamageToYou,
+        HealthScale = difficulty.GuardHealth,
+        DifficultyTimeScale = difficulty.NoticeTime,
+        SenseRangeScale = difficulty.SenseRange,
+        WaveSize = difficulty.WaveSize,
+        WaveGapSeconds = difficulty.WaveGapSeconds,
+    };
 }

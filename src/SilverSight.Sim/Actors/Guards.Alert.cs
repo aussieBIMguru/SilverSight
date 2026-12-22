@@ -93,8 +93,17 @@ public sealed partial class Guards
         guard.FoundBody = -1;
         Halt(index);
         SetMind(index, GuardMind.Spotted);
+        StartFight(index);
         Say(index, Pick(GuardLines.Spotted), shout: true);
         RaiseOthers(index);
+
+        // An officer points, shouts, and goes for the alarm first if it is nearer to him than you are.
+        FigureState body = _figures.States[guard.Figure];
+        if (Tuning.Shoots && guard.Def.Kind == GuardKind.Officer && !AlarmOn
+            && NearestWorkingAlarm(body.Position, out float toAlarm) >= 0 && toAlarm < Vector3.Distance(body.Position, guard.Interest))
+        {
+            StartRunForAlarm(index);
+        }
     }
 
     /// <summary>
@@ -285,6 +294,7 @@ public sealed partial class Guards
         {
             // Nearest first, by the straight line; the first he can find a way to is the one.
             Span<bool> tried = stackalloc bool[_alarmStands.Length];
+            _buttonBroken.CopyTo(tried);
             for (int n = 0; n < _alarmStands.Length && guard.AlarmButton < 0; n++)
             {
                 int nearest = -1;
@@ -297,6 +307,11 @@ public sealed partial class Guards
                         best = distance;
                         nearest = i;
                     }
+                }
+
+                if (nearest < 0)
+                {
+                    break;
                 }
 
                 tried[nearest] = true;
@@ -325,7 +340,8 @@ public sealed partial class Guards
             return;
         }
 
-        if (!AlarmOn && guard.AlarmButton >= 0 && guard.Path.Done)
+        // A button shot out while he was on his way is no use to him.
+        if (!AlarmOn && guard.AlarmButton >= 0 && guard.Path.Done && !_buttonBroken[guard.AlarmButton])
         {
             RaiseAlarm(_alarmButtons[guard.AlarmButton], events);
         }
@@ -347,11 +363,17 @@ public sealed partial class Guards
 
         AlarmOn = true;
         _state.AlarmOn = true;
+        _alarmRaisedAt = _level.Def.Buttons[button].Position with { Y = _level.Def.Buttons[button].Position.Y - 1.3f };
+        _alarmRaisedRoom = _level.RoomIndex(_level.Def.Buttons[button].Room);
+
+        // The first wave sets out in a moment; raised again after being shut off, the next one does.
+        _nextWave = Math.Max(1, _nextWave);
+        _waveIn = Tuning.WaveDelaySeconds;
         events.Add(new SimEvent(SimEventKind.AlarmRaised, button, _level.Def.Buttons[button].Position));
         for (int i = 0; i < _guards.Length; i++)
         {
             GuardState guard = _guards[i];
-            if (!guard.Def.Dummy && guard.Mind != GuardMind.Down)
+            if (!guard.Def.Dummy && guard.Mind is not (GuardMind.Down or GuardMind.Reserve))
             {
                 guard.Alert = true;
                 CarryGunFor(i);
@@ -436,6 +458,18 @@ public sealed partial class Guards
             guard.HasSpotted = true;
             guard.Interest = player.Feet;
             guard.InterestRoom = player.Room;
+
+            // Four in ten go for the gun at their feet instead of the alarm; never the same man twice.
+            bool gunThere = guard.DroppedGun >= 0 && _looseGuns[guard.DroppedGun].There;
+            if (Tuning.Shoots && gunThere && !guard.TriedGun && _random.NextFloat() < Tuning.GrabGunChance)
+            {
+                guard.TriedGun = true;
+                SetMind(index, GuardMind.FetchGun);
+                guard.PickUpLeft = Tuning.PickUpSeconds;
+                GoTo(index, _looseGuns[guard.DroppedGun].Position, Tuning.RunSpeed);
+                return;
+            }
+
             StartRunForAlarm(index);
         }
     }

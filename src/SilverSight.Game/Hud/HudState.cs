@@ -65,6 +65,9 @@ public readonly record struct HudState
     /// <summary>True when the words were shouted: drawn brighter.</summary>
     public bool SubtitleShout { get; init; }
 
+    /// <summary>How far the picture has faded to black after dying, 0 to 1.</summary>
+    public float DeathFade { get; init; }
+
     /// <summary>How strong the red edge flash is, 0 to 1.</summary>
     public float HitFlash { get; init; }
 
@@ -178,6 +181,15 @@ public sealed class HudDirector
         }
     }
 
+    /// <summary>After dying: seconds before the fade starts, seconds it takes, and how dark it gets.</summary>
+    public const float DeathFadeAfter = 0.4f;
+
+    /// <inheritdoc cref="DeathFadeAfter"/>
+    public const float DeathFadeSeconds = 2f;
+
+    /// <inheritdoc cref="DeathFadeAfter"/>
+    public const float DeathFadeMost = 0.85f;
+
     /// <summary>Seconds a line someone said stays on screen, including its fade.</summary>
     public const float SubtitleSeconds = 2.8f;
 
@@ -238,9 +250,11 @@ public sealed class HudDirector
             Scope = scoped,
             Health = sim.Vitals.Health / PlayerVitals.MaxHealth,
             Armour = sim.Vitals.Armour / PlayerVitals.MaxArmour,
-            Dials = MathF.Min(_dialIn, MathF.Min(1f, _dialLeft / DialFadeSeconds)),
-            Message = _messageLeft > 0f ? _message : null,
-            MessageAlpha = MathF.Min(1f, _messageLeft / 0.5f),
+            // Dead: the dials stay up, empty, and the picture fades slowly; the way back is any key.
+            Dials = sim.PlayerDead ? 1f : MathF.Min(_dialIn, MathF.Min(1f, _dialLeft / DialFadeSeconds)),
+            DeathFade = Math.Clamp((sim.DeadSeconds - DeathFadeAfter) / DeathFadeSeconds, 0f, DeathFadeMost),
+            Message = sim.PlayerDead ? "YOU ARE DOWN - PRESS ANY KEY" : _messageLeft > 0f ? _message : null,
+            MessageAlpha = sim.PlayerDead ? 1f : MathF.Min(1f, _messageLeft / 0.5f),
             Subtitle = _subtitleLeft > 0f ? _subtitle : null,
             SubtitleAlpha = MathF.Min(1f, _subtitleLeft / 0.5f),
             SubtitleShout = _subtitleShout,

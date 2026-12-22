@@ -68,6 +68,7 @@ public sealed partial class Guards
 
         _alarmButtons = [.. buttons];
         _alarmStands = [.. stands];
+        _buttonBroken = new bool[_alarmButtons.Length];
     }
 
     /// <summary>Changes what a guard is doing, starts the clock on it, and drops whatever habit he was in.</summary>
@@ -77,6 +78,12 @@ public sealed partial class Guards
         if (guard.Mind == mind)
         {
             return;
+        }
+
+        // Whatever he goes on to, he is no longer taking his turn to fire.
+        if (guard.Mind == GuardMind.Spotted)
+        {
+            StopFiring(guard);
         }
 
         guard.Mind = mind;
@@ -184,7 +191,17 @@ public sealed partial class Guards
                 ThinkSearch(index, stepSeconds);
                 break;
             case GuardMind.Spotted:
-                ThinkSpotted(index, player);
+                // With a gun in his hand he fights (R6). Without one, or with shooting switched off, he
+                // only comes close and holds his ground (R5).
+                if (Tuning.Shoots && guard.Armed)
+                {
+                    ThinkFight(index, player, stepSeconds, events);
+                }
+                else
+                {
+                    ThinkSpotted(index, player);
+                }
+
                 break;
             case GuardMind.CheckBody:
                 ThinkCheckBody(index, stepSeconds);

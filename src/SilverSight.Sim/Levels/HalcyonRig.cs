@@ -32,12 +32,11 @@ public static partial class HalcyonRig
 
     /// <summary>Builds the rig's data. Any trouble the builder had is in <paramref name="problems"/>.</summary>
     /// <param name="problems">Any trouble the builder had.</param>
-    /// <param name="garrison">
-    /// False leaves the rig's own guards off it: their posts, alarm buttons and beacons stay, and so do the
-    /// dummies in the drill room. The bays that are about something else (moving, light, guns) are tried in
-    /// peace that way.
+    /// <param name="guards">
+    /// Who is on the rig. With nobody, the posts, alarm buttons and beacons stay, and so do the dummies in
+    /// the drill room: the bays that are about something else (moving, light, guns) are tried in peace.
     /// </param>
-    public static LevelDef Build(out IReadOnlyList<string> problems, bool garrison = true)
+    public static LevelDef Build(out IReadOnlyList<string> problems, RigGuards guards = RigGuards.Garrison)
     {
         LevelBuilder b = new("halcyon");
         BuildBlock(b);
@@ -46,7 +45,7 @@ public static partial class HalcyonRig
         BuildLightBay(b);
         BuildRange(b);
         BuildDummyBay(b);
-        BuildGarrison(b, garrison);
+        BuildGarrison(b, guards);
         problems = b.Problems;
         return b.Build();
     }

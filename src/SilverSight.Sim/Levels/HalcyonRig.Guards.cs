@@ -3,6 +3,17 @@ using SilverSight.Sim.World;
 
 namespace SilverSight.Sim.Levels;
 
+/// <summary>Who is on the rig, besides the dummies in the drill room.</summary>
+public enum RigGuards
+{
+    /// <summary>Nobody: for the bays that are about something else.</summary>
+    None,
+    /// <summary>The garrison on its posts and patrols, with two waves in the barracks: the <c>guards</c> bay.</summary>
+    Garrison,
+    /// <summary>Four soldiers and an officer on the deck, facing the door: the <c>ambush</c> bay.</summary>
+    Ambush,
+}
+
 public static partial class HalcyonRig
 {
     /// <summary>
@@ -47,9 +58,15 @@ public static partial class HalcyonRig
     /// drill hall, the deck and the helipad, with two alarm buttons. The player starts in the storeroom,
     /// behind a shut door, with the helipad as somewhere to get to.
     /// </summary>
-    private static void BuildGarrison(LevelBuilder b, bool withGuards)
+    private static void BuildGarrison(LevelBuilder b, RigGuards who)
     {
         const float padY = 1.2f, pumpY = -3.2f;
+
+        // The barracks, west of the drill hall behind a shut door: where an alarm's waves wait.
+        string barracks = b.Box("barracks", -21.6f, -1.2f, -14.6f, 4.8f, 0f, 3f, Interior, r => r with { Ambient = new Vector3(0.14f, 0.13f, 0.12f) });
+        b.Doorway("move.hall", barracks, new Vector2(-14.45f, 2f), 1.2f, 2.1f, Frame, SlidingDoor);
+        b.Lamp("barracks.1", barracks, new Vector3(-18.1f, 2.85f, 1.8f), WarmLamp, 7f);
+        b.Pad("bay.ambush", "deck.1", new Vector3(15.7f, 0f, -1f), -90f);
 
         // Posts. A pad's facing is the way a guard stands when he stops there.
         b.Pad("post.corridor.west", "corridor", new Vector3(1.4f, 0f, -1f), -90f);
@@ -75,9 +92,28 @@ public static partial class HalcyonRig
 
         b.Pad("bay.guards", "store", new Vector3(1.4f, 0f, -4.2f), -90f);
         BuildAlarm(b);
-        if (!withGuards)
+        if (who == RigGuards.None)
         {
             return;
+        }
+
+        if (who == RigGuards.Ambush)
+        {
+            // The set piece for a fight: four soldiers and an officer spread across the deck, facing the
+            // block's door, which is where the player comes out.
+            b.Guard("ambush.soldier.1", "deck.2", new Vector3(24.5f, 0f, -6.5f), 90f, new GuardDef());
+            b.Guard("ambush.soldier.2", "deck.5", new Vector3(26.5f, 0f, 2.2f), 90f, new GuardDef());
+            b.Guard("ambush.soldier.3", "deck.4", new Vector3(21.3f, 0f, 6.6f), 110f, new GuardDef());
+            b.Guard("ambush.soldier.4", "deck.2", new Vector3(29.4f, 0f, -2.4f), 90f, new GuardDef());
+            b.Guard("ambush.officer", "deck.5", new Vector3(28.6f, 0f, 8.4f), 100f, new GuardDef(GuardKind.Officer));
+            return;
+        }
+
+        // Two waves of three wait in the barracks for the alarm.
+        for (int i = 0; i < 6; i++)
+        {
+            Vector3 at = new(-20.6f + i % 3 * 2.2f, 0f, 0.4f + i / 3 * 2.6f);
+            b.Guard($"reserve.{i + 1}", barracks, at, -90f, new GuardDef(Wave: 1 + i / 3));
         }
 
         GuardDef Soldier(params string[] route) => new(GuardKind.Soldier, route);

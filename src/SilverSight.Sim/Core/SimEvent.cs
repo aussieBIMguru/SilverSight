@@ -68,6 +68,21 @@ public enum SimEventKind
     AlarmStopped,
     /// <summary>A guard flinched from a hit that didn't put him down. Subject is the figure.</summary>
     FigureFlinched,
+    /// <summary>
+    /// A guard fired. Subject is the figure, Position the muzzle, Direction the way the shot went, Detail 1
+    /// for a rifle and 0 for a pistol.
+    /// </summary>
+    GuardFired,
+    /// <summary>A guard began to reload. Subject is the figure.</summary>
+    GuardReloading,
+    /// <summary>A guard finished reloading.</summary>
+    GuardReloaded,
+    /// <summary>The player's health ran out.</summary>
+    PlayerDied,
+    /// <summary>An alarm button was shot out: nobody can raise the alarm from it now. Subject is the button.</summary>
+    AlarmButtonBroken,
+    /// <summary>A wave of guards set out in answer to the alarm. Detail is which wave, 1 or 2.</summary>
+    WaveSetOut,
 }
 
 /// <summary>One event.</summary>
