@@ -83,7 +83,25 @@ public sealed class HudRenderer
             canvas.Text(_text, Margin + 1, y + 1, Shadow * state.MessageAlpha);
             canvas.Text(_text, Margin, y, Ink * state.MessageAlpha);
         }
+
+        if (state.Subtitle is not null && state.SubtitleAlpha > 0f)
+        {
+            // What someone said: centred, a few lines up from the bottom, clear of the message and the ammo.
+            _text.Clear().Append('"').Append(state.Subtitle).Append('"');
+            _text.Replace('"', '\'');
+            int width = _text.Length * PixelFont.Advance;
+            int x = Math.Max(Margin, (canvas.Width - width) / 2);
+            int y = canvas.Height - Margin - PixelFont.GlyphHeight - SubtitleRisePixels;
+            canvas.Text(_text, x + 1, y + 1, Shadow * state.SubtitleAlpha);
+            canvas.Text(_text, x, y, (state.SubtitleShout ? ShoutInk : SpeechInk) * state.SubtitleAlpha);
+        }
     }
+
+    /// <summary>How far above the message line a subtitle sits, in low-res pixels.</summary>
+    public const int SubtitleRisePixels = 26;
+
+    private static readonly Color SpeechInk = new(206, 214, 170);
+    private static readonly Color ShoutInk = new(255, 214, 120);
 
     /// <summary>Where the crosshair is on a canvas of a given size, in pixels.</summary>
     public static Vector2 CrosshairPixel(in HudState state, int width, int height)

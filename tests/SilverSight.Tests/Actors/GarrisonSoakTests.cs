@@ -1,6 +1,7 @@
 using System.Numerics;
 using SilverSight.Sim;
 using SilverSight.Sim.Actors;
+using SilverSight.Sim.Core;
 using SilverSight.Sim.Input;
 using SilverSight.Sim.Levels;
 using SilverSight.Sim.World;
@@ -23,6 +24,62 @@ public sealed class GarrisonSoakTests
 
         // In the drill room with the dummies, behind a shut door: nobody on the rig can see or hear the player.
         return GameSim.AtPad(level, "bay.dummy");
+    }
+
+    [Fact]
+    public void WaitingInTheStoreroom_NobodyKnowsYouAreThere_AndLifeGoesOn()
+    {
+        Level level = Level.Build(HalcyonRig.Build());
+        GameSim sim = GameSim.AtPad(level, "bay.guards");
+        int lines = 0;
+        for (int step = 0; step < 60 * 180; step++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+            lines += sim.Guards.Spoken.Count;
+            Assert.DoesNotContain(sim.Guards.Spoken, line => line.Shout);
+            sim.Events.Clear();
+            sim.Messages.Clear();
+            sim.Guards.Spoken.Clear();
+        }
+
+        Assert.All(sim.Guards.All, guard => Assert.False(guard.Alert, $"{guard.Id} is alert"));
+        Assert.All(sim.Guards.All, guard => Assert.Equal(0f, guard.Notice));
+        Assert.False(sim.Guards.AlarmOn);
+
+        // The two in the control room have had at least one of their talks in three minutes.
+        Assert.True(lines >= 4, $"only {lines} lines were spoken");
+    }
+
+    [Fact]
+    public void ARifleShotInTheStoreroom_BringsThreeAtMost_AndTheyFindYou()
+    {
+        Level level = Level.Build(HalcyonRig.Build());
+        GameSim sim = GameSim.AtPad(level, "bay.guards");
+        sim.Step(PlayerCommand.Idle with { SelectWeapon = 3 }, Step);
+        for (int i = 0; i < 90; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Fire }, Step);
+        Assert.InRange(sim.Guards.All.Count(guard => guard.Mind == GuardMind.Investigate), 1, sim.Guards.Tuning.MaxResponders);
+        Assert.Contains(sim.Guards.All, guard => guard.Alert);
+
+        // The dummies next door heard nothing, being deaf.
+        Assert.All(sim.Guards.All.Where(guard => guard.Def.Dummy), guard => Assert.False(guard.Alert));
+
+        bool spotted = false, doorOpened = false;
+        for (int step = 0; step < 60 * 40 && !spotted; step++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+            doorOpened |= sim.Events.Any(e => e.Kind == SimEventKind.DoorOpening);
+            spotted = sim.Guards.All.Any(guard => guard.HasSpotted);
+            sim.Events.Clear();
+        }
+
+        Assert.True(doorOpened, "someone should have opened the storeroom door");
+        Assert.True(spotted, "someone should have come in and found the player");
+        Assert.Equal(100f, sim.Vitals.Health);
     }
 
     [Fact]

@@ -47,7 +47,7 @@ public static partial class HalcyonRig
     /// drill hall, the deck and the helipad, with two alarm buttons. The player starts in the storeroom,
     /// behind a shut door, with the helipad as somewhere to get to.
     /// </summary>
-    private static void BuildGarrison(LevelBuilder b)
+    private static void BuildGarrison(LevelBuilder b, bool withGuards)
     {
         const float padY = 1.2f, pumpY = -3.2f;
 
@@ -73,6 +73,13 @@ public static partial class HalcyonRig
         b.Pad("post.pad", "deck.pad.a", new Vector3(35.5f, padY, -4f), 90f);
         b.Pad("post.pad.edge", "deck.pad.a", new Vector3(36.8f, padY, -8.6f), 0f);
 
+        b.Pad("bay.guards", "store", new Vector3(1.4f, 0f, -4.2f), -90f);
+        BuildAlarm(b);
+        if (!withGuards)
+        {
+            return;
+        }
+
         GuardDef Soldier(params string[] route) => new(GuardKind.Soldier, route);
 
         // The block: one walks the corridor; two talk in the control room, and one of them wanders off to the
@@ -97,11 +104,35 @@ public static partial class HalcyonRig
         // The officer keeps the helipad.
         b.Guard("guard.officer", "deck.pad.a", new Vector3(35.5f, padY, -4f), 90f,
             new GuardDef(GuardKind.Officer, ["post.pad", "post.pad.edge"]));
+    }
 
+    /// <summary>The rig's alarm: two buttons and the beacons that turn while it rings.</summary>
+    private static void BuildAlarm(LevelBuilder b)
+    {
         // Alarm buttons: inside by the blast door, and outside on the block wall.
         b.Button("alarm.corridor", "corridor", new Vector3(13.97f, 1.3f, -0.2f), ButtonAction.Alarm, "button_hurt");
         b.Button("alarm.deck", "deck.4", new Vector3(14.33f, 1.3f, 3.4f), ButtonAction.Alarm, "button_hurt");
 
-        b.Pad("bay.guards", "store", new Vector3(1.4f, 0f, -4.2f), -90f);
+        // Red beacons that turn only while the alarm is on: one in the corridor, one over the deck.
+        foreach ((string id, string room, Vector3 at, float range) in new[]
+        {
+            ("alarm.beacon.corridor", "corridor", new Vector3(9.5f, 2.4f, -1f), 9f),
+            ("alarm.beacon.deck", "deck.1", new Vector3(15.2f, 3.4f, -4.2f), 16f),
+        })
+        {
+            b.MovingLight(new MovingLightDef
+            {
+                Id = id,
+                Room = room,
+                Position = at,
+                Kind = MovingLightKind.Spin,
+                Colour = new Vector3(1.6f, 0.18f, 0.1f),
+                Range = range,
+                ConeDegrees = 80f,
+                PitchDegrees = -24f,
+                PeriodSeconds = 1.5f,
+                OnAlarm = true,
+            });
+        }
     }
 }

@@ -173,6 +173,7 @@ public sealed class GamePresenter : IDisposable
         _lastPitch = camera.Pitch;
 
         float fieldOfView = request.FirstPerson ? sim.Aim.FieldOfViewDegrees : LevelView.FieldOfViewDegrees;
+        _lights.AlarmOn = sim.State.AlarmOn;
         _level.Draw(target, camera, request.Look, _lights, sim.Seconds, sim.Figures, _effects, fieldOfView, sim.Guards);
         int triangles = _level.TriangleCount;
 
@@ -180,6 +181,7 @@ public sealed class GamePresenter : IDisposable
         if (request.MapLines)
         {
             LevelOverlay.Add(_lines, sim.Level, sim.State, _level.Portals, sim.Player);
+            GuardOverlay.Add(_lines, sim);
         }
 
         _lines.Draw(_level.View, _level.Projection);

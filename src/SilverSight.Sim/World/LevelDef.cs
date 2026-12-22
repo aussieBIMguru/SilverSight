@@ -258,6 +258,9 @@ public sealed record MovingLightDef
 
     /// <summary>Seconds for one sweep there and back, or one full turn.</summary>
     public float PeriodSeconds { get; init; } = 8f;
+
+    /// <summary>True for an alarm beacon: it shines only while the alarm is on.</summary>
+    public bool OnAlarm { get; init; }
 }
 
 /// <summary>What lies beyond the level's edge outdoors.</summary>

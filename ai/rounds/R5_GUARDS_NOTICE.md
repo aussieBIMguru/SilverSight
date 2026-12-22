@@ -1,6 +1,6 @@
 # R5: Guards that notice and react
 
-*Planned 22 Dec 2026 with Gavin · Milestone M4, part 1 of 2 · Unattended · Status: Building (started 22 Dec 2026)*
+*Planned 22 Dec 2026 with Gavin · Milestone M4, part 1 of 2 · Unattended · Status: Play-test (built 22 Dec 2026; not yet played)*
 
 R4 is closed. This plan was written alongside it, so check it against the code first (hit zones, noise, figures, the strike) and correct this file where they differ. Gavin, starting the round: "start R5 and go straight on to R6 when it's closed. I'm away, so this is unattended" (D-91).
 
@@ -47,7 +47,7 @@ Shooting at the player, player death, alarm waves, lean, grenades, disguise, cam
 | P3 | Getting about | Routes through portals, round props, up stairs, through doors they open themselves. They pass each other in a doorway without jamming. A soak test walks 12 guards for 10 simulated minutes with none stuck. | Done |
 | P4 | Senses | Sight and hearing as below. Tests: walls and shut doors block sight; dark halves range; crouching slows it; a silenced shot next door goes unheard and a rifle doesn't. | Done |
 | P5 | Decisions | Patrol, idle, chat, suspicious, investigate, search, find a body or a sleeper, surrender, run for the alarm, warier afterwards. A test for every arrow, and no state without a way out. | Done; not seen |
-| P6 | Wrap-up | The `guards` bay plays through quietly. Handover, backlog, decisions, ENGINE §7 and BRIEF §8 match what was built; play-test sheet. | |
+| P6 | Wrap-up | The `guards` bay plays through quietly. Handover, backlog, decisions, ENGINE §7 and BRIEF §8 match what was built; play-test sheet. | Done. The bay is played through by tests, not by hand |
 
 ## Design
 
@@ -152,11 +152,11 @@ Sight cones, notice meters, state names, routes and noise ripples on a debug key
 
 ## Done when
 
-- [ ] Every phase is done
-- [ ] 0 warnings, all tests pass
-- [ ] Seen on screen, or listed in the handover as not seen
-- [ ] HANDOVER, DECISIONS and BACKLOG are current
-- [ ] The play-test sheet is in this file
+- [x] Every phase is done
+- [x] 0 warnings, all tests pass (600)
+- [x] Seen on screen, or listed in the handover as not seen
+- [x] HANDOVER, DECISIONS and BACKLOG are current
+- [x] The play-test sheet is in this file
 
 ## Progress log
 
@@ -222,10 +222,76 @@ Sight cones, notice meters, state names, routes and noise ripples on a debug key
 - **Not seen or heard yet:** all of it. Text on screen, voices, the alarm's ring and beacons, and the debug overlay are P6.
 - 592 tests pass.
 
+**22 Dec 2026, P6:** what you see and hear of it, and the wrap-up.
+- **Speech on screen** (`HudState`, `HudRenderer`): what a guard says appears low in the middle, in quotes, only if it would carry to you by the routes sound takes: talk from 8 m, a shout from about 30. A shout is drawn brighter and isn't pushed off by talk. The pixel font gained `?`, `!` and `'`.
+- **Sound:** six new ones (29 now): two murmuring voices and a shout made of short buzzes at wandering pitch, a grunt, a gun clattering on the floor, the alarm bell. The bell rings from the button that raised it, every 0.95 s, until it is shut off.
+- **Alarm beacons:** `MovingLightDef.OnAlarm`. Two red ones, in the corridor and over the deck, turn only while the alarm is on, and they count as light on you.
+- **F9** now also draws each guard's cone, notice bar with its three marks, path and interest, coloured by what he is doing (`Debug/GuardOverlay`).
+- **The garrison is only in the `guards` bay** (D-97), so the range, the lamp store and the rest are as they were.
+- Two tests on the real rig: wait in the storeroom for three minutes and nobody knows you are there, while the two in the control room have their talk; fire a rifle there and one to three come, open the door, and find you.
+- **Pictures looked at:** two guards coming down the corridor in the `guards` bay; the deck at night with the garrison on it; the HUD demo with a line of speech; the F9 lines over the corridor (busy, but each guard's cone and colour can be made out).
+- **Not seen:** any guard change state on screen; the beacons lit; speech appearing in play. **Not heard:** every new sound.
+- ENGINE 0.8 (§7 as built). D-92 to D-98. Backlog brought up to date. Swept for leftover markers: none. No third-party names: the guards' lines, habits and falls are ours.
+- 600 tests pass.
+
 ## Feedback
 
 ## Play-test sheet
 
-Must cover at least: whether you can clear the bay without killing anyone, and whether that's the way you wanted to play it; which reactions are fun and which look wrong; whether spotting feels fair by day and by night; whether you can tell what a guard is thinking; whether the dropped gun is as good as it sounds.
+### Opening it
+
+| Bay | Command | What is there |
+|---|---|---|
+| `guards` | `dotnet run --project src/SilverSight -- --bay guards` | The storeroom, door shut. Outside: eleven guards on the rig. Somewhere to get to: the helipad, at the far end of the deck. |
+| `guards`, night | add `--night` | The same after dark. **N** swaps day and night while running (it restarts the bay). |
+| `dummy` | `... -- --bay dummy` | A row of six who see and hear nothing, one against a wall, and one pacing behind them. For shooting, striking and watching. |
+
+Controls as before, plus **F strike**. Guards don't shoot in this round, so nothing can hurt you.
+
+**F9** shows what each guard is thinking: his cone, a bar over his head (marks at 0.35, 0.7 and 1), where he is going. Green calm, yellow curious, orange investigating or searching, red spotted, blue hands up, purple running for the alarm or his gun. Try it off first: the round's aim is that you can tell without it.
+
+### The five questions
+
+1. **Can you get from the storeroom to the helipad without killing anyone, and was that the way you wanted to play it?**
+2. **Which reactions and falls are fun, and which look wrong?** In the `dummy` bay: one shot each to chest, stomach, each arm, a leg, the back, the hat; then kill them from the front, the side and behind; the Longacre on one; the one against the wall.
+3. **Does being spotted feel fair, by day and by night?** Walk at a guard from 25 m. Crouch. Use the dark between the deck's floodlights.
+4. **Can you tell what a guard is thinking from across a room with the sound off?**
+5. **Is the dropped gun as good as it sounds?** Shoot a rifle out of a hand (about one hit in three on the gun arm) and stand still; then do it again and get to the gun first.
+
+### Things to try, and the number behind each
+
+| # | Try | Should feel like | Setting (`Sim/Actors/GuardTuning.cs` unless said) |
+|---|---|---|---|
+| 1 | Creep up behind one, crouched, and press F | Silent all the way; he drops | `MeleeReach` in `GameSim`; crouching makes no noise |
+| 2 | Aim at one from behind within 5 m for half a second | Hands up, gun down, "All right. All right." | `HoldUpMetres`, `HoldUpSeconds`, `HoldUpAimDegrees` |
+| 3 | Then turn your back for four seconds | He runs for the alarm | `UnwatchedSeconds`, `UnwatchedMetres`, `WatchedDegrees` |
+| 4 | Let one see you far off, then step behind something | "Hm?", he looks; it drains; he goes back to his round | `CuriousAt`, `NoticeDrainPerSecond` |
+| 5 | Let one get suspicious | "Who's there?", gun half up, he walks to where you were | `SuspiciousAt`, `WarySpeed` |
+| 6 | Be spotted, then lose him | He shouts and follows; four seconds out of sight and he searches about 25 s, then is wary for good | `FollowMetres`, `LoseSeconds`, `SearchSeconds`, `SearchPlaces`, `WaryNotice` |
+| 7 | Run past a door, then walk past it | Running turns heads at 8 m; walking only at 3 m | `RunStepMetres`, `WalkStepMetres`, `StepNoticePerSecond` |
+| 8 | Fire the rifle indoors; then the silenced pistol | Three come to the rifle, the rest stiffen; nobody hears the other through a door | `MaxResponders`; each gun's `NoiseMetres` |
+| 9 | Leave a body where a patrol passes | "Man down!", he kneels two seconds, runs to a button; bell and red beacons | `BodySightMetres`, `CheckBodySeconds`, `RunSpeed` |
+| 10 | Stop him before he reaches the button; or press E at the button once it rings | No alarm; or it shuts off | |
+| 11 | Shoot out a lamp near a guard | The nearest comes to check | in `Guards.Alert.cs`, `OnLampBroken` |
+| 12 | Wait near the control room door | Two of them talk, a line each; then one wanders off to the mess | `ChatMetres`, `OverhearMetres`, `ChatLineSeconds`, `ChatAgainSeconds` |
+| 13 | Watch a guard at a post for a minute | A smoke, a stretch, a look out to sea | `HabitGapMin`, `HabitGapMax` |
+| 14 | Hit one in the leg and watch him afterwards | Down on a knee four seconds, then a limp for good | `KneeSeconds`, `LimpSpeed` |
+| 15 | The sight table itself | Fair | `NoticeAtMetres`, `NoticeSeconds`, `DarkScale`, `CrouchTimeScale`, `EdgeTimeScale`, `AlertTimeScale` |
+
+Pictures of every reaction and fall, frozen: `--bay dummy --clips death_back,death_front,death_crumple,death_spin,death_knees,death_wall,death_fold --clip-at 0.5`. The names are in `Sim/Bodies/ReactionClips.cs`.
+
+### What Claude could not check
+
+- **Anything moving.** Every clip, gait, reaction and fall has been looked at as stills only. Whether a hit is a pleasure to watch is exactly what stills can't say.
+- **Anything heard.** Voices, grunts, the clatter, the bell.
+- **The bay played by hand.** Tests walk the garrison for ten minutes, wait unseen for three, and bring guards with a shot; nobody has sneaked through it.
 
 ## Result
+
+**Built 22 Dec 2026, not yet played.** R6 starts next without waiting, on Gavin's instruction (D-91); this sheet is still the way to judge the quiet half on its own.
+
+Guards walk routes through the rig's own rooms and portals, open doors, pass each other, and are solid. They notice by a meter that fills as the round's table says, hear through portals and doors, find bodies, and see each other fall. They patrol, stand posts with small habits, talk in pairs, get curious, come to look, spot you and follow, search and give up warier, check a body and run for the alarm, put their hands up to a gun at their back, and go after a gun shot out of their hand. A hit brings one of nine reactions in two versions; a kill, one of ten falls chosen to fit; a blow, a knock-out with a fall of its own. The rig has a night, a garrison of eleven, and a room of dummies. 600 tests.
+
+**Not in this round, as planned:** shooting at you, your death, alarm waves, lean, grenades (R6); cameras and devices (R7, R8).
+
+**Left rough** (all in the backlog): routes don't go round people; searching is crude; guards see through each other; the gun in a guard's hand is four boxes; one line of speech at a time.

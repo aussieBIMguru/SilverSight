@@ -31,7 +31,13 @@ public static partial class HalcyonRig
     private static readonly DoorDef LiftDoor = new(DoorKind.Lift, "door_metal", OpenSeconds: 0.9f, HoldSeconds: 5f);
 
     /// <summary>Builds the rig's data. Any trouble the builder had is in <paramref name="problems"/>.</summary>
-    public static LevelDef Build(out IReadOnlyList<string> problems)
+    /// <param name="problems">Any trouble the builder had.</param>
+    /// <param name="garrison">
+    /// False leaves the rig's own guards off it: their posts, alarm buttons and beacons stay, and so do the
+    /// dummies in the drill room. The bays that are about something else (moving, light, guns) are tried in
+    /// peace that way.
+    /// </param>
+    public static LevelDef Build(out IReadOnlyList<string> problems, bool garrison = true)
     {
         LevelBuilder b = new("halcyon");
         BuildBlock(b);
@@ -40,7 +46,7 @@ public static partial class HalcyonRig
         BuildLightBay(b);
         BuildRange(b);
         BuildDummyBay(b);
-        BuildGarrison(b);
+        BuildGarrison(b, garrison);
         problems = b.Problems;
         return b.Build();
     }

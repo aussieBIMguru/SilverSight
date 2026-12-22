@@ -9,7 +9,8 @@ None yet.
 ## Feedback to act on
 
 - Doors with vision panels, and glass in the game (Gavin, 22 Dec 2026). Needs glass that blends, breaks and lets a bullet through (BRIEF §6: glass and thin doors only), then a door kind with a window in it. Not done in R4: glass is still an opaque panel that takes a cracked mark.
-- Holding a guard up and knocking him out as the default, pacifist way (Gavin, 22 Dec 2026; D-81, BRIEF §8). The strike and the knocked-out state exist. For M4: surrender when aimed at; a blow knocks out only the unaware or surrendered and merely hurts a fighting guard; a found unconscious guard raises the alarm; the results screen counts knock-outs apart from kills and marks a no-kill run. Also: a strike with nothing in hand (holstered), and a proper fall when struck.
+- The pacifist route (Gavin, 22 Dec 2026; D-81): holding up, the knock-out and its own falls are built (R5). Still to do: the results screen counts knock-outs apart from kills and marks a no-kill run (R12); a strike with nothing in hand (holstered).
+- **From R5, to judge by play and tune:** every number in `GuardTuning`; whether the reactions and falls are a pleasure to watch in motion; whether hold-up is easy enough (the round says to widen the numbers if it is fiddly).
 - Gun sounds: Gavin has passed the rebuilt set as "ok" (D-83). Third pass made the Wren 9 louder and gave the knock-out its own whack; neither has been heard back yet. If anything still lacks weight, try a different body (two detuned low tones, or a shaped noise burst) rather than more drive.
 - "Rooms generally bright-ish" (Gavin, 22 Dec 2026; he put it down to a daytime level). A dusk or night setting for the rig would show lamps, spill and the searchlight far better. Try it as a second sky and ambient set, switchable.
 - Characters could go further if they still read as blocky after R4: a neck, shaped shoulders, a chin, more faces, helmets.
@@ -25,13 +26,23 @@ None yet.
 - Rails never stop a ray, so bullets pass through them. Left that way in R4: a rail is mostly air. Look again if it ever matters for cover.
 - Small T-junctions remain where a door jamb meets the floor (the floor has no vertex there). Not seen to sparkle; add the jamb to the floor's cuts if it ever does.
 - A door takes the fog of one of its two rooms. Look again if a door between a foggy room and a clear one reads wrongly.
-- Figures have hit zones now, but still don't block the player: you can walk through them. They get a body with the dummy (M4).
 - A red hit mark sits on the bone's block, so on a tapered limb it floats a centimetre or two off the drawn surface. Project marks onto the drawn shape, or tighten the blocks.
-- A downed figure just blends to a "down" pose. The fall, and reactions by zone, are M4.
+- Guards, left rough in R5:
+  - Routes go round props but not round people: a posed figure or a body standing in the way is pushed past, or squeezed through after 1.2 s.
+  - A search checks the middle of rooms next door, picked at random. Better: corners out of sight of where he stands, and behind big props.
+  - Guards see through each other, and a body on the floor never hides you.
+  - A gun shot out of a hand lands at once where it is going to lie: no arc, no bounce. Hats do fly.
+  - The gun in a guard's hand is four boxes, and both hands don't meet on a rifle. A rifle "aimed" is held out like a pistol.
+  - One line of speech on screen at a time; talk is dropped while a shout is showing.
+  - F9's guard lines show what he is doing by colour only; no names in the world.
+  - The alarm buttons use the red hurt-button texture. Paint one of their own.
+  - Nobody reacts to a door opening by itself, to a missing colleague, or to their own gun lying on the floor in front of them when someone else dropped it.
+  - A man on one knee from a leg wound can't turn to face you.
+  - Posed targets (the range) still use the old plain fall, not the new ones.
 - Recoil is only drawn (D-76). If the guns feel tame, give the sim a small real kick that the player has to pull down.
 - Guns in view are plain boxes. If they read as too crude next to the reshaped guards, give them the same treatment: tapered, cut corners, more parts. Reload is a dip out of view with no magazine seen.
 - No shell cases, no smoke, no sparks at a bullet strike, no flash on a figure's own gun. Tracers are single lines.
-- Sound: Gavin has passed the guns; the other recipes in `Game/Audio/Sounds.cs` (doors, impacts, reload, hurt) have had no comment yet. Still to make: footsteps by surface, ambient hum, wind and sea, guards' voices, music (M9).
+- Sound: Gavin has passed the guns; the other recipes in `Game/Audio/Sounds.cs` (doors, impacts, reload, hurt) have had no comment yet. Guards now murmur, grunt, drop guns with a clatter, and the alarm rings (R5): **none of it heard by anyone yet.** Still to make: footsteps by surface (yours and theirs), ambient hum, wind and sea, music (M9).
 - Sounds are placed when they start and don't move or fade as you walk. Fine for short effects; loops (machinery, sea) will need live voices.
 - The room sets no reverb amount yet: every gunshot has its own fixed tail whatever room it is fired in (BRIEF §12 wants a tiled hall to ring and an office not to).
 - Bullet marks all take the fog of the room the eye is in. A mark on a door takes the door's light, not the lamps'.
@@ -41,7 +52,7 @@ None yet.
 - Moving lights have no shadows inside the rooms they reach, and no visible beam in the air. A cone of faint additive haze would sell the searchlight.
 - Vertex light can't show a shadow smaller than a room's cell (ENGINE §4). If small shadows matter, split faces finer near lamps only.
 - Texture set gaps to paint as levels need them: posters and notices, more signs, a second wall for living quarters, wooden floor, a helipad marking, more faces. Hand repaints go in `assets/textures/custom`.
-- The walk clip is two keys. A proper cycle needs contact and passing poses, and feet that don't slide, once guards move (M4).
+- The run cycle is the walk with bigger angles: no moment with both feet off the ground, and feet slide a little. Fine from across a room; look again when guards chase (R6).
 - The texture tool's tile check steps over joints up to 4 pixels wide. A wider deliberate border would need the texture marked as not tiling.
 - Open areas: uneven ground and foliage (D-51) need an answer before Mission 8.
 

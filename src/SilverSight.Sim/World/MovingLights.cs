@@ -62,12 +62,13 @@ public static class MovingLights
     /// <param name="seconds">Sim time in seconds.</param>
     /// <param name="point">The point, such as a body's chest.</param>
     /// <param name="room">The room the point is in.</param>
-    public static Vector3 LightAt(Level level, double seconds, Vector3 point, int room)
+    /// <param name="state">Whether the alarm is on, for beacons that shine only then; null counts as off.</param>
+    public static Vector3 LightAt(Level level, double seconds, Vector3 point, int room, LevelState? state = null)
     {
         Vector3 total = Vector3.Zero;
         foreach (MovingLight light in level.MovingLights)
         {
-            if (!Reaches(light, room))
+            if (!Reaches(light, room) || !IsLit(light.Def, state?.AlarmOn ?? false))
             {
                 continue;
             }
@@ -89,6 +90,9 @@ public static class MovingLights
 
         return total;
     }
+
+    /// <summary>Whether a moving light is shining: always, unless it is an alarm beacon and the alarm is off.</summary>
+    public static bool IsLit(MovingLightDef def, bool alarmOn) => !def.OnAlarm || alarmOn;
 
     /// <summary>True if a moving light's beam can fall in a room.</summary>
     public static bool Reaches(MovingLight light, int room)

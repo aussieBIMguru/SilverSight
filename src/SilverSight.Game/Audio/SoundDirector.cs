@@ -1,5 +1,6 @@
 using SilverSight.Engine.Audio;
 using SilverSight.Sim;
+using SilverSight.Sim.Actors;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Player;
 using SilverSight.Sim.World;
@@ -128,7 +129,72 @@ public sealed class SoundDirector : IDisposable
                 case SimEventKind.Landed:
                     _player.Play(Sounds.Land, Math.Clamp(simEvent.Amount / HardLanding, 0.25f, 1f));
                     break;
+
+                case SimEventKind.FigureFlinched:
+                    Placed(sim, Sounds.Grunt, simEvent.Position + N.Vector3.UnitY * 1.5f, SmallSoundMetres);
+                    break;
+
+                case SimEventKind.GunDropped:
+                    Placed(sim, Sounds.GunClatter, simEvent.Position, SmallSoundMetres);
+                    break;
+
+                case SimEventKind.GunPickedUp:
+                    _player.Play(Sounds.ReloadClick, 0.9f);
+                    break;
+
+                case SimEventKind.GunRetrieved:
+                    Placed(sim, Sounds.ReloadClick, simEvent.Position, SmallSoundMetres);
+                    break;
+
+                case SimEventKind.AlarmRaised:
+                    _alarmAt = simEvent.Position;
+                    _alarmOn = true;
+                    _alarmIn = 0f;
+                    break;
+
+                case SimEventKind.AlarmStopped:
+                    _alarmOn = false;
+                    break;
             }
+        }
+
+        // What guards say: a murmur where they stand. Two voices take turns by who is speaking.
+        foreach (SpokenLine line in sim.Guards.Spoken)
+        {
+            string voice = line.Shout ? Sounds.VoiceShout : line.Guard % 2 == 0 ? Sounds.VoiceLow : Sounds.VoiceHigh;
+            Placed(sim, voice, line.Position, line.Shout ? ShoutMetres : TalkMetres);
+        }
+    }
+
+    /// <summary>How far a guard's talk and a guard's shout are heard, in metres.</summary>
+    public const float TalkMetres = 14f;
+
+    /// <inheritdoc cref="TalkMetres"/>
+    public const float ShoutMetres = 40f;
+
+    /// <summary>How far the alarm bell is heard, and the seconds from one ring to the next.</summary>
+    public const float AlarmMetres = 90f;
+
+    /// <inheritdoc cref="AlarmMetres"/>
+    public const float AlarmEverySeconds = 0.95f;
+
+    private N.Vector3 _alarmAt;
+    private bool _alarmOn;
+    private float _alarmIn;
+
+    /// <summary>Keeps the alarm ringing, from where it was raised, for as long as it is on.</summary>
+    public void Update(GameSim sim, float frameSeconds)
+    {
+        if (!_alarmOn)
+        {
+            return;
+        }
+
+        _alarmIn -= frameSeconds;
+        if (_alarmIn <= 0f)
+        {
+            _alarmIn = AlarmEverySeconds;
+            Placed(sim, Sounds.AlarmBell, _alarmAt, AlarmMetres);
         }
     }
 

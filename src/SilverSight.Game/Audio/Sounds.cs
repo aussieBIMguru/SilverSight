@@ -58,6 +58,59 @@ public static class Sounds
     /// <summary>A strike landing on a person: the knock-out's whack.</summary>
     public const string MeleeWhack = "melee_whack";
 
+    /// <summary>A guard talking: a garbled murmur, never words. Two voices, so a chat sounds like two men.</summary>
+    public const string VoiceLow = "voice_low";
+
+    /// <inheritdoc cref="VoiceLow"/>
+    public const string VoiceHigh = "voice_high";
+
+    /// <summary>A guard shouting.</summary>
+    public const string VoiceShout = "voice_shout";
+
+    /// <summary>A grunt from a man who has been hit.</summary>
+    public const string Grunt = "grunt";
+
+    /// <summary>A gun hitting the floor.</summary>
+    public const string GunClatter = "gun_clatter";
+
+    /// <summary>One ring of the alarm bell; it is played over and over while the alarm is on.</summary>
+    public const string AlarmBell = "alarm_bell";
+
+    /// <summary>
+    /// A voice with no words in it: a run of short buzzes, each at its own pitch, like speech heard through a
+    /// wall. Guards speak in text; this is only the sound of someone speaking (BRIEF §12).
+    /// </summary>
+    /// <param name="pitch">The voice's pitch, in hertz.</param>
+    /// <param name="syllables">Each syllable's pitch as a share of that.</param>
+    /// <param name="spacing">Seconds from one syllable to the next.</param>
+    /// <param name="volume">Loudness of each.</param>
+    private static SynthVoice[] Murmur(float pitch, float[] syllables, float spacing, float volume)
+    {
+        SynthVoice[] voices = new SynthVoice[syllables.Length];
+        for (int i = 0; i < syllables.Length; i++)
+        {
+            voices[i] = new SynthVoice
+            {
+                Wave = Waveform.Square,
+                Frequency = pitch * syllables[i],
+                Sweep = 0.94f,
+                Duty = 0.28f,
+                Volume = volume,
+                Delay = i * spacing,
+                Attack = 0.008f,
+                Decay = 0.03f,
+                Sustain = 0.6f,
+                Hold = spacing * 0.35f,
+                Release = spacing * 0.3f,
+                VibratoRate = 21f,
+                VibratoDepth = 0.035f,
+                Lowpass = 850f,
+            };
+        }
+
+        return voices;
+    }
+
     /// <summary>Every preset.</summary>
     public static IReadOnlyList<SfxPreset> All { get; } =
     [
@@ -248,6 +301,40 @@ public static class Sounds
             new SynthVoice { Wave = Waveform.Noise, Frequency = 5000f, Volume = 0.25f, Attack = 0.0005f, Decay = 0.008f, Sustain = 0f, Hold = 0f, Release = 0f, Lowpass = 3000f },
         ])
         { Volume = 1.1f },
+
+        // Voices: four or five short buzzes at wandering pitch, like speech heard through a wall. No words.
+        new SfxPreset(VoiceLow, Murmur(118f, [1f, 1.12f, 0.94f, 1.05f], 0.11f, 0.45f))
+        { Volume = 0.5f },
+        new SfxPreset(VoiceHigh, Murmur(156f, [1.06f, 0.92f, 1.1f, 0.98f, 0.9f], 0.1f, 0.45f))
+        { Volume = 0.5f },
+        new SfxPreset(VoiceShout, Murmur(190f, [1f, 1.22f, 1.3f], 0.14f, 0.8f))
+        { TailSeconds = 0.3f, TailAmount = 0.35f, Volume = 1f },
+
+        // A grunt: one low buzz that falls away, with breath on it.
+        new SfxPreset(Grunt,
+        [
+            new SynthVoice { Wave = Waveform.Square, Frequency = 132f, Sweep = 0.72f, Duty = 0.3f, Volume = 0.8f, Attack = 0.004f, Decay = 0.09f, Sustain = 0.2f, Hold = 0.02f, Release = 0.06f, Lowpass = 700f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1500f, Volume = 0.35f, Attack = 0.004f, Decay = 0.08f, Sustain = 0f, Hold = 0f, Release = 0.03f, Lowpass = 900f },
+        ])
+        { Volume = 0.7f },
+
+        // A gun on a hard floor: two metal knocks and a rattle.
+        new SfxPreset(GunClatter,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 5200f, Volume = 1f, Attack = 0.0005f, Decay = 0.025f, Sustain = 0f, Hold = 0f, Release = 0f, Lowpass = 3200f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 880f, Sweep = 0.9f, Volume = 0.35f, Decay = 0.04f, Sustain = 0f, Hold = 0f, Release = 0.02f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 4200f, Volume = 0.7f, Delay = 0.11f, Attack = 0.0005f, Decay = 0.02f, Sustain = 0f, Hold = 0f, Release = 0f, Lowpass = 2800f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 3600f, Volume = 0.4f, Delay = 0.19f, Attack = 0.0005f, Decay = 0.03f, Sustain = 0f, Hold = 0f, Release = 0f, Lowpass = 2400f },
+        ])
+        { TailSeconds = 0.2f, TailAmount = 0.3f, Volume = 0.7f },
+
+        // The alarm: a harsh two-note bell, struck twice.
+        new SfxPreset(AlarmBell,
+        [
+            new SynthVoice { Wave = Waveform.Square, Frequency = 932f, Duty = 0.5f, Volume = 0.7f, Attack = 0.002f, Decay = 0.05f, Sustain = 0.6f, Hold = 0.12f, Release = 0.1f, VibratoRate = 28f, VibratoDepth = 0.02f, Lowpass = 3000f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 1244f, Duty = 0.5f, Volume = 0.6f, Delay = 0.36f, Attack = 0.002f, Decay = 0.05f, Sustain = 0.6f, Hold = 0.12f, Release = 0.1f, VibratoRate = 28f, VibratoDepth = 0.02f, Lowpass = 3000f },
+        ])
+        { TailSeconds = 0.25f, TailAmount = 0.3f, Volume = 0.6f },
 
         new SfxPreset(BodyFall,
         [

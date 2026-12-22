@@ -1,7 +1,9 @@
 using SilverSight.Sim;
+using SilverSight.Sim.Actors;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Player;
 using SilverSight.Sim.Weapons;
+using SilverSight.Sim.World;
 using N = System.Numerics;
 
 namespace SilverSight.Game.Hud;
@@ -54,6 +56,15 @@ public readonly record struct HudState
     /// <summary>How visible the message is, 0 to 1.</summary>
     public float MessageAlpha { get; init; }
 
+    /// <summary>What someone nearby has just said, or null. Shown in the middle, low down.</summary>
+    public string? Subtitle { get; init; }
+
+    /// <summary>How visible the subtitle is, 0 to 1.</summary>
+    public float SubtitleAlpha { get; init; }
+
+    /// <summary>True when the words were shouted: drawn brighter.</summary>
+    public bool SubtitleShout { get; init; }
+
     /// <summary>How strong the red edge flash is, 0 to 1.</summary>
     public float HitFlash { get; init; }
 
@@ -76,6 +87,8 @@ public readonly record struct HudState
         Dials = 1f,
         Message = "PICKED UP BODY ARMOUR",
         MessageAlpha = 1f,
+        Subtitle = "WHO'S THERE?",
+        SubtitleAlpha = 1f,
         HitFlash = 0.8f,
         HitAngle = -MathF.PI / 2f,
     };
@@ -144,7 +157,36 @@ public sealed class HudDirector
             // Armour and health pick-ups show the dials too, so the change can be seen.
             _dialLeft = DialSeconds + DialFadeSeconds;
         }
+
+        // What guards say, if it carries to the player's ears by the same routes any sound takes: talk only
+        // from close by, a shout from much further. A shout is never pushed off the screen by talk.
+        N.Vector3 ear = sim.Player.Eye;
+        int earRoom = sim.Level.FindRoom(ear, sim.Player.Room);
+        foreach (SpokenLine line in sim.Guards.Spoken)
+        {
+            float carries = line.Shout ? sim.Guards.Tuning.ShoutMetres * ShoutCarries : sim.Guards.Tuning.OverhearMetres;
+            int room = sim.Level.FindRoom(line.Position);
+            bool kept = _subtitleLeft > 0f && _subtitleShout && !line.Shout;
+            if (kept || earRoom < 0 || room < 0 || SoundPaths.Heard(sim.Level, sim.State, line.Position, room, carries, ear, earRoom).Strength <= 0f)
+            {
+                continue;
+            }
+
+            _subtitle = line.Text.ToUpperInvariant();
+            _subtitleShout = line.Shout;
+            _subtitleLeft = SubtitleSeconds;
+        }
     }
+
+    /// <summary>Seconds a line someone said stays on screen, including its fade.</summary>
+    public const float SubtitleSeconds = 2.8f;
+
+    /// <summary>How much further the words of a shout can be made out than other guards react to it.</summary>
+    public const float ShoutCarries = 1.4f;
+
+    private string? _subtitle;
+    private float _subtitleLeft;
+    private bool _subtitleShout;
 
     /// <summary>Shows a message on the one line, replacing any that was there.</summary>
     public void Say(string message)
@@ -159,6 +201,7 @@ public sealed class HudDirector
         _dialIn = _dialLeft > 0f ? MathF.Min(1f, _dialIn + frameSeconds / DialFadeSeconds) : 0f;
         _dialLeft = MathF.Max(0f, _dialLeft - frameSeconds);
         _messageLeft = MathF.Max(0f, _messageLeft - frameSeconds);
+        _subtitleLeft = MathF.Max(0f, _subtitleLeft - frameSeconds);
         _hitLeft = MathF.Max(0f, _hitLeft - frameSeconds);
 
         // The magazine number drops at once when a shot is fired, and counts up after a reload's click.
@@ -198,6 +241,9 @@ public sealed class HudDirector
             Dials = MathF.Min(_dialIn, MathF.Min(1f, _dialLeft / DialFadeSeconds)),
             Message = _messageLeft > 0f ? _message : null,
             MessageAlpha = MathF.Min(1f, _messageLeft / 0.5f),
+            Subtitle = _subtitleLeft > 0f ? _subtitle : null,
+            SubtitleAlpha = MathF.Min(1f, _subtitleLeft / 0.5f),
+            SubtitleShout = _subtitleShout,
             HitFlash = _hitLeft / HitFlashSeconds,
             HitAngle = _hitAngle,
         };

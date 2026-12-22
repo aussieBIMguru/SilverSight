@@ -6,9 +6,10 @@
 
 - **R4 (weapons and HUD) is closed** (22 Dec 2026). Gavin played it: guns "felt great", rebuilt sounds "ok". Everything he raised is fixed; see [R4](rounds/R4_WEAPONS.md) under Feedback.
 - **Not yet tried by Gavin from R4:** the scope after its fix (and the slightly slower aim on the other guns), the strike by hand, the louder Wren 9, the knock-out's whack, bullet holes on a door (`--bay door`), and the reshaped guards from R3.
-- **[R5](rounds/R5_GUARDS_NOTICE.md) (guards that notice and react) is building, unattended.** Gavin's instruction: go straight on to [R6](rounds/R6_GUARDS_FIGHT.md) when R5 is closed, without waiting for a play-test (D-91). Resume from R5's progress log.
+- **[R5](rounds/R5_GUARDS_NOTICE.md) (guards that notice and react) is built and waiting to be played.** Its play-test sheet is in the round file: `--bay guards` and `--bay dummy`. Guards don't shoot yet.
+- **[R6](rounds/R6_GUARDS_FIGHT.md) (guards that fight) is building, unattended,** straight after R5 on Gavin's instruction, without a play-test between (D-91). Resume from R6's progress log.
 - [`KICKOFF.md`](KICKOFF.md) lists every round and how to start it. The story is in [`STORY.md`](STORY.md).
-- **State:** builds with 0 warnings, 491 tests pass, smoke run green.
+- **State:** builds with 0 warnings, 600 tests pass, smoke run green.
 - **Tooling:** `git` isn't on PATH; use GitHub Desktop's copy (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`). Shaders build through the `dotnet-mgcb` local tool, restored by the build. Don't add `2>&1` to `dotnet` commands in PowerShell 5.1: it turns stderr lines into errors.
 
 ## Rounds
@@ -19,20 +20,22 @@
 | R2 Rooms and movement | M1 | Played once; fixes done |
 | R3 Lighting and graphics | M2 | Played once; fixes done. Gavin hasn't yet seen the reshaped guards |
 | R4 Weapons and HUD | M3 | Closed. Played; fixes done, some not yet tried |
-| R5 Guards that notice and react | M4 | Building |
-| R6 to R11 | M4 to M6 | Planned; see `KICKOFF.md` |
+| R5 Guards that notice and react | M4 | Built; **not yet played** |
+| R6 Guards that fight | M4 | Building |
+| R7 to R11 | M5 to M6 | Planned; see `KICKOFF.md` |
 
 ## Working
 
 - **World (sim):** convex rooms joined by portals; doorways are small rooms; rooms stack. Find-room, ray cast, portal flood, light at a point, how far a sound carries through portals and doors.
 - **Player (sim):** run, walk, crouch, jump, steps, ramps, ladders; precision aim with a free crosshair and zoom; health and armour.
 - **Guns (sim):** the core four on one state machine: raise, fire, reload at the click, switch, holster, strike; spread; noise. A shot is a ray; the nearest of wall, prop, door or body part wins. Look slows with the zoom.
-- **Figures (sim):** posed characters with hit zones on their parts. Zone damage, red marks, hats shot off, a "down" pose at 0 health or when knocked out by a strike. Not guards: no reactions, movement or senses.
+- **Figures (sim):** every character's body: place, pose, hit zones, health, red marks, hats shot off. Posed targets play the clip named in the level; anything else is animated clip by clip.
+- **Guards (sim):** figures with a `GuardDef`. Routes through rooms and portals and round props; doors; solid to you and each other. A notice meter from the sight table (distance, light, crouch, cone); hearing through portals; bodies found. Post, patrol, habits, chat, curious, investigate, spotted (follows, doesn't shoot), search, alarm, hands up, fetch a dropped gun. Nine reactions and ten falls by where and from where he was hit. What they say is text with a wordless voice.
 - **Drawing:** the level through its portals with baked and live light; figures; the gun and hands; bullet marks by surface; tracers; muzzle flash.
 - **HUD:** its own low-res picture every frame: ammo, crosshair when aiming, two dials (continuous sliced arcs) when hit, one message line, hit direction, scope.
-- **Sound:** 23 synthesised effects, placed by position and muffled through shut doors.
+- **Sound:** 29 synthesised effects, placed by position and muffled through shut doors.
 - **Textures:** 53 PNGs from `tools/SilverSight.TextureGen`; a file in `assets/textures/custom` wins.
-- **The rig:** block, pump room, drill hall, deck and helipad, lamp store, firing range. Bays: `move`, `deck`, `light`, `range`, `hud`.
+- **The rig:** block, pump room, drill hall, deck and helipad, lamp store, firing range, drill room. By day or night (`--night`, N). Bays: `move`, `deck`, `light`, `range`, `hud`, `dummy`, `guards`. The garrison of eleven is on the rig only in the `guards` bay (D-97).
 
 ## Repainting a texture
 
@@ -44,14 +47,16 @@ Smoke runs send no key presses, so anything that needs input or time is proven b
 
 - **Sound: Claude has heard nothing.** Gavin has heard the rebuilt guns and passed them as "ok"; he has not yet heard the louder pistol or the knock-out's new whack. Tests measure length, level, brightness, low end, and that no gun has a falling tone. `--dump-sounds` writes WAV files.
 - Firing by hand; the reload dip; the strike's swing; sway and bob; a tracer; the dials sweeping in; the crosshair following the mouse; the scope gliding after its fix.
-- Walking, jumping, climbing; doors moving; the searchlight sweeping; the walk clip; a hat in flight (one still caught it in the air).
+- Walking, jumping, climbing; doors moving; the searchlight sweeping; a hat in flight (one still caught it in the air).
+- **Guards, all of it in motion:** walking and running, every reaction and fall, a guard changing his mind, speech appearing, the alarm beacons, the N key. Seen as stills: the garrison about the rig by day and night, each reaction and fall frozen, the pacer mid-stride, a line of speech in the HUD demo, the F9 guard lines. **Heard by nobody:** voices, grunt, clatter, bell.
+- **The `guards` bay has not been played by hand.** Tests walk the garrison for ten minutes, wait unseen for three, and bring guards with a shot.
 - The debug keys when pressed; the free camera in flight; gamepad; the scene at 20 or 30 Hz in motion; F5 from Visual Studio.
 
 Seen as stills: every bay; each gun in hand; the rifle aimed; the scope; a burst into steel with the flash; a guard shot down with his cap in the air; the HUD demo at both sizes; the heal button raising the dials.
 
 ## Tune by feel
 
-All first guesses. Guns and HUD: use the table in R4's play-test sheet. Movement, light and look:
+All first guesses. Guns and HUD: use the table in R4's play-test sheet. Guards: the table in R5's, and every number is in `Sim/Actors/GuardTuning.cs`. Night: `NightTuning` in `Sim/Levels/HalcyonRig.Night.cs`. Movement, light and look:
 
 | Setting | Where | Look for |
 |---|---|---|
@@ -65,7 +70,8 @@ All first guesses. Guns and HUD: use the table in R4's play-test sheet. Movement
 
 ## Known issues
 
-- You can walk through figures. A downed figure just settles into a pose.
+- Guards don't shoot yet (R6). Being spotted costs nothing but a guard following you about.
+- Guards walk round props but not round people; they see through each other; a search is a few random rooms. See the backlog's list of what R5 left rough.
 - A hit mark on a tapered limb floats a little off the drawn surface.
 - Glass is an opaque panel; nothing is shot through. Rails don't stop bullets.
 - Recoil is drawn but doesn't move your aim (D-76).
@@ -96,9 +102,12 @@ src/SilverSight.Sim/      GameSim (the whole sim in one object)
                           BodyCollider, Doors, PortalView, LightSampler, MovingLights, SoundPaths, Surfaces
                           Player/PlayerBody, PlayerTuning, PlayerAim, PlayerVitals, Spectator
                           Weapons/WeaponDefinition (+ Arsenal), PlayerWeapons
-                          Bodies/Skeleton, Pose, PoseClip (+ Poses, Outfit), HitZones
-                          Actors/Figures
-                          Levels/HalcyonRig (+ .Bays, .Light, .Range)
+                          Bodies/Skeleton, Pose, PoseClip (+ Poses, Outfit), HitZones, GuardClips (gaits, arms, habits),
+                          ReactionClips (reactions and falls)
+                          Actors/Figures (+ .Animate), Guards (+ .Move, .React, .Sense, .Think, .Alert), GuardState,
+                          GuardTuning, GuardLines
+                          World/Routes (planner and path)
+                          Levels/HalcyonRig (+ .Bays, .Light, .Range, .Night, .Guards)
 tools/SilverSight.TextureGen/  Canvas, Noise, Png, TileCheck, ContactSheet, TextureCatalog, *Painters, Program
 assets/textures/          generated/ (the tool's) and custom/ (Gavin's; wins)
 tests/SilverSight.Tests/  One file per class or topic; Support/WalkerBot; Levels/HalcyonRigTests walks the rig
@@ -108,13 +117,16 @@ tests/SilverSight.Tests/  One file per class or topic; Support/WalkerBot; Levels
 
 Conventions: +Y up, metres; X east, Z south. Yaw 0 faces −Z, positive yaw turns left. Plan points are `Vector2(X, Z)`. Front faces are counter-clockwise. A character and a gun face their own −Z; positive pitch swings a hanging limb forward.
 
-How a frame flows: `GameHost` steps `GameSim`; then `GamePresenter`, `HudDirector` and `SoundDirector` each read the sim's events; then the host empties the event list.
+How a frame flows: `GameHost` steps `GameSim`; then `GamePresenter`, `HudDirector` and `SoundDirector` each read the sim's events and what guards have said; then the host empties those lists.
+
+How a sim step flows: aim, player, guns (a shot is traced and anyone hit reacts), footstep noise, guards (light on the player, then each guard: reaction, senses, decisions, movement), the player moved out of anyone standing, guns picked up, figures posed, doors.
 
 ## Launch arguments
 
 After `dotnet run --project src/SilverSight --`:
 
-- `--bay <name>`: `move`, `deck`, `light`, `range`, `hud` (also `store`, `pump`, `marks`, `target`).
+- `--bay <name>`: `move`, `deck`, `light`, `range`, `hud`, `dummy`, `guards` (also `store`, `pump`, `marks`, `target`, `door`).
+- `--night`. `--freeze-guards`. `--guards n`: put the garrison on the rig in any bay, keeping the first n guards (the dummies come first). `--clips a,b,c --clip-at 0.5`: hold the guards, in order, in one moment of a named clip.
 - `--weapon n`: start with gun 1 to 4 in hand. `--hold fire,aim`: buttons held through a smoke run.
 - `--hud-demo`: draw the HUD from made-up state. `--dump-sounds [folder]`: write WAV files and exit.
 - `--view x,y,z,yaw,pitch`: free camera there. `--map`: room and portal lines. `--doors-open`.
@@ -124,7 +136,7 @@ After `dotnet run --project src/SilverSight --`:
 ## Controls and debug keys
 
 - Mouse look, WASD, Shift walk, Left Ctrl crouch, Space jump, E use. Left mouse fire, right mouse aim (hold), R reload, wheel or 1 to 4 change gun, H holster, F or middle mouse strike.
-- F1 picture size · F2 scene rate · F3 filter · F4 fog · F5 dither · F6 wireframe · F7 hide overlay · F8 free camera · F9 room and portal lines · F10 break the nearest lamp · F11 flash · F12 screenshot. Esc quits.
+- F1 picture size · F2 scene rate · F3 filter · F4 fog · F5 dither · F6 wireframe · F7 hide overlay · F8 free camera · F9 room, portal and guard lines · F10 break the nearest lamp · F11 flash · F12 screenshot · N day or night. Esc quits.
 
 ## Commands
 

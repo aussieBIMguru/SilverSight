@@ -1,6 +1,6 @@
 # SilverSight: Engine design
 
-*Version 0.7 · 22 Dec 2026. The design from the top down: the whole first, then each system, then how each is proven. `BRIEF.md` says what the game is; this says how the engine is put together. Numbers are first guesses.*
+*Version 0.8 · 22 Dec 2026. The design from the top down: the whole first, then each system, then how each is proven. `BRIEF.md` says what the game is; this says how the engine is put together. Numbers are first guesses.*
 
 *0.7 adds what R4 settled while building §5 and §6: precision aim, what a kick does, hit zones, the HUD canvas and dials, and how sound is made and placed.*
 
@@ -235,6 +235,20 @@ First-guess chance to hit, each shot, on Secret Agent:
 | Distance | 3 m | 8 m | 15 m | 30 m |
 |---|---:|---:|---:|---:|
 | Chance | 70% | 45% | 25% | 8% |
+
+### As built (R5): layers 1 to 5, without fighting
+
+- **A guard is a figure with a `GuardDef`** (D-92). `Sim/Actors/Figures` owns every body: where it is, its pose, hit zones, health, hat. `Sim/Actors/Guards` owns what a guard does, split by concern: `.Move`, `.React`, `.Sense`, `.Think` (calm) and `.Alert` (everything else). `GuardState` is fixed storage; a step allocates nothing. `GuardTuning` names every number.
+- **Each step, in this order:** the light on the player (every tenth step); then for each guard: his reaction if one is playing, else senses, decisions, movement. A fixed order, and his own random stream, so a run repeats exactly.
+- **Animation** (D-93): one clip at a time, blended from however he was held, with an arms pose laid over it. Gait clips run at the rate of the ground covered. Reactions and falls are short clips of hand-made poses in `Bodies/ReactionClips`. A body that has finished falling is `Settled`: never posed again, light kept.
+- **Routes** (`World/Routes`): the shortest chain of portals this body fits through (tall enough, a step up at most, no real drop), then corners of props inside each room. Doors are opened from 1.7 m and waited for. Feet rest on the highest floor under the body within a step, or a flight of steps can never be started.
+- **Not jamming:** guards give way to each other by halves with a push to the right; one who gets nowhere for 1.2 s plans again and ignores people for 1.5 s. The player always gives way to anyone standing.
+- **Sight** (D-94): a notice meter from the round's table. One ray a step, round head, chest and legs. Light on the player's chest, moving lights included, scales range and time smoothly.
+- **Hearing** uses `SoundPaths`, the same routes as the player's ears. Footsteps four times a second; a burst is one noise. Of those who hear a shot or a shout, the nearest three not already out go to it.
+- **Decisions:** post, patrol, chat, curious, investigate, search, spotted, check a body, run for the alarm, hands up, fetch the gun, down. `GuardMindTests` has a test for each arrow and one that every state leads back to his post.
+- **What he says** is text (`GuardLines`) with a wordless synth murmur for a voice; the HUD shows a line only if it would carry to the player's ears.
+- **The alarm** is a flag in `LevelState`, so beacons (`MovingLightDef.OnAlarm`) and anything later can read it.
+- **Debug:** F9 adds each guard's cone, notice bar, path and interest to the room lines, coloured by what he is doing. `--freeze-guards`, `--guards n`, `--clips a,b --clip-at 0.5`.
 
 ## 8. Devices: doors, keys, terminals and gadgets
 

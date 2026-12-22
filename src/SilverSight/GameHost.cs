@@ -187,8 +187,10 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         _presenter?.ApplyEvents(_sim);
         _hud.ApplyEvents(_sim);
         _sounds?.ApplyEvents(_sim);
+        _sounds?.Update(_sim, frameSeconds);
         _sim.Events.Clear();
         _sim.Messages.Clear();
+        _sim.Guards.Spoken.Clear();
         _presenter?.Update(_sim, frameSeconds);
         _hud.Update(_sim, frameSeconds);
         base.Update(gameTime);
@@ -261,9 +263,14 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         base.Dispose(disposing);
     }
 
-    private static Level BuildRig(RigTime time, int maxGuards)
+    /// <summary>
+    /// Builds the rig. Its garrison is on it only in the <c>guards</c> bay, or when <c>--guards n</c> asks:
+    /// the other bays are for trying something else, and a patrol walking in would get in the way.
+    /// </summary>
+    private Level BuildRig(RigTime time, int maxGuards)
     {
-        LevelDef def = HalcyonRig.Build(time, out IReadOnlyList<string> builderProblems);
+        bool garrison = _options.Bay == "guards" || maxGuards >= 0;
+        LevelDef def = HalcyonRig.Build(time, out IReadOnlyList<string> builderProblems, garrison: garrison);
         if (maxGuards >= 0)
         {
             // Keep the posed targets and the first few guards; drop the rest.
