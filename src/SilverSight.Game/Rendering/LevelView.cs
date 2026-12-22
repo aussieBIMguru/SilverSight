@@ -145,8 +145,11 @@ public sealed class LevelView : IDisposable
     /// <param name="target">The low-res target.</param>
     /// <param name="camera">Where the camera is.</param>
     /// <param name="look">Picture switches.</param>
-    public void Draw(RetroTarget target, CameraPose camera, WorldLook look)
+    /// <param name="lights">The moving lights and flashes.</param>
+    /// <param name="simSeconds">Sim time, which sets where the moving lights point.</param>
+    public void Draw(RetroTarget target, CameraPose camera, WorldLook look, DynamicLights lights, double simSeconds)
     {
+        Span<ShaderLight> reaching = stackalloc ShaderLight[WorldEffect.MaxLights];
         N.Vector3 forward = Sim.Player.Spectator.Forward(camera.Yaw, camera.Pitch);
         N.Matrix4x4 view = N.Matrix4x4.CreateLookAt(camera.Eye, camera.Eye + forward, N.Vector3.UnitY);
         N.Matrix4x4 projection = N.Matrix4x4.CreatePerspectiveFieldOfView(
@@ -166,6 +169,8 @@ public sealed class LevelView : IDisposable
         _world.SetTint(Vector3.One);
 
         int triangles = 0;
+        _world.SetLights([]);
+        _world.SetFacingLight(Vector3.Up, 0f);
         if (_portals.SeesSky)
         {
             _sky.Draw(_world, camera.Eye.ToXna(), look, OutdoorFog(eyeFog));
@@ -175,6 +180,7 @@ public sealed class LevelView : IDisposable
         foreach (int roomIndex in _portals.Visible)
         {
             _world.SetFog(_level.Rooms[roomIndex].Def.Fog.ToFog());
+            _world.SetLights(reaching[..lights.Gather(_level, simSeconds, roomIndex, reaching)]);
             foreach ((Texture2D texture, Mesh mesh) in _rooms[roomIndex])
             {
                 _world.SetTexture(texture);
@@ -192,9 +198,11 @@ public sealed class LevelView : IDisposable
             }
 
             _world.SetFog(_level.Rooms[portal.RoomA].Def.Fog.ToFog());
+            _world.SetLights(reaching[..lights.Gather(_level, simSeconds, portal.RoomA, reaching)]);
             triangles += door.Draw(_device, _world, _state.DoorOpen[door.Index]);
         }
 
+        _world.SetLights([]);
         _world.SetWorld(Matrix.Identity);
         _world.SetTint(Vector3.One);
         TriangleCount = triangles;

@@ -28,6 +28,10 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     private const int WindowScale = 3;
     private const int SmokeFrames = 30;
 
+    /// <summary>How far ahead of the eye a test flash goes off, and how far it lights. First guesses for R4's muzzle flash.</summary>
+    private const float FlashAhead = 0.6f;
+    private const float FlashRadius = 7f;
+
     private readonly LaunchOptions _options;
     private readonly FixedTimestep _clock = new();
     private readonly SceneRefreshClock _sceneClock = new();
@@ -35,6 +39,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     private readonly CommandReader _reader = new();
     private readonly DebugToggles _toggles = new();
     private readonly FrameStats _stats = new();
+    private readonly DynamicLights _lights = new();
     private readonly Level _level;
     private readonly GameSim _sim;
     private Spectator _spectator;
@@ -73,6 +78,21 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         if (options.DoorsOpen)
         {
             Array.Fill(_sim.State.DoorOpen, 1f);
+        }
+
+        foreach (string lampId in options.BreakLamps)
+        {
+            int lamp = FindLamp(lampId);
+            if (lamp < 0 || !_sim.BreakLamp(lamp))
+            {
+                Console.WriteLine($"There is no lamp '{lampId}' to break.");
+            }
+        }
+
+        // Run the clock on, so a picture can catch a searchlight at a chosen point of its sweep.
+        for (int i = 0; i < (int)(options.StartSeconds / _clock.StepSeconds); i++)
+        {
+            _sim.Step(PlayerCommand.Idle, (float)_clock.StepSeconds);
         }
 
         if (options.FourByThree)
@@ -156,6 +176,16 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
             }
         }
 
+        if (_options.Flash)
+        {
+            // Held alight for a picture: a new flash every frame, a little ahead of the camera.
+            (System.Numerics.Vector3 eye, float yaw, float pitch) = _toggles.FlyCamera
+                ? (_spectator.Position, _spectator.Yaw, _spectator.Pitch)
+                : (_sim.Player.Eye, _sim.Player.Yaw, _sim.Player.Pitch);
+            _sim.Flash(eye + Spectator.Forward(yaw, pitch) * FlashAhead, FlashRadius);
+        }
+
+        _lights.Update(frameSeconds);
         ApplyEvents();
         base.Update(gameTime);
     }
@@ -179,7 +209,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
             _spectatorRoom = camera.Room;
 
             _target.Wireframe = _toggles.Wireframe;
-            _view.Draw(_target, camera, _toggles.Look);
+            _view.Draw(_target, camera, _toggles.Look, _lights, _sim.Seconds);
             if (_toggles.MapLines)
             {
                 LevelOverlay.Add(_lines, _level, _sim.State, _view.Portals, _sim.Player);
@@ -222,13 +252,32 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     {
         foreach (SimEvent simEvent in _sim.Events)
         {
-            if (simEvent.Kind == SimEventKind.LampBroken)
+            switch (simEvent.Kind)
             {
-                _view?.RebuildForLamp(simEvent.Subject);
+                case SimEventKind.LampBroken:
+                    _view?.RebuildForLamp(simEvent.Subject);
+                    break;
+
+                case SimEventKind.Flash:
+                    _lights.AddFlash(_level, _sim.State, simEvent.Position, simEvent.Amount);
+                    break;
             }
         }
 
         _sim.Events.Clear();
+    }
+
+    private int FindLamp(string id)
+    {
+        for (int i = 0; i < _level.Lamps.Count; i++)
+        {
+            if (_level.Lamps[i].Def.Id == id)
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     private PlayerReadout Readout(LevelView view)
@@ -272,6 +321,15 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
             }
         }
         else if (_devices.WasKeyPressed(Keys.F9)) _toggles.ToggleMapLines();
+        else if (_devices.WasKeyPressed(Keys.F10))
+        {
+            // Stand-ins until there are guns: break the nearest lamp, or let off a flash.
+            _sim.BreakLamp(_sim.NearestLitLamp(_sim.Player.Eye));
+        }
+        else if (_devices.WasKeyPressed(Keys.F11))
+        {
+            _sim.Flash(_sim.Player.Eye + _sim.Player.Forward * FlashAhead, FlashRadius);
+        }
         else if (_devices.WasKeyPressed(Keys.F12)) SaveScreenshot();
         else changed = false;
 

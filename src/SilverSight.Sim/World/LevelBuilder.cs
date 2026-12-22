@@ -34,6 +34,7 @@ public sealed class LevelBuilder
     private readonly List<PadDef> _pads = [];
     private readonly List<LadderDef> _ladders = [];
     private readonly List<LampDef> _lamps = [];
+    private readonly List<MovingLightDef> _movingLights = [];
     private readonly List<string> _problems = [];
 
     /// <summary>Starts a level.</summary>
@@ -266,9 +267,13 @@ public sealed class LevelBuilder
     public void Lamp(string id, string room, Vector3 position, Vector3 colour, float radius, bool breakable = true) =>
         _lamps.Add(new LampDef(id, room, position, colour, radius, breakable));
 
+    /// <summary>Adds a searchlight or beacon.</summary>
+    public void MovingLight(MovingLightDef light) => _movingLights.Add(light);
+
     /// <summary>The finished level data.</summary>
     public LevelDef Build() => new()
     {
+        MovingLights = [.. _movingLights],
         Id = _id,
         Rooms = [.. _roomOrder.Select(id => _rooms[id])],
         Portals = [.. _portals],

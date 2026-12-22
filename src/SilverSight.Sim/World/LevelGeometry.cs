@@ -40,6 +40,36 @@ public sealed partial class Level
         }
     }
 
+    /// <summary>
+    /// The rooms a light at a point can fall in: its own, then outwards through doorless portals for as long
+    /// as the next room's bounds are within range.
+    /// </summary>
+    public List<int> RoomsInReach(int room, Vector3 position, float range)
+    {
+        List<int> reached = [room];
+        Vector2 plan = new(position.X, position.Z);
+        for (int i = 0; i < reached.Count; i++)
+        {
+            foreach (int portalIndex in _rooms[reached[i]].Portals)
+            {
+                Portal portal = _portals[portalIndex];
+                int next = portal.Other(reached[i]);
+                if (portal.Door >= 0 || reached.Contains(next))
+                {
+                    continue;
+                }
+
+                Room candidate = _rooms[next];
+                if (Vector2.Distance(plan, Vector2.Clamp(plan, candidate.BoundsMin, candidate.BoundsMax)) < range)
+                {
+                    reached.Add(next);
+                }
+            }
+        }
+
+        return reached;
+    }
+
     /// <summary>The edge of a room that a plan segment lies along, with the span it covers, or −1.</summary>
     private static int FindEdge(Room room, Vector2 a, Vector2 b, out float t0, out float t1)
     {

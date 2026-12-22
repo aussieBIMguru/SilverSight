@@ -32,13 +32,23 @@ public sealed record LaunchOptions
     /// <summary>Start with every door open, to see through them in a picture.</summary>
     public bool DoorsOpen { get; init; }
 
+    /// <summary>Ids of lamps to break before the first frame, to see a room without them.</summary>
+    public IReadOnlyList<string> BreakLamps { get; init; } = [];
+
+    /// <summary>Keep a flash burning in front of the camera, to see what a muzzle flash lights.</summary>
+    public bool Flash { get; init; }
+
+    /// <summary>Seconds of sim time to run before the first frame, to catch a moving light at a chosen moment.</summary>
+    public float StartSeconds { get; init; }
+
     /// <summary>Arguments that couldn't be read; reported, never fatal.</summary>
     public IReadOnlyList<string> Warnings { get; init; } = [];
 
     /// <summary>
     /// Reads the arguments: <c>--smoke [file.png]</c>, <c>--bay name</c>, <c>--view x,y,z,yaw,pitch</c>
-    /// (degrees), <c>--4x3</c>, <c>--map</c> and <c>--doors-open</c>. Unknown arguments are ignored;
-    /// malformed ones are skipped with a warning.
+    /// (degrees), <c>--4x3</c>, <c>--map</c>, <c>--doors-open</c>, <c>--break lampId,lampId</c>,
+    /// <c>--flash</c> and <c>--time seconds</c>. Unknown arguments are ignored; malformed ones are skipped
+    /// with a warning.
     /// </summary>
     public static LaunchOptions Parse(IReadOnlyList<string> args)
     {
@@ -88,6 +98,35 @@ public sealed record LaunchOptions
 
                 case "--doors-open":
                     options = options with { DoorsOpen = true };
+                    break;
+
+                case "--flash":
+                    options = options with { Flash = true };
+                    break;
+
+                case "--break":
+                    if (HasValue(args, i))
+                    {
+                        options = options with { BreakLamps = args[++i].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) };
+                    }
+                    else
+                    {
+                        warnings.Add("--break needs lamp ids, e.g. --break light.hall.1,light.hall.2");
+                    }
+
+                    break;
+
+                case "--time":
+                    if (HasValue(args, i) && float.TryParse(args[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out float seconds) && seconds is >= 0f and <= 600f)
+                    {
+                        options = options with { StartSeconds = seconds };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--time needs seconds from 0 to 600, e.g. --time 2.5");
+                    }
+
                     break;
             }
         }

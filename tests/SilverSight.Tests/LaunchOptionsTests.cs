@@ -66,6 +66,28 @@ public sealed class LaunchOptionsTests
     }
 
     [Fact]
+    public void Break_TakesAListOfLampIds_Flash_IsAFlag_AndTime_IsSeconds()
+    {
+        LaunchOptions options = LaunchOptions.Parse(["--break", "a.1, b.2", "--flash", "--time", "2.5"]);
+
+        Assert.Equal(["a.1", "b.2"], options.BreakLamps);
+        Assert.True(options.Flash);
+        Assert.Equal(2.5f, options.StartSeconds);
+        Assert.Empty(options.Warnings);
+    }
+
+    [Theory]
+    [InlineData("--time", "soon")]
+    [InlineData("--time", "9999")]
+    public void Time_Malformed_IsSkippedWithAWarning(string name, string value)
+    {
+        LaunchOptions options = LaunchOptions.Parse([name, value]);
+
+        Assert.Equal(0f, options.StartSeconds);
+        Assert.Single(options.Warnings);
+    }
+
+    [Fact]
     public void MapAndDoorsOpen_AreFlags()
     {
         LaunchOptions options = LaunchOptions.Parse(["--map", "--doors-open"]);

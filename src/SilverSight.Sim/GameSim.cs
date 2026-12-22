@@ -58,10 +58,54 @@ public sealed class GameSim
         return new GameSim(level, new Vector3(first.Centre.X, first.FloorAt(first.Centre), first.Centre.Y), 0f, tuning);
     }
 
+    /// <summary>Sim time in seconds: the sum of every step so far. Moving lights run on it.</summary>
+    public double Seconds { get; private set; }
+
+    /// <summary>
+    /// Breaks a lamp, if it can be broken and still works: the room goes darker for everyone, and the view is
+    /// told to re-bake it. Returns true if it broke.
+    /// </summary>
+    public bool BreakLamp(int lamp)
+    {
+        if (lamp < 0 || lamp >= Level.Lamps.Count || !State.LampLit[lamp] || !Level.Lamps[lamp].Def.Breakable)
+        {
+            return false;
+        }
+
+        State.LampLit[lamp] = false;
+        Events.Add(new SimEvent(SimEventKind.LampBroken, lamp, Level.Lamps[lamp].Def.Position));
+        return true;
+    }
+
+    /// <summary>The working lamp nearest a point, or −1. For the debug key that breaks one.</summary>
+    public int NearestLitLamp(Vector3 point)
+    {
+        int nearest = -1;
+        float best = float.MaxValue;
+        for (int i = 0; i < Level.Lamps.Count; i++)
+        {
+            float distance = Vector3.DistanceSquared(point, Level.Lamps[i].Def.Position);
+            if (State.LampLit[i] && Level.Lamps[i].Def.Breakable && distance < best)
+            {
+                best = distance;
+                nearest = i;
+            }
+        }
+
+        return nearest;
+    }
+
+    /// <summary>Reports a short flash of light, such as a muzzle flash, for the view to draw.</summary>
+    /// <param name="position">Where it is.</param>
+    /// <param name="radius">How far it lights, in metres.</param>
+    public void Flash(Vector3 position, float radius) =>
+        Events.Add(new SimEvent(SimEventKind.Flash, -1, position, radius));
+
     /// <summary>Advances one fixed step.</summary>
     public void Step(in PlayerCommand command, float stepSeconds)
     {
         Tick++;
+        Seconds += stepSeconds;
         bool usePressed = command.IsHeld(CommandButtons.Use) && (_previousButtons & CommandButtons.Use) == 0;
         _previousButtons = command.Buttons;
 

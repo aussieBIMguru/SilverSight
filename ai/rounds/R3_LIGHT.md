@@ -66,6 +66,17 @@ Weapons and real muzzle flashes, hit zones, animation driven by behaviour, decal
 - **Pictures looked at:** corridor, deck, deck from the helipad, control room, the screen and drums, the hall, the sea.
 - 259 tests pass (each texture is checked, and each file on disk must match its painter).
 
+**22 Dec 2026, P1 and P2:** the `light` bay, breakable lamps, moving lights and flashes.
+- The bake itself (shadow rays, spill through open doorways, none through doors) was already in the sim's `LightSampler` from R2. New here: `GameSim.BreakLamp` marks a lamp dead and raises `LampBroken`; the view re-bakes every room that lamp reached and re-lights the doors.
+- `Levels/HalcyonRig.Light.cs`: the lamp store off the deck. A hall with three lamps and an alarm beacon; a bright room with a block that throws a shadow (split at 0.5 m so the shadow has shape); a room with no lamp, lit only by what falls through its open doorway; a red-and-green room behind a door. A searchlight on a mast sweeps the deck.
+- Sim: `World/MovingLights.cs`. A sweep or a spin is a pure function of sim time. `LightAt` says how much moving light falls on a point, with a real ray, for guard sight later. Each light lists the rooms it can reach through doorless portals.
+- Shader: up to 4 lights per mesh, per pixel, in view space; the surface's facing comes from screen-space derivatives. Also a "facing light" term for body parts (P3).
+- Game: `DynamicLights` holds flashes in fixed storage and hands each room only the lights that reach it. A flash reaches through open doors, not shut ones.
+- Exe: F10 breaks the nearest lamp, F11 lets off a flash (stand-ins until R4's guns). `--break id,id`, `--flash` and `--time seconds` set up pictures.
+- **Found by looking, three times:** (1) the spill into the dark room was too faint to see, so the lamp opposite its doorway is now double strength; (2) a 0.5 m pillar cast no visible shadow on a 1 m grid, so it became a 1 m block in a finer-split room: **vertex light can't show a shadow much smaller than its cell**; (3) the searchlight lit nothing, because at 13° it grazed the deck and its cone edge was softer than the cone was wide. It is now on a 7.6 m mast at 30°, brighter than 1, and a cone's soft edge is a share of its width, not a fixed amount.
+- **Pictures looked at:** the hall with the beacon's red patch; the hall with its lamps broken (dark, beacon still turning); the dark room with the crate lit through the doorway; the same with a flash; the bright room and its block; the red and green room; the searchlight's patch on the deck.
+- 275 tests pass.
+
 ## Feedback
 
 ## Result

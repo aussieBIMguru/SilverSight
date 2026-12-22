@@ -1,6 +1,7 @@
 // The world shader: the late-90s console look.
 // - Texture x vertex colour (vertex colour is the baked light).
 // - Three-point texture filter: blends three texels, not four, for that hardware's smeary look.
+// - Up to four moving or flashing lights per mesh, per pixel, on top of the baked light.
 // - Mipmaps chosen per pixel, so distant floors don't shimmer; texels with no alpha are holes.
 // - Smooth fog by distance from the eye.
 // - 15-bit colour with a 4x4 ordered dither, done per low-res pixel.
@@ -17,6 +18,21 @@ float FogEnabled;
 
 // Multiplies the whole mesh: the light on something that moves (a door, a body part). White for baked meshes.
 float3 Tint = float3(1, 1, 1);
+
+// Lights that move or flash, worked out per pixel and added to the baked light (D-53). Up to four for each
+// mesh drawn, all in view space. Position.w is the range in metres. Direction.w is the cosine of half the
+// cone; -4 makes a point light that shines every way. A black colour switches a light off.
+#define MAX_LIGHTS 4
+float4 LightPositions[MAX_LIGHTS];
+float4 LightDirections[MAX_LIGHTS];
+float4 LightColours[MAX_LIGHTS];
+// How much of the way from a cone's edge to its middle the beam takes to reach full strength.
+float LightEdge = 0.35;
+
+// For a body part: the direction most of the room's light comes from (view space), and how much that
+// matters. 0 leaves the mesh evenly lit, which is right for baked rooms.
+float3 FacingLight = float3(0, 1, 0);
+float FacingAmount = 0;
 
 float2 TextureSize;
 // How many sizes the texture comes in (1 = just the full one), and a nudge to the choice between them:
@@ -121,7 +137,30 @@ float4 MainPS(VertexOut input) : SV_TARGET
     // Holes: rails, ladders and gratings are cut out, never blended.
     clip(texColour.a - 0.5);
 
-    float3 colour = texColour.rgb * input.Colour.rgb * Tint;
+    // The surface's own facing, from how its position changes across the screen: flat per triangle, which
+    // suits blocky geometry and means meshes carry no normals. Turned to face the eye, which is at the origin.
+    float3 normal = normalize(cross(ddx(input.ViewPosition), ddy(input.ViewPosition)));
+    if (dot(normal, input.ViewPosition) > 0.0)
+    {
+        normal = -normal;
+    }
+
+    float3 light = input.Colour.rgb * Tint;
+    light *= lerp(1.0, 0.45 + 0.55 * saturate(dot(normal, FacingLight)), FacingAmount);
+
+    for (int i = 0; i < MAX_LIGHTS; i++)
+    {
+        float3 toLight = LightPositions[i].xyz - input.ViewPosition;
+        float range = max(LightPositions[i].w, 0.001);
+        float distanceToLight = max(length(toLight), 0.001);
+        float3 towards = toLight / distanceToLight;
+        float fade = saturate(1.0 - distanceToLight / range);
+        float coneEdge = LightDirections[i].w;
+        float cone = smoothstep(coneEdge, lerp(coneEdge, 1.0, LightEdge), dot(-towards, LightDirections[i].xyz));
+        light += LightColours[i].rgb * (saturate(dot(normal, towards)) * fade * fade * cone);
+    }
+
+    float3 colour = texColour.rgb * light;
 
     // Fog per pixel, not per vertex: a big floor's corners are all far away, and per-vertex fog would
     // wash the whole face out even where it passes right under the camera.

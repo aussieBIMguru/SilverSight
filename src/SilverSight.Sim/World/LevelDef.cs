@@ -155,6 +155,52 @@ public sealed record LadderDef(string Id, string Room, Vector2 A, Vector2 B, flo
 /// <param name="Breakable">Whether it can be shot out.</param>
 public sealed record LampDef(string Id, string Room, Vector3 Position, Vector3 Colour, float Radius, bool Breakable = true);
 
+/// <summary>How a moving light moves.</summary>
+public enum MovingLightKind
+{
+    /// <summary>Swings to and fro about its base heading: a searchlight.</summary>
+    Sweep,
+    /// <summary>Turns all the way round, steadily: an alarm beacon.</summary>
+    Spin,
+}
+
+/// <summary>A light that moves on the sim clock and is drawn in real time, not baked (D-53).</summary>
+public sealed record MovingLightDef
+{
+    /// <summary>Stable name.</summary>
+    public required string Id { get; init; }
+
+    /// <summary>Id of the room it is mounted in.</summary>
+    public required string Room { get; init; }
+
+    /// <summary>Where the lamp is.</summary>
+    public required Vector3 Position { get; init; }
+
+    /// <summary>How it moves.</summary>
+    public MovingLightKind Kind { get; init; } = MovingLightKind.Sweep;
+
+    /// <summary>Colour at full strength, 0..1 per channel.</summary>
+    public Vector3 Colour { get; init; } = Vector3.One;
+
+    /// <summary>Metres at which its light has faded to nothing.</summary>
+    public float Range { get; init; } = 20f;
+
+    /// <summary>Full width of its cone in degrees.</summary>
+    public float ConeDegrees { get; init; } = 30f;
+
+    /// <summary>Heading at the middle of a sweep, or at the start of a spin; 0 faces −Z, positive turns left.</summary>
+    public float YawDegrees { get; init; }
+
+    /// <summary>Tilt; negative points down.</summary>
+    public float PitchDegrees { get; init; } = -30f;
+
+    /// <summary>Full width of a sweep in degrees. Unused by a spin.</summary>
+    public float SweepDegrees { get; init; } = 90f;
+
+    /// <summary>Seconds for one sweep there and back, or one full turn.</summary>
+    public float PeriodSeconds { get; init; } = 8f;
+}
+
 /// <summary>What lies beyond the level's edge outdoors.</summary>
 /// <param name="Zenith">Sky colour overhead, 0..1 per channel.</param>
 /// <param name="Horizon">Sky colour at the horizon. Outdoor fog should match it.</param>
@@ -189,4 +235,7 @@ public sealed record LevelDef
 
     /// <summary>Lamps.</summary>
     public IReadOnlyList<LampDef> Lamps { get; init; } = [];
+
+    /// <summary>Searchlights and beacons.</summary>
+    public IReadOnlyList<MovingLightDef> MovingLights { get; init; } = [];
 }

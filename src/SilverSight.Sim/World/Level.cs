@@ -232,6 +232,15 @@ public sealed record Ladder(LadderDef Def, int Room, Vector2 IntoWall);
 /// <param name="Room">Index of the room it hangs in.</param>
 public sealed record Lamp(LampDef Def, int Room);
 
+/// <summary>A moving light with its room and reach resolved.</summary>
+/// <param name="Def">The data.</param>
+/// <param name="Room">Index of the room it is mounted in.</param>
+/// <param name="Reaches">
+/// Indices of the rooms its light can fall in: its own, and those within range through doorless portals.
+/// It is never drawn in any other room, which is what stops it shining through walls.
+/// </param>
+public sealed record MovingLight(MovingLightDef Def, int Room, IReadOnlyList<int> Reaches);
+
 /// <summary>
 /// A level built from its data and ready for queries: which room, ray casts, what blocks a body, what can be
 /// seen. It never changes; doors and lamps that do are in <see cref="LevelState"/>.
@@ -254,6 +263,7 @@ public sealed partial class Level
     private readonly List<Ladder> _ladders = [];
     private readonly List<Lamp> _lamps = [];
     private readonly List<int> _doors = [];
+    private readonly List<MovingLight> _movingLights = [];
     private readonly List<string> _problems = [];
 
     private Level(LevelDef def) => Def = def;
@@ -278,6 +288,9 @@ public sealed partial class Level
 
     /// <summary>For each door, the index of the portal that holds it.</summary>
     public IReadOnlyList<int> Doors => _doors;
+
+    /// <summary>Searchlights and beacons.</summary>
+    public IReadOnlyList<MovingLight> MovingLights => _movingLights;
 
     /// <summary>
     /// Everything wrong with the data, in plain words. A level with problems still loads: the broken part is
@@ -471,6 +484,18 @@ public sealed partial class Level
         foreach (Room room in _rooms)
         {
             FindLightSources(room);
+        }
+
+        foreach (MovingLightDef def in Def.MovingLights)
+        {
+            int room = RoomIndex(def.Room);
+            if (room < 0)
+            {
+                _problems.Add($"Moving light '{def.Id}' names a room that doesn't exist ('{def.Room}') and was left out.");
+                continue;
+            }
+
+            _movingLights.Add(new MovingLight(def, room, RoomsInReach(room, def.Position, def.Range)));
         }
     }
 
