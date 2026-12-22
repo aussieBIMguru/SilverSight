@@ -82,7 +82,19 @@ Guards and their reactions, pickups dropped by guards, knife, shotgun, grenades,
 - **Not seen:** the muzzle-flash star and a tracer (too brief to catch in a still), the reload dip, sway and bob. The marks on a tapered limb sit on the bone's block, a centimetre or two off the drawn surface.
 - 411 tests pass.
 
+**22 Dec 2026, P4:** the HUD, and the `hud` bay.
+- Engine `HudCanvas`: the HUD's own low-res picture, redrawn every frame and scaled up over the scene. `RetroTarget.Stamp` puts it onto a saved screenshot.
+- Game `Hud/HudState.cs`: plain state, and `HudDirector`, which works it out from the sim and its events and keeps HUD-only timing (dials stay 2 s after a hit then fade; a message lasts 3 s; the magazine number counts back up at 30 a second after the reload click). `Hud/HudRenderer.cs` draws from the state alone: ammo at lower right with a round beside it, a crosshair only while aiming (its gap opens with spread), dials, one message line, a red flash on the edge a hit came from, and a scope mask.
+- `--hud-demo` draws the HUD from made-up state with everything showing. The crosshair is worked out every frame from look the sim hasn't taken in yet, so it follows the mouse at once.
+- **Pictures looked at:** the demo at 426×240 and 320×240; normal play with only the ammo count and the gun's name; aiming the pistol with the crosshair on the 3 m guard's face; the Longacre's scope.
+- 429 tests pass.
+
 ## Feedback
+
+**22 Dec 2026, while P4 was being built.** Gavin, on seeing the first dials: "the hud health/armor should be a continuous arc with slices through it vs rotated pieces in shape, more like ge64".
+
+- **Design change, done at once (D-74).** The first dials were ten separate tilted blocks along a curve. Each is now one continuous curved band with thin slices cut through it, making ten segments that drain from the top; a darker rim gives the band an edge. The arrangement is the classic one; the colours (amber health turning red when low, blue armour) and the drawing are ours.
+- Looked at in the demo picture at both picture sizes. A test checks it is one band several pixels thick, that neighbouring segments never touch, and that segment 0 is at the bottom.
 
 ## Play-test sheet
 

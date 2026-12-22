@@ -1,0 +1,268 @@
+using System.Text;
+using Microsoft.Xna.Framework;
+using SilverSight.Engine.Rendering;
+
+namespace SilverSight.Game.Hud;
+
+/// <summary>
+/// Draws the HUD from a <see cref="HudState"/> onto the low-res HUD canvas (BRIEF §11): nearly nothing in
+/// normal play, the ammo count at lower right, a crosshair only in precision aim, two dials that sweep in
+/// when hit, one message line, and a red flash on the edge a hit came from. The arrangement follows the
+/// classics; the drawing and colours are our own.
+/// </summary>
+public sealed class HudRenderer
+{
+    /// <summary>Segments in each dial.</summary>
+    public const int DialSegments = 10;
+
+    /// <summary>How far from the middle of the view the dials sit, as shares of its width and height.</summary>
+    public const float DialRadiusX = 0.4f;
+    private const float DialRadiusY = 0.42f;
+
+    /// <summary>Degrees of arc each dial covers.</summary>
+    public const float DialArcDegrees = 96f;
+
+    /// <summary>Thickness of the band where it is widest, in low-res pixels.</summary>
+    public const float DialThicknessPixels = 9f;
+
+    /// <summary>Share of each segment given up, at each end, to the slice between it and the next.</summary>
+    public const float DialSliceShare = 0.06f;
+
+    private const float DialSlidePixels = 24f;
+    private const int Margin = 8;
+
+    private static readonly Color Ink = new(226, 232, 222);
+    private static readonly Color Shadow = new(0, 0, 0, 160);
+    private static readonly Color HealthColour = new(236, 150, 52);
+    private static readonly Color HealthLow = new(224, 58, 40);
+    private static readonly Color ArmourColour = new(74, 170, 224);
+    private static readonly Color Unlit = new(34, 38, 42, 150);
+    private static readonly Color CrosshairColour = new(255, 70, 48);
+    private static readonly Color HitColour = new(220, 30, 24);
+    private static readonly Color Brass = new(214, 170, 70);
+    private static readonly Color BulletTip = new(196, 120, 80);
+
+    private readonly StringBuilder _text = new(48);
+    private List<(short X, short Y, sbyte Segment, bool OnRim)> _dial = [];
+    private int _dialWidth;
+    private int _dialHeight;
+
+    /// <summary>Draws everything the state asks for. Call between the canvas's Begin and End.</summary>
+    public void Draw(HudCanvas canvas, in HudState state)
+    {
+        if (state.Scope)
+        {
+            DrawScope(canvas);
+        }
+
+        if (state.HitFlash > 0f)
+        {
+            DrawHitFlash(canvas, state.HitFlash, state.HitAngle);
+        }
+
+        if (state.Dials > 0f)
+        {
+            DrawDial(canvas, leftSide: true, state.Health, state.Dials, state.Health <= 0.3f ? HealthLow : HealthColour);
+            DrawDial(canvas, leftSide: false, state.Armour, state.Dials, ArmourColour);
+        }
+
+        if (state.Crosshair && !state.Scope)
+        {
+            DrawCrosshair(canvas, state);
+        }
+
+        if (state.ShowAmmo)
+        {
+            DrawAmmo(canvas, state);
+        }
+
+        if (state.Message is not null && state.MessageAlpha > 0f)
+        {
+            _text.Clear().Append(state.Message);
+            int y = canvas.Height - Margin - PixelFont.GlyphHeight;
+            canvas.Text(_text, Margin + 1, y + 1, Shadow * state.MessageAlpha);
+            canvas.Text(_text, Margin, y, Ink * state.MessageAlpha);
+        }
+    }
+
+    /// <summary>Where the crosshair is on a canvas of a given size, in pixels.</summary>
+    public static Vector2 CrosshairPixel(in HudState state, int width, int height)
+    {
+        float halfHeight = MathF.Tan(state.FieldOfViewDegrees * MathF.PI / 360f);
+        float halfWidth = halfHeight * width / height;
+        return new Vector2(
+            width / 2f + state.CrosshairTangents.X / halfWidth * width / 2f,
+            height / 2f - state.CrosshairTangents.Y / halfHeight * height / 2f);
+    }
+
+    /// <summary>How many of a dial's segments are lit for a value from 0 to 1. Any health at all lights one.</summary>
+    public static int SegmentsLit(float value) =>
+        value <= 0f ? 0 : Math.Clamp((int)MathF.Ceiling(value * DialSegments - 0.001f), 1, DialSegments);
+
+    /// <summary>
+    /// How strongly each edge of the screen flashes for a hit from an angle round the player (0 ahead,
+    /// positive to the left): a hit from behind lights the bottom, from the left the left edge.
+    /// </summary>
+    public static (float Top, float Bottom, float Left, float Right) HitEdges(float angle) => (
+        MathF.Max(0f, MathF.Cos(angle)), MathF.Max(0f, -MathF.Cos(angle)),
+        MathF.Max(0f, MathF.Sin(angle)), MathF.Max(0f, -MathF.Sin(angle)));
+
+    /// <summary>
+    /// A dial: one continuous curved band hugging a side of the view, with slices cut through it, draining
+    /// from the top (Gavin, 22 Dec 2026: a continuous arc with slices, not separate tilted blocks). It slides
+    /// in from the edge as it appears.
+    /// </summary>
+    private void DrawDial(HudCanvas canvas, bool leftSide, float value, float visible, Color colour)
+    {
+        if (_dialWidth != canvas.Width || _dialHeight != canvas.Height)
+        {
+            _dialWidth = canvas.Width;
+            _dialHeight = canvas.Height;
+            _dial = DialPixels(canvas.Width, canvas.Height);
+        }
+
+        int lit = SegmentsLit(value);
+        int slide = (int)((1f - visible) * DialSlidePixels);
+        Color rim = new Color(colour.ToVector3() * 0.55f), unlitRim = new Color(Unlit.ToVector3() * 0.6f) * (Unlit.A / 255f);
+        foreach ((short x, short y, sbyte segment, bool onRim) in _dial)
+        {
+            // The shape is worked out for the right-hand dial; the left one is its mirror image.
+            int drawX = leftSide ? canvas.Width - 1 - x - slide : x + slide;
+            Color fill = segment < lit ? (onRim ? rim : colour) : (onRim ? unlitRim : Unlit);
+            canvas.Rect(drawX, y, 1, 1, fill * visible);
+        }
+    }
+
+    /// <summary>
+    /// The pixels of one dial: a single curved band hugging the right of the view, cut into
+    /// <see cref="DialSegments"/> by thin slices, segment 0 at the bottom. Each pixel knows its segment and
+    /// whether it is on the band's edge. Worked out once for a canvas size.
+    /// </summary>
+    public static List<(short X, short Y, sbyte Segment, bool OnRim)> DialPixels(int width, int height)
+    {
+        List<(short, short, sbyte, bool)> pixels = [];
+        Vector2 centre = new(width / 2f, height / 2f);
+        Vector2 radius = new(width * DialRadiusX, height * DialRadiusY);
+        float halfBand = DialThicknessPixels / 2f / radius.X;
+        float rimBand = MathF.Max(0f, halfBand - 1f / radius.X);
+
+        int left = (int)(centre.X + radius.X * 0.5f);
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = left; x < width; x++)
+            {
+                Vector2 offset = (new Vector2(x + 0.5f, y + 0.5f) - centre) / radius;
+                float fromMiddle = MathF.Abs(offset.Length() - 1f);
+                if (fromMiddle > halfBand)
+                {
+                    continue;
+                }
+
+                // Angle round the centre, 0 pointing right and positive upwards; the band spans ±half the arc.
+                float degrees = MathHelper.ToDegrees(MathF.Atan2(-offset.Y, offset.X));
+                float along = (degrees + DialArcDegrees / 2f) / DialArcDegrees * DialSegments;
+                if (along < 0f || along >= DialSegments)
+                {
+                    continue;
+                }
+
+                // A slice: a thin gap either side of each boundary between segments.
+                float within = along - MathF.Floor(along);
+                if (within < DialSliceShare || within > 1f - DialSliceShare)
+                {
+                    continue;
+                }
+
+                pixels.Add(((short)x, (short)y, (sbyte)along, fromMiddle > rimBand));
+            }
+        }
+
+        return pixels;
+    }
+
+    private static void DrawCrosshair(HudCanvas canvas, in HudState state)
+    {
+        Vector2 at = CrosshairPixel(state, canvas.Width, canvas.Height);
+        int x = (int)MathF.Round(at.X), y = (int)MathF.Round(at.Y);
+
+        // The gap opens with the spread, so the ticks show roughly where shots can land.
+        float halfHeight = MathF.Tan(state.FieldOfViewDegrees * MathF.PI / 360f);
+        int gap = 2 + (int)(MathF.Tan(MathHelper.ToRadians(state.SpreadDegrees)) / halfHeight * canvas.Height / 2f);
+        const int tick = 4;
+
+        canvas.Rect(x, y, 1, 1, CrosshairColour);
+        canvas.Rect(x - gap - tick, y, tick, 1, CrosshairColour);
+        canvas.Rect(x + gap + 1, y, tick, 1, CrosshairColour);
+        canvas.Rect(x, y - gap - tick, 1, tick, CrosshairColour);
+        canvas.Rect(x, y + gap + 1, 1, tick, CrosshairColour);
+    }
+
+    /// <summary>Magazine (large) and reserve (small) at lower right, with a round drawn beside them.</summary>
+    private void DrawAmmo(HudCanvas canvas, in HudState state)
+    {
+        _text.Clear().Append(state.Reserve);
+        int reserveWidth = HudCanvas.TextWidth(_text.Length);
+        int right = canvas.Width - Margin;
+        int bottom = canvas.Height - Margin;
+        canvas.Text(_text, right - reserveWidth + 1, bottom - PixelFont.GlyphHeight + 1, Shadow);
+        canvas.Text(_text, right - reserveWidth, bottom - PixelFont.GlyphHeight, Ink * 0.75f);
+
+        _text.Clear();
+        if (state.Magazine < 10)
+        {
+            _text.Append('0');
+        }
+
+        _text.Append(state.Magazine);
+        int magazineWidth = HudCanvas.TextWidth(_text.Length, 2);
+        int magazineX = right - reserveWidth - 5 - magazineWidth;
+        int magazineY = bottom - PixelFont.GlyphHeight * 2;
+        canvas.Text(_text, magazineX + 1, magazineY + 1, Shadow, 2);
+        canvas.Text(_text, magazineX, magazineY, state.Magazine == 0 ? HealthLow : Ink, 2);
+
+        // The round: a brass case with a darker tip, longer for a rifle.
+        int caseHeight = state.RifleRound ? 9 : 6;
+        int roundX = magazineX - 8, roundBottom = bottom;
+        canvas.Rect(roundX, roundBottom - caseHeight, 4, caseHeight, Brass);
+        canvas.Rect(roundX, roundBottom - caseHeight - 3, 4, 3, BulletTip);
+        canvas.Rect(roundX + 1, roundBottom - caseHeight - 5, 2, 2, BulletTip);
+    }
+
+    /// <summary>Red bands along the edges facing the hit, strongest at the very edge.</summary>
+    private static void DrawHitFlash(HudCanvas canvas, float strength, float angle)
+    {
+        (float top, float bottom, float left, float right) = HitEdges(angle);
+        const int band = 4, bands = 3;
+        for (int i = 0; i < bands; i++)
+        {
+            float fade = strength * (0.75f - i * 0.25f);
+            int inset = i * band;
+            canvas.Rect(0, inset, canvas.Width, band, HitColour * (fade * top));
+            canvas.Rect(0, canvas.Height - inset - band, canvas.Width, band, HitColour * (fade * bottom));
+            canvas.Rect(inset, 0, band, canvas.Height, HitColour * (fade * left));
+            canvas.Rect(canvas.Width - inset - band, 0, band, canvas.Height, HitColour * (fade * right));
+        }
+    }
+
+    /// <summary>A scope: everything outside a circle is blacked out, with fine cross lines inside it.</summary>
+    private static void DrawScope(HudCanvas canvas)
+    {
+        float radius = canvas.Height * 0.47f;
+        float centreX = canvas.Width / 2f, centreY = canvas.Height / 2f;
+        for (int y = 0; y < canvas.Height; y++)
+        {
+            float dy = y + 0.5f - centreY;
+            float halfChord = MathF.Abs(dy) < radius ? MathF.Sqrt(radius * radius - dy * dy) : 0f;
+            int left = (int)(centreX - halfChord), right = (int)MathF.Ceiling(centreX + halfChord);
+            canvas.Rect(0, y, left, 1, Color.Black);
+            canvas.Rect(right, y, canvas.Width - right, 1, Color.Black);
+        }
+
+        int cx = (int)centreX, cy = (int)centreY, reach = (int)radius;
+        canvas.Rect(cx - reach, cy, reach - 6, 1, Color.Black);
+        canvas.Rect(cx + 7, cy, reach - 6, 1, Color.Black);
+        canvas.Rect(cx, cy - reach, 1, reach - 6, Color.Black);
+        canvas.Rect(cx, cy + 7, 1, reach - 6, Color.Black);
+        canvas.Rect(cx, cy, 1, 1, CrosshairColour);
+    }
+}

@@ -92,6 +92,19 @@ public sealed class RetroTarget : IDisposable
         _sprites.End();
     }
 
+    /// <summary>
+    /// Draws another picture of the same size over the low-res one, such as the HUD, so a saved screenshot
+    /// shows both. Not used in normal drawing, where the two are scaled up separately.
+    /// </summary>
+    public void Stamp(Texture2D overlay)
+    {
+        _device.SetRenderTarget(_target);
+        _sprites.Begin(blendState: BlendState.AlphaBlend, samplerState: SamplerState.PointClamp);
+        _sprites.Draw(overlay, new Rectangle(0, 0, _target.Width, _target.Height), Color.White);
+        _sprites.End();
+        _device.SetRenderTarget(null);
+    }
+
     /// <summary>Saves the low-res picture as a PNG, so a build can be checked without looking at the window.</summary>
     /// <param name="path">File to write. Its folder is created if needed.</param>
     public void SavePng(string path)
@@ -128,7 +141,8 @@ public sealed class RetroTarget : IDisposable
     }
 
     private static RenderTarget2D CreateTarget(GraphicsDevice device, int width, int height) =>
-        new(device, width, height, false, SurfaceFormat.Color, DepthFormat.Depth24);
+        // Contents are kept when it is bound again, so the HUD can be stamped onto a finished picture.
+        new(device, width, height, false, SurfaceFormat.Color, DepthFormat.Depth24, 0, RenderTargetUsage.PreserveContents);
 
     /// <summary>The largest centred rectangle of the target's shape that fits the window.</summary>
     private Rectangle FitInside(PresentationParameters window)

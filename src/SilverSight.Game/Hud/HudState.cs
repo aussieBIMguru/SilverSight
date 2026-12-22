@@ -1,0 +1,205 @@
+using SilverSight.Sim;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Player;
+using SilverSight.Sim.Weapons;
+using N = System.Numerics;
+
+namespace SilverSight.Game.Hud;
+
+/// <summary>
+/// Everything the HUD shows, as plain values. The HUD is drawn from this and nothing else (ENGINE §6), so a
+/// picture test can hand it made-up state with no game running.
+/// </summary>
+public readonly record struct HudState
+{
+    /// <summary>Whether a gun is in hand, so the ammo count shows.</summary>
+    public bool ShowAmmo { get; init; }
+
+    /// <summary>Rounds shown in the magazine. Counts back up after a reload's click.</summary>
+    public int Magazine { get; init; }
+
+    /// <summary>Rounds carried besides.</summary>
+    public int Reserve { get; init; }
+
+    /// <summary>True for a rifle round's icon, false for a pistol's.</summary>
+    public bool RifleRound { get; init; }
+
+    /// <summary>Whether the crosshair shows: only in precision aim.</summary>
+    public bool Crosshair { get; init; }
+
+    /// <summary>Where the crosshair is: tangents of its angle off the view's centre, X right and Y up.</summary>
+    public N.Vector2 CrosshairTangents { get; init; }
+
+    /// <summary>The view's vertical field of view, to place the crosshair.</summary>
+    public float FieldOfViewDegrees { get; init; }
+
+    /// <summary>The spread of a shot fired now, in degrees: the crosshair opens to show it.</summary>
+    public float SpreadDegrees { get; init; }
+
+    /// <summary>Whether the view is through a scope: the rest of the screen is masked.</summary>
+    public bool Scope { get; init; }
+
+    /// <summary>Health, 0 to 1.</summary>
+    public float Health { get; init; }
+
+    /// <summary>Armour, 0 to 1.</summary>
+    public float Armour { get; init; }
+
+    /// <summary>How visible the two dials are, 0 to 1: they sweep in when hit and fade.</summary>
+    public float Dials { get; init; }
+
+    /// <summary>The one message line, or null.</summary>
+    public string? Message { get; init; }
+
+    /// <summary>How visible the message is, 0 to 1.</summary>
+    public float MessageAlpha { get; init; }
+
+    /// <summary>How strong the red edge flash is, 0 to 1.</summary>
+    public float HitFlash { get; init; }
+
+    /// <summary>Where the last hit came from, as an angle round the player: 0 ahead, positive to the left, in radians.</summary>
+    public float HitAngle { get; init; }
+
+    /// <summary>Made-up state with everything showing at once, for a picture of the whole HUD.</summary>
+    public static HudState Demo => new()
+    {
+        ShowAmmo = true,
+        Magazine = 23,
+        Reserve = 120,
+        RifleRound = true,
+        Crosshair = true,
+        CrosshairTangents = new N.Vector2(0.12f, 0.05f),
+        FieldOfViewDegrees = 44f,
+        SpreadDegrees = 1.2f,
+        Health = 0.6f,
+        Armour = 0.3f,
+        Dials = 1f,
+        Message = "PICKED UP BODY ARMOUR",
+        MessageAlpha = 1f,
+        HitFlash = 0.8f,
+        HitAngle = -MathF.PI / 2f,
+    };
+}
+
+/// <summary>
+/// Works out what the HUD should show from the sim and its events, and keeps the timing that is only about
+/// the HUD: how long the dials stay after a hit, how long a message lasts, the magazine counting back up.
+/// </summary>
+public sealed class HudDirector
+{
+    /// <summary>Seconds the dials stay after a hit before fading (BRIEF §11).</summary>
+    public const float DialSeconds = 2f;
+
+    /// <summary>Seconds the dials take to fade out, and to sweep in.</summary>
+    public const float DialFadeSeconds = 0.35f;
+
+    /// <summary>Seconds a message stays, including its fade.</summary>
+    public const float MessageSeconds = 3f;
+
+    /// <summary>Seconds the red edge flash lasts.</summary>
+    public const float HitFlashSeconds = 0.6f;
+
+    /// <summary>Rounds a second the magazine number counts up after a reload.</summary>
+    public const float CountUpPerSecond = 30f;
+
+    private float _dialLeft;
+    private float _dialIn;
+    private float _messageLeft;
+    private string? _message;
+    private float _hitLeft;
+    private float _hitAngle;
+    private float _shownMagazine;
+    private int _shownSlot = -1;
+
+    /// <summary>Takes in what the sim reported since last time.</summary>
+    public void ApplyEvents(GameSim sim)
+    {
+        foreach (SimEvent simEvent in sim.Events)
+        {
+            switch (simEvent.Kind)
+            {
+                case SimEventKind.PlayerHurt:
+                    _dialLeft = DialSeconds + DialFadeSeconds;
+                    _hitLeft = HitFlashSeconds;
+
+                    // Turn the world direction of the harm into an angle round the player's view.
+                    N.Vector3 forward = Spectator.Forward(sim.Player.Yaw, 0f), right = Spectator.Right(sim.Player.Yaw);
+                    _hitAngle = MathF.Atan2(-N.Vector3.Dot(simEvent.Direction, right), N.Vector3.Dot(simEvent.Direction, forward));
+                    break;
+
+                case SimEventKind.WeaponSwitched:
+                    if (sim.Weapons.Phase != WeaponPhase.Holstered && sim.Weapons.Current is WeaponSlot slot)
+                    {
+                        Say(slot.Definition.Name);
+                    }
+
+                    break;
+            }
+        }
+
+        foreach (string message in sim.Messages)
+        {
+            Say(message);
+
+            // Armour and health pick-ups show the dials too, so the change can be seen.
+            _dialLeft = DialSeconds + DialFadeSeconds;
+        }
+    }
+
+    /// <summary>Shows a message on the one line, replacing any that was there.</summary>
+    public void Say(string message)
+    {
+        _message = message.ToUpperInvariant();
+        _messageLeft = MessageSeconds;
+    }
+
+    /// <summary>Advances the HUD's own timers by one frame.</summary>
+    public void Update(GameSim sim, float frameSeconds)
+    {
+        _dialIn = _dialLeft > 0f ? MathF.Min(1f, _dialIn + frameSeconds / DialFadeSeconds) : 0f;
+        _dialLeft = MathF.Max(0f, _dialLeft - frameSeconds);
+        _messageLeft = MathF.Max(0f, _messageLeft - frameSeconds);
+        _hitLeft = MathF.Max(0f, _hitLeft - frameSeconds);
+
+        // The magazine number drops at once when a shot is fired, and counts up after a reload's click.
+        int actual = sim.Weapons.Current?.Magazine ?? 0;
+        if (_shownSlot != sim.Weapons.CurrentIndex || actual <= _shownMagazine)
+        {
+            _shownSlot = sim.Weapons.CurrentIndex;
+            _shownMagazine = actual;
+        }
+        else
+        {
+            _shownMagazine = MathF.Min(actual, _shownMagazine + CountUpPerSecond * frameSeconds);
+        }
+    }
+
+    /// <summary>The state to draw now.</summary>
+    /// <param name="sim">The sim, read only.</param>
+    /// <param name="crosshair">Where the crosshair is, with look the sim hasn't yet taken in.</param>
+    /// <param name="scoped">Whether the gun view has given way to the scope.</param>
+    public HudState Build(GameSim sim, N.Vector2 crosshair, bool scoped)
+    {
+        WeaponSlot? slot = sim.Weapons.Phase == WeaponPhase.Holstered ? null : sim.Weapons.Current;
+        bool moving = new N.Vector2(sim.Player.Velocity.X, sim.Player.Velocity.Z).Length() > 1f;
+        return new HudState
+        {
+            ShowAmmo = slot is not null,
+            Magazine = (int)_shownMagazine,
+            Reserve = slot?.Reserve ?? 0,
+            RifleRound = slot is not null && slot.Definition.Mode != FireMode.Single,
+            Crosshair = sim.Aim.Aiming,
+            CrosshairTangents = crosshair,
+            FieldOfViewDegrees = sim.Aim.FieldOfViewDegrees,
+            SpreadDegrees = sim.Weapons.SpreadDegrees(moving, sim.Aim.Aiming),
+            Scope = scoped,
+            Health = sim.Vitals.Health / PlayerVitals.MaxHealth,
+            Armour = sim.Vitals.Armour / PlayerVitals.MaxArmour,
+            Dials = MathF.Min(_dialIn, MathF.Min(1f, _dialLeft / DialFadeSeconds)),
+            Message = _messageLeft > 0f ? _message : null,
+            MessageAlpha = MathF.Min(1f, _messageLeft / 0.5f),
+            HitFlash = _hitLeft / HitFlashSeconds,
+            HitAngle = _hitAngle,
+        };
+    }
+}

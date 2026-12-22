@@ -5,6 +5,7 @@ using SilverSight.Engine.Input;
 using SilverSight.Engine.Rendering;
 using SilverSight.Game.Art;
 using SilverSight.Game.Debug;
+using SilverSight.Game.Hud;
 using SilverSight.Game.Input;
 using SilverSight.Game.Rendering;
 using SilverSight.Sim;
@@ -49,6 +50,9 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     private RetroTarget? _target;
     private TextureSet? _textures;
     private GamePresenter? _presenter;
+    private HudCanvas? _hudCanvas;
+    private readonly HudDirector _hud = new();
+    private readonly HudRenderer _hudRenderer = new();
     private DebugOverlay? _overlay;
     private int _framesDrawn;
     private int _stepsThisFrame;
@@ -122,6 +126,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         _target = new RetroTarget(GraphicsDevice, width, height);
         _textures = TextureFiles.LoadSet(GraphicsDevice);
         _presenter = new GamePresenter(GraphicsDevice, Content.Load<Effect>("Shaders/World"), _sim, _textures);
+        _hudCanvas = new HudCanvas(GraphicsDevice, width, height);
         _overlay = new DebugOverlay(GraphicsDevice);
     }
 
@@ -170,36 +175,53 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
 
         // Everyone who listens to the sim hears the same events, then the lists are emptied.
         _presenter?.ApplyEvents(_sim);
+        _hud.ApplyEvents(_sim);
         _sim.Events.Clear();
         _sim.Messages.Clear();
         _presenter?.Update(_sim, frameSeconds);
+        _hud.Update(_sim, frameSeconds);
         base.Update(gameTime);
     }
 
     /// <inheritdoc />
     protected override void Draw(GameTime gameTime)
     {
-        if (_target is null || _presenter is null || _overlay is null)
+        if (_target is null || _presenter is null || _overlay is null || _hudCanvas is null)
         {
             base.Draw(gameTime);
             return;
         }
 
+        // The camera and crosshair are worked out every frame, so the HUD's crosshair follows the mouse even
+        // when the scene itself is redrawn less often.
+        float alpha = (float)_clock.Alpha;
+        System.Numerics.Vector2 crosshair = default;
+        CameraPose camera = _toggles.FlyCamera
+            ? CameraView.FromSpectator(_level, _spectator, alpha, _reader.PendingYaw, _reader.PendingPitch, _spectatorRoom)
+            : _presenter.PlayerCamera(_sim, alpha, _reader.PendingYaw, _reader.PendingPitch, out crosshair);
+        _spectatorRoom = camera.Room;
+
         bool redraw = _sceneClock.Tick(gameTime.ElapsedGameTime.TotalSeconds, _toggles.SceneRefreshHz);
         if (redraw)
         {
-            float alpha = (float)_clock.Alpha;
-            System.Numerics.Vector2 crosshair = default;
-            CameraPose camera = _toggles.FlyCamera
-                ? CameraView.FromSpectator(_level, _spectator, alpha, _reader.PendingYaw, _reader.PendingPitch, _spectatorRoom)
-                : _presenter.PlayerCamera(_sim, alpha, _reader.PendingYaw, _reader.PendingPitch, out crosshair);
-            _spectatorRoom = camera.Room;
-
             _target.Wireframe = _toggles.Wireframe;
             _presenter.DrawScene(_target, _sim, new SceneRequest(camera, _toggles.Look, !_toggles.FlyCamera, crosshair, _toggles.MapLines));
         }
 
+        // The HUD is drawn into its own low-res picture every frame, then both are scaled up to the window.
+        _hudCanvas.Begin();
+        if (_options.HudDemo)
+        {
+            _hudRenderer.Draw(_hudCanvas, HudState.Demo);
+        }
+        else if (!_toggles.FlyCamera)
+        {
+            _hudRenderer.Draw(_hudCanvas, _hud.Build(_sim, crosshair, _presenter.Weapon.Scoped));
+        }
+
+        _hudCanvas.End();
         _target.Present();
+        _hudCanvas.Present(_target.PresentedArea, _target.SoftScale);
 
         _stats.AddFrame(gameTime.ElapsedGameTime.TotalSeconds, _stepsThisFrame, redraw);
         if (_toggles.OverlayVisible)
@@ -208,7 +230,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
             _overlay.Draw(_target.PresentedArea);
         }
 
-        FinishSmokeRun(_target);
+        FinishSmokeRun(_target, _hudCanvas);
         base.Draw(gameTime);
     }
 
@@ -219,6 +241,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         {
             _overlay?.Dispose();
             _presenter?.Dispose();
+            _hudCanvas?.Dispose();
             _textures?.Dispose();
             _target?.Dispose();
         }
@@ -294,6 +317,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
             _toggles.CycleSize();
             (int width, int height) = _toggles.Resolution;
             _target?.Resize(width, height);
+            _hudCanvas?.Resize(width, height);
         }
         else if (_devices.WasKeyPressed(Keys.F2)) _toggles.CycleSceneRefresh();
         else if (_devices.WasKeyPressed(Keys.F3)) _toggles.ToggleFilter();
@@ -346,15 +370,17 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     /// <summary>
     /// In a smoke run, saves the low-res picture and the whole window after a few frames, then closes the game.
     /// </summary>
-    private void FinishSmokeRun(RetroTarget target)
+    private void FinishSmokeRun(RetroTarget target, HudCanvas hud)
     {
         if (_options.SmokePath is null || ++_framesDrawn != SmokeFrames)
         {
             return;
         }
 
-        target.SavePng(_options.SmokePath);
+        // The window first, while it still holds this frame; then the low-res picture with the HUD stamped on.
         target.SaveWindowPng(Path.ChangeExtension(_options.SmokePath, null) + "_window.png");
+        target.Stamp(hud.Picture);
+        target.SavePng(_options.SmokePath);
         Console.WriteLine($"Smoke run OK: {Path.GetFullPath(_options.SmokePath)}");
         Exit();
     }
