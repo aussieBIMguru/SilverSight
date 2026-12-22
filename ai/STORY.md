@@ -1,6 +1,6 @@
 # SilverSight: Story
 
-*Version 0.3 · 22 Dec 2026 · **The whole plot, twists included.** Agreed with Gavin through five sets of questions. Where this and `CAMPAIGN.md` disagree, this wins until they're merged.*
+*Version 0.4 · 22 Dec 2026 · **The whole plot, twists included.** Agreed with Gavin through five sets of questions. Objectives, difficulty and unlocking are in [`CAMPAIGN.md`](CAMPAIGN.md).*
 
 ## 1. The story in one page
 
@@ -197,7 +197,8 @@ Every version is a win. The peace is real, and temporary.
 | Short in-engine scenes from the scripted-event system | M8 on |
 | Evidence and symbol items in the mission data and the designer | M7 |
 | Six one-off gadgets, all built on the device system | With each mission |
-| Remembered choices: Ellery's fate, evidence found | M9 |
+| Remembered choices: Ellery's fate, Corvane's fate, evidence found | M9 |
+| Whether anyone was killed, for the no-kill mark in each folder | M7 |
 
 **If time runs short:** cut Shipyard and Observatory first, as before. Hask's dock scene moves to the Archive's exit, and Ellery's confrontation moves to the Lair.
 
@@ -221,13 +222,3 @@ Every version is a win. The peace is real, and temporary.
 - **Silly cheats** for beating target times, one per mission.
 
 **Audience:** Gavin and friends. No store page or public release is planned, so the last milestone is a simple installer to pass around. Everything stays original anyway, which leaves the choice open.
-
-## 10. To merge into the repo after Stage B
-
-- This file is already in the repo as `ai/STORY.md`. Keep `CAMPAIGN.md` for objectives, difficulty and unlocking, and drop its story section.
-- Add `STORY.md` to the document tables in `CLAUDE.md` and `README.md`.
-- `CAMPAIGN.md`: Ellery's motive; the oil rig unlocks on **any** difficulty, not only Covert Agent; add the sliders; Mission 11 counts whether Corvane lives or dies.
-- `BRIEF.md`: agency name, Hask's and Ellery's roles, the audience above, M13 becomes "Finish: balance and installer". Close the questions about names, the mole, allies and early release.
-- `ENGINE.md` or M7: remembered choices, evidence items, symbols, radio portraits.
-- `DECISIONS.md`: one row for each set of answers.
-- `BACKLOG.md`: name checks only matter if it ever goes public.

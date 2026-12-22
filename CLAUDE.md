@@ -14,7 +14,9 @@ A late-90s-style first-person spy shooter in C# / .NET 10 / MonoGame, with its o
 |---|---|---|
 | `ai/BRIEF.md` | What we're making | Change only when the design changes |
 | `ai/ENGINE.md` | How the engine is put together, and how each system is proven | Update when a system's design changes |
-| `ai/CAMPAIGN.md` | Story, missions, difficulty, the dossier | Gavin's own missions are marked ◆; ask before changing those |
+| `ai/STORY.md` | Plot, cast, clues, dossier writing, endings, music | Agreed with Gavin; ask before changing the plot |
+| `ai/CAMPAIGN.md` | Mission objectives, difficulty, unlocking, level kits | Gavin's own missions are marked ◆; ask before changing those |
+| `ai/KICKOFF.md` | The order of the rounds, and how to start each | Update the table when a round closes or the order changes |
 | `ai/HANDOVER.md` | Where things stand now | Rewrite in place; keep it under about 200 lines |
 | `ai/DECISIONS.md` | Judgement calls | Add rows; never rewrite old ones, supersede them |
 | `ai/BACKLOG.md` | Ideas, bugs and feedback not in a round | Anything Gavin mentions that isn't being done now goes here |

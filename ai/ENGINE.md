@@ -225,8 +225,10 @@ Built in layers, each usable before the next exists:
 2. **Reactions:** flinch, clutch, stagger, fall, by zone. Tested on a dummy that never fights back.
 3. **Movement:** routes through portals, opening doors, not getting stuck on each other.
 4. **Senses:** sight and hearing.
-5. **Decisions:** patrol, investigate, fight, search, run for the alarm, surrender. In a fight: stand, kneel, sidestep, roll, advance. No cover or team tactics.
+5. **Decisions:** patrol, investigate, search, run for the alarm, surrender to a gun up close, fight. In a fight: stand, kneel, sidestep, roll, advance. No cover or team tactics.
 6. **Shooting back:** more accurate the closer you are, using the same weapons and rules as you.
+
+Layers 1 to 5 except fighting are round R5; fighting and shooting back are R6. Their files hold the numbers.
 
 First-guess chance to hit, each shot, on Secret Agent:
 

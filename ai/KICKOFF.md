@@ -1,38 +1,44 @@
-# SilverSight: Kickoff plan
+# SilverSight: Kickoff
 
-*22 Dec 2026. For Claude Code, running in PowerShell on Gavin's PC. Delete this file once R4 is closed.*
+*22 Dec 2026. The order of the rounds, and how to start each one. Claude Code runs in PowerShell in the repo folder on Gavin's PC.*
 
-Gavin names a stage ("follow Stage A"). Read `CLAUDE.md`, `ai/HANDOVER.md` and `ai/ENGINE.md` first, then do that stage only.
+## Starting a round
 
-## Rules for every stage
+```powershell
+claude --model fable --permission-mode auto -n r5 "Read ai/KICKOFF.md and start R5."
+```
 
-- Follow `ai/workflows/ROUND_START.md` and `ROUND_END.md`. Write each round file before building it.
-- After every phase: `.\dev.ps1 check` passes, you've opened the picture and looked at it, the progress log is current, and the work is committed on `develop`. Never push.
-- **If a stage is already partly done, resume it** from the progress log and `git log`. Don't start again.
-- If a tool or command is refused, don't work around it. Do what you can without it and note it in the handover.
+Change the number, the name and the model to match the table. If a limit stops it, `claude --resume r5` and say "carry on".
+
+## The rounds
+
+| Round | What | Model | Before it starts |
+|---|---|---|---|
+| R1 to R4 | Skeleton, rooms, light, guns and HUD | | Done |
+| **[R5](rounds/R5_GUARDS_NOTICE.md)** | Guards that notice, react and give up; the night rig | Fable | **Next** |
+| **[R6](rounds/R6_GUARDS_FIGHT.md)** | Guards that fight | Fable | Gavin has played R5 |
+| **[R7](rounds/R7_DEVICES_DOORS.md)** | Doors, keys, glass, cameras, spotlights | Opus | Gavin has played R6 and it's fun |
+| **[R8](rounds/R8_DEVICES_GADGETS.md)** | Terminals, safes, planting, explosions, lasers | Opus | R7 closed |
+| **[R9](rounds/R9_ARSENAL.md)** | Knife, shotgun, grenades, pickups, gamepad | Opus | R8 closed |
+| **[R10](rounds/R10_ENGINE_PROOF.md)** | Review, speed, sign-off | Fable | Gavin has played R7 to R9 |
+| **[R11](rounds/R11_DESIGNER.md)** | Level designer | Fable | **Gavin has signed off the engine** |
+| R12 | Mission loop: objectives, wrist computer, results, hostages (M7) | | Written when R11 closes |
+| R13 | Mission 1: Barracks (M8) | | |
+| R14 | The dossier, music, menus (M9) | | |
+| R15 on | The other eleven missions, about one a round (M10 to M12), then the finish (M13) | | |
+
+The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
+
+R12 on aren't written yet, on purpose. They depend on how the engine turns out.
+
+## Rules for every round
+
+- **First, commit any documents waiting in the working tree** as their own commit.
+- Follow `ai/workflows/ROUND_START.md`, then the round file, then `ROUND_END.md`. If the round is already partly done, resume from its progress log.
+- After every phase: `.\dev.ps1 check` passes, you've opened the pictures and looked at them, the progress log is current, and the work is committed on `develop`. Never push.
+- Unattended means don't wait for answers: take the default, log it in `ai/DECISIONS.md`, carry on.
+- If a tool or command is refused, don't work around it. Do what you can without it and say so in the handover.
 - If the same problem beats you twice, stub it with `TODO(R<n>)`, log it, move on.
 - Smoke runs are approved, including ones that take focus. Don't send real key presses.
-- Judgement calls go in `ai/DECISIONS.md`. Don't wait for answers in an unattended stage.
-- Stay inside the current milestone. No missions, story or menus.
-
-## Stage A: first build (attended)
-
-**Round R1, milestone M0.** Gavin is there, so ask if something is really his call.
-
-1. Switch to a `develop` branch, creating it from `main`. Commit everything in the working tree as `Starter solution and design docs`.
-2. Run `.\dev.ps1 doctor`, then `.\dev.ps1 check`. **This code has never been compiled.** It was written in a cloud session, so expect mistakes and fix them.
-3. Confirm two things early, because everything rests on them: MonoGame runs from `net10.0-windows`, and a custom `.fx` shader builds and draws. If either can't be made to work, stop and tell Gavin.
-4. Finish R1 and close it. Show Gavin the room.
-
-## Stage B: rooms, movement and light (unattended)
-
-1. **Review `ai/ENGINE.md` as a sceptic.** Look for missing pieces, wrong dependencies and things that will hurt later, above all: open areas in a room-and-portal world, moving lights at 60 frames a second, and splitting faces for baked light. Fix the document and log the changes.
-2. **Round R2, milestone M1:** rooms, portals, doors, movement, the small jump, debug overlays, and the first eight rooms of the Halcyon rig, one of them outdoors. Test bays `move` and `deck`.
-3. **Round R3, milestone M2:** lighting and graphics as in ENGINE §4, and jointed characters, posed and lit. Test bay `light`.
-4. Stop.
-
-## Stage C: weapons and HUD (unattended)
-
-1. **Round R4, milestone M3:** the core four guns with display, fire, reload, switching, aiming, spread, decals and noise; ammo, crosshair, health and armour dials; the synth and gun sounds. Test bays `range` and `hud`.
-2. **Stop here. Don't build guards.** Gavin play-tests movement and guns first.
-3. Finish with a play-test sheet in the round file: how to open each bay, and the ten things most worth judging by feel, each with the setting to change and where it lives.
+- **Stop when the round is closed.** Don't start the next one unless Gavin's prompt names it.
+- No missions, story or menus before R10 is signed off.

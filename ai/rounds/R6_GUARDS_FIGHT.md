@@ -14,7 +14,7 @@ A real firefight on the rig against three to five guards, which you can lose. **
 |---|---|---|
 | How big is a normal fight? | 3 to 5 guards, three at most firing at once | Gavin |
 | How clever? | Classic with better senses: stand, kneel, sidestep, roll, advance. No cover, no flanking. | Gavin |
-| Surrender? | Sneak up on one who hasn't noticed you and aim at him. Hands up, gun dropped. Turn your back too long and some reach for it. Wounded guards don't give up. | Gavin |
+| Surrender? | Built in R5. New here: turn your back too long and some reach for the gun. Wounded guards don't give up. | Gavin |
 | Can they hurt each other? | They hold fire when a friend is in the way, but accidents happen, and count | Gavin |
 | Grenades? | Rarely, with a shout first. **Not in this round:** added when the player's grenades are. | Gavin |
 | Alarm? | Limited waves, and it can be shut off | Gavin |
@@ -22,7 +22,7 @@ A real firefight on the rig against three to five guards, which you can lose. **
 
 ## In scope
 
-Guards shooting; fighting moves; crossfire; the officer; surrender; alarm waves; player damage and death; leaning; the ambush half of the `guards` bay; difficulty settings; a bot that fights.
+Guards shooting; fighting moves; crossfire; the officer; prisoners who go for the gun; alarm waves; player damage and death; leaning; the ambush half of the `guards` bay; difficulty settings; a bot that fights.
 
 ## Out of scope
 
@@ -35,7 +35,7 @@ Grenades, sniper and heavy guards, cameras, hostages, disguise, gamepad auto-aim
 | P0 | Guards shoot | Aiming, bursts, reloads and misses as below, with the same guns and shot code as the player. Tests on hit rates at each distance. | |
 | P1 | You can die | Damage, armour, the after-hit window, dials and hit direction from real shots; death, fade, restart. Tests. | |
 | P2 | Fighting moves | Turns at firing, sidestep, kneel, roll, advance, holding fire for friends. A fight looks busy and readable. Tests; pictures. | |
-| P3 | Officer, surrender, alarm | As below. Tests for every arrow. | |
+| P3 | Officer, prisoners, alarm | As below. Tests for every arrow. | |
 | P4 | Lean and difficulty | Q and E lean while aiming, and only what's round the corner can be seen or shot. Agent, Secret Agent and Covert Agent settings, with `--difficulty`. | |
 | P5 | Is it fair? | The fighting bot at three skills runs each set piece 100 times with different seeds. Tune until it meets the table below. | |
 | P6 | Wrap-up | Handover, backlog, decisions, ENGINE and BRIEF; play-test sheet. | |
@@ -67,9 +67,9 @@ Pistol, better aim, less patience. When he spots you he points and shouts, and u
 
 ### Surrender
 
-- He hasn't fully noticed you, you're within 5 m, and your aim is on him for half a second. He freezes, hands go up, the gun drops.
-- **Keep watching.** If you look away for 4 seconds or go beyond 10 m, 4 in 10 go for the gun and the rest run for the alarm. Never the same guard twice.
-- Take his gun and he can only run.
+- As R5, except when you look away.
+- **Look away for 4 seconds or go beyond 10 m,** and 4 in 10 go for the gun; the rest run for the alarm. Never the same guard twice.
+- Take his gun, or knock him out, and there's no gamble. That's the reward for doing it properly.
 - Shooting a man with his hands up is allowed here. Missions can object later.
 
 ### Alarm
@@ -85,6 +85,8 @@ A stagger, the view tips, the dials empty, a slow fade. Any key restarts at once
 Use the table in `CAMPAIGN.md`: reaction, accuracy, damage, guard health and senses.
 
 ### Fair, by the numbers
+
+A strike on a guard who is fighting hurts and staggers him, and is a poor way to win. Being cornered with an empty gun should still leave you something to do.
 
 Share of bot wins on the ambush set piece (four soldiers and an officer), starting with one armour vest except on Covert Agent:
 

@@ -1,6 +1,6 @@
 # SilverSight: Project Brief
 
-*Version 0.10 · 22 Dec 2026 · Owner: Gavin Nicholls*
+*Version 0.11 · 22 Dec 2026 · Owner: Gavin Nicholls*
 
 ## 1. Vision
 
@@ -99,7 +99,7 @@ All four run C# on .NET 10.
 ```
 SilverSight/
   CLAUDE.md                  working rules, read at the start of every session
-  ai/                        BRIEF, ENGINE, CAMPAIGN, HANDOVER, DECISIONS, BACKLOG, rounds/, workflows/
+  ai/                        BRIEF, ENGINE, STORY, CAMPAIGN, HANDOVER, DECISIONS, BACKLOG, rounds/, workflows/
   SilverSight.sln
   dev.ps1                    build, test, run, smoke and check from PowerShell
   src/
@@ -262,7 +262,7 @@ Idle / Patrol ──noise──> Investigate ──nothing found──> Return
 - **At most 3 guards fire at once** (first guess); the others move. This keeps groups readable.
 - **Toughness:** on Secret Agent an ordinary guard takes 3 to 4 pistol shots to the body, or one to the head.
 - **Hit reactions** depend on the body part and interrupt what the guard was doing. They're a reward for accuracy, not decoration.
-- **Surrender:** possible when you aim at an unaware or wounded guard up close. They drop the weapon; some try something if you look away.
+- **Surrender:** aim up close at a guard who hasn't noticed you. He drops the weapon; some try something if you look away. Wounded guards fight on.
 - **Holding a guard up, then knocking him out, is the default.** Once his hands are up, walk in and strike: he is out for the mission and nobody heard a thing. You may shoot him instead, but the game should make the pacifist route the natural one: it is quieter, it costs nothing, and the results screen counts it. An unconscious guard who is found raises the alarm, as a body does.
 - Guards call for each other within a squad, not across the map.
 
@@ -381,7 +381,7 @@ The editing logic is a pure layer in the sim project (documents, commands, snapp
 
 ## 14. Campaign
 
-**Twelve missions in three acts**, with a mole in the agency and a double cross. The story, objectives, difficulty and dossier are in [`CAMPAIGN.md`](CAMPAIGN.md); Gavin's four missions are its anchors.
+**Twelve missions in three acts**, with a mole in the agency and a double cross. The plot and cast are in [`STORY.md`](STORY.md); objectives, difficulty and unlocking in [`CAMPAIGN.md`](CAMPAIGN.md). Gavin's four missions are the anchors.
 
 | Act | Missions |
 |---|---|
@@ -459,10 +459,10 @@ Work happens in **rounds**. The rules are in [`CLAUDE.md`](../CLAUDE.md), and on
 | **M7** | Mission loop | Objectives, the three difficulties with bot skills to check them, wrist computer, results, hostages and civilians, all on the rig |
 | **M8** | Mission 1: Barracks | Disguise, weapons away, briefing, cameras. **Built in the designer**, three difficulties, bot passes all three |
 | **M9** | The dossier and sound | Title, stage select, briefing pages, unlocking and saving, settings, rebinding, soundtrack style with calm and alert layers, handler radio. **A complete one-mission game.** |
-| **M10** | Act 1 | Night Train, Vienna, Safe House. **The first release worth sharing.** |
+| **M10** | Act 1 | Night Train, Vienna, Safe House. **Worth passing to friends to try.** |
 | **M11** | Act 2 | Embassy, The Archive, Shipyard, Jungle |
 | **M12** | Act 3 | Black Site, Observatory, The Lair, Countdown |
-| **M13** | Release | Balance across the campaign, mission sharing, installer and publish script adapted from PolyGunner |
+| **M13** | Finish | Balance across the campaign, the bonus mission and sliders, and a simple installer to pass around. No public release is planned. |
 
 M10 to M12 are several rounds each, about one mission per round.
 
@@ -476,13 +476,9 @@ M4 and M5 are the gate. If fighting a handful of guards on the rig isn't fun, we
 
 **Hit marks:** a small red mark on the body where the shot landed, and nothing more: no pools, sprays or gore.
 
-| Still open | Default if you don't say | Needed by |
-|---|---|---|
-| Does the 12-mission draft stand, with Ellery as the mole and Hask framed? | Yes, until you mark it up | M8 |
-| Are 12 missions the target for the first release, or do we release Act 1 early? | Act 1 as an early release, then the rest | M10 |
-| Does the player have a name, face and voice? | A name and hands on screen; no voice | M8 |
-| Real names for Sparrow, Hask, Ellery, Corvane and Varrick? | The placeholders stay | M8 |
-| How big are the friendly commandos' battles? | About 6 allies against 20 guards, in waves | M11 |
+**Also settled** (D-31 to D-40, D-84 on): twelve missions in three acts; the story in `STORY.md`; the dossier; three difficulties; one ending with details that change; text with garbled voices; real cities and unnamed enemies; about 6 allies against 20 guards in the jungle; how guards notice, react and fight. **The audience is Gavin and friends.** Everything stays original anyway, which leaves a public release possible.
+
+**Still open:** nothing that blocks a round. New questions go in the round file that needs them.
 
 ## 19. Sources
 

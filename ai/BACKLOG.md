@@ -53,9 +53,12 @@ None yet.
 - Share a mission as one file; export a stand-alone game.
 - Split-screen multiplayer. Out of scope for now, but avoid assuming a single player in the sim where it costs nothing.
 - Machine pistol, one in each hand.
-- Halcyon Platform as a bonus mission.
+- More guard types: a sniper on a high post, and an armoured heavy who needs head shots.
+- Halcyon Platform as a bonus mission: agreed (D-87), built at the end.
 
 ## Before release
+
+No public release is planned (D-87). If that changes:
 
 - Check the name SilverSight for clashes with existing products.
 - Sweep names, text, levels and music for anything too close to existing IP.

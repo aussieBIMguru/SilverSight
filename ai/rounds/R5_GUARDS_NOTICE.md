@@ -2,11 +2,11 @@
 
 *Planned 22 Dec 2026 with Gavin · Milestone M4, part 1 of 2 · Unattended · Status: Planned*
 
-**Don't start until R4 is closed and Gavin has played it.** Written while R4 was being built, so first check it against what R4 really made (hit zones, noise, figures) and correct this file where they differ.
+R4 is built and played. This plan was written alongside it, so check it against the code first (hit zones, noise, figures, the strike) and correct this file where they differ.
 
 ## Goal
 
-Sneak round the rig, day or night, past guards who patrol, chat, hear you, see you and come looking, and who react to being shot in a way that's a pleasure to watch. **They don't shoot back yet.** That's R6.
+Sneak round the rig, day or night, past guards who patrol, chat, hear you, see you and come looking, and who react to being shot in a way that's a pleasure to watch. Or do it the quiet way: hold them up, knock them out, kill nobody. **They don't shoot back yet.** That's R6.
 
 ## Settled questions
 
@@ -20,6 +20,7 @@ Sneak round the rig, day or night, past guards who patrol, chat, hear you, see y
 | Moving bodies? | No | Gavin |
 | Losing you? | They search, then patrol warier for the rest of the mission | Gavin |
 | Idle life? | Patrols and posts, small habits, chatting in pairs with text you can overhear. Nobody sleeps on duty. | Gavin |
+| Holding a guard up? | Sneak up on one who hasn't noticed you and aim at him. Hands up, gun dropped. **Then knock him out: the default, pacifist route** (D-81). | Gavin |
 | Which reactions first? | Clutching the part hit; stagger and spin; hat off; a leg shot drops him to a knee; **a shot gun hand can make him drop the gun and go to fetch it** | Gavin |
 | Deaths? | About ten hand-made falls, picked by where he was hit. No physics ragdolls. | Gavin |
 | Guard types? | Soldier (Kolt-Varga 74) and officer (Wren 9, calls others). Sniper and heavy go to the backlog. | Gavin |
@@ -30,11 +31,11 @@ Log the ones that outlast the round in DECISIONS when the round starts.
 
 ## In scope
 
-Guards as moving, solid bodies; reactions and deaths; routes; sight, hearing, bodies found; patrol, investigate, search, run for the alarm button; idle habits and chat; the night rig; bays `dummy` and `guards` (quiet half); debug overlays.
+Guards as moving, solid bodies; reactions and deaths; routes; sight, hearing, bodies found; patrol, investigate, search, run for the alarm button; surrender and the knock-out on real guards; idle habits and chat; the night rig; bays `dummy` and `guards` (quiet half); debug overlays.
 
 ## Out of scope
 
-Shooting at the player, player death, surrender, alarm waves, lean, grenades, disguise, cameras and other devices.
+Shooting at the player, player death, alarm waves, lean, grenades, disguise, cameras and other devices.
 
 ## Phases
 
@@ -45,7 +46,7 @@ Shooting at the player, player death, surrender, alarm waves, lean, grenades, di
 | P2 | Reactions and deaths | Everything in the tables below, in the `dummy` bay, on guards that only stand there. Tests for which reaction follows which hit. Contact sheets of every clip, looked at. | |
 | P3 | Getting about | Routes through portals, round props, up stairs, through doors they open themselves. They pass each other in a doorway without jamming. A soak test walks 12 guards for 10 simulated minutes with none stuck. | |
 | P4 | Senses | Sight and hearing as below. Tests: walls and shut doors block sight; dark halves range; crouching slows it; a silenced shot next door goes unheard and a rifle doesn't. | |
-| P5 | Decisions | Patrol, idle, chat, suspicious, investigate, search, find a body, run for the alarm, warier afterwards. A test for every arrow, and no state without a way out. | |
+| P5 | Decisions | Patrol, idle, chat, suspicious, investigate, search, find a body or a sleeper, surrender, run for the alarm, warier afterwards. A test for every arrow, and no state without a way out. | |
 | P6 | Wrap-up | The `guards` bay plays through quietly. Handover, backlog, decisions, ENGINE §7 and BRIEF §8 match what was built; play-test sheet. | |
 
 ## Design
@@ -95,6 +96,16 @@ It must be possible to read all this from across a room with the sound off.
 
 In this round the alarm button rings, lights the beacon and puts everyone on alert. The waves come in R6.
 
+### Holding him up, and the knock-out
+
+- **Hands up:** his notice is below 1, you're within 5 m, and your aim is on him for half a second. He freezes, the gun drops, his hands go up. "All right. All right."
+- **Then strike him** (R4's strike): out for the mission, nobody heard it. Walk up behind an unaware guard and strike, and it's the same.
+- **Keep watching a man with his hands up.** Look away for 4 seconds or go beyond 10 m and he runs for the alarm. (From R6, some go for the gun instead.)
+- **Striking a guard who has noticed you** only hurts: 25 damage and a stagger.
+- **A sleeper who is found** counts as a body: shout, check, run for the alarm. He doesn't wake.
+- A guard struck from behind needs a proper fall of his own, not the "down" pose: at least two.
+- It has to be the easy, natural choice. If holding someone up is fiddly, widen the numbers.
+
 ### Losing you and searching
 
 Out of sight for 4 seconds: he goes to the last place he saw you, checks two or three nearby rooms and corners, about 25 seconds in all, then gives up with a line. For the rest of the mission he patrols with his gun ready and starts at notice 0.15.
@@ -136,6 +147,7 @@ Sight cones, notice meters, state names, routes and noise ripples on a debug key
 - Guards behave the same on screen or off. Those far away may think less often, but may not cheat.
 - Three rays per guard adds up. Spread them over several steps and test 12 awake guards against the frame budget.
 - Going round props is the hard part of P3. Rooms are convex but the crates in them aren't part of that. A few corner points per prop, found at load, is probably enough.
+- A strike with nothing in hand (weapon holstered) should work too (backlog).
 - Barks are text and synth voices. No real words are spoken.
 
 ## Done when
@@ -152,6 +164,6 @@ Sight cones, notice meters, state names, routes and noise ripples on a debug key
 
 ## Play-test sheet
 
-Must cover at least: which reactions are fun and which look wrong; whether spotting feels fair by day and by night; whether you can tell what a guard is thinking; whether the dropped gun is as good as it sounds.
+Must cover at least: whether you can clear the bay without killing anyone, and whether that's the way you wanted to play it; which reactions are fun and which look wrong; whether spotting feels fair by day and by night; whether you can tell what a guard is thinking; whether the dropped gun is as good as it sounds.
 
 ## Result

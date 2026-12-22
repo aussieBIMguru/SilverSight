@@ -4,9 +4,10 @@
 
 ## Now
 
-- **KICKOFF Stage C is finished**: R4 (weapons and HUD) is built. **Stopped there on purpose: no guards.** Nothing is in progress.
+- **R4 (weapons and HUD) is built.** **Stopped there on purpose: no guards.** Nothing is in progress.
 - **R4 was play-tested by Gavin on 22 Dec 2026.** Guns "felt great". Three things came back and are done (R4, under Feedback): the scope felt locked to a grid (look is now slowed by the zoom); the guns sounded "too pew pew" (recipes rebuilt); and he asked for a melee strike that knocks out, on every gun (built). **He hasn't yet tried any of the three fixes**, nor the reshaped guards from R3.
-- **Next:** a second look at those, through `ai/workflows/PLAYTEST.md`. Then R5 is milestone M4 (enemies), which is where holding a guard up comes in (D-81). KICKOFF has no stage for it; follow `ROUND_START.md`. `ai/KICKOFF.md` can be deleted once R4 is closed.
+- **Next:** a second look at those, through `ai/workflows/PLAYTEST.md`. Then **[R5](rounds/R5_GUARDS_NOTICE.md)**. [`KICKOFF.md`](KICKOFF.md) now lists every round and how to start it; the old stages A to C are finished.
+- **Planning added the same day, in a separate session:** the story ([`STORY.md`](STORY.md)), R5 and R6 in full, R7 to R11 in outline (D-84 to D-90). Documents only, no code.
 - **Second listen, same day:** guns "sound ok"; the unsilenced pistol was a bit weak (made louder, with a mid-range layer) and the knock-out wanted a meatier whack with volume (it has its own sound now). Neither heard back yet.
 - **Bug fixed, same day:** bullet holes on doors were hidden inside the leaf and stayed in the air when it opened. They now belong to the door and move with it (`--bay door` to see).
 - **State:** builds with 0 warnings, 491 tests pass, smoke run green.
@@ -20,6 +21,8 @@
 | R2 Rooms and movement | M1 | Played once; fixes done |
 | R3 Lighting and graphics | M2 | Played once; fixes done. Gavin hasn't yet seen the reshaped guards |
 | R4 Weapons and HUD | M3 | Played once; fixes done, to be tried again |
+| R5 Guards that notice and react | M4 | Planned, next |
+| R6 to R11 | M4 to M6 | Planned; see `KICKOFF.md` |
 
 ## Working
 
