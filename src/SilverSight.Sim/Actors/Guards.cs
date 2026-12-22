@@ -80,6 +80,7 @@ public sealed partial class Guards
         }
 
         _guards = [.. guards];
+        _looseGuns = new LooseGun[_guards.Length + 4];
         SetUpThinking();
     }
 
@@ -126,6 +127,11 @@ public sealed partial class Guards
                 continue;
             }
 
+            if (guard.Posed)
+            {
+                continue;
+            }
+
             guard.MindSeconds += stepSeconds;
             guard.SinceReaction += stepSeconds;
             bool reacting = StepReaction(i, stepSeconds);
@@ -140,7 +146,8 @@ public sealed partial class Guards
                 Think(i, player, stepSeconds, seconds, events);
             }
 
-            Move(i, player, reacting || Frozen ? 0f : guard.WishSpeed, stepSeconds, events);
+            // No walking while a reaction plays, or while he is down on one knee.
+            Move(i, player, reacting || Frozen || guard.KneeLeft > 0f ? 0f : guard.WishSpeed, stepSeconds, events);
         }
 
         StepShared(player, stepSeconds, seconds, events);

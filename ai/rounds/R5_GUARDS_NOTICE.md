@@ -43,7 +43,7 @@ Shooting at the player, player death, alarm waves, lean, grenades, disguise, cam
 |---|---|---|---|
 | P0 | Night rig | A second set of sky, fog, ambient and lamp settings, chosen with `--night` and a debug key. Night has pools of lamp light with real dark between them. Pictures of both. | Done |
 | P1 | Guards are bodies | They block the player and each other, stop rays, and carry the gun they're drawn with. Clips blend, and a proper walk and run cycle has feet that don't slide. Fixed storage; no allocation per step. Tests. | Done; motion not seen |
-| P2 | Reactions and deaths | Everything in the tables below, in the `dummy` bay, on guards that only stand there. Tests for which reaction follows which hit. Contact sheets of every clip, looked at. | |
+| P2 | Reactions and deaths | Everything in the tables below, in the `dummy` bay, on guards that only stand there. Tests for which reaction follows which hit. Contact sheets of every clip, looked at. | Done; motion not seen |
 | P3 | Getting about | Routes through portals, round props, up stairs, through doors they open themselves. They pass each other in a doorway without jamming. A soak test walks 12 guards for 10 simulated minutes with none stuck. | |
 | P4 | Senses | Sight and hearing as below. Tests: walls and shut doors block sight; dark halves range; crouching slows it; a silenced shot next door goes unheard and a rifle doesn't. | |
 | P5 | Decisions | Patrol, idle, chat, suspicious, investigate, search, find a body or a sleeper, surrender, run for the alarm, warier afterwards. A test for every arrow, and no state without a way out. | |
@@ -181,6 +181,20 @@ Sight cones, notice meters, state names, routes and noise ripples on a debug key
 - **Pictures looked at:** the row from the door (rifles and pistols in hand, barrels down); the pacer in profile mid-stride, and coming round the crate.
 - **Not seen:** any of it moving.
 - 509 tests pass.
+
+**22 Dec 2026, P2:** reactions and falls.
+- `Bodies/ReactionClips.cs`: nine reactions in two versions each (hat off, chest, stomach, off arm, gun arm, leg, behind, big hit, struck), ten falls (back, front, crumple, spin, knees then down, fold, slide down a wall, head shot, reaching for the radio, thrown), and two for a man knocked out. Each is a few hand-made poses.
+- `Actors/Guards.React.cs`: `OnShot` picks by the part struck, the height on the torso (stomach below 0.2 m), and whether the shot came from the front, side or behind. He is knocked 12 cm away from the shot, 60 cm by a heavy round. A small reaction can't restart for 0.6 s; a heavier one always interrupts. A leg hit puts down the knee of that leg for 4 s, then he limps for good.
+- **Falls** are offered in order of fit for the hit and picked 3:2:1, never the one the last man did, and never one that needs more floor than there is (rays from his chest, front and back). A wall within 0.75 m behind a man shot from the front: he slides down it.
+- **The dropped gun:** a gun-arm hit has a 35% chance to send it 1 to 2 m off, inside his room. A guard who falls lets go of his at his feet. Guns lie where they land and are drawn there. Walking over one takes a magazine for the same gun (taking the gun as a new weapon waits for pickups, R9). Going to fetch it is P5.
+- **The strike on a real guard** (`OnStruck`): knocks out anyone who hasn't spotted you, or has his hands up; struck from behind he pitches forward, otherwise his legs go. A guard who has spotted you takes 25 and staggers.
+- **Corrected against the plan:** "big hit" is judged on the round (60 or more to a torso), not on the damage after the zone, or every pistol head shot would throw him across the room.
+- `--clips a,b,c --clip-at 0.5` holds the guards, in order, in one moment of a named clip; `--freeze-guards`; `--guards n`.
+- Tests (`GuardReactionTests`, 30): each part brings its reaction; back and heavy hits; a reaction lasts its time; automatic fire can't freeze him; knock-back; knee then limp; the gun dropped, staying put, and picked up by the player; falls by zone and side over six seeds; thrown only with room; the wall; no two alike in a row; every fall ends on the floor and not under it; two versions of every reaction with feet near the floor; the blow by awareness.
+- **Found by test:** two floor poses were wrong: face down, an arm swung "forward" went 21 cm through the floor; sat against the wall, a foot was 31 cm under it.
+- **Pictures looked at:** three sheets of reactions and four of falls (ended and half-way), on the row in the dummy bay. They read as people: doubled over, on a knee, arched, flat on back and face, on a side, sat against the wall.
+- **Not seen:** any of them in motion, which is what will decide whether they are a pleasure to watch. No sound for a flinch or a dropped gun yet.
+- 539 tests pass.
 
 ## Feedback
 

@@ -56,6 +56,18 @@ public enum SimEventKind
     MeleeHit,
     /// <summary>A figure was knocked out, alive. Subject is the figure index.</summary>
     FigureKnockedOut,
+    /// <summary>A gun hit the floor: shot out of a guard's hand, or let go as he fell. Subject is the figure.</summary>
+    GunDropped,
+    /// <summary>The player picked a gun up off the floor for its rounds. Detail is the weapon slot they went to.</summary>
+    GunPickedUp,
+    /// <summary>A guard picked his gun back up. Subject is the figure.</summary>
+    GunRetrieved,
+    /// <summary>The alarm was raised. Subject is the button index; Position is the button.</summary>
+    AlarmRaised,
+    /// <summary>The alarm was shut off at a button.</summary>
+    AlarmStopped,
+    /// <summary>A guard flinched from a hit that didn't put him down. Subject is the figure.</summary>
+    FigureFlinched,
 }
 
 /// <summary>One event.</summary>

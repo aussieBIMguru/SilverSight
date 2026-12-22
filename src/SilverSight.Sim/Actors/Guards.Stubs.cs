@@ -1,3 +1,4 @@
+using System.Numerics;
 using SilverSight.Sim.Core;
 
 namespace SilverSight.Sim.Actors;
@@ -5,8 +6,6 @@ namespace SilverSight.Sim.Actors;
 // Placeholders while R5 is built phase by phase. Each goes when its real file arrives.
 public sealed partial class Guards
 {
-    private bool StepReaction(int guard, float stepSeconds) => false;
-
     private void Sense(int guard, in PlayerSeen player, float stepSeconds, double seconds)
     {
     }
@@ -16,6 +15,10 @@ public sealed partial class Guards
     }
 
     private void EndChat(int guard)
+    {
+    }
+
+    private void NoteHurt(int guard, Vector3 from)
     {
     }
 }

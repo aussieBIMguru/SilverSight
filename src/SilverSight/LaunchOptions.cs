@@ -32,6 +32,21 @@ public sealed record LaunchOptions
     /// <summary>Build the rig for night instead of day.</summary>
     public bool Night { get; init; }
 
+    /// <summary>Guards neither sense, decide nor walk; they still react to being hit.</summary>
+    public bool FreezeGuards { get; init; }
+
+    /// <summary>Most guards to leave in the level; −1 leaves them all, 0 gives an empty rig.</summary>
+    public int MaxGuards { get; init; } = -1;
+
+    /// <summary>
+    /// Clip names for a contact sheet: the guards, in the level's order, are each held in one of these.
+    /// See <see cref="ClipAt"/>.
+    /// </summary>
+    public IReadOnlyList<string> Clips { get; init; } = [];
+
+    /// <summary>How far through its clip each guard named by <see cref="Clips"/> is held, 0..1.</summary>
+    public float ClipAt { get; init; } = 1f;
+
     /// <summary>Start with every door open, to see through them in a picture.</summary>
     public bool DoorsOpen { get; init; }
 
@@ -113,6 +128,48 @@ public sealed record LaunchOptions
 
                 case "--night":
                     options = options with { Night = true };
+                    break;
+
+                case "--freeze-guards":
+                    options = options with { FreezeGuards = true };
+                    break;
+
+                case "--guards":
+                    if (HasValue(args, i) && int.TryParse(args[i + 1], NumberStyles.None, CultureInfo.InvariantCulture, out int guards))
+                    {
+                        options = options with { MaxGuards = guards };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--guards needs a number, e.g. --guards 0 for an empty rig");
+                    }
+
+                    break;
+
+                case "--clips":
+                    if (HasValue(args, i))
+                    {
+                        options = options with { Clips = args[++i].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) };
+                    }
+                    else
+                    {
+                        warnings.Add("--clips needs clip names, e.g. --clips death_back,death_front");
+                    }
+
+                    break;
+
+                case "--clip-at":
+                    if (HasValue(args, i) && float.TryParse(args[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out float share) && share is >= 0f and <= 1f)
+                    {
+                        options = options with { ClipAt = share };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--clip-at needs a share from 0 to 1, e.g. --clip-at 0.5");
+                    }
+
                     break;
 
                 case "--doors-open":

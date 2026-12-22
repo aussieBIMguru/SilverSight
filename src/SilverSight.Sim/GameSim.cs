@@ -175,6 +175,7 @@ public sealed class GameSim
 
         Guards.Step(SeenPlayer(), stepSeconds, Seconds, Events);
         KeepPlayerOffBodies();
+        PickUpGuns();
         Figures.Step(stepSeconds);
 
         // Doors don't shut on anyone standing: the player, or a figure on its feet.
@@ -190,6 +191,32 @@ public sealed class GameSim
         }
 
         Doors.Step(stepSeconds, _footprints.AsSpan(0, bodies), Events);
+    }
+
+    /// <summary>
+    /// Walking over a gun on the floor takes its magazine: the rounds go to the same gun if the player
+    /// carries one. (Taking the gun itself as a new weapon comes with pickups, in a later round.)
+    /// </summary>
+    private void PickUpGuns()
+    {
+        if (!Guards.TakeGunNear(Player.Position, out string gunId))
+        {
+            return;
+        }
+
+        for (int i = 0; i < Weapons.Slots.Count; i++)
+        {
+            WeaponDefinition gun = Weapons.Slots[i].Definition;
+            if (gun.Id == gunId)
+            {
+                Weapons.AddAmmo(i, gun.MagazineSize);
+                Events.Add(new SimEvent(SimEventKind.GunPickedUp, -1, Player.Position, gun.MagazineSize, Detail: i));
+                Messages.Add($"{gun.Name.ToUpperInvariant()}: {gun.MagazineSize} ROUNDS");
+                return;
+            }
+        }
+
+        Events.Add(new SimEvent(SimEventKind.GunPickedUp, -1, Player.Position, Detail: -1));
     }
 
     /// <summary>What guards may know of the player at this step.</summary>
@@ -262,7 +289,9 @@ public sealed class GameSim
         if (Figures.RayCast(eye, direction, reach, Seconds, out int figure, out BodyHit bodyHit))
         {
             Vector3 point = eye + direction * bodyHit.Distance;
-            Figures.ApplyHit(figure, bodyHit, gun.DamageAt(bodyHit.Distance), direction, point, Seconds, Events);
+            float roundDamage = gun.DamageAt(bodyHit.Distance);
+            FigureHit result = Figures.ApplyHit(figure, bodyHit, roundDamage, direction, point, Seconds, Events);
+            Guards.OnShot(figure, result, bodyHit.Part, bodyHit.LocalPoint, direction, eye, roundDamage, Events);
             Events.Add(new SimEvent(SimEventKind.BulletHit, figure, point, bodyHit.Distance, -direction, (int)SurfaceKind.Flesh));
             return;
         }
@@ -307,8 +336,10 @@ public sealed class GameSim
         if (figure >= 0)
         {
             Vector3 point = Figures.StrikePoint(figure);
-            if (Level.HasLineOfSight(State, eye, point, eyeRoom) && Figures.KnockOut(figure, Seconds, Events))
+            if (Level.HasLineOfSight(State, eye, point, eyeRoom))
             {
+                // Knocked out if he didn't see it coming or has his hands up; otherwise only hurt.
+                Guards.OnStruck(figure, Player.Position, Seconds, Events);
                 Events.Add(new SimEvent(SimEventKind.MeleeHit, figure, point, Detail: (int)SurfaceKind.Flesh));
                 return;
             }

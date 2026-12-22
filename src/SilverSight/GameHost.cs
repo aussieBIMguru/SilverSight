@@ -71,7 +71,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         }
 
         _time = options.Night ? RigTime.Night : RigTime.Day;
-        _level = BuildRig(_time);
+        _level = BuildRig(_time, options.MaxGuards);
 
         string pad = options.Bay is null ? HalcyonRig.StartPad : $"bay.{options.Bay}";
         if (_level.FindPad(pad) is null)
@@ -261,9 +261,17 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         base.Dispose(disposing);
     }
 
-    private static Level BuildRig(RigTime time)
+    private static Level BuildRig(RigTime time, int maxGuards)
     {
-        Level level = Level.Build(HalcyonRig.Build(time, out IReadOnlyList<string> builderProblems));
+        LevelDef def = HalcyonRig.Build(time, out IReadOnlyList<string> builderProblems);
+        if (maxGuards >= 0)
+        {
+            // Keep the posed targets and the first few guards; drop the rest.
+            int kept = 0;
+            def = def with { Figures = [.. def.Figures.Where(figure => figure.Guard is null || kept++ < maxGuards)] };
+        }
+
+        Level level = Level.Build(def);
         foreach (string problem in builderProblems.Concat(level.Problems))
         {
             Console.WriteLine($"Level problem: {problem}");
@@ -284,7 +292,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         }
 
         _time = _time == RigTime.Day ? RigTime.Night : RigTime.Day;
-        _level = BuildRig(_time);
+        _level = BuildRig(_time, _options.MaxGuards);
         _sim = new GameSim(_level, _sim.Player.Position, _sim.Player.Yaw);
         _presenter?.Dispose();
         _presenter = new GamePresenter(GraphicsDevice, _worldEffect, _sim, _textures);
@@ -306,6 +314,14 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
             {
                 Console.WriteLine($"There is no lamp '{lampId}' to break.");
             }
+        }
+
+        _sim.Guards.Frozen = options.FreezeGuards;
+
+        // A contact sheet: each guard held in one moment of a named clip.
+        for (int i = 0; i < options.Clips.Count && i < _sim.Guards.All.Count; i++)
+        {
+            _sim.Guards.HoldForPicture(i, SilverSight.Sim.Bodies.Poses.Find(options.Clips[i]), options.ClipAt);
         }
 
         float stepSeconds = (float)_clock.StepSeconds;

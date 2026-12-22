@@ -145,6 +145,8 @@ public sealed class LevelView : IDisposable
     /// <summary>Re-bakes every room a lamp's light reaches, and the doors in them, after it breaks.</summary>
     public void RebuildForLamp(int lampIndex)
     {
+        // Bodies on the floor keep the light they had; a lamp going out is when that has to be taken again.
+        _figures.ForgetLight();
         foreach (Room room in _level.Rooms)
         {
             if (room.LightSources.Contains(lampIndex))
@@ -168,9 +170,10 @@ public sealed class LevelView : IDisposable
     /// <param name="figures">The figures' state in the sim.</param>
     /// <param name="effects">Bullet marks to draw with the world.</param>
     /// <param name="fieldOfViewDegrees">Vertical field of view: narrower while aiming.</param>
+    /// <param name="guards">The guards, for the guns they have dropped; null draws none.</param>
     public void Draw(
         RetroTarget target, CameraPose camera, WorldLook look, DynamicLights lights, double simSeconds,
-        Figures figures, EffectsView effects, float fieldOfViewDegrees = FieldOfViewDegrees)
+        Figures figures, EffectsView effects, float fieldOfViewDegrees = FieldOfViewDegrees, Guards? guards = null)
     {
         Span<ShaderLight> reaching = stackalloc ShaderLight[WorldEffect.MaxLights];
         N.Vector3 forward = Sim.Player.Spectator.Forward(camera.Yaw, camera.Pitch);
@@ -218,6 +221,21 @@ public sealed class LevelView : IDisposable
         triangles += effects.DrawMarks(_device, _world);
 
         triangles += _figures.Draw(_device, _world, _level, _state, _portals, lights, simSeconds, figures);
+
+        // Guns lying on the floor, each lit by the floor it lies on.
+        if (guards is not null)
+        {
+            foreach (LooseGun gun in guards.LooseGuns)
+            {
+                int room = gun.There ? _level.FindRoom(gun.Position + N.Vector3.UnitY * 0.2f) : -1;
+                if (room >= 0 && _portals.IsVisible(room))
+                {
+                    _world.SetFog(_level.Rooms[room].Def.Fog.ToFog());
+                    N.Vector3 light = LightSampler.At(_level, _state, gun.Position + N.Vector3.UnitY * 0.1f, N.Vector3.UnitY, room);
+                    triangles += _figures.DrawLooseGun(_device, _world, gun.GunId, gun.Position, gun.Yaw, light);
+                }
+            }
+        }
 
         foreach (DoorView door in _doors)
         {

@@ -173,7 +173,7 @@ public sealed class GamePresenter : IDisposable
         _lastPitch = camera.Pitch;
 
         float fieldOfView = request.FirstPerson ? sim.Aim.FieldOfViewDegrees : LevelView.FieldOfViewDegrees;
-        _level.Draw(target, camera, request.Look, _lights, sim.Seconds, sim.Figures, _effects, fieldOfView);
+        _level.Draw(target, camera, request.Look, _lights, sim.Seconds, sim.Figures, _effects, fieldOfView, sim.Guards);
         int triangles = _level.TriangleCount;
 
         _effects.AddTracerLines(_lines);

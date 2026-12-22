@@ -168,6 +168,14 @@ public static class Poses
             }
         }
 
+        foreach (PoseClip other in ReactionClips.All)
+        {
+            if (string.Equals(other.Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return other;
+            }
+        }
+
         return Clips["idle"];
     }
 }
