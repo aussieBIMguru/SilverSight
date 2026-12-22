@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using SilverSight.Engine.Rendering;
 using SilverSight.Game.Art;
+using SilverSight.Sim.Actors;
 using SilverSight.Sim.World;
 using N = System.Numerics;
 
@@ -74,6 +75,9 @@ public sealed class LevelView : IDisposable
 
     /// <summary>Which rooms were in view at the last redraw.</summary>
     public PortalView Portals => _portals;
+
+    /// <summary>The world shader, for things drawn after the level with the same settings (the gun in hand).</summary>
+    public WorldEffect World => _world;
 
     /// <summary>Triangles drawn at the last redraw.</summary>
     public int TriangleCount { get; private set; }
@@ -149,13 +153,18 @@ public sealed class LevelView : IDisposable
     /// <param name="look">Picture switches.</param>
     /// <param name="lights">The moving lights and flashes.</param>
     /// <param name="simSeconds">Sim time, which sets where the moving lights point.</param>
-    public void Draw(RetroTarget target, CameraPose camera, WorldLook look, DynamicLights lights, double simSeconds)
+    /// <param name="figures">The figures' state in the sim.</param>
+    /// <param name="effects">Bullet marks to draw with the world.</param>
+    /// <param name="fieldOfViewDegrees">Vertical field of view: narrower while aiming.</param>
+    public void Draw(
+        RetroTarget target, CameraPose camera, WorldLook look, DynamicLights lights, double simSeconds,
+        Figures figures, EffectsView effects, float fieldOfViewDegrees = FieldOfViewDegrees)
     {
         Span<ShaderLight> reaching = stackalloc ShaderLight[WorldEffect.MaxLights];
         N.Vector3 forward = Sim.Player.Spectator.Forward(camera.Yaw, camera.Pitch);
         N.Matrix4x4 view = N.Matrix4x4.CreateLookAt(camera.Eye, camera.Eye + forward, N.Vector3.UnitY);
         N.Matrix4x4 projection = N.Matrix4x4.CreatePerspectiveFieldOfView(
-            MathHelper.ToRadians(FieldOfViewDegrees), target.Aspect, NearPlane, FarPlane);
+            MathHelper.ToRadians(Math.Clamp(fieldOfViewDegrees, 2f, 120f)), target.Aspect, NearPlane, FarPlane);
         View = view.ToXna();
         Projection = projection.ToXna();
 
@@ -191,7 +200,12 @@ public sealed class LevelView : IDisposable
             }
         }
 
-        triangles += _figures.Draw(_device, _world, _level, _state, _portals, lights, simSeconds);
+        // Bullet marks, with the fog of the room the eye is in: they are only seen up close.
+        _world.SetLights([]);
+        _world.SetFog(eyeFog);
+        triangles += effects.DrawMarks(_device, _world);
+
+        triangles += _figures.Draw(_device, _world, _level, _state, _portals, lights, simSeconds, figures);
 
         foreach (DoorView door in _doors)
         {

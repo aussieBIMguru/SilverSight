@@ -74,6 +74,22 @@ public static class TextureCatalog
         new("cloth_grey", Tiling.Both, PeoplePainters.ClothGrey),
         new("skin", Tiling.Both, PeoplePainters.Skin),
         new("boot", Tiling.Both, PeoplePainters.Boot),
+
+        // Guns, marks, targets and buttons
+        new("gun_steel", Tiling.Both, EffectPainters.GunSteel),
+        new("gun_black", Tiling.Both, EffectPainters.GunBlack),
+        new("gun_wood", Tiling.Both, EffectPainters.GunWood),
+        new("muzzle_flash", Tiling.None, EffectPainters.MuzzleFlash),
+        new("decal_metal", Tiling.None, EffectPainters.DecalMetal),
+        new("decal_concrete", Tiling.None, EffectPainters.DecalConcrete),
+        new("decal_wood", Tiling.None, EffectPainters.DecalWood),
+        new("decal_glass", Tiling.None, EffectPainters.DecalGlass),
+        new("hit_mark", Tiling.None, EffectPainters.HitMark),
+        new("target_board", Tiling.None, EffectPainters.TargetBoard),
+        new("button_hurt", Tiling.None, EffectPainters.ButtonHurt),
+        new("button_heal", Tiling.None, EffectPainters.ButtonHeal),
+        new("button_armour", Tiling.None, EffectPainters.ButtonArmour),
+        new("button_ammo", Tiling.None, EffectPainters.ButtonAmmo),
     ];
 }
 

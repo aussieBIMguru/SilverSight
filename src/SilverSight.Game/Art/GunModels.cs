@@ -1,0 +1,152 @@
+using Microsoft.Xna.Framework;
+using SilverSight.Engine.Rendering;
+
+namespace SilverSight.Game.Art;
+
+/// <summary>A gun as it is drawn in the player's hands.</summary>
+/// <param name="Parts">Its triangles, grouped by texture name.</param>
+/// <param name="Muzzle">The end of the barrel, in the gun's own space: where the flash appears.</param>
+/// <param name="Rest">Where the gun sits in view from the hip: X right, Y up, −Z into the screen, in metres.</param>
+/// <param name="TwoHanded">Whether a second hand holds the fore-end.</param>
+public sealed record GunModel(
+    IReadOnlyList<(string Texture, MeshBuilder Builder)> Parts, Vector3 Muzzle, Vector3 Rest, bool TwoHanded);
+
+/// <summary>
+/// The four guns, built from boxes in code. Shapes are our own: they suggest a type (pocket pistol, silenced
+/// service pistol, assault rifle, scoped bolt rifle) without copying any real or fictional weapon. In a
+/// gun's own space the barrel points along −Z, +Y is up and the origin is where the hand grips.
+/// </summary>
+public static class GunModels
+{
+    private const string Steel = "gun_steel";
+    private const string Black = "gun_black";
+    private const string Wood = "gun_wood";
+    private const string Skin = "skin";
+    private const string Sleeve = "cloth_grey";
+
+    /// <summary>Metres per texture repeat on gun parts: small, so the grain reads at arm's length.</summary>
+    private const float TextureMetres = 0.12f;
+
+    /// <summary>Builds the model for a weapon id; an unknown id gets the first pistol.</summary>
+    public static GunModel Build(string weaponId) => weaponId switch
+    {
+        "halden_s" => HaldenS(),
+        "kolt_varga_74" => KoltVarga74(),
+        "longacre" => Longacre(),
+        _ => Wren9(),
+    };
+
+    private static GunModel Wren9()
+    {
+        Kit kit = new();
+        kit.Box(Steel, 0f, 0.02f, -0.07f, 0.028f, 0.034f, 0.17f);
+        kit.Box(Steel, 0f, 0.02f, -0.163f, 0.014f, 0.014f, 0.02f);
+        kit.Box(Steel, 0f, 0.041f, -0.145f, 0.004f, 0.008f, 0.012f);
+        kit.Box(Steel, 0f, 0.041f, 0.005f, 0.014f, 0.007f, 0.01f);
+        kit.Box(Black, 0f, -0.045f, 0.008f, 0.026f, 0.085f, 0.042f, pitch: -14f);
+        kit.Box(Black, 0f, -0.014f, -0.045f, 0.008f, 0.022f, 0.045f);
+        kit.GripHand();
+        return kit.Finish(new Vector3(0f, 0.02f, -0.18f), new Vector3(0.13f, -0.125f, -0.3f), twoHanded: false);
+    }
+
+    private static GunModel HaldenS()
+    {
+        Kit kit = new();
+        kit.Box(Steel, 0f, 0.024f, -0.085f, 0.03f, 0.036f, 0.2f);
+        kit.Box(Black, 0f, 0f, -0.07f, 0.028f, 0.014f, 0.15f);
+        kit.Box(Black, 0f, -0.055f, 0.012f, 0.03f, 0.095f, 0.048f, pitch: -12f);
+        kit.Box(Black, 0f, -0.018f, -0.05f, 0.008f, 0.022f, 0.05f);
+
+        // The suppressor: fatter than the barrel, longer than the grip.
+        kit.Box(Black, 0f, 0.024f, -0.275f, 0.036f, 0.036f, 0.18f);
+        kit.Box(Steel, 0f, 0.024f, -0.187f, 0.03f, 0.03f, 0.012f);
+        kit.GripHand();
+        return kit.Finish(new Vector3(0f, 0.024f, -0.37f), new Vector3(0.13f, -0.13f, -0.28f), twoHanded: false);
+    }
+
+    private static GunModel KoltVarga74()
+    {
+        Kit kit = new();
+        kit.Box(Steel, 0f, 0.02f, -0.1f, 0.045f, 0.06f, 0.3f);
+        kit.Box(Steel, 0f, 0.03f, -0.48f, 0.018f, 0.018f, 0.46f);
+        kit.Box(Steel, 0f, 0.052f, -0.36f, 0.016f, 0.016f, 0.2f);
+        kit.Box(Steel, 0f, 0.06f, -0.66f, 0.006f, 0.05f, 0.012f);
+        kit.Box(Steel, 0f, 0.058f, -0.02f, 0.02f, 0.016f, 0.03f);
+
+        // The curved magazine, as two boxes at a growing angle.
+        kit.Box(Steel, 0f, -0.07f, -0.135f, 0.03f, 0.12f, 0.06f, pitch: 16f);
+        kit.Box(Steel, 0f, -0.165f, -0.175f, 0.03f, 0.1f, 0.055f, pitch: 34f);
+
+        kit.Box(Wood, 0f, 0.022f, -0.36f, 0.05f, 0.05f, 0.22f);
+        kit.Box(Wood, 0f, -0.005f, 0.2f, 0.04f, 0.09f, 0.3f, pitch: -6f);
+        kit.Box(Wood, 0f, -0.06f, 0.02f, 0.032f, 0.09f, 0.04f, pitch: -18f);
+        kit.GripHand();
+        kit.ForeHand(-0.36f);
+        return kit.Finish(new Vector3(0f, 0.03f, -0.72f), new Vector3(0.12f, -0.13f, -0.2f), twoHanded: true);
+    }
+
+    private static GunModel Longacre()
+    {
+        Kit kit = new();
+        kit.Box(Steel, 0f, 0.03f, -0.1f, 0.04f, 0.045f, 0.3f);
+        kit.Box(Steel, 0f, 0.035f, -0.6f, 0.02f, 0.02f, 0.7f);
+        kit.Box(Steel, 0.034f, 0.036f, -0.02f, 0.03f, 0.012f, 0.012f);
+        kit.Box(Steel, 0f, -0.045f, -0.1f, 0.03f, 0.05f, 0.07f);
+
+        kit.Box(Black, 0f, -0.005f, 0.22f, 0.045f, 0.1f, 0.34f, pitch: -5f);
+        kit.Box(Black, 0f, 0.005f, -0.33f, 0.048f, 0.04f, 0.3f);
+        kit.Box(Black, 0f, -0.055f, 0.03f, 0.034f, 0.08f, 0.04f, pitch: -20f);
+
+        // The scope: a tube with a wider bell at each end, on two mounts.
+        kit.Box(Black, 0f, 0.088f, -0.1f, 0.034f, 0.034f, 0.3f);
+        kit.Box(Black, 0f, 0.088f, -0.27f, 0.046f, 0.046f, 0.05f);
+        kit.Box(Black, 0f, 0.088f, 0.06f, 0.042f, 0.042f, 0.04f);
+        kit.Box(Steel, 0f, 0.062f, -0.18f, 0.016f, 0.02f, 0.02f);
+        kit.Box(Steel, 0f, 0.062f, -0.02f, 0.016f, 0.02f, 0.02f);
+        kit.GripHand();
+        kit.ForeHand(-0.33f);
+        return kit.Finish(new Vector3(0f, 0.035f, -0.96f), new Vector3(0.12f, -0.135f, -0.18f), twoHanded: true);
+    }
+
+    /// <summary>Collects boxes by texture while a gun is put together.</summary>
+    private sealed class Kit
+    {
+        private readonly Dictionary<string, MeshBuilder> _builders = [];
+        private bool _twoHands;
+
+        /// <summary>Adds a box by its middle and size, optionally tipped about its own middle.</summary>
+        public void Box(string texture, float x, float y, float z, float width, float height, float length, float pitch = 0f, float yaw = 0f)
+        {
+            if (!_builders.TryGetValue(texture, out MeshBuilder? builder))
+            {
+                builder = new MeshBuilder();
+                _builders[texture] = builder;
+            }
+
+            int first = builder.VertexCount;
+            Vector3 half = new(width / 2f, height / 2f, length / 2f);
+            builder.AddBox(-half, half, Color.White, TextureMetres);
+            builder.TransformFrom(first,
+                Matrix.CreateRotationX(MathHelper.ToRadians(pitch)) * Matrix.CreateRotationY(MathHelper.ToRadians(yaw)) *
+                Matrix.CreateTranslation(x, y, z));
+        }
+
+        /// <summary>The right hand on the grip, and its sleeve running back out of view.</summary>
+        public void GripHand()
+        {
+            Box(Skin, 0.004f, -0.05f, 0.012f, 0.05f, 0.07f, 0.062f, pitch: -12f);
+            Box(Sleeve, 0.03f, -0.125f, 0.2f, 0.08f, 0.08f, 0.36f, pitch: -24f, yaw: -6f);
+        }
+
+        /// <summary>The left hand under the fore-end, and its sleeve.</summary>
+        public void ForeHand(float z)
+        {
+            _twoHands = true;
+            Box(Skin, -0.012f, -0.02f, z, 0.06f, 0.04f, 0.09f);
+            Box(Sleeve, -0.1f, -0.115f, z + 0.2f, 0.08f, 0.08f, 0.42f, pitch: -26f, yaw: 26f);
+        }
+
+        public GunModel Finish(Vector3 muzzle, Vector3 rest, bool twoHanded) =>
+            new([.. _builders.Select(pair => (pair.Key, pair.Value))], muzzle, rest, twoHanded && _twoHands);
+    }
+}

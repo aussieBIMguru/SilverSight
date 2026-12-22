@@ -38,7 +38,7 @@ public readonly record struct ShaderLight(Vector3 Position, Vector3 Direction, V
 /// <summary>
 /// The world shader (<c>Shaders/World.fx</c>) with typed setters, so callers never touch parameter names.
 /// Draw with: <see cref="SetCamera"/>, <see cref="SetFog"/>, <see cref="SetLook"/>, then per mesh
-/// <see cref="SetTexture"/>, <see cref="SetWorld"/> and <see cref="Draw"/>.
+/// <see cref="SetTexture"/>, <see cref="SetWorld"/> and <see cref="Draw(GraphicsDevice, Mesh)"/>.
 /// </summary>
 public sealed class WorldEffect
 {
@@ -197,6 +197,20 @@ public sealed class WorldEffect
             pass.Apply();
             mesh.Draw(device);
         }
+    }
+
+    /// <summary>Draws a pool of quads with the current settings and returns the triangles drawn.</summary>
+    public int Draw(GraphicsDevice device, DynamicMesh mesh)
+    {
+        device.SamplerStates[0] = SamplerState.PointWrap;
+        int triangles = 0;
+        foreach (EffectPass pass in _effect.CurrentTechnique.Passes)
+        {
+            pass.Apply();
+            triangles = mesh.Draw(device);
+        }
+
+        return triangles;
     }
 
     private EffectParameter Parameter(string name) =>

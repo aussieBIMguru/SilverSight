@@ -41,14 +41,23 @@ public sealed record LaunchOptions
     /// <summary>Seconds of sim time to run before the first frame, to catch a moving light at a chosen moment.</summary>
     public float StartSeconds { get; init; }
 
+    /// <summary>The gun to have in hand at the first frame, 1 to 9; 0 leaves the first.</summary>
+    public int Weapon { get; init; }
+
+    /// <summary>Buttons held for the whole of a smoke run, to picture firing or aiming.</summary>
+    public SilverSight.Sim.Input.CommandButtons Hold { get; init; }
+
+    /// <summary>Draw the HUD from made-up state instead of the game's, to see every part of it at once.</summary>
+    public bool HudDemo { get; init; }
+
     /// <summary>Arguments that couldn't be read; reported, never fatal.</summary>
     public IReadOnlyList<string> Warnings { get; init; } = [];
 
     /// <summary>
     /// Reads the arguments: <c>--smoke [file.png]</c>, <c>--bay name</c>, <c>--view x,y,z,yaw,pitch</c>
     /// (degrees), <c>--4x3</c>, <c>--map</c>, <c>--doors-open</c>, <c>--break lampId,lampId</c>,
-    /// <c>--flash</c> and <c>--time seconds</c>. Unknown arguments are ignored; malformed ones are skipped
-    /// with a warning.
+    /// <c>--flash</c>, <c>--time seconds</c>, <c>--weapon n</c>, <c>--hold fire,aim</c> and
+    /// <c>--hud-demo</c>. Unknown arguments are ignored; malformed ones are skipped with a warning.
     /// </summary>
     public static LaunchOptions Parse(IReadOnlyList<string> args)
     {
@@ -104,6 +113,36 @@ public sealed record LaunchOptions
                     options = options with { Flash = true };
                     break;
 
+                case "--hud-demo":
+                    options = options with { HudDemo = true };
+                    break;
+
+                case "--weapon":
+                    if (HasValue(args, i) && int.TryParse(args[i + 1], NumberStyles.None, CultureInfo.InvariantCulture, out int weapon) && weapon is >= 1 and <= 9)
+                    {
+                        options = options with { Weapon = weapon };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--weapon needs a number from 1 to 9, e.g. --weapon 3");
+                    }
+
+                    break;
+
+                case "--hold":
+                    if (HasValue(args, i) && TryParseButtons(args[i + 1], out SilverSight.Sim.Input.CommandButtons buttons))
+                    {
+                        options = options with { Hold = buttons };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--hold needs button names, e.g. --hold fire,aim");
+                    }
+
+                    break;
+
                 case "--break":
                     if (HasValue(args, i))
                     {
@@ -137,6 +176,22 @@ public sealed record LaunchOptions
     // A value may start with a minus sign (a negative x in --view), but not with two.
     private static bool HasValue(IReadOnlyList<string> args, int i) =>
         i + 1 < args.Count && !args[i + 1].StartsWith("--", StringComparison.Ordinal);
+
+    private static bool TryParseButtons(string text, out SilverSight.Sim.Input.CommandButtons buttons)
+    {
+        buttons = SilverSight.Sim.Input.CommandButtons.None;
+        foreach (string name in text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (!Enum.TryParse(name, ignoreCase: true, out SilverSight.Sim.Input.CommandButtons one) || int.TryParse(name, out _))
+            {
+                return false;
+            }
+
+            buttons |= one;
+        }
+
+        return buttons != SilverSight.Sim.Input.CommandButtons.None;
+    }
 
     private static bool TryParseView(string text, out ViewPlacement placement)
     {

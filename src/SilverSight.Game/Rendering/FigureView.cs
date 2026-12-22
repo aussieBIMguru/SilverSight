@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using SilverSight.Engine.Rendering;
 using SilverSight.Game.Art;
+using SilverSight.Sim.Actors;
 using SilverSight.Sim.Bodies;
 using SilverSight.Sim.World;
 using N = System.Numerics;
@@ -39,8 +40,15 @@ public sealed class FigureView : IDisposable
     private const float PeakThickness = 0.018f;
 
     private readonly Dictionary<string, List<(BodyPart Part, Texture2D Texture, Mesh Mesh)>> _outfits = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Half the width of a hit mark on a body, in metres. Small: a mark, not a wound (D-24).</summary>
+    public const float MarkHalfSize = 0.035f;
+
+    /// <summary>How far a hit mark stands off the part's block.</summary>
+    public const float MarkLift = 0.004f;
+
     private readonly N.Matrix4x4[] _parts = new N.Matrix4x4[Skeleton.PartCount];
-    private readonly Pose _pose = new();
+    private readonly Mesh _mark;
+    private readonly Texture2D _markTexture;
     private readonly N.Vector3[] _light;
     private readonly N.Vector3[] _towardsLight;
     private readonly bool[] _lit;
@@ -51,6 +59,12 @@ public sealed class FigureView : IDisposable
         _light = new N.Vector3[level.Figures.Count];
         _towardsLight = new N.Vector3[level.Figures.Count];
         _lit = new bool[level.Figures.Count];
+        MeshBuilder mark = new();
+        mark.AddTriangle(new Vector3(-MarkHalfSize, MarkHalfSize, 0f), new Vector3(-MarkHalfSize, -MarkHalfSize, 0f), new Vector3(MarkHalfSize, -MarkHalfSize, 0f), new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), Color.White);
+        mark.AddTriangle(new Vector3(-MarkHalfSize, MarkHalfSize, 0f), new Vector3(MarkHalfSize, -MarkHalfSize, 0f), new Vector3(MarkHalfSize, MarkHalfSize, 0f), new Vector2(0, 0), new Vector2(1, 1), new Vector2(1, 0), Color.White);
+        _mark = mark.Upload(device);
+        _markTexture = textures.Get("hit_mark");
+
         foreach (Figure figure in level.Figures)
         {
             Outfit outfit = Outfit.Find(figure.Def.Outfit);
@@ -69,9 +83,10 @@ public sealed class FigureView : IDisposable
     /// <param name="inView">The rooms in view.</param>
     /// <param name="lights">Moving lights and flashes.</param>
     /// <param name="simSeconds">Sim time: it sets each figure's pose and where moving lights point.</param>
+    /// <param name="figures">The figures' state in the sim: pose, hat, hit marks.</param>
     public int Draw(
         GraphicsDevice device, WorldEffect world, Level level, LevelState state, PortalView inView,
-        DynamicLights lights, double simSeconds)
+        DynamicLights lights, double simSeconds, Figures figures)
     {
         Span<ShaderLight> reaching = stackalloc ShaderLight[WorldEffect.MaxLights];
         int triangles = 0;
@@ -97,11 +112,8 @@ public sealed class FigureView : IDisposable
                 _lit[i] = true;
             }
 
-            N.Matrix4x4 root =
-                N.Matrix4x4.CreateRotationY(figure.Def.YawDegrees * MathF.PI / 180f) *
-                N.Matrix4x4.CreateTranslation(figure.Def.Position);
-            Poses.Find(figure.Def.Clip).Sample(simSeconds, _pose);
-            _pose.PlaceParts(Skeleton.Human, root, _parts);
+            FigureState figureState = figures.States[i];
+            figures.PlaceParts(i, simSeconds, _parts);
 
             world.SetFog(level.Rooms[figure.Room].Def.Fog.ToFog());
             world.SetLights(reaching[..lights.Gather(level, simSeconds, figure.Room, reaching)]);
@@ -110,10 +122,34 @@ public sealed class FigureView : IDisposable
 
             foreach ((BodyPart part, Texture2D texture, Mesh mesh) in _outfits[Outfit.Find(figure.Def.Outfit).Name])
             {
-                world.SetWorld(_parts[(int)part].ToXna());
+                Matrix placed = _parts[(int)part].ToXna();
+                if (part == BodyPart.Hat && !figureState.HatOn)
+                {
+                    if (!figureState.HatLoose)
+                    {
+                        continue;
+                    }
+
+                    // Shot off: it tumbles through the air and lies where it lands.
+                    placed = Matrix.CreateRotationX(figureState.HatTumble) * Matrix.CreateTranslation(figureState.HatPosition.ToXna());
+                }
+
+                world.SetWorld(placed);
                 world.SetTexture(texture);
                 world.Draw(device, mesh);
                 triangles += mesh.TriangleCount;
+            }
+
+            // Red marks where shots landed, each fixed to its part so it moves with the body.
+            if (figureState.Marks.Count > 0)
+            {
+                world.SetTexture(_markTexture);
+                foreach (BodyMark mark in figureState.Marks)
+                {
+                    world.SetWorld(MarkPlacement(mark) * _parts[(int)mark.Part].ToXna());
+                    world.Draw(device, _mark);
+                    triangles += _mark.TriangleCount;
+                }
             }
         }
 
@@ -123,9 +159,24 @@ public sealed class FigureView : IDisposable
         return triangles;
     }
 
+    /// <summary>
+    /// Where a hit mark sits in its part's own space: flat on the face that was struck, a little proud of it.
+    /// </summary>
+    public static Matrix MarkPlacement(in BodyMark mark)
+    {
+        Vector3 normal = mark.LocalNormal.ToXna();
+
+        // The mark's mesh faces +Z; turn that to the face's direction.
+        Matrix turn = MathF.Abs(normal.Y) > 0.5f
+            ? Matrix.CreateRotationX(normal.Y > 0f ? -MathHelper.PiOver2 : MathHelper.PiOver2)
+            : Matrix.CreateRotationY(MathF.Atan2(normal.X, normal.Z));
+        return turn * Matrix.CreateTranslation(mark.LocalPoint.ToXna() + normal * MarkLift);
+    }
+
     /// <inheritdoc />
     public void Dispose()
     {
+        _mark.Dispose();
         foreach (List<(BodyPart Part, Texture2D Texture, Mesh Mesh)> parts in _outfits.Values)
         {
             foreach ((_, _, Mesh mesh) in parts)

@@ -71,7 +71,18 @@ public sealed class CommandReader
             held |= CommandButtons.PreviousWeapon;
         }
 
-        PlayerCommand command = new(ReadMove(keys, pad), PendingYaw, PendingPitch, held);
+        // Number keys pick a weapon outright.
+        int select = 0;
+        for (int number = 1; number <= 9; number++)
+        {
+            if (keys.IsKeyDown(Keys.D0 + number))
+            {
+                select = number;
+                break;
+            }
+        }
+
+        PlayerCommand command = new(ReadMove(keys, pad), PendingYaw, PendingPitch, held, select);
         PendingYaw = 0f;
         PendingPitch = 0f;
         _pendingWheel = 0;

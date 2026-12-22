@@ -1,0 +1,200 @@
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using SilverSight.Engine.Rendering;
+using SilverSight.Game.Art;
+using SilverSight.Game.Debug;
+using SilverSight.Sim;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Player;
+using SilverSight.Sim.Weapons;
+using SilverSight.Sim.World;
+using N = System.Numerics;
+
+namespace SilverSight.Game.Rendering;
+
+/// <summary>What to draw this redraw.</summary>
+/// <param name="Camera">Where the camera is.</param>
+/// <param name="Look">Picture switches.</param>
+/// <param name="FirstPerson">True for the player's own eyes: the gun is drawn. False for the free camera.</param>
+/// <param name="Crosshair">Where the crosshair is, as tangents off the view's centre; zero from the hip.</param>
+/// <param name="MapLines">Draw the room and portal overlay.</param>
+public readonly record struct SceneRequest(CameraPose Camera, WorldLook Look, bool FirstPerson, N.Vector2 Crosshair, bool MapLines);
+
+/// <summary>
+/// Turns the sim into the 3D picture: the level, the figures, bullet marks, tracers, live lights and the gun
+/// in hand. It reads the sim and its events and never changes it (ENGINE §1).
+/// </summary>
+public sealed class GamePresenter : IDisposable
+{
+    /// <summary>Where a tracer starts, from the eye: to the right, below and ahead, about where the barrel is.</summary>
+    private static readonly N.Vector3 BarrelFromEye = new(0.12f, -0.1f, 0.5f);
+
+    /// <summary>How far a tracer runs when the shot hit nothing, in metres.</summary>
+    private const float TracerIntoSky = 80f;
+
+    private readonly GraphicsDevice _device;
+    private readonly LevelView _level;
+    private readonly WeaponView _weapon;
+    private readonly EffectsView _effects;
+    private readonly DynamicLights _lights = new();
+    private readonly LineBatch _lines;
+    private float _sinceRedraw;
+    private float _lastYaw;
+    private float _lastPitch;
+    private Vector2 _turnRate;
+
+    /// <summary>Builds the views for a sim.</summary>
+    public GamePresenter(GraphicsDevice device, Effect worldEffect, GameSim sim, TextureSet textures)
+    {
+        _device = device;
+        _level = new LevelView(device, worldEffect, sim.Level, sim.State, textures);
+        _weapon = new WeaponView(device, sim.Weapons, textures);
+        _effects = new EffectsView(device, textures);
+        _lines = new LineBatch(device);
+    }
+
+    /// <summary>The level view, for what was in view and how much was drawn.</summary>
+    public LevelView Level => _level;
+
+    /// <summary>The gun in hand.</summary>
+    public WeaponView Weapon => _weapon;
+
+    /// <summary>Bullet marks and tracers.</summary>
+    public EffectsView Effects => _effects;
+
+    /// <summary>Triangles drawn at the last redraw, gun included.</summary>
+    public int TriangleCount { get; private set; }
+
+    /// <summary>
+    /// Acts on what the sim reported since last time: re-bakes rooms, starts flashes and tracers, leaves
+    /// bullet marks, kicks the gun. Does not empty the list; the caller does, once every listener has seen it.
+    /// </summary>
+    public void ApplyEvents(GameSim sim)
+    {
+        N.Vector3? barrel = null;
+        N.Vector3 intoSky = default;
+        foreach (SimEvent simEvent in sim.Events)
+        {
+            switch (simEvent.Kind)
+            {
+                case SimEventKind.LampBroken:
+                    _level.RebuildForLamp(simEvent.Subject);
+                    break;
+
+                case SimEventKind.Flash:
+                    _lights.AddFlash(sim.Level, sim.State, simEvent.Position, simEvent.Amount);
+                    break;
+
+                case SimEventKind.ShotFired:
+                    if (barrel is N.Vector3 unfinished)
+                    {
+                        _effects.AddTracer(unfinished, intoSky);
+                    }
+
+                    // The shot leaves the eye, but its streak is drawn from the barrel (ENGINE §5).
+                    N.Vector3 right = N.Vector3.Normalize(N.Vector3.Cross(simEvent.Direction, N.Vector3.UnitY));
+                    N.Vector3 up = N.Vector3.Cross(right, simEvent.Direction);
+                    barrel = simEvent.Position + right * BarrelFromEye.X + up * BarrelFromEye.Y + simEvent.Direction * BarrelFromEye.Z;
+                    intoSky = simEvent.Position + simEvent.Direction * TracerIntoSky;
+                    if (simEvent.Detail >= 0 && simEvent.Detail < sim.Weapons.Slots.Count)
+                    {
+                        _weapon.OnShot(sim.Weapons.Slots[simEvent.Detail].Definition);
+                    }
+
+                    break;
+
+                case SimEventKind.BulletHit:
+                    if (barrel is N.Vector3 from)
+                    {
+                        _effects.AddTracer(from, simEvent.Position);
+                        barrel = null;
+                    }
+
+                    _effects.AddMark(sim.Level, sim.State, simEvent.Position, simEvent.Direction, (SurfaceKind)simEvent.Detail);
+                    break;
+            }
+        }
+
+        if (barrel is N.Vector3 missed)
+        {
+            _effects.AddTracer(missed, intoSky);
+        }
+    }
+
+    /// <summary>Advances everything that animates by one frame.</summary>
+    public void Update(GameSim sim, float frameSeconds)
+    {
+        _sinceRedraw += frameSeconds;
+        _lights.Update(frameSeconds);
+        _effects.Update(frameSeconds);
+        _weapon.Update(sim, frameSeconds, _turnRate);
+    }
+
+    /// <summary>
+    /// The player's camera for this redraw, and where the crosshair is. Look that hasn't reached the sim yet
+    /// is applied at once: to the view from the hip, or to the crosshair while aiming, so neither waits for a
+    /// step. A shot's kick tips the view up a little.
+    /// </summary>
+    public CameraPose PlayerCamera(GameSim sim, float alpha, float pendingYaw, float pendingPitch, out N.Vector2 crosshair)
+    {
+        crosshair = N.Vector2.Zero;
+        if (sim.Aim.Aiming)
+        {
+            (crosshair, pendingYaw, pendingPitch) = PlayerAim.MoveCrosshair(
+                sim.Aim.Offset, pendingYaw, pendingPitch, sim.Aim.FieldOfViewDegrees, sim.Aim.Tuning);
+        }
+
+        CameraPose camera = CameraView.FromPlayer(sim.Level, sim.Player, alpha, pendingYaw, pendingPitch);
+        return camera with { Pitch = camera.Pitch + _weapon.CameraKickRadians };
+    }
+
+    /// <summary>Draws the scene into the low-res target and leaves the target closed.</summary>
+    public void DrawScene(RetroTarget target, GameSim sim, in SceneRequest request)
+    {
+        CameraPose camera = request.Camera;
+        if (_sinceRedraw > 0f)
+        {
+            _turnRate = new Vector2(
+                MathHelper.WrapAngle(camera.Yaw - _lastYaw) / _sinceRedraw, (camera.Pitch - _lastPitch) / _sinceRedraw);
+            _sinceRedraw = 0f;
+        }
+
+        _lastYaw = camera.Yaw;
+        _lastPitch = camera.Pitch;
+
+        float fieldOfView = request.FirstPerson ? sim.Aim.FieldOfViewDegrees : LevelView.FieldOfViewDegrees;
+        _level.Draw(target, camera, request.Look, _lights, sim.Seconds, sim.Figures, _effects, fieldOfView);
+        int triangles = _level.TriangleCount;
+
+        _effects.AddTracerLines(_lines);
+        if (request.MapLines)
+        {
+            LevelOverlay.Add(_lines, sim.Level, sim.State, _level.Portals, sim.Player);
+        }
+
+        _lines.Draw(_level.View, _level.Projection);
+
+        if (request.FirstPerson)
+        {
+            // The gun takes the light where the player stands: the room's, plus any beam he is caught in.
+            N.Vector3 light = LightSampler.ForCharacter(sim.Level, sim.State, camera.Eye, camera.Room, out N.Vector3 towards);
+            light += MovingLights.LightAt(sim.Level, sim.Seconds, camera.Eye, camera.Room);
+            Vector3 towardsInView = Vector3.TransformNormal(towards.ToXna(), _level.View);
+            triangles += _weapon.Draw(
+                _level.World, sim, target.Aspect, request.Look, Vector3.Min(light.ToXna(), Vector3.One), towardsInView,
+                new Vector2(request.Crosshair.X, request.Crosshair.Y));
+        }
+
+        target.End();
+        TriangleCount = triangles;
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _level.Dispose();
+        _weapon.Dispose();
+        _effects.Dispose();
+        _lines.Dispose();
+    }
+}

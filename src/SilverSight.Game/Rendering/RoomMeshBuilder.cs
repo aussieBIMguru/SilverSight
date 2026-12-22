@@ -37,6 +37,10 @@ public static class RoomMeshBuilder
     /// <summary>How far a ladder stands off its wall, so the two don't fight for the same pixels.</summary>
     public const float LadderOffset = 0.04f;
 
+    /// <summary>Half the width of a wall button's plate, and how far it stands out, in metres.</summary>
+    public const float ButtonHalfSize = 0.16f;
+    private const float ButtonDepth = 0.03f;
+
     private const float LampHalfWidth = 0.3f;
     private const float MergeCuts = 1e-3f;
     private static readonly Color DeadLamp = new(40, 40, 44);
@@ -75,6 +79,22 @@ public static class RoomMeshBuilder
                 new Vector3(a.X, ladder.Def.TopY, a.Y), new Vector3(a.X, ladder.Def.BottomY, a.Y),
                 new Vector3(b.X, ladder.Def.BottomY, b.Y), new Vector3(b.X, ladder.Def.TopY, b.Y),
                 Color.White, new Vector3(-ladder.IntoWall.X, 0f, -ladder.IntoWall.Y), width);
+        }
+
+        foreach (ButtonDef button in level.Def.Buttons)
+        {
+            if (level.RoomIndex(button.Room) != room.Index)
+            {
+                continue;
+            }
+
+            // A square plate, thin along the wall it is nearest to.
+            RoomEdge nearest = room.Edges.MinBy(edge => MathF.Abs(N.Vector2.Dot(new N.Vector2(button.Position.X, button.Position.Z) - edge.A, edge.InwardNormal)))!;
+            Vector3 half = new(
+                MathF.Abs(nearest.InwardNormal.X) > 0.5f ? ButtonDepth : ButtonHalfSize, ButtonHalfSize,
+                MathF.Abs(nearest.InwardNormal.Y) > 0.5f ? ButtonDepth : ButtonHalfSize);
+            Vector3 middle = button.Position.ToXna();
+            For(meshes.Lit, button.Texture).AddBox(middle - half, middle + half, Color.White, ButtonHalfSize * 2f);
         }
 
         foreach (int index in room.Lamps)

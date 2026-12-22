@@ -66,9 +66,10 @@ public static class Program
     public static List<string> Check(TextureSpec spec, Canvas canvas, out string tileReport)
     {
         List<string> faults = [];
-        if (canvas.Width is < 32 or > 64 || canvas.Height is < 32 or > 64)
+        // 32 to 64 for surfaces; small marks (a bullet hole, a hit mark) may be 16.
+        if (canvas.Width is < 16 or > 64 || canvas.Height is < 16 or > 64)
         {
-            faults.Add($"size {canvas.Width}x{canvas.Height} is outside 32 to 64");
+            faults.Add($"size {canvas.Width}x{canvas.Height} is outside 16 to 64");
         }
 
         int colours = canvas.CountColours();

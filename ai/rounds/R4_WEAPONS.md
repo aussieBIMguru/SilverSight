@@ -71,6 +71,17 @@ Guards and their reactions, pickups dropped by guards, knife, shotgun, grenades,
 - **Found by test:** the first shot of a burst was reported 10% louder than the gun's stated noise, because it counted itself. A held Kolt-Varga never opened up, because spread settled as fast as it grew; it now gains 9° a second and loses 4.
 - 350 tests pass.
 
+**22 Dec 2026, P3:** guns on screen, and the `range` bay.
+- `Levels/HalcyonRig.Range.cs`: a 34 m hall south of the lamp store, reached from the bright room. Firing line at the east end; a board and a guard at 3, 8, 15 and 30 m; panels of concrete, steel, wood and glass by the line; four buttons on the wall behind it. Pads `bay.range`, `bay.hud`, and two for pictures (`bay.marks`, `bay.target`).
+- 14 more textures from the tool (53 now): gun steel, black and wood; muzzle flash; a bullet mark for each surface; the body hit mark; a target board; four buttons.
+- `Game/Art/GunModels.cs`: the four guns built from boxes, with hands and sleeves. `Game/Rendering/WeaponView.cs`: raise and lower, reload dip, kick, sway, bob, move towards the crosshair when aiming, muzzle flash; drawn on a cleared depth buffer with its own field of view. Every number is in `WeaponViewTuning`.
+- `EffectsView`: bullet marks in fixed pools of 32 for each surface, lit like the surface, and tracers. `FigureView` now draws from the sim's figures: the fall, loose hats, red marks fixed to the part struck.
+- `GamePresenter` gathers the views and turns sim events into marks, tracers, flashes and kick; `GameHost` shrank to the loop. Engine gained `DynamicMesh` and `MeshBuilder.TransformFrom`.
+- Number keys pick a gun. Launch arguments `--weapon n` and `--hold fire,aim` set up pictures.
+- **Pictures looked at:** the range with the pistol up; the rifle; the rifle aimed (zoomed); the sniper rifle; the silenced pistol; the buttons; a burst into the steel panel (marks, wall lit by the flash); a burst at the 3 m guard: down on the floor with his cap in the air.
+- **Not seen:** the muzzle-flash star and a tracer (too brief to catch in a still), the reload dip, sway and bob. The marks on a tapered limb sit on the bone's block, a centimetre or two off the drawn surface.
+- 411 tests pass.
+
 ## Feedback
 
 ## Play-test sheet

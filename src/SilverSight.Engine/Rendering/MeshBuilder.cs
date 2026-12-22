@@ -184,6 +184,25 @@ public sealed class MeshBuilder
         return this;
     }
 
+    /// <summary>
+    /// Moves and turns every vertex added since <paramref name="firstVertex"/> (take <see cref="VertexCount"/>
+    /// before adding them). Lets a model be put together from boxes set at angles.
+    /// </summary>
+    public MeshBuilder TransformFrom(int firstVertex, Matrix transform)
+    {
+        for (int i = Math.Max(0, firstVertex); i < _vertices.Count; i++)
+        {
+            VertexPositionColorTexture vertex = _vertices[i];
+            vertex.Position = Vector3.Transform(vertex.Position, transform);
+            _vertices[i] = vertex;
+        }
+
+        return this;
+    }
+
+    /// <summary>Vertices added so far.</summary>
+    public int VertexCount => _vertices.Count;
+
     /// <summary>Copies the triangles to the GPU.</summary>
     public Mesh Upload(GraphicsDevice device) => new(device, [.. _vertices]);
 

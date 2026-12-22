@@ -10,9 +10,9 @@ public sealed class TextureGenTests
     private static TextureSpec Spec(string name) => TextureCatalog.All.Single(spec => spec.Name == name);
 
     [Fact]
-    public void Catalogue_HasAboutThirtyTextures_WithUniqueFileSafeNames()
+    public void Catalogue_HasItsTextures_WithUniqueFileSafeNames()
     {
-        Assert.InRange(TextureCatalog.All.Count, 28, 48);
+        Assert.InRange(TextureCatalog.All.Count, 28, 90);
         Assert.Equal(TextureCatalog.All.Count, TextureCatalog.All.Select(spec => spec.Name).Distinct().Count());
         Assert.All(TextureCatalog.All, spec => Assert.Matches("^[a-z0-9_]+$", spec.Name));
     }

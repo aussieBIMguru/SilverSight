@@ -17,8 +17,8 @@ using SilverSight.Sim.World;
 namespace SilverSight;
 
 /// <summary>
-/// The window and main loop. Each frame: read devices, run 0 to 5 fixed 60 Hz sim steps, turn the sim's events
-/// into changes to the view, redraw the 3D scene if it is due, then present it with the debug overlay on top.
+/// The window and main loop. Each frame: read devices, run 0 to 5 fixed 60 Hz sim steps, hand the sim's events
+/// to the presenter, redraw the 3D scene if it is due, then present it with the HUD and debug overlay on top.
 /// Mouse look reaches the camera every frame.
 /// </summary>
 /// <remarks>The base class is written in full because <c>Game</c> alone means the SilverSight.Game namespace here.</remarks>
@@ -28,9 +28,12 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     private const int WindowScale = 3;
     private const int SmokeFrames = 30;
 
-    /// <summary>How far ahead of the eye a test flash goes off, and how far it lights. First guesses for R4's muzzle flash.</summary>
+    /// <summary>How far ahead of the eye a test flash goes off, and how far it lights.</summary>
     private const float FlashAhead = 0.6f;
     private const float FlashRadius = 7f;
+
+    /// <summary>Seconds run before the first frame when a gun is picked on the command line, so it is up and ready.</summary>
+    private const float WeaponPickSeconds = 1.2f;
 
     private readonly LaunchOptions _options;
     private readonly FixedTimestep _clock = new();
@@ -39,15 +42,13 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     private readonly CommandReader _reader = new();
     private readonly DebugToggles _toggles = new();
     private readonly FrameStats _stats = new();
-    private readonly DynamicLights _lights = new();
     private readonly Level _level;
     private readonly GameSim _sim;
     private Spectator _spectator;
     private int _spectatorRoom = -1;
     private RetroTarget? _target;
     private TextureSet? _textures;
-    private LevelView? _view;
-    private LineBatch? _lines;
+    private GamePresenter? _presenter;
     private DebugOverlay? _overlay;
     private int _framesDrawn;
     private int _stepsThisFrame;
@@ -75,25 +76,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         }
 
         _sim = GameSim.AtPad(_level, pad);
-        if (options.DoorsOpen)
-        {
-            Array.Fill(_sim.State.DoorOpen, 1f);
-        }
-
-        foreach (string lampId in options.BreakLamps)
-        {
-            int lamp = FindLamp(lampId);
-            if (lamp < 0 || !_sim.BreakLamp(lamp))
-            {
-                Console.WriteLine($"There is no lamp '{lampId}' to break.");
-            }
-        }
-
-        // Run the clock on, so a picture can catch a searchlight at a chosen point of its sweep.
-        for (int i = 0; i < (int)(options.StartSeconds / _clock.StepSeconds); i++)
-        {
-            _sim.Step(PlayerCommand.Idle, (float)_clock.StepSeconds);
-        }
+        ApplyStartOptions(options);
 
         if (options.FourByThree)
         {
@@ -138,8 +121,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         (int width, int height) = _toggles.Resolution;
         _target = new RetroTarget(GraphicsDevice, width, height);
         _textures = TextureFiles.LoadSet(GraphicsDevice);
-        _view = new LevelView(GraphicsDevice, Content.Load<Effect>("Shaders/World"), _level, _sim.State, _textures);
-        _lines = new LineBatch(GraphicsDevice);
+        _presenter = new GamePresenter(GraphicsDevice, Content.Load<Effect>("Shaders/World"), _sim, _textures);
         _overlay = new DebugOverlay(GraphicsDevice);
     }
 
@@ -159,9 +141,10 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         _stepsThisFrame = _clock.Advance(gameTime.ElapsedGameTime.TotalSeconds);
         for (int i = 0; i < _stepsThisFrame; i++)
         {
+            // A smoke run reads no devices: it holds whatever buttons the command line named, or none.
             PlayerCommand command = ReadsDevices
                 ? _reader.TakeCommand(_devices.Keyboard, _devices.Mouse, _devices.Pad)
-                : PlayerCommand.Idle;
+                : PlayerCommand.Idle with { Buttons = _options.Hold };
 
             // The free camera takes the controls while it is out; the player stands still but the world goes on.
             float stepSeconds = (float)_clock.StepSeconds;
@@ -185,15 +168,18 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
             _sim.Flash(eye + Spectator.Forward(yaw, pitch) * FlashAhead, FlashRadius);
         }
 
-        _lights.Update(frameSeconds);
-        ApplyEvents();
+        // Everyone who listens to the sim hears the same events, then the lists are emptied.
+        _presenter?.ApplyEvents(_sim);
+        _sim.Events.Clear();
+        _sim.Messages.Clear();
+        _presenter?.Update(_sim, frameSeconds);
         base.Update(gameTime);
     }
 
     /// <inheritdoc />
     protected override void Draw(GameTime gameTime)
     {
-        if (_target is null || _view is null || _overlay is null || _lines is null)
+        if (_target is null || _presenter is null || _overlay is null)
         {
             base.Draw(gameTime);
             return;
@@ -203,20 +189,14 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         if (redraw)
         {
             float alpha = (float)_clock.Alpha;
+            System.Numerics.Vector2 crosshair = default;
             CameraPose camera = _toggles.FlyCamera
                 ? CameraView.FromSpectator(_level, _spectator, alpha, _reader.PendingYaw, _reader.PendingPitch, _spectatorRoom)
-                : CameraView.FromPlayer(_level, _sim.Player, alpha, _reader.PendingYaw, _reader.PendingPitch);
+                : _presenter.PlayerCamera(_sim, alpha, _reader.PendingYaw, _reader.PendingPitch, out crosshair);
             _spectatorRoom = camera.Room;
 
             _target.Wireframe = _toggles.Wireframe;
-            _view.Draw(_target, camera, _toggles.Look, _lights, _sim.Seconds);
-            if (_toggles.MapLines)
-            {
-                LevelOverlay.Add(_lines, _level, _sim.State, _view.Portals, _sim.Player);
-                _lines.Draw(_view.View, _view.Projection);
-            }
-
-            _target.End();
+            _presenter.DrawScene(_target, _sim, new SceneRequest(camera, _toggles.Look, !_toggles.FlyCamera, crosshair, _toggles.MapLines));
         }
 
         _target.Present();
@@ -224,7 +204,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         _stats.AddFrame(gameTime.ElapsedGameTime.TotalSeconds, _stepsThisFrame, redraw);
         if (_toggles.OverlayVisible)
         {
-            _overlay.Update(_stats, _toggles, _view.TriangleCount, (_target.Width, _target.Height), Readout(_view));
+            _overlay.Update(_stats, _toggles, _presenter.TriangleCount, (_target.Width, _target.Height), Readout(_presenter.Level));
             _overlay.Draw(_target.PresentedArea);
         }
 
@@ -238,8 +218,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         if (disposing)
         {
             _overlay?.Dispose();
-            _lines?.Dispose();
-            _view?.Dispose();
+            _presenter?.Dispose();
             _textures?.Dispose();
             _target?.Dispose();
         }
@@ -247,24 +226,36 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         base.Dispose(disposing);
     }
 
-    /// <summary>Turns what the sim reported into changes to the view. Sound joins in here in R4.</summary>
-    private void ApplyEvents()
+    /// <summary>Sets the sim up as the command line asked, before the first frame: doors, lamps, gun, clock.</summary>
+    private void ApplyStartOptions(LaunchOptions options)
     {
-        foreach (SimEvent simEvent in _sim.Events)
+        if (options.DoorsOpen)
         {
-            switch (simEvent.Kind)
-            {
-                case SimEventKind.LampBroken:
-                    _view?.RebuildForLamp(simEvent.Subject);
-                    break;
+            Array.Fill(_sim.State.DoorOpen, 1f);
+        }
 
-                case SimEventKind.Flash:
-                    _lights.AddFlash(_level, _sim.State, simEvent.Position, simEvent.Amount);
-                    break;
+        foreach (string lampId in options.BreakLamps)
+        {
+            int lamp = FindLamp(lampId);
+            if (lamp < 0 || !_sim.BreakLamp(lamp))
+            {
+                Console.WriteLine($"There is no lamp '{lampId}' to break.");
             }
         }
 
-        _sim.Events.Clear();
+        float stepSeconds = (float)_clock.StepSeconds;
+        float runFor = options.StartSeconds;
+        if (options.Weapon > 0)
+        {
+            _sim.Step(PlayerCommand.Idle with { SelectWeapon = options.Weapon }, stepSeconds);
+            runFor = MathF.Max(runFor, WeaponPickSeconds);
+        }
+
+        // Run the clock on, so a picture can catch a searchlight mid-sweep or a gun already raised.
+        for (int i = 0; i < (int)(runFor / stepSeconds); i++)
+        {
+            _sim.Step(PlayerCommand.Idle, stepSeconds);
+        }
     }
 
     private int FindLamp(string id)
@@ -289,7 +280,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         return new PlayerReadout(room, player.Position, speed, stance, view.Portals.Visible.Count, _level.Rooms.Count);
     }
 
-    /// <summary>Esc quits until there is a pause screen. F1 to F9 flip the debug switches; F12 saves a picture.</summary>
+    /// <summary>Esc quits until there is a pause screen. F1 to F11 flip the debug switches; F12 saves a picture.</summary>
     private void HandleDebugKeys()
     {
         if (_devices.Keyboard.IsKeyDown(Keys.Escape))
@@ -321,15 +312,8 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
             }
         }
         else if (_devices.WasKeyPressed(Keys.F9)) _toggles.ToggleMapLines();
-        else if (_devices.WasKeyPressed(Keys.F10))
-        {
-            // Stand-ins until there are guns: break the nearest lamp, or let off a flash.
-            _sim.BreakLamp(_sim.NearestLitLamp(_sim.Player.Eye));
-        }
-        else if (_devices.WasKeyPressed(Keys.F11))
-        {
-            _sim.Flash(_sim.Player.Eye + _sim.Player.Forward * FlashAhead, FlashRadius);
-        }
+        else if (_devices.WasKeyPressed(Keys.F10)) _sim.BreakLamp(_sim.NearestLitLamp(_sim.Player.Eye));
+        else if (_devices.WasKeyPressed(Keys.F11)) _sim.Flash(_sim.Player.Eye + _sim.Player.Forward * FlashAhead, FlashRadius);
         else if (_devices.WasKeyPressed(Keys.F12)) SaveScreenshot();
         else changed = false;
 
