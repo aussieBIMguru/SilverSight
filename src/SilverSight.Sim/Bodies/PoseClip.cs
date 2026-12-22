@@ -110,6 +110,15 @@ public static class Poses
         .Turn(BodyPart.UpperArmLeft, roll: -112f).Turn(BodyPart.LowerArmLeft, roll: -58f)
         .Turn(BodyPart.UpperArmRight, roll: 112f).Turn(BodyPart.LowerArmRight, roll: 58f);
 
+    /// <summary>Flat on the back, arms flung out. Where a figure ends up at 0 health until M4 gives it a fall.</summary>
+    public static Pose Down { get; } = new Pose()
+        .Hips(y: 0.15f - Skeleton.Human.HipHeight, z: 0.5f)
+        .Turn(BodyPart.Pelvis, pitch: 90f)
+        .Turn(BodyPart.Head, yaw: 25f)
+        .Turn(BodyPart.UpperArmLeft, roll: -55f).Turn(BodyPart.UpperArmRight, roll: 40f).Turn(BodyPart.LowerArmRight, pitch: 30f)
+        .Turn(BodyPart.UpperLegLeft, roll: -8f).Turn(BodyPart.UpperLegRight, roll: 12f, pitch: 10f).Turn(BodyPart.LowerLegRight, pitch: -25f)
+        .Turn(BodyPart.FootLeft, pitch: -40f).Turn(BodyPart.FootRight, pitch: -40f);
+
     private static readonly Pose Breathe = new Pose()
         .Turn(BodyPart.Torso, pitch: 2.5f).Turn(BodyPart.Head, pitch: -2.5f, yaw: 6f)
         .Turn(BodyPart.UpperArmLeft, pitch: 4f, roll: -7f).Turn(BodyPart.UpperArmRight, pitch: 4f, roll: 7f)

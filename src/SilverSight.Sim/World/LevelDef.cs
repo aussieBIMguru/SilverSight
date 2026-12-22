@@ -167,6 +167,27 @@ public sealed record LampDef(string Id, string Room, Vector3 Position, Vector3 C
 /// <param name="Outfit">Name of what it wears, such as <c>guard</c>.</param>
 public sealed record FigureDef(string Id, string Room, Vector3 Position, float YawDegrees, string Clip, string Outfit);
 
+/// <summary>What a wall button does when used. Stand-ins for the test bays until devices arrive (M5).</summary>
+public enum ButtonAction
+{
+    /// <summary>Hurts the player, as if hit from the button's side.</summary>
+    Hurt,
+    /// <summary>Restores some health.</summary>
+    Heal,
+    /// <summary>Adds armour.</summary>
+    Armour,
+    /// <summary>Gives a magazine's worth of ammo for every gun carried.</summary>
+    Ammo,
+}
+
+/// <summary>A button on a wall, worked with Use.</summary>
+/// <param name="Id">Stable name.</param>
+/// <param name="Room">Id of the room it is in.</param>
+/// <param name="Position">Where its middle is.</param>
+/// <param name="Action">What it does.</param>
+/// <param name="Texture">Texture name for its face.</param>
+public sealed record ButtonDef(string Id, string Room, Vector3 Position, ButtonAction Action, string Texture);
+
 /// <summary>How a moving light moves.</summary>
 public enum MovingLightKind
 {
@@ -253,4 +274,7 @@ public sealed record LevelDef
 
     /// <summary>Posed characters.</summary>
     public IReadOnlyList<FigureDef> Figures { get; init; } = [];
+
+    /// <summary>Wall buttons.</summary>
+    public IReadOnlyList<ButtonDef> Buttons { get; init; } = [];
 }

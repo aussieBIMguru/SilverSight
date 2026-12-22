@@ -1,0 +1,215 @@
+namespace SilverSight.Sim.Weapons;
+
+/// <summary>How a gun's trigger works.</summary>
+public enum FireMode
+{
+    /// <summary>One shot a press.</summary>
+    Single,
+    /// <summary>Fires for as long as the trigger is held.</summary>
+    Automatic,
+    /// <summary>One shot a press, with the bolt worked by hand between shots.</summary>
+    Bolt,
+}
+
+/// <summary>
+/// Everything about a gun, as data (ENGINE §5). All names and shapes are our own; every number is a first
+/// guess until played.
+/// </summary>
+public sealed record WeaponDefinition
+{
+    /// <summary>Stable id, also used to find its sound and its model.</summary>
+    public required string Id { get; init; }
+
+    /// <summary>Name shown to the player.</summary>
+    public required string Name { get; init; }
+
+    /// <summary>How the trigger works.</summary>
+    public FireMode Mode { get; init; } = FireMode.Single;
+
+    /// <summary>Rounds in a full magazine.</summary>
+    public required int MagazineSize { get; init; }
+
+    /// <summary>Rounds carried besides the magazine when the gun is first given.</summary>
+    public int StartingReserve { get; init; }
+
+    /// <summary>Most shots a second.</summary>
+    public required float ShotsPerSecond { get; init; }
+
+    /// <summary>Damage to a torso at close range. A normal guard has 100 health.</summary>
+    public required float Damage { get; init; }
+
+    /// <summary>Seconds a reload takes, start to ready.</summary>
+    public required float ReloadSeconds { get; init; }
+
+    /// <summary>Seconds into a reload when the magazine clicks in. Ammo moves at this moment.</summary>
+    public required float ReloadClickSeconds { get; init; }
+
+    /// <summary>Seconds to bring the gun up.</summary>
+    public float RaiseSeconds { get; init; } = 0.3f;
+
+    /// <summary>Seconds to put the gun away.</summary>
+    public float LowerSeconds { get; init; } = 0.22f;
+
+    /// <summary>Spread of a calm first shot from the hip, as the half-angle of a cone in degrees.</summary>
+    public float BaseSpreadDegrees { get; init; } = 0.6f;
+
+    /// <summary>Spread added while moving.</summary>
+    public float MoveSpreadDegrees { get; init; } = 1.2f;
+
+    /// <summary>Spread each shot adds.</summary>
+    public float SpreadPerShotDegrees { get; init; } = 0.8f;
+
+    /// <summary>The most spread sustained fire can build up.</summary>
+    public float MaxBloomDegrees { get; init; } = 4f;
+
+    /// <summary>Degrees of built-up spread lost each second.</summary>
+    public float SpreadRecoveryPerSecond { get; init; } = 6f;
+
+    /// <summary>Spread while precision aiming, as a share of the hip spread.</summary>
+    public float AimSpreadScale { get; init; } = 0.3f;
+
+    /// <summary>Metres within which a shot does full damage.</summary>
+    public float FullDamageRange { get; init; } = 15f;
+
+    /// <summary>Metres beyond which damage has fallen as far as it will.</summary>
+    public float LongRange { get; init; } = 50f;
+
+    /// <summary>Damage at long range, as a share of full damage.</summary>
+    public float LongRangeDamageScale { get; init; } = 0.5f;
+
+    /// <summary>How far the shot is heard in the open, in metres.</summary>
+    public required float NoiseMetres { get; init; }
+
+    /// <summary>How much louder each shot of a burst is than the first, as a share (BRIEF §8).</summary>
+    public float NoiseGrowthPerShot { get; init; } = 0.1f;
+
+    /// <summary>The loudest sustained fire gets, in metres.</summary>
+    public float MaxNoiseMetres { get; init; }
+
+    /// <summary>Field of view while precision aiming, in degrees.</summary>
+    public float AimFieldOfViewDegrees { get; init; } = 48f;
+
+    /// <summary>A second, closer zoom for scoped guns; 0 if there is none.</summary>
+    public float SecondAimFieldOfViewDegrees { get; init; }
+
+    /// <summary>Degrees the view kicks up with each shot.</summary>
+    public float KickDegrees { get; init; } = 1.2f;
+
+    /// <summary>How far the muzzle flash lights the room, in metres; 0 for none (a silenced gun).</summary>
+    public float FlashRadius { get; init; } = 7f;
+
+    /// <summary>Seconds between shots.</summary>
+    public float ShotInterval => 1f / MathF.Max(ShotsPerSecond, 0.01f);
+
+    /// <summary>Damage at a distance: full to <see cref="FullDamageRange"/>, falling to the long-range share.</summary>
+    public float DamageAt(float metres)
+    {
+        if (metres <= FullDamageRange)
+        {
+            return Damage;
+        }
+
+        float fall = Math.Clamp((metres - FullDamageRange) / MathF.Max(LongRange - FullDamageRange, 0.01f), 0f, 1f);
+        return Damage * (1f + (LongRangeDamageScale - 1f) * fall);
+    }
+}
+
+/// <summary>The guns. The core four come first (BRIEF §6); the type in brackets is what each should feel like.</summary>
+public static class Arsenal
+{
+    /// <summary>Standard sidearm (compact pocket-pistol type): small, accurate, 7 rounds.</summary>
+    public static WeaponDefinition Wren9 { get; } = new()
+    {
+        Id = "wren9",
+        Name = "WREN 9",
+        MagazineSize = 7,
+        StartingReserve = 42,
+        ShotsPerSecond = 5f,
+        Damage = 25f,
+        ReloadSeconds = 1.4f,
+        ReloadClickSeconds = 0.8f,
+        BaseSpreadDegrees = 0.5f,
+        SpreadPerShotDegrees = 0.9f,
+        NoiseMetres = 22f,
+        MaxNoiseMetres = 30f,
+        KickDegrees = 1.4f,
+    };
+
+    /// <summary>Silenced pistol (modern service-pistol type): bigger magazine, a little less damage, very quiet.</summary>
+    public static WeaponDefinition HaldenS { get; } = new()
+    {
+        Id = "halden_s",
+        Name = "HALDEN S",
+        MagazineSize = 16,
+        StartingReserve = 64,
+        ShotsPerSecond = 5f,
+        Damage = 22f,
+        ReloadSeconds = 1.6f,
+        ReloadClickSeconds = 0.9f,
+        BaseSpreadDegrees = 0.55f,
+        SpreadPerShotDegrees = 0.7f,
+        NoiseMetres = 4f,
+        MaxNoiseMetres = 6f,
+        KickDegrees = 1f,
+        FlashRadius = 0f,
+    };
+
+    /// <summary>Guard rifle (common assault-rifle type): sprays when held, heard across the level.</summary>
+    public static WeaponDefinition KoltVarga74 { get; } = new()
+    {
+        Id = "kolt_varga_74",
+        Name = "KOLT-VARGA 74",
+        Mode = FireMode.Automatic,
+        MagazineSize = 30,
+        StartingReserve = 120,
+        ShotsPerSecond = 10f,
+        Damage = 20f,
+        ReloadSeconds = 2f,
+        ReloadClickSeconds = 1.2f,
+        RaiseSeconds = 0.4f,
+        BaseSpreadDegrees = 0.8f,
+        MoveSpreadDegrees = 2f,
+        // Ten shots a second add 9 degrees a second and 4 settle, so a held trigger opens up in half a second.
+        SpreadPerShotDegrees = 0.9f,
+        MaxBloomDegrees = 5f,
+        SpreadRecoveryPerSecond = 4f,
+        FullDamageRange = 25f,
+        LongRange = 80f,
+        NoiseMetres = 45f,
+        MaxNoiseMetres = 70f,
+        AimFieldOfViewDegrees = 44f,
+        KickDegrees = 0.9f,
+        FlashRadius = 9f,
+    };
+
+    /// <summary>Tactical sniper rifle: slow bolt, two zooms, one torso shot kills.</summary>
+    public static WeaponDefinition Longacre { get; } = new()
+    {
+        Id = "longacre",
+        Name = "LONGACRE",
+        Mode = FireMode.Bolt,
+        MagazineSize = 5,
+        StartingReserve = 20,
+        ShotsPerSecond = 0.8f,
+        Damage = 100f,
+        ReloadSeconds = 2.6f,
+        ReloadClickSeconds = 1.7f,
+        RaiseSeconds = 0.5f,
+        BaseSpreadDegrees = 2.2f,
+        MoveSpreadDegrees = 3f,
+        SpreadPerShotDegrees = 0f,
+        AimSpreadScale = 0.02f,
+        FullDamageRange = 200f,
+        LongRange = 400f,
+        LongRangeDamageScale = 0.9f,
+        NoiseMetres = 55f,
+        MaxNoiseMetres = 55f,
+        AimFieldOfViewDegrees = 20f,
+        SecondAimFieldOfViewDegrees = 9f,
+        KickDegrees = 3f,
+        FlashRadius = 9f,
+    };
+
+    /// <summary>The core four, in the order the number keys pick them.</summary>
+    public static IReadOnlyList<WeaponDefinition> CoreFour { get; } = [Wren9, HaldenS, KoltVarga74, Longacre];
+}

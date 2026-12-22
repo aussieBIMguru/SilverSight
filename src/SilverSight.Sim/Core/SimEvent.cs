@@ -21,6 +21,32 @@ public enum SimEventKind
     LampBroken,
     /// <summary>A short flash of light, such as a muzzle flash. Amount is its radius in metres.</summary>
     Flash,
+    /// <summary>
+    /// A shot left the player's gun. Position is the eye, Direction the way it went, Amount how far it is
+    /// heard in metres, Detail the weapon slot.
+    /// </summary>
+    ShotFired,
+    /// <summary>
+    /// A bullet struck something. Position is where, Direction the surface's normal, Detail the
+    /// surface kind, Subject the figure hit (or −1), Amount the distance it flew.
+    /// </summary>
+    BulletHit,
+    /// <summary>The trigger clicked on an empty gun.</summary>
+    DryFire,
+    /// <summary>A reload began. Detail is the weapon slot.</summary>
+    ReloadStarted,
+    /// <summary>The magazine clicked in.</summary>
+    ReloadClicked,
+    /// <summary>The gun in hand changed, came out or was put away.</summary>
+    WeaponSwitched,
+    /// <summary>The player was hurt. Direction points from the player towards the harm; Amount is the damage taken.</summary>
+    PlayerHurt,
+    /// <summary>A wall button was pressed. Subject is the button index.</summary>
+    ButtonPressed,
+    /// <summary>A figure's hat was shot off. Subject is the figure index.</summary>
+    HatShotOff,
+    /// <summary>A figure went down. Subject is the figure index.</summary>
+    FigureDown,
 }
 
 /// <summary>One event.</summary>
@@ -28,4 +54,36 @@ public enum SimEventKind
 /// <param name="Subject">Index of the thing it happened to, or −1.</param>
 /// <param name="Position">Where, for sound and effects.</param>
 /// <param name="Amount">A size that depends on the kind.</param>
-public readonly record struct SimEvent(SimEventKind Kind, int Subject, Vector3 Position, float Amount = 0f);
+/// <param name="Direction">A direction that depends on the kind.</param>
+/// <param name="Detail">A whole number that depends on the kind.</param>
+public readonly record struct SimEvent(
+    SimEventKind Kind, int Subject, Vector3 Position, float Amount = 0f, Vector3 Direction = default, int Detail = 0);
+
+/// <summary>
+/// The sim's own random numbers: a small generator seeded once, so a run can be replayed exactly. Nothing in
+/// the sim may use any other source of chance.
+/// </summary>
+public sealed class SimRandom
+{
+    private uint _state;
+
+    /// <summary>Starts from a seed.</summary>
+    public SimRandom(uint seed) => _state = seed == 0 ? 0x9E3779B9u : seed;
+
+    /// <summary>The next value from 0 up to, but not including, 1.</summary>
+    public float NextFloat()
+    {
+        _state ^= _state << 13;
+        _state ^= _state >> 17;
+        _state ^= _state << 5;
+        return (_state >> 8) / 16777216f;
+    }
+
+    /// <summary>A random point in the unit disc, evenly spread.</summary>
+    public Vector2 NextInDisc()
+    {
+        float angle = NextFloat() * MathF.Tau;
+        float radius = MathF.Sqrt(NextFloat());
+        return new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * radius;
+    }
+}

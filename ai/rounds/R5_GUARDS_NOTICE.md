@@ -1,0 +1,157 @@
+# R5: Guards that notice and react
+
+*Planned 22 Dec 2026 with Gavin · Milestone M4, part 1 of 2 · Unattended · Status: Planned*
+
+**Don't start until R4 is closed and Gavin has played it.** Written while R4 was being built, so first check it against what R4 really made (hit zones, noise, figures) and correct this file where they differ.
+
+## Goal
+
+Sneak round the rig, day or night, past guards who patrol, chat, hear you, see you and come looking, and who react to being shot in a way that's a pleasure to watch. **They don't shoot back yet.** That's R6.
+
+## Settled questions
+
+| Question | Answer | By |
+|---|---|---|
+| How fast do they spot you? | It builds up: faster close, slower in shadow or when you crouch | Gavin |
+| How do you know they're suspicious? | Body and voice only. No icons, on any difficulty. | Gavin |
+| How much does darkness help? | A real help, not invisibility: about half the sight range | Gavin |
+| Gunshots they hear? | The nearest two or three come to look, weapons up; the rest stay put, alert | Gavin |
+| Finding a body? | He checks it, then runs for the alarm. Bodies stay for the whole mission. | Gavin |
+| Moving bodies? | No | Gavin |
+| Losing you? | They search, then patrol warier for the rest of the mission | Gavin |
+| Idle life? | Patrols and posts, small habits, chatting in pairs with text you can overhear. Nobody sleeps on duty. | Gavin |
+| Which reactions first? | Clutching the part hit; stagger and spin; hat off; a leg shot drops him to a knee; **a shot gun hand can make him drop the gun and go to fetch it** | Gavin |
+| Deaths? | About ten hand-made falls, picked by where he was hit. No physics ragdolls. | Gavin |
+| Guard types? | Soldier (Kolt-Varga 74) and officer (Wren 9, calls others). Sniper and heavy go to the backlog. | Gavin |
+| Night? | The rig gets a day and a night setting | Gavin |
+| One round or two? | Two, each played before the next | Claude, default |
+
+Log the ones that outlast the round in DECISIONS when the round starts.
+
+## In scope
+
+Guards as moving, solid bodies; reactions and deaths; routes; sight, hearing, bodies found; patrol, investigate, search, run for the alarm button; idle habits and chat; the night rig; bays `dummy` and `guards` (quiet half); debug overlays.
+
+## Out of scope
+
+Shooting at the player, player death, surrender, alarm waves, lean, grenades, disguise, cameras and other devices.
+
+## Phases
+
+| # | Phase | Done when | Status |
+|---|---|---|---|
+| P0 | Night rig | A second set of sky, fog, ambient and lamp settings, chosen with `--night` and a debug key. Night has pools of lamp light with real dark between them. Pictures of both. | |
+| P1 | Guards are bodies | They block the player and each other, stop rays, and carry the gun they're drawn with. Clips blend, and a proper walk and run cycle has feet that don't slide. Fixed storage; no allocation per step. Tests. | |
+| P2 | Reactions and deaths | Everything in the tables below, in the `dummy` bay, on guards that only stand there. Tests for which reaction follows which hit. Contact sheets of every clip, looked at. | |
+| P3 | Getting about | Routes through portals, round props, up stairs, through doors they open themselves. They pass each other in a doorway without jamming. A soak test walks 12 guards for 10 simulated minutes with none stuck. | |
+| P4 | Senses | Sight and hearing as below. Tests: walls and shut doors block sight; dark halves range; crouching slows it; a silenced shot next door goes unheard and a rifle doesn't. | |
+| P5 | Decisions | Patrol, idle, chat, suspicious, investigate, search, find a body, run for the alarm, warier afterwards. A test for every arrow, and no state without a way out. | |
+| P6 | Wrap-up | The `guards` bay plays through quietly. Handover, backlog, decisions, ENGINE §7 and BRIEF §8 match what was built; play-test sheet. | |
+
+## Design
+
+All numbers are first guesses for Secret Agent. Name each one in a tuning record.
+
+### Sight
+
+Each guard has a **notice** meter from 0 to 1. It fills while he can see any of your head, chest or legs (one ray each), and drains slowly when he can't.
+
+| Seen at | Time to fill, lit and standing |
+|---|---:|
+| 3 m or less | 0.25 s |
+| 8 m | 0.7 s |
+| 15 m | 1.4 s |
+| 25 m | 2.5 s |
+| Over 30 m | Never |
+
+- **In the dark:** range halves and filling takes twice as long. Use the sim's light at your chest, moving lights included, on a smooth scale, not a switch.
+- **Crouching** × 1.6 time. **Running** × 0.7. **Edge of vision** (beyond 45° each side, out to 80°) × 2.
+- **Already alert:** × 0.4, and the cone opens to 100° each side.
+- **Agent** × 1.7 time, **Covert Agent** × 0.5.
+- Only one or two of the three rays clear means it fills in proportion, so peeking helps.
+
+### What he does as it fills
+
+| Notice | You see and hear |
+|---|---|
+| 0.35 | Stops, head turns your way. "Hm?" |
+| 0.7 | Turns fully, gun half raised, walks towards where he saw you. "Who's there?" |
+| 1.0 | Spotted. Shouts. In this round he then follows and keeps his gun on you. |
+
+It must be possible to read all this from across a room with the sound off.
+
+### Hearing
+
+- Uses R4's loudness through portals. Nothing else.
+- **Footsteps:** running carries about 8 m, walking 3 m, crouching nothing.
+- **A shot:** of the guards who hear it, the nearest three at most go to the sound, weapons up. The others turn towards it and stay alert at their posts. Three more don't follow until those have reported or gone quiet.
+- They go to **where the sound was**, not to where you are now.
+
+### Finding things
+
+- **A body:** he shouts, goes to it, kneels for 2 seconds, then runs for the nearest alarm button. Kill or drop him before he gets there and it doesn't go off.
+- **A colleague shot in front of him:** straight to spotted if he can see you, otherwise he searches.
+- **A lamp shot out:** those nearby look, and one comes to check.
+
+In this round the alarm button rings, lights the beacon and puts everyone on alert. The waves come in R6.
+
+### Losing you and searching
+
+Out of sight for 4 seconds: he goes to the last place he saw you, checks two or three nearby rooms and corners, about 25 seconds in all, then gives up with a line. For the rest of the mission he patrols with his gun ready and starts at notice 0.15.
+
+### Idle life
+
+- **Habits:** smoke, stretch, warm hands, scratch his neck, look out to sea. Every 8 to 20 seconds at a post, never two of the same in a row. Being in the middle of one slows noticing slightly, which rewards patience.
+- **Pairs** stop and talk. Within about 8 m you see the text at the bottom of the screen, with garbled voices. Six short exchanges to start, dry in tone: the food, the cold, whose turn it is, the officer. Nothing that needs the story.
+
+### Reactions
+
+| Hit | What he does | Lasts |
+|---|---|---:|
+| **Head** | Dies | |
+| **Hat** | It flies off in an arc and stays where it lands. He ducks and looks up, unhurt. | 0.6 s |
+| **Chest** | Rocks back, hand to the wound | 0.6 s |
+| **Stomach** | Doubles over, both arms in | 0.9 s |
+| **Off arm** | Grabs it | 0.6 s |
+| **Gun arm or hand** | Grabs it; **35% chance he drops the gun** | 0.7 s |
+| **Leg** | Down on one knee; he can still use his gun. Up after 4 s, with a limp from then on. | 4 s |
+| **Behind** | Arches his back, half turns | 0.7 s |
+| **Big hit** (Longacre, later shotgun) | Spins or is thrown back a step | 1.0 s |
+
+- Direction matters: he is knocked away from the shot.
+- **No lock:** a small reaction can't restart for 0.6 s, so automatic fire doesn't freeze him for ever. A bigger one always interrupts a smaller one.
+- Every reaction has at least two versions, so two guards hit alike don't look alike.
+
+**The dropped gun.** It lands 1 to 2 m away and stays there. He looks at it, looks at you, and goes for it: about 1.2 seconds to pick up. If you're nearer to it, or you take it, or he can't reach it, he runs for the alarm. **You can pick it up,** as with any guard's gun.
+
+**Deaths,** about ten: straight back; forward onto his face; crumple; spin and fall; knees, pause, then down; clutch the stomach and fold; slide down a wall if one is right behind him; over backwards from a head shot; a slow one reaching for his radio; and thrown off his feet by a big hit. Pick by zone and direction, and don't repeat the last one. If there's a wall or a drop in the way, choose one that fits.
+
+### Debug
+
+Sight cones, notice meters, state names, routes and noise ripples on a debug key; `--freeze-guards`; `--guards 0` for an empty rig.
+
+## Watch for
+
+- **Bodies last all mission,** so a dead guard must cost almost nothing: no thinking, no blending, light sampled once.
+- Guards behave the same on screen or off. Those far away may think less often, but may not cheat.
+- Three rays per guard adds up. Spread them over several steps and test 12 awake guards against the frame budget.
+- Going round props is the hard part of P3. Rooms are convex but the crates in them aren't part of that. A few corner points per prop, found at load, is probably enough.
+- Barks are text and synth voices. No real words are spoken.
+
+## Done when
+
+- [ ] Every phase is done
+- [ ] 0 warnings, all tests pass
+- [ ] Seen on screen, or listed in the handover as not seen
+- [ ] HANDOVER, DECISIONS and BACKLOG are current
+- [ ] The play-test sheet is in this file
+
+## Progress log
+
+## Feedback
+
+## Play-test sheet
+
+Must cover at least: which reactions are fun and which look wrong; whether spotting feels fair by day and by night; whether you can tell what a guard is thinking; whether the dropped gun is as good as it sounds.
+
+## Result

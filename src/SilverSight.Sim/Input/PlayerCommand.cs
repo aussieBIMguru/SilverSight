@@ -45,7 +45,9 @@ public enum CommandButtons
 /// <param name="LookYaw">Radians to turn this step; positive turns left.</param>
 /// <param name="LookPitch">Radians to tilt this step; positive looks up.</param>
 /// <param name="Buttons">Buttons held during this step.</param>
-public readonly record struct PlayerCommand(Vector2 Move, float LookYaw, float LookPitch, CommandButtons Buttons)
+/// <param name="SelectWeapon">A weapon picked by number this step, 1 to 9; 0 for none.</param>
+public readonly record struct PlayerCommand(
+    Vector2 Move, float LookYaw, float LookPitch, CommandButtons Buttons, int SelectWeapon = 0)
 {
     /// <summary>A command that asks for nothing.</summary>
     public static PlayerCommand Idle => default;

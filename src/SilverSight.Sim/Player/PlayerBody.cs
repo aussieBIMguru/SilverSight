@@ -76,6 +76,9 @@ public sealed class PlayerBody
     /// <summary>Index of the room the body's centre is in, or −1.</summary>
     public int Room { get; private set; }
 
+    /// <summary>Multiplies walking and running speed: below 1 while precision aiming.</summary>
+    public float SpeedScale { get; set; } = 1f;
+
     /// <summary>True when lower than standing height.</summary>
     public bool Crouched => Height < _tuning.StandHeight - 0.05f;
 
@@ -161,6 +164,7 @@ public sealed class PlayerBody
         else
         {
             float speed = Crouched ? _tuning.CrouchSpeed : command.IsHeld(CommandButtons.Walk) ? _tuning.WalkSpeed : _tuning.RunSpeed;
+            speed *= SpeedScale;
             float acceleration = Grounded ? _tuning.GroundAcceleration : _tuning.AirAcceleration;
             planVelocity = Approach(planVelocity, wish * speed, acceleration * stepSeconds);
 

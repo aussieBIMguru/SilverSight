@@ -1,31 +1,50 @@
 using System.Numerics;
+using SilverSight.Sim.Actors;
+using SilverSight.Sim.Bodies;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Input;
 using SilverSight.Sim.Player;
+using SilverSight.Sim.Weapons;
 using SilverSight.Sim.World;
 
 namespace SilverSight.Sim;
 
 /// <summary>
-/// The whole simulation: a level, what changes in it, and the player. It steps at a fixed rate from plain
-/// commands and reports what happened as events; it never draws or plays anything.
+/// The whole simulation: a level, what changes in it, the player, the guns and the figures. It steps at a
+/// fixed rate from plain commands and reports what happened as events; it never draws or plays anything.
 /// </summary>
 public sealed class GameSim
 {
+    /// <summary>How far a shot is traced, in metres.</summary>
+    public const float ShotRange = 400f;
+
+    /// <summary>Damage a Hurt button does, health a Heal button gives, and armour an Armour button gives.</summary>
+    public const float ButtonAmount = 20f;
+
+    private const float SpeedCountsAsMoving = 1f;
+
     private readonly BodyFootprint[] _footprints = new BodyFootprint[1];
+    private readonly SimRandom _random;
     private CommandButtons _previousButtons;
 
-    /// <summary>Starts a level with the player at a pad, or at a given spot.</summary>
+    /// <summary>Starts a level with the player at a given spot, carrying the core four guns.</summary>
     /// <param name="level">The level.</param>
     /// <param name="start">Where the player's feet start.</param>
     /// <param name="yaw">Which way the player faces, in radians.</param>
     /// <param name="tuning">Player feel numbers; the defaults if null.</param>
-    public GameSim(Level level, Vector3 start, float yaw, PlayerTuning? tuning = null)
+    /// <param name="seed">Seed for the sim's random numbers (shot spread).</param>
+    /// <param name="loadout">The guns carried; the core four if null.</param>
+    public GameSim(
+        Level level, Vector3 start, float yaw, PlayerTuning? tuning = null, uint seed = 1,
+        IReadOnlyList<WeaponDefinition>? loadout = null)
     {
         Level = level;
         State = new LevelState(level);
         Doors = new Doors(level, State);
         Player = new PlayerBody(level, start, yaw, tuning);
+        Weapons = new PlayerWeapons(loadout ?? Arsenal.CoreFour);
+        Figures = new Figures(level);
+        _random = new SimRandom(seed);
     }
 
     /// <summary>The level.</summary>
@@ -40,11 +59,29 @@ public sealed class GameSim
     /// <summary>The player's body.</summary>
     public PlayerBody Player { get; }
 
+    /// <summary>The player's guns.</summary>
+    public PlayerWeapons Weapons { get; }
+
+    /// <summary>Precision aim.</summary>
+    public PlayerAim Aim { get; } = new();
+
+    /// <summary>The player's health and armour.</summary>
+    public PlayerVitals Vitals { get; } = new();
+
+    /// <summary>The posed characters, as targets.</summary>
+    public Figures Figures { get; }
+
     /// <summary>Steps taken so far. The sim's only clock.</summary>
     public long Tick { get; private set; }
 
     /// <summary>What has happened since the view last emptied this list.</summary>
     public List<SimEvent> Events { get; } = [];
+
+    /// <summary>One-line messages for the HUD since the view last emptied this list.</summary>
+    public List<string> Messages { get; } = [];
+
+    /// <summary>Sim time in seconds: the sum of every step so far. Moving lights and clips run on it.</summary>
+    public double Seconds { get; private set; }
 
     /// <summary>Starts at a named pad. Falls back to the middle of the first room if the pad is missing.</summary>
     public static GameSim AtPad(Level level, string padId, PlayerTuning? tuning = null)
@@ -57,9 +94,6 @@ public sealed class GameSim
         Room first = level.Rooms[0];
         return new GameSim(level, new Vector3(first.Centre.X, first.FloorAt(first.Centre), first.Centre.Y), 0f, tuning);
     }
-
-    /// <summary>Sim time in seconds: the sum of every step so far. Moving lights run on it.</summary>
-    public double Seconds { get; private set; }
 
     /// <summary>
     /// Breaks a lamp, if it can be broken and still works: the room goes darker for everyone, and the view is
@@ -78,22 +112,7 @@ public sealed class GameSim
     }
 
     /// <summary>The working lamp nearest a point, or −1. For the debug key that breaks one.</summary>
-    public int NearestLitLamp(Vector3 point)
-    {
-        int nearest = -1;
-        float best = float.MaxValue;
-        for (int i = 0; i < Level.Lamps.Count; i++)
-        {
-            float distance = Vector3.DistanceSquared(point, Level.Lamps[i].Def.Position);
-            if (State.LampLit[i] && Level.Lamps[i].Def.Breakable && distance < best)
-            {
-                best = distance;
-                nearest = i;
-            }
-        }
-
-        return nearest;
-    }
+    public int NearestLitLamp(Vector3 point) => NearestLitLamp(point, float.MaxValue);
 
     /// <summary>Reports a short flash of light, such as a muzzle flash, for the view to draw.</summary>
     /// <param name="position">Where it is.</param>
@@ -109,19 +128,182 @@ public sealed class GameSim
         bool usePressed = command.IsHeld(CommandButtons.Use) && (_previousButtons & CommandButtons.Use) == 0;
         _previousButtons = command.Buttons;
 
-        Player.Step(Level, State, command, stepSeconds, Events);
+        // Aim first: while aiming it turns look into crosshair movement and keeps the wheel for zoom.
+        bool gunUp = Weapons.Phase is WeaponPhase.Ready or WeaponPhase.Firing;
+        PlayerCommand acted = Aim.Step(command, gunUp ? Weapons.Current?.Definition : null, stepSeconds);
+        Player.SpeedScale = 1f + (Aim.Tuning.MoveScale - 1f) * Aim.Zoom;
+        Player.Step(Level, State, acted, stepSeconds, Events);
+        Vitals.Step(stepSeconds);
+
+        switch (Weapons.Step(acted, stepSeconds))
+        {
+            case WeaponSignal.Fired:
+                FireShot();
+                break;
+            case WeaponSignal.DryFire:
+                Events.Add(new SimEvent(SimEventKind.DryFire, -1, Player.Eye));
+                break;
+            case WeaponSignal.ReloadStarted:
+                Events.Add(new SimEvent(SimEventKind.ReloadStarted, -1, Player.Eye, Detail: Weapons.CurrentIndex));
+                break;
+            case WeaponSignal.ReloadClicked:
+                Events.Add(new SimEvent(SimEventKind.ReloadClicked, -1, Player.Eye, Detail: Weapons.CurrentIndex));
+                break;
+            case WeaponSignal.Switched:
+                Events.Add(new SimEvent(SimEventKind.WeaponSwitched, -1, Player.Eye, Detail: Weapons.CurrentIndex));
+                break;
+        }
 
         if (usePressed)
         {
-            PlayerTuning tuning = Player.Tuning;
-            int door = Doors.FindUsable(Player.Eye, Player.Yaw, Player.Room, tuning.UseReach, tuning.UseConeCosine);
-            if (door >= 0)
+            UseWhatIsAhead();
+        }
+
+        Figures.Step(stepSeconds);
+        _footprints[0] = new BodyFootprint(new Vector2(Player.Position.X, Player.Position.Z), Player.Tuning.Radius);
+        Doors.Step(stepSeconds, _footprints, Events);
+    }
+
+    /// <summary>
+    /// Traces the shot just fired: from the eye, through the crosshair, off by the gun's spread. The nearest
+    /// thing wins, whether wall, prop, door or body part (BRIEF §2). Reports the shot, what it struck, and
+    /// its flash.
+    /// </summary>
+    private void FireShot()
+    {
+        WeaponDefinition gun = Weapons.Current!.Definition;
+        Vector3 eye = Player.Eye;
+        bool moving = new Vector2(Player.Velocity.X, Player.Velocity.Z).Length() > SpeedCountsAsMoving || !Player.Grounded;
+
+        // Spread: tilt the aim by a random point in a disc whose radius is the tangent of the spread angle.
+        // The shot that was just fired has already added its own bloom, which belongs to the next one.
+        Vector3 aim = Aim.Direction(Player.Yaw, Player.Pitch);
+        float degrees = MathF.Max(0f, Weapons.SpreadDegrees(moving, Aim.Aiming) - gun.SpreadPerShotDegrees * (Aim.Aiming ? gun.AimSpreadScale : 1f));
+        float spread = MathF.Tan(degrees * MathF.PI / 180f);
+        Vector2 off = _random.NextInDisc() * spread;
+        Vector3 right = Vector3.Normalize(Vector3.Cross(aim, Vector3.UnitY));
+        Vector3 up = Vector3.Cross(right, aim);
+        Vector3 direction = Vector3.Normalize(aim + right * off.X + up * off.Y);
+
+        Events.Add(new SimEvent(SimEventKind.ShotFired, -1, eye, Weapons.LastShotNoiseMetres, direction, Weapons.CurrentIndex));
+        if (gun.FlashRadius > 0f)
+        {
+            Flash(eye + aim * 0.6f, gun.FlashRadius);
+        }
+
+        int eyeRoom = Level.FindRoom(eye, Player.Room);
+        bool hitWorld = Level.RayCast(State, eye, direction, ShotRange, eyeRoom, out RayHit worldHit);
+        float reach = hitWorld ? worldHit.Distance : ShotRange;
+
+        if (Figures.RayCast(eye, direction, reach, Seconds, out int figure, out BodyHit bodyHit))
+        {
+            Vector3 point = eye + direction * bodyHit.Distance;
+            Figures.ApplyHit(figure, bodyHit, gun.DamageAt(bodyHit.Distance), direction, point, Seconds, Events);
+            Events.Add(new SimEvent(SimEventKind.BulletHit, figure, point, bodyHit.Distance, -direction, (int)SurfaceKind.Flesh));
+            return;
+        }
+
+        if (!hitWorld)
+        {
+            return;
+        }
+
+        SurfaceKind surface = Surfaces.FromTexture(Level.TextureAt(worldHit));
+        Events.Add(new SimEvent(SimEventKind.BulletHit, -1, worldHit.Point, worldHit.Distance, worldHit.Normal, (int)surface));
+
+        // A shot that strikes a lamp's fitting puts it out.
+        int lamp = NearestLitLamp(worldHit.Point, LampHitRadius);
+        if (lamp >= 0)
+        {
+            BreakLamp(lamp);
+        }
+    }
+
+    /// <summary>A bullet landing this close to a lamp breaks it, in metres. The fitting is 0.6 m across.</summary>
+    public const float LampHitRadius = 0.45f;
+
+    private int NearestLitLamp(Vector3 point, float within)
+    {
+        int nearest = -1;
+        float best = within * within;
+        for (int i = 0; i < Level.Lamps.Count; i++)
+        {
+            float distance = Vector3.DistanceSquared(point, Level.Lamps[i].Def.Position);
+            if (State.LampLit[i] && Level.Lamps[i].Def.Breakable && distance < best)
             {
-                Doors.Use(door, Events);
+                best = distance;
+                nearest = i;
             }
         }
 
-        _footprints[0] = new BodyFootprint(new Vector2(Player.Position.X, Player.Position.Z), Player.Tuning.Radius);
-        Doors.Step(stepSeconds, _footprints, Events);
+        return nearest;
+    }
+
+    /// <summary>Use: the nearest button within reach and ahead, or failing that the nearest door.</summary>
+    private void UseWhatIsAhead()
+    {
+        PlayerTuning tuning = Player.Tuning;
+        Vector3 eye = Player.Eye;
+        Vector3 forward = Spectator.Forward(Player.Yaw, 0f);
+
+        int button = -1;
+        float nearest = tuning.UseReach;
+        for (int i = 0; i < Level.Def.Buttons.Count; i++)
+        {
+            Vector3 to = Level.Def.Buttons[i].Position - eye;
+            float distance = to.Length();
+            Vector3 flat = new(to.X, 0f, to.Z);
+            bool ahead = flat.LengthSquared() < 0.01f || Vector3.Dot(Vector3.Normalize(flat), forward) >= tuning.UseConeCosine;
+            if (distance < nearest && ahead && Level.HasLineOfSight(State, eye, Level.Def.Buttons[i].Position - Vector3.Normalize(to) * 0.1f, Player.Room))
+            {
+                nearest = distance;
+                button = i;
+            }
+        }
+
+        if (button >= 0)
+        {
+            PressButton(button);
+            return;
+        }
+
+        int door = Doors.FindUsable(eye, Player.Yaw, Player.Room, tuning.UseReach, tuning.UseConeCosine);
+        if (door >= 0)
+        {
+            Doors.Use(door, Events);
+        }
+    }
+
+    private void PressButton(int index)
+    {
+        ButtonDef button = Level.Def.Buttons[index];
+        Events.Add(new SimEvent(SimEventKind.ButtonPressed, index, button.Position));
+        switch (button.Action)
+        {
+            case ButtonAction.Hurt:
+                Vector3 towards = button.Position - Player.Eye;
+                Vitals.Hurt(ButtonAmount, towards.LengthSquared() > 0f ? Vector3.Normalize(towards) : Vector3.UnitX, Player.Position, Events);
+                Messages.Add(Vitals.IsDown ? "YOU ARE DOWN" : "HIT");
+                break;
+
+            case ButtonAction.Heal:
+                Vitals.Heal(ButtonAmount);
+                Messages.Add("HEALTH");
+                break;
+
+            case ButtonAction.Armour:
+                Vitals.AddArmour(PlayerVitals.MaxArmour);
+                Messages.Add("BODY ARMOUR");
+                break;
+
+            case ButtonAction.Ammo:
+                for (int i = 0; i < Weapons.Slots.Count; i++)
+                {
+                    Weapons.AddAmmo(i, Weapons.Slots[i].Definition.MagazineSize);
+                }
+
+                Messages.Add("AMMUNITION");
+                break;
+        }
     }
 }

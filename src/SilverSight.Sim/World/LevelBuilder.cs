@@ -36,6 +36,7 @@ public sealed class LevelBuilder
     private readonly List<LampDef> _lamps = [];
     private readonly List<MovingLightDef> _movingLights = [];
     private readonly List<FigureDef> _figures = [];
+    private readonly List<ButtonDef> _buttons = [];
     private readonly List<string> _problems = [];
 
     /// <summary>Starts a level.</summary>
@@ -275,9 +276,14 @@ public sealed class LevelBuilder
     public void Figure(string id, string room, Vector3 position, float yawDegrees, string clip, string outfit) =>
         _figures.Add(new FigureDef(id, room, position, yawDegrees, clip, outfit));
 
+    /// <summary>Adds a wall button.</summary>
+    public void Button(string id, string room, Vector3 position, ButtonAction action, string texture) =>
+        _buttons.Add(new ButtonDef(id, room, position, action, texture));
+
     /// <summary>The finished level data.</summary>
     public LevelDef Build() => new()
     {
+        Buttons = [.. _buttons],
         Figures = [.. _figures],
         MovingLights = [.. _movingLights],
         Id = _id,

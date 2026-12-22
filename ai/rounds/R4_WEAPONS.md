@@ -58,6 +58,19 @@ Guards and their reactions, pickups dropped by guards, knife, shotgun, grenades,
 
 ## Progress log
 
+**22 Dec 2026, P0 to P2:** everything about guns that lives in the sim.
+- `Weapons/WeaponDefinition.cs`: the record, and `Arsenal` with the core four. `Weapons/PlayerWeapons.cs`: one state machine for all of them. Ammo moves at the reload click; an empty gun reloads by itself or clicks dry; a press in the last 0.15 s before the gun is ready is remembered; switching waits for the gun to lower; each gun keeps its own magazine. Holster puts the gun away and brings the same one back.
+- `Bodies/HitZones.cs`: a ray against each bone's block, placed by the same pose that draws it. Head ×4, torso ×1, limbs ×0.5, hat: comes off.
+- `Actors/Figures.cs`: the posed figures as targets. Zone damage, up to 8 red marks fixed to the part struck, a hat that flies off and lands, and a "down" pose at 0 health.
+- `World/Surfaces.cs`: concrete, metal, wood, glass or flesh from the texture's name, for marks and sounds.
+- `Player/PlayerAim.cs`: hold Aim to zoom and slow down; look moves a crosshair freely over the middle 62% of the screen and turns the view only when pushed past that; shots go through the crosshair. The wheel changes zoom on the Longacre while aiming.
+- `Player/PlayerVitals.cs`: armour soaks first; hits within 0.5 s of the last do half.
+- `World/SoundPaths.cs`: how well a sound is heard, by the least-lossy route through portals; a shut door costs 16 m and marks it muffled. Tested with the brief's case: a rifle next door is heard through a shut door, a silenced pistol isn't.
+- `GameSim`: traces each shot (nearest of wall, prop, door, body part), reports `ShotFired`, `BulletHit` and the flash, and a bullet on a lamp's fitting now breaks it. Wall buttons (hurt, heal, armour, ammo) work with Use. Spread uses the sim's own seeded `SimRandom`, so a burst is the same every run.
+- `PlayerCommand` gained `SelectWeapon` (number keys).
+- **Found by test:** the first shot of a burst was reported 10% louder than the gun's stated noise, because it counted itself. A held Kolt-Varga never opened up, because spread settled as fast as it grew; it now gains 9° a second and loses 4.
+- 350 tests pass.
+
 ## Feedback
 
 ## Play-test sheet
