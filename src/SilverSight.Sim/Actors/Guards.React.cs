@@ -186,6 +186,39 @@ public sealed partial class Guards
     }
 
     /// <summary>
+    /// An explosion has caught a figure. A guard it kills is thrown off his feet, where there is room; one it
+    /// doesn't is knocked about as by a heavy round, and knows something is very wrong.
+    /// </summary>
+    /// <param name="figure">The figure caught.</param>
+    /// <param name="from">Where the blast was.</param>
+    /// <param name="died">Whether it killed him.</param>
+    /// <param name="events">Where to report what happens.</param>
+    public void OnBlast(int figure, Vector3 from, bool died, List<SimEvent> events)
+    {
+        int index = GuardOf(figure);
+        if (index < 0)
+        {
+            return;
+        }
+
+        GuardState guard = _guards[index];
+        FigureState body = _figures.States[figure];
+        Vector2 push = new(body.Position.X - from.X, body.Position.Z - from.Z);
+        push = push.LengthSquared() > 1e-6f ? Vector2.Normalize(push) : new Vector2(MathF.Sin(body.Yaw), MathF.Cos(body.Yaw));
+        Vector2 forward = new(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw));
+        guard.Knock += push * Tuning.BigKnockMetres;
+        if (died)
+        {
+            _figures.Play(figure, ChooseFall(body, HitZone.Torso, BodyPart.Torso, new Vector3(0f, 0.3f, 0f), Vector2.Dot(push, forward), big: true), 0.08f);
+            DropGun(index, push, nearby: false, events);
+            return;
+        }
+
+        NoteHurt(index, from);
+        StartReaction(index, ReactionKind.BigHit, -1, events);
+    }
+
+    /// <summary>
     /// Takes the nearest gun on the floor within the player's reach. Returns false if there is none.
     /// </summary>
     public bool TakeGunNear(Vector3 feet, out string gunId)

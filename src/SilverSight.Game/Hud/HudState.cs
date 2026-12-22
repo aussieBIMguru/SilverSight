@@ -1,6 +1,7 @@
 using SilverSight.Sim;
 using SilverSight.Sim.Actors;
 using SilverSight.Sim.Core;
+using SilverSight.Sim.Gear;
 using SilverSight.Sim.Player;
 using SilverSight.Sim.Weapons;
 using SilverSight.Sim.World;
@@ -83,6 +84,42 @@ public readonly record struct HudState
     /// <summary>Where the last hit came from, as an angle round the player: 0 ahead, positive to the left, in radians.</summary>
     public float HitAngle { get; init; }
 
+    /// <summary>The panel over the view, if any: a terminal's menu, a safe's dial, or what is carried.</summary>
+    public HudScreen Screen { get; init; }
+
+    /// <summary>The panel's lines: a terminal's menu, or the inventory.</summary>
+    public IReadOnlyList<string>? ScreenLines { get; init; }
+
+    /// <summary>The menu line picked out.</summary>
+    public int ScreenSelected { get; init; }
+
+    /// <summary>The terminal's bottom line: what the last choice did.</summary>
+    public string? ScreenNote { get; init; }
+
+    /// <summary>How far a job at the terminal has got, 0 to 1.</summary>
+    public float ScreenProgress { get; init; }
+
+    /// <summary>Where the safe's dial stands, in marks.</summary>
+    public float Dial { get; init; }
+
+    /// <summary>How many of the safe's numbers are set, and how many it has.</summary>
+    public int DialStage { get; init; }
+
+    /// <inheritdoc cref="DialStage"/>
+    public int DialNumbers { get; init; }
+
+    private static readonly string[] DemoMenu = ["LOBBY CAMERA", "VAULT DOOR", "LASER GRID", "ALARM", "COPY FILES"];
+    private static readonly string[] DemoCarried = ["DECODER", "DATA COPIER", "BUG X2", "CHARGE", "AMBER CARD", "KEY: STORE", "LEDGER"];
+
+    /// <summary>Made-up state showing one of the panels, for a picture of it. None gives <see cref="Demo"/>.</summary>
+    public static HudState DemoOf(HudScreen screen) => screen switch
+    {
+        HudScreen.Terminal => new HudState { Screen = screen, ScreenLines = DemoMenu, ScreenSelected = 4, ScreenNote = "COPYING", ScreenProgress = 0.45f },
+        HudScreen.Safe => new HudState { Screen = screen, Dial = 12.3f, DialStage = 1, DialNumbers = 3 },
+        HudScreen.Inventory => new HudState { Screen = screen, ScreenLines = DemoCarried, ShowAmmo = true, Magazine = 7, Reserve = 21 },
+        _ => Demo,
+    };
+
     /// <summary>Made-up state with everything showing at once, for a picture of the whole HUD.</summary>
     public static HudState Demo => new()
     {
@@ -107,6 +144,19 @@ public readonly record struct HudState
         HitFlash = 0.8f,
         HitAngle = -MathF.PI / 2f,
     };
+}
+
+/// <summary>A panel the HUD can lay over the view.</summary>
+public enum HudScreen
+{
+    /// <summary>None.</summary>
+    None,
+    /// <summary>A terminal's menu. It fills the view: at a terminal you can hear the room but not see it.</summary>
+    Terminal,
+    /// <summary>A safe's dial, over a dimmed view.</summary>
+    Safe,
+    /// <summary>What is carried, down the left side, while its button is held.</summary>
+    Inventory,
 }
 
 /// <summary>
@@ -247,6 +297,27 @@ public sealed class HudDirector
     /// <param name="scoped">Whether the gun view has given way to the scope.</param>
     public HudState Build(GameSim sim, N.Vector2 crosshair, bool scoped)
     {
+        Devices gear = sim.Devices;
+        HudScreen screen = sim.PlayerDead ? HudScreen.None
+            : gear.Mode == ScreenMode.Terminal ? HudScreen.Terminal
+            : gear.Mode == ScreenMode.Safe ? HudScreen.Safe
+            : sim.ShowInventory ? HudScreen.Inventory : HudScreen.None;
+        DeviceDef? active = gear.Active >= 0 ? sim.Level.Def.Devices[gear.Active] : null;
+        if (screen == HudScreen.Terminal && active is not null && _linesFor != gear.Active)
+        {
+            _linesFor = gear.Active;
+            _lines.Clear();
+            foreach (TerminalEntry entry in active.Menu)
+            {
+                _lines.Add(entry.Label.ToUpperInvariant());
+            }
+        }
+        else if (screen == HudScreen.Inventory && _linesFor != -2 - gear.InventoryStamp)
+        {
+            _linesFor = -2 - gear.InventoryStamp;
+            gear.ListInventory(_lines);
+        }
+
         WeaponSlot? slot = sim.Weapons.Phase == WeaponPhase.Holstered ? null : sim.Weapons.Current;
         bool moving = new N.Vector2(sim.Player.Velocity.X, sim.Player.Velocity.Z).Length() > 1f;
         return new HudState
@@ -275,6 +346,18 @@ public sealed class HudDirector
             SubtitleShout = _subtitleShout,
             HitFlash = _hitLeft / HitFlashSeconds,
             HitAngle = _hitAngle,
+            Screen = screen,
+            ScreenLines = screen is HudScreen.Terminal or HudScreen.Inventory ? _lines : null,
+            ScreenSelected = gear.Selected,
+            ScreenNote = gear.ScreenNote.Length > 0 ? gear.ScreenNote : null,
+            ScreenProgress = gear.Active >= 0 && screen == HudScreen.Terminal ? gear.Status[gear.Active].Progress : 0f,
+            Dial = gear.Dial,
+            DialStage = gear.DialStage,
+            DialNumbers = active?.Combination.Length ?? 0,
         };
     }
+
+    // The lines of the panel showing, kept between frames and rebuilt only when what they list changes.
+    private readonly List<string> _lines = new(12);
+    private int _linesFor = -1;
 }

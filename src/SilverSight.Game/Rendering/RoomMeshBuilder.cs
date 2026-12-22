@@ -63,9 +63,10 @@ public static class RoomMeshBuilder
         foreach (int index in room.Props)
         {
             PropDef prop = level.Props[index].Def;
-            if (prop.Glass)
+            if (prop.Glass || prop.Explosive)
             {
-                // A pane is see-through and can be broken, so it is drawn each frame by the gear view, not baked.
+                // A pane is see-through and can be broken, and a fuel drum can go up: both are drawn each
+                // frame by the gear view, not baked.
                 continue;
             }
 

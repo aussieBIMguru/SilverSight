@@ -295,12 +295,21 @@ public sealed class LevelBuilder
     public void Glass(string id, string room, Vector3 min, Vector3 max) =>
         _props.Add(new PropDef(id, room, min, max, "glass", 1f, Glass: true));
 
+    /// <summary>Adds a laser beam.</summary>
+    public void Laser(LaserDef laser) => _lasers.Add(laser);
+
+    /// <summary>Adds a fuel drum: a prop that a bullet or a blast sets off.</summary>
+    public void Drum(string id, string room, Vector3 at) =>
+        _props.Add(new PropDef(id, room, at - new Vector3(0.4f, 0f, 0.4f), at + new Vector3(0.4f, 1.1f, 0.4f), "drum", 1.1f, Explosive: true));
+
     private readonly List<DeviceDef> _devices = [];
     private readonly List<ItemDef> _items = [];
+    private readonly List<LaserDef> _lasers = [];
 
     /// <summary>The finished level data.</summary>
     public LevelDef Build() => new()
     {
+        Lasers = [.. _lasers],
         Devices = [.. _devices],
         Items = [.. _items],
         Buttons = [.. _buttons],

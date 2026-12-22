@@ -56,7 +56,7 @@ public static partial class HalcyonRig
             Id = "wing.lock.closet", Room = lobby, Position = new Vector3(-0.63f, 1.2f, 9.6f), Kind = DeviceKind.KeyLock,
             Key = "wing.key.closet", Door = new Vector2(-0.45f, 10.4f),
         });
-        b.Button("wing.alarm", lobby, new Vector3(-0.63f, 1.3f, 6.6f), ButtonAction.Alarm, "button_hurt");
+        b.Button("wing.alarm", lobby, new Vector3(-0.63f, 1.3f, 7.6f), ButtonAction.Alarm, "button_hurt");
         b.Prop("wing.lobby.crate", lobby, new Vector3(-5.3f, 0f, 9.9f), new Vector3(-4.5f, 0.8f, 10.5f), "crate_metal", 0.8f);
         b.Item("wing.jammer", lobby, new Vector3(-1.3f, 0f, 6.2f), ItemKind.Jammer);
         b.Item("wing.card.blue", lobby, new Vector3(-4.1f, 0f, 10.2f), ItemKind.Card, CardLevel.Blue);
@@ -91,6 +91,7 @@ public static partial class HalcyonRig
         b.Prop("wing.vault.crate", vault, new Vector3(-13.7f, 0f, 9.4f), new Vector3(-12.8f, 1f, 10.3f), "crate_metal");
         b.Item("wing.card.red", vault, new Vector3(-12.2f, 0f, 11.2f), ItemKind.Card, CardLevel.Red);
 
+        BuildWingGadgets(b, lobby, office, vault, closet);
         b.Pad("bay.devices", "move.hall", new Vector3(-3f, 0f, 4.1f), 180f);
         if (who != RigGuards.Wing)
         {
@@ -106,5 +107,85 @@ public static partial class HalcyonRig
             new GuardDef(GuardKind.Soldier, ["wing.post.office", "wing.post.lobby"], Carries: CardLevel.Blue));
         b.Guard("wing.guard.vault", vault, new Vector3(-13.2f, 0f, 6.6f), 180f,
             new GuardDef(GuardKind.Soldier, ["wing.post.vault"], Carries: CardLevel.Amber));
+    }
+
+    /// <summary>The ids of the laser corridor's six beams.</summary>
+    private static readonly string[] WingLasers = ["wing.laser.1", "wing.laser.2", "wing.laser.3", "wing.laser.4", "wing.laser.5", "wing.laser.6"];
+
+    /// <summary>
+    /// The wing's second half (R8): a generator room with fuel drums and a spot for a charge; a terminal in
+    /// the office, with spots for the copier and a bug; a spot for a tracker in the vault; and beyond the
+    /// vault a short laser corridor in three parts, with a safe at its end.
+    /// </summary>
+    private static void BuildWingGadgets(LevelBuilder b, string lobby, string office, string vault, string closet)
+    {
+        // The generator room, off the lobby. Everything electric in the wing hangs off this.
+        string plant = b.Box("wing.plant", -0.3f, 5.6f, 4.1f, 7.7f, 0f, 2.8f, Plant);
+        b.Doorway(lobby, plant, new Vector2(-0.45f, 6.6f), 1f, 2.1f, Frame, SlidingDoor);
+        b.Lamp("wing.plant.1", plant, new Vector3(1.6f, 2.65f, 6.6f), RedLamp, 5f);
+        b.Prop("wing.generator.body", plant, new Vector3(2.9f, 0f, 6.1f), new Vector3(4f, 1.3f, 7.1f), "console");
+        b.Device(new DeviceDef
+        {
+            Id = "wing.generator", Room = plant, Position = new Vector3(3.45f, 1.4f, 6.6f), Kind = DeviceKind.Generator, Needed = true,
+            Links = ["wing.camera", "wing.spot", "wing.terminal", .. WingLasers],
+        });
+        b.Device(new DeviceDef { Id = "wing.spot.charge", Room = plant, Position = new Vector3(2.86f, 0.8f, 6.6f), Kind = DeviceKind.PlantSpot, Plant = ItemKind.Charge, FuseSeconds = 6f });
+        b.Drum("wing.drum.1", plant, new Vector3(1.9f, 0f, 7.2f));
+        b.Drum("wing.drum.2", plant, new Vector3(0.9f, 0f, 7.2f));
+
+        // The kit, laid out in the drill hall where the bay starts.
+        b.Item("wing.kit.bug", "move.hall", new Vector3(-4.2f, 0f, 3.4f), ItemKind.Bug);
+        b.Item("wing.kit.tracker", "move.hall", new Vector3(-1.8f, 0f, 3.4f), ItemKind.Tracker);
+        b.Item("wing.kit.copier", "move.hall", new Vector3(-4.2f, 0f, 2.6f), ItemKind.Copier);
+        b.Item("wing.kit.charge", "move.hall", new Vector3(-1.8f, 0f, 2.6f), ItemKind.Charge);
+        b.Item("wing.code.safe", closet, new Vector3(0.6f, 0f, 9f), ItemKind.Code);
+
+        // The office terminal, on the desk, with a spot for the copier beside it and one for a bug under the desk lamp.
+        b.Device(new DeviceDef
+        {
+            Id = "wing.terminal", Room = office, Position = new Vector3(-7.8f, 1.1f, 7.14f), Kind = DeviceKind.Terminal, Links = WingLasers,
+            Menu =
+            [
+                new TerminalEntry("LOBBY CAMERA", TerminalAction.WatchCamera, Target: "wing.camera"),
+                new TerminalEntry("VAULT DOOR", TerminalAction.UnlockDoor, Door: new Vector2(-10.35f, 8.7f)),
+                new TerminalEntry("LASER GRID", TerminalAction.SwitchPower),
+                new TerminalEntry("ALARM", TerminalAction.StopAlarm),
+                new TerminalEntry("COPY FILES", TerminalAction.CopyFiles, Target: "wing.files", Seconds: 8f),
+            ],
+        });
+        b.Device(new DeviceDef { Id = "wing.spot.copier", Room = office, Position = new Vector3(-8.5f, 1f, 7.14f), Kind = DeviceKind.PlantSpot, Plant = ItemKind.Copier, Holds = "wing.files" });
+        b.Device(new DeviceDef { Id = "wing.spot.bug", Room = office, Position = new Vector3(-7.1f, 0.98f, 7.14f), Kind = DeviceKind.PlantSpot, Plant = ItemKind.Bug });
+        b.Device(new DeviceDef { Id = "wing.spot.tracker", Room = vault, Position = new Vector3(-12.76f, 0.7f, 9.85f), Kind = DeviceKind.PlantSpot, Plant = ItemKind.Tracker });
+
+        // The laser corridor, west of the vault. Beams cross it from wall to wall.
+        const float north = 5.65f, south = 8.55f;
+        string corridor = b.Box("wing.lasers", -22f, 5.6f, -14.3f, 8.6f, 0f, 3f, Plant,
+            r => r with { Ambient = new Vector3(0.07f, 0.07f, 0.09f), Fog = new FogDef(new Vector3(0.05f, 0.03f, 0.04f), 3f, 20f) });
+        b.Doorway(vault, corridor, new Vector2(-14.15f, 7.1f), 1.1f, 2.1f, Frame, SlidingDoor);
+        b.Lamp("wing.lasers.1", corridor, new Vector3(-21.2f, 2.85f, 7.1f), WarmLamp, 5f);
+
+        LaserDef Across(int n, float x, float height) => new()
+        {
+            Id = WingLasers[n - 1], Room = corridor, From = new Vector3(x, height, north), To = new Vector3(x, height, south),
+        };
+
+        // Part one: step over, duck under, step over. Nothing moves.
+        // The spacing (1.2 m) leaves room to stand up, or get down, between one beam and the next.
+        b.Laser(Across(1, -15.3f, 0.3f));
+        b.Laser(Across(2, -16.5f, 1.5f));
+        b.Laser(Across(3, -17.7f, 0.3f));
+
+        // Part two: one beam that rides up and down. Under it when it is high, or over it when it is low.
+        b.Laser(Across(4, -18.9f, 0.3f) with { Pattern = LaserPattern.Sweep, Travel = new Vector3(0f, 1.4f, 0f), PeriodSeconds = 5f });
+
+        // Part three: two that take turns, a stride apart, each flickering before it comes on.
+        b.Laser(Across(5, -20f, 1f) with { Pattern = LaserPattern.Switch, PeriodSeconds = 3.2f, OnShare = 0.5f });
+        b.Laser(Across(6, -21.2f, 1f) with { Pattern = LaserPattern.Switch, PeriodSeconds = 3.2f, OnShare = 0.5f, Phase = 0.5f });
+
+        b.Device(new DeviceDef
+        {
+            Id = "wing.safe", Room = corridor, Position = new Vector3(-21.97f, 1.2f, 7.1f), Kind = DeviceKind.Safe,
+            Combination = [8, 27, 15], Key = "wing.code.safe", Holds = "wing.ledger",
+        });
     }
 }

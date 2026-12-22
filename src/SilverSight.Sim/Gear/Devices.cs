@@ -42,6 +42,18 @@ public sealed class DeviceStatus
     /// <summary>True when its wire was cut by hand, which a breaker can't undo.</summary>
     public bool Cut { get; internal set; }
 
+    /// <summary>For a safe: how many of its numbers have been set. Kept if you get up and come back.</summary>
+    public int Stage { get; internal set; }
+
+    /// <summary>For a plant spot: true once its gadget is on it.</summary>
+    public bool Planted { get; internal set; }
+
+    /// <summary>For a planted charge: seconds to the bang. For a planted copier: seconds until it has finished.</summary>
+    public float Timer { get; internal set; }
+
+    /// <summary>For a planted copier: true when it has finished and waits to be collected.</summary>
+    public bool Ready { get; internal set; }
+
     internal float BeepIn;
     internal float QuietFor;
     internal int Door = -1;
@@ -127,6 +139,9 @@ public sealed partial class Devices
         _guards = guards;
         _itemTaken = new bool[level.Def.Items.Count];
         _cardDropped = new bool[guards.All.Count];
+        _laserOff = new bool[level.Def.Lasers.Count];
+        _laserDead = new bool[level.Def.Lasers.Count];
+        _laserRooms = [.. level.Def.Lasers.Select(laser => level.RoomIndex(laser.Room))];
         _status = new DeviceStatus[level.Def.Devices.Count];
         for (int i = 0; i < _status.Length; i++)
         {
@@ -200,8 +215,39 @@ public sealed partial class Devices
             case ItemKind.Jammer:
                 HasJammer = true;
                 break;
+            case ItemKind.Bug:
+                Bugs++;
+                break;
+            case ItemKind.Tracker:
+                Trackers++;
+                break;
+            case ItemKind.Charge:
+                Charges++;
+                break;
+            case ItemKind.Copier:
+                HasCopier = true;
+                break;
+            case ItemKind.Code when key is not null:
+                // A safe's combination on a slip of paper: kept with the keys, by its id.
+                _keys.Add(key);
+                break;
+            case ItemKind.Quest when key is not null && !_quest.Contains(key):
+                _quest.Add(key);
+                break;
         }
     }
+
+    /// <summary>Bugs, trackers and charges carried.</summary>
+    public int Bugs { get; private set; }
+
+    /// <inheritdoc cref="Bugs"/>
+    public int Trackers { get; private set; }
+
+    /// <inheritdoc cref="Bugs"/>
+    public int Charges { get; private set; }
+
+    /// <summary>Whether the data copier is carried (not planted somewhere).</summary>
+    public bool HasCopier { get; private set; }
 
     /// <summary>
     /// One step: pick up what the player walks over, find what Use would work, work it while Use is held,
@@ -214,6 +260,14 @@ public sealed partial class Devices
         PickUp(player.Feet, events, messages);
         DropCardsOfFallenGuards();
         Watch(player, stepSeconds, seconds, events);
+        WatchLasers(player, stepSeconds, seconds, events);
+        if (Mode != ScreenMode.None)
+        {
+            // At a terminal or a safe: that has the controls, and anyone who sees you at it knows what you are.
+            _guards.CaughtInSpotlight();
+            Prompt = UsePrompt.None;
+            return true;
+        }
 
         int target = player.Alive ? FindTarget(player) : -1;
         if (target != _target && _target >= 0 && _level.Def.Devices[_target].Kind != DeviceKind.CardReader)
@@ -245,6 +299,11 @@ public sealed partial class Devices
         // Held: the job goes on in real time.
         DeviceDef def = _level.Def.Devices[target];
         status.Progress = needed <= 0f ? 1f : MathF.Min(1f, status.Progress + stepSeconds / needed);
+        if (def.Kind is DeviceKind.PlantSpot or DeviceKind.Safe or DeviceKind.Terminal)
+        {
+            // Caught in the act: any guard who can see you at this has no doubt what you are.
+            _guards.CaughtInSpotlight();
+        }
         if (def.Kind == DeviceKind.CardReader && (int)Card < (int)def.Card)
         {
             // The decoder at work: it beeps, and a guard near enough hears it.
@@ -397,7 +456,13 @@ public sealed partial class Devices
         ItemKind.Card => $"{card.ToString().ToUpperInvariant()} KEYCARD",
         ItemKind.Key => "KEY",
         ItemKind.Decoder => "DECODER",
-        _ => "JAMMER",
+        ItemKind.Jammer => "JAMMER",
+        ItemKind.Bug => "BUG",
+        ItemKind.Tracker => "TRACKER",
+        ItemKind.Copier => "DATA COPIER",
+        ItemKind.Charge => "CHARGE",
+        ItemKind.Code => "COMBINATION",
+        _ => "ITEM",
     };
 
     /// <summary>The device Use would work: the nearest in reach and roughly ahead, in plain sight.</summary>
@@ -462,8 +527,22 @@ public sealed partial class Devices
             case DeviceKind.Microphone:
                 return status.Cut ? (string.Empty, 0f, false) : ("CUT WIRE", CutWireSeconds, true);
 
-            default:
+            case DeviceKind.BreakerBox:
                 return (status.State == DeviceState.Working ? "CUT POWER" : "RESTORE POWER", BreakerSeconds, true);
+
+            case DeviceKind.Terminal:
+                return status.State == DeviceState.Working ? ("USE TERMINAL", SitSeconds, true) : ("NO POWER", 0f, false);
+
+            case DeviceKind.Safe:
+                return status.Opened ? ("EMPTY", 0f, false)
+                    : def.Key is not null && _keys.Contains(def.Key) ? ("OPEN SAFE", KeySeconds, true)
+                    : ("CRACK SAFE", SitSeconds, true);
+
+            case DeviceKind.PlantSpot:
+                return WhatPlantingDoes(def, status);
+
+            default:
+                return (string.Empty, 0f, false);
         }
     }
 
@@ -509,6 +588,27 @@ public sealed partial class Devices
                 SwitchLinks(def, powered: status.State == DeviceState.Working);
                 messages.Add(status.State == DeviceState.Working ? "POWER ON" : "POWER OFF");
                 break;
+
+            case DeviceKind.Terminal:
+                SitDown(index, ScreenMode.Terminal);
+                break;
+
+            case DeviceKind.Safe:
+                if (def.Key is not null && _keys.Contains(def.Key))
+                {
+                    // The combination in hand: no listening needed.
+                    OpenSafe(index, events, messages);
+                }
+                else
+                {
+                    SitDown(index, ScreenMode.Safe);
+                }
+
+                break;
+
+            case DeviceKind.PlantSpot:
+                Plant(index, events, messages);
+                break;
         }
     }
 
@@ -516,10 +616,22 @@ public sealed partial class Devices
     /// A breaker box switches what it is linked to. Cutting the power leaves a dark camera or spotlight for a
     /// guard to wonder at; things that are broken, or whose wire was cut by hand, stay as they are.
     /// </summary>
-    private void SwitchLinks(DeviceDef breaker, bool powered)
+    /// <param name="breaker">The device doing the switching: a breaker box, a terminal or a dead generator.</param>
+    /// <param name="powered">On or off.</param>
+    /// <param name="forGood">True when the source of power is gone: nothing brings these back.</param>
+    private void SwitchLinks(DeviceDef breaker, bool powered, bool forGood = false)
     {
         foreach (string id in breaker.Links)
         {
+            for (int i = 0; i < _level.Def.Lasers.Count; i++)
+            {
+                if (_level.Def.Lasers[i].Id == id && !_laserDead[i])
+                {
+                    _laserOff[i] = !powered;
+                    _laserDead[i] = forGood;
+                }
+            }
+
             for (int i = 0; i < _status.Length; i++)
             {
                 DeviceStatus linked = _status[i];
@@ -529,7 +641,12 @@ public sealed partial class Devices
                 }
 
                 linked.State = powered ? DeviceState.Working : DeviceState.Off;
+                linked.Cut = forGood;
                 linked.Seen = 0f;
+                if (Active == i && !powered)
+                {
+                    LeaveScreen();
+                }
                 if (!powered)
                 {
                     _guards.AddTrace(_level.Def.Devices[i].Position, linked.Room, loud: false);
@@ -545,6 +662,7 @@ public sealed partial class Devices
                 }
 
                 _state.MovingLightOff[i] = !powered;
+                _lampShot |= forGood ? 1UL << i : 0UL;
                 if (!powered)
                 {
                     _guards.AddTrace(light.Def.Position, light.Room, loud: false);

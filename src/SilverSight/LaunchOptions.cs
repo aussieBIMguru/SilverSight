@@ -71,6 +71,9 @@ public sealed record LaunchOptions
     /// <summary>Draw the HUD from made-up state instead of the game's, to see every part of it at once.</summary>
     public bool HudDemo { get; init; }
 
+    /// <summary>With <see cref="HudDemo"/>: the panel to show over it (<c>--hud-demo terminal|safe|inventory</c>).</summary>
+    public SilverSight.Game.Hud.HudScreen HudDemoScreen { get; init; }
+
     /// <summary>When set, write every sound as a WAV file into this folder and exit without opening a window.</summary>
     public string? DumpSoundsPath { get; init; }
 
@@ -197,6 +200,12 @@ public sealed record LaunchOptions
 
                 case "--hud-demo":
                     options = options with { HudDemo = true };
+                    if (HasValue(args, i) && Enum.TryParse(args[i + 1], ignoreCase: true, out SilverSight.Game.Hud.HudScreen panel))
+                    {
+                        options = options with { HudDemoScreen = panel };
+                        i++;
+                    }
+
                     break;
 
                 case "--dump-sounds":

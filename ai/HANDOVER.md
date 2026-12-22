@@ -1,6 +1,6 @@
 # SilverSight: Handover
 
-*Updated 22 Dec 2026. This page is where things stand now. History is in `ai/rounds/`.*
+*Updated 23 Dec 2026. This page is where things stand now. History is in `ai/rounds/`.*
 
 ## Now
 
@@ -10,9 +10,10 @@
 - **[R6](rounds/R6_GUARDS_FIGHT.md) (guards that fight) is built and waiting to be played** (23 Dec 2026): `--bay ambush`, and `--bay guards` now has bullets and alarm waves. Its sheet starts with one question: did you want another go?
 - **A bot changed three of Gavin's numbers in R6** (D-100): a guard's round does 14, not 7; the after-hit window is 0.15 s, not 0.5; Covert Agent is softer. Seven of the nine cells of R6's fairness table are met; the other two are explained in the round file.
 - **[R7](rounds/R7_DEVICES_DOORS.md) (doors, keys, glass, cameras, microphones, spotlights) is built and waiting to be played** (23 Dec 2026): `--bay devices`.
-- **[R8](rounds/R8_DEVICES_GADGETS.md) is building, unattended. Then R9, then one combined sign-off** (Gavin, 22 Dec 2026, D-99). Don't stop between them to wait for a play-test. Resume from the progress log of whichever round is marked Building.
+- **[R8](rounds/R8_DEVICES_GADGETS.md) (terminals, the safe, planting, explosions, lasers) is built and waiting to be played** (23 Dec 2026): `--bay devices`, second half. Its sheet is in the round file.
+- **[R9](rounds/R9_ARSENAL.md) is building, unattended, then one combined sign-off for R5 to R9** (Gavin, 22 Dec 2026, D-99). Don't stop to wait for a play-test. Resume from R9's progress log.
 - [`KICKOFF.md`](KICKOFF.md) lists every round and how to start it. The story is in [`STORY.md`](STORY.md).
-- **State:** builds with 0 warnings, 638 tests pass (they take about 20 s now: 900 bot fights), smoke run green.
+- **State:** builds with 0 warnings, 728 tests pass (they take about 20 s: 900 bot fights), smoke run green.
 - **Tooling:** `git` isn't on PATH; use GitHub Desktop's copy (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`). Shaders build through the `dotnet-mgcb` local tool, restored by the build. Don't add `2>&1` to `dotnet` commands in PowerShell 5.1: it turns stderr lines into errors.
 
 ## Rounds
@@ -26,8 +27,9 @@
 | R5 Guards that notice and react | M4 | Built; **not yet played** |
 | R6 Guards that fight | M4 | Built; **not yet played** |
 | R7 Doors, keys and watching eyes | M5 | Built; **not yet played** |
-| R8 Terminals, safes, planting, explosions, lasers | M5 | Building |
-| R9 to R11 | M5 to M6 | Planned; see `KICKOFF.md` |
+| R8 Terminals, safes, planting, explosions, lasers | M5 | Built; **not yet played** |
+| R9 Knife, shotgun, grenades, pickups, gamepad | M5 | Building |
+| R10, R11 | M5 to M6 | Planned; see `KICKOFF.md` |
 
 ## Working
 
@@ -36,10 +38,10 @@
 - **Guns (sim):** the core four on one state machine: raise, fire, reload at the click, switch, holster, strike; spread; noise. A shot is a ray; the nearest of wall, prop, door or body part wins. Look slows with the zoom.
 - **Figures (sim):** every character's body: place, pose, hit zones, health, red marks, hats shot off. Posed targets play the clip named in the level; anything else is animated clip by clip.
 - **Guards (sim):** figures with a `GuardDef`. Routes through rooms and portals and round props; doors; solid to you and each other. A notice meter from the sight table (distance, light, crouch, cone); hearing through portals; bodies found. Post, patrol, habits, chat, curious, investigate, spotted, search, alarm, hands up, fetch a dropped gun. **Spotted and armed, he fights:** bursts by a hit table as real rays, three firing at once in turns, stand, kneel, sidestep, roll, advance. Officer, shaken men, prisoners who grab the gun, two alarm waves from the barracks, buttons that can be shot out. Three difficulties. You can die, lean, and restart on a key. Nine reactions and ten falls by where and from where he was hit. What they say is text with a wordless voice.
-- **Devices (sim):** locked, one-way and windowed doors; glass that sight passes and a bullet breaks; cards (blue, amber, red), keys, decoder, jammer; card readers, key locks, cameras, microphones, breaker boxes, spotlights; hold Use with one prompt; traces that guards may check; a check that nothing locks you out.
+- **Devices (sim):** locked, one-way and windowed doors; glass that sight passes and a bullet breaks; cards (blue, amber, red), keys, decoder, jammer; card readers, key locks, cameras, microphones, breaker boxes, spotlights; hold Use with one prompt; traces that guards may check; a check that nothing locks you out. **Terminals** with a menu (camera report, unlock, power, stop alarm, copy files); a **safe** cracked by ear; **bug, tracker, copier, charge** on marked spots; **explosions** stopped by walls, with fuel drums that chain and generators that take their circuit with them; **laser beams** that hold, sweep or switch; quest items and an inventory list (hold I).
 - **Drawing:** the level through its portals with baked and live light; figures; the gun and hands; bullet marks by surface; tracers; muzzle flash.
 - **HUD:** its own low-res picture every frame: ammo, crosshair when aiming, two dials (continuous sliced arcs) when hit, one message line, hit direction, scope.
-- **Sound:** 29 synthesised effects, placed by position and muffled through shut doors.
+- **Sound:** 39 synthesised effects, placed by position and muffled through shut doors.
 - **Textures:** 53 PNGs from `tools/SilverSight.TextureGen`; a file in `assets/textures/custom` wins.
 - **The rig:** block, pump room, drill hall, deck and helipad, lamp store, firing range, drill room. By day or night (`--night`, N). A secure wing south of the drill hall. Bays: `move`, `deck`, `light`, `range`, `hud`, `dummy`, `guards`, `ambush`, `devices`. The garrison of eleven (plus six in the barracks) is on the rig only in the `guards` bay; `ambush` has five on the deck (D-97).
 
@@ -57,6 +59,7 @@ Smoke runs send no key presses, so anything that needs input or time is proven b
 - **Guards, all of it in motion:** walking and running, every reaction and fall, a guard changing his mind, speech appearing, the alarm beacons, the N key. Seen as stills: the garrison about the rig by day and night, each reaction and fall frozen, the pacer mid-stride, a line of speech in the HUD demo, the F9 guard lines. **Heard by nobody:** voices, grunt, clatter, bell.
 - **A fight in motion:** bursts, the roll, the lean, dying and the restart key. Seen as three stills of the ambush. Guards' gunfire unheard. **Whether it is fun: unknown.**
 - **Devices in use:** holding E on anything, a camera sweeping and its lamp changing, glass breaking, a guard going to check a dead camera. Seen as stills: the wing's lobby and office, the prompt in the HUD demo.
+- **R8 in motion:** the safe's dial turning, beams sweeping and flickering, an explosion (flash, scorch, jolt, drums chaining), planted gadgets blinking. Seen as stills: the terminal, safe and inventory panels, the laser corridor, the generator room. **Heard by nobody:** explosion, safe tick, click and bolt, laser trip, plant. The frame cost of an explosion is not measured.
 - **The `guards` bay has not been played by hand.** Tests walk the garrison for ten minutes, wait unseen for three, and bring guards with a shot.
 - The debug keys when pressed; the free camera in flight; gamepad; the scene at 20 or 30 Hz in motion; F5 from Visual Studio.
 
@@ -64,7 +67,7 @@ Seen as stills: every bay; each gun in hand; the rifle aimed; the scope; a burst
 
 ## Tune by feel
 
-All first guesses. Guns and HUD: use the table in R4's play-test sheet. Guards: the table in R5's, and every number is in `Sim/Actors/GuardTuning.cs`. Night: `NightTuning` in `Sim/Levels/HalcyonRig.Night.cs`. Movement, light and look:
+All first guesses. Guns and HUD: use the table in R4's play-test sheet. Guards: the table in R5's, and every number is in `Sim/Actors/GuardTuning.cs`. Safe, planting, blasts and beams: the named constants at the top of `Sim/Gear/Devices.Screens.cs`, `.Plant.cs`, `.Lasers.cs` and `Sim/GameSim.Blast.cs` (D-105 to D-107). Night: `NightTuning` in `Sim/Levels/HalcyonRig.Night.cs`. Movement, light and look:
 
 | Setting | Where | Look for |
 |---|---|---|
@@ -114,8 +117,10 @@ src/SilverSight.Sim/      GameSim (the whole sim in one object)
                           Actors/Figures (+ .Animate), Guards (+ .Move, .React, .Sense, .Think, .Alert), GuardState,
                           GuardTuning, GuardLines
                           World/Routes (planner and path)
-                          Gear/Devices (+ .Watch: cameras, microphones, spotlights), LockCheck
-                          Levels/HalcyonRig (+ .Bays, .Light, .Range, .Night, .Guards)
+                          Gear/Devices (+ .Watch: cameras, microphones, spotlights; .Screens: terminal, safe,
+                          inventory; .Plant: gadgets, fuses, blasts on devices; .Lasers), LockCheck
+                          GameSim.Fight (shots, hurting the player), GameSim.Blast (explosions)
+                          Levels/HalcyonRig (+ .Bays, .Light, .Range, .Night, .Guards, .Wing)
 tools/SilverSight.TextureGen/  Canvas, Noise, Png, TileCheck, ContactSheet, TextureCatalog, *Painters, Program
 assets/textures/          generated/ (the tool's) and custom/ (Gavin's; wins)
 tests/SilverSight.Tests/  One file per class or topic; Support/WalkerBot; Levels/HalcyonRigTests walks the rig
@@ -136,14 +141,14 @@ After `dotnet run --project src/SilverSight --`:
 - `--bay <name>`: `move`, `deck`, `light`, `range`, `hud`, `dummy`, `guards` (also `store`, `pump`, `marks`, `target`, `door`).
 - `--difficulty agent|secret|covert`. `--night`. `--freeze-guards`. `--guards n`: put the garrison on the rig in any bay, keeping the first n guards (the dummies come first). `--clips a,b,c --clip-at 0.5`: hold the guards, in order, in one moment of a named clip.
 - `--weapon n`: start with gun 1 to 4 in hand. `--hold fire,aim`: buttons held through a smoke run.
-- `--hud-demo`: draw the HUD from made-up state. `--dump-sounds [folder]`: write WAV files and exit.
+- `--hud-demo [terminal|safe|inventory]`: draw the HUD, or one of its panels, from made-up state. `--dump-sounds [folder]`: write WAV files and exit.
 - `--view x,y,z,yaw,pitch`: free camera there. `--map`: room and portal lines. `--doors-open`.
 - `--break id,id`: break lamps first. `--flash`. `--time seconds`: run the sim on before the first frame.
 - `--4x3`: 320×240. `--smoke [file.png]`: 30 frames, save the low-res picture (HUD stamped on) and `<file>_window.png`, exit.
 
 ## Controls and debug keys
 
-- Mouse look, WASD, Shift walk, Left Ctrl crouch, Space jump, E use. Left mouse fire, right mouse aim (hold), R reload, wheel or 1 to 4 change gun, H holster, F or middle mouse strike, Q and E lean while aiming. Any key after dying starts the bay again.
+- Mouse look, WASD, Shift walk, Left Ctrl crouch, Space jump, E use. Left mouse fire, right mouse aim (hold), R reload, wheel or 1 to 4 change gun, H holster, F or middle mouse strike, Q and E lean while aiming. Hold I for what you carry. G sets off planted remote charges. At a terminal: W and S move, E or fire chooses, Space leaves. At a safe: the mouse turns the dial, Space leaves. Any key after dying starts the bay again.
 - F1 picture size · F2 scene rate · F3 filter · F4 fog · F5 dither · F6 wireframe · F7 hide overlay · F8 free camera · F9 room, portal and guard lines · F10 break the nearest lamp · F11 flash · F12 screenshot · N day or night. Esc quits.
 
 ## Commands

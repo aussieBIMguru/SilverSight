@@ -38,6 +38,9 @@ public enum CommandButtons
     Pause = 1 << 13,
     /// <summary>Strike with the gun in hand: a knock-out blow up close.</summary>
     Melee = 1 << 14,
+
+    /// <summary>Hold to see what you are carrying.</summary>
+    Inventory = 1 << 15,
 }
 
 /// <summary>

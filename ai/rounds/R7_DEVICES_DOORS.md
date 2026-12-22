@@ -54,7 +54,7 @@ Terminals, safes, planted items, charges, laser grid (R8).
 ## Done when
 
 - [x] Every phase is done (with the two exceptions noted in the table)
-- [x] 0 warnings, all tests pass (676)
+- [x] 0 warnings, all tests pass (680)
 - [x] Seen on screen, or listed in the handover as not seen or heard
 - [x] HANDOVER, KICKOFF, DECISIONS and BACKLOG are current
 - [x] The play-test sheet is in this file
@@ -83,7 +83,7 @@ Terminals, safes, planted items, charges, laser grid (R8).
 - **Pictures looked at:** the lobby's east wall with the closet door, its brass lock and the camera's green lamp; the office with its guard, the glass screen and the amber card behind it, the windowed door and the blast door; the HUD demo with "Decode lock" and its bar.
 - **Not seen:** anything being used, a camera sweeping or changing colour, glass breaking, a guard going to check a trace. **Not heard:** the four new sounds.
 - ENGINE 0.10 (§8 as built). D-102, D-103. Backlog and handover brought up to date.
-- 676 tests pass.
+- 680 tests pass (the four new sounds each get the standing per-sound checks).
 
 ## Feedback
 

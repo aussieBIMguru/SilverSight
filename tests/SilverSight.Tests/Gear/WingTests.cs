@@ -36,6 +36,48 @@ public sealed class WingTests
         }
     }
 
+    [Fact]
+    public void AChargeOnTheWingsGenerator_TakesOutEverythingElectric_AndTheDrumsGoToo()
+    {
+        GameSim sim = Wing();
+        DeviceDef spot = sim.Level.Def.Devices[Device(sim, "wing.spot.charge")];
+        Assert.Equal(ItemKind.Charge, spot.Plant);
+
+        sim.Explode(spot.Position, Devices.ChargeRadius, Devices.ChargeDamage);
+        GuardWorld.Run(sim, 1f);
+
+        Assert.Equal(DeviceState.Broken, sim.Devices.Status[Device(sim, "wing.generator")].State);
+        Assert.Equal(DeviceState.Off, sim.Devices.Status[Device(sim, "wing.camera")].State);
+        Assert.Equal(DeviceState.Off, sim.Devices.Status[Device(sim, "wing.terminal")].State);
+        Assert.All(Enumerable.Range(0, sim.Level.Def.Lasers.Count), beam => Assert.True(sim.Devices.LaserIsOff(beam)));
+        Assert.Equal(3, sim.Explosions);
+
+        // The generator is marked as needed: destroying it is a way through, with a price a mission can set.
+        Assert.Contains("DESTROYED: THAT WAS NEEDED", sim.Messages);
+    }
+
+    [Fact]
+    public void TheWingsKit_IsLaidOutByTheStart_AndEverySpotHasItsGadget()
+    {
+        GameSim sim = Wing();
+        LevelDef def = sim.Level.Def;
+
+        foreach (DeviceDef spot in def.Devices.Where(d => d.Kind == DeviceKind.PlantSpot))
+        {
+            Assert.Contains(def.Items, item => item.Kind == spot.Plant);
+        }
+
+        // The terminal can switch the whole laser grid, and the safe's combination can be found.
+        DeviceDef terminal = def.Devices[Device(sim, "wing.terminal")];
+        Assert.All(def.Lasers, laser => Assert.Contains(laser.Id, terminal.Links));
+        Assert.Equal(
+            [TerminalAction.WatchCamera, TerminalAction.UnlockDoor, TerminalAction.SwitchPower, TerminalAction.StopAlarm, TerminalAction.CopyFiles],
+            terminal.Menu.Select(entry => entry.Action));
+        DeviceDef safe = def.Devices[Device(sim, "wing.safe")];
+        Assert.Equal(3, safe.Combination.Length);
+        Assert.Contains(def.Items, item => item.Kind == ItemKind.Code && item.Id == safe.Key);
+    }
+
     [Theory]
     [InlineData("start")]
     [InlineData("bay.devices")]

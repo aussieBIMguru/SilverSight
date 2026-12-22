@@ -88,6 +88,24 @@ public static class Sounds
     /// <summary>A pane of glass, a camera or a lamp going: a sharp crack and a fall of pieces.</summary>
     public const string GlassBreak = "glass_break";
 
+    /// <summary>An explosion: a crack, a heavy low boom and a long rumbling tail.</summary>
+    public const string Explosion = "explosion";
+
+    /// <summary>A safe's dial passing a mark: a tiny dry tick.</summary>
+    public const string SafeTick = "safe_tick";
+
+    /// <summary>The dial coming onto the number sought: a lower, fuller click you learn to listen for.</summary>
+    public const string SafeClick = "safe_click";
+
+    /// <summary>One of a safe's numbers set: a bolt drawing back.</summary>
+    public const string SafeSet = "safe_set";
+
+    /// <summary>A laser beam touched: a rising electric whine, before the bell starts.</summary>
+    public const string LaserTrip = "laser_trip";
+
+    /// <summary>A gadget pressed onto its spot: a soft clamp and a click.</summary>
+    public const string Plant = "plant";
+
     /// <summary>
     /// A voice with no words in it: a run of short buzzes, each at its own pitch, like speech heard through a
     /// wall. Guards speak in text; this is only the sound of someone speaking (BRIEF §12).
@@ -376,6 +394,54 @@ public static class Sounds
             new SynthVoice { Wave = Waveform.Square, Frequency = 3600f, Sweep = 0.9f, Duty = 0.15f, Volume = 0.15f, Delay = 0.2f, Decay = 0.04f, Sustain = 0f, Hold = 0f, Release = 0.03f },
         ])
         { TailSeconds = 0.25f, TailAmount = 0.3f, Volume = 0.8f },
+
+        // An explosion: the crack, then a boom that starts low and falls lower, and a long rumble. Driven hard.
+        // A first guess, like every sound here until it has been heard.
+        new SfxPreset(Explosion,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 8000f, Volume = 1f, Attack = 0.0005f, Decay = 0.02f, Sustain = 0f, Hold = 0f, Release = 0f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 72f, Sweep = 0.45f, Volume = 1f, Attack = 0.001f, Decay = 0.3f, Sustain = 0.25f, Hold = 0.1f, Release = 0.4f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 900f, Volume = 1f, Attack = 0.002f, Decay = 0.35f, Sustain = 0.3f, Hold = 0.15f, Release = 0.6f, Lowpass = 380f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 2600f, Volume = 0.7f, Attack = 0.001f, Decay = 0.18f, Sustain = 0.15f, Hold = 0.05f, Release = 0.3f, Lowpass = 1400f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 500f, Volume = 0.5f, Delay = 0.3f, Attack = 0.05f, Decay = 0.3f, Sustain = 0.2f, Hold = 0.05f, Release = 0.4f, Lowpass = 220f },
+        ])
+        { TailSeconds = 0.6f, TailAmount = 0.6f, Volume = 2.6f },
+
+        new SfxPreset(SafeTick,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 6000f, Volume = 0.6f, Attack = 0.0005f, Decay = 0.012f, Sustain = 0f, Hold = 0f, Release = 0.004f, Lowpass = 4500f },
+        ])
+        { Volume = 0.35f },
+
+        // The number: the same tick with a body under it. The difference is the whole of the safe game.
+        new SfxPreset(SafeClick,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 5000f, Volume = 0.8f, Attack = 0.0005f, Decay = 0.012f, Sustain = 0f, Hold = 0f, Release = 0f, Lowpass = 3200f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 310f, Sweep = 0.8f, Volume = 0.8f, Attack = 0.001f, Decay = 0.04f, Sustain = 0f, Hold = 0f, Release = 0.02f },
+        ])
+        { Volume = 0.7f },
+
+        new SfxPreset(SafeSet,
+        [
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 140f, Sweep = 0.75f, Volume = 0.9f, Attack = 0.001f, Decay = 0.06f, Sustain = 0f, Hold = 0f, Release = 0.04f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 2400f, Volume = 0.6f, Attack = 0.0005f, Decay = 0.03f, Sustain = 0f, Hold = 0f, Release = 0.02f, Lowpass = 1500f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 3800f, Volume = 0.4f, Delay = 0.09f, Attack = 0.0005f, Decay = 0.015f, Sustain = 0f, Hold = 0f, Release = 0f, Lowpass = 2600f },
+        ])
+        { TailSeconds = 0.12f, TailAmount = 0.25f, Volume = 0.8f },
+
+        new SfxPreset(LaserTrip,
+        [
+            new SynthVoice { Wave = Waveform.Square, Frequency = 520f, Sweep = 2.4f, Duty = 0.3f, Volume = 0.6f, Attack = 0.002f, Decay = 0.05f, Sustain = 0.7f, Hold = 0.16f, Release = 0.06f, Lowpass = 5000f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 7000f, Volume = 0.3f, Attack = 0.001f, Decay = 0.05f, Sustain = 0f, Hold = 0f, Release = 0.03f },
+        ])
+        { Volume = 0.7f },
+
+        new SfxPreset(Plant,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1500f, Volume = 0.5f, Attack = 0.004f, Decay = 0.04f, Sustain = 0f, Hold = 0f, Release = 0.02f, Lowpass = 800f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 4200f, Volume = 0.5f, Delay = 0.08f, Attack = 0.0005f, Decay = 0.01f, Sustain = 0f, Hold = 0f, Release = 0f, Lowpass = 3000f },
+        ])
+        { Volume = 0.55f },
 
         new SfxPreset(BodyFall,
         [

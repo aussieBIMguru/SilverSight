@@ -90,6 +90,9 @@ public sealed partial class GameSim
     /// <summary>What can be picked up, used, jammed, switched or broken, and what the player carries of it.</summary>
     public Devices Devices { get; }
 
+    /// <summary>True while the player holds the button that shows what they carry.</summary>
+    public bool ShowInventory { get; private set; }
+
     /// <summary>The difficulty this sim runs at.</summary>
     public Difficulty Difficulty { get; }
 
@@ -175,6 +178,16 @@ public sealed partial class GameSim
         // Once the player is down nothing they press does anything; the world goes on without them.
         PlayerCommand input = PlayerDead ? PlayerCommand.Idle : command;
         DeadSeconds = PlayerDead ? DeadSeconds + stepSeconds : 0f;
+        ShowInventory = input.IsHeld(CommandButtons.Inventory);
+        StepBlasts(input, stepSeconds);
+
+        // At a terminal or a safe the controls go to it, and the body stands still.
+        if (Devices.Mode != ScreenMode.None)
+        {
+            Devices.StepScreen(input, stepSeconds, Events, Messages);
+            input = PlayerCommand.Idle;
+        }
+
         bool usePressed = input.IsHeld(CommandButtons.Use) && (_previousButtons & CommandButtons.Use) == 0;
         _previousButtons = input.Buttons;
 

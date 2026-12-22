@@ -2,6 +2,7 @@ using System.Numerics;
 using SilverSight.Sim.Actors;
 using SilverSight.Sim.Bodies;
 using SilverSight.Sim.Core;
+using SilverSight.Sim.Gear;
 using SilverSight.Sim.Input;
 using SilverSight.Sim.Player;
 using SilverSight.Sim.Weapons;
@@ -112,6 +113,14 @@ public sealed partial class GameSim
         Guards.BreakAlarmButtonNear(hit.Point, Events);
         Devices.OnBulletHit(hit.Point, Events);
 
+        // A bullet in a fuel drum sets it off.
+        if (hit.Kind == RayHitKind.Prop && Level.Props[hit.Index].Def.Explosive && !State.PropGone[hit.Index])
+        {
+            PropDef drum = Level.Props[hit.Index].Def;
+            State.PropGone[hit.Index] = true;
+            Explode(new Blast((drum.Min + drum.Max) / 2f, Level.Props[hit.Index].Room, DrumRadius, DrumDamage));
+        }
+
         // A pane of glass stops the first bullet and is gone: nothing to stop the next, or a body.
         if (hit.Kind == RayHitKind.Prop && Level.Props[hit.Index].Def.Glass)
         {
@@ -126,6 +135,9 @@ public sealed partial class GameSim
     {
         bool wasUp = !PlayerDead;
         Vitals.Hurt(damage, towardsHarm, Player.Position, Events);
+
+        // Any hit throws you out of a terminal or away from a safe.
+        Devices.LeaveScreen();
         Events.Add(new SimEvent(SimEventKind.BulletHit, -1, point, 0f, towardsHarm, (int)SurfaceKind.Flesh));
         if (wasUp && PlayerDead)
         {

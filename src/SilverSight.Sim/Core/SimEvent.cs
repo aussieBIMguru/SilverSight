@@ -101,6 +101,21 @@ public enum SimEventKind
     SpotlightBroken,
     /// <summary>The player tried something that needs what they haven't got: a locked door, a reader without its card.</summary>
     Refused,
+    /// <summary>A safe's dial passed a mark. Detail is 1 when it is the number being sought: a heavier click.</summary>
+    SafeTick,
+    /// <summary>One of a safe's numbers was set. Detail is how many are set now.</summary>
+    SafeNumberSet,
+    /// <summary>A gadget was planted. Subject is the device (the spot); Detail the kind of gadget.</summary>
+    GadgetPlanted,
+    /// <summary>Something blew up. Position is where; Amount its radius in metres.</summary>
+    Explosion,
+    /// <summary>The player touched a laser beam. Subject is the beam's index.</summary>
+    LaserTripped,
+    /// <summary>
+    /// Something a mission needs was destroyed. Subject is the device. Objectives arrive later; the event is
+    /// raised now so one that depended on it can fail at once.
+    /// </summary>
+    NeededThingDestroyed,
 }
 
 /// <summary>One event.</summary>

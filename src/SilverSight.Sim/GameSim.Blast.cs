@@ -1,0 +1,159 @@
+using System.Numerics;
+using SilverSight.Sim.Actors;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Gear;
+using SilverSight.Sim.Input;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim;
+
+// Explosions (R8): damage that falls away with distance and is stopped by walls, to you, to guards, to lamps,
+// glass, devices and generators; fuel drums that take their neighbours with them a moment later.
+public sealed partial class GameSim
+{
+    /// <summary>How far a fuel drum's blast reaches, and what it does at its centre.</summary>
+    public const float DrumRadius = 5f;
+
+    /// <inheritdoc cref="DrumRadius"/>
+    public const float DrumDamage = 170f;
+
+    /// <summary>Seconds between a blast reaching a fuel drum and the drum going up: a chain is heard as a chain.</summary>
+    public const float ChainSeconds = 0.18f;
+
+    /// <summary>How far an explosion is heard by guards, in metres.</summary>
+    public const float BlastNoiseMetres = 90f;
+
+    /// <summary>The share of a blast's radius within which lamps break.</summary>
+    private const float LampBlastShare = 0.8f;
+
+    private readonly List<(Blast Blast, float In)> _chain = new(8);
+    private CommandButtons _previousGadget;
+
+    /// <summary>Explosions so far. For tests, and for anything that counts them.</summary>
+    public int Explosions { get; private set; }
+
+    /// <summary>Sets off an explosion here and now.</summary>
+    public void Explode(Vector3 position, float radius, float damage)
+    {
+        int room = Level.FindRoom(position + Vector3.UnitY * 0.1f, Player.Room);
+        if (room >= 0)
+        {
+            Explode(new Blast(position, room, radius, damage));
+        }
+    }
+
+    /// <summary>One step of everything explosive: fuses and the detonator, new blasts, and drums waiting their turn.</summary>
+    private void StepBlasts(in PlayerCommand input, float stepSeconds)
+    {
+        bool detonate = input.IsHeld(CommandButtons.Gadget) && (_previousGadget & CommandButtons.Gadget) == 0;
+        _previousGadget = input.Buttons;
+        Devices.StepPlanted(stepSeconds, detonate, Events, Messages);
+        for (int i = 0; i < Devices.PendingBlasts.Count; i++)
+        {
+            Explode(Devices.PendingBlasts[i]);
+        }
+
+        Devices.PendingBlasts.Clear();
+        for (int i = _chain.Count - 1; i >= 0; i--)
+        {
+            (Blast blast, float wait) = _chain[i];
+            wait -= stepSeconds;
+            if (wait > 0f)
+            {
+                _chain[i] = (blast, wait);
+                continue;
+            }
+
+            _chain.RemoveAt(i);
+            Explode(blast);
+        }
+    }
+
+    /// <summary>
+    /// An explosion. Everything within its radius that it has a clear line to takes damage that falls away
+    /// to nothing at the edge: the player, guards, lamps, panes of glass, devices. Fuel drums in reach go up
+    /// a moment later. Every guard for a long way hears it.
+    /// </summary>
+    private void Explode(in Blast blast)
+    {
+        Explosions++;
+        Events.Add(new SimEvent(SimEventKind.Explosion, -1, blast.Position, blast.Radius));
+        Flash(blast.Position + Vector3.UnitY * 0.5f, blast.Radius * 2f);
+        Guards.OnNoise(blast.Position, blast.Room, BlastNoiseMetres, gunshot: true);
+        Devices.OnNoise(blast.Position, blast.Room, BlastNoiseMetres);
+
+        Vector3 chest = Player.Position + Vector3.UnitY * (Player.Height * 0.6f);
+        if (!PlayerDead && Felt(blast, chest, out float share))
+        {
+            Vector3 towards = blast.Position - chest;
+            HurtPlayer(blast.Damage * share, towards.LengthSquared() > 1e-6f ? Vector3.Normalize(towards) : Vector3.UnitY, chest);
+        }
+
+        for (int i = 0; i < Figures.States.Count; i++)
+        {
+            FigureState figure = Figures.States[i];
+            if (!figure.IsDown && Felt(blast, figure.Position + Vector3.UnitY, out float felt))
+            {
+                bool died = Figures.Hurt(i, blast.Damage * felt, Seconds, Events);
+                Guards.OnBlast(i, blast.Position, died, Events);
+            }
+        }
+
+        for (int i = 0; i < Level.Lamps.Count; i++)
+        {
+            Vector3 at = Level.Lamps[i].Def.Position;
+            if (State.LampLit[i] && Vector3.Distance(at, blast.Position) < blast.Radius * LampBlastShare && Felt(blast, at - Vector3.UnitY * 0.15f, out _))
+            {
+                BreakLamp(i);
+            }
+        }
+
+        for (int i = 0; i < Level.Props.Count; i++)
+        {
+            PropDef prop = Level.Props[i].Def;
+            Vector3 middle = (prop.Min + prop.Max) / 2f;
+            if (State.PropGone[i] || !(prop.Glass || prop.Explosive) || Vector3.Distance(middle, blast.Position) > blast.Radius)
+            {
+                continue;
+            }
+
+            State.PropGone[i] = true;
+            if (prop.Glass)
+            {
+                Events.Add(new SimEvent(SimEventKind.GlassBroken, i, middle));
+            }
+            else
+            {
+                _chain.Add((new Blast(middle, Level.Props[i].Room, DrumRadius, DrumDamage), ChainSeconds));
+            }
+        }
+
+        Devices.OnBlast(blast.Position, blast.Radius, Events, Messages);
+    }
+
+    /// <summary>
+    /// Whether a blast reaches a point, and how much of it: all of it at the centre, none at the radius, and
+    /// nothing at all through a wall, a shut door or a prop.
+    /// </summary>
+    private bool Felt(in Blast blast, Vector3 point, out float share)
+    {
+        share = 0f;
+        Vector3 to = point - blast.Position;
+        float distance = to.Length();
+        if (distance >= blast.Radius)
+        {
+            return false;
+        }
+
+        share = 1f - distance / blast.Radius;
+        if (distance < 0.4f)
+        {
+            return true;
+        }
+
+        // From a little way out of whatever the charge is stuck to, towards the point.
+        Vector3 direction = to / distance;
+        Vector3 from = blast.Position + direction * 0.2f;
+        return !Level.RayCast(State, from, direction, distance - 0.3f, Level.FindRoom(from, blast.Room), out _);
+    }
+}

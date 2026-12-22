@@ -234,7 +234,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         _hudCanvas.Begin();
         if (_options.HudDemo)
         {
-            _hudRenderer.Draw(_hudCanvas, HudState.Demo);
+            _hudRenderer.Draw(_hudCanvas, HudState.DemoOf(_options.HudDemoScreen));
         }
         else if (!_toggles.FlyCamera)
         {

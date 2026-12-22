@@ -43,6 +43,15 @@ None yet.
   - Nobody reacts to a door opening by itself, to a missing colleague, or to their own gun lying on the floor in front of them when someone else dropped it.
   - A man on one knee from a leg wound can't turn to face you.
   - Posed targets (the range) still use the old plain fall, not the new ones.
+- Devices and gadgets, left rough in R8:
+  - Explosions have a flash, a scorch (the concrete bullet mark drawn large and dark), a jolt and a sound, but no smoke, no fireball and no flying pieces. A destroyed drum or generator just vanishes or goes dark. The frame cost of a blast hasn't been measured.
+  - "Watch a camera" at a terminal is one line of text, not a picture (D-104).
+  - The terminal, safe, spots, generator and drums are plain boxes; a fuel drum is a square red box. Paint a drum texture and a safe door.
+  - Planted charges can't be found or disarmed by guards (ENGINE §8 wants that on Covert Agent). A charge doesn't open a safe.
+  - Bugs and trackers may be planted in sight (you're caught if seen); ENGINE's table says they must be out of sight of everyone.
+  - Guards don't react to lasers going dark or to a terminal left switched off; only cameras, spotlights and breakers leave traces.
+  - The inventory is a list while I is held; nothing can be selected or used from it. The wrist computer (M7) replaces it.
+  - `NeededThingDestroyed` is raised and shown, but nothing fails yet: objectives arrive in M7.
 - Recoil is only drawn (D-76). If the guns feel tame, give the sim a small real kick that the player has to pull down.
 - Guns in view are plain boxes. If they read as too crude next to the reshaped guards, give them the same treatment: tapered, cut corners, more parts. Reload is a dip out of view with no magazine seen.
 - No shell cases, no smoke, no sparks at a bullet strike, no flash on a figure's own gun. Tracers are single lines.

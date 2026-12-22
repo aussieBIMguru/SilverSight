@@ -24,6 +24,8 @@ public sealed class GearView : IDisposable
     private readonly Texture2D _panel;
     private readonly Texture2D _glass;
     private readonly List<(int Prop, Mesh Mesh)> _panes = [];
+    private readonly List<int> _drums = [];
+    private readonly int[] _laserRooms;
     private readonly int[] _deviceRooms;
     private readonly int[] _itemRooms;
 
@@ -41,7 +43,13 @@ public sealed class GearView : IDisposable
             {
                 _panes.Add((i, new MeshBuilder().AddBox(prop.Min.ToXna(), prop.Max.ToXna(), Color.White, 1f).Upload(device)));
             }
+            else if (prop.Explosive)
+            {
+                _drums.Add(i);
+            }
         }
+
+        _laserRooms = [.. level.Def.Lasers.Select(l => level.RoomIndex(l.Room))];
 
         _deviceRooms = [.. level.Def.Devices.Select(d => level.RoomIndex(d.Room))];
         _itemRooms = [.. level.Def.Items.Select(i => level.RoomIndex(i.Room))];
@@ -121,10 +129,84 @@ public sealed class GearView : IDisposable
                     triangles += Box(device, world, _plain, def.Position, new Vector3(0.08f, 0.08f, 0.08f), 0f, alive ? light * 0.5f : Dead);
                     break;
 
+                case DeviceKind.Terminal:
+                    // A box of a monitor with a screen that glows green while it has power.
+                    triangles += Box(device, world, _panel, def.Position, new Vector3(0.5f, 0.4f, 0.4f), 0f, light * 0.7f);
+                    triangles += Box(device, world, _plain, def.Position, new Vector3(0.4f, 0.3f, 0.44f), 0f,
+                        alive ? new Vector3(0.25f, 1.5f, 0.5f) * (gear.Active == i ? 1.4f : 1f) : Dead);
+                    break;
+
+                case DeviceKind.Safe:
+                {
+                    // A steel door with a dial that really turns, and three lamps: one for each number set.
+                    triangles += Box(device, world, _plain, def.Position, new Vector3(0.6f, 0.7f, 0.6f), 0f, status.Opened ? light * 0.25f : light * 0.8f);
+                    float turn = gear.Active == i ? gear.Dial / Devices.DialMarks * MathHelper.TwoPi : 0f;
+                    Matrix dial = Matrix.CreateScale(0.2f, 0.03f, 0.7f) * Matrix.CreateRotationZ(turn) * Matrix.CreateTranslation(def.Position.ToXna());
+                    triangles += Draw(device, world, _plain, dial, new Vector3(1.3f, 1.25f, 1.1f) * light);
+                    triangles += Draw(device, world, _plain, Matrix.CreateScale(0.7f, 0.03f, 0.2f) * Matrix.CreateRotationX(turn) * Matrix.CreateTranslation(def.Position.ToXna()),
+                        new Vector3(1.3f, 1.25f, 1.1f) * light);
+                    for (int n = 0; n < def.Combination.Length; n++)
+                    {
+                        Vector3 lamp = status.Opened || n < status.Stage ? new Vector3(0.3f, 1.8f, 0.4f) : Dead;
+                        triangles += Box(device, world, _plain, def.Position + new N.Vector3(0f, 0.44f, (n - 1) * 0.12f), new Vector3(0.66f, 0.05f, 0.05f), 0f, lamp);
+                        triangles += Box(device, world, _plain, def.Position + new N.Vector3((n - 1) * 0.12f, 0.44f, 0f), new Vector3(0.05f, 0.05f, 0.66f), 0f, lamp);
+                    }
+
+                    break;
+                }
+
+                case DeviceKind.PlantSpot:
+                {
+                    // An outline of a mark while empty, blinking slowly so it can be found; the gadget itself once planted.
+                    Vector3 colour = PlantColour(def.Plant);
+                    if (status.State == DeviceState.Broken)
+                    {
+                        break;
+                    }
+
+                    if (!status.Planted)
+                    {
+                        float blink = 0.35f + 0.25f * MathF.Sin((float)simSeconds * 4f);
+                        triangles += Box(device, world, _plain, def.Position, new Vector3(0.14f, 0.14f, 0.14f), 0f, colour * blink);
+                    }
+                    else
+                    {
+                        bool flash = def.Plant == ItemKind.Charge ? simSeconds % 0.4 < 0.2 : status.Ready || simSeconds % 1.2 < 0.6;
+                        triangles += Box(device, world, _plain, def.Position, new Vector3(0.2f, 0.16f, 0.2f), 0f, light * 0.5f);
+                        triangles += Box(device, world, _plain, def.Position + N.Vector3.UnitY * 0.1f, new Vector3(0.06f), 0f, flash ? colour * 1.6f : Dead);
+                    }
+
+                    break;
+                }
+
+                case DeviceKind.Generator:
+                    // Its housing is a prop; this is the lamp on top that says whether it runs.
+                    triangles += Box(device, world, _plain, def.Position, new Vector3(0.12f, 0.12f, 0.12f), 0f,
+                        status.State == DeviceState.Broken ? Dead : new Vector3(0.3f, 1.7f, 0.4f));
+                    break;
+
                 default:
                     triangles += Box(device, world, _panel, def.Position, new Vector3(0.34f, 0.46f, 0.34f), 0f, alive ? light : light * 0.35f);
                     break;
             }
+        }
+
+        // Fuel drums: red, with a pale band, until they go up.
+        foreach (int prop in _drums)
+        {
+            int room = level.Props[prop].Room;
+            if (state.PropGone[prop] || !inView.IsVisible(room))
+            {
+                continue;
+            }
+
+            PropDef drum = level.Props[prop].Def;
+            N.Vector3 middle = (drum.Min + drum.Max) / 2f;
+            N.Vector3 size = drum.Max - drum.Min;
+            world.SetFog(level.Rooms[room].Def.Fog.ToFog());
+            Vector3 light = LightSampler.At(level, state, middle, N.Vector3.Zero, room).ToXna() + new Vector3(0.1f);
+            triangles += Box(device, world, _plain, middle, size.ToXna(), 0f, new Vector3(1.5f, 0.28f, 0.2f) * light);
+            triangles += Box(device, world, _plain, middle + N.Vector3.UnitY * size.Y * 0.2f, new Vector3(size.X + 0.03f, 0.1f, size.Z + 0.03f), 0f, new Vector3(1.5f, 1.4f, 1.1f) * light);
         }
 
         // Things to pick up: lifted a hand's breadth off the floor and turning slowly, so they catch the eye.
@@ -163,6 +245,28 @@ public sealed class GearView : IDisposable
             }
         }
 
+        // Laser beams: a bright core in a wider glow, both added on. One about to come on flickers, thin.
+        for (int i = 0; i < level.Def.Lasers.Count; i++)
+        {
+            if (_laserRooms[i] < 0 || !inView.IsVisible(_laserRooms[i]) || gear.LaserIsOff(i))
+            {
+                continue;
+            }
+
+            world.SetFog(level.Rooms[_laserRooms[i]].Def.Fog.ToFog());
+
+            LaserBeam beam = Devices.BeamAt(level.Def.Lasers[i], simSeconds);
+            if (beam.On)
+            {
+                triangles += Beam(device, world, beam, LaserCoreMetres, LaserCore);
+                triangles += Beam(device, world, beam, LaserGlowMetres, LaserGlow);
+            }
+            else if (beam.Warning && simSeconds % 0.12 < 0.06)
+            {
+                triangles += Beam(device, world, beam, LaserCoreMetres, LaserGlow);
+            }
+        }
+
         device.BlendState = blend;
         device.DepthStencilState = depth;
         world.SetTint(Vector3.One);
@@ -186,9 +290,48 @@ public sealed class GearView : IDisposable
             ItemKind.Card => (new Vector3(0.2f, 0.02f, 0.13f), ColourOf(card)),
             ItemKind.Key => (new Vector3(0.16f, 0.02f, 0.06f), new Vector3(1.6f, 1.3f, 0.4f)),
             ItemKind.Decoder => (new Vector3(0.14f, 0.07f, 0.22f), new Vector3(0.5f, 1.5f, 0.6f)),
+            ItemKind.Bug or ItemKind.Tracker => (new Vector3(0.08f, 0.04f, 0.08f), PlantColour(kind)),
+            ItemKind.Copier => (new Vector3(0.18f, 0.05f, 0.12f), PlantColour(kind)),
+            ItemKind.Charge => (new Vector3(0.2f, 0.1f, 0.14f), PlantColour(kind)),
+            ItemKind.Code => (new Vector3(0.14f, 0.01f, 0.1f), new Vector3(1.6f, 1.6f, 1.4f)),
             _ => (new Vector3(0.12f, 0.12f, 0.18f), new Vector3(0.5f, 0.7f, 1.6f)),
         };
         return Box(device, world, _plain, position + N.Vector3.UnitY * 0.12f, size, spin, tint);
+    }
+
+    /// <summary>How thick a laser beam's bright core and its glow are drawn, in metres.</summary>
+    public const float LaserCoreMetres = 0.025f;
+
+    /// <inheritdoc cref="LaserCoreMetres"/>
+    public const float LaserGlowMetres = 0.09f;
+
+    private static readonly Vector3 LaserCore = new(2.4f, 0.5f, 0.4f);
+    private static readonly Vector3 LaserGlow = new(0.5f, 0.04f, 0.03f);
+
+    /// <summary>The colour that stands for a gadget, on its mark and on the gadget itself.</summary>
+    public static Vector3 PlantColour(ItemKind kind) => kind switch
+    {
+        ItemKind.Bug => new Vector3(0.4f, 1.5f, 0.5f),
+        ItemKind.Tracker => new Vector3(0.4f, 0.8f, 1.7f),
+        ItemKind.Copier => new Vector3(1.6f, 1.5f, 0.5f),
+        ItemKind.Charge => new Vector3(1.8f, 0.3f, 0.2f),
+        _ => new Vector3(1f),
+    };
+
+    /// <summary>A box stretched from one end of a beam to the other.</summary>
+    private int Beam(GraphicsDevice device, WorldEffect world, in LaserBeam beam, float thickness, Vector3 tint)
+    {
+        Vector3 from = beam.From.ToXna(), to = beam.To.ToXna();
+        Vector3 along = to - from;
+        float length = along.Length();
+        if (length < 0.01f)
+        {
+            return 0;
+        }
+
+        along /= length;
+        Vector3 up = MathF.Abs(along.Y) > 0.95f ? Vector3.Right : Vector3.Up;
+        return Draw(device, world, _plain, Matrix.CreateScale(thickness, thickness, length) * Matrix.CreateWorld((from + to) / 2f, along, up), tint);
     }
 
     private int Box(GraphicsDevice device, WorldEffect world, Texture2D texture, N.Vector3 at, Vector3 size, float yaw, Vector3 tint) =>

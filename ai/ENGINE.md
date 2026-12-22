@@ -317,6 +317,14 @@ Every device has a **state**, an optional **need** (a key item or gadget), a **u
 - **`LockCheck`** is the validator's first rule: from a pad with empty pockets, every room and item must be reachable without the decoder.
 - **Drawing** (`Game/Rendering/GearView`): boxes in telling colours, drawn each frame; glass added over the scene after the solid world, writing no depth.
 
+### As built (R8): terminals, safes, planting, explosions, lasers
+
+- **Screens** (`Devices.Screens`, D-104, D-105): `Devices.Mode` says a terminal or a safe has the controls. `GameSim` then gives raw input to `StepScreen` and an idle command to the body. The HUD draws the panel from `HudState` (`HudRenderer.Screens`); the sim knows nothing of how it looks.
+- **Planting** (`Devices.Plant`): a `PlantSpot` device names the one gadget it takes. Fuses and the copier run in `StepPlanted`; the Gadget button is the detonator for charges with no fuse. Differs from the table above: a bug or tracker may be planted in sight, and being seen gives you away (D-108); disarming on Covert Agent is not built.
+- **Explosions** (`GameSim.Blast`, D-106): devices queue a `Blast`; the sim deals with it, since only the sim knows everything a blast can reach. One rule for charges, drums and (R9) grenades. A destroyed generator switches its links off for good; `Needed` devices raise `NeededThingDestroyed`.
+- **Lasers** (`Devices.Lasers`, D-107): `BeamAt(def, seconds)` is pure, so the sim, the drawing, the tests and a bot agree on where a beam is. `Touches` is the one rule for stepping over and ducking under.
+- **Inventory**: `Devices.ListInventory` fills a list the HUD shows while the Inventory button is held. Quest items are ids in `Devices.Quest`.
+
 ## 9. How each system is proven
 
 Every system gets three kinds of proof before the next one starts:

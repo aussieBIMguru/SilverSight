@@ -188,6 +188,26 @@ public sealed class SoundDirector : IDisposable
                 case SimEventKind.DeviceBroken or SimEventKind.GlassBroken or SimEventKind.SpotlightBroken:
                     Placed(sim, Sounds.GlassBreak, simEvent.Position, ImpactMetres);
                     break;
+
+                case SimEventKind.Explosion:
+                    Placed(sim, Sounds.Explosion, simEvent.Position, ExplosionMetres);
+                    break;
+
+                case SimEventKind.SafeTick:
+                    _player.Play(simEvent.Detail == 1 ? Sounds.SafeClick : Sounds.SafeTick);
+                    break;
+
+                case SimEventKind.SafeNumberSet:
+                    _player.Play(Sounds.SafeSet);
+                    break;
+
+                case SimEventKind.LaserTripped:
+                    _player.Play(Sounds.LaserTrip);
+                    break;
+
+                case SimEventKind.GadgetPlanted:
+                    _player.Play(Sounds.Plant);
+                    break;
             }
         }
 
@@ -198,6 +218,9 @@ public sealed class SoundDirector : IDisposable
             Placed(sim, voice, line.Position, line.Shout ? ShoutMetres : TalkMetres);
         }
     }
+
+    /// <summary>How far an explosion is heard, in metres.</summary>
+    public const float ExplosionMetres = 120f;
 
     /// <summary>How far a guard's gunfire is heard, in metres.</summary>
     public const float GuardGunMetres = 70f;

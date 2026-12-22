@@ -76,19 +76,38 @@ public sealed class EffectsView : IDisposable
         _marks[(int)kind].AddQuad(a, b, c, d, light);
     }
 
+    /// <summary>How wide the scorch an explosion leaves is, as a share of its radius.</summary>
+    public const float ScorchShare = 0.22f;
+
+    /// <summary>
+    /// Leaves a scorch on the floor under an explosion, if there is floor within a couple of metres: the
+    /// concrete mark drawn large and dark. A first go; a texture of its own would be better.
+    /// </summary>
+    public void AddScorch(Level level, LevelState state, N.Vector3 position, float radius)
+    {
+        int room = level.FindRoom(position + N.Vector3.UnitY * 0.1f);
+        if (room < 0 || !level.RayCast(state, position + N.Vector3.UnitY * 0.1f, -N.Vector3.UnitY, 2.5f, room, out RayHit hit))
+        {
+            return;
+        }
+
+        (Vector3 a, Vector3 b, Vector3 c, Vector3 d) = MarkCorners(hit.Point.ToXna(), hit.Normal.ToXna(), radius * ScorchShare);
+        _marks[(int)SurfaceKind.Concrete].AddQuad(a, b, c, d, new Color(26, 22, 20));
+    }
+
     /// <summary>
     /// The four corners of a mark: a square flat on the surface, lifted a little off it, and turned by an
     /// amount that depends on where it is, so no two look the same.
     /// </summary>
-    public static (Vector3 A, Vector3 B, Vector3 C, Vector3 D) MarkCorners(Vector3 position, Vector3 normal)
+    public static (Vector3 A, Vector3 B, Vector3 C, Vector3 D) MarkCorners(Vector3 position, Vector3 normal, float halfSize = MarkHalfSize)
     {
         Vector3 reference = MathF.Abs(normal.Y) > 0.9f ? Vector3.UnitX : Vector3.UnitY;
         Vector3 across = Vector3.Normalize(Vector3.Cross(reference, normal));
         Vector3 upward = Vector3.Cross(normal, across);
 
         float turn = (position.X * 12.9898f + position.Y * 78.233f + position.Z * 37.719f) % MathHelper.TwoPi;
-        Vector3 right = (across * MathF.Cos(turn) + upward * MathF.Sin(turn)) * MarkHalfSize;
-        Vector3 top = (upward * MathF.Cos(turn) - across * MathF.Sin(turn)) * MarkHalfSize;
+        Vector3 right = (across * MathF.Cos(turn) + upward * MathF.Sin(turn)) * halfSize;
+        Vector3 top = (upward * MathF.Cos(turn) - across * MathF.Sin(turn)) * halfSize;
         Vector3 centre = position + normal * MarkLift;
         return (centre - right + top, centre - right - top, centre + right - top, centre + right + top);
     }

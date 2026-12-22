@@ -10,7 +10,7 @@ namespace SilverSight.Game.Hud;
 /// when hit, one message line, and a red flash on the edge a hit came from. The arrangement follows the
 /// classics; the drawing and colours are our own.
 /// </summary>
-public sealed class HudRenderer
+public sealed partial class HudRenderer
 {
     /// <summary>Segments in each dial.</summary>
     public const int DialSegments = 10;
@@ -59,6 +59,12 @@ public sealed class HudRenderer
         {
             // Under everything else the HUD draws, so the dials and the message stay readable.
             canvas.Rect(0, 0, canvas.Width, canvas.Height, new Color(20, 0, 0) * state.DeathFade);
+        }
+
+        if (state.Screen != HudScreen.None)
+        {
+            // Under the hit flash and the dials: being shot at a terminal must still read.
+            DrawScreen(canvas, state);
         }
 
         if (state.HitFlash > 0f)

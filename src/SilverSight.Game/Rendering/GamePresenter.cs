@@ -85,6 +85,12 @@ public sealed class GamePresenter : IDisposable
                     _lights.AddFlash(sim.Level, sim.State, simEvent.Position, simEvent.Amount);
                     break;
 
+                case SimEventKind.Explosion:
+                    // The sim asks for the flash itself; the scorch and the jolt to the view are ours.
+                    _effects.AddScorch(sim.Level, sim.State, simEvent.Position, simEvent.Amount);
+                    _shake = MathF.Max(_shake, ShakeFor(N.Vector3.Distance(simEvent.Position, sim.Player.Eye), simEvent.Amount));
+                    break;
+
                 case SimEventKind.GuardFired:
                     // A guard's shot: a flash at his muzzle and a streak along the way it went.
                     _lights.AddFlash(sim.Level, sim.State, simEvent.Position, GuardFlashRadius);
@@ -149,7 +155,24 @@ public sealed class GamePresenter : IDisposable
         _lights.Update(frameSeconds);
         _effects.Update(frameSeconds);
         _weapon.Update(sim, frameSeconds, _turnRate);
+        _shake = MathF.Max(0f, _shake - frameSeconds / ShakeSeconds);
+        _shakeClock += frameSeconds;
     }
+
+    /// <summary>How long an explosion's jolt to the view lasts at its strongest, and how far it tips the view.</summary>
+    public const float ShakeSeconds = 0.6f;
+
+    /// <inheritdoc cref="ShakeSeconds"/>
+    public const float ShakeRadians = 0.035f;
+
+    private float _shake;
+    private float _shakeClock;
+
+    /// <summary>
+    /// How hard an explosion jolts the view, 0 to 1: full within its radius, fading to nothing at four times that.
+    /// </summary>
+    public static float ShakeFor(float distance, float radius) =>
+        radius <= 0f ? 0f : Math.Clamp((radius * 4f - distance) / (radius * 3f), 0f, 1f);
 
     /// <summary>
     /// The player's camera for this redraw, and where the crosshair is. Look that hasn't reached the sim yet
@@ -171,10 +194,14 @@ public sealed class GamePresenter : IDisposable
         // Leaning moves the eye out sideways. Dying drops it towards the floor and tips it back.
         float fallen = MathF.Min(1f, sim.DeadSeconds / DeathFallSeconds);
         fallen = fallen * fallen * (3f - 2f * fallen);
+
+        // An explosion's jolt: two quick wobbles that die away.
+        float jolt = _shake * _shake * ShakeRadians;
         return camera with
         {
             Eye = camera.Eye + sim.LeanOffset - N.Vector3.UnitY * (DeathDropMetres * fallen),
-            Pitch = camera.Pitch + _weapon.CameraKickRadians + DeathTipRadians * fallen,
+            Yaw = camera.Yaw + jolt * MathF.Sin(_shakeClock * 47f),
+            Pitch = camera.Pitch + _weapon.CameraKickRadians + DeathTipRadians * fallen + jolt * MathF.Sin(_shakeClock * 61f),
         };
     }
 
