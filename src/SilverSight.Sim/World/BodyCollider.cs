@@ -24,6 +24,7 @@ public sealed class BodyCollider
     private readonly List<(Vector2 A, Vector2 B)> _walls = [];
     private readonly List<int> _props = [];
     private readonly List<int> _rooms = [];
+    private readonly List<float> _standing = [];
     private readonly List<int> _portalsNear = [];
 
     /// <summary>Rooms the body's circle reached at the last <see cref="Gather"/>, its own room first.</summary>
@@ -51,10 +52,18 @@ public sealed class BodyCollider
             return;
         }
 
+        // For each room reached, the height the body's feet would be at once it was in it: its own height in
+        // its own room, and one step up at a time beyond. Judging every opening from where the feet are now
+        // made the second step of a flight a wall to anyone still on the floor, and where a tread is no
+        // deeper than the body's radius that wall stood in the way of the first (the drill hall's steps
+        // could only be jumped: Gavin, 23 Dec 2026).
         _rooms.Add(room);
+        _standing.Clear();
+        _standing.Add(feetY);
         for (int visited = 0; visited < _rooms.Count; visited++)
         {
             Room current = level.Rooms[_rooms[visited]];
+            float standing = _standing[visited];
             foreach (RoomEdge edge in current.Edges)
             {
                 if (DistanceToSegment(plan, edge.A, edge.B) > reach)
@@ -78,7 +87,7 @@ public sealed class BodyCollider
                         _portalsNear.Add(portal.Index);
                     }
 
-                    if (!CanPass(level, state, portal, current.Index, plan, feetY, shape))
+                    if (!CanPass(level, state, portal, current.Index, plan, standing, shape))
                     {
                         continue;
                     }
@@ -90,6 +99,8 @@ public sealed class BodyCollider
                     if (!_rooms.Contains(other) && DistanceToSegment(plan, portal.A, portal.B) <= reach)
                     {
                         _rooms.Add(other);
+                        float floorBeyond = MathF.Max(portal.Sill, level.Rooms[other].FloorAt(ClosestOnSegment(plan, portal.A, portal.B)));
+                        _standing.Add(MathF.Max(standing, floorBeyond));
                     }
                 }
 

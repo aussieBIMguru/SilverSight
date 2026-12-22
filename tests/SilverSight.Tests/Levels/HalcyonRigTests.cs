@@ -234,6 +234,25 @@ public sealed class HalcyonRigTests
         Assert.Equal(1f, sim.Player.Position.Y, 3);
     }
 
+    [Theory]
+    [InlineData(-11f, CommandButtons.None)]
+    [InlineData(-11f, CommandButtons.Walk)]
+    [InlineData(-11.8f, CommandButtons.None)]
+    [InlineData(-10.2f, CommandButtons.Walk)]
+    public void ABot_CanClimbTheDrillHallSteps_WithoutJumping(float x, CommandButtons held)
+    {
+        // Play-test, 23 Dec 2026: "we cant get up those stairs in the backroom currrently, have to jump".
+        // The other walk of this bay only ever came down them.
+        GameSim sim = GameSim.AtPad(EmptyRig(), "bay.move");
+        WalkerBot bot = new(sim);
+
+        Go(bot, x, -0.5f, "move.hall");
+        Go(bot, x, -5f, "move.landing", held);
+
+        Assert.Equal(1.5f, sim.Player.Position.Y, 3);
+        Assert.DoesNotContain(sim.Events, e => e.Kind == SimEventKind.Jumped);
+    }
+
     [Fact]
     public void ABot_CanCrossTheDeck_ClimbToTheHelipad_DropOff_AndClimbTheCargo()
     {

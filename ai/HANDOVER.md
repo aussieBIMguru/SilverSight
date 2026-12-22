@@ -18,7 +18,8 @@
 - **His to rule on (D-116):** the fairness bots now win 54% (average, Secret Agent) and 96% (near-perfect, Covert Agent), both over what R6 asked. Nothing was re-tuned.
 - **Next: Gavin plays the ambush and the guards bay, and tries the fixes.** R10 starts after that.
 - [`KICKOFF.md`](KICKOFF.md) lists every round and how to start it. The story is in [`STORY.md`](STORY.md).
-- **State:** builds with 0 warnings, 788 tests pass (they take about 20 s: 900 bot fights), smoke run green. All committed on `develop`, nothing pushed.
+- **Stairs fixed:** the drill hall's steps could only be jumped; a flight whose risers are over half the step height is now climbable (`BodyCollider.Gather` judges each step from the one before).
+- **State:** builds with 0 warnings, 792 tests pass (they take about 20 s: 900 bot fights), smoke run green. All committed on `develop`, nothing pushed.
 - **Tooling:** `git` isn't on PATH; use GitHub Desktop's copy (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`). Shaders build through the `dotnet-mgcb` local tool, restored by the build. Don't add `2>&1` to `dotnet` commands in PowerShell 5.1: it turns stderr lines into errors.
 
 ## Rounds
