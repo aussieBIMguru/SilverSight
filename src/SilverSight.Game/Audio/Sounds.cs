@@ -52,8 +52,11 @@ public static class Sounds
     /// <summary>A gun swung as a club.</summary>
     public const string MeleeSwing = "melee_swing";
 
-    /// <summary>A strike landing: a dull, heavy knock.</summary>
+    /// <summary>A strike landing on a wall or a prop: a dull knock.</summary>
     public const string MeleeThud = "melee_thud";
+
+    /// <summary>A strike landing on a person: the knock-out's whack.</summary>
+    public const string MeleeWhack = "melee_whack";
 
     /// <summary>Every preset.</summary>
     public static IReadOnlyList<SfxPreset> All { get; } =
@@ -67,11 +70,15 @@ public static class Sounds
         new SfxPreset(GunShot("wren9"),
         [
             new SynthVoice { Wave = Waveform.Noise, Frequency = 9000f, Volume = 1f, Attack = 0.0005f, Decay = 0.006f, Sustain = 0f, Hold = 0f, Release = 0f },
-            new SynthVoice { Wave = Waveform.Noise, Frequency = 4600f, Volume = 1f, Decay = 0.05f, Sustain = 0.15f, Hold = 0.01f, Release = 0.06f, Lowpass = 2600f },
-            new SynthVoice { Wave = Waveform.Sine, Frequency = 98f, Sweep = 0.6f, Volume = 1f, Decay = 0.08f, Sustain = 0.1f, Hold = 0f, Release = 0.05f },
-            new SynthVoice { Wave = Waveform.Noise, Frequency = 700f, Volume = 0.8f, Attack = 0.001f, Decay = 0.08f, Sustain = 0.1f, Hold = 0f, Release = 0.06f, Lowpass = 320f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 4600f, Volume = 1f, Decay = 0.06f, Sustain = 0.2f, Hold = 0.015f, Release = 0.07f, Lowpass = 2600f },
+
+            // A mid-range bark, added after Gavin found the pistol "a bit weak": the part of a shot that
+            // reads as loud on small speakers, where the low thump barely registers.
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1700f, Volume = 1f, Attack = 0.001f, Decay = 0.06f, Sustain = 0.15f, Hold = 0.01f, Release = 0.06f, Lowpass = 1000f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 98f, Sweep = 0.6f, Volume = 1f, Decay = 0.09f, Sustain = 0.1f, Hold = 0f, Release = 0.06f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 700f, Volume = 0.9f, Attack = 0.001f, Decay = 0.09f, Sustain = 0.1f, Hold = 0f, Release = 0.07f, Lowpass = 320f },
         ])
-        { TailSeconds = 0.5f, TailAmount = 0.5f, Volume = 1.6f },
+        { TailSeconds = 0.55f, TailAmount = 0.55f, Volume = 2.2f },
 
         // Halden S: a soft, dry thup with the slide's clack after it. No tail: that is the point of it.
         new SfxPreset(GunShot("halden_s"),
@@ -222,6 +229,18 @@ public static class Sounds
         ])
         { Volume = 0.5f },
 
+        // The knock-out: a meaty whack with some volume to it (Gavin, after hearing the first, duller one).
+        // A sharp slap on top, a thick mid-range smack, a low thump under it, and a little room so it has size.
+        new SfxPreset(MeleeWhack,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 6500f, Volume = 1f, Attack = 0.0005f, Decay = 0.014f, Sustain = 0f, Hold = 0f, Release = 0f, Lowpass = 3800f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1900f, Volume = 1f, Attack = 0.001f, Decay = 0.05f, Sustain = 0.15f, Hold = 0.01f, Release = 0.05f, Lowpass = 1100f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 800f, Volume = 1f, Attack = 0.001f, Decay = 0.07f, Sustain = 0.1f, Hold = 0f, Release = 0.05f, Lowpass = 420f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 88f, Sweep = 0.7f, Volume = 1f, Decay = 0.08f, Sustain = 0.1f, Hold = 0f, Release = 0.05f },
+        ])
+        { TailSeconds = 0.14f, TailAmount = 0.3f, Volume = 2.2f },
+
+        // A strike on a wall or a crate: a blunt knock.
         new SfxPreset(MeleeThud,
         [
             new SynthVoice { Wave = Waveform.Sine, Frequency = 105f, Sweep = 0.7f, Volume = 1f, Decay = 0.06f, Sustain = 0f, Hold = 0f, Release = 0.03f },

@@ -7,7 +7,8 @@
 - **KICKOFF Stage C is finished**: R4 (weapons and HUD) is built. **Stopped there on purpose: no guards.** Nothing is in progress.
 - **R4 was play-tested by Gavin on 22 Dec 2026.** Guns "felt great". Three things came back and are done (R4, under Feedback): the scope felt locked to a grid (look is now slowed by the zoom); the guns sounded "too pew pew" (recipes rebuilt); and he asked for a melee strike that knocks out, on every gun (built). **He hasn't yet tried any of the three fixes**, nor the reshaped guards from R3.
 - **Next:** a second look at those, through `ai/workflows/PLAYTEST.md`. Then R5 is milestone M4 (enemies), which is where holding a guard up comes in (D-81). KICKOFF has no stage for it; follow `ROUND_START.md`. `ai/KICKOFF.md` can be deleted once R4 is closed.
-- **State:** builds with 0 warnings, 481 tests pass, smoke run green.
+- **Second listen, same day:** guns "sound ok"; the unsilenced pistol was a bit weak (made louder, with a mid-range layer) and the knock-out wanted a meatier whack with volume (it has its own sound now). Neither heard back yet.
+- **State:** builds with 0 warnings, 484 tests pass, smoke run green.
 - **Tooling:** `git` isn't on PATH; use GitHub Desktop's copy (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`). Shaders build through the `dotnet-mgcb` local tool, restored by the build. Don't add `2>&1` to `dotnet` commands in PowerShell 5.1: it turns stderr lines into errors.
 
 ## Rounds
@@ -27,7 +28,7 @@
 - **Figures (sim):** posed characters with hit zones on their parts. Zone damage, red marks, hats shot off, a "down" pose at 0 health or when knocked out by a strike. Not guards: no reactions, movement or senses.
 - **Drawing:** the level through its portals with baked and live light; figures; the gun and hands; bullet marks by surface; tracers; muzzle flash.
 - **HUD:** its own low-res picture every frame: ammo, crosshair when aiming, two dials (continuous sliced arcs) when hit, one message line, hit direction, scope.
-- **Sound:** 22 synthesised effects, placed by position and muffled through shut doors.
+- **Sound:** 23 synthesised effects, placed by position and muffled through shut doors.
 - **Textures:** 53 PNGs from `tools/SilverSight.TextureGen`; a file in `assets/textures/custom` wins.
 - **The rig:** block, pump room, drill hall, deck and helipad, lamp store, firing range. Bays: `move`, `deck`, `light`, `range`, `hud`.
 
@@ -39,7 +40,7 @@ Copy the PNG from `assets/textures/generated` to `assets/textures/custom` with t
 
 Smoke runs send no key presses, so anything that needs input or time is proven by tests and by stills set up from the command line.
 
-- **Sound: Claude has heard nothing.** Gavin has heard the first set (guns "too pew pew") but not the rebuilt one. Tests measure length, level, brightness, low end, and that no gun has a falling tone. `--dump-sounds` writes WAV files.
+- **Sound: Claude has heard nothing.** Gavin has heard the rebuilt guns and passed them as "ok"; he has not yet heard the louder pistol or the knock-out's new whack. Tests measure length, level, brightness, low end, and that no gun has a falling tone. `--dump-sounds` writes WAV files.
 - Firing by hand; the reload dip; the strike's swing; sway and bob; a tracer; the dials sweeping in; the crosshair following the mouse; the scope gliding after its fix.
 - Walking, jumping, climbing; doors moving; the searchlight sweeping; the walk clip; a hat in flight (one still caught it in the air).
 - The debug keys when pressed; the free camera in flight; gamepad; the scene at 20 or 30 Hz in motion; F5 from Visual Studio.

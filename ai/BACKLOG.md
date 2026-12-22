@@ -10,7 +10,7 @@ None yet.
 
 - Doors with vision panels, and glass in the game (Gavin, 22 Dec 2026). Needs glass that blends, breaks and lets a bullet through (BRIEF §6: glass and thin doors only), then a door kind with a window in it. Not done in R4: glass is still an opaque panel that takes a cracked mark.
 - Holding a guard up and knocking him out as the default, pacifist way (Gavin, 22 Dec 2026; D-81, BRIEF §8). The strike and the knocked-out state exist. For M4: surrender when aimed at; a blow knocks out only the unaware or surrendered and merely hurts a fighting guard; a found unconscious guard raises the alarm; the results screen counts knock-outs apart from kills and marks a no-kill run. Also: a strike with nothing in hand (holstered), and a proper fall when struck.
-- Gun sounds, second pass done on "too pew pew" (D-83), still unheard by Claude. If they still lack weight, try a different body (two detuned low tones, or a shaped noise burst) rather than more bass.
+- Gun sounds: Gavin has passed the rebuilt set as "ok" (D-83). Third pass made the Wren 9 louder and gave the knock-out its own whack; neither has been heard back yet. If anything still lacks weight, try a different body (two detuned low tones, or a shaped noise burst) rather than more drive.
 - "Rooms generally bright-ish" (Gavin, 22 Dec 2026; he put it down to a daytime level). A dusk or night setting for the rig would show lamps, spill and the searchlight far better. Try it as a second sky and ambient set, switchable.
 - Characters could go further if they still read as blocky after R4: a neck, shaped shoulders, a chin, more faces, helmets.
 

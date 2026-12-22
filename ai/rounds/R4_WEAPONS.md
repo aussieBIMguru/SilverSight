@@ -135,6 +135,16 @@ Guards and their reactions, pickups dropped by guards, knife, shotgun, grenades,
 
 481 tests pass.
 
+**22 Dec 2026, Gavin's second listen.** "ok guns sound ok, pistol a bit weak when unsilenced. ideally the knockout is a meatier thwack/wack noise, got some volume to it"
+
+| # | Gavin said | Kind | What happened |
+|---|---|---|---|
+| 1 | "guns sound ok" | None | The rebuilt rifle, sniper and silenced pistol are kept as they are (D-83 stands). |
+| 2 | "pistol a bit weak when unsilenced" | Tuning | Wren 9: overall drive 1.6 → 2.2; a new mid-range layer (noise filtered at 1,000 Hz), which is what reads as loud on small speakers; body, thump and boom each a little longer (decay 0.05/0.08/0.08 s → 0.06/0.09/0.09); tail 0.5 s at 0.5 → 0.55 s at 0.55. A test now holds it to at least 90% of the rifle's loudness over the first tenth of a second, and well over twice the silenced pistol's. |
+| 3 | "ideally the knockout is a meatier thwack/wack noise, got some volume to it" | Tuning | A new sound, `melee_whack`, for a strike that lands on a person: a sharp slap, a thick mid-range smack, a low thump and a short room tail, driven hard (2.2) and played at full volume. The old dull knock stays for a strike on a wall or crate, at 70%. A test holds the whack to at least 1.5 times the wall knock and the bullet-in-body sound, more than half of it below about 900 Hz, and at least three-quarters as loud as the pistol. |
+
+23 sounds now. **Still unheard by Claude.** 484 tests pass.
+
 ## Play-test sheet
 
 ### Opening each bay

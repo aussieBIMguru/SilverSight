@@ -138,6 +138,40 @@ public sealed class SoundTests
     }
 
     [Fact]
+    public void TheUnsilencedPistol_IsNotWeakBesideTheRifle()
+    {
+        // Play-test, R4: "pistol a bit weak when unsilenced". Loudness over the shot's first tenth of a second.
+        int tenth = Synth.DefaultSampleRate / 10;
+        double wren = Level(Render(Sounds.GunShot("wren9")).AsSpan(0, tenth));
+        double rifle = Level(Render(Sounds.GunShot("kolt_varga_74")).AsSpan(0, tenth));
+        // The silenced shot is over in less than a tenth of a second; pad it with silence to compare like with like.
+        short[] silencedShot = new short[tenth];
+        short[] halden = Render(Sounds.GunShot("halden_s"));
+        halden.AsSpan(0, Math.Min(tenth, halden.Length)).CopyTo(silencedShot);
+        double silenced = Level(silencedShot);
+
+        Assert.True(wren >= rifle * 0.9, $"pistol {wren:0.000} against rifle {rifle:0.000}");
+        Assert.True(wren > silenced * 2.5, $"pistol {wren:0.000} against silenced {silenced:0.000}");
+    }
+
+    [Fact]
+    public void TheKnockOut_IsAMeatyWhack_LouderThanAKnockOnAWall_OrABulletInABody()
+    {
+        // Play-test, R4: "ideally the knockout is a meatier thwack/wack noise, got some volume to it".
+        short[] whack = Render(Sounds.MeleeWhack), thud = Render(Sounds.MeleeThud), bullet = Render(Sounds.Impact(SurfaceKind.Flesh));
+        int span = Synth.DefaultSampleRate * 8 / 100;
+
+        double whackLevel = Level(whack.AsSpan(0, span));
+        Assert.True(whackLevel > Level(thud.AsSpan(0, Math.Min(span, thud.Length))) * 1.5);
+        Assert.True(whackLevel > Level(bullet.AsSpan(0, Math.Min(span, bullet.Length))) * 1.5);
+
+        // Meaty: plenty of mid and low, not a click. Loud: about as loud as the pistol.
+        double lowAndMid = Level(Synth.Muffle(whack[..span], cutoffHz: 900f)) / whackLevel;
+        Assert.True(lowAndMid > 0.5, $"only {lowAndMid:0.00} of it is below about 900 Hz");
+        Assert.True(whackLevel > Level(Render(Sounds.GunShot("wren9")).AsSpan(0, span)) * 0.75);
+    }
+
+    [Fact]
     public void Impacts_SoundDifferentBySurface()
     {
         double metal = Brightness(Render(Sounds.Impact(SurfaceKind.Metal)));

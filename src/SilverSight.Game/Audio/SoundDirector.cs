@@ -109,7 +109,16 @@ public sealed class SoundDirector : IDisposable
                     break;
 
                 case SimEventKind.MeleeHit:
-                    _player.Play(Sounds.MeleeThud);
+                    // On a person, the whack at full volume; on a wall or a crate, a quieter knock.
+                    if (simEvent.Subject >= 0)
+                    {
+                        _player.Play(Sounds.MeleeWhack);
+                    }
+                    else
+                    {
+                        _player.Play(Sounds.MeleeThud, 0.7f);
+                    }
+
                     break;
 
                 case SimEventKind.PlayerHurt:
