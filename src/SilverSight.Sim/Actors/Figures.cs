@@ -289,8 +289,13 @@ public sealed partial class Figures
     /// <param name="worldPoint">Where it struck, in the world.</param>
     /// <param name="seconds">Sim time.</param>
     /// <param name="events">Where to report a lost hat or a figure going down.</param>
+    /// <param name="headKills">
+    /// Whether this round kills outright if it lands on the head: true for any single bullet, at any range
+    /// and from any gun; false for one pellet of a shotgun's nine, which does four times its damage instead.
+    /// </param>
     public FigureHit ApplyHit(
-        int figure, in BodyHit hit, float damage, Vector3 shotDirection, Vector3 worldPoint, double seconds, List<SimEvent>? events)
+        int figure, in BodyHit hit, float damage, Vector3 shotDirection, Vector3 worldPoint, double seconds, List<SimEvent>? events,
+        bool headKills = true)
     {
         FigureState state = _states[figure];
         HitZone zone = HitZones.ZoneOf(hit.Part);
@@ -318,9 +323,10 @@ public sealed partial class Figures
         bool wasUp = !state.IsDown;
         float dealt = damage * HitZones.DamageScale(zone);
 
-        // A head shot that would kill an ordinary guard kills any guard, however tough the difficulty has
-        // made him (CAMPAIGN: "a head shot still kills").
-        if (zone == HitZone.Head && dealt >= FullHealth)
+        // A bullet in the head kills: any gun, any range, however tough the difficulty has made him
+        // (Gavin, play-test of R9; CAMPAIGN: "a head shot still kills"). A single shotgun pellet does so only
+        // if four times its damage would kill an ordinary guard.
+        if (zone == HitZone.Head && damage > 0f && (headKills || dealt >= FullHealth))
         {
             dealt = MathF.Max(dealt, state.Health);
         }

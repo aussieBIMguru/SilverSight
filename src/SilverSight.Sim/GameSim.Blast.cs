@@ -86,7 +86,7 @@ public sealed partial class GameSim
         if (!PlayerDead && Felt(blast, chest, out float share))
         {
             Vector3 towards = blast.Position - chest;
-            HurtPlayer(blast.Damage * share, towards.LengthSquared() > 1e-6f ? Vector3.Normalize(towards) : Vector3.UnitY, chest);
+            HurtPlayer(blast.Damage * share * Difficulty.BlastToYou, towards.LengthSquared() > 1e-6f ? Vector3.Normalize(towards) : Vector3.UnitY, chest);
         }
 
         for (int i = 0; i < Figures.States.Count; i++)

@@ -209,7 +209,7 @@ public sealed class GearView : IDisposable
             triangles += Box(device, world, _plain, middle + N.Vector3.UnitY * size.Y * 0.2f, new Vector3(size.X + 0.03f, 0.1f, size.Z + 0.03f), 0f, new Vector3(1.5f, 1.4f, 1.1f) * light);
         }
 
-        // Things to pick up: lifted a hand's breadth off the floor and turning slowly, so they catch the eye.
+        // Things to pick up: floating at knee height, turning slowly and bobbing, so they catch the eye.
         float spin = (float)(simSeconds * 1.5);
         for (int i = 0; i < level.Def.Items.Count; i++)
         {
@@ -331,19 +331,31 @@ public sealed class GearView : IDisposable
 
     private int Item(GraphicsDevice device, WorldEffect world, ItemKind kind, CardLevel card, N.Vector3 position, float spin)
     {
+        // Stood on edge and drawn well over life size: lying flat, a card was a two-centimetre sliver that
+        // could not be found at this resolution (Gavin, play-test of R7).
         (Vector3 size, Vector3 tint) = kind switch
         {
-            ItemKind.Card => (new Vector3(0.2f, 0.02f, 0.13f), ColourOf(card)),
-            ItemKind.Key => (new Vector3(0.16f, 0.02f, 0.06f), new Vector3(1.6f, 1.3f, 0.4f)),
-            ItemKind.Decoder => (new Vector3(0.14f, 0.07f, 0.22f), new Vector3(0.5f, 1.5f, 0.6f)),
-            ItemKind.Bug or ItemKind.Tracker => (new Vector3(0.08f, 0.04f, 0.08f), PlantColour(kind)),
-            ItemKind.Copier => (new Vector3(0.18f, 0.05f, 0.12f), PlantColour(kind)),
-            ItemKind.Charge => (new Vector3(0.2f, 0.1f, 0.14f), PlantColour(kind)),
-            ItemKind.Code => (new Vector3(0.14f, 0.01f, 0.1f), new Vector3(1.6f, 1.6f, 1.4f)),
-            _ => (new Vector3(0.12f, 0.12f, 0.18f), new Vector3(0.5f, 0.7f, 1.6f)),
+            ItemKind.Card => (new Vector3(0.3f, 0.19f, 0.03f), ColourOf(card)),
+            ItemKind.Key => (new Vector3(0.26f, 0.1f, 0.03f), new Vector3(1.6f, 1.3f, 0.4f)),
+            ItemKind.Decoder => (new Vector3(0.16f, 0.24f, 0.08f), new Vector3(0.5f, 1.5f, 0.6f)),
+            ItemKind.Bug or ItemKind.Tracker => (new Vector3(0.13f, 0.13f, 0.06f), PlantColour(kind)),
+            ItemKind.Copier => (new Vector3(0.22f, 0.14f, 0.06f), PlantColour(kind)),
+            ItemKind.Charge => (new Vector3(0.22f, 0.16f, 0.12f), PlantColour(kind)),
+            ItemKind.Code => (new Vector3(0.18f, 0.24f, 0.02f), new Vector3(1.6f, 1.6f, 1.4f)),
+            _ => (new Vector3(0.14f, 0.2f, 0.14f), new Vector3(0.5f, 0.7f, 1.6f)),
         };
-        return Box(device, world, _plain, position + N.Vector3.UnitY * 0.12f, size, spin, tint);
+        float bob = MathF.Sin(spin * PickupBobRate) * PickupBobMetres;
+        return Box(device, world, _plain, position + N.Vector3.UnitY * (PickupLiftMetres + bob), size, spin, tint);
     }
+
+    /// <summary>How high off the floor the middle of something to pick up floats, in metres. A first guess.</summary>
+    public const float PickupLiftMetres = 0.4f;
+
+    /// <summary>How far it rides up and down, in metres, and how fast against its turning.</summary>
+    public const float PickupBobMetres = 0.05f;
+
+    /// <inheritdoc cref="PickupBobMetres"/>
+    public const float PickupBobRate = 1.3f;
 
     /// <summary>How thick a laser beam's bright core and its glow are drawn, in metres.</summary>
     public const float LaserCoreMetres = 0.025f;

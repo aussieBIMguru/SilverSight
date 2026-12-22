@@ -100,6 +100,51 @@ public sealed class DoorsTests
         Assert.Equal(DoorPhase.Closed, sim.Doors.Phase(0));
     }
 
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void ALockedOrOneWayDoor_ThatSomeoneElseOpened_ShutsInYourFace_HoweverHardYouPush(bool locked, bool oneWay)
+    {
+        // Play-test, R7: "if i push up against it i seem to be able to open it from behind". A guard had
+        // been through; as the door closed, a body touching it counted as standing in it, and it opened again.
+        Level level = TestLevels.TwoRooms(Door with { Locked = locked, OneWay = oneWay });
+        Portal portal = level.Portals[level.Doors[0]];
+        bool handleIsWest = level.Rooms[portal.RoomA].Edges[portal.EdgeA].InwardNormal.X < 0f;
+
+        // Stand on the side with no way to open it: either side if locked, the blind side if one-way.
+        bool west = locked || !handleIsWest;
+        GameSim sim = new(level, new Vector3(west ? -1f : 1.3f, 0f, 3f), west ? East : -East);
+
+        // Someone with the means opens it (as a guard does). It opens, holds, and is most of the way shut.
+        sim.Doors.Use(0, sim.Events);
+        Run(sim, PlayerCommand.Idle, 0.5f + 2f + 0.4f);
+        Assert.Equal(DoorPhase.Closing, sim.Doors.Phase(0));
+
+        // Push against it, and try the handle too.
+        sim.Step(Use, Step);
+        Run(sim, Forward, 1.5f);
+        Run(sim, new PlayerCommand(new Vector2(0f, 1f), 0f, 0f, CommandButtons.Use), 0.5f);
+
+        Assert.Equal(DoorPhase.Closed, sim.Doors.Phase(0));
+
+        // The door stands in the middle of the wall, at x = 0.15. You are still on your own side of it.
+        Assert.True(west ? sim.Player.Position.X < 0.15f : sim.Player.Position.X > 0.15f, $"the player is at x = {sim.Player.Position.X:0.00}");
+    }
+
+    [Fact]
+    public void ALockedDoor_StillWillNotShutOnSomeoneStandingRightInIt()
+    {
+        GameSim sim = new(TestLevels.TwoRooms(Door with { Locked = true }), new Vector3(-1f, 0f, 3f), East);
+        sim.Doors.Use(0, sim.Events);
+        Run(sim, PlayerCommand.Idle, 0.6f);
+
+        Run(sim, new PlayerCommand(new Vector2(0f, 1f), 0f, 0f, CommandButtons.Walk), 0.5f);
+        Run(sim, PlayerCommand.Idle, 4f);
+
+        Assert.InRange(sim.Player.Position.X, -0.2f, 0.5f);
+        Assert.Equal(DoorPhase.Open, sim.Doors.Phase(0));
+    }
+
     [Fact]
     public void Door_WithNoHoldTime_StaysOpenUntilUsedAgain()
     {

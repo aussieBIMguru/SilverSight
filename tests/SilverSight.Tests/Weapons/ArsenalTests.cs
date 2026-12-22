@@ -223,6 +223,50 @@ public sealed class ArsenalTests
     }
 
     [Fact]
+    public void AGrenadeHeldTooLong_KillsEvenOnTheEasiestSetting_InAFullVest()
+    {
+        GameSim sim = new(Hall(_ => { }), new Vector3(20f, 0f, 5f), MathF.PI / 2f, loadout: Arsenal.Everything, difficulty: Difficulty.Agent);
+        sim.Vitals.AddArmour(100f);
+        sim.Step(PlayerCommand.Idle with { SelectWeapon = Grenade }, Step);
+        Run(sim, 1.2f);
+
+        Run(sim, Arsenal.Grenade.FuseSeconds + 0.2f, Fire);
+
+        Assert.Equal(1, sim.Explosions);
+        Assert.True(sim.PlayerDead);
+    }
+
+    [Theory]
+    [InlineData("agent", 45f, 55f)]
+    [InlineData("secret", 20f, 30f)]
+    [InlineData("covert", 0f, 0f)]
+    public void AGrenadeAtYourFeet_CostsHalfYourHealth_ThreeQuarters_OrAllOfIt_ByDifficulty(string difficulty, float least, float most)
+    {
+        // Play-test, R9: "the grenades were brutal 1hko ... half health on agent, 3/4 secret, 1hko covert".
+        Vector3 feet = new(20f, 0f, 5f);
+        GameSim sim = new(Hall(_ => { }), feet, 0f, difficulty: Difficulty.Find(difficulty));
+
+        sim.AddGrenade(feet + Vector3.UnitY * 0.05f, Vector3.Zero, 0.05f, byGuard: true);
+        Run(sim, 0.3f);
+
+        Assert.Equal(1, sim.Explosions);
+        Assert.InRange(sim.Vitals.Health, least, most);
+        Assert.Equal(most <= 0f, sim.PlayerDead);
+    }
+
+    [Fact]
+    public void AGrenadeFourMetresOff_OnlyStings()
+    {
+        Vector3 feet = new(20f, 0f, 5f);
+        GameSim sim = new(Hall(_ => { }), feet, 0f, difficulty: Difficulty.CovertAgent);
+
+        sim.AddGrenade(feet + new Vector3(4f, 0.05f, 0f), Vector3.Zero, 0.05f, byGuard: true);
+        Run(sim, 0.3f);
+
+        Assert.InRange(sim.Vitals.Health, 55f, 75f);
+    }
+
+    [Fact]
     public void GuardsWhoSeeAGrenadeLand_ShoutAndRunFromIt()
     {
         GameSim sim = With(Grenade, b =>

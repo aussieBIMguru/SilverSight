@@ -30,6 +30,12 @@ public sealed class Doors
     /// <summary>A door won't shut while a body is within this distance of touching its opening, in metres.</summary>
     public const float ClearMargin = 0.1f;
 
+    /// <summary>
+    /// A locked or one-way door shuts unless a body overlaps its line by more than this, in metres: someone
+    /// pressed against its face (a radius away, give or take) doesn't count as standing in it.
+    /// </summary>
+    public const float SecureMargin = 0.06f;
+
     private readonly Level _level;
     private readonly LevelState _state;
     private readonly DoorPhase[] _phase;
@@ -168,9 +174,14 @@ public sealed class Doors
     private bool IsBlocked(int door, ReadOnlySpan<BodyFootprint> bodies)
     {
         Portal portal = _level.Portals[_level.Doors[door]];
+
+        // An ordinary door is polite: it waits for anyone near enough to touch it. A locked or one-way door
+        // waits only for someone actually standing in it, or leaning on it as it closed behind a guard
+        // would open it again from the wrong side.
+        float margin = _state.DoorLocked[door] || portal.Def.Door!.OneWay ? -SecureMargin : ClearMargin;
         foreach (BodyFootprint body in bodies)
         {
-            if (BodyCollider.DistanceToSegment(body.Plan, portal.A, portal.B) < body.Radius + ClearMargin)
+            if (BodyCollider.DistanceToSegment(body.Plan, portal.A, portal.B) < body.Radius + margin)
             {
                 return true;
             }

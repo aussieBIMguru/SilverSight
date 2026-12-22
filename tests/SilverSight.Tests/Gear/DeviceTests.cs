@@ -284,8 +284,9 @@ public sealed class DeviceTests
         Assert.True(sim.State.PropGone[broke.Subject]);
         Assert.Single(sim.Events, e => e.Kind == SimEventKind.BulletHit && e.Subject >= 0);
 
-        // It struck his head, which takes four times what a torso does: three quarters of that.
-        Assert.Equal(Arsenal.Wren9.Damage * 4f * GameSim.GlassKeeps, before - sim.Figures.States[0].Health, 1);
+        // It struck his head, and a bullet in the head kills, weakened by the glass or not.
+        Assert.True(before > 0f);
+        Assert.True(sim.Figures.States[0].IsDown);
         Assert.Equal(1, sim.Guards.TraceCount);
 
         Run(sim, 2.5f, new PlayerCommand(new Vector2(0f, 1f), 0f, 0f, CommandButtons.Walk));

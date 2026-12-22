@@ -133,6 +133,41 @@ public sealed class ShotTests
     }
 
     [Fact]
+    public void OneHeadShot_FromTheSilencedPistol_PutsAGuardDown()
+    {
+        // Play-test, R9: "headshots should be a 1h kill, silenced shots theyre 2 hits". Its round does 22,
+        // so four times that fell short of his 100.
+        WeaponDefinition silenced = Arsenal.HaldenS with { BaseSpreadDegrees = 0f, MoveSpreadDegrees = 0f, SpreadPerShotDegrees = 0f };
+        GameSim sim = WithGuard("guard_bare", gun: silenced);
+
+        ShootAtHeight(sim, 1.66f);
+
+        Assert.True(sim.Figures.States[0].IsDown);
+    }
+
+    [Fact]
+    public void OneShotgunPellet_InTheHead_AtLongRange_DoesNotKill()
+    {
+        GameSim sim = WithGuard("guard_bare");
+        FigureState guard = sim.Figures.States[0];
+        Matrix4x4[] parts = new Matrix4x4[Skeleton.PartCount];
+        sim.Figures.PlaceParts(0, sim.Seconds, parts);
+        Vector3 from = new(FigureSpot.X, 1.66f, FigureSpot.Z + 3f);
+        Assert.True(HitZones.RayCast(Skeleton.Human, parts, from, -Vector3.UnitZ, 10f, false, out BodyHit hit));
+        Assert.Equal(BodyPart.Head, hit.Part);
+
+        // A pellet that has lost most of its sting: four times 5 is 20, not a kill.
+        FigureHit result = sim.Figures.ApplyHit(0, hit, 5f, -Vector3.UnitZ, from - Vector3.UnitZ * hit.Distance, sim.Seconds, sim.Events, headKills: false);
+
+        Assert.False(result.WentDown);
+        Assert.Equal(Figures.FullHealth - 20f, guard.Health, 2);
+
+        // The same round as a single bullet kills.
+        result = sim.Figures.ApplyHit(0, hit, 5f, -Vector3.UnitZ, from - Vector3.UnitZ * hit.Distance, sim.Seconds, sim.Events);
+        Assert.True(result.WentDown);
+    }
+
+    [Fact]
     public void HatShot_KnocksTheHatOff_AndHurtsNobody()
     {
         GameSim sim = WithGuard();

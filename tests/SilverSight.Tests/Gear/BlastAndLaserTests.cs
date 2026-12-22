@@ -21,6 +21,8 @@ public sealed class BlastAndLaserTests
     [InlineData(4.5f, 50f)]
     public void ABlast_HurtsLessTheFurtherOff_AndNotAtAllBeyondItsReach(float metres, float expected)
     {
+        // What reaches you is then scaled by the difficulty: these tests run on Secret Agent.
+        expected *= Difficulty.SecretAgent.BlastToYou;
         GameSim sim = Start(Hall(_ => { }), new Vector3(20f, 0f, 5f));
         sim.Vitals.AddArmour(100f);
 
@@ -28,7 +30,7 @@ public sealed class BlastAndLaserTests
         float chest = sim.Player.Height * 0.6f;
         sim.Explode(new Vector3(20f + metres, chest, 5f), 6f, 200f);
 
-        Assert.Equal(200f - expected, sim.Vitals.Health + sim.Vitals.Armour, 0);
+        Assert.Equal(200f - expected, sim.Vitals.Health + sim.Vitals.Armour, 1);
         Assert.Contains(sim.Events, e => e.Kind == SimEventKind.Explosion && e.Amount == 6f);
 
         GameSim far = Start(Hall(_ => { }), new Vector3(20f, 0f, 5f));

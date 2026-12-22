@@ -163,7 +163,7 @@ public sealed partial class GameSim
             {
                 Vector3 point = origin + direction * bodyHit.Distance;
                 float roundDamage = gun.DamageAt(travelled + bodyHit.Distance) * keeps;
-                FigureHit result = Figures.ApplyHit(figure, bodyHit, roundDamage, direction, point, Seconds, Events);
+                FigureHit result = Figures.ApplyHit(figure, bodyHit, roundDamage, direction, point, Seconds, Events, headKills: gun.Pellets <= 1);
                 NoteShotHit(figure, result, bodyHit, direction, roundDamage);
                 Events.Add(new SimEvent(SimEventKind.BulletHit, figure, point, travelled + bodyHit.Distance, -direction, (int)SurfaceKind.Flesh));
                 return;

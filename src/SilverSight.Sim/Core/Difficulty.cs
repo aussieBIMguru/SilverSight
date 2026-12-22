@@ -19,6 +19,14 @@ public sealed record Difficulty
     /// <summary>What every bullet's damage to you is multiplied by.</summary>
     public required float DamageToYou { get; init; }
 
+    /// <summary>
+    /// What an explosion's damage to you is multiplied by, whoever's it is: grenade, charge or fuel drum.
+    /// Set so that a grenade (200) going off at your feet, about a metre from your chest, costs half your
+    /// health on Agent, three quarters on Secret Agent, and all of it on Covert Agent (Gavin, play-test of
+    /// R9). Guards take the whole of it on every setting.
+    /// </summary>
+    public required float BlastToYou { get; init; }
+
     /// <summary>What a guard's health is multiplied by. A head shot still kills on any setting.</summary>
     public required float GuardHealth { get; init; }
 
@@ -48,6 +56,7 @@ public sealed record Difficulty
         ReactionSeconds = 1.2f,
         Accuracy = 0.6f,
         DamageToYou = 0.6f,
+        BlastToYou = 0.3f,
         GuardHealth = 0.8f,
         NoticeTime = 1.7f,
         SenseRange = 0.8f,
@@ -63,6 +72,7 @@ public sealed record Difficulty
         ReactionSeconds = 0.7f,
         Accuracy = 1f,
         DamageToYou = 1f,
+        BlastToYou = 0.45f,
         GuardHealth = 1f,
         NoticeTime = 1f,
         SenseRange = 1f,
@@ -78,6 +88,7 @@ public sealed record Difficulty
         ReactionSeconds = 0.35f,
         Accuracy = 1.2f,
         DamageToYou = 1.3f,
+        BlastToYou = 0.7f,
         GuardHealth = 1.25f,
         NoticeTime = 0.5f,
         SenseRange = 1.2f,

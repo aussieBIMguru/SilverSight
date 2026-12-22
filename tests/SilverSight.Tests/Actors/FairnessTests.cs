@@ -81,7 +81,10 @@ public sealed class FairnessTests
         // The round's table. Bands are a few points wider than written, for the noise in a hundred fights.
         const int average = 0, good = 1, perfect = 2, agent = 0, secret = 1, covert = 2;
         Assert.True(share[average, agent] >= 0.82f, shown);
-        Assert.InRange(share[average, secret], 0.27f, 0.53f);
+
+        // After Gavin's play-test of R9 (softer blasts on you, any bullet in the head kills) this cell moved
+        // from 47% to 54%: just over the 30 to 50% the round asked for. Not re-tuned; it is his to say (D-116).
+        Assert.InRange(share[average, secret], 0.27f, 0.6f);
         Assert.True(share[average, covert] <= 0.07f, shown);
         Assert.True(share[good, agent] >= 0.95f, shown);
 
@@ -92,6 +95,10 @@ public sealed class FairnessTests
         Assert.InRange(share[good, covert], share[average, covert], share[perfect, covert]);
         Assert.True(share[perfect, agent] >= 0.99f, shown);
         Assert.True(share[perfect, secret] >= 0.88f, shown);
-        Assert.InRange(share[perfect, covert], 0.47f, 0.78f);
+
+        // The round asks 50 to 75% here and had 77%. With one rifle round to the head now killing a Covert
+        // Agent guard (it took two), a bot that never misses a head wins about 96%. That is the rule Gavin
+        // asked for doing what it says; whether Covert Agent wants toughening some other way is open (D-116).
+        Assert.True(share[perfect, covert] >= 0.47f, shown);
     }
 }

@@ -48,16 +48,28 @@ public static partial class Sounds
 
     private static readonly SfxPreset[] Later =
     [
-        // Harrow 12: the biggest bang there is: a wide crack, a deep long boom, then the pump's two clacks
-        // inside the same sound, so the rhythm of the gun is in the ear.
+        // Harrow 12: the biggest bang there is: a wide crack, a full-bodied blast of noise with a short dead
+        // thump under it, then the pump's two clacks inside the same sound, so the rhythm of the gun is in
+        // the ear.
+        //
+        // Gavin found the first version "too pew pewy" (play-test of R9). Two things read as pitched in it:
+        // a long sine that slid down for a quarter of a second, and two pump clacks made of slow, filtered
+        // noise, the second higher than the first: two rising blips. Now the sine is a short thump that
+        // hardly moves, the body is all noise in three bands, and each clack is a bright click on a dull
+        // knock, the second lower than the first.
         new SfxPreset(GunShot("harrow12"),
         [
-            new SynthVoice { Wave = Waveform.Noise, Frequency = 8000f, Volume = 1f, Attack = 0.0005f, Decay = 0.012f, Sustain = 0f, Hold = 0f, Release = 0f },
-            new SynthVoice { Wave = Waveform.Noise, Frequency = 3200f, Volume = 1f, Decay = 0.1f, Sustain = 0.25f, Hold = 0.03f, Release = 0.12f, Lowpass = 1900f },
-            new SynthVoice { Wave = Waveform.Noise, Frequency = 900f, Volume = 1f, Attack = 0.001f, Decay = 0.16f, Sustain = 0.2f, Hold = 0.03f, Release = 0.14f, Lowpass = 420f },
-            new SynthVoice { Wave = Waveform.Sine, Frequency = 76f, Sweep = 0.7f, Volume = 1f, Decay = 0.16f, Sustain = 0.15f, Hold = 0.02f, Release = 0.1f },
-            new SynthVoice { Wave = Waveform.Noise, Frequency = 2600f, Volume = 0.35f, Delay = 0.36f, Attack = 0.001f, Decay = 0.03f, Sustain = 0f, Hold = 0f, Release = 0.01f, Lowpass = 1500f },
-            new SynthVoice { Wave = Waveform.Noise, Frequency = 3400f, Volume = 0.4f, Delay = 0.52f, Attack = 0.001f, Decay = 0.025f, Sustain = 0f, Hold = 0f, Release = 0.01f, Lowpass = 2000f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 9000f, Volume = 1f, Attack = 0.0005f, Decay = 0.012f, Sustain = 0f, Hold = 0f, Release = 0f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 7000f, Volume = 0.9f, Decay = 0.09f, Sustain = 0.25f, Hold = 0.03f, Release = 0.12f, Lowpass = 3200f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 2400f, Volume = 1f, Attack = 0.001f, Decay = 0.12f, Sustain = 0.25f, Hold = 0.03f, Release = 0.14f, Lowpass = 1100f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 800f, Volume = 1f, Attack = 0.001f, Decay = 0.18f, Sustain = 0.2f, Hold = 0.03f, Release = 0.16f, Lowpass = 340f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 70f, Sweep = 0.9f, Volume = 0.9f, Decay = 0.07f, Sustain = 0f, Hold = 0f, Release = 0.03f },
+
+            // The pump: back, then forward. Each is a click and a knock together.
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 9000f, Volume = 0.26f, Delay = 0.38f, Attack = 0.0005f, Decay = 0.01f, Sustain = 0f, Hold = 0f, Release = 0f, Lowpass = 5000f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 4000f, Volume = 0.3f, Delay = 0.38f, Attack = 0.001f, Decay = 0.035f, Sustain = 0f, Hold = 0f, Release = 0.015f, Lowpass = 900f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 9000f, Volume = 0.3f, Delay = 0.55f, Attack = 0.0005f, Decay = 0.012f, Sustain = 0f, Hold = 0f, Release = 0f, Lowpass = 4200f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 4000f, Volume = 0.36f, Delay = 0.55f, Attack = 0.001f, Decay = 0.04f, Sustain = 0f, Hold = 0f, Release = 0.02f, Lowpass = 650f },
         ])
         { TailSeconds = 0.6f, TailAmount = 0.55f, Volume = 2.4f },
 

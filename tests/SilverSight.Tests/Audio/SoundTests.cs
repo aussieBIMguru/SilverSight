@@ -122,10 +122,39 @@ public sealed class SoundTests
         Assert.True(lowShare >= leastLowShare, $"{id}: only {lowShare:0.00} of the shot is low end");
     }
 
+    [Fact]
+    public void TheShotgun_IsABlastOfNoise_WithNothingInItThatSingsOrRises()
+    {
+        // Play-test, R9: "the shotgun sounds too pew pewy". Its first version had a sine that slid down for
+        // over a quarter of a second, and two pump clacks of slow noise, the second pitched above the first.
+        SfxPreset preset = Sounds.All.Single(p => p.Name == Sounds.GunShot("harrow12"));
+
+        // Whatever has a pitch is a thump: short, and it hardly moves.
+        Assert.All(preset.Voices.Where(voice => voice.Wave != Waveform.Noise), voice =>
+        {
+            Assert.InRange(voice.Sweep, 0.85f, 1.1f);
+            Assert.True(voice.EnvelopeSeconds <= 0.12f, $"a pitched layer lasts {voice.EnvelopeSeconds:0.00} s");
+            Assert.True(voice.Frequency <= 120f);
+        });
+
+        // The pump comes after the blast, and its second clack is duller than its first, not brighter.
+        SynthVoice[] pump = [.. preset.Voices.Where(voice => voice.Delay > 0.2f).OrderBy(voice => voice.Delay)];
+        Assert.Equal(4, pump.Length);
+        Assert.True(pump[2..].Max(voice => voice.Lowpass) < pump[..2].Max(voice => voice.Lowpass));
+        Assert.True(pump[2..].Min(voice => voice.Lowpass) < pump[..2].Min(voice => voice.Lowpass));
+
+        // And it has more weight than the pistol.
+        int span = Synth.DefaultSampleRate * 15 / 100;
+        double low = Level(Synth.Muffle(Render(Sounds.GunShot("harrow12"))[..span], cutoffHz: 250f));
+        double pistolLow = Level(Synth.Muffle(Render(Sounds.GunShot("wren9"))[..span], cutoffHz: 250f));
+        Assert.True(low > pistolLow, $"low end {low:0.000} against the pistol's {pistolLow:0.000}");
+    }
+
     [Theory]
     [InlineData("wren9")]
     [InlineData("kolt_varga_74")]
     [InlineData("longacre")]
+    [InlineData("harrow12")]
     public void AGunshot_DoesNotSwoopDownInPitch_LikeAZap(string id)
     {
         // A tone that falls a long way fast is what makes a "pew". No pitched layer of a gun may fall by

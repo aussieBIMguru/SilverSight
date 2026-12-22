@@ -182,7 +182,7 @@ A normal guard has 100 health, so a pistol needs four body shots or one to the h
 ### As built (R4)
 
 - **A shot** is one ray from the eye through the crosshair, tilted by a random point inside the spread cone from the sim's own seeded generator. It is cast against the world and against every figure near its line; the nearest hit wins.
-- **Hit zones** are the bones' blocks, placed by the pose that draws them: head ×4, torso and pelvis ×1, limbs ×0.5. The hat is a zone of its own that takes no damage and comes off.
+- **Hit zones** are the bones' blocks, placed by the pose that draws them: torso and pelvis ×1, limbs ×0.5. A single bullet in the head kills, whatever the gun, range or difficulty; a shotgun pellet there does ×4 (D-116). The hat is a zone of its own that takes no damage and comes off.
 - **Precision aim:** hold to zoom and slow to 40% speed. Look moves a crosshair over the middle 62% of the screen; pushing past that turns the view. The view applies look the sim hasn't taken in yet to the crosshair, so it never lags. The wheel changes zoom on a gun with two.
 - **Look is slowed by the zoom** (D-82), by the ratio of what the two views take in. Without that, one count of the mouse moves a scoped picture several low-res pixels and aiming feels locked to a grid. A scoped gun has no free crosshair: look turns the view.
 - **The strike** (D-81) is one more state of the same machine: any gun, 0.5 s, connecting at 0.16 s. It knocks out whoever is within 1.5 m and roughly ahead with nothing between: down for good, alive. From M4 that applies to a guard who is unaware or has surrendered; one who is fighting is only hurt.
@@ -198,7 +198,7 @@ A normal guard has 100 health, so a pistol needs four body shots or one to the h
 |---|---:|---:|---:|---|
 | Harrow 12 (pump shotgun) | 5 + 20 | 1.15 a second | 9 × 16 | 3.4° cone; full damage to 7 m, a fifth of it by 26 m |
 | Knife | 1 (up to 3) | 1.6 a second | kills unaware, else 55 | Reach 1.25 m. Thrown while aiming: 24 m/s |
-| Grenade | 3 (up to 6) | | 200 at the centre, 5.5 m | 3.5 s from the pin |
+| Grenade | 3 (up to 6) | | 200 at the centre, 5.5 m | 3.5 s from the pin. To you, any blast is × 0.3, 0.45 or 0.7 by difficulty (D-116) |
 
 - **Kinds** (D-109): `WeaponDefinition.Kind` decides what the trigger does. Knife and grenade add no new machine, only the `Cooking` phase and three signals.
 - **Shots** are in `GameSim.Weapons`: a shot is `Pellets` rays; a round may pass glass and wooden doors, weaker (D-112); hits on one figure are gathered so he reacts once.

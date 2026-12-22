@@ -12,7 +12,11 @@ param(
     [string]$Command = 'help',
 
     [ValidateSet('Debug', 'Release')]
-    [string]$Configuration = 'Debug'
+    [string]$Configuration = 'Debug',
+
+    # Anything after the command is handed to the game by 'run': .\dev.ps1 run -- --bay ambush
+    [Parameter(ValueFromRemainingArguments = $true)]
+    [string[]]$GameArguments = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -59,7 +63,7 @@ try {
         }
         'build' { Invoke-Build }
         'test' { Invoke-Build; Invoke-Test }
-        'run' { Invoke-DotNet @('run', '--project', $App, '-c', $Configuration, '--no-launch-profile') }
+        'run' { Invoke-DotNet (@('run', '--project', $App, '-c', $Configuration, '--no-launch-profile', '--') + $GameArguments) }
         'smoke' { Invoke-Build; Invoke-Smoke }
         'check' { Invoke-Build; Invoke-Test; Invoke-Smoke; Write-Host 'ALL GREEN' -ForegroundColor Green }
         'clean' { Invoke-DotNet @('clean', $Solution, '-c', $Configuration, '--nologo') }
@@ -72,7 +76,7 @@ try {
             Write-Host '  doctor   show which tools and SDKs are installed'
             Write-Host '  build    build, warnings as errors'
             Write-Host '  test     build and run the tests'
-            Write-Host '  run      play the game'
+            Write-Host '  run      play the game; arguments after -- go to it, e.g. run -- --bay ambush'
             Write-Host '  smoke    build, run for a moment, save artifacts/smoke.png'
             Write-Host '  check    build + test + smoke: run before every commit'
             Write-Host '  clean    remove build output'

@@ -44,6 +44,12 @@ public sealed partial class GameSim
     /// <summary>How far a grenade's blast reaches, in metres. Its damage is the weapon's.</summary>
     public const float GrenadeRadius = 5.5f;
 
+    /// <summary>
+    /// What a grenade held until it goes off does to you, on top of its blast: more than a full vest and full
+    /// health together, twice over, so the moment of reduced damage after the blast can't save you either.
+    /// </summary>
+    public const float InTheHandDamage = 1000f;
+
     /// <summary>How much a grenade is tipped up from where you look when thrown, as a share of the throw.</summary>
     public const float GrenadeLoft = 0.22f;
 
@@ -83,6 +89,18 @@ public sealed partial class GameSim
         Vector3 aim = Vector3.Normalize(Aim.Direction(Player.Yaw, Player.Pitch) + Vector3.UnitY * GrenadeLoft);
         float fuse = MathF.Max(0f, grenade.FuseSeconds - Weapons.Cooked);
         Vector3 from = ViewEye + aim * 0.3f - Vector3.UnitY * 0.1f;
+        if (fuse <= 0f)
+        {
+            // It never left the hand. No difficulty softens that: the blast, and then whatever is left of you.
+            Explode(new Blast(from, Level.FindRoom(from, Player.Room), GrenadeRadius, grenade.Damage));
+            if (!PlayerDead)
+            {
+                HurtPlayer(InTheHandDamage, aim, from);
+            }
+
+            return;
+        }
+
         _thrown.Add(new ThrownThing(WeaponKind.Grenade, from, aim * grenade.ThrowSpeed, Level.FindRoom(from, Player.Room), fuse, false, false, 0f, false));
         Events.Add(new SimEvent(SimEventKind.Thrown, -1, from, Direction: aim, Detail: (int)WeaponKind.Grenade));
     }

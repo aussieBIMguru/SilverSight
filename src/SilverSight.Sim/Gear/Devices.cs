@@ -380,7 +380,9 @@ public sealed partial class Devices
         Portal portal = _level.Portals[_level.Doors[door]];
         DoorDef def = portal.Def.Door!;
         why = string.Empty;
-        if (_doors.Phase(door) is not DoorPhase.Closed)
+        // Shutting an open door is always allowed. Opening one is not, and a door on its way shut counts as
+        // shut: Use would send it back open.
+        if (_doors.Phase(door) is DoorPhase.Open or DoorPhase.Opening)
         {
             return true;
         }
