@@ -4,128 +4,124 @@
 
 ## Now
 
-- **Current round:** [R4 Weapons and HUD](rounds/R4_WEAPONS.md), **building**, unattended (KICKOFF Stage C). If this line is still here, resume from its progress log.
-- KICKOFF Stage B is finished: the ENGINE review, R2 and R3 are built.
-- **Play-tested by Gavin on 22 Dec 2026** (R2 and R3; notes and fixes in [R3](rounds/R3_LIGHT.md) under Feedback). Movement, jump, stairs, ladder and doors were right; run speed went up a touch; the guards were reshaped. He hasn't yet seen the reshaped guards.
-- **Next:** "follow Stage C" for R4: weapons and HUD. More feedback goes through `ai/workflows/PLAYTEST.md`.
-- **State:** builds with 0 warnings, 311 tests pass, smoke run green.
+- **KICKOFF Stage C is finished**: R4 (weapons and HUD) is built. **Stopped there on purpose: no guards.** Nothing is in progress.
+- **Waiting for Gavin's play-test of R4.** The sheet is in [R4](rounds/R4_WEAPONS.md) under "Play-test sheet": how to open each bay and the ten things to judge, each with its setting and file.
+- **Next:** feedback through `ai/workflows/PLAYTEST.md`. After that, R5 is milestone M4 (enemies). KICKOFF has no stage for it; follow `ROUND_START.md`. `ai/KICKOFF.md` can be deleted once R4 is closed.
+- **State:** builds with 0 warnings, 458 tests pass, smoke run green.
 - **Tooling:** `git` isn't on PATH; use GitHub Desktop's copy (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`). Shaders build through the `dotnet-mgcb` local tool, restored by the build. Don't add `2>&1` to `dotnet` commands in PowerShell 5.1: it turns stderr lines into errors.
-- **Found on the way:** the stock `.gitignore` ignored every `Debug/` folder, so R1's `Game/Debug` sources had never been committed. Fixed; they are in now.
 
 ## Rounds
 
 | Round | Milestone | Status |
 |---|---|---|
-| R1 Skeleton | M0 | Built; play-test |
+| R1 Skeleton | M0 | Built; never played on its own (R2 replaced its scene) |
 | R2 Rooms and movement | M1 | Played once; fixes done |
-| R3 Lighting and graphics | M2 | Played once; fixes done, guards to be looked at again |
+| R3 Lighting and graphics | M2 | Played once; fixes done. Gavin hasn't yet seen the reshaped guards |
+| R4 Weapons and HUD | M3 | Built; play-test |
 
 ## Working
 
-- **World (sim):** convex rooms joined by portals; doorways are small rooms, so walls have thickness; rooms stack. Find-room, ray cast through portals, portal flood for drawing. Levels are written in C# with `LevelBuilder`; problems are listed, never thrown.
-- **Player (sim):** run, walk, crouch, small jump, wall sliding, steps, ramps, ladders, standing on props; low openings need a crouch. Every number is in `PlayerTuning`.
-- **Doors (sim):** slide, swing and lift; open on Use, hold, close unless someone is in the way.
-- **Light (sim):** one "light at this point" function with shadow rays; lamps break; searchlights and beacons move on the sim clock.
-- **Bodies (sim):** a 16-part skeleton (the hat is its own part), each part a block with a tapered, eight-sided shape inside it; named poses, blending, clips.
-- **Drawing:** room meshes built on one world grid with baked light; only rooms seen through portals are drawn, each with its own fog; sky dome with clouds, and sea; doors; posed figures with faces and uniforms; up to 4 live lights per room in the shader.
-- **Textures:** 39 PNGs from `tools/SilverSight.TextureGen`, loaded at startup; a file in `assets/textures/custom` replaces the one of the same name in `generated`.
-- **Picture:** 426×240 or 320×240, three-point filter with mipmaps, cut-outs, per-pixel fog, 15-bit dither, soft scale-up. Fixed 60 Hz sim; scene at 60, 30 or 20 Hz.
-- **The rig:** corridor, storeroom, control room, mess, stairwell, pump room (under the mess), drill hall, main deck with a helipad, and the lamp store. Bays: `move`, `deck`, `light`.
+- **World (sim):** convex rooms joined by portals; doorways are small rooms; rooms stack. Find-room, ray cast, portal flood, light at a point, how far a sound carries through portals and doors.
+- **Player (sim):** run, walk, crouch, jump, steps, ramps, ladders; precision aim with a free crosshair and zoom; health and armour.
+- **Guns (sim):** the core four on one state machine: raise, fire, reload at the click, switch, holster; spread; noise. A shot is a ray; the nearest of wall, prop, door or body part wins.
+- **Figures (sim):** posed characters with hit zones on their parts. Zone damage, red marks, hats shot off, a "down" pose at 0 health. Not guards: no reactions, movement or senses.
+- **Drawing:** the level through its portals with baked and live light; figures; the gun and hands; bullet marks by surface; tracers; muzzle flash.
+- **HUD:** its own low-res picture every frame: ammo, crosshair when aiming, two dials (continuous sliced arcs) when hit, one message line, hit direction, scope.
+- **Sound:** 20 synthesised effects, placed by position and muffled through shut doors.
+- **Textures:** 53 PNGs from `tools/SilverSight.TextureGen`; a file in `assets/textures/custom` wins.
+- **The rig:** block, pump room, drill hall, deck and helipad, lamp store, firing range. Bays: `move`, `deck`, `light`, `range`, `hud`.
 
 ## Repainting a texture
 
-1. Copy the PNG from `assets/textures/generated` to `assets/textures/custom`, keeping its name.
-2. Paint it. Keep it 32 or 64 pixels square with few colours. Fully transparent pixels are holes.
-3. Run the game. Yours is used. `.\dev.ps1 textures` redraws only `generated` and the contact sheet (`artifacts/textures_contact.png`); it never touches `custom`.
+Copy the PNG from `assets/textures/generated` to `assets/textures/custom` with the same name, paint it (32 or 64 pixels, few colours, fully transparent pixels are holes), and run. `.\dev.ps1 textures` redraws only `generated` and the contact sheet; it never touches `custom`. To change a generated one, edit its painter and run `.\dev.ps1 textures`; a test fails if files and painters differ.
 
-To change a generated texture instead, edit its painter in `tools/SilverSight.TextureGen` and run `.\dev.ps1 textures`: a test fails if the files and painters differ.
+## Not seen or heard
 
-## Not seen on screen
+Smoke runs send no key presses, so anything that needs input or time is proven by tests and by stills set up from the command line.
 
-Smoke runs send no key presses, so anything that needs input or time is proven by tests and by stills only.
+- **Sound: nothing has been heard.** Tests measure length, level and brightness; a smoke run builds and plays every sound at zero volume without error. `--dump-sounds` writes WAV files.
+- Firing by hand; the reload dip; sway and bob; a tracer; the dials sweeping in; the crosshair following the mouse; mouse feel while zoomed.
+- Walking, jumping, climbing; doors moving; the searchlight sweeping; the walk clip; a hat in flight (one still caught it in the air).
+- The debug keys when pressed; the free camera in flight; gamepad; the scene at 20 or 30 Hz in motion; F5 from Visual Studio.
 
-- Walking, jumping, crouching, climbing, and the feel of all of it. A bot test walks the whole rig.
-- Doors moving; the searchlight sweeping; the beacon turning; the walk clip playing; a lamp going out; a flash fading. Each has been seen as a still at a chosen moment (`--time`, `--break`, `--flash`, `--doors-open`).
-- F1 to F12 when pressed; the free camera in flight; mouse look; gamepad.
-- The scene at 20 or 30 Hz in motion. F5 from Visual Studio.
-
-Seen: a file in `custom/` replacing a generated texture (a striped stand-in for the floor tiles showed in the corridor and was then removed).
+Seen as stills: every bay; each gun in hand; the rifle aimed; the scope; a burst into steel with the flash; a guard shot down with his cap in the air; the HUD demo at both sizes; the heal button raising the dials.
 
 ## Tune by feel
 
-All first guesses.
+All first guesses. Guns and HUD: use the table in R4's play-test sheet. Movement, light and look:
 
 | Setting | Where | Look for |
 |---|---|---|
-| Run 5.8 (was 5.5; Gavin found it a touch slow), walk 2.2, crouch 1.8 m/s; ground acceleration | `Sim/Player/PlayerTuning.cs` | Brisk, crisp starts and stops, no ice |
-| How sculpted the guards are: taper per part, corner cut, nose, cap | `Sim/Bodies/Skeleton.cs`, `Game/Rendering/PartShapes.cs`, `FigureView.cs` | People, not stacks of boxes |
-| Jump height 0.62 m, gravity 18, air control | same | A quick hop that clears the 0.6 m boxes in the `move` bay, not a float |
-| Step height 0.4 m; step smoothing | same | Stairs feel like a ramp, no judder |
-| Ladder speed, reach, jump-off | same | Easy to get on and off at both ends |
-| Eye height (1.75 m tall, eye 0.13 m below the top) | same | Doorways, crates and guards look the right size |
-| Door open and hold times; Use reach and cone | `Sim/Levels/HalcyonRig*.cs`, `PlayerTuning` | Doors don't make you wait or shut in your face |
-| Mouse sensitivity, stick speeds and curve, invert Y | `Game/Input/LookTuning.cs` | Direct, neither twitchy nor sluggish |
-| Field of view 60° | `Game/Rendering/LevelView.cs` | Not fish-eyed, not tunnelled |
-| Fog, ambient, lamp colours and reach per room | `Sim/Levels/HalcyonRig*.cs` | Indoors murky at the far end; the deck hazy at its far rail; the dark room really dark |
-| Searchlight and beacon: speed, cone, strength | `Sim/Levels/HalcyonRig.Light.cs` | A patch you'd want to dodge; a beacon that reads as an alarm |
-| Flash length 0.09 s, colour, reach 7 m | `Game/Rendering/DynamicLights.cs`, `GameHost` | A blink that lights the room, not a strobe |
-| Distant texture sharpness (`MipBias` −0.5) | `Engine/Content/Shaders/World.fx` | Far floors calm, not blurred to mud |
-| Poses and the walk | `Sim/Bodies/PoseClip.cs` | Guards stand, aim and kneel like people |
-| The look of each texture | `tools/SilverSight.TextureGen/*Painters.cs`, or repaint | The place reads as a rig |
+| Run 5.8, walk 2.2, crouch 1.8 m/s; jump 0.62 m; step 0.4 m; ladder | `Sim/Player/PlayerTuning.cs` | Brisk and crisp; stairs feel like a ramp |
+| Door times; Use reach and cone | `Sim/Levels/HalcyonRig*.cs`, `PlayerTuning` | Doors don't make you wait |
+| Mouse sensitivity, stick speeds, invert Y | `Game/Input/LookTuning.cs` | Direct, not twitchy |
+| Field of view 60° from the hip | `Sim/Player/PlayerAim.cs` (`AimTuning.HipFieldOfViewDegrees`) | Not fish-eyed, not tunnelled |
+| Fog, ambient, lamps per room; searchlight and beacon | `Sim/Levels/HalcyonRig*.cs` | Indoors murky at the far end; the dark room really dark |
+| How sculpted the guards are; poses | `Sim/Bodies/Skeleton.cs`, `PoseClip.cs`, `Game/Rendering/PartShapes.cs` | People, not stacks of boxes |
+| Distant texture sharpness (`MipBias`) | `Engine/Content/Shaders/World.fx` | Far floors calm, not mud |
 
 ## Known issues
 
-- Figures are drawn only: you can walk through them, and they don't stop rays (R4, M4).
-- Moving lights cast no shadows inside the rooms they reach.
-- A shadow smaller than a room's light cell (1 m; 2 m on the deck) doesn't show.
-- FXC shader warnings don't fail the build; watch for `W:` lines (backlog).
+- You can walk through figures. A downed figure just settles into a pose.
+- A hit mark on a tapered limb floats a little off the drawn surface.
+- Glass is an opaque panel; nothing is shot through. Rails don't stop bullets.
+- Recoil is drawn but doesn't move your aim (D-76).
+- Every gunshot has the same tail whatever room it is fired in.
+- Moving lights cast no shadows inside the rooms they reach; a shadow smaller than a room's light cell doesn't show.
+- FXC shader warnings don't fail the build; watch for `W:` lines.
 
 ## Code map
 
 ```
-src/SilverSight/          Program (crash log, exit code), LaunchOptions, GameHost (window, loop, events, debug keys)
+src/SilverSight/          Program (crash log, --dump-sounds), LaunchOptions, GameHost (window, loop, debug keys)
 src/SilverSight.Engine/   Input/InputDevices
-                          Rendering/RetroTarget, MeshBuilder + Mesh, WorldEffect (+ Fog, WorldLook, ShaderLight),
-                          MipChain, LineBatch, CodeTexture, PixelFont, SceneRefreshClock
+                          Rendering/RetroTarget, HudCanvas, MeshBuilder + Mesh, DynamicMesh, WorldEffect, MipChain,
+                          LineBatch, CodeTexture, PixelFont, SceneRefreshClock
+                          Audio/Synth, SfxPreset, SoundPlayer
                           Content/Content.mgcb + Shaders/World.fx
 src/SilverSight.Game/     Input/InputBindings, CommandReader, LookTuning
-                          Rendering/LevelView, RoomMeshBuilder, DoorView, FigureView, PartShapes, SkyView, DynamicLights,
-                          CameraView, Conversions
-                          Art/TextureFiles (finds and loads PNGs), TextureSet
+                          Rendering/GamePresenter (gathers the views, turns events into effects), LevelView,
+                          RoomMeshBuilder, DoorView, FigureView, PartShapes, WeaponView, EffectsView, SkyView,
+                          DynamicLights, CameraView, Conversions
+                          Hud/HudState (+ HudDirector), HudRenderer
+                          Audio/Sounds (the recipes), SoundDirector
+                          Art/TextureFiles, TextureSet, GunModels
                           Debug/DebugToggles, DebugOverlay, LevelOverlay, FrameStats
 src/SilverSight.Sim/      GameSim (the whole sim in one object)
-                          Core/FixedTimestep, SimEvent; Input/PlayerCommand
-                          World/LevelDef (the format), Level (+ LevelParts, LevelGeometry, LevelQueries), LevelState,
-                          LevelBuilder, BodyCollider, Doors, PortalView, LightSampler, MovingLights
-                          Player/PlayerBody, PlayerTuning, Spectator (free camera)
-                          Bodies/Skeleton, Pose, PoseClip (+ Poses, Outfit)
-                          Levels/HalcyonRig (+ .Bays, .Light)
+                          Core/FixedTimestep, SimEvent (+ SimRandom); Input/PlayerCommand
+                          World/LevelDef, Level (+ LevelParts, LevelGeometry, LevelQueries), LevelState, LevelBuilder,
+                          BodyCollider, Doors, PortalView, LightSampler, MovingLights, SoundPaths, Surfaces
+                          Player/PlayerBody, PlayerTuning, PlayerAim, PlayerVitals, Spectator
+                          Weapons/WeaponDefinition (+ Arsenal), PlayerWeapons
+                          Bodies/Skeleton, Pose, PoseClip (+ Poses, Outfit), HitZones
+                          Actors/Figures
+                          Levels/HalcyonRig (+ .Bays, .Light, .Range)
 tools/SilverSight.TextureGen/  Canvas, Noise, Png, TileCheck, ContactSheet, TextureCatalog, *Painters, Program
 assets/textures/          generated/ (the tool's) and custom/ (Gavin's; wins)
-tests/SilverSight.Tests/  One file per class above; Support/WalkerBot; Levels/HalcyonRigTests walks the rig;
-                          Art/TextureGenTests checks every texture and that the files match the painters
+tests/SilverSight.Tests/  One file per class or topic; Support/WalkerBot; Levels/HalcyonRigTests walks the rig
 ```
 
 `Game` on its own means the `SilverSight.Game` namespace, so write MonoGame's class as `Microsoft.Xna.Framework.Game`. In Game code, `N` is an alias for `System.Numerics`.
 
-Conventions: +Y up, metres; X east, Z south. Yaw 0 faces −Z, positive yaw turns left. Plan points are `Vector2(X, Z)`. Front faces are counter-clockwise; `RasterizerState.CullClockwise`. A character faces its own −Z; positive pitch swings a hanging limb forward.
+Conventions: +Y up, metres; X east, Z south. Yaw 0 faces −Z, positive yaw turns left. Plan points are `Vector2(X, Z)`. Front faces are counter-clockwise. A character and a gun face their own −Z; positive pitch swings a hanging limb forward.
+
+How a frame flows: `GameHost` steps `GameSim`; then `GamePresenter`, `HudDirector` and `SoundDirector` each read the sim's events; then the host empties the event list.
 
 ## Launch arguments
 
 After `dotnet run --project src/SilverSight --`:
 
-- `--bay <name>`: start in a test bay: `move`, `deck`, `light` (also `store`, `pump`).
-- `--view x,y,z,yaw,pitch`: start with the free camera there (metres, degrees).
-- `--map`: room and portal lines on. `--doors-open`: every door starts open.
-- `--break id,id`: break lamps first, e.g. `--break light.hall.1,light.hall.2,light.hall.3`.
-- `--flash`: keep a flash burning ahead of the camera. `--time seconds`: run the sim clock on before the first frame.
-- `--4x3`: start at 320×240.
-- `--smoke [file.png]`: run 30 frames with no input, save the low-res picture and `<file>_window.png`, exit 0 (1 on a crash).
+- `--bay <name>`: `move`, `deck`, `light`, `range`, `hud` (also `store`, `pump`, `marks`, `target`).
+- `--weapon n`: start with gun 1 to 4 in hand. `--hold fire,aim`: buttons held through a smoke run.
+- `--hud-demo`: draw the HUD from made-up state. `--dump-sounds [folder]`: write WAV files and exit.
+- `--view x,y,z,yaw,pitch`: free camera there. `--map`: room and portal lines. `--doors-open`.
+- `--break id,id`: break lamps first. `--flash`. `--time seconds`: run the sim on before the first frame.
+- `--4x3`: 320×240. `--smoke [file.png]`: 30 frames, save the low-res picture (HUD stamped on) and `<file>_window.png`, exit.
 
 ## Controls and debug keys
 
-- Mouse look, WASD, Shift walk, Left Ctrl crouch, Space jump, E use. Gamepad: sticks, A jump, B crouch, X use.
-- F1 picture size · F2 scene rate · F3 filter · F4 fog · F5 dither · F6 wireframe · F7 hide overlay · F8 free camera · F9 room and portal lines · F10 break the nearest lamp · F11 flash · F12 screenshot (`screenshots/` beside the exe). Esc quits.
+- Mouse look, WASD, Shift walk, Left Ctrl crouch, Space jump, E use. Left mouse fire, right mouse aim (hold), R reload, wheel or 1 to 4 change gun, H holster.
+- F1 picture size · F2 scene rate · F3 filter · F4 fog · F5 dither · F6 wireframe · F7 hide overlay · F8 free camera · F9 room and portal lines · F10 break the nearest lamp · F11 flash · F12 screenshot. Esc quits.
 
 ## Commands
 

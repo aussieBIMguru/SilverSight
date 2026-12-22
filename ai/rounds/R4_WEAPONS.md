@@ -1,6 +1,6 @@
 # R4: Weapons and HUD
 
-*Started 22 Dec 2026 · Milestone M3 · Unattended · Status: Building*
+*Started 22 Dec 2026 · Milestone M3 · Unattended · Status: Play-test*
 
 ## Goal
 
@@ -33,13 +33,13 @@ Guards and their reactions, pickups dropped by guards, knife, shotgun, grenades,
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | Guns in the sim | `WeaponDefinition` and the four guns; the state machine (raise, ready, fire, reload at the click, lower, switch, remembered trigger press); ammo; spread that grows and settles. Tests for every arrow in ENGINE §5. | |
-| P1 | Shots and targets | A shot is a ray from the eye: nearest of wall, prop, door or body part wins. Hit zones are the posed parts. Figures take zone damage, lose hats, go down. Surface kinds for impacts. Tests. | |
-| P2 | Aim, vitals, noise | Precision aim with a free crosshair and zoom; health and armour with the after-hit window; buttons; noise events and how loud a sound is through portals and doors. Tests. | |
-| P3 | On screen | The gun and hands in view with sway, bob, kick and reload dip, on their own depth range; tracer, flash, bullet holes by surface, red hit marks; the `range` bay. Pictures. | |
-| P4 | HUD | A low-res HUD canvas at full frame rate: ammo, crosshair, dials that appear when hit, messages, hit direction. It draws from plain state; `--hud-demo` feeds it made-up state. The `hud` bay. Pictures. | |
-| P5 | Sound | The synth, the sounds (four guns, reload, dry fire, impacts by surface, doors, hurt), played with volume and pan by position and muffled through shut doors. Tests on the rendered sound. | |
-| P6 | Wrap-up | Handover, backlog, decisions; the play-test sheet. | |
+| P0 | Guns in the sim | `WeaponDefinition` and the four guns; the state machine (raise, ready, fire, reload at the click, lower, switch, remembered trigger press); ammo; spread that grows and settles. Tests for every arrow in ENGINE §5. | Done; feel not played |
+| P1 | Shots and targets | A shot is a ray from the eye: nearest of wall, prop, door or body part wins. Hit zones are the posed parts. Figures take zone damage, lose hats, go down. Surface kinds for impacts. Tests. | Done |
+| P2 | Aim, vitals, noise | Precision aim with a free crosshair and zoom; health and armour with the after-hit window; buttons; noise events and how loud a sound is through portals and doors. Tests. | Done; feel not played |
+| P3 | On screen | The gun and hands in view with sway, bob, kick and reload dip, on their own depth range; tracer, flash, bullet holes by surface, red hit marks; the `range` bay. Pictures. | Done; motion not seen |
+| P4 | HUD | A low-res HUD canvas at full frame rate: ammo, crosshair, dials that appear when hit, messages, hit direction. It draws from plain state; `--hud-demo` feeds it made-up state. The `hud` bay. Pictures. | Done; dials redrawn on Gavin's note |
+| P5 | Sound | The synth, the sounds (four guns, reload, dry fire, impacts by surface, doors, hurt), played with volume and pan by position and muffled through shut doors. Tests on the rendered sound. | Done; **not heard** |
+| P6 | Wrap-up | Handover, backlog, decisions; the play-test sheet. | Done |
 
 ### Watch for
 
@@ -50,11 +50,11 @@ Guards and their reactions, pickups dropped by guards, knife, shotgun, grenades,
 
 ## Done when
 
-- [ ] Every phase is done
-- [ ] 0 warnings, all tests pass
-- [ ] Seen on screen, or listed in the handover as not seen (and for sound, not heard)
-- [ ] HANDOVER, DECISIONS and BACKLOG are current
-- [ ] The play-test sheet is in this file
+- [x] Every phase is done
+- [x] 0 warnings, all tests pass (458)
+- [x] Seen on screen, or listed in the handover as not seen (and for sound, not heard)
+- [x] HANDOVER, DECISIONS and BACKLOG are current
+- [x] The play-test sheet is in this file
 
 ## Progress log
 
@@ -97,6 +97,8 @@ Guards and their reactions, pickups dropped by guards, knife, shotgun, grenades,
 - **Found by test:** the first recipes didn't match their own descriptions. Measured by zero crossings in the first 50 ms, the rifle was duller than the pocket pistol and the silenced pistol only 30% duller than the unsilenced. Retuned until the order is right: rifle brightest, then pistol, silenced, sniper deepest.
 - 458 tests pass.
 
+**22 Dec 2026, P6:** wrap-up. Eleven smoke runs across bays, guns and held buttons (fire, aim, use, reload, holster, 4:3) all exited clean; looked at the heal button raising the dials, and a burst with the muzzle flash caught. ENGINE is 0.7. D-75 to D-80 logged. Backlog brought up to date. Swept for leftover markers and third-party names in code: none. The play-test sheet is below.
+
 ## Feedback
 
 **22 Dec 2026, while P4 was being built.** Gavin, on seeing the first dials: "the hud health/armor should be a continuous arc with slices through it vs rotated pieces in shape, more like ge64".
@@ -106,4 +108,52 @@ Guards and their reactions, pickups dropped by guards, knife, shotgun, grenades,
 
 ## Play-test sheet
 
+### Opening each bay
+
+From the repo folder, in PowerShell. `.\dev.ps1 run` starts in the corridor; for a bay:
+
+| Bay | Command | What is there |
+|---|---|---|
+| `range` | `dotnet run --project src/SilverSight -- --bay range` | The firing line, facing down the lane. A board and a guard at 3, 8, 15 and 30 m. Panels of concrete, steel, wood and glass on the wall to your right. |
+| `hud` | `dotnet run --project src/SilverSight -- --bay hud` | The same spot, facing the wall behind the line: buttons for hurt (red), heal (green), armour (blue), ammunition (amber). Walk up and press E. |
+| `move` | `... -- --bay move` | The drill hall: boxes, ramp, steps, ladder, vent, tight corners. |
+| `deck` | `... -- --bay deck` | The open deck and helipad. |
+| `light` | `... -- --bay light` | The lamp store. Now you can shoot the lamps out. |
+
+Add `--hud-demo` to see every part of the HUD at once. `dotnet run --project src/SilverSight -- --dump-sounds artifacts/sounds` writes every sound as a WAV file to play in anything.
+
+### Controls
+
+Mouse look · WASD · Shift walk · Ctrl crouch · Space jump · E use · **left mouse fire · right mouse hold to aim · R reload · wheel or 1 to 4 change gun · H holster**. While aiming with the Longacre the wheel changes zoom. F10 breaks the nearest lamp, F8 is the free camera, Esc quits.
+
+### The ten things most worth judging
+
+Every number is a first guess. Change it, run again, say what's wrong.
+
+| # | Judge | Should feel like | Setting | Where |
+|---|---|---|---|---|
+| 1 | **Each gun's rate and weight.** Tap the Wren, hold the Kolt-Varga, work the Longacre. | Pistol snappy, rifle a hose, sniper deliberate | `ShotsPerSecond`, `Damage`, `MagazineSize` | `Sim/Weapons/WeaponDefinition.cs` (`Arsenal`) |
+| 2 | **Spread.** Empty the rifle at the 15 m board standing still, then walking, then aimed. | First shots true; a held trigger walks off the board; aiming pulls it back | `BaseSpreadDegrees`, `SpreadPerShotDegrees`, `MaxBloomDegrees`, `SpreadRecoveryPerSecond`, `MoveSpreadDegrees`, `AimSpreadScale` | same |
+| 3 | **Reload.** Fire a few, press R, watch the number. Switch away mid-reload. | The dip, a click, the count running back up; nothing lost by reloading early | `ReloadSeconds`, `ReloadClickSeconds`; the dip: `ReloadDipShare`, `LoweredDrop` | `Arsenal`; `Game/Rendering/WeaponView.cs` (`WeaponViewTuning`) |
+| 4 | **The gun on screen.** Where it sits, how it kicks, sways when you turn, bobs when you run. | Present but not in the way; a kick you feel; no seasickness | `Rest` per gun; `KickBack`, `KickRise`, `KickRecovery`, `CameraKick`, `Sway`, `Bob`, `FieldOfViewDegrees` | `Game/Art/GunModels.cs`; `WeaponViewTuning` |
+| 5 | **Precision aim.** Hold right mouse, move the crosshair about, push it to the edge. Try the scope and its second zoom. | The crosshair floats freely, the view follows when pushed; steady enough for a head at 30 m | `FreeArea`, `ZoomSeconds`, `MoveScale`; zoom per gun: `AimFieldOfViewDegrees`, `SecondAimFieldOfViewDegrees` | `Sim/Player/PlayerAim.cs` (`AimTuning`); `Arsenal` |
+| 6 | **Hitting people.** Body shots, a head shot, a leg; shoot a cap off; shoot a man who is down. | Four to the body or one to the head with a pistol; the cap flies; marks where you hit | Zone multipliers; `FullHealth`; `HatKnockSpeed`; mark size | `Sim/Bodies/HitZones.cs`; `Sim/Actors/Figures.cs`; `Game/Rendering/FigureView.cs` |
+| 7 | **Bullet marks and flash.** Shoot each panel by the line, and a lamp. Fire in the dark room of the `light` bay. | A different mark and sound on each surface; the flash lights the room for a blink | `MarkHalfSize`, `MarksPerSurface`; `FlashRadius` per gun; `FlashSeconds` | `Game/Rendering/EffectsView.cs`; `Arsenal`; `Game/Rendering/DynamicLights.cs` |
+| 8 | **The dials and the rest of the HUD.** Press hurt a few times, then armour, then hurt again. | Dials sweep in, armour drains first, they fade after two seconds; the red edge shows where it came from | `DialSeconds`, `DialFadeSeconds`, `HitFlashSeconds`, `MessageSeconds`; dial shape: `DialRadiusX`, `DialArcDegrees`, `DialThicknessPixels`, `DialSliceShare`; colours | `Game/Hud/HudState.cs` (`HudDirector`); `Game/Hud/HudRenderer.cs` |
+| 9 | **How the guns sound.** Each in turn, eyes shut. A burst. The silenced pistol. | Four guns you can tell apart; the rifle doesn't smear; the silenced one is a dry thup | The recipe for each: click, body, thump, `TailSeconds`, `TailAmount`, `Volume` | `Game/Audio/Sounds.cs` |
+| 10 | **Sound in the place.** Shoot a far wall, then a near one to your left. Shut a door on a noise. | Impacts come from where they land; a shut door dulls and quietens | `ImpactMetres`, `DoorMetres`, `WidestPan`; `PortalLossMetres`, `ShutDoorLossMetres`; muffle cutoff | `Game/Audio/SoundDirector.cs`; `Sim/World/SoundPaths.cs`; `Engine/Audio/Synth.cs` (`Muffle`) |
+
+Also worth a glance: movement while aiming (40% speed), and whether the red hit marks are the right size.
+
+### What Claude could not check
+
+- **Sound: nothing has been heard.** Tests measure it; a smoke run plays it at zero volume without error.
+- **Anything in motion or that needs a key press:** firing by hand, the reload dip, sway and bob, a tracer, the dials sweeping, the crosshair following the mouse, mouse sensitivity while zoomed. Seen only as stills set up from the command line.
+
 ## Result
+
+**Built, waiting for Gavin's play-test. Stopped here as Stage C says: no guards.**
+
+The core four guns work end to end: on screen, fire, reload at the click, switching, holster, precision aim with a free crosshair and scope, spread, zone damage on posed figures, hats shot off, bullet marks by surface, tracers, muzzle flash that lights the room, noise that carries through portals, and 20 synthesised sounds placed by position. The HUD shows ammo, crosshair, the two dials as continuous sliced arcs, messages, hit direction and the scope. Bays `range` and `hud` are on the rig.
+
+Not built, by design or left for later (all in the backlog): guards and reactions, lean, auto-aim, glass that breaks, penetration, pickups, real recoil, footsteps and ambient sound, music.

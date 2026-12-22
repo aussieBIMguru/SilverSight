@@ -1,6 +1,8 @@
 # SilverSight: Engine design
 
-*Version 0.6 · 22 Dec 2026. The design from the top down: the whole first, then each system, then how each is proven. `BRIEF.md` says what the game is; this says how the engine is put together. Numbers are first guesses.*
+*Version 0.7 · 22 Dec 2026. The design from the top down: the whole first, then each system, then how each is proven. `BRIEF.md` says what the game is; this says how the engine is put together. Numbers are first guesses.*
+
+*0.7 adds what R4 settled while building §5 and §6: precision aim, what a kick does, hit zones, the HUD canvas and dials, and how sound is made and placed.*
 
 *0.6 records what R2 and R3 found by building §3 and §4: what vertex light can't show, how a cone's edge is shaped, mipmaps, cut-outs, and how characters are drawn and lit.*
 
@@ -177,6 +179,17 @@ Raising ──> Ready ──trigger──> Firing ──cooldown──> Ready
 
 A normal guard has 100 health, so a pistol needs four body shots or one to the head. Knife, shotgun, grenades and remote charges follow the core four, through the same state machine.
 
+### As built (R4)
+
+- **A shot** is one ray from the eye through the crosshair, tilted by a random point inside the spread cone from the sim's own seeded generator. It is cast against the world and against every figure near its line; the nearest hit wins.
+- **Hit zones** are the bones' blocks, placed by the pose that draws them: head ×4, torso and pelvis ×1, limbs ×0.5. The hat is a zone of its own that takes no damage and comes off.
+- **Precision aim:** hold to zoom and slow to 40% speed. Look moves a crosshair over the middle 62% of the screen; pushing past that turns the view. The view applies look the sim hasn't taken in yet to the crosshair, so it never lags. The wheel changes zoom on a gun with two.
+- **Kick is only seen.** A shot knocks the gun back and tips the camera up for a moment, but the sim's aim doesn't move: where you point is where the next shot goes, widened by spread. Real recoil can be added to the sim later if the guns feel too tame.
+- **Noise** is a distance in metres. Each shot of a burst is 10% louder than the last, up to the gun's limit. How well it is heard somewhere is worked out along the least-lossy route through portals: 1.5 m lost at each opening, 16 m at a shut door.
+- **A bullet that lands on a lamp's fitting breaks it.**
+- **The gun on screen** is boxes in view space, drawn after the scene on a cleared depth buffer with its own 50° field of view, lit by the light where the player stands.
+- **Marks:** 32 for each kind of surface in fixed pools, lit like the surface; up to 8 red marks on a figure, fixed to the part struck.
+
 ## 6. HUD
 
 - Drawn on a fixed low-res canvas over the scene, at full frame rate.
@@ -184,6 +197,22 @@ A normal guard has 100 health, so a pistol needs four body shots or one to the h
 - **Ammo:** magazine and reserve, bottom right, with an icon for the round. The magazine number counts back up at the reload click.
 - **Crosshair:** only while aiming. **Messages:** one line, lower left. **Hit direction:** red edge flash.
 - The HUD reads the state and events only. A picture test feeds it made-up state, with no game running.
+
+### As built (R4)
+
+- The HUD has **its own low-res picture**, the same size as the scene's, redrawn every frame and scaled up over it. So it stays smooth when the scene is redrawn at 20 or 30 Hz, and its pixels match the scene's.
+- It is drawn from `HudState`, plain values. `HudDirector` works those out from the sim and its events and owns timing that is only the HUD's: dials stay 2 s after a hit, a message 3 s, the magazine number counts up at 30 a second after the reload click.
+- **Each dial is one continuous curved band** with thin slices through it, ten segments draining from the top (D-74). Health is amber, red at 30% and below; armour is blue.
+- The crosshair's gap opens with the gun's spread. A scoped gun hides itself and the HUD masks the view to a circle.
+- `--hud-demo` draws everything at once from made-up state.
+
+## 6a. Sound
+
+- **Made in code.** The synth is PolyGunner's: layered oscillators with envelopes. Added: a room tail (four damped echoes), which is what makes a gunshot sound like it happened in a place; and a muffled copy of every sound.
+- Rendered once at start-up at 22,050 Hz. The low rate is part of the period sound.
+- **The sim never plays a sound.** It raises events; `SoundDirector` plays the player's own gun straight and places the rest: volume by the route through the rooms, pan by the opening it came through, the muffled copy if that route passed a shut door.
+- A gun is a click, a body and a tail. The four are built to differ: the rifle brightest, the pocket pistol next, the silenced pistol dull and dry with no tail, the sniper rifle deepest and longest with the bolt after it.
+- **Checked by numbers, not by ear.** Tests measure length, level and brightness, and that the guns keep that order. Whether they sound good is Gavin's to judge; `--dump-sounds` writes them as WAV files.
 
 ## 7. Enemies
 
