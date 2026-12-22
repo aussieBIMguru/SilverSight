@@ -1,0 +1,80 @@
+namespace SilverSight.Sim.Player;
+
+/// <summary>Every feel number for the player's body. All first guesses until played.</summary>
+public sealed record PlayerTuning
+{
+    /// <summary>The defaults.</summary>
+    public static PlayerTuning Default { get; } = new();
+
+    /// <summary>Body radius in metres. Keeps the eye well clear of walls.</summary>
+    public float Radius { get; init; } = 0.3f;
+
+    /// <summary>Height standing, feet to top of head.</summary>
+    public float StandHeight { get; init; } = 1.75f;
+
+    /// <summary>Height crouched.</summary>
+    public float CrouchHeight { get; init; } = 1.0f;
+
+    /// <summary>How far the eye sits below the top of the head.</summary>
+    public float EyeBelowTop { get; init; } = 0.13f;
+
+    /// <summary>Metres per second the body's height changes when crouching or standing.</summary>
+    public float CrouchRate { get; init; } = 5f;
+
+    /// <summary>Running speed in metres per second: the default pace.</summary>
+    public float RunSpeed { get; init; } = 5.5f;
+
+    /// <summary>Speed with Walk held.</summary>
+    public float WalkSpeed { get; init; } = 2.2f;
+
+    /// <summary>Speed while crouched.</summary>
+    public float CrouchSpeed { get; init; } = 1.8f;
+
+    /// <summary>How fast speed changes on the ground, in metres per second squared. High: starts and stops are crisp.</summary>
+    public float GroundAcceleration { get; init; } = 50f;
+
+    /// <summary>How fast speed changes in the air. Low: a jump mostly keeps its heading.</summary>
+    public float AirAcceleration { get; init; } = 8f;
+
+    /// <summary>Height of the small jump in metres (BRIEF §5).</summary>
+    public float JumpHeight { get; init; } = 0.62f;
+
+    /// <summary>Gravity in metres per second squared. Heavier than real, so the jump is quick.</summary>
+    public float Gravity { get; init; } = 18f;
+
+    /// <summary>Fastest fall, in metres per second.</summary>
+    public float TerminalSpeed { get; init; } = 30f;
+
+    /// <summary>Highest step taken in stride on the ground.</summary>
+    public float StepHeight { get; init; } = 0.4f;
+
+    /// <summary>Highest edge the feet scrape over in the air, so a jump clears a little more than its height.</summary>
+    public float AirStepHeight { get; init; } = 0.1f;
+
+    /// <summary>Climbing speed on a ladder, in metres per second.</summary>
+    public float LadderSpeed { get; init; } = 2.2f;
+
+    /// <summary>How far beyond touching a ladder still counts as on it.</summary>
+    public float LadderReach { get; init; } = 0.2f;
+
+    /// <summary>Speed away from the wall when jumping off a ladder.</summary>
+    public float LadderJumpOffSpeed { get; init; } = 2.5f;
+
+    /// <summary>Seconds after jumping off before a ladder can be caught again.</summary>
+    public float LadderRegrabSeconds { get; init; } = 0.4f;
+
+    /// <summary>How quickly the eye catches up after a step, per second. Higher is snappier.</summary>
+    public float StepSmoothing { get; init; } = 16f;
+
+    /// <summary>How far up or down the view can tilt, in radians.</summary>
+    public float MaxPitch { get; init; } = 1.5f;
+
+    /// <summary>How far a door can be and still be opened with Use, in metres.</summary>
+    public float UseReach { get; init; } = 1.8f;
+
+    /// <summary>How far off the view's centre line a door can be and still be used, as a cosine.</summary>
+    public float UseConeCosine { get; init; } = 0.5f;
+
+    /// <summary>Upward speed that reaches <see cref="JumpHeight"/> under <see cref="Gravity"/>.</summary>
+    public float JumpSpeed => MathF.Sqrt(2f * Gravity * JumpHeight);
+}

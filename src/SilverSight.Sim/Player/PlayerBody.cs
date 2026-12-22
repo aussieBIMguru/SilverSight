@@ -1,0 +1,299 @@
+using System.Numerics;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Input;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim.Player;
+
+/// <summary>
+/// The player's body: an upright cylinder that runs, crouches, makes a small jump, slides along walls, takes
+/// steps and ramps in its stride, climbs ladders and stands on props. Axes: +Y up; yaw 0 faces −Z.
+/// </summary>
+public sealed class PlayerBody
+{
+    /// <summary>Longest plan move made in one go, as a part of the radius; faster moves are split up.</summary>
+    private const float SubstepFraction = 0.5f;
+
+    private const float GroundSnap = 0.02f;
+
+    private readonly PlayerTuning _tuning;
+    private readonly BodyCollider _collider = new();
+    private CommandButtons _previousButtons;
+    private float _stepOffset;
+    private float _previousStepOffset;
+    private float _ladderLockout;
+
+    /// <summary>Puts a body on the floor at a plan position.</summary>
+    /// <param name="level">The level.</param>
+    /// <param name="position">Where its feet are. Dropped to the floor if it starts in a room.</param>
+    /// <param name="yaw">Facing in radians.</param>
+    /// <param name="tuning">Feel numbers; the defaults if null.</param>
+    public PlayerBody(Level level, Vector3 position, float yaw, PlayerTuning? tuning = null)
+    {
+        _tuning = tuning ?? PlayerTuning.Default;
+        Height = PreviousHeight = _tuning.StandHeight;
+        Yaw = yaw;
+        Room = level.FindRoom(position + Vector3.UnitY * 0.1f);
+        if (Room >= 0)
+        {
+            position.Y = level.Rooms[Room].FloorAt(new Vector2(position.X, position.Z));
+            Grounded = true;
+        }
+
+        Position = PreviousPosition = position;
+    }
+
+    /// <summary>Feel numbers in use.</summary>
+    public PlayerTuning Tuning => _tuning;
+
+    /// <summary>Where the feet are.</summary>
+    public Vector3 Position { get; private set; }
+
+    /// <summary>Where the feet were one step ago.</summary>
+    public Vector3 PreviousPosition { get; private set; }
+
+    /// <summary>Speed in metres per second.</summary>
+    public Vector3 Velocity { get; private set; }
+
+    /// <summary>Turn in radians; positive is left.</summary>
+    public float Yaw { get; private set; }
+
+    /// <summary>Tilt in radians; positive is up.</summary>
+    public float Pitch { get; private set; }
+
+    /// <summary>Height now, feet to top of head: between crouched and standing.</summary>
+    public float Height { get; private set; }
+
+    /// <summary>Height one step ago.</summary>
+    public float PreviousHeight { get; private set; }
+
+    /// <summary>True while the feet are on something.</summary>
+    public bool Grounded { get; private set; }
+
+    /// <summary>True while holding a ladder.</summary>
+    public bool OnLadder { get; private set; }
+
+    /// <summary>Index of the room the body's centre is in, or −1.</summary>
+    public int Room { get; private set; }
+
+    /// <summary>True when lower than standing height.</summary>
+    public bool Crouched => Height < _tuning.StandHeight - 0.05f;
+
+    /// <summary>Where the eye is now. Steps are smoothed out so stairs don't jolt the view.</summary>
+    public Vector3 Eye => Position + Vector3.UnitY * (Height - _tuning.EyeBelowTop + _stepOffset);
+
+    /// <summary>Where the eye was one step ago.</summary>
+    public Vector3 PreviousEye => PreviousPosition + Vector3.UnitY * (PreviousHeight - _tuning.EyeBelowTop + _previousStepOffset);
+
+    /// <summary>The body's shape for collision right now.</summary>
+    public BodyShape Shape => new(_tuning.Radius, Height, Grounded ? _tuning.StepHeight : _tuning.AirStepHeight);
+
+    /// <summary>Advances one fixed step.</summary>
+    /// <param name="level">The level.</param>
+    /// <param name="state">Door positions.</param>
+    /// <param name="command">What the player asks for.</param>
+    /// <param name="stepSeconds">Length of the step.</param>
+    /// <param name="events">Where to report jumps and landings; may be null.</param>
+    public void Step(Level level, LevelState state, in PlayerCommand command, float stepSeconds, List<SimEvent>? events = null)
+    {
+        PreviousPosition = Position;
+        PreviousHeight = Height;
+        _previousStepOffset = _stepOffset;
+        bool jumpPressed = command.IsHeld(CommandButtons.Jump) && (_previousButtons & CommandButtons.Jump) == 0;
+        _previousButtons = command.Buttons;
+
+        Yaw = MathF.IEEERemainder(Yaw + command.LookYaw, MathF.Tau);
+        Pitch = Math.Clamp(Pitch + command.LookPitch, -_tuning.MaxPitch, _tuning.MaxPitch);
+
+        if (Room < 0)
+        {
+            // Outside every room (a bad start point): stay put rather than fall for ever.
+            return;
+        }
+
+        Vector2 plan = new(Position.X, Position.Z);
+        float feet = Position.Y;
+        Vector2 planVelocity = new(Velocity.X, Velocity.Z);
+        float rise = Velocity.Y;
+
+        _collider.Gather(level, state, plan, feet, Shape, Room, _tuning.Radius + 0.1f);
+        UpdateStance(level, command, plan, feet, stepSeconds);
+
+        Vector2 forward = new(-MathF.Sin(Yaw), -MathF.Cos(Yaw));
+        Vector2 right = new(MathF.Cos(Yaw), -MathF.Sin(Yaw));
+        Vector2 wish = forward * command.Move.Y + right * command.Move.X;
+        if (wish.LengthSquared() > 1f)
+        {
+            wish = Vector2.Normalize(wish);
+        }
+
+        // Ladder: pushing into it climbs, pulling back climbs down, and it holds you while you are off the ground.
+        _ladderLockout = MathF.Max(0f, _ladderLockout - stepSeconds);
+        Ladder? ladder = _ladderLockout > 0f ? null : FindLadder(level, plan, feet);
+        float climb = ladder is null ? 0f : Vector2.Dot(wish, ladder.IntoWall);
+        OnLadder = ladder is not null && (!Grounded || climb > 0.1f);
+        if (OnLadder && jumpPressed)
+        {
+            planVelocity = -ladder!.IntoWall * _tuning.LadderJumpOffSpeed;
+            _ladderLockout = _tuning.LadderRegrabSeconds;
+            OnLadder = false;
+            Grounded = false;
+            jumpPressed = false;
+        }
+
+        if (OnLadder)
+        {
+            Grounded = false;
+            rise = climb * _tuning.LadderSpeed;
+            if (feet >= ladder!.Def.TopY && rise > 0f)
+            {
+                rise = 0f;
+            }
+
+            // Never drift backwards off the rungs; only sideways or through the opening at the top.
+            if (climb < 0f)
+            {
+                wish -= ladder.IntoWall * climb;
+            }
+
+            planVelocity = wish * _tuning.WalkSpeed;
+        }
+        else
+        {
+            float speed = Crouched ? _tuning.CrouchSpeed : command.IsHeld(CommandButtons.Walk) ? _tuning.WalkSpeed : _tuning.RunSpeed;
+            float acceleration = Grounded ? _tuning.GroundAcceleration : _tuning.AirAcceleration;
+            planVelocity = Approach(planVelocity, wish * speed, acceleration * stepSeconds);
+
+            if (jumpPressed && Grounded && _collider.Headroom(level, plan, feet, Shape, Room) - feet > Height + 0.05f)
+            {
+                rise = _tuning.JumpSpeed;
+                Grounded = false;
+                events?.Add(new SimEvent(SimEventKind.Jumped, -1, Position));
+            }
+        }
+
+        // Across the floor, in pieces small enough that the circle can't skip past a wall.
+        float distance = planVelocity.Length() * stepSeconds;
+        int pieces = Math.Max(1, (int)MathF.Ceiling(distance / (_tuning.Radius * SubstepFraction)));
+        for (int i = 0; i < pieces; i++)
+        {
+            Vector2 before = plan;
+            plan += planVelocity * (stepSeconds / pieces);
+            _collider.Gather(level, state, plan, feet, Shape, Room, _tuning.Radius + 0.1f);
+            Vector2 carried = planVelocity;
+            plan = _collider.PushOut(level, plan, feet, Shape, ref planVelocity);
+            if (!Grounded && !OnLadder)
+            {
+                // In the air, touching something doesn't rob the jump of its speed: a jump at a crate from
+                // close up still carries over the edge once the feet are high enough.
+                planVelocity = carried;
+            }
+
+            int room = level.FindRoom(new Vector3(plan.X, feet, plan.Y), Room, _tuning.StepHeight + Level.BelowFloorTolerance);
+            if (room < 0)
+            {
+                // Squeezed out of the level: refuse the move.
+                plan = before;
+                planVelocity = Vector2.Zero;
+                break;
+            }
+
+            Room = room;
+        }
+
+        // Up and down.
+        _collider.Gather(level, state, plan, feet, Shape, Room, _tuning.Radius + 0.1f);
+        float floor = level.Rooms[Room].FloorAt(plan);
+        float support = _collider.SupportHeight(level, plan, feet, Shape, floor);
+        if (Grounded)
+        {
+            float change = support - feet;
+            if (change >= 0f || -change <= _tuning.StepHeight + GroundSnap)
+            {
+                // A step, a ramp or level ground: stay on it and let the eye catch up smoothly.
+                _stepOffset -= change;
+                feet = support;
+                rise = 0f;
+            }
+            else
+            {
+                Grounded = false;
+            }
+        }
+
+        if (!Grounded)
+        {
+            if (!OnLadder)
+            {
+                rise = MathF.Max(rise - _tuning.Gravity * stepSeconds, -_tuning.TerminalSpeed);
+            }
+
+            feet += rise * stepSeconds;
+            if (feet <= support)
+            {
+                if (rise < -1f)
+                {
+                    events?.Add(new SimEvent(SimEventKind.Landed, -1, new Vector3(plan.X, support, plan.Y), -rise));
+                }
+
+                feet = support;
+                rise = 0f;
+                Grounded = true;
+            }
+            else
+            {
+                float headroom = _collider.Headroom(level, plan, feet, Shape, Room);
+                if (feet + Height > headroom)
+                {
+                    feet = headroom - Height;
+                    rise = MathF.Min(rise, 0f);
+                }
+            }
+        }
+
+        _stepOffset = Math.Clamp(_stepOffset * MathF.Exp(-_tuning.StepSmoothing * stepSeconds), -_tuning.StepHeight, _tuning.StepHeight);
+        Position = new Vector3(plan.X, feet, plan.Y);
+        Velocity = new Vector3(planVelocity.X, rise, planVelocity.Y);
+    }
+
+    /// <summary>The direction the view faces.</summary>
+    public Vector3 Forward => Spectator.Forward(Yaw, Pitch);
+
+    /// <summary>Crouches while the button is held; stands again only where there is room.</summary>
+    private void UpdateStance(Level level, in PlayerCommand command, Vector2 plan, float feet, float stepSeconds)
+    {
+        float target = command.IsHeld(CommandButtons.Crouch) ? _tuning.CrouchHeight : _tuning.StandHeight;
+        if (target > Height)
+        {
+            float headroom = _collider.Headroom(level, plan, feet, Shape, Room) - feet;
+            target = MathF.Min(target, MathF.Max(Height, headroom));
+        }
+
+        float change = Math.Clamp(target - Height, -_tuning.CrouchRate * stepSeconds, _tuning.CrouchRate * stepSeconds);
+        Height += change;
+    }
+
+    /// <summary>The ladder within reach at this height, if any.</summary>
+    private Ladder? FindLadder(Level level, Vector2 plan, float feet)
+    {
+        foreach (int index in level.Rooms[Room].Ladders)
+        {
+            Ladder ladder = level.Ladders[index];
+            bool inHeight = feet >= ladder.Def.BottomY - 0.1f && feet <= ladder.Def.TopY + 0.05f;
+            if (inHeight && BodyCollider.DistanceToSegment(plan, ladder.Def.A, ladder.Def.B) <= _tuning.Radius + _tuning.LadderReach)
+            {
+                return ladder;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Moves a vector toward a target by at most <paramref name="maxChange"/>.</summary>
+    private static Vector2 Approach(Vector2 current, Vector2 target, float maxChange)
+    {
+        Vector2 difference = target - current;
+        float length = difference.Length();
+        return length <= maxChange || length < 1e-6f ? target : current + difference / length * maxChange;
+    }
+}

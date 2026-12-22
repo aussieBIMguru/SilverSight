@@ -63,6 +63,15 @@ Shadows, light through doorways, PNG textures and characters (R3). Weapons, heal
 - Build setting: CS1573 (some parameters documented, others not) is now off beside CS1591.
 - 77 tests pass.
 
+**22 Dec 2026, P1 and P2:** the player body, doors and events, built and tested together.
+- `World/BodyCollider.cs`: gathers what is solid near a body from every room its circle reaches (walls, jambs, rails, shut doors, steps too high, openings too low, props) and pushes the circle out. `CanPass` is the one rule for whether a body fits through a portal. Guards will use the same class.
+- `Player/PlayerBody.cs` and `PlayerTuning.cs` (every number named, all first guesses): run 5.5, walk 2.2, crouch 1.8 m/s; jump 0.62 m; step 0.4 m; radius 0.3 m. Steps and ramps keep the feet on the ground and the eye catches up smoothly. Ladders: push in to climb, pull back to climb down, jump to let go; walking off the top catches the ladder.
+- Found by test: touching a crate in mid-jump took away all forward speed, so a jump from close up never got over the edge. In the air the body now keeps its speed when it touches something.
+- `World/Doors.cs`: open on Use, hold, close; a door re-opens rather than shut on a body. Doors block bodies below 80% open and rays below 20% (`DoorRules`, first guesses).
+- `Core/SimEvent.cs` and `GameSim.cs`: the sim in one object, with an event list the view empties.
+- A seeded test wanders for 6,000 steps with random input and checks the body never leaves the level or enters a wall.
+- 104 tests pass.
+
 ## Feedback
 
 ## Result
