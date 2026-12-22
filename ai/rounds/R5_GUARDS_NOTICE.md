@@ -1,8 +1,8 @@
 # R5: Guards that notice and react
 
-*Planned 22 Dec 2026 with Gavin · Milestone M4, part 1 of 2 · Unattended · Status: Planned*
+*Planned 22 Dec 2026 with Gavin · Milestone M4, part 1 of 2 · Unattended · Status: Building (started 22 Dec 2026)*
 
-R4 is built and played. This plan was written alongside it, so check it against the code first (hit zones, noise, figures, the strike) and correct this file where they differ.
+R4 is closed. This plan was written alongside it, so check it against the code first (hit zones, noise, figures, the strike) and correct this file where they differ. Gavin, starting the round: "start R5 and go straight on to R6 when it's closed. I'm away, so this is unattended" (D-91).
 
 ## Goal
 

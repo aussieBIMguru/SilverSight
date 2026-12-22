@@ -31,10 +31,10 @@ None yet.
 - Recoil is only drawn (D-76). If the guns feel tame, give the sim a small real kick that the player has to pull down.
 - Guns in view are plain boxes. If they read as too crude next to the reshaped guards, give them the same treatment: tapered, cut corners, more parts. Reload is a dip out of view with no magazine seen.
 - No shell cases, no smoke, no sparks at a bullet strike, no flash on a figure's own gun. Tracers are single lines.
-- Sound: nothing has been heard yet. After Gavin's first listen, expect a tuning pass on every recipe in `Game/Audio/Sounds.cs`. Still to make: footsteps by surface, ambient hum, wind and sea, guards' voices, music (M9).
+- Sound: Gavin has passed the guns; the other recipes in `Game/Audio/Sounds.cs` (doors, impacts, reload, hurt) have had no comment yet. Still to make: footsteps by surface, ambient hum, wind and sea, guards' voices, music (M9).
 - Sounds are placed when they start and don't move or fade as you walk. Fine for short effects; loops (machinery, sea) will need live voices.
 - The room sets no reverb amount yet: every gunshot has its own fixed tail whatever room it is fired in (BRIEF §12 wants a tiled hall to ring and an office not to).
-- Bullet marks all take the fog of the room the eye is in, and a mark on a door stays in the air when the door slides away.
+- Bullet marks all take the fog of the room the eye is in. A mark on a door takes the door's light, not the lamps'.
 - The HUD's crosshair and dials are placed for 426×240 and 320×240 only. Hostage icons, the handler's portrait and the wrist computer are later rounds.
 - A figure's light is sampled every redraw. Fine for six; sample every few redraws when there are twenty guards.
 - Each body part is its own draw call (about 17 a figure). Batch them if guards ever cost more than the world.

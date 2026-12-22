@@ -1,6 +1,6 @@
 # R4: Weapons and HUD
 
-*Started 22 Dec 2026 · Milestone M3 · Unattended · Status: Play-test*
+*Started 22 Dec 2026 · Milestone M3 · Unattended · Status: Closed 22 Dec 2026*
 
 ## Goal
 
@@ -51,7 +51,7 @@ Guards and their reactions, pickups dropped by guards, knife, shotgun, grenades,
 ## Done when
 
 - [x] Every phase is done
-- [x] 0 warnings, all tests pass (458)
+- [x] 0 warnings, all tests pass (458 when built; 491 at close)
 - [x] Seen on screen, or listed in the handover as not seen (and for sound, not heard)
 - [x] HANDOVER, DECISIONS and BACKLOG are current
 - [x] The play-test sheet is in this file
@@ -209,8 +209,12 @@ Added after the first play-test:
 
 ## Result
 
-**Built, waiting for Gavin's play-test. Stopped here as Stage C says: no guards.**
+**Closed 22 Dec 2026 on Gavin's word ("wrap up R4"), after three rounds of his feedback the same day.** 491 tests, 0 warnings, smoke run green.
 
-The core four guns work end to end: on screen, fire, reload at the click, switching, holster, precision aim with a free crosshair and scope, spread, zone damage on posed figures, hats shot off, bullet marks by surface, tracers, muzzle flash that lights the room, noise that carries through portals, and 20 synthesised sounds placed by position. The HUD shows ammo, crosshair, the two dials as continuous sliced arcs, messages, hit direction and the scope. Bays `range` and `hud` are on the rig.
+The core four guns work end to end: on screen, fire, reload at the click, switching, holster, precision aim with a free crosshair and scope, spread, zone damage on posed figures, hats shot off, bullet marks by surface (on doors too, moving with the leaf), tracers, muzzle flash that lights the room, noise that carries through portals, and 23 synthesised sounds placed by position. Every gun can strike, and a strike knocks a figure out alive. The HUD shows ammo, crosshair, the two dials as continuous sliced arcs, messages, hit direction and the scope. Bays `range` and `hud` are on the rig, and a pad at the blast door (`--bay door`).
 
-Not built, by design or left for later (all in the backlog): guards and reactions, lean, auto-aim, glass that breaks, penetration, pickups, real recoil, footsteps and ambient sound, music.
+**What Gavin said:** guns "felt great"; rebuilt gun sounds "ok". Fixed from his notes: the scope's grid feel, "pew pew" guns, the weak unsilenced pistol, the knock-out's sound, bullet holes on doors.
+
+**Not yet tried by Gavin** (none of it blocks R5): the scope after its fix and the slightly slower aim on the other guns; the strike by hand; the louder Wren 9 and the knock-out's whack; holes on a door.
+
+Not built, by design or left for later (all in the backlog): lean, auto-aim, glass that breaks, penetration, pickups, real recoil, footsteps and ambient sound, music. Guards are R5 and R6.

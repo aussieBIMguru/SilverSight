@@ -4,12 +4,10 @@
 
 ## Now
 
-- **R4 (weapons and HUD) is built.** **Stopped there on purpose: no guards.** Nothing is in progress.
-- **R4 was play-tested by Gavin on 22 Dec 2026.** Guns "felt great". Three things came back and are done (R4, under Feedback): the scope felt locked to a grid (look is now slowed by the zoom); the guns sounded "too pew pew" (recipes rebuilt); and he asked for a melee strike that knocks out, on every gun (built). **He hasn't yet tried any of the three fixes**, nor the reshaped guards from R3.
-- **Next:** a second look at those, through `ai/workflows/PLAYTEST.md`. Then **[R5](rounds/R5_GUARDS_NOTICE.md)**. [`KICKOFF.md`](KICKOFF.md) now lists every round and how to start it; the old stages A to C are finished.
-- **Planning added the same day, in a separate session:** the story ([`STORY.md`](STORY.md)), R5 and R6 in full, R7 to R11 in outline (D-84 to D-90). Documents only, no code.
-- **Second listen, same day:** guns "sound ok"; the unsilenced pistol was a bit weak (made louder, with a mid-range layer) and the knock-out wanted a meatier whack with volume (it has its own sound now). Neither heard back yet.
-- **Bug fixed, same day:** bullet holes on doors were hidden inside the leaf and stayed in the air when it opened. They now belong to the door and move with it (`--bay door` to see).
+- **R4 (weapons and HUD) is closed** (22 Dec 2026). Gavin played it: guns "felt great", rebuilt sounds "ok". Everything he raised is fixed; see [R4](rounds/R4_WEAPONS.md) under Feedback.
+- **Not yet tried by Gavin from R4:** the scope after its fix (and the slightly slower aim on the other guns), the strike by hand, the louder Wren 9, the knock-out's whack, bullet holes on a door (`--bay door`), and the reshaped guards from R3.
+- **[R5](rounds/R5_GUARDS_NOTICE.md) (guards that notice and react) is building, unattended.** Gavin's instruction: go straight on to [R6](rounds/R6_GUARDS_FIGHT.md) when R5 is closed, without waiting for a play-test (D-91). Resume from R5's progress log.
+- [`KICKOFF.md`](KICKOFF.md) lists every round and how to start it. The story is in [`STORY.md`](STORY.md).
 - **State:** builds with 0 warnings, 491 tests pass, smoke run green.
 - **Tooling:** `git` isn't on PATH; use GitHub Desktop's copy (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`). Shaders build through the `dotnet-mgcb` local tool, restored by the build. Don't add `2>&1` to `dotnet` commands in PowerShell 5.1: it turns stderr lines into errors.
 
@@ -20,8 +18,8 @@
 | R1 Skeleton | M0 | Built; never played on its own (R2 replaced its scene) |
 | R2 Rooms and movement | M1 | Played once; fixes done |
 | R3 Lighting and graphics | M2 | Played once; fixes done. Gavin hasn't yet seen the reshaped guards |
-| R4 Weapons and HUD | M3 | Played once; fixes done, to be tried again |
-| R5 Guards that notice and react | M4 | Planned, next |
+| R4 Weapons and HUD | M3 | Closed. Played; fixes done, some not yet tried |
+| R5 Guards that notice and react | M4 | Building |
 | R6 to R11 | M4 to M6 | Planned; see `KICKOFF.md` |
 
 ## Working
