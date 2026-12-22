@@ -1,0 +1,162 @@
+namespace SilverSight.Sim.Bodies;
+
+/// <summary>
+/// A short animation: poses at set times, blended in between and usually looped. A held pose is a clip with
+/// one key. Sampling is a pure function of time, so an animation looks the same in a replay.
+/// </summary>
+public sealed class PoseClip
+{
+    private readonly (float Time, Pose Pose)[] _keys;
+
+    /// <summary>Creates a clip.</summary>
+    /// <param name="name">The name levels and code refer to it by.</param>
+    /// <param name="length">Seconds it lasts; after that a looping clip starts again.</param>
+    /// <param name="loops">Whether it repeats or holds its last pose.</param>
+    /// <param name="keys">Poses and the times they are reached, in order, starting at 0.</param>
+    public PoseClip(string name, float length, bool loops, params (float Time, Pose Pose)[] keys)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(keys.Length, 1);
+        Name = name;
+        Length = MathF.Max(length, 0.001f);
+        Loops = loops;
+        _keys = keys;
+    }
+
+    /// <summary>The name levels and code refer to it by.</summary>
+    public string Name { get; }
+
+    /// <summary>Seconds it lasts.</summary>
+    public float Length { get; }
+
+    /// <summary>Whether it repeats.</summary>
+    public bool Loops { get; }
+
+    /// <summary>A clip that just holds one pose.</summary>
+    public static PoseClip Held(string name, Pose pose) => new(name, 1f, loops: true, (0f, pose));
+
+    /// <summary>Writes the pose at a time into <paramref name="into"/>. Allocates nothing.</summary>
+    public void Sample(double seconds, Pose into)
+    {
+        float time = Loops
+            ? (float)(seconds - Math.Floor(seconds / Length) * Length)
+            : (float)Math.Clamp(seconds, 0.0, Length);
+
+        // Find the keys either side. A looping clip blends from its last key back round to its first.
+        int next = 0;
+        while (next < _keys.Length && _keys[next].Time <= time)
+        {
+            next++;
+        }
+
+        (float Time, Pose Pose) from = _keys[Math.Max(0, next - 1)];
+        (float Time, Pose Pose) to;
+        float toTime;
+        if (next < _keys.Length)
+        {
+            to = _keys[next];
+            toTime = to.Time;
+        }
+        else if (Loops)
+        {
+            to = _keys[0];
+            toTime = Length;
+        }
+        else
+        {
+            into.CopyFrom(from.Pose);
+            return;
+        }
+
+        float span = toTime - from.Time;
+        float amount = span <= 1e-5f ? 1f : (time - from.Time) / span;
+
+        // Ease in and out of each key, so limbs slow as they change direction.
+        Pose.Blend(from.Pose, to.Pose, amount * amount * (3f - 2f * amount), into);
+    }
+}
+
+/// <summary>The poses and clips characters use so far. Angles are first guesses, judged from pictures.</summary>
+public static class Poses
+{
+    /// <summary>Hips this far below standing put one knee on the ground.</summary>
+    private const float KneelDrop = -0.4f;
+
+    /// <summary>Standing at ease, arms a little out from the sides.</summary>
+    public static Pose Stand { get; } = new Pose()
+        .Turn(BodyPart.UpperArmLeft, roll: -5f).Turn(BodyPart.UpperArmRight, roll: 5f)
+        .Turn(BodyPart.LowerArmLeft, pitch: 8f).Turn(BodyPart.LowerArmRight, pitch: 8f);
+
+    /// <summary>Standing square with a pistol held out in both hands.</summary>
+    public static Pose Aim { get; } = new Pose()
+        .Turn(BodyPart.Torso, yaw: -12f).Turn(BodyPart.Head, yaw: 12f)
+        .Turn(BodyPart.UpperArmRight, pitch: 86f, roll: -8f).Turn(BodyPart.LowerArmRight, pitch: 4f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 70f, roll: 28f).Turn(BodyPart.LowerArmLeft, pitch: 26f)
+        .Turn(BodyPart.UpperLegLeft, pitch: 14f).Turn(BodyPart.LowerLegLeft, pitch: -16f)
+        .Turn(BodyPart.UpperLegRight, pitch: -10f).Turn(BodyPart.FootRight, pitch: 10f)
+        .Hips(y: -0.02f);
+
+    /// <summary>Down on the right knee, aiming.</summary>
+    public static Pose Kneel { get; } = new Pose()
+        .Hips(y: KneelDrop)
+        .Turn(BodyPart.Torso, pitch: 6f)
+        .Turn(BodyPart.UpperLegLeft, pitch: 76f).Turn(BodyPart.LowerLegLeft, pitch: -76f)
+        .Turn(BodyPart.UpperLegRight, pitch: -4f).Turn(BodyPart.LowerLegRight, pitch: -86f).Turn(BodyPart.FootRight, pitch: -88f)
+        .Turn(BodyPart.UpperArmRight, pitch: 82f, roll: -8f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 68f, roll: 28f).Turn(BodyPart.LowerArmLeft, pitch: 26f);
+
+    /// <summary>Hands up.</summary>
+    public static Pose Surrender { get; } = new Pose()
+        .Turn(BodyPart.Head, pitch: -6f)
+        .Turn(BodyPart.UpperArmLeft, roll: -112f).Turn(BodyPart.LowerArmLeft, roll: -58f)
+        .Turn(BodyPart.UpperArmRight, roll: 112f).Turn(BodyPart.LowerArmRight, roll: 58f);
+
+    private static readonly Pose Breathe = new Pose()
+        .Turn(BodyPart.Torso, pitch: 2.5f).Turn(BodyPart.Head, pitch: -2.5f, yaw: 6f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 4f, roll: -7f).Turn(BodyPart.UpperArmRight, pitch: 4f, roll: 7f)
+        .Turn(BodyPart.LowerArmLeft, pitch: 10f).Turn(BodyPart.LowerArmRight, pitch: 10f);
+
+    private static readonly Pose StrideLeft = new Pose()
+        .Turn(BodyPart.Torso, pitch: 4f)
+        .Turn(BodyPart.UpperLegLeft, pitch: 30f).Turn(BodyPart.LowerLegLeft, pitch: -12f)
+        .Turn(BodyPart.UpperLegRight, pitch: -24f).Turn(BodyPart.LowerLegRight, pitch: -32f).Turn(BodyPart.FootRight, pitch: 20f)
+        .Turn(BodyPart.UpperArmLeft, pitch: -22f, roll: -4f).Turn(BodyPart.LowerArmLeft, pitch: 14f)
+        .Turn(BodyPart.UpperArmRight, pitch: 26f, roll: 4f).Turn(BodyPart.LowerArmRight, pitch: 28f)
+        .Hips(y: -0.03f);
+
+    /// <summary>Every clip, by name.</summary>
+    public static IReadOnlyDictionary<string, PoseClip> Clips { get; } = new[]
+    {
+        new PoseClip("idle", 3.2f, loops: true, (0f, Stand), (1.6f, Breathe)),
+        PoseClip.Held("aim", Aim),
+        PoseClip.Held("kneel", Kneel),
+        PoseClip.Held("surrender", Surrender),
+        new PoseClip("walk", 0.9f, loops: true, (0f, StrideLeft), (0.45f, StrideLeft.Mirrored())),
+    }.ToDictionary(clip => clip.Name, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The clip with a name, or the idle clip if there is none.</summary>
+    public static PoseClip Find(string name) => Clips.TryGetValue(name, out PoseClip? clip) ? clip : Clips["idle"];
+}
+
+/// <summary>What a character wears, as texture names. The view picks the textures up by these.</summary>
+/// <param name="Name">The name levels refer to it by.</param>
+/// <param name="Face">Front of the head.</param>
+/// <param name="Head">Sides, back and top of the head.</param>
+/// <param name="Chest">Front of the torso.</param>
+/// <param name="Cloth">Sleeves, trousers and back.</param>
+/// <param name="Skin">Hands.</param>
+/// <param name="Boot">Feet.</param>
+public sealed record Outfit(string Name, string Face, string Head, string Chest, string Cloth, string Skin, string Boot)
+{
+    /// <summary>A guard in olive fatigues.</summary>
+    public static Outfit Guard { get; } = new("guard", "face_guard_a", "cap_olive", "uniform_olive", "cloth_olive", "skin", "boot");
+
+    /// <summary>An officer in grey.</summary>
+    public static Outfit Officer { get; } = new("officer", "face_guard_b", "cap_grey", "uniform_grey", "cloth_grey", "skin", "boot");
+
+    /// <summary>Every outfit.</summary>
+    public static IReadOnlyList<Outfit> All { get; } = [Guard, Officer];
+
+    /// <summary>The outfit with a name, or the guard's if there is none.</summary>
+    public static Outfit Find(string name) =>
+        All.FirstOrDefault(outfit => string.Equals(outfit.Name, name, StringComparison.OrdinalIgnoreCase)) ?? Guard;
+}

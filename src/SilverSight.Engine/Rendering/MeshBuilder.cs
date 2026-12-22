@@ -160,6 +160,30 @@ public sealed class MeshBuilder
     public MeshBuilder AddRoomBox(Vector3 min, Vector3 max, Color colour, float metresPerRepeat = 1f) =>
         AddBoxFaces(min, max, _ => colour, metresPerRepeat, inward: true);
 
+    /// <summary>
+    /// Adds one side of an axis-aligned box, seen from outside, with a chosen patch of the texture stretched
+    /// over it: <paramref name="uvTopLeft"/> at the side's top-left corner as you look at it and
+    /// <paramref name="uvBottomRight"/> at its bottom-right. For faces and uniforms, which must fit exactly.
+    /// </summary>
+    public MeshBuilder AddBoxFace(Vector3 min, Vector3 max, BoxSide side, Vector2 uvTopLeft, Vector2 uvBottomRight)
+    {
+        // Top-left, bottom-left, bottom-right, top-right, as seen from outside.
+        (Vector3 a, Vector3 b, Vector3 c, Vector3 d) = side switch
+        {
+            BoxSide.Front => (new Vector3(max.X, max.Y, min.Z), new Vector3(max.X, min.Y, min.Z), new Vector3(min.X, min.Y, min.Z), new Vector3(min.X, max.Y, min.Z)),
+            BoxSide.Back => (new Vector3(min.X, max.Y, max.Z), new Vector3(min.X, min.Y, max.Z), new Vector3(max.X, min.Y, max.Z), new Vector3(max.X, max.Y, max.Z)),
+            BoxSide.Right => (new Vector3(max.X, max.Y, max.Z), new Vector3(max.X, min.Y, max.Z), new Vector3(max.X, min.Y, min.Z), new Vector3(max.X, max.Y, min.Z)),
+            BoxSide.Left => (new Vector3(min.X, max.Y, min.Z), new Vector3(min.X, min.Y, min.Z), new Vector3(min.X, min.Y, max.Z), new Vector3(min.X, max.Y, max.Z)),
+            BoxSide.Top => (new Vector3(min.X, max.Y, min.Z), new Vector3(min.X, max.Y, max.Z), new Vector3(max.X, max.Y, max.Z), new Vector3(max.X, max.Y, min.Z)),
+            _ => (new Vector3(min.X, min.Y, max.Z), new Vector3(min.X, min.Y, min.Z), new Vector3(max.X, min.Y, min.Z), new Vector3(max.X, min.Y, max.Z)),
+        };
+
+        Vector2 uvA = uvTopLeft, uvB = new(uvTopLeft.X, uvBottomRight.Y), uvC = uvBottomRight, uvD = new(uvBottomRight.X, uvTopLeft.Y);
+        AddTriangle(a, b, c, uvA, uvB, uvC, Color.White);
+        AddTriangle(a, c, d, uvA, uvC, uvD, Color.White);
+        return this;
+    }
+
     /// <summary>Copies the triangles to the GPU.</summary>
     public Mesh Upload(GraphicsDevice device) => new(device, [.. _vertices]);
 
@@ -186,6 +210,23 @@ public sealed class MeshBuilder
         Face(b01, b00, b10, b11, -Vector3.UnitY * sign);
         return this;
     }
+}
+
+/// <summary>A side of an axis-aligned box. Front is −Z, the way a character faces.</summary>
+public enum BoxSide
+{
+    /// <summary>The −Z side.</summary>
+    Front,
+    /// <summary>The +Z side.</summary>
+    Back,
+    /// <summary>The −X side.</summary>
+    Left,
+    /// <summary>The +X side.</summary>
+    Right,
+    /// <summary>The +Y side.</summary>
+    Top,
+    /// <summary>The −Y side.</summary>
+    Bottom,
 }
 
 /// <summary>Triangles on the GPU, ready to draw with any effect whose vertex input is position, colour, texture.</summary>

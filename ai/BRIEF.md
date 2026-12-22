@@ -132,8 +132,8 @@ PolyGunner imitates flat-shaded 16-bit polygons. This game is one generation lat
 | Feature | PolyGunner | SilverSight |
 |---|---|---|
 | Surfaces | Flat colour | Small PNG textures, 32×32 or 64×64, few colours |
-| Filtering | None | **Three-point filter**, the smeary look of that hardware |
-| Lighting | One sun, hard bands | **Baked vertex colours** per room, smoothly blended, plus muzzle flashes |
+| Filtering | None | **Three-point filter**, the smeary look of that hardware, with mipmaps so distant floors don't shimmer |
+| Lighting | One sun, hard bands | **Baked vertex colours** per room, smoothly blended, plus muzzle flashes, searchlights and beacons drawn live |
 | Vertex wobble | On | **Off.** Wobble belongs to a different console; kept as a toggle |
 | Distance | Pop-in, banded fade | **Smooth fog**, which also hides the far edge outdoors |
 | Resolution | 320×240 | 320×240, slightly soft on upscale |

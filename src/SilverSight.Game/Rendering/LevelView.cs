@@ -36,6 +36,7 @@ public sealed class LevelView : IDisposable
     private readonly Level _level;
     private readonly LevelState _state;
     private readonly SkyView _sky;
+    private readonly FigureView _figures;
     private readonly List<(Texture2D Texture, Mesh Mesh)>[] _rooms;
     private readonly DoorView[] _doors;
     private readonly PortalView _portals = new();
@@ -54,6 +55,7 @@ public sealed class LevelView : IDisposable
         _level = level;
         _state = state;
         _sky = new SkyView(device, level.Def.Sky, textures);
+        _figures = new FigureView(device, level, textures);
 
         _rooms = new List<(Texture2D, Mesh)>[level.Rooms.Count];
         for (int i = 0; i < _rooms.Length; i++)
@@ -189,6 +191,8 @@ public sealed class LevelView : IDisposable
             }
         }
 
+        triangles += _figures.Draw(_device, _world, _level, _state, _portals, lights, simSeconds);
+
         foreach (DoorView door in _doors)
         {
             Portal portal = _level.Portals[_level.Doors[door.Index]];
@@ -199,7 +203,7 @@ public sealed class LevelView : IDisposable
 
             _world.SetFog(_level.Rooms[portal.RoomA].Def.Fog.ToFog());
             _world.SetLights(reaching[..lights.Gather(_level, simSeconds, portal.RoomA, reaching)]);
-            triangles += door.Draw(_device, _world, _state.DoorOpen[door.Index]);
+            triangles += door.Draw(_device, _world, _state.DoorOpen[door.Index], camera.Eye.ToXna());
         }
 
         _world.SetLights([]);
@@ -225,6 +229,7 @@ public sealed class LevelView : IDisposable
         }
 
         _sky.Dispose();
+        _figures.Dispose();
     }
 
     /// <summary>The fog of the first open-sky room in view, for the sea.</summary>

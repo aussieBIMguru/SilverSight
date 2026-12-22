@@ -28,7 +28,10 @@ public sealed class DoorView : IDisposable
     private readonly Matrix _placement;
     private readonly float _width;
     private readonly float _height;
-    private Vector3 _light = Vector3.One;
+    private readonly Vector3 _middle;
+    private readonly Vector3 _towardsRoomA;
+    private Vector3 _lightA = Vector3.One;
+    private Vector3 _lightB = Vector3.One;
 
     /// <summary>Builds the leaf for a door.</summary>
     public DoorView(GraphicsDevice device, Level level, int doorIndex, TextureSet textures)
@@ -46,6 +49,11 @@ public sealed class DoorView : IDisposable
         builder.AddBox(new Vector3(0f, 0f, -Thickness / 2f), new Vector3(_width, _height, Thickness / 2f), Color.White, MathF.Max(_width, _height));
         _mesh = builder.Upload(device);
 
+        N.Vector2 middle = (portal.A + portal.B) / 2f;
+        N.Vector2 intoA = level.Rooms[portal.RoomA].Edges[portal.EdgeA].InwardNormal;
+        _middle = new Vector3(middle.X, portal.Sill, middle.Y);
+        _towardsRoomA = new Vector3(intoA.X, 0f, intoA.Y);
+
         N.Vector2 along = N.Vector2.Normalize(portal.B - portal.A);
         float turn = MathF.Atan2(-along.Y, along.X);
         _placement = Matrix.CreateRotationY(turn) * Matrix.CreateTranslation(portal.A.X, portal.Sill, portal.A.Y);
@@ -61,18 +69,20 @@ public sealed class DoorView : IDisposable
         N.Vector2 middle = (portal.A + portal.B) / 2f;
         N.Vector3 point = new(middle.X, (portal.Sill + portal.Head) / 2f, middle.Y);
 
-        // A door has a room on each side; take the brighter, so it never reads as a black slab from one of them.
-        N.Vector3 a = LightSampler.At(level, state, point, N.Vector3.Zero, portal.RoomA);
-        N.Vector3 b = LightSampler.At(level, state, point, N.Vector3.Zero, portal.RoomB);
-        _light = N.Vector3.Max(a, b).ToXna();
+        // A door has a room on each side, often lit quite differently. Keep both, and draw with the light of
+        // whichever side the camera is on.
+        _lightA = LightSampler.At(level, state, point, N.Vector3.Zero, portal.RoomA).ToXna();
+        _lightB = LightSampler.At(level, state, point, N.Vector3.Zero, portal.RoomB).ToXna();
     }
 
     /// <summary>Draws the leaf where it is now and returns its triangle count.</summary>
     /// <param name="device">The graphics device.</param>
     /// <param name="world">The world shader, with camera, look and fog set.</param>
     /// <param name="open">How far it is open, 0..1.</param>
-    public int Draw(GraphicsDevice device, WorldEffect world, float open)
+    /// <param name="eye">Where the camera is, to pick which room's light falls on the side in view.</param>
+    public int Draw(GraphicsDevice device, WorldEffect world, float open, Vector3 eye)
     {
+        bool onSideA = Vector3.Dot(eye - _middle, _towardsRoomA) >= 0f;
         Matrix moved = _kind switch
         {
             DoorKind.Slide => Matrix.CreateTranslation(-open * _width * Travel, 0f, 0f),
@@ -81,7 +91,7 @@ public sealed class DoorView : IDisposable
         };
 
         world.SetWorld(moved * _placement);
-        world.SetTint(_light);
+        world.SetTint(onSideA ? _lightA : _lightB);
         world.SetTexture(_texture);
         world.Draw(device, _mesh);
         return _mesh.TriangleCount;

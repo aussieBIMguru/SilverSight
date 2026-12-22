@@ -20,8 +20,17 @@ None yet.
 - Props are axis-aligned boxes owned by one room. Add a turn about Y, and let rays and bodies find a prop that straddles two rooms.
 - Rails never stop a ray. When bullets arrive (R4), decide whether a rail stops one.
 - Small T-junctions remain where a door jamb meets the floor (the floor has no vertex there). Not seen to sparkle; add the jamb to the floor's cuts if it ever does.
-- A door is lit by one sample at its middle and takes the fog of one of its two rooms. Fine for now; look again if a door between a dark room and a bright one reads wrongly.
+- A door takes the fog of one of its two rooms. Look again if a door between a foggy room and a clear one reads wrongly.
 - Lean (Q and E while aiming) is bound but does nothing until precision aim exists (R4).
+- Figures don't block the player or stop rays: they are drawn only. They get a body and hit zones with weapons and the dummy (R4, M4).
+- A figure's light is sampled every redraw. Fine for six; sample every few redraws when there are twenty guards.
+- Each body part is its own draw call (about 17 a figure). Batch them if guards ever cost more than the world.
+- Moving lights have no shadows inside the rooms they reach, and no visible beam in the air. A cone of faint additive haze would sell the searchlight.
+- Vertex light can't show a shadow smaller than a room's cell (ENGINE §4). If small shadows matter, split faces finer near lamps only.
+- Glass is an opaque texture for now; blending glass, and decals, come with weapons (R4).
+- Texture set gaps to paint as levels need them: posters and notices, more signs, a second wall for living quarters, wooden floor, a helipad marking, more faces. Hand repaints go in `assets/textures/custom`.
+- The walk clip is two keys. A proper cycle needs contact and passing poses, and feet that don't slide, once guards move (M4).
+- The texture tool's tile check steps over joints up to 4 pixels wide. A wider deliberate border would need the texture marked as not tiling.
 - Open areas: uneven ground and foliage (D-51) need an answer before Mission 8.
 
 ## Ideas

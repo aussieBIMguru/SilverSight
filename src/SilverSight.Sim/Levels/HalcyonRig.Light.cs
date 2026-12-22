@@ -76,6 +76,14 @@ public static partial class HalcyonRig
         // The mast it stands on, against the block wall.
         b.Prop("deck.mast", "deck.1", new Vector3(14.5f, 0f, -5.3f), new Vector3(15.1f, 7.4f, -4.7f), "hull_rust", 2f);
 
+        // Posed figures, one in each kind of light. They only stand and play a clip until guards arrive (M4).
+        b.Figure("light.guard.hall", hall, new Vector3(10.6f, 0f, 7.3f), -90f, "walk", "guard");
+        b.Figure("light.guard.bright", bright, new Vector3(13.2f, 0f, 9.4f), 150f, "idle", "guard");
+        b.Figure("light.officer.bright", bright, new Vector3(11.6f, 0f, 11.2f), -120f, "surrender", "officer");
+        b.Figure("light.guard.dark", dark, new Vector3(9.9f, 0f, 9.3f), -20f, "aim", "guard");
+        b.Figure("light.guard.red", coloured, new Vector3(6.6f, 0f, 9.4f), 20f, "kneel", "guard");
+        b.Figure("deck.officer", "deck.5", new Vector3(24.4f, 0f, 4.2f), -110f, "idle", "officer");
+
         b.Pad("bay.light", hall, new Vector3(13.2f, 0f, 7.1f), 90f);
     }
 }

@@ -1,6 +1,6 @@
 # R3: Lighting and graphics
 
-*Started 22 Dec 2026 · Milestone M2 · Unattended · Status: Building*
+*Started 22 Dec 2026 · Milestone M2 · Unattended · Status: Play-test*
 
 ## Goal
 
@@ -31,11 +31,11 @@ Weapons and real muzzle flashes, hit zones, animation driven by behaviour, decal
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | Textures as PNG | `tools/SilverSight.TextureGen` draws about 30 original textures with small palettes into `assets/textures/generated`, checks each one tiles, and saves a contact sheet that has been looked at. The game loads PNGs at startup and `custom/` wins. Cut-out texels and mipmaps work. The code painters are gone. | |
-| P1 | Baked light and the `light` bay | A bay with bright, dark and coloured rooms side by side and a doorway spilling light. Lamps break through the sim and the rooms they lit are re-baked. Tests; pictures before and after. | |
-| P2 | Moving and dynamic lights | A searchlight and an alarm beacon sweep on the sim clock; a flash lights the room for a moment; the sim can say whether a point is in a beam. Tests; pictures. | |
-| P3 | Characters | A skeleton, named poses and blending in the sim; guards drawn from parts with face and uniform textures, lit by the room. Tests; pictures. | |
-| P4 | Wrap-up | Handover, backlog, decisions, BRIEF and ENGINE checked against what was built. | |
+| P0 | Textures as PNG | `tools/SilverSight.TextureGen` draws about 30 original textures with small palettes into `assets/textures/generated`, checks each one tiles, and saves a contact sheet that has been looked at. The game loads PNGs at startup and `custom/` wins. Cut-out texels and mipmaps work. The code painters are gone. | Done |
+| P1 | Baked light and the `light` bay | A bay with bright, dark and coloured rooms side by side and a doorway spilling light. Lamps break through the sim and the rooms they lit are re-baked. Tests; pictures before and after. | Done |
+| P2 | Moving and dynamic lights | A searchlight and an alarm beacon sweep on the sim clock; a flash lights the room for a moment; the sim can say whether a point is in a beam. Tests; pictures. | Done; seen as stills, not in motion |
+| P3 | Characters | A skeleton, named poses and blending in the sim; guards drawn from parts with face and uniform textures, lit by the room. Tests; pictures. | Done; seen as stills, not in motion |
+| P4 | Wrap-up | Handover, backlog, decisions, BRIEF and ENGINE checked against what was built. | Done |
 
 ### Watch for
 
@@ -46,10 +46,10 @@ Weapons and real muzzle flashes, hit zones, animation driven by behaviour, decal
 
 ## Done when
 
-- [ ] Every phase is done
-- [ ] 0 warnings, all tests pass
-- [ ] Seen on screen, or listed in the handover as not seen
-- [ ] HANDOVER, DECISIONS and BACKLOG are current
+- [x] Every phase is done
+- [x] 0 warnings, all tests pass (302)
+- [x] Seen on screen, or listed in the handover as not seen
+- [x] HANDOVER, DECISIONS and BACKLOG are current
 
 ## Progress log
 
@@ -77,6 +77,25 @@ Weapons and real muzzle flashes, hit zones, animation driven by behaviour, decal
 - **Pictures looked at:** the hall with the beacon's red patch; the hall with its lamps broken (dark, beacon still turning); the dark room with the crate lit through the doorway; the same with a flash; the bright room and its block; the red and green room; the searchlight's patch on the deck.
 - 275 tests pass.
 
+**22 Dec 2026, P3:** jointed characters, posed and lit.
+- Sim `Bodies/Skeleton.cs`: 15 blocks joined at joints, about 1.8 m tall. `Bodies/Pose.cs`: a turn per joint plus a hip offset; blending; mirroring; `PlaceParts` gives each block's place in the world. `Bodies/PoseClip.cs`: clips sampled as a pure function of time, the named poses (stand, aim, kneel, surrender, a two-key walk) and the two outfits.
+- Level: `FigureDef` puts a posed figure in a room. The rig has six: a guard walking on the spot in the hall, a guard at ease and an officer with his hands up in the bright room, a guard aiming in the spill of the dark room, a guard kneeling in the red and green room, and an officer on the deck where the searchlight passes.
+- Game: `FigureView` builds each outfit's blocks once (face on the head's front, uniform on the chest) and draws each figure a block at a time with a light colour and direction from the room, eased. `MeshBuilder.AddBoxFace` maps a chosen patch of a texture onto one side of a box.
+- **Found by test:** the kneel put the rear foot 15 cm into the floor (toes pointing down). The foot now lies back along the ground.
+- **Found by looking:** a door between the red room and the hall glowed from the dark side, because it took the brighter of its two rooms' light. It now keeps both and uses the camera's side (D-71).
+- **Pictures looked at:** the guard walking towards the camera in the hall; the officer with hands up and the guard at ease, either side of the block; the guard's back lit through the dark room's doorway; the kneeling guard in red and green light; the officer on the deck in the searchlight's patch; a guard seen through a doorway from the hall.
+- 302 tests pass.
+
+**22 Dec 2026, P4:** wrap-up. ENGINE is 0.6 (what vertex light can't show, cone edges, mipmaps, cut-outs, characters). BRIEF's look table mentions mipmaps and live lights. D-64 to D-71 logged. `Level.cs` split again (`LevelParts.cs`). Swept for leftover markers and third-party names: none. Last check: a stand-in file dropped into `assets/textures/custom` as `floor_tiles.png` showed in the corridor ("1 custom" in the log), then was removed; the folder holds only its README.
+
 ## Feedback
 
 ## Result
+
+**Built, waiting for Gavin's play-test.** The rig is drawn with 37 original PNG textures that Gavin can repaint (`assets/textures/custom` wins and is never written by the tool). Lamps cast shadows, spill through open doorways and can be broken; a searchlight sweeps the deck and a beacon turns in the lamp store; a flash lights a room for a moment; and six posed guards stand in bright, dark and coloured light.
+
+Everything moving has been seen only as stills: the sweep, the beacon, the walk clip, a lamp breaking and a flash fading are proven by tests and by pictures at chosen moments, not watched.
+
+Moved to the backlog: figures don't block the player yet; the texture set has no decals; glass doesn't blend; the searchlight has no visible beam in the air.
+
+Play-test: `dotnet run --project src/SilverSight -- --bay light`. F10 breaks the nearest lamp, F11 lets off a flash. To repaint a texture, copy it from `assets/textures/generated` to `assets/textures/custom`, paint it, and run again.

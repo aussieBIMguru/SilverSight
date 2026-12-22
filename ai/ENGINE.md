@@ -1,6 +1,8 @@
 # SilverSight: Engine design
 
-*Version 0.5 · 22 Dec 2026. The design from the top down: the whole first, then each system, then how each is proven. `BRIEF.md` says what the game is; this says how the engine is put together. Numbers are first guesses.*
+*Version 0.6 · 22 Dec 2026. The design from the top down: the whole first, then each system, then how each is proven. `BRIEF.md` says what the game is; this says how the engine is put together. Numbers are first guesses.*
+
+*0.6 records what R2 and R3 found by building §3 and §4: what vertex light can't show, how a cone's edge is shaped, mipmaps, cut-outs, and how characters are drawn and lit.*
 
 *0.5 is the sceptical review before R2 (DECISIONS D-49 to D-58). What changed: a world model section (§3), light sampling moved into the sim, moving lights done in the shader, faces split on a world grid, open areas spelled out, textures as PNG files, and the systems table put in an order that can be built.*
 
@@ -33,7 +35,7 @@
 |---|---|---|---|
 | **World** | Sim | Rooms, portals, door movement, lamps and moving lights, ray casts, light at a point, what can be seen from where, sound spread, routes | Nothing |
 | **Player** | Sim | Movement, small jump, stance, ladders, health, armour, view angles | World |
-| **Bodies** | Sim | Joints, poses, hit zones, animation timing | Nothing |
+| **Bodies** | Sim | Skeleton, poses, clips, animation timing; hit zones from R4 | Nothing |
 | **Weapons** | Sim | Fire, reload, switch, spread, ray hits, noise | World, Bodies |
 | **Devices** | Sim | Locks, terminals, safes, cameras, spotlight controls, planted items, links between them | World |
 | **Guards** | Sim | Senses, decisions, movement, shooting | World, Bodies, Weapons, Devices |
@@ -107,6 +109,8 @@ Vertex light needs vertices, so big faces are split. Three traps, and the answer
 - **Texture seams.** Texture coordinates also come from world position, so a floor tiles straight across the join between two rooms.
 - **Triangle count.** A 1 m grid makes a plain room about 600 triangles and would make the deck thousands. The cell size is set per room: 1 m indoors, 2 m or more outdoors where light is flat.
 
+**What it can't show:** a shadow much smaller than the cell. A 0.5 m pillar on a 1 m grid casts nothing you can see; a 1 m block in a room split at 0.5 m casts a clear one. Where a shadow matters to the look or to play, make the caster big or split the room finer. A lamp's strength may go above 1, which is how light is made to reach through a doorway and still read.
+
 ### Moving and dynamic lights
 
 Baked vertex light can't move, and re-baking 60 times a second is out of the question. So these are done **in the world shader, per pixel**: up to 4 lights for each room drawn, each a point or a cone, added to the baked colour. The facing comes from the surface itself (screen-space derivatives), so meshes need no normals.
@@ -114,6 +118,16 @@ Baked vertex light can't move, and re-baking 60 times a second is out of the que
 - The sim owns the light's position and aim; it steps on the sim clock, so a sweep is the same in a replay.
 - A light is applied only to its own room and the rooms the world says it reaches through open portals. That stops a searchlight shining through a wall into the room behind. Inside those rooms it has no shadows; props don't block it. Accepted for now.
 - "Am I lit?" for guard sight is answered in the sim with a real ray, so standing behind a crate does hide you even though the picture shows no shadow.
+- A cone is full strength in its middle and fades over the outer third of its width. A fixed-width soft edge made narrow beams vanish.
+- A beam that grazes a surface barely lights it. A searchlight needs height and a steep aim (the rig's is 7.6 m up at 30°), and on a daylit deck a strength well above 1.
+- A flash (a muzzle flash, later an explosion) is a point light that lasts about a tenth of a second. It reaches its own room and the rooms beside it through open portals and doors that aren't shut.
+
+### Characters
+
+- A character is 15 rigid blocks on a skeleton: pelvis, torso, head, and three parts to each limb. The skeleton, the poses and the blending between them are in the sim (`Bodies`), so hit zones will sit exactly where the body is drawn.
+- A pose is a turn for each joint plus a hip offset. A clip is a few poses at set times, sampled as a pure function of sim time.
+- Each block is drawn on its own with the world shader. The head's front carries a face texture and the chest a uniform; the rest is cloth, skin and boot.
+- Light: one colour and one direction from the sim's light function at the chest, eased as it changes. The shader shades each face by how squarely it meets that direction, so a figure has a lit side. Moving lights and flashes fall on figures like anything else.
 
 ### Textures
 
@@ -122,7 +136,10 @@ Textures are **PNG files**, 32 to 64 pixels a side, with small palettes (D-49).
 - `tools/SilverSight.TextureGen` draws the starter set in code and writes `assets/textures/generated/`. It also checks that each one tiles and saves a contact sheet.
 - The game loads every PNG at startup. A file of the same name in `assets/textures/custom/` **always wins**, and the generator never writes there, so a repaint is safe.
 - A level names its textures. A missing name draws as an obvious checker and is logged; it never stops the game.
-- Fully transparent texels are cut out (gratings, rails). There is no blending except for glass.
+- Fully transparent texels are cut out (gratings, rails, ladders). There is no blending except for glass. On load, each hole takes the colour of the solid texels beside it, or the filter would draw a dark fringe.
+- **Mipmaps.** Each solid texture gets smaller copies, and the shader picks one per pixel by distance, still three-point filtered. Without them a tread-plate deck shimmers. Cut-outs get none, or their bars would average away at range.
+- **Tiling is checked, not assumed.** The tool compares each texture's wrap with its inside, stepping over a joint drawn on purpose at the edge. Noise must wrap at the tile size, and a feature that spans the whole tile (one long wave crest) shows as a ruled line when repeated.
+- A texture that goes on a box should be square: boxes map one repeat to equal metres each way.
 
 ### Budget
 

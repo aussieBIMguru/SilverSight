@@ -155,6 +155,18 @@ public sealed record LadderDef(string Id, string Room, Vector2 A, Vector2 B, flo
 /// <param name="Breakable">Whether it can be shot out.</param>
 public sealed record LampDef(string Id, string Room, Vector3 Position, Vector3 Colour, float Radius, bool Breakable = true);
 
+/// <summary>
+/// A character standing in the level, posed. For now a figure only stands and plays its clip; it becomes a
+/// guard when guards arrive (M4).
+/// </summary>
+/// <param name="Id">Stable name.</param>
+/// <param name="Room">Id of the room it stands in.</param>
+/// <param name="Position">Where its feet are.</param>
+/// <param name="YawDegrees">Facing; 0 faces −Z, positive turns left.</param>
+/// <param name="Clip">Name of the pose clip it plays, such as <c>idle</c> or <c>kneel</c>.</param>
+/// <param name="Outfit">Name of what it wears, such as <c>guard</c>.</param>
+public sealed record FigureDef(string Id, string Room, Vector3 Position, float YawDegrees, string Clip, string Outfit);
+
 /// <summary>How a moving light moves.</summary>
 public enum MovingLightKind
 {
@@ -238,4 +250,7 @@ public sealed record LevelDef
 
     /// <summary>Searchlights and beacons.</summary>
     public IReadOnlyList<MovingLightDef> MovingLights { get; init; } = [];
+
+    /// <summary>Posed characters.</summary>
+    public IReadOnlyList<FigureDef> Figures { get; init; } = [];
 }

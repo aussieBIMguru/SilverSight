@@ -81,6 +81,7 @@ A round is one chunk of work with a clear end, usually one milestone from the br
 .\dev.ps1 run
 .\dev.ps1 smoke     # runs for a moment and saves artifacts/smoke.png
 .\dev.ps1 check     # build + test + smoke: run before every commit
+.\dev.ps1 textures  # redraw assets/textures/generated and the contact sheet; never touches custom/
 ```
 
 - After a smoke run, **open `artifacts/smoke.png` and look at it**. A clean exit doesn't mean the picture is right.
