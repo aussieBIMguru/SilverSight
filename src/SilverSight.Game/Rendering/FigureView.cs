@@ -23,6 +23,15 @@ public sealed class FigureView : IDisposable
     /// <summary>Height above the feet at which a figure's light is sampled: about the chest.</summary>
     public const float ChestHeight = 1.25f;
 
+    /// <summary>Height above the floor at which the light on someone lying down is sampled.</summary>
+    public const float LyingHeight = 0.3f;
+
+    /// <summary>
+    /// Makes every figure take its light afresh at the next draw. Call when the light changes for good (a
+    /// lamp breaks), since a body lying on the floor otherwise keeps the light it had.
+    /// </summary>
+    public void ForgetLight() => Array.Fill(_lit, false);
+
     /// <summary>Metres per repeat of plain cloth on hands, feet and small boxes.</summary>
     private const float ClothMetres = 0.3f;
 
@@ -47,6 +56,7 @@ public sealed class FigureView : IDisposable
     public const float MarkLift = 0.004f;
 
     private readonly N.Matrix4x4[] _parts = new N.Matrix4x4[Skeleton.PartCount];
+    private readonly Dictionary<string, List<(Texture2D Texture, Mesh Mesh)>> _heldGuns = new(StringComparer.Ordinal);
     private readonly Mesh _mark;
     private readonly Texture2D _markTexture;
     private readonly N.Vector3[] _light;
@@ -64,6 +74,17 @@ public sealed class FigureView : IDisposable
         mark.AddTriangle(new Vector3(-MarkHalfSize, MarkHalfSize, 0f), new Vector3(MarkHalfSize, -MarkHalfSize, 0f), new Vector3(MarkHalfSize, MarkHalfSize, 0f), new Vector2(0, 0), new Vector2(1, 1), new Vector2(1, 0), Color.White);
         _mark = mark.Upload(device);
         _markTexture = textures.Get("hit_mark");
+
+        foreach (string gunId in new[] { "wren9", "kolt_varga_74" })
+        {
+            List<(Texture2D, Mesh)> gun = [];
+            foreach ((string texture, MeshBuilder builder) in BuildHeldGun(gunId))
+            {
+                gun.Add((textures.Get(texture), builder.Upload(device)));
+            }
+
+            _heldGuns[gunId] = gun;
+        }
 
         foreach (Figure figure in level.Figures)
         {
@@ -93,30 +114,36 @@ public sealed class FigureView : IDisposable
         for (int i = 0; i < level.Figures.Count; i++)
         {
             Figure figure = level.Figures[i];
-            if (!inView.IsVisible(figure.Room))
+            FigureState figureState = figures.States[i];
+            int room = figureState.Room;
+            if (!inView.IsVisible(room))
             {
                 continue;
             }
 
-            N.Vector3 chest = figure.Def.Position + N.Vector3.UnitY * ChestHeight;
-            N.Vector3 light = LightSampler.ForCharacter(level, state, chest, figure.Room, out N.Vector3 towards);
-            if (_lit[i])
+            // A body that has settled on the floor keeps the light it had: it lies there all mission, so it
+            // must cost as little as a prop.
+            if (!(figureState.Settled && _lit[i]))
             {
-                _light[i] = N.Vector3.Lerp(_light[i], light, LightEase);
-                _towardsLight[i] = N.Vector3.Normalize(N.Vector3.Lerp(_towardsLight[i], towards, LightEase));
-            }
-            else
-            {
-                _light[i] = light;
-                _towardsLight[i] = towards;
-                _lit[i] = true;
+                N.Vector3 chest = figureState.Position + N.Vector3.UnitY * (figureState.IsDown ? LyingHeight : ChestHeight);
+                N.Vector3 light = LightSampler.ForCharacter(level, state, chest, room, out N.Vector3 towards);
+                if (_lit[i])
+                {
+                    _light[i] = N.Vector3.Lerp(_light[i], light, LightEase);
+                    _towardsLight[i] = N.Vector3.Normalize(N.Vector3.Lerp(_towardsLight[i], towards, LightEase));
+                }
+                else
+                {
+                    _light[i] = light;
+                    _towardsLight[i] = towards;
+                    _lit[i] = true;
+                }
             }
 
-            FigureState figureState = figures.States[i];
             figures.PlaceParts(i, simSeconds, _parts);
 
-            world.SetFog(level.Rooms[figure.Room].Def.Fog.ToFog());
-            world.SetLights(reaching[..lights.Gather(level, simSeconds, figure.Room, reaching)]);
+            world.SetFog(level.Rooms[room].Def.Fog.ToFog());
+            world.SetLights(reaching[..lights.Gather(level, simSeconds, room, reaching)]);
             world.SetTint(_light[i].ToXna());
             world.SetFacingLight(_towardsLight[i].ToXna(), 1f);
 
@@ -140,6 +167,13 @@ public sealed class FigureView : IDisposable
                 triangles += mesh.TriangleCount;
             }
 
+            // The gun he carries rides in his right hand.
+            if (figureState.Gun is not null && _heldGuns.TryGetValue(figureState.Gun, out List<(Texture2D Texture, Mesh Mesh)>? gun))
+            {
+                world.SetWorld(_parts[(int)BodyPart.HandRight].ToXna());
+                triangles += DrawGun(device, world, gun);
+            }
+
             // Red marks where shots landed, each fixed to its part so it moves with the body.
             if (figureState.Marks.Count > 0)
             {
@@ -160,6 +194,74 @@ public sealed class FigureView : IDisposable
     }
 
     /// <summary>
+    /// Draws a gun lying on the floor: one a guard has dropped. Uses the same model as one in the hand.
+    /// </summary>
+    /// <param name="device">The graphics device.</param>
+    /// <param name="world">The world shader, with camera, look, fog and lights set.</param>
+    /// <param name="gunId">Which gun.</param>
+    /// <param name="position">Where it lies.</param>
+    /// <param name="yaw">Which way it points.</param>
+    /// <param name="light">The light on it.</param>
+    public int DrawLooseGun(GraphicsDevice device, WorldEffect world, string gunId, N.Vector3 position, float yaw, N.Vector3 light)
+    {
+        if (!_heldGuns.TryGetValue(gunId, out List<(Texture2D Texture, Mesh Mesh)>? gun))
+        {
+            return 0;
+        }
+
+        // In the hand the gun points along −Y; on the floor it lies flat on its side.
+        world.SetTint(light.ToXna());
+        world.SetWorld(Matrix.CreateRotationZ(MathHelper.PiOver2) * Matrix.CreateRotationX(-MathHelper.PiOver2)
+            * Matrix.CreateRotationY(yaw) * Matrix.CreateTranslation(position.ToXna() + Vector3.Up * 0.03f));
+        int triangles = DrawGun(device, world, gun);
+        world.SetTint(Vector3.One);
+        world.SetWorld(Matrix.Identity);
+        return triangles;
+    }
+
+    private static int DrawGun(GraphicsDevice device, WorldEffect world, List<(Texture2D Texture, Mesh Mesh)> gun)
+    {
+        int triangles = 0;
+        foreach ((Texture2D texture, Mesh mesh) in gun)
+        {
+            world.SetTexture(texture);
+            world.Draw(device, mesh);
+            triangles += mesh.TriangleCount;
+        }
+
+        return triangles;
+    }
+
+    /// <summary>
+    /// A gun as a guard holds it, in the space of his right hand: the arm hangs along −Y, so the barrel runs
+    /// that way and points where the arm does. A few boxes: it is seen from across a room.
+    /// </summary>
+    public static List<(string Texture, MeshBuilder Builder)> BuildHeldGun(string gunId)
+    {
+        const float metres = 0.3f;
+        if (gunId == "wren9")
+        {
+            return
+            [
+                ("gun_black", new MeshBuilder().AddBox(new Vector3(-0.015f, -0.1f, -0.05f), new Vector3(0.015f, -0.02f, -0.01f), Color.White, metres)),
+                ("gun_steel", new MeshBuilder().AddBox(new Vector3(-0.016f, -0.27f, -0.085f), new Vector3(0.016f, -0.07f, -0.045f), Color.White, metres)),
+            ];
+        }
+
+        // Anything else is drawn as the rifle: body and barrel, a wooden stock back along the forearm, a magazine.
+        return
+        [
+            ("gun_black", new MeshBuilder()
+                .AddBox(new Vector3(-0.02f, -0.38f, -0.095f), new Vector3(0.02f, 0.1f, -0.045f), Color.White, metres)
+                .AddBox(new Vector3(-0.009f, -0.66f, -0.08f), new Vector3(0.009f, -0.38f, -0.062f), Color.White, metres)
+                .AddBox(new Vector3(-0.014f, -0.26f, -0.045f), new Vector3(0.014f, -0.17f, 0.05f), Color.White, metres)),
+            ("gun_wood", new MeshBuilder()
+                .AddBox(new Vector3(-0.018f, 0.1f, -0.1f), new Vector3(0.018f, 0.34f, -0.03f), Color.White, metres)
+                .AddBox(new Vector3(-0.022f, -0.34f, -0.1f), new Vector3(0.022f, -0.2f, -0.05f), Color.White, metres)),
+        ];
+    }
+
+    /// <summary>
     /// Where a hit mark sits in its part's own space: flat on the face that was struck, a little proud of it.
     /// </summary>
     public static Matrix MarkPlacement(in BodyMark mark)
@@ -177,6 +279,14 @@ public sealed class FigureView : IDisposable
     public void Dispose()
     {
         _mark.Dispose();
+        foreach (List<(Texture2D Texture, Mesh Mesh)> gun in _heldGuns.Values)
+        {
+            foreach ((_, Mesh mesh) in gun)
+            {
+                mesh.Dispose();
+            }
+        }
+
         foreach (List<(BodyPart Part, Texture2D Texture, Mesh Mesh)> parts in _outfits.Values)
         {
             foreach ((_, _, Mesh mesh) in parts)

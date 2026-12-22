@@ -155,9 +155,31 @@ public sealed record LadderDef(string Id, string Room, Vector2 A, Vector2 B, flo
 /// <param name="Breakable">Whether it can be shot out.</param>
 public sealed record LampDef(string Id, string Room, Vector3 Position, Vector3 Colour, float Radius, bool Breakable = true);
 
+/// <summary>What sort of guard a figure is.</summary>
+public enum GuardKind
+{
+    /// <summary>A soldier with a rifle.</summary>
+    Soldier,
+    /// <summary>An officer with a pistol, who calls others.</summary>
+    Officer,
+}
+
+/// <summary>What makes a figure a guard: someone who walks, notices and reacts.</summary>
+/// <param name="Kind">Soldier or officer.</param>
+/// <param name="Route">
+/// Ids of the pads he walks between, in order, round and round, pausing at each and facing the way the pad
+/// does. One pad is a post he stands at. Empty means he stays where he was put.
+/// </param>
+/// <param name="Dummy">
+/// True for a guard who sees and hears nothing: he stands, or walks his route, and reacts to being hit. For
+/// the <c>dummy</c> bay.
+/// </param>
+/// <param name="ChatsWith">Id of another guard he stops to talk to when they meet at a post, or null.</param>
+public sealed record GuardDef(GuardKind Kind = GuardKind.Soldier, string[]? Route = null, bool Dummy = false, string? ChatsWith = null);
+
 /// <summary>
-/// A character standing in the level, posed. For now a figure only stands and plays its clip; it becomes a
-/// guard when guards arrive (M4).
+/// A character in the level. Without <see cref="Guard"/> it only stands and plays its clip: a target. With
+/// it, it is a guard.
 /// </summary>
 /// <param name="Id">Stable name.</param>
 /// <param name="Room">Id of the room it stands in.</param>
@@ -165,7 +187,9 @@ public sealed record LampDef(string Id, string Room, Vector3 Position, Vector3 C
 /// <param name="YawDegrees">Facing; 0 faces −Z, positive turns left.</param>
 /// <param name="Clip">Name of the pose clip it plays, such as <c>idle</c> or <c>kneel</c>.</param>
 /// <param name="Outfit">Name of what it wears, such as <c>guard</c>.</param>
-public sealed record FigureDef(string Id, string Room, Vector3 Position, float YawDegrees, string Clip, string Outfit);
+/// <param name="Guard">What kind of guard it is, or null for a posed figure.</param>
+public sealed record FigureDef(
+    string Id, string Room, Vector3 Position, float YawDegrees, string Clip, string Outfit, GuardDef? Guard = null);
 
 /// <summary>What a wall button does when used. Stand-ins for the test bays until devices arrive (M5).</summary>
 public enum ButtonAction
@@ -178,6 +202,8 @@ public enum ButtonAction
     Armour,
     /// <summary>Gives a magazine's worth of ammo for every gun carried.</summary>
     Ammo,
+    /// <summary>An alarm button: a guard who reaches it raises the alarm; using it again shuts the alarm off.</summary>
+    Alarm,
 }
 
 /// <summary>A button on a wall, worked with Use.</summary>

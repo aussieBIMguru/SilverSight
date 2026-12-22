@@ -50,8 +50,61 @@ public sealed class FigureState
     /// <summary>Marks where shots landed.</summary>
     public List<BodyMark> Marks { get; } = new(MaxMarks);
 
+    /// <summary>Where its feet are now. A posed figure never moves; a guard does.</summary>
+    public Vector3 Position { get; internal set; }
+
+    /// <summary>Where its feet were one step ago, for smooth drawing.</summary>
+    public Vector3 PreviousPosition { get; internal set; }
+
+    /// <summary>Which way it faces, in radians; 0 faces −Z, positive turns left.</summary>
+    public float Yaw { get; internal set; }
+
+    /// <summary>Its facing one step ago.</summary>
+    public float PreviousYaw { get; internal set; }
+
+    /// <summary>The room its feet are in.</summary>
+    public int Room { get; internal set; }
+
+    /// <summary>
+    /// True once code has taken over its pose from the level's clip: a guard, or anyone told to play a clip.
+    /// Until then its pose is a pure function of sim time.
+    /// </summary>
+    public bool Animated { get; internal set; }
+
+    /// <summary>How an animated figure is held at this step.</summary>
+    public Pose Pose { get; } = new();
+
+    /// <summary>Id of the gun in its hand, or null. See <see cref="Weapons.Arsenal"/>.</summary>
+    public string? Gun { get; internal set; }
+
+    /// <summary>How far its arms have come up into the arms pose laid over its clip, 0..1.</summary>
+    public float ArmsWeight { get; internal set; }
+
+    /// <summary>Name of the clip an animated figure is playing.</summary>
+    public string ClipName => Clip?.Name ?? string.Empty;
+
+    /// <summary>True when a clip that doesn't loop has run to its end.</summary>
+    public bool ClipFinished => Clip is { Loops: false } clip && ClipTime >= clip.Length;
+
+    /// <summary>True while it stands in the way of the player and of other figures.</summary>
+    public bool Solid => !IsDown;
+
+    /// <summary>
+    /// True once a figure on the floor has finished falling. From then on it is never posed again, so a body
+    /// that lies there all mission costs nothing.
+    /// </summary>
+    public bool Settled { get; internal set; }
+
     internal Vector3 HatVelocity;
     internal int NextMark;
+    internal PoseClip? Clip;
+    internal double ClipTime;
+    internal float ClipRate = 1f;
+    internal readonly Pose From = new();
+    internal float BlendSeconds;
+    internal float BlendTime;
+    internal Pose? Arms;
+    internal float ArmsTarget;
 }
 
 /// <summary>What a shot did to a figure.</summary>
@@ -66,7 +119,8 @@ public readonly record struct FigureHit(int Figure, HitZone Zone, float Damage, 
 /// strikes, and what a shot does. They take damage by zone, lose a hat that is hit, and drop to a "down"
 /// pose at 0 health. Everything else a guard does (reactions, movement, senses) arrives in M4.
 /// </summary>
-public sealed class Figures
+/// <remarks>Playing and blending clips is in <c>Figures.Animate.cs</c>.</remarks>
+public sealed partial class Figures
 {
     /// <summary>Health of a normal guard.</summary>
     public const float FullHealth = 100f;
@@ -80,14 +134,30 @@ public sealed class Figures
     /// <summary>Height above a figure's feet where a blow lands, in metres.</summary>
     public const float StrikeHeight = 1.55f;
 
+    /// <summary>Radius of a standing figure, for what it blocks, in metres.</summary>
+    public const float BodyRadius = 0.3f;
+
+    /// <summary>Seconds one clip takes to blend into the next unless the caller says otherwise.</summary>
+    public const float DefaultBlendSeconds = 0.18f;
+
+    /// <summary>How fast the arms come up into, or drop out of, a pose laid over the clip: the whole way in 1/this seconds.</summary>
+    public const float ArmsPerSecond = 5f;
+
     private const float Gravity = 12f;
     private const float HatRestHeight = 0.04f;
+
+    private static readonly BodyPart[] ArmParts =
+    [
+        BodyPart.UpperArmLeft, BodyPart.LowerArmLeft, BodyPart.HandLeft,
+        BodyPart.UpperArmRight, BodyPart.LowerArmRight, BodyPart.HandRight,
+    ];
 
     private readonly Level _level;
     private readonly FigureState[] _states;
     private readonly Pose _clipPose = new();
     private readonly Pose _pose = new();
     private readonly Matrix4x4[] _parts = new Matrix4x4[Skeleton.PartCount];
+    private double _seconds;
 
     /// <summary>Creates the state for every figure in a level.</summary>
     public Figures(Level level)
@@ -96,7 +166,17 @@ public sealed class Figures
         _states = new FigureState[level.Figures.Count];
         for (int i = 0; i < _states.Length; i++)
         {
-            _states[i] = new FigureState { HatOn = Outfit.Find(level.Figures[i].Def.Outfit).Hat is not null };
+            Figure figure = level.Figures[i];
+            float yaw = figure.Def.YawDegrees * MathF.PI / 180f;
+            _states[i] = new FigureState
+            {
+                HatOn = Outfit.Find(figure.Def.Outfit).Hat is not null,
+                Position = figure.Def.Position,
+                PreviousPosition = figure.Def.Position,
+                Yaw = yaw,
+                PreviousYaw = yaw,
+                Room = figure.Room,
+            };
         }
     }
 
@@ -106,14 +186,54 @@ public sealed class Figures
     /// <summary>Where a figure stands: feet on the ground, facing along its own −Z.</summary>
     public Matrix4x4 Root(int figure)
     {
-        FigureDef def = _level.Figures[figure].Def;
-        return Matrix4x4.CreateRotationY(def.YawDegrees * MathF.PI / 180f) * Matrix4x4.CreateTranslation(def.Position);
+        FigureState state = _states[figure];
+        return Matrix4x4.CreateRotationY(state.Yaw) * Matrix4x4.CreateTranslation(state.Position);
     }
 
-    /// <summary>Writes a figure's pose at a time: its clip, or the fall into the down pose.</summary>
+    /// <summary>Where a figure stands part-way between the last step and this one, for smooth drawing.</summary>
+    /// <param name="figure">Which figure.</param>
+    /// <param name="alpha">0 gives the last step, 1 this one.</param>
+    public Matrix4x4 RootBetweenSteps(int figure, float alpha)
+    {
+        FigureState state = _states[figure];
+        float turn = MathF.IEEERemainder(state.Yaw - state.PreviousYaw, MathF.Tau);
+        return Matrix4x4.CreateRotationY(state.PreviousYaw + turn * alpha)
+            * Matrix4x4.CreateTranslation(Vector3.Lerp(state.PreviousPosition, state.Position, alpha));
+    }
+
+    /// <summary>Puts a gun in a figure's hand, or takes it away.</summary>
+    public void SetGun(int figure, string? gunId) => _states[figure].Gun = gunId;
+
+    /// <summary>Moves a figure. For whoever walks it about; a posed figure is never moved.</summary>
+    public void Place(int figure, Vector3 position, float yaw, int room)
+    {
+        FigureState state = _states[figure];
+        state.Position = position;
+        state.Yaw = yaw;
+        state.Room = room;
+    }
+
+    /// <summary>Marks where a figure is now as where it was a step ago. Call before moving it.</summary>
+    public void RememberPlace(int figure)
+    {
+        FigureState state = _states[figure];
+        state.PreviousPosition = state.Position;
+        state.PreviousYaw = state.Yaw;
+    }
+
+    /// <summary>
+    /// Writes a figure's pose: an animated figure's as it stands at this step; otherwise its level clip at
+    /// <paramref name="seconds"/>, or the fall into the down pose.
+    /// </summary>
     public void PoseAt(int figure, double seconds, Pose into)
     {
         FigureState state = _states[figure];
+        if (state.Animated)
+        {
+            into.CopyFrom(state.Pose);
+            return;
+        }
+
         Poses.Find(_level.Figures[figure].Def.Clip).Sample(seconds, _clipPose);
         if (!state.IsDown)
         {
@@ -141,7 +261,7 @@ public sealed class Figures
         for (int i = 0; i < _states.Length; i++)
         {
             // Skip figures the ray passes nowhere near; posing one costs sixteen matrices.
-            Vector3 middle = _level.Figures[i].Def.Position + Vector3.UnitY;
+            Vector3 middle = _states[i].Position + Vector3.UnitY;
             Vector3 toMiddle = middle - origin;
             float along = Vector3.Dot(toMiddle, direction);
             if (along < -2f || along > nearest + 2f || (toMiddle - direction * along).LengthSquared() > 4f)
@@ -202,6 +322,7 @@ public sealed class Figures
         if (wentDown)
         {
             state.DownAtSeconds = seconds;
+            FallDown(figure);
             events?.Add(new SimEvent(SimEventKind.FigureDown, figure, worldPoint));
         }
 
@@ -223,7 +344,7 @@ public sealed class Figures
         float best = reach;
         for (int i = 0; i < _states.Length; i++)
         {
-            Vector3 position = _level.Figures[i].Def.Position;
+            Vector3 position = _states[i].Position;
             Vector2 to = new(position.X - from.X, position.Z - from.Z);
             float distance = to.Length();
 
@@ -254,19 +375,65 @@ public sealed class Figures
 
         state.KnockedOut = true;
         state.DownAtSeconds = seconds;
+        FallDown(figure);
         events?.Add(new SimEvent(SimEventKind.FigureKnockedOut, figure, StrikePoint(figure)));
         return true;
     }
 
     /// <summary>Where a blow lands on a standing figure: about the side of the head.</summary>
-    public Vector3 StrikePoint(int figure) => _level.Figures[figure].Def.Position + Vector3.UnitY * StrikeHeight;
+    public Vector3 StrikePoint(int figure) => _states[figure].Position + Vector3.UnitY * StrikeHeight;
 
-    /// <summary>Advances loose hats one step: they fly, fall and come to rest on the floor.</summary>
+    /// <summary>Hurts a figure without a bullet: a blow. Returns true if it took its last health.</summary>
+    public bool Hurt(int figure, float damage, double seconds, List<SimEvent>? events)
+    {
+        FigureState state = _states[figure];
+        if (state.IsDown)
+        {
+            return false;
+        }
+
+        state.Health = MathF.Max(0f, state.Health - damage);
+        if (!state.IsDown)
+        {
+            return false;
+        }
+
+        state.DownAtSeconds = seconds;
+        FallDown(figure);
+        events?.Add(new SimEvent(SimEventKind.FigureDown, figure, StrikePoint(figure)));
+        return true;
+    }
+
+    /// <summary>Knocks a hat off without a bullet: it drops beside its owner.</summary>
+    public void DropHat(int figure, Vector3 push)
+    {
+        FigureState state = _states[figure];
+        if (!state.HatOn)
+        {
+            return;
+        }
+
+        state.HatOn = false;
+        state.HatLoose = true;
+        state.HatPosition = state.PreviousHatPosition = state.Position + Vector3.UnitY * 1.75f;
+        state.HatVelocity = push;
+    }
+
+    /// <summary>
+    /// Advances one step: loose hats fly, fall and come to rest, and every animated figure that hasn't
+    /// settled on the floor is posed.
+    /// </summary>
     public void Step(float stepSeconds)
     {
+        _seconds += stepSeconds;
         for (int i = 0; i < _states.Length; i++)
         {
             FigureState state = _states[i];
+            if (state.Animated && !state.Settled)
+            {
+                Animate(state, stepSeconds);
+            }
+
             if (!state.HatLoose)
             {
                 continue;
@@ -278,13 +445,12 @@ public sealed class Figures
                 continue;
             }
 
-            Figure figure = _level.Figures[i];
-            float floor = _level.Rooms[figure.Room].FloorAt(new Vector2(state.HatPosition.X, state.HatPosition.Z)) + HatRestHeight;
+            float floor = _level.Rooms[state.Room].FloorAt(new Vector2(state.HatPosition.X, state.HatPosition.Z)) + HatRestHeight;
             state.HatVelocity -= Vector3.UnitY * (Gravity * stepSeconds);
             Vector3 next = state.HatPosition + state.HatVelocity * stepSeconds;
 
             // Stay in the figure's room: a wall stops it dead rather than letting it sail through.
-            if (!_level.Rooms[figure.Room].ContainsPlan(new Vector2(next.X, next.Z)))
+            if (!_level.Rooms[state.Room].ContainsPlan(new Vector2(next.X, next.Z)))
             {
                 next = new Vector3(state.HatPosition.X, next.Y, state.HatPosition.Z);
                 state.HatVelocity = new Vector3(0f, state.HatVelocity.Y, 0f);
@@ -301,4 +467,5 @@ public sealed class Figures
             state.HatPosition = next;
         }
     }
+
 }

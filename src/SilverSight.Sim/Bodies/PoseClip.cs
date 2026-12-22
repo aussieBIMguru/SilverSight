@@ -31,6 +31,12 @@ public sealed class PoseClip
     /// <summary>Whether it repeats.</summary>
     public bool Loops { get; }
 
+    /// <summary>
+    /// Whether limbs ease in and out of each key. True for most clips. A walk sets it false: a planted foot
+    /// only stays put if the leg over it swings back at an even rate.
+    /// </summary>
+    public bool Eased { get; init; } = true;
+
     /// <summary>A clip that just holds one pose.</summary>
     public static PoseClip Held(string name, Pose pose) => new(name, 1f, loops: true, (0f, pose));
 
@@ -71,7 +77,7 @@ public sealed class PoseClip
         float amount = span <= 1e-5f ? 1f : (time - from.Time) / span;
 
         // Ease in and out of each key, so limbs slow as they change direction.
-        Pose.Blend(from.Pose, to.Pose, amount * amount * (3f - 2f * amount), into);
+        Pose.Blend(from.Pose, to.Pose, Eased ? amount * amount * (3f - 2f * amount) : amount, into);
     }
 }
 
@@ -140,10 +146,30 @@ public static class Poses
         PoseClip.Held("kneel", Kneel),
         PoseClip.Held("surrender", Surrender),
         new PoseClip("walk", 0.9f, loops: true, (0f, StrideLeft), (0.45f, StrideLeft.Mirrored())),
+        new PoseClip("down", 0.5f, loops: false, (0f, Down)),
     }.ToDictionary(clip => clip.Name, StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>The clip with a name, or the idle clip if there is none.</summary>
-    public static PoseClip Find(string name) => Clips.TryGetValue(name, out PoseClip? clip) ? clip : Clips["idle"];
+    /// <summary>
+    /// The clip with a name, or the idle clip if there is none. Looks here first, then among the guards'
+    /// clips and their reactions.
+    /// </summary>
+    public static PoseClip Find(string name)
+    {
+        if (Clips.TryGetValue(name, out PoseClip? clip))
+        {
+            return clip;
+        }
+
+        foreach (PoseClip other in GuardClips.All)
+        {
+            if (string.Equals(other.Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return other;
+            }
+        }
+
+        return Clips["idle"];
+    }
 }
 
 /// <summary>What a character wears, as texture names. The view picks the textures up by these.</summary>

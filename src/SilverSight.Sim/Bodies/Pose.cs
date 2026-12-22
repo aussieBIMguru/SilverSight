@@ -81,6 +81,22 @@ public sealed class Pose
     }
 
     /// <summary>
+    /// Blends some parts of this pose towards another's, leaving the rest alone: a raised gun laid over a
+    /// walk. Allocates nothing.
+    /// </summary>
+    /// <param name="over">The pose to take the parts from.</param>
+    /// <param name="amount">0 leaves this pose as it is; 1 takes the other's parts whole.</param>
+    /// <param name="parts">Which parts.</param>
+    public void Overlay(Pose over, float amount, ReadOnlySpan<BodyPart> parts)
+    {
+        amount = Math.Clamp(amount, 0f, 1f);
+        foreach (BodyPart part in parts)
+        {
+            _turns[(int)part] = Quaternion.Slerp(_turns[(int)part], over._turns[(int)part], amount);
+        }
+    }
+
+    /// <summary>
     /// Works out where every part is in the world for a pose.
     /// </summary>
     /// <param name="skeleton">The build.</param>

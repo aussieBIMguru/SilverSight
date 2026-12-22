@@ -1,0 +1,167 @@
+using System.Numerics;
+using SilverSight.Sim.Bodies;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim.Actors;
+
+/// <summary>What a guard is doing. Every state has a way out (ENGINE §7).</summary>
+public enum GuardMind
+{
+    /// <summary>Walking to the next pad of his route.</summary>
+    Patrol,
+    /// <summary>Standing at a pad: waiting, with the odd habit.</summary>
+    Post,
+    /// <summary>Stopped to talk to another guard.</summary>
+    Chat,
+    /// <summary>Noticed something: stopped, head turned towards it.</summary>
+    Curious,
+    /// <summary>Going to look at where he saw or heard something, gun half raised.</summary>
+    Investigate,
+    /// <summary>Lost you: checking places nearby.</summary>
+    Search,
+    /// <summary>Has seen you. In R5 he follows and keeps his gun on you; in R6 he fights.</summary>
+    Spotted,
+    /// <summary>Kneeling over a body or a sleeper he has found.</summary>
+    CheckBody,
+    /// <summary>Running for the nearest alarm button.</summary>
+    RunForAlarm,
+    /// <summary>Hands up, held at gunpoint.</summary>
+    HandsUp,
+    /// <summary>Going to pick up the gun that was shot out of his hand.</summary>
+    FetchGun,
+    /// <summary>Dead or knocked out. Never thinks again.</summary>
+    Down,
+}
+
+/// <summary>What changes about one guard while the level runs. Fixed storage: nothing here grows.</summary>
+public sealed class GuardState
+{
+    /// <summary>Creates a guard's state.</summary>
+    public GuardState(int figure, FigureDef def)
+    {
+        Figure = figure;
+        Id = def.Id;
+        Def = def.Guard!;
+        Mind = GuardMind.Post;
+    }
+
+    /// <summary>The figure that is his body.</summary>
+    public int Figure { get; }
+
+    /// <summary>His name in the level.</summary>
+    public string Id { get; }
+
+    /// <summary>What kind of guard he is and where he patrols.</summary>
+    public GuardDef Def { get; }
+
+    /// <summary>What he is doing.</summary>
+    public GuardMind Mind { get; internal set; }
+
+    /// <summary>Seconds he has been doing it.</summary>
+    public float MindSeconds { get; internal set; }
+
+    /// <summary>How sure he is that he has seen someone, 0..1. At 1 you are spotted.</summary>
+    public float Notice { get; internal set; }
+
+    /// <summary>True once anything has put him on his guard: he sees faster and wider from then on.</summary>
+    public bool Alert { get; internal set; }
+
+    /// <summary>True for the rest of the mission once he has lost you after a search.</summary>
+    public bool Wary { get; internal set; }
+
+    /// <summary>The way he is walking now.</summary>
+    public RoutePath Path { get; } = new();
+
+    /// <summary>How fast he is trying to go, in metres per second; 0 stands still.</summary>
+    public float WishSpeed { get; internal set; }
+
+    /// <summary>How fast he is actually going.</summary>
+    public float Speed { get; internal set; }
+
+    /// <summary>A direction he is turning to face while standing or walking, when <see cref="Facing"/> is set.</summary>
+    public float FaceYaw { get; internal set; }
+
+    /// <summary>True while <see cref="FaceYaw"/> overrides facing the way he walks.</summary>
+    public bool Facing { get; internal set; }
+
+    /// <summary>Which pad of his route he is at or heading for.</summary>
+    public int RouteIndex { get; internal set; }
+
+    /// <summary>The place he last saw or heard something worth going to.</summary>
+    public Vector3 Interest { get; internal set; }
+
+    /// <summary>The room that place is in.</summary>
+    public int InterestRoom { get; internal set; } = -1;
+
+    /// <summary>True when he can see you at this step (any of the three rays is clear and you are in his cone).</summary>
+    public bool SeesPlayer { get; internal set; }
+
+    /// <summary>How much of you he could see when last checked: 0, 1/3, 2/3 or 1.</summary>
+    public float Exposure { get; internal set; }
+
+    /// <summary>Seconds since he last saw you.</summary>
+    public float UnseenSeconds { get; internal set; } = 999f;
+
+    /// <summary>Seconds left of the reaction to a hit he is playing; he does nothing else meanwhile.</summary>
+    public float ReactionLeft { get; internal set; }
+
+    /// <summary>How heavy the reaction he is playing is; a heavier one interrupts, a lighter one waits.</summary>
+    public int ReactionWeight { get; internal set; }
+
+    /// <summary>Seconds since his last small reaction began.</summary>
+    public float SinceReaction { get; internal set; } = 999f;
+
+    /// <summary>Seconds left on one knee after a leg hit.</summary>
+    public float KneeLeft { get; internal set; }
+
+    /// <summary>True once a leg hit has left him limping.</summary>
+    public bool Limping { get; internal set; }
+
+    /// <summary>Index of his gun among the things lying on the floor, when it has been shot out of his hand; else −1.</summary>
+    public int DroppedGun { get; internal set; } = -1;
+
+    /// <summary>True while he holds his gun.</summary>
+    public bool Armed { get; internal set; } = true;
+
+    /// <summary>The body or sleeper he is going to or kneeling over, as a figure index; else −1.</summary>
+    public int FoundBody { get; internal set; } = -1;
+
+    /// <summary>The alarm button he is running for; else −1.</summary>
+    public int AlarmButton { get; internal set; } = -1;
+
+    /// <summary>The guard he is talking to; else −1.</summary>
+    public int ChatPartner { get; internal set; } = -1;
+
+    /// <summary>A clip he holds while standing still, such as a habit or a kneel; null for the plain idle.</summary>
+    public PoseClip? Stance { get; internal set; }
+
+    /// <summary>A line he has just said, for the debug overlay.</summary>
+    public string LastLine { get; internal set; } = string.Empty;
+
+    internal float StuckFor;
+    internal float SqueezeLeft;
+    internal int Replans;
+    internal Vector3 Destination;
+    internal int DestinationRoom = -1;
+    internal Vector2 Knock;
+    internal float HabitIn;
+    internal int LastHabit = -1;
+    internal int LastDeath = -1;
+    internal int LastReaction = -1;
+    internal float AimedAtFor;
+    internal float UnwatchedFor;
+    internal float ChatAgainIn;
+    internal int ChatLine;
+    internal int ChatScript;
+    internal float ChatLineLeft;
+    internal int SearchLeft;
+    internal float SearchClock;
+    internal float LookAboutLeft;
+    internal int SightRay;
+    internal int ClearRays;
+    internal float PickUpLeft;
+    internal bool ToldCurious;
+    internal bool ToldSuspicious;
+    internal ulong BodiesSeen;
+    internal bool Responding;
+}

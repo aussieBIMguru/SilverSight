@@ -23,7 +23,7 @@ public sealed class GameSim
 
     private const float SpeedCountsAsMoving = 1f;
 
-    private readonly BodyFootprint[] _footprints = new BodyFootprint[1];
+    private readonly BodyFootprint[] _footprints;
     private readonly SimRandom _random;
     private CommandButtons _previousButtons;
 
@@ -34,9 +34,10 @@ public sealed class GameSim
     /// <param name="tuning">Player feel numbers; the defaults if null.</param>
     /// <param name="seed">Seed for the sim's random numbers (shot spread).</param>
     /// <param name="loadout">The guns carried; the core four if null.</param>
+    /// <param name="guardTuning">Guard feel numbers; the defaults if null.</param>
     public GameSim(
         Level level, Vector3 start, float yaw, PlayerTuning? tuning = null, uint seed = 1,
-        IReadOnlyList<WeaponDefinition>? loadout = null)
+        IReadOnlyList<WeaponDefinition>? loadout = null, GuardTuning? guardTuning = null)
     {
         Level = level;
         State = new LevelState(level);
@@ -45,6 +46,10 @@ public sealed class GameSim
         Weapons = new PlayerWeapons(loadout ?? Arsenal.CoreFour);
         Figures = new Figures(level);
         _random = new SimRandom(seed);
+
+        // Guards draw from their own stream, so a change to how they think never shifts where shots land.
+        Guards = new Guards(level, State, Doors, Figures, new SimRandom(seed * 7919u + 17u), guardTuning);
+        _footprints = new BodyFootprint[1 + level.Figures.Count];
     }
 
     /// <summary>The level.</summary>
@@ -68,8 +73,11 @@ public sealed class GameSim
     /// <summary>The player's health and armour.</summary>
     public PlayerVitals Vitals { get; } = new();
 
-    /// <summary>The posed characters, as targets.</summary>
+    /// <summary>Every character's body: posed targets and guards alike.</summary>
     public Figures Figures { get; }
+
+    /// <summary>The guards: the figures that walk, notice and react.</summary>
+    public Guards Guards { get; }
 
     /// <summary>Steps taken so far. The sim's only clock.</summary>
     public long Tick { get; private set; }
@@ -165,9 +173,59 @@ public sealed class GameSim
             UseWhatIsAhead();
         }
 
+        Guards.Step(SeenPlayer(), stepSeconds, Seconds, Events);
+        KeepPlayerOffBodies();
         Figures.Step(stepSeconds);
-        _footprints[0] = new BodyFootprint(new Vector2(Player.Position.X, Player.Position.Z), Player.Tuning.Radius);
-        Doors.Step(stepSeconds, _footprints, Events);
+
+        // Doors don't shut on anyone standing: the player, or a figure on its feet.
+        int bodies = 0;
+        _footprints[bodies++] = new BodyFootprint(new Vector2(Player.Position.X, Player.Position.Z), Player.Tuning.Radius);
+        for (int i = 0; i < Figures.States.Count; i++)
+        {
+            FigureState figure = Figures.States[i];
+            if (figure.Solid)
+            {
+                _footprints[bodies++] = new BodyFootprint(new Vector2(figure.Position.X, figure.Position.Z), Figures.BodyRadius);
+            }
+        }
+
+        Doors.Step(stepSeconds, _footprints.AsSpan(0, bodies), Events);
+    }
+
+    /// <summary>What guards may know of the player at this step.</summary>
+    private PlayerSeen SeenPlayer()
+    {
+        Vector3 velocity = Player.Velocity;
+        bool gunUp = Weapons.Phase is WeaponPhase.Ready or WeaponPhase.Firing;
+        return new PlayerSeen(
+            Player.Position, Player.Eye, Player.Height, Player.Room, new Vector2(velocity.X, velocity.Z).Length(),
+            Player.Crouched, Player.Yaw, Aim.Direction(Player.Yaw, Player.Pitch), gunUp, !Vitals.IsDown);
+    }
+
+    /// <summary>
+    /// Anyone on their feet is solid: the player is moved out of them. The player gives way, never the
+    /// figure, so a guard can't be shoved about; walls are sorted out by the player's own step that follows.
+    /// </summary>
+    private void KeepPlayerOffBodies()
+    {
+        float apart = Player.Tuning.Radius + Figures.BodyRadius;
+        for (int i = 0; i < Figures.States.Count; i++)
+        {
+            FigureState figure = Figures.States[i];
+            Vector2 offset = new(Player.Position.X - figure.Position.X, Player.Position.Z - figure.Position.Z);
+            float distanceSquared = offset.LengthSquared();
+            bool sameLevel = Player.Position.Y < figure.Position.Y + Guards.Tuning.Height && Player.Position.Y + Player.Height > figure.Position.Y;
+            if (!figure.Solid || !sameLevel || distanceSquared >= apart * apart)
+            {
+                continue;
+            }
+
+            float distance = MathF.Sqrt(distanceSquared);
+
+            // Standing exactly on it (never in play): back out the way the player came.
+            Vector2 away = distance > 1e-4f ? offset / distance : new Vector2(MathF.Sin(Player.Yaw), MathF.Cos(Player.Yaw));
+            Player.Nudge(away * (apart - distance));
+        }
     }
 
     /// <summary>

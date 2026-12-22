@@ -1,0 +1,96 @@
+namespace SilverSight.Sim.Bodies;
+
+/// <summary>A way of getting about: a looping clip and the ground one loop of it covers.</summary>
+/// <param name="Clip">The clip: two steps, left then right.</param>
+/// <param name="StrideMetres">
+/// Metres covered in one loop. The clip is run at the speed that matches the ground actually covered, so a
+/// planted foot stays where it was put.
+/// </param>
+public sealed record Gait(PoseClip Clip, float StrideMetres);
+
+/// <summary>
+/// The clips guards move with, and the arm poses laid over them. Angles are first guesses, judged from
+/// pictures. Reactions and falls are in <c>ReactionClips</c>.
+/// </summary>
+public static class GuardClips
+{
+    /// <summary>Hip joint to the sole of the foot, in metres: what sets the length of a stride.</summary>
+    private static readonly float LegLength = Skeleton.Human.HipHeight;
+
+    /// <summary>How far the thigh swings either side of straight down in a walk, and in a run, in degrees.</summary>
+    private const float WalkSwing = 24f;
+    private const float RunSwing = 34f;
+
+    /// <summary>A patrol walk.</summary>
+    public static Gait Walk { get; } = new(
+        Cycle("guard_walk", 1f, WalkSwing, lean: -2f, arm: 20f, elbow: 10f, lift: 24f, knee: -58f),
+        StrideOf(WalkSwing));
+
+    /// <summary>A run: longer strides, leaning in, elbows bent. The body is in the air between steps, so it covers more than the legs alone reach.</summary>
+    public static Gait Run { get; } = new(
+        Cycle("guard_run", 1f, RunSwing, lean: -12f, arm: 38f, elbow: 75f, lift: 46f, knee: -95f),
+        StrideOf(RunSwing) * 1.3f);
+
+    /// <summary>A limp, after a leg wound: short steps, the body rocking.</summary>
+    public static Gait Limp { get; } = new(
+        Cycle("guard_limp", 1f, 15f, lean: -6f, arm: 10f, elbow: 20f, lift: 14f, knee: -35f),
+        StrideOf(15f));
+
+    /// <summary>Arms for a gun carried ready across the body, muzzle down: laid over a walk when he is wary.</summary>
+    public static Pose ReadyArms { get; } = new Pose()
+        .Turn(BodyPart.UpperArmRight, pitch: 18f, roll: -6f).Turn(BodyPart.LowerArmRight, pitch: 62f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 44f, roll: 30f).Turn(BodyPart.LowerArmLeft, pitch: 58f);
+
+    /// <summary>Arms for a gun half raised: pointing where he looks, but not yet at the shoulder.</summary>
+    public static Pose HalfRaisedArms { get; } = new Pose()
+        .Turn(BodyPart.UpperArmRight, pitch: 52f, roll: -8f).Turn(BodyPart.LowerArmRight, pitch: 30f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 58f, roll: 30f).Turn(BodyPart.LowerArmLeft, pitch: 40f);
+
+    /// <summary>Arms for a gun aimed.</summary>
+    public static Pose AimArms { get; } = new Pose()
+        .Turn(BodyPart.UpperArmRight, pitch: 86f, roll: -8f).Turn(BodyPart.LowerArmRight, pitch: 4f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 70f, roll: 28f).Turn(BodyPart.LowerArmLeft, pitch: 26f);
+
+    /// <summary>Arms straight up: a man held at gunpoint.</summary>
+    public static Pose HandsUpArms { get; } = new Pose()
+        .Turn(BodyPart.UpperArmLeft, roll: -112f).Turn(BodyPart.LowerArmLeft, roll: -58f)
+        .Turn(BodyPart.UpperArmRight, roll: 112f).Turn(BodyPart.LowerArmRight, roll: 58f);
+
+    /// <summary>Every clip here, by name.</summary>
+    public static IReadOnlyList<PoseClip> All { get; } = [Walk.Clip, Run.Clip, Limp.Clip];
+
+    /// <summary>Ground covered by one loop of a cycle whose thighs swing this far: four half-strides.</summary>
+    private static float StrideOf(float swingDegrees) => 4f * LegLength * MathF.Sin(swingDegrees * MathF.PI / 180f);
+
+    /// <summary>
+    /// A two-step cycle from four keys: left foot down in front, right leg passing, then the same mirrored.
+    /// The leg on the ground stays straight and swings back evenly, which is what keeps the foot planted.
+    /// </summary>
+    private static PoseClip Cycle(string name, float length, float swing, float lean, float arm, float elbow, float lift, float knee)
+    {
+        // How far the hips sink when the legs are apart: a straight leg at an angle reaches less far down.
+        float drop = LegLength * (1f - MathF.Cos(swing * MathF.PI / 180f));
+
+        Pose contact = new Pose()
+            .Hips(y: -drop)
+            .Turn(BodyPart.Torso, pitch: lean, yaw: -5f).Turn(BodyPart.Head, pitch: -lean * 0.6f, yaw: 5f)
+            .Turn(BodyPart.UpperLegLeft, pitch: swing).Turn(BodyPart.FootLeft, pitch: -swing)
+            .Turn(BodyPart.UpperLegRight, pitch: -swing).Turn(BodyPart.LowerLegRight, pitch: -10f).Turn(BodyPart.FootRight, pitch: 14f)
+            .Turn(BodyPart.UpperArmRight, pitch: arm, roll: 4f).Turn(BodyPart.LowerArmRight, pitch: elbow + 12f)
+            .Turn(BodyPart.UpperArmLeft, pitch: -arm * 0.8f, roll: -4f).Turn(BodyPart.LowerArmLeft, pitch: elbow);
+
+        Pose passing = new Pose()
+            .Hips(y: -0.01f)
+            .Turn(BodyPart.Torso, pitch: lean).Turn(BodyPart.Head, pitch: -lean * 0.6f)
+            .Turn(BodyPart.UpperLegRight, pitch: lift).Turn(BodyPart.LowerLegRight, pitch: knee).Turn(BodyPart.FootRight, pitch: 10f)
+            .Turn(BodyPart.UpperArmRight, pitch: 2f, roll: 4f).Turn(BodyPart.LowerArmRight, pitch: elbow + 4f)
+            .Turn(BodyPart.UpperArmLeft, pitch: 2f, roll: -4f).Turn(BodyPart.LowerArmLeft, pitch: elbow + 4f);
+
+        return new PoseClip(
+            name, length, loops: true,
+            (0f, contact), (length * 0.25f, passing), (length * 0.5f, contact.Mirrored()), (length * 0.75f, passing.Mirrored()))
+        {
+            Eased = false,
+        };
+    }
+}

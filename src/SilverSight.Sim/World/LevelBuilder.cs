@@ -276,6 +276,10 @@ public sealed class LevelBuilder
     public void Figure(string id, string room, Vector3 position, float yawDegrees, string clip, string outfit) =>
         _figures.Add(new FigureDef(id, room, position, yawDegrees, clip, outfit));
 
+    /// <summary>Adds a guard: a figure who walks, notices and reacts. An officer wears the officer's outfit.</summary>
+    public void Guard(string id, string room, Vector3 position, float yawDegrees, GuardDef guard) =>
+        _figures.Add(new FigureDef(id, room, position, yawDegrees, "idle", guard.Kind == GuardKind.Officer ? "officer" : "guard", guard));
+
     /// <summary>Adds a wall button.</summary>
     public void Button(string id, string room, Vector3 position, ButtonAction action, string texture) =>
         _buttons.Add(new ButtonDef(id, room, position, action, texture));

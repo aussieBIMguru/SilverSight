@@ -263,6 +263,12 @@ public sealed class PlayerBody
     /// <summary>The direction the view faces.</summary>
     public Vector3 Forward => Spectator.Forward(Yaw, Pitch);
 
+    /// <summary>
+    /// Moves the body a little across the floor: out of someone it has walked into. Walls and props are
+    /// sorted out by the next <see cref="Step"/>.
+    /// </summary>
+    public void Nudge(Vector2 plan) => Position += new Vector3(plan.X, 0f, plan.Y);
+
     /// <summary>Crouches while the button is held; stands again only where there is room.</summary>
     private void UpdateStance(Level level, in PlayerCommand command, Vector2 plan, float feet, float stepSeconds)
     {

@@ -42,7 +42,7 @@ Shooting at the player, player death, alarm waves, lean, grenades, disguise, cam
 | # | Phase | Done when | Status |
 |---|---|---|---|
 | P0 | Night rig | A second set of sky, fog, ambient and lamp settings, chosen with `--night` and a debug key. Night has pools of lamp light with real dark between them. Pictures of both. | Done |
-| P1 | Guards are bodies | They block the player and each other, stop rays, and carry the gun they're drawn with. Clips blend, and a proper walk and run cycle has feet that don't slide. Fixed storage; no allocation per step. Tests. | |
+| P1 | Guards are bodies | They block the player and each other, stop rays, and carry the gun they're drawn with. Clips blend, and a proper walk and run cycle has feet that don't slide. Fixed storage; no allocation per step. Tests. | Done; motion not seen |
 | P2 | Reactions and deaths | Everything in the tables below, in the `dummy` bay, on guards that only stand there. Tests for which reaction follows which hit. Contact sheets of every clip, looked at. | |
 | P3 | Getting about | Routes through portals, round props, up stairs, through doors they open themselves. They pass each other in a doorway without jamming. A soak test walks 12 guards for 10 simulated minutes with none stuck. | |
 | P4 | Senses | Sight and hearing as below. Tests: walls and shut doors block sight; dark halves range; crouching slows it; a silenced shot next door goes unheard and a rifle doesn't. | |
@@ -167,6 +167,20 @@ Sight cones, notice meters, state names, routes and noise ripples on a debug key
 - **Pictures looked at:** the deck from the block door and from above at night (pools at the posts, the cargo and mid-deck dark, lamp fittings glowing), the corridor at night, the same high view by day. The first try was too dark to read at all; floodlights went from radius 9.5 to 12 and about twice as bright.
 - **Not seen:** the N key pressed.
 - 495 tests pass.
+
+**22 Dec 2026, P1 (with the core of P3):** guards are bodies, and find their way.
+- **Checked against R4's code first.** `Figures` held posed targets at fixed places with a pose that was a pure function of time. That stays for posed figures (the range's targets are unchanged). A figure now also has a live position, facing and room, and once anything plays a clip on it, an animator: one clip at a time, blended from however it was held, with an optional pose for the arms laid on top (`Figures.Animate.cs`).
+- **A guard is a figure with a `GuardDef`** (`LevelDef.cs`: soldier or officer, a route of pad ids, `Dummy` for one who senses nothing). No second list of characters. `Actors/Guards*.cs` owns what they do; `GuardState` is fixed storage; `GuardTuning` holds every number in the design tables.
+- **Routes** (`World/Routes.cs`) use the rooms and portals themselves: shortest chain of portals, then inside each convex room a way round its props by their corners. A portal is crossed only if the guard fits: tall enough, no more than a step up, no drop over 0.45 m (so no ladders, vents or jumping off the helipad).
+- **Moving** (`Guards.Move.cs`): along the path; opens a shut door from 1.7 m and waits at 0.95 m; kept out of walls and props by the same collider as the player; feet follow steps. Two guards each give half when they meet, with a push to the right so they don't stand nose to nose; one who gets nowhere for 1.2 s plans again and squeezes past for 1.5 s.
+- **Gaits** (`Bodies/GuardClips.cs`): walk, run and limp cycles of four keys. The clip runs at the rate that matches the ground covered. **Found by test:** with the usual easing between keys the planted foot slid 10 cm a step; gait clips now blend at an even rate (`PoseClip.Eased = false`) and it stays within 1 cm.
+- **Solid:** the player is moved out of anyone on their feet and can't shove them. Doors don't shut on guards. A guard carries his gun in his right hand: rifle for a soldier, pistol for an officer (`FigureView.BuildHeldGun`).
+- **A body costs nothing:** once the fall has played out a figure is `Settled`: never posed again, and the view keeps the light it had until a lamp breaks.
+- **The `dummy` bay:** a new room north of the storeroom with six guards in a row, one against a wall, and one who paces behind them round a crate. `--bay dummy`.
+- Tests (`GuardBodyTests`, 14): walks and stops; runs; planted foot; a stride per loop; round a crate; opens sliding and swing doors; two meet in a doorway and both get through; no way up a ledge or through a low duct; the player can't walk through one until he is down; a shot hits him where he is now; a dead guard settles; 600 steps of 12 guards allocate nothing.
+- **Pictures looked at:** the row from the door (rifles and pistols in hand, barrels down); the pacer in profile mid-stride, and coming round the crate.
+- **Not seen:** any of it moving.
+- 509 tests pass.
 
 ## Feedback
 
