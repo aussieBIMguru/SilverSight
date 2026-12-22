@@ -29,6 +29,9 @@ public sealed record LaunchOptions
     /// <summary>Start with the room and portal lines showing.</summary>
     public bool MapLines { get; init; }
 
+    /// <summary>Build the rig for night instead of day.</summary>
+    public bool Night { get; init; }
+
     /// <summary>Start with every door open, to see through them in a picture.</summary>
     public bool DoorsOpen { get; init; }
 
@@ -106,6 +109,10 @@ public sealed record LaunchOptions
 
                 case "--map":
                     options = options with { MapLines = true };
+                    break;
+
+                case "--night":
+                    options = options with { Night = true };
                     break;
 
                 case "--doors-open":

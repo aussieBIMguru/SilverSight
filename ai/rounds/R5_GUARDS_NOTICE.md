@@ -41,7 +41,7 @@ Shooting at the player, player death, alarm waves, lean, grenades, disguise, cam
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | Night rig | A second set of sky, fog, ambient and lamp settings, chosen with `--night` and a debug key. Night has pools of lamp light with real dark between them. Pictures of both. | |
+| P0 | Night rig | A second set of sky, fog, ambient and lamp settings, chosen with `--night` and a debug key. Night has pools of lamp light with real dark between them. Pictures of both. | Done |
 | P1 | Guards are bodies | They block the player and each other, stop rays, and carry the gun they're drawn with. Clips blend, and a proper walk and run cycle has feet that don't slide. Fixed storage; no allocation per step. Tests. | |
 | P2 | Reactions and deaths | Everything in the tables below, in the `dummy` bay, on guards that only stand there. Tests for which reaction follows which hit. Contact sheets of every clip, looked at. | |
 | P3 | Getting about | Routes through portals, round props, up stairs, through doors they open themselves. They pass each other in a doorway without jamming. A soak test walks 12 guards for 10 simulated minutes with none stuck. | |
@@ -159,6 +159,14 @@ Sight cones, notice meters, state names, routes and noise ripples on a debug key
 - [ ] The play-test sheet is in this file
 
 ## Progress log
+
+**22 Dec 2026, P0:** the night rig.
+- `Levels/HalcyonRig.Night.cs`: `RigTime` and `HalcyonRig.Build(RigTime, ...)`. Night is the day rig put through one function: dark sky and fog, moonlight for ambient outdoors, indoor ambient at 45%, the searchlight turned down, and six floodlights on the deck (two on the block wall, four on posts at the rails). Every number is in `NightTuning`, first guesses.
+- `--night` on the command line; **N** swaps day and night while running (the sim restarts where you stand, so doors, lamps and guns go back to how they began).
+- Tests: same rooms and pads as by day; a pool under a floodlight is over three times brighter than mid-deck or the far corner; indoors is dimmer between lamps but a lamp still lights its patch.
+- **Pictures looked at:** the deck from the block door and from above at night (pools at the posts, the cargo and mid-deck dark, lamp fittings glowing), the corridor at night, the same high view by day. The first try was too dark to read at all; floodlights went from radius 9.5 to 12 and about twice as bright.
+- **Not seen:** the N key pressed.
+- 495 tests pass.
 
 ## Feedback
 

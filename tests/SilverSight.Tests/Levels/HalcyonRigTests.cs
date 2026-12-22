@@ -34,6 +34,63 @@ public sealed class HalcyonRigTests
         Assert.Contains(level.Rooms, r => r.Def.OpenSky);
     }
 
+    private static Level NightRig()
+    {
+        Level level = Level.Build(HalcyonRig.Build(RigTime.Night, out IReadOnlyList<string> builderProblems));
+        Assert.Empty(builderProblems);
+        Assert.Empty(level.Problems);
+        return level;
+    }
+
+    private static float Brightness(Level level, Vector3 point)
+    {
+        Vector3 light = LightSampler.At(level, new LevelState(level), point, Vector3.UnitY, level.FindRoom(point));
+        return (light.X + light.Y + light.Z) / 3f;
+    }
+
+    [Fact]
+    public void NightRig_IsTheSameBuilding_WithTheSamePadsAndRooms()
+    {
+        Level day = Rig(), night = NightRig();
+
+        Assert.Equal(day.Rooms.Count, night.Rooms.Count);
+        Assert.Equal(day.Portals.Count, night.Portals.Count);
+        Assert.Equal(day.Def.Pads, night.Def.Pads);
+        Assert.True(night.Lamps.Count > day.Lamps.Count, "the deck gets floodlights at night");
+    }
+
+    [Fact]
+    public void AtNight_TheDeckHasPoolsOfLight_WithRealDarkBetween()
+    {
+        Level day = Rig(), night = NightRig();
+        Vector3 underTheDoorLamp = new(16f, 0.05f, -1f);
+        Vector3 midDeck = new(21f, 0.05f, -5.5f);
+        Vector3 farCorner = new(31.5f, 0.05f, 1.5f);
+
+        float pool = Brightness(night, underTheDoorLamp);
+        Assert.True(pool > 0.45f, $"under a floodlight it is {pool:0.00}");
+        Assert.True(Brightness(night, midDeck) < pool * 0.3f, $"mid-deck is {Brightness(night, midDeck):0.00} against {pool:0.00}");
+
+        // The far end of the deck, away from every post, is darker still than a pool by a wide margin.
+        Assert.True(Brightness(night, farCorner) < pool * 0.3f, $"the far corner is {Brightness(night, farCorner):0.00}");
+
+        // By day none of that matters: the whole deck is bright.
+        Assert.True(Brightness(day, midDeck) > 0.6f);
+    }
+
+    [Fact]
+    public void AtNight_IndoorsIsDimmerBetweenLamps_ButALampStillLightsItsOwnPatch()
+    {
+        Level day = Rig(), night = NightRig();
+        Vector3 underCorridorLamp = new(7f, 0.05f, -1f);
+
+        Assert.True(Brightness(night, underCorridorLamp) > 0.4f);
+        Assert.True(Brightness(night, underCorridorLamp) < Brightness(day, underCorridorLamp));
+
+        int corridor = night.RoomIndex("corridor");
+        Assert.True(night.Rooms[corridor].Def.Ambient.X < day.Rooms[corridor].Def.Ambient.X * 0.6f);
+    }
+
     [Fact]
     public void PumpRoom_SitsDirectlyUnderTheMess()
     {

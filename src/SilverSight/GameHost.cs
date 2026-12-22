@@ -44,8 +44,10 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     private readonly CommandReader _reader = new();
     private readonly DebugToggles _toggles = new();
     private readonly FrameStats _stats = new();
-    private readonly Level _level;
-    private readonly GameSim _sim;
+    private Level _level;
+    private GameSim _sim;
+    private RigTime _time;
+    private Effect? _worldEffect;
     private Spectator _spectator;
     private int _spectatorRoom = -1;
     private RetroTarget? _target;
@@ -68,11 +70,8 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
             Console.WriteLine($"Launch argument ignored: {warning}");
         }
 
-        _level = Level.Build(HalcyonRig.Build(out IReadOnlyList<string> builderProblems));
-        foreach (string problem in builderProblems.Concat(_level.Problems))
-        {
-            Console.WriteLine($"Level problem: {problem}");
-        }
+        _time = options.Night ? RigTime.Night : RigTime.Day;
+        _level = BuildRig(_time);
 
         string pad = options.Bay is null ? HalcyonRig.StartPad : $"bay.{options.Bay}";
         if (_level.FindPad(pad) is null)
@@ -127,7 +126,8 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         (int width, int height) = _toggles.Resolution;
         _target = new RetroTarget(GraphicsDevice, width, height);
         _textures = TextureFiles.LoadSet(GraphicsDevice);
-        _presenter = new GamePresenter(GraphicsDevice, Content.Load<Effect>("Shaders/World"), _sim, _textures);
+        _worldEffect = Content.Load<Effect>("Shaders/World");
+        _presenter = new GamePresenter(GraphicsDevice, _worldEffect, _sim, _textures);
         _hudCanvas = new HudCanvas(GraphicsDevice, width, height);
 
         // A smoke run goes through every step of making and playing sounds, but with the level at nothing:
@@ -261,6 +261,36 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         base.Dispose(disposing);
     }
 
+    private static Level BuildRig(RigTime time)
+    {
+        Level level = Level.Build(HalcyonRig.Build(time, out IReadOnlyList<string> builderProblems));
+        foreach (string problem in builderProblems.Concat(level.Problems))
+        {
+            Console.WriteLine($"Level problem: {problem}");
+        }
+
+        return level;
+    }
+
+    /// <summary>
+    /// Debug: swaps day for night or back. The rig is rebuilt and the sim starts afresh where the player stands,
+    /// so doors, lamps, guns and guards all go back to how they began.
+    /// </summary>
+    private void SwitchTimeOfDay()
+    {
+        if (_worldEffect is null || _textures is null)
+        {
+            return;
+        }
+
+        _time = _time == RigTime.Day ? RigTime.Night : RigTime.Day;
+        _level = BuildRig(_time);
+        _sim = new GameSim(_level, _sim.Player.Position, _sim.Player.Yaw);
+        _presenter?.Dispose();
+        _presenter = new GamePresenter(GraphicsDevice, _worldEffect, _sim, _textures);
+        _spectatorRoom = -1;
+    }
+
     /// <summary>Sets the sim up as the command line asked, before the first frame: doors, lamps, gun, clock.</summary>
     private void ApplyStartOptions(LaunchOptions options)
     {
@@ -351,6 +381,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         else if (_devices.WasKeyPressed(Keys.F10)) _sim.BreakLamp(_sim.NearestLitLamp(_sim.Player.Eye));
         else if (_devices.WasKeyPressed(Keys.F11)) _sim.Flash(_sim.Player.Eye + _sim.Player.Forward * FlashAhead, FlashRadius);
         else if (_devices.WasKeyPressed(Keys.F12)) SaveScreenshot();
+        else if (_devices.WasKeyPressed(Keys.N)) SwitchTimeOfDay();
         else changed = false;
 
         if (changed)
