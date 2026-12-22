@@ -72,8 +72,8 @@ public sealed record Difficulty
     {
         Name = "covert",
         ReactionSeconds = 0.35f,
-        Accuracy = 1.4f,
-        DamageToYou = 1.6f,
+        Accuracy = 1.2f,
+        DamageToYou = 1.3f,
         GuardHealth = 1.25f,
         NoticeTime = 0.5f,
         SenseRange = 1.2f,

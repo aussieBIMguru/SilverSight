@@ -179,10 +179,10 @@ public sealed class GuardFightTests
     }
 
     [Theory]
-    [InlineData("agent", 7f * 0.6f)]
-    [InlineData("secret", 7f)]
-    [InlineData("covert", 7f * 1.6f)]
-    public void ARifleRound_DoesSevenToYou_TimesTheDifficulty(string difficulty, float expected)
+    [InlineData("agent", 14f * 0.6f)]
+    [InlineData("secret", 14f)]
+    [InlineData("covert", 14f * 1.3f)]
+    public void ARifleRound_DoesFourteenToYou_TimesTheDifficulty(string difficulty, float expected)
     {
         GameSim sim = Against(3f, difficulty: Difficulty.Find(difficulty));
         float taken = 0f;
@@ -334,9 +334,9 @@ public sealed class GuardFightTests
         // The same shot with nothing in the way.
         Clear(sim);
         Vector3 aside = muzzle + new Vector3(0f, 0f, 4f);
-        sim.Guards.Shots.Add(new GuardShot(0, aside, Vector3.Normalize(new Vector3(13f, 1.1f, 5f) - aside), 7f, "kolt_varga_74"));
+        sim.Guards.Shots.Add(new GuardShot(0, aside, Vector3.Normalize(new Vector3(13f, 1.1f, 5f) - aside), 14f, "kolt_varga_74"));
         sim.Step(PlayerCommand.Idle, Step);
-        Assert.Equal(93f, sim.Vitals.Health);
+        Assert.Equal(86f, sim.Vitals.Health);
     }
 
     [Fact]

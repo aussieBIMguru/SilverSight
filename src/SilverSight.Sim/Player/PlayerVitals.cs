@@ -15,8 +15,12 @@ public sealed class PlayerVitals
     /// <summary>A full vest.</summary>
     public const float MaxArmour = 100f;
 
-    /// <summary>Seconds after a hit during which further hits do less. A first guess.</summary>
-    public const float ShieldedSeconds = 0.5f;
+    /// <summary>
+    /// Seconds after a hit during which further hits do less: long enough to cover the next round of the
+    /// same burst (an eighth of a second apart), and no longer. At half a second, as first guessed, three
+    /// guards firing in turn kept the window open for good and every bullet did half (R6's fairness run).
+    /// </summary>
+    public const float ShieldedSeconds = 0.15f;
 
     /// <summary>Share of damage taken during that window.</summary>
     public const float ShieldedScale = 0.5f;

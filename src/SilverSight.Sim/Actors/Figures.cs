@@ -317,6 +317,14 @@ public sealed partial class Figures
         // A knocked-out figure can still be shot; it is already down, so it doesn't go down again.
         bool wasUp = !state.IsDown;
         float dealt = damage * HitZones.DamageScale(zone);
+
+        // A head shot that would kill an ordinary guard kills any guard, however tough the difficulty has
+        // made him (CAMPAIGN: "a head shot still kills").
+        if (zone == HitZone.Head && dealt >= FullHealth)
+        {
+            dealt = MathF.Max(dealt, state.Health);
+        }
+
         state.Health = MathF.Max(0f, state.Health - dealt);
         bool wentDown = wasUp && state.IsDown;
         if (wentDown)

@@ -1,6 +1,6 @@
 # SilverSight: Engine design
 
-*Version 0.8 · 22 Dec 2026. The design from the top down: the whole first, then each system, then how each is proven. `BRIEF.md` says what the game is; this says how the engine is put together. Numbers are first guesses.*
+*Version 0.9 · 23 Dec 2026. The design from the top down: the whole first, then each system, then how each is proven. `BRIEF.md` says what the game is; this says how the engine is put together. Numbers are first guesses.*
 
 *0.7 adds what R4 settled while building §5 and §6: precision aim, what a kick does, hit zones, the HUD canvas and dials, and how sound is made and placed.*
 
@@ -249,6 +249,17 @@ First-guess chance to hit, each shot, on Secret Agent:
 - **What he says** is text (`GuardLines`) with a wordless synth murmur for a voice; the HUD shows a line only if it would carry to the player's ears.
 - **The alarm** is a flag in `LevelState`, so beacons (`MovingLightDef.OnAlarm`) and anything later can read it.
 - **Debug:** F9 adds each guard's cone, notice bar, path and interest to the room lines, coloured by what he is doing. `--freeze-guards`, `--guards n`, `--clips a,b --clip-at 0.5`.
+
+### As built (R6): fighting and shooting back
+
+- **The dice choose, then a real shot is fired** (`Guards.Fight`). His chance comes from the table above times what you and he are doing; a hit is aimed at the part of you he can see, a miss up to a metre to one side. The sim traces it like any shot (`GameSim.Fight`): the nearest of wall, prop, door, another guard or you stops it. So cover works without any notion of cover, and accidents happen and count.
+- **You are an upright cylinder plus a head.** Leaning moves only the eye and head; guards' rays go to where the head really is.
+- **Turns:** a counter of guards firing, three at most; a turn is one burst. A friend within half a metre of the line to you means no burst.
+- **Moves** are picked every second or two by weight: distance, what he did last, and whether there is floor to step or roll onto. A roll is played like a reaction, with the mover carrying him sideways.
+- **Difficulty** (`Core/Difficulty`) is laid over `GuardTuning` when the sim is made: reaction, accuracy, damage, guard health, notice time, sense range, wave size and gap.
+- **Alarm waves** are guards placed in the level from the start, held in reserve (`GuardDef.Wave`), sensing nothing until released. Nothing spawns.
+- **Death** is a flag on the sim: input stops, guards stand down, the view and HUD do the rest. The host rebuilds the sim on a key.
+- **Fairness** is measured, not argued: `FairnessTests` runs a bot at three skills through the ambush 100 times on each difficulty and holds the shares won to the round's table (D-100 records what that changed).
 
 ## 8. Devices: doors, keys, terminals and gadgets
 

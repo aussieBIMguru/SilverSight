@@ -317,10 +317,10 @@ public sealed record GuardTuning
     public float ReloadSeconds { get; init; } = 2.2f;
 
     /// <summary>Damage to you from a guard's rifle round and pistol round, before difficulty.</summary>
-    public float RifleDamage { get; init; } = 7f;
+    public float RifleDamage { get; init; } = 14f;
 
     /// <inheritdoc cref="RifleDamage"/>
-    public float PistolDamage { get; init; } = 9f;
+    public float PistolDamage { get; init; } = 18f;
 
     /// <summary>Every bullet's damage to you is multiplied by this: the difficulty's.</summary>
     public float DamageScale { get; init; } = 1f;

@@ -10,6 +10,9 @@ None yet.
 
 - Doors with vision panels, and glass in the game (Gavin, 22 Dec 2026). Needs glass that blends, breaks and lets a bullet through (BRIEF §6: glass and thin doors only), then a door kind with a window in it. Not done in R4: glass is still an opaque panel that takes a cracked mark.
 - The pacifist route (Gavin, 22 Dec 2026; D-81): holding up, the knock-out and its own falls are built (R5). Still to do: the results screen counts knock-outs apart from kills and marks a no-kill run (R12); a strike with nothing in hand (holstered).
+- **From R6, to judge by play:** whether the fight is fun (the round's whole point); whether 14 a round and the 0.15 s after-hit window feel fair (a bot set them, D-100); whether Agent is easy enough for someone who rarely plays.
+- The fairness bot has no notion of cover, so the middle of R6's table isn't met (the good bot wins 96% on Secret Agent and 2% on Covert Agent). Teach it to break line of sight when hurt and come back out, then measure again. Until then the table can't say whether cover makes Covert Agent winnable for a good player.
+- Fights, left rough in R6: more than four lights at once (three muzzle flashes, the beacon, a searchlight) drop the oldest; a guard's tracer is a fixed 14 m streak, not cut where the bullet lands; a guard reloading just stands there; the roll is three poses; guards never back away, take cover or flank (by design, BRIEF §8); a dead player's gun still shows.
 - **From R5, to judge by play and tune:** every number in `GuardTuning`; whether the reactions and falls are a pleasure to watch in motion; whether hold-up is easy enough (the round says to widen the numbers if it is fiddly).
 - Gun sounds: Gavin has passed the rebuilt set as "ok" (D-83). Third pass made the Wren 9 louder and gave the knock-out its own whack; neither has been heard back yet. If anything still lacks weight, try a different body (two detuned low tones, or a shaped noise burst) rather than more drive.
 - "Rooms generally bright-ish" (Gavin, 22 Dec 2026; he put it down to a daytime level). A dusk or night setting for the rig would show lamps, spill and the searchlight far better. Try it as a second sky and ambient set, switchable.
@@ -18,7 +21,7 @@ None yet.
 ## Engine notes
 
 - FXC shader warnings show as `W:` lines in the build output but don't fail the build. Make `dev.ps1 build` fail on them.
-- Input still to do: lean while aiming (Q and E are bound but do nothing); gamepad auto-aim; the gamepad's context rules (X reloads when nothing is in reach, the left stick leans while aiming), which the sim decides; saving and loading bindings as JSON (D-80).
+- Input still to do: gamepad auto-aim; the gamepad's context rules (X reloads when nothing is in reach, the left stick leans while aiming), which the sim decides; saving and loading bindings as JSON (D-80).
 - The overlay's drop shadow smudges thin glyphs slightly at 2× scale. Try a dark panel behind the text instead.
 - Levels as JSON (`level.json`), with a test that the file matches the C# builder (D-59). Wait until devices have added their records (M5).
 - A scripted `--walk` launch argument (a short list of moves) so a smoke run can take a picture after moving: doors mid-swing, the view from a ladder. Until then motion is proven by tests, not seen.

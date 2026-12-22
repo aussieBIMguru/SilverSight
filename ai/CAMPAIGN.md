@@ -34,15 +34,15 @@ Missions 11 and 12 split Gavin's single volcano mission, so each boss gets a fin
 | **Meant for** | Anyone. Most players finish on the first or second try. | A real challenge, but manageable. A few tries. | The best players only. Learn the level, then execute it. |
 | **Objectives** | The story only | Adds one or two | Adds the hardest one |
 | **Guard reaction** | 1.2 s | 0.7 s | 0.35 s |
-| **Guard accuracy** | × 0.6 | × 1 | × 1.4 |
-| **Damage to you** | × 0.6 | × 1 | × 1.6 |
+| **Guard accuracy** | × 0.6 | × 1 | × 1.2 |
+| **Damage to you** | × 0.6 | × 1 | × 1.3 |
 | **Guard health** | × 0.8 | × 1 | × 1.25; a head shot still kills |
 | **Hearing and sight** | Short | Normal | Long |
 | **Guards** | Fewer | Normal | A few more, better placed |
 | **Body armour** | Two vests | One | None |
 | **Alarm waves** | Small | Normal | Bigger and faster |
 
-All first guesses. The test bot plays each level at three skills, and a mission passes when an average bot usually wins on Agent, a good bot wins some of the time on Secret Agent, and only a near-perfect bot wins on Covert Agent. Gavin's play-tests have the final say.
+All first guesses. *Covert Agent's accuracy and damage came down from × 1.4 and × 1.6 in R6: at those, nothing won the ambush set piece, not even a near-perfect bot (D-100).* The test bot plays each level at three skills, and a mission passes when an average bot usually wins on Agent, a good bot wins some of the time on Secret Agent, and only a near-perfect bot wins on Covert Agent. Gavin's play-tests have the final say.
 
 **Covert must be fair:** no surprise deaths, no guards appearing behind you, nothing left to luck that skill can't beat.
 
