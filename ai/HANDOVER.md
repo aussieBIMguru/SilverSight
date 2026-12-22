@@ -4,7 +4,8 @@
 
 ## Now
 
-- **KICKOFF Stage B is finished**: the ENGINE review, R2 and R3 are built. Nothing is in progress.
+- **Current round:** [R4 Weapons and HUD](rounds/R4_WEAPONS.md), **building**, unattended (KICKOFF Stage C). If this line is still here, resume from its progress log.
+- KICKOFF Stage B is finished: the ENGINE review, R2 and R3 are built.
 - **Play-tested by Gavin on 22 Dec 2026** (R2 and R3; notes and fixes in [R3](rounds/R3_LIGHT.md) under Feedback). Movement, jump, stairs, ladder and doors were right; run speed went up a touch; the guards were reshaped. He hasn't yet seen the reshaped guards.
 - **Next:** "follow Stage C" for R4: weapons and HUD. More feedback goes through `ai/workflows/PLAYTEST.md`.
 - **State:** builds with 0 warnings, 311 tests pass, smoke run green.
