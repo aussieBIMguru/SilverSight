@@ -1,6 +1,6 @@
 # R1: Skeleton
 
-*Started 22 Dec 2026 · Milestone M0 · Attended · Status: Building*
+*Started 22 Dec 2026 · Milestone M0 · Attended · Status: Play-test*
 
 ## Goal
 
@@ -32,7 +32,7 @@ The room and portal format, collision, weapons, guards, sound and the designer.
 | P2 | Loop and input | `FixedTimestep` and `SceneRefreshClock` copied with their tests. 60 Hz sim and scene, HUD every frame, slower scene rates as toggles. Keyboard, mouse and gamepad mapped to actions. Mouse look stays smooth. | Done; feel not yet played |
 | P3 | Retro renderer | `MeshBuilder` with texture coordinates. World shader: vertex colours, three-point filter, smooth fog. Low-res target, letterboxing, 15-bit dither. | Done |
 | P4 | A room to stand in | One room with a doorway, crates and a few textures drawn in code, lit by vertex colours. A free camera flies round it. | Done |
-| P5 | Debug overlay and wrap-up | F1 to F6 toggle resolution, refresh rate, filter, fog, dither and wireframe. FPS, sim ticks and triangles on screen. Launch arguments for opening to a view and saving a screenshot. | |
+| P5 | Debug overlay and wrap-up | F1 to F6 toggle resolution, refresh rate, filter, fog, dither and wireframe. FPS, sim ticks and triangles on screen. Launch arguments for opening to a view and saving a screenshot. | Done |
 
 ### Watch for
 
@@ -42,11 +42,11 @@ The room and portal format, collision, weapons, guards, sound and the designer.
 
 ## Done when
 
-- [ ] Every phase is done
-- [ ] 0 warnings, all tests pass
+- [x] Every phase is done (P0's Visual Studio F5 run is Gavin's to try)
+- [x] 0 warnings, all tests pass (58)
 - [ ] Gavin has looked at the room and is happy with the picture
-- [ ] HANDOVER has a code map, launch arguments and debug keys
-- [ ] DECISIONS and BACKLOG are current
+- [x] HANDOVER has a code map, launch arguments and debug keys
+- [x] DECISIONS and BACKLOG are current
 
 ## Progress log
 
@@ -88,6 +88,21 @@ New tests: `ContentTests` checks that every `/build:` entry exists and every `.f
 - **Not seen on screen:** the corridor side, and flying round (P5's view argument will cover the first).
 - 44 tests pass.
 
+**22 Dec 2026, P5:** debug overlay and wrap-up.
+- Keys: F1 426×240 ↔ 320×240, F2 scene 60/30/20 Hz, F3 three-point filter, F4 fog, F5 dither, F6 wireframe, F7 hide the overlay, F12 save a screenshot (`screenshots/` beside the exe). Esc quits.
+- `Engine/Rendering/PixelFont`: our own 5×7 font made in code (no font files). `Game/Debug/DebugOverlay` draws FPS, scene redraws, sim steps, triangles and each switch on the window after scale-up, every frame, at a whole-number scale. Its text is rebuilt only when something changes. `FrameStats` averages over half a second.
+- `RetroTarget`: `Resize`, `Wireframe`, `PresentedArea`, and `SaveWindowPng`, which reads back the whole window.
+- Launch arguments: `--view x,y,z,yaw,pitch` (metres, degrees) and `--4x3`. Smoke runs now also save `<name>_window.png`, so letterboxing, soft scale-up and the overlay can be looked at.
+- Pictures checked: the default view (window and low-res), and `--view 0.4,1.6,-11,180,-5 --4x3` from inside the corridor. The corridor side of the doorway wall is closed, 4:3 is pillar-boxed, and the overlay sits inside the picture.
+- `FrameStats` needed a small tolerance: 30 × 1/60 s adds to just under 0.5 s in floating point. The test caught it.
+- The test project now also references the exe, for `LaunchOptions`.
+- **Not seen on screen:** what F1 to F6 do when pressed (no key presses allowed); each switch is unit-tested and its shader path compiled.
+- 58 tests pass.
+
 ## Feedback
 
 ## Result
+
+**Built, waiting for Gavin's play-test.** On .NET 10 with MonoGame WindowsDX you can fly a free camera round a textured, fogged, three-point-filtered storeroom and corridor, lit by baked lamp light, at 426×240 or 320×240 with 15-bit dither. The sim runs at a fixed 60 Hz, mouse look never waits for a step, and F1 to F7 switch the picture.
+
+Left for Gavin: F5 in Visual Studio, and whether the picture is right. Not built: weapon keys 1–9 and the gamepad's context rules (backlog).

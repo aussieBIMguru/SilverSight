@@ -15,13 +15,12 @@ namespace SilverSight;
 
 /// <summary>
 /// The window and main loop. Each frame: read devices, run 0 to 5 fixed 60 Hz sim steps, redraw the 3D scene
-/// if it is due, then present. Mouse look reaches the camera every frame, between steps.
+/// if it is due, then present it with the debug overlay on top. Mouse look reaches the camera every frame.
 /// </summary>
 /// <remarks>The base class is written in full because <c>Game</c> alone means the SilverSight.Game namespace here.</remarks>
 public sealed class GameHost : Microsoft.Xna.Framework.Game
 {
-    private const int SceneWidth = 426;
-    private const int SceneHeight = 240;
+    /// <summary>The window starts at this multiple of 240 lines: 720 tall.</summary>
     private const int WindowScale = 3;
     private const int SmokeFrames = 30;
 
@@ -31,22 +30,39 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     private readonly InputDevices _devices = new();
     private readonly CommandReader _reader = new();
     private readonly DebugToggles _toggles = new();
-    private readonly Spectator _spectator = new(RoomScene.Spawn.Position, RoomScene.Spawn.Yaw, RoomScene.Spawn.Pitch);
+    private readonly FrameStats _stats = new();
+    private readonly Spectator _spectator;
     private RetroTarget? _target;
     private RoomScene? _scene;
+    private DebugOverlay? _overlay;
     private int _framesDrawn;
+    private int _stepsThisFrame;
 
     /// <summary>Sets up the window.</summary>
     public GameHost(LaunchOptions options)
     {
         _options = options;
+        foreach (string warning in options.Warnings)
+        {
+            Console.WriteLine($"Launch argument ignored: {warning}");
+        }
+
+        if (options.FourByThree)
+        {
+            _toggles.CycleSize();
+        }
+
+        _spectator = options.View is ViewPlacement view
+            ? new Spectator(view.Position, MathHelper.ToRadians(view.YawDegrees), MathHelper.ToRadians(view.PitchDegrees))
+            : new Spectator(RoomScene.Spawn.Position, RoomScene.Spawn.Yaw, RoomScene.Spawn.Pitch);
+
         _ = new GraphicsDeviceManager(this)
         {
             // HiDef means Direct3D feature level 10+, which our shader model 4 effects need. The default,
             // Reach, rejects them with E_INVALIDARG when the effect loads.
             GraphicsProfile = GraphicsProfile.HiDef,
-            PreferredBackBufferWidth = SceneWidth * WindowScale,
-            PreferredBackBufferHeight = SceneHeight * WindowScale,
+            PreferredBackBufferWidth = 426 * WindowScale,
+            PreferredBackBufferHeight = 240 * WindowScale,
             SynchronizeWithVerticalRetrace = true,
         };
 
@@ -57,14 +73,16 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         Window.AllowUserResizing = true;
     }
 
-    /// <summary>True when the mouse should be captured for look: never in a smoke run, and only while focused.</summary>
-    private bool WantsMouse => _options.SmokePath is null && IsActive;
+    /// <summary>True when devices drive the game: never in a smoke run, so its picture is repeatable.</summary>
+    private bool ReadsDevices => _options.SmokePath is null;
 
     /// <inheritdoc />
     protected override void LoadContent()
     {
-        _target = new RetroTarget(GraphicsDevice, SceneWidth, SceneHeight);
+        (int width, int height) = _toggles.Resolution;
+        _target = new RetroTarget(GraphicsDevice, width, height);
         _scene = new RoomScene(GraphicsDevice, Content.Load<Effect>("Shaders/World"));
+        _overlay = new DebugOverlay(GraphicsDevice);
     }
 
     /// <inheritdoc />
@@ -72,21 +90,18 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     {
         float frameSeconds = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-        _devices.Poll(Window, WantsMouse);
+        _devices.Poll(Window, captureMouse: ReadsDevices && IsActive);
         IsMouseVisible = !_devices.MouseCaptured;
-        HandleDebugKeys();
-
-        // A smoke run ignores the devices, so its picture never depends on what is pressed elsewhere.
-        bool readDevices = _options.SmokePath is null;
-        if (readDevices)
+        if (ReadsDevices)
         {
+            HandleDebugKeys();
             _reader.AddFrame(_devices.MouseDelta, _devices.Pad.ThumbSticks.Right, _devices.WheelDelta, frameSeconds);
         }
 
-        int steps = _clock.Advance(gameTime.ElapsedGameTime.TotalSeconds);
-        for (int i = 0; i < steps; i++)
+        _stepsThisFrame = _clock.Advance(gameTime.ElapsedGameTime.TotalSeconds);
+        for (int i = 0; i < _stepsThisFrame; i++)
         {
-            PlayerCommand command = readDevices
+            PlayerCommand command = ReadsDevices
                 ? _reader.TakeCommand(_devices.Keyboard, _devices.Mouse, _devices.Pad)
                 : PlayerCommand.Idle;
             _spectator.Step(command, (float)_clock.StepSeconds);
@@ -98,20 +113,31 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     /// <inheritdoc />
     protected override void Draw(GameTime gameTime)
     {
-        if (_target is not null && _scene is not null)
+        if (_target is null || _scene is null || _overlay is null)
         {
-            if (_sceneClock.Tick(gameTime.ElapsedGameTime.TotalSeconds, _toggles.SceneRefreshHz))
-            {
-                Matrix view = CameraView.FromSpectator(
-                    _spectator, (float)_clock.Alpha, _reader.PendingYaw, _reader.PendingPitch);
-                _scene.Draw(_target, view, _toggles.Look);
-            }
-
-            // The HUD will be drawn here every frame, whether or not the scene was redrawn.
-            _target.Present();
-            FinishSmokeRun(_target);
+            base.Draw(gameTime);
+            return;
         }
 
+        bool redraw = _sceneClock.Tick(gameTime.ElapsedGameTime.TotalSeconds, _toggles.SceneRefreshHz);
+        if (redraw)
+        {
+            Matrix view = CameraView.FromSpectator(
+                _spectator, (float)_clock.Alpha, _reader.PendingYaw, _reader.PendingPitch);
+            _target.Wireframe = _toggles.Wireframe;
+            _scene.Draw(_target, view, _toggles.Look);
+        }
+
+        _target.Present();
+
+        _stats.AddFrame(gameTime.ElapsedGameTime.TotalSeconds, _stepsThisFrame, redraw);
+        if (_toggles.OverlayVisible)
+        {
+            _overlay.Update(_stats, _toggles, _scene.TriangleCount, (_target.Width, _target.Height));
+            _overlay.Draw(_target.PresentedArea);
+        }
+
+        FinishSmokeRun(_target);
         base.Draw(gameTime);
     }
 
@@ -120,6 +146,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     {
         if (disposing)
         {
+            _overlay?.Dispose();
             _scene?.Dispose();
             _target?.Dispose();
         }
@@ -127,7 +154,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         base.Dispose(disposing);
     }
 
-    /// <summary>Esc quits until there is a pause screen; F2 cycles the scene redraw rate.</summary>
+    /// <summary>Esc quits until there is a pause screen. F1 to F7 flip the debug switches; F12 saves a picture.</summary>
     private void HandleDebugKeys()
     {
         if (_devices.Keyboard.IsKeyDown(Keys.Escape))
@@ -135,15 +162,51 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
             Exit();
         }
 
-        if (_devices.WasKeyPressed(Keys.F2))
+        bool changed = true;
+        if (_devices.WasKeyPressed(Keys.F1))
         {
-            _toggles.CycleSceneRefresh();
+            _toggles.CycleSize();
+            (int width, int height) = _toggles.Resolution;
+            _target?.Resize(width, height);
+        }
+        else if (_devices.WasKeyPressed(Keys.F2)) _toggles.CycleSceneRefresh();
+        else if (_devices.WasKeyPressed(Keys.F3)) _toggles.ToggleFilter();
+        else if (_devices.WasKeyPressed(Keys.F4)) _toggles.ToggleFog();
+        else if (_devices.WasKeyPressed(Keys.F5)) _toggles.ToggleDither();
+        else if (_devices.WasKeyPressed(Keys.F6)) _toggles.ToggleWireframe();
+        else if (_devices.WasKeyPressed(Keys.F7)) _toggles.ToggleOverlay();
+        else if (_devices.WasKeyPressed(Keys.F12)) SaveScreenshot();
+        else changed = false;
+
+        if (changed)
+        {
             _sceneClock.ForceRefresh();
-            Window.Title = $"SilverSight · scene {_toggles.SceneRefreshHz} Hz";
         }
     }
 
-    /// <summary>In a smoke run, saves a picture after a few frames and closes the game.</summary>
+    /// <summary>Saves the low-res picture to a time-stamped file in screenshots/ beside the exe.</summary>
+    private void SaveScreenshot()
+    {
+        if (_target is null)
+        {
+            return;
+        }
+
+        string path = Path.Combine(AppContext.BaseDirectory, "screenshots", $"shot_{DateTime.Now:yyyyMMdd_HHmmss}.png");
+        try
+        {
+            _target.SavePng(path);
+            Console.WriteLine($"Saved {path}");
+        }
+        catch (IOException error)
+        {
+            Console.WriteLine($"Couldn't save a screenshot: {error.Message}");
+        }
+    }
+
+    /// <summary>
+    /// In a smoke run, saves the low-res picture and the whole window after a few frames, then closes the game.
+    /// </summary>
     private void FinishSmokeRun(RetroTarget target)
     {
         if (_options.SmokePath is null || ++_framesDrawn != SmokeFrames)
@@ -152,6 +215,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         }
 
         target.SavePng(_options.SmokePath);
+        target.SaveWindowPng(Path.ChangeExtension(_options.SmokePath, null) + "_window.png");
         Console.WriteLine($"Smoke run OK: {Path.GetFullPath(_options.SmokePath)}");
         Exit();
     }

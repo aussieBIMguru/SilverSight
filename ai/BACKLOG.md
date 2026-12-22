@@ -14,6 +14,8 @@ None yet.
 
 - Wall textures are anchored at the top of each face, so a 2 m texture on a 3.2 m wall puts the skirting band at waist height. Anchor wall V to the floor (or to world height) when the room format arrives (R2).
 - FXC shader warnings show as `W:` lines in the build output but don't fail the build. Make `dev.ps1 build` fail on them.
+- Input still to do: weapon keys 1–9 (R4); the gamepad's context rules (X reloads when nothing is in reach, the left stick leans while aiming), which the sim decides; saving and loading bindings as JSON.
+- The overlay's drop shadow smudges thin glyphs slightly at 2× scale. Try a dark panel behind the text instead.
 
 ## Ideas
 

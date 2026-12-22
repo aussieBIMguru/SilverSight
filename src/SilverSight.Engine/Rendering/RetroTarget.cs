@@ -9,9 +9,16 @@ namespace SilverSight.Engine.Rendering;
 /// </summary>
 public sealed class RetroTarget : IDisposable
 {
+    private static readonly RasterizerState Solid = RasterizerState.CullClockwise;
+    private static readonly RasterizerState Wire = new()
+    {
+        CullMode = CullMode.CullClockwiseFace,
+        FillMode = FillMode.WireFrame,
+    };
+
     private readonly GraphicsDevice _device;
-    private readonly RenderTarget2D _target;
     private readonly SpriteBatch _sprites;
+    private RenderTarget2D _target;
 
     /// <summary>Creates the target.</summary>
     /// <param name="device">The graphics device.</param>
@@ -20,12 +27,36 @@ public sealed class RetroTarget : IDisposable
     public RetroTarget(GraphicsDevice device, int width, int height)
     {
         _device = device;
-        _target = new RenderTarget2D(device, width, height, false, SurfaceFormat.Color, DepthFormat.Depth24);
+        _target = CreateTarget(device, width, height);
         _sprites = new SpriteBatch(device);
     }
 
     /// <summary>Width divided by height.</summary>
     public float Aspect => _target.Width / (float)_target.Height;
+
+    /// <summary>Width in low-res pixels.</summary>
+    public int Width => _target.Width;
+
+    /// <summary>Height in low-res pixels.</summary>
+    public int Height => _target.Height;
+
+    /// <summary>Draw triangle edges only, to check meshes and count overdraw by eye.</summary>
+    public bool Wireframe { get; set; }
+
+    /// <summary>The window area the picture fills after <see cref="Present"/>, inside any black bars.</summary>
+    public Rectangle PresentedArea => FitInside(_device.PresentationParameters);
+
+    /// <summary>Changes the low-res size, for example between widescreen 426×240 and 4:3 320×240.</summary>
+    public void Resize(int width, int height)
+    {
+        if (width == _target.Width && height == _target.Height)
+        {
+            return;
+        }
+
+        _target.Dispose();
+        _target = CreateTarget(_device, width, height);
+    }
 
     /// <summary>Starts drawing into the low-res target and sets the 3D render states.</summary>
     /// <param name="clearColour">Colour behind everything, usually the fog colour.</param>
@@ -38,7 +69,7 @@ public sealed class RetroTarget : IDisposable
         // front faces, which MonoGame culls by default.
         _device.BlendState = BlendState.Opaque;
         _device.DepthStencilState = DepthStencilState.Default;
-        _device.RasterizerState = RasterizerState.CullClockwise;
+        _device.RasterizerState = Wireframe ? Wire : Solid;
     }
 
     /// <summary>Finishes the low-res picture and goes back to drawing on the window.</summary>
@@ -71,12 +102,33 @@ public sealed class RetroTarget : IDisposable
         _target.SaveAsPng(file, _target.Width, _target.Height);
     }
 
+    /// <summary>
+    /// Saves what is on the window now (scaled picture, bars and overlay) as a PNG. Call after drawing and
+    /// before the frame is presented.
+    /// </summary>
+    public void SaveWindowPng(string path)
+    {
+        PresentationParameters window = _device.PresentationParameters;
+        Color[] pixels = new Color[window.BackBufferWidth * window.BackBufferHeight];
+        _device.GetBackBufferData(pixels);
+
+        using Texture2D copy = new(_device, window.BackBufferWidth, window.BackBufferHeight);
+        copy.SetData(pixels);
+        string fullPath = Path.GetFullPath(path);
+        Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
+        using FileStream file = File.Create(fullPath);
+        copy.SaveAsPng(file, copy.Width, copy.Height);
+    }
+
     /// <inheritdoc />
     public void Dispose()
     {
         _sprites.Dispose();
         _target.Dispose();
     }
+
+    private static RenderTarget2D CreateTarget(GraphicsDevice device, int width, int height) =>
+        new(device, width, height, false, SurfaceFormat.Color, DepthFormat.Depth24);
 
     /// <summary>The largest centred rectangle of the target's shape that fits the window.</summary>
     private Rectangle FitInside(PresentationParameters window)
