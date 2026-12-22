@@ -215,7 +215,8 @@ public sealed class GameSim
         }
 
         SurfaceKind surface = Surfaces.FromTexture(Level.TextureAt(worldHit));
-        Events.Add(new SimEvent(SimEventKind.BulletHit, -1, worldHit.Point, worldHit.Distance, worldHit.Normal, (int)surface));
+        int door = worldHit.Kind == RayHitKind.Door ? worldHit.Index : -1;
+        Events.Add(new SimEvent(SimEventKind.BulletHit, -1, worldHit.Point, worldHit.Distance, worldHit.Normal, (int)surface, door));
 
         // A shot that strikes a lamp's fitting puts it out.
         int lamp = NearestLitLamp(worldHit.Point, LampHitRadius);

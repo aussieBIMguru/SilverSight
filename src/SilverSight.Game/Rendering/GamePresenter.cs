@@ -110,7 +110,16 @@ public sealed class GamePresenter : IDisposable
                         barrel = null;
                     }
 
-                    _effects.AddMark(sim.Level, sim.State, simEvent.Position, simEvent.Direction, (SurfaceKind)simEvent.Detail);
+                    // A door moves, so a mark on one belongs to the door; everything else is marked in the world.
+                    if (simEvent.Door >= 0)
+                    {
+                        _level.AddDoorMark(simEvent.Door, simEvent.Position, simEvent.Direction, (SurfaceKind)simEvent.Detail);
+                    }
+                    else
+                    {
+                        _effects.AddMark(sim.Level, sim.State, simEvent.Position, simEvent.Direction, (SurfaceKind)simEvent.Detail);
+                    }
+
                     break;
             }
         }

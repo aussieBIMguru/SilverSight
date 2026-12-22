@@ -130,6 +130,18 @@ public sealed class LevelView : IDisposable
         }
     }
 
+    /// <summary>
+    /// Leaves a bullet mark on a door's leaf, where the door is now. The mark is the door's from then on and
+    /// moves with it.
+    /// </summary>
+    public void AddDoorMark(int door, N.Vector3 position, N.Vector3 normal, SurfaceKind kind)
+    {
+        if (door >= 0 && door < _doors.Length)
+        {
+            _doors[door].AddMark(position.ToXna(), normal.ToXna(), _state.DoorOpen[door], kind);
+        }
+    }
+
     /// <summary>Re-bakes every room a lamp's light reaches, and the doors in them, after it breaks.</summary>
     public void RebuildForLamp(int lampIndex)
     {

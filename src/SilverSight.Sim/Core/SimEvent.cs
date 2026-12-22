@@ -28,7 +28,7 @@ public enum SimEventKind
     ShotFired,
     /// <summary>
     /// A bullet struck something. Position is where, Direction the surface's normal, Detail the
-    /// surface kind, Subject the figure hit (or −1), Amount the distance it flew.
+    /// surface kind, Subject the figure hit (or −1), Door the door hit (or −1), Amount the distance it flew.
     /// </summary>
     BulletHit,
     /// <summary>The trigger clicked on an empty gun.</summary>
@@ -65,8 +65,13 @@ public enum SimEventKind
 /// <param name="Amount">A size that depends on the kind.</param>
 /// <param name="Direction">A direction that depends on the kind.</param>
 /// <param name="Detail">A whole number that depends on the kind.</param>
+/// <param name="Door">
+/// For a bullet strike, the door it landed on, or −1. A door moves, so anything left on it has to be fixed
+/// to the door, not to the world.
+/// </param>
 public readonly record struct SimEvent(
-    SimEventKind Kind, int Subject, Vector3 Position, float Amount = 0f, Vector3 Direction = default, int Detail = 0);
+    SimEventKind Kind, int Subject, Vector3 Position, float Amount = 0f, Vector3 Direction = default, int Detail = 0,
+    int Door = -1);
 
 /// <summary>
 /// The sim's own random numbers: a small generator seeded once, so a run can be replayed exactly. Nothing in

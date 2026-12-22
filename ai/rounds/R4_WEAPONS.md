@@ -145,6 +145,17 @@ Guards and their reactions, pickups dropped by guards, knife, shotgun, grenades,
 
 23 sounds now. **Still unheard by Claude.** 484 tests pass.
 
+**22 Dec 2026, Gavin:** "bug. shooting doors shows no b holes, then open door and floating b holes"
+
+- **Kind:** bug.
+- **Cause:** the sim strikes a door at the doorway's middle plane. The mark was drawn there, in the world, which is inside the 8 cm leaf, so it was hidden. It also wasn't fixed to the door, so once the leaf moved away the mark was left hanging in the opening.
+- **Fix:** a bullet strike now says which door it hit (`SimEvent.Door`). A mark on a door belongs to that door's view: it is kept in the leaf's own space, on the face that was shot and just proud of it, and drawn with the leaf's matrix, so it slides, lifts or swings with it. Up to 16 a door; the oldest is replaced. A shot past the edge of a part-open leaf leaves no mark on it.
+- **Tests:** `DoorMarkTests` (7), written before the fix and failing without it: the strike names the door; the mark sits outside the leaf on the shot side; it travels with all three kinds of door; none through the gap.
+- **Seen on screen:** new pad `--bay door`. Three holes on the shut blast door; with the door sliding open they ride across with it and nothing is left in the opening.
+- **Not done:** marks on a door are not lit by lamps the way wall marks are; they take the door's own light. Fine at this size.
+
+491 tests pass.
+
 ## Play-test sheet
 
 ### Opening each bay

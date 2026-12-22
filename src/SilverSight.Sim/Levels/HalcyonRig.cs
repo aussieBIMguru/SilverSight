@@ -112,6 +112,9 @@ public static partial class HalcyonRig
 
         b.Pad(StartPad, corridor, new Vector3(1.2f, 0f, -1f), -90f);
         b.Pad("bay.store", store, new Vector3(3f, 0f, -3.2f), 20f);
+
+        // Facing the blast door to the deck, within reach of it, for pictures of what shooting a door leaves.
+        b.Pad("bay.door", corridor, new Vector3(12.6f, 0f, -1f), -90f);
         b.Pad("bay.pump", pump, new Vector3(5f, -3.2f, 4.6f), 60f);
     }
 }
