@@ -101,6 +101,40 @@ public sealed class MeshBuilderTests
             Assert.Equal(pair.First.Normal.Y > 0.5f ? Color.White : Color.Black, pair.Second));
     }
 
+    [Fact]
+    public void MaxCellMetres_SplitsAQuadIntoCells_WithSeamlessTexture()
+    {
+        MeshBuilder builder = new() { MaxCellMetres = 1f };
+        builder.AddQuad(
+            new Vector3(0, 2, 0), new Vector3(0, 0, 0), new Vector3(3, 0, 0), new Vector3(3, 2, 0), Color.White,
+            metresPerRepeat: 1f);
+
+        Assert.Equal(3 * 2 * 2, builder.TriangleCount);
+        Assert.All(builder.Vertices, v =>
+        {
+            // U is metres from the left edge and V metres down from the top, as for one big quad.
+            Assert.Equal(v.Position.X, v.TextureCoordinate.X, 4);
+            Assert.Equal(2f - v.Position.Y, v.TextureCoordinate.Y, 4);
+        });
+        Assert.All(Triangles(builder), triangle => Assert.True(triangle.Normal.Z > 0f));
+    }
+
+    [Fact]
+    public void ApplyLighting_MultipliesColourByTheLightForEachVertex()
+    {
+        MeshBuilder builder = new MeshBuilder().AddQuad(
+            new Vector3(0, 1, 0), new Vector3(0, 0, 0), new Vector3(1, 0, 0), new Vector3(1, 1, 0),
+            new Color(200, 100, 50));
+
+        builder.ApplyLighting((position, normal) =>
+        {
+            Assert.Equal(1f, normal.Z, 4);
+            return new Color(128, 128, 128);
+        });
+
+        Assert.All(builder.Vertices, v => Assert.Equal(new Color(100, 50, 25), v.Color));
+    }
+
     private static IEnumerable<(Vector3 Normal, Vector3 Centre)> Triangles(MeshBuilder builder)
     {
         for (int i = 0; i < builder.Vertices.Count; i += 3)

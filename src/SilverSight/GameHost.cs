@@ -31,9 +31,9 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     private readonly InputDevices _devices = new();
     private readonly CommandReader _reader = new();
     private readonly DebugToggles _toggles = new();
-    private readonly Spectator _spectator = new(new System.Numerics.Vector3(0f, 1.6f, 4f), yaw: 0f, pitch: -0.38f);
+    private readonly Spectator _spectator = new(RoomScene.Spawn.Position, RoomScene.Spawn.Yaw, RoomScene.Spawn.Pitch);
     private RetroTarget? _target;
-    private StartScene? _scene;
+    private RoomScene? _scene;
     private int _framesDrawn;
 
     /// <summary>Sets up the window.</summary>
@@ -64,8 +64,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     protected override void LoadContent()
     {
         _target = new RetroTarget(GraphicsDevice, SceneWidth, SceneHeight);
-        _scene = new StartScene(
-            GraphicsDevice, Content.Load<Effect>("Shaders/World"), Content.Load<Effect>("Shaders/Proof"));
+        _scene = new RoomScene(GraphicsDevice, Content.Load<Effect>("Shaders/World"));
     }
 
     /// <inheritdoc />
@@ -91,7 +90,6 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
                 ? _reader.TakeCommand(_devices.Keyboard, _devices.Mouse, _devices.Pad)
                 : PlayerCommand.Idle;
             _spectator.Step(command, (float)_clock.StepSeconds);
-            _scene?.Update((float)_clock.StepSeconds);
         }
 
         base.Update(gameTime);

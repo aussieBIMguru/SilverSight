@@ -47,6 +47,43 @@ public static class Textures
         return Scale(stone, wear);
     }
 
+    /// <summary>Painted concrete wall: two panels with a seam, a darker skirting band, and a little staining.</summary>
+    public static Color ConcreteWall(int x, int y)
+    {
+        bool seam = x == 0 || x == Size / 2;
+        bool skirting = y >= Size - 8;
+        float stain = 0.86f + 0.14f * CodeTexture.Hash(x / 4, y / 4, seed: 3);
+        float speck = CodeTexture.Hash(x, y, seed: 4) > 0.93f ? 0.88f : 1f;
+
+        Color paint = skirting ? new Color(96, 104, 92) : new Color(178, 184, 170);
+        if (seam)
+        {
+            paint = new Color(120, 126, 116);
+        }
+
+        return Scale(paint, stain * speck);
+    }
+
+    /// <summary>Square ceiling panels in a thin metal grid.</summary>
+    public static Color CeilingPanels(int x, int y)
+    {
+        bool grid = x % Size < 3 || y % Size < 3;
+        if (grid)
+        {
+            return new Color(90, 92, 96);
+        }
+
+        float pits = CodeTexture.Hash(x / 2, y / 2, seed: 5) > 0.8f ? 0.85f : 1f;
+        return Scale(new Color(196, 194, 184), pits);
+    }
+
+    /// <summary>A lamp's glowing face: near-white with a faint warm edge.</summary>
+    public static Color LampGlow(int x, int y)
+    {
+        int edge = Math.Min(Math.Min(x, y), Math.Min(Size - 1 - x, Size - 1 - y));
+        return edge < 6 ? new Color(220, 210, 180) : new Color(255, 252, 236);
+    }
+
     private static Color Scale(Color colour, float factor) =>
         new((int)(colour.R * factor), (int)(colour.G * factor), (int)(colour.B * factor));
 }

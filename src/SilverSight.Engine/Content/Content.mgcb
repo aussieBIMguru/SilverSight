@@ -13,12 +13,6 @@
 
 #---------------------------------- Content ---------------------------------#
 
-#begin Shaders/Proof.fx
-/importer:EffectImporter
-/processor:EffectProcessor
-/processorParam:DebugMode=Auto
-/build:Shaders/Proof.fx
-
 #begin Shaders/World.fx
 /importer:EffectImporter
 /processor:EffectProcessor

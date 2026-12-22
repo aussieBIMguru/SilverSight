@@ -31,7 +31,7 @@ The room and portal format, collision, weapons, guards, sound and the designer.
 | P1 | MonoGame proof | A window opens on .NET 10. A custom `.fx` shader compiles and draws a triangle. **If either fails, stop and tell Gavin.** | Done |
 | P2 | Loop and input | `FixedTimestep` and `SceneRefreshClock` copied with their tests. 60 Hz sim and scene, HUD every frame, slower scene rates as toggles. Keyboard, mouse and gamepad mapped to actions. Mouse look stays smooth. | Done; feel not yet played |
 | P3 | Retro renderer | `MeshBuilder` with texture coordinates. World shader: vertex colours, three-point filter, smooth fog. Low-res target, letterboxing, 15-bit dither. | Done |
-| P4 | A room to stand in | One room with a doorway, crates and a few textures drawn in code, lit by vertex colours. A free camera flies round it. | |
+| P4 | A room to stand in | One room with a doorway, crates and a few textures drawn in code, lit by vertex colours. A free camera flies round it. | Done |
 | P5 | Debug overlay and wrap-up | F1 to F6 toggle resolution, refresh rate, filter, fog, dither and wireframe. FPS, sim ticks and triangles on screen. Launch arguments for opening to a view and saving a screenshot. | |
 
 ### Watch for
@@ -78,6 +78,15 @@ New tests: `ContentTests` checks that every `/build:` entry exists and every `.f
 - Fixed an FXC warning (integer modulus) by using `uint`. FXC warnings don't fail the build; watch the build output for `W:` lines.
 - **Not seen on screen:** the soft scale-up (the smoke picture is the low-res target, not the window). Dither is too fine to judge in a 426×240 PNG at this size.
 - 38 tests pass.
+
+**22 Dec 2026, P4:** a room to stand in.
+- `Scenes/RoomScene` (hard-coded until R2's room format): a 10 × 8 × 3.2 m storeroom with five crates, and a 1.4 × 2.2 m doorway into a 6 m corridor. The corridor side of the doorway wall is built too.
+- Light: `Engine/Rendering/Lamp` + `LampLight` (ambient plus lamps, fall-off and facing, no shadows) baked into vertex colours with `MeshBuilder.ApplyLighting`. Faces are split into cells of 1 m or less (`MeshBuilder.MaxCellMetres`), so light has shape. Each area is lit only by its own lamps, so the room's cool lamps don't shine through the corridor walls and the corridor stays warm. Lamp fittings are unlit glowing panels.
+- Textures in code: concrete wall, ceiling panels, lamp glow, plus the crate and floor from P3.
+- Removed `StartScene` and `Proof.fx`; P1's proof is in the log above.
+- Picture checked: room, crates, lamps, and the warm corridor through the doorway. The wall texture's skirting band falls at waist height, because textures are anchored at the top of the wall; it reads as a dado rail. Logged in the backlog.
+- **Not seen on screen:** the corridor side, and flying round (P5's view argument will cover the first).
+- 44 tests pass.
 
 ## Feedback
 

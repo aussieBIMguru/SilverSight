@@ -57,15 +57,66 @@ public sealed class MeshBuilder
             return this;
         }
 
-        uAxis /= uLength;
-        vAxis /= vLength;
+        Vector3 uDirection = uAxis / uLength;
+        Vector3 vDirection = vAxis / vLength;
 
+        // Texture coordinates come from the whole quad's corner, so split cells tile seamlessly.
         Vector2 Uv(Vector3 p) =>
-            new(Vector3.Dot(p - a, uAxis) / metresPerRepeat, Vector3.Dot(p - a, vAxis) / metresPerRepeat);
+            new(Vector3.Dot(p - a, uDirection) / metresPerRepeat, Vector3.Dot(p - a, vDirection) / metresPerRepeat);
 
-        return AddTriangle(a, b, c, Uv(a), Uv(b), Uv(c), colour)
-            .AddTriangle(a, c, d, Uv(a), Uv(c), Uv(d), colour);
+        int uCells = CellsAlong(uLength);
+        int vCells = CellsAlong(vLength);
+        for (int j = 0; j < vCells; j++)
+        {
+            for (int i = 0; i < uCells; i++)
+            {
+                // Corners of this cell; the quad is treated as a parallelogram from a along its two edges.
+                Vector3 topLeft = a + uAxis * (i / (float)uCells) + vAxis * (j / (float)vCells);
+                Vector3 bottomLeft = a + uAxis * (i / (float)uCells) + vAxis * ((j + 1) / (float)vCells);
+                Vector3 bottomRight = a + uAxis * ((i + 1) / (float)uCells) + vAxis * ((j + 1) / (float)vCells);
+                Vector3 topRight = a + uAxis * ((i + 1) / (float)uCells) + vAxis * (j / (float)vCells);
+
+                AddTriangle(topLeft, bottomLeft, bottomRight, Uv(topLeft), Uv(bottomLeft), Uv(bottomRight), colour);
+                AddTriangle(topLeft, bottomRight, topRight, Uv(topLeft), Uv(bottomRight), Uv(topRight), colour);
+            }
+        }
+
+        return this;
     }
+
+    /// <summary>
+    /// Largest cell, in metres, that quads are split into so vertex lighting has shape. 0 means no splitting.
+    /// Applies to quads and boxes added after it is set.
+    /// </summary>
+    public float MaxCellMetres { get; set; }
+
+    /// <summary>
+    /// Multiplies every vertex colour by a light value worked out from its position and its triangle's facing.
+    /// This is how light is baked into a mesh.
+    /// </summary>
+    /// <param name="lightAt">Light at a position with a given unit normal; white leaves a vertex unchanged.</param>
+    public MeshBuilder ApplyLighting(Func<Vector3, Vector3, Color> lightAt)
+    {
+        for (int i = 0; i < _vertices.Count; i += 3)
+        {
+            Vector3 normal = Vector3.Normalize(Vector3.Cross(
+                _vertices[i + 1].Position - _vertices[i].Position,
+                _vertices[i + 2].Position - _vertices[i].Position));
+
+            for (int k = i; k < i + 3; k++)
+            {
+                VertexPositionColorTexture vertex = _vertices[k];
+                Color light = lightAt(vertex.Position, normal);
+                vertex.Color = new Color(vertex.Color.ToVector4() * light.ToVector4());
+                _vertices[k] = vertex;
+            }
+        }
+
+        return this;
+    }
+
+    private int CellsAlong(float length) =>
+        MaxCellMetres > 0f ? Math.Max(1, (int)MathF.Ceiling(length / MaxCellMetres - 1e-4f)) : 1;
 
     /// <summary>
     /// Adds a quad (same corner order as <see cref="AddQuad"/>) whose visible side faces along

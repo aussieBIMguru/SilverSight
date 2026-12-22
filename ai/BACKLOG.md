@@ -10,6 +10,11 @@ None yet.
 
 None yet.
 
+## Engine notes
+
+- Wall textures are anchored at the top of each face, so a 2 m texture on a 3.2 m wall puts the skirting band at waist height. Anchor wall V to the floor (or to world height) when the room format arrives (R2).
+- FXC shader warnings show as `W:` lines in the build output but don't fail the build. Make `dev.ps1 build` fail on them.
+
 ## Ideas
 
 - Target-time cheats: big heads, paintball decals, unlimited ammo.
