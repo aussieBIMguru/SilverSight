@@ -21,4 +21,7 @@ public sealed class LevelState
 
     /// <summary>Whether each lamp still works.</summary>
     public bool[] LampLit { get; }
+
+    /// <summary>True while the alarm is ringing. Lights marked as alarm beacons shine only then.</summary>
+    public bool AlarmOn { get; set; }
 }

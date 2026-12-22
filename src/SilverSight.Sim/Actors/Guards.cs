@@ -112,6 +112,8 @@ public sealed partial class Guards
     /// <param name="events">Where to report what happens.</param>
     public void Step(in PlayerSeen player, float stepSeconds, double seconds, List<SimEvent> events)
     {
+        SampleLightOnPlayer(player, seconds);
+        _steps++;
         for (int i = 0; i < _guards.Length; i++)
         {
             GuardState guard = _guards[i];
@@ -149,8 +151,6 @@ public sealed partial class Guards
             // No walking while a reaction plays, or while he is down on one knee.
             Move(i, player, reacting || Frozen || guard.KneeLeft > 0f ? 0f : guard.WishSpeed, stepSeconds, events);
         }
-
-        StepShared(player, stepSeconds, seconds, events);
     }
 
     /// <summary>Sends a guard walking to a place. Returns false if there is no way there.</summary>

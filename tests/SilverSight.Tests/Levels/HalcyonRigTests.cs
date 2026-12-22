@@ -34,6 +34,13 @@ public sealed class HalcyonRigTests
         Assert.Contains(level.Rooms, r => r.Def.OpenSky);
     }
 
+    /// <summary>The rig with nobody on guard: for walking the building itself, which guards would get in the way of.</summary>
+    private static Level EmptyRig()
+    {
+        LevelDef def = HalcyonRig.Build();
+        return Level.Build(def with { Figures = [.. def.Figures.Where(figure => figure.Guard is null)] });
+    }
+
     private static Level NightRig()
     {
         Level level = Level.Build(HalcyonRig.Build(RigTime.Night, out IReadOnlyList<string> builderProblems));
@@ -153,7 +160,7 @@ public sealed class HalcyonRigTests
     [Fact]
     public void ABot_CanWalkTheBlock_ThroughItsDoors_AndDownToThePumpRoom()
     {
-        GameSim sim = GameSim.AtPad(Rig(), HalcyonRig.StartPad);
+        GameSim sim = GameSim.AtPad(EmptyRig(),HalcyonRig.StartPad);
         WalkerBot bot = new(sim);
 
         Go(bot, 3f, -1f, "corridor");
@@ -181,7 +188,7 @@ public sealed class HalcyonRigTests
     [Fact]
     public void ABot_CanUseEverythingInTheMoveBay()
     {
-        GameSim sim = GameSim.AtPad(Rig(), "bay.move");
+        GameSim sim = GameSim.AtPad(EmptyRig(),"bay.move");
         WalkerBot bot = new(sim);
 
         // Up the ramp to the gantry, along it, and down the steps.
@@ -230,7 +237,7 @@ public sealed class HalcyonRigTests
     [Fact]
     public void ABot_CanCrossTheDeck_ClimbToTheHelipad_DropOff_AndClimbTheCargo()
     {
-        GameSim sim = GameSim.AtPad(Rig(), HalcyonRig.StartPad);
+        GameSim sim = GameSim.AtPad(EmptyRig(),HalcyonRig.StartPad);
         WalkerBot bot = new(sim);
 
         Go(bot, 13f, -1f, "corridor");

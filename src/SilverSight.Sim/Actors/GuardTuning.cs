@@ -112,6 +112,12 @@ public sealed record GuardTuning
     /// <summary>Notice a guard who has lost you once starts from, for the rest of the mission.</summary>
     public float WaryNotice { get; init; } = 0.15f;
 
+    /// <summary>
+    /// Every notice time is multiplied by this: 1 on the middle difficulty, 1.7 on the easy one, 0.5 on the
+    /// hard one (the round file's table). Difficulty settings arrive in R6.
+    /// </summary>
+    public float DifficultyTimeScale { get; init; } = 1f;
+
     /// <summary>Speed above which you count as running, in metres per second.</summary>
     public float RunningAbove { get; init; } = 3.5f;
 
@@ -123,8 +129,11 @@ public sealed record GuardTuning
     /// <inheritdoc cref="RunStepMetres"/>
     public float WalkStepMetres { get; init; } = 3f;
 
-    /// <summary>Notice a heard footstep adds each second.</summary>
-    public float StepNoticePerSecond { get; init; } = 0.6f;
+    /// <summary>
+    /// Notice that footsteps he can hear add each second, up to the point where he comes to look: about a
+    /// third of a second of running in earshot turns his head.
+    /// </summary>
+    public float StepNoticePerSecond { get; init; } = 1f;
 
     /// <summary>Most guards who go to look at one noise.</summary>
     public int MaxResponders { get; init; } = 3;

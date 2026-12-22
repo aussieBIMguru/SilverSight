@@ -70,6 +70,7 @@ public sealed partial class Guards
             _figures.Play(figure, ChooseFall(body, hit.Zone, part, localPoint, along, big), 0.08f);
             guard.Knock += push * (big ? Tuning.BigKnockMetres : Tuning.KnockMetres);
             DropGun(index, push, nearby: true, events);
+            WitnessFall(index, shotFrom, _level.FindRoom(shotFrom, body.Room));
             return;
         }
 

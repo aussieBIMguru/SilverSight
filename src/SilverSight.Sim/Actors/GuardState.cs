@@ -144,6 +144,15 @@ public sealed class GuardState
     /// <summary>A clip he holds while standing still, such as a habit or a kneel; null for the plain idle.</summary>
     public PoseClip? Stance { get; internal set; }
 
+    /// <summary>True while he is in the middle of a habit at his post: he notices a little more slowly.</summary>
+    public bool InHabit { get; internal set; }
+
+    /// <summary>True while he is one of the few sent to look at a noise or a shout.</summary>
+    public bool Responding { get; internal set; }
+
+    /// <summary>True when what he is looking into deserves a proper search, not one glance round.</summary>
+    public bool Searches { get; internal set; }
+
     /// <summary>A line he has just said, for the debug overlay.</summary>
     public string LastLine { get; internal set; } = string.Empty;
 
@@ -172,5 +181,10 @@ public sealed class GuardState
     internal bool ToldCurious;
     internal bool ToldSuspicious;
     internal ulong BodiesSeen;
-    internal bool Responding;
+    internal float HabitLeft;
+    internal float CheckLeft;
+    internal float LookBase;
+    internal bool LookingAbout;
+    internal bool ChatLeads;
+    internal float ReplanIn;
 }

@@ -45,8 +45,8 @@ Shooting at the player, player death, alarm waves, lean, grenades, disguise, cam
 | P1 | Guards are bodies | They block the player and each other, stop rays, and carry the gun they're drawn with. Clips blend, and a proper walk and run cycle has feet that don't slide. Fixed storage; no allocation per step. Tests. | Done; motion not seen |
 | P2 | Reactions and deaths | Everything in the tables below, in the `dummy` bay, on guards that only stand there. Tests for which reaction follows which hit. Contact sheets of every clip, looked at. | Done; motion not seen |
 | P3 | Getting about | Routes through portals, round props, up stairs, through doors they open themselves. They pass each other in a doorway without jamming. A soak test walks 12 guards for 10 simulated minutes with none stuck. | Done |
-| P4 | Senses | Sight and hearing as below. Tests: walls and shut doors block sight; dark halves range; crouching slows it; a silenced shot next door goes unheard and a rifle doesn't. | |
-| P5 | Decisions | Patrol, idle, chat, suspicious, investigate, search, find a body or a sleeper, surrender, run for the alarm, warier afterwards. A test for every arrow, and no state without a way out. | |
+| P4 | Senses | Sight and hearing as below. Tests: walls and shut doors block sight; dark halves range; crouching slows it; a silenced shot next door goes unheard and a rifle doesn't. | Done |
+| P5 | Decisions | Patrol, idle, chat, suspicious, investigate, search, find a body or a sleeper, surrender, run for the alarm, warier afterwards. A test for every arrow, and no state without a way out. | Done; not seen |
 | P6 | Wrap-up | The `guards` bay plays through quietly. Handover, backlog, decisions, ENGINE §7 and BRIEF §8 match what was built; play-test sheet. | |
 
 ## Design
@@ -203,6 +203,24 @@ Sight cones, notice meters, state names, routes and noise ripples on a debug key
 - **Picture looked at:** the deck from above after 40 s, four guards about their rounds.
 - The alarm buttons use the red `button_hurt` texture for now (backlog: its own).
 - 541 tests pass.
+
+**22 Dec 2026, P4 and P5:** senses and decisions, built together because neither can be tested without the other.
+- `Guards.Sense.cs`. **Sight:** a notice meter per guard, filled by the round's table read as one curve, with every factor in the design as a named number in `GuardTuning`. One ray a step, going round head, chest and legs, so three rays cost one. The light on your chest (lamps, and any searchlight on you at that moment) is sampled six times a second and works on a smooth scale: in full dark he sees half as far and takes twice as long. **Hearing:** the same routes through portals and doors as the player's ears (`SoundPaths`). Footsteps four times a second; a burst of fire counts as one noise. **Bodies:** each guard looks for anyone on the floor three times a second. **Witnesses:** a man who sees another shot down has spotted you if he can see you, and goes looking if he can't.
+- `Guards.Think.cs` (calm: post, patrol, habits, chat) and `Guards.Alert.cs` (curious, investigate, spotted, search, body, alarm, hands up, fetch the gun). `GuardLines.cs` holds the text: three lines for each moment and six short exchanges.
+- **Corrected against the plan, or decided where it was silent** (D-92 to D-95):
+  - Once curious, he turns to look, so "the edge of his vision" only slows the first third of the meter.
+  - Footsteps alone bring him to look but never spot you: only his eyes take the meter past 0.78.
+  - A guard who is "spotted" in this round comes to 5 m and holds his aim. Nothing else: no shot, no alarm. That is R6.
+  - A shout (spotting you, or finding a body) is heard by other guards 22 m off through the same sound routes; the nearest three not already busy come.
+  - The player can shut the alarm off at a button but can't raise it.
+  - Habits: five (smoke, stretch, warm hands, scratch, look out to sea), with the left hand, since the right holds the gun.
+- **Found by test:**
+  - A guard who had spotted you and lost you went round in circles between "spotted" and "search" for ever: being sure you are about was enough to "spot" you again. Now only a fresh sighting does.
+  - Being made suspicious at exactly 0.7 never led anywhere: the slow drain took him under the line before he acted. Anything that makes him suspicious outright sets 0.78.
+  - A guard left in "chat" with no partner had no way out. He has one now.
+- Tests: `GuardSenseTests` (19) time each row of the sight table and each factor; walls, shut doors, open doorways; only a head showing; the drain; running, walking and creeping; a silenced shot next door against a rifle; the nearest three; a dummy; a searchlight in the dark. `GuardMindTests` (32) take each arrow: the three thresholds with their lines; a glimpse that comes to nothing; following; losing you, searching, giving up, warier after; hands up, and its three failures; the knock-out; looking away and walking off; fetching the gun, and running for the alarm when he can't; a body, the alarm, and stopping him first; a witness; chat and its interruption; habits; a way back to his post from every state; the alarm and shutting it off; a lamp shot out.
+- **Not seen or heard yet:** all of it. Text on screen, voices, the alarm's ring and beacons, and the debug overlay are P6.
+- 592 tests pass.
 
 ## Feedback
 

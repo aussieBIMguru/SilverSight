@@ -56,8 +56,48 @@ public static class GuardClips
         .Turn(BodyPart.UpperArmLeft, roll: -112f).Turn(BodyPart.LowerArmLeft, roll: -58f)
         .Turn(BodyPart.UpperArmRight, roll: 112f).Turn(BodyPart.LowerArmRight, roll: 58f);
 
+    /// <summary>
+    /// What a man does to pass the time at a post: a smoke, a stretch, warming his hands, scratching his
+    /// neck, shading his eyes to look out to sea. The gun stays in his right hand, so the left does the work.
+    /// </summary>
+    public static IReadOnlyList<PoseClip> Habits { get; } =
+    [
+        Habit("habit_smoke", 4f, new Pose()
+            .Turn(BodyPart.Head, pitch: -6f, yaw: 8f)
+            .Turn(BodyPart.UpperArmLeft, pitch: 52f, roll: 24f).Turn(BodyPart.LowerArmLeft, pitch: 134f)
+            .Turn(BodyPart.UpperArmRight, roll: 6f).Turn(BodyPart.LowerArmRight, pitch: 10f)),
+        Habit("habit_stretch", 3.2f, new Pose()
+            .Hips(y: 0.01f)
+            .Turn(BodyPart.Torso, pitch: 12f).Turn(BodyPart.Head, pitch: 16f)
+            .Turn(BodyPart.UpperArmLeft, roll: -150f).Turn(BodyPart.LowerArmLeft, roll: -20f)
+            .Turn(BodyPart.UpperArmRight, roll: 140f).Turn(BodyPart.LowerArmRight, roll: 24f)),
+        Habit("habit_warm", 3.6f, new Pose()
+            .Turn(BodyPart.Torso, pitch: -7f).Turn(BodyPart.Head, pitch: -12f)
+            .Turn(BodyPart.UpperArmLeft, pitch: 36f, roll: 26f).Turn(BodyPart.LowerArmLeft, pitch: 96f)
+            .Turn(BodyPart.UpperArmRight, pitch: 36f, roll: -26f).Turn(BodyPart.LowerArmRight, pitch: 96f)),
+        Habit("habit_scratch", 2.6f, new Pose()
+            .Turn(BodyPart.Head, pitch: -10f, yaw: 16f)
+            .Turn(BodyPart.UpperArmLeft, roll: -138f, pitch: 22f).Turn(BodyPart.LowerArmLeft, roll: -112f)
+            .Turn(BodyPart.UpperArmRight, roll: 6f).Turn(BodyPart.LowerArmRight, pitch: 10f)),
+        Habit("habit_look", 4.4f, new Pose()
+            .Turn(BodyPart.Torso, pitch: -8f).Turn(BodyPart.Head, pitch: 6f)
+            .Turn(BodyPart.UpperArmLeft, pitch: 82f, roll: 12f).Turn(BodyPart.LowerArmLeft, pitch: 122f)
+            .Turn(BodyPart.UpperArmRight, roll: 6f).Turn(BodyPart.LowerArmRight, pitch: 10f)
+            .Turn(BodyPart.UpperLegLeft, pitch: 8f).Turn(BodyPart.LowerLegLeft, pitch: -8f)),
+    ];
+
     /// <summary>Every clip here, by name.</summary>
-    public static IReadOnlyList<PoseClip> All { get; } = [Walk.Clip, Run.Clip, Limp.Clip];
+    public static IReadOnlyList<PoseClip> All { get; } = [Walk.Clip, Run.Clip, Limp.Clip, .. Habits];
+
+    /// <summary>A habit: up into the pose, held with a little movement, and back to standing.</summary>
+    private static PoseClip Habit(string name, float seconds, Pose pose)
+    {
+        Pose relaxed = new();
+        Pose.Blend(pose, Poses.Stand, 0.18f, relaxed);
+        return new PoseClip(
+            name, seconds, loops: false,
+            (0f, Poses.Stand), (0.6f, pose), (seconds * 0.5f, relaxed), (seconds - 0.7f, pose), (seconds, Poses.Stand));
+    }
 
     /// <summary>Ground covered by one loop of a cycle whose thighs swing this far: four half-strides.</summary>
     private static float StrideOf(float swingDegrees) => 4f * LegLength * MathF.Sin(swingDegrees * MathF.PI / 180f);

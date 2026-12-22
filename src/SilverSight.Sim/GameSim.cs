@@ -26,6 +26,8 @@ public sealed class GameSim
     private readonly BodyFootprint[] _footprints;
     private readonly SimRandom _random;
     private CommandButtons _previousButtons;
+    private float _footNoiseIn;
+    private float _shotNoiseIn;
 
     /// <summary>Starts a level with the player at a given spot, carrying the core four guns.</summary>
     /// <param name="level">The level.</param>
@@ -116,6 +118,7 @@ public sealed class GameSim
 
         State.LampLit[lamp] = false;
         Events.Add(new SimEvent(SimEventKind.LampBroken, lamp, Level.Lamps[lamp].Def.Position));
+        Guards.OnLampBroken(Level.Lamps[lamp].Def.Position, Level.Lamps[lamp].Room);
         return true;
     }
 
@@ -173,6 +176,7 @@ public sealed class GameSim
             UseWhatIsAhead();
         }
 
+        MakeFootstepNoise(stepSeconds);
         Guards.Step(SeenPlayer(), stepSeconds, Seconds, Events);
         KeepPlayerOffBodies();
         PickUpGuns();
@@ -217,6 +221,34 @@ public sealed class GameSim
         }
 
         Events.Add(new SimEvent(SimEventKind.GunPickedUp, -1, Player.Position, Detail: -1));
+    }
+
+    /// <summary>How often the player's footsteps and gunfire are passed to the guards' ears, in seconds.</summary>
+    public const float NoiseEverySeconds = 0.25f;
+
+    /// <summary>
+    /// The noise of the player's feet, a few times a second: running carries, walking carries a little,
+    /// crouching makes none (the round's hearing table).
+    /// </summary>
+    private void MakeFootstepNoise(float stepSeconds)
+    {
+        _shotNoiseIn -= stepSeconds;
+        _footNoiseIn -= stepSeconds;
+        if (_footNoiseIn > 0f)
+        {
+            return;
+        }
+
+        _footNoiseIn = NoiseEverySeconds;
+        float speed = new Vector2(Player.Velocity.X, Player.Velocity.Z).Length();
+        GuardTuning tuning = Guards.Tuning;
+        float metres = !Player.Grounded || Player.Crouched || speed < SpeedCountsAsMoving ? 0f
+            : speed > tuning.RunningAbove ? tuning.RunStepMetres
+            : tuning.WalkStepMetres;
+        if (metres > 0f)
+        {
+            Guards.OnNoise(Player.Position + Vector3.UnitY * 0.2f, Player.Room, metres, gunshot: false, NoiseEverySeconds);
+        }
     }
 
     /// <summary>What guards may know of the player at this step.</summary>
@@ -283,6 +315,14 @@ public sealed class GameSim
         }
 
         int eyeRoom = Level.FindRoom(eye, Player.Room);
+
+        // Guards hear it by the same routes the player's ears use. A burst is one noise, not ten.
+        if (_shotNoiseIn <= 0f)
+        {
+            _shotNoiseIn = NoiseEverySeconds;
+            Guards.OnNoise(eye, eyeRoom, Weapons.LastShotNoiseMetres, gunshot: true);
+        }
+
         bool hitWorld = Level.RayCast(State, eye, direction, ShotRange, eyeRoom, out RayHit worldHit);
         float reach = hitWorld ? worldHit.Distance : ShotRange;
 
@@ -437,6 +477,16 @@ public sealed class GameSim
                 }
 
                 Messages.Add("AMMUNITION");
+                break;
+
+            case ButtonAction.Alarm:
+                // The player can shut the alarm off at a button, but has no reason to raise it.
+                if (Guards.AlarmOn)
+                {
+                    Guards.StopAlarm(Events);
+                    Messages.Add("ALARM OFF");
+                }
+
                 break;
         }
     }
