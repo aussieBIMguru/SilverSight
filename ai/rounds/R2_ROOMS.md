@@ -55,6 +55,14 @@ Shadows, light through doorways, PNG textures and characters (R3). Weapons, heal
 
 **22 Dec 2026, before P0:** found that `.gitignore` (the stock Visual Studio one) ignores every `Debug/` folder, so R1's `Game/Debug` sources and their tests were never committed. Fixed and committed. ENGINE reviewed and rewritten as 0.5; D-49 to D-58 logged; BRIEF 0.9 matches.
 
+**22 Dec 2026, P0:** world format and queries, all in `Sim/World`.
+- `LevelDef.cs`: the format as plain records (rooms, portals, doors, props, pads, ladders, lamps).
+- `Level.cs`: the built level. Works out each edge's inward normal whichever way the outline turns, puts portals on edges, and lists problems in plain words instead of throwing (duplicate ids, rooms that aren't convex, portals off an edge, props sticking out, lost pads). `LevelState` holds what changes: door positions and lamps.
+- `LevelQueries.cs`: `FindRoom` (uses height, so rooms can stack; tries the hint and its neighbours first) and `RayCast`, which walks room to room through portals and stops at walls, lintels, sills, shut doors, floors (sloped too), ceilings and props. Rails and open sky let a ray out.
+- `LevelBuilder.cs`: `Box`, `Link` (portal wherever two rooms share an edge; sill at the higher floor), `Doorway` (fills the wall's thickness with a small room, two halves round a door) and `Steps`.
+- Build setting: CS1573 (some parameters documented, others not) is now off beside CS1591.
+- 77 tests pass.
+
 ## Feedback
 
 ## Result

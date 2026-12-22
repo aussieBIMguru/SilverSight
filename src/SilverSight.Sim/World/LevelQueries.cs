@@ -1,0 +1,327 @@
+using System.Numerics;
+
+namespace SilverSight.Sim.World;
+
+/// <summary>What a ray hit.</summary>
+public enum RayHitKind
+{
+    /// <summary>A floor.</summary>
+    Floor,
+    /// <summary>A ceiling.</summary>
+    Ceiling,
+    /// <summary>A wall, including the wall above or below a portal's opening.</summary>
+    Wall,
+    /// <summary>A door that is shut or nearly shut.</summary>
+    Door,
+    /// <summary>A prop.</summary>
+    Prop,
+}
+
+/// <summary>The first thing a ray met.</summary>
+/// <param name="Kind">What it was.</param>
+/// <param name="Distance">Metres along the ray.</param>
+/// <param name="Point">Where.</param>
+/// <param name="Normal">Unit normal of the surface, facing the ray's origin.</param>
+/// <param name="Room">Index of the room the hit is in.</param>
+/// <param name="Index">Prop index for a prop, door index for a door, edge index for a wall; otherwise −1.</param>
+public readonly record struct RayHit(RayHitKind Kind, float Distance, Vector3 Point, Vector3 Normal, int Room, int Index);
+
+/// <summary>Rules for how far open a door must be before things pass. First guesses.</summary>
+public static class DoorRules
+{
+    /// <summary>A door open less than this stops rays: sight, bullets and baked light.</summary>
+    public const float BlocksRaysBelow = 0.2f;
+
+    /// <summary>A door open less than this stops bodies.</summary>
+    public const float BlocksBodiesBelow = 0.8f;
+}
+
+public sealed partial class Level
+{
+    /// <summary>A body may be this far below a floor and still count as in the room, in metres.</summary>
+    public const float BelowFloorTolerance = 0.05f;
+
+    /// <summary>Most rooms one ray will walk through before giving up.</summary>
+    private const int MaxRayRooms = 64;
+
+    private const float RayEpsilon = 1e-4f;
+
+    /// <summary>
+    /// The room holding a point, or −1. Rooms can sit above each other, so height counts. The hint is tried
+    /// first, then its neighbours, then every room, so a moving thing usually costs one test.
+    /// </summary>
+    /// <param name="point">The point.</param>
+    /// <param name="hint">The room it was in last, or −1.</param>
+    /// <param name="belowFloor">How far under a floor still counts, for a body stepping up.</param>
+    public int FindRoom(Vector3 point, int hint = -1, float belowFloor = BelowFloorTolerance)
+    {
+        if (hint >= 0 && hint < _rooms.Count)
+        {
+            if (Holds(_rooms[hint], point, belowFloor))
+            {
+                return hint;
+            }
+
+            foreach (int portal in _rooms[hint].Portals)
+            {
+                int other = _portals[portal].Other(hint);
+                if (Holds(_rooms[other], point, belowFloor))
+                {
+                    return other;
+                }
+            }
+        }
+
+        // Where rooms overlap in plan within the tolerance (a step and the floor above it), take the one whose
+        // floor is nearest under the point.
+        int best = -1;
+        float bestGap = float.MaxValue;
+        foreach (Room room in _rooms)
+        {
+            if (Holds(room, point, belowFloor))
+            {
+                float gap = MathF.Abs(point.Y - room.FloorAt(new Vector2(point.X, point.Z)));
+                if (gap < bestGap)
+                {
+                    bestGap = gap;
+                    best = room.Index;
+                }
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>
+    /// Finds the first thing a ray hits, walking from room to room through portals. Rails never stop a ray.
+    /// A ray that leaves the level (into the sky, or over a rail) hits nothing.
+    /// </summary>
+    /// <param name="state">Door positions; null treats every door as shut.</param>
+    /// <param name="origin">Where the ray starts.</param>
+    /// <param name="direction">Unit direction.</param>
+    /// <param name="maxDistance">How far to look, in metres.</param>
+    /// <param name="startRoom">The room <paramref name="origin"/> is in, or −1 to look it up.</param>
+    /// <param name="hit">The hit, when the result is true.</param>
+    public bool RayCast(
+        LevelState? state, Vector3 origin, Vector3 direction, float maxDistance, int startRoom, out RayHit hit)
+    {
+        hit = default;
+        int roomIndex = startRoom >= 0 ? startRoom : FindRoom(origin);
+        if (roomIndex < 0)
+        {
+            return false;
+        }
+
+        Vector2 origin2 = new(origin.X, origin.Z);
+        Vector2 direction2 = new(direction.X, direction.Z);
+        float entered = 0f;
+
+        for (int hop = 0; hop < MaxRayRooms; hop++)
+        {
+            Room room = _rooms[roomIndex];
+
+            // Where the ray leaves the outline: the nearest edge it crosses heading outward.
+            float exit = float.MaxValue;
+            int exitEdge = -1;
+            for (int i = 0; i < room.Edges.Length; i++)
+            {
+                RoomEdge edge = room.Edges[i];
+                float heading = Vector2.Dot(direction2, edge.InwardNormal);
+                if (heading >= -1e-7f)
+                {
+                    continue;
+                }
+
+                float t = Vector2.Dot(edge.A - origin2, edge.InwardNormal) / heading;
+                if (t < exit && t >= entered - 1e-3f)
+                {
+                    exit = t;
+                    exitEdge = i;
+                }
+            }
+
+            float limit = MathF.Min(exit, maxDistance);
+            if (HitInside(room, origin, direction, entered, limit, out hit))
+            {
+                return true;
+            }
+
+            if (exitEdge < 0 || exit > maxDistance)
+            {
+                return false;
+            }
+
+            Vector3 point = origin + direction * exit;
+            RoomEdge crossed = room.Edges[exitEdge];
+            float along = Vector2.Dot(new Vector2(point.X, point.Z) - crossed.A, crossed.Direction);
+            Vector3 normal = new(crossed.InwardNormal.X, 0f, crossed.InwardNormal.Y);
+
+            int next = -1;
+            foreach (EdgeOpening opening in crossed.Openings)
+            {
+                if (along < opening.T0 || along > opening.T1)
+                {
+                    continue;
+                }
+
+                Portal portal = _portals[opening.Portal];
+                if (point.Y < portal.Sill || point.Y > portal.Head)
+                {
+                    break;
+                }
+
+                if (portal.Door >= 0 && (state is null || state.DoorOpen[portal.Door] < DoorRules.BlocksRaysBelow))
+                {
+                    hit = new RayHit(RayHitKind.Door, exit, point, normal, roomIndex, portal.Door);
+                    return true;
+                }
+
+                next = portal.Other(roomIndex);
+                break;
+            }
+
+            if (next < 0)
+            {
+                // A rail, or the open air above an outdoor wall, lets the ray out of the level.
+                bool solid = crossed.Kind == EdgeKind.Wall && point.Y <= room.Def.CeilingY;
+                if (!solid)
+                {
+                    return false;
+                }
+
+                hit = new RayHit(RayHitKind.Wall, exit, point, normal, roomIndex, exitEdge);
+                return true;
+            }
+
+            roomIndex = next;
+            entered = exit;
+        }
+
+        return false;
+    }
+
+    /// <summary>True if nothing solid lies between two points. Rooms are looked up if not given.</summary>
+    public bool HasLineOfSight(LevelState? state, Vector3 from, Vector3 to, int fromRoom = -1)
+    {
+        Vector3 offset = to - from;
+        float distance = offset.Length();
+        if (distance < RayEpsilon)
+        {
+            return true;
+        }
+
+        return !RayCast(state, from, offset / distance, distance - RayEpsilon, fromRoom, out _);
+    }
+
+    private static bool Holds(Room room, Vector3 point, float belowFloor)
+    {
+        Vector2 plan = new(point.X, point.Z);
+        return room.ContainsPlan(plan, OnEdgeTolerance)
+            && point.Y >= room.FloorAt(plan) - belowFloor
+            && point.Y <= room.Top;
+    }
+
+    /// <summary>The nearest hit on a room's floor, ceiling or props between two distances along the ray.</summary>
+    private bool HitInside(Room room, Vector3 origin, Vector3 direction, float from, float to, out RayHit hit)
+    {
+        hit = default;
+        float nearest = to;
+        bool found = false;
+
+        // Floor: the plane y = FloorY + gradient · (plan − anchor).
+        Vector2 gradient = room.Def.FloorGradient;
+        Vector3 floorNormal = Vector3.Normalize(new Vector3(-gradient.X, 1f, -gradient.Y));
+        float approach = Vector3.Dot(direction, floorNormal);
+        if (approach < -1e-7f)
+        {
+            Vector3 onFloor = new(room.Def.FloorAnchor.X, room.Def.FloorY, room.Def.FloorAnchor.Y);
+            float t = Vector3.Dot(onFloor - origin, floorNormal) / approach;
+            if (t >= from - 1e-3f && t <= nearest)
+            {
+                nearest = t;
+                hit = new RayHit(RayHitKind.Floor, t, origin + direction * t, floorNormal, room.Index, -1);
+                found = true;
+            }
+        }
+
+        if (!room.Def.OpenSky && direction.Y > 1e-7f)
+        {
+            float t = (room.Def.CeilingY - origin.Y) / direction.Y;
+            if (t >= from - 1e-3f && t <= nearest)
+            {
+                nearest = t;
+                hit = new RayHit(RayHitKind.Ceiling, t, origin + direction * t, -Vector3.UnitY, room.Index, -1);
+                found = true;
+            }
+        }
+
+        foreach (int propIndex in room.Props)
+        {
+            PropDef prop = _props[propIndex].Def;
+            if (RayBox(origin, direction, prop.Min, prop.Max, out float t, out Vector3 normal) && t >= from - 1e-3f && t <= nearest)
+            {
+                nearest = t;
+                hit = new RayHit(RayHitKind.Prop, t, origin + direction * t, normal, room.Index, propIndex);
+                found = true;
+            }
+        }
+
+        return found;
+    }
+
+    /// <summary>Slab test: where a ray enters an axis-aligned box from outside, and through which face.</summary>
+    private static bool RayBox(Vector3 origin, Vector3 direction, Vector3 min, Vector3 max, out float distance, out Vector3 normal)
+    {
+        distance = 0f;
+        normal = default;
+        float enter = float.MinValue, leave = float.MaxValue;
+        int enterAxis = -1;
+
+        for (int axis = 0; axis < 3; axis++)
+        {
+            float o = axis == 0 ? origin.X : axis == 1 ? origin.Y : origin.Z;
+            float d = axis == 0 ? direction.X : axis == 1 ? direction.Y : direction.Z;
+            float low = axis == 0 ? min.X : axis == 1 ? min.Y : min.Z;
+            float high = axis == 0 ? max.X : axis == 1 ? max.Y : max.Z;
+
+            if (MathF.Abs(d) < 1e-9f)
+            {
+                if (o < low || o > high)
+                {
+                    return false;
+                }
+
+                continue;
+            }
+
+            float t0 = (low - o) / d, t1 = (high - o) / d;
+            if (t0 > t1)
+            {
+                (t0, t1) = (t1, t0);
+            }
+
+            if (t0 > enter)
+            {
+                enter = t0;
+                enterAxis = axis;
+            }
+
+            leave = MathF.Min(leave, t1);
+            if (enter > leave)
+            {
+                return false;
+            }
+        }
+
+        // Starting inside a box counts as no hit: a shadow ray from a prop's own face must get away.
+        if (enter < 0f || enterAxis < 0)
+        {
+            return false;
+        }
+
+        distance = enter;
+        float sign = (enterAxis == 0 ? direction.X : enterAxis == 1 ? direction.Y : direction.Z) > 0f ? -1f : 1f;
+        normal = enterAxis == 0 ? new Vector3(sign, 0f, 0f) : enterAxis == 1 ? new Vector3(0f, sign, 0f) : new Vector3(0f, 0f, sign);
+        return true;
+    }
+}

@@ -1,0 +1,181 @@
+using System.Numerics;
+
+namespace SilverSight.Sim.World;
+
+// The level format: plain records with stable ids and no logic, so the designer and JSON can take them over
+// later (BRIEF §7). Plan positions are Vector2 (X, Z) in metres; heights are Y. See ENGINE §3.
+
+/// <summary>What an edge of a room is where no portal opens it.</summary>
+public enum EdgeKind
+{
+    /// <summary>A wall to the room's full height.</summary>
+    Wall,
+    /// <summary>A low rail: blocks bodies, never rays or sight. The world's edge outdoors.</summary>
+    Rail,
+}
+
+/// <summary>Fog for a room's surfaces.</summary>
+/// <param name="Colour">Fog colour, 0..1 per channel.</param>
+/// <param name="Start">Metres from the eye where fog begins.</param>
+/// <param name="End">Metres from the eye where everything is fog.</param>
+public readonly record struct FogDef(Vector3 Colour, float Start, float End);
+
+/// <summary>The textures a room is drawn with, by name.</summary>
+/// <param name="Wall">Wall texture.</param>
+/// <param name="Floor">Floor texture.</param>
+/// <param name="Ceiling">Ceiling texture; unused under open sky.</param>
+public sealed record RoomLook(string Wall, string Floor, string Ceiling);
+
+/// <summary>A convex room (D-50).</summary>
+public sealed record RoomDef
+{
+    /// <summary>Stable name, unique in the level, such as <c>deck.2</c>.</summary>
+    public required string Id { get; init; }
+
+    /// <summary>The convex floor outline in plan (X, Z). Either winding; the level sorts it out.</summary>
+    public required Vector2[] Outline { get; init; }
+
+    /// <summary>Floor height at <see cref="FloorAnchor"/>.</summary>
+    public float FloorY { get; init; }
+
+    /// <summary>Ceiling height; under open sky, the height of the room's walls.</summary>
+    public float CeilingY { get; init; } = 3f;
+
+    /// <summary>No ceiling: the sky shows, and nothing stops a jump.</summary>
+    public bool OpenSky { get; init; }
+
+    /// <summary>Rise in metres per metre along X and Z, for a ramp. Zero for a flat floor.</summary>
+    public Vector2 FloorGradient { get; init; }
+
+    /// <summary>The plan point where the floor is exactly <see cref="FloorY"/>.</summary>
+    public Vector2 FloorAnchor { get; init; }
+
+    /// <summary>Textures.</summary>
+    public required RoomLook Look { get; init; }
+
+    /// <summary>Edges that are rails instead of walls, by index: edge i runs from outline point i to i+1.</summary>
+    public int[] RailEdges { get; init; } = [];
+
+    /// <summary>Per-edge wall texture overrides, by edge index. Missing or null entries use the room's wall.</summary>
+    public string?[] EdgeTextures { get; init; } = [];
+
+    /// <summary>Light that reaches everywhere in the room, 0..1 per channel.</summary>
+    public Vector3 Ambient { get; init; } = new(0.2f, 0.2f, 0.22f);
+
+    /// <summary>Fog for this room's surfaces.</summary>
+    public FogDef Fog { get; init; } = new(new Vector3(0.09f, 0.11f, 0.13f), 6f, 30f);
+
+    /// <summary>Largest cell, in metres, its faces are split into for baked light (D-54).</summary>
+    public float LightCell { get; init; } = 1f;
+
+    /// <summary>Metres per texture repeat on its walls, floor and ceiling.</summary>
+    public float TextureMetres { get; init; } = 2f;
+}
+
+/// <summary>How a door moves.</summary>
+public enum DoorKind
+{
+    /// <summary>Slides sideways into the wall.</summary>
+    Slide,
+    /// <summary>Swings on a hinge at the portal's first end.</summary>
+    Swing,
+    /// <summary>Slides up into the lintel.</summary>
+    Lift,
+}
+
+/// <summary>A door in a portal. Locks and cards are devices, added in M5.</summary>
+/// <param name="Kind">How it moves.</param>
+/// <param name="Texture">Texture name for the leaf.</param>
+/// <param name="OpenSeconds">Time to open or close fully.</param>
+/// <param name="HoldSeconds">Time it stays open before closing by itself; 0 means until used again.</param>
+/// <param name="StartsOpen">Open when the level starts.</param>
+public sealed record DoorDef(
+    DoorKind Kind, string Texture, float OpenSeconds = 0.7f, float HoldSeconds = 4f, bool StartsOpen = false);
+
+/// <summary>An opening between two rooms along a shared stretch of edge.</summary>
+public sealed record PortalDef
+{
+    /// <summary>Stable name.</summary>
+    public required string Id { get; init; }
+
+    /// <summary>Id of the room on one side.</summary>
+    public required string RoomA { get; init; }
+
+    /// <summary>Id of the room on the other side.</summary>
+    public required string RoomB { get; init; }
+
+    /// <summary>One end of the opening in plan.</summary>
+    public required Vector2 A { get; init; }
+
+    /// <summary>The other end.</summary>
+    public required Vector2 B { get; init; }
+
+    /// <summary>Bottom of the opening. Above a floor it is a ledge or a window sill.</summary>
+    public required float SillY { get; init; }
+
+    /// <summary>Top of the opening.</summary>
+    public required float HeadY { get; init; }
+
+    /// <summary>The door in it, if any.</summary>
+    public DoorDef? Door { get; init; }
+}
+
+/// <summary>A box that blocks, can be stood on and stops rays. Axis-aligned for now.</summary>
+/// <param name="Id">Stable name.</param>
+/// <param name="Room">Id of the room that owns it; it should lie inside that room.</param>
+/// <param name="Min">Lowest corner.</param>
+/// <param name="Max">Highest corner.</param>
+/// <param name="Texture">Texture name.</param>
+/// <param name="TextureMetres">Metres per texture repeat.</param>
+public sealed record PropDef(string Id, string Room, Vector3 Min, Vector3 Max, string Texture, float TextureMetres = 1f);
+
+/// <summary>A named point with a facing: a start point now; guard posts and the rest later.</summary>
+/// <param name="Id">Stable name, such as <c>bay.move</c>.</param>
+/// <param name="Room">Id of the room it is in.</param>
+/// <param name="Position">Where, at floor level.</param>
+/// <param name="YawDegrees">Facing; 0 faces −Z, positive turns left.</param>
+public sealed record PadDef(string Id, string Room, Vector3 Position, float YawDegrees);
+
+/// <summary>A ladder: a strip on a wall, climbed by pushing into it.</summary>
+/// <param name="Id">Stable name.</param>
+/// <param name="Room">Id of the room you stand in to climb it.</param>
+/// <param name="A">One end of the strip in plan, on the room's edge.</param>
+/// <param name="B">The other end.</param>
+/// <param name="BottomY">Height of its foot.</param>
+/// <param name="TopY">Height of its top, usually the sill of the portal above it.</param>
+/// <param name="Texture">Texture name.</param>
+public sealed record LadderDef(string Id, string Room, Vector2 A, Vector2 B, float BottomY, float TopY, string Texture);
+
+/// <summary>A fixed lamp, baked into the room's light.</summary>
+/// <param name="Id">Stable name.</param>
+/// <param name="Room">Id of the room it hangs in.</param>
+/// <param name="Position">Where it hangs.</param>
+/// <param name="Colour">Colour at full strength, 0..1 per channel.</param>
+/// <param name="Radius">Metres at which its light has faded to nothing.</param>
+/// <param name="Breakable">Whether it can be shot out.</param>
+public sealed record LampDef(string Id, string Room, Vector3 Position, Vector3 Colour, float Radius, bool Breakable = true);
+
+/// <summary>A whole level as data.</summary>
+public sealed record LevelDef
+{
+    /// <summary>Stable name.</summary>
+    public required string Id { get; init; }
+
+    /// <summary>Rooms.</summary>
+    public required IReadOnlyList<RoomDef> Rooms { get; init; }
+
+    /// <summary>Portals.</summary>
+    public required IReadOnlyList<PortalDef> Portals { get; init; }
+
+    /// <summary>Props.</summary>
+    public IReadOnlyList<PropDef> Props { get; init; } = [];
+
+    /// <summary>Pads.</summary>
+    public IReadOnlyList<PadDef> Pads { get; init; } = [];
+
+    /// <summary>Ladders.</summary>
+    public IReadOnlyList<LadderDef> Ladders { get; init; } = [];
+
+    /// <summary>Lamps.</summary>
+    public IReadOnlyList<LampDef> Lamps { get; init; } = [];
+}
