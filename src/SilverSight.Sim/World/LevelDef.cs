@@ -160,13 +160,14 @@ public sealed record LampDef(string Id, string Room, Vector3 Position, Vector3 C
 /// <param name="Horizon">Sky colour at the horizon. Outdoor fog should match it.</param>
 /// <param name="SeaLevel">Height of the sea.</param>
 /// <param name="SeaTexture">Texture name for the sea.</param>
-public sealed record SkyDef(Vector3 Zenith, Vector3 Horizon, float SeaLevel, string SeaTexture);
+/// <param name="SkyTexture">Texture name for the clouds: a brightness map the sky colours show through.</param>
+public sealed record SkyDef(Vector3 Zenith, Vector3 Horizon, float SeaLevel, string SeaTexture, string SkyTexture);
 
 /// <summary>A whole level as data.</summary>
 public sealed record LevelDef
 {
     /// <summary>Sky and sea, drawn whenever an open-sky room is in view.</summary>
-    public SkyDef Sky { get; init; } = new(new Vector3(0.3f, 0.36f, 0.45f), new Vector3(0.62f, 0.66f, 0.7f), -18f, "sea");
+    public SkyDef Sky { get; init; } = new(new Vector3(0.3f, 0.36f, 0.45f), new Vector3(0.62f, 0.66f, 0.7f), -18f, "sea", "sky");
 
     /// <summary>Stable name.</summary>
     public required string Id { get; init; }

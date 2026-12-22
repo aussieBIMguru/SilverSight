@@ -51,13 +51,18 @@ public static partial class HalcyonRig
         RoomDef Dim(RoomDef r) => r with { Ambient = new Vector3(0.08f, 0.08f, 0.1f) };
 
         string corridor = b.Box("corridor", 0f, -2f, 14f, 0f, 0f, 2.6f, Interior, Warm);
-        string store = b.Box("store", 0f, -8.3f, 6f, -2.3f, 0f, 3f, Interior);
-        string control = b.Box("control", 6.3f, -8.3f, 14f, -2.3f, 0f, 3f, Interior);
+        string store = b.Box("store", 0f, -8.3f, 6f, -2.3f, 0f, 3f, Interior with { Floor = "concrete_floor" });
+        string control = b.Box("control", 6.3f, -8.3f, 14f, -2.3f, 0f, 3f, Interior with { Wall = "metal_panel" });
         string mess = b.Box("mess", 0f, 0.3f, 6f, 5.3f, 0f, 3f, Interior, Warm);
 
         b.Doorway(corridor, store, new Vector2(3f, -2.15f), 1.2f, 2.1f, Frame, SlidingDoor);
         b.Doorway(corridor, control, new Vector2(10f, -2.15f), 1.4f, 2.1f, Frame);
-        b.Doorway(corridor, mess, new Vector2(3f, 0.15f), 1.2f, 2.1f, Frame, SwingDoor);
+        b.Doorway(corridor, mess, new Vector2(3f, 0.15f), 1.2f, 2.1f, Frame, SwingDoor with { Texture = "door_wood" });
+
+        // Signs and a window: thin boxes on the walls.
+        b.Prop("corridor.sign.exit", corridor, new Vector3(12.9f, 1.6f, -2f), new Vector3(13.4f, 2.1f, -1.97f), "sign_exit", 0.5f);
+        b.Prop("corridor.sign.stairs", corridor, new Vector3(9f, 1.5f, -0.03f), new Vector3(9.5f, 2f, 0f), "sign_danger", 0.5f);
+        b.Prop("control.window", control, new Vector3(7f, 1f, -2.33f), new Vector3(9f, 2f, -2.3f), "glass", 1f);
 
         // The stairwell: a landing, sixteen risers of 0.2 m down to the pump room's level.
         string stairsTop = b.Box("stairs.top", 6.3f, 0.3f, 9.3f, 1.3f, 0f, 3f, Plant, Dim);
@@ -90,7 +95,7 @@ public static partial class HalcyonRig
         b.Prop("store.crate.1", store, new Vector3(0.3f, 0f, -8f), new Vector3(1.3f, 1f, -7f), "crate_wood");
         b.Prop("store.crate.2", store, new Vector3(0.45f, 1f, -7.85f), new Vector3(1.25f, 1.8f, -7.05f), "crate_wood", 0.8f);
         b.Prop("store.crate.3", store, new Vector3(1.5f, 0f, -7.9f), new Vector3(2.5f, 1f, -6.9f), "crate_wood");
-        b.Prop("store.crate.4", store, new Vector3(4.6f, 0f, -5.2f), new Vector3(5.6f, 1f, -4.2f), "crate_wood");
+        b.Prop("store.crate.4", store, new Vector3(4.6f, 0f, -5.2f), new Vector3(5.6f, 1f, -4.2f), "crate_metal");
         b.Prop("store.crate.5", store, new Vector3(4.9f, 0f, -6.4f), new Vector3(5.6f, 0.7f, -5.7f), "crate_wood", 0.7f);
 
         // Control room: a console desk along the north wall and one in the middle.

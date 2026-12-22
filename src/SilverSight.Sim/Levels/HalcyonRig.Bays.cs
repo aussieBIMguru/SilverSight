@@ -109,7 +109,7 @@ public static partial class HalcyonRig
         string padB = b.Box("deck.pad.b", 30.3f, -10f, 33.3f, -6f, padY, padY + wallTop, Outdoors, r => Sky(r, north));
         string padC = b.Box("deck.pad.c", 30.3f, -3f, 33.3f, 0f, padY, padY + wallTop, Outdoors, r => Sky(r));
 
-        b.Doorway("corridor", d1, new Vector2(14.15f, -1f), 1.4f, 2.1f, Frame, SlidingDoor);
+        b.Doorway("corridor", d1, new Vector2(14.15f, -1f), 1.4f, 2.1f, Frame, SlidingDoor with { Texture = "door_blast", OpenSeconds = 1.1f });
         b.Link(d1, d2);
         b.Link(d1, d4);
         b.Link(d2, d5);
@@ -131,9 +131,13 @@ public static partial class HalcyonRig
         b.Prop("deck.crate.1", d4, new Vector3(19f, 0f, 7.6f), new Vector3(20.2f, 0.6f, 8.8f), "crate_wood", 1.2f);
         b.Prop("deck.crate.2", d4, new Vector3(19f, 0f, 6.4f), new Vector3(20.2f, 1.2f, 7.6f), "crate_wood", 1.2f);
         b.Prop("deck.crate.3", d4, new Vector3(19f, 0f, 5.2f), new Vector3(20.2f, 1.8f, 6.4f), "crate_wood", 1.2f);
-        b.Prop("deck.pipes", d2, new Vector3(23f, 0f, -9.6f), new Vector3(29.5f, 0.5f, -9f), "hull_rust", 1f);
-        b.Prop("deck.drum.1", d5, new Vector3(27f, 0f, 6f), new Vector3(27.8f, 1.1f, 6.8f), "hull_rust", 0.8f);
-        b.Prop("deck.drum.2", d5, new Vector3(27.9f, 0f, 6.3f), new Vector3(28.7f, 1.1f, 7.1f), "hull_rust", 0.8f);
+        b.Prop("deck.pipes", d2, new Vector3(23f, 0f, -9.6f), new Vector3(29.4f, 0.8f, -9f), "pipes", 0.8f);
+        b.Prop("deck.drum.1", d5, new Vector3(27f, 0f, 6f), new Vector3(27.8f, 1.1f, 6.8f), "drum", 1.1f);
+        b.Prop("deck.drum.2", d5, new Vector3(27.9f, 0f, 6.3f), new Vector3(28.7f, 1.1f, 7.1f), "drum", 1.1f);
+
+        // A mesh screen beside the drums, and warning paint where the ramp meets the pad.
+        b.Prop("deck.screen", d5, new Vector3(26f, 0f, 5.4f), new Vector3(29.2f, 2f, 5.44f), "grating", 1f);
+        b.Prop("deck.ramp.paint", padA, new Vector3(33.3f, padY, -6f), new Vector3(33.8f, padY + 0.02f, -3f), "hazard_stripes", 0.5f);
 
         b.Pad("bay.deck", d4, new Vector3(15.6f, 0f, 2.2f), -68f);
     }

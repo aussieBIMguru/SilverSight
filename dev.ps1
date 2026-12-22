@@ -8,7 +8,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('help', 'doctor', 'build', 'test', 'run', 'smoke', 'check', 'clean')]
+    [ValidateSet('help', 'doctor', 'build', 'test', 'run', 'smoke', 'check', 'clean', 'textures')]
     [string]$Command = 'help',
 
     [ValidateSet('Debug', 'Release')]
@@ -63,6 +63,10 @@ try {
         'smoke' { Invoke-Build; Invoke-Smoke }
         'check' { Invoke-Build; Invoke-Test; Invoke-Smoke; Write-Host 'ALL GREEN' -ForegroundColor Green }
         'clean' { Invoke-DotNet @('clean', $Solution, '-c', $Configuration, '--nologo') }
+        'textures' {
+            # Redraws assets/textures/generated and artifacts/textures_contact.png. Never touches assets/textures/custom.
+            Invoke-DotNet @('run', '--project', (Join-Path $Root 'tools/SilverSight.TextureGen/SilverSight.TextureGen.csproj'), '-c', $Configuration)
+        }
         default {
             Write-Host 'Usage: .\dev.ps1 <command> [-Configuration Release]'
             Write-Host '  doctor   show which tools and SDKs are installed'
@@ -72,6 +76,7 @@ try {
             Write-Host '  smoke    build, run for a moment, save artifacts/smoke.png'
             Write-Host '  check    build + test + smoke: run before every commit'
             Write-Host '  clean    remove build output'
+            Write-Host '  textures redraw the generated textures and their contact sheet (custom ones are never touched)'
         }
     }
 }

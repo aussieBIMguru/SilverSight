@@ -39,6 +39,7 @@ public sealed class WorldEffect
     private readonly EffectParameter _threePoint;
     private readonly EffectParameter _dither;
     private readonly EffectParameter _tint;
+    private readonly EffectParameter _mipLevels;
 
     /// <summary>Wraps the loaded effect. The content manager that loaded it owns and disposes it.</summary>
     public WorldEffect(Effect effect)
@@ -56,6 +57,7 @@ public sealed class WorldEffect
         _threePoint = Parameter("ThreePointFilter");
         _dither = Parameter("DitherEnabled");
         _tint = Parameter("Tint");
+        _mipLevels = Parameter("MipLevels");
         SetWorld(Matrix.Identity);
         SetTint(Vector3.One);
     }
@@ -88,6 +90,7 @@ public sealed class WorldEffect
     {
         _texture.SetValue(texture);
         _textureSize.SetValue(new Vector2(texture.Width, texture.Height));
+        _mipLevels.SetValue((float)texture.LevelCount);
     }
 
     /// <summary>Places the next mesh.</summary>

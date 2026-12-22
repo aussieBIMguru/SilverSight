@@ -23,6 +23,7 @@
     <ProjectReference Include="..\..\src\SilverSight.Engine\SilverSight.Engine.csproj" />
     <ProjectReference Include="..\..\src\SilverSight.Game\SilverSight.Game.csproj" />
     <ProjectReference Include="..\..\src\SilverSight\SilverSight.csproj" />
+    <ProjectReference Include="..\..\tools\SilverSight.TextureGen\SilverSight.TextureGen.csproj" />
   </ItemGroup>
 
 </Project>

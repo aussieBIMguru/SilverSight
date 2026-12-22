@@ -1,11 +1,12 @@
 using System.Numerics;
-using SilverSight.Game.Art;
+using SilverSight.Game.Rendering;
 using SilverSight.Sim;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Input;
 using SilverSight.Sim.Levels;
 using SilverSight.Sim.World;
 using SilverSight.Tests.Support;
+using SilverSight.TextureGen;
 
 namespace SilverSight.Tests.Levels;
 
@@ -83,9 +84,13 @@ public sealed class HalcyonRigTests
             .Concat(def.Ladders.Select(l => l.Texture))
             .Concat(def.Portals.Where(p => p.Door is not null).Select(p => p.Door!.Texture))
             .Append(def.Sky.SeaTexture)
+            .Append(def.Sky.SkyTexture)
+            .Append(RoomMeshBuilder.RailTexture)
+            .Append(RoomMeshBuilder.LampTexture)
             .Distinct();
 
-        Assert.All(named, name => Assert.True(Textures.All.ContainsKey(name), $"no texture called '{name}'"));
+        HashSet<string> painted = [.. TextureCatalog.All.Select(spec => spec.Name)];
+        Assert.All(named, name => Assert.True(painted.Contains(name), $"no texture called '{name}'"));
     }
 
     [Fact]

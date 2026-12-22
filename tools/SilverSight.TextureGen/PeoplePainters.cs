@@ -1,0 +1,199 @@
+using static SilverSight.TextureGen.Paints;
+
+namespace SilverSight.TextureGen;
+
+/// <summary>Guards: pixel-drawn faces, caps, uniforms, cloth, skin and boots. All invented; nobody real.</summary>
+internal static class PeoplePainters
+{
+    private static readonly Rgba Olive = C(0x5E6A40);
+    private static readonly Rgba Grey = C(0x5C6672);
+    private static readonly Rgba Tan = C(0xC8946C);
+    private static readonly Rgba Pale = C(0xD8AC8C);
+
+    /// <summary>A lean guard with dark brows, under an olive cap.</summary>
+    public static Canvas FaceGuardA() => Face(Tan, Olive, C(0x2E2218), moustache: false, stubble: true, wideJaw: false);
+
+    /// <summary>A heavier guard with a moustache, under a grey cap.</summary>
+    public static Canvas FaceGuardB() => Face(Pale, Grey, C(0x6A4A2A), moustache: true, stubble: false, wideJaw: true);
+
+    /// <summary>The sides and back of a head in an olive cap: cap, hair, neck.</summary>
+    public static Canvas CapOlive() => HeadSide(Tan, Olive, C(0x2E2218));
+
+    /// <summary>The sides and back of a head in a grey cap.</summary>
+    public static Canvas CapGrey() => HeadSide(Pale, Grey, C(0x6A4A2A));
+
+    /// <summary>The front of an olive field jacket.</summary>
+    public static Canvas UniformOlive() => Uniform(Olive, C(0x2C2A24), C(0xB8A050), tie: false);
+
+    /// <summary>The front of a grey officer's tunic with a tie and a ribbon bar.</summary>
+    public static Canvas UniformGrey() => Uniform(Grey, C(0x1E2024), C(0xC8C8C0), tie: true);
+
+    /// <summary>Plain olive cloth for sleeves, trousers and backs.</summary>
+    public static Canvas ClothOlive() => Cloth(Olive, 40);
+
+    /// <summary>Plain grey cloth.</summary>
+    public static Canvas ClothGrey() => Cloth(Grey, 41);
+
+    /// <summary>Skin for hands and necks.</summary>
+    public static Canvas Skin() =>
+        new Canvas(32, 32).Paint((x, y) => Worn(Tan, x, y, 32, 8, 42, 0.08f)).Quantise(Ramp(Tan, 3, 0.9f, 1.08f));
+
+    /// <summary>Black boot leather with a dull shine and a sole line.</summary>
+    public static Canvas Boot()
+    {
+        Rgba leather = C(0x26221E);
+        return new Canvas(32, 32).Paint((x, y) =>
+        {
+            float shine = y % 32 is >= 6 and < 10 ? 1.9f : 1f;
+            Rgba colour = Worn(leather, x, y, 32, 8, 43, 0.2f).Scaled(shine);
+            return y % 32 >= 29 ? C(0x12100E) : colour;
+        }).Quantise(Join(Ramp(leather, 4, 0.8f, 2f), [C(0x12100E)]));
+    }
+
+    /// <summary>
+    /// A face, 32 pixels square, seen from the front: the cap's band and peak across the top, then brows,
+    /// eyes, nose, mouth and chin, shaded as if lit from above.
+    /// </summary>
+    private static Canvas Face(Rgba skin, Rgba cap, Rgba hair, bool moustache, bool stubble, bool wideJaw)
+    {
+        const int size = 32;
+        Rgba shade = skin.Scaled(0.78f), deep = skin.Scaled(0.58f), lit = skin.Scaled(1.12f);
+        Rgba white = C(0xE8E4DC), pupil = C(0x1C1A18), lip = skin.Mixed(C(0x8A3A30), 0.55f);
+        Canvas canvas = new(size, size, skin);
+
+        // Cheeks fall away to the sides; the jaw narrows unless it is a wide one.
+        canvas.Change((x, y, colour) =>
+        {
+            int fromSide = Math.Min(x, size - 1 - x);
+            int jaw = wideJaw ? 2 : Math.Max(2, (y - 20) / 2 + 2);
+            if (y > 12 && fromSide < jaw)
+            {
+                return deep;
+            }
+
+            return y > 12 && fromSide < jaw + 2 ? shade : colour;
+        });
+
+        // Cap: crown, band and a peak that throws a shadow on the brow.
+        canvas.Rect(0, 0, size, 7, cap).Rect(0, 0, size, 1, cap.Scaled(1.25f));
+        canvas.Rect(0, 7, size, 2, cap.Scaled(0.62f));
+        canvas.Rect(13, 2, 6, 4, cap.Scaled(1.5f)).Rect(15, 3, 2, 2, C(0xC8B048));
+        canvas.Rect(2, 9, size - 4, 2, cap.Scaled(0.45f));
+        canvas.Rect(2, 11, size - 4, 2, shade);
+
+        // Brows and eyes.
+        canvas.Rect(7, 14, 7, wideJaw ? 1 : 2, hair).Rect(18, 14, 7, wideJaw ? 1 : 2, hair);
+        canvas.Rect(8, 16, 5, 2, white).Rect(19, 16, 5, 2, white);
+        canvas.Rect(10, 16, 2, 2, pupil).Rect(21, 16, 2, 2, pupil);
+        canvas.Rect(8, 18, 5, 1, shade).Rect(19, 18, 5, 1, shade);
+
+        // Nose: a lit bridge, a shadow down one side and under the tip.
+        canvas.Rect(15, 15, 2, 7, lit).Rect(17, 16, 1, 6, shade).Rect(14, 22, 4, 1, deep);
+
+        // Mouth and chin.
+        if (moustache)
+        {
+            canvas.Rect(11, 23, 10, 2, hair).Rect(10, 24, 2, 1, hair).Rect(20, 24, 2, 1, hair);
+        }
+
+        canvas.Rect(12, 25, 8, 1, lip).Rect(13, 26, 6, 1, shade);
+        canvas.Rect(12, 29, 8, 1, lit).Rect(8, 31, 16, 1, deep);
+
+        if (stubble)
+        {
+            canvas.Change((x, y, colour) =>
+                y >= 22 && (x + y) % 2 == 0 && colour == skin ? skin.Mixed(hair, 0.3f) : colour);
+        }
+
+        return canvas.Quantise(Join(Ramp(skin, 5, 0.58f, 1.12f), Ramp(cap, 4, 0.45f, 1.5f), [hair, white, pupil, lip, C(0xC8B048), skin.Mixed(hair, 0.3f)]));
+    }
+
+    /// <summary>Cap above, cropped hair below it, bare neck at the bottom. Tiles round the head.</summary>
+    private static Canvas HeadSide(Rgba skin, Rgba cap, Rgba hair) =>
+        new Canvas(32, 32).Paint((x, y) =>
+        {
+            if (y < 7)
+            {
+                return y == 0 ? cap.Scaled(1.25f) : Worn(cap, x, y, 32, 8, 44, 0.12f);
+            }
+
+            if (y < 9)
+            {
+                return cap.Scaled(0.62f);
+            }
+
+            if (y < 22)
+            {
+                return hair.Scaled(0.85f + 0.4f * Noise.Grain(x, y, 32, 45));
+            }
+
+            return y == 22 ? skin.Scaled(0.7f) : Worn(skin, x, y, 32, 8, 46, 0.08f);
+        }).Quantise(Join(Ramp(cap, 4, 0.62f, 1.25f), Ramp(hair, 3, 0.85f, 1.25f), Ramp(skin, 3, 0.7f, 1.08f)));
+
+    /// <summary>
+    /// The front of a jacket, 64 pixels square: collar, a row of buttons, two flapped chest pockets, and a
+    /// belt with a buckle along the bottom.
+    /// </summary>
+    private static Canvas Uniform(Rgba cloth, Rgba belt, Rgba metal, bool tie)
+    {
+        const int size = 64;
+        Rgba fold = cloth.Scaled(0.7f), lit = cloth.Scaled(1.2f), shirt = C(0xC8C4B4);
+        Canvas canvas = new Canvas(size, size).Paint((x, y) => Weave(cloth, x, y, size, 47));
+
+        // Collar: a V of shirt (and tie) between two lapels.
+        for (int y = 0; y < 14; y++)
+        {
+            int half = 7 - y / 2;
+            canvas.Rect(32 - half, y, half * 2, 1, shirt);
+            canvas[32 - half - 1, y] = lit;
+            canvas[32 + half, y] = fold;
+            if (tie)
+            {
+                canvas.Rect(31, y, 2, 1, C(0x3A1E1E));
+            }
+        }
+
+        // The front edge and its buttons.
+        canvas.Rect(32, 14, 1, size - 24, fold);
+        for (int y = 18; y < size - 12; y += 9)
+        {
+            canvas.Rect(29, y, 2, 2, metal);
+            canvas[30, y + 2] = fold;
+        }
+
+        // Chest pockets with pointed flaps.
+        foreach (int x in new[] { 8, 39 })
+        {
+            canvas.Panel(x, 20, 17, 16, cloth, fold, lit);
+            canvas.Rect(x, 20, 17, 5, cloth.Scaled(1.08f)).Rect(x, 25, 17, 1, fold);
+            canvas.Rect(x + 8, 23, 2, 2, metal);
+        }
+
+        if (tie)
+        {
+            // A ribbon bar over the left pocket.
+            canvas.Rect(40, 15, 4, 3, C(0xB03A30)).Rect(44, 15, 4, 3, C(0xD8C050)).Rect(48, 15, 4, 3, C(0x3A5AA0));
+        }
+
+        // Shoulder seams, and the belt.
+        canvas.Rect(0, 2, 12, 1, fold).Rect(size - 12, 2, 12, 1, fold);
+        canvas.Rect(0, size - 9, size, 7, belt).Rect(0, size - 9, size, 1, belt.Scaled(1.8f));
+        canvas.Panel(27, size - 10, 10, 9, metal, metal.Scaled(1.2f), metal.Scaled(0.6f));
+
+        return canvas.Quantise(Join(
+            Ramp(cloth, 5, 0.7f, 1.2f), Ramp(belt, 2, 1f, 1.8f), Ramp(metal, 3, 0.6f, 1.2f),
+            [shirt, C(0x3A1E1E), C(0xB03A30), C(0xD8C050), C(0x3A5AA0)]));
+    }
+
+    /// <summary>Plain cloth: a fine weave with soft folds.</summary>
+    private static Canvas Cloth(Rgba cloth, int seed) =>
+        new Canvas(32, 32).Paint((x, y) => Weave(cloth, x, y, 32, seed)).Quantise(Ramp(cloth, 5, 0.7f, 1.2f));
+
+    private static Rgba Weave(Rgba cloth, int x, int y, int size, int seed)
+    {
+        // Long soft folds, broken up by the weave so they don't snap into hard-edged patches.
+        float fold = Noise.Stretched(x, y, size, 16, 32, seed);
+        float thread = (x + y) % 2 == 0 ? 1.05f : 0.95f;
+        return cloth.Scaled((0.9f + fold * 0.2f) * thread);
+    }
+}

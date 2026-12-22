@@ -1,0 +1,107 @@
+namespace SilverSight.TextureGen;
+
+/// <summary>Which way a texture is meant to repeat without a seam.</summary>
+public enum Tiling
+{
+    /// <summary>Across and down: walls, floors.</summary>
+    Both,
+    /// <summary>Across only: rails, pipe runs, the sky.</summary>
+    Across,
+    /// <summary>Down only: ladders.</summary>
+    Down,
+    /// <summary>Not at all: doors, signs, faces.</summary>
+    None,
+}
+
+/// <summary>One texture of the starter set.</summary>
+/// <param name="Name">File name without <c>.png</c>; levels refer to it by this.</param>
+/// <param name="Tiling">Which way it must tile.</param>
+/// <param name="Paint">Draws it. All original designs.</param>
+public sealed record TextureSpec(string Name, Tiling Tiling, Func<Canvas> Paint);
+
+/// <summary>The starter set for the Halcyon rig (D-49). Every design here is our own.</summary>
+public static class TextureCatalog
+{
+    /// <summary>Most colours any one texture may use, counting a hole as one.</summary>
+    public const int MaxColours = 16;
+
+    /// <summary>Every texture, in contact-sheet order.</summary>
+    public static IReadOnlyList<TextureSpec> All { get; } =
+    [
+        // Metal
+        new("hull_plate", Tiling.Both, MetalPainters.HullPlate),
+        new("deck_plate", Tiling.Both, MetalPainters.DeckPlate),
+        new("metal_panel", Tiling.Both, MetalPainters.MetalPanel),
+        new("door_frame", Tiling.Both, MetalPainters.DoorFrame),
+        new("hull_rust", Tiling.Both, MetalPainters.HullRust),
+        new("grating", Tiling.Both, MetalPainters.Grating),
+        new("pipes", Tiling.Across, MetalPainters.Pipes),
+        new("railing", Tiling.Across, MetalPainters.Railing),
+        new("ladder", Tiling.Down, MetalPainters.Ladder),
+        new("hazard_stripes", Tiling.Both, MetalPainters.HazardStripes),
+
+        // Building
+        new("concrete_wall", Tiling.Both, BuildingPainters.ConcreteWall),
+        new("concrete_floor", Tiling.Both, BuildingPainters.ConcreteFloor),
+        new("floor_tiles", Tiling.Both, BuildingPainters.FloorTiles),
+        new("ceiling_panels", Tiling.Both, BuildingPainters.CeilingPanels),
+        new("glass", Tiling.Both, BuildingPainters.Glass),
+        new("lamp_glow", Tiling.None, BuildingPainters.LampGlow),
+        new("sea", Tiling.Both, BuildingPainters.Sea),
+        new("sky", Tiling.Across, BuildingPainters.Sky),
+
+        // Doors, crates and signs
+        new("door_metal", Tiling.None, PropPainters.DoorMetal),
+        new("door_blast", Tiling.None, PropPainters.DoorBlast),
+        new("door_wood", Tiling.None, PropPainters.DoorWood),
+        new("crate_wood", Tiling.None, PropPainters.CrateWood),
+        new("crate_metal", Tiling.None, PropPainters.CrateMetal),
+        new("drum", Tiling.Across, PropPainters.Drum),
+        new("console", Tiling.Across, PropPainters.Console),
+        new("sign_danger", Tiling.None, PropPainters.SignDanger),
+        new("sign_exit", Tiling.None, PropPainters.SignExit),
+
+        // People
+        new("face_guard_a", Tiling.None, PeoplePainters.FaceGuardA),
+        new("face_guard_b", Tiling.None, PeoplePainters.FaceGuardB),
+        new("cap_olive", Tiling.Across, PeoplePainters.CapOlive),
+        new("cap_grey", Tiling.Across, PeoplePainters.CapGrey),
+        new("uniform_olive", Tiling.None, PeoplePainters.UniformOlive),
+        new("uniform_grey", Tiling.None, PeoplePainters.UniformGrey),
+        new("cloth_olive", Tiling.Both, PeoplePainters.ClothOlive),
+        new("cloth_grey", Tiling.Both, PeoplePainters.ClothGrey),
+        new("skin", Tiling.Both, PeoplePainters.Skin),
+        new("boot", Tiling.Both, PeoplePainters.Boot),
+    ];
+}
+
+/// <summary>Colour helpers shared by the painters.</summary>
+internal static class Paints
+{
+    /// <summary>A colour from a hex number such as 0x6E8288.</summary>
+    public static Rgba C(int hex) => new((byte)(hex >> 16), (byte)(hex >> 8), (byte)hex);
+
+    /// <summary>Shades of one colour from dark to light: a palette for one material.</summary>
+    public static Rgba[] Ramp(Rgba colour, int steps = 5, float dark = 0.55f, float light = 1.25f)
+    {
+        Rgba[] ramp = new Rgba[steps];
+        for (int i = 0; i < steps; i++)
+        {
+            ramp[i] = colour.Scaled(dark + (light - dark) * i / MathF.Max(1, steps - 1));
+        }
+
+        return ramp;
+    }
+
+    /// <summary>Several ramps and loose colours joined into one palette.</summary>
+    public static Rgba[] Join(params Rgba[][] parts) => [.. parts.SelectMany(part => part)];
+
+    /// <summary>
+    /// A colour made patchy by cloud noise: wear, staining, weathering. A little grain is mixed in so that,
+    /// once snapped to a palette, patches break up into speckle at their edges instead of hard-edged blobs.
+    /// </summary>
+    public static Rgba Worn(Rgba colour, int x, int y, int size, int cell, int seed, float amount = 0.16f) =>
+        colour.Scaled(1f
+            + amount * (Noise.Cloud(x, y, size, cell, seed) - 0.5f) * 2f
+            + amount * 0.6f * (Noise.Grain(x, y, size, seed + 101) - 0.5f));
+}

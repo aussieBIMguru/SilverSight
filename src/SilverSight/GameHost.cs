@@ -117,7 +117,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     {
         (int width, int height) = _toggles.Resolution;
         _target = new RetroTarget(GraphicsDevice, width, height);
-        _textures = Textures.CreateSet(GraphicsDevice);
+        _textures = TextureFiles.LoadSet(GraphicsDevice);
         _view = new LevelView(GraphicsDevice, Content.Load<Effect>("Shaders/World"), _level, _sim.State, _textures);
         _lines = new LineBatch(GraphicsDevice);
         _overlay = new DebugOverlay(GraphicsDevice);

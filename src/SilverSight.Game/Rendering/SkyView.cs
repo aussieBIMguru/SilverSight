@@ -16,7 +16,10 @@ public sealed class SkyView : IDisposable
     private const int Sides = 16;
     private const float DomeRadius = 150f;
     private const float SeaHalfSize = 320f;
-    private const float SeaTextureMetres = 8f;
+    private const float SeaTextureMetres = 12f;
+
+    /// <summary>Times the cloud texture repeats round the horizon.</summary>
+    private const int CloudRepeats = 4;
 
     // Degrees above the horizon of each ring of the dome, and how far towards the zenith colour it is.
     private static readonly (float Elevation, float Blend)[] Rings =
@@ -25,7 +28,7 @@ public sealed class SkyView : IDisposable
     private readonly GraphicsDevice _device;
     private readonly Mesh _dome;
     private readonly Mesh _sea;
-    private readonly Texture2D _white;
+    private readonly Texture2D _clouds;
     private readonly Texture2D _seaTexture;
     private readonly float _seaLevel;
 
@@ -33,7 +36,7 @@ public sealed class SkyView : IDisposable
     public SkyView(GraphicsDevice device, SkyDef sky, TextureSet textures)
     {
         _device = device;
-        _white = textures.White;
+        _clouds = textures.Get(sky.SkyTexture);
         _seaTexture = textures.Get(sky.SeaTexture);
         _seaLevel = sky.SeaLevel;
 
@@ -46,8 +49,11 @@ public sealed class SkyView : IDisposable
                 Vector3 highLeft = OnDome(side, Rings[ring + 1].Elevation), highRight = OnDome(side + 1, Rings[ring + 1].Elevation);
                 Color low = System.Numerics.Vector3.Lerp(sky.Horizon, sky.Zenith, Rings[ring].Blend).ToColour();
                 Color high = System.Numerics.Vector3.Lerp(sky.Horizon, sky.Zenith, Rings[ring + 1].Blend).ToColour();
-                AddInward(dome, lowLeft, lowRight, highRight, low, low, high);
-                AddInward(dome, lowLeft, highRight, highLeft, low, high, high);
+                // The cloud texture wraps round the dome a few times, its bottom row at the horizon.
+                Vector2 uvLowLeft = DomeUv(side, Rings[ring].Elevation), uvLowRight = DomeUv(side + 1, Rings[ring].Elevation);
+                Vector2 uvHighLeft = DomeUv(side, Rings[ring + 1].Elevation), uvHighRight = DomeUv(side + 1, Rings[ring + 1].Elevation);
+                AddInward(dome, lowLeft, lowRight, highRight, uvLowLeft, uvLowRight, uvHighRight, low, low, high);
+                AddInward(dome, lowLeft, highRight, highLeft, uvLowLeft, uvHighRight, uvHighLeft, low, high, high);
             }
         }
 
@@ -75,7 +81,7 @@ public sealed class SkyView : IDisposable
         _device.DepthStencilState = DepthStencilState.None;
         world.SetLook(look with { FogEnabled = false });
         world.SetWorld(Matrix.CreateTranslation(eye));
-        world.SetTexture(_white);
+        world.SetTexture(_clouds);
         world.Draw(_device, _dome);
         _device.DepthStencilState = DepthStencilState.Default;
 
@@ -105,16 +111,21 @@ public sealed class SkyView : IDisposable
     }
 
     /// <summary>Adds a triangle with a colour per corner, wound to face the middle of the dome.</summary>
-    private static void AddInward(MeshBuilder builder, Vector3 a, Vector3 b, Vector3 c, Color colourA, Color colourB, Color colourC)
+    private static void AddInward(
+        MeshBuilder builder, Vector3 a, Vector3 b, Vector3 c, Vector2 uvA, Vector2 uvB, Vector2 uvC,
+        Color colourA, Color colourB, Color colourC)
     {
         bool facesIn = Vector3.Dot(Vector3.Cross(b - a, c - a), -(a + b + c)) >= 0f;
         if (facesIn)
         {
-            builder.AddTriangle(a, b, c, Vector2.Zero, Vector2.Zero, Vector2.Zero, colourA, colourB, colourC);
+            builder.AddTriangle(a, b, c, uvA, uvB, uvC, colourA, colourB, colourC);
         }
         else
         {
-            builder.AddTriangle(a, c, b, Vector2.Zero, Vector2.Zero, Vector2.Zero, colourA, colourC, colourB);
+            builder.AddTriangle(a, c, b, uvA, uvC, uvB, colourA, colourC, colourB);
         }
     }
+
+    private static Vector2 DomeUv(int side, float elevationDegrees) =>
+        new(side * CloudRepeats / (float)Sides, 1f - Math.Clamp(elevationDegrees / 90f, 0f, 1f));
 }
