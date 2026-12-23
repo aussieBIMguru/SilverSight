@@ -54,7 +54,7 @@ public static class Cases
         Case(2, "Train", "A sleeper train, by night") with { Level = Train.Bay },
         Case(3, "Vienna", "Dusk, a canal quay") with { Level = Vienna.Bay },
         Case(4, "Safehouse", "An apartment block at dawn") with { Level = Safehouse.Bay },
-        Case(5, "Embassy", "A black-tie party"),
+        Case(5, "Embassy", "A black-tie party") with { Level = Embassy.Bay },
         Case(6, "Archive", "Your own headquarters at night"),
         Case(7, "Shipyard", "Rain, cranes and containers"),
         Case(8, "Jungle", "River gullies, then the gates"),
@@ -99,6 +99,7 @@ public static class Cases
         CaseSource.Campaign when entry.Level == Train.Bay => TrainLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Vienna.Bay => ViennaLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Safehouse.Bay => SafehouseLevel.Value.Mission,
+        CaseSource.Campaign when entry.Level == Embassy.Bay => EmbassyLevel.Value.Mission,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []) is LevelDef level ? level.Mission : null,
         _ => null,
     };
@@ -111,6 +112,7 @@ public static class Cases
         CaseSource.Campaign when entry.Level == Train.Bay => TrainLevel.Value,
         CaseSource.Campaign when entry.Level == Vienna.Bay => ViennaLevel.Value,
         CaseSource.Campaign when entry.Level == Safehouse.Bay => SafehouseLevel.Value,
+        CaseSource.Campaign when entry.Level == Embassy.Bay => EmbassyLevel.Value,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []),
         _ => null,
     };
@@ -130,6 +132,7 @@ public static class Cases
     private static readonly Lazy<LevelDef> TrainLevel = new(() => Train.Build());
     private static readonly Lazy<LevelDef> ViennaLevel = new(() => Vienna.Build());
     private static readonly Lazy<LevelDef> SafehouseLevel = new(() => Safehouse.Build());
+    private static readonly Lazy<LevelDef> EmbassyLevel = new(() => Embassy.Build());
 
     private static readonly Lazy<LevelDef> RigLevel = new(() => PlatformRig.Build());
     private static readonly Lazy<LevelDef> OldRigLevel = new(() => HalcyonRig.Build(out _, RigGuards.All));

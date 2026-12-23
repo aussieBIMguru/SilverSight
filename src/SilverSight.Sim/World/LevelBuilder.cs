@@ -400,6 +400,10 @@ public sealed class LevelBuilder
             Role = role, Captor = captor, Follows = follows,
         });
 
+    /// <summary>Adds a civilian who walks a round of pads, standing a while at each: a waiter, a guest taking a turn.</summary>
+    public void Stroller(string id, string room, Vector3 position, float yawDegrees, string outfit, params string[] round) =>
+        _figures.Add(new FigureDef(id, room, position, yawDegrees, "idle", outfit) { Role = FigureRole.Civilian, Round = round });
+
     /// <summary>Adds a civilian sitting down: put them on the seat itself, facing the way they sit.</summary>
     public void Seated(string id, string room, Vector3 position, float yawDegrees, string outfit) =>
         _figures.Add(new FigureDef(id, room, position, yawDegrees, "sit", outfit) { Role = FigureRole.Civilian });

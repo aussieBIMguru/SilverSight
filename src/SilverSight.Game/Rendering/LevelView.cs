@@ -149,7 +149,13 @@ public sealed class LevelView : IDisposable
         _scenery[roomIndex].Clear();
         foreach ((string texture, MeshBuilder builder) in RoomMeshBuilder.BuildScenery(_level, room))
         {
-            builder.ApplyLighting(LightAt);
+            // Scenery in a texture named as a glow is a lit window seen from outside: it shows at its
+            // own brightness however dark the night round it.
+            if (!texture.EndsWith(RoomMeshBuilder.GlowSuffix, StringComparison.OrdinalIgnoreCase))
+            {
+                builder.ApplyLighting(LightAt);
+            }
+
             _scenery[roomIndex].Add((_textures.Get(texture), builder.Upload(_device)));
         }
     }

@@ -111,25 +111,17 @@ public sealed partial class HudRenderer
             // reddens past the point where he comes over for a closer look.
             int y = canvas.Height - Margin - PixelFont.GlyphHeight - 2 * PixelFont.LineHeight - 2;
             // What is wrong, if anything is: the label alone means nobody has a reason to look twice.
-            string fault = state.Passenger
-                ? state.Fault switch
-                {
-                    SilverSight.Sim.Actors.DisguiseFault.WeaponOut => "PASSENGER: WEAPON OUT (H PUTS IT AWAY)",
-                    SilverSight.Sim.Actors.DisguiseFault.OffLimits => "PASSENGER: NO BUSINESS HERE",
-                    SilverSight.Sim.Actors.DisguiseFault.Crouching => "PASSENGER: STAND UP",
-                    SilverSight.Sim.Actors.DisguiseFault.TooClose => "PASSENGER: TOO CLOSE",
-                    _ => state.Seated ? "PASSENGER: SEATED" : "PASSENGER",
-                }
-                : state.Fault switch
-                {
-                    SilverSight.Sim.Actors.DisguiseFault.WeaponOut => "IN UNIFORM: WEAPON OUT (H PUTS IT AWAY)",
-                    SilverSight.Sim.Actors.DisguiseFault.OffLimits => "IN UNIFORM: OFF LIMITS HERE",
-                    SilverSight.Sim.Actors.DisguiseFault.Crouching => "IN UNIFORM: STAND UP",
-                    SilverSight.Sim.Actors.DisguiseFault.TooClose => "IN UNIFORM: TOO CLOSE",
-                    _ => "IN UNIFORM",
-                };
+            // The label is the mission's word for what you pass as; the fault, if any, follows it.
+            string fault = state.Fault switch
+            {
+                SilverSight.Sim.Actors.DisguiseFault.WeaponOut => ": WEAPON OUT (H PUTS IT AWAY)",
+                SilverSight.Sim.Actors.DisguiseFault.OffLimits => state.Passenger ? ": NO BUSINESS HERE" : ": OFF LIMITS HERE",
+                SilverSight.Sim.Actors.DisguiseFault.Crouching => ": STAND UP",
+                SilverSight.Sim.Actors.DisguiseFault.TooClose => ": TOO CLOSE",
+                _ => state.Seated ? ": SEATED" : string.Empty,
+            };
             bool wrong = state.Fault != SilverSight.Sim.Actors.DisguiseFault.None;
-            _text.Clear().Append(fault);
+            _text.Clear().Append(state.CoverLabel ?? "IN UNIFORM").Append(fault);
             canvas.Text(_text, Margin + 1, y + 1, Shadow);
             canvas.Text(_text, Margin, y, wrong ? HitColour * 0.9f : Ink * 0.75f);
             if (state.Doubt > 0.02f)

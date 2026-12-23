@@ -5967,7 +5967,8 @@
         "Guard": null,
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "light.guard.bright",
@@ -5979,7 +5980,8 @@
         "Guard": null,
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "light.officer.bright",
@@ -5991,7 +5993,8 @@
         "Guard": null,
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "light.guard.dark",
@@ -6003,7 +6006,8 @@
         "Guard": null,
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "light.guard.red",
@@ -6015,7 +6019,8 @@
         "Guard": null,
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "deck.crew.woman",
@@ -6027,7 +6032,8 @@
         "Guard": null,
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "deck.dress",
@@ -6039,7 +6045,8 @@
         "Guard": null,
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "deck.coat.woman",
@@ -6051,7 +6058,8 @@
         "Guard": null,
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "deck.crew",
@@ -6063,7 +6071,8 @@
         "Guard": null,
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "deck.officer",
@@ -6075,7 +6084,8 @@
         "Guard": null,
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "range.guard.3",
@@ -6087,7 +6097,8 @@
         "Guard": null,
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "range.guard.8",
@@ -6099,7 +6110,8 @@
         "Guard": null,
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "range.guard.15",
@@ -6111,7 +6123,8 @@
         "Guard": null,
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "range.guard.30",
@@ -6123,7 +6136,8 @@
         "Guard": null,
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "dummy.soldier.1",
@@ -6145,7 +6159,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "dummy.officer.1",
@@ -6167,7 +6182,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "dummy.soldier.2",
@@ -6189,7 +6205,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "dummy.soldier.3",
@@ -6211,7 +6228,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "dummy.officer.2",
@@ -6233,7 +6251,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "dummy.soldier.wall",
@@ -6255,7 +6274,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "dummy.pacer",
@@ -6280,7 +6300,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "reserve.1",
@@ -6302,7 +6323,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "reserve.2",
@@ -6324,7 +6346,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "reserve.3",
@@ -6346,7 +6369,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "reserve.4",
@@ -6368,7 +6392,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "reserve.5",
@@ -6390,7 +6415,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "reserve.6",
@@ -6412,7 +6438,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "guard.corridor",
@@ -6437,7 +6464,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "guard.control",
@@ -6461,7 +6489,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "guard.wanderer",
@@ -6486,7 +6515,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "guard.mess",
@@ -6510,7 +6540,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "guard.stairs",
@@ -6535,7 +6566,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "guard.hall",
@@ -6561,7 +6593,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "guard.deck.one",
@@ -6588,7 +6621,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "guard.deck.two",
@@ -6615,7 +6649,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "guard.rail",
@@ -6639,7 +6674,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "guard.cargo",
@@ -6664,7 +6700,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "guard.officer",
@@ -6689,7 +6726,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "wing.guard.office",
@@ -6714,7 +6752,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "wing.guard.vault",
@@ -6738,7 +6777,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "crew.hand",
@@ -6750,7 +6790,8 @@
         "Guard": null,
         "Role": "Hostage",
         "Captor": "guard.mess",
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "crew.engineer",
@@ -6762,7 +6803,8 @@
         "Guard": null,
         "Role": "Hostage",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       },
       {
         "Id": "crew.doctor",
@@ -6774,7 +6816,8 @@
         "Guard": null,
         "Role": "Civilian",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       }
     ],
     "Buttons": [
@@ -6848,6 +6891,7 @@
         "Combination": [],
         "Holds": null,
         "AlarmWire": null,
+        "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
@@ -6872,6 +6916,7 @@
         "Combination": [],
         "Holds": null,
         "AlarmWire": null,
+        "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
@@ -6896,6 +6941,7 @@
         "Combination": [],
         "Holds": null,
         "AlarmWire": null,
+        "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
@@ -6923,6 +6969,7 @@
         "Combination": [],
         "Holds": null,
         "AlarmWire": null,
+        "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
@@ -6947,6 +6994,7 @@
         "Combination": [],
         "Holds": null,
         "AlarmWire": null,
+        "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
@@ -6971,6 +7019,7 @@
         "Combination": [],
         "Holds": null,
         "AlarmWire": null,
+        "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
@@ -7005,6 +7054,7 @@
         "Combination": [],
         "Holds": null,
         "AlarmWire": null,
+        "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
@@ -7029,6 +7079,7 @@
         "Combination": [],
         "Holds": null,
         "AlarmWire": null,
+        "Behind": null,
         "Plant": "Charge",
         "FuseSeconds": 6,
         "Trip": false,
@@ -7096,6 +7147,7 @@
         "Combination": [],
         "Holds": null,
         "AlarmWire": null,
+        "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
@@ -7120,6 +7172,7 @@
         "Combination": [],
         "Holds": "wing.files",
         "AlarmWire": null,
+        "Behind": null,
         "Plant": "Copier",
         "FuseSeconds": 6,
         "Trip": false,
@@ -7144,6 +7197,7 @@
         "Combination": [],
         "Holds": null,
         "AlarmWire": null,
+        "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
@@ -7168,6 +7222,7 @@
         "Combination": [],
         "Holds": null,
         "AlarmWire": null,
+        "Behind": null,
         "Plant": "Tracker",
         "FuseSeconds": 6,
         "Trip": false,
@@ -7196,6 +7251,7 @@
         ],
         "Holds": "wing.ledger",
         "AlarmWire": null,
+        "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
@@ -7510,7 +7566,10 @@
       "Restricted": [],
       "PassengerCover": false,
       "StartHolstered": false,
-      "Ambush": null
+      "Ambush": null,
+      "CoverName": "PASSENGER",
+      "UniformName": "IN UNIFORM",
+      "UniformRestricted": null
     },
     "Passing": null,
     "Siege": null

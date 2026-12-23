@@ -49,6 +49,7 @@ public static class Bays
             : bay == Train.Bay ? Train.Build(out builderProblems)
             : bay == Vienna.Bay ? Vienna.Build(out builderProblems)
             : bay == Safehouse.Bay ? Safehouse.Build(out builderProblems)
+            : bay == Embassy.Bay ? Embassy.Build(out builderProblems)
             : HalcyonRig.Build(time, out builderProblems, guards: GuardsFor(bay, maxGuards));
         if (maxGuards >= 0)
         {

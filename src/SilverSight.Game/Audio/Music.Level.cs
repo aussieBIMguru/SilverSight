@@ -87,6 +87,7 @@ public static partial class Music
         : levelId.StartsWith("train", StringComparison.OrdinalIgnoreCase) ? (TrainCalm, TrainTense)
         : levelId.StartsWith("vienna", StringComparison.OrdinalIgnoreCase) ? (ViennaCalm, ViennaTense)
         : levelId.StartsWith("safehouse", StringComparison.OrdinalIgnoreCase) ? (SafehouseCalm, SafehouseTense)
+        : levelId.StartsWith("embassy", StringComparison.OrdinalIgnoreCase) ? (EmbassyCalm, EmbassyTense)
         : (LevelCalm, LevelTense);
 
     private static short[] RenderLevel(string name, bool tense, int sampleRate)

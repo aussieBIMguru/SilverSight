@@ -37,6 +37,7 @@ public static class GunModels
         "knife" => Knife(),
         "grenade" => Grenade(),
         "kettle" => Kettle(),
+        "camera" => Camera(),
         _ => Wren9(),
     };
 
@@ -82,6 +83,19 @@ public static class GunModels
         kit.Box(Skin, 0.004f, 0.045f, 0.004f, 0.052f, 0.07f, 0.06f);
         kit.Box(Sleeve, 0.03f, -0.05f, 0.2f, 0.08f, 0.08f, 0.36f, pitch: -16f, yaw: -6f);
         return kit.Finish(new Vector3(0f, 0.07f, -0.26f), new Vector3(0.16f, -0.16f, -0.32f), twoHanded: false);
+    }
+
+    /// <summary>A miniature camera held up in the fingers: a flat black body, a lens, a winder and a wrist cord.</summary>
+    private static GunModel Camera()
+    {
+        Kit kit = new();
+        kit.Box(Black, 0f, 0.04f, -0.05f, 0.11f, 0.05f, 0.03f);
+        kit.Box(Steel, 0f, 0.04f, -0.072f, 0.034f, 0.034f, 0.02f);
+        kit.Box(Steel, 0.04f, 0.07f, -0.05f, 0.02f, 0.012f, 0.02f);
+        kit.Box(Steel, -0.035f, 0.068f, -0.05f, 0.03f, 0.008f, 0.012f);
+        kit.Box(Skin, 0.004f, -0.005f, -0.035f, 0.07f, 0.045f, 0.05f);
+        kit.Box(Sleeve, 0.03f, -0.09f, 0.18f, 0.08f, 0.08f, 0.36f, pitch: -22f, yaw: -6f);
+        return kit.Finish(new Vector3(0f, 0.04f, -0.09f), new Vector3(0.15f, -0.15f, -0.42f), twoHanded: false);
     }
 
     /// <summary>A grenade in the open hand: a ribbed body, a neck and a lever.</summary>

@@ -265,7 +265,7 @@ public sealed partial class GameSim
                 ThrowGrenade();
                 break;
             case WeaponSignal.ToolUsed:
-                UseKettle();
+                UseTool();
                 break;
         }
 
@@ -297,6 +297,7 @@ public sealed partial class GameSim
         // Where the mission starts you as one of the crowd, that is a disguise too, with nothing to put on.
         bool passenger = Level.Def.Mission?.PassengerCover == true;
         Guards.WearsUniform = Devices.HasUniform || passenger;
+        NoteUniformPutOn();
 
         // Armour picked up is put on at once.
         while (_armourWorn < Devices.ArmourTaken)

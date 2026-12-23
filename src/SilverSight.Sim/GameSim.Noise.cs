@@ -48,7 +48,15 @@ public sealed partial class GameSim
         if (metres > 0f)
         {
             Vector3 at = Player.Position + Vector3.UnitY * FootNoiseHeight;
-            Guards.OnNoise(at, Player.Room, metres, gunshot: false, NoiseEverySeconds);
+            // In a cover that still holds, with nothing odd about what you are doing, your feet are a
+            // colleague's or a guest's among many: nobody turns to look. (A party where every step of
+            // yours drew the room's security was no cover at all: EMBASSY, on Covert.)
+            bool unremarkable = Guards.Disguised && Guards.Fault is DisguiseFault.None or DisguiseFault.TooClose;
+            if (!unremarkable)
+            {
+                Guards.OnNoise(at, Player.Room, metres, gunshot: false, NoiseEverySeconds);
+            }
+
             Devices.OnNoise(at, Player.Room, metres);
 
             // Feet on a thin roof are heard in the room beneath it, as if they were in it.

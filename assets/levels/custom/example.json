@@ -594,7 +594,8 @@
         },
         "Role": "None",
         "Captor": null,
-        "Follows": true
+        "Follows": true,
+        "Round": []
       }
     ],
     "Buttons": [],
@@ -618,6 +619,7 @@
         "Combination": [],
         "Holds": null,
         "AlarmWire": null,
+        "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
@@ -642,6 +644,7 @@
         "Combination": [],
         "Holds": null,
         "AlarmWire": null,
+        "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
@@ -668,6 +671,7 @@
         "Combination": [],
         "Holds": null,
         "AlarmWire": null,
+        "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,

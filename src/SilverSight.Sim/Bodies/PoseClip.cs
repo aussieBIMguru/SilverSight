@@ -346,9 +346,30 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>The one who gives the hired men their orders: the same overcoat, and a flat cap.</summary>
     public static Outfit HiredHat { get; } = Sentry with { Name = "hired_hat", Hat = "cap_grey", HatCloth = null, Head = "hair_brown" };
 
+    /// <summary>A man at a reception: a dark evening suit over a white shirt front (EMBASSY).</summary>
+    public static Outfit Guest { get; } = new("guest", "face_guard_b", "hair_brown", null, "suit_evening", "cloth_black", "skin", "boot");
+
+    /// <summary>Another guest: the same suit, a darker head.</summary>
+    public static Outfit GuestDark { get; } = Guest with { Name = "guest_dark", Face = "face_guard_a", Head = "hair_dark" };
+
+    /// <summary>A woman at a reception in a long dark red dress, her brown hair pinned up.</summary>
+    public static Outfit EveningDressRed { get; } = EveningDress with
+    {
+        Name = "evening_dress_red", Face = "face_woman_b", Head = "hair_brown", Chest = "dress_red", Cloth = "cloth_red", Hair = "hair_all_brown",
+    };
+
+    /// <summary>A waiter: a white jacket buttoned to the neck over dark trousers.</summary>
+    public static Outfit Waiter { get; } = new("waiter", "face_guard_a", "hair_dark", null, "jacket_white", "cloth_white", "skin", "boot") { Legs = "cloth_black" };
+
+    /// <summary>House security in plain clothes: a grey suit, bare-headed, and not there for the music.</summary>
+    public static Outfit Security { get; } = Traveller with { Name = "security", Face = "face_guard_a", Head = "hair_dark" };
+
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
-        [Guard, Officer, BareHeaded, Crew, CrewWoman, CoatWoman, CoatMan, EveningDress, Sentry, OfficerCoat, Soldier, Commandant, Clerk, Traveller, TravellerWoman, Police, Plainclothes, Hired, HiredHat];
+    [
+        Guard, Officer, BareHeaded, Crew, CrewWoman, CoatWoman, CoatMan, EveningDress, Sentry, OfficerCoat, Soldier, Commandant, Clerk, Traveller, TravellerWoman,
+        Police, Plainclothes, Hired, HiredHat, Guest, GuestDark, EveningDressRed, Waiter, Security,
+    ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>
     public static Outfit Find(string name)

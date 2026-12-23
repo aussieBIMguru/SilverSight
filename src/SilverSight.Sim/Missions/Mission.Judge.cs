@@ -106,6 +106,7 @@ public sealed partial class Mission
                     AvoidRule.Seen => _ruleSeen,
                     AvoidRule.Kill => _ruleKill,
                     AvoidRule.HarmCivilian => _ruleHarm,
+                    AvoidRule.Challenged => _ruleChallenged,
                     AvoidRule.CivilianDeaths => Stats.CiviliansKilled > (_rank < objective.Allowed.Length ? objective.Allowed[_rank] : 0),
                     AvoidRule.GuardDeaths => Stats.Kills - Stats.CiviliansKilled > (_rank < objective.Allowed.Length ? objective.Allowed[_rank] : 0),
 

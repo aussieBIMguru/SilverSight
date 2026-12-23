@@ -74,6 +74,8 @@ public sealed partial class SoundDirector : IDisposable
         _player.LoadLoop(Music.ViennaTense, Music.RenderViennaTense());
         _player.LoadLoop(Music.SafehouseCalm, Music.RenderSafehouseCalm());
         _player.LoadLoop(Music.SafehouseTense, Music.RenderSafehouseTense());
+        _player.LoadLoop(Music.EmbassyCalm, Music.RenderEmbassyCalm());
+        _player.LoadLoop(Music.EmbassyTense, Music.RenderEmbassyTense());
         _player.LoadLoop(Sounds.DataLoop, Sounds.RenderDataLoop());
     }
 
