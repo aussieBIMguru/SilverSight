@@ -170,7 +170,7 @@ public sealed partial class Devices
 
             case TerminalAction.UnlockDoor:
             {
-                int door = entry.Door is Vector2 at ? DoorNear(_level, at) : -1;
+                int door = entry.Door is Vector2 at ? DoorNear(_level, at, def.Position.Y) : -1;
                 if (door >= 0)
                 {
                     _state.DoorLocked[door] = false;

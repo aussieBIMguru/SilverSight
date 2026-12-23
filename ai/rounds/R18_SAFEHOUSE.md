@@ -138,6 +138,50 @@ What they showed, as it stands: flats read as flats (papered walls with a dado, 
 
 `assets/levels/*.json` were regenerated locally to run the suite and are **not** committed: `ExampleLevelTests` fails on this branch until `dev.ps1 levels` is run after the merge.
 
+## First hostile review (24 Dec 2026)
+
+A fresh session that had not built the level reviewed it and found 28 things; verdict "not acceptable as it stands". What was done about each, by a second session in its own worktree (`fix-safehouse-1`):
+
+| # | Finding | What was done |
+|---|---|---|
+| 1 | **Upstairs bars barred the wrong doors.** A device found its door by plan position alone, and the floors stand one above another: the nine bars upstairs barred doors on the ground floor and in the cellar, one of them on the way out | `Devices.DoorNear` takes the device's height and, between doors at one place in plan, picks the one on its own floor. Every device in every built level was checked: only SAFEHOUSE's nine changed. A test checks each bar bars a door of its own room, on its own floor |
+| 2 | **A quarter of each wave wedged at the head of a stair flight,** five men in one spot | Three causes, all found by running it. (a) The turn at the top was 0.6 m deep: landings are now 6.0 deep, the turn 1.2. (b) A route went in by one opening and out by the next in the same wall along a straight line through the end of the banister: the planner now steps into the room between two openings in one wall. (c) A crowd pushed the front man half a metre in a step, through a shut door: the push is now at most 0.1 m a step. A test runs all three waves undefended: all eighteen reach the top floor, and no two stay within 0.2 m of each other |
+| 3 | The gun rack was inside a bed | The ground floor's east flat is now the caretaker's store and a gun room with no bed. A test checks no two solid things in the house overlap |
+| 4, 6 | Lamp fittings hung in window openings and stuck out of stair walls | Window lamps are above and outside the opening; flight lamps are on the flight's ceiling |
+| 5 | Street and yard were a blank plain from any window or the roof | The street and yard are now drawn from any window and from the roof, with what is in them. **They cannot be shot into from a window:** windows on four floors would each need an opening on the same stretch of the street's one edge, and a room's edge takes one opening per stretch. Said in Short, below |
+| 7 | Stairwells were bunkers, all alike | A banister between each flight and its gallery (seen and shot through); a number plate on every landing; a dado in the floor's colour; stucco walls and plaster ceilings; something of the tenants' on each landing |
+| 8 | Seven flats were one flat | Each is a household: the hall and passage; the caretaker's store and gun room; a family (table for five, cot, washing); the caretaker's; a student's (books, desk, mattress); a widow's (piano, portraits, plants); the office's study; a flat shut up under dust sheets |
+| 9 | Bins and buckets in the explosive drum's texture | Plain steel |
+| 10 | Curtains read as posts; the flue as a totem; a chair in front of the stove | Drapes and pelmets; plain iron flue; the chair is gone |
+| 11 | The culvert was a dead-end box | It runs on 10 m to a grating with the canal beyond, water down one side, a kerb, a pipe; the door into it is a real grating you can see through |
+| 12 | Coal was two black boxes | A stepped heap in a coal texture under a chute, with spill, sacks and a shovel |
+| 13 | Street lamps in the carriageway; no kerb; no number; painted windows that missed the real ones | Pavements; lamps at the kerb on arms; number 14 by the door; the house's own front is plain stucco with a stone surround and glass at each real window, lit where someone is up |
+| 14 | Six identical greatcoats arriving as one clump | Four different looks in turn, leaders in a cap; two stand in the street from the start; the rest start strung out in their waiting places |
+| 15, 16 | Holding was standing at one door, and mostly waiting | Waves at 40, 105 and 170 s (were 60, 140, 220); the next wave is brought forward when no more than one attacker is left standing; the siege ends with the last man. Cartridges on three floors and medical boxes on two give reasons to move. **Still true that most of them come at you through one door on the top floor: see Short** |
+| 17 | "Lose none of the floors" unreadable and unfair | The rule is in Hask's note; a warning at 40% ("THEY HOLD THE SECOND FLOOR: DRIVE THEM OUT"); the count waits while you are on that floor; 14 s, was 10 |
+| 18 | The caretaker cost nothing to save | He sits in his chair by his range in a caretaker's flat. **He is still at no real risk: attackers do not go for civilians. Not fixed** |
+| 19 | Bars forced from either side, through walls | Forced only from the side without the bar, by a man who can see the door. The clock that ends the siege stops while any door is barred, so barring everything delays them and cannot run them out of time |
+| 20 | The house could be held from the street or the culvert | The siege's clock stops while you are in the street, the yard, the culvert or the waiting places, and says so |
+| 21 | Attackers appeared in plain view | Each wave waits out of sight: a carriage arch off the street, a passage off the yard, the culvert beyond the house, behind the next roof's chimney stack |
+| 22 | "THEY ARE FALLING BACK" was false | Gone. "THAT WAS THE LAST OF THEM" when all are down; "THEY HAVE NO MORE TO SEND" if the time runs out |
+| 23 | Par time at the floor | 300 s; with the early waves a clean run is well under it |
+| 24 | No ammunition or health | Cartridge boxes in the gun room, the caretaker's and the study; medical boxes in the hall and the widow's kitchen |
+| 25 | A trip charge could go off in your hands | Two seconds to arm |
+| 26 | The way to the cellar unmarked | An arrow board over the hall's stair door, on the ground landing and at the cellar door |
+| 27 | Text: "west side", "the stairs take turns" | Rewritten: "the flat on the left of the stairs as you come up"; "each climbs one floor and stops" |
+| 28 | The hall did not read as one | Tiled floor, letter boxes on the wall, a bench, coat stand, umbrellas, a console table, a pram, a runner |
+
+Also found on the way: **scenery listed under a room with a roof was only drawn when the sky was in view**, so indoors a rug or a picture was not there at all. It is now drawn with its room, in the room's light (`LevelView`). This changes every level that hangs scenery indoors: VIENNA's safe house and EMBASSY gain what was already placed.
+
+Engine files touched by the fixes: `Gear/Devices.cs`, `Devices.Screens.cs`, `LockCheck.cs` (door by height); `Gear/Devices.Plant.cs`, `Devices.Siege.cs` (arming delay, which side a bar is on); `GameSim.Siege.cs`, `Actors/Guards.Siege.cs` (the siege's rules); `World/LevelDef.cs` (`SiegeDef.Warnings`, `Away`); `World/Routes.cs` (the turn between two openings in one wall); `Actors/Guards.Move.cs` (the push limit); `Game/Rendering/LevelView.cs` (indoor scenery).
+### Still short after the review's fixes
+
+- **You cannot shoot into the street or the yard from a window,** nor they at you. They are seen from every window and from the roof; a bullet through the pane goes nowhere.
+- **Most of each wave still reaches you through one doorway** on whatever floor you stand on. The house funnels; nothing was done to give them a second way in to a flat.
+- **The caretaker and the three tenants are at no risk** but from your own charges: attackers do not go for civilians.
+- **Men waiting on the next roof, in the arch, the passage and the culvert appear when their wave is sent.** Walk into one of those places before then and they appear round you.
+- **Not seen:** a bar dropped or forced, a charge going off, a floor's warning, the waves in the yard and cellar arriving. Seen as stills after the fixes: 46, covering every floor, both stairs, each flat, cellar, culvert, roof, street, yard, the street's wave leaving the arch, and the view down from a window and from the roof.
+- **Not played, not heard.** The wave times (40, 105, 170 s, brought forward when one man is left) and every other number are guesses.
 ## Feedback
 
 ## Result

@@ -155,8 +155,9 @@ public sealed class SafehouseTests(ITestOutputHelper output)
         Assert.True(sim.State.DoorBarred[door], "The bar gave way at once.");
         Assert.True(sim.State.BarForced[door] > 1f, "Nobody has put a shoulder to the door.");
         Assert.True(sim.State.DoorOpen[door] < 0.01f);
-        int street = level.RoomIndex(Safehouse.Street);
-        Assert.All(sim.Guards.All.Where(guard => guard.Wave == SiegeDef.FirstWave), guard => Assert.Equal(street, sim.Figures.States[guard.Figure].Room));
+        string[] outside = [Safehouse.Street, Safehouse.StreetArch];
+        Assert.All(sim.Guards.All.Where(guard => guard.Wave == SiegeDef.FirstWave), guard =>
+            Assert.Contains(level.Rooms[sim.Figures.States[guard.Figure].Room].Def.Id.Split('|')[0], outside.Concat(level.Def.Rooms.Where(room => room.Id.StartsWith("door.", StringComparison.Ordinal) && room.Id.Contains(Safehouse.Street, StringComparison.Ordinal)).Select(room => room.Id))));
 
         // And then it does not.
         for (int i = 0; i < 60 * 30 && sim.State.DoorBarred[door]; i++)
@@ -208,7 +209,7 @@ public sealed class SafehouseTests(ITestOutputHelper output)
         Assert.NotEqual(DeviceState.Broken, sim.Devices.Status[index].State);
 
         // One of them comes up the stair and onto the landing.
-        GuardState man = Put(sim, 0, new Vector3(1.8f, y, 6f), Safehouse.Landing(1, true));
+        GuardState man = Put(sim, 0, new Vector3(0.9f, y, 5.6f), Safehouse.Landing(1, true));
         Run(sim, 0.2f);
         Assert.NotEqual(DeviceState.Broken, sim.Devices.Status[index].State);
         sim.Figures.Place(man.Figure, new Vector3(spot.Position.X - 1.2f, y, spot.Position.Z - 0.6f), 0f, level.RoomIndex(Safehouse.Landing(1, true)));
@@ -240,7 +241,9 @@ public sealed class SafehouseTests(ITestOutputHelper output)
         GameSim sim = At(level, new Vector3(7.8f, Safehouse.FloorY(Safehouse.Top), 3f), 0f);
         int Present() => sim.Guards.All.Count(guard => !sim.Figures.States[guard.Figure].Absent);
         Assert.Equal(Safehouse.StreetMen + Safehouse.YardMen + Safehouse.CellarMen + Safehouse.RoofMen, sim.Guards.All.Count);
-        Assert.Equal(0, Present());
+
+        // Two of them are in the street from the start, as the briefing says; the rest are nowhere to be seen.
+        Assert.Equal(Safehouse.StreetWatchers, Present());
         Assert.InRange(sim.NextWaveIn, Safehouse.FirstWaveSeconds - 1f, Safehouse.FirstWaveSeconds);
 
         Run(sim, Safehouse.FirstWaveSeconds - 1f);
@@ -267,25 +270,52 @@ public sealed class SafehouseTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void LeftAlone_TheyClimbTheHouse_AndFindYouOnTheTopFloor()
+    public void LeftAlone_EveryManOfEveryWave_ClimbsTheHouseToTheTopFloor_AndNoTwoStandInOneSpot()
     {
+        // Fails without the deeper stair heads: with 0.6 m to turn in at the top of a flight a quarter
+        // of each wave stood on the last step for good, five of them in one another (first review).
         Level level = Build();
         GameSim sim = Bays.NewSimAt(level, Safehouse.Bay, Difficulty.Agent, new Vector3(7.8f, Safehouse.FloorY(Safehouse.Top), 3f), 0f);
-        float highest = 0f;
-        bool hunted = false;
-        for (int i = 0; i < 60 * (Safehouse.FirstWaveSeconds + 60f) && !sim.PlayerDead && !hunted; i++)
+        float top = Safehouse.FloorY(Safehouse.Top) - 0.1f;
+        GuardState[] men = [.. sim.Guards.All];
+        float[] arrived = [.. men.Select(_ => -1f)];
+        int together = 0, longestTogether = 0;
+        const float Allowed = 150f;
+        for (int i = 0; i < 60 * (Safehouse.FirstWaveSeconds + Safehouse.WaveGapSeconds * 2f + Allowed) && arrived.Any(at => at < 0f); i++)
         {
+            // Nothing stops them and nothing stops you being shot: you are kept alive to be found.
+            sim.Vitals.Heal(100f);
             sim.Step(PlayerCommand.Idle, Step);
-            foreach (GuardState guard in sim.Guards.All)
+            for (int m = 0; m < men.Length; m++)
             {
-                highest = MathF.Max(highest, sim.Figures.States[guard.Figure].Absent ? 0f : sim.Figures.States[guard.Figure].Position.Y);
-                hunted |= guard.HasSpotted;
+                FigureState body = sim.Figures.States[men[m].Figure];
+                if (arrived[m] < 0f && !body.Absent && body.Position.Y >= top && men[m].Mind != GuardMind.Reserve)
+                {
+                    arrived[m] = sim.SiegeSeconds;
+                }
+            }
+
+            // Two men may squeeze past each other in a doorway. Standing in one another is something else:
+            // it is counted by how long any two stay within a hand of each other.
+            if (i % 30 == 0 && sim.SiegeWavesOut > 0)
+            {
+                together = sim.Guards.ClosestPair(SiegeDef.FirstWave) < 0.2f ? together + 1 : 0;
+                longestTogether = Math.Max(longestTogether, together);
             }
         }
 
-        output.WriteLine($"Highest an attacker got: {highest:0.0} m; found you: {hunted}; at {sim.SiegeSeconds:0} s.");
-        Assert.True(highest >= Safehouse.FloorY(Safehouse.Top) - 0.1f, $"They only got as high as {highest:0.0} m.");
-        Assert.True(hunted || sim.PlayerDead);
+        for (int m = 0; m < men.Length; m++)
+        {
+            FigureState body = sim.Figures.States[men[m].Figure];
+            int wave = men[m].Wave - SiegeDef.FirstWave;
+            float sent = Safehouse.FirstWaveSeconds + wave * Safehouse.WaveGapSeconds;
+            output.WriteLine($"{men[m].Id}: top floor at {arrived[m]:0} s (sent at about {sent:0}).");
+            Assert.True(arrived[m] >= 0f, $"'{men[m].Id}' never reached the top floor: {men[m].Mind} at {body.Position} in {level.Rooms[body.Room].Def.Id}.");
+            Assert.True(arrived[m] <= sent + Allowed, $"'{men[m].Id}' took {arrived[m] - sent:0} s to climb.");
+        }
+
+        output.WriteLine($"The longest any two stayed within 0.2 m of each other: {longestTogether * 0.5f:0.0} s.");
+        Assert.True(longestTogether <= 6, $"Two of them stood in one another for {longestTogether * 0.5f:0.0} s.");
     }
 
     [Theory]
@@ -297,7 +327,9 @@ public sealed class SafehouseTests(ITestOutputHelper output)
         Level level = Build();
         GameSim sim = At(level, new Vector3(7.8f, Safehouse.FloorY(Safehouse.Top), 3f), 0f, difficulty);
         Put(sim, 0, new Vector3(8f, Safehouse.FloorY(2), 9f), Safehouse.Room(2, "a.back"));
-        Run(sim, GameSim.FloorLostSeconds - 1f);
+        Run(sim, GameSim.FloorLostSeconds * GameSim.FloorWarnShare + 0.5f);
+        Assert.Contains("THEY HOLD THE SECOND FLOOR: DRIVE THEM OUT", sim.Messages);
+        Run(sim, GameSim.FloorLostSeconds * (1f - GameSim.FloorWarnShare) - 1.5f);
         Assert.Equal(0, sim.FloorsLost);
         Run(sim, 2f);
         Assert.Equal(1, sim.FloorsLost);
@@ -309,23 +341,217 @@ public sealed class SafehouseTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void TheWayOut_IsNoWayOut_UntilThePapersAreBurntAndTheLastWaveHasCome()
+    public void AFloorIsNotLost_WhileYouAreOnItFightingForIt()
+    {
+        // Fails without the rule: stood at the stove, the third floor was lost because men shot at
+        // you from its back room's doorway for ten seconds (first review).
+        Level level = Build();
+        GameSim sim = At(level, new Vector3(7.8f, Safehouse.FloorY(Safehouse.Top), 3f), 0f, "covert");
+        Put(sim, 0, new Vector3(8f, Safehouse.FloorY(Safehouse.Top), 9f), Safehouse.Room(Safehouse.Top, "a.back"));
+        Run(sim, GameSim.FloorLostSeconds * 3f);
+        Assert.Equal(0, sim.FloorsLost);
+        Assert.NotEqual(ObjectiveState.Failed, sim.Mission.StateOf("floors"));
+    }
+
+    [Fact]
+    public void TheHouseCannotBeHeldFromTheCulvertOrTheStreet_TheClockWaitsForYouToComeBackIn()
+    {
+        // Fails without the rule: stood in the culvert from the first second, the hold was done when
+        // the clock ran out and the mission ended there (first review).
+        Level level = Build();
+        foreach ((Vector3 where, string room) in new[]
+        {
+            (new Vector3(Safehouse.Width + 1.5f, Safehouse.FloorY(Safehouse.Cellar), 5.2f), Safehouse.Culvert),
+            (new Vector3(2f, 0f, -4f), Safehouse.Street),
+        })
+        {
+            GameSim sim = At(level, where, 0f);
+            Assert.Equal(room, level.Rooms[sim.Player.Room].Def.Id);
+            sim.Devices.Status[IndexOf(level, Safehouse.Stove)].Opened = true;
+            Run(sim, Safehouse.FirstWaveSeconds + Safehouse.WaveGapSeconds * 2f + Safehouse.OverSeconds + 30f);
+            Assert.True(sim.AwayFromThePlace);
+            Assert.Contains("THE HOUSE IS NOT HELD FROM OUT HERE", sim.Messages);
+            Assert.Equal(0, sim.SiegeWavesOut);
+            Assert.False(sim.SiegeOver);
+            Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
+            Assert.NotEqual(ObjectiveState.Done, sim.Mission.StateOf("hold"));
+        }
+    }
+
+    [Fact]
+    public void WhenAWaveIsAllButDown_TheNextDoesNotWaitForTheClock_AndTheSiegeEndsWithTheLastMan()
     {
         Level level = Build();
-        GameSim sim = At(level, new Vector3(Safehouse.Width + 1.5f, Safehouse.FloorY(Safehouse.Cellar), 6f), 0f);
-        Assert.Equal(Safehouse.Culvert, level.Rooms[sim.Player.Room].Def.Id);
-        Run(sim, 1f);
-        Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
-        Assert.NotEqual(ObjectiveState.Done, sim.Mission.StateOf("out"));
+        GameSim sim = At(level, new Vector3(7.8f, Safehouse.FloorY(Safehouse.Top), 3f), 0f);
+        Run(sim, Safehouse.FirstWaveSeconds + 1f);
+        Assert.Equal(1, sim.SiegeWavesOut);
+        Assert.Contains("MEN IN THE STREET: THEY ARE COMING FOR THE FRONT DOOR", sim.Messages);
 
-        // The papers burnt (said so here, not walked to), and still it waits for the siege.
-        sim.Devices.Status[IndexOf(level, Safehouse.Stove)].Opened = true;
-        Run(sim, Safehouse.FirstWaveSeconds + Safehouse.WaveGapSeconds * 2f + 5f);
-        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("burn"));
-        Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
-        Run(sim, Safehouse.OverSeconds);
+        void Drop(int wave)
+        {
+            foreach (GuardState guard in sim.Guards.All.Where(guard => guard.Wave == SiegeDef.FirstWave + wave))
+            {
+                sim.Figures.Hurt(guard.Figure, 1000f, sim.Seconds, sim.Events);
+            }
+        }
+
+        // All of the first wave down. The second was due a minute later: it comes in under twenty seconds.
+        Drop(0);
+        Run(sim, GameSim.EarlyAfterSeconds + GameSim.WaveWarningSeconds + 2f);
+        Assert.Equal(2, sim.SiegeWavesOut);
+        Assert.True(sim.SiegeSeconds < Safehouse.FirstWaveSeconds + Safehouse.WaveGapSeconds - 20f, $"The second wave waited until {sim.SiegeSeconds:0} s.");
+        Assert.Contains("MORE OF THEM: THE YARD AND THE CELLAR", sim.Messages);
+        Drop(1);
+        Run(sim, GameSim.EarlyAfterSeconds + GameSim.WaveWarningSeconds + 2f);
+        Assert.Equal(3, sim.SiegeWavesOut);
+        Assert.Contains("BOOTS ON THE NEXT ROOF", sim.Messages);
+        Assert.False(sim.SiegeOver);
+        Drop(2);
+        Run(sim, 2f);
         Assert.True(sim.SiegeOver);
-        Assert.Equal(MissionOutcome.Complete, sim.Mission.Outcome);
+        Assert.Contains("THAT WAS THE LAST OF THEM", sim.Messages);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("hold"));
+        Assert.True(sim.SiegeSeconds < level.Def.Mission!.TargetSeconds - 100f);
+    }
+
+    [Fact]
+    public void EveryBar_BarsTheDoorBesideIt_OnItsOwnFloor_AndIsForcedOnlyFromTheOtherSide()
+    {
+        // Fails without height in the door lookup: the nine bars upstairs barred doors on the ground
+        // floor and in the cellar, one of them on the only way out (first review).
+        Level level = Build();
+        GameSim sim = At(level, new Vector3(7.8f, Safehouse.FloorY(Safehouse.Top), 3f), 0f);
+        DeviceDef[] bars = [.. level.Def.Devices.Where(device => device.Kind == DeviceKind.DoorBar)];
+        Assert.Equal(11, bars.Length);
+        HashSet<int> doors = [];
+        foreach (DeviceDef bar in bars)
+        {
+            int door = sim.Devices.Status[IndexOf(level, bar.Id)].Door;
+            Assert.True(door >= 0, $"'{bar.Id}' has no door.");
+            Assert.True(doors.Add(door), $"'{bar.Id}' shares its door with another bar.");
+            Portal portal = level.Portals[level.Doors[door]];
+            int room = level.RoomIndex(bar.Room);
+            Assert.True(TouchesOrIsBeside(level, portal, room), $"'{bar.Id}' in {bar.Room} bars a door between {level.Rooms[portal.RoomA].Def.Id} and {level.Rooms[portal.RoomB].Def.Id}.");
+            Assert.Equal(level.Rooms[room].Def.FloorY, portal.Def.SillY, 2);
+        }
+
+        // The second floor's west landing door, barred from inside the flat. A man in the flat with
+        // you is on the bar's side: he forces nothing. A man on the landing does.
+        DeviceDef west = Device(level, Safehouse.Bar("west", 2));
+        int barred = sim.Devices.Status[IndexOf(level, west.Id)].Door;
+        sim.State.DoorBarred[barred] = true;
+        float y = Safehouse.FloorY(2);
+        GuardState man = Put(sim, 0, new Vector3(4.9f, y, 3f), Safehouse.Room(2, "a.front"));
+        Run(sim, 3f);
+        Assert.Equal(0f, sim.State.BarForced[barred]);
+        sim.Figures.Place(man.Figure, new Vector3(2.8f, y, 3f), 0f, level.RoomIndex(Safehouse.Landing(2, true)));
+        Run(sim, 3f);
+        Assert.InRange(sim.State.BarForced[barred], 2.5f, 3.1f);
+
+        // And the doors of the floors above and below are as they were.
+        Assert.Equal(1, sim.State.DoorBarred.Count(barredNow => barredNow));
+    }
+
+    /// <summary>Whether a room is one of a door's two, or is joined to one of them by a single opening.</summary>
+    private static bool TouchesOrIsBeside(Level level, Portal door, int room)
+    {
+        if (door.RoomA == room || door.RoomB == room)
+        {
+            return true;
+        }
+
+        foreach (int side in (int[])[door.RoomA, door.RoomB])
+        {
+            foreach (int index in level.Rooms[side].Portals)
+            {
+                if (level.Portals[index].Other(side) == room)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    [Fact]
+    public void InEveryLevel_AThingThatNamesADoor_GetsADoorBesideIt_AndOnlyTheHousesOfSeveralFloorsChangedWhichOne()
+    {
+        (string Name, LevelDef Def)[] levels =
+        [
+            ("old rig", HalcyonRig.Build(RigTime.Night, out _)), ("platform", PlatformRig.Build()), ("barracks", Barracks.Build()), ("train", Train.Build()),
+            ("vienna", Vienna.Build()), ("safehouse", Safehouse.Build()), ("embassy", Embassy.Build()),
+        ];
+        foreach ((string name, LevelDef def) in levels)
+        {
+            Level level = Level.Build(def);
+            int changed = 0;
+            foreach (DeviceDef device in def.Devices.Where(device => device.Door is not null))
+            {
+                Vector2 at = device.Door!.Value;
+                int door = Devices.DoorNear(level, at, device.Position.Y);
+                Assert.True(door >= 0, $"{name}: '{device.Id}' names a door that is not there.");
+                Portal portal = level.Portals[level.Doors[door]];
+                int room = level.RoomIndex(device.Room);
+                Assert.True(TouchesOrIsBeside(level, portal, room),
+                    $"{name}: '{device.Id}' in {device.Room} gets the door between {level.Rooms[portal.RoomA].Def.Id} and {level.Rooms[portal.RoomB].Def.Id}.");
+                if (door != Devices.DoorNear(level, at))
+                {
+                    changed++;
+                    output.WriteLine($"{name}: '{device.Id}' now gets a different door than plan alone gave it.");
+                }
+            }
+
+            // Only SAFEHOUSE had things naming doors that stand one above another.
+            output.WriteLine($"{name}: {def.Devices.Count(device => device.Door is not null)} things name a door; {changed} changed.");
+            Assert.True(name == "safehouse" ? changed == 9 : changed == 0, $"{name}: {changed} things changed their door.");
+        }
+    }
+
+    [Fact]
+    public void ATripCharge_TakesTwoSecondsToArm_SoItDoesNotGoOffInYourHands()
+    {
+        Level level = Build();
+        DeviceDef spot = Device(level, Safehouse.ChargeSpot(1, west: true));
+        float y = Safehouse.FloorY(1);
+        GameSim sim = At(level, new Vector3(spot.Position.X - 0.9f, y, spot.Position.Z), 0f);
+        Put(sim, 0, new Vector3(spot.Position.X - 1.4f, y, spot.Position.Z - 0.9f), Safehouse.Landing(1, true));
+        Face(sim, spot.Position);
+        Run(sim, Devices.PlantSeconds + 0.3f, CommandButtons.Use);
+        int index = IndexOf(level, spot.Id);
+        Assert.True(sim.Devices.Status[index].Planted);
+        Run(sim, Devices.TripArmSeconds - 0.6f);
+        Assert.NotEqual(DeviceState.Broken, sim.Devices.Status[index].State);
+        Run(sim, 1f);
+        Assert.Equal(DeviceState.Broken, sim.Devices.Status[index].State);
+    }
+
+    [Fact]
+    public void EachWaveWaitsWhereYouCannotSeeIt_AndTheGunRackIsNotInABed()
+    {
+        Level level = Build();
+        string[] waiting = [Safehouse.StreetArch, Safehouse.YardPassage, Safehouse.CulvertTunnel, Safehouse.NextRoof];
+        FigureDef[] hidden = [.. level.Def.Figures.Where(figure => figure.Guard is { Hidden: true })];
+        Assert.Equal(Safehouse.StreetMen + Safehouse.YardMen + Safehouse.CellarMen + Safehouse.RoofMen - Safehouse.StreetWatchers, hidden.Length);
+        Assert.All(hidden, figure => Assert.Contains(figure.Room, waiting));
+
+        // Nothing but the floor under the two guns, and nothing standing in anything else, anywhere in the house.
+        PropDef[] solid = [.. level.Def.Props.Where(prop => !prop.Scenery && prop.Max.Y - prop.Min.Y > 0.05f)];
+        foreach (ItemDef gun in level.Def.Items.Where(item => item.Kind == ItemKind.Weapon))
+        {
+            Assert.DoesNotContain(solid, prop => prop.Room == gun.Room && gun.Position.X > prop.Min.X && gun.Position.X < prop.Max.X && gun.Position.Z > prop.Min.Z && gun.Position.Z < prop.Max.Z);
+        }
+
+        for (int i = 0; i < solid.Length; i++)
+        {
+            for (int j = i + 1; j < solid.Length; j++)
+            {
+                PropDef a = solid[i], c = solid[j];
+                bool overlap = a.Room == c.Room && a.YawDegrees == 0f && c.YawDegrees == 0f
+                    && a.Min.X < c.Max.X - 0.02f && c.Min.X < a.Max.X - 0.02f && a.Min.Y < c.Max.Y - 0.02f && c.Min.Y < a.Max.Y - 0.02f && a.Min.Z < c.Max.Z - 0.02f && c.Min.Z < a.Max.Z - 0.02f;
+                Assert.False(overlap, $"'{a.Id}' and '{c.Id}' stand in one another.");
+            }
+        }
     }
 
     [Fact]

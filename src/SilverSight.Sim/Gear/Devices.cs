@@ -89,7 +89,7 @@ public sealed partial class Devices
             {
                 Yaw = def.YawDegrees * MathF.PI / 180f,
                 Room = level.RoomIndex(def.Room),
-                Door = def.Door is Vector2 at ? DoorNear(level, at) : -1,
+                Door = def.Door is Vector2 at ? DoorNear(level, at, def.Position.Y) : -1,
             };
         }
     }
@@ -101,17 +101,36 @@ public sealed partial class Devices
     public UsePrompt Prompt { get; private set; } = UsePrompt.None;
 
     /// <summary>The door nearest a plan point, within a metre; −1 if none.</summary>
-    public static int DoorNear(Level level, Vector2 at)
+    public static int DoorNear(Level level, Vector2 at) => DoorNear(level, at, float.NaN);
+
+    /// <summary>How far above its own floor a thing on a wall is taken to be, in metres, when its height picks between doors.</summary>
+    public const float WallThingHeight = 1.2f;
+
+    /// <summary>How nearly two doors must share a place in plan for height to choose between them, in metres.</summary>
+    public const float SamePlanMetres = 0.05f;
+
+    /// <summary>
+    /// The door nearest a plan point, within a metre, for something at a height: where doors stand one
+    /// above another on the floors of a house, the one on the thing's own floor. Plan alone took the
+    /// first it came to, so every bar upstairs in SAFEHOUSE barred a door on the ground floor or in the
+    /// cellar (first hostile review, 24 Dec 2026). −1 if there is none.
+    /// </summary>
+    /// <param name="height">How high the thing asking is, in the world; not-a-number to go by plan alone.</param>
+    public static int DoorNear(Level level, Vector2 at, float height)
     {
         int nearest = -1;
-        float best = 1f;
+        float best = 1f, bestApart = float.MaxValue;
         for (int door = 0; door < level.Doors.Count; door++)
         {
             Portal portal = level.Portals[level.Doors[door]];
             float distance = Vector2.Distance((portal.A + portal.B) / 2f, at);
-            if (distance < best)
+            float apart = float.IsNaN(height) ? 0f : MathF.Abs(portal.Def.SillY + WallThingHeight - height);
+            bool nearer = distance < best - SamePlanMetres;
+            bool sameAndCloserInHeight = distance < 1f && MathF.Abs(distance - best) <= SamePlanMetres && apart < bestApart;
+            if (nearer || sameAndCloserInHeight)
             {
-                best = distance;
+                best = MathF.Min(best, distance);
+                bestApart = apart;
                 nearest = door;
             }
         }
