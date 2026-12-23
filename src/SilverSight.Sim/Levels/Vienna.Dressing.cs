@@ -203,7 +203,7 @@ public static partial class Vienna
             if (yard.At(x, 2.4f) is { Length: > 0 } bank)
             {
                 b.Lamp($"farbank.lamp.{x:0}", bank, new Vector3(x, 3.4f, 2.4f), new Vector3(1.6f, 1.2f, 0.7f), 8f);
-                b.Scenery($"farbank.post.{x:0}", bank, new Vector3(x - 0.06f, 0f, 2.34f), new Vector3(x + 0.06f, 3.3f, 2.46f), "hull_rust");
+                b.Scenery($"farbank.post.{x:0}", bank, new Vector3(x - 0.06f, 0f, 2.34f), new Vector3(x + 0.06f, 2.9f, 2.46f), "hull_rust");
             }
         }
 

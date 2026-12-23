@@ -121,13 +121,13 @@ public static partial class Barracks
             [
                 "The garrison holds a file on arms moving through the district, in the commandant's own safe. Bring it out unopened, to my hand only.",
                 "The wire is cut at the south-west corner. A uniform will take you across the camp. The man in the wash house is your size: first hut east of the motor pool, door on the far side.",
-                "His safe is wired. Find the box and cut it, or open it and run. Leave by the gate or the wire.",
+                "His safe is wired. Find the box and cut it, or open it and run. The side door of his headquarters is kept locked; its key hangs in the wash house. Leave by the gate or the wire.",
             ],
             Notes =
             [
-                new DossierNote("hask", "In their coat you are one of them. Gun away. Don't crouch, don't stand close. Keep off the officers and the upper floor. If one stares, walk on. H."),
+                new DossierNote("hask", "In their coat you are one of them. Gun away. Don't crouch, don't stand close. Keep off the officers. Upstairs is theirs alone: go up when no one is looking. If one stares, walk on. H."),
                 new DossierNote("marsh", "The uniform should fit. I guessed your measurements. I'm rarely wrong and never sorry."),
-                new DossierNote("quill", "Spare magazines by the wire. A rifle and grenades under the second lorry, for the way out. In the coat, an empty hand drops a man who trusts it. Quietly."),
+                new DossierNote("quill", "Spare magazines by the wire. A rifle and grenades between the lorries in the motor pool, for the way out. In the coat, an empty hand drops a man who trusts it. Quietly."),
             ],
             Loadout = [new LoadoutItem("halden_s"), new LoadoutItem("knife")],
             Restricted = ["hq.strong", "hq.landing", "hq.upper", "hq.office", "hq.bedroom", "radio", "generator"],

@@ -354,7 +354,8 @@ public static partial class Vienna
             }
 
             b.Lamp($"street.lamp.{i + 1}", room, new Vector3(x, 3.6f, z), GasLamp, 13f);
-            b.Scenery($"street.post.{i + 1}", room, new Vector3(x - 0.06f, 0f, z - 0.06f), new Vector3(x + 0.06f, 3.5f, z + 0.06f), "hull_rust");
+            // The post stops half a metre under the lamp: up to it, it shadowed its own foot (BARRACKS' review).
+            b.Scenery($"street.post.{i + 1}", room, new Vector3(x - 0.06f, 0f, z - 0.06f), new Vector3(x + 0.06f, 3.1f, z + 0.06f), "hull_rust");
         }
 
         // Somewhere to hide every twenty metres or so, off the lit line: (id, x, z, width, depth, height, texture, yaw).

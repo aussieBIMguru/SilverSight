@@ -68,7 +68,8 @@ public sealed class RoutePlanner
     /// <summary>How far clear of a portal's jambs a crossing point stays, beyond the walker's radius.</summary>
     public const float JambMargin = 0.08f;
 
-    private const int MaxBlockers = 16;
+    // Thirty-two came with BARRACKS' dressed huts: two tiers of bunks down both walls is two dozen boxes in one room.
+    private const int MaxBlockers = 48;
     private const int MaxNodes = 2 + MaxBlockers * 4;
 
     private readonly Level _level;
