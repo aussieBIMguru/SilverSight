@@ -285,4 +285,19 @@ public sealed class PlaytestFeedbackTests : IDisposable
         Assert.NotEmpty(why);
         Assert.False(WavFile.TryRead(Path.Combine(_folder, "missing.wav"), out _, out _, out _));
     }
+    [Fact]
+    public void EveryLineThatCanBeSaid_HasItsClipInTheRepository_AndTheClipCanBeHeard()
+    {
+        string folder = Path.Combine(RepoPaths.Root, "assets", "voices");
+
+        Assert.All(Voices.AllLines(), line =>
+        {
+            string file = Path.Combine(folder, Voices.Name(line.Voice, line.Text) + ".wav");
+            Assert.True(File.Exists(file), $"No clip for '{line.Text}' in voice {line.Voice}. Make it: tools/voicegen/README.md");
+            Assert.True(WavFile.TryRead(file, out short[] samples, out int rate, out string why), why);
+            Assert.Equal(Voices.ClipRate, rate);
+            Assert.InRange(samples.Length / (float)rate, 0.15f, 8f);
+            Assert.Contains(samples, sample => Math.Abs((int)sample) > 12000);
+        });
+    }
 }
