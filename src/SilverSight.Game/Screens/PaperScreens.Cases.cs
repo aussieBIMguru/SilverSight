@@ -17,8 +17,10 @@ public static partial class PaperScreens
     /// Case select: the desk from above. Folder tabs down the left, the picked folder large on the right,
     /// the clearance stamped in its corner. A sealed case shows its number only.
     /// </summary>
-    private static void DrawCases(HudCanvas canvas, ScreenFlow flow)
+    private static void DrawCases(HudCanvas canvas, ScreenFlow flow, Texture2D? scene)
     {
+        // A case just closed: its stamp lands, and a beat later the next one's seal breaks.
+        int justClosed = flow.JustClosed is string closedId && flow.Clock < ClosingSeconds ? IndexOfCase(flow.Desk, closedId) : -1;
         Paper.Desk(canvas);
         int left = Left(canvas);
         IReadOnlyList<CaseEntry> desk = flow.Desk;
@@ -29,6 +31,12 @@ public static partial class PaperScreens
             CaseState state = Cases.StateOf(entry, flow.Clearance, flow.File);
             bool picked = i == flow.Picked;
             int y = 12 + (i - first) * 14, width = picked ? 114 : 104;
+            bool breaking = justClosed >= 0 && i == justClosed + 1 && state != CaseState.Sealed;
+            if (breaking && flow.Clock < 0.55f)
+            {
+                // Still sealed for the first half second.
+                state = CaseState.Sealed;
+            }
             canvas.Rect(left + 5, y + 2, width, 12, Color.Black * 0.35f);
             canvas.Rect(left + 4, y, width, 12, picked ? Paper.ManilaLit : state == CaseState.Sealed ? Paper.ManilaDark : Paper.Manila);
             canvas.Rect(left + 4, y, width, 1, Color.White * 0.2f);
@@ -43,6 +51,17 @@ public static partial class PaperScreens
                 Paper.Type(canvas, title, left + 26, y + 3, picked ? Paper.Ink : Paper.Faded);
             }
 
+            if (breaking && flow.Clock >= 0.55f)
+            {
+                // The seal's pieces fly off the tab.
+                float out1 = (flow.Clock - 0.55f) / (ClosingSeconds - 0.55f);
+                for (int piece = 0; piece < 6; piece++)
+                {
+                    float angle = piece * 1.05f + 0.3f;
+                    canvas.Rect(left + 60 + (int)(MathF.Cos(angle) * out1 * 34f), y + 5 + (int)(MathF.Sin(angle) * out1 * 20f + out1 * out1 * 14f), 3, 3, new Color(138, 30, 26) * (1f - out1));
+                }
+            }
+
             // A small red corner on a closed case: its stamp, seen from the edge.
             if (state == CaseState.Closed)
             {
@@ -52,17 +71,46 @@ public static partial class PaperScreens
 
         if (desk.Count > 0)
         {
-            DrawBigFolder(canvas, flow, desk[flow.Picked], new Rectangle(left + 126, 20, ReadWidth - 134, 186));
+            DrawBigFolder(canvas, flow, desk[flow.Picked], new Rectangle(left + 126, 20, ReadWidth - 134, 186), scene, justClosed == flow.Picked);
         }
 
         Paper.Note(canvas, flow.Note, 216);
         Paper.Keys(canvas, "Enter: open   Tab: straight in   Esc: clearance");
     }
 
+    private static int IndexOfCase(IReadOnlyList<CaseEntry> desk, string id)
+    {
+        for (int i = 0; i < desk.Count; i++)
+        {
+            if (desk[i].Id == id)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>
+    /// The site's photograph, where there is one: for the stand-in case, the view behind the menus, which is
+    /// the rig itself, washed towards grey as a print would be. Returns false if there is none to show.
+    /// </summary>
+    private static bool SitePhoto(HudCanvas canvas, CaseEntry entry, Texture2D? scene, Rectangle picture)
+    {
+        if (scene is null || entry.Source != CaseSource.StandIn)
+        {
+            return false;
+        }
+
+        canvas.Photo(scene, picture, new Color(176, 180, 186));
+        canvas.Rect(picture.X, picture.Y, picture.Width, picture.Height, new Color(120, 124, 130) * 0.38f);
+        return true;
+    }
+
     private static string NumberOf(CaseEntry entry) => entry.Number > 0 ? $"{entry.Number:00}" : entry.Source == CaseSource.StandIn ? "--" : "++";
 
     /// <summary>The picked folder: closed with its stamp and best time, open with its photograph, or sealed with a number only.</summary>
-    private static void DrawBigFolder(HudCanvas canvas, ScreenFlow flow, CaseEntry entry, Rectangle at)
+    private static void DrawBigFolder(HudCanvas canvas, ScreenFlow flow, CaseEntry entry, Rectangle at, Texture2D? scene, bool stamping)
     {
         CaseState state = Cases.StateOf(entry, flow.Clearance, flow.File);
         Paper.Folder(canvas, at, 10, 62, lit: true);
@@ -99,7 +147,12 @@ public static partial class PaperScreens
         float best = flow.File.BestSeconds(entry.Id, flow.Clearance);
         if (state == CaseState.Closed)
         {
-            Paper.Stamp(canvas, "CLOSED", new Vector2(at.Center.X, at.Y + 112), -0.16f, Paper.StampRed, scale: 3);
+            // Just closed: the stamp isn't there for a moment, then lands a size too big and settles.
+            if (!stamping || flow.Clock >= 0.15f)
+            {
+                Paper.Stamp(canvas, "CLOSED", new Vector2(at.Center.X, at.Y + 112), -0.16f, Paper.StampRed, scale: stamping && flow.Clock < 0.22f ? 4 : 3);
+            }
+
             Paper.Type(canvas, best > 0f ? $"Best time {MissionReport.Clock(best)}" : "Closed at a higher clearance", x, at.Bottom - 22, Paper.Ink);
             return;
         }
@@ -107,7 +160,11 @@ public static partial class PaperScreens
         // Open: a photograph on a clip, and what stands in the way of playing it, if anything.
         Rectangle photo = Paper.PhotoFrame(canvas, new Rectangle(x, at.Y + 78, 92, 62));
         Paper.Clip(canvas, photo.X + 12, photo.Y - 2);
-        Paper.Pencil(canvas, "no photo yet", photo.X + 6, photo.Center.Y - 3, new Color(150, 154, 160));
+        if (!SitePhoto(canvas, entry, scene, photo))
+        {
+            Paper.Pencil(canvas, "no photo yet", photo.X + 6, photo.Center.Y - 3, new Color(150, 154, 160));
+        }
+
         Paper.Type(canvas, "OPEN", x + 104, at.Y + 84, Paper.Ink, 2);
         if (!entry.Built)
         {
@@ -131,7 +188,6 @@ public static partial class PaperScreens
     /// </summary>
     private static void DrawDossier(HudCanvas canvas, ScreenFlow flow, Texture2D? scene)
     {
-        _ = scene;
         Paper.Desk(canvas);
         CaseEntry entry = flow.Case!;
         MissionDef? mission = flow.Mission;
@@ -168,14 +224,28 @@ public static partial class PaperScreens
                 }
 
                 int onLeft = rows;
-                Paper.Block(canvas, order, lx, top + 16, onLeft);
+                int orderEnds = Paper.Block(canvas, order, lx, top + 16, onLeft);
                 Rectangle photo = Paper.PhotoFrame(canvas, new Rectangle(rx + 6, top + 4, pageWidth - 30, 58));
+                if (!SitePhoto(canvas, entry, scene, photo))
+                {
+                    Paper.Pencil(canvas, "site photo to come", photo.X + 6, photo.Center.Y - 3, new Color(150, 154, 160));
+                }
+
                 Paper.Clip(canvas, photo.X + 14, photo.Y - 2);
-                Paper.Pencil(canvas, "site photo to come", photo.X + 6, photo.Center.Y - 3, new Color(150, 154, 160));
                 int y = photo.Bottom + 8;
                 if (order.Count > onLeft)
                 {
                     y = Paper.Block(canvas, [.. order.Skip(onLeft)], rx, y) + 2;
+                }
+
+                // Every order carries her neat signature, under its last line: on whichever page that is.
+                if (order.Count > onLeft)
+                {
+                    y = Signature(canvas, rx, y - 6) + 6;
+                }
+                else if (orderEnds < leftPage.Bottom - 26)
+                {
+                    Signature(canvas, lx, orderEnds - 6);
                 }
 
                 // Hask, in pencil, under whatever the office typed.
@@ -210,8 +280,9 @@ public static partial class PaperScreens
                     y += Paper.LinePitch + 1;
                 }
 
-                Paper.Type(canvas, "Signed out to: SPARROW", lx, y + 6, Paper.Faded);
-                y += 26;
+                Paper.Type(canvas, "Body armour: none issued", lx, y + 4);
+                Paper.Type(canvas, "Signed out to: SPARROW", lx, y + 18, Paper.Faded);
+                y += 38;
                 foreach (DossierNote note in NotesFrom(mission, "marsh"))
                 {
                     y = Slip(canvas, note.Text, lx + 6, y, pageWidth - 26, StickyYellow, Paper.Ink, pencil: false, singed: false) + 8;
@@ -277,8 +348,30 @@ public static partial class PaperScreens
             }
         }
 
+        // A page turning: a leaf standing up from the spine for a moment. It is drawn over pages that have
+        // already changed, so it holds nothing up.
+        if (flow.SincePageTurn < PageTurnSeconds)
+        {
+            float turned = flow.SincePageTurn / PageTurnSeconds, lean = MathF.Cos(MathF.PI * (flow.PageTurnedForward ? turned : 1f - turned));
+            int leaf = (int)(pageWidth * MathF.Abs(lean)), spine = canvas.Width / 2;
+            Rectangle standing = lean >= 0f ? new Rectangle(spine, rightPage.Y, leaf, rightPage.Height) : new Rectangle(spine - leaf, leftPage.Y, leaf, leftPage.Height);
+            canvas.Rect(standing.X + 2, standing.Y + 3, standing.Width, standing.Height, Color.Black * 0.3f);
+            canvas.Rect(standing.X, standing.Y, standing.Width, standing.Height, new Color(212, 203, 178));
+            canvas.Rect(lean >= 0f ? standing.Right - 1 : standing.X, standing.Y, 1, standing.Height, Color.Black * 0.25f);
+        }
+
         Paper.Pencil(canvas, $"{flow.Spread + 1}/{ScreenFlow.Spreads}", rightPage.Right - 24, rightPage.Bottom - 12);
         Paper.Keys(canvas, flow.Spread == ScreenFlow.Spreads - 1 ? "Enter: issue and go   A D: pages   Esc: cases" : "Enter: next page   Tab: straight in   Esc: cases");
+    }
+
+    /// <summary>Ellery's signature and her office, under an order. Returns the y below it.</summary>
+    private static int Signature(HudCanvas canvas, int x, int y)
+    {
+        Color blueBlack = new(34, 44, 92);
+        canvas.Typed("M. Ellery", x + 8, y, blueBlack, slanted: true);
+        canvas.Line(new Vector2(x + 4, y + 10), new Vector2(x + 66, y + 8), 1f, blueBlack);
+        Paper.Type(canvas, "Section Chief", x + 8, y + 13, Paper.Faded);
+        return y + 22;
     }
 
     /// <summary>The notes one person has left in a dossier.</summary>
@@ -345,6 +438,12 @@ public static partial class PaperScreens
         if (black > 0f)
         {
             canvas.Rect(0, 0, canvas.Width, canvas.Height, Color.Black * black);
+
+            // The dossier's last stamp, still on the eye as the place comes up.
+            if (clock < ArrivalBlackSeconds + 0.35f)
+            {
+                Paper.Stamp(canvas, "ISSUED", new Vector2(canvas.Width / 2f, canvas.Height / 2f - 10f), -0.08f, Paper.StampRed * black, clock < 0.06f ? 5 : 4);
+            }
         }
 
         // The words come up at once, a line after a line, and go together at the end.
@@ -380,6 +479,26 @@ public static partial class PaperScreens
     {
         // Not before 0.7 s: the dials have shown what hit you by then.
         const float starts = 0.7f, full = 1.4f, rowHeight = 12f;
+        if (clock < DeathFreezeSeconds)
+        {
+            return;
+        }
+
+        // 0.6: the view stops dead and turns into a frame of someone's film. Someone was watching. The
+        // colour is washed out of it, it is lined like a monitor, and the ring from the intro is on it.
+        canvas.Rect(0, 0, canvas.Width, canvas.Height, new Color(96, 100, 108) * 0.58f);
+        for (int line = 0; line < canvas.Height; line += 2)
+        {
+            canvas.Rect(0, line, canvas.Width, 1, Color.Black * 0.16f);
+        }
+
+        DrawLens(canvas, TitleRing(canvas), LensRadius, cracked: false, 0.9f);
+        canvas.Typed("FR 0005", Left(canvas) + ReadWidth - 64, canvas.Height - 16, new Color(200, 208, 220));
+        if (!Calm && clock < DeathFreezeSeconds + 0.07f)
+        {
+            canvas.Rect(0, 0, canvas.Width, canvas.Height, Color.White * 0.5f);
+        }
+
         if (clock < starts)
         {
             return;
@@ -412,6 +531,9 @@ public static partial class PaperScreens
             canvas.Rect(0, 0, canvas.Width, canvas.Height, Color.Black);
         }
     }
+
+    /// <summary>Seconds after dying at which the view freezes into a watched frame. The window stops the world then.</summary>
+    public const float DeathFreezeSeconds = 0.6f;
 
     /// <summary>A wipe's length in seconds, when its folder is shut, when the stamp lands, and when the folder starts to drop away.</summary>
     public const float WipeSeconds = 1.35f;

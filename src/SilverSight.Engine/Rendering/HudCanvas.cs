@@ -95,6 +95,69 @@ public sealed class HudCanvas : IDisposable
         }
     }
 
+    /// <summary>
+    /// Fills the outline round a handful of points: whatever shape their outermost ones make. Drawn a row of
+    /// pixels at a time, so it needs no triangles and allocates nothing. For a silhouette's limbs.
+    /// </summary>
+    public void FillHull(ReadOnlySpan<Vector2> points, Color colour)
+    {
+        if (points.Length < 3)
+        {
+            return;
+        }
+
+        float top = float.MaxValue, bottom = float.MinValue;
+        foreach (Vector2 point in points)
+        {
+            top = MathF.Min(top, point.Y);
+            bottom = MathF.Max(bottom, point.Y);
+        }
+
+        int first = Math.Max(0, (int)MathF.Floor(top)), last = Math.Min(Height - 1, (int)MathF.Ceiling(bottom));
+        for (int y = first; y <= last; y++)
+        {
+            // Across this row, the shape runs from the leftmost to the rightmost place any line between two
+            // of its points crosses it.
+            float row = Math.Clamp(y + 0.5f, top, bottom), left = float.MaxValue, right = float.MinValue;
+            for (int i = 0; i < points.Length; i++)
+            {
+                for (int j = i + 1; j < points.Length; j++)
+                {
+                    Vector2 a = points[i], b = points[j];
+                    if ((a.Y - row) * (b.Y - row) > 0f)
+                    {
+                        continue;
+                    }
+
+                    float x = MathF.Abs(b.Y - a.Y) < 1e-5f ? a.X : a.X + (b.X - a.X) * (row - a.Y) / (b.Y - a.Y);
+                    left = MathF.Min(left, MathF.Abs(b.Y - a.Y) < 1e-5f ? MathF.Min(a.X, b.X) : x);
+                    right = MathF.Max(right, MathF.Abs(b.Y - a.Y) < 1e-5f ? MathF.Max(a.X, b.X) : x);
+                }
+            }
+
+            if (right >= left)
+            {
+                int from = (int)MathF.Round(left), width = Math.Max(1, (int)MathF.Round(right) - from);
+                _sprites.Draw(_white, new Rectangle(from, y, width, 1), colour);
+            }
+        }
+    }
+
+    /// <summary>A filled circle, a row of pixels at a time.</summary>
+    public void Disc(Vector2 middle, float radius, Color colour)
+    {
+        int first = Math.Max(0, (int)(middle.Y - radius)), last = Math.Min(Height - 1, (int)(middle.Y + radius));
+        for (int y = first; y <= last; y++)
+        {
+            float dy = y + 0.5f - middle.Y, half = radius * radius - dy * dy;
+            if (half > 0f)
+            {
+                half = MathF.Sqrt(half);
+                _sprites.Draw(_white, new Rectangle((int)(middle.X - half), y, Math.Max(1, (int)(half * 2f)), 1), colour);
+            }
+        }
+    }
+
     /// <summary>A thin circle, drawn as short straight pieces.</summary>
     public void Ring(Vector2 middle, float radius, float thickness, Color colour)
     {

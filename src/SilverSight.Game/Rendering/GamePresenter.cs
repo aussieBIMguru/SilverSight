@@ -181,6 +181,9 @@ public sealed class GamePresenter : IDisposable
     /// <inheritdoc cref="HitJolt"/>
     public const float HitJoltDamage = 20f;
 
+    /// <summary>True when the player has turned flashes and shake off: nothing jolts the view.</summary>
+    public bool Calm { get; set; }
+
     private float _shake;
     private float _shakeClock;
 
@@ -212,7 +215,7 @@ public sealed class GamePresenter : IDisposable
         fallen = fallen * fallen * (3f - 2f * fallen);
 
         // An explosion's jolt: two quick wobbles that die away.
-        float jolt = _shake * _shake * ShakeRadians;
+        float jolt = Calm ? 0f : _shake * _shake * ShakeRadians;
         return camera with
         {
             Eye = camera.Eye + sim.LeanOffset - N.Vector3.UnitY * (DeathDropMetres * fallen),

@@ -163,7 +163,7 @@ public sealed partial class SoundDirector : IDisposable
     public void DossierMusic(bool wanted, float frameSeconds)
     {
         _dossier = Math.Clamp(_dossier + (wanted ? 1f : -1f) * frameSeconds * 1.5f, 0f, 1f);
-        _player.SetLoop(Music.Dossier, _dossier * DeskVolume);
+        _player.SetLoop(Music.Dossier, MusicOn ? _dossier * DeskVolume : 0f);
     }
 
     /// <summary>The level's theme following the danger, a terminal's keys, and data going down the wire.</summary>
@@ -181,8 +181,8 @@ public sealed partial class SoundDirector : IDisposable
         {
             bool hunted = !sim.PlayerDead && Hunted(sim, _alarmOn);
             _tension = Math.Clamp(_tension + (hunted ? TenseRise : -TenseFall) * frameSeconds, 0f, 1f);
-            _player.SetLoop(Music.LevelCalm, (1f - _tension) * LevelVolume, keepRunning: true);
-            _player.SetLoop(Music.LevelTense, _tension * TenseVolume, keepRunning: true);
+            _player.SetLoop(Music.LevelCalm, MusicOn ? (1f - _tension) * LevelVolume : 0f, keepRunning: true);
+            _player.SetLoop(Music.LevelTense, MusicOn ? _tension * TenseVolume : 0f, keepRunning: true);
         }
 
         // At a terminal: a key for each line of its menu passed, and the wire while it copies.
@@ -217,6 +217,12 @@ public sealed partial class SoundDirector : IDisposable
 
     /// <summary>How far one guard's voice is pitched from the next with the same voice, as a share of an octave, a step.</summary>
     public const float ClipPitchSpread = 0.025f;
+
+    /// <summary>Whether guards and the radio speak words where there is a clip, or only murmur. The player's setting.</summary>
+    public bool SpokenWords { get; set; } = true;
+
+    /// <summary>Whether any music plays. The player's setting.</summary>
+    public bool MusicOn { get; set; } = true;
 
     /// <summary>Spoken clips loaded: none until they have been made (<c>--make-voices</c>).</summary>
     public int VoiceClips { get; private set; }
@@ -269,14 +275,24 @@ public sealed partial class SoundDirector : IDisposable
     private float _desk;
 
     /// <summary>A sound of the desk: a page, a stamp. Played straight, at your ear.</summary>
-    public void Ui(string sound, float volume = 1f, float pitch = 0f) => _player.Play(sound, volume, pitch: pitch);
+    public void Ui(string sound, float volume = 1f, float pitch = 0f)
+    {
+        if (MusicOn || sound != Music.TitleChord)
+        {
+            _player.Play(sound, volume, pitch: pitch);
+        }
+    }
 
     /// <summary>Starts the theme from its first beat, or stops it where it is.</summary>
     public void Intro(bool playing)
     {
-        if (playing)
+        if (playing && MusicOn)
         {
             _player.Restart(Music.Intro, IntroVolume);
+        }
+        else if (playing)
+        {
+            // Asked for, but music is off: nothing starts.
         }
         else
         {
@@ -288,7 +304,7 @@ public sealed partial class SoundDirector : IDisposable
     public void Desk(bool wanted, float frameSeconds)
     {
         _desk = Math.Clamp(_desk + (wanted ? 1f : -1f) * frameSeconds * 1.5f, 0f, 1f);
-        _player.SetLoop(Music.Desk, _desk * DeskVolume);
+        _player.SetLoop(Music.Desk, MusicOn ? _desk * DeskVolume : 0f);
     }
 
     /// <summary>Stops the sound of the place: wind, sea, hum and the alarm. For when a mission is left for the desk.</summary>
@@ -552,7 +568,7 @@ public sealed partial class SoundDirector : IDisposable
         {
             // The words themselves if there is a clip of them, in his voice; the old murmur if not.
             string clip = Voices.Name(Voices.OfGuard(line.Guard), line.Text);
-            string voice = _player.Has(clip) ? clip : line.Shout ? Sounds.VoiceShout : line.Guard % 2 == 0 ? Sounds.VoiceLow : Sounds.VoiceHigh;
+            string voice = SpokenWords && _player.Has(clip) ? clip : line.Shout ? Sounds.VoiceShout : line.Guard % 2 == 0 ? Sounds.VoiceLow : Sounds.VoiceHigh;
 
             // No two men quite alike, even with the same voice: each a shade higher or lower.
             Placed(sim, voice, line.Position, line.Shout ? ShoutMetres : TalkMetres, pitch: (Math.Abs(line.Guard) * 5 % 7 - 3) * ClipPitchSpread);
@@ -564,7 +580,10 @@ public sealed partial class SoundDirector : IDisposable
             if (message.StartsWith(Voices.RadioPrefix, StringComparison.Ordinal))
             {
                 _player.Play(Sounds.RadioClick, 0.8f);
-                _player.Play(Voices.Name(Voices.Radio, message[Voices.RadioPrefix.Length..]), 0.9f);
+                if (SpokenWords)
+                {
+                    _player.Play(Voices.Name(Voices.Radio, message[Voices.RadioPrefix.Length..]), 0.9f);
+                }
             }
         }
     }

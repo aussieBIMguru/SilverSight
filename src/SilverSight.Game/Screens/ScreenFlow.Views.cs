@@ -38,7 +38,7 @@ public sealed partial class ScreenFlow
             Screen, "SURVEILLANCE", ["A STREET AT NIGHT. SNOW. ONE LAMP.", "SOMEONE WALKS IN FROM THE LEFT, STOPS, TURNS,", "AND SHOOTS THE CAMERA.", string.Empty, "(NOT DRAWN YET.)"],
             -1, $"FRAME {(int)(_clock / 1.5f) + 1:000}", "ANY KEY: SKIP"),
         FlowScreen.Title => new FlowView(Screen, "SILVERSIGHT", [], -1, "PRESS ANY KEY", string.Empty),
-        FlowScreen.Files => new FlowView(Screen, "PERSONNEL", [.. CardLines(), "SHRED A FILE", "LEVEL DESIGNER", "QUIT"], _picked, _note, ListKeys),
+        FlowScreen.Files => new FlowView(Screen, "PERSONNEL", [.. CardLines(), "SHRED A FILE", "LEVEL DESIGNER", "SETTINGS", "QUIT"], _picked, _note, ListKeys),
         FlowScreen.Shred => _shredding < 0
             ? new FlowView(Screen, "SHRED WHICH FILE?", [.. CardLines(), "BACK"], _picked, _note, ListKeys)
             : new FlowView(Screen, $"SHRED FILE {_shredding + 1}?", ["NO, KEEP IT", "YES, SHRED IT"], _picked, "IT CAN'T BE GOT BACK.", ListKeys),
@@ -61,6 +61,8 @@ public sealed partial class ScreenFlow
             ],
             6 + _picked, "LOST IN THE FIELD", "ENTER: CHOOSE"),
         FlowScreen.Report => new FlowView(Screen, "AFTER-ACTION REPORT", _report, -1, "CLOSED", "ANY KEY: BACK TO THE CASES"),
+        FlowScreen.Settings => new FlowView(
+            Screen, "SETTINGS", [.. Settings.Lines.Select(line => WristComputer.Pair(line.Name.ToUpperInvariant(), line.On ? "ON" : "OFF")), "BACK"], _picked, _note, ListKeys),
         _ => new FlowView(Screen, string.Empty, [], -1, string.Empty, string.Empty),
     };
 

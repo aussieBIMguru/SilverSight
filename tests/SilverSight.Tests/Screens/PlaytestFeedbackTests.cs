@@ -308,4 +308,114 @@ public sealed class PlaytestFeedbackTests : IDisposable
             Assert.DoesNotContain(samples, sample => Math.Abs((int)sample) > 31000);
         });
     }
+    [Fact]
+    public void Settings_AreOnTheDrawer_SwitchWithAKey_AndAreStillSetNextTime()
+    {
+        ScreenFlow flow = NewFlow();
+        flow.SkipIntro();
+        flow.Press(FlowKey.Other);
+        for (int i = 0; i < FileCabinet.Slots + 2; i++)
+        {
+            flow.Press(FlowKey.Down);
+        }
+
+        Assert.Equal("SETTINGS", flow.View().Lines[flow.View().Selected]);
+        flow.Press(FlowKey.Confirm);
+        Assert.Equal(FlowScreen.Settings, flow.Screen);
+        Assert.True(flow.Settings.Flashes && flow.Settings.SpokenVoices && flow.Settings.Music);
+
+        // Flashes off, then down one and voices off with a sideways key.
+        Assert.Equal(Sounds.TerminalKey, Pressed(flow, FlowKey.Confirm));
+        flow.Press(FlowKey.Down);
+        flow.Press(FlowKey.Right);
+        Assert.False(flow.Settings.Flashes);
+        Assert.False(flow.Settings.SpokenVoices);
+        Assert.True(flow.Settings.Music);
+        Assert.Contains("OFF", flow.View().Lines[0]);
+
+        // Back to the drawer, on the label it was opened from; and a new run finds them as they were left.
+        flow.Press(FlowKey.Back);
+        Assert.Equal(FlowScreen.Files, flow.Screen);
+        Assert.Equal("SETTINGS", flow.View().Lines[flow.View().Selected]);
+        Assert.False(NewFlow().Settings.Flashes);
+        Assert.False(NewFlow().Settings.SpokenVoices);
+
+        // A settings file that is rubbish gives the defaults, and nothing is thrown.
+        File.WriteAllText(Path.Combine(_folder, "files", "settings.json"), "{ nonsense");
+        Assert.True(NewFlow().Settings.Flashes);
+    }
+
+    [Fact]
+    public void APageTurn_ACaseJustClosed_AndAFileJustShredded_AreKnownForTheirMomentOfMotion()
+    {
+        ScreenFlow flow = NewFlow();
+        Assert.True(flow.JumpTo("dossier"));
+        Assert.True(flow.SincePageTurn > PaperScreens.PageTurnSeconds);
+
+        flow.Press(FlowKey.Right);
+        Assert.Equal(0f, flow.SincePageTurn);
+        Assert.True(flow.PageTurnedForward);
+        flow.Advance(0.1f);
+        Assert.InRange(flow.SincePageTurn, 0.09f, 0.11f);
+        flow.Press(FlowKey.Left);
+        Assert.False(flow.PageTurnedForward);
+
+        // The turn never holds the next press: straight on to the last page and in.
+        flow.Press(FlowKey.Confirm);
+        flow.Press(FlowKey.Confirm);
+        Assert.Equal(FlowAction.StartMission, flow.Press(FlowKey.Confirm).Action);
+
+        // Finished: the desk knows which case's stamp to land, until anything else is done.
+        flow.Completed(60f, ["Time 1:00"]);
+        flow.Press(FlowKey.Other);
+        Assert.Equal(FlowScreen.Cases, flow.Screen);
+        Assert.Equal(Cases.RigId, flow.JustClosed);
+        flow.Press(FlowKey.Back);
+        Assert.Null(flow.JustClosed);
+
+        // Shredded: the drawer knows which card to send through the teeth.
+        flow.Press(FlowKey.Back);
+        Assert.Equal(FlowScreen.Files, flow.Screen);
+        while (flow.View().Lines[flow.View().Selected] != "SHRED A FILE")
+        {
+            flow.Press(FlowKey.Down);
+        }
+
+        flow.Press(FlowKey.Confirm);
+        while (flow.Picked > 0)
+        {
+            flow.Press(FlowKey.Up);
+        }
+
+        flow.Press(FlowKey.Confirm);
+        flow.Press(FlowKey.Down);
+        flow.Press(FlowKey.Confirm);
+        Assert.Equal(FlowScreen.Files, flow.Screen);
+        Assert.Equal(0, flow.LastShredded);
+        flow.Press(FlowKey.Down);
+        flow.Press(FlowKey.Confirm);
+        Assert.Equal(-1, flow.LastShredded);
+    }
+
+    [Fact]
+    public void TheSpysFilm_StandsStillForAMomentAtEachClick_AndCountsItsFrames()
+    {
+        Assert.Equal(1f, PaperScreens.SpyFilmTime(1f, out int frames, out bool frozen));
+        Assert.Equal(0, frames);
+        Assert.False(frozen);
+
+        Assert.Equal(1.5f, PaperScreens.SpyFilmTime(1.6f, out frames, out frozen));
+        Assert.Equal(1, frames);
+        Assert.True(frozen);
+
+        Assert.Equal(2f, PaperScreens.SpyFilmTime(2f, out frames, out frozen));
+        Assert.False(frozen);
+        PaperScreens.SpyFilmTime(5f, out frames, out _);
+        Assert.Equal(3, frames);
+
+        // The beats are in order and inside the sequence; the freeze of dying comes before the bars.
+        Assert.True(PaperScreens.SpyStops < PaperScreens.SpyZooms && PaperScreens.SpyZooms < PaperScreens.SpyTurns && PaperScreens.SpyTurns < PaperScreens.SpyAims);
+        Assert.True(PaperScreens.SpyAims < PaperScreens.SpyFires && PaperScreens.SpyFires < PaperScreens.SpyBlack && PaperScreens.SpyBlack < ScreenFlow.SpySeconds);
+        Assert.True(ScreenFlow.DeathLockSeconds <= PaperScreens.DeathFreezeSeconds && PaperScreens.DeathFreezeSeconds < ScreenFlow.DeathFormSeconds);
+    }
 }

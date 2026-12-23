@@ -23,7 +23,7 @@ public static class FlowSounds
         (FlowScreen.Spy, 6.2f, Sounds.GunShot("halden_s")), (FlowScreen.Spy, 6.35f, Sounds.GlassBreak),
 
         // The bars, the last of them heavier, and the stamp on the form.
-        (FlowScreen.Casualty, 0.7f, Sounds.MeleeThud), (FlowScreen.Casualty, 1f, Sounds.MeleeThud), (FlowScreen.Casualty, 1.4f, Sounds.DoorStop),
+        (FlowScreen.Casualty, PaperScreens.DeathFreezeSeconds, Sounds.Shutter), (FlowScreen.Casualty, 0.7f, Sounds.MeleeThud), (FlowScreen.Casualty, 1f, Sounds.MeleeThud), (FlowScreen.Casualty, 1.4f, Sounds.DoorStop),
         (FlowScreen.Casualty, ScreenFlow.DeathFormSeconds, Sounds.Stamp),
     ];
 
@@ -60,6 +60,12 @@ public static class FlowSounds
         if (after.Picked != pickBefore)
         {
             return Sounds.PaperMove;
+        }
+
+        // A setting switched over: a typewriter key.
+        if (after.Screen == FlowScreen.Settings && key is FlowKey.Confirm or FlowKey.Left or FlowKey.Right)
+        {
+            return Sounds.TerminalKey;
         }
 
         // Asked for something that can't be had: a case that isn't built, a file that can't be read.

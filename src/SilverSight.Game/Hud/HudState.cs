@@ -90,6 +90,9 @@ public readonly record struct HudState
     /// </summary>
     public bool MissionFailed { get; init; }
 
+    /// <summary>True when the player has turned flashes off: a hit still shows at the edge it came from, but the whole view doesn't redden.</summary>
+    public bool Calm { get; init; }
+
     /// <summary>Seconds the mission has run, for the failed line's slow pulse.</summary>
     public float Seconds { get; init; }
 

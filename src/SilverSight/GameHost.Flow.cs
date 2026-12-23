@@ -372,6 +372,16 @@ public sealed partial class GameHost
             return;
         }
 
+        // What the player has set holds everywhere, from the moment it is switched.
+        GameSettings settings = _flow?.Settings ?? new GameSettings();
+        _sounds.SpokenWords = settings.SpokenVoices;
+        _sounds.MusicOn = settings.Music;
+        PaperScreens.Calm = !settings.Flashes;
+        if (_presenter is not null)
+        {
+            _presenter.Calm = !settings.Flashes;
+        }
+
         // A wipe runs on its own clock, with the stamp's thud when it lands.
         if (_wipeClock >= 0f)
         {

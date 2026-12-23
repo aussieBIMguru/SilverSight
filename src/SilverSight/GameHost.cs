@@ -270,6 +270,12 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         }
 
         _stepsThisFrame = _clock.Advance(gameTime.ElapsedGameTime.TotalSeconds);
+
+        // Dead in a mission: at the freeze the world stops, so the frame the bars cross is the last thing seen.
+        if (dying && _flow is { Clock: >= PaperScreens.DeathFreezeSeconds })
+        {
+            _stepsThisFrame = 0;
+        }
         for (int i = 0; i < _stepsThisFrame; i++)
         {
             // A smoke run reads no devices: it holds whatever buttons the command line named, or none.
@@ -392,6 +398,7 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         {
             // In a mission the casualty form says you are down; the test bays' line about pressing a key is theirs.
             HudState playing = _hud.Build(_sim, crosshair, _presenter.Weapon.Scoped);
+            playing = playing with { Calm = _flow is { Settings.Flashes: false } };
             _hudRenderer.Draw(_hudCanvas, _flowOwnsTheMission && _sim.PlayerDead ? playing with { Message = null } : playing);
 
             // Arriving: out of black, with the case, the place and the hour at the lower left.

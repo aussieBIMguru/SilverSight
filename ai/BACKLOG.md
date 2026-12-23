@@ -176,3 +176,4 @@ No public release is planned (D-87). If that changes:
 - **A texture and a test for fire and smoke.** The puff is drawn in code and has only been seen in one still.
 - **Smoke runs that never finish**, about one in ten, no error. Find out why.
 - **British voices.** The clips are Piper's now (D-129) but the three speakers are American, because no British male voice is MIT or freer. `en_GB-vctk` (many British men), `en_GB-aru` and `en_GB-alba` are CC BY 4.0, attribution only. Gavin to say if that will do, above all for Hask on the radio.
+- **Left from R14's items 1 to 5:** `RECALLED` and a `FALL` cause need the game to be able to fail a mission without a death; the spy in the 3D engine with its own turn-and-aim clip, if the flat one is not enough; a true black and white death frame (needs a shader); site photographs for cases other than the stand-in; a volume setting rather than music on or off; the designer is shelved (D-130).

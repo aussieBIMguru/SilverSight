@@ -31,6 +31,8 @@ public enum FlowScreen
     Casualty,
     /// <summary>The after-action report.</summary>
     Report,
+    /// <summary>What the player has set: flashes, voices, music. Reached from the drawer's label.</summary>
+    Settings,
 }
 
 /// <summary>What can be pressed outside a mission.</summary>
@@ -131,7 +133,27 @@ public sealed partial class ScreenFlow
     {
         _cabinet = cabinet;
         _custom = custom;
+        _settingsFolder = Path.GetDirectoryName(cabinet.PathOf(0)) ?? string.Empty;
+        Settings = GameSettings.Load(_settingsFolder);
     }
+
+    private readonly string _settingsFolder;
+    private float _turnClock = 10f;
+
+    /// <summary>What the player has set. Read at launch; saved whenever one is changed.</summary>
+    public GameSettings Settings { get; private set; }
+
+    /// <summary>Seconds since the dossier's page was last turned, and which way it went: for the turn's quarter second of motion.</summary>
+    public float SincePageTurn => _turnClock;
+
+    /// <inheritdoc cref="SincePageTurn"/>
+    public bool PageTurnedForward { get; private set; }
+
+    /// <summary>The file just shredded, while the drawer still shows it going; −1 for none.</summary>
+    public int LastShredded { get; private set; } = -1;
+
+    /// <summary>The id of the case just closed, while the desk still shows its stamp landing; null for none.</summary>
+    public string? JustClosed { get; private set; }
 
     /// <summary>The screen showing.</summary>
     public FlowScreen Screen { get; private set; }
@@ -216,6 +238,7 @@ public sealed partial class ScreenFlow
     public void Advance(float seconds)
     {
         _clock += seconds;
+        _turnClock += seconds;
         if (Screen == FlowScreen.Credits && _clock >= CreditsSeconds)
         {
             Go(FlowScreen.Spy);
@@ -304,6 +327,22 @@ public sealed partial class ScreenFlow
                 // Continue, by any key: back to the desk, with the stamp on the folder.
                 OpenCases(Case);
                 _note = "CLOSED.";
+                JustClosed = Case?.Id;
+                break;
+
+            case FlowScreen.Settings:
+                // Each setting, then the way back. Confirm, left or right switches the one picked.
+                Move(key, Settings.Lines.Count + 1);
+                if (key == FlowKey.Back || (key == FlowKey.Confirm && _picked == Settings.Lines.Count))
+                {
+                    Go(FlowScreen.Files, FileCabinet.Slots + 2);
+                }
+                else if (key is FlowKey.Confirm or FlowKey.Left or FlowKey.Right && _picked < Settings.Lines.Count)
+                {
+                    Settings = Settings.Toggled(_picked);
+                    _note = Settings.Save(_settingsFolder) ? string.Empty : "COULDN'T BE SAVED. IT HOLDS UNTIL YOU QUIT.";
+                }
+
                 break;
         }
 
@@ -409,7 +448,7 @@ public sealed partial class ScreenFlow
     private FlowRequest PressFiles(FlowKey key)
     {
         // Three cards; under them, what sits on the drawer's label.
-        const int shred = FileCabinet.Slots, designer = shred + 1, quit = shred + 2;
+        const int shred = FileCabinet.Slots, designer = shred + 1, settings = shred + 2, quit = shred + 3;
         Move(key, quit + 1);
         if (key == FlowKey.Back)
         {
@@ -427,6 +466,10 @@ public sealed partial class ScreenFlow
         {
             _levels = [.. _custom?.Names() ?? []];
             Go(FlowScreen.Designer);
+        }
+        else if (_picked == settings)
+        {
+            Go(FlowScreen.Settings);
         }
         else if (_picked == shred)
         {
@@ -498,6 +541,7 @@ public sealed partial class ScreenFlow
             _shredding = -1;
             Go(FlowScreen.Files, gone);
             _note = result;
+            LastShredded = result.EndsWith("SHREDDED.", StringComparison.Ordinal) ? gone : -1;
         }
     }
 
@@ -575,12 +619,14 @@ public sealed partial class ScreenFlow
             case FlowKey.Confirm when Spread == Spreads - 1:
                 return StartMission();
 
-            case FlowKey.Confirm or FlowKey.Right:
-                Spread = Math.Min(Spreads - 1, Spread + 1);
+            case FlowKey.Confirm or FlowKey.Right when Spread < Spreads - 1:
+                Spread++;
+                (_turnClock, PageTurnedForward) = (0f, true);
                 break;
 
-            case FlowKey.Left:
-                Spread = Math.Max(0, Spread - 1);
+            case FlowKey.Left when Spread > 0:
+                Spread--;
+                (_turnClock, PageTurnedForward) = (0f, false);
                 break;
         }
 
@@ -651,6 +697,8 @@ public sealed partial class ScreenFlow
 
     private void Go(FlowScreen screen, int pick = 0)
     {
+        LastShredded = -1;
+        JustClosed = null;
         Screen = screen;
         _picked = pick;
         _clock = 0f;

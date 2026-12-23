@@ -72,7 +72,7 @@ public sealed partial class HudRenderer
 
         if (state.HitFlash > 0f)
         {
-            DrawHitFlash(canvas, state.HitFlash, state.HitAngle);
+            DrawHitFlash(canvas, state.HitFlash, state.HitAngle, state.Calm);
         }
 
         if (state.Dials > 0f)
@@ -312,11 +312,14 @@ public sealed partial class HudRenderer
     }
 
     /// <summary>Red bands along the edges facing the hit, strongest at the very edge.</summary>
-    private static void DrawHitFlash(HudCanvas canvas, float strength, float angle)
+    private static void DrawHitFlash(HudCanvas canvas, float strength, float angle, bool calm = false)
     {
         // The whole view reddens for the first part of the flash, so a hit is known at once wherever you
         // are looking; the edges then say where it came from. Squared, so it is gone quickly.
-        canvas.Rect(0, 0, canvas.Width, canvas.Height, HitColour * (WholeViewFlash * strength * strength));
+        if (!calm)
+        {
+            canvas.Rect(0, 0, canvas.Width, canvas.Height, HitColour * (WholeViewFlash * strength * strength));
+        }
 
         (float top, float bottom, float left, float right) = HitEdges(angle);
         const int band = 4, bands = 3;

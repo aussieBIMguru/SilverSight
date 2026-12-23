@@ -198,11 +198,11 @@ Keyboard, mouse and gamepad all work on every screen. A setting turns off flashe
 |---|---|---|---|
 | P0 | Flow and progress | The whole flow above runs with plain placeholder screens, in and out of a stand-in mission. Unlocking and saving tested, damaged files included. | Done; Gavin played it ("that played alright actually") |
 | P1 | Paper kit | New type and paper parts; one sample page looked at in both sizes and shown to Gavin **before** the rest is drawn | Done, and every screen given a first pass in it (see the log); waits on Gavin's eye |
-| P2 | Death and restart | Redaction, form, all three ways on; the under-2-seconds restart measured by a test | First pass: bars and form drawn; no freeze to a black and white frame, restart not timed in the window |
-| P3 | Credits, spy, title | As timed above; stills at each beat; Gavin watches it | First pass: cards and title drawn; **the spy is a flat stand-in** |
-| P4 | File, clearance and case select | Cabinet, shredder, passes, desk, all three folder states, stamp and seal | First pass: all drawn as stills; nothing moves (no stamp landing, no seal breaking, no shredder) |
-| P5 | Dossier and launch | Mission 1's full dossier, bars, mashing and Start both tested, photo into live view | First pass: three spreads from the mission's own text; no layers, no photo, no launch |
-| P6 | Polish | Sounds, gamepad, 4:3, flash setting | |
+| P2 | Death and restart | Redaction, form, all three ways on; the under-2-seconds restart measured by a test | Built: freeze to a watched frame at 0.6 s, bars, form. `RECALLED` and `FALL` not built: the game has no way to fail without dying yet. Restart not timed in the window |
+| P3 | Credits, spy, title | As timed above; stills at each beat; Gavin watches it | Built: the spy is the game's own skeleton and walk, flat black, through a lens that pans, zooms and freezes. Stills at four beats; not watched moving |
+| P4 | File, clearance and case select | Cabinet, shredder, passes, desk, all three folder states, stamp and seal | Built, with the stamp landing, the next seal breaking and the card shredding. None of the motion seen |
+| P5 | Dossier and launch | Mission 1's full dossier, bars, mashing and Start both tested, photo into live view | Built bar the zoom: notes from three hands, Ellery's signature, the site's photograph, a page turn, `ISSUED` on the way in. The photo does not grow into the view |
+| P6 | Polish | Sounds, gamepad, 4:3, flash setting | Sounds and music in; a settings sheet (flashes and shake, spoken voices, music); pad buttons work the menus. 4:3 looked at for cases and dossier only |
 
 P2 comes early because it's the screen seen most.
 
@@ -278,6 +278,18 @@ Music, radio, settings and rebinding screens (the rest of M9), wrist computer an
 - No sounds. No setting for flashes. The old green `HudRenderer.DrawFront` is still in the code, unused by the flow.
 
 4 new tests (lower case and marks; the drawer's cards; an open folder has orders and a plan; the rig's dossier wraps to a page), 1082 in all. One dossier still timed out once in nine runs and never again; not explained.
+
+**Items 1 to 5, 23 Dec 2026** (Gavin: "You can do 1-5 and ill give you the layouts for the barracks and new rig during this"). Checked `ai/` first: nothing from another session.
+
+1. **The spy** (`PaperScreens.Spy.cs`). The figure is `Skeleton.For(Man, Knee)` posed by the game's own `walk` clip, then `Stand`, then turned to us and blended into `Aim`, each block filled flat black (`HudCanvas.FillHull`, new, with `Disc`). The coat is cut a little fuller than the body, with a collar and a hat's brim, so the outline reads. The lens starts ahead of him and pans back to meet him, pushes in at 4.5 s, and freezes for 0.15 s at each click; grain, snow, a dark-cornered lens, footprints. The shot is a flash at his hands and the picture going white. Nothing of the hard rule is in it: no barrel, no dot, no blood, no dinner jacket. **Seen at four beats as stills; never moving.** There is no new turn-and-aim clip: two existing poses are blended, which is cheaper and may be enough.
+2. **Death.** At 0.6 s the world stops (the window steps the sim no more) and the view is washed to grey, lined like a monitor, with the intro's ring and a frame number on it and a shutter's click; then the bars, then the form. The wash is a grey veil, not a true black and white: the HUD can't take the colour out of what is under it. **Not seen.**
+3. **Motion on the desk.** A page turn is a leaf standing up from the spine for 0.15 s over pages that have already changed. Back from a finished mission the `CLOSED` stamp lands a size too big and settles, and half a second later the next case's seal flies off its tab. A shredded card goes down in twelve strips. `ISSUED` is on the black as the place comes up. Each is drawn from a clock the flow keeps (`SincePageTurn`, `JustClosed`, `LastShredded`) and none holds a key. **None seen moving.**
+4. **Dossier content.** Ellery's signature under the order's last line, on whichever page that falls. The site's photograph is real for the stand-in: the view behind the menus, which is the rig, washed towards grey; it is also on the open folder at case select. Equipment says "Body armour: none issued". Seen.
+5. **Polish.** `SETTINGS` on the drawer's label opens a typed sheet: flashes and shake, spoken voices, music; kept in `settings.json` beside the save files, for every file alike. Flashes off drops the whole-view red wash, the view's jolt, the shutter's blink and most of the shot's white; the edge flash that says where a hit came from stays. Voices off brings the murmur back. Seen as a still; switching not tried by hand.
+
+**Gavin's standing words from the same message, logged as D-130:** levels begin with health only, no body armour (already so: nothing changed); the old rig stays as a demo and test level; the level designer is shelved for now (it stays on the drawer and is not worked on); layouts for Barracks and a new rig are coming from him, with loadouts and dead drops.
+
+3 new tests, 1137 in all.
 
 ## Feedback
 

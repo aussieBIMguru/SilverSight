@@ -171,7 +171,7 @@ public sealed class ScreenFlowTests : IDisposable
     {
         ScreenFlow flow = NewFlow();
         Press(flow, FlowKey.Other, FlowKey.Other);
-        Assert.Equal(["FILE 1   NEW FILE", "FILE 2   NEW FILE", "FILE 3   NEW FILE", "SHRED A FILE", "LEVEL DESIGNER", "QUIT"], flow.View().Lines);
+        Assert.Equal(["FILE 1   NEW FILE", "FILE 2   NEW FILE", "FILE 3   NEW FILE", "SHRED A FILE", "LEVEL DESIGNER", "SETTINGS", "QUIT"], flow.View().Lines);
 
         Press(flow, FlowKey.Down, FlowKey.Confirm);
         Assert.Equal(FlowScreen.Clearance, flow.Screen);
@@ -477,7 +477,8 @@ public sealed class ScreenFlowTests : IDisposable
     {
         Assert.True(Levels.Save("gatehouse", ExampleLevel.Build(), out _));
         ScreenFlow flow = NewFlow(custom: true);
-        Press(flow, FlowKey.Other, FlowKey.Other, FlowKey.Up, FlowKey.Up, FlowKey.Confirm);
+        // Up from the first card wraps to the foot of the drawer: quit, settings, then the designer.
+        Press(flow, FlowKey.Other, FlowKey.Other, FlowKey.Up, FlowKey.Up, FlowKey.Up, FlowKey.Confirm);
 
         Assert.Equal(FlowScreen.Designer, flow.Screen);
         Assert.Equal(["A NEW LEVEL", "GATEHOUSE", "THE RIG, TO LOOK AT"], flow.View().Lines);
@@ -492,8 +493,8 @@ public sealed class ScreenFlowTests : IDisposable
         Assert.Equal(FlowScreen.Files, flow.Screen);
         Assert.Equal("LEVEL DESIGNER", flow.View().Lines[flow.View().Selected]);
 
-        // Quit is the line under it.
-        flow.Press(FlowKey.Down);
+        // Settings is the line under it, and quit under that.
+        Press(flow, FlowKey.Down, FlowKey.Down);
         Assert.Equal(FlowAction.Quit, flow.Press(FlowKey.Confirm).Action);
     }
 

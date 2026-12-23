@@ -14,6 +14,12 @@ namespace SilverSight.Game.Screens;
 /// <remarks>The cases, the dossier and the two forms a mission ends on are in <c>PaperScreens.Cases.cs</c>.</remarks>
 public static partial class PaperScreens
 {
+    /// <summary>
+    /// True when the player has turned flashes and shake off: the white of the shot at the lens and of a
+    /// shutter are left out. Set by the window from the settings.
+    /// </summary>
+    public static bool Calm { get; set; }
+
     /// <summary>The width everything that must be read fits inside.</summary>
     private const int ReadWidth = 320;
 
@@ -49,7 +55,10 @@ public static partial class PaperScreens
                 DrawClearance(canvas, flow);
                 break;
             case FlowScreen.Cases:
-                DrawCases(canvas, flow);
+                DrawCases(canvas, flow, scene);
+                break;
+            case FlowScreen.Settings:
+                DrawSettings(canvas, flow);
                 break;
             case FlowScreen.Dossier:
                 DrawDossier(canvas, flow, scene);
@@ -99,90 +108,6 @@ public static partial class PaperScreens
         }
     }
 
-    /// <summary>
-    /// The spy, watched through a long lens. A stand-in drawn flat until the real one (R14 P3: a real
-    /// figure and real clips, in the engine): the same beats, at the same times.
-    /// </summary>
-    private static void DrawSpy(HudCanvas canvas, float clock)
-    {
-        int width = canvas.Width, height = canvas.Height;
-
-        // Shutter clicks freeze the picture for a moment.
-        float[] clicks = [1.5f, 3f, 4.2f];
-        float time = clock;
-        int frame = 1;
-        foreach (float click in clicks)
-        {
-            frame += clock >= click ? 1 : 0;
-            time = clock >= click && clock < click + 0.15f ? click : time;
-        }
-
-        if (clock >= 6.35f)
-        {
-            // After the shot: black, the cracks and the ring.
-            canvas.Rect(0, 0, width, height, new Color(4, 4, 5));
-            DrawLens(canvas, TitleRing(canvas), LensRadius, cracked: true, 1f);
-            return;
-        }
-
-        // A street at night: sky, a long concrete wall, snow on the ground, one lamp.
-        canvas.Rect(0, 0, width, height, new Color(22, 28, 38));
-        canvas.Rect(0, 62, width, 110, new Color(58, 66, 80));
-        canvas.Rect(0, 172, width, height - 172, new Color(112, 124, 140));
-        int lampX = (int)(width * 0.66f);
-        for (int glow = 5; glow >= 1; glow--)
-        {
-            canvas.TurnedRect(new Vector2(lampX, 96f), new Vector2(34f * glow, 30f * glow), 0f, new Color(190, 204, 222) * 0.05f);
-        }
-
-        canvas.Rect(lampX, 56, 2, 116, new Color(14, 16, 20));
-        canvas.Rect(lampX - 5, 54, 12, 3, new Color(14, 16, 20));
-
-        // Snow, falling.
-        for (int flake = 0; flake < 46; flake++)
-        {
-            float seedX = flake * 0.618f % 1f, seedY = flake * 0.371f % 1f;
-            int x = (int)(seedX * width + MathF.Sin(clock + flake) * 3f), y = (int)((seedY * height + clock * (22f + flake % 5 * 6f)) % height);
-            canvas.Rect(x, y, 1, 1, new Color(210, 218, 228) * 0.7f);
-        }
-
-        // The figure: solid black, a long coat. Walks in, stops at 4.2, turns at 5.2, raises a hand at 5.6.
-        float stop = width * 0.5f;
-        float figureX = time < 4.2f ? MathHelper.Lerp(-16f, stop, time / 4.2f) : stop;
-        bool walking = time < 4.2f, facing = clock >= 5.2f, aiming = clock >= 5.6f;
-        int feet = 174, sway = walking ? (int)(MathF.Sin(time * 9f) * 1.5f) : 0;
-        Color black = new(4, 4, 5);
-        int bodyWidth = facing ? 15 : 11, fx = (int)figureX;
-        canvas.Rect(fx - bodyWidth / 2, feet - 44 + sway, bodyWidth, 30, black);
-        canvas.Rect(fx - bodyWidth / 2 - 2, feet - 22 + sway, bodyWidth + 4, 12, black);
-        canvas.Rect(fx - 3, feet - 53 + sway, 7, 9, black);
-        int stride = walking ? (int)(MathF.Sin(time * 9f) * 4f) : 0;
-        canvas.Rect(fx - 4 + stride, feet - 11, 4, 11, black);
-        canvas.Rect(fx + 1 - stride, feet - 11, 4, 11, black);
-        if (aiming)
-        {
-            canvas.Rect(fx - 2, feet - 41, 5, 6, black);
-        }
-
-        // The shot: a flash where the hand is, then the whole picture whites out.
-        if (clock >= 6.2f)
-        {
-            float white = Math.Clamp((clock - 6.2f) / 0.15f, 0f, 1f);
-            canvas.TurnedRect(new Vector2(fx, feet - 38), new Vector2(18f), MathHelper.PiOver4, Color.White);
-            canvas.Rect(0, 0, width, height, Color.White * white);
-        }
-
-        // The viewfinder: a thin ring with one line through it, and a frame counter. A click whitens the edge.
-        DrawLens(canvas, TitleRing(canvas), LensRadius, cracked: false, 0.75f);
-        bool clicking = clock - time > 0f;
-        canvas.Typed($"FR {frame:0000}", width - 60, height - 14, clicking ? Color.White : new Color(170, 182, 196));
-        if (clicking)
-        {
-            canvas.Rect(0, 0, width, 3, Color.White * 0.7f);
-            canvas.Rect(0, height - 3, width, 3, Color.White * 0.7f);
-        }
-    }
-
     private const string GameName = "SILVERSIGHT";
     private const int NameScale = 4, SecondI = 7;
     private const float LensRadius = 21f;
@@ -197,6 +122,7 @@ public static partial class PaperScreens
         int x = (canvas.Width - HudCanvas.TextWidth(GameName.Length, NameScale)) / 2, y = canvas.Height / 2 - 20;
         return new Vector2(x + SecondI * PixelFont.Advance * NameScale + PixelFont.GlyphWidth * NameScale / 2f, y + PixelFont.GlyphHeight * NameScale / 2f);
     }
+
     /// <summary>The ring with one line through it, and after the shot the cracks that run from its middle.</summary>
     private static void DrawLens(HudCanvas canvas, Vector2 middle, float radius, bool cracked, float strength)
     {
@@ -272,10 +198,23 @@ public static partial class PaperScreens
             bool picked = choosingCard && flow.Picked == slot;
             Rectangle card = new(left + 12 + slot * 100, picked ? 40 : 48, 96, 130);
             DrawPersonnelCard(canvas, card, slot, flow.CardAt(slot, out bool damaged), damaged, picked);
+
+            // Just shredded: what is left of the card goes down in strips, each at its own pace.
+            if (!shredding && flow.LastShredded == slot && flow.Clock < ShredSeconds)
+            {
+                const int strips = 12;
+                float gone = flow.Clock / ShredSeconds;
+                for (int strip = 0; strip < strips; strip++)
+                {
+                    float pace = 0.7f + (strip * 7 % 5) * 0.15f;
+                    int x = card.X + strip * card.Width / strips, drop = (int)(gone * gone * 170f * pace);
+                    canvas.Rect(x + 1, card.Y + drop, card.Width / strips - 2, Math.Max(0, card.Height - (int)(gone * 40f)), Paper.Card * (1f - gone * 0.5f));
+                }
+            }
         }
 
         // The drawer's label: what else is here. On the shred screen, only the way back.
-        string[] labels = shredding ? ["BACK"] : ["SHRED A FILE", "LEVEL DESIGNER", "QUIT"];
+        string[] labels = shredding ? ["BACK"] : ["SHRED A FILE", "LEVEL DESIGNER", "SETTINGS", "QUIT"];
         int labelX = left + 10;
         for (int i = 0; i < labels.Length; i++)
         {
@@ -313,6 +252,49 @@ public static partial class PaperScreens
 
         Paper.Note(canvas, flow.Note, 219);
         Paper.Keys(canvas, "W S: move   Enter: choose   Esc: back");
+    }
+
+    /// <summary>Seconds a shredded card takes to go, a closed case's stamp and the next seal take, and a page takes to turn.</summary>
+    public const float ShredSeconds = 0.8f;
+
+    /// <inheritdoc cref="ShredSeconds"/>
+    public const float ClosingSeconds = 1f;
+
+    /// <inheritdoc cref="ShredSeconds"/>
+    public const float PageTurnSeconds = 0.15f;
+
+    /// <summary>What the player has set, as a typed sheet: each line with ON or OFF ringed in pencil.</summary>
+    private static void DrawSettings(HudCanvas canvas, ScreenFlow flow)
+    {
+        Paper.Desk(canvas);
+        Rectangle sheet = new(canvas.Width / 2 - 112, 30, 224, 150);
+        Paper.Page(canvas, sheet, Paper.Sheet);
+        Paper.Type(canvas, "STANDING INSTRUCTIONS", sheet.X + 12, sheet.Y + 12);
+        canvas.Rect(sheet.X + 10, sheet.Y + 23, sheet.Width - 20, 1, Paper.Faded);
+        IReadOnlyList<(string Name, bool On)> lines = flow.Settings.Lines;
+        for (int i = 0; i <= lines.Count; i++)
+        {
+            int y = sheet.Y + 36 + i * 18;
+            string name = i < lines.Count ? lines[i].Name : "Back to the drawer";
+            if (flow.Picked == i)
+            {
+                Paper.Pick(canvas, sheet.X + 14, y, name.Length);
+            }
+
+            Paper.Type(canvas, name, sheet.X + 14, y);
+            if (i < lines.Count)
+            {
+                // Both words typed; the one that holds is in ink and ringed, the other faded.
+                bool on = lines[i].On;
+                Paper.Type(canvas, "ON", sheet.Right - 62, y, on ? Paper.Ink : Paper.Faded * 0.6f);
+                Paper.Type(canvas, "OFF", sheet.Right - 36, y, on ? Paper.Faded * 0.6f : Paper.Ink);
+                canvas.Ring(new Vector2(on ? sheet.Right - 56 : sheet.Right - 27, y + 3), on ? 9f : 11f, 1f, Paper.Graphite);
+            }
+        }
+
+        Paper.Pencil(canvas, "For every file alike.", sheet.X + 12, sheet.Bottom - 16);
+        Paper.Note(canvas, flow.Note, 196);
+        Paper.Keys(canvas, "W S: move   Enter: switch   Esc: back");
     }
 
     private static void DrawPersonnelCard(HudCanvas canvas, Rectangle card, int slot, PersonnelFile? file, bool damaged, bool picked)
