@@ -29,11 +29,12 @@ public static class Bays
         "ambush" => RigGuards.Ambush,
         "devices" => RigGuards.Wing,
         "guards" => RigGuards.Garrison,
+        "all" => RigGuards.All,
         _ => maxGuards >= 0 ? RigGuards.Garrison : RigGuards.None,
     };
 
     /// <summary>Whether a bay starts you with the armour your difficulty allows: the ones where guards shoot.</summary>
-    public static bool StartsArmoured(string? bay) => bay is "guards" or "ambush";
+    public static bool StartsArmoured(string? bay) => bay is "guards" or "ambush" or "all";
 
     /// <summary>Builds the rig for a bay and a time of day.</summary>
     /// <param name="bay">The bay's name, or null.</param>
@@ -70,9 +71,13 @@ public static class Bays
     /// A fresh sim at a bay's start. Every bay starts with every weapon: these are test bays, and each one
     /// should be to hand in all of them (D-115).
     /// </summary>
-    public static GameSim NewSim(Level level, string? bay, Difficulty difficulty)
+    /// <param name="level">The rig, built for this bay.</param>
+    /// <param name="bay">The bay's name, or null.</param>
+    /// <param name="difficulty">The difficulty.</param>
+    /// <param name="seed">The sim's seed: the same seed and the same commands give the same run.</param>
+    public static GameSim NewSim(Level level, string? bay, Difficulty difficulty, uint seed = 1)
     {
-        GameSim sim = GameSim.AtPad(level, StartPad(level, bay, out _), difficulty: difficulty, loadout: Arsenal.Everything);
+        GameSim sim = GameSim.AtPad(level, StartPad(level, bay, out _), difficulty: difficulty, seed: seed, loadout: Arsenal.Everything);
         Equip(sim, bay);
         return sim;
     }

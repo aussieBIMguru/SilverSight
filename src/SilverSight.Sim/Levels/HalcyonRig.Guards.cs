@@ -14,6 +14,8 @@ public enum RigGuards
     Ambush,
     /// <summary>Two guards in the secure wing, each with a keycard on him: the <c>devices</c> bay.</summary>
     Wing,
+    /// <summary>The garrison and the wing's two together, with the waves in the barracks: the <c>all</c> bay, the whole rig at once.</summary>
+    All,
 }
 
 public static partial class HalcyonRig

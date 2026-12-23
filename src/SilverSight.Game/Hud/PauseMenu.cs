@@ -34,9 +34,10 @@ public readonly record struct PauseChoice(PauseAction Action, string? Bay = null
 /// </remarks>
 public sealed class PauseMenu
 {
-    /// <summary>The bays offered, in order, each with the words shown for it. The fights come first.</summary>
+    /// <summary>The bays offered, in order, each with the words shown for it. The whole rig comes first, then the fights.</summary>
     public static IReadOnlyList<(string Bay, string Label)> Bays { get; } =
     [
+        ("all", "THE WHOLE RIG"),
         ("ambush", "AMBUSH: FIVE ON THE DECK"),
         ("guards", "GUARDS: THE GARRISON"),
         ("dummy", "DUMMIES: SHOOT AND WATCH"),

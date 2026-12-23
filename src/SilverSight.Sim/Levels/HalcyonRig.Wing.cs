@@ -93,7 +93,7 @@ public static partial class HalcyonRig
 
         BuildWingGadgets(b, lobby, office, vault, closet);
         b.Pad("bay.devices", "move.hall", new Vector3(-3f, 0f, 4.1f), 180f);
-        if (who != RigGuards.Wing)
+        if (who is not (RigGuards.Wing or RigGuards.All))
         {
             return;
         }

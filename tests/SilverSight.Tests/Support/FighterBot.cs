@@ -48,9 +48,14 @@ internal sealed class FighterBot
     private readonly BotSkill skill;
 
     /// <summary>Creates a bot for one fight. Its form on the day is drawn from its seed.</summary>
-    public FighterBot(GameSim sim, BotSkill skill, uint seed)
+    /// <param name="sim">The sim it plays.</param>
+    /// <param name="skill">How good it is.</param>
+    /// <param name="seed">Its form on the day.</param>
+    /// <param name="weapon">The number key of the gun it fights with: the rifle unless told otherwise.</param>
+    public FighterBot(GameSim sim, BotSkill skill, uint seed, int weapon = 3)
     {
         this.sim = sim;
+        _weapon = weapon;
         _random = new SimRandom(seed * 2654435761u + 99u);
 
         // Form on the day: both worse and better than usual, by up to about twice at the widest setting.
@@ -77,6 +82,10 @@ internal sealed class FighterBot
     private int _burst;
     private float _restLeft;
     private bool _armed;
+    private readonly int _weapon;
+
+    /// <summary>True when a guard who could fight is in plain sight at this moment.</summary>
+    public bool SeesSomeone => NearestVisible() >= 0;
 
     /// <summary>True when every guard is down or has his hands up.</summary>
     public bool Won => sim.Guards.All.All(OutOfIt);
@@ -113,9 +122,9 @@ internal sealed class FighterBot
     {
         if (!_armed)
         {
-            // The rifle, first thing.
+            // Its gun, first thing.
             _armed = true;
-            return PlayerCommand.Idle with { SelectWeapon = 3 };
+            return PlayerCommand.Idle with { SelectWeapon = _weapon };
         }
 
         int nearest = NearestVisible();

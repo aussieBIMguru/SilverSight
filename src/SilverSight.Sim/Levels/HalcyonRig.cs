@@ -40,6 +40,7 @@ public static partial class HalcyonRig
     {
         LevelBuilder b = new("halcyon");
         BuildBlock(b);
+        BuildLanding(b);
         BuildDrillHall(b);
         BuildDeck(b);
         BuildLightBay(b);

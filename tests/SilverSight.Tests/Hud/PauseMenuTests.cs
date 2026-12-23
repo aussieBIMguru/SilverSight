@@ -29,7 +29,7 @@ public sealed class PauseMenuTests
     }
 
     [Fact]
-    public void TheFightsComeFirst_AndEveryBayOffered_IsOneTheRigHas()
+    public void TheWholeRigComesFirst_ThenTheFights_AndEveryBayOffered_IsOneTheRigHas()
     {
         PauseMenu menu = new("secret", night: false);
         Level rig = Level.Build(HalcyonRig.Build(out _, RigGuards.None));
@@ -37,7 +37,9 @@ public sealed class PauseMenuTests
         menu.Move(2);
         PauseChoice first = menu.Choose();
         Assert.Equal(PauseAction.GoToBay, first.Action);
-        Assert.Equal("ambush", first.Bay);
+        Assert.Equal("all", first.Bay);
+        menu.Move(1);
+        Assert.Equal("ambush", menu.Choose().Bay);
 
         Assert.All(PauseMenu.Bays, bay => Assert.NotNull(rig.FindPad($"bay.{bay.Bay}")));
         Assert.Equal(PauseMenu.Bays.Count, PauseMenu.Bays.Select(bay => bay.Bay).Distinct().Count());

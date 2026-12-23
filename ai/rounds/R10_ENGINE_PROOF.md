@@ -38,7 +38,7 @@ New features. Objectives, results, menus, story. If something is missing, it goe
 | # | Phase | Done when | Status |
 |---|---|---|---|
 | P0 | Sceptic's review | The whole codebase read as a stranger would: `CLAUDE.md` rules kept? Files too big, systems tangled, numbers unnamed, per-frame allocation, tests that prove nothing? Findings listed and ranked in the progress log; the worst fixed, each bug with a test that fails without the fix; the rest in the backlog. The three files past 500 lines split. | Done |
-| P1 | Everything at once | `--bay all`: the landing, the full garrison and the wing together, by day and by night. A bot walks landing to helipad loud and quiet and does every job on the way. Stills of the landing, the route's main views, day and night. | |
+| P1 | Everything at once | `--bay all`: the landing, the full garrison and the wing together, by day and by night. A bot walks landing to helipad loud and quiet and does every job on the way. Stills of the landing, the route's main views, day and night. | Done |
 | P2 | Speed | `--bench` measures frame time, triangles and draw calls from the worst spots and writes `artifacts/bench.txt`; 60 fps held and the budget met, or what breaks it fixed. A test proves a steady sim step allocates nothing. The 30-minute soak passes. | |
 | P3 | Clean-up | Every engine note in the backlog fixed, or kept with a reason beside it. Shader warnings fail the build. `level.json` written from the builder, loaded back, and a test proves the two are the same level (R11 needs it). | |
 | P4 | Sign-off | **Attended.** Gavin plays `--bay all` quiet and loud from the sheet below. His notes are fixed here. | |
@@ -155,6 +155,31 @@ No reader found a determinism break, a wall clock, an unseeded random, or shared
 **Not seen or heard.** A tracer in flight (a still of firing on the range showed no streak in that frame); lamps re-baking after a blast; a restart after dying with the alarm on. All three are host or drawing code no test reaches.
 
 **Stills looked at:** the corridor from the start pad (unchanged); the range with the rifle firing; the wing's office with its glass screen.
+
+### P1: everything at once (23 Dec 2026)
+
+**Built.** `--bay all` (first line of the pause menu, "THE WHOLE RIG"). A boat landing under the block (`HalcyonRig.All.cs`): an open stage with a moored launch, a rail to the sea, and a blast door into the foot of the stairs beside the pump room. `RigGuards.All` puts the garrison's eleven, the barracks' six and the wing's two on the rig together. You start on the landing with everything, and armour by difficulty. Nothing about the old bays changed, and their tests still pass.
+
+**The bot** (`tests/Support/RigBot.cs`) plays it with plain commands and finds its way by rooms and portals, as guards do. Its route: up from the landing; the kit in the drill hall; shoot the lobby camera from the doorway; blue card; the office (decoder, key, amber card); the terminal (laser grid off, files copied, eight seconds at the screen); the closet for the safe's combination; the vault (red card); the safe; a charge on the generator; out across the deck to the helipad. Loud, it runs with the rifle. Quiet, it crouches with the silenced pistol and shoots only who it sees. Things it had to learn, each of which a player has to as well: a guard with his hands up must be knocked out or he is in the way and then raises the alarm; when a stray round jams the closet's lock the safe must be cracked by ear (it does: it turns the dial and stops on the heavier click); running from its own charge without shooting back gets it shot in the back.
+
+**What it found, over twelve seeds each** (finished / died):
+
+| Player | Agent | Secret Agent | Covert Agent |
+|---|---|---|---|
+| Loud, average (slow, sprays from the hip) | 11 / 0 | 1 / 10 | |
+| Loud, good (quick, aims, short bursts) | 12 / 0 | 6 / 5 | 0 / 12 |
+| Loud, near-perfect (one round to the head) | | 3 of 3 | 11 / 1 |
+| Quiet, near-perfect, day | | 12 / 0, alarm never rang in 7 | |
+| Quiet, near-perfect, night | | 12 / 0, alarm never rang in 7 | |
+| Quiet, good, night | | 0 / 12 | |
+
+Read with care. The bot has no idea of cover, never backs off, and "quiet" for it means shooting first, not staying unseen: a good player who can't do that with a pistol at a crouch dies every time, which says more about the bot than the rig. What the table does say: **the difficulties are far apart on a whole level** (the same regular player goes from 12 in 12 to 6 to none), and **there is nothing on the rig to get health or armour back**, so nineteen guards is a long way on one vest. Both are for Gavin to judge in P4, and are in the sheet. A handful of runs (3 in 108) ended with the bot unable to reach a device past a guard standing in a doorway: the bot's limit, noted.
+
+**Tests** (845 pass, one measurement skipped by design): nothing on the whole rig can lock you out from the landing; everyone is on it; an ordinary and a regular player clear it loud on Agent (at least 6 of 8 seeds); on Covert Agent only the near-perfect one does; quiet clears it by day and by night with the alarm never ringing in at least 2 of 8; the same seed plays the same run. The asks sit well inside what was measured, so a small shift in balance doesn't fail the build and a broken route does.
+
+**Stills looked at:** the landing by day and night (the door under its lamp), the launch and the rail from the door, the corridor with the patrol coming, the deck at night with the garrison in the flood lamps' pools, the drill hall with the kit on the floor, the wing's lobby with its guard, the blue card and the camera.
+
+**Not seen or heard:** anything in the `all` bay moving. The bot's runs are headless. The launch is a rust-coloured box with a smaller box on it.
 
 ## Feedback
 
