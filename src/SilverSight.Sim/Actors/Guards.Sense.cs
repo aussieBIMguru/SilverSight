@@ -165,10 +165,10 @@ public sealed partial class Guards
         Vector2 forward = new(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw));
         float cone = MathF.Cos((guard.Alert ? Tuning.AlertDegrees : Tuning.EdgeDegrees) * MathF.PI / 180f);
         IReadOnlyList<FigureState> all = _figures.States;
-        for (int i = 0; i < all.Count && i < 64; i++)
+        for (int i = 0; i < all.Count; i++)
         {
             FigureState other = all[i];
-            if (!other.IsDown || GuardOf(i) < 0 || (guard.BodiesSeen & (1UL << i)) != 0)
+            if (!other.IsDown || GuardOf(i) < 0 || guard.BodiesSeen[i])
             {
                 continue;
             }
@@ -180,7 +180,7 @@ public sealed partial class Guards
             bool ahead = flat.LengthSquared() < 0.25f || Vector2.Dot(Vector2.Normalize(flat), forward) >= cone;
             if (distance < Tuning.BodySightMetres && ahead && _level.HasLineOfSight(_state, eye, lying, body.Room))
             {
-                guard.BodiesSeen |= 1UL << i;
+                guard.BodiesSeen[i] = true;
                 guard.FoundBody = i;
                 return;
             }
@@ -226,40 +226,7 @@ public sealed partial class Guards
         }
 
         // Everyone who hears it is alert from now on. The nearest few who aren't already busy go and look.
-        int going = 0;
-        for (int i = 0; i < _guards.Length; i++)
-        {
-            going += _guards[i].Responding ? 1 : 0;
-        }
-
-        Span<int> heard = stackalloc int[_guards.Length];
-        Span<float> how = stackalloc float[_guards.Length];
-        int count = 0;
-        for (int i = 0; i < _guards.Length; i++)
-        {
-            if (Hears(i, position, room, loudnessMetres, out float strength))
-            {
-                heard[count] = i;
-                how[count++] = strength;
-            }
-        }
-
-        while (count > 0)
-        {
-            int best = 0;
-            for (int i = 1; i < count; i++)
-            {
-                if (how[i] > how[best])
-                {
-                    best = i;
-                }
-            }
-
-            int index = heard[best];
-            heard[best] = heard[count - 1];
-            how[best] = how[--count];
-            HearShot(index, position, room, respond: going < Tuning.MaxResponders, ref going);
-        }
+        SendToLook(position, room, loudnessMetres, position, room, except: -1);
     }
 
     /// <summary>Whether a guard on his feet, who can sense, hears a noise; and how well.</summary>
@@ -314,7 +281,7 @@ public sealed partial class Guards
             }
 
             guard.Alert = true;
-            guard.BodiesSeen |= 1UL << _guards[victim].Figure;
+            guard.BodiesSeen[_guards[victim].Figure] = true;
             if (guard.SeesPlayer)
             {
                 guard.Notice = 1f;

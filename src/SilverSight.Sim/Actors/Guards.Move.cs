@@ -19,6 +19,9 @@ public sealed partial class Guards
     /// <summary>How quickly a knock from a hit is paid out as movement: this share of what is left, each second.</summary>
     private const float KnockPerSecond = 12f;
 
+    /// <summary>The most points of his path he can tick off in one step: they are never that close together in practice.</summary>
+    private const int MostPointsAStep = 3;
+
     private static readonly PoseClip Idle = Poses.Find("idle");
 
     /// <summary>
@@ -33,7 +36,10 @@ public sealed partial class Guards
         Vector2 heading = default;
         float target = 0f;
 
-        if (wishSpeed > 0f && !guard.Path.Done)
+        // On the step he reaches a point of his path he heads straight for the next one. Stopping for that
+        // step would drop him to a standstill at every doorway and crate corner, and a runner takes half a
+        // second to get back up to speed.
+        for (int reached = 0; reached <= MostPointsAStep && wishSpeed > 0f && !guard.Path.Done; reached++)
         {
             Vector3 point = guard.Path.Point(guard.Path.Next);
             Vector2 to = new Vector2(point.X, point.Z) - from;
@@ -41,12 +47,16 @@ public sealed partial class Guards
             if (distance < Tuning.ArriveMetres)
             {
                 guard.Path.Next++;
+                continue;
             }
-            else if (!WaitsForDoor(guard, from, events))
+
+            if (!WaitsForDoor(guard, from, events))
             {
                 heading = to / distance;
                 target = MathF.Min(wishSpeed, distance / stepSeconds);
             }
+
+            break;
         }
 
         guard.Speed = heading == default ? 0f : Approach(guard.Speed, target, Tuning.Acceleration * stepSeconds);

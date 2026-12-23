@@ -34,8 +34,11 @@ public readonly record struct SpokenLine(int Guard, string Text, Vector3 Positio
 /// zones are the <see cref="Figures"/>'; their paths come from the rooms and portals.
 /// </summary>
 /// <remarks>
-/// Split by concern: movement in <c>Guards.Move.cs</c>, reactions and falls in <c>Guards.React.cs</c>, senses
-/// in <c>Guards.Sense.cs</c>, decisions in <c>Guards.Think.cs</c>.
+/// Split by concern: movement in <c>Guards.Move.cs</c>; reactions, falls and guns on the floor in
+/// <c>Guards.React.cs</c>; eyes in <c>Guards.Sense.cs</c> and ears in <c>Guards.Hear.cs</c>; calm decisions in
+/// <c>Guards.Think.cs</c>, the ladder from curious to searching in <c>Guards.Alert.cs</c>, bodies and the alarm
+/// in <c>Guards.Alarm.cs</c>, hold-ups in <c>Guards.HoldUp.cs</c>, the fight in <c>Guards.Fight.cs</c>,
+/// grenades and the knife in <c>Guards.Arsenal.cs</c>, and what they find broken in <c>Guards.Traces.cs</c>.
 /// </remarks>
 public sealed partial class Guards
 {
@@ -82,6 +85,7 @@ public sealed partial class Guards
             guard.HabitIn = Tuning.HabitGapMin + (Tuning.HabitGapMax - Tuning.HabitGapMin) * random.NextFloat();
             guard.Magazine = def.Guard.Kind == GuardKind.Officer ? PistolRounds : RifleRounds;
             guard.Grenades = def.Guard.Kind == GuardKind.Officer || def.Guard.Dummy ? 0 : Tuning.GrenadesEach;
+            guard.BodiesSeen = new bool[level.Figures.Count];
             guard.Wave = def.Guard.Wave;
             if (guard.Wave > 0)
             {
@@ -230,6 +234,10 @@ public sealed partial class Guards
         state.Notice = 0f;
         state.SeesPlayer = false;
         state.ReactionLeft = 0f;
+        state.FleeLeft = 0f;
+
+        // He is no longer one of the few out looking into a noise: the next shot needs someone free to answer it.
+        state.Responding = false;
         StopFiring(state);
         _figures.SetArms(state.Figure, null);
         EndChat(guard);

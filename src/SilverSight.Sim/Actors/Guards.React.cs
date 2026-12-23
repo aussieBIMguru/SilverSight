@@ -244,6 +244,15 @@ public sealed partial class Guards
 
         gunId = _looseGuns[nearest].GunId;
         _looseGuns[nearest] = _looseGuns[nearest] with { There = false };
+
+        // Its owner has no gun on the floor any more. Left pointing at the slot, he would go on deciding
+        // about a gun that isn't there, or go to fetch the next man's when the slot is used again.
+        int owner = _looseGuns[nearest].Owner;
+        if (owner >= 0 && owner < _guards.Length && _guards[owner].DroppedGun == nearest)
+        {
+            _guards[owner].DroppedGun = -1;
+        }
+
         return true;
     }
 

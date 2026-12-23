@@ -1,12 +1,13 @@
 using System.Numerics;
+using SilverSight.Sim.Bodies;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.World;
 
 namespace SilverSight.Sim.Actors;
 
-// What the alarm brings (R6): two waves of guards who were waiting out of sight, a fixed time apart, and
-// then no more. Shutting the alarm off cancels a wave that hasn't set out. A button that has been shot out
-// can't be used by anyone.
+// The alarm: a body found, the run for a button, raising and stopping it, and what it brings (R6): two
+// waves of guards who were waiting out of sight, a fixed time apart, and then no more. Shutting the alarm
+// off cancels a wave that hasn't set out. A button that has been shot out can't be used by anyone.
 public sealed partial class Guards
 {
     /// <summary>A bullet landing this close to an alarm button breaks it, in metres.</summary>
@@ -131,6 +132,224 @@ public sealed partial class Guards
         {
             events.Add(new SimEvent(SimEventKind.WaveSetOut, -1, _alarmRaisedAt, sent, Detail: wave));
         }
+    }
+
+    /// <summary>How near a body he stops to kneel over it, in metres.</summary>
+    private const float KneelByMetres = 1.3f;
+
+    /// <summary>Seconds after which he gives up reaching a body, and reaching an alarm button.</summary>
+    private const float CheckBodyMostSeconds = 20f;
+
+    /// <inheritdoc cref="CheckBodyMostSeconds"/>
+    private const float RunForAlarmMostSeconds = 60f;
+
+    /// <summary>How far below a button its floor is, in metres: buttons are fixed at hand height.</summary>
+    private const float ButtonHeight = 1.3f;
+
+    /// <summary>He has seen a body, or someone asleep on the floor: shouts, and runs to it.</summary>
+    private void StartCheckBody(int index)
+    {
+        GuardState guard = _guards[index];
+        EndChat(index);
+        guard.Alert = true;
+        guard.Searches = true;
+        guard.CheckLeft = Tuning.CheckBodySeconds;
+        SetMind(index, GuardMind.CheckBody);
+        Say(index, Pick(GuardLines.Body), shout: true);
+        RaiseOthers(index);
+        if (!GoTo(index, _figures.States[guard.FoundBody].Position, Tuning.RunSpeed))
+        {
+            StartRunForAlarm(index);
+        }
+    }
+
+    private void ThinkCheckBody(int index, float stepSeconds)
+    {
+        GuardState guard = _guards[index];
+        Vector3 lying = _figures.States[guard.FoundBody].Position, mine = _figures.States[guard.Figure].Position;
+        bool beside = Vector2.Distance(new Vector2(lying.X, lying.Z), new Vector2(mine.X, mine.Z)) < KneelByMetres;
+        if (!beside && guard.MindSeconds < CheckBodyMostSeconds)
+        {
+            // Still on his way; or knocked off it (he ran from a grenade), in which case he sets off again.
+            // A finished path is not the same as having arrived.
+            if (!guard.Path.Done || GoTo(index, lying, Tuning.RunSpeed))
+            {
+                return;
+            }
+        }
+
+        // Kneel over him for a moment, then go for the alarm.
+        Halt(index);
+        Face(index, lying);
+        guard.Stance = ReactionClips.KneeRight;
+        guard.CheckLeft -= stepSeconds;
+        if (guard.CheckLeft <= 0f)
+        {
+            guard.Interest = lying;
+            guard.InterestRoom = _figures.States[guard.FoundBody].Room;
+            guard.FoundBody = -1;
+            StartRunForAlarm(index);
+        }
+    }
+
+    /// <summary>
+    /// Runs for the nearest alarm button he can reach. Returns true if he has set off for one. With none, or
+    /// the alarm already ringing, he searches instead, unless the caller has something better for him to do.
+    /// </summary>
+    /// <param name="index">Which guard.</param>
+    /// <param name="searchIfNone">False to leave him doing what he was when there is no button to run for.</param>
+    private bool StartRunForAlarm(int index, bool searchIfNone = true)
+    {
+        GuardState guard = _guards[index];
+        FigureState body = _figures.States[guard.Figure];
+        guard.FoundBody = -1;
+        guard.Alert = true;
+        guard.AlarmButton = -1;
+        if (!AlarmOn)
+        {
+            // Nearest first, by the straight line; the first he can find a way to is the one.
+            Span<bool> tried = stackalloc bool[_alarmStands.Length];
+            _buttonBroken.CopyTo(tried);
+            for (int n = 0; n < _alarmStands.Length && guard.AlarmButton < 0; n++)
+            {
+                int nearest = -1;
+                float best = float.MaxValue;
+                for (int i = 0; i < _alarmStands.Length; i++)
+                {
+                    float distance = Vector3.DistanceSquared(_alarmStands[i], body.Position);
+                    if (!tried[i] && distance < best)
+                    {
+                        best = distance;
+                        nearest = i;
+                    }
+                }
+
+                if (nearest < 0)
+                {
+                    break;
+                }
+
+                tried[nearest] = true;
+                if (GoTo(index, _alarmStands[nearest], guard.Limping ? Tuning.LimpSpeed : Tuning.RunSpeed))
+                {
+                    guard.AlarmButton = nearest;
+                    SetMind(index, GuardMind.RunForAlarm);
+                }
+            }
+        }
+
+        if (guard.AlarmButton >= 0)
+        {
+            return true;
+        }
+
+        if (searchIfNone)
+        {
+            SearchForTheCause(index);
+        }
+
+        return false;
+    }
+
+    private void ThinkRunForAlarm(int index, List<SimEvent> events)
+    {
+        GuardState guard = _guards[index];
+        FigureState body = _figures.States[guard.Figure];
+        if (!AlarmOn && guard.AlarmButton >= 0 && guard.MindSeconds < RunForAlarmMostSeconds)
+        {
+            Vector3 stand = _alarmStands[guard.AlarmButton];
+            bool there = Vector2.Distance(new Vector2(body.Position.X, body.Position.Z), new Vector2(stand.X, stand.Z)) < AtPadMetres;
+            if (!there)
+            {
+                // Still running; or knocked off his way (he ran from a grenade), in which case he sets off
+                // again. The alarm is raised at the button, never from wherever his path happened to end.
+                if (!guard.Path.Done || GoTo(index, stand, guard.Limping ? Tuning.LimpSpeed : Tuning.RunSpeed))
+                {
+                    return;
+                }
+            }
+            else if (!_buttonBroken[guard.AlarmButton])
+            {
+                // A button shot out while he was on his way is no use to him.
+                RaiseAlarm(_alarmButtons[guard.AlarmButton], events);
+            }
+        }
+
+        // Raised, by him or by someone else on the way: now he looks for whoever caused it.
+        guard.AlarmButton = -1;
+        SearchForTheCause(index);
+    }
+
+    /// <summary>
+    /// Searches where the trouble was: the body he found, the place he last saw or heard you. Only a guard
+    /// with nothing to go on searches round where he stands.
+    /// </summary>
+    private void SearchForTheCause(int index)
+    {
+        GuardState guard = _guards[index];
+        if (guard.InterestRoom < 0)
+        {
+            FigureState body = _figures.States[guard.Figure];
+            guard.Interest = body.Position;
+            guard.InterestRoom = body.Room;
+        }
+
+        StartSearch(index, Tuning.SearchPlaces);
+    }
+
+    /// <summary>The alarm goes off: it rings, the beacons light, and every guard is on alert from now on.</summary>
+    public void RaiseAlarm(int button, List<SimEvent> events)
+    {
+        ButtonDef def = _level.Def.Buttons[button];
+        RaiseAlarmAt(def.Position with { Y = def.Position.Y - ButtonHeight }, _level.RoomIndex(def.Room), events, button);
+    }
+
+    /// <summary>
+    /// The alarm goes off from somewhere that isn't a button: a camera that has seen enough. The waves run
+    /// to that place unless a guard has seen where the player is.
+    /// </summary>
+    /// <param name="position">Where it was raised, at floor level.</param>
+    /// <param name="room">The room that is in.</param>
+    /// <param name="events">Where to report it.</param>
+    /// <param name="button">The button pressed, or −1.</param>
+    public void RaiseAlarmAt(Vector3 position, int room, List<SimEvent> events, int button = -1)
+    {
+        if (AlarmOn)
+        {
+            return;
+        }
+
+        AlarmOn = true;
+        _state.AlarmOn = true;
+        _alarmRaisedAt = position;
+        _alarmRaisedRoom = room;
+
+        // The first wave sets out in a moment; raised again after being shut off, the next one does.
+        _nextWave = Math.Max(1, _nextWave);
+        _waveIn = Tuning.WaveDelaySeconds;
+        events.Add(new SimEvent(SimEventKind.AlarmRaised, button, position + Vector3.UnitY * ButtonHeight));
+        for (int i = 0; i < _guards.Length; i++)
+        {
+            GuardState guard = _guards[i];
+            if (!guard.Def.Dummy && guard.Mind is not (GuardMind.Down or GuardMind.Reserve))
+            {
+                guard.Alert = true;
+                CarryGunFor(i);
+            }
+        }
+    }
+
+    /// <summary>Shuts the alarm off. Guards who heard it stay alert.</summary>
+    public void StopAlarm(List<SimEvent> events)
+    {
+        if (!AlarmOn)
+        {
+            return;
+        }
+
+        AlarmOn = false;
+        _state.AlarmOn = false;
+        events.Add(new SimEvent(SimEventKind.AlarmStopped, -1, default));
     }
 
     /// <summary>The alarm stand nearest a point that still works, or −1.</summary>

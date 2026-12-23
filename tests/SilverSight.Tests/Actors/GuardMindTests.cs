@@ -494,7 +494,7 @@ public sealed class GuardMindTests
         guard.FoundBody = mind == GuardMind.CheckBody ? sim.Guards.All[1].Figure : -1;
         guard.Notice = mind == GuardMind.Spotted ? 1f : 0f;
         guard.HasSpotted = mind == GuardMind.Spotted;
-        guard.BodiesSeen = ulong.MaxValue;
+        Array.Fill(guard.BodiesSeen, true);
 
         StepGuards(sim, Gone, 150f);
 

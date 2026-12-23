@@ -205,7 +205,6 @@ public sealed class GuardState
     internal Vector2 Knock;
     internal float HabitIn;
     internal int LastHabit = -1;
-    internal int LastDeath = -1;
     internal int LastReaction = -1;
     internal float AimedAtFor;
     internal float UnwatchedFor;
@@ -219,9 +218,9 @@ public sealed class GuardState
     internal int SightRay;
     internal int ClearRays;
     internal float PickUpLeft;
-    internal bool ToldCurious;
-    internal bool ToldSuspicious;
-    internal ulong BodiesSeen;
+
+    // The bodies he has already found, by figure index: one flag each, so a level may hold any number.
+    internal bool[] BodiesSeen = [];
     internal float HabitLeft;
     internal float CheckLeft;
     internal float LookBase;
