@@ -15,6 +15,9 @@ public static partial class HalcyonRig
     /// </summary>
     public const string AllPad = "bay.all";
 
+    /// <summary>The name of the rig's level file in <c>assets/levels</c>: the whole rig, everyone on it, by day.</summary>
+    public const string LevelFileName = "halcyon.json";
+
     /// <summary>The room the <c>all</c> bay's way out ends in: the helipad.</summary>
     public const string HelipadRoom = "deck.pad.a";
 

@@ -40,7 +40,7 @@ New features. Objectives, results, menus, story. If something is missing, it goe
 | P0 | Sceptic's review | The whole codebase read as a stranger would: `CLAUDE.md` rules kept? Files too big, systems tangled, numbers unnamed, per-frame allocation, tests that prove nothing? Findings listed and ranked in the progress log; the worst fixed, each bug with a test that fails without the fix; the rest in the backlog. The three files past 500 lines split. | Done |
 | P1 | Everything at once | `--bay all`: the landing, the full garrison and the wing together, by day and by night. A bot walks landing to helipad loud and quiet and does every job on the way. Stills of the landing, the route's main views, day and night. | Done |
 | P2 | Speed | `--bench` measures frame time, triangles and draw calls from the worst spots and writes `artifacts/bench.txt`; 60 fps held and the budget met, or what breaks it fixed. A test proves a steady sim step allocates nothing. The 30-minute soak passes. | Done |
-| P3 | Clean-up | Every engine note in the backlog fixed, or kept with a reason beside it. Shader warnings fail the build. `level.json` written from the builder, loaded back, and a test proves the two are the same level (R11 needs it). | |
+| P3 | Clean-up | Every engine note in the backlog fixed, or kept with a reason beside it. Shader warnings fail the build. `level.json` written from the builder, loaded back, and a test proves the two are the same level (R11 needs it). | Done |
 | P4 | Sign-off | **Attended.** Gavin plays `--bay all` quiet and loud from the sheet below. His notes are fixed here. | |
 
 ## Watch for
@@ -211,6 +211,18 @@ The budget is 16.7 ms a frame, 5,000 shape triangles and 20,000 flat. **Held, by
 **Tests.** 857 pass. New: the steady step allocates nothing; a step is inside 2 ms (a loose bound, for a busy machine); the half-hour soak; the bench's own arithmetic, that it throws away warm-up frames and says "not held" and "over budget" when it should; every bench view is inside a room of the rig.
 
 **Not seen.** The bench's window was open for half a minute at thousands of frames a second; I read its report, not its picture.
+
+### P3: clean-up (23 Dec 2026)
+
+**Levels as JSON** (`Sim/World/LevelJson.cs`, D-59 closed). A `LevelDef` written out and read back loses nothing: every field, kinds as words, each point on one line, the format's number first. `assets/levels/halcyon.json` (161 KB: the whole rig, everyone on it) is written from the builder by `.\dev.ps1 levels`, and a test fails if the two differ. The strongest test plays the same seeded bot run on the rig from its builder and the rig from its file and gets the same result to the last digit. A broken file is reported with a reason, never thrown; a small level written by hand, leaving out everything with a default, reads and builds. **This is what R11 stands on.** The night rig is not a file: night is a change laid over the day level in code.
+
+**Shader warnings fail the build.** Proven by putting one in: the content builder printed its `W:` line and still said "0 Warning(s)"; `dev.ps1 build` now fails on such a line, and `check` compiles the shaders afresh every time, since the builder only prints a warning on the build that really compiles. Plain `dotnet build` still can't see them (the content builder's own task swallows the line); it does now treat C# warnings as errors.
+
+**The backlog's engine notes.** Each is fixed and removed, or kept under one of four reasons written at the top of that section: it waits for the round that needs it; it is polish nobody has asked for; it only matters at a size not yet reached (with R10's measurements); or it changes how play feels and needs Gavin's play first. Two things the bot found are added for the sign-off: the gulf between difficulties over a whole level with nothing to heal or re-armour you, and a stray round jamming a needed lock for good.
+
+**ENGINE.md is 0.11:** the rule that what can't be drawn can't be seen; who gets a press of Use; one rule for breaking; a round's own flight; the bot; levels as files; how speed is measured.
+
+**Tests:** 870 pass, 1 measurement skipped by design. `.\dev.ps1 check` is green.
 
 ## Feedback
 

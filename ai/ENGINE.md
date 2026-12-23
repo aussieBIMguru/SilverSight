@@ -1,6 +1,8 @@
 # SilverSight: Engine design
 
-*Version 0.10 · 23 Dec 2026. The design from the top down: the whole first, then each system, then how each is proven. `BRIEF.md` says what the game is; this says how the engine is put together. Numbers are first guesses.*
+*Version 0.11 · 23 Dec 2026. The design from the top down: the whole first, then each system, then how each is proven. `BRIEF.md` says what the game is; this says how the engine is put together. Numbers are first guesses.*
+
+*0.11 records what R10's review and proof settled: a look that leaves the level sees nothing (§3), one rule for what breaks a device (§8), each round reporting its own flight (§5), levels as files, and how speed is measured (§9).*
 
 *0.7 adds what R4 settled while building §5 and §6: precision aim, what a kick does, hit zones, the HUD canvas and dials, and how sound is made and placed.*
 
@@ -86,6 +88,12 @@ Rooms and portals suit buildings; outdoors needs care (BRIEF §14's biggest risk
 | What blocks this body here? (walls, jambs, rails, shut doors, props, steps too high) | Player, guards |
 | Which rooms can be seen from here? (portal flood) | Drawing; later, which guards are awake |
 | How much light reaches this point? | Baking, characters, guard sight |
+
+**What can't be drawn can't be seen (R10).** The picture is drawn through portals, so sight is judged through portals too. A line of sight that leaves the rooms on its way (over a rail and across open water, above the top of a yard's wall, from a point in no room) is "not seen", for guards, cameras and the player's reach alike. A bullet on the same line is different: it flies out of the level and hits nothing. A level that wants two places to see each other across a gap must join them with open-sky rooms, which is also what makes one drawn from the other.
+
+**A ray trusts nobody about where it starts.** The caller's room is used only if the origin is really in it; otherwise the room is looked up. A muzzle, a hand or a leaning head may have crossed into the next room without its body.
+
+**Glass and light.** A look passes a pane and a shut door's vision panel. A bullet passes the panel, and breaks the pane on its way through (D-112). Light passes a pane, whole or broken, and never a shut door (D-56).
 
 ## 4. Lighting and graphics
 
@@ -341,6 +349,15 @@ Every device has a **state**, an optional **need** (a key item or gadget), a **u
 - **Lasers** (`Devices.Lasers`, D-107): `BeamAt(def, seconds)` is pure, so the sim, the drawing, the tests and a bot agree on where a beam is. `Touches` is the one rule for stepping over and ducking under.
 - **Inventory**: `Devices.ListInventory` fills a list the HUD shows while the Inventory button is held. Quest items are ids in `Devices.Quest`.
 
+### As settled in R10's review
+
+- **Who gets a press of Use.** A device answers one of three ways: it can be worked now; it would work if you had what it asks for (it takes the press, to refuse it); or it has nothing to do (a spent reader, a camera you can't jam). The last may still say a word, but leaves the press for the door or button beside it, and never hides a device further off that has something to say.
+- **One hold, one job.** When a job is done, Use must be let go before another starts: a breaker held does not flip back.
+- **One rule for breaking** (`Devices.Break`). A bullet breaks the small electrics: readers, locks, cameras, microphones, breaker boxes, terminals. A blast breaks those and generators. Nothing breaks a safe or a plant spot. Whatever broke it, a reader or lock jams its door, a generator's circuit dies, anyone sitting at it is thrown out, and a thing a mission needs says so.
+- **A blast reaches a fixed thing** (a device, a pane, a drum) only if no wall, floor or shut door is between them. Props in the way don't shield it: the thing may itself be a prop, or bolted to one.
+- **Getting up from a screen,** whatever was held counts for nothing until it has been let go: the trigger held to copy files does not fire the gun when a hit throws you out.
+- **A round reports its own flight** (`Tracer`): where from, which way, and how far before something stopped it. The view draws the streak from that and never has to pair a shot with whichever strike came next.
+
 ## 9. How each system is proven
 
 Every system gets three kinds of proof before the next one starts:
@@ -359,4 +376,16 @@ Every system gets three kinds of proof before the next one starts:
 | `devices` | One of everything above, wired together: cards, terminal, safe, camera, spotlight, charges, a short laser grid |
 | `guards` | Quiet patrols, an alarm, an ambush |
 | `deck` | Open air, long sight lines, fog, height |
-| `all` | Everything at once: the engine's final exam |
+| `all` | Everything at once: the engine's final exam. From the boat landing to the helipad, with the garrison, the barracks' waves and the wing's guards all on the rig (R10) |
+
+### The whole rig, played by a bot (R10)
+
+`tests/Support/RigBot.cs` plays the `all` bay with the commands a person has: look, move, Use, fire. It finds its way by rooms and portals, does every job on the route (kit, camera, three locked doors, terminal, safe, charge) and reaches the helipad, loud or quiet. It is the proof that the systems work together through the front door, not by a test reaching in. Tests ask for well under what it was measured to do, so they fail on a broken route and not on a small shift in balance. What it can't say is whether any of it is fair or fun.
+
+### Levels as files (R10)
+
+`LevelJson` writes a `LevelDef` as JSON and reads it back with nothing lost: every field, kinds as words, a point on one line, the format's number first. The C# builders remain the source until the designer takes over (R11); `assets/levels/halcyon.json` is written from them by `.\dev.ps1 levels`, and a test fails if the two differ. A second test plays the same seeded bot run on the level from the builder and the level from the file and asks for the same result to the last digit. A file that can't be read is reported with a reason and never thrown.
+
+### Measuring speed (R10)
+
+`.\dev.ps1 bench` runs a Release build with the frame rate unlimited, puts a free camera at each of the rig's widest views in turn with everyone on the rig, and writes `artifacts/bench.txt`: frame time (mean, p50, p95, p99, worst), the update and draw shares, triangles against the two budgets in §4, draw calls, and bytes allocated a frame. It says HELD or NOT HELD against a sixtieth of a second, and IN or OVER BUDGET. Two tests cover the sim's side: a steady step of the whole rig allocates nothing, and half an hour of it leaves nobody stuck and nothing growing.

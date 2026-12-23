@@ -1,0 +1,6417 @@
+{
+  "Format": 1,
+  "Level": {
+    "Sky": {
+      "Zenith": [0.3, 0.36, 0.45],
+      "Horizon": [0.62, 0.66, 0.7],
+      "SeaLevel": -18,
+      "SeaTexture": "sea",
+      "SkyTexture": "sky"
+    },
+    "Id": "halcyon",
+    "Rooms": [
+      {
+        "Id": "corridor",
+        "Outline": [[0, -2],[14, -2],[14, 0],[0, 0]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.6,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, -2],
+        "Look": {
+          "Wall": "concrete_wall",
+          "Floor": "floor_tiles",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.16, 0.14, 0.13],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "store",
+        "Outline": [[0, -8.3],[6, -8.3],[6, -2.3],[0, -2.3]
+        ],
+        "FloorY": 0,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, -8.3],
+        "Look": {
+          "Wall": "concrete_wall",
+          "Floor": "concrete_floor",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "control",
+        "Outline": [[6.3, -8.3],[14, -8.3],[14, -2.3],[6.3, -2.3]
+        ],
+        "FloorY": 0,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [6.3, -8.3],
+        "Look": {
+          "Wall": "metal_panel",
+          "Floor": "floor_tiles",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "mess",
+        "Outline": [[0, 0.3],[6, 0.3],[6, 5.3],[0, 5.3]
+        ],
+        "FloorY": 0,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0.3],
+        "Look": {
+          "Wall": "concrete_wall",
+          "Floor": "floor_tiles",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.16, 0.14, 0.13],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.corridor.store.a",
+        "Outline": [[2.4, -2],[3.6, -2],[3.6, -2.15],[2.4, -2.15]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.18, 0.17, 0.175],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.corridor.store.b",
+        "Outline": [[2.4, -2.15],[3.6, -2.15],[3.6, -2.3],[2.4, -2.3]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.18, 0.17, 0.175],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.corridor.control",
+        "Outline": [[9.3, -2],[10.7, -2],[10.7, -2.3],[9.3, -2.3]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.18, 0.17, 0.175],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.corridor.mess.a",
+        "Outline": [[3.6000004, 0],[2.3999996, 0],[2.3999996, 0.15],[3.6000004, 0.15]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.16, 0.14, 0.13],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.corridor.mess.b",
+        "Outline": [[3.6000004, 0.15],[2.3999996, 0.15],[2.3999996, 0.3],[3.6000004, 0.3]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.16, 0.14, 0.13],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "stairs.top",
+        "Outline": [[6.3, 0.3],[9.3, 0.3],[9.3, 1.3],[6.3, 1.3]
+        ],
+        "FloorY": 0,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [6.3, 0.3],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.08, 0.08, 0.1],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "stairs.1",
+        "Outline": [[6.3, 1.3],[6.3, 1.5],[9.3, 1.5],[9.3, 1.3]
+        ],
+        "FloorY": -0.2,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.08, 0.08, 0.1],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "stairs.2",
+        "Outline": [[6.3, 1.5],[6.3, 1.6999999],[9.3, 1.6999999],[9.3, 1.5]
+        ],
+        "FloorY": -0.4,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.08, 0.08, 0.1],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "stairs.3",
+        "Outline": [[6.3, 1.6999999],[6.3, 1.9],[9.3, 1.9],[9.3, 1.6999999]
+        ],
+        "FloorY": -0.6,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.08, 0.08, 0.1],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "stairs.4",
+        "Outline": [[6.3, 1.9],[6.3, 2.1],[9.3, 2.1],[9.3, 1.9]
+        ],
+        "FloorY": -0.8,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.08, 0.08, 0.1],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "stairs.5",
+        "Outline": [[6.3, 2.1],[6.3, 2.3],[9.3, 2.3],[9.3, 2.1]
+        ],
+        "FloorY": -1,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.08, 0.08, 0.1],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "stairs.6",
+        "Outline": [[6.3, 2.3],[6.3, 2.5],[9.3, 2.5],[9.3, 2.3]
+        ],
+        "FloorY": -1.2,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.08, 0.08, 0.1],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "stairs.7",
+        "Outline": [[6.3, 2.5],[6.3, 2.6999998],[9.3, 2.6999998],[9.3, 2.5]
+        ],
+        "FloorY": -1.4,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.08, 0.08, 0.1],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "stairs.8",
+        "Outline": [[6.3, 2.6999998],[6.3, 2.9],[9.3, 2.9],[9.3, 2.6999998]
+        ],
+        "FloorY": -1.6,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.08, 0.08, 0.1],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "stairs.9",
+        "Outline": [[6.3, 2.9],[6.3, 3.1],[9.3, 3.1],[9.3, 2.9]
+        ],
+        "FloorY": -1.8000001,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.08, 0.08, 0.1],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "stairs.10",
+        "Outline": [[6.3, 3.1],[6.3, 3.3],[9.3, 3.3],[9.3, 3.1]
+        ],
+        "FloorY": -2,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.08, 0.08, 0.1],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "stairs.11",
+        "Outline": [[6.3, 3.3],[6.3, 3.5],[9.3, 3.5],[9.3, 3.3]
+        ],
+        "FloorY": -2.2,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.08, 0.08, 0.1],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "stairs.12",
+        "Outline": [[6.3, 3.5],[6.3, 3.7],[9.3, 3.7],[9.3, 3.5]
+        ],
+        "FloorY": -2.4,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.08, 0.08, 0.1],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "stairs.13",
+        "Outline": [[6.3, 3.7],[6.3, 3.9],[9.3, 3.9],[9.3, 3.7]
+        ],
+        "FloorY": -2.6000001,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.08, 0.08, 0.1],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "stairs.14",
+        "Outline": [[6.3, 3.9],[6.3, 4.1],[9.3, 4.1],[9.3, 3.9]
+        ],
+        "FloorY": -2.8,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.08, 0.08, 0.1],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "stairs.15",
+        "Outline": [[6.3, 4.1],[6.3, 4.3],[9.3, 4.3],[9.3, 4.1]
+        ],
+        "FloorY": -3,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.08, 0.08, 0.1],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "stairs.bottom",
+        "Outline": [[6.3, 4.3],[9.3, 4.3],[9.3, 5.3],[6.3, 5.3]
+        ],
+        "FloorY": -3.2,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [6.3, 4.3],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.08, 0.08, 0.1],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.corridor.stairs.top",
+        "Outline": [[8.5, 0],[7.1000004, 0],[7.1000004, 0.3],[8.5, 0.3]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.12, 0.11, 0.114999995],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "pump",
+        "Outline": [[0, 0.3],[6, 0.3],[6, 5.3],[0, 5.3]
+        ],
+        "FloorY": -3.2,
+        "CeilingY": -0.4,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0.3],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.08, 0.08, 0.1],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.stairs.bottom.pump.a",
+        "Outline": [[6.3, 5.25],[6.3, 4.3500004],[6.15, 4.3500004],[6.15, 5.25]
+        ],
+        "FloorY": -3.2,
+        "CeilingY": -1.2,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.08, 0.08, 0.1],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.stairs.bottom.pump.b",
+        "Outline": [[6.15, 5.25],[6.15, 4.3500004],[6, 4.3500004],[6, 5.25]
+        ],
+        "FloorY": -3.2,
+        "CeilingY": -1.2,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.08, 0.08, 0.1],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "landing",
+        "Outline": [[6.3, 5.6],[13.7, 5.6],[13.7, 10.6],[6.3, 10.6]
+        ],
+        "FloorY": -3.2,
+        "CeilingY": 0.6,
+        "OpenSky": true,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [6.3, 5.6],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "hull_plate"
+        },
+        "RailEdges": [
+          2
+        ],
+        "EdgeTextures": [],
+        "Ambient": [0.62, 0.65, 0.68],
+        "Fog": {
+          "Colour": [0.62, 0.66, 0.7],
+          "Start": 14,
+          "End": 75
+        },
+        "LightCell": 2,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.stairs.bottom.landing.a",
+        "Outline": [[8.400001, 5.3],[7.2000003, 5.3],[7.2000003, 5.45],[8.400001, 5.45]
+        ],
+        "FloorY": -3.2,
+        "CeilingY": -1.2,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.35, 0.36499998, 0.39000002],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.stairs.bottom.landing.b",
+        "Outline": [[8.400001, 5.45],[7.2000003, 5.45],[7.2000003, 5.6],[8.400001, 5.6]
+        ],
+        "FloorY": -3.2,
+        "CeilingY": -1.2,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.35, 0.36499998, 0.39000002],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "move.hall",
+        "Outline": [[-14.3, -1.7],[-0.3, -1.7],[-0.3, 5.3],[-14.3, 5.3]
+        ],
+        "FloorY": 0,
+        "CeilingY": 4.5,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [-14.3, -1.7],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.corridor.move.hall.a",
+        "Outline": [[0, -0.3],[0, -1.7],[-0.15, -1.7],[-0.15, -0.3]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.18, 0.17, 0.175],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.corridor.move.hall.b",
+        "Outline": [[-0.15, -0.3],[-0.15, -1.7],[-0.3, -1.7],[-0.3, -0.3]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.18, 0.17, 0.175],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "move.ramp",
+        "Outline": [[-14.3, -6.7],[-12.3, -6.7],[-12.3, -1.7],[-14.3, -1.7]
+        ],
+        "FloorY": 0,
+        "CeilingY": 4.5,
+        "OpenSky": false,
+        "FloorGradient": [0, -0.3],
+        "FloorAnchor": [-14.3, -1.7],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "move.gantry",
+        "Outline": [[-14.3, -8.3],[-6.3, -8.3],[-6.3, -6.7],[-14.3, -6.7]
+        ],
+        "FloorY": 1.5,
+        "CeilingY": 4.5,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [-14.3, -8.3],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "move.steps.1",
+        "Outline": [[-12, -1.7],[-12, -2],[-10, -2],[-10, -1.7]
+        ],
+        "FloorY": 0.25,
+        "CeilingY": 4.5,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "move.steps.2",
+        "Outline": [[-12, -2],[-12, -2.3000002],[-10, -2.3000002],[-10, -2]
+        ],
+        "FloorY": 0.5,
+        "CeilingY": 4.5,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "move.steps.3",
+        "Outline": [[-12, -2.3000002],[-12, -2.6000001],[-10, -2.6000001],[-10, -2.3000002]
+        ],
+        "FloorY": 0.75,
+        "CeilingY": 4.5,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "move.steps.4",
+        "Outline": [[-12, -2.6000001],[-12, -2.9],[-10, -2.9],[-10, -2.6000001]
+        ],
+        "FloorY": 1,
+        "CeilingY": 4.5,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "move.steps.5",
+        "Outline": [[-12, -2.9],[-12, -3.2],[-10, -3.2],[-10, -2.9]
+        ],
+        "FloorY": 1.25,
+        "CeilingY": 4.5,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "move.steps.6",
+        "Outline": [[-12, -3.2],[-12, -3.5],[-10, -3.5],[-10, -3.2]
+        ],
+        "FloorY": 1.5,
+        "CeilingY": 4.5,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "move.landing",
+        "Outline": [[-12, -6.7],[-10, -6.7],[-10, -3.5],[-12, -3.5]
+        ],
+        "FloorY": 1.5,
+        "CeilingY": 4.5,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [-12, -6.7],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "move.shaft",
+        "Outline": [[-9.7, -6.7],[-8.5, -6.7],[-8.5, -1.7],[-9.7, -1.7]
+        ],
+        "FloorY": 0,
+        "CeilingY": 4.5,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [-9.7, -6.7],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "move.zig.1",
+        "Outline": [[-7.9, -5],[-7, -5],[-7, -1.7],[-7.9, -1.7]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.4,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [-7.9, -5],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "move.zig.2",
+        "Outline": [[-7.9, -5.9],[-4.5, -5.9],[-4.5, -5],[-7.9, -5]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.4,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [-7.9, -5.9],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "move.zig.3",
+        "Outline": [[-5.4, -5],[-4.5, -5],[-4.5, -3.2],[-5.4, -3.2]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.4,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [-5.4, -5],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "move.zig.4",
+        "Outline": [[-5.4, -3.2],[-2, -3.2],[-2, -2.3],[-5.4, -2.3]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.4,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [-5.4, -3.2],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "move.zig.5",
+        "Outline": [[-2.9, -2.3],[-2, -2.3],[-2, -1.7],[-2.9, -1.7]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.4,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [-2.9, -2.3],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "move.vent",
+        "Outline": [[-8.5, -4],[-7.9, -4],[-7.9, -3.2],[-8.5, -3.2]
+        ],
+        "FloorY": 0,
+        "CeilingY": 1.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [-8.5, -4],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "deck.1",
+        "Outline": [[14.3, -10],[22.3, -10],[22.3, 0],[14.3, 0]
+        ],
+        "FloorY": 0,
+        "CeilingY": 3.6,
+        "OpenSky": true,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [14.3, -10],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "hull_plate"
+        },
+        "RailEdges": [
+          0
+        ],
+        "EdgeTextures": [],
+        "Ambient": [0.7, 0.73, 0.76],
+        "Fog": {
+          "Colour": [0.62, 0.66, 0.7],
+          "Start": 14,
+          "End": 75
+        },
+        "LightCell": 2,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "deck.2",
+        "Outline": [[22.3, -10],[30.3, -10],[30.3, 0],[22.3, 0]
+        ],
+        "FloorY": 0,
+        "CeilingY": 3.6,
+        "OpenSky": true,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [22.3, -10],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "hull_plate"
+        },
+        "RailEdges": [
+          0
+        ],
+        "EdgeTextures": [],
+        "Ambient": [0.7, 0.73, 0.76],
+        "Fog": {
+          "Colour": [0.62, 0.66, 0.7],
+          "Start": 14,
+          "End": 75
+        },
+        "LightCell": 2,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "deck.4",
+        "Outline": [[14.3, 0],[22.3, 0],[22.3, 10],[14.3, 10]
+        ],
+        "FloorY": 0,
+        "CeilingY": 3.6,
+        "OpenSky": true,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [14.3, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "hull_plate"
+        },
+        "RailEdges": [
+          2
+        ],
+        "EdgeTextures": [],
+        "Ambient": [0.7, 0.73, 0.76],
+        "Fog": {
+          "Colour": [0.62, 0.66, 0.7],
+          "Start": 14,
+          "End": 75
+        },
+        "LightCell": 2,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "deck.5",
+        "Outline": [[22.3, 0],[30.3, 0],[30.3, 10],[22.3, 10]
+        ],
+        "FloorY": 0,
+        "CeilingY": 3.6,
+        "OpenSky": true,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [22.3, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "hull_plate"
+        },
+        "RailEdges": [
+          2
+        ],
+        "EdgeTextures": [],
+        "Ambient": [0.7, 0.73, 0.76],
+        "Fog": {
+          "Colour": [0.62, 0.66, 0.7],
+          "Start": 14,
+          "End": 75
+        },
+        "LightCell": 2,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "deck.6",
+        "Outline": [[30.3, 0],[38.3, 0],[38.3, 10],[30.3, 10]
+        ],
+        "FloorY": 0,
+        "CeilingY": 3.6,
+        "OpenSky": true,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [30.3, 0],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "hull_plate"
+        },
+        "RailEdges": [
+          2,
+          1
+        ],
+        "EdgeTextures": [],
+        "Ambient": [0.7, 0.73, 0.76],
+        "Fog": {
+          "Colour": [0.62, 0.66, 0.7],
+          "Start": 14,
+          "End": 75
+        },
+        "LightCell": 2,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "deck.ramp",
+        "Outline": [[30.3, -6],[33.3, -6],[33.3, -3],[30.3, -3]
+        ],
+        "FloorY": 0,
+        "CeilingY": 4.8,
+        "OpenSky": true,
+        "FloorGradient": [0.4, 0],
+        "FloorAnchor": [30.3, -6],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "hull_plate"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.7, 0.73, 0.76],
+        "Fog": {
+          "Colour": [0.62, 0.66, 0.7],
+          "Start": 14,
+          "End": 75
+        },
+        "LightCell": 2,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "deck.pad.a",
+        "Outline": [[33.3, -10],[38.3, -10],[38.3, 0],[33.3, 0]
+        ],
+        "FloorY": 1.2,
+        "CeilingY": 4.8,
+        "OpenSky": true,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [33.3, -10],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "hull_plate"
+        },
+        "RailEdges": [
+          0,
+          1
+        ],
+        "EdgeTextures": [],
+        "Ambient": [0.7, 0.73, 0.76],
+        "Fog": {
+          "Colour": [0.62, 0.66, 0.7],
+          "Start": 14,
+          "End": 75
+        },
+        "LightCell": 2,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "deck.pad.b",
+        "Outline": [[30.3, -10],[33.3, -10],[33.3, -6],[30.3, -6]
+        ],
+        "FloorY": 1.2,
+        "CeilingY": 4.8,
+        "OpenSky": true,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [30.3, -10],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "hull_plate"
+        },
+        "RailEdges": [
+          0
+        ],
+        "EdgeTextures": [],
+        "Ambient": [0.7, 0.73, 0.76],
+        "Fog": {
+          "Colour": [0.62, 0.66, 0.7],
+          "Start": 14,
+          "End": 75
+        },
+        "LightCell": 2,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "deck.pad.c",
+        "Outline": [[30.3, -3],[33.3, -3],[33.3, 0],[30.3, 0]
+        ],
+        "FloorY": 1.2,
+        "CeilingY": 4.8,
+        "OpenSky": true,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [30.3, -3],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "hull_plate"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.7, 0.73, 0.76],
+        "Fog": {
+          "Colour": [0.62, 0.66, 0.7],
+          "Start": 14,
+          "End": 75
+        },
+        "LightCell": 2,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.corridor.deck.1.a",
+        "Outline": [[14, -1.7],[14, -0.29999995],[14.15, -0.29999995],[14.15, -1.7]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.43, 0.435, 0.445],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.corridor.deck.1.b",
+        "Outline": [[14.15, -1.7],[14.15, -0.29999995],[14.3, -0.29999995],[14.3, -1.7]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.43, 0.435, 0.445],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "light.hall",
+        "Outline": [[4.4, 6.1],[14, 6.1],[14, 8.1],[4.4, 8.1]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.8,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [4.4, 6.1],
+        "Look": {
+          "Wall": "concrete_wall",
+          "Floor": "floor_tiles",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.06, 0.06, 0.07],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.light.hall.deck.4.a",
+        "Outline": [[14, 6.4],[14, 7.8],[14.15, 7.8],[14.15, 6.4]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.38, 0.395, 0.415],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.light.hall.deck.4.b",
+        "Outline": [[14.15, 6.4],[14.15, 7.8],[14.3, 7.8],[14.3, 6.4]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.38, 0.395, 0.415],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "light.bright",
+        "Outline": [[11, 8.4],[14, 8.4],[14, 11.9],[11, 11.9]
+        ],
+        "FloorY": 0,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [11, 8.4],
+        "Look": {
+          "Wall": "metal_panel",
+          "Floor": "floor_tiles",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.14, 0.14, 0.15],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 0.5,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "light.dark",
+        "Outline": [[7.7, 8.4],[10.7, 8.4],[10.7, 11.9],[7.7, 11.9]
+        ],
+        "FloorY": 0,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [7.7, 8.4],
+        "Look": {
+          "Wall": "concrete_wall",
+          "Floor": "concrete_floor",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.015, 0.015, 0.02],
+        "Fog": {
+          "Colour": [0.02, 0.02, 0.03],
+          "Start": 1.5,
+          "End": 11
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "light.red",
+        "Outline": [[4.4, 8.4],[7.4, 8.4],[7.4, 11.9],[4.4, 11.9]
+        ],
+        "FloorY": 0,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [4.4, 8.4],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.03, 0.03, 0.03],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.light.hall.light.bright",
+        "Outline": [[13.1, 8.1],[11.9, 8.1],[11.9, 8.4],[13.1, 8.4]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.1, 0.1, 0.11],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.light.hall.light.dark",
+        "Outline": [[9.799999, 8.1],[8.6, 8.1],[8.6, 8.4],[9.799999, 8.4]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.037499998, 0.037499998, 0.045],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.light.hall.light.red.a",
+        "Outline": [[6.4999995, 8.1],[5.299999, 8.1],[5.299999, 8.25],[6.4999995, 8.25]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.044999998, 0.044999998, 0.05],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.light.hall.light.red.b",
+        "Outline": [[6.4999995, 8.25],[5.299999, 8.25],[5.299999, 8.4],[6.4999995, 8.4]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.044999998, 0.044999998, 0.05],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "range",
+        "Outline": [[-12, 12.2],[22, 12.2],[22, 19.2],[-12, 19.2]
+        ],
+        "FloorY": 0,
+        "CeilingY": 3.6,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [-12, 12.2],
+        "Look": {
+          "Wall": "concrete_wall",
+          "Floor": "concrete_floor",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.16, 0.16, 0.17],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1.5,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.light.bright.range.a",
+        "Outline": [[13.9, 11.9],[12.9, 11.9],[12.9, 12.049999],[13.9, 12.049999]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.15, 0.15, 0.16],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 0.5,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.light.bright.range.b",
+        "Outline": [[13.9, 12.049999],[12.9, 12.049999],[12.9, 12.2],[13.9, 12.2]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.15, 0.15, 0.16],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 0.5,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "dummy.hall",
+        "Outline": [[0, -16.6],[14, -16.6],[14, -8.6],[0, -8.6]
+        ],
+        "FloorY": 0,
+        "CeilingY": 3.2,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, -16.6],
+        "Look": {
+          "Wall": "concrete_wall",
+          "Floor": "concrete_floor",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.17, 0.17, 0.18],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.store.dummy.hall.a",
+        "Outline": [[3.4, -8.3],[4.6, -8.3],[4.6, -8.450001],[3.4, -8.450001]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.185, 0.185, 0.2],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.store.dummy.hall.b",
+        "Outline": [[3.4, -8.450001],[4.6, -8.450001],[4.6, -8.6],[3.4, -8.6]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.185, 0.185, 0.2],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "barracks",
+        "Outline": [[-21.6, -1.2],[-14.6, -1.2],[-14.6, 4.8],[-21.6, 4.8]
+        ],
+        "FloorY": 0,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [-21.6, -1.2],
+        "Look": {
+          "Wall": "concrete_wall",
+          "Floor": "floor_tiles",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.14, 0.13, 0.12],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.move.hall.barracks.a",
+        "Outline": [[-14.3, 2.6],[-14.3, 1.4000001],[-14.450001, 1.4000001],[-14.450001, 2.6]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.17, 0.16499999, 0.17],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.move.hall.barracks.b",
+        "Outline": [[-14.450001, 2.6],[-14.450001, 1.4000001],[-14.6, 1.4000001],[-14.6, 2.6]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.17, 0.16499999, 0.17],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "wing.lobby",
+        "Outline": [[-5.6, 5.6],[-0.6, 5.6],[-0.6, 11.9],[-5.6, 11.9]
+        ],
+        "FloorY": 0,
+        "CeilingY": 3.2,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [-5.6, 5.6],
+        "Look": {
+          "Wall": "concrete_wall",
+          "Floor": "floor_tiles",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "wing.office",
+        "Outline": [[-10.2, 5.6],[-5.9, 5.6],[-5.9, 11.9],[-10.2, 11.9]
+        ],
+        "FloorY": 0,
+        "CeilingY": 3.2,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [-10.2, 5.6],
+        "Look": {
+          "Wall": "metal_panel",
+          "Floor": "floor_tiles",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "wing.vault",
+        "Outline": [[-14, 5.6],[-10.5, 5.6],[-10.5, 11.9],[-14, 11.9]
+        ],
+        "FloorY": 0,
+        "CeilingY": 3.2,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [-14, 5.6],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.03, 0.03, 0.04],
+        "Fog": {
+          "Colour": [0.02, 0.02, 0.03],
+          "Start": 2,
+          "End": 14
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "wing.closet",
+        "Outline": [[-0.3, 8],[2.2, 8],[2.2, 11.9],[-0.3, 11.9]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.8,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [-0.3, 8],
+        "Look": {
+          "Wall": "concrete_wall",
+          "Floor": "concrete_floor",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.move.hall.wing.lobby.a",
+        "Outline": [[-2.3999999, 5.3],[-3.6000001, 5.3],[-3.6000001, 5.45],[-2.3999999, 5.45]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.move.hall.wing.lobby.b",
+        "Outline": [[-2.3999999, 5.45],[-3.6000001, 5.45],[-3.6000001, 5.6],[-2.3999999, 5.6]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.wing.lobby.wing.office.a",
+        "Outline": [[-5.6, 9.299999],[-5.6, 8.1],[-5.75, 8.1],[-5.75, 9.299999]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.wing.lobby.wing.office.b",
+        "Outline": [[-5.75, 9.299999],[-5.75, 8.1],[-5.9, 8.1],[-5.9, 9.299999]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.wing.office.wing.vault.a",
+        "Outline": [[-10.2, 9.299999],[-10.2, 8.1],[-10.35, 8.1],[-10.35, 9.299999]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.115, 0.115, 0.13],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.wing.office.wing.vault.b",
+        "Outline": [[-10.35, 9.299999],[-10.35, 8.1],[-10.5, 8.1],[-10.5, 9.299999]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.115, 0.115, 0.13],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.wing.lobby.wing.closet.a",
+        "Outline": [[-0.6, 9.9],[-0.6, 10.9],[-0.45000002, 10.9],[-0.45000002, 9.9]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.wing.lobby.wing.closet.b",
+        "Outline": [[-0.45000002, 9.9],[-0.45000002, 10.9],[-0.3, 10.9],[-0.3, 9.9]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.wing.office.wing.lobby.a",
+        "Outline": [[-5.9, 10.6],[-5.9, 11.6],[-5.75, 11.6],[-5.75, 10.6]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.wing.office.wing.lobby.b",
+        "Outline": [[-5.75, 10.6],[-5.75, 11.6],[-5.6, 11.6],[-5.6, 10.6]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "wing.plant",
+        "Outline": [[-0.3, 5.6],[4.1, 5.6],[4.1, 7.7],[-0.3, 7.7]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.8,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [-0.3, 5.6],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 1
+      },
+      {
+        "Id": "door.wing.lobby.wing.plant.a",
+        "Outline": [[-0.6, 6.1],[-0.6, 7.1],[-0.45000002, 7.1],[-0.45000002, 6.1]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.wing.lobby.wing.plant.b",
+        "Outline": [[-0.45000002, 6.1],[-0.45000002, 7.1],[-0.3, 7.1],[-0.3, 6.1]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.2, 0.2, 0.22],
+        "Fog": {
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "wing.lasers",
+        "Outline": [[-22, 5.6],[-14.3, 5.6],[-14.3, 8.6],[-22, 8.6]
+        ],
+        "FloorY": 0,
+        "CeilingY": 3,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [-22, 5.6],
+        "Look": {
+          "Wall": "hull_plate",
+          "Floor": "deck_plate",
+          "Ceiling": "ceiling_panels"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.07, 0.07, 0.09],
+        "Fog": {
+          "Colour": [0.05, 0.03, 0.04],
+          "Start": 3,
+          "End": 20
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.wing.vault.wing.lasers.a",
+        "Outline": [[-14, 7.65],[-14, 6.5499997],[-14.15, 6.5499997],[-14.15, 7.65]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.05, 0.05, 0.065],
+        "Fog": {
+          "Colour": [0.02, 0.02, 0.03],
+          "Start": 2,
+          "End": 14
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      },
+      {
+        "Id": "door.wing.vault.wing.lasers.b",
+        "Outline": [[-14.15, 7.65],[-14.15, 6.5499997],[-14.3, 6.5499997],[-14.3, 7.65]
+        ],
+        "FloorY": 0,
+        "CeilingY": 2.1,
+        "OpenSky": false,
+        "FloorGradient": [0, 0],
+        "FloorAnchor": [0, 0],
+        "Look": {
+          "Wall": "door_frame",
+          "Floor": "deck_plate",
+          "Ceiling": "door_frame"
+        },
+        "RailEdges": [],
+        "EdgeTextures": [],
+        "Ambient": [0.05, 0.05, 0.065],
+        "Fog": {
+          "Colour": [0.02, 0.02, 0.03],
+          "Start": 2,
+          "End": 14
+        },
+        "LightCell": 1,
+        "TextureMetres": 2,
+        "Echo": -1,
+        "Hum": 0
+      }
+    ],
+    "Portals": [
+      {
+        "Id": "corridor|door.corridor.store.a",
+        "RoomA": "corridor",
+        "RoomB": "door.corridor.store.a",
+        "A": [2.4, -2],
+        "B": [3.6, -2],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "door.corridor.store.a|door.corridor.store.b",
+        "RoomA": "door.corridor.store.a",
+        "RoomB": "door.corridor.store.b",
+        "A": [3.6, -2.15],
+        "B": [2.4, -2.15],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": {
+          "Kind": "Slide",
+          "Texture": "door_metal",
+          "OpenSeconds": 0.7,
+          "HoldSeconds": 4,
+          "StartsOpen": false,
+          "Locked": false,
+          "OneWay": false,
+          "Window": false
+        }
+      },
+      {
+        "Id": "door.corridor.store.b|store",
+        "RoomA": "door.corridor.store.b",
+        "RoomB": "store",
+        "A": [3.6, -2.3],
+        "B": [2.4, -2.3],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "corridor|door.corridor.control",
+        "RoomA": "corridor",
+        "RoomB": "door.corridor.control",
+        "A": [9.3, -2],
+        "B": [10.7, -2],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "door.corridor.control|control",
+        "RoomA": "door.corridor.control",
+        "RoomB": "control",
+        "A": [10.7, -2.3],
+        "B": [9.3, -2.3],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "corridor|door.corridor.mess.a",
+        "RoomA": "corridor",
+        "RoomB": "door.corridor.mess.a",
+        "A": [3.6000004, 0],
+        "B": [2.3999996, 0],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "door.corridor.mess.a|door.corridor.mess.b",
+        "RoomA": "door.corridor.mess.a",
+        "RoomB": "door.corridor.mess.b",
+        "A": [2.3999996, 0.15],
+        "B": [3.6000004, 0.15],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": {
+          "Kind": "Swing",
+          "Texture": "door_wood",
+          "OpenSeconds": 0.6,
+          "HoldSeconds": 4,
+          "StartsOpen": false,
+          "Locked": false,
+          "OneWay": false,
+          "Window": false
+        }
+      },
+      {
+        "Id": "door.corridor.mess.b|mess",
+        "RoomA": "door.corridor.mess.b",
+        "RoomB": "mess",
+        "A": [2.3999996, 0.3],
+        "B": [3.6000004, 0.3],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "stairs.1|stairs.2",
+        "RoomA": "stairs.1",
+        "RoomB": "stairs.2",
+        "A": [6.3, 1.5],
+        "B": [9.3, 1.5],
+        "SillY": -0.2,
+        "HeadY": 3,
+        "Door": null
+      },
+      {
+        "Id": "stairs.2|stairs.3",
+        "RoomA": "stairs.2",
+        "RoomB": "stairs.3",
+        "A": [6.3, 1.6999999],
+        "B": [9.3, 1.6999999],
+        "SillY": -0.4,
+        "HeadY": 3,
+        "Door": null
+      },
+      {
+        "Id": "stairs.3|stairs.4",
+        "RoomA": "stairs.3",
+        "RoomB": "stairs.4",
+        "A": [6.3, 1.9],
+        "B": [9.3, 1.9],
+        "SillY": -0.6,
+        "HeadY": 3,
+        "Door": null
+      },
+      {
+        "Id": "stairs.4|stairs.5",
+        "RoomA": "stairs.4",
+        "RoomB": "stairs.5",
+        "A": [6.3, 2.1],
+        "B": [9.3, 2.1],
+        "SillY": -0.8,
+        "HeadY": 3,
+        "Door": null
+      },
+      {
+        "Id": "stairs.5|stairs.6",
+        "RoomA": "stairs.5",
+        "RoomB": "stairs.6",
+        "A": [6.3, 2.3],
+        "B": [9.3, 2.3],
+        "SillY": -1,
+        "HeadY": 3,
+        "Door": null
+      },
+      {
+        "Id": "stairs.6|stairs.7",
+        "RoomA": "stairs.6",
+        "RoomB": "stairs.7",
+        "A": [6.3, 2.5],
+        "B": [9.3, 2.5],
+        "SillY": -1.2,
+        "HeadY": 3,
+        "Door": null
+      },
+      {
+        "Id": "stairs.7|stairs.8",
+        "RoomA": "stairs.7",
+        "RoomB": "stairs.8",
+        "A": [6.3, 2.6999998],
+        "B": [9.3, 2.6999998],
+        "SillY": -1.4,
+        "HeadY": 3,
+        "Door": null
+      },
+      {
+        "Id": "stairs.8|stairs.9",
+        "RoomA": "stairs.8",
+        "RoomB": "stairs.9",
+        "A": [6.3, 2.9],
+        "B": [9.3, 2.9],
+        "SillY": -1.6,
+        "HeadY": 3,
+        "Door": null
+      },
+      {
+        "Id": "stairs.9|stairs.10",
+        "RoomA": "stairs.9",
+        "RoomB": "stairs.10",
+        "A": [6.3, 3.1],
+        "B": [9.3, 3.1],
+        "SillY": -1.8000001,
+        "HeadY": 3,
+        "Door": null
+      },
+      {
+        "Id": "stairs.10|stairs.11",
+        "RoomA": "stairs.10",
+        "RoomB": "stairs.11",
+        "A": [6.3, 3.3],
+        "B": [9.3, 3.3],
+        "SillY": -2,
+        "HeadY": 3,
+        "Door": null
+      },
+      {
+        "Id": "stairs.11|stairs.12",
+        "RoomA": "stairs.11",
+        "RoomB": "stairs.12",
+        "A": [6.3, 3.5],
+        "B": [9.3, 3.5],
+        "SillY": -2.2,
+        "HeadY": 3,
+        "Door": null
+      },
+      {
+        "Id": "stairs.12|stairs.13",
+        "RoomA": "stairs.12",
+        "RoomB": "stairs.13",
+        "A": [6.3, 3.7],
+        "B": [9.3, 3.7],
+        "SillY": -2.4,
+        "HeadY": 3,
+        "Door": null
+      },
+      {
+        "Id": "stairs.13|stairs.14",
+        "RoomA": "stairs.13",
+        "RoomB": "stairs.14",
+        "A": [6.3, 3.9],
+        "B": [9.3, 3.9],
+        "SillY": -2.6000001,
+        "HeadY": 3,
+        "Door": null
+      },
+      {
+        "Id": "stairs.14|stairs.15",
+        "RoomA": "stairs.14",
+        "RoomB": "stairs.15",
+        "A": [6.3, 4.1],
+        "B": [9.3, 4.1],
+        "SillY": -2.8,
+        "HeadY": 3,
+        "Door": null
+      },
+      {
+        "Id": "corridor|door.corridor.stairs.top",
+        "RoomA": "corridor",
+        "RoomB": "door.corridor.stairs.top",
+        "A": [8.5, 0],
+        "B": [7.1000004, 0],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "door.corridor.stairs.top|stairs.top",
+        "RoomA": "door.corridor.stairs.top",
+        "RoomB": "stairs.top",
+        "A": [7.1000004, 0.3],
+        "B": [8.5, 0.3],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "stairs.top|stairs.1",
+        "RoomA": "stairs.top",
+        "RoomB": "stairs.1",
+        "A": [9.3, 1.3],
+        "B": [6.3, 1.3],
+        "SillY": 0,
+        "HeadY": 3,
+        "Door": null
+      },
+      {
+        "Id": "stairs.15|stairs.bottom",
+        "RoomA": "stairs.15",
+        "RoomB": "stairs.bottom",
+        "A": [6.3, 4.3],
+        "B": [9.3, 4.3],
+        "SillY": -3,
+        "HeadY": 3,
+        "Door": null
+      },
+      {
+        "Id": "stairs.bottom|door.stairs.bottom.pump.a",
+        "RoomA": "stairs.bottom",
+        "RoomB": "door.stairs.bottom.pump.a",
+        "A": [6.3, 5.25],
+        "B": [6.3, 4.3500004],
+        "SillY": -3.2,
+        "HeadY": -1.2,
+        "Door": null
+      },
+      {
+        "Id": "door.stairs.bottom.pump.a|door.stairs.bottom.pump.b",
+        "RoomA": "door.stairs.bottom.pump.a",
+        "RoomB": "door.stairs.bottom.pump.b",
+        "A": [6.15, 4.3500004],
+        "B": [6.15, 5.25],
+        "SillY": -3.2,
+        "HeadY": -1.2,
+        "Door": {
+          "Kind": "Slide",
+          "Texture": "door_metal",
+          "OpenSeconds": 0.7,
+          "HoldSeconds": 4,
+          "StartsOpen": false,
+          "Locked": false,
+          "OneWay": false,
+          "Window": false
+        }
+      },
+      {
+        "Id": "door.stairs.bottom.pump.b|pump",
+        "RoomA": "door.stairs.bottom.pump.b",
+        "RoomB": "pump",
+        "A": [6, 4.3500004],
+        "B": [6, 5.25],
+        "SillY": -3.2,
+        "HeadY": -1.2,
+        "Door": null
+      },
+      {
+        "Id": "stairs.bottom|door.stairs.bottom.landing.a",
+        "RoomA": "stairs.bottom",
+        "RoomB": "door.stairs.bottom.landing.a",
+        "A": [8.400001, 5.3],
+        "B": [7.2000003, 5.3],
+        "SillY": -3.2,
+        "HeadY": -1.2,
+        "Door": null
+      },
+      {
+        "Id": "door.stairs.bottom.landing.a|door.stairs.bottom.landing.b",
+        "RoomA": "door.stairs.bottom.landing.a",
+        "RoomB": "door.stairs.bottom.landing.b",
+        "A": [7.2000003, 5.45],
+        "B": [8.400001, 5.45],
+        "SillY": -3.2,
+        "HeadY": -1.2,
+        "Door": {
+          "Kind": "Slide",
+          "Texture": "door_blast",
+          "OpenSeconds": 1.1,
+          "HoldSeconds": 4,
+          "StartsOpen": false,
+          "Locked": false,
+          "OneWay": false,
+          "Window": false
+        }
+      },
+      {
+        "Id": "door.stairs.bottom.landing.b|landing",
+        "RoomA": "door.stairs.bottom.landing.b",
+        "RoomB": "landing",
+        "A": [7.2000003, 5.6],
+        "B": [8.400001, 5.6],
+        "SillY": -3.2,
+        "HeadY": -1.2,
+        "Door": null
+      },
+      {
+        "Id": "corridor|door.corridor.move.hall.a",
+        "RoomA": "corridor",
+        "RoomB": "door.corridor.move.hall.a",
+        "A": [0, -0.3],
+        "B": [0, -1.7],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "door.corridor.move.hall.a|door.corridor.move.hall.b",
+        "RoomA": "door.corridor.move.hall.a",
+        "RoomB": "door.corridor.move.hall.b",
+        "A": [-0.15, -1.7],
+        "B": [-0.15, -0.29999995],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": {
+          "Kind": "Slide",
+          "Texture": "door_metal",
+          "OpenSeconds": 0.7,
+          "HoldSeconds": 4,
+          "StartsOpen": false,
+          "Locked": false,
+          "OneWay": false,
+          "Window": false
+        }
+      },
+      {
+        "Id": "door.corridor.move.hall.b|move.hall",
+        "RoomA": "door.corridor.move.hall.b",
+        "RoomB": "move.hall",
+        "A": [-0.3, -1.7],
+        "B": [-0.3, -0.29999995],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "move.hall|move.ramp",
+        "RoomA": "move.hall",
+        "RoomB": "move.ramp",
+        "A": [-14.3, -1.7],
+        "B": [-12.3, -1.7],
+        "SillY": 0,
+        "HeadY": 4.5,
+        "Door": null
+      },
+      {
+        "Id": "move.ramp|move.gantry",
+        "RoomA": "move.ramp",
+        "RoomB": "move.gantry",
+        "A": [-14.3, -6.7],
+        "B": [-12.3, -6.7],
+        "SillY": 1.5,
+        "HeadY": 4.5,
+        "Door": null
+      },
+      {
+        "Id": "move.steps.1|move.steps.2",
+        "RoomA": "move.steps.1",
+        "RoomB": "move.steps.2",
+        "A": [-12, -2],
+        "B": [-10, -2],
+        "SillY": 0.5,
+        "HeadY": 4.5,
+        "Door": null
+      },
+      {
+        "Id": "move.steps.2|move.steps.3",
+        "RoomA": "move.steps.2",
+        "RoomB": "move.steps.3",
+        "A": [-12, -2.3000002],
+        "B": [-10, -2.3000002],
+        "SillY": 0.75,
+        "HeadY": 4.5,
+        "Door": null
+      },
+      {
+        "Id": "move.steps.3|move.steps.4",
+        "RoomA": "move.steps.3",
+        "RoomB": "move.steps.4",
+        "A": [-12, -2.6000001],
+        "B": [-10, -2.6000001],
+        "SillY": 1,
+        "HeadY": 4.5,
+        "Door": null
+      },
+      {
+        "Id": "move.steps.4|move.steps.5",
+        "RoomA": "move.steps.4",
+        "RoomB": "move.steps.5",
+        "A": [-12, -2.9],
+        "B": [-10, -2.9],
+        "SillY": 1.25,
+        "HeadY": 4.5,
+        "Door": null
+      },
+      {
+        "Id": "move.steps.5|move.steps.6",
+        "RoomA": "move.steps.5",
+        "RoomB": "move.steps.6",
+        "A": [-12, -3.2],
+        "B": [-10, -3.2],
+        "SillY": 1.5,
+        "HeadY": 4.5,
+        "Door": null
+      },
+      {
+        "Id": "move.hall|move.steps.1",
+        "RoomA": "move.hall",
+        "RoomB": "move.steps.1",
+        "A": [-12, -1.7],
+        "B": [-10, -1.7],
+        "SillY": 0.25,
+        "HeadY": 4.5,
+        "Door": null
+      },
+      {
+        "Id": "move.steps.6|move.landing",
+        "RoomA": "move.steps.6",
+        "RoomB": "move.landing",
+        "A": [-12, -3.5],
+        "B": [-10, -3.5],
+        "SillY": 1.5,
+        "HeadY": 4.5,
+        "Door": null
+      },
+      {
+        "Id": "move.landing|move.gantry",
+        "RoomA": "move.landing",
+        "RoomB": "move.gantry",
+        "A": [-12, -6.7],
+        "B": [-10, -6.7],
+        "SillY": 1.5,
+        "HeadY": 4.5,
+        "Door": null
+      },
+      {
+        "Id": "move.hall|move.shaft",
+        "RoomA": "move.hall",
+        "RoomB": "move.shaft",
+        "A": [-9.7, -1.7],
+        "B": [-8.5, -1.7],
+        "SillY": 0,
+        "HeadY": 4.5,
+        "Door": null
+      },
+      {
+        "Id": "move.shaft|move.gantry",
+        "RoomA": "move.shaft",
+        "RoomB": "move.gantry",
+        "A": [-9.7, -6.7],
+        "B": [-8.5, -6.7],
+        "SillY": 1.5,
+        "HeadY": 4.5,
+        "Door": null
+      },
+      {
+        "Id": "move.hall|move.zig.1",
+        "RoomA": "move.hall",
+        "RoomB": "move.zig.1",
+        "A": [-7.9, -1.7],
+        "B": [-7, -1.7],
+        "SillY": 0,
+        "HeadY": 2.4,
+        "Door": null
+      },
+      {
+        "Id": "move.zig.1|move.zig.2",
+        "RoomA": "move.zig.1",
+        "RoomB": "move.zig.2",
+        "A": [-7.9, -5],
+        "B": [-7, -5],
+        "SillY": 0,
+        "HeadY": 2.4,
+        "Door": null
+      },
+      {
+        "Id": "move.zig.2|move.zig.3",
+        "RoomA": "move.zig.2",
+        "RoomB": "move.zig.3",
+        "A": [-4.5, -5],
+        "B": [-5.4, -5],
+        "SillY": 0,
+        "HeadY": 2.4,
+        "Door": null
+      },
+      {
+        "Id": "move.zig.3|move.zig.4",
+        "RoomA": "move.zig.3",
+        "RoomB": "move.zig.4",
+        "A": [-4.5, -3.2],
+        "B": [-5.4, -3.2],
+        "SillY": 0,
+        "HeadY": 2.4,
+        "Door": null
+      },
+      {
+        "Id": "move.zig.4|move.zig.5",
+        "RoomA": "move.zig.4",
+        "RoomB": "move.zig.5",
+        "A": [-2, -2.3],
+        "B": [-2.9, -2.3],
+        "SillY": 0,
+        "HeadY": 2.4,
+        "Door": null
+      },
+      {
+        "Id": "move.zig.5|move.hall",
+        "RoomA": "move.zig.5",
+        "RoomB": "move.hall",
+        "A": [-2, -1.7],
+        "B": [-2.9, -1.7],
+        "SillY": 0,
+        "HeadY": 2.4,
+        "Door": {
+          "Kind": "Lift",
+          "Texture": "door_metal",
+          "OpenSeconds": 0.9,
+          "HoldSeconds": 5,
+          "StartsOpen": false,
+          "Locked": false,
+          "OneWay": false,
+          "Window": false
+        }
+      },
+      {
+        "Id": "move.shaft|move.vent",
+        "RoomA": "move.shaft",
+        "RoomB": "move.vent",
+        "A": [-8.5, -4],
+        "B": [-8.5, -3.2],
+        "SillY": 0,
+        "HeadY": 1.1,
+        "Door": null
+      },
+      {
+        "Id": "move.vent|move.zig.1",
+        "RoomA": "move.vent",
+        "RoomB": "move.zig.1",
+        "A": [-7.9, -4],
+        "B": [-7.9, -3.2],
+        "SillY": 0,
+        "HeadY": 1.1,
+        "Door": null
+      },
+      {
+        "Id": "corridor|door.corridor.deck.1.a",
+        "RoomA": "corridor",
+        "RoomB": "door.corridor.deck.1.a",
+        "A": [14, -1.7],
+        "B": [14, -0.29999995],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "door.corridor.deck.1.a|door.corridor.deck.1.b",
+        "RoomA": "door.corridor.deck.1.a",
+        "RoomB": "door.corridor.deck.1.b",
+        "A": [14.15, -0.29999995],
+        "B": [14.15, -1.7],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": {
+          "Kind": "Slide",
+          "Texture": "door_blast",
+          "OpenSeconds": 1.1,
+          "HoldSeconds": 4,
+          "StartsOpen": false,
+          "Locked": false,
+          "OneWay": false,
+          "Window": false
+        }
+      },
+      {
+        "Id": "door.corridor.deck.1.b|deck.1",
+        "RoomA": "door.corridor.deck.1.b",
+        "RoomB": "deck.1",
+        "A": [14.3, -0.29999995],
+        "B": [14.3, -1.7],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "deck.1|deck.2",
+        "RoomA": "deck.1",
+        "RoomB": "deck.2",
+        "A": [22.3, -10],
+        "B": [22.3, 0],
+        "SillY": 0,
+        "HeadY": 60,
+        "Door": null
+      },
+      {
+        "Id": "deck.1|deck.4",
+        "RoomA": "deck.1",
+        "RoomB": "deck.4",
+        "A": [22.3, 0],
+        "B": [14.3, 0],
+        "SillY": 0,
+        "HeadY": 60,
+        "Door": null
+      },
+      {
+        "Id": "deck.2|deck.5",
+        "RoomA": "deck.2",
+        "RoomB": "deck.5",
+        "A": [30.3, 0],
+        "B": [22.3, 0],
+        "SillY": 0,
+        "HeadY": 60,
+        "Door": null
+      },
+      {
+        "Id": "deck.4|deck.5",
+        "RoomA": "deck.4",
+        "RoomB": "deck.5",
+        "A": [22.3, 0],
+        "B": [22.3, 10],
+        "SillY": 0,
+        "HeadY": 60,
+        "Door": null
+      },
+      {
+        "Id": "deck.5|deck.6",
+        "RoomA": "deck.5",
+        "RoomB": "deck.6",
+        "A": [30.3, 0],
+        "B": [30.3, 10],
+        "SillY": 0,
+        "HeadY": 60,
+        "Door": null
+      },
+      {
+        "Id": "deck.2|deck.ramp",
+        "RoomA": "deck.2",
+        "RoomB": "deck.ramp",
+        "A": [30.3, -6],
+        "B": [30.3, -3],
+        "SillY": 0,
+        "HeadY": 60,
+        "Door": null
+      },
+      {
+        "Id": "deck.2|deck.pad.b",
+        "RoomA": "deck.2",
+        "RoomB": "deck.pad.b",
+        "A": [30.3, -10],
+        "B": [30.3, -6],
+        "SillY": 1.2,
+        "HeadY": 60,
+        "Door": null
+      },
+      {
+        "Id": "deck.2|deck.pad.c",
+        "RoomA": "deck.2",
+        "RoomB": "deck.pad.c",
+        "A": [30.3, -3],
+        "B": [30.3, 0],
+        "SillY": 1.2,
+        "HeadY": 60,
+        "Door": null
+      },
+      {
+        "Id": "deck.ramp|deck.pad.a",
+        "RoomA": "deck.ramp",
+        "RoomB": "deck.pad.a",
+        "A": [33.3, -6],
+        "B": [33.3, -3],
+        "SillY": 1.2,
+        "HeadY": 60,
+        "Door": null
+      },
+      {
+        "Id": "deck.ramp|deck.pad.b",
+        "RoomA": "deck.ramp",
+        "RoomB": "deck.pad.b",
+        "A": [30.3, -6],
+        "B": [33.3, -6],
+        "SillY": 1.2,
+        "HeadY": 60,
+        "Door": null
+      },
+      {
+        "Id": "deck.ramp|deck.pad.c",
+        "RoomA": "deck.ramp",
+        "RoomB": "deck.pad.c",
+        "A": [33.3, -3],
+        "B": [30.3, -3],
+        "SillY": 1.2,
+        "HeadY": 60,
+        "Door": null
+      },
+      {
+        "Id": "deck.pad.a|deck.pad.b",
+        "RoomA": "deck.pad.a",
+        "RoomB": "deck.pad.b",
+        "A": [33.3, -6],
+        "B": [33.3, -10],
+        "SillY": 1.2,
+        "HeadY": 60,
+        "Door": null
+      },
+      {
+        "Id": "deck.pad.a|deck.pad.c",
+        "RoomA": "deck.pad.a",
+        "RoomB": "deck.pad.c",
+        "A": [33.3, 0],
+        "B": [33.3, -3],
+        "SillY": 1.2,
+        "HeadY": 60,
+        "Door": null
+      },
+      {
+        "Id": "deck.pad.c|deck.6",
+        "RoomA": "deck.pad.c",
+        "RoomB": "deck.6",
+        "A": [33.3, 0],
+        "B": [30.3, 0],
+        "SillY": 1.2,
+        "HeadY": 60,
+        "Door": null
+      },
+      {
+        "Id": "deck.pad.a|deck.6",
+        "RoomA": "deck.pad.a",
+        "RoomB": "deck.6",
+        "A": [38.3, 0],
+        "B": [33.3, 0],
+        "SillY": 1.2,
+        "HeadY": 60,
+        "Door": null
+      },
+      {
+        "Id": "light.hall|door.light.hall.deck.4.a",
+        "RoomA": "light.hall",
+        "RoomB": "door.light.hall.deck.4.a",
+        "A": [14, 6.4],
+        "B": [14, 7.8],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "door.light.hall.deck.4.a|door.light.hall.deck.4.b",
+        "RoomA": "door.light.hall.deck.4.a",
+        "RoomB": "door.light.hall.deck.4.b",
+        "A": [14.15, 7.8],
+        "B": [14.15, 6.4],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": {
+          "Kind": "Slide",
+          "Texture": "door_metal",
+          "OpenSeconds": 0.7,
+          "HoldSeconds": 4,
+          "StartsOpen": false,
+          "Locked": false,
+          "OneWay": false,
+          "Window": false
+        }
+      },
+      {
+        "Id": "door.light.hall.deck.4.b|deck.4",
+        "RoomA": "door.light.hall.deck.4.b",
+        "RoomB": "deck.4",
+        "A": [14.3, 7.8],
+        "B": [14.3, 6.4],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "light.hall|door.light.hall.light.bright",
+        "RoomA": "light.hall",
+        "RoomB": "door.light.hall.light.bright",
+        "A": [13.1, 8.1],
+        "B": [11.9, 8.1],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "door.light.hall.light.bright|light.bright",
+        "RoomA": "door.light.hall.light.bright",
+        "RoomB": "light.bright",
+        "A": [11.9, 8.4],
+        "B": [13.1, 8.4],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "light.hall|door.light.hall.light.dark",
+        "RoomA": "light.hall",
+        "RoomB": "door.light.hall.light.dark",
+        "A": [9.799999, 8.1],
+        "B": [8.6, 8.1],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "door.light.hall.light.dark|light.dark",
+        "RoomA": "door.light.hall.light.dark",
+        "RoomB": "light.dark",
+        "A": [8.6, 8.4],
+        "B": [9.799999, 8.4],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "light.hall|door.light.hall.light.red.a",
+        "RoomA": "light.hall",
+        "RoomB": "door.light.hall.light.red.a",
+        "A": [6.4999995, 8.1],
+        "B": [5.299999, 8.1],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "door.light.hall.light.red.a|door.light.hall.light.red.b",
+        "RoomA": "door.light.hall.light.red.a",
+        "RoomB": "door.light.hall.light.red.b",
+        "A": [5.299999, 8.25],
+        "B": [6.4999995, 8.25],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": {
+          "Kind": "Slide",
+          "Texture": "door_metal",
+          "OpenSeconds": 0.7,
+          "HoldSeconds": 4,
+          "StartsOpen": false,
+          "Locked": false,
+          "OneWay": false,
+          "Window": false
+        }
+      },
+      {
+        "Id": "door.light.hall.light.red.b|light.red",
+        "RoomA": "door.light.hall.light.red.b",
+        "RoomB": "light.red",
+        "A": [5.299999, 8.4],
+        "B": [6.4999995, 8.4],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "light.bright|door.light.bright.range.a",
+        "RoomA": "light.bright",
+        "RoomB": "door.light.bright.range.a",
+        "A": [13.9, 11.9],
+        "B": [12.9, 11.9],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "door.light.bright.range.a|door.light.bright.range.b",
+        "RoomA": "door.light.bright.range.a",
+        "RoomB": "door.light.bright.range.b",
+        "A": [12.9, 12.049999],
+        "B": [13.9, 12.049999],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": {
+          "Kind": "Slide",
+          "Texture": "door_metal",
+          "OpenSeconds": 0.7,
+          "HoldSeconds": 4,
+          "StartsOpen": false,
+          "Locked": false,
+          "OneWay": false,
+          "Window": false
+        }
+      },
+      {
+        "Id": "door.light.bright.range.b|range",
+        "RoomA": "door.light.bright.range.b",
+        "RoomB": "range",
+        "A": [12.9, 12.2],
+        "B": [13.9, 12.2],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "store|door.store.dummy.hall.a",
+        "RoomA": "store",
+        "RoomB": "door.store.dummy.hall.a",
+        "A": [3.4, -8.3],
+        "B": [4.6, -8.3],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "door.store.dummy.hall.a|door.store.dummy.hall.b",
+        "RoomA": "door.store.dummy.hall.a",
+        "RoomB": "door.store.dummy.hall.b",
+        "A": [4.6, -8.450001],
+        "B": [3.4, -8.450001],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": {
+          "Kind": "Slide",
+          "Texture": "door_metal",
+          "OpenSeconds": 0.7,
+          "HoldSeconds": 4,
+          "StartsOpen": false,
+          "Locked": false,
+          "OneWay": false,
+          "Window": false
+        }
+      },
+      {
+        "Id": "door.store.dummy.hall.b|dummy.hall",
+        "RoomA": "door.store.dummy.hall.b",
+        "RoomB": "dummy.hall",
+        "A": [4.6, -8.6],
+        "B": [3.4, -8.6],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "move.hall|door.move.hall.barracks.a",
+        "RoomA": "move.hall",
+        "RoomB": "door.move.hall.barracks.a",
+        "A": [-14.3, 2.6],
+        "B": [-14.3, 1.4000001],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "door.move.hall.barracks.a|door.move.hall.barracks.b",
+        "RoomA": "door.move.hall.barracks.a",
+        "RoomB": "door.move.hall.barracks.b",
+        "A": [-14.450001, 1.4000001],
+        "B": [-14.450001, 2.6],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": {
+          "Kind": "Slide",
+          "Texture": "door_metal",
+          "OpenSeconds": 0.7,
+          "HoldSeconds": 4,
+          "StartsOpen": false,
+          "Locked": false,
+          "OneWay": false,
+          "Window": false
+        }
+      },
+      {
+        "Id": "door.move.hall.barracks.b|barracks",
+        "RoomA": "door.move.hall.barracks.b",
+        "RoomB": "barracks",
+        "A": [-14.6, 1.4000001],
+        "B": [-14.6, 2.6],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "move.hall|door.move.hall.wing.lobby.a",
+        "RoomA": "move.hall",
+        "RoomB": "door.move.hall.wing.lobby.a",
+        "A": [-2.3999999, 5.3],
+        "B": [-3.6000001, 5.3],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "door.move.hall.wing.lobby.a|door.move.hall.wing.lobby.b",
+        "RoomA": "door.move.hall.wing.lobby.a",
+        "RoomB": "door.move.hall.wing.lobby.b",
+        "A": [-3.6000001, 5.45],
+        "B": [-2.3999999, 5.45],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": {
+          "Kind": "Slide",
+          "Texture": "door_metal",
+          "OpenSeconds": 0.7,
+          "HoldSeconds": 4,
+          "StartsOpen": false,
+          "Locked": false,
+          "OneWay": false,
+          "Window": false
+        }
+      },
+      {
+        "Id": "door.move.hall.wing.lobby.b|wing.lobby",
+        "RoomA": "door.move.hall.wing.lobby.b",
+        "RoomB": "wing.lobby",
+        "A": [-3.6000001, 5.6],
+        "B": [-2.3999999, 5.6],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "wing.lobby|door.wing.lobby.wing.office.a",
+        "RoomA": "wing.lobby",
+        "RoomB": "door.wing.lobby.wing.office.a",
+        "A": [-5.6, 9.299999],
+        "B": [-5.6, 8.1],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "door.wing.lobby.wing.office.a|door.wing.lobby.wing.office.b",
+        "RoomA": "door.wing.lobby.wing.office.a",
+        "RoomB": "door.wing.lobby.wing.office.b",
+        "A": [-5.75, 8.1],
+        "B": [-5.75, 9.299999],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": {
+          "Kind": "Slide",
+          "Texture": "door_metal",
+          "OpenSeconds": 0.7,
+          "HoldSeconds": 6,
+          "StartsOpen": false,
+          "Locked": true,
+          "OneWay": false,
+          "Window": true
+        }
+      },
+      {
+        "Id": "door.wing.lobby.wing.office.b|wing.office",
+        "RoomA": "door.wing.lobby.wing.office.b",
+        "RoomB": "wing.office",
+        "A": [-5.9, 8.1],
+        "B": [-5.9, 9.299999],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "wing.office|door.wing.office.wing.vault.a",
+        "RoomA": "wing.office",
+        "RoomB": "door.wing.office.wing.vault.a",
+        "A": [-10.2, 9.299999],
+        "B": [-10.2, 8.1],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "door.wing.office.wing.vault.a|door.wing.office.wing.vault.b",
+        "RoomA": "door.wing.office.wing.vault.a",
+        "RoomB": "door.wing.office.wing.vault.b",
+        "A": [-10.35, 8.1],
+        "B": [-10.35, 9.299999],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": {
+          "Kind": "Slide",
+          "Texture": "door_blast",
+          "OpenSeconds": 0.7,
+          "HoldSeconds": 6,
+          "StartsOpen": false,
+          "Locked": true,
+          "OneWay": false,
+          "Window": true
+        }
+      },
+      {
+        "Id": "door.wing.office.wing.vault.b|wing.vault",
+        "RoomA": "door.wing.office.wing.vault.b",
+        "RoomB": "wing.vault",
+        "A": [-10.5, 8.1],
+        "B": [-10.5, 9.299999],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "wing.lobby|door.wing.lobby.wing.closet.a",
+        "RoomA": "wing.lobby",
+        "RoomB": "door.wing.lobby.wing.closet.a",
+        "A": [-0.6, 9.9],
+        "B": [-0.6, 10.9],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "door.wing.lobby.wing.closet.a|door.wing.lobby.wing.closet.b",
+        "RoomA": "door.wing.lobby.wing.closet.a",
+        "RoomB": "door.wing.lobby.wing.closet.b",
+        "A": [-0.45000002, 10.9],
+        "B": [-0.45000002, 9.9],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": {
+          "Kind": "Swing",
+          "Texture": "door_wood",
+          "OpenSeconds": 0.6,
+          "HoldSeconds": 4,
+          "StartsOpen": false,
+          "Locked": true,
+          "OneWay": false,
+          "Window": false
+        }
+      },
+      {
+        "Id": "door.wing.lobby.wing.closet.b|wing.closet",
+        "RoomA": "door.wing.lobby.wing.closet.b",
+        "RoomB": "wing.closet",
+        "A": [-0.3, 10.9],
+        "B": [-0.3, 9.9],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "wing.office|door.wing.office.wing.lobby.a",
+        "RoomA": "wing.office",
+        "RoomB": "door.wing.office.wing.lobby.a",
+        "A": [-5.9, 10.6],
+        "B": [-5.9, 11.6],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "door.wing.office.wing.lobby.a|door.wing.office.wing.lobby.b",
+        "RoomA": "door.wing.office.wing.lobby.a",
+        "RoomB": "door.wing.office.wing.lobby.b",
+        "A": [-5.75, 11.6],
+        "B": [-5.75, 10.6],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": {
+          "Kind": "Swing",
+          "Texture": "door_metal",
+          "OpenSeconds": 0.6,
+          "HoldSeconds": 4,
+          "StartsOpen": false,
+          "Locked": false,
+          "OneWay": true,
+          "Window": false
+        }
+      },
+      {
+        "Id": "door.wing.office.wing.lobby.b|wing.lobby",
+        "RoomA": "door.wing.office.wing.lobby.b",
+        "RoomB": "wing.lobby",
+        "A": [-5.6, 11.6],
+        "B": [-5.6, 10.6],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "wing.lobby|door.wing.lobby.wing.plant.a",
+        "RoomA": "wing.lobby",
+        "RoomB": "door.wing.lobby.wing.plant.a",
+        "A": [-0.6, 6.1],
+        "B": [-0.6, 7.1],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "door.wing.lobby.wing.plant.a|door.wing.lobby.wing.plant.b",
+        "RoomA": "door.wing.lobby.wing.plant.a",
+        "RoomB": "door.wing.lobby.wing.plant.b",
+        "A": [-0.45000002, 7.1],
+        "B": [-0.45000002, 6.1],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": {
+          "Kind": "Slide",
+          "Texture": "door_metal",
+          "OpenSeconds": 0.7,
+          "HoldSeconds": 4,
+          "StartsOpen": false,
+          "Locked": false,
+          "OneWay": false,
+          "Window": false
+        }
+      },
+      {
+        "Id": "door.wing.lobby.wing.plant.b|wing.plant",
+        "RoomA": "door.wing.lobby.wing.plant.b",
+        "RoomB": "wing.plant",
+        "A": [-0.3, 7.1],
+        "B": [-0.3, 6.1],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "wing.vault|door.wing.vault.wing.lasers.a",
+        "RoomA": "wing.vault",
+        "RoomB": "door.wing.vault.wing.lasers.a",
+        "A": [-14, 7.65],
+        "B": [-14, 6.5499997],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      },
+      {
+        "Id": "door.wing.vault.wing.lasers.a|door.wing.vault.wing.lasers.b",
+        "RoomA": "door.wing.vault.wing.lasers.a",
+        "RoomB": "door.wing.vault.wing.lasers.b",
+        "A": [-14.15, 6.5499997],
+        "B": [-14.15, 7.65],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": {
+          "Kind": "Slide",
+          "Texture": "door_metal",
+          "OpenSeconds": 0.7,
+          "HoldSeconds": 4,
+          "StartsOpen": false,
+          "Locked": false,
+          "OneWay": false,
+          "Window": false
+        }
+      },
+      {
+        "Id": "door.wing.vault.wing.lasers.b|wing.lasers",
+        "RoomA": "door.wing.vault.wing.lasers.b",
+        "RoomB": "wing.lasers",
+        "A": [-14.3, 6.5499997],
+        "B": [-14.3, 7.65],
+        "SillY": 0,
+        "HeadY": 2.1,
+        "Door": null
+      }
+    ],
+    "Props": [
+      {
+        "Id": "corridor.sign.exit",
+        "Room": "corridor",
+        "Min": [12.9, 1.6, -2],
+        "Max": [13.4, 2.1, -1.97],
+        "Texture": "sign_exit",
+        "TextureMetres": 0.5,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "corridor.sign.stairs",
+        "Room": "corridor",
+        "Min": [9, 1.5, -0.03],
+        "Max": [9.5, 2, 0],
+        "Texture": "sign_danger",
+        "TextureMetres": 0.5,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "control.window",
+        "Room": "control",
+        "Min": [7, 1, -2.33],
+        "Max": [9, 2, -2.3],
+        "Texture": "glass",
+        "TextureMetres": 1,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "store.crate.1",
+        "Room": "store",
+        "Min": [0.3, 0, -8],
+        "Max": [1.3, 1, -7],
+        "Texture": "crate_wood",
+        "TextureMetres": 1,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "store.crate.2",
+        "Room": "store",
+        "Min": [0.45, 1, -7.85],
+        "Max": [1.25, 1.8, -7.05],
+        "Texture": "crate_wood",
+        "TextureMetres": 0.8,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "store.crate.3",
+        "Room": "store",
+        "Min": [1.5, 0, -7.9],
+        "Max": [2.5, 1, -6.9],
+        "Texture": "crate_wood",
+        "TextureMetres": 1,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "store.crate.4",
+        "Room": "store",
+        "Min": [4.6, 0, -5.2],
+        "Max": [5.6, 1, -4.2],
+        "Texture": "crate_metal",
+        "TextureMetres": 1,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "store.crate.5",
+        "Room": "store",
+        "Min": [4.9, 0, -6.4],
+        "Max": [5.6, 0.7, -5.7],
+        "Texture": "crate_wood",
+        "TextureMetres": 0.7,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "control.desk.1",
+        "Room": "control",
+        "Min": [7, 0, -8.2],
+        "Max": [13.3, 0.9, -7.5],
+        "Texture": "console",
+        "TextureMetres": 1,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "control.desk.2",
+        "Room": "control",
+        "Min": [9, 0, -5.6],
+        "Max": [11.5, 0.9, -4.9],
+        "Texture": "console",
+        "TextureMetres": 1,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "mess.table.1",
+        "Room": "mess",
+        "Min": [1, 0, 2],
+        "Max": [2.6, 0.75, 3],
+        "Texture": "crate_wood",
+        "TextureMetres": 1.6,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "mess.table.2",
+        "Room": "mess",
+        "Min": [3.6, 0, 3.4],
+        "Max": [5.2, 0.75, 4.4],
+        "Texture": "crate_wood",
+        "TextureMetres": 1.6,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "pump.tank.1",
+        "Room": "pump",
+        "Min": [0.4, -3.2, 0.7],
+        "Max": [2, -1.2, 2],
+        "Texture": "hull_plate",
+        "TextureMetres": 2,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "pump.tank.2",
+        "Room": "pump",
+        "Min": [3.2, -3.2, 0.7],
+        "Max": [4.8, -1.2, 2],
+        "Texture": "hull_plate",
+        "TextureMetres": 2,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "landing.launch",
+        "Room": "landing",
+        "Min": [9.4, -3.2, 9.3],
+        "Max": [13.2, -2.5, 10.4],
+        "Texture": "hull_rust",
+        "TextureMetres": 1.5,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "landing.launch.cabin",
+        "Room": "landing",
+        "Min": [11.6, -2.5, 9.45],
+        "Max": [13, -1.7, 10.25],
+        "Texture": "hull_plate",
+        "TextureMetres": 1.2,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "landing.crate.1",
+        "Room": "landing",
+        "Min": [12.3, -3.2, 5.9],
+        "Max": [13.4, -2.2, 7],
+        "Texture": "crate_wood",
+        "TextureMetres": 1,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "landing.crate.2",
+        "Room": "landing",
+        "Min": [11.1, -3.2, 5.9],
+        "Max": [12.1, -2.6, 6.8],
+        "Texture": "crate_metal",
+        "TextureMetres": 0.9,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "landing.drum",
+        "Room": "landing",
+        "Min": [6.6, -3.2, 9.4],
+        "Max": [7.4, -2.1, 10.2],
+        "Texture": "drum",
+        "TextureMetres": 1.1,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "move.box.step",
+        "Room": "move.hall",
+        "Min": [-13.5, 0, 3.8],
+        "Max": [-12.3, 0.3, 5],
+        "Texture": "crate_wood",
+        "TextureMetres": 1.2,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "move.box.jump",
+        "Room": "move.hall",
+        "Min": [-12.3, 0, 3.8],
+        "Max": [-11.1, 0.6, 5],
+        "Texture": "crate_wood",
+        "TextureMetres": 1.2,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "move.box.high",
+        "Room": "move.hall",
+        "Min": [-11.1, 0, 3.8],
+        "Max": [-9.9, 1, 5],
+        "Texture": "crate_wood",
+        "TextureMetres": 1.2,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "move.gap.near",
+        "Room": "move.hall",
+        "Min": [-8.4, 0, 3.8],
+        "Max": [-7.2, 0.6, 5],
+        "Texture": "crate_wood",
+        "TextureMetres": 1.2,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "move.gap.far",
+        "Room": "move.hall",
+        "Min": [-6.2, 0, 3.8],
+        "Max": [-5, 0.6, 5],
+        "Texture": "crate_wood",
+        "TextureMetres": 1.2,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "deck.container",
+        "Room": "deck.4",
+        "Min": [16.5, 0, 4],
+        "Max": [19, 2.4, 9],
+        "Texture": "hull_rust",
+        "TextureMetres": 2.5,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "deck.crate.1",
+        "Room": "deck.4",
+        "Min": [19, 0, 7.6],
+        "Max": [20.2, 0.6, 8.8],
+        "Texture": "crate_wood",
+        "TextureMetres": 1.2,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "deck.crate.2",
+        "Room": "deck.4",
+        "Min": [19, 0, 6.4],
+        "Max": [20.2, 1.2, 7.6],
+        "Texture": "crate_wood",
+        "TextureMetres": 1.2,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "deck.crate.3",
+        "Room": "deck.4",
+        "Min": [19, 0, 5.2],
+        "Max": [20.2, 1.8, 6.4],
+        "Texture": "crate_wood",
+        "TextureMetres": 1.2,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "deck.pipes",
+        "Room": "deck.2",
+        "Min": [23, 0, -9.6],
+        "Max": [29.4, 0.8, -9],
+        "Texture": "pipes",
+        "TextureMetres": 0.8,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "deck.drum.1",
+        "Room": "deck.5",
+        "Min": [27, 0, 6],
+        "Max": [27.8, 1.1, 6.8],
+        "Texture": "drum",
+        "TextureMetres": 1.1,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "deck.drum.2",
+        "Room": "deck.5",
+        "Min": [27.9, 0, 6.3],
+        "Max": [28.7, 1.1, 7.1],
+        "Texture": "drum",
+        "TextureMetres": 1.1,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "deck.screen",
+        "Room": "deck.5",
+        "Min": [26, 0, 5.4],
+        "Max": [29.2, 2, 5.44],
+        "Texture": "grating",
+        "TextureMetres": 1,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "deck.ramp.paint",
+        "Room": "deck.pad.a",
+        "Min": [33.3, 1.2, -6],
+        "Max": [33.8, 1.22, -3],
+        "Texture": "hazard_stripes",
+        "TextureMetres": 0.5,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "light.pillar",
+        "Room": "light.bright",
+        "Min": [11.8, 0, 9.4],
+        "Max": [12.8, 1.8, 10.4],
+        "Texture": "concrete_wall",
+        "TextureMetres": 1,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "light.crate",
+        "Room": "light.dark",
+        "Min": [8.6, 0, 9.9],
+        "Max": [9.5, 0.9, 10.8],
+        "Texture": "crate_wood",
+        "TextureMetres": 0.9,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "light.drum",
+        "Room": "light.red",
+        "Min": [5.6, 0, 10],
+        "Max": [6.3, 1.1, 10.7],
+        "Texture": "drum",
+        "TextureMetres": 1.1,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "deck.mast",
+        "Room": "deck.1",
+        "Min": [14.5, 0, -5.3],
+        "Max": [15.1, 7.4, -4.7],
+        "Texture": "hull_rust",
+        "TextureMetres": 2,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "range.bench",
+        "Room": "range",
+        "Min": [19.5, 0, 13.4],
+        "Max": [19.9, 0.9, 18],
+        "Texture": "crate_metal",
+        "TextureMetres": 0.9,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "range.board.3",
+        "Room": "range",
+        "Min": [16.97, 0.6, 16.6],
+        "Max": [17.03, 1.8, 17.8],
+        "Texture": "target_board",
+        "TextureMetres": 1.2,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "range.board.8",
+        "Room": "range",
+        "Min": [11.97, 0.6, 16.6],
+        "Max": [12.03, 1.8, 17.8],
+        "Texture": "target_board",
+        "TextureMetres": 1.2,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "range.board.15",
+        "Room": "range",
+        "Min": [4.97, 0.6, 16.6],
+        "Max": [5.03, 1.8, 17.8],
+        "Texture": "target_board",
+        "TextureMetres": 1.2,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "range.board.30",
+        "Room": "range",
+        "Min": [-10.03, 0.6, 16.6],
+        "Max": [-9.97, 1.8, 17.8],
+        "Texture": "target_board",
+        "TextureMetres": 1.2,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "range.panel.concrete_wall",
+        "Room": "range",
+        "Min": [18.4, 0.8, 12.2],
+        "Max": [19.6, 2, 12.24],
+        "Texture": "concrete_wall",
+        "TextureMetres": 1.2,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "range.panel.hull_plate",
+        "Room": "range",
+        "Min": [17, 0.8, 12.2],
+        "Max": [18.2, 2, 12.24],
+        "Texture": "hull_plate",
+        "TextureMetres": 1.2,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "range.panel.crate_wood",
+        "Room": "range",
+        "Min": [15.6, 0.8, 12.2],
+        "Max": [16.800001, 2, 12.24],
+        "Texture": "crate_wood",
+        "TextureMetres": 1.2,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "range.panel.glass",
+        "Room": "range",
+        "Min": [14.2, 0.8, 12.2],
+        "Max": [15.400001, 2, 12.24],
+        "Texture": "glass",
+        "TextureMetres": 1.2,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "dummy.crate",
+        "Room": "dummy.hall",
+        "Min": [6.4, 0, -15.9],
+        "Max": [7.6, 1, -14.9],
+        "Texture": "crate_wood",
+        "TextureMetres": 1,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "wing.lobby.crate",
+        "Room": "wing.lobby",
+        "Min": [-5.3, 0, 9.9],
+        "Max": [-4.5, 0.8, 10.5],
+        "Texture": "crate_metal",
+        "TextureMetres": 0.8,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "wing.office.desk",
+        "Room": "wing.office",
+        "Min": [-8.8, 0, 6.4],
+        "Max": [-6.9, 0.9, 7.1],
+        "Texture": "console",
+        "TextureMetres": 1,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "wing.office.screen",
+        "Room": "wing.office",
+        "Min": [-9.1, 0, 9.98],
+        "Max": [-6.9, 2.4, 10.02],
+        "Texture": "glass",
+        "TextureMetres": 1,
+        "Glass": true,
+        "Explosive": false
+      },
+      {
+        "Id": "wing.vault.crate",
+        "Room": "wing.vault",
+        "Min": [-13.7, 0, 9.4],
+        "Max": [-12.8, 1, 10.3],
+        "Texture": "crate_metal",
+        "TextureMetres": 1,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "wing.generator.body",
+        "Room": "wing.plant",
+        "Min": [2.9, 0, 6.1],
+        "Max": [4, 1.3, 7.1],
+        "Texture": "console",
+        "TextureMetres": 1,
+        "Glass": false,
+        "Explosive": false
+      },
+      {
+        "Id": "wing.drum.1",
+        "Room": "wing.plant",
+        "Min": [1.5, 0, 6.7999997],
+        "Max": [2.3, 1.1, 7.6],
+        "Texture": "drum",
+        "TextureMetres": 1.1,
+        "Glass": false,
+        "Explosive": true
+      },
+      {
+        "Id": "wing.drum.2",
+        "Room": "wing.plant",
+        "Min": [0.49999997, 0, 6.7999997],
+        "Max": [1.3, 1.1, 7.6],
+        "Texture": "drum",
+        "TextureMetres": 1.1,
+        "Glass": false,
+        "Explosive": true
+      }
+    ],
+    "Pads": [
+      {
+        "Id": "start",
+        "Room": "corridor",
+        "Position": [1.2, 0, -1],
+        "YawDegrees": -90
+      },
+      {
+        "Id": "bay.store",
+        "Room": "store",
+        "Position": [3, 0, -3.2],
+        "YawDegrees": 20
+      },
+      {
+        "Id": "bay.door",
+        "Room": "corridor",
+        "Position": [12.6, 0, -1],
+        "YawDegrees": -90
+      },
+      {
+        "Id": "bay.pump",
+        "Room": "pump",
+        "Position": [5, -3.2, 4.6],
+        "YawDegrees": 60
+      },
+      {
+        "Id": "bay.all",
+        "Room": "landing",
+        "Position": [10.6, -3.2, 8.5],
+        "YawDegrees": 42
+      },
+      {
+        "Id": "bay.move",
+        "Room": "move.hall",
+        "Position": [-2.2, 0, 2.6],
+        "YawDegrees": 78
+      },
+      {
+        "Id": "bay.deck",
+        "Room": "deck.4",
+        "Position": [15.6, 0, 2.2],
+        "YawDegrees": -68
+      },
+      {
+        "Id": "bay.light",
+        "Room": "light.hall",
+        "Position": [13.2, 0, 7.1],
+        "YawDegrees": 90
+      },
+      {
+        "Id": "bay.range",
+        "Room": "range",
+        "Position": [20.6, 0, 15.7],
+        "YawDegrees": 90
+      },
+      {
+        "Id": "bay.hud",
+        "Room": "range",
+        "Position": [20.6, 0, 15.7],
+        "YawDegrees": -90
+      },
+      {
+        "Id": "bay.marks",
+        "Room": "range",
+        "Position": [18.3, 0, 13.7],
+        "YawDegrees": 0
+      },
+      {
+        "Id": "bay.target",
+        "Room": "range",
+        "Position": [18.8, 0, 14.4],
+        "YawDegrees": 90
+      },
+      {
+        "Id": "dummy.pace.west",
+        "Room": "dummy.hall",
+        "Position": [1.2, 0, -15.4],
+        "YawDegrees": -90
+      },
+      {
+        "Id": "dummy.pace.east",
+        "Room": "dummy.hall",
+        "Position": [10.6, 0, -15.4],
+        "YawDegrees": 90
+      },
+      {
+        "Id": "bay.dummy",
+        "Room": "dummy.hall",
+        "Position": [7, 0, -9.6],
+        "YawDegrees": 0
+      },
+      {
+        "Id": "bay.ambush",
+        "Room": "deck.1",
+        "Position": [15.7, 0, -1],
+        "YawDegrees": -90
+      },
+      {
+        "Id": "post.corridor.west",
+        "Room": "corridor",
+        "Position": [1.4, 0, -1],
+        "YawDegrees": -90
+      },
+      {
+        "Id": "post.corridor.east",
+        "Room": "corridor",
+        "Position": [12.4, 0, -1.1],
+        "YawDegrees": 90
+      },
+      {
+        "Id": "post.control.a",
+        "Room": "control",
+        "Position": [11.9, 0, -3.5],
+        "YawDegrees": 90
+      },
+      {
+        "Id": "post.control.b",
+        "Room": "control",
+        "Position": [10.4, 0, -3.5],
+        "YawDegrees": -90
+      },
+      {
+        "Id": "post.mess.door",
+        "Room": "mess",
+        "Position": [3, 0, 1.5],
+        "YawDegrees": 180
+      },
+      {
+        "Id": "post.mess.corner",
+        "Room": "mess",
+        "Position": [0.9, 0, 4.5],
+        "YawDegrees": -90
+      },
+      {
+        "Id": "post.stairs",
+        "Room": "stairs.top",
+        "Position": [7.8, 0, 0.8],
+        "YawDegrees": 0
+      },
+      {
+        "Id": "post.pump",
+        "Room": "pump",
+        "Position": [3, -3.2, 3.9],
+        "YawDegrees": 0
+      },
+      {
+        "Id": "post.hall.east",
+        "Room": "move.hall",
+        "Position": [-2.5, 0, 2],
+        "YawDegrees": 90
+      },
+      {
+        "Id": "post.hall.west",
+        "Room": "move.hall",
+        "Position": [-12.6, 0, 1.2],
+        "YawDegrees": -90
+      },
+      {
+        "Id": "post.gantry",
+        "Room": "move.gantry",
+        "Position": [-10, 1.5, -7.5],
+        "YawDegrees": 180
+      },
+      {
+        "Id": "post.deck.door",
+        "Room": "deck.1",
+        "Position": [16.6, 0, -2.6],
+        "YawDegrees": -90
+      },
+      {
+        "Id": "post.deck.north",
+        "Room": "deck.2",
+        "Position": [26, 0, -7.4],
+        "YawDegrees": 0
+      },
+      {
+        "Id": "post.deck.east",
+        "Room": "deck.6",
+        "Position": [35, 0, 6],
+        "YawDegrees": -90
+      },
+      {
+        "Id": "post.deck.south",
+        "Room": "deck.4",
+        "Position": [21.6, 0, 8.6],
+        "YawDegrees": 180
+      },
+      {
+        "Id": "post.deck.rail",
+        "Room": "deck.5",
+        "Position": [29.6, 0, 9.1],
+        "YawDegrees": 180
+      },
+      {
+        "Id": "post.deck.store",
+        "Room": "deck.4",
+        "Position": [16, 0, 2.2],
+        "YawDegrees": 90
+      },
+      {
+        "Id": "post.deck.cargo",
+        "Room": "deck.4",
+        "Position": [21.4, 0, 2.6],
+        "YawDegrees": -90
+      },
+      {
+        "Id": "post.pad",
+        "Room": "deck.pad.a",
+        "Position": [35.5, 1.2, -4],
+        "YawDegrees": 90
+      },
+      {
+        "Id": "post.pad.edge",
+        "Room": "deck.pad.a",
+        "Position": [36.8, 1.2, -8.6],
+        "YawDegrees": 0
+      },
+      {
+        "Id": "bay.guards",
+        "Room": "store",
+        "Position": [1.4, 0, -4.2],
+        "YawDegrees": -90
+      },
+      {
+        "Id": "bay.devices",
+        "Room": "move.hall",
+        "Position": [-3, 0, 4.1],
+        "YawDegrees": 180
+      },
+      {
+        "Id": "wing.post.office",
+        "Room": "wing.office",
+        "Position": [-7.9, 0, 8.3],
+        "YawDegrees": -90
+      },
+      {
+        "Id": "wing.post.lobby",
+        "Room": "wing.lobby",
+        "Position": [-2.2, 0, 8.6],
+        "YawDegrees": 90
+      },
+      {
+        "Id": "wing.post.vault",
+        "Room": "wing.vault",
+        "Position": [-13.2, 0, 6.6],
+        "YawDegrees": 180
+      }
+    ],
+    "Ladders": [
+      {
+        "Id": "move.ladder",
+        "Room": "move.shaft",
+        "A": [-9.5, -6.7],
+        "B": [-8.7, -6.7],
+        "BottomY": 0,
+        "TopY": 1.5,
+        "Texture": "ladder"
+      }
+    ],
+    "Lamps": [
+      {
+        "Id": "corridor.1",
+        "Room": "corridor",
+        "Position": [2.5, 2.45, -1],
+        "Colour": [1, 0.74, 0.45],
+        "Radius": 5.5,
+        "Breakable": true
+      },
+      {
+        "Id": "corridor.2",
+        "Room": "corridor",
+        "Position": [7, 2.45, -1],
+        "Colour": [1, 0.74, 0.45],
+        "Radius": 5.5,
+        "Breakable": true
+      },
+      {
+        "Id": "corridor.3",
+        "Room": "corridor",
+        "Position": [11.5, 2.45, -1],
+        "Colour": [1, 0.74, 0.45],
+        "Radius": 5.5,
+        "Breakable": true
+      },
+      {
+        "Id": "store.1",
+        "Room": "store",
+        "Position": [1.8, 2.85, -5.3],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 6.5,
+        "Breakable": true
+      },
+      {
+        "Id": "store.2",
+        "Room": "store",
+        "Position": [4.4, 2.85, -5.3],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 6.5,
+        "Breakable": true
+      },
+      {
+        "Id": "control.1",
+        "Room": "control",
+        "Position": [8.5, 2.85, -5.3],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 7,
+        "Breakable": true
+      },
+      {
+        "Id": "control.2",
+        "Room": "control",
+        "Position": [12, 2.85, -5.3],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 7,
+        "Breakable": true
+      },
+      {
+        "Id": "mess.1",
+        "Room": "mess",
+        "Position": [3, 2.85, 2.8],
+        "Colour": [1, 0.74, 0.45],
+        "Radius": 7,
+        "Breakable": true
+      },
+      {
+        "Id": "stairs.1",
+        "Room": "stairs.top",
+        "Position": [7.8, 2.85, 0.8],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 6,
+        "Breakable": true
+      },
+      {
+        "Id": "stairs.2",
+        "Room": "stairs.bottom",
+        "Position": [7.8, -0.6, 5],
+        "Colour": [0.95, 0.25, 0.18],
+        "Radius": 6,
+        "Breakable": true
+      },
+      {
+        "Id": "pump.1",
+        "Room": "pump",
+        "Position": [1.5, -0.55, 2.8],
+        "Colour": [0.95, 0.25, 0.18],
+        "Radius": 6,
+        "Breakable": true
+      },
+      {
+        "Id": "pump.2",
+        "Room": "pump",
+        "Position": [4.5, -0.55, 2.8],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 5,
+        "Breakable": true
+      },
+      {
+        "Id": "landing.door",
+        "Room": "landing",
+        "Position": [7.8, -0.60000014, 6],
+        "Colour": [1, 0.74, 0.45],
+        "Radius": 6.5,
+        "Breakable": true
+      },
+      {
+        "Id": "move.hall.1",
+        "Room": "move.hall",
+        "Position": [-11, 4.3, 1.8],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 9,
+        "Breakable": true
+      },
+      {
+        "Id": "move.hall.2",
+        "Room": "move.hall",
+        "Position": [-7.2, 4.3, 1.8],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 9,
+        "Breakable": true
+      },
+      {
+        "Id": "move.hall.3",
+        "Room": "move.hall",
+        "Position": [-3.4, 4.3, 1.8],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 9,
+        "Breakable": true
+      },
+      {
+        "Id": "move.gantry.1",
+        "Room": "move.gantry",
+        "Position": [-10.3, 4.3, -7.5],
+        "Colour": [1, 0.74, 0.45],
+        "Radius": 8,
+        "Breakable": true
+      },
+      {
+        "Id": "move.ramp.1",
+        "Room": "move.ramp",
+        "Position": [-13.3, 4.3, -4.2],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 7,
+        "Breakable": true
+      },
+      {
+        "Id": "move.shaft.1",
+        "Room": "move.shaft",
+        "Position": [-9.1, 4.3, -4.2],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 7,
+        "Breakable": true
+      },
+      {
+        "Id": "move.zig.a",
+        "Room": "move.zig.2",
+        "Position": [-6.2, 2.25, -5.45],
+        "Colour": [1, 0.74, 0.45],
+        "Radius": 5,
+        "Breakable": true
+      },
+      {
+        "Id": "move.zig.b",
+        "Room": "move.zig.4",
+        "Position": [-3.7, 2.25, -2.75],
+        "Colour": [1, 0.74, 0.45],
+        "Radius": 5,
+        "Breakable": true
+      },
+      {
+        "Id": "light.hall.1",
+        "Room": "light.hall",
+        "Position": [5.2, 2.65, 7.1],
+        "Colour": [1, 0.74, 0.45],
+        "Radius": 6,
+        "Breakable": true
+      },
+      {
+        "Id": "light.hall.2",
+        "Room": "light.hall",
+        "Position": [9.2, 2.65, 7.1],
+        "Colour": [1.72, 1.8, 1.88],
+        "Radius": 8,
+        "Breakable": true
+      },
+      {
+        "Id": "light.hall.3",
+        "Room": "light.hall",
+        "Position": [12.7, 2.65, 7.1],
+        "Colour": [1, 0.74, 0.45],
+        "Radius": 6,
+        "Breakable": true
+      },
+      {
+        "Id": "light.bright.1",
+        "Room": "light.bright",
+        "Position": [13.3, 2.85, 11.2],
+        "Colour": [1, 1, 0.94],
+        "Radius": 8,
+        "Breakable": true
+      },
+      {
+        "Id": "light.red.1",
+        "Room": "light.red",
+        "Position": [5, 2.85, 9.2],
+        "Colour": [1, 0.16, 0.1],
+        "Radius": 5.5,
+        "Breakable": true
+      },
+      {
+        "Id": "light.red.2",
+        "Room": "light.red",
+        "Position": [6.8, 2.85, 11.2],
+        "Colour": [0.1, 0.9, 0.5],
+        "Radius": 5.5,
+        "Breakable": true
+      },
+      {
+        "Id": "range.lamp.-9",
+        "Room": "range",
+        "Position": [-9, 3.45, 15.7],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 8.5,
+        "Breakable": true
+      },
+      {
+        "Id": "range.lamp.-3",
+        "Room": "range",
+        "Position": [-3, 3.45, 15.7],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 8.5,
+        "Breakable": true
+      },
+      {
+        "Id": "range.lamp.3",
+        "Room": "range",
+        "Position": [3, 3.45, 15.7],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 8.5,
+        "Breakable": true
+      },
+      {
+        "Id": "range.lamp.9",
+        "Room": "range",
+        "Position": [9, 3.45, 15.7],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 8.5,
+        "Breakable": true
+      },
+      {
+        "Id": "range.lamp.15",
+        "Room": "range",
+        "Position": [15, 3.45, 15.7],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 8.5,
+        "Breakable": true
+      },
+      {
+        "Id": "range.lamp.21",
+        "Room": "range",
+        "Position": [21, 3.45, 15.7],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 8.5,
+        "Breakable": true
+      },
+      {
+        "Id": "dummy.lamp.3",
+        "Room": "dummy.hall",
+        "Position": [2.5, 3.05, -12.6],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 8,
+        "Breakable": true
+      },
+      {
+        "Id": "dummy.lamp.7",
+        "Room": "dummy.hall",
+        "Position": [7, 3.05, -12.6],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 8,
+        "Breakable": true
+      },
+      {
+        "Id": "dummy.lamp.12",
+        "Room": "dummy.hall",
+        "Position": [11.5, 3.05, -12.6],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 8,
+        "Breakable": true
+      },
+      {
+        "Id": "barracks.1",
+        "Room": "barracks",
+        "Position": [-18.1, 2.85, 1.8],
+        "Colour": [1, 0.74, 0.45],
+        "Radius": 7,
+        "Breakable": true
+      },
+      {
+        "Id": "wing.lobby.1",
+        "Room": "wing.lobby",
+        "Position": [-3.1, 3.05, 7.2],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 7,
+        "Breakable": true
+      },
+      {
+        "Id": "wing.lobby.2",
+        "Room": "wing.lobby",
+        "Position": [-3.1, 3.05, 10.4],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 7,
+        "Breakable": true
+      },
+      {
+        "Id": "wing.office.1",
+        "Room": "wing.office",
+        "Position": [-8, 3.05, 8.2],
+        "Colour": [1, 0.74, 0.45],
+        "Radius": 7,
+        "Breakable": true
+      },
+      {
+        "Id": "wing.closet.1",
+        "Room": "wing.closet",
+        "Position": [1, 2.65, 10],
+        "Colour": [1, 0.74, 0.45],
+        "Radius": 5,
+        "Breakable": true
+      },
+      {
+        "Id": "wing.plant.1",
+        "Room": "wing.plant",
+        "Position": [1.6, 2.65, 6.6],
+        "Colour": [0.95, 0.25, 0.18],
+        "Radius": 5,
+        "Breakable": true
+      },
+      {
+        "Id": "wing.lasers.1",
+        "Room": "wing.lasers",
+        "Position": [-21.2, 2.85, 7.1],
+        "Colour": [1, 0.74, 0.45],
+        "Radius": 5,
+        "Breakable": true
+      }
+    ],
+    "MovingLights": [
+      {
+        "Id": "light.beacon",
+        "Room": "light.hall",
+        "Position": [7.2, 2.5, 7.1],
+        "Kind": "Spin",
+        "Colour": [1, 0.15, 0.08],
+        "Range": 9,
+        "ConeDegrees": 70,
+        "YawDegrees": 0,
+        "PitchDegrees": -22,
+        "SweepDegrees": 90,
+        "PeriodSeconds": 1.8,
+        "OnAlarm": false,
+        "Spotlight": false
+      },
+      {
+        "Id": "deck.searchlight",
+        "Room": "deck.1",
+        "Position": [15, 7.6, -5],
+        "Kind": "Sweep",
+        "Colour": [2.4, 2.45, 2.6],
+        "Range": 42,
+        "ConeDegrees": 24,
+        "YawDegrees": -90,
+        "PitchDegrees": -30,
+        "SweepDegrees": 110,
+        "PeriodSeconds": 10,
+        "OnAlarm": false,
+        "Spotlight": false
+      },
+      {
+        "Id": "alarm.beacon.corridor",
+        "Room": "corridor",
+        "Position": [9.5, 2.4, -1],
+        "Kind": "Spin",
+        "Colour": [1.6, 0.18, 0.1],
+        "Range": 9,
+        "ConeDegrees": 80,
+        "YawDegrees": 0,
+        "PitchDegrees": -24,
+        "SweepDegrees": 90,
+        "PeriodSeconds": 1.5,
+        "OnAlarm": true,
+        "Spotlight": false
+      },
+      {
+        "Id": "alarm.beacon.deck",
+        "Room": "deck.1",
+        "Position": [15.2, 3.4, -4.2],
+        "Kind": "Spin",
+        "Colour": [1.6, 0.18, 0.1],
+        "Range": 16,
+        "ConeDegrees": 80,
+        "YawDegrees": 0,
+        "PitchDegrees": -24,
+        "SweepDegrees": 90,
+        "PeriodSeconds": 1.5,
+        "OnAlarm": true,
+        "Spotlight": false
+      },
+      {
+        "Id": "wing.spot",
+        "Room": "wing.vault",
+        "Position": [-12.2, 3, 8.7],
+        "Kind": "Spin",
+        "Colour": [1.7, 1.7, 1.5],
+        "Range": 7,
+        "ConeDegrees": 46,
+        "YawDegrees": 0,
+        "PitchDegrees": -58,
+        "SweepDegrees": 90,
+        "PeriodSeconds": 6,
+        "OnAlarm": false,
+        "Spotlight": true
+      }
+    ],
+    "Figures": [
+      {
+        "Id": "light.guard.hall",
+        "Room": "light.hall",
+        "Position": [10.6, 0, 7.3],
+        "YawDegrees": -90,
+        "Clip": "walk",
+        "Outfit": "guard",
+        "Guard": null
+      },
+      {
+        "Id": "light.guard.bright",
+        "Room": "light.bright",
+        "Position": [13.2, 0, 9.4],
+        "YawDegrees": 150,
+        "Clip": "idle",
+        "Outfit": "guard_bare",
+        "Guard": null
+      },
+      {
+        "Id": "light.officer.bright",
+        "Room": "light.bright",
+        "Position": [11.6, 0, 11.2],
+        "YawDegrees": -120,
+        "Clip": "surrender",
+        "Outfit": "officer",
+        "Guard": null
+      },
+      {
+        "Id": "light.guard.dark",
+        "Room": "light.dark",
+        "Position": [9.9, 0, 9.3],
+        "YawDegrees": -20,
+        "Clip": "aim",
+        "Outfit": "guard",
+        "Guard": null
+      },
+      {
+        "Id": "light.guard.red",
+        "Room": "light.red",
+        "Position": [6.6, 0, 9.4],
+        "YawDegrees": 20,
+        "Clip": "kneel",
+        "Outfit": "guard",
+        "Guard": null
+      },
+      {
+        "Id": "deck.officer",
+        "Room": "deck.5",
+        "Position": [24.4, 0, 4.2],
+        "YawDegrees": -110,
+        "Clip": "idle",
+        "Outfit": "officer",
+        "Guard": null
+      },
+      {
+        "Id": "range.guard.3",
+        "Room": "range",
+        "Position": [17, 0, 14.4],
+        "YawDegrees": -90,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": null
+      },
+      {
+        "Id": "range.guard.8",
+        "Room": "range",
+        "Position": [12, 0, 14.4],
+        "YawDegrees": -90,
+        "Clip": "aim",
+        "Outfit": "officer",
+        "Guard": null
+      },
+      {
+        "Id": "range.guard.15",
+        "Room": "range",
+        "Position": [5, 0, 14.4],
+        "YawDegrees": -90,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": null
+      },
+      {
+        "Id": "range.guard.30",
+        "Room": "range",
+        "Position": [-10, 0, 14.4],
+        "YawDegrees": -90,
+        "Clip": "kneel",
+        "Outfit": "officer",
+        "Guard": null
+      },
+      {
+        "Id": "dummy.soldier.1",
+        "Room": "dummy.hall",
+        "Position": [2, 0, -13.5],
+        "YawDegrees": 180,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": null,
+          "Dummy": true,
+          "ChatsWith": null,
+          "Wave": 0,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "dummy.officer.1",
+        "Room": "dummy.hall",
+        "Position": [4, 0, -13.5],
+        "YawDegrees": 180,
+        "Clip": "idle",
+        "Outfit": "officer",
+        "Guard": {
+          "Kind": "Officer",
+          "Route": null,
+          "Dummy": true,
+          "ChatsWith": null,
+          "Wave": 0,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "dummy.soldier.2",
+        "Room": "dummy.hall",
+        "Position": [6, 0, -13.5],
+        "YawDegrees": 180,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": null,
+          "Dummy": true,
+          "ChatsWith": null,
+          "Wave": 0,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "dummy.soldier.3",
+        "Room": "dummy.hall",
+        "Position": [8, 0, -13.5],
+        "YawDegrees": 180,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": null,
+          "Dummy": true,
+          "ChatsWith": null,
+          "Wave": 0,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "dummy.officer.2",
+        "Room": "dummy.hall",
+        "Position": [10, 0, -13.5],
+        "YawDegrees": 180,
+        "Clip": "idle",
+        "Outfit": "officer",
+        "Guard": {
+          "Kind": "Officer",
+          "Route": null,
+          "Dummy": true,
+          "ChatsWith": null,
+          "Wave": 0,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "dummy.soldier.wall",
+        "Room": "dummy.hall",
+        "Position": [12, 0, -16.2],
+        "YawDegrees": 180,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": null,
+          "Dummy": true,
+          "ChatsWith": null,
+          "Wave": 0,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "dummy.pacer",
+        "Room": "dummy.hall",
+        "Position": [1.2, 0, -15.4],
+        "YawDegrees": -90,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": [
+            "dummy.pace.west",
+            "dummy.pace.east"
+          ],
+          "Dummy": true,
+          "ChatsWith": null,
+          "Wave": 0,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "reserve.1",
+        "Room": "barracks",
+        "Position": [-20.6, 0, 0.4],
+        "YawDegrees": -90,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": null,
+          "Dummy": false,
+          "ChatsWith": null,
+          "Wave": 1,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "reserve.2",
+        "Room": "barracks",
+        "Position": [-18.4, 0, 0.4],
+        "YawDegrees": -90,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": null,
+          "Dummy": false,
+          "ChatsWith": null,
+          "Wave": 1,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "reserve.3",
+        "Room": "barracks",
+        "Position": [-16.2, 0, 0.4],
+        "YawDegrees": -90,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": null,
+          "Dummy": false,
+          "ChatsWith": null,
+          "Wave": 1,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "reserve.4",
+        "Room": "barracks",
+        "Position": [-20.6, 0, 3],
+        "YawDegrees": -90,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": null,
+          "Dummy": false,
+          "ChatsWith": null,
+          "Wave": 2,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "reserve.5",
+        "Room": "barracks",
+        "Position": [-18.4, 0, 3],
+        "YawDegrees": -90,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": null,
+          "Dummy": false,
+          "ChatsWith": null,
+          "Wave": 2,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "reserve.6",
+        "Room": "barracks",
+        "Position": [-16.2, 0, 3],
+        "YawDegrees": -90,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": null,
+          "Dummy": false,
+          "ChatsWith": null,
+          "Wave": 2,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "guard.corridor",
+        "Room": "corridor",
+        "Position": [12.4, 0, -1.1],
+        "YawDegrees": 90,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": [
+            "post.corridor.east",
+            "post.corridor.west"
+          ],
+          "Dummy": false,
+          "ChatsWith": null,
+          "Wave": 0,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "guard.control",
+        "Room": "control",
+        "Position": [11.9, 0, -3.5],
+        "YawDegrees": 90,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": [
+            "post.control.a"
+          ],
+          "Dummy": false,
+          "ChatsWith": "guard.wanderer",
+          "Wave": 0,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "guard.wanderer",
+        "Room": "control",
+        "Position": [10.4, 0, -3.5],
+        "YawDegrees": -90,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": [
+            "post.control.b",
+            "post.mess.door"
+          ],
+          "Dummy": false,
+          "ChatsWith": "guard.control",
+          "Wave": 0,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "guard.mess",
+        "Room": "mess",
+        "Position": [0.9, 0, 4.5],
+        "YawDegrees": -90,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": [
+            "post.mess.corner"
+          ],
+          "Dummy": false,
+          "ChatsWith": null,
+          "Wave": 0,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "guard.stairs",
+        "Room": "stairs.top",
+        "Position": [7.8, 0, 0.8],
+        "YawDegrees": 0,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": [
+            "post.stairs",
+            "post.pump"
+          ],
+          "Dummy": false,
+          "ChatsWith": null,
+          "Wave": 0,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "guard.hall",
+        "Room": "move.hall",
+        "Position": [-12.6, 0, 1.2],
+        "YawDegrees": -90,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": [
+            "post.hall.west",
+            "post.gantry",
+            "post.hall.east"
+          ],
+          "Dummy": false,
+          "ChatsWith": null,
+          "Wave": 0,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "guard.deck.one",
+        "Room": "deck.2",
+        "Position": [26, 0, -7.4],
+        "YawDegrees": 0,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": [
+            "post.deck.north",
+            "post.deck.east",
+            "post.deck.south",
+            "post.deck.door"
+          ],
+          "Dummy": false,
+          "ChatsWith": null,
+          "Wave": 0,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "guard.deck.two",
+        "Room": "deck.4",
+        "Position": [21.6, 0, 8.6],
+        "YawDegrees": 180,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": [
+            "post.deck.south",
+            "post.deck.east",
+            "post.deck.north",
+            "post.deck.door"
+          ],
+          "Dummy": false,
+          "ChatsWith": "guard.deck.one",
+          "Wave": 0,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "guard.rail",
+        "Room": "deck.5",
+        "Position": [29.6, 0, 9.1],
+        "YawDegrees": 180,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": [
+            "post.deck.rail"
+          ],
+          "Dummy": false,
+          "ChatsWith": null,
+          "Wave": 0,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "guard.cargo",
+        "Room": "deck.4",
+        "Position": [16, 0, 2.2],
+        "YawDegrees": 90,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": [
+            "post.deck.store",
+            "post.deck.cargo"
+          ],
+          "Dummy": false,
+          "ChatsWith": null,
+          "Wave": 0,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "guard.officer",
+        "Room": "deck.pad.a",
+        "Position": [35.5, 1.2, -4],
+        "YawDegrees": 90,
+        "Clip": "idle",
+        "Outfit": "officer",
+        "Guard": {
+          "Kind": "Officer",
+          "Route": [
+            "post.pad",
+            "post.pad.edge"
+          ],
+          "Dummy": false,
+          "ChatsWith": null,
+          "Wave": 0,
+          "Carries": "None"
+        }
+      },
+      {
+        "Id": "wing.guard.office",
+        "Room": "wing.office",
+        "Position": [-7.9, 0, 8.3],
+        "YawDegrees": -90,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": [
+            "wing.post.office",
+            "wing.post.lobby"
+          ],
+          "Dummy": false,
+          "ChatsWith": null,
+          "Wave": 0,
+          "Carries": "Blue"
+        }
+      },
+      {
+        "Id": "wing.guard.vault",
+        "Room": "wing.vault",
+        "Position": [-13.2, 0, 6.6],
+        "YawDegrees": 180,
+        "Clip": "idle",
+        "Outfit": "guard",
+        "Guard": {
+          "Kind": "Soldier",
+          "Route": [
+            "wing.post.vault"
+          ],
+          "Dummy": false,
+          "ChatsWith": null,
+          "Wave": 0,
+          "Carries": "Amber"
+        }
+      }
+    ],
+    "Buttons": [
+      {
+        "Id": "range.button.hurt",
+        "Room": "range",
+        "Position": [21.97, 1.3, 14.2],
+        "Action": "Hurt",
+        "Texture": "button_hurt"
+      },
+      {
+        "Id": "range.button.heal",
+        "Room": "range",
+        "Position": [21.97, 1.3, 15.2],
+        "Action": "Heal",
+        "Texture": "button_heal"
+      },
+      {
+        "Id": "range.button.armour",
+        "Room": "range",
+        "Position": [21.97, 1.3, 16.2],
+        "Action": "Armour",
+        "Texture": "button_armour"
+      },
+      {
+        "Id": "range.button.ammo",
+        "Room": "range",
+        "Position": [21.97, 1.3, 17.2],
+        "Action": "Ammo",
+        "Texture": "button_ammo"
+      },
+      {
+        "Id": "alarm.corridor",
+        "Room": "corridor",
+        "Position": [13.97, 1.3, -0.2],
+        "Action": "Alarm",
+        "Texture": "button_hurt"
+      },
+      {
+        "Id": "alarm.deck",
+        "Room": "deck.4",
+        "Position": [14.33, 1.3, 3.4],
+        "Action": "Alarm",
+        "Texture": "button_hurt"
+      },
+      {
+        "Id": "wing.alarm",
+        "Room": "wing.lobby",
+        "Position": [-0.63, 1.3, 7.6],
+        "Action": "Alarm",
+        "Texture": "button_hurt"
+      }
+    ],
+    "Devices": [
+      {
+        "Id": "wing.camera",
+        "Room": "wing.lobby",
+        "Position": [-3.1, 2.75, 11.7],
+        "Kind": "Camera",
+        "Card": "None",
+        "Key": null,
+        "UseSeconds": 0,
+        "Door": null,
+        "Links": [],
+        "YawDegrees": 0,
+        "SweepDegrees": 70,
+        "PeriodSeconds": 7,
+        "RangeMetres": 9,
+        "ConeDegrees": 54,
+        "Menu": [],
+        "Combination": [],
+        "Holds": null,
+        "Plant": "Bug",
+        "FuseSeconds": 6,
+        "Needed": false
+      },
+      {
+        "Id": "wing.reader.office",
+        "Room": "wing.lobby",
+        "Position": [-5.57, 1.3, 7.7],
+        "Kind": "CardReader",
+        "Card": "Blue",
+        "Key": null,
+        "UseSeconds": 0,
+        "Door": [-5.75, 8.7],
+        "Links": [],
+        "YawDegrees": 0,
+        "SweepDegrees": 80,
+        "PeriodSeconds": 8,
+        "RangeMetres": 14,
+        "ConeDegrees": 50,
+        "Menu": [],
+        "Combination": [],
+        "Holds": null,
+        "Plant": "Bug",
+        "FuseSeconds": 6,
+        "Needed": false
+      },
+      {
+        "Id": "wing.lock.closet",
+        "Room": "wing.lobby",
+        "Position": [-0.63, 1.2, 9.6],
+        "Kind": "KeyLock",
+        "Card": "None",
+        "Key": "wing.key.closet",
+        "UseSeconds": 0,
+        "Door": [-0.45, 10.4],
+        "Links": [],
+        "YawDegrees": 0,
+        "SweepDegrees": 80,
+        "PeriodSeconds": 8,
+        "RangeMetres": 14,
+        "ConeDegrees": 50,
+        "Menu": [],
+        "Combination": [],
+        "Holds": null,
+        "Plant": "Bug",
+        "FuseSeconds": 6,
+        "Needed": false
+      },
+      {
+        "Id": "wing.breaker",
+        "Room": "wing.closet",
+        "Position": [2.17, 1.3, 10],
+        "Kind": "BreakerBox",
+        "Card": "None",
+        "Key": null,
+        "UseSeconds": 0,
+        "Door": null,
+        "Links": [
+          "wing.camera",
+          "wing.spot"
+        ],
+        "YawDegrees": 0,
+        "SweepDegrees": 80,
+        "PeriodSeconds": 8,
+        "RangeMetres": 14,
+        "ConeDegrees": 50,
+        "Menu": [],
+        "Combination": [],
+        "Holds": null,
+        "Plant": "Bug",
+        "FuseSeconds": 6,
+        "Needed": false
+      },
+      {
+        "Id": "wing.mic",
+        "Room": "wing.office",
+        "Position": [-8, 2.5, 5.66],
+        "Kind": "Microphone",
+        "Card": "None",
+        "Key": null,
+        "UseSeconds": 0,
+        "Door": null,
+        "Links": [],
+        "YawDegrees": 0,
+        "SweepDegrees": 80,
+        "PeriodSeconds": 8,
+        "RangeMetres": 14,
+        "ConeDegrees": 50,
+        "Menu": [],
+        "Combination": [],
+        "Holds": null,
+        "Plant": "Bug",
+        "FuseSeconds": 6,
+        "Needed": false
+      },
+      {
+        "Id": "wing.reader.vault",
+        "Room": "wing.office",
+        "Position": [-10.17, 1.3, 7.7],
+        "Kind": "CardReader",
+        "Card": "Amber",
+        "Key": null,
+        "UseSeconds": 0,
+        "Door": [-10.35, 8.7],
+        "Links": [],
+        "YawDegrees": 0,
+        "SweepDegrees": 80,
+        "PeriodSeconds": 8,
+        "RangeMetres": 14,
+        "ConeDegrees": 50,
+        "Menu": [],
+        "Combination": [],
+        "Holds": null,
+        "Plant": "Bug",
+        "FuseSeconds": 6,
+        "Needed": false
+      },
+      {
+        "Id": "wing.generator",
+        "Room": "wing.plant",
+        "Position": [3.45, 1.4, 6.6],
+        "Kind": "Generator",
+        "Card": "None",
+        "Key": null,
+        "UseSeconds": 0,
+        "Door": null,
+        "Links": [
+          "wing.camera",
+          "wing.spot",
+          "wing.terminal",
+          "wing.laser.1",
+          "wing.laser.2",
+          "wing.laser.3",
+          "wing.laser.4",
+          "wing.laser.5",
+          "wing.laser.6"
+        ],
+        "YawDegrees": 0,
+        "SweepDegrees": 80,
+        "PeriodSeconds": 8,
+        "RangeMetres": 14,
+        "ConeDegrees": 50,
+        "Menu": [],
+        "Combination": [],
+        "Holds": null,
+        "Plant": "Bug",
+        "FuseSeconds": 6,
+        "Needed": true
+      },
+      {
+        "Id": "wing.spot.charge",
+        "Room": "wing.plant",
+        "Position": [2.86, 0.8, 6.6],
+        "Kind": "PlantSpot",
+        "Card": "None",
+        "Key": null,
+        "UseSeconds": 0,
+        "Door": null,
+        "Links": [],
+        "YawDegrees": 0,
+        "SweepDegrees": 80,
+        "PeriodSeconds": 8,
+        "RangeMetres": 14,
+        "ConeDegrees": 50,
+        "Menu": [],
+        "Combination": [],
+        "Holds": null,
+        "Plant": "Charge",
+        "FuseSeconds": 6,
+        "Needed": false
+      },
+      {
+        "Id": "wing.terminal",
+        "Room": "wing.office",
+        "Position": [-7.8, 1.1, 7.14],
+        "Kind": "Terminal",
+        "Card": "None",
+        "Key": null,
+        "UseSeconds": 0,
+        "Door": null,
+        "Links": [
+          "wing.laser.1",
+          "wing.laser.2",
+          "wing.laser.3",
+          "wing.laser.4",
+          "wing.laser.5",
+          "wing.laser.6"
+        ],
+        "YawDegrees": 0,
+        "SweepDegrees": 80,
+        "PeriodSeconds": 8,
+        "RangeMetres": 14,
+        "ConeDegrees": 50,
+        "Menu": [
+          {
+            "Label": "LOBBY CAMERA",
+            "Action": "WatchCamera",
+            "Target": "wing.camera",
+            "Door": null,
+            "Seconds": 0
+          },
+          {
+            "Label": "VAULT DOOR",
+            "Action": "UnlockDoor",
+            "Target": null,
+            "Door": [-10.35, 8.7],
+            "Seconds": 0
+          },
+          {
+            "Label": "LASER GRID",
+            "Action": "SwitchPower",
+            "Target": null,
+            "Door": null,
+            "Seconds": 0
+          },
+          {
+            "Label": "ALARM",
+            "Action": "StopAlarm",
+            "Target": null,
+            "Door": null,
+            "Seconds": 0
+          },
+          {
+            "Label": "COPY FILES",
+            "Action": "CopyFiles",
+            "Target": "wing.files",
+            "Door": null,
+            "Seconds": 8
+          }
+        ],
+        "Combination": [],
+        "Holds": null,
+        "Plant": "Bug",
+        "FuseSeconds": 6,
+        "Needed": false
+      },
+      {
+        "Id": "wing.spot.copier",
+        "Room": "wing.office",
+        "Position": [-8.5, 1, 7.14],
+        "Kind": "PlantSpot",
+        "Card": "None",
+        "Key": null,
+        "UseSeconds": 0,
+        "Door": null,
+        "Links": [],
+        "YawDegrees": 0,
+        "SweepDegrees": 80,
+        "PeriodSeconds": 8,
+        "RangeMetres": 14,
+        "ConeDegrees": 50,
+        "Menu": [],
+        "Combination": [],
+        "Holds": "wing.files",
+        "Plant": "Copier",
+        "FuseSeconds": 6,
+        "Needed": false
+      },
+      {
+        "Id": "wing.spot.bug",
+        "Room": "wing.office",
+        "Position": [-7.1, 0.98, 7.14],
+        "Kind": "PlantSpot",
+        "Card": "None",
+        "Key": null,
+        "UseSeconds": 0,
+        "Door": null,
+        "Links": [],
+        "YawDegrees": 0,
+        "SweepDegrees": 80,
+        "PeriodSeconds": 8,
+        "RangeMetres": 14,
+        "ConeDegrees": 50,
+        "Menu": [],
+        "Combination": [],
+        "Holds": null,
+        "Plant": "Bug",
+        "FuseSeconds": 6,
+        "Needed": false
+      },
+      {
+        "Id": "wing.spot.tracker",
+        "Room": "wing.vault",
+        "Position": [-12.76, 0.7, 9.85],
+        "Kind": "PlantSpot",
+        "Card": "None",
+        "Key": null,
+        "UseSeconds": 0,
+        "Door": null,
+        "Links": [],
+        "YawDegrees": 0,
+        "SweepDegrees": 80,
+        "PeriodSeconds": 8,
+        "RangeMetres": 14,
+        "ConeDegrees": 50,
+        "Menu": [],
+        "Combination": [],
+        "Holds": null,
+        "Plant": "Tracker",
+        "FuseSeconds": 6,
+        "Needed": false
+      },
+      {
+        "Id": "wing.safe",
+        "Room": "wing.lasers",
+        "Position": [-21.97, 1.2, 7.1],
+        "Kind": "Safe",
+        "Card": "None",
+        "Key": "wing.code.safe",
+        "UseSeconds": 0,
+        "Door": null,
+        "Links": [],
+        "YawDegrees": 0,
+        "SweepDegrees": 80,
+        "PeriodSeconds": 8,
+        "RangeMetres": 14,
+        "ConeDegrees": 50,
+        "Menu": [],
+        "Combination": [
+          8,
+          27,
+          15
+        ],
+        "Holds": "wing.ledger",
+        "Plant": "Bug",
+        "FuseSeconds": 6,
+        "Needed": false
+      }
+    ],
+    "Items": [
+      {
+        "Id": "wing.jammer",
+        "Room": "wing.lobby",
+        "Position": [-1.3, 0, 6.2],
+        "Kind": "Jammer",
+        "Card": "None"
+      },
+      {
+        "Id": "wing.card.blue",
+        "Room": "wing.lobby",
+        "Position": [-4.1, 0, 10.2],
+        "Kind": "Card",
+        "Card": "Blue"
+      },
+      {
+        "Id": "wing.decoder",
+        "Room": "wing.office",
+        "Position": [-6.5, 0, 6.2],
+        "Kind": "Decoder",
+        "Card": "None"
+      },
+      {
+        "Id": "wing.key.closet",
+        "Room": "wing.office",
+        "Position": [-9.7, 0, 6.3],
+        "Kind": "Key",
+        "Card": "None"
+      },
+      {
+        "Id": "wing.card.amber",
+        "Room": "wing.office",
+        "Position": [-8, 0, 10.9],
+        "Kind": "Card",
+        "Card": "Amber"
+      },
+      {
+        "Id": "wing.card.red",
+        "Room": "wing.vault",
+        "Position": [-12.2, 0, 11.2],
+        "Kind": "Card",
+        "Card": "Red"
+      },
+      {
+        "Id": "wing.kit.bug",
+        "Room": "move.hall",
+        "Position": [-4.2, 0, 3.4],
+        "Kind": "Bug",
+        "Card": "None"
+      },
+      {
+        "Id": "wing.kit.tracker",
+        "Room": "move.hall",
+        "Position": [-1.8, 0, 3.4],
+        "Kind": "Tracker",
+        "Card": "None"
+      },
+      {
+        "Id": "wing.kit.copier",
+        "Room": "move.hall",
+        "Position": [-4.2, 0, 2.6],
+        "Kind": "Copier",
+        "Card": "None"
+      },
+      {
+        "Id": "wing.kit.charge",
+        "Room": "move.hall",
+        "Position": [-1.8, 0, 2.6],
+        "Kind": "Charge",
+        "Card": "None"
+      },
+      {
+        "Id": "wing.code.safe",
+        "Room": "wing.closet",
+        "Position": [0.6, 0, 9],
+        "Kind": "Code",
+        "Card": "None"
+      }
+    ],
+    "Lasers": [
+      {
+        "Id": "wing.laser.1",
+        "Room": "wing.lasers",
+        "From": [-15.3, 0.3, 5.65],
+        "To": [-15.3, 0.3, 8.55],
+        "Pattern": "Hold",
+        "Travel": [0, 0, 0],
+        "PeriodSeconds": 4,
+        "OnShare": 0.5,
+        "Phase": 0,
+        "WarnSeconds": 0.6
+      },
+      {
+        "Id": "wing.laser.2",
+        "Room": "wing.lasers",
+        "From": [-16.5, 1.5, 5.65],
+        "To": [-16.5, 1.5, 8.55],
+        "Pattern": "Hold",
+        "Travel": [0, 0, 0],
+        "PeriodSeconds": 4,
+        "OnShare": 0.5,
+        "Phase": 0,
+        "WarnSeconds": 0.6
+      },
+      {
+        "Id": "wing.laser.3",
+        "Room": "wing.lasers",
+        "From": [-17.7, 0.3, 5.65],
+        "To": [-17.7, 0.3, 8.55],
+        "Pattern": "Hold",
+        "Travel": [0, 0, 0],
+        "PeriodSeconds": 4,
+        "OnShare": 0.5,
+        "Phase": 0,
+        "WarnSeconds": 0.6
+      },
+      {
+        "Id": "wing.laser.4",
+        "Room": "wing.lasers",
+        "From": [-18.9, 0.3, 5.65],
+        "To": [-18.9, 0.3, 8.55],
+        "Pattern": "Sweep",
+        "Travel": [0, 1.4, 0],
+        "PeriodSeconds": 5,
+        "OnShare": 0.5,
+        "Phase": 0,
+        "WarnSeconds": 0.6
+      },
+      {
+        "Id": "wing.laser.5",
+        "Room": "wing.lasers",
+        "From": [-20, 1, 5.65],
+        "To": [-20, 1, 8.55],
+        "Pattern": "Switch",
+        "Travel": [0, 0, 0],
+        "PeriodSeconds": 3.2,
+        "OnShare": 0.5,
+        "Phase": 0,
+        "WarnSeconds": 0.6
+      },
+      {
+        "Id": "wing.laser.6",
+        "Room": "wing.lasers",
+        "From": [-21.2, 1, 5.65],
+        "To": [-21.2, 1, 8.55],
+        "Pattern": "Switch",
+        "Travel": [0, 0, 0],
+        "PeriodSeconds": 3.2,
+        "OnShare": 0.5,
+        "Phase": 0.5,
+        "WarnSeconds": 0.6
+      }
+    ]
+  }
+}

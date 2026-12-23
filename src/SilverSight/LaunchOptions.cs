@@ -93,6 +93,13 @@ public sealed record LaunchOptions
     /// <summary>Seconds a bench spends at each view (<c>--bench-seconds n</c>).</summary>
     public float BenchSeconds { get; init; } = 3f;
 
+    /// <summary>
+    /// When set, write the rig as a level file into this folder and exit without opening a window
+    /// (<c>--dump-levels [folder]</c>). The file in <c>assets/levels</c> is made this way, and a test fails
+    /// if it and the builder differ.
+    /// </summary>
+    public string? DumpLevelsPath { get; init; }
+
     /// <summary>When set, write every sound as a WAV file into this folder and exit without opening a window.</summary>
     public string? DumpSoundsPath { get; init; }
 
@@ -263,6 +270,10 @@ public sealed record LaunchOptions
                         warnings.Add("--auto-aim needs a number from 0 to 1");
                     }
 
+                    break;
+
+                case "--dump-levels":
+                    options = options with { DumpLevelsPath = HasValue(args, i) ? args[++i] : "levels" };
                     break;
 
                 case "--dump-sounds":

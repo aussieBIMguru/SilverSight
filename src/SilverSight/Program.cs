@@ -13,6 +13,11 @@ internal static class Program
             return DumpSounds(folder);
         }
 
+        if (options.DumpLevelsPath is string levels)
+        {
+            return DumpLevels(levels);
+        }
+
         GameHost? game = null;
         Exception? runError = null;
         try
@@ -71,6 +76,28 @@ internal static class Program
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             Console.Error.WriteLine($"Couldn't write the sounds: {error.Message}");
+            return 1;
+        }
+    }
+
+    /// <summary>
+    /// Writes the rig, with everyone on it, as a level file, without opening a window. The C# builder is the
+    /// source; this is how the file in <c>assets/levels</c> is brought back into step with it.
+    /// </summary>
+    private static int DumpLevels(string folder)
+    {
+        try
+        {
+            SilverSight.Sim.World.LevelDef rig = SilverSight.Sim.Levels.HalcyonRig.Build(out _, SilverSight.Sim.Levels.RigGuards.All);
+            Directory.CreateDirectory(folder);
+            string path = Path.Combine(folder, SilverSight.Sim.Levels.HalcyonRig.LevelFileName);
+            File.WriteAllText(path, SilverSight.Sim.World.LevelJson.Write(rig));
+            Console.WriteLine($"Wrote {Path.GetFullPath(path)}");
+            return 0;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            Console.Error.WriteLine($"Couldn't write the level: {error.Message}");
             return 1;
         }
     }
