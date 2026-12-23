@@ -109,6 +109,9 @@ public sealed partial class People
     /// <summary>Seconds of quiet before someone frightened gets up again.</summary>
     public const float FrightSeconds = 3.5f;
 
+    /// <summary>What a captor shouts when he turns on his hostage. A list, like the guards' other lines, so it gets a voice clip.</summary>
+    public static readonly string[] HostageThreat = ["Back off or the hostage dies!"];
+
     private static readonly PoseClip Idle = Poses.Find("idle");
     private static readonly PoseClip Held = Poses.Find("held");
     private static readonly PoseClip Cower = Poses.Find("cower");
@@ -415,7 +418,7 @@ public sealed partial class People
                 person.WarningLeft = _warningSeconds;
                 captor.TurnedOnHostage = true;
                 captor.HostageAt = body.Position;
-                _guards.Spoken.Add(new SpokenLine(person.Captor, "BACK OFF OR THE HOSTAGE DIES", his.Position, Shout: true));
+                _guards.Spoken.Add(new SpokenLine(person.Captor, HostageThreat[0], his.Position, Shout: true));
                 messages.Add("A HOSTAGE IS IN DANGER");
             }
 

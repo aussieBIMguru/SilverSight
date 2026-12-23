@@ -1,0 +1,202 @@
+using System.Text;
+using SilverSight.Sim.Actors;
+using SilverSight.Sim.Levels;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Game.Audio;
+
+/// <summary>One line somebody says aloud, for making its clip.</summary>
+/// <param name="Voice">Whose voice: "a" or "b" for the two guards' voices, "radio" for your handler.</param>
+/// <param name="Text">The words.</param>
+/// <param name="Shout">True for a shout: spoken harder and faster.</param>
+public readonly record struct VoiceLine(string Voice, string Text, bool Shout);
+
+/// <summary>
+/// Spoken lines (R14 play-test: "voice clip attempts vs just generic noises, more lines that get read out").
+/// Every line a guard can say, and every radio line, has a clip in <c>assets/voices</c>, named from its
+/// voice and its words. The clips are made offline by a speech program (<c>--make-voices</c>, see
+/// <c>tools/voicegen/README.md</c>) and treated here to sound like a man heard in a steel room, or a small
+/// radio. A line with no clip falls back to the old wordless murmur, so nothing breaks when a line is added.
+/// </summary>
+public static class Voices
+{
+    /// <summary>The two guards' voices, and the radio's.</summary>
+    public const string GuardA = "a";
+
+    /// <inheritdoc cref="GuardA"/>
+    public const string GuardB = "b";
+
+    /// <inheritdoc cref="GuardA"/>
+    public const string Radio = "radio";
+
+    /// <summary>What the mission loop puts in front of a radio line's words.</summary>
+    public const string RadioPrefix = SilverSight.Sim.Missions.Mission.RadioPrefix;
+
+    /// <summary>The rate clips are kept at: low on purpose, for size and for the period's crunch.</summary>
+    public const int ClipRate = 11025;
+
+    private const int MostKeyLetters = 48;
+
+    /// <summary>Which voice a guard has: they alternate, so two men talking are two voices.</summary>
+    public static string OfGuard(int guard) => guard % 2 == 0 ? GuardA : GuardB;
+
+    /// <summary>A line's words as part of a file name: small letters and digits, everything else an underscore.</summary>
+    public static string KeyOf(string text)
+    {
+        StringBuilder key = new(MostKeyLetters);
+        foreach (char c in text)
+        {
+            if (key.Length >= MostKeyLetters)
+            {
+                break;
+            }
+
+            if (char.IsAsciiLetterOrDigit(c))
+            {
+                key.Append(char.ToLowerInvariant(c));
+            }
+            else if (key.Length > 0 && key[^1] != '_')
+            {
+                key.Append('_');
+            }
+        }
+
+        return key.ToString().TrimEnd('_');
+    }
+
+    /// <summary>The name a line's clip is played by, and its file's name without ".wav".</summary>
+    public static string Name(string voice, string text) => $"say_{voice}_{KeyOf(text)}";
+
+    /// <summary>
+    /// Every line that should have a clip: all the guards' lines in both their voices, and the radio lines
+    /// of the missions there are.
+    /// </summary>
+    public static IReadOnlyList<VoiceLine> AllLines()
+    {
+        List<VoiceLine> lines = [];
+        (string[] Lines, bool Shout)[] said =
+        [
+            (GuardLines.Curious, false), (GuardLines.Suspicious, false), (GuardLines.Spotted, true), (GuardLines.Lost, false),
+            (GuardLines.NothingHere, false), (GuardLines.Nothing, false), (GuardLines.Body, true), (GuardLines.HandsUp, false),
+            (GuardLines.WatchIt, true), (GuardLines.Gunfire, true), (GuardLines.GrenadeSeen, true), (GuardLines.GrenadeOut, true),
+            (People.HostageThreat, true),
+        ];
+        foreach (string voice in (string[])[GuardA, GuardB])
+        {
+            foreach ((string[] group, bool shout) in said)
+            {
+                foreach (string text in group)
+                {
+                    lines.Add(new VoiceLine(voice, text, shout));
+                }
+            }
+
+            foreach (string[] chat in GuardLines.Chats)
+            {
+                foreach (string text in chat)
+                {
+                    lines.Add(new VoiceLine(voice, text, false));
+                }
+            }
+        }
+
+        foreach (ObjectiveDef objective in HalcyonRig.Build(out _, RigGuards.All).Mission?.Objectives ?? [])
+        {
+            if (objective.Radio is string radio)
+            {
+                lines.Add(new VoiceLine(Radio, radio, false));
+            }
+        }
+
+        return lines;
+    }
+
+    /// <summary>The <c>assets/voices</c> folder: the repository's while developing, else beside the program. Null if there is none.</summary>
+    public static string? FindFolder()
+    {
+        DirectoryInfo? folder = new(AppContext.BaseDirectory);
+        while (folder is not null)
+        {
+            if (File.Exists(Path.Combine(folder.FullName, "SilverSight.sln")))
+            {
+                string inRepo = Path.Combine(folder.FullName, "assets", "voices");
+                return Directory.Exists(inRepo) ? inRepo : null;
+            }
+
+            folder = folder.Parent;
+        }
+
+        string besideExe = Path.Combine(AppContext.BaseDirectory, "assets", "voices");
+        return Directory.Exists(besideExe) ? besideExe : null;
+    }
+
+    /// <summary>
+    /// Turns a speech program's clean output into a clip: silence trimmed off both ends, the lows and highs
+    /// rolled off, driven a little (more for a shout, and hard with static for the radio), brought up to a
+    /// set level, and halved in rate.
+    /// </summary>
+    /// <param name="raw">The speech, mono.</param>
+    /// <param name="rate">Its samples a second.</param>
+    /// <param name="shout">Spoken as a shout.</param>
+    /// <param name="radio">Heard over a radio.</param>
+    /// <param name="outRate">The clip's samples a second.</param>
+    public static short[] Treat(short[] raw, int rate, bool shout, bool radio, out int outRate)
+    {
+        // Trim to where there is sound, with a breath of room either side.
+        const int quiet = 500;
+        int first = 0, last = raw.Length - 1;
+        while (first < raw.Length && Math.Abs((int)raw[first]) < quiet)
+        {
+            first++;
+        }
+
+        while (last > first && Math.Abs((int)raw[last]) < quiet)
+        {
+            last--;
+        }
+
+        int pad = rate / 50;
+        first = Math.Max(0, first - pad);
+        last = Math.Min(raw.Length - 1, last + pad * 3);
+        int length = Math.Max(0, last - first + 1);
+
+        // A small speaker: nothing much under the low cut or over the high one.
+        float lowCut = radio ? 420f : 170f, highCut = radio ? 2400f : 3400f;
+        float lowBlend = 1f - MathF.Exp(-MathF.Tau * lowCut / rate), highBlend = 1f - MathF.Exp(-MathF.Tau * highCut / rate);
+        float drive = radio ? 4.5f : shout ? 2.6f : 1.5f;
+        float[] mix = new float[length];
+        float low = 0f, high1 = 0f, high2 = 0f, peak = 1e-6f;
+        uint noise = 0x2545F491;
+        for (int i = 0; i < length; i++)
+        {
+            float sample = raw[first + i] / 32768f;
+            low += (sample - low) * lowBlend;
+            high1 += (sample - low - high1) * highBlend;
+            high2 += (high1 - high2) * highBlend;
+            float driven = MathF.Tanh(high2 * drive * 3f);
+            if (radio)
+            {
+                // Static under the words, and a carrier's faint whine.
+                noise = noise * 1664525u + 1013904223u;
+                driven += ((noise >> 8) / 8388608f - 1f) * 0.035f + MathF.Sin(MathF.Tau * 1900f * i / rate) * 0.01f;
+            }
+
+            mix[i] = driven;
+            peak = MathF.Max(peak, MathF.Abs(driven));
+        }
+
+        // Half the rate: every other sample, after the roll-off above has taken out what would fold back.
+        int step = Math.Max(1, rate / ClipRate);
+        outRate = rate / step;
+        short[] clip = new short[length / step];
+        float gain = 0.85f / peak;
+        int fade = Math.Max(1, outRate / 100);
+        for (int i = 0; i < clip.Length; i++)
+        {
+            float edge = MathF.Min(1f, MathF.Min(i, clip.Length - 1 - i) / (float)fade);
+            clip[i] = (short)Math.Clamp(mix[i * step] * gain * edge * short.MaxValue, short.MinValue, short.MaxValue);
+        }
+
+        return clip;
+    }
+}

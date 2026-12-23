@@ -147,6 +147,149 @@ public static class Music
         return loop;
     }
 
+    /// <summary>The loop under an open dossier: slower and emptier than the desk's, with a clock in it.</summary>
+    public const string Dossier = "music_dossier";
+
+    /// <summary>A level's theme while nobody knows you are there, and the same theme once they do. One tempo, one length, so one fades into the other.</summary>
+    public const string LevelCalm = "music_level_calm";
+
+    /// <inheritdoc cref="LevelCalm"/>
+    public const string LevelTense = "music_level_tense";
+
+    /// <summary>Beats a minute and beats of the dossier's loop, and of the level's two.</summary>
+    public const float DossierTempo = 60f;
+
+    /// <inheritdoc cref="DossierTempo"/>
+    public const int DossierBeats = 16;
+
+    /// <inheritdoc cref="DossierTempo"/>
+    public const float LevelTempo = 84f;
+
+    /// <inheritdoc cref="DossierTempo"/>
+    public const int LevelBeats = 32;
+
+    // The level's chords, a bar each, twice through: D minor, D minor, B flat, A.
+    private static readonly int[] LevelRoots = [38, 38, 34, 33, 38, 38, 34, 33];
+    private static readonly int[][] LevelChords = [[62, 65, 69], [62, 65, 69], [62, 65, 70], [61, 64, 69], [62, 65, 69], [62, 65, 69], [62, 65, 70], [61, 64, 69]];
+
+    /// <summary>The dossier's loop: two held notes that move twice, five bell notes, and a wall clock.</summary>
+    public static short[] RenderDossier(int sampleRate = Synth.DefaultSampleRate)
+    {
+        float beat = 60f / DossierTempo;
+        List<SynthVoice> voices = [];
+        (int Low, int High, float At, float For)[] pads = [(38, 45, 0f, 7.4f), (34, 41, 8f, 3.5f), (33, 40, 12f, 3.2f)];
+        foreach ((int low, int high, float at, float length) in pads)
+        {
+            voices.Add(Pad(low, at * beat, length * beat, 0.2f));
+            voices.Add(Pad(high, at * beat, length * beat, 0.15f));
+        }
+
+        (int Note, float At, float For)[] bells = [(69, 2f, 1.5f), (74, 5f, 1.5f), (72, 9f, 1f), (70, 10.5f, 1f), (69, 13f, 1.5f)];
+        foreach ((int note, float at, float length) in bells)
+        {
+            voices.Add(Bell(note, at * beat, length * beat, 0.22f));
+        }
+
+        // Tick, tock.
+        for (int i = 0; i < DossierBeats; i++)
+        {
+            voices.Add(new SynthVoice
+            {
+                Wave = Waveform.Noise, Frequency = i % 2 == 0 ? 4200f : 3200f, Volume = 0.07f, Delay = i * beat, Attack = 0.0005f, Decay = 0.012f, Sustain = 0f,
+                Hold = 0f, Release = 0.004f, Lowpass = 2600f,
+            });
+        }
+
+        return ToLoop(Synth.Render(new SfxPreset(Dossier, voices) { Volume = 0.55f }, sampleRate), DossierBeats * beat, sampleRate);
+    }
+
+    /// <summary>The level's theme, unseen: a bass that comes and goes, a held chord, a bell now and then.</summary>
+    public static short[] RenderLevelCalm(int sampleRate = Synth.DefaultSampleRate)
+    {
+        float beat = 60f / LevelTempo;
+        List<SynthVoice> voices = [];
+        for (int bar = 0; bar < LevelRoots.Length; bar++)
+        {
+            foreach (float at in (float[])[0f, 1.5f, 2.5f])
+            {
+                voices.Add(Bass(LevelRoots[bar], (bar * 4f + at) * beat, 0.6f * beat, at == 0f ? 0.5f : 0.34f));
+            }
+
+            voices.Add(Pad(LevelChords[bar][0] - 12, bar * 4f * beat, 3.4f * beat, 0.11f));
+            voices.Add(Pad(LevelChords[bar][2] - 12, bar * 4f * beat, 3.4f * beat, 0.09f));
+        }
+
+        (int Note, float At)[] bells = [(74, 1f), (69, 3.5f), (77, 6f), (76, 9.5f), (74, 12f), (72, 14.5f), (69, 17f), (74, 19.5f), (77, 22f), (76, 25f), (73, 28.5f), (74, 30f)];
+        foreach ((int note, float at) in bells)
+        {
+            voices.Add(Bell(note, at * beat, 0.8f * beat, 0.16f));
+        }
+
+        for (float at = 0.5f; at < LevelBeats; at += 1f)
+        {
+            voices.Add(Brush(at * beat, 0.035f));
+        }
+
+        return ToLoop(Synth.Render(new SfxPreset(LevelCalm, voices) { Volume = 0.55f }, sampleRate), LevelBeats * beat, sampleRate);
+    }
+
+    /// <summary>
+    /// The same theme with the alarm ringing: the bass on every half beat and jumping the octave, a drum,
+    /// and the horn stabbing each bar's chord.
+    /// </summary>
+    public static short[] RenderLevelTense(int sampleRate = Synth.DefaultSampleRate)
+    {
+        float beat = 60f / LevelTempo;
+        List<SynthVoice> voices = [];
+        for (int bar = 0; bar < LevelRoots.Length; bar++)
+        {
+            float start = bar * 4f;
+            for (int half = 0; half < 8; half++)
+            {
+                voices.Add(Bass(LevelRoots[bar] + (half % 2 == 1 ? 12 : 0), (start + half * 0.5f) * beat, 0.4f * beat, half % 2 == 0 ? 0.6f : 0.4f));
+            }
+
+            // Drum: low on one and three, a crack on two and four.
+            foreach (float at in (float[])[0f, 2f])
+            {
+                voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = 64f, Sweep = 0.6f, Volume = 0.8f, Delay = (start + at) * beat, Attack = 0.002f, Decay = 0.12f, Sustain = 0f, Hold = 0f, Release = 0.05f });
+            }
+
+            foreach (float at in (float[])[1f, 3f])
+            {
+                voices.Add(new SynthVoice { Wave = Waveform.Noise, Frequency = 5200f, Volume = 0.3f, Delay = (start + at) * beat, Attack = 0.001f, Decay = 0.07f, Sustain = 0f, Hold = 0f, Release = 0.04f, Lowpass = 2600f });
+            }
+
+            foreach (float at in (float[])[0f, 2.5f])
+            {
+                foreach (int note in LevelChords[bar])
+                {
+                    voices.Add(Horn(note, (start + at) * beat, 0.42f * beat, 0.22f));
+                }
+            }
+
+            // Every other bar ends on four quick notes climbing to the next.
+            if (bar % 2 == 1)
+            {
+                int[] climb = [69, 70, 72, 74];
+                for (int i = 0; i < climb.Length; i++)
+                {
+                    voices.Add(Horn(climb[i], (start + 3f + i * 0.25f) * beat, 0.2f * beat, 0.26f));
+                }
+            }
+        }
+
+        return ToLoop(Synth.Render(new SfxPreset(LevelTense, voices) { Volume = 0.55f }, sampleRate), LevelBeats * beat, sampleRate);
+    }
+
+    /// <summary>Cuts or pads a rendered piece to exactly a loop's length, so it repeats on the beat.</summary>
+    private static short[] ToLoop(short[] rendered, float seconds, int sampleRate)
+    {
+        short[] loop = new short[(int)MathF.Round(seconds * sampleRate)];
+        Array.Copy(rendered, loop, Math.Min(rendered.Length, loop.Length));
+        return loop;
+    }
+
     /// <summary>A note's pitch in hertz from its number, 69 being the A above middle C.</summary>
     public static float Hertz(int note) => 440f * MathF.Pow(2f, (note - 69) / 12f);
 

@@ -18,6 +18,11 @@ internal static class Program
             return DumpLevels(levels);
         }
 
+        if (options.MakeVoicesWith is string speechProgram)
+        {
+            return MakeVoices(speechProgram);
+        }
+
         GameHost? game = null;
         Exception? runError = null;
         try
@@ -52,6 +57,76 @@ internal static class Program
         Console.Error.WriteLine(reported);
         TryWriteCrashLog(reported);
         return 1;
+    }
+
+    /// <summary>
+    /// Makes the clip for every spoken line: runs the speech program once a line, treats what it says, and
+    /// writes the clip into the repository's <c>assets/voices</c>. No window. The speech program is eSpeak NG,
+    /// run by hand and never shipped (tools/voicegen/README.md).
+    /// </summary>
+    private static int MakeVoices(string speechProgram)
+    {
+        if (!File.Exists(speechProgram))
+        {
+            Console.Error.WriteLine($"There is no speech program at {speechProgram}.");
+            return 1;
+        }
+
+        string? textures = SilverSight.Game.Art.TextureFiles.FindTexturesFolder();
+        if (textures is null)
+        {
+            Console.Error.WriteLine("The repository's assets folder wasn't found.");
+            return 1;
+        }
+
+        string folder = Path.Combine(Path.GetDirectoryName(textures)!, "voices");
+        string scratch = Path.Combine(Path.GetTempPath(), "silversight-voice.wav");
+        int made = 0;
+        try
+        {
+            foreach (SilverSight.Game.Audio.VoiceLine line in SilverSight.Game.Audio.Voices.AllLines())
+            {
+                // Two men and a handler: a variant of the British voice each, at his own pitch and pace.
+                (string variant, int pitch, int speed) = line.Voice switch
+                {
+                    SilverSight.Game.Audio.Voices.GuardA => ("en-gb+m3", 32, 168),
+                    SilverSight.Game.Audio.Voices.GuardB => ("en-gb+m7", 46, 176),
+                    _ => ("en-gb+m2", 28, 158),
+                };
+                System.Diagnostics.ProcessStartInfo start = new(speechProgram) { UseShellExecute = false, CreateNoWindow = true };
+                // Unpacked and not installed, it has to be told where its own data is: beside it.
+                start.ArgumentList.Add("--path=" + Path.GetDirectoryName(Path.GetFullPath(speechProgram)));
+                foreach (string argument in (string[])["-v", variant, "-p", $"{pitch + (line.Shout ? 12 : 0)}", "-s", $"{speed + (line.Shout ? 18 : 0)}", "-a", line.Shout ? "200" : "130", "-w", scratch, line.Text])
+                {
+                    start.ArgumentList.Add(argument);
+                }
+
+                using System.Diagnostics.Process? run = System.Diagnostics.Process.Start(start);
+                if (run is null || !run.WaitForExit(20000) || run.ExitCode != 0)
+                {
+                    Console.Error.WriteLine($"The speech program failed on: {line.Text}");
+                    continue;
+                }
+
+                if (!SilverSight.Engine.Audio.WavFile.TryRead(scratch, out short[] raw, out int rate, out string why))
+                {
+                    Console.Error.WriteLine($"Couldn't read what it said for '{line.Text}': {why}");
+                    continue;
+                }
+
+                short[] clip = SilverSight.Game.Audio.Voices.Treat(raw, rate, line.Shout, line.Voice == SilverSight.Game.Audio.Voices.Radio, out int clipRate);
+                SilverSight.Engine.Audio.Synth.SaveWav(Path.Combine(folder, SilverSight.Game.Audio.Voices.Name(line.Voice, line.Text) + ".wav"), clip, clipRate);
+                made++;
+            }
+
+            Console.WriteLine($"Made {made} of {SilverSight.Game.Audio.Voices.AllLines().Count} clips in {folder}");
+            return made > 0 ? 0 : 1;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            Console.Error.WriteLine($"Couldn't make the voices: {error.Message}");
+            return 1;
+        }
     }
 
     /// <summary>

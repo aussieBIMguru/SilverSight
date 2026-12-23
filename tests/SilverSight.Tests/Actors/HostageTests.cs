@@ -230,7 +230,7 @@ public sealed class HostageTests
         captor.HasSpotted = true;
         Run(sim, 2 * Step);
         Assert.True(captor.TurnedOnHostage);
-        Assert.Contains(sim.Guards.Spoken, line => line.Shout && line.Text.Contains("HOSTAGE", StringComparison.Ordinal));
+        Assert.Contains(sim.Guards.Spoken, line => line.Shout && line.Text == People.HostageThreat[0]);
         Assert.Contains("A HOSTAGE IS IN DANGER", sim.Messages);
         Assert.Equal(seconds, hostage.WarningLeft, 1);
 

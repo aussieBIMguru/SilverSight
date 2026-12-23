@@ -57,10 +57,190 @@ public sealed partial class SoundDirector : IDisposable
             _player.LoadLoop(loop.Name, LoopSynth.Render(loop));
         }
 
+        LoadVoices();
+
         // Music is not a short effect: it is loaded beside them, not among them.
         _player.Load(Music.TitleChord, Synth.Render(Music.TitlePreset));
         _player.LoadLoop(Music.Intro, Music.RenderIntro(), looped: false);
         _player.LoadLoop(Music.Desk, Music.RenderDesk());
+        _player.LoadLoop(Music.Dossier, Music.RenderDossier());
+        _player.LoadLoop(Music.LevelCalm, Music.RenderLevelCalm());
+        _player.LoadLoop(Music.LevelTense, Music.RenderLevelTense());
+        _player.LoadLoop(Sounds.DataLoop, Sounds.RenderDataLoop());
+    }
+
+    /// <summary>How loud a level's theme is, calm and with the alarm up. First guesses.</summary>
+    public const float LevelVolume = 0.34f;
+
+    /// <inheritdoc cref="LevelVolume"/>
+    public const float TenseVolume = 0.46f;
+
+    /// <summary>How fast the theme tightens when you are found, and how slowly it lets go, per second.</summary>
+    public const float TenseRise = 1.6f;
+
+    /// <inheritdoc cref="TenseRise"/>
+    public const float TenseFall = 0.16f;
+
+    /// <summary>How loud the data loop is while files copy.</summary>
+    public const float DataVolume = 0.35f;
+
+    private bool _levelMusic;
+    private float _tension;
+    private float _dossier;
+    private float _data;
+    private float _lastCopy;
+    private int _lastSelected = -1;
+    private int _lastTerminal = -1;
+
+    /// <summary>How tight the level's theme is now, 0 calm to 1 with everyone after you.</summary>
+    public float Tension => _tension;
+
+    /// <summary>The sound of a thing picked up, by what it is.</summary>
+    public static string PickUpSound(ItemKind kind) => kind switch
+    {
+        ItemKind.Card => Sounds.PickCard,
+        ItemKind.Key => Sounds.PickKey,
+        ItemKind.Decoder or ItemKind.Jammer or ItemKind.Bug or ItemKind.Tracker or ItemKind.Copier or ItemKind.Charge => Sounds.PickGadget,
+        ItemKind.Code or ItemKind.Quest => Sounds.PickPaper,
+        _ => Sounds.PickUp,
+    };
+
+    /// <summary>The sound of a device doing its job, by what it is.</summary>
+    public static string DeviceSound(DeviceKind kind) => kind switch
+    {
+        DeviceKind.CardReader => Sounds.CardSwipe,
+        DeviceKind.KeyLock => Sounds.KeyTurn,
+        DeviceKind.Terminal => Sounds.TerminalDone,
+        DeviceKind.BreakerBox or DeviceKind.Generator => Sounds.Breaker,
+        DeviceKind.Safe => Sounds.SafeOpen,
+        _ => Sounds.Beep,
+    };
+
+    /// <summary>
+    /// Whether the level's theme should be the tense one: the alarm is ringing, or a guard still on his feet
+    /// has spotted you. Pure, so it can be tested.
+    /// </summary>
+    public static bool Hunted(GameSim sim, bool alarm)
+    {
+        if (alarm)
+        {
+            return true;
+        }
+
+        IReadOnlyList<GuardState> guards = sim.Guards.All;
+        for (int i = 0; i < guards.Count; i++)
+        {
+            if (guards[i].HasSpotted && !sim.Figures.States[guards[i].Figure].IsDown)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Asks for the level's theme, or for none. Asked for, it starts with the next moment of play: calm,
+    /// both versions in step, one of them silent. Asked for none, it stops at once.
+    /// </summary>
+    public void LevelMusic(bool on)
+    {
+        _wantLevelMusic = on;
+        if (!on && _levelMusic)
+        {
+            _levelMusic = false;
+            _tension = 0f;
+            _data = 0f;
+            _player.Stop(Music.LevelCalm);
+            _player.Stop(Music.LevelTense);
+            _player.SetLoop(Sounds.DataLoop, 0f);
+        }
+    }
+
+    private bool _wantLevelMusic = true;
+
+    /// <summary>Brings the dossier's loop up or lets it down, a little each frame.</summary>
+    public void DossierMusic(bool wanted, float frameSeconds)
+    {
+        _dossier = Math.Clamp(_dossier + (wanted ? 1f : -1f) * frameSeconds * 1.5f, 0f, 1f);
+        _player.SetLoop(Music.Dossier, _dossier * DeskVolume);
+    }
+
+    /// <summary>The level's theme following the danger, a terminal's keys, and data going down the wire.</summary>
+    private void UpdateMusicAndGear(GameSim sim, float frameSeconds)
+    {
+        if (_wantLevelMusic && !_levelMusic)
+        {
+            _levelMusic = true;
+            _tension = 0f;
+            _player.Restart(Music.LevelCalm, LevelVolume);
+            _player.Restart(Music.LevelTense, 0f);
+        }
+
+        if (_levelMusic)
+        {
+            bool hunted = !sim.PlayerDead && Hunted(sim, _alarmOn);
+            _tension = Math.Clamp(_tension + (hunted ? TenseRise : -TenseFall) * frameSeconds, 0f, 1f);
+            _player.SetLoop(Music.LevelCalm, (1f - _tension) * LevelVolume, keepRunning: true);
+            _player.SetLoop(Music.LevelTense, _tension * TenseVolume, keepRunning: true);
+        }
+
+        // At a terminal: a key for each line of its menu passed, and the wire while it copies.
+        int active = sim.Devices.Active;
+        bool copying = false;
+        if (active >= 0 && active < sim.Devices.Status.Count)
+        {
+            if (active == _lastTerminal && sim.Devices.Selected != _lastSelected)
+            {
+                _player.Play(Sounds.TerminalKey, 0.7f);
+            }
+
+            float copy = sim.Devices.Status[active].Copy;
+            copying = copy > _lastCopy && copy < 1f;
+            if (copy >= 1f && _lastCopy < 1f && _lastCopy > 0f && active == _lastTerminal)
+            {
+                _player.Play(Sounds.CopyDone);
+            }
+
+            _lastCopy = copy;
+            _lastSelected = sim.Devices.Selected;
+        }
+        else
+        {
+            _lastCopy = 0f;
+        }
+
+        _lastTerminal = active;
+        _data = Math.Clamp(_data + (copying ? 6f : -6f) * frameSeconds, 0f, 1f);
+        _player.SetLoop(Sounds.DataLoop, _data * DataVolume);
+    }
+
+    /// <summary>Spoken clips loaded: none until they have been made (<c>--make-voices</c>).</summary>
+    public int VoiceClips { get; private set; }
+
+    /// <summary>Loads whatever spoken clips there are. A missing folder or a bad file only means a murmur instead.</summary>
+    private void LoadVoices()
+    {
+        if (Voices.FindFolder() is not string folder)
+        {
+            return;
+        }
+
+        try
+        {
+            foreach (string file in Directory.EnumerateFiles(folder, "say_*.wav"))
+            {
+                if (WavFile.TryRead(file, out short[] samples, out int rate, out _))
+                {
+                    _player.Load(Path.GetFileNameWithoutExtension(file), samples, rate);
+                    VoiceClips++;
+                }
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            Console.WriteLine($"Couldn't read the voice clips: {error.Message}");
+        }
     }
 
     /// <summary>How loud the music is beside everything else, 0 to 1. First guesses.</summary>
@@ -112,6 +292,7 @@ public sealed partial class SoundDirector : IDisposable
     public void Hush()
     {
         Reset();
+        LevelMusic(false);
         _wind = _sea = _hum = 0f;
         _player.SetLoop(Sounds.Wind, 0f);
         _player.SetLoop(Sounds.Sea, 0f);
@@ -318,11 +499,19 @@ public sealed partial class SoundDirector : IDisposable
                     break;
 
                 case SimEventKind.ItemPickedUp:
-                    _player.Play(Sounds.PickUp, 0.9f);
+                    _player.Play(PickUpSound((ItemKind)simEvent.Detail), 0.9f);
                     break;
 
-                case SimEventKind.DeviceUsed or SimEventKind.DecoderBeep or SimEventKind.CameraJammed:
-                    Placed(sim, Sounds.Beep, simEvent.Position, SmallSoundMetres);
+                case SimEventKind.DeviceUsed:
+                    Placed(sim, DeviceSound((DeviceKind)simEvent.Detail), simEvent.Position, SmallSoundMetres);
+                    break;
+
+                case SimEventKind.DecoderBeep:
+                    Placed(sim, Sounds.DecoderChirp, simEvent.Position, SmallSoundMetres);
+                    break;
+
+                case SimEventKind.CameraJammed:
+                    Placed(sim, Sounds.Jammed, simEvent.Position, SmallSoundMetres);
                     break;
 
                 case SimEventKind.Refused:
@@ -358,8 +547,20 @@ public sealed partial class SoundDirector : IDisposable
         // What guards say: a murmur where they stand. Two voices take turns by who is speaking.
         foreach (SpokenLine line in sim.Guards.Spoken)
         {
-            string voice = line.Shout ? Sounds.VoiceShout : line.Guard % 2 == 0 ? Sounds.VoiceLow : Sounds.VoiceHigh;
+            // The words themselves if there is a clip of them, in his voice; the old murmur if not.
+            string clip = Voices.Name(Voices.OfGuard(line.Guard), line.Text);
+            string voice = _player.Has(clip) ? clip : line.Shout ? Sounds.VoiceShout : line.Guard % 2 == 0 ? Sounds.VoiceLow : Sounds.VoiceHigh;
             Placed(sim, voice, line.Position, line.Shout ? ShoutMetres : TalkMetres);
+        }
+
+        // Your handler, at your ear: the words if there is a clip, and the radio's click either way.
+        foreach (string message in sim.Messages)
+        {
+            if (message.StartsWith(Voices.RadioPrefix, StringComparison.Ordinal))
+            {
+                _player.Play(Sounds.RadioClick, 0.8f);
+                _player.Play(Voices.Name(Voices.Radio, message[Voices.RadioPrefix.Length..]), 0.9f);
+            }
         }
     }
 
@@ -397,6 +598,12 @@ public sealed partial class SoundDirector : IDisposable
         Array.Clear(_echoes);
         _lastSeenAt = [];
         _walked = [];
+        _lastCopy = 0f;
+        _lastTerminal = _lastSelected = -1;
+
+        // A new place: its theme from the top, calm.
+        LevelMusic(false);
+        LevelMusic(true);
     }
 
     /// <summary>True while the alarm bell is ringing, for tests of what a restart leaves behind.</summary>
@@ -409,6 +616,7 @@ public sealed partial class SoundDirector : IDisposable
     public void Update(GameSim sim, float frameSeconds)
     {
         UpdateRoomSound(sim, frameSeconds);
+        UpdateMusicAndGear(sim, frameSeconds);
         if (!_alarmOn)
         {
             return;

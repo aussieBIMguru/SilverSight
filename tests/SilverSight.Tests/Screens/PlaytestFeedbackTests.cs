@@ -200,4 +200,89 @@ public sealed class PlaytestFeedbackTests : IDisposable
 
         Assert.True(hud.Build(sim, default, false).MissionFailed);
     }
+    [Fact]
+    public void EachKindOfThing_HasItsOwnNoise_ToPickUpAndToUse()
+    {
+        HashSet<string> known = [.. Sounds.All.Select(preset => preset.Name)];
+        Assert.All(Enum.GetValues<ItemKind>(), kind => Assert.Contains(SoundDirector.PickUpSound(kind), known));
+        Assert.All(Enum.GetValues<DeviceKind>(), kind => Assert.Contains(SoundDirector.DeviceSound(kind), known));
+
+        // A card, a key, a gadget and papers are told apart by ear; so are a reader, a lock, a terminal and a safe.
+        string[] picked = [SoundDirector.PickUpSound(ItemKind.Card), SoundDirector.PickUpSound(ItemKind.Key), SoundDirector.PickUpSound(ItemKind.Decoder), SoundDirector.PickUpSound(ItemKind.Quest)];
+        string[] used = [SoundDirector.DeviceSound(DeviceKind.CardReader), SoundDirector.DeviceSound(DeviceKind.KeyLock), SoundDirector.DeviceSound(DeviceKind.Terminal), SoundDirector.DeviceSound(DeviceKind.Safe)];
+        Assert.Equal(4, picked.Distinct().Count());
+        Assert.Equal(4, used.Distinct().Count());
+        Assert.Contains(Sounds.CopyDone, known);
+        Assert.Contains(Sounds.DecoderChirp, known);
+        Assert.Contains(Sounds.RadioClick, known);
+    }
+
+    [Fact]
+    public void TheLevelsTwoThemes_AreOneLength_SoOneFadesIntoTheOther_AndEveryLoopIsExactlyItsBeats()
+    {
+        short[] calm = Music.RenderLevelCalm(), tense = Music.RenderLevelTense(), dossier = Music.RenderDossier(), data = Sounds.RenderDataLoop();
+
+        Assert.Equal(calm.Length, tense.Length);
+        Assert.Equal((int)MathF.Round(Music.LevelBeats * 60f / Music.LevelTempo * Synth.DefaultSampleRate), calm.Length);
+        Assert.Equal((int)MathF.Round(Music.DossierBeats * 60f / Music.DossierTempo * Synth.DefaultSampleRate), dossier.Length);
+        Assert.Equal((int)MathF.Round(Sounds.DataLoopSeconds * Synth.DefaultSampleRate), data.Length);
+        Assert.All((short[][])[calm, tense, dossier, data], loop => Assert.Contains(loop, sample => Math.Abs((int)sample) > 3000));
+
+        // The tense one is the busier: more of it is loud.
+        static double Level(short[] samples) => Math.Sqrt(samples.Sum(sample => (double)sample * sample) / samples.Length);
+        Assert.True(Level(tense) > Level(calm) * 1.3);
+    }
+
+    [Fact]
+    public void TheTheme_Tightens_WhenTheAlarmRings_AndNotOtherwise()
+    {
+        GameSim sim = new(TestLevels.OneRoom(), new N.Vector3(5f, 0f, 5f), 0f);
+
+        Assert.False(SoundDirector.Hunted(sim, alarm: false));
+        Assert.True(SoundDirector.Hunted(sim, alarm: true));
+    }
+
+    [Fact]
+    public void EverySpokenLine_HasAClipNameOfItsOwn_AndAGuardsVoiceIsHisOwn()
+    {
+        IReadOnlyList<VoiceLine> lines = Voices.AllLines();
+        Assert.True(lines.Count > 100);
+        Assert.Equal(lines.Count, lines.Select(line => Voices.Name(line.Voice, line.Text)).Distinct().Count());
+        Assert.Contains(lines, line => line.Voice == Voices.Radio);
+        Assert.Contains(lines, line => line.Shout);
+
+        Assert.Equal("who_s_there", Voices.KeyOf("Who's there?"));
+        Assert.Equal(Voices.KeyOf("INTRUDER!"), Voices.KeyOf("Intruder!"));
+        Assert.Equal("say_a_hm", Voices.Name(Voices.OfGuard(0), "Hm?"));
+        Assert.NotEqual(Voices.OfGuard(0), Voices.OfGuard(1));
+        Assert.All(lines, line => Assert.Matches("^say_[a-z]+_[a-z0-9_]+$", Voices.Name(line.Voice, line.Text)));
+    }
+
+    [Fact]
+    public void AClip_IsTrimmed_BroughtUpToLevel_AndHalvedInRate_AndAWavComesBackAsItWasSaved()
+    {
+        // Half a second of silence, a second of a 300 Hz tone, half a second of silence, as a speech program gives it.
+        const int rate = 22050;
+        short[] raw = new short[rate * 2];
+        for (int i = rate / 2; i < rate * 3 / 2; i++)
+        {
+            raw[i] = (short)(6000 * MathF.Sin(MathF.Tau * 300f * i / rate));
+        }
+
+        short[] clip = Voices.Treat(raw, rate, shout: false, radio: false, out int clipRate);
+        Assert.Equal(Voices.ClipRate, clipRate);
+        Assert.InRange(clip.Length / (float)clipRate, 1f, 1.15f);
+        Assert.InRange(clip.Max(sample => Math.Abs((int)sample)), 24000, 29000);
+
+        string file = Path.Combine(_folder, "clip.wav");
+        Synth.SaveWav(file, clip, clipRate);
+        Assert.True(WavFile.TryRead(file, out short[] back, out int backRate, out _));
+        Assert.Equal(clipRate, backRate);
+        Assert.Equal(clip, back);
+
+        File.WriteAllText(file, "not a wav at all");
+        Assert.False(WavFile.TryRead(file, out _, out _, out string why));
+        Assert.NotEmpty(why);
+        Assert.False(WavFile.TryRead(Path.Combine(_folder, "missing.wav"), out _, out _, out _));
+    }
 }

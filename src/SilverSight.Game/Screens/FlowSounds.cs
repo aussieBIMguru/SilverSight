@@ -25,7 +25,6 @@ public static class FlowSounds
         // The bars, the last of them heavier, and the stamp on the form.
         (FlowScreen.Casualty, 0.7f, Sounds.MeleeThud), (FlowScreen.Casualty, 1f, Sounds.MeleeThud), (FlowScreen.Casualty, 1.4f, Sounds.DoorStop),
         (FlowScreen.Casualty, ScreenFlow.DeathFormSeconds, Sounds.Stamp),
-        (FlowScreen.Report, 0.15f, Sounds.Stamp),
     ];
 
     /// <summary>

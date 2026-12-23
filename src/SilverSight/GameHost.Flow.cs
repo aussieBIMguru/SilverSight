@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
+using SilverSight.Engine.Rendering;
 using SilverSight.Game.Audio;
 using SilverSight.Game.Debug;
 using SilverSight.Game.Design;
@@ -53,6 +54,13 @@ public sealed partial class GameHost
         // --time moves a sequence on, so a picture can catch any moment of it.
         _flow.Advance(_options.Screen is not null ? _options.StartSeconds : 0f);
         ShowTheMenus(fromAMission: false);
+
+        // A picture of the report can catch the wipe that brings it in: --screen report --time 0.2.
+        if (_flow.Screen == FlowScreen.Report && _options.StartSeconds > 0f)
+        {
+            StartTheWipe("CASE CLOSED", Paper.StampRed);
+            _wipeClock = _options.StartSeconds;
+        }
     }
 
     private static FileCabinet ScratchCabinet()
@@ -78,10 +86,10 @@ public sealed partial class GameHost
     {
         _paused = false;
         _flowOwnsTheMission = false;
+        // The place's own sound and its theme stay in the place.
+        _sounds?.Hush();
         if (fromAMission)
         {
-            // The place's own sound stays in the place.
-            _sounds?.Hush();
             _spectator = new Spectator(_sim.Player.Eye, _sim.Player.Yaw, 0f);
         }
         else
@@ -239,6 +247,7 @@ public sealed partial class GameHost
         if (_flow.Screen == FlowScreen.Mission && mission.Outcome == MissionOutcome.Complete)
         {
             _flow.Completed(mission.Stats.Seconds, MissionReport.Lines(_sim));
+            StartTheWipe("CASE CLOSED", Paper.StampRed);
         }
         else if (_flow.Screen == FlowScreen.Mission && _sim.PlayerDead)
         {
@@ -278,6 +287,7 @@ public sealed partial class GameHost
         else
         {
             _flow.Abandon(_sim.Mission.Stats.Seconds);
+            StartTheWipe("WITHDRAWN", Paper.StampBlue);
         }
 
         ShowTheMenus(fromAMission: true);
@@ -323,6 +333,29 @@ public sealed partial class GameHost
     private const float BlastAhead = 2.6f;
 
     private bool _blastDone;
+    private float _wipeClock = -1f;
+    private string _wipeStamp = string.Empty;
+    private Color _wipeInk;
+    private bool _wipeStamped;
+
+    /// <summary>Begins the wipe that ends a mission: a folder shutting over the last view, and a stamp on it.</summary>
+    private void StartTheWipe(string stamp, Color ink)
+    {
+        _wipeClock = 0f;
+        _wipeStamp = stamp;
+        _wipeInk = ink;
+        _wipeStamped = false;
+        _sounds?.Ui(Sounds.Drawer);
+    }
+
+    /// <summary>Draws the wipe over whatever is up, while one is running.</summary>
+    private void DrawTheWipe()
+    {
+        if (_wipeClock >= 0f && _hudCanvas is HudCanvas canvas)
+        {
+            PaperScreens.DrawWipe(canvas, _wipeStamp, _wipeInk, _wipeClock, _target?.Picture);
+        }
+    }
     private readonly List<string> _flowSounds = [];
     private FlowScreen? _heardScreen;
     private float _heardClock;
@@ -337,6 +370,28 @@ public sealed partial class GameHost
         if (_sounds is null)
         {
             return;
+        }
+
+        // A wipe runs on its own clock, with the stamp's thud when it lands.
+        if (_wipeClock >= 0f)
+        {
+            _wipeClock += frameSeconds;
+            if (!_wipeStamped && _wipeClock >= PaperScreens.WipeStampAt)
+            {
+                _wipeStamped = true;
+                _sounds.Ui(Sounds.Stamp);
+            }
+
+            if (_wipeClock >= PaperScreens.WipeSeconds || _flow is { Screen: FlowScreen.Mission })
+            {
+                _wipeClock = -1f;
+            }
+        }
+
+        // The designer is quiet: no theme under it while a level is being drawn.
+        if (Editing)
+        {
+            _sounds.LevelMusic(false);
         }
 
         if (_flow is null)
@@ -374,7 +429,8 @@ public sealed partial class GameHost
         _heardScreen = screen;
         _heardClock = _flow.Clock;
         bool atTheDesk = screen is FlowScreen.Files or FlowScreen.Shred or FlowScreen.Designer or FlowScreen.Clearance or FlowScreen.Cases or FlowScreen.Dossier or FlowScreen.Report;
-        _sounds.Desk(atTheDesk && !Editing, frameSeconds);
+        _sounds.Desk(atTheDesk && screen != FlowScreen.Dossier && !Editing, frameSeconds);
+        _sounds.DossierMusic(screen == FlowScreen.Dossier && !Editing, frameSeconds);
     }
 
     /// <summary>What the HUD shows for a front-end screen.</summary>

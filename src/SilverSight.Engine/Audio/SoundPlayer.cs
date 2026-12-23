@@ -18,6 +18,9 @@ public sealed class SoundPlayer : IDisposable
     /// <summary>Sounds loaded.</summary>
     public int Count => _sounds.Count;
 
+    /// <summary>Whether a sound of this name is loaded: a voice clip may or may not have been made.</summary>
+    public bool Has(string name) => _sounds.ContainsKey(name);
+
     /// <summary>Master level, 0 to 1.</summary>
     public float Volume { get; set; } = 0.8f;
 
@@ -97,7 +100,10 @@ public sealed class SoundPlayer : IDisposable
     /// Sets how loud a background loop is, 0 to 1 before the master level. It starts when first given a
     /// level and pauses at none, so a silent loop costs nothing.
     /// </summary>
-    public void SetLoop(string name, float volume)
+    /// <param name="name">The loop.</param>
+    /// <param name="volume">Its level.</param>
+    /// <param name="keepRunning">Keep it playing, silently, at no level: for two loops that must stay in step with each other.</param>
+    public void SetLoop(string name, float volume, bool keepRunning = false)
     {
         if (_silent || !_loops.TryGetValue(name, out (SoundEffect Effect, SoundEffectInstance Voice) loop))
         {
@@ -107,6 +113,12 @@ public sealed class SoundPlayer : IDisposable
         try
         {
             float level = Math.Clamp(volume * Volume, 0f, 1f);
+            if (level <= 0.003f && keepRunning && loop.Voice.State == SoundState.Playing)
+            {
+                loop.Voice.Volume = 0f;
+                return;
+            }
+
             if (level <= 0.003f)
             {
                 if (loop.Voice.State == SoundState.Playing)
@@ -141,10 +153,7 @@ public sealed class SoundPlayer : IDisposable
         {
             loop.Voice.Stop();
             loop.Voice.Volume = Math.Clamp(volume * Volume, 0f, 1f);
-            if (loop.Voice.Volume > 0.003f)
-            {
-                loop.Voice.Play();
-            }
+            loop.Voice.Play();
         }
         catch (Exception error) when (error is InstancePlayLimitException or NoAudioHardwareException or InvalidOperationException)
         {

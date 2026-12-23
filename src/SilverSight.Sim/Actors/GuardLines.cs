@@ -1,7 +1,8 @@
 namespace SilverSight.Sim.Actors;
 
 /// <summary>
-/// What guards say. Shown as text; the voice is a garbled synth, so no real words are ever spoken. Each
+/// What guards say. Shown as text, and spoken if a clip of the line has been made (tools/voicegen); if not, the
+/// voice is a garbled synth. Each
 /// moment has a few lines, taken in turn. All original, dry, and nothing that needs the story.
 /// </summary>
 public static class GuardLines

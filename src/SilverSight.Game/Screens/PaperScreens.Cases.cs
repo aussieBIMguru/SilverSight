@@ -405,14 +405,72 @@ public static partial class PaperScreens
             canvas.Rect(gapAt + gap, y, canvas.Width - gapAt - gap, (int)rowHeight - 1, Color.Black);
         }
 
+        // Then nothing at all, until the form. (A name used to be typed here for a moment; Gavin: "dont just
+        // randomly write sparrow in the redact effect at the end".)
         if (clock >= full)
         {
             canvas.Rect(0, 0, canvas.Width, canvas.Height, Color.Black);
-            if (clock < full + 0.2f)
+        }
+    }
+
+    /// <summary>A wipe's length in seconds, when its folder is shut, when the stamp lands, and when the folder starts to drop away.</summary>
+    public const float WipeSeconds = 1.35f;
+
+    /// <inheritdoc cref="WipeSeconds"/>
+    public const float WipeShutAt = 0.3f;
+
+    /// <inheritdoc cref="WipeSeconds"/>
+    public const float WipeStampAt = 0.42f;
+
+    /// <inheritdoc cref="WipeSeconds"/>
+    public const float WipeOpensAt = 1f;
+
+    /// <summary>
+    /// The wipe that ends a mission (Gavin: "mission complete and mission failed wipeouts"): the last view,
+    /// a folder shutting over it from both sides, a stamp coming down on the folder, and the folder dropping
+    /// away to show the page underneath. Drawn over whatever screen is up; it never holds a key back.
+    /// </summary>
+    /// <param name="canvas">The HUD's picture.</param>
+    /// <param name="stamp">What the stamp says: the case is closed, or withdrawn.</param>
+    /// <param name="ink">The stamp's ink.</param>
+    /// <param name="clock">Seconds since the mission ended.</param>
+    /// <param name="scene">The last view; null leaves the page under it showing until the folder shuts.</param>
+    public static void DrawWipe(HudCanvas canvas, string stamp, Color ink, float clock, Texture2D? scene)
+    {
+        if (clock < 0f || clock >= WipeSeconds)
+        {
+            return;
+        }
+
+        int width = canvas.Width, height = canvas.Height;
+        if (clock < WipeShutAt)
+        {
+            // The view you left, losing its colour, and the two halves of a folder coming in over it.
+            if (scene is not null)
             {
-                const string name = "SPARROW";
-                canvas.Typed(name, (canvas.Width - HudCanvas.TextWidth(name.Length)) / 2, canvas.Height / 2 - 4, new Color(210, 206, 196));
+                canvas.Photo(scene, new Rectangle(0, 0, width, height), Color.Lerp(Color.White, new Color(150, 150, 156), clock / WipeShutAt));
             }
+
+            float shut = clock / WipeShutAt;
+            int cover = (int)(width / 2f * (1f - (1f - shut) * (1f - shut)));
+            canvas.Rect(0, 0, cover, height, Paper.Manila);
+            canvas.Rect(cover - 2, 0, 2, height, Paper.ManilaDark);
+            canvas.Rect(width - cover, 0, cover, height, Paper.Manila);
+            canvas.Rect(width - cover, 0, 2, height, Paper.ManilaDark);
+            return;
+        }
+
+        // Shut: the folder's front. After a while it drops off the bottom of the screen.
+        float dropping = Math.Clamp((clock - WipeOpensAt) / (WipeSeconds - WipeOpensAt), 0f, 1f);
+        int down = (int)(height * dropping * dropping);
+        canvas.Rect(0, down, width, height, Paper.Manila);
+        canvas.Rect(0, down, width, 2, Color.White * 0.2f);
+        canvas.Rect(width / 2 - 1, down, 2, height, Paper.ManilaDark * 0.5f);
+        if (clock >= WipeStampAt)
+        {
+            // It lands big and settles: one frame oversized.
+            int scale = clock < WipeStampAt + 0.06f ? 5 : 4;
+            Paper.Stamp(canvas, stamp, new Vector2(width / 2f, height / 2f + down), -0.12f, ink, scale);
         }
     }
 

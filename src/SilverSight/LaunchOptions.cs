@@ -153,6 +153,9 @@ public sealed record LaunchOptions
     /// <summary>When set, write every sound as a WAV file into this folder and exit without opening a window.</summary>
     public string? DumpSoundsPath { get; init; }
 
+    /// <summary>Makes every spoken line's clip with the speech program at this path, then exits (<c>--make-voices</c>).</summary>
+    public string? MakeVoicesWith { get; init; }
+
     /// <summary>Arguments that couldn't be read; reported, never fatal.</summary>
     public IReadOnlyList<string> Warnings { get; init; } = [];
 
@@ -402,6 +405,18 @@ public sealed record LaunchOptions
 
                 case "--dump-levels":
                     options = options with { DumpLevelsPath = HasValue(args, i) ? args[++i] : "levels" };
+                    break;
+
+                case "--make-voices":
+                    if (HasValue(args, i))
+                    {
+                        options = options with { MakeVoicesWith = args[++i] };
+                    }
+                    else
+                    {
+                        warnings.Add("--make-voices needs the path of espeak-ng.exe");
+                    }
+
                     break;
 
                 case "--dump-sounds":
