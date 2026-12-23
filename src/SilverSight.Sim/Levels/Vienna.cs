@@ -124,6 +124,7 @@ public static partial class Vienna
         BuildSafeHouse(b, yard, trouble);
         BuildSkyline(b, yard);
         BuildStreets(b, yard, trouble);
+        BuildDressing(b, yard, trouble);
         BuildPeople(b, yard, trouble);
         BuildMission(b);
 
