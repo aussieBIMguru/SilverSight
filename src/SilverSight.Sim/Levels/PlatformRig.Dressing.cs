@@ -172,8 +172,8 @@ public static partial class PlatformRig
         b.Scenery("under.plant.feed", "under.plant", new Vector3(16.6f, LowerY + 0.3f, 8.2f), new Vector3(16.8f, LowerY + 0.5f, 9.4f), "pipes", 0.6f);
         b.Scenery("under.plant.sign", "under.plant", new Vector3(12.34f, LowerY + 1.5f, 7.2f), new Vector3(12.38f, LowerY + 2f, 7.7f), "sign_danger", 0.5f);
 
-        // The stair: a painted edge on its top tread.
-        b.Scenery("stair.edge", "stair.top", new Vector3(9f, 0f, 2.7f), new Vector3(12f, 0.015f, 3f), "hazard_stripes", 0.7f);
+        // Nothing is laid on the stair's treads: a painted edge on the top one stopped the player two steps
+        // short of the hub (second review, 24 Dec 2026). Scenery is solid to a body in its room.
 
         // The hub: pipes along the south wall over the stair door, a bench, a warning board.
         b.Scenery("hub.pipes", "hub", new Vector3(0.2f, 2.3f, 1.36f), new Vector3(21.8f, 2.6f, 1.5f), "pipes", 0.8f);

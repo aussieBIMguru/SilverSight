@@ -360,4 +360,31 @@ public sealed class PlatformRigTests(ITestOutputHelper output)
         Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
         Assert.DoesNotContain(sim.Messages, message => message.StartsWith("NOT YET", StringComparison.Ordinal));
     }
+
+    [Fact]
+    public void ABodyWalksUpTheStair_FromItsFootToTheHub_WithNothingOnTheTreadsToStopIt()
+    {
+        // Fails with the painted strip that was laid on the top tread: the player stopped two steps short
+        // of the hub and could only jump it (second hostile review, 24 Dec 2026).
+        Level level = Build(out _);
+        float lower = level.Rooms[level.RoomIndex("stair.foot")].Def.FloorY;
+        GameSim sim = Bays.NewSimAt(level, PlatformRig.Bay, Difficulty.Agent, new Vector3(10.5f, lower, 10.3f), 0f);
+        foreach (SilverSight.Sim.Actors.GuardState guard in sim.Guards.All)
+        {
+            sim.Figures.States[guard.Figure].Absent = true;
+        }
+
+        sim.Guards.Frozen = true;
+        SilverSight.Tests.Support.WalkerBot bot = new(sim);
+        foreach (float x in (float[])[9.6f, 10.5f, 11.4f])
+        {
+            Assert.True(bot.WalkTo(x, 9.8f, seconds: 6f));
+            Assert.True(bot.WalkTo(x, 2.3f, seconds: 14f), $"Stopped on the stair at {sim.Player.Position} in {bot.Room}.");
+            Assert.Equal("stair.top", bot.Room);
+            // The way into the hub is a doorway in the middle of the landing's wall.
+            Assert.True(bot.WalkTo(10.5f, 2.3f, seconds: 6f));
+            Assert.True(bot.WalkTo(10.5f, 0f, seconds: 8f), $"Stopped short of the hub at {sim.Player.Position} in {bot.Room}.");
+            Assert.Equal("hub", bot.Room);
+        }
+    }
 }
