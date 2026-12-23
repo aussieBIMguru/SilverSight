@@ -27,6 +27,11 @@ public static partial class Train
         float back = facingEast ? along - 0.12f : along + 0.5f;
         b.Prop($"car.{car}.seat.{id}", Inside(car), At(car, along, near), At(car, along + 0.5f, far, 0.45f), "cloth_green", 1f);
         b.Prop($"car.{car}.seat.{id}.back", Inside(car), At(car, back, near), At(car, back + 0.12f, far, 1.15f), "cloth_green", 1f);
+
+        // Its two places, by the window and by the aisle: free ones are yours to take.
+        float side = south ? 1f : -1f, yaw = facingEast ? East : West;
+        b.Seat($"car.{car}.seat.{id}.window", Inside(car), At(car, along + 0.25f, WindowSeat * side), yaw);
+        b.Seat($"car.{car}.seat.{id}.aisle", Inside(car), At(car, along + 0.25f, AisleSeat * side), yaw);
         return along + 0.25f;
     }
 
@@ -295,6 +300,12 @@ public static partial class Train
         }
     }
 
+    /// <summary>The rooms, and the families of rooms by the start of their ids, where a passenger would be out of place.</summary>
+    private static readonly string[] NotForPassengers =
+    [
+        $"car.{Troop}", $"car.{Van}", $"car.{Mail}", $"car.{Baggage}", $"car.{Tender}", $"car.{Flat}", "car.0", "roof", "plank", "foot", Trackside,
+    ];
+
     private static void BuildMission(LevelBuilder b) => b.Mission = new MissionDef("Train")
     {
         Place = "The night express, westbound",
@@ -307,11 +318,16 @@ public static partial class Train
         ],
         Notes =
         [
-            new DossierNote("hask", "Three ways along: the corridor, over the roofs, or the footboard on the south side. On the roof, get down for the gantries. The release is by the rear door of the second day coach. H."),
+            new DossierNote("hask", "Three ways along: the corridor, over the roofs, or the footboard on the south side. Gun away and you are a passenger: take a free seat and they walk by. On the roof, get down for the gantries. The release is by the rear door of the second day coach. H."),
             new DossierNote("marsh", "The Chief had me type your travel plans twice. One for the file. She does like a spare. Wrap up warm."),
             new DossierNote("quill", "The Travelling Kettle: take it in hand like a pistol and pull the trigger, and the carriage fills with steam. Refill at any tap. Do not make tea in it. Pemberton made tea in it."),
         ],
         Loadout = [new LoadoutItem("halden_s"), new LoadoutItem("knife"), new LoadoutItem("kettle")],
+
+        // You are a passenger with a ticket, until they know your face. No passenger has business in
+        // the vans, the troop coach, the engine, on the wagons, or outside.
+        PassengerCover = true,
+        Restricted = [.. b.RoomIds.Where(id => NotForPassengers.Any(prefix => id == prefix || id.StartsWith(prefix + ".", StringComparison.Ordinal)))],
         Kit = [ItemKind.Kettle],
 
         // A first guess: nobody has played it.

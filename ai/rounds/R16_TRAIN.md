@@ -69,7 +69,7 @@ Mission 2 as a real level: a sleeper train at night, carrying the dossier west, 
 - [x] The casualty limit is 5, 3 and 0, and a guard's bullet is not counted
 - [x] Every man on a route walks it; nobody finds a player shut in their berth for a minute
 - [x] It is case 2 on the desk
-- [ ] Played by anyone
+- [x] Played by Gavin (24 Dec 2026): notes below
 
 ## Progress log
 
@@ -103,4 +103,20 @@ Mission 2 as a real level: a sleeper train at night, carrying the dossier west, 
 
 ## Feedback
 
+**Gavin's first play, 24 Dec 2026.** "the music was OK."
+
+| # | What Gavin said | What was done |
+|---|---|---|
+| 1 | "the kettle i could not figure out... not an item to use, it feels like that's where it's meant to be" | The kettle is carried like a weapon: pick it by number, pull the trigger. It shows in the hand and its count is 1 or 0. The Gadget button still works. A kettle in the hand is not a weapon to anyone watching |
+| 2 | "The roof felt a bit too easy, like there's one guard up there and no penalty"; "any means to disincentivise just running over full rooftops"; "how do guards avoid the gantry" | Four guards up there. Two signal gantries on the line: one goes over about every nine seconds, a warning comes a second and a half ahead, and it does 40 to anyone standing. The roof guards go down on a knee for each. Running on a roof is heard in the carriage beneath; creeping is not. With the passenger rule (7), a roof is also somewhere you have no business |
+| 3 | "The carriage at the end was an odd finish... two people at the end then you're finished? Maybe you emergency brake"; "half open/closed, felt a bit broken" | The cab is a closed room with a doorway from the tender, a firebox and a window. A brake by its side door: pull it, the train slows to a stop in seven seconds, the side door unlocks, and the mission ends when you step down onto the snow. The flat wagon's step is gone |
+| 4 | "slivers of carriage interior through gaps when looking down from the roof"; "you can still see gaps" | Roofs are as wide as the carriage outside; bellows roof and sides close the gap between carriages, leaving a hatch where the ladders come up |
+| 5 | "The rear vanishing instantly looked odd, it should slowly move away" | It stays drawn and falls back along the line, slowly then at the land's speed, until the dark has it. The release is now inside the day coach by its rear door, so the door opens onto the night |
+| 6 | "When people put hands up in chairs their legs sink back into it. When you knock them out they fall into the chairs" | A seated person cowers in the seat (bent forward, hands on head). Knocked out or killed, they go forward onto clear floor first |
+| 7 | "the last carriage with the dude on a timber chair and timber table is a bit weird" | The guard's van is panelled and fitted as an office: built-in desk under a lookout window with a lamp, padded seat, pigeonholes, handbrake column, stove and flue, parcels and sacks |
+| 8 | "maybe some carriages have guards who are sitting but stand and face and gun at you" | Soldiers can sit. Seven do: three in the troop coach, one in each day coach, the saloon and the dining car. They see and hear as usual and are on their feet the moment anything troubles them |
+| 9 | "gun holstered you're just a civilian, and you can take a seat... prompt button to have you sit down when facing free seats" | With nothing in your hands (or the kettle) you pass for a passenger, by the uniform rule from BARRACKS: a soldier only wonders if you are within 2.5 m for 8 s, crouching, armed, or somewhere no passenger goes (vans, troop coach, engine, wagons, roofs, footboard). Facing a free seat, Use sits you down; sat, nobody looks twice however near. It ends for good when the alarm rings |
+| 10 | "a smoked out carriage lets you walk through and past even standing guards unseen?" | Yes: nobody sees into, out of or through steam, at any distance. Left as it is; a "not within arm's reach" rule would make it useless in a 1.2 m aisle |
+
+Not seen after this batch: the kettle in the hand, a gantry going over, a guard ducking, the brake stopping the land, the rear falling away, a seated cower, a soldier standing up, the view from a seat, the HUD's PASSENGER line. All are tested in the sim; none has been watched. Balance is a guess: 21 soldiers aboard now, against an easier way through.
 ## Result

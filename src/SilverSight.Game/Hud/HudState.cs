@@ -93,6 +93,12 @@ public readonly record struct HudState
     /// <summary>True while the player's uniform still fools the guards: said at the lower left, with how near one is to seeing through it.</summary>
     public bool Disguised { get; init; }
 
+    /// <summary>True when the disguise is being one of the crowd, not a uniform: the label says so.</summary>
+    public bool Passenger { get; init; }
+
+    /// <summary>True while the player is sat in a seat.</summary>
+    public bool Seated { get; init; }
+
     /// <summary>How near the most doubtful guard in sight is to seeing through the uniform, 0 to 1.</summary>
     public float Doubt { get; init; }
 
@@ -377,7 +383,7 @@ public sealed class HudDirector
     public HudState Build(GameSim sim, N.Vector2 crosshair, bool scoped)
     {
         Devices gear = sim.Devices;
-        UsePrompt prompt = gear.Prompt.Text.Length > 0 ? gear.Prompt : sim.People.Prompt;
+        UsePrompt prompt = gear.Prompt.Text.Length > 0 ? gear.Prompt : sim.People.Prompt.Text.Length > 0 ? sim.People.Prompt : sim.SitPrompt;
         HudScreen screen = sim.PlayerDead ? HudScreen.None
             : gear.Mode == ScreenMode.Terminal ? HudScreen.Terminal
             : gear.Mode == ScreenMode.Safe ? HudScreen.Safe
@@ -430,6 +436,8 @@ public sealed class HudDirector
             HitAngle = _hitAngle,
             MissionFailed = sim.Mission.Def is not null && !sim.Mission.CanBeCompleted && !sim.PlayerDead,
             Disguised = sim.Guards.Disguised && !sim.PlayerDead,
+            Passenger = !gear.HasUniform && sim.Level.Def.Mission?.PassengerCover == true,
+            Seated = sim.PlayerSeated,
             Doubt = sim.Guards.Doubt,
             Fault = sim.Guards.Fault,
             Seconds = (float)sim.Seconds,

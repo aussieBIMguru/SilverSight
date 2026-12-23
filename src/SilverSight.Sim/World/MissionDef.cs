@@ -125,6 +125,13 @@ public sealed record MissionDef(string Title)
     /// or crouching, and a guard's doubt builds (BRIEF §9).
     /// </summary>
     public string[] Restricted { get; init; } = [];
+
+    /// <summary>
+    /// True where the player starts as one of the crowd: with nothing in their hands they pass for a
+    /// passenger, by the rule a stolen uniform works by, until the alarm rings. <see cref="Restricted"/>
+    /// are then the places no passenger may be.
+    /// </summary>
+    public bool PassengerCover { get; init; }
 }
 
 /// <summary>One weapon of a starting loadout.</summary>

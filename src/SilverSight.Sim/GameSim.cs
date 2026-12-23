@@ -124,7 +124,7 @@ public sealed partial class GameSim
     public float Lean { get; private set; }
 
     /// <summary>Where the player sees and shoots from: the eye, moved sideways by a lean.</summary>
-    public Vector3 ViewEye => Player.Eye + LeanOffset;
+    public Vector3 ViewEye => Player.Eye + LeanOffset + SeatOffset;
 
     /// <summary>How far the eye is moved by leaning, after any wall in the way.</summary>
     public Vector3 LeanOffset { get; private set; }
@@ -222,7 +222,7 @@ public sealed partial class GameSim
             input = input with { Buttons = input.Buttons | CommandButtons.Reload };
         }
 
-        PlayerCommand acted = Aim.Step(input, gunUp ? Weapons.Current?.Definition : null, stepSeconds);
+        PlayerCommand acted = SeatedCommand(Aim.Step(input, gunUp ? Weapons.Current?.Definition : null, stepSeconds));
         StepLean(input, stepSeconds);
         Player.SpeedScale = 1f + (Aim.Tuning.MoveScale - 1f) * Aim.Zoom;
         Player.Step(Level, State, acted, stepSeconds, Events);
@@ -288,7 +288,9 @@ public sealed partial class GameSim
             Messages.Add("PUT YOUR WEAPON AWAY");
         }
 
-        Guards.WearsUniform = Devices.HasUniform;
+        // Where the mission starts you as one of the crowd, that is a disguise too, with nothing to put on.
+        bool passenger = Level.Def.Mission?.PassengerCover == true;
+        Guards.WearsUniform = Devices.HasUniform || passenger;
 
         // Armour picked up is put on at once.
         while (_armourWorn < Devices.ArmourTaken)
@@ -299,7 +301,8 @@ public sealed partial class GameSim
 
         // Then people: a hostage is freed by the same hold, unless a device already has it.
         bool personTookUse = People.Step(SeenPlayer(), input.IsHeld(CommandButtons.Use) && !deviceTookUse, stepSeconds, Seconds, Tick, Mission, Events, Messages);
-        if (usePressed && !deviceTookUse && !personTookUse && !UseWhatIsAhead() && UseAlsoReloads && Devices.Prompt.Text.Length == 0)
+        bool sitTookUse = StepSitting(usePressed && !deviceTookUse && !personTookUse && Devices.Prompt.Text.Length == 0, stepSeconds);
+        if (usePressed && !deviceTookUse && !personTookUse && !sitTookUse && !UseWhatIsAhead() && UseAlsoReloads && Devices.Prompt.Text.Length == 0)
         {
             _reloadNextStep = true;
         }
@@ -308,7 +311,7 @@ public sealed partial class GameSim
         Guards.Step(SeenPlayer(), stepSeconds, Seconds, Events);
         if (wasDisguised && !Guards.Disguised)
         {
-            Messages.Add("THE UNIFORM IS NO USE NOW");
+            Messages.Add(Devices.HasUniform ? "THE UNIFORM IS NO USE NOW" : "THEY KNOW YOUR FACE NOW");
         }
 
         ResolveGuardShots();
@@ -365,7 +368,8 @@ public sealed partial class GameSim
     private PlayerSeen SeenPlayer()
     {
         Vector3 velocity = Player.Velocity;
-        bool gunUp = Weapons.Phase is WeaponPhase.Ready or WeaponPhase.Firing;
+        // The kettle in the hand is a kettle: nobody takes it for a weapon.
+        bool gunUp = Weapons.Phase is WeaponPhase.Ready or WeaponPhase.Firing && Weapons.Current?.Definition.Kind != WeaponKind.Tool;
         return new PlayerSeen(
             Player.Position, ViewEye, Player.Height, Player.Room, new Vector2(velocity.X, velocity.Z).Length(),
             Player.Crouched, Player.Yaw, Aim.Direction(Player.Yaw, Player.Pitch), gunUp, !Vitals.IsDown, MathF.Abs(Lean) > 0.3f);

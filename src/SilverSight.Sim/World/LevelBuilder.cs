@@ -33,6 +33,7 @@ public sealed class LevelBuilder
     private readonly List<PropDef> _props = [];
     private readonly List<PadDef> _pads = [];
     private readonly List<LadderDef> _ladders = [];
+    private readonly List<SeatDef> _seats = [];
     private readonly List<LampDef> _lamps = [];
     private readonly List<MovingLightDef> _movingLights = [];
     private readonly List<FigureDef> _figures = [];
@@ -307,6 +308,9 @@ public sealed class LevelBuilder
     public void Ladder(string id, string room, Vector2 a, Vector2 b, float bottomY, float topY, string texture) =>
         _ladders.Add(new LadderDef(id, room, a, b, bottomY, topY, texture));
 
+    /// <summary>Adds a place to sit, at floor height on the seat itself.</summary>
+    public void Seat(string id, string room, Vector3 position, float yawDegrees) => _seats.Add(new SeatDef(id, room, position, yawDegrees));
+
     /// <summary>Adds a lamp.</summary>
     public void Lamp(string id, string room, Vector3 position, Vector3 colour, float radius, bool breakable = true) =>
         _lamps.Add(new LampDef(id, room, position, colour, radius, breakable));
@@ -419,6 +423,7 @@ public sealed class LevelBuilder
         Props = [.. _props],
         Pads = [.. _pads],
         Ladders = [.. _ladders],
+        Seats = [.. _seats],
         Lamps = [.. _lamps],
     };
 

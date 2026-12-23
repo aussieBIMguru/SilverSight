@@ -5524,6 +5524,7 @@
         "Texture": "ladder"
       }
     ],
+    "Seats": [],
     "Lamps": [
       {
         "Id": "corridor.1",
@@ -7493,7 +7494,8 @@
       "Loadout": [],
       "Kit": [],
       "SafeRooms": [],
-      "Restricted": []
+      "Restricted": [],
+      "PassengerCover": false
     },
     "Passing": null
   }

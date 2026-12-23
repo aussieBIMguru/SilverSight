@@ -218,7 +218,7 @@ public sealed class GamePresenter : IDisposable
         float jolt = Calm ? 0f : _shake * _shake * ShakeRadians;
         return camera with
         {
-            Eye = camera.Eye + sim.LeanOffset - N.Vector3.UnitY * (DeathDropMetres * fallen),
+            Eye = camera.Eye + sim.LeanOffset + sim.SeatOffset - N.Vector3.UnitY * (DeathDropMetres * fallen),
             Yaw = camera.Yaw + jolt * MathF.Sin(_shakeClock * 47f),
             Pitch = camera.Pitch + _weapon.CameraKickRadians + DeathTipRadians * fallen + jolt * MathF.Sin(_shakeClock * 61f),
         };

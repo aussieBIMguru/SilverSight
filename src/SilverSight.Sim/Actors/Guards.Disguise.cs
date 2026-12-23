@@ -19,6 +19,9 @@ public sealed partial class Guards
     /// <summary>Set by the sim each step: whether the player has a uniform on.</summary>
     public bool WearsUniform { get; set; }
 
+    /// <summary>Set by the sim each step: whether the player is sat down in a seat.</summary>
+    public bool PlayerSeated { get; set; }
+
     /// <summary>True while the uniform still fools anyone: it is worn, and the alarm has never rung.</summary>
     public bool Disguised => WearsUniform && !_alarmHasRung;
 
@@ -80,6 +83,12 @@ public sealed partial class Guards
     /// </summary>
     private bool DoubtsUniform(GuardState guard, in PlayerSeen player, float distance, ref float time)
     {
+        // Someone sat in a seat where people may sit is part of the furniture, however near he walks by.
+        if (PlayerSeated && !player.GunUp && !IsRestricted(player.Room))
+        {
+            return false;
+        }
+
         bool odd = player.Crouched || player.GunUp || IsRestricted(player.Room);
         if (!odd && distance > Tuning.DisguiseCloseMetres)
         {

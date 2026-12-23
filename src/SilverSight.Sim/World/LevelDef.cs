@@ -232,6 +232,13 @@ public sealed record PadDef(string Id, string Room, Vector3 Position, float YawD
 /// <param name="Texture">Texture name.</param>
 public sealed record LadderDef(string Id, string Room, Vector2 A, Vector2 B, float BottomY, float TopY, string Texture);
 
+/// <summary>A place to sit: the player can take it if nobody is in it.</summary>
+/// <param name="Id">Stable id.</param>
+/// <param name="Room">The room it is in.</param>
+/// <param name="Position">Where someone sat in it is, at floor height.</param>
+/// <param name="YawDegrees">The way they face.</param>
+public sealed record SeatDef(string Id, string Room, Vector3 Position, float YawDegrees);
+
 /// <summary>A fixed lamp, baked into the room's light.</summary>
 /// <param name="Id">Stable name.</param>
 /// <param name="Room">Id of the room it hangs in.</param>
@@ -416,6 +423,9 @@ public sealed record LevelDef
 
     /// <summary>Ladders.</summary>
     public IReadOnlyList<LadderDef> Ladders { get; init; } = [];
+
+    /// <summary>Places to sit.</summary>
+    public IReadOnlyList<SeatDef> Seats { get; init; } = [];
 
     /// <summary>Lamps.</summary>
     public IReadOnlyList<LampDef> Lamps { get; init; } = [];

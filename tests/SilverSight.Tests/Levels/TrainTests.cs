@@ -272,6 +272,86 @@ public sealed class TrainTests(ITestOutputHelper output)
         Assert.DoesNotContain("STRUCK BY A GANTRY", inside.Messages);
     }
 
+    [Fact]
+    public void HandsEmpty_YouAreAPassenger_AndSatInAFreeSeat_ASoldierWalksByWithoutALook()
+    {
+        Level level = Build(out _);
+        Assert.True(level.Def.Mission!.PassengerCover);
+        Assert.Contains(Train.Inside(Train.Troop), level.Def.Mission.Restricted);
+        Assert.Contains(Train.Roof(Train.DayOne), level.Def.Mission.Restricted);
+        Assert.DoesNotContain(Train.Inside(Train.DayOne), level.Def.Mission.Restricted);
+        Assert.True(level.Def.Seats.Count >= 100);
+
+        // In the aisle of the first day coach, beside the second bay on the south side, facing its window seat.
+        (float x0, _) = Train.Span(Train.DayOne);
+        SeatDef want = level.Def.Seats.First(seat => seat.Id == $"car.{Train.DayOne}.seat.s2.w.aisle");
+        GameSim sim = Bays.NewSimAt(level, Train.Bay, Difficulty.Agent, new Vector3(want.Position.X + 0.9f, 0f, 0.3f), 0f);
+        GuardState walker = sim.Guards.All.First(guard => guard.Id == "search.rear.2");
+        foreach (GuardState guard in sim.Guards.All.Where(guard => guard != walker))
+        {
+            sim.Figures.States[guard.Figure].Absent = true;
+        }
+
+        void Run(int steps, CommandButtons buttons = CommandButtons.None)
+        {
+            for (int i = 0; i < steps; i++)
+            {
+                sim.Step(PlayerCommand.Idle with { Buttons = i == 0 ? buttons : CommandButtons.None }, Step);
+            }
+        }
+
+        if (sim.Weapons.Phase != SilverSight.Sim.Weapons.WeaponPhase.Holstered)
+        {
+            Run(60, CommandButtons.Holster);
+        }
+
+        Assert.True(sim.Guards.Disguised);
+        Vector3 to = want.Position - sim.Player.Position;
+        float yaw = MathF.Atan2(-to.X, -to.Z);
+        sim.Step(PlayerCommand.Idle with { LookYaw = MathF.IEEERemainder(yaw - sim.Player.Yaw, MathF.Tau) }, Step);
+        Run(2);
+        Assert.Equal("SIT DOWN", sim.SitPrompt.Text);
+        Run(40, CommandButtons.Use);
+        Assert.True(sim.PlayerSeated);
+        Assert.Equal("STAND UP", sim.SitPrompt.Text);
+        Assert.True(Vector3.Distance(sim.ViewEye, want.Position + Vector3.UnitY * GameSim.SitEyeHeight) < 0.05f);
+
+        // He is brought to stand over you, looking straight at you, for longer than a passenger on their
+        // feet would get away with: nothing.
+        FigureState body = sim.Figures.States[walker.Figure];
+        sim.Guards.Frozen = true;
+        for (int i = 0; i < 60 * 14; i++)
+        {
+            Vector3 beside = new(sim.Player.Position.X + 1.2f, 0f, sim.Player.Position.Z);
+            sim.Figures.Place(walker.Figure, beside, MathF.PI / 2f, sim.Player.Room);
+            sim.Guards.Frozen = false;
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.True(walker.SeesPlayer);
+        Assert.False(walker.HasSpotted);
+        Assert.True(sim.PlayerSeated);
+        Assert.True(sim.Guards.Doubt < 0.1f);
+
+        // On your feet beside him for as long, he knows you.
+        sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Use }, Step);
+        Run(2);
+        Assert.False(sim.PlayerSeated);
+        bool spotted = false;
+        for (int i = 0; i < 60 * 14 && !spotted; i++)
+        {
+            sim.Figures.Place(walker.Figure, new Vector3(sim.Player.Position.X + 1.2f, 0f, sim.Player.Position.Z), MathF.PI / 2f, sim.Player.Room);
+            sim.Step(PlayerCommand.Idle, Step);
+            spotted = walker.HasSpotted;
+        }
+
+        Assert.True(spotted);
+
+        // And nobody sits down once they have been seen for what they are.
+        Run(2);
+        Assert.Equal(string.Empty, sim.SitPrompt.Text);
+    }
+
     [Theory]
     [InlineData(false, true)]
     [InlineData(true, false)]
@@ -439,10 +519,18 @@ public sealed class TrainTests(ITestOutputHelper output)
         Assert.True(seated.Length >= 6);
         Assert.All(seated, guard => Assert.True(guard.Seated && sim.Figures.States[guard.Figure].ClipName == "sit"));
 
-        // The one in this coach faces the door you are stood at, a few bays off, under the lamps.
+        // The one in this coach faces the door you are stood at, a few bays off, under the lamps. A
+        // passenger in the doorway is nothing to him; one with a pistol out is.
         GuardState man = seated.First(guard => guard.Id == "seat.day1");
         Vector3 sat = sim.Figures.States[man.Figure].Position;
-        for (int i = 0; i < 60 * 6 && man.Seated; i++)
+        for (int i = 0; i < 60 * 4; i++)
+        {
+            sim.Step(PlayerCommand.Idle with { Buttons = i == 0 && sim.Weapons.Phase != SilverSight.Sim.Weapons.WeaponPhase.Holstered ? CommandButtons.Holster : CommandButtons.None }, Step);
+        }
+
+        Assert.True(man.Seated);
+        sim.Step(PlayerCommand.Idle with { SelectWeapon = 1 }, Step);
+        for (int i = 0; i < 60 * 10 && man.Seated; i++)
         {
             sim.Step(PlayerCommand.Idle, Step);
         }
