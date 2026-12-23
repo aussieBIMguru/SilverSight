@@ -61,8 +61,8 @@ public static partial class Vienna
     private static readonly Vector3 GasLamp = new(1.8f, 1.35f, 0.75f);
     private static readonly Vector3 WarmLamp = new(1f, 0.74f, 0.45f);
 
-    private static readonly DoorDef Wooden = new(DoorKind.Swing, "door_wood", OpenSeconds: 0.6f);
-    private static readonly DoorDef Gate = new(DoorKind.Swing, "door_wood", OpenSeconds: 0.7f) { Locked = true, HoldSeconds = 8f };
+    private static readonly DoorDef Wooden = new(DoorKind.Swing, "door_panel", OpenSeconds: 0.6f);
+    private static readonly DoorDef Gate = new(DoorKind.Swing, "door_panel", OpenSeconds: 0.7f) { Locked = true, HoldSeconds = 8f };
 
     /// <summary>A block of houses that stands square: where it is on the ground.</summary>
     private static readonly (string Id, float X0, float Z0, float X1, float Z1)[] Blocks =

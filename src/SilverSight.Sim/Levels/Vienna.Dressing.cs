@@ -79,7 +79,7 @@ public static partial class Vienna
             id, anywhere,
             alongZ ? new Vector3(x - 0.04f, 0f, z) : new Vector3(x, 0f, z - 0.04f),
             alongZ ? new Vector3(x + 0.04f, 2.1f, z + 1.1f) : new Vector3(x + 1.1f, 2.1f, z + 0.04f),
-            "door_wood", 2.1f);
+            "door_panel", 2.1f);
 
         // The lit streets keep shop hours: the quay's café, the arcade street, and the square's west side.
         ShopsAlongX("cafe", 22f, -1f, "cloth_orange", 9f, 14f, 21f, 26f, 31f);
@@ -163,7 +163,7 @@ public static partial class Vienna
             b.Scenery(id, anywhere, new Vector3(middle.X - halfX, bottom, middle.Z - halfZ), new Vector3(middle.X + halfX, top, middle.Z + halfZ), texture, metres, 18f);
         }
 
-        OnChurch("church.door", 0f, 10.05f, 1.1f, 0.05f, 0f, 3f, "door_wood", 3f);
+        OnChurch("church.door", 0f, 10.05f, 1.1f, 0.05f, 0f, 3f, "door_panel", 3f);
         OnChurch("church.rose", 0f, 10.05f, 1.2f, 0.05f, 5f, 7.4f, "window_lit", 2.4f);
         foreach (float z in (float[])[-6f, 0f, 6f])
         {
