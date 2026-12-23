@@ -36,7 +36,7 @@ Objectives and difficulty settings (R12), sharing missions, texture painting, a 
 | # | Phase | Done when | Status |
 |---|---|---|---|
 | P0 | ImGui in the window | Panels draw over the game with mouse and keyboard, in a new `--edit` mode. A still shows them. **If ImGui.NET won't run with this MonoGame, stop and say so.** | Done |
-| P1 | The document | Editing as a pure layer in the sim project: commands on a `LevelDef`, joins remade, concave outlines cut, snapping, undo and redo by snapshot, stable ids. Fully tested with no window. | |
+| P1 | The document | Editing as a pure layer in the sim project: commands on a `LevelDef`, joins remade, concave outlines cut, snapping, undo and redo by snapshot, stable ids. Fully tested with no window. | Done |
 | P2 | Check and files | The validator (BRIEF §7's list) with each problem pointing at the thing at fault. Save, load, backup and autosave, never losing work. `--level` plays a file. | |
 | P3 | Plan view | The level drawn in plan, floor by floor; pan, zoom, grid; pick a room, corner, wall or thing; tools to draw a room, move things, make a doorway, place each kind of thing. The picking and tool logic is pure and tested; the drawing is seen in a still. | |
 | P4 | 3D view and properties | The game's own picture of the document beside the plan, rebuilt after each change; fly; a properties panel with numbers to type for whatever is selected; textures and lamps. | |
@@ -64,6 +64,18 @@ Objectives and difficulty settings (R12), sharing missions, texture painting, a 
 **Start, 23 Dec 2026.** Baseline: 0 warnings, 870 tests pass (one measurement skipped by design), `.\dev.ps1 check` green, tree clean at `a1d5e89`.
 
 **P0, 23 Dec 2026: ImGui in the window. Go.** `ImGui.NET` 1.91.6.1 (MIT) is pinned and restores. `Engine/Ui/ImGuiLayer.cs` is our own binding: it feeds Dear ImGui the mouse, keys and typed text and draws its vertex lists with the graphics device (the Engine's one use of unsafe code, to copy them out of native memory). `--edit` opens the game with a panel over its own picture, the mouse free and the sim's debug overlay hidden. **Seen as a still:** a panel with a title bar, text, a text box, a number box with its plus and minus, and a button, drawn sharp over the deck. **Not tested by anyone:** the mouse and keyboard reaching the panels (a smoke run reads no devices); that is the first thing Gavin's play will show.
+
+**P1, 23 Dec 2026: the document.** `Sim/Design/`, with no window anywhere near it:
+
+- `LevelEdit`: every change as a pure function from one `LevelDef` to the next, returning the new level or the old one and a reason. Rooms: add (a concave outline is cut into convex rooms), change, move a corner, move a wall, move a whole room with its contents, delete. Doorways and windows as small rooms across a wall, with the door between two halves. Steps. Every kind of thing in a room: add (it finds its own room and its own name), change, move (it changes room as it crosses), delete (its name comes out of patrols, links and chats). Rename a room everywhere. Patrols and links.
+- `LevelEdit.Relink`: the joins, remade after every change to rooms. A door stays with the join between the same two rooms.
+- `Polygons`: tidy an outline, test it, cut it into convex pieces (ears clipped, then neighbours joined back where still convex).
+- `LevelDocument`: the level and its history. Undo and redo by whole level; a drag is one step however many places it passed through, and can be called off; dirty since last save.
+- `Snap`: corner first, then a wall's thickness off a wall, then the wall, then the grid.
+
+**The join rule holds on the rig.** `Relink` run on the rig's hundred rooms gives exactly the portals its builder made by hand: every doorway, stair, ramp and ledge, same ends, same sill and head, same door. So D-121's rule is not a simplification of how the rig is built; it is how the rig is built.
+
+37 new tests, 907 in all. Nothing here has a picture: there is nothing to see yet.
 
 ## Feedback
 
