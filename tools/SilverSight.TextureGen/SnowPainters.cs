@@ -95,6 +95,22 @@ internal static class SnowPainters
         return canvas.Quantise([fir, bough, snow]);
     }
 
+    /// <summary>
+    /// The inside of a pine wood at night, as a wall: trunks and dark between them, with no outline of a
+    /// tree in it, so it can be any height without trees standing on trees (Gavin, 24 Dec 2026: "the
+    /// tree perimeter texture is stacked trees"). The tree tops are <see cref="Treeline"/>, stood behind it.
+    /// </summary>
+    public static Canvas WoodDark()
+    {
+        Rgba fir = C(0x10181A), bough = C(0x1C2A2A), trunk = C(0x181412);
+        return new Canvas(S, S).Paint((x, y) =>
+        {
+            bool stem = x % 16 is 3 or 4 || x % 16 == 11;
+            float cloud = Noise.Cloud(x, y, S, 8, 61) * 0.6f + Noise.Grain(x, y, S, 62) * 0.4f;
+            return stem && cloud < 0.6f ? trunk : cloud > 0.62f ? bough : fir;
+        }).Quantise([fir, bough, trunk]);
+    }
+
     /// <summary>The wall of a timber hut: tarred boards laid across, nail heads, frost in the grain.</summary>
     public static Canvas TimberWall()
     {

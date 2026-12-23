@@ -91,17 +91,24 @@ public static partial class PaperScreens
         return -1;
     }
 
+    /// <summary>Each level's site photograph, by level name; the host loads them. A level not in it has none yet.</summary>
+    public static IReadOnlyDictionary<string, Texture2D>? Photos { get; set; }
+
     /// <summary>
-    /// The site's photograph, where there is one: for the stand-in case, the view behind the menus, which is
-    /// the rig itself, washed towards grey as a print would be. Returns false if there is none to show.
+    /// The site's photograph, where there is one: the level's own picture from <see cref="Photos"/>, washed
+    /// towards grey as a print would be. It used to be whatever stood behind the menus, which was the
+    /// wrong place as soon as there was more than one (Gavin, 24 Dec 2026: "the one for PLATFORM looks
+    /// like BARRACKS"). Returns false if there is none to show.
     /// </summary>
     private static bool SitePhoto(HudCanvas canvas, CaseEntry entry, Texture2D? scene, Rectangle picture)
     {
-        if (scene is null || entry.Source != CaseSource.StandIn)
+        string? level = entry.Source == CaseSource.StandIn ? entry.Id : entry.Level;
+        if (level is null || Photos is null || !Photos.TryGetValue(level, out Texture2D? photo))
         {
             return false;
         }
 
+        scene = photo;
         canvas.Photo(scene, picture, new Color(176, 180, 186));
         canvas.Rect(picture.X, picture.Y, picture.Width, picture.Height, new Color(120, 124, 130) * 0.38f);
         return true;

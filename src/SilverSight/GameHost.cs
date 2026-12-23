@@ -154,6 +154,7 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         (int width, int height) = _toggles.Resolution;
         _target = new RetroTarget(GraphicsDevice, width, height);
         _textures = TextureFiles.LoadSet(GraphicsDevice);
+        PaperScreens.Photos = TextureFiles.LoadPhotos(GraphicsDevice);
         _worldEffect = Content.Load<Effect>("Shaders/World");
         _presenter = new GamePresenter(GraphicsDevice, _worldEffect, _sim, _textures);
         _hudCanvas = new HudCanvas(GraphicsDevice, width, height);

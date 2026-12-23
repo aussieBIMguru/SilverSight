@@ -78,7 +78,7 @@ public static partial class Barracks
             TextureMetres = WallTop,
         })
         {
-            EdgeTexture = "treeline",
+            EdgeTexture = "wood_dark",
             FenceTexture = "fence_wire",
         };
 
@@ -358,6 +358,14 @@ public static partial class Barracks
         Spot(Spotlights[2], 95f, 6.6f, 58f, 90f, 80f, 40f, 10f);
 
         string anywhere = s.Yard.At(10f, 110f);
+
+        // The tops of the firs, cut out against the sky, one row of them stood behind the dark of the
+        // wood on every side. The board is one tile high, so no tree stands on another.
+        const float TreesBase = 2f, TreesTop = 13f, TreesTile = TreesTop - TreesBase;
+        b.Scenery("trees.north", anywhere, new Vector3(-4f, TreesBase, -0.6f), new Vector3(LandX + 4f, TreesTop, -0.4f), "treeline", TreesTile);
+        b.Scenery("trees.south", anywhere, new Vector3(-4f, TreesBase, LandZ + 0.4f), new Vector3(LandX + 4f, TreesTop, LandZ + 0.6f), "treeline", TreesTile);
+        b.Scenery("trees.west", anywhere, new Vector3(-0.6f, TreesBase, -4f), new Vector3(-0.4f, TreesTop, LandZ + 4f), "treeline", TreesTile);
+        b.Scenery("trees.east", anywhere, new Vector3(LandX + 0.4f, TreesBase, -4f), new Vector3(LandX + 0.6f, TreesTop, LandZ + 4f), "treeline", TreesTile);
         b.Scenery("tower.southwest.cab", anywhere, new Vector3(32.6f, 4.6f, 85.6f), new Vector3(35.8f, 6.8f, 88.8f), "timber_wall", 2f);
         b.Scenery("tower.southwest.legs", anywhere, new Vector3(33.2f, WallTop, 86.2f), new Vector3(35.2f, 4.6f, 88.2f), "timber_wall", 2f);
         b.Scenery("tower.northeast.cab", anywhere, new Vector3(123.6f, 4.6f, 18.6f), new Vector3(126.8f, 6.8f, 21.8f), "timber_wall", 2f);

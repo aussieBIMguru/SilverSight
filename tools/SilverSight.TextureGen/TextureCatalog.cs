@@ -61,6 +61,7 @@ public static class TextureCatalog
         new("window_pane", Tiling.None, SnowPainters.WindowPane),
         new("carriage_panel", Tiling.Across, SnowPainters.CarriagePanel),
         new("cobbles", Tiling.Both, SnowPainters.Cobbles),
+        new("wood_dark", Tiling.Both, SnowPainters.WoodDark),
         new("facade_town", Tiling.Across, SnowPainters.FacadeTown),
         new("foliage", Tiling.Both, SnowPainters.Foliage),
         new("cap_fur", Tiling.None, SnowPainters.CapFur),

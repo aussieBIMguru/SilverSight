@@ -68,6 +68,38 @@ public static class TextureFiles
         return files;
     }
 
+    /// <summary>The folder beside the textures that holds each level's site photograph, by level name.</summary>
+    public const string PhotosFolder = "photos";
+
+    /// <summary>
+    /// Loads the site photographs the dossier shows: one picture of each level, taken from the game and
+    /// kept in <c>assets/photos</c> as <c>&lt;level&gt;.png</c>. A level with no file has no photograph yet.
+    /// </summary>
+    public static IReadOnlyDictionary<string, Texture2D> LoadPhotos(GraphicsDevice device)
+    {
+        Dictionary<string, Texture2D> photos = new(StringComparer.OrdinalIgnoreCase);
+        string? folder = FindTexturesFolder() is string textures ? Path.Combine(Path.GetDirectoryName(textures) ?? string.Empty, PhotosFolder) : null;
+        if (folder is null || !Directory.Exists(folder))
+        {
+            return photos;
+        }
+
+        foreach (string file in Directory.EnumerateFiles(folder, "*.png"))
+        {
+            try
+            {
+                using FileStream stream = File.OpenRead(file);
+                photos[Path.GetFileNameWithoutExtension(file)] = Texture2D.FromStream(device, stream);
+            }
+            catch (Exception error) when (error is IOException or InvalidOperationException or UnauthorizedAccessException or ArgumentException)
+            {
+                Console.WriteLine($"Site photo '{file}' couldn't be loaded: {error.Message}");
+            }
+        }
+
+        return photos;
+    }
+
     /// <summary>
     /// Loads every texture. A file that can't be read is reported and skipped, and the level draws a checker
     /// in its place; nothing here stops the game.
