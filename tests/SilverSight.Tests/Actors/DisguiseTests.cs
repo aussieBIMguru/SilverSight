@@ -42,7 +42,9 @@ public sealed class DisguiseTests
 
         GameSim dressed = World(uniform: true);
         Assert.True(dressed.Guards.Disguised);
-        StepGuards(dressed, Standing(dressed, 15f, speed: 2f), 12f);
+        // At the player's ordinary pace, which is a run: the first build counted that against the coat,
+        // and every guard Gavin came near saw through it.
+        StepGuards(dressed, Standing(dressed, 15f, speed: SilverSight.Sim.Player.PlayerTuning.Default.RunSpeed), 12f);
         Assert.False(dressed.Guards.All[0].HasSpotted);
         Assert.InRange(dressed.Guards.All[0].Notice, 0f, 0.05f);
         Assert.Equal(0f, dressed.Guards.Doubt, 2);
@@ -51,12 +53,11 @@ public sealed class DisguiseTests
     [Theory]
     [InlineData("gun")]
     [InlineData("crouch")]
-    [InlineData("run")]
     [InlineData("restricted")]
     public void ActingLikeNoSoldier_HeLooksTwice_ThenSeesThroughIt_AndBehavingAgainCalmsHim(string how)
     {
         GameSim sim = World(uniform: true, restricted: how == "restricted" ? ["hall"] : null);
-        PlayerSeen odd = Standing(sim, 15f, gunUp: how == "gun", crouched: how == "crouch", speed: how == "run" ? 5f : 0f);
+        PlayerSeen odd = Standing(sim, 15f, gunUp: how == "gun", crouched: how == "crouch");
 
         // He starts to wonder: the HUD's bar moves, but he isn't sure yet.
         StepGuards(sim, odd, 0.4f);
@@ -82,6 +83,62 @@ public sealed class DisguiseTests
 
         Assert.InRange(soldierTook, GuardTuning.Default.DisguiseCloseSeconds * 0.8f, GuardTuning.Default.DisguiseCloseSeconds * 1.4f);
         Assert.InRange(officerTook, soldierTook * 0.35f, soldierTook * 0.7f);
+    }
+
+    [Fact]
+    public void WithWeaponsAway_ABlowOfTheHand_DropsAManWhoTrustsTheCoat_AndNothingIsDrawn()
+    {
+        // Gavin, 23 Dec 2026: "how can you deal with him quietly if you're unarmed". In uniform the gun is
+        // away, and drawing it is what gives you away; so the blow is struck with nothing in the hand.
+        Level level = Hall(b => b.Guard("watcher", "hall", GuardAt, -90f, new GuardDef()));
+        GameSim sim = Start(level, new Vector3(GuardAt.X + 1.2f, 0f, GuardAt.Z));
+        sim.Devices.Give(ItemKind.Uniform, key: "coat");
+        Run(sim, 0.2f);
+        Assert.True(sim.Guards.Disguised);
+        Assert.Equal(WeaponPhase.Holstered, sim.Weapons.Phase);
+
+        bool everUp = false;
+        sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Melee }, Step);
+        Assert.True(sim.Weapons.BareHanded);
+        for (int i = 0; i < 45; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+            everUp |= sim.Weapons.Phase is WeaponPhase.Ready or WeaponPhase.Raising or WeaponPhase.Firing;
+        }
+
+        Assert.True(Body(sim, 0).KnockedOut);
+        Assert.True(Body(sim, 0).IsAlive);
+        Assert.False(everUp);
+        Assert.False(sim.Weapons.BareHanded);
+        Assert.Equal(WeaponPhase.Holstered, sim.Weapons.Phase);
+        Assert.False(sim.Guards.AlarmOn);
+        Assert.True(sim.Guards.Disguised);
+    }
+
+    [Fact]
+    public void TheHud_IsToldWhatIsGivingTheUniformAway()
+    {
+        GameSim sim = World(uniform: true, restricted: null);
+        StepGuards(sim, Standing(sim, 15f), 0.1f);
+        Assert.Equal(DisguiseFault.None, sim.Guards.Fault);
+
+        StepGuards(sim, Standing(sim, 15f, gunUp: true), 0.1f);
+        Assert.Equal(DisguiseFault.WeaponOut, sim.Guards.Fault);
+        StepGuards(sim, Standing(sim, 15f, speed: 5.8f), 0.1f);
+        Assert.Equal(DisguiseFault.None, sim.Guards.Fault);
+        StepGuards(sim, Standing(sim, 15f, crouched: true), 0.1f);
+        Assert.Equal(DisguiseFault.Crouching, sim.Guards.Fault);
+        StepGuards(sim, Standing(sim, GuardAt.X + 1.5f), 0.1f);
+        Assert.Equal(DisguiseFault.TooClose, sim.Guards.Fault);
+
+        // Out of uniform there is nothing to give away.
+        sim.Guards.WearsUniform = false;
+        StepGuards(sim, Standing(sim, 15f, gunUp: true), 0.1f);
+        Assert.Equal(DisguiseFault.None, sim.Guards.Fault);
+
+        GameSim offLimits = World(uniform: true, restricted: ["hall"]);
+        StepGuards(offLimits, Standing(offLimits, 15f), 0.1f);
+        Assert.Equal(DisguiseFault.OffLimits, offLimits.Guards.Fault);
     }
 
     [Fact]
@@ -112,6 +169,7 @@ public sealed class DisguiseTests
         Run(sim, 2 * Step);
         Assert.True(sim.Guards.Disguised);
         Assert.Contains("UNIFORM: YOU ARE DISGUISED", sim.Messages);
+        Assert.Contains("PUT YOUR WEAPON AWAY", sim.Messages);
         Assert.Equal(SilverSight.Sim.Missions.ObjectiveState.Done, sim.Mission.StateOf("dress"));
 
         // A step further on, the dead drop: the rifle comes to hand.

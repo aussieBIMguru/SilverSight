@@ -5,7 +5,10 @@ using SilverSight.Sim.World;
 namespace SilverSight.Sim.Actors;
 
 // Disguise, and men asleep (BRIEF §9; the Barracks round). In a uniform a guard sees a colleague: his
-// notice only builds when you are too close for too long, or doing what no soldier does. Behave, and
+// notice only builds when you are too close for too long, or doing what no soldier does: a weapon in
+// your hand, crouching, or being somewhere soldiers may not go. Moving at your usual pace is not one of
+// them: the player's ordinary pace is a run, and the first build counted it, so every guard who came
+// near saw through the coat at once (Gavin, 23 Dec 2026: "let me run/normal pace"). Behave, and
 // his doubt drains. If one man sees through it, he is one man: drop him quietly and it holds. Once the
 // alarm has rung, it is gone for good.
 public sealed partial class Guards
@@ -41,6 +44,19 @@ public sealed partial class Guards
         }
     }
 
+    /// <summary>
+    /// What the player is doing, in uniform, that a guard who saw it would wonder at: the first that
+    /// applies. None when not disguised. For the HUD, so the bar that fills comes with a reason.
+    /// </summary>
+    public DisguiseFault Fault { get; private set; }
+
+    /// <summary>Works out <see cref="Fault"/> for this step, before anyone looks.</summary>
+    private void NoteFault(in PlayerSeen player) => Fault = !Disguised || !player.Alive ? DisguiseFault.None
+        : player.GunUp ? DisguiseFault.WeaponOut
+        : IsRestricted(player.Room) ? DisguiseFault.OffLimits
+        : player.Crouched ? DisguiseFault.Crouching
+        : DisguiseFault.None;
+
     /// <summary>Names the rooms no ordinary soldier may be in: being seen there in a uniform is odd.</summary>
     public void Restrict(IReadOnlyList<string> rooms)
     {
@@ -64,10 +80,15 @@ public sealed partial class Guards
     /// </summary>
     private bool DoubtsUniform(GuardState guard, in PlayerSeen player, float distance, ref float time)
     {
-        bool odd = player.Crouched || player.Speed > Tuning.RunningAbove || player.GunUp || IsRestricted(player.Room);
+        bool odd = player.Crouched || player.GunUp || IsRestricted(player.Room);
         if (!odd && distance > Tuning.DisguiseCloseMetres)
         {
             return false;
+        }
+
+        if (!odd)
+        {
+            Fault = DisguiseFault.TooClose;
         }
 
         time = odd ? time * Tuning.DisguiseOddTimeScale : Tuning.DisguiseCloseSeconds * Tuning.DifficultyTimeScale;
@@ -121,4 +142,20 @@ public sealed partial class Guards
             Wake(i);
         }
     }
+}
+
+/// <summary>What a man in a borrowed uniform is doing that no soldier would.</summary>
+public enum DisguiseFault
+{
+    /// <summary>Nothing: he is walking about like anyone else.</summary>
+    None,
+    /// <summary>A weapon in his hand.</summary>
+    WeaponOut,
+    /// <summary>Somewhere soldiers may not go.</summary>
+    OffLimits,
+
+    /// <summary>Crouching.</summary>
+    Crouching,
+    /// <summary>Standing too close to a guard for too long.</summary>
+    TooClose,
 }

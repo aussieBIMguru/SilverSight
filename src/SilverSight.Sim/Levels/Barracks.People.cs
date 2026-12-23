@@ -108,15 +108,15 @@ public static partial class Barracks
             When = "0240 hours. Eleven below",
             Briefing =
             [
-                "The garrison holds a file on arms moving through the district. It is in the commandant's own safe. Bring it out unopened, to my hand only.",
-                "The wire is cut at the south-west corner. Go in quietly. A uniform will take you across the camp: there is one in the wash house.",
-                "His safe is wired to an alarm. Find the box and cut it, or open the safe and run. Leave by the gate or by the wire.",
+                "The garrison holds a file on arms moving through the district, in the commandant's own safe. Bring it out unopened, to my hand only.",
+                "The wire is cut at the south-west corner. A uniform will take you across the camp. One hangs in the wash house: first hut east of the motor pool, door on the far side.",
+                "His safe is wired. Find the box and cut it, or open it and run. Leave by the gate or the wire.",
             ],
             Notes =
             [
-                new DossierNote("hask", "Walk like you're cold and bored. Everyone there is. Don't run, don't crouch, keep the gun away, and stay off the officers. H."),
+                new DossierNote("hask", "In their coat you are one of them. Gun away. Don't crouch, don't stand close. Keep off the officers and the upper floor. If one stares, walk on. H."),
                 new DossierNote("marsh", "The uniform should fit. I guessed your measurements. I'm rarely wrong and never sorry."),
-                new DossierNote("quill", "Spare magazines by the wire. A rifle and two grenades under the second lorry, for the way out. Do not carry the rifle about in their coat."),
+                new DossierNote("quill", "Spare magazines by the wire. A rifle and grenades under the second lorry, for the way out. In the coat, an empty hand drops a man who trusts it. Quietly."),
             ],
             Loadout = [new LoadoutItem("halden_s"), new LoadoutItem("knife")],
             Restricted = ["hq.strong", "hq.landing", "hq.upper", "hq.office", "hq.bedroom", "radio", "generator"],
@@ -125,7 +125,7 @@ public static partial class Barracks
             TargetSeconds = 660f,
             Objectives =
             [
-                new ObjectiveDef("uniform", ObjectiveKind.Collect, "Get a uniform") { Targets = ["barracks.uniform"], Radio = "Hands out of your pockets. You're a soldier, not a tourist." },
+                new ObjectiveDef("uniform", ObjectiveKind.Collect, "Get a uniform") { Targets = ["barracks.uniform"], Radio = "Gun away, head up. You're a soldier, not a tourist." },
                 new ObjectiveDef("dossier", ObjectiveKind.Collect, "Take the dossier from the commandant's safe") { Targets = ["barracks.dossier"], Radio = "That's it. Don't read it. You're reading it." },
                 new ObjectiveDef("codes", ObjectiveKind.Collect, "Copy the code book in the radio hut") { Targets = ["barracks.codes"], From = "secret" },
                 new ObjectiveDef("lights", ObjectiveKind.Disable, "Put out the three spotlights") { Targets = [.. Spotlights], From = "secret" },

@@ -57,6 +57,7 @@ public static class TextureCatalog
         new("treeline", Tiling.Across, SnowPainters.Treeline),
         new("timber_wall", Tiling.Both, SnowPainters.TimberWall),
         new("window_lit", Tiling.None, SnowPainters.WindowLit),
+        new("sign_wash", Tiling.None, SnowPainters.SignWash),
         new("cap_fur", Tiling.None, SnowPainters.CapFur),
         new("greatcoat", Tiling.None, SnowPainters.Greatcoat),
 

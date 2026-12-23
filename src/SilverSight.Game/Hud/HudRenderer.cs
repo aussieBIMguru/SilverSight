@@ -110,9 +110,20 @@ public sealed partial class HudRenderer
             // In uniform: a quiet label, and under it a bar that fills as some guard starts to wonder. It
             // reddens past the point where he comes over for a closer look.
             int y = canvas.Height - Margin - PixelFont.GlyphHeight - 2 * PixelFont.LineHeight - 2;
-            _text.Clear().Append("IN UNIFORM");
+            // What is wrong, if anything is: the label alone means nobody has a reason to look twice.
+            string fault = state.Fault switch
+            {
+                SilverSight.Sim.Actors.DisguiseFault.WeaponOut => "IN UNIFORM: WEAPON OUT (H PUTS IT AWAY)",
+                SilverSight.Sim.Actors.DisguiseFault.OffLimits => "IN UNIFORM: OFF LIMITS HERE",
+
+                SilverSight.Sim.Actors.DisguiseFault.Crouching => "IN UNIFORM: STAND UP",
+                SilverSight.Sim.Actors.DisguiseFault.TooClose => "IN UNIFORM: TOO CLOSE",
+                _ => "IN UNIFORM",
+            };
+            bool wrong = state.Fault != SilverSight.Sim.Actors.DisguiseFault.None;
+            _text.Clear().Append(fault);
             canvas.Text(_text, Margin + 1, y + 1, Shadow);
-            canvas.Text(_text, Margin, y, Ink * 0.75f);
+            canvas.Text(_text, Margin, y, wrong ? HitColour * 0.9f : Ink * 0.75f);
             if (state.Doubt > 0.02f)
             {
                 const int width = 44;

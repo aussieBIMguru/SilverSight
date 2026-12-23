@@ -277,6 +277,12 @@ public sealed partial class GameSim
         }
 
         bool wasDisguised = Guards.Disguised;
+        if (Devices.HasUniform && !Guards.WearsUniform && Weapons.Phase != WeaponPhase.Holstered)
+        {
+            // Said once, as the coat goes on: the one thing most likely to give it away at once.
+            Messages.Add("PUT YOUR WEAPON AWAY");
+        }
+
         Guards.WearsUniform = Devices.HasUniform;
 
         // Armour picked up is put on at once.

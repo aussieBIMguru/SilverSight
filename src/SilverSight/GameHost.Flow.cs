@@ -42,7 +42,7 @@ public sealed partial class GameHost
     private void OpenTheFrontEnd()
     {
         _flow = new ScreenFlow(ReadsDevices ? FileCabinet.Default() : ScratchCabinet(), LevelFiles.Default());
-        if (_options.Screen is string screen && !_flow.JumpTo(screen))
+        if (_options.Screen is string screen && !_flow.JumpTo(screen, _options.Bay))
         {
             Console.WriteLine($"There is no screen '{screen}': credits, spy, title, files, clearance, cases, dossier, death or report.");
         }

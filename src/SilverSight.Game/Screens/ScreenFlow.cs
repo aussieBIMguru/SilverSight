@@ -397,8 +397,10 @@ public sealed partial class ScreenFlow
     /// Jumps to a screen, for a picture of it, choosing whatever it needs on the way: the first file, the
     /// middle clearance, the stand-in case. Returns false if there is no such screen.
     /// </summary>
-    public bool JumpTo(string screen)
+    /// <param name="bay">A built campaign level's one-word name, to open its case instead of the stand-in's; null for the stand-in.</param>
+    public bool JumpTo(string screen, string? bay = null)
     {
+        CaseEntry opened = Cases.Campaign.FirstOrDefault(entry => entry.Level is not null && entry.Level == bay) ?? Cases.Rig;
         // "dossier2" and "dossier3" are the dossier's second and third spreads.
         int spread = 0;
         if (screen.StartsWith("dossier", StringComparison.OrdinalIgnoreCase) && screen.Length == 8 && screen[7] is >= '1' and <= '3')
@@ -429,10 +431,10 @@ public sealed partial class ScreenFlow
         Clearance = _picked = File.LastClearance;
         if (wanted != FlowScreen.Clearance)
         {
-            OpenCases(Cases.Rig);
-            Case = Cases.Rig;
-            _mission = Cases.MissionOf(Cases.Rig, _custom);
-            Site = Cases.LevelOf(Cases.Rig, _custom);
+            OpenCases(opened);
+            Case = opened;
+            _mission = Cases.MissionOf(opened, _custom);
+            Site = Cases.LevelOf(opened, _custom);
             _report = _report.Count > 0 ? _report : ["Time            7:42", "Shots           31", "Accuracy        58%", "Kills           4", "Knocked out     3", "Alarms          1"];
             Screen = wanted;
             Spread = wanted == FlowScreen.Dossier ? spread : 0;

@@ -183,7 +183,10 @@ public sealed class PlayerWeapons
     public float Cooked { get; private set; }
 
     /// <summary>True when the strike under way is a slash with the knife: it cuts, where a gun only clubs.</summary>
-    public bool StrikeIsSlash => Phase == WeaponPhase.Striking && Current?.Definition.Kind == WeaponKind.Knife;
+    public bool StrikeIsSlash => Phase == WeaponPhase.Striking && !BareHanded && Current?.Definition.Kind == WeaponKind.Knife;
+
+    /// <summary>True while a blow is being struck with the weapons put away: with the hand, and nothing drawn.</summary>
+    public bool BareHanded { get; private set; }
 
     /// <summary>Advances one fixed step and says what happened.</summary>
     /// <param name="command">What the player asks for.</param>
@@ -220,6 +223,16 @@ public sealed class PlayerWeapons
                     _target = NoTarget;
                     Enter(WeaponPhase.Raising);
                     return WeaponSignal.Switched;
+                }
+
+                if ((pressed & CommandButtons.Melee) != 0)
+                {
+                    // Nothing in the hand: a blow with the hand itself. It is what a man in a borrowed
+                    // uniform has, since a gun out is what gives him away (BARRACKS, Gavin, 23 Dec 2026).
+                    _struck = false;
+                    BareHanded = true;
+                    Enter(WeaponPhase.Striking);
+                    return WeaponSignal.StrikeStarted;
                 }
 
                 return WeaponSignal.None;
@@ -284,7 +297,8 @@ public sealed class PlayerWeapons
 
                 if (PhaseSeconds >= StrikeSeconds)
                 {
-                    Enter(WeaponPhase.Ready);
+                    Enter(BareHanded ? WeaponPhase.Holstered : WeaponPhase.Ready);
+                    BareHanded = false;
                 }
 
                 return WeaponSignal.None;

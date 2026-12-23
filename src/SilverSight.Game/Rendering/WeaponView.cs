@@ -186,7 +186,7 @@ public sealed class WeaponView : IDisposable
     public int Draw(WorldEffect world, GameSim sim, float aspect, WorldLook look, Vector3 light, Vector3 towardsLightInView, Vector2 crosshair)
     {
         PlayerWeapons weapons = sim.Weapons;
-        if (weapons.Current is not WeaponSlot slot || weapons.Phase == WeaponPhase.Holstered || Scoped || !slot.Usable ||
+        if (weapons.Current is not WeaponSlot slot || weapons.Phase == WeaponPhase.Holstered || weapons.BareHanded || Scoped || !slot.Usable ||
             !_guns.TryGetValue(slot.Definition.Id, out (GunModel Model, List<(Texture2D Texture, Mesh Mesh)> Meshes) gun))
         {
             return 0;

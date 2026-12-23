@@ -131,6 +131,22 @@ internal static class SnowPainters
         }).Quantise([glow, dim, frame]);
     }
 
+    /// <summary>A painted board for a wash house: a white ground, a tap, a drop falling from it and water below.</summary>
+    public static Canvas SignWash()
+    {
+        Rgba board = C(0xE4E0D0), frame = C(0x2A2420), water = C(0x2C6CB0), tap = C(0x50545A);
+        Canvas canvas = new Canvas(32, 32).Paint((x, y) => Math.Min(Math.Min(x, y), Math.Min(31 - x, 31 - y)) < 2 ? frame : board);
+        canvas.Rect(6, 6, 14, 3, tap).Rect(17, 6, 3, 8, tap).Rect(9, 3, 3, 4, tap);
+        canvas.Disc(18.5f, 18f, 2.6f, water).Rect(18, 14, 2, 3, water);
+        for (int x = 5; x < 27; x++)
+        {
+            canvas[x, 25 + ((x / 3) % 2)] = water;
+            canvas[x, 27 + ((x / 3 + 1) % 2)] = water;
+        }
+
+        return canvas.Quantise([board, frame, water, tap]);
+    }
+
     /// <summary>The front of a fur cap: dark fur with a small metal badge.</summary>
     public static Canvas CapFur()
     {

@@ -86,4 +86,15 @@ Taken as defaults without asking (D-135): two-floor headquarters; one vest, in t
 
 ## Feedback
 
+**23 Dec 2026, Gavin's first play.** His words, then what happened.
+
+| # | Gavin | Kind | What was done |
+|---|---|---|---|
+| 1 | "im confused as to how the disguise works and which building is the washhouse" | Bug (nothing told him) | The wash house has a painted board over its door (a tap and water) and a lamp on it; a path lamp that stood in front of the door was moved. The briefing says where it is: "first hut east of the motor pool, door on the far side". On taking the uniform the screen says PUT YOUR WEAPON AWAY if one is out. The HUD line now says what is wrong when something is: WEAPON OUT (H PUTS IT AWAY), OFF LIMITS HERE, STAND UP, TOO CLOSE. Sign and dossier seen in stills. |
+| 2 | "how can you deal with him quietly if youre unarmed" | Design change | With weapons away, the strike button (F, middle mouse, right stick) is a blow with the empty hand: silent, nothing is drawn, and it knocks out a man who trusts the coat. Before, a strike needed a weapon in the hand, and a weapon in the hand is what gives the coat away. D-137. |
+| 3 | "and yes dossier will need a note i think" | Design change | Hask's pencil note is now the rules: "In their coat you are one of them. Gun away. Don't crouch, don't stand close. Keep off the officers and the upper floor. If one stares, walk on." Quill's slip says an empty hand drops a man who trusts the coat. |
+| 4 | "it seems every guard just knows im not one of them as soon as theyre remotely close to me, maybe let me run/normal pace, it doesnt seem to work" | Bug | **My mistake.** The rule counted running as odd, and the player's ordinary pace (5.8 m/s) is a run, so the coat failed the moment he moved in anyone's sight. Running no longer counts at all. The test that should have caught it walked at 2 m/s; it now moves at the player's real pace. D-137. |
+| 5 | "theres an actual run pace button?!" | Question | No. The ordinary pace is the run; Left Shift (left stick click) walks. Neither matters to the uniform now. |
+
+**Not seen by me after these:** the HUD lines, the blow, anything moving. The game was open on Gavin's machine while this was built, so the usual build folder was locked: tests ran from the test project and stills from a side build (`artifacts/altbin`). **The exe in the usual place is the old one until it is rebuilt with the game closed.**
 ## Result

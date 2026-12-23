@@ -85,7 +85,8 @@ public sealed record GuardTuning
 
     /// <summary>
     /// In a uniform, a guard only grows suspicious if you are this close to him, in metres, or doing
-    /// something no soldier does: crouching, running, with a gun up, or somewhere soldiers may not go.
+    /// something no soldier does: crouching, with a gun up, or somewhere soldiers may not go. Running is
+    /// allowed: it is the player's ordinary pace.
     /// </summary>
     public float DisguiseCloseMetres { get; init; } = 2.5f;
 

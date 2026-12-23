@@ -96,6 +96,9 @@ public readonly record struct HudState
     /// <summary>How near the most doubtful guard in sight is to seeing through the uniform, 0 to 1.</summary>
     public float Doubt { get; init; }
 
+    /// <summary>What the player is doing that gives the uniform away, if anything: said beside the label.</summary>
+    public SilverSight.Sim.Actors.DisguiseFault Fault { get; init; }
+
     /// <summary>True when the player has turned flashes off: a hit still shows at the edge it came from, but the whole view doesn't redden.</summary>
     public bool Calm { get; init; }
 
@@ -428,6 +431,7 @@ public sealed class HudDirector
             MissionFailed = sim.Mission.Def is not null && !sim.Mission.CanBeCompleted && !sim.PlayerDead,
             Disguised = sim.Guards.Disguised && !sim.PlayerDead,
             Doubt = sim.Guards.Doubt,
+            Fault = sim.Guards.Fault,
             Seconds = (float)sim.Seconds,
             Screen = screen,
             ScreenLines = screen is HudScreen.Terminal or HudScreen.Inventory ? _lines : null,

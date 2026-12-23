@@ -322,7 +322,7 @@ public static partial class Barracks
         (float X, float Z)[] lamps =
         [
             (126f, 77f), (112f, 77f), (93f, 76f), (92.5f, 63f), (90f, 49f), (87f, 36.5f), (72f, 33f),
-            (52f, 40f), (52f, 56f), (56f, 70f), (64f, 75f), (112f, 33f),
+            (52f, 40f), (52f, 56f), (56f, 70f), (59f, 74.5f), (112f, 33f),
         ];
         for (int i = 0; i < lamps.Length; i++)
         {
@@ -382,6 +382,10 @@ public static partial class Barracks
                 b.Prop($"yard.crate.{id}", room, new Vector3(x, 0f, z), new Vector3(x + size, size, z + size), "crate_wood", size);
             }
         }
+
+        // The wash house is the one building you have to find: a painted board over its door, and a lamp on it.
+        b.Scenery("wash.sign", s.Yard.At(64f, 76.9f), new Vector3(63.6f, 2.2f, 77.6f), new Vector3(64.4f, 3f, 77.69f), "sign_wash", 0.8f);
+        b.Lamp("wash.door.lamp", s.Yard.At(64f, 76.9f), new Vector3(64f, 3.1f, 76.9f), WarmLamp, 5.5f);
 
         // Dead drop one, outside the cut in the wire: spare magazines. Dead drop two is in the motor pool:
         // a rifle and grenades for the way out. Carrying the rifle in uniform is your own look-out.
