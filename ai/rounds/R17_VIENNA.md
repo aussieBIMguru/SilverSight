@@ -23,10 +23,12 @@ Mission 3 as a base level: a canal quay and old streets at dusk, a meeting that 
 - **The canal** along the north edge behind a low rail, the far bank's houses beyond it, two bridges overhead.
 - **The quay**: lit at its west end where you start and meet; dark east of that under the bridges (the towpath).
 - **The town**: nine blocks with streets between. Three blocks and the church stand at an angle, so no two streets line up.
-- **Three ways to number 14**, which is in the south-east corner:
+- **Four ways to number 14**, which is in the south-east corner:
   1. *Lit:* the arcade street south from the quay, the church square, the east road.
   2. *Dark:* along the towpath to the east road, or down the alley and the lanes.
   3. *The courtyards:* three walled yards in a row, locked from the street at both ends. The dead man's key opens them.
+  4. *The roofs:* a fire ladder up from the alley onto the first block on the east side, down into the lane, up the next block and down into number 14's street. Chimney stacks to keep behind. Nobody in uniform climbs.
+- **Dressed** (second pass, after Gavin's "does this look convincing... sparse/underdetailed/underpopulated"): lit shop windows with awnings on the lit streets, front doors, a café with tables on the quay, six benches, a kiosk, the fountain's shaft, tram lines and wire down the east road, four boats on the canal, a door and lit windows on the church, a furnished safe house, and 27 civilians where there were 12.
 - **Hiding places** off the lit line every twenty metres or so: bushes in planters, handcarts, barrels, bins, a boat, two parked vans. A crouching man behind one is out of sight.
 - **Nobody is against you until the shot.** Then ten police come out in three lots (7, 40 and 80 seconds after it), each from a different side, and walk beats through the streets. There is no alarm to raise: a policeman who sees you deals with you himself.
 - **A watcher** in a long coat has been outside number 14 from the start.
@@ -69,11 +71,12 @@ Mission 3 as a base level: a canal quay and old streets at dusk, a meeting that 
 **Not heard:** the theme, either half.
 
 **Short of what was asked or agreed:**
-- **No roofs.** Layout A had a way over the tiles; it is not built.
+- **The roofs are two blocks, not a run of them:** you come down to cross one lane between them.
+- **The first build had three blocks' walls and upper floors at different angles** (asked for 6, -8 and 4 degrees; the ground cuts only 10 to 80 and clamped without saying). Found while adding the roofs, fixed, and the generator now reports it.
 - **The canal is brim-full.** The water is a sheet level with the quay; there is no drop to it and no lower towpath.
 - **The man across the water does not tip his hat.** He stands, and after four and a half seconds he is gone.
 - **Civilians cower; they do not run.**
-- **The church is a grey box with a tower.** No door, no windows.
+- **The church is a grey box with a tower,** now with a door and lit windows drawn on it.
 - **Police are soldiers in a grey tunic and cap.** No colour of their own.
 - **No tram, no cellar bar, no arcade as such** (the "arcade street" is a street).
 - **The courtyard walls show windows** because they share the street front's texture.
