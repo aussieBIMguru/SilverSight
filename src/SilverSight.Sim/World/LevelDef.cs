@@ -453,4 +453,36 @@ public sealed record LevelDef
 
     /// <summary>How the land goes by, for a level meant to be moving; null for one that stands still.</summary>
     public PassingDef? Passing { get; init; }
+
+    /// <summary>The attack a level is held against, wave by wave; null for a level nobody storms.</summary>
+    public SiegeDef? Siege { get; init; }
 }
+
+/// <summary>
+/// A place held against waves of attackers on a clock (SAFEHOUSE). Wave <c>i</c> (from 0) is every guard
+/// whose <see cref="GuardDef.Wave"/> is <see cref="FirstWave"/> + i: they wait out of sight until its
+/// time, then come for the player wherever they are. It is over a while after the last wave sets out,
+/// or sooner if every attacker is down.
+/// </summary>
+public sealed record SiegeDef
+{
+    /// <summary>The <see cref="GuardDef.Wave"/> number of the first siege wave: above the two an alarm brings.</summary>
+    public const int FirstWave = 3;
+
+    /// <summary>When each wave sets out, in seconds from the start of the level.</summary>
+    public required float[] WaveSeconds { get; init; }
+
+    /// <summary>What the player is told as each wave sets out; a missing or empty entry says nothing.</summary>
+    public string[] Calls { get; init; } = [];
+
+    /// <summary>Seconds after the last wave sets out at which the siege is over, whoever is still standing.</summary>
+    public float OverSeconds { get; init; } = 60f;
+
+    /// <summary>The floors to be held: each a name and the rooms an attacker must not be left standing in.</summary>
+    public SiegeFloor[] Floors { get; init; } = [];
+}
+
+/// <summary>One floor of a place under siege.</summary>
+/// <param name="Name">What it is called when it is lost: "THE FIRST FLOOR".</param>
+/// <param name="Rooms">Ids of the rooms at its heart.</param>
+public sealed record SiegeFloor(string Name, string[] Rooms);

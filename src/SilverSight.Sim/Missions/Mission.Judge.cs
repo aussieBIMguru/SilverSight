@@ -107,6 +107,7 @@ public sealed partial class Mission
                     AvoidRule.Kill => _ruleKill,
                     AvoidRule.HarmCivilian => _ruleHarm,
                     AvoidRule.CivilianDeaths => Stats.CiviliansKilled > (_rank < objective.Allowed.Length ? objective.Allowed[_rank] : 0),
+                    AvoidRule.LoseGround => sim.FloorsLost > 0,
                     _ => _ruleTouch,
                 };
                 if (broken)
@@ -115,6 +116,9 @@ public sealed partial class Mission
                 }
 
                 return _until[index] >= 0 && _states[_until[index]] == ObjectiveState.Done ? ObjectiveState.Done : ObjectiveState.Open;
+
+            case ObjectiveKind.Hold:
+                return sim.SiegeOver ? ObjectiveState.Done : ObjectiveState.Open;
 
             case ObjectiveKind.Eliminate:
                 return All(sim, index, targets, latch: true, static (sim, target) => !sim.Figures.States[target.Index].IsAlive);

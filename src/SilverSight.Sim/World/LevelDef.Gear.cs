@@ -169,6 +169,13 @@ public enum DeviceKind
     /// device names is unlocked, so there is a way off.
     /// </summary>
     Brake,
+    /// <summary>
+    /// A bar on the door it names: dropped, nobody opens that door until the bar is lifted again or has
+    /// been forced for long enough to break it.
+    /// </summary>
+    DoorBar,
+    /// <summary>A stove: hold Use at it for <see cref="DeviceDef.UseSeconds"/> and the papers are burnt.</summary>
+    Stove,
 }
 
 /// <summary>A device in the level. Every device has a state, a need, a use time and links; the rest depends on its kind.</summary>
@@ -236,6 +243,12 @@ public sealed record DeviceDef
 
     /// <summary>For a charge's spot: seconds from planting to the bang. 0 waits for the detonator (the Gadget button).</summary>
     public float FuseSeconds { get; init; } = 6f;
+
+    /// <summary>
+    /// For a charge's spot: true for a trip charge. Once set it waits, and goes off when anyone hostile
+    /// comes near it (or on the detonator, if you would rather choose the moment).
+    /// </summary>
+    public bool Trip { get; init; }
 
     /// <summary>
     /// True when a mission needs this thing whole. Destroying it is said at once, on screen and as an event,

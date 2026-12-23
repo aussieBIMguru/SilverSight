@@ -170,7 +170,7 @@ public static class LevelCheck
 
         foreach (ObjectiveDef objective in mission.Objectives)
         {
-            bool needsTargets = objective.Kind is not (ObjectiveKind.Avoid or ObjectiveKind.Rescue);
+            bool needsTargets = objective.Kind is not (ObjectiveKind.Avoid or ObjectiveKind.Rescue or ObjectiveKind.Hold);
             if (needsTargets && objective.Targets.Length == 0)
             {
                 problems.Add(new CheckProblem(CheckSeverity.Error, $"Objective '{objective.Id}' isn't about anything yet: give it a target."));

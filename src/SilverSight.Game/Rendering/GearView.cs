@@ -231,6 +231,39 @@ public sealed class GearView : IDisposable
                     triangles += Box(device, world, _plain, def.Position, new Vector3(0.08f, 0.08f, 0.2f), 0f, new Vector3(1.4f, 1.1f, 0.4f) * light);
                     triangles += Box(device, world, _plain, def.Position - N.Vector3.UnitY * 0.22f, new Vector3(0.4f, 0.1f, 0.3f), 0f, light * 0.9f);
                     break;
+                case DeviceKind.DoorBar:
+                {
+                    // A timber bar: stood in its bracket beside the door until it is dropped across it. It
+                    // shudders as the door is forced. Broken, there is only the bracket.
+                    triangles += Box(device, world, _plain, def.Position - N.Vector3.UnitY * 0.5f, new Vector3(0.16f, 0.1f, 0.16f), 0f, light * 0.5f);
+                    if (status.State == DeviceState.Broken || def.Door is not N.Vector2 doorAt)
+                    {
+                        break;
+                    }
+
+                    Vector3 timber = new Vector3(0.75f, 0.5f, 0.28f) * light;
+                    if (!gear.IsBarDown(i))
+                    {
+                        triangles += Box(device, world, _plain, def.Position, new Vector3(0.1f, 1.3f, 0.1f), 0f, timber);
+                        break;
+                    }
+
+                    N.Vector2 along = doorAt - new N.Vector2(def.Position.X, def.Position.Z);
+                    bool alongX = MathF.Abs(along.X) > MathF.Abs(along.Y);
+                    float shake = gear.BarStrain(i, SilverSight.Sim.GameSim.BarHoldSeconds) * 0.025f * MathF.Sin((float)simSeconds * 31f);
+                    N.Vector3 across = alongX
+                        ? new N.Vector3(doorAt.X, def.Position.Y - 0.15f + shake, def.Position.Z)
+                        : new N.Vector3(def.Position.X, def.Position.Y - 0.15f + shake, doorAt.Y);
+                    triangles += Box(device, world, _plain, across, alongX ? new Vector3(1.7f, 0.14f, 0.1f) : new Vector3(0.1f, 0.14f, 1.7f), 0f, timber);
+                    break;
+                }
+
+                case DeviceKind.Stove:
+                    // The fire door: a low glow until the papers have gone in, then roaring for a while, then ash.
+                    triangles += Box(device, world, _plain, def.Position, new Vector3(0.34f, 0.26f, 0.06f), 0f,
+                        status.Opened ? new Vector3(1.9f, 0.8f, 0.2f) * (0.7f + 0.3f * MathF.Sin((float)simSeconds * 13f)) : new Vector3(0.9f, 0.3f, 0.08f));
+                    break;
+
                 case DeviceKind.Generator:
                     // Its housing is a prop; this is the lamp on top that says whether it runs.
                     triangles += Box(device, world, _plain, def.Position, new Vector3(0.12f, 0.12f, 0.12f), 0f,

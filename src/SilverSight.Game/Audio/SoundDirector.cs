@@ -70,6 +70,8 @@ public sealed partial class SoundDirector : IDisposable
         _player.LoadLoop(Music.BarracksTense, Music.RenderBarracksTense());
         _player.LoadLoop(Music.TrainCalm, Music.RenderTrainCalm());
         _player.LoadLoop(Music.TrainTense, Music.RenderTrainTense());
+        _player.LoadLoop(Music.SafehouseCalm, Music.RenderSafehouseCalm());
+        _player.LoadLoop(Music.SafehouseTense, Music.RenderSafehouseTense());
         _player.LoadLoop(Sounds.DataLoop, Sounds.RenderDataLoop());
     }
 
@@ -78,6 +80,9 @@ public sealed partial class SoundDirector : IDisposable
 
     /// <inheritdoc cref="LevelVolume"/>
     public const float TenseVolume = 0.56f;
+
+    /// <summary>How much of the tense theme is left in between waves once a siege's last wave has come, 0 to 1. A first guess.</summary>
+    public const float SiegeTension = 0.7f;
 
     /// <summary>How fast the theme tightens when you are found, and how slowly it lets go, per second.</summary>
     public const float TenseRise = 1.6f;
@@ -189,7 +194,11 @@ public sealed partial class SoundDirector : IDisposable
         if (_levelMusic)
         {
             bool hunted = !sim.PlayerDead && Hunted(sim, _alarmOn);
-            _tension = Math.Clamp(_tension + (hunted ? TenseRise : -TenseFall) * frameSeconds, 0f, 1f);
+            // Under siege the theme never settles all the way back: each wave that has come leaves it fuller.
+            float least = sim.Level.Def.Siege is { WaveSeconds.Length: > 0 } siege && !sim.SiegeOver
+                ? SiegeTension * sim.SiegeWavesOut / siege.WaveSeconds.Length
+                : 0f;
+            _tension = Math.Clamp(_tension + (hunted ? TenseRise : -TenseFall) * frameSeconds, least, 1f);
             _player.SetLoop(_theme.Calm, MusicOn ? (1f - _tension) * LevelVolume : 0f, keepRunning: true);
             _player.SetLoop(_theme.Tense, MusicOn ? _tension * TenseVolume : 0f, keepRunning: true);
         }

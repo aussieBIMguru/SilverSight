@@ -219,7 +219,7 @@ public sealed partial class People
             }
 
             // A locked door stays shut to them: they wait at it for the player to open it.
-            if (!_state.DoorLocked[door] && _doors.Phase(door) is DoorPhase.Closed or DoorPhase.Closing)
+            if (!_state.DoorLocked[door] && !_state.DoorBarred[door] && _doors.Phase(door) is DoorPhase.Closed or DoorPhase.Closing)
             {
                 _doors.Use(door, events);
             }

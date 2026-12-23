@@ -27,6 +27,8 @@ public enum ObjectiveKind
     Capture,
     /// <summary>Done when the player stands in an exit room with everything else done. It ends the mission.</summary>
     Escape,
+    /// <summary>Done when the level's siege is over: every wave has come (<see cref="SiegeDef"/>).</summary>
+    Hold,
 }
 
 /// <summary>What an <see cref="ObjectiveKind.Avoid"/> objective forbids.</summary>
@@ -47,6 +49,8 @@ public enum AvoidRule
     /// your own kills count: what a guard's bullet does is his doing.
     /// </summary>
     CivilianDeaths,
+    /// <summary>No floor of a place under siege may be lost: an attacker left standing at its heart (<see cref="SiegeDef.Floors"/>).</summary>
+    LoseGround,
 }
 
 /// <summary>One objective, as data.</summary>

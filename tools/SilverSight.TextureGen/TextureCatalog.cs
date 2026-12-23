@@ -64,6 +64,17 @@ public static class TextureCatalog
         new("cap_fur", Tiling.None, SnowPainters.CapFur),
         new("greatcoat", Tiling.None, SnowPainters.Greatcoat),
 
+        // An old town (SAFEHOUSE)
+        new("tenement", Tiling.Both, TownPainters.Tenement),
+        new("cobbles", Tiling.Both, TownPainters.Cobbles),
+        new("roof_felt", Tiling.Both, TownPainters.RoofFelt),
+        new("wallpaper", Tiling.Across, TownPainters.Wallpaper),
+        new("door_panel", Tiling.None, TownPainters.DoorPanel),
+        new("joinery", Tiling.Both, TownPainters.Joinery),
+        new("rug", Tiling.None, TownPainters.Rug),
+        new("picture", Tiling.None, TownPainters.Picture),
+        new("mailboxes", Tiling.None, TownPainters.Mailboxes),
+
         // Doors, crates and signs
         new("door_metal", Tiling.None, PropPainters.DoorMetal),
         new("door_blast", Tiling.None, PropPainters.DoorBlast),

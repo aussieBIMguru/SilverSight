@@ -65,7 +65,8 @@ public sealed partial class Devices
             {
                 bool onFuse = def.FuseSeconds > 0f;
                 status.Timer -= onFuse ? stepSeconds : 0f;
-                if ((onFuse && status.Timer <= 0f) || (!onFuse && detonate))
+                bool tripped = def.Trip && _guards.AnyoneNear(def.Position, TripMetres);
+                if ((onFuse && status.Timer <= 0f) || (!onFuse && (detonate || tripped)))
                 {
                     status.State = DeviceState.Broken;
                     PendingBlasts.Add(new Blast(def.Position, status.Room, ChargeRadius, ChargeDamage));
@@ -130,7 +131,7 @@ public sealed partial class Devices
             case ItemKind.Charge:
                 Charges--;
                 status.Timer = def.FuseSeconds;
-                messages.Add(def.FuseSeconds > 0f ? "CHARGE SET" : "CHARGE SET: DETONATOR READY");
+                messages.Add(def.Trip ? "TRIP CHARGE SET" : def.FuseSeconds > 0f ? "CHARGE SET" : "CHARGE SET: DETONATOR READY");
                 break;
             case ItemKind.Copier:
                 HasCopier = false;

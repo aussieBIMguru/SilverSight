@@ -232,6 +232,12 @@ public sealed partial class Devices
             return false;
         }
 
+        if (_state.DoorBarred[door])
+        {
+            why = "BARRED";
+            return false;
+        }
+
         // One way: only from the side its room A is on.
         if (def.OneWay)
         {
@@ -354,6 +360,12 @@ public sealed partial class Devices
             case DeviceKind.Brake:
                 return status.Opened ? (string.Empty, 0f, UseAnswer.Nothing) : ("PULL THE BRAKE", BrakeUseSeconds, UseAnswer.Possible);
 
+            case DeviceKind.DoorBar:
+                return WhatTheBarDoes(status);
+
+            case DeviceKind.Stove:
+                return status.Opened ? (string.Empty, 0f, UseAnswer.Nothing) : ("BURN THE PAPERS", def.UseSeconds > 0f ? def.UseSeconds : BurnSeconds, UseAnswer.Possible);
+
             case DeviceKind.Tap:
                 return !HasKettle ? (string.Empty, 0f, UseAnswer.Nothing)
                     : KettleFull ? ("KETTLE IS FULL", 0f, UseAnswer.Nothing)
@@ -447,6 +459,15 @@ public sealed partial class Devices
             case DeviceKind.Tap:
                 KettleFull = true;
                 messages.Add("KETTLE FILLED");
+                break;
+
+            case DeviceKind.DoorBar:
+                WorkTheBar(status, events, messages);
+                break;
+
+            case DeviceKind.Stove:
+                status.Opened = true;
+                messages.Add("THE PAPERS ARE BURNT");
                 break;
 
             case DeviceKind.Brake:
