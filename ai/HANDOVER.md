@@ -7,7 +7,7 @@
 - **[R10](rounds/R10_ENGINE_PROOF.md) (engine proof) is built up to its sign-off and waiting for Gavin to play it.** Its play-test sheet is at the foot of the round file: `.\dev.ps1 run -- --bay all`, quiet by night and loud by day, about forty minutes. **The engine is not signed off until he has.**
 - **What R10 did:** a review of the whole codebase by four fresh readers (thirty-odd real faults fixed, each with a test; seven oversized files split); `--bay all`, the whole rig from a new roofed boat dock to the helipad with everyone on it; a bot that plays it end to end, loud and quiet; `.\dev.ps1 bench` (the worst frame of the whole rig is under a millisecond on this PC); the rig as a level file held to its builder.
 - **[R11](rounds/R11_DESIGNER.md) (level designer) is built and waiting for Gavin to use it.** `.\dev.ps1 edit example` opens a small level that is already made; `.\dev.ps1 edit <name>` starts one. The guide is one page: [`DESIGNER.md`](DESIGNER.md). Its play-test sheet is at the foot of the round file. **Nobody has used it with a hand:** every click's decision has a test and clicks were tried with a pretend pointer in stills, but typing, shortcuts, menus, the wheel, panning and flying have never been tried by anyone.
-- **R11 and R12 go ahead without waiting for the sign-off** (D-120, Gavin, 23 Dec 2026: "go forward with the next 2 rounds after that in sequence unattended"). If his play of R10 says the fight or the sneaking isn't fun, that is fixed first and some of R11 and R12 may be redone. **R12 (mission loop) is next;** its round file is written when it starts.
+- **R11 and R12 go ahead without waiting for the sign-off** (D-120, Gavin, 23 Dec 2026: "go forward with the next 2 rounds after that in sequence unattended"). If his play of R10 says the fight or the sneaking isn't fun, that is fixed first and some of R11 and R12 may be redone. **[R12](rounds/R12_MISSION_LOOP.md) (mission loop) is building;** resume from its progress log.
 - **Asked for, for R12** (Gavin, 23 Dec 2026): more looks and types of people, a woman in a dress among them, planned from `CAMPAIGN.md` and `STORY.md` to cover all twelve missions. In the backlog under Ideas.
 - **Two things R10's bot found for Gavin to judge:** the difficulties are far apart over a whole level (a regular player clears it loud 12 in 12 on Agent, 6 on Secret Agent, never on Covert Agent) with nothing on the rig to heal or re-armour you; and a stray round can jam a needed lock for good.
 - **A rule changed in R10: what can't be drawn can't be seen.** A line of sight that leaves the rooms (over a rail, across open water) is now "not seen" for guards, cameras and reach. If a guard fails to see the player somewhere he plainly should, this is the first place to look (`Level.HasLineOfSight`).
@@ -27,7 +27,7 @@
 | R7 to R9 Devices, gadgets, arsenal | M5 | Closed; "ok for now" |
 | R10 Engine proof | M5 | **Built; waiting for Gavin's sign-off** |
 | R11 Level designer | M6 | **Built; waiting for Gavin to use it** |
-| R12 Mission loop | M7 | Next (D-120) |
+| [R12 Mission loop](rounds/R12_MISSION_LOOP.md) | M7 | **Building** (D-120); the looks plan is [`LOOKS.md`](LOOKS.md) |
 
 ## Working
 
