@@ -42,25 +42,25 @@ public static class Cases
     public const string OldRigId = "halcyon";
 
     /// <summary>The rig, as the one mission that exists so far. Outside the twelve, and always open.</summary>
-    public static CaseEntry Rig { get; } = new(RigId, CaseSource.StandIn, 0, "Halcyon Platform", "North Sea, by night");
+    public static CaseEntry Rig { get; } = new(RigId, CaseSource.StandIn, 0, "Platform", "Halcyon Platform, North Sea, by night");
 
     /// <summary>The first rig, kept as a demo and a test level (Gavin: "keep old rig in as a demo/test thing anyway for now").</summary>
-    public static CaseEntry OldRig { get; } = new(OldRigId, CaseSource.StandIn, 0, "The Old Rig", "The engine's test level, by day");
+    public static CaseEntry OldRig { get; } = new(OldRigId, CaseSource.StandIn, 0, "Test Rig", "The engine's test level, by day");
 
     /// <summary>The campaign, in order (CAMPAIGN.md). All names are placeholders. None has a level yet.</summary>
     public static IReadOnlyList<CaseEntry> Campaign { get; } =
     [
         Case(1, "Barracks", "Night, snow") with { Level = Barracks.Bay },
-        Case(2, "Night Train", "A sleeper train"),
+        Case(2, "Train", "A sleeper train, by night"),
         Case(3, "Vienna", "Dusk, a canal quay"),
-        Case(4, "Safe House", "An apartment block at dawn"),
+        Case(4, "Safehouse", "An apartment block at dawn"),
         Case(5, "Embassy", "A black-tie party"),
-        Case(6, "The Archive", "Your own headquarters at night"),
+        Case(6, "Archive", "Your own headquarters at night"),
         Case(7, "Shipyard", "Rain, cranes and containers"),
         Case(8, "Jungle", "River gullies, then the gates"),
-        Case(9, "Black Site", "A prison with no name"),
+        Case(9, "Blacksite", "A prison with no name"),
         Case(10, "Observatory", "A mountain top in a blizzard"),
-        Case(11, "The Lair", "Lava tubes and a monorail"),
+        Case(11, "Lair", "Lava tubes and a monorail"),
         Case(12, "Countdown", "The control room and the silo"),
     ];
 

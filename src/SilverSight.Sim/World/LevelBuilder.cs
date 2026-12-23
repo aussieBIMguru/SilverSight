@@ -82,11 +82,30 @@ public sealed class LevelBuilder
     }
 
     /// <summary>
+    /// Adds a rectangular room turned about its middle and returns its id: the inside of a cabin set at an
+    /// angle. Positive yaw turns left, as a figure's facing does.
+    /// </summary>
+    public string Turned(
+        string id, Vector2 centre, float width, float depth, float yawDegrees, float floorY, float ceilingY, RoomLook look,
+        Func<RoomDef, RoomDef>? change = null)
+    {
+        Vector2[] outline = new Vector2[4];
+        Yard.CornersOf(centre, width, depth, yawDegrees, outline);
+        RoomDef room = new() { Id = id, Outline = outline, FloorY = floorY, CeilingY = ceilingY, FloorAnchor = centre, Look = look };
+        return Room(change is null ? room : change(room));
+    }
+
+    /// <summary>
     /// Opens a portal wherever two rooms share a stretch of edge: fully open, from the higher floor to the
     /// lower ceiling. Use it for open joins, steps and ledges. Returns how many portals it made.
     /// </summary>
     /// <param name="fence">True to run a fence across every opening made: seen and shot through, never walked through.</param>
-    public int Link(string roomA, string roomB, DoorDef? door = null, bool fence = false)
+    /// <param name="sloping">
+    /// True for two pieces of sloping ground that meet along the slope: the opening's sill is the low end
+    /// of the shared edge, and the floors themselves are what you stand on all the way along it. Without
+    /// this the sill is level at the higher floor, which is right for a step and walls off a slope.
+    /// </param>
+    public int Link(string roomA, string roomB, DoorDef? door = null, bool fence = false, bool sloping = false)
     {
         if (!TryGeometry(roomA, out Room? a) || !TryGeometry(roomB, out Room? b))
         {
@@ -103,9 +122,9 @@ public sealed class LevelBuilder
                     continue;
                 }
 
-                float sill = MathF.Max(
-                    MathF.Max(a.FloorAt(from), a.FloorAt(to)),
-                    MathF.Max(b.FloorAt(from), b.FloorAt(to)));
+                float sill = sloping
+                    ? MathF.Max(MathF.Min(a.FloorAt(from), a.FloorAt(to)), MathF.Min(b.FloorAt(from), b.FloorAt(to)))
+                    : MathF.Max(MathF.Max(a.FloorAt(from), a.FloorAt(to)), MathF.Max(b.FloorAt(from), b.FloorAt(to)));
                 float head = MathF.Min(HeadOf(a.Def), HeadOf(b.Def));
                 _portals.Add(new PortalDef
                 {

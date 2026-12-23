@@ -319,9 +319,11 @@ public sealed partial class Level
             // An opening can't reach below the higher of its two floors or above the lower of its two
             // ceilings: a ray would pass under a floor or over a ceiling and never be stopped. The builder
             // always gets this right; a level written by hand or by the designer may not.
+            // A floor that slopes along the opening is measured at its low end: two slopes that meet edge
+            // to edge share a sill that follows them down.
             float highestFloor = MathF.Max(
-                MathF.Max(_rooms[roomA].FloorAt(def.A), _rooms[roomA].FloorAt(def.B)),
-                MathF.Max(_rooms[roomB].FloorAt(def.A), _rooms[roomB].FloorAt(def.B)));
+                MathF.Min(_rooms[roomA].FloorAt(def.A), _rooms[roomA].FloorAt(def.B)),
+                MathF.Min(_rooms[roomB].FloorAt(def.A), _rooms[roomB].FloorAt(def.B)));
             float lowestTop = MathF.Min(_rooms[roomA].Top, _rooms[roomB].Top);
             if (def.SillY < highestFloor - OnEdgeTolerance || def.HeadY > lowestTop + OnEdgeTolerance)
             {

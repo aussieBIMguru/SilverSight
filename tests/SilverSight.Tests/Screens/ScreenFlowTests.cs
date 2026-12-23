@@ -77,7 +77,7 @@ public sealed class ScreenFlowTests : IDisposable
     {
         FlowView view = flow.View();
         string line = view.Lines[view.Selected];
-        return line.StartsWith("-- HALCYON", StringComparison.Ordinal) ? Cases.Rig
+        return line.StartsWith("-- PLATFORM", StringComparison.Ordinal) ? Cases.Rig
             : line.StartsWith("--", StringComparison.Ordinal) ? Cases.OldRig
             : Cases.Campaign.FirstOrDefault(entry => line.StartsWith($"{entry.Number:00} ", StringComparison.Ordinal));
     }
@@ -244,14 +244,14 @@ public sealed class ScreenFlowTests : IDisposable
         ScreenFlow flow = AtTheCases(clearance: 0);
         flow.Press(FlowKey.Confirm);
         Assert.Equal(FlowScreen.Dossier, flow.Screen);
-        Assert.Equal("HALCYON PLATFORM: ORDERS", flow.View().Title);
+        Assert.Equal("PLATFORM: ORDERS", flow.View().Title);
         Assert.StartsWith("HALCYON PLATFORM WENT QUIET", flow.View().Lines[0], StringComparison.Ordinal);
 
         flow.Press(FlowKey.Confirm);
-        Assert.Equal("HALCYON PLATFORM: SITE AND KIT", flow.View().Title);
+        Assert.Equal("PLATFORM: SITE AND KIT", flow.View().Title);
         flow.Press(FlowKey.Confirm);
         FlowView objectives = flow.View();
-        Assert.Equal("HALCYON PLATFORM: OBJECTIVES", objectives.Title);
+        Assert.Equal("PLATFORM: OBJECTIVES", objectives.Title);
 
         // At Agent's clearance, three objectives are above it: listed, and blacked out.
         Assert.Contains("- COPY THE SHIPPING FILES", objectives.Lines);
@@ -310,15 +310,15 @@ public sealed class ScreenFlowTests : IDisposable
         flow.Press(FlowKey.Other);
         Assert.Equal(FlowScreen.Cases, flow.Screen);
         FlowView desk = flow.View();
-        Assert.Equal("-- HALCYON PLATFORM      CLOSED 2:05", desk.Lines[desk.Selected]);
+        Assert.Equal("-- PLATFORM              CLOSED 2:05", desk.Lines[desk.Selected]);
         Assert.Equal("CLOSED.", desk.Note);
 
         // Closed at Secret Agent counts at Agent, with no time of its own there, and not at Covert Agent.
         Press(flow, FlowKey.Back, FlowKey.Left, FlowKey.Confirm);
         desk = flow.View();
-        Assert.EndsWith("CLOSED", desk.Lines.Single(line => line.StartsWith("-- HALCYON", StringComparison.Ordinal)), StringComparison.Ordinal);
+        Assert.EndsWith("CLOSED", desk.Lines.Single(line => line.StartsWith("-- PLATFORM", StringComparison.Ordinal)), StringComparison.Ordinal);
         Press(flow, FlowKey.Back, FlowKey.Right, FlowKey.Right, FlowKey.Confirm);
-        Assert.EndsWith("OPEN", flow.View().Lines.Single(line => line.StartsWith("-- HALCYON", StringComparison.Ordinal)), StringComparison.Ordinal);
+        Assert.EndsWith("OPEN", flow.View().Lines.Single(line => line.StartsWith("-- PLATFORM", StringComparison.Ordinal)), StringComparison.Ordinal);
 
         // The card in the drawer has the field time.
         Press(flow, FlowKey.Back, FlowKey.Back);
@@ -390,7 +390,7 @@ public sealed class ScreenFlowTests : IDisposable
 
         Assert.Equal(FlowScreen.Cases, flow.Screen);
         FlowView desk = flow.View();
-        Assert.Equal("-- HALCYON PLATFORM      WITHDRAWN", desk.Lines[desk.Selected]);
+        Assert.Equal("-- PLATFORM              WITHDRAWN", desk.Lines[desk.Selected]);
         Assert.StartsWith("WITHDRAWN.", desk.Note, StringComparison.Ordinal);
         Assert.Equal(CaseLadder.Never, flow.File.BestOf(Cases.RigId));
 

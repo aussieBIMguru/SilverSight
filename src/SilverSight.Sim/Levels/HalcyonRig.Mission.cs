@@ -31,7 +31,7 @@ public static partial class HalcyonRig
         b.Person(Crew[1], "mess", new Vector3(5.3f, 0f, 2.3f), 90f, "crew_woman", FigureRole.Hostage);
         b.Person("crew.doctor", "control", new Vector3(13.2f, 0f, -6.5f), 90f, "coat_woman", FigureRole.Civilian);
 
-        b.Mission = new MissionDef("Halcyon Platform")
+        b.Mission = new MissionDef("Test Rig")
         {
             Briefing =
             [

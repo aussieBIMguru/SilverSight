@@ -53,7 +53,18 @@ public static partial class Barracks
         // The gate: two who stand there and talk, and the officer in the gatehouse.
         Sentry("sentry.gate.a", 127.6f, 75.4f, -90f, Soldier(Post("post.gate.a", 127.6f, 75.4f, -90f)) with { ChatsWith = "sentry.gate.b" });
         Sentry("sentry.gate.b", 127.6f, 78.8f, -90f, Soldier(Post("post.gate.b", 127.6f, 78.8f, -90f), Post("post.gate.walk", 118f, 78f, 90f)) with { ChatsWith = "sentry.gate.a" });
-        b.Guard("officer.gate", "gatehouse", new Vector3(122.6f, 0f, 85.6f), 180f, Officer(Post("post.gatehouse", 122.6f, 85.6f, 180f, "gatehouse"), Post("post.gatehouse.door", 124f, 83.4f, 0f, "gatehouse")), "officer_coat");
+        // A post inside a cabin set at an angle, by where it is in the cabin's own frame.
+        string In(string cabin, string id, float x, float z, float facing)
+        {
+            Vector3 at = s.Cabins[cabin].Point(x, z);
+            b.Pad(id, s.Cabins[cabin].Room, at, s.Cabins[cabin].Facing(facing));
+            return id;
+        }
+
+        void Inside(string cabin, string id, float x, float z, float facing, GuardDef guard, string outfit, float y = 0f) =>
+            b.Guard(id, s.Cabins[cabin].Room, s.Cabins[cabin].Point(x, z, y), s.Cabins[cabin].Facing(facing), guard, outfit);
+
+        Inside("gatehouse", "officer.gate", -1.4f, 0.8f, 180f, Officer(In("gatehouse", "post.gatehouse", -1.4f, 0.8f, 180f), In("gatehouse", "post.gatehouse.door", 0f, -1.8f, 0f)), "officer_coat");
 
         // The headquarters' front door, and the path between it and the generator.
         Sentry("sentry.hq.door", 93.8f, 61f, 90f, Soldier(Post("post.hq.door", 93.8f, 61f, 90f)));
@@ -64,7 +75,7 @@ public static partial class Barracks
         b.Guard("soldier.motor.b", "motor", new Vector3(48.4f, 0f, 76.6f), 90f, Soldier(Post("post.motor.b", 48.4f, 76.6f, 90f, "motor"), Post("post.motor.bench", 48.8f, 82f, 180f, "motor")) with { ChatsWith = "soldier.motor.a" }, "soldier");
 
         // The wash house: one man at the trough, his back to the door and to the uniform.
-        b.Guard("soldier.wash", "wash", new Vector3(62.6f, 0f, 83.6f), 180f, Soldier(Post("post.wash", 62.6f, 83.6f, 180f, "wash")), "soldier");
+        Inside("wash", "soldier.wash", -1.4f, 2f, 180f, Soldier(In("wash", "post.wash", -1.4f, 2f, 180f)), "soldier");
 
         // The mess: two at a table, one who walks to the stove and back, and the cook.
         b.Guard("soldier.mess.a", "mess", new Vector3(82f, 0f, 25f), 0f, Soldier(Post("post.mess.a", 82f, 25f, 0f, "mess")) with { ChatsWith = "soldier.mess.b" }, "soldier");
@@ -72,7 +83,7 @@ public static partial class Barracks
         b.Person("cook", "mess", new Vector3(93.6f, 0f, 31.4f), -90f, "coat_man", FigureRole.Civilian);
 
         // The radio hut: the clerk, who is no soldier.
-        b.Person("clerk", "radio", new Vector3(110.4f, 0f, 24f), 0f, "clerk", FigureRole.Civilian);
+        b.Person("clerk", s.Cabins["radio"].Room, s.Cabins["radio"].Point(-1f, -2.2f), s.Cabins["radio"].Facing(0f), "clerk", FigureRole.Civilian);
 
         // The headquarters. The duty officer has the only card for the office door; one man walks the
         // hall and the corridor, one the corridor upstairs; and the commandant is asleep.
@@ -82,14 +93,14 @@ public static partial class Barracks
         b.Guard("commandant", "hq.bedroom", new Vector3(97.4f, UpperY + 0.5f, 54.9f), -90f, new GuardDef(GuardKind.Officer, Asleep: true), "commandant");
 
         // The third hut: two asleep in their bunks.
-        b.Guard("sleeper.1", "hut.3", new Vector3(57.6f, 0.5f, 22.75f), -90f, new GuardDef(Asleep: true), "soldier");
-        b.Guard("sleeper.2", "hut.3", new Vector3(64.4f, 0.5f, 22.75f), -90f, new GuardDef(Asleep: true), "soldier");
+        Inside("hut.3", "sleeper.1", -4.5f, -3.25f, -90f, new GuardDef(Asleep: true), "soldier", 0.5f);
+        Inside("hut.3", "sleeper.2", 2.3f, -3.25f, -90f, new GuardDef(Asleep: true), "soldier", 0.5f);
 
         // What an alarm brings: three out of each of the other two huts.
         for (int i = 0; i < 3; i++)
         {
-            b.Guard($"reserve.one.{i + 1}", "hut.1", new Vector3(39f + i * 2.4f, 0f, 54f), -90f, new GuardDef(i == 1 ? GuardKind.Officer : GuardKind.Soldier, Wave: 1, Hidden: true), i == 1 ? "officer_coat" : "sentry");
-            b.Guard($"reserve.two.{i + 1}", "hut.2", new Vector3(39f + i * 2.4f, 0f, 38f), -90f, new GuardDef(Wave: 2, Hidden: true), "sentry");
+            Inside("hut.1", $"reserve.one.{i + 1}", -3f + i * 2.4f, 0f, -90f, new GuardDef(i == 1 ? GuardKind.Officer : GuardKind.Soldier, Wave: 1, Hidden: true), i == 1 ? "officer_coat" : "sentry");
+            Inside("hut.2", $"reserve.two.{i + 1}", -3f + i * 2.4f, 0f, -90f, new GuardDef(Wave: 2, Hidden: true), "sentry");
         }
     }
 

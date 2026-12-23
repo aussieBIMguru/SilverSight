@@ -38,7 +38,7 @@ public sealed class RigMissionTests(ITestOutputHelper output)
     {
         GameSim sim = Sim(difficulty);
 
-        Assert.Equal("Halcyon Platform", sim.Mission.Def!.Title);
+        Assert.Equal("Test Rig", sim.Mission.Def!.Title);
         Assert.Empty(sim.Mission.Problems);
         Assert.Equal(objectives, sim.Mission.Objectives.Count);
         Assert.Equal(3, sim.Mission.ExitRooms.Count);

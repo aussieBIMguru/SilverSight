@@ -97,7 +97,7 @@ public static partial class PlatformRig
             b.Guard($"reserve.under.{i + 1}", "under.store", new Vector3(5f + i * 1.3f, LowerY, 7.6f), 180f, new GuardDef(Wave: 2, Hidden: true));
         }
 
-        b.Mission = new MissionDef("Halcyon Platform")
+        b.Mission = new MissionDef("Platform")
         {
             Place = "North Sea, off the shipping lanes",
             When = "0410 hours. Wind force six",

@@ -94,7 +94,7 @@ public sealed class BarracksTests(ITestOutputHelper output)
         Level level = Build(out _);
         LevelDef def = level.Def;
 
-        Assert.Equal("wash", def.Items.Single(item => item.Kind == ItemKind.Uniform).Room);
+        Assert.Equal("soldier.wash", def.Items.Single(item => item.Kind == ItemKind.Uniform).CarriedBy);
         DeviceDef safe = def.Devices.Single(device => device.Kind == DeviceKind.Safe);
         Assert.Equal("hq.office", safe.Room);
         Assert.True(safe.Position.Y > Barracks.UpperY);
@@ -132,7 +132,7 @@ public sealed class BarracksTests(ITestOutputHelper output)
         }
 
         // Down from the trees, past the dead drop, through the cut, round the motor pool to the wash house.
-        Walk((38f, 100f), (38f, 97f), (38f, 90f), (56f, 88.6f), (57.4f, 76.2f), (64f, 76.2f), (64f, 79.6f));
+        Walk((38f, 100f), (38f, 97f), (38f, 90f), (56f, 88.6f), (56.5f, 76.3f), (62.29f, 76.3f), (63.32f, 79.12f));
 
         // The man at the trough has the uniform on him: it is nowhere until he is down, and then beside him.
         int washing = Enumerable.Range(0, sim.Guards.All.Count).Single(i => sim.Guards.All[i].Id == "soldier.wash");
@@ -159,7 +159,7 @@ public sealed class BarracksTests(ITestOutputHelper output)
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("uniform"));
 
         // Out again, along the lit road to the headquarters' front door, through the hall, and up the stair.
-        Walk((64f, 76.2f), (92f, 76f), (93.6f, 63f), (100f, 63f), (106.1f, 63f), (106.1f, 55.5f), (109.8f, 55.5f), (109.8f, 63.2f), (106.1f, 63.2f));
+        Walk((63.32f, 79.12f), (62.29f, 76.3f), (62.3f, 74f), (92f, 74f), (93.6f, 63f), (100f, 63f), (106.1f, 63f), (106.1f, 55.5f), (109.8f, 55.5f), (109.8f, 63.2f), (106.1f, 63.2f));
         Assert.Equal("hq.upper", bot.Room);
         Assert.Equal(Barracks.UpperY, sim.Player.Position.Y, 1);
         Assert.True(sim.Guards.IsRestricted(sim.Player.Room));
