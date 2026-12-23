@@ -6850,6 +6850,7 @@
         "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "Trip": false,
         "Needed": false
       },
       {
@@ -6873,6 +6874,7 @@
         "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "Trip": false,
         "Needed": false
       },
       {
@@ -6896,6 +6898,7 @@
         "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "Trip": false,
         "Needed": false
       },
       {
@@ -6922,6 +6925,7 @@
         "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "Trip": false,
         "Needed": false
       },
       {
@@ -6945,6 +6949,7 @@
         "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "Trip": false,
         "Needed": false
       },
       {
@@ -6968,6 +6973,7 @@
         "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "Trip": false,
         "Needed": false
       },
       {
@@ -7001,6 +7007,7 @@
         "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "Trip": false,
         "Needed": true
       },
       {
@@ -7024,6 +7031,7 @@
         "AlarmWire": null,
         "Plant": "Charge",
         "FuseSeconds": 6,
+        "Trip": false,
         "Needed": false
       },
       {
@@ -7090,6 +7098,7 @@
         "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "Trip": false,
         "Needed": false
       },
       {
@@ -7113,6 +7122,7 @@
         "AlarmWire": null,
         "Plant": "Copier",
         "FuseSeconds": 6,
+        "Trip": false,
         "Needed": false
       },
       {
@@ -7136,6 +7146,7 @@
         "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "Trip": false,
         "Needed": false
       },
       {
@@ -7159,6 +7170,7 @@
         "AlarmWire": null,
         "Plant": "Tracker",
         "FuseSeconds": 6,
+        "Trip": false,
         "Needed": false
       },
       {
@@ -7186,6 +7198,7 @@
         "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "Trip": false,
         "Needed": false
       }
     ],
@@ -7499,6 +7512,7 @@
       "StartHolstered": false,
       "Ambush": null
     },
-    "Passing": null
+    "Passing": null,
+    "Siege": null
   }
 }

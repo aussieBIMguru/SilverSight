@@ -21,6 +21,8 @@ public sealed class LevelState
             DoorLocked[i] = level.Portals[level.Doors[i]].Def.Door!.Locked;
         }
 
+        DoorBarred = new bool[level.Doors.Count];
+        BarForced = new float[level.Doors.Count];
         PropGone = new bool[level.Props.Count];
         PropHits = new int[level.Props.Count];
         RoomGone = new bool[level.Rooms.Count];
@@ -30,6 +32,12 @@ public sealed class LevelState
 
     /// <summary>Whether each door is locked: Use does nothing to a locked door.</summary>
     public bool[] DoorLocked { get; }
+
+    /// <summary>Whether each door has a bar dropped across it: nobody opens it, though it can be forced.</summary>
+    public bool[] DoorBarred { get; }
+
+    /// <summary>How many seconds each barred door has been forced for: at the bar's limit it breaks.</summary>
+    public float[] BarForced { get; }
 
     /// <summary>Whether each prop has been destroyed: a broken pane of glass is gone for rays, bodies and the eye.</summary>
     public bool[] PropGone { get; }

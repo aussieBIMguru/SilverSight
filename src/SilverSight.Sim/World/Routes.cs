@@ -8,8 +8,8 @@ namespace SilverSight.Sim.World;
 /// </summary>
 public sealed class RoutePath
 {
-    /// <summary>Most points a path can hold.</summary>
-    public const int MaxPoints = 96;
+    /// <summary>Most points a path can hold: enough for five flights of sixteen steps and the rooms between (SAFEHOUSE).</summary>
+    public const int MaxPoints = 192;
 
     private readonly Vector3[] _points = new Vector3[MaxPoints];
     private readonly int[] _portals = new int[MaxPoints];

@@ -151,7 +151,8 @@ public sealed partial class Guards
                 continue;
             }
 
-            if (_doors.Phase(door) is DoorPhase.Closed or DoorPhase.Closing)
+            // A barred door does not open for him: he stands at it, and his weight on it is what breaks the bar.
+            if (!_state.DoorBarred[door] && _doors.Phase(door) is DoorPhase.Closed or DoorPhase.Closing)
             {
                 _doors.Use(door, events);
             }

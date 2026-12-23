@@ -620,6 +620,7 @@
         "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "Trip": false,
         "Needed": false
       },
       {
@@ -643,6 +644,7 @@
         "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "Trip": false,
         "Needed": false
       },
       {
@@ -668,6 +670,7 @@
         "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "Trip": false,
         "Needed": false
       }
     ],
@@ -684,6 +687,7 @@
     ],
     "Lasers": [],
     "Mission": null,
-    "Passing": null
+    "Passing": null,
+    "Siege": null
   }
 }
