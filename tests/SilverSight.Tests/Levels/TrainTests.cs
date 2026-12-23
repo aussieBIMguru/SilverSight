@@ -132,7 +132,7 @@ public sealed class TrainTests(ITestOutputHelper output)
         }
 
         // Out of the berth, east along the corridor, across the gangways and down the aisles to the release.
-        float berth = s2 + 0.3f + 2 * 4.9f + 2.3f;
+        float berth = s2 + Train.BerthMiddle(2);
         Walk((berth, 0.2f), (berth, z), (s2End - 1f, z));
         for (int car = Train.SleeperThree; car <= Train.DayTwo; car++)
         {
@@ -144,7 +144,7 @@ public sealed class TrainTests(ITestOutputHelper output)
             }
             else
             {
-                Walk((x0 - 0.6f, z), (x0 + 0.9f, z), (x0 + 1f, 0f), (x1 - 1.4f, 0f), (x1 - 1.2f, z));
+                Walk((x0 - 0.6f, z), (x0 + 0.9f, z), (x0 + 1f, 0f), (x1 - 0.9f, 0f), (x1 - 0.9f, z));
             }
         }
 
@@ -188,7 +188,7 @@ public sealed class TrainTests(ITestOutputHelper output)
         GameSim sim = Quiet(level);
         (float s2, _) = Train.Span(Train.SleeperTwo);
         SilverSight.Tests.Support.WalkerBot bot = new(sim);
-        float berth = s2 + 0.3f + 2 * 4.9f + 2.3f;
+        float berth = s2 + Train.BerthMiddle(2);
         Assert.True(bot.WalkTo(berth, 0.2f, seconds: 10f));
         Assert.True(bot.WalkTo(berth, Train.DoorZ, seconds: 10f));
         int corridor = level.RoomIndex(Train.Inside(Train.SleeperTwo));

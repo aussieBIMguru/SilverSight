@@ -26,11 +26,12 @@ Change the number, the name and the model to match the table. If a limit stops i
 | **[R13](rounds/R13_BARRACKS.md)** | Mission 1: BARRACKS (M8). Option A, built after eight staged questions | Fable | Built 23 Dec 2026; **waiting for Gavin to play it** |
 | **[R14](rounds/R14_FRONT_END.md)** | Front end: credits, the spy, title, files, clearance, cases, dossier, death, report (the screens of M9) | Fable | **Building**, started 23 Dec on Gavin's word (D-124); P0 first, then stop to show him a page |
 | [R15](rounds/R15_PLATFORM.md) | Halcyon Platform rebuilt to Gavin's map: a real level outside the twelve | | Built 23 Dec 2026; play-test |
-| R16 on | The other eleven missions, about one a round (M10 to M12), then the finish (M13). Option maps for Night Train and Vienna are in `proposals/` for Gavin to pick from | | |
+| **[R16](rounds/R16_TRAIN.md)** | Mission 2: TRAIN (M10). Option A, fourteen carriages, built after eight staged questions | Fable | Built 24 Dec 2026; **waiting for Gavin to play it** |
+| R17 on | The other ten missions, about one a round (M10 to M12), then the finish (M13). Option maps for Vienna are in `proposals/NEXT_LEVELS_OPTIONS.md` for Gavin to pick from | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
 
-R16 on aren't written yet, on purpose. Every level has a one-word code name (D-134). Before starting any round, check `ai/` for files another session has added (`workflows/ROUND_START.md`, step 0).
+R17 on aren't written yet, on purpose. Every level has a one-word code name (D-134). Before starting any round, check `ai/` for files another session has added (`workflows/ROUND_START.md`, step 0).
 
 ## Rules for every round
 

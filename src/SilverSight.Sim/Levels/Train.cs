@@ -33,7 +33,33 @@ public static partial class Train
     public const int Carriages = 14;
 
     /// <inheritdoc cref="Carriages"/>
-    public const float CarLength = 20f, Gangway = 1.2f, Pitch = CarLength + Gangway;
+    public const float CarLength = 20f, Gangway = 1.25f, Pitch = CarLength + Gangway;
+
+    /// <summary>
+    /// The width of one wall panel. Everything inside a carriage is set out on it, so that it lines up
+    /// (Gavin, 24 Dec 2026: "aligned panels to windows, seating etc. should all line up neatly"): a
+    /// carriage and its gangway are 25 panels, a window is two, a bay of seats is four from the next, a
+    /// berth and its wall are five, and the wall's own pattern repeats every three.
+    /// </summary>
+    public const float Panel = 0.85f;
+
+    /// <summary>How far along a sleeper its first berth starts, how long a berth is, and from one berth to the next.</summary>
+    public const float FirstBerth = 1.425f, BerthLength = 3.95f, BerthPitch = Panel * 5f;
+
+    /// <summary>How far along its sleeper a berth starts (0 is the westmost), and where its middle is.</summary>
+    public static float BerthStart(int berth) => FirstBerth + berth * BerthPitch;
+
+    /// <inheritdoc cref="BerthStart"/>
+    public static float BerthMiddle(int berth) => BerthStart(berth) + BerthLength / 2f;
+
+    /// <summary>How many bays of seats a carriage has each side; none for a carriage without seats.</summary>
+    public static int Bays(int car) => car is Dining ? 4 : car is Saloon ? 3 : car is DayOne or DayTwo or Troop ? 5 : 0;
+
+    /// <summary>
+    /// How far along its carriage the middle of a bay is: the middle of its window, with a seat either
+    /// side of it. Always a whole number of panels.
+    /// </summary>
+    public static float BayMiddle(int car, int bay) => car is Dining ? Panel * 8f + bay * Panel * 4f : car is Saloon ? Panel * 4f + bay * Panel * 5f : Panel * 4f + bay * Panel * 4f;
 
     /// <summary>The height of a roof, and of the footboards, above and below the carriage floors.</summary>
     public const float RoofY = 2.9f, FootboardY = -0.3f;
@@ -58,9 +84,9 @@ public static partial class Train
     /// <summary>The outside of a carriage's side wall, where its doors are across the train, and where a sleeper's corridor and berths meet.</summary>
     public const float Out = In + 0.3f, DoorZ = -1.35f, CorridorZ = -0.8f, BerthZ = -0.5f;
 
-    private const float EndWall = 0.3f, Ceiling = 2.6f;
+    private const float EndWall = 0.3f, Ceiling = Panel * 3f;
 
-    private static readonly RoomLook Panelled = new("timber_wall", "floor_tiles", "ceiling_panels");
+    private static readonly RoomLook Panelled = new("carriage_panel", "floor_tiles", "ceiling_panels");
     private static readonly RoomLook Plain = new("metal_panel", "concrete_floor", "ceiling_panels");
     private static readonly RoomLook Outside = new("metal_panel", "deck_plate", "hull_plate");
     private static readonly RoomLook Frame = new("door_frame", "deck_plate", "door_frame");
@@ -140,11 +166,11 @@ public static partial class Train
 
     private static RoomDef Lit(RoomDef room) => room with
     {
-        Ambient = new Vector3(0.08f, 0.07f, 0.07f), Hum = 0.45f, RailTexture = "window_pane", RailHeight = WindowHead - WindowSill,
+        Ambient = new Vector3(0.08f, 0.07f, 0.07f), Hum = 0.45f, RailTexture = "window_pane", RailHeight = WindowHead - WindowSill, TextureMetres = Panel * 3f,
     };
 
     /// <summary>The height of a window's sill and of its head above the carriage floor, and how wide one is.</summary>
-    public const float WindowSill = 1f, WindowHead = 1.9f, WindowWidth = 1.5f;
+    public const float WindowSill = 1f, WindowHead = 1.9f, WindowWidth = Panel * 2f;
 
     /// <summary>
     /// A window in a carriage's side: an opening with a pane across it, onto a sliver of open air, so the
@@ -196,11 +222,11 @@ public static partial class Train
                     b.Box(Inside(car), x0 + EndWall, -In, x1 - EndWall, CorridorZ, 0f, Ceiling, Panelled, Lit);
                     for (int i = 0; i < 4; i++)
                     {
-                        float from = x0 + EndWall + i * 4.9f;
-                        string berth = b.Box(Compartment(car, i), from, BerthZ, from + 4.6f, In, 0f, Ceiling, Panelled, room => Lit(room) with { Ambient = new Vector3(0.05f, 0.045f, 0.045f) });
-                        b.Doorway(Inside(car), berth, new Vector2(from + 2.3f, (CorridorZ + BerthZ) / 2f), 0.9f, 2f, Frame, BerthDoor);
-                        Window(b, berth, $"car.{car}.win.s{i + 1}", from + 2.3f, south: true);
-                        Window(b, Inside(car), $"car.{car}.win.n{i + 1}", from + 2.3f, south: false);
+                        float from = x0 + BerthStart(i), middle = x0 + BerthMiddle(i);
+                        string berth = b.Box(Compartment(car, i), from, BerthZ, from + BerthLength, In, 0f, Ceiling, Panelled, room => Lit(room) with { Ambient = new Vector3(0.05f, 0.045f, 0.045f) });
+                        b.Doorway(Inside(car), berth, new Vector2(middle, (CorridorZ + BerthZ) / 2f), 0.9f, 2f, Frame, BerthDoor);
+                        Window(b, berth, $"car.{car}.win.s{i + 1}", middle, south: true);
+                        Window(b, Inside(car), $"car.{car}.win.n{i + 1}", middle, south: false);
                     }
                 }
                 else
@@ -208,11 +234,9 @@ public static partial class Train
                     b.Box(Inside(car), x0 + EndWall, -In, x1 - EndWall, In, 0f, Ceiling, car is Mail or Baggage or Troop or Van ? Plain : Panelled, Lit);
 
                     // A window beside every bay of seats, both sides. The vans have none.
-                    int bays = car is Dining ? 4 : car is Saloon ? 3 : car is DayOne or DayTwo or Troop ? 5 : 0;
-                    float first = car is Dining ? 5.6f : car is Saloon ? 2.6f : 1.6f, pitch = car is Saloon ? 4f : 3.4f;
-                    for (int i = 0; i < bays; i++)
+                    for (int i = 0; i < Bays(car); i++)
                     {
-                        float middle = x0 + first + i * pitch + 1.1f;
+                        float middle = x0 + BayMiddle(car, i);
                         Window(b, Inside(car), $"car.{car}.win.n{i + 1}", middle, south: false);
                         Window(b, Inside(car), $"car.{car}.win.s{i + 1}", middle, south: true);
                     }

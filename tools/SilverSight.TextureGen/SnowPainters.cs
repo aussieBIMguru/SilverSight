@@ -176,6 +176,51 @@ internal static class SnowPainters
 
         return canvas.Quantise([frame, edge, glint]);
     }
+    /// <summary>
+    /// The inside of a railway carriage, floor to ceiling in one repeat, three panels across: a polished
+    /// wooden dado to the height of a window sill with a rail on top of it, plain cream panels above to
+    /// the height of a window's head, a narrow frieze and a cornice. Joints are thin and regular. A level
+    /// that sets its windows and seats out on the panel's width has them all line up.
+    /// </summary>
+    public static Canvas CarriagePanel()
+    {
+        Rgba wood = C(0x5C3626), rail = C(0x3A2018), cream = C(0xC4B898), frieze = C(0xA89C80), joint = C(0x8E8468), shine = C(0x7A4A34);
+        int[] joints = [0, 21, 43];
+        return new Canvas(S, S).Paint((x, y) =>
+        {
+            // Row 0 is the ceiling, the last row the floor: 64 rows for three panels' height.
+            int up = S - 1 - y;
+            bool onJoint = Array.IndexOf(joints, x) >= 0, besideJoint = Array.IndexOf(joints, x - 1) >= 0;
+            if (up < 2)
+            {
+                return rail;
+            }
+
+            if (up < 24)
+            {
+                // The dado: one board to a panel, a fine grain down it, and a moulded edge.
+                Rgba board = Worn(wood, x / 3 * 3, up / 12, S, 8, 81, 0.06f);
+                return onJoint ? rail : besideJoint ? shine : up is 3 or 22 ? shine : board;
+            }
+
+            if (up < 26)
+            {
+                return up == 25 ? shine : rail;
+            }
+
+            if (up < 48)
+            {
+                return onJoint ? joint : cream.Scaled(1f - (x % 21 == 20 ? 0.05f : 0f));
+            }
+
+            if (up < 49)
+            {
+                return rail;
+            }
+
+            return up > 61 ? rail : onJoint ? joint : frieze;
+        }).Quantise(Join(Ramp(wood, 4, 0.85f, 1.15f), [rail, cream, cream.Scaled(0.95f), frieze, joint, shine]));
+    }
     /// <summary>A painted board for a wash house: a white ground, a tap, a drop falling from it and water below.</summary>
     public static Canvas SignWash()
     {

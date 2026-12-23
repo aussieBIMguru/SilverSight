@@ -34,8 +34,11 @@ public static partial class Train
     /// A bay: two double seats facing each other across knee room, against one side. Returns where the
     /// west one (facing east) and the east one (facing west) are along the carriage.
     /// </summary>
-    private static (float FacingEast, float FacingWest) SeatBay(LevelBuilder b, int car, string id, float along, bool south) =>
-        (Seat(b, car, id + ".w", along, south, facingEast: true), Seat(b, car, id + ".e", along + 1.7f, south, facingEast: false));
+    private static (float FacingEast, float FacingWest) SeatBay(LevelBuilder b, int car, string id, float middle, bool south) =>
+        (Seat(b, car, id + ".w", middle - SeatFromMiddle - 0.5f, south, facingEast: true), Seat(b, car, id + ".e", middle + SeatFromMiddle, south, facingEast: false));
+
+    /// <summary>How far from the middle of its bay a seat's front edge is: one panel, so the seats stand either side of the window.</summary>
+    private const float SeatFromMiddle = Panel;
 
     private static void Furnish(LevelBuilder b)
     {
@@ -48,11 +51,11 @@ public static partial class Train
                 b.Lamp($"car.{car}.lamp.2", Inside(car), At(car, 15f, -1.35f, Ceiling - 0.12f), DimLamp, 6f);
                 for (int i = 0; i < 4; i++)
                 {
-                    float from = EndWall + i * 4.9f;
+                    float from = BerthStart(i);
                     string berth = Compartment(car, i);
-                    b.Lamp($"{berth}.lamp", berth, At(car, from + 2.3f, 0.7f, Ceiling - 0.12f), DimLamp, 3.6f);
+                    b.Lamp($"{berth}.lamp", berth, At(car, BerthMiddle(i), 0.7f, Ceiling - 0.12f), DimLamp, 3.6f);
                     b.Prop($"{berth}.bunk.w", berth, new Vector3(x0 + from + 0.1f, 0f, -0.3f), new Vector3(x0 + from + 0.9f, 0.45f, 1.8f), "cloth_grey", 1f);
-                    b.Prop($"{berth}.bunk.e", berth, new Vector3(x0 + from + 3.7f, 0f, -0.3f), new Vector3(x0 + from + 4.5f, 0.45f, 1.8f), "cloth_grey", 1f);
+                    b.Prop($"{berth}.bunk.e", berth, new Vector3(x0 + from + BerthLength - 0.9f, 0f, -0.3f), new Vector3(x0 + from + BerthLength - 0.1f, 0.45f, 1.8f), "cloth_grey", 1f);
                 }
 
                 // A wash basin at the east end of each sleeper's corridor: somewhere to fill a kettle.
@@ -100,24 +103,25 @@ public static partial class Train
             foreach (bool south in (bool[])[false, true])
             {
                 string id = $"{(south ? "s" : "n")}{i + 1}";
-                SeatBay(b, Dining, id, 5.6f + i * 3.4f, south);
+                float middle = BayMiddle(Dining, i);
+                SeatBay(b, Dining, id, middle, south);
                 float near = south ? 0.75f : -In + 0.1f, far = south ? In - 0.1f : -0.75f;
-                b.Prop($"dining.table.{id}", Inside(Dining), At(Dining, 6.25f + i * 3.4f, near), At(Dining, 7.15f + i * 3.4f, far, 0.75f), "crate_wood", 1.4f);
+                b.Prop($"dining.table.{id}", Inside(Dining), At(Dining, middle - 0.45f, near), At(Dining, middle + 0.45f, far, 0.75f), "crate_wood", 1.4f);
             }
         }
 
         b.Prop("dining.galley", Inside(Dining), At(Dining, 1.4f, 0.7f), At(Dining, 4.4f, In - 0.1f, 0.9f), "console", 1.2f);
         b.Device(new DeviceDef { Id = "dining.tap", Room = Inside(Dining), Position = At(Dining, 2.9f, In - 0.03f, 1.15f), Kind = DeviceKind.Tap });
         b.Item("train.steward_key", Inside(Dining), At(Dining, 4.8f, 0.2f), ItemKind.Key);
-        b.Item("train.list", Inside(Dining), At(Dining, 10.6f, 0f), ItemKind.Quest);
+        b.Item("train.list", Inside(Dining), At(Dining, BayMiddle(Dining, 1), 0f), ItemKind.Quest);
         b.Button("alarm.dining", Inside(Dining), At(Dining, 19.67f, 1.2f, 1.3f), ButtonAction.Alarm, "button_hurt");
         b.Device(new DeviceDef { Id = "mail.lock", Room = GangwayNorth(Mail), Position = new Vector3(Span(Mail).X1 + 0.03f, 1.2f, -0.5f), Kind = DeviceKind.KeyLock, Key = "train.steward_key", Door = new Vector2(Span(Mail).X1 - EndWall / 2f, DoorZ) });
 
         // The saloon: bays of armchairs, a bar at the east end with a tap behind it.
         for (int i = 0; i < 3; i++)
         {
-            SeatBay(b, Saloon, $"n{i + 1}", 2.6f + i * 4f, south: false);
-            SeatBay(b, Saloon, $"s{i + 1}", 2.6f + i * 4f, south: true);
+            SeatBay(b, Saloon, $"n{i + 1}", BayMiddle(Saloon, i), south: false);
+            SeatBay(b, Saloon, $"s{i + 1}", BayMiddle(Saloon, i), south: true);
         }
 
         b.Prop("saloon.bar", Inside(Saloon), At(Saloon, 15.4f, -In + 0.1f), At(Saloon, 18.4f, -1f, 1f), "crate_wood", 1.4f);
@@ -129,8 +133,8 @@ public static partial class Train
         {
             for (int i = 0; i < 5; i++)
             {
-                SeatBay(b, car, $"n{i + 1}", 1.6f + i * 3.4f, south: false);
-                SeatBay(b, car, $"s{i + 1}", 1.6f + i * 3.4f, south: true);
+                SeatBay(b, car, $"n{i + 1}", BayMiddle(car, i), south: false);
+                SeatBay(b, car, $"s{i + 1}", BayMiddle(car, i), south: true);
             }
         }
 
@@ -153,7 +157,7 @@ public static partial class Train
         });
 
         // Your berth, and under the pillow what all of this is about.
-        Vector3 berthMiddle = At(SleeperTwo, EndWall + 2 * 4.9f + 2.3f, 0.7f);
+        Vector3 berthMiddle = At(SleeperTwo, BerthMiddle(2), 0.7f);
         b.Pad(StartPad, Compartment(SleeperTwo, 2), berthMiddle, North);
         b.Pad(HalcyonRig.StartPad, Compartment(SleeperTwo, 2), berthMiddle, North);
         b.Item("train.dossier", Compartment(SleeperTwo, 2), berthMiddle, ItemKind.Quest);
@@ -175,9 +179,9 @@ public static partial class Train
         // The rear: the troop coach is theirs. Four stay in it; two work forward through the day coaches
         // and along the third sleeper's corridor, berth by berth. They keep to one side of the aisle.
         Man("troop.officer", Inside(Troop), Troop, 0.9f, 0.3f, West, Officer(Post("post.troop.w", Inside(Troop), Troop, 0.9f, 0.3f, West), Post("post.troop.e", Inside(Troop), Troop, 19f, 0.3f, East)));
-        Man("troop.1", Inside(Troop), Troop, 7.8f, -1.2f, East, Soldier(Post("post.troop.1", Inside(Troop), Troop, 7.8f, -1.2f, East)));
+        Man("troop.1", Inside(Troop), Troop, BayMiddle(Troop, 1), -1.2f, East, Soldier(Post("post.troop.1", Inside(Troop), Troop, BayMiddle(Troop, 1), -1.2f, East)));
         Man("troop.2", Inside(Troop), Troop, 10f, -0.3f, East, Soldier(Post("post.troop.2", Inside(Troop), Troop, 10f, -0.3f, East), Post("post.troop.2b", Inside(Troop), Troop, 16.5f, -0.3f, West)));
-        Man("troop.3", Inside(Troop), Troop, 14.6f, -1.2f, West, Soldier(Post("post.troop.3", Inside(Troop), Troop, 14.6f, -1.2f, West)));
+        Man("troop.3", Inside(Troop), Troop, BayMiddle(Troop, 3), -1.2f, West, Soldier(Post("post.troop.3", Inside(Troop), Troop, BayMiddle(Troop, 3), -1.2f, West)));
         Man("search.rear.1", Inside(DayTwo), DayTwo, 16f, 0.25f, West, Soldier(
             Post("post.day2.e", Inside(DayTwo), DayTwo, 16f, 0.25f, West), Post("post.day2.w", Inside(DayTwo), DayTwo, 3f, 0.25f, West), Post("post.day1.e", Inside(DayOne), DayOne, 16f, 0.25f, West)));
         Man("search.rear.2", Inside(DayOne), DayOne, 4f, -0.25f, West, Soldier(
@@ -191,8 +195,8 @@ public static partial class Train
         Man("search.front.1", Inside(SleeperOne), SleeperOne, 3f, -1.35f, East, Soldier(
             Post("post.s1.w", Inside(SleeperOne), SleeperOne, 3f, -1.35f, East), Post("post.s1.e", Inside(SleeperOne), SleeperOne, 17f, -1.35f, West)));
         Man("search.front.2", Inside(Saloon), Saloon, 10f, -0.25f, East, Soldier(Post("post.saloon.mid", Inside(Saloon), Saloon, 10f, -0.25f, East), Post("post.saloon.w", Inside(Saloon), Saloon, 1.2f, -0.25f, East)));
-        Man("dining.officer.1", Inside(Dining), Dining, 9.9f, -0.35f, East, Officer(Post("post.dining.1", Inside(Dining), Dining, 9.9f, -0.35f, East)) with { ChatsWith = "dining.officer.2" });
-        Man("dining.officer.2", Inside(Dining), Dining, 11.4f, -0.35f, West, Officer(Post("post.dining.2", Inside(Dining), Dining, 11.4f, -0.35f, West), Post("post.dining.door", Inside(Dining), Dining, 18.6f, -0.3f, East)) with { ChatsWith = "dining.officer.1" });
+        Man("dining.officer.1", Inside(Dining), Dining, BayMiddle(Dining, 1) - 0.8f, -0.35f, East, Officer(Post("post.dining.1", Inside(Dining), Dining, BayMiddle(Dining, 1) - 0.8f, -0.35f, East)) with { ChatsWith = "dining.officer.2" });
+        Man("dining.officer.2", Inside(Dining), Dining, BayMiddle(Dining, 1) + 0.8f, -0.35f, West, Officer(Post("post.dining.2", Inside(Dining), Dining, BayMiddle(Dining, 1) + 0.8f, -0.35f, West), Post("post.dining.door", Inside(Dining), Dining, 18.6f, -0.3f, East)) with { ChatsWith = "dining.officer.1" });
         Man("mail.1", Inside(Mail), Mail, 12f, -0.2f, East, Soldier(Post("post.mail.1", Inside(Mail), Mail, 12f, -0.2f, East), Post("post.mail.w", Inside(Mail), Mail, 6f, -0.4f, West)));
         Man("baggage.1", Inside(Baggage), Baggage, 13f, 0f, West, Soldier(Post("post.baggage.e", Inside(Baggage), Baggage, 13f, 0f, West), Post("post.baggage.w", Inside(Baggage), Baggage, 1.4f, 0f, East)));
         Man("flat.1", Inside(Flat), Flat, 11f, 1.6f, East, Soldier(Post("post.flat.e", Inside(Flat), Flat, 11f, 1.6f, East), Post("post.flat.w", Inside(Flat), Flat, 1.5f, 1.6f, East)));
@@ -208,22 +212,22 @@ public static partial class Train
         void Sits(string id, int car, float along, float z, bool facingEast, string outfit, string? room = null) =>
             b.Seated(id, room ?? Inside(car), At(car, along, z), facingEast ? East : West, outfit);
 
-        // The bays are laid out by Furnish with the same numbers: a seat's middle is 0.25 along from where it starts.
-        float FacingEast(float bay) => bay + 0.25f;
-        float FacingWest(float bay) => bay + 1.95f;
+        // The bays are laid out by Furnish from the same middles: a seat is half a metre deep, a panel out from the middle.
+        float FacingEast(float middle) => middle - SeatFromMiddle - 0.25f;
+        float FacingWest(float middle) => middle + SeatFromMiddle + 0.25f;
 
         b.Person("steward", Inside(Dining), At(Dining, 4.9f, 1.3f), East, "coat_man", FigureRole.Civilian);
         b.Seated("guard", Inside(Van), At(Van, 15.15f, 0.45f), South, "clerk");
         b.Person("driver", Cab, At(Engine, 15.2f, -1f), West, "crew", FigureRole.Civilian);
         b.Person("fireman", Cab, At(Engine, 16.4f, 1f), West, "crew", FigureRole.Civilian);
 
-        Sits("dining.a", Dining, FacingEast(5.6f), WindowSeat, true, "traveller");
-        Sits("dining.b", Dining, FacingWest(5.6f), WindowSeat, false, "traveller_woman");
-        Sits("saloon.a", Saloon, FacingEast(2.6f), WindowSeat, true, "traveller_woman");
-        Sits("saloon.b", Saloon, FacingWest(6.6f), -WindowSeat, false, "traveller");
+        Sits("dining.a", Dining, FacingEast(BayMiddle(Dining, 0)), WindowSeat, true, "traveller");
+        Sits("dining.b", Dining, FacingWest(BayMiddle(Dining, 0)), WindowSeat, false, "traveller_woman");
+        Sits("saloon.a", Saloon, FacingEast(BayMiddle(Saloon, 0)), WindowSeat, true, "traveller_woman");
+        Sits("saloon.b", Saloon, FacingWest(BayMiddle(Saloon, 1)), -WindowSeat, false, "traveller");
 
         // On their bunks in the sleepers, facing across the berth.
-        float Bunk(int berth, bool westBunk) => EndWall + berth * 4.9f + (westBunk ? 0.5f : 4.1f);
+        float Bunk(int berth, bool westBunk) => BerthStart(berth) + (westBunk ? 0.5f : BerthLength - 0.5f);
         Sits("sleeper1.a", SleeperOne, Bunk(0, true), 0.6f, true, "traveller", Compartment(SleeperOne, 0));
         Sits("sleeper1.b", SleeperOne, Bunk(2, false), 0.9f, false, "traveller_woman", Compartment(SleeperOne, 2));
         Sits("sleeper2.a", SleeperTwo, Bunk(1, true), 0.4f, true, "crew_woman", Compartment(SleeperTwo, 1));
@@ -242,7 +246,7 @@ public static partial class Train
         for (int i = 0; i < seated.Length; i++)
         {
             (int car, int bay, bool south, bool east, bool window, string outfit) = seated[i];
-            float start = 1.6f + bay * 3.4f, across = (window ? WindowSeat : AisleSeat) * (south ? 1f : -1f);
+            float start = BayMiddle(car, bay), across = (window ? WindowSeat : AisleSeat) * (south ? 1f : -1f);
             Sits($"car.{car}.passenger.{i + 1}", car, east ? FacingEast(start) : FacingWest(start), across, east, outfit);
         }
     }
