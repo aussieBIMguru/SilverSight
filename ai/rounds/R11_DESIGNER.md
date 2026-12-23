@@ -1,45 +1,55 @@
 # R11: Level designer
 
-*Outlined 22 Dec 2026 · Milestone M6 · Unattended · Status: Outlined*
+*Outlined 22 Dec 2026 · Started 23 Dec 2026 · Milestone M6 · Unattended · Status: Building*
 
-**This is an outline, written before the rounds ahead of it were built.** Start by checking it against the code, the handover and Gavin's latest feedback. Correct it, fill in the numbers, then build.
+Started straight after R10's build, **before Gavin has signed off the engine**, on his instruction (D-120). The outline was checked against the code on 23 Dec 2026; what changed is under "Settled questions".
 
 ## Goal
 
-Draw a small level from nothing, put guards and a locked door in it, and press F5 to play it. Then rebuild the rig in it.
+Draw a small level from nothing, put guards and a locked door in it, and press F5 to play it. Then rebuild parts of the rig in it.
 
 ## Settled questions
+
+Unattended, so each of Claude's is a default Gavin can overrule (D-121).
 
 | Question | Answer | By |
 |---|---|---|
 | What must it do? | BRIEF §13 | Gavin and Claude |
-| What is it built with? | Dear ImGui through `ImGui.NET`, inside the game's exe | Claude (BRIEF §3) |
+| What is it built with? | Dear ImGui through `ImGui.NET` (MIT), inside the game's exe. Our own MonoGame binding for it lives in the Engine; the panels in the exe. | Claude (BRIEF §3) |
+| What is the document? | A `LevelDef`, the same records the game loads and R10 writes as JSON. No second format. Undo is a stack of whole `LevelDef`s: the records are never changed in place, so a snapshot is one reference. | Claude (BRIEF §13) |
+| How do rooms join? | **Rooms are the spaces; walls are the gaps between them.** Two rooms that touch along an edge, and whose heights overlap, are open to each other: the designer makes that portal itself and remakes it whenever either room moves. To put a wall between two rooms, leave a wall's thickness between them, as a real wall has; a doorway or a window is then a small room across the gap, made by the door tool. This is how the rig is already built, and how someone who draws buildings thinks. | Claude |
+| What shape can be drawn? | Any simple outline. A concave one is cut into convex rooms on the spot (D-50), which join by the rule above. | Claude (ENGINE §3) |
+| Where do levels live? | `assets/levels/halcyon.json` is written from the C# builder and never edited by hand (a test holds it). The designer's own levels are in `assets/levels/custom/<name>.json`, which no tool but the designer writes: the same split as textures. `--edit <name>` opens one or starts it; `--level <name>` plays one. Saving keeps the last file as `.bak`; an autosave is written beside it. | Claude |
+| What is "the bot's route"? | The route planner's own path from the start pad to the cursor, and every guard's patrol, drawn on the plan: what a guard or a bot would walk. A bot that plays a designed level end to end needs objectives, which are R12. | Claude |
+| How is it proven, when Claude can't use a mouse? | The editing is a pure layer in the sim project with a test for every command: what a click does is one call. Parts of the rig are rebuilt by those calls alone, from nothing, and compared with the builder's. The window is proven by stills: the editor opened on the rig, each panel, the plan and the 3D view. **Dragging, clicking and typing in the window are not tested by anyone until Gavin does.** | Claude |
 
 ## In scope
 
-Plan and 3D views; rooms, portals, doors, props, lamps, pads; guards, patrols, devices and links; validation; undo; save and load; play from the cursor; the bot's route.
+Plan and 3D views; rooms, joins, doorways, doors, steps, props, lamps, pads; guards, patrols, devices, items, links; validation; undo; save, load, backup, autosave; play from the cursor; routes on the plan.
 
 ## Out of scope
 
-Objectives and difficulty settings (added with M7), sharing missions, texture painting.
+Objectives and difficulty settings (R12), sharing missions, texture painting, a bot that plays a designed level, moving lights' and lasers' finer settings beyond typed numbers.
 
 ## Phases
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | ImGui in the window | Panels draw over the game with mouse and keyboard, in a new `--edit` mode. **If ImGui.NET won't run with this MonoGame, stop and say so.** | |
-| P1 | The document | Editing as a pure layer in the sim project: commands, snapping, undo by whole-level snapshot, stable ids. Fully tested with no window. | |
-| P2 | Plan view | Draw a room's outline, drag corners and walls, split into convex rooms, join rooms, place portals and doors, one floor at a time. | |
-| P3 | 3D view | Fly, pick, set heights, slopes, textures and lamps. Changes re-bake quickly enough to feel live. | |
-| P4 | People and wiring | Guards, patrols, pads, devices; links drawn as lines; sight cones and sound shown as overlays. | |
-| P5 | Check and play | Validation list that jumps to each problem; F5 plays from the cursor with unsaved changes, Esc comes back; the bot's route on the plan. | |
-| P6 | Prove it | Rebuild two parts of the rig from nothing in the designer and compare. Wrap-up, with a one-page guide for Gavin. | |
+| P0 | ImGui in the window | Panels draw over the game with mouse and keyboard, in a new `--edit` mode. A still shows them. **If ImGui.NET won't run with this MonoGame, stop and say so.** | Done |
+| P1 | The document | Editing as a pure layer in the sim project: commands on a `LevelDef`, joins remade, concave outlines cut, snapping, undo and redo by snapshot, stable ids. Fully tested with no window. | |
+| P2 | Check and files | The validator (BRIEF §7's list) with each problem pointing at the thing at fault. Save, load, backup and autosave, never losing work. `--level` plays a file. | |
+| P3 | Plan view | The level drawn in plan, floor by floor; pan, zoom, grid; pick a room, corner, wall or thing; tools to draw a room, move things, make a doorway, place each kind of thing. The picking and tool logic is pure and tested; the drawing is seen in a still. | |
+| P4 | 3D view and properties | The game's own picture of the document beside the plan, rebuilt after each change; fly; a properties panel with numbers to type for whatever is selected; textures and lamps. | |
+| P5 | People, wiring and play | Guards and patrol routes, devices and their links drawn as lines; sight and sound overlays; the validation list that jumps to each problem; F5 plays from the cursor with unsaved changes and Esc comes back; routes on the plan. | |
+| P6 | Prove it | Two parts of the rig rebuilt from nothing by commands alone and compared with the builder's. A one-page guide for Gavin. Wrap-up. | |
 
 ## Watch for
 
 - **Gavin works in Revit all day.** He will expect snapping, clear selection, numbers he can type, and undo that never lies. Plan view is where this succeeds or fails.
 - Never lose work: save safely with a backup, and autosave.
 - Test projection and picking at real window sizes, not only in unit tests.
+- Nothing here can be clicked by its author. Keep every decision a click makes in the pure layer, where a test can make it; keep the ImGui code so thin there is nothing in it to get wrong but layout.
+- The rig's own file must stay the builder's. The designer must not be able to save over it.
 
 ## Done when
 
@@ -50,6 +60,10 @@ Objectives and difficulty settings (added with M7), sharing missions, texture pa
 - [ ] The play-test sheet is in this file
 
 ## Progress log
+
+**Start, 23 Dec 2026.** Baseline: 0 warnings, 870 tests pass (one measurement skipped by design), `.\dev.ps1 check` green, tree clean at `a1d5e89`.
+
+**P0, 23 Dec 2026: ImGui in the window. Go.** `ImGui.NET` 1.91.6.1 (MIT) is pinned and restores. `Engine/Ui/ImGuiLayer.cs` is our own binding: it feeds Dear ImGui the mouse, keys and typed text and draws its vertex lists with the graphics device (the Engine's one use of unsafe code, to copy them out of native memory). `--edit` opens the game with a panel over its own picture, the mouse free and the sim's debug overlay hidden. **Seen as a still:** a panel with a title bar, text, a text box, a number box with its plus and minus, and a button, drawn sharp over the deck. **Not tested by anyone:** the mouse and keyboard reaching the panels (a smoke run reads no devices); that is the first thing Gavin's play will show.
 
 ## Feedback
 

@@ -93,6 +93,18 @@ public sealed record LaunchOptions
     /// <summary>Seconds a bench spends at each view (<c>--bench-seconds n</c>).</summary>
     public float BenchSeconds { get; init; } = 3f;
 
+    /// <summary>Open the level designer instead of playing (<c>--edit [name]</c>).</summary>
+    public bool Edit { get; init; }
+
+    /// <summary>
+    /// With <see cref="Edit"/>: the name of the level in <c>assets/levels/custom</c> to open, or to start if
+    /// there is none of that name. Null opens the rig to look at, which can't be saved over.
+    /// </summary>
+    public string? EditName { get; init; }
+
+    /// <summary>Play a designed level instead of the rig (<c>--level name</c>): one from <c>assets/levels/custom</c>.</summary>
+    public string? LevelName { get; init; }
+
     /// <summary>
     /// When set, write the rig as a level file into this folder and exit without opening a window
     /// (<c>--dump-levels [folder]</c>). The file in <c>assets/levels</c> is made this way, and a test fails
@@ -268,6 +280,22 @@ public sealed record LaunchOptions
                     else
                     {
                         warnings.Add("--auto-aim needs a number from 0 to 1");
+                    }
+
+                    break;
+
+                case "--edit":
+                    options = options with { Edit = true, EditName = HasValue(args, i) ? args[++i] : null };
+                    break;
+
+                case "--level":
+                    if (HasValue(args, i))
+                    {
+                        options = options with { LevelName = args[++i] };
+                    }
+                    else
+                    {
+                        warnings.Add("--level needs the name of a level in assets/levels/custom, e.g. --level cellar");
                     }
 
                     break;

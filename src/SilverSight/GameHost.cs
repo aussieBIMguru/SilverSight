@@ -161,6 +161,8 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         {
             StartBench();
         }
+
+        StartDesigner();
     }
 
     /// <inheritdoc />
@@ -170,7 +172,7 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         float frameSeconds = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
         // Paused, the mouse is let go: the window can be left, and the first frame back gives no look.
-        _devices.Poll(Window, captureMouse: ReadsDevices && IsActive && !_paused);
+        _devices.Poll(Window, captureMouse: ReadsDevices && IsActive && !_paused && !Editing);
         IsMouseVisible = !_devices.MouseCaptured;
         if (ReadsDevices && (_devices.WasKeyPressed(Keys.Escape) || PadPressed(Buttons.Start)))
         {
@@ -318,6 +320,7 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
             _overlay.Draw(_target.PresentedArea);
         }
 
+        DrawDesigner((float)gameTime.ElapsedGameTime.TotalSeconds);
         FinishSmokeRun(_target, _hudCanvas);
         NoteBenchFrame(System.Diagnostics.Stopwatch.GetElapsedTime(drawStart).TotalMilliseconds);
         base.Draw(gameTime);
@@ -347,6 +350,7 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
                 GamePad.SetVibration(PlayerIndex.One, 0f, 0f);
             }
 
+            _ui?.Dispose();
             _overlay?.Dispose();
             _presenter?.Dispose();
             _hudCanvas?.Dispose();
