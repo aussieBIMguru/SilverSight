@@ -154,6 +154,9 @@ public sealed partial class Figures
 
     private readonly Level _level;
     private readonly FigureState[] _states;
+
+    // Each figure's build, from its outfit: a body is hit where that build is drawn.
+    private readonly Skeleton[] _skeletons;
     private readonly Pose _clipPose = new();
     private readonly Pose _pose = new();
     private readonly Matrix4x4[] _parts = new Matrix4x4[Skeleton.PartCount];
@@ -164,10 +167,12 @@ public sealed partial class Figures
     {
         _level = level;
         _states = new FigureState[level.Figures.Count];
+        _skeletons = new Skeleton[level.Figures.Count];
         for (int i = 0; i < _states.Length; i++)
         {
             Figure figure = level.Figures[i];
             float yaw = figure.Def.YawDegrees * MathF.PI / 180f;
+            _skeletons[i] = Outfit.Find(figure.Def.Outfit).Skeleton;
             _states[i] = new FigureState
             {
                 HatOn = Outfit.Find(figure.Def.Outfit).Hat is not null,
@@ -249,8 +254,11 @@ public sealed partial class Figures
     public void PlaceParts(int figure, double seconds, Span<Matrix4x4> into)
     {
         PoseAt(figure, seconds, _pose);
-        _pose.PlaceParts(Skeleton.Human, Root(figure), into);
+        _pose.PlaceParts(_skeletons[figure], Root(figure), into);
     }
+
+    /// <summary>A figure's build: its body and what hangs from its hips.</summary>
+    public Skeleton SkeletonOf(int figure) => _skeletons[figure];
 
     /// <summary>The nearest figure a ray strikes, and where on it.</summary>
     public bool RayCast(Vector3 origin, Vector3 direction, float maxDistance, double seconds, out int figure, out BodyHit hit)
@@ -270,7 +278,7 @@ public sealed partial class Figures
             }
 
             PlaceParts(i, seconds, _parts);
-            if (HitZones.RayCast(Skeleton.Human, _parts, origin, direction, nearest, _states[i].HatOn, out BodyHit bodyHit))
+            if (HitZones.RayCast(_skeletons[i], _parts, origin, direction, nearest, _states[i].HatOn, out BodyHit bodyHit))
             {
                 nearest = bodyHit.Distance;
                 figure = i;

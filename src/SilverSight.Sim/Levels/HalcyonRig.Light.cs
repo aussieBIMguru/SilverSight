@@ -82,6 +82,14 @@ public static partial class HalcyonRig
         b.Figure("light.officer.bright", bright, new Vector3(11.6f, 0f, 11.2f), -120f, "surrender", "officer");
         b.Figure("light.guard.dark", dark, new Vector3(9.9f, 0f, 9.3f), -20f, "aim", "guard");
         b.Figure("light.guard.red", coloured, new Vector3(6.6f, 0f, 9.4f), 20f, "kneel", "guard");
+
+
+        // The second body and the new outfits (R12, LOOKS.md), lined up on the deck beside the officer, so
+        // they can be judged against a man in daylight.
+        b.Figure("deck.crew.woman", "deck.5", new Vector3(24.7f, 0f, 5.1f), -110f, "idle", "crew_woman");
+        b.Figure("deck.dress", "deck.5", new Vector3(25.0f, 0f, 6.0f), -110f, "idle", "evening_dress");
+        b.Figure("deck.coat.woman", "deck.5", new Vector3(25.3f, 0f, 6.9f), -110f, "idle", "coat_woman");
+        b.Figure("deck.crew", "deck.5", new Vector3(25.6f, 0f, 7.8f), -110f, "idle", "crew");
         b.Figure("deck.officer", "deck.5", new Vector3(24.4f, 0f, 4.2f), -110f, "idle", "officer");
 
         b.Pad("bay.light", hall, new Vector3(13.2f, 0f, 7.1f), 90f);

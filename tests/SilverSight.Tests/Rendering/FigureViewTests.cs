@@ -52,7 +52,9 @@ public sealed class FigureViewTests
     {
         List<(BodyPart Part, string Texture, MeshBuilder Builder)> parts = FigureView.BuildParts(Skeleton.Human, Outfit.Guard);
 
-        Assert.Equal(Skeleton.PartCount, parts.Select(p => p.Part).Distinct().Count());
+        // Every part but the skirt, which a man in trousers hasn't got.
+        Assert.Equal(Skeleton.PartCount - 1, parts.Select(p => p.Part).Distinct().Count());
+        Assert.DoesNotContain(parts, p => p.Part == BodyPart.Skirt);
 
         // The face and the uniform each wrap the front and its two cut corners: three faces of two triangles.
         Assert.Contains(parts, p => p.Part == BodyPart.Head && p.Texture == Outfit.Guard.Face && p.Builder.TriangleCount == 6);
@@ -78,8 +80,14 @@ public sealed class FigureViewTests
     [Fact]
     public void EveryPartsShape_FacesOutward_AndStaysInsideItsBlock()
     {
-        foreach (Bone bone in Skeleton.Human.Bones)
+        // A man's parts, and a woman's in a long dress, which has the one part he lacks.
+        foreach (Bone bone in Skeleton.Human.Bones.Concat(Skeleton.For(BodyBuild.Woman, SkirtLength.Long).Bones))
         {
+            if (bone.BoxMin == bone.BoxMax)
+            {
+                continue;
+            }
+
             MeshBuilder shape = new();
             PartShapes.Add(bone, shape, shape);
             Vector3 min = bone.BoxMin.ToXna(), max = bone.BoxMax.ToXna(), centre = (min + max) / 2f;

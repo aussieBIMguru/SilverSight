@@ -3,7 +3,8 @@ using static SilverSight.TextureGen.Paints;
 namespace SilverSight.TextureGen;
 
 /// <summary>Guards: pixel-drawn faces, caps, uniforms, cloth, skin and boots. All invented; nobody real.</summary>
-internal static class PeoplePainters
+/// <remarks>Crew, staff and civilians are in <c>PeoplePainters.Civil.cs</c>.</remarks>
+internal static partial class PeoplePainters
 {
     private static readonly Rgba Olive = C(0x5E6A40);
     private static readonly Rgba Grey = C(0x5C6672);

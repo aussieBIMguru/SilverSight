@@ -44,6 +44,14 @@ public sealed class FigureView : IDisposable
     /// <summary>How far out from the head's middle the face is at nose height, as a share of the block's depth.</summary>
     private const float NoseAtDepth = 0.84f;
 
+    // Long hair (head space, metres). A knot: half its width, how far below the crown it sits, how far it
+    // stands out behind. A bob: how far it stands off the head, and the height of its lower edge.
+    private const float KnotHalf = 0.045f;
+    private const float KnotDrop = 0.03f;
+    private const float KnotOut = 0.06f;
+    private const float BobOut = 0.014f;
+    private const float BobBottom = 0.03f;
+
     // A cap's peak: how far it sticks out in front of the crown, and how thick it is.
     private const float PeakLength = 0.075f;
     private const float PeakThickness = 0.018f;
@@ -91,7 +99,7 @@ public sealed class FigureView : IDisposable
             Outfit outfit = Outfit.Find(figure.Def.Outfit);
             if (!_outfits.ContainsKey(outfit.Name))
             {
-                _outfits[outfit.Name] = BuildOutfit(device, Skeleton.Human, outfit, textures);
+                _outfits[outfit.Name] = BuildOutfit(device, outfit.Skeleton, outfit, textures);
             }
         }
     }
@@ -319,6 +327,50 @@ public sealed class FigureView : IDisposable
                     parts.Add((bone.Part, outfit.Skin, new MeshBuilder().AddBox(
                         new Vector3(-NoseHalfWidth, NoseBottom, min.Z * NoseAtDepth - NoseLength),
                         new Vector3(NoseHalfWidth, NoseTop, min.Z * NoseAtDepth), Color.White, ClothMetres)));
+
+                    // Long hair is a shaped piece on the back of the head: a knot high up, or a bob that
+                    // hangs to the jaw and wraps the sides. It stays within a few centimetres of the
+                    // head's own block, which is what a shot is tested against.
+                    if (outfit.Hair is not null)
+                    {
+                        parts.Add((bone.Part, outfit.Hair, outfit.HairUp
+                            ? new MeshBuilder().AddBox(
+                                new Vector3(-KnotHalf, max.Y - KnotDrop - KnotHalf * 2f, max.Z - 0.02f),
+                                new Vector3(KnotHalf, max.Y - KnotDrop, max.Z + KnotOut), Color.White, ClothMetres)
+                            : new MeshBuilder().AddBox(
+                                new Vector3(min.X - BobOut, BobBottom, -0.01f),
+                                new Vector3(max.X + BobOut, max.Y + BobOut * 0.5f, max.Z + BobOut), Color.White, ClothMetres)));
+                    }
+
+                    break;
+                }
+
+                case BodyPart.Skirt:
+                {
+                    // Only some builds have one. It is the cloth of the outfit, shaped by its own block.
+                    if (skeleton.HasSkirt)
+                    {
+                        MeshBuilder skirt = new();
+                        PartShapes.Add(bone, skirt, skirt);
+                        parts.Add((bone.Part, outfit.Cloth, skirt));
+                    }
+
+                    break;
+                }
+
+                case BodyPart.UpperArmLeft or BodyPart.LowerArmLeft or BodyPart.UpperArmRight or BodyPart.LowerArmRight:
+                {
+                    MeshBuilder arm = new();
+                    PartShapes.Add(bone, arm, arm);
+                    parts.Add((bone.Part, outfit.Arms ?? outfit.Cloth, arm));
+                    break;
+                }
+
+                case BodyPart.UpperLegLeft or BodyPart.LowerLegLeft or BodyPart.UpperLegRight or BodyPart.LowerLegRight:
+                {
+                    MeshBuilder leg = new();
+                    PartShapes.Add(bone, leg, leg);
+                    parts.Add((bone.Part, outfit.Legs ?? outfit.Cloth, leg));
                     break;
                 }
 
@@ -345,7 +397,7 @@ public sealed class FigureView : IDisposable
                         new Vector3(min.X * 0.8f, 0f, min.Z - PeakLength), new Vector3(max.X * 0.8f, PeakThickness, min.Z + 0.02f),
                         Color.White, ClothMetres);
                     parts.Add((bone.Part, outfit.Hat, badge));
-                    parts.Add((bone.Part, outfit.Cloth, crown));
+                    parts.Add((bone.Part, outfit.HatCloth ?? outfit.Cloth, crown));
                     break;
                 }
 

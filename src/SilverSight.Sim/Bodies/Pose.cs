@@ -107,7 +107,16 @@ public sealed class Pose
         for (int i = 0; i < Skeleton.PartCount; i++)
         {
             Bone bone = skeleton.Bones[i];
-            Matrix4x4 turn = Matrix4x4.CreateFromQuaternion(_turns[i]);
+
+            // A skirt has no turn of its own in any clip: it swings part of the way with the legs, so a
+            // stride or a kneel doesn't leave them sticking out of it.
+            Quaternion own = i == (int)BodyPart.Skirt
+                ? Quaternion.Slerp(
+                    Quaternion.Identity,
+                    Quaternion.Slerp(_turns[(int)BodyPart.UpperLegLeft], _turns[(int)BodyPart.UpperLegRight], 0.5f),
+                    Skeleton.SkirtFollowsLegs)
+                : _turns[i];
+            Matrix4x4 turn = Matrix4x4.CreateFromQuaternion(own);
             if (i == (int)BodyPart.Pelvis)
             {
                 Vector3 hips = HipOffset + new Vector3(0f, skeleton.HipHeight, 0f);

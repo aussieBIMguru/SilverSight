@@ -193,6 +193,57 @@ public static class Poses
 /// <param name="Boot">Feet.</param>
 public sealed record Outfit(string Name, string Face, string Head, string? Hat, string Chest, string Cloth, string Skin, string Boot)
 {
+    /// <summary>Which body wears it.</summary>
+    public BodyBuild Build { get; init; }
+
+    /// <summary>Whether it has a skirt, or a coat's skirts, and how long.</summary>
+    public SkirtLength Skirt { get; init; }
+
+    /// <summary>The legs, when they aren't the cloth of the rest: stockings or bare skin under a skirt. Null for the cloth.</summary>
+    public string? Legs { get; init; }
+
+    /// <summary>The arms, when they aren't sleeved in the cloth: bare, for an evening dress. Null for the cloth.</summary>
+    public string? Arms { get; init; }
+
+    /// <summary>The crown of the hat, when it isn't the cloth: a hard hat's shell. Null for the cloth.</summary>
+    public string? HatCloth { get; init; }
+
+    /// <summary>Hair worn long: a shaped piece on the back of the head, in this texture. Null for cropped hair.</summary>
+    public string? Hair { get; init; }
+
+    /// <summary>With <see cref="Hair"/>: true for hair pinned up in a knot, false for a bob to the jaw.</summary>
+    public bool HairUp { get; init; }
+
+    /// <summary>The skeleton this outfit is worn on.</summary>
+    public Skeleton Skeleton => Skeleton.For(Build, Skirt);
+
+    /// <summary>A rig hand in orange overalls and a hard hat (LOOKS.md).</summary>
+    public static Outfit Crew { get; } = new("crew", "face_guard_b", "hair_brown", "hat_hard", "overalls_orange", "cloth_orange", "skin", "boot") { HatCloth = "cloth_yellow" };
+
+    /// <summary>A woman of the rig's crew, in the same overalls, her hair in a bob under the hat.</summary>
+    public static Outfit CrewWoman { get; } = Crew with
+    {
+        Name = "crew_woman", Build = BodyBuild.Woman, Face = "face_woman_a", Head = "hair_dark", Hair = "hair_all_dark",
+    };
+
+    /// <summary>A doctor or scientist in a white coat to the knee, bare-headed, her hair pinned up.</summary>
+    public static Outfit CoatWoman { get; } = new("coat_woman", "face_woman_b", "hair_brown", null, "coat_white", "cloth_white", "skin", "boot")
+    {
+        Build = BodyBuild.Woman, Skirt = SkirtLength.Knee, Legs = "cloth_grey", Hair = "hair_all_brown", HairUp = true,
+    };
+
+    /// <summary>A man in the same white coat.</summary>
+    public static Outfit CoatMan { get; } = new("coat_man", "face_guard_a", "hair_dark", null, "coat_white", "cloth_white", "skin", "boot")
+    {
+        Skirt = SkirtLength.Knee, Legs = "cloth_grey",
+    };
+
+    /// <summary>A woman in a long green evening dress, bare-armed, her hair pinned up: for the embassy (LOOKS.md).</summary>
+    public static Outfit EveningDress { get; } = new("evening_dress", "face_woman_a", "hair_dark", null, "dress_green", "cloth_green", "skin", "boot")
+    {
+        Build = BodyBuild.Woman, Skirt = SkirtLength.Long, Arms = "skin", Legs = "skin", Hair = "hair_all_dark", HairUp = true,
+    };
+
     /// <summary>A guard in olive fatigues and a cap.</summary>
     public static Outfit Guard { get; } = new("guard", "face_guard_a", "hair_dark", "cap_olive", "uniform_olive", "cloth_olive", "skin", "boot");
 
@@ -203,7 +254,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     public static Outfit BareHeaded { get; } = Guard with { Name = "guard_bare", Hat = null };
 
     /// <summary>Every outfit.</summary>
-    public static IReadOnlyList<Outfit> All { get; } = [Guard, Officer, BareHeaded];
+    public static IReadOnlyList<Outfit> All { get; } = [Guard, Officer, BareHeaded, Crew, CrewWoman, CoatWoman, CoatMan, EveningDress];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>
     public static Outfit Find(string name)

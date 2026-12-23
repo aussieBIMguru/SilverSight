@@ -5367,6 +5367,42 @@
         "Guard": null
       },
       {
+        "Id": "deck.crew.woman",
+        "Room": "deck.5",
+        "Position": [24.7, 0, 5.1],
+        "YawDegrees": -110,
+        "Clip": "idle",
+        "Outfit": "crew_woman",
+        "Guard": null
+      },
+      {
+        "Id": "deck.dress",
+        "Room": "deck.5",
+        "Position": [25, 0, 6],
+        "YawDegrees": -110,
+        "Clip": "idle",
+        "Outfit": "evening_dress",
+        "Guard": null
+      },
+      {
+        "Id": "deck.coat.woman",
+        "Room": "deck.5",
+        "Position": [25.3, 0, 6.9],
+        "YawDegrees": -110,
+        "Clip": "idle",
+        "Outfit": "coat_woman",
+        "Guard": null
+      },
+      {
+        "Id": "deck.crew",
+        "Room": "deck.5",
+        "Position": [25.6, 0, 7.8],
+        "YawDegrees": -110,
+        "Clip": "idle",
+        "Outfit": "crew",
+        "Guard": null
+      },
+      {
         "Id": "deck.officer",
         "Room": "deck.5",
         "Position": [24.4, 0, 4.2],

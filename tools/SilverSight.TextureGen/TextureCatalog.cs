@@ -75,6 +75,20 @@ public static class TextureCatalog
         new("skin", Tiling.Both, PeoplePainters.Skin),
         new("boot", Tiling.Both, PeoplePainters.Boot),
 
+        // Crew, staff and civilians (LOOKS.md)
+        new("face_woman_a", Tiling.None, PeoplePainters.FaceWomanA),
+        new("face_woman_b", Tiling.None, PeoplePainters.FaceWomanB),
+        new("hair_all_dark", Tiling.Both, PeoplePainters.HairAllDark),
+        new("hair_all_brown", Tiling.Both, PeoplePainters.HairAllBrown),
+        new("overalls_orange", Tiling.None, PeoplePainters.OverallsOrange),
+        new("cloth_orange", Tiling.Both, PeoplePainters.ClothOrange),
+        new("hat_hard", Tiling.None, PeoplePainters.HatHard),
+        new("cloth_yellow", Tiling.Both, PeoplePainters.ClothYellow),
+        new("coat_white", Tiling.None, PeoplePainters.CoatWhite),
+        new("cloth_white", Tiling.Both, PeoplePainters.ClothWhite),
+        new("dress_green", Tiling.None, PeoplePainters.DressGreen),
+        new("cloth_green", Tiling.Both, PeoplePainters.ClothGreen),
+
         // Guns, marks, targets and buttons
         new("gun_steel", Tiling.Both, EffectPainters.GunSteel),
         new("gun_black", Tiling.Both, EffectPainters.GunBlack),

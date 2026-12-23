@@ -38,7 +38,7 @@ The dossier, title and menus (R14). Saved progress and unlocking. Music. Handler
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | Looks: the plan, then the second body | `LOOKS.md` covers every mission. A woman's body and a dress draw, with hit zones that follow them; a still shows her beside a guard. | |
+| P0 | Looks: the plan, then the second body | `LOOKS.md` covers every mission. A woman's body and a dress draw, with hit zones that follow them; a still shows her beside a guard. | Done |
 | P1 | Objectives and stats | `MissionDef` in the level; every kind completes and fails by test at each difficulty; waits-for and lasts-until; the exit; time, accuracy, hit split, kills and knock-outs counted apart. | |
 | P2 | Hostages and civilians | BRIEF §9's states, the captor's clock, freeing by hold-to-use, following, running for the exit; civilians who cower and run. Tests for every change of state. | |
 | P3 | Wrist computer and results | Pause shows objectives, briefing, kit and state; the end shows results or what failed. Stills of each. | |
@@ -64,6 +64,18 @@ The dossier, title and menus (R14). Saved progress and unlocking. Music. Handler
 ## Progress log
 
 **Start, 23 Dec 2026.** Baseline: 0 warnings, 947 tests pass (one measurement skipped by design), `.\dev.ps1 check` green, tree clean at `bc18eb7`.
+
+**P0, 23 Dec 2026: the looks plan, the second body, the skirt.**
+
+- [`LOOKS.md`](../LOOKS.md): who appears in each of the twelve missions and on the rig, and what they wear: two bodies, about thirty-five outfits, twelve hats, twelve faces. Nearly all still to be drawn; three questions for Gavin at its foot.
+- **A second body.** `Skeleton.For(build, skirt)`: a woman has the same joints at the same heights as a man, so every pose and clip fits her unchanged, and is narrower everywhere. All widths are first guesses.
+- **The skirt is a part of the body**, like the hat: `BodyPart.Skirt`, hanging from the hips, knee-length or long. It is drawn in the outfit's cloth and **hit where it is drawn**, as a limb. A build without one has nothing there to draw or hit. It swings half-way with the mean of the two thighs, so a kneel doesn't leave the knees through the cloth and a stride leaves it hanging straight. A long coat's skirts are the same part, on either body.
+- **Outfits say more:** which body, the skirt, bare or coloured arms and legs, a hat's own shell, and long hair as a shaped piece (a knot, or a bob). Five new ones: `crew`, `crew_woman` (orange overalls, hard hat), `coat_woman`, `coat_man` (white coat to the knee), `evening_dress` (long, green, bare arms). Twelve new textures, all painted in code.
+- Each figure is hit on its own build (`Figures.SkeletonOf`).
+- **Seen as stills** (`--bay deck`): the four of them lined up on the deck beside the officer. They read apart from the guards at once by colour and outline. The white coat's skirts were too wide, like an apron, and were narrowed after looking; **not looked at again since.** Not seen: any of them moving, kneeling or falling, and so whether legs come through a skirt.
+- The woman is as tall as the men, which is what lets one set of poses serve; if that looks wrong in play, a shorter build needs its clips' hip heights scaled.
+
+43 more test cases, 990 in all: 7 new ones for bodies and skirts, and the texture checks now running over twelve more textures. `.\dev.ps1 check` green.
 
 ## Feedback
 

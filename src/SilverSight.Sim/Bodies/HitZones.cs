@@ -63,7 +63,9 @@ public static class HitZones
         bool found = false;
         for (int i = 0; i < Skeleton.PartCount; i++)
         {
-            if ((i == (int)BodyPart.Hat && !hatOn) || !Matrix4x4.Invert(parts[i], out Matrix4x4 toLocal))
+            // No hat, no hit there; and a build without a skirt has nothing where one would hang.
+            if ((i == (int)BodyPart.Hat && !hatOn) || (i == (int)BodyPart.Skirt && !skeleton.HasSkirt)
+                || !Matrix4x4.Invert(parts[i], out Matrix4x4 toLocal))
             {
                 continue;
             }
