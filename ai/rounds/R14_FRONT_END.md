@@ -1,8 +1,8 @@
 # R14: Front end
 
-*Briefed 23 Dec 2026 · Milestone M9 (the screens; music and radio are briefed separately) · Attended · Status: Planned*
+*Briefed 23 Dec 2026 · Started 23 Dec 2026 · Milestone M9 (the screens; music and radio are briefed separately) · Attended · Status: Building (P0 done; **stopped before P1, which is shown to Gavin first**)*
 
-**Don't start this yet.** Gavin chose to keep it as R14: after the engine sign-off (R10), the designer (R11) and the mission loop (R12). Ignore it in earlier rounds. Every number here is a first guess until played.
+**Started on Gavin's word, 23 Dec 2026** (D-124), after R11 and R12 were built and before the engine sign-off: "can you now move onto giving the game its core engine maybe? or add the title and file/mission management system". Every number here is a first guess until played.
 
 ## Goal
 
@@ -196,7 +196,7 @@ Keyboard, mouse and gamepad all work on every screen. A setting turns off flashe
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | Flow and progress | The whole flow above runs with plain placeholder screens, in and out of a stand-in mission. Unlocking and saving tested, damaged files included. | |
+| P0 | Flow and progress | The whole flow above runs with plain placeholder screens, in and out of a stand-in mission. Unlocking and saving tested, damaged files included. | Done; not tried by hand |
 | P1 | Paper kit | New type and paper parts; one sample page looked at in both sizes and shown to Gavin **before** the rest is drawn | |
 | P2 | Death and restart | Redaction, form, all three ways on; the under-2-seconds restart measured by a test | |
 | P3 | Credits, spy, title | As timed above; stills at each beat; Gavin watches it | |
@@ -229,6 +229,27 @@ Music, radio, settings and rebinding screens (the rest of M9), wrist computer an
 - [ ] HANDOVER, KICKOFF, DECISIONS and BACKLOG are current; BRIEF §11 points here
 
 ## Progress log
+
+**A false start, 23 Dec 2026.** Claude began this as an invented "R13: the shell" without having read this file, which another session had written that morning. Its plan had four files, difficulty chosen inside the briefing and no death flow. Gavin asked whether the spec had been seen; it hadn't. The plan was scrapped before anything was committed, and `ROUND_START` now begins by checking `ai/` for files this session didn't write.
+
+**P0, 23 Dec 2026: flow and progress.** Baseline: 1054 tests, tree clean at `ebd0dc9`.
+
+- `Sim/Missions/CaseLadder.cs`: the unlocking rule, where the spec asks for it. All that is kept for a case is the hardest clearance it has been closed at; the three ladders are worked out from that.
+- `Game/Screens/PersonnelFile.cs`: a save file, and `FileCabinet`: three of them in `%LOCALAPPDATA%\SilverSight\files`. Written whole, read back, then swapped in, the last kept as `.bak`. **A damaged file falls back to its backup and says so; one beyond saving says that, can't be opened, and can be shredded.** Saving over a damaged file never makes the damage the backup.
+- `Game/Screens/Cases.cs`: the desk. The campaign's twelve by name, none built; **the rig as a stand-in case outside the twelve, always open** (Claude's default); any designer level that has a mission.
+- `Game/Screens/ScreenFlow.cs` (+ `.Views`): the whole flow as rules with no drawing: credits (3 s) → the spy (7 s) → title → files → clearance → cases → dossier (three spreads) → mission; complete → report → cases; die → casualty form (re-open picked) → mission, cases or title; abandon → cases, stamped `WITHDRAWN`. Esc goes back a step on every menu. Any key skips the intro. **Tab is Start:** straight into the mission from the cases or any spread. The only time a press is not listened to is the first half second after dying.
+- **Placeholders, as P0 asks:** every screen is a heading, a list, a note and a line of keys in the HUD's green. Redaction is already there in its plainest form: sealed cases and objectives above your clearance are black bars. **The spy is three lines of text.** Nothing is paper yet.
+- **In the window** (`GameHost.Flow.cs`): the game opens on the flow unless asked for a bay, a level, the designer or a picture. A mission begun from the cases ends on the flow's report or casualty form; the test bays keep their own "press any key". Abandon is on the wrist computer's menu page, asked twice. `--screen credits|spy|title|files|clearance|cases|dossier|death|report` (with `--time` for a moment of a sequence) and `--no-intro`; in a smoke run the save files are a scratch set, never the player's.
+- **The level designer is on the drawer** (Gavin, 23 Dec 2026: "the editor should be accessible via main menu, going via ps1 commands is super awkward"): Personnel → Level designer → a new level, any level there is, or the rig to look at. Closing the designer comes back to the drawer.
+- CAMPAIGN's "The dossier" and BRIEF §11's screen order now say clearance comes first, as this file asks.
+
+**Measured against "Done when":** case select to playing is one press of Start or four of Confirm (a test). Death to playing again is two presses after the half-second lock: about 0.6 s for someone in a hurry (a test of the rule; **not timed in the window**). Every path in the flow diagram is walked by a test.
+
+**Seen as stills:** title, cases (bars on the sealed ones), a dossier page, the casualty form. The form came up with nothing picked when jumped to for its picture; fixed, with a test. **Not tried by anyone:** every key press in the window; a mission actually started from the desk, finished, died in or abandoned; the designer opened from the drawer and closed again.
+
+**Not done from "What the code needs", on purpose or not yet:** mission running has not been moved out of `GameHost` (the flow is a tested state machine beside it, as the spec allows; the host is still the size it was plus this); no new drawing, type, paper kit, dossier data, sounds or spy: those are P1 on. Evidence found, on a personnel card, waits for evidence to exist. The cause of death is "gunfire" unless a blast went off in the last 0.6 s; falls aren't told apart.
+
+24 new tests, 1078 in all.
 
 ## Feedback
 

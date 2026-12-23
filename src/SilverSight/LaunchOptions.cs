@@ -122,6 +122,15 @@ public sealed record LaunchOptions
     /// </summary>
     public int WristPage { get; init; }
 
+    /// <summary>
+    /// Open on one screen of the front end, for a picture of it (<c>--screen credits|spy|title|files|clearance|
+    /// cases|dossier|death|report</c>). In a smoke run the save files are a scratch set, never the player's own.
+    /// </summary>
+    public string? Screen { get; init; }
+
+    /// <summary>Skip the credits and the spy: open on the title (<c>--no-intro</c>).</summary>
+    public bool NoIntro { get; init; }
+
     /// <summary>With <see cref="Edit"/>: the designer tool to start with, by name (<c>--tool room</c>).</summary>
     public string? Tool { get; init; }
 
@@ -292,6 +301,14 @@ public sealed record LaunchOptions
 
                 case "--auto-aim-always":
                     options = options with { AutoAimAlways = true };
+                    break;
+
+                case "--screen":
+                    options = options with { Screen = HasValue(args, i) ? args[++i].ToLowerInvariant() : "title" };
+                    break;
+
+                case "--no-intro":
+                    options = options with { NoIntro = true };
                     break;
 
                 case "--wrist":

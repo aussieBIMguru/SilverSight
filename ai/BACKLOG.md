@@ -105,6 +105,10 @@ None yet.
 - The texture tool's tile check steps over joints up to 4 pixels wide. A wider deliberate border would need the texture marked as not tiling.
 - Open areas: uneven ground and foliage (D-51) need an answer before Mission 8.
 
+## Feedback not yet acted on
+
+- **The rig's layout is "a bit weird/awkward"** (Gavin, 23 Dec 2026, after R12): "i probably need to give you more of a design once we do actual missions". The rig grew a bay at a time as a test rig and was never laid out as a place. Not being reworked now. **For every real mission, ask Gavin for a layout before building**, and don't take the rig as the model for one.
+
 ## Mission loop: left out of R12
 
 Nobody had played the rig's mission when these were written.

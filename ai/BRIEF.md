@@ -338,7 +338,7 @@ The screen is nearly empty in play.
 
 **Wrist computer (pause):** the view drops to your forearm and the screen lights up with objectives, inventory, health, briefing text and settings. The game freezes. It has its own chunky design.
 
-**Screens:** title → **the dossier** (stage select, briefing pages and difficulty in one case file that fills in as you progress) → mission → results → back to the dossier. Its design is in [`CAMPAIGN.md`](CAMPAIGN.md).
+**Screens:** credits → the spy → title → file select → clearance → case select → dossier → mission → after-action report → back to the cases; death goes to a casualty form and straight back in. Everything outside a mission is Registry paperwork. The design is [`rounds/R14_FRONT_END.md`](rounds/R14_FRONT_END.md).
 
 **Debug tools from M1:** free camera, god mode, unlimited ammo, wireframe, room and portal overlay, guard states and sight cones, noise ripples, freeze guards, complete an objective, jump to a pad.
 

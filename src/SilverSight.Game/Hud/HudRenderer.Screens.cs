@@ -53,6 +53,9 @@ public sealed partial class HudRenderer
             case HudScreen.Results:
                 DrawResults(canvas, state);
                 break;
+            case HudScreen.Front:
+                DrawFront(canvas, state);
+                break;
         }
     }
 

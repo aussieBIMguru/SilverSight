@@ -15,6 +15,8 @@ public enum PauseAction
     NextDifficulty,
     /// <summary>Swap day for night. It applies when a bay next starts.</summary>
     SwitchTime,
+    /// <summary>Give the mission up and go back to the cases (or the title, if no file is open). Asked twice.</summary>
+    Abandon,
     /// <summary>Close the game.</summary>
     Quit,
 }
@@ -73,6 +75,8 @@ public sealed class PauseMenu
         Add(string.Empty, PauseAction.NextDifficulty);
         _timeLine = _lines.Count;
         Add(string.Empty, PauseAction.SwitchTime);
+        _abandonLine = _lines.Count;
+        Add(AbandonLine, PauseAction.Abandon);
         Add("QUIT", PauseAction.Quit);
         Show(difficulty, night);
     }
@@ -83,11 +87,33 @@ public sealed class PauseMenu
     /// <summary>The line picked out.</summary>
     public int Selected { get; private set; }
 
+    private const string AbandonLine = "ABANDON THE CASE";
+    private const string AbandonAskedLine = "ABANDON: ENTER TO CONFIRM";
+    private readonly int _abandonLine;
+
+    /// <summary>True once abandoning has been chosen once: choosing it again does it. Moving away, or opening the menu, forgets it.</summary>
+    public bool AbandonAsked { get; private set; }
+
     /// <summary>Puts the pick back on the top line: for when the menu opens.</summary>
-    public void Open() => Selected = 0;
+    public void Open()
+    {
+        Selected = 0;
+        AskAbandon(false);
+    }
 
     /// <summary>Moves the pick down (positive) or up, going round at the ends.</summary>
-    public void Move(int lines) => Selected = ((Selected + lines) % _lines.Count + _lines.Count) % _lines.Count;
+    public void Move(int lines)
+    {
+        Selected = ((Selected + lines) % _lines.Count + _lines.Count) % _lines.Count;
+        AskAbandon(false);
+    }
+
+    /// <summary>Marks abandoning as asked for once, or not: the line says what a second press will do.</summary>
+    public void AskAbandon(bool asked)
+    {
+        AbandonAsked = asked;
+        _lines[_abandonLine] = asked ? AbandonAskedLine : AbandonLine;
+    }
 
     /// <summary>What choosing the line picked out means.</summary>
     public PauseChoice Choose() => new(_actions[Selected], _bays[Selected]);

@@ -10,6 +10,7 @@ using SilverSight.Game.Debug;
 using SilverSight.Game.Hud;
 using SilverSight.Game.Input;
 using SilverSight.Game.Rendering;
+using SilverSight.Game.Screens;
 using SilverSight.Sim;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Input;
@@ -172,6 +173,10 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         }
 
         StartDesigner();
+        if (OpensOnTheFrontEnd(_options))
+        {
+            OpenTheFrontEnd();
+        }
     }
 
     /// <inheritdoc />
@@ -181,7 +186,7 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         float frameSeconds = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
         // Paused, the mouse is let go: the window can be left, and the first frame back gives no look.
-        _devices.Poll(Window, captureMouse: ReadsDevices && IsActive && !_paused && (!Editing || _flying));
+        _devices.Poll(Window, captureMouse: ReadsDevices && IsActive && !_paused && !FlowHasThePicture && (!Editing || _flying));
         IsMouseVisible = !_devices.MouseCaptured;
         if (Editing)
         {
@@ -201,7 +206,26 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
             return;
         }
 
-        if (ReadsDevices && (_devices.WasKeyPressed(Keys.Escape) || PadPressed(Buttons.Start)))
+        // The front end: its clock runs, and while one of its screens has the picture nothing else happens.
+        _flow?.Advance(frameSeconds);
+        if (FlowHasThePicture)
+        {
+            StepTheFlow();
+            _previousPad = _devices.Pad;
+            _previousMouse = _devices.Mouse;
+            _stepsThisFrame = 0;
+            base.Update(gameTime);
+            return;
+        }
+
+        // In one of its missions: it is told when the mission ends, and takes the keys in the moment of dying.
+        WatchTheFlowsMission();
+        bool dying = _flowOwnsTheMission && _flow is { Screen: FlowScreen.Casualty };
+        if (dying)
+        {
+            // No pausing a death.
+        }
+        else if (ReadsDevices && (_devices.WasKeyPressed(Keys.Escape) || PadPressed(Buttons.Start)))
         {
             TogglePause();
         }
@@ -234,7 +258,8 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         if (ReadsDevices)
         {
             bool leavingMenu = _devices.Keyboard.IsKeyDown(Keys.Escape) || _devices.Keyboard.IsKeyDown(Keys.Enter);
-            if (Bays.ShouldRestart(_sim, freshPress && !leavingMenu))
+            // In a test bay a press after dying starts the bay again. In a mission the casualty form does that.
+            if (!_flowOwnsTheMission && Bays.ShouldRestart(_sim, freshPress && !leavingMenu))
             {
                 RestartBay();
             }
@@ -340,6 +365,10 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         {
             _hudRenderer.Draw(_hudCanvas, HudState.DemoOf(_options.HudDemoScreen));
         }
+        else if (FlowHasThePicture)
+        {
+            _hudRenderer.Draw(_hudCanvas, FlowState());
+        }
         else if (_paused || ShowingResults)
         {
             // The game's HUD underneath, unless the free camera is out, with the wrist computer or the
@@ -349,7 +378,9 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         }
         else if (!_toggles.FlyCamera)
         {
-            _hudRenderer.Draw(_hudCanvas, _hud.Build(_sim, crosshair, _presenter.Weapon.Scoped));
+            // In a mission the casualty form says you are down; the test bays' line about pressing a key is theirs.
+            HudState playing = _hud.Build(_sim, crosshair, _presenter.Weapon.Scoped);
+            _hudRenderer.Draw(_hudCanvas, _flowOwnsTheMission && _sim.PlayerDead ? playing with { Message = null } : playing);
         }
 
         _hudCanvas.End();

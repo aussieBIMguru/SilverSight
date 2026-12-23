@@ -120,6 +120,9 @@ public readonly record struct HudState
     /// <inheritdoc cref="ScreenTabs"/>
     public int ScreenTab { get; init; }
 
+    /// <summary>What the keys do, along the foot of a screen before a mission.</summary>
+    public string? ScreenKeys { get; init; }
+
     private static readonly string[] DemoObjectives =
     [
         "(+) GET ABOARD UNSEEN", "(+) FIND A BLUE CARD", "( ) COPY THE SHIPPING FILES", "( ) FREE THE CREW", "(X) RAISE NO ALARM",
@@ -194,6 +197,8 @@ public enum HudScreen
     Wrist,
     /// <summary>The results of a finished mission.</summary>
     Results,
+    /// <summary>A screen before a mission: the title, the files, the mission list, a briefing.</summary>
+    Front,
 }
 
 /// <summary>

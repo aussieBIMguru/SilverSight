@@ -111,7 +111,8 @@ The menu is a **case file on a desk**, and it's how the story is told.
 
 - **Stage select:** a stack of folders, one per mission. Finished ones are stamped and hold your best time for each difficulty. The next one is open. The rest are sealed, with only a case number showing.
 - **Opening a folder** gives the mission's pages: situation, objectives, site photo and plan, people, equipment.
-- **Black bars:** objectives for harder difficulties are printed but blacked out. Choosing Secret Agent or Covert Agent lifts the bars, so you see what you're signing up for.
+- **Clearance comes first** (R14, D-124): Agent, Secret Agent or Covert Agent is chosen before the cases are shown, and everything on the desk is then for that clearance.
+- **Black bars:** objectives above your clearance are printed but blacked out. The bars for your own clearance are already lifted when the folder opens.
 - **Who writes in it, and how it changes** as the story turns: `STORY.md` §3.
 
 ### Unlocking

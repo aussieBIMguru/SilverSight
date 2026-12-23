@@ -63,10 +63,21 @@ public sealed partial class GameHost
             return;
         }
 
-        _ui = new ImGuiLayer(GraphicsDevice, Window, UiScale);
-        _levelFiles = LevelFiles.Default();
-        _editor = new EditorState(FirstDocument(_levelFiles));
-        _designer = new DesignerUi(_editor, _levelFiles, [.. _textures.Names]);
+        // Opened a second time in one sitting (from the menu), the panels are already there: only the level changes.
+        _levelFiles ??= LevelFiles.Default();
+        if (_ui is not null && _editor is not null && _designer is not null)
+        {
+            _editor.Open(FirstDocument(_levelFiles));
+            _designer.FitNextFrame();
+            _shownSomething = false;
+            _cameraPlaced = false;
+        }
+        else
+        {
+            _ui = new ImGuiLayer(GraphicsDevice, Window, UiScale);
+            _editor = new EditorState(FirstDocument(_levelFiles));
+            _designer = new DesignerUi(_editor, _levelFiles, [.. _textures.Names]);
+        }
         if (_options.Tool is string tool)
         {
             if (Enum.TryParse(tool, ignoreCase: true, out EditorTool named))
@@ -99,6 +110,14 @@ public sealed partial class GameHost
         if (name is null)
         {
             return new LevelDocument(_level.Def, null);
+        }
+
+        // No name at all: a new level, to be named when it is first saved.
+        if (name.Length == 0)
+        {
+            LevelDocument fresh = new(LevelEdit.Empty("untitled"), null);
+            fresh.Say("A new level. Draw a room; give it a name with File, Save as.");
+            return fresh;
         }
 
         if (!LevelFiles.IsName(name))

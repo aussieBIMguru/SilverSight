@@ -23,13 +23,13 @@ Change the number, the name and the model to match the table. If a limit stops i
 | **[R10](rounds/R10_ENGINE_PROOF.md)** | Review, the `all` bay, speed, sign-off | Fable | Built 23 Dec; **waiting for Gavin to play it and sign off the engine** |
 | **[R11](rounds/R11_DESIGNER.md)** | Level designer | Fable | Built 23 Dec without the sign-off, this once (D-120); **waiting for Gavin to use it** |
 | **[R12](rounds/R12_MISSION_LOOP.md)** | Mission loop: objectives, wrist computer, results, hostages (M7); more looks and types of people, planned from the campaign ([`LOOKS.md`](LOOKS.md)) | Fable | Built 23 Dec without the sign-off, this once (D-120); **waiting for Gavin to play it** |
-| R13 | Mission 1: Barracks (M8) | | |
-| R14 | The dossier, music, menus (M9) | | |
+| R13 | Mission 1: Barracks (M8). **Needs Gavin's layout first** (D-124); R14 is being built before it | | |
+| **[R14](rounds/R14_FRONT_END.md)** | Front end: credits, the spy, title, files, clearance, cases, dossier, death, report (the screens of M9) | Fable | **Building**, started 23 Dec on Gavin's word (D-124); P0 first, then stop to show him a page |
 | R15 on | The other eleven missions, about one a round (M10 to M12), then the finish (M13) | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
 
-R13 on aren't written yet, on purpose. They depend on how the engine turns out, and **R13 is the first real mission: it waits for Gavin to sign off the engine (R10) and say go.**
+R13 and R15 on aren't written yet, on purpose. **R13 is the first real mission: it waits for Gavin to sign off the engine (R10), say go, and bring a layout.** Before starting any round, check `ai/` for files another session has added (`workflows/ROUND_START.md`, step 0).
 
 ## Rules for every round
 

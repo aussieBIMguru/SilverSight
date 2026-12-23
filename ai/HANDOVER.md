@@ -7,15 +7,18 @@
 - **[R10](rounds/R10_ENGINE_PROOF.md) (engine proof) is built up to its sign-off and waiting for Gavin to play it.** Its play-test sheet is at the foot of the round file: `.\dev.ps1 run -- --bay all`, quiet by night and loud by day, about forty minutes. **The engine is not signed off until he has.**
 - **What R10 did:** a review of the whole codebase by four fresh readers (thirty-odd real faults fixed, each with a test; seven oversized files split); `--bay all`, the whole rig from a new roofed boat dock to the helipad with everyone on it; a bot that plays it end to end, loud and quiet; `.\dev.ps1 bench` (the worst frame of the whole rig is under a millisecond on this PC); the rig as a level file held to its builder.
 - **[R11](rounds/R11_DESIGNER.md) (level designer) is built and waiting for Gavin to use it.** `.\dev.ps1 edit example` opens a small level that is already made; `.\dev.ps1 edit <name>` starts one. The guide is one page: [`DESIGNER.md`](DESIGNER.md). Its play-test sheet is at the foot of the round file. **Nobody has used it with a hand:** every click's decision has a test and clicks were tried with a pretend pointer in stills, but typing, shortcuts, menus, the wheel, panning and flying have never been tried by anyone.
+- **[R14](rounds/R14_FRONT_END.md) (front end) is building: P0 is done, and it is stopped there on purpose.** `.\dev.ps1 run` now opens on the game: credits, the spy, title, files, clearance, cases, dossier, mission, and back by report, casualty form or abandoning. **Every screen is a plain green placeholder**; the paper look is P1 on, and **P1 is one sample page shown to Gavin before the rest is drawn.** The level designer is on the file drawer ("Level designer"), so it no longer needs a command. Nobody has pressed a key in any of it. Started on Gavin's word before Barracks and before the sign-off (D-124).
+- **Before starting any round, check `ai/` for files another session wrote** (`workflows/ROUND_START.md`, step 0). Gavin runs other sessions to grow the spec. R14's own spec was missed once this way.
+- **Mission layouts wait for Gavin.** He finds the rig's layout "a bit weird/awkward" and will give a design for real missions (backlog, "Feedback not yet acted on").
 - **[R12](rounds/R12_MISSION_LOOP.md) (mission loop) is built and waiting for Gavin to play it.** `.\dev.ps1 run -- --bay all` is now a mission, "Halcyon Platform": a briefing, objectives that grow with the difficulty, two of the crew held hostage in the mess, a wrist computer on Esc, the helipad as the way out, and a results page. Its play-test sheet is at the foot of the round file. **Nobody has played it:** a bot completes it at every difficulty, which says it can be done and nothing about whether it is good.
-- **Three rounds now wait on Gavin, in this order: R10, R11, R12.** R11 and R12 were built without waiting for R10's sign-off, on his word (D-120: "go forward with the next 2 rounds after that in sequence unattended"). If his play of R10 says the fight or the sneaking isn't fun, that is fixed first and some of R11 and R12 may be redone. **Nothing further is started until he says so:** R13 is the first real mission, and the rule stands that none is built before the engine is signed off.
+- **Three built rounds wait on Gavin's play, in this order: R10, R11, R12;** and R14 waits on his eye for P1. R11 and R12 were built without waiting for R10's sign-off, on his word (D-120: "go forward with the next 2 rounds after that in sequence unattended"). If his play of R10 says the fight or the sneaking isn't fun, that is fixed first and some of R11 and R12 may be redone. R13 is the first real mission: it isn't started until the engine is signed off and he has given a layout.
 - **People are no longer all one man** (Gavin, 23 Dec 2026). [`LOOKS.md`](LOOKS.md) plans who appears in each of the twelve missions and what they wear: two bodies, about thirty-five outfits. Built so far: the woman's body, the skirt as a part of the body (hit where it is drawn), and five outfits (crew in overalls and hard hats, white coats, a long evening dress). `--bay deck` has them lined up beside the officer. Three questions for Gavin are at the foot of `LOOKS.md`.
 - **What R12's bot measured:** CAMPAIGN's balance rule holds on the rig's mission as it stands (average wins 8 in 12 on Agent, good 8 in 12 on Secret Agent, only a near-perfect quiet player on Covert Agent). Going in loud costs the crew: the alarm starts the captor's count. The table is in the round file.
 - **Two things R10's bot found for Gavin to judge:** the difficulties are far apart over a whole level (a regular player clears it loud 12 in 12 on Agent, 6 on Secret Agent, never on Covert Agent) with nothing on the rig to heal or re-armour you; and a stray round can jam a needed lock for good.
 - **A rule changed in R10: what can't be drawn can't be seen.** A line of sight that leaves the rooms (over a rail, across open water) is now "not seen" for guards, cameras and reach. If a guard fails to see the player somewhere he plainly should, this is the first place to look (`Level.HasLineOfSight`).
 - **R5 to R9 are closed** on Gavin's "ive tested all of these, they are ok for now" (23 Dec 2026; [`rounds/SIGNOFF_R5_R9.md`](rounds/SIGNOFF_R5_R9.md)). None of it is final tuning. D-116 stands (any bullet in the head kills; Covert Agent is easier for it).
 - **Not yet tried by Gavin, from R4:** the scope after its fix, the strike by hand, the louder Wren 9, bullet holes on a door (`--bay door`). **No gamepad has ever been plugged in.**
-- **State:** 0 warnings, 1054 tests pass and one measurement is skipped by design (about 22 s), `.\dev.ps1 check` green. All committed on `develop`, nothing pushed.
+- **State:** 0 warnings, 1078 tests pass and one measurement is skipped by design (about 22 s), `.\dev.ps1 check` green. All committed on `develop`, nothing pushed.
 - **Tooling:** `git` isn't on PATH; use GitHub Desktop's copy (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`). Shaders build through the `dotnet-mgcb` local tool. Don't add `2>&1` to `dotnet` commands in PowerShell 5.1: it turns stderr lines into errors. Warnings are errors in every build now (`Directory.Build.props`); shader warnings fail `dev.ps1 build` and `check`.
 - [`KICKOFF.md`](KICKOFF.md) lists every round and how to start it. The story is in [`STORY.md`](STORY.md).
 
@@ -30,7 +33,8 @@
 | R10 Engine proof | M5 | **Built; waiting for Gavin's sign-off** |
 | R11 Level designer | M6 | **Built; waiting for Gavin to use it** |
 | [R12 Mission loop](rounds/R12_MISSION_LOOP.md) | M7 | **Built; waiting for Gavin to play it** |
-| R13 Mission 1: Barracks | M8 | Not started. Waits for the engine's sign-off and Gavin's word |
+| R13 Mission 1: Barracks | M8 | Not started. Waits for the engine's sign-off, Gavin's word and his layout |
+| [R14 Front end](rounds/R14_FRONT_END.md) | M9 | **Building: P0 done; P1 is shown to Gavin first** |
 
 ## Working
 
@@ -43,7 +47,8 @@
 - **Missions (sim):** objectives as data in the level, judged by the sim each step from its own state; eleven kinds; rules of engagement that can lift on the radio; time, accuracy, kills and knock-outs apart, alarms and hostages counted. How it works: ENGINE §11.
 - **People who aren't guards (sim):** hostages held, freed by holding Use, following or making for the way out, safe when there, dropping at gunfire; a captor who turns on his hostage and counts; civilians who cower at a gun. Two bodies, skirts, eight outfits.
 - **Wrist computer and results:** Esc opens five pages (objectives, briefing, kit, status, and the old pause menu); a finished mission ends on its results.
-- **Level designer** (`--edit`): plan and 3D views, seventeen tools, properties to type, a checker that points at each problem, undo for every step, safe saves with a backup and an autosave, F5 to play and Esc to come back. How it is put together: ENGINE §10. **Rooms are the spaces and walls are the gaps:** rooms that touch are joined by the designer itself.
+- **Front end (R14 P0):** `Game/Screens/ScreenFlow` is every screen outside a mission as rules with no drawing; three save files in `%LOCALAPPDATA%\SilverSight\files` (`FileCabinet`), a damaged one falling back to its backup; the unlock rule in `Sim/Missions/CaseLadder`. Clearance is chosen before the cases; each clearance has its own ladder. The rig is a stand-in case outside the twelve. Tab is Start.
+- **Level designer** (from the file drawer, or `--edit`): plan and 3D views, seventeen tools, properties to type, a checker that points at each problem, undo for every step, safe saves with a backup and an autosave, F5 to play and Esc to come back. How it is put together: ENGINE §10. **Rooms are the spaces and walls are the gaps:** rooms that touch are joined by the designer itself.
 - **Drawing:** the level through its portals with baked and live light; figures; the gun and hands; marks; tracers (hidden by what is in front of them); muzzle flash. **HUD** on its own low-res picture. **Sound:** 46 synthesised effects placed by position, footsteps by floor, room echo, wind, sea and hum. **Input:** mouse and keys or gamepad; `bindings.json` beside the exe.
 - **The rig:** block, pump room, boat dock, drill hall, secure wing, deck and helipad, lamp store, firing range, drill room, barracks. Day or night. Bays: `all`, `move`, `deck`, `light`, `range`, `hud`, `dummy`, `guards`, `ambush`, `devices`. Who is on the rig in each is in `Game/Bays.cs`.
 
@@ -55,6 +60,7 @@ Copy the PNG from `assets/textures/generated` to `assets/textures/custom` with t
 
 Smoke runs send no key presses, so anything that needs input or time is proven by tests and by stills set up from the command line. **Claude has heard nothing and seen nothing move.**
 
+- **From R14 P0:** no key has been pressed in the front end by anyone. Never run in the window: a mission started from the desk, finished, died in, or abandoned; the designer opened from the drawer and closed; a real save file written to the user's folder (stills use a scratch set). Seen as stills: title, files, cases, a dossier page, the casualty form.
 - **From R12:** nobody has seen anyone follow, cower, be freed or be shot by a captor; the kneel and the cower except once each, standing still; a skirt on someone walking; four of the wrist computer's six pages, or any page being turned; the results over a real finished mission. No sound was added for objectives or the radio. Seen as stills: the line-up of new people on the deck; the crew kneeling in the mess; the objectives page (made up, and real on Covert Agent); the results page (made up); the designer's mission panel and a hostage's properties.
 - **From R11, the designer:** never tried by anyone: typing in a box, every keyboard shortcut, the menus (new, open, save, save as, the backup), the wheel, panning, flying the 3D view, F5 and Esc by key, the autosave firing, and all of it in motion. Seen as stills, some with a pretend pointer: the rig and the example in the plan; a crate dragged with the 3D view following; a wall dragged; a room being dragged out with its size; each kind of thing picked with its properties; playing from the designer and coming back. If a grey "Assertion failed" box appears, it is Dear ImGui refusing something a panel asked (ENGINE §10).
 - **From R10:** anything in the `all` bay moving (the bot's runs are headless); a tracer in flight; lamps re-baking after a blast; a restart after dying with the alarm on; the bench's window. Seen as stills: the dock, the launch, the corridor with a patrol, the deck at night with the garrison, the drill hall with the kit, the wing's lobby.
@@ -85,6 +91,7 @@ All first guesses. Hostages and civilians: the named constants at the top of `Si
 ```
 src/SilverSight/          Program (crash log, --dump-sounds, --dump-levels), LaunchOptions,
                           GameHost (loop) + .Bay (start, restart, day and night) + .Pause + .Debug (keys, smoke, bench)
+                          + .Flow (the front end in the window; missions it starts; the designer from its drawer)
                           + .Edit (the designer in the window) + .Edit.Files (open, save, play and come back)
                           Design/DesignerUi (panels) + .Menu, .Plan, .Properties, .Properties.Things, .Mission
 src/SilverSight.Engine/   Ui/ImGuiLayer (our binding to Dear ImGui); Input/InputDevices; Rendering/RetroTarget, HudCanvas, MeshBuilder, Mesh, DynamicMesh,
@@ -98,6 +105,7 @@ src/SilverSight.Game/     Bays (who is on the rig in each bay, where you start, 
                           WristComputer (+ MissionReport: the results)
                           Audio/Sounds (+ .Arsenal), SoundDirector (+ .Rooms); Art/TextureFiles, TextureSet, GunModels
                           Debug/DebugToggles, DebugOverlay, LevelOverlay, FrameStats, BenchRun
+                          Screens/ScreenFlow (+ .Views), PersonnelFile (+ FileCabinet), Cases
                           Design/EditorState (+ .Tools: what every click does), PlanView (camera, picking),
                           LevelFiles (save, backup, autosave), ExampleLevel (the worked example's recipe)
 src/SilverSight.Sim/      GameSim (the step) + .Use, .Noise, .Fight, .Blast, .Weapons, .Thrown
@@ -144,6 +152,7 @@ After `dotnet run --project src/SilverSight --`, or `.\dev.ps1 run --`:
 - `--hud-demo [terminal|safe|inventory|wrist|results]`. `--paused`. `--wrist objectives|briefing|kit|status|menu` (paused, on that page). `--view x,y,z,yaw,pitch`. `--map`. `--doors-open`. `--break id,id`. `--flash`. `--time seconds`. `--4x3`.
 - `--smoke [file.png]`: 30 frames, save the picture and `<file>_window.png`, exit.
 - `--bench [file.txt]` `--bench-seconds n`: measure the rig's widest views and exit. `--dump-sounds [folder]`. `--dump-levels [folder]`.
+- **With no arguments the game opens on the front end.** `--no-intro` starts at the title. `--screen credits|spy|title|files|clearance|cases|dossier|death|report` opens on one screen (with `--time` for a moment of a sequence). Any of `--bay`, `--level`, `--edit`, `--smoke`, `--bench`, `--view` goes straight in as before.
 - `--edit [name]`: the designer. `--level name`: play a designed level. For stills of the designer in a smoke run: `--pointer x1,y1,x2,y2` (a pretend pointer that presses and drags), `--tool name`, `--edit-play [back]`.
 
 ## Controls and debug keys
@@ -151,7 +160,8 @@ After `dotnet run --project src/SilverSight --`, or `.\dev.ps1 run --`:
 - Mouse look, WASD, Shift walk, Left Ctrl crouch, Space jump, E use. Left mouse fire, right mouse aim (hold), R reload, wheel or 1 to 7 change weapon (5 shotgun, 6 knife, 7 grenades), H holster, F or middle mouse strike, Q and E lean while aiming. Hold I for what you carry. G sets off remote charges. Terminal: W and S move, E or fire chooses, Space leaves. Safe: the mouse turns the dial. Any fresh press after dying starts the bay again.
 - Gamepad: sticks move and look, right trigger fire, left trigger aim, A jump, B crouch, X use or reload, Y next weapon, left bumper previous, right bumper gadget, right stick click strike, left stick click walk, Back inventory, D-pad down holster.
 - F1 picture size · F2 scene rate · F3 filter · F4 fog · F5 dither · F6 wireframe · F7 overlay · F8 free camera · F9 room, portal and guard lines · F10 break the nearest lamp · F11 flash · F12 screenshot · N day or night.
-- **Esc (or Start) pauses** and opens the wrist computer: A and D turn its pages, W and S move on the menu page, Enter chooses. "THE WHOLE RIG" is the menu's first bay, and the mission. Hold E beside a hostage to free them.
+- **Front end:** W S or arrows move, Enter or Space confirms, Esc goes back a step, **Tab (Start on a pad) goes straight into the mission**, any key skips the intro. After dying, any key brings up the casualty form and Enter re-opens the case.
+- **Esc (or Start) pauses** and opens the wrist computer (its menu page has "Abandon the case", asked twice): A and D turn its pages, W and S move on the menu page, Enter chooses. "THE WHOLE RIG" is the menu's first bay, and the mission. Hold E beside a hostage to free them.
 
 ## Commands
 

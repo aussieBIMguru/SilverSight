@@ -73,7 +73,7 @@ public sealed partial class GameHost
                 if (document.Dirty && document.Name is string named)
                 {
                     _levelFiles.Autosave(named, document.Level, out _);
-                    Exit();
+                    LeaveTheDesigner();
                 }
                 else if (document.Dirty && !_closeAsked)
                 {
@@ -82,7 +82,7 @@ public sealed partial class GameHost
                 }
                 else
                 {
-                    Exit();
+                    LeaveTheDesigner();
                 }
 
                 break;

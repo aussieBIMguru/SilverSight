@@ -4,6 +4,10 @@
 
 ## Start it
 
+**From the game** (R14): run it (`.\dev.ps1 run`), press a key or two to the file drawer, and choose **Level designer**. Pick a new level, one of yours, or the rig to look at. File, Close the designer comes back to the drawer.
+
+Or straight in from the command line, which is quicker when you are going back and forth:
+
 ```powershell
 .\dev.ps1 edit example     # the worked example: a yard, a guardroom, a corridor, a locked vault
 .\dev.ps1 edit cellar      # opens assets/levels/custom/cellar.json, or starts it if there is none

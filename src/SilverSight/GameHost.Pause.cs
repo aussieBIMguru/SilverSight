@@ -18,7 +18,8 @@ public sealed partial class GameHost
     private MouseState _previousMouse;
 
     /// <summary>True when the mission has been completed and its results are up: the sim stands still.</summary>
-    private bool ShowingResults => _sim.Mission.Outcome == MissionOutcome.Complete && !Editing;
+    /// <remarks>Only where the game was started straight into a bay or a level. A mission begun from the cases ends on the flow's own report.</remarks>
+    private bool ShowingResults => _sim.Mission.Outcome == MissionOutcome.Complete && !Editing && !_flowOwnsTheMission;
 
     private bool PadPressed(Buttons button) => _devices.Pad.IsButtonDown(button) && _previousPad.IsButtonUp(button);
 
@@ -111,6 +112,10 @@ public sealed partial class GameHost
                 _time = _time == RigTime.Day ? RigTime.Night : RigTime.Day;
                 _pauseMenu.Show(Difficulty.Find(_options.Difficulty).Name, _time == RigTime.Night);
                 _wrist.Write(_sim);
+                break;
+
+            case PauseAction.Abandon:
+                AbandonTheCase();
                 break;
 
             case PauseAction.Quit:
