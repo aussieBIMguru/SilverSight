@@ -5,9 +5,9 @@ namespace SilverSight.Sim.Levels;
 
 /// <summary>
 /// VIENNA, the third mission (CAMPAIGN 3 ◆): a canal quay and the old streets behind it at dusk. You meet
-/// the contact at the rail; he is shot from across the water; the police are called to look for whoever
-/// was standing over him; and you get to the safe house, number 14, by the lit streets, the dark towpath,
-/// or three locked courtyards that the dead man's key opens.
+/// the contact at the rail; he is shot from across the water; the police come out to look for whoever
+/// was standing over him; and you get to the safe house, number 14, by the lit streets, the dark towpath
+/// and lanes, three locked courtyards that the dead man's key opens, or over two roofs by fire ladder.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -17,7 +17,9 @@ namespace SilverSight.Sim.Levels;
 /// that it should not feel orthogonal). The safe house is in the south-east corner.
 /// </para>
 /// <para>
-/// The open ground is written by <see cref="Yard"/>. The people and the mission are in
+/// The open ground is written by <see cref="Yard"/>. The roofs are in <c>Vienna.Roofs.cs</c>, the
+/// streets' lamps and cover in <c>Vienna.Streets.cs</c>, what is only looked at in
+/// <c>Vienna.Skyline.cs</c> and <c>Vienna.Dressing.cs</c>, and the people and the mission in
 /// <c>Vienna.People.cs</c>. The streets are invented: no real square or building is copied.
 /// </para>
 /// </remarks>
@@ -44,16 +46,22 @@ public static partial class Vienna
     /// <summary>Where the contact waits, at the rail.</summary>
     public static readonly Vector3 Meeting = new(26f, 0f, 14.2f);
 
+    /// <summary>Where along the quay each footbridge comes over the rail.</summary>
+    private static readonly float[] BridgeX = [81f, 118f];
+
     private const float Wall = 0.3f, Ceiling = 3f, Probe = Wall / 2f + 0.06f;
 
     private static readonly RoomLook Street = new("facade_town", "cobbles", "cobbles");
-    private static readonly RoomLook Court = new("concrete_wall", "cobbles", "cobbles");
-    private static readonly RoomLook Parlour = new("carriage_panel", "floor_tiles", "ceiling_panels");
+    private static readonly RoomLook Court = new("tenement", "cobbles", "cobbles");
+    private static readonly RoomLook Parlour = new("wallpaper", "parquet", "ceiling_plaster");
+    private static readonly RoomLook Station = new("concrete_wall", "floor_tiles", "ceiling_panels");
     private static readonly RoomLook Frame = new("door_frame", "cobbles", "door_frame");
 
     /// <summary>
     /// Dusk: enough to see the street by, and still under the line the police count as dark
-    /// (<see cref="Actors.GuardTuning.DarkBelow"/>), so anywhere without a lamp hides you. A first guess.
+    /// (<see cref="Actors.GuardTuning.DarkBelow"/>). Dark shortens how far a man is seen, to about
+    /// fifteen metres; it does not hide anyone nearer than that. What hides you close to is something
+    /// between you and him. A first guess.
     /// </summary>
     public static readonly Vector3 Dusk = new(0.17f, 0.145f, 0.16f);
 
@@ -64,29 +72,29 @@ public static partial class Vienna
     private static readonly DoorDef Wooden = new(DoorKind.Swing, "door_panel", OpenSeconds: 0.6f);
     private static readonly DoorDef Gate = new(DoorKind.Swing, "door_panel", OpenSeconds: 0.7f) { Locked = true, HoldSeconds = 8f };
 
-    /// <summary>A block of houses that stands square: where it is on the ground.</summary>
-    private static readonly (string Id, float X0, float Z0, float X1, float Z1)[] Blocks =
+    /// <summary>A block of houses that stands square: where it is on the ground, and which house front it wears.</summary>
+    private static readonly (string Id, float X0, float Z0, float X1, float Z1, string Front)[] Blocks =
     [
-        ("block.west", 6f, 22f, 38f, 48f),
-        ("block.square.west", 6f, 55f, 32f, 81f),
-        ("block.south.west", 6f, 88f, 58f, 114f),
-        ("block.safe.west", 124f, 88f, 127.7f, 114f),
-        ("block.safe.east", 142.3f, 88f, 146f, 114f),
-        ("block.safe.south", 127.7f, 100.3f, 142.3f, 114f),
+        ("block.west", 6f, 22f, 38f, 48f, "facade_town"),
+        ("block.square.west", 6f, 55f, 32f, 81f, "tenement"),
+        ("block.south.west", 6f, 88f, 58f, 114f, "tenement"),
+        ("block.safe.west", 124f, 88f, 127.7f, 114f, "facade_town"),
+        ("block.safe.east", 142.3f, 88f, 146f, 114f, "facade_town"),
+        ("block.safe.south", 127.7f, 100.3f, 142.3f, 114f, "facade_town"),
     ];
 
     /// <summary>
-    /// A block, or the church, set at an angle: its middle, its size, and how far it is turned. The
-    /// ground takes turns of 10 to 80 degrees and no others (<see cref="Yard.Angled"/> clamps, which is
-    /// how the first build came to have walls at one angle and upper floors at another): a lean the
-    /// other way is a turn of nearly ninety with the width and depth changed over.
+    /// A block, or the church, set at an angle: its middle, its size, how far it is turned, how high it
+    /// is drawn, and its front. The ground takes turns of 10 to 80 degrees and no others
+    /// (<see cref="Yard.Angled"/> reports any other): a lean the other way is a turn of nearly ninety
+    /// with the width and depth changed over.
     /// </summary>
-    private static readonly (string Id, float X, float Z, float Width, float Depth, float Yaw, float Top)[] Turned =
+    private static readonly (string Id, float X, float Z, float Width, float Depth, float Yaw, float Top, string Front)[] Turned =
     [
-        ("block.east", 124f, 35f, 44f, 22f, 12f, RoofTop),
-        ("block.square.east", 125f, 69f, 22f, 36f, 78f, RoofTop),
-        ("block.south", 92f, 101f, 46f, 20f, 10f, RoofTop),
-        ("church", 76f, 68f, 14f, 20f, 18f, 14f),
+        ("block.east", 124f, 35f, 44f, 22f, 12f, RoofTop, "facade_town"),
+        ("block.square.east", 125f, 69f, 22f, 36f, 78f, RoofTop, "facade_town"),
+        ("block.south", 92f, 101f, 46f, 20f, 10f, RoofTop, "tenement"),
+        ("church", 76f, 68f, 14f, 20f, 18f, 14f, "wall_stone"),
     ];
 
     /// <summary>Builds the level. Any trouble the builder had is in <paramref name="problems"/>.</summary>
@@ -110,66 +118,60 @@ public static partial class Vienna
         // The rail along the water, the whole length of the quay.
         yard.Fence("quay.rail", 0f, RailZ, LandX, RailZ);
 
-        foreach ((string id, float x0, float z0, float x1, float z1) in Blocks)
+        foreach ((string id, float x0, float z0, float x1, float z1, string front) in Blocks)
         {
-            yard.Solid(id, x0, z0, x1, z1, "facade_town");
+            yard.Solid(id, x0, z0, x1, z1, front);
         }
 
-        foreach ((string id, float x, float z, float width, float depth, float yaw, _) in Turned)
+        foreach ((string id, float x, float z, float width, float depth, float yaw, _, string front) in Turned)
         {
-            yard.Angled(id, new Vector2(x, z), width, depth, yaw, id == "church" ? "concrete_wall" : "facade_town");
+            yard.Angled(id, new Vector2(x, z), width, depth, yaw, front);
         }
 
-        // The courtyards are one walled block; the safe house is a room with a front on the lane.
-        yard.Solid("courts", 46.7f, 22.3f, 93.3f, 44.3f, "concrete_wall");
+        // The courtyards are one block of houses seen from behind; the safe house is a room with a front on the lane.
+        yard.Solid("courts", 46.7f, 22f, 93.3f, 44.3f, "facade_town");
         yard.Solid(SafeHouse, 127.7f, 88f, 142.3f, 100.3f, "facade_town");
         yard.Build();
 
-        BuildCourtyards(b, yard, trouble);
-        BuildSafeHouse(b, yard, trouble);
-        BuildSkyline(b, yard);
-        BuildRoofs(b, yard, trouble);
-        BuildStreets(b, yard, trouble);
-        BuildDressing(b, yard, trouble);
-        BuildPeople(b, yard, trouble);
+        Site site = new(b, yard, trouble);
+        BuildCourtyards(site);
+        BuildSafeHouse(site);
+        BuildSkyline(site);
+        BuildRoofs(site);
+        BuildStreets(site);
+        BuildDressing(site);
+        BuildLandmarks(site);
+        BuildPeople(site);
         BuildMission(b);
 
         problems = [.. b.Problems, .. trouble, .. yard.Problems];
         LevelDef built = b.Build();
         return built with
         {
-            // The last of the light in the west, and the canal's water for what lies beyond the roofs.
-            Sky = new SkyDef(new Vector3(0.09f, 0.09f, 0.2f), new Vector3(0.44f, 0.22f, 0.13f), -0.8f, "sea", built.Sky.SkyTexture),
+            // The last of the light in the west. What lies under the sky where nothing is drawn is more
+            // street: the first build had the canal's water there, and a courtyard nobody could see into
+            // from the roofs showed as a lit lake.
+            Sky = new SkyDef(new Vector3(0.09f, 0.09f, 0.2f), new Vector3(0.44f, 0.22f, 0.13f), -0.8f, "cobbles", built.Sky.SkyTexture),
         };
     }
 
     /// <summary>Builds the level.</summary>
     public static LevelDef Build() => Build(out _);
 
-    /// <summary>Cuts a door from a room through to the street beside it.</summary>
-    private static void StreetDoor(LevelBuilder b, Yard yard, List<string> trouble, string room, float x, float z, float width, DoorDef? door)
-    {
-        string ground = string.Empty;
-        foreach ((float dx, float dz) in ((float, float)[])[(Probe, 0f), (-Probe, 0f), (0f, Probe), (0f, -Probe)])
-        {
-            ground = ground.Length > 0 ? ground : yard.At(x + dx, z + dz);
-        }
-
-        if (ground.Length == 0 || b.Doorway(ground, room, new Vector2(x, z), width, 2.1f, Frame, door).Count == 0)
-        {
-            trouble.Add($"The street door of '{room}' at ({x}, {z}) has no street to open onto.");
-        }
-    }
-
     /// <summary>
-    /// Three walled yards in a row behind the quay, dark, with washing and handcarts. The gate from the
-    /// arcade street and the door from the alley are both locked from the street, and the dead man's key
-    /// opens either; from inside they open by hand. So they are a way through for someone who went back
-    /// to the body, and for nobody else.
+    /// Three yards behind a row of houses, dark, with washing and handcarts, and the houses' back
+    /// windows over them. The gate from the arcade street, the door from the alley and the door into
+    /// the lane are all locked from the street, and the dead man's key opens any of them (try the door
+    /// with the key on you, or its lock); from inside they open by hand. So they are a way through and a
+    /// way south for someone who went back to the body, and for nobody else.
     /// </summary>
-    private static void BuildCourtyards(LevelBuilder b, Yard yard, List<string> trouble)
+    private static void BuildCourtyards(Site s)
     {
-        RoomDef Open(RoomDef room) => room with { OpenSky = true, Ambient = Dusk, Fog = new FogDef(Haze, 20f, 110f), LightCell = 2f, TextureMetres = WallTop };
+        LevelBuilder b = s.Builder;
+        RoomDef Open(RoomDef room) => room with
+        {
+            OpenSky = true, SeenFromAbove = true, Ambient = Dusk, Fog = new FogDef(Haze, 20f, 110f), LightCell = 2f, TextureMetres = WallTop,
+        };
         (float X0, float X1)[] spans = [(47f, 62f), (62.3f, 77.3f), (77.6f, 93f)];
         for (int i = 0; i < spans.Length; i++)
         {
@@ -178,236 +180,192 @@ public static partial class Vienna
 
         b.Doorway(Courtyards[0], Courtyards[1], new Vector2(62.15f, 30f), 1.3f, 2.1f, Frame, Wooden);
         b.Doorway(Courtyards[1], Courtyards[2], new Vector2(77.45f, 38f), 1.3f, 2.1f, Frame, Wooden);
-        StreetDoor(b, yard, trouble, Courtyards[0], 46.85f, 34f, 1.4f, Gate);
-        StreetDoor(b, yard, trouble, Courtyards[2], 93.15f, 30f, 1.2f, Gate);
-        b.Device(new DeviceDef { Id = "court.gate.lock", Room = yard.At(46.2f, 35.4f), Position = new Vector3(46.67f, 1.2f, 35.4f), Kind = DeviceKind.KeyLock, Key = "vienna.key", Door = new Vector2(46.85f, 34f) });
-        b.Device(new DeviceDef { Id = "court.alley.lock", Room = yard.At(93.8f, 31.4f), Position = new Vector3(93.33f, 1.2f, 31.4f), Kind = DeviceKind.KeyLock, Key = "vienna.key", Door = new Vector2(93.15f, 30f) });
+        // Each way in: its door, the lock on the street side of it, and a spot in the street the lock is filed under.
+        (string Id, int Yard, float X, float Z, float Width, float LockX, float LockZ, float StreetX, float StreetZ)[] gates =
+        [
+            ("court.gate.lock", 0, 46.85f, 34f, 1.4f, 46.67f, 35.4f, 46.2f, 35.4f),
+            ("court.alley.lock", 2, 93.15f, 30f, 1.2f, 93.33f, 31.4f, 93.8f, 31.4f),
+            ("court.lane.lock", 2, 85f, 44.15f, 1.2f, 86.4f, 44.33f, 86.4f, 44.8f),
+        ];
+        foreach ((string id, int yardIndex, float x, float z, float width, float lockX, float lockZ, float streetX, float streetZ) in gates)
+        {
+            s.StreetDoor(Courtyards[yardIndex], x, z, width, Gate);
+            b.Device(new DeviceDef
+            {
+                Id = id, Room = s.Yard.At(streetX, streetZ), Position = new Vector3(lockX, 1.2f, lockZ), Kind = DeviceKind.KeyLock, Key = "vienna.key", Door = new Vector2(x, z),
+            });
+        }
 
         // What is in them: things to stand behind, and one lamp over a cellar door in the middle yard.
-        b.Prop("court.1.cart", Courtyards[0], new Vector3(50f, 0f, 25f), new Vector3(52.4f, 1.1f, 26.4f), "crate_wood", 1.2f, 24f);
-        b.Prop("court.1.bush", Courtyards[0], new Vector3(55f, 0f, 40.4f), new Vector3(59f, 1.2f, 42f), "foliage", 1.2f);
+        b.Prop("court.1.cart", Courtyards[0], new Vector3(47.4f, 0f, 24f), new Vector3(49.8f, 1.1f, 25.4f), "crate_wood", 1.2f);
+        b.Prop("court.1.bush", Courtyards[0], new Vector3(55f, 0f, 41.6f), new Vector3(60f, 1.2f, 43f), "hedge", 1.2f);
         b.Crate("court.1.crates", Courtyards[0], new Vector3(48f, 0f, 41f), new Vector3(49.2f, 1.2f, 42.2f), yawDegrees: 15f);
-        b.Prop("court.2.well", Courtyards[1], new Vector3(68.6f, 0f, 31.6f), new Vector3(70.6f, 0.9f, 33.6f), "concrete_wall", 1f, 30f);
+        b.Prop("court.1.washing", Courtyards[0], new Vector3(51f, 1.5f, 30f), new Vector3(60f, 2.3f, 30.1f), "cloth_white", 1.5f);
+        b.Prop("court.2.well", Courtyards[1], new Vector3(68.6f, 0f, 31.6f), new Vector3(70.6f, 0.9f, 33.6f), "wall_stone", 1f, 30f);
         b.Prop("court.2.washing", Courtyards[1], new Vector3(64f, 1.5f, 26f), new Vector3(76f, 2.3f, 26.1f), "cloth_white", 1.5f);
-        b.Prop("court.2.bush", Courtyards[1], new Vector3(72f, 0f, 41f), new Vector3(76f, 1.2f, 42.6f), "foliage", 1.2f);
+        b.Prop("court.2.bush", Courtyards[1], new Vector3(71f, 0f, 41.6f), new Vector3(76f, 1.2f, 43f), "hedge", 1.2f);
         b.Lamp("court.2.lamp", Courtyards[1], new Vector3(69.8f, 2.9f, 23.2f), WarmLamp, 5f);
-        b.Prop("court.3.barrels", Courtyards[2], new Vector3(79f, 0f, 24f), new Vector3(81f, 1.1f, 25.2f), "drum", 1f);
-        b.Prop("court.3.cart", Courtyards[2], new Vector3(85f, 0f, 39f), new Vector3(87.6f, 1.1f, 40.5f), "crate_wood", 1.2f, -20f);
-        b.Prop("court.3.bush", Courtyards[2], new Vector3(88f, 0f, 24f), new Vector3(92f, 1.2f, 25.6f), "foliage", 1.2f);
+        b.Prop("court.3.barrels", Courtyards[2], new Vector3(78f, 0f, 22.9f), new Vector3(80f, 1.1f, 24.1f), "wood_dark", 1f);
+        b.Prop("court.3.cart", Courtyards[2], new Vector3(90.2f, 0f, 37f), new Vector3(92.7f, 1.1f, 38.5f), "crate_wood", 1.2f);
+        b.Prop("court.3.bush", Courtyards[2], new Vector3(87f, 0f, 22.9f), new Vector3(92.4f, 1.2f, 24.4f), "hedge", 1.2f);
+        b.Prop("court.3.washing", Courtyards[2], new Vector3(79f, 1.5f, 34f), new Vector3(88f, 2.3f, 34.1f), "cloth_white", 1.5f);
+
+        // The houses these are the backs of: their upper floors on all four sides, lit and dark windows,
+        // letter boxes by the doors, and two people at home.
+        string anywhere = Courtyards[1];
+        (float X0, float Z0, float X1, float Z1)[] backs = [(46.7f, 22f, 93.3f, 22.6f), (46.7f, 44f, 93.3f, 44.3f), (46.7f, 22f, 47f, 44.3f), (93f, 22f, 93.3f, 44.3f)];
+        for (int i = 0; i < backs.Length; i++)
+        {
+            (float x0, float z0, float x1, float z1) = backs[i];
+            b.Scenery($"courts.back.{i + 1}", anywhere, new Vector3(x0, WallTop, z0), new Vector3(x1, RoofTop, z1), "tenement", WallTop);
+        }
+
+        b.Scenery("courts.roof", anywhere, new Vector3(46.2f, RoofTop, 21.8f), new Vector3(93.8f, RoofTop + 0.2f, 22.9f), "roof_felt", 3f);
+        b.Scenery("courts.roof.south", anywhere, new Vector3(46.2f, RoofTop, 43.7f), new Vector3(93.8f, RoofTop + 0.2f, 44.8f), "roof_felt", 3f);
+        for (int i = 0; i < 3; i++)
+        {
+            float x = spans[i].X0 + 3f;
+            b.Scenery($"court.{i + 1}.letters", Courtyards[i], new Vector3(x, 1f, 43.9f), new Vector3(x + 1.2f, 1.9f, 43.98f), "mailboxes", 1.2f);
+            b.Scenery($"court.{i + 1}.backdoor", Courtyards[i], new Vector3(x + 2f, 0f, 43.92f), new Vector3(x + 3.1f, 2.1f, 43.98f), "door_panel", 2.1f);
+        }
+
+        b.Person("court.woman", Courtyards[1], new Vector3(66f, 0f, 27f), South, "coat_woman", FigureRole.Civilian, follows: false);
+        b.Person("court.man", Courtyards[2], new Vector3(84f, 0f, 30f), West, "traveller", FigureRole.Civilian, follows: false);
     }
 
     /// <summary>Number 14: one room behind a front door on the lane. The mission ends when you are inside.</summary>
-    private static void BuildSafeHouse(LevelBuilder b, Yard yard, List<string> trouble)
+    private static void BuildSafeHouse(Site s)
     {
-        // A front room, not a hall: eight metres by seven, lit warm, with what a room kept ready has in it.
-        b.Box(SafeHouse, 131f, 88.3f, 139f, 95.3f, 0f, Ceiling, Parlour, room => room with { Ambient = new Vector3(0.15f, 0.13f, 0.11f), TextureMetres = 2.55f });
-        StreetDoor(b, yard, trouble, SafeHouse, 135f, 88.15f, 1.2f, Wooden);
-        b.Lamp("safehouse.lamp", SafeHouse, new Vector3(135f, Ceiling - 0.15f, 92f), WarmLamp, 7.5f);
-        b.Prop("safehouse.table", SafeHouse, new Vector3(135.8f, 0f, 92.2f), new Vector3(137.8f, 0.8f, 93.4f), "timber_wall", 1.2f);
-        b.Prop("safehouse.chair.1", SafeHouse, new Vector3(135.1f, 0f, 92.5f), new Vector3(135.6f, 0.45f, 93f), "timber_wall", 0.6f);
-        b.Prop("safehouse.chair.2", SafeHouse, new Vector3(136.5f, 0f, 93.6f), new Vector3(137f, 0.45f, 94.1f), "timber_wall", 0.6f);
+        LevelBuilder b = s.Builder;
+
+        // A front room, not a hall: eight metres by seven, papered, lit warm, with what a room kept ready has in it.
+        b.Box(SafeHouse, 131f, 88.3f, 139f, 95.3f, 0f, Ceiling, Parlour, room => room with { Ambient = new Vector3(0.15f, 0.13f, 0.11f), TextureMetres = 1.5f });
+        s.StreetDoor(SafeHouse, 135f, 88.15f, 1.2f, Wooden);
+        b.Lamp("safehouse.lamp", SafeHouse, new Vector3(135f, Ceiling - 0.4f, 92f), WarmLamp, 7.5f);
+        b.Prop("safehouse.table", SafeHouse, new Vector3(135.8f, 0f, 92.2f), new Vector3(137.8f, 0.8f, 93.4f), "wood_polished", 1.2f);
+        b.Prop("safehouse.chair.1", SafeHouse, new Vector3(135.1f, 0f, 92.5f), new Vector3(135.6f, 0.45f, 93f), "joinery", 0.6f);
+        b.Prop("safehouse.chair.2", SafeHouse, new Vector3(136.5f, 0f, 93.6f), new Vector3(137f, 0.45f, 94.1f), "joinery", 0.6f);
         b.Prop("safehouse.wireless", SafeHouse, new Vector3(136.9f, 0.8f, 92.4f), new Vector3(137.6f, 1.2f, 92.9f), "console", 0.6f);
         b.Prop("safehouse.stove", SafeHouse, new Vector3(131.2f, 0f, 93.6f), new Vector3(132.2f, 1.3f, 95.1f), "hull_rust", 1f);
-        b.Prop("safehouse.dresser", SafeHouse, new Vector3(138.1f, 0f, 89.2f), new Vector3(138.8f, 1.9f, 91.6f), "timber_wall", 1f);
+        b.Prop("safehouse.dresser", SafeHouse, new Vector3(138.1f, 0f, 89.2f), new Vector3(138.8f, 1.9f, 91.6f), "bookshelf", 1.9f);
         b.Prop("safehouse.bed", SafeHouse, new Vector3(131.2f, 0f, 88.6f), new Vector3(133.2f, 0.55f, 89.6f), "cloth_white", 1f);
-        b.Scenery("safehouse.rug", SafeHouse, new Vector3(132.6f, 0.005f, 90.2f), new Vector3(136.2f, 0.02f, 92f), "cloth_orange", 1.5f);
-        b.Scenery("safehouse.picture", SafeHouse, new Vector3(133.6f, 1.4f, 95.24f), new Vector3(135f, 2.3f, 95.28f), "window_lit", 1f);
+        b.Scenery("safehouse.rug", SafeHouse, new Vector3(132.6f, 0.005f, 90.2f), new Vector3(135.4f, 0.03f, 92f), "rug", 2.8f);
+        b.Scenery("safehouse.picture", SafeHouse, new Vector3(133.6f, 1.3f, 95.22f), new Vector3(135f, 2.3f, 95.28f), "painting_landscape", 1.4f);
+        b.Scenery("safehouse.portrait", SafeHouse, new Vector3(138.92f, 1.3f, 93f), new Vector3(138.98f, 2.2f, 93.8f), "painting_portrait", 0.9f);
 
-        // The number on the door, and the lamp over it: the one front you are looking for.
-        string step = yard.At(135f, 87.4f);
-        b.Scenery("safehouse.number", step, new Vector3(136f, 1.5f, 87.94f), new Vector3(136.5f, 2f, 87.99f), "sign_14", 0.5f);
-        b.Lamp("safehouse.door.lamp", step, new Vector3(135f, 2.7f, 87.4f), WarmLamp, 4.5f);
+        // The front windows from inside: curtains drawn across both.
+        foreach (float x in (float[])[131.6f, 136.6f])
+        {
+            b.Scenery($"safehouse.curtain.{x:0}", SafeHouse, new Vector3(x, 0.8f, 88.32f), new Vector3(x + 1.8f, 2.5f, 88.38f), "cloth_red", 1.2f);
+        }
+
+        // The number on the door, a stone case round it, and the lamp over it: the one front you are looking for.
+        string step = s.Yard.At(135f, 87.4f);
+        b.Scenery("safehouse.case.w", step, new Vector3(133.9f, 0f, 87.9f), new Vector3(134.38f, 2.7f, 88f), "wall_stone", 1.5f);
+        b.Scenery("safehouse.case.e", step, new Vector3(135.62f, 0f, 87.9f), new Vector3(136.6f, 2.7f, 88f), "wall_stone", 1.5f);
+        b.Scenery("safehouse.case.top", step, new Vector3(133.9f, 2.12f, 87.9f), new Vector3(136.6f, 2.9f, 88f), "wall_stone", 1.5f);
+        b.Scenery("safehouse.number", step, new Vector3(135.9f, 1.45f, 87.84f), new Vector3(136.4f, 1.95f, 87.9f), "sign_14", 0.5f);
+        b.Lamp("safehouse.door.lamp", step, new Vector3(135f, 2.5f, 87.1f), WarmLamp, 4.5f);
     }
 
-    /// <summary>The roofs you can get onto: the two turned blocks on the east side, north then south.</summary>
-    public static IReadOnlyList<string> Roofs { get; } = ["roof.east", "roof.square.east"];
-
-    /// <summary>The height of a roof you can walk on: the top of the slab drawn over the block.</summary>
-    public const float RoofWalkY = RoofTop + 0.3f;
-
-    /// <summary>
-    /// The way over the tiles (layout A's third route). Each of the two turned blocks on the east side
-    /// has a fire ladder up one face and down another: up from the alley and down into the lane, then
-    /// up from the lane and down into the street number 14 is in. Nobody in a uniform climbs. Chimney
-    /// stacks to keep behind; the lamps are all below you.
-    /// </summary>
-    private static void BuildRoofs(LevelBuilder b, Yard yard, List<string> trouble)
+    /// <summary>What the level's builders share: the level, its ground, and ways to put things on it.</summary>
+    private sealed class Site(LevelBuilder builder, Yard yard, List<string> trouble)
     {
-        // (roof, the block it is on, [ladder: along the face, which face (0 north, 1 east, 2 south, 3 west)]).
-        (string Roof, int Block, (float Along, int Face)[] Ladders)[] roofs =
-        [
-            (Roofs[0], 0, [(4.5f, 3), (14.5f, 2)]),
+        public LevelBuilder Builder { get; } = builder;
 
-            // This block is turned nearly a quarter: its own east face looks north and its west face south.
-            (Roofs[1], 1, [(8f, 1), (4f, 3)]),
-        ];
-        foreach ((string roof, int block, (float Along, int Face)[] ladders) in roofs)
+        public Yard Yard { get; } = yard;
+
+        public List<string> Trouble { get; } = trouble;
+
+        /// <summary>A piece of street to file something under when it has none of its own: the start of the quay.</summary>
+        public string Anywhere { get; } = yard.At(3f, 17f);
+
+        /// <summary>Cuts a door from a room through to the street beside it.</summary>
+        public void StreetDoor(string room, float x, float z, float width, DoorDef? door)
         {
-            (_, float cx, float cz, float width, float depth, float yaw, _) = Turned[block];
-            (float sin, float cos) = MathF.SinCos(yaw * MathF.PI / 180f);
-            Vector2 Point(float x, float z) => new(cx + x * cos + z * sin, cz - x * sin + z * cos);
-
-            b.Turned(roof, new Vector2(cx, cz), width, depth, yaw, RoofWalkY, RoofWalkY + 0.3f, new RoomLook("hull_plate", "hull_plate", "hull_plate"), room => room with
+            string ground = string.Empty;
+            foreach ((float dx, float dz) in ((float, float)[])[(Probe, 0f), (-Probe, 0f), (0f, Probe), (0f, -Probe)])
             {
-                OpenSky = true, Ambient = Dusk, Fog = new FogDef(Haze, 20f, 110f), LightCell = 2f,
-            });
-
-            for (int i = 0; i < ladders.Length; i++)
-            {
-                (float along, int face) = ladders[i];
-                float halfW = width / 2f, halfD = depth / 2f, out1 = 0.6f;
-                (Vector2 a, Vector2 c, Vector2 foot) = face switch
-                {
-                    0 => (Point(along - 0.4f, -halfD), Point(along + 0.4f, -halfD), Point(along, -halfD - out1)),
-                    1 => (Point(halfW, along - 0.4f), Point(halfW, along + 0.4f), Point(halfW + out1, along)),
-                    2 => (Point(along - 0.4f, halfD), Point(along + 0.4f, halfD), Point(along, halfD + out1)),
-                    _ => (Point(-halfW, along - 0.4f), Point(-halfW, along + 0.4f), Point(-halfW - out1, along)),
-                };
-                string ground = yard.At(foot.X, foot.Y);
-                if (ground.Length == 0)
-                {
-                    trouble.Add($"The fire ladder {i + 1} of '{roof}' at ({foot.X:0.0}, {foot.Y:0.0}) has no street at its foot.");
-                    continue;
-                }
-
-                b.Link(ground, roof);
-                b.Ladder($"{roof}.ladder.{i + 1}", ground, a, c, 0f, RoofWalkY, "ladder");
+                ground = ground.Length > 0 ? ground : Yard.At(x + dx, z + dz);
             }
 
-            // Chimney stacks, three to a roof, and a skylight's box.
-            foreach ((float x, float z) in new[] { (-width / 4f, -3f), (2f, 3.5f), (width / 4f, -4f) })
+            if (ground.Length == 0 || Builder.Doorway(ground, room, new Vector2(x, z), width, 2.1f, Frame, door).Count == 0)
             {
-                Vector2 at = Point(x, z);
-                b.Prop($"{roof}.chimney.{x:0}", roof, new Vector3(at.X - 0.7f, RoofWalkY, at.Y - 0.5f), new Vector3(at.X + 0.7f, RoofWalkY + 1.7f, at.Y + 0.5f), "concrete_wall", 1.2f, yaw);
+                Trouble.Add($"The street door of '{room}' at ({x}, {z}) has no street to open onto.");
             }
-
-            Vector2 light = Point(-width / 8f, 5f);
-            b.Prop($"{roof}.skylight", roof, new Vector3(light.X - 1f, RoofWalkY, light.Y - 0.7f), new Vector3(light.X + 1f, RoofWalkY + 0.5f, light.Y + 0.7f), "window_lit", 1.4f, yaw);
-        }
-    }
-
-    /// <summary>
-    /// What is only looked at: the upper floors of every block, the church's tower, the far bank, the
-    /// water, and two bridges over the canal that put the towpath under them in shadow.
-    /// </summary>
-    private static void BuildSkyline(LevelBuilder b, Yard yard)
-    {
-        string anywhere = yard.At(3f, 17f);
-        foreach ((string id, float x0, float z0, float x1, float z1) in Blocks)
-        {
-            b.Scenery(id + ".upper", anywhere, new Vector3(x0, WallTop, z0), new Vector3(x1, RoofTop, z1), "facade_town", WallTop);
-            b.Scenery(id + ".roof", anywhere, new Vector3(x0 - 0.5f, RoofTop, z0 - 0.5f), new Vector3(x1 + 0.5f, RoofTop + 0.3f, z1 + 0.5f), "hull_plate", 3f);
         }
 
-        foreach ((string id, float x, float z, float width, float depth, float yaw, float top) in Turned)
+        /// <summary>
+        /// Stands something on the street, looking a little way round where it was asked for until it
+        /// sits in one piece of ground. Returns where it went, or null if nowhere would take it.
+        /// </summary>
+        public Vector3? Stand(string id, float x, float z, float w, float d, float h, string texture, float yaw = 0f, float metres = 1.2f, int rings = 8)
         {
-            string texture = id == "church" ? "concrete_wall" : "facade_town";
-            b.Scenery(id + ".upper", anywhere, new Vector3(x - width / 2f, WallTop, z - depth / 2f), new Vector3(x + width / 2f, top, z + depth / 2f), texture, WallTop, yaw);
-            b.Scenery(id + ".roof", anywhere, new Vector3(x - width / 2f - 0.5f, top, z - depth / 2f - 0.5f), new Vector3(x + width / 2f + 0.5f, top + 0.3f, z + depth / 2f + 0.5f), "hull_plate", 3f, yaw);
-        }
-
-        b.Scenery("church.tower", anywhere, new Vector3(73f, 14f, 58.5f), new Vector3(79f, 24f, 64.5f), "concrete_wall", 3f, 18f);
-        b.Scenery("safehouse.upper", anywhere, new Vector3(127.7f, WallTop, 88f), new Vector3(142.3f, RoofTop, 100.3f), "facade_town", WallTop);
-
-
-        // The town goes on past the edge of the land on every side, and over the water.
-        b.Scenery("edge.north", anywhere, new Vector3(-4f, WallTop, -6f), new Vector3(LandX + 4f, RoofTop + 1f, 0f), "facade_town", WallTop);
-        b.Scenery("edge.south", anywhere, new Vector3(-4f, WallTop, LandZ), new Vector3(LandX + 4f, RoofTop, LandZ + 6f), "facade_town", WallTop);
-        b.Scenery("edge.west", anywhere, new Vector3(-6f, WallTop, 0f), new Vector3(0f, RoofTop, LandZ), "facade_town", WallTop);
-        b.Scenery("edge.east", anywhere, new Vector3(LandX, WallTop, 0f), new Vector3(LandX + 6f, RoofTop, LandZ), "facade_town", WallTop);
-
-        // The canal: water from a pavement's width off the far wall to the rail, a hand below the quay.
-        b.Scenery("canal.water", anywhere, new Vector3(0f, 0.02f, 3f), new Vector3(LandX, 0.05f, RailZ - 0.2f), "sea", 6f);
-        foreach ((string id, float x) in new[] { ("west", 78f), ("east", 118f) })
-        {
-            // Each bridge carries a street over the quay on four piers and in between the houses.
-
-            b.Scenery($"bridge.{id}.deck", anywhere, new Vector3(x, 3.3f, 0f), new Vector3(x + 6f, 3.9f, 22f), "concrete_wall", 3f);
-            b.Scenery($"bridge.{id}.rail.w", anywhere, new Vector3(x, 3.9f, 0f), new Vector3(x + 0.2f, 4.8f, 22f), "railing", 1f);
-            b.Scenery($"bridge.{id}.rail.e", anywhere, new Vector3(x + 5.8f, 3.9f, 0f), new Vector3(x + 6f, 4.8f, 22f), "railing", 1f);
-        }
-    }
-
-    /// <summary>
-    /// What stands in the streets. Gas lamps on the quay's west end, the arcade street, the square and
-    /// the east road, and none on the towpath, in the alley or down the lanes: a lit way and a dark way
-    /// to everywhere. Bushes in planters, carts and barrels to get behind as a patrol goes by.
-    /// </summary>
-    private static void BuildStreets(LevelBuilder b, Yard yard, List<string> trouble)
-    {
-        (float X, float Z)[] lamps =
-        [
-            (10f, 19f), (26f, 19f), (42f, 19f), (58f, 19f),
-            (42f, 32f), (42f, 46f),
-            (40f, 58f), (56f, 78f), (62f, 56f), (92f, 58f), (98f, 78f),
-            (152f, 24f), (152f, 34f), (152f, 44f), (152f, 54f), (152f, 64f), (152f, 74f), (152f, 84f),
-            (136f, 85f), (112f, 85f),
-        ];
-        for (int i = 0; i < lamps.Length; i++)
-        {
-            (float x, float z) = lamps[i];
-            string room = yard.At(x, z);
-            if (room.Length == 0)
+            float reach = MathF.Max(w, d) / 2f + 0.15f;
+            for (int ring = 0; ring <= rings; ring++)
             {
-                trouble.Add($"Street lamp {i + 1} at ({x}, {z}) is not in a street.");
-                continue;
-            }
-
-            b.Lamp($"street.lamp.{i + 1}", room, new Vector3(x, 3.6f, z), GasLamp, 13f);
-            b.Scenery($"street.post.{i + 1}", room, new Vector3(x - 0.06f, 0f, z - 0.06f), new Vector3(x + 0.06f, 3.5f, z + 0.06f), "hull_rust");
-        }
-
-        // Somewhere to hide every twenty metres or so, off the lit line: (id, x, z, width, depth, height, texture, yaw).
-        (string Id, float X, float Z, float W, float D, float H, string Texture, float Yaw)[] cover =
-        [
-            ("quay.crates", 66f, 20f, 1.2f, 1.2f, 1.2f, "crate_wood", 20f), ("quay.bollards", 72f, 13f, 2.4f, 0.8f, 0.9f, "hull_rust", 0f),
-            ("quay.nets", 90f, 19.6f, 3f, 1.4f, 1.1f, "cloth_grey", 8f), ("quay.barrels", 104f, 13f, 2f, 1f, 1.1f, "drum", 0f),
-            ("quay.bush.1", 112f, 20f, 4f, 1.4f, 1.2f, "foliage", 4f), ("quay.boat", 132f, 13.2f, 4.5f, 1.6f, 0.9f, "crate_wood", 6f),
-            ("quay.bush.2", 142f, 19f, 3f, 1.4f, 1.2f, "foliage", -10f),
-            ("alley.bins", 94f, 36f, 1f, 2.4f, 1.2f, "crate_metal", 0f), ("alley.cart", 98.6f, 46f, 1.2f, 2.4f, 1.1f, "crate_wood", 12f),
-            ("lane.bush.1", 20f, 49.4f, 4f, 1.2f, 1.2f, "foliage", 0f), ("lane.crates", 70f, 46.4f, 1.2f, 1.2f, 1.2f, "crate_wood", 30f),
-            ("lane.bush.2", 110f, 50.4f, 3.4f, 1.2f, 1.2f, "foliage", 6f),
-            ("square.planter.1", 46f, 64f, 4f, 1.6f, 1.2f, "foliage", 0f), ("square.planter.2", 58f, 74f, 4f, 1.6f, 1.2f, "foliage", 90f),
-            ("square.planter.3", 90f, 74f, 4f, 1.6f, 1.2f, "foliage", 20f), ("square.planter.4", 96f, 62f, 1.6f, 4f, 1.2f, "foliage", 0f),
-            ("square.fountain", 54f, 66f, 3f, 3f, 1f, "concrete_wall", 45f), ("square.van", 36f, 76f, 2.2f, 5f, 2.1f, "hull_plate", 8f),
-            ("lane2.bush", 80f, 85.6f, 4f, 1.2f, 1.2f, "foliage", 0f),
-            ("south.bins", 62f, 104f, 1f, 2.4f, 1.2f, "crate_metal", 0f), ("south.bush", 100f, 117.4f, 3f, 1.2f, 1.2f, "foliage", 0f),
-            ("east.van", 156f, 50f, 2.2f, 5f, 2.1f, "hull_plate", -4f), ("east.bush", 148.6f, 76f, 1.2f, 4f, 1.2f, "foliage", 0f),
-            ("safe.bush", 148.4f, 96f, 1.2f, 5f, 1.2f, "foliage", 0f), ("west.cart", 2.4f, 66f, 1.2f, 2.4f, 1.1f, "crate_wood", 6f),
-        ];
-        foreach ((string id, float x, float z, float w, float d, float h, string texture, float yaw) in cover)
-        {
-            // The ground is cut into pieces round the turned blocks, and a thing must stand in one of
-            // them: look a little way round where it was asked for until it does.
-            float reach = MathF.Max(w, d) / 2f + 0.2f;
-            string room = string.Empty;
-            float px = x, pz = z;
-            for (int ring = 0; ring <= 8 && room.Length == 0; ring++)
-            {
-                for (int step = 0; step < (ring == 0 ? 1 : 8) && room.Length == 0; step++)
+                for (int step = 0; step < (ring == 0 ? 1 : 8); step++)
                 {
                     (float sin, float cos) = MathF.SinCos(step * MathF.PI / 4f);
-                    px = x + cos * ring * 0.75f;
-                    pz = z + sin * ring * 0.75f;
-                    float cx = px + w / 2f, cz = pz + d / 2f;
-                    room = yard.Holding(cx - reach, cz - reach, cx + reach, cz + reach);
+                    float px = x + cos * ring * 0.5f, pz = z + sin * ring * 0.5f, cx = px + w / 2f, cz = pz + d / 2f;
+                    string room = Yard.Holding(cx - reach, cz - reach, cx + reach, cz + reach);
+                    if (room.Length > 0)
+                    {
+                        Builder.Prop(id, room, new Vector3(px, 0f, pz), new Vector3(px + w, h, pz + d), texture, metres, yaw);
+                        return new Vector3(px, 0f, pz);
+                    }
                 }
             }
 
-            if (room.Length == 0)
-            {
-                trouble.Add($"'{id}' at ({x}, {z}) does not sit in one piece of street.");
-                continue;
-            }
-
-            b.Prop(id, room, new Vector3(px, 0f, pz), new Vector3(px + w, h, pz + d), texture, 1.2f, yaw);
+            Trouble.Add($"'{id}' at ({x}, {z}) does not sit in one piece of street.");
+            return null;
         }
 
-        // The spare magazine nobody asked about: behind the bollards on the dark part of the quay.
-        b.Weapon("drop.quay", yard.At(74f, 15f), new Vector3(74f, 0f, 15f), "halden_s");
+        /// <summary>
+        /// Stands a box hard against a wall, exactly where it is asked for: its own footprint must lie in
+        /// one piece of ground, with no margin. For buttresses, hedges and carts that leave no gap behind.
+        /// </summary>
+        public bool Against(string id, float x0, float z0, float x1, float z1, float h, string texture, float metres = 1.2f)
+        {
+            string room = Yard.Holding(x0 + 0.03f, z0 + 0.03f, x1 - 0.03f, z1 - 0.03f);
+            if (room.Length == 0)
+            {
+                Trouble.Add($"'{id}' at ({x0}, {z0}) to ({x1}, {z1}) does not sit in one piece of street.");
+                return false;
+            }
 
-        Vector3 start = new(8f, 0f, 17f);
-        b.Pad(StartPad, yard.At(start.X, start.Z), start, -90f);
-        b.Pad(HalcyonRig.StartPad, yard.At(start.X, start.Z), start, -90f);
+            Builder.Prop(id, room, new Vector3(x0, 0f, z0), new Vector3(x1, h, z1), texture, metres);
+            return true;
+        }
+
+        /// <summary>Something only looked at, lit by the street it stands in.</summary>
+        public void Slab(string id, Vector3 min, Vector3 max, string texture, float metres = 1.2f, float yaw = 0f)
+        {
+            string room = Yard.At((min.X + max.X) / 2f, (min.Z + max.Z) / 2f);
+            Builder.Scenery(id, room.Length > 0 ? room : Anywhere, min, max, texture, metres, yaw);
+        }
+
+        /// <summary>A small light with no post: a shop window's, a door lamp's.</summary>
+        public void Glow(string id, float x, float y, float z, float radius, Vector3 colour)
+        {
+            string room = Yard.At(x, z);
+            if (room.Length > 0)
+            {
+                Builder.Lamp(id, room, new Vector3(x, y, z), colour, radius);
+            }
+        }
+
+        /// <summary>Someone standing in the street, if there is street there.</summary>
+        public void Person(string id, float x, float z, float yaw, string outfit)
+        {
+            string room = Yard.At(x, z);
+            if (room.Length == 0)
+            {
+                Trouble.Add($"'{id}' at ({x}, {z}) is not in a street.");
+                return;
+            }
+
+            Builder.Person(id, room, new Vector3(x, 0f, z), yaw, outfit, FigureRole.Civilian, follows: false);
+        }
     }
 }

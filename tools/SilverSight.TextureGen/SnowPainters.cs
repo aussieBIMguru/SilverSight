@@ -294,6 +294,37 @@ internal static class SnowPainters
         }).Quantise(Join(Ramp(stucco, 4, 0.88f, 1.1f), Ramp(lit, 3, 0.85f, 1f), [course, shutter, frame, dark]));
     }
 
+    /// <summary>
+    /// A church window seen from the street with the lamps lit inside: a tall pointed light in a stone
+    /// wall, leaded into small panes of amber, blue and red.
+    /// </summary>
+    public static Canvas ChurchWindow()
+    {
+        Rgba stone = C(0x6E6A62), dark = C(0x3A3834), lead = C(0x1E1C1A), amber = C(0xD8A848), blue = C(0x3C68A8), red = C(0xA83C34);
+        return new Canvas(32, 64).Paint((x, y) =>
+        {
+            // A lancet 16 wide: straight sides below, drawn in to a point over the top fourteen rows.
+            float half = y < 6 ? 0f : y < 20 ? 8f * MathF.Sqrt((y - 6) / 14f) : y < 58 ? 8f : 0f;
+            float away = MathF.Abs(x - 15.5f);
+            if (away > half + 1.5f)
+            {
+                return (x * 7 + y * 3) % 11 == 0 ? dark : stone;
+            }
+
+            if (away > half || y is 58 or 59)
+            {
+                return dark;
+            }
+
+            if (x is 15 or 16 || x % 4 == 3 || y % 6 == 1)
+            {
+                return lead;
+            }
+
+            return ((x / 4 + y / 6) % 3) switch { 0 => amber, 1 => blue, _ => (x / 4) % 2 == 0 ? red : amber };
+        }).Quantise([stone, dark, lead, amber, blue, red]);
+    }
+
     /// <summary>An enamel house number: white, a black rim, and the figures 14.</summary>
     public static Canvas SignFourteen()
     {

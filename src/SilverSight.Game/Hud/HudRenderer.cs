@@ -118,6 +118,7 @@ public sealed partial class HudRenderer
                 SilverSight.Sim.Actors.DisguiseFault.OffLimits => state.Passenger ? ": NO BUSINESS HERE" : ": OFF LIMITS HERE",
                 SilverSight.Sim.Actors.DisguiseFault.Crouching => ": STAND UP",
                 SilverSight.Sim.Actors.DisguiseFault.TooClose => ": TOO CLOSE",
+                SilverSight.Sim.Actors.DisguiseFault.Running => ": RUNNING (HOLD WALK)",
                 _ => state.Seated ? ": SEATED" : string.Empty,
             };
             bool wrong = state.Fault != SilverSight.Sim.Actors.DisguiseFault.None;

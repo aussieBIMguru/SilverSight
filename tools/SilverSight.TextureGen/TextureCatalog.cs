@@ -59,6 +59,7 @@ public static class TextureCatalog
         new("window_lit", Tiling.None, SnowPainters.WindowLit),
         new("sign_wash", Tiling.None, SnowPainters.SignWash),
         new("sign_14", Tiling.None, SnowPainters.SignFourteen),
+        new("church_window", Tiling.None, SnowPainters.ChurchWindow),
         new("window_pane", Tiling.None, SnowPainters.WindowPane),
         new("carriage_panel", Tiling.Across, SnowPainters.CarriagePanel),
         new("cobbles", Tiling.Both, SnowPainters.Cobbles),

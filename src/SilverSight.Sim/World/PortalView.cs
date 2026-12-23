@@ -108,7 +108,7 @@ public sealed class PortalView
             {
                 RoomDef def = level.Rooms[i].Def;
                 bool gone = state is not null && state.RoomGone[i];
-                if (def.OpenSky && def.RailEdges.Length > 0 && !gone && !(_seen[i] && _windows[i].Contains(ScreenRect.Full)))
+                if (def.OpenSky && (def.RailEdges.Length > 0 || def.SeenFromAbove) && !gone && !(_seen[i] && _windows[i].Contains(ScreenRect.Full)))
                 {
                     Add(level, i, ScreenRect.Full);
                     _queue.Enqueue(i);

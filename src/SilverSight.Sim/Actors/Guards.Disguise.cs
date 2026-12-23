@@ -57,8 +57,12 @@ public sealed partial class Guards
     private void NoteFault(in PlayerSeen player) => Fault = !Disguised || !player.Alive ? DisguiseFault.None
         : player.GunUp ? DisguiseFault.WeaponOut
         : IsRestricted(player.Room) ? DisguiseFault.OffLimits
+        : RunsUnderCover(player) ? DisguiseFault.Running
         : player.Crouched ? DisguiseFault.Crouching
         : DisguiseFault.None;
+
+    /// <summary>Whether the player is running where the mission's cover does not allow it.</summary>
+    private bool RunsUnderCover(in PlayerSeen player) => _level.Def.Mission?.CoverNoRunning == true && player.Speed > Tuning.RunningAbove;
 
     /// <summary>
     /// True while some guard who can see the player is suspicious enough to come over, or has spotted them
@@ -110,8 +114,15 @@ public sealed partial class Guards
             return false;
         }
 
+        // Running where the cover forbids it is no cover at all: he notices as he would anyone.
+        if (RunsUnderCover(player))
+        {
+            return true;
+        }
+
+        float scrutiny = _level.Def.Mission?.CoverScrutiny ?? 1f;
         bool odd = player.Crouched || player.GunUp || IsRestricted(player.Room);
-        if (!odd && distance > Tuning.DisguiseCloseMetres)
+        if (!odd && distance > Tuning.DisguiseCloseMetres * scrutiny)
         {
             return false;
         }
@@ -121,7 +132,7 @@ public sealed partial class Guards
             Fault = DisguiseFault.TooClose;
         }
 
-        time = odd ? time * Tuning.DisguiseOddTimeScale : Tuning.DisguiseCloseSeconds * Tuning.DifficultyTimeScale;
+        time = odd ? time * Tuning.DisguiseOddTimeScale : Tuning.DisguiseCloseSeconds * Tuning.DifficultyTimeScale / scrutiny;
         time *= guard.Def.Kind == GuardKind.Officer ? Tuning.DisguiseOfficerScale : 1f;
         return true;
     }
@@ -188,4 +199,6 @@ public enum DisguiseFault
     Crouching,
     /// <summary>Standing too close to a guard for too long.</summary>
     TooClose,
+    /// <summary>Running, where the cover is someone with no reason to.</summary>
+    Running,
 }

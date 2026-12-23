@@ -54,6 +54,16 @@ public sealed record PlayerTuning
     /// <summary>Fastest fall, in metres per second.</summary>
     public float TerminalSpeed { get; init; } = 30f;
 
+    /// <summary>
+    /// The longest drop that does no harm, in metres, and the harm done for each metre beyond it. A step
+    /// off a train's roof or a deck onto a gantry is free; three storeys off a town roof is not. First
+    /// guesses: 4.5 m and 14 a metre make an 11 m roof cost 95 of 100.
+    /// </summary>
+    public float SafeDropMetres { get; init; } = 4.5f;
+
+    /// <inheritdoc cref="SafeDropMetres"/>
+    public float FallDamagePerMetre { get; init; } = 14f;
+
     /// <summary>Highest step taken in stride on the ground.</summary>
     public float StepHeight { get; init; } = 0.4f;
 

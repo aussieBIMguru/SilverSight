@@ -49,7 +49,7 @@ public sealed class ViennaTests(ITestOutputHelper output)
         Level level = Build();
         GameSim sim = Bays.NewSim(level, Vienna.Bay, Difficulty.Agent);
         GuardState[] police = [.. sim.Guards.All.Where(guard => guard.Id.StartsWith("police", StringComparison.Ordinal))];
-        Assert.Equal(10, police.Length);
+        Assert.Equal(11, police.Length);
         Assert.All(police, guard => Assert.True(sim.Figures.States[guard.Figure].Absent));
         for (int i = 0; i < 60 * 5; i++)
         {
@@ -95,14 +95,14 @@ public sealed class ViennaTests(ITestOutputHelper output)
         }
 
         Assert.True(sim.Figures.States[stranger].Absent);
-        Assert.Equal(4, Out());
-        Assert.Contains("WHISTLES: THE POLICE ARE COMING", sim.Messages);
-        for (int i = 0; i < 60 * 75; i++)
+        Assert.Equal(5, Out());
+        Assert.Contains("WHISTLES: THE POLICE ARE COMING. WALK", sim.Messages);
+        for (int i = 0; i < 60 * 20; i++)
         {
             sim.Step(PlayerCommand.Idle, Step);
         }
 
-        Assert.Equal(10, Out());
+        Assert.Equal(11, Out());
         Assert.False(sim.Guards.AlarmOn);
 
         // His key and his note are where he fell.
@@ -231,7 +231,7 @@ public sealed class ViennaTests(ITestOutputHelper output)
         Assert.True(sim.Figures.States[stranger].Absent);
         Assert.Equal(1, sim.Mission.Stats.CiviliansKilled);
         Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("civilians"));
-        Assert.Equal(4, sim.Guards.All.Count(guard => guard.Id.StartsWith("police", StringComparison.Ordinal) && !sim.Figures.States[guard.Figure].Absent));
+        Assert.Equal(5, sim.Guards.All.Count(guard => guard.Id.StartsWith("police", StringComparison.Ordinal) && !sim.Figures.States[guard.Figure].Absent));
     }
 
     [Fact]
@@ -365,7 +365,16 @@ public sealed class ViennaTests(ITestOutputHelper output)
         Assert.Contains("YOU WERE FOLLOWED: LOSE THEM FIRST", sim.Messages);
         Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("unfollowed"));
         sim.Figures.KnockOut(watcher.Figure, sim.Seconds, sim.Events);
-        for (int i = 0; i < 10; i++)
+
+        // Nor is it enough that he has just stopped looking: the room counts only once nobody has seen
+        // or sought you for a while. Standing inside until a glance passes is not losing a man.
+        for (int i = 0; i < 60 * 3; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.NotEqual(MissionOutcome.Complete, sim.Mission.Outcome);
+        for (int i = 0; i < 60 * (int)Mission.UnfollowedSeconds; i++)
         {
             sim.Step(PlayerCommand.Idle, Step);
         }
