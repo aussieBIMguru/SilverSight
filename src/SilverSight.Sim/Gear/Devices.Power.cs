@@ -103,7 +103,10 @@ public sealed partial class Devices
 
         if (def.Kind is DeviceKind.CardReader or DeviceKind.KeyLock && status.Door >= 0)
         {
+            // Said aloud: a reader shot off the wall used to seal its door without a word, and whatever
+            // lay behind it was out of reach with nothing to tell the player so (first review of PLATFORM).
             _state.DoorLocked[status.Door] = true;
+            messages.Add(def.Kind == DeviceKind.CardReader ? "READER DESTROYED: THE DOOR IS SEALED" : "LOCK DESTROYED: THE DOOR IS SEALED");
         }
 
         events.Add(new SimEvent(SimEventKind.DeviceBroken, index, def.Position, Detail: (int)def.Kind));
