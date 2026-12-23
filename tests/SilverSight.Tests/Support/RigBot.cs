@@ -80,6 +80,9 @@ internal sealed class RigBot
     /// <summary>Seconds the run may take in all before it is called off.</summary>
     public float MostSeconds { get; init; } = 900f;
 
+    /// <summary>Called after every step of the sim, for a test that watches the whole run.</summary>
+    public Action? AfterStep { get; init; }
+
     private bool Over => sim.PlayerDead || _seconds >= MostSeconds;
 
     private CommandButtons Stance => style == RigStyle.Quiet ? CommandButtons.Crouch : CommandButtons.None;
@@ -155,6 +158,7 @@ internal sealed class RigBot
         sim.Events.Clear();
         sim.Messages.Clear();
         sim.Guards.Spoken.Clear();
+        AfterStep?.Invoke();
     }
 
     /// <summary>

@@ -1,0 +1,170 @@
+using System.Globalization;
+using System.Text;
+using N = System.Numerics;
+
+namespace SilverSight.Game.Debug;
+
+/// <summary>A place to measure from: a free camera's position and where it looks.</summary>
+/// <param name="Name">What to call it in the report.</param>
+/// <param name="Eye">Where the camera is.</param>
+/// <param name="YawDegrees">Turn; 0 faces −Z, positive is left.</param>
+/// <param name="PitchDegrees">Tilt; positive is up.</param>
+public readonly record struct BenchView(string Name, N.Vector3 Eye, float YawDegrees, float PitchDegrees);
+
+/// <summary>What one frame cost.</summary>
+/// <param name="FrameMilliseconds">Real time from one frame to the next, with nothing holding it back.</param>
+/// <param name="UpdateMilliseconds">Of that, the sim's steps and everything that listens to them.</param>
+/// <param name="DrawMilliseconds">Of that, working out and sending the picture.</param>
+/// <param name="Triangles">Triangles drawn.</param>
+/// <param name="FlatTriangles">Of those, the sky and the rooms' own surfaces and props.</param>
+/// <param name="DrawCalls">Draw calls sent.</param>
+/// <param name="Bytes">Bytes asked of the heap on the main thread.</param>
+public readonly record struct BenchFrame(
+    double FrameMilliseconds, double UpdateMilliseconds, double DrawMilliseconds, int Triangles, int FlatTriangles, int DrawCalls, long Bytes);
+
+/// <summary>
+/// A measured run (R10 P2): the camera is put at each of a list of views in turn, with the sim running and
+/// nothing limiting the frame rate, and every frame's cost is noted. The report says how each view did
+/// against the budget in ENGINE §4. It holds no device: the host feeds it frames.
+/// </summary>
+public sealed class BenchRun
+{
+    /// <summary>The frame rate the engine is built to hold.</summary>
+    public const double TargetFramesPerSecond = 60.0;
+
+    /// <summary>The budget for things with a silhouette, and for flat world surfaces, in triangles a frame (ENGINE §4).</summary>
+    public const int ShapeBudget = 5000;
+
+    /// <inheritdoc cref="ShapeBudget"/>
+    public const int FlatBudget = 20000;
+
+    /// <summary>Frames thrown away at the start of each view, while buffers warm and the first bake settles.</summary>
+    public const int WarmUpFrames = 20;
+
+    /// <summary>
+    /// The views measured on the rig with everyone on it: the widest and busiest there are, indoors and out.
+    /// </summary>
+    public static IReadOnlyList<BenchView> RigViews { get; } =
+    [
+        new("deck from the blast door", new N.Vector3(15.2f, 1.7f, -1f), -100f, -3f),
+        new("deck from its south-west corner", new N.Vector3(14.8f, 1.7f, 9.4f), -125f, 0f),
+        new("deck from the helipad", new N.Vector3(36.5f, 2.9f, -5f), 80f, -8f),
+        new("corridor, end to end", new N.Vector3(1f, 1.6f, -1f), -90f, 0f),
+        new("drill hall", new N.Vector3(-1.5f, 1.7f, 0.5f), 125f, -5f),
+        new("wing lobby", new N.Vector3(-3f, 1.7f, 6.2f), 180f, -6f),
+        new("laser corridor", new N.Vector3(-14.8f, 1.6f, 7.1f), 90f, 0f),
+        new("landing", new N.Vector3(12.5f, -1.6f, 8.2f), 60f, 0f),
+    ];
+
+    private readonly IReadOnlyList<BenchView> _views;
+    private readonly List<BenchFrame>[] _frames;
+    private readonly double _secondsEach;
+    private double _inView;
+    private int _framesInView;
+
+    /// <summary>Starts a run over some views.</summary>
+    /// <param name="views">Where to measure from.</param>
+    /// <param name="secondsEach">Seconds to spend at each.</param>
+    public BenchRun(IReadOnlyList<BenchView> views, double secondsEach)
+    {
+        _views = views;
+        _secondsEach = Math.Max(0.1, secondsEach);
+        _frames = new List<BenchFrame>[views.Count];
+        for (int i = 0; i < _frames.Length; i++)
+        {
+            _frames[i] = new List<BenchFrame>(4096);
+        }
+    }
+
+    /// <summary>Which view the camera should be at now.</summary>
+    public int ViewIndex { get; private set; }
+
+    /// <summary>The view the camera should be at now.</summary>
+    public BenchView View => _views[Math.Min(ViewIndex, _views.Count - 1)];
+
+    /// <summary>True once every view has had its time.</summary>
+    public bool Finished => ViewIndex >= _views.Count;
+
+    /// <summary>Notes a frame. The first few at each view are thrown away. Moves on when the view's time is up.</summary>
+    public void Add(in BenchFrame frame)
+    {
+        if (Finished)
+        {
+            return;
+        }
+
+        if (++_framesInView > WarmUpFrames)
+        {
+            _frames[ViewIndex].Add(frame);
+            _inView += frame.FrameMilliseconds / 1000.0;
+        }
+
+        if (_inView >= _secondsEach)
+        {
+            ViewIndex++;
+            _inView = 0;
+            _framesInView = 0;
+        }
+    }
+
+    /// <summary>The value below which a share of the samples fall: 0.5 is the median, 0.99 all but the worst in a hundred.</summary>
+    public static double Percentile(IReadOnlyList<double> sorted, double share)
+    {
+        if (sorted.Count == 0)
+        {
+            return 0;
+        }
+
+        double at = Math.Clamp(share, 0, 1) * (sorted.Count - 1);
+        int below = (int)Math.Floor(at);
+        int above = Math.Min(sorted.Count - 1, below + 1);
+        return sorted[below] + (sorted[above] - sorted[below]) * (at - below);
+    }
+
+    /// <summary>
+    /// The report: a line of numbers for each view, and whether the whole run held its frame rate and kept
+    /// to the triangle budgets.
+    /// </summary>
+    /// <param name="machine">A line saying what it was measured on.</param>
+    public string Report(string machine)
+    {
+        CultureInfo plain = CultureInfo.InvariantCulture;
+        StringBuilder text = new();
+        text.AppendLine("SilverSight bench");
+        text.AppendLine(machine);
+        text.AppendLine(plain, $"Budget: {1000.0 / TargetFramesPerSecond:0.0} ms a frame ({TargetFramesPerSecond:0} a second); {ShapeBudget} shape and {FlatBudget} flat triangles.");
+        text.AppendLine("Frame times are with nothing limiting the rate. p99 is the frame that all but one in a hundred beat.");
+        text.AppendLine();
+        text.AppendLine("view                              frames   mean    p50    p95    p99  worst    fps | update   draw | shapes   flat  draws | bytes/frame");
+
+        bool held = true, inBudget = true;
+        for (int i = 0; i < _views.Count; i++)
+        {
+            List<BenchFrame> frames = _frames[i];
+            if (frames.Count == 0)
+            {
+                text.AppendLine(plain, $"{_views[i].Name,-32} not measured");
+                held = false;
+                continue;
+            }
+
+            List<double> times = [.. frames.Select(frame => frame.FrameMilliseconds).Order()];
+            double mean = times.Average();
+            double p99 = Percentile(times, 0.99);
+            int shapes = frames.Max(frame => frame.Triangles - frame.FlatTriangles);
+            int flat = frames.Max(frame => frame.FlatTriangles);
+            held &= p99 <= 1000.0 / TargetFramesPerSecond;
+            inBudget &= shapes <= ShapeBudget && flat <= FlatBudget;
+            text.AppendLine(
+                plain,
+                $"{_views[i].Name,-32} {frames.Count,7} {mean,6:0.00} {Percentile(times, 0.5),6:0.00} {Percentile(times, 0.95),6:0.00} {p99,6:0.00} {times[^1],6:0.00} {1000.0 / mean,6:0} | "
+                + $"{frames.Average(frame => frame.UpdateMilliseconds),6:0.00} {frames.Average(frame => frame.DrawMilliseconds),6:0.00} | "
+                + $"{shapes,6} {flat,6} {frames.Max(frame => frame.DrawCalls),6} | {frames.Average(frame => (double)frame.Bytes),8:0}");
+        }
+
+        text.AppendLine();
+        text.AppendLine(held ? "HELD: every view's p99 frame is inside a sixtieth of a second." : "NOT HELD: some view's p99 frame is over a sixtieth of a second.");
+        text.AppendLine(inBudget ? "IN BUDGET: every view is inside both triangle budgets." : "OVER BUDGET: some view is over a triangle budget.");
+        return text.ToString();
+    }
+}

@@ -83,6 +83,16 @@ public sealed record LaunchOptions
     /// <summary>Start with the pause menu up (<c>--paused</c>): for a picture of it.</summary>
     public bool Paused { get; init; }
 
+    /// <summary>
+    /// When set, measure instead of play (<c>--bench [file.txt]</c>): the camera goes round the rig's widest
+    /// views with the frame rate unlimited, the cost of every frame is noted, the report is written here,
+    /// and the game exits. Reads no devices, like a smoke run.
+    /// </summary>
+    public string? BenchPath { get; init; }
+
+    /// <summary>Seconds a bench spends at each view (<c>--bench-seconds n</c>).</summary>
+    public float BenchSeconds { get; init; } = 3f;
+
     /// <summary>When set, write every sound as a WAV file into this folder and exit without opening a window.</summary>
     public string? DumpSoundsPath { get; init; }
 
@@ -135,6 +145,23 @@ public sealed record LaunchOptions
 
                 case "--paused":
                     options = options with { Paused = true };
+                    break;
+
+                case "--bench":
+                    options = options with { BenchPath = HasValue(args, i) ? args[++i] : "bench.txt" };
+                    break;
+
+                case "--bench-seconds":
+                    if (HasValue(args, i) && float.TryParse(args[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out float each) && each is > 0f and <= 60f)
+                    {
+                        options = options with { BenchSeconds = each };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--bench-seconds needs seconds from 0 to 60, e.g. --bench-seconds 3");
+                    }
+
                     break;
 
                 case "--4x3":

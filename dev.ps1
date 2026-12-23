@@ -8,7 +8,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('help', 'doctor', 'build', 'test', 'run', 'smoke', 'check', 'clean', 'textures')]
+    [ValidateSet('help', 'doctor', 'build', 'test', 'run', 'smoke', 'check', 'clean', 'textures', 'bench')]
     [string]$Command = 'help',
 
     [ValidateSet('Debug', 'Release')]
@@ -66,6 +66,13 @@ try {
         'run' { Invoke-DotNet (@('run', '--project', $App, '-c', $Configuration, '--no-launch-profile', '--') + $GameArguments) }
         'smoke' { Invoke-Build; Invoke-Smoke }
         'check' { Invoke-Build; Invoke-Test; Invoke-Smoke; Write-Host 'ALL GREEN' -ForegroundColor Green }
+        'bench' {
+            # Measures frame times from the rig's widest views, everyone on it, in a Release build with the
+            # frame rate unlimited. Opens a window for about half a minute and writes artifacts/bench.txt.
+            $BenchTxt = Join-Path $Root 'artifacts/bench.txt'
+            Invoke-DotNet @('build', $Solution, '-c', 'Release', '--nologo', '-v', 'q')
+            Invoke-DotNet (@('run', '--project', $App, '-c', 'Release', '--no-build', '--no-launch-profile', '--', '--bench', $BenchTxt, '--bay', 'all', '--time', '8') + $GameArguments)
+        }
         'clean' { Invoke-DotNet @('clean', $Solution, '-c', $Configuration, '--nologo') }
         'textures' {
             # Redraws assets/textures/generated and artifacts/textures_contact.png. Never touches assets/textures/custom.
@@ -79,6 +86,7 @@ try {
             Write-Host '  run      play the game; arguments after -- go to it, e.g. run -- --bay ambush'
             Write-Host '  smoke    build, run for a moment, save artifacts/smoke.png'
             Write-Host '  check    build + test + smoke: run before every commit'
+            Write-Host '  bench    measure frame times on the whole rig (Release); writes artifacts/bench.txt'
             Write-Host '  clean    remove build output'
             Write-Host '  textures redraw the generated textures and their contact sheet (custom ones are never touched)'
         }

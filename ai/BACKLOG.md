@@ -36,6 +36,8 @@ None yet.
   - `PlayerAim` depends on `Weapons` (a gun's zoom), against ENGINE §2's order. Pass the numbers in.
   - Climbing down a ladder fast raises `Landed`; the ladder test filters it out.
   - `LevelDef.cs` is 564 lines of records: split devices, items and lasers into their own file when next added to.
+  - Per-frame costs found by reading and left because measured (R10 P2: the worst frame on the whole rig is 0.25 ms on a Quadro P5200, 163 draw calls): light is sampled by rays every redraw for every device, drum, button, thrown thing and loose gun, all of which stand still (cache it, clear on a lamp breaking); each figure is about twenty draw calls; each HUD dial is about a thousand one-pixel sprites; drawing still allocates 75 to 160 bytes a frame from somewhere not traced. Pick these up if `.\dev.ps1 bench` on a laptop's built-in graphics says the frame is not held.
+  - **No laptop has run the bench.** The brief's target is built-in graphics; R10 measured a workstation card.
   - `GuardWorld._clock` (tests) is thread-static and carries from one test to the next, so sim time in a test depends on test order.
 
 - FXC shader warnings show as `W:` lines in the build output but don't fail the build. Make `dev.ps1 build` fail on them.

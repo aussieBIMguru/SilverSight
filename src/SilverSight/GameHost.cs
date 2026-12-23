@@ -122,7 +122,10 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
             GraphicsProfile = GraphicsProfile.HiDef,
             PreferredBackBufferWidth = 426 * WindowScale,
             PreferredBackBufferHeight = 240 * WindowScale,
-            SynchronizeWithVerticalRetrace = true,
+
+            // A measured run lets frames come as fast as they can: held to the screen's rate, every frame
+            // would take a sixtieth of a second whatever it cost.
+            SynchronizeWithVerticalRetrace = options.BenchPath is null,
         };
 
         // FixedTimestep is the only clock, so MonoGame's own fixed step stays off.
@@ -132,8 +135,8 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         Window.AllowUserResizing = true;
     }
 
-    /// <summary>True when devices drive the game: never in a smoke run, so its picture is repeatable.</summary>
-    private bool ReadsDevices => _options.SmokePath is null;
+    /// <summary>True when devices drive the game: never in a smoke run or a measured one, so both are repeatable.</summary>
+    private bool ReadsDevices => _options.SmokePath is null && _options.BenchPath is null;
 
     /// <inheritdoc />
     protected override void LoadContent()
@@ -154,11 +157,16 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         }
 
         _overlay = new DebugOverlay(GraphicsDevice);
+        if (_options.BenchPath is not null)
+        {
+            StartBench();
+        }
     }
 
     /// <inheritdoc />
     protected override void Update(GameTime gameTime)
     {
+        long updateStart = System.Diagnostics.Stopwatch.GetTimestamp();
         float frameSeconds = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
         // Paused, the mouse is let go: the window can be left, and the first frame back gives no look.
@@ -251,6 +259,7 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         _sim.Guards.Spoken.Clear();
         _presenter?.Update(_sim, frameSeconds);
         _hud.Update(_sim, frameSeconds);
+        _updateMilliseconds = System.Diagnostics.Stopwatch.GetElapsedTime(updateStart).TotalMilliseconds;
         base.Update(gameTime);
     }
 
@@ -265,6 +274,7 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
 
         // The camera and crosshair are worked out every frame, so the HUD's crosshair follows the mouse even
         // when the scene itself is redrawn less often.
+        long drawStart = System.Diagnostics.Stopwatch.GetTimestamp();
         float alpha = (float)_clock.Alpha;
         System.Numerics.Vector2 crosshair = default;
         CameraPose camera = _toggles.FlyCamera
@@ -272,7 +282,8 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
             : _presenter.PlayerCamera(_sim, alpha, _reader.PendingYaw, _reader.PendingPitch, out crosshair);
         _spectatorRoom = camera.Room;
 
-        bool redraw = _sceneClock.Tick(gameTime.ElapsedGameTime.TotalSeconds, _toggles.SceneRefreshHz);
+        // A measured run redraws the scene every frame: the point is what a redraw costs.
+        bool redraw = _sceneClock.Tick(gameTime.ElapsedGameTime.TotalSeconds, _toggles.SceneRefreshHz) || Benching;
         if (redraw)
         {
             _target.Wireframe = _toggles.Wireframe;
@@ -308,6 +319,7 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         }
 
         FinishSmokeRun(_target, _hudCanvas);
+        NoteBenchFrame(System.Diagnostics.Stopwatch.GetElapsedTime(drawStart).TotalMilliseconds);
         base.Draw(gameTime);
     }
 

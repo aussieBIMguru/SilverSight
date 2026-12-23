@@ -160,19 +160,21 @@ public static class Poses
             return clip;
         }
 
-        foreach (PoseClip other in GuardClips.All)
+        // By index: walking these lists through their interface would allocate, and a posed figure asks
+        // for its clip every time it is drawn.
+        for (int i = 0; i < GuardClips.All.Count; i++)
         {
-            if (string.Equals(other.Name, name, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(GuardClips.All[i].Name, name, StringComparison.OrdinalIgnoreCase))
             {
-                return other;
+                return GuardClips.All[i];
             }
         }
 
-        foreach (PoseClip other in ReactionClips.All)
+        for (int i = 0; i < ReactionClips.All.Count; i++)
         {
-            if (string.Equals(other.Name, name, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(ReactionClips.All[i].Name, name, StringComparison.OrdinalIgnoreCase))
             {
-                return other;
+                return ReactionClips.All[i];
             }
         }
 
@@ -204,6 +206,17 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     public static IReadOnlyList<Outfit> All { get; } = [Guard, Officer, BareHeaded];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>
-    public static Outfit Find(string name) =>
-        All.FirstOrDefault(outfit => string.Equals(outfit.Name, name, StringComparison.OrdinalIgnoreCase)) ?? Guard;
+    public static Outfit Find(string name)
+    {
+        // A plain loop: this is asked for every figure in view, every redraw, and must cost the heap nothing.
+        for (int i = 0; i < All.Count; i++)
+        {
+            if (string.Equals(All[i].Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return All[i];
+            }
+        }
+
+        return Guard;
+    }
 }

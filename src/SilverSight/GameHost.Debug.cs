@@ -16,6 +16,97 @@ public sealed partial class GameHost
     private const float FlashRadius = 7f;
 
     private int _framesDrawn;
+    private BenchRun? _bench;
+    private long _benchFrameStart;
+    private long _benchBytes;
+    private double _updateMilliseconds;
+
+    /// <summary>True while a measured run is going: the camera is the bench's, and every frame is redrawn.</summary>
+    private bool Benching => _bench is { Finished: false };
+
+    /// <summary>Starts the measured run the command line asked for, with the free camera at its first view.</summary>
+    private void StartBench()
+    {
+        _bench = new BenchRun(BenchRun.RigViews, _options.BenchSeconds);
+        if (!_toggles.FlyCamera)
+        {
+            _toggles.ToggleFlyCamera();
+        }
+
+        if (_toggles.OverlayVisible)
+        {
+            _toggles.ToggleOverlay();
+        }
+
+        PlaceBenchCamera();
+        _benchFrameStart = System.Diagnostics.Stopwatch.GetTimestamp();
+        _benchBytes = GC.GetAllocatedBytesForCurrentThread();
+    }
+
+    private void PlaceBenchCamera()
+    {
+        if (_bench is { Finished: false } bench)
+        {
+            BenchView view = bench.View;
+            _spectator = new Spectator(view.Eye, Microsoft.Xna.Framework.MathHelper.ToRadians(view.YawDegrees), Microsoft.Xna.Framework.MathHelper.ToRadians(view.PitchDegrees));
+            _spectatorRoom = -1;
+        }
+    }
+
+    /// <summary>
+    /// Notes what this frame cost, moves the camera on when a view has had its time, and at the end writes
+    /// the report and closes the game.
+    /// </summary>
+    private void NoteBenchFrame(double drawMilliseconds)
+    {
+        if (_bench is not BenchRun bench || _presenter is null)
+        {
+            return;
+        }
+
+        long now = System.Diagnostics.Stopwatch.GetTimestamp();
+        long bytes = GC.GetAllocatedBytesForCurrentThread();
+        int before = bench.ViewIndex;
+        bench.Add(new BenchFrame(
+            System.Diagnostics.Stopwatch.GetElapsedTime(_benchFrameStart, now).TotalMilliseconds, _updateMilliseconds, drawMilliseconds,
+            _presenter.TriangleCount, _presenter.Level.FlatTriangleCount, (int)GraphicsDevice.Metrics.DrawCount, bytes - _benchBytes));
+        _benchFrameStart = now;
+        _benchBytes = bytes;
+        if (bench.ViewIndex != before)
+        {
+            PlaceBenchCamera();
+        }
+
+        if (!bench.Finished)
+        {
+            return;
+        }
+
+        string machine = $"{Microsoft.Xna.Framework.Graphics.GraphicsAdapter.DefaultAdapter.Description}; "
+            + $"{Environment.ProcessorCount} logical processors; window {GraphicsDevice.PresentationParameters.BackBufferWidth}x{GraphicsDevice.PresentationParameters.BackBufferHeight}; "
+            + $"picture {_target?.Width}x{_target?.Height}; "
+#if DEBUG
+            + "DEBUG build"
+#else
+            + "Release build"
+#endif
+            + $"; bay {_options.Bay ?? "start"}{(_options.Night ? ", night" : ", day")}; {_sim.Guards.All.Count} guards.";
+        string report = bench.Report(machine);
+        try
+        {
+            string path = Path.GetFullPath(_options.BenchPath!);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, report);
+            Console.WriteLine($"Bench written: {path}");
+        }
+        catch (IOException error)
+        {
+            Console.WriteLine($"Couldn't write the bench report: {error.Message}");
+        }
+
+        Console.WriteLine(report);
+        Exit();
+    }
 
     /// <summary>F1 to F11 flip the debug switches; F12 saves a picture. Escape is the pause menu's.</summary>
     private void HandleDebugKeys()

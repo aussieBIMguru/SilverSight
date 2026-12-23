@@ -39,7 +39,7 @@ New features. Objectives, results, menus, story. If something is missing, it goe
 |---|---|---|---|
 | P0 | Sceptic's review | The whole codebase read as a stranger would: `CLAUDE.md` rules kept? Files too big, systems tangled, numbers unnamed, per-frame allocation, tests that prove nothing? Findings listed and ranked in the progress log; the worst fixed, each bug with a test that fails without the fix; the rest in the backlog. The three files past 500 lines split. | Done |
 | P1 | Everything at once | `--bay all`: the landing, the full garrison and the wing together, by day and by night. A bot walks landing to helipad loud and quiet and does every job on the way. Stills of the landing, the route's main views, day and night. | Done |
-| P2 | Speed | `--bench` measures frame time, triangles and draw calls from the worst spots and writes `artifacts/bench.txt`; 60 fps held and the budget met, or what breaks it fixed. A test proves a steady sim step allocates nothing. The 30-minute soak passes. | |
+| P2 | Speed | `--bench` measures frame time, triangles and draw calls from the worst spots and writes `artifacts/bench.txt`; 60 fps held and the budget met, or what breaks it fixed. A test proves a steady sim step allocates nothing. The 30-minute soak passes. | Done |
 | P3 | Clean-up | Every engine note in the backlog fixed, or kept with a reason beside it. Shader warnings fail the build. `level.json` written from the builder, loaded back, and a test proves the two are the same level (R11 needs it). | |
 | P4 | Sign-off | **Attended.** Gavin plays `--bay all` quiet and loud from the sheet below. His notes are fixed here. | |
 
@@ -180,6 +180,37 @@ Read with care. The bot has no idea of cover, never backs off, and "quiet" for i
 **Stills looked at:** the landing by day and night (the door under its lamp), the launch and the rail from the door, the corridor with the patrol coming, the deck at night with the garrison in the flood lamps' pools, the drill hall with the kit on the floor, the wing's lobby with its guard, the blue card and the camera.
 
 **Not seen or heard:** anything in the `all` bay moving. The bot's runs are headless. The launch is a rust-coloured box with a smaller box on it.
+
+### P2: speed (23 Dec 2026)
+
+**The picture.** `.\dev.ps1 bench` (new) builds Release and runs `--bench`: the camera goes round the rig's eight widest views with everyone on the rig, the frame rate unlimited and the scene redrawn every frame, and writes `artifacts/bench.txt`. On Gavin's PC (NVIDIA Quadro P5200, 12 logical processors, 1278×720 window, 426×240 picture, Release, day, three seconds a view):
+
+| View | Mean ms | p99 ms | Worst ms | Shape tris | Flat tris | Draw calls |
+|---|---|---|---|---|---|---|
+| Deck from the blast door (the garrison in view) | 0.25 | 0.72 | 2.19 | 3,000 | 1,030 | 163 |
+| Deck from its south-west corner | 0.19 | 0.44 | 0.74 | 2,520 | 594 | 125 |
+| Deck from the helipad | 0.19 | 0.47 | 0.85 | 1,992 | 968 | 122 |
+| Corridor, end to end | 0.17 | 0.41 | 4.26 | 1,068 | 564 | 66 |
+| Drill hall | 0.17 | 0.38 | 0.82 | 600 | 1,482 | 44 |
+| Wing lobby | 0.17 | 0.39 | 0.83 | 816 | 1,064 | 67 |
+| Laser corridor | 0.16 | 0.35 | 0.73 | 252 | 316 | 29 |
+| Landing | 0.16 | 0.36 | 0.75 | 12 | 394 | 15 |
+
+The budget is 16.7 ms a frame, 5,000 shape triangles and 20,000 flat. **Held, by a factor of twenty on this machine; inside both triangle budgets, the worst at three fifths of the shape budget.** The single worst frame in the whole run was 4.3 ms. A debug build is within a few hundredths of a millisecond of Release: the frame is the graphics card's, not the code's.
+
+**What that does not say.** This is a workstation card. The brief's target is a laptop's built-in graphics, and nothing here measures one. What can be said: 163 draw calls and 4,000 triangles into a 426×240 picture is a small load for anything made this decade, and the CPU's share of the worst frame is 0.15 ms. Run `.\dev.ps1 bench` on a laptop to know.
+
+**The sim.** A step of the whole rig (26 figures, 19 of them thinking guards) takes **0.094 ms in a debug build**: 0.6% of a sixtieth of a second. **A steady step allocates nothing**: 3,600 steps of everyone on their rounds and the player walking, 0 bytes. This replaces the old test's blind spot (it measured only deaf and blind dummies).
+
+**The soak.** Thirty minutes of sim time on the whole rig (108,000 steps, about five seconds of real time): ten minutes of nothing, then the bot's loud run through all of it (every fight, the alarm, both waves, the charge), then twenty minutes of whoever is left. **Nobody stood wanting to move for more than 1.0 s** (the limit is 4), no position ever stopped being a number, the alarm did not ring while the player sat out of sight, and **the last eighteen and a half minutes allocated 0 bytes.** (The first run of this test "leaked" 124 MB: its own failure message, built for every guard every step. Fixed in the test; the sim was never at fault.)
+
+**Fixed here.** Drawing allocated up to 860 bytes a frame with the garrison in view: looking up a figure's outfit built a closure for every figure, every redraw. Now about 75 to 160 bytes a frame, whatever is in view. Not traced further: at sixty frames a second that is under 10 KB a second.
+
+**Looked at and left, because measured.** The review's per-frame costs (light sampled by rays every redraw for things that stand still; twenty draw calls a figure; a thousand sprites a dial) are real and, on these numbers, not worth the code: the whole frame is a quarter of a millisecond. They are in the backlog with the numbers, to pick up if a laptop's bench says otherwise.
+
+**Tests.** 857 pass. New: the steady step allocates nothing; a step is inside 2 ms (a loose bound, for a busy machine); the half-hour soak; the bench's own arithmetic, that it throws away warm-up frames and says "not held" and "over budget" when it should; every bench view is inside a room of the rig.
+
+**Not seen.** The bench's window was open for half a minute at thousands of frames a second; I read its report, not its picture.
 
 ## Feedback
 

@@ -84,6 +84,12 @@ public sealed class LevelView : IDisposable
     /// <summary>Triangles drawn at the last redraw.</summary>
     public int TriangleCount { get; private set; }
 
+    /// <summary>
+    /// Of the triangles drawn at the last redraw, those of the sky and the rooms' own meshes (walls, floors,
+    /// ceilings, and the box props baked in with them). The rest are figures, doors, devices and effects.
+    /// </summary>
+    public int FlatTriangleCount { get; private set; }
+
     /// <summary>Triangles in every room of the level.</summary>
     public int TotalTriangles => _rooms.Sum(room => room.Sum(draw => draw.Mesh.TriangleCount));
 
@@ -254,8 +260,11 @@ public sealed class LevelView : IDisposable
             triangles += _sky.TriangleCount;
         }
 
-        foreach (int roomIndex in _portals.Visible)
+        // By index: the list is seen through an interface, and a foreach over it would allocate every redraw.
+        IReadOnlyList<int> visible = _portals.Visible;
+        for (int v = 0; v < visible.Count; v++)
         {
+            int roomIndex = visible[v];
             _world.SetFog(_level.Rooms[roomIndex].Def.Fog.ToFog());
             _world.SetLights(reaching[..lights.Gather(_level, simSeconds, roomIndex, reaching)]);
             foreach ((Texture2D texture, Mesh mesh) in _rooms[roomIndex])
@@ -265,6 +274,9 @@ public sealed class LevelView : IDisposable
                 triangles += mesh.TriangleCount;
             }
         }
+
+        // So far the sky and the rooms: flat surfaces split only to carry light, counted apart (ENGINE §4).
+        FlatTriangleCount = triangles;
 
         // Bullet marks, with the fog of the room the eye is in: they are only seen up close.
         _world.SetLights([]);
@@ -346,11 +358,12 @@ public sealed class LevelView : IDisposable
     /// <summary>The fog of the first open-sky room in view, for the sea.</summary>
     private Fog OutdoorFog(Fog fallback)
     {
-        foreach (int roomIndex in _portals.Visible)
+        IReadOnlyList<int> visible = _portals.Visible;
+        for (int v = 0; v < visible.Count; v++)
         {
-            if (_level.Rooms[roomIndex].Def.OpenSky)
+            if (_level.Rooms[visible[v]].Def.OpenSky)
             {
-                return _level.Rooms[roomIndex].Def.Fog.ToFog();
+                return _level.Rooms[visible[v]].Def.Fog.ToFog();
             }
         }
 
