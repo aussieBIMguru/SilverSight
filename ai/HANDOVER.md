@@ -170,3 +170,11 @@ After `dotnet run --project src/SilverSight --`, or `.\dev.ps1 run --`:
 ## Commands
 
 `.\dev.ps1 check` before every commit (build with fresh shaders, test, smoke; then open `artifacts/smoke.png`). `.\dev.ps1 textures` after changing a painter. `.\dev.ps1 levels` after changing the rig or the example's recipe. `.\dev.ps1 bench` to measure speed. `.\dev.ps1 edit [name]` for the designer.
+
+## Night of 24 Dec 2026: where it stopped (usage limit reached mid-work)
+
+- **On `develop` and green (1419 tests, 0 warnings):** VIENNA (R17), SAFEHOUSE (R18) and EMBASSY (R19) as base levels, cases 3 to 5; TRAIN and PLATFORM after their first hostile reviews; site photos per level; locked doors latch from inside; BARRACKS' tree line. Decisions D-141 to D-150.
+- **Unfinished, in git worktrees under the session scratchpad `...\scratchpad\wt\` (a temp folder: may not survive a reboot), each on its own branch, possibly with uncommitted work:** `fix-barracks-1` (BARRACKS review fixes), `fix-safehouse-1` (SAFEHOUSE review fixes: bars act on the wrong doors, attackers wedge on stairs), `fix-vienna-2` (VIENNA second review: a sprint beats the level, police appear in view). None is merged.
+- **EMBASSY has had no hostile review yet** (one was running). SAFEHOUSE's known faults above are on `develop` unfixed.
+- **Review reports** for every level are in the session transcript, and summarised in each round file where a fix session finished (R15, R16, R17).
+- Nobody has played VIENNA, SAFEHOUSE or EMBASSY.
