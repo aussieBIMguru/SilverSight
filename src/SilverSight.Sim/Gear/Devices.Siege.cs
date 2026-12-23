@@ -1,3 +1,4 @@
+using System.Numerics;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.World;
 
@@ -15,6 +16,27 @@ public sealed partial class Devices
 
     /// <summary>How near a trip charge someone hostile must come to set it off, in metres.</summary>
     public const float TripMetres = 2.2f;
+
+    /// <summary>Seconds after a trip charge is set before it is armed.</summary>
+    public const float TripArmSeconds = 2f;
+
+    /// <summary>
+    /// Which side of a barred door its bar is on: a point in plan a little way from the door on the
+    /// bar's side, or null if the door has no bar. The other side is the one it is forced from.
+    /// </summary>
+    public Vector2? BarSideOf(int door)
+    {
+        for (int i = 0; i < _status.Length; i++)
+        {
+            DeviceDef def = _level.Def.Devices[i];
+            if (def.Kind == DeviceKind.DoorBar && _status[i].Door == door)
+            {
+                return new Vector2(def.Position.X, def.Position.Z);
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>How many doors have been barred so far, and how many bars have been broken: for a report, and for tests.</summary>
     public int BarsDropped { get; private set; }

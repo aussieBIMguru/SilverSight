@@ -65,7 +65,10 @@ public sealed partial class Devices
             {
                 bool onFuse = def.FuseSeconds > 0f;
                 status.Timer -= onFuse ? stepSeconds : 0f;
-                bool tripped = def.Trip && _guards.AnyoneNear(def.Position, TripMetres);
+                // A trip charge takes a moment to arm, so that setting one with a man already at the
+                // door does not put it off in your hands.
+                status.Timer -= def.Trip ? stepSeconds : 0f;
+                bool tripped = def.Trip && status.Timer <= 0f && _guards.AnyoneNear(def.Position, TripMetres);
                 if ((onFuse && status.Timer <= 0f) || (!onFuse && (detonate || tripped)))
                 {
                     status.State = DeviceState.Broken;
@@ -141,7 +144,7 @@ public sealed partial class Devices
                 break;
             case ItemKind.Charge:
                 Charges--;
-                status.Timer = def.FuseSeconds;
+                status.Timer = def.Trip ? TripArmSeconds : def.FuseSeconds;
                 messages.Add(def.Trip ? "TRIP CHARGE SET" : def.FuseSeconds > 0f ? "CHARGE SET" : "CHARGE SET: DETONATOR READY");
                 break;
             case ItemKind.Copier:

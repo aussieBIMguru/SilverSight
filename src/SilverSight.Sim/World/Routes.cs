@@ -139,10 +139,30 @@ public sealed class RoutePlanner
         // Walk the chain of portals, going round the props in each room on the way.
         Vector2 at = start;
         int room = fromRoom;
+        Portal? entered = null;
         for (int i = 0; i < length; i++)
         {
             Portal portal = _level.Portals[_chain[i] / 2];
             Vector2 crossing = CrossingPoint(portal, at, end);
+
+            // In by one opening and out by another in the same wall: the straight line between them runs
+            // along that wall and into the end of whatever stands between the two openings. (The head
+            // of a stair: off the top step, round the end of the banister, and back along the gallery.
+            // A quarter of every wave in SAFEHOUSE stood on the top step for good.) So step into the
+            // room and out again.
+            Room within = _level.Rooms[room];
+            if (entered is not null && EdgeIn(entered, room) == EdgeIn(portal, room))
+            {
+                Vector2 turn = (at + crossing) / 2f + within.Edges[EdgeIn(portal, room)].InwardNormal * (_shape.Radius + TurnClearMetres);
+                if (within.ContainsPlan(turn))
+                {
+                    AroundProps(room, at, turn, path);
+                    path.Add(new Vector3(turn.X, within.FloorAt(turn), turn.Y), -1);
+                    at = turn;
+                }
+            }
+
+            entered = portal;
             AroundProps(room, at, crossing, path);
             int beyond = portal.Other(room);
             float y = MathF.Max(_level.Rooms[room].FloorAt(crossing), _level.Rooms[beyond].FloorAt(crossing));
@@ -260,6 +280,11 @@ public sealed class RoutePlanner
         Array.Reverse(_chain, 0, length);
         return true;
     }
+
+    /// <summary>How far clear of a wall, beyond its own radius, a walker turns between two openings in it, in metres.</summary>
+    private const float TurnClearMetres = 0.25f;
+
+    private static int EdgeIn(Portal portal, int room) => portal.RoomA == room ? portal.EdgeA : portal.EdgeB;
 
     private int Node(int portal, int fromRoom) => portal * 2 + (_level.Portals[portal].RoomA == fromRoom ? 0 : 1);
 

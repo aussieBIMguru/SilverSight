@@ -482,6 +482,15 @@ public sealed record SiegeDef
     /// <summary>What the player is told as each wave sets out; a missing or empty entry says nothing.</summary>
     public string[] Calls { get; init; } = [];
 
+    /// <summary>What the player is told a few seconds before each wave sets out: where it is coming from.</summary>
+    public string[] Warnings { get; init; } = [];
+
+    /// <summary>
+    /// Ids of rooms that are not the place being held: the street outside, the way out. While the player
+    /// stands in one the siege's clock does not run, so the place cannot be held from outside it.
+    /// </summary>
+    public string[] Away { get; init; } = [];
+
     /// <summary>Seconds after the last wave sets out at which the siege is over, whoever is still standing.</summary>
     public float OverSeconds { get; init; } = 60f;
 

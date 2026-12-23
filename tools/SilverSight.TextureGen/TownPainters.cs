@@ -15,7 +15,60 @@ internal static class TownPainters
     /// blind half down, and a string course along the foot. Tiled at a storey's height it makes a whole
     /// street front, floor above floor.
     /// </summary>
-    public static Canvas Tenement()
+    public static Canvas Tenement() => TenementFront(window: true);
+
+    /// <summary>
+    /// The same front with no window painted in it: plain stucco over a string course. For the wall the
+    /// real windows are in, where painted ones a stride to one side of each real one looked wrong, and
+    /// for the walls of a stairwell.
+    /// </summary>
+    public static Canvas Stucco() => TenementFront(window: false);
+
+    /// <summary>Coal in a heap: black lumps with a dull shine on their upper faces.</summary>
+    public static Canvas Coal()
+    {
+        Rgba black = C(0x101014), lump = C(0x1E1E24), shine = C(0x4A4C56);
+        return new Canvas(S, S).Paint((x, y) =>
+        {
+            float cloud = Noise.Cloud(x, y, S, 6, 131) * 0.6f + Noise.Grain(x, y, S, 132) * 0.4f;
+            bool edge = Noise.Cloud(x, (y + 2) % S, S, 6, 131) * 0.6f + Noise.Grain(x, (y + 2) % S, S, 132) * 0.4f < cloud - 0.06f;
+            return edge && cloud > 0.5f ? shine : cloud > 0.48f ? lump : black;
+        }).Quantise([black, lump, shine]);
+    }
+
+    /// <summary>An enamel plate for a landing: white, a black rim, and the floor's number (0 is the ground floor, shown as a G).</summary>
+    public static Canvas FloorPlate(int floor)
+    {
+        Rgba plate = C(0xE8E4D8), ink = C(0x1A1A1E);
+        Canvas canvas = new Canvas(32, 32).Paint((x, y) => Math.Min(Math.Min(x, y), Math.Min(31 - x, 31 - y)) < 2 ? ink : plate);
+
+        // Seven strokes, as on a clock: top, upper left, upper right, middle, lower left, lower right, bottom.
+        bool[] strokes = floor switch
+        {
+            1 => [false, false, true, false, false, true, false],
+            2 => [true, false, true, true, true, false, true],
+            3 => [true, false, true, true, false, true, true],
+            _ => [true, true, false, false, true, true, true],
+        };
+        (int X, int Y, int W, int H)[] where = [(10, 6, 12, 3), (10, 6, 3, 11), (19, 6, 3, 11), (10, 14, 12, 3), (10, 15, 3, 11), (19, 15, 3, 11), (10, 23, 12, 3)];
+        for (int i = 0; i < strokes.Length; i++)
+        {
+            if (strokes[i])
+            {
+                canvas.Rect(where[i].X, where[i].Y, where[i].W, where[i].H, ink);
+            }
+        }
+
+        if (floor == 0)
+        {
+            // A G: the C made above, with a bar in from the right at the middle.
+            canvas.Rect(16, 14, 6, 3, ink);
+        }
+
+        return canvas.Quantise([plate, ink]);
+    }
+
+    private static Canvas TenementFront(bool window)
     {
         Rgba stucco = C(0x8E8474), stone = C(0xB0A894), shadow = C(0x5A5448), glass = C(0x1C262E), blind = C(0x8C7A58), bar = C(0x3A342C);
         return new Canvas(S, S).Paint((x, y) =>
@@ -27,8 +80,8 @@ internal static class TownPainters
                 return up == 0 ? shadow : stone.Scaled(up == 3 ? 1.08f : 1f);
             }
 
-            bool inSurround = x >= 17 && x < 47 && up >= 12 && up < 56;
-            bool inWindow = x >= 20 && x < 44 && up >= 15 && up < 53;
+            bool inSurround = window && x >= 17 && x < 47 && up >= 12 && up < 56;
+            bool inWindow = window && x >= 20 && x < 44 && up >= 15 && up < 53;
             if (inWindow)
             {
                 if (x is 31 or 32 || up is 33 or 34)

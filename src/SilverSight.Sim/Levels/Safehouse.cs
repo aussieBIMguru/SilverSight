@@ -42,7 +42,9 @@ public static partial class Safehouse
     private const float WestX1 = 3.6f, AX0 = 3.9f, AX1 = 11.85f, BX0 = 12.15f, BX1 = 20.1f, EastX0 = 20.4f;
 
     // Front to back: the front rooms, the back rooms; and how far back a stairwell's landing reaches.
-    private const float FrontZ1 = 5.85f, BackZ0 = 6.15f, LandingZ1 = 6.6f;
+    // (A landing was 6.6 deep, which left 0.6 m to turn in at the head of a flight: a man 0.6 m across
+    // wedged there, and a quarter of every wave stood on the top step for good. First hostile review.)
+    private const float FrontZ1 = 5.85f, BackZ0 = 6.15f, LandingZ1 = 6f;
 
     // A flight: sixteen risers of 0.2 on treads of 0.3, 1.7 wide, against the outside wall of its well.
     private const int Risers = 16;
@@ -57,8 +59,9 @@ public static partial class Safehouse
     /// <summary>Where the street is, and the yard.</summary>
     public const string Street = "street", Yard = "yard";
 
-    private static readonly RoomLook Flat = new("wallpaper", "timber_wall", "concrete_wall");
-    private static readonly RoomLook Well = new("concrete_wall", "floor_tiles", "concrete_wall");
+    private static readonly RoomLook Flat = new("wallpaper", "timber_wall", "ceiling_plaster");
+    private static readonly RoomLook Hall = new("wallpaper", "floor_tiles", "ceiling_plaster");
+    private static readonly RoomLook Well = new("stucco", "floor_tiles", "ceiling_plaster");
     private static readonly RoomLook Under = new("concrete_wall", "concrete_floor", "concrete_wall");
     private static readonly RoomLook Outside = new("tenement", "cobbles", "concrete_wall");
     private static readonly RoomLook Tiles = new("concrete_wall", "roof_felt", "concrete_wall");
@@ -66,7 +69,7 @@ public static partial class Safehouse
 
     private static readonly DoorDef Wooden = new(DoorKind.Swing, "door_panel", OpenSeconds: 0.5f);
     private static readonly DoorDef Heavy = new(DoorKind.Swing, "door_panel", OpenSeconds: 0.7f);
-    private static readonly DoorDef Grating = new(DoorKind.Slide, "door_metal");
+    private static readonly DoorDef Grating = new(DoorKind.Slide, "grating") { Window = true };
 
     private static readonly Vector3 WarmLamp = new(1f, 0.78f, 0.5f);
     private static readonly Vector3 DimLamp = new(0.9f, 0.8f, 0.62f);
@@ -109,12 +112,14 @@ public static partial class Safehouse
         return built with
         {
             // Dawn over the roofs; the ground beyond the walls is only ever seen from a window.
-            Sky = new SkyDef(DawnZenith, DawnHorizon, -0.3f, "concrete_floor", built.Sky.SkyTexture),
+            Sky = new SkyDef(DawnZenith, DawnHorizon, -0.3f, "cobbles", built.Sky.SkyTexture),
             Siege = new SiegeDef
             {
                 WaveSeconds = [FirstWaveSeconds, FirstWaveSeconds + WaveGapSeconds, FirstWaveSeconds + WaveGapSeconds * 2f],
                 OverSeconds = OverSeconds,
-                Calls = ["THEY ARE AT THE STREET DOOR", "MORE OF THEM: THE YARD AND THE CELLAR", "THEY ARE ON THE ROOF"],
+                Warnings = ["MEN IN THE STREET: THEY ARE COMING FOR THE FRONT DOOR", "MORE OF THEM: THE YARD AND THE CELLAR", "BOOTS ON THE NEXT ROOF"],
+                Calls = ["THEY ARE AT THE STREET DOOR", "THEY ARE IN THE YARD AND THE CELLAR", "THEY ARE ON THE ROOF"],
+                Away = [Street, StreetArch, Yard, YardPassage, Culvert, CulvertTunnel],
                 Floors =
                 [
                     new SiegeFloor("THE FIRST FLOOR", [Room(1, "a.back"), Room(1, "b.back")]),
@@ -132,7 +137,10 @@ public static partial class Safehouse
     /// When the first wave sets out, the gap to each wave after it, and how long after the last the
     /// attack is called off, in seconds. First guesses: long enough to climb the house and set a bar or two.
     /// </summary>
-    public const float FirstWaveSeconds = 60f, WaveGapSeconds = 80f, OverSeconds = 60f;
+    public const float FirstWaveSeconds = 40f, WaveGapSeconds = 65f, OverSeconds = 45f;
+
+    /// <summary>Where each wave waits out of sight: an archway off the street, a passage off the yard, the culvert beyond the house, the next roof.</summary>
+    public const string StreetArch = "street.arch", YardPassage = "yard.passage", CulvertTunnel = "culvert.tunnel", NextRoof = "roof.next";
 
     private static RoomDef Indoors(RoomDef room) => room with
     {
@@ -143,6 +151,9 @@ public static partial class Safehouse
     {
         Ambient = new Vector3(0.15f, 0.145f, 0.15f), TextureMetres = Ceiling, RailTexture = "window_pane", RailHeight = Head - Sill,
     };
+
+    /// <summary>A flight and the gallery beside it: what stands between them is a banister, not a wall.</summary>
+    private static RoomDef Banistered(RoomDef room) => Stairs(room) with { RailTexture = "railing", RailHeight = 1f };
 
     private static RoomDef Open(RoomDef room) => room with
     {
@@ -166,7 +177,7 @@ public static partial class Safehouse
         float y = FloorY(floor), top = y + Ceiling;
         string west = b.Box(Landing(floor, true), 0f, 0f, WestX1, LandingZ1, y, top, Well, Stairs);
         string east = b.Box(Landing(floor, false), EastX0, 0f, Width, LandingZ1, y, top, Well, Stairs);
-        string aFront = b.Box(Room(floor, "a.front"), AX0, 0f, AX1, FrontZ1, y, top, Flat, Indoors);
+        string aFront = b.Box(Room(floor, "a.front"), AX0, 0f, AX1, FrontZ1, y, top, floor == Ground ? Hall : Flat, Indoors);
         string aBack = b.Box(Room(floor, "a.back"), AX0, BackZ0, AX1, Depth, y, top, Flat, Indoors);
         string bFront = b.Box(Room(floor, "b.front"), BX0, 0f, BX1, FrontZ1, y, top, Flat, Indoors);
         string bBack = b.Box(Room(floor, "b.back"), BX0, BackZ0, BX1, Depth, y, top, Flat, Indoors);
@@ -218,19 +229,28 @@ public static partial class Safehouse
         bool toRoof = floor == Top;
         float x0 = west ? 0f : EastX0, x1 = west ? WestX1 : Width;
         float flightX = west ? 0f : Width - FlightWidth;
-        float galleryX0 = west ? FlightWidth + 0.2f : EastX0, galleryX1 = west ? WestX1 : Width - FlightWidth - 0.2f;
+        float galleryX0 = west ? FlightWidth : EastX0, galleryX1 = west ? WestX1 : Width - FlightWidth;
         string name = $"stair.{(west ? "w" : "e")}{floor}";
 
         IReadOnlyList<string> steps = b.Steps(
-            name, new Vector2(flightX, LandingZ1), Vector2.UnitY, Vector2.UnitX, FlightWidth, Risers, Tread, y, Rise, up + Ceiling, Well, Stairs);
+            name, new Vector2(flightX, LandingZ1), Vector2.UnitY, Vector2.UnitX, FlightWidth, Risers, Tread, y, Rise, up + Ceiling, Well, Banistered);
         Func<RoomDef, RoomDef> above = toRoof ? RoofRoom : Stairs;
         float head = toRoof ? up + Parapet : up + Ceiling;
         string top = b.Box($"{name}.top", x0, FlightZ1, x1, Depth, up, head, toRoof ? Tiles : Well, above);
-        string gallery = b.Box($"{name}.gallery", galleryX0, LandingZ1, galleryX1, FlightZ1, up, head, toRoof ? Tiles : Well, above);
+        string gallery = b.Box($"{name}.gallery", galleryX0, LandingZ1, galleryX1, FlightZ1, up, head, toRoof ? Tiles : Well, toRoof ? RoofRoom : Banistered);
         b.Link(Landing(floor, west), steps[0]);
         b.Link(steps[^1], top);
         b.Link(top, gallery);
         b.Link(gallery, Landing(floor + 1, west));
+
+        // The gallery looks down on the flight over a banister: seen and shot through, never climbed.
+        if (!toRoof)
+        {
+            foreach (string step in steps)
+            {
+                b.Link(step, gallery, fence: true);
+            }
+        }
         if (toRoof)
         {
             b.Link(gallery, RoofMain);
@@ -241,8 +261,9 @@ public static partial class Safehouse
             b.Lamp($"{name}.lamp", gallery, new Vector3((galleryX0 + galleryX1) / 2f, up + Ceiling - 0.15f, 9f), DimLamp, 7f);
         }
 
-        // A bulkhead lamp on the outside wall half way up the flight, so the steps can be read.
-        b.Lamp($"{name}.flight", steps[Risers / 2], new Vector3(west ? 0.12f : Width - 0.12f, y + Storey / 2f + 2f, LandingZ1 + Risers * Tread / 2f), DimLamp, 6.5f);
+        // A lamp on the ceiling over the middle of the flight, so the steps can be read. (It was a
+        // ceiling fitting stuck out from the wall in mid-air.)
+        b.Lamp($"{name}.flight", steps[Risers / 2], new Vector3(flightX + FlightWidth / 2f, up + Ceiling - 0.15f, LandingZ1 + Risers * Tread / 2f), DimLamp, 8.5f);
     }
 
     /// <summary>The id of the open roof, and how high its parapet is.</summary>
@@ -259,6 +280,10 @@ public static partial class Safehouse
         string head = b.Box(Landing(Roof, true), 0f, 0f, WestX1, LandingZ1, y, y + Parapet, Tiles, RoofRoom);
         string main = b.Box(RoofMain, WestX1, 0f, Width, Depth, y, y + Parapet, Tiles, RoofRoom);
         b.Link(head, main);
+
+        // The next house's roof, level with this one: the third wave waits on it behind a chimney stack.
+        string next = b.Box(NextRoof, Width, 0f, Width + 9f, Depth, y, y + Parapet, Tiles, RoofRoom);
+        b.Link(main, next);
     }
 
     /// <summary>The cellar: the foot of the west stair, the coal, the boiler, and the culvert that is the way out.</summary>
@@ -273,6 +298,11 @@ public static partial class Safehouse
         b.Doorway(west, coal, LandingDoor(true), 1.1f, 2.1f, Frame, Heavy);
         b.Doorway(coal, boiler, new Vector2((AX1 + BX0) / 2f, 6f), 1.1f, 2.1f, Frame, Wooden);
         b.Doorway(boiler, culvert, new Vector2((BX1 + EastX0) / 2f, 6f), 1.1f, 2f, Frame, Grating);
+
+        // The culvert runs on under the next house to the canal: the cellar's men come up it.
+        string tunnel = b.Box(CulvertTunnel, Width + 3f, 4.5f, Width + 13f, 7.5f, y, y + 2.2f, Under, Dark);
+        b.Link(culvert, tunnel);
+        b.Lamp("culvert.far.lamp", tunnel, new Vector3(Width + 12.4f, y + 1.7f, 6f), new Vector3(0.35f, 0.5f, 0.6f), 4.5f, breakable: false);
         b.Lamp("cellar.west.lamp", west, new Vector3(1.8f, top - 0.15f, 3f), DimLamp, 5.5f);
         b.Lamp("cellar.coal.lamp", coal, new Vector3(7.9f, top - 0.15f, 4f), DimLamp, 7.5f);
         b.Lamp("cellar.coal.lamp.2", coal, new Vector3(7.9f, top - 0.15f, 9.5f), DimLamp, 6.5f);
@@ -286,13 +316,32 @@ public static partial class Safehouse
     private static void BuildOutside(LevelBuilder b)
     {
         float high = FloorY(Roof) + 0.8f;
-        string street = b.Box(Street, -6f, -9f, Width + 6f, -Wall, 0f, high, Outside, Open);
-        string yard = b.Box(Yard, 0f, Depth + Wall, Width, Depth + 8f, 0f, high, Outside, Open);
+        // The far side of each is drawn as a rail the height of a house front. It looks the same, and
+        // it makes them rooms that are seen from any window or from the roof, as the open air is: the
+        // street and the yard are down there to look at. (They cannot be shot into from a window: stacked
+        // windows cannot each open onto one room's edge. See the round file.)
+        string street = b.Box(Street, -6f, -9f, Width + 6f, -Wall, 0f, high, Outside, room => Open(room) with
+        {
+            RailEdges = [LevelBuilder.North], RailHeight = high, RailTexture = "tenement", EdgeTextures = [null, null, "stucco", null],
+        });
+        string yard = b.Box(Yard, 0f, Depth + Wall, Width, Depth + 8f, 0f, high, Outside, room => Open(room) with
+        {
+            RailEdges = [LevelBuilder.South], RailHeight = high, RailTexture = "tenement", EdgeTextures = ["stucco", null, null, null],
+        });
         b.Doorway(Room(Ground, "a.front"), street, StreetDoor, 1.3f, 2.2f, Frame, Heavy);
         b.Doorway(Room(Ground, "a.back"), yard, YardDoor, 1.1f, 2.1f, Frame, Heavy);
-        b.Lamp("street.lamp", street, new Vector3(4f, 4.6f, -4.5f), new Vector3(1f, 0.8f, 0.5f), 12f);
-        b.Lamp("street.lamp.2", street, new Vector3(20f, 4.6f, -4.5f), new Vector3(1f, 0.8f, 0.5f), 12f);
-        b.Lamp("yard.lamp", yard, new Vector3(12f, 3.4f, Depth + 0.6f), DimLamp, 9f);
+
+        // Where the first two waves wait: a carriage arch at the street's east end, a passage out of the yard's.
+        RoomDef Shadowed(RoomDef room) => room with { Ambient = new Vector3(0.06f, 0.055f, 0.06f), TextureMetres = Storey };
+        string arch = b.Box(StreetArch, Width + 6f, -6.6f, Width + 13f, -3.4f, 0f, 3.2f, Outside, Shadowed);
+        string passage = b.Box(YardPassage, Width, Depth + 1.2f, Width + 5f, Depth + 3.8f, 0f, 2.8f, Outside, Shadowed);
+        b.Link(street, arch);
+        b.Link(yard, passage);
+
+        // Each lamp hangs on an arm clear of its post, so the post does not shadow its own foot.
+        b.Lamp("street.lamp", street, new Vector3(4f, 4.6f, -2.5f), new Vector3(1f, 0.8f, 0.5f), 12f);
+        b.Lamp("street.lamp.2", street, new Vector3(20f, 4.6f, -2.5f), new Vector3(1f, 0.8f, 0.5f), 12f);
+        b.Lamp("yard.lamp", yard, new Vector3(12f, 3.4f, Depth + 0.9f), DimLamp, 9f);
     }
 
     /// <summary>Where the street door and the yard door are, in plan.</summary>

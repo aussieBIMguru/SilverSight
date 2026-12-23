@@ -70,6 +70,12 @@ public static class TextureCatalog
 
         // An old town (SAFEHOUSE)
         new("tenement", Tiling.Both, TownPainters.Tenement),
+        new("stucco", Tiling.Both, TownPainters.Stucco),
+        new("coal", Tiling.Both, TownPainters.Coal),
+        new("floor_g", Tiling.None, () => TownPainters.FloorPlate(0)),
+        new("floor_1", Tiling.None, () => TownPainters.FloorPlate(1)),
+        new("floor_2", Tiling.None, () => TownPainters.FloorPlate(2)),
+        new("floor_3", Tiling.None, () => TownPainters.FloorPlate(3)),
         // "cobbles" is VIENNA's painter above: one name, one picture.
         new("roof_felt", Tiling.Both, TownPainters.RoofFelt),
         new("wallpaper", Tiling.Across, TownPainters.Wallpaper),

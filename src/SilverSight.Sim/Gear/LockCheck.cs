@@ -94,7 +94,7 @@ public static class LockCheck
 
                 foreach (TerminalEntry entry in terminal.Menu)
                 {
-                    int offered = entry.Action == TerminalAction.UnlockDoor && entry.Door is Vector2 where ? Devices.DoorNear(level, where) : -1;
+                    int offered = entry.Action == TerminalAction.UnlockDoor && entry.Door is Vector2 where ? Devices.DoorNear(level, where, terminal.Position.Y) : -1;
                     if (offered >= 0 && !unlocked[offered])
                     {
                         unlocked[offered] = true;
@@ -106,7 +106,7 @@ public static class LockCheck
             foreach (DeviceDef device in level.Def.Devices)
             {
                 int room = level.RoomIndex(device.Room);
-                int door = device.Door is Vector2 at ? Devices.DoorNear(level, at) : -1;
+                int door = device.Door is Vector2 at ? Devices.DoorNear(level, at, device.Position.Y) : -1;
                 bool has = device.Kind == DeviceKind.CardReader ? (int)card >= (int)device.Card
                     : device.Kind == DeviceKind.Brake || (device.Kind == DeviceKind.KeyLock && device.Key is not null && keys.Contains(device.Key));
                 if (door >= 0 && !unlocked[door] && room >= 0 && reached[room] && has)

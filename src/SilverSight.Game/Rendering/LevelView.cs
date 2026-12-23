@@ -41,6 +41,7 @@ public sealed class LevelView : IDisposable
     private readonly GearView _gear;
     private readonly List<(Texture2D Texture, Mesh Mesh)>[] _rooms;
     private readonly List<(Texture2D Texture, Mesh Mesh)>[] _scenery;
+    private readonly bool[] _sceneryDrawn;
     private readonly DoorView[] _doors;
     private readonly PortalView _portals = new();
 
@@ -63,6 +64,7 @@ public sealed class LevelView : IDisposable
 
         _rooms = new List<(Texture2D, Mesh)>[level.Rooms.Count];
         _scenery = new List<(Texture2D, Mesh)>[level.Rooms.Count];
+        _sceneryDrawn = new bool[level.Rooms.Count];
         for (int i = 0; i < _rooms.Length; i++)
         {
             _rooms[i] = [];
@@ -285,6 +287,7 @@ public sealed class LevelView : IDisposable
 
         // By index: the list is seen through an interface, and a foreach over it would allocate every redraw.
         IReadOnlyList<int> visible = _portals.Visible;
+        Array.Clear(_sceneryDrawn);
         for (int v = 0; v < visible.Count; v++)
         {
             int roomIndex = visible[v];
@@ -296,6 +299,21 @@ public sealed class LevelView : IDisposable
                 _world.Draw(_device, mesh);
                 triangles += mesh.TriangleCount;
             }
+
+            // Scenery listed under a room with a roof over it is part of that room: a rug, a picture,
+            // a curtain. It is drawn with the room, in the room's own light and fog. (It used to be
+            // drawn only when the sky was in view, so indoors it was not there at all until a window
+            // came into view, and then unlit: SAFEHOUSE's first review found the flats bare.)
+            _sceneryDrawn[roomIndex] = !_level.Rooms[roomIndex].Def.OpenSky;
+            if (_sceneryDrawn[roomIndex])
+            {
+                foreach ((Texture2D texture, Mesh mesh) in _scenery[roomIndex])
+                {
+                    _world.SetTexture(texture);
+                    _world.Draw(_device, mesh);
+                    triangles += mesh.TriangleCount;
+                }
+            }
         }
 
         // Scenery stands outside the rooms and is seen from any of them that is open to the sky: drawn
@@ -306,8 +324,9 @@ public sealed class LevelView : IDisposable
             _world.SetLights([]);
             for (int room = 0; room < _scenery.Length; room++)
             {
-                // Scenery that belonged to a carriage left behind went with it.
-                if (_state.RoomGone[room])
+                // Scenery that belonged to a carriage left behind went with it; what has been drawn
+                // with its own room this time is not drawn twice.
+                if (_state.RoomGone[room] || _sceneryDrawn[room])
                 {
                     continue;
                 }

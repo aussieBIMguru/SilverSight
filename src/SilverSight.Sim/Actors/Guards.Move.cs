@@ -22,6 +22,9 @@ public sealed partial class Guards
     /// <summary>The most points of his path he can tick off in one step: they are never that close together in practice.</summary>
     private const int MostPointsAStep = 3;
 
+    /// <summary>The furthest other people can push a guard in one step, in metres: well under a door's thickness.</summary>
+    private const float MostPushAStep = 0.1f;
+
     private static readonly PoseClip Idle = Poses.Find("idle");
 
     /// <summary>
@@ -73,7 +76,12 @@ public sealed partial class Guards
         }
         else
         {
-            plan = KeepApart(guard.Figure, plan);
+            // Off anyone he is standing in, but only so far in one step. A crowd at a shut door gave the
+            // man in front a push of half a metre at once, which put him through the door: the collider
+            // then stood him on the far side of it (SAFEHOUSE's barred street door, first review).
+            Vector2 push = KeepApart(guard.Figure, plan) - plan;
+            float pushed = push.Length();
+            plan += pushed > MostPushAStep ? push * (MostPushAStep / pushed) : push;
         }
 
         _collider.Gather(_level, _state, plan, body.Position.Y, _shape, body.Room, _shape.Radius + 0.3f);
