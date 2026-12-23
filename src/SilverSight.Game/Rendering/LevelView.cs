@@ -144,16 +144,52 @@ public sealed class LevelView : IDisposable
         }
     }
 
-    /// <summary>Re-bakes every room a lamp's light reaches, and the doors in them, after it breaks.</summary>
-    public void RebuildForLamp(int lampIndex)
+    // Rooms whose baked light is out of date because a lamp that reached them has broken.
+    private bool[] _stale = [];
+    private bool _anyStale;
+
+    /// <summary>
+    /// Notes that a lamp has broken: every room its light reached needs baking again. Nothing is baked
+    /// here; <see cref="RebuildBrokenLamps"/> does it once, however many lamps went in the same moment.
+    /// </summary>
+    public void NoteLampBroken(int lampIndex)
     {
+        if (_stale.Length != _level.Rooms.Count)
+        {
+            _stale = new bool[_level.Rooms.Count];
+        }
+
+        for (int i = 0; i < _level.Rooms.Count; i++)
+        {
+            if (_level.Rooms[i].LightSources.Contains(lampIndex))
+            {
+                _stale[i] = true;
+                _anyStale = true;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Re-bakes each room noted by <see cref="NoteLampBroken"/> once, and the doors. Returns how many rooms
+    /// it baked.
+    /// </summary>
+    public int RebuildBrokenLamps()
+    {
+        if (!_anyStale)
+        {
+            return 0;
+        }
+
         // Bodies on the floor keep the light they had; a lamp going out is when that has to be taken again.
         _figures.ForgetLight();
-        foreach (Room room in _level.Rooms)
+        int baked = 0;
+        for (int i = 0; i < _stale.Length; i++)
         {
-            if (room.LightSources.Contains(lampIndex))
+            if (_stale[i])
             {
-                RebuildRoom(room.Index);
+                _stale[i] = false;
+                RebuildRoom(i);
+                baked++;
             }
         }
 
@@ -161,6 +197,16 @@ public sealed class LevelView : IDisposable
         {
             door.Relight(_level, _state);
         }
+
+        _anyStale = false;
+        return baked;
+    }
+
+    /// <summary>Re-bakes every room a lamp's light reaches, and the doors in them, at once.</summary>
+    public void RebuildForLamp(int lampIndex)
+    {
+        NoteLampBroken(lampIndex);
+        RebuildBrokenLamps();
     }
 
     /// <summary>Draws the level into the low-res target. Leaves the target open; call <see cref="RetroTarget.End"/> after any overlays.</summary>

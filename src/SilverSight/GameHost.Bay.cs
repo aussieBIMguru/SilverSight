@@ -1,0 +1,144 @@
+using SilverSight.Game;
+using SilverSight.Game.Rendering;
+using SilverSight.Sim;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Input;
+using SilverSight.Sim.Levels;
+using SilverSight.Sim.World;
+
+namespace SilverSight;
+
+// Starting a bay, starting it again, and swapping day for night: every way the sim is replaced. Each goes
+// through UseSim, so nothing that listened to the old sim carries its state into the new one.
+public sealed partial class GameHost
+{
+    /// <summary>Seconds run before the first frame when a gun is picked on the command line, so it is up and ready.</summary>
+    private const float WeaponPickSeconds = 1.2f;
+
+    /// <summary>Builds the rig for the bay, time of day and number of guards now set, and reports any trouble.</summary>
+    private Level BuildRig()
+    {
+        List<string> problems = [];
+        Level level = Bays.BuildRig(_options.Bay, _time, _options.MaxGuards, problems);
+        foreach (string problem in problems)
+        {
+            Console.WriteLine($"Level problem: {problem}");
+        }
+
+        return level;
+    }
+
+    /// <summary>A fresh sim at the bay's start, set up as the command line asked.</summary>
+    private GameSim NewSim()
+    {
+        GameSim sim = Bays.NewSim(_level, _options.Bay, Difficulty.Find(_options.Difficulty));
+        ApplyStartOptions(sim, _options);
+        return sim;
+    }
+
+    /// <summary>
+    /// Puts a new sim in place of the one that was playing. The picture is rebuilt for it, and the HUD and
+    /// the sound forget what they knew: an alarm that was ringing, a line on screen, a terminal's menu.
+    /// </summary>
+    private void UseSim(GameSim sim)
+    {
+        _sim = sim;
+        _hud.Reset();
+        _sounds?.Reset();
+        _spectatorRoom = -1;
+        _sceneClock.ForceRefresh();
+        if (_worldEffect is not null && _textures is not null)
+        {
+            _presenter?.Dispose();
+            _presenter = new GamePresenter(GraphicsDevice, _worldEffect, _sim, _textures);
+        }
+    }
+
+    /// <summary>After dying: the bay starts again from the top, at once.</summary>
+    private void RestartBay()
+    {
+        _level = BuildRig();
+        UseSim(NewSim());
+    }
+
+    /// <summary>
+    /// Debug: swaps day for night or back. The rig is rebuilt and the sim starts afresh where the player stands,
+    /// so doors, lamps, guns and guards all go back to how they began.
+    /// </summary>
+    private void SwitchTimeOfDay()
+    {
+        _time = _time == RigTime.Day ? RigTime.Night : RigTime.Day;
+        _level = BuildRig();
+        UseSim(Bays.NewSimAt(_level, _options.Bay, Difficulty.Find(_options.Difficulty), _sim.Player.Position, _sim.Player.Yaw));
+    }
+
+    /// <summary>
+    /// Starts a bay from the top, with the difficulty and time of day now set, and goes back to the game.
+    /// A name with no such bay starts at the rig's usual place.
+    /// </summary>
+    private void StartBay(string? bay)
+    {
+        _options = _options with { Bay = bay };
+        if (_toggles.FlyCamera)
+        {
+            _toggles.ToggleFlyCamera();
+        }
+
+        // The rig is rebuilt first: who is on it depends on the bay.
+        RestartBay();
+        _paused = false;
+    }
+
+    /// <summary>Sets a sim up as the command line asked, before its first frame: doors, lamps, gun, clock.</summary>
+    private void ApplyStartOptions(GameSim sim, LaunchOptions options)
+    {
+        if (options.DoorsOpen)
+        {
+            Array.Fill(sim.State.DoorOpen, 1f);
+        }
+
+        foreach (string lampId in options.BreakLamps)
+        {
+            int lamp = FindLamp(sim.Level, lampId);
+            if (lamp < 0 || !sim.BreakLamp(lamp))
+            {
+                Console.WriteLine($"There is no lamp '{lampId}' to break.");
+            }
+        }
+
+        sim.Guards.Frozen = options.FreezeGuards;
+
+        // A contact sheet: each guard held in one moment of a named clip.
+        for (int i = 0; i < options.Clips.Count && i < sim.Guards.All.Count; i++)
+        {
+            sim.Guards.HoldForPicture(i, SilverSight.Sim.Bodies.Poses.Find(options.Clips[i]), options.ClipAt);
+        }
+
+        float stepSeconds = (float)_clock.StepSeconds;
+        float runFor = options.StartSeconds;
+        if (options.Weapon > 0)
+        {
+            sim.Step(PlayerCommand.Idle with { SelectWeapon = options.Weapon }, stepSeconds);
+            runFor = MathF.Max(runFor, WeaponPickSeconds);
+        }
+
+        // Run the clock on, so a picture can catch a searchlight mid-sweep or a gun already raised.
+        for (int i = 0; i < (int)(runFor / stepSeconds); i++)
+        {
+            sim.Step(PlayerCommand.Idle, stepSeconds);
+        }
+    }
+
+    private static int FindLamp(Level level, string id)
+    {
+        for (int i = 0; i < level.Lamps.Count; i++)
+        {
+            if (level.Lamps[i].Def.Id == id)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+}

@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using SilverSight.Engine.Input;
 using SilverSight.Engine.Rendering;
+using SilverSight.Game;
 using SilverSight.Game.Art;
 using SilverSight.Game.Audio;
 using SilverSight.Game.Debug;
@@ -23,27 +24,22 @@ namespace SilverSight;
 /// to the presenter, redraw the 3D scene if it is due, then present it with the HUD and debug overlay on top.
 /// Mouse look reaches the camera every frame.
 /// </summary>
-/// <remarks>The base class is written in full because <c>Game</c> alone means the SilverSight.Game namespace here.</remarks>
-public sealed class GameHost : Microsoft.Xna.Framework.Game
+/// <remarks>
+/// The base class is written in full because <c>Game</c> alone means the SilverSight.Game namespace here.
+/// Split by concern: starting and restarting bays in <c>GameHost.Bay.cs</c>, the pause menu in
+/// <c>GameHost.Pause.cs</c>, debug keys and pictures in <c>GameHost.Debug.cs</c>. The rules of the bays
+/// themselves are in <see cref="Bays"/>, where a test can reach them.
+/// </remarks>
+public sealed partial class GameHost : Microsoft.Xna.Framework.Game
 {
     /// <summary>The window starts at this multiple of 240 lines: 720 tall.</summary>
     private const int WindowScale = 3;
-    private const int SmokeFrames = 30;
-
-    /// <summary>How far ahead of the eye a test flash goes off, and how far it lights.</summary>
-    private const float FlashAhead = 0.6f;
-    private const float FlashRadius = 7f;
 
     /// <summary>The file beside the exe that holds the key, mouse and pad bindings.</summary>
     public const string BindingsFile = "bindings.json";
 
-    /// <summary>Seconds run before the first frame when a gun is picked on the command line, so it is up and ready.</summary>
-    private const float WeaponPickSeconds = 1.2f;
-
     // Not readonly: the pause menu changes the bay, the difficulty and the time of day for the next start.
     private LaunchOptions _options;
-    private readonly PauseMenu _pauseMenu;
-    private bool _paused;
     private readonly FixedTimestep _clock = new();
     private readonly SceneRefreshClock _sceneClock = new();
     private readonly InputDevices _devices = new();
@@ -52,7 +48,6 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     private bool _padShaking;
     private readonly DebugToggles _toggles = new();
     private readonly FrameStats _stats = new();
-    private string _startPad;
     private Level _level;
     private GameSim _sim;
     private RigTime _time;
@@ -67,7 +62,6 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
     private readonly HudDirector _hud = new();
     private readonly HudRenderer _hudRenderer = new();
     private DebugOverlay? _overlay;
-    private int _framesDrawn;
     private int _stepsThisFrame;
 
     /// <summary>Sets up the window and the sim.</summary>
@@ -95,16 +89,13 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         _time = options.Night ? RigTime.Night : RigTime.Day;
         _pauseMenu = new PauseMenu(Difficulty.Find(options.Difficulty).Name, options.Night);
         _paused = options.Paused;
-        _level = BuildRig(_time, options.MaxGuards);
-
-        string pad = options.Bay is null ? HalcyonRig.StartPad : $"bay.{options.Bay}";
-        if (_level.FindPad(pad) is null)
+        _level = BuildRig();
+        Bays.StartPad(_level, options.Bay, out bool found);
+        if (!found)
         {
             Console.WriteLine($"There is no bay '{options.Bay}'; starting at the usual place.");
-            pad = HalcyonRig.StartPad;
         }
 
-        _startPad = pad;
         _sim = NewSim();
 
         if (options.FourByThree)
@@ -161,6 +152,7 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         {
             _sounds.Player.Volume = 0f;
         }
+
         _overlay = new DebugOverlay(GraphicsDevice);
     }
 
@@ -183,7 +175,13 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
             StepPauseMenu();
         }
 
+        // Freshly pressed, not held: any key, the mouse button, or the pad's A. Worked out before the
+        // previous states are moved on, and used below for trying again after dying.
+        bool freshPress = (_devices.Keyboard.GetPressedKeyCount() > 0 && _devices.PreviousKeyboard.GetPressedKeyCount() == 0)
+            || (_devices.Mouse.LeftButton == ButtonState.Pressed && _previousMouse.LeftButton == ButtonState.Released)
+            || PadPressed(Buttons.A);
         _previousPad = _devices.Pad;
+        _previousMouse = _devices.Mouse;
         if (_paused)
         {
             // Nothing moves and nothing is heard afresh: no sim steps, no events, no timers. The picture
@@ -195,11 +193,8 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
 
         if (ReadsDevices)
         {
-            // Down: any key or the mouse button, freshly pressed, and you are trying again.
-            bool pressed = (_devices.Keyboard.GetPressedKeyCount() > 0 && _devices.PreviousKeyboard.GetPressedKeyCount() == 0)
-                || _devices.Mouse.LeftButton == ButtonState.Pressed;
             bool leavingMenu = _devices.Keyboard.IsKeyDown(Keys.Escape) || _devices.Keyboard.IsKeyDown(Keys.Enter);
-            if (_sim.PlayerDead && _sim.DeadSeconds > RestartAfterSeconds && pressed && !leavingMenu)
+            if (Bays.ShouldRestart(_sim, freshPress && !leavingMenu))
             {
                 RestartBay();
             }
@@ -316,7 +311,6 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         base.Draw(gameTime);
     }
 
-    /// <inheritdoc />
     /// <summary>
     /// Sends the shake to the pad, while the pad is what is being played with. It is always told to stop
     /// once, when the shake ends or the mouse takes over, so it is never left buzzing.
@@ -350,306 +344,5 @@ public sealed class GameHost : Microsoft.Xna.Framework.Game
         }
 
         base.Dispose(disposing);
-    }
-
-    /// <summary>
-    /// Builds the rig. Its garrison is on it only in the <c>guards</c> bay, or when <c>--guards n</c> asks:
-    /// the other bays are for trying something else, and a patrol walking in would get in the way.
-    /// </summary>
-    private Level BuildRig(RigTime time, int maxGuards)
-    {
-        RigGuards guards = _options.Bay == "ambush" ? RigGuards.Ambush
-            : _options.Bay == "devices" ? RigGuards.Wing
-            : _options.Bay == "guards" || maxGuards >= 0 ? RigGuards.Garrison
-            : RigGuards.None;
-        LevelDef def = HalcyonRig.Build(time, out IReadOnlyList<string> builderProblems, guards: guards);
-        if (maxGuards >= 0)
-        {
-            // Keep the posed targets and the first few guards; drop the rest.
-            int kept = 0;
-            def = def with { Figures = [.. def.Figures.Where(figure => figure.Guard is null || kept++ < maxGuards)] };
-        }
-
-        Level level = Level.Build(def);
-        foreach (string problem in builderProblems.Concat(level.Problems))
-        {
-            Console.WriteLine($"Level problem: {problem}");
-        }
-
-        return level;
-    }
-
-    /// <summary>Seconds after dying before a key press starts the bay again: long enough not to be an accident.</summary>
-    private const float RestartAfterSeconds = 0.5f;
-
-    /// <summary>
-    /// A fresh sim at the bay's start, set up as the command line asked. In the bays with guards who fight,
-    /// the player starts with whatever armour the difficulty allows.
-    /// </summary>
-    private GameSim NewSim()
-    {
-        // Every bay starts with everything: these are test bays, and each weapon should be to hand in all of them.
-        _sim = GameSim.AtPad(_level, _startPad, difficulty: Difficulty.Find(_options.Difficulty), loadout: SilverSight.Sim.Weapons.Arsenal.Everything);
-        if (_options.Bay is "guards" or "ambush")
-        {
-            _sim.Vitals.AddArmour(_sim.Difficulty.StartArmour);
-        }
-
-        ApplyStartOptions(_options);
-        return _sim;
-    }
-
-    /// <summary>After dying: the bay starts again from the top, at once.</summary>
-    private void RestartBay()
-    {
-        if (_worldEffect is null || _textures is null)
-        {
-            return;
-        }
-
-        _level = BuildRig(_time, _options.MaxGuards);
-        NewSim();
-        _presenter?.Dispose();
-        _presenter = new GamePresenter(GraphicsDevice, _worldEffect, _sim, _textures);
-        _spectatorRoom = -1;
-        _sceneClock.ForceRefresh();
-    }
-
-    /// <summary>
-    /// Debug: swaps day for night or back. The rig is rebuilt and the sim starts afresh where the player stands,
-    /// so doors, lamps, guns and guards all go back to how they began.
-    /// </summary>
-    private void SwitchTimeOfDay()
-    {
-        if (_worldEffect is null || _textures is null)
-        {
-            return;
-        }
-
-        _time = _time == RigTime.Day ? RigTime.Night : RigTime.Day;
-        _level = BuildRig(_time, _options.MaxGuards);
-        _sim = new GameSim(_level, _sim.Player.Position, _sim.Player.Yaw);
-        _presenter?.Dispose();
-        _presenter = new GamePresenter(GraphicsDevice, _worldEffect, _sim, _textures);
-        _spectatorRoom = -1;
-    }
-
-    /// <summary>Sets the sim up as the command line asked, before the first frame: doors, lamps, gun, clock.</summary>
-    private void ApplyStartOptions(LaunchOptions options)
-    {
-        if (options.DoorsOpen)
-        {
-            Array.Fill(_sim.State.DoorOpen, 1f);
-        }
-
-        foreach (string lampId in options.BreakLamps)
-        {
-            int lamp = FindLamp(lampId);
-            if (lamp < 0 || !_sim.BreakLamp(lamp))
-            {
-                Console.WriteLine($"There is no lamp '{lampId}' to break.");
-            }
-        }
-
-        _sim.Guards.Frozen = options.FreezeGuards;
-
-        // A contact sheet: each guard held in one moment of a named clip.
-        for (int i = 0; i < options.Clips.Count && i < _sim.Guards.All.Count; i++)
-        {
-            _sim.Guards.HoldForPicture(i, SilverSight.Sim.Bodies.Poses.Find(options.Clips[i]), options.ClipAt);
-        }
-
-        float stepSeconds = (float)_clock.StepSeconds;
-        float runFor = options.StartSeconds;
-        if (options.Weapon > 0)
-        {
-            _sim.Step(PlayerCommand.Idle with { SelectWeapon = options.Weapon }, stepSeconds);
-            runFor = MathF.Max(runFor, WeaponPickSeconds);
-        }
-
-        // Run the clock on, so a picture can catch a searchlight mid-sweep or a gun already raised.
-        for (int i = 0; i < (int)(runFor / stepSeconds); i++)
-        {
-            _sim.Step(PlayerCommand.Idle, stepSeconds);
-        }
-    }
-
-    private int FindLamp(string id)
-    {
-        for (int i = 0; i < _level.Lamps.Count; i++)
-        {
-            if (_level.Lamps[i].Def.Id == id)
-            {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
-    private PlayerReadout Readout(LevelView view)
-    {
-        PlayerBody player = _sim.Player;
-        string stance = player.OnLadder ? "LADDER" : !player.Grounded ? "AIR" : player.Crouched ? "CROUCH" : "GROUND";
-        float speed = new System.Numerics.Vector2(player.Velocity.X, player.Velocity.Z).Length();
-        string room = player.Room >= 0 ? _level.Rooms[player.Room].Def.Id : "NOWHERE";
-        return new PlayerReadout(room, player.Position, speed, stance, view.Portals.Visible.Count, _level.Rooms.Count);
-    }
-
-    private GamePadState _previousPad;
-
-    /// <summary>True on the frame a pad button goes down.</summary>
-    private bool PadPressed(Buttons button) => _devices.Pad.IsButtonDown(button) && _previousPad.IsButtonUp(button);
-
-    /// <summary>
-    /// The pause menu's keys: W and S or the arrows (or the D-pad) move, Enter (or A) chooses. Escape and
-    /// Start, which open and shut it, are read by the caller.
-    /// </summary>
-    private void StepPauseMenu()
-    {
-        if (_devices.WasKeyPressed(Keys.Up) || _devices.WasKeyPressed(Keys.W) || PadPressed(Buttons.DPadUp))
-        {
-            _pauseMenu.Move(-1);
-        }
-        else if (_devices.WasKeyPressed(Keys.Down) || _devices.WasKeyPressed(Keys.S) || PadPressed(Buttons.DPadDown))
-        {
-            _pauseMenu.Move(1);
-        }
-        else if (_devices.WasKeyPressed(Keys.Enter) || PadPressed(Buttons.A))
-        {
-            Apply(_pauseMenu.Choose());
-        }
-    }
-
-    /// <summary>Does what was chosen from the pause menu.</summary>
-    private void Apply(PauseChoice choice)
-    {
-        switch (choice.Action)
-        {
-            case PauseAction.Resume:
-                _paused = false;
-                break;
-
-            case PauseAction.Restart:
-                StartBay(_options.Bay);
-                break;
-
-            case PauseAction.GoToBay:
-                StartBay(choice.Bay);
-                break;
-
-            case PauseAction.NextDifficulty:
-                // Kept for the next start, so a fight under way isn't changed under your feet.
-                _options = _options with { Difficulty = PauseMenu.DifficultyAfter(Difficulty.Find(_options.Difficulty).Name) };
-                _pauseMenu.Show(_options.Difficulty, _time == RigTime.Night);
-                break;
-
-            case PauseAction.SwitchTime:
-                _time = _time == RigTime.Day ? RigTime.Night : RigTime.Day;
-                _pauseMenu.Show(Difficulty.Find(_options.Difficulty).Name, _time == RigTime.Night);
-                break;
-
-            case PauseAction.Quit:
-                Exit();
-                break;
-        }
-    }
-
-    /// <summary>
-    /// Starts a bay from the top, with the difficulty and time of day now set, and goes back to the game.
-    /// A name with no such bay starts at the rig's usual place.
-    /// </summary>
-    private void StartBay(string? bay)
-    {
-        _options = _options with { Bay = bay };
-        if (_toggles.FlyCamera)
-        {
-            _toggles.ToggleFlyCamera();
-        }
-
-        // The rig is rebuilt first: who is on it depends on the bay.
-        _level = BuildRig(_time, _options.MaxGuards);
-        string pad = bay is null ? HalcyonRig.StartPad : $"bay.{bay}";
-        _startPad = _level.FindPad(pad) is null ? HalcyonRig.StartPad : pad;
-        RestartBay();
-        _paused = false;
-    }
-
-    /// <summary>F1 to F11 flip the debug switches; F12 saves a picture. Escape is the pause menu's.</summary>
-    private void HandleDebugKeys()
-    {
-        bool changed = true;
-        if (_devices.WasKeyPressed(Keys.F1))
-        {
-            _toggles.CycleSize();
-            (int width, int height) = _toggles.Resolution;
-            _target?.Resize(width, height);
-            _hudCanvas?.Resize(width, height);
-        }
-        else if (_devices.WasKeyPressed(Keys.F2)) _toggles.CycleSceneRefresh();
-        else if (_devices.WasKeyPressed(Keys.F3)) _toggles.ToggleFilter();
-        else if (_devices.WasKeyPressed(Keys.F4)) _toggles.ToggleFog();
-        else if (_devices.WasKeyPressed(Keys.F5)) _toggles.ToggleDither();
-        else if (_devices.WasKeyPressed(Keys.F6)) _toggles.ToggleWireframe();
-        else if (_devices.WasKeyPressed(Keys.F7)) _toggles.ToggleOverlay();
-        else if (_devices.WasKeyPressed(Keys.F8))
-        {
-            // The free camera sets off from wherever the player is looking.
-            _toggles.ToggleFlyCamera();
-            if (_toggles.FlyCamera)
-            {
-                _spectator = new Spectator(_sim.Player.Eye, _sim.Player.Yaw, _sim.Player.Pitch);
-                _spectatorRoom = _sim.Player.Room;
-            }
-        }
-        else if (_devices.WasKeyPressed(Keys.F9)) _toggles.ToggleMapLines();
-        else if (_devices.WasKeyPressed(Keys.F10)) _sim.BreakLamp(_sim.NearestLitLamp(_sim.Player.Eye));
-        else if (_devices.WasKeyPressed(Keys.F11)) _sim.Flash(_sim.Player.Eye + _sim.Player.Forward * FlashAhead, FlashRadius);
-        else if (_devices.WasKeyPressed(Keys.F12)) SaveScreenshot();
-        else if (_devices.WasKeyPressed(Keys.N)) SwitchTimeOfDay();
-        else changed = false;
-
-        if (changed)
-        {
-            _sceneClock.ForceRefresh();
-        }
-    }
-
-    /// <summary>Saves the low-res picture to a time-stamped file in screenshots/ beside the exe.</summary>
-    private void SaveScreenshot()
-    {
-        if (_target is null)
-        {
-            return;
-        }
-
-        string path = Path.Combine(AppContext.BaseDirectory, "screenshots", $"shot_{DateTime.Now:yyyyMMdd_HHmmss}.png");
-        try
-        {
-            _target.SavePng(path);
-            Console.WriteLine($"Saved {path}");
-        }
-        catch (IOException error)
-        {
-            Console.WriteLine($"Couldn't save a screenshot: {error.Message}");
-        }
-    }
-
-    /// <summary>
-    /// In a smoke run, saves the low-res picture and the whole window after a few frames, then closes the game.
-    /// </summary>
-    private void FinishSmokeRun(RetroTarget target, HudCanvas hud)
-    {
-        if (_options.SmokePath is null || ++_framesDrawn != SmokeFrames)
-        {
-            return;
-        }
-
-        // The window first, while it still holds this frame; then the low-res picture with the HUD stamped on.
-        target.SaveWindowPng(Path.ChangeExtension(_options.SmokePath, null) + "_window.png");
-        target.Stamp(hud.Picture);
-        target.SavePng(_options.SmokePath);
-        Console.WriteLine($"Smoke run OK: {Path.GetFullPath(_options.SmokePath)}");
-        Exit();
     }
 }

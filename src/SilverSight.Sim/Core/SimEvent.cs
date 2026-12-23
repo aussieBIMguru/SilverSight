@@ -126,6 +126,13 @@ public enum SimEventKind
     ThrownLanded,
     /// <summary>The player took a step. Detail is the surface underfoot; Amount 1 for a run, less for a walk.</summary>
     Footstep,
+    /// <summary>
+    /// A round's flight, for the streak it leaves: Position is where it was fired from (the eye, or a
+    /// guard's muzzle), Direction the way it went, Amount how far it flew before something stopped it (the
+    /// gun's whole range if nothing did), Detail 1 when a guard fired it and 0 for the player. One for each
+    /// shot, whatever it hit, so the view never has to guess which strike belongs to which shot.
+    /// </summary>
+    Tracer,
 }
 
 /// <summary>One event.</summary>

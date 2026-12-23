@@ -37,7 +37,13 @@ public sealed class LineBatch : IDisposable
     }
 
     /// <summary>Draws the lines added since the last call, then forgets them.</summary>
-    public void Draw(Matrix view, Matrix projection)
+    /// <param name="view">The camera's view.</param>
+    /// <param name="projection">The camera's projection.</param>
+    /// <param name="depthTested">
+    /// True for lines that are things in the scene (a tracer): whatever is in front hides them. False for
+    /// an overlay, which shows through walls like a plan.
+    /// </param>
+    public void Draw(Matrix view, Matrix projection, bool depthTested = false)
     {
         if (_count == 0)
         {
@@ -45,7 +51,7 @@ public sealed class LineBatch : IDisposable
         }
 
         DepthStencilState before = _device.DepthStencilState;
-        _device.DepthStencilState = DepthStencilState.None;
+        _device.DepthStencilState = depthTested ? DepthStencilState.DepthRead : DepthStencilState.None;
         _effect.View = view;
         _effect.Projection = projection;
         _effect.World = Matrix.Identity;

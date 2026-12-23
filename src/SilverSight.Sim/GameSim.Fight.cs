@@ -74,7 +74,13 @@ public sealed partial class GameSim
                 reach = bodyHit.Distance;
             }
 
-            if (!PlayerDead && RayHitsPlayer(shot.Origin, shot.Direction, reach, out float at))
+            float at = 0f;
+            bool hitPlayer = !PlayerDead && RayHitsPlayer(shot.Origin, shot.Direction, reach, out at);
+
+            // Its streak ends where the round did: on the player, on whoever stepped into it, or on the wall.
+            float flew = hitPlayer ? at : hitFigure || hitWorld ? reach : GuardShotRange;
+            Events.Add(new SimEvent(SimEventKind.Tracer, shooter, shot.Origin, flew, shot.Direction, Detail: 1));
+            if (hitPlayer)
             {
                 HurtPlayer(shot.Damage, -shot.Direction, shot.Origin + shot.Direction * at);
                 continue;

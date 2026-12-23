@@ -285,6 +285,23 @@ public sealed partial class SoundDirector : IDisposable
     private float _alarmIn;
 
     /// <summary>
+    /// Forgets everything that belonged to the sim that was playing: the alarm that was ringing, echoes on
+    /// their way back, where everyone's feet were. Call it whenever the sim is replaced (a restart, another
+    /// bay), or the old one's alarm rings on in the new.
+    /// </summary>
+    public void Reset()
+    {
+        _alarmOn = false;
+        _alarmIn = 0f;
+        Array.Clear(_echoes);
+        _lastSeenAt = [];
+        _walked = [];
+    }
+
+    /// <summary>True while the alarm bell is ringing, for tests of what a restart leaves behind.</summary>
+    public bool AlarmRinging => _alarmOn;
+
+    /// <summary>
     /// What goes on between events: echoes coming back, the background loops, other people's footsteps, and
     /// the alarm ringing from where it was raised for as long as it is on.
     /// </summary>

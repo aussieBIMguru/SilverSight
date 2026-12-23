@@ -71,14 +71,13 @@ public sealed class GamePresenter : IDisposable
     /// </summary>
     public void ApplyEvents(GameSim sim)
     {
-        N.Vector3? barrel = null;
-        N.Vector3 intoSky = default;
         foreach (SimEvent simEvent in sim.Events)
         {
             switch (simEvent.Kind)
             {
                 case SimEventKind.LampBroken:
-                    _level.RebuildForLamp(simEvent.Subject);
+                    // Only noted here: a blast that breaks three lamps should bake their rooms once, not thrice.
+                    _level.NoteLampBroken(simEvent.Subject);
                     break;
 
                 case SimEventKind.Flash:
@@ -92,22 +91,11 @@ public sealed class GamePresenter : IDisposable
                     break;
 
                 case SimEventKind.GuardFired:
-                    // A guard's shot: a flash at his muzzle and a streak along the way it went.
+                    // A guard's shot: a flash at his muzzle. Its streak comes with the round's own event.
                     _lights.AddFlash(sim.Level, sim.State, simEvent.Position, GuardFlashRadius);
-                    _effects.AddTracer(simEvent.Position, simEvent.Position + simEvent.Direction * GuardTracerMetres);
                     break;
 
                 case SimEventKind.ShotFired:
-                    if (barrel is N.Vector3 unfinished)
-                    {
-                        _effects.AddTracer(unfinished, intoSky);
-                    }
-
-                    // The shot leaves the eye, but its streak is drawn from the barrel (ENGINE §5).
-                    N.Vector3 right = N.Vector3.Normalize(N.Vector3.Cross(simEvent.Direction, N.Vector3.UnitY));
-                    N.Vector3 up = N.Vector3.Cross(right, simEvent.Direction);
-                    barrel = simEvent.Position + right * BarrelFromEye.X + up * BarrelFromEye.Y + simEvent.Direction * BarrelFromEye.Z;
-                    intoSky = simEvent.Position + simEvent.Direction * TracerIntoSky;
                     if (simEvent.Detail >= 0 && simEvent.Detail < sim.Weapons.Slots.Count)
                     {
                         _weapon.OnShot(sim.Weapons.Slots[simEvent.Detail].Definition);
@@ -115,13 +103,12 @@ public sealed class GamePresenter : IDisposable
 
                     break;
 
-                case SimEventKind.BulletHit:
-                    if (barrel is N.Vector3 from)
-                    {
-                        _effects.AddTracer(from, simEvent.Position);
-                        barrel = null;
-                    }
+                case SimEventKind.Tracer:
+                    (N.Vector3 from, N.Vector3 to) = TracerOf(simEvent);
+                    _effects.AddTracer(from, to);
+                    break;
 
+                case SimEventKind.BulletHit:
                     // A door moves, so a mark on one belongs to the door; everything else is marked in the world.
                     if (simEvent.Door >= 0)
                     {
@@ -136,17 +123,34 @@ public sealed class GamePresenter : IDisposable
             }
         }
 
-        if (barrel is N.Vector3 missed)
-        {
-            _effects.AddTracer(missed, intoSky);
-        }
+        _level.RebuildBrokenLamps();
     }
 
-    /// <summary>How far a guard's muzzle flash lights, and how long the streak of his shot is drawn, in metres.</summary>
-    public const float GuardFlashRadius = 5f;
+    /// <summary>
+    /// The two ends of a round's streak. The player's shot leaves the eye but is drawn from the barrel
+    /// (ENGINE §5); a guard's from his muzzle. It ends where the round did, or a long way off if nothing
+    /// stopped it. Pure, so it can be tested with no picture.
+    /// </summary>
+    public static (N.Vector3 From, N.Vector3 To) TracerOf(in SimEvent tracer)
+    {
+        N.Vector3 direction = tracer.Direction;
+        N.Vector3 to = tracer.Position + direction * MathF.Min(tracer.Amount, TracerIntoSky);
+        if (tracer.Detail != 0)
+        {
+            return (tracer.Position, to);
+        }
 
-    /// <inheritdoc cref="GuardFlashRadius"/>
-    public const float GuardTracerMetres = 14f;
+        N.Vector3 across = N.Vector3.Cross(direction, N.Vector3.UnitY);
+        N.Vector3 right = across.LengthSquared() > 1e-6f ? N.Vector3.Normalize(across) : N.Vector3.UnitX;
+        N.Vector3 up = N.Vector3.Cross(right, direction);
+
+        // A round that stops nearer than the barrel is long (a muzzle against a wall) leaves no streak to speak of.
+        float ahead = MathF.Min(BarrelFromEye.Z, tracer.Amount);
+        return (tracer.Position + right * BarrelFromEye.X + up * BarrelFromEye.Y + direction * ahead, to);
+    }
+
+    /// <summary>How far a guard's muzzle flash lights, in metres.</summary>
+    public const float GuardFlashRadius = 5f;
 
     /// <summary>Advances everything that animates by one frame.</summary>
     public void Update(GameSim sim, float frameSeconds)
@@ -234,7 +238,10 @@ public sealed class GamePresenter : IDisposable
         _level.Draw(target, camera, request.Look, _lights, sim.Seconds, sim.Figures, _effects, fieldOfView, sim.Guards, sim.Devices, sim.Thrown);
         int triangles = _level.TriangleCount;
 
+        // Tracers are things in the world: a wall or a crate in front of one hides it. The debug lines
+        // after them are a plan, and show through everything.
         _effects.AddTracerLines(_lines);
+        _lines.Draw(_level.View, _level.Projection, depthTested: true);
         if (request.MapLines)
         {
             LevelOverlay.Add(_lines, sim.Level, sim.State, _level.Portals, sim.Player);

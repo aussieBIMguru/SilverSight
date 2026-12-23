@@ -267,6 +267,22 @@ public sealed class HudDirector
     private float _subtitleLeft;
     private bool _subtitleShout;
 
+    /// <summary>
+    /// Forgets everything that belonged to the sim that was playing: messages, subtitles, the hit flash, and
+    /// the lines of whatever panel was up. Call it whenever the sim is replaced: the panel's lines are kept
+    /// by device number, and another level's device 3 is not this one's.
+    /// </summary>
+    public void Reset()
+    {
+        _dialLeft = _dialIn = _messageLeft = _hitLeft = _subtitleLeft = 0f;
+        _message = _subtitle = null;
+        _subtitleShout = false;
+        _shownSlot = -1;
+        _shownMagazine = 0f;
+        _lines.Clear();
+        _linesFor = -1;
+    }
+
     /// <summary>Shows a message on the one line, replacing any that was there.</summary>
     public void Say(string message)
     {

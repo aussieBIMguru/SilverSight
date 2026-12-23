@@ -137,7 +137,11 @@ public sealed partial class GameSim
                 Events.Add(new SimEvent(SimEventKind.ShotFired, -1, eye, Weapons.LastShotNoiseMetres, pellets > 1 ? aim : direction, Weapons.CurrentIndex));
             }
 
-            TraceRound(eye, direction, eyeRoom, gun);
+            float flew = TraceRound(eye, direction, eyeRoom, gun);
+            if (pellet == 0)
+            {
+                Events.Add(new SimEvent(SimEventKind.Tracer, -1, eye, flew, direction, Detail: 0));
+            }
         }
 
         // Everyone hit reacts once, to the whole of what hit them: nine pellets are one heavy blow.
@@ -150,9 +154,10 @@ public sealed partial class GameSim
 
     /// <summary>
     /// One round's flight. It stops at the first body or solid thing, except that a pane of glass (which it
-    /// breaks) and a thin wooden door let it through, weaker.
+    /// breaks) and a thin wooden door let it through, weaker. Returns how far it flew, in metres: the gun's
+    /// whole range if nothing stopped it.
     /// </summary>
-    private void TraceRound(Vector3 origin, Vector3 direction, int room, WeaponDefinition gun)
+    private float TraceRound(Vector3 origin, Vector3 direction, int room, WeaponDefinition gun)
     {
         float keeps = 1f, travelled = 0f;
         for (int pass = 0; pass <= MostPasses && room >= 0; pass++)
@@ -166,12 +171,12 @@ public sealed partial class GameSim
                 FigureHit result = Figures.ApplyHit(figure, bodyHit, roundDamage, direction, point, Seconds, Events, headKills: gun.Pellets <= 1);
                 NoteShotHit(figure, result, bodyHit, direction, roundDamage);
                 Events.Add(new SimEvent(SimEventKind.BulletHit, figure, point, travelled + bodyHit.Distance, -direction, (int)SurfaceKind.Flesh));
-                return;
+                return travelled + bodyHit.Distance;
             }
 
             if (!hitWorld)
             {
-                return;
+                return ShotRange;
             }
 
             // A shot that strikes a lamp's fitting puts it out; one on an alarm button breaks it.
@@ -179,7 +184,7 @@ public sealed partial class GameSim
             StrikeWorld(worldHit);
             if (through <= 0f)
             {
-                return;
+                return travelled + worldHit.Distance;
             }
 
             keeps *= through;
@@ -187,6 +192,9 @@ public sealed partial class GameSim
             origin = worldHit.Point + direction * PassMetres;
             room = Level.FindRoom(origin, worldHit.Room);
         }
+
+        // Spent after as many surfaces as a round goes through, or out of the level beyond one.
+        return travelled;
     }
 
     /// <summary>
