@@ -98,6 +98,7 @@ public sealed partial class GameSim
         Flash(blast.Position + Vector3.UnitY * 0.5f, blast.Radius * 2f);
         Guards.OnNoise(blast.Position, blast.Room, noiseMetres, gunshot: true);
         Devices.OnNoise(blast.Position, blast.Room, noiseMetres);
+        People.OnGunshot(blast.Position);
 
         Vector3 chest = Player.Position + Vector3.UnitY * (Player.Height * 0.6f);
         if (!PlayerDead && Felt(blast, chest, out float share))

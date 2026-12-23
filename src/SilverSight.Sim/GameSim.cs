@@ -59,6 +59,7 @@ public sealed partial class GameSim
         Guards = new Guards(level, State, Doors, Figures, new SimRandom(seed * 7919u + 17u), guardTuning);
         Devices = new Devices(level, State, Doors, Guards);
         Mission = new Mission(level, Difficulty);
+        People = new People(level, State, Doors, Figures, Guards, Difficulty, Mission.ExitRooms);
         _footprints = new BodyFootprint[1 + level.Figures.Count];
     }
 
@@ -94,6 +95,9 @@ public sealed partial class GameSim
 
     /// <summary>The level's objectives, and the count of what the player has done. There is always one, even with nothing to do.</summary>
     public Mission Mission { get; }
+
+    /// <summary>Civilians and hostages: everyone who is neither a guard nor a practice target.</summary>
+    public People People { get; }
 
     /// <summary>True while the player holds the button that shows what they carry.</summary>
     public bool ShowInventory { get; private set; }
@@ -253,7 +257,10 @@ public sealed partial class GameSim
 
         // Devices first: holding Use on a reader mustn't also open the door beside it with the same press.
         bool deviceTookUse = Devices.Step(SeenPlayer(), input.IsHeld(CommandButtons.Use), usePressed, stepSeconds, Seconds, Events, Messages);
-        if (usePressed && !deviceTookUse && !UseWhatIsAhead() && UseAlsoReloads && Devices.Prompt.Text.Length == 0)
+
+        // Then people: a hostage is freed by the same hold, unless a device already has it.
+        bool personTookUse = People.Step(SeenPlayer(), input.IsHeld(CommandButtons.Use) && !deviceTookUse, stepSeconds, Seconds, Tick, Mission, Events, Messages);
+        if (usePressed && !deviceTookUse && !personTookUse && !UseWhatIsAhead() && UseAlsoReloads && Devices.Prompt.Text.Length == 0)
         {
             _reloadNextStep = true;
         }
@@ -331,7 +338,7 @@ public sealed partial class GameSim
             Vector2 offset = new(Player.Position.X - figure.Position.X, Player.Position.Z - figure.Position.Z);
             float distanceSquared = offset.LengthSquared();
             bool sameLevel = Player.Position.Y < figure.Position.Y + Guards.Tuning.Height && Player.Position.Y + Player.Height > figure.Position.Y;
-            if (!figure.Solid || !sameLevel || distanceSquared >= apart * apart)
+            if (!figure.Solid || figure.GivesWay || !sameLevel || distanceSquared >= apart * apart)
             {
                 continue;
             }

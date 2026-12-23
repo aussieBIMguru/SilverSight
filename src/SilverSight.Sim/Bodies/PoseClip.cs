@@ -125,6 +125,24 @@ public static class Poses
         .Turn(BodyPart.UpperLegLeft, roll: -8f).Turn(BodyPart.UpperLegRight, roll: 12f, pitch: 10f).Turn(BodyPart.LowerLegRight, pitch: -25f)
         .Turn(BodyPart.FootLeft, pitch: -40f).Turn(BodyPart.FootRight, pitch: -40f);
 
+    /// <summary>A hostage: on both knees, hands behind the back, head bowed. A first guess, not yet seen.</summary>
+    public static Pose HeldPose { get; } = new Pose()
+        .Hips(y: -0.47f)
+        .Turn(BodyPart.Torso, pitch: 8f).Turn(BodyPart.Head, pitch: 20f)
+        .Turn(BodyPart.LowerLegLeft, pitch: -88f).Turn(BodyPart.FootLeft, pitch: -85f)
+        .Turn(BodyPart.LowerLegRight, pitch: -88f).Turn(BodyPart.FootRight, pitch: -85f)
+        .Turn(BodyPart.UpperArmLeft, pitch: -28f, roll: 6f).Turn(BodyPart.LowerArmLeft, roll: 42f)
+        .Turn(BodyPart.UpperArmRight, pitch: -28f, roll: -6f).Turn(BodyPart.LowerArmRight, roll: -42f);
+
+    /// <summary>Crouched low with the arms over the head: someone frightened by gunfire. A first guess, not yet seen.</summary>
+    public static Pose CowerPose { get; } = new Pose()
+        .Hips(y: -0.5f)
+        .Turn(BodyPart.Torso, pitch: 38f).Turn(BodyPart.Head, pitch: 24f)
+        .Turn(BodyPart.UpperLegLeft, pitch: 100f).Turn(BodyPart.LowerLegLeft, pitch: -135f).Turn(BodyPart.FootLeft, pitch: 30f)
+        .Turn(BodyPart.UpperLegRight, pitch: 100f).Turn(BodyPart.LowerLegRight, pitch: -135f).Turn(BodyPart.FootRight, pitch: 30f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 150f, roll: -12f).Turn(BodyPart.LowerArmLeft, pitch: 95f)
+        .Turn(BodyPart.UpperArmRight, pitch: 150f, roll: 12f).Turn(BodyPart.LowerArmRight, pitch: 95f);
+
     private static readonly Pose Breathe = new Pose()
         .Turn(BodyPart.Torso, pitch: 2.5f).Turn(BodyPart.Head, pitch: -2.5f, yaw: 6f)
         .Turn(BodyPart.UpperArmLeft, pitch: 4f, roll: -7f).Turn(BodyPart.UpperArmRight, pitch: 4f, roll: 7f)
@@ -145,6 +163,8 @@ public static class Poses
         PoseClip.Held("aim", Aim),
         PoseClip.Held("kneel", Kneel),
         PoseClip.Held("surrender", Surrender),
+        PoseClip.Held("held", HeldPose),
+        PoseClip.Held("cower", CowerPose),
         new PoseClip("walk", 0.9f, loops: true, (0f, StrideLeft), (0.45f, StrideLeft.Mirrored())),
         new PoseClip("down", 0.5f, loops: false, (0f, Down)),
     }.ToDictionary(clip => clip.Name, StringComparer.OrdinalIgnoreCase);

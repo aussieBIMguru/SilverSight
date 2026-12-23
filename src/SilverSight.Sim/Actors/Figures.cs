@@ -90,6 +90,12 @@ public sealed class FigureState
     public bool Solid => !IsDown;
 
     /// <summary>
+    /// True for someone the player walks through instead of round: a hostage following close behind, who
+    /// must never be the reason a doorway can't be used (BRIEF §9). Still solid to everyone else, and to doors.
+    /// </summary>
+    public bool GivesWay { get; internal set; }
+
+    /// <summary>
     /// True once a figure on the floor has finished falling. From then on it is never posed again, so a body
     /// that lies there all mission costs nothing.
     /// </summary>

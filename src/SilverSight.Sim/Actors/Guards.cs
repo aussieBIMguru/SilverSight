@@ -157,6 +157,14 @@ public sealed partial class Guards
             {
                 // Running from a grenade: nothing else gets a thought until he is clear or out of time.
             }
+            else if (!reacting && !Frozen && guard.TurnedOnHostage)
+            {
+                // He has turned on his hostage and is counting (BRIEF §9): he stands, faces them, and does
+                // nothing else until the count ends or someone stops him. This is the player's window.
+                Halt(i);
+                Face(i, guard.HostageAt);
+                _figures.SetArms(guard.Figure, GuardClips.AimArms);
+            }
             else if (!reacting && !Frozen)
             {
                 // A dummy walks his route and reacts to hits, but sees and hears nothing.

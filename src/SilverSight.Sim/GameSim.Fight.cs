@@ -64,6 +64,7 @@ public sealed partial class GameSim
         {
             GuardShot shot = Guards.Shots[i];
             int shooter = Guards.All[shot.Guard].Figure;
+            People.OnGunshot(shot.Origin);
             int room = Level.FindRoom(shot.Origin, Figures.States[shooter].Room);
             bool hitWorld = Level.RayCast(State, shot.Origin, shot.Direction, GuardShotRange, room, out RayHit worldHit);
             float reach = hitWorld ? worldHit.Distance : GuardShotRange;

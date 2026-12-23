@@ -67,8 +67,9 @@ public sealed partial class GameSim
         Vector3 chosen = aim;
         for (int i = 0; i < Figures.States.Count; i++)
         {
+            // Help with the aim never pulls onto a civilian or a hostage (BRIEF §9). The bullets still can.
             FigureState figure = Figures.States[i];
-            if (figure.IsDown)
+            if (figure.IsDown || People.PersonOf(i) is not null)
             {
                 continue;
             }
@@ -118,6 +119,7 @@ public sealed partial class GameSim
             _shotNoiseIn = NoiseEverySeconds;
             Guards.OnNoise(eye, eyeRoom, Weapons.LastShotNoiseMetres, gunshot: true);
             Devices.OnNoise(eye, eyeRoom, Weapons.LastShotNoiseMetres);
+            People.OnGunshot(eye);
         }
 
         if (gun.FlashRadius > 0f)

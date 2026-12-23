@@ -100,6 +100,24 @@ public sealed partial class Mission
         }
     }
 
+    /// <summary>The rooms that are the way out at this difficulty: where a hostage is safe. Empty if there is none.</summary>
+    public IReadOnlyList<int> ExitRooms
+    {
+        get
+        {
+            List<int> rooms = [];
+            for (int i = 0; i < _objectives.Length; i++)
+            {
+                if (_objectives[i].Kind == ObjectiveKind.Escape)
+                {
+                    rooms.AddRange(_targets[i].Select(target => target.Index));
+                }
+            }
+
+            return rooms;
+        }
+    }
+
     /// <summary>The level's mission, or null if it has none.</summary>
     public MissionDef? Def { get; }
 
@@ -309,6 +327,8 @@ public sealed partial class Mission
         }
 
         _alarmWasOn = alarm;
+        Stats.HostagesSaved = sim.People.HostagesSafe;
+        Stats.HostagesLost = sim.People.HostagesDead;
         if (!Stats.Seen)
         {
             IReadOnlyList<GuardState> guards = sim.Guards.All;

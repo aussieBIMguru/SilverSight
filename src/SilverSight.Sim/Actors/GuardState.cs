@@ -198,6 +198,11 @@ public sealed class GuardState
     public string LastLine { get; internal set; } = string.Empty;
 
     internal float StuckFor;
+
+    /// <summary>True while he has turned on the hostage he holds and is counting down. Set and cleared by <see cref="People"/>.</summary>
+    public bool TurnedOnHostage { get; internal set; }
+
+    internal Vector3 HostageAt;
     internal float SqueezeLeft;
     internal int Replans;
     internal Vector3 Destination;

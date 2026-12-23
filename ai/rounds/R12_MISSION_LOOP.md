@@ -40,7 +40,7 @@ The dossier, title and menus (R14). Saved progress and unlocking. Music. Handler
 |---|---|---|---|
 | P0 | Looks: the plan, then the second body | `LOOKS.md` covers every mission. A woman's body and a dress draw, with hit zones that follow them; a still shows her beside a guard. | Done |
 | P1 | Objectives and stats | `MissionDef` in the level; every kind completes and fails by test at each difficulty; waits-for and lasts-until; the exit; time, accuracy, hit split, kills and knock-outs counted apart. | Done (Rescue comes with P2) |
-| P2 | Hostages and civilians | BRIEF §9's states, the captor's clock, freeing by hold-to-use, following, running for the exit; civilians who cower and run. Tests for every change of state. | |
+| P2 | Hostages and civilians | BRIEF §9's states, the captor's clock, freeing by hold-to-use, following, running for the exit; civilians who cower and run. Tests for every change of state. | Done; civilians cower but don't run |
 | P3 | Wrist computer and results | Pause shows objectives, briefing, kit and state; the end shows results or what failed. Stills of each. | |
 | P4 | The rig's mission | Objectives for the three difficulties and crew held hostage on the `all` bay; the bot plays it at three skills; the numbers are in this file. The designer can set looks, roles and objectives. | |
 | P5 | Wrap-up | Play-test sheet, handover, backlog. | |
@@ -91,6 +91,22 @@ The dossier, title and menus (R14). Saved progress and unlocking. Music. Handler
 Found by the tests, before it could be played: a mission made only of rules completed itself in the first step (nothing was left to do); and a rule that lasts until the last objective was settled silently by the mission ending, so its radio line was never said. Both fixed; things to do are now judged before rules.
 
 26 new tests, 1016 in all.
+
+**P2, 23 Dec 2026: hostages and civilians.**
+
+- `Sim/Actors/People.cs` (+ `.Walk`): everyone who is neither a guard nor a practice target. A figure is one by its `Role` in the level; a hostage may name the guard who holds them and whether, once freed, they follow or leave alone.
+- **Hostage:** held (kneeling, hands behind) → freed by holding Use beside them for 1.5 s → following a few paces behind, running to catch up, or making for the way out alone → safe in an exit room. A shot within 14 m drops them to the floor with their arms over their head; 3.5 s of quiet, or Use beside them, gets them up.
+- **The captor is a clock.** When he has seen you for certain, or the alarm rings, he shouts, turns on his hostage and counts: 4 s, 6 s on Agent. He does nothing else while he counts, so it is a real window. Knock him out, kill him or get his hands up and she lives; he doesn't start again. If the count ends he shoots, and **it is his kill, not yours**.
+- **A follower never blocks you:** the player walks through her. She is still solid to guards and holds doors open.
+- **Civilian:** carries on until a gun is pointed their way within 8 m in plain sight, or a shot goes off near; then cowers. Harming one is counted, and breaks the rule against it.
+- Help with the aim never pulls onto a hostage or a civilian; bullets still hit them.
+- They walk by the guards' own rooms, portals and route planner, open unlocked doors, climb steps, and wait at a locked door for you.
+- The Rescue objective: done when enough are safe, failed when too many are dead for that.
+- Two new poses, `held` and `cower`. **First guesses, never seen.**
+
+**Left out of BRIEF §9, for the backlog:** stopping when you hold up; hiding behind you in a fight; civilians who run, or who help if you don't point a gun at them; a status icon on the HUD; a limit on losses set per mission (the Rescue count does that job).
+
+14 new tests, 1030 in all. A follower on the move allocates nothing.
 
 ## Feedback
 

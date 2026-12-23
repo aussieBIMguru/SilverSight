@@ -259,12 +259,22 @@ public sealed partial class Mission
         return null;
     }
 
-    /// <summary>Hostages safe against how many are wanted. Filled in with hostages themselves (R12 P2).</summary>
-    private static ObjectiveState JudgeRescue(GameSim sim, ObjectiveDef objective, Target[] targets)
+    /// <summary>Hostages safe against how many are wanted: done when enough are, failed when too many are dead for that.</summary>
+    private ObjectiveState JudgeRescue(GameSim sim, ObjectiveDef objective, Target[] targets)
     {
-        _ = sim;
-        _ = objective;
-        _ = targets;
-        return ObjectiveState.Open; // TODO(R12): P2 brings hostages.
+        Span<int> figures = stackalloc int[targets.Length];
+        for (int i = 0; i < targets.Length; i++)
+        {
+            figures[i] = targets[i].Index;
+        }
+
+        int safe = sim.People.CountSafe(figures, out int dead, out int of);
+        int needed = objective.Count > 0 ? Math.Min(objective.Count, of) : of;
+        if (of - dead < needed)
+        {
+            return ObjectiveState.Failed;
+        }
+
+        return needed > 0 && safe >= needed ? ObjectiveState.Done : ObjectiveState.Open;
     }
 }
