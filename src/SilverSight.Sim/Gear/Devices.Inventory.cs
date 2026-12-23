@@ -170,6 +170,38 @@ public sealed partial class Devices
         _ => "ITEM",
     };
 
+    /// <summary>
+    /// What picking something up says. A combination says its numbers and which safe; a weapon left for
+    /// you says which; a uniform says what the mission calls it.
+    /// </summary>
+    private string TakenMessage(ItemDef item)
+    {
+        switch (item.Kind)
+        {
+            case ItemKind.Quest:
+                return "TAKEN: " + QuestName(item.Id);
+
+            case ItemKind.Code:
+                foreach (DeviceDef device in _level.Def.Devices)
+                {
+                    if (device.Kind == DeviceKind.Safe && device.Key == item.Id && device.Combination.Length > 0)
+                    {
+                        return $"COMBINATION {string.Join('-', device.Combination)}: THE {device.Id.Replace('.', ' ').Replace('_', ' ').ToUpperInvariant()}";
+                    }
+                }
+
+                break;
+
+            case ItemKind.Weapon when Weapons.Arsenal.Find(item.Weapon ?? string.Empty) is Weapons.WeaponDefinition weapon:
+                return "TAKEN: " + weapon.Name;
+
+            case ItemKind.Uniform when _level.Def.Mission?.UniformTaken is string words:
+                return words;
+        }
+
+        return NameOf(item.Kind, item.Card);
+    }
+
     /// <summary>A quest item's name for the screen: the last part of its id, in capitals.</summary>
     public static string QuestName(string id) => id[(id.LastIndexOf('.') + 1)..].Replace('_', ' ').ToUpperInvariant();
 
@@ -229,7 +261,7 @@ public sealed partial class Devices
             _itemTaken[i] = true;
             Give(item.Kind, item.Card, item.Kind == ItemKind.Weapon ? item.Weapon : item.Id);
             events.Add(new SimEvent(SimEventKind.ItemPickedUp, i, _itemAt[i], Detail: (int)item.Kind));
-            messages.Add(item.Kind == ItemKind.Quest ? "TAKEN: " + QuestName(item.Id) : NameOf(item.Kind, item.Card));
+            messages.Add(TakenMessage(item));
         }
 
         for (int i = _looseCards.Count - 1; i >= 0; i--)

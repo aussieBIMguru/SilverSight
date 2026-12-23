@@ -35,8 +35,8 @@ public static partial class Embassy
         Stand("buffet.2", Ballroom, 24.6f, 25.2f, FaceSouth, "evening_dress");
         b.Seated("guest.s3", Ballroom, new Vector3(10.5f, 0f, 15.25f), FaceSouth, "guest");
         b.Seated("guest.s4", Ballroom, new Vector3(13.89f, 0f, 15.25f), FaceSouth, "guest_dark");
-        b.Seated("cellist", Ballroom, new Vector3(7.7f, 0f, 23.2f), FaceEast, "guest_dark");
-        Stand("bassist", Ballroom, 7.3f, 20.6f, FaceEast, "guest");
+        b.Seated("cellist", Ballroom, new Vector3(7.7f, Dais, 23.2f), FaceEast, "guest_dark");
+        b.Person("bassist", Ballroom, new Vector3(7.3f, Dais, 20.6f), FaceEast, "guest", FigureRole.Civilian);
 
         // The hall, the smoking room, the dining room.
         Pair("hall.late", Hall, 17.9f, 5f, 0.9f, 0.3f, "guest_dark", "evening_dress_red");

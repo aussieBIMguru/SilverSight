@@ -163,6 +163,7 @@ public static partial class Train
         // You are a passenger with a ticket, until they know your face. No passenger has business in
         // the vans, the troop coach, the engine, on the wagons, or outside.
         PassengerCover = true,
+        CrowdCover = true,
         Restricted = [.. b.RoomIds.Where(id => NotForPassengers.Any(prefix => id == prefix || id.StartsWith(prefix + ".", StringComparison.Ordinal)))],
         Kit = [ItemKind.Kettle],
 

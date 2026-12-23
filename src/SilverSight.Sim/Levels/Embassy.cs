@@ -39,7 +39,10 @@ public static partial class Embassy
 
     /// <summary>Ids of the safe, the ledger in it, the telephone, and what each gives or asks for.</summary>
     public const string Safe = "study.safe", Ledger = "study.ledger", Phone = "office.phone", Combination = "embassy.combination",
-        Photographs = "embassy.ledger_photographs", Jacket = "embassy.jacket", Pistol = "embassy.pistol";
+        Photographs = "embassy.ledger_photographs", Jacket = "embassy.jacket", Pistol = "embassy.pistol", StudyKey = "embassy.study_key";
+
+    /// <summary>Ids of the rooms an alarm's men wait in, out of sight: a lodge by the gate and a shed down the lane.</summary>
+    public const string Lodge = "gate.lodge", Shed = "svc.lane.shed";
 
     /// <summary>The three cameras upstairs, and the box in the cellar that powers them.</summary>
     public static readonly string[] Cameras = ["cam.gallery", "cam.study", "cam.office"];
@@ -50,7 +53,8 @@ public static partial class Embassy
     private static readonly RoomLook Grand = new("wall_damask", "parquet", "ceiling_plaster");
     private static readonly RoomLook Marble = new("wall_damask", "floor_marble", "ceiling_plaster");
     private static readonly RoomLook Private = new("carriage_panel", "carpet_red", "ceiling_plaster");
-    private static readonly RoomLook Service = new("concrete_wall", "floor_tiles", "ceiling_panels");
+    private static readonly RoomLook Service = new("ceiling_plaster", "floor_tiles", "ceiling_panels");
+    private static readonly RoomLook Tiled = new("wall_tiles", "floor_tiles", "ceiling_panels");
     private static readonly RoomLook Cellar = new("concrete_wall", "concrete_floor", "concrete_wall");
     private static readonly RoomLook Stone = new("wall_stone", "gravel", "wall_stone");
     private static readonly RoomLook Lawn = new("hedge", "lawn", "hedge");
@@ -64,7 +68,8 @@ public static partial class Embassy
     private static readonly Vector3 Lantern = new(1.1f, 0.7f, 0.3f);
 
     private static readonly DoorDef Wooden = new(DoorKind.Swing, "door_panel", OpenSeconds: 0.6f);
-    private static readonly DoorDef Baize = new(DoorKind.Swing, "door_wood", OpenSeconds: 0.6f);
+    private static readonly DoorDef Baize = new(DoorKind.Swing, "door_baize", OpenSeconds: 0.6f);
+    private static readonly DoorDef StudyDoor = new(DoorKind.Swing, "door_panel", OpenSeconds: 0.6f) { Locked = true, HoldSeconds = 6f };
     private static readonly DoorDef Glazed = new(DoorKind.Swing, "door_french", OpenSeconds: 0.6f);
     private static readonly FogDef Indoors = new(new Vector3(0.035f, 0.03f, 0.028f), 16f, 80f);
 
@@ -79,6 +84,9 @@ public static partial class Embassy
 
         /// <summary>Every room below stairs: the staff's, and no guest's.</summary>
         public List<string> BelowStairs { get; } = [];
+
+        /// <summary>The back stair and its landing: no guest's business, but a waiter's way up with a tray.</summary>
+        public List<string> BackStair { get; } = [];
 
         /// <summary>The top steps of the grand stair and the back stair, for joining the upper floor to them.</summary>
         public string GrandStairTop { get; set; } = string.Empty;
@@ -99,6 +107,7 @@ public static partial class Embassy
         BuildFacade(plan);
         Furnish(plan);
         Dress(plan);
+        DressMore(plan);
         BuildPeople(plan);
         BuildCrowd(plan);
         BuildMission(plan);
@@ -109,7 +118,7 @@ public static partial class Embassy
         return built with
         {
             // Beyond the walls: dark ground a little below the lane, and the night.
-            Sky = new SkyDef(night.Zenith, night.Horizon, CellarY - 0.4f, "lawn", built.Sky.SkyTexture),
+            Sky = new SkyDef(night.Zenith, night.Horizon, CellarY - 0.4f, "gravel", built.Sky.SkyTexture),
         };
     }
 
@@ -149,7 +158,7 @@ public static partial class Embassy
         string dining = b.Box(Dining, 31f, 0f, 40f, 13.7f, 0f, Ceiling, Grand, Lit);
         string ballroom = b.Box(Ballroom, 6f, 14.7f, 28f, 26.7f, 0f, Ceiling, Grand, room => Lit(room) with { Ambient = new Vector3(0.17f, 0.15f, 0.12f) });
         string corridor = b.Box(ServiceCorridor, 28.3f, 14.4f, 30.7f, 26.7f, 0f, Ceiling, Service, Plain);
-        string kitchen = b.Box(Kitchen, 31f, 14f, 40f, 26.7f, 0f, Ceiling, Service, Plain);
+        string kitchen = b.Box(Kitchen, 31f, 14f, 40f, 26.7f, 0f, Ceiling, Tiled, room => Plain(room) with { TextureMetres = 1.6f });
         plan.BelowStairs.AddRange([corridor, kitchen]);
 
         b.Doorway(hall, cloak, new Vector2(15.85f, 3f), 1.2f, 2.2f, Frame);
@@ -166,7 +175,7 @@ public static partial class Embassy
 
         // The grand stair: eighteen risers south out of the hall, between the two ways through to the ballroom.
         IReadOnlyList<string> grand = b.Steps(
-            "up.grand", new Vector2(19.6f, 9f), Vector2.UnitY, Vector2.UnitX, width: 4.8f, count: 18, tread: 0.3f, baseY: 0f, rise: 0.2f, ceilingY: UpperCeiling, Marble with { Floor = "carpet_red" }, Lit);
+            "up.grand", new Vector2(19.6f, 9f), Vector2.UnitY, Vector2.UnitX, width: 4.8f, count: 18, tread: 0.3f, baseY: 0f, rise: 0.2f, ceilingY: UpperCeiling, Marble with { Floor = "carpet_red", Wall = "ceiling_plaster" }, Lit);
         b.Link(hall, grand[0]);
         plan.Upstairs.AddRange(grand);
 
@@ -174,18 +183,20 @@ public static partial class Embassy
         IReadOnlyList<string> back = b.Steps(
             "up.backstair", new Vector2(28.3f, 8.7f), Vector2.UnitY, Vector2.UnitX, width: 2.4f, count: 18, tread: 0.3f, baseY: 0f, rise: 0.2f, ceilingY: UpperCeiling, Service, Plain);
         b.Link(pantry, back[0]);
-        plan.Upstairs.AddRange(back);
+        plan.BackStair.AddRange(back);
         plan.GrandStairTop = grand[^1];
         plan.BackStairTop = back[^1];
 
         b.Lamp("hall.chandelier", hall, new Vector3(22f, Ceiling - 0.78f, 4.5f), Chandelier, 10f);
         b.Lamp("hall.lamp.stair", grand[8], new Vector3(22f, UpperY + 2.6f, 11.6f), Chandelier, 9f);
         b.Lamp("cloak.lamp", cloak, new Vector3(11f, Ceiling - 0.2f, 2.8f), WarmLamp, 6.5f);
-        b.Lamp("smoking.lamp", smoking, new Vector3(10.8f, 1.6f, 13.3f), Lantern, 6f);
+        b.Lamp("smoking.lamp", smoking, new Vector3(10.8f, 1.35f, 13.3f), Lantern, 6f);
         b.Lamp("pass.west.lamp", passWest, new Vector3(17.65f, Ceiling - 0.2f, 11.8f), WarmLamp, 5f);
         b.Lamp("pass.east.lamp", passEast, new Vector3(26.35f, Ceiling - 0.2f, 11.8f), WarmLamp, 5f);
         b.Lamp("pantry.lamp", pantry, new Vector3(29.5f, Ceiling - 0.2f, 5.8f), CoolLamp, 5f);
-        b.Lamp("backstair.lamp", back[9], new Vector3(29.5f, UpperY + 2.5f, 11.5f), DimLamp, 5f);
+        // The back stair has a bulkhead light on each wall: without them no tread could be seen.
+        b.Lamp("backstair.lamp", back[9], new Vector3(28.45f, UpperY + 1.2f, 11.5f), CoolLamp, 6f);
+        b.Lamp("backstair.lamp.foot", back[1], new Vector3(30.55f, 2.3f, 9.3f), CoolLamp, 5f);
         b.Lamp("dining.lamp.n", dining, new Vector3(35.5f, Ceiling - 0.78f, 4f), Chandelier, 8f);
         b.Lamp("dining.lamp.s", dining, new Vector3(35.5f, Ceiling - 0.78f, 10f), Chandelier, 8f);
         b.Lamp("ballroom.chandelier.w", ballroom, new Vector3(11.5f, Ceiling - 0.78f, 20.7f), Chandelier, 11f);
@@ -215,7 +226,8 @@ public static partial class Embassy
         string gallery = Upper(Gallery, 6f, 17.3f, 40f, 20f, Private);
         string study = Upper(Study, 6f, 9f, 19.3f, 17f, Private);
         string eastPass = Upper("up.pass", 24.7f, 6.3f, 28f, 17f, Private);
-        string backLanding = Upper(BackLanding, 28.3f, 14.1f, 30.7f, 17f, Service, room => Plain(room) with { Ambient = new Vector3(0.05f, 0.05f, 0.055f) });
+        string backLanding = b.Box(BackLanding, 28.3f, 14.1f, 30.7f, 17f, UpperY, UpperCeiling, Service, room => Plain(room) with { Ambient = new Vector3(0.11f, 0.11f, 0.115f) });
+        plan.BackStair.Add(backLanding);
         string office = Upper(Office, 31f, 6.3f, 40f, 17f, Private);
         string guestWest = Upper("up.guest.1", 6f, 20.3f, 16f, 25.2f, Private);
         string guestEast = Upper(GuestRoom, 16.3f, 20.3f, 28f, 25.2f, Private);
@@ -224,7 +236,9 @@ public static partial class Embassy
         b.Link(plan.GrandStairTop, landing);
         b.Link(plan.BackStairTop, backLanding);
         b.Doorway(landing, gallery, new Vector2(22f, 17.15f), 2.2f, 2.4f, Frame);
-        b.Doorway(gallery, study, new Vector2(12f, 17.15f), 1.1f, 2.2f, Frame, Wooden);
+        // The study is kept locked. The key is on his desk in the office; from inside it opens by hand.
+        b.Doorway(gallery, study, new Vector2(12f, 17.15f), 1.1f, 2.2f, Frame, StudyDoor);
+        b.Device(new DeviceDef { Id = "study.lock", Room = gallery, Position = new Vector3(12.9f, UpperY + 1.2f, 17.33f), Kind = DeviceKind.KeyLock, Key = StudyKey, Door = new Vector2(12f, 17.15f) });
         b.Doorway(gallery, eastPass, new Vector2(26.35f, 17.15f), 1.3f, 2.2f, Frame);
         b.Doorway(eastPass, backLanding, new Vector2(28.15f, 15.5f), 1f, 2.2f, Frame, Wooden);
         b.Doorway(backLanding, office, new Vector2(30.85f, 15.5f), 1f, 2.2f, Frame, Wooden);
@@ -234,10 +248,14 @@ public static partial class Embassy
         b.Doorway(guestEast, balcony, new Vector2(23f, 25.35f), 1.4f, 2.2f, Frame, Glazed);
 
         b.Lamp("landing.lamp", landing, new Vector3(22f, UpperCeiling - 0.3f, 15.7f), WarmLamp, 6f);
-        b.Lamp("gallery.lamp.w", gallery, new Vector3(11f, UpperCeiling - 0.2f, 18.65f), DimLamp, 6f);
-        b.Lamp("gallery.lamp.m", gallery, new Vector3(22f, UpperCeiling - 0.2f, 18.65f), WarmLamp, 6.5f);
-        b.Lamp("gallery.lamp.e", gallery, new Vector3(34f, UpperCeiling - 0.2f, 18.65f), DimLamp, 6f);
+        // The gallery is lit where the office is and at the head of the stair, and left dark at the
+        // study's end: a man there is not seen from far off, and has to be found by someone walking up.
+        b.Lamp("gallery.lamp.m", gallery, new Vector3(22f, UpperCeiling - 0.2f, 18.65f), WarmLamp, 4.5f);
+        b.Lamp("gallery.lamp.e", gallery, new Vector3(34f, UpperCeiling - 0.2f, 18.65f), WarmLamp, 7f);
         b.Lamp("study.lamp", study, new Vector3(13.4f, UpperY + 1.25f, 12f), Lantern, 7f);
+
+        // A picture light over the safe: the one thing in the room you came for should not be the darkest.
+        b.Lamp("study.safe.lamp", study, new Vector3(6.4f, UpperY + 2.1f, 14.2f), WarmLamp, 4.5f);
         b.Lamp("pass.up.lamp", eastPass, new Vector3(26.35f, UpperCeiling - 0.2f, 11f), DimLamp, 5f);
         b.Lamp("back.lamp", backLanding, new Vector3(29.5f, UpperCeiling - 0.2f, 15.6f), DimLamp, 4f);
         b.Lamp("office.lamp", office, new Vector3(36.4f, UpperY + 1.25f, 9.3f), Lantern, 7f);
@@ -256,7 +274,7 @@ public static partial class Embassy
         IReadOnlyList<string> down = b.Steps(
             "svc.cellarstair", new Vector2(40.3f, 17f), Vector2.UnitY, Vector2.UnitX, width: 2.4f, count: 15, tread: 0.3f, baseY: CellarY, rise: 0.2f, ceilingY: Ceiling, Cellar, Plain);
         string foot = b.Box("svc.cellar.foot", 40.3f, 14f, 42.7f, 17f, CellarY, CellarCeiling, Cellar, Plain);
-        string wine = b.Box(WineCellar, 31f, 14f, 40f, 22f, CellarY, CellarCeiling, Cellar, room => room with { Ambient = new Vector3(0.085f, 0.08f, 0.075f), Fog = Indoors });
+        string wine = b.Box(WineCellar, 31f, 14f, 40f, 22f, CellarY, CellarCeiling, Cellar, room => room with { Ambient = new Vector3(0.12f, 0.11f, 0.1f), Fog = Indoors });
         string lane = b.Box(Lane, 43f, 6f, 48f, 30f, CellarY, CellarY + GardenWall, Stone, Open);
         string laneEnd = b.Box(LaneEnd, 43f, 30f, 48f, 36f, CellarY, CellarY + GardenWall, Stone, Open);
         plan.BelowStairs.AddRange([lobby, .. down, foot, wine, lane, laneEnd]);
@@ -269,11 +287,20 @@ public static partial class Embassy
         b.Link(lane, laneEnd);
 
         b.Lamp("lobby.lamp", lobby, new Vector3(41.5f, Ceiling - 0.2f, 23f), CoolLamp, 4.5f);
-        b.Lamp("cellar.foot.lamp", foot, new Vector3(41.5f, CellarCeiling - 0.15f, 15.5f), DimLamp, 4.5f);
-                // A lamp over each aisle between the racks: over a rack it lit nothing but the top of the rack.
-        b.Lamp("cellar.lamp.1", wine, new Vector3(34f, CellarCeiling - 0.15f, 16.5f), WarmLamp, 5.5f);
-        b.Lamp("cellar.lamp.2", wine, new Vector3(37f, CellarCeiling - 0.15f, 18.9f), WarmLamp, 5.5f);
-        b.Lamp("cellar.lamp.3", wine, new Vector3(34f, CellarCeiling - 0.15f, 21.2f), WarmLamp, 5.5f);
+        b.Lamp("cellar.stair.lamp", down[7], new Vector3(42.55f, CellarY + 2.9f, 19.2f), CoolLamp, 6f);
+        b.Lamp("cellar.foot.lamp", foot, new Vector3(41.5f, CellarCeiling - 0.15f, 15.5f), WarmLamp, 5f);
+
+        // A lamp in each aisle between the racks, at head height on the wall end: over a rack, or up at
+        // the vault, it lit nothing but the tops of the racks.
+        b.Lamp("cellar.lamp.1", wine, new Vector3(38.9f, CellarY + 1.7f, 16.4f), WarmLamp, 6f);
+        b.Lamp("cellar.lamp.2", wine, new Vector3(31.4f, CellarY + 1.7f, 18.8f), WarmLamp, 6f);
+        b.Lamp("cellar.lamp.3", wine, new Vector3(38.9f, CellarY + 1.7f, 21.2f), WarmLamp, 6f);
+
+        // Where the alarm's men wait: a shed off the lane with its door shut, not the open end of it,
+        // which is also the way out.
+        string shed = b.Box(Shed, 48.3f, 22f, 52.5f, 28f, CellarY, CellarY + 2.8f, Cellar, Plain);
+        plan.BelowStairs.Add(shed);
+        b.Doorway(lane, shed, new Vector2(48.15f, 25f), 1.1f, 2.1f, Frame, Baize);
         b.Lamp("lane.lamp", lane, new Vector3(43.3f, CellarY + 2.6f, 16.6f), Lantern, 7f);
     }
 
@@ -295,6 +322,11 @@ public static partial class Embassy
         string gardenEast = b.Box("garden.east", 28f, 32f, 40f, 46f, 0f, GardenWall, Lawn, Walled);
 
         b.Link(forecourt, gate);
+
+        // The lodge beside the gate: the guard's own room, with its door shut. An alarm's men come out of it.
+        string lodge = b.Box(Lodge, 13f, -20f, 18.7f, -14.3f, 0f, 2.8f, Stone with { Floor = "floor_tiles" }, Plain);
+        b.Doorway(gate, lodge, new Vector2(18.85f, -17f), 1.1f, 2.1f, Frame, Baize);
+        b.Lamp("lodge.lamp", lodge, new Vector3(15.8f, 2.6f, -17f), CoolLamp, 5f);
         b.Doorway(forecourt, Hall, new Vector2(22f, -Wall / 2f), 2f, 2.6f, Frame, Wooden);
         b.Doorway(Ballroom, terraceWest, new Vector2(10f, 26.85f), 1.8f, 2.4f, Frame, Glazed);
         b.Doorway(Ballroom, terrace, new Vector2(16f, 26.85f), 1.8f, 2.4f, Frame, Glazed);
@@ -335,7 +367,7 @@ public static partial class Embassy
 
         // The trellis: up the wall from the terrace to the balcony of the east guest room.
         b.Link(terrace, Balcony);
-        b.Ladder("trellis", terrace, new Vector2(24.6f, 27f), new Vector2(25.4f, 27f), 0f, UpperY, "ladder");
+        b.Ladder("trellis", terrace, new Vector2(24.6f, 27f), new Vector2(25.4f, 27f), 0f, UpperY, "trellis");
 
         // The house from outside. Each open room's own wall is the ground floor's face; above it, the
         // upper storey, a cornice and the roof's edge. Thin slabs, clear of every room.
@@ -356,7 +388,10 @@ public static partial class Embassy
         // Lamps: the drive and the terrace lit, the garden left to lanterns and the dark between them.
         b.Lamp("forecourt.lamp.door.w", forecourt, new Vector3(20f, 2.8f, -0.8f), Lantern, 8f);
         b.Lamp("forecourt.lamp.door.e", forecourt, new Vector3(24f, 2.8f, -0.8f), Lantern, 8f);
-        b.Lamp("forecourt.lamp.gate", gate, new Vector3(22f, 3f, -15f), WarmLamp, 9f);
+        // The gate's lantern hangs from an iron arch between the piers.
+        b.Lamp("forecourt.lamp.gate", gate, new Vector3(22f, 3.7f, -14.05f), WarmLamp, 9f);
+        b.Scenery("gate.arch", gate, new Vector3(18.6f, 4.1f, -14.15f), new Vector3(25.4f, 4.25f, -13.95f), "gun_black", 1f);
+        b.Scenery("gate.arch.drop", gate, new Vector3(21.96f, 3.85f, -14.09f), new Vector3(22.04f, 4.1f, -14.01f), "gun_black", 1f);
         b.Lamp("terrace.lamp.w", terraceWest, new Vector3(8f, 2.7f, 27.5f), Lantern, 7f);
         b.Lamp("terrace.lamp.m", terrace, new Vector3(17.5f, 2.7f, 27.5f), Lantern, 7f);
         b.Lamp("garden.lantern.w", garden, new Vector3(9f, 1.8f, 38f), Lantern, 8f);

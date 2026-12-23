@@ -106,7 +106,13 @@ public sealed partial class Guards
     private void Spot(int index)
     {
         GuardState guard = _guards[index];
+        if (WarnsFirst(index))
+        {
+            return;
+        }
+
         EndChat(index);
+        _faceKnown = true;
         guard.HasSpotted = true;
         guard.Alert = true;
         guard.Notice = 1f;

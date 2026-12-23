@@ -26,7 +26,7 @@ public sealed class GearView : IDisposable
     private readonly List<(int Prop, Mesh Mesh)> _panes = [];
     private readonly List<int> _drums = [];
     private readonly List<(int Prop, Texture2D Texture)> _loose = [];
-    private readonly Texture2D _coat, _cap;
+    private readonly Texture2D _coat, _cap, _jacket;
 
     /// <summary>How bright the land going by a moving level is drawn: moonlight on snow.</summary>
     private static readonly Vector3 PassingLight = new(0.2f, 0.23f, 0.3f);
@@ -46,6 +46,7 @@ public sealed class GearView : IDisposable
         _glass = textures.Get("glass");
         _coat = textures.Get("greatcoat");
         _cap = textures.Get("cap_fur");
+        _jacket = textures.Get("jacket_white");
         for (int i = 0; i < level.Props.Count; i++)
         {
             PropDef prop = level.Props[i].Def;
@@ -338,6 +339,15 @@ public sealed class GearView : IDisposable
             }
 
             world.SetFog(level.Rooms[room].Def.Fog.ToFog());
+            if (item.Kind == ItemKind.Uniform && level.Def.Mission is { UniformName: not "IN UNIFORM" })
+            {
+                // Not a soldier's coat and cap but a servant's jacket: hung up at shoulder height, white.
+                // (Folded on the floor with a cap on it, it read as a head lying in the corridor.)
+                N.Vector3 hung = lies + N.Vector3.UnitY * 1.15f;
+                triangles += Box(device, world, _jacket, hung, new Vector3(0.16f, 0.7f, 0.46f), 0.7f, new Vector3(1.4f));
+                continue;
+            }
+
             if (item.Kind == ItemKind.Uniform)
             {
                 // A greatcoat folded square with the fur cap on top of it: plainly a uniform, lying still.

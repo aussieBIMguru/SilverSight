@@ -98,6 +98,12 @@ public sealed class GuardState
     /// <summary>True while he is sat down with nothing troubling him: he senses as usual, and stands when something does.</summary>
     public bool Seated { get; internal set; }
 
+    /// <summary>True once he has told the player to go back where they belong: he says it once.</summary>
+    public bool Warned { get; internal set; }
+
+    /// <summary>Seconds left of the time he gives them to go.</summary>
+    public float WarnLeft { get; internal set; }
+
     /// <summary>True for the rest of the mission once he has lost you after a search.</summary>
     public bool Wary { get; internal set; }
 

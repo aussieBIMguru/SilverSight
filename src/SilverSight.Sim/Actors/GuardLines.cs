@@ -13,6 +13,9 @@ public static class GuardLines
     /// <summary>Notice 0.7: he is coming to look.</summary>
     public static readonly string[] Suspicious = ["Who's there?", "Show yourself.", "Someone there?"];
 
+    /// <summary>To someone he takes for a guest or a passenger who is where they may not be: said once, before anything else.</summary>
+    public static readonly string[] Trespass = ["This part is private. Back the way you came, please.", "You can't be in here. Out, please.", "Not through here. Go back, please."];
+
     /// <summary>Spotted.</summary>
     public static readonly string[] Spotted = ["Intruder!", "You there! Stop!", "Hold it!"];
 
