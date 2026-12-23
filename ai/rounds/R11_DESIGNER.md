@@ -37,7 +37,7 @@ Objectives and difficulty settings (R12), sharing missions, texture painting, a 
 |---|---|---|---|
 | P0 | ImGui in the window | Panels draw over the game with mouse and keyboard, in a new `--edit` mode. A still shows them. **If ImGui.NET won't run with this MonoGame, stop and say so.** | Done |
 | P1 | The document | Editing as a pure layer in the sim project: commands on a `LevelDef`, joins remade, concave outlines cut, snapping, undo and redo by snapshot, stable ids. Fully tested with no window. | Done |
-| P2 | Check and files | The validator (BRIEF §7's list) with each problem pointing at the thing at fault. Save, load, backup and autosave, never losing work. `--level` plays a file. | |
+| P2 | Check and files | The validator (BRIEF §7's list) with each problem pointing at the thing at fault. Save, load, backup and autosave, never losing work. `--level` plays a file. | Done |
 | P3 | Plan view | The level drawn in plan, floor by floor; pan, zoom, grid; pick a room, corner, wall or thing; tools to draw a room, move things, make a doorway, place each kind of thing. The picking and tool logic is pure and tested; the drawing is seen in a still. | |
 | P4 | 3D view and properties | The game's own picture of the document beside the plan, rebuilt after each change; fly; a properties panel with numbers to type for whatever is selected; textures and lamps. | |
 | P5 | People, wiring and play | Guards and patrol routes, devices and their links drawn as lines; sight and sound overlays; the validation list that jumps to each problem; F5 plays from the cursor with unsaved changes and Esc comes back; routes on the plan. | |
@@ -76,6 +76,15 @@ Objectives and difficulty settings (R12), sharing missions, texture painting, a 
 **The join rule holds on the rig.** `Relink` run on the rig's hundred rooms gives exactly the portals its builder made by hand: every doorway, stair, ramp and ledge, same ends, same sill and head, same door. So D-121's rule is not a simplification of how the rig is built; it is how the rig is built.
 
 37 new tests, 907 in all. Nothing here has a picture: there is nothing to see yet.
+
+**P2, 23 Dec 2026: check and files.**
+
+- `Sim/Design/LevelCheck.cs`: the validator. Rooms overlapping on one storey; things outside their rooms or naming rooms that are gone; readers and locks with no door, locks whose key is nowhere, links and terminal lines to things that aren't there; guards sent to pads that aren't there, or along a patrol no man fits through; no start pad; an item nobody can reach (a key behind its own door) as an error, a room nobody can reach as a warning; two things with one name; and everything the level itself reports as it is built. Each problem is in plain words, says what to do, and points at the thing at fault with a place to look. It never throws.
+- **It earned its keep at once: it found a mistake in the rig.** R10's boat landing was open to the sky directly under the lamp store. Fixed there (the landing is now a roofed dock); see the correction in R10's file.
+- `Game/Design/LevelFiles.cs`: `assets/levels/custom/<name>.json`. A save is written whole to a temporary file, read back, and only then takes the old file's place, which is kept as `.bak`. An autosave sits beside the saved level without touching it, and is offered when it is newer. Names are letters, digits, hyphens and underscores, so a name can't point outside the folder. Every failure is a message, never an exception.
+- `--level <name>` plays a designed level from its `start` pad; if it can't be read, the rig is played and the reason printed.
+
+21 new tests, 928 in all. The rig has no errors from its own checker.
 
 ## Feedback
 

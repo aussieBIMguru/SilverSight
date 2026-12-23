@@ -19,6 +19,24 @@ public sealed partial class GameHost
     private Level BuildRig()
     {
         List<string> problems = [];
+        if (_options.LevelName is string name)
+        {
+            // A designed level, by name. If it can't be read the rig is played instead, and the reason said.
+            if (SilverSight.Game.Design.LevelFiles.Default().Load(name, problems) is LevelDef designed)
+            {
+                Level custom = Level.Build(designed);
+                foreach (string problem in custom.Problems)
+                {
+                    Console.WriteLine($"Level problem: {problem}");
+                }
+
+                return custom;
+            }
+
+            Console.WriteLine($"Couldn't play the level '{name}': {string.Join(" ", problems)} Playing the rig instead.");
+            problems.Clear();
+        }
+
         Level level = Bays.BuildRig(_options.Bay, _time, _options.MaxGuards, problems);
         foreach (string problem in problems)
         {

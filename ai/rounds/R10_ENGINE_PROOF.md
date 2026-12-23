@@ -224,6 +224,10 @@ The budget is 16.7 ms a frame, 5,000 shape triangles and 20,000 flat. **Held, by
 
 **Tests:** 870 pass, 1 measurement skipped by design. `.\dev.ps1 check` is green.
 
+### Corrected after the build (23 Dec 2026, during R11)
+
+**The boat landing was wrong as built in P1, and is now a roofed dock.** I put an open-sky stage at the pump room's level without reading where the lamp store is: it stands directly above. So the "sky" over the landing was the inside of another room. Nothing failed: rooms are judged by height, the bot ran, the stills looked right. R11's level checker found it the first time it was run on the rig ("rooms overlap on the same storey"). The landing is now a room with a ceiling under the lamp store, with a sea door for a south wall and the launch on a slip: `HalcyonRig.All.cs`. The level file is rewritten, all tests pass (the bot's numbers are within what the tests ask), and two new stills were looked at. The stills listed under P1 of the open landing with its rail and sea no longer show what is there.
+
 ## Feedback
 
 ## Play-test sheet

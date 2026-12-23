@@ -22,29 +22,30 @@ public static partial class HalcyonRig
     public const string HelipadRoom = "deck.pad.a";
 
     /// <summary>
-    /// The boat landing: a low stage hung under the block in the notch between it and the main deck, open to
-    /// the sky and to the sea on its south side. A door leads into the foot of the stairwell, beside the
-    /// pump room. A moored launch, some cargo, and one lamp over the door.
+    /// The boat landing: a dock under the block, at the pump room's level, where a launch is brought in
+    /// through a sea door in its south wall. A door leads into the foot of the stairwell, beside the pump
+    /// room. The launch on its slip, some cargo, and two lamps.
     /// </summary>
     /// <remarks>
-    /// Its walls stand as high as the deck above (a little over): from down here you see sky and the rig's
-    /// hull, and nothing of the deck, which is drawn only through the block's own doors.
+    /// It is a room with a ceiling, not a stage under the sky: the lamp store stands directly above it. (As
+    /// first built in R10 it was open to the sky, straight up through the lamp store's floor. The level
+    /// designer's checker found that the day it was written, R11.)
     /// </remarks>
     private static void BuildLanding(LevelBuilder b)
     {
-        const float west = 6.3f, east = 13.7f, north = 5.6f, south = 10.6f, wallTop = 0.6f;
-        string landing = b.Box("landing", west, north, east, south, LandingY, wallTop, Outdoors, r => r with
+        const float west = 6.3f, east = 13.7f, north = 5.6f, south = 10.6f, ceiling = -0.4f;
+        string landing = b.Box("landing", west, north, east, south, LandingY, ceiling, Plant, r => r with
         {
-            OpenSky = true,
-            RailEdges = [LevelBuilder.South],
-            Ambient = new Vector3(0.62f, 0.65f, 0.68f),
-            Fog = new FogDef(new Vector3(0.62f, 0.66f, 0.7f), 14f, 75f),
-            LightCell = 2f,
+            // The sea door: the whole south wall.
+            EdgeTextures = [null, null, "door_blast"],
+            Ambient = new Vector3(0.07f, 0.08f, 0.1f),
+            Hum = 0.3f,
         });
 
         // Through the hull into the foot of the stairs. A blast door: this is the rig's outside.
         b.Doorway("stairs.bottom", landing, new Vector2(7.8f, 5.45f), 1.2f, 2f, Frame, SlidingDoor with { Texture = "door_blast", OpenSeconds = 1.1f });
-        b.Lamp("landing.door", landing, new Vector3(7.8f, LandingY + 2.6f, 6f), WarmLamp, 6.5f);
+        b.Lamp("landing.door", landing, new Vector3(7.8f, ceiling - 0.15f, 6.4f), WarmLamp, 6.5f);
+        b.Lamp("landing.slip", landing, new Vector3(11.6f, ceiling - 0.15f, 8.6f), CoolLamp, 5.5f);
 
         // The launch, tied up along the rail, and what has been unloaded from it.
         b.Prop("landing.launch", landing, new Vector3(9.4f, LandingY, 9.3f), new Vector3(13.2f, LandingY + 0.7f, 10.4f), "hull_rust", 1.5f);

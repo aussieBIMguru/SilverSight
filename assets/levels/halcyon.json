@@ -825,29 +825,31 @@
         "Outline": [[6.3, 5.6],[13.7, 5.6],[13.7, 10.6],[6.3, 10.6]
         ],
         "FloorY": -3.2,
-        "CeilingY": 0.6,
-        "OpenSky": true,
+        "CeilingY": -0.4,
+        "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [6.3, 5.6],
         "Look": {
           "Wall": "hull_plate",
           "Floor": "deck_plate",
-          "Ceiling": "hull_plate"
+          "Ceiling": "ceiling_panels"
         },
-        "RailEdges": [
-          2
+        "RailEdges": [],
+        "EdgeTextures": [
+          null,
+          null,
+          "door_blast"
         ],
-        "EdgeTextures": [],
-        "Ambient": [0.62, 0.65, 0.68],
+        "Ambient": [0.07, 0.08, 0.1],
         "Fog": {
-          "Colour": [0.62, 0.66, 0.7],
-          "Start": 14,
-          "End": 75
+          "Colour": [0.09, 0.11, 0.13],
+          "Start": 6,
+          "End": 30
         },
-        "LightCell": 2,
+        "LightCell": 1,
         "TextureMetres": 2,
         "Echo": -1,
-        "Hum": 0
+        "Hum": 0.3
       },
       {
         "Id": "door.stairs.bottom.landing.a",
@@ -865,7 +867,7 @@
         },
         "RailEdges": [],
         "EdgeTextures": [],
-        "Ambient": [0.35, 0.36499998, 0.39000002],
+        "Ambient": [0.075, 0.08, 0.1],
         "Fog": {
           "Colour": [0.09, 0.11, 0.13],
           "Start": 6,
@@ -892,7 +894,7 @@
         },
         "RailEdges": [],
         "EdgeTextures": [],
-        "Ambient": [0.35, 0.36499998, 0.39000002],
+        "Ambient": [0.075, 0.08, 0.1],
         "Fog": {
           "Colour": [0.09, 0.11, 0.13],
           "Start": 6,
@@ -4987,9 +4989,17 @@
       {
         "Id": "landing.door",
         "Room": "landing",
-        "Position": [7.8, -0.60000014, 6],
+        "Position": [7.8, -0.55, 6.4],
         "Colour": [1, 0.74, 0.45],
         "Radius": 6.5,
+        "Breakable": true
+      },
+      {
+        "Id": "landing.slip",
+        "Room": "landing",
+        "Position": [11.6, -0.55, 8.6],
+        "Colour": [0.86, 0.9, 0.94],
+        "Radius": 5.5,
         "Breakable": true
       },
       {
