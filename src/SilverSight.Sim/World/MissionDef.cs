@@ -42,6 +42,11 @@ public enum AvoidRule
     HarmCivilian,
     /// <summary>You may neither kill nor knock out anybody: leave no trace.</summary>
     Touch,
+    /// <summary>
+    /// You may kill no more civilians than the difficulty allows (<see cref="ObjectiveDef.Allowed"/>). Only
+    /// your own kills count: what a guard's bullet does is his doing.
+    /// </summary>
+    CivilianDeaths,
 }
 
 /// <summary>One objective, as data.</summary>
@@ -70,6 +75,12 @@ public sealed record ObjectiveDef(string Id, ObjectiveKind Kind, string Text)
 
     /// <summary>For <see cref="ObjectiveKind.Rescue"/>: how many must be safe; 0 means every one.</summary>
     public int Count { get; init; }
+
+    /// <summary>
+    /// For <see cref="AvoidRule.CivilianDeaths"/>: how many are allowed on each difficulty, easiest first.
+    /// A difficulty past the end of the list allows none.
+    /// </summary>
+    public int[] Allowed { get; init; } = [];
 
     /// <summary>A line from your handler when this is done, or when this rule lifts; null for none.</summary>
     public string? Radio { get; init; }

@@ -158,6 +158,24 @@ internal static class SnowPainters
 
         return canvas.Quantise([deep, green, pale, snow]);
     }
+    /// <summary>
+    /// A carriage window, to look through: a dark wooden frame with a bar across it, and glass that is
+    /// only a few faint streaks of reflection.
+    /// </summary>
+    public static Canvas WindowPane()
+    {
+        Rgba frame = C(0x2E2620), edge = C(0x4A3E34), glint = C(0x8CA0AC);
+        Canvas canvas = new(S, S, Rgba.Clear);
+        canvas.Rect(0, 0, S, 4, frame).Rect(0, S - 4, S, 4, frame).Rect(0, 0, 4, S, frame).Rect(S - 4, 0, 4, S, frame);
+        canvas.Rect(0, 30, S, 3, frame).Rect(4, 4, S - 8, 1, edge).Rect(4, 4, 1, S - 8, edge);
+        for (int i = 0; i < 18; i++)
+        {
+            canvas[14 + i, 26 - i] = glint;
+            canvas[40 + i / 2, 54 - i] = glint;
+        }
+
+        return canvas.Quantise([frame, edge, glint]);
+    }
     /// <summary>A painted board for a wash house: a white ground, a tap, a drop falling from it and water below.</summary>
     public static Canvas SignWash()
     {

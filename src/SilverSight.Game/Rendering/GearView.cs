@@ -27,6 +27,9 @@ public sealed class GearView : IDisposable
     private readonly List<int> _drums = [];
     private readonly List<(int Prop, Texture2D Texture)> _loose = [];
     private readonly Texture2D _coat, _cap;
+
+    /// <summary>How bright the land going by a moving level is drawn: moonlight on snow.</summary>
+    private static readonly Vector3 PassingLight = new(0.2f, 0.23f, 0.3f);
     private readonly int[] _laserRooms;
     private readonly int[] _deviceRooms;
     private readonly int[] _itemRooms;
@@ -54,7 +57,7 @@ public sealed class GearView : IDisposable
             {
                 _drums.Add(i);
             }
-            else if (prop.Breaks > 0 || PropShape.Turned(prop))
+            else if (prop.Breaks > 0 || PropShape.Turned(prop) || prop.Passing)
             {
                 // A crate that can burst, or a box set at an angle: not baked into its room, which only
                 // knows boxes that stay and stand square.
@@ -216,6 +219,18 @@ public sealed class GearView : IDisposable
                     break;
                 }
 
+                case DeviceKind.Coupling:
+                    // A red lever on a steel plate: up until it has been pulled.
+                    triangles += Box(device, world, _plain, def.Position, new Vector3(0.22f, 0.3f, 0.12f), 0f, light * 0.6f);
+                    triangles += Box(device, world, _plain, def.Position + N.Vector3.UnitY * (status.Opened ? -0.16f : 0.2f), new Vector3(0.07f, 0.3f, 0.07f), 0f,
+                        status.Opened ? Dead : new Vector3(1.7f, 0.25f, 0.2f));
+                    break;
+
+                case DeviceKind.Tap:
+                    // A brass tap over a small basin.
+                    triangles += Box(device, world, _plain, def.Position, new Vector3(0.08f, 0.08f, 0.2f), 0f, new Vector3(1.4f, 1.1f, 0.4f) * light);
+                    triangles += Box(device, world, _plain, def.Position - N.Vector3.UnitY * 0.22f, new Vector3(0.4f, 0.1f, 0.3f), 0f, light * 0.9f);
+                    break;
                 case DeviceKind.Generator:
                     // Its housing is a prop; this is the lamp on top that says whether it runs.
                     triangles += Box(device, world, _plain, def.Position, new Vector3(0.12f, 0.12f, 0.12f), 0f,
@@ -259,6 +274,15 @@ public sealed class GearView : IDisposable
 
             N.Vector3 middle = (box.Min + box.Max) / 2f;
             world.SetFog(level.Rooms[room].Def.Fog.ToFog());
+            if (box.Passing && level.Def.Passing is PassingDef passing)
+            {
+                // It goes by: where it would be now if the land were moving, come round again when it leaves.
+                float along = (float)((middle.X - passing.From + passing.Speed * simSeconds) % passing.Span);
+                middle.X = passing.From + (along < 0f ? along + passing.Span : along);
+                triangles += Box(device, world, texture, middle, (box.Max - box.Min).ToXna(), box.YawDegrees * MathF.PI / 180f, PassingLight);
+                continue;
+            }
+
             Vector3 light = LightSampler.At(level, state, middle with { Y = box.Max.Y + 0.05f }, N.Vector3.UnitY, room).ToXna();
             triangles += Box(device, world, texture, middle, (box.Max - box.Min).ToXna(), box.YawDegrees * MathF.PI / 180f, light);
         }

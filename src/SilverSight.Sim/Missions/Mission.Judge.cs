@@ -106,6 +106,7 @@ public sealed partial class Mission
                     AvoidRule.Seen => _ruleSeen,
                     AvoidRule.Kill => _ruleKill,
                     AvoidRule.HarmCivilian => _ruleHarm,
+                    AvoidRule.CivilianDeaths => Stats.CiviliansKilled > (_rank < objective.Allowed.Length ? objective.Allowed[_rank] : 0),
                     _ => _ruleTouch,
                 };
                 if (broken)

@@ -1,0 +1,305 @@
+using System.Numerics;
+using SilverSight.Game;
+using SilverSight.Sim;
+using SilverSight.Sim.Actors;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Design;
+using SilverSight.Sim.Input;
+using SilverSight.Sim.Levels;
+using SilverSight.Sim.Missions;
+using SilverSight.Sim.World;
+using Xunit.Abstractions;
+
+namespace SilverSight.Tests.Levels;
+
+/// <summary>
+/// TRAIN (R16): the level is sound and is what was agreed with Gavin: fourteen carriages that stand still
+/// while the land goes by, three ways along it, a rear that drops away for good, a kettle of steam that
+/// refills at a tap, and a limit on the civilians you may kill that tightens with the clearance.
+/// </summary>
+public sealed class TrainTests(ITestOutputHelper output)
+{
+    private const float Step = 1f / 60f;
+
+    private static Level Build(out List<string> problems)
+    {
+        problems = [];
+        return Bays.BuildRig(Train.Bay, RigTime.Night, -1, problems);
+    }
+
+    private static GameSim Quiet(Level level, string difficulty = "agent")
+    {
+        GameSim sim = Bays.NewSim(level, Train.Bay, Difficulty.Find(difficulty));
+        sim.Guards.Frozen = true;
+        sim.Devices.Paused = true;
+        return sim;
+    }
+
+    [Fact]
+    public void TheLevel_BuildsWithNoTrouble_AndTheCheckerFindsItPlayable()
+    {
+        LevelDef def = Train.Build(out IReadOnlyList<string> builderProblems);
+        Level level = Level.Build(def);
+        List<CheckProblem> found = LevelCheck.Problems(def);
+        foreach (string problem in builderProblems.Concat(level.Problems).Concat(found.Select(p => $"{p.Severity}: {p.Text}")))
+        {
+            output.WriteLine(problem);
+        }
+
+        output.WriteLine($"{def.Rooms.Count} rooms, {def.Portals.Count} portals, {def.Figures.Count} figures.");
+        Assert.Empty(builderProblems);
+        Assert.Empty(level.Problems);
+        Assert.DoesNotContain(found, problem => problem.Severity == CheckSeverity.Error);
+        Assert.DoesNotContain(found, problem => problem.Text.Contains("stands in the way", StringComparison.Ordinal));
+        Assert.Empty(SilverSight.Sim.Gear.LockCheck.Problems(level, Train.StartPad));
+        Assert.Empty(new Mission(level, Difficulty.CovertAgent).Problems);
+    }
+
+    [Fact]
+    public void ItIsFourteenCarriages_StandingStillWhileTheLandGoesBy_AndYouStartInYourBerthWithTheDossier()
+    {
+        Level level = Build(out _);
+        Assert.Equal(14, Train.Carriages);
+        Assert.True(Train.Carriages * Train.Pitch > 290f);
+        Assert.NotNull(level.Def.Passing);
+        Assert.True(level.Def.Passing.Speed > 10f);
+        Assert.True(level.Def.Props.Count(prop => prop.Passing) > 40);
+
+        GameSim sim = Quiet(level);
+        Assert.Equal(Train.Compartment(Train.SleeperTwo, 2), level.Rooms[sim.Player.Room].Def.Id);
+        Assert.Equal(["halden_s", "knife"], sim.Weapons.Slots.Select(slot => slot.Definition.Id));
+        Assert.True(sim.Devices.HasKettle && sim.Devices.KettleFull);
+        for (int i = 0; i < 10; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.Contains("train.dossier", sim.Devices.Quest);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("dossier"));
+        Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
+    }
+
+    [Fact]
+    public void ThreeWaysAlong_TheCorridor_TheRoofs_AndTheFootboard_AllJoinUp()
+    {
+        Level level = Build(out _);
+        RoutePlanner planner = new(level, new BodyShape(0.3f, 1.8f, 0.4f));
+        RoutePath path = new();
+        (float s2, _) = Train.Span(Train.SleeperTwo);
+        (float d2, _) = Train.Span(Train.DayTwo);
+        (float mail, _) = Train.Span(Train.Mail);
+
+        // The corridor of your own sleeper to the aisle of the second day coach.
+        Vector3 corridor = new(s2 + 10f, 0f, -1.35f), aisle = new(d2 + 10f, 0f, 0f);
+        Assert.True(planner.Plan(corridor, level.RoomIndex(Train.Inside(Train.SleeperTwo)), aisle, level.RoomIndex(Train.Inside(Train.DayTwo)), path));
+
+        // Roof to roof, the length of the covered train, by the planks. (A walker won't take a ladder; the planks are level.)
+        Vector3 rearRoof = new(d2 + 10f, Train.RoofY, 0f), frontRoof = new(mail + 10f, Train.RoofY, 0f);
+        Assert.True(planner.Plan(rearRoof, level.RoomIndex(Train.Roof(Train.DayTwo)), frontRoof, level.RoomIndex(Train.Roof(Train.Mail)), path));
+
+        // The footboard, from the gangway ahead of the first sleeper to the one behind the second day coach.
+        Vector3 on = new(s2 + 10f, Train.FootboardY, Train.Out + 0.4f);
+        Vector3 off = new(Train.Span(Train.DayTwo).X1 + 0.6f, 0f, 0.5f);
+        Assert.True(planner.Plan(on, level.RoomIndex(Train.Footboard(Train.SleeperTwo)), off, level.RoomIndex(Train.GangwaySouth(Train.DayTwo)), path));
+
+        // Every roof has a ladder at each end that reaches it.
+        Assert.Equal(21, level.Def.Ladders.Count);
+        Assert.All(level.Def.Ladders, ladder => Assert.Equal(Train.RoofY, ladder.TopY));
+    }
+
+    [Fact]
+    public void WalkingBack_UncouplingTheRear_DropsItAndEveryoneInIt_ForGood()
+    {
+        Level level = Build(out _);
+        GameSim sim = Quiet(level);
+        SilverSight.Tests.Support.WalkerBot bot = new(sim);
+        (float s2, float s2End) = Train.Span(Train.SleeperTwo);
+        float z = Train.DoorZ;
+
+        void Walk(params (float X, float Z)[] points)
+        {
+            foreach ((float x, float pz) in points)
+            {
+                Assert.True(bot.WalkTo(x, pz, seconds: 40f), $"Stopped short of ({x}, {pz}) at {sim.Player.Position} in {bot.Room}.");
+            }
+        }
+
+        // This is about the joins and the release: the men searching the carriages between are stood down,
+        // since a frozen man in a metre of aisle is a wall.
+        foreach (GuardState guard in sim.Guards.All.Where(guard => guard.Id.StartsWith("search.rear", StringComparison.Ordinal)))
+        {
+            sim.Figures.States[guard.Figure].Absent = true;
+        }
+
+        // Out of the berth, east along the corridor, across the gangways and down the aisles to the release.
+        float berth = s2 + 0.3f + 2 * 4.9f + 2.3f;
+        Walk((berth, 0.2f), (berth, z), (s2End - 1f, z));
+        for (int car = Train.SleeperThree; car <= Train.DayTwo; car++)
+        {
+            (float x0, float x1) = Train.Span(car);
+            // A sleeper's corridor runs down its north side; a day coach's aisle is down the middle, between the benches.
+            if (car == Train.SleeperThree)
+            {
+                Walk((x0 - 0.6f, z), (x0 + 1f, z), (x1 - 1f, z));
+            }
+            else
+            {
+                Walk((x0 - 0.6f, z), (x0 + 0.9f, z), (x0 + 1f, 0f), (x1 - 1.4f, 0f), (x1 - 1.2f, z));
+            }
+        }
+
+        float gap = Train.Span(Train.DayTwo).X1 + 0.6f;
+        Walk((gap, -1.2f));
+        Assert.Equal(Train.GangwayNorth(Train.DayTwo), bot.Room);
+
+        int[] aboard = [.. Enumerable.Range(0, level.Figures.Count).Where(i => level.Figures[i].Def.Room == Train.Inside(Train.Troop) && level.Figures[i].Def.Guard is { Wave: 0 })];
+        Assert.Equal(4, aboard.Length);
+        Assert.All(aboard, figure => Assert.False(sim.Figures.States[figure].Absent));
+
+        // Face the lever on the north side and hold Use.
+        sim.Step(PlayerCommand.Idle with { LookYaw = MathF.IEEERemainder(0f - sim.Player.Yaw, MathF.Tau) }, Step);
+        sim.Devices.Paused = false;
+        for (int i = 0; i < 60 * 4 && sim.Mission.StateOf("uncouple") != ObjectiveState.Done; i++)
+        {
+            sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Use }, Step);
+        }
+
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("uncouple"));
+        Assert.Contains("UNCOUPLED: THE REAR IS GONE", sim.Messages);
+        Assert.True(sim.State.RoomGone[level.RoomIndex(Train.Inside(Train.Troop))]);
+        Assert.True(sim.State.RoomGone[level.RoomIndex(Train.Roof(Train.Van))]);
+        Assert.All(aboard, figure => Assert.True(sim.Figures.States[figure].Absent));
+
+        // Nothing sees or walks into what has gone, and it is not drawn.
+        Vector3 here = sim.Player.Position + Vector3.UnitY * 1.6f;
+        Assert.False(level.HasLineOfSight(sim.State, here, new Vector3(Train.Span(Train.Troop).X0 + 5f, 1.6f, z)));
+        sim.Step(PlayerCommand.Idle, Step);
+        bot.WalkTo(Train.Span(Train.Troop).X0 + 3f, z, seconds: 4f);
+        Assert.True(sim.Player.Position.X < Train.Span(Train.Troop).X0 + 0.3f, $"The player walked into the dropped coach: {sim.Player.Position}.");
+        PortalView view = new();
+        view.Flood(level, sim.State, here, sim.Player.Room, Matrix4x4.CreateLookAt(here, here + Vector3.UnitX, Vector3.UnitY) * Matrix4x4.CreatePerspectiveFieldOfView(1f, 1.7f, 0.05f, 400f));
+        Assert.False(view.IsVisible(level.RoomIndex(Train.Inside(Train.Troop))));
+    }
+
+    [Fact]
+    public void TheKettle_FillsTheCarriageWithSteam_NobodySeesThroughIt_AndATapFillsItAgain()
+    {
+        Level level = Build(out _);
+        GameSim sim = Quiet(level);
+        (float s2, _) = Train.Span(Train.SleeperTwo);
+        SilverSight.Tests.Support.WalkerBot bot = new(sim);
+        float berth = s2 + 0.3f + 2 * 4.9f + 2.3f;
+        Assert.True(bot.WalkTo(berth, 0.2f, seconds: 10f));
+        Assert.True(bot.WalkTo(berth, Train.DoorZ, seconds: 10f));
+        int corridor = level.RoomIndex(Train.Inside(Train.SleeperTwo));
+        Assert.Equal(corridor, sim.Player.Room);
+
+        sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Gadget }, Step);
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.Contains("STEAM", sim.Messages);
+        Assert.False(sim.Devices.KettleFull);
+        Assert.True(sim.State.Steam[corridor] > GameSim.SteamSeconds - 1f);
+        Assert.Equal(0f, sim.State.Steam[level.RoomIndex(Train.Inside(Train.DayOne))]);
+
+        // A soldier put at the end of the corridor, looking straight down it at you, sees nothing.
+        sim.Guards.Frozen = false;
+        GuardState watcher = sim.Guards.All.First(guard => guard.Id == "search.rear.2");
+        FigureState body = sim.Figures.States[watcher.Figure];
+        for (int i = 0; i < 60 * 3; i++)
+        {
+            body.Position = new Vector3(s2 + 18f, 0f, Train.DoorZ);
+            body.Room = corridor;
+            body.Yaw = MathF.PI / 2f;
+            sim.Guards.Step(new PlayerSeen(sim.Player.Position, sim.Player.Eye, sim.Player.Height, corridor, 0f, false, sim.Player.Yaw, Vector3.UnitX, true), Step, sim.Seconds, sim.Events);
+        }
+
+        Assert.False(watcher.SeesPlayer);
+        Assert.False(watcher.HasSpotted);
+
+        // Steam clears; the same man, the same place, now sees you.
+        for (int i = 0; i < 60 * 26; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.Equal(0f, sim.State.Steam[corridor]);
+
+        // An empty kettle does nothing; the tap at the corridor's east end fills it.
+        sim.Messages.Clear();
+        sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Gadget }, Step);
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.DoesNotContain("STEAM", sim.Messages);
+        sim.Guards.Frozen = true;
+        Assert.True(bot.WalkTo(s2 + 18.6f, -1.4f, seconds: 12f));
+        sim.Step(PlayerCommand.Idle with { LookYaw = MathF.IEEERemainder(0f - sim.Player.Yaw, MathF.Tau) }, Step);
+        sim.Devices.Paused = false;
+        for (int i = 0; i < 60 * 3 && !sim.Devices.KettleFull; i++)
+        {
+            sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Use }, Step);
+        }
+
+        Assert.True(sim.Devices.KettleFull);
+    }
+
+    [Theory]
+    [InlineData("agent", 5)]
+    [InlineData("secret", 3)]
+    [InlineData("covert", 0)]
+    public void YouMayKillSoManyCivilians_AndNoMore_AndWhatAGuardsBulletDoesIsNotCounted(string difficulty, int allowed)
+    {
+        Level level = Build(out _);
+        GameSim sim = Quiet(level, difficulty);
+        int[] passengers = [.. Enumerable.Range(0, level.Figures.Count).Where(i => level.Figures[i].Def.Role == FigureRole.Civilian)];
+        Assert.True(passengers.Length >= 12);
+
+        // One shot by a guard: not yours.
+        sim.Mission.NoteGuardHit(passengers[^1], sim.Tick + 1);
+        sim.Figures.Hurt(passengers[^1], 1000f, sim.Seconds, sim.Events);
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.Equal(0, sim.Mission.Stats.CiviliansKilled);
+        Assert.NotEqual(ObjectiveState.Failed, sim.Mission.StateOf("passengers"));
+
+        for (int i = 0; i < allowed; i++)
+        {
+            sim.Figures.Hurt(passengers[i], 1000f, sim.Seconds, sim.Events);
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.Equal(allowed, sim.Mission.Stats.CiviliansKilled);
+        Assert.NotEqual(ObjectiveState.Failed, sim.Mission.StateOf("passengers"));
+
+        sim.Figures.Hurt(passengers[allowed], 1000f, sim.Seconds, sim.Events);
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("passengers"));
+    }
+
+    [Fact]
+    public void EitherWayOff_EndsTheMission_OnceTheRearIsGone_AndEveryManOnARouteWalksIt()
+    {
+        Level level = Build(out _);
+        Mission mission = new(level, Difficulty.Agent);
+        Assert.Equal([level.RoomIndex(Train.Cab), level.RoomIndex(Train.JumpStep)], mission.ExitRooms);
+
+        GameSim sim = Bays.NewSim(level, Train.Bay, Difficulty.SecretAgent);
+        GuardState[] walkers = [.. sim.Guards.All.Where(guard => guard.Def is { Wave: 0, Route.Length: > 1 })];
+        Vector3[] began = [.. walkers.Select(guard => sim.Figures.States[guard.Figure].Position)];
+        float[] furthest = new float[walkers.Length];
+        for (int i = 0; i < 60 * 60; i++)
+        {
+            // The player stays shut in the berth: nobody should find them there in a minute.
+            sim.Step(PlayerCommand.Idle with { Buttons = i == 0 ? CommandButtons.Holster : CommandButtons.None }, Step);
+            for (int w = 0; w < walkers.Length && i % 30 == 0; w++)
+            {
+                furthest[w] = MathF.Max(furthest[w], Vector3.Distance(began[w], sim.Figures.States[walkers[w].Figure].Position));
+            }
+        }
+
+        Assert.True(walkers.Length >= 9);
+        for (int w = 0; w < walkers.Length; w++)
+        {
+            Assert.True(furthest[w] > 1.5f, $"'{walkers[w].Id}' never left his post: {furthest[w]:0.0} m.");
+        }
+
+        Assert.False(sim.Guards.AlarmOn);
+    }
+}

@@ -23,6 +23,8 @@ public sealed class LevelState
 
         PropGone = new bool[level.Props.Count];
         PropHits = new int[level.Props.Count];
+        RoomGone = new bool[level.Rooms.Count];
+        Steam = new float[level.Rooms.Count];
         MovingLightOff = new bool[level.MovingLights.Count];
     }
 
@@ -34,6 +36,15 @@ public sealed class LevelState
 
     /// <summary>How many bullets each prop has taken: a crate bursts at the number its definition gives.</summary>
     public int[] PropHits { get; }
+
+    /// <summary>
+    /// Rooms that are no longer part of the level: carriages uncoupled and left behind. Nothing walks,
+    /// sees or shoots into one, and it is not drawn.
+    /// </summary>
+    public bool[] RoomGone { get; }
+
+    /// <summary>Seconds of steam left in each room: nobody sees into, out of or through a room full of it.</summary>
+    public float[] Steam { get; }
 
     /// <summary>Whether each moving light is dark: its lamp shot out, or its power cut.</summary>
     public bool[] MovingLightOff { get; }

@@ -113,6 +113,9 @@ public sealed partial class Devices
                 }
 
                 break;
+            case ItemKind.Kettle:
+                HasKettle = KettleFull = true;
+                break;
             case ItemKind.Weapon when key is not null:
                 // Not carried here: the sim hands it to the player's guns.
                 WeaponsFound.Enqueue(key);
@@ -156,6 +159,7 @@ public sealed partial class Devices
         ItemKind.Armour => "BODY ARMOUR",
         ItemKind.Uniform => "UNIFORM: YOU ARE DISGUISED",
         ItemKind.Weapon => "DEAD DROP",
+        ItemKind.Kettle => "TRAVELLING KETTLE",
         _ => "ITEM",
     };
 
@@ -267,7 +271,7 @@ public sealed partial class Devices
     /// A number that changes whenever what is carried changes, so a list of it need only be rebuilt then.
     /// </summary>
     public int InventoryStamp =>
-        (int)Card + (HasDecoder ? 8 : 0) + (HasJammer ? 16 : 0) + (HasCopier ? 32 : 0)
+        (int)Card + (HasDecoder ? 8 : 0) + (HasJammer ? 16 : 0) + (HasCopier ? 32 : 0) + (KettleFull ? 2 : 0) + (HasKettle ? 4 : 0)
         + Bugs * 64 + Trackers * 512 + Charges * 4096 + _keys.Count * 32768 + _quest.Count * 1048576;
 
     /// <summary>What the player carries, one line each, in the order it is shown: gadgets, card, keys, quest items.</summary>
@@ -288,6 +292,11 @@ public sealed partial class Devices
         if (HasCopier)
         {
             into.Add("DATA COPIER");
+        }
+
+        if (HasKettle)
+        {
+            into.Add(KettleFull ? "KETTLE: FULL" : "KETTLE: EMPTY");
         }
 
         AddCounted(into, "BUG", Bugs);

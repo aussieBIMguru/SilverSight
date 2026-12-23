@@ -336,7 +336,9 @@ public static class LevelCheck
                 Say(CheckSeverity.Warning, $"The spot '{device.Id}' takes a {device.Plant.ToString().ToLowerInvariant()}, and there is none in the level to pick up.");
             }
 
-            foreach (string link in device.Links.Where(link => !linkable.Contains(link)))
+            // A coupling is linked to rooms: the ones it leaves behind. Everything else, to things it powers.
+            bool toRooms = device.Kind == DeviceKind.Coupling;
+            foreach (string link in device.Links.Where(link => toRooms ? level.Rooms.All(room => room.Id != link) : !linkable.Contains(link)))
             {
                 Say(CheckSeverity.Error, $"The {Word(device.Kind)} '{device.Id}' is linked to '{link}', which isn't there.");
             }

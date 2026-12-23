@@ -107,7 +107,8 @@ public sealed class PortalView
             for (int i = 0; i < count; i++)
             {
                 RoomDef def = level.Rooms[i].Def;
-                if (def.OpenSky && def.RailEdges.Length > 0 && !(_seen[i] && _windows[i].Contains(ScreenRect.Full)))
+                bool gone = state is not null && state.RoomGone[i];
+                if (def.OpenSky && def.RailEdges.Length > 0 && !gone && !(_seen[i] && _windows[i].Contains(ScreenRect.Full)))
                 {
                     Add(level, i, ScreenRect.Full);
                     _queue.Enqueue(i);
@@ -148,6 +149,11 @@ public sealed class PortalView
                 }
 
                 int next = portal.Other(roomIndex);
+                if (state is not null && state.RoomGone[next])
+                {
+                    continue;
+                }
+
                 if (_seen[next] && _windows[next].Contains(through))
                 {
                     continue;

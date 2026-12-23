@@ -1,0 +1,331 @@
+using System.Numerics;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim.Levels;
+
+/// <summary>
+/// TRAIN, the second mission (CAMPAIGN 2): a sleeper train of fourteen carriages at night, carrying the
+/// dossier west. Soldiers board at both ends and ask for you by your seat. You wake in your berth in the
+/// ninth carriage; the guard's van and the release that drops the rear are behind you, the engine is ahead.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The train runs along X with the engine at the west end (low X); Z is across it, Y up, the carriage
+/// floors at 0. It stands still: the land goes by (<see cref="LevelDef.Passing"/>). Each carriage is 20 m
+/// with an open gangway of 1.2 m between it and the next, in two halves: the north half has the doors, the
+/// south half the ladders to the roofs. A plank joins roof to roof over the north half. A footboard runs
+/// along the south side of the sleepers and day coaches.
+/// </para>
+/// <para>
+/// You cannot fall off: a roof's edge stops you as a wall would. The people and the mission are in
+/// <c>Train.People.cs</c>.
+/// </para>
+/// </remarks>
+public static partial class Train
+{
+    /// <summary>The pad the mission starts at: your berth.</summary>
+    public const string StartPad = "bay.train";
+
+    /// <summary>The bay name, and the level's one-word code name.</summary>
+    public const string Bay = "train";
+
+    /// <summary>How many carriages, how long each is, and the gangway between two, in metres.</summary>
+    public const int Carriages = 14;
+
+    /// <inheritdoc cref="Carriages"/>
+    public const float CarLength = 20f, Gangway = 1.2f, Pitch = CarLength + Gangway;
+
+    /// <summary>The height of a roof, and of the footboards, above and below the carriage floors.</summary>
+    public const float RoofY = 2.9f, FootboardY = -0.3f;
+
+    /// <summary>Which carriage is which, counting from the engine at 0.</summary>
+    public const int Engine = 0, Tender = 1, Flat = 2, Mail = 3, Baggage = 4, Dining = 5, Saloon = 6, SleeperOne = 7, SleeperTwo = 8, SleeperThree = 9,
+        DayOne = 10, DayTwo = 11, Troop = 12, Van = 13;
+
+    /// <summary>The first and last carriages with a footboard along their south side.</summary>
+    public const int FirstFootboard = SleeperOne, LastFootboard = DayTwo;
+
+    /// <summary>The id of the coupling release, and of the two ways off the train.</summary>
+    public const string Coupling = "train.coupling", Cab = "car.0.cab", JumpStep = "car.2.step";
+
+    /// <summary>
+    /// Half the width of a carriage inside. 1.9 since Gavin's note of 23 Dec 2026 ("cars with people
+    /// should be a bit wider, with seating and people in the seats either side"): room for a pair of
+    /// seats each side of an aisle a man can pass another in.
+    /// </summary>
+    public const float In = 1.9f;
+
+    /// <summary>The outside of a carriage's side wall, where its doors are across the train, and where a sleeper's corridor and berths meet.</summary>
+    public const float Out = In + 0.3f, DoorZ = -1.35f, CorridorZ = -0.8f, BerthZ = -0.5f;
+
+    private const float EndWall = 0.3f, Ceiling = 2.6f;
+
+    private static readonly RoomLook Panelled = new("timber_wall", "floor_tiles", "ceiling_panels");
+    private static readonly RoomLook Plain = new("metal_panel", "concrete_floor", "ceiling_panels");
+    private static readonly RoomLook Outside = new("metal_panel", "deck_plate", "hull_plate");
+    private static readonly RoomLook Frame = new("door_frame", "deck_plate", "door_frame");
+
+    private static readonly Vector3 WarmLamp = new(1f, 0.74f, 0.45f);
+    private static readonly Vector3 DimLamp = new(0.55f, 0.4f, 0.25f);
+    private static readonly Vector3 Night = new(0.11f, 0.13f, 0.17f);
+    private static readonly Vector3 Haze = new(0.035f, 0.045f, 0.07f);
+
+    private static readonly DoorDef EndDoor = new(DoorKind.Slide, "door_metal") { Window = true };
+    private static readonly DoorDef BerthDoor = new(DoorKind.Slide, "door_wood", OpenSeconds: 0.5f);
+    private static readonly DoorDef LockedEnd = new(DoorKind.Slide, "door_metal") { Locked = true, HoldSeconds = 8f };
+
+    /// <summary>Where a carriage starts and ends along the train.</summary>
+    public static (float X0, float X1) Span(int car) => (car * Pitch, car * Pitch + CarLength);
+
+    /// <summary>The id of an open carriage's one room, or of a sleeper's corridor.</summary>
+    public static string Inside(int car) => IsSleeper(car) ? $"car.{car}.corridor" : car == Engine ? Cab : $"car.{car}";
+
+    /// <summary>The id of one of a sleeper's four compartments, 0 at its west end.</summary>
+    public static string Compartment(int car, int index) => $"car.{car}.c{index + 1}";
+
+    /// <summary>The ids of the two halves of the gangway behind a carriage: doors to the north, ladders to the south.</summary>
+    public static string GangwayNorth(int car) => $"gap.{car}.n";
+
+    /// <inheritdoc cref="GangwayNorth"/>
+    public static string GangwaySouth(int car) => $"gap.{car}.s";
+
+    /// <summary>The id of a carriage's roof, of the plank from it to the next, and of its footboard.</summary>
+    public static string Roof(int car) => $"roof.{car}";
+
+    /// <inheritdoc cref="Roof"/>
+    public static string Plank(int car) => $"plank.{car}";
+
+    /// <inheritdoc cref="Roof"/>
+    public static string Footboard(int car) => $"foot.{car}";
+
+    private static bool IsSleeper(int car) => car is SleeperOne or SleeperTwo or SleeperThree;
+
+    private static bool HasRoof(int car) => car >= Mail;
+
+    /// <summary>Builds the level. Any trouble the builder had is in <paramref name="problems"/>.</summary>
+    public static LevelDef Build(out IReadOnlyList<string> problems)
+    {
+        LevelBuilder b = new(Bay);
+        for (int car = 0; car < Carriages; car++)
+        {
+            BuildCarriage(b, car);
+        }
+
+        for (int car = 0; car < Carriages - 1; car++)
+        {
+            BuildGangway(b, car);
+        }
+
+        Furnish(b);
+        BuildPeople(b);
+        BuildLand(b);
+        BuildMission(b);
+
+        problems = b.Problems;
+        NightTuning night = NightTuning.Default;
+        LevelDef built = b.Build();
+        return built with
+        {
+            // The ground beside the line: snow, a little below the wheels, going by.
+            Sky = new SkyDef(night.Zenith, Haze, -1.6f, "snow", built.Sky.SkyTexture),
+            Passing = new PassingDef(LandSpeed, -LandBefore, Carriages * Pitch + LandBefore * 2f),
+        };
+    }
+
+    /// <summary>Builds the level.</summary>
+    public static LevelDef Build() => Build(out _);
+
+    /// <summary>How fast the land goes by, in metres a second, and how far beyond each end of the train it is drawn.</summary>
+    public const float LandSpeed = 24f, LandBefore = 70f;
+
+    private static RoomDef Lit(RoomDef room) => room with
+    {
+        Ambient = new Vector3(0.08f, 0.07f, 0.07f), Hum = 0.45f, RailTexture = "window_pane", RailHeight = WindowHead - WindowSill,
+    };
+
+    /// <summary>The height of a window's sill and of its head above the carriage floor, and how wide one is.</summary>
+    public const float WindowSill = 1f, WindowHead = 1.9f, WindowWidth = 1.5f;
+
+    /// <summary>
+    /// A window in a carriage's side: an opening with a pane across it, onto a sliver of open air, so the
+    /// night and the land going by are seen from the seats. Nothing passes through it but a look and a bullet.
+    /// </summary>
+    /// <param name="room">The room it lights: a carriage, a corridor or a berth.</param>
+    /// <param name="middle">Where its middle is along the train.</param>
+    /// <param name="south">Which side wall it is in.</param>
+    private static void Window(LevelBuilder b, string room, string id, float middle, bool south)
+    {
+        float near = south ? In : -In - 0.25f, far = south ? In + 0.25f : -In;
+        string air = b.Box(id, middle - WindowWidth / 2f, near, middle + WindowWidth / 2f, far, WindowSill, WindowSill, Outside, def => Open(def) with
+        {
+            RailTexture = "window_pane", RailHeight = WindowHead - WindowSill, Hum = 0f,
+        });
+        b.Link(room, air, fence: true, head: WindowHead);
+    }
+
+    private static RoomDef Open(RoomDef room) => room with
+    {
+        OpenSky = true, Ambient = Night, Fog = new FogDef(Haze, 16f, 90f), LightCell = 2f, Hum = 0.7f,
+    };
+
+    /// <summary>One carriage's rooms: its inside, its roof, and its footboard if it has one.</summary>
+    private static void BuildCarriage(LevelBuilder b, int car)
+    {
+        (float x0, float x1) = Span(car);
+        switch (car)
+        {
+            case Engine:
+                // The cab at the back of the locomotive; the boiler ahead of it is only looked at.
+                b.Box(Cab, x0 + 14f, -In, x1, In, 0f, Ceiling, Plain, room => Lit(room) with { Hum = 1f });
+                break;
+
+            case Tender:
+                b.Box(Inside(car), x0, -In, x1, In, 0f, 1.4f, Outside, Open);
+                break;
+
+            case Flat:
+                // An open wagon, wider than the rest on its south side, with a step you can jump from.
+                b.Box(Inside(car), x0, -In, x1, Out, 0f, 1.1f, Outside, room => Open(room) with { RailEdges = [LevelBuilder.North] });
+                b.Box(JumpStep, x0 + 8f, Out, x0 + 11f, Out + 0.8f, FootboardY, 0.8f, Outside, Open);
+                b.Link(Inside(car), JumpStep);
+                break;
+
+            default:
+                if (IsSleeper(car))
+                {
+                    b.Box(Inside(car), x0 + EndWall, -In, x1 - EndWall, CorridorZ, 0f, Ceiling, Panelled, Lit);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float from = x0 + EndWall + i * 4.9f;
+                        string berth = b.Box(Compartment(car, i), from, BerthZ, from + 4.6f, In, 0f, Ceiling, Panelled, room => Lit(room) with { Ambient = new Vector3(0.05f, 0.045f, 0.045f) });
+                        b.Doorway(Inside(car), berth, new Vector2(from + 2.3f, (CorridorZ + BerthZ) / 2f), 0.9f, 2f, Frame, BerthDoor);
+                        Window(b, berth, $"car.{car}.win.s{i + 1}", from + 2.3f, south: true);
+                        Window(b, Inside(car), $"car.{car}.win.n{i + 1}", from + 2.3f, south: false);
+                    }
+                }
+                else
+                {
+                    b.Box(Inside(car), x0 + EndWall, -In, x1 - EndWall, In, 0f, Ceiling, car is Mail or Baggage or Troop or Van ? Plain : Panelled, Lit);
+
+                    // A window beside every bay of seats, both sides. The vans have none.
+                    int bays = car is Dining ? 4 : car is Saloon ? 3 : car is DayOne or DayTwo or Troop ? 5 : 0;
+                    float first = car is Dining ? 5.6f : car is Saloon ? 2.6f : 1.6f, pitch = car is Saloon ? 4f : 3.4f;
+                    for (int i = 0; i < bays; i++)
+                    {
+                        float middle = x0 + first + i * pitch + 1.1f;
+                        Window(b, Inside(car), $"car.{car}.win.n{i + 1}", middle, south: false);
+                        Window(b, Inside(car), $"car.{car}.win.s{i + 1}", middle, south: true);
+                    }
+                }
+
+                break;
+        }
+
+        if (HasRoof(car))
+        {
+            // A roof has no walls to speak of: a lip, which still stops you at its edge.
+            b.Box(Roof(car), x0, -In - 0.1f, x1, In + 0.1f, RoofY, RoofY + 0.08f, Outside, Open);
+        }
+
+        if (car is >= FirstFootboard and <= LastFootboard)
+        {
+            b.Box(Footboard(car), x0, Out, x1, Out + 0.8f, FootboardY, RoofY, Outside, room => Open(room) with { RailEdges = [LevelBuilder.South], RailHeight = 0.5f });
+        }
+    }
+
+    /// <summary>
+    /// The gangway behind a carriage: a north half with the doors into the carriages either side, a south
+    /// half with a ladder up to each roof, and over the north half a plank from roof to roof.
+    /// </summary>
+    private static void BuildGangway(LevelBuilder b, int car)
+    {
+        (_, float x1) = Span(car);
+        float far = x1 + Gangway;
+        bool footboards = car >= FirstFootboard - 1 && car <= LastFootboard;
+        string north = b.Box(GangwayNorth(car), x1, -In + 0.1f, far, -0.2f, 0f, Ceiling, Outside, Open);
+        string south = b.Box(GangwaySouth(car), x1, -0.2f, far, footboards ? Out + 0.8f : In - 0.1f, 0f, Ceiling, Outside, room => Open(room) with { RailEdges = [LevelBuilder.South] });
+        b.Link(north, south);
+
+        // Into the carriage ahead and the one behind. Open wagons have no end wall to cut a door in.
+        foreach ((int side, float edge) in new[] { (car, x1), (car + 1, far) })
+        {
+            bool ahead = side == car;
+            if (side is Engine or Tender or Flat)
+            {
+                b.Link(north, Inside(side));
+                b.Link(south, Inside(side));
+            }
+            else
+            {
+                // The mail van's rear door is kept locked: the steward has the key.
+                DoorDef door = side == Mail && ahead ? LockedEnd : EndDoor;
+                b.Doorway(Inside(side), north, new Vector2(edge + (ahead ? -EndWall / 2f : EndWall / 2f), DoorZ), 0.9f, 2f, Frame, door);
+            }
+
+            if (HasRoof(side))
+            {
+                b.Link(south, Roof(side));
+                b.Ladder($"ladder.{car}.{(ahead ? "west" : "east")}", south, new Vector2(edge, 0.3f), new Vector2(edge, 0.9f), 0f, RoofY, "ladder");
+            }
+
+            if (side is >= FirstFootboard and <= LastFootboard)
+            {
+                b.Link(south, Footboard(side));
+            }
+        }
+
+        if (HasRoof(car) && HasRoof(car + 1))
+        {
+            string plank = b.Box(Plank(car), x1, -In - 0.1f, far, -0.4f, RoofY, RoofY + 0.08f, Outside, Open);
+            b.Link(plank, Roof(car));
+            b.Link(plank, Roof(car + 1));
+        }
+
+        b.Lamp($"gap.{car}.lamp", north, new Vector3(x1 + Gangway / 2f, 2.3f, -1f), DimLamp, 4f);
+    }
+
+    /// <summary>
+    /// What stands in the open beside the line and goes by: telegraph poles, firs, and banks of snow. All
+    /// of it is only looked at.
+    /// </summary>
+    private static void BuildLand(LevelBuilder b)
+    {
+        string seenFrom = Roof(SleeperTwo);
+        float length = Carriages * Pitch + LandBefore * 2f;
+        for (int i = 0; i < 13; i++)
+        {
+            float x = -LandBefore + i * length / 13f;
+            b.Passing($"land.pole.n{i}", seenFrom, new Vector3(x, -1.6f, -6.2f), new Vector3(x + 0.2f, 5.2f, -6f), "timber_wall");
+            b.Passing($"land.pole.n{i}.arm", seenFrom, new Vector3(x - 0.1f, 4.6f, -6.9f), new Vector3(x + 0.3f, 4.75f, -5.3f), "timber_wall");
+            b.Passing($"land.pole.s{i}", seenFrom, new Vector3(x + 17f, -1.6f, 8f), new Vector3(x + 17.2f, 5.2f, 8.2f), "timber_wall");
+
+            // Firs in ones and twos, further off, on both sides.
+            float off = 11f + i % 4 * 4.5f;
+            foreach ((string side, float z) in new[] { ("n", -off - 4f), ("s", off + 3f) })
+            {
+                float at = x + (side == "n" ? 9f : 25f);
+                b.Passing($"land.fir.{side}{i}.trunk", seenFrom, new Vector3(at - 0.25f, -1.6f, z - 0.25f), new Vector3(at + 0.25f, 1f, z + 0.25f), "timber_wall");
+                for (int tier = 0; tier < 3; tier++)
+                {
+                    float half = 2f - tier * 0.6f, low = 0.2f + tier * 1.5f;
+                    b.Passing($"land.fir.{side}{i}.boughs{tier}", seenFrom, new Vector3(at - half, low, z - half), new Vector3(at + half, low + 1.7f, z + half), "foliage", 1.6f, 20f + tier * 30f + i * 11f);
+                }
+            }
+
+            b.Passing($"land.bank.{i}", seenFrom, new Vector3(x + 4f, -1.6f, 4.4f + i % 3), new Vector3(x + 15f, -0.9f - i % 2 * 0.3f, 6.6f + i % 3), "snow", 3f);
+        }
+
+        // The locomotive ahead of its cab, and the sides of the carriages that have no footboard to draw them.
+        (float e0, _) = Span(Engine);
+        b.Scenery("engine.boiler", seenFrom, new Vector3(e0 + 1f, 0.2f, -1.5f), new Vector3(e0 + 14f, 2.6f, 1.5f), "hull_plate", 2f);
+        b.Scenery("engine.funnel", seenFrom, new Vector3(e0 + 2.4f, 2.6f, -0.4f), new Vector3(e0 + 3.2f, 3.8f, 0.4f), "hull_rust", 1f);
+        for (int car = Mail; car < Carriages; car++)
+        {
+            if (car is < FirstFootboard or > LastFootboard)
+            {
+                (float x0, float x1) = Span(car);
+                b.Scenery($"car.{car}.side", Roof(car), new Vector3(x0, -0.6f, Out - 0.1f), new Vector3(x1, RoofY, Out), "metal_panel", 2f);
+            }
+        }
+    }
+}

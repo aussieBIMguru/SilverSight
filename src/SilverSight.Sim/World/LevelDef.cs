@@ -175,9 +175,22 @@ public sealed record PortalDef
 /// How far the box is turned about its own upright middle; positive turns left, as a figure's facing
 /// does. <paramref name="Min"/> and <paramref name="Max"/> are the box before it is turned (see <see cref="PropShape"/>).
 /// </param>
+/// <param name="Passing">
+/// For scenery beside a level that is meant to be moving (a train): it slides past at the level's
+/// <see cref="LevelDef.Passing"/> speed and comes round again. Only looked at; nothing in the sim knows of it.
+/// </param>
 public sealed record PropDef(
     string Id, string Room, Vector3 Min, Vector3 Max, string Texture, float TextureMetres = 1f, bool Glass = false,
-    bool Explosive = false, bool Scenery = false, int Breaks = 0, float YawDegrees = 0f);
+    bool Explosive = false, bool Scenery = false, int Breaks = 0, float YawDegrees = 0f, bool Passing = false);
+
+/// <summary>
+/// How the land goes by a level that stands still and is meant to be moving. Passing scenery and the ground
+/// itself slide along X at this speed; a thing that goes off one end of the stretch comes on at the other.
+/// </summary>
+/// <param name="Speed">Metres a second along +X: positive for a level travelling towards −X.</param>
+/// <param name="From">The X where passing things come on.</param>
+/// <param name="Span">How long the stretch is before they come round again, in metres.</param>
+public sealed record PassingDef(float Speed, float From, float Span);
 
 /// <summary>A named point with a facing: a start point now; guard posts and the rest later.</summary>
 /// <param name="Id">Stable name, such as <c>bay.move</c>.</param>
@@ -397,4 +410,7 @@ public sealed record LevelDef
 
     /// <summary>What there is to do here, or null for a level that is only a place.</summary>
     public MissionDef? Mission { get; init; }
+
+    /// <summary>How the land goes by, for a level meant to be moving; null for one that stands still.</summary>
+    public PassingDef? Passing { get; init; }
 }

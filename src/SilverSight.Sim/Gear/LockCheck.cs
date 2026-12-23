@@ -119,7 +119,9 @@ public static class LockCheck
 
         for (int i = 0; i < reached.Length; i++)
         {
-            if (!reached[i])
+            // A room with nothing but fenced openings is only looked into: a window's view, not a place.
+            bool onlyLookedInto = level.Rooms[i].Portals.Count > 0 && level.Rooms[i].Portals.All(portal => level.Portals[portal].Def.Fence);
+            if (!reached[i] && !onlyLookedInto)
             {
                 problems.Add($"room '{level.Rooms[i].Def.Id}' can't be reached from '{startPad}'");
             }

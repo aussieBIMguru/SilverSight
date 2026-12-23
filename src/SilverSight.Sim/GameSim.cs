@@ -267,6 +267,8 @@ public sealed partial class GameSim
         // Devices first: holding Use on a reader mustn't also open the door beside it with the same press.
         bool deviceTookUse = Devices.Step(SeenPlayer(), input.IsHeld(CommandButtons.Use), usePressed, stepSeconds, Seconds, Events, Messages);
 
+        StepSteamAndCouplings(input, stepSeconds);
+
         // A weapon left in the level comes to hand; a uniform is on from the moment it is taken.
         while (Devices.WeaponsFound.Count > 0)
         {

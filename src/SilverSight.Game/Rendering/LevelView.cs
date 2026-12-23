@@ -272,7 +272,8 @@ public sealed class LevelView : IDisposable
         _world.SetFacingLight(Vector3.Up, 0f);
         if (_portals.SeesSky)
         {
-            _sky.Draw(_world, camera.Eye.ToXna(), look, OutdoorFog(eyeFog));
+            float drift = _level.Def.Passing is PassingDef passing ? (float)(passing.Speed * simSeconds % 1024.0) : 0f;
+            _sky.Draw(_world, camera.Eye.ToXna(), look, OutdoorFog(eyeFog), drift);
             triangles += _sky.TriangleCount;
         }
 
@@ -281,7 +282,7 @@ public sealed class LevelView : IDisposable
         for (int v = 0; v < visible.Count; v++)
         {
             int roomIndex = visible[v];
-            _world.SetFog(_level.Rooms[roomIndex].Def.Fog.ToFog());
+            _world.SetFog(FogOf(roomIndex));
             _world.SetLights(reaching[..lights.Gather(_level, simSeconds, roomIndex, reaching)]);
             foreach ((Texture2D texture, Mesh mesh) in _rooms[roomIndex])
             {
@@ -299,6 +300,12 @@ public sealed class LevelView : IDisposable
             _world.SetLights([]);
             for (int room = 0; room < _scenery.Length; room++)
             {
+                // Scenery that belonged to a carriage left behind went with it.
+                if (_state.RoomGone[room])
+                {
+                    continue;
+                }
+
                 foreach ((Texture2D texture, Mesh mesh) in _scenery[room])
                 {
                     _world.SetTexture(texture);
@@ -399,6 +406,19 @@ public sealed class LevelView : IDisposable
         _sky.Dispose();
         _figures.Dispose();
         _gear.Dispose();
+    }
+
+    /// <summary>Colour of a room full of steam, and how close it closes in, in metres.</summary>
+    private static readonly Color SteamColour = new(150, 156, 160);
+
+    private const float SteamEnd = 3.2f, SteamClearSeconds = 4f;
+
+    /// <summary>A room's fog: its own, or steam if the kettle has been let off in it, thinning over its last seconds.</summary>
+    private Fog FogOf(int room)
+    {
+        Fog own = _level.Rooms[room].Def.Fog.ToFog();
+        float thick = Math.Clamp(_state.Steam[room] / SteamClearSeconds, 0f, 1f);
+        return thick <= 0f ? own : new Fog(Color.Lerp(own.Colour, SteamColour, thick), MathHelper.Lerp(own.Start, 0.2f, thick), MathHelper.Lerp(own.End, SteamEnd, thick));
     }
 
     /// <summary>The fog of the first open-sky room in view, for the sea.</summary>

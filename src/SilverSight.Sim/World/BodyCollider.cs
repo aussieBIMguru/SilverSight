@@ -245,7 +245,7 @@ public sealed class BodyCollider
     public static bool CanPass(
         Level level, LevelState state, Portal portal, int fromRoom, Vector2 plan, float feetY, in BodyShape shape)
     {
-        if (portal.Def.Fence || (portal.Door >= 0 && state.DoorOpen[portal.Door] < DoorRules.BlocksBodiesBelow))
+        if (portal.Def.Fence || state.RoomGone[portal.Other(fromRoom)] || (portal.Door >= 0 && state.DoorOpen[portal.Door] < DoorRules.BlocksBodiesBelow))
         {
             return false;
         }

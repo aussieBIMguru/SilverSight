@@ -56,6 +56,7 @@ public sealed partial class Mission
     // nothing about it until you have been away and come back.
     private bool _wasAtExit = true;
     private bool _ruleKill, _ruleTouch, _ruleHarm, _ruleAlarm, _ruleSeen;
+    private readonly int _rank;
 
     /// <summary>Sets up a level's mission for a difficulty.</summary>
     /// <param name="level">The level.</param>
@@ -63,7 +64,7 @@ public sealed partial class Mission
     public Mission(Level level, Difficulty difficulty)
     {
         Def = level.Def.Mission;
-        int rank = RankOf(difficulty.Name);
+        int rank = _rank = RankOf(difficulty.Name);
         _objectives = [.. (Def?.Objectives ?? []).Where(objective => RankOf(objective.From) <= rank)];
         _states = new ObjectiveState[_objectives.Length];
         _targets = new Target[_objectives.Length][];
@@ -391,6 +392,11 @@ public sealed partial class Mission
                 {
                     Stats.CiviliansHarmed++;
                     _ruleHarm = true;
+                }
+
+                if (_innocent[i] && hurt && figure.Health <= 0f)
+                {
+                    Stats.CiviliansKilled++;
                 }
             }
 

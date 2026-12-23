@@ -348,6 +348,14 @@ public sealed partial class Devices
             case DeviceKind.PlantSpot:
                 return WhatPlantingDoes(def, status);
 
+            case DeviceKind.Coupling:
+                return status.Opened ? (string.Empty, 0f, UseAnswer.Nothing) : ("UNCOUPLE", CouplingSeconds, UseAnswer.Possible);
+
+            case DeviceKind.Tap:
+                return !HasKettle ? (string.Empty, 0f, UseAnswer.Nothing)
+                    : KettleFull ? ("KETTLE IS FULL", 0f, UseAnswer.Nothing)
+                    : ("FILL THE KETTLE", TapSeconds, UseAnswer.Possible);
+
             default:
                 return (string.Empty, 0f, UseAnswer.Nothing);
         }
@@ -416,6 +424,50 @@ public sealed partial class Devices
             case DeviceKind.PlantSpot:
                 Plant(index, events, messages);
                 break;
+
+            case DeviceKind.Coupling:
+                // Everything it names is left behind. The sim takes away whoever was aboard.
+                status.Opened = true;
+                foreach (string id in def.Links)
+                {
+                    int room = _level.RoomIndex(id);
+                    if (room >= 0)
+                    {
+                        _state.RoomGone[room] = true;
+                    }
+                }
+
+                Uncouplings++;
+                messages.Add("UNCOUPLED: THE REAR IS GONE");
+                break;
+
+            case DeviceKind.Tap:
+                KettleFull = true;
+                messages.Add("KETTLE FILLED");
+                break;
         }
+    }
+
+    /// <summary>Seconds of holding Use to work a coupling release, and to fill the kettle at a tap. First guesses.</summary>
+    public const float CouplingSeconds = 2f;
+
+    /// <inheritdoc cref="CouplingSeconds"/>
+    public const float TapSeconds = 1.2f;
+
+    /// <summary>How many times a coupling has been released: the sim watches it to clear the rooms that went.</summary>
+    public int Uncouplings { get; private set; }
+
+    /// <summary>Whether the Travelling Kettle is carried, and whether it has water in it.</summary>
+    public bool HasKettle { get; private set; }
+
+    /// <inheritdoc cref="HasKettle"/>
+    public bool KettleFull { get; private set; }
+
+    /// <summary>Empties the kettle. Returns false if there was none, or nothing in it.</summary>
+    public bool EmptyKettle()
+    {
+        bool had = HasKettle && KettleFull;
+        KettleFull = false;
+        return had;
     }
 }

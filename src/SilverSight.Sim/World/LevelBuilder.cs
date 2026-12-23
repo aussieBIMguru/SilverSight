@@ -105,7 +105,8 @@ public sealed class LevelBuilder
     /// of the shared edge, and the floors themselves are what you stand on all the way along it. Without
     /// this the sill is level at the higher floor, which is right for a step and walls off a slope.
     /// </param>
-    public int Link(string roomA, string roomB, DoorDef? door = null, bool fence = false, bool sloping = false)
+    /// <param name="head">The highest the opening may reach, if lower than both rooms allow: the top of a window.</param>
+    public int Link(string roomA, string roomB, DoorDef? door = null, bool fence = false, bool sloping = false, float? head = null)
     {
         if (!TryGeometry(roomA, out Room? a) || !TryGeometry(roomB, out Room? b))
         {
@@ -125,7 +126,7 @@ public sealed class LevelBuilder
                 float sill = sloping
                     ? MathF.Max(MathF.Min(a.FloorAt(from), a.FloorAt(to)), MathF.Min(b.FloorAt(from), b.FloorAt(to)))
                     : MathF.Max(MathF.Max(a.FloorAt(from), a.FloorAt(to)), MathF.Max(b.FloorAt(from), b.FloorAt(to)));
-                float head = MathF.Min(HeadOf(a.Def), HeadOf(b.Def));
+                float top = MathF.Min(MathF.Min(HeadOf(a.Def), HeadOf(b.Def)), head ?? float.MaxValue);
                 _portals.Add(new PortalDef
                 {
                     Id = $"{roomA}|{roomB}" + (made > 0 ? $"#{made + 1}" : string.Empty),
@@ -134,7 +135,7 @@ public sealed class LevelBuilder
                     A = from,
                     B = to,
                     SillY = sill,
-                    HeadY = head,
+                    HeadY = top,
                     Door = door,
                     Fence = fence,
                 });
@@ -286,6 +287,10 @@ public sealed class LevelBuilder
     public void Crate(string id, string room, Vector3 min, Vector3 max, float yawDegrees = 0f, int shots = 3) =>
         _props.Add(new PropDef(id, room, min, max, "crate_wood", MathF.Max(0.5f, max.X - min.X), Breaks: shots, YawDegrees: yawDegrees));
 
+    /// <summary>Adds something that goes by outside a level meant to be moving: a telegraph pole, a fir.</summary>
+    public void Passing(string id, string room, Vector3 min, Vector3 max, string texture, float textureMetres = 1f, float yawDegrees = 0f) =>
+        _props.Add(new PropDef(id, room, min, max, texture, textureMetres, Scenery: true, YawDegrees: yawDegrees, Passing: true));
+
     /// <summary>Adds turned scenery: the roof of a cabin set at an angle.</summary>
     public void Scenery(string id, string room, Vector3 min, Vector3 max, string texture, float textureMetres, float yawDegrees) =>
         _props.Add(new PropDef(id, room, min, max, texture, textureMetres, Scenery: true, YawDegrees: yawDegrees));
@@ -387,6 +392,10 @@ public sealed class LevelBuilder
         {
             Role = role, Captor = captor, Follows = follows,
         });
+
+    /// <summary>Adds a civilian sitting down: put them on the seat itself, facing the way they sit.</summary>
+    public void Seated(string id, string room, Vector3 position, float yawDegrees, string outfit) =>
+        _figures.Add(new FigureDef(id, room, position, yawDegrees, "sit", outfit) { Role = FigureRole.Civilian });
 
     /// <summary>What there is to do in the level, or null for none.</summary>
     public MissionDef? Mission { get; set; }

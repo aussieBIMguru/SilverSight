@@ -492,7 +492,8 @@
         "Explosive": false,
         "Scenery": false,
         "Breaks": 0,
-        "YawDegrees": 0
+        "YawDegrees": 0,
+        "Passing": false
       },
       {
         "Id": "prop.2",
@@ -505,7 +506,8 @@
         "Explosive": false,
         "Scenery": false,
         "Breaks": 0,
-        "YawDegrees": 0
+        "YawDegrees": 0,
+        "Passing": false
       }
     ],
     "Pads": [
@@ -668,6 +670,7 @@
       }
     ],
     "Lasers": [],
-    "Mission": null
+    "Mission": null,
+    "Passing": null
   }
 }

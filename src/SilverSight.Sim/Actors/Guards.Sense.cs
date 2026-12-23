@@ -106,7 +106,9 @@ public sealed partial class Guards
             // The head ray goes to where the head really is, which matters when it is leaning out of cover.
             int ray = guard.SightRay++ % SightHeights.Length;
             Vector3 target = ray == 0 ? player.Eye : player.Feet + Vector3.UnitY * (player.Height * SightHeights[ray]);
-            bool seen = _level.HasLineOfSight(_state, eye, target, body.Room);
+            // Steam hides whoever is in it, and blinds whoever stands in it.
+            bool steamed = (player.Room >= 0 && _state.Steam[player.Room] > 0f) || (body.Room >= 0 && _state.Steam[body.Room] > 0f);
+            bool seen = !steamed && _level.HasLineOfSight(_state, eye, target, body.Room);
             guard.ClearRays = seen ? guard.ClearRays | (1 << ray) : guard.ClearRays & ~(1 << ray);
         }
         else

@@ -132,7 +132,7 @@ public static class RoomMeshBuilder
         foreach (int index in room.Props)
         {
             PropDef prop = level.Props[index].Def;
-            if (prop.Scenery && !prop.Glass && !prop.Explosive && !PropShape.Turned(prop))
+            if (prop.Scenery && !prop.Glass && !prop.Explosive && !PropShape.Turned(prop) && !prop.Passing)
             {
                 MeshBuilder builder = For(lit, prop.Texture);
                 builder.MaxCellMetres = cell;

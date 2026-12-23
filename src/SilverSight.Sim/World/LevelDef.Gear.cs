@@ -47,6 +47,8 @@ public enum ItemKind
     Uniform,
     /// <summary>A weapon left for you: a dead drop. <see cref="ItemDef.Weapon"/> names it.</summary>
     Weapon,
+    /// <summary>The Travelling Kettle: the Gadget button empties it into the carriage as steam. It fills at any tap.</summary>
+    Kettle,
 }
 
 /// <summary>What a line of a terminal's menu does.</summary>
@@ -155,6 +157,13 @@ public enum DeviceKind
     PlantSpot,
     /// <summary>A generator: it powers everything it is linked to, and an explosion destroys it for good.</summary>
     Generator,
+    /// <summary>
+    /// A coupling release: worked once, the rooms it is linked to (by id) are uncoupled and left behind,
+    /// with whoever is in them.
+    /// </summary>
+    Coupling,
+    /// <summary>A tap: it fills the Travelling Kettle.</summary>
+    Tap,
 }
 
 /// <summary>A device in the level. Every device has a state, a need, a use time and links; the rest depends on its kind.</summary>

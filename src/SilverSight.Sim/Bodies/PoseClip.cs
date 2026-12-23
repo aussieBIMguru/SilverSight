@@ -149,6 +149,18 @@ public static class Poses
         .Turn(BodyPart.UpperArmLeft, roll: -105f).Turn(BodyPart.LowerArmLeft, roll: -118f)
         .Turn(BodyPart.UpperArmRight, roll: 105f).Turn(BodyPart.LowerArmRight, roll: 118f);
 
+    /// <summary>
+    /// Sat on a seat about knee high: hips down to it, thighs out in front, shins down, hands in the lap.
+    /// The figure is placed on the seat itself, not in front of it. A first guess, not yet seen.
+    /// </summary>
+    public static Pose SitPose { get; } = new Pose()
+        .Hips(y: -0.4f)
+        .Turn(BodyPart.Torso, pitch: 4f).Turn(BodyPart.Head, pitch: 6f)
+        .Turn(BodyPart.UpperLegLeft, pitch: 86f).Turn(BodyPart.LowerLegLeft, pitch: -86f)
+        .Turn(BodyPart.UpperLegRight, pitch: 86f).Turn(BodyPart.LowerLegRight, pitch: -86f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 24f, roll: -6f).Turn(BodyPart.LowerArmLeft, pitch: 58f)
+        .Turn(BodyPart.UpperArmRight, pitch: 24f, roll: 6f).Turn(BodyPart.LowerArmRight, pitch: 58f);
+
     private static readonly Pose Breathe = new Pose()
         .Turn(BodyPart.Torso, pitch: 2.5f).Turn(BodyPart.Head, pitch: -2.5f, yaw: 6f)
         .Turn(BodyPart.UpperArmLeft, pitch: 4f, roll: -7f).Turn(BodyPart.UpperArmRight, pitch: 4f, roll: 7f)
@@ -171,6 +183,7 @@ public static class Poses
         PoseClip.Held("surrender", Surrender),
         PoseClip.Held("held", HeldPose),
         PoseClip.Held("cower", CowerPose),
+        PoseClip.Held("sit", SitPose),
         new PoseClip("walk", 0.9f, loops: true, (0f, StrideLeft), (0.45f, StrideLeft.Mirrored())),
         new PoseClip("down", 0.5f, loops: false, (0f, Down)),
     }.ToDictionary(clip => clip.Name, StringComparer.OrdinalIgnoreCase);
@@ -297,9 +310,21 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>A clerk: a soldier's grey, bare-headed. No soldier.</summary>
     public static Outfit Clerk { get; } = Soldier with { Name = "clerk", Hat = null, Face = "face_guard_b", Head = "hair_brown" };
 
+    /// <summary>
+    /// A man travelling: a grey suit, bare-headed. No coat skirts, so he can sit down in it (a seated
+    /// man's knees came through a coat that hung straight: Gavin, 24 Dec 2026).
+    /// </summary>
+    public static Outfit Traveller { get; } = new("traveller", "face_guard_b", "hair_brown", null, "uniform_grey", "cloth_grey", "skin", "boot");
+
+    /// <summary>A woman travelling: a green jacket and trousers, her hair in a bob.</summary>
+    public static Outfit TravellerWoman { get; } = new("traveller_woman", "face_woman_a", "hair_dark", null, "dress_green", "cloth_green", "skin", "boot")
+    {
+        Build = BodyBuild.Woman, Hair = "hair_all_dark",
+    };
+
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
-        [Guard, Officer, BareHeaded, Crew, CrewWoman, CoatWoman, CoatMan, EveningDress, Sentry, OfficerCoat, Soldier, Commandant, Clerk];
+        [Guard, Officer, BareHeaded, Crew, CrewWoman, CoatWoman, CoatMan, EveningDress, Sentry, OfficerCoat, Soldier, Commandant, Clerk, Traveller, TravellerWoman];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>
     public static Outfit Find(string name)

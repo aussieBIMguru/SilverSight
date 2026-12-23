@@ -120,6 +120,9 @@ public sealed partial class People
     private static readonly PoseClip Held = Poses.Find("held");
     private static readonly PoseClip Cower = Poses.Find("cower");
 
+    /// <summary>How someone with nothing to fear holds themselves: standing, or sat down if the level sat them.</summary>
+    private static PoseClip RestOf(Person person) => person.Def.Clip == "sit" ? Poses.Find("sit") : Idle;
+
     private readonly Level _level;
     private readonly LevelState _state;
     private readonly Doors _doors;
@@ -171,7 +174,7 @@ public sealed partial class People
             _personOfFigure[i] = people.Count;
             Person person = new(i, def, captor);
             people.Add(person);
-            figures.Play(i, person.State == PersonState.Held ? Held : Idle, 0f);
+            figures.Play(i, person.State == PersonState.Held ? Held : RestOf(person), 0f);
             Hostages += def.Role == FigureRole.Hostage ? 1 : 0;
         }
 
@@ -288,7 +291,7 @@ public sealed partial class People
                     if (person.FrightLeft <= 0f || calmed)
                     {
                         person.State = person.Before;
-                        _figures.Play(person.Figure, Idle, 0.3f);
+                        _figures.Play(person.Figure, person.Before == PersonState.Calm ? RestOf(person) : Idle, 0.3f);
                     }
 
                     break;

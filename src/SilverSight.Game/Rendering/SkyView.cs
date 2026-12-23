@@ -75,7 +75,8 @@ public sealed class SkyView : IDisposable
     /// <param name="eye">Where the camera is.</param>
     /// <param name="look">The picture switches in use.</param>
     /// <param name="outdoorFog">The fog of the open-sky room in view.</param>
-    public void Draw(WorldEffect world, Vector3 eye, WorldLook look, Fog outdoorFog)
+    /// <param name="drift">How far the ground has slid along X, in metres: for a level meant to be moving.</param>
+    public void Draw(WorldEffect world, Vector3 eye, WorldLook look, Fog outdoorFog, float drift = 0f)
     {
         // The dome: no fog, and no depth, so everything else draws over it.
         _device.DepthStencilState = DepthStencilState.None;
@@ -86,7 +87,7 @@ public sealed class SkyView : IDisposable
         _device.DepthStencilState = DepthStencilState.Default;
 
         // The sea slides under the eye in whole texture repeats, so it never seems to move.
-        float snapX = MathF.Floor(eye.X / SeaTextureMetres) * SeaTextureMetres;
+        float snapX = MathF.Floor(eye.X / SeaTextureMetres) * SeaTextureMetres + drift % SeaTextureMetres;
         float snapZ = MathF.Floor(eye.Z / SeaTextureMetres) * SeaTextureMetres;
         world.SetLook(look);
         world.SetFog(outdoorFog);

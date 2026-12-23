@@ -227,6 +227,13 @@ public sealed partial class Level
                 }
 
                 next = portal.Other(roomIndex);
+                if (state is not null && state.RoomGone[next])
+                {
+                    // What is through there has been left behind: the ray goes out into the night.
+                    left = true;
+                    return false;
+                }
+
                 break;
             }
 

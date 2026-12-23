@@ -46,6 +46,7 @@ public static class Bays
         // The platform is its own level, always at night; every other bay is a part of the first rig.
         LevelDef def = bay == PlatformRig.Bay ? PlatformRig.Build(out IReadOnlyList<string> builderProblems)
             : bay == Barracks.Bay ? Barracks.Build(out builderProblems)
+            : bay == Train.Bay ? Train.Build(out builderProblems)
             : HalcyonRig.Build(time, out builderProblems, guards: GuardsFor(bay, maxGuards));
         if (maxGuards >= 0)
         {

@@ -38,6 +38,9 @@ public sealed class MissionStats
     /// <summary>Civilians and hostages the player hurt or killed.</summary>
     public int CiviliansHarmed { get; internal set; }
 
+    /// <summary>Civilians and hostages the player killed. A guard's bullet is not counted here.</summary>
+    public int CiviliansKilled { get; internal set; }
+
     /// <summary>True once a guard has spotted the player for certain.</summary>
     public bool Seen { get; internal set; }
 
