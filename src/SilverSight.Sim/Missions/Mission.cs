@@ -55,7 +55,7 @@ public sealed partial class Mission
     // True from the start, so a mission that begins at its own way out (a boat you come back to) says
     // nothing about it until you have been away and come back.
     private bool _wasAtExit = true;
-    private bool _ruleKill, _ruleTouch, _ruleHarm, _ruleAlarm, _ruleSeen;
+    private bool _ruleKill, _ruleTouch, _ruleHarm, _ruleAlarm, _ruleSeen, _ruleChallenged;
     private readonly int _rank;
 
     /// <summary>Sets up a level's mission for a difficulty.</summary>
@@ -256,7 +256,7 @@ public sealed partial class Mission
             }
         }
 
-        _ruleKill = _ruleTouch = _ruleHarm = _ruleAlarm = _ruleSeen = false;
+        _ruleKill = _ruleTouch = _ruleHarm = _ruleAlarm = _ruleSeen = _ruleChallenged = false;
         Leave(sim);
     }
 
@@ -352,6 +352,7 @@ public sealed partial class Mission
         }
 
         _alarmWasOn = alarm;
+        _ruleChallenged |= sim.Guards.Challenged;
         Stats.HostagesSaved = sim.People.HostagesSafe;
         Stats.HostagesLost = sim.People.HostagesDead;
         if (!Stats.Seen)

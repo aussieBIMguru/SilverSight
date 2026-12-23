@@ -340,6 +340,29 @@ public static class Arsenal
         FlashRadius = 0f,
     };
 
+    /// <summary>
+    /// A miniature camera, held and worked like the kettle: the trigger is its shutter. It photographs a
+    /// ledger or a chart that is in front of it and does nothing to anybody. Not one of
+    /// <see cref="Everything"/>: a mission issues it. Its count is the film left.
+    /// </summary>
+    public static WeaponDefinition Camera { get; } = new()
+    {
+        Id = "camera",
+        Name = "CAMERA",
+        Kind = WeaponKind.Tool,
+        MagazineSize = 24,
+        StartingMagazine = 24,
+        ShotsPerSecond = 1.5f,
+        Damage = 0f,
+        ReloadSeconds = 0f,
+        ReloadClickSeconds = 0f,
+        RaiseSeconds = 0.3f,
+        NoiseMetres = 1.5f,
+        MaxNoiseMetres = 1.5f,
+        KickDegrees = 0f,
+        FlashRadius = 0f,
+    };
+
     /// <summary>The core four, in the order the number keys pick them.</summary>
     public static IReadOnlyList<WeaponDefinition> CoreFour { get; } = [Wren9, HaldenS, KoltVarga74, Longacre];
 
@@ -358,6 +381,6 @@ public static class Arsenal
             }
         }
 
-        return id == Kettle.Id ? Kettle : null;
+        return id == Kettle.Id ? Kettle : id == Camera.Id ? Camera : null;
     }
 }

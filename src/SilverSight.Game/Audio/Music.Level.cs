@@ -85,6 +85,7 @@ public static partial class Music
     public static (string Calm, string Tense) ThemeOf(string levelId) =>
         levelId.StartsWith("barracks", StringComparison.OrdinalIgnoreCase) ? (BarracksCalm, BarracksTense)
         : levelId.StartsWith("train", StringComparison.OrdinalIgnoreCase) ? (TrainCalm, TrainTense)
+        : levelId.StartsWith("embassy", StringComparison.OrdinalIgnoreCase) ? (EmbassyCalm, EmbassyTense)
         : (LevelCalm, LevelTense);
 
     private static short[] RenderLevel(string name, bool tense, int sampleRate)

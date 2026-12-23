@@ -43,6 +43,11 @@ public enum AvoidRule
     /// <summary>You may neither kill nor knock out anybody: leave no trace.</summary>
     Touch,
     /// <summary>
+    /// Nobody may challenge you: no guard's suspicion of you may reach the point where he comes over, and
+    /// none may spot you for what you are. Stricter than <see cref="Seen"/>, which waits for certainty.
+    /// </summary>
+    Challenged,
+    /// <summary>
     /// You may kill no more civilians than the difficulty allows (<see cref="ObjectiveDef.Allowed"/>). Only
     /// your own kills count: what a guard's bullet does is his doing.
     /// </summary>
@@ -132,6 +137,18 @@ public sealed record MissionDef(string Title)
     /// are then the places no passenger may be.
     /// </summary>
     public bool PassengerCover { get; init; }
+
+    /// <summary>What that cover is called on screen: a passenger on a train, a guest at a party.</summary>
+    public string CoverName { get; init; } = "PASSENGER";
+
+    /// <summary>What a uniform found in the level is called on screen once it is on: a soldier's coat, a waiter's jacket.</summary>
+    public string UniformName { get; init; } = "IN UNIFORM";
+
+    /// <summary>
+    /// Ids of the rooms out of bounds once a uniform is on, when they differ from <see cref="Restricted"/>:
+    /// a waiter may go where no guest may, and still not upstairs. Null leaves <see cref="Restricted"/> as it is.
+    /// </summary>
+    public string[]? UniformRestricted { get; init; }
 }
 
 /// <summary>One weapon of a starting loadout.</summary>

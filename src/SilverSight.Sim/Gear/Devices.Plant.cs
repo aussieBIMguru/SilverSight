@@ -84,6 +84,17 @@ public sealed partial class Devices
                 : (string.Empty, 0f, UseAnswer.Nothing);
         }
 
+        // Kept behind something still shut: there is nothing here to work on yet.
+        if (def.Behind is not null && !IsOpened(def.Behind))
+        {
+            return (string.Empty, 0f, UseAnswer.Nothing);
+        }
+
+        if (def.Plant == ItemKind.Camera)
+        {
+            return HasCamera ? ("PHOTOGRAPH", PhotographSeconds, UseAnswer.Possible) : ("NEEDS CAMERA", 0f, UseAnswer.Lacking);
+        }
+
         bool has = def.Plant switch
         {
             ItemKind.Bug => Bugs > 0,
@@ -137,6 +148,72 @@ public sealed partial class Devices
                 status.Timer = CopierSeconds;
                 messages.Add("COPYING");
                 break;
+            case ItemKind.Camera:
+                // The camera stays in the pocket; what was photographed is carried as its pictures.
+                messages.Add("PHOTOGRAPHED");
+                if (def.Holds is not null)
+                {
+                    TakeQuest(def.Holds, def.Position, events, messages);
+                }
+
+                break;
         }
+    }
+
+    /// <summary>Seconds Use must be held to photograph something, page by page. A first guess.</summary>
+    public const float PhotographSeconds = 2.5f;
+
+    /// <summary>How far off something can be photographed with the camera in hand, in metres.</summary>
+    public const float PhotographReach = 2.2f;
+
+    /// <summary>
+    /// The camera's shutter, pressed with the camera in the hand: photographs the nearest thing ahead that
+    /// is there to be photographed. Returns false if there was nothing. Being seen at it gives you away.
+    /// </summary>
+    public bool Photograph(in PlayerSeen player, List<SimEvent> events, List<string> messages)
+    {
+        Vector3 forward = new(-MathF.Sin(player.Yaw), 0f, -MathF.Cos(player.Yaw));
+        int best = -1;
+        float nearest = PhotographReach;
+        for (int i = 0; i < _status.Length; i++)
+        {
+            DeviceDef def = _level.Def.Devices[i];
+            Vector3 to = def.Position - player.Eye;
+            float distance = to.Length();
+            Vector3 flat = new(to.X, 0f, to.Z);
+            if (def.Kind != DeviceKind.PlantSpot || def.Plant != ItemKind.Camera || _status[i].Planted || distance >= nearest
+                || (def.Behind is not null && !IsOpened(def.Behind))
+                || (flat.LengthSquared() > 0.01f && Vector3.Dot(Vector3.Normalize(flat), forward) < UseConeCosine)
+                || !_level.HasLineOfSight(_state, player.Eye, def.Position - Vector3.Normalize(to) * SightStopsShort, player.Room))
+            {
+                continue;
+            }
+
+            nearest = distance;
+            best = i;
+        }
+
+        if (best < 0)
+        {
+            return false;
+        }
+
+        _guards.CaughtInSpotlight();
+        Plant(best, events, messages);
+        return true;
+    }
+
+    /// <summary>Whether the device with an id has been opened: a safe, a reader, a lock.</summary>
+    private bool IsOpened(string id)
+    {
+        for (int i = 0; i < _status.Length; i++)
+        {
+            if (_level.Def.Devices[i].Id == id)
+            {
+                return _status[i].Opened;
+            }
+        }
+
+        return false;
     }
 }

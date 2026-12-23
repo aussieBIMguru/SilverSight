@@ -60,6 +60,27 @@ public sealed partial class Guards
         : player.Crouched ? DisguiseFault.Crouching
         : DisguiseFault.None;
 
+    /// <summary>
+    /// True while some guard who can see the player is suspicious enough to come over, or has spotted them
+    /// outright: the moment a guest would be asked what they are doing there.
+    /// </summary>
+    public bool Challenged
+    {
+        get
+        {
+            for (int i = 0; i < _guards.Length; i++)
+            {
+                GuardState guard = _guards[i];
+                if (!guard.Def.Dummy && guard.Mind is not (GuardMind.Down or GuardMind.Reserve) && (guard.HasSpotted || (guard.SeesPlayer && guard.Notice >= Suspicious)))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
     /// <summary>Names the rooms no ordinary soldier may be in: being seen there in a uniform is odd.</summary>
     public void Restrict(IReadOnlyList<string> rooms)
     {

@@ -96,6 +96,9 @@ public readonly record struct HudState
     /// <summary>True when the disguise is being one of the crowd, not a uniform: the label says so.</summary>
     public bool Passenger { get; init; }
 
+    /// <summary>What the disguise is called: IN UNIFORM, PASSENGER, GUEST, WAITER. The mission says.</summary>
+    public string? CoverLabel { get; init; }
+
     /// <summary>True while the player is sat in a seat.</summary>
     public bool Seated { get; init; }
 
@@ -438,6 +441,7 @@ public sealed class HudDirector
             Disguised = sim.Guards.Disguised && !sim.PlayerDead,
             Passenger = !gear.HasUniform && sim.Level.Def.Mission?.PassengerCover == true,
             Seated = sim.PlayerSeated,
+            CoverLabel = gear.HasUniform ? sim.Level.Def.Mission?.UniformName ?? "IN UNIFORM" : sim.Level.Def.Mission?.CoverName ?? "IN UNIFORM",
             Doubt = sim.Guards.Doubt,
             Fault = sim.Guards.Fault,
             Seconds = (float)sim.Seconds,

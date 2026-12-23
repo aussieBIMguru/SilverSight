@@ -34,6 +34,9 @@ public static class RoomMeshBuilder
     /// <summary>Texture name used for lamp fittings.</summary>
     public const string LampTexture = "lamp_glow";
 
+    /// <summary>The end of the name of a texture that scenery shows at its own brightness: a lit window from outside.</summary>
+    public const string GlowSuffix = "_glow";
+
     /// <summary>How far a ladder stands off its wall, so the two don't fight for the same pixels.</summary>
     public const float LadderOffset = 0.04f;
 

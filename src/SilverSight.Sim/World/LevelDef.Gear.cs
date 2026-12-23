@@ -49,6 +49,8 @@ public enum ItemKind
     Weapon,
     /// <summary>The Travelling Kettle: the Gadget button empties it into the carriage as steam. It fills at any tap.</summary>
     Kettle,
+    /// <summary>A miniature camera: photographs whatever a marked spot holds, a ledger or a chart, and leaves it where it was.</summary>
+    Camera,
 }
 
 /// <summary>What a line of a terminal's menu does.</summary>
@@ -230,6 +232,12 @@ public sealed record DeviceDef
     /// box still has power, the safe raises the alarm; find the box and cut it first, and it opens quietly.
     /// </summary>
     public string? AlarmWire { get; init; }
+
+    /// <summary>
+    /// For a plant spot: the id of a safe or lock that must be open before the spot can be got at, or null.
+    /// A ledger kept in a safe is photographed once the safe is open, and is left there.
+    /// </summary>
+    public string? Behind { get; init; }
 
     /// <summary>For a plant spot: which gadget goes on it.</summary>
     public ItemKind Plant { get; init; } = ItemKind.Bug;
