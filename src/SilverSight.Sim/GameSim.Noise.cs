@@ -50,7 +50,8 @@ public sealed partial class GameSim
             Vector3 at = Player.Position + Vector3.UnitY * FootNoiseHeight;
             // In a cover that still holds, with nothing odd about what you are doing, your feet are a
             // colleague's or a guest's among many: nobody turns to look. (A party where every step of
-            // yours drew the room's security was no cover at all: EMBASSY, on Covert.)
+            // yours drew the room's security was no cover at all: EMBASSY, on Covert. And on TRAIN the
+            // player's ordinary pace is a run, and soldiers left their seats for every passenger who went by.)
             bool unremarkable = Guards.Disguised && Guards.Fault is DisguiseFault.None or DisguiseFault.TooClose;
             if (!unremarkable)
             {

@@ -66,6 +66,11 @@ public sealed partial class GameSim
         if (Devices.Uncouplings != _uncouplings)
         {
             _uncouplings = Devices.Uncouplings;
+
+            // What was let go is there to be seen from this moment, even on a train that has stopped
+            // and will not leave it behind; and a coupling dropping is not quiet.
+            State.LeftBehindMetres = MathF.Max(State.LeftBehindMetres, 0.01f);
+            Guards.OnNoise(Player.Position, Player.Room, ClankNoiseMetres, gunshot: false, seconds: 0.6f);
             for (int i = 0; i < Figures.States.Count; i++)
             {
                 FigureState figure = Figures.States[i];
@@ -81,10 +86,17 @@ public sealed partial class GameSim
             return;
         }
 
-        // The brake brings it down evenly to a stop.
+        // The brake brings it down evenly to a stop, and everyone near hears it go on.
         if (Devices.BrakePulled)
         {
+            if (!_brakeHeard)
+            {
+                _brakeHeard = true;
+                Guards.OnNoise(Player.Position, Player.Room, ClankNoiseMetres, gunshot: false, seconds: 0.6f);
+            }
+
             State.Speed = MathF.Max(0f, State.Speed - stepSeconds / BrakeSeconds);
+            StepBrakeDoor();
         }
 
         _landBefore = State.LandTravelled;
@@ -98,6 +110,44 @@ public sealed partial class GameSim
         }
 
         StepBars(passing);
+    }
+
+    /// <summary>How far a coupling dropping or a brake going on is heard, in metres.</summary>
+    public const float ClankNoiseMetres = 18f;
+
+    private bool _brakeHeard, _brakeDoorOpen, _brakeToldLeft;
+
+    /// <summary>
+    /// The door the brake lets you out by opens only when the train has stopped and nothing is left to
+    /// do aboard: stepping down into the snow with the rear still coupled on left no way back and no
+    /// way to finish (first review, 24 Dec 2026). Until then it says what is left.
+    /// </summary>
+    private void StepBrakeDoor()
+    {
+        int door = Devices.BrakeDoor;
+        if (door < 0 || _brakeDoorOpen)
+        {
+            return;
+        }
+
+        int left = Mission.RemainingBeforeLeaving;
+        if (left > 0)
+        {
+            if (!_brakeToldLeft && State.Speed <= 0f)
+            {
+                _brakeToldLeft = true;
+                Messages.Add(Mission.CanBeCompleted ? $"THE DOOR STAYS SHUT: {left} STILL TO DO" : "THE MISSION HAS FAILED");
+            }
+
+            return;
+        }
+
+        if (State.Speed <= 0f)
+        {
+            _brakeDoorOpen = true;
+            State.DoorLocked[door] = false;
+            Messages.Add("STOPPED: THE SIDE DOOR IS UNLOCKED");
+        }
     }
 
     /// <summary>Empties the kettle where the player stands, if there is one and anything in it.</summary>

@@ -143,6 +143,7 @@ public sealed partial class Guards
         _now = seconds;
         SampleLightOnPlayer(player, seconds);
         NoteFault(player);
+        GiveWayToThoseHeTrusts();
         StepWaves(stepSeconds, events);
         _steps++;
         for (int i = 0; i < _guards.Length; i++)

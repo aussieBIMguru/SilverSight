@@ -500,14 +500,12 @@ public sealed partial class Devices
                 break;
 
             case DeviceKind.Brake:
+                // The door it names is not unlocked here: the sim opens it once there is nothing left
+                // to do aboard, so nobody steps off into the snow with the job half done and no way back.
                 status.Opened = true;
                 BrakePulled = true;
-                if (status.Door >= 0)
-                {
-                    _state.DoorLocked[status.Door] = false;
-                }
-
-                messages.Add("BRAKE ON: GET OFF WHEN IT STOPS");
+                BrakeDoor = status.Door;
+                messages.Add("BRAKE ON");
                 break;
         }
     }
@@ -518,6 +516,9 @@ public sealed partial class Devices
     /// <summary>True once an emergency brake has been pulled: the sim slows the level to a stop.</summary>
     public bool BrakePulled { get; private set; }
 
+    /// <summary>The door the brake that was pulled lets out by, or −1.</summary>
+    public int BrakeDoor { get; private set; } = -1;
+
     /// <summary>Seconds of holding Use to work a coupling release, and to fill the kettle at a tap. First guesses.</summary>
     public const float CouplingSeconds = 2f;
 
@@ -526,6 +527,9 @@ public sealed partial class Devices
 
     /// <summary>How many times a coupling has been released: the sim watches it to clear the rooms that went.</summary>
     public int Uncouplings { get; private set; }
+
+    /// <summary>Counts an uncoupling done some other way than at the lever: for tests that mark the rooms gone themselves.</summary>
+    internal void NoteUncoupled() => Uncouplings++;
 
     /// <summary>Whether the Travelling Kettle is carried, and whether it has water in it.</summary>
     public bool HasKettle { get; private set; }

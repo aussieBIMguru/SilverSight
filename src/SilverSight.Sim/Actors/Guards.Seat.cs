@@ -91,8 +91,12 @@ public sealed partial class Guards
     }
 
     /// <summary>Whether a seated man has no reason yet to get up.</summary>
+    /// <remarks>
+    /// Seeing the player gets him up only when they are plainly not one of his own or a passenger. Under
+    /// a cover that holds, a man going down the aisle is nothing to stand for: it is doubt that gets him up.
+    /// </remarks>
     private bool StaysSeated(GuardState guard) =>
-        guard.Mind == GuardMind.Post && guard.Notice < Suspicious && !guard.Alert && !guard.SeesPlayer && !AlarmOn;
+        guard.Mind == GuardMind.Post && guard.Notice < Suspicious && !guard.Alert && !(guard.SeesPlayer && !Disguised) && !AlarmOn;
 
     /// <summary>Gets a seated man to his feet in front of his seat. Does nothing to anyone else.</summary>
     private void StandUp(int index)
@@ -118,10 +122,67 @@ public sealed partial class Guards
     {
         guard.Seated = false;
         FigureState body = _figures.States[guard.Figure];
-        Vector3 there = body.Position + new Vector3(-MathF.Sin(body.Yaw), 0f, -MathF.Cos(body.Yaw)) * OffSeatMetres;
-        if (body.Room >= 0 && _level.Rooms[body.Room].ContainsPlan(new Vector2(there.X, there.Z)))
+        if (body.Room < 0)
         {
-            body.Position = there;
+            return;
+        }
+
+        // Forward if there is floor there; with a table in front, out to one side or the other, as far
+        // as it takes to be clear of the seat he was on.
+        Vector3 forward = new(-MathF.Sin(body.Yaw), 0f, -MathF.Cos(body.Yaw)), side = new(forward.Z, 0f, -forward.X);
+        ReadOnlySpan<Vector3> ways = [forward, side * 1.5f, -side * 1.5f, side * 2.2f, -side * 2.2f, forward * 1.5f, side, -side];
+        foreach (Vector3 way in ways)
+        {
+            Vector3 there = body.Position + way * OffSeatMetres;
+            if (FloorIsClear(there, body.Room))
+            {
+                body.Position = there;
+                return;
+            }
+        }
+    }
+
+    /// <summary>Whether a spot is inside a room, a body's width clear of its walls, and not inside anything standing on its floor.</summary>
+    private bool FloorIsClear(Vector3 at, int room)
+    {
+        const float Body = 0.3f;
+        foreach ((float dx, float dz) in ((float, float)[])[(0f, 0f), (Body, 0f), (-Body, 0f), (0f, Body), (0f, -Body)])
+        {
+            if (!_level.Rooms[room].ContainsPlan(new Vector2(at.X + dx, at.Z + dz)))
+            {
+                return false;
+            }
+        }
+
+        foreach (PropDef prop in _level.Def.Props)
+        {
+            // What is only looked at, or is going by outside, is in nobody's way.
+            if (prop.Scenery || prop.Passing)
+            {
+                continue;
+            }
+
+            if (prop.Min.Y < at.Y + 0.3f && prop.Max.Y > at.Y && at.X > prop.Min.X - Body && at.X < prop.Max.X + Body && at.Z > prop.Min.Z - Body && at.Z < prop.Max.Z + Body)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// A man who takes the player for one of his own, or for a passenger, does not stand in their way:
+    /// the player can brush past him in a corridor. The moment he suspects them he is solid again.
+    /// </summary>
+    private void GiveWayToThoseHeTrusts()
+    {
+        for (int i = 0; i < _guards.Length; i++)
+        {
+            GuardState guard = _guards[i];
+            FigureState body = _figures.States[guard.Figure];
+            body.GivesWay = Disguised && Fault is DisguiseFault.None or DisguiseFault.TooClose && !body.IsDown && !guard.HasSpotted && !guard.Alert
+                && guard.Notice < Suspicious && guard.Mind is GuardMind.Post or GuardMind.Patrol or GuardMind.Chat;
         }
     }
 }

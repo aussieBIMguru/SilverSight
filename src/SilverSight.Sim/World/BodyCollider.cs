@@ -64,9 +64,16 @@ public sealed class BodyCollider
         {
             Room current = level.Rooms[_rooms[visited]];
             float standing = _standing[visited];
+
+            // A room under the open sky has walls only as high as it says (its ceiling height is their
+            // top). Someone a storey above it, on a roof beside a gangway they could drop into, is over
+            // those walls and not behind them: counted as solid, the gangway's end wall stopped a man on
+            // the roof 0.2 m short of the plank across it, for good (TRAIN's roof guards, first review).
+            bool over = visited > 0 && current.Def.OpenSky && standing >= current.Def.CeilingY - Skin
+                && standing - current.FloorAt(plan) >= shape.Height;
             foreach (RoomEdge edge in current.Edges)
             {
-                if (DistanceToSegment(plan, edge.A, edge.B) > reach)
+                if (over || DistanceToSegment(plan, edge.A, edge.B) > reach)
                 {
                     continue;
                 }

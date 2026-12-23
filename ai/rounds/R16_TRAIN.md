@@ -119,4 +119,42 @@ Mission 2 as a real level: a sleeper train at night, carrying the dossier west, 
 | 10 | "a smoked out carriage lets you walk through and past even standing guards unseen?" | Yes: nobody sees into, out of or through steam, at any distance. Left as it is; a "not within arm's reach" rule would make it useless in a 1.2 m aisle |
 
 Not seen after this batch: the kettle in the hand, a gantry going over, a guard ducking, the brake stopping the land, the rear falling away, a seated cower, a soldier standing up, the view from a seat, the HUD's PASSENGER line. All are tested in the sim; none has been watched. Balance is a guess: 21 soldiers aboard now, against an easier way through.
+## First hostile review (24 Dec 2026)
+
+A fresh session that had not built the level took 88 stills and ran bots against it. Its findings, and what was done. "Broken" items each have a test that fails without the fix.
+
+| # | Finding | What was done |
+|---|---|---|
+| 1 | **Stranded on the snow.** Brake first, step out, and the cab is 1.2 m above you with no way back and the rear still coupled | The brake still stops the train, but the side door stays locked until nothing else is left to do aboard, and says how much is ("THE DOOR STAYS SHUT: 1 STILL TO DO"). Three steps go down from the door to the snow, and a body can walk back up them. The "NOT YET" count at an exit no longer counts the exit itself |
+| 2 | **Roof guards never left their first roof** | The cause was in the collider, not the level: the walls of a gangway a storey below (reached through the ladder hatch) were counted as walls at roof height, and stopped a man 0.2 m short of the plank. A room under open sky now has walls only as high as it says, for anyone a body's height above its floor. All four walk their whole beats |
+| 3 | **A soldier in a 1.1 m corridor was a wall, and killed you** | Sleeper corridors are 1.4 m (the berths gave 0.3 m: `CorridorZ` −0.5, `BerthZ` −0.2; the panel grid runs along the train and is untouched). Men in a corridor keep to the window side. A guard who takes you for a passenger, or for one of his own in a uniform, gives way: you brush past him |
+| 4 | **Running as a passenger got you investigated** | Under a cover that holds, in a room where you may be, your footsteps are nobody's business. Done in the cover rule, so BARRACKS' uniform and any guest cover get it too. A seated soldier no longer stands just because he can see a passenger; doubt gets him up |
+| 5, 8, 9, 10 | **The cab was a doll's house from the snow; every carriage showed its inside from the north; the train floated; no windows from outside; the locomotive was a box** | Every carriage has a painted skin down both sides with its windows left open in it, the van a rear, the cab its own outside and a roof. Underframes, two bogies and eight wheels a carriage, rails and a bed of ballast. The locomotive has a smokebox, chimney, dome, running plates, six driving wheels with rods, a buffer beam and a headlamp. From the footboard every window is now a real window, both ways: a man out there can be seen from the seats |
+| 6 | **Uncoupling after braking made the rear vanish** | What is left behind is drawn from the moment it is let go, at any distance including none |
+| 7 | **The dining car's seated soldier stood up into a table** | A seated man gets up onto the nearest clear floor (forward, or out to the aisle), and his post is in the aisle beside his bay |
+| 11 | Snow banks read as dark tarpaulins | Removed |
+| 12 | Passengers and crew in orange overalls and hard hats | Travelling clothes for every passenger; dark coats on the footplate |
+| 13 | Wrong textures: a console for a galley, packing crates for tables and bar, ship's doors on berths and the van's desk, rust for coal, concrete vans | Joinery for tables, bar, galley and desk; panelled berth doors; a coal texture; boarded vans; a carriage livery outside; a pigeonhole rack that is one |
+| 14 | Sleepers nearly black | Berth ambient doubled and a warmer, wider lamp in each |
+| 15 | Gangways read as concrete alleys | Dark plate all round and a hood over the half with the doors |
+| 16 | Roofs bare | Five vents a roof, low and solid, off the guards' line, and a clerestory strip |
+| 17 | The telegram did nothing | Secret's "find who sold your route" now needs both the officers' list and the telegram. The telegram is behind the release: drop the rear first and that objective fails, which the dossier now says |
+| 18 | The list lay on the floor; pickups said "ITEM" | The list is on the officers' table; a paper is named when taken ("TAKEN: LIST") |
+| 21 | Nobody reacted to the uncoupling or the brake | Both make a noise that carries 18 m |
+| 26, 27 | The steward's key lay in the aisle; the fireman stood in the doorway | The key is at the end of his counter (not on him: taking it would mean striking a man who has done nothing); the fireman is at the firebox |
+| Sparse | "No carriage has curtains, luggage racks or table lamps" | Cloths and lamps on the dining tables, a hatch and an urn at the galley; bottles, stools and flap tables in the saloon; upper bunks, pillows, blankets, a ladder, a case and a hook in every berth; luggage racks with cases in the day coaches and kit bags in the troop coach; a sorting table, pigeonholes and more sacks in the mail van; a second tier of cases and a shelf in the baggage car; a cage and more parcels in the guard's van; a firebox glow, gauges and pipes in the cab; a heap on the tender; a tarpaulin on the flat wagon. Passengers: 36 where there were 15 |
+| Text | "Has been stopped" while moving; the cover sold as safe everywhere | "It was stopped at the last halt". Hask's note says where the cover ends, and that the mail van is locked and where the key is |
+
+**Left as they are, on purpose or for want of a cheap right answer:**
+
+- **19.** "DONE: KEEP THE DOSSIER" in the first second: you wake with it under your pillow.
+- **20.** Starting with the pistol drawn was already fixed in the main tree: a mission with a passenger cover starts with hands empty.
+- **22.** A man crouching on the roof is safe from the gantries and unheard below. That is the price of the roof, paid in speed. Whether it is enough is for play.
+- **23.** The footboard is no longer unseen (the windows are real), but nobody patrols it.
+- **24.** Berth to release is short at a run. Fetching the telegram first makes Secret and Covert longer; Agent is as short as it was.
+- **25.** Passing the dining officers: they give way under the cover; without it they are in your way, as they should be.
+- **No curtains,** no barman (the bar is against the wall), no window glass that breaks, and the outside is unlit: at night the skin, the wheels and the locomotive are shapes.
+- **The engine has no light of its own** beyond a lamp-coloured box.
+
+**Tests the review said claimed too much:** the brake test now ends the mission; roof guards are tested to both ends of their beats; the seated-soldier test covers all seven; the corridor and the run past a seated man are walked by a bot with the men live. Still thin: no test climbs a ladder, and none plays the mission from berth to snow in one run.
 ## Result
