@@ -5328,7 +5328,10 @@
         "YawDegrees": -90,
         "Clip": "walk",
         "Outfit": "guard",
-        "Guard": null
+        "Guard": null,
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "light.guard.bright",
@@ -5337,7 +5340,10 @@
         "YawDegrees": 150,
         "Clip": "idle",
         "Outfit": "guard_bare",
-        "Guard": null
+        "Guard": null,
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "light.officer.bright",
@@ -5346,7 +5352,10 @@
         "YawDegrees": -120,
         "Clip": "surrender",
         "Outfit": "officer",
-        "Guard": null
+        "Guard": null,
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "light.guard.dark",
@@ -5355,7 +5364,10 @@
         "YawDegrees": -20,
         "Clip": "aim",
         "Outfit": "guard",
-        "Guard": null
+        "Guard": null,
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "light.guard.red",
@@ -5364,7 +5376,10 @@
         "YawDegrees": 20,
         "Clip": "kneel",
         "Outfit": "guard",
-        "Guard": null
+        "Guard": null,
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "deck.crew.woman",
@@ -5373,7 +5388,10 @@
         "YawDegrees": -110,
         "Clip": "idle",
         "Outfit": "crew_woman",
-        "Guard": null
+        "Guard": null,
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "deck.dress",
@@ -5382,7 +5400,10 @@
         "YawDegrees": -110,
         "Clip": "idle",
         "Outfit": "evening_dress",
-        "Guard": null
+        "Guard": null,
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "deck.coat.woman",
@@ -5391,7 +5412,10 @@
         "YawDegrees": -110,
         "Clip": "idle",
         "Outfit": "coat_woman",
-        "Guard": null
+        "Guard": null,
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "deck.crew",
@@ -5400,7 +5424,10 @@
         "YawDegrees": -110,
         "Clip": "idle",
         "Outfit": "crew",
-        "Guard": null
+        "Guard": null,
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "deck.officer",
@@ -5409,7 +5436,10 @@
         "YawDegrees": -110,
         "Clip": "idle",
         "Outfit": "officer",
-        "Guard": null
+        "Guard": null,
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "range.guard.3",
@@ -5418,7 +5448,10 @@
         "YawDegrees": -90,
         "Clip": "idle",
         "Outfit": "guard",
-        "Guard": null
+        "Guard": null,
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "range.guard.8",
@@ -5427,7 +5460,10 @@
         "YawDegrees": -90,
         "Clip": "aim",
         "Outfit": "officer",
-        "Guard": null
+        "Guard": null,
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "range.guard.15",
@@ -5436,7 +5472,10 @@
         "YawDegrees": -90,
         "Clip": "idle",
         "Outfit": "guard",
-        "Guard": null
+        "Guard": null,
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "range.guard.30",
@@ -5445,7 +5484,10 @@
         "YawDegrees": -90,
         "Clip": "kneel",
         "Outfit": "officer",
-        "Guard": null
+        "Guard": null,
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "dummy.soldier.1",
@@ -5461,7 +5503,10 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "dummy.officer.1",
@@ -5477,7 +5522,10 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "dummy.soldier.2",
@@ -5493,7 +5541,10 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "dummy.soldier.3",
@@ -5509,7 +5560,10 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "dummy.officer.2",
@@ -5525,7 +5579,10 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "dummy.soldier.wall",
@@ -5541,7 +5598,10 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "dummy.pacer",
@@ -5560,7 +5620,10 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "reserve.1",
@@ -5576,7 +5639,10 @@
           "ChatsWith": null,
           "Wave": 1,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "reserve.2",
@@ -5592,7 +5658,10 @@
           "ChatsWith": null,
           "Wave": 1,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "reserve.3",
@@ -5608,7 +5677,10 @@
           "ChatsWith": null,
           "Wave": 1,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "reserve.4",
@@ -5624,7 +5696,10 @@
           "ChatsWith": null,
           "Wave": 2,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "reserve.5",
@@ -5640,7 +5715,10 @@
           "ChatsWith": null,
           "Wave": 2,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "reserve.6",
@@ -5656,7 +5734,10 @@
           "ChatsWith": null,
           "Wave": 2,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "guard.corridor",
@@ -5675,7 +5756,10 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "guard.control",
@@ -5693,7 +5777,10 @@
           "ChatsWith": "guard.wanderer",
           "Wave": 0,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "guard.wanderer",
@@ -5712,7 +5799,10 @@
           "ChatsWith": "guard.control",
           "Wave": 0,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "guard.mess",
@@ -5730,7 +5820,10 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "guard.stairs",
@@ -5749,7 +5842,10 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "guard.hall",
@@ -5769,7 +5865,10 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "guard.deck.one",
@@ -5790,7 +5889,10 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "guard.deck.two",
@@ -5811,7 +5913,10 @@
           "ChatsWith": "guard.deck.one",
           "Wave": 0,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "guard.rail",
@@ -5829,7 +5934,10 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "guard.cargo",
@@ -5848,7 +5956,10 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "guard.officer",
@@ -5867,7 +5978,10 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "wing.guard.office",
@@ -5886,7 +6000,10 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "Blue"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       },
       {
         "Id": "wing.guard.vault",
@@ -5904,7 +6021,10 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "Amber"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       }
     ],
     "Buttons": [
@@ -6458,6 +6578,7 @@
         "Phase": 0.5,
         "WarnSeconds": 0.6
       }
-    ]
+    ],
+    "Mission": null
   }
 }

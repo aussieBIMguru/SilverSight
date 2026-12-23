@@ -133,6 +133,12 @@ public enum SimEventKind
     /// shot, whatever it hit, so the view never has to guess which strike belongs to which shot.
     /// </summary>
     Tracer,
+    /// <summary>An objective was done. Subject is its place in the mission's list.</summary>
+    ObjectiveDone,
+    /// <summary>An objective can no longer be done. Subject is its place in the mission's list.</summary>
+    ObjectiveFailed,
+    /// <summary>Every objective is done and the way out reached.</summary>
+    MissionComplete,
 }
 
 /// <summary>One event.</summary>

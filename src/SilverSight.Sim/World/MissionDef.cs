@@ -1,0 +1,101 @@
+namespace SilverSight.Sim.World;
+
+/// <summary>What an objective asks for (BRIEF §10). The sim works out done and failed from its own state.</summary>
+public enum ObjectiveKind
+{
+    /// <summary>Done when the player stands in any of the target rooms.</summary>
+    Reach,
+    /// <summary>Done when every target is carried: an item's id, or the name of a thing a safe, terminal or copier gives.</summary>
+    Collect,
+    /// <summary>Done when every target device has had its job done: a gadget planted on a spot, a terminal's power switched. Fails if one is destroyed first.</summary>
+    Use,
+    /// <summary>Done when every target safe, reader or lock has been opened. Fails if one is destroyed first.</summary>
+    Open,
+    /// <summary>Done when every target is out of action by any means: a camera, a spotlight, a lamp, a laser, an alarm button.</summary>
+    Disable,
+    /// <summary>Done when every target is destroyed: a device, or a prop such as a fuel drum.</summary>
+    Destroy,
+    /// <summary>Done when enough hostages are safe. Fails when too many are dead for that.</summary>
+    Rescue,
+    /// <summary>Kept for as long as every target figure is alive; settled when the mission ends. Fails if one dies.</summary>
+    Protect,
+    /// <summary>A rule kept for as long as it isn't broken (see <see cref="AvoidRule"/>); settled when it lifts or the mission ends.</summary>
+    Avoid,
+    /// <summary>Done when every target figure is dead.</summary>
+    Eliminate,
+    /// <summary>Done when every target figure has his hands up or is knocked out. Fails if one is killed.</summary>
+    Capture,
+    /// <summary>Done when the player stands in an exit room with everything else done. It ends the mission.</summary>
+    Escape,
+}
+
+/// <summary>What an <see cref="ObjectiveKind.Avoid"/> objective forbids.</summary>
+public enum AvoidRule
+{
+    /// <summary>The alarm must never ring.</summary>
+    Alarm,
+    /// <summary>No guard may spot you for certain, and no camera or spotlight may catch you.</summary>
+    Seen,
+    /// <summary>You may kill nobody. Knocking out is never killing.</summary>
+    Kill,
+    /// <summary>You may not hurt a civilian or a hostage.</summary>
+    HarmCivilian,
+    /// <summary>You may neither kill nor knock out anybody: leave no trace.</summary>
+    Touch,
+}
+
+/// <summary>One objective, as data.</summary>
+/// <param name="Id">Stable name; other objectives refer to it.</param>
+/// <param name="Kind">What it asks for.</param>
+/// <param name="Text">What the player is told, as an order: "Crack the safe".</param>
+public sealed record ObjectiveDef(string Id, ObjectiveKind Kind, string Text)
+{
+    /// <summary>What it is about, by id: rooms, items, devices, lamps, lights, lasers, buttons, props or figures, as the kind needs.</summary>
+    public string[] Targets { get; init; } = [];
+
+    /// <summary>The easiest difficulty it applies on, by name (BRIEF §10): "agent" for all three, "secret", or "covert".</summary>
+    public string From { get; init; } = "agent";
+
+    /// <summary>The id of an objective that must be done before this one is given, or null. Until then it isn't shown.</summary>
+    public string? After { get; init; }
+
+    /// <summary>
+    /// For a rule: the id of an objective that lifts it when done, or null to last the whole mission. "No
+    /// alarm before the safe"; "kill nobody until you are cleared to".
+    /// </summary>
+    public string? Until { get; init; }
+
+    /// <summary>For <see cref="ObjectiveKind.Avoid"/>: what is forbidden.</summary>
+    public AvoidRule Rule { get; init; }
+
+    /// <summary>For <see cref="ObjectiveKind.Rescue"/>: how many must be safe; 0 means every one.</summary>
+    public int Count { get; init; }
+
+    /// <summary>A line from your handler when this is done, or when this rule lifts; null for none.</summary>
+    public string? Radio { get; init; }
+}
+
+/// <summary>A level's mission: what to do there, and where it ends.</summary>
+/// <param name="Title">The mission's name.</param>
+public sealed record MissionDef(string Title)
+{
+    /// <summary>The briefing, a line at a time.</summary>
+    public string[] Briefing { get; init; } = [];
+
+    /// <summary>The objectives, in the order they are listed. Any order unless one waits for another.</summary>
+    public ObjectiveDef[] Objectives { get; init; } = [];
+
+    /// <summary>The time to beat, in seconds; 0 for none.</summary>
+    public float TargetSeconds { get; init; }
+}
+
+/// <summary>What part a figure plays, beyond standing there (BRIEF §9).</summary>
+public enum FigureRole
+{
+    /// <summary>A posed figure, or a guard if it has a <see cref="GuardDef"/>.</summary>
+    None,
+    /// <summary>Staff or a bystander: never fights, and is frightened by guns.</summary>
+    Civilian,
+    /// <summary>Held somewhere until freed; then follows, or runs for the exit.</summary>
+    Hostage,
+}

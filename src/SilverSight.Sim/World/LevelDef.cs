@@ -429,7 +429,17 @@ public sealed record GuardDef(
 /// <param name="Outfit">Name of what it wears, such as <c>guard</c>.</param>
 /// <param name="Guard">What kind of guard it is, or null for a posed figure.</param>
 public sealed record FigureDef(
-    string Id, string Room, Vector3 Position, float YawDegrees, string Clip, string Outfit, GuardDef? Guard = null);
+    string Id, string Room, Vector3 Position, float YawDegrees, string Clip, string Outfit, GuardDef? Guard = null)
+{
+    /// <summary>The part it plays if it isn't a guard: a civilian, or a hostage.</summary>
+    public FigureRole Role { get; init; }
+
+    /// <summary>For a hostage: the id of the guard holding them, who turns on them if alerted; null if nobody is.</summary>
+    public string? Captor { get; init; }
+
+    /// <summary>For a hostage: true to follow the player once freed; false to run for the exit alone.</summary>
+    public bool Follows { get; init; } = true;
+}
 
 /// <summary>What a wall button does when used. Stand-ins for the test bays until devices arrive (M5).</summary>
 public enum ButtonAction
@@ -561,4 +571,7 @@ public sealed record LevelDef
 
     /// <summary>Laser beams.</summary>
     public IReadOnlyList<LaserDef> Lasers { get; init; } = [];
+
+    /// <summary>What there is to do here, or null for a level that is only a place.</summary>
+    public MissionDef? Mission { get; init; }
 }

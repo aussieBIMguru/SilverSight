@@ -1,6 +1,7 @@
 using System.Numerics;
 using SilverSight.Sim.Actors;
 using SilverSight.Sim.Bodies;
+using SilverSight.Sim.Missions;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Gear;
 using SilverSight.Sim.Input;
@@ -57,6 +58,7 @@ public sealed partial class GameSim
         // Guards draw from their own stream, so a change to how they think never shifts where shots land.
         Guards = new Guards(level, State, Doors, Figures, new SimRandom(seed * 7919u + 17u), guardTuning);
         Devices = new Devices(level, State, Doors, Guards);
+        Mission = new Mission(level, Difficulty);
         _footprints = new BodyFootprint[1 + level.Figures.Count];
     }
 
@@ -89,6 +91,9 @@ public sealed partial class GameSim
 
     /// <summary>What can be picked up, used, jammed, switched or broken, and what the player carries of it.</summary>
     public Devices Devices { get; }
+
+    /// <summary>The level's objectives, and the count of what the player has done. There is always one, even with nothing to do.</summary>
+    public Mission Mission { get; }
 
     /// <summary>True while the player holds the button that shows what they carry.</summary>
     public bool ShowInventory { get; private set; }
@@ -273,6 +278,9 @@ public sealed partial class GameSim
         }
 
         Doors.Step(stepSeconds, _footprints.AsSpan(0, bodies), Events);
+
+        // Last, so it judges the step as it ended: what was done, who went down, what is left.
+        Mission.Step(this, stepSeconds);
     }
 
     /// <summary>

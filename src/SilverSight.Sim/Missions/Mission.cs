@@ -1,0 +1,375 @@
+using SilverSight.Sim.Actors;
+using SilverSight.Sim.Bodies;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Gear;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim.Missions;
+
+/// <summary>Where one objective stands.</summary>
+public enum ObjectiveState
+{
+    /// <summary>Not given yet: it waits for another to be done, and isn't shown.</summary>
+    Waiting,
+    /// <summary>To do; or, for a rule or someone to protect, kept so far.</summary>
+    Open,
+    /// <summary>Done, or kept to the end.</summary>
+    Done,
+    /// <summary>Can no longer be done. The mission goes on, but can't be completed (BRIEF §10).</summary>
+    Failed,
+}
+
+/// <summary>How the mission stands as a whole.</summary>
+public enum MissionOutcome
+{
+    /// <summary>Still being played.</summary>
+    Playing,
+    /// <summary>Every objective done and the exit reached.</summary>
+    Complete,
+    /// <summary>The player is dead.</summary>
+    Dead,
+}
+
+/// <summary>
+/// A level's objectives as the sim plays them (BRIEF §10): each is a condition over the sim's own state,
+/// looked at once a step. Nothing is scripted and nothing here changes the world; it only watches, counts,
+/// and says what it saw. A level with no mission still has one of these, with no objectives, so the
+/// counting is always there.
+/// </summary>
+public sealed partial class Mission
+{
+    private readonly ObjectiveDef[] _objectives;
+    private readonly ObjectiveState[] _states;
+    private readonly Target[][] _targets;
+    private readonly int[] _after;
+    private readonly int[] _until;
+    private readonly List<string> _problems = [];
+
+    // What each figure was a step ago, to see who went down this step, and at whose hand.
+    private readonly float[] _health;
+    private readonly bool[] _knockedOut;
+    private readonly long[] _guardHitTick;
+    private readonly bool[] _counts;
+    private readonly bool[] _innocent;
+    private bool _alarmWasOn;
+    private bool _wasAtExit;
+    private bool _ruleKill, _ruleTouch, _ruleHarm, _ruleAlarm, _ruleSeen;
+
+    /// <summary>Sets up a level's mission for a difficulty.</summary>
+    /// <param name="level">The level.</param>
+    /// <param name="difficulty">The difficulty: objectives for harder ones are left out.</param>
+    public Mission(Level level, Difficulty difficulty)
+    {
+        Def = level.Def.Mission;
+        int rank = RankOf(difficulty.Name);
+        _objectives = [.. (Def?.Objectives ?? []).Where(objective => RankOf(objective.From) <= rank)];
+        _states = new ObjectiveState[_objectives.Length];
+        _targets = new Target[_objectives.Length][];
+        _after = new int[_objectives.Length];
+        _until = new int[_objectives.Length];
+        _latched = new ulong[_objectives.Length];
+        for (int i = 0; i < _objectives.Length; i++)
+        {
+            ObjectiveDef objective = _objectives[i];
+            _after[i] = IndexOf(objective.After);
+            _until[i] = IndexOf(objective.Until);
+            if (objective.After is not null && _after[i] < 0 && !(Def?.Objectives ?? []).Any(other => other.Id == objective.After))
+            {
+                _problems.Add($"Objective '{objective.Id}' waits for '{objective.After}', which isn't an objective.");
+            }
+
+            _states[i] = _after[i] >= 0 ? ObjectiveState.Waiting : ObjectiveState.Open;
+            _targets[i] = Resolve(level, objective, _problems);
+        }
+
+        int figures = level.Figures.Count;
+        _health = new float[figures];
+        _knockedOut = new bool[figures];
+        _guardHitTick = new long[figures];
+        _counts = new bool[figures];
+        _innocent = new bool[figures];
+        for (int i = 0; i < figures; i++)
+        {
+            FigureDef figure = level.Figures[i].Def;
+            _health[i] = Figures.FullHealth;
+            _guardHitTick[i] = -1;
+            _innocent[i] = figure.Role != FigureRole.None;
+
+            // Practice targets and the drill hall's dummies are not people: shooting them is what they are for.
+            _counts[i] = _innocent[i] || figure.Guard is { Dummy: false };
+        }
+    }
+
+    /// <summary>The level's mission, or null if it has none.</summary>
+    public MissionDef? Def { get; }
+
+    /// <summary>The objectives in play at this difficulty, in the order they are listed.</summary>
+    public IReadOnlyList<ObjectiveDef> Objectives => _objectives;
+
+    /// <summary>What the player has done so far.</summary>
+    public MissionStats Stats { get; } = new();
+
+    /// <summary>How the mission stands.</summary>
+    public MissionOutcome Outcome { get; private set; }
+
+    /// <summary>Anything in the mission's data that points at something the level hasn't got.</summary>
+    public IReadOnlyList<string> Problems => _problems;
+
+    /// <summary>True when no objective has failed, so the mission can still be completed.</summary>
+    public bool CanBeCompleted
+    {
+        get
+        {
+            for (int i = 0; i < _states.Length; i++)
+            {
+                if (_states[i] == ObjectiveState.Failed)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+    }
+
+    /// <summary>How many objectives are still to do: given, not done, and not a rule that is only being kept.</summary>
+    public int Remaining
+    {
+        get
+        {
+            int left = 0;
+            for (int i = 0; i < _states.Length; i++)
+            {
+                left += _states[i] is ObjectiveState.Open or ObjectiveState.Waiting && !IsKept(_objectives[i].Kind) ? 1 : 0;
+            }
+
+            return left;
+        }
+    }
+
+    /// <summary>Where an objective stands.</summary>
+    public ObjectiveState StateOf(int objective) => _states[objective];
+
+    /// <summary>Where the objective with an id stands; <see cref="ObjectiveState.Waiting"/> if it isn't in play.</summary>
+    public ObjectiveState StateOf(string id) => IndexOf(id) is >= 0 and int index ? _states[index] : ObjectiveState.Waiting;
+
+    /// <summary>The easiest difficulty is 0. A name that isn't one counts as the easiest, so nothing is hidden by a slip.</summary>
+    public static int RankOf(string? difficulty)
+    {
+        for (int i = 0; i < Difficulty.All.Count; i++)
+        {
+            if (string.Equals(Difficulty.All[i].Name, difficulty, StringComparison.OrdinalIgnoreCase))
+            {
+                return i;
+            }
+        }
+
+        return 0;
+    }
+
+    /// <summary>Rules and people to protect are kept, not done: they stay open until something settles them.</summary>
+    public static bool IsKept(ObjectiveKind kind) => kind is ObjectiveKind.Avoid or ObjectiveKind.Protect;
+
+    /// <summary>A guard's round struck this figure this step: if it dies of it, that isn't the player's doing.</summary>
+    internal void NoteGuardHit(int figure, long tick) => _guardHitTick[figure] = tick;
+
+    /// <summary>One step: count what happened, then look at each objective.</summary>
+    internal void Step(GameSim sim, float stepSeconds)
+    {
+        if (Outcome != MissionOutcome.Playing)
+        {
+            return;
+        }
+
+        Stats.Seconds += stepSeconds;
+        Count(sim);
+        if (sim.PlayerDead)
+        {
+            Outcome = MissionOutcome.Dead;
+            return;
+        }
+
+        // Things to do first, then rules and people to protect: a rule that lasts until something is done
+        // lifts in the step it is done, before anything can end the mission over its head.
+        for (int pass = 0; pass < 2; pass++)
+        {
+            for (int i = 0; i < _objectives.Length; i++)
+            {
+                if (IsKept(_objectives[i].Kind) != (pass == 1))
+                {
+                    continue;
+                }
+
+                if (_states[i] == ObjectiveState.Waiting && _states[_after[i]] == ObjectiveState.Done)
+                {
+                    _states[i] = ObjectiveState.Open;
+                    sim.Messages.Add("NEW OBJECTIVE: " + _objectives[i].Text.ToUpperInvariant());
+                }
+
+                if (_states[i] == ObjectiveState.Open && _objectives[i].Kind != ObjectiveKind.Escape)
+                {
+                    Settle(sim, i, Judge(sim, i));
+                }
+            }
+        }
+
+        _ruleKill = _ruleTouch = _ruleHarm = _ruleAlarm = _ruleSeen = false;
+        Leave(sim);
+    }
+
+    /// <summary>Records a verdict on an objective, and tells the player.</summary>
+    private void Settle(GameSim sim, int index, ObjectiveState verdict)
+    {
+        if (verdict == _states[index])
+        {
+            return;
+        }
+
+        _states[index] = verdict;
+        ObjectiveDef objective = _objectives[index];
+        bool done = verdict == ObjectiveState.Done;
+        sim.Events.Add(new SimEvent(done ? SimEventKind.ObjectiveDone : SimEventKind.ObjectiveFailed, index, sim.Player.Position));
+
+        // A rule that lifts is not something done, so it is only spoken of if the handler has a line for it.
+        if (!done)
+        {
+            sim.Messages.Add("FAILED: " + objective.Text.ToUpperInvariant());
+        }
+        else if (objective.Radio is not null)
+        {
+            sim.Messages.Add("RADIO: " + objective.Radio.ToUpperInvariant());
+        }
+        else if (!IsKept(objective.Kind))
+        {
+            sim.Messages.Add("DONE: " + objective.Text.ToUpperInvariant());
+        }
+    }
+
+    /// <summary>The way out: it ends the mission if everything else is done, and otherwise says what is left.</summary>
+    private void Leave(GameSim sim)
+    {
+        int exit = -1;
+        bool othersDone = true, hasExit = false, anythingToDo = false;
+        for (int i = 0; i < _objectives.Length; i++)
+        {
+            bool kept = IsKept(_objectives[i].Kind);
+            if (_objectives[i].Kind == ObjectiveKind.Escape)
+            {
+                hasExit = true;
+                exit = _states[i] == ObjectiveState.Open ? i : exit;
+            }
+            else
+            {
+                anythingToDo |= !kept;
+                othersDone &= _states[i] == ObjectiveState.Done || (_states[i] == ObjectiveState.Open && kept);
+            }
+        }
+
+        // A mission with no way out to reach ends when the last thing is done; one that is nothing but
+        // rules has nothing to do, and never ends.
+        bool atExit = hasExit ? exit >= 0 && InOneOf(sim, _targets[exit]) : anythingToDo;
+        if (atExit && othersDone)
+        {
+            Complete(sim, exit);
+        }
+        else if (atExit && hasExit && !_wasAtExit)
+        {
+            sim.Messages.Add(CanBeCompleted
+                ? $"NOT YET: {Remaining - 1} STILL TO DO"
+                : "THE MISSION HAS FAILED");
+        }
+
+        _wasAtExit = atExit;
+    }
+
+    private void Complete(GameSim sim, int exit)
+    {
+        // Rules kept and people protected to the end are settled as done.
+        for (int i = 0; i < _objectives.Length; i++)
+        {
+            if (_states[i] == ObjectiveState.Open && (IsKept(_objectives[i].Kind) || i == exit))
+            {
+                _states[i] = ObjectiveState.Done;
+            }
+        }
+
+        Outcome = MissionOutcome.Complete;
+        sim.Events.Add(new SimEvent(SimEventKind.MissionComplete, -1, sim.Player.Position));
+        sim.Messages.Add("MISSION COMPLETE");
+    }
+
+    /// <summary>Counts what happened this step, and notes which rules it broke.</summary>
+    private void Count(GameSim sim)
+    {
+        bool alarm = sim.Guards.AlarmOn;
+        if (alarm && !_alarmWasOn)
+        {
+            Stats.Alarms++;
+            _ruleAlarm = true;
+        }
+
+        _alarmWasOn = alarm;
+        if (!Stats.Seen)
+        {
+            IReadOnlyList<GuardState> guards = sim.Guards.All;
+            for (int i = 0; i < guards.Count; i++)
+            {
+                if (guards[i].HasSpotted && !guards[i].Def.Dummy)
+                {
+                    Stats.Seen = _ruleSeen = true;
+                    break;
+                }
+            }
+        }
+
+        IReadOnlyList<FigureState> figures = sim.Figures.States;
+        for (int i = 0; i < figures.Count; i++)
+        {
+            FigureState figure = figures[i];
+            bool byGuard = _guardHitTick[i] == sim.Tick;
+            if (_counts[i] && !byGuard)
+            {
+                bool hurt = figure.Health < _health[i];
+                if (hurt && figure.Health <= 0f)
+                {
+                    // Someone knocked out and then killed was counted as knocked out; now he is a kill.
+                    Stats.Kills++;
+                    Stats.KnockOuts -= _knockedOut[i] ? 1 : 0;
+                    _ruleKill = _ruleTouch = true;
+                }
+                else if (figure.KnockedOut && !_knockedOut[i] && figure.Health > 0f)
+                {
+                    Stats.KnockOuts++;
+                    _ruleTouch = true;
+                }
+
+                if (_innocent[i] && (hurt || (figure.KnockedOut && !_knockedOut[i])))
+                {
+                    Stats.CiviliansHarmed++;
+                    _ruleHarm = true;
+                }
+            }
+
+            _health[i] = figure.Health;
+            _knockedOut[i] = figure.KnockedOut;
+        }
+    }
+
+    private int IndexOf(string? id)
+    {
+        if (id is null)
+        {
+            return -1;
+        }
+
+        for (int i = 0; i < _objectives.Length; i++)
+        {
+            if (_objectives[i].Id == id)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+}

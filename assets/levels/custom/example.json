@@ -535,7 +535,10 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None"
-        }
+        },
+        "Role": "None",
+        "Captor": null,
+        "Follows": true
       }
     ],
     "Buttons": [],
@@ -618,6 +621,7 @@
         "Card": "Blue"
       }
     ],
-    "Lasers": []
+    "Lasers": [],
+    "Mission": null
   }
 }

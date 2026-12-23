@@ -145,9 +145,11 @@ public sealed partial class GameSim
         }
 
         // Everyone hit reacts once, to the whole of what hit them: nine pellets are one heavy blow.
+        Mission.Stats.NoteShot(_shotHitCount > 0);
         for (int i = 0; i < _shotHitCount; i++)
         {
             (int figure, FigureHit result, BodyHit body, Vector3 direction, float damage) = _shotHits[i];
+            Mission.Stats.NoteHit(result.Zone);
             Guards.OnShot(figure, result, body.Part, body.LocalPoint, direction, eye, damage, Events);
         }
     }

@@ -306,9 +306,28 @@ public sealed class LevelBuilder
     private readonly List<ItemDef> _items = [];
     private readonly List<LaserDef> _lasers = [];
 
+    /// <summary>Adds someone who isn't a guard: a civilian, or a hostage with or without a captor.</summary>
+    /// <param name="id">Stable name.</param>
+    /// <param name="room">The room they are in.</param>
+    /// <param name="position">Where their feet are.</param>
+    /// <param name="yawDegrees">Facing.</param>
+    /// <param name="outfit">What they wear.</param>
+    /// <param name="role">Civilian or hostage.</param>
+    /// <param name="captor">For a hostage: the id of the guard holding them, or null.</param>
+    /// <param name="follows">For a hostage: true to follow once freed, false to run for the exit alone.</param>
+    public void Person(string id, string room, Vector3 position, float yawDegrees, string outfit, FigureRole role, string? captor = null, bool follows = true) =>
+        _figures.Add(new FigureDef(id, room, position, yawDegrees, role == FigureRole.Hostage ? "held" : "idle", outfit)
+        {
+            Role = role, Captor = captor, Follows = follows,
+        });
+
+    /// <summary>What there is to do in the level, or null for none.</summary>
+    public MissionDef? Mission { get; set; }
+
     /// <summary>The finished level data.</summary>
     public LevelDef Build() => new()
     {
+        Mission = Mission,
         Lasers = [.. _lasers],
         Devices = [.. _devices],
         Items = [.. _items],

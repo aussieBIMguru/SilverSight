@@ -39,7 +39,7 @@ The dossier, title and menus (R14). Saved progress and unlocking. Music. Handler
 | # | Phase | Done when | Status |
 |---|---|---|---|
 | P0 | Looks: the plan, then the second body | `LOOKS.md` covers every mission. A woman's body and a dress draw, with hit zones that follow them; a still shows her beside a guard. | Done |
-| P1 | Objectives and stats | `MissionDef` in the level; every kind completes and fails by test at each difficulty; waits-for and lasts-until; the exit; time, accuracy, hit split, kills and knock-outs counted apart. | |
+| P1 | Objectives and stats | `MissionDef` in the level; every kind completes and fails by test at each difficulty; waits-for and lasts-until; the exit; time, accuracy, hit split, kills and knock-outs counted apart. | Done (Rescue comes with P2) |
 | P2 | Hostages and civilians | BRIEF §9's states, the captor's clock, freeing by hold-to-use, following, running for the exit; civilians who cower and run. Tests for every change of state. | |
 | P3 | Wrist computer and results | Pause shows objectives, briefing, kit and state; the end shows results or what failed. Stills of each. | |
 | P4 | The rig's mission | Objectives for the three difficulties and crew held hostage on the `all` bay; the bot plays it at three skills; the numbers are in this file. The designer can set looks, roles and objectives. | |
@@ -76,6 +76,21 @@ The dossier, title and menus (R14). Saved progress and unlocking. Music. Handler
 - The woman is as tall as the men, which is what lets one set of poses serve; if that looks wrong in play, a shorter build needs its clips' hip heights scaled.
 
 43 more test cases, 990 in all: 7 new ones for bodies and skirts, and the texture checks now running over twelve more textures. `.\dev.ps1 check` green.
+
+**P1, 23 Dec 2026: objectives and stats.**
+
+- `Sim/World/MissionDef.cs`: a mission is data in the level (`LevelDef.Mission`): a title, a briefing, and objectives. An objective is a kind, the ids of what it is about, the easiest difficulty it applies on, and optionally an objective it waits **after** or a rule lasts **until**, and a radio line.
+- `Sim/Missions/Mission.cs` (+ `.Judge`): the sim looks at each open objective once a step and works out done or failed from its own state. It changes nothing in the world. All eleven kinds of BRIEF §10 except Rescue, which waits for hostages (P2): Reach, Collect, Use, Open, Disable, Destroy, Protect, Avoid, Eliminate, Capture, Escape.
+- **Rules of engagement** (Gavin's idea) are Avoid objectives: no alarm, never seen, kill nobody, harm no civilian, touch nobody. A rule can last until another objective is done, and then lifts with a word on the radio: that is "licence to kill".
+- A failed objective doesn't end the mission; the way out says "the mission has failed", or how many are still to do, once each time you reach it. With everything done it ends the mission.
+- `MissionStats`: time, shots (one per pull of the trigger), hits and where they landed, kills and knock-outs apart (someone knocked out and then killed is one kill), alarms, civilians harmed, whether you were seen.
+- **Who killed him?** The sim's "figure down" doesn't say. The mission watches every figure's health itself, and a guard's round that strikes a figure is noted, so a guard shot by another guard is not your kill. **A blast is always counted as yours**, whoever threw it: blasts carry no owner. Practice targets and the drill hall's dummies count for nothing.
+- Three new events (objective done, objective failed, mission complete) for the HUD and sound to pick up.
+- Steady play still allocates nothing with six objectives being watched (a test).
+
+Found by the tests, before it could be played: a mission made only of rules completed itself in the first step (nothing was left to do); and a rule that lasts until the last objective was settled silently by the mission ending, so its radio line was never said. Both fixed; things to do are now judged before rules.
+
+26 new tests, 1016 in all.
 
 ## Feedback
 

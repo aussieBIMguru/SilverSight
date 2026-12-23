@@ -91,6 +91,7 @@ public sealed partial class GameSim
                 // An accident, and it counts: the round does to him what it would do to anyone.
                 Vector3 point = shot.Origin + shot.Direction * bodyHit.Distance;
                 float roundDamage = GunById(shot.GunId).DamageAt(bodyHit.Distance);
+                Mission.NoteGuardHit(figure, Tick);
                 FigureHit result = Figures.ApplyHit(figure, bodyHit, roundDamage, shot.Direction, point, Seconds, Events);
                 Guards.OnShot(figure, result, bodyHit.Part, bodyHit.LocalPoint, shot.Direction, shot.Origin, roundDamage, Events, byGuard: true);
                 Events.Add(new SimEvent(SimEventKind.BulletHit, figure, point, bodyHit.Distance, -shot.Direction, (int)SurfaceKind.Flesh));
