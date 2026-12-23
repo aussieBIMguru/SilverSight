@@ -230,6 +230,7 @@ public sealed partial class GameSim
         StepLean(input, stepSeconds);
         Player.SpeedScale = 1f + (Aim.Tuning.MoveScale - 1f) * Aim.Zoom;
         Player.Step(Level, State, acted, stepSeconds, Events);
+        StepFall();
         Vitals.Step(stepSeconds);
 
         switch (Weapons.Step(acted, stepSeconds))

@@ -226,7 +226,7 @@ public sealed partial class Devices
             return true;
         }
 
-        if (_state.DoorLocked[door] && !LatchOnThisSide(door, portal, playerPlan))
+        if (_state.DoorLocked[door] && !LatchOnThisSide(door, portal, playerPlan) && !UnlockWithKeyHeld(door))
         {
             why = "LOCKED";
             return false;
@@ -250,6 +250,26 @@ public sealed partial class Devices
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Trying a locked door with its key in your pocket turns the key: the lock beside it need not be
+    /// found first (VIENNA's second review: the key opened the plate, and the door still said LOCKED).
+    /// </summary>
+    private bool UnlockWithKeyHeld(int door)
+    {
+        for (int i = 0; i < _status.Length; i++)
+        {
+            DeviceDef def = _level.Def.Devices[i];
+            if (_status[i].Door == door && def.Kind == DeviceKind.KeyLock && def.Key is string key && Keys.Contains(key))
+            {
+                _status[i].Opened = true;
+                _state.DoorLocked[door] = false;
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

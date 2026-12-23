@@ -306,6 +306,11 @@ public sealed partial class Mission
         }
     }
 
+    /// <summary>Seconds nobody must have seen or been looking for the player before a way out counts as arriving unfollowed. A first guess.</summary>
+    public const float UnfollowedSeconds = 12f;
+
+    private double _lastHunted = double.NegativeInfinity;
+
     /// <summary>The way out: it ends the mission if everything else is done, and otherwise says what is left.</summary>
     private void Leave(GameSim sim)
     {
@@ -335,8 +340,13 @@ public sealed partial class Mission
         bool followed = false;
         for (int i = 0; i < _objectives.Length && atExit; i++)
         {
-            followed |= _objectives[i] is { Kind: ObjectiveKind.Avoid, Rule: AvoidRule.Followed } && _states[i] == ObjectiveState.Open && sim.Guards.Hunting;
+            followed |= _objectives[i] is { Kind: ObjectiveKind.Avoid, Rule: AvoidRule.Followed } && _states[i] == ObjectiveState.Open;
         }
+
+        // Followed means hunted now, or within the last few seconds: stepping through the door with a
+        // man watching and standing inside until he looks away is not losing him.
+        _lastHunted = sim.Guards.Hunting ? sim.Seconds : _lastHunted;
+        followed &= sim.Seconds - _lastHunted < UnfollowedSeconds;
 
         if (atExit && othersDone && followed)
         {

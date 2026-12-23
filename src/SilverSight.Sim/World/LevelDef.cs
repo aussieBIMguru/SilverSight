@@ -65,6 +65,13 @@ public sealed record RoomDef
     /// <summary>True for a floor thin enough that feet on it are heard in the room beneath, as a carriage roof is.</summary>
     public bool HeardBelow { get; init; }
 
+    /// <summary>
+    /// True for a walled place under the sky that can be looked down into from higher ground: a courtyard
+    /// seen from a roof. It is drawn whenever the outdoors is in view, as a railed deck is, since no
+    /// opening leads the eye into it. Without it the yard is a hole with the sky's ground showing through.
+    /// </summary>
+    public bool SeenFromAbove { get; init; }
+
     /// <summary>Per-edge wall texture overrides, by edge index. Missing or null entries use the room's wall.</summary>
     public string?[] EdgeTextures { get; init; } = [];
 
@@ -460,6 +467,9 @@ public sealed record LevelDef
 
     /// <summary>How the land goes by, for a level meant to be moving; null for one that stands still.</summary>
     public PassingDef? Passing { get; init; }
+
+    /// <summary>True for a level where a long drop does no harm, whatever <see cref="Player.PlayerTuning.SafeDropMetres"/> says.</summary>
+    public bool NoFallDamage { get; init; }
 
     /// <summary>The attack a level is held against, wave by wave; null for a level nobody storms.</summary>
     public SiegeDef? Siege { get; init; }

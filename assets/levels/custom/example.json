@@ -28,6 +28,7 @@
         "RailHeight": 1.1,
         "RailTexture": "railing",
         "HeardBelow": false,
+        "SeenFromAbove": false,
         "EdgeTextures": [],
         "Ambient": [0.7, 0.73, 0.76],
         "Fog": {
@@ -58,6 +59,7 @@
         "RailHeight": 1.1,
         "RailTexture": "railing",
         "HeardBelow": false,
+        "SeenFromAbove": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -88,6 +90,7 @@
         "RailHeight": 1.1,
         "RailTexture": "railing",
         "HeardBelow": false,
+        "SeenFromAbove": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -118,6 +121,7 @@
         "RailHeight": 1.1,
         "RailTexture": "railing",
         "HeardBelow": false,
+        "SeenFromAbove": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -148,6 +152,7 @@
         "RailHeight": 1.1,
         "RailTexture": "railing",
         "HeardBelow": false,
+        "SeenFromAbove": false,
         "EdgeTextures": [],
         "Ambient": [0.45, 0.465, 0.49],
         "Fog": {
@@ -178,6 +183,7 @@
         "RailHeight": 1.1,
         "RailTexture": "railing",
         "HeardBelow": false,
+        "SeenFromAbove": false,
         "EdgeTextures": [],
         "Ambient": [0.45, 0.465, 0.49],
         "Fog": {
@@ -208,6 +214,7 @@
         "RailHeight": 1.1,
         "RailTexture": "railing",
         "HeardBelow": false,
+        "SeenFromAbove": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -238,6 +245,7 @@
         "RailHeight": 1.1,
         "RailTexture": "railing",
         "HeardBelow": false,
+        "SeenFromAbove": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -268,6 +276,7 @@
         "RailHeight": 1.1,
         "RailTexture": "railing",
         "HeardBelow": false,
+        "SeenFromAbove": false,
         "EdgeTextures": [],
         "Ambient": [0.45, 0.465, 0.49],
         "Fog": {
@@ -298,6 +307,7 @@
         "RailHeight": 1.1,
         "RailTexture": "railing",
         "HeardBelow": false,
+        "SeenFromAbove": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -328,6 +338,7 @@
         "RailHeight": 1.1,
         "RailTexture": "railing",
         "HeardBelow": false,
+        "SeenFromAbove": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -692,6 +703,7 @@
     "Lasers": [],
     "Mission": null,
     "Passing": null,
+    "NoFallDamage": false,
     "Siege": null
   }
 }

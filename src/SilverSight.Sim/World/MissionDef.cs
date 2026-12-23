@@ -193,6 +193,20 @@ public sealed record MissionDef(string Title)
     /// <summary>What that cover is called on screen: a passenger on a train, a guest at a party.</summary>
     public string CoverName { get; init; } = "PASSENGER";
 
+    /// <summary>
+    /// True where running breaks the cover: a town where the police are after someone hurrying away.
+    /// Seen running, the player is noticed as if they had no cover at all. Elsewhere the ordinary pace
+    /// is nothing odd (BARRACKS: "let me run/normal pace").
+    /// </summary>
+    public bool CoverNoRunning { get; init; }
+
+    /// <summary>
+    /// How hard anyone looks at someone under this cover: the distance inside which they are looked at
+    /// twice is multiplied by it, and the seconds that takes divided by it. 1 is a soldier among
+    /// soldiers; more is a man answering a description among police who have it.
+    /// </summary>
+    public float CoverScrutiny { get; init; } = 1f;
+
     /// <summary>What a uniform found in the level is called on screen once it is on: a soldier's coat, a waiter's jacket.</summary>
     public string UniformName { get; init; } = "IN UNIFORM";
 
