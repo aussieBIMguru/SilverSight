@@ -328,7 +328,12 @@ public sealed class LevelView : IDisposable
             triangles += door.Draw(_device, _world, _state.DoorOpen[door.Index], camera.Eye.ToXna());
         }
 
+        // Fire and smoke last: they cover what is behind them and write no depth.
         _world.SetLights([]);
+        _world.SetFog(eyeFog);
+        N.Vector3 eyeRight = Sim.Player.Spectator.Right(camera.Yaw);
+        triangles += effects.DrawPuffs(_device, _world, eyeRight.ToXna(), N.Vector3.Cross(eyeRight, forward).ToXna());
+
         _world.SetWorld(Matrix.Identity);
         _world.SetTint(Vector3.One);
         TriangleCount = triangles;

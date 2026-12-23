@@ -40,6 +40,18 @@ public static partial class HalcyonRig
                 "The crew are oil men, not soldiers. If their guard sees you coming he will turn on them, and you will have a few seconds.",
             ],
 
+            Place = "North Sea, off the shipping lanes",
+            When = "0410 hours. Wind force six",
+
+            // The stand-in has no story of its own, but the office still writes in its dossier, so the
+            // dossier's layers can be seen. The voices are STORY's; nothing here is plot.
+            Notes =
+            [
+                new DossierNote("hask", "The dock ladder is slick. Don't hurry it. Their man in the mess is jumpy: come at him from behind or not at all. H."),
+                new DossierNote("marsh", "The Chief wants the files. I want the crew. Bring both and I shall overlook the expenses."),
+                new DossierNote("quill", "Decoder, mark 2. Hold it to the lock and wait for the pip. Mark 1 also opened Pemberton's car. Unrelated, we think."),
+            ],
+
             // A first guess: the bot's loud runs take four to six minutes.
             TargetSeconds = 480f,
             Objectives =

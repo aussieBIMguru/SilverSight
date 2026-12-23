@@ -24,6 +24,15 @@ public sealed record PlayerTuning
     /// <summary>Running speed in metres per second: the default pace.</summary>
     public float RunSpeed { get; init; } = 5.8f;
 
+    /// <summary>
+    /// Metres per second a bullet or a blast pushes you, away from where it came. The ground takes it away
+    /// again at once, so 2 is a knock of about 4 centimetres: a jolt, and your aim is nudged, but it never
+    /// moves you far. At 4 (16 centimetres) guards standing still in the open hit a fifth less often than
+    /// the fairness table says, because you were no longer where they aimed; so the view's jolt does the
+    /// rest. A first guess, not yet felt.
+    /// </summary>
+    public float HitShoveSpeed { get; init; } = 2f;
+
     /// <summary>Speed with Walk held.</summary>
     public float WalkSpeed { get; init; } = 2.2f;
 

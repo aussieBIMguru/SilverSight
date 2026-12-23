@@ -56,6 +56,92 @@ public sealed partial class SoundDirector : IDisposable
         {
             _player.LoadLoop(loop.Name, LoopSynth.Render(loop));
         }
+
+        // Music is not a short effect: it is loaded beside them, not among them.
+        _player.Load(Music.TitleChord, Synth.Render(Music.TitlePreset));
+        _player.LoadLoop(Music.Intro, Music.RenderIntro(), looped: false);
+        _player.LoadLoop(Music.Desk, Music.RenderDesk());
+    }
+
+    /// <summary>How loud the music is beside everything else, 0 to 1. First guesses.</summary>
+    public const float IntroVolume = 0.7f;
+
+    /// <inheritdoc cref="IntroVolume"/>
+    public const float DeskVolume = 0.45f;
+
+    /// <summary>How far a cry carries, in metres: further than a body falling, nearer than a shout.</summary>
+    public const float CryMetres = 24f;
+
+    /// <summary>How loud your own round landing is at your ear, 0 to 1.</summary>
+    public const float HitMarkVolume = 0.6f;
+
+    /// <summary>How much higher a woman's cries are played (1 is an octave), and how far apart men's voices are spread.</summary>
+    public const float WomanPitch = 0.45f;
+
+    /// <inheritdoc cref="WomanPitch"/>
+    public const float VoiceSpread = 0.07f;
+
+    private int _cries;
+    private int _hurts;
+    private float _desk;
+
+    /// <summary>A sound of the desk: a page, a stamp. Played straight, at your ear.</summary>
+    public void Ui(string sound, float volume = 1f, float pitch = 0f) => _player.Play(sound, volume, pitch: pitch);
+
+    /// <summary>Starts the theme from its first beat, or stops it where it is.</summary>
+    public void Intro(bool playing)
+    {
+        if (playing)
+        {
+            _player.Restart(Music.Intro, IntroVolume);
+        }
+        else
+        {
+            _player.Stop(Music.Intro);
+        }
+    }
+
+    /// <summary>Brings the desk's loop up or lets it down, a little each frame.</summary>
+    public void Desk(bool wanted, float frameSeconds)
+    {
+        _desk = Math.Clamp(_desk + (wanted ? 1f : -1f) * frameSeconds * 1.5f, 0f, 1f);
+        _player.SetLoop(Music.Desk, _desk * DeskVolume);
+    }
+
+    /// <summary>Stops the sound of the place: wind, sea, hum and the alarm. For when a mission is left for the desk.</summary>
+    public void Hush()
+    {
+        Reset();
+        _wind = _sea = _hum = 0f;
+        _player.SetLoop(Sounds.Wind, 0f);
+        _player.SetLoop(Sounds.Sea, 0f);
+        _player.SetLoop(Sounds.Hum, 0f);
+    }
+
+    /// <summary>
+    /// Whether a figure has a voice, and how its cries are pitched: every man a little different, a woman
+    /// higher. Practice targets and the drill hall's dummies have none.
+    /// </summary>
+    public static bool VoiceOf(Level level, int figure, out float pitch)
+    {
+        pitch = 0f;
+        if (figure < 0 || figure >= level.Figures.Count)
+        {
+            return false;
+        }
+
+        FigureDef def = level.Figures[figure].Def;
+        bool woman = def.Outfit.Contains("woman", StringComparison.OrdinalIgnoreCase) || def.Outfit.Contains("dress", StringComparison.OrdinalIgnoreCase);
+        pitch = woman ? WomanPitch : (figure * 7 % 5 - 2) * VoiceSpread;
+        return def.Role != FigureRole.None || def.Guard is { Dummy: false };
+    }
+
+    private void Cried(GameSim sim, string sound, int figure, N.Vector3 position)
+    {
+        if (VoiceOf(sim.Level, figure, out float pitch))
+        {
+            Placed(sim, sound, position + N.Vector3.UnitY * 1.5f, CryMetres, pitch: pitch);
+        }
     }
 
     /// <summary>The player underneath, for its master level and whether it is silent.</summary>
@@ -99,6 +185,13 @@ public sealed partial class SoundDirector : IDisposable
 
                 case SimEventKind.BulletHit:
                     Placed(sim, Sounds.Impact((SurfaceKind)simEvent.Detail), simEvent.Position, ImpactMetres);
+
+                    // A round landing on somebody is also heard at your own ear, so a hit is known at any range.
+                    if (simEvent.Subject >= 0 && (SurfaceKind)simEvent.Detail == SurfaceKind.Flesh)
+                    {
+                        _player.Play(Sounds.HitMark, HitMarkVolume);
+                    }
+
                     break;
 
                 case SimEventKind.DryFire:
@@ -135,6 +228,7 @@ public sealed partial class SoundDirector : IDisposable
 
                 case SimEventKind.FigureDown or SimEventKind.FigureKnockedOut:
                     Placed(sim, Sounds.BodyFall, simEvent.Position, SmallSoundMetres);
+                    Cried(sim, simEvent.Kind == SimEventKind.FigureDown ? Sounds.DeathOf(_cries++) : Sounds.KnockOutOf(_cries++), simEvent.Subject, simEvent.Position);
                     break;
 
                 case SimEventKind.MeleeSwing:
@@ -160,7 +254,9 @@ public sealed partial class SoundDirector : IDisposable
                     break;
 
                 case SimEventKind.PlayerHurt:
-                    _player.Play(Sounds.Hurt);
+                    // The punch of it, louder for a bigger hit, and your own voice, never the same twice running.
+                    _player.Play(Sounds.HitTaken, Math.Clamp(simEvent.Amount / 20f, 0.5f, 1f));
+                    _player.Play(Sounds.HurtOf(_hurts++), 0.9f);
                     break;
 
                 case SimEventKind.Landed:
@@ -168,7 +264,12 @@ public sealed partial class SoundDirector : IDisposable
                     break;
 
                 case SimEventKind.FigureFlinched:
-                    Placed(sim, Sounds.Grunt, simEvent.Position + N.Vector3.UnitY * 1.5f, SmallSoundMetres);
+                    // Hit and still up. A man going down makes his last noise instead, in FigureDown.
+                    if (simEvent.Subject >= 0 && simEvent.Subject < sim.Figures.States.Count && !sim.Figures.States[simEvent.Subject].IsDown)
+                    {
+                        Cried(sim, Sounds.GruntOf(_cries++), simEvent.Subject, simEvent.Position);
+                    }
+
                     break;
 
                 case SimEventKind.GunDropped:

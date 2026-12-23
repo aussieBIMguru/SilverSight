@@ -67,8 +67,11 @@ public sealed class SoundPlayer : IDisposable
         }
     }
 
-    /// <summary>Adds a background loop under a name. It makes no sound until <see cref="SetLoop"/> gives it a level.</summary>
-    public void LoadLoop(string name, short[] samples, int sampleRate = Synth.DefaultSampleRate)
+    /// <summary>
+    /// Adds a background loop under a name. It makes no sound until <see cref="SetLoop"/> gives it a level.
+    /// With <paramref name="looped"/> false it is a track that plays once and can be stopped: a piece of music.
+    /// </summary>
+    public void LoadLoop(string name, short[] samples, int sampleRate = Synth.DefaultSampleRate, bool looped = true)
     {
         if (_silent)
         {
@@ -79,7 +82,7 @@ public sealed class SoundPlayer : IDisposable
         {
             SoundEffect effect = new(Synth.ToBytes(samples), sampleRate, AudioChannels.Mono);
             SoundEffectInstance voice = effect.CreateInstance();
-            voice.IsLooped = true;
+            voice.IsLooped = looped;
             voice.Volume = 0f;
             _loops[name] = (effect, voice);
         }
@@ -121,6 +124,47 @@ public sealed class SoundPlayer : IDisposable
             }
         }
         catch (Exception error) when (error is InstancePlayLimitException or NoAudioHardwareException or InvalidOperationException)
+        {
+            // The device went away: carry on without it.
+        }
+    }
+
+    /// <summary>Plays a loop or a track from its beginning at a level, 0 to 1 before the master level.</summary>
+    public void Restart(string name, float volume)
+    {
+        if (_silent || !_loops.TryGetValue(name, out (SoundEffect Effect, SoundEffectInstance Voice) loop))
+        {
+            return;
+        }
+
+        try
+        {
+            loop.Voice.Stop();
+            loop.Voice.Volume = Math.Clamp(volume * Volume, 0f, 1f);
+            if (loop.Voice.Volume > 0.003f)
+            {
+                loop.Voice.Play();
+            }
+        }
+        catch (Exception error) when (error is InstancePlayLimitException or NoAudioHardwareException or InvalidOperationException)
+        {
+            // The device went away: carry on without it.
+        }
+    }
+
+    /// <summary>Stops a loop or a track where it is; the next <see cref="Restart"/> or <see cref="SetLoop"/> begins it again from the start.</summary>
+    public void Stop(string name)
+    {
+        if (_silent || !_loops.TryGetValue(name, out (SoundEffect Effect, SoundEffectInstance Voice) loop))
+        {
+            return;
+        }
+
+        try
+        {
+            loop.Voice.Stop();
+        }
+        catch (Exception error) when (error is NoAudioHardwareException or InvalidOperationException)
         {
             // The device went away: carry on without it.
         }

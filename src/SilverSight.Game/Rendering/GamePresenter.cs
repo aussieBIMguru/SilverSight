@@ -87,7 +87,13 @@ public sealed class GamePresenter : IDisposable
                 case SimEventKind.Explosion:
                     // The sim asks for the flash itself; the scorch and the jolt to the view are ours.
                     _effects.AddScorch(sim.Level, sim.State, simEvent.Position, simEvent.Amount);
+                    _effects.AddExplosion(sim.Level, sim.State, simEvent.Position, simEvent.Amount);
                     _shake = MathF.Max(_shake, ShakeFor(N.Vector3.Distance(simEvent.Position, sim.Player.Eye), simEvent.Amount));
+                    break;
+
+                case SimEventKind.PlayerHurt:
+                    // A hit jolts the view, harder for a harder hit: most of what a knock feels like.
+                    _shake = MathF.Max(_shake, Math.Clamp(HitJolt * simEvent.Amount / HitJoltDamage, HitJolt * 0.5f, 0.9f));
                     break;
 
                 case SimEventKind.GuardFired:
@@ -168,6 +174,12 @@ public sealed class GamePresenter : IDisposable
 
     /// <inheritdoc cref="ShakeSeconds"/>
     public const float ShakeRadians = 0.035f;
+
+    /// <summary>How hard a hit of <see cref="HitJoltDamage"/> jolts the view, as a share of an explosion's worst. A first guess.</summary>
+    public const float HitJolt = 0.55f;
+
+    /// <inheritdoc cref="HitJolt"/>
+    public const float HitJoltDamage = 20f;
 
     private float _shake;
     private float _shakeClock;

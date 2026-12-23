@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
+using SilverSight.Game.Audio;
 using SilverSight.Game.Debug;
 using SilverSight.Game.Design;
 using SilverSight.Game.Hud;
@@ -79,6 +80,8 @@ public sealed partial class GameHost
         _flowOwnsTheMission = false;
         if (fromAMission)
         {
+            // The place's own sound stays in the place.
+            _sounds?.Hush();
             _spectator = new Spectator(_sim.Player.Eye, _sim.Player.Yaw, 0f);
         }
         else
@@ -159,7 +162,15 @@ public sealed partial class GameHost
         }
 
         bool wasInAMission = _flow.Screen is FlowScreen.Casualty or FlowScreen.Report;
+        FlowScreen before = _flow.Screen;
+        int pickBefore = _flow.Picked, spreadBefore = _flow.Spread;
+        bool shredding = before == FlowScreen.Shred && _flow.Shredding >= 0 && pickBefore == 1 && key == FlowKey.Confirm;
         FlowRequest request = _flow.Press(key);
+        if (FlowSounds.ForPress(before, pickBefore, spreadBefore, key, shredding, _flow) is string sound)
+        {
+            _sounds?.Ui(sound);
+        }
+
         switch (request.Action)
         {
             case FlowAction.Quit:
@@ -303,6 +314,67 @@ public sealed partial class GameHost
         Window.Title = "SilverSight";
         _flow.DesignerClosed();
         ShowTheMenus(fromAMission: true);
+    }
+
+    /// <summary>For <c>--blast</c>: the frame it goes off at, and how far ahead of the camera, in metres.</summary>
+    private const int BlastAtFrame = 12;
+
+    /// <inheritdoc cref="BlastAtFrame"/>
+    private const float BlastAhead = 2.6f;
+
+    private bool _blastDone;
+    private readonly List<string> _flowSounds = [];
+    private FlowScreen? _heardScreen;
+    private float _heardClock;
+
+    /// <summary>
+    /// Once a frame: the front end's music and the noises that belong to a moment of it. The theme starts
+    /// with the credits and stops at the title, which lands on its chord; the desk has its loop; a slide, a
+    /// shutter, the shot, the bars and a stamp each sound when the clock passes them.
+    /// </summary>
+    private void HearTheFlow(float frameSeconds)
+    {
+        if (_sounds is null)
+        {
+            return;
+        }
+
+        if (_flow is null)
+        {
+            _sounds.Desk(false, frameSeconds);
+            return;
+        }
+
+        FlowScreen screen = _flow.Screen;
+        bool arrived = _heardScreen != screen;
+        if (arrived)
+        {
+            if (screen == FlowScreen.Credits)
+            {
+                _sounds.Intro(playing: true);
+            }
+            else if (screen == FlowScreen.Title)
+            {
+                _sounds.Intro(playing: false);
+                _sounds.Ui(Music.TitleChord);
+            }
+            else if (screen != FlowScreen.Spy)
+            {
+                _sounds.Intro(playing: false);
+            }
+        }
+
+        _flowSounds.Clear();
+        FlowSounds.Passed(screen, arrived ? -1f : _heardClock, _flow.Clock, _flowSounds);
+        foreach (string sound in _flowSounds)
+        {
+            _sounds.Ui(sound);
+        }
+
+        _heardScreen = screen;
+        _heardClock = _flow.Clock;
+        bool atTheDesk = screen is FlowScreen.Files or FlowScreen.Shred or FlowScreen.Designer or FlowScreen.Clearance or FlowScreen.Cases or FlowScreen.Dossier or FlowScreen.Report;
+        _sounds.Desk(atTheDesk && !Editing, frameSeconds);
     }
 
     /// <summary>What the HUD shows for a front-end screen.</summary>

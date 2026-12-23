@@ -28,6 +28,9 @@ public sealed partial class HudRenderer
     /// <summary>Share of each segment given up, at each end, to the slice between it and the next.</summary>
     public const float DialSliceShare = 0.06f;
 
+    /// <summary>How red the whole view goes at the moment of a hit, 0 to 1. Slight on purpose. A first guess.</summary>
+    public const float WholeViewFlash = 0.22f;
+
     private const float DialSlidePixels = 24f;
     private const int Margin = 8;
 
@@ -86,6 +89,20 @@ public sealed partial class HudRenderer
         if (state.ShowAmmo)
         {
             DrawAmmo(canvas, state);
+        }
+
+        if (state.MissionFailed && state.Screen == HudScreen.None)
+        {
+            // Stays for as long as you play on (Gavin: "it should show over the bottom left continuously
+            // with suggestion to abort"). Above the message line, which comes and goes under it.
+            int y = canvas.Height - Margin - PixelFont.GlyphHeight - 2 * PixelFont.LineHeight - 2;
+            float pulse = 0.75f + 0.25f * MathF.Sin(state.Seconds * 3f);
+            _text.Clear().Append("MISSION FAILED");
+            canvas.Text(_text, Margin + 1, y + 1, Shadow);
+            canvas.Text(_text, Margin, y, HitColour * pulse);
+            _text.Clear().Append("ESC, THEN ABANDON THE CASE");
+            canvas.Text(_text, Margin + 1, y + PixelFont.LineHeight + 1, Shadow);
+            canvas.Text(_text, Margin, y + PixelFont.LineHeight, Ink * 0.7f);
         }
 
         if (state.Message is not null && state.MessageAlpha > 0f)
@@ -297,6 +314,10 @@ public sealed partial class HudRenderer
     /// <summary>Red bands along the edges facing the hit, strongest at the very edge.</summary>
     private static void DrawHitFlash(HudCanvas canvas, float strength, float angle)
     {
+        // The whole view reddens for the first part of the flash, so a hit is known at once wherever you
+        // are looking; the edges then say where it came from. Squared, so it is gone quickly.
+        canvas.Rect(0, 0, canvas.Width, canvas.Height, HitColour * (WholeViewFlash * strength * strength));
+
         (float top, float bottom, float left, float right) = HitEdges(angle);
         const int band = 4, bands = 3;
         for (int i = 0; i < bands; i++)

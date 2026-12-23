@@ -166,3 +166,12 @@ No public release is planned (D-87). If that changes:
 - Check the name SilverSight for clashes with existing products.
 - Sweep names, text, levels and music for anything too close to existing IP.
 - Third-party notices and licences.
+
+## From R14's first feedback (23 Dec 2026)
+
+- **Real voice clips for guards** (Gavin: "maybe we eventually replace these with actual voice clips generated via the third party lib polygunner uses"). PolyGunner's `tools/voicegen` runs eSpeak NG by hand to make speech, then its own vocoder. eSpeak NG is GPL-3.0: the program, not what it says, so clips can ship, but it is a tool run offline and not a package. Needs Gavin's yes, and a treatment that sounds like a man and not a ship's computer.
+- **The photograph growing into the live view** on going in (spec, screen 8). Today it is a fade through black. Needs the site photographs to exist first.
+- **Several shots at the lens, one sticking** (his other idea for the title). The shot now lands where the ring ends up instead.
+- **Dossier notes in the level designer:** `MissionDef.Notes`, `Place` and `When` can only be written in code or by hand in the level file.
+- **A texture and a test for fire and smoke.** The puff is drawn in code and has only been seen in one still.
+- **Smoke runs that never finish**, about one in ten, no error. Find out why.

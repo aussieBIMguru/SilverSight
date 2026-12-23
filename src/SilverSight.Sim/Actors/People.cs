@@ -445,6 +445,16 @@ public sealed partial class People
         }
     }
 
+    /// <summary>Frightens everyone who can be, and keeps them so for a long time: for a picture of how they cower.</summary>
+    public void FrightenAllForPicture()
+    {
+        foreach (Person person in _people)
+        {
+            Frighten(person);
+            person.FrightLeft = 3600f;
+        }
+    }
+
     /// <summary>Drops someone to the floor with their hands over their head. A held hostage is already as low as they can get.</summary>
     private void Frighten(Person person)
     {

@@ -35,6 +35,12 @@ public sealed record LaunchOptions
     /// <summary>The difficulty: <c>agent</c>, <c>secret</c> (the usual one) or <c>covert</c>.</summary>
     public string Difficulty { get; init; } = "secret";
 
+    /// <summary>A harmless explosion goes off a few metres ahead of the camera a moment into the run (<c>--blast</c>): for a picture of the fire and smoke.</summary>
+    public bool Blast { get; init; }
+
+    /// <summary>Every civilian starts frightened and stays so (<c>--frighten</c>): for a picture of how they cower.</summary>
+    public bool Frighten { get; init; }
+
     /// <summary>Guards neither sense, decide nor walk; they still react to being hit.</summary>
     public bool FreezeGuards { get; init; }
 
@@ -237,6 +243,14 @@ public sealed record LaunchOptions
                         warnings.Add("--difficulty needs agent, secret or covert");
                     }
 
+                    break;
+
+                case "--blast":
+                    options = options with { Blast = true };
+                    break;
+
+                case "--frighten":
+                    options = options with { Frighten = true };
                     break;
 
                 case "--freeze-guards":

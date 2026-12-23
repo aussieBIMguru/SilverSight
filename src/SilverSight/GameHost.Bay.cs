@@ -133,6 +133,10 @@ public sealed partial class GameHost
         }
 
         sim.Guards.Frozen = options.FreezeGuards;
+        if (options.Frighten)
+        {
+            sim.People.FrightenAllForPicture();
+        }
 
         // A contact sheet: each guard held in one moment of a named clip.
         for (int i = 0; i < options.Clips.Count && i < sim.Guards.All.Count; i++)

@@ -188,6 +188,7 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         // Paused, the mouse is let go: the window can be left, and the first frame back gives no look.
         _devices.Poll(Window, captureMouse: ReadsDevices && IsActive && !_paused && !FlowHasThePicture && (!Editing || _flying));
         IsMouseVisible = !_devices.MouseCaptured;
+        HearTheFlow(frameSeconds);
         if (Editing)
         {
             // The designer has the window: no pause menu, no sim steps, no sounds.
@@ -303,6 +304,14 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
             _sim.Flash(eye + Spectator.Forward(yaw, pitch) * FlashAhead, FlashRadius);
         }
 
+        if (_options.Blast && _framesDrawn == BlastAtFrame && !_blastDone)
+        {
+            // For a picture: an explosion that hurts nobody, ahead of the camera and near the floor.
+            _blastDone = true;
+            (System.Numerics.Vector3 from, float facing) = _toggles.FlyCamera ? (_spectator.Position, _spectator.Yaw) : (_sim.Player.Eye, _sim.Player.Yaw);
+            _sim.Explode(from + Spectator.Forward(facing, 0f) * BlastAhead - System.Numerics.Vector3.UnitY * 0.9f, 4f, 0f);
+        }
+
         // Everyone who listens to the sim hears the same events, then the lists are emptied.
         _presenter?.ApplyEvents(_sim);
         _hud.ApplyEvents(_sim);
@@ -383,6 +392,12 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
             // In a mission the casualty form says you are down; the test bays' line about pressing a key is theirs.
             HudState playing = _hud.Build(_sim, crosshair, _presenter.Weapon.Scoped);
             _hudRenderer.Draw(_hudCanvas, _flowOwnsTheMission && _sim.PlayerDead ? playing with { Message = null } : playing);
+
+            // Arriving: out of black, with the case, the place and the hour at the lower left.
+            if (_flowOwnsTheMission && _flow is { Screen: FlowScreen.Mission } && _sim.Mission.Def is MissionDef arriving)
+            {
+                PaperScreens.DrawArrival(_hudCanvas, arriving.Title, arriving.Place, arriving.When, (float)_sim.Seconds);
+            }
 
             // Dead in a mission: the black bars come across the falling view before the form.
             if (_flowOwnsTheMission && _flow is { Screen: FlowScreen.Casualty } dying)

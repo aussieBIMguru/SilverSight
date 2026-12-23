@@ -134,14 +134,20 @@ public static class Poses
         .Turn(BodyPart.UpperArmLeft, pitch: -28f, roll: 6f).Turn(BodyPart.LowerArmLeft, roll: 42f)
         .Turn(BodyPart.UpperArmRight, pitch: -28f, roll: -6f).Turn(BodyPart.LowerArmRight, roll: -42f);
 
-    /// <summary>Crouched low with the arms over the head: someone frightened by gunfire. A first guess, not yet seen.</summary>
+    /// <summary>
+    /// Down on both knees with the arms over the head: someone frightened by gunfire. The legs are the held
+    /// pose's, so a coat or a skirt hangs straight. The first guess was a deep squat with the thighs past
+    /// level, which Gavin saw as "bends over weirdly and doesn't sit neatly".
+    /// </summary>
     public static Pose CowerPose { get; } = new Pose()
-        .Hips(y: -0.5f)
-        .Turn(BodyPart.Torso, pitch: 38f).Turn(BodyPart.Head, pitch: 24f)
-        .Turn(BodyPart.UpperLegLeft, pitch: 100f).Turn(BodyPart.LowerLegLeft, pitch: -135f).Turn(BodyPart.FootLeft, pitch: 30f)
-        .Turn(BodyPart.UpperLegRight, pitch: 100f).Turn(BodyPart.LowerLegRight, pitch: -135f).Turn(BodyPart.FootRight, pitch: 30f)
-        .Turn(BodyPart.UpperArmLeft, pitch: 150f, roll: -12f).Turn(BodyPart.LowerArmLeft, pitch: 95f)
-        .Turn(BodyPart.UpperArmRight, pitch: 150f, roll: 12f).Turn(BodyPart.LowerArmRight, pitch: 95f);
+        .Hips(y: -0.47f)
+        .Turn(BodyPart.Torso, pitch: 24f).Turn(BodyPart.Head, pitch: 26f)
+        .Turn(BodyPart.LowerLegLeft, pitch: -88f).Turn(BodyPart.FootLeft, pitch: -85f)
+        .Turn(BodyPart.LowerLegRight, pitch: -88f).Turn(BodyPart.FootRight, pitch: -85f)
+
+        // The arms are the surrender's, folded further: elbows out, hands onto the head.
+        .Turn(BodyPart.UpperArmLeft, roll: -105f).Turn(BodyPart.LowerArmLeft, roll: -118f)
+        .Turn(BodyPart.UpperArmRight, roll: 105f).Turn(BodyPart.LowerArmRight, roll: 118f);
 
     private static readonly Pose Breathe = new Pose()
         .Turn(BodyPart.Torso, pitch: 2.5f).Turn(BodyPart.Head, pitch: -2.5f, yaw: 6f)

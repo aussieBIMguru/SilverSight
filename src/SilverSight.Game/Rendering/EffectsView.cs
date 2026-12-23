@@ -12,7 +12,7 @@ namespace SilverSight.Game.Rendering;
 /// (BRIEF §4), and the brief streak of a tracer from the barrel to where the shot landed. Storage is set
 /// aside once; a shot allocates nothing.
 /// </summary>
-public sealed class EffectsView : IDisposable
+public sealed partial class EffectsView : IDisposable
 {
     /// <summary>Marks kept for each kind of surface; the oldest is replaced.</summary>
     public const int MarksPerSurface = 32;
@@ -47,6 +47,8 @@ public sealed class EffectsView : IDisposable
             _marks[(int)kind] = new DynamicMesh(device, MarksPerSurface);
             _textures[(int)kind] = textures.Get(TextureFor(kind));
         }
+
+        MakePuffs(device);
     }
 
     /// <summary>Bullet marks on show.</summary>
@@ -126,6 +128,8 @@ public sealed class EffectsView : IDisposable
         {
             _tracers[i].Left = MathF.Max(0f, _tracers[i].Left - frameSeconds);
         }
+
+        UpdatePuffs(frameSeconds);
     }
 
     /// <summary>Draws the bullet marks. The effect's camera, look and fog must be set. Returns the triangles drawn.</summary>
@@ -170,5 +174,7 @@ public sealed class EffectsView : IDisposable
         {
             pool.Dispose();
         }
+
+        DisposePuffs();
     }
 }

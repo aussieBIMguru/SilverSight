@@ -49,6 +49,14 @@ public sealed class DynamicMesh : IDisposable
         _changed = true;
     }
 
+    /// <summary>Empties the pool, for a mesh that is made afresh every frame: smoke, which always faces the eye.</summary>
+    public void Clear()
+    {
+        Count = 0;
+        _next = 0;
+        _changed = true;
+    }
+
     /// <summary>Draws the quads in use with the effect pass already applied. Returns the triangles drawn.</summary>
     public int Draw(GraphicsDevice device)
     {

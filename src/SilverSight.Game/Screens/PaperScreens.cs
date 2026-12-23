@@ -121,7 +121,7 @@ public static partial class PaperScreens
         {
             // After the shot: black, the cracks and the ring.
             canvas.Rect(0, 0, width, height, new Color(4, 4, 5));
-            DrawLens(canvas, new Vector2(width / 2f, height / 2f), 22f, cracked: true, 1f);
+            DrawLens(canvas, TitleRing(canvas), LensRadius, cracked: true, 1f);
             return;
         }
 
@@ -173,7 +173,7 @@ public static partial class PaperScreens
         }
 
         // The viewfinder: a thin ring with one line through it, and a frame counter. A click whitens the edge.
-        DrawLens(canvas, new Vector2(width / 2f, height / 2f), 22f, cracked: false, 0.75f);
+        DrawLens(canvas, TitleRing(canvas), LensRadius, cracked: false, 0.75f);
         bool clicking = clock - time > 0f;
         canvas.Typed($"FR {frame:0000}", width - 60, height - 14, clicking ? Color.White : new Color(170, 182, 196));
         if (clicking)
@@ -183,6 +183,20 @@ public static partial class PaperScreens
         }
     }
 
+    private const string GameName = "SILVERSIGHT";
+    private const int NameScale = 4, SecondI = 7;
+    private const float LensRadius = 21f;
+
+    /// <summary>
+    /// Where the lens's ring is, in the spy's sequence and on the title alike: round the second I of the name.
+    /// It is the one place the shot lands, so nothing jumps when the name comes up (Gavin: "it is centre then
+    /// offset on the word, can it remain where it is").
+    /// </summary>
+    private static Vector2 TitleRing(HudCanvas canvas)
+    {
+        int x = (canvas.Width - HudCanvas.TextWidth(GameName.Length, NameScale)) / 2, y = canvas.Height / 2 - 20;
+        return new Vector2(x + SecondI * PixelFont.Advance * NameScale + PixelFont.GlyphWidth * NameScale / 2f, y + PixelFont.GlyphHeight * NameScale / 2f);
+    }
     /// <summary>The ring with one line through it, and after the shot the cracks that run from its middle.</summary>
     private static void DrawLens(HudCanvas canvas, Vector2 middle, float radius, bool cracked, float strength)
     {
@@ -214,15 +228,15 @@ public static partial class PaperScreens
     /// </summary>
     private static void DrawTitle(HudCanvas canvas, float clock)
     {
-        const string name = "SILVERSIGHT";
-        const int scale = 4, secondI = 7;
+        const string name = GameName;
+        const int scale = NameScale;
         canvas.Rect(0, 0, canvas.Width, canvas.Height, new Color(4, 4, 5));
         int width = HudCanvas.TextWidth(name.Length, scale);
         int x = (canvas.Width - width) / 2, y = canvas.Height / 2 - 20;
-        Vector2 ring = new(x + secondI * PixelFont.Advance * scale + PixelFont.GlyphWidth * scale / 2f, y + PixelFont.GlyphHeight * scale / 2f);
+        Vector2 ring = TitleRing(canvas);
 
-        // The lens first, as the spy left it; one crack catches the light now and then.
-        DrawLens(canvas, ring, 21f, cracked: true, 0.9f);
+        // The lens first, exactly where the spy left it; one crack catches the light now and then.
+        DrawLens(canvas, ring, LensRadius, cracked: true, 0.9f);
         float glint = MathF.Max(0f, MathF.Sin(clock * 0.9f));
         Vector2 along = new(MathF.Cos(2.75f), MathF.Sin(2.75f));
         canvas.Line(ring + along * (20f + glint * 40f), ring + along * (34f + glint * 40f), 1f, Color.White * (0.5f * glint));

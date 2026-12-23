@@ -91,6 +91,19 @@ public sealed class PlayerBody
     /// <summary>The body's shape for collision right now.</summary>
     public BodyShape Shape => new(_tuning.Radius, Height, Grounded ? _tuning.StepHeight : _tuning.AirStepHeight);
 
+    /// <summary>
+    /// Pushes the body along the floor: a hit's knock. It is only speed, so walls stop it as they stop
+    /// walking, and the ground takes it away again within a few steps. Nothing happens on a ladder.
+    /// </summary>
+    /// <param name="planVelocity">Metres per second to add, X and Z.</param>
+    public void Shove(Vector2 planVelocity)
+    {
+        if (!OnLadder)
+        {
+            Velocity += new Vector3(planVelocity.X, 0f, planVelocity.Y);
+        }
+    }
+
     /// <summary>Advances one fixed step.</summary>
     /// <param name="level">The level.</param>
     /// <param name="state">Door positions.</param>

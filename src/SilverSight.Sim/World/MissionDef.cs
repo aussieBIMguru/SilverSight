@@ -87,7 +87,24 @@ public sealed record MissionDef(string Title)
 
     /// <summary>The time to beat, in seconds; 0 for none.</summary>
     public float TargetSeconds { get; init; }
+
+    /// <summary>Where it is, as the screen says on arriving: "North Sea". Empty for none.</summary>
+    public string Place { get; init; } = string.Empty;
+
+    /// <summary>When it is, as the screen says on arriving: "0410 hours". Empty for none.</summary>
+    public string When { get; init; } = string.Empty;
+
+    /// <summary>What the rest of the office has added to the dossier, in the order written.</summary>
+    public DossierNote[] Notes { get; init; } = [];
 }
+
+/// <summary>
+/// A note someone has added to a dossier (STORY, "The dossier"): a few lines in their own hand, beside the
+/// typed order.
+/// </summary>
+/// <param name="From">Who wrote it, by name in lower case: "hask" (pencil in the margin), "marsh" (a yellow note), "quill" (a green slip with the equipment).</param>
+/// <param name="Text">What it says.</param>
+public sealed record DossierNote(string From, string Text);
 
 /// <summary>What part a figure plays, beyond standing there (BRIEF §9).</summary>
 public enum FigureRole

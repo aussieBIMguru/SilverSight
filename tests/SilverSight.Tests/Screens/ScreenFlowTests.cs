@@ -109,7 +109,8 @@ public sealed class ScreenFlowTests : IDisposable
         MissionDef mission = Cases.MissionOf(Cases.Rig, null)!;
         int letters = Paper.Letters(172 - 14);
 
-        Assert.All(mission.Briefing.Concat(mission.Objectives.Select(objective => objective.Text)), text =>
+        Assert.NotEmpty(mission.Notes);
+        Assert.All(mission.Briefing.Concat(mission.Objectives.Select(objective => objective.Text)).Concat(mission.Notes.Select(note => note.Text)), text =>
             Assert.All(Paper.Wrap(text, letters), line => Assert.True(line.Length <= letters, $"'{line}' is wider than a page.")));
     }
 

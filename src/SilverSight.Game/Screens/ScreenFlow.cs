@@ -360,6 +360,14 @@ public sealed partial class ScreenFlow
     /// </summary>
     public bool JumpTo(string screen)
     {
+        // "dossier2" and "dossier3" are the dossier's second and third spreads.
+        int spread = 0;
+        if (screen.StartsWith("dossier", StringComparison.OrdinalIgnoreCase) && screen.Length == 8 && screen[7] is >= '1' and <= '3')
+        {
+            spread = screen[7] - '1';
+            screen = "dossier";
+        }
+
         if (!Enum.TryParse(screen, ignoreCase: true, out FlowScreen wanted) && !string.Equals(screen, "death", StringComparison.OrdinalIgnoreCase))
         {
             return false;
@@ -388,6 +396,7 @@ public sealed partial class ScreenFlow
             Site = Cases.LevelOf(Cases.Rig, _custom);
             _report = _report.Count > 0 ? _report : ["Time            7:42", "Shots           31", "Accuracy        58%", "Kills           4", "Knocked out     3", "Alarms          1"];
             Screen = wanted;
+            Spread = wanted == FlowScreen.Dossier ? spread : 0;
             _picked = wanted == FlowScreen.Cases ? _picked : 0;
             _clock = wanted == FlowScreen.Casualty ? DeathFormSeconds : 0f;
             _cause = "GUNFIRE";

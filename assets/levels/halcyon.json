@@ -6718,7 +6718,23 @@
           "Radio": null
         }
       ],
-      "TargetSeconds": 480
+      "TargetSeconds": 480,
+      "Place": "North Sea, off the shipping lanes",
+      "When": "0410 hours. Wind force six",
+      "Notes": [
+        {
+          "From": "hask",
+          "Text": "The dock ladder is slick. Don\u0027t hurry it. Their man in the mess is jumpy: come at him from behind or not at all. H."
+        },
+        {
+          "From": "marsh",
+          "Text": "The Chief wants the files. I want the crew. Bring both and I shall overlook the expenses."
+        },
+        {
+          "From": "quill",
+          "Text": "Decoder, mark 2. Hold it to the lock and wait for the pip. Mark 1 also opened Pemberton\u0027s car. Unrelated, we think."
+        }
+      ]
     }
   }
 }

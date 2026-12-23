@@ -4,7 +4,6 @@ using SilverSight.Engine.Rendering;
 using SilverSight.Game.Hud;
 using SilverSight.Sim.Missions;
 using SilverSight.Sim.World;
-using N = System.Numerics;
 
 namespace SilverSight.Game.Screens;
 
@@ -121,9 +120,14 @@ public static partial class PaperScreens
         }
     }
 
+    private static readonly Color StickyYellow = new(238, 216, 112);
+    private static readonly Color QuillGreen = new(30, 104, 62);
+    private static readonly Color QuillSlip = new(214, 224, 200);
+
     /// <summary>
-    /// The dossier: the folder open flat, two pages a spread. Orders; site and kit; objectives. All the words
-    /// are there at once: nothing types itself out and nothing slides in.
+    /// The dossier: the folder open flat, two pages a spread. Orders, with Hask's pencil under the photograph;
+    /// equipment, with Marsh's note and Quill's slip; objectives. All the words are there at once: nothing
+    /// types itself out and nothing slides in.
     /// </summary>
     private static void DrawDossier(HudCanvas canvas, ScreenFlow flow, Texture2D? scene)
     {
@@ -133,8 +137,12 @@ public static partial class PaperScreens
         MissionDef? mission = flow.Mission;
         int pageWidth = Math.Min(172, (Math.Min(canvas.Width, 364) - 12) / 2), middle = canvas.Width / 2;
         Rectangle leftPage = new(middle - pageWidth - 2, 14, pageWidth, 204), rightPage = new(middle + 2, 14, pageWidth, 204);
-        Paper.Folder(canvas, new Rectangle(leftPage.X - 5, 10, pageWidth * 2 + 14, 212), 12, 70);
-        Paper.Type(canvas, entry.Title.Length > 11 ? entry.Title[..11] : entry.Title, leftPage.X + 10, 5, Paper.Ink);
+
+        // The tab is as wide as the case's name needs, up to the folder's own width.
+        int folderWidth = pageWidth * 2 + 14;
+        string name = entry.Title.Length > Paper.Letters(folderWidth - 40) ? entry.Title[..Paper.Letters(folderWidth - 40)] : entry.Title;
+        Paper.Folder(canvas, new Rectangle(leftPage.X - 5, 10, folderWidth, 212), 12, name.Length * PixelFont.Advance + 12);
+        Paper.Type(canvas, name, leftPage.X + 13, 5, Paper.Ink);
         Paper.Page(canvas, leftPage, Paper.Sheet);
         Paper.Page(canvas, rightPage, Paper.Sheet);
         int letters = Paper.Letters(pageWidth - 14), lx = leftPage.X + 7, rx = rightPage.X + 7, top = leftPage.Y + 8;
@@ -159,14 +167,31 @@ public static partial class PaperScreens
                     order.Add("No orders on file.");
                 }
 
-                int onLeft = rows - 2;
+                int onLeft = rows;
                 Paper.Block(canvas, order, lx, top + 16, onLeft);
-                Rectangle photo = Paper.PhotoFrame(canvas, new Rectangle(rx + 6, top + 6, pageWidth - 30, 70));
+                Rectangle photo = Paper.PhotoFrame(canvas, new Rectangle(rx + 6, top + 4, pageWidth - 30, 58));
                 Paper.Clip(canvas, photo.X + 14, photo.Y - 2);
                 Paper.Pencil(canvas, "site photo to come", photo.X + 6, photo.Center.Y - 3, new Color(150, 154, 160));
+                int y = photo.Bottom + 8;
                 if (order.Count > onLeft)
                 {
-                    Paper.Block(canvas, [.. order.Skip(onLeft)], rx, top + 88, (leftPage.Height - 110) / Paper.LinePitch);
+                    y = Paper.Block(canvas, [.. order.Skip(onLeft)], rx, y) + 2;
+                }
+
+                // Hask, in pencil, under whatever the office typed.
+                foreach (DossierNote note in NotesFrom(mission, "hask"))
+                {
+                    foreach (string line in Paper.Wrap(note.Text, letters))
+                    {
+                        if (y <= rightPage.Bottom - 22)
+                        {
+                            Paper.Pencil(canvas, line, rx, y);
+                        }
+
+                        y += Paper.LinePitch;
+                    }
+
+                    y += 4;
                 }
 
                 break;
@@ -174,14 +199,30 @@ public static partial class PaperScreens
 
             case 1:
             {
-                Paper.Type(canvas, "PLAN OF THE SITE", lx, top);
+                // What is signed out, typed; Marsh's yellow note stuck under it; Quill's green slip opposite.
+                Paper.Type(canvas, "EQUIPMENT ISSUED", lx, top);
                 canvas.Rect(lx, top + 10, pageWidth - 14, 1, Paper.Faded);
-                DrawPlan(canvas, flow.Site, new Rectangle(lx, top + 16, pageWidth - 14, leftPage.Height - 44));
-                Paper.Type(canvas, "EQUIPMENT", rx, top);
-                canvas.Rect(rx, top + 10, pageWidth - 14, 1, Paper.Faded);
-                Paper.Block(canvas, Paper.Wrap(entry.Place + ".", letters), rx, top + 16, 3, Paper.Faded);
-                Paper.Type(canvas, "As issued.", rx, top + 52);
-                Paper.Type(canvas, "Signed out to: SPARROW", rx, top + 52 + Paper.LinePitch * 2);
+                int y = top + 16;
+                foreach (SilverSight.Sim.Weapons.WeaponDefinition weapon in SilverSight.Sim.Weapons.Arsenal.CoreFour)
+                {
+                    Paper.Type(canvas, "1", lx, y, Paper.Faded);
+                    Paper.Type(canvas, weapon.Name.Length > letters - 3 ? weapon.Name[..(letters - 3)] : weapon.Name, lx + 14, y);
+                    y += Paper.LinePitch + 1;
+                }
+
+                Paper.Type(canvas, "Signed out to: SPARROW", lx, y + 6, Paper.Faded);
+                y += 26;
+                foreach (DossierNote note in NotesFrom(mission, "marsh"))
+                {
+                    y = Slip(canvas, note.Text, lx + 6, y, pageWidth - 26, StickyYellow, Paper.Ink, pencil: false, singed: false) + 8;
+                }
+
+                int slipY = top + 6;
+                foreach (DossierNote note in NotesFrom(mission, "quill"))
+                {
+                    slipY = Slip(canvas, note.Text, rx + 4, slipY, pageWidth - 22, QuillSlip, QuillGreen, pencil: true, singed: true) + 10;
+                }
+
                 break;
             }
 
@@ -240,46 +281,95 @@ public static partial class PaperScreens
         Paper.Keys(canvas, flow.Spread == ScreenFlow.Spreads - 1 ? "Enter: issue and go   A D: pages   Esc: cases" : "Enter: next page   Tab: straight in   Esc: cases");
     }
 
-    /// <summary>The plan of the site: every room's outline, drawn to fit the page, north up.</summary>
-    private static void DrawPlan(HudCanvas canvas, LevelDef? site, Rectangle into)
+    /// <summary>The notes one person has left in a dossier.</summary>
+    private static IEnumerable<DossierNote> NotesFrom(MissionDef? mission, string who)
     {
-        if (site is null || site.Rooms.Count == 0)
+        foreach (DossierNote note in mission?.Notes ?? [])
         {
-            Paper.Pencil(canvas, "no plan on file", into.X + 4, into.Y + 8);
+            if (string.Equals(note.From, who, StringComparison.OrdinalIgnoreCase))
+            {
+                yield return note;
+            }
+        }
+    }
+
+    /// <summary>
+    /// A small piece of paper stuck or clipped to a page, as tall as its words need: Marsh's yellow note,
+    /// Quill's green slip with its corners singed. Returns the y below it.
+    /// </summary>
+    private static int Slip(HudCanvas canvas, string text, int x, int y, int width, Color paper, Color ink, bool pencil, bool singed)
+    {
+        List<string> lines = Paper.Wrap(text, Paper.Letters(width - 10));
+        int height = lines.Count * Paper.LinePitch + 10;
+        canvas.Rect(x + 1, y + 2, width, height, Color.Black * 0.25f);
+        canvas.Rect(x, y, width, height, paper);
+        canvas.Rect(x, y, width, 3, Color.Black * 0.06f);
+        if (singed)
+        {
+            // Burnt away at two corners, with a brown edge to the burn.
+            Color scorch = new(92, 62, 36);
+            canvas.Rect(x + width - 6, y, 6, 4, scorch);
+            canvas.Rect(x + width - 3, y, 3, 7, scorch);
+            canvas.Rect(x + width - 3, y, 3, 3, Paper.Sheet);
+            canvas.Rect(x, y + height - 4, 5, 4, scorch);
+            canvas.Rect(x, y + height - 2, 2, 2, Paper.Sheet);
+        }
+
+        for (int i = 0; i < lines.Count; i++)
+        {
+            canvas.Typed(lines[i], x + 5, y + 6 + i * Paper.LinePitch, ink, slanted: pencil);
+        }
+
+        return y + height;
+    }
+
+    /// <summary>
+    /// Arriving: the picture comes up out of black, and the case's name, the place and the hour are typed
+    /// at the lower left for a few seconds. Drawn over the mission, which is already being played: it never
+    /// holds a key back.
+    /// </summary>
+    /// <param name="canvas">The HUD's picture.</param>
+    /// <param name="title">The case's name.</param>
+    /// <param name="place">Where it is; may be empty.</param>
+    /// <param name="when">The hour; may be empty.</param>
+    /// <param name="clock">Seconds since the mission began.</param>
+    public static void DrawArrival(HudCanvas canvas, string title, string place, string when, float clock)
+    {
+        if (clock >= ArrivalSeconds)
+        {
             return;
         }
 
-        N.Vector2 low = new(float.MaxValue), high = new(float.MinValue);
-        foreach (RoomDef room in site.Rooms)
+        // Black, then the scene through it.
+        float black = 1f - Math.Clamp((clock - ArrivalBlackSeconds) / ArrivalFadeSeconds, 0f, 1f);
+        if (black > 0f)
         {
-            foreach (N.Vector2 corner in room.Outline)
-            {
-                low = N.Vector2.Min(low, corner);
-                high = N.Vector2.Max(high, corner);
-            }
+            canvas.Rect(0, 0, canvas.Width, canvas.Height, Color.Black * black);
         }
 
-        N.Vector2 size = N.Vector2.Max(high - low, new N.Vector2(1f));
-        float scale = MathF.Min(into.Width / size.X, into.Height / size.Y);
-        Vector2 origin = new(into.X + (into.Width - size.X * scale) / 2f, into.Y + (into.Height - size.Y * scale) / 2f);
-        Vector2 At(N.Vector2 plan) => origin + new Vector2((plan.X - low.X) * scale, (plan.Y - low.Y) * scale);
-        foreach (RoomDef room in site.Rooms)
-        {
-            // Doorways are rooms too, and too small to be worth a line at this size.
-            if (MathF.Abs(SilverSight.Sim.Design.Polygons.SignedArea(room.Outline)) < 1.2f)
-            {
-                continue;
-            }
-
-            for (int i = 0; i < room.Outline.Length; i++)
-            {
-                canvas.Line(At(room.Outline[i]), At(room.Outline[(i + 1) % room.Outline.Length]), 1f, Paper.Ink * 0.75f);
-            }
-        }
-
-        Paper.Pencil(canvas, "N", into.Right - 8, into.Y);
+        // The words come up at once, a line after a line, and go together at the end.
+        float leaving = Math.Clamp((ArrivalSeconds - clock) / 0.6f, 0f, 1f);
+        int x = Left(canvas) + 10, y = canvas.Height - 62;
+        Color ink = new(226, 222, 206);
+        float first = Math.Clamp(clock / 0.3f, 0f, 1f) * leaving;
+        canvas.Typed(title, x + 1, y + 1, Color.Black * first, scale: 2);
+        canvas.Typed(title, x, y, ink * first, scale: 2);
+        canvas.Rect(x, y + 17, HudCanvas.TextWidth(title.Length, 2), 1, ink * (0.5f * first));
+        float second = Math.Clamp((clock - 0.5f) / 0.3f, 0f, 1f) * leaving, third = Math.Clamp((clock - 0.9f) / 0.3f, 0f, 1f) * leaving;
+        canvas.Typed(place, x + 1, y + 23, Color.Black * second);
+        canvas.Typed(place, x, y + 22, ink * second);
+        canvas.Typed(when, x + 1, y + 33, Color.Black * third);
+        canvas.Typed(when, x, y + 32, ink * (0.85f * third));
     }
 
+    /// <summary>Arriving: seconds of black, seconds the scene takes to come through it, and seconds the words stay in all. First guesses.</summary>
+    public const float ArrivalBlackSeconds = 0.35f;
+
+    /// <inheritdoc cref="ArrivalBlackSeconds"/>
+    public const float ArrivalFadeSeconds = 1.3f;
+
+    /// <inheritdoc cref="ArrivalBlackSeconds"/>
+    public const float ArrivalSeconds = 5f;
     /// <summary>
     /// The redaction: black bars slam across the last view in broken rows until nothing is left but one
     /// word, and then that goes too. Drawn over the mission's own picture while the view is still falling.

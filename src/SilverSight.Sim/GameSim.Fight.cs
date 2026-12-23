@@ -170,6 +170,13 @@ public sealed partial class GameSim
         if (wound)
         {
             Events.Add(new SimEvent(SimEventKind.BulletHit, -1, point, 0f, towardsHarm, (int)SurfaceKind.Flesh));
+
+            // A small knock away from it, so a hit is felt as well as seen.
+            Vector2 away = new(-towardsHarm.X, -towardsHarm.Z);
+            if (wasUp && away.LengthSquared() > 1e-6f)
+            {
+                Player.Shove(Vector2.Normalize(away) * Player.Tuning.HitShoveSpeed);
+            }
         }
 
         if (wasUp && PlayerDead)

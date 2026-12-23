@@ -84,6 +84,15 @@ public readonly record struct HudState
     /// <summary>Where the last hit came from, as an angle round the player: 0 ahead, positive to the left, in radians.</summary>
     public float HitAngle { get; init; }
 
+    /// <summary>
+    /// True once an objective has failed and the mission can no longer be completed: said at the lower left
+    /// for as long as you play on, with how to give it up.
+    /// </summary>
+    public bool MissionFailed { get; init; }
+
+    /// <summary>Seconds the mission has run, for the failed line's slow pulse.</summary>
+    public float Seconds { get; init; }
+
     /// <summary>True for a knife or grenades: the number is how many are left, and there is no reserve to show.</summary>
     public bool CountOnly { get; init; }
 
@@ -407,6 +416,8 @@ public sealed class HudDirector
             SubtitleShout = _subtitleShout,
             HitFlash = _hitLeft / HitFlashSeconds,
             HitAngle = _hitAngle,
+            MissionFailed = sim.Mission.Def is not null && !sim.Mission.CanBeCompleted && !sim.PlayerDead,
+            Seconds = (float)sim.Seconds,
             Screen = screen,
             ScreenLines = screen is HudScreen.Terminal or HudScreen.Inventory ? _lines : null,
             ScreenSelected = gear.Selected,
