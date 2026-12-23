@@ -316,6 +316,19 @@ public sealed partial class Level
                 continue;
             }
 
+            // An opening can't reach below the higher of its two floors or above the lower of its two
+            // ceilings: a ray would pass under a floor or over a ceiling and never be stopped. The builder
+            // always gets this right; a level written by hand or by the designer may not.
+            float highestFloor = MathF.Max(
+                MathF.Max(_rooms[roomA].FloorAt(def.A), _rooms[roomA].FloorAt(def.B)),
+                MathF.Max(_rooms[roomB].FloorAt(def.A), _rooms[roomB].FloorAt(def.B)));
+            float lowestTop = MathF.Min(_rooms[roomA].Top, _rooms[roomB].Top);
+            if (def.SillY < highestFloor - OnEdgeTolerance || def.HeadY > lowestTop + OnEdgeTolerance)
+            {
+                _problems.Add(
+                    $"Portal '{def.Id}' reaches from {def.SillY:0.##} to {def.HeadY:0.##}, outside its rooms (floor {highestFloor:0.##}, top {lowestTop:0.##}).");
+            }
+
             int door = -1;
             if (def.Door is not null)
             {

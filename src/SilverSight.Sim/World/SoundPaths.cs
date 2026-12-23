@@ -20,7 +20,14 @@ public static class SoundPaths
     /// <summary>Extra metres for getting through a shut door.</summary>
     public const float ShutDoorLossMetres = 16f;
 
-    private const int MaxRooms = 256;
+    /// <summary>
+    /// The most rooms a level may have for sound to be worked out in it. The search keeps a few numbers a
+    /// room on the stack; past this, sound is not heard at all rather than risk anything worse.
+    /// </summary>
+    public const int MaxRooms = 2048;
+
+    /// <summary>How far above a portal's sill a sound is taken to pass through it at most, in metres: head height, not the top of a tall opening.</summary>
+    private const float OpeningHeight = 2f;
 
     /// <summary>
     /// How well a sound is heard at a listener, by the quietest-losing route through the rooms.
@@ -47,7 +54,12 @@ public static class SoundPaths
 
         // Shortest route from the listener outwards, room by room, by distance travelled plus losses.
         // Each room remembers the point the route entered it by, the cost so far, and whether it passed a shut door.
-        int count = Math.Min(level.Rooms.Count, MaxRooms);
+        int count = level.Rooms.Count;
+        if (count > MaxRooms || sourceRoom >= count || listenerRoom >= count)
+        {
+            return default;
+        }
+
         Span<float> cost = stackalloc float[count];
         Span<bool> done = stackalloc bool[count];
         Span<bool> muffled = stackalloc bool[count];
@@ -92,7 +104,7 @@ public static class SoundPaths
                 }
 
                 Vector2 middle = (portal.A + portal.B) / 2f;
-                Vector3 opening = new(middle.X, (portal.Sill + MathF.Min(portal.Head, portal.Sill + 2f)) / 2f, middle.Y);
+                Vector3 opening = new(middle.X, (portal.Sill + MathF.Min(portal.Head, portal.Sill + OpeningHeight)) / 2f, middle.Y);
                 bool shut = portal.Door >= 0 && state.DoorOpen[portal.Door] < DoorRules.BlocksRaysBelow;
                 float through = cost[current] + Vector3.Distance(entry[current], opening) + PortalLossMetres + (shut ? ShutDoorLossMetres : 0f);
                 if (through < cost[next])

@@ -152,7 +152,14 @@ public sealed class BodyCollider
                         : least == right ? new Vector2(max.X, plan.Y)
                         : least == back ? new Vector2(plan.X, min.Y)
                         : new Vector2(plan.X, max.Y);
-                    Vector2 away = Vector2.Normalize(closest - plan);
+
+                    // The way out is that side's own direction, not a vector worked out from two points:
+                    // with the centre exactly on the face those two are the same, and normalising nothing
+                    // gives a position that is not a number, for good.
+                    Vector2 away = least == left ? -Vector2.UnitX
+                        : least == right ? Vector2.UnitX
+                        : least == back ? -Vector2.UnitY
+                        : Vector2.UnitY;
                     plan = closest + away * shape.Radius;
                     float inward = Vector2.Dot(velocity, away);
                     if (inward < 0f)

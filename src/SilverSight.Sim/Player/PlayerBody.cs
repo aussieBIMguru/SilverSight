@@ -264,10 +264,24 @@ public sealed class PlayerBody
     public Vector3 Forward => Spectator.Forward(Yaw, Pitch);
 
     /// <summary>
-    /// Moves the body a little across the floor: out of someone it has walked into. Walls and props are
-    /// sorted out by the next <see cref="Step"/>.
+    /// Moves the body a little across the floor: out of someone it has walked into. Walls and props still
+    /// hold: pushed against one, it goes only as far as there is room, and never out of the level.
     /// </summary>
-    public void Nudge(Vector2 plan) => Position += new Vector3(plan.X, 0f, plan.Y);
+    public void Nudge(Level level, LevelState state, Vector2 push)
+    {
+        Vector2 plan = new Vector2(Position.X, Position.Z) + push;
+        _collider.Gather(level, state, plan, Position.Y, Shape, Room, _tuning.Radius + 0.1f);
+        Vector2 unused = Vector2.Zero;
+        plan = _collider.PushOut(level, plan, Position.Y, Shape, ref unused);
+        int room = level.FindRoom(new Vector3(plan.X, Position.Y, plan.Y), Room, _tuning.StepHeight + Level.BelowFloorTolerance);
+        if (room < 0)
+        {
+            return;
+        }
+
+        Position = new Vector3(plan.X, Position.Y, plan.Y);
+        Room = room;
+    }
 
     /// <summary>Crouches while the button is held; stands again only where there is room.</summary>
     private void UpdateStance(Level level, in PlayerCommand command, Vector2 plan, float feet, float stepSeconds)

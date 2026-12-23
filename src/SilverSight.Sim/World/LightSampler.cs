@@ -62,7 +62,7 @@ public static class LightSampler
             }
 
             // Doors are treated as shut here whatever they are doing: baked light never passes one (D-56).
-            if (level.RayCast(null, start, direction, distance - SurfaceOffset, room, out _))
+            if (level.RayCast(null, start, direction, distance - SurfaceOffset, room, out _, light: true))
             {
                 continue;
             }
@@ -109,7 +109,7 @@ public static class LightSampler
             }
 
             Vector3 towards = toLamp / distance;
-            if (level.RayCast(null, point, towards, distance - SurfaceOffset, room, out _))
+            if (level.RayCast(null, point, towards, distance - SurfaceOffset, room, out _, light: true))
             {
                 continue;
             }

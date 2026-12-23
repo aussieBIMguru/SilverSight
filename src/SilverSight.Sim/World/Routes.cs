@@ -152,7 +152,14 @@ public sealed class RoutePlanner
         }
 
         AroundProps(room, at, end, path);
-        return path.Add(new Vector3(end.X, _level.Rooms[toRoom].FloorAt(end), end.Y), -1);
+        if (path.Add(new Vector3(end.X, _level.Rooms[toRoom].FloorAt(end), end.Y), -1))
+        {
+            return true;
+        }
+
+        // Too long for a path to hold: no way, and no half a way left behind to be walked by mistake.
+        path.Clear();
+        return false;
     }
 
     /// <summary>Whether this walker can go through a portal, starting from one of its two rooms.</summary>

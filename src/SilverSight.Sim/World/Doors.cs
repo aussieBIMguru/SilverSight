@@ -51,6 +51,10 @@ public sealed class Doors
         for (int i = 0; i < _phase.Length; i++)
         {
             _phase[i] = state.DoorOpen[i] >= 1f ? DoorPhase.Open : DoorPhase.Closed;
+
+            // A door that starts open stays open until someone uses it: it was left that way on purpose.
+            // (Its hold time counts only from when it is next opened.)
+            _holdLeft[i] = float.PositiveInfinity;
         }
     }
 

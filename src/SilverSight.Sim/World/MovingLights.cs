@@ -85,7 +85,7 @@ public static class MovingLights
 
             Vector3 toPoint = point - beam.Position;
             float distance = toPoint.Length();
-            if (!level.RayCast(null, beam.Position, toPoint / distance, distance - LightSampler.SurfaceOffset, light.Room, out _))
+            if (!level.RayCast(null, beam.Position, toPoint / distance, distance - LightSampler.SurfaceOffset, light.Room, out _, light: true))
             {
                 total += beam.Colour * strength;
             }

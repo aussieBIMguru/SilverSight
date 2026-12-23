@@ -332,7 +332,7 @@ public sealed partial class GameSim
 
             // Standing exactly on it (never in play): back out the way the player came.
             Vector2 away = distance > 1e-4f ? offset / distance : new Vector2(MathF.Sin(Player.Yaw), MathF.Cos(Player.Yaw));
-            Player.Nudge(away * (apart - distance));
+            Player.Nudge(Level, State, away * (apart - distance));
         }
     }
 

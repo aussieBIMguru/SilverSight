@@ -127,13 +127,37 @@ public sealed partial class Level
     /// True for a line of sight rather than a bullet: it passes through panes of glass and through the
     /// vision panel of a shut door. (A bullet goes through the panel too, but stops at a pane and breaks it.)
     /// </param>
+    /// <param name="light">
+    /// True for a ray of light: glass casts no shadow, whole or broken. Unlike a look, it does not pass a
+    /// shut door's vision panel: baked light never passes a door (D-56).
+    /// </param>
     public bool RayCast(
-        LevelState? state, Vector3 origin, Vector3 direction, float maxDistance, int startRoom, out RayHit hit, bool sight = false)
+        LevelState? state, Vector3 origin, Vector3 direction, float maxDistance, int startRoom, out RayHit hit, bool sight = false,
+        bool light = false) =>
+        Walk(state, origin, direction, maxDistance, startRoom, out hit, sight, light, out _);
+
+    /// <summary>
+    /// The ray walk behind <see cref="RayCast"/>. Besides the first hit, it says whether the ray left the
+    /// level before going its distance: out of every room, over a rail, above an open-sky wall, or through
+    /// more rooms than one ray will walk. A bullet that leaves has hit nothing. A look that leaves has not
+    /// seen what lies beyond: what is past the edge of the rooms is not drawn, and must not be seen either.
+    /// </summary>
+    private bool Walk(
+        LevelState? state, Vector3 origin, Vector3 direction, float maxDistance, int startRoom, out RayHit hit, bool sight, bool light,
+        out bool left)
     {
         hit = default;
-        int roomIndex = startRoom >= 0 ? startRoom : FindRoom(origin);
+        left = false;
+
+        // A caller's room is trusted only if the origin is really in it: a point offset from a body (a
+        // hand, a muzzle, a lean) may have crossed into the next room, and walking from the wrong room
+        // finds walls that aren't there.
+        int roomIndex = startRoom >= 0 && startRoom < _rooms.Count && Holds(_rooms[startRoom], origin, BelowFloorTolerance)
+            ? startRoom
+            : FindRoom(origin, startRoom);
         if (roomIndex < 0)
         {
+            left = true;
             return false;
         }
 
@@ -166,7 +190,7 @@ public sealed partial class Level
             }
 
             float limit = MathF.Min(exit, maxDistance);
-            if (HitInside(room, state, sight, origin, direction, entered, limit, out hit))
+            if (HitInside(room, state, sight || light, origin, direction, entered, limit, out hit))
             {
                 return true;
             }
@@ -212,6 +236,7 @@ public sealed partial class Level
                 bool solid = crossed.Kind == EdgeKind.Wall && point.Y <= room.Def.CeilingY;
                 if (!solid)
                 {
+                    left = true;
                     return false;
                 }
 
@@ -223,10 +248,14 @@ public sealed partial class Level
             entered = exit;
         }
 
+        left = true;
         return false;
     }
 
-    /// <summary>True if nothing solid lies between two points. Rooms are looked up if not given.</summary>
+    /// <summary>
+    /// True if one point can be seen from another: nothing solid lies between them, and the line between
+    /// them stays inside the level all the way. Rooms are looked up if not given.
+    /// </summary>
     public bool HasLineOfSight(LevelState? state, Vector3 from, Vector3 to, int fromRoom = -1)
     {
         Vector3 offset = to - from;
@@ -236,7 +265,8 @@ public sealed partial class Level
             return true;
         }
 
-        return !RayCast(state, from, offset / distance, distance - RayEpsilon, fromRoom, out _, sight: true);
+        bool blocked = Walk(state, from, offset / distance, distance - RayEpsilon, fromRoom, out _, sight: true, light: false, out bool left);
+        return !blocked && !left;
     }
 
     private static bool Holds(Room room, Vector3 point, float belowFloor)
