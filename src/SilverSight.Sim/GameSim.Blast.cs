@@ -110,7 +110,7 @@ public sealed partial class GameSim
         for (int i = 0; i < Figures.States.Count; i++)
         {
             FigureState figure = Figures.States[i];
-            if (!figure.IsDown && Felt(blast, figure.Position + Vector3.UnitY, out float felt))
+            if (!figure.IsDown && !figure.Absent && Felt(blast, figure.Position + Vector3.UnitY, out float felt))
             {
                 bool died = Figures.Hurt(i, blast.Damage * felt, Seconds, Events);
                 Guards.OnBlast(i, blast.Position, died, Events);

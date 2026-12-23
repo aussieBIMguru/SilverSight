@@ -1,0 +1,162 @@
+using SilverSight.Game;
+using SilverSight.Sim;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Design;
+using SilverSight.Sim.Input;
+using System.Numerics;
+using SilverSight.Sim.Levels;
+using SilverSight.Sim.Missions;
+using SilverSight.Sim.World;
+using Xunit.Abstractions;
+
+namespace SilverSight.Tests.Levels;
+
+/// <summary>
+/// Halcyon Platform as rebuilt to Gavin's map: the level is sound, it is what his notes ask for, and its
+/// new rules hold: a loadout and a kit of its own, armour to find except on the hardest setting,
+/// reinforcements who are not there until the alarm, and hostages who are saved at the helipad and gone.
+/// </summary>
+public sealed class PlatformRigTests(ITestOutputHelper output)
+{
+    private const float Step = 1f / 60f;
+
+    private static Level Build(out List<string> problems)
+    {
+        problems = [];
+        return Bays.BuildRig(PlatformRig.Bay, RigTime.Night, -1, problems);
+    }
+
+    [Fact]
+    public void TheLevel_BuildsWithNoTrouble_AndTheCheckerFindsItPlayable()
+    {
+        LevelDef def = PlatformRig.Build(out IReadOnlyList<string> builderProblems);
+        Level level = Level.Build(def);
+        List<CheckProblem> found = LevelCheck.Problems(def);
+        foreach (string problem in builderProblems.Concat(level.Problems).Concat(found.Select(p => p.ToString())))
+        {
+            output.WriteLine(problem);
+        }
+
+        Assert.Empty(builderProblems);
+        Assert.Empty(level.Problems);
+        Assert.True(LevelCheck.Playable(def));
+    }
+    [Fact]
+    public void NothingCanLockYouOut_StartingAtTheBoat_WithTheCardsGuardsCarry()
+    {
+        Level level = Build(out List<string> problems);
+
+        Assert.Empty(problems);
+        Assert.Empty(SilverSight.Sim.Gear.LockCheck.Problems(level, PlatformRig.StartPad));
+        Assert.Empty(new Mission(level, Difficulty.CovertAgent).Problems);
+    }
+
+    [Fact]
+    public void ItIsTheMapGavinDrew_BoatLadderGantriesLowerRoomsStairHub_AndTheRoomsOffIt()
+    {
+        Level level = Build(out _);
+        foreach (string room in (string[])[
+            PlatformRig.BoatRoom, "gantry.a", "gantry.plat.w", "gantry.plat.e", "under.lobby", "under.store", "under.plant", "stair.top", "hub", "hub.held",
+            "hub.guards", "barracks", "west.ante", "west.lab", "west.held", "west.terminal.room", "west.post", "vault", "deck.main", PlatformRig.PadRoom])
+        {
+            Assert.True(level.RoomIndex(room) >= 0, $"No room '{room}'.");
+        }
+
+        // Two stories of ladder, the sea just under the pontoon, and the main level well above the gantries.
+        Assert.InRange(PlatformRig.LowerY - PlatformRig.PontoonY, 6f, 8f);
+        Assert.InRange(PlatformRig.PontoonY - level.Def.Sky.SeaLevel, 0.3f, 1.2f);
+        Assert.Contains(level.Def.Ladders, ladder => ladder.Room == PlatformRig.BoatRoom);
+
+        // Four legs, a boat, and the rig's underside: scenery nobody can reach.
+        Assert.Equal(4, level.Def.Props.Count(prop => prop.Id.StartsWith("rig.leg.", StringComparison.Ordinal) && prop.Scenery));
+        Assert.Contains(level.Def.Props, prop => prop.Id == "boat.hull" && prop.Scenery);
+
+        // Alarm buttons where the map has an A, and none on the gantries or below.
+        string[] alarms = [.. level.Def.Buttons.Where(button => button.Action == ButtonAction.Alarm).Select(button => button.Room)];
+        Assert.Equal(5, alarms.Length);
+        Assert.DoesNotContain(alarms, room => room.StartsWith("gantry", StringComparison.Ordinal) || room.StartsWith("under", StringComparison.Ordinal));
+
+        // The two cards are on guards, in the rooms the map names; nobody is a dummy and nobody stands idle.
+        FigureDef blue = level.Def.Figures.Single(figure => figure.Guard?.Carries == CardLevel.Blue);
+        FigureDef amber = level.Def.Figures.Single(figure => figure.Guard?.Carries == CardLevel.Amber);
+        Assert.Equal("hub.guards", blue.Room);
+        Assert.Equal("west.lab", amber.Room);
+        Assert.DoesNotContain(level.Def.Figures, figure => figure.Guard is { Dummy: true });
+        Assert.All(level.Def.Figures.Where(figure => figure.Guard is { Wave: 0 }), figure => Assert.NotEmpty(figure.Guard!.Route ?? []));
+        Assert.Contains(level.Def.Figures, figure => figure.Guard is { Kind: GuardKind.Officer });
+        Assert.Contains(level.Def.Figures, figure => figure.Guard is { Kind: GuardKind.Soldier });
+    }
+
+    [Theory]
+    [InlineData("agent", true)]
+    [InlineData("secret", true)]
+    [InlineData("covert", false)]
+    public void YouStartWithWhatTheMissionIssues_NoArmour_AndOneVestIsThereToFind_ExceptOnCovert(string difficulty, bool armourThere)
+    {
+        Level level = Build(out _);
+        GameSim sim = Bays.NewSim(level, PlatformRig.Bay, Difficulty.Find(difficulty));
+
+        // Silenced pistol, pistol, knife, one grenade; and the gadgets already in your pockets.
+        Assert.Equal(["halden_s", "wren9", "knife", "grenade"], sim.Weapons.Slots.Select(slot => slot.Definition.Id));
+        Assert.Equal(1, sim.Weapons.Slots[3].Definition.MagazineSize);
+        Assert.Equal(sim.Weapons.Slots[0].Definition.MagazineSize, sim.Weapons.Slots[0].Magazine);
+        Assert.True(sim.Devices.HasDecoder && sim.Devices.HasCopier && sim.Devices.HasJammer);
+        Assert.Equal(1, sim.Devices.Charges);
+        Assert.Equal(0f, sim.Vitals.Armour);
+
+        int armour = level.Def.Items.ToList().FindIndex(item => item.Kind == ItemKind.Armour);
+        Assert.True(armour >= 0);
+        Assert.Equal(!armourThere, sim.Devices.ItemTaken[armour]);
+
+        // Picked up, it is worn at once.
+        sim.Devices.Give(ItemKind.Armour);
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.Equal(SilverSight.Sim.Player.PlayerVitals.MaxArmour, sim.Vitals.Armour);
+    }
+
+    [Fact]
+    public void TheMenAnAlarmBrings_AreNowhereUntilItRings_ThenComeOutOfTheirDeadEnd()
+    {
+        Level level = Build(out _);
+        GameSim sim = Bays.NewSim(level, PlatformRig.Bay, Difficulty.SecretAgent);
+        int[] reserves = [.. Enumerable.Range(0, level.Figures.Count).Where(i => level.Figures[i].Def.Guard is { Wave: > 0 })];
+        Assert.Equal(6, reserves.Length);
+        Assert.All(reserves, figure => Assert.True(sim.Figures.States[figure].Absent));
+        Assert.All(reserves, figure => Assert.False(sim.Figures.States[figure].Solid));
+
+        // Absent, a bullet goes through where he would be.
+        Vector3 at = sim.Figures.States[reserves[0]].Position + Vector3.UnitY;
+        Assert.False(sim.Figures.RayCast(at + Vector3.UnitX * 3f, -Vector3.UnitX, 6f, sim.Seconds, out int struck, out _) && struck == reserves[0]);
+
+        sim.Guards.RaiseAlarmAt(new Vector3(21f, 0f, 0f), level.RoomIndex("hub"), sim.Events);
+        for (int i = 0; i < 60 * 40; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.Contains(reserves, figure => !sim.Figures.States[figure].Absent);
+        Assert.Contains(reserves, figure => !sim.Figures.States[figure].Absent && Vector3.Distance(sim.Figures.States[figure].Position, level.Figures[figure].Def.Position) > 2f);
+    }
+
+    [Fact]
+    public void TheCrewAreSafeAtTheHelipad_NotAtTheBoat_AndTheWayOutIsTheBoat()
+    {
+        Level level = Build(out _);
+        Mission mission = new(level, Difficulty.Agent);
+
+        Assert.Equal([level.RoomIndex(PlatformRig.PadRoom)], mission.SafeRooms(level));
+        Assert.Equal([level.RoomIndex(PlatformRig.BoatRoom)], mission.ExitRooms);
+        Assert.Equal(2, level.Def.Figures.Count(figure => figure.Role == FigureRole.Hostage));
+        Assert.Contains(level.Def.Figures, figure => figure.Role == FigureRole.Civilian);
+
+        // At the start, standing at the way out, nothing is said and nothing ends.
+        GameSim sim = Bays.NewSim(level, PlatformRig.Bay, Difficulty.Agent);
+        for (int i = 0; i < 90; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
+        Assert.DoesNotContain(sim.Messages, message => message.StartsWith("NOT YET", StringComparison.Ordinal));
+    }
+}

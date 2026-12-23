@@ -100,6 +100,22 @@ public sealed partial class Devices
             case ItemKind.Quest when key is not null && !_quest.Contains(key):
                 _quest.Add(key);
                 break;
+            case ItemKind.Armour:
+                // Not carried: the sim puts it on at once.
+                ArmourTaken++;
+                break;
+        }
+    }
+
+    /// <summary>How many vests of armour have been picked up. The sim puts each on as it is taken.</summary>
+    public int ArmourTaken { get; private set; }
+
+    /// <summary>Takes every item of a kind out of the level before play: armour on the hardest difficulty.</summary>
+    public void Withhold(ItemKind kind)
+    {
+        for (int i = 0; i < _itemTaken.Length; i++)
+        {
+            _itemTaken[i] |= _level.Def.Items[i].Kind == kind;
         }
     }
 
@@ -118,6 +134,7 @@ public sealed partial class Devices
         ItemKind.Copier => "DATA COPIER",
         ItemKind.Charge => "CHARGE",
         ItemKind.Code => "COMBINATION",
+        ItemKind.Armour => "BODY ARMOUR",
         _ => "ITEM",
     };
 

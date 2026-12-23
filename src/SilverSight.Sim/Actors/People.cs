@@ -61,6 +61,7 @@ public sealed class Person
     internal float Speed;
     internal float ReplanIn;
     internal bool Warned;
+    internal float SafeSeconds;
     internal readonly RoutePath Path = new();
 }
 
@@ -105,6 +106,9 @@ public sealed partial class People
 
     /// <inheritdoc cref="ShotFrightMetres"/>
     public const float GunFrightMetres = 8f;
+
+    /// <summary>Seconds after reaching safety before a hostage is gone from the level.</summary>
+    public const float GoneAfterSeconds = 4f;
 
     /// <summary>Seconds of quiet before someone frightened gets up again.</summary>
     public const float FrightSeconds = 3.5f;
@@ -300,8 +304,15 @@ public sealed partial class People
                     break;
 
                 case PersonState.Safe:
-                    // The last few paces, clear of the way in; then they stand.
+                    // The last few paces, clear of the way in; then they stand a moment, and are gone:
+                    // lifted off, as far as the mission is concerned, while you go on.
                     Walk(person, body, person.Path.Done ? 0f : WalkSpeed, stepSeconds, events);
+                    person.SafeSeconds += stepSeconds;
+                    if (person.SafeSeconds >= GoneAfterSeconds)
+                    {
+                        body.Absent = true;
+                    }
+
                     break;
             }
         }

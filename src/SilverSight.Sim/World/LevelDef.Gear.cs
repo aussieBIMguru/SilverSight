@@ -41,6 +41,8 @@ public enum ItemKind
     Code,
     /// <summary>Something a mission is about: a ledger, a tape. Listed, never lost, never dropped.</summary>
     Quest,
+    /// <summary>A vest of body armour: worn the moment it is picked up. Not there at all on the hardest difficulty.</summary>
+    Armour,
 }
 
 /// <summary>What a line of a terminal's menu does.</summary>

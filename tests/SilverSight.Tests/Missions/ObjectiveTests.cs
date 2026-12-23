@@ -333,10 +333,11 @@ public sealed class ObjectiveTests
     {
         GameSim sim = World("agent", Objective("go east", ObjectiveKind.Reach, "east"), Objective("leave", ObjectiveKind.Escape, "west"));
 
-        // Standing at the exit from the start: told once, not every step.
+        // Standing at the exit from the start says nothing: a mission may begin at its own way out (a boat
+        // you come back to), and you are only told on coming back with things still to do.
         Run(sim, 1f);
         Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
-        Assert.Single(sim.Messages, "NOT YET: 1 STILL TO DO");
+        Assert.DoesNotContain(sim.Messages, message => message.StartsWith("NOT YET", StringComparison.Ordinal));
 
         WalkerBot bot = new(sim);
         Assert.True(bot.WalkTo(15f, 5f));

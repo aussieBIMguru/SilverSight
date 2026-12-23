@@ -124,7 +124,7 @@ public sealed class FigureView : IDisposable
             Figure figure = level.Figures[i];
             FigureState figureState = figures.States[i];
             int room = figureState.Room;
-            if (!inView.IsVisible(room))
+            if (figureState.Absent || !inView.IsVisible(room))
             {
                 continue;
             }

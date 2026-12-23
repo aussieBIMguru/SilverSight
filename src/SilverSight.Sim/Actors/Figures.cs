@@ -86,8 +86,15 @@ public sealed class FigureState
     /// <summary>True when a clip that doesn't loop has run to its end.</summary>
     public bool ClipFinished => Clip is { Loops: false } clip && ClipTime >= clip.Length;
 
+    /// <summary>
+    /// True for someone who is not there at all: a guard held back until the alarm, a hostage who has got
+    /// away. Not drawn, not hit, not in anyone's way. (Gavin, 23 Dec 2026: "alarmed guards spawn at dead end
+    /// rooms if needed but they aren't sitting there"; hostages "fade away and are saved".)
+    /// </summary>
+    public bool Absent { get; internal set; }
+
     /// <summary>True while it stands in the way of the player and of other figures.</summary>
-    public bool Solid => !IsDown;
+    public bool Solid => !IsDown && !Absent;
 
     /// <summary>
     /// True for someone the player walks through instead of round: a hostage following close behind, who
@@ -275,6 +282,11 @@ public sealed partial class Figures
         for (int i = 0; i < _states.Length; i++)
         {
             // Skip figures the ray passes nowhere near; posing one costs sixteen matrices.
+            if (_states[i].Absent)
+            {
+                continue;
+            }
+
             Vector3 middle = _states[i].Position + Vector3.UnitY;
             Vector3 toMiddle = middle - origin;
             float along = Vector3.Dot(toMiddle, direction);

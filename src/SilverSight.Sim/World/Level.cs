@@ -377,7 +377,7 @@ public sealed partial class Level
                 owner.ContainsPlan(new Vector2(def.Max.X, def.Min.Z), OnEdgeTolerance) &&
                 owner.ContainsPlan(new Vector2(def.Max.X, def.Max.Z), OnEdgeTolerance) &&
                 owner.ContainsPlan(new Vector2(def.Min.X, def.Max.Z), OnEdgeTolerance);
-            if (!inside)
+            if (!inside && !def.Scenery)
             {
                 _problems.Add($"Prop '{def.Id}' sticks out of room '{def.Room}'. Rays and bodies in the next room will miss it.");
             }

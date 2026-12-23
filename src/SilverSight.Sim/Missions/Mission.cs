@@ -52,7 +52,9 @@ public sealed partial class Mission
     private readonly bool[] _counts;
     private readonly bool[] _innocent;
     private bool _alarmWasOn;
-    private bool _wasAtExit;
+    // True from the start, so a mission that begins at its own way out (a boat you come back to) says
+    // nothing about it until you have been away and come back.
+    private bool _wasAtExit = true;
     private bool _ruleKill, _ruleTouch, _ruleHarm, _ruleAlarm, _ruleSeen;
 
     /// <summary>Sets up a level's mission for a difficulty.</summary>
@@ -116,6 +118,22 @@ public sealed partial class Mission
 
             return rooms;
         }
+    }
+
+    /// <summary>Where a hostage is safe: the mission's safe rooms if it names any, or else the way out.</summary>
+    public IReadOnlyList<int> SafeRooms(Level level)
+    {
+        List<int> rooms = [];
+        foreach (string id in Def?.SafeRooms ?? [])
+        {
+            int room = level.RoomIndex(id);
+            if (room >= 0)
+            {
+                rooms.Add(room);
+            }
+        }
+
+        return rooms.Count > 0 ? rooms : ExitRooms;
     }
 
     /// <summary>What goes in front of a radio line's words in the messages, so whoever plays its voice can tell it apart.</summary>

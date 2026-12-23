@@ -90,6 +90,7 @@ public sealed partial class Guards
             if (guard.Wave > 0)
             {
                 guard.Mind = GuardMind.Reserve;
+                figures.States[i].Absent = def.Guard.Hidden;
             }
         }
 

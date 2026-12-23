@@ -115,6 +115,7 @@ public sealed partial class Guards
             }
 
             sent++;
+            _figures.States[guard.Figure].Absent = false;
             guard.Alert = true;
             guard.Searches = true;
             guard.Notice = Suspicious;

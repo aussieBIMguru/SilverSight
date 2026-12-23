@@ -43,7 +43,10 @@ public static class Bays
     /// <param name="problems">Receives anything the builder or the level had trouble with.</param>
     public static Level BuildRig(string? bay, RigTime time, int maxGuards, List<string> problems)
     {
-        LevelDef def = HalcyonRig.Build(time, out IReadOnlyList<string> builderProblems, guards: GuardsFor(bay, maxGuards));
+        // The platform is its own level, always at night; every other bay is a part of the first rig.
+        LevelDef def = bay == PlatformRig.Bay
+            ? PlatformRig.Build(out IReadOnlyList<string> builderProblems)
+            : HalcyonRig.Build(time, out builderProblems, guards: GuardsFor(bay, maxGuards));
         if (maxGuards >= 0)
         {
             int kept = 0;
@@ -77,7 +80,7 @@ public static class Bays
     /// <param name="seed">The sim's seed: the same seed and the same commands give the same run.</param>
     public static GameSim NewSim(Level level, string? bay, Difficulty difficulty, uint seed = 1)
     {
-        GameSim sim = GameSim.AtPad(level, StartPad(level, bay, out _), difficulty: difficulty, seed: seed, loadout: Arsenal.Everything);
+        GameSim sim = GameSim.AtPad(level, StartPad(level, bay, out _), difficulty: difficulty, seed: seed, loadout: LoadoutOf(level));
         Equip(sim, bay);
         return sim;
     }
@@ -88,9 +91,33 @@ public static class Bays
     /// </summary>
     public static GameSim NewSimAt(Level level, string? bay, Difficulty difficulty, N.Vector3 position, float yaw)
     {
-        GameSim sim = new(level, position, yaw, loadout: Arsenal.Everything, difficulty: difficulty);
+        GameSim sim = new(level, position, yaw, loadout: LoadoutOf(level), difficulty: difficulty);
         Equip(sim, bay);
         return sim;
+    }
+
+    /// <summary>
+    /// What you start a level with: the weapons its mission issues, in its order, or every weapon there is
+    /// if it issues none (a test bay). A knife or grenades come in the number the mission says.
+    /// </summary>
+    public static IReadOnlyList<WeaponDefinition> LoadoutOf(Level level)
+    {
+        LoadoutItem[] issued = level.Def.Mission?.Loadout ?? [];
+        if (issued.Length == 0)
+        {
+            return Arsenal.Everything;
+        }
+
+        List<WeaponDefinition> loadout = [];
+        foreach (LoadoutItem item in issued)
+        {
+            if (Arsenal.Find(item.Weapon) is WeaponDefinition weapon)
+            {
+                loadout.Add(item.Count > 0 && weapon.Kind != WeaponKind.Gun ? weapon with { MagazineSize = item.Count } : weapon);
+            }
+        }
+
+        return loadout.Count > 0 ? loadout : Arsenal.Everything;
     }
 
     /// <summary>

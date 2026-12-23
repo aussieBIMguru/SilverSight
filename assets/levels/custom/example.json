@@ -456,7 +456,8 @@
         "Texture": "crate_wood",
         "TextureMetres": 1,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "prop.2",
@@ -466,7 +467,8 @@
         "Texture": "crate_wood",
         "TextureMetres": 1,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       }
     ],
     "Pads": [
@@ -534,7 +536,8 @@
           "Dummy": false,
           "ChatsWith": null,
           "Wave": 0,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,

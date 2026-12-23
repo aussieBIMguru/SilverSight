@@ -151,9 +151,13 @@ public sealed record PortalDef
 /// it, after which it is gone.
 /// </param>
 /// <param name="Explosive">A fuel drum: a bullet or a blast sets it off, and it takes its neighbours with it.</param>
+/// <param name="Scenery">
+/// Something to look at that nobody can get to: a boat on the water beyond a rail, a rig's leg in the sea.
+/// It may lie outside its room, which only says when it is drawn.
+/// </param>
 public sealed record PropDef(
     string Id, string Room, Vector3 Min, Vector3 Max, string Texture, float TextureMetres = 1f, bool Glass = false,
-    bool Explosive = false);
+    bool Explosive = false, bool Scenery = false);
 
 /// <summary>A named point with a facing: a start point now; guard posts and the rest later.</summary>
 /// <param name="Id">Stable name, such as <c>bay.move</c>.</param>
@@ -206,9 +210,14 @@ public enum GuardKind
 /// wave; 0 for one who is on duty from the start.
 /// </param>
 /// <param name="Carries">A keycard he has on him. It falls where he does, to be picked up.</param>
+/// <param name="Hidden">
+/// For a guard in a wave: true if he is nowhere at all until his wave is sent, and then appears where the
+/// level put him, which should be a dead end out of the way. False leaves him standing there in plain view
+/// from the start, as the first rig's barracks did.
+/// </param>
 public sealed record GuardDef(
     GuardKind Kind = GuardKind.Soldier, string[]? Route = null, bool Dummy = false, string? ChatsWith = null, int Wave = 0,
-    CardLevel Carries = CardLevel.None);
+    CardLevel Carries = CardLevel.None, bool Hidden = false);
 
 /// <summary>
 /// A character in the level. Without <see cref="Guard"/> it only stands and plays its clip: a target. With

@@ -4097,7 +4097,8 @@
         "Texture": "sign_exit",
         "TextureMetres": 0.5,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "corridor.sign.stairs",
@@ -4107,7 +4108,8 @@
         "Texture": "sign_danger",
         "TextureMetres": 0.5,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "control.window",
@@ -4117,7 +4119,8 @@
         "Texture": "glass",
         "TextureMetres": 1,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "store.crate.1",
@@ -4127,7 +4130,8 @@
         "Texture": "crate_wood",
         "TextureMetres": 1,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "store.crate.2",
@@ -4137,7 +4141,8 @@
         "Texture": "crate_wood",
         "TextureMetres": 0.8,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "store.crate.3",
@@ -4147,7 +4152,8 @@
         "Texture": "crate_wood",
         "TextureMetres": 1,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "store.crate.4",
@@ -4157,7 +4163,8 @@
         "Texture": "crate_metal",
         "TextureMetres": 1,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "store.crate.5",
@@ -4167,7 +4174,8 @@
         "Texture": "crate_wood",
         "TextureMetres": 0.7,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "control.desk.1",
@@ -4177,7 +4185,8 @@
         "Texture": "console",
         "TextureMetres": 1,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "control.desk.2",
@@ -4187,7 +4196,8 @@
         "Texture": "console",
         "TextureMetres": 1,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "mess.table.1",
@@ -4197,7 +4207,8 @@
         "Texture": "crate_wood",
         "TextureMetres": 1.6,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "mess.table.2",
@@ -4207,7 +4218,8 @@
         "Texture": "crate_wood",
         "TextureMetres": 1.6,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "pump.tank.1",
@@ -4217,7 +4229,8 @@
         "Texture": "hull_plate",
         "TextureMetres": 2,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "pump.tank.2",
@@ -4227,7 +4240,8 @@
         "Texture": "hull_plate",
         "TextureMetres": 2,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "landing.launch",
@@ -4237,7 +4251,8 @@
         "Texture": "hull_rust",
         "TextureMetres": 1.5,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "landing.launch.cabin",
@@ -4247,7 +4262,8 @@
         "Texture": "hull_plate",
         "TextureMetres": 1.2,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "landing.crate.1",
@@ -4257,7 +4273,8 @@
         "Texture": "crate_wood",
         "TextureMetres": 1,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "landing.crate.2",
@@ -4267,7 +4284,8 @@
         "Texture": "crate_metal",
         "TextureMetres": 0.9,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "landing.drum",
@@ -4277,7 +4295,8 @@
         "Texture": "drum",
         "TextureMetres": 1.1,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "move.box.step",
@@ -4287,7 +4306,8 @@
         "Texture": "crate_wood",
         "TextureMetres": 1.2,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "move.box.jump",
@@ -4297,7 +4317,8 @@
         "Texture": "crate_wood",
         "TextureMetres": 1.2,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "move.box.high",
@@ -4307,7 +4328,8 @@
         "Texture": "crate_wood",
         "TextureMetres": 1.2,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "move.gap.near",
@@ -4317,7 +4339,8 @@
         "Texture": "crate_wood",
         "TextureMetres": 1.2,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "move.gap.far",
@@ -4327,7 +4350,8 @@
         "Texture": "crate_wood",
         "TextureMetres": 1.2,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "deck.container",
@@ -4337,7 +4361,8 @@
         "Texture": "hull_rust",
         "TextureMetres": 2.5,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "deck.crate.1",
@@ -4347,7 +4372,8 @@
         "Texture": "crate_wood",
         "TextureMetres": 1.2,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "deck.crate.2",
@@ -4357,7 +4383,8 @@
         "Texture": "crate_wood",
         "TextureMetres": 1.2,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "deck.crate.3",
@@ -4367,7 +4394,8 @@
         "Texture": "crate_wood",
         "TextureMetres": 1.2,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "deck.pipes",
@@ -4377,7 +4405,8 @@
         "Texture": "pipes",
         "TextureMetres": 0.8,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "deck.drum.1",
@@ -4387,7 +4416,8 @@
         "Texture": "drum",
         "TextureMetres": 1.1,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "deck.drum.2",
@@ -4397,7 +4427,8 @@
         "Texture": "drum",
         "TextureMetres": 1.1,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "deck.screen",
@@ -4407,7 +4438,8 @@
         "Texture": "grating",
         "TextureMetres": 1,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "deck.ramp.paint",
@@ -4417,7 +4449,8 @@
         "Texture": "hazard_stripes",
         "TextureMetres": 0.5,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "light.pillar",
@@ -4427,7 +4460,8 @@
         "Texture": "concrete_wall",
         "TextureMetres": 1,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "light.crate",
@@ -4437,7 +4471,8 @@
         "Texture": "crate_wood",
         "TextureMetres": 0.9,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "light.drum",
@@ -4447,7 +4482,8 @@
         "Texture": "drum",
         "TextureMetres": 1.1,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "deck.mast",
@@ -4457,7 +4493,8 @@
         "Texture": "hull_rust",
         "TextureMetres": 2,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "range.bench",
@@ -4467,7 +4504,8 @@
         "Texture": "crate_metal",
         "TextureMetres": 0.9,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "range.board.3",
@@ -4477,7 +4515,8 @@
         "Texture": "target_board",
         "TextureMetres": 1.2,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "range.board.8",
@@ -4487,7 +4526,8 @@
         "Texture": "target_board",
         "TextureMetres": 1.2,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "range.board.15",
@@ -4497,7 +4537,8 @@
         "Texture": "target_board",
         "TextureMetres": 1.2,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "range.board.30",
@@ -4507,7 +4548,8 @@
         "Texture": "target_board",
         "TextureMetres": 1.2,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "range.panel.concrete_wall",
@@ -4517,7 +4559,8 @@
         "Texture": "concrete_wall",
         "TextureMetres": 1.2,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "range.panel.hull_plate",
@@ -4527,7 +4570,8 @@
         "Texture": "hull_plate",
         "TextureMetres": 1.2,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "range.panel.crate_wood",
@@ -4537,7 +4581,8 @@
         "Texture": "crate_wood",
         "TextureMetres": 1.2,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "range.panel.glass",
@@ -4547,7 +4592,8 @@
         "Texture": "glass",
         "TextureMetres": 1.2,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "dummy.crate",
@@ -4557,7 +4603,8 @@
         "Texture": "crate_wood",
         "TextureMetres": 1,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "wing.lobby.crate",
@@ -4567,7 +4614,8 @@
         "Texture": "crate_metal",
         "TextureMetres": 0.8,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "wing.office.desk",
@@ -4577,7 +4625,8 @@
         "Texture": "console",
         "TextureMetres": 1,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "wing.office.screen",
@@ -4587,7 +4636,8 @@
         "Texture": "glass",
         "TextureMetres": 1,
         "Glass": true,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "wing.vault.crate",
@@ -4597,7 +4647,8 @@
         "Texture": "crate_metal",
         "TextureMetres": 1,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "wing.generator.body",
@@ -4607,7 +4658,8 @@
         "Texture": "console",
         "TextureMetres": 1,
         "Glass": false,
-        "Explosive": false
+        "Explosive": false,
+        "Scenery": false
       },
       {
         "Id": "wing.drum.1",
@@ -4617,7 +4669,8 @@
         "Texture": "drum",
         "TextureMetres": 1.1,
         "Glass": false,
-        "Explosive": true
+        "Explosive": true,
+        "Scenery": false
       },
       {
         "Id": "wing.drum.2",
@@ -4627,7 +4680,8 @@
         "Texture": "drum",
         "TextureMetres": 1.1,
         "Glass": false,
-        "Explosive": true
+        "Explosive": true,
+        "Scenery": false
       }
     ],
     "Pads": [
@@ -5502,7 +5556,8 @@
           "Dummy": true,
           "ChatsWith": null,
           "Wave": 0,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5521,7 +5576,8 @@
           "Dummy": true,
           "ChatsWith": null,
           "Wave": 0,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5540,7 +5596,8 @@
           "Dummy": true,
           "ChatsWith": null,
           "Wave": 0,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5559,7 +5616,8 @@
           "Dummy": true,
           "ChatsWith": null,
           "Wave": 0,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5578,7 +5636,8 @@
           "Dummy": true,
           "ChatsWith": null,
           "Wave": 0,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5597,7 +5656,8 @@
           "Dummy": true,
           "ChatsWith": null,
           "Wave": 0,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5619,7 +5679,8 @@
           "Dummy": true,
           "ChatsWith": null,
           "Wave": 0,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5638,7 +5699,8 @@
           "Dummy": false,
           "ChatsWith": null,
           "Wave": 1,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5657,7 +5719,8 @@
           "Dummy": false,
           "ChatsWith": null,
           "Wave": 1,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5676,7 +5739,8 @@
           "Dummy": false,
           "ChatsWith": null,
           "Wave": 1,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5695,7 +5759,8 @@
           "Dummy": false,
           "ChatsWith": null,
           "Wave": 2,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5714,7 +5779,8 @@
           "Dummy": false,
           "ChatsWith": null,
           "Wave": 2,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5733,7 +5799,8 @@
           "Dummy": false,
           "ChatsWith": null,
           "Wave": 2,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5755,7 +5822,8 @@
           "Dummy": false,
           "ChatsWith": null,
           "Wave": 0,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5776,7 +5844,8 @@
           "Dummy": false,
           "ChatsWith": "guard.wanderer",
           "Wave": 0,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5798,7 +5867,8 @@
           "Dummy": false,
           "ChatsWith": "guard.control",
           "Wave": 0,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5819,7 +5889,8 @@
           "Dummy": false,
           "ChatsWith": null,
           "Wave": 0,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5841,7 +5912,8 @@
           "Dummy": false,
           "ChatsWith": null,
           "Wave": 0,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5864,7 +5936,8 @@
           "Dummy": false,
           "ChatsWith": null,
           "Wave": 0,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5888,7 +5961,8 @@
           "Dummy": false,
           "ChatsWith": null,
           "Wave": 0,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5912,7 +5986,8 @@
           "Dummy": false,
           "ChatsWith": "guard.deck.one",
           "Wave": 0,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5933,7 +6008,8 @@
           "Dummy": false,
           "ChatsWith": null,
           "Wave": 0,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5955,7 +6031,8 @@
           "Dummy": false,
           "ChatsWith": null,
           "Wave": 0,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5977,7 +6054,8 @@
           "Dummy": false,
           "ChatsWith": null,
           "Wave": 0,
-          "Carries": "None"
+          "Carries": "None",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -5999,7 +6077,8 @@
           "Dummy": false,
           "ChatsWith": null,
           "Wave": 0,
-          "Carries": "Blue"
+          "Carries": "Blue",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -6020,7 +6099,8 @@
           "Dummy": false,
           "ChatsWith": null,
           "Wave": 0,
-          "Carries": "Amber"
+          "Carries": "Amber",
+          "Hidden": false
         },
         "Role": "None",
         "Captor": null,
@@ -6734,7 +6814,10 @@
           "From": "quill",
           "Text": "Decoder, mark 2. Hold it to the lock and wait for the pip. Mark 1 also opened Pemberton\u0027s car. Unrelated, we think."
         }
-      ]
+      ],
+      "Loadout": [],
+      "Kit": [],
+      "SafeRooms": []
     }
   }
 }

@@ -285,7 +285,7 @@ public static class LevelCheck
                 Say(CheckSeverity.Error, $"The safe '{device.Id}' has no combination.");
             }
 
-            if (device.Kind == DeviceKind.PlantSpot && !level.Items.Any(item => item.Kind == device.Plant))
+            if (device.Kind == DeviceKind.PlantSpot && !level.Items.Any(item => item.Kind == device.Plant) && !(level.Mission?.Kit ?? []).Contains(device.Plant))
             {
                 Say(CheckSeverity.Warning, $"The spot '{device.Id}' takes a {device.Plant.ToString().ToLowerInvariant()}, and there is none in the level to pick up.");
             }

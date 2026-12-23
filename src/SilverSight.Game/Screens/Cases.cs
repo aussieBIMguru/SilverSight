@@ -35,11 +35,17 @@ public sealed record CaseEntry(string Id, CaseSource Source, int Number, string 
 /// </summary>
 public static class Cases
 {
-    /// <summary>The rig's id in a save file.</summary>
-    public const string RigId = "halcyon";
+    /// <summary>The rig's id in a save file: the platform as rebuilt to Gavin's map (23 Dec 2026).</summary>
+    public const string RigId = "platform";
+
+    /// <summary>The first rig's id: the engine's test level, kept as a demo.</summary>
+    public const string OldRigId = "halcyon";
 
     /// <summary>The rig, as the one mission that exists so far. Outside the twelve, and always open.</summary>
-    public static CaseEntry Rig { get; } = new(RigId, CaseSource.StandIn, 0, "Halcyon Platform", "The test rig, standing in");
+    public static CaseEntry Rig { get; } = new(RigId, CaseSource.StandIn, 0, "Halcyon Platform", "North Sea, by night");
+
+    /// <summary>The first rig, kept as a demo and a test level (Gavin: "keep old rig in as a demo/test thing anyway for now").</summary>
+    public static CaseEntry OldRig { get; } = new(OldRigId, CaseSource.StandIn, 0, "The Old Rig", "The engine's test level, by day");
 
     /// <summary>The campaign, in order (CAMPAIGN.md). All names are placeholders. None has a level yet.</summary>
     public static IReadOnlyList<CaseEntry> Campaign { get; } =
@@ -62,7 +68,7 @@ public static class Cases
     /// <param name="custom">The designer's levels, or null to leave them out.</param>
     public static List<CaseEntry> All(LevelFiles? custom)
     {
-        List<CaseEntry> all = [.. Campaign, Rig];
+        List<CaseEntry> all = [.. Campaign, Rig, OldRig];
         foreach (string name in custom?.Names() ?? [])
         {
             if (custom!.Load(name, []) is { Mission: MissionDef mission })
@@ -88,7 +94,7 @@ public static class Cases
     /// <summary>A case's briefing and objectives, if it has a level: the rig's from its builder, a designer level's from its file.</summary>
     public static MissionDef? MissionOf(CaseEntry entry, LevelFiles? custom) => entry.Source switch
     {
-        CaseSource.StandIn => RigMission.Value,
+        CaseSource.StandIn => (entry.Id == OldRigId ? OldRigLevel : RigLevel).Value.Mission,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []) is LevelDef level ? level.Mission : null,
         _ => null,
     };
@@ -96,13 +102,16 @@ public static class Cases
     /// <summary>A case's level, for the plan of the site in its dossier: the rig's from its builder, a designer level's from its file.</summary>
     public static LevelDef? LevelOf(CaseEntry entry, LevelFiles? custom) => entry.Source switch
     {
-        CaseSource.StandIn => RigLevel.Value,
+        CaseSource.StandIn => (entry.Id == OldRigId ? OldRigLevel : RigLevel).Value,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []),
         _ => null,
     };
 
-    private static readonly Lazy<LevelDef> RigLevel = new(() => HalcyonRig.Build(out _, RigGuards.All));
-    private static readonly Lazy<MissionDef?> RigMission = new(() => RigLevel.Value.Mission);
+    /// <summary>The bay a stand-in case is played in: the platform's own, or the first rig's whole-rig bay.</summary>
+    public static string BayOf(CaseEntry entry) => entry.Id == OldRigId ? "all" : PlatformRig.Bay;
+
+    private static readonly Lazy<LevelDef> RigLevel = new(() => PlatformRig.Build());
+    private static readonly Lazy<LevelDef> OldRigLevel = new(() => HalcyonRig.Build(out _, RigGuards.All));
 
     private static CaseEntry Case(int number, string title, string place) => new($"case.{number:00}", CaseSource.Campaign, number, title, place);
 }

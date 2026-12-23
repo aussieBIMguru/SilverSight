@@ -59,7 +59,16 @@ public sealed partial class GameSim
         Guards = new Guards(level, State, Doors, Figures, new SimRandom(seed * 7919u + 17u), guardTuning);
         Devices = new Devices(level, State, Doors, Guards);
         Mission = new Mission(level, Difficulty);
-        People = new People(level, State, Doors, Figures, Guards, Difficulty, Mission.ExitRooms);
+        People = new People(level, State, Doors, Figures, Guards, Difficulty, Mission.SafeRooms(level));
+        if (!Difficulty.ArmourToFind)
+        {
+            Devices.Withhold(ItemKind.Armour);
+        }
+
+        foreach (ItemKind gadget in level.Def.Mission?.Kit ?? [])
+        {
+            Devices.Give(gadget);
+        }
         _footprints = new BodyFootprint[1 + level.Figures.Count];
     }
 
@@ -258,6 +267,13 @@ public sealed partial class GameSim
         // Devices first: holding Use on a reader mustn't also open the door beside it with the same press.
         bool deviceTookUse = Devices.Step(SeenPlayer(), input.IsHeld(CommandButtons.Use), usePressed, stepSeconds, Seconds, Events, Messages);
 
+        // Armour picked up is put on at once.
+        while (_armourWorn < Devices.ArmourTaken)
+        {
+            _armourWorn++;
+            Vitals.AddArmour(PlayerVitals.MaxArmour);
+        }
+
         // Then people: a hostage is freed by the same hold, unless a device already has it.
         bool personTookUse = People.Step(SeenPlayer(), input.IsHeld(CommandButtons.Use) && !deviceTookUse, stepSeconds, Seconds, Tick, Mission, Events, Messages);
         if (usePressed && !deviceTookUse && !personTookUse && !UseWhatIsAhead() && UseAlsoReloads && Devices.Prompt.Text.Length == 0)
@@ -301,6 +317,8 @@ public sealed partial class GameSim
             TakeWeapon(found);
         }
     }
+
+    private int _armourWorn;
 
     /// <summary>
     /// A weapon comes into the player's hands (R9): one already carried gives its magazine as ammunition, a

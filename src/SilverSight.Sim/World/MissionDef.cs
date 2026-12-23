@@ -96,7 +96,24 @@ public sealed record MissionDef(string Title)
 
     /// <summary>What the rest of the office has added to the dossier, in the order written.</summary>
     public DossierNote[] Notes { get; init; } = [];
+
+    /// <summary>The weapons you start with, in order. Empty leaves it to whoever starts the level (a test bay gives everything).</summary>
+    public LoadoutItem[] Loadout { get; init; } = [];
+
+    /// <summary>The gadgets already on you at the start: a mission doesn't make you find your own tools.</summary>
+    public ItemKind[] Kit { get; init; } = [];
+
+    /// <summary>
+    /// Ids of the rooms where a hostage is safe, when that is not the way out: a helipad they are lifted
+    /// from while you go on. Empty means the way out. A hostage who is safe is soon gone.
+    /// </summary>
+    public string[] SafeRooms { get; init; } = [];
 }
+
+/// <summary>One weapon of a starting loadout.</summary>
+/// <param name="Weapon">The weapon's id, such as <c>halden_s</c>.</param>
+/// <param name="Count">For a knife or grenades, how many; 0 for the weapon's usual number. Ignored for a gun.</param>
+public sealed record LoadoutItem(string Weapon, int Count = 0);
 
 /// <summary>
 /// A note someone has added to a dossier (STORY, "The dossier"): a few lines in their own hand, beside the

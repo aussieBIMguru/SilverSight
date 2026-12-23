@@ -5,8 +5,9 @@ namespace SilverSight.Sim.Gear;
 
 /// <summary>
 /// Checks that nothing in a level can lock the player out (ENGINE §8): starting from a pad with empty
-/// pockets, every room and every item can be reached, picking up cards and keys on the way and using them
-/// on the readers and locks they open. The decoder isn't counted on: a level must be passable without it.
+/// pockets, every room and every item can be reached, picking up cards and keys on the way (a card on a
+/// guard counts: he can be put down), using them on the readers and locks they open, and opening whatever
+/// doors a reachable terminal offers. The decoder isn't counted on: a level must be passable without it.
 /// </summary>
 public static class LockCheck
 {
@@ -68,6 +69,37 @@ public static class LockCheck
                 if (item.Kind == ItemKind.Key)
                 {
                     keys.Add(item.Id);
+                }
+            }
+
+            // A card on a guard is a card to be had: he can be put down wherever he can be got at.
+            foreach (FigureDef figure in level.Def.Figures)
+            {
+                int room = level.RoomIndex(figure.Room);
+                if (figure.Guard is { Carries: > CardLevel.None } guard && room >= 0 && reached[room] && (int)guard.Carries > (int)card)
+                {
+                    card = guard.Carries;
+                    changed = true;
+                }
+            }
+
+            // A terminal that can be reached opens whatever doors its menu offers.
+            foreach (DeviceDef terminal in level.Def.Devices)
+            {
+                int room = level.RoomIndex(terminal.Room);
+                if (terminal.Kind != DeviceKind.Terminal || room < 0 || !reached[room])
+                {
+                    continue;
+                }
+
+                foreach (TerminalEntry entry in terminal.Menu)
+                {
+                    int offered = entry.Action == TerminalAction.UnlockDoor && entry.Door is Vector2 where ? Devices.DoorNear(level, where) : -1;
+                    if (offered >= 0 && !unlocked[offered])
+                    {
+                        unlocked[offered] = true;
+                        changed = true;
+                    }
                 }
             }
 

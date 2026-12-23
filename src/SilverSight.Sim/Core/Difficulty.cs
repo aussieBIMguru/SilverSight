@@ -45,6 +45,9 @@ public sealed record Difficulty
     /// <summary>Armour you start a test bay with: one vest, or none.</summary>
     public required float StartArmour { get; init; }
 
+    /// <summary>Whether a level's body armour is there to be found. Not on the hardest setting (Gavin, 23 Dec 2026).</summary>
+    public bool ArmourToFind { get; init; } = true;
+
     /// <summary>Whether soldiers ever throw a grenade to move you out of cover (R9). Not on the easiest setting.</summary>
     public bool GuardsThrowGrenades { get; init; } = true;
 
@@ -85,6 +88,7 @@ public sealed record Difficulty
     public static Difficulty CovertAgent { get; } = new()
     {
         Name = "covert",
+        ArmourToFind = false,
         ReactionSeconds = 0.35f,
         Accuracy = 1.2f,
         DamageToYou = 1.3f,

@@ -203,7 +203,7 @@ public sealed class ScreenFlowTests : IDisposable
         // With no campaign mission built, the desk opens on the stand-in.
         Assert.Equal(Cases.Rig, CaseUnderThePick(flow));
         Assert.EndsWith("OPEN", desk.Lines[desk.Selected], StringComparison.Ordinal);
-        Assert.Equal("THE TEST RIG, STANDING IN.", desk.Note);
+        Assert.Equal("NORTH SEA, BY NIGHT.", desk.Note);
 
         // Scroll to the top: case 1 is open but not built; case 2 is a number and a bar.
         Press(flow, Enumerable.Repeat(FlowKey.Up, 12).ToArray());
@@ -259,7 +259,7 @@ public sealed class ScreenFlowTests : IDisposable
         ScreenFlow covert = AtTheCases(clearance: 2);
         Press(covert, FlowKey.Confirm, FlowKey.Confirm, FlowKey.Confirm);
         Assert.DoesNotContain(covert.View().Lines, line => line.StartsWith("- ===", StringComparison.Ordinal));
-        Assert.Contains("- DESTROY THE WING'S GENERATOR", covert.View().Lines);
+        Assert.Contains("- DESTROY THE GENERATOR UNDER THE RIG", covert.View().Lines);
     }
 
     [Fact]
@@ -302,9 +302,9 @@ public sealed class ScreenFlowTests : IDisposable
         // Closed at Secret Agent counts at Agent, with no time of its own there, and not at Covert Agent.
         Press(flow, FlowKey.Back, FlowKey.Left, FlowKey.Confirm);
         desk = flow.View();
-        Assert.EndsWith("CLOSED", desk.Lines.Single(line => line.StartsWith("--", StringComparison.Ordinal)), StringComparison.Ordinal);
+        Assert.EndsWith("CLOSED", desk.Lines.Single(line => line.StartsWith("-- HALCYON", StringComparison.Ordinal)), StringComparison.Ordinal);
         Press(flow, FlowKey.Back, FlowKey.Right, FlowKey.Right, FlowKey.Confirm);
-        Assert.EndsWith("OPEN", flow.View().Lines.Single(line => line.StartsWith("--", StringComparison.Ordinal)), StringComparison.Ordinal);
+        Assert.EndsWith("OPEN", flow.View().Lines.Single(line => line.StartsWith("-- HALCYON", StringComparison.Ordinal)), StringComparison.Ordinal);
 
         // The card in the drawer has the field time.
         Press(flow, FlowKey.Back, FlowKey.Back);
@@ -505,8 +505,9 @@ public sealed class ScreenFlowTests : IDisposable
         Assert.True(Levels.Save("gatehouse", level with { Mission = level.Mission! with { Title = "The Gatehouse", Briefing = ["Get out."] } }, out _));
         Assert.True(Levels.Save("plain", ExampleLevel.Build(), out _));
 
+        // Below the platform and the old rig.
         ScreenFlow flow = AtTheCases(custom: true);
-        flow.Press(FlowKey.Down);
+        Press(flow, FlowKey.Down, FlowKey.Down);
         FlowView desk = flow.View();
         Assert.Equal("++ THE GATEHOUSE         OPEN", desk.Lines[desk.Selected]);
         Assert.DoesNotContain(desk.Lines, line => line.Contains("EXAMPLE", StringComparison.Ordinal));

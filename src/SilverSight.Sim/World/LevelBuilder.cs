@@ -257,6 +257,10 @@ public sealed class LevelBuilder
     public void Prop(string id, string room, Vector3 min, Vector3 max, string texture, float textureMetres = 1f) =>
         _props.Add(new PropDef(id, room, min, max, texture, textureMetres));
 
+    /// <summary>Adds something to look at that can't be got to, which may lie outside its room: a boat on the water, a rig's leg.</summary>
+    public void Scenery(string id, string room, Vector3 min, Vector3 max, string texture, float textureMetres = 1f) =>
+        _props.Add(new PropDef(id, room, min, max, texture, textureMetres, Scenery: true));
+
     /// <summary>Adds a pad.</summary>
     public void Pad(string id, string room, Vector3 position, float yawDegrees) =>
         _pads.Add(new PadDef(id, room, position, yawDegrees));

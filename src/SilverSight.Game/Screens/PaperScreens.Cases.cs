@@ -273,10 +273,10 @@ public static partial class PaperScreens
                 Paper.Type(canvas, "EQUIPMENT ISSUED", lx, top);
                 canvas.Rect(lx, top + 10, pageWidth - 14, 1, Paper.Faded);
                 int y = top + 16;
-                foreach (SilverSight.Sim.Weapons.WeaponDefinition weapon in SilverSight.Sim.Weapons.Arsenal.CoreFour)
+                foreach ((string count, string thing) in Issued(mission))
                 {
-                    Paper.Type(canvas, "1", lx, y, Paper.Faded);
-                    Paper.Type(canvas, weapon.Name.Length > letters - 3 ? weapon.Name[..(letters - 3)] : weapon.Name, lx + 14, y);
+                    Paper.Type(canvas, count, lx, y, Paper.Faded);
+                    Paper.Type(canvas, thing.Length > letters - 3 ? thing[..(letters - 3)] : thing, lx + 14, y);
                     y += Paper.LinePitch + 1;
                 }
 
@@ -362,6 +362,37 @@ public static partial class PaperScreens
 
         Paper.Pencil(canvas, $"{flow.Spread + 1}/{ScreenFlow.Spreads}", rightPage.Right - 24, rightPage.Bottom - 12);
         Paper.Keys(canvas, flow.Spread == ScreenFlow.Spreads - 1 ? "Enter: issue and go   A D: pages   Esc: cases" : "Enter: next page   Tab: straight in   Esc: cases");
+    }
+
+    /// <summary>
+    /// What a mission signs out to you: its weapons with how many, then its gadgets. A mission that issues
+    /// nothing in particular (a test level) shows the standard four.
+    /// </summary>
+    private static List<(string Count, string Thing)> Issued(MissionDef? mission)
+    {
+        List<(string, string)> issued = [];
+        foreach (LoadoutItem item in mission?.Loadout ?? [])
+        {
+            if (SilverSight.Sim.Weapons.Arsenal.Find(item.Weapon) is SilverSight.Sim.Weapons.WeaponDefinition weapon)
+            {
+                issued.Add((item.Count > 0 ? $"{item.Count}" : "1", weapon.Name));
+            }
+        }
+
+        foreach (ItemKind gadget in mission?.Kit ?? [])
+        {
+            issued.Add(("1", SilverSight.Sim.Gear.Devices.NameOf(gadget, CardLevel.None)));
+        }
+
+        if (issued.Count == 0)
+        {
+            foreach (SilverSight.Sim.Weapons.WeaponDefinition weapon in SilverSight.Sim.Weapons.Arsenal.CoreFour)
+            {
+                issued.Add(("1", weapon.Name));
+            }
+        }
+
+        return issued;
     }
 
     /// <summary>Ellery's signature and her office, under an order. Returns the y below it.</summary>
