@@ -1,6 +1,8 @@
 # SilverSight: Engine design
 
-*Version 0.12 · 23 Dec 2026. The design from the top down: the whole first, then each system, then how each is proven. `BRIEF.md` says what the game is; this says how the engine is put together. Numbers are first guesses.*
+*Version 0.13 · 23 Dec 2026. The design from the top down: the whole first, then each system, then how each is proven. `BRIEF.md` says what the game is; this says how the engine is put together. Numbers are first guesses.*
+
+*0.13 adds missions, people who aren't guards, and the second body, as built in R12 (§11).*
 
 *0.12 adds the level designer as built in R11 (§10).*
 
@@ -425,3 +427,50 @@ Inside the game's exe, opened with `--edit [name]`. How to use it is `DESIGNER.m
 ### How it is proven
 
 Every command and every tool has tests with no window. Two parts of the rig are made again from nothing by the commands and compared with the builder's (`RigRemadeTests`). The example level is held to its recipe and played. The panels are proven by stills, with a pretend pointer where a click or a drag is needed (`--pointer`, `--tool`, `--edit-play`). What that leaves unproven is in the handover.
+
+## 11. Missions and people (R12)
+
+### A mission is data in the level
+
+`LevelDef.Mission` holds a title, a briefing and a list of objectives (`Sim/World/MissionDef.cs`). An objective is a kind, the ids of what it is about, the easiest difficulty it applies on, and optionally an objective it waits **after**, or for a rule an objective it lasts **until**, and a radio line. One level file is one mission.
+
+`Sim/Missions/Mission.cs` is stepped last in the sim's step. It **watches and never acts**: each open objective is judged from the sim's own state (which room the player is in, what is carried, each device's state, who is alive), and nothing it does changes the world. A level with no mission still has a `Mission`, with no objectives, so the counting is always on.
+
+| Kind | Done when | Fails when |
+|---|---|---|
+| Reach | The player is in a target room | |
+| Collect | Every target is carried | |
+| Use, Open | Every target device has been planted on, or opened (once done, stays done) | A target is destroyed first |
+| Disable | Every target is out of action at once: off or broken, not merely jammed | |
+| Destroy | Every target device is broken, or prop gone | |
+| Rescue | Enough hostages are safe | Too many are dead for that |
+| Protect | (kept) the mission ends | A target dies |
+| Avoid | (kept) its until-objective is done, or the mission ends | Its rule is broken: alarm, seen, kill, harm a civilian, touch anybody |
+| Eliminate | Every target is dead | |
+| Capture | Every target is knocked out or has his hands up | A target is killed |
+| Escape | The player is in a target room with everything else done. It ends the mission. | |
+
+- Things to do are judged before rules, so a rule lifts in the step its until-objective is done.
+- A failed objective doesn't end the mission. At the way out the player is told what is left, or that it has failed.
+- **Whose kill:** the mission compares every figure's health with the step before. A guard's round striking a figure is noted that step, so it isn't the player's. A blast is always counted as the player's (blasts have no owner yet). Practice targets and dummies count for nothing.
+- `MissionStats` counts time, shots (one a pull), hits by zone, kills and knock-outs apart, alarms, civilians harmed, hostages out and lost.
+- It allocates nothing in steady play; lines for the HUD are made only when something happens.
+
+### People who aren't guards
+
+A figure with a `Role` of civilian or hostage belongs to `Sim/Actors/People.cs`. They use the guards' rooms, portals, route planner and collider; they are stepped after devices and before guards.
+
+- **Hostage:** Held → (Use held 1.5 s) → Following or Leaving → Safe in an exit room; Cowering and back when a shot goes off within 14 m; Dead.
+- **The captor's clock:** a hostage may name a guard. When he has seen the player for certain, or the alarm rings, he is flagged `TurnedOnHostage`: the guards' step then makes him stand and face the hostage and do nothing else, and `People` counts 4 s (6 s on the easiest difficulty), once. Down, knocked out or hands up cancels it.
+- **A follower gives way:** `FigureState.GivesWay` lets the player walk through her. She is still solid to guards and doors.
+- **Safe** is being in a room an Escape objective names. At the way out a follower doesn't hang back, and once safe she walks clear of the way in.
+- **Civilian:** Calm → Cowering at a gun pointed their way in plain sight within 8 m, or a shot.
+- Auto-aim skips them; rays don't.
+
+### Bodies and looks
+
+`Skeleton.For(build, skirt)` gives one of six shared skeletons: man or woman, each with no skirt, a knee-length one or a long one. **Every build has its joints at the same heights**, so every pose and clip fits every build; only widths differ. `BodyPart.Skirt` hangs from the pelvis; on a build without one its block is empty and it is neither drawn nor hit. It turns half-way with the mean of the two thighs. An `Outfit` names its build and skirt, and may bare or recolour arms and legs, give the hat its own shell, and add long hair as a shaped piece on the head. What is planned for the twelve missions is `LOOKS.md`.
+
+### How it is proven
+
+Each kind of objective is completed, and failed where it can be, on a two-room level, at each difficulty. Every change of a hostage's state has a test, and the captor's count is timed at each difficulty. `RigBot` plays the rig's mission end to end, freeing the crew and waiting for them; the table of skills against difficulties is in R12's round file. The wrist computer's pages and the results are built from a sim and compared as text.

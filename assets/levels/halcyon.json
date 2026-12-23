@@ -6025,6 +6025,42 @@
         "Role": "None",
         "Captor": null,
         "Follows": true
+      },
+      {
+        "Id": "crew.hand",
+        "Room": "mess",
+        "Position": [5.3, 0, 1.2],
+        "YawDegrees": 90,
+        "Clip": "held",
+        "Outfit": "crew",
+        "Guard": null,
+        "Role": "Hostage",
+        "Captor": "guard.mess",
+        "Follows": true
+      },
+      {
+        "Id": "crew.engineer",
+        "Room": "mess",
+        "Position": [5.3, 0, 2.3],
+        "YawDegrees": 90,
+        "Clip": "held",
+        "Outfit": "crew_woman",
+        "Guard": null,
+        "Role": "Hostage",
+        "Captor": null,
+        "Follows": true
+      },
+      {
+        "Id": "crew.doctor",
+        "Room": "control",
+        "Position": [13.2, 0, -6.5],
+        "YawDegrees": 90,
+        "Clip": "idle",
+        "Outfit": "coat_woman",
+        "Guard": null,
+        "Role": "Civilian",
+        "Captor": null,
+        "Follows": true
       }
     ],
     "Buttons": [
@@ -6579,6 +6615,110 @@
         "WarnSeconds": 0.6
       }
     ],
-    "Mission": null
+    "Mission": {
+      "Title": "Halcyon Platform",
+      "Briefing": [
+        "Halcyon Platform went quiet two days ago. The men who took it are holding the crew in the mess, and have locked something away in the secure wing.",
+        "Go in by the boat dock under the block. Copy the shipping files from the terminal in the wing\u0027s office, get the crew out, and be on the helipad when we come for you.",
+        "The crew are oil men, not soldiers. If their guard sees you coming he will turn on them, and you will have a few seconds."
+      ],
+      "Objectives": [
+        {
+          "Id": "files",
+          "Kind": "Collect",
+          "Text": "Copy the shipping files",
+          "Targets": [
+            "wing.files"
+          ],
+          "From": "agent",
+          "After": null,
+          "Until": null,
+          "Rule": "Alarm",
+          "Count": 0,
+          "Radio": null
+        },
+        {
+          "Id": "crew",
+          "Kind": "Rescue",
+          "Text": "Get the crew to the helipad",
+          "Targets": [],
+          "From": "agent",
+          "After": null,
+          "Until": null,
+          "Rule": "Alarm",
+          "Count": 0,
+          "Radio": null
+        },
+        {
+          "Id": "unharmed",
+          "Kind": "Avoid",
+          "Text": "Harm none of the crew",
+          "Targets": [],
+          "From": "agent",
+          "After": null,
+          "Until": null,
+          "Rule": "HarmCivilian",
+          "Count": 0,
+          "Radio": null
+        },
+        {
+          "Id": "ledger",
+          "Kind": "Collect",
+          "Text": "Take the ledger from the vault safe",
+          "Targets": [
+            "wing.ledger"
+          ],
+          "From": "secret",
+          "After": null,
+          "Until": null,
+          "Rule": "Alarm",
+          "Count": 0,
+          "Radio": null
+        },
+        {
+          "Id": "generator",
+          "Kind": "Destroy",
+          "Text": "Destroy the wing\u0027s generator",
+          "Targets": [
+            "wing.generator"
+          ],
+          "From": "secret",
+          "After": null,
+          "Until": null,
+          "Rule": "Alarm",
+          "Count": 0,
+          "Radio": null
+        },
+        {
+          "Id": "quiet",
+          "Kind": "Avoid",
+          "Text": "Raise no alarm before the files are copied",
+          "Targets": [],
+          "From": "covert",
+          "After": null,
+          "Until": "files",
+          "Rule": "Alarm",
+          "Count": 0,
+          "Radio": "Files received. Make all the noise you like."
+        },
+        {
+          "Id": "out",
+          "Kind": "Escape",
+          "Text": "Reach the helipad",
+          "Targets": [
+            "deck.pad.a",
+            "deck.pad.b",
+            "deck.pad.c"
+          ],
+          "From": "agent",
+          "After": null,
+          "Until": null,
+          "Rule": "Alarm",
+          "Count": 0,
+          "Radio": null
+        }
+      ],
+      "TargetSeconds": 480
+    }
   }
 }

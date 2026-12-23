@@ -1,6 +1,6 @@
 # SilverSight: Looks
 
-*Version 0.1 · 23 Dec 2026 · Who appears in each mission and what they wear. Asked for by Gavin (23 Dec 2026): "more NPC/guard looks and types, possibly a woman in dress base ... so not everyone is a dude", and "look at mission and campaign and plan the looks to suit and cover all of those levels". **A plan: nearly all of it is still to be drawn.** What exists is marked ✔. Changes nothing in `STORY.md` or `CAMPAIGN.md`; where it guesses at a person the story doesn't describe, it says so.*
+*Version 0.2 · 23 Dec 2026 · Who appears in each mission and what they wear. Asked for by Gavin (23 Dec 2026): "more NPC/guard looks and types, possibly a woman in dress base ... so not everyone is a dude", and "look at mission and campaign and plan the looks to suit and cover all of those levels". **A plan: nearly all of it is still to be drawn.** What exists is marked ✔ (the five outfits, two faces and the hard hat marked in R12 have been seen once, in a still). Changes nothing in `STORY.md` or `CAMPAIGN.md`; where it guesses at a person the story doesn't describe, it says so.*
 
 ## 1. The idea
 
@@ -8,7 +8,7 @@ A person on screen is four choices, each made by name:
 
 | Choice | What it is | How many are planned |
 |---|---|---|
-| **Body** | The skeleton's proportions and which shaped parts it has | 2: **man** ✔ and **woman** |
+| **Body** | The skeleton's proportions and which shaped parts it has | 2: **man** ✔ and **woman** ✔ |
 | **Outfit** | A texture for each part (torso, arms, legs, feet), and whether the body wears a **skirt** part, a **coat** part or neither | about 35 |
 | **Head** | A face texture and a hair texture | 12 faces, 8 hairs |
 | **Hat** | A shaped part on the head, or none | 12 |
@@ -35,8 +35,8 @@ Roles: **G** guard, **O** officer, **C** civilian, **H** hostage, **N** named. O
 |---|---|---|---|---|
 | Rig | **Halcyon Platform** | Rig guards G | man | `guard_grey` ✔, cap ✔ |
 | | | Rig officer O | man | `officer_olive` ✔, peaked cap |
-| | | Crew held hostage H | man, woman | `overalls_orange`, hard hat |
-| | | Rig doctor, cook C | woman, man | `coat_white`; `shirt_apron` |
+| | | Crew held hostage H | man, woman | `overalls_orange` ✔, hard hat ✔ |
+| | | Rig doctor, cook C | woman, man | `coat_white` ✔; `shirt_apron` |
 | 1 | **Barracks** | Winter sentries G | man | `greatcoat_grey`, fur cap |
 | | | Barracks soldiers indoors G | man | `guard_grey` ✔, cap ✔ |
 | | | The commandant O | man | `officer_grey`, peaked cap |
@@ -107,9 +107,9 @@ About thirty-five, shared across missions as the level kits are (CAMPAIGN, "Buil
 | `parka_white` | | 10 |
 | `lair_teal` | | 11, 12 |
 | `lair_black` | | 12 |
-| `overalls_orange` | | Rig, 11 |
+| `overalls_orange` ✔ | | Rig, 11 |
 | `overalls_grey` | | 6, 7 |
-| `coat_white` | coat skirts | Rig, 8, 10, 11 |
+| `coat_white` ✔ | coat skirts | Rig, 8, 10, 11 |
 | `shirt_braces` | | 1, 6 |
 | `shirt_apron` | | Rig, 1 |
 | `cardigan` | | 4 |
@@ -122,7 +122,7 @@ About thirty-five, shared across missions as the level kits are (CAMPAIGN, "Buil
 | `dinner_black` | | 5 |
 | `overcoat_dark` | coat skirts | 2, 3, 4, 7, 9 |
 | `jacket_leather` | | 3, 4 |
-| **Women's:** `evening_dress` (three colours) | **long skirt** | 5 |
+| **Women's:** `evening_dress` (three colours; green ✔) | **long skirt** | 5 |
 | `day_dress`, `travel_dress` | knee skirt | 2, 3 |
 | `coat_plum` | coat skirts | 2, 3 |
 | `blouse_skirt` | knee skirt | 6 |
@@ -131,9 +131,9 @@ About thirty-five, shared across missions as the level kits are (CAMPAIGN, "Buil
 
 Overalls, white coats, the Registry, contractor and lair uniforms are worn by both bodies.
 
-**Hats (12):** cap ✔, peaked cap, fur cap, steel helmet, bush hat, beret, hard hat, trilby (Corvane's is its own colour), round rail cap, sou'wester, parka hood with goggles, lair helmet (open and closed).
+**Hats (12):** cap ✔, peaked cap, fur cap, steel helmet, bush hat, beret, hard hat ✔, trilby (Corvane's is its own colour), round rail cap, sou'wester, parka hood with goggles, lair helmet (open and closed).
 
-**Heads:** faces `guard_a` ✔ and `guard_b` ✔, plus ten: four more men (older, moustached, bearded, glasses), five women, and one grey-haired woman for Ellery. Hair: `brown` ✔, `dark` ✔, plus fair, red, grey, bald; and for the woman's body two shapes, **up** and **bobbed**, each of which is a small shaped part.
+**Heads:** faces `guard_a` ✔ and `guard_b` ✔, plus ten: four more men (older, moustached, bearded, glasses), five women (two ✔: `woman_a`, `woman_b`), and one grey-haired woman for Ellery. Hair: `brown` ✔, `dark` ✔, plus fair, red, grey, bald; and for the woman's body two shapes, **up** ✔ and **bobbed** ✔, each of which is a small shaped part.
 
 ## 4. What R12 builds of this
 

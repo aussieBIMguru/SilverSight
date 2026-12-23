@@ -22,23 +22,43 @@ internal sealed partial class DesignerUi
             editor.Apply("Turn figure", LevelEdit.ChangeFigure(level, figure.Id, f => f with { YawDegrees = yaw }));
         }
 
+        // What they look like: any outfit, on whichever body it is made for (LOOKS.md).
+        if (ImGui.BeginCombo("wears", figure.Outfit))
+        {
+            foreach (SilverSight.Sim.Bodies.Outfit outfit in SilverSight.Sim.Bodies.Outfit.All)
+            {
+                if (ImGui.Selectable(outfit.Name, outfit.Name == figure.Outfit) && outfit.Name != figure.Outfit)
+                {
+                    editor.Apply("Change outfit", LevelEdit.ChangeFigure(level, figure.Id, f => f with { Outfit = outfit.Name }));
+                }
+            }
+
+            ImGui.EndCombo();
+        }
+
         bool isGuard = figure.Guard is not null;
         if (ImGui.Checkbox("a guard", ref isGuard))
         {
-            editor.Apply("Change figure", LevelEdit.ChangeFigure(level, figure.Id, f => f with { Guard = isGuard ? new GuardDef() : null }));
+            editor.Apply("Change figure", LevelEdit.ChangeFigure(level, figure.Id, f => f with
+            {
+                Guard = isGuard ? new GuardDef() : null,
+                Role = isGuard ? FigureRole.None : f.Role,
+                Clip = "idle",
+            }));
             return;
         }
 
         if (figure.Guard is not GuardDef guard)
         {
-            ImGui.TextDisabled("A posed figure: he stands, and reacts to nothing.");
+            PersonProperties(level, figure);
             return;
         }
 
+        // Changing the kind of guard changes the uniform to match; nothing else here touches what he wears.
         void Set(GuardDef changed, string what) => editor.Apply(what, LevelEdit.ChangeFigure(level, figure.Id, f => f with
         {
             Guard = changed,
-            Outfit = changed.Kind == GuardKind.Officer ? "officer" : "guard",
+            Outfit = changed.Kind == guard.Kind ? f.Outfit : changed.Kind == GuardKind.Officer ? "officer" : "guard",
         }));
 
         GuardKind kind = Choose("kind", guard.Kind);
@@ -71,6 +91,71 @@ internal sealed partial class DesignerUi
         if (route.Length > 0 && ImGui.Button("Clear his patrol"))
         {
             editor.Apply("Clear patrol", LevelEdit.SetPatrol(level, figure.Id, null));
+        }
+    }
+
+    /// <summary>Someone who isn't a guard: a posed figure, a civilian, or a hostage and who holds them.</summary>
+    private void PersonProperties(LevelDef level, FigureDef figure)
+    {
+        FigureRole role = Choose("role", figure.Role);
+        if (role != figure.Role)
+        {
+            // A hostage starts held; anyone else starts standing.
+            editor.Apply("Change role", LevelEdit.ChangeFigure(level, figure.Id, f => f with { Role = role, Clip = role == FigureRole.Hostage ? "held" : "idle" }));
+            return;
+        }
+
+        switch (figure.Role)
+        {
+            case FigureRole.None:
+                if (ImGui.BeginCombo("pose", figure.Clip))
+                {
+                    foreach (string clip in SilverSight.Sim.Bodies.Poses.Clips.Keys)
+                    {
+                        if (ImGui.Selectable(clip, clip == figure.Clip) && clip != figure.Clip)
+                        {
+                            editor.Apply("Change pose", LevelEdit.ChangeFigure(level, figure.Id, f => f with { Clip = clip }));
+                        }
+                    }
+
+                    ImGui.EndCombo();
+                }
+
+                ImGui.TextDisabled("A posed figure: stands, and reacts to nothing.");
+                break;
+
+            case FigureRole.Civilian:
+                ImGui.TextWrapped("Carries on until a gun is pointed their way or a shot goes off near; then cowers. Harming them is counted.");
+                break;
+
+            case FigureRole.Hostage:
+                bool follows = figure.Follows;
+                if (ImGui.Checkbox("follows you once freed", ref follows))
+                {
+                    editor.Apply("Change hostage", LevelEdit.ChangeFigure(level, figure.Id, f => f with { Follows = follows }));
+                }
+
+                ImGui.TextDisabled(figure.Follows ? "Unticked, they make for the way out alone." : "They make for the way out alone.");
+                if (ImGui.BeginCombo("held by", figure.Captor ?? "nobody"))
+                {
+                    if (ImGui.Selectable("nobody", figure.Captor is null) && figure.Captor is not null)
+                    {
+                        editor.Apply("Change captor", LevelEdit.ChangeFigure(level, figure.Id, f => f with { Captor = null }));
+                    }
+
+                    foreach (FigureDef other in level.Figures)
+                    {
+                        if (other.Guard is not null && ImGui.Selectable(other.Id, other.Id == figure.Captor) && other.Id != figure.Captor)
+                        {
+                            editor.Apply("Change captor", LevelEdit.ChangeFigure(level, figure.Id, f => f with { Captor = other.Id }));
+                        }
+                    }
+
+                    ImGui.EndCombo();
+                }
+
+                ImGui.TextWrapped("If the guard who holds them sees you, he turns on them and counts. Safe when they reach a room an Escape objective names.");
+                break;
         }
     }
 

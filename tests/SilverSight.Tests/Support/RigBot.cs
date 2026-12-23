@@ -27,8 +27,12 @@ internal enum RigStyle
 /// <param name="Health">Health at the end.</param>
 /// <param name="GuardsDown">Guards dead or knocked out at the end.</param>
 /// <param name="Armour">Armour at the end.</param>
+/// <param name="MissionComplete">True if the rig's mission was completed: every objective at its difficulty, and the helipad.</param>
+/// <param name="Failed">The ids of the objectives that failed, joined by commas; empty if none did.</param>
+/// <param name="CrewSaved">How many of the crew reached the helipad.</param>
 internal readonly record struct RigRun(
-    bool Finished, bool Died, bool AlarmRaised, string LastJob, float Seconds, float Health, int GuardsDown, float Armour);
+    bool Finished, bool Died, bool AlarmRaised, string LastJob, float Seconds, float Health, int GuardsDown, float Armour,
+    bool MissionComplete = false, string Failed = "", int CrewSaved = 0);
 
 /// <summary>
 /// A player who clears the rig (R10): from the boat landing, up through the block, across the drill hall to
@@ -40,7 +44,8 @@ internal readonly record struct RigRun(
 /// It proves the route can be done, with every door, card, terminal, safe and charge on it, in the middle of
 /// the garrison. It can't say whether the route is fair or fun.
 /// </remarks>
-internal sealed class RigBot
+/// <remarks>Freeing the crew and waiting for them on the helipad (R12) are in <c>RigBot.Crew.cs</c>.</remarks>
+internal sealed partial class RigBot
 {
     public const float Step = 1f / 60f;
 
@@ -95,7 +100,11 @@ internal sealed class RigBot
         bool done = Play();
         int down = sim.Guards.All.Count(guard => guard.Mind == GuardMind.Down);
         bool onThePad = sim.Player.Room == sim.Level.RoomIndex(HalcyonRig.HelipadRoom);
-        return new RigRun(done && onThePad && !sim.PlayerDead, sim.PlayerDead, _alarm, _job, _seconds, sim.Vitals.Health, down, sim.Vitals.Armour);
+        string failed = string.Join(",", Enumerable.Range(0, sim.Mission.Objectives.Count)
+            .Where(i => sim.Mission.StateOf(i) == SilverSight.Sim.Missions.ObjectiveState.Failed).Select(i => sim.Mission.Objectives[i].Id));
+        return new RigRun(
+            done && onThePad && !sim.PlayerDead, sim.PlayerDead, _alarm, _job, _seconds, sim.Vitals.Health, down, sim.Vitals.Armour,
+            sim.Mission.Outcome == SilverSight.Sim.Missions.MissionOutcome.Complete, failed, sim.People.HostagesSafe);
     }
 
     private bool Play()
@@ -117,7 +126,9 @@ internal sealed class RigBot
             && Job("into the vault", () => Use("wing.reader.vault", () => Status("wing.reader.vault").Opened) && Collect("wing.card.red"))
             && Job("the safe", OpenTheSafe)
             && Job("the charge on the generator", PlantTheCharge)
-            && Job("out to the helipad", () => WalkTo(HalcyonRig.HelipadRoom, new Vector3(35.5f, 1.2f, -4f)));
+            && (!PlaysTheMission || Job("the crew in the mess", FreeTheCrew))
+            && Job("out to the helipad", () => WalkTo(HalcyonRig.HelipadRoom, new Vector3(35.5f, 1.2f, -4f)))
+            && (!PlaysTheMission || Job("waiting for the crew", WaitForTheCrew));
     }
 
     private bool Job(string name, Func<bool> work)

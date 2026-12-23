@@ -32,7 +32,11 @@ public sealed partial class People
     {
         float gap = Vector2.Distance(new Vector2(body.Position.X, body.Position.Z), new Vector2(player.Feet.X, player.Feet.Z));
         bool sameFloor = MathF.Abs(body.Position.Y - player.Feet.Y) < 1.5f;
-        if ((gap < FollowGap && sameFloor) || !player.Alive || player.Room < 0)
+
+        // At the way out they don't hang back: a player standing just inside it would leave them just
+        // outside, a pace short of safe, for ever.
+        bool playerIsOut = Array.IndexOf(_exitRooms, player.Room) >= 0;
+        if ((gap < FollowGap && sameFloor && !playerIsOut) || !player.Alive || player.Room < 0)
         {
             person.Path.Clear();
             Walk(person, body, 0f, stepSeconds, events);
@@ -104,7 +108,7 @@ public sealed partial class People
         float wanted = heading == default ? 0f : target;
         person.Speed = person.Speed < wanted ? MathF.Min(wanted, person.Speed + change) : MathF.Max(wanted, person.Speed - change);
         Vector2 velocity = heading * person.Speed;
-        Vector2 plan = from + velocity * stepSeconds;
+        Vector2 plan = KeepApart(person, from + velocity * stepSeconds, body.Position.Y);
 
         _collider.Gather(_level, _state, plan, body.Position.Y, _shape, body.Room, _shape.Radius + 0.3f);
         plan = _collider.PushOut(_level, plan, body.Position.Y, _shape, ref velocity);
@@ -135,6 +139,39 @@ public sealed partial class People
         Gait gait = walked > Guards.RunsAbove ? GuardClips.Run : GuardClips.Walk;
         _figures.Play(person.Figure, gait.Clip, 0.2f, restart: false);
         _figures.SetClipRate(person.Figure, walked / gait.StrideMetres * gait.Clip.Length);
+    }
+
+    /// <summary>
+    /// Moves someone's next position off any other civilian or hostage standing in it, each giving half, so
+    /// two who follow the same player don't end up as one.
+    /// </summary>
+    private Vector2 KeepApart(Person person, Vector2 plan, float y)
+    {
+        const float apart = Figures.BodyRadius * 2f;
+        for (int i = 0; i < _people.Length; i++)
+        {
+            Person other = _people[i];
+            FigureState them = _figures.States[other.Figure];
+            // Someone already safe is never in the way of someone who isn't yet.
+            if (ReferenceEquals(other, person) || !them.Solid || other.State == PersonState.Safe || MathF.Abs(them.Position.Y - y) > 1f)
+            {
+                continue;
+            }
+
+            Vector2 offset = plan - new Vector2(them.Position.X, them.Position.Z);
+            float distanceSquared = offset.LengthSquared();
+            if (distanceSquared >= apart * apart)
+            {
+                continue;
+            }
+
+            // Exactly on top of each other: part along a line that depends on who they are, so each goes its own way.
+            float distance = MathF.Sqrt(distanceSquared);
+            Vector2 away = distance > 1e-4f ? offset / distance : new Vector2(person.Figure > other.Figure ? 1f : -1f, 0f);
+            plan += away * ((apart - distance) * 0.5f);
+        }
+
+        return plan;
     }
 
     /// <summary>The highest floor under their body that is no more than a step up: what lets them climb stairs.</summary>

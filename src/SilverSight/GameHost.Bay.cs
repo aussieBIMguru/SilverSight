@@ -76,6 +76,13 @@ public sealed partial class GameHost
     /// <summary>After dying: the bay starts again from the top, at once.</summary>
     private void RestartBay()
     {
+        // Playing a level from the designer: start that level again, not the rig.
+        if (_playTesting)
+        {
+            StartPlayTest();
+            return;
+        }
+
         _level = BuildRig();
         UseSim(NewSim());
     }

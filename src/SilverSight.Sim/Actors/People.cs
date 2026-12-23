@@ -295,6 +295,11 @@ public sealed partial class People
                     Leave(person, body, stepSeconds, events);
                     ArriveIfSafe(person, body, messages);
                     break;
+
+                case PersonState.Safe:
+                    // The last few paces, clear of the way in; then they stand.
+                    Walk(person, body, person.Path.Done ? 0f : WalkSpeed, stepSeconds, events);
+                    break;
             }
         }
 
@@ -478,11 +483,17 @@ public sealed partial class People
             return;
         }
 
+        // Safe, and they walk on into the middle of the place: someone who stopped in the way in would
+        // keep the next one out.
         person.State = PersonState.Safe;
-        person.Path.Clear();
-        person.Speed = 0f;
+        Room exit = _level.Rooms[body.Room];
+        Vector3 middle = new(exit.Centre.X, exit.FloorAt(exit.Centre), exit.Centre.Y);
+        if (!_planner.Plan(body.Position, body.Room, middle, body.Room, person.Path))
+        {
+            person.Path.Clear();
+        }
+
         HostagesSafe++;
-        _figures.Play(person.Figure, Idle, 0.3f);
         messages.Add($"HOSTAGE SAFE: {HostagesSafe} OF {Hostages}");
     }
 }

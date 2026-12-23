@@ -61,9 +61,16 @@ Each tool has a letter, shown beside it. A number in Properties takes effect whe
 
 Rooms that overlap on one floor; a thing outside its room; a reader or a lock with no door; a lock whose key is nowhere; a guard sent to a pad that is gone, or along a patrol he can't walk; no start pad; a card or key that can only be reached through the door it opens (an error); a room nobody can reach (a warning). Errors stop F5. Warnings don't.
 
+## People and a mission (added in R12)
+
+- **Pick a figure** and Properties has **wears** (any outfit: guards, crew, white coats, the evening dress) and, if they aren't a guard, a **role**: a posed figure, a civilian, or a hostage. A hostage can be **held by** one of the level's guards, and either follows you once freed or makes for the way out alone.
+- **Pick nothing** and Properties shows the level's **mission**: its title, the time to beat, the briefing, and the objectives. Each objective has what it says, what it asks for, its targets (typed as names, with commas between), the difficulty it starts on, an objective it waits for, and for a rule what it forbids and until when.
+- Hostages are safe in a room an **Escape** objective names. The checker tells you if there is nowhere.
+- F5 plays it with the objectives live; Esc inside a play-test still comes back to the designer, so the wrist computer can't be opened there. Use `--level <name>` to play it properly.
+
 ## What it can't do yet
 
-- Objectives, and anything about difficulty: that is the next round.
+- Click things in the plan to make them an objective's targets: names are typed.
 - Paint a texture on one wall: a room's walls all wear one texture.
 - Copy and paste, or pick several things at once.
 - Rotate a room, or a crate (crates sit square to the grid).

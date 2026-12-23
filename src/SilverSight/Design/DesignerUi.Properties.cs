@@ -21,6 +21,7 @@ internal sealed partial class DesignerUi
             ImGui.TextDisabled("Nothing picked.");
             ImGui.Spacing();
             ImGui.TextWrapped($"{level.Rooms.Count} rooms, {level.Portals.Count(portal => portal.Door is not null)} doors, {level.Figures.Count(figure => figure.Guard is not null)} guards, {level.Devices.Count} devices.");
+            DrawMission(level);
             return;
         }
 

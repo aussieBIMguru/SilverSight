@@ -59,12 +59,83 @@ public static class LevelCheck
         Devices(level, built, problems);
         Guards(level, built, problems);
         Reachable(level, built, problems);
+        PeopleAndMission(level, built, problems);
         problems.Sort((a, b) => a.Severity.CompareTo(b.Severity));
         return problems;
     }
 
     /// <summary>True if a level has nothing that stops it playing: no errors. Warnings are allowed.</summary>
     public static bool Playable(LevelDef level) => !Problems(level).Any(problem => problem.Severity == CheckSeverity.Error);
+
+    /// <summary>
+    /// People and the mission (R12): a look or a pose nobody has drawn; a hostage whose captor isn't a
+    /// guard; an objective about something the level hasn't got; hostages with nowhere to be safe.
+    /// </summary>
+    private static void PeopleAndMission(LevelDef level, Level built, List<CheckProblem> problems)
+    {
+        foreach (FigureDef figure in level.Figures)
+        {
+            ThingRef who = new(ThingKind.Figure, figure.Id);
+            if (!Bodies.Outfit.All.Any(outfit => string.Equals(outfit.Name, figure.Outfit, StringComparison.OrdinalIgnoreCase)))
+            {
+                problems.Add(new CheckProblem(CheckSeverity.Warning, $"'{figure.Id}' wears '{figure.Outfit}', which isn't an outfit. They will be drawn as a guard.", who, figure.Position));
+            }
+
+            if (figure.Role == FigureRole.Hostage && figure.Captor is string captor && !level.Figures.Any(other => other.Id == captor && other.Guard is not null))
+            {
+                problems.Add(new CheckProblem(CheckSeverity.Error, $"The hostage '{figure.Id}' is held by '{captor}', who isn't a guard in this level.", who, figure.Position));
+            }
+
+            if (figure.Role != FigureRole.None && figure.Guard is not null)
+            {
+                problems.Add(new CheckProblem(CheckSeverity.Warning, $"'{figure.Id}' is set as a {figure.Role.ToString().ToLowerInvariant()} and as a guard. They will be a guard.", who, figure.Position));
+            }
+        }
+
+        // Hostages need somewhere to be safe, whether or not anything else is asked of the player.
+        bool wayOut = level.Mission?.Objectives.Any(objective => objective.Kind == ObjectiveKind.Escape && objective.Targets.Length > 0) ?? false;
+        bool hostages = level.Figures.Any(figure => figure.Role == FigureRole.Hostage && figure.Guard is null);
+        if (hostages && !wayOut)
+        {
+            problems.Add(new CheckProblem(CheckSeverity.Warning, "There are hostages but no way out: add an Escape objective naming the room they are safe in."));
+        }
+
+        if (level.Mission is not MissionDef mission)
+        {
+            return;
+        }
+
+        // Looked at on the hardest difficulty, where every objective is in play.
+        Missions.Mission watched = new(built, Core.Difficulty.CovertAgent);
+        foreach (string problem in watched.Problems)
+        {
+            problems.Add(new CheckProblem(CheckSeverity.Error, problem));
+        }
+
+        if (mission.Objectives.Any(objective => objective.Kind == ObjectiveKind.Rescue) && !hostages)
+        {
+            problems.Add(new CheckProblem(CheckSeverity.Error, "The mission asks for hostages to be rescued, and there are none. Set someone's role to hostage."));
+        }
+
+        if (mission.Objectives.Length > 0 && !wayOut)
+        {
+            problems.Add(new CheckProblem(CheckSeverity.Warning, "The mission has no way out. It will end the moment the last thing is done."));
+        }
+
+        foreach (ObjectiveDef objective in mission.Objectives)
+        {
+            bool needsTargets = objective.Kind is not (ObjectiveKind.Avoid or ObjectiveKind.Rescue);
+            if (needsTargets && objective.Targets.Length == 0)
+            {
+                problems.Add(new CheckProblem(CheckSeverity.Error, $"Objective '{objective.Id}' isn't about anything yet: give it a target."));
+            }
+
+            if (objective.Until is string until && !mission.Objectives.Any(other => other.Id == until))
+            {
+                problems.Add(new CheckProblem(CheckSeverity.Error, $"Objective '{objective.Id}' lasts until '{until}', which isn't an objective."));
+            }
+        }
+    }
 
     private static void DoubledNames(LevelDef level, List<CheckProblem> problems)
     {

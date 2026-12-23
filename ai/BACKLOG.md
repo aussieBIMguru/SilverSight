@@ -105,6 +105,24 @@ None yet.
 - The texture tool's tile check steps over joints up to 4 pixels wide. A wider deliberate border would need the texture marked as not tiling.
 - Open areas: uneven ground and foliage (D-51) need an answer before Mission 8.
 
+## Mission loop: left out of R12
+
+Nobody had played the rig's mission when these were written.
+
+- **Hostages, the rest of BRIEF §9:** stop when you hold up; hide behind you in a fight; a small status icon each while one is with you or in danger; a per-mission limit on losses (the Rescue count does that job for now).
+- **Civilians** only cower. Wanted: running for somewhere safe, freezing, and helping (opening a door, giving a code) if no gun is pointed at them.
+- **Whose blast was it?** Every blast is counted as the player's, so a guard's grenade that kills another guard is your kill and breaks a "kill nobody" rule. Blasts need an owner.
+- **"Never seen"** means no guard spotted you for certain. A camera or a spotlight catching you raises the alarm but doesn't count as seen.
+- **Sound and voice for the mission:** objective done, objective failed, mission complete, and the handler's radio lines (BRIEF §11: a small portrait and a garbled voice) are words on the screen only.
+- **The wrist computer as an arm:** the view dropping to a modelled forearm (BRIEF §11). Settings on it. A page too long for the screen is cut off, not scrolled.
+- **Results:** target-time cheats; best times kept; "play it again" is the only way on.
+- **Looks:** about thirty outfits, eleven hats and nine faces in `LOOKS.md` are still to draw, each when its mission is built. The white coat's skirts were narrowed after one look and not looked at again. A woman is as tall as a man; a shorter build needs every clip's hip heights scaled.
+- **The kneel and the cower** have been seen once, standing still, from the front.
+- **Objectives the rig doesn't use** (Reach, Use, Open, Disable, Protect, Eliminate, Capture) are tested on a two-room level only.
+- **The bot** does every job on the route whatever the difficulty asks, and frees the crew last. It can't choose an order, and it never checks who is behind its target.
+- **A terminal's jobs** other than copying files can't be an objective: they leave nothing behind to look at.
+- `RigBot.cs` is 572 lines and `GuardMindTests.cs` 549: split when next touched.
+
 ## Level designer: left out of R11
 
 Nobody had used the designer when these were written; Gavin's first session will reorder them and add to them.
@@ -117,7 +135,7 @@ Nobody had used the designer when these were written; Gavin's first session will
 - **A doorway can't be moved or resized once cut:** delete its two small rooms and cut it again.
 - **Glass and drums** are crates with a box ticked in Properties, not tools of their own.
 - **Terminals' lines and a guard's "chats with"** can't be edited in the panels (the commands exist).
-- **Objectives** and anything about difficulty: R12.
+- **The mission panel** (R12) shows only when nothing is picked, and targets are typed as names; clicking things in the plan to add them would save the typing.
 - **The window's own X closes without asking or autosaving.** File, Close does autosave a named level.
 - **Dear ImGui's assertions stop the program with a dialog.** One is known and avoided (ENGINE §10). A build of cimgui without assertions, or a check of every panel by the pretend pointer in `dev.ps1 check`, would make this safe.
 - **A bot that plays a designed level** end to end: needs objectives (R12).

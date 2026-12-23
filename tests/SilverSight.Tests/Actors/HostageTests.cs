@@ -149,6 +149,52 @@ public sealed class HostageTests
     }
 
     [Fact]
+    public void WithThePlayerStandingJustInsideTheWayOut_AFollowerComesAllTheWayIn()
+    {
+        // Found by the bot on the rig: it stood on the helipad, the crew stopped their usual few paces
+        // behind it on the ramp, and nobody was ever safe.
+        GameSim sim = World();
+        FreeHer(sim);
+        Person hostage = Hostage(sim);
+
+        // A pace inside the east room: nearer the doorway than a follower's gap.
+        WalkerBot bot = new(sim);
+        Assert.True(bot.WalkTo(11f, 5f));
+        Assert.True(bot.WalkTo(13.2f, 5f));
+        float took = RunUntil(sim, () => hostage.State == PersonState.Safe, 15f);
+
+        Assert.True(took >= 0f, $"She stopped at {BodyOf(sim, hostage).Position} in {sim.Level.Rooms[BodyOf(sim, hostage).Room].Def.Id}, {hostage.State}.");
+    }
+
+    [Fact]
+    public void TwoFollowers_DoNotEndUpStandingInOneAnother()
+    {
+        Level level = TwoHalls(null, b =>
+        {
+            b.Person("one", "west", new Vector3(3f, 0f, 3f), 0f, "crew", FigureRole.Hostage);
+            b.Person("two", "west", new Vector3(3f, 0f, 4.2f), 0f, "crew_woman", FigureRole.Hostage);
+        });
+        GameSim sim = new(level, new Vector3(4.2f, 0f, 3.6f), 90f * MathF.PI / 180f, guardTuning: Quiet);
+        sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Holster }, Step);
+
+        // Free one, then the other.
+        foreach (Person person in sim.People.All)
+        {
+            Face(sim, sim.Figures.States[person.Figure].Position);
+            Run(sim, People.FreeSeconds + 0.1f, HoldUse);
+            sim.Step(PlayerCommand.Idle, Step);
+            Assert.Equal(PersonState.Following, person.State);
+        }
+
+        // Lead them across the room and stop.
+        Assert.True(new WalkerBot(sim).WalkTo(10f, 7f));
+        Run(sim, 5f);
+
+        float between = PlanDistance(sim.Figures.States[sim.People.All[0].Figure].Position, sim.Figures.States[sim.People.All[1].Figure].Position);
+        Assert.True(between > Figures.BodyRadius * 1.5f, $"They are {between:0.00} m apart.");
+    }
+
+    [Fact]
     public void AHostageSetToLeaveAlone_OpensTheDoorAndRunsForTheWayOut()
     {
         GameSim sim = World(follows: false);
