@@ -46,7 +46,7 @@ public static partial class Embassy
     {
         // The hall: a chandelier, a long-case clock, pictures, two chairs by the pantry door, posts at the stair's foot.
         HangChandelier(b, "hall.chandelier", Hall, 22f, 4.5f, Ceiling);
-        b.Prop("hall.clock", Hall, new Vector3(16.05f, 0f, 0.5f), new Vector3(16.45f, 2.2f, 1f), "door_panel", 1f);
+        b.Prop("hall.clock", Hall, new Vector3(16.05f, 0f, 0.5f), new Vector3(16.45f, 2.2f, 1f), "wood_polished", 1f);
         Small(b, "hall.clock.face", Hall, 16.47f, 0.75f, 1.6f, 0.3f, 0.3f, "brass");
         Picture(b, "hall.picture.w", Hall, new Vector3(16.03f, 2f, 5f), 1.1f, alongX: false, "painting_portrait");
         Picture(b, "hall.picture.e", Hall, new Vector3(27.97f, 2f, 3.2f), 1.2f, alongX: false, "painting_landscape");
@@ -57,14 +57,14 @@ public static partial class Embassy
         Small(b, "hall.book.open", Hall, 16.55f, 5f, 0.9f, 0.4f, 0.04f, "cloth_white");
 
         // The cloakroom: hats on a shelf over the coats, a bell on the counter, cases left to be called for.
-        b.Prop("cloak.shelf", Cloakroom, new Vector3(8.2f, 1.85f, 0.3f), new Vector3(11.6f, 1.92f, 0.9f), "door_panel", 1f);
+        b.Prop("cloak.shelf", Cloakroom, new Vector3(8.2f, 1.85f, 0.3f), new Vector3(11.6f, 1.92f, 0.9f), "wood_polished", 1f);
         for (int i = 0; i < 4; i++)
         {
             Small(b, $"cloak.hat.{i + 1}", Cloakroom, 8.7f + i * 0.8f, 0.6f, 1.92f, 0.32f, 0.14f, i % 2 == 0 ? "cloth_black" : "cloth_grey");
         }
 
         Small(b, "cloak.bell", Cloakroom, 13f, 3.7f, 1f, 0.12f, 0.08f, "brass");
-        b.Prop("cloak.case.1", Cloakroom, new Vector3(7.2f, 0f, 0.4f), new Vector3(7.9f, 0.55f, 0.9f), "door_wood", 0.7f);
+        b.Prop("cloak.case.1", Cloakroom, new Vector3(7.2f, 0f, 0.4f), new Vector3(7.9f, 0.55f, 0.9f), "wood_polished", 0.7f);
         b.Prop("cloak.case.2", Cloakroom, new Vector3(13.6f, 0f, 0.4f), new Vector3(14.6f, 0.4f, 1f), "crate_wood", 0.8f);
 
         // The smoking room: a picture and a clock over the fire, a card table, decanters, a standing lamp.
@@ -111,15 +111,15 @@ public static partial class Embassy
             Chair(b, $"ballroom.chair.w{i + 1}", Ballroom, 10.5f + i * 1.13f, 15.25f, FaceSouth);
         }
 
-        b.Prop("ballroom.bar", Ballroom, new Vector3(26.5f, 0f, 16.3f), new Vector3(27.05f, 1.05f, 19.7f), "door_panel", 1.1f);
+        b.Prop("ballroom.bar", Ballroom, new Vector3(26.5f, 0f, 16.3f), new Vector3(27.05f, 1.05f, 19.7f), "wood_polished", 1.1f);
         b.Prop("ballroom.bar.shelf", Ballroom, new Vector3(27.72f, 0.9f, 16.3f), new Vector3(27.96f, 2.1f, 19.7f), "wine_rack", 1.2f);
         for (int i = 0; i < 4; i++)
         {
             Small(b, $"ballroom.bar.bottle.{i + 1}", Ballroom, 26.78f, 16.8f + i * 0.8f, 1.05f, 0.09f, 0.28f, "glass");
         }
 
-        b.Prop("ballroom.bass", Ballroom, new Vector3(6.3f, 0f, 20.3f), new Vector3(6.8f, 1.8f, 20.8f), "door_panel", 0.9f);
-        b.Prop("ballroom.stand.2", Ballroom, new Vector3(8.5f, 0f, 22.9f), new Vector3(8.7f, 1.2f, 23.4f), "door_wood", 0.6f);
+        b.Prop("ballroom.bass", Ballroom, new Vector3(6.3f, 0f, 20.3f), new Vector3(6.8f, 1.8f, 20.8f), "wood_polished", 0.9f);
+        b.Prop("ballroom.stand.2", Ballroom, new Vector3(8.5f, 0f, 22.9f), new Vector3(8.7f, 1.2f, 23.4f), "wood_polished", 0.6f);
         Chair(b, "ballroom.cello.chair", Ballroom, 7.7f, 23.2f, FaceEast, cloth: "cloth_black");
         foreach ((string id, float x) in new[] { ("1", 19.5f), ("2", 21f), ("3", 24.2f) })
         {
@@ -139,7 +139,7 @@ public static partial class Embassy
     private static void DressStaff(LevelBuilder b)
     {
         // The pantry: a table of trays by the back stair.
-        b.Prop("pantry.table", Pantry, new Vector3(28.35f, 0f, 7f), new Vector3(28.8f, 0.85f, 8.2f), "door_wood", 0.9f);
+        b.Prop("pantry.table", Pantry, new Vector3(28.35f, 0f, 7f), new Vector3(28.8f, 0.85f, 8.2f), "wood_polished", 0.9f);
         Small(b, "pantry.tray", Pantry, 28.58f, 7.6f, 0.85f, 0.36f, 0.03f, "brass");
 
         // The service corridor: jackets on pegs, baskets of linen.
@@ -187,7 +187,7 @@ public static partial class Embassy
         Small(b, "study.inkstand", Study, 12.4f, 12f, UpperY + 0.85f, 0.2f, 0.1f, "brass");
         b.Prop("study.cabinet", Study, new Vector3(6.1f, UpperY, 9.6f), new Vector3(6.7f, UpperY + 1.4f, 10.8f), "crate_metal", 0.9f);
         Chair(b, "study.armchair", Study, 17.2f, 15.6f, FaceWest, UpperY, "cloth_green");
-        b.Prop("study.sidetable", Study, new Vector3(17.6f, UpperY, 14.2f), new Vector3(18.2f, UpperY + 0.6f, 14.8f), "door_panel", 0.7f);
+        b.Prop("study.sidetable", Study, new Vector3(17.6f, UpperY, 14.2f), new Vector3(18.2f, UpperY + 0.6f, 14.8f), "wood_polished", 0.7f);
         Small(b, "study.sidetable.glass", Study, 17.9f, 14.5f, UpperY + 0.6f, 0.1f, 0.24f, "glass");
         Picture(b, "study.picture.w", Study, new Vector3(8.6f, UpperY + 1.9f, 16.97f), 1.1f, alongX: true, "painting_portrait");
         Picture(b, "study.picture.e", Study, new Vector3(15.4f, UpperY + 1.9f, 16.97f), 1.1f, alongX: true, "painting_landscape");
@@ -217,26 +217,26 @@ public static partial class Embassy
 
         foreach ((string id, float x) in new[] { ("w", 16f), ("e", 28.5f) })
         {
-            b.Prop($"gallery.console.{id}", Gallery, new Vector3(x - 0.6f, UpperY, 19.55f), new Vector3(x + 0.6f, UpperY + 0.85f, 19.95f), "door_panel", 0.9f);
+            b.Prop($"gallery.console.{id}", Gallery, new Vector3(x - 0.6f, UpperY, 19.55f), new Vector3(x + 0.6f, UpperY + 0.85f, 19.95f), "wood_polished", 0.9f);
             Small(b, $"gallery.vase.{id}", Gallery, x, 19.75f, UpperY + 0.85f, 0.2f, 0.34f, "brass");
         }
 
         b.Prop("gallery.tub", Gallery, new Vector3(39.2f, UpperY, 19.3f), new Vector3(39.8f, UpperY + 1.4f, 19.9f), "hedge", 0.9f);
         b.Prop("landing.tub.w", Landing, new Vector3(19.7f, UpperY, 16.3f), new Vector3(20.3f, UpperY + 1.4f, 16.9f), "hedge", 0.9f);
         b.Prop("landing.tub.e", Landing, new Vector3(23.7f, UpperY, 16.3f), new Vector3(24.3f, UpperY + 1.4f, 16.9f), "hedge", 0.9f);
-        b.Prop("pass.console", "up.pass", new Vector3(25.6f, UpperY, 6.4f), new Vector3(27.1f, UpperY + 0.85f, 6.85f), "door_panel", 0.9f);
+        b.Prop("pass.console", "up.pass", new Vector3(25.6f, UpperY, 6.4f), new Vector3(27.1f, UpperY + 0.85f, 6.85f), "wood_polished", 0.9f);
         Small(b, "pass.vase", "up.pass", 26.35f, 6.6f, UpperY + 0.85f, 0.2f, 0.3f, "brass");
         Picture(b, "pass.picture", "up.pass", new Vector3(24.73f, UpperY + 1.9f, 11.5f), 1.1f, alongX: false, "painting_still");
 
         // The guest rooms: bedside tables, a dressing table with its glass, cases, a chair by the balcony door.
-        b.Prop("guest.1.bedside", "up.guest.1", new Vector3(8.7f, UpperY, 24.4f), new Vector3(9.3f, UpperY + 0.6f, 25f), "door_panel", 0.7f);
-        b.Prop("guest.1.dresser", "up.guest.1", new Vector3(11f, UpperY, 24.6f), new Vector3(12.6f, UpperY + 0.8f, 25.1f), "door_panel", 0.9f);
+        b.Prop("guest.1.bedside", "up.guest.1", new Vector3(8.7f, UpperY, 24.4f), new Vector3(9.3f, UpperY + 0.6f, 25f), "wood_polished", 0.7f);
+        b.Prop("guest.1.dresser", "up.guest.1", new Vector3(11f, UpperY, 24.6f), new Vector3(12.6f, UpperY + 0.8f, 25.1f), "wood_polished", 0.9f);
         b.Prop("guest.1.glass", "up.guest.1", new Vector3(11.3f, UpperY + 0.8f, 25.12f), new Vector3(12.3f, UpperY + 1.8f, 25.17f), "glass", 1f);
-        b.Prop("guest.1.case", "up.guest.1", new Vector3(6.4f, UpperY, 20.6f), new Vector3(7.2f, UpperY + 0.5f, 21.1f), "door_wood", 0.7f);
+        b.Prop("guest.1.case", "up.guest.1", new Vector3(6.4f, UpperY, 20.6f), new Vector3(7.2f, UpperY + 0.5f, 21.1f), "wood_polished", 0.7f);
         Picture(b, "guest.1.picture", "up.guest.1", new Vector3(6.03f, UpperY + 1.9f, 23.6f), 1f, alongX: false, "painting_landscape");
-        b.Prop("guest.2.bedside", GuestRoom, new Vector3(19f, UpperY, 24.4f), new Vector3(19.6f, UpperY + 0.6f, 25f), "door_panel", 0.7f);
+        b.Prop("guest.2.bedside", GuestRoom, new Vector3(19f, UpperY, 24.4f), new Vector3(19.6f, UpperY + 0.6f, 25f), "wood_polished", 0.7f);
         Chair(b, "guest.2.chair", GuestRoom, 25.6f, 24.3f, FaceWest, UpperY, "cloth_green");
-        b.Prop("guest.2.case", GuestRoom, new Vector3(20.2f, UpperY, 20.6f), new Vector3(21f, UpperY + 0.5f, 21.1f), "door_wood", 0.7f);
+        b.Prop("guest.2.case", GuestRoom, new Vector3(20.2f, UpperY, 20.6f), new Vector3(21f, UpperY + 0.5f, 21.1f), "wood_polished", 0.7f);
         Picture(b, "guest.2.picture", GuestRoom, new Vector3(16.33f, UpperY + 1.9f, 21.6f), 1f, alongX: false, "painting_still");
         b.Prop("balcony.urn.e", Balcony, new Vector3(26.2f, UpperY, 25.7f), new Vector3(26.8f, UpperY + 0.9f, 26.3f), "wall_stone", 0.8f);
     }
@@ -295,13 +295,14 @@ public static partial class Embassy
         }
 
         b.Scenery("pavilion.roof", "garden.east", new Vector3(35.3f, 2.5f, 40.9f), new Vector3(39.1f, 2.75f, 44.9f), "ceiling_plaster", 1.5f);
-        Chair(b, "pavilion.seat.1", "garden.east", 36.7f, 44.2f, FaceNorth, cloth: "door_wood");
-        Chair(b, "pavilion.seat.2", "garden.east", 37.7f, 44.2f, FaceNorth, cloth: "door_wood");
+        Chair(b, "pavilion.seat.1", "garden.east", 36.7f, 44.2f, FaceNorth, cloth: "wood_polished");
+        Chair(b, "pavilion.seat.2", "garden.east", 37.7f, 44.2f, FaceNorth, cloth: "wood_polished");
         b.Lamp("pavilion.lamp", "garden.east", new Vector3(37.2f, 2.3f, 42.9f), Lantern, 5f);
         foreach ((string id, string room, float x, float z) in new[] { ("far.w", Garden, 12.4f, 45.2f), ("far.e", Garden, 24.5f, 45.2f), ("east", "garden.east", 31f, 45.1f) })
         {
             b.Prop($"garden.tree.{id}", room, new Vector3(x - 0.2f, 0f, z - 0.2f), new Vector3(x + 0.2f, 2.2f, z + 0.2f), "timber_wall", 0.8f);
-            b.Scenery($"garden.tree.{id}.crown", room, new Vector3(x - 1.5f, 2f, z - 1.5f), new Vector3(x + 1.5f, 4.8f, z + 1.5f), "hedge", 1.6f);
+                        b.Scenery($"garden.tree.{id}.crown", room, new Vector3(x - 1.3f, 2f, z - 1.3f), new Vector3(x + 1.3f, 3.5f, z + 1.3f), "hedge", 1.6f);
+            b.Scenery($"garden.tree.{id}.top", room, new Vector3(x - 0.8f, 3.5f, z - 0.8f), new Vector3(x + 0.8f, 4.7f, z + 0.8f), "hedge", 1.6f);
         }
     }
 }

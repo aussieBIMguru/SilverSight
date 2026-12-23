@@ -59,6 +59,22 @@ public static partial class Embassy
         // Below stairs: more hands in the kitchen.
         Stand("cook.2", Kitchen, 33.4f, 15.4f, FaceNorth, "coat_man");
         Stand("scullery", Kitchen, 32.5f, 17f, FaceWest, "coat_woman");
-        Stand("waiter.kitchen", Kitchen, 37.4f, 23.4f, FaceWest, "waiter");
+
+        // And those with somewhere to be: two waiters between the kitchen and the rooms they serve, and
+        // two guests taking a turn through the house and out to the fountain.
+        string Stop(string id, string room, float x, float z, float facing)
+        {
+            b.Pad(id, room, new Vector3(x, 0f, z), facing);
+            return id;
+        }
+
+        b.Stroller("waiter.kitchen", Kitchen, new Vector3(37.4f, 0f, 23.4f), FaceWest, "waiter",
+            Stop("round.buffet.kitchen", Kitchen, 37.4f, 23.4f, FaceWest), Stop("round.buffet.ballroom", Ballroom, 21.4f, 25.2f, FaceSouth));
+        b.Stroller("waiter.tray", Dining, new Vector3(33f, 0f, 12.4f), FaceNorth, "waiter",
+            Stop("round.tray.dining", Dining, 33f, 12.4f, FaceNorth), Stop("round.tray.kitchen", Kitchen, 36.6f, 16.2f, FaceWest));
+        b.Stroller("guest.turn.1", Hall, new Vector3(23.6f, 0f, 3.4f), FaceSouth, "guest",
+            Stop("round.turn.hall", Hall, 23.6f, 3.4f, FaceSouth), Stop("round.turn.ballroom", Ballroom, 15.4f, 24.4f, FaceEast), Stop("round.turn.terrace", Terrace, 22.6f, 28.8f, FaceSouth));
+        b.Stroller("guest.turn.2", TerraceWest, new Vector3(11.6f, 0f, 28.6f), FaceSouth, "evening_dress",
+            Stop("round.air.terrace", TerraceWest, 11.6f, 28.6f, FaceSouth), Stop("round.air.fountain", Garden, 17.6f, 36f, FaceSouth), Stop("round.air.bench", Garden, 22.6f, 40f, FaceWest));
     }
 }

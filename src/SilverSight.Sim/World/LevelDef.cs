@@ -312,6 +312,12 @@ public sealed record FigureDef(
 
     /// <summary>For a hostage: true to follow the player once freed; false to run for the exit alone.</summary>
     public bool Follows { get; init; } = true;
+
+    /// <summary>
+    /// For a civilian with somewhere to be: ids of pads they walk between in turn while nothing frightens
+    /// them, standing a while at each. A waiter between the kitchen and the buffet. Empty stays put.
+    /// </summary>
+    public string[] Round { get; init; } = [];
 }
 
 /// <summary>What a wall button does when used. Stand-ins for the test bays until devices arrive (M5).</summary>

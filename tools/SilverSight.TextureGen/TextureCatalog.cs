@@ -117,6 +117,7 @@ public static class TextureCatalog
         new("wine_rack", Tiling.Both, PartyPainters.WineRack),
         new("window_glow", Tiling.Both, PartyPainters.WindowGlow),
         new("brass", Tiling.Both, DressingPainters.Brass),
+        new("wood_polished", Tiling.Both, DressingPainters.WoodPolished),
         new("painting_landscape", Tiling.None, DressingPainters.PaintingLandscape),
         new("painting_portrait", Tiling.None, DressingPainters.PaintingPortrait),
         new("painting_still", Tiling.None, DressingPainters.PaintingStill),

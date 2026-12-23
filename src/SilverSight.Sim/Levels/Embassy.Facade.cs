@@ -74,8 +74,8 @@ public static partial class Embassy
         b.Lamp("terrace.flood.w", TerraceWest, new Vector3(9f, 0.3f, 28.4f), WarmLamp, 8f, breakable: false);
         b.Lamp("terrace.flood.e", Terrace, new Vector3(21f, 0.3f, 28.4f), WarmLamp, 8f, breakable: false);
         b.Lamp("garden.side.lamp", "garden.side", new Vector3(34.6f, 2.7f, 27.5f), CoolLamp, 6f);
-        b.Lamp("garden.lantern.ne", Garden, new Vector3(25f, 1.6f, 36.5f), Lantern, 5.5f);
-        b.Lamp("garden.lantern.sw", Garden, new Vector3(12f, 1.6f, 44.6f), Lantern, 5f);
+        b.Lamp("garden.lantern.ne", Garden, new Vector3(25f, 1.8f, 36.5f), Lantern, 8f);
+        b.Lamp("garden.lantern.sw", Garden, new Vector3(12f, 1.8f, 42f), Lantern, 7f);
 
         // Inside, the curtains: drawn across every window of the rooms a guest sees.
         void Curtain(string id, string room, float x0, float z0, float x1, float z1) =>

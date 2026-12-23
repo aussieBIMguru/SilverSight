@@ -24,6 +24,17 @@ internal static class DressingPainters
         }).Quantise(Ramp(brass, 6, 0.66f, 1.4f));
     }
 
+    /// <summary>Polished dark wood for furniture: a long straight grain with a soft shine, no joints.</summary>
+    public static Canvas WoodPolished()
+    {
+        Rgba wood = C(0x4E2E1C);
+        return new Canvas(S, S).Paint((x, y) =>
+        {
+            float grain = Noise.Stretched(x, y, S, 32, 3, 346), figure = Noise.Cloud(x, y, S, 16, 347);
+            return wood.Scaled(0.84f + 0.3f * grain + 0.1f * (figure - 0.5f));
+        }).Quantise(Ramp(wood, 7, 0.78f, 1.22f));
+    }
+
     /// <summary>Puts a gilt frame five pixels wide round a picture.</summary>
     private static Canvas Framed(Canvas canvas)
     {

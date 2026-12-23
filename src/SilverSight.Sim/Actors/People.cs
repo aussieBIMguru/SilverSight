@@ -62,6 +62,8 @@ public sealed class Person
     internal float ReplanIn;
     internal bool Warned;
     internal bool OffSeat;
+    internal int RoundAt;
+    internal float RoundWait;
     internal float SafeSeconds;
     internal readonly RoutePath Path = new();
 }
@@ -323,6 +325,10 @@ public sealed partial class People
                     if (player.GunUp && player.Alive && SeesGun(player, body))
                     {
                         Frighten(person);
+                    }
+                    else if (person.Def.Round.Length > 1)
+                    {
+                        Stroll(person, body, stepSeconds, events);
                     }
 
                     break;

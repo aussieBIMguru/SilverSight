@@ -147,11 +147,13 @@ public sealed class EmbassyTests(ITestOutputHelper output)
         Assert.Equal(Embassy.Gallery, bot.Room);
     }
 
-    [Fact]
-    public void HandsEmptyDownstairs_NobodyChallengesAGuest_AndAFreeChairCanBeTaken()
+    [Theory]
+    [InlineData("agent")]
+    [InlineData("covert")]
+    public void HandsEmptyDownstairs_NobodyChallengesAGuest_AndAFreeChairCanBeTaken(string difficulty)
     {
         Level level = Build(out _);
-        GameSim sim = Bays.NewSim(level, Embassy.Bay, Difficulty.Agent);
+        GameSim sim = Bays.NewSim(level, Embassy.Bay, Difficulty.Find(difficulty));
         sim.Devices.Paused = true;
         WalkerBot bot = new(sim);
 
@@ -160,6 +162,8 @@ public sealed class EmbassyTests(ITestOutputHelper output)
         foreach ((float x, float z) in way)
         {
             Assert.True(bot.WalkTo(x, z, seconds: 20f), $"Stopped short of ({x}, {z}) at {sim.Player.Position} in {bot.Room}.");
+            GuardState most = sim.Guards.All.MaxBy(guard => guard.Notice)!;
+            output.WriteLine($"({x}, {z}): {most.Id} notice {most.Notice:0.00}, sees {most.SeesPlayer}, fault {sim.Guards.Fault}, rule {sim.Mission.StateOf("unchallenged")}");
         }
 
         Assert.Equal(Embassy.Ballroom, bot.Room);
@@ -178,6 +182,9 @@ public sealed class EmbassyTests(ITestOutputHelper output)
         Assert.False(sim.Guards.AlarmOn);
         Assert.DoesNotContain(sim.Guards.All, guard => guard.HasSpotted);
         Assert.True(sim.Guards.Doubt < 0.3f, $"Doubt reached {sim.Guards.Doubt:0.00} sat among the guests.");
+
+        // On Covert the rule against being challenged is still kept: walking in like a guest must never break it.
+        Assert.Equal(difficulty == "covert" ? ObjectiveState.Open : ObjectiveState.Waiting, sim.Mission.StateOf("unchallenged"));
     }
 
     [Theory]
@@ -434,6 +441,39 @@ public sealed class EmbassyTests(ITestOutputHelper output)
         Assert.False(sim.Guards.AlarmOn);
         Assert.DoesNotContain(sim.Guards.All, guard => guard.HasSpotted);
         Assert.True(sim.Guards.All.Single(guard => guard.Id == "sec.office").Seated);
+    }
+
+    [Fact]
+    public void WaitersAndGuestsWithSomewhereToBe_WalkTheirRounds_AndStopForAFright()
+    {
+        Level level = Build(out _);
+        GameSim sim = Quiet(level);
+        int[] strollers = [.. Enumerable.Range(0, level.Figures.Count).Where(i => level.Figures[i].Def.Round.Length > 1)];
+        Assert.Equal(4, strollers.Length);
+        Vector3[] began = [.. strollers.Select(figure => sim.Figures.States[figure].Position)];
+        float[] furthest = new float[strollers.Length];
+        for (int i = 0; i < 60 * 80; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+            for (int s = 0; s < strollers.Length && i % 20 == 0; s++)
+            {
+                furthest[s] = MathF.Max(furthest[s], Vector3.Distance(began[s], sim.Figures.States[strollers[s]].Position));
+            }
+        }
+
+        for (int s = 0; s < strollers.Length; s++)
+        {
+            output.WriteLine($"{level.Figures[strollers[s]].Def.Id}: {furthest[s]:0.0} m");
+            Assert.True(furthest[s] > 4f, $"'{level.Figures[strollers[s]].Def.Id}' got no further than {furthest[s]:0.0} m.");
+        }
+
+        // A shot stops them where they are, like anyone else.
+        sim.People.OnGunshot(sim.Figures.States[strollers[0]].Position);
+        sim.Step(PlayerCommand.Idle, Step);
+        Vector3 stopped = sim.Figures.States[strollers[0]].Position;
+        Hold(sim, CommandButtons.None, 1.5f);
+        Assert.Equal(PersonState.Cowering, sim.People.PersonOf(strollers[0])!.State);
+        Assert.True(Vector3.Distance(stopped, sim.Figures.States[strollers[0]].Position) < 0.1f);
     }
 
     [Fact]

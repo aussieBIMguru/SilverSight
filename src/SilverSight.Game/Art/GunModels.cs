@@ -95,7 +95,7 @@ public static class GunModels
         kit.Box(Steel, -0.035f, 0.068f, -0.05f, 0.03f, 0.008f, 0.012f);
         kit.Box(Skin, 0.004f, -0.005f, -0.035f, 0.07f, 0.045f, 0.05f);
         kit.Box(Sleeve, 0.03f, -0.09f, 0.18f, 0.08f, 0.08f, 0.36f, pitch: -22f, yaw: -6f);
-        return kit.Finish(new Vector3(0f, 0.04f, -0.09f), new Vector3(0.13f, -0.11f, -0.3f), twoHanded: false);
+        return kit.Finish(new Vector3(0f, 0.04f, -0.09f), new Vector3(0.15f, -0.15f, -0.42f), twoHanded: false);
     }
 
     /// <summary>A grenade in the open hand: a ribbed body, a neck and a lever.</summary>
