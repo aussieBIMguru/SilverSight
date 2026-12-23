@@ -27,11 +27,14 @@ Change the number, the name and the model to match the table. If a limit stops i
 | **[R14](rounds/R14_FRONT_END.md)** | Front end: credits, the spy, title, files, clearance, cases, dossier, death, report (the screens of M9) | Fable | **Building**, started 23 Dec on Gavin's word (D-124); P0 first, then stop to show him a page |
 | [R15](rounds/R15_PLATFORM.md) | Halcyon Platform rebuilt to Gavin's map: a real level outside the twelve | | Built 23 Dec 2026; play-test |
 | **[R16](rounds/R16_TRAIN.md)** | Mission 2: TRAIN (M10). Option A, fourteen carriages, built after eight staged questions | Fable | Built 24 Dec 2026; **waiting for Gavin to play it** |
-| R17 on | The other ten missions, about one a round (M10 to M12), then the finish (M13). Option maps for Vienna are in `proposals/NEXT_LEVELS_OPTIONS.md` for Gavin to pick from | | |
+| **[R17](rounds/R17_VIENNA.md)** | Mission 3: VIENNA (M10 ◆). Layout A, as a base level, in one night with R18 and R19 (D-144) | Fable | Built 24 Dec 2026, reviewed twice; **waiting for Gavin to play it** |
+| **[R18](rounds/R18_SAFEHOUSE.md)** | Mission 4: SAFEHOUSE (M10). Two alternating stairwells, bars, charges, three waves. Built by a parallel session | Fable | Built 24 Dec 2026, reviewed; **waiting for Gavin to play it** |
+| **[R19](rounds/R19_EMBASSY.md)** | Mission 5: EMBASSY (M10). The residence, a guest's cover, three ways up. Built by a parallel session | Fable | Built 24 Dec 2026, reviewed; **waiting for Gavin to play it** |
+| R20 on | The other seven missions, about one a round (M10 to M12), then the finish (M13) | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
 
-R17 on aren't written yet, on purpose. Every level has a one-word code name (D-134). Before starting any round, check `ai/` for files another session has added (`workflows/ROUND_START.md`, step 0).
+R20 on aren't written yet, on purpose. Every level has a one-word code name (D-134). Before starting any round, check `ai/` for files another session has added (`workflows/ROUND_START.md`, step 0).
 
 ## Rules for every round
 
