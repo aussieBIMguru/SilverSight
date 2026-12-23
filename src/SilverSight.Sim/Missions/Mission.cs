@@ -331,14 +331,30 @@ public sealed partial class Mission
         {
             Complete(sim, exit);
         }
-        else if (atExit && hasExit && !_wasAtExit)
+        else if (atExit && hasExit && !_wasAtExit && (!CanBeCompleted || AnythingDone()))
         {
+            // Said only once something has been done: where the way out is also where you came in
+            // (BARRACKS' trees), stepping back to it in the first minute is not trying to leave.
             sim.Messages.Add(CanBeCompleted
                 ? $"NOT YET: {Remaining - 1} STILL TO DO"
                 : "THE MISSION HAS FAILED");
         }
 
         _wasAtExit = atExit;
+    }
+
+    /// <summary>Whether any of the things there are to do has been done yet.</summary>
+    private bool AnythingDone()
+    {
+        for (int i = 0; i < _objectives.Length; i++)
+        {
+            if (_states[i] == ObjectiveState.Done && _objectives[i].Kind != ObjectiveKind.Escape && !IsKept(_objectives[i].Kind))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void Complete(GameSim sim, int exit)

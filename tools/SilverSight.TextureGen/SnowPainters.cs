@@ -59,7 +59,9 @@ internal static class SnowPainters
     /// <summary>The edge of a pine wood at night: black firs of three heights against the sky, snow on their boughs.</summary>
     public static Canvas Treeline()
     {
-        Rgba fir = C(0x10181A), bough = C(0x1C2A2A), snow = C(0x6C7C88);
+        // The snow is dim and only on some boughs: bright, and on every tier of every tree at the same
+        // heights, it showed at night as rows of dashes with no trees under them (first review, 24 Dec 2026).
+        Rgba fir = C(0x10181A), bough = C(0x1C2A2A), snow = C(0x303C44);
         Canvas canvas = new(S, S, Rgba.Clear);
         (int Centre, int Top, int Half)[] trees = [(8, 4, 9), (24, 14, 8), (40, 0, 10), (56, 10, 8)];
         for (int y = 0; y < S; y++)
@@ -76,11 +78,13 @@ internal static class SnowPainters
                     }
 
                     // A fir is tiers of boughs, each wider than the one above and cut back under it.
-                    int tier = (y - top) % 9;
+                    int tier = (y - top) % 9, tierNumber = (y - top) / 9;
                     float width = 1f + (y - top) * half / 40f + tier * 0.45f;
                     if (away <= width)
                     {
-                        canvas[x, y] = tier == 0 && away > 1 ? snow : (x + y) % 3 == 0 ? bough : fir;
+                        // Solid: blotches of the paler green, not a hatch the eye reads as a net.
+                        bool snowed = tier == 0 && away > 1 && away < width - 1f && Noise.Hash(centre + tierNumber * 7, x / 2, 67) > 0.78f;
+                        canvas[x, y] = snowed ? snow : Noise.Cloud(x, y, S, 8, 66) > 0.62f ? bough : fir;
                     }
                 }
 

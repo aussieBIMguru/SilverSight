@@ -69,12 +69,23 @@ public sealed class BarracksTests(ITestOutputHelper output)
         Mission mission = new(level, Difficulty.Agent);
         int startRoom = level.FindRoom(start.Position + Vector3.UnitY * 0.5f);
         Assert.Contains(startRoom, mission.ExitRooms);
+        // Every way out lies wholly beyond the wire: by its whole extent, not its middle. The first build's
+        // road was one piece of ground from inside the gate to the edge of the land, and the mission
+        // ended 3.6 m short of the gate.
+        Assert.True(mission.ExitRooms.Count >= 5);
         foreach (int exit in mission.ExitRooms)
         {
-            Vector2 middle = level.Rooms[exit].Centre;
-            bool inside = middle.X > Barracks.WireWest && middle.X < Barracks.WireEast && middle.Y > Barracks.WireNorth && middle.Y < Barracks.WireSouth;
-            Assert.False(inside, $"The way out '{level.Rooms[exit].Def.Id}' is inside the wire.");
+            foreach (Vector2 corner in level.Rooms[exit].Def.Outline)
+            {
+                bool inside = corner.X > Barracks.WireWest + 0.01f && corner.X < Barracks.WireEast - 0.01f && corner.Y > Barracks.WireNorth + 0.01f && corner.Y < Barracks.WireSouth - 0.01f;
+                Assert.False(inside, $"The way out '{level.Rooms[exit].Def.Id}' reaches inside the wire at {corner}.");
+            }
         }
+
+        int insideGate = level.FindRoom(new Vector3(128f, 0.5f, 77f)), outsideGate = level.FindRoom(new Vector3(134f, 0.5f, 77f));
+        Assert.NotEqual(insideGate, outsideGate);
+        Assert.DoesNotContain(insideGate, mission.ExitRooms);
+        Assert.Contains(outsideGate, mission.ExitRooms);
 
         // Starting there says nothing and ends nothing.
         GameSim sim = Bays.NewSim(level, Barracks.Bay, Difficulty.Agent);
@@ -86,6 +97,65 @@ public sealed class BarracksTests(ITestOutputHelper output)
         Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
         Assert.Equal(["halden_s", "knife"], sim.Weapons.Slots.Select(slot => slot.Definition.Id));
         Assert.Equal(0f, sim.Vitals.Armour);
+
+        // Nor does going down to the wire and stepping back into the trees, with nothing done yet.
+        sim.Guards.Frozen = true;
+        SilverSight.Tests.Support.WalkerBot bot = new(sim);
+        Assert.True(bot.WalkTo(38f, 100f, seconds: 40f));
+        Assert.True(bot.WalkTo(38f, 93.5f, seconds: 20f));
+        Assert.DoesNotContain(sim.Player.Room, mission.ExitRooms);
+        Assert.True(bot.WalkTo(38f, 100f, seconds: 20f));
+        Assert.Contains(sim.Player.Room, mission.ExitRooms);
+        Assert.DoesNotContain(sim.Messages, message => message.StartsWith("NOT YET", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ThePathsAreLitAndTheGroundBetweenThemIsDark_AndNoLampShadowsItsOwnFoot()
+    {
+        Level level = Build(out _);
+        GuardTuning tuning = new();
+        float Brightness(float x, float z)
+        {
+            Vector3 chest = new(x, 1.2f, z);
+            int room = level.FindRoom(chest);
+            Assert.True(room >= 0, $"({x}, {z}) is not on the ground.");
+            Vector3 light = SilverSight.Sim.World.LightSampler.ForCharacter(level, null, chest, room, out _);
+            return (light.X + light.Y + light.Z) / 3f;
+        }
+
+        // Beside every lamp post, a pace off and three paces off, on two sides: lit. A post as tall as
+        // its lamp shadowed 2.7 m of ground all round its foot, where a man read as standing in the dark.
+        Assert.Equal(12, Barracks.PathLamps.Count);
+        foreach (Vector2 lamp in Barracks.PathLamps)
+        {
+            int litFurtherOff = 0;
+            foreach ((float dx, float dz) in new[] { (0.9f, 0f), (0f, -0.9f), (-0.9f, 0f), (0f, 0.9f), (2.6f, 0f), (0f, -2.6f), (-2.6f, 0f), (0f, 2.6f) })
+            {
+                if (level.FindRoom(new Vector3(lamp.X + dx, 1.2f, lamp.Y + dz)) < 0)
+                {
+                    continue;
+                }
+
+                float there = Brightness(lamp.X + dx, lamp.Y + dz);
+                output.WriteLine($"lamp ({lamp.X}, {lamp.Y}) + ({dx}, {dz}): {there:0.00}");
+                bool near = MathF.Abs(dx) + MathF.Abs(dz) < 1f;
+                litFurtherOff += !near && there > tuning.LitAbove * 0.8f ? 1 : 0;
+
+                // A pace from the post on every side is the middle of the pool of light.
+                Assert.True(!near || there > tuning.LitAbove * 0.8f, $"A pace from the lamp at ({lamp.X}, {lamp.Y}), ({dx}, {dz}) off, the light is only {there:0.00}.");
+            }
+
+            // Three paces off, something may stand between (a sentry box, a gate post); not on every side.
+            Assert.True(litFurtherOff >= 2, $"The lamp at ({lamp.X}, {lamp.Y}) lights the ground three paces off on only {litFurtherOff} sides.");
+        }
+
+        // Behind the buildings and out on the parade ground, away from any lamp: dark enough to hide in.
+        foreach ((float x, float z) in new[] { (74f, 60f), (104f, 44f), (60f, 62f), (110f, 84f), (70f, 20f), (40f, 66f), (38f, 96f) })
+        {
+            float there = Brightness(x, z);
+            output.WriteLine($"dark ({x}, {z}): {there:0.00}");
+            Assert.True(there < tuning.DarkBelow, $"({x}, {z}) should be dark and reads {there:0.00}.");
+        }
     }
 
     [Fact]
@@ -197,6 +267,38 @@ public sealed class BarracksTests(ITestOutputHelper output)
         // Nobody has noticed a man standing in the trees eighty metres off.
         Assert.False(sim.Guards.AlarmOn);
         Assert.DoesNotContain(sim.Guards.All, guard => guard.HasSpotted);
+    }
+
+    [Fact]
+    public void EveryManWithARoute_ReachesEveryPostOnIt()
+    {
+        // Moving a metre and a half is not walking a beat: one of the gate's two men did that and then
+        // stood wedged in a strip of ground a metre wide for the rest of the night.
+        Level level = Build(out _);
+        GameSim sim = Bays.NewSim(level, Barracks.Bay, Difficulty.SecretAgent);
+        GuardState[] walkers = [.. sim.Guards.All.Where(guard => guard.Def is { Wave: 0, Asleep: false, Route.Length: > 1 })];
+        Vector3[][] posts = [.. walkers.Select(guard => guard.Def.Route!.Select(id => level.FindPad(id)!.Position).ToArray())];
+        float[][] nearest = [.. posts.Select(route => route.Select(_ => float.MaxValue).ToArray())];
+        for (int i = 0; i < 60 * 420; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+            for (int w = 0; w < walkers.Length && i % 10 == 0; w++)
+            {
+                Vector3 at = sim.Figures.States[walkers[w].Figure].Position;
+                for (int p = 0; p < posts[w].Length; p++)
+                {
+                    nearest[w][p] = MathF.Min(nearest[w][p], Vector3.Distance(at, posts[w][p]));
+                }
+            }
+        }
+
+        for (int w = 0; w < walkers.Length; w++)
+        {
+            for (int p = 0; p < posts[w].Length; p++)
+            {
+                Assert.True(nearest[w][p] < 1.2f, $"'{walkers[w].Id}' never got nearer than {nearest[w][p]:0.0} m to '{walkers[w].Def.Route![p]}' in seven minutes.");
+            }
+        }
     }
 
     [Fact]

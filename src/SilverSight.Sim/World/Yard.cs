@@ -38,6 +38,7 @@ public sealed class Yard
     private readonly List<Block> _fences = [];
     private readonly List<(string Name, Vector2 Centre, float Width, float Depth, float Yaw, string Texture)> _angled = [];
     private readonly List<(float From, float To, float Height)> _riseX = [], _riseZ = [];
+    private readonly List<float> _splitsX = [];
     private readonly List<(string Id, Vector2 A, Vector2 B, Vector2 C)> _triangles = [];
     private readonly List<Cell> _cells = [];
     private float[] _xs = [], _zs = [];
@@ -153,6 +154,12 @@ public sealed class Yard
     /// <summary>The same along Z: <paramref name="from"/> less than <paramref name="to"/> rises towards the south.</summary>
     public void RiseAlongZ(float from, float to, float height) => _riseZ.Add((from, to, height));
 
+    /// <summary>
+    /// Makes no piece of ground cross a line of X: for an open gateway in a fence, so that the ground
+    /// inside the gate and the ground outside it are two rooms and a mission can tell them apart.
+    /// </summary>
+    public void SplitAlongX(float x) => _splitsX.Add(x);
+
     /// <summary>The height of the ground at a point in plan.</summary>
     public float HeightAt(float x, float z)
     {
@@ -174,7 +181,7 @@ public sealed class Yard
     public void Build()
     {
         IEnumerable<Block> all = _blocks.Concat(_fences);
-        _xs = Cuts(_x0, _x1, all.SelectMany(block => (float[])[block.X0, block.X1]).Concat(_riseX.SelectMany(rise => (float[])[rise.From, rise.To])));
+        _xs = Cuts(_x0, _x1, all.SelectMany(block => (float[])[block.X0, block.X1]).Concat(_riseX.SelectMany(rise => (float[])[rise.From, rise.To])).Concat(_splitsX));
         _zs = Cuts(_z0, _z1, all.SelectMany(block => (float[])[block.Z0, block.Z1]).Concat(_riseZ.SelectMany(rise => (float[])[rise.From, rise.To])));
         int across = _xs.Length - 1, down = _zs.Length - 1;
         foreach ((float[] cuts, string axis) in ((float[], string)[])[(_xs, "X"), (_zs, "Z")])
@@ -392,7 +399,8 @@ public sealed class Yard
     }
 
     /// <summary>Whether a slope starts or stops on a line of the grid: ground either side of it is not one plane.</summary>
-    private bool BreakX(int i) => _riseX.Exists(rise => MathF.Abs(rise.From - _xs[i]) < Near || MathF.Abs(rise.To - _xs[i]) < Near);
+    private bool BreakX(int i) => _riseX.Exists(rise => MathF.Abs(rise.From - _xs[i]) < Near || MathF.Abs(rise.To - _xs[i]) < Near)
+        || _splitsX.Exists(split => MathF.Abs(split - _xs[i]) < Near);
 
     /// <inheritdoc cref="BreakX"/>
     private bool BreakZ(int j) => _riseZ.Exists(rise => MathF.Abs(rise.From - _zs[j]) < Near || MathF.Abs(rise.To - _zs[j]) < Near);
