@@ -24,6 +24,20 @@ None yet.
 
 ## Engine notes
 
+- **From R10's review (23 Dec 2026), not fixed there:**
+  - Bare feel numbers still in logic rather than in a tuning record: the guards' fight (`Guards.Fight.cs`: reaction, burst and move weights), `Guards.Move.cs` (gait thresholds), `Guards.React.cs`; every size and colour in `GearView.cs`; volumes in `SoundDirector.cs`; `WeaponView.cs` sway and kick; `Rumble.cs`. Move each when it is next tuned by feel, not before: naming a number nobody has played is churn.
+  - Game decisions still in the exe: auto-aim on for the pad and off for the mouse, and Use that reloads, are set in `GameHost.Update`; F10, F11 and N change the sim in normal play.
+  - The view knows two guns by name: `FigureView` (what a guard holds) and `SoundDirector` (what his shot sounds like). A third guard gun would be invisible in the hand and sound like the pistol. Take both from the weapon's definition.
+  - A guard's words carry by the sim's numbers (shout × 1.4, overhear) and his voice by the sound director's own (40 m, 14 m): words can show with no voice, or the reverse. One pair of numbers.
+  - A figure's light eases by a share each redraw, so three times slower at a 20 Hz scene. Make it per second.
+  - Nothing drives `GamePresenter.ApplyEvents` or `SoundDirector.ApplyEvents` in a test: both need a device to construct. Move the event-to-sound table and the alarm bell into a pure class.
+  - `RoutePlanner` has no test of its own (it is walked through guards); it silently ignores more than 16 props to go round in one room.
+  - "Can a body pass this portal" is written twice, `BodyCollider.CanPass` and `RoutePlanner.CanCross`, with different inputs: on a ramp or a tall sill a guard could plan through a gap his body treats as a wall. Share one.
+  - `PlayerAim` depends on `Weapons` (a gun's zoom), against ENGINE §2's order. Pass the numbers in.
+  - Climbing down a ladder fast raises `Landed`; the ladder test filters it out.
+  - `LevelDef.cs` is 564 lines of records: split devices, items and lasers into their own file when next added to.
+  - `GuardWorld._clock` (tests) is thread-static and carries from one test to the next, so sim time in a test depends on test order.
+
 - FXC shader warnings show as `W:` lines in the build output but don't fail the build. Make `dev.ps1 build` fail on them.
 - Input still to do: a rebinding screen (M9); movement and look are not in `bindings.json` (WASD and the sticks are fixed).
 - The overlay's drop shadow smudges thin glyphs slightly at 2× scale. Try a dark panel behind the text instead.

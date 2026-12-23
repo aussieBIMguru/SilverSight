@@ -2,77 +2,6 @@ using SilverSight.Sim.Input;
 
 namespace SilverSight.Sim.Weapons;
 
-/// <summary>What the gun in hand is doing (ENGINE §5).</summary>
-public enum WeaponPhase
-{
-    /// <summary>Put away: nothing in hand.</summary>
-    Holstered,
-    /// <summary>Coming up into view.</summary>
-    Raising,
-    /// <summary>Ready to fire.</summary>
-    Ready,
-    /// <summary>Just fired; waiting out the time between shots.</summary>
-    Firing,
-    /// <summary>Out of view, changing the magazine.</summary>
-    Reloading,
-    /// <summary>Going down, to be put away or swapped.</summary>
-    Lowering,
-    /// <summary>Swinging the gun as a club, or slashing with the knife.</summary>
-    Striking,
-    /// <summary>Holding a grenade with the pin out.</summary>
-    Cooking,
-}
-
-/// <summary>Something a step of the weapon machine did that the rest of the sim or the view must hear about.</summary>
-public enum WeaponSignal
-{
-    /// <summary>Nothing.</summary>
-    None,
-    /// <summary>A round was fired this step.</summary>
-    Fired,
-    /// <summary>The trigger was pulled on an empty gun with nothing to reload.</summary>
-    DryFire,
-    /// <summary>A reload began.</summary>
-    ReloadStarted,
-    /// <summary>The magazine clicked in: ammo moved.</summary>
-    ReloadClicked,
-    /// <summary>The gun in hand changed, or came out, or was put away.</summary>
-    Switched,
-    /// <summary>A strike with the gun began.</summary>
-    StrikeStarted,
-    /// <summary>The strike reached the moment it connects, if anything is there.</summary>
-    StrikeLanded,
-    /// <summary>The knife left the hand.</summary>
-    KnifeThrown,
-    /// <summary>A grenade's pin came out: its fuse is running in the hand.</summary>
-    GrenadePinPulled,
-    /// <summary>The grenade left the hand, or went off in it. <see cref="PlayerWeapons.Cooked"/> says how long it was held.</summary>
-    GrenadeThrown,
-}
-
-/// <summary>One gun being carried.</summary>
-public sealed class WeaponSlot
-{
-    internal WeaponSlot(WeaponDefinition definition)
-    {
-        Definition = definition;
-        Magazine = definition.StartingMagazine >= 0 ? definition.StartingMagazine : definition.MagazineSize;
-        Reserve = definition.StartingReserve;
-    }
-
-    /// <summary>Whether it can be brought out: a gun always can; a knife or grenades only while there is one left.</summary>
-    public bool Usable => Definition.Kind == WeaponKind.Gun || Magazine > 0;
-
-    /// <summary>The gun.</summary>
-    public WeaponDefinition Definition { get; }
-
-    /// <summary>Rounds in the magazine.</summary>
-    public int Magazine { get; internal set; }
-
-    /// <summary>Rounds carried besides.</summary>
-    public int Reserve { get; internal set; }
-}
-
 /// <summary>
 /// The player's guns and the one state machine they all share: raise, ready, fire, reload, lower, switch.
 /// The sim owns this; the weapon view only animates what it says.
@@ -103,6 +32,7 @@ public sealed class PlayerWeapons
     private bool _clicked;
     private bool _struck;
     private float _sinceShot = float.MaxValue;
+    private float _bloomAtShot;
 
     /// <summary>Starts with these guns, the first in hand and coming up.</summary>
     public PlayerWeapons(IReadOnlyList<WeaponDefinition> loadout)
@@ -162,6 +92,23 @@ public sealed class PlayerWeapons
 
         WeaponDefinition gun = slot.Definition;
         float spread = gun.BaseSpreadDegrees + Bloom + (moving ? gun.MoveSpreadDegrees : 0f);
+        return aiming ? spread * gun.AimSpreadScale : spread;
+    }
+
+    /// <summary>
+    /// The spread the shot just fired flew with: as <see cref="SpreadDegrees"/>, but with the bloom there was
+    /// before it, not after. (Taking the shot's own bloom back off afterwards is wrong at the cap, where
+    /// less than a whole shot's worth was added.)
+    /// </summary>
+    public float ShotSpreadDegrees(bool moving, bool aiming)
+    {
+        if (Current is not WeaponSlot slot)
+        {
+            return 0f;
+        }
+
+        WeaponDefinition gun = slot.Definition;
+        float spread = gun.BaseSpreadDegrees + _bloomAtShot + (moving ? gun.MoveSpreadDegrees : 0f);
         return aiming ? spread * gun.AimSpreadScale : spread;
     }
 
@@ -439,6 +386,9 @@ public sealed class PlayerWeapons
             // Loudness is taken before this shot is counted: the first of a burst is the gun's plain noise.
             LastShotNoiseMetres = NoiseMetres();
             slot.Magazine--;
+
+            // This shot flies with the bloom built up before it; what it adds belongs to the next one.
+            _bloomAtShot = Bloom;
             Bloom = MathF.Min(gun.MaxBloomDegrees, Bloom + gun.SpreadPerShotDegrees);
             BurstCount++;
             _sinceShot = 0f;

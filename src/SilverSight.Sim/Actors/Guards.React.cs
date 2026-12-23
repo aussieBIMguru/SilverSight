@@ -5,14 +5,7 @@ using SilverSight.Sim.World;
 
 namespace SilverSight.Sim.Actors;
 
-/// <summary>A gun lying on the floor: shot out of a guard's hand, or let go as he fell.</summary>
-/// <param name="GunId">Which gun.</param>
-/// <param name="Position">Where it lies.</param>
-/// <param name="Yaw">Which way it points.</param>
-/// <param name="Owner">The guard who dropped it.</param>
-/// <param name="There">False once someone has picked it up.</param>
-public readonly record struct LooseGun(string GunId, Vector3 Position, float Yaw, int Owner, bool There);
-
+// Reactions to being hit, and the falls. Guns that leave a hand are in Guards.Guns.cs.
 public sealed partial class Guards
 {
     /// <summary>How much of a shot's line must point along his facing for it to count as from behind, or (negated) from the front.</summary>
@@ -25,12 +18,7 @@ public sealed partial class Guards
     private const float StomachBelow = 0.2f;
 
     private readonly PoseClip[] _falls = new PoseClip[8];
-    private LooseGun[] _looseGuns = [];
-    private int _looseCount;
     private int _lastFall = -1;
-
-    /// <summary>Guns on the floor, including ones already picked up (see <see cref="LooseGun.There"/>).</summary>
-    public ReadOnlySpan<LooseGun> LooseGuns => _looseGuns.AsSpan(0, _looseCount);
 
     /// <summary>
     /// A shot has struck a figure. If it is a guard: he falls the right way for where and from where he was
@@ -216,44 +204,6 @@ public sealed partial class Guards
 
         NoteHurt(index, from);
         StartReaction(index, ReactionKind.BigHit, -1, events);
-    }
-
-    /// <summary>
-    /// Takes the nearest gun on the floor within the player's reach. Returns false if there is none.
-    /// </summary>
-    public bool TakeGunNear(Vector3 feet, out string gunId)
-    {
-        gunId = string.Empty;
-        int nearest = -1;
-        float best = Tuning.PlayerPickUpMetres * Tuning.PlayerPickUpMetres;
-        for (int i = 0; i < _looseCount; i++)
-        {
-            Vector3 to = _looseGuns[i].Position - feet;
-            float distance = to.X * to.X + to.Z * to.Z;
-            if (_looseGuns[i].There && MathF.Abs(to.Y) < 1f && distance < best)
-            {
-                best = distance;
-                nearest = i;
-            }
-        }
-
-        if (nearest < 0)
-        {
-            return false;
-        }
-
-        gunId = _looseGuns[nearest].GunId;
-        _looseGuns[nearest] = _looseGuns[nearest] with { There = false };
-
-        // Its owner has no gun on the floor any more. Left pointing at the slot, he would go on deciding
-        // about a gun that isn't there, or go to fetch the next man's when the slot is used again.
-        int owner = _looseGuns[nearest].Owner;
-        if (owner >= 0 && owner < _guards.Length && _guards[owner].DroppedGun == nearest)
-        {
-            _guards[owner].DroppedGun = -1;
-        }
-
-        return true;
     }
 
     /// <summary>Holds a guard in one moment of a clip and stops him doing anything else: for pictures of clips.</summary>
@@ -473,86 +423,4 @@ public sealed partial class Guards
         return _level.RayCast(_state, chest, new Vector3(direction.X, 0f, direction.Y), look, body.Room, out RayHit hit) ? hit.Distance : look;
     }
 
-    /// <summary>
-    /// His gun leaves his hand and lands on the floor: a metre or two off when shot out of it, at his feet
-    /// when he falls. It stays where it lands.
-    /// </summary>
-    private void DropGun(int index, Vector2 push, bool nearby, List<SimEvent> events)
-    {
-        GuardState guard = _guards[index];
-        FigureState body = _figures.States[guard.Figure];
-        if (!guard.Armed || body.Gun is null)
-        {
-            return;
-        }
-
-        // Off to one side of the shot's line, so it doesn't always land straight behind him.
-        float turn = (_random.NextFloat() - 0.5f) * 1.8f;
-        Vector2 way = push == Vector2.Zero ? new Vector2(MathF.Sin(body.Yaw), MathF.Cos(body.Yaw)) : push;
-        way = new Vector2(way.X * MathF.Cos(turn) - way.Y * MathF.Sin(turn), way.X * MathF.Sin(turn) + way.Y * MathF.Cos(turn));
-        float distance = nearby
-            ? 0.55f
-            : Tuning.DropGunMinMetres + (Tuning.DropGunMaxMetres - Tuning.DropGunMinMetres) * _random.NextFloat();
-
-        // Keep it in his room, clear of the wall: come nearer until it is.
-        Room room = _level.Rooms[body.Room];
-        Vector2 feet = new(body.Position.X, body.Position.Z);
-        Vector2 lands = feet + way * distance;
-        for (int tries = 0; tries < 4 && !room.ContainsPlan(lands, -0.15f); tries++)
-        {
-            distance *= 0.5f;
-            lands = feet + way * distance;
-        }
-
-        if (!room.ContainsPlan(lands))
-        {
-            lands = feet;
-        }
-
-        // A slot whose gun has been picked up is used again, so the list never grows past what it was given.
-        int slot = -1;
-        for (int i = 0; i < _looseCount && slot < 0; i++)
-        {
-            if (!_looseGuns[i].There)
-            {
-                slot = i;
-            }
-        }
-
-        if (slot < 0)
-        {
-            if (_looseCount >= _looseGuns.Length)
-            {
-                return;
-            }
-
-            slot = _looseCount++;
-        }
-
-        Vector3 position = new(lands.X, room.FloorAt(lands), lands.Y);
-        guard.DroppedGun = slot;
-        guard.Armed = false;
-        _looseGuns[slot] = new LooseGun(body.Gun, position, _random.NextFloat() * MathF.Tau, index, There: true);
-        _figures.SetGun(guard.Figure, null);
-        _figures.SetArms(guard.Figure, null);
-        events.Add(new SimEvent(SimEventKind.GunDropped, guard.Figure, position));
-    }
-
-    /// <summary>He picks his gun back up, if it is still where it fell.</summary>
-    private bool RetrieveGun(int index, List<SimEvent> events)
-    {
-        GuardState guard = _guards[index];
-        if (guard.DroppedGun < 0 || !_looseGuns[guard.DroppedGun].There)
-        {
-            return false;
-        }
-
-        LooseGun gun = _looseGuns[guard.DroppedGun];
-        _looseGuns[guard.DroppedGun] = gun with { There = false };
-        guard.DroppedGun = -1;
-        guard.Armed = true;
-        _figures.SetGun(guard.Figure, gun.GunId);
-        events.Add(new SimEvent(SimEventKind.GunRetrieved, guard.Figure, gun.Position));
-        return true;
-    }
 }

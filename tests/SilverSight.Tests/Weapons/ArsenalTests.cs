@@ -412,6 +412,29 @@ public sealed class ArsenalTests
     }
 
     [Fact]
+    public void AtTheLimitOfItsSpread_AShotIsAsWideAsTheLimit_NotOneShotShort()
+    {
+        WeaponDefinition gun = Arsenal.KoltVarga74;
+        PlayerWeapons weapons = new([gun]);
+        PlayerCommand hold = PlayerCommand.Idle with { Buttons = CommandButtons.Fire };
+
+        // Hold the trigger through a magazine and note the widest any shot flew.
+        float widest = 0f;
+        for (int i = 0; i < 60 * 4; i++)
+        {
+            if (weapons.Step(hold, Step) == WeaponSignal.Fired)
+            {
+                widest = MathF.Max(widest, weapons.ShotSpreadDegrees(moving: false, aiming: false));
+            }
+        }
+
+        // The bloom is at its limit when a shot is fired, less only what settled since the shot before.
+        float settles = gun.SpreadRecoveryPerSecond * (gun.ShotInterval + Step);
+        Assert.True(gun.SpreadPerShotDegrees > settles * 1.5f, "the test needs a gun whose bloom builds faster than it settles");
+        Assert.InRange(widest, gun.BaseSpreadDegrees + gun.MaxBloomDegrees - settles - 0.01f, gun.BaseSpreadDegrees + gun.MaxBloomDegrees);
+    }
+
+    [Fact]
     public void ARound_GoesThroughGlassAtThreeQuarterStrength_AndBreaksIt()
     {
         // An open doorway between the halls, a pane across the west one, and the guard beyond both. Aimed at

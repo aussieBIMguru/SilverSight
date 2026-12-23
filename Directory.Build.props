@@ -9,6 +9,8 @@
     <!-- Missing XML comments are not worth a warning on every private helper. -->
     <!-- Nor is documenting one parameter a reason to demand a line for every obvious one (CS1573). -->
     <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+    <!-- Warnings are errors however the build is started: dev.ps1, plain "dotnet build", or the IDE. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- A newly published package advisory should be seen, not break the build. -->
     <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
     <Version>0.1.0</Version>

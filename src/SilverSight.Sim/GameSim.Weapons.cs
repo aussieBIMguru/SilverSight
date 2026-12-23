@@ -105,9 +105,9 @@ public sealed partial class GameSim
         bool moving = new Vector2(Player.Velocity.X, Player.Velocity.Z).Length() > SpeedCountsAsMoving || !Player.Grounded;
 
         // Spread: tilt the aim by a random point in a disc whose radius is the tangent of the spread angle.
-        // The shot that was just fired has already added its own bloom, which belongs to the next one.
+        // The bloom is what there was before this shot: its own belongs to the next one.
         Vector3 aim = AutoAimed(eye, Aim.Direction(Player.Yaw, Player.Pitch), eyeRoom);
-        float degrees = MathF.Max(0f, Weapons.SpreadDegrees(moving, Aim.Aiming) - gun.SpreadPerShotDegrees * (Aim.Aiming ? gun.AimSpreadScale : 1f));
+        float degrees = Weapons.ShotSpreadDegrees(moving, Aim.Aiming);
         float spread = MathF.Tan(degrees * MathF.PI / 180f);
         Vector3 right = Vector3.Normalize(Vector3.Cross(aim, Vector3.UnitY));
         Vector3 up = Vector3.Cross(right, aim);

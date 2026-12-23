@@ -37,7 +37,7 @@ New features. Objectives, results, menus, story. If something is missing, it goe
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | Sceptic's review | The whole codebase read as a stranger would: `CLAUDE.md` rules kept? Files too big, systems tangled, numbers unnamed, per-frame allocation, tests that prove nothing? Findings listed and ranked in the progress log; the worst fixed, each bug with a test that fails without the fix; the rest in the backlog. The three files past 500 lines split. | |
+| P0 | Sceptic's review | The whole codebase read as a stranger would: `CLAUDE.md` rules kept? Files too big, systems tangled, numbers unnamed, per-frame allocation, tests that prove nothing? Findings listed and ranked in the progress log; the worst fixed, each bug with a test that fails without the fix; the rest in the backlog. The three files past 500 lines split. | Done |
 | P1 | Everything at once | `--bay all`: the landing, the full garrison and the wing together, by day and by night. A bot walks landing to helipad loud and quiet and does every job on the way. Stills of the landing, the route's main views, day and night. | |
 | P2 | Speed | `--bench` measures frame time, triangles and draw calls from the worst spots and writes `artifacts/bench.txt`; 60 fps held and the budget met, or what breaks it fixed. A test proves a steady sim step allocates nothing. The 30-minute soak passes. | |
 | P3 | Clean-up | Every engine note in the backlog fixed, or kept with a reason beside it. Shader warnings fail the build. `level.json` written from the builder, loaded back, and a test proves the two are the same level (R11 needs it). | |
@@ -129,6 +129,32 @@ No reader found a determinism break, a wall clock, an unseeded random, or shared
 | D3 | Game decisions in the exe where no test or bot sees them: who is on the rig per bay, which bays give armour, the restart rule. |
 | D4 | Tests that can't fail or promise more than they check: "every state has a way back" starts every guard cold; the guards' no-allocation test uses only dummies; the glass test proves only a head shot; two assertions that can't fail. `RoutePlanner` has no test of its own. Nothing drives the presenter's or the sound director's event handling. |
 | D5 | Warnings are errors only through `dev.ps1`, not plain `dotnet build`; shader warnings pass. |
+
+### P0: what was done about them (23 Dec 2026)
+
+838 tests pass (793 at the start), 0 warnings. Four commits, `ea55d92` to the one this log goes in with.
+
+**Fixed, each with a test.** A1 to A11, all of them. B1, B3 to B13, B15 to B17, B19.
+
+- For the guards (A3 to A6, B8) and the world (A7, B3 to B6, B17 and the ray's room) the new tests were run against the code with the fix taken out, and failed: fifteen tests, fifteen failures. The devices and sim-core tests (A1, A2, A9 to A11, B1, B13, B19) were written to fail without the fix but could not be run against the old code, because the fix changed the signatures they call.
+- A7 changes a rule, so it is said plainly: **what can't be drawn can't be seen.** A line of sight that leaves the rooms (over a rail and across open water, above the top of a yard wall) is now "not seen", for guards, cameras and the player's own use-reach alike. Before, it was "seen". Bullets are unchanged: they fly out and hit nothing.
+- A2 settles what breaks what: a bullet breaks readers, locks, cameras, microphones, breaker boxes and terminals; a blast breaks those and generators; nothing breaks a safe or a plant spot. Before, a stray round could break a safe and lose its contents.
+- B11: the sim now reports each round's flight (`Tracer`), so a streak ends where its own round stopped, and is hidden by what is in front of it.
+- B5 is a choice: a door that starts open now stays open until someone uses it.
+
+**Hardened, with no failing case found.** B2 (the nudge now respects walls; its test also failed on the old code, so it was real). B14 (a throw now starts at the eye when a wall is within reach of the hand; I could not make the old code lose a knife). B18 (a path too long to hold is now cleared, as its comment promised; the limit of 16 props to go round in a room is still silent).
+
+**Split by concern (D1).** `Devices.cs` into use, inventory, power and status; `Guards.Alert.cs` into alert, alarm, hold-up and hearing; `Guards.React.cs` lost its guns to `Guards.Guns.cs`; `GameSim.cs` lost Use and footstep noise; `PlayerWeapons.cs` lost its enums and slot; `GameHost.cs` into loop, bay, pause and debug, and the rules of the bays moved to `Game/Bays.cs` where tests reach them (D3). Left: `LevelDef.cs` at 564 lines of plain records, to split when R11 next adds to it.
+
+**D5.** Warnings are now errors in `Directory.Build.props`, however the build is started. Shader warnings are P3.
+
+**Left for P2, where they can be measured first.** All of C (C3 is done: broken lamps bake once a frame), and D4's point that the guards' no-allocation test only covers dummies.
+
+**To the backlog, with reasons.** The rest of D2 (bare numbers in the guards' fight, `GearView`, sound volumes), the rest of D3 and D4, and the smaller tangles: listed there under "From R10's review".
+
+**Not seen or heard.** A tracer in flight (a still of firing on the range showed no streak in that frame); lamps re-baking after a blast; a restart after dying with the alarm on. All three are host or drawing code no test reaches.
+
+**Stills looked at:** the corridor from the start pad (unchanged); the range with the rifle firing; the wing's office with its glass screen.
 
 ## Feedback
 
