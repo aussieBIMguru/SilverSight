@@ -317,11 +317,12 @@ public static partial class PlatformRig
         b.Button("alarm.post", post, new Vector3(-31.87f, 1.3f, -6.5f), ButtonAction.Alarm, "button_hurt");
         Beacon(b, "alarm.beacon.barracks", barracks, new Vector3(-5.2f, 2.9f, -1.5f), 10f);
 
-        // The barracks: bunks down both long walls, a table in the middle.
-        for (int bunk = 0; bunk < 4; bunk++)
+        // The barracks: bunks along the east wall, two each side of the blue door and well clear of it,
+        // and a table in the middle.
+        float[] bunks = [-6.6f, -4.2f, 1.6f, 3.9f];
+        for (int bunk = 0; bunk < bunks.Length; bunk++)
         {
-            float z = -8.2f + bunk * 3.4f;
-            b.Prop($"barracks.bunk.e{bunk + 1}", barracks, new Vector3(-1.3f, 0f, z + (bunk == 2 ? 1.2f : 0f)), new Vector3(-0.4f, 0.5f, z + 2f + (bunk == 2 ? 1.2f : 0f)), "crate_wood", 2f);
+            b.Prop($"barracks.bunk.e{bunk + 1}", barracks, new Vector3(-1.3f, 0f, bunks[bunk]), new Vector3(-0.4f, 0.5f, bunks[bunk] + 2f), "crate_wood", 2f);
         }
 
         b.Prop("barracks.table", barracks, new Vector3(-6.2f, 0f, -0.6f), new Vector3(-4.2f, 0.75f, 0.6f), "crate_wood", 1.6f);
@@ -388,14 +389,17 @@ public static partial class PlatformRig
         b.Doorway("hub", deck, new Vector2(22.15f, 0f), 1.4f, 2.1f, Frame, Blast);
         b.Link(deck, pad);
 
-        // Floodlights on posts, placed so the middle of the deck and the cargo fall between their pools.
-        foreach ((string id, string room, Vector3 at) in new[]
+        // Floodlights, placed so the middle of the deck and the cargo fall between their pools. The one over
+        // the hub door is fixed to the wall, and the posts stand at the rails and the pad's corners: nothing
+        // stands where anyone walks (Gavin walked into two of them, 23 Dec 2026).
+        b.Lamp("deck.flood.door", deck, new Vector3(22.6f, 3.2f, 0f), FloodLamp, 10f);
+        foreach ((string id, string room, Vector3 at, float range) in new[]
         {
-            ("deck.flood.door", deck, new Vector3(22.9f, 3.2f, 0f)), ("deck.flood.north", deck, new Vector3(28f, 4.2f, -8.6f)),
-            ("deck.flood.south", deck, new Vector3(28f, 4.2f, 8.6f)), ("deck.flood.pad", pad, new Vector3(39.6f, 4.6f, 0f)),
+            ("deck.flood.north", deck, new Vector3(28f, 4.2f, -8.6f), 10f), ("deck.flood.south", deck, new Vector3(28f, 4.2f, 8.6f), 10f),
+            ("deck.flood.pad.north", pad, new Vector3(39.6f, 4.6f, -8.6f), 12f), ("deck.flood.pad.south", pad, new Vector3(39.6f, 4.6f, 8.6f), 12f),
         })
         {
-            b.Lamp(id, room, at, FloodLamp, 10f);
+            b.Lamp(id, room, at, FloodLamp, range);
             b.Prop(id + ".post", room, new Vector3(at.X - 0.08f, 0f, at.Z - 0.08f), new Vector3(at.X + 0.08f, at.Y - 0.15f, at.Z + 0.08f), "hull_rust");
         }
 

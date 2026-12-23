@@ -41,6 +41,44 @@ public sealed class PlatformRigTests(ITestOutputHelper output)
         Assert.Empty(level.Problems);
         Assert.True(LevelCheck.Playable(def));
     }
+
+    [Fact]
+    public void NothingSolidStandsInADoorway_AndTheCheckerSaysSoWhenSomethingDoes()
+    {
+        // Gavin, 23 Dec 2026: a bunk lay across the blue door and a floodlight's post stood in front of the hub's.
+        List<CheckProblem> found = LevelCheck.Problems(PlatformRig.Build());
+        Assert.DoesNotContain(found, problem => problem.Text.Contains("stands in the way", StringComparison.Ordinal));
+
+        RoomLook look = new("concrete_wall", "floor_tiles", "ceiling_panels");
+        LevelBuilder b = new("blocked");
+        b.Box("west", 0f, 0f, 6f, 6f, 0f, 3f, look);
+        b.Box("east", 6.3f, 0f, 12f, 6f, 0f, 3f, look);
+        b.Doorway("west", "east", new Vector2(6.15f, 3f), 1.2f, 2.1f, look);
+        b.Prop("bunk", "east", new Vector3(6.5f, 0f, 2.6f), new Vector3(7.4f, 0.5f, 4.6f), "crate_wood");
+        b.Prop("clear", "east", new Vector3(6.5f, 0f, 0.2f), new Vector3(7.4f, 0.5f, 1.8f), "crate_wood");
+        b.Prop("mat", "west", new Vector3(5f, 0f, 2.6f), new Vector3(5.9f, 0.05f, 3.4f), "crate_wood");
+        b.Pad(LevelCheck.StartPad, "west", new Vector3(2f, 0f, 3f), 0f);
+
+        List<CheckProblem> blocked = LevelCheck.Problems(b.Build());
+        CheckProblem one = Assert.Single(blocked, problem => problem.Text.Contains("stands in the way", StringComparison.Ordinal));
+        Assert.Contains("'bunk'", one.Text);
+        Assert.Equal(CheckSeverity.Warning, one.Severity);
+    }
+
+    [Fact]
+    public void TheRigsUndersideAndLegs_AreDrawnAsScenery_NotAsPartOfOneGantry()
+    {
+        // Gavin, 23 Dec 2026: the underside "clips out a lot" on the gantries. It was baked into one
+        // gantry's mesh, and went whenever that gantry was out of view.
+        Level level = Build(out _);
+        Room gantry = level.Rooms[level.RoomIndex("gantry.a")];
+
+        Assert.DoesNotContain("hull_plate", SilverSight.Game.Rendering.RoomMeshBuilder.Build(level, null, gantry).Lit.Keys);
+        Dictionary<string, SilverSight.Engine.Rendering.MeshBuilder> scenery = SilverSight.Game.Rendering.RoomMeshBuilder.BuildScenery(level, gantry);
+        Assert.True(scenery["hull_plate"].TriangleCount > 0);
+        Assert.True(scenery["hull_rust"].TriangleCount > 0);
+    }
+
     [Fact]
     public void NothingCanLockYouOut_StartingAtTheBoat_WithTheCardsGuardsCarry()
     {

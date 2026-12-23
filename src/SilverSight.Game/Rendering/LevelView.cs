@@ -40,6 +40,7 @@ public sealed class LevelView : IDisposable
     private readonly FigureView _figures;
     private readonly GearView _gear;
     private readonly List<(Texture2D Texture, Mesh Mesh)>[] _rooms;
+    private readonly List<(Texture2D Texture, Mesh Mesh)>[] _scenery;
     private readonly DoorView[] _doors;
     private readonly PortalView _portals = new();
 
@@ -61,9 +62,11 @@ public sealed class LevelView : IDisposable
         _gear = new GearView(device, level, textures);
 
         _rooms = new List<(Texture2D, Mesh)>[level.Rooms.Count];
+        _scenery = new List<(Texture2D, Mesh)>[level.Rooms.Count];
         for (int i = 0; i < _rooms.Length; i++)
         {
             _rooms[i] = [];
+            _scenery[i] = [];
             RebuildRoom(i);
         }
 
@@ -135,6 +138,19 @@ public sealed class LevelView : IDisposable
         foreach ((string texture, MeshBuilder builder) in meshes.Unlit)
         {
             _rooms[roomIndex].Add((_textures.Get(texture), builder.Upload(_device)));
+        }
+
+        // The room's scenery, kept apart: it is drawn whenever the outdoors is in view.
+        foreach ((_, Mesh mesh) in _scenery[roomIndex])
+        {
+            mesh.Dispose();
+        }
+
+        _scenery[roomIndex].Clear();
+        foreach ((string texture, MeshBuilder builder) in RoomMeshBuilder.BuildScenery(_level, room))
+        {
+            builder.ApplyLighting(LightAt);
+            _scenery[roomIndex].Add((_textures.Get(texture), builder.Upload(_device)));
         }
     }
 
@@ -275,6 +291,23 @@ public sealed class LevelView : IDisposable
             }
         }
 
+        // Scenery stands outside the rooms and is seen from any of them that is open to the sky: drawn
+        // whenever the outdoors is in view, whichever room it was listed under.
+        if (_portals.SeesSky)
+        {
+            _world.SetFog(OutdoorFog(eyeFog));
+            _world.SetLights([]);
+            for (int room = 0; room < _scenery.Length; room++)
+            {
+                foreach ((Texture2D texture, Mesh mesh) in _scenery[room])
+                {
+                    _world.SetTexture(texture);
+                    _world.Draw(_device, mesh);
+                    triangles += mesh.TriangleCount;
+                }
+            }
+        }
+
         // So far the sky and the rooms: flat surfaces split only to carry light, counted apart (ENGINE §4).
         FlatTriangleCount = triangles;
 
@@ -343,6 +376,14 @@ public sealed class LevelView : IDisposable
     public void Dispose()
     {
         foreach (List<(Texture2D Texture, Mesh Mesh)> room in _rooms)
+        {
+            foreach ((_, Mesh mesh) in room)
+            {
+                mesh.Dispose();
+            }
+        }
+
+        foreach (List<(Texture2D Texture, Mesh Mesh)> room in _scenery)
         {
             foreach ((_, Mesh mesh) in room)
             {

@@ -94,4 +94,21 @@ Twenty guards on duty, every one with a route or someone to watch; six more who 
 
 ## Feedback
 
+**23 Dec 2026, Gavin's first play.** His words, then what happened.
+
+| # | Gavin | Kind | What was done |
+|---|---|---|---|
+| 1 | "no alarms is brutal on agent, and hostages being shot should only be once you enter their room theres a brief chance to stop the kills, doesnt rgigger otherwise" | Design change | Read as: an alarm anywhere had both captors count down and shoot, so any alarm lost the crew. A captor's count now starts only when you are in the hostage's room with him there, and he has seen you or the alarm is ringing. The count is unchanged (6 s on Agent, 4 s above). An alarm elsewhere kills nobody. D-132. The "raise no alarm" objective was already Covert only and is untouched. |
+| 2 | "the main rig underside clips out a lot when on gantry" | Bug | The underside, legs, braces and boat were baked into one gantry's mesh and went whenever that gantry was out of view. Scenery now has its own mesh, drawn whenever the outdoors is in view. Seen in a still from the west gantry looking north. |
+| 3 | "theres a light pole in the way on helipad" | Bug | Two posts were in the way: one a pace in front of the hub's deck door, one in the middle of the helipad's far rail. The door's light is now on the wall with no post, and the pad has a post in each far corner. Seen in stills. |
+| 4 | "theres a box in the way of blue card door cant get past it" | Bug | A bunk lay across the barracks side of the door (my own shift of it put it there). The bunks are now two each side, clear of the door. Seen in a still. The checker now warns of any solid prop in the middle of an opening, which is what should have caught 3 and 4. |
+| 5 | "also can soundtrack use more synth, guitar, agression like goldeneye, less tinny" | Design change | Theme rewritten: see below. |
+| 6 | "ideallt there is a core riff/chord progression that the tunes in the game somewhat dabble around, with differing tempos/instrumentation, plays on it and different things, somewhat ties into the silversight jingle at times" | Design change | `Music.Motif` is now the game's motif: the first two bars of the intro theme (D minor climbed, A fallen through), with its chords D minor, B flat, A. The mission's tune opens with it, the desk's bells start with its climb, and the dossier's five bells are it, slowed. D-133. |
+| 7 | "small amount of industrial groove to it" | Design change | Struck metal off the beat and a piston's hiss in every bar. |
+| 8 | "like not as technoish, but this sort of driving relentless assault music, dnb undertones but espionage tones: industrial groove" and a link to a track for the feel | Design change | The beat is a broken two-step at 160 a minute, not a kick on every beat, with ghost snares and fast cymbals when tense; a growling held bass under the picked one; the tune at half speed over it. I could not listen to the linked track and went by his words. Nothing of it is used. |
+
+**The theme now** (`Music.Level.cs`): 32 bars, 48 seconds, D minor. Electric guitar made from plucked-string sums through a soft-clipping amplifier and a speaker filter (muted chugs when calm, open power chords pushed across the bar when tense); saw-and-square bass; snare with a body; a plucked synth where the tune rests; the tune on clean guitar when calm and overdriven lead plus synth when tense. Measured: calm RMS 5090, tense 8672, neither near clipping. **Not heard by me.** First guesses throughout: `RhythmDriveCalm 5`, `RhythmDriveTense 11`, `LeadDriveCalm 2.2`, `LeadDriveTense 7`, `CabinetHertz 2600`, `LevelTempo 116 → 160`, `LevelBeats 64 → 128`.
+
+**Still not played after these fixes:** everything past the blue door, since the bunk stopped him there.
+
 ## Result

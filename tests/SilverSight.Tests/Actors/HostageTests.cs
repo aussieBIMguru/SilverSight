@@ -24,7 +24,7 @@ public sealed class HostageTests
     /// Two rooms with a door between. West: a hostage held in the corner, her captor two metres off with
     /// his back to the room, a doctor, and the player by the door. East is the way out.
     /// </summary>
-    private static GameSim World(bool follows = true, string difficulty = "secret", bool captor = true, bool guardsThink = false)
+    private static GameSim World(bool follows = true, string difficulty = "secret", bool captor = true, bool guardsThink = false, Vector3? playerAt = null)
     {
         Level level = TwoHalls(new DoorDef(DoorKind.Slide, "door_metal"), b =>
         {
@@ -40,7 +40,7 @@ public sealed class HostageTests
                 ],
             };
         });
-        GameSim sim = new(level, new Vector3(9f, 0f, 5f), 90f * MathF.PI / 180f, difficulty: Difficulty.Find(difficulty), guardTuning: Quiet);
+        GameSim sim = new(level, playerAt ?? new Vector3(9f, 0f, 5f), 90f * MathF.PI / 180f, difficulty: Difficulty.Find(difficulty), guardTuning: Quiet);
         sim.Guards.Frozen = !guardsThink;
         sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Holster }, Step);
         Run(sim, 0.5f);
@@ -292,6 +292,32 @@ public sealed class HostageTests
         alone.Guards.All[0].HasSpotted = true;
         Run(alone, People.WarningSeconds + 2f);
         Assert.True(BodyOf(alone, Hostage(alone)).IsAlive);
+    }
+
+    [Fact]
+    public void WithThePlayerElsewhere_NeitherAnAlarmNorASighting_StartsTheClock_UntilTheyComeIntoTheRoom()
+    {
+        // Gavin, 23 Dec 2026: an alarm anywhere on the rig had both hostages shot before he got near them.
+        GameSim sim = World(playerAt: new Vector3(18f, 0f, 5f));
+        Person hostage = Hostage(sim);
+        GuardState captor = sim.Guards.All[hostage.Captor];
+        sim.Guards.RaiseAlarmAt(new Vector3(20f, 0f, 5f), sim.Level.RoomIndex("east"), sim.Events);
+        captor.HasSpotted = true;
+
+        Run(sim, People.WarningSeconds + 3f);
+        Assert.Equal(0f, hostage.WarningLeft);
+        Assert.False(captor.TurnedOnHostage);
+        Assert.True(BodyOf(sim, hostage).IsAlive);
+        Assert.DoesNotContain("A HOSTAGE IS IN DANGER", sim.Messages);
+
+        // Through the door: now he shouts, and the count gives time to stop him.
+        WalkerBot bot = new(sim);
+        Assert.True(bot.WalkTo(13.5f, 5f));
+        bot.WalkTo(10.5f, 5f, seconds: 4f);
+        Assert.Equal("west", sim.Level.Rooms[sim.Player.Room].Def.Id);
+        Assert.True(captor.TurnedOnHostage);
+        Assert.InRange(hostage.WarningLeft, 0.5f, People.WarningSeconds);
+        Assert.True(BodyOf(sim, hostage).IsAlive);
     }
 
     [Fact]

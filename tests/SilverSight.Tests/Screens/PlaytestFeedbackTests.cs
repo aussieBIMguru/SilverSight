@@ -234,6 +234,41 @@ public sealed class PlaytestFeedbackTests : IDisposable
     }
 
     [Fact]
+    public void AGuitarString_SoundsAtItsNote_DiesWhenMuted_AndRunsRoundTheEndOfTheLoop_AndTheAmplifierNeverClips()
+    {
+        const int rate = Synth.DefaultSampleRate;
+        uint seed = 1;
+        float[] open = new float[rate], muted = new float[rate], late = new float[rate];
+        Music.AddString(open, rate, 45, 0f, 0.8f, 0.5f, 1.4f, ref seed);
+        Music.AddString(muted, rate, 45, 0f, 0.8f, 0.5f, 0.06f, ref seed);
+        Music.AddString(late, rate, 45, 0.95f, 0.3f, 0.5f, 1.4f, ref seed);
+
+        // A at 110 Hz: the wave repeats every 200.5 samples, and not at a semitone either side of that.
+        float Repeats(int lag)
+        {
+            float same = 0f, power = 0f;
+            for (int i = rate / 10; i < rate * 6 / 10; i++)
+            {
+                same += open[i] * open[i + lag];
+                power += open[i] * open[i];
+            }
+
+            return same / power;
+        }
+
+        Assert.True(Repeats(200) > 0.85f, $"{Repeats(200)}");
+        Assert.True(Repeats(200) > Repeats(189) + 0.1f && Repeats(200) > Repeats(212) + 0.1f, $"{Repeats(189)} {Repeats(200)} {Repeats(212)}");
+        static float Loud(float[] samples, int from, int to) => MathF.Sqrt(samples[from..to].Sum(sample => sample * sample) / (to - from));
+        Assert.True(Loud(open, rate / 2, rate * 7 / 10) > 0.02f);
+        Assert.True(Loud(muted, rate / 2, rate * 7 / 10) < Loud(open, rate / 2, rate * 7 / 10) * 0.05f);
+        Assert.Equal(0f, Loud(open, rate * 9 / 10, rate));
+        Assert.True(Loud(late, 0, rate / 10) > 0.02f, "a note cut by the end of the loop should carry on at its start");
+
+        Music.Amplify(open, Music.RhythmDriveTense, rate);
+        Assert.All(open, sample => Assert.InRange(sample, -1f, 1f));
+    }
+
+    [Fact]
     public void TheTheme_Tightens_WhenTheAlarmRings_AndNotOtherwise()
     {
         GameSim sim = new(TestLevels.OneRoom(), new N.Vector3(5f, 0f, 5f), 0f);

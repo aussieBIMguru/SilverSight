@@ -68,8 +68,8 @@ public sealed class Person
 /// <summary>
 /// Civilians and hostages (BRIEF §9): everyone in a level who is neither a guard nor a practice target.
 /// Hostages are held until freed by holding Use, then follow or make for the way out, drop when shooting
-/// starts, and are safe when they get there. A captor who has seen the player turns on his hostage and
-/// counts: a clock, never a coin toss. Civilians cower at a drawn gun or a shot.
+/// starts, and are safe when they get there. A captor who has seen the player, with the player in the
+/// hostage's room, turns on his hostage and counts: a clock, never a coin toss. Civilians cower at a drawn gun or a shot.
 /// </summary>
 /// <remarks>How they walk is in <c>People.Walk.cs</c>.</remarks>
 public sealed partial class People
@@ -252,7 +252,7 @@ public sealed partial class People
             switch (person.State)
             {
                 case PersonState.Held:
-                    StepCaptor(person, body, stepSeconds, seconds, tick, mission, events, messages);
+                    StepCaptor(person, body, player, stepSeconds, seconds, tick, mission, events, messages);
                     if (person == inReach && body.IsAlive)
                     {
                         tookUse |= StepFreeing(person, body, useHeld, stepSeconds, messages);
@@ -402,10 +402,17 @@ public sealed partial class People
     }
 
     /// <summary>
-    /// The captor's clock. Once he has seen the player for certain, or the alarm rings, he shouts, turns on
+    /// The captor's clock. It starts only when the player comes into the hostage's room with the captor
+    /// there and warned: he has seen the player for certain, or the alarm rings. Then he shouts, turns on
     /// the hostage, and counts. If he is still on his feet and hasn't surrendered when the count ends, he shoots.
     /// </summary>
-    private void StepCaptor(Person person, FigureState body, float stepSeconds, double seconds, long tick, Mission mission, List<SimEvent> events, List<string> messages)
+    /// <remarks>
+    /// An alarm somewhere else on the level kills nobody (Gavin, 23 Dec 2026): the count is a moment in
+    /// the room, with a chance to stop it, and never something that happens out of sight.
+    /// </remarks>
+    private void StepCaptor(
+        Person person, FigureState body, in PlayerSeen player, float stepSeconds, double seconds, long tick, Mission mission, List<SimEvent> events,
+        List<string> messages)
     {
         if (person.Captor < 0)
         {
@@ -423,7 +430,8 @@ public sealed partial class People
         if (person.WarningLeft <= 0f)
         {
             // Only once: a captor who has shouted and been stopped doesn't start again.
-            if (!person.Warned && (captor.HasSpotted || _guards.AlarmOn))
+            bool inTheRoom = player.Alive && player.Room == body.Room && his.Room == body.Room;
+            if (!person.Warned && inTheRoom && (captor.HasSpotted || _guards.AlarmOn))
             {
                 person.Warned = true;
                 person.WarningLeft = _warningSeconds;

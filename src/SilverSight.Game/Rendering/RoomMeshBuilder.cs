@@ -63,10 +63,11 @@ public static class RoomMeshBuilder
         foreach (int index in room.Props)
         {
             PropDef prop = level.Props[index].Def;
-            if (prop.Glass || prop.Explosive)
+            if (prop.Glass || prop.Explosive || prop.Scenery)
             {
                 // A pane is see-through and can be broken, and a fuel drum can go up: both are drawn each
-                // frame by the gear view, not baked.
+                // frame by the gear view, not baked. Scenery is seen from many rooms, and has a mesh of its
+                // own (BuildScenery): baked into one room it vanished whenever that room was out of view.
                 continue;
             }
 
@@ -116,6 +117,31 @@ public static class RoomMeshBuilder
         }
 
         return meshes;
+    }
+
+    /// <summary>
+    /// The scenery props of one room, by texture: the rig's legs, its underside, a boat on the water.
+    /// They are drawn whenever the outdoors is in view, not only when their own room is.
+    /// </summary>
+    /// <param name="level">The level.</param>
+    /// <param name="room">The room whose scenery to build; its light is what the scenery takes.</param>
+    public static Dictionary<string, MeshBuilder> BuildScenery(Level level, Room room)
+    {
+        Dictionary<string, MeshBuilder> lit = new(StringComparer.OrdinalIgnoreCase);
+        float cell = MathF.Max(0.25f, room.Def.LightCell);
+        foreach (int index in room.Props)
+        {
+            PropDef prop = level.Props[index].Def;
+            if (prop.Scenery && !prop.Glass && !prop.Explosive)
+            {
+                MeshBuilder builder = For(lit, prop.Texture);
+                builder.MaxCellMetres = cell;
+                builder.AddBox(prop.Min.ToXna(), prop.Max.ToXna(), Color.White, prop.TextureMetres);
+                builder.MaxCellMetres = 0f;
+            }
+        }
+
+        return lit;
     }
 
     private static void AddFloorAndCeiling(RoomMeshes meshes, Room room, float cell)

@@ -60,8 +60,54 @@ public static class LevelCheck
         Guards(level, built, problems);
         Reachable(level, built, problems);
         PeopleAndMission(level, built, problems);
+        BlockedDoorways(built, problems);
         problems.Sort((a, b) => a.Severity.CompareTo(b.Severity));
         return problems;
+    }
+
+    /// <summary>How wide a way through the middle of an opening must be clear, and how far each side of it, in metres.</summary>
+    public const float DoorwayClearWidth = 0.7f;
+
+    /// <inheritdoc cref="DoorwayClearWidth"/>
+    public const float DoorwayClearDepth = 0.7f;
+
+    /// <summary>A prop no taller than this above the sill is stepped over, and blocks nothing. Metres.</summary>
+    public const float DoorwayStepOver = 0.4f;
+
+    /// <summary>
+    /// A solid prop standing in the middle of an opening: a bunk across a door, a post in front of one.
+    /// The way-through check walks a point, not a body, and misses these.
+    /// </summary>
+    private static void BlockedDoorways(Level built, List<CheckProblem> problems)
+    {
+        foreach (Portal portal in built.Portals)
+        {
+            Vector2 along = portal.B - portal.A;
+            float width = along.Length();
+            if (width < 1e-3f)
+            {
+                continue;
+            }
+
+            along /= width;
+            Vector2 through = new(-along.Y, along.X);
+            Vector2 middle = (portal.A + portal.B) * 0.5f;
+            Vector2 reach = Vector2.Abs(along) * MathF.Min(width, DoorwayClearWidth) * 0.5f + Vector2.Abs(through) * DoorwayClearDepth;
+            Vector2 low = middle - reach, high = middle + reach;
+            foreach (Prop prop in built.Props)
+            {
+                PropDef def = prop.Def;
+                bool here = prop.Room == portal.RoomA || prop.Room == portal.RoomB;
+                bool inTheWay = def.Min.X < high.X && def.Max.X > low.X && def.Min.Z < high.Y && def.Max.Z > low.Y
+                    && def.Max.Y > portal.Sill + DoorwayStepOver && def.Min.Y < MathF.Min(portal.Head, portal.Sill + 1.7f);
+                if (here && inTheWay && !def.Scenery && !def.Glass)
+                {
+                    problems.Add(new CheckProblem(
+                        CheckSeverity.Warning, $"The prop '{def.Id}' stands in the way through an opening of '{built.Rooms[prop.Room].Def.Id}'. Move it clear.",
+                        new ThingRef(ThingKind.Prop, def.Id), def.Min));
+                }
+            }
+        }
     }
 
     /// <summary>True if a level has nothing that stops it playing: no errors. Warnings are allowed.</summary>
