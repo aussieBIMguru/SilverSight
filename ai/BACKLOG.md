@@ -175,4 +175,4 @@ No public release is planned (D-87). If that changes:
 - **Dossier notes in the level designer:** `MissionDef.Notes`, `Place` and `When` can only be written in code or by hand in the level file.
 - **A texture and a test for fire and smoke.** The puff is drawn in code and has only been seen in one still.
 - **Smoke runs that never finish**, about one in ten, no error. Find out why.
-- **Natural voices.** eSpeak NG's clips are robotic whatever is done to them (Gavin, 23 Dec 2026). Piper (MIT, offline, neural) would give real inflection; each voice model has its own licence to check. Needs Gavin's yes: a new download.
+- **British voices.** The clips are Piper's now (D-129) but the three speakers are American, because no British male voice is MIT or freer. `en_GB-vctk` (many British men), `en_GB-aru` and `en_GB-alba` are CC BY 4.0, attribution only. Gavin to say if that will do, above all for Hask on the radio.

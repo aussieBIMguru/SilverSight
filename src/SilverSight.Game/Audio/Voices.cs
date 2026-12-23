@@ -6,28 +6,45 @@ using SilverSight.Sim.World;
 namespace SilverSight.Game.Audio;
 
 /// <summary>One line somebody says aloud, for making its clip.</summary>
-/// <param name="Voice">Whose voice: "a" or "b" for the two guards' voices, "radio" for your handler.</param>
+/// <param name="Voice">Whose voice: one of the guards' ("a" to "d"), or "radio" for your handler.</param>
 /// <param name="Text">The words.</param>
 /// <param name="Shout">True for a shout: spoken harder and faster.</param>
 public readonly record struct VoiceLine(string Voice, string Text, bool Shout);
 
+/// <summary>Who speaks for a voice.</summary>
+/// <param name="Model">The speech model's name, without ".onnx".</param>
+/// <param name="Pace">How long he takes over his words: above 1 is slower.</param>
+/// <param name="Pitch">His pitch against the model's own: above 1 is higher (and a little quicker).</param>
+public readonly record struct VoiceCast(string Model, float Pace, float Pitch);
+
 /// <summary>
 /// Spoken lines (R14 play-test: "voice clip attempts vs just generic noises, more lines that get read out").
 /// Every line a guard can say, and every radio line, has a clip in <c>assets/voices</c>, named from its
-/// voice and its words. The clips are made offline by a speech program (<c>--make-voices</c>, see
+/// voice and its words. The clips are made offline by a speech program, Piper (<c>--make-voices</c>, see
 /// <c>tools/voicegen/README.md</c>) and treated here to sound like a man heard in a steel room, or a small
 /// radio. A line with no clip falls back to the old wordless murmur, so nothing breaks when a line is added.
 /// </summary>
 public static class Voices
 {
-    /// <summary>The two guards' voices, and the radio's.</summary>
-    public const string GuardA = "a";
+    /// <summary>The guards' voices: four men, so a room of guards is not one man talking to himself.</summary>
+    public static IReadOnlyList<string> Guards { get; } = ["a", "b", "c", "d"];
 
-    /// <inheritdoc cref="GuardA"/>
-    public const string GuardB = "b";
-
-    /// <inheritdoc cref="GuardA"/>
+    /// <summary>Your handler's voice, over the radio.</summary>
     public const string Radio = "radio";
+
+    /// <summary>
+    /// Who speaks for each voice: a speech model, how fast he talks, and how his pitch is moved. Three
+    /// speakers make five voices: the fourth guard is the first speaker pitched up, and the radio is the
+    /// third pitched down and slowed. Every model here is public domain (THIRD-PARTY-NOTICES.md).
+    /// </summary>
+    public static VoiceCast CastOf(string voice) => voice switch
+    {
+        "a" => new VoiceCast("en_US-john-medium", 1f, 1f),
+        "b" => new VoiceCast("en_US-norman-medium", 1.02f, 1f),
+        "c" => new VoiceCast("en_US-bryce-medium", 0.97f, 1f),
+        "d" => new VoiceCast("en_US-john-medium", 0.95f, 1.1f),
+        _ => new VoiceCast("en_US-bryce-medium", 1.08f, 0.93f),
+    };
 
     /// <summary>What the mission loop puts in front of a radio line's words.</summary>
     public const string RadioPrefix = SilverSight.Sim.Missions.Mission.RadioPrefix;
@@ -46,8 +63,8 @@ public static class Voices
 
     private const int MostKeyLetters = 48;
 
-    /// <summary>Which voice a guard has: they alternate, so two men talking are two voices.</summary>
-    public static string OfGuard(int guard) => guard % 2 == 0 ? GuardA : GuardB;
+    /// <summary>Which voice a guard has: they take turns through the four, so men talking together are different voices.</summary>
+    public static string OfGuard(int guard) => Guards[Math.Abs(guard) % Guards.Count];
 
     /// <summary>A line's words as part of a file name: small letters and digits, everything else an underscore.</summary>
     public static string KeyOf(string text)
@@ -90,7 +107,7 @@ public static class Voices
             (GuardLines.WatchIt, true), (GuardLines.Gunfire, true), (GuardLines.GrenadeSeen, true), (GuardLines.GrenadeOut, true),
             (People.HostageThreat, true),
         ];
-        foreach (string voice in (string[])[GuardA, GuardB])
+        foreach (string voice in Guards)
         {
             foreach ((string[] group, bool shout) in said)
             {
@@ -149,8 +166,23 @@ public static class Voices
     /// <param name="shout">Spoken as a shout.</param>
     /// <param name="radio">Heard over a radio.</param>
     /// <param name="outRate">The clip's samples a second.</param>
-    public static short[] Treat(short[] raw, int rate, bool shout, bool radio, out int outRate)
+    /// <param name="pitch">Moves the pitch: 1 leaves it, 1.1 is higher and quicker, 0.93 lower and slower.</param>
+    public static short[] Treat(short[] raw, int rate, bool shout, bool radio, out int outRate, float pitch = 1f)
     {
+        // Pitch first: the same speech read out faster or slower, which is how one speaker becomes two.
+        if (MathF.Abs(pitch - 1f) > 0.005f && raw.Length > 1)
+        {
+            short[] moved = new short[(int)(raw.Length / pitch)];
+            for (int i = 0; i < moved.Length; i++)
+            {
+                float at = i * pitch;
+                int whole = Math.Min((int)at, raw.Length - 2);
+                moved[i] = (short)(raw[whole] + (raw[whole + 1] - raw[whole]) * (at - whole));
+            }
+
+            raw = moved;
+        }
+
         // Trim to where there is sound, with a breath of room either side.
         const int quiet = 500;
         int first = 0, last = raw.Length - 1;

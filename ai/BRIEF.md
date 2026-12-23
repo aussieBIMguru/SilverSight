@@ -332,7 +332,7 @@ The screen is nearly empty in play.
 - **Crosshair:** only in precision aim.
 - **When hit:** two curved dials sweep in either side of the view, health on the left and armour on the right, in segments that drain from the top. They stay about 2 seconds, with a red edge flash from the direction of the shot. The arrangement follows the classic; the drawing and colours are ours. The same dials appear in the wrist computer.
 - **Body armour** is a vest you pick up. It fills the armour dial and soaks damage before health.
-- **Messages:** one line at lower left for pickups, objectives and doors. Handler lines use a small portrait and a voice. **Voices speak real words for now** (Gavin, 23 Dec 2026, D-128: "override the brief's never words thing for now, want to see how it sounds"): clips made offline by a speech program, falling back to the garble where a line has none. Whether to offer noises or voices as an option is open.
+- **Messages:** one line at lower left for pickups, objectives and doors. Handler lines use a small portrait and a voice. **Voices speak real words for now** (Gavin, 23 Dec 2026, D-128: "override the brief's never words thing for now, want to see how it sounds"): clips made offline by a speech program (Piper, with voice models that are MIT or freer and acknowledged in `THIRD-PARTY-NOTICES.md`: D-129), falling back to the garble where a line has none. Whether to offer noises or voices as an option is open.
 - **Hostages:** a small status icon each, shown only while one is with you or in danger.
 - **No minimap, no waypoints.** The briefing and signs in the level do that job.
 

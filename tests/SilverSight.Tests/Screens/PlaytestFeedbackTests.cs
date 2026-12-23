@@ -246,7 +246,9 @@ public sealed class PlaytestFeedbackTests : IDisposable
     public void EverySpokenLine_HasAClipNameOfItsOwn_AndAGuardsVoiceIsHisOwn()
     {
         IReadOnlyList<VoiceLine> lines = Voices.AllLines();
-        Assert.True(lines.Count > 100);
+        Assert.True(lines.Count > 200);
+        Assert.Equal(4, Enumerable.Range(0, 8).Select(Voices.OfGuard).Distinct().Count());
+        Assert.True(Voices.Guards.Select(voice => Voices.CastOf(voice)).Distinct().Count() == Voices.Guards.Count);
         Assert.Equal(lines.Count, lines.Select(line => Voices.Name(line.Voice, line.Text)).Distinct().Count());
         Assert.Contains(lines, line => line.Voice == Voices.Radio);
         Assert.Contains(lines, line => line.Shout);

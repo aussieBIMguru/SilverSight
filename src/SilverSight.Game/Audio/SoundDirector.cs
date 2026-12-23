@@ -215,6 +215,9 @@ public sealed partial class SoundDirector : IDisposable
         _player.SetLoop(Sounds.DataLoop, _data * DataVolume);
     }
 
+    /// <summary>How far one guard's voice is pitched from the next with the same voice, as a share of an octave, a step.</summary>
+    public const float ClipPitchSpread = 0.025f;
+
     /// <summary>Spoken clips loaded: none until they have been made (<c>--make-voices</c>).</summary>
     public int VoiceClips { get; private set; }
 
@@ -550,7 +553,9 @@ public sealed partial class SoundDirector : IDisposable
             // The words themselves if there is a clip of them, in his voice; the old murmur if not.
             string clip = Voices.Name(Voices.OfGuard(line.Guard), line.Text);
             string voice = _player.Has(clip) ? clip : line.Shout ? Sounds.VoiceShout : line.Guard % 2 == 0 ? Sounds.VoiceLow : Sounds.VoiceHigh;
-            Placed(sim, voice, line.Position, line.Shout ? ShoutMetres : TalkMetres);
+
+            // No two men quite alike, even with the same voice: each a shade higher or lower.
+            Placed(sim, voice, line.Position, line.Shout ? ShoutMetres : TalkMetres, pitch: (Math.Abs(line.Guard) * 5 % 7 - 3) * ClipPitchSpread);
         }
 
         // Your handler, at your ear: the words if there is a clip, and the radio's click either way.

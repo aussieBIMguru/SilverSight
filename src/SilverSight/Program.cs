@@ -61,9 +61,10 @@ internal static class Program
 
     /// <summary>
     /// Makes the clip for every spoken line: runs the speech program once a line, treats what it says, and
-    /// writes the clip into the repository's <c>assets/voices</c>. No window. The speech program is eSpeak NG,
-    /// run by hand and never shipped (tools/voicegen/README.md).
+    /// writes the clip into the repository's <c>assets/voices</c>. No window. The speech program is Piper,
+    /// with one voice model for each speaker; it is run by hand and never shipped (tools/voicegen/README.md).
     /// </summary>
+    /// <param name="speechProgram">Where piper.exe is. Its voice models are looked for in a <c>voices</c> folder beside its own folder, or inside it.</param>
     private static int MakeVoices(string speechProgram)
     {
         if (!File.Exists(speechProgram))
@@ -79,37 +80,52 @@ internal static class Program
             return 1;
         }
 
+        string home = Path.GetDirectoryName(Path.GetFullPath(speechProgram))!;
+        string models = Directory.Exists(Path.Combine(home, "voices")) ? Path.Combine(home, "voices") : Path.Combine(Path.GetDirectoryName(home) ?? home, "voices");
         string folder = Path.Combine(Path.GetDirectoryName(textures)!, "voices");
         string scratch = Path.Combine(Path.GetTempPath(), "silversight-voice.wav");
         int made = 0;
         try
         {
-            foreach (SilverSight.Game.Audio.VoiceLine line in SilverSight.Game.Audio.Voices.AllLines())
+            Directory.CreateDirectory(folder);
+            IReadOnlyList<SilverSight.Game.Audio.VoiceLine> lines = SilverSight.Game.Audio.Voices.AllLines();
+            foreach (SilverSight.Game.Audio.VoiceLine line in lines)
             {
-                // Two men and a handler: a variant of the British voice each, at his own pitch and pace.
-                (string variant, int pitch, int speed) = line.Voice switch
+                SilverSight.Game.Audio.VoiceCast cast = SilverSight.Game.Audio.Voices.CastOf(line.Voice);
+                string model = Path.Combine(models, cast.Model + ".onnx");
+                if (!File.Exists(model))
                 {
-                    SilverSight.Game.Audio.Voices.GuardA => ("en-gb-x-rp+m3", 34, 150),
-                    SilverSight.Game.Audio.Voices.GuardB => ("en-gb+m7", 46, 158),
-                    _ => ("en-gb-x-rp+m2", 30, 146),
-                };
-                System.Diagnostics.ProcessStartInfo start = new(speechProgram) { UseShellExecute = false, CreateNoWindow = true };
-                // Unpacked and not installed, it has to be told where its own data is: beside it.
-                start.ArgumentList.Add("--path=" + Path.GetDirectoryName(Path.GetFullPath(speechProgram)));
+                    Console.Error.WriteLine($"There is no voice model {model}.");
+                    return 1;
+                }
 
-                // As much rise and fall as it will give (-P is the pitch's range), slower than its habit, and
-                // a shout marked as one so it leans on the words. Marked-up text needs -m.
-                string words = System.Net.WebUtility.HtmlEncode(line.Text);
-                string marked = line.Shout
-                    ? $"<prosody range=\"x-high\"><emphasis level=\"strong\">{words}</emphasis></prosody>"
-                    : $"<prosody range=\"x-high\">{words}</prosody>";
-                foreach (string argument in (string[])["-v", variant, "-p", $"{pitch + (line.Shout ? 10 : 0)}", "-P", "88", "-s", $"{speed + (line.Shout ? 14 : 0)}", "-a", "150", "-m", "-w", scratch, marked])
+                // A shout is quicker and less even; the rest is as the model speaks it.
+                System.Diagnostics.ProcessStartInfo start = new(speechProgram)
+                {
+                    UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardError = true, RedirectStandardOutput = true,
+                    WorkingDirectory = home,
+                };
+                string pace = (cast.Pace * (line.Shout ? 0.88f : 1f)).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+                foreach (string argument in (string[])["-m", model, "-f", scratch, "--length_scale", pace, "--noise_scale", line.Shout ? "0.9" : "0.72", "--noise_w", line.Shout ? "0.95" : "0.85"])
                 {
                     start.ArgumentList.Add(argument);
                 }
 
+                File.Delete(scratch);
                 using System.Diagnostics.Process? run = System.Diagnostics.Process.Start(start);
-                if (run is null || !run.WaitForExit(20000) || run.ExitCode != 0)
+                if (run is null)
+                {
+                    Console.Error.WriteLine("The speech program wouldn't start.");
+                    return 1;
+                }
+
+                // The words go in as plain UTF-8 with no mark in front: it reads a line and speaks it.
+                byte[] words = new System.Text.UTF8Encoding(false).GetBytes(line.Text + "\n");
+                run.StandardInput.BaseStream.Write(words, 0, words.Length);
+                run.StandardInput.Close();
+                run.StandardError.ReadToEnd();
+                run.StandardOutput.ReadToEnd();
+                if (!run.WaitForExit(60000) || run.ExitCode != 0)
                 {
                     Console.Error.WriteLine($"The speech program failed on: {line.Text}");
                     continue;
@@ -121,13 +137,13 @@ internal static class Program
                     continue;
                 }
 
-                short[] clip = SilverSight.Game.Audio.Voices.Treat(raw, rate, line.Shout, line.Voice == SilverSight.Game.Audio.Voices.Radio, out int clipRate);
+                short[] clip = SilverSight.Game.Audio.Voices.Treat(raw, rate, line.Shout, line.Voice == SilverSight.Game.Audio.Voices.Radio, out int clipRate, cast.Pitch);
                 SilverSight.Engine.Audio.Synth.SaveWav(Path.Combine(folder, SilverSight.Game.Audio.Voices.Name(line.Voice, line.Text) + ".wav"), clip, clipRate);
                 made++;
             }
 
-            Console.WriteLine($"Made {made} of {SilverSight.Game.Audio.Voices.AllLines().Count} clips in {folder}");
-            return made > 0 ? 0 : 1;
+            Console.WriteLine($"Made {made} of {lines.Count} clips in {folder}");
+            return made == lines.Count ? 0 : 1;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or InvalidOperationException)
         {
@@ -135,7 +151,6 @@ internal static class Program
             return 1;
         }
     }
-
     /// <summary>
     /// Renders every sound to a WAV file in a folder, without opening a window, so the sounds can be listened
     /// to and compared in any player.

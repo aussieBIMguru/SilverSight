@@ -414,7 +414,7 @@ public sealed record LaunchOptions
                     }
                     else
                     {
-                        warnings.Add("--make-voices needs the path of espeak-ng.exe");
+                        warnings.Add("--make-voices needs the path of piper.exe");
                     }
 
                     break;
