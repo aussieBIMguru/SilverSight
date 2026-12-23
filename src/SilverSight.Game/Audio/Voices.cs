@@ -35,6 +35,15 @@ public static class Voices
     /// <summary>The rate clips are kept at: low on purpose, for size and for the period's crunch.</summary>
     public const int ClipRate = 11025;
 
+    /// <summary>How loud a clip is made, as the root mean square of its samples, 0 to 1: talk, a shout, the radio. A little under the murmurs they replace (0.13 and 0.32), which were short; the first clips were near 0.3 for plain talk. First guesses.</summary>
+    public const float TalkLevel = 0.1f;
+
+    /// <inheritdoc cref="TalkLevel"/>
+    public const float ShoutLevel = 0.2f;
+
+    /// <inheritdoc cref="TalkLevel"/>
+    public const float RadioLevel = 0.12f;
+
     private const int MostKeyLetters = 48;
 
     /// <summary>Which voice a guard has: they alternate, so two men talking are two voices.</summary>
@@ -163,9 +172,13 @@ public static class Voices
         // A small speaker: nothing much under the low cut or over the high one.
         float lowCut = radio ? 420f : 170f, highCut = radio ? 2400f : 3400f;
         float lowBlend = 1f - MathF.Exp(-MathF.Tau * lowCut / rate), highBlend = 1f - MathF.Exp(-MathF.Tau * highCut / rate);
-        float drive = radio ? 4.5f : shout ? 2.6f : 1.5f;
+
+        // Driven only a little. The first clips were driven hard and brought up to full level, and Gavin
+        // found them "super loud" and flat: hard drive squashes what rise and fall a voice has.
+        float drive = radio ? 2.2f : shout ? 1.1f : 0.5f;
         float[] mix = new float[length];
         float low = 0f, high1 = 0f, high2 = 0f, peak = 1e-6f;
+        double squares = 0;
         uint noise = 0x2545F491;
         for (int i = 0; i < length; i++)
         {
@@ -183,13 +196,18 @@ public static class Voices
 
             mix[i] = driven;
             peak = MathF.Max(peak, MathF.Abs(driven));
+            squares += driven * driven;
         }
 
         // Half the rate: every other sample, after the roll-off above has taken out what would fold back.
         int step = Math.Max(1, rate / ClipRate);
         outRate = rate / step;
         short[] clip = new short[length / step];
-        float gain = 0.85f / peak;
+
+        // Brought to a set loudness, not a set peak: talk as loud as the murmur it replaces, a shout louder.
+        float loudness = MathF.Sqrt((float)(squares / Math.Max(1, length)));
+        float wanted = radio ? RadioLevel : shout ? ShoutLevel : TalkLevel;
+        float gain = MathF.Min(wanted / MathF.Max(loudness, 1e-6f), 0.9f / peak);
         int fade = Math.Max(1, outRate / 100);
         for (int i = 0; i < clip.Length; i++)
         {

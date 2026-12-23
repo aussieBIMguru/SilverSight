@@ -89,14 +89,21 @@ internal static class Program
                 // Two men and a handler: a variant of the British voice each, at his own pitch and pace.
                 (string variant, int pitch, int speed) = line.Voice switch
                 {
-                    SilverSight.Game.Audio.Voices.GuardA => ("en-gb+m3", 32, 168),
-                    SilverSight.Game.Audio.Voices.GuardB => ("en-gb+m7", 46, 176),
-                    _ => ("en-gb+m2", 28, 158),
+                    SilverSight.Game.Audio.Voices.GuardA => ("en-gb-x-rp+m3", 34, 150),
+                    SilverSight.Game.Audio.Voices.GuardB => ("en-gb+m7", 46, 158),
+                    _ => ("en-gb-x-rp+m2", 30, 146),
                 };
                 System.Diagnostics.ProcessStartInfo start = new(speechProgram) { UseShellExecute = false, CreateNoWindow = true };
                 // Unpacked and not installed, it has to be told where its own data is: beside it.
                 start.ArgumentList.Add("--path=" + Path.GetDirectoryName(Path.GetFullPath(speechProgram)));
-                foreach (string argument in (string[])["-v", variant, "-p", $"{pitch + (line.Shout ? 12 : 0)}", "-s", $"{speed + (line.Shout ? 18 : 0)}", "-a", line.Shout ? "200" : "130", "-w", scratch, line.Text])
+
+                // As much rise and fall as it will give (-P is the pitch's range), slower than its habit, and
+                // a shout marked as one so it leans on the words. Marked-up text needs -m.
+                string words = System.Net.WebUtility.HtmlEncode(line.Text);
+                string marked = line.Shout
+                    ? $"<prosody range=\"x-high\"><emphasis level=\"strong\">{words}</emphasis></prosody>"
+                    : $"<prosody range=\"x-high\">{words}</prosody>";
+                foreach (string argument in (string[])["-v", variant, "-p", $"{pitch + (line.Shout ? 10 : 0)}", "-P", "88", "-s", $"{speed + (line.Shout ? 14 : 0)}", "-a", "150", "-m", "-w", scratch, marked])
                 {
                     start.ArgumentList.Add(argument);
                 }

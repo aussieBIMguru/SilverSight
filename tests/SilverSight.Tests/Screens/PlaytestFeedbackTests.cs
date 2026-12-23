@@ -272,7 +272,12 @@ public sealed class PlaytestFeedbackTests : IDisposable
         short[] clip = Voices.Treat(raw, rate, shout: false, radio: false, out int clipRate);
         Assert.Equal(Voices.ClipRate, clipRate);
         Assert.InRange(clip.Length / (float)clipRate, 1f, 1.15f);
-        Assert.InRange(clip.Max(sample => Math.Abs((int)sample)), 24000, 29000);
+
+        // Made to a set loudness, the murmur's, not to full level.
+        double level = Math.Sqrt(clip.Sum(sample => (double)sample * sample) / clip.Length) / short.MaxValue;
+        Assert.InRange(level, Voices.TalkLevel * 0.8, Voices.TalkLevel * 1.1);
+        short[] shouted = Voices.Treat(raw, rate, shout: true, radio: false, out _);
+        Assert.True(shouted.Max(sample => Math.Abs((int)sample)) > clip.Max(sample => Math.Abs((int)sample)) * 1.5);
 
         string file = Path.Combine(_folder, "clip.wav");
         Synth.SaveWav(file, clip, clipRate);
@@ -297,7 +302,8 @@ public sealed class PlaytestFeedbackTests : IDisposable
             Assert.True(WavFile.TryRead(file, out short[] samples, out int rate, out string why), why);
             Assert.Equal(Voices.ClipRate, rate);
             Assert.InRange(samples.Length / (float)rate, 0.15f, 8f);
-            Assert.Contains(samples, sample => Math.Abs((int)sample) > 12000);
+            Assert.Contains(samples, sample => Math.Abs((int)sample) > 2500);
+            Assert.DoesNotContain(samples, sample => Math.Abs((int)sample) > 31000);
         });
     }
 }
