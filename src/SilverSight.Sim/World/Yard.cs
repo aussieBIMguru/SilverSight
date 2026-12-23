@@ -110,6 +110,13 @@ public sealed class Yard
     /// <param name="texture">What its outside is drawn in.</param>
     public void Angled(string name, Vector2 centre, float width, float depth, float yawDegrees, string texture)
     {
+        if (yawDegrees is < 10f or > 80f)
+        {
+            // Said out loud: a building quietly stood at another angle than the one asked for is at
+            // odds with everything else placed by that angle (VIENNA's upper floors, 24 Dec 2026).
+            Problems.Add($"Ground '{_id}': '{name}' is turned {yawDegrees:0.#} degrees; only 10 to 80 can be cut. It was stood at {Math.Clamp(yawDegrees, 10f, 80f):0}.");
+        }
+
         yawDegrees = Math.Clamp(yawDegrees, 10f, 80f);
         _angled.Add((name, centre, width, depth, yawDegrees, texture));
         Span<Vector2> corners = stackalloc Vector2[4];
