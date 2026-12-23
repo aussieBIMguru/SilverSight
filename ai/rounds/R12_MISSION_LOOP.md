@@ -41,7 +41,7 @@ The dossier, title and menus (R14). Saved progress and unlocking. Music. Handler
 | P0 | Looks: the plan, then the second body | `LOOKS.md` covers every mission. A woman's body and a dress draw, with hit zones that follow them; a still shows her beside a guard. | Done |
 | P1 | Objectives and stats | `MissionDef` in the level; every kind completes and fails by test at each difficulty; waits-for and lasts-until; the exit; time, accuracy, hit split, kills and knock-outs counted apart. | Done (Rescue comes with P2) |
 | P2 | Hostages and civilians | BRIEF §9's states, the captor's clock, freeing by hold-to-use, following, running for the exit; civilians who cower and run. Tests for every change of state. | Done; civilians cower but don't run |
-| P3 | Wrist computer and results | Pause shows objectives, briefing, kit and state; the end shows results or what failed. Stills of each. | |
+| P3 | Wrist computer and results | Pause shows objectives, briefing, kit and state; the end shows results or what failed. Stills of each. | Done; two of six pages seen |
 | P4 | The rig's mission | Objectives for the three difficulties and crew held hostage on the `all` bay; the bot plays it at three skills; the numbers are in this file. The designer can set looks, roles and objectives. | |
 | P5 | Wrap-up | Play-test sheet, handover, backlog. | |
 
@@ -107,6 +107,18 @@ Found by the tests, before it could be played: a mission made only of rules comp
 **Left out of BRIEF §9, for the backlog:** stopping when you hold up; hiding behind you in a fight; civilians who run, or who help if you don't point a gun at them; a status icon on the HUD; a limit on losses set per mission (the Rescue count does that job).
 
 14 new tests, 1030 in all. A follower on the move allocates nothing.
+
+**P3, 23 Dec 2026: the wrist computer and the results.**
+
+- `Game/Hud/WristComputer.cs`: pausing (Esc, or Start on a pad) now opens it. Five pages turned with A and D: **objectives** (each marked open, done or failed; one that waits isn't listed until it is given), **briefing**, **kit**, **status** (health, armour, the clock, the count so far), and **menu**, which is the pause menu as it was: resume, start again, the test bays, difficulty, time of day, quit. It opens on the objectives when there are any, on the menu when there are none.
+- Drawn as a thick-cased screen on a forearm, green on black, with health and armour as two columns of blocks. **The view does not drop to a modelled arm:** that is left for polish.
+- `MissionReport`: when the mission is complete the sim stands still under a results page: difficulty, time against the time to beat, shots, accuracy, hits by head, body and limb, kills, knock-outs, alarms, hostages; and a remark for nobody killed, never seen, target time beaten. Enter plays it again.
+- A hostage's "free" prompt shows on the HUD where a device's would.
+- `--wrist <page>` opens paused on a page, for a picture.
+- **Seen as stills,** with made-up state: the objectives page and the results page. Both read clearly. **Not seen:** the other four pages, turning them, or either page over a real finished mission.
+- Found by a test: the line saying the mission had failed was wider than the screen. Shortened.
+
+8 new tests, 1038 in all.
 
 ## Feedback
 

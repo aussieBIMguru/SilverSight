@@ -150,7 +150,10 @@ public sealed partial class Mission
         }
     }
 
-    /// <summary>How many objectives are still to do: given, not done, and not a rule that is only being kept.</summary>
+    /// <summary>
+    /// How many objectives are still to do: given, not done, and not a rule that is only being kept. One
+    /// that waits for another isn't counted until it is given, so the number matches the list the player sees.
+    /// </summary>
     public int Remaining
     {
         get
@@ -158,7 +161,7 @@ public sealed partial class Mission
             int left = 0;
             for (int i = 0; i < _states.Length; i++)
             {
-                left += _states[i] is ObjectiveState.Open or ObjectiveState.Waiting && !IsKept(_objectives[i].Kind) ? 1 : 0;
+                left += _states[i] == ObjectiveState.Open && !IsKept(_objectives[i].Kind) ? 1 : 0;
             }
 
             return left;

@@ -111,7 +111,29 @@ public readonly record struct HudState
     /// <inheritdoc cref="DialStage"/>
     public int DialNumbers { get; init; }
 
-    private static readonly string[] DemoMenu = ["LOBBY CAMERA", "VAULT DOOR", "LASER GRID", "ALARM", "COPY FILES"];
+    /// <summary>The wrist computer's heading, or the results page's.</summary>
+    public string? ScreenTitle { get; init; }
+
+    /// <summary>The wrist computer's tabs, and which one is showing.</summary>
+    public IReadOnlyList<string>? ScreenTabs { get; init; }
+
+    /// <inheritdoc cref="ScreenTabs"/>
+    public int ScreenTab { get; init; }
+
+    private static readonly string[] DemoObjectives =
+    [
+        "(+) GET ABOARD UNSEEN", "(+) FIND A BLUE CARD", "( ) COPY THE SHIPPING FILES", "( ) FREE THE CREW", "(X) RAISE NO ALARM",
+        "( ) REACH THE HELIPAD", string.Empty, "3 TO DO.   SECRET AGENT",
+    ];
+
+    private static readonly string[] DemoResults =
+    [
+        "DIFFICULTY      SECRET AGENT", "TIME            7:42   TO BEAT 9:00", "SHOTS           31", "ACCURACY        58%",
+        "HITS            HEAD 6  BODY 9  LIMB 3", "KILLS           4", "KNOCKED OUT     3", "ALARMS          1", "HOSTAGES SAFE   3 OF 4", string.Empty,
+        "TARGET TIME BEATEN.",
+    ];
+
+    private static readonly string[] DemoMenu =["LOBBY CAMERA", "VAULT DOOR", "LASER GRID", "ALARM", "COPY FILES"];
     private static readonly string[] DemoCarried = ["DECODER", "DATA COPIER", "BUG X2", "CHARGE", "AMBER CARD", "KEY: STORE", "LEDGER"];
 
     /// <summary>Made-up state showing one of the panels, for a picture of it. None gives <see cref="Demo"/>.</summary>
@@ -120,6 +142,12 @@ public readonly record struct HudState
         HudScreen.Terminal => new HudState { Screen = screen, ScreenLines = DemoMenu, ScreenSelected = 4, ScreenNote = "COPYING", ScreenProgress = 0.45f },
         HudScreen.Safe => new HudState { Screen = screen, Dial = 12.3f, DialStage = 1, DialNumbers = 3 },
         HudScreen.Inventory => new HudState { Screen = screen, ScreenLines = DemoCarried, ShowAmmo = true, Magazine = 7, Reserve = 21 },
+        HudScreen.Wrist => new HudState
+        {
+            Screen = screen, ScreenLines = DemoObjectives, ScreenSelected = -1, ScreenTitle = "HALCYON PLATFORM", ScreenTabs = WristComputer.Tabs,
+            Health = 0.7f, Armour = 0.4f,
+        },
+        HudScreen.Results => new HudState { Screen = screen, ScreenLines = DemoResults, ScreenTitle = "MISSION COMPLETE" },
         _ => Demo,
     };
 
@@ -162,6 +190,10 @@ public enum HudScreen
     Inventory,
     /// <summary>The pause menu, over a dimmed view. Its lines and the one picked out are the screen's.</summary>
     Pause,
+    /// <summary>The wrist computer: what pausing shows now. Tabs, a title, a page of lines, and the two dials.</summary>
+    Wrist,
+    /// <summary>The results of a finished mission.</summary>
+    Results,
 }
 
 /// <summary>
@@ -319,6 +351,7 @@ public sealed class HudDirector
     public HudState Build(GameSim sim, N.Vector2 crosshair, bool scoped)
     {
         Devices gear = sim.Devices;
+        UsePrompt prompt = gear.Prompt.Text.Length > 0 ? gear.Prompt : sim.People.Prompt;
         HudScreen screen = sim.PlayerDead ? HudScreen.None
             : gear.Mode == ScreenMode.Terminal ? HudScreen.Terminal
             : gear.Mode == ScreenMode.Safe ? HudScreen.Safe
@@ -360,9 +393,10 @@ public sealed class HudDirector
             DeathFade = Math.Clamp((sim.DeadSeconds - DeathFadeAfter) / DeathFadeSeconds, 0f, DeathFadeMost),
             Message = sim.PlayerDead ? "YOU ARE DOWN - PRESS ANY KEY" : _messageLeft > 0f ? _message : null,
             MessageAlpha = sim.PlayerDead ? 1f : MathF.Min(1f, _messageLeft / 0.5f),
-            Prompt = sim.PlayerDead || sim.Devices.Prompt.Text.Length == 0 ? null : sim.Devices.Prompt.Text,
-            PromptProgress = sim.Devices.Prompt.Progress,
-            PromptPossible = sim.Devices.Prompt.Possible,
+            // A device's prompt if there is one; if not, a hostage's.
+            Prompt = sim.PlayerDead || prompt.Text.Length == 0 ? null : prompt.Text,
+            PromptProgress = prompt.Progress,
+            PromptPossible = prompt.Possible,
             Subtitle = _subtitleLeft > 0f ? _subtitle : null,
             SubtitleAlpha = MathF.Min(1f, _subtitleLeft / 0.5f),
             SubtitleShout = _subtitleShout,

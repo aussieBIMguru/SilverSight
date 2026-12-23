@@ -116,6 +116,12 @@ public sealed record LaunchOptions
     /// </summary>
     public string? EditPlay { get; init; }
 
+    /// <summary>
+    /// With <see cref="Paused"/>: how many pages on from its first the wrist computer opens
+    /// (<c>--wrist objectives|briefing|kit|status|menu</c>, which also pauses).
+    /// </summary>
+    public int WristPage { get; init; }
+
     /// <summary>With <see cref="Edit"/>: the designer tool to start with, by name (<c>--tool room</c>).</summary>
     public string? Tool { get; init; }
 
@@ -286,6 +292,20 @@ public sealed record LaunchOptions
 
                 case "--auto-aim-always":
                     options = options with { AutoAimAlways = true };
+                    break;
+
+                case "--wrist":
+                    // Opens paused, on a page of the wrist computer, for a picture of it.
+                    if (HasValue(args, i) && Enum.TryParse(args[i + 1], ignoreCase: true, out SilverSight.Game.Hud.WristPage page))
+                    {
+                        options = options with { Paused = true, WristPage = (int)page };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--wrist needs a page: objectives, briefing, kit, status or menu");
+                    }
+
                     break;
 
                 case "--auto-aim":

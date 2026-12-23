@@ -61,6 +61,7 @@ public sealed partial class GameHost
     private void UseSim(GameSim sim)
     {
         _sim = sim;
+        _results = null;
         _hud.Reset();
         _sounds?.Reset();
         _spectatorRoom = -1;

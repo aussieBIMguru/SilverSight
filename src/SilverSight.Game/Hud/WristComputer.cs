@@ -1,0 +1,273 @@
+using SilverSight.Sim;
+using SilverSight.Sim.Missions;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Game.Hud;
+
+/// <summary>The pages of the wrist computer, in the order they are turned through.</summary>
+public enum WristPage
+{
+    /// <summary>What there is to do, and what is done.</summary>
+    Objectives,
+    /// <summary>The briefing.</summary>
+    Briefing,
+    /// <summary>What is carried.</summary>
+    Kit,
+    /// <summary>Health, armour, the clock and the count so far.</summary>
+    Status,
+    /// <summary>Resume, start again, the test bays, difficulty, time of day, quit.</summary>
+    Menu,
+}
+
+/// <summary>
+/// The wrist computer (BRIEF §11): what pausing shows. Five pages of plain lines: objectives, briefing, what
+/// you carry, how you are, and the menu the pause screen used to be. It holds which page is up and which
+/// line is picked, and writes the lines; the host turns the pages and does what is chosen.
+/// </summary>
+public sealed class WristComputer
+{
+    /// <summary>The most characters a line of the screen holds; longer ones are wrapped.</summary>
+    public const int LineWidth = 44;
+
+    /// <summary>The most lines the screen shows at once.</summary>
+    public const int ScreenRows = 14;
+
+    private static readonly string[] Names = ["OBJECTIVES", "BRIEFING", "KIT", "STATUS", "MENU"];
+    private readonly List<string> _lines = [];
+    private readonly List<string> _carried = [];
+
+    /// <summary>Makes one, with the menu it carries.</summary>
+    public WristComputer(PauseMenu menu) => Menu = menu;
+
+    /// <summary>The last page: the pause menu as it was.</summary>
+    public PauseMenu Menu { get; }
+
+    /// <summary>The page showing.</summary>
+    public WristPage Page { get; private set; }
+
+    /// <summary>The page's name on each tab, in order.</summary>
+    public static IReadOnlyList<string> Tabs => Names;
+
+    /// <summary>The lines of the page showing.</summary>
+    public IReadOnlyList<string> Lines => _lines;
+
+    /// <summary>The line picked out, on the menu page; −1 on the others, where nothing is chosen.</summary>
+    public int Selected => Page == WristPage.Menu ? Menu.Selected : -1;
+
+    /// <summary>What the page is headed with: the mission's name, or the page's.</summary>
+    public string Title { get; private set; } = string.Empty;
+
+    /// <summary>Opens it: on the objectives if there are any, on the menu if there is nothing to do here.</summary>
+    public void Open(GameSim sim)
+    {
+        Menu.Open();
+        Page = sim.Mission.Objectives.Count > 0 ? WristPage.Objectives : WristPage.Menu;
+        Write(sim);
+    }
+
+    /// <summary>Turns to the next page (positive) or the one before, going round at the ends.</summary>
+    public void Turn(int pages, GameSim sim)
+    {
+        Page = (WristPage)((((int)Page + pages) % Names.Length + Names.Length) % Names.Length);
+        Write(sim);
+    }
+
+    /// <summary>Moves the pick on the menu page. The other pages have nothing to pick.</summary>
+    public void Move(int lines, GameSim sim)
+    {
+        if (Page == WristPage.Menu)
+        {
+            Menu.Move(lines);
+            Write(sim);
+        }
+    }
+
+    /// <summary>What Enter means: the menu's choice on the menu page; back to the game on any other.</summary>
+    public PauseChoice Choose() => Page == WristPage.Menu ? Menu.Choose() : new PauseChoice(PauseAction.Resume);
+
+    /// <summary>Writes the page afresh from the sim. Call after anything that changes what it would say.</summary>
+    public void Write(GameSim sim)
+    {
+        _lines.Clear();
+        Mission mission = sim.Mission;
+        Title = (mission.Def?.Title ?? Names[(int)Page]).ToUpperInvariant();
+        switch (Page)
+        {
+            case WristPage.Objectives:
+                WriteObjectives(mission, sim.Difficulty.Name);
+                break;
+
+            case WristPage.Briefing:
+                foreach (string paragraph in mission.Def?.Briefing ?? [])
+                {
+                    Wrap(paragraph.ToUpperInvariant(), _lines);
+                    _lines.Add(string.Empty);
+                }
+
+                if (_lines.Count == 0)
+                {
+                    _lines.Add("NO BRIEFING FOR THIS PLACE.");
+                }
+
+                break;
+
+            case WristPage.Kit:
+                _carried.Clear();
+                sim.Devices.ListInventory(_carried);
+                _lines.AddRange(_carried.Select(line => line.ToUpperInvariant()));
+                if (_lines.Count == 0)
+                {
+                    _lines.Add("NOTHING BUT YOUR GUNS.");
+                }
+
+                break;
+
+            case WristPage.Status:
+                MissionStats stats = mission.Stats;
+                _lines.Add(Pair("HEALTH", $"{MathF.Ceiling(sim.Vitals.Health):0}"));
+                _lines.Add(Pair("ARMOUR", $"{MathF.Ceiling(sim.Vitals.Armour):0}"));
+                _lines.Add(string.Empty);
+                _lines.Add(Pair("TIME", MissionReport.Clock(stats.Seconds)));
+                _lines.Add(Pair("SHOTS", $"{stats.Shots}"));
+                _lines.Add(Pair("KILLS", $"{stats.Kills}"));
+                _lines.Add(Pair("KNOCKED OUT", $"{stats.KnockOuts}"));
+                _lines.Add(Pair("ALARMS", $"{stats.Alarms}"));
+                if (sim.People.Hostages > 0)
+                {
+                    _lines.Add(Pair("HOSTAGES SAFE", $"{sim.People.HostagesSafe} OF {sim.People.Hostages}"));
+                }
+
+                _lines.Add(Pair("DIFFICULTY", MissionReport.DifficultyName(sim.Difficulty.Name)));
+                break;
+
+            default:
+                _lines.AddRange(Menu.Lines);
+                break;
+        }
+
+        // A page longer than the screen keeps its top: what matters most is written first.
+        if (_lines.Count > ScreenRows)
+        {
+            _lines.RemoveRange(ScreenRows - 1, _lines.Count - ScreenRows + 1);
+            _lines.Add("...");
+        }
+    }
+
+    /// <summary>A label and its value, the value starting at a fixed column.</summary>
+    public static string Pair(string label, string value) => label.PadRight(16) + value;
+
+    /// <summary>The mark an objective is listed with.</summary>
+    public static string MarkOf(ObjectiveState state) => state switch
+    {
+        ObjectiveState.Done => "(+)",
+        ObjectiveState.Failed => "(X)",
+        _ => "( )",
+    };
+
+    /// <summary>Breaks a line at spaces so no piece is wider than the screen.</summary>
+    public static void Wrap(string text, List<string> into, int width = LineWidth, string indent = "")
+    {
+        string rest = text.Trim();
+        bool first = true;
+        while (rest.Length > 0)
+        {
+            int room = width - (first ? 0 : indent.Length);
+            if (rest.Length <= room)
+            {
+                into.Add((first ? string.Empty : indent) + rest);
+                return;
+            }
+
+            int cut = rest.LastIndexOf(' ', room);
+            cut = cut <= 0 ? room : cut;
+            into.Add((first ? string.Empty : indent) + rest[..cut].TrimEnd());
+            rest = rest[cut..].TrimStart();
+            first = false;
+        }
+    }
+
+    private void WriteObjectives(Mission mission, string difficulty)
+    {
+        if (mission.Objectives.Count == 0)
+        {
+            _lines.Add("NOTHING TO DO HERE BUT LOOK ROUND.");
+            return;
+        }
+
+        for (int i = 0; i < mission.Objectives.Count; i++)
+        {
+            // One that waits for another isn't shown until it is given.
+            ObjectiveState state = mission.StateOf(i);
+            if (state != ObjectiveState.Waiting)
+            {
+                Wrap($"{MarkOf(state)} {mission.Objectives[i].Text.ToUpperInvariant()}", _lines, LineWidth, "    ");
+            }
+        }
+
+        _lines.Add(string.Empty);
+        _lines.Add(mission.Outcome == MissionOutcome.Complete ? "ALL DONE."
+            : !mission.CanBeCompleted ? "THE MISSION HAS FAILED. START AGAIN."
+            : $"{mission.Remaining} TO DO.   {MissionReport.DifficultyName(difficulty)}");
+    }
+}
+
+/// <summary>The results page (BRIEF §10): what the player did, as lines.</summary>
+public static class MissionReport
+{
+    /// <summary>A time as minutes and seconds.</summary>
+    public static string Clock(float seconds)
+    {
+        // The count of sixtieths drifts a hair under the true time; a hundredth puts each second back in its place.
+        int whole = (int)(seconds + 0.01f);
+        return $"{whole / 60}:{whole % 60:00}";
+    }
+
+    /// <summary>A difficulty's name as the player is shown it.</summary>
+    public static string DifficultyName(string name) => name.ToLowerInvariant() switch
+    {
+        "agent" => "AGENT",
+        "covert" => "COVERT AGENT",
+        _ => "SECRET AGENT",
+    };
+
+    /// <summary>Writes the results of a finished mission.</summary>
+    public static List<string> Lines(GameSim sim)
+    {
+        Mission mission = sim.Mission;
+        MissionStats stats = mission.Stats;
+        float target = mission.Def?.TargetSeconds ?? 0f;
+        List<string> lines =
+        [
+            WristComputer.Pair("DIFFICULTY", DifficultyName(sim.Difficulty.Name)),
+            WristComputer.Pair("TIME", Clock(stats.Seconds) + (target > 0f ? $"   TO BEAT {Clock(target)}" : string.Empty)),
+            WristComputer.Pair("SHOTS", $"{stats.Shots}"),
+            WristComputer.Pair("ACCURACY", stats.Shots == 0 ? "NO SHOT FIRED" : $"{MathF.Round(stats.Accuracy * 100f):0}%"),
+            WristComputer.Pair("HITS", $"HEAD {stats.HeadHits}  BODY {stats.BodyHits}  LIMB {stats.LimbHits}"),
+            WristComputer.Pair("KILLS", $"{stats.Kills}"),
+            WristComputer.Pair("KNOCKED OUT", $"{stats.KnockOuts}"),
+            WristComputer.Pair("ALARMS", $"{stats.Alarms}"),
+        ];
+        if (sim.People.Hostages > 0)
+        {
+            lines.Add(WristComputer.Pair("HOSTAGES SAFE", $"{stats.HostagesSaved} OF {sim.People.Hostages}"));
+        }
+
+        lines.Add(string.Empty);
+        if (stats.NoKills)
+        {
+            lines.Add("NOBODY KILLED.");
+        }
+
+        if (!stats.Seen && stats.Alarms == 0)
+        {
+            lines.Add("NEVER SEEN.");
+        }
+
+        if (target > 0f && stats.Seconds <= target)
+        {
+            lines.Add("TARGET TIME BEATEN.");
+        }
+
+        return lines;
+    }
+}

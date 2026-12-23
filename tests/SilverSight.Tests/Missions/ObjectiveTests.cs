@@ -294,7 +294,7 @@ public sealed class ObjectiveTests
 
         // Standing in the west from the start does not do it: it hasn't been given.
         Assert.Equal(ObjectiveState.Waiting, After(sim, "come back", 1f));
-        Assert.Equal(2, sim.Mission.Remaining);
+        Assert.Equal(1, sim.Mission.Remaining);
 
         WalkerBot bot = new(sim);
         Assert.True(bot.WalkTo(15f, 5f));

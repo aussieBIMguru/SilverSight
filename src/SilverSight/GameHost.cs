@@ -97,6 +97,15 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         }
 
         _sim = NewSim();
+        _wrist = new WristComputer(_pauseMenu);
+        if (_paused)
+        {
+            _wrist.Open(_sim);
+            for (int turn = 0; turn < options.WristPage; turn++)
+            {
+                _wrist.Turn(1, _sim);
+            }
+        }
 
         if (options.FourByThree)
         {
@@ -194,13 +203,15 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
 
         if (ReadsDevices && (_devices.WasKeyPressed(Keys.Escape) || PadPressed(Buttons.Start)))
         {
-            _paused = !_paused;
-            _pauseMenu.Open();
-            _sceneClock.ForceRefresh();
+            TogglePause();
         }
         else if (ReadsDevices && _paused)
         {
             StepPauseMenu();
+        }
+        else if (ReadsDevices && ShowingResults)
+        {
+            StepResults();
         }
 
         // Freshly pressed, not held: any key, the mouse button, or the pad's A. Worked out before the
@@ -210,10 +221,11 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
             || PadPressed(Buttons.A);
         _previousPad = _devices.Pad;
         _previousMouse = _devices.Mouse;
-        if (_paused)
+        if (_paused || ShowingResults)
         {
             // Nothing moves and nothing is heard afresh: no sim steps, no events, no timers. The picture
             // and the menu over it are still drawn. Leaving and coming back never makes the clock catch up.
+            // A finished mission stands still the same way, under its results.
             _stepsThisFrame = 0;
             base.Update(gameTime);
             return;
@@ -328,11 +340,12 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         {
             _hudRenderer.Draw(_hudCanvas, HudState.DemoOf(_options.HudDemoScreen));
         }
-        else if (_paused)
+        else if (_paused || ShowingResults)
         {
-            // The game's HUD underneath, unless the free camera is out, with the menu laid over it.
+            // The game's HUD underneath, unless the free camera is out, with the wrist computer or the
+            // results laid over it.
             HudState under = _toggles.FlyCamera ? default : _hud.Build(_sim, crosshair, _presenter.Weapon.Scoped);
-            _hudRenderer.Draw(_hudCanvas, under with { Screen = HudScreen.Pause, ScreenLines = _pauseMenu.Lines, ScreenSelected = _pauseMenu.Selected });
+            _hudRenderer.Draw(_hudCanvas, OverTheGame(under));
         }
         else if (!_toggles.FlyCamera)
         {

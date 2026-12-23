@@ -47,6 +47,12 @@ public sealed partial class HudRenderer
             case HudScreen.Pause:
                 DrawPause(canvas, state);
                 break;
+            case HudScreen.Wrist:
+                DrawWrist(canvas, state);
+                break;
+            case HudScreen.Results:
+                DrawResults(canvas, state);
+                break;
         }
     }
 
