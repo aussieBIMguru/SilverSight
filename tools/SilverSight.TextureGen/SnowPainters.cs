@@ -1,0 +1,156 @@
+using static SilverSight.TextureGen.Paints;
+
+namespace SilverSight.TextureGen;
+
+/// <summary>A camp in the snow: the ground, a trodden path, a wire fence, timber huts and a line of pines.</summary>
+internal static class SnowPainters
+{
+    private const int S = 64;
+
+    /// <summary>Snow lying at night: pale blue-grey, drifted, with a few sparkles.</summary>
+    public static Canvas Snow()
+    {
+        Rgba snow = C(0xB4C0CC), shade = C(0x8894A6), glint = C(0xE4ECF2);
+        return new Canvas(S, S).Paint((x, y) =>
+        {
+            float drift = Noise.Stretched(x, y, S, 32, 16, 61) * 0.6f + Noise.Cloud(x, y, S, 8, 62) * 0.4f;
+            Rgba colour = shade.Mixed(snow, Math.Clamp(drift * 1.5f - 0.1f, 0f, 1f));
+            return Noise.Grain(x, y, S, 63) > 0.975f ? glint : colour;
+        }).Quantise(Join(Ramp(snow, 6, 0.74f, 1.08f), [glint]));
+    }
+
+    /// <summary>Snow trodden to a path: darker, rutted along its length, with boot marks.</summary>
+    public static Canvas SnowPath()
+    {
+        Rgba packed = C(0x8C96A0), rut = C(0x5E6670), snow = C(0xAAB6C2);
+        return new Canvas(S, S).Paint((x, y) =>
+        {
+            float ruts = Noise.Stretched(x, y, S, 4, 32, 64);
+            float patch = Noise.Cloud(x, y, S, 16, 65);
+            Rgba colour = ruts > 0.62f ? rut.Mixed(packed, (1f - ruts) * 2f) : packed.Mixed(snow, Math.Clamp(patch * 1.4f - 0.3f, 0f, 1f));
+            return Noise.Grain(x, y, S, 66) > 0.95f ? colour.Scaled(0.82f) : colour;
+        }).Quantise(Join(Ramp(packed, 5, 0.7f, 1.2f), Ramp(rut, 2, 0.9f, 1.1f)));
+    }
+
+    /// <summary>A chain-link fence: a diamond mesh you see through, a top rail, and three strands of wire above it.</summary>
+    public static Canvas FenceWire()
+    {
+        Rgba wire = C(0x7C848A), light = C(0xA8B0B4), post = C(0x4A5054);
+        Canvas canvas = new(S, S, Rgba.Clear);
+        for (int y = 12; y < S; y++)
+        {
+            for (int x = 0; x < S; x++)
+            {
+                // Two sets of diagonals, eight pixels apart.
+                if ((x + y) % 8 == 0 || (x - y + S) % 8 == 0)
+                {
+                    canvas[x, y] = (x + y) % 16 == 0 ? light : wire;
+                }
+            }
+        }
+
+        canvas.Rect(0, 11, S, 2, post).Rect(0, 11, S, 1, light);
+        canvas.Rect(0, 2, S, 1, wire).Rect(0, 5, S, 1, wire).Rect(0, 8, S, 1, wire);
+        canvas.Rect(0, 0, 3, S, post).Rect(0, 0, 1, S, light);
+        canvas.Rect(0, S - 2, S, 2, post);
+        return canvas.Quantise([wire, light, post]);
+    }
+
+    /// <summary>The edge of a pine wood at night: black firs of three heights against the sky, snow on their boughs.</summary>
+    public static Canvas Treeline()
+    {
+        Rgba fir = C(0x10181A), bough = C(0x1C2A2A), snow = C(0x6C7C88);
+        Canvas canvas = new(S, S, Rgba.Clear);
+        (int Centre, int Top, int Half)[] trees = [(8, 4, 9), (24, 14, 8), (40, 0, 10), (56, 10, 8)];
+        for (int y = 0; y < S; y++)
+        {
+            for (int x = 0; x < S; x++)
+            {
+                foreach ((int centre, int top, int half) in trees)
+                {
+                    // Wrapped across, so the wood has no seam.
+                    int away = Math.Min(Math.Abs(x - centre), S - Math.Abs(x - centre));
+                    if (y < top)
+                    {
+                        continue;
+                    }
+
+                    // A fir is tiers of boughs, each wider than the one above and cut back under it.
+                    int tier = (y - top) % 9;
+                    float width = 1f + (y - top) * half / 40f + tier * 0.45f;
+                    if (away <= width)
+                    {
+                        canvas[x, y] = tier == 0 && away > 1 ? snow : (x + y) % 3 == 0 ? bough : fir;
+                    }
+                }
+
+                // Below the boughs it is all trunks and dark.
+                if (y > 44 && canvas[x, y].A == 0)
+                {
+                    canvas[x, y] = fir;
+                }
+            }
+        }
+
+        return canvas.Quantise([fir, bough, snow]);
+    }
+
+    /// <summary>The wall of a timber hut: tarred boards laid across, nail heads, frost in the grain.</summary>
+    public static Canvas TimberWall()
+    {
+        Rgba board = C(0x5A4A3C), gap = C(0x241C16), frost = C(0x8A8A86);
+        return new Canvas(S, S).Paint((x, y) =>
+        {
+            int row = y % 8;
+            if (row == 0)
+            {
+                return gap;
+            }
+
+            Rgba colour = Worn(board, x, y / 8 * 8, S, 16, 67 + y / 8, 0.2f);
+            colour = colour.Scaled(row == 1 ? 1.14f : row == 7 ? 0.84f : 1f);
+            bool nail = row == 4 && x % 32 == 6;
+            bool frosted = Noise.Stretched(x, y, S, 16, 2, 68) > 0.78f;
+            return nail ? gap : frosted ? colour.Mixed(frost, 0.45f) : colour;
+        }).Quantise(Join(Ramp(board, 7, 0.7f, 1.3f), [gap, frost]));
+    }
+
+    /// <summary>A lit window of a hut at night, seen from outside: warm glass in a dark frame with a cross bar.</summary>
+    public static Canvas WindowLit()
+    {
+        Rgba glow = C(0xE8C070), dim = C(0xB08840), frame = C(0x2A2420);
+        return new Canvas(32, 32).Paint((x, y) =>
+        {
+            int edge = Math.Min(Math.Min(x, y), Math.Min(31 - x, 31 - y));
+            if (edge < 3 || x is 15 or 16 || y is 15 or 16)
+            {
+                return frame;
+            }
+
+            return (x + y * 2) % 11 < 2 ? dim : glow;
+        }).Quantise([glow, dim, frame]);
+    }
+
+    /// <summary>The front of a fur cap: dark fur with a small metal badge.</summary>
+    public static Canvas CapFur()
+    {
+        Rgba fur = C(0x3A3028), badge = C(0xB0A070);
+        Canvas canvas = new Canvas(32, 32).Paint((x, y) => Worn(fur, x, y, 32, 4, 69, 0.3f));
+        canvas.Disc(15.5f, 15.5f, 3f, badge);
+        return canvas.Quantise(Join(Ramp(fur, 5, 0.6f, 1.4f), [badge]));
+    }
+
+    /// <summary>The front of a greatcoat: grey wool, a row of buttons and a belt.</summary>
+    public static Canvas Greatcoat()
+    {
+        Rgba wool = C(0x5C646A), button = C(0xB0A070), belt = C(0x30281E);
+        Canvas canvas = new Canvas(32, 32).Paint((x, y) => Worn(wool, x, y, 32, 8, 70, 0.12f).Scaled(x is 15 or 16 ? 0.8f : 1f));
+        canvas.Rect(0, 20, 32, 3, belt).Rect(14, 19, 4, 5, button);
+        foreach (int y in (int[])[4, 10, 15, 27])
+        {
+            canvas.Rect(11, y, 2, 2, button).Rect(19, y, 2, 2, button);
+        }
+
+        return canvas.Quantise(Join(Ramp(wool, 5, 0.75f, 1.15f), [button, belt]));
+    }
+}

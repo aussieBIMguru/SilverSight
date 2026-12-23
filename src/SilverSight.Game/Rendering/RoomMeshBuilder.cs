@@ -173,7 +173,8 @@ public static class RoomMeshBuilder
         // Cuts up the wall: the world grid, and every sill and head on this edge, so pieces share vertices.
         float bottom = room.FloorMin;
         float top = room.Def.CeilingY;
-        List<float> up = GridCuts(bottom, MathF.Max(top, bottom + RailHeight), cell);
+        float railHeight = room.Def.RailHeight;
+        List<float> up = GridCuts(bottom, MathF.Max(top, bottom + railHeight), cell);
         foreach (EdgeOpening opening in edge.Openings)
         {
             Portal portal = level.Portals[opening.Portal];
@@ -224,9 +225,9 @@ public static class RoomMeshBuilder
         {
             // A rail follows the floor and is seen from both sides.
             float f0 = FloorAlong(0f), f1 = FloorAlong(edge.Length);
-            List<N.Vector2> shape = [new(0f, f0), new(edge.Length, f1), new(edge.Length, f1 + RailHeight), new(0f, f0 + RailHeight)];
-            MeshBuilder rail = For(meshes.Lit, RailTexture);
-            Vector2 RailUv(N.Vector2 p) => new(p.X / RailHeight, 1f - (p.Y - FloorAlong(p.X)) / RailHeight);
+            List<N.Vector2> shape = [new(0f, f0), new(edge.Length, f1), new(edge.Length, f1 + railHeight), new(0f, f0 + railHeight)];
+            MeshBuilder rail = For(meshes.Lit, room.Def.RailTexture);
+            Vector2 RailUv(N.Vector2 p) => new(p.X / railHeight, 1f - (p.Y - FloorAlong(p.X)) / railHeight);
             AddSplit(rail, shape, along, up, World, RailUv, inward);
             AddSplit(rail, shape, along, up, World, RailUv, -inward);
             return;
@@ -237,6 +238,15 @@ public static class RoomMeshBuilder
         foreach (EdgeOpening opening in edge.Openings)
         {
             Portal portal = level.Portals[opening.Portal];
+            if (portal.Def.Fence)
+            {
+                // A fence across the opening: this room draws the side that faces it, the other room its own.
+                float fenceTop = MathF.Min(portal.Head, portal.Sill + railHeight);
+                List<N.Vector2> wire = [new(opening.T0, portal.Sill), new(opening.T1, portal.Sill), new(opening.T1, fenceTop), new(opening.T0, fenceTop)];
+                Vector2 WireUv(N.Vector2 p) => new(p.X / railHeight, 1f - (p.Y - portal.Sill) / railHeight);
+                AddSplit(For(meshes.Lit, room.Def.RailTexture), wire, along, up, World, WireUv, inward);
+            }
+
             Piece(wall, from, opening.T0, FloorAlong(from), FloorAlong(opening.T0), top, bothSides: false);
             Piece(wall, opening.T0, opening.T1, FloorAlong(opening.T0), FloorAlong(opening.T1), MathF.Min(portal.Sill, top), bothSides: false);
             if (portal.Head < top)

@@ -25,6 +25,8 @@
           "Ceiling": "hull_plate"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.7, 0.73, 0.76],
         "Fog": {
@@ -52,6 +54,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -79,6 +83,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -106,6 +112,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -133,6 +141,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.45, 0.465, 0.49],
         "Fog": {
@@ -160,6 +170,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.45, 0.465, 0.49],
         "Fog": {
@@ -187,6 +199,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -214,6 +228,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -241,6 +257,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.45, 0.465, 0.49],
         "Fog": {
@@ -268,6 +286,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -295,6 +315,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -317,7 +339,8 @@
         "B": [10, 2.6],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "yard|door.yard.corridor",
@@ -327,7 +350,8 @@
         "B": [10, 6.1000004],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "guardroom|door.yard.guardroom.b",
@@ -337,7 +361,8 @@
         "B": [10.3, 1.4000001],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "guardroom|door.guardroom.corridor.a",
@@ -347,7 +372,8 @@
         "B": [11.9, 4],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "vault|door.vault.corridor.a",
@@ -357,7 +383,8 @@
         "B": [16.4, 4],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "corridor|door.guardroom.corridor.b",
@@ -367,7 +394,8 @@
         "B": [13.1, 4.3],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "corridor|door.yard.corridor",
@@ -377,7 +405,8 @@
         "B": [10.3, 4.5],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "corridor|door.vault.corridor.b",
@@ -387,7 +416,8 @@
         "B": [17.6, 4.3],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.yard.guardroom.a|door.yard.guardroom.b",
@@ -406,7 +436,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false
-        }
+        },
+        "Fence": false
       },
       {
         "Id": "door.guardroom.corridor.a|door.guardroom.corridor.b",
@@ -425,7 +456,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false
-        }
+        },
+        "Fence": false
       },
       {
         "Id": "door.vault.corridor.a|door.vault.corridor.b",
@@ -444,7 +476,8 @@
           "Locked": true,
           "OneWay": false,
           "Window": false
-        }
+        },
+        "Fence": false
       }
     ],
     "Props": [
@@ -537,7 +570,8 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -564,6 +598,7 @@
         "Menu": [],
         "Combination": [],
         "Holds": null,
+        "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Needed": false
@@ -586,6 +621,7 @@
         "Menu": [],
         "Combination": [],
         "Holds": null,
+        "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Needed": false
@@ -610,6 +646,7 @@
         "Menu": [],
         "Combination": [],
         "Holds": null,
+        "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Needed": false
@@ -621,7 +658,8 @@
         "Room": "guardroom",
         "Position": [14.5, 0, 1],
         "Kind": "Card",
-        "Card": "Blue"
+        "Card": "Blue",
+        "Weapon": null
       }
     ],
     "Lasers": [],

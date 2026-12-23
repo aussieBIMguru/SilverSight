@@ -83,8 +83,9 @@ public sealed partial class Guards
         Vector3 to = chest - eye;
         float distance = to.Length();
 
-        // In the dark he sees less far.
-        float rangeScale = 1f + (Tuning.DarkScale - 1f) * _playerDark;
+        // In the dark he sees less far; under the open sky at night, not as much less.
+        bool outdoors = player.Room >= 0 && _level.Rooms[player.Room].Def.OpenSky;
+        float rangeScale = 1f + ((outdoors ? Tuning.OutdoorDarkScale : Tuning.DarkScale) - 1f) * _playerDark;
         float timeScale = 0f;
         if (player.Alive && distance < Tuning.SightMetres * Tuning.SenseRangeScale * rangeScale && distance > 0.01f)
         {
@@ -139,7 +140,16 @@ public sealed partial class Guards
             time *= guard.Alert ? Tuning.AlertTimeScale : 1f;
             time *= guard.InHabit ? Tuning.HabitTimeScale : 1f;
             time *= Tuning.DifficultyTimeScale;
-            guard.Notice = MathF.Min(1f, guard.Notice + stepSeconds / MathF.Max(time, 0.01f) * guard.Exposure);
+            if (Disguised && !guard.HasSpotted && !DoubtsUniform(guard, player, distance, ref time))
+            {
+                // A man in uniform walking by: whatever made him look twice fades.
+                float floor = guard.Wary ? Tuning.WaryNotice : 0f;
+                guard.Notice = MathF.Max(floor, guard.Notice - Tuning.NoticeDrainPerSecond * Tuning.DisguiseCalmScale * stepSeconds);
+            }
+            else
+            {
+                guard.Notice = MathF.Min(1f, guard.Notice + stepSeconds / MathF.Max(time, 0.01f) * guard.Exposure);
+            }
         }
 
         if ((_steps + index * 7) % BodiesEverySteps == 0)
@@ -224,6 +234,8 @@ public sealed partial class Guards
 
             return;
         }
+
+        WakeSleepersNear(position, loudnessMetres);
 
         // Everyone who hears it is alert from now on. The nearest few who aren't already busy go and look.
         SendToLook(position, room, loudnessMetres, position, room, except: -1);

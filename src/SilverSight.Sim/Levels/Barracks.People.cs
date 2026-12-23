@@ -1,0 +1,140 @@
+using System.Numerics;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim.Levels;
+
+// Who is in the camp, and what you are there to do. Sentries in greatcoats walk the wire and the paths;
+// indoors it is soldiers in grey, a cook, a clerk, and the commandant asleep. The men an alarm brings are
+// nowhere until it rings, and then come out of two of the huts; two more wake in the third.
+public static partial class Barracks
+{
+    private static void BuildPeople(Site s)
+    {
+        LevelBuilder b = s.Builder;
+        GuardDef Soldier(params string[] route) => new(GuardKind.Soldier, route);
+        GuardDef Officer(params string[] route) => new(GuardKind.Officer, route);
+
+        // A post out in the snow, or in a named room.
+        string Post(string id, float x, float z, float yaw, string? room = null, float y = 0f)
+        {
+            string where = room ?? s.Yard.At(x, z);
+            if (where.Length == 0)
+            {
+                s.Trouble.Add($"The post '{id}' at ({x}, {z}) is not on open ground.");
+                where = s.Yard.At(10f, 110f);
+            }
+
+            b.Pad(id, where, new Vector3(x, y, z), yaw);
+            return id;
+        }
+
+        void Sentry(string id, float x, float z, float yaw, GuardDef guard)
+        {
+            string where = s.Yard.At(x, z);
+            if (where.Length == 0)
+            {
+                s.Trouble.Add($"The sentry '{id}' at ({x}, {z}) is not on open ground.");
+                return;
+            }
+
+            b.Guard(id, where, new Vector3(x, 0f, z), yaw, guard, guard.Kind == GuardKind.Officer ? "officer_coat" : "sentry");
+        }
+
+        // The wire. One man along the south side, past the cut; one down the west side; one along the north.
+        Sentry("sentry.south", 60f, 89.6f, 90f, Soldier(Post("post.south.east", 60f, 89.6f, 90f), Post("post.south.west", 42f, 89.6f, -90f)));
+        Sentry("sentry.west", 32.6f, 62f, 0f, Soldier(Post("post.west.south", 32.6f, 66f, 0f), Post("post.west.north", 32.6f, 24f, 180f)));
+        Sentry("sentry.north", 74f, 18.6f, -90f, Soldier(Post("post.north.west", 74f, 18.6f, -90f), Post("post.north.east", 120f, 18.6f, 90f)));
+
+        // The parade ground: a soldier and an officer who cross it by different ways. The officer is the
+        // one to keep clear of in a borrowed coat.
+        Sentry("sentry.parade", 60f, 46f, -90f, Soldier(Post("post.parade.nw", 60f, 46f, -90f), Post("post.parade.se", 88f, 68f, 90f)));
+        Sentry("officer.parade", 72f, 37f, 180f, Officer(Post("post.round.n", 72f, 37f, 180f), Post("post.round.e", 91f, 50f, 90f), Post("post.round.s", 72f, 70f, 0f)));
+
+        // The gate: two who stand there and talk, and the officer in the gatehouse.
+        Sentry("sentry.gate.a", 127.6f, 75.4f, -90f, Soldier(Post("post.gate.a", 127.6f, 75.4f, -90f)) with { ChatsWith = "sentry.gate.b" });
+        Sentry("sentry.gate.b", 127.6f, 78.8f, -90f, Soldier(Post("post.gate.b", 127.6f, 78.8f, -90f), Post("post.gate.walk", 118f, 78f, 90f)) with { ChatsWith = "sentry.gate.a" });
+        b.Guard("officer.gate", "gatehouse", new Vector3(122.6f, 0f, 85.6f), 180f, Officer(Post("post.gatehouse", 122.6f, 85.6f, 180f, "gatehouse"), Post("post.gatehouse.door", 124f, 83.4f, 0f, "gatehouse")), "officer_coat");
+
+        // The headquarters' front door, and the path between it and the generator.
+        Sentry("sentry.hq.door", 93.8f, 61f, 90f, Soldier(Post("post.hq.door", 93.8f, 61f, 90f)));
+        Sentry("sentry.east", 112f, 50f, 0f, Soldier(Post("post.east.south", 112f, 50.5f, 0f), Post("post.east.north", 112f, 34f, 180f)));
+
+        // The motor pool: two men talking by a lorry.
+        b.Guard("soldier.motor.a", "motor", new Vector3(46f, 0f, 76f), -90f, Soldier(Post("post.motor.a", 46f, 76f, -90f, "motor")) with { ChatsWith = "soldier.motor.b" }, "soldier");
+        b.Guard("soldier.motor.b", "motor", new Vector3(48.4f, 0f, 76.6f), 90f, Soldier(Post("post.motor.b", 48.4f, 76.6f, 90f, "motor"), Post("post.motor.bench", 48.8f, 82f, 180f, "motor")) with { ChatsWith = "soldier.motor.a" }, "soldier");
+
+        // The wash house: one man at the trough, his back to the door and to the uniform.
+        b.Guard("soldier.wash", "wash", new Vector3(62.6f, 0f, 83.6f), 180f, Soldier(Post("post.wash", 62.6f, 83.6f, 180f, "wash")), "soldier");
+
+        // The mess: two at a table, one who walks to the stove and back, and the cook.
+        b.Guard("soldier.mess.a", "mess", new Vector3(82f, 0f, 25f), 0f, Soldier(Post("post.mess.a", 82f, 25f, 0f, "mess")) with { ChatsWith = "soldier.mess.b" }, "soldier");
+        b.Guard("soldier.mess.b", "mess", new Vector3(84.4f, 0f, 25f), 0f, Soldier(Post("post.mess.b", 84.4f, 25f, 0f, "mess"), Post("post.mess.stove", 93.4f, 29f, -90f, "mess")) with { ChatsWith = "soldier.mess.a" }, "soldier");
+        b.Person("cook", "mess", new Vector3(93.6f, 0f, 31.4f), -90f, "coat_man", FigureRole.Civilian);
+
+        // The radio hut: the clerk, who is no soldier.
+        b.Person("clerk", "radio", new Vector3(110.4f, 0f, 24f), 0f, "clerk", FigureRole.Civilian);
+
+        // The headquarters. The duty officer has the only card for the office door; one man walks the
+        // hall and the corridor, one the corridor upstairs; and the commandant is asleep.
+        b.Guard("officer.duty", "hq.duty", new Vector3(98f, 0f, 56.4f), 180f, Officer(Post("post.duty.desk", 98f, 56.4f, 180f, "hq.duty"), Post("post.duty.door", 100f, 58.6f, 180f, "hq.duty")) with { Carries = CardLevel.Blue });
+        b.Guard("soldier.hall", "hq.hall", new Vector3(101f, 0f, 63f), -90f, Soldier(Post("post.hall", 101f, 63f, -90f, "hq.hall"), Post("post.corridor.south", 106.1f, 70f, 0f, "hq.corridor"), Post("post.corridor.north", 106.1f, 56f, 180f, "hq.corridor")), "soldier");
+        b.Guard("soldier.upper", "hq.upper", new Vector3(106.1f, UpperY, 56f), 180f, Soldier(Post("post.upper.north", 106.1f, 56f, 180f, "hq.upper", UpperY), Post("post.upper.south", 106.1f, 70.4f, 0f, "hq.upper", UpperY)), "soldier");
+        b.Guard("commandant", "hq.bedroom", new Vector3(97.4f, UpperY + 0.5f, 54.9f), -90f, new GuardDef(GuardKind.Officer, Asleep: true), "commandant");
+
+        // The third hut: two asleep in their bunks.
+        b.Guard("sleeper.1", "hut.3", new Vector3(57.6f, 0.5f, 22.75f), -90f, new GuardDef(Asleep: true), "soldier");
+        b.Guard("sleeper.2", "hut.3", new Vector3(64.4f, 0.5f, 22.75f), -90f, new GuardDef(Asleep: true), "soldier");
+
+        // What an alarm brings: three out of each of the other two huts.
+        for (int i = 0; i < 3; i++)
+        {
+            b.Guard($"reserve.one.{i + 1}", "hut.1", new Vector3(39f + i * 2.4f, 0f, 54f), -90f, new GuardDef(i == 1 ? GuardKind.Officer : GuardKind.Soldier, Wave: 1, Hidden: true), i == 1 ? "officer_coat" : "sentry");
+            b.Guard($"reserve.two.{i + 1}", "hut.2", new Vector3(39f + i * 2.4f, 0f, 38f), -90f, new GuardDef(Wave: 2, Hidden: true), "sentry");
+        }
+    }
+
+    private static void BuildMission(Site s)
+    {
+        // The way out is anywhere beyond the wire: the trees to the south and west, or the road past the gate.
+        string[] beyond =
+        [
+            .. new[] { (15f, 105f), (33f, 105f), (38f, 105f), (80f, 105f), (140f, 77f), (140f, 30f), (75f, 8f) }
+                .Select(point => s.Yard.At(point.Item1, point.Item2)).Where(room => room.Length > 0).Distinct(),
+        ];
+
+        s.Builder.Mission = new MissionDef("Barracks")
+        {
+            Place = "A garrison in the hills. Snow",
+            When = "0240 hours. Eleven below",
+            Briefing =
+            [
+                "The garrison holds a file on arms moving through the district. It is in the commandant's own safe. Bring it out unopened, to my hand only.",
+                "The wire is cut at the south-west corner. Go in quietly. A uniform will take you across the camp: there is one in the wash house.",
+                "His safe is wired to an alarm. Find the box and cut it, or open the safe and run. Leave by the gate or by the wire.",
+            ],
+            Notes =
+            [
+                new DossierNote("hask", "Walk like you're cold and bored. Everyone there is. Don't run, don't crouch, keep the gun away, and stay off the officers. H."),
+                new DossierNote("marsh", "The uniform should fit. I guessed your measurements. I'm rarely wrong and never sorry."),
+                new DossierNote("quill", "Spare magazines by the wire. A rifle and two grenades under the second lorry, for the way out. Do not carry the rifle about in their coat."),
+            ],
+            Loadout = [new LoadoutItem("halden_s"), new LoadoutItem("knife")],
+            Restricted = ["hq.strong", "hq.landing", "hq.upper", "hq.office", "hq.bedroom", "radio", "generator"],
+
+            // A first guess: nobody has played it.
+            TargetSeconds = 660f,
+            Objectives =
+            [
+                new ObjectiveDef("uniform", ObjectiveKind.Collect, "Get a uniform") { Targets = ["barracks.uniform"], Radio = "Hands out of your pockets. You're a soldier, not a tourist." },
+                new ObjectiveDef("dossier", ObjectiveKind.Collect, "Take the dossier from the commandant's safe") { Targets = ["barracks.dossier"], Radio = "That's it. Don't read it. You're reading it." },
+                new ObjectiveDef("codes", ObjectiveKind.Collect, "Copy the code book in the radio hut") { Targets = ["barracks.codes"], From = "secret" },
+                new ObjectiveDef("lights", ObjectiveKind.Disable, "Put out the three spotlights") { Targets = [.. Spotlights], From = "secret" },
+                new ObjectiveDef("quiet", ObjectiveKind.Avoid, "Raise no alarm before the safe is open")
+                {
+                    Rule = AvoidRule.Alarm, Until = "dossier", From = "covert",
+                },
+                new ObjectiveDef("out", ObjectiveKind.Escape, "Get out beyond the wire") { Targets = beyond },
+            ],
+        };
+    }
+}

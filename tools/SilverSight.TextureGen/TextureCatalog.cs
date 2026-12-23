@@ -50,6 +50,16 @@ public static class TextureCatalog
         new("sea", Tiling.Both, BuildingPainters.Sea),
         new("sky", Tiling.Across, BuildingPainters.Sky),
 
+        // A camp in the snow
+        new("snow", Tiling.Both, SnowPainters.Snow),
+        new("snow_path", Tiling.Both, SnowPainters.SnowPath),
+        new("fence_wire", Tiling.Across, SnowPainters.FenceWire),
+        new("treeline", Tiling.Across, SnowPainters.Treeline),
+        new("timber_wall", Tiling.Both, SnowPainters.TimberWall),
+        new("window_lit", Tiling.None, SnowPainters.WindowLit),
+        new("cap_fur", Tiling.None, SnowPainters.CapFur),
+        new("greatcoat", Tiling.None, SnowPainters.Greatcoat),
+
         // Doors, crates and signs
         new("door_metal", Tiling.None, PropPainters.DoorMetal),
         new("door_blast", Tiling.None, PropPainters.DoorBlast),

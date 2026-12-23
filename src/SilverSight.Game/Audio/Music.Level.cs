@@ -78,7 +78,80 @@ public static partial class Music
     /// </summary>
     public static short[] RenderLevelTense(int sampleRate = Synth.DefaultSampleRate) => RenderLevel(LevelTense, tense: true, sampleRate);
 
-    private static short[] RenderLevel(string name, bool tense, int sampleRate)
+    /// <summary>The theme of a camp or a base, calm: the same bars, guitar and bass under a field drum's cadence, kettledrums and horns.</summary>
+    public const string MarchCalm = "music_march_calm";
+
+    /// <summary>The same with the alarm up: the broken beat and the driven guitar, with the field drum rolling through it and brass on the pushes.</summary>
+    public const string MarchTense = "music_march_tense";
+
+    /// <inheritdoc cref="MarchCalm"/>
+    public static short[] RenderMarchCalm(int sampleRate = Synth.DefaultSampleRate) => RenderLevel(MarchCalm, tense: false, sampleRate, march: true);
+
+    /// <inheritdoc cref="MarchTense"/>
+    public static short[] RenderMarchTense(int sampleRate = Synth.DefaultSampleRate) => RenderLevel(MarchTense, tense: true, sampleRate, march: true);
+
+    /// <summary>The names of the calm and tense themes a level plays: the march for a military place, the mission theme otherwise.</summary>
+    public static (string Calm, string Tense) ThemeOf(string levelId) =>
+        levelId.StartsWith("barracks", StringComparison.OrdinalIgnoreCase) ? (MarchCalm, MarchTense) : (LevelCalm, LevelTense);
+
+    /// <summary>
+    /// What makes the theme a march: a field drum's cadence in quarter-beats all through, with a roll into
+    /// every fourth bar; a kettledrum on each chord; and horns, held low when calm and stabbing the chord
+    /// with the guitar when not.
+    /// </summary>
+    private static void AddMarch(List<SynthVoice> voices, int bar, int root, float start, float beat, bool tense)
+    {
+        // The cadence: sixteen strokes a bar, most of them barely touched, the accents where a drummer puts them.
+        int[] accents = bar % 2 == 0 ? [0, 3, 6, 8, 12] : [0, 4, 6, 10, 12, 14];
+        for (int stroke = 0; stroke < 16; stroke++)
+        {
+            bool roll = bar % 4 == 3 && stroke >= 12;
+            bool accent = Array.IndexOf(accents, stroke) >= 0;
+            float loud = (accent ? 0.2f : roll ? 0.13f : 0.045f) * (tense ? 1.25f : 1f);
+            float when = (start + stroke * 0.25f) * beat;
+            voices.Add(new SynthVoice { Wave = Waveform.Noise, Frequency = 4200f, Volume = loud, Delay = when, Attack = 0.001f, Decay = 0.05f, Sustain = 0f, Hold = 0f, Release = 0.03f, Lowpass = 3000f });
+            if (accent)
+            {
+                voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = 230f, Sweep = 0.75f, Volume = loud, Delay = when, Attack = 0.001f, Decay = 0.05f, Sustain = 0f, Hold = 0f, Release = 0.03f });
+            }
+
+            if (roll)
+            {
+                // A roll is the same stroke again, halfway to the next.
+                voices.Add(new SynthVoice { Wave = Waveform.Noise, Frequency = 4200f, Volume = loud * 0.8f, Delay = when + 0.125f * beat, Attack = 0.001f, Decay = 0.04f, Sustain = 0f, Hold = 0f, Release = 0.02f, Lowpass = 3000f });
+            }
+        }
+
+        // A kettledrum on the chord's root as each chord arrives, and again on the third beat when tense.
+        int drum = root > 41 ? root - 12 : root;
+        foreach (float at in tense ? (float[])[0f, 2f] : bar % 2 == 0 ? [0f] : [])
+        {
+            voices.Add(new SynthVoice
+            {
+                Wave = Waveform.Sine, Frequency = Hertz(drum + 12), Sweep = 0.94f, Volume = 0.6f, Delay = (start + at) * beat, Attack = 0.003f, Decay = 0.35f, Sustain = 0.15f,
+                Hold = 0.1f, Release = 0.3f,
+            });
+            voices.Add(new SynthVoice { Wave = Waveform.Noise, Frequency = 900f, Volume = 0.12f, Delay = (start + at) * beat, Attack = 0.001f, Decay = 0.05f, Sustain = 0f, Hold = 0f, Release = 0.03f, Lowpass = 500f });
+        }
+
+        // Horns: a bare fifth. Held under two bars when calm; short, on the guitar's pushes, when tense.
+        if (tense)
+        {
+            foreach (int half in bar % 2 == 0 ? (int[])[0, 3, 6] : [0, 2, 5])
+            {
+                voices.Add(Horn(root + 12, (start + half * 0.5f) * beat, 0.4f * beat, 0.2f));
+                voices.Add(Horn(root + 19, (start + half * 0.5f) * beat, 0.4f * beat, 0.17f));
+                voices.Add(Horn(root + 24, (start + half * 0.5f) * beat, 0.4f * beat, 0.13f));
+            }
+        }
+        else if (bar % 2 == 0)
+        {
+            voices.Add(Horn(root + 12, start * beat, 7f * beat, 0.11f));
+            voices.Add(Horn(root + 19, start * beat, 7f * beat, 0.09f));
+        }
+    }
+
+    private static short[] RenderLevel(string name, bool tense, int sampleRate, bool march = false)
     {
         float beat = 60f / LevelTempo;
         int length = (int)MathF.Round(LevelBeats * beat * sampleRate);
@@ -148,8 +221,13 @@ public static partial class Music
                 });
             }
 
+            if (march)
+            {
+                AddMarch(voices, bar, root, start, beat, tense);
+            }
+
             // A plucked synth where the tune rests: half-beats up and down the chord, six notes long, so it turns against the bar.
-            if (bar % 16 < 8)
+            if (bar % 16 < 8 && !march)
             {
                 int[] steps = [24, 24 + third, 31, 36, 31, 24 + third];
                 for (int half = 0; half < 8; half++)
@@ -172,7 +250,17 @@ public static partial class Music
         foreach ((int bar, float at, float length1, int note) in LevelTune())
         {
             float when = (bar * 4f + at) * 2f * beat, seconds = length1 * 2f * beat;
-            if (tense)
+            if (march)
+            {
+                // The tune on horns in octaves, with the lead guitar over them once the alarm is up.
+                voices.Add(Horn(note - 12, when, seconds, tense ? 0.3f : 0.26f));
+                voices.Add(Horn(note - 24, when, seconds, tense ? 0.22f : 0.2f));
+                if (tense)
+                {
+                    AddString(lead, sampleRate, note, when, seconds, 0.6f, 1.6f, ref seed);
+                }
+            }
+            else if (tense)
             {
                 AddString(lead, sampleRate, note, when, seconds, 0.6f, 1.6f, ref seed);
                 voices.Add(SynthLead(note, 1f, when, seconds, 0.13f));

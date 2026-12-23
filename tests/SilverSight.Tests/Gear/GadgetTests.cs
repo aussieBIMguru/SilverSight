@@ -209,11 +209,14 @@ public sealed class GadgetTests
     }
 
     /// <summary>A safe on the wall with the player sat at it. Its numbers are 10, 30, 20.</summary>
-    private static GameSim AtASafe(bool sit = true, Action<LevelBuilder>? extras = null)
+    private static GameSim AtASafe(bool sit = true, Action<LevelBuilder>? extras = null, string? wire = null)
     {
         Level level = Hall(b =>
         {
-            b.Device(new DeviceDef { Id = "safe", Room = "hall", Position = OnTheWall, Kind = DeviceKind.Safe, Combination = [10, 30, 20], Key = "safe.code", Holds = "night.ledger" });
+            b.Device(new DeviceDef
+            {
+                Id = "safe", Room = "hall", Position = OnTheWall, Kind = DeviceKind.Safe, Combination = [10, 30, 20], Key = "safe.code", Holds = "night.ledger", AlarmWire = wire,
+            });
             extras?.Invoke(b);
         });
         GameSim sim = Start(level, Standing, yawDegrees: 0f);
@@ -224,6 +227,31 @@ public sealed class GadgetTests
         }
 
         return sim;
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AWiredSafe_RingsTheAlarmWhenItOpens_UnlessItsBoxWasDealtWithFirst(bool cutFirst)
+    {
+        // BARRACKS (Gavin, 23 Dec 2026): the commandant's safe raises the alarm "only if you miss the wire".
+        Vector3 box = new(30f, 1.4f, 0.03f);
+        GameSim sim = AtASafe(sit: false, b => b.Device(new DeviceDef { Id = "wire", Room = "hall", Position = box, Kind = DeviceKind.BreakerBox }), wire: "wire");
+        if (cutFirst)
+        {
+            Assert.True(sim.Devices.OnBulletHit(box, sim.Events, sim.Messages));
+        }
+
+        Run(sim, Devices.SitSeconds + 0.1f, HoldUse);
+        sim.Step(PlayerCommand.Idle, Step);
+        TurnTo(sim, 10);
+        TurnTo(sim, 30);
+        TurnTo(sim, 20);
+
+        Assert.True(sim.Devices.Status[0].Opened);
+        Assert.Equal(["night.ledger"], sim.Devices.Quest);
+        Assert.Equal(!cutFirst, sim.Guards.AlarmOn);
+        Assert.Equal(!cutFirst, sim.Messages.Contains("THE SAFE WAS WIRED"));
     }
 
     /// <summary>Turns the dial steadily to a mark and rests there.</summary>

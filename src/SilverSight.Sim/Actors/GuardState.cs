@@ -92,6 +92,9 @@ public sealed class GuardState
     /// <summary>True when he is being held in one moment of a clip for a picture, and does nothing.</summary>
     public bool Posed { get; internal set; }
 
+    /// <summary>True while he is asleep: he sees nothing, and a shot, a blast, the alarm or a blow wakes him.</summary>
+    public bool Asleep { get; internal set; }
+
     /// <summary>True for the rest of the mission once he has lost you after a search.</summary>
     public bool Wary { get; internal set; }
 

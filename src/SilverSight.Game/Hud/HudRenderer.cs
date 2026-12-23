@@ -105,6 +105,23 @@ public sealed partial class HudRenderer
             canvas.Text(_text, Margin, y + PixelFont.LineHeight, Ink * 0.7f);
         }
 
+        if (state.Disguised && !state.MissionFailed && state.Screen == HudScreen.None)
+        {
+            // In uniform: a quiet label, and under it a bar that fills as some guard starts to wonder. It
+            // reddens past the point where he comes over for a closer look.
+            int y = canvas.Height - Margin - PixelFont.GlyphHeight - 2 * PixelFont.LineHeight - 2;
+            _text.Clear().Append("IN UNIFORM");
+            canvas.Text(_text, Margin + 1, y + 1, Shadow);
+            canvas.Text(_text, Margin, y, Ink * 0.75f);
+            if (state.Doubt > 0.02f)
+            {
+                const int width = 44;
+                int barY = y + PixelFont.LineHeight;
+                canvas.Rect(Margin - 1, barY - 1, width + 2, PromptBarPixels + 2, Shadow);
+                canvas.Rect(Margin, barY, (int)(width * Math.Clamp(state.Doubt, 0f, 1f)), PromptBarPixels, state.Doubt > 0.7f ? HitColour : Ink * 0.8f);
+            }
+        }
+
         if (state.Message is not null && state.MessageAlpha > 0f)
         {
             _text.Clear().Append(state.Message);

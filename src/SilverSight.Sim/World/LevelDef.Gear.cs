@@ -43,6 +43,10 @@ public enum ItemKind
     Quest,
     /// <summary>A vest of body armour: worn the moment it is picked up. Not there at all on the hardest difficulty.</summary>
     Armour,
+    /// <summary>A uniform: put on the moment it is taken, and from then on guards see a colleague (BRIEF §9). Listed like a quest item.</summary>
+    Uniform,
+    /// <summary>A weapon left for you: a dead drop. <see cref="ItemDef.Weapon"/> names it.</summary>
+    Weapon,
 }
 
 /// <summary>What a line of a terminal's menu does.</summary>
@@ -122,7 +126,8 @@ public sealed record LaserDef
 /// <param name="Position">Where it lies.</param>
 /// <param name="Kind">What it is.</param>
 /// <param name="Card">For a keycard, its level.</param>
-public sealed record ItemDef(string Id, string Room, Vector3 Position, ItemKind Kind, CardLevel Card = CardLevel.None);
+/// <param name="Weapon">For a weapon, its id, such as <c>kolt_varga_74</c>.</param>
+public sealed record ItemDef(string Id, string Room, Vector3 Position, ItemKind Kind, CardLevel Card = CardLevel.None, string? Weapon = null);
 
 /// <summary>The kinds of device: things you use, break, jam or switch (ENGINE §8).</summary>
 public enum DeviceKind
@@ -200,6 +205,12 @@ public sealed record DeviceDef
 
     /// <summary>For a safe or a copier's spot: the id of the quest item it gives up.</summary>
     public string? Holds { get; init; }
+
+    /// <summary>
+    /// For a safe: the id of the breaker box on its alarm wire, or null if it has none. Opened while that
+    /// box still has power, the safe raises the alarm; find the box and cut it first, and it opens quietly.
+    /// </summary>
+    public string? AlarmWire { get; init; }
 
     /// <summary>For a plant spot: which gadget goes on it.</summary>
     public ItemKind Plant { get; init; } = ItemKind.Bug;

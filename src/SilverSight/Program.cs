@@ -91,6 +91,14 @@ internal static class Program
             IReadOnlyList<SilverSight.Game.Audio.VoiceLine> lines = SilverSight.Game.Audio.Voices.AllLines();
             foreach (SilverSight.Game.Audio.VoiceLine line in lines)
             {
+                // A clip that is already there is kept: the speech is a little different every time it is
+                // made, and a new level should add its few lines, not remake everyone's. Delete one to redo it.
+                if (File.Exists(Path.Combine(folder, SilverSight.Game.Audio.Voices.Name(line.Voice, line.Text) + ".wav")))
+                {
+                    made++;
+                    continue;
+                }
+
                 SilverSight.Game.Audio.VoiceCast cast = SilverSight.Game.Audio.Voices.CastOf(line.Voice);
                 string model = Path.Combine(models, cast.Model + ".onnx");
                 if (!File.Exists(model))

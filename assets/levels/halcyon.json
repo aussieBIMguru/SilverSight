@@ -25,6 +25,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.16, 0.14, 0.13],
         "Fog": {
@@ -52,6 +54,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -79,6 +83,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -106,6 +112,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.16, 0.14, 0.13],
         "Fog": {
@@ -133,6 +141,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.18, 0.17, 0.175],
         "Fog": {
@@ -160,6 +170,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.18, 0.17, 0.175],
         "Fog": {
@@ -187,6 +199,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.18, 0.17, 0.175],
         "Fog": {
@@ -214,6 +228,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.16, 0.14, 0.13],
         "Fog": {
@@ -241,6 +257,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.16, 0.14, 0.13],
         "Fog": {
@@ -268,6 +286,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -295,6 +315,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -322,6 +344,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -349,6 +373,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -376,6 +402,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -403,6 +431,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -430,6 +460,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -457,6 +489,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -484,6 +518,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -511,6 +547,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -538,6 +576,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -565,6 +605,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -592,6 +634,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -619,6 +663,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -646,6 +692,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -673,6 +721,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -700,6 +750,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -727,6 +779,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.12, 0.11, 0.114999995],
         "Fog": {
@@ -754,6 +808,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -781,6 +837,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -808,6 +866,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -835,6 +895,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [
           null,
           null,
@@ -866,6 +928,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.075, 0.08, 0.1],
         "Fog": {
@@ -893,6 +957,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.075, 0.08, 0.1],
         "Fog": {
@@ -920,6 +986,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -947,6 +1015,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.18, 0.17, 0.175],
         "Fog": {
@@ -974,6 +1044,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.18, 0.17, 0.175],
         "Fog": {
@@ -1001,6 +1073,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1028,6 +1102,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1055,6 +1131,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1082,6 +1160,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1109,6 +1189,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1136,6 +1218,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1163,6 +1247,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1190,6 +1276,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1217,6 +1305,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1244,6 +1334,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1271,6 +1363,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1298,6 +1392,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1325,6 +1421,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1352,6 +1450,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1379,6 +1479,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1406,6 +1508,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1435,6 +1539,8 @@
         "RailEdges": [
           0
         ],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.7, 0.73, 0.76],
         "Fog": {
@@ -1464,6 +1570,8 @@
         "RailEdges": [
           0
         ],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.7, 0.73, 0.76],
         "Fog": {
@@ -1493,6 +1601,8 @@
         "RailEdges": [
           2
         ],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.7, 0.73, 0.76],
         "Fog": {
@@ -1522,6 +1632,8 @@
         "RailEdges": [
           2
         ],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.7, 0.73, 0.76],
         "Fog": {
@@ -1552,6 +1664,8 @@
           2,
           1
         ],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.7, 0.73, 0.76],
         "Fog": {
@@ -1579,6 +1693,8 @@
           "Ceiling": "hull_plate"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.7, 0.73, 0.76],
         "Fog": {
@@ -1609,6 +1725,8 @@
           0,
           1
         ],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.7, 0.73, 0.76],
         "Fog": {
@@ -1638,6 +1756,8 @@
         "RailEdges": [
           0
         ],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.7, 0.73, 0.76],
         "Fog": {
@@ -1665,6 +1785,8 @@
           "Ceiling": "hull_plate"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.7, 0.73, 0.76],
         "Fog": {
@@ -1692,6 +1814,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.43, 0.435, 0.445],
         "Fog": {
@@ -1719,6 +1843,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.43, 0.435, 0.445],
         "Fog": {
@@ -1746,6 +1872,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.06, 0.06, 0.07],
         "Fog": {
@@ -1773,6 +1901,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.38, 0.395, 0.415],
         "Fog": {
@@ -1800,6 +1930,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.38, 0.395, 0.415],
         "Fog": {
@@ -1827,6 +1959,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.14, 0.14, 0.15],
         "Fog": {
@@ -1854,6 +1988,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.015, 0.015, 0.02],
         "Fog": {
@@ -1881,6 +2017,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.03, 0.03, 0.03],
         "Fog": {
@@ -1908,6 +2046,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.1, 0.1, 0.11],
         "Fog": {
@@ -1935,6 +2075,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.037499998, 0.037499998, 0.045],
         "Fog": {
@@ -1962,6 +2104,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.044999998, 0.044999998, 0.05],
         "Fog": {
@@ -1989,6 +2133,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.044999998, 0.044999998, 0.05],
         "Fog": {
@@ -2016,6 +2162,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.16, 0.16, 0.17],
         "Fog": {
@@ -2043,6 +2191,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.15, 0.15, 0.16],
         "Fog": {
@@ -2070,6 +2220,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.15, 0.15, 0.16],
         "Fog": {
@@ -2097,6 +2249,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.17, 0.17, 0.18],
         "Fog": {
@@ -2124,6 +2278,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.185, 0.185, 0.2],
         "Fog": {
@@ -2151,6 +2307,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.185, 0.185, 0.2],
         "Fog": {
@@ -2178,6 +2336,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.14, 0.13, 0.12],
         "Fog": {
@@ -2205,6 +2365,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.17, 0.16499999, 0.17],
         "Fog": {
@@ -2232,6 +2394,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.17, 0.16499999, 0.17],
         "Fog": {
@@ -2259,6 +2423,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2286,6 +2452,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2313,6 +2481,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.03, 0.03, 0.04],
         "Fog": {
@@ -2340,6 +2510,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2367,6 +2539,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2394,6 +2568,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2421,6 +2597,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2448,6 +2626,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2475,6 +2655,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.115, 0.115, 0.13],
         "Fog": {
@@ -2502,6 +2684,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.115, 0.115, 0.13],
         "Fog": {
@@ -2529,6 +2713,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2556,6 +2742,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2583,6 +2771,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2610,6 +2800,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2637,6 +2829,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2664,6 +2858,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2691,6 +2887,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2718,6 +2916,8 @@
           "Ceiling": "ceiling_panels"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.07, 0.07, 0.09],
         "Fog": {
@@ -2745,6 +2945,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.05, 0.05, 0.065],
         "Fog": {
@@ -2772,6 +2974,8 @@
           "Ceiling": "door_frame"
         },
         "RailEdges": [],
+        "RailHeight": 1.1,
+        "RailTexture": "railing",
         "EdgeTextures": [],
         "Ambient": [0.05, 0.05, 0.065],
         "Fog": {
@@ -2794,7 +2998,8 @@
         "B": [3.6, -2],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.corridor.store.a|door.corridor.store.b",
@@ -2813,7 +3018,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false
-        }
+        },
+        "Fence": false
       },
       {
         "Id": "door.corridor.store.b|store",
@@ -2823,7 +3029,8 @@
         "B": [2.4, -2.3],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "corridor|door.corridor.control",
@@ -2833,7 +3040,8 @@
         "B": [10.7, -2],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.corridor.control|control",
@@ -2843,7 +3051,8 @@
         "B": [9.3, -2.3],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "corridor|door.corridor.mess.a",
@@ -2853,7 +3062,8 @@
         "B": [2.3999996, 0],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.corridor.mess.a|door.corridor.mess.b",
@@ -2872,7 +3082,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false
-        }
+        },
+        "Fence": false
       },
       {
         "Id": "door.corridor.mess.b|mess",
@@ -2882,7 +3093,8 @@
         "B": [3.6000004, 0.3],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "stairs.1|stairs.2",
@@ -2892,7 +3104,8 @@
         "B": [9.3, 1.5],
         "SillY": -0.2,
         "HeadY": 3,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "stairs.2|stairs.3",
@@ -2902,7 +3115,8 @@
         "B": [9.3, 1.6999999],
         "SillY": -0.4,
         "HeadY": 3,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "stairs.3|stairs.4",
@@ -2912,7 +3126,8 @@
         "B": [9.3, 1.9],
         "SillY": -0.6,
         "HeadY": 3,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "stairs.4|stairs.5",
@@ -2922,7 +3137,8 @@
         "B": [9.3, 2.1],
         "SillY": -0.8,
         "HeadY": 3,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "stairs.5|stairs.6",
@@ -2932,7 +3148,8 @@
         "B": [9.3, 2.3],
         "SillY": -1,
         "HeadY": 3,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "stairs.6|stairs.7",
@@ -2942,7 +3159,8 @@
         "B": [9.3, 2.5],
         "SillY": -1.2,
         "HeadY": 3,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "stairs.7|stairs.8",
@@ -2952,7 +3170,8 @@
         "B": [9.3, 2.6999998],
         "SillY": -1.4,
         "HeadY": 3,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "stairs.8|stairs.9",
@@ -2962,7 +3181,8 @@
         "B": [9.3, 2.9],
         "SillY": -1.6,
         "HeadY": 3,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "stairs.9|stairs.10",
@@ -2972,7 +3192,8 @@
         "B": [9.3, 3.1],
         "SillY": -1.8000001,
         "HeadY": 3,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "stairs.10|stairs.11",
@@ -2982,7 +3203,8 @@
         "B": [9.3, 3.3],
         "SillY": -2,
         "HeadY": 3,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "stairs.11|stairs.12",
@@ -2992,7 +3214,8 @@
         "B": [9.3, 3.5],
         "SillY": -2.2,
         "HeadY": 3,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "stairs.12|stairs.13",
@@ -3002,7 +3225,8 @@
         "B": [9.3, 3.7],
         "SillY": -2.4,
         "HeadY": 3,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "stairs.13|stairs.14",
@@ -3012,7 +3236,8 @@
         "B": [9.3, 3.9],
         "SillY": -2.6000001,
         "HeadY": 3,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "stairs.14|stairs.15",
@@ -3022,7 +3247,8 @@
         "B": [9.3, 4.1],
         "SillY": -2.8,
         "HeadY": 3,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "corridor|door.corridor.stairs.top",
@@ -3032,7 +3258,8 @@
         "B": [7.1000004, 0],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.corridor.stairs.top|stairs.top",
@@ -3042,7 +3269,8 @@
         "B": [8.5, 0.3],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "stairs.top|stairs.1",
@@ -3052,7 +3280,8 @@
         "B": [6.3, 1.3],
         "SillY": 0,
         "HeadY": 3,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "stairs.15|stairs.bottom",
@@ -3062,7 +3291,8 @@
         "B": [9.3, 4.3],
         "SillY": -3,
         "HeadY": 3,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "stairs.bottom|door.stairs.bottom.pump.a",
@@ -3072,7 +3302,8 @@
         "B": [6.3, 4.3500004],
         "SillY": -3.2,
         "HeadY": -1.2,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.stairs.bottom.pump.a|door.stairs.bottom.pump.b",
@@ -3091,7 +3322,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false
-        }
+        },
+        "Fence": false
       },
       {
         "Id": "door.stairs.bottom.pump.b|pump",
@@ -3101,7 +3333,8 @@
         "B": [6, 5.25],
         "SillY": -3.2,
         "HeadY": -1.2,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "stairs.bottom|door.stairs.bottom.landing.a",
@@ -3111,7 +3344,8 @@
         "B": [7.2000003, 5.3],
         "SillY": -3.2,
         "HeadY": -1.2,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.stairs.bottom.landing.a|door.stairs.bottom.landing.b",
@@ -3130,7 +3364,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false
-        }
+        },
+        "Fence": false
       },
       {
         "Id": "door.stairs.bottom.landing.b|landing",
@@ -3140,7 +3375,8 @@
         "B": [8.400001, 5.6],
         "SillY": -3.2,
         "HeadY": -1.2,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "corridor|door.corridor.move.hall.a",
@@ -3150,7 +3386,8 @@
         "B": [0, -1.7],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.corridor.move.hall.a|door.corridor.move.hall.b",
@@ -3169,7 +3406,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false
-        }
+        },
+        "Fence": false
       },
       {
         "Id": "door.corridor.move.hall.b|move.hall",
@@ -3179,7 +3417,8 @@
         "B": [-0.3, -0.29999995],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "move.hall|move.ramp",
@@ -3189,7 +3428,8 @@
         "B": [-12.3, -1.7],
         "SillY": 0,
         "HeadY": 4.5,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "move.ramp|move.gantry",
@@ -3199,7 +3439,8 @@
         "B": [-12.3, -6.7],
         "SillY": 1.5,
         "HeadY": 4.5,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "move.steps.1|move.steps.2",
@@ -3209,7 +3450,8 @@
         "B": [-10, -2],
         "SillY": 0.5,
         "HeadY": 4.5,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "move.steps.2|move.steps.3",
@@ -3219,7 +3461,8 @@
         "B": [-10, -2.3000002],
         "SillY": 0.75,
         "HeadY": 4.5,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "move.steps.3|move.steps.4",
@@ -3229,7 +3472,8 @@
         "B": [-10, -2.6000001],
         "SillY": 1,
         "HeadY": 4.5,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "move.steps.4|move.steps.5",
@@ -3239,7 +3483,8 @@
         "B": [-10, -2.9],
         "SillY": 1.25,
         "HeadY": 4.5,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "move.steps.5|move.steps.6",
@@ -3249,7 +3494,8 @@
         "B": [-10, -3.2],
         "SillY": 1.5,
         "HeadY": 4.5,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "move.hall|move.steps.1",
@@ -3259,7 +3505,8 @@
         "B": [-10, -1.7],
         "SillY": 0.25,
         "HeadY": 4.5,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "move.steps.6|move.landing",
@@ -3269,7 +3516,8 @@
         "B": [-10, -3.5],
         "SillY": 1.5,
         "HeadY": 4.5,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "move.landing|move.gantry",
@@ -3279,7 +3527,8 @@
         "B": [-10, -6.7],
         "SillY": 1.5,
         "HeadY": 4.5,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "move.hall|move.shaft",
@@ -3289,7 +3538,8 @@
         "B": [-8.5, -1.7],
         "SillY": 0,
         "HeadY": 4.5,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "move.shaft|move.gantry",
@@ -3299,7 +3549,8 @@
         "B": [-8.5, -6.7],
         "SillY": 1.5,
         "HeadY": 4.5,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "move.hall|move.zig.1",
@@ -3309,7 +3560,8 @@
         "B": [-7, -1.7],
         "SillY": 0,
         "HeadY": 2.4,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "move.zig.1|move.zig.2",
@@ -3319,7 +3571,8 @@
         "B": [-7, -5],
         "SillY": 0,
         "HeadY": 2.4,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "move.zig.2|move.zig.3",
@@ -3329,7 +3582,8 @@
         "B": [-5.4, -5],
         "SillY": 0,
         "HeadY": 2.4,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "move.zig.3|move.zig.4",
@@ -3339,7 +3593,8 @@
         "B": [-5.4, -3.2],
         "SillY": 0,
         "HeadY": 2.4,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "move.zig.4|move.zig.5",
@@ -3349,7 +3604,8 @@
         "B": [-2.9, -2.3],
         "SillY": 0,
         "HeadY": 2.4,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "move.zig.5|move.hall",
@@ -3368,7 +3624,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false
-        }
+        },
+        "Fence": false
       },
       {
         "Id": "move.shaft|move.vent",
@@ -3378,7 +3635,8 @@
         "B": [-8.5, -3.2],
         "SillY": 0,
         "HeadY": 1.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "move.vent|move.zig.1",
@@ -3388,7 +3646,8 @@
         "B": [-7.9, -3.2],
         "SillY": 0,
         "HeadY": 1.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "corridor|door.corridor.deck.1.a",
@@ -3398,7 +3657,8 @@
         "B": [14, -0.29999995],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.corridor.deck.1.a|door.corridor.deck.1.b",
@@ -3417,7 +3677,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false
-        }
+        },
+        "Fence": false
       },
       {
         "Id": "door.corridor.deck.1.b|deck.1",
@@ -3427,7 +3688,8 @@
         "B": [14.3, -1.7],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "deck.1|deck.2",
@@ -3437,7 +3699,8 @@
         "B": [22.3, 0],
         "SillY": 0,
         "HeadY": 60,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "deck.1|deck.4",
@@ -3447,7 +3710,8 @@
         "B": [14.3, 0],
         "SillY": 0,
         "HeadY": 60,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "deck.2|deck.5",
@@ -3457,7 +3721,8 @@
         "B": [22.3, 0],
         "SillY": 0,
         "HeadY": 60,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "deck.4|deck.5",
@@ -3467,7 +3732,8 @@
         "B": [22.3, 10],
         "SillY": 0,
         "HeadY": 60,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "deck.5|deck.6",
@@ -3477,7 +3743,8 @@
         "B": [30.3, 10],
         "SillY": 0,
         "HeadY": 60,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "deck.2|deck.ramp",
@@ -3487,7 +3754,8 @@
         "B": [30.3, -3],
         "SillY": 0,
         "HeadY": 60,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "deck.2|deck.pad.b",
@@ -3497,7 +3765,8 @@
         "B": [30.3, -6],
         "SillY": 1.2,
         "HeadY": 60,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "deck.2|deck.pad.c",
@@ -3507,7 +3776,8 @@
         "B": [30.3, 0],
         "SillY": 1.2,
         "HeadY": 60,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "deck.ramp|deck.pad.a",
@@ -3517,7 +3787,8 @@
         "B": [33.3, -3],
         "SillY": 1.2,
         "HeadY": 60,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "deck.ramp|deck.pad.b",
@@ -3527,7 +3798,8 @@
         "B": [33.3, -6],
         "SillY": 1.2,
         "HeadY": 60,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "deck.ramp|deck.pad.c",
@@ -3537,7 +3809,8 @@
         "B": [30.3, -3],
         "SillY": 1.2,
         "HeadY": 60,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "deck.pad.a|deck.pad.b",
@@ -3547,7 +3820,8 @@
         "B": [33.3, -10],
         "SillY": 1.2,
         "HeadY": 60,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "deck.pad.a|deck.pad.c",
@@ -3557,7 +3831,8 @@
         "B": [33.3, -3],
         "SillY": 1.2,
         "HeadY": 60,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "deck.pad.c|deck.6",
@@ -3567,7 +3842,8 @@
         "B": [30.3, 0],
         "SillY": 1.2,
         "HeadY": 60,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "deck.pad.a|deck.6",
@@ -3577,7 +3853,8 @@
         "B": [33.3, 0],
         "SillY": 1.2,
         "HeadY": 60,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "light.hall|door.light.hall.deck.4.a",
@@ -3587,7 +3864,8 @@
         "B": [14, 7.8],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.light.hall.deck.4.a|door.light.hall.deck.4.b",
@@ -3606,7 +3884,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false
-        }
+        },
+        "Fence": false
       },
       {
         "Id": "door.light.hall.deck.4.b|deck.4",
@@ -3616,7 +3895,8 @@
         "B": [14.3, 6.4],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "light.hall|door.light.hall.light.bright",
@@ -3626,7 +3906,8 @@
         "B": [11.9, 8.1],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.light.hall.light.bright|light.bright",
@@ -3636,7 +3917,8 @@
         "B": [13.1, 8.4],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "light.hall|door.light.hall.light.dark",
@@ -3646,7 +3928,8 @@
         "B": [8.6, 8.1],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.light.hall.light.dark|light.dark",
@@ -3656,7 +3939,8 @@
         "B": [9.799999, 8.4],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "light.hall|door.light.hall.light.red.a",
@@ -3666,7 +3950,8 @@
         "B": [5.299999, 8.1],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.light.hall.light.red.a|door.light.hall.light.red.b",
@@ -3685,7 +3970,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false
-        }
+        },
+        "Fence": false
       },
       {
         "Id": "door.light.hall.light.red.b|light.red",
@@ -3695,7 +3981,8 @@
         "B": [6.4999995, 8.4],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "light.bright|door.light.bright.range.a",
@@ -3705,7 +3992,8 @@
         "B": [12.9, 11.9],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.light.bright.range.a|door.light.bright.range.b",
@@ -3724,7 +4012,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false
-        }
+        },
+        "Fence": false
       },
       {
         "Id": "door.light.bright.range.b|range",
@@ -3734,7 +4023,8 @@
         "B": [13.9, 12.2],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "store|door.store.dummy.hall.a",
@@ -3744,7 +4034,8 @@
         "B": [4.6, -8.3],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.store.dummy.hall.a|door.store.dummy.hall.b",
@@ -3763,7 +4054,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false
-        }
+        },
+        "Fence": false
       },
       {
         "Id": "door.store.dummy.hall.b|dummy.hall",
@@ -3773,7 +4065,8 @@
         "B": [3.4, -8.6],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "move.hall|door.move.hall.barracks.a",
@@ -3783,7 +4076,8 @@
         "B": [-14.3, 1.4000001],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.move.hall.barracks.a|door.move.hall.barracks.b",
@@ -3802,7 +4096,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false
-        }
+        },
+        "Fence": false
       },
       {
         "Id": "door.move.hall.barracks.b|barracks",
@@ -3812,7 +4107,8 @@
         "B": [-14.6, 2.6],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "move.hall|door.move.hall.wing.lobby.a",
@@ -3822,7 +4118,8 @@
         "B": [-3.6000001, 5.3],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.move.hall.wing.lobby.a|door.move.hall.wing.lobby.b",
@@ -3841,7 +4138,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false
-        }
+        },
+        "Fence": false
       },
       {
         "Id": "door.move.hall.wing.lobby.b|wing.lobby",
@@ -3851,7 +4149,8 @@
         "B": [-2.3999999, 5.6],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "wing.lobby|door.wing.lobby.wing.office.a",
@@ -3861,7 +4160,8 @@
         "B": [-5.6, 8.1],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.wing.lobby.wing.office.a|door.wing.lobby.wing.office.b",
@@ -3880,7 +4180,8 @@
           "Locked": true,
           "OneWay": false,
           "Window": true
-        }
+        },
+        "Fence": false
       },
       {
         "Id": "door.wing.lobby.wing.office.b|wing.office",
@@ -3890,7 +4191,8 @@
         "B": [-5.9, 9.299999],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "wing.office|door.wing.office.wing.vault.a",
@@ -3900,7 +4202,8 @@
         "B": [-10.2, 8.1],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.wing.office.wing.vault.a|door.wing.office.wing.vault.b",
@@ -3919,7 +4222,8 @@
           "Locked": true,
           "OneWay": false,
           "Window": true
-        }
+        },
+        "Fence": false
       },
       {
         "Id": "door.wing.office.wing.vault.b|wing.vault",
@@ -3929,7 +4233,8 @@
         "B": [-10.5, 9.299999],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "wing.lobby|door.wing.lobby.wing.closet.a",
@@ -3939,7 +4244,8 @@
         "B": [-0.6, 10.9],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.wing.lobby.wing.closet.a|door.wing.lobby.wing.closet.b",
@@ -3958,7 +4264,8 @@
           "Locked": true,
           "OneWay": false,
           "Window": false
-        }
+        },
+        "Fence": false
       },
       {
         "Id": "door.wing.lobby.wing.closet.b|wing.closet",
@@ -3968,7 +4275,8 @@
         "B": [-0.3, 9.9],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "wing.office|door.wing.office.wing.lobby.a",
@@ -3978,7 +4286,8 @@
         "B": [-5.9, 11.6],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.wing.office.wing.lobby.a|door.wing.office.wing.lobby.b",
@@ -3997,7 +4306,8 @@
           "Locked": false,
           "OneWay": true,
           "Window": false
-        }
+        },
+        "Fence": false
       },
       {
         "Id": "door.wing.office.wing.lobby.b|wing.lobby",
@@ -4007,7 +4317,8 @@
         "B": [-5.6, 10.6],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "wing.lobby|door.wing.lobby.wing.plant.a",
@@ -4017,7 +4328,8 @@
         "B": [-0.6, 7.1],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.wing.lobby.wing.plant.a|door.wing.lobby.wing.plant.b",
@@ -4036,7 +4348,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false
-        }
+        },
+        "Fence": false
       },
       {
         "Id": "door.wing.lobby.wing.plant.b|wing.plant",
@@ -4046,7 +4359,8 @@
         "B": [-0.3, 6.1],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "wing.vault|door.wing.vault.wing.lasers.a",
@@ -4056,7 +4370,8 @@
         "B": [-14, 6.5499997],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       },
       {
         "Id": "door.wing.vault.wing.lasers.a|door.wing.vault.wing.lasers.b",
@@ -4075,7 +4390,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false
-        }
+        },
+        "Fence": false
       },
       {
         "Id": "door.wing.vault.wing.lasers.b|wing.lasers",
@@ -4085,7 +4401,8 @@
         "B": [-14.3, 7.65],
         "SillY": 0,
         "HeadY": 2.1,
-        "Door": null
+        "Door": null,
+        "Fence": false
       }
     ],
     "Props": [
@@ -5557,7 +5874,8 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -5577,7 +5895,8 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -5597,7 +5916,8 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -5617,7 +5937,8 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -5637,7 +5958,8 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -5657,7 +5979,8 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -5680,7 +6003,8 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -5700,7 +6024,8 @@
           "ChatsWith": null,
           "Wave": 1,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -5720,7 +6045,8 @@
           "ChatsWith": null,
           "Wave": 1,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -5740,7 +6066,8 @@
           "ChatsWith": null,
           "Wave": 1,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -5760,7 +6087,8 @@
           "ChatsWith": null,
           "Wave": 2,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -5780,7 +6108,8 @@
           "ChatsWith": null,
           "Wave": 2,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -5800,7 +6129,8 @@
           "ChatsWith": null,
           "Wave": 2,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -5823,7 +6153,8 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -5845,7 +6176,8 @@
           "ChatsWith": "guard.wanderer",
           "Wave": 0,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -5868,7 +6200,8 @@
           "ChatsWith": "guard.control",
           "Wave": 0,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -5890,7 +6223,8 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -5913,7 +6247,8 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -5937,7 +6272,8 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -5962,7 +6298,8 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -5987,7 +6324,8 @@
           "ChatsWith": "guard.deck.one",
           "Wave": 0,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -6009,7 +6347,8 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -6032,7 +6371,8 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -6055,7 +6395,8 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "None",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -6078,7 +6419,8 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "Blue",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -6100,7 +6442,8 @@
           "ChatsWith": null,
           "Wave": 0,
           "Carries": "Amber",
-          "Hidden": false
+          "Hidden": false,
+          "Asleep": false
         },
         "Role": "None",
         "Captor": null,
@@ -6213,6 +6556,7 @@
         "Menu": [],
         "Combination": [],
         "Holds": null,
+        "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Needed": false
@@ -6235,6 +6579,7 @@
         "Menu": [],
         "Combination": [],
         "Holds": null,
+        "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Needed": false
@@ -6257,6 +6602,7 @@
         "Menu": [],
         "Combination": [],
         "Holds": null,
+        "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Needed": false
@@ -6282,6 +6628,7 @@
         "Menu": [],
         "Combination": [],
         "Holds": null,
+        "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Needed": false
@@ -6304,6 +6651,7 @@
         "Menu": [],
         "Combination": [],
         "Holds": null,
+        "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Needed": false
@@ -6326,6 +6674,7 @@
         "Menu": [],
         "Combination": [],
         "Holds": null,
+        "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Needed": false
@@ -6358,6 +6707,7 @@
         "Menu": [],
         "Combination": [],
         "Holds": null,
+        "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Needed": true
@@ -6380,6 +6730,7 @@
         "Menu": [],
         "Combination": [],
         "Holds": null,
+        "AlarmWire": null,
         "Plant": "Charge",
         "FuseSeconds": 6,
         "Needed": false
@@ -6445,6 +6796,7 @@
         ],
         "Combination": [],
         "Holds": null,
+        "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Needed": false
@@ -6467,6 +6819,7 @@
         "Menu": [],
         "Combination": [],
         "Holds": "wing.files",
+        "AlarmWire": null,
         "Plant": "Copier",
         "FuseSeconds": 6,
         "Needed": false
@@ -6489,6 +6842,7 @@
         "Menu": [],
         "Combination": [],
         "Holds": null,
+        "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Needed": false
@@ -6511,6 +6865,7 @@
         "Menu": [],
         "Combination": [],
         "Holds": null,
+        "AlarmWire": null,
         "Plant": "Tracker",
         "FuseSeconds": 6,
         "Needed": false
@@ -6537,6 +6892,7 @@
           15
         ],
         "Holds": "wing.ledger",
+        "AlarmWire": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Needed": false
@@ -6548,77 +6904,88 @@
         "Room": "wing.lobby",
         "Position": [-1.3, 0, 6.2],
         "Kind": "Jammer",
-        "Card": "None"
+        "Card": "None",
+        "Weapon": null
       },
       {
         "Id": "wing.card.blue",
         "Room": "wing.lobby",
         "Position": [-4.1, 0, 10.2],
         "Kind": "Card",
-        "Card": "Blue"
+        "Card": "Blue",
+        "Weapon": null
       },
       {
         "Id": "wing.decoder",
         "Room": "wing.office",
         "Position": [-6.5, 0, 6.2],
         "Kind": "Decoder",
-        "Card": "None"
+        "Card": "None",
+        "Weapon": null
       },
       {
         "Id": "wing.key.closet",
         "Room": "wing.office",
         "Position": [-9.7, 0, 6.3],
         "Kind": "Key",
-        "Card": "None"
+        "Card": "None",
+        "Weapon": null
       },
       {
         "Id": "wing.card.amber",
         "Room": "wing.office",
         "Position": [-8, 0, 10.9],
         "Kind": "Card",
-        "Card": "Amber"
+        "Card": "Amber",
+        "Weapon": null
       },
       {
         "Id": "wing.card.red",
         "Room": "wing.vault",
         "Position": [-12.2, 0, 11.2],
         "Kind": "Card",
-        "Card": "Red"
+        "Card": "Red",
+        "Weapon": null
       },
       {
         "Id": "wing.kit.bug",
         "Room": "move.hall",
         "Position": [-4.2, 0, 3.4],
         "Kind": "Bug",
-        "Card": "None"
+        "Card": "None",
+        "Weapon": null
       },
       {
         "Id": "wing.kit.tracker",
         "Room": "move.hall",
         "Position": [-1.8, 0, 3.4],
         "Kind": "Tracker",
-        "Card": "None"
+        "Card": "None",
+        "Weapon": null
       },
       {
         "Id": "wing.kit.copier",
         "Room": "move.hall",
         "Position": [-4.2, 0, 2.6],
         "Kind": "Copier",
-        "Card": "None"
+        "Card": "None",
+        "Weapon": null
       },
       {
         "Id": "wing.kit.charge",
         "Room": "move.hall",
         "Position": [-1.8, 0, 2.6],
         "Kind": "Charge",
-        "Card": "None"
+        "Card": "None",
+        "Weapon": null
       },
       {
         "Id": "wing.code.safe",
         "Room": "wing.closet",
         "Position": [0.6, 0, 9],
         "Kind": "Code",
-        "Card": "None"
+        "Card": "None",
+        "Weapon": null
       }
     ],
     "Lasers": [
@@ -6817,7 +7184,8 @@
       ],
       "Loadout": [],
       "Kit": [],
-      "SafeRooms": []
+      "SafeRooms": [],
+      "Restricted": []
     }
   }
 }

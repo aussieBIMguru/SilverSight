@@ -108,6 +108,12 @@ public sealed record MissionDef(string Title)
     /// from while you go on. Empty means the way out. A hostage who is safe is soon gone.
     /// </summary>
     public string[] SafeRooms { get; init; } = [];
+
+    /// <summary>
+    /// Ids of the rooms no ordinary soldier may be in: in a uniform, being seen there is as odd as running
+    /// or crouching, and a guard's doubt builds (BRIEF §9).
+    /// </summary>
+    public string[] Restricted { get; init; } = [];
 }
 
 /// <summary>One weapon of a starting loadout.</summary>

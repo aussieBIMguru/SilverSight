@@ -104,8 +104,27 @@ public sealed partial class Devices
                 // Not carried: the sim puts it on at once.
                 ArmourTaken++;
                 break;
+            case ItemKind.Uniform:
+                // Worn at once, and listed by its id so a mission can ask for it.
+                HasUniform = true;
+                if (key is not null && !_quest.Contains(key))
+                {
+                    _quest.Add(key);
+                }
+
+                break;
+            case ItemKind.Weapon when key is not null:
+                // Not carried here: the sim hands it to the player's guns.
+                WeaponsFound.Enqueue(key);
+                break;
         }
     }
+
+    /// <summary>Whether the player has put on a uniform. Whether it still fools anyone is the guards' to say.</summary>
+    public bool HasUniform { get; private set; }
+
+    /// <summary>Ids of weapons picked up from the level and not yet handed to the player's guns: the sim empties it.</summary>
+    public Queue<string> WeaponsFound { get; } = new();
 
     /// <summary>How many vests of armour have been picked up. The sim puts each on as it is taken.</summary>
     public int ArmourTaken { get; private set; }
@@ -135,6 +154,8 @@ public sealed partial class Devices
         ItemKind.Charge => "CHARGE",
         ItemKind.Code => "COMBINATION",
         ItemKind.Armour => "BODY ARMOUR",
+        ItemKind.Uniform => "UNIFORM: YOU ARE DISGUISED",
+        ItemKind.Weapon => "DEAD DROP",
         _ => "ITEM",
     };
 
@@ -153,7 +174,7 @@ public sealed partial class Devices
             }
 
             _itemTaken[i] = true;
-            Give(item.Kind, item.Card, item.Id);
+            Give(item.Kind, item.Card, item.Kind == ItemKind.Weapon ? item.Weapon : item.Id);
             events.Add(new SimEvent(SimEventKind.ItemPickedUp, i, item.Position, Detail: (int)item.Kind));
             messages.Add(NameOf(item.Kind, item.Card));
         }

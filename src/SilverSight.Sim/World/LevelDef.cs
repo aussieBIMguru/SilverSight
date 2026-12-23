@@ -56,6 +56,12 @@ public sealed record RoomDef
     /// <summary>Edges that are rails instead of walls, by index: edge i runs from outline point i to i+1.</summary>
     public int[] RailEdges { get; init; } = [];
 
+    /// <summary>How tall this room's rails are, in metres: a deck rail by default, a camp's wire fence if taller.</summary>
+    public float RailHeight { get; init; } = 1.1f;
+
+    /// <summary>Texture name for this room's rails.</summary>
+    public string RailTexture { get; init; } = "railing";
+
     /// <summary>Per-edge wall texture overrides, by edge index. Missing or null entries use the room's wall.</summary>
     public string?[] EdgeTextures { get; init; } = [];
 
@@ -137,6 +143,12 @@ public sealed record PortalDef
 
     /// <summary>The door in it, if any.</summary>
     public DoorDef? Door { get; init; }
+
+    /// <summary>
+    /// True for a wire fence or a grille across the opening: it is seen through, shot through and heard
+    /// through, and nobody walks through it. Each room draws it in its own rail texture, to its rail height.
+    /// </summary>
+    public bool Fence { get; init; }
 }
 
 /// <summary>A box that blocks, can be stood on and stops rays. Axis-aligned for now.</summary>
@@ -215,9 +227,10 @@ public enum GuardKind
 /// level put him, which should be a dead end out of the way. False leaves him standing there in plain view
 /// from the start, as the first rig's barracks did.
 /// </param>
+/// <param name="Asleep">True for a man asleep where he was put: he lies still and senses nothing until something wakes him.</param>
 public sealed record GuardDef(
     GuardKind Kind = GuardKind.Soldier, string[]? Route = null, bool Dummy = false, string? ChatsWith = null, int Wave = 0,
-    CardLevel Carries = CardLevel.None, bool Hidden = false);
+    CardLevel Carries = CardLevel.None, bool Hidden = false, bool Asleep = false);
 
 /// <summary>
 /// A character in the level. Without <see cref="Guard"/> it only stands and plays its clip: a target. With

@@ -50,7 +50,7 @@ public static class Cases
     /// <summary>The campaign, in order (CAMPAIGN.md). All names are placeholders. None has a level yet.</summary>
     public static IReadOnlyList<CaseEntry> Campaign { get; } =
     [
-        Case(1, "Barracks", "Night, snow"),
+        Case(1, "Barracks", "Night, snow") with { Level = Barracks.Bay },
         Case(2, "Night Train", "A sleeper train"),
         Case(3, "Vienna", "Dusk, a canal quay"),
         Case(4, "Safe House", "An apartment block at dawn"),
@@ -95,6 +95,7 @@ public static class Cases
     public static MissionDef? MissionOf(CaseEntry entry, LevelFiles? custom) => entry.Source switch
     {
         CaseSource.StandIn => (entry.Id == OldRigId ? OldRigLevel : RigLevel).Value.Mission,
+        CaseSource.Campaign when entry.Level == Barracks.Bay => BarracksLevel.Value.Mission,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []) is LevelDef level ? level.Mission : null,
         _ => null,
     };
@@ -103,12 +104,23 @@ public static class Cases
     public static LevelDef? LevelOf(CaseEntry entry, LevelFiles? custom) => entry.Source switch
     {
         CaseSource.StandIn => (entry.Id == OldRigId ? OldRigLevel : RigLevel).Value,
+        CaseSource.Campaign when entry.Level == Barracks.Bay => BarracksLevel.Value,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []),
         _ => null,
     };
 
-    /// <summary>The bay a stand-in case is played in: the platform's own, or the first rig's whole-rig bay.</summary>
-    public static string BayOf(CaseEntry entry) => entry.Id == OldRigId ? "all" : PlatformRig.Bay;
+    /// <summary>
+    /// The bay a built-in case is played in: a campaign level's own one-word name, the platform's, or the
+    /// first rig's whole-rig bay. Null for a designer level, which is loaded by name instead.
+    /// </summary>
+    public static string? BayOf(CaseEntry entry) => entry.Source switch
+    {
+        CaseSource.Campaign => entry.Level,
+        CaseSource.StandIn => entry.Id == OldRigId ? "all" : PlatformRig.Bay,
+        _ => null,
+    };
+
+    private static readonly Lazy<LevelDef> BarracksLevel = new(() => Barracks.Build());
 
     private static readonly Lazy<LevelDef> RigLevel = new(() => PlatformRig.Build());
     private static readonly Lazy<LevelDef> OldRigLevel = new(() => HalcyonRig.Build(out _, RigGuards.All));

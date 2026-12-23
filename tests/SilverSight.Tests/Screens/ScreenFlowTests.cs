@@ -36,8 +36,12 @@ public sealed class ScreenFlowTests : IDisposable
         }
     }
 
-    /// <summary>Past the intro, into the first file, taking the clearance given, to the desk.</summary>
-    private ScreenFlow AtTheCases(int clearance = 1, bool custom = false)
+    /// <summary>
+    /// Past the intro, into the first file, taking the clearance given, to the desk; and, unless asked not
+    /// to, down to the platform's folder, which most of these tests play. (The desk itself opens on case 1
+    /// now that BARRACKS is built.)
+    /// </summary>
+    private ScreenFlow AtTheCases(int clearance = 1, bool custom = false, bool onThePlatform = true)
     {
         ScreenFlow flow = NewFlow(custom);
         Press(flow, FlowKey.Other, FlowKey.Other, FlowKey.Confirm);
@@ -51,6 +55,11 @@ public sealed class ScreenFlowTests : IDisposable
         flow.Press(FlowKey.Confirm);
         Assert.Equal(FlowScreen.Cases, flow.Screen);
         Assert.Equal(clearance, flow.Clearance);
+        for (int i = 0; i < 20 && onThePlatform && CaseUnderThePick(flow) != Cases.Rig; i++)
+        {
+            flow.Press(FlowKey.Down);
+        }
+
         return flow;
     }
 
@@ -68,7 +77,9 @@ public sealed class ScreenFlowTests : IDisposable
     {
         FlowView view = flow.View();
         string line = view.Lines[view.Selected];
-        return line.StartsWith("--", StringComparison.Ordinal) ? Cases.Rig : Cases.Campaign.FirstOrDefault(entry => line.StartsWith($"{entry.Number:00} ", StringComparison.Ordinal));
+        return line.StartsWith("-- HALCYON", StringComparison.Ordinal) ? Cases.Rig
+            : line.StartsWith("--", StringComparison.Ordinal) ? Cases.OldRig
+            : Cases.Campaign.FirstOrDefault(entry => line.StartsWith($"{entry.Number:00} ", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -197,31 +208,34 @@ public sealed class ScreenFlowTests : IDisposable
     [Fact]
     public void TheDesk_ShowsSealedCasesByNumberOnly_AndOpensOnWhatThereIsToPlay()
     {
-        ScreenFlow flow = AtTheCases();
+        ScreenFlow flow = AtTheCases(onThePlatform: false);
         FlowView desk = flow.View();
 
-        // With no campaign mission built, the desk opens on the stand-in.
-        Assert.Equal(Cases.Rig, CaseUnderThePick(flow));
-        Assert.EndsWith("OPEN", desk.Lines[desk.Selected], StringComparison.Ordinal);
-        Assert.Equal("NORTH SEA, BY NIGHT.", desk.Note);
+        // The desk opens on the first case there is to play: case 1, now that it is built.
+        Assert.Equal(Cases.Campaign[0], CaseUnderThePick(flow));
+        Assert.Equal(0, desk.Selected);
+        Assert.Equal("01 BARRACKS              OPEN", desk.Lines[0]);
+        Assert.Equal("NIGHT, SNOW.", desk.Note);
 
-        // Scroll to the top: case 1 is open but not built; case 2 is a number and a bar.
-        Press(flow, Enumerable.Repeat(FlowKey.Up, 12).ToArray());
-        desk = flow.View();
-        Assert.Equal("01 BARRACKS              OPEN, NOT BUILT", desk.Lines[0]);
+        // Case 2 is a number and a bar.
         Assert.StartsWith("02 ===", desk.Lines[1], StringComparison.Ordinal);
         Assert.EndsWith("SEALED", desk.Lines[1], StringComparison.Ordinal);
         Assert.DoesNotContain("NIGHT TRAIN", desk.Lines[1], StringComparison.Ordinal);
         Assert.All(desk.Lines, line => Assert.True(line.Length <= ScreenFlow.LineWidth, line));
 
-        // Neither can be gone into, and each says why. A sealed case doesn't even say where it is.
-        flow.Press(FlowKey.Confirm);
-        Assert.Equal(FlowScreen.Cases, flow.Screen);
-        Assert.Equal("OPEN, BUT THIS MISSION ISN'T BUILT YET.", flow.View().Note);
+        // It can't be gone into, and says why. A sealed case doesn't even say where it is.
         Press(flow, FlowKey.Down, FlowKey.Start);
+        Assert.Equal(FlowScreen.Cases, flow.Screen);
         Assert.Equal("SEALED. CLOSE CASE 01 AT THIS CLEARANCE FIRST.", flow.View().Note);
         Press(flow, FlowKey.Down);
         Assert.Equal(string.Empty, flow.View().Note);
+
+        // Case 1 has a dossier of its own, and starting it asks for its level by its one-word name.
+        Press(flow, FlowKey.Up, FlowKey.Up, FlowKey.Confirm);
+        Assert.Equal(FlowScreen.Dossier, flow.Screen);
+        Assert.Equal("BARRACKS: ORDERS", flow.View().Title);
+        Assert.Equal("barracks", Cases.BayOf(Cases.Campaign[0]));
+        Assert.Equal(new FlowRequest(FlowAction.StartMission, Cases.Campaign[0], "secret"), flow.Press(FlowKey.Start));
     }
 
     [Fact]

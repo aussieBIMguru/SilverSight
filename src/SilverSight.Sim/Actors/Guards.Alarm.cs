@@ -322,6 +322,7 @@ public sealed partial class Guards
 
         AlarmOn = true;
         _state.AlarmOn = true;
+        AlarmEndsDisguiseAndSleep();
         _alarmRaisedAt = position;
         _alarmRaisedRoom = room;
 

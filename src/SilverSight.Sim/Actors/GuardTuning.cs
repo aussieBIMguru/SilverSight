@@ -75,6 +75,33 @@ public sealed record GuardTuning
     public float DarkScale { get; init; } = 0.25f;
 
     /// <summary>
+    /// The same under open sky: at night out of doors he makes you out at half his lit range, about
+    /// fifteen metres, and takes twice as long (Gavin, 23 Dec 2026). In a lit path or a spotlight he sees
+    /// as far as ever. A first guess.
+    /// </summary>
+    public float OutdoorDarkScale { get; init; } = 0.5f;
+
+    // ── Disguise (BRIEF §9) ───────────────────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// In a uniform, a guard only grows suspicious if you are this close to him, in metres, or doing
+    /// something no soldier does: crouching, running, with a gun up, or somewhere soldiers may not go.
+    /// </summary>
+    public float DisguiseCloseMetres { get; init; } = 2.5f;
+
+    /// <summary>Seconds of standing too close to a soldier, in a uniform and doing nothing else wrong, before he sees through it.</summary>
+    public float DisguiseCloseSeconds { get; init; } = 8f;
+
+    /// <summary>How many times longer his notice takes, in a uniform, when you are acting oddly: he looks twice before he is sure.</summary>
+    public float DisguiseOddTimeScale { get; init; } = 1.6f;
+
+    /// <summary>An officer's notice of a uniform takes this share of a soldier's: he sees through it faster.</summary>
+    public float DisguiseOfficerScale { get; init; } = 0.5f;
+
+    /// <summary>How fast a guard's doubt about a uniform drains, each second you behave, as a multiple of the usual drain.</summary>
+    public float DisguiseCalmScale { get; init; } = 2f;
+
+    /// <summary>
     /// Light on your chest at or below this counts as full dark, and at or above the next as fully lit.
     /// Were 0.1 and 0.4: a room's own glow with every lamp shot out is up to 0.2, which made such a room
     /// only two thirds dark. Now a room with its lamps out is dark.

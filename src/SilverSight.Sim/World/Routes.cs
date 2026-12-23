@@ -175,7 +175,7 @@ public sealed class RoutePlanner
         bool notTooFarDown = floorHere - floorBeyond <= _dropDown + 1e-3f;
         bool tallEnough = MathF.Min(portal.Head, beyond.Top) - MathF.Max(standBeyond, floorHere) >= _shape.Height - 1e-3f;
         bool wideEnough = Vector2.Distance(portal.A, portal.B) >= _shape.Radius * 2f;
-        return lowEnoughToStepUp && notTooFarDown && tallEnough && wideEnough;
+        return lowEnoughToStepUp && notTooFarDown && tallEnough && wideEnough && !portal.Def.Fence;
     }
 
     /// <summary>The shortest chain of portals from one room to another, into <see cref="_chain"/>.</summary>

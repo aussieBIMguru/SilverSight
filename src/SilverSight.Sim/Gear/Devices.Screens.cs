@@ -296,6 +296,15 @@ public sealed partial class Devices
             {
                 TakeQuest(def.Holds, def.Position, events, messages);
             }
+
+            // Wired: unless its box was found and cut first, the door coming open rings the alarm.
+            int wire = def.AlarmWire is null ? -1 : _level.Def.Devices.ToList().FindIndex(device => device.Id == def.AlarmWire);
+            if (wire >= 0 && _status[wire].State == DeviceState.Working)
+            {
+                messages.Add("THE SAFE WAS WIRED");
+                _guards.NotePlayerSeenAt(def.Position with { Y = def.Position.Y - 1.2f }, status.Room);
+                _guards.RaiseAlarmAt(def.Position with { Y = def.Position.Y - 1.2f }, status.Room, events);
+            }
         }
 
         LeaveScreen();

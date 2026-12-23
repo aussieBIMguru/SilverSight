@@ -279,8 +279,27 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>A guard who has lost his cap.</summary>
     public static Outfit BareHeaded { get; } = Guard with { Name = "guard_bare", Hat = null };
 
+    /// <summary>A winter sentry: a grey greatcoat to the knee and a fur cap (LOOKS.md, Barracks).</summary>
+    public static Outfit Sentry { get; } = new("sentry", "face_guard_a", "hair_dark", "cap_fur", "greatcoat", "cloth_grey", "skin", "boot")
+    {
+        Skirt = SkirtLength.Knee, Legs = "cloth_grey", HatCloth = "hair_all_dark",
+    };
+
+    /// <summary>An officer out of doors: the same greatcoat under his grey cap.</summary>
+    public static Outfit OfficerCoat { get; } = Sentry with { Name = "officer_coat", Face = "face_guard_b", Head = "hair_brown", Hat = "cap_grey", HatCloth = null };
+
+    /// <summary>A soldier indoors, in grey with a cap.</summary>
+    public static Outfit Soldier { get; } = new("soldier", "face_guard_a", "hair_dark", "cap_grey", "uniform_grey", "cloth_grey", "skin", "boot");
+
+    /// <summary>The commandant, as he sleeps: an officer with his cap off.</summary>
+    public static Outfit Commandant { get; } = Officer with { Name = "commandant", Hat = null };
+
+    /// <summary>A clerk: a soldier's grey, bare-headed. No soldier.</summary>
+    public static Outfit Clerk { get; } = Soldier with { Name = "clerk", Hat = null, Face = "face_guard_b", Head = "hair_brown" };
+
     /// <summary>Every outfit.</summary>
-    public static IReadOnlyList<Outfit> All { get; } = [Guard, Officer, BareHeaded, Crew, CrewWoman, CoatWoman, CoatMan, EveningDress];
+    public static IReadOnlyList<Outfit> All { get; } =
+        [Guard, Officer, BareHeaded, Crew, CrewWoman, CoatWoman, CoatMan, EveningDress, Sentry, OfficerCoat, Soldier, Commandant, Clerk];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>
     public static Outfit Find(string name)

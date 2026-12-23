@@ -209,7 +209,7 @@ public sealed partial class GameHost
     {
         _options = _options with
         {
-            Bay = entry.Source == CaseSource.StandIn ? Cases.BayOf(entry) : null,
+            Bay = Cases.BayOf(entry),
             LevelName = entry.Source == CaseSource.Custom ? entry.Level : null,
             Difficulty = difficulty,
         };

@@ -74,6 +74,8 @@ public sealed class PlaytestFeedbackTests : IDisposable
             flow.Press(FlowKey.Up);
         }
 
+        // Case 1 is built now; case 2 is the first that isn't.
+        flow.Press(FlowKey.Down);
         Assert.Equal(Sounds.Refused, Pressed(flow, FlowKey.Confirm));
         Assert.Equal(FlowScreen.Cases, flow.Screen);
     }

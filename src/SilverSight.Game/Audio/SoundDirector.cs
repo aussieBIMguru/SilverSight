@@ -66,6 +66,8 @@ public sealed partial class SoundDirector : IDisposable
         _player.LoadLoop(Music.Dossier, Music.RenderDossier());
         _player.LoadLoop(Music.LevelCalm, Music.RenderLevelCalm());
         _player.LoadLoop(Music.LevelTense, Music.RenderLevelTense());
+        _player.LoadLoop(Music.MarchCalm, Music.RenderMarchCalm());
+        _player.LoadLoop(Music.MarchTense, Music.RenderMarchTense());
         _player.LoadLoop(Sounds.DataLoop, Sounds.RenderDataLoop());
     }
 
@@ -102,6 +104,7 @@ public sealed partial class SoundDirector : IDisposable
         ItemKind.Key => Sounds.PickKey,
         ItemKind.Decoder or ItemKind.Jammer or ItemKind.Bug or ItemKind.Tracker or ItemKind.Copier or ItemKind.Charge => Sounds.PickGadget,
         ItemKind.Code or ItemKind.Quest => Sounds.PickPaper,
+        ItemKind.Uniform => Sounds.PaperMove,
         _ => Sounds.PickUp,
     };
 
@@ -151,13 +154,16 @@ public sealed partial class SoundDirector : IDisposable
             _levelMusic = false;
             _tension = 0f;
             _data = 0f;
-            _player.Stop(Music.LevelCalm);
-            _player.Stop(Music.LevelTense);
+            _player.Stop(_theme.Calm);
+            _player.Stop(_theme.Tense);
             _player.SetLoop(Sounds.DataLoop, 0f);
         }
     }
 
     private bool _wantLevelMusic = true;
+
+    // The pair of loops playing: the level's own theme, chosen when its music starts.
+    private (string Calm, string Tense) _theme = (Music.LevelCalm, Music.LevelTense);
 
     /// <summary>Brings the dossier's loop up or lets it down, a little each frame.</summary>
     public void DossierMusic(bool wanted, float frameSeconds)
@@ -173,16 +179,17 @@ public sealed partial class SoundDirector : IDisposable
         {
             _levelMusic = true;
             _tension = 0f;
-            _player.Restart(Music.LevelCalm, LevelVolume);
-            _player.Restart(Music.LevelTense, 0f);
+            _theme = Music.ThemeOf(sim.Level.Def.Id);
+            _player.Restart(_theme.Calm, LevelVolume);
+            _player.Restart(_theme.Tense, 0f);
         }
 
         if (_levelMusic)
         {
             bool hunted = !sim.PlayerDead && Hunted(sim, _alarmOn);
             _tension = Math.Clamp(_tension + (hunted ? TenseRise : -TenseFall) * frameSeconds, 0f, 1f);
-            _player.SetLoop(Music.LevelCalm, MusicOn ? (1f - _tension) * LevelVolume : 0f, keepRunning: true);
-            _player.SetLoop(Music.LevelTense, MusicOn ? _tension * TenseVolume : 0f, keepRunning: true);
+            _player.SetLoop(_theme.Calm, MusicOn ? (1f - _tension) * LevelVolume : 0f, keepRunning: true);
+            _player.SetLoop(_theme.Tense, MusicOn ? _tension * TenseVolume : 0f, keepRunning: true);
         }
 
         // At a terminal: a key for each line of its menu passed, and the wire while it copies.

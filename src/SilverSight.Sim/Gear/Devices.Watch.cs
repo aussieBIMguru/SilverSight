@@ -172,8 +172,13 @@ public sealed partial class Devices
             LightBeam beam = MovingLights.BeamAt(light.Def, seconds);
             if (MovingLights.Strength(beam, chest) >= CaughtStrength && _level.HasLineOfSight(_state, beam.Position, chest, light.Room))
             {
+                // A beam on a man in uniform shows the guards a man in uniform.
                 InSpotlight = true;
-                _guards.CaughtInSpotlight();
+                if (!_guards.Disguised)
+                {
+                    _guards.CaughtInSpotlight();
+                }
+
                 return;
             }
         }

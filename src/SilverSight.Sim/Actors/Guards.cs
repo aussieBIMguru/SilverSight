@@ -95,6 +95,15 @@ public sealed partial class Guards
         }
 
         _guards = [.. guards];
+        foreach (GuardState guard in _guards)
+        {
+            if (guard.Def.Asleep)
+            {
+                Sleep(guard);
+            }
+        }
+
+        Restrict(level.Def.Mission?.Restricted ?? []);
         _looseGuns = new LooseGun[_guards.Length + 4];
         SetUpThinking();
     }

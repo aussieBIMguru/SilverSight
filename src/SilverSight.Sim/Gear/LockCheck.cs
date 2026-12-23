@@ -142,6 +142,11 @@ public static class LockCheck
     /// </summary>
     private static bool CanPass(Level level, Portal portal, int fromRoom, bool[] unlocked)
     {
+        if (portal.Def.Fence)
+        {
+            return false;
+        }
+
         if (portal.Door < 0)
         {
             return true;

@@ -85,7 +85,8 @@ public sealed class LevelBuilder
     /// Opens a portal wherever two rooms share a stretch of edge: fully open, from the higher floor to the
     /// lower ceiling. Use it for open joins, steps and ledges. Returns how many portals it made.
     /// </summary>
-    public int Link(string roomA, string roomB, DoorDef? door = null)
+    /// <param name="fence">True to run a fence across every opening made: seen and shot through, never walked through.</param>
+    public int Link(string roomA, string roomB, DoorDef? door = null, bool fence = false)
     {
         if (!TryGeometry(roomA, out Room? a) || !TryGeometry(roomB, out Room? b))
         {
@@ -116,6 +117,7 @@ public sealed class LevelBuilder
                     SillY = sill,
                     HeadY = head,
                     Door = door,
+                    Fence = fence,
                 });
                 made++;
             }
@@ -281,8 +283,9 @@ public sealed class LevelBuilder
         _figures.Add(new FigureDef(id, room, position, yawDegrees, clip, outfit));
 
     /// <summary>Adds a guard: a figure who walks, notices and reacts. An officer wears the officer's outfit.</summary>
-    public void Guard(string id, string room, Vector3 position, float yawDegrees, GuardDef guard) =>
-        _figures.Add(new FigureDef(id, room, position, yawDegrees, "idle", guard.Kind == GuardKind.Officer ? "officer" : "guard", guard));
+    /// <param name="outfit">What he wears, if not the usual for his kind.</param>
+    public void Guard(string id, string room, Vector3 position, float yawDegrees, GuardDef guard, string? outfit = null) =>
+        _figures.Add(new FigureDef(id, room, position, yawDegrees, "idle", outfit ?? (guard.Kind == GuardKind.Officer ? "officer" : "guard"), guard));
 
     /// <summary>Adds a wall button.</summary>
     public void Button(string id, string room, Vector3 position, ButtonAction action, string texture) =>
@@ -294,6 +297,22 @@ public sealed class LevelBuilder
     /// <summary>Adds something to pick up.</summary>
     public void Item(string id, string room, Vector3 position, ItemKind kind, CardLevel card = CardLevel.None) =>
         _items.Add(new ItemDef(id, room, position, kind, card));
+
+    /// <summary>Leaves a weapon to be picked up: a dead drop.</summary>
+    public void Weapon(string id, string room, Vector3 position, string weapon) =>
+        _items.Add(new ItemDef(id, room, position, ItemKind.Weapon, Weapon: weapon));
+
+    /// <summary>The definition of a room added so far, or null.</summary>
+    public RoomDef? RoomOf(string id) => _rooms.GetValueOrDefault(id);
+
+    /// <summary>Replaces a room added earlier with a changed copy of itself.</summary>
+    public void Change(string id, Func<RoomDef, RoomDef> change)
+    {
+        if (_rooms.TryGetValue(id, out RoomDef? room))
+        {
+            _rooms[id] = change(room) with { Id = id };
+        }
+    }
 
     /// <summary>Adds a pane of glass: a thin box that stops bodies, lets sight through, and breaks when shot.</summary>
     public void Glass(string id, string room, Vector3 min, Vector3 max) =>

@@ -90,6 +90,12 @@ public readonly record struct HudState
     /// </summary>
     public bool MissionFailed { get; init; }
 
+    /// <summary>True while the player's uniform still fools the guards: said at the lower left, with how near one is to seeing through it.</summary>
+    public bool Disguised { get; init; }
+
+    /// <summary>How near the most doubtful guard in sight is to seeing through the uniform, 0 to 1.</summary>
+    public float Doubt { get; init; }
+
     /// <summary>True when the player has turned flashes off: a hit still shows at the edge it came from, but the whole view doesn't redden.</summary>
     public bool Calm { get; init; }
 
@@ -420,6 +426,8 @@ public sealed class HudDirector
             HitFlash = _hitLeft / HitFlashSeconds,
             HitAngle = _hitAngle,
             MissionFailed = sim.Mission.Def is not null && !sim.Mission.CanBeCompleted && !sim.PlayerDead,
+            Disguised = sim.Guards.Disguised && !sim.PlayerDead,
+            Doubt = sim.Guards.Doubt,
             Seconds = (float)sim.Seconds,
             Screen = screen,
             ScreenLines = screen is HudScreen.Terminal or HudScreen.Inventory ? _lines : null,

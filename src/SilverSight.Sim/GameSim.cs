@@ -267,6 +267,18 @@ public sealed partial class GameSim
         // Devices first: holding Use on a reader mustn't also open the door beside it with the same press.
         bool deviceTookUse = Devices.Step(SeenPlayer(), input.IsHeld(CommandButtons.Use), usePressed, stepSeconds, Seconds, Events, Messages);
 
+        // A weapon left in the level comes to hand; a uniform is on from the moment it is taken.
+        while (Devices.WeaponsFound.Count > 0)
+        {
+            if (Arsenal.Find(Devices.WeaponsFound.Dequeue()) is WeaponDefinition left)
+            {
+                TakeWeapon(left);
+            }
+        }
+
+        bool wasDisguised = Guards.Disguised;
+        Guards.WearsUniform = Devices.HasUniform;
+
         // Armour picked up is put on at once.
         while (_armourWorn < Devices.ArmourTaken)
         {
@@ -283,6 +295,11 @@ public sealed partial class GameSim
 
         MakeFootstepNoise(stepSeconds);
         Guards.Step(SeenPlayer(), stepSeconds, Seconds, Events);
+        if (wasDisguised && !Guards.Disguised)
+        {
+            Messages.Add("THE UNIFORM IS NO USE NOW");
+        }
+
         ResolveGuardShots();
         KeepPlayerOffBodies();
         PickUpGuns();
