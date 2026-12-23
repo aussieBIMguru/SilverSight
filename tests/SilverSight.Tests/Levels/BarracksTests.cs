@@ -132,7 +132,22 @@ public sealed class BarracksTests(ITestOutputHelper output)
         }
 
         // Down from the trees, past the dead drop, through the cut, round the motor pool to the wash house.
-        Walk((38f, 100f), (38f, 97f), (38f, 90f), (56f, 88.6f), (57.4f, 76.2f), (64f, 76.2f), (64f, 79.6f), (66.4f, 81f));
+        Walk((38f, 100f), (38f, 97f), (38f, 90f), (56f, 88.6f), (57.4f, 76.2f), (64f, 76.2f), (64f, 79.6f));
+
+        // The man at the trough has the uniform on him: it is nowhere until he is down, and then beside him.
+        int washing = Enumerable.Range(0, sim.Guards.All.Count).Single(i => sim.Guards.All[i].Id == "soldier.wash");
+        int uniform = level.Def.Items.ToList().FindIndex(item => item.Kind == ItemKind.Uniform);
+        Assert.True(sim.Devices.ItemHeld(uniform));
+        Assert.True(sim.Guards.OnStruck(sim.Guards.All[washing].Figure, sim.Player.Position, sim.Seconds, sim.Events));
+        for (int i = 0; i < 90; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.False(sim.Devices.ItemHeld(uniform));
+        Vector3 lies = sim.Devices.ItemPosition(uniform);
+        Assert.True(Vector3.Distance(lies, sim.Figures.States[sim.Guards.All[washing].Figure].Position) < 1f);
+        Walk((lies.X, lies.Z));
         Assert.True(sim.Devices.HasUniform);
         Assert.Contains(sim.Weapons.Slots, slot => slot.Definition.Id == "halden_s");
         for (int i = 0; i < 3; i++)

@@ -109,7 +109,7 @@ public static partial class Barracks
             Briefing =
             [
                 "The garrison holds a file on arms moving through the district, in the commandant's own safe. Bring it out unopened, to my hand only.",
-                "The wire is cut at the south-west corner. A uniform will take you across the camp. One hangs in the wash house: first hut east of the motor pool, door on the far side.",
+                "The wire is cut at the south-west corner. A uniform will take you across the camp. The man in the wash house is your size: first hut east of the motor pool, door on the far side.",
                 "His safe is wired. Find the box and cut it, or open it and run. Leave by the gate or the wire.",
             ],
             Notes =
@@ -126,7 +126,7 @@ public static partial class Barracks
             Objectives =
             [
                 new ObjectiveDef("uniform", ObjectiveKind.Collect, "Get a uniform") { Targets = ["barracks.uniform"], Radio = "Gun away, head up. You're a soldier, not a tourist." },
-                new ObjectiveDef("dossier", ObjectiveKind.Collect, "Take the dossier from the commandant's safe") { Targets = ["barracks.dossier"], Radio = "That's it. Don't read it. You're reading it." },
+                new ObjectiveDef("dossier", ObjectiveKind.Collect, "Take the dossier from the commandant's safe") { Targets = ["barracks.dossier"], Radio = "You have it. Now get out of there." },
                 new ObjectiveDef("codes", ObjectiveKind.Collect, "Copy the code book in the radio hut") { Targets = ["barracks.codes"], From = "secret" },
                 new ObjectiveDef("lights", ObjectiveKind.Disable, "Put out the three spotlights") { Targets = [.. Spotlights], From = "secret" },
                 new ObjectiveDef("quiet", ObjectiveKind.Avoid, "Raise no alarm before the safe is open")

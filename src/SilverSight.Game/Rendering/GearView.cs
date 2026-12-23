@@ -25,6 +25,8 @@ public sealed class GearView : IDisposable
     private readonly Texture2D _glass;
     private readonly List<(int Prop, Mesh Mesh)> _panes = [];
     private readonly List<int> _drums = [];
+    private readonly List<(int Prop, Texture2D Texture)> _loose = [];
+    private readonly Texture2D _coat, _cap;
     private readonly int[] _laserRooms;
     private readonly int[] _deviceRooms;
     private readonly int[] _itemRooms;
@@ -39,6 +41,8 @@ public sealed class GearView : IDisposable
         _plain = textures.Get("gun_steel");
         _panel = textures.Get("console");
         _glass = textures.Get("glass");
+        _coat = textures.Get("greatcoat");
+        _cap = textures.Get("cap_fur");
         for (int i = 0; i < level.Props.Count; i++)
         {
             PropDef prop = level.Props[i].Def;
@@ -49,6 +53,12 @@ public sealed class GearView : IDisposable
             else if (prop.Explosive)
             {
                 _drums.Add(i);
+            }
+            else if (prop.Breaks > 0 || PropShape.Turned(prop))
+            {
+                // A crate that can burst, or a box set at an angle: not baked into its room, which only
+                // knows boxes that stay and stand square.
+                _loose.Add((i, textures.Get(prop.Texture)));
             }
         }
 
@@ -236,18 +246,53 @@ public sealed class GearView : IDisposable
             triangles += Box(device, world, _plain, middle + N.Vector3.UnitY * size.Y * 0.2f, new Vector3(size.X + 0.03f, 0.1f, size.Z + 0.03f), 0f, new Vector3(1.5f, 1.4f, 1.1f) * light);
         }
 
+        // Crates and turned boxes, each in its own texture, lit by where it stands. Turned scenery (a
+        // cabin's roof) is drawn whenever the outdoors is in view, as other scenery is.
+        foreach ((int prop, Texture2D texture) in _loose)
+        {
+            int room = level.Props[prop].Room;
+            PropDef box = level.Props[prop].Def;
+            if (state.PropGone[prop] || !(box.Scenery ? inView.SeesSky : inView.IsVisible(room)))
+            {
+                continue;
+            }
+
+            N.Vector3 middle = (box.Min + box.Max) / 2f;
+            world.SetFog(level.Rooms[room].Def.Fog.ToFog());
+            Vector3 light = LightSampler.At(level, state, middle with { Y = box.Max.Y + 0.05f }, N.Vector3.UnitY, room).ToXna();
+            triangles += Box(device, world, texture, middle, (box.Max - box.Min).ToXna(), box.YawDegrees * MathF.PI / 180f, light);
+        }
+
         // Things to pick up: floating at knee height, turning slowly and bobbing, so they catch the eye.
         float spin = (float)(simSeconds * 1.5);
         for (int i = 0; i < level.Def.Items.Count; i++)
         {
             ItemDef item = level.Def.Items[i];
-            if (gear.ItemTaken[i] || _itemRooms[i] < 0 || !inView.IsVisible(_itemRooms[i]))
+            if (gear.ItemTaken[i] || gear.ItemHeld(i) || _itemRooms[i] < 0)
             {
                 continue;
             }
 
-            world.SetFog(level.Rooms[_itemRooms[i]].Def.Fog.ToFog());
-            triangles += Item(device, world, item.Kind, item.Card, item.Position, spin);
+            // Something a guard dropped lies where he fell, which may not be the room it was listed in.
+            N.Vector3 lies = gear.ItemPosition(i);
+            int room = lies == item.Position ? _itemRooms[i] : level.FindRoom(lies + N.Vector3.UnitY * 0.3f, _itemRooms[i]);
+            if (room < 0 || !inView.IsVisible(room))
+            {
+                continue;
+            }
+
+            world.SetFog(level.Rooms[room].Def.Fog.ToFog());
+            if (item.Kind == ItemKind.Uniform)
+            {
+                // A greatcoat folded square with the fur cap on top of it: plainly a uniform, lying still.
+                N.Vector3 on = lies + N.Vector3.UnitY * 0.12f;
+                triangles += Box(device, world, _coat, on, new Vector3(0.5f, 0.2f, 0.4f), 0.5f, new Vector3(1.5f));
+                triangles += Box(device, world, _coat, on + new N.Vector3(0.02f, 0.11f, 0f), new Vector3(0.36f, 0.03f, 0.05f), 0.5f, new Vector3(0.5f, 0.42f, 0.3f));
+                triangles += Box(device, world, _cap, on + N.Vector3.UnitY * 0.21f, new Vector3(0.24f, 0.14f, 0.26f), 0.5f, new Vector3(1.6f));
+                continue;
+            }
+
+            triangles += Item(device, world, item.Kind, item.Card, lies, spin);
         }
 
         foreach ((CardLevel card, N.Vector3 position) in gear.LooseCards)

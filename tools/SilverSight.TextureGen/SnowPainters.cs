@@ -131,6 +131,33 @@ internal static class SnowPainters
         }).Quantise([glow, dim, frame]);
     }
 
+    /// <summary>
+    /// Fir needles at night, as a material: dark greens in a broken pattern with holes through it and a
+    /// little snow caught on top of the clumps. It is put on plain shapes to make a tree; it is not a
+    /// picture of one.
+    /// </summary>
+    public static Canvas Foliage()
+    {
+        Rgba deep = C(0x16281E), green = C(0x244030), pale = C(0x35563E), snow = C(0x8898A0);
+        Canvas canvas = new(S, S, Rgba.Clear);
+        for (int y = 0; y < S; y++)
+        {
+            for (int x = 0; x < S; x++)
+            {
+                float clump = Noise.Cloud(x, y, S, 8, 71) * 0.65f + Noise.Grain(x, y, S, 72) * 0.35f;
+                if (clump < 0.4f)
+                {
+                    continue;
+                }
+
+                // Snow sits where a clump has nothing above it.
+                bool top = Noise.Cloud(x, (y + S - 2) % S, S, 8, 71) * 0.65f + Noise.Grain(x, (y + S - 2) % S, S, 72) * 0.35f < 0.4f;
+                canvas[x, y] = top && Noise.Grain(x, y, S, 73) > 0.45f ? snow : clump > 0.66f ? pale : clump > 0.52f ? green : deep;
+            }
+        }
+
+        return canvas.Quantise([deep, green, pale, snow]);
+    }
     /// <summary>A painted board for a wash house: a white ground, a tap, a drop falling from it and water below.</summary>
     public static Canvas SignWash()
     {

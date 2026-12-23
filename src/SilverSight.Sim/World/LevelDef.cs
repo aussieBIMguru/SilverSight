@@ -167,9 +167,17 @@ public sealed record PortalDef
 /// Something to look at that nobody can get to: a boat on the water beyond a rail, a rig's leg in the sea.
 /// It may lie outside its room, which only says when it is drawn.
 /// </param>
+/// <param name="Breaks">
+/// For a crate: how many bullets it takes before it bursts, with a small bang. 0 for a thing that never
+/// breaks: a steel box, a desk. A blast breaks it at once.
+/// </param>
+/// <param name="YawDegrees">
+/// How far the box is turned about its own upright middle; positive turns left, as a figure's facing
+/// does. <paramref name="Min"/> and <paramref name="Max"/> are the box before it is turned (see <see cref="PropShape"/>).
+/// </param>
 public sealed record PropDef(
     string Id, string Room, Vector3 Min, Vector3 Max, string Texture, float TextureMetres = 1f, bool Glass = false,
-    bool Explosive = false, bool Scenery = false);
+    bool Explosive = false, bool Scenery = false, int Breaks = 0, float YawDegrees = 0f);
 
 /// <summary>A named point with a facing: a start point now; guard posts and the rest later.</summary>
 /// <param name="Id">Stable name, such as <c>bay.move</c>.</param>

@@ -162,20 +162,62 @@ public sealed partial class Devices
     /// <summary>A quest item's name for the screen: the last part of its id, in capitals.</summary>
     public static string QuestName(string id) => id[(id.LastIndexOf('.') + 1)..].Replace('_', ' ').ToUpperInvariant();
 
+    // Where each item lies now, and the guard who still has it on him (−1 once it is on the floor, or if nobody ever did).
+    private Vector3[] _itemAt = [];
+    private int[] _itemCarrier = [];
+
+    /// <summary>True while a guard still has an item on him: it is not in the level to be seen or taken.</summary>
+    public bool ItemHeld(int item) => item >= 0 && item < _itemCarrier.Length && _itemCarrier[item] >= 0;
+
+    /// <summary>Where an item lies: where the level put it, or beside the guard who dropped it.</summary>
+    public Vector3 ItemPosition(int item) => item >= 0 && item < _itemAt.Length ? _itemAt[item] : _level.Def.Items[item].Position;
+
+    /// <summary>Finds who carries what, once: the first time anything asks.</summary>
+    private void SetUpCarriedItems()
+    {
+        IReadOnlyList<ItemDef> items = _level.Def.Items;
+        _itemAt = new Vector3[items.Count];
+        _itemCarrier = new int[items.Count];
+        for (int i = 0; i < items.Count; i++)
+        {
+            _itemAt[i] = items[i].Position;
+            _itemCarrier[i] = -1;
+            for (int g = 0; g < _guards.All.Count && items[i].CarriedBy is not null; g++)
+            {
+                _itemCarrier[i] = _guards.All[g].Id == items[i].CarriedBy ? g : _itemCarrier[i];
+            }
+        }
+    }
+
+    /// <summary>A guard who had something on him and has gone down leaves it lying by him.</summary>
+    private void DropItemsOfFallenGuards()
+    {
+        for (int i = 0; i < _itemCarrier.Length; i++)
+        {
+            if (_itemCarrier[i] >= 0 && _guards.All[_itemCarrier[i]].Mind == GuardMind.Down)
+            {
+                Vector3 fell = _guards.BodyOf(_itemCarrier[i]).Position;
+                _itemAt[i] = fell - DroppedCardOffset with { Y = 0f };
+                _itemCarrier[i] = -1;
+            }
+        }
+    }
+
     /// <summary>Walking over an item takes it.</summary>
     private void PickUp(Vector3 feet, List<SimEvent> events, List<string> messages)
     {
+        DropItemsOfFallenGuards();
         for (int i = 0; i < _itemTaken.Length; i++)
         {
             ItemDef item = _level.Def.Items[i];
-            if (_itemTaken[i] || !InPickUpReach(item.Position - feet))
+            if (_itemTaken[i] || _itemCarrier[i] >= 0 || !InPickUpReach(_itemAt[i] - feet))
             {
                 continue;
             }
 
             _itemTaken[i] = true;
             Give(item.Kind, item.Card, item.Kind == ItemKind.Weapon ? item.Weapon : item.Id);
-            events.Add(new SimEvent(SimEventKind.ItemPickedUp, i, item.Position, Detail: (int)item.Kind));
+            events.Add(new SimEvent(SimEventKind.ItemPickedUp, i, _itemAt[i], Detail: (int)item.Kind));
             messages.Add(NameOf(item.Kind, item.Card));
         }
 

@@ -316,7 +316,9 @@ public sealed class RoutePlanner
             bool inTheWay = prop.Max.Y > floor + _shape.StepUp && prop.Min.Y < floor + _shape.Height;
             if (inTheWay && blockers < MaxBlockers)
             {
-                _blockers[blockers++] = (new Vector2(prop.Min.X - grow, prop.Min.Z - grow), new Vector2(prop.Max.X + grow, prop.Max.Z + grow));
+                // A turned box is walked round by the box on the axes that holds it: wider than need be, never too narrow.
+                (Vector2 low, Vector2 high) = PropShape.Bounds(prop);
+                _blockers[blockers++] = (low - new Vector2(grow), high + new Vector2(grow));
             }
         }
 

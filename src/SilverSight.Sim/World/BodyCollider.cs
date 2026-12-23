@@ -141,17 +141,19 @@ public sealed class BodyCollider
                     continue;
                 }
 
+                // A turned box is met in its own frame: the same sums, then turned back.
                 Vector2 min = new(prop.Min.X, prop.Min.Z), max = new(prop.Max.X, prop.Max.Z);
-                Vector2 closest = Vector2.Clamp(plan, min, max);
-                if (closest == plan)
+                Vector2 here = PropShape.ToLocal(prop, plan);
+                Vector2 closest = Vector2.Clamp(here, min, max);
+                if (closest == here)
                 {
                     // The centre is inside the box: leave by the nearest side.
-                    float left = plan.X - min.X, right = max.X - plan.X, back = plan.Y - min.Y, front = max.Y - plan.Y;
+                    float left = here.X - min.X, right = max.X - here.X, back = here.Y - min.Y, front = max.Y - here.Y;
                     float least = MathF.Min(MathF.Min(left, right), MathF.Min(back, front));
-                    closest = least == left ? new Vector2(min.X, plan.Y)
-                        : least == right ? new Vector2(max.X, plan.Y)
-                        : least == back ? new Vector2(plan.X, min.Y)
-                        : new Vector2(plan.X, max.Y);
+                    closest = least == left ? new Vector2(min.X, here.Y)
+                        : least == right ? new Vector2(max.X, here.Y)
+                        : least == back ? new Vector2(here.X, min.Y)
+                        : new Vector2(here.X, max.Y);
 
                     // The way out is that side's own direction, not a vector worked out from two points:
                     // with the centre exactly on the face those two are the same, and normalising nothing
@@ -160,6 +162,8 @@ public sealed class BodyCollider
                         : least == right ? Vector2.UnitX
                         : least == back ? -Vector2.UnitY
                         : Vector2.UnitY;
+                    closest = PropShape.ToWorld(prop, closest);
+                    away = PropShape.Turn(prop, away);
                     plan = closest + away * shape.Radius;
                     float inward = Vector2.Dot(velocity, away);
                     if (inward < 0f)
@@ -171,7 +175,7 @@ public sealed class BodyCollider
                     continue;
                 }
 
-                moved |= PushFrom(closest, shape.Radius, ref plan, ref velocity);
+                moved |= PushFrom(PropShape.ToWorld(prop, closest), shape.Radius, ref plan, ref velocity);
             }
 
             if (!moved)
@@ -196,8 +200,9 @@ public sealed class BodyCollider
                 continue;
             }
 
-            Vector2 closest = Vector2.Clamp(plan, new Vector2(prop.Min.X, prop.Min.Z), new Vector2(prop.Max.X, prop.Max.Z));
-            if (Vector2.DistanceSquared(closest, plan) <= foot * foot)
+            Vector2 here = PropShape.ToLocal(prop, plan);
+            Vector2 closest = Vector2.Clamp(here, new Vector2(prop.Min.X, prop.Min.Z), new Vector2(prop.Max.X, prop.Max.Z));
+            if (Vector2.DistanceSquared(closest, here) <= foot * foot)
             {
                 support = prop.Max.Y;
             }
@@ -222,8 +227,9 @@ public sealed class BodyCollider
         foreach (int index in _props)
         {
             PropDef prop = level.Props[index].Def;
-            Vector2 closest = Vector2.Clamp(plan, new Vector2(prop.Min.X, prop.Min.Z), new Vector2(prop.Max.X, prop.Max.Z));
-            if (prop.Min.Y >= feetY + shape.Height - Skin && Vector2.DistanceSquared(closest, plan) < shape.Radius * shape.Radius)
+            Vector2 here = PropShape.ToLocal(prop, plan);
+            Vector2 closest = Vector2.Clamp(here, new Vector2(prop.Min.X, prop.Min.Z), new Vector2(prop.Max.X, prop.Max.Z));
+            if (prop.Min.Y >= feetY + shape.Height - Skin && Vector2.DistanceSquared(closest, here) < shape.Radius * shape.Radius)
             {
                 lowest = MathF.Min(lowest, prop.Min.Y);
             }

@@ -146,6 +146,16 @@ public sealed partial class GameSim
             Explode(new Blast((drum.Min + drum.Max) / 2f, Level.Props[hit.Index].Room, DrumRadius, DrumDamage));
         }
 
+        // A wooden crate takes a few bullets and then bursts: a small bang, and no more cover (Gavin, 23
+        // Dec 2026: "boxes should ideally blow up after 3 shots or so unless they're hard boxes").
+        if (hit.Kind == RayHitKind.Prop && Level.Props[hit.Index].Def.Breaks > 0 && !State.PropGone[hit.Index]
+            && ++State.PropHits[hit.Index] >= Level.Props[hit.Index].Def.Breaks)
+        {
+            PropDef crate = Level.Props[hit.Index].Def;
+            State.PropGone[hit.Index] = true;
+            Explode(new Blast((crate.Min + crate.Max) / 2f, Level.Props[hit.Index].Room, CrateRadius, CrateDamage), CrateNoiseMetres);
+        }
+
         // A pane of glass stops the first bullet and is gone: nothing to stop the next, or a body.
         if (hit.Kind == RayHitKind.Prop && Level.Props[hit.Index].Def.Glass)
         {

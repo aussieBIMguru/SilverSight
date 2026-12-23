@@ -321,8 +321,23 @@ public sealed partial class Level
                 continue;
             }
 
-            if (RayBox(origin, direction, prop.Min, prop.Max, out float t, out Vector3 normal) && t >= from - 1e-3f && t <= nearest)
+            // A turned box is met in its own frame; the distance along the ray is the same in both.
+            Vector3 rayFrom = origin, rayAlong = direction;
+            if (PropShape.Turned(prop))
             {
+                Vector2 localFrom = PropShape.ToLocal(prop, new Vector2(origin.X, origin.Z)), localAlong = PropShape.TurnBack(prop, new Vector2(direction.X, direction.Z));
+                rayFrom = new Vector3(localFrom.X, origin.Y, localFrom.Y);
+                rayAlong = new Vector3(localAlong.X, direction.Y, localAlong.Y);
+            }
+
+            if (RayBox(rayFrom, rayAlong, prop.Min, prop.Max, out float t, out Vector3 normal) && t >= from - 1e-3f && t <= nearest)
+            {
+                if (PropShape.Turned(prop))
+                {
+                    Vector2 turned = PropShape.Turn(prop, new Vector2(normal.X, normal.Z));
+                    normal = new Vector3(turned.X, normal.Y, turned.Y);
+                }
+
                 nearest = t;
                 hit = new RayHit(RayHitKind.Prop, t, origin + direction * t, normal, room.Index, propIndex);
                 found = true;

@@ -4415,7 +4415,9 @@
         "TextureMetres": 0.5,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "corridor.sign.stairs",
@@ -4426,7 +4428,9 @@
         "TextureMetres": 0.5,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "control.window",
@@ -4437,7 +4441,9 @@
         "TextureMetres": 1,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "store.crate.1",
@@ -4448,7 +4454,9 @@
         "TextureMetres": 1,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "store.crate.2",
@@ -4459,7 +4467,9 @@
         "TextureMetres": 0.8,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "store.crate.3",
@@ -4470,7 +4480,9 @@
         "TextureMetres": 1,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "store.crate.4",
@@ -4481,7 +4493,9 @@
         "TextureMetres": 1,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "store.crate.5",
@@ -4492,7 +4506,9 @@
         "TextureMetres": 0.7,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "control.desk.1",
@@ -4503,7 +4519,9 @@
         "TextureMetres": 1,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "control.desk.2",
@@ -4514,7 +4532,9 @@
         "TextureMetres": 1,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "mess.table.1",
@@ -4525,7 +4545,9 @@
         "TextureMetres": 1.6,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "mess.table.2",
@@ -4536,7 +4558,9 @@
         "TextureMetres": 1.6,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "pump.tank.1",
@@ -4547,7 +4571,9 @@
         "TextureMetres": 2,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "pump.tank.2",
@@ -4558,7 +4584,9 @@
         "TextureMetres": 2,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "landing.launch",
@@ -4569,7 +4597,9 @@
         "TextureMetres": 1.5,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "landing.launch.cabin",
@@ -4580,7 +4610,9 @@
         "TextureMetres": 1.2,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "landing.crate.1",
@@ -4591,7 +4623,9 @@
         "TextureMetres": 1,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "landing.crate.2",
@@ -4602,7 +4636,9 @@
         "TextureMetres": 0.9,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "landing.drum",
@@ -4613,7 +4649,9 @@
         "TextureMetres": 1.1,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "move.box.step",
@@ -4624,7 +4662,9 @@
         "TextureMetres": 1.2,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "move.box.jump",
@@ -4635,7 +4675,9 @@
         "TextureMetres": 1.2,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "move.box.high",
@@ -4646,7 +4688,9 @@
         "TextureMetres": 1.2,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "move.gap.near",
@@ -4657,7 +4701,9 @@
         "TextureMetres": 1.2,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "move.gap.far",
@@ -4668,7 +4714,9 @@
         "TextureMetres": 1.2,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "deck.container",
@@ -4679,7 +4727,9 @@
         "TextureMetres": 2.5,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "deck.crate.1",
@@ -4690,7 +4740,9 @@
         "TextureMetres": 1.2,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "deck.crate.2",
@@ -4701,7 +4753,9 @@
         "TextureMetres": 1.2,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "deck.crate.3",
@@ -4712,7 +4766,9 @@
         "TextureMetres": 1.2,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "deck.pipes",
@@ -4723,7 +4779,9 @@
         "TextureMetres": 0.8,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "deck.drum.1",
@@ -4734,7 +4792,9 @@
         "TextureMetres": 1.1,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "deck.drum.2",
@@ -4745,7 +4805,9 @@
         "TextureMetres": 1.1,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "deck.screen",
@@ -4756,7 +4818,9 @@
         "TextureMetres": 1,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "deck.ramp.paint",
@@ -4767,7 +4831,9 @@
         "TextureMetres": 0.5,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "light.pillar",
@@ -4778,7 +4844,9 @@
         "TextureMetres": 1,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "light.crate",
@@ -4789,7 +4857,9 @@
         "TextureMetres": 0.9,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "light.drum",
@@ -4800,7 +4870,9 @@
         "TextureMetres": 1.1,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "deck.mast",
@@ -4811,7 +4883,9 @@
         "TextureMetres": 2,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "range.bench",
@@ -4822,7 +4896,9 @@
         "TextureMetres": 0.9,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "range.board.3",
@@ -4833,7 +4909,9 @@
         "TextureMetres": 1.2,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "range.board.8",
@@ -4844,7 +4922,9 @@
         "TextureMetres": 1.2,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "range.board.15",
@@ -4855,7 +4935,9 @@
         "TextureMetres": 1.2,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "range.board.30",
@@ -4866,7 +4948,9 @@
         "TextureMetres": 1.2,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "range.panel.concrete_wall",
@@ -4877,7 +4961,9 @@
         "TextureMetres": 1.2,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "range.panel.hull_plate",
@@ -4888,7 +4974,9 @@
         "TextureMetres": 1.2,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "range.panel.crate_wood",
@@ -4899,7 +4987,9 @@
         "TextureMetres": 1.2,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "range.panel.glass",
@@ -4910,7 +5000,9 @@
         "TextureMetres": 1.2,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "dummy.crate",
@@ -4921,7 +5013,9 @@
         "TextureMetres": 1,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "wing.lobby.crate",
@@ -4932,7 +5026,9 @@
         "TextureMetres": 0.8,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "wing.office.desk",
@@ -4943,7 +5039,9 @@
         "TextureMetres": 1,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "wing.office.screen",
@@ -4954,7 +5052,9 @@
         "TextureMetres": 1,
         "Glass": true,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "wing.vault.crate",
@@ -4965,7 +5065,9 @@
         "TextureMetres": 1,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "wing.generator.body",
@@ -4976,7 +5078,9 @@
         "TextureMetres": 1,
         "Glass": false,
         "Explosive": false,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "wing.drum.1",
@@ -4987,7 +5091,9 @@
         "TextureMetres": 1.1,
         "Glass": false,
         "Explosive": true,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       },
       {
         "Id": "wing.drum.2",
@@ -4998,7 +5104,9 @@
         "TextureMetres": 1.1,
         "Glass": false,
         "Explosive": true,
-        "Scenery": false
+        "Scenery": false,
+        "Breaks": 0,
+        "YawDegrees": 0
       }
     ],
     "Pads": [
@@ -6905,7 +7013,8 @@
         "Position": [-1.3, 0, 6.2],
         "Kind": "Jammer",
         "Card": "None",
-        "Weapon": null
+        "Weapon": null,
+        "CarriedBy": null
       },
       {
         "Id": "wing.card.blue",
@@ -6913,7 +7022,8 @@
         "Position": [-4.1, 0, 10.2],
         "Kind": "Card",
         "Card": "Blue",
-        "Weapon": null
+        "Weapon": null,
+        "CarriedBy": null
       },
       {
         "Id": "wing.decoder",
@@ -6921,7 +7031,8 @@
         "Position": [-6.5, 0, 6.2],
         "Kind": "Decoder",
         "Card": "None",
-        "Weapon": null
+        "Weapon": null,
+        "CarriedBy": null
       },
       {
         "Id": "wing.key.closet",
@@ -6929,7 +7040,8 @@
         "Position": [-9.7, 0, 6.3],
         "Kind": "Key",
         "Card": "None",
-        "Weapon": null
+        "Weapon": null,
+        "CarriedBy": null
       },
       {
         "Id": "wing.card.amber",
@@ -6937,7 +7049,8 @@
         "Position": [-8, 0, 10.9],
         "Kind": "Card",
         "Card": "Amber",
-        "Weapon": null
+        "Weapon": null,
+        "CarriedBy": null
       },
       {
         "Id": "wing.card.red",
@@ -6945,7 +7058,8 @@
         "Position": [-12.2, 0, 11.2],
         "Kind": "Card",
         "Card": "Red",
-        "Weapon": null
+        "Weapon": null,
+        "CarriedBy": null
       },
       {
         "Id": "wing.kit.bug",
@@ -6953,7 +7067,8 @@
         "Position": [-4.2, 0, 3.4],
         "Kind": "Bug",
         "Card": "None",
-        "Weapon": null
+        "Weapon": null,
+        "CarriedBy": null
       },
       {
         "Id": "wing.kit.tracker",
@@ -6961,7 +7076,8 @@
         "Position": [-1.8, 0, 3.4],
         "Kind": "Tracker",
         "Card": "None",
-        "Weapon": null
+        "Weapon": null,
+        "CarriedBy": null
       },
       {
         "Id": "wing.kit.copier",
@@ -6969,7 +7085,8 @@
         "Position": [-4.2, 0, 2.6],
         "Kind": "Copier",
         "Card": "None",
-        "Weapon": null
+        "Weapon": null,
+        "CarriedBy": null
       },
       {
         "Id": "wing.kit.charge",
@@ -6977,7 +7094,8 @@
         "Position": [-1.8, 0, 2.6],
         "Kind": "Charge",
         "Card": "None",
-        "Weapon": null
+        "Weapon": null,
+        "CarriedBy": null
       },
       {
         "Id": "wing.code.safe",
@@ -6985,7 +7103,8 @@
         "Position": [0.6, 0, 9],
         "Kind": "Code",
         "Card": "None",
-        "Weapon": null
+        "Weapon": null,
+        "CarriedBy": null
       }
     ],
     "Lasers": [

@@ -185,6 +185,17 @@ public sealed record GuardTuning
     /// <summary>Seconds he kneels over a body before running for the alarm.</summary>
     public float CheckBodySeconds { get; init; } = 2f;
 
+    /// <summary>
+    /// Whether a guard who has found a body runs for the alarm. False since Gavin's note of 23 Dec 2026:
+    /// "finding a body shouldn't trigger an alarm, it should force guards to patrol about more, but only
+    /// alarm if they see you". A body now starts a long search and puts everyone in earshot on alert; the
+    /// alarm is for a guard who has seen you. True gives the old rule.
+    /// </summary>
+    public bool BodyRaisesAlarm { get; init; }
+
+    /// <summary>How many places a guard checks in the search a body starts: twice an ordinary search.</summary>
+    public int BodySearchPlaces { get; init; } = 6;
+
     /// <summary>Seconds out of sight before he gives up following and goes to where he last saw you.</summary>
     public float LoseSeconds { get; init; } = 4f;
 

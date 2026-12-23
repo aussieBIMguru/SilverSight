@@ -294,14 +294,50 @@ public sealed class GuardMindTests
     }
 
     [Fact]
-    public void FindingABody_HeShouts_ChecksIt_ThenRunsForTheAlarm_AndEveryoneIsOnAlert()
+    public void FindingABody_HeShouts_ChecksIt_ThenSearchesLong_AndNobodyRingsTheAlarm()
     {
+        // Gavin, 23 Dec 2026: "finding a body shouldn't trigger an alarm, it should force guards to patrol
+        // about more, but only alarm if they see you".
         Level level = OneGuard(b =>
         {
             b.Guard("victim", "hall", new Vector3(13f, 0f, 6f), 0f, Soldier());
             b.Guard("far", "hall", new Vector3(36f, 0f, 2f), -90f, Soldier());
         });
         GameSim sim = Start(level, new Vector3(39f, 0f, 9f));
+        GuardState guard = sim.Guards.All[0];
+        StepGuards(sim, Gone, 0.5f);
+        Assert.True(sim.Guards.OnStruck(1, new Vector3(13f, 0f, 7f), sim.Seconds, sim.Events));
+        Clear(sim);
+
+        Assert.InRange(StepGuardsUntil(sim, Gone, () => guard.Mind == GuardMind.CheckBody, 3f), 0f, 1f);
+        Assert.True(Said(sim, GuardLines.Body, shout: true));
+
+        // He kneels, then looks for whoever did it; he never goes near the button.
+        bool ranForIt = false;
+        float searching = -1f;
+        for (int i = 0; i < 60 * 40; i++)
+        {
+            StepGuards(sim, Gone, Step);
+            ranForIt |= guard.Mind == GuardMind.RunForAlarm;
+            searching = searching < 0f && guard.Mind == GuardMind.Search ? i * Step : searching;
+        }
+
+        Assert.False(ranForIt);
+        Assert.InRange(searching, sim.Guards.Tuning.CheckBodySeconds, sim.Guards.Tuning.CheckBodySeconds + 6f);
+        Assert.False(sim.Guards.AlarmOn);
+        Assert.DoesNotContain(sim.Events, e => e.Kind == SimEventKind.AlarmRaised);
+        Assert.True(guard.Alert);
+    }
+
+    [Fact]
+    public void ByTheOldRule_FindingABody_HeRunsForTheAlarm_AndEveryoneIsOnAlert()
+    {
+        Level level = OneGuard(b =>
+        {
+            b.Guard("victim", "hall", new Vector3(13f, 0f, 6f), 0f, Soldier());
+            b.Guard("far", "hall", new Vector3(36f, 0f, 2f), -90f, Soldier());
+        });
+        GameSim sim = Start(level, new Vector3(39f, 0f, 9f), tuning: Quiet with { BodyRaisesAlarm = true });
         GuardState guard = sim.Guards.All[0];
         StepGuards(sim, Gone, 0.5f);
 
@@ -331,7 +367,7 @@ public sealed class GuardMindTests
     public void DropHimBeforeHeReachesTheButton_AndTheAlarmDoesNotGoOff()
     {
         Level level = OneGuard(b => b.Guard("victim", "hall", new Vector3(13f, 0f, 6f), 0f, Soldier()));
-        GameSim sim = Start(level, new Vector3(39f, 0f, 9f));
+        GameSim sim = Start(level, new Vector3(39f, 0f, 9f), tuning: Quiet with { BodyRaisesAlarm = true });
         GuardState guard = sim.Guards.All[0];
         sim.Guards.OnStruck(1, new Vector3(13f, 0f, 7f), sim.Seconds, sim.Events);
         Assert.True(StepGuardsUntil(sim, Gone, () => guard.Mind == GuardMind.RunForAlarm, 15f) > 0f);

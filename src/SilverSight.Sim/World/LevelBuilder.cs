@@ -259,6 +259,18 @@ public sealed class LevelBuilder
     public void Prop(string id, string room, Vector3 min, Vector3 max, string texture, float textureMetres = 1f) =>
         _props.Add(new PropDef(id, room, min, max, texture, textureMetres));
 
+    /// <summary>Adds a box prop turned about its own middle: a cabin's stove, a lorry parked askew.</summary>
+    public void Prop(string id, string room, Vector3 min, Vector3 max, string texture, float textureMetres, float yawDegrees) =>
+        _props.Add(new PropDef(id, room, min, max, texture, textureMetres, YawDegrees: yawDegrees));
+
+    /// <summary>Adds a wooden crate: cover that bursts after a few bullets, or at once in a blast.</summary>
+    public void Crate(string id, string room, Vector3 min, Vector3 max, float yawDegrees = 0f, int shots = 3) =>
+        _props.Add(new PropDef(id, room, min, max, "crate_wood", MathF.Max(0.5f, max.X - min.X), Breaks: shots, YawDegrees: yawDegrees));
+
+    /// <summary>Adds turned scenery: the roof of a cabin set at an angle.</summary>
+    public void Scenery(string id, string room, Vector3 min, Vector3 max, string texture, float textureMetres, float yawDegrees) =>
+        _props.Add(new PropDef(id, room, min, max, texture, textureMetres, Scenery: true, YawDegrees: yawDegrees));
+
     /// <summary>Adds something to look at that can't be got to, which may lie outside its room: a boat on the water, a rig's leg.</summary>
     public void Scenery(string id, string room, Vector3 min, Vector3 max, string texture, float textureMetres = 1f) =>
         _props.Add(new PropDef(id, room, min, max, texture, textureMetres, Scenery: true));
@@ -297,6 +309,19 @@ public sealed class LevelBuilder
     /// <summary>Adds something to pick up.</summary>
     public void Item(string id, string room, Vector3 position, ItemKind kind, CardLevel card = CardLevel.None) =>
         _items.Add(new ItemDef(id, room, position, kind, card));
+
+    /// <summary>Gives a guard something that falls where he does: a uniform, a key.</summary>
+    public void Carried(string id, string guard, ItemKind kind)
+    {
+        FigureDef? who = _figures.Find(figure => figure.Id == guard);
+        if (who is null)
+        {
+            _problems.Add($"Item '{id}' is carried by '{guard}', who isn't in the level yet.");
+            return;
+        }
+
+        _items.Add(new ItemDef(id, who.Room, who.Position, kind, CarriedBy: guard));
+    }
 
     /// <summary>Leaves a weapon to be picked up: a dead drop.</summary>
     public void Weapon(string id, string room, Vector3 position, string weapon) =>

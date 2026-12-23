@@ -76,6 +76,7 @@ public sealed partial class Devices
         _guards = guards;
         _itemTaken = new bool[level.Def.Items.Count];
         _cardDropped = new bool[guards.All.Count];
+        SetUpCarriedItems();
         _spotDead = new bool[level.MovingLights.Count];
         _laserOff = new bool[level.Def.Lasers.Count];
         _laserDead = new bool[level.Def.Lasers.Count];

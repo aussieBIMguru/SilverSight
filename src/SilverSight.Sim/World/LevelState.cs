@@ -22,6 +22,7 @@ public sealed class LevelState
         }
 
         PropGone = new bool[level.Props.Count];
+        PropHits = new int[level.Props.Count];
         MovingLightOff = new bool[level.MovingLights.Count];
     }
 
@@ -30,6 +31,9 @@ public sealed class LevelState
 
     /// <summary>Whether each prop has been destroyed: a broken pane of glass is gone for rays, bodies and the eye.</summary>
     public bool[] PropGone { get; }
+
+    /// <summary>How many bullets each prop has taken: a crate bursts at the number its definition gives.</summary>
+    public int[] PropHits { get; }
 
     /// <summary>Whether each moving light is dark: its lamp shot out, or its power cut.</summary>
     public bool[] MovingLightOff { get; }

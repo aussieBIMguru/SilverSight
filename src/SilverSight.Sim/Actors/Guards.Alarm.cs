@@ -160,8 +160,34 @@ public sealed partial class Guards
         RaiseOthers(index);
         if (!GoTo(index, _figures.States[guard.FoundBody].Position, Tuning.RunSpeed))
         {
-            StartRunForAlarm(index);
+            AfterTheBody(index);
         }
+    }
+
+    /// <summary>
+    /// What a guard does once he has looked at a body: a long search for whoever did it, or, by the old
+    /// rule, a run for the alarm.
+    /// </summary>
+    private void AfterTheBody(int index)
+    {
+        if (Tuning.BodyRaisesAlarm)
+        {
+            StartRunForAlarm(index);
+            return;
+        }
+
+        GuardState guard = _guards[index];
+        guard.FoundBody = -1;
+        guard.Alert = true;
+        guard.Searches = true;
+        if (guard.InterestRoom < 0)
+        {
+            FigureState body = _figures.States[guard.Figure];
+            guard.Interest = body.Position;
+            guard.InterestRoom = body.Room;
+        }
+
+        StartSearch(index, Tuning.BodySearchPlaces);
     }
 
     private void ThinkCheckBody(int index, float stepSeconds)
@@ -189,7 +215,7 @@ public sealed partial class Guards
             guard.Interest = lying;
             guard.InterestRoom = _figures.States[guard.FoundBody].Room;
             guard.FoundBody = -1;
-            StartRunForAlarm(index);
+            AfterTheBody(index);
         }
     }
 

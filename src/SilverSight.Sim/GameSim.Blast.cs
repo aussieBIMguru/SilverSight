@@ -17,6 +17,15 @@ public sealed partial class GameSim
     /// <inheritdoc cref="DrumRadius"/>
     public const float DrumDamage = 170f;
 
+    /// <summary>A crate bursting: how far it reaches, the most it hurts, and how far it is heard. Small: it is splinters, not fuel. First guesses.</summary>
+    public const float CrateRadius = 1.6f;
+
+    /// <inheritdoc cref="CrateRadius"/>
+    public const float CrateDamage = 18f;
+
+    /// <inheritdoc cref="CrateRadius"/>
+    public const float CrateNoiseMetres = 22f;
+
     /// <summary>Seconds between a blast reaching a fuel drum and the drum going up: a chain is heard as a chain.</summary>
     public const float ChainSeconds = 0.18f;
 
@@ -130,13 +139,17 @@ public sealed partial class GameSim
         {
             PropDef prop = Level.Props[i].Def;
             Vector3 middle = (prop.Min + prop.Max) / 2f;
-            if (State.PropGone[i] || !(prop.Glass || prop.Explosive) || !ReachesThing(blast, middle))
+            if (State.PropGone[i] || !(prop.Glass || prop.Explosive || prop.Breaks > 0) || !ReachesThing(blast, middle))
             {
                 continue;
             }
 
             State.PropGone[i] = true;
-            if (prop.Glass)
+            if (prop.Breaks > 0)
+            {
+                // A crate caught in a blast is matchwood: it adds nothing of its own.
+            }
+            else if (prop.Glass)
             {
                 Events.Add(new SimEvent(SimEventKind.GlassBroken, i, middle));
             }

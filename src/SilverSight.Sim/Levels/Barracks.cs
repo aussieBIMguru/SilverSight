@@ -85,8 +85,8 @@ public static partial class Barracks
         BuildHeadquarters(site);
         yard.Build();
         site.CutDoors();
-        BuildOutdoors(site);
         BuildPeople(site);
+        BuildOutdoors(site);
         BuildMission(site);
 
         problems = [.. b.Problems, .. trouble];
@@ -291,7 +291,7 @@ public static partial class Barracks
         b.Prop("hq.strong.shelf.1", strong, new Vector3(96.3f, 0f, 70.9f), new Vector3(101f, 1.8f, 71.7f), "crate_metal", 1.2f);
         b.Prop("hq.strong.shelf.2", strong, new Vector3(96.3f, 0f, 66.7f), new Vector3(96.9f, 1.8f, 70.5f), "crate_metal", 1.2f);
         b.Device(new DeviceDef { Id = "hq.wire", Room = strong, Position = new Vector3(103.97f, 1.4f, 70f), Kind = DeviceKind.BreakerBox });
-        b.Prop("hq.back.crates", back, new Vector3(117.6f, 0f, 66.4f), new Vector3(119.6f, 1.2f, 68.4f), "crate_wood", 1.2f);
+        b.Crate("hq.back.crates", back, new Vector3(117.8f, 0f, 66.6f), new Vector3(119.2f, 1.2f, 68f), yawDegrees: 15f);
 
         // The office: his desk, a wall of books, and the safe behind them, not down in the strong room.
         b.Prop("hq.office.desk", office, new Vector3(98f, UpperY, 68.4f), new Vector3(101.6f, UpperY + 0.85f, 69.6f), "crate_wood", 1.6f);
@@ -368,18 +368,23 @@ public static partial class Barracks
             }
 
             b.Prop($"fir.{i + 1}.trunk", room, new Vector3(x - 0.25f, 0f, z - 0.25f), new Vector3(x + 0.25f, 2.2f, z + 0.25f), "timber_wall", 1f);
-            b.Scenery($"fir.{i + 1}.boughs", room, new Vector3(x - 1.5f, 1.4f, z - 1.5f), new Vector3(x + 1.5f, 3.6f, z + 1.5f), "treeline", 3f);
-            b.Scenery($"fir.{i + 1}.top", room, new Vector3(x - 0.8f, 3.6f, z - 0.8f), new Vector3(x + 0.8f, 5.6f, z + 0.8f), "treeline", 2f);
+            // Three tiers of boughs, each smaller and turned against the one below, in a leaf pattern
+            // with holes in it: a fir by its outline, not a box with a picture of trees on it.
+            for (int tier = 0; tier < 3; tier++)
+            {
+                float half = 1.7f - tier * 0.5f, low = 1.3f + tier * 1.3f;
+                b.Scenery($"fir.{i + 1}.boughs.{tier + 1}", room, new Vector3(x - half, low, z - half), new Vector3(x + half, low + 1.5f, z + half), "foliage", 1.5f, yawDegrees: 12f + tier * 33f + i * 7f);
+            }
         }
 
         // Cover inside the wire, off the paths: crates by the motor pool and behind the mess.
         (string Id, float X, float Z, float Size)[] crates = [("wire", 41f, 88.5f, 1.1f), ("motor", 54.5f, 73f, 1f), ("mess", 99f, 26f, 1.2f), ("huts", 50f, 46.5f, 1f), ("hq", 92f, 70f, 1.1f)];
         foreach ((string id, float x, float z, float size) in crates)
         {
-            string room = s.Yard.Holding(x, z, x + size, z + size);
+            string room = s.Yard.Holding(x - 0.3f, z - 0.3f, x + size + 0.3f, z + size + 0.3f);
             if (room.Length > 0)
             {
-                b.Prop($"yard.crate.{id}", room, new Vector3(x, 0f, z), new Vector3(x + size, size, z + size), "crate_wood", size);
+                b.Crate($"yard.crate.{id}", room, new Vector3(x, 0f, z), new Vector3(x + size, size, z + size), yawDegrees: 20f + 17f * id.Length);
             }
         }
 
@@ -392,7 +397,7 @@ public static partial class Barracks
         b.Weapon("drop.wire", s.Yard.At(38f, 97f), new Vector3(38f, 0f, 97f), "halden_s");
         b.Weapon("drop.motor.rifle", "motor", new Vector3(44.6f, 0f, 78.2f), "kolt_varga_74");
         b.Weapon("drop.motor.grenades", "motor", new Vector3(45.4f, 0f, 78.2f), "grenade");
-        b.Item("barracks.uniform", "wash", new Vector3(66.4f, 0f, 81f), ItemKind.Uniform);
+        b.Carried("barracks.uniform", "soldier.wash", ItemKind.Uniform);
         b.Item("barracks.side_key", "wash", new Vector3(66.6f, 0f, 83.6f), ItemKind.Key);
 
         b.Pad(StartPad, anywhere, new Vector3(18f, 0f, 112f), -40f);

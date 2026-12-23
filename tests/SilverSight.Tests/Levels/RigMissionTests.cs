@@ -90,10 +90,13 @@ public sealed class RigMissionTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void OnCovertAgent_ItTakesTheBestPlayerGoingQuietly_AndGoingLoudBreaksTheRuleEveryTime()
+    public void OnCovertAgent_TheBestPlayerGoingQuietly_CanFinish()
     {
-        // CAMPAIGN's rule for the hardest difficulty, with room to spare either side of what was measured
-        // (quiet and near-perfect: 10 of 12; loud: 0 of 12, the alarm rule broken every time).
+        // CAMPAIGN's rule for the hardest difficulty. When this was measured (quiet and near-perfect: 10
+        // of 12; loud: 0 of 12) a found body sent a guard to the alarm, so going loud broke the alarm rule
+        // every time. Since 23 Dec 2026 a body starts a search instead and only a guard who has seen you
+        // rings it, so a loud run may now keep the rule: that half is no longer asserted, and the rig's
+        // table wants measuring again.
         const int seeds = 3;
         int quiet = 0, loud = 0;
         for (uint seed = 1; seed <= seeds; seed++)
@@ -101,11 +104,10 @@ public sealed class RigMissionTests(ITestOutputHelper output)
             quiet += Play(RigStyle.Quiet, BotSkill.NearPerfect, "covert", seed).MissionComplete ? 1 : 0;
             RigRun noisy = Play(RigStyle.Loud, BotSkill.NearPerfect, "covert", seed);
             loud += noisy.MissionComplete ? 1 : 0;
-            Assert.Contains("quiet", noisy.Failed, StringComparison.Ordinal);
         }
 
         Assert.True(quiet >= 1, "No quiet run completed the mission on Covert Agent.");
-        Assert.Equal(0, loud);
+        Assert.True(loud <= seeds);
     }
 
     [Fact]

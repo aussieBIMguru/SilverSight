@@ -372,11 +372,11 @@ public sealed partial class Level
             }
 
             Room owner = _rooms[room];
+            Vector2[] corners = new Vector2[4];
+            PropShape.Corners(def, corners);
             bool inside =
-                owner.ContainsPlan(new Vector2(def.Min.X, def.Min.Z), OnEdgeTolerance) &&
-                owner.ContainsPlan(new Vector2(def.Max.X, def.Min.Z), OnEdgeTolerance) &&
-                owner.ContainsPlan(new Vector2(def.Max.X, def.Max.Z), OnEdgeTolerance) &&
-                owner.ContainsPlan(new Vector2(def.Min.X, def.Max.Z), OnEdgeTolerance);
+                owner.ContainsPlan(corners[0], OnEdgeTolerance) && owner.ContainsPlan(corners[1], OnEdgeTolerance) &&
+                owner.ContainsPlan(corners[2], OnEdgeTolerance) && owner.ContainsPlan(corners[3], OnEdgeTolerance);
             if (!inside && !def.Scenery)
             {
                 _problems.Add($"Prop '{def.Id}' sticks out of room '{def.Room}'. Rays and bodies in the next room will miss it.");

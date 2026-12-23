@@ -127,7 +127,12 @@ public sealed record LaserDef
 /// <param name="Kind">What it is.</param>
 /// <param name="Card">For a keycard, its level.</param>
 /// <param name="Weapon">For a weapon, its id, such as <c>kolt_varga_74</c>.</param>
-public sealed record ItemDef(string Id, string Room, Vector3 Position, ItemKind Kind, CardLevel Card = CardLevel.None, string? Weapon = null);
+/// <param name="CarriedBy">
+/// The id of a guard who has it on him: it is nowhere until he goes down, and then lies beside him. Null
+/// for a thing that lies where the level put it.
+/// </param>
+public sealed record ItemDef(
+    string Id, string Room, Vector3 Position, ItemKind Kind, CardLevel Card = CardLevel.None, string? Weapon = null, string? CarriedBy = null);
 
 /// <summary>The kinds of device: things you use, break, jam or switch (ENGINE §8).</summary>
 public enum DeviceKind
