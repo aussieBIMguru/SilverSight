@@ -42,7 +42,9 @@ public static partial class PlatformRig
     private const float LowerTop = -1.4f;
     private const int North = LevelBuilder.North, East = LevelBuilder.East, South = LevelBuilder.South, West = LevelBuilder.West;
 
-    private static readonly RoomLook Interior = new("concrete_wall", "floor_tiles", "ceiling_panels");
+    // A steel platform has steel rooms: the accommodation's walls were concrete, which no rig's are
+    // (first hostile review, 24 Dec 2026).
+    private static readonly RoomLook Interior = new("metal_panel", "floor_tiles", "ceiling_panels");
     private static readonly RoomLook Steel = new("metal_panel", "floor_tiles", "ceiling_panels");
     private static readonly RoomLook Plant = new("hull_plate", "deck_plate", "ceiling_panels");
     private static readonly RoomLook Under = new("hull_rust", "deck_plate", "hull_plate");
@@ -71,6 +73,7 @@ public static partial class PlatformRig
         BuildHub(b);
         BuildWest(b);
         BuildDeck(b);
+        BuildDressing(b);
         BuildPeople(b);
         problems = b.Problems;
 
@@ -113,7 +116,7 @@ public static partial class PlatformRig
         // The pontoon: open to the sky on three sides, the face of the leg on the fourth.
         string boat = b.Box(BoatRoom, -6f, 20f, 0f, 23.4f, PontoonY, LowerY, Outdoors with { Wall = "hull_rust", Floor = "deck_plate" }, r => Open(r, true, East, South, West));
         b.Ladder("boat.ladder", boat, new Vector2(-3.4f, 20f), new Vector2(-2.6f, 20f), PontoonY, LowerY, "ladder");
-        b.Lamp("boat.lamp", boat, new Vector3(-1f, PontoonY + 2.6f, 20.4f), RedLamp, 6f);
+        b.Lamp("boat.lamp", boat, new Vector3(-1f, PontoonY + 2.6f, 20.06f), RedLamp, 6f);
         b.Prop("boat.bollard", boat, new Vector3(-5.7f, PontoonY, 22.7f), new Vector3(-5.3f, PontoonY + 0.5f, 23.1f), "hull_rust", 0.5f);
         b.Prop("boat.crate", boat, new Vector3(-0.9f, PontoonY, 20.3f), new Vector3(-0.2f, PontoonY + 0.6f, 21f), "crate_metal", 0.7f);
 
@@ -122,7 +125,7 @@ public static partial class PlatformRig
         b.Scenery("boat.hull", boat, new Vector3(-5.2f, water, 23.8f), new Vector3(-1.2f, deck, 25.6f), "hull_plate", 1.5f);
         b.Scenery("boat.bow", boat, new Vector3(-1.2f, water + 0.15f, 24.1f), new Vector3(-0.2f, deck - 0.1f, 25.3f), "hull_plate", 1.2f);
         b.Scenery("boat.screen", boat, new Vector3(-2.6f, deck, 24f), new Vector3(-2.5f, deck + 0.45f, 25.4f), "glass", 1f);
-        b.Scenery("boat.seat", boat, new Vector3(-3.9f, deck, 24.2f), new Vector3(-3.3f, deck + 0.35f, 25.2f), "crate_metal", 0.8f);
+        b.Scenery("boat.seat", boat, new Vector3(-3.9f, deck, 24.2f), new Vector3(-3.3f, deck + 0.35f, 25.2f), "cloth_grey", 0.8f);
         b.Scenery("boat.engine", boat, new Vector3(-5.6f, water + 0.3f, 24.3f), new Vector3(-5.2f, deck + 0.3f, 25.1f), "console", 0.8f);
 
         // The gantries: steel walks hung under the rig, railed. They are open rooms, so the sea and the night show
@@ -131,7 +134,7 @@ public static partial class PlatformRig
         // openings each take a whole edge: a corner, the ladder's head, a run, the spur's junction, a run,
         // a corner; and each platform in two.
         string Walk(string id, float x0, float z0, float x1, float z1, params int[] rails) =>
-            b.Box(id, x0, z0, x1, z1, LowerY, LowerTop, Under, r => Open(r, true, rails));
+            b.Box(id, x0, z0, x1, z1, LowerY, LowerTop, Under with { Floor = "grating" }, r => Open(r, true, rails));
 
         string cornerWest = Walk("gantry.corner.w", -6f, 18f, -4f, 20f, West);
         string head = Walk("gantry.head", -4f, 18f, 0f, 20f, North);
@@ -161,11 +164,13 @@ public static partial class PlatformRig
         b.Link(platEastNear, platEast);
         b.Link(spur, junction);
 
-        b.Lamp("gantry.lamp.ladder", head, new Vector3(-3f, LowerTop - 0.2f, 19f), CoolLamp, 6f);
-        b.Lamp("gantry.lamp.spur", spur, new Vector3(10.5f, LowerTop - 0.2f, 16.6f), WarmLamp, 6.5f);
-        b.Lamp("gantry.lamp.east", runEast, new Vector3(19f, LowerTop - 0.2f, 19f), CoolLamp, 6f);
-        b.Lamp("gantry.lamp.plat.w", platWest, new Vector3(-8f, LowerTop - 0.2f, 5.5f), RedLamp, 6f);
-        b.Lamp("gantry.lamp.plat.e", platEast, new Vector3(24f, LowerTop - 0.2f, 5.5f), RedLamp, 6f);
+        // Fixed to the rig's underside, not hung in the air under it.
+        const float lampY = LowerTop + 0.12f;
+        b.Lamp("gantry.lamp.ladder", head, new Vector3(-3f, lampY, 19f), CoolLamp, 6f);
+        b.Lamp("gantry.lamp.spur", spur, new Vector3(10.5f, lampY, 16.6f), WarmLamp, 6.5f);
+        b.Lamp("gantry.lamp.east", runEast, new Vector3(19f, lampY, 19f), CoolLamp, 6f);
+        b.Lamp("gantry.lamp.plat.w", platWest, new Vector3(-8f, lampY, 5.5f), RedLamp, 6f);
+        b.Lamp("gantry.lamp.plat.e", platEast, new Vector3(24f, lampY, 5.5f), RedLamp, 6f);
         b.Prop("gantry.crate.w1", platWest, new Vector3(-9.6f, LowerY, 3.4f), new Vector3(-8.5f, LowerY + 1f, 4.5f), "crate_wood");
         b.Prop("gantry.crate.w2", platWest, new Vector3(-8.3f, LowerY, 3.4f), new Vector3(-7.5f, LowerY + 0.7f, 4.2f), "crate_metal", 0.8f);
         b.Prop("gantry.crate.e1", platEast, new Vector3(24.5f, LowerY, 3.4f), new Vector3(25.6f, LowerY + 1f, 4.5f), "crate_wood");
@@ -226,7 +231,7 @@ public static partial class PlatformRig
         b.Lamp("under.lobby.2", lobby, new Vector3(14f, LowerTop - 0.15f, 13.6f), WarmLamp, 6.5f);
         b.Lamp("under.store.1", store, new Vector3(6.3f, LowerTop - 0.15f, 8.6f), CoolLamp, 5.5f);
         b.Lamp("under.plant.1", plant, new Vector3(14.6f, LowerTop - 0.15f, 8.6f), RedLamp, 6f);
-        b.Lamp("stair.foot.1", foot, new Vector3(10.5f, LowerTop - 0.15f, 10.3f), CoolLamp, 5f);
+        b.Lamp("stair.foot.1", foot, new Vector3(10.5f, LowerY + 2.5f, 11.22f), CoolLamp, 5f);
 
         b.Prop("under.lobby.crate.1", lobby, new Vector3(4.3f, LowerY, 14.2f), new Vector3(5.4f, LowerY + 1f, 15.3f), "crate_wood");
         b.Prop("under.lobby.crate.2", lobby, new Vector3(15.7f, LowerY, 14.4f), new Vector3(16.7f, LowerY + 0.8f, 15.3f), "crate_metal", 0.9f);
@@ -234,13 +239,18 @@ public static partial class PlatformRig
         b.Prop("under.store.crate", store, new Vector3(4.3f, LowerY, 8.2f), new Vector3(5.3f, LowerY + 1f, 9.2f), "crate_metal");
 
         // The generator: everything electric upstairs hangs off it. A charge on it is the loud way to deal with the lot.
-        b.Prop("under.generator.body", plant, new Vector3(15.5f, LowerY, 6.4f), new Vector3(16.7f, LowerY + 1.3f, 7.6f), "console");
+        // A steel set the size of a small car, with its panel on the face you come to and a riser up through
+        // the roof. It is not marked as needed whole: destroying it is one of the mission's objectives, and
+        // doing so used to be answered with "THAT WAS NEEDED".
+        b.Prop("under.generator.body", plant, new Vector3(15.2f, LowerY, 6.2f), new Vector3(16.8f, LowerY + 1.6f, 8.2f), "metal_panel", 1.6f);
+        b.Scenery("under.generator.panel", plant, new Vector3(15.14f, LowerY + 0.5f, 6.5f), new Vector3(15.2f, LowerY + 1.35f, 7.9f), "console");
+        b.Scenery("under.generator.riser", plant, new Vector3(16.5f, LowerY + 1.6f, 6.22f), new Vector3(16.78f, LowerTop, 6.5f), "pipes", 0.8f);
         b.Device(new DeviceDef
         {
-            Id = "under.generator", Room = plant, Position = new Vector3(16.1f, LowerY + 1.4f, 7f), Kind = DeviceKind.Generator, Needed = true,
+            Id = "under.generator", Room = plant, Position = new Vector3(16f, LowerY + 1.7f, 7.2f), Kind = DeviceKind.Generator,
             Links = ["ante.camera", "west.terminal", .. Lasers],
         });
-        b.Device(new DeviceDef { Id = "under.spot.charge", Room = plant, Position = new Vector3(15.46f, LowerY + 0.8f, 7f), Kind = DeviceKind.PlantSpot, Plant = ItemKind.Charge, FuseSeconds = 6f });
+        b.Device(new DeviceDef { Id = "under.spot.charge", Room = plant, Position = new Vector3(15.1f, LowerY + 0.8f, 7.2f), Kind = DeviceKind.PlantSpot, Plant = ItemKind.Charge, FuseSeconds = 6f });
         b.Drum("under.drum.1", plant, new Vector3(13f, LowerY, 6.6f));
         b.Drum("under.drum.2", plant, new Vector3(13.9f, LowerY, 6.6f));
 
@@ -278,18 +288,18 @@ public static partial class PlatformRig
         Beacon(b, "alarm.beacon.hub", hub, new Vector3(11f, 2.4f, 0f), 10f);
 
         b.Prop("hub.sign.exit", hub, new Vector3(21.3f, 1.7f, -1.5f), new Vector3(21.8f, 2.2f, -1.47f), "sign_exit", 0.5f);
-        b.Prop("hub.held.table", held, new Vector3(0.4f, 0f, -8.4f), new Vector3(2f, 0.75f, -7.4f), "crate_wood", 1.6f);
+        b.Prop("hub.held.table", held, new Vector3(0.4f, 0f, -8.4f), new Vector3(2f, 0.75f, -7.4f), "joinery", 1.6f);
         b.Prop("hub.held.crate", held, new Vector3(5.6f, 0f, -8.4f), new Vector3(6.6f, 1f, -7.4f), "crate_metal");
 
-        // The guards' room: bunks along the north wall, a table, lockers; the armour is on the far locker.
+        // The guards' room: bunks along the north wall, a table, lockers; the armour lies at the far end from the lockers.
         for (int bunk = 0; bunk < 4; bunk++)
         {
             float x = 8f + bunk * 3.2f;
-            b.Prop($"hub.guards.bunk.{bunk + 1}", guards, new Vector3(x, 0f, -8.6f), new Vector3(x + 2f, 0.5f, -7.7f), "crate_wood", 2f);
+            Bed(b, $"hub.guards.bunk.{bunk + 1}", guards, x, -8.6f, x + 2f, -7.7f);
         }
 
-        b.Prop("hub.guards.table", guards, new Vector3(12.5f, 0f, -5.2f), new Vector3(14.6f, 0.75f, -4.1f), "crate_wood", 1.6f);
-        b.Prop("hub.guards.lockers", guards, new Vector3(7.5f, 0f, -4.6f), new Vector3(8.1f, 1.9f, -2.2f), "crate_metal", 1.2f);
+        b.Prop("hub.guards.table", guards, new Vector3(12.5f, 0f, -5.2f), new Vector3(14.6f, 0.75f, -4.1f), "joinery", 1.6f);
+        b.Prop("hub.guards.lockers", guards, new Vector3(7.5f, 0f, -4.6f), new Vector3(8.1f, 1.9f, -2.2f), "door_metal", 0.6f);
         b.Item("hub.armour", guards, new Vector3(20.6f, 0f, -3f), ItemKind.Armour);
     }
 
@@ -339,13 +349,13 @@ public static partial class PlatformRig
         float[] bunks = [-6.6f, -4.2f, 1.6f, 3.9f];
         for (int bunk = 0; bunk < bunks.Length; bunk++)
         {
-            b.Prop($"barracks.bunk.e{bunk + 1}", barracks, new Vector3(-1.3f, 0f, bunks[bunk]), new Vector3(-0.4f, 0.5f, bunks[bunk] + 2f), "crate_wood", 2f);
+            Bed(b, $"barracks.bunk.e{bunk + 1}", barracks, -1.3f, bunks[bunk], -0.4f, bunks[bunk] + 2f);
         }
 
-        b.Prop("barracks.table", barracks, new Vector3(-6.2f, 0f, -0.6f), new Vector3(-4.2f, 0.75f, 0.6f), "crate_wood", 1.6f);
-        b.Prop("barracks.lockers", barracks, new Vector3(-9.8f, 0f, -0.2f), new Vector3(-9.2f, 1.9f, 2f), "crate_metal", 1.2f);
+        b.Prop("barracks.table", barracks, new Vector3(-6.2f, 0f, -0.6f), new Vector3(-4.2f, 0.75f, 0.6f), "joinery", 1.6f);
+        b.Prop("barracks.lockers", barracks, new Vector3(-9.8f, 0f, -0.2f), new Vector3(-9.2f, 1.9f, 2f), "door_metal", 0.6f);
 
-        // The anteroom: a camera over the door you came in by, watching the way on.
+        // The anteroom: a camera in the corner by the door you came in by, watching the way on.
         b.Device(new DeviceDef
         {
             Id = "ante.camera", Room = ante, Position = new Vector3(-10.5f, 2.55f, -8.5f), Kind = DeviceKind.Camera,
@@ -358,7 +368,7 @@ public static partial class PlatformRig
         b.Prop("west.lab.bench.2", lab, new Vector3(-17f, 0f, 0f), new Vector3(-14.5f, 0.9f, 0.7f), "console");
         b.Prop("west.held.crate", held, new Vector3(-17f, 0f, 4.8f), new Vector3(-16f, 1f, 5.8f), "crate_wood");
 
-        // The terminal room: the shipping files, the laser grid's switch, the vault door, and the safe's combination on the desk.
+        // The terminal room: the shipping files, the laser grid's switch, the vault door, and the safe's combination on the floor by the door.
         b.Prop("west.terminal.desk", terminal, new Vector3(-22.6f, 0f, -8.6f), new Vector3(-19.4f, 0.9f, -7.9f), "console");
         b.Device(new DeviceDef
         {

@@ -113,4 +113,42 @@ Twenty guards on duty, every one with a route or someone to watch; six more who 
 
 **Still not played after these fixes:** everything past the blue door, since the bunk stopped him there.
 
+## First hostile review (24 Dec 2026)
+
+Gavin asked for every level to be reviewed "antagonistically", and for each review to ask "does this look convincing for this setting" and "does this look sparse/underdetailed/underpopulated". A fresh session that had not built the level took 75 stills and read the code. Its findings, and what was done. **The layout was not touched:** no room, door, beat, objective, kit or card moved.
+
+| # | Finding | What was done |
+|---|---|---|
+| 1 | The generator was marked as needed whole, yet destroying it is the Secret Agent objective: doing it printed "DESTROYED: THAT WAS NEEDED" | Flag removed. A test destroys it and checks the objective is done and nothing says it was needed |
+| 2 | The decoder in the kit opens any reader, so both cards are optional | **Open question for Gavin, nothing changed.** See below |
+| 3 | A reader shot or blown off the wall sealed its door for good without a word | It still seals (a broken reader is never a key), and now says "READER DESTROYED: THE DOOR IS SEALED". Not done: failing the objectives that lie behind it. The vault can still be opened from the terminal; behind the blue or amber door the files, a hostage and the ledger are out of reach and the mission does not say so beyond that line |
+| 4 | "Climb one leg" had no leg: the pontoon was a raft alone on the sea | A pier behind the ladder's wall, from the sea to under the gantry. Seen from the west platform |
+| 5 | From the helipad the rig was one wall with sky above | An accommodation block over the main level: two storeys of plate, a lit row of windows over the deck, a smaller top storey, a mast and dish. Seen from the pad |
+| 6 | South of the deck you looked onto a bare black plate. And the main level does not sit over the legs | Dressed: a derrick 21 m tall, a crane with its jib over the deck's south rail, two tanks with a walkway, pipe racks, containers, a flare boom off the south-west corner. **The offset is an open question for Gavin, nothing moved.** See below |
+| 7 | Bunks read as pallets, lockers as ammunition crates, tables as crates | Bunks are a steel frame with a mattress and a pillow; lockers are in door steel; tables are joinery |
+| 8 | The generator was a 1.2 m cube in the same texture as the desks | A steel set 1.6 by 2 m and 1.6 m high, its panel on the face you come to, a riser through the roof. The charge spot moved to the new face |
+| 9 | Lamps floated: under the gantries' roof, off the pontoon's wall, in the stair shaft | Gantry lamps are on the underside, the pontoon's is on the leg's face, the stair foot's is over its door |
+| 10 | From the east gantry the deck's rails showed with no deck under them | A slab under the deck and pad, and two struts |
+| 11 | Concrete walls on a steel platform; every room a box with a few props | The accommodation's walls are steel. Every room dressed: see the list below |
+| 12 | Solid gantry floors; a flat black underside; empty walks | Gantry floors are grating (the sea shows through). Girders under the slab every six metres, pipe runs on the outside of the lower rooms, a lifebelt and a warning board by the lower door |
+| 13 | The helipad was a ring of triangles | An H, six green edge lights flush with the plate, a windsock |
+| 14 | The deck was dim and nearly empty | A hose reel, two lifebelts and a muster board on the wall, a painted threshold, painted strips at the rails. The floodlights are unchanged: how bright is his to judge |
+| 15 | The south edge at the ladder's head was unrailed over the drop | Rails drawn either side of the ladder. They are only looked at: the edge behaves as before |
+| 16 | The boat was an unlit block with a crate for a seat | A riding light, and a cloth seat |
+| 17 | Text: a scientist the briefing says is held but nobody rescues; a charge with no job on Agent; "mess room"; "wind force six" over a flat sea | The briefing now says they "have a company scientist working under guard. Leave her unharmed" (which the standing objective already asks); she is not called held, and nobody is asked to bring her out. Quill's note says the charge is for the generator "if the Section asks for it done". Marsh says "the guards' room off the corridor". "Flat calm" |
+| 18 | Tests that claimed more than they proved | Added: the generator objective; a sealed reader on each of the three doors; a route from the ladder's head to all seventeen places; every man with a beat reaching every post on it over four minutes; both alarm waves arriving. Not added: a bot that plays the mission, or walking a hostage to the pad |
+| 19 | Stale comments (armour "on the far locker", the code "on the desk", the camera "over the door") | Corrected to what is there |
+| 20 | The two men "at the table" stood beside it, one just inside the door | Their posts are at the table's two ends, facing across it |
+
+**What each room has now.** Pontoon: rope, a painted strip at the ladder. Lobby: pipes over the doors, an exit board, two drums. Store: a second rack and a stack (the row the alarm's men appear on is kept clear). Generator room: the set, a fuel tank and feed, a warning board. Stair: a painted top tread. Hub: pipes along the south wall, a bench, a warning board, a lifebelt. First hostage's room: a bunk, a chair. Guards' room: beds, a kettle and mugs, two chairs, a second run of lockers, a notice. Barracks: nine bunks where there were four, chairs, kit bags. Anteroom: a warning board, a panel. Laboratory: a third bench, a cabinet, glassware. Second hostage's room: a bunk, a chair. Terminal room: a chair, filing cabinets. Post: a chair, a key board. Vault: two stacks of deposit boxes past the last beam.
+
+**Seen as stills after the changes (39):** the rig from all four corners; the helipad looking back at the block; the deck from the door, its south rail two ways, the pad from above; the pontoon, the leg from below, the pontoon from the west platform; the gantries (head, west, east platform, spur door, ladder head, looking up at the girders); and every room. The outside views are very dark, as the level is: the derrick, crane and boom show as shapes against the sea and sky, not in detail.
+
+**Not seen:** anything moving; the windsock and mast close to; the reader message on screen.
+
+### Open questions for Gavin
+
+1. **The decoder makes both cards optional.** It is in the starting kit and opens any reader in six seconds, so the blue card in the guards' room, the amber card on the scientist's guard, and the vault's "no card anyone here carries" can all be skipped; Marsh's note and the map's b and g doors lose their point. Guards also open any locked door from either side, so on an alarm the barracks men open the blue door and you can walk in. The reviewer's suggestions: take the decoder out of this mission's kit and leave the vault to the terminal; or mark the blue and amber readers as not decodable. Nothing was changed: the kit is his.
+2. **The main level does not sit over the legs.** The rooms run x -32 to 40, z -9 to 9; the four legs stand at x -13.5 to 30.5, z 0 to 27.5. So the main level hangs nine metres north of the legs and the vault is eighteen metres west of the west pair; his note asked that it "fits in the rig above you". The plate south of the deck is now dressed as the working half of the rig (derrick, crane, tanks), which makes the offset read as intended, but the rooms are where they were. Moving them, or adding two more legs under the north side, is his call.
+3. **A sealed door can strand an objective.** See 3 above: should a destroyed reader fail what lies behind it aloud, or leave the door as it was?
 ## Result

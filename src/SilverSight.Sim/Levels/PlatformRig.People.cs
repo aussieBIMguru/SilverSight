@@ -45,12 +45,13 @@ public static partial class PlatformRig
         b.Person(Crew[0], "hub.held", new Vector3(1.2f, 0f, -6.4f), -90f, "crew", FigureRole.Hostage, captor: "guard.held.hub");
 
         // The guards' room: two talk at the table, and the one with the blue card on him walks the room.
-        Post("post.guards.table.a", "hub.guards", 12f, 0f, -3.4f, -90f);
-        Post("post.guards.table.b", "hub.guards", 15.2f, 0f, -3.4f, 90f);
+        // At the table's two ends, facing each other across it.
+        Post("post.guards.table.a", "hub.guards", 11.9f, 0f, -4.65f, -90f);
+        Post("post.guards.table.b", "hub.guards", 15.2f, 0f, -4.65f, 90f);
         Post("post.guards.bunks", "hub.guards", 10f, 0f, -6.8f, 0f);
         Post("post.guards.door", "hub.guards", 19.6f, 0f, -6.6f, 180f);
-        b.Guard("guard.room.a", "hub.guards", new Vector3(12f, 0f, -3.4f), -90f, Soldier("post.guards.table.a") with { ChatsWith = "guard.room.b" });
-        b.Guard("guard.room.b", "hub.guards", new Vector3(15.2f, 0f, -3.4f), 90f, Officer("post.guards.table.b", "post.guards.door") with { ChatsWith = "guard.room.a" });
+        b.Guard("guard.room.a", "hub.guards", new Vector3(11.9f, 0f, -4.65f), -90f, Soldier("post.guards.table.a") with { ChatsWith = "guard.room.b" });
+        b.Guard("guard.room.b", "hub.guards", new Vector3(15.2f, 0f, -4.65f), 90f, Officer("post.guards.table.b", "post.guards.door") with { ChatsWith = "guard.room.a" });
         b.Guard("guard.room.card", "hub.guards", new Vector3(10f, 0f, -6.8f), 0f, Soldier("post.guards.bunks", "post.guards.door") with { Carries = CardLevel.Blue });
 
         // The barracks: a pair who meet at the table, and one who walks the length of the room.
@@ -100,18 +101,18 @@ public static partial class PlatformRig
         b.Mission = new MissionDef("Platform")
         {
             Place = "North Sea, off the shipping lanes",
-            When = "0410 hours. Wind force six",
+            When = "0410 hours. Flat calm",
             Briefing =
             [
-                "Halcyon Platform went quiet two days ago. The men who took it hold two of the crew and one of the company's scientists.",
+                "Halcyon Platform went quiet two days ago. The men who took it hold two of the crew, and have a company scientist working under guard. Leave her unharmed.",
                 "Go in by boat, under the rig. Climb the leg to the gantries, find the lower door and work up. Copy the shipping files, get the crew to the helipad, and come back down to the boat.",
                 "The helicopter takes the crew, not you. Their guards will turn on them if they see you coming.",
             ],
             Notes =
             [
                 new DossierNote("hask", "Nobody on the gantries can reach an alarm. Deal with them there, quietly, and the rig sleeps on. H."),
-                new DossierNote("marsh", "Two cards on two guards: blue in their mess room, the other on whoever is minding the scientist. I do hope she is being difficult."),
-                new DossierNote("quill", "Decoder, copier, jammer and one charge, all signed for. The charge is for the generator. Do not test it on the boat. Pemberton tested one on a boat."),
+                new DossierNote("marsh", "Two cards on two guards: blue in the guards' room off the corridor, the other on whoever is minding the scientist. I do hope she is being difficult."),
+                new DossierNote("quill", "Decoder, copier, jammer and one charge, all signed for. The charge is for the generator, if the Section asks for it done. Do not test it on the boat. Pemberton tested one on a boat."),
             ],
             Loadout = [new LoadoutItem("halden_s"), new LoadoutItem("wren9"), new LoadoutItem("knife"), new LoadoutItem("grenade", 1)],
             Kit = [ItemKind.Decoder, ItemKind.Copier, ItemKind.Jammer, ItemKind.Charge],

@@ -1,5 +1,6 @@
 using SilverSight.Game;
 using SilverSight.Sim;
+using SilverSight.Sim.Actors;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Design;
 using SilverSight.Sim.Input;
@@ -211,6 +212,131 @@ public sealed class PlatformRigTests(ITestOutputHelper output)
 
         Assert.Contains(reserves, figure => !sim.Figures.States[figure].Absent);
         Assert.Contains(reserves, figure => !sim.Figures.States[figure].Absent && Vector3.Distance(sim.Figures.States[figure].Position, level.Figures[figure].Def.Position) > 2f);
+    }
+
+    [Fact]
+    public void DestroyingTheGenerator_IsTheObjective_AndNothingSaysItWasNeeded()
+    {
+        // Fails without the fix: the generator was marked as needed whole, so doing the Secret Agent
+        // objective was answered with "DESTROYED: THAT WAS NEEDED" (first hostile review, 24 Dec 2026).
+        Level level = Build(out _);
+        GameSim sim = Bays.NewSim(level, PlatformRig.Bay, Difficulty.SecretAgent);
+        sim.Guards.Frozen = true;
+        int generator = level.Def.Devices.ToList().FindIndex(device => device.Id == "under.generator");
+        Assert.False(level.Def.Devices[generator].Needed);
+        Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("generator"));
+
+        Assert.True(sim.Devices.OnBlast(generator, sim.Events, sim.Messages));
+        sim.Step(PlayerCommand.Idle, Step);
+
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("generator"));
+        Assert.Contains("POWER OUT", sim.Messages);
+        Assert.DoesNotContain(sim.Messages, message => message.Contains("NEEDED", StringComparison.Ordinal));
+        Assert.DoesNotContain(sim.Events, simEvent => simEvent.Kind == SimEventKind.NeededThingDestroyed);
+
+        // The generator and its charge spot stand outside the body that is drawn for it.
+        PropDef body = level.Def.Props.Single(prop => prop.Id == "under.generator.body");
+        foreach (string id in (string[])["under.generator", "under.spot.charge"])
+        {
+            Vector3 at = level.Def.Devices.Single(device => device.Id == id).Position;
+            bool inside = at.X > body.Min.X && at.X < body.Max.X && at.Y > body.Min.Y && at.Y < body.Max.Y && at.Z > body.Min.Z && at.Z < body.Max.Z;
+            Assert.False(inside, $"'{id}' is inside the generator's body.");
+        }
+    }
+
+    [Theory]
+    [InlineData("reader.blue")]
+    [InlineData("reader.amber")]
+    [InlineData("reader.vault")]
+    public void AReaderShotOffTheWall_SealsItsDoor_AndSaysSo(string reader)
+    {
+        // Fails without the fix: the door was sealed for good and nothing was said.
+        Level level = Build(out _);
+        GameSim sim = Bays.NewSim(level, PlatformRig.Bay, Difficulty.Agent);
+        sim.Guards.Frozen = true;
+        int index = level.Def.Devices.ToList().FindIndex(device => device.Id == reader);
+        int door = SilverSight.Sim.Gear.Devices.DoorNear(level, level.Def.Devices[index].Door!.Value);
+        Assert.True(sim.State.DoorLocked[door]);
+
+        Assert.True(sim.Devices.OnBlast(index, sim.Events, sim.Messages));
+
+        // It unlocks nothing: breaking a reader is never a key.
+        Assert.True(sim.State.DoorLocked[door]);
+        Assert.Contains("READER DESTROYED: THE DOOR IS SEALED", sim.Messages);
+    }
+
+    [Fact]
+    public void TheRoomsJoinAsTheMapHasThem_AndEveryManWithABeatReachesEveryPostOnIt()
+    {
+        Level level = Build(out _);
+        RoutePlanner planner = new(level, new BodyShape(0.3f, 1.8f, 0.4f));
+        RoutePath path = new();
+
+        // From the head of the ladder: along the gantries to both platforms, in by the lower door, up the
+        // stair to the hub, and from the hub to every room off it, the deck and the helipad.
+        Vector3 head = new(-2f, PlatformRig.LowerY, 19f);
+        (string Room, Vector3 At)[] reached =
+        [
+            ("gantry.plat.w", new Vector3(-8f, PlatformRig.LowerY, 6f)), ("gantry.plat.e", new Vector3(24f, PlatformRig.LowerY, 6f)),
+            ("under.lobby", new Vector3(10.5f, PlatformRig.LowerY, 13.6f)), ("under.store", new Vector3(6.3f, PlatformRig.LowerY, 9f)),
+            ("under.plant", new Vector3(14f, PlatformRig.LowerY, 9.6f)), ("hub", new Vector3(11f, 0f, 0f)), ("hub.held", new Vector3(3.5f, 0f, -5f)),
+            ("hub.guards", new Vector3(17f, 0f, -5f)), ("barracks", new Vector3(-5f, 0f, 0f)), ("west.lab", new Vector3(-13.8f, 0f, -1.5f)),
+            ("west.held", new Vector3(-13f, 0f, 3.6f)), ("west.ante", new Vector3(-14f, 0f, -6.5f)), ("west.terminal.room", new Vector3(-21f, 0f, -6f)),
+            ("west.post", new Vector3(-28f, 0f, -6.5f)), ("vault", new Vector3(-28.4f, 0f, 5.2f)), ("deck.main", new Vector3(27f, 0f, 0f)),
+            (PlatformRig.PadRoom, new Vector3(36f, 0f, 0f)),
+        ];
+        foreach ((string room, Vector3 at) in reached)
+        {
+            Assert.True(planner.Plan(head, level.RoomIndex("gantry.head"), at, level.RoomIndex(room), path), $"No way from the ladder's head to '{room}'.");
+        }
+
+        // The new furniture leaves every beat walkable: with the player shut in the dark at the far end of
+        // the vault, each man on duty gets to each of his posts.
+        GameSim sim = Bays.NewSimAt(level, PlatformRig.Bay, Difficulty.Agent, new Vector3(-28.4f, 0f, 5.4f), 0f);
+        GuardState[] walkers = [.. sim.Guards.All.Where(guard => guard.Def is { Wave: 0, Route.Length: > 0 })];
+        Assert.Equal(18, walkers.Length);
+        Vector3[][] posts = [.. walkers.Select(guard => guard.Def.Route!.Select(id => level.FindPad(id)!.Position).ToArray())];
+        float[][] nearest = [.. posts.Select(list => list.Select(_ => float.MaxValue).ToArray())];
+        for (int i = 0; i < 60 * 240; i++)
+        {
+            sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Crouch }, Step);
+            for (int w = 0; w < walkers.Length && i % 10 == 0; w++)
+            {
+                Vector3 at = sim.Figures.States[walkers[w].Figure].Position;
+                for (int p = 0; p < posts[w].Length; p++)
+                {
+                    nearest[w][p] = MathF.Min(nearest[w][p], Vector3.Distance(at, posts[w][p]));
+                }
+            }
+        }
+
+        Assert.False(sim.Guards.AlarmOn);
+        for (int w = 0; w < walkers.Length; w++)
+        {
+            for (int p = 0; p < posts[w].Length; p++)
+            {
+                Assert.True(nearest[w][p] < 1f, $"'{walkers[w].Id}' never got nearer than {nearest[w][p]:0.0} m to '{walkers[w].Def.Route![p]}'.");
+            }
+        }
+    }
+
+    [Fact]
+    public void AnAlarmBringsBothWaves_OneOverTheHelipad_OneOutOfTheStore()
+    {
+        Level level = Build(out _);
+        GameSim sim = Bays.NewSimAt(level, PlatformRig.Bay, Difficulty.SecretAgent, new Vector3(-28.4f, 0f, 5.4f), 0f);
+        sim.Guards.RaiseAlarmAt(new Vector3(21f, 0f, 0f), level.RoomIndex("hub"), sim.Events);
+        for (int i = 0; i < 60 * 90; i++)
+        {
+            sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Crouch }, Step);
+        }
+
+        foreach (int wave in (int[])[1, 2])
+        {
+            int[] men = [.. Enumerable.Range(0, level.Figures.Count).Where(i => level.Figures[i].Def.Guard is { } guard && guard.Wave == wave)];
+            Assert.Equal(3, men.Length);
+            Assert.Contains(men, figure => !sim.Figures.States[figure].Absent && Vector3.Distance(sim.Figures.States[figure].Position, level.Figures[figure].Def.Position) > 2f);
+        }
     }
 
     [Fact]
