@@ -63,27 +63,39 @@ public sealed class GuardSenseTests
     }
 
     [Fact]
-    public void InTheDark_HeSeesHalfAsFar_AndTakesTwiceAsLong()
+    public void InTheDark_HeSeesAQuarterAsFar_AndTakesFourTimesAsLong()
     {
-        GameSim near = Facing(8f, Dark);
+        // Three metres: a quarter of a second lit, a whole one in the dark.
+        GameSim near = Facing(3f, Dark);
         Assert.Equal(1f, near.Guards.PlayerDarkness, 2);
-        Assert.InRange(SecondsToSpot(near), 1.4f - 0.05f, 1.4f + 0.15f);
+        Assert.InRange(SecondsToSpot(near), 1f - 0.05f, 1f + 0.2f);
 
-        // Twenty metres is inside his sight by day and outside it in the dark.
-        GameSim far = Facing(20f, Dark);
+        // Eight metres is well inside his sight by day and outside it in the dark (Gavin: "guards generally
+        // spot you even if you take out lights", when it was fifteen).
+        GameSim far = Facing(8f, Dark);
         Run(far, 10f);
         Assert.Equal(0f, far.Guards.All[0].Notice);
-        Assert.True(SecondsToSpot(Facing(20f)) > 0f);
+        Assert.True(SecondsToSpot(Facing(8f)) > 0f);
+    }
+
+    [Fact]
+    public void ARoomWithItsLampsOut_IsDark_AtTheGlowRoomsHaveByDefault()
+    {
+        // 0.2 is what a room gives off with no lamp working, unless it says otherwise.
+        GameSim sim = Facing(8f, new RoomDef { Id = string.Empty, Outline = [], Look = new RoomLook(string.Empty, string.Empty, string.Empty) }.Ambient with { Z = 0.2f });
+
+        Assert.Equal(1f, sim.Guards.PlayerDarkness, 2);
     }
 
     [Fact]
     public void HalfLight_IsHalfTheHelp_NotASwitch()
     {
-        // Light of 0.25 is half-way between what counts as dark (0.1) and as lit (0.4).
-        GameSim sim = Facing(8f, new Vector3(0.25f, 0.25f, 0.25f));
+        // Light of 0.325 is half-way between what counts as dark (0.2) and as lit (0.45): sight and notice
+        // are scaled by 0.625, half-way between full (1) and the dark's quarter.
+        GameSim sim = Facing(8f, new Vector3(0.325f, 0.325f, 0.325f));
 
         Assert.InRange(sim.Guards.PlayerDarkness, 0.4f, 0.6f);
-        Assert.InRange(SecondsToSpot(sim), 0.7f / 0.75f - 0.05f, 0.7f / 0.75f + 0.2f);
+        Assert.InRange(SecondsToSpot(sim), 0.7f / 0.625f - 0.05f, 0.7f / 0.625f + 0.2f);
     }
 
     [Fact]

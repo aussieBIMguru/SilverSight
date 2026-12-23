@@ -67,14 +67,22 @@ public sealed record GuardTuning
     /// <inheritdoc cref="NoticeAtMetres"/>
     public float[] NoticeSeconds { get; init; } = [0.25f, 0.7f, 1.4f, 2.5f, 4f];
 
-    /// <summary>In full dark, sight range is multiplied by this and notice time divided by it.</summary>
-    public float DarkScale { get; init; } = 0.5f;
+    /// <summary>
+    /// In full dark, sight range is multiplied by this and notice time divided by it. Was 0.5: fifteen
+    /// metres of sight is still most rooms from end to end, and Gavin found that "guards generally spot you
+    /// even if you take out lights". At a quarter he sees 7.5 metres and takes four times as long.
+    /// </summary>
+    public float DarkScale { get; init; } = 0.25f;
 
-    /// <summary>Light on your chest at or below this counts as full dark, and at or above the next as fully lit.</summary>
-    public float DarkBelow { get; init; } = 0.1f;
+    /// <summary>
+    /// Light on your chest at or below this counts as full dark, and at or above the next as fully lit.
+    /// Were 0.1 and 0.4: a room's own glow with every lamp shot out is up to 0.2, which made such a room
+    /// only two thirds dark. Now a room with its lamps out is dark.
+    /// </summary>
+    public float DarkBelow { get; init; } = 0.2f;
 
     /// <inheritdoc cref="DarkBelow"/>
-    public float LitAbove { get; init; } = 0.4f;
+    public float LitAbove { get; init; } = 0.45f;
 
     /// <summary>Notice takes this many times longer when you crouch, run, or are at the edge of his vision.</summary>
     public float CrouchTimeScale { get; init; } = 1.6f;
