@@ -196,12 +196,12 @@ Keyboard, mouse and gamepad all work on every screen. A setting turns off flashe
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | Flow and progress | The whole flow above runs with plain placeholder screens, in and out of a stand-in mission. Unlocking and saving tested, damaged files included. | Done; not tried by hand |
-| P1 | Paper kit | New type and paper parts; one sample page looked at in both sizes and shown to Gavin **before** the rest is drawn | |
-| P2 | Death and restart | Redaction, form, all three ways on; the under-2-seconds restart measured by a test | |
-| P3 | Credits, spy, title | As timed above; stills at each beat; Gavin watches it | |
-| P4 | File, clearance and case select | Cabinet, shredder, passes, desk, all three folder states, stamp and seal | |
-| P5 | Dossier and launch | Mission 1's full dossier, bars, mashing and Start both tested, photo into live view | |
+| P0 | Flow and progress | The whole flow above runs with plain placeholder screens, in and out of a stand-in mission. Unlocking and saving tested, damaged files included. | Done; Gavin played it ("that played alright actually") |
+| P1 | Paper kit | New type and paper parts; one sample page looked at in both sizes and shown to Gavin **before** the rest is drawn | Done, and every screen given a first pass in it (see the log); waits on Gavin's eye |
+| P2 | Death and restart | Redaction, form, all three ways on; the under-2-seconds restart measured by a test | First pass: bars and form drawn; no freeze to a black and white frame, restart not timed in the window |
+| P3 | Credits, spy, title | As timed above; stills at each beat; Gavin watches it | First pass: cards and title drawn; **the spy is a flat stand-in** |
+| P4 | File, clearance and case select | Cabinet, shredder, passes, desk, all three folder states, stamp and seal | First pass: all drawn as stills; nothing moves (no stamp landing, no seal breaking, no shredder) |
+| P5 | Dossier and launch | Mission 1's full dossier, bars, mashing and Start both tested, photo into live view | First pass: three spreads from the mission's own text; no layers, no photo, no launch |
 | P6 | Polish | Sounds, gamepad, 4:3, flash setting | |
 
 P2 comes early because it's the screen seen most.
@@ -250,6 +250,34 @@ Music, radio, settings and rebinding screens (the rest of M9), wrist computer an
 **Not done from "What the code needs", on purpose or not yet:** mission running has not been moved out of `GameHost` (the flow is a tested state machine beside it, as the spec allows; the host is still the size it was plus this); no new drawing, type, paper kit, dossier data, sounds or spy: those are P1 on. Evidence found, on a personnel card, waits for evidence to exist. The cause of death is "gunfire" unless a blast went off in the last 0.6 s; falls aren't told apart.
 
 24 new tests, 1078 in all.
+
+**P1 and a first pass at every screen, 23 Dec 2026.** Gavin played P0 ("that played alright actually") and asked for the menus, title and dossier to look like the brief: "its a generic menu currently, not like the brief goals". Checked `ai/` first: nothing new from another session. P1's gate was one sample page shown before the rest; **Claude took his message as the word to go past it** and drew every screen once in the kit, so what he judges is the whole look in place and not one page. Nothing here is final and all of it is cheap to redraw.
+
+- **Type** (`Engine/Rendering/PixelFont`): real lower case, and `" & # ; _ *`. Our own glyphs. The HUD stays in capitals; only paper asks for mixed case. **Pencil is a slant of the top two rows only:** a deeper slant broke p, y and g at 5 by 7, seen in a still. It reads as pencil mostly by its colour.
+- **Drawing** (`HudCanvas`): typed and slanted text, turned text, lines, rings, and another picture drawn as a photograph. **Not added: filled polygons and clipping.** Nothing drawn so far needed them.
+- **The kit** (`Game/Screens/Paper.cs`): desk under a lamp, sheet, folder with a tab, typed and pencilled words, black bar, stamp (ruled box, askew, thin ink), paperclip, photograph, highlighter for the pick. No sticky note yet.
+- **The screens** (`Game/Screens/PaperScreens.cs`, `.Cases.cs`), drawn from `ScreenFlow`, whose rules and tests are unchanged (it only gained things to read):
+  - Credits: two ruled index cards on black, three lines barred and one typed.
+  - Title: the name in cold silver on black over the cracked lens, the ring round the second I, `PRESS ANY KEY` blinking after a second.
+  - Files: a steel drawer with three personnel cards (blank: NEW FILE; used: blacked-out photograph, SPARROW, cases closed, field time, clearance; unreadable: stamped DAMAGED); shred, level designer and quit as labels on the drawer; the shred question on a slip with "No" picked.
+  - Clearance: three passes with a coloured band, who each is for in pencil, cases closed on each.
+  - Cases: folder tabs down the left (sealed ones a number and a bar), the picked folder large on the right: sealed with a wax seal, open with a clipped photograph, closed with a red stamp and best time; `WITHDRAWN` stamped after abandoning; the clearance stamped in its corner.
+  - Dossier: the folder open flat, two pages. Orders (the mission's briefing, typed, run on under the photograph); the plan of the site drawn from the level's own rooms; objectives, those above your clearance barred line for line, with the clearance, best time and the ISSUED box.
+  - Death: bars slam across the falling view in broken rows from 0.7 s, then black and SPARROW, then the casualty form with the real last view clipped to it and `LOST IN THE FIELD`. After-action report on the same form with `CLOSED`.
+  - Level designer's list: a clipboard.
+- **Everything readable is inside the middle 320 pixels.** Cases and dossier looked at in 4:3 as well.
+
+**Seen as stills, both by Claude:** credits, title, files, clearance, cases (16:9 and 4:3), dossier orders (16:9 and 4:3), casualty form, report, one moment of the spy. **Not seen:** a used or damaged personnel card, the shred slip, a closed or withdrawn folder, the second and third dossier spreads, the designer's list, the redaction bars in motion, the title's fade and blink, anything moving at all.
+
+**Known to be short of the spec:**
+- **The spy is a flat stand-in** (a block figure on a grey street, with square lamp glow) and looks it. The spec wants a real figure seen by a camera; that is P3 and wants the engine's own people.
+- The lamp on the desk barely shows. No folder or site photographs exist: grey blanks that say so.
+- The dossier has no layers (Hask's pencil, Marsh's note, Quill's slip), no signature, and its equipment page says only "As issued". The spec's dossier data file is P5.
+- Nothing animates: no page turn, stamp landing, seal breaking, shredder, ISSUED stamp or photo growing into the view. None of it would delay a press when it comes.
+- `RECALLED` is not used: failing without dying still ends on the form stamped as a death. No Marsh note on the form.
+- No sounds. No setting for flashes. The old green `HudRenderer.DrawFront` is still in the code, unused by the flow.
+
+4 new tests (lower case and marks; the drawer's cards; an open folder has orders and a plan; the rig's dossier wraps to a page), 1082 in all. One dossier still timed out once in nine runs and never again; not explained.
 
 ## Feedback
 

@@ -110,6 +110,41 @@ public sealed class PixelFont : IDisposable
         ['!'] = ["..#..", "..#..", "..#..", "..#..", "..#..", ".....", "..#.."],
         ['\''] = ["..#..", "..#..", ".#...", ".....", ".....", ".....", "....."],
         [Fallback] = ["#####", "#...#", "#...#", "#...#", "#...#", "#...#", "#####"],
+
+        // Lower case and the marks typed pages need (R14). Drawn only where mixed case is asked for: the HUD
+        // itself stays in capitals.
+        ['a'] = [".....", ".....", ".###.", "....#", ".####", "#...#", ".####"],
+        ['b'] = ["#....", "#....", "####.", "#...#", "#...#", "#...#", "####."],
+        ['c'] = [".....", ".....", ".###.", "#....", "#....", "#...#", ".###."],
+        ['d'] = ["....#", "....#", ".####", "#...#", "#...#", "#...#", ".####"],
+        ['e'] = [".....", ".....", ".###.", "#...#", "#####", "#....", ".###."],
+        ['f'] = ["..##.", ".#...", "###..", ".#...", ".#...", ".#...", ".#..."],
+        ['g'] = [".....", ".....", ".####", "#...#", ".####", "....#", ".###."],
+        ['h'] = ["#....", "#....", "####.", "#...#", "#...#", "#...#", "#...#"],
+        ['i'] = ["..#..", ".....", ".##..", "..#..", "..#..", "..#..", ".###."],
+        ['j'] = ["...#.", ".....", "..##.", "...#.", "...#.", "#..#.", ".##.."],
+        ['k'] = ["#....", "#....", "#..#.", "#.#..", "##...", "#.#..", "#..#."],
+        ['l'] = [".##..", "..#..", "..#..", "..#..", "..#..", "..#..", ".###."],
+        ['m'] = [".....", ".....", "##.#.", "#.#.#", "#.#.#", "#.#.#", "#.#.#"],
+        ['n'] = [".....", ".....", "####.", "#...#", "#...#", "#...#", "#...#"],
+        ['o'] = [".....", ".....", ".###.", "#...#", "#...#", "#...#", ".###."],
+        ['p'] = [".....", ".....", "####.", "#...#", "####.", "#....", "#...."],
+        ['q'] = [".....", ".....", ".####", "#...#", ".####", "....#", "....#"],
+        ['r'] = [".....", ".....", "#.##.", "##..#", "#....", "#....", "#...."],
+        ['s'] = [".....", ".....", ".####", "#....", ".###.", "....#", "####."],
+        ['t'] = [".#...", ".#...", "###..", ".#...", ".#...", ".#..#", "..##."],
+        ['u'] = [".....", ".....", "#...#", "#...#", "#...#", "#..##", ".##.#"],
+        ['v'] = [".....", ".....", "#...#", "#...#", "#...#", ".#.#.", "..#.."],
+        ['w'] = [".....", ".....", "#...#", "#.#.#", "#.#.#", "#.#.#", ".#.#."],
+        ['x'] = [".....", ".....", "#...#", ".#.#.", "..#..", ".#.#.", "#...#"],
+        ['y'] = [".....", ".....", "#...#", "#...#", ".####", "....#", ".###."],
+        ['z'] = [".....", ".....", "#####", "...#.", "..#..", ".#...", "#####"],
+        ['"'] = [".#.#.", ".#.#.", ".....", ".....", ".....", ".....", "....."],
+        ['&'] = [".##..", "#..#.", "#.#..", ".#...", "#.#.#", "#..#.", ".##.#"],
+        ['#'] = [".#.#.", ".#.#.", "#####", ".#.#.", "#####", ".#.#.", ".#.#."],
+        [';'] = [".....", "..#..", "..#..", ".....", ".##..", "..#..", ".#..."],
+        ['_'] = [".....", ".....", ".....", ".....", ".....", ".....", "#####"],
+        ['*'] = [".....", "#.#.#", ".###.", "#####", ".###.", "#.#.#", "....."],
     };
 
     /// <summary>Draws text inside an open sprite batch. Each font pixel becomes <paramref name="scale"/> screen pixels.</summary>
@@ -131,11 +166,60 @@ public sealed class PixelFont : IDisposable
         }
     }
 
+    /// <summary>
+    /// Draws one line of typed or handwritten text: lower case as lower case, and optionally slanted, which
+    /// is how pencil is told from type. A slant moves the top two rows of each letter one pixel right.
+    /// </summary>
+    public void DrawMixed(SpriteBatch sprites, string text, Vector2 topLeft, int scale, Color colour, bool slanted)
+    {
+        // Two rows, not more: small letters start on the third row, so only capitals and tall strokes lean and
+        // the bowls of small letters stay whole. A deeper slant broke p, y and g at this size.
+        const int upperRows = 2;
+        Vector2 cursor = topLeft;
+        for (int i = 0; i < text.Length; i++)
+        {
+            int glyph = GlyphIndex(text[i], mixedCase: true) * GlyphWidth;
+            if (slanted)
+            {
+                sprites.Draw(_atlas, cursor + new Vector2(scale, 0f), new Rectangle(glyph, 0, GlyphWidth, upperRows), colour, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+                sprites.Draw(
+                    _atlas, cursor + new Vector2(0f, upperRows * scale), new Rectangle(glyph, upperRows, GlyphWidth, GlyphHeight - upperRows), colour, 0f, Vector2.Zero,
+                    scale, SpriteEffects.None, 0f);
+            }
+            else
+            {
+                sprites.Draw(_atlas, cursor, new Rectangle(glyph, 0, GlyphWidth, GlyphHeight), colour, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+            }
+
+            cursor.X += Advance * scale;
+        }
+    }
+
+    /// <summary>Draws one line of text turned about its own middle, for stamps. Capitals only.</summary>
+    public void DrawTurned(SpriteBatch sprites, string text, Vector2 middle, float radians, int scale, Color colour)
+    {
+        float width = Math.Max(0, text.Length * Advance - 1) * scale, height = GlyphHeight * scale;
+        float cos = MathF.Cos(radians), sin = MathF.Sin(radians);
+        for (int i = 0; i < text.Length; i++)
+        {
+            // Each letter is turned about its own top left corner, which is itself turned about the middle.
+            Vector2 offset = new(i * Advance * scale - width / 2f, -height / 2f);
+            Vector2 at = middle + new Vector2(offset.X * cos - offset.Y * sin, offset.X * sin + offset.Y * cos);
+            Rectangle source = new(GlyphIndex(text[i], mixedCase: false) * GlyphWidth, 0, GlyphWidth, GlyphHeight);
+            sprites.Draw(_atlas, at, source, colour, radians, Vector2.Zero, scale, SpriteEffects.None, 0f);
+        }
+    }
+
     /// <inheritdoc />
     public void Dispose() => _atlas.Dispose();
 
-    private int GlyphIndex(char c)
+    private int GlyphIndex(char c, bool mixedCase = false)
     {
+        if (mixedCase && _index.TryGetValue(c, out int exact))
+        {
+            return exact;
+        }
+
         char upper = char.ToUpperInvariant(c);
         return _index.TryGetValue(upper, out int index) ? index : _index[Fallback];
     }

@@ -151,6 +151,61 @@ public sealed partial class ScreenFlow
     /// <summary>Which spread of the dossier is open, from 0.</summary>
     public int Spread { get; private set; }
 
+    // What the screens' drawing needs to know beyond the plain lines of View(): all of it read only.
+
+    /// <summary>The line or thing picked out on the screen showing.</summary>
+    public int Picked => _picked;
+
+    /// <summary>Seconds the screen showing has been up.</summary>
+    public float Clock => _clock;
+
+    /// <summary>The note under the screen: a stamp, a reason, or nothing.</summary>
+    public string Note => _note;
+
+    /// <summary>On the shred screen: the file being asked about, or −1 while one is still being chosen.</summary>
+    public int Shredding => _shredding;
+
+    /// <summary>The folders on the desk, in order.</summary>
+    public IReadOnlyList<CaseEntry> Desk => _cases;
+
+    /// <summary>The designer's levels, for its list.</summary>
+    public IReadOnlyList<string> Levels => _levels;
+
+    /// <summary>The id of the case just abandoned, whose folder is stamped; null for none.</summary>
+    public string? Withdrawn => _withdrawn;
+
+    /// <summary>The briefing and objectives of the case whose folder is open; null if it has none.</summary>
+    public MissionDef? Mission => _mission;
+
+    /// <summary>The level of the case whose folder is open, for the plan of the site; null if it can't be had.</summary>
+    public LevelDef? Site { get; private set; }
+
+    /// <summary>The after-action report's lines.</summary>
+    public IReadOnlyList<string> Report => _report;
+
+    /// <summary>For the casualty form: what did it, the time in the field, and objectives done out of how many.</summary>
+    public (string Cause, float Seconds, int Done, int Of) Casualty => (_cause, _fieldSeconds, _objectives.Done, _objectives.Of);
+
+    /// <summary>What a card in the drawer holds, as last read: null for a blank card. <paramref name="damaged"/> is true if it can't be read.</summary>
+    public PersonnelFile? CardAt(int slot, out bool damaged)
+    {
+        damaged = slot is >= 0 and < FileCabinet.Slots && _cardDamaged[slot];
+        return slot is >= 0 and < FileCabinet.Slots ? _cards[slot] : null;
+    }
+
+    private readonly PersonnelFile?[] _cards = new PersonnelFile?[FileCabinet.Slots];
+    private readonly bool[] _cardDamaged = new bool[FileCabinet.Slots];
+
+    /// <summary>Reads the three cards afresh: on reaching the drawer, and after anything that changes one.</summary>
+    private void ReadTheCards()
+    {
+        for (int slot = 0; slot < FileCabinet.Slots; slot++)
+        {
+            _cards[slot] = _cabinet.Load(slot, out string note);
+            _cardDamaged[slot] = _cards[slot] is null && note.Length > 0;
+        }
+    }
+
     /// <summary>True on the casualty screen once the form is up: before that the view is still the mission's.</summary>
     public bool FormIsUp => Screen == FlowScreen.Casualty && _clock >= DeathFormSeconds;
 
@@ -330,6 +385,8 @@ public sealed partial class ScreenFlow
             OpenCases(Cases.Rig);
             Case = Cases.Rig;
             _mission = Cases.MissionOf(Cases.Rig, _custom);
+            Site = Cases.LevelOf(Cases.Rig, _custom);
+            _report = _report.Count > 0 ? _report : ["Time            7:42", "Shots           31", "Accuracy        58%", "Kills           4", "Knocked out     3", "Alarms          1"];
             Screen = wanted;
             _picked = wanted == FlowScreen.Cases ? _picked : 0;
             _clock = wanted == FlowScreen.Casualty ? DeathFormSeconds : 0f;
@@ -482,6 +539,7 @@ public sealed partial class ScreenFlow
 
         Case = picked;
         _mission = Cases.MissionOf(picked, _custom);
+        Site = Cases.LevelOf(picked, _custom);
         _withdrawn = null;
         if (key == FlowKey.Start)
         {
@@ -588,6 +646,10 @@ public sealed partial class ScreenFlow
         _picked = pick;
         _clock = 0f;
         _note = string.Empty;
+        if (screen is FlowScreen.Files or FlowScreen.Shred)
+        {
+            ReadTheCards();
+        }
     }
 
     private void Move(FlowKey key, int count)

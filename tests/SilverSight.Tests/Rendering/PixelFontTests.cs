@@ -28,6 +28,14 @@ public sealed class PixelFontTests
     }
 
     [Fact]
+    public void HasRealLowerCase_AndTheMarksTypedPagesNeed()
+    {
+        IEnumerable<char> needed = "abcdefghijklmnopqrstuvwxyz\"&#;'?!,";
+
+        Assert.All(needed, c => Assert.True(PixelFont.Glyphs.ContainsKey(c), $"No glyph for '{c}'."));
+    }
+
+    [Fact]
     public void NoTwoGlyphsLookTheSame()
     {
         List<string> shapes = [.. PixelFont.Glyphs.Values.Select(rows => string.Concat(rows))];

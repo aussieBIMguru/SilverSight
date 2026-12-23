@@ -72,6 +72,48 @@ public sealed class ScreenFlowTests : IDisposable
     }
 
     [Fact]
+    public void TheDrawersCards_ShowWhatIsOnFile_AndABlankCardIsBlank()
+    {
+        ScreenFlow flow = AtTheCases();
+        IntoTheMission(flow);
+        flow.Completed(95f, ["Time 1:35"]);
+        Press(flow, FlowKey.Other, FlowKey.Back, FlowKey.Back);
+        Assert.Equal(FlowScreen.Files, flow.Screen);
+
+        PersonnelFile? used = flow.CardAt(0, out bool damaged);
+        Assert.NotNull(used);
+        Assert.False(damaged);
+        Assert.True(used.FieldSeconds >= 95f);
+        Assert.Null(flow.CardAt(1, out damaged));
+        Assert.False(damaged);
+    }
+
+    [Fact]
+    public void AnOpenFolder_HasItsOrders_ItsObjectives_AndThePlanOfItsSite()
+    {
+        ScreenFlow flow = AtTheCases();
+        Assert.Equal(Cases.Rig, CaseUnderThePick(flow));
+        flow.Press(FlowKey.Confirm);
+
+        Assert.Equal(FlowScreen.Dossier, flow.Screen);
+        Assert.NotNull(flow.Mission);
+        Assert.NotEmpty(flow.Mission.Briefing);
+        Assert.NotNull(flow.Site);
+        Assert.NotEmpty(flow.Site.Rooms);
+    }
+
+    /// <summary>The spec's page: about 28 letters a line. No word of the rig's orders or objectives is too long to wrap onto one.</summary>
+    [Fact]
+    public void TheRigsDossier_WrapsToAPagesWidth()
+    {
+        MissionDef mission = Cases.MissionOf(Cases.Rig, null)!;
+        int letters = Paper.Letters(172 - 14);
+
+        Assert.All(mission.Briefing.Concat(mission.Objectives.Select(objective => objective.Text)), text =>
+            Assert.All(Paper.Wrap(text, letters), line => Assert.True(line.Length <= letters, $"'{line}' is wider than a page.")));
+    }
+
+    [Fact]
     public void TheLadder_OpensTheNextCase_AtTheClearanceItWasClosedAt_AndEveryEasierOne()
     {
         int[] best = [CaseLadder.Never, CaseLadder.Never, CaseLadder.Never];
@@ -486,7 +528,8 @@ public sealed class ScreenFlowTests : IDisposable
     [InlineData("report", FlowScreen.Report)]
     public void AnyScreen_CanBeJumpedToForAPicture_AndUsesOnlyLettersTheFontHas(string name, FlowScreen screen)
     {
-        const string known = " 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ:.,-+/%()=>?!'<";
+        // The font's own letters, now that it has lower case (R14 P1).
+        string known = string.Concat(SilverSight.Engine.Rendering.PixelFont.Glyphs.Keys);
         ScreenFlow flow = NewFlow();
 
         Assert.True(flow.JumpTo(name));

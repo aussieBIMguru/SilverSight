@@ -367,7 +367,9 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         }
         else if (FlowHasThePicture)
         {
-            _hudRenderer.Draw(_hudCanvas, FlowState());
+            // Outside a mission everything is paper on a desk (R14). The game's last picture goes with it,
+            // for the photograph on a casualty form.
+            PaperScreens.Draw(_hudCanvas, _flow!, _target.Picture);
         }
         else if (_paused || ShowingResults)
         {
@@ -381,6 +383,12 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
             // In a mission the casualty form says you are down; the test bays' line about pressing a key is theirs.
             HudState playing = _hud.Build(_sim, crosshair, _presenter.Weapon.Scoped);
             _hudRenderer.Draw(_hudCanvas, _flowOwnsTheMission && _sim.PlayerDead ? playing with { Message = null } : playing);
+
+            // Dead in a mission: the black bars come across the falling view before the form.
+            if (_flowOwnsTheMission && _flow is { Screen: FlowScreen.Casualty } dying)
+            {
+                PaperScreens.DrawRedaction(_hudCanvas, dying.Clock);
+            }
         }
 
         _hudCanvas.End();

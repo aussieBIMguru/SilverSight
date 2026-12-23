@@ -76,6 +76,45 @@ public sealed class HudCanvas : IDisposable
     public void Text(StringBuilder text, int x, int y, Color colour, int scale = 1) =>
         _font.Draw(_sprites, text, new Vector2(x, y), scale, colour);
 
+    /// <summary>One line of typed text with real lower case; slanted, it reads as pencil (R14).</summary>
+    public void Typed(string text, int x, int y, Color colour, bool slanted = false, int scale = 1) =>
+        _font.DrawMixed(_sprites, text, new Vector2(x, y), scale, colour, slanted);
+
+    /// <summary>One line of capitals turned about its middle: a stamp.</summary>
+    public void TurnedText(string text, Vector2 middle, float radians, Color colour, int scale = 1) =>
+        _font.DrawTurned(_sprites, text, middle, radians, scale, colour);
+
+    /// <summary>A straight line of a given thickness between two points: a crack, a pencil stroke, an edge.</summary>
+    public void Line(Vector2 from, Vector2 to, float thickness, Color colour)
+    {
+        Vector2 along = to - from;
+        float length = along.Length();
+        if (length > 0.01f)
+        {
+            TurnedRect((from + to) / 2f, new Vector2(length, thickness), MathF.Atan2(along.Y, along.X), colour);
+        }
+    }
+
+    /// <summary>A thin circle, drawn as short straight pieces.</summary>
+    public void Ring(Vector2 middle, float radius, float thickness, Color colour)
+    {
+        int pieces = Math.Clamp((int)(radius * 1.2f), 12, 48);
+        Vector2 last = middle + new Vector2(radius, 0f);
+        for (int i = 1; i <= pieces; i++)
+        {
+            float angle = i * MathHelper.TwoPi / pieces;
+            Vector2 next = middle + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * radius;
+            Line(last, next, thickness, colour);
+            last = next;
+        }
+    }
+
+    /// <summary>
+    /// A picture drawn into a rectangle, tinted: the scene as a photograph on a page. The picture is another
+    /// render target's, as it stood when it was last drawn.
+    /// </summary>
+    public void Photo(Texture2D picture, Rectangle into, Color tint) => _sprites.Draw(picture, into, tint);
+
     /// <summary>Width of a line of text in low-res pixels.</summary>
     public static int TextWidth(int characters, int scale = 1) => Math.Max(0, characters * PixelFont.Advance - 1) * scale;
 

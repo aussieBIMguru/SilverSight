@@ -1,0 +1,399 @@
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using SilverSight.Engine.Rendering;
+using SilverSight.Game.Hud;
+using SilverSight.Sim.Missions;
+using SilverSight.Sim.World;
+using N = System.Numerics;
+
+namespace SilverSight.Game.Screens;
+
+// The desk of cases, a folder opened into its three spreads, and the two forms a mission ends on.
+public static partial class PaperScreens
+{
+    /// <summary>The most folder tabs shown down the left at once; a longer desk scrolls round the pick.</summary>
+    private const int TabRows = 14;
+
+    /// <summary>
+    /// Case select: the desk from above. Folder tabs down the left, the picked folder large on the right,
+    /// the clearance stamped in its corner. A sealed case shows its number only.
+    /// </summary>
+    private static void DrawCases(HudCanvas canvas, ScreenFlow flow)
+    {
+        Paper.Desk(canvas);
+        int left = Left(canvas);
+        IReadOnlyList<CaseEntry> desk = flow.Desk;
+        int first = Math.Clamp(flow.Picked - TabRows / 2, 0, Math.Max(0, desk.Count - TabRows));
+        for (int i = first; i < Math.Min(desk.Count, first + TabRows); i++)
+        {
+            CaseEntry entry = desk[i];
+            CaseState state = Cases.StateOf(entry, flow.Clearance, flow.File);
+            bool picked = i == flow.Picked;
+            int y = 12 + (i - first) * 14, width = picked ? 114 : 104;
+            canvas.Rect(left + 5, y + 2, width, 12, Color.Black * 0.35f);
+            canvas.Rect(left + 4, y, width, 12, picked ? Paper.ManilaLit : state == CaseState.Sealed ? Paper.ManilaDark : Paper.Manila);
+            canvas.Rect(left + 4, y, width, 1, Color.White * 0.2f);
+            Paper.Type(canvas, NumberOf(entry), left + 8, y + 3, Paper.Ink);
+            if (state == CaseState.Sealed)
+            {
+                Paper.Bar(canvas, left + 26, y + 3, 9 + i * 5 % 4);
+            }
+            else
+            {
+                string title = entry.Title.Length > 14 ? entry.Title[..14] : entry.Title;
+                Paper.Type(canvas, title, left + 26, y + 3, picked ? Paper.Ink : Paper.Faded);
+            }
+
+            // A small red corner on a closed case: its stamp, seen from the edge.
+            if (state == CaseState.Closed)
+            {
+                canvas.Rect(left + width - 2, y + 2, 4, 8, Paper.StampRed);
+            }
+        }
+
+        if (desk.Count > 0)
+        {
+            DrawBigFolder(canvas, flow, desk[flow.Picked], new Rectangle(left + 126, 20, ReadWidth - 134, 186));
+        }
+
+        Paper.Note(canvas, flow.Note, 216);
+        Paper.Keys(canvas, "Enter: open   Tab: straight in   Esc: clearance");
+    }
+
+    private static string NumberOf(CaseEntry entry) => entry.Number > 0 ? $"{entry.Number:00}" : entry.Source == CaseSource.StandIn ? "--" : "++";
+
+    /// <summary>The picked folder: closed with its stamp and best time, open with its photograph, or sealed with a number only.</summary>
+    private static void DrawBigFolder(HudCanvas canvas, ScreenFlow flow, CaseEntry entry, Rectangle at)
+    {
+        CaseState state = Cases.StateOf(entry, flow.Clearance, flow.File);
+        Paper.Folder(canvas, at, 10, 62, lit: true);
+        int x = at.X + 12, y = at.Y + 12;
+        Paper.Type(canvas, entry.Number > 0 ? $"CASE {entry.Number:00}" : entry.Source == CaseSource.StandIn ? "STAND-IN" : "LOCAL", at.X + 16, at.Y - 5, Paper.Ink);
+
+        // The clearance everything here is for, stamped in the corner.
+        Paper.Stamp(canvas, ClearanceNames[flow.Clearance].ToUpperInvariant(), new Vector2(at.Right - 52, at.Y + 16), 0.06f, Paper.StampBlue);
+
+        if (state == CaseState.Sealed)
+        {
+            // A number, a bar where the name would be, and a wax seal.
+            Paper.Bar(canvas, x, y + 22, 18);
+            Paper.Bar(canvas, x, y + 36, 12);
+            Vector2 seal = new(at.Center.X, at.Y + 110);
+            canvas.TurnedRect(seal, new Vector2(30f), 0.3f, new Color(120, 24, 22));
+            canvas.TurnedRect(seal, new Vector2(30f), 1.1f, new Color(138, 30, 26));
+            canvas.Ring(seal, 9f, 1.5f, new Color(86, 14, 14));
+            canvas.Line(seal - new Vector2(0f, 12f), seal + new Vector2(0f, 12f), 1.5f, new Color(86, 14, 14));
+            Paper.Type(canvas, "SEALED", at.Center.X - 18, at.Bottom - 24, Paper.Ink);
+            return;
+        }
+
+        // The name large if it fits, and where it is.
+        bool large = entry.Title.Length * PixelFont.Advance * 2 <= at.Width - 24;
+        Paper.Type(canvas, entry.Title, x, y + 20, Paper.Ink, large ? 2 : 1);
+        int below = y + 20 + (large ? 20 : 12);
+        foreach (string line in Paper.Wrap(entry.Place + ".", Paper.Letters(at.Width - 24)))
+        {
+            Paper.Pencil(canvas, line, x, below);
+            below += Paper.LinePitch;
+        }
+
+        float best = flow.File.BestSeconds(entry.Id, flow.Clearance);
+        if (state == CaseState.Closed)
+        {
+            Paper.Stamp(canvas, "CLOSED", new Vector2(at.Center.X, at.Y + 112), -0.16f, Paper.StampRed, scale: 3);
+            Paper.Type(canvas, best > 0f ? $"Best time {MissionReport.Clock(best)}" : "Closed at a higher clearance", x, at.Bottom - 22, Paper.Ink);
+            return;
+        }
+
+        // Open: a photograph on a clip, and what stands in the way of playing it, if anything.
+        Rectangle photo = Paper.PhotoFrame(canvas, new Rectangle(x, at.Y + 78, 92, 62));
+        Paper.Clip(canvas, photo.X + 12, photo.Y - 2);
+        Paper.Pencil(canvas, "no photo yet", photo.X + 6, photo.Center.Y - 3, new Color(150, 154, 160));
+        Paper.Type(canvas, "OPEN", x + 104, at.Y + 84, Paper.Ink, 2);
+        if (!entry.Built)
+        {
+            Paper.Pencil(canvas, "Not built yet.", x + 104, at.Y + 106, Paper.StampRed);
+        }
+
+        if (entry.Id == flow.Withdrawn)
+        {
+            Paper.Stamp(canvas, "WITHDRAWN", new Vector2(at.Center.X + 20, at.Bottom - 34), -0.1f, Paper.StampBlue, scale: 2);
+        }
+    }
+
+    /// <summary>
+    /// The dossier: the folder open flat, two pages a spread. Orders; site and kit; objectives. All the words
+    /// are there at once: nothing types itself out and nothing slides in.
+    /// </summary>
+    private static void DrawDossier(HudCanvas canvas, ScreenFlow flow, Texture2D? scene)
+    {
+        _ = scene;
+        Paper.Desk(canvas);
+        CaseEntry entry = flow.Case!;
+        MissionDef? mission = flow.Mission;
+        int pageWidth = Math.Min(172, (Math.Min(canvas.Width, 364) - 12) / 2), middle = canvas.Width / 2;
+        Rectangle leftPage = new(middle - pageWidth - 2, 14, pageWidth, 204), rightPage = new(middle + 2, 14, pageWidth, 204);
+        Paper.Folder(canvas, new Rectangle(leftPage.X - 5, 10, pageWidth * 2 + 14, 212), 12, 70);
+        Paper.Type(canvas, entry.Title.Length > 11 ? entry.Title[..11] : entry.Title, leftPage.X + 10, 5, Paper.Ink);
+        Paper.Page(canvas, leftPage, Paper.Sheet);
+        Paper.Page(canvas, rightPage, Paper.Sheet);
+        int letters = Paper.Letters(pageWidth - 14), lx = leftPage.X + 7, rx = rightPage.X + 7, top = leftPage.Y + 8;
+        int rows = (leftPage.Height - 30) / Paper.LinePitch;
+
+        switch (flow.Spread)
+        {
+            case 0:
+            {
+                // Orders: typed, and run on to the facing page under the photograph if they are long.
+                Paper.Type(canvas, "FIELD ORDER", lx, top);
+                canvas.Rect(lx, top + 10, pageWidth - 14, 1, Paper.Faded);
+                List<string> order = [];
+                foreach (string paragraph in mission?.Briefing ?? [])
+                {
+                    order.AddRange(Paper.Wrap(paragraph, letters));
+                    order.Add(string.Empty);
+                }
+
+                if (order.Count == 0)
+                {
+                    order.Add("No orders on file.");
+                }
+
+                int onLeft = rows - 2;
+                Paper.Block(canvas, order, lx, top + 16, onLeft);
+                Rectangle photo = Paper.PhotoFrame(canvas, new Rectangle(rx + 6, top + 6, pageWidth - 30, 70));
+                Paper.Clip(canvas, photo.X + 14, photo.Y - 2);
+                Paper.Pencil(canvas, "site photo to come", photo.X + 6, photo.Center.Y - 3, new Color(150, 154, 160));
+                if (order.Count > onLeft)
+                {
+                    Paper.Block(canvas, [.. order.Skip(onLeft)], rx, top + 88, (leftPage.Height - 110) / Paper.LinePitch);
+                }
+
+                break;
+            }
+
+            case 1:
+            {
+                Paper.Type(canvas, "PLAN OF THE SITE", lx, top);
+                canvas.Rect(lx, top + 10, pageWidth - 14, 1, Paper.Faded);
+                DrawPlan(canvas, flow.Site, new Rectangle(lx, top + 16, pageWidth - 14, leftPage.Height - 44));
+                Paper.Type(canvas, "EQUIPMENT", rx, top);
+                canvas.Rect(rx, top + 10, pageWidth - 14, 1, Paper.Faded);
+                Paper.Block(canvas, Paper.Wrap(entry.Place + ".", letters), rx, top + 16, 3, Paper.Faded);
+                Paper.Type(canvas, "As issued.", rx, top + 52);
+                Paper.Type(canvas, "Signed out to: SPARROW", rx, top + 52 + Paper.LinePitch * 2);
+                break;
+            }
+
+            default:
+            {
+                // Every objective is listed. Those above this clearance are blacked out, line for line.
+                Paper.Type(canvas, "OBJECTIVES", lx, top);
+                canvas.Rect(lx, top + 10, pageWidth - 14, 1, Paper.Faded);
+                int y = top + 16;
+                foreach (ObjectiveDef objective in mission?.Objectives ?? [])
+                {
+                    bool cleared = Mission.RankOf(objective.From) <= flow.Clearance;
+                    List<string> wrapped = Paper.Wrap(objective.Text, letters - 2);
+                    Paper.Type(canvas, "-", lx, y);
+                    foreach (string line in wrapped)
+                    {
+                        if (y > leftPage.Bottom - 16)
+                        {
+                            break;
+                        }
+
+                        if (cleared)
+                        {
+                            Paper.Type(canvas, line, lx + 12, y);
+                        }
+                        else
+                        {
+                            Paper.Bar(canvas, lx + 12, y, line.Length);
+                        }
+
+                        y += Paper.LinePitch;
+                    }
+
+                    y += 3;
+                }
+
+                Paper.Type(canvas, "Clearance", rx, top, Paper.Faded);
+                Paper.Type(canvas, ClearanceNames[flow.Clearance], rx, top + Paper.LinePitch);
+                float best = flow.File.BestSeconds(entry.Id, flow.Clearance);
+                Paper.Type(canvas, "Best time", rx, top + 30, Paper.Faded);
+                Paper.Type(canvas, best > 0f ? MissionReport.Clock(best) : "none", rx, top + 30 + Paper.LinePitch);
+
+                // The box the stamp goes in. Confirm on this page issues the case.
+                Rectangle box = new(rx + 8, top + 76, pageWidth - 30, 46);
+                canvas.Rect(box.X, box.Y, box.Width, 1, Paper.Faded);
+                canvas.Rect(box.X, box.Bottom, box.Width, 1, Paper.Faded);
+                canvas.Rect(box.X, box.Y, 1, box.Height, Paper.Faded);
+                canvas.Rect(box.Right, box.Y, 1, box.Height + 1, Paper.Faded);
+                Paper.Pencil(canvas, "stamp here", box.X + 6, box.Bottom - 12, new Color(160, 156, 148));
+                Paper.Stamp(canvas, "ISSUED", new Vector2(box.Center.X, box.Center.Y - 3), -0.08f, Paper.StampRed * 0.35f, scale: 2);
+                break;
+            }
+        }
+
+        Paper.Pencil(canvas, $"{flow.Spread + 1}/{ScreenFlow.Spreads}", rightPage.Right - 24, rightPage.Bottom - 12);
+        Paper.Keys(canvas, flow.Spread == ScreenFlow.Spreads - 1 ? "Enter: issue and go   A D: pages   Esc: cases" : "Enter: next page   Tab: straight in   Esc: cases");
+    }
+
+    /// <summary>The plan of the site: every room's outline, drawn to fit the page, north up.</summary>
+    private static void DrawPlan(HudCanvas canvas, LevelDef? site, Rectangle into)
+    {
+        if (site is null || site.Rooms.Count == 0)
+        {
+            Paper.Pencil(canvas, "no plan on file", into.X + 4, into.Y + 8);
+            return;
+        }
+
+        N.Vector2 low = new(float.MaxValue), high = new(float.MinValue);
+        foreach (RoomDef room in site.Rooms)
+        {
+            foreach (N.Vector2 corner in room.Outline)
+            {
+                low = N.Vector2.Min(low, corner);
+                high = N.Vector2.Max(high, corner);
+            }
+        }
+
+        N.Vector2 size = N.Vector2.Max(high - low, new N.Vector2(1f));
+        float scale = MathF.Min(into.Width / size.X, into.Height / size.Y);
+        Vector2 origin = new(into.X + (into.Width - size.X * scale) / 2f, into.Y + (into.Height - size.Y * scale) / 2f);
+        Vector2 At(N.Vector2 plan) => origin + new Vector2((plan.X - low.X) * scale, (plan.Y - low.Y) * scale);
+        foreach (RoomDef room in site.Rooms)
+        {
+            // Doorways are rooms too, and too small to be worth a line at this size.
+            if (MathF.Abs(SilverSight.Sim.Design.Polygons.SignedArea(room.Outline)) < 1.2f)
+            {
+                continue;
+            }
+
+            for (int i = 0; i < room.Outline.Length; i++)
+            {
+                canvas.Line(At(room.Outline[i]), At(room.Outline[(i + 1) % room.Outline.Length]), 1f, Paper.Ink * 0.75f);
+            }
+        }
+
+        Paper.Pencil(canvas, "N", into.Right - 8, into.Y);
+    }
+
+    /// <summary>
+    /// The redaction: black bars slam across the last view in broken rows until nothing is left but one
+    /// word, and then that goes too. Drawn over the mission's own picture while the view is still falling.
+    /// </summary>
+    /// <param name="canvas">The HUD's picture.</param>
+    /// <param name="clock">Seconds since dying.</param>
+    public static void DrawRedaction(HudCanvas canvas, float clock)
+    {
+        // Not before 0.7 s: the dials have shown what hit you by then.
+        const float starts = 0.7f, full = 1.4f, rowHeight = 12f;
+        if (clock < starts)
+        {
+            return;
+        }
+
+        int rows = (int)MathF.Ceiling(canvas.Height / rowHeight);
+        float each = (full - starts) / rows;
+        int middleRow = rows / 2;
+        for (int row = 0; row < rows; row++)
+        {
+            // Rows come in out of order, the middle one last.
+            int order = row == middleRow ? rows - 1 : (row * 7 + 3) % (rows - 1);
+            float since = clock - starts - order * each;
+            if (since < 0f)
+            {
+                continue;
+            }
+
+            // Each bar is in pieces, with a gap that closes a moment after it lands.
+            int y = (int)(row * rowHeight);
+            int gapAt = (row * 53 + 17) % Math.Max(1, canvas.Width - 40), gap = since < 0.12f ? 26 : 0;
+            canvas.Rect(0, y, gapAt, (int)rowHeight - 1, Color.Black);
+            canvas.Rect(gapAt + gap, y, canvas.Width - gapAt - gap, (int)rowHeight - 1, Color.Black);
+        }
+
+        if (clock >= full)
+        {
+            canvas.Rect(0, 0, canvas.Width, canvas.Height, Color.Black);
+            if (clock < full + 0.2f)
+            {
+                const string name = "SPARROW";
+                canvas.Typed(name, (canvas.Width - HudCanvas.TextWidth(name.Length)) / 2, canvas.Height / 2 - 4, new Color(210, 206, 196));
+            }
+        }
+    }
+
+    /// <summary>The casualty form: typed, the last view clipped to its corner, stamped, and three lines to choose from.</summary>
+    private static void DrawCasualty(HudCanvas canvas, ScreenFlow flow, Texture2D? scene)
+    {
+        Paper.Desk(canvas);
+        Rectangle form = new(canvas.Width / 2 - 124, 10, 248, 206);
+        Paper.Page(canvas, form, Paper.Sheet);
+        int x = form.X + 12, y = form.Y + 10;
+        Paper.Type(canvas, "CASUALTY FORM", x, y);
+        Paper.Type(canvas, "Registry form 7", form.Right - 104, y, Paper.Faded);
+        canvas.Rect(x, y + 11, form.Width - 24, 1, Paper.Ink);
+
+        (string cause, float seconds, int done, int of) = flow.Casualty;
+        (string Label, string Value)[] fields =
+        [
+            ("Case", flow.Case?.Title ?? string.Empty), ("Clearance", ClearanceNames[flow.Clearance]), ("Time in the field", MissionReport.Clock(seconds)),
+            ("Cause", cause), ("Objectives done", $"{done} of {of}"),
+        ];
+        y += 20;
+        foreach ((string label, string value) in fields)
+        {
+            Paper.Type(canvas, label, x, y, Paper.Faded);
+            Paper.Type(canvas, value, x + 110, y);
+            canvas.Rect(x + 108, y + 9, 76, 1, Paper.Faded * 0.5f);
+            y += 13;
+        }
+
+        // The last thing Sparrow saw, as a surveillance frame, clipped to the corner.
+        Rectangle photo = Paper.PhotoFrame(canvas, new Rectangle(form.Right - 86, form.Y + 96, 76, 48));
+        if (scene is not null)
+        {
+            canvas.Photo(scene, photo, new Color(150, 156, 164));
+        }
+
+        Paper.Clip(canvas, photo.X + 30, photo.Y - 5);
+        Paper.Stamp(canvas, "LOST IN THE FIELD", new Vector2(form.X + 92, form.Y + 122), -0.09f, Paper.StampRed, scale: 1);
+
+        // Three ways on, the first picked.
+        string[] choices = ["Re-open the case", "Return to cases", "Quit to title"];
+        y = form.Bottom - 50;
+        canvas.Rect(x, y - 6, form.Width - 24, 1, Paper.Faded);
+        for (int i = 0; i < choices.Length; i++)
+        {
+            if (flow.Picked == i)
+            {
+                Paper.Pick(canvas, x + 12, y, choices[i].Length);
+            }
+
+            Paper.Type(canvas, $"{i + 1}.", x - 2, y, Paper.Faded);
+            Paper.Type(canvas, choices[i], x + 12, y);
+            y += 13;
+        }
+
+        Paper.Keys(canvas, "Enter: choose   W S: move");
+    }
+
+    /// <summary>The after-action report: the mission loop's figures on the same form, and the stamp.</summary>
+    private static void DrawReport(HudCanvas canvas, ScreenFlow flow)
+    {
+        Paper.Desk(canvas);
+        Rectangle form = new(canvas.Width / 2 - 124, 10, 248, 206);
+        Paper.Page(canvas, form, Paper.Sheet);
+        int x = form.X + 12, y = form.Y + 10;
+        Paper.Type(canvas, "AFTER-ACTION REPORT", x, y);
+        canvas.Rect(x, y + 11, form.Width - 24, 1, Paper.Ink);
+        Paper.Type(canvas, flow.Case?.Title ?? string.Empty, x, y + 18);
+        Paper.Type(canvas, ClearanceNames[flow.Clearance], x + 130, y + 18, Paper.Faded);
+        Paper.Block(canvas, flow.Report, x, y + 36, (form.Height - 70) / Paper.LinePitch);
+        Paper.Stamp(canvas, "CLOSED", new Vector2(form.Right - 78, form.Bottom - 42), -0.14f, Paper.StampRed, scale: 3);
+        Paper.Keys(canvas, "Any key: back to the cases");
+    }
+}

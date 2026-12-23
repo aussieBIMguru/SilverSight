@@ -93,7 +93,16 @@ public static class Cases
         _ => null,
     };
 
-    private static readonly Lazy<MissionDef?> RigMission = new(() => HalcyonRig.Build(out _, RigGuards.All).Mission);
+    /// <summary>A case's level, for the plan of the site in its dossier: the rig's from its builder, a designer level's from its file.</summary>
+    public static LevelDef? LevelOf(CaseEntry entry, LevelFiles? custom) => entry.Source switch
+    {
+        CaseSource.StandIn => RigLevel.Value,
+        CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []),
+        _ => null,
+    };
+
+    private static readonly Lazy<LevelDef> RigLevel = new(() => HalcyonRig.Build(out _, RigGuards.All));
+    private static readonly Lazy<MissionDef?> RigMission = new(() => RigLevel.Value.Mission);
 
     private static CaseEntry Case(int number, string title, string place) => new($"case.{number:00}", CaseSource.Campaign, number, title, place);
 }
