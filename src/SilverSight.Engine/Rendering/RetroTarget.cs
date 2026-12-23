@@ -31,6 +31,12 @@ public sealed class RetroTarget : IDisposable
         _sprites = new SpriteBatch(device);
     }
 
+    /// <summary>
+    /// The low-res picture itself, as last drawn: for showing it somewhere other than the whole window, such
+    /// as a panel of the level designer. It is replaced when the size changes; don't keep hold of it.
+    /// </summary>
+    public Texture2D Picture => _target;
+
     /// <summary>Width divided by height.</summary>
     public float Aspect => _target.Width / (float)_target.Height;
 

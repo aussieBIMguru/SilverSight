@@ -21,7 +21,7 @@ Change the number, the name and the model to match the table. If a limit stops i
 | **[R8](rounds/R8_DEVICES_GADGETS.md)** | Terminals, safes, planting, explosions, lasers | Fable | Closed 23 Dec; played, "ok for now" |
 | **[R9](rounds/R9_ARSENAL.md)** | Knife, shotgun, grenades, pickups, gamepad | Fable | Closed 23 Dec; played, "ok for now" |
 | **[R10](rounds/R10_ENGINE_PROOF.md)** | Review, the `all` bay, speed, sign-off | Fable | Built 23 Dec; **waiting for Gavin to play it and sign off the engine** |
-| **[R11](rounds/R11_DESIGNER.md)** | Level designer | Fable | Goes ahead without the sign-off, this once (D-120) |
+| **[R11](rounds/R11_DESIGNER.md)** | Level designer | Fable | Built 23 Dec without the sign-off, this once (D-120); **waiting for Gavin to use it** |
 | R12 | Mission loop: objectives, wrist computer, results, hostages (M7); more looks and types of people, planned from the campaign | Fable | After R11, unattended, this once (D-120). Written when R11 closes |
 | R13 | Mission 1: Barracks (M8) | | |
 | R14 | The dossier, music, menus (M9) | | |

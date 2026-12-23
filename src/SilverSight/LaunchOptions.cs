@@ -102,6 +102,23 @@ public sealed record LaunchOptions
     /// </summary>
     public string? EditName { get; init; }
 
+    /// <summary>
+    /// With <see cref="Edit"/> in a smoke run: a pretend pointer for the panels (<c>--pointer x1,y1,x2,y2</c>,
+    /// in window pixels). It rests at the first place, presses the left button there, and drags to the second,
+    /// so a still can show a pick or a drag without a real mouse being touched.
+    /// </summary>
+    public (int FromX, int FromY, int ToX, int ToY)? Pointer { get; init; }
+
+    /// <summary>
+    /// With <see cref="Edit"/> in a smoke run: play the level from the designer after a few frames, as F5
+    /// does (<c>--edit-play</c>), and with <c>--edit-play back</c> come back from it a few frames later, as
+    /// Escape does. For stills of both, with no key pressed.
+    /// </summary>
+    public string? EditPlay { get; init; }
+
+    /// <summary>With <see cref="Edit"/>: the designer tool to start with, by name (<c>--tool room</c>).</summary>
+    public string? Tool { get; init; }
+
     /// <summary>Play a designed level instead of the rig (<c>--level name</c>): one from <c>assets/levels/custom</c>.</summary>
     public string? LevelName { get; init; }
 
@@ -286,6 +303,38 @@ public sealed record LaunchOptions
 
                 case "--edit":
                     options = options with { Edit = true, EditName = HasValue(args, i) ? args[++i] : null };
+                    break;
+
+                case "--pointer":
+                    int[] places = HasValue(args, i)
+                        ? [.. args[i + 1].Split(',').Select(part => int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out int pixel) ? pixel : -1)]
+                        : [];
+                    if (places.Length == 4 && places.All(pixel => pixel >= 0))
+                    {
+                        options = options with { Pointer = (places[0], places[1], places[2], places[3]) };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--pointer needs four window pixels, e.g. --pointer 300,200,420,260");
+                    }
+
+                    break;
+
+                case "--edit-play":
+                    options = options with { EditPlay = HasValue(args, i) ? args[++i] : "stay" };
+                    break;
+
+                case "--tool":
+                    if (HasValue(args, i))
+                    {
+                        options = options with { Tool = args[++i] };
+                    }
+                    else
+                    {
+                        warnings.Add("--tool needs a designer tool's name, e.g. --tool room");
+                    }
+
                     break;
 
                 case "--level":

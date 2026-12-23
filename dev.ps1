@@ -8,7 +8,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('help', 'doctor', 'build', 'test', 'run', 'smoke', 'check', 'clean', 'textures', 'bench', 'levels')]
+    [ValidateSet('help', 'doctor', 'build', 'test', 'run', 'smoke', 'check', 'clean', 'textures', 'bench', 'levels', 'edit')]
     [string]$Command = 'help',
 
     [ValidateSet('Debug', 'Release')]
@@ -94,6 +94,11 @@ try {
         'build' { Invoke-Build }
         'test' { Invoke-Build; Invoke-Test }
         'run' { Invoke-DotNet (@('run', '--project', $App, '-c', $Configuration, '--no-launch-profile', '--') + $GameArguments) }
+        'edit' {
+            # The level designer: .\dev.ps1 edit cellar opens or starts assets/levels/custom/cellar.json;
+            # with no name it opens the rig to look at.
+            Invoke-DotNet (@('run', '--project', $App, '-c', $Configuration, '--no-launch-profile', '--', '--edit') + $GameArguments)
+        }
         'smoke' { Invoke-Build; Invoke-Smoke }
         'check' { Invoke-Build -FreshShaders; Invoke-Test; Invoke-Smoke; Write-Host 'ALL GREEN' -ForegroundColor Green }
         'bench' {
@@ -120,6 +125,7 @@ try {
             Write-Host '  build    build, warnings as errors'
             Write-Host '  test     build and run the tests'
             Write-Host '  run      play the game; arguments after -- go to it, e.g. run -- --bay ambush'
+            Write-Host '  edit     the level designer: edit <name> opens or starts a level; edit alone opens the rig'
             Write-Host '  smoke    build, run for a moment, save artifacts/smoke.png'
             Write-Host '  check    build + test + smoke: run before every commit'
             Write-Host '  levels   rewrite assets/levels from the C# builders'

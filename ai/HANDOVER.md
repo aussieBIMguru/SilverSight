@@ -5,14 +5,15 @@
 ## Now
 
 - **[R10](rounds/R10_ENGINE_PROOF.md) (engine proof) is built up to its sign-off and waiting for Gavin to play it.** Its play-test sheet is at the foot of the round file: `.\dev.ps1 run -- --bay all`, quiet by night and loud by day, about forty minutes. **The engine is not signed off until he has.**
-- **What R10 did:** a review of the whole codebase by four fresh readers (thirty-odd real faults fixed, each with a test; seven oversized files split); `--bay all`, the whole rig from a new boat landing to the helipad with everyone on it; a bot that plays it end to end, loud and quiet; `.\dev.ps1 bench` (the worst frame of the whole rig is under a millisecond on this PC); the rig as a level file held to its builder.
-- **R11 and R12 go ahead without waiting for the sign-off** (D-120, Gavin, 23 Dec 2026: "go forward with the next 2 rounds after that in sequence unattended"). If his play of R10 says the fight or the sneaking isn't fun, that is fixed first and some of R11 and R12 may be redone.
+- **What R10 did:** a review of the whole codebase by four fresh readers (thirty-odd real faults fixed, each with a test; seven oversized files split); `--bay all`, the whole rig from a new roofed boat dock to the helipad with everyone on it; a bot that plays it end to end, loud and quiet; `.\dev.ps1 bench` (the worst frame of the whole rig is under a millisecond on this PC); the rig as a level file held to its builder.
+- **[R11](rounds/R11_DESIGNER.md) (level designer) is built and waiting for Gavin to use it.** `.\dev.ps1 edit example` opens a small level that is already made; `.\dev.ps1 edit <name>` starts one. The guide is one page: [`DESIGNER.md`](DESIGNER.md). Its play-test sheet is at the foot of the round file. **Nobody has used it with a hand:** every click's decision has a test and clicks were tried with a pretend pointer in stills, but typing, shortcuts, menus, the wheel, panning and flying have never been tried by anyone.
+- **R11 and R12 go ahead without waiting for the sign-off** (D-120, Gavin, 23 Dec 2026: "go forward with the next 2 rounds after that in sequence unattended"). If his play of R10 says the fight or the sneaking isn't fun, that is fixed first and some of R11 and R12 may be redone. **R12 (mission loop) is next;** its round file is written when it starts.
 - **Asked for, for R12** (Gavin, 23 Dec 2026): more looks and types of people, a woman in a dress among them, planned from `CAMPAIGN.md` and `STORY.md` to cover all twelve missions. In the backlog under Ideas.
 - **Two things R10's bot found for Gavin to judge:** the difficulties are far apart over a whole level (a regular player clears it loud 12 in 12 on Agent, 6 on Secret Agent, never on Covert Agent) with nothing on the rig to heal or re-armour you; and a stray round can jam a needed lock for good.
 - **A rule changed in R10: what can't be drawn can't be seen.** A line of sight that leaves the rooms (over a rail, across open water) is now "not seen" for guards, cameras and reach. If a guard fails to see the player somewhere he plainly should, this is the first place to look (`Level.HasLineOfSight`).
 - **R5 to R9 are closed** on Gavin's "ive tested all of these, they are ok for now" (23 Dec 2026; [`rounds/SIGNOFF_R5_R9.md`](rounds/SIGNOFF_R5_R9.md)). None of it is final tuning. D-116 stands (any bullet in the head kills; Covert Agent is easier for it).
 - **Not yet tried by Gavin, from R4:** the scope after its fix, the strike by hand, the louder Wren 9, bullet holes on a door (`--bay door`). **No gamepad has ever been plugged in.**
-- **State:** 0 warnings, 870 tests pass and one measurement is skipped by design (about 22 s), `.\dev.ps1 check` green. All committed on `develop`, nothing pushed.
+- **State:** 0 warnings, 947 tests pass and one measurement is skipped by design (about 22 s), `.\dev.ps1 check` green. All committed on `develop`, nothing pushed.
 - **Tooling:** `git` isn't on PATH; use GitHub Desktop's copy (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`). Shaders build through the `dotnet-mgcb` local tool. Don't add `2>&1` to `dotnet` commands in PowerShell 5.1: it turns stderr lines into errors. Warnings are errors in every build now (`Directory.Build.props`); shader warnings fail `dev.ps1 build` and `check`.
 - [`KICKOFF.md`](KICKOFF.md) lists every round and how to start it. The story is in [`STORY.md`](STORY.md).
 
@@ -25,8 +26,8 @@
 | R5, R6 Guards | M4 | Closed; "ok for now" |
 | R7 to R9 Devices, gadgets, arsenal | M5 | Closed; "ok for now" |
 | R10 Engine proof | M5 | **Built; waiting for Gavin's sign-off** |
-| R11 Level designer | M6 | Next (D-120) |
-| R12 Mission loop | M7 | After R11 (D-120); its file is written when R11 closes |
+| R11 Level designer | M6 | **Built; waiting for Gavin to use it** |
+| R12 Mission loop | M7 | Next (D-120) |
 
 ## Working
 
@@ -35,9 +36,10 @@
 - **Guns (sim):** seven on one state machine: four guns, the Harrow 12 pump shotgun, a knife (slash, or throw and fetch), grenades (cook, bounce). A shot is a ray; the nearest of wall, prop, door or body part wins. Rounds go through glass and wooden doors, weaker. Each round reports its own flight for its tracer.
 - **Figures and guards (sim):** every character's body, pose, hit zones, health, marks, hats. Guards route through rooms and portals; notice by the sight table; hear through portals; find bodies. Post, patrol, habits, chat, curious, investigate, spotted, search, alarm, hands up, fetch a dropped gun. Armed and spotted, they fight: bursts as real rays, three firing at once, kneel, sidestep, roll, advance, the odd grenade. Officer, alarm waves from the barracks, three difficulties.
 - **Devices (sim):** locked, one-way and windowed doors; glass; cards, keys, decoder, jammer; readers, locks, cameras, microphones, breaker boxes, spotlights; terminals; a safe cracked by ear; bug, tracker, copier, charge; explosions stopped by walls; fuel drums; generators; laser beams; quest items.
-- **Levels:** `LevelDef` records, built in C# (`HalcyonRig`) and written as JSON (`LevelJson`, `assets/levels/halcyon.json`).
+- **Levels:** `LevelDef` records, built in C# (`HalcyonRig`) and written as JSON (`LevelJson`, `assets/levels/halcyon.json`), or made in the designer (`assets/levels/custom/<name>.json`) and played with `--level <name>`.
+- **Level designer** (`--edit`): plan and 3D views, seventeen tools, properties to type, a checker that points at each problem, undo for every step, safe saves with a backup and an autosave, F5 to play and Esc to come back. How it is put together: ENGINE §10. **Rooms are the spaces and walls are the gaps:** rooms that touch are joined by the designer itself.
 - **Drawing:** the level through its portals with baked and live light; figures; the gun and hands; marks; tracers (hidden by what is in front of them); muzzle flash. **HUD** on its own low-res picture. **Sound:** 46 synthesised effects placed by position, footsteps by floor, room echo, wind, sea and hum. **Input:** mouse and keys or gamepad; `bindings.json` beside the exe.
-- **The rig:** block, pump room, boat landing, drill hall, secure wing, deck and helipad, lamp store, firing range, drill room, barracks. Day or night. Bays: `all`, `move`, `deck`, `light`, `range`, `hud`, `dummy`, `guards`, `ambush`, `devices`. Who is on the rig in each is in `Game/Bays.cs`.
+- **The rig:** block, pump room, boat dock, drill hall, secure wing, deck and helipad, lamp store, firing range, drill room, barracks. Day or night. Bays: `all`, `move`, `deck`, `light`, `range`, `hud`, `dummy`, `guards`, `ambush`, `devices`. Who is on the rig in each is in `Game/Bays.cs`.
 
 ## Repainting a texture
 
@@ -47,7 +49,8 @@ Copy the PNG from `assets/textures/generated` to `assets/textures/custom` with t
 
 Smoke runs send no key presses, so anything that needs input or time is proven by tests and by stills set up from the command line. **Claude has heard nothing and seen nothing move.**
 
-- **From R10:** anything in the `all` bay moving (the bot's runs are headless); a tracer in flight; lamps re-baking after a blast; a restart after dying with the alarm on; the bench's window. Seen as stills: the landing by day and night, the launch, the corridor with a patrol, the deck at night with the garrison, the drill hall with the kit, the wing's lobby.
+- **From R11, the designer:** never tried by anyone: typing in a box, every keyboard shortcut, the menus (new, open, save, save as, the backup), the wheel, panning, flying the 3D view, F5 and Esc by key, the autosave firing, and all of it in motion. Seen as stills, some with a pretend pointer: the rig and the example in the plan; a crate dragged with the 3D view following; a wall dragged; a room being dragged out with its size; each kind of thing picked with its properties; playing from the designer and coming back. If a grey "Assertion failed" box appears, it is Dear ImGui refusing something a panel asked (ENGINE §10).
+- **From R10:** anything in the `all` bay moving (the bot's runs are headless); a tracer in flight; lamps re-baking after a blast; a restart after dying with the alarm on; the bench's window. Seen as stills: the dock, the launch, the corridor with a patrol, the deck at night with the garrison, the drill hall with the kit, the wing's lobby.
 - **Sound:** Gavin has heard the guns, the shotgun, the alarm's dent and blast, and passed them "ok for now". Unheard by anyone as far as is known: voices, the safe's ticks, laser trip, footsteps by floor, echoes, the loops.
 - **Motion Gavin has now seen** (R5 to R9 sign-off): guards walking, reacting, falling and fighting; devices in use; thrown things. He gave no detail, so treat none of it as tuned.
 - **No laptop has run the bench.** No gamepad has been connected.
@@ -66,6 +69,7 @@ All first guesses. Guns and HUD: the table in R4's play-test sheet. Guards: `Sim
 - Recoil is drawn but doesn't move your aim (D-76). Every gunshot has the same tail whatever room it is fired in.
 - Moving lights cast no shadows inside the rooms they reach; a shadow smaller than a room's light cell doesn't show.
 - Drawing allocates about 100 bytes a frame from somewhere not traced. The sim allocates nothing in steady play.
+- The designer's gaps are in the backlog under "Level designer: left out of R11".
 - `LevelDef.cs` is 564 lines of records, to split when next added to. The rest of R10's smaller findings are in the backlog under "From R10's review".
 
 ## Code map
@@ -73,7 +77,9 @@ All first guesses. Guns and HUD: the table in R4's play-test sheet. Guards: `Sim
 ```
 src/SilverSight/          Program (crash log, --dump-sounds, --dump-levels), LaunchOptions,
                           GameHost (loop) + .Bay (start, restart, day and night) + .Pause + .Debug (keys, smoke, bench)
-src/SilverSight.Engine/   Input/InputDevices; Rendering/RetroTarget, HudCanvas, MeshBuilder, Mesh, DynamicMesh,
+                          + .Edit (the designer in the window) + .Edit.Files (open, save, play and come back)
+                          Design/DesignerUi (panels) + .Menu, .Plan, .Properties, .Properties.Things
+src/SilverSight.Engine/   Ui/ImGuiLayer (our binding to Dear ImGui); Input/InputDevices; Rendering/RetroTarget, HudCanvas, MeshBuilder, Mesh, DynamicMesh,
                           WorldEffect, MipChain, LineBatch, CodeTexture, PixelFont, SceneRefreshClock;
                           Audio/Synth, SfxPreset, SoundPlayer, LoopSynth; Content/Shaders/World.fx
 src/SilverSight.Game/     Bays (who is on the rig in each bay, where you start, with what, when a death restarts)
@@ -83,6 +89,8 @@ src/SilverSight.Game/     Bays (who is on the rig in each bay, where you start, 
                           Hud/HudState (+ HudDirector), HudRenderer (+ .Screens), PauseMenu
                           Audio/Sounds (+ .Arsenal), SoundDirector (+ .Rooms); Art/TextureFiles, TextureSet, GunModels
                           Debug/DebugToggles, DebugOverlay, LevelOverlay, FrameStats, BenchRun
+                          Design/EditorState (+ .Tools: what every click does), PlanView (camera, picking),
+                          LevelFiles (save, backup, autosave), ExampleLevel (the worked example's recipe)
 src/SilverSight.Sim/      GameSim (the step) + .Use, .Noise, .Fight, .Blast, .Weapons, .Thrown
                           Core/FixedTimestep, SimEvent (+ SimRandom), Difficulty; Input/PlayerCommand
                           World/LevelDef, LevelJson, Level (+ LevelParts, LevelGeometry, LevelQueries), LevelState,
@@ -98,10 +106,13 @@ src/SilverSight.Sim/      GameSim (the step) + .Use, .Noise, .Fight, .Blast, .We
                           Gear/Devices (using one) + .Inventory, .Power (breaking, switching), .Watch, .Screens,
                           .Plant, .Lasers; DeviceStatus; LockCheck
                           Levels/HalcyonRig (+ .Bays, .Light, .Range, .Night, .Guards, .Wing, .All)
+                          Design/LevelEdit (+ .Doorways, .Things: every change to a level), LevelDocument (undo),
+                          Snap, Polygons, LevelCheck (the validator)
 tools/SilverSight.TextureGen/  the texture painter
-assets/textures/          generated/ (the tool's) and custom/ (Gavin's; wins);  assets/levels/halcyon.json
+assets/textures/          generated/ (the tool's) and custom/ (Gavin's; wins)
+assets/levels/            halcyon.json (the builder's); custom/ (the designer's; example.json is held to its recipe)
 tests/SilverSight.Tests/  One file per class or topic. Support/WalkerBot, FighterBot, RigBot (plays the whole rig).
-                          Levels/WholeRigTests, WholeRigSpeedTests, LevelJsonTests are R10's.
+                          Levels/WholeRigTests, WholeRigSpeedTests, LevelJsonTests are R10's. Design/ is R11's.
 ```
 
 `Game` on its own means the `SilverSight.Game` namespace, so write MonoGame's class as `Microsoft.Xna.Framework.Game`. In Game code, `N` is an alias for `System.Numerics`.
@@ -122,6 +133,7 @@ After `dotnet run --project src/SilverSight --`, or `.\dev.ps1 run --`:
 - `--hud-demo [terminal|safe|inventory]`. `--paused`. `--view x,y,z,yaw,pitch`. `--map`. `--doors-open`. `--break id,id`. `--flash`. `--time seconds`. `--4x3`.
 - `--smoke [file.png]`: 30 frames, save the picture and `<file>_window.png`, exit.
 - `--bench [file.txt]` `--bench-seconds n`: measure the rig's widest views and exit. `--dump-sounds [folder]`. `--dump-levels [folder]`.
+- `--edit [name]`: the designer. `--level name`: play a designed level. For stills of the designer in a smoke run: `--pointer x1,y1,x2,y2` (a pretend pointer that presses and drags), `--tool name`, `--edit-play [back]`.
 
 ## Controls and debug keys
 
@@ -132,4 +144,4 @@ After `dotnet run --project src/SilverSight --`, or `.\dev.ps1 run --`:
 
 ## Commands
 
-`.\dev.ps1 check` before every commit (build with fresh shaders, test, smoke; then open `artifacts/smoke.png`). `.\dev.ps1 textures` after changing a painter. `.\dev.ps1 levels` after changing the rig. `.\dev.ps1 bench` to measure speed.
+`.\dev.ps1 check` before every commit (build with fresh shaders, test, smoke; then open `artifacts/smoke.png`). `.\dev.ps1 textures` after changing a painter. `.\dev.ps1 levels` after changing the rig or the example's recipe. `.\dev.ps1 bench` to measure speed. `.\dev.ps1 edit [name]` for the designer.

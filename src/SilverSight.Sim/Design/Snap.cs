@@ -23,7 +23,14 @@ public enum SnapKind
 /// <param name="Reach">How near a corner or a wall the pointer must be to snap to it, in metres.</param>
 /// <param name="ToRooms">Whether to snap to corners and walls at all.</param>
 /// <param name="WallThickness">The gap left for a wall, in metres: a point this far outside a wall snaps there.</param>
-public readonly record struct SnapSettings(float Grid = 0.1f, float Reach = 0.25f, bool ToRooms = true, float WallThickness = 0.3f);
+public readonly record struct SnapSettings(float Grid = 0.1f, float Reach = 0.25f, bool ToRooms = true, float WallThickness = 0.3f)
+{
+    /// <summary>
+    /// The usual settings: a 10 cm grid, corners and walls within 25 cm, walls 30 cm thick. Ask for this by
+    /// name: a bare <c>new()</c> of a struct is all zeros, which is every kind of snapping switched off.
+    /// </summary>
+    public static SnapSettings Standard => new(0.1f, 0.25f, true, 0.3f);
+}
 
 /// <summary>A snapped point and what it snapped to.</summary>
 /// <param name="Point">The point to use.</param>

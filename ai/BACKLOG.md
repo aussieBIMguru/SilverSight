@@ -105,6 +105,24 @@ None yet.
 - The texture tool's tile check steps over joints up to 4 pixels wide. A wider deliberate border would need the texture marked as not tiling.
 - Open areas: uneven ground and foliage (D-51) need an answer before Mission 8.
 
+## Level designer: left out of R11
+
+Nobody had used the designer when these were written; Gavin's first session will reorder them and add to them.
+
+- **Sound on the plan:** how far a shot or a footstep carries from the pointer, through portals and doors (`SoundPaths` has the answer; only the drawing is missing).
+- **Sight as it really is:** a guard's view is drawn as a plain 90° cone to 12 m. It should stop at walls and use the sight table.
+- **One wall, one texture:** a room's walls all wear one texture. Painting a single wall needs the level format to hold it.
+- **Copy and paste; picking several things;** dragging a box round a group.
+- **Turning:** a room or a crate can't be rotated. Crates sit square to the grid.
+- **A doorway can't be moved or resized once cut:** delete its two small rooms and cut it again.
+- **Glass and drums** are crates with a box ticked in Properties, not tools of their own.
+- **Terminals' lines and a guard's "chats with"** can't be edited in the panels (the commands exist).
+- **Objectives** and anything about difficulty: R12.
+- **The window's own X closes without asking or autosaving.** File, Close does autosave a named level.
+- **Dear ImGui's assertions stop the program with a dialog.** One is known and avoided (ENGINE §10). A build of cimgui without assertions, or a check of every panel by the pretend pointer in `dev.ps1 check`, would make this safe.
+- **A bot that plays a designed level** end to end: needs objectives (R12).
+- `--pointer`, `--tool` and `--edit-play` have no tests of their own; they are tools for stills.
+
 ## Ideas
 
 - **More looks and types of people (Gavin, 23 Dec 2026; for R11 or R12).** "Maybe add on to those rounds more NPC/guard looks and types, possibly a woman in dress base for when we do embassy mission so not everyone is a dude." Today every figure is one male body in one of two outfits (guard, officer). Wanted: a second body base, a woman, with a dress as one of her outfits (the skirt as its own shaped part or parts, so hit zones still follow what is drawn); more outfits and faces on both bases (civilian suit, scientist's coat, mechanic's overalls, a second guard uniform, hair and hats); and more guard types where a mission wants them (see "More guard types" below). Belongs with R12, where civilians and hostages arrive and need to be told from guards at a glance; the designer (R11) needs only to be able to pick an outfit by name. **Plan it from the campaign first** (Gavin, same day: "look at mission and campaign and plan the looks to suit and cover all of those levels"): read `CAMPAIGN.md` and `STORY.md`, list who appears in each of the twelve missions (guards by place and climate, officers, civilians, staff, the named cast), and settle one table of bases, outfits and faces that covers all of them before drawing any.

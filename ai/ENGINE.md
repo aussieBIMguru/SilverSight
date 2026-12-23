@@ -1,6 +1,8 @@
 # SilverSight: Engine design
 
-*Version 0.11 · 23 Dec 2026. The design from the top down: the whole first, then each system, then how each is proven. `BRIEF.md` says what the game is; this says how the engine is put together. Numbers are first guesses.*
+*Version 0.12 · 23 Dec 2026. The design from the top down: the whole first, then each system, then how each is proven. `BRIEF.md` says what the game is; this says how the engine is put together. Numbers are first guesses.*
+
+*0.12 adds the level designer as built in R11 (§10).*
 
 *0.11 records what R10's review and proof settled: a look that leaves the level sees nothing (§3), one rule for what breaks a device (§8), each round reporting its own flight (§5), levels as files, and how speed is measured (§9).*
 
@@ -389,3 +391,37 @@ Every system gets three kinds of proof before the next one starts:
 ### Measuring speed (R10)
 
 `.\dev.ps1 bench` runs a Release build with the frame rate unlimited, puts a free camera at each of the rig's widest views in turn with everyone on the rig, and writes `artifacts/bench.txt`: frame time (mean, p50, p95, p99, worst), the update and draw shares, triangles against the two budgets in §4, draw calls, and bytes allocated a frame. It says HELD or NOT HELD against a sixtieth of a second, and IN or OVER BUDGET. Two tests cover the sim's side: a steady step of the whole rig allocates nothing, and half an hour of it leaves nobody stuck and nothing growing.
+
+## 10. The level designer (R11)
+
+Inside the game's exe, opened with `--edit [name]`. How to use it is `DESIGNER.md`; this is how it is put together.
+
+### Four layers, and where a decision may live
+
+| Layer | Where | Holds | Knows about |
+|---|---|---|---|
+| The document | `Sim/Design/` | `LevelEdit` (every change, as a pure function from one `LevelDef` to the next, or a refusal with a reason), `LevelDocument` (history), `Snap`, `Polygons`, `LevelCheck` | Nothing but the level records |
+| The editor | `Game/Design/` | `EditorState`: the tool in hand, what is picked, what a pointer press, move and release do. `PlanView`: the plan's camera and what is under a point. `LevelFiles`. | The document. No window, no ImGui |
+| The panels | `SilverSight/Design/DesignerUi*` | What is drawn where, and passing the pointer on | The editor, Dear ImGui |
+| The window | `GameHost.Edit*` | Files, the game's picture of the level, flying, playing and coming back | Everything |
+
+**A decision about the level is never made in the panels or the window.** That is what lets a test draw a level "by hand": `EditorStateTests` and `ExampleLevel` make levels with pointer events alone.
+
+### The rules it works by
+
+- **The document is a `LevelDef`**, the same records the game loads. Nothing is changed in place, so undo is a list of whole levels and a snapshot costs one reference. A drag previews its edit from the level as it was when the drag began, and becomes one step of history when it ends.
+- **Rooms are the spaces; walls are the gaps.** `LevelEdit.Relink` remakes every join after any change to rooms: two rooms that touch along an edge, with heights that overlap, get a portal over the shared span. A door stays with the join between the same two rooms. Run on the rig, it gives exactly the portals the builder made by hand.
+- **A doorway is a small room across a wall's thickness**, in two halves with the door between them, as on the rig.
+- **A concave outline is cut into convex rooms** as it is drawn (D-50), which then join by the rule above.
+- **An edit that would break the level is refused with a reason**, shown in the status line; the level is never left half changed.
+- **The picture beside the plan is the game's own.** When the document's revision changes, the level is built and handed to `GameHost.UseSim` with the guards frozen. A level that can't be built says so in the status line and the last good picture stays.
+- **Playing from the designer** builds a fresh sim from the document as it stands, saved or not; coming back throws that sim away.
+- **Files:** a save is written whole to a temporary file, read back, and only then replaces the old file, which is kept as `.bak`. Names are letters, digits, hyphens and underscores. The rig's own file is never written by the designer.
+
+### Dear ImGui
+
+`Engine/Ui/ImGuiLayer` is our own binding to `ImGui.NET`: it feeds the mouse, keys and typed text in and draws the vertex lists out. **Dear ImGui's own assertions are native and stop the program with a dialog** (they can't be caught). One is known and avoided: a number box must not be asked to "return true on Enter"; `DesignerUi.Number` and `.Point` keep what is typed until the box is left instead.
+
+### How it is proven
+
+Every command and every tool has tests with no window. Two parts of the rig are made again from nothing by the commands and compared with the builder's (`RigRemadeTests`). The example level is held to its recipe and played. The panels are proven by stills, with a pretend pointer where a click or a drag is needed (`--pointer`, `--tool`, `--edit-play`). What that leaves unproven is in the handover.

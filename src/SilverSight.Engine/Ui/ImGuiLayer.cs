@@ -65,6 +65,13 @@ public sealed class ImGuiLayer : IDisposable
         ImGuiIOPtr io = ImGui.GetIO();
         io.BackendFlags |= ImGuiBackendFlags.RendererHasVtxOffset;
         io.ConfigWindowsMoveFromTitleBarOnly = true;
+
+        // Dear ImGui would otherwise write imgui.ini into whatever folder the game was started from. The
+        // panels are laid out afresh every frame, so there is nothing in it worth keeping.
+        unsafe
+        {
+            io.NativePtr->IniFilename = null;
+        }
         io.FontGlobalScale = MathF.Max(0.5f, scale);
         ImGui.GetStyle().ScaleAllSizes(MathF.Max(0.5f, scale));
         ImGui.StyleColorsDark();
@@ -306,6 +313,11 @@ public sealed class ImGuiLayer : IDisposable
         for (int i = 0; i < 26; i++)
         {
             map.Add((Keys.A + i, ImGuiKey.A + i));
+        }
+
+        for (int i = 0; i < 12; i++)
+        {
+            map.Add((Keys.F1 + i, ImGuiKey.F1 + i));
         }
 
         for (int i = 0; i < 10; i++)

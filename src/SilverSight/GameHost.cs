@@ -172,8 +172,26 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         float frameSeconds = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
         // Paused, the mouse is let go: the window can be left, and the first frame back gives no look.
-        _devices.Poll(Window, captureMouse: ReadsDevices && IsActive && !_paused && !Editing);
+        _devices.Poll(Window, captureMouse: ReadsDevices && IsActive && !_paused && (!Editing || _flying));
         IsMouseVisible = !_devices.MouseCaptured;
+        if (Editing)
+        {
+            // The designer has the window: no pause menu, no sim steps, no sounds.
+            UpdateDesigner(frameSeconds, gameTime.ElapsedGameTime.TotalSeconds);
+            _previousPad = _devices.Pad;
+            _previousMouse = _devices.Mouse;
+            base.Update(gameTime);
+            return;
+        }
+
+        bool smokeBack = _playTesting && !ReadsDevices && _options.EditPlay == "back" && _framesDrawn >= SmokeBackAtFrame;
+        if (smokeBack || (_playTesting && ReadsDevices && _devices.WasKeyPressed(Keys.Escape)))
+        {
+            StopPlayTest();
+            base.Update(gameTime);
+            return;
+        }
+
         if (ReadsDevices && (_devices.WasKeyPressed(Keys.Escape) || PadPressed(Buttons.Start)))
         {
             _paused = !_paused;
@@ -292,6 +310,18 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
             _presenter.DrawScene(_target, _sim, new SceneRequest(camera, _toggles.Look, !_toggles.FlyCamera, crosshair, _toggles.MapLines));
         }
 
+        if (Editing)
+        {
+            // The designer shows the picture in a panel of its own, with no HUD.
+            _hudCanvas.Begin();
+            _hudCanvas.End();
+            _stats.AddFrame(gameTime.ElapsedGameTime.TotalSeconds, _stepsThisFrame, redraw);
+            DrawDesigner((float)gameTime.ElapsedGameTime.TotalSeconds);
+            FinishSmokeRun(_target, _hudCanvas);
+            base.Draw(gameTime);
+            return;
+        }
+
         // The HUD is drawn into its own low-res picture every frame, then both are scaled up to the window.
         _hudCanvas.Begin();
         if (_options.HudDemo)
@@ -320,7 +350,6 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
             _overlay.Draw(_target.PresentedArea);
         }
 
-        DrawDesigner((float)gameTime.ElapsedGameTime.TotalSeconds);
         FinishSmokeRun(_target, _hudCanvas);
         NoteBenchFrame(System.Diagnostics.Stopwatch.GetElapsedTime(drawStart).TotalMilliseconds);
         base.Draw(gameTime);

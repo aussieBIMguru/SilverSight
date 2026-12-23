@@ -1,6 +1,6 @@
 # R11: Level designer
 
-*Outlined 22 Dec 2026 · Started 23 Dec 2026 · Milestone M6 · Unattended · Status: Building*
+*Outlined 22 Dec 2026 · Started 23 Dec 2026 · Milestone M6 · Unattended · Status: Play-test (built 23 Dec 2026; nobody has used it with a hand yet)*
 
 Started straight after R10's build, **before Gavin has signed off the engine**, on his instruction (D-120). The outline was checked against the code on 23 Dec 2026; what changed is under "Settled questions".
 
@@ -38,10 +38,10 @@ Objectives and difficulty settings (R12), sharing missions, texture painting, a 
 | P0 | ImGui in the window | Panels draw over the game with mouse and keyboard, in a new `--edit` mode. A still shows them. **If ImGui.NET won't run with this MonoGame, stop and say so.** | Done |
 | P1 | The document | Editing as a pure layer in the sim project: commands on a `LevelDef`, joins remade, concave outlines cut, snapping, undo and redo by snapshot, stable ids. Fully tested with no window. | Done |
 | P2 | Check and files | The validator (BRIEF §7's list) with each problem pointing at the thing at fault. Save, load, backup and autosave, never losing work. `--level` plays a file. | Done |
-| P3 | Plan view | The level drawn in plan, floor by floor; pan, zoom, grid; pick a room, corner, wall or thing; tools to draw a room, move things, make a doorway, place each kind of thing. The picking and tool logic is pure and tested; the drawing is seen in a still. | |
-| P4 | 3D view and properties | The game's own picture of the document beside the plan, rebuilt after each change; fly; a properties panel with numbers to type for whatever is selected; textures and lamps. | |
-| P5 | People, wiring and play | Guards and patrol routes, devices and their links drawn as lines; sight and sound overlays; the validation list that jumps to each problem; F5 plays from the cursor with unsaved changes and Esc comes back; routes on the plan. | |
-| P6 | Prove it | Two parts of the rig rebuilt from nothing by commands alone and compared with the builder's. A one-page guide for Gavin. Wrap-up. | |
+| P3 | Plan view | The level drawn in plan, floor by floor; pan, zoom, grid; pick a room, corner, wall or thing; tools to draw a room, move things, make a doorway, place each kind of thing. The picking and tool logic is pure and tested; the drawing is seen in a still. | Done |
+| P4 | 3D view and properties | The game's own picture of the document beside the plan, rebuilt after each change; fly; a properties panel with numbers to type for whatever is selected; textures and lamps. | Done; flying not tried |
+| P5 | People, wiring and play | Guards and patrol routes, devices and their links drawn as lines; sight and sound overlays; the validation list that jumps to each problem; F5 plays from the cursor with unsaved changes and Esc comes back; routes on the plan. | Done, **except the sound overlay** (backlog); sight is a plain cone, not what walls hide |
+| P6 | Prove it | Two parts of the rig rebuilt from nothing by commands alone and compared with the builder's. A one-page guide for Gavin. Wrap-up. | Done |
 
 ## Watch for
 
@@ -53,11 +53,11 @@ Objectives and difficulty settings (R12), sharing missions, texture painting, a 
 
 ## Done when
 
-- [ ] Every phase is done
-- [ ] 0 warnings, all tests pass
-- [ ] Seen on screen, or listed in the handover as not seen or heard
-- [ ] HANDOVER, KICKOFF, DECISIONS and BACKLOG are current
-- [ ] The play-test sheet is in this file
+- [x] Every phase is done (P5 without the sound overlay, which is in the backlog)
+- [x] 0 warnings, all tests pass
+- [x] Seen on screen, or listed in the handover as not seen or heard
+- [x] HANDOVER, KICKOFF, DECISIONS and BACKLOG are current
+- [x] The play-test sheet is in this file
 
 ## Progress log
 
@@ -86,10 +86,61 @@ Objectives and difficulty settings (R12), sharing missions, texture painting, a 
 
 21 new tests, 928 in all. The rig has no errors from its own checker.
 
+**P3 to P5, 23 Dec 2026: the designer itself.** Built as one piece, because a plan with no picture beside it and no properties couldn't be judged.
+
+- `Game/Design/PlanView.cs`: the plan's camera (pan, zoom about the pointer, fit), which storey is showing, and what is under the pointer: things first, then corners, then walls, then a room's floor.
+- `Game/Design/EditorState.cs` (+ `.Tools`): **every decision a click makes.** Seventeen tools: select and move (a corner, a wall square to itself, a room by its floor with all in it, a thing), room, outline, doorway, steps, crate, pad, lamp, guard, device, item, alarm button, laser beam, searchlight, ladder, patrol, link. A drag is shown as it goes and is one step of undo; a drag through somewhere impossible stays at the last place that was possible; Escape puts it back. No ImGui anywhere in it.
+- `SilverSight/Design/DesignerUi.cs` (+ `.Menu`, `.Plan`, `.Properties`, `.Properties.Things`): the panels. Tools and their settings on the left; the plan in the middle (grid at the snap step, rooms, joins green, doors amber, locked doors red, rails yellow, every kind of thing with its own mark, patrols, links, a guard's cone of sight, the way from the start to the pointer); the game's picture top right (Tab swaps it with the plan); properties with numbers to type for whatever is picked; the list of problems, each a click away from the thing at fault; a status line with the pointer's place, what it snapped to, and the last thing done or refused.
+- `GameHost.Edit.cs` (+ `.Files`): the window's part. The level is rebuilt into the game's own picture whenever it changes (at most every 0.15 s during a drag). Hold the right button over the picture to fly. New, open, save, save as, the backup, an autosave every minute, opening a newer autosave as a change that undo takes back. **F5** plays the level as it stands from the pointer, with unsaved changes; **Esc** comes back and nothing that happened there has changed the level.
+- `Game/Design/ExampleLevel.cs`: a small gatehouse (a yard open to the sky, a guardroom, a corridor, a locked vault with its card and reader, a patrolling guard, a camera and the breaker that turns it off), **made by pointer events alone**, in the order the guide gives. It is `assets/levels/custom/example.json`; a test holds the file to the recipe, and another plays it for twenty seconds.
+- `.\dev.ps1 edit [name]`.
+
+**A way to see a click without touching the mouse.** A smoke run reads no devices, so `--pointer x1,y1,x2,y2` gives the panels a pretend pointer that presses and drags, `--tool name` starts with a tool in hand, and `--edit-play [back]` does what F5 and Escape do. Stills of each were looked at.
+
+**That found two faults a hand would have hit in the first minute:**
+
+1. *Snapping was off altogether.* `new SnapSettings()` on a record struct is all zeros, whatever defaults its constructor declares. The first pointer test drew a room at 0.02 m, not 0. Now `SnapSettings.Standard`.
+2. *Picking anything stopped the program.* Dear ImGui refuses "return true on Enter" for a number box, with a native assertion: a grey dialog, and the window frozen behind it. The properties panel asked for it on every number. Found by picking a crate with the pretend pointer and reading the dialog's text out of the hung process. Number boxes now keep what is typed until the box is left. Every kind of thing was then picked in turn; none stops it.
+
+Also from looking: a thing put down right against a wall landed outside the room (the snap pulled it onto the wall's far side; it now goes where the pointer really is); a room opened to the sky was dark (ticking the box now gives it daylight, unless its light was set by hand); room names sat under the lamps (now in the corner).
+
+**P6, 23 Dec 2026: proof.** `RigRemadeTests`: the secure wing and the lamp store are each made again from an empty level by the designer's own commands, in a person's order (draw each room, name it, set its properties; hang each door on the join that is already there because the rooms touch; put down every pad, crate, lamp, beam, searchlight, item, button, device and guard; link the devices one click at a time; send the guards on their patrols). What comes out has the same rooms to the last number, the same ways through with the same doors, and the same things in the same rooms as the builder's, and stands up as a level on its own. The guide is [`ai/DESIGNER.md`](../DESIGNER.md).
+
+Five source files had grown past 500 lines and were split by concern.
+
+19 new tests since P2, 947 in all (one measurement skipped by design); `.\dev.ps1 check` green; `artifacts/smoke.png` looked at (the corridor, unchanged).
+
 ## Feedback
 
 ## Play-test sheet
 
-Must cover: could you build a three-room level in ten minutes without help; what did you reach for that wasn't there.
+`.\dev.ps1 edit example` to look round one that is made; `.\dev.ps1 edit first` to make your own. The guide is `ai/DESIGNER.md`, one page. About thirty minutes.
+
+**Nobody has used this with a hand.** The first five minutes are the test of whether the mouse, the wheel and the keyboard reach it at all.
+
+| # | Try | Tell me |
+|---|---|---|
+| 1 | Open the example. Wheel to zoom, middle or right drag to pan, F to fit. | Does it move the way your hand expects from Revit? Which button did you reach for to pan? |
+| 2 | Hold the right button over the 3D view and fly with W A S D. Press Tab. | Does it fly? Is the small view big enough to be worth having? |
+| 3 | Click a room, a wall, a corner, a crate, the guard. | Is it clear what is picked? Did you ever pick the wrong thing? |
+| 4 | Drag a corner, a wall, a crate, a whole room. Ctrl+Z each. | Does it snap where you meant? Does undo ever lie? |
+| 5 | Type a new ceiling height and press Enter. Use the plus and minus. | Does the number take? Did the 3D view follow? |
+| 6 | **The ten-minute level** (guide, "A level in ten minutes"), on a new level, without asking me anything. | How long did it take? Where did you stop and wonder? |
+| 7 | Draw a second room a wall's thickness off the first, then cut a door. | Does "a wall is a gap" make sense once you've done it, or does it fight how you think? |
+| 8 | Draw an L-shaped room with Outline. | Is being cut into two pieces a surprise or a nuisance? |
+| 9 | Break something on purpose: delete the start pad; put the card in the vault. | Does the Problems list say it in words you'd act on? Does clicking it take you there? |
+| 10 | F5 with the pointer in a room. Play. Esc. | Did you land where you pointed? Did you come back to the level as you left it? |
+| 11 | Save, close, open again. Change something, close without saving, open again. | Was anything lost? (Closing from the File menu autosaves a named level, and the newer autosave is opened next time, with undo going back to the save. The window's own X does not autosave.) |
+| 12 | **What did you reach for that wasn't there?** | Everything. This is the question that sets the next work on it. |
+
+If a grey "Assertion failed" box ever appears, the panel asked Dear ImGui for something it refuses: tell me what you had just clicked.
 
 ## Result
+
+**Built on 23 Dec 2026; waiting for Gavin to use it.** A level can be drawn from nothing, given a locked door, its card, a guard on patrol and lamps, checked, played with F5 and saved, and two parts of the rig have been made again by the same commands and match. That is the round's goal, as far as tests and stills can show it.
+
+**What tests and stills can't show is whether it is any good to use,** and that is the point of a designer. Not tried by anyone: typing, shortcuts, menus, the wheel, panning, flying, and all of it in motion.
+
+**Left out:** the sound overlay (how far a shot carries, drawn on the plan); sight drawn as what a guard can really see rather than a plain cone; painting one wall; copy and paste; picking several things; turning a room or a crate. All in the backlog.
+
+**Decisions:** D-121 (the document and the join rule), D-122 (how the designer was built and proven).
