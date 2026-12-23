@@ -151,6 +151,8 @@ public sealed class PortalView
                 int next = portal.Other(roomIndex);
                 if (state is not null && state.RoomGone[next])
                 {
+                    // Through there is open night now, and whatever was left behind falling away into it.
+                    SeesSky = true;
                     continue;
                 }
 

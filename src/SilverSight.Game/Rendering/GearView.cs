@@ -277,8 +277,7 @@ public sealed class GearView : IDisposable
             if (box.Passing && level.Def.Passing is PassingDef passing)
             {
                 // It goes by: where it would be now if the land were moving, come round again when it leaves.
-                float along = (float)((middle.X - passing.From + passing.Speed * simSeconds) % passing.Span);
-                middle.X = passing.From + (along < 0f ? along + passing.Span : along);
+                middle.X = passing.Where(middle.X, state.LandTravelled);
                 triangles += Box(device, world, texture, middle, (box.Max - box.Min).ToXna(), box.YawDegrees * MathF.PI / 180f, PassingLight);
                 continue;
             }

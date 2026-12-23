@@ -101,6 +101,10 @@ public sealed partial class Guards
             {
                 Sleep(guard);
             }
+            else if (guard.Def.Seated)
+            {
+                Sit(guard);
+            }
         }
 
         Restrict(level.Def.Mission?.Restricted ?? []);
@@ -148,6 +152,12 @@ public sealed partial class Guards
             _figures.RememberPlace(guard.Figure);
             if (body.IsDown)
             {
+                if (guard.Seated)
+                {
+                    // Out of the seat, not down into it.
+                    LeaveSeat(guard);
+                }
+
                 if (guard.Mind != GuardMind.Down)
                 {
                     GoDown(i);
@@ -159,6 +169,22 @@ public sealed partial class Guards
             if (guard.Posed || guard.Mind == GuardMind.Reserve)
             {
                 continue;
+            }
+
+            if (guard.Seated)
+            {
+                // Sat down he still looks and listens; he does nothing else until something gets him up.
+                if (!Frozen && !guard.Def.Dummy)
+                {
+                    Sense(i, player, stepSeconds, seconds);
+                }
+
+                if (StaysSeated(guard))
+                {
+                    continue;
+                }
+
+                StandUp(i);
             }
 
             guard.MindSeconds += stepSeconds;

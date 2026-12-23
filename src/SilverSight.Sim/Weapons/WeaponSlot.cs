@@ -46,6 +46,8 @@ public enum WeaponSignal
     GrenadePinPulled,
     /// <summary>The grenade left the hand, or went off in it. <see cref="PlayerWeapons.Cooked"/> says how long it was held.</summary>
     GrenadeThrown,
+    /// <summary>A tool in the hand was worked: the kettle let off.</summary>
+    ToolUsed,
 }
 
 /// <summary>One gun being carried.</summary>
@@ -59,7 +61,7 @@ public sealed class WeaponSlot
     }
 
     /// <summary>Whether it can be brought out: a gun always can; a knife or grenades only while there is one left.</summary>
-    public bool Usable => Definition.Kind == WeaponKind.Gun || Magazine > 0;
+    public bool Usable => Definition.Kind is WeaponKind.Gun or WeaponKind.Tool || Magazine > 0;
 
     /// <summary>The gun.</summary>
     public WeaponDefinition Definition { get; }

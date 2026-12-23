@@ -272,7 +272,7 @@ public sealed class LevelView : IDisposable
         _world.SetFacingLight(Vector3.Up, 0f);
         if (_portals.SeesSky)
         {
-            float drift = _level.Def.Passing is PassingDef passing ? (float)(passing.Speed * simSeconds % 1024.0) : 0f;
+            float drift = _level.Def.Passing is not null ? (float)(_state.LandTravelled % 1024.0) : 0f;
             _sky.Draw(_world, camera.Eye.ToXna(), look, OutdoorFog(eyeFog), drift);
             triangles += _sky.TriangleCount;
         }
@@ -313,6 +313,38 @@ public sealed class LevelView : IDisposable
                     triangles += mesh.TriangleCount;
                 }
             }
+        }
+
+        // What was uncoupled and left behind: still there for a while, falling back along the line until
+        // the dark has it (Gavin, 24 Dec 2026: "it should slowly move away until out of sight").
+        if (_portals.SeesSky && _state.LeftBehindMetres > 0f && _state.LeftBehindMetres < LeftBehindSeenMetres)
+        {
+            _world.SetWorld(Matrix.CreateTranslation(_state.LeftBehindMetres, 0f, 0f));
+            _world.SetFog(OutdoorFog(eyeFog));
+            _world.SetLights([]);
+            for (int room = 0; room < _rooms.Length; room++)
+            {
+                if (!_state.RoomGone[room])
+                {
+                    continue;
+                }
+
+                foreach ((Texture2D texture, Mesh mesh) in _rooms[room])
+                {
+                    _world.SetTexture(texture);
+                    _world.Draw(_device, mesh);
+                    triangles += mesh.TriangleCount;
+                }
+
+                foreach ((Texture2D texture, Mesh mesh) in _scenery[room])
+                {
+                    _world.SetTexture(texture);
+                    _world.Draw(_device, mesh);
+                    triangles += mesh.TriangleCount;
+                }
+            }
+
+            _world.SetWorld(Matrix.Identity);
         }
 
         // So far the sky and the rooms: flat surfaces split only to carry light, counted apart (ENGINE §4).
@@ -412,6 +444,9 @@ public sealed class LevelView : IDisposable
     private static readonly Color SteamColour = new(150, 156, 160);
 
     private const float SteamEnd = 3.2f, SteamClearSeconds = 4f;
+
+    /// <summary>How far behind what was uncoupled is still drawn, in metres: beyond the outdoor fog.</summary>
+    public const float LeftBehindSeenMetres = 170f;
 
     /// <summary>A room's fog: its own, or steam if the kettle has been let off in it, thinning over its last seconds.</summary>
     private Fog FogOf(int room)

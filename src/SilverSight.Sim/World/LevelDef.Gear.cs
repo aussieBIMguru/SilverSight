@@ -164,6 +164,11 @@ public enum DeviceKind
     Coupling,
     /// <summary>A tap: it fills the Travelling Kettle.</summary>
     Tap,
+    /// <summary>
+    /// An emergency brake: pulled once, a level meant to be moving slows to a stop, and the door the
+    /// device names is unlocked, so there is a way off.
+    /// </summary>
+    Brake,
 }
 
 /// <summary>A device in the level. Every device has a state, a need, a use time and links; the rest depends on its kind.</summary>

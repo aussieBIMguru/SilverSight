@@ -351,6 +351,9 @@ public sealed class LevelBuilder
     public void Weapon(string id, string room, Vector3 position, string weapon) =>
         _items.Add(new ItemDef(id, room, position, ItemKind.Weapon, Weapon: weapon));
 
+    /// <summary>The ids of every room added so far, in the order they were added.</summary>
+    public IReadOnlyList<string> RoomIds => _roomOrder;
+
     /// <summary>The definition of a room added so far, or null.</summary>
     public RoomDef? RoomOf(string id) => _rooms.GetValueOrDefault(id);
 

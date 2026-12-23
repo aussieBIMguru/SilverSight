@@ -20,6 +20,7 @@ public sealed partial class Guards
     private void NoteHurt(int index, Vector3 from)
     {
         Wake(index);
+        StandUp(index);
         GuardState guard = _guards[index];
         if (guard.Def.Dummy)
         {

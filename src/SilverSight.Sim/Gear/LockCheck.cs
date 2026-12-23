@@ -108,7 +108,7 @@ public static class LockCheck
                 int room = level.RoomIndex(device.Room);
                 int door = device.Door is Vector2 at ? Devices.DoorNear(level, at) : -1;
                 bool has = device.Kind == DeviceKind.CardReader ? (int)card >= (int)device.Card
-                    : device.Kind == DeviceKind.KeyLock && device.Key is not null && keys.Contains(device.Key);
+                    : device.Kind == DeviceKind.Brake || (device.Kind == DeviceKind.KeyLock && device.Key is not null && keys.Contains(device.Key));
                 if (door >= 0 && !unlocked[door] && room >= 0 && reached[room] && has)
                 {
                     unlocked[door] = true;

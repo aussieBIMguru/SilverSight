@@ -260,6 +260,9 @@ public sealed partial class GameSim
             case WeaponSignal.GrenadeThrown:
                 ThrowGrenade();
                 break;
+            case WeaponSignal.ToolUsed:
+                UseKettle();
+                break;
         }
 
         StepThrown(stepSeconds);

@@ -161,6 +161,18 @@ public static class Poses
         .Turn(BodyPart.UpperArmLeft, pitch: 24f, roll: -6f).Turn(BodyPart.LowerArmLeft, pitch: 58f)
         .Turn(BodyPart.UpperArmRight, pitch: 24f, roll: 6f).Turn(BodyPart.LowerArmRight, pitch: 58f);
 
+    /// <summary>
+    /// Frightened without getting up: still sat, bent forward, hands onto the head. Someone in a seat who
+    /// dropped to their knees where they were knelt inside the seat (Gavin, 24 Dec 2026).
+    /// </summary>
+    public static Pose SitCowerPose { get; } = new Pose()
+        .Hips(y: -0.4f)
+        .Turn(BodyPart.Torso, pitch: 30f).Turn(BodyPart.Head, pitch: 24f)
+        .Turn(BodyPart.UpperLegLeft, pitch: 86f).Turn(BodyPart.LowerLegLeft, pitch: -86f)
+        .Turn(BodyPart.UpperLegRight, pitch: 86f).Turn(BodyPart.LowerLegRight, pitch: -86f)
+        .Turn(BodyPart.UpperArmLeft, roll: -105f).Turn(BodyPart.LowerArmLeft, roll: -118f)
+        .Turn(BodyPart.UpperArmRight, roll: 105f).Turn(BodyPart.LowerArmRight, roll: 118f);
+
     private static readonly Pose Breathe = new Pose()
         .Turn(BodyPart.Torso, pitch: 2.5f).Turn(BodyPart.Head, pitch: -2.5f, yaw: 6f)
         .Turn(BodyPart.UpperArmLeft, pitch: 4f, roll: -7f).Turn(BodyPart.UpperArmRight, pitch: 4f, roll: 7f)
@@ -184,6 +196,7 @@ public static class Poses
         PoseClip.Held("held", HeldPose),
         PoseClip.Held("cower", CowerPose),
         PoseClip.Held("sit", SitPose),
+        PoseClip.Held("sit_cower", SitCowerPose),
         new PoseClip("walk", 0.9f, loops: true, (0f, StrideLeft), (0.45f, StrideLeft.Mirrored())),
         new PoseClip("down", 0.5f, loops: false, (0f, Down)),
     }.ToDictionary(clip => clip.Name, StringComparer.OrdinalIgnoreCase);

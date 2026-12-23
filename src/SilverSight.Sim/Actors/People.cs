@@ -61,6 +61,7 @@ public sealed class Person
     internal float Speed;
     internal float ReplanIn;
     internal bool Warned;
+    internal bool OffSeat;
     internal float SafeSeconds;
     internal readonly RoutePath Path = new();
 }
@@ -119,6 +120,54 @@ public sealed partial class People
     private static readonly PoseClip Idle = Poses.Find("idle");
     private static readonly PoseClip Held = Poses.Find("held");
     private static readonly PoseClip Cower = Poses.Find("cower");
+
+    /// <summary>How far forward of a seat someone who falls out of it lands, in metres: into the room in front, not through the seat.</summary>
+    public const float OffSeatMetres = 0.75f;
+
+    /// <summary>
+    /// Someone sat down who is knocked out or killed goes forward off the seat, once: the fall is played
+    /// where there is floor for it. Sat where the level put them, they are inside the seat's box.
+    /// </summary>
+    private void SlideOffSeat(Person person, FigureState body)
+    {
+        if (person.Def.Clip != "sit" || person.OffSeat)
+        {
+            return;
+        }
+
+        // Forward if there is floor there; if a table or desk is in front, to one side or the other.
+        person.OffSeat = true;
+        Vector3 forward = new(-MathF.Sin(body.Yaw), 0f, -MathF.Cos(body.Yaw)), side = new(forward.Z, 0f, -forward.X);
+        ReadOnlySpan<Vector3> ways = [forward, side, -side, forward * 1.5f, side * 1.5f, -side * 1.5f, forward + side, forward - side];
+        foreach (Vector3 way in ways)
+        {
+            Vector3 there = body.Position + way * OffSeatMetres;
+            if (FloorIsClear(there, body.Room))
+            {
+                body.Position = there;
+                return;
+            }
+        }
+    }
+
+    /// <summary>Whether a spot is inside the room and not inside anything standing on its floor.</summary>
+    private bool FloorIsClear(Vector3 at, int room)
+    {
+        if (room < 0 || !_level.Rooms[room].ContainsPlan(new Vector2(at.X, at.Z)))
+        {
+            return false;
+        }
+
+        foreach (PropDef prop in _level.Def.Props)
+        {
+            if (prop.Min.Y < at.Y + 0.3f && prop.Max.Y > at.Y && at.X > prop.Min.X && at.X < prop.Max.X && at.Z > prop.Min.Z && at.Z < prop.Max.Z)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     /// <summary>How someone with nothing to fear holds themselves: standing, or sat down if the level sat them.</summary>
     private static PoseClip RestOf(Person person) => person.Def.Clip == "sit" ? Poses.Find("sit") : Idle;
@@ -243,12 +292,14 @@ public sealed partial class People
                 EndWarning(person);
                 person.State = PersonState.Dead;
                 body.GivesWay = false;
+                SlideOffSeat(person, body);
                 continue;
             }
 
             if (body.KnockedOut)
             {
                 EndWarning(person);
+                SlideOffSeat(person, body);
                 continue;
             }
 
@@ -494,7 +545,7 @@ public sealed partial class People
             person.State = PersonState.Cowering;
             person.Path.Clear();
             person.Speed = 0f;
-            _figures.Play(person.Figure, Cower, 0.2f);
+            _figures.Play(person.Figure, person.Def.Clip == "sit" && !person.OffSeat ? Poses.Find("sit_cower") : Cower, 0.2f);
         }
 
         person.FrightLeft = FrightSeconds;

@@ -62,6 +62,9 @@ public sealed record RoomDef
     /// <summary>Texture name for this room's rails.</summary>
     public string RailTexture { get; init; } = "railing";
 
+    /// <summary>True for a floor thin enough that feet on it are heard in the room beneath, as a carriage roof is.</summary>
+    public bool HeardBelow { get; init; }
+
     /// <summary>Per-edge wall texture overrides, by edge index. Missing or null entries use the room's wall.</summary>
     public string?[] EdgeTextures { get; init; } = [];
 
@@ -190,7 +193,27 @@ public sealed record PropDef(
 /// <param name="Speed">Metres a second along +X: positive for a level travelling towards −X.</param>
 /// <param name="From">The X where passing things come on.</param>
 /// <param name="Span">How long the stretch is before they come round again, in metres.</param>
-public sealed record PassingDef(float Speed, float From, float Span);
+public sealed record PassingDef(float Speed, float From, float Span)
+{
+    /// <summary>
+    /// Where along the stretch each overhead bar starts (a signal gantry over a railway line). A bar that
+    /// passes someone standing taller than <see cref="BarClearY"/> strikes them: on a roof, get down.
+    /// </summary>
+    public float[] Bars { get; init; } = [];
+
+    /// <summary>The height of the underside of the bars.</summary>
+    public float BarClearY { get; init; }
+
+    /// <summary>What a bar does to someone it strikes.</summary>
+    public float BarDamage { get; init; } = 40f;
+
+    /// <summary>Where something that is passing is now, given how far the land has travelled.</summary>
+    public float Where(float startX, double travelled)
+    {
+        float along = (float)((startX - From + travelled) % Span);
+        return From + (along < 0f ? along + Span : along);
+    }
+}
 
 /// <summary>A named point with a facing: a start point now; guard posts and the rest later.</summary>
 /// <param name="Id">Stable name, such as <c>bay.move</c>.</param>
@@ -251,7 +274,14 @@ public enum GuardKind
 /// <param name="Asleep">True for a man asleep where he was put: he lies still and senses nothing until something wakes him.</param>
 public sealed record GuardDef(
     GuardKind Kind = GuardKind.Soldier, string[]? Route = null, bool Dummy = false, string? ChatsWith = null, int Wave = 0,
-    CardLevel Carries = CardLevel.None, bool Hidden = false, bool Asleep = false);
+    CardLevel Carries = CardLevel.None, bool Hidden = false, bool Asleep = false)
+{
+    /// <summary>
+    /// True for a man sat down where he was put, which should be on a seat, facing the way he sits. He
+    /// sees and hears as usual, and gets to his feet in front of the seat the moment anything troubles him.
+    /// </summary>
+    public bool Seated { get; init; }
+}
 
 /// <summary>
 /// A character in the level. Without <see cref="Guard"/> it only stands and plays its clip: a target. With

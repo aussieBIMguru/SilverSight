@@ -72,7 +72,10 @@ public static partial class Train
     public const int FirstFootboard = SleeperOne, LastFootboard = DayTwo;
 
     /// <summary>The id of the coupling release, and of the two ways off the train.</summary>
-    public const string Coupling = "train.coupling", Cab = "car.0.cab", JumpStep = "car.2.step";
+    public const string Coupling = "train.coupling", Cab = "car.0.cab";
+
+    /// <summary>The id of the emergency brake in the cab, and of the snow beside the line where you get off once it has stopped.</summary>
+    public const string Brake = "train.brake", Trackside = "trackside";
 
     /// <summary>
     /// Half the width of a carriage inside. 1.9 since Gavin's note of 23 Dec 2026 ("cars with people
@@ -154,7 +157,11 @@ public static partial class Train
         {
             // The ground beside the line: snow, a little below the wheels, going by.
             Sky = new SkyDef(night.Zenith, Haze, -1.6f, "snow", built.Sky.SkyTexture),
-            Passing = new PassingDef(LandSpeed, -LandBefore, Carriages * Pitch + LandBefore * 2f),
+            Passing = new PassingDef(LandSpeed, -LandBefore, Carriages * Pitch + LandBefore * 2f)
+            {
+                // Two signal gantries on the stretch: one comes over about every nine seconds.
+                Bars = Gantries, BarClearY = GantryClearY, BarDamage = 40f,
+            },
         };
     }
 
@@ -164,6 +171,16 @@ public static partial class Train
     /// <summary>How fast the land goes by, in metres a second, and how far beyond each end of the train it is drawn.</summary>
     public const float LandSpeed = 24f, LandBefore = 70f;
 
+    /// <summary>
+    /// The height of the underside of the gantries over the line: above a man crouching on a roof, below
+    /// one standing. The roof is the quiet way; this is what it costs (Gavin, 24 Dec 2026: "no penalty to
+    /// just taking the roof the full way").
+    /// </summary>
+    public const float GantryClearY = RoofY + 1.35f;
+
+    /// <summary>Where the gantries start along the stretch of land.</summary>
+    public static float[] Gantries { get; } = [-LandBefore + 20f, -LandBefore + 20f + (Carriages * Pitch + LandBefore * 2f) / 2f];
+
     private static RoomDef Lit(RoomDef room) => room with
     {
         Ambient = new Vector3(0.08f, 0.07f, 0.07f), Hum = 0.45f, RailTexture = "window_pane", RailHeight = WindowHead - WindowSill, TextureMetres = Panel * 3f,
@@ -171,6 +188,12 @@ public static partial class Train
 
     /// <summary>The height of a window's sill and of its head above the carriage floor, and how wide one is.</summary>
     public const float WindowSill = 1f, WindowHead = 1.9f, WindowWidth = Panel * 2f;
+
+    /// <summary>How far south the hatch over a gangway's ladders reaches: beyond it the gap between two roofs is covered.</summary>
+    private const float LadderHatch = 1.15f;
+
+    /// <summary>How far along the guard's van the middle of his office is: on the panel grid, under his lookout windows.</summary>
+    private const float VanOffice = Panel * 18f;
 
     /// <summary>
     /// A window in a carriage's side: an opening with a pane across it, onto a sliver of open air, so the
@@ -201,8 +224,13 @@ public static partial class Train
         switch (car)
         {
             case Engine:
-                // The cab at the back of the locomotive; the boiler ahead of it is only looked at.
-                b.Box(Cab, x0 + 14f, -In, x1, In, 0f, Ceiling, Plain, room => Lit(room) with { Hum = 1f });
+                // The cab at the back of the locomotive, shut in like any carriage: a doorway from the
+                // tender behind, a window, and a side door that stays locked until the train has been
+                // braked. The boiler ahead of it is only looked at.
+                b.Box(Cab, x0 + 14f, -In, x1 - EndWall, In, 0f, Ceiling, Plain, room => Lit(room) with { Hum = 1f });
+                Window(b, Cab, "car.0.win.n", x0 + 17f, south: false);
+                b.Box(Trackside, x0 + 13f, Out, x0 + 21f, Out + 5f, -1.2f, -1.2f, new RoomLook("metal_panel", "snow", "snow"), Open);
+                b.Doorway(Cab, Trackside, new Vector2(x0 + 17f, In + EndWall / 2f), 1f, 2f, Frame, LockedEnd);
                 break;
 
             case Tender:
@@ -210,10 +238,8 @@ public static partial class Train
                 break;
 
             case Flat:
-                // An open wagon, wider than the rest on its south side, with a step you can jump from.
-                b.Box(Inside(car), x0, -In, x1, Out, 0f, 1.1f, Outside, room => Open(room) with { RailEdges = [LevelBuilder.North] });
-                b.Box(JumpStep, x0 + 8f, Out, x0 + 11f, Out + 0.8f, FootboardY, 0.8f, Outside, Open);
-                b.Link(Inside(car), JumpStep);
+                // An open wagon with a rail down each side.
+                b.Box(Inside(car), x0, -In, x1, In, 0f, 1.1f, Outside, room => Open(room) with { RailEdges = [LevelBuilder.North, LevelBuilder.South] });
                 break;
 
             default:
@@ -231,7 +257,7 @@ public static partial class Train
                 }
                 else
                 {
-                    b.Box(Inside(car), x0 + EndWall, -In, x1 - EndWall, In, 0f, Ceiling, car is Mail or Baggage or Troop or Van ? Plain : Panelled, Lit);
+                    b.Box(Inside(car), x0 + EndWall, -In, x1 - EndWall, In, 0f, Ceiling, car is Mail or Baggage or Troop ? Plain : Panelled, Lit);
 
                     // A window beside every bay of seats, both sides. The vans have none.
                     for (int i = 0; i < Bays(car); i++)
@@ -239,6 +265,13 @@ public static partial class Train
                         float middle = x0 + BayMiddle(car, i);
                         Window(b, Inside(car), $"car.{car}.win.n{i + 1}", middle, south: false);
                         Window(b, Inside(car), $"car.{car}.win.s{i + 1}", middle, south: true);
+                    }
+
+                    // The guard's van has one pair, his lookouts, either side of his desk.
+                    if (car == Van)
+                    {
+                        Window(b, Inside(car), $"car.{car}.win.n", x0 + VanOffice, south: false);
+                        Window(b, Inside(car), $"car.{car}.win.s", x0 + VanOffice, south: true);
                     }
                 }
 
@@ -248,7 +281,8 @@ public static partial class Train
         if (HasRoof(car))
         {
             // A roof has no walls to speak of: a lip, which still stops you at its edge.
-            b.Box(Roof(car), x0, -In - 0.1f, x1, In + 0.1f, RoofY, RoofY + 0.08f, Outside, Open);
+            // As wide as the carriage is outside, so nothing of the inside shows past its edge from above.
+            b.Box(Roof(car), x0, -Out, x1, Out, RoofY, RoofY + 0.08f, Outside, room => Open(room) with { HeardBelow = true });
         }
 
         if (car is >= FirstFootboard and <= LastFootboard)
@@ -274,7 +308,7 @@ public static partial class Train
         foreach ((int side, float edge) in new[] { (car, x1), (car + 1, far) })
         {
             bool ahead = side == car;
-            if (side is Engine or Tender or Flat)
+            if (side is Tender or Flat)
             {
                 b.Link(north, Inside(side));
                 b.Link(south, Inside(side));
@@ -282,7 +316,7 @@ public static partial class Train
             else
             {
                 // The mail van's rear door is kept locked: the steward has the key.
-                DoorDef door = side == Mail && ahead ? LockedEnd : EndDoor;
+                DoorDef? door = side == Mail && ahead ? LockedEnd : side == Engine ? null : EndDoor;
                 b.Doorway(Inside(side), north, new Vector2(edge + (ahead ? -EndWall / 2f : EndWall / 2f), DoorZ), 0.9f, 2f, Frame, door);
             }
 
@@ -300,9 +334,19 @@ public static partial class Train
 
         if (HasRoof(car) && HasRoof(car + 1))
         {
-            string plank = b.Box(Plank(car), x1, -In - 0.1f, far, -0.4f, RoofY, RoofY + 0.08f, Outside, Open);
+            string plank = b.Box(Plank(car), x1, -Out, far, -0.4f, RoofY, RoofY + 0.08f, Outside, Open);
             b.Link(plank, Roof(car));
             b.Link(plank, Roof(car + 1));
+
+            // The bellows between the two: a cover over the rest of the gap and a wall down each side,
+            // so that from a roof the gangway shows only through the hatch the ladders come up in
+            // (Gavin, 24 Dec 2026: "you can still see gaps in the roof").
+            b.Scenery($"gap.{car}.cover", Roof(car), new Vector3(x1, RoofY - 0.12f, LadderHatch), new Vector3(far, RoofY, Out), "hull_plate", 1.5f);
+            b.Scenery($"gap.{car}.bellows.n", Roof(car), new Vector3(x1, -0.6f, -Out), new Vector3(far, RoofY, -Out + 0.1f), "hull_plate", 1.5f);
+            if (!footboards)
+            {
+                b.Scenery($"gap.{car}.bellows.s", Roof(car), new Vector3(x1, -0.6f, Out - 0.1f), new Vector3(far, RoofY, Out), "hull_plate", 1.5f);
+            }
         }
 
         b.Lamp($"gap.{car}.lamp", north, new Vector3(x1 + Gangway / 2f, 2.3f, -1f), DimLamp, 4f);
@@ -337,6 +381,15 @@ public static partial class Train
             }
 
             b.Passing($"land.bank.{i}", seenFrom, new Vector3(x + 4f, -1.6f, 4.4f + i % 3), new Vector3(x + 15f, -0.9f - i % 2 * 0.3f, 6.6f + i % 3), "snow", 3f);
+        }
+
+        // The gantries: two posts and a beam over the line, low enough to take a standing man off a roof.
+        for (int i = 0; i < Gantries.Length; i++)
+        {
+            float x = Gantries[i];
+            b.Passing($"land.gantry.{i}.beam", seenFrom, new Vector3(x - 0.15f, GantryClearY, -5.2f), new Vector3(x + 0.15f, GantryClearY + 0.35f, 5.2f), "hazard_stripes", 0.7f);
+            b.Passing($"land.gantry.{i}.north", seenFrom, new Vector3(x - 0.15f, -1.6f, -5.4f), new Vector3(x + 0.15f, GantryClearY + 0.35f, -5.1f), "hull_rust");
+            b.Passing($"land.gantry.{i}.south", seenFrom, new Vector3(x - 0.15f, -1.6f, 5.1f), new Vector3(x + 0.15f, GantryClearY + 0.35f, 5.4f), "hull_rust");
         }
 
         // The locomotive ahead of its cab, and the sides of the carriages that have no footboard to draw them.

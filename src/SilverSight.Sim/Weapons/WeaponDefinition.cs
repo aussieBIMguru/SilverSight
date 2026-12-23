@@ -20,6 +20,11 @@ public enum WeaponKind
     Knife,
     /// <summary>Thrown: hold the trigger to cook it, let go to throw. Its "magazine" is how many are carried.</summary>
     Grenade,
+    /// <summary>
+    /// A gadget held in the hand and worked with the trigger: the Travelling Kettle. Its "magazine" is how
+    /// many uses it has in it; it stays in the hand when empty, to be filled again.
+    /// </summary>
+    Tool,
 }
 
 /// <summary>
@@ -312,6 +317,29 @@ public static class Arsenal
         FlashRadius = 0f,
     };
 
+    /// <summary>
+    /// The Travelling Kettle (STORY, mission 2), held and worked like a weapon: the trigger empties it
+    /// into the carriage as steam. One fill; any tap fills it again. Not one of
+    /// <see cref="Everything"/>: a mission issues it.
+    /// </summary>
+    public static WeaponDefinition Kettle { get; } = new()
+    {
+        Id = "kettle",
+        Name = "KETTLE",
+        Kind = WeaponKind.Tool,
+        MagazineSize = 1,
+        StartingMagazine = 1,
+        ShotsPerSecond = 0.8f,
+        Damage = 0f,
+        ReloadSeconds = 0f,
+        ReloadClickSeconds = 0f,
+        RaiseSeconds = 0.35f,
+        NoiseMetres = 6f,
+        MaxNoiseMetres = 6f,
+        KickDegrees = 0f,
+        FlashRadius = 0f,
+    };
+
     /// <summary>The core four, in the order the number keys pick them.</summary>
     public static IReadOnlyList<WeaponDefinition> CoreFour { get; } = [Wren9, HaldenS, KoltVarga74, Longacre];
 
@@ -330,6 +358,6 @@ public static class Arsenal
             }
         }
 
-        return null;
+        return id == Kettle.Id ? Kettle : null;
     }
 }

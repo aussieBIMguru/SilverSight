@@ -46,6 +46,18 @@ public sealed class LevelState
     /// <summary>Seconds of steam left in each room: nobody sees into, out of or through a room full of it.</summary>
     public float[] Steam { get; }
 
+    /// <summary>
+    /// For a level meant to be moving: how far the land has gone by so far, in metres, and how fast the
+    /// level is going as a share of its full speed (1 until something brakes it).
+    /// </summary>
+    public double LandTravelled { get; set; }
+
+    /// <inheritdoc cref="LandTravelled"/>
+    public float Speed { get; set; } = 1f;
+
+    /// <summary>How far behind the rooms that were left behind have fallen, in metres: they are drawn there until they are out of sight.</summary>
+    public float LeftBehindMetres { get; set; }
+
     /// <summary>Whether each moving light is dark: its lamp shot out, or its power cut.</summary>
     public bool[] MovingLightOff { get; }
 

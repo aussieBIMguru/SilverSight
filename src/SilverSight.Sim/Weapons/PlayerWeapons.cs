@@ -394,6 +394,24 @@ public sealed class PlayerWeapons
             return WeaponSignal.GrenadePinPulled;
         }
 
+        if (gun.Kind == WeaponKind.Tool)
+        {
+            if (!firePressed)
+            {
+                return WeaponSignal.None;
+            }
+
+            if (slot.Magazine == 0)
+            {
+                return WeaponSignal.DryFire;
+            }
+
+            slot.Magazine--;
+            _sinceShot = 0f;
+            Enter(WeaponPhase.Firing);
+            return WeaponSignal.ToolUsed;
+        }
+
         bool wantsFire = gun.Mode == FireMode.Automatic ? fireHeld : firePressed;
         if (wantsFire && slot.Magazine > 0)
         {
@@ -421,6 +439,18 @@ public sealed class PlayerWeapons
         }
 
         return empty && firePressed ? WeaponSignal.DryFire : WeaponSignal.None;
+    }
+
+    /// <summary>Sets how many uses a carried tool has in it: the kettle, filled at a tap or emptied. Does nothing if it isn't carried.</summary>
+    public void SetUses(string toolId, int uses)
+    {
+        for (int i = 0; i < _slots.Count; i++)
+        {
+            if (_slots[i].Definition.Id == toolId)
+            {
+                _slots[i].Magazine = Math.Clamp(uses, 0, _slots[i].Definition.MagazineSize);
+            }
+        }
     }
 
     /// <summary>Remembers a request to change gun or holster; it is acted on when the gun can be lowered.</summary>

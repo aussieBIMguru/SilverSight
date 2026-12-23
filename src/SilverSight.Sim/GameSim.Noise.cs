@@ -50,8 +50,19 @@ public sealed partial class GameSim
             Vector3 at = Player.Position + Vector3.UnitY * FootNoiseHeight;
             Guards.OnNoise(at, Player.Room, metres, gunshot: false, NoiseEverySeconds);
             Devices.OnNoise(at, Player.Room, metres);
+
+            // Feet on a thin roof are heard in the room beneath it, as if they were in it.
+            Vector3 under = Player.Position - Vector3.UnitY * HeardBelowMetres;
+            int below = Player.Room >= 0 && Level.Rooms[Player.Room].Def.HeardBelow ? Level.FindRoom(under, Player.Room) : -1;
+            if (below >= 0 && below != Player.Room)
+            {
+                Guards.OnNoise(under, below, metres, gunshot: false, NoiseEverySeconds);
+            }
         }
     }
+
+    /// <summary>How far under the feet the room that hears them through a thin roof is looked for, in metres.</summary>
+    public const float HeardBelowMetres = 1.5f;
 
     /// <summary>
     /// Reports each of the player's footfalls, for the sound of it: one every stride, by what the floor is

@@ -68,12 +68,20 @@ public static partial class Train
             }
         }
 
-        b.Lamp("cab.lamp", Cab, At(Engine, 17f, 0f, Ceiling - 0.12f), new Vector3(1.2f, 0.5f, 0.2f), 5f);
+        // The cab: the firebox glowing in the front wall, the regulator beside it, and the brake by the side door.
+        b.Lamp("cab.lamp", Cab, At(Engine, 16.6f, 0f, Ceiling - 0.12f), new Vector3(1.2f, 0.5f, 0.2f), 5.5f);
+        b.Prop("cab.firebox", Cab, At(Engine, 14.05f, -0.7f), At(Engine, 14.5f, 0.7f, 1.3f), "hull_rust", 0.8f);
+        b.Prop("cab.controls", Cab, At(Engine, 14.05f, -In + 0.1f), At(Engine, 14.6f, -1f, 1.2f), "console", 0.8f);
+        b.Device(new DeviceDef
+        {
+            Id = Brake, Room = Cab, Position = At(Engine, 18.6f, In - 0.03f, 1.2f), Kind = DeviceKind.Brake,
+            Door = new Vector2(Span(Engine).X0 + 17f, In + EndWall / 2f),
+        });
 
         // The tender: coal either side of a way through. The flat wagon: crates lashed down, which burst.
         b.Prop("tender.coal.n", Inside(Tender), At(Tender, 2f, -In + 0.1f), At(Tender, 18f, -0.6f, 1.2f), "hull_rust", 1.5f);
         b.Prop("tender.coal.s", Inside(Tender), At(Tender, 2f, 0.6f), At(Tender, 18f, In - 0.1f, 1.2f), "hull_rust", 1.5f);
-        (float Along, float Z, float Yaw)[] lashed = [(3f, -1.5f, 8f), (6.4f, 0.4f, -14f), (9.6f, -1.6f, 20f), (13f, 0.5f, 5f), (16f, -1.5f, -9f)];
+        (float Along, float Z, float Yaw)[] lashed = [(3f, -1.5f, 8f), (6.4f, 0.3f, -14f), (9.6f, -1.6f, 20f), (13f, 0.3f, 5f), (16f, -1.5f, -9f)];
         for (int i = 0; i < lashed.Length; i++)
         {
             (float along, float z, float yaw) = lashed[i];
@@ -141,19 +149,34 @@ public static partial class Train
         b.Button("alarm.day", Inside(DayOne), At(DayOne, 0.33f, 1.2f, 1.3f), ButtonAction.Alarm, "button_hurt");
 
         // The guard's van: his desk and stool, the telegram on its board, and nothing behind it but the night.
-        b.Prop("van.desk", Inside(Van), At(Van, 14f, 0.9f), At(Van, 16.4f, In - 0.1f, 0.9f), "crate_wood", 1.4f);
-        b.Prop("van.stool", Inside(Van), At(Van, 14.9f, 0.2f), At(Van, 15.4f, 0.7f, 0.45f), "crate_wood", 0.6f);
+        // Panelled like the coaches, and fitted out as a guard's office rather than a shed with a table in
+        // it (Gavin, 24 Dec 2026): a joinery desk built in under his south lookout with a lamp on it, a
+        // padded seat with a back, a cupboard of pigeonholes beside it with the telegram, the handbrake
+        // on its column, a stove with its flue, and parcels and sacks up the other end.
+        float office = VanOffice;
+        b.Prop("van.desk", Inside(Van), At(Van, office - Panel * 1.5f, 1.2f), At(Van, office + Panel * 1.5f, In - 0.05f, 0.8f), "door_wood", 1.2f);
+        b.Prop("van.desk.lamp", Inside(Van), At(Van, office + 0.8f, In - 0.4f, 0.8f), At(Van, office + 0.95f, In - 0.25f, 1.05f), "lamp_glow", 0.3f);
+        b.Lamp("van.desk.light", Inside(Van), At(Van, office + 0.87f, In - 0.5f, 1.2f), WarmLamp, 3.5f);
+        b.Prop("van.seat", Inside(Van), At(Van, office - 0.3f, 0.35f), At(Van, office + 0.3f, 0.85f, 0.45f), "cloth_green", 1f);
+        b.Prop("van.seat.back", Inside(Van), At(Van, office - 0.3f, 0.23f), At(Van, office + 0.3f, 0.35f, 1.05f), "cloth_green", 1f);
+        b.Prop("van.rack", Inside(Van), At(Van, office - Panel * 3f, In - 0.4f), At(Van, office - Panel * 2f, In - 0.05f, WindowHead), "door_wood", 0.6f);
+        b.Prop("van.brake.column", Inside(Van), At(Van, 17.6f, In - 0.45f), At(Van, 17.72f, In - 0.33f, 1.1f), "hull_rust", 0.5f);
+        b.Prop("van.brake.wheel", Inside(Van), At(Van, 17.4f, In - 0.65f, 1.1f), At(Van, 17.92f, In - 0.13f, 1.16f), "hull_rust", 0.5f);
         b.Prop("van.stove", Inside(Van), At(Van, 18.4f, -In + 0.1f), At(Van, 19.2f, -1f, 1.1f), "hull_rust", 1f);
-        b.Item("train.telegram", Inside(Van), At(Van, 12.6f, -0.4f), ItemKind.Quest);
+        b.Prop("van.stove.flue", Inside(Van), At(Van, 18.7f, -In + 0.3f, 1.1f), At(Van, 18.9f, -In + 0.5f, Ceiling), "pipes", 0.6f);
+        b.Prop("van.parcels.1", Inside(Van), At(Van, 2.2f, -In + 0.1f), At(Van, 4.4f, -0.9f, 0.9f), "crate_wood", 1.1f);
+        b.Prop("van.parcels.2", Inside(Van), At(Van, 4.6f, -In + 0.1f), At(Van, 5.7f, -1f, 0.55f), "crate_wood", 1.1f);
+        b.Prop("van.sacks", Inside(Van), At(Van, 6.5f, 1f), At(Van, 8.3f, In - 0.1f, 0.6f), "cloth_grey", 1f);
+        b.Item("train.telegram", Inside(Van), At(Van, office - Panel * 2.5f, In - 0.8f), ItemKind.Quest);
 
-        // The release that drops the rear: on the gangway behind the second day coach, by the door you came through.
-        string[] rear =
-        [
-            Inside(Troop), Inside(Van), GangwayNorth(Troop), GangwaySouth(Troop), Roof(Troop), Roof(Van), Plank(DayTwo), Plank(Troop),
-        ];
+        // The release that drops the rear: inside the second day coach, by its rear door. Everything
+        // behind that door goes, the gangway included, so the door opens onto the night and the coaches
+        // falling away into it.
+        string[] behind = [$"car.{Troop}", $"car.{Van}", $"roof.{Troop}", $"roof.{Van}", $"gap.{DayTwo}.", $"gap.{Troop}.", $"plank.{DayTwo}", $"plank.{Troop}", $"door.car.{Troop}.", $"door.car.{Van}."];
+        string[] rear = [.. b.RoomIds.Where(id => behind.Any(prefix => id.StartsWith(prefix, StringComparison.Ordinal)))];
         b.Device(new DeviceDef
         {
-            Id = Coupling, Room = GangwayNorth(DayTwo), Position = new Vector3(Span(DayTwo).X1 + 0.6f, 1.1f, -In + 0.13f), Kind = DeviceKind.Coupling, Links = rear,
+            Id = Coupling, Room = Inside(DayTwo), Position = At(DayTwo, 19.1f, -In + 0.03f, 1.1f), Kind = DeviceKind.Coupling, Links = rear,
         });
 
         // Your berth, and under the pillow what all of this is about.
@@ -179,16 +202,37 @@ public static partial class Train
         // The rear: the troop coach is theirs. Four stay in it; two work forward through the day coaches
         // and along the third sleeper's corridor, berth by berth. They keep to one side of the aisle.
         Man("troop.officer", Inside(Troop), Troop, 0.9f, 0.3f, West, Officer(Post("post.troop.w", Inside(Troop), Troop, 0.9f, 0.3f, West), Post("post.troop.e", Inside(Troop), Troop, 19f, 0.3f, East)));
-        Man("troop.1", Inside(Troop), Troop, BayMiddle(Troop, 1), -1.2f, East, Soldier(Post("post.troop.1", Inside(Troop), Troop, BayMiddle(Troop, 1), -1.2f, East)));
+        // Men off watch sit in the bays, here and up the train among the passengers. They look like
+        // furniture until they notice you; then they are on their feet with a rifle.
+        void SitsArmed(string id, int car, int bay, bool south, bool facingEast, bool window = true)
+        {
+            float middle = BayMiddle(car, bay), z = (window ? WindowSeat : AisleSeat) * (south ? 1f : -1f);
+            float along = facingEast ? middle - SeatFromMiddle - 0.25f : middle + SeatFromMiddle + 0.25f;
+            string post = Post($"post.{id}", Inside(car), car, middle + (facingEast ? -0.3f : 0.3f), z, facingEast ? East : West);
+            b.Guard(id, Inside(car), At(car, along, z), facingEast ? East : West, new GuardDef(GuardKind.Soldier, [post]) { Seated = true }, "sentry");
+        }
+
+        SitsArmed("troop.1", Troop, 1, south: false, facingEast: true);
+        SitsArmed("troop.3", Troop, 3, south: false, facingEast: false);
+        SitsArmed("troop.4", Troop, 2, south: true, facingEast: false, window: false);
+        SitsArmed("seat.day2", DayTwo, 4, south: true, facingEast: false);
+        SitsArmed("seat.day1", DayOne, 2, south: false, facingEast: true, window: false);
+        SitsArmed("seat.saloon", Saloon, 2, south: true, facingEast: false);
+        SitsArmed("seat.dining", Dining, 3, south: false, facingEast: false);
         Man("troop.2", Inside(Troop), Troop, 10f, -0.3f, East, Soldier(Post("post.troop.2", Inside(Troop), Troop, 10f, -0.3f, East), Post("post.troop.2b", Inside(Troop), Troop, 16.5f, -0.3f, West)));
-        Man("troop.3", Inside(Troop), Troop, BayMiddle(Troop, 3), -1.2f, West, Soldier(Post("post.troop.3", Inside(Troop), Troop, BayMiddle(Troop, 3), -1.2f, West)));
+
         Man("search.rear.1", Inside(DayTwo), DayTwo, 16f, 0.25f, West, Soldier(
             Post("post.day2.e", Inside(DayTwo), DayTwo, 16f, 0.25f, West), Post("post.day2.w", Inside(DayTwo), DayTwo, 3f, 0.25f, West), Post("post.day1.e", Inside(DayOne), DayOne, 16f, 0.25f, West)));
         Man("search.rear.2", Inside(DayOne), DayOne, 4f, -0.25f, West, Soldier(
             Post("post.day1.w", Inside(DayOne), DayOne, 4f, -0.25f, West), Post("post.s3.e", Inside(SleeperThree), SleeperThree, 17f, -1.35f, West), Post("post.s3.w", Inside(SleeperThree), SleeperThree, 2.5f, -1.35f, East)));
 
-        // Over your head: one man walking the roofs of the day coaches.
-        Man("roof.walker", Roof(DayOne), DayOne, 4f, 0.4f, East, Soldier(Post("post.roof.1", Roof(DayOne), DayOne, 4f, 0.4f, East, RoofY), Post("post.roof.2", Roof(DayTwo), DayTwo, 16f, 0.4f, West, RoofY)), RoofY);
+        // Over your head: the roofs are watched from end to end, a man to every three or four carriages.
+        // They know the line and keep low for the gantries; you have to learn it.
+        (string Id, int From, int To)[] roofs = [("rear", Troop, Van), ("days", DayOne, DayTwo), ("sleepers", SleeperOne, SleeperThree), ("front", Mail, Dining)];
+        foreach ((string id, int from, int to) in roofs)
+        {
+            Man($"roof.{id}", Roof(to), to, 15f, 0.5f, West, Soldier(Post($"post.roof.{id}.e", Roof(to), to, 15f, 0.5f, West, RoofY), Post($"post.roof.{id}.w", Roof(from), from, 5f, 0.5f, East, RoofY)), RoofY);
+        }
 
         // The front: one checking the first sleeper, one in the saloon, and two officers stood over a
         // table in the dining car with the passenger list between them; then the mail van's and the wagon's.
@@ -199,7 +243,7 @@ public static partial class Train
         Man("dining.officer.2", Inside(Dining), Dining, BayMiddle(Dining, 1) + 0.8f, -0.35f, West, Officer(Post("post.dining.2", Inside(Dining), Dining, BayMiddle(Dining, 1) + 0.8f, -0.35f, West), Post("post.dining.door", Inside(Dining), Dining, 18.6f, -0.3f, East)) with { ChatsWith = "dining.officer.1" });
         Man("mail.1", Inside(Mail), Mail, 12f, -0.2f, East, Soldier(Post("post.mail.1", Inside(Mail), Mail, 12f, -0.2f, East), Post("post.mail.w", Inside(Mail), Mail, 6f, -0.4f, West)));
         Man("baggage.1", Inside(Baggage), Baggage, 13f, 0f, West, Soldier(Post("post.baggage.e", Inside(Baggage), Baggage, 13f, 0f, West), Post("post.baggage.w", Inside(Baggage), Baggage, 1.4f, 0f, East)));
-        Man("flat.1", Inside(Flat), Flat, 11f, 1.6f, East, Soldier(Post("post.flat.e", Inside(Flat), Flat, 11f, 1.6f, East), Post("post.flat.w", Inside(Flat), Flat, 1.5f, 1.6f, East)));
+        Man("flat.1", Inside(Flat), Flat, 11f, 1.5f, East, Soldier(Post("post.flat.e", Inside(Flat), Flat, 11f, 1.5f, East), Post("post.flat.w", Inside(Flat), Flat, 1.5f, 1.5f, East)));
 
         // What an alarm brings: three more out of the troop coach, if it is still coupled on, then three out of the mail van.
         for (int i = 0; i < 3; i++)
@@ -217,7 +261,7 @@ public static partial class Train
         float FacingWest(float middle) => middle + SeatFromMiddle + 0.25f;
 
         b.Person("steward", Inside(Dining), At(Dining, 4.9f, 1.3f), East, "coat_man", FigureRole.Civilian);
-        b.Seated("guard", Inside(Van), At(Van, 15.15f, 0.45f), South, "clerk");
+        b.Seated("guard", Inside(Van), At(Van, VanOffice, 0.6f), South, "clerk");
         b.Person("driver", Cab, At(Engine, 15.2f, -1f), West, "crew", FigureRole.Civilian);
         b.Person("fireman", Cab, At(Engine, 16.4f, 1f), West, "crew", FigureRole.Civilian);
 
@@ -258,16 +302,16 @@ public static partial class Train
         Briefing =
         [
             "You are carrying the dossier west by the night express. The train has been stopped and soldiers are aboard at both ends. They are asking for you by your berth.",
-            "Their own coach is coupled on behind. Go back, drop it and the men in it, then come forward to the engine. Leave the train when you can: from the footplate, or the step of the flat wagon.",
+            "Their own coach is coupled on behind. Go back, drop it and the men in it, then come forward to the engine. Pull the brake in the cab, and get off when it stops.",
             "There are passengers in every carriage. They are not yours to spend.",
         ],
         Notes =
         [
-            new DossierNote("hask", "Three ways along: the corridor, over the roofs, or the footboard on the south side. The roof is quiet. The release is on the gangway behind the second day coach. H."),
+            new DossierNote("hask", "Three ways along: the corridor, over the roofs, or the footboard on the south side. On the roof, get down for the gantries. The release is by the rear door of the second day coach. H."),
             new DossierNote("marsh", "The Chief had me type your travel plans twice. One for the file. She does like a spare. Wrap up warm."),
-            new DossierNote("quill", "The Travelling Kettle fills a carriage with steam. Refill at any tap. A shotgun is in the baggage car. Do not make tea in it. Pemberton made tea in it."),
+            new DossierNote("quill", "The Travelling Kettle: take it in hand like a pistol and pull the trigger, and the carriage fills with steam. Refill at any tap. Do not make tea in it. Pemberton made tea in it."),
         ],
-        Loadout = [new LoadoutItem("halden_s"), new LoadoutItem("knife")],
+        Loadout = [new LoadoutItem("halden_s"), new LoadoutItem("knife"), new LoadoutItem("kettle")],
         Kit = [ItemKind.Kettle],
 
         // A first guess: nobody has played it.
@@ -278,7 +322,8 @@ public static partial class Train
             new ObjectiveDef("uncouple", ObjectiveKind.Use, "Uncouple the rear") { Targets = [Coupling], Radio = "That's their coach gone. Now come forward." },
             new ObjectiveDef("route", ObjectiveKind.Collect, "Find who sold your route") { Targets = ["train.list"], From = "secret" },
             new ObjectiveDef("passengers", ObjectiveKind.Avoid, "Minimise civilian casualties") { Rule = AvoidRule.CivilianDeaths, Allowed = [5, 3, 0] },
-            new ObjectiveDef("out", ObjectiveKind.Escape, "Leave the train") { Targets = [Cab, JumpStep] },
+            new ObjectiveDef("brake", ObjectiveKind.Use, "Stop the train") { Targets = [Brake], Radio = "She's stopping. Off you get, before they work out why." },
+            new ObjectiveDef("out", ObjectiveKind.Escape, "Get off and away") { Targets = [Trackside] },
         ],
     };
 }

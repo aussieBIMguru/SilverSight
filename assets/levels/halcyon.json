@@ -27,6 +27,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.16, 0.14, 0.13],
         "Fog": {
@@ -56,6 +57,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -85,6 +87,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -114,6 +117,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.16, 0.14, 0.13],
         "Fog": {
@@ -143,6 +147,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.18, 0.17, 0.175],
         "Fog": {
@@ -172,6 +177,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.18, 0.17, 0.175],
         "Fog": {
@@ -201,6 +207,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.18, 0.17, 0.175],
         "Fog": {
@@ -230,6 +237,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.16, 0.14, 0.13],
         "Fog": {
@@ -259,6 +267,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.16, 0.14, 0.13],
         "Fog": {
@@ -288,6 +297,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -317,6 +327,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -346,6 +357,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -375,6 +387,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -404,6 +417,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -433,6 +447,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -462,6 +477,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -491,6 +507,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -520,6 +537,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -549,6 +567,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -578,6 +597,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -607,6 +627,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -636,6 +657,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -665,6 +687,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -694,6 +717,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -723,6 +747,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -752,6 +777,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -781,6 +807,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.12, 0.11, 0.114999995],
         "Fog": {
@@ -810,6 +837,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -839,6 +867,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -868,6 +897,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.08, 0.08, 0.1],
         "Fog": {
@@ -897,6 +927,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [
           null,
           null,
@@ -930,6 +961,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.075, 0.08, 0.1],
         "Fog": {
@@ -959,6 +991,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.075, 0.08, 0.1],
         "Fog": {
@@ -988,6 +1021,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1017,6 +1051,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.18, 0.17, 0.175],
         "Fog": {
@@ -1046,6 +1081,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.18, 0.17, 0.175],
         "Fog": {
@@ -1075,6 +1111,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1104,6 +1141,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1133,6 +1171,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1162,6 +1201,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1191,6 +1231,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1220,6 +1261,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1249,6 +1291,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1278,6 +1321,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1307,6 +1351,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1336,6 +1381,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1365,6 +1411,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1394,6 +1441,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1423,6 +1471,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1452,6 +1501,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1481,6 +1531,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1510,6 +1561,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -1541,6 +1593,7 @@
         ],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.7, 0.73, 0.76],
         "Fog": {
@@ -1572,6 +1625,7 @@
         ],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.7, 0.73, 0.76],
         "Fog": {
@@ -1603,6 +1657,7 @@
         ],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.7, 0.73, 0.76],
         "Fog": {
@@ -1634,6 +1689,7 @@
         ],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.7, 0.73, 0.76],
         "Fog": {
@@ -1666,6 +1722,7 @@
         ],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.7, 0.73, 0.76],
         "Fog": {
@@ -1695,6 +1752,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.7, 0.73, 0.76],
         "Fog": {
@@ -1727,6 +1785,7 @@
         ],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.7, 0.73, 0.76],
         "Fog": {
@@ -1758,6 +1817,7 @@
         ],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.7, 0.73, 0.76],
         "Fog": {
@@ -1787,6 +1847,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.7, 0.73, 0.76],
         "Fog": {
@@ -1816,6 +1877,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.43, 0.435, 0.445],
         "Fog": {
@@ -1845,6 +1907,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.43, 0.435, 0.445],
         "Fog": {
@@ -1874,6 +1937,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.06, 0.06, 0.07],
         "Fog": {
@@ -1903,6 +1967,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.38, 0.395, 0.415],
         "Fog": {
@@ -1932,6 +1997,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.38, 0.395, 0.415],
         "Fog": {
@@ -1961,6 +2027,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.14, 0.14, 0.15],
         "Fog": {
@@ -1990,6 +2057,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.015, 0.015, 0.02],
         "Fog": {
@@ -2019,6 +2087,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.03, 0.03, 0.03],
         "Fog": {
@@ -2048,6 +2117,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.1, 0.1, 0.11],
         "Fog": {
@@ -2077,6 +2147,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.037499998, 0.037499998, 0.045],
         "Fog": {
@@ -2106,6 +2177,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.044999998, 0.044999998, 0.05],
         "Fog": {
@@ -2135,6 +2207,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.044999998, 0.044999998, 0.05],
         "Fog": {
@@ -2164,6 +2237,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.16, 0.16, 0.17],
         "Fog": {
@@ -2193,6 +2267,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.15, 0.15, 0.16],
         "Fog": {
@@ -2222,6 +2297,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.15, 0.15, 0.16],
         "Fog": {
@@ -2251,6 +2327,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.17, 0.17, 0.18],
         "Fog": {
@@ -2280,6 +2357,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.185, 0.185, 0.2],
         "Fog": {
@@ -2309,6 +2387,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.185, 0.185, 0.2],
         "Fog": {
@@ -2338,6 +2417,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.14, 0.13, 0.12],
         "Fog": {
@@ -2367,6 +2447,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.17, 0.16499999, 0.17],
         "Fog": {
@@ -2396,6 +2477,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.17, 0.16499999, 0.17],
         "Fog": {
@@ -2425,6 +2507,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2454,6 +2537,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2483,6 +2567,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.03, 0.03, 0.04],
         "Fog": {
@@ -2512,6 +2597,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2541,6 +2627,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2570,6 +2657,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2599,6 +2687,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2628,6 +2717,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2657,6 +2747,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.115, 0.115, 0.13],
         "Fog": {
@@ -2686,6 +2777,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.115, 0.115, 0.13],
         "Fog": {
@@ -2715,6 +2807,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2744,6 +2837,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2773,6 +2867,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2802,6 +2897,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2831,6 +2927,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2860,6 +2957,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2889,6 +2987,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.2, 0.2, 0.22],
         "Fog": {
@@ -2918,6 +3017,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.07, 0.07, 0.09],
         "Fog": {
@@ -2947,6 +3047,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.05, 0.05, 0.065],
         "Fog": {
@@ -2976,6 +3077,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "HeardBelow": false,
         "EdgeTextures": [],
         "Ambient": [0.05, 0.05, 0.065],
         "Fog": {
@@ -6037,7 +6139,8 @@
           "Wave": 0,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6058,7 +6161,8 @@
           "Wave": 0,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6079,7 +6183,8 @@
           "Wave": 0,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6100,7 +6205,8 @@
           "Wave": 0,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6121,7 +6227,8 @@
           "Wave": 0,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6142,7 +6249,8 @@
           "Wave": 0,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6166,7 +6274,8 @@
           "Wave": 0,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6187,7 +6296,8 @@
           "Wave": 1,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6208,7 +6318,8 @@
           "Wave": 1,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6229,7 +6340,8 @@
           "Wave": 1,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6250,7 +6362,8 @@
           "Wave": 2,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6271,7 +6384,8 @@
           "Wave": 2,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6292,7 +6406,8 @@
           "Wave": 2,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6316,7 +6431,8 @@
           "Wave": 0,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6339,7 +6455,8 @@
           "Wave": 0,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6363,7 +6480,8 @@
           "Wave": 0,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6386,7 +6504,8 @@
           "Wave": 0,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6410,7 +6529,8 @@
           "Wave": 0,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6435,7 +6555,8 @@
           "Wave": 0,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6461,7 +6582,8 @@
           "Wave": 0,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6487,7 +6609,8 @@
           "Wave": 0,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6510,7 +6633,8 @@
           "Wave": 0,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6534,7 +6658,8 @@
           "Wave": 0,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6558,7 +6683,8 @@
           "Wave": 0,
           "Carries": "None",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6582,7 +6708,8 @@
           "Wave": 0,
           "Carries": "Blue",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,
@@ -6605,7 +6732,8 @@
           "Wave": 0,
           "Carries": "Amber",
           "Hidden": false,
-          "Asleep": false
+          "Asleep": false,
+          "Seated": false
         },
         "Role": "None",
         "Captor": null,

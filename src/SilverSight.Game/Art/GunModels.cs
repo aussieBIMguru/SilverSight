@@ -36,6 +36,7 @@ public static class GunModels
         "harrow12" => Harrow12(),
         "knife" => Knife(),
         "grenade" => Grenade(),
+        "kettle" => Kettle(),
         _ => Wren9(),
     };
 
@@ -66,6 +67,21 @@ public static class GunModels
         kit.Box(Skin, 0.004f, -0.03f, 0.012f, 0.052f, 0.06f, 0.07f);
         kit.Box(Sleeve, 0.03f, -0.105f, 0.2f, 0.08f, 0.08f, 0.36f, pitch: -24f, yaw: -6f);
         return kit.Finish(new Vector3(0f, -0.02f, -0.25f), new Vector3(0.14f, -0.12f, -0.3f), twoHanded: false);
+    }
+
+    /// <summary>The Travelling Kettle, held by its handle: a squat steel body, a lid with a knob, and a spout pointing the way it will go.</summary>
+    private static GunModel Kettle()
+    {
+        Kit kit = new();
+        kit.Box(Steel, 0f, 0.02f, -0.1f, 0.13f, 0.11f, 0.13f);
+        kit.Box(Steel, 0f, 0.085f, -0.1f, 0.1f, 0.02f, 0.1f);
+        kit.Box(Black, 0f, 0.105f, -0.1f, 0.03f, 0.025f, 0.03f);
+        kit.Box(Steel, 0f, 0.045f, -0.2f, 0.028f, 0.028f, 0.1f, pitch: 28f);
+        kit.Box(Black, 0f, 0.05f, 0f, 0.02f, 0.1f, 0.02f);
+        kit.Box(Black, 0f, 0.1f, -0.04f, 0.02f, 0.02f, 0.1f);
+        kit.Box(Skin, 0.004f, 0.045f, 0.004f, 0.052f, 0.07f, 0.06f);
+        kit.Box(Sleeve, 0.03f, -0.05f, 0.2f, 0.08f, 0.08f, 0.36f, pitch: -16f, yaw: -6f);
+        return kit.Finish(new Vector3(0f, 0.07f, -0.26f), new Vector3(0.16f, -0.16f, -0.32f), twoHanded: false);
     }
 
     /// <summary>A grenade in the open hand: a ribbed body, a neck and a lever.</summary>

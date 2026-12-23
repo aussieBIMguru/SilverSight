@@ -351,6 +351,9 @@ public sealed partial class Devices
             case DeviceKind.Coupling:
                 return status.Opened ? (string.Empty, 0f, UseAnswer.Nothing) : ("UNCOUPLE", CouplingSeconds, UseAnswer.Possible);
 
+            case DeviceKind.Brake:
+                return status.Opened ? (string.Empty, 0f, UseAnswer.Nothing) : ("PULL THE BRAKE", BrakeUseSeconds, UseAnswer.Possible);
+
             case DeviceKind.Tap:
                 return !HasKettle ? (string.Empty, 0f, UseAnswer.Nothing)
                     : KettleFull ? ("KETTLE IS FULL", 0f, UseAnswer.Nothing)
@@ -445,8 +448,25 @@ public sealed partial class Devices
                 KettleFull = true;
                 messages.Add("KETTLE FILLED");
                 break;
+
+            case DeviceKind.Brake:
+                status.Opened = true;
+                BrakePulled = true;
+                if (status.Door >= 0)
+                {
+                    _state.DoorLocked[status.Door] = false;
+                }
+
+                messages.Add("BRAKE ON: GET OFF WHEN IT STOPS");
+                break;
         }
     }
+
+    /// <summary>Seconds of holding Use to pull an emergency brake.</summary>
+    public const float BrakeUseSeconds = 1.2f;
+
+    /// <summary>True once an emergency brake has been pulled: the sim slows the level to a stop.</summary>
+    public bool BrakePulled { get; private set; }
 
     /// <summary>Seconds of holding Use to work a coupling release, and to fill the kettle at a tap. First guesses.</summary>
     public const float CouplingSeconds = 2f;
