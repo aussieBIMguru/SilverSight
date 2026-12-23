@@ -173,7 +173,24 @@ public static partial class PlatformRig
         b.Prop("gantry.crate.main", runEast, new Vector3(14.6f, LowerY, 18.2f), new Vector3(15.6f, LowerY + 0.9f, 19f), "crate_metal", 0.9f);
 
         // The rig above, and the four legs it stands on. Seen from the pontoon and the gantries; never reached.
-        b.Scenery("rig.underside", main, new Vector3(-14f, LowerTop + 0.2f, -1f), new Vector3(31f, LowerTop + 0.9f, 28f), "hull_plate", 4f);
+        // The underside is in four pieces round the stairwell, which climbs through it.
+        const float under = LowerTop + 0.2f, deckBelow = LowerTop + 0.9f;
+        b.Scenery("rig.underside.w", main, new Vector3(-14f, under, -1f), new Vector3(9f, deckBelow, 28f), "hull_plate", 4f);
+        b.Scenery("rig.underside.e", main, new Vector3(12f, under, -1f), new Vector3(31f, deckBelow, 28f), "hull_plate", 4f);
+        b.Scenery("rig.underside.n", main, new Vector3(9f, under, -1f), new Vector3(12f, deckBelow, 1.8f), "hull_plate", 4f);
+        b.Scenery("rig.underside.s", main, new Vector3(9f, under, 11.3f), new Vector3(12f, deckBelow, 28f), "hull_plate", 4f);
+
+        // The outside of the rooms that hang under the rig: a room is only drawn from within, so without a
+        // shell the lobby showed as a lit floor and far walls floating over the sea (Gavin, 23 Dec 2026).
+        // Four walls and a bottom, clear of the rooms' own walls, with a gap for the lower door.
+        const float shellLow = LowerY - 0.3f;
+        b.Scenery("rig.shell.south.w", main, new Vector3(3.7f, shellLow, 15.62f), new Vector3(9.8f, under, 15.88f), "hull_rust", 2f);
+        b.Scenery("rig.shell.south.e", main, new Vector3(11.2f, shellLow, 15.62f), new Vector3(17.3f, under, 15.88f), "hull_rust", 2f);
+        b.Scenery("rig.shell.south.top", main, new Vector3(9.8f, LowerY + 2.1f, 15.62f), new Vector3(11.2f, under, 15.88f), "hull_rust", 2f);
+        b.Scenery("rig.shell.north", main, new Vector3(3.7f, shellLow, 2.7f), new Vector3(17.3f, under, 2.98f), "hull_rust", 2f);
+        b.Scenery("rig.shell.west", main, new Vector3(3.7f, shellLow, 2.98f), new Vector3(3.98f, under, 15.62f), "hull_rust", 2f);
+        b.Scenery("rig.shell.east", main, new Vector3(17.02f, shellLow, 2.98f), new Vector3(17.3f, under, 15.62f), "hull_rust", 2f);
+        b.Scenery("rig.shell.bottom", main, new Vector3(3.7f, shellLow, 2.7f), new Vector3(17.3f, LowerY - 0.02f, 15.88f), "hull_rust", 2f);
         foreach ((string id, float x, float z) in new[] { ("nw", -13.5f, 0f), ("ne", 27.5f, 0f), ("sw", -13.5f, 24.5f), ("se", 27.5f, 24.5f) })
         {
             b.Scenery($"rig.leg.{id}", main, new Vector3(x, SeaY - 2f, z), new Vector3(x + 3f, LowerTop + 0.2f, z + 3f), "hull_rust", 3f);

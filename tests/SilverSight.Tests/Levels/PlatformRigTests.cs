@@ -138,6 +138,14 @@ public sealed class PlatformRigTests(ITestOutputHelper output)
         Assert.Equal(4, level.Def.Props.Count(prop => prop.Id.StartsWith("rig.leg.", StringComparison.Ordinal) && prop.Scenery));
         Assert.Contains(level.Def.Props, prop => prop.Id == "boat.hull" && prop.Scenery);
 
+        // The rooms under the rig have an outside: walls on all four sides of them and a bottom, none of it
+        // across the lower door, and the underside leaves the stairwell open.
+        PropDef[] shell = [.. level.Def.Props.Where(prop => prop.Id.StartsWith("rig.shell.", StringComparison.Ordinal) && prop.Scenery)];
+        Assert.Equal(7, shell.Length);
+        Assert.DoesNotContain(shell, prop => prop.Min.X < 10.5f && prop.Max.X > 10.5f && prop.Min.Z < 15.75f && prop.Max.Z > 15.75f && prop.Min.Y < PlatformRig.LowerY + 1f && prop.Max.Y > PlatformRig.LowerY + 1f);
+        Assert.DoesNotContain(
+            level.Def.Props, prop => prop.Id.StartsWith("rig.underside", StringComparison.Ordinal) && prop.Min.X < 10.5f && prop.Max.X > 10.5f && prop.Min.Z < 6f && prop.Max.Z > 6f);
+
         // Alarm buttons where the map has an A, and none on the gantries or below.
         string[] alarms = [.. level.Def.Buttons.Where(button => button.Action == ButtonAction.Alarm).Select(button => button.Room)];
         Assert.Equal(5, alarms.Length);
