@@ -53,6 +53,13 @@ public sealed partial class Guards
         }
     }
 
+    /// <summary>
+    /// Set by the sim while nothing has happened yet that would set anyone against the player (before a
+    /// mission's staged shot): nobody senses them at all. A man posted outside a door is then only a man
+    /// outside a door.
+    /// </summary>
+    public bool Unsuspecting { get; set; }
+
     /// <summary>True while anyone has the player in sight or is out looking for them.</summary>
     public bool Hunting
     {

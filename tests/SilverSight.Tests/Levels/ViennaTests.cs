@@ -187,6 +187,106 @@ public sealed class ViennaTests(ITestOutputHelper output)
         Assert.NotEqual(Vienna.Courtyards[0], bot.Room);
     }
 
+    [Fact]
+    public void TheManOutsideNumberFourteen_IsNobodyUntilTheShot_AndYouStartWithYourHandsEmpty()
+    {
+        // Fails without the rule: he spotted a player at the door in half a second and shot them in three,
+        // before the mission had begun (first review, 24 Dec 2026).
+        Level level = Build();
+        GameSim start = Bays.NewSim(level, Vienna.Bay, Difficulty.Agent);
+        Assert.Equal(SilverSight.Sim.Weapons.WeaponPhase.Holstered, start.Weapons.Phase);
+
+        GameSim sim = Bays.NewSimAt(level, Vienna.Bay, Difficulty.Agent, new Vector3(136.6f, 0f, 86f), MathF.PI / 2f);
+        GuardState watcher = sim.Guards.All.First(guard => guard.Id == "watcher");
+        float health = sim.Vitals.Health;
+        for (int i = 0; i < 60 * 20; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.False(watcher.HasSpotted);
+        Assert.Equal(0f, watcher.Notice);
+        Assert.Equal(health, sim.Vitals.Health);
+    }
+
+    [Fact]
+    public void ShootingTheContactYourself_StillBringsThePolice_AndNobodyFiresFromAcrossTheWater()
+    {
+        Level level = Build();
+        GameSim sim = Bays.NewSim(level, Vienna.Bay, Difficulty.SecretAgent);
+        int contact = Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == Vienna.Contact);
+        int stranger = Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == Vienna.Stranger);
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.True(sim.Figures.States[stranger].Absent);
+
+        sim.Figures.Hurt(contact, 1000f, sim.Seconds, sim.Events);
+        sim.Guards.Frozen = true;
+        for (int i = 0; i < 60 * 10; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.True(sim.AmbushFired);
+        Assert.DoesNotContain("A SHOT FROM ACROSS THE WATER", sim.Messages);
+        Assert.True(sim.Figures.States[stranger].Absent);
+        Assert.Equal(1, sim.Mission.Stats.CiviliansKilled);
+        Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("civilians"));
+        Assert.Equal(4, sim.Guards.All.Count(guard => guard.Id.StartsWith("police", StringComparison.Ordinal) && !sim.Figures.States[guard.Figure].Absent));
+    }
+
+    [Fact]
+    public void APoliceman_KeepsWalkingHisBeatLapAfterLap_AndCanBeSentRoundAnAngledCorner()
+    {
+        Level level = Build();
+        GameSim sim = Bays.NewSimAt(level, Vienna.Bay, Difficulty.Agent, new Vector3(135f, 0f, 92f), 0f);
+        int contact = Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == Vienna.Contact);
+        sim.Mission.NoteGuardHit(contact, sim.Tick + 1);
+        sim.Figures.Hurt(contact, 1000f, sim.Seconds, sim.Events);
+        foreach (int call in (int[])[Vienna.FirstCall, Vienna.SecondCall, Vienna.ThirdCall])
+        {
+            sim.Guards.CallOut(call);
+        }
+
+        // Eight minutes. In the last of them every one is still going somewhere: the first build's
+        // seventh man walked one lap and then stood against a bin for good.
+        GuardState[] police = [.. sim.Guards.All.Where(guard => guard.Id.StartsWith("police", StringComparison.Ordinal))];
+        Vector3[] before = new Vector3[police.Length];
+        float[] moved = new float[police.Length];
+        for (int i = 0; i < 60 * 480; i++)
+        {
+            sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Crouch }, Step);
+            if (i >= 60 * 400 && i % 60 == 0)
+            {
+                for (int p = 0; p < police.Length; p++)
+                {
+                    Vector3 now = sim.Figures.States[police[p].Figure].Position;
+                    moved[p] += i == 60 * 400 ? 0f : Vector3.Distance(before[p], now);
+                    before[p] = now;
+                }
+            }
+        }
+
+        for (int p = 0; p < police.Length; p++)
+        {
+            Assert.True(moved[p] > 20f, $"'{police[p].Id}' moved only {moved[p]:0.0} m in the eighth minute; he stands at {sim.Figures.States[police[p].Figure].Position}.");
+        }
+
+        // Round the pointed corner of the south block, where the ground comes to a tip a hand wide.
+        int eighth = Enumerable.Range(0, sim.Guards.All.Count).First(i => sim.Guards.All[i].Id == "police.8");
+        FigureState body = sim.Figures.States[sim.Guards.All[eighth].Figure];
+        sim.Figures.Place(sim.Guards.All[eighth].Figure, new Vector3(121.5f, 0f, 104f), 0f, level.FindRoom(new Vector3(121.5f, 1f, 104f), -1));
+        Vector3 round = new(108f, 0f, 117.6f);
+        Assert.True(sim.Guards.GoTo(eighth, round, 3f));
+        for (int i = 0; i < 60 * 25 && Vector3.Distance(body.Position, round) > 1.2f; i++)
+        {
+            sim.Guards.Frozen = false;
+            sim.Guards.GoTo(eighth, round, 3f);
+            sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Crouch }, Step);
+        }
+
+        Assert.True(Vector3.Distance(body.Position, round) <= 1.2f, $"He stuck at {body.Position} on the way round the corner.");
+    }
+
     [Theory]
     [InlineData("agent", 5)]
     [InlineData("secret", 3)]

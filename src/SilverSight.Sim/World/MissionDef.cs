@@ -176,6 +176,9 @@ public sealed record MissionDef(string Title)
     /// </summary>
     public bool PassengerCover { get; init; }
 
+    /// <summary>True where the player starts with nothing in their hands. A mission with <see cref="PassengerCover"/> does anyway.</summary>
+    public bool StartHolstered { get; init; }
+
     /// <summary>The mission's staged shot, if it has one.</summary>
     public AmbushDef? Ambush { get; init; }
 }

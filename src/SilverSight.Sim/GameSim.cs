@@ -52,6 +52,10 @@ public sealed partial class GameSim
         Doors = new Doors(level, State);
         Player = new PlayerBody(level, start, yaw, tuning);
         Weapons = new PlayerWeapons(loadout ?? Arsenal.CoreFour);
+        if (level.Def.Mission is { } briefed && (briefed.StartHolstered || briefed.PassengerCover))
+        {
+            Weapons.StartHolstered();
+        }
         Figures = new Figures(level);
         _random = new SimRandom(seed);
 

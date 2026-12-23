@@ -211,7 +211,7 @@ public sealed partial class Guards
     /// <param name="seconds">How long the noise went on for: a footstep's share of a second.</param>
     public void OnNoise(Vector3 position, int room, float loudnessMetres, bool gunshot, float seconds = 0f)
     {
-        if (room < 0 || loudnessMetres <= 0f || Frozen)
+        if (room < 0 || loudnessMetres <= 0f || Frozen || (Unsuspecting && !gunshot))
         {
             return;
         }

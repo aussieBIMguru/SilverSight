@@ -294,6 +294,16 @@ internal static class SnowPainters
         }).Quantise(Join(Ramp(stucco, 4, 0.88f, 1.1f), Ramp(lit, 3, 0.85f, 1f), [course, shutter, frame, dark]));
     }
 
+    /// <summary>An enamel house number: white, a black rim, and the figures 14.</summary>
+    public static Canvas SignFourteen()
+    {
+        Rgba plate = C(0xE8E4D8), ink = C(0x1A1A1E);
+        Canvas canvas = new Canvas(32, 32).Paint((x, y) => Math.Min(Math.Min(x, y), Math.Min(31 - x, 31 - y)) < 2 ? ink : plate);
+        canvas.Rect(8, 7, 3, 18, ink).Rect(6, 9, 2, 2, ink);
+        canvas.Rect(15, 7, 3, 11, ink).Rect(15, 16, 11, 3, ink).Rect(22, 7, 3, 18, ink);
+        return canvas.Quantise([plate, ink]);
+    }
+
     /// <summary>A painted board for a wash house: a white ground, a tap, a drop falling from it and water below.</summary>
     public static Canvas SignWash()
     {

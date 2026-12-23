@@ -41,15 +41,16 @@ public static partial class Vienna
         }
 
         // First: two down the arcade street to the body, one out of the alley along the dark quay, one round by the west lane.
-        Police("police.1", FirstCall, false, (42f, 47f, North), (42f, 26f, North), (27f, 17f, West), (58f, 17f, East));
-        Police("police.2", FirstCall, false, (43.5f, 50f, North), (43.5f, 30f, North), (32f, 16f, West), (10f, 17f, West));
-        Police("police.3", FirstCall, false, (96.5f, 34f, North), (96.5f, 20f, North), (70f, 16f, West), (50f, 17f, West), (96.5f, 44f, South));
-        Police("police.4", FirstCall, false, (50f, 60f, West), (40f, 51f, West), (20f, 51f, West), (3f, 40f, North), (3f, 17f, North));
+        // Each comes out round a corner from the lit streets, not in the middle of one.
+        Police("police.1", FirstCall, false, (35f, 51f, East), (42f, 47f, North), (42f, 26f, North), (27f, 17f, West), (58f, 17f, East));
+        Police("police.2", FirstCall, false, (34.5f, 54.4f, East), (43.5f, 50f, North), (43.5f, 30f, North), (32f, 16f, West), (10f, 17f, West));
+        Police("police.3", FirstCall, false, (97f, 52f, North), (96.5f, 34f, North), (96.5f, 20f, North), (70f, 16f, West), (50f, 17f, West), (96.5f, 44f, South), (120f, 52.4f, East));
+        Police("police.4", FirstCall, false, (10f, 51f, East), (40f, 51f, East), (60f, 51f, East), (40f, 51f, West), (3f, 40f, North), (3f, 17f, North));
 
         // Second: from the east road, along the towpath and the south lane; up from the south into the square.
-        Police("police.5", SecondCall, false, (152f, 58f, North), (152f, 20f, North), (124f, 16f, West), (100f, 16f, West));
-        Police("police.6", SecondCall, false, (153.5f, 70f, South), (152f, 85f, South), (120f, 85f, West), (100f, 85f, West));
-        Police("police.7", SecondCall, false, (62f, 104f, North), (62f, 85f, North), (44f, 70f, North), (70f, 57f, East), (100f, 56f, East));
+        Police("police.5", SecondCall, false, (156f, 117f, North), (152f, 58f, North), (152f, 20f, North), (124f, 16f, West), (100f, 16f, West));
+        Police("police.6", SecondCall, false, (150f, 117.5f, North), (152f, 100f, North), (152f, 85f, North), (120f, 85f, West), (100f, 85f, West));
+        Police("police.7", SecondCall, false, (60.5f, 110f, North), (60.5f, 85f, North), (44f, 70f, North), (60f, 80f, East), (96f, 80f, East), (70f, 57f, West), (100f, 53f, East));
         Police("police.8", SecondCall, false, (121.5f, 108f, North), (121.5f, 92f, North), (134f, 84f, East), (152f, 86f, East));
 
         // Third: an inspector by the west lane, and one man along the south road.
@@ -95,20 +96,21 @@ public static partial class Vienna
         When = "Dusk. The lamps are coming on",
         Briefing =
         [
-            "You have the dossier. Hask has chosen a man to take it off you: grey coat, newspaper, at the rail on the canal quay.",
+            "You have the dossier. Hask has chosen a man to take it off you: grey suit, bare-headed, at the rail on the canal quay.",
             "Hand it over and walk away. If anything is wrong, the safe house is number 14, across the old town to the south-east.",
             "This is a city, not a camp. The police are doing their job: leave them alive.",
         ],
         Notes =
         [
             new DossierNote("Hask", "My choice of man, and I have told nobody at the office where. H."),
-            new DossierNote("Marsh", "Only one person asked him where you were meeting. I typed the answer. M."),
-            new DossierNote("Quill", "Lamps break. Bushes hide a crouching man. Nobody looks behind a handcart."),
+            new DossierNote("Marsh", "Only one person asked Hask where you were meeting. I typed the answer. M."),
+            new DossierNote("Quill", "Lamps break. Bushes hide a crouching man. Nobody looks behind a handcart, or up a fire ladder."),
         ],
         Loadout = [new LoadoutItem("halden_s")],
 
         // A first guess: nobody has played it.
-        TargetSeconds = 420f,
+        TargetSeconds = 180f,
+        StartHolstered = true,
         Ambush = new AmbushDef(Contact, Stranger)
         {
             TriggerMetres = 3.5f,
@@ -121,10 +123,10 @@ public static partial class Vienna
         [
             new ObjectiveDef("meet", ObjectiveKind.Eliminate, "Meet the contact on the quay")
             {
-                Targets = [Contact], Radio = "He knew you. Walk away. They want whoever is standing over that man.",
+                Targets = [Contact], Radio = "That was meant to be seen. Walk away. They want whoever is standing over that man.",
             },
             new ObjectiveDef("safehouse", ObjectiveKind.Escape, "Reach the safe house: number 14") { Targets = [SafeHouse], After = "meet" },
-            new ObjectiveDef("police", ObjectiveKind.Avoid, "Minimise police casualties") { Rule = AvoidRule.GuardDeaths, Allowed = [5, 3, 0] },
+            new ObjectiveDef("police", ObjectiveKind.Avoid, "Minimise police casualties: five, three or none by clearance") { Rule = AvoidRule.GuardDeaths, Allowed = [5, 3, 0] },
             new ObjectiveDef("civilians", ObjectiveKind.Avoid, "Harm no civilians") { Rule = AvoidRule.HarmCivilian, From = "secret" },
             new ObjectiveDef("key", ObjectiveKind.Collect, "Recover the contact's key") { Targets = ["vienna.key"], From = "secret" },
             new ObjectiveDef("unfollowed", ObjectiveKind.Avoid, "Arrive with nobody following") { Rule = AvoidRule.Followed, From = "covert" },

@@ -297,7 +297,57 @@ public sealed class RoutePlanner
             t = Vector2.Dot(from + travel * s - portal.A, along);
         }
 
-        return portal.A + along * Math.Clamp(t, clear, width - clear);
+        // Clear of the jambs is not always clear enough. Where ground meets a building set at an angle
+        // it comes to a point, and a crossing 0.4 m from that point is in a sliver a hand wide: a walker
+        // sent there stands for ever just short of it (VIENNA, 24 Dec 2026: one policeman did, and a
+        // sweep found one plan in eleven had such a point). So the crossing slides along towards the
+        // middle of the opening until both rooms have room for a body beside it.
+        float want = Math.Clamp(t, clear, width - clear);
+        Vector2 best = portal.A + along * want;
+        if (HoldsBody(portal, best))
+        {
+            return best;
+        }
+
+        float middle = width / 2f, step = want < middle ? CrossingSlide : -CrossingSlide;
+        for (float at = want + step; step > 0f ? at < middle : at > middle; at += step)
+        {
+            Vector2 slid = portal.A + along * at;
+            if (HoldsBody(portal, slid))
+            {
+                return slid;
+            }
+        }
+
+        Vector2 centre = portal.A + along * middle;
+        return HoldsBody(portal, centre) ? centre : best;
+    }
+
+    /// <summary>How far a crossing is moved along its opening at each try for somewhere a body fits, in metres.</summary>
+    private const float CrossingSlide = 0.25f;
+
+    /// <summary>Whether a body can stand just inside both rooms at a point on the opening between them.</summary>
+    private bool HoldsBody(Portal portal, Vector2 at) => HoldsBody(portal.RoomA, portal.EdgeA, at) && HoldsBody(portal.RoomB, portal.EdgeB, at);
+
+    private bool HoldsBody(int roomIndex, int throughEdge, Vector2 at)
+    {
+        Room room = _level.Rooms[roomIndex];
+        Vector2 inside = at + room.Edges[throughEdge].InwardNormal * (_shape.Radius + 0.05f);
+        if (!room.ContainsPlan(inside))
+        {
+            return false;
+        }
+
+        for (int i = 0; i < room.Edges.Length; i++)
+        {
+            RoomEdge edge = room.Edges[i];
+            if (i != throughEdge && BodyCollider.DistanceToSegment(inside, edge.A, edge.A + edge.Direction * edge.Length) < _shape.Radius * 0.9f)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>

@@ -174,7 +174,7 @@ public sealed partial class Guards
             if (guard.Seated)
             {
                 // Sat down he still looks and listens; he does nothing else until something gets him up.
-                if (!Frozen && !guard.Def.Dummy)
+                if (!Frozen && !guard.Def.Dummy && !Unsuspecting)
                 {
                     Sense(i, player, stepSeconds, seconds);
                 }
@@ -205,7 +205,7 @@ public sealed partial class Guards
             else if (!reacting && !Frozen)
             {
                 // A dummy walks his route and reacts to hits, but sees and hears nothing.
-                if (!guard.Def.Dummy)
+                if (!guard.Def.Dummy && !Unsuspecting)
                 {
                     Sense(i, player, stepSeconds, seconds);
                 }

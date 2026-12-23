@@ -305,6 +305,7 @@ public sealed class TrainTests(ITestOutputHelper output)
             Run(60, CommandButtons.Holster);
         }
 
+        Run(1);
         Assert.True(sim.Guards.Disguised);
         Vector3 to = want.Position - sim.Player.Position;
         float yaw = MathF.Atan2(-to.X, -to.Z);

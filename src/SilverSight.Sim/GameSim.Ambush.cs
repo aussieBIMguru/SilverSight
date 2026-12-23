@@ -11,7 +11,7 @@ namespace SilverSight.Sim;
 // player, and none of it counts as the player's doing.
 public sealed partial class GameSim
 {
-    private bool _ambushFired;
+    private bool _ambushFired, _ambushShot;
     private float _ambushSeconds;
     private int _ambushCalls, _ambushVictim = -2, _ambushShooter = -2;
 
@@ -44,13 +44,28 @@ public sealed partial class GameSim
 
         if (!_ambushFired)
         {
+            // Until it happens the one who fires is not there to be seen or shot, and nobody in the
+            // level has any reason to look at the player twice.
             FigureState target = Figures.States[victim];
-            if (PlayerDead || !target.IsAlive || Vector3.Distance(target.Position, Player.Position) > ambush.TriggerMetres)
+            Figures.States[shooter].Absent = true;
+            Guards.Unsuspecting = true;
+            if (!target.IsAlive)
+            {
+                // The player has done it themselves. No shot; but a body on the quay brings the police all the same.
+                _ambushFired = true;
+                Guards.Unsuspecting = false;
+                return;
+            }
+
+            if (PlayerDead || Vector3.Distance(target.Position, Player.Position) > ambush.TriggerMetres)
             {
                 return;
             }
 
             _ambushFired = true;
+            _ambushShot = true;
+            Guards.Unsuspecting = false;
+            Figures.States[shooter].Absent = false;
             Vector3 from = Figures.States[shooter].Position + Vector3.UnitY * 1.5f, to = target.Position + Vector3.UnitY * 1.3f;
             Vector3 flight = to - from;
             Events.Add(new SimEvent(SimEventKind.GuardFired, -1, from, Detail: 1));
@@ -68,7 +83,7 @@ public sealed partial class GameSim
         }
 
         _ambushSeconds += stepSeconds;
-        if (_ambushSeconds >= ambush.ShooterLeavesSeconds)
+        if (!_ambushShot || _ambushSeconds >= ambush.ShooterLeavesSeconds)
         {
             Figures.States[shooter].Absent = true;
         }

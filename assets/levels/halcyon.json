@@ -7496,6 +7496,7 @@
       "SafeRooms": [],
       "Restricted": [],
       "PassengerCover": false,
+      "StartHolstered": false,
       "Ambush": null
     },
     "Passing": null

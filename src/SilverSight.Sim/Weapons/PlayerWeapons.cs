@@ -45,6 +45,13 @@ public sealed class PlayerWeapons
         Phase = _slots.Count > 0 ? WeaponPhase.Raising : WeaponPhase.Holstered;
     }
 
+    /// <summary>Puts the first weapon away before the first step: for a mission that starts among people.</summary>
+    public void StartHolstered()
+    {
+        Phase = WeaponPhase.Holstered;
+        PhaseSeconds = 0f;
+    }
+
     /// <summary>The guns carried, in number-key order.</summary>
     public IReadOnlyList<WeaponSlot> Slots => _slots;
 

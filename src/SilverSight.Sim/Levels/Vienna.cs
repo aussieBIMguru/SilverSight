@@ -121,7 +121,7 @@ public static partial class Vienna
         }
 
         // The courtyards are one walled block; the safe house is a room with a front on the lane.
-        yard.Solid("courts", 46.7f, 22.3f, 93.3f, 44.3f, "facade_town");
+        yard.Solid("courts", 46.7f, 22.3f, 93.3f, 44.3f, "concrete_wall");
         yard.Solid(SafeHouse, 127.7f, 88f, 142.3f, 100.3f, "facade_town");
         yard.Build();
 
@@ -199,12 +199,24 @@ public static partial class Vienna
     /// <summary>Number 14: one room behind a front door on the lane. The mission ends when you are inside.</summary>
     private static void BuildSafeHouse(LevelBuilder b, Yard yard, List<string> trouble)
     {
-        b.Box(SafeHouse, 128f, 88.3f, 142f, 100f, 0f, Ceiling, Parlour, room => room with { Ambient = new Vector3(0.07f, 0.065f, 0.06f), TextureMetres = 2.55f });
+        // A front room, not a hall: eight metres by seven, lit warm, with what a room kept ready has in it.
+        b.Box(SafeHouse, 131f, 88.3f, 139f, 95.3f, 0f, Ceiling, Parlour, room => room with { Ambient = new Vector3(0.15f, 0.13f, 0.11f), TextureMetres = 2.55f });
         StreetDoor(b, yard, trouble, SafeHouse, 135f, 88.15f, 1.2f, Wooden);
-        b.Lamp("safehouse.lamp", SafeHouse, new Vector3(135f, Ceiling - 0.15f, 94f), WarmLamp, 7f);
-        b.Prop("safehouse.table", SafeHouse, new Vector3(137f, 0f, 95f), new Vector3(139.4f, 0.8f, 96.4f), "door_wood", 1.2f);
-        b.Prop("safehouse.stove", SafeHouse, new Vector3(128.3f, 0f, 98f), new Vector3(129.3f, 1.3f, 99.6f), "hull_rust", 1f);
-        b.Prop("safehouse.dresser", SafeHouse, new Vector3(140.8f, 0f, 90f), new Vector3(141.7f, 1.9f, 93f), "door_wood", 1f);
+        b.Lamp("safehouse.lamp", SafeHouse, new Vector3(135f, Ceiling - 0.15f, 92f), WarmLamp, 7.5f);
+        b.Prop("safehouse.table", SafeHouse, new Vector3(135.8f, 0f, 92.2f), new Vector3(137.8f, 0.8f, 93.4f), "timber_wall", 1.2f);
+        b.Prop("safehouse.chair.1", SafeHouse, new Vector3(135.1f, 0f, 92.5f), new Vector3(135.6f, 0.45f, 93f), "timber_wall", 0.6f);
+        b.Prop("safehouse.chair.2", SafeHouse, new Vector3(136.5f, 0f, 93.6f), new Vector3(137f, 0.45f, 94.1f), "timber_wall", 0.6f);
+        b.Prop("safehouse.wireless", SafeHouse, new Vector3(136.9f, 0.8f, 92.4f), new Vector3(137.6f, 1.2f, 92.9f), "console", 0.6f);
+        b.Prop("safehouse.stove", SafeHouse, new Vector3(131.2f, 0f, 93.6f), new Vector3(132.2f, 1.3f, 95.1f), "hull_rust", 1f);
+        b.Prop("safehouse.dresser", SafeHouse, new Vector3(138.1f, 0f, 89.2f), new Vector3(138.8f, 1.9f, 91.6f), "timber_wall", 1f);
+        b.Prop("safehouse.bed", SafeHouse, new Vector3(131.2f, 0f, 88.6f), new Vector3(133.2f, 0.55f, 89.6f), "cloth_white", 1f);
+        b.Scenery("safehouse.rug", SafeHouse, new Vector3(132.6f, 0.005f, 90.2f), new Vector3(136.2f, 0.02f, 92f), "cloth_orange", 1.5f);
+        b.Scenery("safehouse.picture", SafeHouse, new Vector3(133.6f, 1.4f, 95.24f), new Vector3(135f, 2.3f, 95.28f), "window_lit", 1f);
+
+        // The number on the door, and the lamp over it: the one front you are looking for.
+        string step = yard.At(135f, 87.4f);
+        b.Scenery("safehouse.number", step, new Vector3(136f, 1.5f, 87.94f), new Vector3(136.5f, 2f, 87.99f), "sign_14", 0.5f);
+        b.Lamp("safehouse.door.lamp", step, new Vector3(135f, 2.7f, 87.4f), WarmLamp, 4.5f);
     }
 
     /// <summary>The roofs you can get onto: the two turned blocks on the east side, north then south.</summary>
@@ -308,6 +320,8 @@ public static partial class Vienna
         b.Scenery("canal.water", anywhere, new Vector3(0f, 0.02f, 3f), new Vector3(LandX, 0.05f, RailZ - 0.2f), "sea", 6f);
         foreach ((string id, float x) in new[] { ("west", 78f), ("east", 118f) })
         {
+            // Each bridge carries a street over the quay on four piers and in between the houses.
+
             b.Scenery($"bridge.{id}.deck", anywhere, new Vector3(x, 3.3f, 0f), new Vector3(x + 6f, 3.9f, 22f), "concrete_wall", 3f);
             b.Scenery($"bridge.{id}.rail.w", anywhere, new Vector3(x, 3.9f, 0f), new Vector3(x + 0.2f, 4.8f, 22f), "railing", 1f);
             b.Scenery($"bridge.{id}.rail.e", anywhere, new Vector3(x + 5.8f, 3.9f, 0f), new Vector3(x + 6f, 4.8f, 22f), "railing", 1f);
@@ -326,7 +340,7 @@ public static partial class Vienna
             (10f, 19f), (26f, 19f), (42f, 19f), (58f, 19f),
             (42f, 32f), (42f, 46f),
             (40f, 58f), (56f, 78f), (62f, 56f), (92f, 58f), (98f, 78f),
-            (152f, 24f), (152f, 44f), (152f, 64f), (152f, 84f),
+            (152f, 24f), (152f, 34f), (152f, 44f), (152f, 54f), (152f, 64f), (152f, 74f), (152f, 84f),
             (136f, 85f), (112f, 85f),
         ];
         for (int i = 0; i < lamps.Length; i++)
@@ -339,7 +353,7 @@ public static partial class Vienna
                 continue;
             }
 
-            b.Lamp($"street.lamp.{i + 1}", room, new Vector3(x, 3.6f, z), GasLamp, 10f);
+            b.Lamp($"street.lamp.{i + 1}", room, new Vector3(x, 3.6f, z), GasLamp, 13f);
             b.Scenery($"street.post.{i + 1}", room, new Vector3(x - 0.06f, 0f, z - 0.06f), new Vector3(x + 0.06f, 3.5f, z + 0.06f), "hull_rust");
         }
 

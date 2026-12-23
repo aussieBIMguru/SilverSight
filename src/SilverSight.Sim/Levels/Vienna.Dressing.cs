@@ -104,7 +104,7 @@ public static partial class Vienna
         (float X, float Z)[] tables = [(10f, 19.6f), (15f, 19.4f), (21.6f, 19.6f), (27f, 19.4f), (32f, 19.6f)];
         for (int i = 0; i < tables.Length; i++)
         {
-            Stand($"cafe.table.{i + 1}", tables[i].X, tables[i].Z, 0.8f, 0.8f, 0.75f, "door_wood", i * 17f, 0.8f);
+            Stand($"cafe.table.{i + 1}", tables[i].X, tables[i].Z, 0.8f, 0.8f, 0.75f, "timber_wall", i * 17f, 0.8f);
         }
 
         // Benches: three on the quay facing the water, three in the square.
@@ -116,14 +116,14 @@ public static partial class Vienna
         Dictionary<string, Vector3> benchAt = new(StringComparer.Ordinal);
         foreach ((string id, float x, float z, float w, float d) in benches)
         {
-            if (Stand($"bench.{id}", x, z, w, d, 0.45f, "door_wood", 0f, 1f) is Vector3 put)
+            if (Stand($"bench.{id}", x, z, w, d, 0.45f, "timber_wall", 0f, 1f) is Vector3 put)
             {
                 benchAt[id] = put;
             }
         }
 
         // A newspaper kiosk in the square, with its lamp; the fountain's shaft and its water.
-        if (Stand("kiosk", 66f, 75f, 2f, 2f, 2.4f, "door_wood", 12f, 1.2f) is Vector3 kiosk)
+        if (Stand("kiosk", 66f, 75f, 2f, 2f, 2.4f, "timber_wall", 12f, 1.2f) is Vector3 kiosk)
         {
             b.Scenery("kiosk.roof", anywhere, new Vector3(kiosk.X - 0.4f, 2.4f, kiosk.Z - 0.4f), new Vector3(kiosk.X + 2.4f, 2.55f, kiosk.Z + 2.4f), "cloth_green", 1.2f, 12f);
             Glow("kiosk.lamp", kiosk.X + 1f, 2.2f, kiosk.Z - 0.7f, 5f);
@@ -174,13 +174,38 @@ public static partial class Vienna
         Vector3 porch = Church(0f, 11.4f, 2.6f);
         Glow("church.porch.lamp", porch.X, porch.Y, porch.Z, 5f);
 
-        // Number 14, inside: somebody's front room, kept ready.
-        b.Prop("safehouse.bed", SafeHouse, new Vector3(128.3f, 0f, 88.7f), new Vector3(130.3f, 0.55f, 89.7f), "cloth_grey", 1f);
-        b.Prop("safehouse.chair.1", SafeHouse, new Vector3(136.3f, 0f, 96.7f), new Vector3(136.8f, 0.45f, 97.2f), "door_wood", 0.6f);
-        b.Prop("safehouse.chair.2", SafeHouse, new Vector3(139.7f, 0f, 95.4f), new Vector3(140.2f, 0.45f, 95.9f), "door_wood", 0.6f);
-        b.Prop("safehouse.wireless", SafeHouse, new Vector3(137.4f, 0.8f, 95.3f), new Vector3(138.2f, 1.2f, 95.8f), "console", 0.6f);
-        b.Scenery("safehouse.rug", SafeHouse, new Vector3(132f, 0.005f, 91f), new Vector3(136.5f, 0.02f, 94.5f), "cloth_orange", 1.5f);
-        b.Scenery("safehouse.picture", SafeHouse, new Vector3(131f, 1.4f, 99.94f), new Vector3(132.4f, 2.3f, 99.98f), "window_lit", 1f);
+        // The bridges' piers, either side of the quay: the darkest places on it, and something solid to stand behind.
+        foreach (float x in (float[])[78.1f, 83.1f, 118.1f, 123.1f])
+        {
+            Stand($"bridge.pier.{x:0}.n", x, 12.5f, 0.8f, 0.9f, 3.3f, "concrete_wall");
+            Stand($"bridge.pier.{x:0}.s", x, 18.4f, 0.8f, 0.9f, 3.3f, "concrete_wall");
+        }
+
+        // Nooks: pairs of buttresses against the dark fronts, a man's width apart (Gavin: "dark alleys or
+        // nooks you can hide in as they go past").
+        (string Id, float X, float Z, bool AlongX)[] nooks =
+        [
+            ("lane.west", 18f, 48f, true), ("lane.courts", 68f, 44.3f, true), ("lane2.west", 18f, 86.5f, true), ("lane2.mid", 42f, 86.5f, true),
+            ("westlane", 4.5f, 34f, false), ("alley", 93.3f, 38f, false), ("westlane.south", 4.5f, 98f, false), ("southroad", 30f, 114f, true),
+        ];
+        foreach ((string id, float x, float z, bool alongX) in nooks)
+        {
+            for (int side = 0; side < 2; side++)
+            {
+                float along = side * 2.1f;
+                Stand($"nook.{id}.{side + 1}", alongX ? x + along : x, alongX ? z : z + along, alongX ? 0.6f : 1.5f, alongX ? 1.5f : 0.6f, 3.4f, "concrete_wall");
+            }
+        }
+
+        // Lamps on the far bank: where the man with the rifle stands, and two more for the look of it.
+        foreach (float x in (float[])[27f, 70f, 120f])
+        {
+            if (yard.At(x, 2.4f) is { Length: > 0 } bank)
+            {
+                b.Lamp($"farbank.lamp.{x:0}", bank, new Vector3(x, 3.4f, 2.4f), new Vector3(1.6f, 1.2f, 0.7f), 8f);
+                b.Scenery($"farbank.post.{x:0}", bank, new Vector3(x - 0.06f, 0f, 2.34f), new Vector3(x + 0.06f, 3.3f, 2.46f), "hull_rust");
+            }
+        }
 
         // More people, where the lamps are: the café, the benches, the kiosk, the shop windows.
         (string Id, float X, float Z, float Yaw, string Outfit)[] people =
