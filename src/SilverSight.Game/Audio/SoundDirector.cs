@@ -70,10 +70,10 @@ public sealed partial class SoundDirector : IDisposable
     }
 
     /// <summary>How loud a level's theme is, calm and with the alarm up. First guesses.</summary>
-    public const float LevelVolume = 0.34f;
+    public const float LevelVolume = 0.44f;
 
     /// <inheritdoc cref="LevelVolume"/>
-    public const float TenseVolume = 0.46f;
+    public const float TenseVolume = 0.56f;
 
     /// <summary>How fast the theme tightens when you are found, and how slowly it lets go, per second.</summary>
     public const float TenseRise = 1.6f;

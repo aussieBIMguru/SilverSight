@@ -171,6 +171,9 @@ internal static class Program
             SilverSight.Engine.Audio.Synth.SaveWav(
                 Path.Combine(folder, SilverSight.Game.Audio.Music.TitleChord + ".wav"), SilverSight.Engine.Audio.Synth.Render(SilverSight.Game.Audio.Music.TitlePreset));
             SilverSight.Engine.Audio.Synth.SaveWav(Path.Combine(folder, SilverSight.Game.Audio.Music.Desk + ".wav"), SilverSight.Game.Audio.Music.RenderDesk());
+            SilverSight.Engine.Audio.Synth.SaveWav(Path.Combine(folder, SilverSight.Game.Audio.Music.Dossier + ".wav"), SilverSight.Game.Audio.Music.RenderDossier());
+            SilverSight.Engine.Audio.Synth.SaveWav(Path.Combine(folder, SilverSight.Game.Audio.Music.LevelCalm + ".wav"), SilverSight.Game.Audio.Music.RenderLevelCalm());
+            SilverSight.Engine.Audio.Synth.SaveWav(Path.Combine(folder, SilverSight.Game.Audio.Music.LevelTense + ".wav"), SilverSight.Game.Audio.Music.RenderLevelTense());
             Console.WriteLine($"Wrote {SilverSight.Game.Audio.Sounds.All.Count} sounds to {Path.GetFullPath(folder)}");
             return 0;
         }

@@ -1,0 +1,97 @@
+# R15: Halcyon Platform, rebuilt
+
+*Started 23 Dec 2026 · Milestone: the first real level (outside the twelve) · Unattended ("im going on break so when you finish that unattended...") · Status: Play-test*
+
+## Goal
+
+The rig as a proper mission, to Gavin's own map: in by boat at night, up a leg, across gantries under the rig, in through the lower rooms, up to the hub, and back to the boat. The first rig stays as a demo.
+
+## Gavin's map and notes (23 Dec 2026)
+
+The map is `RIG MAP.png` (his Downloads folder; not copied into the repository). In his words:
+
+- "Starting loadout: Silenced pistol (fully loaded), Unsilenced pistol, Knife, 1 Grenade, No body armor."
+- "The guards have mixture of pistols, AK's. Body armor can be picked up 1 place in level except covert."
+- "You begin the mission with the gadgets you need on hand already except keycards which are dropped from a guard in the rooms noted."
+- "Hostages are taken to helipad, but then fade away and are 'saved' and you can keep playing the mission out."
+- "I like the goals you had in previous mission, keep as are roughly, similar look/feel to level, but at night ideally and new gantry environment and speed boat at entry to mission, as well as ensuring the main level fits in the 'rig' above you and has 4 pylons it sits upon. Somewhat decent sea you have under you at start."
+- "No more random unmoving guards and rooms, alarmed guards spawn at dead end rooms if needed but they arent sitting there ready to mobilize, no target practice etc. just regular level for this one."
+- On the map: "START POINT UP TO GANTRY, CLIMB UP ONE LEG TO GANTRY LEVEL VIA LADDER"; "RETURN TO BOAT ONCE OBJECTIVES COMPLETE TO FINISH MISSION IF ALL GOALS MET"; gantry "some guard patrols here that you can stealthily dispatch if needed or just go for them, no alarms".
+- Later: "i want a decent soundtrack made for that mission, espionagey actiony, and a more upbeat/tense version that plays during alarm phases."
+
+## Settled questions
+
+| Question | Answer | By |
+|---|---|---|
+| The circled letters on the map | A is an alarm button, b a door for the blue card, g a door for the second card | Gavin |
+| The generator objective, with no generator on the map | Put a generator room among the rooms under the rig | Gavin |
+| "Fully loaded" | A full gun and the usual spare ammunition | Gavin |
+| Where the armour is | The guards' room off the hub | Gavin |
+| Which guards have pistols | Officers carry pistols and soldiers rifles, as the engine has it; the level mixes the two | Claude |
+| What opens the vault | No card: the decoder you carry, or the terminal's menu | Claude |
+| Where an alarm's men appear | Three at the far end of the helipad, then three in the store under the rig | Claude |
+
+## What was built
+
+**The level** (`Sim/Levels/PlatformRig.cs`, `.People.cs`; bay `platform`; always night):
+
+| Place | What is there |
+|---|---|
+| Pontoon, on the sea | The start and the way out. The speedboat on the water beyond the rail; the face of a leg with a ladder, 6.8 m |
+| Gantries, under the rig | A walk east to west, a branch north at each end to a platform, a spur to the lower door. Three guards, no alarm button. The rig's underside overhead, four legs and their braces in the sea |
+| Lower rooms | Lobby, store, generator room and the stair's foot, all opening into one another. One guard. The generator, with a spot for the charge and two fuel drums |
+| Stair | Twenty-one risers up to the hub |
+| Hub corridor | One guard walking it; an alarm button at its east end |
+| North of the hub | A hostage and his guard; the guards' room: three men, one with the blue card, an alarm button, the armour |
+| West, behind the blue door | The barracks room: three guards, an alarm button |
+| West of the barracks | The laboratory (the scientist, and a guard with the second card); the second hostage and her guard; and behind the second card's door an anteroom with a camera and a guard |
+| Beyond that | The terminal room (files, laser grid, vault door, alarm, camera; the safe's combination on the floor); a post with an officer and an alarm button; the vault: dark, six laser beams, the safe |
+| East | The deck (two guards, an alarm button, floodlights) and the helipad, where the crew are safe |
+
+Twenty guards on duty, every one with a route or someone to watch; six more who exist only once the alarm rings.
+
+**New rules in the engine, each with a test:**
+
+- **Absent figures.** A guard held for a wave can be marked hidden: not drawn, not hit, not in the way, until his wave is sent. A hostage who is safe is gone four seconds later.
+- **Hostages are safe somewhere other than the way out** (`MissionDef.SafeRooms`).
+- **A mission issues its own weapons and gadgets** (`MissionDef.Loadout`, `.Kit`). A level with none still gives every weapon, as the test bays do. The dossier's equipment page lists what is issued.
+- **Body armour is an item** (`ItemKind.Armour`), worn when picked up, and not there on Covert (`Difficulty.ArmourToFind`).
+- **Scenery:** a prop that may lie outside its room, for the boat, the legs and the underside.
+- **The lock check counts a card on a guard**, and a door a reachable terminal offers to open.
+- **Starting at the way out says nothing** until you have left and come back with things still to do.
+
+**The desk:** "Halcyon Platform" is now this level. The first rig is under it as "The Old Rig".
+
+**The mission's theme** (`Music.RenderLevelCalm`, `RenderLevelTense`): sixteen bars in D minor at 116 beats a minute, about 33 seconds. Calm: a stepping bass with gaps, cymbal, a rim on two and four, a plucked line, and a tune on a muted horn in every second four bars. Tense: the same bars with the bass on every half beat, a drum on every beat, a snare, horn stabs off the beat and the tune doubled an octave up. They play in step and one fades into the other when you are hunted. It is the theme for every level until there are more.
+
+## Done when
+
+- [x] The level builds with no problems and the checker finds it playable (a test)
+- [x] Every room can be reached from the boat with the cards guards carry (a test)
+- [x] Loadout, kit, armour, hidden reinforcements, safe rooms and the boat as the way out each have a test
+- [x] 0 warnings, 1145 tests pass
+- [ ] Played by anyone
+
+## Progress log
+
+**23 Dec 2026, one sitting.** Checked `ai/` first: nothing from another session. Asked Gavin four questions before he left; all four answers were the recommended ones (above). Commit `acfdb78` is the level; the theme followed.
+
+- First build of the level had no trouble joining rooms. The checker objected to the boat and the legs lying outside their room (now scenery), to having no `start` pad, and to every room behind the blue door being unreachable: it did not know a card could come off a guard.
+- **The gantries first drew as walled corridors.** An edge is railed only if nothing opens through it; with a link in it, the rest of the edge is wall. The walks are now cut into pieces whose openings take whole edges. A roofed room does not draw the sea past a rail at all, so the gantries are open rooms and their roof is the underside scenery.
+- "NOT YET: 4 STILL TO DO" came up at the first step, because the mission starts in its own way out. Fixed in the mission's rule, and the old test that expected it was changed to say why.
+
+## Not seen, not played
+
+**Seen as stills:** the start (the leg and ladder, sea to the left), the pontoon with the boat and the rig over it, a gantry with its rails and a guard, the hub corridor, the deck by night.
+
+**Not seen at all:** any room off the hub; the barracks, laboratory, terminal room, post or vault; the lower rooms; the helipad's marking; the boat close up.
+
+**Not played by anyone, and not walked by a bot:** climbing the ladder, any fight, either hostage being freed and walked to the helipad, a hostage vanishing, the alarm and its six men arriving, the camera, the lasers, the safe, the charge on the generator, finishing at the boat. The tests say every room can be reached and the rules hold; they do not say it is fun, fair or the right size. **The loud and quiet bot runs that measured the first rig do not exist for this level.**
+
+**Not heard:** the theme, calm or tense.
+
+**Things likely to need changing once played:** twenty guards may be too many for a pistol start; the vault's lasers are the first rig's pattern laid across a wider room; the reinforcements at the helipad arrive where the crew have just been lifted from; the sea is the still texture it always was ("somewhat decent sea" got a boat, legs and night, not waves).
+
+## Feedback
+
+## Result
