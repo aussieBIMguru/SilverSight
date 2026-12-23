@@ -79,6 +79,35 @@ public sealed class PlatformRigTests(ITestOutputHelper output)
         Assert.True(scenery["hull_rust"].TriangleCount > 0);
     }
 
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(-90f)]
+    [InlineData(180f)]
+    [InlineData(90f)]
+    public void FromTheLadderHead_EveryGantryIsInView_WhicheverWayYouLook(float yawDegrees)
+    {
+        // Gavin, 23 Dec 2026: "most of the rig pop in/out at the start on gantry". A walkway across the
+        // water was only drawn while the join that leads to it was on screen.
+        Level level = Build(out _);
+        Vector3 eye = new(-2f, PlatformRig.LowerY + 1.6f, 19f);
+        float yaw = yawDegrees * MathF.PI / 180f;
+        Vector3 forward = new(-MathF.Sin(yaw), 0f, -MathF.Cos(yaw));
+        Matrix4x4 view = Matrix4x4.CreateLookAt(eye, eye + forward, Vector3.UnitY);
+        Matrix4x4 projection = Matrix4x4.CreatePerspectiveFieldOfView(MathF.PI / 3f, 16f / 9f, 0.05f, 400f);
+        PortalView portals = new();
+        portals.Flood(level, null, eye, level.RoomIndex("gantry.head"), view * projection);
+
+        foreach (string room in (string[])["gantry.a", "gantry.c", "gantry.west", "gantry.plat.w", "gantry.east", "gantry.plat.e", PlatformRig.BoatRoom])
+        {
+            Assert.True(portals.IsVisible(level.RoomIndex(room)), $"'{room}' is not drawn looking {yawDegrees}.");
+        }
+
+        // Indoors nothing changes: from the hub with its doors shut, no gantry is drawn.
+        LevelState shut = new(level);
+        portals.Flood(level, shut, new Vector3(11f, 1.6f, 0f), level.RoomIndex("hub"), view * projection);
+        Assert.False(portals.IsVisible(level.RoomIndex("gantry.a")));
+    }
+
     [Fact]
     public void NothingCanLockYouOut_StartingAtTheBoat_WithTheCardsGuardsCarry()
     {

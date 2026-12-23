@@ -97,7 +97,31 @@ public sealed class PortalView
         Add(level, eyeRoom, ScreenRect.Full);
         _queue.Enqueue(eyeRoom);
         _queued[eyeRoom] = true;
+        Drain(level, state, eye, viewProjection);
 
+        // Out of doors a rail hides nothing: a walkway across the water is seen over the rail, not through
+        // a portal, so once the outdoors is in view every railed room under the sky is. (Without this the
+        // rig's gantries came and went as their joins crossed the screen's edge: Gavin, 23 Dec 2026.)
+        if (SeesSky)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                RoomDef def = level.Rooms[i].Def;
+                if (def.OpenSky && def.RailEdges.Length > 0 && !(_seen[i] && _windows[i].Contains(ScreenRect.Full)))
+                {
+                    Add(level, i, ScreenRect.Full);
+                    _queue.Enqueue(i);
+                    _queued[i] = true;
+                }
+            }
+
+            Drain(level, state, eye, viewProjection);
+        }
+    }
+
+    /// <summary>Floods outwards from every room waiting in the queue.</summary>
+    private void Drain(Level level, LevelState? state, Vector3 eye, in Matrix4x4 viewProjection)
+    {
         while (_queue.Count > 0)
         {
             int roomIndex = _queue.Dequeue();
