@@ -381,46 +381,282 @@ public sealed class TrainTests(ITestOutputHelper output)
         Assert.Equal(heard, noticed);
     }
 
-    [Fact]
-    public void TheBrakeInTheCab_StopsTheTrain_AndUnlocksTheWayOffOntoTheSnow()
+    /// <summary>The level with some objectives left out, for a test that is about something else.</summary>
+    private static Level Without(params string[] objectives)
     {
-        Level level = Build(out _);
+        LevelDef def = Train.Build();
+        return Level.Build(def with { Mission = def.Mission! with { Objectives = [.. def.Mission.Objectives.Where(objective => !objectives.Contains(objective.Id))] } });
+    }
+
+    private static GameSim InTheCab(Level level, string difficulty = "agent")
+    {
         (float x0, _) = Train.Span(Train.Engine);
-        GameSim sim = Bays.NewSimAt(level, Train.Bay, Difficulty.Agent, new Vector3(x0 + 18.6f, 0f, Train.In - 0.8f), MathF.PI);
+        GameSim sim = Bays.NewSimAt(level, Train.Bay, Difficulty.Find(difficulty), new Vector3(x0 + 18.6f, 0f, Train.In - 0.8f), MathF.PI);
         foreach (GuardState guard in sim.Guards.All)
         {
             sim.Figures.States[guard.Figure].Absent = true;
         }
 
-        Assert.Equal(Train.Cab, level.Rooms[sim.Player.Room].Def.Id);
-        int door = SilverSight.Sim.Gear.Devices.DoorNear(level, new Vector2(x0 + 17f, Train.In + 0.15f));
-        Assert.True(door >= 0 && sim.State.DoorLocked[door]);
-        Assert.Equal(1f, sim.State.Speed);
+        return sim;
+    }
 
+    private static void PullTheBrake(GameSim sim)
+    {
         for (int i = 0; i < 60 * 3 && sim.Mission.StateOf("brake") != ObjectiveState.Done; i++)
         {
             sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Use }, Step);
         }
 
-        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("brake"));
-        Assert.False(sim.State.DoorLocked[door]);
-        for (int i = 0; i < 60 * 8; i++)
+        for (int i = 0; i < 60 * 9; i++)
         {
             sim.Step(PlayerCommand.Idle, Step);
         }
+    }
 
+    [Fact]
+    public void TheBrake_StopsTheTrain_ButTheSideDoorStaysShutWhileThereIsWorkLeftAboard()
+    {
+        // Fails without the rule: the brake unlocked the door at once, and a player who stepped down
+        // with the rear still coupled on stood in the snow for good (first review, 24 Dec 2026).
+        // (The dossier is back in the berth and this sim starts in the cab: left out, so one thing is left to do.)
+        Level level = Without("dossier");
+        GameSim sim = InTheCab(level);
+        (float x0, _) = Train.Span(Train.Engine);
+        int door = SilverSight.Sim.Gear.Devices.DoorNear(level, new Vector2(x0 + 17f, Train.In + 0.15f));
+        Assert.True(door >= 0 && sim.State.DoorLocked[door]);
+        PullTheBrake(sim);
+
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("brake"));
         Assert.Equal(0f, sim.State.Speed);
         double stopped = sim.State.LandTravelled;
         sim.Step(PlayerCommand.Idle, Step);
         Assert.Equal(stopped, sim.State.LandTravelled);
+        Assert.True(sim.State.DoorLocked[door]);
+        Assert.Equal(1, sim.Mission.RemainingBeforeLeaving);
+        Assert.Contains("THE DOOR STAYS SHUT: 1 STILL TO DO", sim.Messages);
+    }
 
-        // Out of the side door and down onto the snow.
+    [Fact]
+    public void WithNothingLeftToDo_TheBrakeOpensTheSideDoor_ThreeStepsGoDownToTheSnow_AndThatEndsIt()
+    {
+        Level level = Without("uncouple", "dossier");
+        GameSim sim = InTheCab(level);
+        (float x0, _) = Train.Span(Train.Engine);
+        int door = SilverSight.Sim.Gear.Devices.DoorNear(level, new Vector2(x0 + 17f, Train.In + 0.15f));
+        sim.Step(PlayerCommand.Idle, Step);
+        PullTheBrake(sim);
+        Assert.False(sim.State.DoorLocked[door]);
+        Assert.Contains("STOPPED: THE SIDE DOOR IS UNLOCKED", sim.Messages);
+
         SilverSight.Tests.Support.WalkerBot bot = new(sim);
         Assert.True(bot.WalkTo(x0 + 17f, Train.In - 0.6f, seconds: 10f));
         bot.WalkTo(x0 + 17f, Train.Out + 2.5f, seconds: 10f);
         Assert.Equal(Train.Trackside, bot.Room);
+        Assert.Equal(MissionOutcome.Complete, sim.Mission.Outcome);
+
+        // And the steps are steps: from the snow a body walks back up them into the cab.
+        GameSim back = Bays.NewSimAt(level, Train.Bay, Difficulty.Agent, new Vector3(x0 + 17f, -1.2f, Train.Out + 2.5f), 0f);
+        back.Guards.Frozen = true;
+        back.State.DoorLocked[door] = false;
+        SilverSight.Tests.Support.WalkerBot up = new(back);
+        Assert.Equal(Train.Trackside, up.Room);
+        up.WalkTo(x0 + 17f, 0.5f, seconds: 12f);
+        Assert.Equal(Train.Cab, up.Room);
     }
 
+    [Fact]
+    public void EveryRoofGuard_WalksHisWholeBeat_OverThePlanksFromRoofToRoof()
+    {
+        // Fails without the collider's rule about walls a storey below: each stopped 0.2 m short of
+        // the first plank and stood there for good.
+        Level level = Build(out _);
+        GameSim sim = Bays.NewSim(level, Train.Bay, Difficulty.Agent);
+        (string Id, int From, int To)[] beats = [("roof.rear", Train.Troop, Train.Van), ("roof.days", Train.DayOne, Train.DayTwo), ("roof.sleepers", Train.SleeperOne, Train.SleeperThree), ("roof.front", Train.Mail, Train.Dining)];
+        GuardState[] up = [.. beats.Select(beat => sim.Guards.All.First(guard => guard.Id == beat.Id))];
+        float[] west = [.. up.Select(_ => float.MaxValue)], east = [.. up.Select(_ => float.MinValue)];
+        for (int i = 0; i < 60 * 150; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+            for (int g = 0; g < up.Length && i % 20 == 0; g++)
+            {
+                float x = sim.Figures.States[up[g].Figure].Position.X;
+                west[g] = MathF.Min(west[g], x);
+                east[g] = MathF.Max(east[g], x);
+            }
+        }
+
+        for (int g = 0; g < up.Length; g++)
+        {
+            Assert.True(west[g] < Train.Span(beats[g].From).X0 + 6f, $"'{beats[g].Id}' got no further west than {west[g]:0.0}.");
+            Assert.True(east[g] > Train.Span(beats[g].To).X0 + 14f, $"'{beats[g].Id}' got no further east than {east[g]:0.0}.");
+        }
+    }
+
+    [Fact]
+    public void AsAPassenger_YouCanPassASoldierInASleepersCorridor_AndRunPastOneInHisSeat()
+    {
+        // Fails without the wider corridor and the give-way rule (he was a wall, and killed you for
+        // standing in front of him), and without the footstep rule (men left their seats to see who ran by).
+        Level level = Build(out _);
+        (float s1, float s1End) = Train.Span(Train.SleeperOne);
+        Assert.True(Train.CorridorZ - -Train.In >= 1.35f);
+        GameSim sim = Bays.NewSimAt(level, Train.Bay, Difficulty.Agent, new Vector3(s1End - 2f, 0f, -1.2f), MathF.PI / 2f);
+        GuardState searcher = sim.Guards.All.First(guard => guard.Id == "search.front.1");
+        foreach (GuardState guard in sim.Guards.All.Where(guard => guard != searcher))
+        {
+            sim.Figures.States[guard.Figure].Absent = true;
+        }
+
+        SilverSight.Tests.Support.WalkerBot bot = new(sim);
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.True(sim.Guards.Disguised);
+        Assert.True(bot.WalkTo(s1 + 1.5f, -1.2f, seconds: 30f), $"Stopped in the corridor at {sim.Player.Position}; he is at {sim.Figures.States[searcher.Figure].Position}.");
+        Assert.False(searcher.HasSpotted);
+        Assert.False(sim.PlayerDead);
+
+        // Down the first day coach at a run, hands empty, past the soldier in his seat: he stays in it.
+        (float d1, float d1End) = Train.Span(Train.DayOne);
+        GameSim coach = Bays.NewSimAt(level, Train.Bay, Difficulty.Agent, new Vector3(d1 + 1.5f, 0f, 0f), -MathF.PI / 2f);
+        GuardState sitter = coach.Guards.All.First(guard => guard.Id == "seat.day1");
+        foreach (GuardState guard in coach.Guards.All.Where(guard => guard != sitter))
+        {
+            coach.Figures.States[guard.Figure].Absent = true;
+        }
+
+        SilverSight.Tests.Support.WalkerBot runner = new(coach);
+        Assert.True(runner.WalkTo(d1End - 1.5f, 0f, seconds: 20f));
+        Assert.True(sitter.Seated, $"He got up: {sitter.Mind}, notice {sitter.Notice:0.00}.");
+        Assert.False(sitter.HasSpotted);
+    }
+
+    [Fact]
+    public void TheDiningCarsSeatedSoldier_GetsUpOntoClearFloor_NotIntoTheTable()
+    {
+        Level level = Build(out _);
+        GameSim sim = Bays.NewSim(level, Train.Bay, Difficulty.Agent);
+        foreach (GuardState man in sim.Guards.All.Where(guard => guard.Def.Seated))
+        {
+            FigureState body = sim.Figures.States[man.Figure];
+            Vector3 sat = body.Position;
+            sim.Figures.KnockOut(man.Figure, sim.Seconds, sim.Events);
+            sim.Step(PlayerCommand.Idle, Step);
+            Assert.False(man.Seated);
+            Assert.True(Vector3.Distance(sat, body.Position) > 0.5f, $"'{man.Id}' stayed in his seat.");
+            foreach (PropDef prop in level.Def.Props.Where(prop => !prop.Passing && !prop.Scenery))
+            {
+                bool inside = body.Position.X > prop.Min.X && body.Position.X < prop.Max.X && body.Position.Z > prop.Min.Z && body.Position.Z < prop.Max.Z
+                    && prop.Min.Y < body.Position.Y + 0.3f && prop.Max.Y > body.Position.Y;
+                Assert.False(inside, $"'{man.Id}' ended up inside '{prop.Id}'.");
+            }
+
+            // And where he is sent back to stand is floor too.
+            PadDef post = level.FindPad(man.Def.Route![0])!;
+            Assert.DoesNotContain(level.Def.Props, prop => !prop.Passing && !prop.Scenery && prop.Min.Y < 0.3f && prop.Max.Y > 0f
+                && post.Position.X > prop.Min.X - 0.25f && post.Position.X < prop.Max.X + 0.25f && post.Position.Z > prop.Min.Z - 0.25f && post.Position.Z < prop.Max.Z + 0.25f);
+        }
+    }
+
+    [Fact]
+    public void UncoupledOnATrainThatHasStopped_TheRearIsStillThereToBeSeen()
+    {
+        // Fails without the fix: the distance it had fallen behind stayed 0 on a stopped train, and at
+        // 0 it was not drawn, so it blinked out as it had before the first play-test's note.
+        Level level = Build(out _);
+        GameSim sim = Quiet(level);
+        sim.State.Speed = 0f;
+        Assert.Equal(0f, sim.State.LeftBehindMetres);
+        int lever = Enumerable.Range(0, level.Def.Devices.Count).First(i => level.Def.Devices[i].Id == Train.Coupling);
+        foreach (string room in level.Def.Devices[lever].Links)
+        {
+            sim.State.RoomGone[level.RoomIndex(room)] = true;
+        }
+
+        sim.Devices.NoteUncoupled();
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.True(sim.State.LeftBehindMetres > 0f);
+        float at = sim.State.LeftBehindMetres;
+        for (int i = 0; i < 120; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.Equal(at, sim.State.LeftBehindMetres);
+    }
+
+    [Fact]
+    public void TheTelegramMatters_OnSecret_AndIsLostForGoodWithTheRear_AndPapersAreNamedWhenTaken()
+    {
+        Level level = Build(out _);
+        ObjectiveDef route = level.Def.Mission!.Objectives.First(objective => objective.Id == "route");
+        Assert.Equal([Train.PassengerList, Train.Telegram], route.Targets);
+
+        // The list is on the officers' table, the key on the steward's counter: neither on the floor.
+        Assert.True(level.Def.Items.First(item => item.Id == Train.PassengerList).Position.Y > 0.7f);
+        Assert.True(level.Def.Items.First(item => item.Id == "train.steward_key").Position.Y > 0.8f);
+
+        GameSim sim = Quiet(level, "secret");
+        for (int i = 0; i < 10; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.Contains("TAKEN: DOSSIER", sim.Messages);
+        Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("route"));
+        int lever = Enumerable.Range(0, level.Def.Devices.Count).First(i => level.Def.Devices[i].Id == Train.Coupling);
+        foreach (string room in level.Def.Devices[lever].Links)
+        {
+            sim.State.RoomGone[level.RoomIndex(room)] = true;
+        }
+
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("route"));
+        Assert.False(sim.Mission.CanBeCompleted);
+
+        // On Agent it is not asked for, and dropping the rear costs nothing.
+        GameSim agent = Quiet(level);
+        foreach (string room in level.Def.Devices[lever].Links)
+        {
+            agent.State.RoomGone[level.RoomIndex(room)] = true;
+        }
+
+        agent.Step(PlayerCommand.Idle, Step);
+        Assert.True(agent.Mission.CanBeCompleted);
+    }
+
+    [Fact]
+    public void FromOutside_NothingOfTheInsideShows_AndTheTrainStandsOnWheelsAndRails()
+    {
+        Level level = Build(out _);
+        HashSet<string> drawn = [.. level.Def.Props.Select(prop => prop.Id)];
+        for (int car = Train.Mail; car < Train.Carriages; car++)
+        {
+            Assert.Contains($"car.{car}.skin.n.low", drawn);
+            Assert.Contains($"car.{car}.skin.n.high", drawn);
+            Assert.Contains($"car.{car}.frame", drawn);
+            Assert.Contains($"car.{car}.bogie.w", drawn);
+
+            // The south side is a skin where there is no footboard, and the footboard's own wall where there is.
+            bool footboard = car is >= Train.FirstFootboard and <= Train.LastFootboard;
+            Assert.Equal(!footboard, drawn.Contains($"car.{car}.skin.s.low"));
+            if (footboard)
+            {
+                // And from the footboard every window on that side is a window: a look goes through it both ways.
+                int board = level.RoomIndex(Train.Footboard(car));
+                Assert.Equal(Train.WindowsOf(car).Length, level.Rooms[board].Portals.Count(portal => level.Portals[portal].Def.Fence));
+            }
+        }
+
+        Assert.Contains("van.rear", drawn);
+        Assert.Contains("cab.skin.s.west", drawn);
+        Assert.Contains("cab.roof", drawn);
+        Assert.Contains("rail.n", drawn);
+        Assert.Contains("engine.smokebox", drawn);
+
+        // A man on the footboard is seen from the seats now: it used to be a blank wall.
+        (float x0, _) = Train.Span(Train.DayOne);
+        float middle = x0 + Train.BayMiddle(Train.DayOne, 2);
+        Assert.True(level.HasLineOfSight(null, new Vector3(middle, 1.5f, 0f), new Vector3(middle, Train.FootboardY + 1.6f, Train.Out + 0.4f)));
+    }
     [Fact]
     public void SomeoneInASeat_CowersWhereTheySit_AndFallsOutOfItNotIntoIt()
     {

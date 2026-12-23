@@ -222,7 +222,7 @@ public sealed partial class Devices
             _itemTaken[i] = true;
             Give(item.Kind, item.Card, item.Kind == ItemKind.Weapon ? item.Weapon : item.Id);
             events.Add(new SimEvent(SimEventKind.ItemPickedUp, i, _itemAt[i], Detail: (int)item.Kind));
-            messages.Add(NameOf(item.Kind, item.Card));
+            messages.Add(item.Kind == ItemKind.Quest ? "TAKEN: " + QuestName(item.Id) : NameOf(item.Kind, item.Card));
         }
 
         for (int i = _looseCards.Count - 1; i >= 0; i--)

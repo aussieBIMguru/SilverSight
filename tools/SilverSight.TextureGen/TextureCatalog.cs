@@ -79,6 +79,11 @@ public static class TextureCatalog
         new("picture", Tiling.None, TownPainters.Picture),
         new("mailboxes", Tiling.None, TownPainters.Mailboxes),
 
+        // The night express (TRAIN)
+        new("livery", Tiling.Across, TrainPainters.Livery),
+        new("coal", Tiling.Both, TrainPainters.Coal),
+        new("luggage", Tiling.None, TrainPainters.Luggage),
+
         // Doors, crates and signs
         new("door_metal", Tiling.None, PropPainters.DoorMetal),
         new("door_blast", Tiling.None, PropPainters.DoorBlast),

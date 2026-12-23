@@ -45,6 +45,15 @@ public sealed partial class GameSim
         float metres = !Player.Grounded || Player.Crouched || speed < SpeedCountsAsMoving ? 0f
             : speed > tuning.RunningAbove ? tuning.RunStepMetres
             : tuning.WalkStepMetres;
+        // Someone who passes for one of them, walking where such a one may walk, makes the noise anyone
+        // makes: nobody gets up to see who it is. (The player's ordinary pace is a run, and soldiers left
+        // their seats for every passenger who went down the aisle.)
+        if (metres > 0f && Guards.Disguised && Guards.Fault is SilverSight.Sim.Actors.DisguiseFault.None or SilverSight.Sim.Actors.DisguiseFault.TooClose && Player.Room >= 0 && !Level.Rooms[Player.Room].Def.HeardBelow)
+        {
+            Devices.OnNoise(Player.Position + Vector3.UnitY * FootNoiseHeight, Player.Room, metres);
+            return;
+        }
+
         if (metres > 0f)
         {
             Vector3 at = Player.Position + Vector3.UnitY * FootNoiseHeight;

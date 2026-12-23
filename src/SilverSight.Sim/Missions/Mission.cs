@@ -190,6 +190,24 @@ public sealed partial class Mission
         }
     }
 
+    /// <summary>
+    /// How many things are still to do before the way out counts: <see cref="Remaining"/> without the
+    /// way out itself. Zero means only leaving is left.
+    /// </summary>
+    public int RemainingBeforeLeaving
+    {
+        get
+        {
+            int left = 0;
+            for (int i = 0; i < _states.Length; i++)
+            {
+                left += _states[i] == ObjectiveState.Open && !IsKept(_objectives[i].Kind) && _objectives[i].Kind != ObjectiveKind.Escape ? 1 : 0;
+            }
+
+            return left;
+        }
+    }
+
     /// <summary>Where an objective stands.</summary>
     public ObjectiveState StateOf(int objective) => _states[objective];
 
@@ -334,7 +352,7 @@ public sealed partial class Mission
         else if (atExit && hasExit && !_wasAtExit)
         {
             sim.Messages.Add(CanBeCompleted
-                ? $"NOT YET: {Remaining - 1} STILL TO DO"
+                ? $"NOT YET: {RemainingBeforeLeaving} STILL TO DO"
                 : "THE MISSION HAS FAILED");
         }
 

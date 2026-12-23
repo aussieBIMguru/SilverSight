@@ -47,6 +47,16 @@ public sealed partial class Mission
                 return ObjectiveState.Open;
 
             case ObjectiveKind.Collect:
+                // Something left lying in a room that has been left behind can never be fetched now.
+                for (int i = 0; i < targets.Length; i++)
+                {
+                    if (targets[i].Type == TargetType.Item && !sim.Devices.ItemTaken[targets[i].Index]
+                        && sim.Level.RoomIndex(sim.Level.Def.Items[targets[i].Index].Room) is >= 0 and int room && sim.State.RoomGone[room])
+                    {
+                        return ObjectiveState.Failed;
+                    }
+                }
+
                 return All(sim, index, targets, latch: true, static (sim, target) => target.Type == TargetType.Item
                     ? sim.Devices.ItemTaken[target.Index]
                     : Carries(sim, target.Name));
