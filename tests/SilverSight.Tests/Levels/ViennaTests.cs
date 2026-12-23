@@ -1,0 +1,265 @@
+using System.Numerics;
+using SilverSight.Game;
+using SilverSight.Sim;
+using SilverSight.Sim.Actors;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Design;
+using SilverSight.Sim.Input;
+using SilverSight.Sim.Levels;
+using SilverSight.Sim.Missions;
+using SilverSight.Sim.World;
+using Xunit.Abstractions;
+
+namespace SilverSight.Tests.Levels;
+
+/// <summary>
+/// VIENNA (R17): the level is sound and is what was agreed with Gavin: a meeting on the quay that ends in
+/// a shot from across the water, police who are called out to look and do not know where you are, three
+/// ways to the safe house, and a limit on how many police you may kill.
+/// </summary>
+public sealed class ViennaTests(ITestOutputHelper output)
+{
+    private const float Step = 1f / 60f;
+
+    private static Level Build() => Bays.BuildRig(Vienna.Bay, RigTime.Night, -1, []);
+
+    [Fact]
+    public void TheLevel_BuildsWithNoTrouble_AndTheCheckerFindsItPlayable()
+    {
+        LevelDef def = Vienna.Build(out IReadOnlyList<string> builderProblems);
+        Level level = Level.Build(def);
+        List<CheckProblem> found = LevelCheck.Problems(def);
+        foreach (string problem in builderProblems.Concat(level.Problems).Concat(found.Select(p => $"{p.Severity}: {p.Text}")))
+        {
+            output.WriteLine(problem);
+        }
+
+        output.WriteLine($"{def.Rooms.Count} rooms, {def.Portals.Count} portals, {def.Figures.Count} figures.");
+        Assert.Empty(builderProblems);
+        Assert.Empty(level.Problems);
+        Assert.DoesNotContain(found, problem => problem.Severity == CheckSeverity.Error);
+        Assert.DoesNotContain(found, problem => problem.Text.Contains("stands in the way", StringComparison.Ordinal));
+        Assert.Empty(SilverSight.Sim.Gear.LockCheck.Problems(level, Vienna.StartPad));
+        Assert.Empty(new Mission(level, Difficulty.CovertAgent).Problems);
+    }
+
+    [Fact]
+    public void BeforeTheMeeting_NobodyIsAgainstYou_AndTheSafeHouseDoesNotEndIt()
+    {
+        Level level = Build();
+        GameSim sim = Bays.NewSim(level, Vienna.Bay, Difficulty.Agent);
+        GuardState[] police = [.. sim.Guards.All.Where(guard => guard.Id.StartsWith("police", StringComparison.Ordinal))];
+        Assert.Equal(10, police.Length);
+        Assert.All(police, guard => Assert.True(sim.Figures.States[guard.Figure].Absent));
+        for (int i = 0; i < 60 * 5; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.False(sim.AmbushFired);
+        Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("meet"));
+        Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
+        Assert.False(sim.Guards.AlarmOn);
+    }
+
+    [Fact]
+    public void ComingUpToTheContact_HeIsShotFromAcrossTheWater_ItIsNotYourKill_AndThePoliceComeOutInThreeLots()
+    {
+        Level level = Build();
+        GameSim sim = Bays.NewSim(level, Vienna.Bay, Difficulty.SecretAgent);
+        SilverSight.Tests.Support.WalkerBot bot = new(sim);
+        int contact = Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == Vienna.Contact);
+        int stranger = Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == Vienna.Stranger);
+        Assert.True(bot.WalkTo(Vienna.Meeting.X - 2f, Vienna.Meeting.Z + 2f, seconds: 20f), $"Stopped at {sim.Player.Position}.");
+
+        Assert.True(sim.AmbushFired);
+        Assert.False(sim.Figures.States[contact].IsAlive);
+        Assert.Contains("A SHOT FROM ACROSS THE WATER", sim.Messages);
+        for (int i = 0; i < 30; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("meet"));
+        Assert.Equal(0, sim.Mission.Stats.CiviliansKilled);
+        Assert.Equal(0, sim.Mission.Stats.Kills);
+        Assert.NotEqual(ObjectiveState.Failed, sim.Mission.StateOf("civilians"));
+        Assert.False(sim.Figures.States[stranger].Absent);
+
+        // The man across the water goes; the police come out in turns, and with no alarm.
+        int Out() => sim.Guards.All.Count(guard => guard.Id.StartsWith("police", StringComparison.Ordinal) && !sim.Figures.States[guard.Figure].Absent);
+        sim.Guards.Frozen = true;
+        for (int i = 0; i < 60 * 10; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.True(sim.Figures.States[stranger].Absent);
+        Assert.Equal(4, Out());
+        Assert.Contains("WHISTLES: THE POLICE ARE COMING", sim.Messages);
+        for (int i = 0; i < 60 * 75; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.Equal(10, Out());
+        Assert.False(sim.Guards.AlarmOn);
+
+        // His key and his note are where he fell.
+        sim.Guards.Frozen = true;
+        Assert.True(bot.WalkTo(Vienna.Meeting.X, Vienna.Meeting.Z + 0.8f, seconds: 10f));
+        for (int i = 0; i < 30; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.Contains("vienna.key", sim.Devices.Keys);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("key"));
+    }
+
+    [Fact]
+    public void EveryPoliceman_WalksHisBeat_OnceCalledOut()
+    {
+        Level level = Build();
+        (float x, float z) = (135f, 95f);
+        GameSim sim = Bays.NewSimAt(level, Vienna.Bay, Difficulty.Agent, new Vector3(x, 0f, z), 0f);
+        foreach (int call in (int[])[Vienna.FirstCall, Vienna.SecondCall, Vienna.ThirdCall])
+        {
+            sim.Guards.CallOut(call);
+        }
+
+        GuardState[] police = [.. sim.Guards.All.Where(guard => guard.Id.StartsWith("police", StringComparison.Ordinal))];
+        Vector3[] began = [.. police.Select(guard => sim.Figures.States[guard.Figure].Position)];
+        float[] furthest = new float[police.Length];
+        for (int i = 0; i < 60 * 60; i++)
+        {
+            sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Crouch }, Step);
+            for (int p = 0; p < police.Length && i % 30 == 0; p++)
+            {
+                furthest[p] = MathF.Max(furthest[p], Vector3.Distance(began[p], sim.Figures.States[police[p].Figure].Position));
+            }
+        }
+
+        for (int p = 0; p < police.Length; p++)
+        {
+            FigureState body = sim.Figures.States[police[p].Figure];
+            Assert.True(furthest[p] > 10f, $"'{police[p].Id}' went only {furthest[p]:0.0} m from where he came out: {police[p].Mind} at {body.Position} in {level.Rooms[body.Room].Def.Id}, sees {police[p].SeesPlayer}.");
+        }
+    }
+
+    [Fact]
+    public void TheThreeWays_TheStreets_TheTowpath_AndTheCourtyardsWithTheKey_AllReachNumberFourteen()
+    {
+        Level level = Build();
+        RoutePlanner planner = new(level, new BodyShape(0.3f, 1.8f, 0.4f));
+        RoutePath path = new();
+        Vector3 quay = new(30f, 0f, 17f), door = new(135f, 0f, 86f), inside = new(135f, 0f, 94f);
+        int from = level.FindRoom(quay + Vector3.UnitY, -1), outside = level.FindRoom(door + Vector3.UnitY, -1);
+        Assert.True(from >= 0 && outside >= 0);
+        Assert.True(planner.Plan(quay, from, door, outside, path));
+        Assert.True(planner.Plan(quay, from, inside, level.RoomIndex(Vienna.SafeHouse), path));
+
+        // The towpath end of the quay, the alley, the square, the south road: each is somewhere, and joined up.
+        foreach ((float x, float z) in new[] { (140f, 16f), (96.5f, 40f), (60f, 68f), (62f, 100f), (90f, 117f), (3f, 60f), (152f, 100f) })
+        {
+            Vector3 at = new(x, 0f, z);
+            int room = level.FindRoom(at + Vector3.UnitY, -1);
+            Assert.True(room >= 0, $"({x}, {z}) is not in a street.");
+            Assert.True(planner.Plan(quay, from, at, room, path), $"No way from the quay to ({x}, {z}).");
+        }
+
+        // The courtyards are shut to anyone without the key, and a way through for anyone with it.
+        Assert.Equal(3, Vienna.Courtyards.Count);
+        GameSim sim = Bays.NewSimAt(level, Vienna.Bay, Difficulty.Agent, new Vector3(44f, 0f, 34f), 0f);
+        sim.Guards.Frozen = true;
+        SilverSight.Tests.Support.WalkerBot bot = new(sim);
+        bot.WalkTo(50f, 34f, seconds: 4f);
+        Assert.NotEqual(Vienna.Courtyards[0], bot.Room);
+    }
+
+    [Theory]
+    [InlineData("agent", 5)]
+    [InlineData("secret", 3)]
+    [InlineData("covert", 0)]
+    public void YouMayKillSoManyPolice_AndNoMore_AndKnockingOutIsNotKilling(string difficulty, int allowed)
+    {
+        Level level = Build();
+        GameSim sim = Bays.NewSim(level, Vienna.Bay, Difficulty.Find(difficulty));
+        sim.Guards.Frozen = true;
+        foreach (int call in (int[])[Vienna.FirstCall, Vienna.SecondCall, Vienna.ThirdCall])
+        {
+            sim.Guards.CallOut(call);
+        }
+
+        GuardState[] police = [.. sim.Guards.All.Where(guard => guard.Id.StartsWith("police", StringComparison.Ordinal))];
+        sim.Figures.KnockOut(police[^1].Figure, sim.Seconds, sim.Events);
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.NotEqual(ObjectiveState.Failed, sim.Mission.StateOf("police"));
+        for (int i = 0; i < allowed; i++)
+        {
+            sim.Figures.Hurt(police[i].Figure, 1000f, sim.Seconds, sim.Events);
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.NotEqual(ObjectiveState.Failed, sim.Mission.StateOf("police"));
+        sim.Figures.Hurt(police[allowed].Figure, 1000f, sim.Seconds, sim.Events);
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("police"));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void InsideNumberFourteen_ItIsOver_AndOnCovert_OnlyIfNobodyFollowedYouIn(bool followed)
+    {
+        // The key is back at the quay with the body: this is about the door, so the level is taken without that errand.
+        LevelDef def = Vienna.Build();
+        Level level = Level.Build(def with { Mission = def.Mission! with { Objectives = [.. def.Mission.Objectives.Where(objective => objective.Id != "key")] } });
+        GameSim sim = Bays.NewSimAt(level, Vienna.Bay, Difficulty.CovertAgent, new Vector3(135f, 0f, 86.4f), MathF.PI);
+        int contact = Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == Vienna.Contact);
+        GuardState watcher = sim.Guards.All.First(guard => guard.Id == "watcher");
+        sim.Guards.Frozen = !followed;
+        sim.Mission.NoteGuardHit(contact, sim.Tick + 1);
+        sim.Figures.Hurt(contact, 1000f, sim.Seconds, sim.Events);
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("meet"));
+
+        if (followed)
+        {
+            // Stand under the lamp in front of the man in the coat until he knows you.
+            for (int i = 0; i < 60 * 8 && !watcher.HasSpotted; i++)
+            {
+                sim.Step(PlayerCommand.Idle, Step);
+            }
+
+            Assert.True(watcher.HasSpotted);
+        }
+
+        SilverSight.Tests.Support.WalkerBot bot = new(sim);
+        bot.WalkTo(135f, 93f, seconds: 12f);
+        for (int i = 0; i < 10; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.Equal(Vienna.SafeHouse, bot.Room);
+        if (!followed)
+        {
+            Assert.Equal(MissionOutcome.Complete, sim.Mission.Outcome);
+            Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("unfollowed"));
+            return;
+        }
+
+        // With him after you, being inside is not arriving. It can still be put right: lose him.
+        Assert.NotEqual(MissionOutcome.Complete, sim.Mission.Outcome);
+        Assert.Contains("YOU WERE FOLLOWED: LOSE THEM FIRST", sim.Messages);
+        Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("unfollowed"));
+        sim.Figures.KnockOut(watcher.Figure, sim.Seconds, sim.Events);
+        for (int i = 0; i < 10; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.Equal(MissionOutcome.Complete, sim.Mission.Outcome);
+    }
+}

@@ -226,7 +226,7 @@ public sealed partial class Devices
             return true;
         }
 
-        if (_state.DoorLocked[door])
+        if (_state.DoorLocked[door] && !LatchOnThisSide(door, portal, playerPlan))
         {
             why = "LOCKED";
             return false;
@@ -244,6 +244,35 @@ public sealed partial class Devices
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// A door is locked from the side its reader or key lock is on. From the other side it has a latch
+    /// and opens by hand, though it stays locked to anyone outside. Without this, following a guard through
+    /// a locked door and dropping him left you shut in (Gavin, 24 Dec 2026). A door locked with nothing
+    /// to unlock it at the door itself (a terminal's, a brake's) is locked from both sides.
+    /// </summary>
+    private bool LatchOnThisSide(int door, Portal portal, Vector2 playerPlan)
+    {
+        Vector2 middle = (portal.A + portal.B) / 2f, across = _level.Rooms[portal.RoomA].Edges[portal.EdgeA].InwardNormal;
+        bool playerOnA = Vector2.Dot(playerPlan - middle, across) >= 0f, anyLock = false;
+        for (int i = 0; i < _status.Length; i++)
+        {
+            DeviceDef def = _level.Def.Devices[i];
+            if (_status[i].Door != door || def.Kind is not (DeviceKind.CardReader or DeviceKind.KeyLock))
+            {
+                continue;
+            }
+
+            anyLock = true;
+            bool lockOnA = Vector2.Dot(new Vector2(def.Position.X, def.Position.Z) - middle, across) >= 0f;
+            if (lockOnA == playerOnA)
+            {
+                return false;
+            }
+        }
+
+        return anyLock;
     }
 
     /// <summary>

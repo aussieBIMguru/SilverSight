@@ -32,6 +32,50 @@ public sealed partial class Guards
         guard.Stance = ReactionClips.KneeRight;
     }
 
+    /// <summary>
+    /// Brings out everyone held in reserve for a wave, with no alarm: they appear where the level left
+    /// them and walk their routes, wary, looking for someone and not knowing where he is.
+    /// </summary>
+    public void CallOut(int wave)
+    {
+        for (int i = 0; i < _guards.Length; i++)
+        {
+            GuardState guard = _guards[i];
+            if (guard.Wave != wave || guard.Mind != GuardMind.Reserve || _figures.States[guard.Figure].IsDown)
+            {
+                continue;
+            }
+
+            _figures.States[guard.Figure].Absent = false;
+            guard.Mind = GuardMind.Post;
+            guard.Wary = true;
+            guard.Notice = MathF.Max(guard.Notice, Tuning.WaryNotice);
+        }
+    }
+
+    /// <summary>True while anyone has the player in sight or is out looking for them.</summary>
+    public bool Hunting
+    {
+        get
+        {
+            for (int i = 0; i < _guards.Length; i++)
+            {
+                GuardState guard = _guards[i];
+                if (_figures.States[guard.Figure].IsDown || guard.Def.Dummy || guard.Mind is GuardMind.Reserve or GuardMind.Down)
+                {
+                    continue;
+                }
+
+                if (guard.SeesPlayer || guard.HasSpotted || guard.Mind is GuardMind.Investigate or GuardMind.Search or GuardMind.Spotted or GuardMind.Curious)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
     /// <summary>Sits a guard where the level put him, at the start.</summary>
     private void Sit(GuardState guard)
     {

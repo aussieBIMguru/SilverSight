@@ -109,7 +109,8 @@ public enum DoorKind
 /// <param name="StartsOpen">Open when the level starts.</param>
 /// <param name="Locked">
 /// Locked when the level starts: Use does nothing until a card reader, a key lock or a switch linked to it
-/// unlocks it. Guards carry what they need and pass regardless.
+/// unlocks it. Guards carry what they need and pass regardless. It is locked from the side its reader
+/// or key lock is on: from the other side it opens by hand, so nobody is shut in.
 /// </param>
 /// <param name="OneWay">Opens for the player only from its portal's room A side: a door with no handle on the other.</param>
 /// <param name="Window">

@@ -47,6 +47,7 @@ public static class Bays
         LevelDef def = bay == PlatformRig.Bay ? PlatformRig.Build(out IReadOnlyList<string> builderProblems)
             : bay == Barracks.Bay ? Barracks.Build(out builderProblems)
             : bay == Train.Bay ? Train.Build(out builderProblems)
+            : bay == Vienna.Bay ? Vienna.Build(out builderProblems)
             : HalcyonRig.Build(time, out builderProblems, guards: GuardsFor(bay, maxGuards));
         if (maxGuards >= 0)
         {

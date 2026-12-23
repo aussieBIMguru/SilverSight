@@ -253,7 +253,7 @@ public static partial class Barracks
 
         s.Door(hall, 96f - Wall / 2f, 63f, 1.4f, Wooden);
         s.Door(back, 114f, 72f + Wall / 2f, 1.1f, Locked);
-        b.Device(new DeviceDef { Id = "hq.side.lock", Room = back, Position = new Vector3(115f, 1.2f, 71.97f), Kind = DeviceKind.KeyLock, Key = "barracks.side_key", Door = new Vector2(114f, 72.15f) });
+
         b.Doorway(hall, duty, new Vector2(100f, 59.85f), 1.1f, 2.1f, Frame, Wooden);
         b.Doorway(hall, strong, new Vector2(100f, 66.15f), 1.1f, 2.1f, Frame, Metal);
         b.Doorway(hall, corridor, new Vector2(104.15f, 63f), 1.3f, 2.1f, Frame);
@@ -412,6 +412,9 @@ public static partial class Barracks
         b.Weapon("drop.motor.grenades", "motor", new Vector3(45.4f, 0f, 78.2f), "grenade");
         b.Carried("barracks.uniform", "soldier.wash", ItemKind.Uniform);
         b.Item("barracks.side_key", wash.Room, wash.Point(2.6f, 2.6f), ItemKind.Key);
+
+        // The side door's lock is on the outside, where the man with the key needs it; from inside it opens by hand.
+        b.Device(new DeviceDef { Id = "hq.side.lock", Room = s.Yard.At(115.2f, 72.7f), Position = new Vector3(115.2f, 1.2f, 72.33f), Kind = DeviceKind.KeyLock, Key = "barracks.side_key", Door = new Vector2(114f, 72.15f) });
 
         Vector3 start = new(18f, s.Yard.HeightAt(18f, 112f), 112f);
         b.Pad(StartPad, s.Yard.At(start.X, start.Z), start, -40f);

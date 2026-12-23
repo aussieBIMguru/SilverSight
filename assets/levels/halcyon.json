@@ -7495,7 +7495,8 @@
       "Kit": [],
       "SafeRooms": [],
       "Restricted": [],
-      "PassengerCover": false
+      "PassengerCover": false,
+      "Ambush": null
     },
     "Passing": null
   }

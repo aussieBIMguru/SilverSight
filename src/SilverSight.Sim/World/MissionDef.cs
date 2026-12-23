@@ -47,6 +47,49 @@ public enum AvoidRule
     /// your own kills count: what a guard's bullet does is his doing.
     /// </summary>
     CivilianDeaths,
+
+    /// <summary>
+    /// You may kill no more of those set against you than the difficulty allows
+    /// (<see cref="ObjectiveDef.Allowed"/>): police doing their job, say. Knocking out is not killing.
+    /// </summary>
+    GuardDeaths,
+
+    /// <summary>
+    /// You must not arrive followed. It cannot be failed: while anyone has you in sight or is still
+    /// looking for you, standing at the way out does not end the mission. Lose them, and it does.
+    /// </summary>
+    Followed,
+}
+
+/// <summary>Men called out some seconds after a mission's staged shot, by the wave they were held in.</summary>
+/// <param name="AfterSeconds">Seconds after the shot.</param>
+/// <param name="Wave">The wave number their <see cref="GuardDef.Wave"/> gives: use 3 and up, since 1 and 2 answer an alarm.</param>
+public sealed record CallOutDef(float AfterSeconds, int Wave);
+
+/// <summary>
+/// A mission's one staged moment: the player comes near someone, and someone else shoots them dead.
+/// </summary>
+/// <param name="Victim">The id of the figure who is shot.</param>
+/// <param name="Shooter">The id of the figure who fires: someone standing where the player cannot reach.</param>
+public sealed record AmbushDef(string Victim, string Shooter)
+{
+    /// <summary>How near the victim the player must come for it to happen, in metres.</summary>
+    public float TriggerMetres { get; init; } = 3f;
+
+    /// <summary>Seconds the shooter stays in view afterwards.</summary>
+    public float ShooterLeavesSeconds { get; init; } = 4f;
+
+    /// <summary>How far the shot is heard, in metres.</summary>
+    public float NoiseMetres { get; init; } = 60f;
+
+    /// <summary>Said on screen as it happens, and when the first men are called out.</summary>
+    public string Message { get; init; } = string.Empty;
+
+    /// <inheritdoc cref="Message"/>
+    public string CalledMessage { get; init; } = string.Empty;
+
+    /// <summary>Who is sent to look, and when.</summary>
+    public CallOutDef[] CallOuts { get; init; } = [];
 }
 
 /// <summary>One objective, as data.</summary>
@@ -132,6 +175,9 @@ public sealed record MissionDef(string Title)
     /// are then the places no passenger may be.
     /// </summary>
     public bool PassengerCover { get; init; }
+
+    /// <summary>The mission's staged shot, if it has one.</summary>
+    public AmbushDef? Ambush { get; init; }
 }
 
 /// <summary>One weapon of a starting loadout.</summary>

@@ -311,7 +311,23 @@ public sealed partial class Mission
         // A mission with no way out to reach ends when the last thing is done; one that is nothing but
         // rules has nothing to do, and never ends.
         bool atExit = hasExit ? exit >= 0 && InOneOf(sim, _targets[exit]) : anythingToDo;
-        if (atExit && othersDone)
+
+        // "Arrive with nobody following": while anyone has you in sight or is looking for you, being at
+        // the way out is not arriving. Lose them and it counts.
+        bool followed = false;
+        for (int i = 0; i < _objectives.Length && atExit; i++)
+        {
+            followed |= _objectives[i] is { Kind: ObjectiveKind.Avoid, Rule: AvoidRule.Followed } && _states[i] == ObjectiveState.Open && sim.Guards.Hunting;
+        }
+
+        if (atExit && othersDone && followed)
+        {
+            if (!_wasAtExit)
+            {
+                sim.Messages.Add("YOU WERE FOLLOWED: LOSE THEM FIRST");
+            }
+        }
+        else if (atExit && othersDone)
         {
             Complete(sim, exit);
         }

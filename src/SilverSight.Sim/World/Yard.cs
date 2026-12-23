@@ -67,6 +67,9 @@ public sealed class Yard
     /// <summary>The texture of fences: the see-through blocks.</summary>
     public string FenceTexture { get; init; } = "railing";
 
+    /// <summary>How tall the fences are drawn, in metres; the walls' height if not given.</summary>
+    public float? FenceHeight { get; init; }
+
     /// <summary>How many ground rooms were made.</summary>
     public int Count => _cells.Count;
 
@@ -291,7 +294,7 @@ public sealed class Yard
                 Look = _look,
                 OpenSky = true,
                 EdgeTextures = textures,
-                RailHeight = _wallTop - _floorY,
+                RailHeight = FenceHeight ?? _wallTop - _floorY,
                 RailTexture = FenceTexture,
             };
             _builder.Room(_change(room) with { Id = cell.Id });
@@ -346,7 +349,7 @@ public sealed class Yard
                 Look = _look,
                 OpenSky = true,
                 EdgeTextures = [texture, texture, texture],
-                RailHeight = _wallTop - _floorY,
+                RailHeight = FenceHeight ?? _wallTop - _floorY,
                 RailTexture = FenceTexture,
             };
             _builder.Room(_change(room) with { Id = id });

@@ -271,6 +271,7 @@ public sealed partial class GameSim
         bool deviceTookUse = Devices.Step(SeenPlayer(), input.IsHeld(CommandButtons.Use), usePressed, stepSeconds, Seconds, Events, Messages);
 
         StepSteamAndCouplings(input, stepSeconds);
+        StepAmbush(stepSeconds);
 
         // A weapon left in the level comes to hand; a uniform is on from the moment it is taken.
         while (Devices.WeaponsFound.Count > 0)

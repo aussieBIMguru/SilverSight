@@ -221,6 +221,63 @@ internal static class SnowPainters
             return up > 61 ? rail : onJoint ? joint : frieze;
         }).Quantise(Join(Ramp(wood, 4, 0.85f, 1.15f), [rail, cream, cream.Scaled(0.95f), frieze, joint, shine]));
     }
+    /// <summary>
+    /// Street setts at dusk: small squared stones in broken courses, worn darker down the middle of each,
+    /// with a little wet shine.
+    /// </summary>
+    public static Canvas Cobbles()
+    {
+        Rgba stone = C(0x4A4844), joint = C(0x24221F), wet = C(0x6A6C70);
+        return new Canvas(S, S).Paint((x, y) =>
+        {
+            int row = y / 8, shifted = (x + (row % 2 == 0 ? 0 : 5)) % S;
+            if (y % 8 == 0 || shifted % 10 == 0)
+            {
+                return joint;
+            }
+
+            Rgba sett = Worn(stone, shifted / 10 * 10, row * 8, S, 8, 91, 0.16f);
+            return Noise.Grain(x, y, S, 92) > 0.86f ? wet : sett;
+        }).Quantise(Join(Ramp(stone, 5, 0.8f, 1.2f), [joint, wet]));
+    }
+
+    /// <summary>
+    /// The front of an old town house, one storey of it: ochre stucco under a string course, and two tall
+    /// windows with their shutters folded back, one with a lamp lit behind it and one dark.
+    /// </summary>
+    public static Canvas FacadeTown()
+    {
+        Rgba stucco = C(0x8A7A5C), course = C(0x6A5C44), shutter = C(0x3C4A3A), frame = C(0x2A2420), lit = C(0xE0B868), dark = C(0x1C222C);
+        return new Canvas(S, S).Paint((x, y) =>
+        {
+            if (y < 4 || y > 60)
+            {
+                return y is 3 or 61 ? frame : course;
+            }
+
+            // Two bays of 32: a window 12 wide in the middle of each, shutters 4 wide either side.
+            int inBay = x % 32, bay = x / 32;
+            bool tall = y is >= 14 and <= 52;
+            if (tall && inBay is >= 10 and <= 21)
+            {
+                bool bar = inBay is 10 or 21 or 15 or 16 || y is 14 or 52 or 32 or 33;
+                return bar ? frame : bay == 0 ? lit.Scaled(0.85f + 0.15f * Noise.Grain(x, y, S, 93)) : dark;
+            }
+
+            if (tall && (inBay is >= 6 and <= 9 || inBay is >= 22 and <= 25))
+            {
+                return y % 4 == 0 ? frame : shutter;
+            }
+
+            if (y is 53 or 54 && inBay is >= 8 and <= 23)
+            {
+                return course;
+            }
+
+            return Worn(stucco, x, y, S, 8, 94, 0.1f);
+        }).Quantise(Join(Ramp(stucco, 4, 0.88f, 1.1f), Ramp(lit, 3, 0.85f, 1f), [course, shutter, frame, dark]));
+    }
+
     /// <summary>A painted board for a wash house: a white ground, a tap, a drop falling from it and water below.</summary>
     public static Canvas SignWash()
     {

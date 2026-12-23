@@ -335,9 +335,15 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         Build = BodyBuild.Woman, Hair = "hair_all_dark",
     };
 
+    /// <summary>A city policeman: the grey tunic and cap, no greatcoat.</summary>
+    public static Outfit Police { get; } = Soldier with { Name = "police", Face = "face_guard_a", Head = "hair_dark", Hat = "cap_grey" };
+
+    /// <summary>A man in a long coat, bare-headed: someone's hired watcher, not in any uniform.</summary>
+    public static Outfit Plainclothes { get; } = Sentry with { Name = "plainclothes", Hat = null, HatCloth = null, Face = "face_guard_b", Head = "hair_brown" };
+
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
-        [Guard, Officer, BareHeaded, Crew, CrewWoman, CoatWoman, CoatMan, EveningDress, Sentry, OfficerCoat, Soldier, Commandant, Clerk, Traveller, TravellerWoman];
+        [Guard, Officer, BareHeaded, Crew, CrewWoman, CoatWoman, CoatMan, EveningDress, Sentry, OfficerCoat, Soldier, Commandant, Clerk, Traveller, TravellerWoman, Police, Plainclothes];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>
     public static Outfit Find(string name)

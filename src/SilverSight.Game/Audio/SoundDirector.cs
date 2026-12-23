@@ -70,6 +70,8 @@ public sealed partial class SoundDirector : IDisposable
         _player.LoadLoop(Music.BarracksTense, Music.RenderBarracksTense());
         _player.LoadLoop(Music.TrainCalm, Music.RenderTrainCalm());
         _player.LoadLoop(Music.TrainTense, Music.RenderTrainTense());
+        _player.LoadLoop(Music.ViennaCalm, Music.RenderViennaCalm());
+        _player.LoadLoop(Music.ViennaTense, Music.RenderViennaTense());
         _player.LoadLoop(Sounds.DataLoop, Sounds.RenderDataLoop());
     }
 
