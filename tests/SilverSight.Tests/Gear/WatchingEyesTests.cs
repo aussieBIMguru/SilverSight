@@ -129,7 +129,7 @@ public sealed class WatchingEyesTests
     {
         GameSim sim = Start(Watched(), new Vector3(8f, 0f, 9.6f));
 
-        Assert.True(sim.Devices.OnBulletHit(CameraAt, sim.Events));
+        Assert.True(sim.Devices.OnBulletHit(CameraAt, sim.Events, sim.Messages));
         Assert.Equal(1, sim.Guards.TraceCount);
 
         // Now stand in front of it for as long as you like.
@@ -194,7 +194,7 @@ public sealed class WatchingEyesTests
 
         // With its lamp shot out it gives nobody away, and no breaker brings it back.
         GameSim shot = Start(level, new Vector3(30f, 0f, 9.4f));
-        Assert.True(shot.Devices.OnBulletHit(new Vector3(30f, 3.8f, 5f), shot.Events));
+        Assert.True(shot.Devices.OnBulletHit(new Vector3(30f, 3.8f, 5f), shot.Events, shot.Messages));
         Assert.Contains(shot.Events, e => e.Kind == SimEventKind.SpotlightBroken);
         Assert.True(shot.State.MovingLightOff[0]);
         for (int i = 0; i < 30; i++)
@@ -247,7 +247,7 @@ public sealed class WatchingEyesTests
         for (uint seed = 1; seed <= seeds; seed++)
         {
             GameSim sim = Start(level, new Vector3(39f, 0f, 9.6f), seed: seed);
-            sim.Devices.OnBulletHit(CameraAt, sim.Events);
+            sim.Devices.OnBulletHit(CameraAt, sim.Events, sim.Messages);
             StepGuards(sim, Gone, 1f);
             checkedIt += sim.Guards.All[0].Mind == GuardMind.Investigate ? 1 : 0;
             if (sim.Guards.All[0].Mind == GuardMind.Investigate)

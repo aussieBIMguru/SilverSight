@@ -65,6 +65,18 @@ public sealed partial class GameSim
     /// <inheritdoc cref="KnifeThrowUnaware"/>
     public const float KnifeThrowAware = 60f;
 
+    /// <summary>How far guards hear a knife land, and a grenade strike something, in metres; and how long that noise counts for.</summary>
+    public const float KnifeLandNoiseMetres = 6f;
+
+    /// <inheritdoc cref="KnifeLandNoiseMetres"/>
+    public const float GrenadeLandNoiseMetres = 8f;
+
+    /// <inheritdoc cref="KnifeLandNoiseMetres"/>
+    public const float LandNoiseSeconds = 0.5f;
+
+    /// <summary>A grenade striking a surface slower than this, in metres a second, makes no sound.</summary>
+    public const float GrenadeClinkSpeed = 1.5f;
+
     private readonly List<ThrownThing> _thrown = new(8);
 
     /// <summary>Everything thrown that is still in the world: in flight, lying, or about to go off.</summary>
@@ -74,7 +86,7 @@ public sealed partial class GameSim
     private void ThrowKnife()
     {
         Vector3 aim = Aim.Direction(Player.Yaw, Player.Pitch);
-        Vector3 from = ViewEye + aim * 0.3f;
+        Vector3 from = HandAhead(aim, 0f);
         _thrown.Add(new ThrownThing(WeaponKind.Knife, from, aim * Arsenal.Knife.ThrowSpeed, Level.FindRoom(from, Player.Room), 0f, false, false, 0f, true));
         Events.Add(new SimEvent(SimEventKind.Thrown, -1, from, Direction: aim, Detail: (int)WeaponKind.Knife));
     }
@@ -88,7 +100,7 @@ public sealed partial class GameSim
         WeaponDefinition grenade = Arsenal.Grenade;
         Vector3 aim = Vector3.Normalize(Aim.Direction(Player.Yaw, Player.Pitch) + Vector3.UnitY * GrenadeLoft);
         float fuse = MathF.Max(0f, grenade.FuseSeconds - Weapons.Cooked);
-        Vector3 from = ViewEye + aim * 0.3f - Vector3.UnitY * 0.1f;
+        Vector3 from = HandAhead(aim, GrenadeHandDrop);
         if (fuse <= 0f)
         {
             // It never left the hand. No difficulty softens that: the blast, and then whatever is left of you.
@@ -103,6 +115,30 @@ public sealed partial class GameSim
 
         _thrown.Add(new ThrownThing(WeaponKind.Grenade, from, aim * grenade.ThrowSpeed, Level.FindRoom(from, Player.Room), fuse, false, false, 0f, false));
         Events.Add(new SimEvent(SimEventKind.Thrown, -1, from, Direction: aim, Detail: (int)WeaponKind.Grenade));
+    }
+
+    /// <summary>How far ahead of the eye a thrown thing leaves the hand, and how far below it a grenade does, in metres.</summary>
+    private const float HandAheadMetres = 0.3f;
+
+    /// <inheritdoc cref="HandAheadMetres"/>
+    private const float GrenadeHandDrop = 0.1f;
+
+    /// <summary>Clear space asked for beyond the hand, in metres, before a throw starts from it.</summary>
+    private const float HandClearance = 0.1f;
+
+    /// <summary>
+    /// Where a thrown thing starts: a little ahead of the eye, or at the eye itself when there is a wall that
+    /// close (pressed against it, or leaning out past a corner), so nothing ever starts outside the level.
+    /// </summary>
+    private Vector3 HandAhead(Vector3 aim, float drop)
+    {
+        Vector3 eye = ViewEye;
+        int room = Level.FindRoom(eye, Player.Room);
+        Vector3 hand = eye + aim * HandAheadMetres - Vector3.UnitY * drop;
+        bool blocked = room < 0
+            || Level.RayCast(State, eye, aim, HandAheadMetres + HandClearance, room, out _)
+            || Level.FindRoom(hand, room) < 0;
+        return blocked ? eye : hand;
     }
 
     /// <summary>Puts a grenade into the world: a guard's throw, or a test's.</summary>
@@ -207,7 +243,7 @@ public sealed partial class GameSim
         {
             // It sticks, or clatters down: either way it stays where it struck, and makes a small noise.
             Events.Add(new SimEvent(SimEventKind.ThrownLanded, -1, hit.Point, velocity.Length(), hit.Normal, (int)surface));
-            Guards.OnNoise(hit.Point, hit.Room, 6f, gunshot: false, 0.5f);
+            Guards.OnNoise(hit.Point, hit.Room, KnifeLandNoiseMetres, gunshot: false, LandNoiseSeconds);
             return thing with { Position = hit.Point + hit.Normal * 0.04f, Velocity = Vector3.Zero, Resting = true, Room = hit.Room };
         }
 
@@ -217,10 +253,10 @@ public sealed partial class GameSim
         Vector3 after = along * GrenadeSlide - hit.Normal * (into * GrenadeBounce);
         bool onFloor = hit.Normal.Y > 0.6f;
         bool stops = onFloor && after.Length() < GrenadeRestSpeed;
-        if (-into > 1.5f)
+        if (-into > GrenadeClinkSpeed)
         {
             Events.Add(new SimEvent(SimEventKind.ThrownLanded, -1, hit.Point, -into, hit.Normal, (int)surface));
-            Guards.OnNoise(hit.Point, hit.Room, 8f, gunshot: false, 0.5f);
+            Guards.OnNoise(hit.Point, hit.Room, GrenadeLandNoiseMetres, gunshot: false, LandNoiseSeconds);
         }
 
         return thing with

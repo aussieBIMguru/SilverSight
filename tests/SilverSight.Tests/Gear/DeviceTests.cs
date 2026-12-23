@@ -157,7 +157,7 @@ public sealed class DeviceTests
         GameSim sim = AtTheReader();
         sim.Devices.Give(ItemKind.Card, CardLevel.Red);
 
-        Assert.True(sim.Devices.OnBulletHit(ReaderAt + new Vector3(0f, 0.1f, 0.1f), sim.Events));
+        Assert.True(sim.Devices.OnBulletHit(ReaderAt + new Vector3(0f, 0.1f, 0.1f), sim.Events, sim.Messages));
 
         Assert.Equal(DeviceState.Broken, sim.Devices.Status[0].State);
         Assert.Contains(sim.Events, e => e.Kind == SimEventKind.DeviceBroken);
@@ -171,7 +171,7 @@ public sealed class DeviceTests
         opened.Devices.Give(ItemKind.Card, CardLevel.Blue);
         Run(opened, 0.5f, HoldUse);
         Assert.False(opened.State.DoorLocked[TheDoor(opened)]);
-        opened.Devices.OnBulletHit(ReaderAt, opened.Events);
+        opened.Devices.OnBulletHit(ReaderAt, opened.Events, opened.Messages);
         Assert.True(opened.State.DoorLocked[TheDoor(opened)]);
     }
 
@@ -284,8 +284,9 @@ public sealed class DeviceTests
         Assert.True(sim.State.PropGone[broke.Subject]);
         Assert.Single(sim.Events, e => e.Kind == SimEventKind.BulletHit && e.Subject >= 0);
 
-        // It struck his head, and a bullet in the head kills, weakened by the glass or not.
-        Assert.True(before > 0f);
+        // It struck his head, and a bullet in the head kills, weakened by the glass or not. (How much a round
+        // keeps through glass is measured on a chest, in ArsenalTests.)
+        Assert.Equal(Figures.FullHealth, before);
         Assert.True(sim.Figures.States[0].IsDown);
         Assert.Equal(1, sim.Guards.TraceCount);
 

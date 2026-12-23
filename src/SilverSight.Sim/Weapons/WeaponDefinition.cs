@@ -321,11 +321,12 @@ public static class Arsenal
     /// <summary>The weapon with an id, or null.</summary>
     public static WeaponDefinition? Find(string id)
     {
-        foreach (WeaponDefinition weapon in Everything)
+        // By index: a foreach over the interface would allocate, and this is asked in the middle of a fight.
+        for (int i = 0; i < Everything.Count; i++)
         {
-            if (weapon.Id == id)
+            if (Everything[i].Id == id)
             {
-                return weapon;
+                return Everything[i];
             }
         }
 

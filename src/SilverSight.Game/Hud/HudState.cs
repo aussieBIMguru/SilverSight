@@ -356,7 +356,7 @@ public sealed class HudDirector
             ScreenLines = screen is HudScreen.Terminal or HudScreen.Inventory ? _lines : null,
             ScreenSelected = gear.Selected,
             ScreenNote = gear.ScreenNote.Length > 0 ? gear.ScreenNote : null,
-            ScreenProgress = gear.Active >= 0 && screen == HudScreen.Terminal ? gear.Status[gear.Active].Progress : 0f,
+            ScreenProgress = gear.Active >= 0 && screen == HudScreen.Terminal ? gear.Status[gear.Active].Copy : 0f,
             Dial = gear.Dial,
             DialStage = gear.DialStage,
             DialNumbers = active?.Combination.Length ?? 0,

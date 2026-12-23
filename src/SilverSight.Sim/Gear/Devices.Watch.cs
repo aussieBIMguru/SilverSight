@@ -28,7 +28,6 @@ public sealed partial class Devices
     public const float CaughtStrength = 0.35f;
 
     private static readonly float[] SeenHeights = [0.92f, 0.6f, 0.22f];
-    private ulong _lampShot;
     private long _steps;
 
     /// <summary>True at any step when the player stands in a working spotlight's beam.</summary>

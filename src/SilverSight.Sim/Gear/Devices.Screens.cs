@@ -39,7 +39,12 @@ public sealed partial class Devices
     /// <summary>Seconds to sit down at a terminal or a safe.</summary>
     public const float SitSeconds = 0.3f;
 
-    private readonly List<string> _quest = [];
+    /// <summary>Seconds a held push on the menu waits before it repeats, and how far off centre the stick must be to count.</summary>
+    public const float MenuRepeatSeconds = 0.3f;
+
+    /// <inheritdoc cref="MenuRepeatSeconds"/>
+    public const float MenuPush = 0.5f;
+
     private float _menuHeld;
     private float _dialSpeed;
     private float _rested;
@@ -63,9 +68,6 @@ public sealed partial class Devices
 
     /// <summary>How many of the safe's three numbers have been set.</summary>
     public int DialStage => Active >= 0 ? _status[Active].Stage : 0;
-
-    /// <summary>Quest items held: ids of things a mission is about. Never lost.</summary>
-    public IReadOnlyList<string> Quest => _quest;
 
     /// <summary>Throws the player out of whatever screen they are at: called when they are hit, or by the screen's own way out.</summary>
     public void LeaveScreen()
@@ -122,13 +124,13 @@ public sealed partial class Devices
         }
 
         // One line for each push of the stick; held, it repeats a few times a second.
-        float push = MathF.Abs(input.Move.Y) > 0.5f ? MathF.Sign(input.Move.Y) : 0f;
+        float push = MathF.Abs(input.Move.Y) > MenuPush ? MathF.Sign(input.Move.Y) : 0f;
         _menuHeld = push == 0f ? 0f : _menuHeld + stepSeconds;
-        if (push != 0f && (_menuHeld <= stepSeconds * 1.5f || _menuHeld > 0.3f))
+        if (push != 0f && (_menuHeld <= stepSeconds * 1.5f || _menuHeld > MenuRepeatSeconds))
         {
-            _menuHeld = _menuHeld > 0.3f ? stepSeconds * 2f : _menuHeld;
+            // The first step of a push moves one line; held past the repeat time it moves again and waits afresh.
+            _menuHeld = _menuHeld > MenuRepeatSeconds ? stepSeconds * 2f : _menuHeld;
             Selected = (Selected - (int)push + def.Menu.Length) % def.Menu.Length;
-            status.Progress = 0f;
         }
 
         TerminalEntry entry = def.Menu[Selected];
@@ -142,9 +144,9 @@ public sealed partial class Devices
             }
             else if (holding)
             {
-                status.Progress = MathF.Min(1f, status.Progress + stepSeconds / MathF.Max(entry.Seconds, 0.1f));
+                status.Copy = MathF.Min(1f, status.Copy + stepSeconds / MathF.Max(entry.Seconds, 0.1f));
                 ScreenNote = "COPYING";
-                if (status.Progress >= 1f)
+                if (status.Copy >= 1f)
                 {
                     TakeQuest(entry.Target, def.Position, events, messages);
                     ScreenNote = "FILES COPIED";
@@ -299,73 +301,4 @@ public sealed partial class Devices
         LeaveScreen();
     }
 
-    /// <summary>A quest item comes into the player's hands: listed, and never lost.</summary>
-    private void TakeQuest(string id, Vector3 at, List<SimEvent> events, List<string> messages)
-    {
-        if (_quest.Contains(id))
-        {
-            return;
-        }
-
-        _quest.Add(id);
-        events.Add(new SimEvent(SimEventKind.ItemPickedUp, -1, at, Detail: (int)ItemKind.Quest));
-        messages.Add("TAKEN: " + QuestName(id));
-    }
-
-    /// <summary>
-    /// A number that changes whenever what is carried changes, so a list of it need only be rebuilt then.
-    /// </summary>
-    public int InventoryStamp =>
-        (int)Card + (HasDecoder ? 8 : 0) + (HasJammer ? 16 : 0) + (HasCopier ? 32 : 0)
-        + Bugs * 64 + Trackers * 512 + Charges * 4096 + _keys.Count * 32768 + _quest.Count * 1048576;
-
-    /// <summary>What the player carries, one line each, in the order it is shown: gadgets, card, keys, quest items.</summary>
-    /// <param name="into">The list to fill; emptied first.</param>
-    public void ListInventory(List<string> into)
-    {
-        into.Clear();
-        if (HasDecoder)
-        {
-            into.Add("DECODER");
-        }
-
-        if (HasJammer)
-        {
-            into.Add("JAMMER");
-        }
-
-        if (HasCopier)
-        {
-            into.Add("DATA COPIER");
-        }
-
-        AddCounted(into, "BUG", Bugs);
-        AddCounted(into, "TRACKER", Trackers);
-        AddCounted(into, "CHARGE", Charges);
-        if (Card != CardLevel.None)
-        {
-            into.Add(Card.ToString().ToUpperInvariant() + " CARD");
-        }
-
-        foreach (string key in _keys)
-        {
-            into.Add("KEY: " + QuestName(key));
-        }
-
-        foreach (string quest in _quest)
-        {
-            into.Add(QuestName(quest));
-        }
-    }
-
-    private static void AddCounted(List<string> into, string name, int count)
-    {
-        if (count > 0)
-        {
-            into.Add(count == 1 ? name : $"{name} X{count}");
-        }
-    }
-
-    /// <summary>A quest item's name for the screen: the last part of its id, in capitals.</summary>
-    public static string QuestName(string id) => id[(id.LastIndexOf('.') + 1)..].Replace('_', ' ').ToUpperInvariant();
 }

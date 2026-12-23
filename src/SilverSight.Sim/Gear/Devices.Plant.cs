@@ -74,58 +74,14 @@ public sealed partial class Devices
         }
     }
 
-    /// <summary>
-    /// A blast has reached a device. A generator dies and takes everything it powers with it, for good;
-    /// anything else that can break, breaks. Says so at once if a mission needed it.
-    /// </summary>
-    public void OnBlast(Vector3 position, float radius, List<SimEvent> events, List<string> messages)
-    {
-        for (int i = 0; i < _status.Length; i++)
-        {
-            DeviceDef def = _level.Def.Devices[i];
-            DeviceStatus status = _status[i];
-            if (status.State == DeviceState.Broken || Vector3.DistanceSquared(def.Position, position) > radius * radius)
-            {
-                continue;
-            }
-
-            // A charge still waiting on its spot is left to go off in its own time.
-            if (def.Kind == DeviceKind.PlantSpot)
-            {
-                continue;
-            }
-
-            status.State = DeviceState.Broken;
-            status.Seen = 0f;
-            if (Active == i)
-            {
-                LeaveScreen();
-            }
-
-            events.Add(new SimEvent(SimEventKind.DeviceBroken, i, def.Position, Detail: (int)def.Kind));
-            if (def.Kind == DeviceKind.Generator)
-            {
-                SwitchLinks(def, powered: false, forGood: true);
-                messages.Add("POWER OUT");
-            }
-
-            if (def.Needed)
-            {
-                events.Add(new SimEvent(SimEventKind.NeededThingDestroyed, i, def.Position));
-                messages.Add("DESTROYED: THAT WAS NEEDED");
-            }
-        }
-    }
-
     /// <summary>What Use does at a plant spot: plant what it takes, collect a finished copier, or say what is missing.</summary>
-    private (string Text, float Seconds, bool Possible) WhatPlantingDoes(DeviceDef def, DeviceStatus status)
+    private (string Text, float Seconds, UseAnswer Answer) WhatPlantingDoes(DeviceDef def, DeviceStatus status)
     {
-        string name = NameOf(def.Plant, CardLevel.None);
         if (status.Planted)
         {
             return def.Plant == ItemKind.Copier
-                ? status.Ready ? ("COLLECT COPIER", KeySeconds, true) : ("COPYING", 0f, false)
-                : (string.Empty, 0f, false);
+                ? status.Ready ? ("COLLECT COPIER", KeySeconds, UseAnswer.Possible) : ("COPYING", 0f, UseAnswer.Nothing)
+                : (string.Empty, 0f, UseAnswer.Nothing);
         }
 
         bool has = def.Plant switch
@@ -136,7 +92,7 @@ public sealed partial class Devices
             ItemKind.Copier => HasCopier,
             _ => false,
         };
-        return has ? ("PLANT " + name, PlantSeconds, true) : ("NEEDS " + name, 0f, false);
+        return has ? (PlantItem[(int)def.Plant], PlantSeconds, UseAnswer.Possible) : (NeedsItem[(int)def.Plant], 0f, UseAnswer.Lacking);
     }
 
     /// <summary>The gadget goes on its spot, or a finished copier comes off it.</summary>
@@ -174,7 +130,7 @@ public sealed partial class Devices
             case ItemKind.Charge:
                 Charges--;
                 status.Timer = def.FuseSeconds;
-                messages.Add(def.FuseSeconds > 0f ? "CHARGE SET" : "CHARGE SET: G TO DETONATE");
+                messages.Add(def.FuseSeconds > 0f ? "CHARGE SET" : "CHARGE SET: DETONATOR READY");
                 break;
             case ItemKind.Copier:
                 HasCopier = false;

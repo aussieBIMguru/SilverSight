@@ -182,8 +182,11 @@ public sealed partial class GameSim
         ShowInventory = input.IsHeld(CommandButtons.Inventory);
         StepBlasts(input, stepSeconds);
 
-        // At a terminal or a safe the controls go to it, and the body stands still.
-        if (Devices.Mode != ScreenMode.None)
+        // At a terminal or a safe the controls go to it, and the body stands still. Whatever is still held
+        // on getting up counts for nothing until it has been let go.
+        bool atScreen = Devices.Mode != ScreenMode.None;
+        input = WithoutButtonsHeldFromScreen(input, atScreen);
+        if (atScreen)
         {
             Devices.StepScreen(input, stepSeconds, Events, Messages);
             input = PlayerCommand.Idle;
@@ -297,79 +300,6 @@ public sealed partial class GameSim
             : weapon.Name);
     }
 
-    /// <summary>How often the player's footsteps and gunfire are passed to the guards' ears, in seconds.</summary>
-    public const float NoiseEverySeconds = 0.25f;
-
-    /// <summary>
-    /// The noise of the player's feet, a few times a second: running carries, walking carries a little,
-    /// crouching makes none (the round's hearing table).
-    /// </summary>
-    private void MakeFootstepNoise(float stepSeconds)
-    {
-        StepFootfalls(stepSeconds);
-        _shotNoiseIn -= stepSeconds;
-        _footNoiseIn -= stepSeconds;
-        if (_footNoiseIn > 0f)
-        {
-            return;
-        }
-
-        _footNoiseIn = NoiseEverySeconds;
-        float speed = PlanSpeed;
-        GuardTuning tuning = Guards.Tuning;
-        float metres = !Player.Grounded || Player.Crouched || speed < SpeedCountsAsMoving ? 0f
-            : speed > tuning.RunningAbove ? tuning.RunStepMetres
-            : tuning.WalkStepMetres;
-        if (metres > 0f)
-        {
-            Guards.OnNoise(Player.Position + Vector3.UnitY * 0.2f, Player.Room, metres, gunshot: false, NoiseEverySeconds);
-            Devices.OnNoise(Player.Position + Vector3.UnitY * 0.2f, Player.Room, metres);
-        }
-    }
-
-    /// <summary>Metres between footfalls at a slow walk, and how much longer the stride gets for each metre a second.</summary>
-    public const float StrideMetres = 0.62f;
-
-    /// <inheritdoc cref="StrideMetres"/>
-    public const float StridePerSpeed = 0.13f;
-
-    private float _strideLeft = StrideMetres;
-
-    private float PlanSpeed => new Vector2(Player.Velocity.X, Player.Velocity.Z).Length();
-
-    /// <summary>
-    /// Reports each of the player's footfalls, for the sound of it: one every stride, by what the floor is
-    /// made of. Crouched feet are placed, not dropped, and report nothing. (What guards hear of your feet is
-    /// the noise above; this is only for your own ears.)
-    /// </summary>
-    private void StepFootfalls(float stepSeconds)
-    {
-        float speed = PlanSpeed;
-        if (!Player.Grounded || Player.Crouched || speed < SpeedCountsAsMoving || Player.Room < 0)
-        {
-            return;
-        }
-
-        _strideLeft -= speed * stepSeconds;
-        if (_strideLeft > 0f)
-        {
-            return;
-        }
-
-        _strideLeft = StrideMetres + StridePerSpeed * speed;
-        Events.Add(new SimEvent(
-            SimEventKind.Footstep, -1, Player.Position, MathF.Min(1f, speed / Player.Tuning.RunSpeed),
-            Detail: (int)RoomSound.FloorOf(Level.Rooms[Player.Room])));
-    }
-
-    /// <summary>
-    /// When true, a press of Use with nothing in reach to use is a press of Reload instead: the gamepad's
-    /// one button for both (BRIEF §5). The host sets it from the device in use.
-    /// </summary>
-    public bool UseAlsoReloads { get; set; }
-
-    private bool _reloadNextStep;
-
     /// <summary>What guards may know of the player at this step.</summary>
     private PlayerSeen SeenPlayer()
     {
@@ -426,102 +356,4 @@ public sealed partial class GameSim
         return nearest;
     }
 
-    /// <summary>
-    /// Use: the nearest button within reach and ahead, or failing that the nearest door. Returns false if
-    /// there was nothing there to use.
-    /// </summary>
-    private bool UseWhatIsAhead()
-    {
-        PlayerTuning tuning = Player.Tuning;
-        Vector3 eye = Player.Eye;
-        Vector3 forward = Spectator.Forward(Player.Yaw, 0f);
-
-        int button = -1;
-        float nearest = tuning.UseReach;
-        for (int i = 0; i < Level.Def.Buttons.Count; i++)
-        {
-            Vector3 to = Level.Def.Buttons[i].Position - eye;
-            float distance = to.Length();
-            Vector3 flat = new(to.X, 0f, to.Z);
-            bool ahead = flat.LengthSquared() < 0.01f || Vector3.Dot(Vector3.Normalize(flat), forward) >= tuning.UseConeCosine;
-            if (distance < nearest && ahead && Level.HasLineOfSight(State, eye, Level.Def.Buttons[i].Position - Vector3.Normalize(to) * 0.1f, Player.Room))
-            {
-                nearest = distance;
-                button = i;
-            }
-        }
-
-        if (button >= 0)
-        {
-            PressButton(button);
-            return true;
-        }
-
-        int door = Doors.FindUsable(eye, Player.Yaw, Player.Room, tuning.UseReach, tuning.UseConeCosine);
-        if (door < 0)
-        {
-            return false;
-        }
-
-        // A locked door, or one with no handle on this side, says so and stays shut.
-        if (Devices.MayOpen(door, Player.Room, new Vector2(Player.Position.X, Player.Position.Z), out string why))
-        {
-            Doors.Use(door, Events);
-        }
-        else
-        {
-            Messages.Add(why);
-            Events.Add(new SimEvent(SimEventKind.Refused, door, eye));
-        }
-
-        return true;
-    }
-
-    private void PressButton(int index)
-    {
-        ButtonDef button = Level.Def.Buttons[index];
-        Events.Add(new SimEvent(SimEventKind.ButtonPressed, index, button.Position));
-        switch (button.Action)
-        {
-            case ButtonAction.Hurt:
-                Vector3 towards = button.Position - Player.Eye;
-                Vitals.Hurt(ButtonAmount, towards.LengthSquared() > 0f ? Vector3.Normalize(towards) : Vector3.UnitX, Player.Position, Events);
-                Messages.Add(Vitals.IsDown ? "YOU ARE DOWN" : "HIT");
-                break;
-
-            case ButtonAction.Heal:
-                Vitals.Heal(ButtonAmount);
-                Messages.Add("HEALTH");
-                break;
-
-            case ButtonAction.Armour:
-                Vitals.AddArmour(PlayerVitals.MaxArmour);
-                Messages.Add("BODY ARMOUR");
-                break;
-
-            case ButtonAction.Ammo:
-                for (int i = 0; i < Weapons.Slots.Count; i++)
-                {
-                    Weapons.AddAmmo(i, Weapons.Slots[i].Definition.MagazineSize);
-                }
-
-                Messages.Add("AMMUNITION");
-                break;
-
-            case ButtonAction.Alarm:
-                // The player can shut the alarm off at a button, but has no reason to raise it. A button that
-                // has been shot out does nothing for anyone.
-                if (Guards.IsAlarmButtonBroken(index))
-                {
-                    Messages.Add("BROKEN");
-                }
-                else if (Guards.AlarmOn)
-                {
-                    Guards.StopAlarm(Events);
-                    Messages.Add("ALARM OFF");
-                }
-
-                break;
-        }
-    }
 }

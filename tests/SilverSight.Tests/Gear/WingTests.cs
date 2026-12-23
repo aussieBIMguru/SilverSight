@@ -133,7 +133,7 @@ public sealed class WingTests
                 sim.Devices.Status[camera].JamLeft = Devices.JamSeconds;
                 break;
             case "shoot":
-                Assert.True(sim.Devices.OnBulletHit(sim.Level.Def.Devices[camera].Position, sim.Events));
+                Assert.True(sim.Devices.OnBulletHit(sim.Level.Def.Devices[camera].Position, sim.Events, sim.Messages));
                 break;
             default:
                 // The breaker box in the closet.

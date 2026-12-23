@@ -27,7 +27,7 @@ public sealed class GadgetTests
     /// Two rooms with a locked door between; a terminal on the west room's north wall with the player at it;
     /// a camera and a guard in the east room.
     /// </summary>
-    private static GameSim AtATerminal(Action<LevelBuilder>? extras = null)
+    private static GameSim AtATerminal(Action<LevelBuilder>? extras = null, bool gunAway = true)
     {
         Level level = TwoHalls(new DoorDef(DoorKind.Slide, "door_metal", Locked: true), b =>
         {
@@ -48,10 +48,68 @@ public sealed class GadgetTests
             b.Button("alarm", "east", new Vector3(24.27f, 1.3f, 8f), ButtonAction.Alarm, "button_hurt");
             extras?.Invoke(b);
         });
-        GameSim sim = Start(level, Standing, yawDegrees: 0f);
+        GameSim sim = Start(level, Standing, yawDegrees: 0f, gunAway: gunAway);
         Run(sim, Devices.SitSeconds + 0.1f, HoldUse);
         sim.Step(PlayerCommand.Idle, Step);
         return sim;
+    }
+
+    /// <summary>A guard's round into the player's chest from the east: enough to hurt, and to throw them out of a screen.</summary>
+    private static void ShootThePlayer(GameSim sim) =>
+        sim.Guards.Shots.Add(new GuardShot(0, Standing + new Vector3(3f, 1.1f, 0f), -Vector3.UnitX, 5f, "wren9"));
+
+    [Fact]
+    public void ThrownOutOfATerminal_WhatYouWereHolding_DoesNothingUntilYouLetGo()
+    {
+        // Copying files with the trigger held, gun in hand, when a round arrives.
+        GameSim firing = AtATerminal(gunAway: false);
+        PlayerCommand holdFire = PlayerCommand.Idle with { Buttons = CommandButtons.Fire };
+        Tap(firing, new PlayerCommand(new Vector2(0f, 1f), 0f, 0f, CommandButtons.None));
+        Run(firing, 0.5f, holdFire);
+        Clear(firing);
+        ShootThePlayer(firing);
+        Run(firing, 0.5f, holdFire);
+
+        Assert.Equal(ScreenMode.None, firing.Devices.Mode);
+        Assert.DoesNotContain(firing.Events, e => e.Kind == SimEventKind.ShotFired);
+
+        // Let go and pull it again: now it is a shot.
+        firing.Step(PlayerCommand.Idle, Step);
+        Run(firing, 0.2f, holdFire);
+        Assert.Contains(firing.Events, e => e.Kind == SimEventKind.ShotFired);
+
+        // The same with Use held: you are not sat straight back down.
+        GameSim using_ = AtATerminal();
+        Tap(using_, new PlayerCommand(new Vector2(0f, 1f), 0f, 0f, CommandButtons.None));
+        Run(using_, 0.5f, HoldUse);
+        ShootThePlayer(using_);
+        Run(using_, 1f, HoldUse);
+        Assert.Equal(ScreenMode.None, using_.Devices.Mode);
+    }
+
+    [Fact]
+    public void AHalfFinishedCopy_IsStillHalfFinished_WhenYouGetUpAndComeBack()
+    {
+        GameSim sim = AtATerminal();
+        PlayerCommand up = new(new Vector2(0f, 1f), 0f, 0f, CommandButtons.None);
+        Tap(sim, up);
+        Run(sim, 1.5f, HoldUse);
+        Assert.InRange(sim.Devices.Status[0].Copy, 0.45f, 0.55f);
+
+        // Up, a moment away from it, and down again.
+        sim.Step(PlayerCommand.Idle, Step);
+        Tap(sim, PlayerCommand.Idle with { Buttons = CommandButtons.Jump });
+        Assert.Equal(ScreenMode.None, sim.Devices.Mode);
+        Run(sim, 0.5f);
+        Run(sim, Devices.SitSeconds + 0.1f, HoldUse);
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.Equal(ScreenMode.Terminal, sim.Devices.Mode);
+        Assert.InRange(sim.Devices.Status[0].Copy, 0.45f, 0.55f);
+
+        // The other half is all it needs.
+        Tap(sim, up);
+        Run(sim, 1.7f, HoldUse);
+        Assert.Equal(["site.plans"], sim.Devices.Quest);
     }
 
     [Fact]

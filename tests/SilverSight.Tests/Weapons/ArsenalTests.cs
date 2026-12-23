@@ -412,6 +412,27 @@ public sealed class ArsenalTests
     }
 
     [Fact]
+    public void ARound_GoesThroughGlassAtThreeQuarterStrength_AndBreaksIt()
+    {
+        // An open doorway between the halls, a pane across the west one, and the guard beyond both. Aimed at
+        // the chest: a round in the head kills whatever is left of it, and would prove nothing here.
+        Level level = TwoHalls(null, b =>
+        {
+            b.Glass("pane", "west", new Vector3(9.98f, 0f, 0f), new Vector3(10.02f, 2.6f, 10f));
+            b.Guard("g", "east", new Vector3(14.5f, 0f, 5f), -90f, Soldier());
+        });
+        GameSim sim = new(level, new Vector3(8f, 0f, 5f), -MathF.PI / 2f, guardTuning: Quiet);
+        Run(sim, 0.6f);
+        Clear(sim);
+
+        sim.Step(new PlayerCommand(Vector2.Zero, 0f, -0.06f, CommandButtons.Fire), Step);
+
+        Assert.Single(sim.Events, e => e.Kind == SimEventKind.GlassBroken);
+        Assert.False(Body(sim, 0).IsDown);
+        Assert.Equal(Arsenal.Wren9.Damage * GameSim.GlassKeeps, Figures.FullHealth - Body(sim, 0).Health, 1);
+    }
+
+    [Fact]
     public void AutoAim_PullsAShotFromTheHipOntoSomeoneNearTheCentre_ButNeverThePrecisionAim()
     {
         // The guard is four degrees right of where the player looks: a miss by hand at twelve metres.

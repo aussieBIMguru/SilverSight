@@ -129,7 +129,7 @@ public sealed partial class GameSim
         {
             PropDef prop = Level.Props[i].Def;
             Vector3 middle = (prop.Min + prop.Max) / 2f;
-            if (State.PropGone[i] || !(prop.Glass || prop.Explosive) || Vector3.Distance(middle, blast.Position) > blast.Radius)
+            if (State.PropGone[i] || !(prop.Glass || prop.Explosive) || !ReachesThing(blast, middle))
             {
                 continue;
             }
@@ -145,8 +145,74 @@ public sealed partial class GameSim
             }
         }
 
-        Devices.OnBlast(blast.Position, blast.Radius, Events, Messages);
+        for (int i = 0; i < Level.Def.Devices.Count; i++)
+        {
+            if (Devices.BlastBreaks(Level.Def.Devices[i].Kind) && ReachesThing(blast, Level.Def.Devices[i].Position))
+            {
+                Devices.OnBlast(i, Events, Messages);
+            }
+        }
     }
+
+    /// <summary>
+    /// Whether a blast reaches something fixed in the level: a device, a pane, a fuel drum. Walls, floors and
+    /// shut doors stop it. Props do not: a crate in the way doesn't save the generator behind it, and the
+    /// thing may itself be a prop, or be bolted to one.
+    /// </summary>
+    private bool ReachesThing(in Blast blast, Vector3 point)
+    {
+        Vector3 to = point - blast.Position;
+        float distance = to.Length();
+        if (distance > blast.Radius)
+        {
+            return false;
+        }
+
+        if (distance < BlastPointBlank)
+        {
+            return true;
+        }
+
+        Vector3 direction = to / distance;
+        Vector3 from = blast.Position + direction * BlastStandOff;
+        float left = distance - BlastStandOff - BlastStopsShort;
+        int room = Level.FindRoom(from, blast.Room);
+        for (int pass = 0; pass < MostPropsInTheWay && left > 0f; pass++)
+        {
+            if (!Level.RayCast(State, from, direction, left, room, out RayHit hit))
+            {
+                return true;
+            }
+
+            if (hit.Kind != RayHitKind.Prop)
+            {
+                return false;
+            }
+
+            // Carry on from just inside the prop: a ray that starts inside a box doesn't see it.
+            float step = hit.Distance + InsideProp;
+            from += direction * step;
+            left -= step;
+            room = hit.Room;
+        }
+
+        return true;
+    }
+
+    /// <summary>Nearer than this to a blast, in metres, nothing can be in the way.</summary>
+    private const float BlastPointBlank = 0.4f;
+
+    /// <summary>How far out from its centre a blast's rays start, in metres: clear of whatever the charge is stuck to.</summary>
+    private const float BlastStandOff = 0.2f;
+
+    /// <summary>How far short of the point a blast's ray stops, in metres: the point is on a surface, not behind it.</summary>
+    private const float BlastStopsShort = 0.1f;
+
+    /// <summary>How far past a prop's face the ray is picked up again, in metres, and the most props it will pass.</summary>
+    private const float InsideProp = 0.02f;
+
+    /// <inheritdoc cref="InsideProp"/>
+    private const int MostPropsInTheWay = 6;
 
     /// <summary>
     /// Whether a blast reaches a point, and how much of it: all of it at the centre, none at the radius, and
@@ -163,14 +229,14 @@ public sealed partial class GameSim
         }
 
         share = 1f - distance / blast.Radius;
-        if (distance < 0.4f)
+        if (distance < BlastPointBlank)
         {
             return true;
         }
 
         // From a little way out of whatever the charge is stuck to, towards the point.
         Vector3 direction = to / distance;
-        Vector3 from = blast.Position + direction * 0.2f;
-        return !Level.RayCast(State, from, direction, distance - 0.3f, Level.FindRoom(from, blast.Room), out _);
+        Vector3 from = blast.Position + direction * BlastStandOff;
+        return !Level.RayCast(State, from, direction, distance - BlastStandOff - BlastStopsShort, Level.FindRoom(from, blast.Room), out _);
     }
 }

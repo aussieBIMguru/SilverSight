@@ -64,6 +64,72 @@ New features. Objectives, results, menus, story. If something is missing, it goe
 
 **Start, 23 Dec 2026.** Baseline before any change: 0 warnings, 793 tests pass, smoke run green and its picture looked at (the corridor from the start pad). Working tree clean at `b4e0849`. Outline corrected as above; R5 to R9 marked Closed.
 
+### P0: the review's findings (23 Dec 2026)
+
+Four fresh readers took a slice each (world and player; guards and bodies; weapons, devices and the sim core; drawing, sound and the host). They read; they ran nothing. Each finding is checked against the code before it is fixed, and marked here: **fixed** (with its test), **backlog**, or **not so** (with why). Unmarked means not yet looked at.
+
+No reader found a determinism break, a wall clock, an unseeded random, or shared static state. Layering holds. GPU objects are disposed on every path looked at.
+
+**A. Would hurt a mission first**
+
+| # | Where | What |
+|---|---|---|
+| A1 | `Devices.Step` | A device with nothing to do still swallows Use: an "UNLOCKED" reader stops Use reaching its own door; a camera within 6 m with no jammer carried blocks every door and button ahead. |
+| A2 | `Devices.OnBulletHit` / `OnBlast` | Two ways to break a device that disagree. A bullet breaks plant spots, safes and generators (a shot plant spot can never be planted; a shot safe loses its item for good), raises no "needed thing destroyed", and doesn't cut a generator's links. |
+| A3 | `Guards` (curious) | A wary guard who goes curious never leaves it: the way out asks for notice under 0.14 and a wary guard's never drains below 0.15. |
+| A4 | `Guards` (responders) | A guard who dies while responding still counts as responding. Kill the three who come to a shot and nobody ever answers a shot or shout again. |
+| A5 | `Guards` (dropped gun) | Take a held-up guard's gun and he decides about it afresh every step: turns on the spot for ever, never spots you, never gives up. |
+| A6 | `Guards` (grenade) | Running from a grenade replaces his path; "path done" then counts as arrived, so he raises the alarm, picks up a gun or checks a body from metres away. |
+| A7 | `Level.RayCast` / `HasLineOfSight` | A ray that leaves the level (over a rail, above an open-sky wall, from no room, past 64 rooms) reads as "nothing in the way". Sight fails open: the costly direction for a stealth game. |
+| A8 | `GameHost.RestartBay` | Sound and HUD keep the old sim's state across a restart: die with the alarm on and the bell rings for ever in the new bay. |
+| A9 | `GameSim.Step` (screens) | A button held while leaving a terminal or safe reads as a fresh press: knocked out of a copy by a hit, the gun fires; with Use held you sit straight back down. |
+| A10 | `Devices.Step` | A job done with Use still held is done again: a breaker flips every 0.6 s, a collected copier is replanted. |
+| A11 | `GameSim.Blast` | Devices, glass and fuel drums are reached by distance alone: a charge destroys a needed terminal, or sets off a drum, through a solid wall. |
+
+**B. Real, smaller**
+
+| # | Where | What |
+|---|---|---|
+| B1 | `GameSim.RayHitsPlayer` | A guard pressed against you fires from inside your cylinder and can't hit your body. |
+| B2 | `PlayerBody.Nudge` | Pushes the player with no collision: against a wall with a figure overlapping, out of the level, and then frozen. Not confirmed. |
+| B3 | `SoundPaths` | Buffers capped at 256 rooms but indexed by room unchecked: an exception in a big level. |
+| B4 | `BodyCollider` | Centre exactly on a prop's face normalises a zero vector: the position becomes NaN for good. |
+| B5 | `Doors` | A `StartsOpen` door starts closing on the first step. |
+| B6 | `LightSampler`, `MovingLights` | Light rays treat glass as solid, and a broken pane still casts its shadow. |
+| B7 | `Guards` (officer) | An officer whose nearest alarm button can't be reached spots you afresh every step and never fires. |
+| B8 | `Guards.Move` | On the step he reaches a path point his speed is set to nothing: a stutter at every doorway and crate corner. Not seen. |
+| B9 | `Guards.RaiseOthers` | "The nearest few" are taken in level order, not by distance. |
+| B10 | `Guards` (alarm) | After raising the alarm he searches round the button, not where the trouble was. |
+| B11 | `GamePresenter` (tracers) | A tracer is drawn to "the next bullet hit", which may be a guard's; guards' tracers are a fixed 14 m and drawn through walls. |
+| B12 | `GameHost` (death) | Restart counts the mouse button held, not pressed: die firing and the bay restarts at once. No pad button restarts. |
+| B13 | `Devices` (terminal) | Copy progress and the hold to sit down share one number: get up mid-copy and it is wiped. |
+| B14 | `GameSim.Thrown` | A knife or grenade thrown while pressed to a wall can start outside the level. |
+| B15 | `GameSim.FireShot` | At the spread cap a shot is tighter than the cap by one shot's bloom. |
+| B16 | Bit masks | Spotlights shot out, and bodies seen, are 64-bit masks by index: wrong past 64. |
+| B17 | `Level` | A portal's sill and head are not checked against its rooms; only the builder gets them right. Matters once JSON or the designer writes portals. |
+| B18 | `Routes.Plan` | Returns false with a truncated path past 96 points; props past 16 ignored silently. |
+| B19 | `GunById`, Hurt button | Guards' guns looked up among the core four only; dying at a Hurt button raises no death event. |
+
+**C. Cost per frame or step**
+
+| # | Where | What |
+|---|---|---|
+| C1 | `GearView`, `LevelView`, `FigureView` | Light sampled by rays every redraw for every device, drum, button, thrown thing and loose gun, all of which stand still. |
+| C2 | `FigureView` | About twenty draw calls a figure: likely the largest CPU cost with a garrison in view. Measure in P2. |
+| C3 | `LevelView` | Each broken lamp re-bakes its rooms at once; three lamps in one blast bake the same rooms three times. |
+| C4 | `HudRenderer` | Each dial is about a thousand one-pixel sprites a frame. |
+| C5 | Small allocations | `foreach` over interface lists in `LevelView`, `GearView`, `Poses.Find`; a delegate a step in `CommandReader`; strings per shot in `Sounds`; prompt strings built every step in `Devices`. |
+
+**D. Rules and tests**
+
+| # | What |
+|---|---|
+| D1 | Past 500 lines: `Devices.cs` 675, `Guards.Alert.cs` 684, `GameHost.cs` 655, `LevelDef.cs` 565, `Guards.React.cs` 550, `PlayerWeapons.cs` 535, `GameSim.cs` 527. |
+| D2 | Bare feel numbers in logic: a list in each slice (guards' fight and alert timings most of all; `GearView` sizes; sound volumes). |
+| D3 | Game decisions in the exe where no test or bot sees them: who is on the rig per bay, which bays give armour, the restart rule. |
+| D4 | Tests that can't fail or promise more than they check: "every state has a way back" starts every guard cold; the guards' no-allocation test uses only dummies; the glass test proves only a head shot; two assertions that can't fail. `RoutePlanner` has no test of its own. Nothing drives the presenter's or the sound director's event handling. |
+| D5 | Warnings are errors only through `dev.ps1`, not plain `dotnet build`; shader warnings pass. |
+
 ## Feedback
 
 ## Play-test sheet

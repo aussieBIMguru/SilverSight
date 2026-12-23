@@ -22,6 +22,9 @@ public sealed partial class GameSim
     /// <summary>Radius of the player's head for a bullet, in metres: what shows when they lean out.</summary>
     private const float HeadRadius = 0.13f;
 
+    /// <summary>The player's body for a bullet, as a share of the radius they walk with: a little slimmer.</summary>
+    private const float HitShareOfRadius = 0.92f;
+
     /// <summary>
     /// Leaning: while aiming, the lean buttons move the eye out sideways, as far as there is room. Only the
     /// head goes: guards see and shoot at what is really round the corner.
@@ -125,7 +128,7 @@ public sealed partial class GameSim
             }
         }
 
-        Devices.OnBulletHit(hit.Point, Events);
+        Devices.OnBulletHit(hit.Point, Events, Messages);
 
         // A bullet in a fuel drum sets it off.
         if (hit.Kind == RayHitKind.Prop && Level.Props[hit.Index].Def.Explosive && !State.PropGone[hit.Index])
@@ -145,14 +148,22 @@ public sealed partial class GameSim
     }
 
     /// <summary>The player is hit. Armour first, then health; at nothing, they are down.</summary>
-    private void HurtPlayer(float damage, Vector3 towardsHarm, Vector3 point)
+    /// <param name="damage">How much.</param>
+    /// <param name="towardsHarm">Unit direction from the player to what hurt them.</param>
+    /// <param name="point">Where it struck.</param>
+    /// <param name="wound">False for harm that isn't a bullet or a blast (a test bay's Hurt button): no mark, no thud.</param>
+    private void HurtPlayer(float damage, Vector3 towardsHarm, Vector3 point, bool wound = true)
     {
         bool wasUp = !PlayerDead;
         Vitals.Hurt(damage, towardsHarm, Player.Position, Events);
 
         // Any hit throws you out of a terminal or away from a safe.
         Devices.LeaveScreen();
-        Events.Add(new SimEvent(SimEventKind.BulletHit, -1, point, 0f, towardsHarm, (int)SurfaceKind.Flesh));
+        if (wound)
+        {
+            Events.Add(new SimEvent(SimEventKind.BulletHit, -1, point, 0f, towardsHarm, (int)SurfaceKind.Flesh));
+        }
+
         if (wasUp && PlayerDead)
         {
             Events.Add(new SimEvent(SimEventKind.PlayerDied, -1, Player.Position, Direction: towardsHarm));
@@ -167,14 +178,19 @@ public sealed partial class GameSim
     private bool RayHitsPlayer(Vector3 origin, Vector3 direction, float within, out float at)
     {
         at = float.MaxValue;
-        float radius = Player.Tuning.Radius * 0.92f;
+        float radius = Player.Tuning.Radius * HitShareOfRadius;
         float bottom = Player.Position.Y, top = Player.Position.Y + Player.Height;
 
         // The cylinder's side, in plan.
         Vector2 o = new(origin.X - Player.Position.X, origin.Z - Player.Position.Z), d = new(direction.X, direction.Z);
         float a = Vector2.Dot(d, d), b = 2f * Vector2.Dot(o, d), c = Vector2.Dot(o, o) - radius * radius;
         float disc = b * b - 4f * a * c;
-        if (a > 1e-8f && disc >= 0f)
+        if (c < 0f && origin.Y >= bottom && origin.Y <= top)
+        {
+            // Fired from inside it: a muzzle pressed against the player. It can't miss.
+            at = 0f;
+        }
+        else if (a > 1e-8f && disc >= 0f)
         {
             float t = (-b - MathF.Sqrt(disc)) / (2f * a);
             float y = origin.Y + direction.Y * t;
@@ -207,16 +223,6 @@ public sealed partial class GameSim
         return at <= within;
     }
 
-    private static WeaponDefinition GunById(string id)
-    {
-        foreach (WeaponDefinition gun in Arsenal.CoreFour)
-        {
-            if (gun.Id == id)
-            {
-                return gun;
-            }
-        }
-
-        return Arsenal.KoltVarga74;
-    }
+    /// <summary>A guard's gun by its id: any weapon in the arsenal, or the rifle if the id is unknown.</summary>
+    private static WeaponDefinition GunById(string id) => Arsenal.Find(id) ?? Arsenal.KoltVarga74;
 }
