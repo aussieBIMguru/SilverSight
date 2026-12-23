@@ -1,6 +1,6 @@
 # R10: Engine proof
 
-*Outlined 22 Dec 2026 · Started 23 Dec 2026 · Milestone M5, sign-off · Unattended until P4, which is Gavin's · Status: Building*
+*Outlined 22 Dec 2026 · Started 23 Dec 2026 · Milestone M5, sign-off · Unattended until P4, which is Gavin's · Status: Play-test (P0 to P3 built 23 Dec 2026; P4 is Gavin's play, and stays open while R11 and R12 go ahead, D-120)*
 
 The outline was checked against the code, the handover and Gavin's play of R5 to R9 on 23 Dec 2026. What changed is under "Settled questions".
 
@@ -41,7 +41,7 @@ New features. Objectives, results, menus, story. If something is missing, it goe
 | P1 | Everything at once | `--bay all`: the landing, the full garrison and the wing together, by day and by night. A bot walks landing to helipad loud and quiet and does every job on the way. Stills of the landing, the route's main views, day and night. | Done |
 | P2 | Speed | `--bench` measures frame time, triangles and draw calls from the worst spots and writes `artifacts/bench.txt`; 60 fps held and the budget met, or what breaks it fixed. A test proves a steady sim step allocates nothing. The 30-minute soak passes. | Done |
 | P3 | Clean-up | Every engine note in the backlog fixed, or kept with a reason beside it. Shader warnings fail the build. `level.json` written from the builder, loaded back, and a test proves the two are the same level (R11 needs it). | Done |
-| P4 | Sign-off | **Attended.** Gavin plays `--bay all` quiet and loud from the sheet below. His notes are fixed here. | |
+| P4 | Sign-off | **Attended.** Gavin plays `--bay all` quiet and loud from the sheet below. His notes are fixed here. | Waiting for Gavin |
 
 ## Watch for
 
@@ -53,11 +53,11 @@ New features. Objectives, results, menus, story. If something is missing, it goe
 
 ## Done when
 
-- [ ] Every phase is done
-- [ ] 0 warnings, all tests pass
-- [ ] Seen on screen, or listed in the handover as not seen or heard
-- [ ] HANDOVER, KICKOFF, DECISIONS and BACKLOG are current
-- [ ] The play-test sheet is in this file
+- [ ] Every phase is done (P0 to P3 are; P4 is Gavin's)
+- [x] 0 warnings, all tests pass (870, one measurement skipped by design; `.\dev.ps1 check` green, 23 Dec 2026)
+- [x] Seen on screen, or listed in the handover as not seen or heard
+- [x] HANDOVER, KICKOFF, DECISIONS and BACKLOG are current
+- [x] The play-test sheet is in this file
 - [ ] **Gavin has signed off the feel**
 
 ## Progress log
@@ -228,6 +228,58 @@ The budget is 16.7 ms a frame, 5,000 shape triangles and 20,000 flat. **Held, by
 
 ## Play-test sheet
 
-One page: play it quiet, play it loud, then say what you would be embarrassed to show a friend. Written in P4.
+About forty minutes. This is the engine's sign-off: after it, missions get built on what is here.
+
+```powershell
+.\dev.ps1 run -- --bay all                      # day, Secret Agent
+.\dev.ps1 run -- --bay all --night
+.\dev.ps1 run -- --bay all --difficulty agent   # or covert
+```
+
+Or Escape, and "THE WHOLE RIG" is the first line of the menu. You start on the boat landing with every weapon. F9 shows what guards are thinking; any key restarts after dying.
+
+**The way through** (nothing checks it; objectives come later): the door into the foot of the stairs, up to the corridor, west into the drill hall (the kit is on the floor there: charge, copier, bug, tracker), south into the secure wing. In the wing: the lobby's camera, the blue card, the office (decoder, key, amber card, and a terminal: switch the lasers off, copy the files), the closet (the safe's combination), the vault (red card), the laser corridor and the safe at its end, then a charge on the generator by the lobby. Back through the block, out of the blast door, across the deck, up the ramp to the helipad.
+
+**1. Quiet, by night.** Crouch, silenced pistol (2), the strike (F). Try to reach the helipad with the alarm never ringing.
+
+| Look for | Say |
+|---|---|
+| When a guard notices you, can you tell why, and what you could have done? | |
+| Does the dark help? Can you see enough to play? | |
+| Holding a man up, then knocking him out: easy enough to be the natural thing to do? | |
+| The camera, the lasers, the safe: tense, or fiddly? | |
+| Did anything block you that shouldn't have, or let you through that shouldn't have? | |
+
+**2. Loud, by day.** Rifle (3), shotgun (5), grenades (7). Start a fight in the corridor and finish it on the helipad.
+
+| Look for | Say |
+|---|---|
+| **Did you want another go when you died?** (R6's question, still unanswered in your words.) | |
+| The alarm and its two waves: a turning point, or more of the same? | |
+| Nineteen guards on one vest, and nothing to heal you. The bot (a regular player) clears it 12 times in 12 on Agent, 6 on Secret Agent, never on Covert Agent. Does Secret Agent feel like a contest or like attrition? Would armour to pick up fix it? | |
+| Guards' tracers now end where the round landed, and are hidden by walls. Do fights read better? | |
+| Dying with the alarm on, then restarting: is the bell gone? | |
+
+**3. Then, plainly:** what would you be embarrassed to show a friend? Three things at most; they get fixed before anything is built on top.
+
+**Things changed in this round that you may notice**
+
+- A press of Use next to an already-used card reader now opens the door, not nothing. A camera overhead no longer eats Use.
+- Guards can no longer see you, nor cameras, along a line that leaves the level (over a rail, across open water). If a guard now fails to see you somewhere he obviously should, say where.
+- A stray round can't break a safe any more. It can still jam a card reader's door for good; say if that ever cost you something you needed.
+- Guards don't pause at every doorway and crate corner as they run. They should look brisker.
+- A wary guard who glimpses you goes back to his post after a moment. Before, he stood staring for the rest of the mission.
+
+**Nobody has seen or heard any of this moving.** The bot's runs are headless and Claude looks at stills. Speed: `.\dev.ps1 bench` writes `artifacts/bench.txt`; on this PC the worst frame of the whole rig is under a millisecond. If you have a laptop to hand, run it there: that is the number the brief actually asks for.
 
 ## Result
+
+*Written 23 Dec 2026 with P0 to P3 done. The round is not closed: it closes when Gavin has played it.*
+
+**What there is now.** `--bay all`: the whole rig from a new boat landing to the helipad, with the garrison, the barracks' waves and the wing's guards on it together, by day or night. A bot that plays it end to end with a person's controls, loud and quiet, doing every job on the way. A measured answer to "is it fast enough": yes, by a wide margin, on this PC. The rig as a level file, held to its builder by a test. 870 tests, up from 793.
+
+**What the review found and fixed.** Thirty-odd real faults, eleven of which would have hurt a mission early: Use swallowed by devices with nothing to do; guards who could get stuck for good in four different ways once they had a history; sight that "saw" along lines leaving the level; the alarm bell ringing on after a restart; blasts reaching through walls. Each has a test. Seven files past 500 lines were split.
+
+**What it could not settle.** Whether it is fun. Whether Secret Agent on a whole level is a contest or attrition. How it runs on a laptop. Those are P4.
+
+**Moved to the backlog:** the rest of the review's smaller findings, with reasons; the per-frame costs that measurement showed not to matter yet; armour and health to pick up; a stray round jamming a needed lock.
