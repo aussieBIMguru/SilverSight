@@ -334,11 +334,23 @@ public sealed class TrainTests(ITestOutputHelper output)
         Assert.True(sim.PlayerSeated);
         Assert.True(sim.Guards.Doubt < 0.1f);
 
-        // On your feet beside him for as long, he knows you.
+        // On your feet beside him for as long, you are still a passenger: on a train everyone is near
+        // strangers, and nearness alone gives nobody away (the crowd rule, after EMBASSY's first review).
         sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Use }, Step);
         Run(2);
         Assert.False(sim.PlayerSeated);
+        for (int i = 0; i < 60 * 14; i++)
+        {
+            sim.Figures.Place(walker.Figure, new Vector3(sim.Player.Position.X + 1.2f, 0f, sim.Player.Position.Z), MathF.PI / 2f, sim.Player.Room);
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.False(walker.HasSpotted);
+        Assert.True(sim.Guards.Disguised);
+
+        // A pistol in your hand beside him is another matter.
         bool spotted = false;
+        sim.Step(PlayerCommand.Idle with { SelectWeapon = 1 }, Step);
         for (int i = 0; i < 60 * 14 && !spotted; i++)
         {
             sim.Figures.Place(walker.Figure, new Vector3(sim.Player.Position.X + 1.2f, 0f, sim.Player.Position.Z), MathF.PI / 2f, sim.Player.Room);

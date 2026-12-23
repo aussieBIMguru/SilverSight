@@ -190,6 +190,25 @@ public sealed record MissionDef(string Title)
 
     /// <summary>The mission's staged shot, if it has one.</summary>
     public AmbushDef? Ambush { get; init; }
+    /// <summary>
+    /// True where the cover is being one of a crowd of strangers (passengers, guests), not one of a body
+    /// of men who know each other (a borrowed uniform among soldiers). Three things follow. Standing near
+    /// a guard, or being walked past by one, is what such people do: nearness alone never gives you
+    /// away. Somewhere you may not be, unarmed, you are first told to go back, and only dealt with if
+    /// you stay. And an alarm that nobody's eyes caused (a camera's, a tripped beam) does not end the
+    /// cover: it ends when someone has seen you for what you are.
+    /// </summary>
+    public bool CrowdCover { get; init; }
+
+    /// <summary>
+    /// Ids of pads people run to when they take fright, where there are any: out of the room and away,
+    /// not down on the floor in the line of fire. Each goes to the nearest that is not where they stand.
+    /// </summary>
+    public string[] FleeTo { get; init; } = [];
+
+    /// <summary>What picking up a uniform in the level says on screen; null for the plain words.</summary>
+    public string? UniformTaken { get; init; }
+
     /// <summary>What that cover is called on screen: a passenger on a train, a guest at a party.</summary>
     public string CoverName { get; init; } = "PASSENGER";
 

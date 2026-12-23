@@ -96,7 +96,7 @@ public sealed partial class Devices
 
         if (def.Plant == ItemKind.Camera)
         {
-            return HasCamera ? ("PHOTOGRAPH", PhotographSeconds, UseAnswer.Possible) : ("NEEDS CAMERA", 0f, UseAnswer.Lacking);
+            return HasCamera ? ("PHOTOGRAPH", def.UseSeconds > 0f ? def.UseSeconds : PhotographSeconds, UseAnswer.Possible) : ("NEEDS CAMERA", 0f, UseAnswer.Lacking);
         }
 
         bool has = def.Plant switch
@@ -200,6 +200,13 @@ public sealed partial class Devices
         if (best < 0)
         {
             return false;
+        }
+
+        if (_level.Def.Devices[best].UseSeconds > 0f)
+        {
+            // More than one page: this is a job for a steady hand held on it, not one press of the shutter.
+            messages.Add("MANY PAGES: HOLD USE TO PHOTOGRAPH THEM");
+            return true;
         }
 
         _guards.CaughtInSpotlight();

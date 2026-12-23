@@ -22,8 +22,82 @@ public sealed partial class Guards
     /// <summary>Set by the sim each step: whether the player is sat down in a seat.</summary>
     public bool PlayerSeated { get; set; }
 
-    /// <summary>True while the uniform still fools anyone: it is worn, and the alarm has never rung.</summary>
-    public bool Disguised => WearsUniform && !_alarmHasRung;
+    /// <summary>
+    /// True while the cover still fools anyone. A uniform among soldiers is finished the moment the
+    /// alarm rings. One of a crowd (<see cref="MissionDef.CrowdCover"/>) is finished when the alarm has
+    /// rung and somebody has seen them for what they are: a camera's alarm upstairs sends men upstairs,
+    /// and a guest on the drive is still a guest.
+    /// </summary>
+    public bool Disguised => WearsUniform && !(_alarmHasRung && (!CrowdCover || _faceKnown));
+
+    /// <summary>True where the mission's cover is being one of a crowd of strangers.</summary>
+    private bool CrowdCover => _level.Def.Mission?.CrowdCover == true;
+
+    private bool _faceKnown;
+
+    /// <summary>
+    /// Before a guard treats a guest or a passenger as an intruder for being where they may not be, he
+    /// tells them to go, once, and gives them a few seconds. Returns true if that is what he did
+    /// instead of raising his gun. Armed, crouching about, or already told by this man: no warning.
+    /// </summary>
+    private bool WarnsFirst(int index)
+    {
+        GuardState guard = _guards[index];
+        if (!CrowdCover || !Disguised || guard.Warned || guard.HasSpotted || Fault != DisguiseFault.OffLimits)
+        {
+            return false;
+        }
+
+        guard.Warned = true;
+        guard.WarnLeft = Tuning.TrespassWarnSeconds;
+        guard.Notice = MathF.Min(guard.Notice, WarnedNotice);
+        Halt(index);
+        Face(index, guard.Interest);
+        Say(index, Pick(GuardLines.Trespass), shout: false);
+        return true;
+    }
+
+    /// <summary>Where a guard's notice is held while he waits for someone he has warned to go: sure enough to watch, not to shoot.</summary>
+    private const float WarnedNotice = 0.97f;
+
+    /// <summary>
+    /// Counts down a warning. While it runs his notice cannot reach certainty. When it ends: gone from
+    /// where they should not be, and he lets it drop; still there, or armed, and he is certain.
+    /// </summary>
+    private void StepWarning(GuardState guard, in PlayerSeen player, float stepSeconds)
+    {
+        if (guard.WarnLeft <= 0f)
+        {
+            return;
+        }
+
+        guard.WarnLeft -= stepSeconds;
+        if (player.GunUp || !Disguised)
+        {
+            guard.WarnLeft = 0f;
+            guard.Notice = 1f;
+            return;
+        }
+
+        if (!IsRestricted(player.Room))
+        {
+            // They went. He watches the door a moment longer and no more.
+            guard.WarnLeft = 0f;
+            guard.Notice = MathF.Min(guard.Notice, Tuning.SuspiciousAt * 0.5f);
+            return;
+        }
+
+        if (guard.WarnLeft > 0f)
+        {
+            guard.Notice = MathF.Min(guard.Notice, WarnedNotice);
+        }
+        else
+        {
+            // Time is up. Still in front of him: an intruder. Out of his sight but not gone by any way
+            // he knows of: he is not sure, and comes to look.
+            guard.Notice = guard.SeesPlayer ? 1f : MathF.Min(guard.Notice, WarnedNotice);
+        }
+    }
 
     /// <summary>
     /// How near the most doubtful guard who can see the player is to seeing through the uniform, 0 to 1.
@@ -122,7 +196,13 @@ public sealed partial class Guards
 
         float scrutiny = _level.Def.Mission?.CoverScrutiny ?? 1f;
         bool odd = player.Crouched || player.GunUp || IsRestricted(player.Room);
-        if (!odd && distance > Tuning.DisguiseCloseMetres * scrutiny)
+
+        // One of a crowd is near strangers all evening: nearness alone is nothing (EMBASSY's first
+        // review: security shot a guest dead for standing by them). A soldier among soldiers is another
+        // matter: up close, a man knows his own.
+        // Where the police are looking for a man of your description (VIENNA) they look closer, by the
+        // mission's scrutiny; in a crowd where nearness means nothing, it never counts at all.
+        if (!odd && (distance > Tuning.DisguiseCloseMetres * scrutiny || CrowdCover))
         {
             return false;
         }

@@ -127,17 +127,4 @@ internal static class DressingPainters
         canvas.Rect(34, 30, 2, 6, Gilt);
         return canvas.Quantise([paint, paint.Scaled(1.06f), shade, night, glint, Gilt]);
     }
-
-    /// <summary>
-    /// The house's flag, which is no country's: a dark red field, a gold ring in the middle, and a gold
-    /// bar above and below it.
-    /// </summary>
-    public static Canvas FlagHouse()
-    {
-        Rgba field = C(0x6A1A22);
-        Canvas canvas = new Canvas(S, S).Paint((x, y) => field.Scaled(0.88f + 0.24f * Noise.Stretched(x, y, S, 8, 32, 345)));
-        canvas.Rect(8, 10, 48, 4, Gilt).Rect(8, 50, 48, 4, Gilt).Disc(32f, 32f, 11f, Gilt);
-        canvas.Disc(32f, 32f, 7f, field);
-        return canvas.Quantise(Join(Ramp(field, 4, 0.86f, 1.14f), [Gilt]));
-    }
 }

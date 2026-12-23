@@ -65,7 +65,7 @@ public static partial class Embassy
 
         Small(b, "cloak.bell", Cloakroom, 13f, 3.7f, 1f, 0.12f, 0.08f, "brass");
         b.Prop("cloak.case.1", Cloakroom, new Vector3(7.2f, 0f, 0.4f), new Vector3(7.9f, 0.55f, 0.9f), "wood_polished", 0.7f);
-        b.Prop("cloak.case.2", Cloakroom, new Vector3(13.6f, 0f, 0.4f), new Vector3(14.6f, 0.4f, 1f), "crate_wood", 0.8f);
+        b.Prop("cloak.case.2", Cloakroom, new Vector3(13.6f, 0f, 0.4f), new Vector3(14.6f, 0.4f, 1f), "luggage", 0.8f);
 
         // The smoking room: a picture and a clock over the fire, a card table, decanters, a standing lamp.
         Picture(b, "smoking.picture", Smoking, new Vector3(6.53f, 2.3f, 9.85f), 1.2f, alongX: false, "painting_landscape");
@@ -86,8 +86,8 @@ public static partial class Embassy
         for (int i = 0; i < 4; i++)
         {
             float z = 3.6f + i * 2.2f;
-            Small(b, $"dining.plate.w{i + 1}", Dining, 34.65f, z, 0.8f, 0.3f, 0.02f, "brass");
-            Small(b, $"dining.plate.e{i + 1}", Dining, 36.35f, z, 0.8f, 0.3f, 0.02f, "brass");
+            Small(b, $"dining.plate.w{i + 1}", Dining, 34.65f, z, 0.8f, 0.44f, 0.015f, "place_setting");
+            Small(b, $"dining.plate.e{i + 1}", Dining, 36.35f, z, 0.8f, 0.44f, 0.015f, "place_setting");
         }
 
         foreach (float z in (float[])[4.7f, 6.9f, 9.1f])
@@ -118,9 +118,18 @@ public static partial class Embassy
             Small(b, $"ballroom.bar.bottle.{i + 1}", Ballroom, 26.78f, 16.8f + i * 0.8f, 1.05f, 0.09f, 0.28f, "glass");
         }
 
-        b.Prop("ballroom.bass", Ballroom, new Vector3(6.3f, 0f, 20.3f), new Vector3(6.8f, 1.8f, 20.8f), "wood_polished", 0.9f);
-        b.Prop("ballroom.stand.2", Ballroom, new Vector3(8.5f, 0f, 22.9f), new Vector3(8.7f, 1.2f, 23.4f), "wood_polished", 0.6f);
-        Chair(b, "ballroom.cello.chair", Ballroom, 7.7f, 23.2f, FaceEast, cloth: "cloth_black");
+        // A double bass leant in the corner, a cello against its player's knee, and two music stands.
+        b.Prop("ballroom.bass", Ballroom, new Vector3(6.2f, Dais, 20.3f), new Vector3(6.75f, Dais + 1.15f, 20.65f), "wood_polished", 0.9f, 12f);
+        b.Prop("ballroom.bass.neck", Ballroom, new Vector3(6.4f, Dais + 1.15f, 20.42f), new Vector3(6.5f, Dais + 1.85f, 20.52f), "cloth_black", 0.4f, 12f);
+        b.Prop("ballroom.cello", Ballroom, new Vector3(8.05f, Dais, 23.45f), new Vector3(8.4f, Dais + 0.8f, 23.7f), "wood_polished", 0.7f, -20f);
+        b.Prop("ballroom.cello.neck", Ballroom, new Vector3(8.19f, Dais + 0.8f, 23.54f), new Vector3(8.26f, Dais + 1.3f, 23.61f), "cloth_black", 0.3f);
+        foreach ((string id, float x, float z) in new[] { ("1", 8.95f, 21.3f), ("2", 8.7f, 22.7f) })
+        {
+            Small(b, $"ballroom.stand.{id}.post", Ballroom, x, z, Dais, 0.05f, 1.15f, "brass");
+            b.Prop($"ballroom.stand.{id}.desk", Ballroom, new Vector3(x - 0.03f, Dais + 1.1f, z - 0.2f), new Vector3(x + 0.03f, Dais + 1.4f, z + 0.2f), "cloth_white", 0.4f);
+        }
+
+        Chair(b, "ballroom.cello.chair", Ballroom, 7.7f, 23.2f, FaceEast, Dais, "cloth_black");
         foreach ((string id, float x) in new[] { ("1", 19.5f), ("2", 21f), ("3", 24.2f) })
         {
             Small(b, $"ballroom.tureen.{id}", Ballroom, x, 26.2f, 0.9f, 0.42f, 0.22f, "brass");
@@ -168,13 +177,13 @@ public static partial class Embassy
         Small(b, "kitchen.bottle", Kitchen, 35.6f, 21.6f, 0.9f, 0.09f, 0.3f, "glass");
         b.Crate("kitchen.veg.1", Kitchen, new Vector3(33f, 0f, 25.8f), new Vector3(34.2f, 0.6f, 26.5f));
         b.Crate("kitchen.veg.2", Kitchen, new Vector3(37.3f, 0f, 25.8f), new Vector3(38.3f, 0.5f, 26.5f));
-        b.Prop("kitchen.icebox", Kitchen, new Vector3(39.1f, 0f, 24.9f), new Vector3(39.9f, 1.9f, 26.4f), "crate_metal", 1f);
+        b.Prop("kitchen.icebox", Kitchen, new Vector3(39.1f, 0f, 24.9f), new Vector3(39.9f, 1.9f, 26.4f), "metal_panel", 1f);
 
         // The cellar: cases stacked by the door, a barrel in the corner, coal at the stair's foot.
         b.Crate("cellar.cases.1", WineCellar, new Vector3(38.6f, CellarY, 20.2f), new Vector3(39.8f, CellarY + 0.8f, 21.6f));
         b.Crate("cellar.cases.2", WineCellar, new Vector3(38.7f, CellarY + 0.8f, 20.5f), new Vector3(39.7f, CellarY + 1.4f, 21.4f));
         b.Prop("cellar.barrel", WineCellar, new Vector3(31.2f, CellarY, 14.2f), new Vector3(32f, CellarY + 1f, 14.9f), "crate_wood", 0.9f);
-        b.Prop("cellar.coal", "svc.cellar.foot", new Vector3(40.4f, CellarY, 14.1f), new Vector3(41.4f, CellarY + 0.7f, 14.7f), "crate_metal", 0.8f);
+        b.Prop("cellar.coal", "svc.cellar.foot", new Vector3(40.4f, CellarY, 14.1f), new Vector3(41.4f, CellarY + 0.7f, 14.7f), "coal", 0.8f);
         b.Crate("lane.crates", Lane, new Vector3(46.6f, CellarY, 6.4f), new Vector3(47.8f, CellarY + 1f, 7.6f));
         b.Lamp("lane.lamp.south", Lane, new Vector3(47.7f, CellarY + 2.6f, 28.6f), Lantern, 6f);
     }
@@ -185,7 +194,7 @@ public static partial class Embassy
         b.Prop("study.blotter", Study, new Vector3(12.9f, UpperY + 0.85f, 11.65f), new Vector3(13.9f, UpperY + 0.87f, 12.35f), "cloth_green", 0.8f);
         Small(b, "study.papers", Study, 14.3f, 12f, UpperY + 0.85f, 0.32f, 0.04f, "cloth_white");
         Small(b, "study.inkstand", Study, 12.4f, 12f, UpperY + 0.85f, 0.2f, 0.1f, "brass");
-        b.Prop("study.cabinet", Study, new Vector3(6.1f, UpperY, 9.6f), new Vector3(6.7f, UpperY + 1.4f, 10.8f), "crate_metal", 0.9f);
+        b.Prop("study.cabinet", Study, new Vector3(6.1f, UpperY, 9.6f), new Vector3(6.7f, UpperY + 1.4f, 10.8f), "filing_cabinet", 0.7f);
         Chair(b, "study.armchair", Study, 17.2f, 15.6f, FaceWest, UpperY, "cloth_green");
         b.Prop("study.sidetable", Study, new Vector3(17.6f, UpperY, 14.2f), new Vector3(18.2f, UpperY + 0.6f, 14.8f), "wood_polished", 0.7f);
         Small(b, "study.sidetable.glass", Study, 17.9f, 14.5f, UpperY + 0.6f, 0.1f, 0.24f, "glass");
@@ -195,7 +204,7 @@ public static partial class Embassy
         // The office: the flag behind his desk, the desk in use, a pair of chairs for visitors, a picture.
         Small(b, "office.flag.pole", Office, 33.3f, 6.6f, UpperY, 0.07f, 2.5f, "brass");
         b.Prop("office.flag", Office, new Vector3(33.34f, UpperY + 1.5f, 6.57f), new Vector3(34.24f, UpperY + 2.4f, 6.62f), "flag_house", 0.9f);
-        b.Prop("office.blotter", Office, new Vector3(35.6f, UpperY + 0.85f, 9f), new Vector3(36.6f, UpperY + 0.87f, 9.7f), "cloth_green", 0.8f);
+        b.Prop("office.blotter", Office, new Vector3(35.9f, UpperY + 0.85f, 9f), new Vector3(36.8f, UpperY + 0.87f, 9.7f), "cloth_green", 0.8f);
         Small(b, "office.papers", Office, 34.5f, 9.3f, UpperY + 0.85f, 0.32f, 0.05f, "cloth_white");
         Small(b, "office.inkstand", Office, 36.9f, 9.3f, UpperY + 0.85f, 0.2f, 0.1f, "brass");
         Chair(b, "office.visitor.1", Office, 34.8f, 11.2f, FaceNorth, UpperY, "cloth_green");

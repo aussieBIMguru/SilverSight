@@ -146,6 +146,70 @@ From `ai/proposals/NEXT_THREE_OPTIONS.md` and what Gavin said while it was being
 | `GameSim.cs`, `GameSim.Noise.cs` | Tool dispatch, the uniform's list, footsteps under cover |
 | `TextureCatalog.cs`, `TextureGenTests.cs` | 25 entries; the count's upper bound raised to 160 |
 
+## First hostile review (24 Dec 2026)
+
+A fresh session that did not build the level reviewed it with guards and cameras live (66 stills, a probe that walked each route thirty times). Its verdict: "not acceptable as it stands... the mission does not work as a cover mission". What was done, on branch `fix-embassy-1`:
+
+| # | Finding | What was done |
+|---|---|---|
+| 1 | Security shoots a guest dead for standing near them (challenged in 1.6 s on Covert, dead in 8) | **A cover among strangers is now its own rule** (`MissionDef.CrowdCover`, set here and on TRAIN). Nearness alone never builds a guard's doubt. Somewhere you may not be, unarmed, a guard first says so ("This part is private. Back the way you came, please."), holds his fire for `TrespassWarnSeconds` 6, and lets it drop if you go; only if you stay in front of him is he certain. Each man warns once. BARRACKS' uniform keeps the old rule: a soldier among soldiers can be known as a stranger up close. Tested at five spots on Covert for 90 s each |
+| 2 | Any alarm ends the cover for good | Under a crowd cover an alarm ends it only once someone has **seen you for what you are**. A camera's alarm sends men upstairs; a guest on the drive is still a guest. Tested |
+| 3 | The gallery camera cannot be passed; nothing says cameras or the breaker exist | The camera is at the office end looking west: a narrow eye (16 degrees) that sweeps wall to wall in 9 s and reaches 12.5 m. The stair head, the guest rooms' doors, the passage and the study's door are all outside it; the office's gallery door is inside it and has to be timed, or reached by the back landing. The briefing and Quill's note say there are cameras and that the box is in the wine cellar. Tested with the cameras live |
+| 4 | Agent is a 33-second unarmed sprint | The study is **locked**; its key is on the desk in the office (the door opens by hand from inside). The safe takes 6 s with the combination and the ledger 7 s to photograph; one press of the shutter no longer does it ("MANY PAGES: HOLD USE"). Par is 200 s, from the measured runs below. A sprint test asserts the old dash no longer finishes |
+| 5 | Covert looks impossible with the telephone | The ambassador's man sits at a wireless with his back to both office doors. Proven: see the windows below |
+| 6 | Covert routes 0 of 30 clean | The passage is no longer walked (its man now stands at the head of the grand stair, watching it); the terrace man's east post is 4.4 m short of the trellis and he turns his back on it; the garden man no longer comes to the kitchen door; the gallery is lit at the office end and dark at the study's; the gallery man looks at the office door, not back down the gallery, when he stands at its east end |
+| 7 | The jacket is unobtainable and worth nothing | It hangs two steps inside the service door off the ballroom. In it the kitchen, corridor, cellar, **back stair and back landing** are yours (the proposal's "service stair, staff only"). The kitchen is now on security's round: a guest there is told to leave, a waiter is not looked at. A guest can no longer stroll to the breaker |
+| 8 | The safe wall is too dark | A picture light over the safe and a brass surround. **Still nothing drawn inside the open safe** |
+| 9, 10 | Back stair, cellar stair and cellar black | A bulkhead lamp on each stair; cellar lamps at head height in the aisles; cellar ambient raised |
+| 11 | The kitchen reads as a bunker canteen | White tiled walls (`wall_tiles`), an iron range (`range_front`), a wooden table, a dresser, laid places; filing cabinets (`filing_cabinet`) in the office and study; plaster, not concrete, in the corridor and pantry; no ammunition-crate texture left in the house |
+| 12 | Two guests inside each other at the bar | Moved |
+| 13 | Lamps hang in mid-air | The gate's lantern hangs from an iron arch between the piers; the smoking room's stands on a table; the drive and garden lamps are on standards |
+| 14 | The trellis is a steel ladder; the balcony has no front rail | A `trellis` texture and a climber behind it; rails either side of the gap |
+| 15 | The grand stair's dado climbs in saw-teeth | Plain plaster on the stair's walls |
+| 16 | Guests cower where they stand; reserves appear in view on top of the exit | Frightened people **run for a refuge** (`MissionDef.FleeTo`: the drive's corners, the far garden, the ends of the dining and smoking rooms) and go down there; 30 of 31 standing in the ballroom leave it. Seated people still cower in their chairs. Reserves wait in a lodge by the gate and a shed off the lane, each behind a shut door, neither of them the way out |
+| 17 | The band is not a band | A dais; a grand piano with keys and a raised lid; a bass and a cello; music stands |
+| 18 | Four walkers among seventy | Eleven now: two waiters circling the ballroom, a couple to the terrace and back, a man between the smoking room and the bar, a pacing chauffeur, a maid; six more standing in the garden and on the drive |
+| 19 | Sparse rooms | Study (fireplace, globe, map table, rug, pictures), office (rug, sofa, low table, curtains, his man's wireless), passage (runner, chairs, pictures), guest rooms (curtains, rugs, bedside lamps, chairs), pantry (china, plates), corridor (notices, bells, mop), cloakroom (coats on rails, a ticket board), gate (leaves, sentry box), drive (lamp standards), garden (water in the fountain, path lanterns), lane (wheels and a windscreen on the van, a bicycle), ballroom (pilasters), east face (windows), a roof |
+| 20 | The combination says only "COMBINATION"; the pistol is in plain view; "DEAD DROP" | "COMBINATION 22-9-35: THE STUDY SAFE"; the pistol is in the corner behind the last two racks with cases under the coats (no line of sight from the door or the counter: tested); "TAKEN: HALDEN S" |
+| 21 | Sitting is never useful | True now that nearness is harmless. Hask's note no longer promises it. Seats remain, for the look of it |
+| 22 | Leaving after an alarm is the reserves' spawn | Fixed with 16 |
+| 23 | No locked doors | The study's |
+| 24 | The back stair leaves from the pantry, not the kitchen | **Kept in the pantry,** and made the waiter's way up, which is what the proposal's stair was for. Moving it to the kitchen meant rebuilding the east end of the ground floor |
+| 25 | Text | "Close the safe" gone; the jacket says "WAITER'S JACKET: THE STAFF'S ROOMS ARE YOURS"; "THEY KNOW YOUR FACE NOW" only when someone does; Quill's and Hask's notes true to the level. "TAKEN: LEDGER PHOTOGRAPHS" after "PHOTOGRAPHED" is left |
+| 26 | Standing rules | The house flag is redesigned (teal, a cream band at the hoist, a gold eight-pointed star): the gold ring on red could be misread across a room. The site photo was retaken with no figure in evening dress in the foreground |
+| 27 | Tests that sent the guards away | `EmbassyLiveTests` (13) and `EmbassyCovertTests` (2) run with everyone and everything live |
+| 28 | Nits | The tub is out of the archway; panelled and baize doors, no portholes; plates are plates. **No rope on the stair posts:** a rope would close the stair |
+
+**Covert, proven** (`EmbassyCovertTests`: a scripted player, nothing frozen, moved or sent away; ledger, telephone, nobody hurt, never challenged, out by the gate):
+
+| Way up | Time | The windows it uses |
+|---|---|---|
+| Back stair, as a waiter | 140 s | The jacket: when the service man is in the kitchen (about 8 s in every round). The office: any time, behind his man's back, crouched. The gallery: leave the passage when the gallery man has passed it going east (he needs 7 s to his post and stands 4 s looking at the office door: about 11 s, and the study's end is dark). Out of the study: when he has passed the stair head going east again |
+| Trellis | 147 s | After the breaker, out by the kitchen's garden door. Up when the terrace man is walking west and the garden man is more than 16 m off (waited 0 to 40 s). Out of the guest room behind the gallery man, as above; round by the passage and the back landing to the office |
+
+Both runs cut the cameras first. Without that the office's own camera has to be timed, which no test does. The grand stair is the watched way and no clean run of it is claimed.
+
+**Engine files touched, and what changed for each level's cover:**
+- `MissionDef.cs`: `CrowdCover`, `FleeTo`, `UniformTaken`.
+- `Guards.Disguise.cs`, `Guards.Alert.cs`, `Guards.Sense.cs`, `Guards.HoldUp.cs`, `GuardState.cs`, `GuardTuning.cs`, `GuardLines.cs`: the crowd rule, the warning, the cover surviving an unseen alarm.
+  - **EMBASSY and TRAIN** (`CrowdCover`): nearness never gives you away; trespass is warned once per man; an alarm ends the cover only after someone has spotted you.
+  - **BARRACKS** (no flag): exactly as before. Within 2.5 m for 8 s is noticed; no warning; any alarm ends it.
+- `People.cs`, `People.Walk.cs`, new `People.Flee.cs`: fleeing.
+- `GearView.cs` (Game): a uniform that is not a soldier's is drawn as a white jacket hung at shoulder height. The folded coat and fur cap on the corridor floor read as a head lying there.
+- `Devices.cs`, `Devices.Plant.cs`, `Devices.Inventory.cs`: `UseSeconds` honoured by a safe opened with its combination and by a photograph; pick-up messages.
+- `Voices.cs`: the three warning lines are voiced.
+- `TrainTests.cs`: one assertion changed (a passenger stood beside a soldier is no longer spotted; one with a pistol out is).
+
+**Stills after the fixes (51, each looked at):** gate, drive from three places, front, hall twice, cloakroom twice, smoking room twice, dining room, pantry, ballroom four times, corridor twice, kitchen twice, lobby, cellar twice, lane, shed, back stair, back landing, grand stair from above and below, gallery from both ends, study three times, office twice, passage, both guest rooms, balcony, trellis, terrace, garden twice, south and east faces, the roof from above, lodge.
+
+- Reads well: the front by night with its lit windows and porch, the hall, the dining table with its places laid, the ballroom (full, band on its dais), the tiled kitchen, the cellar racks, the terrace and garden, the study and office.
+- Fixed from the stills: the jacket on the corridor floor (now hung, white, re-shot); the site photograph (retaken from the drive at an angle: the house fills it, the only figures are small and in the middle distance, no lamp in the air).
+- Still weak, left: upstairs rooms are dim away from their lamps (kept: the dark is what the Covert route uses, but the guest rooms and passage could take one more lamp each); the gallery's west end is near black by design; the roof from above is one plain dark slab; the east face is a plain wall with few windows; the lodge and shed are bare boxes with a bench; four of the stills were badly aimed (inside the stair-head man, nose against the coats, a cabinet top, the shed's door) and show little.
+- The flag was only checked as a texture and as a small banner over the porch.
+
+**Not seen after this pass:** anything moving: a warning given, guests running, a wave leaving the lodge, the camera's sweep. **Not played by anyone.**
+
+**Left undone:** nothing is drawn inside the open safe; no rope or sign on the grand stair; the back stair still starts in the pantry; guests react only to a gun or a shot, not to a waiter where a guest should be or to running; sitting does nothing (the notes no longer promise it); the office camera's timing has no test; no clean Covert run of the grand stair.
 ## Feedback
 
 ## Result

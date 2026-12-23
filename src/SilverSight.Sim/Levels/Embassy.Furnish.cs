@@ -9,8 +9,17 @@ public static partial class Embassy
 {
     private const float FaceNorth = 0f, FaceWest = 90f, FaceSouth = 180f, FaceEast = -90f;
 
+    /// <summary>The height of the band's dais in the ballroom.</summary>
+    private const float Dais = 0.2f;
+
     /// <summary>The safe's three numbers. The slip in the smoking room has them; so does a patient ear.</summary>
     private static readonly int[] SafeNumbers = [22, 9, 35];
+
+    /// <summary>Seconds to open the safe with the combination in hand, and to photograph the ledger's pages. First guesses.</summary>
+    public const float SafeSeconds = 6f;
+
+    /// <inheritdoc cref="SafeSeconds"/>
+    public const float LedgerSeconds = 7f;
 
     /// <summary>
     /// A chair: a seat and a back, and a place to sit. Anyone may take it who finds it empty.
@@ -25,6 +34,27 @@ public static partial class Embassy
         b.Prop(id, room, new Vector3(x - 0.25f, y, z - 0.25f), new Vector3(x + 0.25f, y + 0.45f, z + 0.25f), cloth, 0.6f);
         b.Prop(id + ".back", room, new Vector3(back.X - halfX, y, back.Y - halfZ), new Vector3(back.X + halfX, y + 1f, back.Y + halfZ), cloth, 0.6f);
         b.Seat(id, room, new Vector3(x, y, z), facing);
+    }
+
+    /// <summary>
+    /// A rack of coats: a rail, and under it coats one beside another in different cloths, each a
+    /// little shorter or longer than the next. One slab of grey read as a wall, not as coats.
+    /// </summary>
+    private static void CoatRack(LevelBuilder b, string id, float x0, float z0, float x1, float z1)
+    {
+        string[] cloths = ["cloth_black", "cloth_grey", "greatcoat", "cloth_black", "cloth_olive", "cloth_grey"];
+        bool alongX = x1 - x0 > z1 - z0;
+        float length = alongX ? x1 - x0 : z1 - z0;
+        int coats = Math.Max(2, (int)MathF.Round(length / 0.55f));
+        float each = length / coats;
+        b.Prop(id, Cloakroom, new Vector3(x0, 1.74f, z0), new Vector3(x1, 1.8f, z1), "brass", 0.4f);
+        for (int i = 0; i < coats; i++)
+        {
+            float from = i * each + 0.03f, to = (i + 1) * each - 0.03f, foot = 0.35f + i % 3 * 0.12f;
+            Vector3 min = alongX ? new Vector3(x0 + from, foot, z0 + 0.06f) : new Vector3(x0 + 0.06f, foot, z0 + from);
+            Vector3 max = alongX ? new Vector3(x0 + to, 1.74f, z1 - 0.06f) : new Vector3(x1 - 0.06f, 1.74f, z0 + to);
+            b.Prop($"{id}.coat.{i + 1}", Cloakroom, min, max, cloths[(i + id.Length) % cloths.Length], 0.9f);
+        }
     }
 
     private static void Furnish(Plan plan)
@@ -47,10 +77,16 @@ public static partial class Embassy
 
         // The cloakroom: a counter, racks of coats behind it, and behind the last rack what Quill left.
         b.Prop("cloak.counter", Cloakroom, new Vector3(12.8f, 0f, 0.3f), new Vector3(13.2f, 1f, 4.2f), "wood_polished", 1.2f);
-        b.Prop("cloak.rack.w", Cloakroom, new Vector3(6.3f, 0f, 0.4f), new Vector3(6.9f, 1.8f, 4.2f), "cloth_grey", 1f);
-        b.Prop("cloak.rack.n", Cloakroom, new Vector3(8.2f, 0f, 0.3f), new Vector3(11.6f, 1.8f, 0.9f), "cloth_black", 1f);
-        b.Prop("cloak.rack.m", Cloakroom, new Vector3(8.2f, 0f, 2.6f), new Vector3(11.2f, 1.8f, 3.2f), "cloth_grey", 1f);
-        b.Weapon(Pistol, Cloakroom, new Vector3(7.5f, 0f, 5f), "halden_s");
+        CoatRack(b, "cloak.rack.w", 6.3f, 0.4f, 6.9f, 4.2f);
+        CoatRack(b, "cloak.rack.n", 8.2f, 0.3f, 11.6f, 0.9f);
+        CoatRack(b, "cloak.rack.m", 8.2f, 2.6f, 11.2f, 3.2f);
+        CoatRack(b, "cloak.rack.s", 7.3f, 4.4f, 10.3f, 5f);
+
+        // Cases stood under the last rack's coats: nothing shows beneath them from the door.
+        b.Prop("cloak.rack.s.cases", Cloakroom, new Vector3(7.3f, 0f, 4.42f), new Vector3(10.3f, 0.62f, 4.98f), "luggage", 0.8f);
+
+        // In the corner behind the last two racks, out of sight from the counter and the door.
+        b.Weapon(Pistol, Cloakroom, new Vector3(6.75f, 0f, 4.75f), "halden_s");
 
         // The smoking room: armchairs round a low table by the fire, and on the drinks cabinet, by the decanters, his combination.
         b.Prop("smoking.fireplace", Smoking, new Vector3(6.05f, 0f, 8.8f), new Vector3(6.5f, 1.5f, 10.9f), "wall_stone", 1.2f);
@@ -77,9 +113,13 @@ public static partial class Embassy
 
         // The ballroom: the band at the west end, chairs under the stair for those sitting a dance out,
         // and a buffet along the garden wall.
-        b.Prop("ballroom.piano", Ballroom, new Vector3(6.5f, 0f, 17.4f), new Vector3(8.3f, 1.1f, 19.6f), "cloth_black", 1f);
-        Chair(b, "ballroom.stool", Ballroom, 9f, 18.5f, FaceWest, cloth: "cloth_black");
-        b.Prop("ballroom.stand", Ballroom, new Vector3(8.9f, 0f, 21.1f), new Vector3(9.1f, 1.2f, 21.6f), "wood_polished", 0.6f);
+        // The band has a low dais at the west end: a grand piano with its lid up, and stands.
+        b.Prop("ballroom.dais", Ballroom, new Vector3(6.05f, 0f, 16.8f), new Vector3(9.7f, Dais, 24.2f), "parquet", 1.6f);
+        b.Prop("ballroom.piano", Ballroom, new Vector3(6.5f, Dais + 0.55f, 17.4f), new Vector3(8.1f, Dais + 1f, 19.6f), "cloth_black", 1f);
+        b.Prop("ballroom.piano.legs", Ballroom, new Vector3(6.7f, Dais, 17.6f), new Vector3(7.9f, Dais + 0.55f, 19.4f), "cloth_black", 1f);
+        b.Prop("ballroom.piano.keys", Ballroom, new Vector3(8.1f, Dais + 0.72f, 17.7f), new Vector3(8.38f, Dais + 0.78f, 19.3f), "cloth_white", 0.2f);
+        b.Prop("ballroom.piano.lid", Ballroom, new Vector3(6.5f, Dais + 1f, 17.4f), new Vector3(6.58f, Dais + 1.75f, 19.6f), "cloth_black", 1f);
+        Chair(b, "ballroom.stool", Ballroom, 9f, 18.5f, FaceWest, Dais, "cloth_black");
         for (int i = 0; i < 4; i++)
         {
             Chair(b, $"ballroom.chair.{i + 1}", Ballroom, 20.3f + i * 1.13f, 15.25f, FaceSouth);
@@ -87,24 +127,26 @@ public static partial class Embassy
 
         b.Prop("ballroom.buffet", Ballroom, new Vector3(18.6f, 0f, 25.9f), new Vector3(26.4f, 0.9f, 26.5f), "cloth_white", 1.5f);
         b.Prop("ballroom.tub.w", Ballroom, new Vector3(6.2f, 0f, 25.7f), new Vector3(7f, 1.6f, 26.5f), "hedge", 1f);
-        b.Prop("ballroom.tub.e", Ballroom, new Vector3(27f, 0f, 14.9f), new Vector3(27.8f, 1.6f, 15.7f), "hedge", 1f);
+        b.Prop("ballroom.tub.e", Ballroom, new Vector3(27.1f, 0f, 24.7f), new Vector3(27.8f, 1.6f, 25.4f), "hedge", 1f);
     }
 
     /// <summary>The staff's rooms: pantry, kitchen, service corridor, cellar, lane.</summary>
     private static void FurnishStaff(LevelBuilder b)
     {
-        b.Prop("pantry.shelves", Pantry, new Vector3(28.4f, 0f, 3.05f), new Vector3(30.6f, 1.9f, 3.5f), "crate_wood", 1f);
+        b.Prop("pantry.shelves", Pantry, new Vector3(28.4f, 0f, 3.05f), new Vector3(30.6f, 1.9f, 3.5f), "wood_polished", 1f);
 
         // The service corridor: a linen cupboard by the garden end, and a jacket hung beside it.
         b.Prop("corridor.linen", ServiceCorridor, new Vector3(28.4f, 0f, 25.3f), new Vector3(29.2f, 1.9f, 26.6f), "wood_polished", 1f);
-        b.Prop("corridor.trolley", ServiceCorridor, new Vector3(28.4f, 0f, 15.2f), new Vector3(29f, 0.9f, 16.4f), "crate_metal", 0.8f);
-        b.Item(Jacket, ServiceCorridor, new Vector3(30f, 0f, 25.6f), ItemKind.Uniform);
+        b.Prop("corridor.trolley", ServiceCorridor, new Vector3(28.4f, 0f, 15.2f), new Vector3(29f, 0.9f, 16.4f), "metal_panel", 0.8f);
+        // Just inside the service door off the ballroom: two steps where a guest should not be.
+        b.Item(Jacket, ServiceCorridor, new Vector3(28.75f, 0f, 19.6f), ItemKind.Uniform);
+        b.Scenery("corridor.hooks", ServiceCorridor, new Vector3(28.31f, 1.55f, 18.6f), new Vector3(28.37f, 1.7f, 20.2f), "wood_polished", 0.8f);
 
         // The kitchen: ranges down the east wall, a table in the middle, sinks, shelves, and the staff's alarm.
-        b.Prop("kitchen.range", Kitchen, new Vector3(39.2f, 0f, 14.4f), new Vector3(39.9f, 0.95f, 20.6f), "console", 1.2f);
-        b.Prop("kitchen.table", Kitchen, new Vector3(34.2f, 0f, 17.6f), new Vector3(36.8f, 0.9f, 22.4f), "crate_metal", 1.4f);
+        b.Prop("kitchen.range", Kitchen, new Vector3(39.2f, 0f, 14.4f), new Vector3(39.9f, 0.95f, 20.6f), "range_front", 0.95f);
+        b.Prop("kitchen.table", Kitchen, new Vector3(34.2f, 0f, 17.6f), new Vector3(36.8f, 0.9f, 22.4f), "wood_polished", 1.4f);
         b.Prop("kitchen.sink", Kitchen, new Vector3(31.1f, 0f, 14.6f), new Vector3(31.8f, 0.9f, 19.2f), "metal_panel", 1f);
-        b.Prop("kitchen.shelves", Kitchen, new Vector3(31.1f, 0f, 23.4f), new Vector3(31.7f, 1.9f, 26.4f), "crate_wood", 1f);
+        b.Prop("kitchen.shelves", Kitchen, new Vector3(31.1f, 0f, 23.4f), new Vector3(31.7f, 1.9f, 26.4f), "wood_polished", 1f);
         b.Button("alarm.kitchen", Kitchen, new Vector3(31.03f, 1.3f, 22.4f), ButtonAction.Alarm, "button_hurt");
 
         // The wine cellar: three long racks, and on the west wall the box the cameras upstairs run from.
@@ -117,7 +159,7 @@ public static partial class Embassy
         b.Device(new DeviceDef { Id = "cellar.breaker", Room = WineCellar, Position = new Vector3(31.03f, CellarY + 1.4f, 19.3f), Kind = DeviceKind.BreakerBox, Links = Cameras });
 
         // The lane: bins by the staff door, and a van left half across it.
-        b.Prop("lane.bins", Lane, new Vector3(43.2f, CellarY, 17.4f), new Vector3(44f, CellarY + 1.1f, 19f), "crate_metal", 0.8f);
+        b.Prop("lane.bins", Lane, new Vector3(43.2f, CellarY, 17.4f), new Vector3(44f, CellarY + 1.1f, 19f), "hull_plate", 0.8f);
         b.Prop("lane.van", Lane, new Vector3(45.2f, CellarY, 21.5f), new Vector3(47.2f, CellarY + 1.9f, 26.5f), "hull_plate", 2f);
         b.Prop("lane.van.cab", Lane, new Vector3(45.3f, CellarY, 26.5f), new Vector3(47.1f, CellarY + 1.5f, 27.9f), "metal_panel", 1.5f);
     }
@@ -133,10 +175,12 @@ public static partial class Embassy
         b.Device(new DeviceDef
         {
             Id = Safe, Room = Study, Position = new Vector3(6.03f, UpperY + 1.2f, 14f), Kind = DeviceKind.Safe, Combination = SafeNumbers, Key = Combination, Needed = true,
+            UseSeconds = SafeSeconds,
         });
         b.Device(new DeviceDef
         {
             Id = Ledger, Room = Study, Position = new Vector3(6.03f, UpperY + 1.15f, 14.35f), Kind = DeviceKind.PlantSpot, Plant = ItemKind.Camera, Behind = Safe, Holds = Photographs, Needed = true,
+            UseSeconds = LedgerSeconds,
         });
 
         // The office: his desk and the telephone on it, cabinets, and a chair by the door for whoever is minding him.
@@ -144,12 +188,20 @@ public static partial class Embassy
         Chair(b, "office.chair", Office, 35.6f, 8f, FaceSouth, UpperY, "cloth_green");
         b.Prop("office.telephone", Office, new Vector3(34.9f, UpperY + 0.85f, 9.2f), new Vector3(35.3f, UpperY + 1f, 9.6f), "cloth_black", 0.4f);
         b.Device(new DeviceDef { Id = Phone, Room = Office, Position = new Vector3(35.1f, UpperY + 1.02f, 9.75f), Kind = DeviceKind.PlantSpot, Plant = ItemKind.Bug, Needed = true });
-        b.Prop("office.cabinets", Office, new Vector3(39.3f, UpperY, 6.6f), new Vector3(39.9f, UpperY + 1.6f, 11f), "crate_metal", 1f);
+        b.Item(StudyKey, Office, new Vector3(35.7f, UpperY + 0.85f, 9.9f), ItemKind.Key);
+        b.Prop("office.cabinets", Office, new Vector3(39.3f, UpperY, 6.6f), new Vector3(39.9f, UpperY + 1.6f, 11f), "filing_cabinet", 0.8f);
         b.Prop("office.books", Office, new Vector3(31.1f, UpperY, 9f), new Vector3(31.6f, UpperY + 2.4f, 14f), "bookshelf", 1.2f);
-        Chair(b, "office.guard.chair", Office, 38.9f, 15.9f, FaceWest, UpperY, "cloth_green");
+
+        // His man's corner: a chair turned to the wireless on its table against the east wall.
+        Chair(b, "office.guard.chair", Office, 38.7f, 13.6f, FaceEast, UpperY, "cloth_green");
+        b.Prop("office.wireless.table", Office, new Vector3(39.35f, UpperY, 13f), new Vector3(39.9f, UpperY + 0.8f, 14.2f), "wood_polished", 0.8f);
+        b.Prop("office.wireless", Office, new Vector3(39.45f, UpperY + 0.8f, 13.3f), new Vector3(39.85f, UpperY + 1.15f, 13.9f), "console", 0.5f);
 
         // Three cameras: the length of the gallery, the study, the office. One box in the cellar feeds them.
-        b.Device(new DeviceDef { Id = Cameras[0], Room = Gallery, Position = new Vector3(6.25f, UpperY + 2.6f, 18.65f), Kind = DeviceKind.Camera, YawDegrees = FaceEast, SweepDegrees = 30f, RangeMetres = 18f });
+        // The gallery's camera is at the office end and looks west down it, sweeping wall to wall. It
+        // sees the office's door and not the head of the stair, the guest rooms' doors or the study's.
+        // Near it the gallery is wider than its eye: keep to the wall it is turned from.
+        b.Device(new DeviceDef { Id = Cameras[0], Room = Gallery, Position = new Vector3(39.75f, UpperY + 2.6f, 18.65f), Kind = DeviceKind.Camera, YawDegrees = FaceWest, SweepDegrees = 40f, RangeMetres = 12.5f, ConeDegrees = 16f, PeriodSeconds = 9f });
         b.Device(new DeviceDef { Id = Cameras[1], Room = Study, Position = new Vector3(19f, UpperY + 2.6f, 16.7f), Kind = DeviceKind.Camera, YawDegrees = 55f, SweepDegrees = 70f, RangeMetres = 13f });
         b.Device(new DeviceDef { Id = Cameras[2], Room = Office, Position = new Vector3(31.3f, UpperY + 2.6f, 6.6f), Kind = DeviceKind.Camera, YawDegrees = -135f, SweepDegrees = 70f, RangeMetres = 13f });
         b.Button("alarm.gallery", Gallery, new Vector3(39.97f, UpperY + 1.3f, 18.65f), ButtonAction.Alarm, "button_hurt");
@@ -205,6 +257,6 @@ public static partial class Embassy
             b.Scenery($"garden.tree.{id}.top", room, new Vector3(x - 0.9f, 3.8f, z - 0.9f), new Vector3(x + 0.9f, 5.2f, z + 0.9f), "hedge", 1.6f);
         }
 
-        b.Prop("kitchen.bins", "garden.side", new Vector3(37.4f, 0f, 27.2f), new Vector3(38.6f, 1.1f, 28f), "crate_metal", 0.8f);
+        b.Prop("kitchen.bins", "garden.side", new Vector3(37.4f, 0f, 27.2f), new Vector3(38.6f, 1.1f, 28f), "hull_plate", 0.8f);
     }
 }

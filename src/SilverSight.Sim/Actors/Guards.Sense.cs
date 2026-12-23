@@ -154,6 +154,7 @@ public sealed partial class Guards
             }
         }
 
+        StepWarning(guard, player, stepSeconds);
         if ((_steps + index * 7) % BodiesEverySteps == 0)
         {
             LookForBodies(index, eye);

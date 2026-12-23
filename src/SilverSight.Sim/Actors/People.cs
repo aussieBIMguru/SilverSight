@@ -62,6 +62,7 @@ public sealed class Person
     internal float ReplanIn;
     internal bool Warned;
     internal bool OffSeat;
+    internal bool Fleeing;
     internal int RoundAt;
     internal float RoundWait;
     internal float SafeSeconds;
@@ -333,6 +334,17 @@ public sealed partial class People
 
                     break;
 
+                case PersonState.Cowering when person.Fleeing:
+                    // Running for somewhere safer. Once there, down on the floor like anyone else.
+                    Walk(person, body, FleeSpeed, stepSeconds, events);
+                    if (person.Path.Done)
+                    {
+                        person.Fleeing = false;
+                        _figures.Play(person.Figure, Cower, 0.2f);
+                    }
+
+                    break;
+
                 case PersonState.Cowering:
                     person.FrightLeft -= stepSeconds;
                     bool calmed = person == inReach && useHeld && !_doneUntilReleased;
@@ -551,7 +563,12 @@ public sealed partial class People
             person.State = PersonState.Cowering;
             person.Path.Clear();
             person.Speed = 0f;
-            _figures.Play(person.Figure, person.Def.Clip == "sit" && !person.OffSeat ? Poses.Find("sit_cower") : Cower, 0.2f);
+            bool sat = person.Def.Clip == "sit" && !person.OffSeat;
+            person.Fleeing = !sat && person.Before == PersonState.Calm && PlanFlight(person);
+            if (!person.Fleeing)
+            {
+                _figures.Play(person.Figure, sat ? Poses.Find("sit_cower") : Cower, 0.2f);
+            }
         }
 
         person.FrightLeft = FrightSeconds;

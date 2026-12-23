@@ -88,6 +88,7 @@ public sealed partial class Guards
 
         // He takes his chance. From here on he knows exactly who you are.
         guard.HasSpotted = true;
+        _faceKnown = true;
         guard.Interest = player.Feet;
         guard.InterestRoom = player.Room;
 

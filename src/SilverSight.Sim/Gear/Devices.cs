@@ -416,7 +416,7 @@ public sealed partial class Devices
 
             case DeviceKind.Safe:
                 return status.Opened ? ("EMPTY", 0f, UseAnswer.Nothing)
-                    : def.Key is not null && _keys.Contains(def.Key) ? ("OPEN SAFE", KeySeconds, UseAnswer.Possible)
+                    : def.Key is not null && _keys.Contains(def.Key) ? ("OPEN SAFE", def.UseSeconds > 0f ? def.UseSeconds : KeySeconds, UseAnswer.Possible)
                     : ("CRACK SAFE", SitSeconds, UseAnswer.Possible);
 
             case DeviceKind.PlantSpot:

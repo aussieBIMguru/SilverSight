@@ -111,6 +111,11 @@ public sealed class EmbassyTests(ITestOutputHelper output)
         Assert.Contains(Embassy.Office, mission.UniformRestricted!);
         Assert.DoesNotContain(Embassy.Kitchen, mission.UniformRestricted!);
 
+        // The back stair and its landing are the staff's: no guest's business, and a waiter's way up.
+        Assert.Contains(Embassy.BackLanding, mission.Restricted);
+        Assert.DoesNotContain(Embassy.BackLanding, mission.UniformRestricted!);
+        Assert.True(mission.CrowdCover);
+
         GameSim sim = Quiet(level);
         Assert.Equal(Embassy.Forecourt, level.Rooms[sim.Player.Room].Def.Id);
         Assert.Equal(["camera"], sim.Weapons.Slots.Select(slot => slot.Definition.Id));
@@ -261,7 +266,10 @@ public sealed class EmbassyTests(ITestOutputHelper output)
             sim.Devices.Give(ItemKind.Code, key: Embassy.Combination);
             Hold(sim, CommandButtons.None, 0.1f);
             Assert.Equal("OPEN SAFE", sim.Devices.Prompt.Text);
-            Hold(sim, CommandButtons.Use, 3f, () => sim.Devices.Status[safe].Opened);
+            // It takes real seconds, with the slip in hand: this was a two-second job in a thirty-second mission.
+            Hold(sim, CommandButtons.Use, Embassy.SafeSeconds - 0.5f);
+            Assert.False(sim.Devices.Status[safe].Opened);
+            Hold(sim, CommandButtons.Use, 2f, () => sim.Devices.Status[safe].Opened);
             Assert.True(sim.Devices.Status[safe].Opened);
             Hold(sim, CommandButtons.None, 0.2f);
             Assert.Equal("PHOTOGRAPH", sim.Devices.Prompt.Text);
@@ -269,27 +277,25 @@ public sealed class EmbassyTests(ITestOutputHelper output)
 
             if (shutter)
             {
-                // The camera in the hand, and its trigger.
+                // The camera in the hand: one press of the shutter is not the whole ledger.
                 sim.Step(PlayerCommand.Idle with { SelectWeapon = 1 }, Step);
                 Hold(sim, CommandButtons.None, 1.5f);
                 Assert.Equal("camera", sim.Weapons.Current?.Definition.Id);
-                Assert.Contains(sim.Weapons.Phase, (WeaponPhase[])[WeaponPhase.Ready, WeaponPhase.Firing]);
-                int film = sim.Weapons.Current!.Magazine;
                 Hold(sim, CommandButtons.Fire, 0.05f);
                 Hold(sim, CommandButtons.None, 0.2f);
-                Assert.Equal(film - 1, sim.Weapons.Current.Magazine);
-            }
-            else
-            {
-                Hold(sim, CommandButtons.Use, 4f, () => sim.Devices.Status[ledger].Planted);
+                Assert.Contains("MANY PAGES: HOLD USE TO PHOTOGRAPH THEM", sim.Messages);
+                Assert.False(sim.Devices.Status[ledger].Planted);
             }
 
+            Hold(sim, CommandButtons.Use, Embassy.LedgerSeconds - 0.5f);
+            Assert.False(sim.Devices.Status[ledger].Planted);
+            Hold(sim, CommandButtons.Use, 2f, () => sim.Devices.Status[ledger].Planted);
             Hold(sim, CommandButtons.None, 0.1f);
             Assert.True(sim.Devices.Status[ledger].Planted);
             Assert.Contains(Embassy.Photographs, sim.Devices.Quest);
             Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("ledger"));
 
-            // A second press finds nothing more to photograph.
+            // After that the shutter finds nothing more to photograph.
             if (shutter)
             {
                 Hold(sim, CommandButtons.None, 1f);
@@ -356,14 +362,29 @@ public sealed class EmbassyTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>With the key in the pocket: to the plate beside the study door, and Use.</summary>
+    private static void UnlockTheStudy(GameSim sim, Level level, WalkerBot bot)
+    {
+        int door = SilverSight.Sim.Gear.Devices.DoorNear(level, new Vector2(12f, 17.15f));
+        Assert.True(door >= 0 && sim.State.DoorLocked[door], "The study door should be locked.");
+        Assert.True(bot.WalkTo(12.9f, 18.3f, seconds: 20f), $"Stopped short of the study's lock at {sim.Player.Position}.");
+        sim.Step(PlayerCommand.Idle with { LookYaw = MathF.IEEERemainder(0f - sim.Player.Yaw, MathF.Tau) }, Step);
+        Hold(sim, CommandButtons.None, 0.2f);
+        // A key in the pocket also opens the door when it is tried (VIENNA's rule), so the plate may
+        // already say so if the walk here brushed the door.
+        Assert.Contains(sim.Devices.Prompt.Text, (string[])["USE KEY", "UNLOCKED"]);
+        Hold(sim, CommandButtons.Use, 3f, () => !sim.State.DoorLocked[door]);
+        Assert.False(sim.State.DoorLocked[door]);
+    }
+
     private static void OpenSafeAndPhotograph(GameSim sim, Level level)
     {
         int safe = DeviceIndex(level, Embassy.Safe), ledger = DeviceIndex(level, Embassy.Ledger);
         sim.Step(PlayerCommand.Idle with { LookYaw = MathF.IEEERemainder(MathF.PI / 2f - sim.Player.Yaw, MathF.Tau) }, Step);
         Hold(sim, CommandButtons.None, 0.2f);
-        Hold(sim, CommandButtons.Use, 3f, () => sim.Devices.Status[safe].Opened);
+        Hold(sim, CommandButtons.Use, Embassy.SafeSeconds + 2f, () => sim.Devices.Status[safe].Opened);
         Hold(sim, CommandButtons.None, 0.2f);
-        Hold(sim, CommandButtons.Use, 4f, () => sim.Devices.Status[ledger].Planted);
+        Hold(sim, CommandButtons.Use, Embassy.LedgerSeconds + 2f, () => sim.Devices.Status[ledger].Planted);
         Hold(sim, CommandButtons.None, 0.2f);
         Assert.True(sim.Devices.Status[ledger].Planted, $"The ledger was not photographed from {sim.Player.Position}: '{sim.Devices.Prompt.Text}'.");
     }
@@ -371,15 +392,20 @@ public sealed class EmbassyTests(ITestOutputHelper output)
     [Fact]
     public void TheWholeEvening_InByTheFrontDoor_UpTheGrandStair_AndOutByTheGate()
     {
+        // The place itself, with nobody about and no camera watching.
         Level level = Build(out _);
         GameSim sim = Quiet(level);
         SendGuardsAway(sim);
+        sim.Devices.Give(ItemKind.Key, key: Embassy.StudyKey);
         WalkerBot bot = new(sim);
 
         // The drive, the hall, the smoking room for his combination; then the stair, the gallery, the study.
         Walk(sim, bot, (22f, -3f), (22f, 1.6f), (17.4f, 7.5f), (14.6f, 7.5f), (11.8f, 8.4f), (11.8f, 12.5f), (13.7f, 12.75f));
         Assert.Contains(Embassy.Combination, sim.Devices.Keys);
-        Walk(sim, bot, (11.8f, 12.5f), (11.8f, 8.4f), (14.6f, 7.5f), (17.4f, 7.5f), (21f, 8f), (21f, 14.8f), (22f, 16f), (22f, 18.65f), (12f, 18.65f), (12f, 16.2f), (9f, 14.15f), (7.3f, 14.15f));
+        Assert.Contains(sim.Messages, message => message.Contains("22-9-35", StringComparison.Ordinal) && message.Contains("STUDY SAFE", StringComparison.Ordinal));
+        Walk(sim, bot, (11.8f, 12.5f), (11.8f, 8.4f), (14.6f, 7.5f), (17.4f, 7.5f), (21f, 8f), (21f, 14.8f), (22f, 16f), (22f, 18.65f), (13.4f, 18.5f));
+        UnlockTheStudy(sim, level, bot);
+        Walk(sim, bot, (12f, 18.4f), (12f, 16.2f), (9f, 14.15f), (7.3f, 14.15f));
         Assert.Equal(Embassy.Study, bot.Room);
         OpenSafeAndPhotograph(sim, level);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("ledger"));
@@ -388,6 +414,8 @@ public sealed class EmbassyTests(ITestOutputHelper output)
         Walk(sim, bot, (12f, 16.2f), (12f, 18.65f), (22f, 18.65f), (22f, 16f), (21f, 14f), (21f, 8f), (22f, 1.6f), (22f, -3f), (22f, -12f), (22f, -15.5f));
         Assert.Equal(Embassy.Gate, bot.Room);
         Assert.Equal(MissionOutcome.Complete, sim.Mission.Outcome);
+
+
     }
 
     [Fact]
@@ -397,12 +425,15 @@ public sealed class EmbassyTests(ITestOutputHelper output)
         GameSim sim = Quiet(level);
         SendGuardsAway(sim);
         sim.Devices.Give(ItemKind.Code, key: Embassy.Combination);
+        sim.Devices.Give(ItemKind.Key, key: Embassy.StudyKey);
         WalkerBot bot = new(sim);
 
         // Through the hall and the ballroom's crowd, out of a garden door, along the terrace and up the trellis.
         Walk(sim, bot, (22f, -3f), (22f, 1.6f), (22.6f, 7f), (26.35f, 8.6f), (26.35f, 15.6f), (23.4f, 20.6f), (17.2f, 24.6f), (16f, 26f), (16f, 28.3f), (25f, 28.3f));
         Assert.True(bot.WalkTo(25f, 26.2f, seconds: 14f), $"Stopped on the trellis at {sim.Player.Position} in {bot.Room}.");
-        Walk(sim, bot, (23f, 26.2f), (23f, 24.4f), (22f, 21.2f), (22f, 18.65f), (12f, 18.65f), (12f, 16.2f), (9f, 14.15f), (7.3f, 14.15f));
+        Walk(sim, bot, (23f, 26.2f), (23f, 24.4f), (22f, 21.2f), (22f, 18.65f), (13.4f, 18.5f));
+        UnlockTheStudy(sim, level, bot);
+        Walk(sim, bot, (12f, 18.4f), (12f, 16.2f), (9f, 14.15f), (7.3f, 14.15f));
         OpenSafeAndPhotograph(sim, level);
 
         // Along the gallery to the passage, down the back stair to the pantry, through the dining room
@@ -431,7 +462,7 @@ public sealed class EmbassyTests(ITestOutputHelper output)
             }
         }
 
-        Assert.Equal(9, walkers.Length);
+        Assert.Equal(8, walkers.Length);
         for (int w = 0; w < walkers.Length; w++)
         {
             output.WriteLine($"{walkers[w].Id}: {furthest[w]:0.0} m");
@@ -449,7 +480,7 @@ public sealed class EmbassyTests(ITestOutputHelper output)
         Level level = Build(out _);
         GameSim sim = Quiet(level);
         int[] strollers = [.. Enumerable.Range(0, level.Figures.Count).Where(i => level.Figures[i].Def.Round.Length > 1)];
-        Assert.Equal(4, strollers.Length);
+        Assert.Equal(11, strollers.Length);
         Vector3[] began = [.. strollers.Select(figure => sim.Figures.States[figure].Position)];
         float[] furthest = new float[strollers.Length];
         for (int i = 0; i < 60 * 80; i++)
@@ -467,13 +498,19 @@ public sealed class EmbassyTests(ITestOutputHelper output)
             Assert.True(furthest[s] > 4f, $"'{level.Figures[strollers[s]].Def.Id}' got no further than {furthest[s]:0.0} m.");
         }
 
-        // A shot stops them where they are, like anyone else.
+        // A shot ends the round: they run for one of the refuges and go down there, not where they stood.
         sim.People.OnGunshot(sim.Figures.States[strollers[0]].Position);
         sim.Step(PlayerCommand.Idle, Step);
-        Vector3 stopped = sim.Figures.States[strollers[0]].Position;
-        Hold(sim, CommandButtons.None, 1.5f);
+        Vector3 startled = sim.Figures.States[strollers[0]].Position;
+        Assert.True(sim.People.PersonOf(strollers[0])!.Fleeing);
+        Hold(sim, CommandButtons.None, 45f, () => !sim.People.PersonOf(strollers[0])!.Fleeing);
         Assert.Equal(PersonState.Cowering, sim.People.PersonOf(strollers[0])!.State);
-        Assert.True(Vector3.Distance(stopped, sim.Figures.States[strollers[0]].Position) < 0.1f);
+        Vector3 ended = sim.Figures.States[strollers[0]].Position;
+        Assert.True(Vector3.Distance(startled, ended) > 4f, $"He went {Vector3.Distance(startled, ended):0.0} m from the fright.");
+        Assert.True(level.Def.Mission!.FleeTo.Any(id => Vector3.Distance(level.FindPad(id)!.Position, ended) < 3.5f), $"He ended at {ended} in {level.Rooms[sim.Figures.States[strollers[0]].Room].Def.Id}, fleeing {sim.People.PersonOf(strollers[0])!.Fleeing}.");
+        Vector3 rests = ended;
+        Hold(sim, CommandButtons.None, 2f);
+        Assert.True(Vector3.Distance(rests, sim.Figures.States[strollers[0]].Position) < 0.1f);
     }
 
     [Fact]

@@ -102,7 +102,7 @@ public static class Voices
         List<VoiceLine> lines = [];
         (string[] Lines, bool Shout)[] said =
         [
-            (GuardLines.Curious, false), (GuardLines.Suspicious, false), (GuardLines.Spotted, true), (GuardLines.Lost, false),
+            (GuardLines.Curious, false), (GuardLines.Suspicious, false), (GuardLines.Trespass, false), (GuardLines.Spotted, true), (GuardLines.Lost, false),
             (GuardLines.NothingHere, false), (GuardLines.Nothing, false), (GuardLines.Body, true), (GuardLines.HandsUp, false),
             (GuardLines.WatchIt, true), (GuardLines.Gunfire, true), (GuardLines.GrenadeSeen, true), (GuardLines.GrenadeOut, true),
             (People.HostageThreat, true),

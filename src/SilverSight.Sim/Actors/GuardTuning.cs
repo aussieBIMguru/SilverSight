@@ -103,6 +103,12 @@ public sealed record GuardTuning
     public float DisguiseCalmScale { get; init; } = 2f;
 
     /// <summary>
+    /// Seconds a guard gives someone he takes for a guest or a passenger to leave a place they may not
+    /// be, after telling them so, before he treats them as an intruder. A first guess.
+    /// </summary>
+    public float TrespassWarnSeconds { get; init; } = 6f;
+
+    /// <summary>
     /// Light on your chest at or below this counts as full dark, and at or above the next as fully lit.
     /// Were 0.1 and 0.4: a room's own glow with every lamp shot out is up to 0.2, which made such a room
     /// only two thirds dark. Now a room with its lamps out is dark.
