@@ -168,6 +168,16 @@ public sealed class ViennaTests(ITestOutputHelper output)
             Assert.True(planner.Plan(quay, from, at, room, path), $"No way from the quay to ({x}, {z}).");
         }
 
+        // The way over the tiles: two roofs, each with a fire ladder up and another down, joined to the street at both.
+        Assert.Equal(4, level.Def.Ladders.Count);
+        Assert.All(level.Def.Ladders, ladder => Assert.Equal(Vienna.RoofWalkY, ladder.TopY));
+        foreach (string roof in Vienna.Roofs)
+        {
+            int room = level.RoomIndex(roof);
+            Assert.True(room >= 0);
+            Assert.Equal(2, level.Rooms[room].Portals.Count);
+        }
+
         // The courtyards are shut to anyone without the key, and a way through for anyone with it.
         Assert.Equal(3, Vienna.Courtyards.Count);
         GameSim sim = Bays.NewSimAt(level, Vienna.Bay, Difficulty.Agent, new Vector3(44f, 0f, 34f), 0f);

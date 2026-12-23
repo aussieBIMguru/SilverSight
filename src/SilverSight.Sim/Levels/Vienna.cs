@@ -75,12 +75,17 @@ public static partial class Vienna
         ("block.safe.south", 127.7f, 100.3f, 142.3f, 114f),
     ];
 
-    /// <summary>A block, or the church, set at an angle: its middle, its size, and how far it is turned.</summary>
+    /// <summary>
+    /// A block, or the church, set at an angle: its middle, its size, and how far it is turned. The
+    /// ground takes turns of 10 to 80 degrees and no others (<see cref="Yard.Angled"/> clamps, which is
+    /// how the first build came to have walls at one angle and upper floors at another): a lean the
+    /// other way is a turn of nearly ninety with the width and depth changed over.
+    /// </summary>
     private static readonly (string Id, float X, float Z, float Width, float Depth, float Yaw, float Top)[] Turned =
     [
-        ("block.east", 124f, 35f, 44f, 22f, 6f, RoofTop),
-        ("block.square.east", 126f, 68f, 36f, 22f, -8f, RoofTop),
-        ("block.south", 92f, 101f, 46f, 22f, 4f, RoofTop),
+        ("block.east", 124f, 35f, 44f, 22f, 12f, RoofTop),
+        ("block.square.east", 125f, 69f, 22f, 36f, 78f, RoofTop),
+        ("block.south", 92f, 101f, 46f, 20f, 10f, RoofTop),
         ("church", 76f, 68f, 14f, 20f, 18f, 14f),
     ];
 
@@ -123,6 +128,7 @@ public static partial class Vienna
         BuildCourtyards(b, yard, trouble);
         BuildSafeHouse(b, yard, trouble);
         BuildSkyline(b, yard);
+        BuildRoofs(b, yard, trouble);
         BuildStreets(b, yard, trouble);
         BuildDressing(b, yard, trouble);
         BuildPeople(b, yard, trouble);
@@ -199,6 +205,73 @@ public static partial class Vienna
         b.Prop("safehouse.table", SafeHouse, new Vector3(137f, 0f, 95f), new Vector3(139.4f, 0.8f, 96.4f), "door_wood", 1.2f);
         b.Prop("safehouse.stove", SafeHouse, new Vector3(128.3f, 0f, 98f), new Vector3(129.3f, 1.3f, 99.6f), "hull_rust", 1f);
         b.Prop("safehouse.dresser", SafeHouse, new Vector3(140.8f, 0f, 90f), new Vector3(141.7f, 1.9f, 93f), "door_wood", 1f);
+    }
+
+    /// <summary>The roofs you can get onto: the two turned blocks on the east side, north then south.</summary>
+    public static IReadOnlyList<string> Roofs { get; } = ["roof.east", "roof.square.east"];
+
+    /// <summary>The height of a roof you can walk on: the top of the slab drawn over the block.</summary>
+    public const float RoofWalkY = RoofTop + 0.3f;
+
+    /// <summary>
+    /// The way over the tiles (layout A's third route). Each of the two turned blocks on the east side
+    /// has a fire ladder up one face and down another: up from the alley and down into the lane, then
+    /// up from the lane and down into the street number 14 is in. Nobody in a uniform climbs. Chimney
+    /// stacks to keep behind; the lamps are all below you.
+    /// </summary>
+    private static void BuildRoofs(LevelBuilder b, Yard yard, List<string> trouble)
+    {
+        // (roof, the block it is on, [ladder: along the face, which face (0 north, 1 east, 2 south, 3 west)]).
+        (string Roof, int Block, (float Along, int Face)[] Ladders)[] roofs =
+        [
+            (Roofs[0], 0, [(4.5f, 3), (14.5f, 2)]),
+
+            // This block is turned nearly a quarter: its own east face looks north and its west face south.
+            (Roofs[1], 1, [(8f, 1), (4f, 3)]),
+        ];
+        foreach ((string roof, int block, (float Along, int Face)[] ladders) in roofs)
+        {
+            (_, float cx, float cz, float width, float depth, float yaw, _) = Turned[block];
+            (float sin, float cos) = MathF.SinCos(yaw * MathF.PI / 180f);
+            Vector2 Point(float x, float z) => new(cx + x * cos + z * sin, cz - x * sin + z * cos);
+
+            b.Turned(roof, new Vector2(cx, cz), width, depth, yaw, RoofWalkY, RoofWalkY + 0.3f, new RoomLook("hull_plate", "hull_plate", "hull_plate"), room => room with
+            {
+                OpenSky = true, Ambient = Dusk, Fog = new FogDef(Haze, 20f, 110f), LightCell = 2f,
+            });
+
+            for (int i = 0; i < ladders.Length; i++)
+            {
+                (float along, int face) = ladders[i];
+                float halfW = width / 2f, halfD = depth / 2f, out1 = 0.6f;
+                (Vector2 a, Vector2 c, Vector2 foot) = face switch
+                {
+                    0 => (Point(along - 0.4f, -halfD), Point(along + 0.4f, -halfD), Point(along, -halfD - out1)),
+                    1 => (Point(halfW, along - 0.4f), Point(halfW, along + 0.4f), Point(halfW + out1, along)),
+                    2 => (Point(along - 0.4f, halfD), Point(along + 0.4f, halfD), Point(along, halfD + out1)),
+                    _ => (Point(-halfW, along - 0.4f), Point(-halfW, along + 0.4f), Point(-halfW - out1, along)),
+                };
+                string ground = yard.At(foot.X, foot.Y);
+                if (ground.Length == 0)
+                {
+                    trouble.Add($"The fire ladder {i + 1} of '{roof}' at ({foot.X:0.0}, {foot.Y:0.0}) has no street at its foot.");
+                    continue;
+                }
+
+                b.Link(ground, roof);
+                b.Ladder($"{roof}.ladder.{i + 1}", ground, a, c, 0f, RoofWalkY, "ladder");
+            }
+
+            // Chimney stacks, three to a roof, and a skylight's box.
+            foreach ((float x, float z) in new[] { (-width / 4f, -3f), (2f, 3.5f), (width / 4f, -4f) })
+            {
+                Vector2 at = Point(x, z);
+                b.Prop($"{roof}.chimney.{x:0}", roof, new Vector3(at.X - 0.7f, RoofWalkY, at.Y - 0.5f), new Vector3(at.X + 0.7f, RoofWalkY + 1.7f, at.Y + 0.5f), "concrete_wall", 1.2f, yaw);
+            }
+
+            Vector2 light = Point(-width / 8f, 5f);
+            b.Prop($"{roof}.skylight", roof, new Vector3(light.X - 1f, RoofWalkY, light.Y - 0.7f), new Vector3(light.X + 1f, RoofWalkY + 0.5f, light.Y + 0.7f), "window_lit", 1.4f, yaw);
+        }
     }
 
     /// <summary>
@@ -284,7 +357,7 @@ public static partial class Vienna
             ("square.planter.3", 90f, 74f, 4f, 1.6f, 1.2f, "foliage", 20f), ("square.planter.4", 96f, 62f, 1.6f, 4f, 1.2f, "foliage", 0f),
             ("square.fountain", 54f, 66f, 3f, 3f, 1f, "concrete_wall", 45f), ("square.van", 36f, 76f, 2.2f, 5f, 2.1f, "hull_plate", 8f),
             ("lane2.bush", 80f, 85.6f, 4f, 1.2f, 1.2f, "foliage", 0f),
-            ("south.bins", 62f, 104f, 1f, 2.4f, 1.2f, "crate_metal", 0f), ("south.bush", 100f, 116.6f, 5f, 1.2f, 1.2f, "foliage", 0f),
+            ("south.bins", 62f, 104f, 1f, 2.4f, 1.2f, "crate_metal", 0f), ("south.bush", 100f, 117.4f, 3f, 1.2f, 1.2f, "foliage", 0f),
             ("east.van", 156f, 50f, 2.2f, 5f, 2.1f, "hull_plate", -4f), ("east.bush", 148.6f, 76f, 1.2f, 4f, 1.2f, "foliage", 0f),
             ("safe.bush", 148.4f, 96f, 1.2f, 5f, 1.2f, "foliage", 0f), ("west.cart", 2.4f, 66f, 1.2f, 2.4f, 1.1f, "crate_wood", 6f),
         ];
