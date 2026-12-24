@@ -61,8 +61,8 @@ public static partial class Jungle
         // Outside the gate (R29: the track west of here is shut off, and its men are on the one road
         // now). Two by the lorry who talk; a sentry at the north-west corner who watches along the north
         // wall; two who talk half-way along it and one who walks it; one who walks the east side.
-        Man("track.check.a", 101f, 27.2f, 90f, Soldier(Post("post.check.a", 101f, 27.2f, 90f)) with { ChatsWith = "track.check.b" });
-        Man("track.check.b", 102.4f, 34.8f, 90f, Soldier(Post("post.check.b", 102.4f, 34.8f, 90f), Post("post.check.walk", 109f, 35.2f, -90f)) with { ChatsWith = "track.check.a" });
+        Man("track.check.a", 103.4f, 27.2f, 90f, Soldier(Post("post.check.a", 103.4f, 27.2f, 90f)) with { ChatsWith = "track.check.b" });
+        Man("track.check.b", 104.4f, 34.8f, 90f, Soldier(Post("post.check.b", 104.4f, 34.8f, 90f), Post("post.check.walk", 109f, 35.2f, -90f)) with { ChatsWith = "track.check.a" });
         Man("north.patrol", 152f, 5.4f, -90f, Soldier(Post("post.north.east", 156f, 5.4f, 90f), Post("post.north.west", 142f, 5.4f, -90f)));
         // The hill: the mast guard, and a man on the path up from the river.
         Man("hill.mast", 188f, 28.4f, 180f, Soldier(Post("post.mast", 188f, 28.4f, 180f), Post("post.mast.south", 185f, 44f, 0f)), "jungle_crew");
@@ -117,9 +117,9 @@ public static partial class Jungle
         // set out (BuildMission), then they appear here, far off in the mist, and come for you.
         (int Wave, (float X, float Z)[] At)[] parties =
         [
-            (PartyRiver, [(86f, 65f), (86.6f, 74f), (84.6f, 75.4f)]),
+            (PartyRiver, [(86f, 66.4f), (86.6f, 74f), (84.6f, 75.4f)]),
             (PartyUpper, [(160f, 66f), (161f, 70f), (160f, 74f)]),
-            (PartyTrack, [(99f, 12f), (100.4f, 16f), (98.6f, 20f)]),
+            (PartyTrack, [(103.4f, 12f), (104.6f, 16f), (103f, 20f)]),
             (PartyWicket, [(158.4f, 37f), (158.8f, 39f), (158.4f, 41f), (158.8f, 43f)]),
             (PartyHill, [(166f, 3.4f), (168f, 5f), (170f, 3.4f), (172f, 5.4f)]),
         ];
@@ -210,7 +210,7 @@ public static partial class Jungle
             SafeAfter = "gate",
             Parties =
             [
-                new PartyDef(PartyRiver) { Box = [34f, GullyNorth, 60f, GullySouth], Call = "A PATROL IS COMING DOWN THE RIVER" },
+                new PartyDef(PartyRiver) { Box = [63.5f, GullyNorth, 70.5f, GullySouth], Call = "A PATROL IS COMING DOWN THE RIVER" },
                 new PartyDef(PartyUpper) { Box = [104f, GullyNorth, 124f, GullySouth], Call = "MORE OF THEM, FROM UPRIVER" },
                 new PartyDef(PartyTrack) { Box = [124f, 0f, 150f, CampNorth], Call = "A PATROL IS COMING ROUND THE WALL" },
                 new PartyDef(PartyWicket) { After = "gate", AfterSeconds = 6f, Call = "THEY ARE COMING FROM THE BUNKHOUSE" },

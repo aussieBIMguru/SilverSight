@@ -36,7 +36,7 @@ public sealed class JungleRuleTests(ITestOutputHelper output)
         player.Face(Jungle.CampWest, 30f);
         JungleTests.Run(sim, 6f, buttons: CommandButtons.Fire);
         Assert.False(sim.State.PropGone[north]);
-        Assert.False(new Support.WalkerBot(sim).WalkTo(106f, 30f, seconds: 6f));
+        Assert.False(new Support.WalkerBot(sim).WalkTo(108.2f, 30f, seconds: 6f));
         Assert.True(sim.Player.Position.X > Jungle.CampWest + Jungle.Stake);
         Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("gate"));
 
@@ -46,7 +46,7 @@ public sealed class JungleRuleTests(ITestOutputHelper output)
         JungleTests.Run(sim, 0.5f);
         Assert.True(sim.State.PropGone[north] && sim.State.PropGone[south]);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("gate"));
-        player.Walk((106f, 31f));
+        player.Walk((108.2f, 31f));
     }
 
     [Fact]

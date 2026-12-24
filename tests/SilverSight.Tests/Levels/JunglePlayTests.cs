@@ -193,7 +193,7 @@ public sealed class JunglePlayTests(ITestOutputHelper output)
         player.UseAt(Jungle.CampWest, 31f, 5f, () => sim.Devices.Status[Device(level, Jungle.GateCharge)].Planted);
         Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("gate"));
         Assert.False(sim.People.AlliesIn);
-        player.Walk((107.4f, 33f), (101f, 33.6f));
+        player.Walk((107.6f, 33.6f), (103.4f, 33.6f));
 
         // The old key does nothing now that the detonator is a thing carried.
         player.Press(CommandButtons.Gadget);
@@ -205,7 +205,7 @@ public sealed class JunglePlayTests(ITestOutputHelper output)
         Assert.True(sim.Vitals.Health > 99f, "The gate's charge hurt the man who set it off from behind the lorry.");
 
         // The second half, the west of the camp: the plans, with the commandos coming on behind.
-        player.Walk((107.4f, 33f), (110.6f, 31f), (116f, 31f), (123f, 27f), (123f, 18.6f), (126f, 14.75f));
+        player.Walk((107.6f, 33.6f), (110.6f, 31f), (116f, 31f), (123f, 27f), (123f, 18.6f), (126f, 14.75f));
         player.Wait(2f, () => sim.Mission.StateOf("plans") == ObjectiveState.Done);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("plans"));
         if (secret)

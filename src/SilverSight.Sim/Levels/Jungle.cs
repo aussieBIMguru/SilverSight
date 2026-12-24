@@ -70,7 +70,7 @@ public static partial class Jungle
     /// and the towers' beams the guards count you as in the dark (<see cref="Actors.GuardTuning.DarkBelow"/>),
     /// which is what makes the lamps matter. A first guess.
     /// </summary>
-    public static readonly Vector3 Sunset = new(0.3f, 0.2f, 0.16f);
+    public static readonly Vector3 Sunset = new(0.31f, 0.26f, 0.18f);
 
     /// <summary>The haze everything fades into: the horizon's own colour, a little duller, so the far edge of the land is never seen plainly.</summary>
     private static readonly Vector3 Haze = new(0.46f, 0.25f, 0.15f);
@@ -94,7 +94,7 @@ public static partial class Jungle
             TextureMetres = 3f,
         })
         {
-            EdgeTexture = "jungle_wall",
+            EdgeTexture = "undergrowth",
             FenceTexture = "fence_wire",
             FenceHeight = 2.6f,
         };
@@ -141,7 +141,7 @@ public static partial class Jungle
     /// Where the forest stands solid north of the river: everything west of this line is trees too thick
     /// to go through. The commandos came up the track under them, and you did not.
     /// </summary>
-    public const float ThicketEast = FallsFoot;
+    public const float ThicketEast = FallsEast;
 
     /// <summary>The palisade across the middle of the camp, and the one gap in it, on the parade ground.</summary>
     public const float InnerWall = 132f, InnerGapNorth = GateNorth, InnerGapSouth = GateSouth;

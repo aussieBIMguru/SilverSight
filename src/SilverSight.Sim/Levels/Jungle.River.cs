@@ -140,7 +140,13 @@ public static partial class Jungle
             float z0 = north ? 55f : GullySouth + 7f - reach - 7f, z1 = north ? 55f + 7f + reach : GullySouth + 7f;
             b.Scenery($"canopy.{i + 1}", s.Away(x, 70f), new Vector3(x, low, z0), new Vector3(x + wide, low + 0.6f, z1), "jungle_leaves", 3.4f, north ? 5f : -4f);
 
-            // A higher, smaller shelf from the other bank, so the gap between them is never a straight slot.
+            // A higher, smaller shelf from the other bank over every other one, so the gap between them
+            // is never a straight slot and the sky still comes down between.
+            if (i % 2 == 1)
+            {
+                continue;
+            }
+
             float high = low + 1.6f + Chance(i, 3, 64) * 1.4f;
             b.Scenery($"canopy.{i + 1}.over", s.Away(x, 70f), new Vector3(x + 2.5f, high, north ? 67f : 55f), new Vector3(x + 2.5f + wide * 0.8f, high + 0.6f, north ? GullySouth + 6f : 71f), "jungle_leaves", 3.4f, north ? -7f : 6f);
         }
@@ -164,7 +170,7 @@ public static partial class Jungle
         // Boulders in the bed, off the men's line down its middle: somewhere to be when one comes.
         (float X, float Z, float Size)[] boulders =
         [
-            (33f, 64.5f, 1.6f), (44f, 75f, 1.9f), (51.5f, 66f, 1.5f), (66f, 75.6f, 1.7f), (68f, 63.6f, 1.6f), (82.4f, 64.4f, 1.6f),
+            (33f, 64.5f, 1.6f), (44f, 75f, 1.9f), (51.5f, 66f, 1.5f), (66f, 75.6f, 1.7f), (68f, 63.6f, 1.6f), (80.6f, 62.6f, 1.6f),
             (107f, 64.6f, 1.7f), (110.6f, 75.6f, 1.6f), (126f, 75.4f, 1.9f), (136f, 64.4f, 1.6f), (142.6f, 66.6f, 1.7f), (159.6f, 76f, 1.5f),
         ];
         for (int i = 0; i < boulders.Length; i++)
@@ -207,6 +213,12 @@ public static partial class Jungle
     /// <summary>A clump of reeds: two planes of blade crossed, standing in the water.</summary>
     private static void Reeds(Site s, string id, float x, float z, int seed)
     {
+        // Only in the water: a clump that would stand in a spur or a bank is left out.
+        if (s.Yard.At(x - 0.7f, z).Length == 0 || s.Yard.At(x + 0.7f, z).Length == 0 || !InRiver(new Vector2(x, z)) && x > LandingEast)
+        {
+            return;
+        }
+
         float foot = s.Y(x, z), size = 1.5f + Chance(seed, 2, 73) * 0.6f;
         string away = s.Away(x, z);
         s.Builder.Scenery(id + ".a", away, new Vector3(x - size / 2f, foot, z - 0.02f), new Vector3(x + size / 2f, foot + size, z + 0.02f), "fern", size, 25f + 40f * seed);

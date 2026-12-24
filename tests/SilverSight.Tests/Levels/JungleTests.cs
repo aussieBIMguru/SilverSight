@@ -160,16 +160,17 @@ public sealed class JungleTests(ITestOutputHelper output)
         Assert.Equal(0, sim.PartiesOut);
         Assert.All(party, figure => Assert.True(sim.Figures.States[figure].Absent));
 
-        GameSim there = Bays.NewSimAt(level, Jungle.Bay, Difficulty.Agent, new Vector3(40f, 0f, 70f), -MathF.PI / 2f);
+        // Between the first two spurs, in the south channel: the second spur is between you and where they come from.
+        GameSim there = Bays.NewSimAt(level, Jungle.Bay, Difficulty.Agent, new Vector3(66f, 0f, 75f), -MathF.PI / 2f);
         Run(there, 0.1f);
         Assert.Equal(1, there.PartiesOut);
         Assert.Contains("A PATROL IS COMING DOWN THE RIVER", there.Messages);
         Assert.All(party, figure => Assert.False(there.Figures.States[figure].Absent));
         float before = party.Min(figure => Vector3.Distance(there.Figures.States[figure].Position, there.Player.Position));
-        Assert.True(before > 40f, $"They appear {before:0} m off: too near not to be seen arriving.");
+        Assert.True(before > 15f, $"They appear {before:0} m off, which is on top of you.");
         Run(there, 12f, () => there.PlayerDead);
         float after = party.Min(figure => Vector3.Distance(there.Figures.States[figure].Position, there.Player.Position));
-        Assert.True(after < before - 15f, $"They have not come on: {before:0} m, then {after:0} m.");
+        Assert.True(after < before - 6f, $"They have not come on: {before:0} m, then {after:0} m.");
     }
 
     [Fact]

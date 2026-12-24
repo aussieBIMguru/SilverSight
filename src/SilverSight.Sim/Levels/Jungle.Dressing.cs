@@ -54,7 +54,7 @@ public static partial class Jungle
                 s.Builder.Scenery($"edge.{id}.{part}", s.Far, Vector3.Min(a, c), Vector3.Max(a, c), texture, metres);
             }
 
-            Slab("mass", 0.08f, 0.5f, -1.5f, WallTop + 3f, "jungle_wall", 4f);
+            Slab("mass", 0.08f, 0.5f, -1.5f, WallTop + 3f, "undergrowth", 3f);
             Slab("leaf.near", 0.02f, 0.05f, WallTop - 1f, WallTop + 6.5f, "jungle_leaves", 5f);
             Slab("leaf.far", 2.2f, 0.05f, WallTop + 2f, WallTop + 11f, "jungle_leaves", 7f);
             Slab("dark", 2.6f, 0.3f, -1.5f, WallTop + 7f, "jungle_wall", 6f);
@@ -231,27 +231,27 @@ public static partial class Jungle
 
         // The lorry, nose to the forest and tail to the gate: something between you and the towers, and
         // where the manifest is.
-        s.Stand("lorry.cab", 99.6f, 28.2f, 101.6f, 30.3f, 1.9f, "metal_panel", 2f);
-        s.Stand("lorry.body", 101.6f, 28.12f, 106.8f, 30.36f, 2.3f, "cloth_olive", 2f);
-        s.Stand("lorry.crate", 108.6f, 28.4f, 109.6f, 29.4f, 0.9f, "crate_wood");
-        b.Item(Manifest, s.At(109.1f, 30f, Manifest), s.On(109.1f, 30f, 0.05f), ItemKind.Quest);
+        s.Stand("lorry.cab", 102.3f, 29.5f, 103.9f, 31.7f, 1.9f, "metal_panel", 2f);
+        s.Stand("lorry.body", 103.9f, 29.4f, 107.4f, 31.8f, 2.3f, "cloth_olive", 2f);
+        s.Stand("lorry.crate", 108.7f, 32.4f, 109.7f, 33.4f, 0.9f, "crate_wood");
+        b.Item(Manifest, s.At(109.2f, 31.9f, Manifest), s.On(109.2f, 31.9f, 0.05f), ItemKind.Quest);
 
         // Its wheels and its windscreen, so it is a lorry and not a green box: looked at.
-        foreach ((float x, int n) in ((float, int)[])[(100.1f, 1), (102.6f, 2), (105.4f, 3)])
+        foreach ((float x, int n) in ((float, int)[])[(102.6f, 1), (104.6f, 2), (106.2f, 3)])
         {
-            b.Scenery($"lorry.tyre.{n}.north", s.Far, new Vector3(x, CampY, 28.02f), new Vector3(x + 0.9f, CampY + 0.9f, 28.2f), "tyre", 0.9f);
-            b.Scenery($"lorry.tyre.{n}.south", s.Far, new Vector3(x, CampY, 30.3f), new Vector3(x + 0.9f, CampY + 0.9f, 30.48f), "tyre", 0.9f);
+            b.Scenery($"lorry.tyre.{n}.north", s.Far, new Vector3(x, CampY, 29.22f), new Vector3(x + 0.9f, CampY + 0.9f, 29.42f), "tyre", 0.9f);
+            b.Scenery($"lorry.tyre.{n}.south", s.Far, new Vector3(x, CampY, 31.78f), new Vector3(x + 0.9f, CampY + 0.9f, 31.98f), "tyre", 0.9f);
         }
 
-        b.Scenery("lorry.windscreen", s.Far, new Vector3(99.54f, CampY + 1.1f, 28.4f), new Vector3(99.6f, CampY + 1.75f, 30.1f), "window_dark", 1.7f);
-        b.Scenery("lorry.tilt", s.Far, new Vector3(101.5f, CampY + 2.3f, 28.05f), new Vector3(106.9f, CampY + 2.5f, 30.45f), "cloth_olive", 2f);
+        b.Scenery("lorry.windscreen", s.Far, new Vector3(102.24f, CampY + 1.1f, 29.7f), new Vector3(102.34f, CampY + 1.75f, 31.5f), "window_dark", 1.7f);
+        b.Scenery("lorry.tilt", s.Far, new Vector3(103.8f, CampY + 2.3f, 29.33f), new Vector3(107.5f, CampY + 2.5f, 31.87f), "cloth_olive", 2f);
 
         // The forest leans out over the track where it ends, and creeper hangs from it.
         b.Scenery("approach.canopy.a", s.Far, new Vector3(ThicketEast - 4f, CampY + 5.6f, 22f), new Vector3(ThicketEast + 7.5f, CampY + 6.2f, 41f), "jungle_leaves", 3.4f, 6f);
         b.Scenery("approach.canopy.b", s.Far, new Vector3(ThicketEast - 3f, CampY + 7.4f, 8f), new Vector3(ThicketEast + 5f, CampY + 8f, 26f), "jungle_leaves", 3.4f, -5f);
         b.Scenery("approach.canopy.c", s.Far, new Vector3(ThicketEast - 3f, CampY + 6.8f, 38f), new Vector3(ThicketEast + 6f, CampY + 7.4f, 54f), "jungle_leaves", 3.4f, 4f);
-        s.Show("approach.liana.a", ThicketEast + 5f, 25f, ThicketEast + 5.04f, 28.6f, 2.2f, 5.8f, "liana", 3.6f);
-        s.Show("approach.liana.b", ThicketEast + 3f, 34.6f, ThicketEast + 3.04f, 38.2f, 2.4f, 6f, "liana", 3.6f);
+        s.Show("approach.liana.a", ThicketEast + 5f, 25f, ThicketEast + 5.04f, 28.6f, 0f, 5.8f, "liana", 5.8f);
+        s.Show("approach.liana.b", ThicketEast + 3f, 34.6f, ThicketEast + 3.04f, 38.2f, 0f, 6f, "liana", 6f);
 
         // Clumps against the foot of the palisade, outside.
         float[] feet = [10.4f, 15.6f, 21f, 25.6f, 36.6f, 42f, 48f];
@@ -291,10 +291,10 @@ public static partial class Jungle
         }
 
         // A lantern on a post by the lorry: the one light outside the wall that is not a tower's.
-        if (s.Stand("approach.lantern.post", 104.94f, 26.14f, 105.06f, 26.26f, 2.3f, "wood_dark"))
+        if (s.Stand("approach.lantern.post", 108.54f, 25.34f, 108.66f, 25.46f, 2.3f, "wood_dark"))
         {
-            b.BareLamp("approach.lantern", s.At(105f, 26.6f, "approach.lantern"), s.On(105f, 26.5f, 2.2f), WarmLamp, 8f);
-            s.Show("approach.lantern.case", 104.9f, 26.26f, 105.1f, 26.5f, 2.05f, 2.35f, "lamp_glow", 0.3f);
+            b.BareLamp("approach.lantern", s.At(108.9f, 25.4f, "approach.lantern"), s.On(108.9f, 25.4f, 2.2f), WarmLamp, 8f);
+            s.Show("approach.lantern.case", 108.64f, 25.3f, 108.9f, 25.5f, 2.05f, 2.35f, "lamp_glow", 0.3f);
         }
 
         // The road round the north wall: rocks, logs and clumps to go from one to the next.
@@ -302,8 +302,8 @@ public static partial class Jungle
         [
             (116f, 1.6f, 1.8f, 1.4f, 1.2f, "rock_wet", 0f), (124.4f, 6.2f, 3.6f, 0.7f, 0.7f, "bark", 14f), (130f, 2f, 1.6f, 1.5f, 1.4f, "rock_wet", 0f),
             (139f, 5.6f, 1.4f, 1.2f, 1.1f, "undergrowth", 20f), (145f, 1.8f, 3.8f, 0.7f, 0.7f, "bark", -12f), (151.6f, 6f, 1.7f, 1.3f, 1.3f, "rock_wet", 0f),
-            (158.6f, 2.4f, 1.5f, 1.4f, 1.1f, "undergrowth", 35f), (166f, 7f, 1.8f, 1.5f, 1.5f, "rock_wet", 0f), (103f, 3f, 1.7f, 1.5f, 1.3f, "rock_wet", 0f),
-            (100.6f, 10f, 1.4f, 1.3f, 1.1f, "undergrowth", 15f), (109.4f, 13f, 1.6f, 1.3f, 1.2f, "rock_wet", 0f), (101.6f, 18f, 3.4f, 0.7f, 0.7f, "bark", 78f),
+            (158.6f, 2.4f, 1.5f, 1.4f, 1.1f, "undergrowth", 35f), (166f, 7f, 1.8f, 1.5f, 1.5f, "rock_wet", 0f), (104f, 3f, 1.7f, 1.5f, 1.3f, "rock_wet", 0f),
+            (103.4f, 10f, 1.4f, 1.3f, 1.1f, "undergrowth", 15f), (109.4f, 13f, 1.6f, 1.3f, 1.2f, "rock_wet", 0f), (103.6f, 18f, 3.4f, 0.7f, 0.7f, "bark", 78f),
             (166.6f, 18f, 1.6f, 1.4f, 1.3f, "rock_wet", 0f), (162.8f, 24f, 1.4f, 1.2f, 1.1f, "undergrowth", 25f), (169f, 42f, 1.8f, 1.5f, 1.4f, "rock_wet", 0f),
             (169.4f, 52f, 3.4f, 0.7f, 0.7f, "bark", 60f),
         ];
