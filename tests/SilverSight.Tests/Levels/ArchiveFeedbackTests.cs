@@ -208,7 +208,7 @@ public sealed class ArchiveFeedbackTests(ITestOutputHelper output)
         Assert.False(lit.Guards.TorchBeam(sitter, out _, out _));
         FigureState body = lit.Figures.States[lit.Guards.All[walker].Figure];
         Assert.Equal(body.Room, room);
-        Assert.Equal(theirs.SightMetres, beam.Range);
+        Assert.Equal(theirs.SightMetres * Guards.TorchReachScale, beam.Range, 3);
         Assert.Equal(MathF.Cos(theirs.ClearDegrees * MathF.PI / 180f), beam.ConeCosine, 4);
         Vector2 looks = new(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw));
         Assert.True(Vector2.Dot(Vector2.Normalize(new Vector2(beam.Direction.X, beam.Direction.Z)), looks) > 0.999f);
@@ -352,10 +352,16 @@ public sealed class ArchiveFeedbackTests(ITestOutputHelper output)
         Assert.Contains(sim.Events, e => e.Kind == SimEventKind.LureChirp);
         GuardState? coming = sim.Guards.All.FirstOrDefault(guard => guard.Mind is GuardMind.Investigate or GuardMind.Curious or GuardMind.Search);
         Assert.NotNull(coming);
-        Assert.True(Vector3.Distance(coming!.Interest, lure) < 1.5f, $"{coming.Id} is looking at {coming.Interest}, not {lure}.");
+
+        // He walks to it, past someone working late in the corridor, and takes no notice of them.
+        FigureState body = sim.Figures.States[coming!.Figure];
+        Run(sim, GameSim.LureSeconds, () => Vector3.Distance(body.Position, lure) < 2.5f);
+        Assert.True(Vector3.Distance(body.Position, lure) < 2.5f, $"{coming.Id} stopped at {body.Position}, short of the cricket at {lure}; he is minded to {coming.Mind}.");
+        Assert.False(coming.HasSpotted);
+        Assert.Equal(0, sim.TimesCaught);
 
         // It runs down, and stays where it is until it is fetched.
-        Run(sim, GameSim.LureSeconds);
+        Run(sim, GameSim.LureSeconds + GameSim.LureDelaySeconds + 1f, () => !sim.LureChirping);
         Assert.False(sim.LureChirping);
         Assert.NotNull(sim.LureAt);
         ArchiveTests.SendGuardsAway(sim);

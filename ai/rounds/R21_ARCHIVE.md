@@ -207,6 +207,36 @@ Gavin played it and gave these notes, in his words. Two more in the same message
 | 14 | "The guards currently on ground act a bit weird when youre around and begin seaching around you even if youre not hostile and get weird, they sohuld be chill on lower levels unless youre hostiling/gun out etc. Stungun and cmaera jammer look like phones and a pager so they dont alert the guards if you jhave those out at the ready if youre in an OK area to be in" | Bug | Cause: the hall has a microphone, and a microphone sent the nearest guard to look at every footstep, cover or no cover. Footsteps under a cover that holds are now nothing to a microphone, as they already were to a guard's ears (every level). Test `SomeoneWorkingLate_RunningAboutTheHall_BringsNobodyToLook` fails without it. The Nightcap is modelled as a pocket telephone and the Blinker as a pager; neither counts as a weapon out. |
 | 15 | "The tiny doors should look more like a vent vs a small metal door" | Design change | The book lift's hatches are faced with a louvred grille (`vent_grille`). The two that stand open have their grilles off, leant beside them. |
 
+### Seen in stills after the fixes (426×240, guards frozen)
+
+- The roof looking west: the parapet, chimney stacks with caps, the motor house, and buildings beyond on every side with a scatter of lit windows. It reads as a roof in a town. It is dark.
+- The dead drop: a tin by the chimney with the two pick-ups beside it, the skyline behind.
+- The grid through the open cage door: upright red beams in two ranks, the cabinets beyond them.
+- The cage's back wall from the south-west: a wall with an end face a foot thick, mesh running into it, a torch's pool on it.
+- A torch in the first-floor corridor: the guard at the far end, the walls and the runner lit in a cone towards the camera. (At the first brightness tried nothing could be seen; the colour was raised 3.4 times and the light given a quarter more range than his sight.)
+- The stacks from the top tier north: darker than before, the cage bright in the middle, a guard on the east tier with his torch on the shelves.
+- The post room's ventilator standing open with its grille leant beside it, and Hask's office's shut one: a louvred grille in a frame. Both rooms are dark.
+- The Chief at her desk, lamp on.
+- The surveillance room: the monitor wall, the console under it, the recorder.
+
+### Not seen or heard after the fixes
+
+- **Nothing moving:** a torch sweeping as a guard walks, the curtains sliding, the cricket in flight or lying, a guard going down to the Nightcap, a camera going blind, the Chief speaking.
+- **Nothing heard:** the new theme, calm or tense; the whistle, chirp and buzz; any of the 180 or so new clips in the women's voices (they were made and are the right length; nobody has listened to one).
+- The Nightcap and the Blinker in the hand: a still from a fixed view does not draw the hand.
+- The dossier's pages with the longer order and Quill's longer slip (the layout tests pass with them).
+- The seated guard in the surveillance room; the roof's mast and tank; the third camera.
+
+### Known, not done
+
+- **The whole-mission run is still made with the night staff away.** It now crosses the live grid by timing, blinds two cameras with the Blinker, climbs to the roof and wipes the tapes, so it says more than it did; it still says nothing about the guards.
+- There is no gauge for the 30 seconds: the screen says so when a device is used, and the count beside it shows 0 then 1.
+- Cameras do not show where they look. Only the guards' torches do.
+- A torch does not light the man holding it, and no torch is drawn in his hand.
+- The Nightcap works on anyone, Marsh and the Chief included; it counts as harming a civilian.
+- The Chief wears a placeholder (the typist's jacket, other hair). She has one line and no small talk.
+- Senses, the curtain's timing, the recharge and the devices' reach are all first guesses. The grid is probably on the easy side now.
+- The man in the surveillance room sits with the recorder at the edge of his view, 4 m off: on Covert he has to be drawn out with the cricket. Nobody has tried it.
 ### His answers to three choices (24 Dec 2026)
 
 - The stun device on Covert: "Counts as a knock-out". It breaks "nobody knocked out"; the Blinker and the cricket are the Covert tools.
