@@ -55,3 +55,14 @@ Who is shooting at you (Claude's default, to check): Ellery's own contractors, t
 | Story hook | Ellery gives a name, not a place |
 | Shape | Roof down to the street: penthouse, executive floor, records floor, trading floor, lobby. One way down each floor |
 | Style | Quiet top, loud bottom: the top two floors are after-hours offices with a few guards and cleaners; taking the location trips the building, the lifts lock, and the rest is a run-and-gun fight down with squads coming up the stairs |
+
+## CAVES (mission 12, R28)
+
+Gavin: "maybe add a caves mission where you get from the beach where your boat comes ashore before volcano, and you go into cavern systems to access the operations base from within". Fourteen missions now: Lair is 13, Countdown 14. The layout is our own.
+
+| Question | Answer |
+|---|---|
+| Shape | Beach, sea cave, then up inside: a flooded gallery, a chasm with rope bridges, a crystal chamber, and the base's blast door. One winding route with short dead-end side caves |
+| Style | Run and gun in the dark: strongpoints in the big chambers, squads that come down the tunnels, shots that echo a long way |
+| Features | Your own torch; a rising tide that closes the low passages behind you; charges and the detonator to blow a rockfall and the door. No mine carts |
+| Ending | Set charges on the back door, hold off the garrison's answer, blow it and step through; the Lair starts on the other side |
