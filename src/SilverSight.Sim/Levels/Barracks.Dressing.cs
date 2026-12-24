@@ -117,10 +117,12 @@ public static partial class Barracks
         Looked("motor.door.east", new Vector3(44f + leaf, 0f, 72f - Wall - 0.05f), new Vector3(44f + leaf * 2f, MotorDoorHeight, 72f - Wall - 0.01f), "door_blast", MotorDoorHeight);
 
         // The cabins. Each hut has two panes a side; only the third, where two men sleep, shows a light.
+        // They are in the wall between the bunks and past the last one, not behind an upper tier (Gavin,
+        // 24 Dec 2026: "some objects overlap windows internally on walls").
         for (int hut = 1; hut <= 3; hut++)
         {
             Cabin cabin = s.Cabins[$"hut.{hut}"];
-            foreach (float along in (float[])[-3.8f, 3.8f])
+            foreach (float along in HutWindowsAlong)
             {
                 cabin.OnWall($"hut.{hut}.window.n.{along:0}", along, -1, 1.1f, Sill, Sill + 1.1f, "window_dark", 1.1f);
                 cabin.OnWall($"hut.{hut}.window.s.{along:0}", along, 1, 1.1f, Sill, Sill + 1.1f, "window_dark", 1.1f);
@@ -391,7 +393,8 @@ public static partial class Barracks
 
         // The duty room: his chair, and the board the keys hang on.
         Put("hq.duty.chair", "hq.duty", 96.6f, 55.6f, 97.05f, 56.05f, 0f, 0.45f, "joinery", 0.6f);
-        Flat("hq.duty.keys", "hq.duty", 96.02f, 56.8f, 96.05f, 58f, 1.2f, 1.9f, "mailboxes", 1.2f);
+        // On the wall over the desk's end, clear of the west window (z 56.4 to 57.6), which it used to hang across.
+        Flat("hq.duty.keys", "hq.duty", 96.02f, 55.05f, 96.05f, 56.25f, 1.2f, 1.9f, "mailboxes", 1.2f);
 
         // The strong room: boxes that are not worth opening.
         Put("hq.strong.box.1", "hq.strong", 102f, 67f, 103.2f, 68.2f, 0f, 1f, "crate_metal");

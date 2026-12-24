@@ -304,12 +304,15 @@ public sealed class GearView : IDisposable
         }
 
         // Crates and turned boxes, each in its own texture, lit by where it stands. Turned scenery (a
-        // cabin's roof) is drawn whenever the outdoors is in view, as other scenery is.
+        // cabin's roof) is drawn whenever the outdoors is in view, as other scenery is; and whenever its
+        // own room is, so a turned thing hung indoors (the window on the inside of a hut's wall) is seen
+        // from inside with the door shut. Until 24 Dec 2026 it was not: those panes showed only with sky
+        // in view.
         foreach ((int prop, Texture2D texture) in _loose)
         {
             int room = level.Props[prop].Room;
             PropDef box = level.Props[prop].Def;
-            if (state.PropGone[prop] || !(box.Scenery ? inView.SeesSky : inView.IsVisible(room)))
+            if (state.PropGone[prop] || !((box.Scenery && inView.SeesSky) || inView.IsVisible(room)))
             {
                 continue;
             }

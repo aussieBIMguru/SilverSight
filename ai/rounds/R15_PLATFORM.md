@@ -202,4 +202,26 @@ A second fresh session took 105 stills and drove the sim. It confirmed the layou
 
 **Also:** the "muster board", the notices and the "key board" were exit and danger signs; they are a notice board and a key board now. The briefing's "The helicopter takes the crew" promised a helicopter nobody sees; it says "The crew go out by helicopter, not you" (no longer, or the orders ran off their page).
 
+## Play-test, 24 Dec 2026 (after the reviews)
+
+Gavin's words, each as he wrote it, against the open questions above:
+
+| # | Asked | He said | Kind | What was done |
+|---|---|---|---|---|
+| 1 | Open question 1: the decoder makes both key cards optional. Keep it, or take it out? | "Keep, time penalty mainly" | Answer | Kept, nothing changed. The penalty he means is there, measured from the code: the decoder takes 6 s at a reader (`Devices.DecoderSeconds`) against 0.35 s for a card (`CardSeconds`), and beeps every 0.8 s to anyone within 6 m (`BeepEverySeconds`, `BeepMetres`). Three readers on his route is about 17 s more than with cards, and seven or eight beeps at each |
+| 2 | Open question 2: the main level does not sit over the legs. Leave as drawn? | "That's OK looks fine to viewer" | Answer | Left as drawn. Closed |
+| 3 | Open question 3: should a destroyed card reader fail the objectives behind its door? | "It should fail the mission yes" | Design change | Done, as a rule of the engine and not of this level. When a card reader is destroyed, every objective still to do whose place can no longer be reached from where you stand fails at once ("FAILED: COPY THE SHIPPING FILES"), followed by "SEALED OUT OF WORK STILL TO DO: THE MISSION HAS FAILED". Reaching is worked out generously: unlocked doors, a locked door from its latch side, and anything a working reader, a key lock, a brake or a terminal in a room you can still get to would open. So nothing fails while another way remains. On this level: the blue or the amber reader gone fails the files (and the ledger, from Secret up); the vault's reader gone fails nothing, because the west terminal opens that door too; and with the files already copied, the amber reader gone fails nothing. As with every failed objective here the mission goes on but cannot be completed (BRIEF §10); it does not end the level by itself |
+| 4 | | "The general addition of doodads and objects worked well, levels feel more vibrant" | Praise | Nothing to do. Recorded |
+
+The window check written for BARRACKS in the same pass (`WindowsClearTests`: nothing within half a metre of a window's wall covers any of the pane) was run over this level too and found nothing.
+
+**Tests:** `PlatformSealedTests` (seven): each of the three readers on Agent and on Covert fails exactly what is listed above and says so, or fails nothing and says nothing; and with the files copied a destroyed amber reader fails nothing.
+
+**Decisions to log** (for the main session to number):
+
+- *Engine, a destroyed card reader.* Fails, at once and aloud, every objective still to do that it has cut the player off from (`Mission.Sealed.cs`). Why: Gavin, "It should fail the mission yes". Judged by whether the place can still be reached, not by a list of what is behind each door, so levels need no new data and a second way in (a terminal, a latch side) is respected. Key locks are left out: a door whose key lock is destroyed still opens to the key in your pocket (`UnlockWithKeyHeld` does not ask whether the lock works), so "LOCK DESTROYED: THE DOOR IS SEALED" is not true of them today. That is noted here and not changed. People are not judged either: hostages shut behind a sealed door do not fail the rescue by this rule.
+- *PLATFORM, the decoder and the legs.* Both stay as they are, at Gavin's word.
+
+**Not seen:** the two messages on screen. Nothing visual changed on this level in this pass.
+
 ## Result

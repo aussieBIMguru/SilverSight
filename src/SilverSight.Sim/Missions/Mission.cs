@@ -311,6 +311,8 @@ public sealed partial class Mission
             return;
         }
 
+        JudgeSealed(sim);
+
         // Things to do first, then rules and people to protect: a rule that lasts until something is done
         // lifts in the step it is done, before anything can end the mission over its head.
         for (int pass = 0; pass < 2; pass++)
