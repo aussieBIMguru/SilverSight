@@ -1,14 +1,14 @@
 namespace SilverSight.Sim.Story;
 
 /// <summary>
-/// How far a file has got through the story (R22): which of the twelve missions it has closed and at what
+/// How far a file has got through the story (R22): which of the fourteen missions it has closed and at what
 /// clearance, and which hidden evidence it has brought back. Everything the story dossier shows is worked
 /// out from this and nothing else.
 /// </summary>
 public sealed record StoryProgress
 {
     /// <summary>How many missions the story has.</summary>
-    public const int Missions = 12;
+    public const int Missions = 14;
 
     /// <summary>What <see cref="Best"/> holds for a mission never closed.</summary>
     public const int Never = -1;

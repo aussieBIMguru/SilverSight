@@ -71,7 +71,7 @@ public sealed class StoryBookTests
         List<StoryPage> pages = StoryBook.Pages(StoryProgress.Through(0, evidence: false));
         List<StoryPage> locked = [.. pages.Where(page => page.Locked)];
 
-        // Twelve missions and the two people not yet met; the four colleagues have cards from the first day.
+        // Every mission and the two people not yet met; the four colleagues have cards from the first day.
         Assert.Equal(StoryProgress.Missions, locked.Count(page => page.Kind == StoryPageKind.Account));
         Assert.Equal(2, locked.Count(page => page.Kind == StoryPageKind.Person));
         Assert.Equal(4, pages.Count(page => page is { Kind: StoryPageKind.Person, Locked: false, PortraitShown: true }));

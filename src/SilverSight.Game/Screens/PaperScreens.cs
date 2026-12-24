@@ -335,7 +335,7 @@ public static partial class PaperScreens
         y += 38;
         int closed = CaseLadder.ClosedAt(Cases.CampaignBest(file), 0);
         Paper.Type(canvas, "Cases closed", x, y, Paper.Faded);
-        Paper.Type(canvas, $"{closed} of 12", x, y + Paper.LinePitch);
+        Paper.Type(canvas, $"{closed} of {Cases.Campaign.Count}", x, y + Paper.LinePitch);
         Paper.Type(canvas, "Field time", x, y + 24, Paper.Faded);
         Paper.Type(canvas, MissionReport.Clock(file.FieldSeconds), x, y + 24 + Paper.LinePitch);
         Paper.Type(canvas, "Clearance", x, y + 48, Paper.Faded);
@@ -401,7 +401,7 @@ public static partial class PaperScreens
             }
 
             Paper.Type(canvas, "Cases closed", x, pass.Bottom - 28, Paper.Faded);
-            Paper.Type(canvas, $"{CaseLadder.ClosedAt(best, clearance)} of 12", x, pass.Bottom - 28 + Paper.LinePitch);
+            Paper.Type(canvas, $"{CaseLadder.ClosedAt(best, clearance)} of {Cases.Campaign.Count}", x, pass.Bottom - 28 + Paper.LinePitch);
             if (picked)
             {
                 canvas.Rect(pass.X, pass.Bottom, pass.Width, 2, ClearanceBand[clearance]);

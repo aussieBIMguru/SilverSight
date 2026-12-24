@@ -9,7 +9,7 @@ namespace SilverSight.Game.Screens;
 /// <summary>Where a case's level comes from.</summary>
 public enum CaseSource
 {
-    /// <summary>One of the campaign's twelve. Its level may not be built yet.</summary>
+    /// <summary>One of the campaign's fourteen. Its level may not be built yet.</summary>
     Campaign,
     /// <summary>The test rig, standing in for a mission until the campaign has one (D-124).</summary>
     StandIn,
@@ -33,7 +33,7 @@ public sealed record CaseEntry(string Id, CaseSource Source, int Number, string 
 }
 
 /// <summary>
-/// The cases there are (R14): the campaign's twelve by the names in CAMPAIGN.md, built or not, so the desk
+/// The cases there are (R14): the campaign's fourteen by the names in CAMPAIGN.md, built or not, so the desk
 /// already has the shape of the game; the rig as a stand-in; and designer levels that have a mission.
 /// </summary>
 public static class Cases
@@ -44,7 +44,7 @@ public static class Cases
     /// <summary>The first rig's id: the engine's test level, kept as a demo.</summary>
     public const string OldRigId = "halcyon";
 
-    /// <summary>The rig, as the one mission that exists so far. Outside the twelve, and always open.</summary>
+    /// <summary>The rig, as the one mission that exists so far. Outside the fourteen, and always open.</summary>
     public static CaseEntry Rig { get; } = new(RigId, CaseSource.StandIn, 0, "Platform", "Halcyon Platform, North Sea, by night");
 
     /// <summary>The first rig, kept as a demo and a test level (Gavin: "keep old rig in as a demo/test thing anyway for now").</summary>
@@ -69,12 +69,14 @@ public static class Cases
         Case(8, "Jungle", "River gullies, then the gates") with { Level = Jungle.Bay },
         Case(9, "Blacksite", "A prison with no name"),
         Case(10, "Observatory", "A mountain top in a blizzard"),
-        Case(11, "Lair", "Lava tubes and a monorail"),
-        Case(12, "Countdown", "The control room and the silo"),
+        Case(11, "Tower", "A city office tower at night") with { Level = Tower.Bay },
+        Case(12, "Caves", "A beach at night, then caverns under the volcano"),
+        Case(13, "Lair", "Lava tubes and a monorail"),
+        Case(14, "Countdown", "The control room and the silo"),
     ];
 
     /// <summary>
-    /// The whole desk: the twelve, the rig, the story, then every designer level that has a mission. The
+    /// The whole desk: the fourteen, the rig, the story, then every designer level that has a mission. The
     /// first rig is no longer on it; it is still a case (<see cref="OldRig"/>) and still a bay.
     /// </summary>
     /// <param name="custom">The designer's levels, or null to leave them out.</param>
@@ -96,7 +98,7 @@ public static class Cases
     public static int[] CampaignBest(PersonnelFile file) => [.. Campaign.Select(entry => file.BestOf(entry.Id))];
 
     /// <summary>
-    /// Where a case stands at a clearance for a file. The twelve follow the ladder. The rig and designer
+    /// Where a case stands at a clearance for a file. The fourteen follow the ladder. The rig and designer
     /// levels are outside it: always open, and closed once finished at that clearance or a harder one.
     /// </summary>
     public static CaseState StateOf(CaseEntry entry, int clearance, PersonnelFile file) => entry.Source == CaseSource.Campaign
@@ -104,7 +106,7 @@ public static class Cases
         : file.BestOf(entry.Id) >= clearance ? CaseState.Closed : CaseState.Open;
 
     /// <summary>
-    /// How far a file has got through the story: the clearance each of the twelve is closed at, which
+    /// How far a file has got through the story: the clearance each of the fourteen is closed at, which
     /// hidden evidence is on file, and for a case closed without it, whether its level has it to find.
     /// </summary>
     public static StoryProgress StoryProgressOf(PersonnelFile file, LevelFiles? custom)
@@ -143,6 +145,7 @@ public static class Cases
         CaseSource.Campaign when entry.Level == Archive.Bay => ArchiveLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Jungle.Bay => JungleLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Shipyard.Bay => ShipyardLevel.Value.Mission,
+        CaseSource.Campaign when entry.Level == Tower.Bay => TowerLevel.Value.Mission,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []) is LevelDef level ? level.Mission : null,
         _ => null,
     };
@@ -159,6 +162,7 @@ public static class Cases
         CaseSource.Campaign when entry.Level == Archive.Bay => ArchiveLevel.Value,
         CaseSource.Campaign when entry.Level == Jungle.Bay => JungleLevel.Value,
         CaseSource.Campaign when entry.Level == Shipyard.Bay => ShipyardLevel.Value,
+        CaseSource.Campaign when entry.Level == Tower.Bay => TowerLevel.Value,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []),
         _ => null,
     };
@@ -182,6 +186,7 @@ public static class Cases
     private static readonly Lazy<LevelDef> ArchiveLevel = new(() => Archive.Build());
     private static readonly Lazy<LevelDef> JungleLevel = new(() => Jungle.Build());
     private static readonly Lazy<LevelDef> ShipyardLevel = new(() => Shipyard.Build());
+    private static readonly Lazy<LevelDef> TowerLevel = new(() => Tower.Build());
 
     private static readonly Lazy<LevelDef> RigLevel = new(() => PlatformRig.Build());
     private static readonly Lazy<LevelDef> OldRigLevel = new(() => HalcyonRig.Build(out _, RigGuards.All));

@@ -64,6 +64,12 @@ public sealed record PartyDef(int Wave)
     /// <summary>A rectangle in plan, as west, north, east, south: they set out when the player first stands in it. Empty for none.</summary>
     public float[] Box { get; init; } = [];
 
+    /// <summary>
+    /// For a level with floors one over another: the lowest and highest the player's feet may be for
+    /// <see cref="Box"/> to count, in metres. Empty for any height.
+    /// </summary>
+    public float[] Heights { get; init; } = [];
+
     /// <summary>The id of an objective: they set out once it is done. Null for none.</summary>
     public string? After { get; init; }
 
@@ -72,6 +78,9 @@ public sealed record PartyDef(int Wave)
 
     /// <summary>What the screen says as they set out; empty says nothing.</summary>
     public string Call { get; init; } = string.Empty;
+
+    /// <summary>True if the alarm rings as they set out: the building knows (TOWER, when what you came for is taken).</summary>
+    public bool Alarm { get; init; }
 }
 
 /// <summary>
