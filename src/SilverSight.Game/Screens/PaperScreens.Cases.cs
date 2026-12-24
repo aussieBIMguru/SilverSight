@@ -71,11 +71,19 @@ public static partial class PaperScreens
 
         if (desk.Count > 0)
         {
-            DrawBigFolder(canvas, flow, desk[flow.Picked], new Rectangle(left + 126, 20, ReadWidth - 134, 186), scene, justClosed == flow.Picked);
+            Rectangle big = new(left + 126, 20, ReadWidth - 134, 186);
+            if (desk[flow.Picked].Source == CaseSource.Story)
+            {
+                DrawStoryFolder(canvas, flow, big);
+            }
+            else
+            {
+                DrawBigFolder(canvas, flow, desk[flow.Picked], big, scene, justClosed == flow.Picked);
+            }
         }
 
         Paper.Note(canvas, flow.Note, 216);
-        Paper.Keys(canvas, "Enter: open   Tab: straight in   Esc: clearance");
+        Paper.Keys(canvas, desk.Count > 0 && desk[flow.Picked].Source == CaseSource.Story ? "Enter: read   Esc: clearance" : "Enter: open   Tab: straight in   Esc: clearance");
     }
 
     private static int IndexOfCase(IReadOnlyList<CaseEntry> desk, string id)
@@ -114,7 +122,7 @@ public static partial class PaperScreens
         return true;
     }
 
-    private static string NumberOf(CaseEntry entry) => entry.Number > 0 ? $"{entry.Number:00}" : entry.Source == CaseSource.StandIn ? "--" : "++";
+    private static string NumberOf(CaseEntry entry) => entry.Number > 0 ? $"{entry.Number:00}" : entry.Source == CaseSource.StandIn ? "--" : entry.Source == CaseSource.Story ? "::" : "++";
 
     /// <summary>The picked folder: closed with its stamp and best time, open with its photograph, or sealed with a number only.</summary>
     private static void DrawBigFolder(HudCanvas canvas, ScreenFlow flow, CaseEntry entry, Rectangle at, Texture2D? scene, bool stamping)

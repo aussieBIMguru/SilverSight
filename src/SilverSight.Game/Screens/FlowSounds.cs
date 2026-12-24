@@ -52,7 +52,7 @@ public static class FlowSounds
             };
         }
 
-        if (after.Screen == FlowScreen.Dossier && after.Spread != spreadBefore)
+        if (after.Screen is FlowScreen.Dossier or FlowScreen.Story && after.Spread != spreadBefore)
         {
             return Sounds.PageTurn;
         }

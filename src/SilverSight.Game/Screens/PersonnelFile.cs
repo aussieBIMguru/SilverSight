@@ -17,6 +17,13 @@ public sealed record CaseRecord
     /// any number of runs. A file written before there were badges has none.
     /// </summary>
     public string[] Badges { get; init; } = [];
+
+    /// <summary>
+    /// The things brought back from this case, by the level's own name for each: every quest item held
+    /// when it was closed, on any run (R22). The story dossier reads its hidden evidence from here. A file
+    /// written before this was kept has none.
+    /// </summary>
+    public string[] Found { get; init; } = [];
 }
 
 /// <summary>
@@ -62,13 +69,40 @@ public sealed record PersonnelFile
             best[clearance] = seconds;
         }
 
-        CaseRecord after = new() { BestClearance = CaseLadder.AfterClosing(BestOf(caseId), clearance), BestSeconds = best, Badges = before?.Badges ?? [] };
+        CaseRecord after = (before ?? new CaseRecord()) with { BestClearance = CaseLadder.AfterClosing(BestOf(caseId), clearance), BestSeconds = best, Badges = before?.Badges ?? [], Found = before?.Found ?? [] };
         return this with { Cases = new Dictionary<string, CaseRecord>(Cases) { [caseId] = after }, FieldSeconds = FieldSeconds + MathF.Max(0f, seconds) };
     }
 
     /// <summary>Whether a badge has ever been earned on a case.</summary>
     public bool HasBadge(string caseId, BadgeKind badge) =>
         Cases.TryGetValue(caseId, out CaseRecord? record) && record.Badges is not null && Array.IndexOf(record.Badges, badge.ToString()) >= 0;
+
+    /// <summary>Whether a thing has ever been brought back from a case.</summary>
+    public bool HasFound(string caseId, string item) =>
+        Cases.TryGetValue(caseId, out CaseRecord? record) && record.Found is not null && Array.IndexOf(record.Found, item) >= 0;
+
+    /// <summary>
+    /// This file with what a run brought back added to a case's. Like badges, only ever added. A case with
+    /// no record yet (never closed) is left alone.
+    /// </summary>
+    public PersonnelFile WithFound(string caseId, IReadOnlyList<string> found)
+    {
+        if (found.Count == 0 || !Cases.TryGetValue(caseId, out CaseRecord? before))
+        {
+            return this;
+        }
+
+        List<string> held = [.. before.Found ?? []];
+        foreach (string item in found)
+        {
+            if (!held.Contains(item))
+            {
+                held.Add(item);
+            }
+        }
+
+        return this with { Cases = new Dictionary<string, CaseRecord>(Cases) { [caseId] = before with { Found = [.. held] } } };
+    }
 
     /// <summary>
     /// This file with a run's badges added to a case's. Badges are only ever added: a worse run later

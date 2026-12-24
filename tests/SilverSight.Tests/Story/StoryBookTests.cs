@@ -1,0 +1,191 @@
+using SilverSight.Sim.Levels;
+using SilverSight.Sim.Story;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Tests.Story;
+
+/// <summary>
+/// The story dossier's rule (R22; Gavin, 24 Dec 2026): a file is given only what it has earned. Nothing
+/// written for later is on any page it can turn to, a locked tab says nothing, and a bar keeps no words.
+/// </summary>
+public sealed class StoryBookTests
+{
+    /// <summary>Every stage a file can be at: so many missions closed in order, with or without their evidence, at two clearances.</summary>
+    public static TheoryData<int, bool, int> Stages
+    {
+        get
+        {
+            TheoryData<int, bool, int> stages = [];
+            for (int missions = 0; missions <= StoryProgress.Missions; missions++)
+            {
+                stages.Add(missions, false, 0);
+                stages.Add(missions, true, 1);
+            }
+
+            return stages;
+        }
+    }
+
+    private static IEnumerable<string> Shown(StoryPage page) => [page.Heading, page.Stamp, .. page.Lines.Select(line => line.Text)];
+
+    [Theory]
+    [MemberData(nameof(Stages))]
+    public void NoPage_HoldsAnythingWrittenForLater(int missions, bool evidence, int clearance)
+    {
+        StoryProgress progress = StoryProgress.Through(missions, evidence, clearance);
+        List<StoryPage> pages = StoryBook.Pages(progress);
+        HashSet<string> shown = [.. pages.SelectMany(Shown)];
+        string everything = string.Join('\n', shown);
+
+        foreach (StorySheet sheet in StoryBook.Sheets)
+        {
+            bool sheetOpen = sheet.Open(progress);
+            foreach (StoryText text in (IEnumerable<StoryText>)[.. sheet.Headings, .. sheet.Stamps, .. sheet.Texts])
+            {
+                // A label that is also on a page already earned (FINDING, CLOSED) gives nothing away.
+                if ((sheetOpen && text.Open(progress)) || shown.Contains(text.Text) || text.Text == sheet.LockedHeading)
+                {
+                    continue;
+                }
+
+                Assert.False(everything.Contains(text.Text, StringComparison.Ordinal), $"'{text.Text}' ({sheet.Id}) is shown with {missions} closed.");
+            }
+        }
+
+        // And nothing at all is said about a mission still ahead, or by a tab still locked.
+        foreach (StoryPage page in pages)
+        {
+            Assert.False(page.Mission > missions && !page.Locked, $"{page.Id} is open with {missions} closed.");
+            if (page.Locked)
+            {
+                Assert.Empty(page.Lines);
+                Assert.Null(page.Portrait);
+                Assert.Equal(StoryBook.LockedStamp, page.Stamp);
+            }
+        }
+    }
+
+    [Fact]
+    public void ANewFile_HasATabForEveryMissionAndPerson_AndTheyGiveNothingAway()
+    {
+        List<StoryPage> pages = StoryBook.Pages(StoryProgress.Through(0, evidence: false));
+        List<StoryPage> locked = [.. pages.Where(page => page.Locked)];
+
+        // Twelve missions and the two people not yet met; the four colleagues have cards from the first day.
+        Assert.Equal(StoryProgress.Missions, locked.Count(page => page.Kind == StoryPageKind.Account));
+        Assert.Equal(2, locked.Count(page => page.Kind == StoryPageKind.Person));
+        Assert.Equal(4, pages.Count(page => page is { Kind: StoryPageKind.Person, Locked: false, PortraitShown: true }));
+        Assert.Equal("? ? ?", pages.Single(page => page.Kind == StoryPageKind.Unknown).Heading);
+
+        string[] secrets = ["BARRACKS", "TRAIN", "VIENNA", "SAFEHOUSE", "EMBASSY", "ARCHIVE", "CORVANE", "VARRICK", "MERIDIAN", "WARDEN"];
+        string said = string.Join('\n', pages.SelectMany(Shown)).ToUpperInvariant();
+        foreach (string secret in secrets)
+        {
+            // As a word: Hask "trained" Sparrow, which is no train.
+            Assert.DoesNotMatch($@"\b{secret}\b", said);
+        }
+
+        foreach (StoryPage tab in locked)
+        {
+            Assert.Matches(@"^(CASE \d\d|SUBJECT [A-Z])$", tab.Heading);
+        }
+    }
+
+    [Fact]
+    public void WhoeverIsBehindIt_IsNotNamed_UntilTheLastMissionIsClosed()
+    {
+        for (int missions = 0; missions < StoryProgress.Missions; missions++)
+        {
+            string said = string.Join('\n', StoryBook.Pages(StoryProgress.Through(missions, evidence: true, clearance: 2)).SelectMany(Shown));
+            Assert.DoesNotContain("meridian", said, StringComparison.OrdinalIgnoreCase);
+        }
+
+        StoryPage last = StoryBook.Pages(StoryProgress.Through(StoryProgress.Missions, evidence: true)).Single(page => page.Kind == StoryPageKind.Unknown);
+        Assert.Equal("THE MERIDIAN", last.Heading);
+        Assert.DoesNotContain(last.Lines, line => line.Ink == StoryInk.Redacted);
+    }
+
+    [Fact]
+    public void AMissionClosedWithoutItsEvidence_GetsMarshsHint_AndOneClosedWithItGetsThePage()
+    {
+        StoryPage Clues(StoryProgress progress) => StoryBook.Pages(progress).Single(page => page is { Kind: StoryPageKind.Clues, Mission: 1 });
+
+        StoryPage with = Clues(StoryProgress.Through(1, evidence: true));
+        Assert.Contains(with.Lines, line => line.Text.Contains("draft of a letter", StringComparison.Ordinal));
+        Assert.DoesNotContain(with.Lines, line => line.Ink == StoryInk.Marsh);
+
+        StoryPage without = Clues(StoryProgress.Through(1, evidence: false));
+        Assert.DoesNotContain(without.Lines, line => line.Text.Contains("draft of a letter", StringComparison.Ordinal));
+        Assert.Single(without.Lines, line => line.Ink == StoryInk.Marsh);
+
+        // Where the level has no such thing in it yet, there is nothing to hint at, and the page says so.
+        StoryPage unplaced = Clues(StoryProgress.Through(1, evidence: false) with { Placed = new HashSet<int>() });
+        Assert.DoesNotContain(unplaced.Lines, line => line.Ink == StoryInk.Marsh);
+        Assert.Equal(StoryBook.NothingYet, unplaced.Lines[^1].Text);
+    }
+
+    [Fact]
+    public void SparrowsSheet_IsMostlyBars_AndTheyLiftAsTheGameGoesOn()
+    {
+        int before = int.MaxValue;
+        for (int missions = 0; missions <= StoryProgress.Missions; missions++)
+        {
+            StoryPage sheet = StoryBook.Pages(StoryProgress.Through(missions, evidence: true)).Single(page => page.Kind == StoryPageKind.Sparrow);
+            Assert.False(sheet.PortraitShown);
+            List<StoryLine> bars = [.. sheet.Lines.Where(line => line.Ink == StoryInk.Redacted)];
+            Assert.All(bars, bar => Assert.True(bar.Text.All(letter => letter == StoryBook.BarLetter)));
+            Assert.True(bars.Count <= before, $"A bar came back at {missions}.");
+            before = bars.Count;
+            if (missions == 0)
+            {
+                Assert.True(bars.Count >= 8, "A new file's sheet should be heavily redacted.");
+            }
+        }
+
+        // Something is never lifted: the name.
+        Assert.True(before >= 1);
+        Assert.True(before <= 2);
+    }
+
+    [Fact]
+    public void WhatOnlyAHarderClearanceShows_IsOnlyOnAFileThatClosedItThere()
+    {
+        const string log = "The duty log shows";
+        StoryPage Archive(int clearance) => StoryBook.Pages(StoryProgress.Through(6, evidence: false, clearance)).Single(page => page is { Kind: StoryPageKind.Clues, Mission: 6 });
+        Assert.DoesNotContain(Archive(0).Lines, line => line.Text.StartsWith(log, StringComparison.Ordinal));
+        Assert.Contains(Archive(1).Lines, line => line.Text.StartsWith(log, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ALetterFoundEarly_NamesItsMan_BeforeHeHasAFace()
+    {
+        StoryPage Varrick(StoryProgress progress) => StoryBook.Pages(progress).Single(page => page.Id == "varrick");
+        Assert.True(Varrick(StoryProgress.Through(1, evidence: false)).Locked);
+
+        StoryPage named = Varrick(StoryProgress.Through(1, evidence: true));
+        Assert.Equal("A. VARRICK", named.Heading);
+        Assert.False(named.PortraitShown);
+        Assert.Single(named.Lines);
+
+        StoryPage met = Varrick(StoryProgress.Through(5, evidence: false));
+        Assert.True(met.PortraitShown);
+        Assert.Equal(2, met.Lines.Count);
+    }
+
+    [Fact]
+    public void TheEvidenceTheStoryExpects_IsWhatTheBuiltLevelsCallIt()
+    {
+        // Missions 1 to 3 have theirs in the level today. 4 to 6 do not yet: their names are here for when they do.
+        (int Mission, LevelDef Level)[] built = [(1, Barracks.Build()), (2, Train.Build()), (3, Vienna.Build())];
+        foreach ((int mission, LevelDef level) in built)
+        {
+            string item = StoryBook.EvidenceItem(mission)!;
+            Assert.Contains(level.Items, thing => thing.Id == item && thing.Kind == ItemKind.Quest);
+        }
+
+        for (int mission = 1; mission <= 6; mission++)
+        {
+            Assert.NotNull(StoryBook.EvidenceItem(mission));
+        }
+    }
+}
