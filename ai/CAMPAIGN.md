@@ -18,12 +18,13 @@ The plot, cast, dossier writing, clues, choices and ending are in [`STORY.md`](S
 | 6 | **The Archive** | Your own headquarters at night. Nobody may be killed. |
 | 7 | **Shipyard** | Rain, cranes and containers. Sniper work. |
 | 8 | **Jungle ◆** | River gullies, then storm the gates with commandos |
-| 9 | **Black Site** | A prison with no name. No weapons, no gadgets. |
-| 10 | **Observatory** | A mountain top in a blizzard |
-| 11 | **Volcano: The Lair ◆** | Lava tubes, monorail, living quarters. Corvane. |
-| 12 | **Volcano: Countdown ◆** | Control room and silo, against the clock. Varrick. |
+| 9 | **Prison** (was Black Site) | A prison with no name. A break-out: a fight from the cell to the loading bay. |
+| 10 | **Summit** (was Observatory) | An observatory on a mountain top in a blizzard. A run up one road. |
+| 11 | **Tower** | A city office tower at night. Roof down to the street: quiet at the top, loud at the bottom. |
+| 12 | **Volcano: The Lair ◆** | Lava tubes, monorail, living quarters. Corvane. |
+| 13 | **Volcano: Countdown ◆** | Control room and silo, against the clock. Varrick. |
 
-Missions 11 and 12 split Gavin's single volcano mission, so each boss gets a finale.
+Missions 12 and 13 split Gavin's single volcano mission, so each boss gets a finale.
 
 ## Difficulty
 
@@ -60,16 +61,17 @@ Each column adds to the ones before it.
 | 6 | The Archive | Read the WARDEN file; leave; kill nobody | Copy the duty log | Leave no trace: nobody knocked out, no alarms |
 | 7 | Shipyard | Plant the tracker; escape | Photograph the cargo; disable the cameras | Drop the spotters unheard |
 | 8 | Jungle | Blow the gate; find the plans | Free the scientists; plant a charge on the radio mast | Destroy the anti-air guns |
-| 9 | Black Site | Recover your gear; escape | Wipe your file | Get the other prisoner out alive |
-| 10 | Observatory | Break the uplink; confront Ellery | Copy the guidance data | Take Ellery alive |
-| 11 | The Lair | Find a red card; beat Corvane | Free the launch technicians | Plant charges on the reactor pumps |
-| 12 | Countdown | Stop the launch; beat Varrick | Wipe the launch computers | Escape before the lair blows |
+| 9 | Prison | Recover your gear; escape | Wipe your file | Get the other prisoner out alive |
+| 10 | Summit | Break the uplink; confront Ellery | Copy the guidance data | Take Ellery alive |
+| 11 | Tower | Find where the money goes; reach the street | Copy the partners' ledger | Leave the cleaners unharmed and ring no alarm before you have it |
+| 12 | The Lair | Find a red card; beat Corvane | Free the launch technicians | Plant charges on the reactor pumps |
+| 13 | Countdown | Stop the launch; beat Varrick | Wipe the launch computers | Escape before the lair blows |
 
 - **Knocking out is never killing.** Mission 6's "kill nobody" and Mission 9's "kill nobody before you're armed" both allow the strike and sleeper darts, though a sleeper who is found raises the alarm.
 - **Choices don't block completion.** On Agent and Secret Agent, "confront Ellery" and "beat Corvane" count whether they live or die.
-- The help earned by sparing them (`STORY.md`, Mission 12) is never needed to win, and the balance ignores it.
+- The help earned by sparing them (`STORY.md`, Mission 13) is never needed to win, and the balance ignores it.
 
-On Agent, the clock in Mission 12 is generous enough to never be the reason you lose.
+On Agent, the clock in Mission 13 is generous enough to never be the reason you lose.
 
 ### What each mission shows off
 
@@ -86,9 +88,10 @@ Each mission teaches or stretches one or two devices, so they never all arrive a
 | 7 | Shipyard | Tracker, spotlights, camera network |
 | 8 | Jungle | Charges, generator and power lines, gun towers |
 | 9 | Black Site | Cell doors, stolen cards, camera room, no gadgets |
-| 10 | Observatory | Terminals, uplink, power cuts in a blizzard |
-| 11 | The Lair | All three card levels, blast doors, charges |
-| 12 | Countdown | Launch terminals under a clock |
+| 10 | Summit | Terminals, uplink, power cuts in a blizzard |
+| 11 | Tower | Lifts that lock, glass, a safe, terminals |
+| 12 | The Lair | All three card levels, blast doors, charges |
+| 13 | Countdown | Launch terminals under a clock |
 
 ### Set piece: the laser grid (Mission 6)
 

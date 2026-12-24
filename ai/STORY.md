@@ -71,13 +71,13 @@ You stop him. There's peace, for now. Then a room full of comfortable people clo
 
 ### Hidden evidence
 
-One optional item in each mission adds a page. If you finish without it, Marsh leaves a riddle hinting at the spot ("Men never look inside the piano. I've hidden things there for years."). Collect all twelve and the last scene shows a face instead of a shadow.
+One optional item in each mission adds a page. If you finish without it, Marsh leaves a riddle hinting at the spot ("Men never look inside the piano. I've hidden things there for years."). Collect all thirteen and the last scene shows a face instead of a shadow.
 
 ### The Meridian's symbol
 
 Hidden once in every mission and never pointed out. The dossier says nothing about it until the end, when the results screen counts how many you walked past.
 
-## 4. The twelve missions
+## 4. The thirteen missions
 
 Each lists the turn it adds, the fair clue (**C**), the hidden evidence (**E**), and where the symbol is (**S**). The quoted lines are samples to set the voices.
 
@@ -140,18 +140,22 @@ Each lists the turn it adds, the fair clue (**C**), the hidden evidence (**E**),
 **10. Observatory.** A blizzard. Break the uplink. Corner Ellery.
 - *Turn:* she came to trade the last copy of the dossier for her freedom. Varrick laughed and left her there with the clock running. "One favour," she says. "I only ever meant to do the one. You were bleeding, and they had a helicopter."
 - **The favour was your life.** The dossier has hinted at it: your file has a week missing nine years ago, Hask won't discuss it, and her resignation letter is dated the day after.
-- She knows where the volcano is, and tells you either way. It's the first honest thing she's done in years.
-- **Your choice:** take her alive, or don't. On Covert Agent, taking her alive is an objective. Alive, she helps in Mission 12.
+- She never knew where the volcano is. She knows who pays for it, and tells you either way: a front company, Calder & Voss Mineral Survey, with offices in a city tower. It's the first honest thing she's done in years. (Changed with Gavin, 24 Dec 2026: the place is found in TOWER, not handed over.)
+- **Your choice:** take her alive, or don't. On Covert Agent, taking her alive is an objective. Alive, she helps in Mission 13.
 - **E** Her resignation letter, dated nine years ago and never sent. **S** Engraved on the telescope.
 - **Quill's gadget: Hand Warmers.** Homemade. Two uses: warm hands, or a melted lock. "Not both. Please, not both."
 
-**11. The Lair.** Free the technicians. Beat Corvane.
+**11. Tower.** A city office tower at night, the offices of Calder & Voss Mineral Survey. Dropped on the roof; down floor by floor to the street.
+- Quiet at the top: find where the money goes (shipping records, a survey map, fuel deliveries). Taking it trips the building, and the rest is a fight down to the street.
+- Added with Gavin, 24 Dec 2026 ("an office tower where we hunt down the location of the base of operations vs just going right to it"). Its turn, evidence and Marsh's lines are Claude's until Gavin has read them (ounds/R27_TOWER.md).
+
+**12. The Lair.** Free the technicians. Beat Corvane.
 - **Your choice:** once he's beaten he drops the gun and straightens his cuffs. Lower your weapon and he goes; shoot and he doesn't. Either way the objective counts.
 - *Turn:* before the fight he offers you his fee to walk away, for Hask's sake. If you've read the matchbook, you know Hask once asked him to come home.
 - **E** Corvane's unopened letter from Hask. **S** Varrick's dinner plates.
 - **Quill's gadget: the Tie Clip.** A tiny charge for one blast door. "I'd stand further back than you're thinking."
 
-**12. Countdown.** Stop the launch. Beat Varrick. Get out.
+**13. Countdown.** Stop the launch. Beat Varrick. Get out.
 - **If Ellery is alive,** she radios a launch-room code that adds two minutes to the clock. Her voice shakes. Her last words are the only order she ever gives without signing it: "Come home."
 - **If you spared Corvane,** a blast door that should be locked is standing open, and there's a hat on the hook beside it.
 - Both are gifts, never needed. The mission is balanced to be won without either.

@@ -40,3 +40,18 @@ Objectives (CAMPAIGN.md updated to match, since "kill nobody before you're armed
 Objectives stay as CAMPAIGN has them: break the uplink, confront Ellery; Secret: copy the guidance data; Covert: take Ellery alive.
 
 Who is shooting at you (Claude's default, to check): Ellery's own contractors, the same people as BLACKSITE, in white snow smocks. Varrick has left her there; they are all she has.
+
+## Later the same day
+
+- Names (Gavin: "black site = PRISON, observatory = SUMMIT? just for naming"): BLACKSITE is **PRISON**, OBSERVATORY is **SUMMIT**. Bay, id, class, files and screen title all use the new word.
+- A new mission, **TOWER**, goes in after SUMMIT as mission 11 (Gavin: "an office tower where we hunt down the location of the base of operations vs just going right to it"). Lair and Countdown become 12 and 13.
+- So Ellery gives a name, not a place: the front company Calder & Voss Mineral Survey, with offices in a city tower.
+
+## TOWER (mission 11, R27)
+
+| Question | Answer |
+|---|---|
+| Count | Thirteen missions; nothing cut |
+| Story hook | Ellery gives a name, not a place |
+| Shape | Roof down to the street: penthouse, executive floor, records floor, trading floor, lobby. One way down each floor |
+| Style | Quiet top, loud bottom: the top two floors are after-hours offices with a few guards and cleaners; taking the location trips the building, the lifts lock, and the rest is a run-and-gun fight down with squads coming up the stairs |
