@@ -134,6 +134,12 @@ public sealed record ObjectiveDef(string Id, ObjectiveKind Kind, string Text)
     /// </summary>
     public int[] Allowed { get; init; } = [];
 
+    /// <summary>
+    /// For <see cref="AvoidRule.GuardDeaths"/>: ids of figures whose deaths this rule does not count,
+    /// though they are set against you: a hired watcher among police.
+    /// </summary>
+    public string[] Except { get; init; } = [];
+
     /// <summary>A line from your handler when this is done, or when this rule lifts; null for none.</summary>
     public string? Radio { get; init; }
 }

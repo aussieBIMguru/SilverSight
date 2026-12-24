@@ -18,18 +18,20 @@ public static partial class Vienna
     /// <summary>How long a hedge is, how thick, and how wide the slot between it and the wall behind.</summary>
     public const float HedgeLength = 5f, HedgeThick = 1.4f, HedgeSlot = 0.9f;
 
+    /// <summary>How tall the railings round each bridge's steps are: a jump is 0.62, and the top step is 3.3.</summary>
+    public const float BridgeRailHeight = 4.4f;
+
     /// <summary>
     /// Every place made to hide in: its name ("nook." or "hedge." and where), the spot to crouch at, and
     /// which way the street lies from there (a unit step). The tests walk a policeman past each.
     /// </summary>
     public static IReadOnlyList<(string Id, Vector2 Spot, Vector2 Out)> Hides => _hides;
 
-    private static readonly List<(string Id, Vector2 Spot, Vector2 Out)> _hides = [];
+    private static (string Id, Vector2 Spot, Vector2 Out)[] _hides = [];
 
     private static void BuildStreets(Site s)
     {
         LevelBuilder b = s.Builder;
-        _hides.Clear();
 
         // The lamp hangs well clear of the top of its post. In the first build it sat a hand above a
         // solid post and threw a black square at its own foot: the darkest place in a lit street.
@@ -53,6 +55,9 @@ public static partial class Vienna
 
             b.Lamp($"street.lamp.{i + 1}", room, new Vector3(x, 3.9f, z), GasLamp, 13f);
             b.Scenery($"street.post.{i + 1}", room, new Vector3(x - 0.05f, 0f, z - 0.05f), new Vector3(x + 0.05f, 3f, z + 0.05f), "hull_rust");
+
+            // A thin neck joins post and lantern (BARRACKS' way): filed under ground far off, so it throws no shadow at the lamp's foot.
+            b.Scenery($"street.neck.{i + 1}", room == s.Anywhere ? s.Yard.At(150f, 117f) : s.Anywhere, new Vector3(x - 0.025f, 3f, z - 0.025f), new Vector3(x + 0.025f, 3.95f, z + 0.025f), "gun_black");
             b.Scenery($"street.lantern.{i + 1}", room, new Vector3(x - 0.18f, 3.95f, z - 0.18f), new Vector3(x + 0.18f, 4.15f, z + 0.18f), "hull_rust");
         }
 
@@ -78,7 +83,7 @@ public static partial class Vienna
             if (stood)
             {
                 float middle = along + HedgeLength / 2f, slot = wall + sign * HedgeSlot / 2f;
-                _hides.Add(("hedge." + id, alongX ? new Vector2(middle, slot) : new Vector2(slot, middle), alongX ? new Vector2(0f, sign) : new Vector2(sign, 0f)));
+                s.Hides.Add(("hedge." + id, alongX ? new Vector2(middle, slot) : new Vector2(slot, middle), alongX ? new Vector2(0f, sign) : new Vector2(sign, 0f)));
             }
         }
 
@@ -120,7 +125,7 @@ public static partial class Vienna
             if (stood)
             {
                 float middle = along + NookPier + NookGap / 2f, back = wall + sign * 0.45f;
-                _hides.Add(("nook." + id, alongX ? new Vector2(middle, back) : new Vector2(back, middle), alongX ? new Vector2(0f, sign) : new Vector2(sign, 0f)));
+                s.Hides.Add(("nook." + id, alongX ? new Vector2(middle, back) : new Vector2(back, middle), alongX ? new Vector2(0f, sign) : new Vector2(sign, 0f)));
             }
         }
 
@@ -157,6 +162,12 @@ public static partial class Vienna
             s.Against($"bridge.pier.{x:0}.e", x + 1.7f, 12.05f, x + 2.3f, 12.9f, 3.3f, "wall_stone", 1.7f);
             s.Against($"bridge.steps.{x:0}.high", x + 2.4f, 12.3f, x + 5.55f, 14.6f, 1.2f, "wall_stone", 1.7f);
             s.Against($"bridge.steps.{x:0}.low", x + 5.55f, 12.3f, x + 6.45f, 14.6f, 0.6f, "wall_stone", 1.7f);
+
+            // Iron railings down the open side of the flight and a gate across its foot, well over head
+            // height: the steps could be jumped up to the deck, where an unseen wall stopped you (third
+            // review). What stops you now is something you can see.
+            s.Against($"bridge.rail.{x:0}.side", x + 2.4f, 14.6f, x + 7.5f, 14.7f, BridgeRailHeight, "railing", 1f);
+            s.Against($"bridge.rail.{x:0}.gate", x + 7.4f, 12.3f, x + 7.5f, 14.6f, BridgeRailHeight, "railing", 1f);
         }
 
         // The spare magazine nobody asked about: in the dark on the quay, behind the first bridge's steps.

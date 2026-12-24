@@ -7627,6 +7627,7 @@
           "Rule": "Alarm",
           "Count": 0,
           "Allowed": [],
+          "Except": [],
           "Radio": null
         },
         {
@@ -7640,6 +7641,7 @@
           "Rule": "Alarm",
           "Count": 0,
           "Allowed": [],
+          "Except": [],
           "Radio": null
         },
         {
@@ -7653,6 +7655,7 @@
           "Rule": "HarmCivilian",
           "Count": 0,
           "Allowed": [],
+          "Except": [],
           "Radio": null
         },
         {
@@ -7668,6 +7671,7 @@
           "Rule": "Alarm",
           "Count": 0,
           "Allowed": [],
+          "Except": [],
           "Radio": null
         },
         {
@@ -7683,6 +7687,7 @@
           "Rule": "Alarm",
           "Count": 0,
           "Allowed": [],
+          "Except": [],
           "Radio": null
         },
         {
@@ -7696,6 +7701,7 @@
           "Rule": "Alarm",
           "Count": 0,
           "Allowed": [],
+          "Except": [],
           "Radio": "Files received. Make all the noise you like."
         },
         {
@@ -7713,6 +7719,7 @@
           "Rule": "Alarm",
           "Count": 0,
           "Allowed": [],
+          "Except": [],
           "Radio": null
         }
       ],
