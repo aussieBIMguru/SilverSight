@@ -175,7 +175,9 @@ public static class Synth
             float time = i / (float)sampleRate;
             float local = time - voice.Delay;
 
-            float frequency = voice.Frequency * MathF.Pow(voice.Sweep, local / envelopeSeconds);
+            // The sweep is a ratio: a negative one has no power, and would turn the whole mix to nothing
+            // (it did: SHIPYARD's thunder was silent for it). Anything not above zero means no sweep.
+            float frequency = voice.Sweep > 0f ? voice.Frequency * MathF.Pow(voice.Sweep, local / envelopeSeconds) : voice.Frequency;
             if (voice.VibratoRate > 0f)
             {
                 frequency *= 1f + (voice.VibratoDepth * MathF.Sin(MathF.Tau * voice.VibratoRate * local));

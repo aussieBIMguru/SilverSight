@@ -40,9 +40,9 @@ public static partial class Sounds
 
             // The roll: a mid rumble that holds for the whole window and then stops short, so that the
             // end of the sound is the end of the cover.
-            new SynthVoice { Wave = Waveform.Noise, Frequency = 1400f, Volume = 1f, Attack = 0.02f, Decay = 0.3f, Sustain = 0.75f, Hold = 0.85f, Release = 0.3f, Lowpass = 700f },
-            new SynthVoice { Wave = Waveform.Saw, Frequency = 52f, Volume = 0.55f, Attack = 0.01f, Decay = 0.3f, Sustain = 0.7f, Hold = 0.85f, Release = 0.3f, VibratoRate = 11f, VibratoDepth = 0.35f, Lowpass = 420f },
-            new SynthVoice { Wave = Waveform.Sine, Frequency = 62f, Sweep = -0.3f, Volume = 0.9f, Attack = 0.005f, Decay = 0.4f, Sustain = 0.6f, Hold = 0.75f, Release = 0.3f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1400f, Volume = 1f, Attack = 0.02f, Decay = 0.3f, Sustain = 0.75f, Hold = 1f, Release = 0.3f, Lowpass = 700f },
+            new SynthVoice { Wave = Waveform.Saw, Frequency = 52f, Volume = 0.55f, Attack = 0.01f, Decay = 0.3f, Sustain = 0.7f, Hold = 1f, Release = 0.3f, VibratoRate = 11f, VibratoDepth = 0.35f, Lowpass = 420f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 62f, Sweep = 0.6f, Volume = 0.9f, Attack = 0.005f, Decay = 0.4f, Sustain = 0.6f, Hold = 0.9f, Release = 0.3f },
         ])
         { Volume = 1f },
     ];
@@ -54,7 +54,7 @@ public sealed partial class SoundDirector
     /// How loud the rain is under the open sky, and each of the storm's sounds. The rain was 0.34 and
     /// drowned the rest (Gavin, 24 Dec 2026: "rain is way too loud, needs to be like at least half as loud").
     /// </summary>
-    public const float RainVolume = 0.14f;
+    public const float RainVolume = 0.1f;
 
     /// <inheritdoc cref="RainVolume"/>
     public const float ThunderVolume = 1f;

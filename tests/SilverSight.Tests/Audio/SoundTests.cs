@@ -55,6 +55,26 @@ public sealed class SoundTests
             name => Assert.Contains(name, names));
     }
 
+    [Fact]
+    public void Thunder_IsLoudForTheWholeOfItsWindow_AndNoVoiceAnywhereHasASweepThatCannotBeRendered()
+    {
+        // SHIPYARD's thunder was silent: one voice had a negative sweep, which has no power, and that
+        // turned every sample it touched to nothing. The roll must be heard for as long as it hides a shot.
+        short[] thunder = Synth.Render(Sounds.Storm.Single(preset => preset.Name == Sounds.Thunder));
+        int window = (int)(new StormDef().ThunderSeconds * Synth.DefaultSampleRate), tenth = Synth.DefaultSampleRate / 10;
+        Assert.True(thunder.Length >= window, "The thunder is shorter than the cover it gives.");
+        for (int from = 0; from + tenth <= window - tenth; from += tenth)
+        {
+            Assert.True(Level(thunder.AsSpan(from, tenth)) > 0.05, $"The thunder all but stops {from / (float)Synth.DefaultSampleRate:0.0} s in.");
+        }
+
+        Assert.All(Sounds.All.Concat(Sounds.Storm).SelectMany(preset => preset.Voices), voice => Assert.True(voice.Sweep > 0f));
+
+        // And the synth itself no longer falls over one: it is played with no sweep.
+        SynthVoice voice = new() { Wave = Waveform.Sine, Frequency = 220f, Hold = 0.2f };
+        Assert.Equal(Synth.Render(new SfxPreset("plain", [voice])), Synth.Render(new SfxPreset("plain", [voice with { Sweep = -0.3f }])));
+    }
+
     [Theory]
     [MemberData(nameof(Names))]
     public void Sound_IsAudible_NotClipped_AShortEffect_AndTheSameEveryTime(string name)

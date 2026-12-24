@@ -48,7 +48,7 @@ public static partial class Music
         {
             // A struck hollow log: a sine that drops a little as it is hit, and the knock of the stick.
             float hertz = pitch switch { 0 => 98f, 1 => 131f, _ => 174f };
-            voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = hertz, Sweep = -0.12f, Volume = volume, Delay = at, Attack = 0.001f, Decay = 0.11f, Sustain = 0f, Hold = 0f, Release = 0.07f });
+            voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = hertz, Sweep = 0.88f, Volume = volume, Delay = at, Attack = 0.001f, Decay = 0.11f, Sustain = 0f, Hold = 0f, Release = 0.07f });
             voices.Add(new SynthVoice { Wave = Waveform.Noise, Frequency = 900f, Volume = volume * 0.25f, Delay = at, Attack = 0.0005f, Decay = 0.012f, Sustain = 0f, Hold = 0f, Release = 0.01f, Lowpass = 1800f });
         }
 
@@ -96,7 +96,7 @@ public static partial class Music
                     if (n % 3 == 0)
                     {
                         // The deep drum on each of the bar's two beats.
-                        voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = 62f, Sweep = -0.3f, Volume = 0.5f, Delay = at, Attack = 0.001f, Decay = 0.2f, Sustain = 0f, Hold = 0f, Release = 0.12f });
+                        voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = 62f, Sweep = 0.5f, Volume = 0.5f, Delay = at, Attack = 0.001f, Decay = 0.2f, Sustain = 0f, Hold = 0f, Release = 0.12f });
                     }
                 }
                 else if (n is 0 or 3 || (n == 5 && bar % 2 == 1) || (n == 2 && bar % 4 == 2))

@@ -98,7 +98,7 @@ public static partial class Music
             {
                 foreach ((float at, float pitch, float volume) in ((float, float, float)[])[(0f, 82f, 0.34f), (2f, 110f, 0.2f)])
                 {
-                    voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = pitch, Sweep = -0.35f, Volume = volume, Delay = (start + beat * 3f + at) * quaver, Attack = 0.001f, Decay = 0.11f, Sustain = 0f, Hold = 0f, Release = 0.07f });
+                    voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = pitch, Sweep = 0.5f, Volume = volume, Delay = (start + beat * 3f + at) * quaver, Attack = 0.001f, Decay = 0.11f, Sustain = 0f, Hold = 0f, Release = 0.07f });
                     voices.Add(new SynthVoice { Wave = Waveform.Noise, Frequency = 900f, Volume = volume * 0.35f, Delay = (start + beat * 3f + at) * quaver, Attack = 0.001f, Decay = 0.03f, Sustain = 0f, Hold = 0f, Release = 0.02f, Lowpass = 1400f });
                 }
             }

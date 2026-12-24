@@ -167,7 +167,7 @@ internal static class Program
     {
         try
         {
-            foreach (SilverSight.Engine.Audio.SfxPreset preset in SilverSight.Game.Audio.Sounds.All)
+            foreach (SilverSight.Engine.Audio.SfxPreset preset in SilverSight.Game.Audio.Sounds.All.Concat(SilverSight.Game.Audio.Sounds.Storm))
             {
                 short[] samples = SilverSight.Engine.Audio.Synth.Render(preset);
                 SilverSight.Engine.Audio.Synth.SaveWav(Path.Combine(folder, preset.Name + ".wav"), samples);

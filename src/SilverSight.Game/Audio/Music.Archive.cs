@@ -94,7 +94,7 @@ public static partial class Music
                 (float At, bool High)[] hands = bar % 2 == 0 ? [(0.5f, true), (2f, false), (2.5f, true)] : [(1.5f, true), (2.5f, false), (3.5f, true), (3f + ArchiveSwing / 2f, true)];
                 foreach ((float at, bool high) in hands)
                 {
-                    voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = high ? 392f : 262f, Sweep = -0.25f, Volume = 0.16f, Delay = (start + Swung(at)) * beat, Attack = 0.001f, Decay = 0.06f, Sustain = 0f, Hold = 0f, Release = 0.04f });
+                    voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = high ? 392f : 262f, Sweep = 0.75f, Volume = 0.16f, Delay = (start + Swung(at)) * beat, Attack = 0.001f, Decay = 0.06f, Sustain = 0f, Hold = 0f, Release = 0.04f });
                 }
             }
 

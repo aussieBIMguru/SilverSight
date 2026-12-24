@@ -198,6 +198,17 @@ Seen in stills: the sky lit on the first stroke and dimmer on the second, from t
 
 Not seen or heard: the new thunder and the quieter rain have not been heard by anyone. The flash has not been seen moving. Nobody has played against the louder shot; 140 m, 170 m and 4 s are first guesses.
 
+### Second play, 24 Dec 2026
+
+Gavin: "rain still 2x too loud and cant hear thunder at all".
+
+- **Thunder was silent, and always had been.** One of its voices had a negative `Sweep`. The sweep is a ratio raised to a power, so a negative one gave no number at all, and that wiped every sample the voice touched: the whole roll. The first fix kept the fault. `Synth` now plays anything not above zero as no sweep, the thunder's voice is 0.6, and a test holds the roll loud for the whole of its window.
+- **The same fault was in other sounds:** drum hits in the ARCHIVE, JUNGLE and SHIPYARD music, and two notes of the birds. Each was a gap where the hit should be. All are now real downward sweeps, so those three tracks will sound a little different: the drums are there.
+- **Rain.** What was heard as rain was three hisses at once: rain, wind and sea. Only the rain had been turned down. Where it rains the wind and sea are now at 0.35 of themselves (`StormAirScale`) and the rain is 0.1: about 0.32 in all, from 0.76.
+- `--dump-sounds` now writes the storm's sounds too.
+
+Not heard: none of this has been listened to. The thunder is measured as loud for 1.5 s; whether it sounds like thunder is for Gavin's ear.
+
 A save made while the desk had 14 rows may show cases 9 on as sealed or open wrongly until case 7 or 8 is finished again; the ids on file are unchanged.
 
 ## Result

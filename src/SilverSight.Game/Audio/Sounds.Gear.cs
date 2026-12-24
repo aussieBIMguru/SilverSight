@@ -207,8 +207,8 @@ public static partial class Sounds
         new SfxPreset(Birds,
         [
             // One bird near, a falling pair; one far, a rising three. Under two seconds: it is an effect, not a loop.
-            new SynthVoice { Wave = Waveform.Sine, Frequency = 3100f, Sweep = -0.25f, Volume = 0.7f, Delay = 0.3f, Attack = 0.01f, Decay = 0.05f, Sustain = 0.6f, Hold = 0.09f, Release = 0.06f, VibratoRate = 28f, VibratoDepth = 0.03f },
-            new SynthVoice { Wave = Waveform.Sine, Frequency = 2700f, Sweep = -0.25f, Volume = 0.7f, Delay = 0.55f, Attack = 0.01f, Decay = 0.05f, Sustain = 0.6f, Hold = 0.12f, Release = 0.08f, VibratoRate = 28f, VibratoDepth = 0.03f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 3100f, Sweep = 0.75f, Volume = 0.7f, Delay = 0.3f, Attack = 0.01f, Decay = 0.05f, Sustain = 0.6f, Hold = 0.09f, Release = 0.06f, VibratoRate = 28f, VibratoDepth = 0.03f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 2700f, Sweep = 0.75f, Volume = 0.7f, Delay = 0.55f, Attack = 0.01f, Decay = 0.05f, Sustain = 0.6f, Hold = 0.12f, Release = 0.08f, VibratoRate = 28f, VibratoDepth = 0.03f },
             new SynthVoice { Wave = Waveform.Sine, Frequency = 4200f, Sweep = 0.3f, Volume = 0.4f, Delay = 1.3f, Attack = 0.01f, Decay = 0.03f, Sustain = 0.7f, Hold = 0.06f, Release = 0.05f },
             new SynthVoice { Wave = Waveform.Sine, Frequency = 4500f, Sweep = 0.3f, Volume = 0.4f, Delay = 1.48f, Attack = 0.01f, Decay = 0.03f, Sustain = 0.7f, Hold = 0.06f, Release = 0.05f },
             new SynthVoice { Wave = Waveform.Sine, Frequency = 4800f, Sweep = 0.3f, Volume = 0.4f, Delay = 1.66f, Attack = 0.01f, Decay = 0.03f, Sustain = 0.7f, Hold = 0.09f, Release = 0.07f },

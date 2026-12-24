@@ -30,6 +30,12 @@ public sealed partial class SoundDirector
     /// <inheritdoc cref="WindVolume"/>
     public const float HumVolume = 0.4f;
 
+    /// <summary>
+    /// How much of the wind and the sea is left where it is raining (Gavin, 24 Dec 2026, of SHIPYARD after
+    /// the rain alone was more than halved: "rain still 2x too loud").
+    /// </summary>
+    public const float StormAirScale = 0.35f;
+
     /// <summary>How much of the wind and sea is still heard one room in from the open air.</summary>
     public const float OutdoorsNextDoor = 0.3f;
 
@@ -139,8 +145,12 @@ public sealed partial class SoundDirector
         float air = OpenAir(sim.Level, room);
         float hum = room >= 0 ? sim.Level.Rooms[room].Def.Hum : 0f;
         float ease = 1f - MathF.Exp(-LoopEase * frameSeconds);
-        _wind += (air * WindVolume - _wind) * ease;
-        _sea += (air * SeaVolume - _sea) * ease;
+
+        // In rain the wind and the sea are the same kind of hiss as the rain, and the three together were
+        // what was too loud: they stand back and leave it to the rain.
+        float outdoors = air * (sim.Level.Def.Storm is { Rain: true } ? StormAirScale : 1f);
+        _wind += (outdoors * WindVolume - _wind) * ease;
+        _sea += (outdoors * SeaVolume - _sea) * ease;
         _hum += (hum * HumVolume - _hum) * ease;
         _player.SetLoop(Sounds.Wind, _wind);
         _player.SetLoop(Sounds.Sea, _sea);
