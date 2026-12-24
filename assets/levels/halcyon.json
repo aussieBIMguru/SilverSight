@@ -3325,7 +3325,8 @@
           "StartsOpen": false,
           "Locked": false,
           "OneWay": false,
-          "Window": false
+          "Window": false,
+          "ShutsOnAlarm": false
         },
         "Fence": false
       },
@@ -3389,7 +3390,8 @@
           "StartsOpen": false,
           "Locked": false,
           "OneWay": false,
-          "Window": false
+          "Window": false,
+          "ShutsOnAlarm": false
         },
         "Fence": false
       },
@@ -3629,7 +3631,8 @@
           "StartsOpen": false,
           "Locked": false,
           "OneWay": false,
-          "Window": false
+          "Window": false,
+          "ShutsOnAlarm": false
         },
         "Fence": false
       },
@@ -3671,7 +3674,8 @@
           "StartsOpen": false,
           "Locked": false,
           "OneWay": false,
-          "Window": false
+          "Window": false,
+          "ShutsOnAlarm": false
         },
         "Fence": false
       },
@@ -3713,7 +3717,8 @@
           "StartsOpen": false,
           "Locked": false,
           "OneWay": false,
-          "Window": false
+          "Window": false,
+          "ShutsOnAlarm": false
         },
         "Fence": false
       },
@@ -3931,7 +3936,8 @@
           "StartsOpen": false,
           "Locked": false,
           "OneWay": false,
-          "Window": false
+          "Window": false,
+          "ShutsOnAlarm": false
         },
         "Fence": false
       },
@@ -3984,7 +3990,8 @@
           "StartsOpen": false,
           "Locked": false,
           "OneWay": false,
-          "Window": false
+          "Window": false,
+          "ShutsOnAlarm": false
         },
         "Fence": false
       },
@@ -4191,7 +4198,8 @@
           "StartsOpen": false,
           "Locked": false,
           "OneWay": false,
-          "Window": false
+          "Window": false,
+          "ShutsOnAlarm": false
         },
         "Fence": false
       },
@@ -4277,7 +4285,8 @@
           "StartsOpen": false,
           "Locked": false,
           "OneWay": false,
-          "Window": false
+          "Window": false,
+          "ShutsOnAlarm": false
         },
         "Fence": false
       },
@@ -4319,7 +4328,8 @@
           "StartsOpen": false,
           "Locked": false,
           "OneWay": false,
-          "Window": false
+          "Window": false,
+          "ShutsOnAlarm": false
         },
         "Fence": false
       },
@@ -4361,7 +4371,8 @@
           "StartsOpen": false,
           "Locked": false,
           "OneWay": false,
-          "Window": false
+          "Window": false,
+          "ShutsOnAlarm": false
         },
         "Fence": false
       },
@@ -4403,7 +4414,8 @@
           "StartsOpen": false,
           "Locked": false,
           "OneWay": false,
-          "Window": false
+          "Window": false,
+          "ShutsOnAlarm": false
         },
         "Fence": false
       },
@@ -4445,7 +4457,8 @@
           "StartsOpen": false,
           "Locked": false,
           "OneWay": false,
-          "Window": false
+          "Window": false,
+          "ShutsOnAlarm": false
         },
         "Fence": false
       },
@@ -4487,7 +4500,8 @@
           "StartsOpen": false,
           "Locked": true,
           "OneWay": false,
-          "Window": true
+          "Window": true,
+          "ShutsOnAlarm": false
         },
         "Fence": false
       },
@@ -4529,7 +4543,8 @@
           "StartsOpen": false,
           "Locked": true,
           "OneWay": false,
-          "Window": true
+          "Window": true,
+          "ShutsOnAlarm": false
         },
         "Fence": false
       },
@@ -4571,7 +4586,8 @@
           "StartsOpen": false,
           "Locked": true,
           "OneWay": false,
-          "Window": false
+          "Window": false,
+          "ShutsOnAlarm": false
         },
         "Fence": false
       },
@@ -4613,7 +4629,8 @@
           "StartsOpen": false,
           "Locked": false,
           "OneWay": true,
-          "Window": false
+          "Window": false,
+          "ShutsOnAlarm": false
         },
         "Fence": false
       },
@@ -4655,7 +4672,8 @@
           "StartsOpen": false,
           "Locked": false,
           "OneWay": false,
-          "Window": false
+          "Window": false,
+          "ShutsOnAlarm": false
         },
         "Fence": false
       },
@@ -4697,7 +4715,8 @@
           "StartsOpen": false,
           "Locked": false,
           "OneWay": false,
-          "Window": false
+          "Window": false,
+          "ShutsOnAlarm": false
         },
         "Fence": false
       },

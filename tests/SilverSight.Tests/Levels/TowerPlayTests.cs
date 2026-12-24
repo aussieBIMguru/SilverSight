@@ -34,49 +34,51 @@ public sealed class TowerPlayTests(ITestOutputHelper output)
         bool secret = clearance != "agent", covert = clearance == "covert";
         float Y(int floor) => Tower.FloorY(floor);
 
-        // The roof: west along it, round the stair head, and down the west stair.
-        player.Walk((15f, 7f), (5f, 7.4f), (2.6f, 9f), (2.6f, 12.7f), (0.85f, 12.7f), (0.85f, 5f));
+        // The roof: off the pad, west between the plant, round the stair head, and down the west stair.
+        player.Walk((34f, 8f), (23f, 7f), (16f, 5f), (11f, 5f), (5f, 7.4f), (2.6f, 9f), (2.6f, 12.7f), (0.85f, 12.7f), (0.85f, 5f));
         Assert.Equal(Y(Tower.Penthouse), sim.Player.Position.Y, 0.15f);
 
-        // The penthouse, west to east: the lounge, round the boardroom table, the chairman's office.
-        player.Walk((2f, 3f), (5f, 3f), (12f, 2.6f), (14f, 2.4f), (20.2f, 2.2f), (20.2f, 7.4f), (22.2f, 7.4f), (23.1f, 8.7f));
+        // The chairman's flat, west to east: the living room, the dining room, his study and what is under his picture.
+        player.Walk((2f, 3f), (5f, 3.4f), (17f, 3.4f), (19f, 3.4f), (27.4f, 3.4f), (27.4f, 10.6f), (30f, 10.6f), (31.5f, 12.7f));
         TowerTests.Run(sim, 0.5f);
         Assert.Contains(Tower.Cheque, sim.Devices.Quest);
-        player.Walk((28.6f, 7.4f), (28.6f, 3f), (31.3f, 3f));
-        player.Down(west: false);
+        player.Walk((33f, 9f), (33f, 3f), (41f, 3f), (43.6f, 3f));
+        player.Down(west: false, Tower.Penthouse);
         Assert.Equal(Y(Tower.Executive), sim.Player.Position.Y, 0.15f);
 
         // The executive floor, east to west: the slip from one partner's desk, the ledger from the other's.
-        player.Walk((31.5f, 3f), (29f, 3f), (27.6f, 4.3f));
+        player.Walk((43.6f, 3f), (41f, 3f), (38f, 5.45f));
         TowerTests.Run(sim, 0.5f);
         if (secret)
         {
             int spot = TowerTests.Device(level, Tower.LedgerSpot);
-            player.Walk((24.2f, 4.2f));
-            player.UseAt(24.2f, 5.5f, 4f, () => sim.Devices.Status[spot].Planted);
+            player.Walk((32f, 5.2f));
+            player.UseAt(32f, 6.5f, 4f, () => sim.Devices.Status[spot].Planted);
             TowerTests.Run(sim, Devices.CopierSeconds + 1f, () => sim.Devices.Status[spot].Ready);
-            player.UseAt(24.2f, 5.5f, 4f, () => sim.Devices.Quest.Contains(Tower.Ledger));
+            player.UseAt(32f, 6.5f, 4f, () => sim.Devices.Quest.Contains(Tower.Ledger));
             Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("ledger"));
         }
 
-        player.Walk((22.4f, 2.6f), (20f, 2.6f), (13.8f, 2.6f), (13.8f, 7.4f), (11.8f, 7.4f), (5f, 7.4f), (5f, 3f), (2.6f, 3f));
-        player.Down(west: true);
+        player.Walk((29.6f, 3.4f), (27f, 3.4f), (15f, 3.4f), (15f, 10.6f), (13f, 10.6f), (12.4f, 9.4f), (7.9f, 9.2f), (7.9f, 4.2f), (5f, 3f), (2.6f, 3f));
+        player.Down(west: true, Tower.Executive);
         Assert.Equal(Y(Tower.Records), sim.Player.Position.Y, 0.15f);
 
-        // The records floor, west to east: the reading room, the stacks, the strongroom and its safe.
-        player.Walk((2f, 3f), (5f, 3f), (12f, 2.6f), (14f, 2.6f), (20f, 2.6f), (20f, 7.4f), (22.2f, 7.4f), (25.6f, 8.3f));
+        // The records floor, west to east: the reading room, down the middle of the stacks, the strongroom and its safe.
+        player.Walk((2f, 3f), (5f, 3.4f), (13f, 3.4f), (15.3f, 3.4f), (15.3f, 6.8f), (29.8f, 6.8f), (29.8f, 10.6f), (32.5f, 10.6f), (36.7f, 12.2f));
         Assert.False(sim.Guards.AlarmOn);
         Assert.Equal(0, sim.PartiesOut);
+        Assert.False(sim.LockedDown);
         int safe = TowerTests.Device(level, Tower.Safe);
-        player.UseAt(25.6f, 9.6f, 6f, () => sim.Devices.Quest.Contains(Tower.MoneyTrail));
+        player.UseAt(36.7f, 13.5f, 6f, () => sim.Devices.Quest.Contains(Tower.MoneyTrail));
         Assert.True(sim.Devices.Status[safe].Opened);
         TowerTests.Run(sim, 0.2f);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("money"));
 
-        // Taking it trips the building.
+        // Taking it trips the building: the alarm, the call, the first party, and the lifts.
         Assert.True(sim.Guards.AlarmOn);
         Assert.Contains(Tower.TripCall, sim.Messages);
         Assert.True(sim.PartiesOut >= 1);
+        Assert.True(sim.LockedDown);
         if (covert)
         {
             // The rule about the alarm lifted as the safe gave it up, and the alarm that followed does not break it.
@@ -84,18 +86,18 @@ public sealed class TowerPlayTests(ITestOutputHelper output)
             Assert.NotEqual(ObjectiveState.Failed, sim.Mission.StateOf("cleaners"));
         }
 
-        player.Walk((28.6f, 7.4f), (28.6f, 3f), (31.3f, 3f));
-        player.Down(west: false);
+        player.Walk((40.4f, 11f), (40.4f, 3f), (43.6f, 3f));
+        player.Down(west: false, Tower.Records);
         Assert.Equal(Y(Tower.Trading), sim.Player.Position.Y, 0.15f);
 
-        // The trading floor, east to west, between the desks.
-        player.Walk((31.5f, 3f), (29f, 3f), (22.4f, 2.6f), (20f, 2.6f), (13.8f, 2.6f), (13.8f, 7.4f), (11.8f, 7.4f), (4.6f, 7.4f), (4.6f, 3f), (2.6f, 3f));
-        player.Down(west: true);
+        // The trading floor, east to west, down the lane between the pillars and the desks.
+        player.Walk((43.6f, 3f), (40f, 3.4f), (36.4f, 3.4f), (36.4f, 6.4f), (11.4f, 6.4f), (11.4f, 10.6f), (9f, 10.6f), (6f, 10.6f), (5f, 3f), (2.6f, 3f));
+        player.Down(west: true, Tower.Trading);
         Assert.Equal(0f, sim.Player.Position.Y, 0.15f);
 
-        // The lobby, west to east, and out by the street door.
+        // The lobby: out of the lift hall, across the great hall, and out by the street door.
         Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
-        player.Walk((2f, 3f), (5f, 3f), (12f, 2.6f), (14f, 2.6f), (20f, 2.6f), (20f, 7.4f), (22.2f, 7.4f), (25.6f, 6f), (25.6f, 1f), (25.6f, -2f));
+        player.Walk((2f, 3f), (5f, 3.4f), (10f, 7f), (14.6f, 7f), (19f, 7.6f), (24.6f, 7.6f), (24.6f, 2f), (24.6f, -2f));
         TowerTests.Run(sim, 0.5f);
         output.WriteLine($"{clearance}: {sim.Mission.Stats.Seconds:0} s at a run, the guards absent, outcome {sim.Mission.Outcome}, in {player.Room}. "
             + string.Join("; ", sim.Mission.Objectives.Select((o, i) => $"{o.Id}={sim.Mission.StateOf(i)}")));
@@ -107,7 +109,7 @@ public sealed class TowerPlayTests(ITestOutputHelper output)
     /// <summary>A live sim with the player stood at the strongroom's safe, the combination in hand.</summary>
     private static GameSim AtTheSafe(Level level, string clearance)
     {
-        GameSim sim = Bays.NewSimAt(level, Tower.Bay, Difficulty.Find(clearance), new Vector3(25.6f, Tower.FloorY(Tower.Records), 8.3f), MathF.PI);
+        GameSim sim = Bays.NewSimAt(level, Tower.Bay, Difficulty.Find(clearance), new Vector3(36.7f, Tower.FloorY(Tower.Records), 12.2f), MathF.PI);
         sim.Devices.Give(ItemKind.Code, key: Tower.Combination);
         return sim;
     }
@@ -195,17 +197,39 @@ public sealed class TowerPlayTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void AnAlarmAtTheTop_BringsTheArmedResponseUp_SoGoingLoudEarlyCosts()
+    {
+        Level level = TowerTests.Build();
+        int[] first = [.. Enumerable.Range(0, level.Figures.Count).Where(i => level.Figures[i].Def.Guard?.Wave == 1)];
+        int[] second = [.. Enumerable.Range(0, level.Figures.Count).Where(i => level.Figures[i].Def.Guard?.Wave == 2)];
+        Assert.Equal(Tower.AlarmMen, first.Length);
+        Assert.Equal(Tower.AlarmMen, second.Length);
+
+        // In the chairman's living room, with nothing rung: they are nowhere.
+        GameSim sim = Bays.NewSimAt(level, Tower.Bay, Difficulty.Agent, new Vector3(7f, Tower.FloorY(Tower.Penthouse), 9f), 0f);
+        TowerTests.Run(sim, 1f);
+        Assert.All(first.Concat(second), figure => Assert.True(sim.Figures.States[figure].Absent));
+
+        // Rung: within a minute both waves are out, and none of the safe's parties has been spent on it.
+        sim.Guards.RaiseAlarmAt(sim.Player.Position, sim.Player.Room, sim.Events);
+        TowerTests.Run(sim, 60f, () => first.Concat(second).All(figure => !sim.Figures.States[figure].Absent) || sim.PlayerDead);
+        Assert.True(sim.PlayerDead || first.Concat(second).All(figure => !sim.Figures.States[figure].Absent), "The alarm's two waves did not both come out in a minute.");
+        Assert.Equal(0, sim.PartiesOut);
+        Assert.True(sim.LockedDown);
+    }
+
+    [Fact]
     public void ThePartiesBelow_WaitForThePlayerToReachTheirFloor_AndAFloorAboveDoesNotCount()
     {
         Level level = TowerTests.Build();
 
         // Stood in the middle of the executive floor, straight above the trading floor's box: nobody stirs.
-        GameSim above = Bays.NewSimAt(level, Tower.Bay, Difficulty.Agent, new Vector3(17f, Tower.FloorY(Tower.Executive), 2f), 0f);
+        GameSim above = Bays.NewSimAt(level, Tower.Bay, Difficulty.Agent, new Vector3(19.5f, Tower.FloorY(Tower.Executive), 3.4f), 0f);
         TowerTests.SendGuardsAway(above);
         TowerTests.Run(above, 1f);
         Assert.Equal(0, above.PartiesOut);
 
-        GameSim onIt = Bays.NewSimAt(level, Tower.Bay, Difficulty.Agent, new Vector3(17f, Tower.FloorY(Tower.Trading), 2f), 0f);
+        GameSim onIt = Bays.NewSimAt(level, Tower.Bay, Difficulty.Agent, new Vector3(19.5f, Tower.FloorY(Tower.Trading), 3.4f), 0f);
         TowerTests.Run(onIt, 0.2f);
         Assert.Equal(1, onIt.PartiesOut);
         Assert.Contains("VANS IN THE STREET: THEY ARE COMING IN", onIt.Messages);
