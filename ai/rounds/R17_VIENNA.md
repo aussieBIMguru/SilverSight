@@ -214,7 +214,31 @@ The rule on police casualties, the civilians rule, the key and "arrive with nobo
 - The first yard's street gate is open to everyone now, so the first two yards are a place to stand out of the street. They are still out of bounds: being seen in one after the shot marks you.
 - A test helper that walks a planned route (`ViennaErrands.WalkBy`) stuck on a buttress on the quay: the planner's straight leg across a wide piece of street passes through props that a guard steers round. Not a fault in play that anyone has seen; the walk home in the whole-mission test uses fixed points.
 
+### Feedback, 25 Dec 2026: stretched windows
+
+Gavin: "add on a check on all building textures in vienna, some have massive stretched windows".
+
+**What was wrong.** Every wall and box in VIENNA already asked for a storey every 3.6 m. The fault was in the drawing: a box set at an angle is not baked into its room, and was drawn as one unit box stretched to size, so its texture was fitted once to each whole face. The upper floors of the three blocks that stand at an angle (`block.east`, `block.square.east`, `block.south`) each wore one storey's windows across 22 to 46 m of front and 7.4 m of height. The blocks that stand square were always right, which is why only some fronts were wrong. The church's upper walls had the same fault in stone: four blocks of masonry to a wall.
+
+**What was done.**
+
+- `TurnedBoxes` (new, in `SilverSight.Game/Rendering`) and `GearView`: a box set at an angle whose longest edge is more than two repeats of its texture is now tiled at its own metres, as the same box standing square always was. A smaller one keeps one repeat to a face, because windows, doors and crates set at an angle were placed by eye to look that way (the church's lancets are 2 by 6 m slabs and are unchanged).
+- The stair head on the second roof wore `tenement` on a 2.2 m hut, a window under a metre across on each side. It is plain stone now.
+- Test `HouseFrontTests`: every surface in VIENNA that wears a house front repeats it every 2.5 to 4.5 m both ways, as it is drawn; and the rule for big turned boxes is tested by the mesh it makes.
+
+**Seen in stills**, before and after from the same three places: the alley between the east block and the courtyards (`artifacts/vienna-before-east.png`, `-after-east.png`), the south block from the street (`-before-south`, `-after-south`), the church's side (`-before-church`, `-after-church`). After: two rows of ordinary windows on each upper front; stone in courses.
+
+**This is a shared rule, so other levels changed too.** Boxes set at an angle that are now tiled: JUNGLE 212 of 518 (leaves, vines, dark wood), BARRACKS 62 of 277 (bark, foliage, snow, and furniture in the turned huts: blankets, consoles, joinery, panels, pipes, rifle racks), VIENNA 102 of 163, CAVES 5 (crystal), TRAIN 3. None elsewhere. Looked at one still each of JUNGLE's landing, JUNGLE's track and BARRACKS' start: the canopies are leaves at a leaf's size where each was one stretched tile. The insides of BARRACKS' huts have not been looked at since.
+
+**Other levels' offenders by the same test** (printed, not held): ARCHIVE's three `roof.stack` boxes wear `tenement` at 2.4 m on faces 1.1 and 1.6 m wide. No other level has a house front outside the band. The test finds house fronts by name (`facade`, `tenement`, `skyline`, `housefront`); a level that draws buildings under another name is not looked at.
+
+**Not done.** The upper floors start their rows of windows from the eaves and the ground floor from the pavement, and 7.4 m is not quite two storeys of 3.6, so the string course between ground and first floor is about 0.2 m off on every block, square or turned. Seen from inside a turned block's footprint the underside of its upper floors shows windows; nowhere a player can stand.
+
 ### Decisions to log
+
+| Where | Question | Taken | Why |
+|---|---|---|---|
+| Engine (GearView) | A turned box had its texture fitted once to a face. Tile all of them, or none? | Tile the big ones: longest edge over two repeats (`TurnedBoxes.FitUpToRepeats`) | Tiling all would cut the church's windows and every angled crate and door into pieces; tiling none leaves the blocks stretched |
 
 - **VIENNA's order of work is the drop, the church, the word, the shot, number 14** (Gavin, 24 Dec 2026). The contact is not shot until he has been given the word; the wait after it is 2.2 s, a first guess.
 - **The street gate of the courtyards is unlocked and the inner door is the locked one**, so the drop can be reached without the key and the key still buys the way through. The easiest thing to change later: one flag on each door.
