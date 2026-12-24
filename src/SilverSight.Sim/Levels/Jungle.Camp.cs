@@ -19,6 +19,19 @@ public static partial class Jungle
     /// <summary>The two tower lights, which the generator and the breaker beside it power.</summary>
     public static IReadOnlyList<string> TowerLights { get; } = ["tower.north.light", "tower.south.light"];
 
+    /// <summary>The platforms on the gate towers, as rooms: north, south.</summary>
+    public static IReadOnlyList<string> TowerRooms { get; } = ["tower.north.top", "tower.south.top"];
+
+    /// <summary>
+    /// Where the gate towers stand: astride the palisade either side of the gateway, so the man on each
+    /// looks straight down on the ground outside. Their middle in X, half their width, and each one's
+    /// north and south sides.
+    /// </summary>
+    public const float TowerX = CampWest + Stake / 2f, TowerHalf = 1.2f;
+
+    /// <inheritdoc cref="TowerX"/>
+    public static readonly float[] TowerZ0 = [GateNorth - 1.7f, GateSouth], TowerZ1 = [GateNorth, 36f - Wall];
+
     /// <summary>Where a charge goes: on the gate, on each gun, on the mast.</summary>
     public const string GateCharge = "gate.charge", MastCharge = "mast.charge", GunChargeWest = "aa.charge.west", GunChargeEast = "aa.charge.east";
 
@@ -41,6 +54,12 @@ public static partial class Jungle
             [(Command, CommandBox, "timber_wall"), (GeneratorShed, ShedBox, "metal_panel"), (Bunkhouse, BunkBox, "timber_wall")])
         {
             s.Yard.Solid(id, x0 - Wall, z0 - Wall, x1 + Wall, z1 + Wall, outside);
+        }
+
+        // The gate towers: each a stockade of logs with its marksman standing on top (BuildGate).
+        for (int i = 0; i < TowerZ0.Length; i++)
+        {
+            s.Yard.Solid($"tower.{i + 1}", TowerX - TowerHalf, TowerZ0[i], TowerX + TowerHalf, TowerZ1[i], "palisade");
         }
 
         // The cages, in the south-east corner: wire on two sides, the palisade and the rock on the others,
@@ -114,7 +133,7 @@ public static partial class Jungle
         BuildMast(s);
     }
 
-    /// <summary>The gate: two leaves that only a blast shifts, the charge's place on their inside, and a tower either side.</summary>
+    /// <summary>The gate: two leaves that only a blast shifts, the charge's place on their outside, and a tower either side.</summary>
     private static void BuildGate(Site s)
     {
         LevelBuilder b = s.Builder;
@@ -129,31 +148,44 @@ public static partial class Jungle
         b.Barrier(GateLeaves[0], gap, new Vector3(CampWest + 0.05f, CampY, GateNorth), new Vector3(CampWest + Stake - 0.05f, CampY + WallTop - 0.4f, middle), "gate_timber", 3f);
         b.Barrier(GateLeaves[1], gap, new Vector3(CampWest + 0.05f, CampY, middle), new Vector3(CampWest + Stake - 0.05f, CampY + WallTop - 0.4f, GateSouth), "gate_timber", 3f);
 
-        // The charge goes on the inside, where the bar is: the gate is blown from within.
+        // The charge goes on the outside (R29; Gavin: "its a bit weird being able to get to the other side of
+        // the door pre letting in the commandos"): nobody is inside the camp until the gate is down.
         b.Device(new DeviceDef
         {
-            Id = GateCharge, Room = s.At(CampWest + 1.2f, middle, GateCharge), Position = new Vector3(CampWest + Stake + 0.04f, CampY + 1.2f, middle), Kind = DeviceKind.PlantSpot,
+            Id = GateCharge, Room = s.At(CampWest - 1.2f, middle, GateCharge), Position = new Vector3(CampWest - 0.04f, CampY + 1.2f, middle), Kind = DeviceKind.PlantSpot,
             Plant = ItemKind.Charge, FuseSeconds = 0f, Needed = true,
         });
 
-        // The towers: four legs and a cab apiece, a lamp that sweeps the track.
-        (string Id, float Z, float Yaw)[] towers = [("tower.north", 23.6f, 70f), ("tower.south", 38.4f, 110f)];
+        // The towers: a stockade of logs as high as the palisade, a platform on it that is a place of its
+        // own (a marksman stands there and sees from there: R29), a thatch roof on posts, and a lamp that
+        // sweeps the track.
+        (string Id, float Yaw)[] towers = [("tower.north", 70f), ("tower.south", 110f)];
         for (int i = 0; i < towers.Length; i++)
         {
-            (string id, float z, float yaw) = towers[i];
-            float x = 115.2f;
-            string room = s.At(x, z, id);
-            foreach ((float dx, float dz) in ((float, float)[])[(-0.9f, -0.9f), (0.9f, -0.9f), (-0.9f, 0.9f), (0.9f, 0.9f)])
+            (string id, float yaw) = towers[i];
+            float x = TowerX, z = (TowerZ0[i] + TowerZ1[i]) / 2f, deep = (TowerZ1[i] - TowerZ0[i]) / 2f, top = CampY + WallTop;
+            string room = b.Box(TowerRooms[i], x - TowerHalf, TowerZ0[i], x + TowerHalf, TowerZ1[i], top, top + 0.3f, new RoomLook("palisade", "floor_planks", "thatch"), def => def with
             {
-                b.Scenery($"{id}.leg.{dx}.{dz}", s.Far, new Vector3(x + dx - 0.09f, CampY, z + dz - 0.09f), new Vector3(x + dx + 0.09f, CampY + 7.3f, z + dz + 0.09f), "wood_dark", 1f);
+                OpenSky = true, SeenFromAbove = true, Ambient = Sunset, Fog = new FogDef(Haze, 6f, 54f), LightCell = 2f,
+            });
+            foreach ((float dx, float dz) in ((float, float)[])[(-TowerHalf - 0.2f, 0f), (TowerHalf + 0.2f, 0f), (-0.8f, -deep - 0.2f), (0.8f, -deep - 0.2f), (-0.8f, deep + 0.2f), (0.8f, deep + 0.2f)])
+            {
+                if (s.Yard.At(x + dx, z + dz) is { Length: > 0 } ground)
+                {
+                    b.Link(ground, room);
+                }
             }
 
-            b.Scenery(id + ".floor", s.Far, new Vector3(x - 1.2f, CampY + 5f, z - 1.2f), new Vector3(x + 1.2f, CampY + 5.15f, z + 1.2f), "floor_planks", 1.2f);
-            b.Scenery(id + ".wall", s.Far, new Vector3(x - 1.2f, CampY + 5.15f, z - 1.2f), new Vector3(x + 1.2f, CampY + 6.1f, z + 1.2f), "palisade", 1.2f);
-            b.Scenery(id + ".roof", s.Far, new Vector3(x - 1.5f, CampY + 7.3f, z - 1.5f), new Vector3(x + 1.5f, CampY + 7.5f, z + 1.5f), "thatch", 1.5f);
+            foreach ((float dx, float dz) in ((float, float)[])[(-1.05f, -deep + 0.1f), (1.05f, -deep + 0.1f), (-1.05f, deep - 0.1f), (1.05f, deep - 0.1f)])
+            {
+                b.Scenery($"{id}.post.{dx}.{dz}", s.Far, new Vector3(x + dx - 0.07f, top, z + dz - 0.07f), new Vector3(x + dx + 0.07f, top + 2.3f, z + dz + 0.07f), "wood_dark", 1f);
+            }
+
+            b.Scenery(id + ".roof", s.Far, new Vector3(x - 1.6f, top + 2.3f, z - deep - 0.4f), new Vector3(x + 1.6f, top + 2.55f, z + deep + 0.4f), "thatch", 1.5f);
+            b.Scenery(id + ".breast", s.Far, new Vector3(x - TowerHalf - 0.04f, top, z - deep), new Vector3(x - TowerHalf + 0.06f, top + 0.9f, z + deep), "palisade", 1.2f);
             b.MovingLight(new MovingLightDef
             {
-                Id = TowerLights[i], Room = room, Position = new Vector3(x - 1.1f, CampY + 6.5f, z), Kind = MovingLightKind.Sweep, Colour = new Vector3(1.5f, 1.45f, 1.2f), Range = 36f,
+                Id = TowerLights[i], Room = room, Position = new Vector3(x - 1.1f, top + 1.9f, z), Kind = MovingLightKind.Sweep, Colour = new Vector3(1.5f, 1.45f, 1.2f), Range = 36f,
                 ConeDegrees = 24f, YawDegrees = yaw, PitchDegrees = -22f, SweepDegrees = 70f, PeriodSeconds = 9f + i, Spotlight = true,
             });
         }

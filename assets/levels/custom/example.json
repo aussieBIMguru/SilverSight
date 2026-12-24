@@ -736,6 +736,7 @@
     "Siege": null,
     "Storm": null,
     "Blizzard": null,
-    "Tide": null
+    "Tide": null,
+    "Mists": []
   }
 }

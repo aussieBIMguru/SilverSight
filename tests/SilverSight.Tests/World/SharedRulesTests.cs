@@ -116,10 +116,11 @@ public sealed class SharedRulesTests
     [Fact]
     public void AParty_DoesNotAppearWhereThePlayerIsLooking_ButDoesNotWaitForEver()
     {
-        // JUNGLE's river party appears at the foot of the falls. Stood 25 m short of it, in its box and
-        // looking straight at the place, nobody comes; turn round, and they do.
+        // JUNGLE's river party appears at the foot of the falls. Stood 20 m short of it, in its box (between
+        // the first two spurs, in the north channel) and looking straight at the place, nobody comes; turn
+        // round, and they do.
         Level level = Bays.BuildRig(Jungle.Bay, RigTime.Night, -1, []);
-        Vector3 at = new(59f, 0f, 70f);
+        Vector3 at = new(66f, 0f, 66f);
         GameSim sim = Bays.NewSimAt(level, Jungle.Bay, Difficulty.Agent, at, -MathF.PI / 2f);
         Quieten(sim);
         Run(sim, 2f);

@@ -124,17 +124,41 @@ internal static class JunglePainters
         }).Quantise([straw.Scaled(1.12f), straw.Scaled(0.94f), shade, dark]);
     }
 
-    /// <summary>Undergrowth, as the side of a clump: broad dark leaves one over another, nothing showing through.</summary>
-    public static Canvas Undergrowth() => new Canvas(S, S).Paint((x, y) =>
+    /// <summary>
+    /// Undergrowth, as the side of a clump: broad leaves lying every way over one another, each with its
+    /// rib, and black between. (It was leaves on a grid, which read as green brickwork: R29.)
+    /// </summary>
+    public static Canvas Undergrowth()
     {
-        // Leaves as blobs on a staggered grid, each lit along one edge.
-        int row = y / 10, cx = (x + (row % 2) * 6) / 12, lx = (x + (row % 2) * 6) % 12, ly = y % 10;
-        float pick = Noise.Hash(cx, row, 471);
-        bool edge = lx is 0 or 11 || ly == 9;
-        bool vein = lx == 6 && ly is > 1 and < 8;
-        return edge ? Deep : vein ? Pale : pick > 0.6f ? Pale.Mixed(Green, 0.5f) : Green;
-    }).Quantise([Deep, Green, Pale, Pale.Mixed(Green, 0.5f)]);
+        Rgba gap = C(0x0E1A12), half = Pale.Mixed(Green, 0.5f);
+        return new Canvas(S, S).Paint((x, y) =>
+        {
+            // One leaf to each cell of an eight-pixel grid, thrown off its middle and turned its own way:
+            // of the leaves a pixel lies in, the one on top is drawn.
+            float top = -1f;
+            Rgba colour = gap;
+            for (int cy = y / 8 - 1; cy <= y / 8 + 1; cy++)
+            {
+                for (int cx = x / 8 - 1; cx <= x / 8 + 1; cx++)
+                {
+                    int wx = (cx + 8) % 8, wy = (cy + 8) % 8;
+                    float dx = x - (cx * 8 + Noise.Hash(wx, wy, 471) * 8f), dy = y - (cy * 8 + Noise.Hash(wx, wy, 472) * 8f);
+                    float turn = Noise.Hash(wx, wy, 473) * MathF.PI, over = Noise.Hash(wx, wy, 474);
+                    float along = dx * MathF.Cos(turn) + dy * MathF.Sin(turn), across = -dx * MathF.Sin(turn) + dy * MathF.Cos(turn);
+                    float inside = along * along / 42f + across * across / 7.5f;
+                    if (inside > 1f || over <= top)
+                    {
+                        continue;
+                    }
 
+                    top = over;
+                    colour = inside > 0.78f ? Deep : MathF.Abs(across) < 0.55f ? Pale : over > 0.86f ? Lit : over > 0.5f ? half : Green;
+                }
+            }
+
+            return colour;
+        }).Quantise([gap, Deep, Green, half, Pale, Lit]);
+    }
     /// <summary>A fern, cut out: fronds arching up and out from the foot, in two greens.</summary>
     public static Canvas Fern()
     {
@@ -258,6 +282,100 @@ internal static class JunglePainters
             float streak = Noise.Stretched(x, y, S, 2, 16, 511);
             return streak > 0.66f ? foam : streak > 0.48f ? mid : water;
         }).Quantise([water, foam, mid]);
+    }
+
+    /// <summary>
+    /// A palm's crown from the side, cut out: fronds arching out of one heart and drooping, each hung
+    /// with leaflets. Stood on crossed planes at a trunk's head (R29: the crowns were leafy cubes).
+    /// </summary>
+    public static Canvas PalmFrond()
+    {
+        Canvas canvas = new(S, S, Rgba.Clear);
+        void Dot(int x, int y, Rgba colour)
+        {
+            if (x >= 0 && x < S && y >= 0 && y < S)
+            {
+                canvas[x, y] = colour;
+            }
+        }
+
+        for (int frond = 0; frond < 11; frond++)
+        {
+            float angle = (frond - 5f) / 5f * 1.5f, reach = 30f - MathF.Abs(frond - 5f) * 0.6f, droop = 10f + MathF.Abs(MathF.Sin(angle)) * 30f;
+            for (int step = 0; step <= 60; step++)
+            {
+                float along = step / 60f;
+                int x = 32 + (int)MathF.Round(MathF.Sin(angle) * reach * along);
+                int y = 24 - (int)MathF.Round(MathF.Cos(angle) * reach * along * (1f - along * 0.55f)) + (int)MathF.Round(droop * along * along);
+                Dot(x, y, Deep);
+                Dot(x, y + 1, Deep);
+
+                // Leaflets hang from the rib: longest in the middle of the frond.
+                int hang = step % 2 == 0 ? 2 + (int)((1f - MathF.Abs(along - 0.45f) * 1.7f) * 7f) : 0;
+                for (int down = 2; down < 2 + hang; down++)
+                {
+                    Dot(x, y + down, (frond + step / 2) % 3 == 0 ? Lit : (frond + step / 2) % 3 == 1 ? Pale : Green);
+                }
+            }
+        }
+
+        // The heart the fronds come out of, and the head of the trunk under it.
+        canvas.Rect(29, 20, 6, 7, Deep).Rect(30, 27, 4, S - 27, C(0x2A2418));
+        return canvas.Quantise([C(0x2A2418), Deep, Green, Pale, Lit]);
+    }
+
+    /// <summary>
+    /// Lianas hanging in a curtain, cut out: a ragged band of leaf along the top and stems of every
+    /// length falling from it, leaves off them. Repeats across.
+    /// </summary>
+    public static Canvas Liana()
+    {
+        Canvas canvas = new(S, S, Rgba.Clear);
+        for (int x = 0; x < S; x++)
+        {
+            int band = 4 + (int)(Noise.Hash(x / 3, 0, 531) * 6f);
+            for (int y = 0; y < band; y++)
+            {
+                canvas[x, y] = Noise.Hash(x / 2, y / 2, 532) > 0.6f ? Pale : Noise.Hash(x / 2, y / 2, 533) > 0.45f ? Green : Deep;
+            }
+        }
+
+        for (int stem = 0; stem < 10; stem++)
+        {
+            int length = 20 + (int)(Noise.Hash(stem, 1, 534) * 42f), at = 2 + stem * 6 + (int)(Noise.Hash(stem, 2, 535) * 3f);
+            for (int y = 3; y < length; y++)
+            {
+                int x = (at + (int)MathF.Round(MathF.Sin((y + stem * 13) * MathF.Tau / 40f) * 1.6f) + S) % S;
+                canvas[x, y] = C(0x2A2418);
+                if ((y + stem * 3) % 5 == 0)
+                {
+                    int side = (y / 5 + stem) % 2 == 0 ? 1 : -3;
+                    canvas.Rect(Math.Clamp(x + side, 0, S - 3), y - 1, 3, 2, (y / 5 + stem) % 3 == 0 ? Pale : Green);
+                }
+            }
+        }
+
+        return canvas.Quantise([C(0x2A2418), Deep, Green, Pale]);
+    }
+
+    /// <summary>White water lying on the river, cut out: rafts of foam with the river showing between. Repeats both ways.</summary>
+    public static Canvas RiverFoam()
+    {
+        Rgba foam = C(0xDCE8E0), mid = C(0x9CBCB0);
+        Canvas canvas = new(S, S, Rgba.Clear);
+        for (int y = 0; y < S; y++)
+        {
+            for (int x = 0; x < S; x++)
+            {
+                float raft = Noise.Cloud(x, y, S, 8, 541) * 0.65f + Noise.Stretched(x, y, S, 16, 2, 542) * 0.35f;
+                if (raft > 0.56f)
+                {
+                    canvas[x, y] = raft > 0.63f ? foam : mid;
+                }
+            }
+        }
+
+        return canvas.Quantise([foam, mid]);
     }
 
     /// <summary>Sandbags: rows of stuffed sacks, each row offset, a dark seam between and a tied corner.</summary>

@@ -454,6 +454,7 @@ public sealed class LevelView : IDisposable
         _world.SetFog(eyeFog);
         N.Vector3 eyeRight = Sim.Player.Spectator.Right(camera.Yaw);
         triangles += effects.DrawPuffs(_device, _world, eyeRight.ToXna(), N.Vector3.Cross(eyeRight, forward).ToXna());
+        triangles += effects.DrawMist(_device, _world, _level.Def.Mists, simSeconds, camera.Eye, eyeRight.ToXna(), N.Vector3.Cross(eyeRight, forward).ToXna());
 
         _world.SetWorld(Matrix.Identity);
         _world.SetTint(Vector3.One);

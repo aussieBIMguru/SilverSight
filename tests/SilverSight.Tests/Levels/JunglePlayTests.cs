@@ -13,10 +13,11 @@ using Xunit.Abstractions;
 namespace SilverSight.Tests.Levels;
 
 /// <summary>
-/// JUNGLE walked: the river from the landing to the camp's back, the two ways in, and the whole mission
-/// through both halves on each clearance by a scripted player. The camp's soldiers are absent for the
-/// whole-mission runs: they say the mission can be done, and nothing about whether it is hard. What the
-/// commandos and the soldiers do to each other is in <see cref="JungleRuleTests"/>.
+/// JUNGLE walked: the one road from the landing up the winding river and the falls, over the hill, round
+/// the camp's north wall and down on the gate from outside (R29), and the whole mission through both
+/// halves on each clearance by a scripted player. The camp's soldiers are absent for the whole-mission
+/// runs: they say the mission can be done, and nothing about whether it is hard. What the commandos and
+/// the soldiers do to each other is in <see cref="JungleRuleTests"/>.
 /// </summary>
 public sealed class JunglePlayTests(ITestOutputHelper output)
 {
@@ -104,45 +105,63 @@ public sealed class JunglePlayTests(ITestOutputHelper output)
         }
     }
 
-    // The river, by its middle: from the landing, up beside the falls, along the upper bed.
-    private static readonly (float X, float Z)[] UpTheRiver = [(20f, 72f), (30f, 70f), (86f, 70f), (88.5f, 75f), (102.5f, 75f), (106f, 70f)];
+    // The lower river: south of the first spur, north of the second, into the pool.
+    internal static readonly (float X, float Z)[] LowerRiver = [(20f, 72f), (30f, 70f), (52f, 74.5f), (59.5f, 74.5f), (65f, 74f), (67f, 66.5f), (75f, 66f), (82f, 67f), (84f, 69f), (88.5f, 76.6f), (93f, 76.8f)];
 
-    // In by the drain and across the camp to the inside of the gate, round the generator shed.
-    private static readonly (float X, float Z)[] ByTheDrain = [(128f, 70f), (131f, 63f), (131f, 53f), (125.5f, 41f), (122f, 34f), (113.5f, 31f)];
+    // The falls, south of the rock: round the end of each ledge in turn.
+    internal static readonly (float X, float Z)[] UpTheFalls = [(97.6f, 76.9f), (97.7f, 73.2f), (99.6f, 73.2f), (99.7f, 76.8f), (102.5f, 76.8f), (106f, 74f)];
 
-    [Fact]
-    public void TheRiver_IsWalked_FromTheLandingToTheDrain_AndIntoTheCamp()
+    // The upper river: south of the third spur, north of the fourth, to the foot of the hill.
+    internal static readonly (float X, float Z)[] UpperRiver = [(112f, 74.5f), (124f, 73.5f), (129.5f, 74.8f), (138f, 74.5f), (141.5f, 69.2f), (145.2f, 68.8f), (146.6f, 67f), (158.5f, 67f), (162f, 70f), (167f, 66f)];
+
+    // Up the hill's path and round the camp by its north wall to the outside of the gate.
+    internal static readonly (float X, float Z)[] RoundTheCamp = [(167f, 34f), (169.5f, 22f), (169.5f, 6f), (160f, 4.3f), (110f, 4.3f), (108f, 8f), (107.6f, 26.5f), (110.6f, 31f)];
+
+    private static void ToTheHill(Player player)
     {
-        Level level = JungleTests.Build();
-        GameSim sim = JungleTests.Quiet(level);
-        SendSoldiersAway(sim);
-        Player player = new(sim);
-        player.Walk(UpTheRiver);
-        Assert.Equal(Jungle.CampY, sim.Player.Position.Y, 0.2f);
-        player.Walk(ByTheDrain);
-        Assert.True(Jungle.InCamp(new Vector2(sim.Player.Position.X, sim.Player.Position.Z)));
-        output.WriteLine($"Landing to the inside of the gate by the drain: {sim.Seconds:0} s at a run.");
+        player.Walk(LowerRiver);
+        player.Walk(UpTheFalls);
+        player.Walk(UpperRiver);
     }
 
     [Fact]
-    public void TheOtherWaysIn_AreWalked_TheCaveBehindTheFalls_TheHill_AndTheWicket()
+    public void TheOneRoad_IsWalked_FromTheLandingToTheOutsideOfTheGate()
+    {
+        Level level = JungleTests.Build();
+        GameSim sim = JungleTests.Quiet(level);
+        SendSoldiersAway(sim);
+        Player player = new(sim);
+        player.Walk(LowerRiver);
+        Assert.Equal(0f, sim.Player.Position.Y, 0.2f);
+        player.Walk(UpTheFalls);
+        Assert.Equal(Jungle.CampY, sim.Player.Position.Y, 0.2f);
+        player.Walk(UpperRiver);
+        player.Walk(RoundTheCamp);
+        Assert.True(sim.Player.Position.X < Jungle.CampWest, "The road ended inside the palisade.");
+        output.WriteLine($"Landing to the outside of the gate: {sim.Seconds:0} s at a run, with nobody there.");
+    }
+
+    [Fact]
+    public void TheCaveBehindTheFalls_AndTheMastOnTheHill_AreWalked_AndTheGateStopsAWalker()
     {
         Level level = JungleTests.Build();
         GameSim sim = JungleTests.Quiet(level);
         SendSoldiersAway(sim);
         Player player = new(sim);
 
-        // The cave, north of the rock; then the upper bed to the hill's foot, up to the mast, and in by the wicket.
-        player.Walk((20f, 72f), (30f, 70f), (86f, 66f), (88.5f, 65f), (102.5f, 65f), (106f, 70f), (160f, 70f), (167f, 66f), (167f, 34f), (184f, 33f), (190f, 28.4f));
+        // The cave, north of the rock; then the upper bed to the hill's foot and up to the mast.
+        player.Walk((20f, 72f), (30f, 70f), (52f, 74.5f), (59.5f, 74.5f), (65f, 74f), (67f, 66.5f), (75f, 66f), (82f, 67f), (88.5f, 65f), (102.5f, 65f), (106f, 70f));
+        Assert.Equal(Jungle.CampY, sim.Player.Position.Y, 0.2f);
+        player.Walk(UpperRiver);
+        player.Walk((167f, 34f), (184f, 33f), (190f, 28.4f));
         Assert.Equal(Jungle.HillY, sim.Player.Position.Y, 0.2f);
-        player.Walk((184f, 33f), (167f, 31f), (160.2f, 31f), (156f, 31f));
-        Assert.True(Jungle.InCamp(new Vector2(sim.Player.Position.X, sim.Player.Position.Z)));
 
-        // And from the lower river up to the track, by the gap beside the log bridge.
-        GameSim second = JungleTests.Quiet(level);
-        SendSoldiersAway(second);
-        new Player(second).Walk((20f, 72f), (30f, 70f), (48f, 64f), (48f, 52f));
-        Assert.True(second.Player.Position.Z < Jungle.GullyNorth - 6f);
+        // Round to the gate, and straight at it: it does not let a walker by.
+        player.Walk((184f, 33f));
+        player.Walk(RoundTheCamp);
+        WalkerBot bot = new(sim);
+        Assert.False(bot.WalkTo(118f, 31f, seconds: 6f), "A walker went through the gate before it was blown.");
+        Assert.True(sim.Player.Position.X < Jungle.CampWest, $"The player is inside the palisade at {sim.Player.Position}.");
     }
 
     [Theory]
@@ -158,35 +177,23 @@ public sealed class JunglePlayTests(ITestOutputHelper output)
         bool secret = clearance != "agent", covert = clearance == "covert";
         Assert.Equal(Jungle.ChargesIssued, sim.Devices.Charges);
 
-        player.Walk(UpTheRiver);
+        ToTheHill(player);
         if (secret)
         {
-            // Over the hill first: a charge on the mast, and in by the wicket.
-            player.Walk((160f, 70f), (167f, 66f), (167f, 34f), (184f, 33f), (190f, 28.4f));
+            // On the way: a charge on the mast.
+            player.Walk((167f, 34f), (184f, 33f), (190f, 28.4f));
             player.UseAt(Jungle.Mast.X, Jungle.Mast.Y, 5f, () => sim.Devices.Status[Device(level, Jungle.MastCharge)].Planted);
             Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("mast"));
-            player.Walk((184f, 33f), (167f, 31f), (160.2f, 31f), (156f, 31f), (147f, 27f));
-            if (covert)
-            {
-                player.Walk((Jungle.GunEast.X, 21.5f), (Jungle.GunEast.X, 18.2f));
-                player.UseAt(Jungle.GunEast.X, Jungle.GunEast.Y, 5f, () => sim.Devices.Status[Device(level, Jungle.GunChargeEast)].Planted);
-                player.Walk((Jungle.GunEast.X, 21.5f), (Jungle.GunWest.X, 21.5f), (Jungle.GunWest.X, 18.2f));
-                player.UseAt(Jungle.GunWest.X, Jungle.GunWest.Y, 5f, () => sim.Devices.Status[Device(level, Jungle.GunChargeWest)].Planted);
-                player.Walk((Jungle.GunWest.X, 21.5f));
-            }
-
-            player.Walk((136f, 30f), (124f, 32.6f), (113.5f, 31f));
-        }
-        else
-        {
-            player.Walk(ByTheDrain);
+            player.Walk((184f, 33f));
         }
 
-        // The gate: a charge on its inside, back out of the way, and the detonator.
+        player.Walk(RoundTheCamp);
+
+        // The gate: a charge on its outside, back behind the lorry, and the detonator.
         player.UseAt(Jungle.CampWest, 31f, 5f, () => sim.Devices.Status[Device(level, Jungle.GateCharge)].Planted);
         Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("gate"));
         Assert.False(sim.People.AlliesIn);
-        player.Walk((125f, 32.6f));
+        player.Walk((107.6f, 33.6f), (103.4f, 33.6f));
 
         // The old key does nothing now that the detonator is a thing carried.
         player.Press(CommandButtons.Gadget);
@@ -195,19 +202,30 @@ public sealed class JunglePlayTests(ITestOutputHelper output)
         player.Wait(1f);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("gate"));
         Assert.True(sim.People.AlliesIn);
-        Assert.True(sim.Vitals.Health > 99f, "The gate's charge hurt the man who set it off from across the parade ground.");
-        if (covert)
-        {
-            Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("guns"));
-        }
+        Assert.True(sim.Vitals.Health > 99f, "The gate's charge hurt the man who set it off from behind the lorry.");
 
-        // The second half: the plans, with the commandos coming on behind.
-        player.Walk((123f, 24f), (123f, 18.4f), (126f, 14.75f));
+        // The second half, the west of the camp: the plans, with the commandos coming on behind.
+        player.Walk((107.6f, 33.6f), (110.6f, 31f), (116f, 31f), (123f, 27f), (123f, 18.6f), (126f, 14.75f));
         player.Wait(2f, () => sim.Mission.StateOf("plans") == ObjectiveState.Done);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("plans"));
         if (secret)
         {
-            player.Walk((123f, 18.4f), (123f, 23f), (136f, 30f), (146f, 44.9f), (151f, 45f), (151f, 48.4f));
+            // Through the gap in the inner wall to the east half.
+            player.Walk((123f, 18.6f), (123f, 24f), (131f, 31f), (134f, 31f), (138.2f, 29f));
+            if (covert)
+            {
+                player.Walk((138.2f, 21.5f), (Jungle.GunWest.X, 21.5f), (Jungle.GunWest.X, 18.2f));
+                player.UseAt(Jungle.GunWest.X, Jungle.GunWest.Y, 5f, () => sim.Devices.Status[Device(level, Jungle.GunChargeWest)].Planted);
+                player.Walk((Jungle.GunWest.X, 21.5f), (Jungle.GunEast.X, 21.5f), (Jungle.GunEast.X, 18.2f));
+                player.UseAt(Jungle.GunEast.X, Jungle.GunEast.Y, 5f, () => sim.Devices.Status[Device(level, Jungle.GunChargeEast)].Planted);
+                player.Walk((Jungle.GunEast.X, 23f), (145.2f, 27f));
+                player.Detonate();
+                player.Wait(1f);
+                Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("guns"));
+                Assert.True(sim.Vitals.Health > 99f);
+            }
+
+            player.Walk((145.2f, 31f), (145.2f, 44.9f), (151f, 45f), (151f, 48.4f));
             foreach ((string id, float x, float z) in ((string, float, float)[])[(Jungle.Scientists[0], 150f, 50f), (Jungle.Scientists[1], 154f, 51f), (Jungle.Scientists[2], 157.4f, 49f)])
             {
                 Person scientist = sim.People.PersonOf(Figure(level, id))!;
@@ -217,8 +235,7 @@ public sealed class JunglePlayTests(ITestOutputHelper output)
             }
 
             // Freed after the gate went, so they go at once. (Freed before, they wait: JungleTests.)
-
-            player.Wait(60f, () => sim.Mission.StateOf("scientists") == ObjectiveState.Done);
+            player.Wait(90f, () => sim.Mission.StateOf("scientists") == ObjectiveState.Done);
             Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("scientists"));
         }
 

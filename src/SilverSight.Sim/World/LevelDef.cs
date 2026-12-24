@@ -553,6 +553,9 @@ public sealed record LevelDef
     public BlizzardDef? Blizzard { get; init; }
     /// <summary>A tide that comes in over part of the level; null for one that stays dry.</summary>
     public TideDef? Tide { get; init; }
+
+    /// <summary>Places where mist stands: spray at the foot of falling water, over a rapid. Only looked at.</summary>
+    public IReadOnlyList<MistDef> Mists { get; init; } = [];
 }
 
 /// <summary>
