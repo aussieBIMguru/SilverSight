@@ -65,6 +65,9 @@ public sealed class Person
     internal int RoundAt;
     internal float RoundWait;
     internal float SafeSeconds;
+    internal float TalkWait;
+    internal float NearSeconds;
+    internal int LastLine = -1;
     internal readonly RoutePath Path = new();
 }
 
@@ -148,7 +151,8 @@ public sealed partial class People
     /// <param name="guards">The guards, some of whom are captors.</param>
     /// <param name="difficulty">The difficulty: it sets how long a captor counts.</param>
     /// <param name="exitRooms">The rooms a hostage is safe in: the mission's way out.</param>
-    public People(Level level, LevelState state, Doors doors, Figures figures, Guards guards, Difficulty difficulty, IReadOnlyList<int> exitRooms)
+    /// <param name="talkSeed">Seeds which line of small talk is said.</param>
+    public People(Level level, LevelState state, Doors doors, Figures figures, Guards guards, Difficulty difficulty, IReadOnlyList<int> exitRooms, uint talkSeed = 1u)
     {
         _level = level;
         _state = state;
@@ -189,6 +193,7 @@ public sealed partial class People
         }
 
         _people = [.. people];
+        SetUpSmallTalk(talkSeed);
     }
 
     /// <summary>Everyone, in the level's order.</summary>
@@ -212,6 +217,7 @@ public sealed partial class People
     /// <summary>A shot or a blast went off: anyone near enough takes fright.</summary>
     public void OnGunshot(Vector3 at)
     {
+        _talkOver = true;
         for (int i = 0; i < _people.Length; i++)
         {
             Person person = _people[i];
@@ -237,6 +243,7 @@ public sealed partial class People
         Prompt = UsePrompt.None;
         bool tookUse = false;
         Person? inReach = Nearest(player);
+        StepSmallTalk(player, stepSeconds);
         for (int i = 0; i < _people.Length; i++)
         {
             Person person = _people[i];
@@ -515,6 +522,8 @@ public sealed partial class People
 
         if (person.State != PersonState.Cowering)
         {
+            // A fright ends the evening's small talk, for everyone.
+            _talkOver = true;
             person.Before = person.State;
             person.State = PersonState.Cowering;
             person.Path.Clear();

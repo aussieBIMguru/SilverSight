@@ -225,6 +225,9 @@ public sealed record MissionDef(string Title)
     /// </summary>
     public string[] FleeTo { get; init; } = [];
 
+    /// <summary>What some of the people say to the player in passing, while nothing is wrong (<c>People.Talk.cs</c>).</summary>
+    public SmallTalkDef[] SmallTalk { get; init; } = [];
+
     /// <summary>What picking up a uniform in the level says on screen; null for the plain words.</summary>
     public string? UniformTaken { get; init; }
 

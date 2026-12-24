@@ -175,6 +175,7 @@ public static class TextureCatalog
         new("filing_cabinet", Tiling.None, ServicePainters.FilingCabinet),
         new("place_setting", Tiling.None, ServicePainters.PlaceSetting),
         new("trellis", Tiling.Both, ServicePainters.Trellis),
+        new("ivy", Tiling.Both, ServicePainters.Ivy),
         new("suit_evening", Tiling.None, PeoplePainters.SuitEvening),
         new("cloth_black", Tiling.Both, PeoplePainters.ClothBlack),
         new("dress_red", Tiling.None, PeoplePainters.DressRed),

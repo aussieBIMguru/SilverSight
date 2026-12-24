@@ -8,8 +8,8 @@ namespace SilverSight.Sim.Levels;
 /// a guest with nothing on you but a camera and a bug. Downstairs is the party: hall, ballroom, terrace,
 /// garden, smoking room, dining room. Upstairs is private: the study with the safe and the ledger, the
 /// ambassador's office with his telephone. Below stairs is the staff's: kitchen, service corridor, wine
-/// cellar, and a door to the lane. Three ways up: the grand stair, the back stair off the pantry, and the
-/// trellis from the terrace to a balcony.
+/// cellar, and a door to the lane. Four ways up: the grand stair, the back stair off the pantry, and up the
+/// garden front by the trellis or by the ivy, each from the terrace to a balcony.
 /// </summary>
 /// <remarks>
 /// X runs east, Z south, Y up. The ground floor is at 0, the upper floor at <see cref="UpperY"/>, the
@@ -35,7 +35,8 @@ public static partial class Embassy
     public const string Forecourt = "forecourt", Gate = "gate", Hall = "hall", Cloakroom = "cloakroom", Smoking = "smoking", Ballroom = "ballroom",
         Dining = "dining", Pantry = "pantry", Terrace = "terrace", TerraceWest = "terrace.west", Garden = "garden", Kitchen = "svc.kitchen", ServiceCorridor = "svc.corridor",
         WineCellar = "svc.cellar", Lane = "svc.lane", LaneEnd = "svc.lane.end", Landing = "up.landing", Gallery = "up.gallery", Study = "up.study",
-        Office = "up.office", Balcony = "up.balcony", BackLanding = "up.back", GuestRoom = "up.guest.2";
+        Office = "up.office", Balcony = "up.balcony", BackLanding = "up.back", GuestRoom = "up.guest.2", BalconyWest = "up.balcony.west",
+        GuestRoomWest = "up.guest.1";
 
     /// <summary>Ids of the safe, the ledger in it, the telephone, and what each gives or asks for.</summary>
     public const string Safe = "study.safe", Ledger = "study.ledger", Phone = "office.phone", Combination = "embassy.combination",
@@ -229,7 +230,7 @@ public static partial class Embassy
         string backLanding = b.Box(BackLanding, 28.3f, 14.1f, 30.7f, 17f, UpperY, UpperCeiling, Service, room => Plain(room) with { Ambient = new Vector3(0.11f, 0.11f, 0.115f) });
         plan.BackStair.Add(backLanding);
         string office = Upper(Office, 31f, 6.3f, 40f, 17f, Private);
-        string guestWest = Upper("up.guest.1", 6f, 20.3f, 16f, 25.2f, Private);
+        string guestWest = Upper(GuestRoomWest, 6f, 20.3f, 16f, 25.2f, Private);
         string guestEast = Upper(GuestRoom, 16.3f, 20.3f, 28f, 25.2f, Private);
         string balcony = Upper(Balcony, 19f, 25.5f, 27f, 27f, Paved, room => Open(room) with { RailEdges = [East, West], CeilingY = UpperY + 2.5f });
 
@@ -246,6 +247,12 @@ public static partial class Embassy
         b.Doorway(gallery, guestWest, new Vector2(11f, 20.15f), 1.1f, 2.2f, Frame, Wooden);
         b.Doorway(gallery, guestEast, new Vector2(22f, 20.15f), 1.1f, 2.2f, Frame, Wooden);
         b.Doorway(guestEast, balcony, new Vector2(23f, 25.35f), 1.4f, 2.2f, Frame, Glazed);
+
+        // The west guest room has a balcony of its own, between the ballroom's two garden doors: the ivy
+        // comes up to it. (Over a door it could not be: the way up the wall and the way through it would
+        // be one opening.)
+        string balconyWest = Upper(BalconyWest, 11.1f, 25.5f, 15.1f, 27f, Paved, room => Open(room) with { RailEdges = [East, West], CeilingY = UpperY + 2.5f });
+        b.Doorway(guestWest, balconyWest, new Vector2(13.1f, 25.35f), 1.4f, 2.2f, Frame, Glazed);
 
         b.Lamp("landing.lamp", landing, new Vector3(22f, UpperCeiling - 0.3f, 15.7f), WarmLamp, 6f);
         // The gallery is lit where the office is and at the head of the stair, and left dark at the
@@ -369,12 +376,25 @@ public static partial class Embassy
         b.Link(terrace, Balcony);
         b.Ladder("trellis", terrace, new Vector2(24.6f, 27f), new Vector2(25.4f, 27f), 0f, UpperY, "trellis");
 
+        // The ivy (play-test: "vines you can climb outside embassy"): old growth up the garden front at
+        // the terrace's west end, thick enough to climb, to the west guest room's balcony. It comes up
+        // at the study's end of the gallery, and its foot is under a lantern, where the terrace man turns.
+        b.Link(terraceWest, BalconyWest);
+        b.Ladder("ivy", terraceWest, new Vector2(11.4f, 27f), new Vector2(12.2f, 27f), 0f, UpperY, "ivy");
+
         // The house from outside. Each open room's own wall is the ground floor's face; above it, the
         // upper storey, a cornice and the roof's edge. Thin slabs, clear of every room.
         const float top = UpperCeiling + 0.5f;
         b.Scenery("house.north", forecourt, new Vector3(5.7f, GardenWall, -Wall), new Vector3(40.3f, top, -0.02f), "wall_stone", 2.4f);
         b.Scenery("house.cornice.north", forecourt, new Vector3(5.5f, top, -0.5f), new Vector3(40.5f, top + 0.3f, 0f), "ceiling_plaster", 2f);
-        b.Scenery("house.south.w", terraceWest, new Vector3(5.7f, GardenWall, 26.72f), new Vector3(18.75f, top, 26.98f), "wall_stone", 2.4f);
+        b.Scenery("house.south.w", terraceWest, new Vector3(5.7f, GardenWall, 26.72f), new Vector3(10.85f, top, 26.98f), "wall_stone", 2.4f);
+        b.Scenery("house.south.m", terraceWest, new Vector3(15.35f, GardenWall, 26.72f), new Vector3(18.75f, top, 26.98f), "wall_stone", 2.4f);
+        b.Scenery("house.balcony.w.back.w", terraceWest, new Vector3(10.85f, UpperY, 25.22f), new Vector3(12.4f, top, 25.48f), "wall_stone", 2.4f);
+        b.Scenery("house.balcony.w.back.e", terraceWest, new Vector3(13.8f, UpperY, 25.22f), new Vector3(15.35f, top, 25.48f), "wall_stone", 2.4f);
+        b.Scenery("house.balcony.w.back.top", terraceWest, new Vector3(12.4f, UpperY + 2.2f, 25.22f), new Vector3(13.8f, top, 25.48f), "wall_stone", 2.4f);
+        b.Scenery("house.balcony.w.side.w", terraceWest, new Vector3(10.85f, UpperY + 1.1f, 25.48f), new Vector3(11.08f, top, 26.98f), "wall_stone", 2.4f);
+        b.Scenery("house.balcony.w.side.e", terraceWest, new Vector3(15.12f, UpperY + 1.1f, 25.48f), new Vector3(15.35f, top, 26.98f), "wall_stone", 2.4f);
+        b.Scenery("house.balcony.w.floor", terraceWest, new Vector3(10.85f, GardenWall, 25.48f), new Vector3(15.35f, UpperY - 0.02f, 26.98f), "wall_stone", 2.4f);
         b.Scenery("house.south.e", terrace, new Vector3(27.25f, GardenWall, 26.72f), new Vector3(40.3f, top, 26.98f), "wall_stone", 2.4f);
         b.Scenery("house.balcony.back.w", terrace, new Vector3(18.75f, UpperY, 25.22f), new Vector3(22.3f, top, 25.48f), "wall_stone", 2.4f);
         b.Scenery("house.balcony.back.e", terrace, new Vector3(23.7f, UpperY, 25.22f), new Vector3(27.25f, top, 25.48f), "wall_stone", 2.4f);

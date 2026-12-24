@@ -143,7 +143,7 @@ public static partial class Embassy
         Briefing =
         [
             "The ambassador keeps a ledger of what has gone through the district and who was paid to look away. It is in the safe in his study, upstairs. Photograph it and leave it there: the less he knows of tonight, the longer it is worth having.",
-            "You are on the list. Downstairs you are a guest, and a guest has no weapon and no business on the upper floor or below stairs: found there, you will be asked to leave, once. There are three ways up: the grand stair, which is watched; the back stair off the pantry, which is the staff's; and the trellis from the terrace.",
+            "You are on the list. Downstairs you are a guest, and a guest has no weapon and no business on the upper floor or below stairs: found there, you will be asked to leave, once. The grand stair is watched. There are other ways up: the back stair off the pantry, which is the staff's; and the garden front, where a trellis at the east end of the terrace and old ivy at the west each reach a balcony.",
             "The study is kept locked and its key is on the desk in his office, along the gallery. There are cameras upstairs. Leave by the gate as you came, or by the staff door to the lane.",
         ],
         Notes =
@@ -162,6 +162,7 @@ public static partial class Embassy
         Restricted = [.. plan.Upstairs, .. plan.BackStair, .. plan.BelowStairs],
         UniformRestricted = [.. plan.Upstairs],
         FleeTo = Refuges,
+        SmallTalk = SmallTalk,
 
         // Measured (EmbassyCovertTests): a scripted player who runs between waits does all of Covert in
         // 140 s by the back stair and 147 s by the trellis. A person is slower on their feet: 200.

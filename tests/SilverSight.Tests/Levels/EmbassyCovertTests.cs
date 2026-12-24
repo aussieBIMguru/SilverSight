@@ -227,4 +227,40 @@ public sealed class EmbassyCovertTests(ITestOutputHelper output)
         TheStudyAndBack(evening, level);
         Finish(evening, "the trellis");
     }
+
+    /// <summary>Play-test: "vines you can climb outside embassy": the same evening by the ivy at the terrace's west end.</summary>
+    [Fact]
+    public void Covert_ByTheIvy_TheTelephoneAndTheLedger_NeverChallenged()
+    {
+        Level level = Bays.BuildRig(Embassy.Bay, RigTime.Night, -1, []);
+        Evening evening = new(output, level);
+        GameSim sim = evening.Sim;
+        GuestThenWaiterThenTheBreaker(evening, level);
+
+        // Out by the kitchen's garden door and along the terrace to its west end. The terrace man turns
+        // at the ivy's foot: up it when he has started back east and is well gone.
+        evening.Leg("up from the cellar and out into the garden", false,
+            (32f, 18.9f), (39f, 18.9f), (39f, 15.6f), (41.5f, 15.5f), (41.5f, 17.2f), (41.5f, 21.2f), (41.5f, 23f), (38.5f, 23.4f), (36f, 25.6f), (36f, 28.2f), (29f, 29.4f));
+        evening.Leg("along the terrace", false, (20f, 30.6f), (14f, 30.4f));
+        float lastX = float.NaN;
+        evening.Wait("the terrace man walking away east", () =>
+        {
+            float x = evening.Where("sec.terrace").X;
+            bool goingEast = !float.IsNaN(lastX) && x > lastX + 1e-4f;
+            lastX = x;
+            return goingEast && x > 17f && Vector3.Distance(evening.Where("walk.garden"), new Vector3(11.8f, 0f, 27f)) > 14f;
+        }, 180f);
+        evening.Leg("to the foot of the ivy", false, (11.8f, 28.4f));
+        WalkerBot climber = new(sim);
+        Assert.True(climber.WalkTo(11.8f, 26.2f, seconds: 14f), $"Stopped on the ivy at {sim.Player.Position}.");
+        evening.Leg("in by the west guest room", true, (13.1f, 26.2f), (13.1f, 24.2f), (11f, 21.2f));
+        Assert.InRange(sim.Player.Position.Y, Up - 0.05f, Up + 0.3f);
+
+        // The key is in the office, at the far end: behind the gallery man when he has gone by east.
+        evening.Wait("the gallery man going east past the stair", () => evening.GalleryManGoingEastPast(24f), 120f, crouched: true);
+        evening.Leg("along the gallery to the passage and the back landing", true, (11f, 18.6f), (26.35f, 18.5f), (26.35f, 15.5f), (29.5f, 15.5f));
+        TheOffice(evening, level);
+        TheStudyAndBack(evening, level);
+        Finish(evening, "the ivy");
+    }
 }

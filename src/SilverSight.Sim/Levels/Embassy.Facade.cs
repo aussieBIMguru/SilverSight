@@ -12,7 +12,7 @@ public static partial class Embassy
     private static readonly float[] FrontWindows = [8.5f, 12.5f, 17.6f, 26.4f, 31.5f, 35.5f, 38.6f];
     private static readonly float[] GardenWindows = [7.6f, 13.3f, 19.6f, 22.3f];
     private static readonly float[] KitchenWindows = [32.5f, 39f];
-    private static readonly float[] UpperGardenWindows = [8f, 12f, 16f, 30f, 34f, 38f];
+    private static readonly float[] UpperGardenWindows = [8f, 17.1f, 30f, 34f, 38f];
 
     /// <summary>A lit window on an outside wall: a glowing slab just proud of the stone, with a sill under it.</summary>
     /// <param name="faceZ">Where the wall's outer face is.</param>

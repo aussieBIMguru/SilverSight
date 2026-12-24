@@ -140,7 +140,8 @@ public sealed class EmbassyTests(ITestOutputHelper output)
         Assert.True(planner.Plan(new Vector3(29.5f, 0f, 6f), level.RoomIndex(Embassy.Pantry), new Vector3(29.5f, Up, 15.6f), level.RoomIndex(Embassy.BackLanding), path));
 
         // The trellis is a ladder: climbed from the terrace onto the balcony, then in by the guest room.
-        LadderDef trellis = Assert.Single(level.Def.Ladders);
+        Assert.Equal(2, level.Def.Ladders.Count);
+        LadderDef trellis = level.Def.Ladders.Single(ladder => ladder.Id == "trellis");
         Assert.Equal((Embassy.Terrace, 0f, Up), (trellis.Room, trellis.BottomY, trellis.TopY));
         GameSim sim = Quiet(level, at: new Vector3(25f, 0f, 28.6f));
         SendGuardsAway(sim);
@@ -150,6 +151,52 @@ public sealed class EmbassyTests(ITestOutputHelper output)
         Assert.InRange(sim.Player.Position.Y, Up - 0.05f, Up + 0.3f);
         Assert.True(bot.WalkTo(23f, 26.2f) && bot.WalkTo(23f, 24.4f) && bot.WalkTo(22f, 21.2f) && bot.WalkTo(22f, 18.9f), $"Stopped at {sim.Player.Position} in {bot.Room}.");
         Assert.Equal(Embassy.Gallery, bot.Room);
+    }
+
+    /// <summary>
+    /// Play-test: "vines you can climb outside embassy to climb up to that level maybe as another route".
+    /// The ivy at the west end of the terrace goes up to the west guest room's balcony, which is across
+    /// the gallery from the study. A guest at its foot is a guest; at its head, an intruder.
+    /// </summary>
+    [Fact]
+    public void TheIvy_IsClimbedFromTheTerraceToTheWestBalcony_AndComesInOppositeTheStudy()
+    {
+        Level level = Build(out _);
+        LadderDef ivy = level.Def.Ladders.Single(ladder => ladder.Id == "ivy");
+        Assert.Equal((Embassy.TerraceWest, 0f, Up, "ivy"), (ivy.Room, ivy.BottomY, ivy.TopY, ivy.Texture));
+        Assert.Contains(Embassy.BalconyWest, level.Def.Mission!.Restricted);
+        Assert.Contains(Embassy.BalconyWest, level.Def.Mission!.UniformRestricted!);
+        Assert.DoesNotContain(Embassy.TerraceWest, level.Def.Mission!.Restricted);
+
+        GameSim sim = Quiet(level, at: new Vector3(11.8f, 0f, 28.6f));
+        sim.Guards.Frozen = false;
+        SendGuardsAway(sim);
+        WalkerBot bot = new(sim);
+        Hold(sim, CommandButtons.None, 0.5f);
+        Assert.Equal(DisguiseFault.None, sim.Guards.Fault);
+        Assert.True(sim.Guards.Disguised);
+
+        Assert.True(bot.WalkTo(11.8f, 26.2f, seconds: 14f), $"Stopped on the ivy at {sim.Player.Position} in {bot.Room}.");
+        Assert.Equal(Embassy.BalconyWest, bot.Room);
+        Assert.InRange(sim.Player.Position.Y, Up - 0.05f, Up + 0.3f);
+        Assert.Equal(DisguiseFault.OffLimits, sim.Guards.Fault);
+
+        // In by the glazed door, across the guest room, and out of its door: the study's is a step away.
+        Assert.True(bot.WalkTo(13.1f, 26.2f) && bot.WalkTo(13.1f, 24.2f) && bot.WalkTo(11f, 21.2f) && bot.WalkTo(11f, 18.9f), $"Stopped at {sim.Player.Position} in {bot.Room}.");
+        Assert.Equal(Embassy.Gallery, bot.Room);
+        Assert.True(Vector2.Distance(new Vector2(sim.Player.Position.X, sim.Player.Position.Z), new Vector2(12f, 17.15f)) < 2.6f);
+
+        // And down again the same way.
+        Assert.True(bot.WalkTo(11f, 21.2f) && bot.WalkTo(13.1f, 24.2f) && bot.WalkTo(13.1f, 26.2f) && bot.WalkTo(11.8f, 26.3f), $"Stopped at {sim.Player.Position} in {bot.Room}.");
+        Assert.True(bot.WalkTo(11.8f, 28.6f, seconds: 14f), $"Stopped coming down at {sim.Player.Position} in {bot.Room}.");
+        Assert.InRange(sim.Player.Position.Y, -0.05f, 0.3f);
+        Assert.Equal(Embassy.TerraceWest, bot.Room);
+
+        // Men sent after someone up there go round by the stairs: nobody is left pressed against the wall under the ivy.
+        RoutePlanner planner = new(level, new BodyShape(0.3f, 1.8f, 0.4f));
+        RoutePath path = new();
+        Assert.True(planner.Plan(new Vector3(9f, 0f, 29f), level.RoomIndex(Embassy.TerraceWest), new Vector3(13f, Up, 26.2f), level.RoomIndex(Embassy.BalconyWest), path));
+        output.WriteLine($"A guard's way from the terrace to the west balcony: {path.Count} points.");
     }
 
     [Theory]

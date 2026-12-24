@@ -97,7 +97,8 @@ internal static class ServicePainters
     /// </summary>
     public static Canvas Trellis()
     {
-        Rgba lath = C(0x4E6A48), leaf = C(0x2A4A2E), pale = C(0x3E6A3E);
+        // Laths painted white, as a garden's are: green ones on a dark wall at night were a black slab (play-test).
+        Rgba lath = C(0xC2C6B2), leaf = C(0x3A6A38), pale = C(0x5E9450);
         Canvas canvas = new(S, S, Rgba.Clear);
         for (int y = 0; y < S; y++)
         {
@@ -116,6 +117,44 @@ internal static class ServicePainters
         }
 
         return canvas.Quantise([lath, leaf, pale]);
+    }
+
+    /// <summary>
+    /// Old ivy on a wall, thick enough to climb (play-test: "vines you can climb outside embassy"): woody
+    /// stems wandering upward, leaves in heavy clumps along them, the wall showing through between. Paler
+    /// than a hedge, so it reads as growth against stone by lamplight. It tiles both ways.
+    /// </summary>
+    public static Canvas Ivy()
+    {
+        Rgba stem = C(0x6A5236), dark = C(0x2C5A2E), leaf = C(0x4A8440), lit = C(0x7CB060);
+        Canvas canvas = new(S, S, Rgba.Clear);
+        for (int y = 0; y < S; y++)
+        {
+            for (int x = 0; x < S; x++)
+            {
+                // Three stems, each swaying a few pixels as it climbs, and a whole number of sways to the tile.
+                bool onStem = false;
+                for (int s = 0; s < 3; s++)
+                {
+                    float centre = 10f + s * 21f + 4f * MathF.Sin(MathF.Tau * (y / (float)S) * (s + 1) + s);
+                    onStem |= MathF.Abs(x - centre) < 1.3f;
+                }
+
+                float clump = Noise.Cloud(x, y, S, 8, 371) * 0.65f + Noise.Grain(x, y, S, 372) * 0.35f;
+                if (clump > 0.44f)
+                {
+                    // Each leaf a few pixels across, lit along its upper edge.
+                    float shade = Noise.Hash(x / 3, y / 3, 373);
+                    canvas[x, y] = y % 3 == 0 && shade > 0.4f ? lit : shade > 0.55f ? leaf : dark;
+                }
+                else if (onStem)
+                {
+                    canvas[x, y] = stem;
+                }
+            }
+        }
+
+        return canvas.Quantise([stem, dark, leaf, lit]);
     }
 
     /// <summary>
