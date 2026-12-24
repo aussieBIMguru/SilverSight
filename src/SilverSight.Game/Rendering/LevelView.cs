@@ -290,7 +290,7 @@ public sealed class LevelView : IDisposable
         if (_portals.SeesSky)
         {
             float drift = _level.Def.Passing is not null ? (float)(_state.LandTravelled % 1024.0) : 0f;
-            _sky.Draw(_world, camera.Eye.ToXna(), look, OutdoorFog(eyeFog), drift, SkyFlash, Whiteout);
+            _sky.Draw(_world, camera.Eye.ToXna(), look, OutdoorFog(eyeFog), drift, SkyFlash, Whiteout, simSeconds);
             triangles += _sky.TriangleCount;
         }
 
@@ -302,14 +302,27 @@ public sealed class LevelView : IDisposable
             int roomIndex = visible[v];
             _world.SetFog(FogOf(roomIndex));
             _world.SetLights(reaching[..lights.Gather(_level, simSeconds, roomIndex, reaching)]);
+            // A floor that is water runs: its texture, and nothing else's, is slid along.
+            RoomDef def = _level.Rooms[roomIndex].Def;
+            Texture2D? running = def.FloorFlow != N.Vector2.Zero ? _textures.Get(def.Look.Floor) : null;
             foreach ((Texture2D texture, Mesh mesh) in _rooms[roomIndex])
             {
+                bool runs = ReferenceEquals(texture, running);
+                if (runs)
+                {
+                    _world.SetScroll(WaterFlow.Scroll(def.FloorFlow, simSeconds, def.TextureMetres));
+                }
+
                 _world.SetTexture(texture);
                 _world.Draw(_device, mesh);
                 triangles += mesh.TriangleCount;
+                if (runs)
+                {
+                    _world.SetScroll(Vector2.Zero);
+                }
             }
 
-            triangles += _water.Draw(_world, _device, roomIndex, WaterY);
+            triangles += _water.Draw(_world, _device, roomIndex, WaterY, simSeconds);
 
             // Scenery listed under a room with a roof over it is part of that room: a rug, a picture,
             // a curtain. It is drawn with the room, in the room's own light and fog. (It used to be

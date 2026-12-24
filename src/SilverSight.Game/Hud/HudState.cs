@@ -90,6 +90,15 @@ public readonly record struct HudState
     /// </summary>
     public bool MissionFailed { get; init; }
 
+    /// <summary>
+    /// What the player is holding out for, if anything (a shutter rising, a fuse burning), and the seconds
+    /// left of it: counted down at the top of the view (<see cref="SilverSight.Sim.GameSim.Waiting"/>).
+    /// </summary>
+    public string? Waiting { get; init; }
+
+    /// <inheritdoc cref="Waiting"/>
+    public float WaitingSeconds { get; init; }
+
     /// <summary>True while the player's uniform still fools the guards: said at the lower left, with how near one is to seeing through it.</summary>
     public bool Disguised { get; init; }
 
@@ -442,6 +451,8 @@ public sealed class HudDirector
             HitFlash = _hitLeft / HitFlashSeconds,
             HitAngle = _hitAngle,
             MissionFailed = sim.Mission.Def is not null && !sim.Mission.CanBeCompleted && !sim.PlayerDead,
+            Waiting = sim.PlayerDead ? null : sim.Waiting?.Label,
+            WaitingSeconds = sim.Waiting?.Seconds ?? 0f,
             Disguised = sim.Guards.Disguised && !sim.PlayerDead,
             Passenger = !gear.HasUniform && sim.Level.Def.Mission?.PassengerCover == true,
             Seated = sim.PlayerSeated,

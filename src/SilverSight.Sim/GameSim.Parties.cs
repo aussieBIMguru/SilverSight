@@ -1,3 +1,5 @@
+using System.Numerics;
+using SilverSight.Sim.Actors;
 using SilverSight.Sim.Missions;
 using SilverSight.Sim.World;
 
@@ -11,7 +13,19 @@ public sealed partial class GameSim
     public const float PartyPressSeconds = 5f;
 
     private bool[]? _partyOut;
-    private double[]? _partyDue;
+    private double[]? _partyDue, _partyHeld;
+
+    /// <summary>
+    /// A party does not appear where the player is looking, inside this many metres and with a clear
+    /// line; it waits to be out of view, but no longer than <see cref="PartyHoldSeconds"/>. First guesses.
+    /// </summary>
+    public const float PartySeenMetres = 40f;
+
+    /// <inheritdoc cref="PartySeenMetres"/>
+    public const float PartyHoldSeconds = 8f;
+
+    /// <summary>How far off the middle of the view still counts as looking at a place, as a cosine (about 55 degrees).</summary>
+    public const float PartySeenCosine = 0.57f;
     private float _partyPressIn;
 
     /// <summary>How many parties have set out so far.</summary>
@@ -33,6 +47,7 @@ public sealed partial class GameSim
 
         _partyOut ??= new bool[parties.Length];
         _partyDue ??= new double[parties.Length];
+        _partyHeld ??= new double[parties.Length];
         for (int i = 0; i < parties.Length; i++)
         {
             if (_partyOut[i])
@@ -56,6 +71,17 @@ public sealed partial class GameSim
                 continue;
             }
 
+            // Nobody steps out of thin air in front of the player: while the place a party would appear
+            // is in plain view it waits, for a few seconds at most.
+            if (PartyInView(party.Wave))
+            {
+                _partyHeld[i] = _partyHeld[i] > 0.0 ? _partyHeld[i] : Seconds + 1e-3;
+                if (Seconds - _partyHeld[i] < PartyHoldSeconds)
+                {
+                    continue;
+                }
+            }
+
             _partyOut[i] = true;
             PartiesOut++;
             if (party.Alarm && !Guards.AlarmOn)
@@ -76,5 +102,28 @@ public sealed partial class GameSim
             _partyPressIn = PartyPressSeconds;
             Guards.PressOn(SiegeDef.FirstWave, Player.Position, Player.Room);
         }
+    }
+
+    /// <summary>Whether the player is looking, from near and with a clear line, at where any man of a waiting wave would appear.</summary>
+    private bool PartyInView(int wave)
+    {
+        Vector3 eye = ViewEye, look = Aim.Direction(Player.Yaw, Player.Pitch);
+        IReadOnlyList<GuardState> guards = Guards.All;
+        for (int g = 0; g < guards.Count; g++)
+        {
+            if (guards[g].Wave != wave || guards[g].Mind != GuardMind.Reserve)
+            {
+                continue;
+            }
+
+            Vector3 chest = Figures.States[guards[g].Figure].Position + Vector3.UnitY * 1.2f, to = chest - eye;
+            float metres = to.Length();
+            if (metres < PartySeenMetres && metres > 0.05f && Vector3.Dot(to / metres, look) > PartySeenCosine && Level.HasLineOfSight(State, eye, chest, Player.Room))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

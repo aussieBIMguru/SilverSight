@@ -6,7 +6,9 @@
       "Horizon": [0.62, 0.66, 0.7],
       "SeaLevel": -18,
       "SeaTexture": "sea",
-      "SkyTexture": "sky"
+      "SkyTexture": "sky",
+      "SeaFlow": [0, 0],
+      "SeaTint": [1, 1, 1]
     },
     "Id": "example",
     "Rooms": [
@@ -38,6 +40,7 @@
         },
         "LightCell": 1,
         "TextureMetres": 2,
+        "FloorFlow": [0, 0],
         "Echo": -1,
         "Hum": 0
       },
@@ -69,6 +72,7 @@
         },
         "LightCell": 1,
         "TextureMetres": 2,
+        "FloorFlow": [0, 0],
         "Echo": -1,
         "Hum": 0
       },
@@ -100,6 +104,7 @@
         },
         "LightCell": 1,
         "TextureMetres": 2,
+        "FloorFlow": [0, 0],
         "Echo": -1,
         "Hum": 0
       },
@@ -131,6 +136,7 @@
         },
         "LightCell": 1,
         "TextureMetres": 2,
+        "FloorFlow": [0, 0],
         "Echo": -1,
         "Hum": 0
       },
@@ -162,6 +168,7 @@
         },
         "LightCell": 1,
         "TextureMetres": 2,
+        "FloorFlow": [0, 0],
         "Echo": -1,
         "Hum": 0
       },
@@ -193,6 +200,7 @@
         },
         "LightCell": 1,
         "TextureMetres": 2,
+        "FloorFlow": [0, 0],
         "Echo": -1,
         "Hum": 0
       },
@@ -224,6 +232,7 @@
         },
         "LightCell": 1,
         "TextureMetres": 2,
+        "FloorFlow": [0, 0],
         "Echo": -1,
         "Hum": 0
       },
@@ -255,6 +264,7 @@
         },
         "LightCell": 1,
         "TextureMetres": 2,
+        "FloorFlow": [0, 0],
         "Echo": -1,
         "Hum": 0
       },
@@ -286,6 +296,7 @@
         },
         "LightCell": 1,
         "TextureMetres": 2,
+        "FloorFlow": [0, 0],
         "Echo": -1,
         "Hum": 0
       },
@@ -317,6 +328,7 @@
         },
         "LightCell": 1,
         "TextureMetres": 2,
+        "FloorFlow": [0, 0],
         "Echo": -1,
         "Hum": 0
       },
@@ -348,6 +360,7 @@
         },
         "LightCell": 1,
         "TextureMetres": 2,
+        "FloorFlow": [0, 0],
         "Echo": -1,
         "Hum": 0
       }

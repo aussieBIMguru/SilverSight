@@ -26,7 +26,7 @@ public static partial class Shipyard
         RoomLook waterLook = new("hull_rust", "sea", "sea");
         float top = DeckY + 3f;
         RoomDef Deck(RoomDef room, params int[] rails) => Open(room) with { RailEdges = rails, RailHeight = 1f, TextureMetres = 3f };
-        RoomDef Water(RoomDef room) => Open(room) with { RailHeight = 0.05f };
+        RoomDef Water(RoomDef room) => Open(room) with { RailHeight = 0.05f, FloorFlow = HarbourFlow };
 
         string waterNorth = b.Box("water.north", LandX, 0f, ShipWest, GangwayNorth, SeaY - 0.2f, SeaY - 0.1f, waterLook, Water);
         string waterSouth = b.Box("water.south", LandX, GangwaySouth, ShipWest, LandZ, SeaY - 0.2f, SeaY - 0.1f, waterLook, Water);

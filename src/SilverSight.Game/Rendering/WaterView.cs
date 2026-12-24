@@ -113,7 +113,8 @@ public sealed class WaterView : IDisposable
     /// <param name="device">The graphics device.</param>
     /// <param name="room">The room being drawn.</param>
     /// <param name="waterY">The height of the water now.</param>
-    public int Draw(WorldEffect world, GraphicsDevice device, int room, float waterY)
+    /// <param name="seconds">The level's clock: the water drifts by it.</param>
+    public int Draw(WorldEffect world, GraphicsDevice device, int room, float waterY, double seconds = 0.0)
     {
         if (_sheets[room] is not Mesh sheet || waterY <= _lowest[room] + 0.01f)
         {
@@ -122,7 +123,9 @@ public sealed class WaterView : IDisposable
 
         world.SetWorld(Matrix.CreateTranslation(0f, waterY - _madeAtY, 0f));
         world.SetTexture(_texture);
+        world.SetScroll(WaterFlow.Scroll(WaterFlow.TideDrift, seconds, TextureMetres));
         world.Draw(device, sheet);
+        world.SetScroll(Vector2.Zero);
         world.SetWorld(Matrix.Identity);
         return sheet.TriangleCount;
     }

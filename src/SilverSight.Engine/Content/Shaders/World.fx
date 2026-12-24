@@ -19,6 +19,9 @@ float FogEnabled;
 // Multiplies the whole mesh: the light on something that moves (a door, a body part). White for baked meshes.
 float3 Tint = float3(1, 1, 1);
 
+// Slides the texture across the mesh, in repeats: water that runs. Zero for everything that stays put.
+float2 TexScroll = float2(0, 0);
+
 // Lights that move or flash, worked out per pixel and added to the baked light (D-53). Up to four for each
 // mesh drawn, all in view space. Position.w is the range in metres. Direction.w is the cosine of half the
 // cone; -4 makes a point light that shines every way. A black colour switches a light off.
@@ -74,7 +77,7 @@ VertexOut MainVS(VertexIn input)
     float4 viewPosition = mul(mul(input.Position, World), View);
     output.Position = mul(viewPosition, Projection);
     output.Colour = input.Colour;
-    output.TexCoord = input.TexCoord;
+    output.TexCoord = input.TexCoord + TexScroll;
     output.ViewPosition = viewPosition.xyz;
     return output;
 }

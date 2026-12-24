@@ -168,7 +168,9 @@ public static partial class Caves
         NightTuning night = NightTuning.Default;
         return built with
         {
-            Sky = new SkyDef(night.Zenith, SeaMist, SeaY, built.Sky.SeaTexture, built.Sky.SkyTexture),
+            // The sea beyond the beach runs in, and is as dark as the night (R29): as painted it was the
+            // brightest thing in the level.
+            Sky = new SkyDef(night.Zenith, SeaMist, SeaY, built.Sky.SeaTexture, built.Sky.SkyTexture) { SeaFlow = new Vector2(0.3f, 0.1f), SeaTint = new Vector3(0.3f, 0.33f, 0.38f) },
             Tide = BuildTide(),
         };
     }
