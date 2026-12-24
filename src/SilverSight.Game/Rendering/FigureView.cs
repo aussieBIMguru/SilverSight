@@ -124,10 +124,15 @@ public sealed class FigureView : IDisposable
             Figure figure = level.Figures[i];
             FigureState figureState = figures.States[i];
             int room = figureState.Room;
-            if (figureState.Absent || !inView.IsVisible(room))
+            // Someone aboard what was uncoupled is out of the level, but is still seen riding away in it
+            // until the dark has it: an empty coach falling behind looked wrong.
+            bool carried = figureState.CarriedAway && inView.SeesSky && state.LeftBehindMetres < LevelView.LeftBehindSeenMetres;
+            if (carried ? room < 0 : figureState.Absent || !inView.IsVisible(room))
             {
                 continue;
             }
+
+            Matrix carriedBy = carried ? Matrix.CreateTranslation(state.LeftBehindMetres, 0f, 0f) : Matrix.Identity;
 
             // A body that has settled on the floor keeps the light it had: it lies there all mission, so it
             // must cost as little as a prop.
@@ -169,7 +174,7 @@ public sealed class FigureView : IDisposable
                     placed = Matrix.CreateRotationX(figureState.HatTumble) * Matrix.CreateTranslation(figureState.HatPosition.ToXna());
                 }
 
-                world.SetWorld(placed);
+                world.SetWorld(carried ? placed * carriedBy : placed);
                 world.SetTexture(texture);
                 world.Draw(device, mesh);
                 triangles += mesh.TriangleCount;

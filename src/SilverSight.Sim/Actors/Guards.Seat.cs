@@ -83,6 +83,24 @@ public sealed partial class Guards
         }
     }
 
+    /// <summary>
+    /// Takes a guard out of the level for good: he was aboard something that has been left behind. He
+    /// senses nothing, goes nowhere, fires at nobody, and no alarm brings him. (Hiding his figure was not
+    /// enough: the men in TRAIN's dropped coach went on thinking, and an alarm ran them to a door that
+    /// opened on the night, where they shot the player unseen.)
+    /// </summary>
+    public void CarryAway(int index)
+    {
+        GuardState guard = _guards[index];
+        guard.Posed = true;
+        guard.Seated = guard.Asleep = false;
+        guard.Mind = GuardMind.Down;
+        guard.Alert = guard.SeesPlayer = guard.HasSpotted = false;
+        guard.Notice = 0f;
+        guard.WishSpeed = 0f;
+        guard.Path.Clear();
+    }
+
     /// <summary>Sits a guard where the level put him, at the start.</summary>
     private void Sit(GuardState guard)
     {

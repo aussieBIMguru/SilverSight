@@ -157,4 +157,34 @@ A fresh session that had not built the level took 88 stills and ran bots against
 - **The engine has no light of its own** beyond a lamp-coloured box.
 
 **Tests the review said claimed too much:** the brake test now ends the mission; roof guards are tested to both ends of their beats; the seated-soldier test covers all seven; the corridor and the run past a seated man are walked by a bot with the men live. Still thin: no test climbs a ladder, and none plays the mission from berth to snow in one run.
+## Second hostile review (24 Dec 2026)
+
+A second reviewer checked the first review's fixes (they held) and found four new broken things. Gavin then asked for essentials only, so the broken items are fixed and the rest is listed for him.
+
+**Fixed, each with a test that fails without it**
+
+| # | Finding | What was done |
+|---|---|---|
+| B1 | The first sleeper's forward door would not open: an alarm button sat on the door's leaf and took every press | A button with nothing to do (an alarm button while no alarm rings) no longer takes the Use press from a door, in every level. The button moved to the side wall. A test over every built level: no button on a door |
+| B2 | From the gangway behind the second day coach, Use worked the release through the door's glass and dropped the rear with you on it | A device is worked only from its own room or one open to it within three rooms: not through a fence, a wall, or a shut door. A coupling refuses ("COME ABOARD FIRST") while you stand in anything it drops |
+| B3 | The men in the dropped coaches went on thinking; an alarm brought reserves out in rooms that had gone, and they shot unseen | Every guard aboard what is dropped is out of play for good (`Guards.CarryAway`): no sensing, walking, firing, or answering an alarm. Those who could be seen are still drawn riding away in it |
+| B4 | The tender's way through was plugged by a box added as "scenery" | The filler moved onto the coal's end. A test over every built level floods each room with a body's width and fails on any plugged way, scenery included. BARRACKS and VIENNA show a few places under it that nobody has judged yet: they are listed in the test's output, not failed (TODO) |
+| | No test played the mission through | A bot walks berth to snow on each clearance by the inside, and once over the roofs, with every door, paper, key, lever, brake and step used. The soldiers are in their places but take no notice of the bot: it proves the way, not that it can be survived |
+
+**Also done, because it was working and tested before the scope was cut**
+
+- **The cover has a cost (W1).** The four men searching the train (`GuardDef.ChecksFaces`: two from the rear, one in the first sleeper, one in the saloon) look hard at any passenger on their feet within 6 m, and know them in about 2.4 s at Secret's pace (less if running, by the clearance's own notice scale otherwise). Sat down, or behind a shut berth door, you are left alone. Men off duty in their seats do not care. Measured by test on Agent: on your feet beside the day coach searcher's beat you are known; in a seat he passes within 2.5 m twice in 90 s and never challenges; a runner from the berth through two sleepers and a day coach is known by a searcher. This is a guard's own rule, beside the mission's cover options.
+- **They come to your sleeper (W6):** the rear searcher's beat now runs through your corridor; a test has him there inside the first minute, and a shut berth door is enough.
+- **The release and the brake are heard (W2):** the soldier sat 2 m from the lever gets up.
+- **The telegram (W3):** on Secret and Covert the first pull with it still in the van only warns; the second drops it.
+- **Small things:** the key says which key ("TAKEN: STEWARD KEY"); the radio line after the brake no longer says "off you get" while the door is shut; a crouched man is not warned about gantries; the dropped rear rolls back 7 m when uncoupled at a stand; three roof ventilators a roof, 1.15 m high, in place of five that hid nobody; a third lamp in every carriage and corridor; plank floors and boarded walls in the vans, iron plate in the cab; the telegram and the list lie on papers on a desk and a table; a red brake handle; four more soldiers in the troop coach, twelve more passengers, four of them asleep on bunks, an attendant, a man at the bar; par 360 s.
+
+**Known, not done** (the reviewer's findings, with its measurements)
+
+- **The cover on the forward half.** Past the dining car you are trespassing and every soldier knows it; the reviewer's Agent bot still ran the baggage car, mail van and flat wagon untouched ("each soldier spotted it and none hit it") and finished in 102 s. The searchers now cost a runner the passenger half; nothing new stops a sprint through the vans. Not re-measured.
+- **The roof (W4).** A croucher is seen at 8 to 10 m and spotted in about 4 s on a patrolled roof; four lone men up there fall to a silenced pistol and are never found; the saloon's roof is a 31 m stretch nobody watches. The footboard (W5) is slower than the aisle and no safer. Whether the new ventilators hide a crouching man from along the roof was not measured.
+- **W7, W8:** an Agent can run through the troop coach past its men for the telegram and lose 32 health; a roof guard firing down at the ladder killed a soldier inside the troop coach once.
+- **Looks (U-list):** the cab door's leaf was missing in one of the reviewer's four stills from the snow and present in both of mine (cause not found); the locomotive from the front is a square block; the head lamp glows and casts no light, the tail lamp now glows red and casts none; no firebox glow spills; the dining soldier still steps sideways when he stands (he is in an aisle seat now, so less far); the papers are still drawn as the blue pick-up marker over their sheets; coach floors are kitchen tiles and end doors riveted steel; the driver and fireman are two alike.
+- **Carriage table, not done:** regulator, reverser and tip-up seats in the cab; handrails and a lamp on the tender; drums and chains on the flat wagon; hanging bags and a stool in the mail van; tiered cases in the baggage car; plates, glasses and curtains in the dining car and saloon; coats on the piers; olive seats and a ration crate in the troop coach; a trolley and scuttle in the van; a tree line and telegraph wires going by; buffers; destination boards; boiler bands.
+- **Tests that still claim more than they prove:** "ThreeWaysAlong" plans four carriages and counts ladders; "FromOutside_NothingOfTheInsideShows" asserts prop ids; the brake tests start in the cab. The new bot tests cover what those miss, with blind guards.
 ## Result

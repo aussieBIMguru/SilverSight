@@ -119,6 +119,7 @@ public sealed partial class HudRenderer
                 SilverSight.Sim.Actors.DisguiseFault.Crouching => ": STAND UP",
                 SilverSight.Sim.Actors.DisguiseFault.TooClose => ": TOO CLOSE",
                 SilverSight.Sim.Actors.DisguiseFault.Running => ": RUNNING (HOLD WALK)",
+                SilverSight.Sim.Actors.DisguiseFault.BeingChecked => ": HE IS CHECKING FACES. SIT DOWN",
                 _ => state.Seated ? ": SEATED" : string.Empty,
             };
             bool wrong = state.Fault != SilverSight.Sim.Actors.DisguiseFault.None;

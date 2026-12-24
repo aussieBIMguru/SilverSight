@@ -48,14 +48,25 @@ public static partial class Train
         SitsArmed("seat.day2", DayTwo, 4, south: true, facingEast: false);
         SitsArmed("seat.day1", DayOne, 2, south: false, facingEast: true, window: false);
         SitsArmed("seat.saloon", Saloon, 2, south: true, facingEast: false);
-        SitsArmed("seat.dining", Dining, 3, south: false, facingEast: false);
+        SitsArmed("seat.dining", Dining, 3, south: false, facingEast: false, window: false);
+
+        // The troop coach is the fullest carriage on the train: four more of them off watch.
+        SitsArmed("troop.5", Troop, 0, south: false, facingEast: true);
+        SitsArmed("troop.6", Troop, 2, south: false, facingEast: true, window: false);
+        SitsArmed("troop.7", Troop, 3, south: true, facingEast: true);
+        SitsArmed("troop.8", Troop, 1, south: true, facingEast: false);
         Man("troop.2", Inside(Troop), Troop, 10f, -0.3f, East, Soldier(Post("post.troop.2", Inside(Troop), Troop, 10f, -0.3f, East), Post("post.troop.2b", Inside(Troop), Troop, 16.5f, -0.3f, West)));
 
+        // The searchers. They are going through the train looking for one passenger, and look hard at
+        // anyone on their feet near them: sat down you are furniture, in a berth with the door shut you
+        // are not there (Gavin, 24 Dec 2026: "take a seat when guards haven't seen you and they can walk
+        // by you"). One comes through your own sleeper inside the first minute: they have your berth.
         // In a sleeper's corridor a man keeps to the window side, so there is room to pass him.
         Man("search.rear.1", Inside(DayTwo), DayTwo, 16f, 0.25f, West, Soldier(
-            Post("post.day2.e", Inside(DayTwo), DayTwo, 16f, 0.25f, West), Post("post.day2.w", Inside(DayTwo), DayTwo, 3f, 0.25f, West), Post("post.day1.e", Inside(DayOne), DayOne, 16f, 0.25f, West)));
+            Post("post.day2.e", Inside(DayTwo), DayTwo, 16f, 0.25f, West), Post("post.day2.w", Inside(DayTwo), DayTwo, 3f, 0.25f, West), Post("post.day1.e", Inside(DayOne), DayOne, 16f, 0.25f, West)) with { ChecksFaces = true });
         Man("search.rear.2", Inside(DayOne), DayOne, 4f, -0.25f, West, Soldier(
-            Post("post.day1.w", Inside(DayOne), DayOne, 4f, -0.25f, West), Post("post.s3.e", Inside(SleeperThree), SleeperThree, 17f, CorridorPostZ, West), Post("post.s3.w", Inside(SleeperThree), SleeperThree, 2.5f, CorridorPostZ, East)));
+            Post("post.day1.w", Inside(DayOne), DayOne, 4f, -0.25f, West), Post("post.s3.e", Inside(SleeperThree), SleeperThree, 17f, CorridorPostZ, West), Post("post.s3.w", Inside(SleeperThree), SleeperThree, 2.5f, CorridorPostZ, West),
+            Post("post.s2.e", Inside(SleeperTwo), SleeperTwo, 17f, CorridorPostZ, West), Post("post.s2.w", Inside(SleeperTwo), SleeperTwo, 2.5f, CorridorPostZ, East)) with { ChecksFaces = true });
 
         // Over your head: the roofs are watched from end to end, a man to every three or four carriages.
         // They know the line and keep low for the gantries; you have to learn it.
@@ -68,8 +79,8 @@ public static partial class Train
         // The front: one checking the first sleeper, one in the saloon, and two officers stood over a
         // table in the dining car with the passenger list on it; then the mail van's and the wagon's.
         Man("search.front.1", Inside(SleeperOne), SleeperOne, 3f, CorridorPostZ, East, Soldier(
-            Post("post.s1.w", Inside(SleeperOne), SleeperOne, 3f, CorridorPostZ, East), Post("post.s1.e", Inside(SleeperOne), SleeperOne, 17f, CorridorPostZ, West)));
-        Man("search.front.2", Inside(Saloon), Saloon, 10f, -0.25f, East, Soldier(Post("post.saloon.mid", Inside(Saloon), Saloon, 10f, -0.25f, East), Post("post.saloon.w", Inside(Saloon), Saloon, 1.2f, -0.25f, East)));
+            Post("post.s1.w", Inside(SleeperOne), SleeperOne, 3f, CorridorPostZ, East), Post("post.s1.e", Inside(SleeperOne), SleeperOne, 17f, CorridorPostZ, West)) with { ChecksFaces = true });
+        Man("search.front.2", Inside(Saloon), Saloon, 10f, -0.25f, East, Soldier(Post("post.saloon.mid", Inside(Saloon), Saloon, 10f, -0.25f, East), Post("post.saloon.w", Inside(Saloon), Saloon, 1.2f, -0.25f, East)) with { ChecksFaces = true });
         Man("dining.officer.1", Inside(Dining), Dining, BayMiddle(Dining, 1) - 0.8f, -0.42f, East, Officer(Post("post.dining.1", Inside(Dining), Dining, BayMiddle(Dining, 1) - 0.8f, -0.42f, East)) with { ChatsWith = "dining.officer.2" });
         Man("dining.officer.2", Inside(Dining), Dining, BayMiddle(Dining, 1) + 0.8f, -0.42f, West, Officer(Post("post.dining.2", Inside(Dining), Dining, BayMiddle(Dining, 1) + 0.8f, -0.42f, West), Post("post.dining.door", Inside(Dining), Dining, 18.6f, -0.3f, East)) with { ChatsWith = "dining.officer.1" });
         Man("mail.1", Inside(Mail), Mail, 12f, 0f, East, Soldier(Post("post.mail.1", Inside(Mail), Mail, 12f, 0f, East), Post("post.mail.w", Inside(Mail), Mail, 6f, -0.2f, West)));
@@ -115,6 +126,11 @@ public static partial class Train
             (DayOne, 4, true, false, false),
             (DayTwo, 0, false, true, true), (DayTwo, 2, true, true, true), (DayTwo, 2, true, false, false), (DayTwo, 3, false, false, true),
             (DayTwo, 1, true, false, true), (DayTwo, 1, false, true, true), (DayTwo, 3, true, true, false), (DayTwo, 0, true, false, true),
+
+            // Fuller day coaches: a third of the seats taken, not a fifth.
+            (DayOne, 2, false, false, true), (DayOne, 4, true, true, true), (DayOne, 3, false, false, true), (DayOne, 0, true, false, false), (DayOne, 1, true, true, true),
+            (DayTwo, 4, false, true, true), (DayTwo, 2, false, false, true), (DayTwo, 0, false, false, false), (DayTwo, 3, true, false, true), (DayTwo, 1, false, false, false),
+            (Saloon, 2, false, true, true), (Saloon, 1, true, true, false),
         ];
         for (int i = 0; i < seated.Length; i++)
         {
@@ -134,7 +150,25 @@ public static partial class Train
         Sits("sleeper3.a", SleeperThree, Bunk(0, false), 0.7f, false, "traveller_woman", Compartment(SleeperThree, 0));
         Sits("sleeper3.b", SleeperThree, Bunk(3, true), 0.7f, true, "traveller", Compartment(SleeperThree, 3));
         Sits("sleeper3.c", SleeperThree, Bunk(1, true), 1f, true, "traveller", Compartment(SleeperThree, 1));
+
+        // It is twenty past three in the morning: some of them are asleep on their bunks, heads to the window.
+        (string Id, int Car, int Berth, bool WestBunk)[] sleepers =
+        [
+            ("sleeper1.d", SleeperOne, 1, true), ("sleeper2.d", SleeperTwo, 0, false), ("sleeper3.d", SleeperThree, 2, true), ("sleeper3.e", SleeperThree, 3, false),
+        ];
+        for (int i = 0; i < sleepers.Length; i++)
+        {
+            (string id, int car, int berth, bool westBunk) = sleepers[i];
+            b.Asleep(id, Compartment(car, berth), At(car, Bunk(berth, westBunk), SleeperLiesZ, 0.45f), SleeperYaw, i % 2 == 0 ? "traveller" : "traveller_woman");
+        }
+
+        // A man at the saloon's bar, and the sleeping-car attendant at the end of your corridor.
+        b.Person("saloon.barfly", Inside(Saloon), At(Saloon, 16.4f, -0.42f), North, "traveller", FigureRole.Civilian, follows: false);
+        b.Person("attendant", Inside(SleeperTwo), At(SleeperTwo, 19f, -0.82f), West, "clerk", FigureRole.Civilian, follows: false);
     }
+
+    /// <summary>Where on a bunk someone asleep is laid, across the train, and the way they face: so the body lies along the bunk.</summary>
+    private const float SleeperLiesZ = 0.55f, SleeperYaw = South;
 
     /// <summary>The rooms, and the families of rooms by the start of their ids, where a passenger would be out of place.</summary>
     private static readonly string[] NotForPassengers =
@@ -154,7 +188,7 @@ public static partial class Train
         ],
         Notes =
         [
-            new DossierNote("hask", "Three ways along: the corridor, over the roofs, or the footboard on the south side. Gun away and you are a passenger as far forward as the dining car: take a free seat and they walk by. Beyond it, and outside, you are nobody's passenger. On the roof, get down for the gantries. The release is by the rear door of the second day coach. The mail van is locked; the steward keeps the key at his counter. H."),
+            new DossierNote("hask", "Three ways along: the corridor, over the roofs, or the footboard on the south side. Gun away and you are a passenger as far forward as the dining car. The men searching look hard at anyone on their feet: take a free seat as one comes through, or shut a berth door on him, and he walks by. Beyond it, and outside, you are nobody's passenger. On the roof, get down for the gantries. The release is by the rear door of the second day coach. The mail van is locked; the steward keeps the key at his counter. H."),
             new DossierNote("marsh", "The Chief had me type your travel plans twice. One for the file. She does like a spare. Two papers aboard say who had the other: the officers' list in the dining car, and a telegram in the guard's van. The van goes when you drop the rear. Fetch it first. Wrap up warm."),
             new DossierNote("quill", "The Travelling Kettle: take it in hand like a pistol and pull the trigger, and the carriage fills with steam. Refill at any tap. Do not make tea in it. Pemberton made tea in it."),
         ],
@@ -168,7 +202,7 @@ public static partial class Train
         Kit = [ItemKind.Kettle],
 
         // A first guess: nobody has played it to the end.
-        TargetSeconds = 780f,
+        TargetSeconds = 360f,
         Objectives =
         [
             new ObjectiveDef("dossier", ObjectiveKind.Collect, "Keep the dossier") { Targets = ["train.dossier"] },
@@ -178,7 +212,7 @@ public static partial class Train
             // telegram is behind the release, so it has to be fetched before the rear is dropped.
             new ObjectiveDef("route", ObjectiveKind.Collect, "Find who sold your route: the officers' list and the guard's telegram") { Targets = [PassengerList, Telegram], From = "secret" },
             new ObjectiveDef("passengers", ObjectiveKind.Avoid, "Minimise civilian casualties") { Rule = AvoidRule.CivilianDeaths, Allowed = [5, 3, 0] },
-            new ObjectiveDef("brake", ObjectiveKind.Use, "Stop the train") { Targets = [Brake], Radio = "She's stopping. Off you get, before they work out why." },
+            new ObjectiveDef("brake", ObjectiveKind.Use, "Stop the train") { Targets = [Brake], Radio = "She's stopping. The side door, the moment you are done aboard." },
             new ObjectiveDef("out", ObjectiveKind.Escape, "Get off and away") { Targets = [Trackside] },
         ],
     };

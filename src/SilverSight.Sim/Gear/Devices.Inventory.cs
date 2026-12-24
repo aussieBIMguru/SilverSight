@@ -178,6 +178,8 @@ public sealed partial class Devices
     {
         switch (item.Kind)
         {
+            // A key says which key it is, as a paper says which paper.
+            case ItemKind.Key:
             case ItemKind.Quest:
                 return "TAKEN: " + QuestName(item.Id);
 

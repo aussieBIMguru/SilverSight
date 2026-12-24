@@ -175,12 +175,15 @@ public sealed partial class Guards
             if (guard.Seated)
             {
                 // Sat down he still looks and listens; he does nothing else until something gets him up.
-                if (!Frozen && !guard.Def.Dummy && !Unsuspecting)
+                // What he heard since his last look counts before the look: a noise that made him
+                // suspicious used to be calmed away again by the sight of a passenger in the same step.
+                bool roused = !StaysSeated(guard);
+                if (!roused && !Frozen && !guard.Def.Dummy && !Unsuspecting)
                 {
                     Sense(i, player, stepSeconds, seconds);
                 }
 
-                if (StaysSeated(guard))
+                if (!roused && StaysSeated(guard))
                 {
                     continue;
                 }

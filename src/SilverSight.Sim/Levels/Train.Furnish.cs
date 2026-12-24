@@ -50,8 +50,10 @@ public static partial class Train
             if (IsSleeper(car))
             {
                 float corridor = (-In + CorridorZ) / 2f;
-                b.Lamp($"car.{car}.lamp.1", Inside(car), At(car, 5f, corridor, Ceiling - 0.12f), DimLamp, 6f);
-                b.Lamp($"car.{car}.lamp.2", Inside(car), At(car, 15f, corridor, Ceiling - 0.12f), DimLamp, 6f);
+                // Three down the corridor: with two its middle was black.
+                b.Lamp($"car.{car}.lamp.1", Inside(car), At(car, 4f, corridor, Ceiling - 0.12f), DimLamp, 6f);
+                b.Lamp($"car.{car}.lamp.2", Inside(car), At(car, 10f, corridor, Ceiling - 0.12f), DimLamp, 6f);
+                b.Lamp($"car.{car}.lamp.3", Inside(car), At(car, 16f, corridor, Ceiling - 0.12f), DimLamp, 6f);
                 for (int i = 0; i < 4; i++)
                 {
                     // A lamp that shows the berth: the first build's reached the window and nothing else.
@@ -67,8 +69,10 @@ public static partial class Train
             }
             else
             {
-                b.Lamp($"car.{car}.lamp.1", Inside(car), At(car, 5f, 0f, Ceiling - 0.12f), WarmLamp, 7f);
-                b.Lamp($"car.{car}.lamp.2", Inside(car), At(car, 15f, 0f, Ceiling - 0.12f), WarmLamp, 7f);
+                // Three down the middle: the vans and the troop coach were black between two.
+                b.Lamp($"car.{car}.lamp.1", Inside(car), At(car, 4f, 0f, Ceiling - 0.12f), WarmLamp, 7f);
+                b.Lamp($"car.{car}.lamp.2", Inside(car), At(car, 10f, 0f, Ceiling - 0.12f), WarmLamp, 7f);
+                b.Lamp($"car.{car}.lamp.3", Inside(car), At(car, 16f, 0f, Ceiling - 0.12f), WarmLamp, 7f);
             }
         }
 
@@ -150,7 +154,8 @@ public static partial class Train
         }
 
         b.Device(new DeviceDef { Id = "saloon.tap", Room = Inside(Saloon), Position = At(Saloon, 17f, -In + 0.03f, 1.25f), Kind = DeviceKind.Tap });
-        b.Button("alarm.sleeper", Inside(SleeperOne), At(SleeperOne, 0.33f, -1.6f, 1.3f), ButtonAction.Alarm, "button_hurt");
+// On the side wall, clear of the end door: it was on the door's own leaf, and took every press meant for the door.
+        b.Button("alarm.sleeper", Inside(SleeperOne), At(SleeperOne, 2.1f, -In + 0.03f, 1.3f), ButtonAction.Alarm, "button_hurt");
 
         // The day coaches and the troop coach: five bays each side, an aisle down the middle.
         foreach (int car in (int[])[DayOne, DayTwo, Troop])
@@ -172,7 +177,7 @@ public static partial class Train
         float office = VanOffice;
         b.Prop("van.desk", Inside(Van), At(Van, office - Panel * 1.5f, 1.2f), At(Van, office + Panel * 1.5f, In - 0.05f, 0.8f), "joinery", 1.2f);
         b.Prop("van.desk.lamp", Inside(Van), At(Van, office + 0.8f, In - 0.4f, 0.8f), At(Van, office + 0.95f, In - 0.25f, 1.05f), "lamp_glow", 0.3f);
-        b.Lamp("van.desk.light", Inside(Van), At(Van, office + 0.87f, In - 0.5f, 1.2f), WarmLamp, 3.5f);
+        b.Lamp("van.desk.light", Inside(Van), At(Van, office + 0.4f, In - 0.7f, Ceiling - 0.12f), WarmLamp, 5f);
         b.Prop("van.seat", Inside(Van), At(Van, office - 0.3f, 0.35f), At(Van, office + 0.3f, 0.85f, 0.45f), "cloth_green", 1f);
         b.Prop("van.seat.back", Inside(Van), At(Van, office - 0.3f, 0.23f), At(Van, office + 0.3f, 0.35f, 1.05f), "cloth_green", 1f);
         b.Prop("van.rack", Inside(Van), At(Van, office - Panel * 3f, In - 0.4f), At(Van, office - Panel * 2f, In - 0.05f, WindowHead), "mailboxes", 0.85f);
@@ -186,7 +191,10 @@ public static partial class Train
         b.Prop("van.parcels.4", Inside(Van), At(Van, 11.3f, -In + 0.1f), At(Van, 12.3f, -1.1f, 0.6f), "luggage", 0.6f);
         b.Prop("van.sacks", Inside(Van), At(Van, 6.5f, 1f), At(Van, 8.3f, In - 0.1f, 0.6f), "cloth_grey", 1f);
         b.Prop("van.cage", Inside(Van), At(Van, 9.2f, 0.9f), At(Van, 11.8f, In - 0.1f, 1.9f), "grating", 1f);
-        b.Item(Telegram, Inside(Van), At(Van, office - Panel * 2.5f, In - 0.8f), ItemKind.Quest);
+// The telegram is on his desk, a sheet of paper under it; so is the officers' list on their table.
+        b.Item(Telegram, Inside(Van), At(Van, office - 0.85f, 1.38f, 0.82f), ItemKind.Quest);
+        b.Scenery("van.telegram.paper", Inside(Van), At(Van, office - 1.05f, 1.26f, 0.8f), At(Van, office - 0.65f, 1.52f, 0.815f), "paper", 0.4f);
+        b.Scenery("dining.list.paper", Inside(Dining), At(Dining, BayMiddle(Dining, 1) - 0.2f, -1.05f, 0.75f), At(Dining, BayMiddle(Dining, 1) + 0.2f, -0.78f, 0.765f), "paper", 0.4f);
 
         // The release that drops the rear: inside the second day coach, by its rear door. Everything
         // behind that door goes, the gangway included, so the door opens onto the night and the coaches

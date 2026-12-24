@@ -103,6 +103,11 @@ public static class TextureCatalog
         new("livery", Tiling.Across, TrainPainters.Livery),
         // "coal" is SAFEHOUSE's painter above: one name, one picture.
         new("luggage", Tiling.None, TrainPainters.Luggage),
+        new("floor_planks", Tiling.Both, TrainPainters.FloorPlanks),
+        new("van_boards", Tiling.Across, TrainPainters.VanBoards),
+        new("cab_plate", Tiling.Both, TrainPainters.CabPlate),
+        new("tail_glow", Tiling.None, TrainPainters.TailGlow),
+        new("paper", Tiling.None, TrainPainters.Paper),
 
         // Doors, crates and signs
         new("door_metal", Tiling.None, PropPainters.DoorMetal),

@@ -70,16 +70,25 @@ public sealed partial class GameSim
             // What was let go is there to be seen from this moment, even on a train that has stopped
             // and will not leave it behind; and a coupling dropping is not quiet.
             State.LeftBehindMetres = MathF.Max(State.LeftBehindMetres, 0.01f);
-            Guards.OnNoise(Player.Position, Player.Room, ClankNoiseMetres, gunshot: false, seconds: 0.6f);
+            Guards.OnNoise(Player.Position, Player.Room, ClankNoiseMetres, gunshot: false, seconds: ClankNoticeSeconds);
             for (int i = 0; i < Figures.States.Count; i++)
             {
                 FigureState figure = Figures.States[i];
-                if (figure.Room >= 0 && State.RoomGone[figure.Room])
+                if (figure.Room >= 0 && State.RoomGone[figure.Room] && !figure.CarriedAway)
                 {
+                    // Whoever could be seen aboard is still seen, riding away; everyone aboard is out of it.
+                    figure.CarriedAway = !figure.Absent;
                     figure.Absent = true;
+                    if (Guards.GuardOf(i) is >= 0 and int guard)
+                    {
+                        Guards.CarryAway(guard);
+                    }
                 }
             }
         }
+
+        // A coupling that would carry off something still wanted says so once before it goes.
+        Devices.CouplingCaution = _uncouplings == 0 && Mission.WantsSomethingAboard(this) ? "SOMETHING YOU STILL NEED IS BACK THERE: PULL AGAIN TO DROP IT" : string.Empty;
 
         if (Level.Def.Passing is not PassingDef passing)
         {
@@ -92,7 +101,7 @@ public sealed partial class GameSim
             if (!_brakeHeard)
             {
                 _brakeHeard = true;
-                Guards.OnNoise(Player.Position, Player.Room, ClankNoiseMetres, gunshot: false, seconds: 0.6f);
+                Guards.OnNoise(Player.Position, Player.Room, ClankNoiseMetres, gunshot: false, seconds: ClankNoticeSeconds);
             }
 
             State.Speed = MathF.Max(0f, State.Speed - stepSeconds / BrakeSeconds);
@@ -107,6 +116,12 @@ public sealed partial class GameSim
         {
             _leftBehindSpeed = MathF.Min(passing.Speed, _leftBehindSpeed + LeftBehindAcceleration * stepSeconds);
             State.LeftBehindMetres += _leftBehindSpeed * State.Speed * stepSeconds;
+
+            // Dropped at a stand it still rolls back a few metres on the slack and stops, so the gap is seen.
+            if (State.LeftBehindMetres < StandRollMetres)
+            {
+                State.LeftBehindMetres = MathF.Min(StandRollMetres, State.LeftBehindMetres + StandRollSpeed * stepSeconds);
+            }
         }
 
         StepBars(passing);
@@ -114,6 +129,18 @@ public sealed partial class GameSim
 
     /// <summary>How far a coupling dropping or a brake going on is heard, in metres.</summary>
     public const float ClankNoiseMetres = 18f;
+
+    /// <summary>
+    /// How much of a noise that is, in seconds of footsteps: enough that whoever hears it is suspicious
+    /// and comes to look. At 0.6 the soldier sat two metres from the lever stayed in his seat.
+    /// </summary>
+    public const float ClankNoticeSeconds = 3f;
+
+    /// <summary>How far, and how fast, what was uncoupled rolls back when the train is standing. Metres, metres a second.</summary>
+    public const float StandRollMetres = 7f;
+
+    /// <inheritdoc cref="StandRollMetres"/>
+    public const float StandRollSpeed = 1.1f;
 
     private bool _brakeHeard, _brakeDoorOpen, _brakeToldLeft;
 
@@ -199,7 +226,7 @@ public sealed partial class GameSim
         {
             float before = passing.Where(passing.Bars[i], _landBefore), now = passing.Where(passing.Bars[i], State.LandTravelled);
             float ahead = Player.Position.X - now;
-            if (ahead > 0f && ahead < BarWarnMetres && _barWarned != i)
+            if (ahead > 0f && ahead < BarWarnMetres && _barWarned != i && top > passing.BarClearY)
             {
                 _barWarned = i;
                 Messages.Add("GANTRY AHEAD: GET DOWN");

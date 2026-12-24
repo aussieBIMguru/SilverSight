@@ -197,6 +197,7 @@ public static class Poses
         PoseClip.Held("cower", CowerPose),
         PoseClip.Held("sit", SitPose),
         PoseClip.Held("sit_cower", SitCowerPose),
+        PoseClip.Held("asleep", Down),
         new PoseClip("walk", 0.9f, loops: true, (0f, StrideLeft), (0.45f, StrideLeft.Mirrored())),
         new PoseClip("down", 0.5f, loops: false, (0f, Down)),
     }.ToDictionary(clip => clip.Name, StringComparer.OrdinalIgnoreCase);

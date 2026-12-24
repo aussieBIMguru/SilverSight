@@ -304,6 +304,14 @@ public sealed record GuardDef(
     /// sees and hears as usual, and gets to his feet in front of the seat the moment anything troubles him.
     /// </summary>
     public bool Seated { get; init; }
+
+    /// <summary>
+    /// True for a man going through a crowd looking for someone (TRAIN's searchers, berth by berth).
+    /// Where the player passes for one of that crowd (<see cref="MissionDef.PassengerCover"/>), he looks
+    /// hard at anyone on their feet near him and is satisfied by anyone sat down: so taking a seat as
+    /// he comes through is the answer, and walking past him is not.
+    /// </summary>
+    public bool ChecksFaces { get; init; }
 }
 
 /// <summary>

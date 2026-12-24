@@ -173,7 +173,7 @@ public sealed partial class People
     }
 
     /// <summary>How someone with nothing to fear holds themselves: standing, or sat down if the level sat them.</summary>
-    private static PoseClip RestOf(Person person) => person.Def.Clip == "sit" ? Poses.Find("sit") : Idle;
+    private static PoseClip RestOf(Person person) => person.Def.Clip is "sit" or "asleep" ? Poses.Find(person.Def.Clip) : Idle;
 
     private readonly Level _level;
     private readonly LevelState _state;

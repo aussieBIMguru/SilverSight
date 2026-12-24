@@ -93,6 +93,19 @@ public sealed record GuardTuning
     /// <summary>Seconds of standing too close to a soldier, in a uniform and doing nothing else wrong, before he sees through it.</summary>
     public float DisguiseCloseSeconds { get; init; } = 8f;
 
+    /// <summary>
+    /// How near a man who is checking faces (<see cref="World.GuardDef.ChecksFaces"/>) takes an interest
+    /// in someone on their feet, in metres; the seconds of that before he knows them; and how much
+    /// quicker it is if they are running. First guesses.
+    /// </summary>
+    public float CheckFacesMetres { get; init; } = 6f;
+
+    /// <inheritdoc cref="CheckFacesMetres"/>
+    public float CheckFacesSeconds { get; init; } = 2.4f;
+
+    /// <inheritdoc cref="CheckFacesMetres"/>
+    public float CheckFacesRunScale { get; init; } = 0.4f;
+
     /// <summary>How many times longer his notice takes, in a uniform, when you are acting oddly: he looks twice before he is sure.</summary>
     public float DisguiseOddTimeScale { get; init; } = 1.6f;
 

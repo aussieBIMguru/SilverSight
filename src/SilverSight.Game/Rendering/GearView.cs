@@ -227,6 +227,14 @@ public sealed class GearView : IDisposable
                         status.Opened ? Dead : new Vector3(1.7f, 0.25f, 0.2f));
                     break;
 
+                case DeviceKind.Brake:
+                    // A red handle hanging from a chain box on the wall: down once it has been pulled.
+                    triangles += Box(device, world, _plain, def.Position + N.Vector3.UnitY * 0.25f, new Vector3(0.24f, 0.14f, 0.12f), 0f, light * 0.6f);
+                    triangles += Box(device, world, _plain, def.Position + N.Vector3.UnitY * (status.Opened ? -0.22f : 0.02f), new Vector3(0.05f, 0.34f, 0.05f), 0f, light * 0.8f);
+                    triangles += Box(device, world, _plain, def.Position + N.Vector3.UnitY * (status.Opened ? -0.42f : -0.18f), new Vector3(0.2f, 0.08f, 0.1f), 0f,
+                        status.Opened ? Dead : new Vector3(1.7f, 0.25f, 0.2f));
+                    break;
+
                 case DeviceKind.Tap:
                     // A brass tap over a small basin.
                     triangles += Box(device, world, _plain, def.Position, new Vector3(0.08f, 0.08f, 0.2f), 0f, new Vector3(1.4f, 1.1f, 0.4f) * light);

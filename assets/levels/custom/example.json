@@ -604,7 +604,8 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
-          "Seated": false
+          "Seated": false,
+          "ChecksFaces": false
         },
         "Role": "None",
         "Captor": null,

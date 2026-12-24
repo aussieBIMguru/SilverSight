@@ -11,6 +11,9 @@ namespace SilverSight.Sim.Levels;
 // they are solid, and something to get behind.
 public static partial class Train
 {
+    /// <summary>How tall a roof ventilator is: over a crouching man's head, under a gantry's beam.</summary>
+    public const float VentHeight = 1.15f;
+
     private static void Dress(LevelBuilder b)
     {
         // The cab: the firebox door glowing, gauges over it, pipes up the front wall.
@@ -27,7 +30,9 @@ public static partial class Train
             b.Scenery($"tender.heap.{i + 1}", Inside(Tender), At(Tender, along, z, 1.2f), At(Tender, along + w, z + 0.8f, 1.2f + h), "coal", 1.5f, i * 7f - 10f);
         }
 
-        b.Scenery("tender.filler", Inside(Tender), At(Tender, 18.4f, -0.5f, 0f), At(Tender, 19.4f, 0.5f, 0.5f), "hull_rust", 1f);
+        // The water filler sits on top of the coal space's end, out of the way through. (It stood in
+        // the way: a box on the floor a body could not get past, plugging the only inside way to the cab.)
+        b.Scenery("tender.filler", Inside(Tender), At(Tender, 18.2f, 0.9f, 1.2f), At(Tender, 19.2f, 1.7f, 1.55f), "hull_rust", 1f);
 
         // The flat wagon: a tarpaulin over two of the crates.
         b.Scenery("flat.tarpaulin", Inside(Flat), At(Flat, 8.9f, -1.85f, 1.2f), At(Flat, 11.4f, -0.2f, 1.28f), "cloth_olive", 1.2f, 20f);
@@ -133,14 +138,15 @@ public static partial class Train
             b.Scenery($"troop.kit.{bay}.{(z < 0f ? "n" : "s")}", Inside(Troop), At(Troop, along, z - 0.25f, 0.45f), At(Troop, along + 0.4f, z + 0.25f, 0.85f), "cloth_olive", 0.5f);
         }
 
-        // Roof vents: a row down each roof, off the line the roof guards walk. Low, solid, and the
-        // only things up there to lie behind.
+        // Roof ventilators: three cowls to a roof, off the line the roof guards walk. Each is a box a
+        // crouching man is hidden behind from along the roof (the first ones were 0.45 m high and hid
+        // nobody), and still under the gantries.
         for (int car = Mail; car < Carriages; car++)
         {
-            (float Along, float Z)[] vents = [(4f, 1.3f), (9f, 1.3f), (14f, 1.3f), (6.5f, -1.9f), (11.5f, -1.9f)];
+            (float Along, float Z)[] vents = [(4.5f, 1.3f), (10.5f, -2f), (16f, 1.3f)];
             for (int i = 0; i < vents.Length; i++)
             {
-                b.Prop($"roof.{car}.vent.{i + 1}", Roof(car), At(car, vents[i].Along, vents[i].Z, RoofY), At(car, vents[i].Along + 0.7f, vents[i].Z + 0.5f, RoofY + 0.45f), "hull_plate", 0.7f);
+                b.Prop($"roof.{car}.vent.{i + 1}", Roof(car), At(car, vents[i].Along, vents[i].Z, RoofY), At(car, vents[i].Along + 1.3f, vents[i].Z + 0.7f, RoofY + VentHeight), "hull_plate", 0.7f);
             }
 
             // The clerestory: a low raised strip down the middle of the south half, only looked at.
