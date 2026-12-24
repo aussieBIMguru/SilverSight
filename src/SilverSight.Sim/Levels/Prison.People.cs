@@ -25,6 +25,12 @@ public static partial class Prison
     /// <summary>What the Chief says over the block's loudspeaker when your things are gone from the property store.</summary>
     public const string ChiefLine = "He has his things. Close the top floor. I am sorry, Sparrow. I meant you to be comfortable.";
 
+    /// <summary>Where the meal guard starts (in the block, at your door), where they set the meal down, and where you start.</summary>
+    public static readonly Vector2 MealStart = new(2.35f, 6.9f), MealShelf = new(3.9f, 1.5f), StartAt = new(0.55f, 5.25f);
+
+    /// <summary>What the other prisoner says when you come into their cell, and then.</summary>
+    public const string PrisonerLine = "You are the one they call Warden. Your things are in the property store, the floor above.", PrisonerThen = "Start the shutter and I will run for it. Do not wait for me.";
+
     /// <summary>What Hask says in the yard (STORY, mission 9: "You're heavy," says Hask, "and I haven't lifted you yet.").</summary>
     public const string HaskLine = "You're heavy, and I haven't lifted you yet. The lorry. Now.";
 
@@ -56,19 +62,25 @@ public static partial class Prison
             }
         }
 
-        // The cells. Whoever brought the meal is in your cell with their back to you, setting it down.
+        // The cells. Whoever brings the meal starts outside your door, by the trolley: they open it,
+        // come in and set the meal down on the shelf with their back to the room (R29: they used to be
+        // stood inside already, the door open).
         float c = CellsY;
-        Stood(MealGuard, Cell, 3.5f, 1.6f, FaceNorth, c, new GuardDef(GuardKind.Soldier, [Post(Cell, 3.5f, 1.6f, FaceNorth, c)], Carries: CardLevel.Blue));
+        Stood(MealGuard, Block, MealStart.X, MealStart.Y, FaceNorth, c, new GuardDef(GuardKind.Soldier, [Post(Cell, MealShelf.X, MealShelf.Y, FaceNorth, c)], Carries: CardLevel.Blue));
         Walker("c.walk", Block, c, FaceEast, (9f, 7.5f, FaceEast), (26f, 7.5f, FaceWest));
         Sentry("c.gate", Block, 28.6f, 7.9f, FaceWest, c);
         Sentry("c.guard.a", GuardRoom, 13f, 11.5f, FaceEast, c, "c.guard.b");
         Sentry("c.guard.b", GuardRoom, 15f, 11.6f, FaceWest, c, "c.guard.a");
-        Sentry("c.store.man", "c.store", 25f, 11.5f, FaceNorth, c);
+
+        // The first fight is with a taken rifle and nothing else (R29: an average player lost it two
+        // times in three). So the store's man is asleep on his shift, and one of the two beyond the gate
+        // has gone up to the landing.
+        Stood("c.store.man", "c.store", 25f, 11.5f, FaceNorth, c, new GuardDef(GuardKind.Soldier, Asleep: true));
         Sentry("c.lobby.a", CellLobby, 33f, 7.5f, FaceWest, c);
-        Sentry("c.lobby.b", CellLobby, 34.6f, 5.4f, FaceWest, c);
 
         // The middle floor.
         float m = MiddleY;
+        Sentry("m.landing.a", MiddleLanding, 42.9f, 9.4f, FaceNorth, m);
         Walker("m.walk", Corridor, m, FaceWest, (38f, 10.8f, FaceWest), (12f, 10.8f, FaceEast));
         Sentry("m.post", Corridor, 24f, 11f, FaceEast, m);
         Sentry("m.gate", Corridor, 8f, 10.5f, FaceEast, m);
@@ -118,8 +130,9 @@ public static partial class Prison
         // Hask, in the yard by the lorry, where the shutter will show him.
         b.Figure(Hask, Yard, new Vector3(62.6f, t, 2.4f), FaceWest, "idle", "plainclothes");
 
-        b.Pad(StartPad, Cell, new Vector3(1.9f, c, 4.6f), -25f);
-        b.Pad(HalcyonRig.StartPad, Cell, new Vector3(1.9f, c, 4.6f), -25f);
+        // You start in the corner by the door, out of the way it swings and out of the lamp.
+        b.Pad(StartPad, Cell, new Vector3(StartAt.X, c, StartAt.Y), -35f);
+        b.Pad(HalcyonRig.StartPad, Cell, new Vector3(StartAt.X, c, StartAt.Y), -35f);
     }
 
     private static void BuildMission(LevelBuilder b) => b.Mission = new MissionDef("Prison")
@@ -143,7 +156,7 @@ public static partial class Prison
         // The Chief's own voice, in the room and not over a radio: you have none here.
         RadioVoice = "e",
         SafeAfter = "shutter",
-        Handovers = [new HandoverDef(Hask, HaskLine) { Metres = 9f }],
+        Handovers = [new HandoverDef(Hask, HaskLine) { Metres = 9f }, new HandoverDef(Prisoner, PrisonerLine) { Metres = 3.4f, Then = PrisonerThen, ThenSeconds = 6f }],
         Parties =
         [
             new PartyDef(PartyStair) { Box = [22f, 6f, 30f, 9f], Heights = [CellsY - 0.5f, CellsY + 1.5f], Call = "THEY ARE COMING DOWN THE STAIR" },

@@ -57,6 +57,97 @@ public sealed class PrisonRuleTests(ITestOutputHelper output)
         Assert.True(sim.Weapons.SlotOf("knife") >= 0, "Nothing behind the brick.");
     }
 
+    [Theory]
+    [InlineData("agent")]
+    [InlineData("covert")]
+    public void TheMealGuard_OpensTheCellDoor_ComesIn_AndTurnsTheirBack_WithoutSeeingWhoIsInTheCorner(string clearance)
+    {
+        // R29: they used to be stood in the cell already, the door open behind them.
+        Level level = PrisonTests.Build();
+        GameSim sim = Bays.NewSim(level, Prison.Bay, Difficulty.Find(clearance));
+        PrisonRun.SendAway(sim, Prison.MealGuard);
+        int guard = PrisonTests.Figure(level, Prison.MealGuard);
+        int door = SilverSight.Sim.Gear.Devices.DoorNear(level, new Vector2(2.35f, 5.85f), Prison.CellsY + 1f);
+        Assert.True(sim.State.DoorOpen[door] < 0.05f, "Your cell door stands open at the start.");
+        Assert.Equal(Prison.Block, level.Rooms[sim.Figures.States[guard].Room].Def.Id);
+
+        float widest = 0f;
+        bool fired = false;
+        Vector3 shelf = new(Prison.MealShelf.X, Prison.CellsY, Prison.MealShelf.Y);
+        for (int i = 0; i < 12 * 60 && Vector3.Distance(sim.Figures.States[guard].Position, shelf) > 0.5f; i++)
+        {
+            sim.Events.Clear();
+            sim.Step(PlayerCommand.Idle, Step);
+            widest = MathF.Max(widest, sim.State.DoorOpen[door]);
+            fired |= sim.Events.Any(happened => happened.Kind == SimEventKind.GuardFired);
+        }
+
+        PrisonTests.Run(sim, 1.5f);
+        FigureState body = sim.Figures.States[guard];
+        Assert.True(widest > 0.9f, $"The door never opened: {widest:0.00}.");
+        Assert.True(Vector3.Distance(body.Position, shelf) < 0.6f, $"They did not come in to the shelf: at {body.Position}.");
+        Assert.Equal(Prison.Cell, level.Rooms[body.Room].Def.Id);
+        Assert.False(fired, "They fired on a prisoner stood in the corner of their own cell.");
+        Assert.False(sim.Mission.Stats.Seen, "They saw you before you had moved.");
+        Assert.Equal(100f, sim.Vitals.Health);
+
+        // Their back is to the room: you are behind them.
+        Vector2 facing = new(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw));
+        Vector2 toYou = Vector2.Normalize(new Vector2(sim.Player.Position.X - body.Position.X, sim.Player.Position.Z - body.Position.Z));
+        Assert.True(Vector2.Dot(facing, toYou) < 0f, "They are facing you.");
+    }
+
+    [Fact]
+    public void EachFloorIsItsOwnPlace_TheBayHasWallsToHoldFrom_AndOutsideIsAYardAGateAndARoadInFallingSnow()
+    {
+        // R29's general pass: "three floors of the same corridor", and an end that was a blank wall.
+        LevelDef def = Prison.Build();
+        RoomDef Room(string id) => def.Rooms.First(room => room.Id == id);
+        string[] walls = [Room(Prison.Block).Look.Wall, Room(Prison.Corridor).Look.Wall, Room(Prison.TopCorridor).Look.Wall, Room(Prison.LoadingBay).Look.Wall, Room(Prison.Yard).Look.Wall, Room(Prison.Road).Look.Wall];
+        Assert.Equal(walls.Length, walls.Distinct().Count());
+        string[] floors = [Room(Prison.Block).Look.Floor, Room(Prison.Corridor).Look.Floor, Room(Prison.TopCorridor).Look.Floor, Room(Prison.LoadingBay).Look.Floor];
+        Assert.Equal(floors.Length, floors.Distinct().Count());
+        Assert.DoesNotContain("concrete_wall", walls);
+
+        // The light of each floor is its own colour: green below, cold in the middle, warm on top.
+        Vector3 cells = Room(Prison.Block).Ambient, middle = Room(Prison.Corridor).Ambient, top = Room(Prison.TopCorridor).Ambient;
+        Assert.True(cells.Y > cells.X && cells.Y > cells.Z, "The cells are not green.");
+        Assert.True(middle.Z > middle.X, "The middle floor is not cold.");
+        Assert.True(top.X > top.Z * 1.3f, "The top floor is not warm.");
+
+        // Cover for the hold, near the shutter and facing the way they come.
+        Assert.True(def.Props.Count(prop => prop.Room == Prison.LoadingBay && prop.Texture == "concrete_wall" && prop.Min.X > 50f) >= 3, "Nothing to hold the bay from.");
+        Assert.True(def.Props.Count(prop => prop.Room == Prison.LoadingBay) >= 12);
+
+        // Outside: both rooms under the sky, the road beyond a gate that stands open, and it is snowing.
+        Assert.True(Room(Prison.Yard).OpenSky && Room(Prison.Road).OpenSky);
+        Assert.True(Room(Prison.Road).Outline.Max(point => point.X) - Prison.GateAt.X > 20f, "The road goes nowhere.");
+        Assert.Equal("treeline", Room(Prison.Road).Look.Wall);
+        Assert.True(def.Blizzard is { Snow: true });
+        Level level = PrisonTests.Build();
+        GameSim sim = Bays.NewSim(level, Prison.Bay, Difficulty.Agent);
+        sim.Guards.Frozen = true;
+        PrisonTests.Run(sim, 40f);
+        Assert.Equal(0f, sim.WhiteoutStrength);
+        Assert.False(def.Blizzard!.WhiteAt(3600.0), "A whiteout, an hour in.");
+    }
+
+    [Fact]
+    public void TheOtherPrisoner_SpeaksWhenYouComeIn_AndSaysWhereYourThingsAre()
+    {
+        Level level = PrisonTests.Build();
+        GameSim sim = Bays.NewSimAt(level, Prison.Bay, Difficulty.Agent, new Vector3(12.35f, Prison.CellsY, 7.5f), 0f);
+        PrisonRun.SendAway(sim);
+        PrisonRun run = new(sim);
+        Assert.False(sim.HandedOver(1));
+        run.Walk((12.35f, 4.6f), (12.5f, 3.9f));
+        run.Wait(0.5f);
+        Assert.True(sim.HandedOver(1), "The other prisoner said nothing.");
+        Assert.Contains(SilverSight.Game.Audio.Voices.AllLines(), line => line.Text == Prison.PrisonerLine);
+        Assert.Contains(SilverSight.Game.Audio.Voices.AllLines(), line => line.Text == Prison.PrisonerThen);
+        Assert.Contains("property store", Prison.PrisonerLine);
+    }
+
     [Fact]
     public void SeenUnarmed_TheyOpenFire_AndNobodyWalksYouBack()
     {

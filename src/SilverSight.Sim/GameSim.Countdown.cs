@@ -31,8 +31,10 @@ public sealed partial class GameSim
             {
                 if (Doors.Phase(door) == DoorPhase.Opening && Level.Portals[Level.Doors[door]].Def.Door is { OpenSeconds: > SlowDoorSeconds } slow)
                 {
-                    float left = (1f - State.DoorOpen[door]) * slow.OpenSeconds;
-                    if (left < least)
+                    // Counted to the moment there is room to get under it, not to the top of its travel:
+                    // PRISON's shutter read 1:15 for a wait the level calls a minute.
+                    float left = (DoorRules.BlocksBodiesBelow - State.DoorOpen[door]) * slow.OpenSeconds;
+                    if (left > 0f && left < least)
                     {
                         (least, label) = (left, ShutterLabel);
                     }

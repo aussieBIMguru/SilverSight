@@ -113,7 +113,7 @@ public sealed class PrisonPlayTests(ITestOutputHelper output)
         // Agent. You have just taken the rifle and stepped out into the block; the floor's six others
         // are live, and so are the two beyond the gate, who come when they hear it.
         Level level = PrisonTests.Build();
-        string[] floor = ["c.walk", "c.gate", "c.guard.a", "c.guard.b", "c.store.man", "c.lobby.a", "c.lobby.b"];
+        string[] floor = ["c.walk", "c.gate", "c.guard.a", "c.guard.b", "c.store.man", "c.lobby.a"];
         int wins = 0, runs = 0;
         foreach (BotSkill skill in (BotSkill[])[BotSkill.Average, BotSkill.Good])
         {
@@ -142,6 +142,8 @@ public sealed class PrisonPlayTests(ITestOutputHelper output)
         }
 
         // A bot that stands in a corridor and shoots is a poor player; if it never wins, no person would.
-        Assert.True(wins >= 1, $"Nobody won the first fight in {runs} tries: see the output.");
+        // R29: it was 1 of 3 for the average bot. With one man asleep and one gone upstairs it is 2 of 3,
+        // and the good bot wins every time.
+        Assert.True(wins >= 4, $"The first fight was won only {wins} times in {runs}: see the output.");
     }
 }

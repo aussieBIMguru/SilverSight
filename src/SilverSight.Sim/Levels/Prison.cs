@@ -58,19 +58,37 @@ public static partial class Prison
     private const float FaceNorth = 0f, FaceWest = 90f, FaceEast = -90f, FaceSouth = 180f;
 
     private static readonly RoomLook Concrete = new("concrete_wall", "concrete_floor", "concrete_wall");
+
+    // Each floor is its own place (R29: "three floors of the same corridor"). The cells: gloss green over
+    // damp grey, a floor that is never dry. The middle: cream over boarding, brown lino, a hung ceiling.
+    // The top: painted brick and boards, where people live.
+    private static readonly RoomLook BlockLook = new("prison_wall", "prison_floor", "concrete_wall");
+    private static readonly RoomLook CageLook = new("metal_panel", "prison_floor", "concrete_wall");
+    private static readonly RoomLook OfficeLook = new("prison_office", "prison_lino", "ceiling_panels");
+    private static readonly RoomLook StoreLook = new("metal_panel", "prison_lino", "ceiling_panels");
+    private static readonly RoomLook QuartersLook = new("prison_brick", "floor_planks", "ceiling_plaster");
+    private static readonly RoomLook MessLook = new("prison_brick", "floor_tiles", "ceiling_plaster");
     private static readonly RoomLook Tiled = new("wall_tiles", "floor_tiles", "ceiling_panels");
     private static readonly RoomLook Panel = new("metal_panel", "floor_tiles", "ceiling_panels");
-    private static readonly RoomLook Shed = new("shed_iron", "concrete_floor", "shed_iron");
-    private static readonly RoomLook Snow = new("concrete_wall", "snow", "concrete_wall");
+    private static readonly RoomLook Shed = new("shed_iron", "prison_bay", "shed_iron");
+    private static readonly RoomLook Snow = new("prison_outer", "snow_path", "prison_outer");
+    private static readonly RoomLook Forest = new("treeline", "snow_path", "treeline");
     private static readonly RoomLook Frame = new("door_frame", "concrete_floor", "door_frame");
 
     private static readonly Vector3 TubeLamp = new(0.82f, 0.88f, 0.92f);
     private static readonly Vector3 CageLamp = new(0.9f, 0.78f, 0.5f);
     private static readonly Vector3 RedLamp = new(0.9f, 0.12f, 0.1f);
+
+    // The light of each floor: a sick green in the cells, hard white over the desks, tungsten upstairs.
+    private static readonly Vector3 CellLamp = new(0.78f, 0.9f, 0.56f);
+    private static readonly Vector3 DeskLamp = new(0.95f, 1f, 1.08f);
+    private static readonly Vector3 WarmLamp = new(1.1f, 0.84f, 0.5f);
+    private static readonly Vector3 YardLamp = new(1.25f, 1.2f, 1.05f);
     private static readonly FogDef Indoors = new(new Vector3(0.03f, 0.03f, 0.035f), 16f, 70f);
 
     private static readonly DoorDef Steel = new(DoorKind.Swing, "door_metal", OpenSeconds: 0.6f);
     private static readonly DoorDef CellDoor = new(DoorKind.Swing, "door_metal", OpenSeconds: 0.6f, Window: true);
+    private static readonly DoorDef Bars = new(DoorKind.Swing, "cell_bars", OpenSeconds: 0.7f, Window: true);
     private static readonly DoorDef Gate = new(DoorKind.Slide, "door_blast", OpenSeconds: 0.9f, HoldSeconds: 0f, Locked: true, Window: true);
 
     // It is passable when four fifths open (DoorRules.BlocksBodiesBelow): timed so that is the minute.
@@ -91,23 +109,44 @@ public static partial class Prison
         problems = b.Problems;
         NightTuning night = NightTuning.Default;
         LevelDef built = b.Build();
-        return built with { Sky = new SkyDef(night.Zenith, night.Horizon, -0.4f, "snow", built.Sky.SkyTexture) };
+        return built with
+        {
+            // A snow sky is not black: the cloud is low and takes the yard's lamps.
+            Sky = new SkyDef(SnowZenith, SnowHorizon, -0.4f, "snow", built.Sky.SkyTexture),
+
+            // It is snowing when you get out. The whiteouts are SUMMIT's; here there never is one.
+            Blizzard = new BlizzardDef { FirstSeconds = NoWhiteout },
+        };
     }
 
     /// <summary>Builds the level.</summary>
     public static LevelDef Build() => Build(out _);
 
+    /// <summary>Seconds to the first whiteout: longer than anybody is here.</summary>
+    public const float NoWhiteout = 1e7f;
+
+    private static readonly Vector3 SnowZenith = new(0.05f, 0.06f, 0.1f), SnowHorizon = new(0.2f, 0.22f, 0.28f);
+
+    /// <summary>The cells' floor: dim and green.</summary>
+    private static RoomDef LitCells(RoomDef room) => room with { Ambient = new Vector3(0.1f, 0.125f, 0.105f), TextureMetres = Height, Fog = Indoors };
+
+    /// <summary>The middle floor: the brightest of the three, and cold.</summary>
+    private static RoomDef LitOffice(RoomDef room) => room with { Ambient = new Vector3(0.17f, 0.18f, 0.2f), TextureMetres = Height, Fog = Indoors };
+
+    /// <summary>The top floor: warm, and low.</summary>
+    private static RoomDef LitQuarters(RoomDef room) => room with { Ambient = new Vector3(0.16f, 0.13f, 0.1f), TextureMetres = Height, Fog = Indoors };
+
     /// <summary>A room under strip lights that are never turned off.</summary>
     private static RoomDef Lit(RoomDef room) => room with { Ambient = new Vector3(0.13f, 0.135f, 0.145f), TextureMetres = Height, Fog = Indoors };
 
     /// <summary>A cell: darker than the corridor outside it.</summary>
-    private static RoomDef Dim(RoomDef room) => room with { Ambient = new Vector3(0.09f, 0.09f, 0.1f), TextureMetres = Height, Fog = Indoors };
+    private static RoomDef Dim(RoomDef room) => room with { Ambient = new Vector3(0.12f, 0.14f, 0.12f), TextureMetres = Height, Fog = Indoors };
 
     /// <summary>Out in the snow at night.</summary>
     private static RoomDef Open(RoomDef room) => room with
     {
-        OpenSky = true, Ambient = NightTuning.Default.OutdoorAmbient * 2.4f, LightCell = 2f, TextureMetres = 3f,
-        Fog = new FogDef(NightTuning.Default.Horizon, 14f, 80f),
+        OpenSky = true, Ambient = new Vector3(0.2f, 0.22f, 0.28f), LightCell = 2f, TextureMetres = 4.5f,
+        Fog = new FogDef(SnowHorizon, 10f, 60f),
     };
 
     /// <summary>
@@ -118,29 +157,32 @@ public static partial class Prison
     private static void BuildCells(LevelBuilder b)
     {
         float y = CellsY, top = CellsY + Height;
-        string block = b.Box(Block, 0f, 6f, 30f, 9f, y, top, Concrete, Lit);
+        string block = b.Box(Block, 0f, 6f, 30f, 9f, y, top, BlockLook, LitCells);
         for (int i = 0; i < 4; i++)
         {
             float x = i * 5f;
-            string cell = b.Box($"c.cell.{i + 1}", x, 0f, x + 4.7f, 5.7f, y, top, Concrete, Dim);
+            string cell = b.Box($"c.cell.{i + 1}", x, 0f, x + 4.7f, 5.7f, y, top, BlockLook, Dim);
 
-            // Yours stands open: the meal has just been brought. The next is empty and open too.
-            DoorDef door = i <= 1 ? CellDoor with { StartsOpen = true, HoldSeconds = 0f } : CellDoor;
+            // Yours is shut until whoever brings the meal opens it and comes in (R29: they used to be
+            // stood inside already). The next is empty and stands open.
+            DoorDef door = i == 1 ? Bars with { StartsOpen = true, HoldSeconds = 0f } : Bars;
             b.Doorway(cell, block, new Vector2(x + 2.35f, 5.85f), 1f, 2.1f, Frame, door);
-            b.Lamp($"c.cell.{i + 1}.lamp", cell, new Vector3(x + 2.35f, top - 0.15f, 2.8f), CageLamp * 0.7f, 5f);
+            b.Lamp($"c.cell.{i + 1}.lamp", cell, new Vector3(x + 2.35f, top - 0.15f, 2.4f), CellLamp * (i == 0 ? 1.25f : 0.8f), i == 0 ? 7f : 5f);
         }
 
-        string showers = b.Box("c.showers", 20f, 0f, 29.7f, 5.7f, y, top, Tiled, Lit);
-        string interview = b.Box("c.interview", 0f, 9.3f, 9.7f, 14f, y, top, Concrete, Dim);
-        string guard = b.Box(GuardRoom, 10f, 9.3f, 19.7f, 14f, y, top, Panel, Lit);
-        string store = b.Box("c.store", 20f, 9.3f, 29.7f, 14f, y, top, Concrete, Lit);
+        string showers = b.Box("c.showers", 20f, 0f, 29.7f, 5.7f, y, top, Tiled, LitCells);
+        string interview = b.Box("c.interview", 0f, 9.3f, 9.7f, 14f, y, top, BlockLook, LitCells);
+        string guard = b.Box(GuardRoom, 10f, 9.3f, 19.7f, 14f, y, top, CageLook, Lit);
+        string store = b.Box("c.store", 20f, 9.3f, 29.7f, 14f, y, top, Concrete, LitCells);
         b.Doorway(showers, block, new Vector2(25f, 5.85f), 1.2f, 2.1f, Frame);
-        b.Doorway(block, interview, new Vector2(5f, 9.15f), 1f, 2.1f, Frame, Steel);
-        b.Doorway(block, guard, new Vector2(15f, 9.15f), 1.2f, 2.1f, Frame, Steel);
+
+        // The day room is open to the block: a bay of fixed tables, wide enough to fight out of.
+        b.Doorway(block, interview, new Vector2(5f, 9.15f), 5f, 2.5f, Frame);
+        b.Doorway(block, guard, new Vector2(15f, 9.15f), 1.2f, 2.1f, Frame, Bars);
         b.Doorway(block, store, new Vector2(25f, 9.15f), 1f, 2.1f, Frame, Steel);
 
         // The gate: a blue card's. Beyond it the lobby, and the stair east and up.
-        string lobby = b.Box(CellLobby, 30.3f, 4f, 36f, 11f, y, top, Concrete, Lit);
+        string lobby = b.Box(CellLobby, 30.3f, 4f, 36f, 11f, y, top, BlockLook, LitCells);
         b.Doorway(block, lobby, CellGate, 1.4f, 2.2f, Frame, Gate);
         b.Device(new DeviceDef
         {
@@ -149,14 +191,14 @@ public static partial class Prison
         IReadOnlyList<string> up = b.Steps("c.up", new Vector2(36f, 6.5f), Vector2.UnitX, Vector2.UnitY, width: 2f, count: 18, tread: 0.3f, baseY: y, rise: 0.2f, ceilingY: MiddleY + Height, Concrete, Lit);
         b.Link(lobby, up[0]);
 
-        b.Lamp("c.block.lamp.w", block, new Vector3(5f, top - 0.15f, 7.5f), TubeLamp, 8f);
-        b.Lamp("c.block.lamp.m", block, new Vector3(15f, top - 0.15f, 7.5f), TubeLamp, 8f);
-        b.Lamp("c.block.lamp.e", block, new Vector3(25f, top - 0.15f, 7.5f), TubeLamp, 8f);
-        b.Lamp("c.showers.lamp", showers, new Vector3(25f, top - 0.15f, 2.8f), TubeLamp, 7f);
-        b.Lamp("c.interview.lamp", interview, new Vector3(5f, top - 0.15f, 11.6f), CageLamp, 6f);
+        b.Lamp("c.block.lamp.w", block, new Vector3(5f, top - 0.15f, 7.5f), CellLamp, 8f);
+        b.Lamp("c.block.lamp.m", block, new Vector3(15f, top - 0.15f, 7.5f), CellLamp, 8f);
+        b.Lamp("c.block.lamp.e", block, new Vector3(25f, top - 0.15f, 7.5f), CellLamp, 8f);
+        b.Lamp("c.showers.lamp", showers, new Vector3(25f, top - 0.15f, 2.8f), CellLamp * 0.8f, 7f);
+        b.Lamp("c.interview.lamp", interview, new Vector3(5f, top - 0.15f, 11.6f), CellLamp, 7f);
         b.Lamp("c.guard.lamp", guard, new Vector3(15f, top - 0.15f, 11.6f), TubeLamp, 8f);
         b.Lamp("c.store.lamp", store, new Vector3(25f, top - 0.15f, 11.6f), CageLamp, 6f);
-        b.Lamp("c.lobby.lamp", lobby, new Vector3(33f, top - 0.15f, 7.5f), TubeLamp, 7f);
+        b.Lamp("c.lobby.lamp", lobby, new Vector3(33f, top - 0.15f, 7.5f), CellLamp, 7f);
         b.Lamp("c.up.lamp", up[9], new Vector3(38.85f, MiddleY + 2.2f, 6.65f), TubeLamp, 6f);
     }
 
@@ -168,24 +210,26 @@ public static partial class Prison
     private static void BuildMiddle(LevelBuilder b)
     {
         float y = MiddleY, top = MiddleY + Height;
-        string landing = b.Box(MiddleLanding, 41.4f, 4f, 44.4f, 12.5f, y, top, Concrete, Lit);
+        string landing = b.Box(MiddleLanding, 41.4f, 4f, 44.4f, 12.5f, y, top, OfficeLook, LitOffice);
         b.Link("c.up.18", landing);
-        string corridor = b.Box(Corridor, 6f, 9.3f, 41.1f, 12.3f, y, top, Concrete, Lit);
+        string corridor = b.Box(Corridor, 6f, 9.3f, 41.1f, 12.3f, y, top, OfficeLook, LitOffice);
         b.Doorway(landing, corridor, new Vector2(41.25f, 10.8f), 1.6f, 2.2f, Frame, Steel);
 
-        string intake = b.Box(Intake, 26.3f, 3f, 35.7f, 9f, y, top, Tiled, Lit);
-        string property = b.Box(Property, 16.3f, 3f, 26f, 9f, y, top, Panel, Lit);
-        string records = b.Box(Records, 6f, 3f, 16f, 9f, y, top, Panel, Lit);
+        string intake = b.Box(Intake, 26.3f, 3f, 35.7f, 9f, y, top, Tiled, LitOffice);
+        string property = b.Box(Property, 16.3f, 3f, 26f, 9f, y, top, StoreLook, LitOffice);
+        string records = b.Box(Records, 6f, 3f, 16f, 9f, y, top, OfficeLook, LitOffice);
         string watch = b.Box(Watch, 22f, 12.6f, 31.7f, 18f, y, top, Panel, room => Lit(room) with { Ambient = new Vector3(0.08f, 0.1f, 0.095f) });
-        string office = b.Box(Office, 8f, 12.6f, 21.7f, 18f, y, top, Panel, Lit);
-        b.Doorway(intake, corridor, new Vector2(31f, 9.15f), 1.4f, 2.1f, Frame);
+        string office = b.Box(Office, 8f, 12.6f, 21.7f, 18f, y, top, OfficeLook, LitOffice);
+
+        // Intake is a hall with a counter, open to the corridor for most of its width.
+        b.Doorway(intake, corridor, new Vector2(31f, 9.15f), 5f, 2.5f, Frame);
         b.Doorway(property, corridor, new Vector2(21f, 9.15f), 1.1f, 2.1f, Frame, CellDoor);
         b.Doorway(records, corridor, new Vector2(11f, 9.15f), 1.1f, 2.1f, Frame, Steel);
         b.Doorway(corridor, watch, new Vector2(27f, 12.45f), 1f, 2.1f, Frame, Steel);
         b.Doorway(corridor, office, new Vector2(15f, 12.45f), 1.1f, 2.1f, Frame, CellDoor);
 
         // The gate: an amber card's. Beyond it a lobby, and the stair north and up.
-        string lobby = b.Box(MiddleLobby, 0f, 6f, 5.7f, 13f, y, top, Concrete, Lit);
+        string lobby = b.Box(MiddleLobby, 0f, 6f, 5.7f, 13f, y, top, OfficeLook, LitOffice);
         b.Doorway(corridor, lobby, MiddleGate, 1.4f, 2.2f, Frame, Gate);
         b.Device(new DeviceDef
         {
@@ -194,15 +238,15 @@ public static partial class Prison
         IReadOnlyList<string> up = b.Steps("m.up", new Vector2(2f, 6f), -Vector2.UnitY, Vector2.UnitX, width: 2f, count: 18, tread: 0.3f, baseY: y, rise: 0.2f, ceilingY: TopY + Height, Concrete, Lit);
         b.Link(lobby, up[0]);
 
-        b.Lamp("m.landing.lamp", landing, new Vector3(42.9f, top - 0.15f, 8f), TubeLamp, 7f);
-        b.Lamp("m.corridor.lamp.e", corridor, new Vector3(35f, top - 0.15f, 10.8f), TubeLamp, 8f);
-        b.Lamp("m.corridor.lamp.m", corridor, new Vector3(24f, top - 0.15f, 10.8f), TubeLamp, 8f);
-        b.Lamp("m.corridor.lamp.w", corridor, new Vector3(12f, top - 0.15f, 10.8f), TubeLamp, 8f);
-        b.Lamp("m.intake.lamp", intake, new Vector3(31f, top - 0.15f, 6f), TubeLamp, 8f);
+        b.Lamp("m.landing.lamp", landing, new Vector3(42.9f, top - 0.15f, 8f), DeskLamp, 7f);
+        b.Lamp("m.corridor.lamp.e", corridor, new Vector3(35f, top - 0.15f, 10.8f), DeskLamp, 8f);
+        b.Lamp("m.corridor.lamp.m", corridor, new Vector3(24f, top - 0.15f, 10.8f), DeskLamp, 8f);
+        b.Lamp("m.corridor.lamp.w", corridor, new Vector3(12f, top - 0.15f, 10.8f), DeskLamp, 8f);
+        b.Lamp("m.intake.lamp", intake, new Vector3(31f, top - 0.15f, 6f), DeskLamp, 8f);
         b.Lamp("m.property.lamp", property, new Vector3(21f, top - 0.15f, 6f), CageLamp, 8f);
-        b.Lamp("m.records.lamp", records, new Vector3(11f, top - 0.15f, 6f), TubeLamp, 8f);
-        b.Lamp("m.office.lamp", office, new Vector3(15f, top - 0.15f, 15.3f), CageLamp, 8f);
-        b.Lamp("m.lobby.lamp", lobby, new Vector3(2.8f, top - 0.15f, 10f), TubeLamp, 7f);
+        b.Lamp("m.records.lamp", records, new Vector3(11f, top - 0.15f, 6f), DeskLamp, 8f);
+        b.Lamp("m.office.lamp", office, new Vector3(15f, top - 0.15f, 15.3f), DeskLamp, 9f);
+        b.Lamp("m.lobby.lamp", lobby, new Vector3(2.8f, top - 0.15f, 10f), DeskLamp, 7f);
         b.Lamp("m.up.lamp", up[9], new Vector3(2.15f, TopY + 2.2f, 3.15f), TubeLamp, 6f);
     }
 
@@ -214,35 +258,37 @@ public static partial class Prison
     private static void BuildTop(LevelBuilder b)
     {
         float y = TopY, top = TopY + Height;
-        string landing = b.Box(TopLanding, 0f, -3f, 5.7f, 0.6f, y, top, Concrete, Lit);
+        string landing = b.Box(TopLanding, 0f, -3f, 5.7f, 0.6f, y, top, QuartersLook, LitQuarters);
         b.Link("m.up.18", landing);
-        string corridor = b.Box(TopCorridor, 6f, -3f, 30f, 0f, y, top, Concrete, Lit);
+        string corridor = b.Box(TopCorridor, 6f, -3f, 30f, 0f, y, top, QuartersLook, LitQuarters);
         b.Doorway(landing, corridor, new Vector2(5.85f, -1.5f), 1.6f, 2.2f, Frame, Steel);
 
-        string bunks = b.Box(Bunks, 6f, -9f, 17.7f, -3.3f, y, top, Panel, Lit);
-        string mess = b.Box(Mess, 18f, -9f, 30f, -3.3f, y, top, Tiled, Lit);
-        string armoury = b.Box(Armoury, 6f, 0.3f, 17.7f, 6f, y, top, Concrete, Lit);
-        string wash = b.Box(Wash, 18f, 0.3f, 30f, 6f, y, top, Tiled, Lit);
+        string bunks = b.Box(Bunks, 6f, -9f, 17.7f, -3.3f, y, top, QuartersLook, LitQuarters);
+        string mess = b.Box(Mess, 18f, -9f, 30f, -3.3f, y, top, MessLook, LitQuarters);
+        string armoury = b.Box(Armoury, 6f, 0.3f, 17.7f, 6f, y, top, CageLook with { Floor = "concrete_floor" }, Lit);
+        string wash = b.Box(Wash, 18f, 0.3f, 30f, 6f, y, top, Tiled, LitQuarters);
         b.Doorway(bunks, corridor, new Vector2(12f, -3.15f), 1.1f, 2.1f, Frame, Steel);
-        b.Doorway(mess, corridor, new Vector2(24f, -3.15f), 1.6f, 2.1f, Frame);
+        b.Doorway(mess, corridor, new Vector2(24f, -3.15f), 4f, 2.5f, Frame);
         b.Doorway(corridor, armoury, new Vector2(12f, 0.15f), 1.1f, 2.1f, Frame, CellDoor);
         b.Doorway(corridor, wash, new Vector2(24f, 0.15f), 1f, 2.1f, Frame, Steel);
 
-        string duty = b.Box(Duty, 30.3f, -6f, 38f, 3f, y, top, Panel, Lit);
+        string duty = b.Box(Duty, 30.3f, -6f, 38f, 3f, y, top, QuartersLook with { Floor = "prison_lino" }, LitQuarters);
         b.Doorway(corridor, duty, new Vector2(30.15f, -1.5f), 1.4f, 2.2f, Frame, CellDoor);
-        string bay = b.Box(LoadingBay, 38.3f, -9f, 58f, 7f, y, y + BayHeight, Shed, room => Lit(room) with { TextureMetres = BayHeight });
+        string bay = b.Box(LoadingBay, 38.3f, -9f, 58f, 7f, y, y + BayHeight, Shed, room => Lit(room) with { TextureMetres = BayHeight, Ambient = new Vector3(0.17f, 0.175f, 0.19f) });
         b.Doorway(duty, bay, new Vector2(38.15f, -1.5f), 2f, 2.4f, Frame, Steel);
 
-        b.Lamp("t.landing.lamp", landing, new Vector3(2.8f, top - 0.15f, -1.2f), TubeLamp, 7f);
-        b.Lamp("t.corridor.lamp.w", corridor, new Vector3(11f, top - 0.15f, -1.5f), TubeLamp, 8f);
-        b.Lamp("t.corridor.lamp.e", corridor, new Vector3(25f, top - 0.15f, -1.5f), TubeLamp, 8f);
-        b.Lamp("t.bunks.lamp", bunks, new Vector3(12f, top - 0.15f, -6f), CageLamp * 0.8f, 7f);
-        b.Lamp("t.mess.lamp", mess, new Vector3(24f, top - 0.15f, -6f), TubeLamp, 9f);
+        b.Lamp("t.landing.lamp", landing, new Vector3(2.8f, top - 0.15f, -1.2f), WarmLamp, 7f);
+        b.Lamp("t.corridor.lamp.w", corridor, new Vector3(11f, top - 0.15f, -1.5f), WarmLamp, 8f);
+        b.Lamp("t.corridor.lamp.e", corridor, new Vector3(25f, top - 0.15f, -1.5f), WarmLamp, 8f);
+        b.Lamp("t.bunks.lamp", bunks, new Vector3(12f, top - 0.15f, -6f), WarmLamp * 0.7f, 7f);
+        b.Lamp("t.mess.lamp", mess, new Vector3(24f, top - 0.15f, -6f), WarmLamp, 9f);
         b.Lamp("t.armoury.lamp", armoury, new Vector3(12f, top - 0.15f, 3.2f), CageLamp, 7f);
-        b.Lamp("t.wash.lamp", wash, new Vector3(24f, top - 0.15f, 3.2f), TubeLamp, 7f);
-        b.Lamp("t.duty.lamp", duty, new Vector3(34f, top - 0.15f, -1.5f), TubeLamp, 8f);
-        b.Lamp("t.bay.lamp.w", bay, new Vector3(43f, y + BayHeight - 0.15f, -1f), TubeLamp, 12f);
-        b.Lamp("t.bay.lamp.e", bay, new Vector3(53f, y + BayHeight - 0.15f, -1f), TubeLamp, 12f);
+        b.Lamp("t.wash.lamp", wash, new Vector3(24f, top - 0.15f, 3.2f), WarmLamp, 7f);
+        b.Lamp("t.duty.lamp", duty, new Vector3(34f, top - 0.15f, -1.5f), WarmLamp, 8f);
+        b.Lamp("t.bay.lamp.w", bay, new Vector3(43f, y + BayHeight - 0.15f, -1f), DeskLamp * 1.15f, 14f);
+        b.Lamp("t.bay.lamp.n", bay, new Vector3(48f, y + BayHeight - 0.15f, -6f), DeskLamp, 12f);
+        b.Lamp("t.bay.lamp.s", bay, new Vector3(48f, y + BayHeight - 0.15f, 4.5f), DeskLamp, 12f);
+        b.Lamp("t.bay.lamp.e", bay, new Vector3(53f, y + BayHeight - 0.15f, -1f), DeskLamp * 1.15f, 14f);
     }
 
     /// <summary>
@@ -251,16 +297,24 @@ public static partial class Prison
     /// </summary>
     private static void BuildOutside(LevelBuilder b)
     {
-        string yard = b.Box(Yard, 58.3f, -12f, 66f, 10f, TopY, TopY + 4.5f, Snow, Open);
-        string road = b.Box(Road, 66f, -12f, 74f, 10f, TopY, TopY + 4.5f, Snow with { Floor = "snow_path" }, Open);
-        b.Link(yard, road);
+        // A walled yard under floodlights, its gate standing open, and beyond the gate a road through
+        // trees (R29: the mission used to end facing a blank wall under one lamp). The road is the way out.
+        string yard = b.Box(Yard, 58.3f, -14f, 66f, 12f, TopY, TopY + 4.5f, Snow, Open);
+        string road = b.Box(Road, 66.3f, -7f, 90f, 5f, TopY, TopY + 4.5f, Forest, Open);
+        b.Doorway(yard, road, GateAt, 5f, 3.8f, Frame);
         b.Doorway(LoadingBay, yard, ShutterAt, 4f, 3.4f, Frame, Shutter);
         b.Device(new DeviceDef
         {
             Id = ShutterReader, Room = LoadingBay, Position = new Vector3(57.97f, TopY + 1.3f, 2.2f), Kind = DeviceKind.CardReader, Card = CardLevel.Red, Door = ShutterAt, Needed = true,
         });
         b.BareLamp("shutter.light", LoadingBay, new Vector3(57.9f, TopY + 3.7f, -1f), RedLamp, 5f);
-        b.Lamp("yard.lamp", yard, new Vector3(58.45f, TopY + 4f, -1f), TubeLamp * 1.2f, 12f);
-        b.Lamp("road.lamp", road, new Vector3(73.85f, TopY + 4f, 0f), TubeLamp, 10f);
+        b.Lamp("yard.lamp", yard, new Vector3(58.45f, TopY + 4f, -1f), YardLamp, 13f);
+        b.Lamp("yard.lamp.north", yard, new Vector3(62f, TopY + 4.3f, -13.85f), YardLamp, 12f);
+        b.Lamp("yard.lamp.south", yard, new Vector3(62f, TopY + 4.3f, 11.85f), YardLamp, 12f);
+        b.Lamp("road.lamp.gate", road, new Vector3(67.2f, TopY + 4.2f, -6.85f), YardLamp, 12f);
+        b.Lamp("road.lamp.far", road, new Vector3(80f, TopY + 4.2f, 4.85f), YardLamp * 0.8f, 12f);
     }
+
+    /// <summary>The yard's gate, as a point in plan on its opening. It stands open: nobody expected you this far.</summary>
+    public static readonly Vector2 GateAt = new(66.15f, -1f);
 }
