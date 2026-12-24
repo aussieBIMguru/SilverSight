@@ -72,3 +72,21 @@ About 25 rooms, 8 guards.
 | Guards who never shoot | Small: a guard set who challenge and escort, and raise the alarm if you run |
 | A crawl-size shaft between floors | Ladder exists; a low shaft is a room with a low ceiling and a forced crouch |
 | "Nobody knocked out" | Yes (an avoid rule, as GuardDeaths is) |
+
+## Settled with Gavin, 24 Dec 2026
+
+"Can we sort of combine the office environment before the archives in a longer level, so option A front end, option B back end?"
+
+![The plan as settled](archive_plan_settled.png)
+
+- **The join:** the stacks are below the house. A guarded stair from the dead files and the book lift's shaft go down into them.
+- **The office:** all five floors as drawn in option A.
+- **The file:** in a mesh cage in the middle of the stacks hall, with the laser grid inside it.
+- **The way out:** back up and out the front, signed out at the night desk.
+- **Caught:** on Agent the first guard walks you back to the night desk; a second time, or any alarm, fails it. Secret and Covert fail at once.
+- **Kit:** no gun. Hands, the data copier, one gadget to draw a guard away.
+- **Cover:** ground and first floor only, as staff working late.
+- **The grid:** a moving pattern you can walk, and a switch that puts it out for a few seconds.
+- **Length:** one level; once you have been down, the book lift and back stair open from the inside for the way back.
+- **Marsh:** seen at her desk, working late. She covers for you once if a guard follows you to the first floor.
+- **When:** build it now, unattended, as a base level.

@@ -116,3 +116,37 @@ Add-Arrow 1200 240 1200 222 -Loud; Add-Arrow 920 165 800 240 -Loud; Add-Arrow 59
 Add-Note 40 510 "FLOW: the front house is yours to walk about in; the annexe is not. Cross by the yard (open, lit, watched) or the tunnel (the grid). The vault is under the annexe; the way out is back the way you did not come. Why: a clear line between 'where you belong' and 'where you do not', and the grid is a route rather than a lock. Why not: two half-buildings, neither with room for the story's detail, and the yard is a second BARRACKS gate." 1000
 Add-Legend 1100 510
 Save-Map 'archive_option_c_two_houses.png'
+
+# ── The plan as settled: A in front, B underneath ────────────────────────────────────────────────────────
+Start-Map 1500 1060 'ARCHIVE, AS SETTLED: THE HOUSE ABOVE, THE STACKS BELOW' 'Gavin, 24 Dec 2026: option A as the front end, option B as the back end, the stacks under the house.'
+Add-Note 40 92 'ROOF' 80;       Add-Box 130 80 300 70 "SKYLIGHT`nover the reading room" 'Dark' -Open
+Add-Box 450 80 300 70 "LIFT MOTOR ROOM`nthe book lift's shaft" 'Dark'
+Add-Box 770 80 300 70 "FIRE ESCAPE`ndown the back, past lit windows" 'Dark' -Open
+Add-Note 40 182 'SECOND' 80;    Add-Box 130 170 300 90 "READING ROOM`ngreen lamps, long tables" 'Dark'
+Add-Box 450 170 300 90 "CARD INDEX`nthe file's shelf mark" 'Key'
+Add-Box 770 170 300 90 "THE CHIEF'S OFFICE`nlocked. The cage card" 'Key'
+Add-Note 40 292 'FIRST' 80;     Add-Box 130 280 300 90 "TYPING POOL`nthirty desks, covers on" 'White'
+Add-Box 450 280 300 90 "MARSH'S DESK`nMarsh, working late.`nThe duty log" 'Key'
+Add-Box 770 280 300 90 "HASK'S OFFICE`nhis coat still on the hook" 'White'
+Add-Note 40 402 'GROUND' 80;    Add-Box 130 390 300 90 "PUBLIC COUNTER`nSTART and END.`nYour own pass" 'Start'
+Add-Box 450 390 300 90 "NIGHT DESK AND HALL`nthe signing-in book.`nWhere you are walked back to" 'White'
+Add-Box 770 390 300 90 "POST ROOM`nsacks, tubes, the book lift" 'White'
+Add-Note 40 512 'BELOW' 80;     Add-Box 130 500 300 90 "BOILER AND STORES`nthe fuse board" 'Dark'
+Add-Box 450 500 300 90 "DEAD FILES`nthe guarded stair down" 'Dark'
+Add-Box 770 500 300 90 "DUTY ROOM`nthe guards' kettle,`nthe grid's switch" 'Key'
+Add-Box 1100 170 110 640 "BOOK`nLIFT`n`nevery`nfloor,`ncrawl`nsize.`n`nOpens`nfrom`ninside`nfor the`nway`nback" 'Dark' -Open
+Add-Box 1230 170 110 420 "BACK`nSTAIR`n`nstaff`nonly,`ncard`ndoors" 'White'
+Add-Note 40 632 'THE' 80; Add-Note 40 648 'STACKS' 80
+Add-Box 130 620 680 60 'TOP TIER: open iron gallery all the way round. It sees over the shelves, and is seen.' 'Snow' -Open
+Add-Box 130 690 680 60 'MIDDLE TIER: twelve aisles, rolling ladders, a guard with a torch walking them in turn' 'White'
+Add-Box 130 760 680 60 'FLOOR: trolleys, sorting tables, the tube station; dark but for desk lamps' 'Dark'
+Add-Box 830 620 240 200 "THE CAGE`nmesh on four sides,`nthe laser grid inside,`nthe WARDEN file.`nAnd the folder behind it" 'Goal'
+Add-Tag 480 405 'G'; Add-Tag 160 295 'G'; Add-Tag 160 185 'G'; Add-Tag 480 515 'G'; Add-Tag 160 705 'G'; Add-Tag 780 775 'G'; Add-Tag 160 635 'G'
+Add-Tag 850 635 'L'; Add-Tag 1050 635 'C'; Add-Tag 730 405 'M'; Add-Tag 400 185 'M'; Add-Tag 780 705 'M'
+Add-Tag 730 185 'T'; Add-Tag 1040 185 'K'; Add-Tag 1040 515 'T'; Add-Tag 160 515 'T'; Add-Tag 480 295 '!'; Add-Tag 1040 405 'C'
+Add-Arrow 280 390 280 372; Add-Arrow 600 280 600 262; Add-Arrow 600 480 600 498; Add-Arrow 600 590 600 618; Add-Arrow 1070 435 1098 435; Add-Arrow 1100 790 1072 790
+Add-Arrow 1100 760 1100 440 -Loud; Add-Arrow 770 435 752 435 -Loud; Add-Arrow 450 435 432 435 -Loud
+Add-Note 40 850 "FLOW: in at the front with your own pass. Ground and first floor are yours as staff working late; the Chief's floor, the roof, below stairs and the stacks are not. Up for the shelf mark (card index) and the cage card (the Chief's office), then down: the guarded stair from the dead files, or the book lift's shaft. In the stacks, read the torches from a tier, put the grid out from the duty room or the fuse board or walk its pattern, read the file. Back up (the lift and back stair now open from inside) and sign out at the night desk." 1000
+Add-Note 40 950 "RULES: no gun; hands, the data copier and one gadget. Nobody may be killed. On Agent the first colleague to catch you walks you back to the night desk; a second time or any alarm fails it. Secret and Covert fail at once. Marsh is at her desk and covers for you once if a guard follows you to the first floor." 1000
+Add-Legend 1100 830
+Save-Map 'archive_plan_settled.png'
