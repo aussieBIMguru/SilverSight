@@ -144,6 +144,7 @@ public static partial class StoryBook
         9 => "prison.file",
         7 => "shipyard.matchbook",
         11 => "tower.cheque",
+        10 => "summit.letter",
         _ => null,
     };
 

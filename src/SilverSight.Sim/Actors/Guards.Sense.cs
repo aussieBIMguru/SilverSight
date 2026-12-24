@@ -75,6 +75,12 @@ public sealed partial class Guards
     /// One guard's eyes for this step. His notice fills while any of your head, chest or legs is in his cone
     /// and in plain sight, and drains slowly when none is.
     /// </summary>
+    /// <summary>
+    /// The furthest any guard sees just now, in metres, whatever his own eyes are good for: a blizzard's
+    /// whiteout brings it down to a few (<see cref="World.BlizzardDef"/>). Set by the sim; no cap as a rule.
+    /// </summary>
+    public float SightCapMetres { get; set; } = float.MaxValue;
+
     private void Sense(int index, in PlayerSeen player, float stepSeconds, double seconds)
     {
         GuardState guard = _guards[index];
@@ -88,7 +94,7 @@ public sealed partial class Guards
         bool outdoors = player.Room >= 0 && _level.Rooms[player.Room].Def.OpenSky;
         float rangeScale = 1f + ((outdoors ? Tuning.OutdoorDarkScale : Tuning.DarkScale) - 1f) * _playerDark;
         float timeScale = 0f;
-        if (player.Alive && distance < Tuning.SightMetres * Tuning.SenseRangeScale * rangeScale && distance > 0.01f)
+        if (player.Alive && distance < MathF.Min(SightCapMetres, Tuning.SightMetres * Tuning.SenseRangeScale * rangeScale) && distance > 0.01f)
         {
             // Where you are in his view: clear, at the edge, or out of it.
             Vector2 forward = new(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw));

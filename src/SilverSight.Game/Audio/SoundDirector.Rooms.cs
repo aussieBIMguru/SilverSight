@@ -149,7 +149,8 @@ public sealed partial class SoundDirector
         // In rain the wind and the sea are the same kind of hiss as the rain, and the three together were
         // what was too loud: they stand back and leave it to the rain.
         float outdoors = air * (sim.Level.Def.Storm is { Rain: true } ? StormAirScale : 1f);
-        _wind += (outdoors * WindVolume - _wind) * ease;
+        float gale = 1f + (WhiteoutWindScale - 1f) * sim.WhiteoutStrength;
+        _wind += (outdoors * WindVolume * gale - _wind) * ease;
         _sea += (outdoors * SeaVolume - _sea) * ease;
         _hum += (hum * HumVolume - _hum) * ease;
         _player.SetLoop(Sounds.Wind, _wind);

@@ -449,6 +449,15 @@ public sealed record HandoverDef(string Who, string Line)
 
     /// <summary>How near the player must come, in metres. A first guess.</summary>
     public float Metres { get; init; } = 2.6f;
+
+    /// <summary>
+    /// A second thing they say, <see cref="ThenSeconds"/> after the first, if they are still on their
+    /// feet: for someone with more to say than one breath holds (SUMMIT). Empty for none.
+    /// </summary>
+    public string Then { get; init; } = string.Empty;
+
+    /// <summary>Seconds between the first line and <see cref="Then"/>.</summary>
+    public float ThenSeconds { get; init; } = 7f;
 }
 
 /// <summary>

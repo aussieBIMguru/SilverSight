@@ -101,7 +101,7 @@ public static class Voices
     /// <param name="speaker">The number its lines are spoken under: a guard's index, or below zero for anyone else.</param>
     public static string OfFigure(string id, string outfit, int speaker) =>
         id == Archive.Marsh ? MarshVoice
-        : id == Archive.TheChief ? ChiefVoice
+        : id == Archive.TheChief || id == Summit.Ellery ? ChiefVoice
         : SilverSight.Sim.Bodies.Outfit.Find(outfit).Build == SilverSight.Sim.Bodies.BodyBuild.Woman ? Woman
         : OfGuard(speaker);
 
@@ -209,6 +209,9 @@ public static class Voices
         AddHandlerLines(lines, Tower.Build());
         AddRadio(lines, Prison.Build());
         AddSmallTalk(lines, Prison.Build());
+        AddHandlerLines(lines, Summit.Build());
+        AddRadio(lines, Summit.Build());
+        AddSmallTalk(lines, Summit.Build());
         AddHandlerLines(lines, Shipyard.Build());
         return lines;
     }
@@ -279,6 +282,10 @@ public static class Voices
                 if (handover.Who == who.Id)
                 {
                     Add(voice, handover.Line);
+                    if (handover.Then.Length > 0)
+                    {
+                        Add(voice, handover.Then);
+                    }
                 }
             }
 

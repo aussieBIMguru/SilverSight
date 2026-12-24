@@ -211,6 +211,18 @@ public sealed partial class GameSim
         }
 
         _handedOver ??= new bool[handovers.Length];
+        if (_thenOf >= 0 && Seconds >= _thenAt)
+        {
+            // The rest of what they had to say, if they are still there to say it.
+            FigureState speaker = Figures.States[_thenFigure];
+            if (!speaker.IsDown && !speaker.Absent)
+            {
+                Guards.Spoken.Add(new SpokenLine(People.SpeakerOf(_thenFigure), handovers[_thenOf].Then, speaker.Position + Vector3.UnitY * 1.2f, Shout: false));
+            }
+
+            _thenOf = -1;
+        }
+
         for (int h = 0; h < handovers.Length; h++)
         {
             if (_handedOver[h])
@@ -230,6 +242,11 @@ public sealed partial class GameSim
                 }
 
                 _handedOver[h] = true;
+                if (handover.Then.Length > 0)
+                {
+                    (_thenOf, _thenFigure, _thenAt) = (h, i, Seconds + handover.ThenSeconds);
+                }
+
                 Vector3 mouth = body.Position + Vector3.UnitY * 1.2f;
                 Guards.Spoken.Add(new SpokenLine(People.SpeakerOf(i), handover.Line, mouth, Shout: false));
                 if (handover.Card != CardLevel.None)
@@ -246,6 +263,9 @@ public sealed partial class GameSim
             }
         }
     }
+
+    private int _thenOf = -1, _thenFigure;
+    private double _thenAt;
 
     /// <summary>Whether a handover has happened yet, by its place in the mission's list.</summary>
     public bool HandedOver(int index) => _handedOver is not null && index >= 0 && index < _handedOver.Length && _handedOver[index];

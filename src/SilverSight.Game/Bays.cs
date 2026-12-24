@@ -54,6 +54,7 @@ public static class Bays
             : bay == Jungle.Bay ? Jungle.Build(out builderProblems)
             : bay == Tower.Bay ? Tower.Build(out builderProblems)
             : bay == Prison.Bay ? Prison.Build(out builderProblems)
+            : bay == Summit.Bay ? Summit.Build(out builderProblems)
             : bay == Shipyard.Bay || bay == Shipyard.LampBay ? Shipyard.Build(out builderProblems)
             : HalcyonRig.Build(time, out builderProblems, guards: GuardsFor(bay, maxGuards));
         if (maxGuards >= 0)

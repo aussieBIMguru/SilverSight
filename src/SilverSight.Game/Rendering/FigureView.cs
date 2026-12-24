@@ -104,6 +104,14 @@ public sealed class FigureView : IDisposable
         }
     }
 
+    /// <summary>
+    /// The fog of a room as the level's view has it just now (lightning, a whiteout), where the view has
+    /// said how to work it out; the room's own otherwise.
+    /// </summary>
+    public Func<int, Fog>? RoomFog { get; set; }
+
+    private Fog FogAt(Level level, int room) => RoomFog is null ? level.Rooms[room].Def.Fog.ToFog() : RoomFog(room);
+
     /// <summary>Draws every figure standing in a room that is in view, and returns the triangles drawn.</summary>
     /// <param name="device">The graphics device.</param>
     /// <param name="world">The world shader, with camera and look set.</param>
@@ -155,7 +163,7 @@ public sealed class FigureView : IDisposable
 
             figures.PlaceParts(i, simSeconds, _parts);
 
-            world.SetFog(level.Rooms[room].Def.Fog.ToFog());
+            world.SetFog(FogAt(level, room));
             world.SetLights(reaching[..lights.Gather(level, simSeconds, room, reaching)]);
             world.SetTint(_light[i].ToXna());
             world.SetFacingLight(_towardsLight[i].ToXna(), 1f);

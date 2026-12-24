@@ -88,7 +88,15 @@ public static partial class StoryBook
             "The guards wore no badge and answered to no service. Somebody pays them out of her own pocket.",
             "Sparrow's own file, with a closing date already typed.",
             "They keep a file on everyone they keep. Yours was on the desk, not in the drawer. O."),
-        null, // 10
+        // The official voice is gone by now (STORY, "The dossier": a school exercise book that Hask, Marsh
+        // and Quill all write in). The margin is Hask's again.
+        new("SUMMIT",
+            "The uplink dish at the observatory blown. The Chief found in the dome.",
+            "She had nothing left to sell. Varrick left her there. She gave a name: Calder & Voss Mineral Survey.",
+            "She said one favour. I have known which for nine years. H.", false,
+            "Your file has a week missing, nine years back. Nobody will say why.",
+            "Her letter of resignation, never sent: dated the day after that week.",
+            "A letter not sent is kept where it was written. Try her desk. O."),
         new("TOWER",
             "The offices of Calder & Voss Mineral Survey entered by the roof, at night. Sparrow left by the street.",
             "Calder & Voss surveys nothing. It buys fuel, cable and concrete, and ships all of it to one island with a mountain on it.",

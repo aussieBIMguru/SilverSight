@@ -466,6 +466,15 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>Somebody held: the rig's orange overalls with no hat, which is what the place issues.</summary>
     public static Outfit Prisoner { get; } = Crew with { Name = "prisoner", Hat = null, HatCloth = null };
 
+    /// <summary>
+    /// One of Ellery's contractors on the mountain (SUMMIT): a white smock to the knee over white, and a
+    /// fur cap. No badge.
+    /// </summary>
+    public static Outfit SnowSmock { get; } = new("snow_smock", "face_guard_a", "hair_dark", "cap_fur", "coat_white", "cloth_white", "skin", "boot")
+    {
+        Skirt = SkirtLength.Knee, Legs = "cloth_white", HatCloth = "cloth_white",
+    };
+
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
     [
@@ -475,6 +484,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         RainCape,
         TowerGuard, TowerResponse, Cleaner, CleanerWoman,
         Contractor, ContractorWoman, ContractorChief, Prisoner,
+        SnowSmock,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

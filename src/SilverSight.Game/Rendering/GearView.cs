@@ -117,6 +117,14 @@ public sealed class GearView : IDisposable
             : new Vector3(0.25f, 1.6f, 0.4f),
     };
 
+    /// <summary>
+    /// The fog of a room as the level's view has it just now (lightning, a whiteout), where the view has
+    /// said how to work it out; the room's own otherwise.
+    /// </summary>
+    public Func<int, Fog>? RoomFog { get; set; }
+
+    private Fog FogAt(Level level, int room) => RoomFog is null ? level.Rooms[room].Def.Fog.ToFog() : RoomFog(room);
+
     /// <summary>Draws everything in the rooms in view and returns the triangles drawn.</summary>
     /// <param name="device">The graphics device.</param>
     /// <param name="world">The world shader, with camera and look set.</param>
@@ -139,7 +147,7 @@ public sealed class GearView : IDisposable
 
             DeviceDef def = level.Def.Devices[i];
             DeviceStatus status = gear.Status[i];
-            world.SetFog(level.Rooms[room].Def.Fog.ToFog());
+            world.SetFog(FogAt(level, room));
             Vector3 light = LightSampler.At(level, state, def.Position, N.Vector3.Zero, room).ToXna() + new Vector3(0.12f);
             bool alive = status.State is DeviceState.Working or DeviceState.Jammed;
             switch (def.Kind)
@@ -297,7 +305,7 @@ public sealed class GearView : IDisposable
             PropDef drum = level.Props[prop].Def;
             N.Vector3 middle = (drum.Min + drum.Max) / 2f;
             N.Vector3 size = drum.Max - drum.Min;
-            world.SetFog(level.Rooms[room].Def.Fog.ToFog());
+            world.SetFog(FogAt(level, room));
             Vector3 light = LightSampler.At(level, state, middle, N.Vector3.Zero, room).ToXna() + new Vector3(0.1f);
             triangles += Box(device, world, _plain, middle, size.ToXna(), 0f, new Vector3(1.5f, 0.28f, 0.2f) * light);
             triangles += Box(device, world, _plain, middle + N.Vector3.UnitY * size.Y * 0.2f, new Vector3(size.X + 0.03f, 0.1f, size.Z + 0.03f), 0f, new Vector3(1.5f, 1.4f, 1.1f) * light);
@@ -318,7 +326,7 @@ public sealed class GearView : IDisposable
             }
 
             N.Vector3 middle = (box.Min + box.Max) / 2f;
-            world.SetFog(level.Rooms[room].Def.Fog.ToFog());
+            world.SetFog(FogAt(level, room));
             if (box.Passing && level.Def.Passing is PassingDef passing)
             {
                 // It goes by: where it would be now if the land were moving, come round again when it leaves.
@@ -349,7 +357,7 @@ public sealed class GearView : IDisposable
                 continue;
             }
 
-            world.SetFog(level.Rooms[room].Def.Fog.ToFog());
+            world.SetFog(FogAt(level, room));
             if (item.Kind == ItemKind.Uniform && level.Def.Mission is { UniformName: not "IN UNIFORM" })
             {
                 // Not a soldier's coat and cap but a servant's jacket: hung up at shoulder height, white.
@@ -402,7 +410,7 @@ public sealed class GearView : IDisposable
                 continue;
             }
 
-            world.SetFog(level.Rooms[_laserRooms[i]].Def.Fog.ToFog());
+            world.SetFog(FogAt(level, _laserRooms[i]));
 
             LaserBeam beam = Devices.BeamAt(level.Def.Lasers[i], simSeconds);
             if (beam.On)
@@ -455,7 +463,7 @@ public sealed class GearView : IDisposable
             }
 
             bool broken = guards.IsAlarmButtonBroken(i);
-            world.SetFog(level.Rooms[room].Def.Fog.ToFog());
+            world.SetFog(FogAt(level, room));
             Vector3 light = LightSampler.At(level, state, button.Position, N.Vector3.Zero, room).ToXna() + new Vector3(0.12f);
             triangles += Box(device, world, _buttonFaces[i], button.Position, _buttonSizes[i], 0f, light * ButtonShade(hits, broken));
             if (broken)
@@ -486,7 +494,7 @@ public sealed class GearView : IDisposable
                 continue;
             }
 
-            world.SetFog(level.Rooms[thing.Room].Def.Fog.ToFog());
+            world.SetFog(FogAt(level, thing.Room));
             Vector3 light = LightSampler.At(level, state, thing.Position, N.Vector3.Zero, thing.Room).ToXna() + new Vector3(0.15f);
             float heading = MathF.Atan2(-thing.Velocity.X, -thing.Velocity.Z);
             float tumble = thing.Resting ? 0f : thing.Age * 22f;
