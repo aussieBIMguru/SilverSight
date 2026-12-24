@@ -242,7 +242,7 @@ public static partial class Caves
         Open place = OpenAt(middle.X, middle.Y) ?? Opens[0];
         if (place.Stage == 1)
         {
-            return room with { Look = Sand, Ambient = Night, Fog = new FogDef(SeaMist, 20f, 120f), LightCell = 2f, TextureMetres = 3f };
+            return room with { Look = Sand, Ambient = Night, Fog = new FogDef(SeaMist, 20f, 120f), LightCell = 2f, TextureMetres = 5f };
         }
 
         // The yard gave it the cliff's height over its highest corner; take that off to find the corner.
@@ -302,8 +302,8 @@ public static partial class Caves
             // The sea cave: two pillars from floor to roof.
             (57f, 31f, 60f, 34.5f, "cave_rock"), (67f, 41f, 70.5f, 44f, "cave_rock"),
 
-            // The crystal chamber: three masses of crystal.
-            (191f, 34f, 194.5f, 38f, "crystal"), (198f, 45f, 201f, 49.5f, "crystal"), (187f, 50f, 189.5f, 53f, "crystal"),
+            // (The crystal chamber's three masses of crystal were slabs from floor to roof: they are
+            // clusters of prisms now, in Caves.Crystal.cs.)
 
             // The door's chamber: a pillar to fight round.
             (225f, 37f, 228f, 40.5f, "cave_rock"),

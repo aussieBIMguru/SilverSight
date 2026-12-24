@@ -111,6 +111,8 @@ public static partial class Caves
 
         BuildTeeth(s);
         BuildBeach(s);
+        BuildCliff(s);
+        BuildCrystal(s);
         BuildRock(s);
     }
 
