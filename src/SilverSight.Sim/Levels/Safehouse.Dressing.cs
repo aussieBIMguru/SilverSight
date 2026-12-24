@@ -220,6 +220,9 @@ public static partial class Safehouse
         b.Prop("roof.vent", RoofMain, new Vector3(10.6f, roof, 9.8f), new Vector3(11.3f, roof + 0.9f, 10.5f), "hull_plate", 0.6f);
         b.Scenery("roof.aerial", RoofMain, new Vector3(4.4f, roof, 10.9f), new Vector3(4.48f, roof + 3.6f, 10.98f), "gun_steel", 0.3f);
         b.Scenery("roof.aerial.arm", RoofMain, new Vector3(3.9f, roof + 3.2f, 10.92f), new Vector3(5f, roof + 3.26f, 10.96f), "gun_steel", 0.3f);
+        // The line hangs between two posts (it hung in the air: Gavin, 24 Dec 2026).
+        b.Prop("roof.line.post.1", RoofMain, new Vector3(8.92f, roof, 3.875f), new Vector3(9f, roof + 1.96f, 3.955f), "joinery", 0.5f);
+        b.Prop("roof.line.post.2", RoofMain, new Vector3(15f, roof, 3.875f), new Vector3(15.08f, roof + 1.96f, 3.955f), "joinery", 0.5f);
         b.Scenery("roof.line", RoofMain, new Vector3(9f, roof + 1.9f, 3.9f), new Vector3(15f, roof + 1.93f, 3.93f), "gun_black", 0.5f);
         b.Scenery("roof.sheet", RoofMain, new Vector3(10f, roof + 0.7f, 3.88f), new Vector3(12.4f, roof + 1.9f, 3.94f), "cloth_white", 1f);
 

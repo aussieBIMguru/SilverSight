@@ -174,6 +174,13 @@ public sealed partial class Guards
             return;
         }
 
+        // A siege's attackers are storming a house: they step over the fallen and keep coming. (With
+        // men down on the stairs, half of two waves stood over them until the siege was called off.)
+        if (guard.Wave >= SiegeDef.FirstWave)
+        {
+            return;
+        }
+
         FigureState body = _figures.States[guard.Figure];
         Vector2 forward = new(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw));
         float cone = MathF.Cos((guard.Alert ? Tuning.AlertDegrees : Tuning.EdgeDegrees) * MathF.PI / 180f);

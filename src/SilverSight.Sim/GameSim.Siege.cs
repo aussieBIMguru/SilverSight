@@ -75,6 +75,9 @@ public sealed partial class GameSim
     /// <summary>True once the siege is over: every wave has come, and its time is up or its attackers are all down.</summary>
     public bool SiegeOver { get; private set; }
 
+    /// <summary>How many of the men left behind (<see cref="SiegeDef.LateWave"/>) have taken their places since the siege ended.</summary>
+    public int LateMenOut { get; private set; }
+
     /// <summary>How many floors have been lost.</summary>
     public int FloorsLost { get; private set; }
 
@@ -93,8 +96,21 @@ public sealed partial class GameSim
     private void StepSiege(float stepSeconds)
     {
         StepDoorBars(stepSeconds);
-        if (Level.Def.Siege is not SiegeDef siege || SiegeOver || PlayerDead)
+        if (Level.Def.Siege is not SiegeDef siege || PlayerDead)
         {
+            return;
+        }
+
+        if (SiegeOver)
+        {
+            // The way out is not empty: the men left behind take their places, never where you can see.
+            int posted = Guards.PostLate(SiegeDef.LateWave, SeenPlayer(), siege.LateClearMetres);
+            if (posted > 0 && LateMenOut == 0 && siege.LateCall.Length > 0)
+            {
+                Messages.Add(siege.LateCall);
+            }
+
+            LateMenOut += posted;
             return;
         }
 
