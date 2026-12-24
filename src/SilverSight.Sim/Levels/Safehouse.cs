@@ -121,6 +121,7 @@ public static partial class Safehouse
                 Warnings = ["MEN IN THE STREET: THEY ARE COMING FOR THE FRONT DOOR", "MORE OF THEM: THE YARD AND THE CELLAR", "BOOTS ON THE NEXT ROOF"],
                 Calls = ["THEY ARE AT THE STREET DOOR", "THEY ARE IN THE YARD AND THE CELLAR", "THEY ARE ON THE ROOF"],
                 Away = [Street, StreetArch, Yard, YardPassage, Culvert, CulvertTunnel],
+                LateCall = LateCall,
                 Floors =
                 [
                     new SiegeFloor("THE FIRST FLOOR", [Room(1, "a.back"), Room(1, "b.back")]),
@@ -303,14 +304,14 @@ public static partial class Safehouse
         // The culvert runs on under the next house to the canal: the cellar's men come up it.
         string tunnel = b.Box(CulvertTunnel, Width + 3f, 4.5f, Width + 13f, 7.5f, y, y + 2.2f, Under, Dark);
         b.Link(culvert, tunnel);
-        b.Lamp("culvert.far.lamp", tunnel, new Vector3(Width + 12.4f, y + 1.7f, 6f), new Vector3(0.35f, 0.5f, 0.6f), 4.5f, breakable: false);
+        b.Lamp("culvert.far.lamp", tunnel, new Vector3(Width + 12.4f, y + 2.05f, 6f), new Vector3(0.35f, 0.5f, 0.6f), 4.5f, breakable: false);
         b.Lamp("cellar.west.lamp", west, new Vector3(1.8f, top - 0.15f, 3f), DimLamp, 5.5f);
         b.Lamp("cellar.coal.lamp", coal, new Vector3(7.9f, top - 0.15f, 4f), DimLamp, 7.5f);
         b.Lamp("cellar.coal.lamp.2", coal, new Vector3(7.9f, top - 0.15f, 9.5f), DimLamp, 6.5f);
-        b.Lamp("cellar.boiler.lamp.2", boiler, new Vector3(18.6f, y + 2.1f, 6f), new Vector3(0.5f, 0.85f, 0.6f), 5.5f);
+        b.Lamp("cellar.boiler.lamp.2", boiler, new Vector3(18.6f, top - 0.15f, 6f), new Vector3(0.5f, 0.85f, 0.6f), 5.5f);
         b.Lamp("cellar.boiler.lamp.3", boiler, new Vector3(16.1f, top - 0.15f, 10f), DimLamp, 6.5f);
         b.Lamp("cellar.boiler.lamp", boiler, new Vector3(16.1f, top - 0.15f, 6f), new Vector3(1f, 0.5f, 0.25f), 7f);
-        b.Lamp("culvert.lamp", culvert, new Vector3(Width + 1f, y + 1.9f, 6f), new Vector3(0.4f, 0.6f, 0.7f), 5f);
+        b.Lamp("culvert.lamp", culvert, new Vector3(Width + 1f, y + 2.05f, 6f), new Vector3(0.4f, 0.6f, 0.7f), 5f);
     }
 
     /// <summary>The street in front and the yard behind: walled in to the height of the house on every side.</summary>
@@ -342,7 +343,7 @@ public static partial class Safehouse
         // Each lamp hangs on an arm clear of its post, so the post does not shadow its own foot.
         b.Lamp("street.lamp", street, new Vector3(4f, 4.6f, -2.5f), new Vector3(1f, 0.8f, 0.5f), 12f);
         b.Lamp("street.lamp.2", street, new Vector3(20f, 4.6f, -2.5f), new Vector3(1f, 0.8f, 0.5f), 12f);
-        b.Lamp("yard.lamp", yard, new Vector3(12f, 3.4f, Depth + 0.9f), DimLamp, 9f);
+        b.Lamp("yard.lamp", yard, new Vector3(12f, 3.4f, Depth + Wall + 0.1f), DimLamp, 9f);
     }
 
     /// <summary>Where the street door and the yard door are, in plan.</summary>

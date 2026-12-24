@@ -184,6 +184,57 @@ Engine files touched by the fixes: `Gear/Devices.cs`, `Devices.Screens.cs`, `Loc
 - **Not played, not heard.** The wave times (40, 105, 170 s, brought forward when one man is left) and every other number are guesses.
 ## Feedback
 
+### Gavin, after playing (24 Dec 2026)
+
+His words, each sorted and answered. Branch `pt-safehouse`.
+
+| # | His words | Kind | What happened |
+|---|---|---|---|
+| 1 | "Viennas/safe house: Some floating objects in rooms liek on the roof or in the 3 door compound in vienna" | Bug | SAFEHOUSE's half done here; VIENNA's is another session's. A new test, `NothingInTheHouseFloats`, asks that everything drawn is held up by a floor, a ceiling, a wall or another held thing. It found 19, all fixed (list below). |
+| 2 | "Safe house: almost feels OK, maybe there are guards in some rooms ready for you as you head upward, and a few guards lower down in fixed positions that spawn once youre heading down as well as the general flow of guards as well that get delayed by you" | Design change | Done: four men already inside on the climb, four left behind for the way down, the three waves as before. Details below. |
+| 3 | "The general addition of doodads and objects worked well, levels feel more vibrant" | Praise | Recorded. Nothing was taken out. |
+| 4 | (On "a shot that leaves the building now simply disappears there; should that apply in every level?") "OK doesnt really matter i think" | Answer | No change. `RoundsLeave` stays a SAFEHOUSE setting. |
+
+**1. What floated, and what holds it now.**
+
+- The roof's washing line and its sheet hung in the air: it now runs between two posts.
+- The ground floor passage's line and the family's kitchen line stopped short of the walls: both run wall to wall, with the washing under them.
+- The student's music stand was a board in mid-air: it has a leg.
+- The widow's dressing mirror hung 10 cm over her table and 16 cm off the wall: it stands on the table against the wall.
+- Lamp fittings in mid-air: the culvert's two, the boiler room's green one (all now on the ceiling), the yard's (now on the house wall), the student's and the study's desk lights, the stove's glow and every range's glow (now lights with no fitting drawn: the desk lamp, stove and range are the fitting).
+
+**2. The men inside and the men left behind.** All numbers are first guesses until played.
+
+- *Inside from the start* (`Safehouse.Insiders`, four): first floor west front room, second floor east back room, third floor east front room and the room behind the study. Each is on the crossing the climb has to make on that floor and faces the door you open. They are ordinary men on duty, not a wave: they hold their rooms until they sense you, and a floor is not lost for their standing on it. The briefing now says some got in over the roofs in the night.
+- *Left behind* (`Safehouse.LateMen`, four; `SiegeDef.LateWave`): the store and the back passage on the ground floor, the coal cellar and the boiler room by the culvert. Nowhere until the siege is over; then each takes his place facing the way you will come, but only while you cannot see the place and are at least 7 m from it (`SiegeDef.LateClearMetres`). The first to appear brings "SOME OF THEM STAYED BELOW: MIND THE WAY DOWN".
+- *Found on the way:* with men down on the stairs, the waves' attackers stopped to look at the bodies and then searched; eight of eighteen never reached the study before the siege was called off. A siege attacker no longer stops for a fallen man (`Guards.Sense.cs`), with a test that fails without it.
+
+**Measured** (`TheWholeMission_WithLiveAttackers_...`, a scripted player who walks the mission, stands when seen, and puts down each man two seconds after he gets sight; it is kept alive, so this measures how busy the mission is, not whether it can be won):
+
+| | Up and burn | Hold | Down | Whole |
+|---|---|---|---|---|
+| Before, Agent | 33 s, 0 s fighting, 0 met | 169 s, 22.8 s, 18 met | 42 s, 0 s, 0 met | 246 s, 22.8 s fighting |
+| After, Agent | 39 s, 8.1 s, 4 met | 143 s, 17.7 s, 18 met | 49 s, 8.1 s, 4 met | 234 s, 33.8 s fighting |
+| After, Secret | 39 s, 8.1 s, 4 met | 143 s, 18.2 s, 18 met | 49 s, 8.1 s, 4 met | 234 s, 34.3 s fighting |
+
+The climb and the way out are no longer empty. The hold is still mostly waiting: that is the waves' clock (40, 105, 170 s), which this did not touch.
+
+**Tests added** (`SafehousePlaytestTests`, with `SafehouseFightRun` as the scripted player): nothing floats; the men inside are there, on clear floor, facing and able to see their doors, and lose nobody a floor; the men left behind are absent until the siege is over, then at their places; one does not appear while his place is in view, and does once you have gone; a wave's attacker does not stop over a fallen man; the whole mission with live attackers completes, meets the men inside on the way up and the men left behind on the way down, and none of them appears in view. Four older tests now count only the waves' men where they meant the waves.
+
+**Seen in stills:** the roof line on its posts with the sheet; the second floor man standing in the widow's back room facing the party door; the family's kitchen line and the passage line wall to wall; the boiler room's lamp on the ceiling; the student's room with the stand on its leg and no fitting hanging by the desk.
+
+**Not seen:** anyone moving or shooting; a man left behind taking his place (he is absent in a still); the yard lamp and the culvert lamps in their new places; the dressing mirror. Nothing heard. Not played.
+
+**Known:** the men inside are not scaled by clearance (four on every one, with only the pistol until you reach the gun room); the men left behind wait for the siege to end, so a player who goes down early meets none; they do not come looking, so one whose place you never pass is never met.
+
+### Decisions to log (play-test, for the main session to number)
+
+1. **The men inside are ordinary guards, not a siege wave.** Gavin asked for "guards in some rooms ready for you". As wave men they would have counted towards a lost floor from the first second and been sent hunting by the siege; as men on duty they hold their rooms. Claude's choice of where: one room on each floor's crossing, facing the door.
+2. **"Once you're heading down" is read as "once the siege is over".** That is when the radio sends you to the cellar. Each man appears only out of sight and 7 m clear. Easy to change to a floor-by-floor trigger later.
+3. **A new wave number for them (`SiegeDef.LateWave` = 20)** rather than a new guard field, so the level format gains one constant, a distance and a line of text and nothing else.
+4. **Siege attackers ignore bodies.** They are storming a house; stopping to check a fallen man stalled half of two waves.
+5. **The briefing gained a clause** ("some got in over the roofs in the night: expect them in the flats as you climb"). No radio line changed, so no voice clip needs making.
+
 ## Result
 
 ## Second hostile review (25 Dec 2026)

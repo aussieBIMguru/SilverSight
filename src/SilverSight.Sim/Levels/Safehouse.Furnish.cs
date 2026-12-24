@@ -83,7 +83,7 @@ public static partial class Safehouse
             Show("pots", 3.95f, 7.3f, 4.2f, 8.7f, 1.5f, 1.72f, "joinery", 0.6f);
             if (lit)
             {
-                b.Lamp($"{Back}.range.glow", Back, At(4.9f, 8f, 0.5f), new Vector3(1f, 0.45f, 0.15f), 2.6f, breakable: false);
+                b.BareLamp($"{Back}.range.glow", Back, At(4.9f, 8f, 0.5f), new Vector3(1f, 0.45f, 0.15f), 2.6f);
             }
         }
 
@@ -168,7 +168,7 @@ public static partial class Safehouse
         f.Thing("chest", 9.6f, 11.3f, 11.6f, 11.85f, 0.8f, "joinery", 0.9f);
         f.Thing("coal.scuttle", 6f, 11.3f, 6.5f, 11.8f, 0.45f, "hull_rust", 0.4f);
         f.Show("brooms", 4f, 9.2f, 4.12f, 9.5f, 0f, 1.6f, "joinery", 0.5f);
-        f.Show("washing.line", 4.2f, 8.6f, 7.2f, 8.63f, 2.1f, 2.13f, "gun_black", 0.5f);
+        f.Show("washing.line", AX0, 8.6f, AX1, 8.63f, 2.1f, 2.13f, "gun_black", 0.5f);
         f.Show("washing.1", 4.6f, 8.58f, 5.4f, 8.62f, 1.3f, 2.1f, "cloth_white", 0.8f);
         f.Show("washing.2", 5.7f, 8.58f, 6.8f, 8.62f, 1.1f, 2.1f, "cloth_grey", 0.8f);
         b.Button("hall.medical", f.Front, f.At(5.2f, FrontZ1 - 0.03f, 1.35f), ButtonAction.Heal, "button_heal");
@@ -239,7 +239,7 @@ public static partial class Safehouse
         f.Thing("tin.bath", 5.2f, 6.4f, 6.5f, 7.1f, 0.4f, "hull_plate", 0.8f);
         f.Thing("kitchen.table", 5.3f, 8.6f, 6.6f, 9.5f, 0.75f, "joinery", 1.2f);
         f.Chair("kitchen.chair", 6.75f, 8.8f, 1);
-        f.Show("line", 4.3f, 10.05f, 11.6f, 10.08f, 2.15f, 2.18f, "gun_black", 0.5f);
+        f.Show("line", AX0, 10.05f, AX1, 10.08f, 2.15f, 2.18f, "gun_black", 0.5f);
         foreach ((float x, string what) in new[] { (5f, "cloth_white"), (6.3f, "cloth_green"), (7.5f, "cloth_white"), (9.1f, "cloth_grey"), (10.4f, "cloth_white") })
         {
             f.Show($"washing.{x * 10f:0}", x, 10.04f, x + 0.8f, 10.09f, 1.45f, 2.15f, what, 0.7f);
@@ -290,7 +290,7 @@ public static partial class Safehouse
         f.Thing("desk", 9f, 0.1f, 10.8f, 0.9f, 0.76f, "joinery", 1.2f);
         f.Show("desk.papers", 9.2f, 0.2f, 9.8f, 0.7f, 0.76f, 0.8f, "cloth_white", 0.5f);
         f.Show("desk.lamp", 10.4f, 0.2f, 10.65f, 0.45f, 0.76f, 1.2f, "lamp_glow", 0.3f);
-        b.Lamp($"{f.Front}.desk.light", f.Front, f.At(10.4f, 0.9f, 1.25f), new Vector3(1f, 0.85f, 0.55f), 3f);
+        b.BareLamp($"{f.Front}.desk.light", f.Front, f.At(10.52f, 0.6f, 1.15f), new Vector3(1f, 0.85f, 0.55f), 3f);
         f.Chair("desk.chair", 9.7f, 1f, 2);
         f.Thing("books.east", 11.4f, 1.2f, 11.8f, 5.6f, 2.1f, "bookshelf", 1.2f);
         f.Thing("books.south", 9f, 5.45f, 11.2f, 5.8f, 2.1f, "bookshelf", 1.2f);
@@ -305,6 +305,7 @@ public static partial class Safehouse
         f.Show("poster.1", 4.25f, 0.02f, 4.95f, 0.06f, 1.2f, 2.2f, "painting_still", 0.9f);
         f.Show("poster.2", 11.79f, 0.2f, 11.83f, 1f, 1.3f, 2.2f, "painting_still", 0.9f);
         f.Show("music.stand", 8.9f, 3.6f, 9.3f, 3.65f, 0.9f, 1.4f, "gun_black", 0.4f);
+        f.Show("music.stand.leg", 9.07f, 3.6f, 9.13f, 3.65f, 0f, 0.9f, "gun_black", 0.4f);
 
         f.Kitchen();
         f.Thing("mattress", 4.2f, 10.6f, 6.2f, 11.85f, 0.25f, "cloth_grey");
@@ -352,7 +353,7 @@ public static partial class Safehouse
         f.Kitchen();
         f.Bed(4.2f, 10.8f, 6.2f, "cloth_white", "wood_polished");
         f.Thing("dressing.table", 6.5f, 11.3f, 7.7f, 11.85f, 0.8f, "wood_polished", 0.9f);
-        f.Show("dressing.mirror", 6.7f, 11.8f, 7.5f, 11.84f, 0.9f, 1.7f, "glass", 0.8f);
+        f.Show("dressing.mirror", 6.7f, 11.9f, 7.5f, 11.94f, 0.8f, 1.7f, "glass", 0.8f);
         f.Thing("wardrobe", 7.85f, 11.25f, 9f, 11.85f, 2f, "wood_polished", 0.9f);
         f.Thing("kitchen.table", 5.3f, 8.6f, 6.3f, 9.4f, 0.75f, "wood_polished", 1.2f);
         f.Show("kitchen.cloth", 5.3f, 8.6f, 6.3f, 9.4f, 0.75f, 0.77f, "cloth_white", 0.8f);
@@ -376,14 +377,14 @@ public static partial class Safehouse
         b.Scenery("papers.flue", f.Front, new Vector3(7.68f, top + 1.15f, 0.1f), new Vector3(7.92f, top + Ceiling, 0.34f), "hull_rust", 0.6f);
         b.Prop("papers.trunk", f.Front, new Vector3(8.7f, top, 0.25f), new Vector3(9.8f, top + 0.5f, 0.9f), "hull_plate", 0.8f);
         b.Scenery("papers.sheaf", f.Front, new Vector3(8.8f, top + 0.5f, 0.3f), new Vector3(9.6f, top + 0.62f, 0.8f), "cloth_white", 0.5f);
-        b.Lamp("papers.glow", f.Front, new Vector3(7.8f, top + 0.6f, 1.3f), new Vector3(1f, 0.45f, 0.15f), 3.5f, breakable: false);
+        b.BareLamp("papers.glow", f.Front, new Vector3(7.8f, top + 0.6f, 1.3f), new Vector3(1f, 0.45f, 0.15f), 3.5f);
         b.Device(new DeviceDef { Id = Stove, Room = f.Front, Position = new Vector3(7.8f, top + 0.8f, 0.8f), Kind = DeviceKind.Stove, UseSeconds = BurnSeconds });
 
         f.Thing("desk", 9.4f, 2.6f, 11.2f, 3.6f, 0.78f, "wood_dark", 1.2f);
         f.Show("desk.blotter", 9.7f, 2.8f, 10.5f, 3.4f, 0.78f, 0.8f, "cloth_green", 0.6f);
         f.Show("desk.papers", 10.6f, 2.7f, 11.1f, 3.2f, 0.78f, 0.9f, "cloth_white", 0.4f);
         f.Show("desk.lamp", 9.5f, 2.7f, 9.72f, 2.92f, 0.78f, 1.25f, "lamp_glow", 0.3f);
-        b.Lamp($"{f.Front}.desk.light", f.Front, f.At(9.9f, 2.4f, 1.3f), new Vector3(0.75f, 1f, 0.7f), 3f);
+        b.BareLamp($"{f.Front}.desk.light", f.Front, f.At(9.61f, 2.55f, 1.2f), new Vector3(0.75f, 1f, 0.7f), 3f);
         f.Chair("desk.chair", 10.1f, 3.7f, 2, "wood_dark");
         f.Thing("cabinets", 11.2f, 4.1f, 11.8f, 5.7f, 1.4f, "hull_plate", 0.5f);
         f.Thing("bookcase", 4.2f, 5.45f, 6.6f, 5.8f, 2f, "bookshelf", 1.2f);

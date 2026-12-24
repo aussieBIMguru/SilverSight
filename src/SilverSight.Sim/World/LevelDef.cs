@@ -530,6 +530,19 @@ public sealed record SiegeDef
 
     /// <summary>The floors to be held: each a name and the rooms an attacker must not be left standing in.</summary>
     public SiegeFloor[] Floors { get; init; } = [];
+
+    /// <summary>
+    /// The <see cref="GuardDef.Wave"/> number of the men left behind: nowhere until the siege is over, then
+    /// each appears where the level put him and stands there, on the way out. One appears only while the
+    /// player cannot see the place and is at least <see cref="LateClearMetres"/> from it.
+    /// </summary>
+    public const int LateWave = 20;
+
+    /// <summary>How far the player must be from a man left behind for him to appear, in metres. A first guess.</summary>
+    public float LateClearMetres { get; init; } = 7f;
+
+    /// <summary>What the player is told when the first of the men left behind appears; empty says nothing.</summary>
+    public string LateCall { get; init; } = "";
 }
 
 /// <summary>One floor of a place under siege.</summary>

@@ -60,6 +60,46 @@ public sealed partial class Guards
         }
     }
 
+    /// <summary>
+    /// The men left behind take their places: every guard waiting in reserve for a wave appears where the
+    /// level put him and stands there, ready, but only one whose place the player cannot see and is not
+    /// near. Call it each step until they are all out. Returns how many appeared this time.
+    /// </summary>
+    /// <param name="wave">The <see cref="GuardDef.Wave"/> number.</param>
+    /// <param name="player">Where the player is and looks from.</param>
+    /// <param name="clearMetres">How far the player must be from a man's place.</param>
+    public int PostLate(int wave, in PlayerSeen player, float clearMetres)
+    {
+        int posted = 0;
+        for (int i = 0; i < _guards.Length; i++)
+        {
+            GuardState guard = _guards[i];
+            FigureState body = _figures.States[guard.Figure];
+            if (guard.Wave != wave || guard.Mind != GuardMind.Reserve || body.IsDown)
+            {
+                continue;
+            }
+
+            Vector3 feet = body.Position, head = feet + Vector3.UnitY * Tuning.EyeHeight;
+            if (Vector3.DistanceSquared(feet, player.Feet) < clearMetres * clearMetres
+                || _level.HasLineOfSight(_state, head, player.Eye, body.Room)
+                || _level.HasLineOfSight(_state, feet + Vector3.UnitY * LateShinMetres, player.Eye, body.Room))
+            {
+                continue;
+            }
+
+            body.Absent = false;
+            guard.Mind = GuardMind.Post;
+            guard.Alert = true;
+            posted++;
+        }
+
+        return posted;
+    }
+
+    /// <summary>How far up a man left behind the lower of the two sight checks is made, in metres.</summary>
+    public const float LateShinMetres = 0.3f;
+
     private float[]? _healthAtFirst;
 
     /// <summary>

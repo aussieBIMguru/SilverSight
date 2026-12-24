@@ -38,6 +38,40 @@ public static partial class Safehouse
     /// <summary>What the hired men wear, in turn: an overcoat, a grey suit, a long coat, a suit again. Their leaders wear a cap.</summary>
     private static readonly string[] HiredLooks = ["hired", "security", "plainclothes", "traveller"];
 
+    /// <summary>
+    /// The men already in the house: an id, the floor and room each stands in, where, and the door he
+    /// watches (in plan). The climb goes east stair, west stair, east stair, so on the first floor you
+    /// cross from east to west, on the second from west to east and on the third from east to west:
+    /// each is in a room on that crossing with his face to the door you open. How many and where are
+    /// first guesses until played.
+    /// </summary>
+    public static readonly (string Id, int Floor, string Part, float X, float Z, Vector2 Watches)[] Insiders =
+    [
+        ("inside.1", 1, "a.front", 5.6f, 3.3f, new Vector2(8f, 6f)),
+        ("inside.2", 2, "b.back", 15.5f, 8.2f, new Vector2(12f, 9f)),
+        ("inside.3", 3, "b.front", 16f, 3.8f, new Vector2(20.25f, 3f)),
+        ("inside.4", 3, "a.back", 8.6f, 8.4f, new Vector2(12f, 9f)),
+    ];
+
+    /// <summary>
+    /// The men left behind for the way out: an id, the room, where, and the door each watches. On the
+    /// ground floor the way down crosses from the east stair to the west one, then the cellar from the
+    /// west stair to the culvert. First guesses until played.
+    /// </summary>
+    public static readonly (string Id, string Room, float X, float Y, float Z, Vector2 Watches)[] LateMen =
+    [
+        ("late.1", Room(Ground, "b.front"), 15.5f, 0f, 3.4f, new Vector2(20.25f, 3f)),
+        ("late.2", Room(Ground, "a.back"), 7f, 0f, 10.2f, new Vector2(12f, 9f)),
+        ("late.3", "cellar.coal", 8.6f, -Storey, 9.6f, new Vector2(3.75f, 3f)),
+        ("late.4", "cellar.boiler", 18.4f, -Storey, 7.6f, new Vector2(12f, 6f)),
+    ];
+
+    /// <summary>What the player is told when the first of the men left behind takes his place.</summary>
+    public const string LateCall = "SOME OF THEM STAYED BELOW: MIND THE WAY DOWN";
+
+    /// <summary>The facing, in degrees, that looks from a place to a point in plan.</summary>
+    private static float Towards(Vector3 from, Vector2 point) => MathF.Atan2(-(point.X - from.X), -(point.Y - from.Z)) * 180f / MathF.PI;
+
     private static void BuildPeople(LevelBuilder b)
     {
         int dressed = 0;
@@ -70,6 +104,25 @@ public static partial class Safehouse
             Man($"roof.{i + 1}", NextRoof, Width + 5.2f + i % 2 * 1.6f, FloorY(Roof), 3.6f + i * 1.25f, 90f, wave: 2, leader: i == 0);
         }
 
+        // Already inside (Gavin, 24 Dec 2026: "guards in some rooms ready for you as you head upward").
+        // They came over the roofs in the night and sit on the upper floors. Each stands in a room the
+        // climb has to cross, facing the door you come through. They are on duty, not a wave: they
+        // do not go looking for you, and a floor is not lost for their standing on it.
+        foreach ((string id, int floor, string part, float x, float z, Vector2 watches) in Insiders)
+        {
+            Vector3 at = new(x, FloorY(floor), z);
+            b.Guard(id, Room(floor, part), at, Towards(at, watches), new GuardDef(GuardKind.Soldier), HiredLooks[dressed++ % HiredLooks.Length]);
+        }
+
+        // Left behind (the same note: "a few guards lower down in fixed positions that spawn once you're
+        // heading down"). Nowhere until the siege is over; then each takes his place on the way out,
+        // and only while you cannot see it.
+        foreach ((string id, string room, float x, float y, float z, Vector2 watches) in LateMen)
+        {
+            Vector3 at = new(x, y, z);
+            b.Guard(id, room, at, Towards(at, watches), new GuardDef(GuardKind.Soldier, Wave: SiegeDef.LateWave, Hidden: true), HiredLooks[dressed++ % HiredLooks.Length]);
+        }
+
         // The caretaker, in his own chair by his own range. He will not leave his house; keep them off him.
         b.Seated(Caretaker, Room(1, "b.back"), new Vector3(Width - 5.65f, FloorY(1), 8.85f), 0f, "clerk");
 
@@ -85,7 +138,7 @@ public static partial class Safehouse
         When = "0540 hours. First light",
         Briefing =
         [
-            "The handover never happened, and now they know the house. Two of Corvane's people are in the street already; more will come by the yard, the cellar and the roofs.",
+            "The handover never happened, and now they know the house. Two of Corvane's people are in the street already, and some got in over the roofs in the night: expect them in the flats as you climb. More will come by the yard, the cellar and the roofs.",
             "The office's papers are in a trunk in the study: top floor, the flat on the left of the stairs as you come up. Burn them in the stove. Hold the house until they have nothing left to send, then go out through the cellar: the old culvert runs to the canal.",
             "Neither stair goes all the way up. Each climbs one floor and stops, and the next flight is at the other end of the house: to change floor you go through the flats.",
         ],

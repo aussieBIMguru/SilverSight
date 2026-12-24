@@ -239,8 +239,9 @@ public sealed class SafehouseTests(ITestOutputHelper output)
     {
         Level level = Build();
         GameSim sim = At(level, new Vector3(7.8f, Safehouse.FloorY(Safehouse.Top), 3f), 0f);
-        int Present() => sim.Guards.All.Count(guard => !sim.Figures.States[guard.Figure].Absent);
-        Assert.Equal(Safehouse.StreetMen + Safehouse.YardMen + Safehouse.CellarMen + Safehouse.RoofMen, sim.Guards.All.Count);
+        int Present() => sim.Guards.All.Count(guard => guard.Wave is >= SiegeDef.FirstWave and < SiegeDef.LateWave && !sim.Figures.States[guard.Figure].Absent);
+        int waveMen = Safehouse.StreetMen + Safehouse.YardMen + Safehouse.CellarMen + Safehouse.RoofMen;
+        Assert.Equal(waveMen + Safehouse.Insiders.Length + Safehouse.LateMen.Length, sim.Guards.All.Count);
 
         // Two of them are in the street from the start, as the briefing says; the rest are nowhere to be seen.
         Assert.Equal(Safehouse.StreetWatchers, Present());
@@ -259,7 +260,7 @@ public sealed class SafehouseTests(ITestOutputHelper output)
 
         Run(sim, Safehouse.WaveGapSeconds);
         Assert.Equal(3, sim.SiegeWavesOut);
-        Assert.Equal(sim.Guards.All.Count, Present());
+        Assert.Equal(waveMen, Present());
         Assert.False(sim.SiegeOver);
         Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("hold"));
 
@@ -277,7 +278,7 @@ public sealed class SafehouseTests(ITestOutputHelper output)
         Level level = Build();
         GameSim sim = Bays.NewSimAt(level, Safehouse.Bay, Difficulty.Agent, new Vector3(7.8f, Safehouse.FloorY(Safehouse.Top), 3f), 0f);
         float top = Safehouse.FloorY(Safehouse.Top) - 0.1f;
-        GuardState[] men = [.. sim.Guards.All];
+        GuardState[] men = [.. sim.Guards.All.Where(guard => guard.Wave is >= SiegeDef.FirstWave and < SiegeDef.LateWave)];
         float[] arrived = [.. men.Select(_ => -1f)];
         int together = 0, longestTogether = 0;
         const float Allowed = 150f;
@@ -540,7 +541,7 @@ public sealed class SafehouseTests(ITestOutputHelper output)
     {
         Level level = Build();
         string[] waiting = [Safehouse.StreetArch, Safehouse.YardPassage, Safehouse.CulvertTunnel, Safehouse.NextRoof];
-        FigureDef[] hidden = [.. level.Def.Figures.Where(figure => figure.Guard is { Hidden: true })];
+        FigureDef[] hidden = [.. level.Def.Figures.Where(figure => figure.Guard is { Hidden: true, Wave: < SiegeDef.LateWave })];
         Assert.Equal(Safehouse.StreetMen + Safehouse.YardMen + Safehouse.CellarMen + Safehouse.RoofMen - Safehouse.StreetWatchers, hidden.Length);
         Assert.All(hidden, figure => Assert.Contains(figure.Room, waiting));
 
@@ -571,8 +572,8 @@ public sealed class SafehouseTests(ITestOutputHelper output)
         sim.Guards.Frozen = true;
         foreach (GuardState guard in sim.Guards.All)
         {
-            // This is about the house, not the fight: nobody comes.
-            guard.Wave = 99;
+            // This is about the house, not the fight: nobody comes. (The men inside are held still.)
+            guard.Wave = guard.Wave >= SiegeDef.FirstWave ? 99 : guard.Wave;
         }
 
         Assert.Equal(["halden_s"], sim.Weapons.Slots.Select(slot => slot.Definition.Id));
