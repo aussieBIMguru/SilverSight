@@ -43,6 +43,27 @@ public sealed class PlayerBody
         Position = PreviousPosition = position;
     }
 
+    /// <summary>
+    /// Stands the body somewhere else, still and on its feet: being walked back to a desk. Not a way of
+    /// moving about; nothing in between is crossed.
+    /// </summary>
+    public void Place(Level level, Vector3 position, float yaw)
+    {
+        Yaw = yaw;
+        Pitch = 0f;
+        Velocity = Vector3.Zero;
+        OnLadder = false;
+        Height = PreviousHeight = _tuning.StandHeight;
+        Room = level.FindRoom(position + Vector3.UnitY * 0.1f);
+        if (Room >= 0)
+        {
+            position.Y = level.Rooms[Room].FloorAt(new Vector2(position.X, position.Z));
+            Grounded = true;
+        }
+
+        Position = PreviousPosition = position;
+    }
+
     /// <summary>Feel numbers in use.</summary>
     public PlayerTuning Tuning => _tuning;
 

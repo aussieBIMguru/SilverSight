@@ -75,6 +75,39 @@ public enum AvoidRule
     /// it is about who saw, and where he stood when he did.
     /// </summary>
     Made,
+
+    /// <summary>
+    /// You may be caught no more often than the difficulty allows (<see cref="ObjectiveDef.Allowed"/>),
+    /// where being caught is being walked out, not shot (<see cref="EscortDef"/>).
+    /// </summary>
+    Caught,
+}
+
+/// <summary>
+/// A place whose guards are on your own side (ARCHIVE): they never fire. One who is sure of you comes
+/// after you, and when he reaches you, you are caught: stood down, walked back to a pad, and the clock
+/// is charged for it. How often that may happen is a rule's business (<see cref="AvoidRule.Caught"/>).
+/// </summary>
+/// <param name="Pad">The id of the pad the player is walked back to.</param>
+public sealed record EscortDef(string Pad)
+{
+    /// <summary>How near a guard who has seen you for what you are must come to catch you, in metres. A first guess.</summary>
+    public float CatchMetres { get; init; } = 1.7f;
+
+    /// <summary>Seconds added to the mission's clock each time, for the walk back. A first guess.</summary>
+    public float PenaltySeconds { get; init; } = 40f;
+
+    /// <summary>What the screen says when you are walked back.</summary>
+    public string Message { get; init; } = "CAUGHT: WALKED BACK";
+
+    /// <summary>The id of someone who will speak for you, once, if you are caught near them; or null.</summary>
+    public string? Voucher { get; init; }
+
+    /// <summary>How near the voucher you must be for that, in metres. A first guess.</summary>
+    public float VouchMetres { get; init; } = 7f;
+
+    /// <summary>What the voucher says, shown on screen.</summary>
+    public string VouchLine { get; init; } = string.Empty;
 }
 
 /// <summary>Men called out some seconds after a mission's staged shot, by the wave they were held in.</summary>
@@ -238,6 +271,9 @@ public sealed record MissionDef(string Title)
 
     /// <summary>True where the player starts with nothing in their hands. A mission with <see cref="PassengerCover"/> does anyway.</summary>
     public bool StartHolstered { get; init; }
+
+    /// <summary>Set where the guards are colleagues who catch and never shoot; null everywhere else.</summary>
+    public EscortDef? Escort { get; init; }
 
     /// <summary>The mission's staged shot, if it has one.</summary>
     public AmbushDef? Ambush { get; init; }

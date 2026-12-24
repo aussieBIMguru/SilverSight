@@ -182,6 +182,18 @@ public static class TextureCatalog
         new("cloth_red", Tiling.Both, PeoplePainters.ClothRed),
         new("jacket_white", Tiling.None, PeoplePainters.JacketWhite),
 
+        // The Registry at night (ARCHIVE)
+        new("card_index", Tiling.Both, ArchivePainters.CardIndex),
+        new("box_files", Tiling.Both, ArchivePainters.BoxFiles),
+        new("sign_registry", Tiling.None, ArchivePainters.SignRegistry),
+        new("uniform_blue", Tiling.None, PeoplePainters.UniformBlue),
+        new("cap_blue", Tiling.None, PeoplePainters.CapBlue),
+        new("cloth_blue", Tiling.Both, PeoplePainters.ClothBlue),
+        new("cloth_teal", Tiling.Both, PeoplePainters.ClothTeal),
+        new("blouse_teal", Tiling.None, PeoplePainters.BlouseTeal),
+        new("hair_red", Tiling.Across, PeoplePainters.HairRed),
+        new("hair_all_red", Tiling.Both, PeoplePainters.HairAllRed),
+        new("face_marsh", Tiling.None, PeoplePainters.FaceMarsh),
         // Guns, marks, targets and buttons
         new("gun_steel", Tiling.Both, EffectPainters.GunSteel),
         new("gun_black", Tiling.Both, EffectPainters.GunBlack),

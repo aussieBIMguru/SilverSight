@@ -259,6 +259,12 @@ public sealed record DeviceDef
     public bool Trip { get; init; }
 
     /// <summary>
+    /// For a breaker box: seconds after its power is cut before it comes back by itself, or 0 to stay
+    /// off until someone restores it. A switch that buys a few seconds, not a way of turning things off.
+    /// </summary>
+    public float RestoreSeconds { get; init; }
+
+    /// <summary>
     /// True when a mission needs this thing whole. Destroying it is said at once, on screen and as an event,
     /// so an objective that depended on it can fail on the spot rather than leave you locked out.
     /// </summary>

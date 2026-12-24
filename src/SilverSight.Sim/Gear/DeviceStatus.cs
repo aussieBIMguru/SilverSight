@@ -57,6 +57,9 @@ public sealed class DeviceStatus
 
     internal float BeepIn;
     internal float QuietFor;
+
+    /// <summary>For a breaker box that restores itself: seconds until its power comes back.</summary>
+    internal float RestoreLeft;
     internal int Door = -1;
     internal int Room = -1;
 }

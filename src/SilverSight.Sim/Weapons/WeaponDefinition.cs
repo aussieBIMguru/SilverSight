@@ -363,6 +363,29 @@ public static class Arsenal
         FlashRadius = 0f,
     };
 
+    /// <summary>
+    /// The Clockwork Cricket (ARCHIVE): a wind-up tin thing set down with the trigger. A few seconds
+    /// later it starts to chirp, and whoever is nearest comes to see what it is. One, and it is not
+    /// picked up again. Not one of <see cref="Everything"/>: a mission issues it.
+    /// </summary>
+    public static WeaponDefinition Cricket { get; } = new()
+    {
+        Id = "cricket",
+        Name = "CLOCKWORK CRICKET",
+        Kind = WeaponKind.Tool,
+        MagazineSize = 1,
+        StartingMagazine = 1,
+        ShotsPerSecond = 1f,
+        Damage = 0f,
+        ReloadSeconds = 0f,
+        ReloadClickSeconds = 0f,
+        RaiseSeconds = 0.3f,
+        NoiseMetres = 0f,
+        MaxNoiseMetres = 0f,
+        KickDegrees = 0f,
+        FlashRadius = 0f,
+    };
+
     /// <summary>The core four, in the order the number keys pick them.</summary>
     public static IReadOnlyList<WeaponDefinition> CoreFour { get; } = [Wren9, HaldenS, KoltVarga74, Longacre];
 
@@ -381,6 +404,6 @@ public static class Arsenal
             }
         }
 
-        return id == Kettle.Id ? Kettle : id == Camera.Id ? Camera : null;
+        return id == Kettle.Id ? Kettle : id == Camera.Id ? Camera : id == Cricket.Id ? Cricket : null;
     }
 }

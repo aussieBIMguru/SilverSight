@@ -127,6 +127,12 @@ public sealed partial class Guards
             return;
         }
 
+        if (CatchesNotShoots)
+        {
+            ThinkCatch(index, player);
+            return;
+        }
+
         if (!guard.SeesPlayer)
         {
             StopFiring(guard);

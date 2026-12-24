@@ -278,6 +278,7 @@ public sealed partial class GameSim
         StepSteamAndCouplings(input, stepSeconds);
         bool ambushTookUse = StepAmbush(usePressed && !deviceTookUse, stepSeconds);
         StepSiege(stepSeconds);
+        StepLure(stepSeconds);
 
         // A weapon left in the level comes to hand; a uniform is on from the moment it is taken.
         while (Devices.WeaponsFound.Count > 0)
@@ -323,6 +324,7 @@ public sealed partial class GameSim
         }
 
         ResolveGuardShots();
+        StepEscort();
         KeepPlayerOffBodies();
         PickUpGuns();
         Figures.Step(stepSeconds);

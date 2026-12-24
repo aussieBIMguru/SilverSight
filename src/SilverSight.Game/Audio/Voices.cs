@@ -129,7 +129,7 @@ public static class Voices
         // Every level's radio lines; the same words said twice are one clip.
         ObjectiveDef[] old = HalcyonRig.Build(out _, RigGuards.All).Mission?.Objectives ?? [], platform = PlatformRig.Build().Mission?.Objectives ?? [];
         ObjectiveDef[] barracks = [.. Barracks.Build().Mission?.Objectives ?? [], .. Train.Build().Mission?.Objectives ?? [], .. Vienna.Build().Mission?.Objectives ?? [], .. Safehouse.Build().Mission?.Objectives ?? []];
-        foreach (ObjectiveDef objective in (ObjectiveDef[])[.. old, .. platform, .. barracks, .. Embassy.Build().Mission?.Objectives ?? []])
+        foreach (ObjectiveDef objective in (ObjectiveDef[])[.. old, .. platform, .. barracks, .. Embassy.Build().Mission?.Objectives ?? [], .. Archive.Build().Mission?.Objectives ?? []])
         {
             if (objective.Radio is string radio && !lines.Exists(line => line.Voice == Radio && KeyOf(line.Text) == KeyOf(radio)))
             {
