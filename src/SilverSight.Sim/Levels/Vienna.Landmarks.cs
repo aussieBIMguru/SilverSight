@@ -25,10 +25,11 @@ public static partial class Vienna
         }
 
         float halfW = width / 2f, halfD = depth / 2f;
-        OnChurch("door", 0f, halfD + 0.05f, 1.2f, 0.05f, 0.3f, 3.5f, "door_panel", 3.2f);
-        OnChurch("door.arch", 0f, halfD + 0.04f, 1.6f, 0.04f, 0f, 4.2f, "wall_stone", 2f);
-        OnChurch("step.1", 0f, halfD + 0.45f, 2f, 0.4f, 0f, 0.3f, "wall_stone", 2f);
-        OnChurch("step.2", 0f, halfD + 1.15f, 2.4f, 0.35f, 0f, 0.15f, "wall_stone", 2f);
+        // The door itself is a real one now (Vienna.Church.cs): what is drawn here is the stone round it and a worn sill.
+        OnChurch("door.jamb.w", -1.25f, halfD + 0.04f, 0.35f, 0.04f, 0f, 4.2f, "wall_stone", 2f);
+        OnChurch("door.jamb.e", 1.25f, halfD + 0.04f, 0.35f, 0.04f, 0f, 4.2f, "wall_stone", 2f);
+        OnChurch("door.lintel", 0f, halfD + 0.04f, 0.9f, 0.04f, 2.8f, 4.2f, "wall_stone", 2f);
+        OnChurch("step.1", 0f, halfD + 0.45f, 2f, 0.4f, 0f, 0.06f, "wall_stone", 2f);
         OnChurch("west.window", 0f, halfD + 0.05f, 1f, 0.05f, 5f, 9f, "church_window", 4f);
         foreach (float z in (float[])[-6.5f, -2.2f, 2.2f, 6.5f])
         {

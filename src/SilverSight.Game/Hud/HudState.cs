@@ -389,7 +389,8 @@ public sealed class HudDirector
     public HudState Build(GameSim sim, N.Vector2 crosshair, bool scoped)
     {
         Devices gear = sim.Devices;
-        UsePrompt prompt = gear.Prompt.Text.Length > 0 ? gear.Prompt : sim.People.Prompt.Text.Length > 0 ? sim.People.Prompt : sim.SitPrompt;
+        UsePrompt prompt = gear.Prompt.Text.Length > 0 ? gear.Prompt : sim.People.Prompt.Text.Length > 0 ? sim.People.Prompt
+            : sim.AmbushPrompt.Text.Length > 0 ? sim.AmbushPrompt : sim.SitPrompt;
         HudScreen screen = sim.PlayerDead ? HudScreen.None
             : gear.Mode == ScreenMode.Terminal ? HudScreen.Terminal
             : gear.Mode == ScreenMode.Safe ? HudScreen.Safe

@@ -8,6 +8,7 @@ using SilverSight.Sim.Input;
 using SilverSight.Sim.Levels;
 using SilverSight.Sim.Missions;
 using SilverSight.Sim.World;
+using SilverSight.Tests.Support;
 using Xunit.Abstractions;
 
 namespace SilverSight.Tests.Levels;
@@ -57,7 +58,9 @@ public sealed class ViennaTests(ITestOutputHelper output)
         }
 
         Assert.False(sim.AmbushFired);
-        Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("meet"));
+        Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("drop"));
+        Assert.Equal(ObjectiveState.Waiting, sim.Mission.StateOf("agent"));
+        Assert.Equal(ObjectiveState.Waiting, sim.Mission.StateOf("meet"));
         Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
         Assert.False(sim.Guards.AlarmOn);
     }
@@ -70,7 +73,26 @@ public sealed class ViennaTests(ITestOutputHelper output)
         SilverSight.Tests.Support.WalkerBot bot = new(sim);
         int contact = Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == Vienna.Contact);
         int stranger = Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == Vienna.Stranger);
-        Assert.True(bot.WalkTo(Vienna.Meeting.X - 2f, Vienna.Meeting.Z + 2f, seconds: 20f), $"Stopped at {sim.Player.Position}.");
+        RoutePlanner planner = new(level, new BodyShape(0.3f, 1.8f, 0.4f));
+
+        // The errands first, as they are given: the drop in the yards, then the man in the church, then the rail.
+        Assert.True(ViennaErrands.ToTheDrop(sim, bot, planner), $"Stopped at {sim.Player.Position} on the way to the drop.");
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("drop"));
+        Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("agent"));
+        Assert.True(ViennaErrands.ToTheAgent(sim, bot, planner), $"Stopped at {sim.Player.Position} in {bot.Room} on the way to the pew.");
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("agent"));
+        Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("meet"));
+        Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("word"));
+        Assert.Contains(sim.Messages, message => message.Contains("THE FERRY NO LONGER RUNS ON SUNDAYS", StringComparison.Ordinal));
+        Assert.True(ViennaErrands.ToTheContact(sim, bot, planner), $"Stopped at {sim.Player.Position} on the way to the rail.");
+
+        // The word is given and answered; he is alive for a moment more; then the shot.
+        Assert.False(sim.AmbushFired);
+        Assert.True(sim.Figures.States[contact].IsAlive);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("word"));
+        Assert.Contains(Vienna.HisAnswer, sim.Devices.Quest);
+        ViennaErrands.Wait(sim, 3f);
+        output.WriteLine($"The errands and the word took {sim.Mission.Stats.Seconds:0} s at a run.");
 
         Assert.True(sim.AmbushFired);
         Assert.False(sim.Figures.States[contact].IsAlive);
@@ -178,13 +200,19 @@ public sealed class ViennaTests(ITestOutputHelper output)
             Assert.Equal(2, level.Rooms[room].Portals.Count);
         }
 
-        // The courtyards are shut to anyone without the key, and a way through for anyone with it.
+        // The gate from the arcade street stands open to anyone: the drop is behind it. The door on from
+        // the middle yard is shut to anyone without the key, and from the far side it opens by hand.
         Assert.Equal(3, Vienna.Courtyards.Count);
-        GameSim sim = Bays.NewSimAt(level, Vienna.Bay, Difficulty.Agent, new Vector3(44f, 0f, 34f), 0f);
+        GameSim sim = Bays.NewSimAt(level, Vienna.Bay, Difficulty.Agent, new Vector3(44f, 0f, 34f), MathF.PI / -2f);
         sim.Guards.Frozen = true;
         SilverSight.Tests.Support.WalkerBot bot = new(sim);
-        bot.WalkTo(50f, 34f, seconds: 4f);
-        Assert.NotEqual(Vienna.Courtyards[0], bot.Room);
+        bot.WalkTo(50f, 34f, seconds: 8f);
+        Assert.Equal(Vienna.Courtyards[0], bot.Room);
+        int inner = SilverSight.Sim.Gear.Devices.DoorNear(level, new Vector2(77.45f, 38f));
+        Assert.True(inner >= 0 && sim.State.DoorLocked[inner]);
+        Assert.False(sim.Devices.MayOpen(inner, level.RoomIndex(Vienna.Courtyards[1]), new Vector2(76.6f, 38f), out string why));
+        Assert.Equal("LOCKED", why);
+        Assert.True(sim.Devices.MayOpen(inner, level.RoomIndex(Vienna.Courtyards[2]), new Vector2(78.3f, 38f), out _));
     }
 
     [Fact]
@@ -231,6 +259,10 @@ public sealed class ViennaTests(ITestOutputHelper output)
         Assert.True(sim.Figures.States[stranger].Absent);
         Assert.Equal(1, sim.Mission.Stats.CiviliansKilled);
         Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("civilians"));
+
+        // And the man you were sent to give the word to is dead before it was given: that is the mission.
+        Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("word"));
+        Assert.False(sim.Mission.CanBeCompleted);
         Assert.Equal(5, sim.Guards.All.Count(guard => guard.Id.StartsWith("police", StringComparison.Ordinal) && !sim.Figures.States[guard.Figure].Absent));
     }
 
@@ -324,7 +356,7 @@ public sealed class ViennaTests(ITestOutputHelper output)
     {
         // The key is back at the quay with the body: this is about the door, so the level is taken without that errand.
         LevelDef def = Vienna.Build();
-        Level level = Level.Build(def with { Mission = def.Mission! with { Objectives = [.. def.Mission.Objectives.Where(objective => objective.Id != "key")] } });
+        Level level = Level.Build(ViennaErrands.Without(def, "key"));
         GameSim sim = Bays.NewSimAt(level, Vienna.Bay, Difficulty.CovertAgent, new Vector3(135f, 0f, 86.4f), MathF.PI);
         int contact = Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == Vienna.Contact);
         GuardState watcher = sim.Guards.All.First(guard => guard.Id == "watcher");
@@ -423,7 +455,7 @@ public sealed class ViennaTests(ITestOutputHelper output)
     [Fact]
     public void AtTheDoorWithOneThingLeft_YouAreToldWhatItIs()
     {
-        Level level = Build();
+        Level level = Level.Build(ViennaErrands.Without(Vienna.Build()));
         GameSim sim = Bays.NewSimAt(level, Vienna.Bay, Difficulty.SecretAgent, new Vector3(135f, 0f, 86.4f), MathF.PI);
         int contact = Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == Vienna.Contact);
         sim.Guards.Frozen = true;
@@ -470,6 +502,108 @@ public sealed class ViennaTests(ITestOutputHelper output)
 
         Assert.True(open.Guards.AnyoneSees);
         Assert.Equal(DisguiseFault.Crouching, open.Guards.Fault);
+    }
+
+    [Fact]
+    public void WithoutTheWord_TheContactIsNobodyToYou_AndNothingHappensAtTheRail()
+    {
+        // The meeting is not sprung by walking up to him now: he has to be given the word (Gavin, 24 Dec 2026).
+        Level level = Build();
+        GameSim sim = Bays.NewSim(level, Vienna.Bay, Difficulty.Agent);
+        WalkerBot bot = new(sim);
+        int contact = Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == Vienna.Contact);
+        Assert.True(bot.WalkTo(Vienna.Meeting.X - 0.2f, Vienna.Meeting.Z + 1.5f, seconds: 20f));
+        ViennaErrands.Face(sim, Vienna.Meeting.X, Vienna.Meeting.Z);
+        Assert.Equal(string.Empty, sim.AmbushPrompt.Text);
+        ViennaErrands.Use(sim);
+        ViennaErrands.Wait(sim, 6f);
+
+        Assert.False(sim.AmbushSpoken);
+        Assert.False(sim.AmbushFired);
+        Assert.True(sim.Figures.States[contact].IsAlive);
+        Assert.Single(sim.Messages, message => message == "HE LOOKS AT THE WATER. YOU HAVE NO WORD FOR HIM YET");
+
+        // With the word on you, the prompt is there when you face him, and not when you turn your back.
+        sim.Devices.HandOver(Vienna.TheWord, sim.Player.Position, sim.Events, sim.Messages);
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.Equal("GIVE THE WORD", sim.AmbushPrompt.Text);
+        ViennaErrands.Face(sim, Vienna.Meeting.X, Vienna.Meeting.Z + 10f);
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.Equal(string.Empty, sim.AmbushPrompt.Text);
+    }
+
+    [Fact]
+    public void TheSeatBesideTheAgent_GivesTheWordOnce_AfterAMomentSat_AndNoOtherPewDoes()
+    {
+        Level level = Build();
+        SeatDef word = level.Def.Seats.Single(seat => seat.Id == Vienna.WordSeat);
+        Assert.Equal(Vienna.TheWord, word.Gives);
+        Assert.Equal(15, level.Def.Seats.Count(seat => seat.Room == Vienna.Nave && seat.Gives is null));
+        FigureDef agent = level.Def.Figures.Single(figure => figure.Id == Vienna.Agent);
+        Assert.InRange(Vector3.Distance(agent.Position, word.Position), 0.5f, 1f);
+
+        GameSim sim = Bays.NewSimAt(level, Vienna.Bay, Difficulty.Agent, Vienna.WordAisleAt, 0f);
+        Assert.Equal(Vienna.Nave, level.Rooms[sim.Player.Room].Def.Id);
+        ViennaErrands.Face(sim, Vienna.WordSeatAt.X, Vienna.WordSeatAt.Z);
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.Equal("SIT DOWN", sim.SitPrompt.Text);
+        ViennaErrands.Use(sim);
+        Assert.True(sim.PlayerSeated);
+        ViennaErrands.Wait(sim, 1f);
+        Assert.DoesNotContain(Vienna.TheWord, sim.Devices.Quest);
+        ViennaErrands.Wait(sim, 6f);
+        Assert.Contains(Vienna.TheWord, sim.Devices.Quest);
+        Assert.Single(sim.Messages, message => message.Contains("THE FERRY NO LONGER RUNS", StringComparison.Ordinal));
+
+        // The drop comes first on the list, but a player who knew where to go has lost nothing by it.
+        Assert.Equal(ObjectiveState.Waiting, sim.Mission.StateOf("agent"));
+    }
+
+    [Fact]
+    public void IfTheAgentIsDead_BeforeHeHasSpoken_TheMissionCannotBeDone()
+    {
+        Level level = Build();
+        GameSim sim = Bays.NewSim(level, Vienna.Bay, Difficulty.Agent);
+        int agent = Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == Vienna.Agent);
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.True(sim.Mission.CanBeCompleted);
+        sim.Figures.Hurt(agent, 1000f, sim.Seconds, sim.Events);
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("agent"));
+        Assert.False(sim.Mission.CanBeCompleted);
+    }
+
+    [Fact]
+    public void TheWholeMission_TheDrop_TheChurch_TheWord_TheShot_AndNumberFourteen_CanBeDone()
+    {
+        Level level = Build();
+        GameSim sim = Bays.NewSim(level, Vienna.Bay, Difficulty.Agent);
+        WalkerBot bot = new(sim);
+        RoutePlanner planner = new(level, new BodyShape(0.3f, 1.8f, 0.4f));
+        Assert.True(ViennaErrands.ToTheDrop(sim, bot, planner), $"Stopped at {sim.Player.Position} on the way to the drop.");
+        double drop = sim.Seconds;
+        Assert.True(ViennaErrands.ToTheAgent(sim, bot, planner), $"Stopped at {sim.Player.Position} in {bot.Room} on the way to the pew.");
+        double church = sim.Seconds;
+        Assert.True(ViennaErrands.ToTheContact(sim, bot, planner), $"Stopped at {sim.Player.Position} on the way to the rail.");
+        double rail = sim.Seconds;
+        ViennaErrands.Wait(sim, 3f);
+        Assert.True(sim.AmbushFired);
+
+        // The police are held still: this is that the errands and the way home join up, not that a run in a straight line lives.
+        sim.Guards.Frozen = true;
+        foreach ((float x, float z) in new[] { (41f, 18f), (40.5f, 51f), (39.5f, 84f), (100f, 85f), (133f, 85.6f), (135f, 87f), (135f, 93f) })
+        {
+            Assert.True(bot.WalkTo(x, z, seconds: 40f), $"Stopped at {sim.Player.Position} on the way to number 14.");
+        }
+
+        ViennaErrands.Wait(sim, 0.5f);
+        output.WriteLine($"At a run: the drop at {drop:0} s, the word at {church:0} s, the rail at {rail:0} s, number 14 at {sim.Mission.Stats.Seconds:0} s.");
+        Assert.Equal(Vienna.SafeHouse, bot.Room);
+        Assert.Equal(MissionOutcome.Complete, sim.Mission.Outcome);
+        foreach (string id in (string[])["drop", "agent", "meet", "word", "safehouse", "police"])
+        {
+            Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf(id));
+        }
     }
 
     [Theory]

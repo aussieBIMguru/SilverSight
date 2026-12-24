@@ -54,7 +54,7 @@ Each column adds to the ones before it.
 |---|---|---|---|---|
 | 1 | Barracks | Get a disguise; crack the safe for the dossier; escape | Copy the radio codes from a terminal; put out the spotlights | No alarm before the safe |
 | 2 | Night Train | Keep the dossier; uncouple the rear; leave the train | Find who sold your route | Harm no passengers |
-| 3 | Vienna | Meet the contact; reach the safe house | Harm no civilians; recover the contact's key | Arrive with nobody following |
+| 3 | Vienna | Collect the dead drop; sit beside the agent in the church for the word; meet the contact and give him the word; reach the safe house | Harm no civilians; recover the contact's key | Arrive with nobody following |
 | 4 | Safe House | Burn the papers; hold out; escape | Save the caretaker | Lose none of the three floors |
 | 5 | Embassy | Photograph the ledger; leave | Bug the ambassador's phone | Never be challenged |
 | 6 | The Archive | Read the WARDEN file; leave; kill nobody | Copy the duty log | Leave no trace: nobody knocked out, no alarms |

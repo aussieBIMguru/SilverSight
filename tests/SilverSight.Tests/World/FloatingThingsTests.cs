@@ -1,0 +1,43 @@
+using SilverSight.Game;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Levels;
+using SilverSight.Sim.World;
+using SilverSight.Tests.Support;
+using Xunit.Abstractions;
+
+namespace SilverSight.Tests.World;
+
+/// <summary>
+/// Nothing in a level hangs in the air (Gavin's play-test, 24 Dec 2026: "some floating objects in rooms,
+/// like on the roof or in the three-door compound in Vienna"). Every box, lamp fitting and thing to pick
+/// up reaches a floor, a wall, a ceiling, or something that does.
+/// </summary>
+public sealed class FloatingThingsTests(ITestOutputHelper output)
+{
+    /// <summary>Every level that is built, by its bay.</summary>
+    public static TheoryData<string> Bays => [PlatformRig.Bay, Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay];
+
+    [Theory]
+    [MemberData(nameof(Bays))]
+    public void NothingHangsInTheAir(string bay)
+    {
+        // Fails on VIENNA as it was played: washing with no line and no posts in all three courtyards,
+        // a lamp's panel over the middle yard's cellar door half a metre from any wall, and a lamp
+        // fitting drawn in the air in front of every shop window.
+        Level level = SilverSight.Game.Bays.BuildRig(bay, RigTime.Night, -1, []);
+        List<string> floating = Floating.Things(level);
+        foreach (string thing in floating)
+        {
+            output.WriteLine(thing);
+        }
+
+        output.WriteLine($"{bay}: {floating.Count} of {level.Props.Count} boxes, {level.Lamps.Count} lamps and {level.Def.Items.Count} items float.");
+
+        // TODO(R17): only VIENNA has been gone through. The other levels' lists are written to the
+        // test's output for whoever has each level in hand; hold each to the rule as it is cleared.
+        if (bay == Vienna.Bay)
+        {
+            Assert.Empty(floating);
+        }
+    }
+}

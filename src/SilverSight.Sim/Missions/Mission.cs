@@ -43,6 +43,7 @@ public sealed partial class Mission
     private readonly Target[][] _targets;
     private readonly int[] _after;
     private readonly int[] _until;
+    private readonly int[][] _needsAlive;
     private readonly List<string> _problems = [];
 
     // What each figure was a step ago, to see who went down this step, and at whose hand.
@@ -73,6 +74,7 @@ public sealed partial class Mission
         _after = new int[_objectives.Length];
         _until = new int[_objectives.Length];
         _latched = new ulong[_objectives.Length];
+        _needsAlive = new int[_objectives.Length][];
         for (int i = 0; i < _objectives.Length; i++)
         {
             ObjectiveDef objective = _objectives[i];
@@ -85,6 +87,7 @@ public sealed partial class Mission
 
             _states[i] = _after[i] >= 0 ? ObjectiveState.Waiting : ObjectiveState.Open;
             _targets[i] = Resolve(level, objective, _problems);
+            _needsAlive[i] = NeededAlive(level, objective, _problems);
         }
 
         int figures = level.Figures.Count;
@@ -326,7 +329,12 @@ public sealed partial class Mission
                     sim.Messages.Add("NEW OBJECTIVE: " + _objectives[i].Text.ToUpperInvariant());
                 }
 
-                if (_states[i] == ObjectiveState.Open && _objectives[i].Kind != ObjectiveKind.Escape)
+                if (_states[i] is ObjectiveState.Open or ObjectiveState.Waiting && AnyNeededIsDead(sim, i))
+                {
+                    // Someone it needed is dead before it was done: it never can be now.
+                    Settle(sim, i, ObjectiveState.Failed);
+                }
+                else if (_states[i] == ObjectiveState.Open && _objectives[i].Kind != ObjectiveKind.Escape)
                 {
                     Settle(sim, i, Judge(sim, i));
                 }
@@ -335,6 +343,45 @@ public sealed partial class Mission
 
         _ruleKill = _ruleTouch = _ruleHarm = _ruleAlarm = _ruleSeen = _ruleChallenged = false;
         Leave(sim);
+    }
+
+    /// <summary>The figures an objective needs alive, by index.</summary>
+    private static int[] NeededAlive(Level level, ObjectiveDef objective, List<string> problems)
+    {
+        List<int> found = [];
+        foreach (string id in objective.NeedsAlive)
+        {
+            int figure = -1;
+            for (int i = 0; i < level.Figures.Count; i++)
+            {
+                figure = level.Figures[i].Def.Id == id ? i : figure;
+            }
+
+            if (figure >= 0)
+            {
+                found.Add(figure);
+            }
+            else
+            {
+                problems.Add($"Objective '{objective.Id}' needs '{id}' alive, and the level has nobody of that name.");
+            }
+        }
+
+        return [.. found];
+    }
+
+    private bool AnyNeededIsDead(GameSim sim, int index)
+    {
+        int[] needed = _needsAlive[index];
+        for (int i = 0; i < needed.Length; i++)
+        {
+            if (!sim.Figures.States[needed[i]].IsAlive)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Records a verdict on an objective, and tells the player.</summary>

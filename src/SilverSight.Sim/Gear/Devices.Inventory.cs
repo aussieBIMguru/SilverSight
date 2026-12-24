@@ -295,6 +295,25 @@ public sealed partial class Devices
         }
     }
 
+    /// <summary>
+    /// Something is handed to the player that was never lying in the level: a word given by someone
+    /// sat beside them, an answer given back. Carried as a quest item. Does nothing if already carried.
+    /// </summary>
+    /// <param name="id">Its name, as an objective knows it.</param>
+    /// <param name="at">Where it happened, for the sound.</param>
+    /// <param name="words">What the screen says; empty for the plain "TAKEN" line.</param>
+    public void HandOver(string id, Vector3 at, List<SimEvent> events, List<string> messages, string words = "")
+    {
+        if (_quest.Contains(id))
+        {
+            return;
+        }
+
+        _quest.Add(id);
+        events.Add(new SimEvent(SimEventKind.ItemPickedUp, -1, at, Detail: (int)ItemKind.Quest));
+        messages.Add(words.Length > 0 ? words : "TAKEN: " + QuestName(id));
+    }
+
     /// <summary>A quest item comes into the player's hands: listed, and never lost.</summary>
     private void TakeQuest(string id, Vector3 at, List<SimEvent> events, List<string> messages)
     {

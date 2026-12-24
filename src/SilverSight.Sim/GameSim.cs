@@ -276,7 +276,7 @@ public sealed partial class GameSim
         bool deviceTookUse = Devices.Step(SeenPlayer(), input.IsHeld(CommandButtons.Use), usePressed, stepSeconds, Seconds, Events, Messages);
 
         StepSteamAndCouplings(input, stepSeconds);
-        StepAmbush(stepSeconds);
+        bool ambushTookUse = StepAmbush(usePressed && !deviceTookUse, stepSeconds);
         StepSiege(stepSeconds);
 
         // A weapon left in the level comes to hand; a uniform is on from the moment it is taken.
@@ -309,8 +309,8 @@ public sealed partial class GameSim
 
         // Then people: a hostage is freed by the same hold, unless a device already has it.
         bool personTookUse = People.Step(SeenPlayer(), input.IsHeld(CommandButtons.Use) && !deviceTookUse, stepSeconds, Seconds, Tick, Mission, Events, Messages);
-        bool sitTookUse = StepSitting(usePressed && !deviceTookUse && !personTookUse && Devices.Prompt.Text.Length == 0, stepSeconds);
-        if (usePressed && !deviceTookUse && !personTookUse && !sitTookUse && !UseWhatIsAhead() && UseAlsoReloads && Devices.Prompt.Text.Length == 0)
+        bool sitTookUse = StepSitting(usePressed && !deviceTookUse && !personTookUse && !ambushTookUse && Devices.Prompt.Text.Length == 0, stepSeconds);
+        if (usePressed && !deviceTookUse && !personTookUse && !ambushTookUse && !sitTookUse && !UseWhatIsAhead() && UseAlsoReloads && Devices.Prompt.Text.Length == 0)
         {
             _reloadNextStep = true;
         }

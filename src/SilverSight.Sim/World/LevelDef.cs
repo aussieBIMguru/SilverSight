@@ -245,7 +245,20 @@ public sealed record LadderDef(string Id, string Room, Vector2 A, Vector2 B, flo
 /// <param name="Room">The room it is in.</param>
 /// <param name="Position">Where someone sat in it is, at floor height.</param>
 /// <param name="YawDegrees">The way they face.</param>
-public sealed record SeatDef(string Id, string Room, Vector3 Position, float YawDegrees);
+public sealed record SeatDef(string Id, string Room, Vector3 Position, float YawDegrees)
+{
+    /// <summary>
+    /// The name of something the player is given for sitting here a moment, or null: a word passed by
+    /// whoever is in the next seat (VIENNA's church). It is carried as a quest item and given once.
+    /// </summary>
+    public string? Gives { get; init; }
+
+    /// <summary>Seconds sat here before <see cref="Gives"/> is handed over. A first guess.</summary>
+    public float GivesSeconds { get; init; } = 2.5f;
+
+    /// <summary>What the screen says as it is handed over; empty for the plain words.</summary>
+    public string GivesMessage { get; init; } = string.Empty;
+}
 
 /// <summary>A fixed lamp, baked into the room's light.</summary>
 /// <param name="Id">Stable name.</param>
