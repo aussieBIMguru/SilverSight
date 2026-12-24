@@ -83,3 +83,18 @@ Not seen: the gallery after the changes, the side caves, the wreck and skiff clo
 - `assets/levels/halcyon.json`, `assets/levels/custom/example.json` (regenerated).
 
 No textures were added or changed.
+
+## Second go (25 Dec 2026)
+
+Sent back on two of the five stills: the crystals were "two huge flat rectangular slabs ... teal walls, not crystal", and the cliff was "a flat patterned wall".
+
+| Place | What was done | Still |
+|---|---|---|
+| The crystal chamber | The three slabs from floor to roof are gone. Nine clusters of prisms stand in the chamber and its bays (`Caves.Crystal.cs`, `Caves.CrystalClusters`): each prism 0.3 to 1.2 m through and taller than wide, leaning its own way (three lengths, each stood further over), with a point; shards round each cluster's foot; prisms hanging from the roof over it; two glow lamps to a cluster. The `crystal` texture is repainted as upright faces with bright edges and a cut across each, not diagonal stripes, and is lighter | `r29-caves-4-crystal-second.png`, and from inside the chamber `r29-caves-4-crystal-second-b.png` |
+| The beach | Rock stands out of the cliff in two tiers, each piece its own depth (to 4.5 m), width, height and angle, in two tones, some rising over the cliff's edge; the same, shallower, on the rock to north and south; a talus of stones along the foot; an overhang and two shoulders at the cave's mouth; a second, taller line of rock behind the skyline; a moon low in the north, in the first view, with glints on the water. The cliff's own pattern is drawn larger | `r29-caves-1-beach-second.png` (the first screen), and the cliff and mouth closer to in `r29-caves-1-beach-second-cliff.png` |
+
+What I saw: the crystal stills read as glowing crystal in a cave. The first screen reads as a shore under a cliff at night with a moon; it is still dark, the moon is pale because the haze takes half of it, and the cliff's far end is still mostly its pattern. The glints on the water are faint.
+
+Not changed: everything else. Prisms and cliff faces are scenery: they stop a body and not a bullet. `.\dev.ps1 check`: 0 warnings, 2297 passed, 1 skipped, smoke OK.
+
+Shared files touched in this go: `tools/SilverSight.TextureGen/CavePainters.cs` (CAVES's own painters: `Crystal` repainted), `assets/textures/generated/crystal.png` and the contact sheet, the two regenerated level files. No new texture; `TextureCatalog.cs` untouched.

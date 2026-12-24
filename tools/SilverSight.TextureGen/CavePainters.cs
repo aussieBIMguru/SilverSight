@@ -79,25 +79,48 @@ internal static class CavePainters
         }).Quantise([water, deep, glint, swell]);
     }
 
-    /// <summary>Crystal: long facets leaning one way, pale at one edge of each and deep at the other, with its own light.</summary>
+    /// <summary>
+    /// Crystal: the faces of a prism, each an upright band of its own width and tone with a bright edge,
+    /// cut across here and there where a face ends in a point. (It was diagonal stripes, and a wall of it
+    /// read as wallpaper: R29.)
+    /// </summary>
     public static Canvas Crystal()
     {
-        Rgba deep = C(0x1C4A52), body = C(0x2E7A80), pale = C(0x7EC8C4), edge = C(0xD8F4EC), seam = C(0x0E2A30);
+        Rgba deep = C(0x1E5660), body = C(0x3A959C), pale = C(0x8EDAD6), edge = C(0xE6FFF8), seam = C(0x103038);
+        int[] widths = [7, 5, 9, 6, 11, 8, 5, 13];
         return new Canvas(S, S).Paint((x, y) =>
         {
-            // Facets: diagonal bands of uneven width.
-            int band = ((x * 2 + y) % S + S) % S;
-            int facet = band / 8, inFacet = band % 8;
-            float tone = Noise.Hash(facet, 0, 741);
-            if (inFacet == 0)
+            // Which face, and how far across it.
+            int face = 0, across = x;
+            while (across >= widths[face])
+            {
+                across -= widths[face];
+                face++;
+            }
+
+            if (across == 0)
             {
                 return seam;
             }
 
-            return inFacet == 1 ? edge : inFacet < 4 ? (tone > 0.5f ? pale : body) : inFacet > 6 ? deep : body;
-        }).Quantise([deep, body, pale, edge, seam]);
-    }
+            if (across == 1)
+            {
+                return edge;
+            }
 
+            // Each face is cut once, at its own height and slope: above the cut it is another tone.
+            int cut = (int)(Noise.Hash(face, 1, 742) * S), slope = face % 2 == 0 ? 1 : -1;
+            int line = ((y + slope * across * 2 - cut) % S + S) % S;
+            if (line == 0)
+            {
+                return edge;
+            }
+
+            float tone = Noise.Hash(face, line < S / 2 ? 2 : 3, 741);
+            Rgba flat = tone > 0.66f ? pale : tone < 0.3f ? deep : body;
+            return across == widths[face] - 1 ? flat.Scaled(0.8f) : Noise.Grain(x, y, S, 743) > 0.86f ? flat.Scaled(1.12f) : flat;
+        }).Quantise([deep, body, pale, edge, seam, deep.Scaled(0.8f), body.Scaled(0.8f), pale.Scaled(0.8f), body.Scaled(1.12f), pale.Scaled(1.12f), deep.Scaled(1.12f)]);
+    }
     /// <summary>A rockfall: broken blocks of the same basalt jammed together, dust in the joints.</summary>
     public static Canvas Rockfall()
     {
