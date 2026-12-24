@@ -39,7 +39,7 @@ Change the number, the name and the model to match the table. If a limit stops i
 | **[R26](rounds/R26_SUMMIT.md)** | Mission 10: SUMMIT. One road up a mountain in a blizzard, to Ellery | Fable | Built 24 Dec 2026 as a base level; unplayed |
 | **[R27](rounds/R27_TOWER.md)** | Mission 11: TOWER (new). Roof down to the street; the campaign becomes fourteen | Fable | Built 24 Dec 2026 as a base level; unplayed |
 | **[R28](rounds/R28_CAVES.md)** | Mission 12: CAVES (new). Beach, sea cave, caverns, the base's back door | Fable | Built 24 Dec 2026 as a base level; unplayed |
-| R29 | Hostile review of SHIPYARD, JUNGLE, PRISON, SUMMIT, TOWER and CAVES: one general pass, then each level | | Next |
+| **[R29](rounds/R29_REVIEW.md)** | Hostile review of SHIPYARD, JUNGLE, PRISON, SUMMIT, TOWER and CAVES: one general pass, then each level | Fable | Done 25 Dec 2026; **waiting for Gavin to play the six** |
 | R30 on | Missions 13 and 14 (Lair ◆, Countdown ◆), then the finish | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
