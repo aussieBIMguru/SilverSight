@@ -193,3 +193,9 @@ No public release is planned (D-87). If that changes:
 - SAFEHOUSE: the men inside aren't scaled by clearance; heading down before the siege ends meets no late men; the hold itself is still mostly waiting.
 - VIENNA: no police beat enters the church; the seat gives the word even if the agent has fled; turned scenery isn't drawn inside a turned roofed room.
 - Badges: nobody has shown by play that each offered badge can be earned ("Never seen" in VIENNA, TRAIN and EMBASSY are the ones to try); the in-mission results panel doesn't show them; `PaperScreens.Cases.cs` is past 500 lines.
+
+## Left from ARCHIVE's play-test and THE STORY (24 Dec 2026)
+
+- ARCHIVE: no gauge for the 30 s recharge; cameras don't show where they look; a torch isn't drawn in the hand and doesn't light its holder; the Nightcap works on Marsh and the Chief; the Chief's outfit is a placeholder; the grid is probably easy now; the whole-mission run still has no night staff in it.
+- THE STORY: SAFEHOUSE, EMBASSY and ARCHIVE need their evidence items placed (`safehouse.visitors`, `embassy.guestlist`, `archive.carbon`); evidence counts only if the case is closed holding it; pictures are flat drawn heads, not the game's figures; the folder is 11 to 14 spreads long.
+- Gavin on music: "Theyre all beginning to sound a little too similar"; older themes could be revisited as variants.

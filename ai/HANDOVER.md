@@ -29,7 +29,7 @@
 - **A rule changed in R10: what can't be drawn can't be seen.** A line of sight that leaves the rooms (over a rail, across open water) is now "not seen" for guards, cameras and reach. If a guard fails to see the player somewhere he plainly should, this is the first place to look (`Level.HasLineOfSight`).
 - **R5 to R9 are closed** on Gavin's "ive tested all of these, they are ok for now" (23 Dec 2026; [`rounds/SIGNOFF_R5_R9.md`](rounds/SIGNOFF_R5_R9.md)). None of it is final tuning. D-116 stands (any bullet in the head kills; Covert Agent is easier for it).
 - **Not yet tried by Gavin, from R4:** the scope after its fix, the strike by hand, the louder Wren 9, bullet holes on a door (`--bay door`). **No gamepad has ever been plugged in.**
-- **State:** 0 warnings, 1732 tests pass and one measurement is skipped by design (about 22 s), `.\dev.ps1 check` green. All committed on `develop`, nothing pushed.
+- **State:** 0 warnings, 1857 tests pass and one measurement is skipped by design (about 22 s), `.\dev.ps1 check` green. All committed on `develop`, nothing pushed.
 - **Tooling:** `git` isn't on PATH; use GitHub Desktop's copy (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`). Shaders build through the `dotnet-mgcb` local tool. Don't add `2>&1` to `dotnet` commands in PowerShell 5.1: it turns stderr lines into errors. Warnings are errors in every build now (`Directory.Build.props`); shader warnings fail `dev.ps1 build` and `check`.
 - [`KICKOFF.md`](KICKOFF.md) lists every round and how to start it. The story is in [`STORY.md`](STORY.md).
 
