@@ -106,7 +106,7 @@ public static partial class PlatformRig
             [
                 "Halcyon Platform went quiet two days ago. The men who took it hold two of the crew, and have a company scientist working under guard. Leave her unharmed.",
                 "Go in by boat, under the rig. Climb the leg to the gantries, find the lower door and work up. Copy the shipping files, get the crew to the helipad, and come back down to the boat.",
-                "The helicopter takes the crew, not you. Their guards will turn on them if they see you coming.",
+                "The crew go out by helicopter, not you. Their guards will turn on them if they see you coming.",
             ],
             Notes =
             [

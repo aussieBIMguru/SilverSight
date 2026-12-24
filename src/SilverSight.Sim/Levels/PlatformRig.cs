@@ -45,7 +45,6 @@ public static partial class PlatformRig
     // A steel platform has steel rooms: the accommodation's walls were concrete, which no rig's are
     // (first hostile review, 24 Dec 2026).
     private static readonly RoomLook Interior = new("metal_panel", "floor_tiles", "ceiling_panels");
-    private static readonly RoomLook Steel = new("metal_panel", "floor_tiles", "ceiling_panels");
     private static readonly RoomLook Plant = new("hull_plate", "deck_plate", "ceiling_panels");
     private static readonly RoomLook Under = new("hull_rust", "deck_plate", "hull_plate");
     private static readonly RoomLook Outdoors = new("hull_plate", "deck_plate", "hull_plate");
@@ -269,7 +268,7 @@ public static partial class PlatformRig
     {
         string hub = b.Box("hub", 0f, -1.5f, 22f, 1.5f, 0f, 2.7f, Interior, r => r with { Ambient = new Vector3(0.09f, 0.08f, 0.08f) });
         string held = b.Box("hub.held", 0f, -8.8f, 7f, -1.8f, 0f, Top, Interior, Dim);
-        string guards = b.Box("hub.guards", 7.3f, -8.8f, 22f, -1.8f, 0f, Top, Steel, Dim);
+        string guards = b.Box("hub.guards", 7.3f, -8.8f, 22f, -1.8f, 0f, Top, Interior, Dim);
 
         b.Doorway(hub, "stair.top", new Vector2(10.5f, 1.65f), 1.4f, 2.1f, Frame);
         b.Doorway(hub, held, new Vector2(3.5f, -1.65f), 1.1f, 2.1f, Frame, Swing);
@@ -291,11 +290,11 @@ public static partial class PlatformRig
         b.Prop("hub.held.table", held, new Vector3(0.4f, 0f, -8.4f), new Vector3(2f, 0.75f, -7.4f), "joinery", 1.6f);
         b.Prop("hub.held.crate", held, new Vector3(5.6f, 0f, -8.4f), new Vector3(6.6f, 1f, -7.4f), "crate_metal");
 
-        // The guards' room: bunks along the north wall, a table, lockers; the armour lies at the far end from the lockers.
+        // The guards' room: two-tier bunks along the north wall, a table, lockers by the west wall; the armour lies on the floor at the east end.
         for (int bunk = 0; bunk < 4; bunk++)
         {
             float x = 8f + bunk * 3.2f;
-            Bed(b, $"hub.guards.bunk.{bunk + 1}", guards, x, -8.6f, x + 2f, -7.7f);
+            Bed(b, $"hub.guards.bunk.{bunk + 1}", guards, x, -8.6f, x + 2f, -7.7f, upper: true);
         }
 
         b.Prop("hub.guards.table", guards, new Vector3(12.5f, 0f, -5.2f), new Vector3(14.6f, 0.75f, -4.1f), "joinery", 1.6f);
@@ -310,10 +309,10 @@ public static partial class PlatformRig
     private static void BuildWest(LevelBuilder b)
     {
         string barracks = b.Box("barracks", -10f, -8.8f, -0.3f, 6f, 0f, 3.2f, Interior, Dim);
-        string ante = b.Box("west.ante", -17.3f, -8.8f, -10.3f, -4.3f, 0f, Top, Steel, Dim);
+        string ante = b.Box("west.ante", -17.3f, -8.8f, -10.3f, -4.3f, 0f, Top, Interior, Dim);
         string lab = b.Box("west.lab", -17.3f, -4f, -10.3f, 1f, 0f, Top, Interior, Dim);
         string held = b.Box("west.held", -17.3f, 1.3f, -10.3f, 6f, 0f, Top, Interior, Dim);
-        string terminal = b.Box("west.terminal.room", -24.6f, -8.8f, -17.6f, -4.3f, 0f, Top, Steel, Dim);
+        string terminal = b.Box("west.terminal.room", -24.6f, -8.8f, -17.6f, -4.3f, 0f, Top, Interior, Dim);
         string post = b.Box("west.post", -31.9f, -8.8f, -24.9f, -4.3f, 0f, Top, Interior, Dim);
         string vault = b.Box("vault", -31.9f, -4f, -24.9f, 7f, 0f, Top, Plant, Dark);
 
@@ -349,7 +348,7 @@ public static partial class PlatformRig
         float[] bunks = [-6.6f, -4.2f, 1.6f, 3.9f];
         for (int bunk = 0; bunk < bunks.Length; bunk++)
         {
-            Bed(b, $"barracks.bunk.e{bunk + 1}", barracks, -1.3f, bunks[bunk], -0.4f, bunks[bunk] + 2f);
+            Bed(b, $"barracks.bunk.e{bunk + 1}", barracks, -1.3f, bunks[bunk], -0.4f, bunks[bunk] + 2f, upper: true);
         }
 
         b.Prop("barracks.table", barracks, new Vector3(-6.2f, 0f, -0.6f), new Vector3(-4.2f, 0.75f, 0.6f), "joinery", 1.6f);
@@ -363,9 +362,9 @@ public static partial class PlatformRig
         });
         b.Prop("west.ante.crate", ante, new Vector3(-13f, 0f, -5.4f), new Vector3(-12f, 1f, -4.5f), "crate_metal");
 
-        // The laboratory: benches. The scientist works here under guard.
+        // The laboratory: an instrument bench and a steel one. The scientist works here under guard.
         b.Prop("west.lab.bench.1", lab, new Vector3(-17f, 0f, -3.7f), new Vector3(-12.5f, 0.9f, -3f), "console");
-        b.Prop("west.lab.bench.2", lab, new Vector3(-17f, 0f, 0f), new Vector3(-14.5f, 0.9f, 0.7f), "console");
+        b.Prop("west.lab.bench.2", lab, new Vector3(-17f, 0f, 0f), new Vector3(-14.5f, 0.9f, 0.7f), "metal_panel", 0.9f);
         b.Prop("west.held.crate", held, new Vector3(-17f, 0f, 4.8f), new Vector3(-16f, 1f, 5.8f), "crate_wood");
 
         // The terminal room: the shipping files, the laser grid's switch, the vault door, and the safe's combination on the floor by the door.
@@ -438,11 +437,11 @@ public static partial class PlatformRig
         b.Prop("deck.cargo.4", deck, new Vector3(29f, 0f, 5.2f), new Vector3(30.2f, 1.4f, 7.6f), "crate_metal", 1.2f);
         b.Prop("deck.drum", deck, new Vector3(30.6f, 0f, -2f), new Vector3(31.4f, 1.1f, -1.2f), "drum", 1.1f);
 
-        // The pad's marking: a low ring of plates, so it reads as a helipad from the door.
-        b.Prop("deck.pad.mark.n", pad, new Vector3(33.5f, 0f, -4.5f), new Vector3(38.5f, 0.04f, -4.2f), "sign_danger", 1f);
-        b.Prop("deck.pad.mark.s", pad, new Vector3(33.5f, 0f, 4.2f), new Vector3(38.5f, 0.04f, 4.5f), "sign_danger", 1f);
-        b.Prop("deck.pad.mark.w", pad, new Vector3(33.5f, 0f, -4.2f), new Vector3(33.8f, 0.04f, 4.2f), "sign_danger", 1f);
-        b.Prop("deck.pad.mark.e", pad, new Vector3(38.2f, 0f, -4.2f), new Vector3(38.5f, 0.04f, 4.2f), "sign_danger", 1f);
+        // The pad's marking: a low ring of striped plates, so it reads as a helipad from the door.
+        b.Prop("deck.pad.mark.n", pad, new Vector3(33.5f, 0f, -4.5f), new Vector3(38.5f, 0.04f, -4.2f), "hazard_stripes", 0.7f);
+        b.Prop("deck.pad.mark.s", pad, new Vector3(33.5f, 0f, 4.2f), new Vector3(38.5f, 0.04f, 4.5f), "hazard_stripes", 0.7f);
+        b.Prop("deck.pad.mark.w", pad, new Vector3(33.5f, 0f, -4.2f), new Vector3(33.8f, 0.04f, 4.2f), "hazard_stripes", 0.7f);
+        b.Prop("deck.pad.mark.e", pad, new Vector3(38.2f, 0f, -4.2f), new Vector3(38.5f, 0.04f, 4.2f), "hazard_stripes", 0.7f);
     }
 
     /// <summary>A red beacon that turns only while the alarm rings.</summary>

@@ -47,6 +47,11 @@ public static class TextureCatalog
         new("ceiling_panels", Tiling.Both, BuildingPainters.CeilingPanels),
         new("glass", Tiling.Both, BuildingPainters.Glass),
         new("lamp_glow", Tiling.None, BuildingPainters.LampGlow),
+        new("flame_glow", Tiling.None, RigPainters.FlameGlow),
+        new("lifebelt", Tiling.None, RigPainters.Lifebelt),
+        new("sign_halcyon", Tiling.None, RigPainters.SignHalcyon),
+        new("notice_board", Tiling.None, RigPainters.NoticeBoard),
+        new("key_board", Tiling.None, RigPainters.KeyBoard),
         new("sea", Tiling.Both, BuildingPainters.Sea),
         new("sky", Tiling.Across, BuildingPainters.Sky),
 
