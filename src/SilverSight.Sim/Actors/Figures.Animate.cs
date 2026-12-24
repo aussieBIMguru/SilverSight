@@ -17,13 +17,6 @@ public sealed partial class Figures
     public void Play(int figure, PoseClip clip, float blendSeconds = DefaultBlendSeconds, bool restart = true)
     {
         FigureState state = _states[figure];
-
-        // Down in a seat or a bed, whatever fall was asked for: there is no floor there to fall on.
-        if (state.IsDown && state.DownClip is not null)
-        {
-            clip = state.DownClip;
-        }
-
         if (!restart && ReferenceEquals(state.Clip, clip))
         {
             return;
@@ -68,8 +61,6 @@ public sealed partial class Figures
     /// An animated figure that has just gone down starts the plain fall. Whoever runs it (the guards) may
     /// at once play a better one, chosen by where it was hit.
     /// </summary>
-    private readonly Pose _downPose = new();
-
     private void FallDown(int figure)
     {
         if (_states[figure].Animated)
