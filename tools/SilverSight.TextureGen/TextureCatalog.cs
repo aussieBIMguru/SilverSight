@@ -309,6 +309,9 @@ public static class TextureCatalog
         new("asphalt", Tiling.Both, TowerPainters.Asphalt),
         new("car_paint", Tiling.Across, TowerPainters.CarPaint),
         new("tower_lit", Tiling.Both, TowerPainters.TowerLit),
+        new("rock_snow", Tiling.Both, SummitPainters.RockSnow),
+        new("snow_fresh", Tiling.Both, SummitPainters.SnowFresh),
+        new("dome_white", Tiling.Both, SummitPainters.DomeWhite),
     ];
 }
 

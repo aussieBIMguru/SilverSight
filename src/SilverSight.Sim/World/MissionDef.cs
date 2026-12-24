@@ -281,6 +281,9 @@ public sealed record MissionDef(string Title)
     /// <summary>Men who come looking for the player as they get on (JUNGLE). Empty for none.</summary>
     public PartyDef[] Parties { get; init; } = [];
 
+    /// <summary>Doors that are let go when an objective is done (SUMMIT's dome, shut until the dish is down). Empty for none.</summary>
+    public UnlockDef[] Unlocks { get; init; } = [];
+
     /// <summary>
     /// Ids of the rooms no ordinary soldier may be in: in a uniform, being seen there is as odd as running
     /// or crouching, and a guard's doubt builds (BRIEF §9).

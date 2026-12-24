@@ -547,7 +547,7 @@ public sealed class LevelView : IDisposable
         if (Whiteout > 0f)
         {
             fog = new Fog(
-                Color.Lerp(fog.Colour, SkyView.WhiteoutColour, Whiteout * 0.85f),
+                Color.Lerp(fog.Colour, SkyView.WhiteoutColour, Whiteout),
                 MathHelper.Lerp(fog.Start, WhiteoutFogStart, Whiteout), MathHelper.Lerp(fog.End, WhiteoutFogEnd, Whiteout));
         }
 

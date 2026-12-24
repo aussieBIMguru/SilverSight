@@ -310,6 +310,7 @@ public sealed partial class GameSim
         StepAllies(stepSeconds);
         StepParties(stepSeconds);
         StepLockdown();
+        StepUnlocks();
         StepTide(stepSeconds);
         StepStorm();
         StepBlizzard();

@@ -117,6 +117,18 @@ public static class LockCheck
                 }
             }
 
+            // A door the mission lets go when an objective is done (MissionDef.Unlocks) is counted as
+            // open: whether the objective can be done is the mission's own check.
+            foreach (UnlockDef unlock in level.Def.Mission?.Unlocks ?? [])
+            {
+                int let = Devices.DoorNear(level, unlock.Door, unlock.Y);
+                if (let >= 0 && !unlocked[let])
+                {
+                    unlocked[let] = true;
+                    changed = true;
+                }
+            }
+
             foreach (DeviceDef device in level.Def.Devices)
             {
                 int room = level.RoomIndex(device.Room);
