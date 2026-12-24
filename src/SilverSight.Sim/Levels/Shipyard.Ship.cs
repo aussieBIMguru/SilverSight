@@ -100,7 +100,7 @@ public static partial class Shipyard
         // On her bridge: the funnel, a ventilator and the wheelhouse's skylight.
         b.Prop("ship.funnel", bridge, new Vector3(218.5f, BridgeY, 46.5f), new Vector3(221.5f, BridgeY + 4.2f, 49.5f), "hull_rust", 2f);
         b.Prop("ship.funnel.band", bridge, new Vector3(218.4f, BridgeY + 3f, 46.4f), new Vector3(221.6f, BridgeY + 3.6f, 49.6f), "hazard_stripes", 1.2f);
-        b.Prop("ship.vent", bridge, new Vector3(224.5f, BridgeY, 42f), new Vector3(225.3f, BridgeY + 1.3f, 42.8f), "hull_plate", 0.8f);
+        b.Prop("ship.vent", bridge, new Vector3(215.5f, BridgeY, 49.6f), new Vector3(216.3f, BridgeY + 1.3f, 50.4f), "hull_plate", 0.8f);
         b.Prop("ship.skylight", bridge, new Vector3(215f, BridgeY, 43.5f), new Vector3(217.2f, BridgeY + 0.45f, 45f), "window_glow", 1.4f);
         b.Lamp("ship.bridge.lamp", deck, new Vector3(220f, DeckY + 2.6f, HouseNorth - 0.08f), WarmLamp, 9f);
 

@@ -33,6 +33,9 @@ public static partial class Shipyard
     /// <summary>The pad the mission starts at: on the warehouse roof, looking east down the quay.</summary>
     public const string StartPad = "bay.shipyard";
 
+    /// <summary>Where on the warehouse roof that is: near its east edge, so the first thing seen is the quay and not the roof.</summary>
+    public static readonly Vector3 StartAt = new(33.4f, WarehouseRoofY, 30f);
+
     /// <summary>The bay name, and the level's one-word code name.</summary>
     public const string Bay = "shipyard";
 
@@ -82,7 +85,13 @@ public static partial class Shipyard
     /// Night under cloud: under the line the guards count as dark (<see cref="Actors.GuardTuning.DarkBelow"/>),
     /// so the ground between the lamps hides you. A first guess.
     /// </summary>
-    public static readonly Vector3 Night = new(0.16f, 0.175f, 0.215f);
+    public static readonly Vector3 Night = new(0.3f, 0.328f, 0.403f);
+
+    /// <summary>
+    /// What counts as dark and as lit here (R29). The yard is drawn about twice as bright as it was, so
+    /// that it can be seen; these move with it, so the ground between the lamps hides you as it did.
+    /// </summary>
+    public const float DarkBelow = 0.36f, LitAbove = 0.61f;
 
     /// <summary>How far a rifle fired outside the thunder is heard along the quay, in metres. A first guess.</summary>
     public const float LoudShotMetres = 140f;
@@ -93,7 +102,10 @@ public static partial class Shipyard
     /// <inheritdoc cref="HarbourFlow"/>
     public static readonly Vector3 HarbourLight = new(0.42f, 0.44f, 0.5f);
 
-    private static readonly Vector3 Murk = new(0.05f, 0.062f, 0.08f);
+    private static readonly Vector3 Murk = new(0.075f, 0.082f, 0.1f);
+
+    /// <summary>The sky: not black. Overhead the storm; low down the town's lamps on the cloud. First guesses.</summary>
+    private static readonly Vector3 StormOverhead = new(0.035f, 0.04f, 0.06f), TownGlow = new(0.2f, 0.15f, 0.12f);
     private static readonly Vector3 SodiumLamp = new(2f, 1.45f, 0.75f);
     private static readonly Vector3 WarmLamp = new(1f, 0.74f, 0.45f);
     private static readonly Vector3 CoolLamp = new(0.86f, 0.9f, 0.94f);
@@ -116,12 +128,13 @@ public static partial class Shipyard
         Yard yard = new(b, "quay", 0f, 0f, LandX, LandZ, 0f, WallTop, Quay, room => Open(room) with { TextureMetres = WallTop })
         {
             EdgeTexture = "shed_iron",
-            FenceTexture = "railing",
-            FenceHeight = 1f,
+            FenceTexture = "fence_wire",
+            FenceHeight = FenceHigh,
         };
 
         Site site = new(b, yard, trouble);
         PlaceBlocks(site);
+        PlaceFences(site);
 
         // The heads of the two stairs down to the pontoons are pieces of ground of their own, so the
         // rest of the quay's edge can be a rail from end to end.
@@ -131,15 +144,22 @@ public static partial class Shipyard
         }
 
         yard.SplitAlongZ(44f);
+
+        // The last of the quay before the water is ground of its own, so that its rail can be a low one
+        // while the fences that come down to it are high.
+        yard.SplitAlongZ(WatersideZ);
+        yard.SplitAlongX(ShipsideX);
         yard.Build();
         RailTheWaterside(site);
         site.RaiseUppers();
         BuildRoofs(site);
         BuildIndoors(site);
+        BuildGates(site);
         BuildPontoons(site);
         BuildShip(site);
         BuildPeople(site);
         BuildDressing(site);
+        BuildPort(site);
         BuildMission(site);
 
         problems = [.. b.Problems, .. trouble, .. yard.Problems];
@@ -147,7 +167,7 @@ public static partial class Shipyard
         return built with
         {
             // The harbour runs (R29), and is no brighter than the night over it: as painted it outshone the quay.
-            Sky = new SkyDef(night.Zenith * 0.6f, Murk, SeaY, built.Sky.SeaTexture, built.Sky.SkyTexture) { SeaFlow = HarbourFlow, SeaTint = HarbourLight },
+            Sky = new SkyDef(StormOverhead, TownGlow, SeaY, built.Sky.SeaTexture, built.Sky.SkyTexture) { SeaFlow = HarbourFlow, SeaTint = HarbourLight },
             Storm = new StormDef { LoudShotMetres = LoudShotMetres },
         };
     }
@@ -190,7 +210,77 @@ public static partial class Shipyard
         (float X, float Z)[] vans = [(96f, RowZ[1]), (112f, RowZ[1]), (104f, RowZ[2]), (130f, RowZ[2])];
         for (int i = 0; i < vans.Length; i++)
         {
-            s.Block($"van.{i + 1}", vans[i].X, vans[i].Z, vans[i].X + StackLong, vans[i].Z + StackDeep, "wagon_wood", 3.1f, "roof_felt");
+            // Two are goods vans; two are flat wagons with a container aboard, so the sidings belong to a port.
+            bool flat = i % 2 == 1;
+            s.Block($"van.{i + 1}", vans[i].X, vans[i].Z, vans[i].X + StackLong, vans[i].Z + StackDeep, flat ? (i == 1 ? "container_green" : "container_blue") : "wagon_wood", 3.1f, flat ? "hull_rust" : "roof_felt");
+        }
+    }
+
+    /// <summary>The three fence lines across the quay, west to east, each with the gate that is the only way through it.</summary>
+    public static readonly float[] FenceX = [89.8f, 147.8f, 200.8f];
+
+    /// <summary>The gates' doors, in the same order: the first yard's, the rail yard's, and the one before the gangway.</summary>
+    public static IReadOnlyList<Vector2> Gates { get; } = [new(90f, 41f), new(148f, 41f), new(201f, 41f)];
+
+    /// <summary>The card readers beside them, and the nests whose men carry each gate's pass.</summary>
+    public static IReadOnlyList<string> GateReaders { get; } = ["gate.reader.1", "gate.reader.2", "gate.reader.3"];
+
+    /// <summary>How high the fences are, how thick a gate's pier is, and how far along the quay's depth a pier runs.</summary>
+    public const float FenceHigh = 2.8f, PierThick = 0.4f, PierNorth = 38f, PierSouth = 44f, WatersideZ = 54.8f, ShipsideX = 203.2f;
+
+    private static readonly DoorDef YardGate = new(DoorKind.Slide, "gate_mesh", OpenSeconds: 1.2f, HoldSeconds: 0f, Locked: true, Window: true);
+
+    /// <summary>
+    /// The quay is three yards and the gangway's strip, with a wire fence between each (R29; Gavin: "the
+    /// levels tend to feel a bit too broad/open so you can bypass a lot of them"). A fence is seen and shot
+    /// through, so the nests still cover what they covered; nobody walks through one. In each there is one
+    /// gate, in a short concrete pier, and its pass is on the man in the nest that watches it.
+    /// </summary>
+    private static void PlaceFences(Site s)
+    {
+        for (int i = 0; i < FenceX.Length; i++)
+        {
+            float x = FenceX[i];
+            s.Yard.Solid($"gate.pier.{i + 1}", x, PierNorth, x + PierThick, PierSouth, "concrete_wall");
+
+            // North of the pier to the long shed's face (or, past its end, to the land's edge); south of it to the water.
+            s.Yard.Fence($"fence.{i + 1}.north", x, x > 200f ? 0f : 8f, x, PierNorth);
+            s.Yard.Fence($"fence.{i + 1}.south", x, PierSouth, x, WatersideZ);
+            s.Yard.Solid($"fence.{i + 1}.end", x, WatersideZ, x + PierThick, LandZ, "concrete_wall");
+        }
+    }
+
+    /// <summary>Cuts each gate through its pier, and puts its reader on the pier's west face.</summary>
+    private static void BuildGates(Site s)
+    {
+        LevelBuilder b = s.Builder;
+        CardLevel[] cards = [CardLevel.Blue, CardLevel.Amber, CardLevel.Red];
+        for (int i = 0; i < FenceX.Length; i++)
+        {
+            float x = FenceX[i];
+            Vector2 at = Gates[i];
+            string west = s.Ground(x - 0.4f, at.Y), east = s.Ground(x + PierThick + 0.4f, at.Y);
+            if (b.Doorway(west, east, at, 3f, 2.5f, Frame, YardGate).Count == 0)
+            {
+                s.Trouble.Add($"Gate {i + 1} at ({at.X}, {at.Y}) could not be cut through its pier.");
+            }
+
+            b.Device(new DeviceDef
+            {
+                Id = GateReaders[i], Room = west, Position = new Vector3(x - 0.03f, 1.3f, at.Y - 1.9f), Kind = DeviceKind.CardReader, Card = cards[i], Door = at, Needed = true,
+            });
+
+            // A lamp over the gate, so it is found, and a board on the pier.
+            b.Lamp($"gate.lamp.{i + 1}", west, new Vector3(x - 0.3f, 3.1f, at.Y), RedLamp, 6f);
+            b.Scenery($"gate.board.{i + 1}", west, new Vector3(x - 0.04f, 1.5f, at.Y + 1.7f), new Vector3(x - 0.01f, 2.2f, at.Y + 2.7f), "hazard_stripes", 0.7f);
+            b.Scenery($"gate.lintel.{i + 1}", west, new Vector3(x - 0.05f, 2.5f, PierNorth), new Vector3(x + PierThick + 0.05f, 3f, PierSouth), "concrete_wall", 2f);
+        }
+
+        // The shed's roof is walled across at the first two fences: a fire wall, as high as a man can't climb.
+        for (int i = 0; i < 2; i++)
+        {
+            float x = FenceX[i];
+            b.Prop($"shed.firewall.{i + 1}", ShedRoof, new Vector3(x, ShedRoofY, 0.02f), new Vector3(x + PierThick, ShedRoofY + 2.6f, 7.98f), "concrete_wall", 2f);
         }
     }
 
@@ -200,6 +290,15 @@ public static partial class Shipyard
     /// </summary>
     private static void RailTheWaterside(Site s)
     {
+        // Its east side is the water between the quay and her hull: a low rail there too, not the yard's wire.
+        for (float z = 0.25f; z < LandZ; z += 0.25f)
+        {
+            if (s.Yard.At(LandX - 0.3f, z) is { Length: > 0 } beside)
+            {
+                s.Builder.Change(beside, room => room with { RailHeight = 1f, RailTexture = "railing" });
+            }
+        }
+
         HashSet<string> done = [];
         for (float x = 0.5f; x < LandX; x += 0.5f)
         {
@@ -207,7 +306,7 @@ public static partial class Shipyard
             bool stairHead = x is (> 8f and < 11f) or (> 196f and < 199f);
             if (ground.Length > 0 && !stairHead && done.Add(ground))
             {
-                s.Builder.Change(ground, room => room with { RailEdges = [South], RailHeight = 1f });
+                s.Builder.Change(ground, room => room with { RailEdges = [South], RailHeight = 1f, RailTexture = "railing" });
             }
         }
     }
@@ -216,7 +315,8 @@ public static partial class Shipyard
     private static void BuildRoofs(Site s)
     {
         s.Roof(WarehouseRoof, 4f, 4f, 36f, 36f, WarehouseRoofY, RoofLook, (South, 20f), (East, 20f));
-        s.Roof(ShedRoof, 44f, 0f, 200f, 8f, ShedRoofY, RoofLook, (West, 6f), (East, 6f), (South, 122f));
+        // The long shed's roof has a way up in each yard, and none beyond the last fence.
+        s.Roof(ShedRoof, 44f, 0f, 200f, 8f, ShedRoofY, RoofLook, (West, 6f), (South, 122f), (South, 190f));
         s.Roof(CraneWest, 61f, 38f, 67f, 44f, CabY, CabLook, (North, 64f));
         s.Roof(CraneEast, 167f, 38f, 173f, 44f, CabY, CabLook, (North, 170f));
         // The office's roof stops short of its north face, where its door is: a door and a roof's edge cannot share a wall.
@@ -227,7 +327,7 @@ public static partial class Shipyard
     private static void BuildIndoors(Site s)
     {
         LevelBuilder b = s.Builder;
-        RoomDef Dim(RoomDef room) => room with { Ambient = new Vector3(0.07f, 0.07f, 0.08f) };
+        RoomDef Dim(RoomDef room) => room with { Ambient = new Vector3(0.23f, 0.23f, 0.25f) };
 
         // The harbour office: the front room with the camera screens, the back room with the switchboard.
         string front = b.Box(OfficeFront, 118f + Wall, 36f + Wall, 124f - Wall / 2f, 44f - Wall, 0f, 2.5f, Inside, Dim);
@@ -379,6 +479,7 @@ public static partial class Shipyard
                 Builder.Link(ground, room);
             }
 
+            HashSet<string> ladderNames = [];
             foreach ((int face, float at) in ladders)
             {
                 (Vector2 a, Vector2 c, Vector2 foot) = face switch
@@ -388,7 +489,7 @@ public static partial class Shipyard
                     West => (new Vector2(x0, at - LadderWide / 2f), new Vector2(x0, at + LadderWide / 2f), new Vector2(x0 - 0.5f, at)),
                     _ => (new Vector2(x1, at - LadderWide / 2f), new Vector2(x1, at + LadderWide / 2f), new Vector2(x1 + 0.5f, at)),
                 };
-                Builder.Ladder($"{id}.ladder.{face}", Ground(foot.X, foot.Y), a, c, 0f, y, "ladder");
+                Builder.Ladder(ladderNames.Add($"{id}.ladder.{face}") ? $"{id}.ladder.{face}" : $"{id}.ladder.{face}.{at:0}", Ground(foot.X, foot.Y), a, c, 0f, y, "ladder");
             }
 
             // The kerb: along every edge, with a gap where a ladder comes over it.

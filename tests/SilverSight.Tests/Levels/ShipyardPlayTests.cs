@@ -22,7 +22,7 @@ public sealed class ShipyardPlayTests(ITestOutputHelper output)
     private static int DeviceIndex(Level level, string id) => Enumerable.Range(0, level.Def.Devices.Count).First(i => level.Def.Devices[i].Id == id);
 
     [Fact]
-    public void ItIsAQuayInAStorm_WithFiveNests_ElevenOnTheGround_AndALoudRifle()
+    public void ItIsAQuayInAStorm_WithFiveNests_FifteenOnTheGround_AndALoudRifle()
     {
         Level level = ShipyardTests.Build();
         LevelDef def = level.Def;
@@ -32,7 +32,7 @@ public sealed class ShipyardPlayTests(ITestOutputHelper output)
         List<FigureDef> guards = [.. def.Figures.Where(figure => figure.Guard is not null)];
         Assert.Equal(3, guards.Count(figure => figure.Guard!.Nest?.Kind == NestKind.Sniper));
         Assert.Equal(2, guards.Count(figure => figure.Guard!.Nest?.Kind == NestKind.Spotter));
-        Assert.Equal(11, guards.Count(figure => figure.Guard!.Nest is null));
+        Assert.Equal(15, guards.Count(figure => figure.Guard!.Nest is null));
         Assert.All(guards, figure => Assert.Equal("rain_cape", figure.Outfit));
 
         // Every nest is somewhere you have to climb to, and every spotter has a working searchlight.
@@ -70,26 +70,30 @@ public sealed class ShipyardPlayTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void ThereAreThreeWaysEast_TheApron_TheLanes_AndTheShedsRoof()
+    public void EachYardHasItsWaysAcross_AndNoneOfThemPassesAFence_UntilItsGateIsOpened()
     {
         Level level = ShipyardTests.Build();
 
-        // The apron, along the water, from under the warehouse to the gangway's head.
+        // The apron, along the water: as far as the first fence, and no further.
         GameSim apron = ShipyardTests.Quiet(level, at: new Vector3(20f, 0f, 46f), yaw: -MathF.PI / 2f);
         ShipyardTests.SendGuardsAway(apron);
         ShipyardRun walk = new(apron);
-        walk.Walk((40f, 50f), (116f, 50f), (160f, 50f), (199f, 50f), (199f, 29.5f), (210f, 29.5f));
-        Assert.Equal(Shipyard.GangwayHead, walk.Room);
-        Assert.InRange(apron.Player.Position.Y, Shipyard.DeckY - 0.05f, Shipyard.DeckY + 0.1f);
+        walk.Walk((40f, 50f), (88f, 50f));
+        Assert.False(walk.TryWalk(93f, 50f), "The apron goes through the first fence.");
+        Assert.True(apron.Player.Position.X < Shipyard.FenceX[0]);
 
-        // The lanes: the road, a cross lane, between the goods vans, between the east rows, and round to the gangway.
+        // The lanes and the road behind the rows: the same.
         GameSim lanes = ShipyardTests.Quiet(level, at: new Vector3(38f, 0f, 12f), yaw: -MathF.PI / 2f);
         ShipyardTests.SendGuardsAway(lanes);
         walk = new ShipyardRun(lanes);
-        walk.Walk((59.5f, 12f), (59.5f, 24f), (74.5f, 24f), (74.5f, 34f), (93f, 34f), (93f, 24f), (128f, 24f), (148f, 24f), (165.5f, 24f), (165.5f, 12f), (198f, 12f), (199f, 29.5f), (205f, 29.5f));
-        Assert.StartsWith("gangway", walk.Room);
+        walk.Walk((59.5f, 12f), (59.5f, 24f), (74.5f, 24f), (74.5f, 35.6f), (88.9f, 35.6f));
+        Assert.False(walk.TryWalk(93f, 35.6f), "The yard goes through the first fence north of its gate.");
+        walk.Walk((88.9f, 32.6f));
+        walk.Walk((74.5f, 35.6f), (74.5f, 12f), (88.9f, 12f));
+        Assert.False(walk.TryWalk(93f, 12f), "The road goes through the first fence.");
+        Assert.True(lanes.Player.Position.X < Shipyard.FenceX[0]);
 
-        // The high road: down the warehouse's east ladder, up the shed's west end, along its roof and down its east end.
+        // The high road: down the warehouse's east ladder, up the shed's west end, and along its roof to the fire wall.
         GameSim roof = ShipyardTests.Quiet(level);
         ShipyardTests.SendGuardsAway(roof);
         walk = new ShipyardRun(roof);
@@ -100,12 +104,38 @@ public sealed class ShipyardPlayTests(ITestOutputHelper output)
         walk.Walk((41f, 6f), (46f, 6f));
         Assert.Equal(Shipyard.ShedRoof, walk.Room);
         Assert.InRange(roof.Player.Position.Y, Shipyard.ShedRoofY - 0.05f, Shipyard.ShedRoofY + 0.1f);
-        walk.Walk((100f, 6.8f), (198f, 6.8f), (199.4f, 6f), (202f, 6f));
-        walk.Wait(3f, () => roof.Player.Grounded && roof.Player.Position.Y < 0.1f);
-        Assert.InRange(roof.Player.Position.Y, -0.05f, 0.1f);
-        Assert.True(roof.Vitals.Health > 99f);
-    }
+        walk.Walk((88f, 4f));
+        Assert.False(walk.TryWalk(96f, 4f), "The shed's roof goes over the first fence.");
+        Assert.True(roof.Player.Position.X < Shipyard.FenceX[0]);
+        Assert.Equal(Shipyard.ShedRoof, walk.Room);
 
+        // The other two fences, from the ground beside them.
+        foreach ((int fence, float z) in ((int, float)[])[(1, 50f), (1, 12f), (2, 50f), (2, 12f)])
+        {
+            float x = Shipyard.FenceX[fence];
+            GameSim sim = ShipyardTests.Quiet(level, at: new Vector3(x - 3f, 0f, z), yaw: -MathF.PI / 2f);
+            ShipyardTests.SendGuardsAway(sim);
+            Assert.False(new ShipyardRun(sim).TryWalk(x + 2.6f, z), $"Fence {fence + 1} is walked through at Z = {z}.");
+        }
+
+        // No ladder lands beyond the last fence: the roof is no way round it.
+        Assert.All(level.Def.Ladders, ladder => Assert.True(MathF.Max(ladder.A.X, ladder.B.X) < Shipyard.FenceX[2] || ladder.Id.StartsWith("ship", StringComparison.Ordinal), $"{ladder.Id} is past the last fence."));
+
+        // With its pass, each gate opens and is the way on: all three, to the gangway's head.
+        GameSim through = ShipyardTests.Quiet(level, at: new Vector3(80f, 0f, 41f), yaw: -MathF.PI / 2f);
+        ShipyardTests.SendGuardsAway(through);
+        walk = new ShipyardRun(through);
+        Assert.False(walk.TryWalk(93f, 41f), "The first gate is open before its pass is used.");
+        through.Devices.Give(ItemKind.Card, CardLevel.Red);
+        walk.ThroughGate(0);
+        walk.Walk((116f, 46f), (140f, 46f));
+        walk.ThroughGate(1);
+        walk.Walk((160f, 36.5f), (190f, 36.5f), (198f, 41f));
+        walk.ThroughGate(2);
+        walk.Walk((202.6f, 29.5f), (210f, 29.5f));
+        Assert.Equal(Shipyard.GangwayHead, walk.Room);
+        Assert.InRange(through.Player.Position.Y, Shipyard.DeckY - 0.05f, Shipyard.DeckY + 0.1f);
+    }
     [Fact]
     public void WhatCanBeSeenFromWhere_IsWhatTheLevelIsBuiltOn()
     {
@@ -170,14 +200,32 @@ public sealed class ShipyardPlayTests(ITestOutputHelper output)
         Clear(Shipyard.Snipers[0]);
         Assert.Equal(0, sim.ShotsHeard);
 
-        // Down the east ladder and along the road behind the rows, to the open container and the silencer.
+        void Grounded()
+        {
+            run.Wait(3f, () => sim.Player.Grounded && sim.Player.Position.Y < 0.1f);
+            Assert.InRange(sim.Player.Position.Y, -0.05f, 0.1f);
+        }
+
+        // Down the east ladder, across the yard and up the west crane for the pass he had on him.
         run.Walk((35.4f, 20f), (38.5f, 20f));
-        run.Wait(3f, () => sim.Player.Grounded && sim.Player.Position.Y < 0.1f);
-        run.Walk((42.5f, 20f), (42.5f, 12f), (90f, 12f), (90f, 30.75f), (86.5f, 30.75f), (79.2f, 30.9f));
+        Grounded();
+        Assert.Equal(CardLevel.None, sim.Devices.Card);
+        run.Walk((41f, 20f), (41f, 36.6f), (64f, 36.6f), (64f, 39.6f));
+        Assert.Equal(Shipyard.CraneWest, run.Room);
+        run.Walk((62.7f, 41f));
+        run.Wait(0.3f);
+        Assert.Equal(CardLevel.Blue, sim.Devices.Card);
+        run.Walk((64f, 39.6f), (64f, 36.4f));
+        Grounded();
+
+        // The open container and the silencer, at the end of the first rows.
+        run.Walk((66f, 35.6f), (89f, 35.6f), (89f, 30.75f), (86.5f, 30.75f), (79.2f, 30.9f));
         run.Take(Arsenal.LongacreQuiet.Id);
 
-        // The office's searchlight man, from the rail yard.
-        run.Walk((86.5f, 30.75f), (90f, 30.75f), (93f, 34f), (100f, 34f));
+        // Through the first gate, and the office's searchlight man from the rail yard.
+        run.Walk((86.5f, 30.75f), (89f, 30.75f), (89f, 36f));
+        run.ThroughGate(0);
+        run.Walk((93f, 36f), (100f, 34f));
         Clear(Shipyard.Spotters[0]);
         int officeLight = Enumerable.Range(0, level.MovingLights.Count).First(i => level.MovingLights[i].Def.Id == Shipyard.Spotlights[0]);
         Assert.True(sim.State.MovingLightOff[officeLight]);
@@ -192,11 +240,30 @@ public sealed class ShipyardPlayTests(ITestOutputHelper output)
             run.Walk((128.7f, 40.4f), (126.5f, 41f), (123f, 41f), (121f, 38f), (121f, 34.5f));
         }
 
-        // The east crane, from the dark of the rail yard: the apron's lamps are his, and after him her
-        // bridge's, so the apron is no way east. On by the lanes, between the east rows.
+        // Up onto the office's roof by its east ladder, for the second pass.
+        run.Walk((116f, 34.5f), (131.6f, 34.5f), (131.6f, 40f), (129f, 40f));
+        Assert.Equal(Shipyard.OfficeRoof, run.Room);
+        run.Walk((121.4f, 40.7f));
+        run.Wait(0.3f);
+        Assert.Equal(CardLevel.Amber, sim.Devices.Card);
+        run.Walk((129f, 40f), (131.8f, 40f));
+        Grounded();
+
+        // The east crane, from the dark of the rail yard, through the fence: the apron's lamps are his.
         run.Walk((132f, 34.5f), (140f, 30f));
         Clear(Shipyard.Snipers[1]);
-        run.Walk((148f, 24f), (165.5f, 24f), (180.5f, 24f));
+
+        // Through the second gate, up the east crane for the gangway's pass, and into the east rows.
+        run.Walk((140f, 36f));
+        run.ThroughGate(1);
+        run.Walk((151f, 36.6f), (170f, 36.6f), (170f, 39.6f));
+        Assert.Equal(Shipyard.CraneEast, run.Room);
+        run.Walk((168.7f, 41f));
+        run.Wait(0.3f);
+        Assert.Equal(CardLevel.Red, sim.Devices.Card);
+        run.Walk((170f, 39.6f), (170f, 36.4f));
+        Grounded();
+        run.Walk((165.5f, 35f), (165.5f, 24f), (180.5f, 24f));
 
         if (secret)
         {
@@ -226,12 +293,14 @@ public sealed class ShipyardPlayTests(ITestOutputHelper output)
 
         // Aboard, and the tracker onto her deck cargo.
         int spot = DeviceIndex(level, Shipyard.TrackerSpot);
-        run.Walk((199f, 44f), (199f, 29.5f), (205.5f, 29.5f), (210f, 29.5f), (213.5f, 26.9f), (220.6f, 26.9f), (220.6f, 24.2f));
+        run.Walk((196f, 40f));
+        run.ThroughGate(2);
+        run.Walk((202.6f, 29.5f), (205.5f, 29.5f), (210f, 29.5f), (213.5f, 26.9f), (220.6f, 26.9f), (220.6f, 24.2f));
         run.UseAt(221.8f, 24f, 4f, () => sim.Devices.Status[spot].Planted, height: 0.9f);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("tracker"));
 
         // And away by the east boat.
-        run.Walk((220.6f, 26.9f), (213.5f, 26.9f), (210f, 29.5f), (205.5f, 29.5f), (199f, 29.5f), (199f, 50f), (197.5f, 55.5f), (197.5f, 58f), (197.5f, 61.5f));
+        run.Walk((220.6f, 26.9f), (213.5f, 26.9f), (210f, 29.5f), (205.5f, 29.5f), (202.6f, 29.5f), (202.6f, 41f), (199f, 41f), (198f, 50f), (197.5f, 55.5f), (197.5f, 58f), (197.5f, 61.5f));
         run.Wait(0.5f);
         output.WriteLine($"{clearance}: {sim.Mission.Stats.Seconds:0} s, outcome {sim.Mission.Outcome}, in {run.Room}, health {sim.Vitals.Health:0}, heard {sim.ShotsHeard}. "
             + string.Join("; ", sim.Mission.Objectives.Select((o, i) => $"{o.Id}={sim.Mission.StateOf(i)}")));

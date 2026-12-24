@@ -27,6 +27,23 @@ internal sealed class ShipyardRun(GameSim sim)
         }
     }
 
+    /// <summary>Tries to walk to a point, and says whether it was reached: for proving that something is in the way.</summary>
+    public bool TryWalk(float x, float z, float seconds = 6f) => _bot.WalkTo(x, z, seconds: seconds);
+
+    /// <summary>
+    /// Goes through one of the quay's three gates from its west side (R29): up to the reader on the pier,
+    /// the card held to it, a moment for the gate to slide, and through.
+    /// </summary>
+    public void ThroughGate(int gate)
+    {
+        float x = SilverSight.Sim.Levels.Shipyard.FenceX[gate];
+        int reader = Enumerable.Range(0, sim.Level.Def.Devices.Count).First(i => sim.Level.Def.Devices[i].Id == SilverSight.Sim.Levels.Shipyard.GateReaders[gate]);
+        Walk((x - 1.1f, 39.6f));
+        UseAt(x - 0.03f, 39.1f, 4f, () => sim.Devices.Status[reader].Opened, height: 1.3f);
+        Wait(1.6f);
+        Walk((x - 1.6f, 41f), (x + 2.4f, 41f));
+    }
+
     public void Wait(float seconds, Func<bool>? until = null)
     {
         for (int i = 0; i < seconds * 60f && until?.Invoke() != true; i++)
