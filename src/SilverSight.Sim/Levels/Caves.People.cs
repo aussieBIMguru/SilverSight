@@ -10,7 +10,7 @@ namespace SilverSight.Sim.Levels;
 public static partial class Caves
 {
     /// <summary>How far the garrison see, in metres: it is dark, and they are used to it. A first guess.</summary>
-    public const float DarkSightMetres = 24f;
+    public const float DarkSightMetres = 28f;
 
     /// <summary>How much of a footstep carries here: rock and water give everything back. A first guess.</summary>
     public const float EchoStepScale = 1.15f;
@@ -39,11 +39,15 @@ public static partial class Caves
         string Post(string id, float x, float z, float yaw)
         {
             b.Pad(id, s.At(x, z, id), s.On(x, z), yaw);
+            s.Kept.Add(new Vector2(x, z));
             return id;
         }
 
-        void Man(string id, float x, float z, float yaw, GuardDef guard) =>
+        void Man(string id, float x, float z, float yaw, GuardDef guard)
+        {
+            s.Kept.Add(new Vector2(x, z));
             b.Guard(id, s.At(x, z, id), s.On(x, z), yaw, guard, guard.Kind == GuardKind.Officer ? "garrison_officer" : "garrison");
+        }
 
         // 1. The shore watch: two at the fire with their backs to the sea, one walking the surf, one
         // under the signal lamp, one at the cave mouth.
@@ -82,6 +86,7 @@ public static partial class Caves
         Man("crystal.c", 185f, 30f, FaceSouth, Torch(Post("post.crystal.nw", 185f, 29f, FaceSouth), Post("post.crystal.sw", 185f, 56f, FaceEast), Post("post.crystal.se", 205f, 56f, FaceNorth)));
         Man("crystal.d", 195f, 23f, FaceSouth, Soldier(Post("post.crystal.d", 195f, 23f, FaceSouth)));
         b.Pad("post.officer", s.At(205.6f, 38.6f, "post.officer"), s.On(205.6f, 38.6f), FaceWest);
+        s.Kept.Add(new Vector2(205.6f, 38.6f));
         b.Guard("crystal.officer", s.At(205.6f, 38.6f, "crystal.officer"), s.On(205.6f, 38.6f), FaceWest, new GuardDef(GuardKind.Officer, ["post.officer"]), "garrison_officer");
 
         // 6. The door: two behind the sandbags, one behind the pillar, a torch across the back.
@@ -117,7 +122,7 @@ public static partial class Caves
         b.Mission = new MissionDef("Caves")
         {
             Place = "A beach under the volcano",
-            When = "0210 hours. No moon",
+            When = "0210 hours. A low moon",
             Briefing =
             [
                 "The tower's books put the base under this mountain, and its supplies come in by sea. You go ashore on the black beach on its north side, where the boats land, and go in the way the stores go.",
@@ -128,11 +133,13 @@ public static partial class Caves
             Notes =
             [
                 new DossierNote("marsh", "I have typed this one myself, on my own machine, and burnt the ribbon. Nobody here knows where you are tonight but me. Mind the tide; I looked it up. O."),
-                new DossierNote("quill", "One torch, on your gadget key: it works with a gun in the other hand, and they will see it as far as you see by it, so do not wave it about on the beach. Two charges. The detonator is for the first; the second I have given forty-five seconds of fuse, because that door will not notice anything smaller and you will want to be elsewhere. One camera. It is not waterproof. Nor are you."),
+                new DossierNote("quill", "One torch, clipped to your collar so both hands are free. It lights itself when you go in under the rock, and it is out while you crouch. They will see it as far as you see by it. Two charges. The detonator is for the first; the second I have given forty-five seconds of fuse, because that door will not notice anything smaller and you will want to be elsewhere. One camera. It is not waterproof. Nor are you."),
             ],
             Loadout = loadout,
             Kit = [.. Enumerable.Repeat(ItemKind.Charge, ChargesIssued), ItemKind.Camera],
-            Torch = new TorchDef(),
+            // On under the rock from the first step in, out under the moon, and out while you crouch: no switch (R29). Softer than it was, so
+            // that what is near is lit and not burnt white.
+            Torch = new TorchDef { StartsOn = true, DousedCrouching = true, OutUnderSky = true, Colour = new Vector3(1.3f, 1.24f, 1.08f), RangeMetres = 34f, ConeDegrees = 36f },
             Senses = new SensesDef { SightMetres = DarkSightMetres, StepNoiseScale = EchoStepScale },
 
             // A first guess: twelve minutes for someone who fights the whole way and does not stop to look.

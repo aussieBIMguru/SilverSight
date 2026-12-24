@@ -122,8 +122,27 @@ internal sealed class CavesRun(GameSim sim)
         Press(CommandButtons.Fire);
     }
 
-    /// <summary>Works the torch's switch.</summary>
-    public void Torch() => Press(CommandButtons.Gadget);
+    /// <summary>Holds some buttons down for a while, or until a condition holds.</summary>
+    public void Hold(CommandButtons buttons, float seconds, Func<bool>? until = null)
+    {
+        for (int i = 0; i < seconds * 60f && until?.Invoke() != true; i++)
+        {
+            sim.Step(PlayerCommand.Idle with { Buttons = buttons }, Step);
+        }
+    }
+
+    /// <summary>
+    /// Walks a compass way for a while, whatever is there: north is (0, -1), east (1, 0). Turns to face
+    /// it first, then pushes forward.
+    /// </summary>
+    public void Push(Vector2 way, float seconds, Func<bool>? until = null)
+    {
+        Face(sim.ViewEye + new Vector3(way.X, 0f, way.Y) * 20f);
+        for (int i = 0; i < seconds * 60f && until?.Invoke() != true; i++)
+        {
+            sim.Step(new PlayerCommand(new Vector2(0f, 1f), 0f, 0f, CommandButtons.None), Step);
+        }
+    }
 
     /// <summary>
     /// Takes every soldier out of the level, the parties as well: gone, and counted as nobody's doing.

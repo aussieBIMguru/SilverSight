@@ -105,6 +105,25 @@ public sealed record TorchDef
     /// <summary>True for one that is on when the level starts.</summary>
     public bool StartsOn { get; init; }
 
+    /// <summary>
+    /// True for a torch with no switch of its own (R29; Gavin had called a key for the detonator silly, and
+    /// the first screen of CAVES was black): it is on while the player stands and out while they crouch,
+    /// so hiding is one act. The Gadget button then does nothing to it.
+    /// </summary>
+    public bool DousedCrouching { get; init; }
+
+    /// <summary>True for a torch that is out under the open sky, where there is a moon to see by, and on under a roof.</summary>
+    public bool OutUnderSky { get; init; }
+
+    /// <summary>
+    /// How much of its colour is also thrown all round the holder, a few metres, so that what is beside
+    /// them is not black; and how far. 0 for none.
+    /// </summary>
+    public float SpillShare { get; init; } = 0.3f;
+
+    /// <inheritdoc cref="SpillShare"/>
+    public float SpillMetres { get; init; } = 10f;
+
     /// <summary>How much further than usual a guard sees someone whose torch is on. A first guess.</summary>
     public float SeenScale { get; init; } = 1.6f;
 }

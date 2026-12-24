@@ -174,13 +174,16 @@ public sealed class CavesTests(ITestOutputHelper output)
         Assert.Equal(Caves.CrystalY, On(level, 195f, 44f).Y, 0.01f);
         Assert.Equal(Caves.DoorY, On(level, 228f, 44f).Y, 0.01f);
 
-        // The chasm's drops are roped off on every side: seen into, never walked into.
+        // The chasm's drops are roped off on every side but one: the open side of each span, which is a
+        // way in and not a way out. Nothing leads on from the bottom.
         foreach (string drop in (string[])["chasm.west.north", "chasm.west.south", "chasm.east.north", "chasm.east.south"])
         {
             Room pit = level.Rooms[level.RoomIndex(drop)];
             Assert.Equal(Caves.PitY, pit.FloorMin, 0.01f);
             Assert.NotEmpty(pit.Portals);
-            Assert.All(pit.Portals, index => Assert.True(level.Portals[index].Def.Fence, $"'{drop}' can be walked into."));
+            int pitIndex = level.RoomIndex(drop);
+            Assert.All(pit.Portals, index => Assert.True(level.Portals[index].Def.Fence || level.Rooms[level.Portals[index].Other(pitIndex)].Def.Id is Caves.SpanWest or Caves.SpanEast, $"'{drop}' can be walked into from somewhere that is not a span."));
+            Assert.Equal(drop.EndsWith("south", StringComparison.Ordinal) ? 1 : 0, pit.Portals.Count(index => !level.Portals[index].Def.Fence));
         }
     }
 
@@ -239,7 +242,7 @@ public sealed class CavesTests(ITestOutputHelper output)
             Assert.True(line.Length <= 52, $"Too long for the screen: '{line}'.");
         }
 
-        // What is issued: two charges, the detonator, a camera, a torch that starts off.
+        // What is issued: two charges, the detonator, a camera, a torch that is out under the sky.
         Assert.Equal(Caves.ChargesIssued, sim.Devices.Charges);
         Assert.True(sim.Weapons.SlotOf(SilverSight.Sim.Weapons.Arsenal.Detonator.Id) >= 0);
         Assert.True(sim.Devices.HasCamera);

@@ -187,12 +187,44 @@ public static partial class Caves
         string span = b.Box(id + ".span", x0, spanZ0, x1, spanZ1, ChasmY, ChasmRoofY, new RoomLook("cave_rock", "bridge_planks", "cave_rock"),
             room => Deep(room) with { RailHeight = 1f, TextureMetres = 1.6f });
         string south = b.Box(id + ".south", x0, spanZ1, x1, ChasmSouth, PitY, ChasmRoofY, Rock, Deep);
+        // A rope along the span's north side and nothing along its south (R29: it could not be fallen
+        // from, and was a corridor with ropes). Step off the open side and it is the whole drop.
         b.Link(north, span, fence: true);
-        b.Link(span, south, fence: true);
+        b.Link(span, south);
+        foreach (float x in (float[])[x0 + 0.12f, x1 - 0.12f])
+        {
+            b.Scenery($"{id}.post.north.{x:0}", span, new Vector3(x - 0.07f, ChasmY, spanZ0 + 0.02f), new Vector3(x + 0.07f, ChasmY + 1.25f, spanZ0 + 0.16f), "wood_dark", 1f);
+            b.Scenery($"{id}.post.south.{x:0}", span, new Vector3(x - 0.07f, ChasmY, spanZ1 - 0.16f), new Vector3(x + 0.07f, ChasmY + 0.55f, spanZ1 - 0.02f), "wood_dark", 1f);
+        }
+
+        // The rope that was on the south side: broken, its two ends hanging from the posts.
+        b.Scenery(id + ".rope.west", south, new Vector3(x0 + 0.1f, ChasmY - 1.5f, spanZ1 + 0.01f), new Vector3(x0 + 0.16f, ChasmY + 0.5f, spanZ1 + 0.07f), "rope_rail", 1f);
+        b.Scenery(id + ".rope.east", south, new Vector3(x1 - 0.16f, ChasmY - 2.2f, spanZ1 + 0.01f), new Vector3(x1 - 0.1f, ChasmY + 0.5f, spanZ1 + 0.07f), "rope_rail", 1f);
+
+        // What holds the span up: two beams under it, seen from either rim.
+        b.Scenery(id + ".beam.north", north, new Vector3(x0, ChasmY - 0.45f, spanZ0 - 0.2f), new Vector3(x1, ChasmY - 0.12f, spanZ0 - 0.02f), "wood_dark", 1.5f);
+        b.Scenery(id + ".beam.south", south, new Vector3(x0, ChasmY - 0.45f, spanZ1 + 0.1f), new Vector3(x1, ChasmY - 0.12f, spanZ1 + 0.3f), "wood_dark", 1.5f);
 
         // The glow from below: what the volcano is.
-        b.BareLamp(id + ".glow.north", north, new Vector3((x0 + x1) / 2f, PitY + 1.2f, (ChasmNorth + spanZ0) / 2f), DeepGlow, 17f);
-        b.BareLamp(id + ".glow.south", south, new Vector3((x0 + x1) / 2f, PitY + 1.2f, (spanZ1 + ChasmSouth) / 2f), DeepGlow, 17f);
+        // It is deeper than it was, so the glow is stronger and there is more of it up the walls.
+        for (int i = 0; i < 3; i++)
+        {
+            b.BareLamp($"{id}.glow.north.{i + 1}", north, new Vector3((x0 + x1) / 2f, PitY + 1.5f + i * 5f, ChasmNorth + (spanZ0 - ChasmNorth) * (0.25f + 0.25f * i)), DeepGlow * (2.4f - 0.4f * i), 23f);
+            b.BareLamp($"{id}.glow.south.{i + 1}", south, new Vector3((x0 + x1) / 2f, PitY + 1.5f + i * 5f, spanZ1 + (ChasmSouth - spanZ1) * (0.25f + 0.25f * i)), DeepGlow * (2.4f - 0.4f * i), 23f);
+        }
+
+        // The floor of it: molten, far down. Ledges of rock stand out of the walls on the way.
+        b.Change(north, room => room with { Look = room.Look with { Floor = "flame_glow" }, Ambient = new Vector3(0.14f, 0.05f, 0.03f) });
+        b.Change(south, room => room with { Look = room.Look with { Floor = "flame_glow" }, Ambient = new Vector3(0.14f, 0.05f, 0.03f) });
+        for (int i = 0; i < 6; i++)
+        {
+            bool inNorth = i % 2 == 0;
+            float z0 = inNorth ? ChasmNorth : spanZ1 + 1f, z1 = inNorth ? spanZ0 - 1f : ChasmSouth;
+            float z = z0 + (z1 - z0) * (0.15f + 0.7f * Chance(i, (int)x0, 61)), y = PitY + 2f + Chance(i, (int)x0, 62) * 11f;
+            bool west = Chance(i, (int)x0, 63) < 0.5f;
+            float reach = 0.8f + Chance(i, (int)x0, 64) * 1.4f;
+            b.Scenery($"{id}.ledge.{i + 1}", inNorth ? north : south, new Vector3(west ? x0 : x1 - reach, y, z - 1.2f), new Vector3(west ? x0 + reach : x1, y + 0.7f + Chance(i, (int)x0, 65), z + 1.2f), "cave_rock", 2f, Chance(i, (int)x0, 66) * 14f - 7f);
+        }
 
         // Every piece of ground along either side: roped off from the drop, open to the span.
         foreach (string ground in b.RoomIds.Where(room => room.StartsWith("ground", StringComparison.Ordinal)).ToArray())
@@ -247,6 +279,22 @@ public static partial class Caves
         {
             Id = DoorCharge, Room = ground, Position = new Vector3(DoorX - 0.04f, DoorY + 1.2f, DoorZ), Kind = DeviceKind.PlantSpot, Plant = ItemKind.Charge, FuseSeconds = DoorFuseSeconds, Needed = true,
         });
+
+        // What says this is theirs and not the mountain's (R29): a concrete face let into the rock round
+        // the door, warning stripes up both sides and across the top, a notice, pipes, a grating to stand on.
+        float face = DoorX - 0.06f, roofY = b.RoomOf(ground)?.CeilingY ?? DoorY + 6f;
+        b.Scenery("backdoor.face.north", ground, new Vector3(face - 0.3f, DoorY, DoorZ - DoorWidth / 2f - 3.4f), new Vector3(face + 0.06f, roofY, DoorZ - DoorWidth / 2f - 0.3f), "concrete_wall", 2.5f);
+        b.Scenery("backdoor.face.south", ground, new Vector3(face - 0.3f, DoorY, DoorZ + DoorWidth / 2f + 0.3f), new Vector3(face + 0.06f, roofY, DoorZ + DoorWidth / 2f + 3.4f), "concrete_wall", 2.5f);
+        b.Scenery("backdoor.face.top", ground, new Vector3(face - 0.3f, DoorY + DoorHeight + 0.3f, DoorZ - DoorWidth / 2f - 0.3f), new Vector3(face + 0.06f, roofY, DoorZ + DoorWidth / 2f + 0.3f), "concrete_wall", 2.5f);
+        b.Scenery("backdoor.stripe.north", ground, new Vector3(face - 0.36f, DoorY, DoorZ - DoorWidth / 2f - 0.3f), new Vector3(face + 0.06f, DoorY + DoorHeight + 0.3f, DoorZ - DoorWidth / 2f), "hazard_stripes", 0.6f);
+        b.Scenery("backdoor.stripe.south", ground, new Vector3(face - 0.36f, DoorY, DoorZ + DoorWidth / 2f), new Vector3(face + 0.06f, DoorY + DoorHeight + 0.3f, DoorZ + DoorWidth / 2f + 0.3f), "hazard_stripes", 0.6f);
+        b.Scenery("backdoor.stripe.top", ground, new Vector3(face - 0.36f, DoorY + DoorHeight, DoorZ - DoorWidth / 2f), new Vector3(face + 0.06f, DoorY + DoorHeight + 0.3f, DoorZ + DoorWidth / 2f), "hazard_stripes", 0.6f);
+        b.Scenery("backdoor.notice", ground, new Vector3(face - 0.34f, DoorY + 1.3f, DoorZ - DoorWidth / 2f - 1.6f), new Vector3(face - 0.3f, DoorY + 2.1f, DoorZ - DoorWidth / 2f - 0.7f), "sign_danger", 0.9f);
+        b.Scenery("backdoor.pipes", ground, new Vector3(face - 0.5f, DoorY + 3.7f, DoorZ - DoorWidth / 2f - 3.4f), new Vector3(face - 0.3f, DoorY + 4.2f, DoorZ + DoorWidth / 2f + 3.4f), "pipes", 1f);
+        b.Scenery("backdoor.grating", ground, new Vector3(face - 3f, DoorY, DoorZ - DoorWidth / 2f - 0.4f), new Vector3(face - 0.3f, DoorY + 0.03f, DoorZ + DoorWidth / 2f + 0.4f), "grating", 1f);
+        s.Kept.Add(new Vector2(DoorX, DoorZ));
+        s.Kept.Add(new Vector2(DoorX, DoorZ - 3f));
+        s.Kept.Add(new Vector2(DoorX, DoorZ + 3f));
 
         // The garrison's own way out to the door: a hatch at the end of the bent tunnel.
         string tunnel = s.At(233f, 16f, "sally.hatch");

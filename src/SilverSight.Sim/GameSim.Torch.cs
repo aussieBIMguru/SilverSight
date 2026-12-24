@@ -5,7 +5,8 @@ using SilverSight.Sim.World;
 
 namespace SilverSight.Sim;
 
-// The player's own torch (CAVES; TorchDef): switched with the Gadget button whatever is in the hand,
+// The player's own torch (CAVES; TorchDef): on while they stand and out while they crouch (or, for a
+// torch with a switch, the Gadget button), whatever is in the hand,
 // a cone of light the way they look, and the price of it, which is being seen.
 public sealed partial class GameSim
 {
@@ -14,6 +15,9 @@ public sealed partial class GameSim
 
     /// <summary>How far in front of the eye the torch is held, and how far below it, in metres.</summary>
     public const float TorchAhead = 0.25f, TorchBelow = 0.18f;
+
+    /// <summary>What the screen says, once, of a torch that goes out when its holder crouches.</summary>
+    public const string TorchHint = "TORCH ON: THEY SEE IT TOO. CROUCH TO DOUSE IT";
 
     private CommandButtons _previousTorch;
     private bool _torchSet, _torchHintSaid;
@@ -59,10 +63,21 @@ public sealed partial class GameSim
 
         bool pressed = input.IsHeld(CommandButtons.Gadget) && (_previousTorch & CommandButtons.Gadget) == 0;
         _previousTorch = input.Buttons;
-        if (pressed && !PlayerDead)
+        bool was = TorchOn;
+        if (torch.DousedCrouching)
+        {
+            // No switch: it is out while they are down behind something, and on again when they stand.
+            bool sky = torch.OutUnderSky && Player.Room >= 0 && Level.Rooms[Player.Room].Def.OpenSky;
+            TorchOn = !Player.Crouched && !sky;
+            if (TorchOn && !_torchHintSaid)
+            {
+                _torchHintSaid = true;
+                Messages.Add(TorchHint);
+            }
+        }
+        else if (pressed && !PlayerDead)
         {
             TorchOn = !TorchOn;
-            Events.Add(new SimEvent(SimEventKind.TorchSwitched, -1, Player.Eye, TorchOn ? 1f : 0f));
             if (TorchOn && !_torchHintSaid)
             {
                 // Said once: what the light costs.
@@ -71,6 +86,10 @@ public sealed partial class GameSim
             }
         }
 
+        if (TorchOn != was && !PlayerDead)
+        {
+            Events.Add(new SimEvent(SimEventKind.TorchSwitched, -1, Player.Eye, TorchOn ? 1f : 0f));
+        }
         bool lit = TorchOn && !PlayerDead;
         Guards.PlayerTorchSeenScale = lit ? torch.SeenScale : 0f;
         TorchRooms.Clear();

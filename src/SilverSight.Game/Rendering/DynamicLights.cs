@@ -138,6 +138,13 @@ public sealed class DynamicLights
                 if (lit[i] == room)
                 {
                     into[count++] = new ShaderLight(own.Position.ToXna(), own.Direction.ToXna(), own.Colour.ToXna(), own.Range, own.ConeCosine);
+
+                    // And a little of it all round the holder: what is beside them is dim, not black.
+                    if (PlayerTorchSpill.Share > 0f && count < into.Length)
+                    {
+                        into[count++] = ShaderLight.Point(own.Position.ToXna(), (own.Colour * PlayerTorchSpill.Share).ToXna(), PlayerTorchSpill.Metres);
+                    }
+
                     break;
                 }
             }
@@ -172,6 +179,9 @@ public sealed class DynamicLights
 
     /// <summary>The player's torch, while it is on; null with it off or with none. Set from the sim before each redraw.</summary>
     public LightBeam? PlayerTorch { get; set; }
+
+    /// <summary>How much of the torch's colour is thrown all round its holder, and how far (<see cref="SilverSight.Sim.World.TorchDef.SpillShare"/>).</summary>
+    public (float Share, float Metres) PlayerTorchSpill { get; set; }
 
     /// <summary>The rooms the player's torch lights; the sim's own list. Set with <see cref="PlayerTorch"/>.</summary>
     public List<int>? PlayerTorchRooms { get; set; }
