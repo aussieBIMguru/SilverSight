@@ -108,6 +108,9 @@ public sealed record EscortDef(string Pad)
 
     /// <summary>What the voucher says, shown on screen.</summary>
     public string VouchLine { get; init; } = string.Empty;
+
+    /// <summary>The voucher's words alone, said aloud where they sit; empty for none.</summary>
+    public string VouchWords { get; init; } = string.Empty;
 }
 
 /// <summary>Men called out some seconds after a mission's staged shot, by the wave they were held in.</summary>
@@ -296,6 +299,12 @@ public sealed record MissionDef(string Title)
     /// <summary>What some of the people say to the player in passing, while nothing is wrong (<c>People.Talk.cs</c>).</summary>
     public SmallTalkDef[] SmallTalk { get; init; } = [];
 
+    /// <summary>People who hand the player something, with a word, when the player comes up to them.</summary>
+    public HandoverDef[] Handovers { get; init; } = [];
+
+    /// <summary>How this mission's guards see and hear, where it differs from the usual; null for the usual.</summary>
+    public SensesDef? Senses { get; init; }
+
     /// <summary>What picking up a uniform in the level says on screen; null for the plain words.</summary>
     public string? UniformTaken { get; init; }
 
@@ -335,7 +344,81 @@ public sealed record MissionDef(string Title)
 /// <summary>One weapon of a starting loadout.</summary>
 /// <param name="Weapon">The weapon's id, such as <c>halden_s</c>.</param>
 /// <param name="Count">For a knife or grenades, how many; 0 for the weapon's usual number. Ignored for a gun.</param>
-public sealed record LoadoutItem(string Weapon, int Count = 0);
+public sealed record LoadoutItem(string Weapon, int Count = 0)
+{
+    /// <summary>
+    /// The highest clearance this is issued at, by name ("agent"); null for every clearance. Above it the
+    /// player starts without, and finds it in the level if <see cref="Drop"/> says where.
+    /// </summary>
+    public string? Upto { get; init; }
+
+    /// <summary>
+    /// The id of an item in the level that is this same thing, left for those it was not issued to. Where
+    /// it was issued, that item is taken out of the level before play.
+    /// </summary>
+    public string? Drop { get; init; }
+
+    /// <summary>Whether this is issued at a clearance.</summary>
+    public bool IssuedAt(Core.Difficulty difficulty)
+    {
+        if (Upto is null)
+        {
+            return true;
+        }
+
+        IReadOnlyList<Core.Difficulty> all = Core.Difficulty.All;
+        int limit = -1, rank = -1;
+        for (int i = 0; i < all.Count; i++)
+        {
+            limit = all[i].Name == Upto ? i : limit;
+            rank = all[i].Name == difficulty.Name ? i : rank;
+        }
+
+        return limit < 0 || rank <= limit;
+    }
+}
+
+/// <summary>
+/// Someone who gives the player something when the player comes to them (ARCHIVE; Gavin, 24 Dec 2026:
+/// "The chief should give you her card with a voice line"). It happens once, when the player stands near
+/// them in their room with nothing in the way; they must be on their feet or in their chair, and alive.
+/// </summary>
+/// <param name="Who">The figure's id.</param>
+/// <param name="Line">What they say as they hand it over.</param>
+public sealed record HandoverDef(string Who, string Line)
+{
+    /// <summary>The keycard handed over, or none.</summary>
+    public CardLevel Card { get; init; }
+
+    /// <summary>The id of a quest item or key handed over as well, or null.</summary>
+    public string? Item { get; init; }
+
+    /// <summary>How near the player must come, in metres. A first guess.</summary>
+    public float Metres { get; init; } = 2.6f;
+}
+
+/// <summary>
+/// How a mission's guards see and hear, where it is not the usual (ARCHIVE; Gavin, 24 Dec 2026: "a bit
+/// less prone to hear/see you at periphery, its more stay out of their vision, dont make too much noise
+/// and youre OK"). Laid over the guard tuning when the level starts. Every number is a first guess.
+/// </summary>
+public sealed record SensesDef
+{
+    /// <summary>How far they see, in metres; 0 for the usual.</summary>
+    public float SightMetres { get; init; }
+
+    /// <summary>Degrees either side of straight ahead in which they see clearly; 0 for the usual. A torch's cone is this wide.</summary>
+    public float ClearDegrees { get; init; }
+
+    /// <summary>Degrees either side out to which they see at all; 0 for the usual.</summary>
+    public float EdgeDegrees { get; init; }
+
+    /// <summary>Multiplies the seconds they take to notice someone at the edge of their view: above 1 is slower.</summary>
+    public float EdgeTimeScale { get; init; } = 1f;
+
+    /// <summary>Multiplies how far the player's footsteps carry: below 1 is quieter.</summary>
+    public float StepNoiseScale { get; init; } = 1f;
+}
 
 /// <summary>
 /// A note someone has added to a dossier (STORY, "The dossier"): a few lines in their own hand, beside the

@@ -71,4 +71,7 @@ public sealed class WeaponSlot
 
     /// <summary>Rounds carried besides.</summary>
     public int Reserve { get; internal set; }
+
+    /// <summary>For a tool that winds itself up again: seconds until it has its next use. 0 when it is ready.</summary>
+    public float RechargeLeft { get; internal set; }
 }

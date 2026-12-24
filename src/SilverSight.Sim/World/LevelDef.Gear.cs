@@ -178,6 +178,11 @@ public enum DeviceKind
     DoorBar,
     /// <summary>A stove: hold Use at it for <see cref="DeviceDef.UseSeconds"/> and the papers are burnt.</summary>
     Stove,
+    /// <summary>
+    /// A recorder in a surveillance room: hold Use to wipe what the cameras have kept (ARCHIVE). Done once.
+    /// <see cref="DeviceDef.UseSeconds"/> is how long it takes.
+    /// </summary>
+    Recorder,
 }
 
 /// <summary>A device in the level. Every device has a state, a need, a use time and links; the rest depends on its kind.</summary>

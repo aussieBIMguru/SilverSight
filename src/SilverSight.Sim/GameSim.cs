@@ -47,6 +47,19 @@ public sealed partial class GameSim
     {
         Difficulty = difficulty ?? Difficulty.SecretAgent;
         guardTuning = (guardTuning ?? GuardTuning.Default).For(Difficulty);
+        if (level.Def.Mission?.Senses is SensesDef senses)
+        {
+            // The mission's own guards: how far and how wide they look, and how much of a footstep they hear.
+            guardTuning = guardTuning with
+            {
+                SightMetres = senses.SightMetres > 0f ? senses.SightMetres : guardTuning.SightMetres,
+                ClearDegrees = senses.ClearDegrees > 0f ? senses.ClearDegrees : guardTuning.ClearDegrees,
+                EdgeDegrees = senses.EdgeDegrees > 0f ? senses.EdgeDegrees : guardTuning.EdgeDegrees,
+                EdgeTimeScale = guardTuning.EdgeTimeScale * senses.EdgeTimeScale,
+                WalkStepMetres = guardTuning.WalkStepMetres * senses.StepNoiseScale,
+                RunStepMetres = guardTuning.RunStepMetres * senses.StepNoiseScale,
+            };
+        }
         Level = level;
         State = new LevelState(level);
         Doors = new Doors(level, State);
@@ -72,6 +85,15 @@ public sealed partial class GameSim
         foreach (ItemKind gadget in level.Def.Mission?.Kit ?? [])
         {
             Devices.Give(gadget);
+        }
+
+        // What was issued is not also lying in the level to be found.
+        foreach (LoadoutItem issued in level.Def.Mission?.Loadout ?? [])
+        {
+            if (issued.Drop is string drop && issued.IssuedAt(Difficulty))
+            {
+                Devices.WithholdItem(drop);
+            }
         }
         _footprints = new BodyFootprint[1 + level.Figures.Count];
     }
@@ -279,6 +301,7 @@ public sealed partial class GameSim
         bool ambushTookUse = StepAmbush(usePressed && !deviceTookUse, stepSeconds);
         StepSiege(stepSeconds);
         StepLure(stepSeconds);
+        StepHandovers();
 
         // A weapon left in the level comes to hand; a uniform is on from the moment it is taken.
         while (Devices.WeaponsFound.Count > 0)

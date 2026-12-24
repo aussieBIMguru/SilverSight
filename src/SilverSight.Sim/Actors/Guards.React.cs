@@ -132,7 +132,8 @@ public sealed partial class Guards
     /// <param name="from">Where the striker stands.</param>
     /// <param name="seconds">Sim time.</param>
     /// <param name="events">Where to report what happens.</param>
-    public bool OnStruck(int figure, Vector3 from, double seconds, List<SimEvent> events)
+    /// <param name="certain">True for a blow that puts anyone down, seen coming or not: the stun device.</param>
+    public bool OnStruck(int figure, Vector3 from, double seconds, List<SimEvent> events, bool certain = false)
     {
         int index = GuardOf(figure);
         if (index < 0)
@@ -151,7 +152,7 @@ public sealed partial class Guards
         push = push.LengthSquared() > 1e-6f ? Vector2.Normalize(push) : Vector2.Zero;
         Vector2 forward = new(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw));
 
-        if (!guard.HasSpotted || guard.Mind == GuardMind.HandsUp)
+        if (certain || !guard.HasSpotted || guard.Mind == GuardMind.HandsUp)
         {
             _figures.KnockOut(figure, seconds, events);
 

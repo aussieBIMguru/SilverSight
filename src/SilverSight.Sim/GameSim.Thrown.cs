@@ -187,6 +187,15 @@ public sealed partial class GameSim
                     continue;
                 }
             }
+            else if (thing.Kind == WeaponKind.Tool)
+            {
+                // The cricket: it starts up where it stops, and can be taken back later.
+                if (StepLureThing(thing))
+                {
+                    _thrown.RemoveAt(i);
+                    continue;
+                }
+            }
             else if (thing.Resting && !PlayerDead && Vector3.Distance(thing.Position, Player.Position + Vector3.UnitY * 0.5f) < KnifePickUpMetres + 0.5f
                 && Vector2.Distance(new Vector2(thing.Position.X, thing.Position.Z), new Vector2(Player.Position.X, Player.Position.Z)) < KnifePickUpMetres)
             {

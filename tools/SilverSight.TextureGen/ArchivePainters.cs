@@ -32,6 +32,99 @@ internal static class ArchivePainters
     }
 
     /// <summary>
+    /// A ventilation grille: a pressed steel frame with a screw at each corner and nine louvres, each a
+    /// lit lip over a dark slot. What the book lift's hatches are faced with.
+    /// </summary>
+    public static Canvas VentGrille()
+    {
+        Rgba steel = C(0x6A7076), lit = C(0x9AA2A8), dark = C(0x24272A), slot = C(0x0C0D0E), screw = C(0x3A3E42);
+        Canvas canvas = new Canvas(S, S).Paint((x, y) => Worn(steel, x, y, S, 16, 381, 0.05f));
+        canvas.Rect(0, 0, S, 2, lit).Rect(0, 0, 2, S, lit).Rect(0, S - 2, S, 2, dark).Rect(S - 2, 0, 2, S, dark);
+        canvas.Rect(6, 6, S - 12, S - 12, dark);
+        for (int louvre = 0; louvre < 9; louvre++)
+        {
+            int y = 8 + louvre * 5 + (louvre > 4 ? 3 : 0);
+            canvas.Rect(8, y, S - 16, 1, lit).Rect(8, y + 1, S - 16, 1, steel).Rect(8, y + 2, S - 16, 2, slot);
+        }
+
+        foreach ((int x, int y) in ((int, int)[])[(3, 3), (S - 5, 3), (3, S - 5), (S - 5, S - 5)])
+        {
+            canvas.Rect(x, y, 2, 2, screw);
+        }
+
+        return canvas.Quantise(Join(Ramp(steel, 4, 0.7f, 1.2f), [lit, dark, slot, screw]));
+    }
+
+    /// <summary>
+    /// A tall building across the roofs at night: dark stone in bays, most windows black and a few lit
+    /// yellow, some blinds half down. Tiles both ways, so a tower is any size.
+    /// </summary>
+    public static Canvas TowerNight()
+    {
+        Rgba stone = C(0x1C1E26), pier = C(0x14151B), pane = C(0x0A0B10), glow = C(0xD8B45A), dim = C(0x7A6432), sill = C(0x2A2C36);
+        Canvas canvas = new Canvas(S, S).Paint((x, y) => Worn(stone, x, y, S, 16, 382, 0.05f));
+        for (int row = 0; row < 4; row++)
+        {
+            for (int column = 0; column < 4; column++)
+            {
+                int px = column * 16, py = row * 16;
+                canvas.Rect(px, py, 2, 16, pier);
+                float pick = Noise.Hash(column, row, 383);
+                Rgba window = pick > 0.86f ? glow : pick > 0.76f ? dim : pane;
+                canvas.Rect(px + 5, py + 3, 8, 9, window).Rect(px + 4, py + 12, 10, 1, sill);
+                if (pick > 0.76f && Noise.Hash(column, row, 384) > 0.5f)
+                {
+                    canvas.Rect(px + 5, py + 3, 8, 4, window.Scaled(0.55f));
+                }
+
+                canvas.Rect(px + 8, py + 3, 1, 9, pier);
+            }
+        }
+
+        return canvas.Quantise(Join(Ramp(stone, 4, 0.6f, 1.3f), [pier, pane, glow, dim, sill, glow.Scaled(0.55f), dim.Scaled(0.55f)]));
+    }
+
+    /// <summary>
+    /// A wall of surveillance monitors: three across and three down in a steel rack, each a grey-green
+    /// picture of a corridor or a door, with scan lines, and one showing nothing but snow.
+    /// </summary>
+    public static Canvas Monitors()
+    {
+        Rgba rack = C(0x2A2C30), edge = C(0x4A4E54), tube = C(0x5E7A6A), dark = C(0x26342C), light = C(0x9CC0A8), lamp = C(0xC03020);
+        Canvas canvas = new(S, S, rack);
+        for (int row = 0; row < 3; row++)
+        {
+            for (int column = 0; column < 3; column++)
+            {
+                int px = 2 + column * 21, py = 2 + row * 21;
+                canvas.Rect(px - 1, py - 1, 20, 19, edge).Rect(px, py, 18, 15, dark);
+                int kind = (row * 3 + column) % 4;
+                for (int y = 0; y < 15; y++)
+                {
+                    for (int x = 0; x < 18; x++)
+                    {
+                        bool on = kind switch
+                        {
+                            0 => Math.Abs(x - 9) < 2 + y / 3,
+                            1 => x > 5 && x < 12 && y > 3,
+                            2 => Noise.Hash(x + column * 31, y + row * 17, 385) > 0.5f,
+                            _ => y > 9 || (x > 12 && y > 4),
+                        };
+                        if (on)
+                        {
+                            canvas.Rect(px + x, py + y, 1, 1, y % 2 == 0 ? tube : light.Mixed(tube, 0.6f));
+                        }
+                    }
+                }
+
+                canvas.Rect(px + 15, py + 16, 2, 1, lamp);
+            }
+        }
+
+        return canvas.Quantise([rack, edge, tube, dark, light, lamp, light.Mixed(tube, 0.6f)]);
+    }
+
+    /// <summary>
     /// A shelf of box files seen spine-on: three shelves to the tile, the boxes in buff, grey and a
     /// faded green, each with a white label and a finger hole. Tiles both ways.
     /// </summary>

@@ -39,18 +39,32 @@ public static partial class Archive
         Typing = "f1.typing", MarshRoom = "f1.marsh", HaskRoom = "f1.hask", FirstCorridor = "f1.corridor",
         Reading = "f2.reading", Index = "f2.index", Chief = "f2.chief", SecondCorridor = "f2.corridor",
         Boiler = "b.boiler", DeadFiles = "b.deadfiles", Duty = "b.duty", BelowCorridor = "b.corridor", Lobby = "b.lobby",
-        Roof = "roof", Cage = "s.cage", CellarHead = "g.cellarhead";
+        Roof = "roof", Cage = "s.cage", CellarHead = "g.cellarhead", Watch = "b.watch";
 
     /// <summary>Ids of the things the mission is about.</summary>
-    public const string ShelfMark = "archive.shelfmark", ChiefKey = "archive.chief_key", Cabinet = "cage.cabinet", WardenFile = "archive.warden_file",
+    public const string ShelfMark = "archive.shelfmark", Cabinet = "cage.cabinet", WardenFile = "archive.warden_file",
         DutyLog = "archive.duty_log", DutyLogSpot = "marsh.terminal.copier", GridSwitch = "duty.switch", FuseBoard = "boiler.fuses", CageReader = "cage.reader",
-        Marsh = "marsh";
+        Marsh = "marsh", TheChief = "chief", Recorder = "watch.recorder", DropStun = "roof.drop.nightcap", DropJammer = "roof.drop.blinker";
 
-    /// <summary>The beams of the grid in the cage, and the camera that watches its door.</summary>
-    public static readonly string[] Grid = ["grid.gate", "grid.high", "grid.low", "grid.jaw.w", "grid.jaw.e"];
+    /// <summary>How many upright beams make one of the grid's two curtains, and how far apart they stand, in metres.</summary>
+    public const int CurtainBeams = 5;
 
-    /// <inheritdoc cref="Grid"/>
-    public const string CageCamera = "cam.cage";
+    /// <inheritdoc cref="CurtainBeams"/>
+    public const float CurtainSpacing = 0.5f;
+
+    /// <summary>
+    /// The beams of the grid in the cage: two curtains of upright beams across the way in, each sliding
+    /// from one side of the cage to the other and back, out of step with one another (Gavin, 24 Dec
+    /// 2026: "a couple of grids moving back/forth and not on the ground/horizontally. Time movement past
+    /// them, clear room at safe beyond").
+    /// </summary>
+    public static readonly string[] Grid =
+    [
+        .. Enumerable.Range(0, CurtainBeams).Select(i => $"grid.a.{i}"), .. Enumerable.Range(0, CurtainBeams).Select(i => $"grid.b.{i}"),
+    ];
+
+    /// <summary>The cameras: on the stair's foot in the stacks, in the lobby above it, and on the corridor below stairs.</summary>
+    public const string CageCamera = "cam.cage", LobbyCamera = "cam.lobby", BelowCamera = "cam.below";
 
     /// <summary>Seconds the grid stays out after its switch or the fuse board is worked. A first guess.</summary>
     public const float GridOutSeconds = 60f;
@@ -79,7 +93,7 @@ public static partial class Archive
 
     private static readonly DoorDef Wooden = new(DoorKind.Swing, "door_panel", OpenSeconds: 0.6f);
     private static readonly DoorDef Steel = new(DoorKind.Swing, "door_metal", OpenSeconds: 0.6f);
-    private static readonly DoorDef Locked = new(DoorKind.Swing, "door_panel", OpenSeconds: 0.6f) { Locked = true, HoldSeconds = 6f };
+    private static readonly DoorDef Hatch = new(DoorKind.Swing, "vent_grille", OpenSeconds: 0.6f) { OneWay = true };
     private static readonly DoorDef CageDoor = new(DoorKind.Slide, "fence_wire", OpenSeconds: 0.8f) { Locked = true, HoldSeconds = 0f };
     private static readonly DoorDef FromInside = new(DoorKind.Swing, "door_metal", OpenSeconds: 0.6f) { OneWay = true };
     private static readonly FogDef Indoors = new(new Vector3(0.03f, 0.03f, 0.035f), 14f, 70f);
@@ -214,16 +228,16 @@ public static partial class Archive
     {
         LevelBuilder b = plan.Builder;
         (string reading, string index, string chief, string corridor) = Floor(
-            b, SecondY, Reading, Index, Chief, SecondCorridor, [Panelled with { Floor = "parquet" }, Office with { Floor = "floor_planks" }, Panelled, Passage], [Dark, Dark, Dark, Dark]);
+            b, SecondY, Reading, Index, Chief, SecondCorridor, [Panelled with { Floor = "parquet" }, Office with { Floor = "floor_planks" }, Panelled, Passage], [Dark, Dark, Lit, Dark]);
         plan.OffLimits.AddRange([reading, index, chief, corridor]);
 
         plan.OffLimits.AddRange(b.Doorway(reading, index, new Vector2(9.85f, 5.5f), 1.8f, 2.4f, Frame));
         plan.OffLimits.AddRange(b.Doorway(reading, corridor, new Vector2(5f, 11.15f), 1.2f, 2.2f, Frame, Wooden));
         plan.OffLimits.AddRange(b.Doorway(index, corridor, new Vector2(15f, 11.15f), 1.2f, 2.2f, Frame, Wooden));
 
-        // Her door is kept locked, and the key is in Marsh's desk. From inside it opens by hand.
-        plan.OffLimits.AddRange(b.Doorway(corridor, chief, new Vector2(25f, 11.15f), 1.1f, 2.2f, Frame, Locked));
-        b.Device(new DeviceDef { Id = "chief.lock", Room = corridor, Position = new Vector3(25.9f, SecondY + 1.2f, 11.33f), Kind = DeviceKind.KeyLock, Key = ChiefKey, Door = new Vector2(25f, 11.15f) });
+        // Her door is shut and not locked: she is in, working late (Gavin, 24 Dec 2026: "Walk in and
+        // speak to her"). The floor is still not yours, and the guard outside does not know she expects you.
+        plan.OffLimits.AddRange(b.Doorway(corridor, chief, new Vector2(25f, 11.15f), 1.1f, 2.2f, Frame, Wooden));
 
         b.BareLamp("reading.lamp.1", reading, new Vector3(3.4f, SecondY + 1.2f, 3.6f), GreenLamp, 4.5f);
         b.BareLamp("reading.lamp.2", reading, new Vector3(3.4f, SecondY + 1.2f, 7.4f), GreenLamp, 4.5f);
@@ -245,7 +259,9 @@ public static partial class Archive
         string corridor = b.Box(BelowCorridor, 0f, 11.3f, 30f, 13.7f, BelowY, BelowCeiling, Cellar, Under);
         string pass = b.Box("b.pass", 10f, 14f, 13f, 18f, BelowY, BelowCeiling, Cellar, Under);
         string lobby = b.Box(Lobby, 10f, 18.3f, 20.8f, 20.3f, BelowY, BelowCeiling, Cellar, Under);
-        plan.OffLimits.AddRange([boiler, dead, duty, corridor, pass, lobby]);
+        string watch = b.Box(Watch, 0.3f, 14f, 9.7f, 18f, BelowY, BelowCeiling, Cellar with { Floor = "floor_tiles" }, room => Under(room) with { Ambient = new Vector3(0.08f, 0.1f, 0.095f) });
+        plan.OffLimits.AddRange([boiler, dead, duty, corridor, pass, lobby, watch]);
+        plan.OffLimits.AddRange(b.Doorway(corridor, watch, new Vector2(7.6f, 13.85f), 1f, 2.1f, Frame, Steel));
 
         plan.OffLimits.AddRange(b.Doorway(boiler, corridor, new Vector2(5f, 11.15f), 1.1f, 2.1f, Frame, Steel));
         plan.OffLimits.AddRange(b.Doorway(dead, corridor, new Vector2(15f, 11.15f), 1.6f, 2.2f, Frame));
@@ -343,7 +359,7 @@ public static partial class Archive
         LevelBuilder b = plan.Builder;
         (float Y, string House, DoorDef? Door)[] floors =
         [
-            (TopTierY, TopEast, null), (BelowY, Duty, FromInside), (0f, Post, null), (FirstY, HaskRoom, FromInside), (SecondY, Chief, FromInside), (RoofY, Roof, Steel),
+            (TopTierY, TopEast, null), (BelowY, Duty, Hatch), (0f, Post, null), (FirstY, HaskRoom, Hatch), (SecondY, Chief, Hatch), (RoofY, Roof, Steel),
         ];
         const float x0 = 30.3f, x1 = 31.5f, z0 = 1.4f, cell = 1.2f, reach = 1.9f;
         for (int i = 0; i < floors.Length; i++)
@@ -359,9 +375,15 @@ public static partial class Archive
                 b.Ladder($"lift.ladder.{i}", plan.Cells[i - 1], new Vector2(x0 + 0.2f, north), new Vector2(x1 - 0.2f, north), floors[i - 1].Y, floors[i].Y, "ladder");
             }
 
-            // The roof's is a door, the rest hatches a book trolley goes through.
+            // Each is a ventilator a book trolley's worth across, faced with a louvred grille that
+            // swings; the two that are the ways in stand open, with their grilles off beside them.
             bool roof = i == floors.Length - 1;
             plan.OffLimits.AddRange(b.Doorway(id, floors[i].House, new Vector2(30.15f, north + cell / 2f), roof ? 0.9f : 0.8f, roof ? 2f : 1.15f, Shaft, floors[i].Door));
+            if (floors[i].Door is null)
+            {
+                float fy = floors[i].Y;
+                b.Scenery($"lift.grille.{i}", floors[i].House, new Vector3(29.9f, fy, north + cell + 0.15f), new Vector3(29.96f, fy + 1.15f, north + cell + 0.95f), "vent_grille", 1.15f);
+            }
             b.BareLamp($"lift.lamp.{i}", id, new Vector3(31.35f, floors[i].Y + 1.6f, north + cell / 2f), RedLamp * 0.6f, 3.5f);
         }
     }
@@ -377,5 +399,6 @@ public static partial class Archive
 
         string roof = b.Box(Roof, 0f, 0f, 30f, 18f, RoofY, RoofY + 1.1f, Leads, room => Open(room) with { RailEdges = [North, South, West] });
         plan.OffLimits.Add(roof);
+        b.Lamp("roof.lamp.hatch", roof, new Vector3(29.85f, RoofY + 2.3f, 8f), CoolLamp, 7f);
     }
 }

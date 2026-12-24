@@ -139,6 +139,12 @@ public enum SimEventKind
     ObjectiveFailed,
     /// <summary>Every objective is done and the way out reached.</summary>
     MissionComplete,
+    /// <summary>A thrown lure has come to rest and started up: a whistle from where it lies.</summary>
+    LureWhistle,
+    /// <summary>A lure chirped where it lies.</summary>
+    LureChirp,
+    /// <summary>The stun device was worked: a short hard buzz at the hand.</summary>
+    StunBuzz,
 }
 
 /// <summary>One event.</summary>

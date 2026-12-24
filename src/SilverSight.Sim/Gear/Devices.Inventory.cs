@@ -147,6 +147,15 @@ public sealed partial class Devices
         }
     }
 
+    /// <summary>Takes one item out of the level before play, by id: something the player was issued instead.</summary>
+    public void WithholdItem(string id)
+    {
+        for (int i = 0; i < _itemTaken.Length; i++)
+        {
+            _itemTaken[i] |= _level.Def.Items[i].Id == id;
+        }
+    }
+
     /// <summary>What an item is called on screen.</summary>
     public static string NameOf(ItemKind kind, CardLevel card) =>
         kind == ItemKind.Card ? CardNames[(int)card] : ItemNames[(int)kind];

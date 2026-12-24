@@ -212,6 +212,21 @@ public sealed class PlayerWeapons
             BurstCount = 0;
         }
 
+        // Tools that wind themselves up do so whether or not they are in the hand.
+        for (int i = 0; i < _slots.Count; i++)
+        {
+            WeaponSlot winding = _slots[i];
+            if (winding.RechargeLeft > 0f)
+            {
+                winding.RechargeLeft -= stepSeconds;
+                if (winding.RechargeLeft <= 0f)
+                {
+                    winding.RechargeLeft = 0f;
+                    winding.Magazine = winding.Definition.MagazineSize;
+                }
+            }
+        }
+
         if (Current is not WeaponSlot slot)
         {
             return WeaponSignal.None;
@@ -414,6 +429,7 @@ public sealed class PlayerWeapons
             }
 
             slot.Magazine--;
+            slot.RechargeLeft = gun.RechargeSeconds;
             _sinceShot = 0f;
             Enter(WeaponPhase.Firing);
             return WeaponSignal.ToolUsed;
@@ -448,7 +464,10 @@ public sealed class PlayerWeapons
         return empty && firePressed ? WeaponSignal.DryFire : WeaponSignal.None;
     }
 
-    /// <summary>Sets how many uses a carried tool has in it: the kettle, filled at a tap or emptied. Does nothing if it isn't carried.</summary>
+    /// <summary>
+    /// Sets how many uses a carried tool has in it: the kettle, filled at a tap or emptied; a use that
+    /// found nothing to work on, given back. Does nothing if it isn't carried.
+    /// </summary>
     public void SetUses(string toolId, int uses)
     {
         for (int i = 0; i < _slots.Count; i++)
@@ -456,6 +475,7 @@ public sealed class PlayerWeapons
             if (_slots[i].Definition.Id == toolId)
             {
                 _slots[i].Magazine = Math.Clamp(uses, 0, _slots[i].Definition.MagazineSize);
+                _slots[i].RechargeLeft = _slots[i].Magazine > 0 ? 0f : _slots[i].RechargeLeft;
             }
         }
     }

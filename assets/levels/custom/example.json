@@ -606,7 +606,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,

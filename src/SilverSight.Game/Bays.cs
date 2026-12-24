@@ -85,7 +85,7 @@ public static class Bays
     /// <param name="seed">The sim's seed: the same seed and the same commands give the same run.</param>
     public static GameSim NewSim(Level level, string? bay, Difficulty difficulty, uint seed = 1)
     {
-        GameSim sim = GameSim.AtPad(level, StartPad(level, bay, out _), difficulty: difficulty, seed: seed, loadout: LoadoutOf(level));
+        GameSim sim = GameSim.AtPad(level, StartPad(level, bay, out _), difficulty: difficulty, seed: seed, loadout: LoadoutOf(level, difficulty));
         Equip(sim, bay);
         return sim;
     }
@@ -96,7 +96,7 @@ public static class Bays
     /// </summary>
     public static GameSim NewSimAt(Level level, string? bay, Difficulty difficulty, N.Vector3 position, float yaw)
     {
-        GameSim sim = new(level, position, yaw, loadout: LoadoutOf(level), difficulty: difficulty);
+        GameSim sim = new(level, position, yaw, loadout: LoadoutOf(level, difficulty), difficulty: difficulty);
         Equip(sim, bay);
         return sim;
     }
@@ -105,13 +105,17 @@ public static class Bays
     /// What you start a level with: the weapons its mission issues, in its order, or every weapon there is
     /// if it issues none (a test bay). A knife or grenades come in the number the mission says.
     /// </summary>
-    public static IReadOnlyList<WeaponDefinition> LoadoutOf(Level level)
+    /// <param name="level">The level.</param>
+    /// <param name="difficulty">The clearance: some things are issued only up to one, and left in the level above it. Null for everything.</param>
+    public static IReadOnlyList<WeaponDefinition> LoadoutOf(Level level, Difficulty? difficulty = null)
     {
         LoadoutItem[] issued = level.Def.Mission?.Loadout ?? [];
         if (issued.Length == 0)
         {
             return Arsenal.Everything;
         }
+
+        issued = [.. issued.Where(item => difficulty is null || item.IssuedAt(difficulty))];
 
         List<WeaponDefinition> loadout = [];
         foreach (LoadoutItem item in issued)

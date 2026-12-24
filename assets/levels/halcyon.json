@@ -6303,7 +6303,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6327,7 +6328,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6351,7 +6353,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6375,7 +6378,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6399,7 +6403,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6423,7 +6428,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6450,7 +6456,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6474,7 +6481,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6498,7 +6506,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6522,7 +6531,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6546,7 +6556,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6570,7 +6581,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6594,7 +6606,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6621,7 +6634,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6647,7 +6661,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6674,7 +6689,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6700,7 +6716,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6727,7 +6744,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6755,7 +6773,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6784,7 +6803,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6813,7 +6833,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6839,7 +6860,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6866,7 +6888,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6893,7 +6916,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6920,7 +6944,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -6946,7 +6971,8 @@
           "Hidden": false,
           "Asleep": false,
           "Seated": false,
-          "ChecksFaces": false
+          "ChecksFaces": false,
+          "Torch": false
         },
         "Role": "None",
         "Captor": null,
@@ -7778,6 +7804,8 @@
       "CrowdCover": false,
       "FleeTo": [],
       "SmallTalk": [],
+      "Handovers": [],
+      "Senses": null,
       "UniformTaken": null,
       "CoverName": "PASSENGER",
       "CoverNoRunning": false,

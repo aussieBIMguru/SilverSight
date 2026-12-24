@@ -36,7 +36,7 @@ You stop him. There's peace, for now. Then a room full of comfortable people clo
 
 **Section Chief Maud Ellery.** Calm, kind, exact. Remembers your birthday. Every order carries her neat signature. **In too deep and looking for the door:** she isn't cruel and she isn't a believer, she's frightened, clever and out of time. She truly likes you, and uses you anyway.
 
-**Odette Marsh, the chief's secretary.** Sharper than anyone in the building and always gets the last word. The flirting is a game, and she's winning. She types Ellery's orders, so she's **first to see the pattern**. *Yellow sticky notes, typed.*
+**Odette Marsh, the chief's secretary** (seen at her desk and heard in the Archive, Gavin, 24 Dec 2026; elsewhere in notes)**.** Sharper than anyone in the building and always gets the last word. The flirting is a game, and she's winning. She types Ellery's orders, so she's **first to see the pattern**. *Yellow sticky notes, typed.*
 
 **Barnaby Quill, equipment.** Cheerful, brilliant, with an alarming safety record. His notes always include what went wrong in testing. *Green ink, singed corners.*
 

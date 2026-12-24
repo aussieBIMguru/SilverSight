@@ -139,7 +139,7 @@ public static partial class Archive
         Hang(b, MarshRoom, "rug", new Vector3(11.6f, y + 0.005f, 5.2f), new Vector3(15.8f, y + 0.02f, 8.4f), 4.2f);
         Hang(b, MarshRoom, "painting_still", new Vector3(10.02f, y + 1.4f, 1.2f), new Vector3(10.06f, y + 2.3f, 2.4f), 1.2f);
         Windows(b, MarshRoom, y, 10f);
-        b.Item(ChiefKey, MarshRoom, new Vector3(15.05f, y, 3.3f), ItemKind.Key);
+
         b.Device(new DeviceDef { Id = DutyLogSpot, Room = MarshRoom, Position = new Vector3(18.66f, y + 1f, 8.1f), Kind = DeviceKind.PlantSpot, Plant = ItemKind.Copier, Holds = DutyLog });
 
         // Hask's office: a plain desk, a wall of books, a map, and his coat still on the hook.
@@ -195,9 +195,9 @@ public static partial class Archive
         Stand(b, Index, y, 14.6f, 0.25f, 15.6f, 0.75f, 0.76f, "wood_dark", 1f);
         Windows(b, Index, y, 10f);
 
-        // The Chief's office: a big desk, her card in its tray, two armchairs, books, a portrait.
+        // The Chief's office: a big desk with her behind it, two armchairs, books, a portrait.
         Stand(b, Chief, y, 24f, 2.8f, 27f, 3.8f, 0.78f, "wood_polished", 1.4f);
-        Stand(b, Chief, y, 25.25f, 1.9f, 25.75f, 2.4f, 0.5f, "carpet_red", 0.6f);
+        Stand(b, Chief, y, 25.28f, 1.78f, 25.72f, 2.22f, 0.45f, "carpet_red", 0.6f);
         On(b, Chief, y + 0.78f, 24.3f, 3f, 24.9f, 3.5f, 0.06f, "paper", 0.5f);
         On(b, Chief, y + 0.78f, 25.3f, 3.3f, 25.5f, 3.5f, 0.42f, "brass", 0.3f);
         Stand(b, Chief, y, 23.6f, 5.6f, 24.3f, 6.3f, 0.5f, "carpet_red", 0.7f);
@@ -207,7 +207,6 @@ public static partial class Archive
         Hang(b, Chief, "painting_portrait", new Vector3(26.6f, y + 1.3f, 10.94f), new Vector3(27.8f, y + 2.7f, 10.98f), 1.4f);
         Hang(b, Chief, "rug", new Vector3(22.6f, y + 0.005f, 1.6f), new Vector3(28.4f, y + 0.02f, 7.2f), 5.6f);
         Windows(b, Chief, y, 20f);
-        b.Item("chief.card", Chief, new Vector3(27.35f, y, 3.3f), ItemKind.Card, CardLevel.Red);
 
     }
 
@@ -228,7 +227,7 @@ public static partial class Archive
         b.Device(new DeviceDef
         {
             Id = FuseBoard, Room = Boiler, Position = new Vector3(9.67f, y + 1.4f, 7f), Kind = DeviceKind.BreakerBox,
-            Links = [.. Grid, CageCamera, "cam.lobby"], RestoreSeconds = GridOutSeconds,
+            Links = [.. Grid, CageCamera, LobbyCamera, BelowCamera], RestoreSeconds = GridOutSeconds,
         });
 
         // The dead files: four ranks of them, to the ceiling.
@@ -268,16 +267,90 @@ public static partial class Archive
             YawDegrees = -70f, SweepDegrees = 40f, RangeMetres = 7f, ConeDegrees = 26f, PeriodSeconds = 8f,
         });
         Stand(b, Lobby, y, 14.9f, 19.6f, 15.35f, 20.05f, 0.45f, "wood_dark", 0.6f);
+
+        // A camera at the west end of the corridor below stairs, looking east along it: it sees whoever
+        // comes to the surveillance room's door or the boiler's.
+        b.Device(new DeviceDef
+        {
+            Id = BelowCamera, Room = BelowCorridor, Position = new Vector3(0.25f, y + 2.7f, 12.5f), Kind = DeviceKind.Camera,
+            YawDegrees = -90f, SweepDegrees = 16f, RangeMetres = 9f, ConeDegrees = 26f, PeriodSeconds = 7f,
+        });
+
+        // The surveillance room (Gavin: "a surveillance room where you can rewrite camera evidence as an
+        // objective"): a wall of monitors, the recorder under them with its reels, a desk and a chair
+        // for whoever watches, a cabinet of spare tape, and the only light the screens' own.
+        Stand(b, Watch, y, 1f, 17.3f, 8.4f, 17.8f, 0.9f, "console", 1.2f);
+        Hang(b, Watch, "monitors", new Vector3(1f, y + 0.95f, 17.9f), new Vector3(8.4f, y + 2.6f, 17.96f), 1.65f);
+        Stand(b, Watch, y, 3f, 15.4f, 6.2f, 16.2f, 0.76f, "wood_dark", 1.2f);
+        On(b, Watch, y + 0.76f, 3.3f, 15.6f, 3.9f, 16f, 0.04f, "paper", 0.5f);
+        On(b, Watch, y + 0.76f, 5.4f, 15.6f, 5.65f, 15.85f, 0.24f, "gun_steel", 0.3f);
+        Stand(b, Watch, y, 4.38f, 14.5f, 4.82f, 14.94f, 0.45f, "wood_dark", 0.6f);
+        Stand(b, Watch, y, 0.5f, 14.3f, 1.1f, 16.4f, 1.9f, "metal_panel", 1f);
+        Stand(b, Watch, y, 8.9f, 15f, 9.5f, 16.6f, 1.4f, "filing_cabinet", 1.4f);
+        Hang(b, Watch, "notice_board", new Vector3(2.2f, y + 1.1f, 14.02f), new Vector3(3.8f, y + 2.1f, 14.06f), 1.6f);
+        b.BareLamp("watch.screens", Watch, new Vector3(4.7f, y + 1.8f, 17.2f), new Vector3(0.5f, 0.85f, 0.65f), 6f);
+        b.BareLamp("watch.recorder.light", Watch, new Vector3(7.6f, y + 1.1f, 17.2f), RedLamp, 2.4f);
+        b.Device(new DeviceDef { Id = Recorder, Room = Watch, Position = new Vector3(7.6f, y + 1f, 17.28f), Kind = DeviceKind.Recorder, UseSeconds = WipeSeconds });
     }
+
+    /// <summary>Seconds of holding Use to wipe the night's tapes. A first guess.</summary>
+    public const float WipeSeconds = 6f;
 
     private static void FurnishRoof(LevelBuilder b)
     {
-        // The roof: the reading room's skylight glowing, chimney stacks, a water tank.
-        b.Prop("roof.skylight", Roof, new Vector3(2f, RoofY, 3f), new Vector3(7f, RoofY + 0.5f, 8f), "window_glow", 2.5f);
-        b.BareLamp("roof.skylight.glow", Roof, new Vector3(4.5f, RoofY + 0.9f, 5.5f), GreenLamp * 0.7f, 6f);
-        b.Prop("roof.stack.1", Roof, new Vector3(12f, RoofY, 8f), new Vector3(13.2f, RoofY + 2.2f, 9.2f), "tenement", 2f);
-        b.Prop("roof.stack.2", Roof, new Vector3(20f, RoofY, 13f), new Vector3(21.2f, RoofY + 2.2f, 14.2f), "tenement", 2f);
-        b.Prop("roof.tank", Roof, new Vector3(23f, RoofY, 2f), new Vector3(26f, RoofY + 1.6f, 4.4f), "hull_plate", 1.6f);
-        b.Prop("roof.motor", Roof, new Vector3(28.2f, RoofY, 9.2f), new Vector3(29.6f, RoofY + 1.4f, 10.8f), "engine", 1.4f);
+        float r = RoofY;
+
+        // The roof, made to look like one (Gavin: "the roof looks weird, maybe some towers beyond that
+        // look more like a rooftop area"). The reading room's skylight glowing; the lift's motor house
+        // against the east parapet with the hatch beside it; three chimney stacks with their pots; a
+        // water tank up on legs; a ventilator cowl, duckboards, an aerial mast with a red lamp.
+        b.Prop("roof.skylight", Roof, new Vector3(2f, r, 3f), new Vector3(7f, r + 0.5f, 8f), "window_glow", 2.5f);
+        b.BareLamp("roof.skylight.glow", Roof, new Vector3(4.5f, r + 0.9f, 5.5f), GreenLamp * 0.7f, 6f);
+        b.Prop("roof.motorhouse", Roof, new Vector3(27.2f, r, 9.4f), new Vector3(29.8f, r + 2.5f, 12.6f), "wall_stone", 2.5f);
+        b.Prop("roof.motorhouse.cap", Roof, new Vector3(27f, r + 2.5f, 9.2f), new Vector3(29.9f, r + 2.7f, 12.8f), "roof_felt", 2f);
+        Hang(b, Roof, "vent_grille", new Vector3(27.14f, r + 0.9f, 10.4f), new Vector3(27.2f, r + 1.9f, 11.6f), 1.2f);
+        foreach ((int n, float x, float z) in ((int, float, float)[])[(1, 11.5f, 8.2f), (2, 19.6f, 13.2f), (3, 14.6f, 1.2f)])
+        {
+            b.Prop($"roof.stack.{n}", Roof, new Vector3(x, r, z), new Vector3(x + 1.6f, r + 2.4f, z + 1.1f), "tenement", 2.4f);
+            b.Prop($"roof.stack.{n}.cap", Roof, new Vector3(x - 0.1f, r + 2.4f, z - 0.1f), new Vector3(x + 1.7f, r + 2.55f, z + 1.2f), "wall_stone", 1f);
+            b.Prop($"roof.stack.{n}.pot.a", Roof, new Vector3(x + 0.2f, r + 2.55f, z + 0.35f), new Vector3(x + 0.6f, r + 3.1f, z + 0.75f), "hull_rust", 0.6f);
+            b.Prop($"roof.stack.{n}.pot.b", Roof, new Vector3(x + 1f, r + 2.55f, z + 0.35f), new Vector3(x + 1.4f, r + 3.1f, z + 0.75f), "hull_rust", 0.6f);
+        }
+
+        foreach ((float x, float z) in ((float, float)[])[(22.4f, 1.6f), (25.6f, 1.6f), (22.4f, 4.2f), (25.6f, 4.2f)])
+        {
+            b.Prop(FormattableString.Invariant($"roof.tank.leg.{x:0.#}.{z:0.#}"), Roof, new Vector3(x, r, z), new Vector3(x + 0.2f, r + 1f, z + 0.2f), "metal_panel", 1f);
+        }
+
+        b.Prop("roof.tank", Roof, new Vector3(22.2f, r + 1f, 1.4f), new Vector3(26f, r + 2.8f, 4.6f), "hull_plate", 1.8f);
+        b.Prop("roof.cowl", Roof, new Vector3(9f, r, 13.6f), new Vector3(10f, r + 1.1f, 14.6f), "metal_panel", 1f);
+        b.Prop("roof.cowl.top", Roof, new Vector3(8.85f, r + 1.1f, 13.45f), new Vector3(10.15f, r + 1.3f, 14.75f), "vent_grille", 1.3f);
+        b.Prop("roof.mast.foot", Roof, new Vector3(16.8f, r, 15.6f), new Vector3(17.4f, r + 0.4f, 16.2f), "concrete_wall", 1f);
+        b.Prop("roof.mast", Roof, new Vector3(17.04f, r + 0.4f, 15.84f), new Vector3(17.16f, r + 5.4f, 15.96f), "metal_panel", 1f);
+        b.BareLamp("roof.mast.lamp", Roof, new Vector3(17.1f, r + 5.5f, 15.9f), RedLamp, 5f);
+        Hang(b, Roof, "floor_planks", new Vector3(26.4f, r + 0.005f, 6.6f), new Vector3(29.6f, r + 0.05f, 9f), 1f);
+        Hang(b, Roof, "floor_planks", new Vector3(8f, r + 0.005f, 9.2f), new Vector3(26.4f, r + 0.05f, 10f), 1f);
+
+        // The dead drop (Gavin: "in secret/covert, you get a dead drop with tranq and jammer up here as
+        // an objective, agent you just begin with it"): a tin box behind the western chimney stack,
+        // out of sight of the hatch, with the two of them in it.
+        b.Prop("roof.drop.box", Roof, new Vector3(11.7f, r, 9.6f), new Vector3(12.5f, r + 0.3f, 10.1f), "crate_metal", 0.8f);
+        b.Weapon(DropStun, Roof, new Vector3(11.3f, r, 10.5f), Weapons.Arsenal.Nightcap.Id);
+        b.Weapon(DropJammer, Roof, new Vector3(12.6f, r, 10.6f), Weapons.Arsenal.Blinker.Id);
+
+        // Beyond the parapet the town goes on: taller buildings on three sides, a few windows lit, and
+        // further off two towers over everything. They stand on the ground; only their tops are seen.
+        (string Id, float X0, float Z0, float X1, float Z1, float Top)[] towers =
+        [
+            ("north.a", -8f, -30f, 6f, -12f, r + 9f), ("north.b", 9f, -34f, 20f, -13f, r + 16f), ("north.c", 23f, -30f, 38f, -12f, r + 6f),
+            ("west.a", -22f, -6f, -6f, 8f, r + 7f), ("west.b", -26f, 11f, -7f, 26f, r + 13f),
+            ("south.a", -4f, 24f, 9f, 40f, r + 8f), ("south.b", 12f, 26f, 22f, 44f, r + 20f), ("south.c", 25f, 24f, 40f, 38f, r + 5f),
+            ("east.a", 38f, -4f, 52f, 9f, r + 11f), ("east.b", 37f, 12f, 50f, 24f, r + 4f),
+        ];
+        foreach ((string id, float x0, float z0, float x1, float z1, float top) in towers)
+        {
+            b.Scenery("skyline." + id, Roof, new Vector3(x0, 0f, z0), new Vector3(x1, top, z1), "tower_night", 6f);
+            b.Scenery("skyline." + id + ".roof", Roof, new Vector3(x0 - 0.4f, top, z0 - 0.4f), new Vector3(x1 + 0.4f, top + 0.4f, z1 + 0.4f), "roof_felt", 3f);
+        }
     }
 }

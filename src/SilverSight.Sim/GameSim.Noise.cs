@@ -58,7 +58,13 @@ public sealed partial class GameSim
                 Guards.OnNoise(at, Player.Room, metres, gunshot: false, NoiseEverySeconds);
             }
 
-            Devices.OnNoise(at, Player.Room, metres);
+            // Nor does a microphone in a room where staff walk send a man for a member of staff walking.
+            // (ARCHIVE's hall has one: every step under cover fetched the nearest guard to look round
+            // where you stood. Gavin: "they should be chill on lower levels unless youre hostile".)
+            if (!unremarkable)
+            {
+                Devices.OnNoise(at, Player.Room, metres);
+            }
 
             // Feet on a thin roof are heard in the room beneath it, as if they were in it.
             Vector3 under = Player.Position - Vector3.UnitY * HeardBelowMetres;
