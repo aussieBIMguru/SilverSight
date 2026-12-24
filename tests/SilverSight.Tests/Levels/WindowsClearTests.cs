@@ -115,6 +115,16 @@ public sealed class WindowsClearTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void Archive_NothingCoversAWindow()
+    {
+        LevelDef def = Archive.Build(out _);
+        List<string> found = Covered(def);
+        found.ForEach(output.WriteLine);
+        Assert.True(def.Props.Count(IsPane) >= 16, "The house's windows were not found.");
+        Assert.Empty(found);
+    }
+
+    [Fact]
     public void Platform_NothingCoversAWindow()
     {
         LevelDef def = PlatformRig.Build(out _);

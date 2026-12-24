@@ -15,7 +15,7 @@ namespace SilverSight.Tests.World;
 public sealed class FloatingThingsTests(ITestOutputHelper output)
 {
     /// <summary>Every level that is built, by its bay.</summary>
-    public static TheoryData<string> Bays => [PlatformRig.Bay, Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay];
+    public static TheoryData<string> Bays => [PlatformRig.Bay, Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay];
 
     [Theory]
     [MemberData(nameof(Bays))]
@@ -35,7 +35,7 @@ public sealed class FloatingThingsTests(ITestOutputHelper output)
 
         // TODO(R17): only VIENNA has been gone through. The other levels' lists are written to the
         // test's output for whoever has each level in hand; hold each to the rule as it is cleared.
-        if (bay == Vienna.Bay)
+        if (bay == Vienna.Bay || bay == Archive.Bay)
         {
             Assert.Empty(floating);
         }

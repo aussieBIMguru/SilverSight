@@ -15,6 +15,10 @@ public sealed partial class GameSim
         {
             UseCamera();
         }
+        else if (Weapons.Current?.Definition.Id == Arsenal.Cricket.Id)
+        {
+            SetLure();
+        }
         else
         {
             UseKettle();

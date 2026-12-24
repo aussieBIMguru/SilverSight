@@ -150,6 +150,7 @@ public sealed partial class Devices
         PickUp(player.Feet, events, messages);
         DropCardsOfFallenGuards();
         Watch(player, stepSeconds, seconds, events);
+        RestoreBreakers(stepSeconds, messages);
         WatchLasers(player, stepSeconds, seconds, events);
         _doneUntilReleased &= useHeld;
         if (Mode != ScreenMode.None)
@@ -550,7 +551,8 @@ public sealed partial class Devices
             case DeviceKind.BreakerBox:
                 status.State = status.State == DeviceState.Working ? DeviceState.Off : DeviceState.Working;
                 SwitchLinks(def, powered: status.State == DeviceState.Working);
-                messages.Add(status.State == DeviceState.Working ? "POWER ON" : "POWER OFF");
+                status.RestoreLeft = status.State == DeviceState.Off ? def.RestoreSeconds : 0f;
+                messages.Add(status.State == DeviceState.Working ? "POWER ON" : def.RestoreSeconds > 0f ? $"POWER OFF FOR {def.RestoreSeconds:0} SECONDS" : "POWER OFF");
                 break;
 
             case DeviceKind.Terminal:

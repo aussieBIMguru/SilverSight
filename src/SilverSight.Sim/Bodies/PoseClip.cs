@@ -399,11 +399,26 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>House security in plain clothes: a grey suit, bare-headed, and not there for the music.</summary>
     public static Outfit Security { get; } = Traveller with { Name = "security", Face = "face_guard_a", Head = "hair_dark" };
 
+    /// <summary>The Registry's night staff: a dark blue tunic and cap (LOOKS.md, mission 6). They are on your side.</summary>
+    public static Outfit Registry { get; } = new("registry", "face_guard_b", "hair_brown", "cap_blue", "uniform_blue", "cloth_blue", "skin", "boot");
+
+    /// <summary>A woman of the night staff, in the same blue, her hair in a bob under the cap.</summary>
+    public static Outfit RegistryWoman { get; } = Registry with
+    {
+        Name = "registry_woman", Build = BodyBuild.Woman, Face = "face_woman_a", Head = "hair_dark", Hair = "hair_all_dark",
+    };
+
+    /// <summary>Odette Marsh, the Chief's secretary: a blouse and skirt in her own teal, red hair to the jaw (LOOKS.md).</summary>
+    public static Outfit MarshLook { get; } = new("marsh", "face_marsh", "hair_red", null, "blouse_teal", "cloth_teal", "skin", "boot")
+    {
+        Build = BodyBuild.Woman, Skirt = SkirtLength.Knee, Legs = "skin", Hair = "hair_all_red",
+    };
+
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
     [
         Guard, Officer, BareHeaded, Crew, CrewWoman, CoatWoman, CoatMan, EveningDress, Sentry, OfficerCoat, Soldier, Commandant, Clerk, Traveller, TravellerWoman,
-        Police, Plainclothes, Hired, HiredHat, Guest, GuestDark, EveningDressRed, Waiter, Security,
+        Police, Plainclothes, Hired, HiredHat, Guest, GuestDark, EveningDressRed, Waiter, Security, Registry, RegistryWoman, MarshLook,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

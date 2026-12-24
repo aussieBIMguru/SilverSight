@@ -639,6 +639,7 @@
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
+        "RestoreSeconds": 0,
         "Needed": false
       },
       {
@@ -664,6 +665,7 @@
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
+        "RestoreSeconds": 0,
         "Needed": false
       },
       {
@@ -691,6 +693,7 @@
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
+        "RestoreSeconds": 0,
         "Needed": false
       }
     ],

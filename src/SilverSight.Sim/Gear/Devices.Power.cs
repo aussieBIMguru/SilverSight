@@ -123,6 +123,30 @@ public sealed partial class Devices
         }
     }
 
+    /// <summary>Counts down every breaker that restores itself, and brings its power back when the time is up.</summary>
+    private void RestoreBreakers(float stepSeconds, List<string> messages)
+    {
+        for (int i = 0; i < _status.Length; i++)
+        {
+            DeviceStatus status = _status[i];
+            if (status.RestoreLeft <= 0f)
+            {
+                continue;
+            }
+
+            status.RestoreLeft -= stepSeconds;
+            if (status.RestoreLeft <= 0f && status.State == DeviceState.Off)
+            {
+                status.State = DeviceState.Working;
+                SwitchLinks(_level.Def.Devices[i], powered: true);
+                messages.Add("POWER BACK ON");
+            }
+        }
+    }
+
+    /// <summary>Seconds until a breaker that restores itself comes back on; 0 if it is on, or stays off.</summary>
+    public float RestoreLeft(int device) => device >= 0 && device < _status.Length ? MathF.Max(0f, _status[device].RestoreLeft) : 0f;
+
     /// <summary>
     /// A breaker box switches what it is linked to. Cutting the power leaves a dark camera or spotlight for a
     /// guard to wonder at; things that are broken, or whose wire was cut by hand, stay as they are.
