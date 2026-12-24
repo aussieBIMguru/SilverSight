@@ -1,0 +1,52 @@
+using SilverSight.Sim.Gear;
+using SilverSight.Sim.Missions;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim;
+
+// Doors that let go when an objective is done (MissionDef.Unlocks; SUMMIT's dome and its dish).
+public sealed partial class GameSim
+{
+    private bool[]? _unlocked;
+
+    /// <summary>How many of the mission's held doors have let go so far.</summary>
+    public int DoorsLetGo { get; private set; }
+
+    private void StepUnlocks()
+    {
+        UnlockDef[] unlocks = Level.Def.Mission?.Unlocks ?? [];
+        if (unlocks.Length == 0)
+        {
+            return;
+        }
+
+        _unlocked ??= new bool[unlocks.Length];
+        for (int i = 0; i < unlocks.Length; i++)
+        {
+            UnlockDef unlock = unlocks[i];
+            if (_unlocked[i] || Mission.StateOf(unlock.After) != ObjectiveState.Done)
+            {
+                continue;
+            }
+
+            _unlocked[i] = true;
+            int door = Devices.DoorNear(Level, unlock.Door, unlock.Y);
+            if (door < 0)
+            {
+                continue;
+            }
+
+            State.DoorLocked[door] = false;
+            DoorsLetGo++;
+            if (unlock.Wave > 0)
+            {
+                Guards.CallOut(unlock.Wave);
+            }
+
+            if (unlock.Message.Length > 0)
+            {
+                Messages.Add(unlock.Message);
+            }
+        }
+    }
+}

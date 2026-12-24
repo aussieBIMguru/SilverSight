@@ -281,6 +281,9 @@ public sealed record MissionDef(string Title)
     /// <summary>Men who come looking for the player as they get on (JUNGLE). Empty for none.</summary>
     public PartyDef[] Parties { get; init; } = [];
 
+    /// <summary>Doors that are let go when an objective is done (SUMMIT's dome, shut until the dish is down). Empty for none.</summary>
+    public UnlockDef[] Unlocks { get; init; } = [];
+
     /// <summary>
     /// Ids of the rooms no ordinary soldier may be in: in a uniform, being seen there is as odd as running
     /// or crouching, and a guard's doubt builds (BRIEF §9).
@@ -484,6 +487,16 @@ public sealed record SensesDef
 
     /// <summary>Multiplies how far the player's footsteps carry: below 1 is quieter.</summary>
     public float StepNoiseScale { get; init; } = 1f;
+
+    /// <summary>
+    /// The light at or under which someone counts as in the dark, and at or over which as fully lit
+    /// (<see cref="Actors.GuardTuning.DarkBelow"/>, <see cref="Actors.GuardTuning.LitAbove"/>); 0 for the usual. For a
+    /// level whose own light is high without being a light to be seen by: snow at dusk (SUMMIT).
+    /// </summary>
+    public float DarkBelow { get; init; }
+
+    /// <inheritdoc cref="DarkBelow"/>
+    public float LitAbove { get; init; }
 }
 
 /// <summary>

@@ -96,10 +96,10 @@ public sealed class SummitRuleTests(ITestOutputHelper output)
     [Fact]
     public void InAWhiteout_NobodySeesPastAFewMetres_AndWhenItThinsTheyDoAgain()
     {
-        // On the first leg, in plain view of the man behind the crates nine metres off, and of others.
+        // On the first leg, in plain view of the man behind the sandbags seven metres off, and of others.
         // Nobody senses anything until the moment being tried, so nobody has fired yet.
         Level level = SummitTests.Build();
-        GameSim sim = Bays.NewSimAt(level, Summit.Bay, Difficulty.Agent, new Vector3(60f, Summit.LegAY, 35.9f), MathF.PI / 2f);
+        GameSim sim = Bays.NewSimAt(level, Summit.Bay, Difficulty.Agent, new Vector3(80f, Summit.LegAY, 33f), MathF.PI / 2f);
         sim.Guards.Frozen = true;
         SummitTests.Run(sim, 60f, () => sim.Seconds >= 22.6);
         Assert.True(sim.Whiteout);
@@ -127,7 +127,7 @@ public sealed class SummitRuleTests(ITestOutputHelper output)
     public void TheMarksmenOnTheDome_FindWhoeverIsLitBelowThem_AndNobodyInTheDarkOrTheWhite()
     {
         Level level = SummitTests.Build();
-        Vector3 under = new(22f, Summit.SummitY, 116.4f);
+        Vector3 under = Summit.UnderTheSummitLights;
         Assert.Equal(2, level.Def.Figures.Count(figure => figure.Guard?.Nest is { Kind: NestKind.Sniper }));
 
         // Under the floodlights: a glint and a line, and then a round.
@@ -135,7 +135,12 @@ public sealed class SummitRuleTests(ITestOutputHelper output)
         int seen = 0;
         SummitTests.Run(lit, 6f, () => (seen += lit.NestSights.Count) > 0);
         Assert.True(seen > 0, $"No marksman found someone stood in the floodlights: darkness {lit.Guards.PlayerDarkness:0.00}, in a spotlight {lit.Devices.InSpotlight}.");
-        SummitTests.Run(lit, 13f, () => lit.Messages.Contains("SNIPER"));
+        for (int second = 0; second < 13 && !lit.Messages.Contains("SNIPER"); second++)
+        {
+            SummitTests.Run(lit, 1f, () => lit.Messages.Contains("SNIPER"));
+            output.WriteLine($"{lit.Seconds:0.0} s: darkness {lit.Guards.PlayerDarkness:0.00}, in a spotlight {lit.Devices.InSpotlight}, sights {lit.NestSights.Count}.");
+        }
+
         Assert.Contains("SNIPER", lit.Messages);
         Assert.True(lit.Vitals.Health < 100f);
 
@@ -191,12 +196,12 @@ public sealed class SummitRuleTests(ITestOutputHelper output)
         Assert.Equal(Summit.Staff, level.Def.Devices[SummitTests.Device(level, Summit.SummitBreaker)].Room);
 
         // Worked by hand, in the staff block: the three lights over the last terrace go out.
-        GameSim sim = SummitTests.Quiet(level, at: new Vector3(7.4f, Summit.TerraceY, 80.5f), yaw: MathF.PI / 2f);
+        GameSim sim = SummitTests.Quiet(level, at: new Vector3(13.4f, Summit.TerraceY, 90.5f), yaw: MathF.PI / 2f);
         sim.Devices.Paused = false;
         JunglePlayTests.Player player = new(sim);
         int[] lights = [.. Summit.SummitFloods.Select(id => Enumerable.Range(0, level.MovingLights.Count).First(i => level.MovingLights[i].Def.Id == id))];
         Assert.All(lights, light => Assert.False(sim.State.MovingLightOff[light]));
-        player.UseAt(6f, 80.5f, 5f, () => lights.All(light => sim.State.MovingLightOff[light]));
+        player.UseAt(12f, 90.5f, 5f, () => lights.All(light => sim.State.MovingLightOff[light]));
         Assert.All(lights, light => Assert.True(sim.State.MovingLightOff[light]));
     }
 
@@ -204,13 +209,14 @@ public sealed class SummitRuleTests(ITestOutputHelper output)
     public void ASquadComesDownTheRoad_AtEachStage_AndWhenTheDishGoes()
     {
         Level level = SummitTests.Build();
-        Assert.Equal(5, level.Def.Mission!.Parties.Length);
+        Assert.Equal(6, level.Def.Mission!.Parties.Length);
         (Vector3 At, int Wave, string Call)[] stages =
         [
-            (new Vector3(62f, Summit.LegAY, 35.9f), Summit.PartyLegA, "THEY ARE COMING DOWN THE ROAD"),
-            (new Vector3(9f, Summit.LegBY, 51f), Summit.PartyLegB, "MORE OF THEM, FROM THE TERRACE"),
-            (new Vector3(62f, Summit.TerraceY, 70f), Summit.PartyTerrace, "MORE OF THEM, FROM THE SUMMIT"),
-            (new Vector3(9f, Summit.SummitY, 113f), Summit.PartySummit, "MORE OF THEM, ROUND THE DOME"),
+            (new Vector3(62f, Summit.LegAY, 37f), Summit.PartyLegA, "THEY ARE COMING DOWN THE ROAD"),
+            (new Vector3(12f, Summit.LegBY, 47f), Summit.PartyLegB, "MORE OF THEM, FROM THE NEXT LEG"),
+            (new Vector3(70f, Summit.LegCY, 55.4f), Summit.PartyLegC, "MORE OF THEM, THROUGH THE GATE"),
+            (new Vector3(20f, Summit.TerraceY, 70.5f), Summit.PartyTerrace, "MORE OF THEM, FROM THE SUMMIT"),
+            (new Vector3(80f, Summit.SummitY, 117.6f), Summit.PartySummit, "MORE OF THEM, ROUND THE DOME"),
         ];
         foreach ((Vector3 at, int wave, string call) in stages)
         {
@@ -225,20 +231,21 @@ public sealed class SummitRuleTests(ITestOutputHelper output)
             Vector3 eye = sim.ViewEye;
             Assert.All(party, figure => Assert.False(level.HasLineOfSight(sim.State, eye, sim.Figures.States[figure].Position + Vector3.UnitY * 1.4f, sim.Player.Room),
                 $"The party of wave {wave} appears in plain sight of {at}."));
-            float before = party.Min(figure => Vector3.Distance(sim.Figures.States[figure].Position, sim.Player.Position));
+            // The road doubles back on itself, so "nearer" is no measure: they have left where they appeared.
+            Vector3[] from = [.. party.Select(figure => sim.Figures.States[figure].Position)];
             SummitTests.Run(sim, 10f, () => sim.PlayerDead);
-            float after = party.Min(figure => Vector3.Distance(sim.Figures.States[figure].Position, sim.Player.Position));
-            output.WriteLine($"Wave {wave}: {before:0} m off, then {after:0} m.");
-            Assert.True(after < before - 8f, $"The party of wave {wave} has not come on: {before:0} m, then {after:0} m.");
+            float gone = Enumerable.Range(0, party.Length).Max(i => Vector3.Distance(sim.Figures.States[party[i]].Position, from[i]));
+            output.WriteLine($"Wave {wave}: {gone:0} m from where they appeared after ten seconds.");
+            Assert.True(gone > 8f, $"The party of wave {wave} has not set out: {gone:0} m in ten seconds.");
         }
 
         // Nobody is anywhere at the start, and the last party waits for the dish.
         GameSim start = Bays.NewSim(level, Summit.Bay, Difficulty.Agent);
         SummitTests.Run(start, 2f);
         Assert.Equal(0, start.PartiesOut);
-        GameSim blown = SummitTests.Quiet(level, at: new Vector3(30f, Summit.TerraceY, 100f));
+        GameSim blown = SummitTests.Quiet(level, at: new Vector3(60f, Summit.TerraceY, 90f));
         blown.Guards.Frozen = false;
-        blown.Explode(new Vector3(Summit.DishAt.X, Summit.TerraceY + 0.9f, Summit.DishAt.Y - 0.84f), 6f, 220f);
+        blown.Explode(new Vector3(Summit.DishAt.X - 1.14f, Summit.TerraceY + 0.9f, Summit.DishAt.Y), 6f, 220f);
         SummitTests.Run(blown, 6f, () => blown.Messages.Contains("THEY HEARD THAT: MORE COMING DOWN"));
         Assert.Equal(ObjectiveState.Done, blown.Mission.StateOf("uplink"));
         Assert.Contains("THEY HEARD THAT: MORE COMING DOWN", blown.Messages);
@@ -250,10 +257,10 @@ public sealed class SummitRuleTests(ITestOutputHelper output)
     public void Ellery_DoesNotFight_AndIfSheIsShot_WhatSheKnewIsOnHer_ButOnCovertTheMissionIsLost(string clearance)
     {
         Level level = SummitTests.Build();
-        GameSim sim = Bays.NewSimAt(level, Summit.Bay, Difficulty.Find(clearance), new Vector3(33.6f, Summit.SummitY, 143f), MathF.PI);
+        GameSim sim = Bays.NewSimAt(level, Summit.Bay, Difficulty.Find(clearance), new Vector3(31.2f, Summit.SummitY, 138.6f), MathF.PI);
         SummitPlayTests.SendContractorsAway(sim);
         int ellery = SummitTests.Figure(level, Summit.Ellery);
-        sim.Explode(new Vector3(Summit.DishAt.X, Summit.TerraceY + 0.9f, Summit.DishAt.Y - 0.84f), 6f, 220f);
+        sim.Explode(new Vector3(Summit.DishAt.X - 1.14f, Summit.TerraceY + 0.9f, Summit.DishAt.Y), 6f, 220f);
 
         // She stands there for as long as you like, and fires at nobody.
         sim.Events.Clear();
@@ -276,7 +283,7 @@ public sealed class SummitRuleTests(ITestOutputHelper output)
         }
 
         JunglePlayTests.Player player = new(sim);
-        player.Walk((33.6f, 148.6f), (36.2f, 148.6f));
+        player.Walk((31.2f, 141f), (31.2f, 143.7f), (33.5f, 143.7f));
         player.Wait(1f, () => sim.Mission.StateOf("ellery") == ObjectiveState.Done);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("ellery"));
         Assert.False(sim.HandedOver(0));
@@ -288,11 +295,11 @@ public sealed class SummitRuleTests(ITestOutputHelper output)
     public void WalkedUpTo_ElleryGivesTheName_InTheChiefsVoice_AndEveryLineSaidHereHasAClip()
     {
         Level level = SummitTests.Build();
-        GameSim sim = Bays.NewSimAt(level, Summit.Bay, Difficulty.Agent, new Vector3(33.6f, Summit.SummitY, 143f), MathF.PI);
+        GameSim sim = Bays.NewSimAt(level, Summit.Bay, Difficulty.Agent, new Vector3(31.2f, Summit.SummitY, 138.6f), MathF.PI);
         SummitPlayTests.SendContractorsAway(sim);
         JunglePlayTests.Player player = new(sim);
         sim.Guards.Spoken.Clear();
-        player.Walk((37f, 145.4f));
+        player.Walk((34f, 140.4f));
         player.Wait(1f, () => sim.HandedOver(0));
         Assert.True(sim.HandedOver(0));
         Assert.Contains(sim.Guards.Spoken, line => line.Text == Summit.ElleryLine);

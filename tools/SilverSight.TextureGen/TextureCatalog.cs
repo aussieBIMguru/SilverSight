@@ -272,6 +272,9 @@ public static class TextureCatalog
         // The prison with no name (PRISON)
         new("uniform_black", Tiling.None, PeoplePainters.UniformBlack),
         new("cap_black", Tiling.None, PeoplePainters.CapBlack),
+        new("rock_snow", Tiling.Both, SummitPainters.RockSnow),
+        new("snow_fresh", Tiling.Both, SummitPainters.SnowFresh),
+        new("dome_white", Tiling.Both, SummitPainters.DomeWhite),
     ];
 }
 

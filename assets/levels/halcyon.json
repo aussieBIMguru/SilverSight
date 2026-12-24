@@ -7942,6 +7942,7 @@
       "SafeAfter": null,
       "Torch": null,
       "Parties": [],
+      "Unlocks": [],
       "Restricted": [],
       "PassengerCover": false,
       "StartHolstered": false,

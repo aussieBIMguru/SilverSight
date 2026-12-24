@@ -84,9 +84,9 @@ public sealed class SummitTests(ITestOutputHelper output)
         int start = level.RoomIndex(level.FindPad(Summit.StartPad)!.Room), dome = level.RoomIndex(Summit.Dome);
         Assert.True(Reaches(level, start, dome, _ => false), "The dome cannot be reached at all.");
 
-        for (int gap = 0; gap < Summit.Gaps.Count; gap++)
+        for (int gap = 0; gap < Summit.Ramps.Count; gap++)
         {
-            (float x0, float z0, float x1, float z1) = Summit.Gaps[gap];
+            (float x0, float z0, float x1, float z1) = Summit.Ramps[gap];
             bool InGap(int room)
             {
                 Vector2 centre = level.Rooms[room].Centre;
@@ -99,12 +99,113 @@ public sealed class SummitTests(ITestOutputHelper output)
 
         // And the stages come in order: the station, the road, the terrace, the summit.
         Assert.Equal(1, Summit.StageOf(new Vector2(15f, 11f)));
-        Assert.Equal(2, Summit.StageOf(new Vector2(40f, 36f)));
-        Assert.Equal(2, Summit.StageOf(new Vector2(40f, 54f)));
+        Assert.Equal(2, Summit.StageOf(new Vector2(40f, 33f)));
+        Assert.Equal(2, Summit.StageOf(new Vector2(40f, 60f)));
         Assert.Equal(3, Summit.StageOf(new Vector2(Summit.DishAt.X, Summit.DishAt.Y)));
-        Assert.Equal(4, Summit.StageOf(new Vector2(37f, 140f)));
+        Assert.Equal(4, Summit.StageOf(Summit.DomeAt));
     }
 
+    [Fact]
+    public void EachStageEndsAtAGate_ShutUntilItsCardIsUsed_AndTheCardIsOnSomeoneInThatStage()
+    {
+        // A whiteout hides a runner from everyone, so what stops the road being run is a shut gate at
+        // the end of each stage, and the card for it on one of the people who must be fought for it.
+        Level level = Build();
+        (Vector2 Gate, string Reader, CardLevel Card, string Holder, int Stage)[] gates =
+        [
+            (Summit.GateStation, Summit.StationReader, CardLevel.Blue, Summit.CardHolders[0], 1),
+            (Summit.GateRoad, Summit.RoadReader, CardLevel.Amber, Summit.CardHolders[1], 2),
+            (Summit.GateTerrace, Summit.TerraceReader, CardLevel.Red, Summit.CardHolders[2], 3),
+        ];
+        GameSim sim = Quiet(level);
+        foreach ((Vector2 gate, string reader, CardLevel card, string holder, int stage) in gates)
+        {
+            int door = SilverSight.Sim.Gear.Devices.DoorNear(level, gate);
+            Assert.True(door >= 0, $"No door at the gate at {gate}.");
+            Assert.True(level.Portals[level.Doors[door]].Def.Door!.Locked);
+            Assert.True(sim.State.DoorLocked[door]);
+            DeviceDef device = level.Def.Devices[Device(level, reader)];
+            Assert.Equal(DeviceKind.CardReader, device.Kind);
+            Assert.Equal(card, device.Card);
+            Assert.Equal(stage, Summit.StageOf(new Vector2(device.Position.X, device.Position.Z)));
+            FigureDef who = level.Def.Figures[Figure(level, holder)];
+            Assert.Equal(card, who.Guard!.Carries);
+            Assert.Equal(stage, Summit.StageOf(new Vector2(who.Position.X, who.Position.Z)));
+        }
+
+        // Without the first card the first gate does not open to Use, at its reader or at its door.
+        GameSim shut = Quiet(level, at: new Vector3(63.2f, Summit.StationY, 20.3f), yaw: -MathF.PI / 2f);
+        shut.Devices.Paused = false;
+        int first = SilverSight.Sim.Gear.Devices.DoorNear(level, Summit.GateStation);
+        Run(shut, 3f, buttons: CommandButtons.Use);
+        Assert.True(shut.State.DoorLocked[first]);
+        Assert.False(shut.Devices.Status[Device(level, Summit.StationReader)].Opened);
+    }
+
+    [Fact]
+    public void TheDomesDoor_IsShutToEveryone_AndHerLastMenHeld_UntilTheDishIsDown()
+    {
+        Level level = Build();
+        GameSim sim = Bays.NewSimAt(level, Summit.Bay, Difficulty.Agent, new Vector3(34f, Summit.SummitY, 121.6f), MathF.PI);
+        SummitPlayTests.SendContractorsAway(sim, [.. Summit.Bodyguards]);
+        int door = SilverSight.Sim.Gear.Devices.DoorNear(level, Summit.DomeDoor, Summit.SummitY + 1f);
+        Assert.True(door >= 0);
+        int[] guards = [.. Summit.Bodyguards.Select(id => Enumerable.Range(0, sim.Guards.All.Count).First(g => sim.Guards.All[g].Id == id))];
+
+        // Stood at it, holding Use, with a fight's worth of noise outside: it stays shut and nobody comes out.
+        sim.Explode(new Vector3(40f, Summit.SummitY + 0.5f, 112f), 3f, 10f);
+        Run(sim, 6f, buttons: CommandButtons.Use);
+        Assert.True(sim.State.DoorLocked[door]);
+        Assert.Equal(SilverSight.Sim.World.DoorPhase.Closed, sim.Doors.Phase(door));
+        Assert.Equal(Summit.SummitY, sim.Player.Position.Y, 0.2f);
+        Assert.NotEqual(Summit.Dome, level.Rooms[sim.Player.Room].Def.Id);
+        Assert.All(guards, guard => Assert.Equal(GuardMind.Reserve, sim.Guards.All[guard].Mind));
+        Assert.Equal(0, sim.DoorsLetGo);
+
+        // The dish goes: the door lets go, the screen says so, and her men are at their posts.
+        sim.Explode(new Vector3(Summit.DishAt.X - 1.14f, Summit.TerraceY + 0.9f, Summit.DishAt.Y), 6f, 220f);
+        Run(sim, 0.5f);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("uplink"));
+        Assert.False(sim.State.DoorLocked[door]);
+        Assert.Equal(1, sim.DoorsLetGo);
+        Assert.Contains(Summit.DomeOpens, sim.Messages);
+        Assert.All(guards, guard => Assert.NotEqual(GuardMind.Reserve, sim.Guards.All[guard].Mind));
+    }
+
+    [Fact]
+    public void TheMountainFallsAway_ARailAlongEveryDrop_AndEachLegLooksDownOnTheLast()
+    {
+        Level level = Build();
+
+        // West of every band, north of the station and south of the summit: a rail, not a wall.
+        foreach (Room room in level.Rooms.Where(room => room.Def.Id.StartsWith("ground.", StringComparison.Ordinal)))
+        {
+            float west = room.Def.Outline.Min(point => point.X);
+            if (west < 0.01f)
+            {
+                Assert.Contains(LevelBuilder.West, room.Def.RailEdges);
+            }
+        }
+
+        // Between two bands: seen and shot across from above, never walked, but at the hairpin.
+        GameSim sim = Quiet(level, at: new Vector3(30f, Summit.LegBY, 41.4f), yaw: 0f);
+        Vector3 below = new(30f, Summit.LegAY + 1.2f, 30f);
+        Assert.True(level.HasLineOfSight(sim.State, sim.ViewEye, below, sim.Player.Room), "The second leg does not look down on the first.");
+        for (int i = 0; i < 90; i++)
+        {
+            sim.Step(new PlayerCommand(new Vector2(0f, 1f), 0f, 0f, CommandButtons.None), Step);
+        }
+
+        Assert.Equal(Summit.LegBY, sim.Player.Position.Y, 0.2f);
+        Assert.True(sim.Player.Position.Z >= Summit.Z2, $"Walked off the second leg onto the first: at {sim.Player.Position}.");
+
+        // And the mission's light: snow at dusk is bright, and is still the dark as its guards count it.
+        float dusk = (Summit.Dusk.X + Summit.Dusk.Y + Summit.Dusk.Z) / 3f;
+        Assert.True(dusk > 0.45f, "The snow is dim.");
+        Assert.Equal(Summit.SnowDarkBelow, sim.Guards.Tuning.DarkBelow);
+        Assert.True(dusk < sim.Guards.Tuning.DarkBelow);
+        Assert.Equal(0.2f, GuardTuning.Default.DarkBelow);
+    }
     /// <summary>Whether one room is reached from another on foot, with some rooms taken away.</summary>
     private static bool Reaches(Level level, int from, int to, Func<int, bool> shut)
     {

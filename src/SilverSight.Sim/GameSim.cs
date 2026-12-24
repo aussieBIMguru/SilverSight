@@ -58,6 +58,8 @@ public sealed partial class GameSim
                 EdgeTimeScale = guardTuning.EdgeTimeScale * senses.EdgeTimeScale,
                 WalkStepMetres = guardTuning.WalkStepMetres * senses.StepNoiseScale,
                 RunStepMetres = guardTuning.RunStepMetres * senses.StepNoiseScale,
+                DarkBelow = senses.DarkBelow > 0f ? senses.DarkBelow : guardTuning.DarkBelow,
+                LitAbove = senses.LitAbove > 0f ? senses.LitAbove : guardTuning.LitAbove,
             };
         }
         Level = level;
@@ -307,6 +309,7 @@ public sealed partial class GameSim
         StepFinale(stepSeconds);
         StepAllies(stepSeconds);
         StepParties(stepSeconds);
+        StepUnlocks();
         StepTide(stepSeconds);
         StepStorm();
         StepBlizzard();

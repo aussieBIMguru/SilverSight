@@ -1,0 +1,25 @@
+using System.Numerics;
+
+namespace SilverSight.Sim.World;
+
+/// <summary>
+/// A door that is shut to everyone until an objective is done, and then lets go (SUMMIT's dome: "the
+/// dome's door stays shut until the dish is blown"). The door is one made <see cref="DoorDef.Locked"/>
+/// with no reader or lock of its own, so nothing else opens it. Whoever stands behind it can be held in
+/// reserve until then (<see cref="Wave"/>), so that nobody opens it from inside to come out and look.
+/// </summary>
+/// <param name="After">The id of the objective that lets it go.</param>
+/// <param name="Door">A point in plan on its doorway. The door nearest it is the one.</param>
+/// <param name="Y">The height of its floor, to tell it from a door above or below it.</param>
+public sealed record UnlockDef(string After, Vector2 Door, float Y)
+{
+    /// <summary>What the screen says as it lets go; empty says nothing.</summary>
+    public string Message { get; init; } = string.Empty;
+
+    /// <summary>
+    /// The <see cref="GuardDef.Wave"/> of the men behind it, or 0 for none: they stand where the level put
+    /// them, sensing nothing, until the door lets go, and are then at their posts and wary. Use 1 or 2
+    /// on a level with no alarm to ring; 3 and up are parties, who are sent after the player.
+    /// </summary>
+    public int Wave { get; init; }
+}
