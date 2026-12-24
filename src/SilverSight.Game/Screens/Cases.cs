@@ -70,7 +70,7 @@ public static class Cases
         Case(9, "Prison", "A prison with no name") with { Level = Prison.Bay },
         Case(10, "Summit", "A mountain top in a blizzard") with { Level = Summit.Bay },
         Case(11, "Tower", "A city office tower at night") with { Level = Tower.Bay },
-        Case(12, "Caves", "A beach at night, then caverns under the volcano"),
+        Case(12, "Caves", "A beach at night, then caverns under the volcano") with { Level = Caves.Bay },
         Case(13, "Lair", "Lava tubes and a monorail"),
         Case(14, "Countdown", "The control room and the silo"),
     ];
@@ -146,6 +146,7 @@ public static class Cases
         CaseSource.Campaign when entry.Level == Jungle.Bay => JungleLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Prison.Bay => PrisonLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Summit.Bay => SummitLevel.Value.Mission,
+        CaseSource.Campaign when entry.Level == Caves.Bay => CavesLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Shipyard.Bay => ShipyardLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Tower.Bay => TowerLevel.Value.Mission,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []) is LevelDef level ? level.Mission : null,
@@ -165,6 +166,7 @@ public static class Cases
         CaseSource.Campaign when entry.Level == Jungle.Bay => JungleLevel.Value,
         CaseSource.Campaign when entry.Level == Prison.Bay => PrisonLevel.Value,
         CaseSource.Campaign when entry.Level == Summit.Bay => SummitLevel.Value,
+        CaseSource.Campaign when entry.Level == Caves.Bay => CavesLevel.Value,
         CaseSource.Campaign when entry.Level == Shipyard.Bay => ShipyardLevel.Value,
         CaseSource.Campaign when entry.Level == Tower.Bay => TowerLevel.Value,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []),
@@ -191,6 +193,7 @@ public static class Cases
     private static readonly Lazy<LevelDef> JungleLevel = new(() => Jungle.Build());
     private static readonly Lazy<LevelDef> PrisonLevel = new(() => Prison.Build());
     private static readonly Lazy<LevelDef> SummitLevel = new(() => Summit.Build());
+    private static readonly Lazy<LevelDef> CavesLevel = new(() => Caves.Build());
     private static readonly Lazy<LevelDef> ShipyardLevel = new(() => Shipyard.Build());
     private static readonly Lazy<LevelDef> TowerLevel = new(() => Tower.Build());
 

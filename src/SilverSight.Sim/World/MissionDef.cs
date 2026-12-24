@@ -275,6 +275,9 @@ public sealed record MissionDef(string Title)
     /// </summary>
     public string? SafeAfter { get; init; }
 
+    /// <summary>A torch the player carries and switches with the Gadget button (CAVES); null for none.</summary>
+    public TorchDef? Torch { get; init; }
+
     /// <summary>Men who come looking for the player as they get on (JUNGLE). Empty for none.</summary>
     public PartyDef[] Parties { get; init; } = [];
 

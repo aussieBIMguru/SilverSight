@@ -474,6 +474,14 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     {
         Skirt = SkirtLength.Knee, Legs = "cloth_white", HatCloth = "cloth_white",
     };
+    /// <summary>
+    /// A soldier of the volcano's garrison, as CAVES meets them: grey, under a steel helmet. (LOOKS.md gives
+    /// the lair's guards a teal of their own, which is not painted yet; this stands in for it.)
+    /// </summary>
+    public static Outfit Garrison { get; } = Soldier with { Name = "garrison", Hat = "helmet_steel", HatCloth = "cloth_grey" };
+
+    /// <summary>The garrison's officer: the same grey, the peaked cap.</summary>
+    public static Outfit GarrisonOfficer { get; } = Officer with { Name = "garrison_officer" };
 
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
@@ -485,6 +493,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         TowerGuard, TowerResponse, Cleaner, CleanerWoman,
         Contractor, ContractorWoman, ContractorChief, Prisoner,
         SnowSmock,
+        Garrison, GarrisonOfficer,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

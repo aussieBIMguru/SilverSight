@@ -526,6 +526,8 @@ public sealed record LevelDef
 
     /// <summary>The blizzard over the level: whiteouts on a rhythm in which nobody sees far; null for clear air.</summary>
     public BlizzardDef? Blizzard { get; init; }
+    /// <summary>A tide that comes in over part of the level; null for one that stays dry.</summary>
+    public TideDef? Tide { get; init; }
 }
 
 /// <summary>

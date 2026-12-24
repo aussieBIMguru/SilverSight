@@ -719,6 +719,7 @@
     "NoFallDamage": false,
     "Siege": null,
     "Storm": null,
-    "Blizzard": null
+    "Blizzard": null,
+    "Tide": null
   }
 }

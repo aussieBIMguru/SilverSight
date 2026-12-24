@@ -7836,6 +7836,7 @@
       "Kit": [],
       "SafeRooms": [],
       "SafeAfter": null,
+      "Torch": null,
       "Parties": [],
       "Restricted": [],
       "PassengerCover": false,
@@ -7867,6 +7868,7 @@
     "NoFallDamage": false,
     "Siege": null,
     "Storm": null,
-    "Blizzard": null
+    "Blizzard": null,
+    "Tide": null
   }
 }

@@ -213,6 +213,7 @@ public static class Voices
         AddRadio(lines, Summit.Build());
         AddSmallTalk(lines, Summit.Build());
         AddHandlerLines(lines, Shipyard.Build());
+        AddHandlerLines(lines, Caves.Build());
         return lines;
     }
 

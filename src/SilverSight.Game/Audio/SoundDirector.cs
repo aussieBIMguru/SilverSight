@@ -85,6 +85,8 @@ public sealed partial class SoundDirector : IDisposable
         _player.LoadLoop(Music.TowerTense, Music.RenderTowerTense());
         _player.LoadLoop(Music.PrisonCalm, Music.RenderPrisonCalm());
         _player.LoadLoop(Music.PrisonTense, Music.RenderPrisonTense());
+        _player.LoadLoop(Music.CavesCalm, Music.RenderCavesCalm());
+        _player.LoadLoop(Music.CavesTense, Music.RenderCavesTense());
         _player.LoadLoop(Music.ShipyardCalm, Music.RenderShipyardCalm());
         _player.LoadLoop(Music.ShipyardTense, Music.RenderShipyardTense());
         _player.LoadLoop(Music.SummitCalm, Music.RenderSummitCalm());
@@ -94,6 +96,9 @@ public sealed partial class SoundDirector : IDisposable
 
     /// <summary>How loud a level's theme is, calm and with the alarm up. First guesses.</summary>
     public const float LevelVolume = 0.44f;
+
+    /// <summary>How loud the click of the player's torch is. A first guess.</summary>
+    public const float TorchClickVolume = 0.35f;
 
     /// <inheritdoc cref="LevelVolume"/>
     public const float TenseVolume = 0.56f;
@@ -460,6 +465,11 @@ public sealed partial class SoundDirector : IDisposable
 
                 case SimEventKind.ButtonPressed:
                     Placed(sim, Sounds.Button, simEvent.Position, SmallSoundMetres);
+                    break;
+
+                case SimEventKind.TorchSwitched:
+                    // The click of its switch, in the hand.
+                    _player.Play(Sounds.Button, TorchClickVolume, pitch: simEvent.Amount > 0f ? 0.3f : 0.1f);
                     break;
 
                 case SimEventKind.LampBroken:

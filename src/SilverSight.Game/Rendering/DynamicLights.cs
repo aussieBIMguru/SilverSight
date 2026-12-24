@@ -130,6 +130,19 @@ public sealed class DynamicLights
             }
         }
 
+        // The player's own torch: in the room it is held in and those its light reaches into.
+        if (PlayerTorch is LightBeam own && PlayerTorchRooms is List<int> lit && count < into.Length)
+        {
+            for (int i = 0; i < lit.Count; i++)
+            {
+                if (lit[i] == room)
+                {
+                    into[count++] = new ShaderLight(own.Position.ToXna(), own.Direction.ToXna(), own.Colour.ToXna(), own.Range, own.ConeCosine);
+                    break;
+                }
+            }
+        }
+
         IReadOnlyList<MovingLight> moving = level.MovingLights;
         for (int i = 0; i < moving.Count && count < into.Length; i++)
         {
@@ -156,6 +169,12 @@ public sealed class DynamicLights
 
         return count;
     }
+
+    /// <summary>The player's torch, while it is on; null with it off or with none. Set from the sim before each redraw.</summary>
+    public LightBeam? PlayerTorch { get; set; }
+
+    /// <summary>The rooms the player's torch lights; the sim's own list. Set with <see cref="PlayerTorch"/>.</summary>
+    public List<int>? PlayerTorchRooms { get; set; }
 
     /// <summary>The guards, whose torches are drawn as lights; null for none. Set from the sim before each redraw.</summary>
     public SilverSight.Sim.Actors.Guards? Torches { get; set; }

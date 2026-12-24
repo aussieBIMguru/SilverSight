@@ -104,7 +104,13 @@ public static partial class StoryBook
             "The fuel goes out every month. Nothing has ever come back.",
             "A cancelled cheque from the partners' safe. The payee's mark is a circle cut by a single line.",
             "Partners keep what could hang them where they can see it. Try behind the chairman's picture. O."),
-        null, // 12: CAVES
+        new("CAVES",
+            "Landed on the north beach. In by the sea cave with the tide behind, and up through the caverns to the base's back door.",
+            "The base is supplied by sea, and the caverns are its cellar. The door was blown.",
+            "I looked up the tide and typed the order myself. Nobody else has seen this page. O.", true,
+            "The landing stage's manifest lists more rations than a garrison that size could eat.",
+            "The shore watch's slate. The back door is opened from inside at each turn of the tide.",
+            "Soldiers chalk up what they must not forget, and leave it where it glitters. O."),
         null, // 13
         null, // 14
     ];

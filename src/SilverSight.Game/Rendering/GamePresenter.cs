@@ -255,6 +255,9 @@ public sealed partial class GamePresenter : IDisposable
         _lights.AlarmOn = sim.State.AlarmOn;
         _lights.Off = sim.State.MovingLightOff;
         _lights.Torches = sim.Guards;
+        _lights.PlayerTorch = sim.TorchBeam(out SilverSight.Sim.World.LightBeam torch) ? torch : null;
+        _lights.PlayerTorchRooms = sim.TorchRooms;
+        _level.WaterY = sim.TideY;
         _level.SkyFlash = SkyFlash(sim);
         _level.Whiteout = sim.WhiteoutStrength;
         _level.Draw(target, camera, request.Look, _lights, sim.Seconds, sim.Figures, _effects, fieldOfView, sim.Guards, sim.Devices, sim.Thrown);
