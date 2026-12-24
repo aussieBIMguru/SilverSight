@@ -1,0 +1,42 @@
+# BLACKSITE and OBSERVATORY: what was settled
+
+*24 Dec 2026. Gavin's answers to staged questions, after playing SHIPYARD and JUNGLE. This replaces the defaults in `BLACKSITE_OPTIONS.md` where they differ.*
+
+## What Gavin said first
+
+- "the levels tend to feel a bit too broad/open so you can bypass a lot of them vs a run/gun style approach ... maybe further levels can consider that approach"
+- BLACKSITE: "add a break out and escape part to the mission generally and make it quite a run and gun sort of escape through the facility"
+- OBSERVATORY: "a run to the top to get to the person at the end"
+- After both are in: a hostile review of SHIPYARD, JUNGLE, BLACKSITE and OBSERVATORY together.
+
+So both levels are **linear**: one main way through, short side rooms, nothing that lets a stage be skipped.
+
+## BLACKSITE (mission 9, R25)
+
+| Question | Answer |
+|---|---|
+| Shape | A climb up three floors: cells at the bottom, your gear and your file in the middle, their quarters and the loading bay on top |
+| Sneak or fight | Fight from the start: knock down the guard who brings the meal, take their gun, shoot your way out |
+| Seen unarmed | They open fire. No walk-back |
+| Ending | Start the loading bay's shutter and hold the bay for about a minute against waves while it rises; then out into the snow |
+
+Taken as defaults, not asked again: contractors in black, men and women; no radio until your gear is back; Ellery heard once on the loudspeaker when you take your gear; one other prisoner who talks through a door.
+
+Objectives (CAMPAIGN.md updated to match, since "kill nobody before you're armed" no longer fits):
+
+- Agent: recover your gear; escape.
+- Secret adds: wipe your file.
+- Covert adds: get the other prisoner out alive.
+
+## OBSERVATORY (mission 10, R26)
+
+| Question | Answer |
+|---|---|
+| Shape | One road up the mountain in four stages: cable-car station, a walled switchback road with snow sheds and a tunnel, the staff block and uplink dish on a terrace, the dome at the summit |
+| Style | Run and gun, with whiteouts: every so often the blizzard closes in and for a few seconds nobody sees past a few metres |
+| Defenders | Marksmen on the dome's gallery; squads that come down the road at you; breakers that cut a stage's floodlights. No machine-gun posts |
+| Ellery | Her last bodyguards hold the dome. With them down she does not fight: walk up, she says her piece, the mission ends. Shooting her still completes it but fails Covert |
+
+Objectives stay as CAMPAIGN has them: break the uplink, confront Ellery; Secret: copy the guidance data; Covert: take Ellery alive.
+
+Who is shooting at you (Claude's default, to check): Ellery's own contractors, the same people as BLACKSITE, in white snow smocks. Varrick has left her there; they are all she has.

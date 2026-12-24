@@ -60,7 +60,7 @@ Each column adds to the ones before it.
 | 6 | The Archive | Read the WARDEN file; leave; kill nobody | Copy the duty log | Leave no trace: nobody knocked out, no alarms |
 | 7 | Shipyard | Plant the tracker; escape | Photograph the cargo; disable the cameras | Drop the spotters unheard |
 | 8 | Jungle | Blow the gate; find the plans | Free the scientists; plant a charge on the radio mast | Destroy the anti-air guns |
-| 9 | Black Site | Recover your gear; escape | Wipe your file | Kill nobody before you're armed |
+| 9 | Black Site | Recover your gear; escape | Wipe your file | Get the other prisoner out alive |
 | 10 | Observatory | Break the uplink; confront Ellery | Copy the guidance data | Take Ellery alive |
 | 11 | The Lair | Find a red card; beat Corvane | Free the launch technicians | Plant charges on the reactor pumps |
 | 12 | Countdown | Stop the launch; beat Varrick | Wipe the launch computers | Escape before the lair blows |

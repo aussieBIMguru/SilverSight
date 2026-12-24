@@ -205,3 +205,6 @@ No public release is planned (D-87). If that changes:
 - JUNGLE: "some odd trees and sparse texturing/static water texturing that looks a bit ugly". Gavin: revisit in a hostile review once the next few levels exist, as was done for the earlier ones.
 - JUNGLE: the land was not made longer when soldiers were added; longer lead-up ground is still open.
 - The Gadget key still detonates on levels that issue no detonator (none do now but JUNGLE); fold the kettle's key the same way if wanted.
+- JUNGLE, after the second play (Gavin): "its a bit weird being able to get to the other side of the door pre letting in the commandos"; make the level "slightly more linear, possibly even some snipers or people on machine gun turrets or something to change it up, the water flowing down and better edges to the stage. Let a hostile review figure it out later".
+- All levels (Gavin): "the levels tend to feel a bit too broad/open so you can bypass a lot of them vs a run/gun style approach". New levels are built linear; the review should ask of each older one what can be bypassed.
+- The hostile review is of SHIPYARD, JUNGLE, BLACKSITE and OBSERVATORY together, once the last two are in.
