@@ -229,7 +229,8 @@ public sealed partial class Devices
             _itemTaken[i] = true;
             Give(item.Kind, item.Card, item.Kind == ItemKind.Weapon ? item.Weapon : item.Id);
             events.Add(new SimEvent(SimEventKind.ItemPickedUp, i, _itemAt[i], Detail: (int)item.Kind));
-            messages.Add(item.Kind == ItemKind.Quest ? "TAKEN: " + QuestName(item.Id) : NameOf(item.Kind, item.Card));
+            // A key says which key it is, as a paper says which paper: "KEY" alone told nobody what it opened.
+            messages.Add(item.Kind is ItemKind.Quest or ItemKind.Key ? "TAKEN: " + QuestName(item.Id) : NameOf(item.Kind, item.Card));
         }
 
         for (int i = _looseCards.Count - 1; i >= 0; i--)

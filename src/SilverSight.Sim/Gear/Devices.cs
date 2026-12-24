@@ -159,6 +159,7 @@ public sealed partial class Devices
             return true;
         }
 
+        _playerRoom = player.Room;
         int target = player.Alive ? FindTarget(player) : -1;
         if (target != _target && _target >= 0 && _level.Def.Devices[_target].Kind != DeviceKind.CardReader)
         {
@@ -348,6 +349,14 @@ public sealed partial class Devices
                 continue;
             }
 
+            // Worked from its own room, or one open to it: never through a wall, and not through the
+            // glass of a shut door (the release in TRAIN's day coach could be pulled from the gangway
+            // behind it, which is one of the things it drops).
+            if (!OpenWayBetween(player.Room, _status[i].Room))
+            {
+                continue;
+            }
+
             (string text, _, UseAnswer answer) = WhatUseDoes(i);
             bool idle = answer == UseAnswer.Nothing;
             if ((idle && (text.Length == 0 || distance >= nearestIdle)) || (!idle && distance >= nearest))
@@ -373,6 +382,59 @@ public sealed partial class Devices
         }
 
         return best >= 0 ? best : bestIdle;
+    }
+
+    /// <summary>How many openings away a device may be worked from: the room next door but two.</summary>
+    private const int ReachRooms = 3;
+
+    /// <summary>
+    /// Whether one room is another, or joined to it within a few rooms by openings a hand could go
+    /// through: no fence, and no shut door.
+    /// </summary>
+    private bool OpenWayBetween(int from, int to)
+    {
+        if (from == to || from < 0 || to < 0)
+        {
+            return from == to;
+        }
+
+        Span<int> rooms = stackalloc int[24];
+        Span<int> depth = stackalloc int[24];
+        int head = 0, tail = 0;
+        rooms[tail] = from;
+        depth[tail++] = 0;
+        while (head < tail)
+        {
+            int here = rooms[head], hops = depth[head++];
+            foreach (int index in _level.Rooms[here].Portals)
+            {
+                Portal portal = _level.Portals[index];
+                int next = portal.Other(here);
+                if (portal.Def.Fence || (portal.Door >= 0 && _state.DoorOpen[portal.Door] < 0.5f) || _state.RoomGone[next])
+                {
+                    continue;
+                }
+
+                if (next == to)
+                {
+                    return true;
+                }
+
+                bool seen = false;
+                for (int i = 0; i < tail && !seen; i++)
+                {
+                    seen = rooms[i] == next;
+                }
+
+                if (!seen && hops + 1 < ReachRooms && tail < rooms.Length)
+                {
+                    rooms[tail] = next;
+                    depth[tail++] = hops + 1;
+                }
+            }
+        }
+
+        return false;
     }
 
     /// <summary>What Use does to a device now: the words for the prompt, how long it takes, and whether you can.</summary>
@@ -423,7 +485,10 @@ public sealed partial class Devices
                 return WhatPlantingDoes(def, status);
 
             case DeviceKind.Coupling:
-                return status.Opened ? (string.Empty, 0f, UseAnswer.Nothing) : ("UNCOUPLE", CouplingSeconds, UseAnswer.Possible);
+                // Not while standing in anything it would drop: that way lies being left behind with it.
+                return status.Opened ? (string.Empty, 0f, UseAnswer.Nothing)
+                    : _playerRoom >= 0 && Array.IndexOf(def.Links, _level.Rooms[_playerRoom].Def.Id) >= 0 ? ("COME ABOARD FIRST", 0f, UseAnswer.Lacking)
+                    : ("UNCOUPLE", CouplingSeconds, UseAnswer.Possible);
 
             case DeviceKind.Brake:
                 return status.Opened ? (string.Empty, 0f, UseAnswer.Nothing) : ("PULL THE BRAKE", BrakeUseSeconds, UseAnswer.Possible);
@@ -509,6 +574,14 @@ public sealed partial class Devices
                 break;
 
             case DeviceKind.Coupling:
+                // Once, before it goes, if something still wanted is in what it would drop.
+                if (CouplingCaution.Length > 0 && !_couplingCautioned)
+                {
+                    _couplingCautioned = true;
+                    messages.Add(CouplingCaution);
+                    break;
+                }
+
                 // Everything it names is left behind. The sim takes away whoever was aboard.
                 status.Opened = true;
                 foreach (string id in def.Links)
@@ -563,6 +636,15 @@ public sealed partial class Devices
 
     /// <inheritdoc cref="CouplingSeconds"/>
     public const float TapSeconds = 1.2f;
+
+    /// <summary>
+    /// Set by the sim while a coupling would carry off something the mission still wants: said once at
+    /// the lever in place of dropping it, so a second pull is a decision. Empty when there is nothing to say.
+    /// </summary>
+    public string CouplingCaution { get; set; } = string.Empty;
+
+    private bool _couplingCautioned;
+    private int _playerRoom = -1;
 
     /// <summary>How many times a coupling has been released: the sim watches it to clear the rooms that went.</summary>
     public int Uncouplings { get; private set; }

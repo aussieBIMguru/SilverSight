@@ -29,8 +29,8 @@ public static partial class Train
             {
                 // Open wagons: plank sides to the height their rooms' walls are, and nothing over them.
                 float top = car == Tender ? 1.4f : 0.35f;
-                b.Scenery($"car.{car}.side.n", room, new Vector3(x0, SkirtY, -Out), new Vector3(x1, top, -In), car == Tender ? "hull_plate" : "timber_wall", 2f);
-                b.Scenery($"car.{car}.side.s", room, new Vector3(x0, SkirtY, In), new Vector3(x1, top, Out), car == Tender ? "hull_plate" : "timber_wall", 2f);
+                b.Scenery($"car.{car}.side.n", room, new Vector3(x0, SkirtY, -Out), new Vector3(x1, top, -In), car == Tender ? "livery" : "timber_wall", 2f);
+                b.Scenery($"car.{car}.side.s", room, new Vector3(x0, SkirtY, In), new Vector3(x1, top, Out), car == Tender ? "livery" : "timber_wall", 2f);
             }
             else
             {
@@ -50,7 +50,7 @@ public static partial class Train
             if (car == Van)
             {
                 b.Scenery("van.rear", room, new Vector3(x1, SkirtY, -Out), new Vector3(x1 + Skin, RoofY, Out), "livery", RoofY - SkirtY);
-                b.Scenery("van.rear.lamp", room, new Vector3(x1 + Skin, 1.2f, 1.2f), new Vector3(x1 + Skin + 0.12f, 1.5f, 1.5f), "sign_danger", 0.3f);
+                b.Scenery("van.rear.lamp", room, new Vector3(x1 + Skin, 1.2f, 1.2f), new Vector3(x1 + Skin + 0.12f, 1.5f, 1.5f), "tail_glow", 0.3f);
             }
 
             Underframe(b, room, car, x0, x1);
@@ -106,7 +106,7 @@ public static partial class Train
             {
                 foreach (float z in (float[])[-0.92f, 0.72f])
                 {
-                    b.Scenery($"car.{car}.wheel.{end}.{along:0.0}.{(z < 0f ? "n" : "s")}", room, new Vector3(x + along, -1.44f, z), new Vector3(x + along + 0.7f, -0.74f, z + 0.2f), "gun_black", 0.7f);
+                    b.Scenery($"car.{car}.wheel.{end}.{along:0.0}.{(z < 0f ? "n" : "s")}", room, new Vector3(x + along, -1.44f, z), new Vector3(x + along + 0.7f, -0.74f, z + 0.2f), "hull_rust", 0.7f);
                 }
             }
         }

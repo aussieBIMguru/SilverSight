@@ -100,6 +100,9 @@ public static class LevelCheck
                 bool here = prop.Room == portal.RoomA || prop.Room == portal.RoomB;
                 bool inTheWay = def.Min.X < high.X && def.Max.X > low.X && def.Min.Z < high.Y && def.Max.Z > low.Y
                     && def.Max.Y > portal.Sill + DoorwayStepOver && def.Min.Y < MathF.Min(portal.Head, portal.Sill + 1.7f);
+                // Scenery is still let off here: BARRACKS' gate posts and PLATFORM's rails are filed beside
+                // openings on purpose. What is held to a body's width, scenery and all, is the walk-flood
+                // test over every built level (SolidThingsTests).
                 if (here && inTheWay && !def.Scenery && !def.Glass)
                 {
                     problems.Add(new CheckProblem(

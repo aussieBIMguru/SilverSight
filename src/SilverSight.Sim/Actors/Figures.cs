@@ -66,6 +66,12 @@ public sealed class FigureState
     public int Room { get; internal set; }
 
     /// <summary>
+    /// True for someone who was in sight aboard something uncoupled and left behind: out of the level
+    /// (<see cref="Absent"/>), but still drawn riding away in it until it is out of sight.
+    /// </summary>
+    public bool CarriedAway { get; internal set; }
+
+    /// <summary>
     /// True once code has taken over its pose from the level's clip: a guard, or anyone told to play a clip.
     /// Until then its pose is a pure function of sim time.
     /// </summary>

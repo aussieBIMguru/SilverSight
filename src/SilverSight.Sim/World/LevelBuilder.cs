@@ -408,6 +408,10 @@ public sealed class LevelBuilder
     public void Seated(string id, string room, Vector3 position, float yawDegrees, string outfit) =>
         _figures.Add(new FigureDef(id, room, position, yawDegrees, "sit", outfit) { Role = FigureRole.Civilian });
 
+    /// <summary>Adds a civilian lying asleep: put them on the bed itself, at its height. A fright gets them up.</summary>
+    public void Asleep(string id, string room, Vector3 position, float yawDegrees, string outfit) =>
+        _figures.Add(new FigureDef(id, room, position, yawDegrees, "asleep", outfit) { Role = FigureRole.Civilian });
+
     /// <summary>What there is to do in the level, or null for none.</summary>
     public MissionDef? Mission { get; set; }
 

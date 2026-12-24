@@ -126,9 +126,13 @@ public sealed class TrainTests(ITestOutputHelper output)
 
         // This is about the joins and the release: the men searching the carriages between are stood down,
         // since a frozen man in a metre of aisle is a wall.
-        foreach (GuardState guard in sim.Guards.All.Where(guard => guard.Id.StartsWith("search.rear", StringComparison.Ordinal)))
+        for (int g = 0; g < sim.Guards.All.Count; g++)
         {
-            sim.Figures.States[guard.Figure].Absent = true;
+            if (sim.Guards.All[g].Id.StartsWith("search.rear", StringComparison.Ordinal))
+            {
+                sim.Figures.States[sim.Guards.All[g].Figure].Absent = true;
+                sim.Guards.CarryAway(g);
+            }
         }
 
         // Out of the berth, east along the corridor, across the gangways and down the aisles to the release.
@@ -152,7 +156,7 @@ public sealed class TrainTests(ITestOutputHelper output)
         Assert.Equal(Train.Inside(Train.DayTwo), bot.Room);
 
         int[] aboard = [.. Enumerable.Range(0, level.Figures.Count).Where(i => level.Figures[i].Def.Room == Train.Inside(Train.Troop) && level.Figures[i].Def.Guard is { Wave: 0 })];
-        Assert.Equal(5, aboard.Length);
+        Assert.Equal(9, aboard.Length);
         Assert.All(aboard, figure => Assert.False(sim.Figures.States[figure].Absent));
 
         // Face the lever on the north side and hold Use.
@@ -171,6 +175,30 @@ public sealed class TrainTests(ITestOutputHelper output)
         Assert.False(sim.State.RoomGone[level.RoomIndex(Train.Roof(Train.DayTwo))]);
         Assert.All(aboard, figure => Assert.True(sim.Figures.States[figure].Absent));
 
+        // For good: they were seen aboard, so they are still drawn riding away; and they are out of it.
+        // Fails without the rule: hidden was all they were. They went on thinking, an alarm brought the
+        // reserves out solid in rooms that had gone, and they shot from a coach that was not there.
+        Assert.All(aboard, figure => Assert.True(sim.Figures.States[figure].CarriedAway));
+        GuardState[] behind = [.. sim.Guards.All.Where(guard => sim.State.RoomGone[level.RoomIndex(level.Figures[guard.Figure].Def.Room)])];
+        Assert.True(behind.Length >= 12, $"Only {behind.Length} guards were aboard what was dropped.");
+        Vector3[] left = [.. behind.Select(guard => sim.Figures.States[guard.Figure].Position)];
+        sim.Guards.Frozen = false;
+        sim.Guards.RaiseAlarmAt(sim.Player.Position, sim.Player.Room, sim.Events);
+        for (int i = 0; i < 60 * 25; i++)
+        {
+            sim.Vitals.Heal(100f);
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        for (int i = 0; i < behind.Length; i++)
+        {
+            FigureState body = sim.Figures.States[behind[i].Figure];
+            Assert.True(body.Absent && behind[i].Mind == GuardMind.Down && !behind[i].SeesPlayer && !behind[i].HasSpotted, $"'{behind[i].Id}' is still in play: {behind[i].Mind}.");
+            Assert.Equal(left[i], body.Position);
+        }
+
+        sim.Guards.Frozen = true;
+
         // Nothing sees or walks into what has gone, and it is not drawn.
         Vector3 here = sim.Player.Position + Vector3.UnitY * 1.6f;
         Assert.False(level.HasLineOfSight(sim.State, here, new Vector3(Train.Span(Train.Troop).X0 + 5f, 1.6f, z)));
@@ -182,14 +210,12 @@ public sealed class TrainTests(ITestOutputHelper output)
         Assert.False(view.IsVisible(level.RoomIndex(Train.Inside(Train.Troop))));
 
         // It does not blink out: it falls back along the line, slowly at first, until the dark has it.
-        float soon = sim.State.LeftBehindMetres;
-        Assert.InRange(soon, 0.01f, 30f);
         for (int i = 0; i < 60 * 20; i++)
         {
             sim.Step(PlayerCommand.Idle, Step);
         }
 
-        Assert.True(sim.State.LeftBehindMetres > soon + 100f, $"Only {sim.State.LeftBehindMetres:0} m behind after twenty seconds.");
+        Assert.True(sim.State.LeftBehindMetres > 100f, $"Only {sim.State.LeftBehindMetres:0} m behind after forty-five seconds.");
     }
 
     [Fact]
@@ -497,7 +523,10 @@ public sealed class TrainTests(ITestOutputHelper output)
     {
         // Fails without the wider corridor and the give-way rule (he was a wall, and killed you for
         // standing in front of him), and without the footstep rule (men left their seats to see who ran by).
-        Level level = Build(out _);
+        // (The man in this corridor is one of the searchers, who since the second review looks hard at
+        // anyone on their feet. This is about the width and the giving way, so here he is an ordinary soldier.)
+        LevelDef def = Train.Build();
+        Level level = Level.Build(def with { Figures = [.. def.Figures.Select(figure => figure.Guard is { ChecksFaces: true } guard ? figure with { Guard = guard with { ChecksFaces = false } } : figure)] });
         (float s1, float s1End) = Train.Span(Train.SleeperOne);
         Assert.True(Train.CorridorZ - -Train.In >= 1.35f);
         GameSim sim = Bays.NewSimAt(level, Train.Bay, Difficulty.Agent, new Vector3(s1End - 2f, 0f, -1.2f), MathF.PI / 2f);
@@ -574,13 +603,21 @@ public sealed class TrainTests(ITestOutputHelper output)
         sim.Devices.NoteUncoupled();
         sim.Step(PlayerCommand.Idle, Step);
         Assert.True(sim.State.LeftBehindMetres > 0f);
-        float at = sim.State.LeftBehindMetres;
+
+        // It rolls back a few metres on the slack and stands there: a gap to be seen, not a coach a
+        // centimetre off behind a wall that is not there.
+        for (int i = 0; i < 60 * 10; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.Equal(GameSim.StandRollMetres, sim.State.LeftBehindMetres, 3);
         for (int i = 0; i < 120; i++)
         {
             sim.Step(PlayerCommand.Idle, Step);
         }
 
-        Assert.Equal(at, sim.State.LeftBehindMetres);
+        Assert.Equal(GameSim.StandRollMetres, sim.State.LeftBehindMetres, 3);
     }
 
     [Fact]

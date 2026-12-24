@@ -122,6 +122,16 @@ public sealed partial class Guards
 
         float scrutiny = _level.Def.Mission?.CoverScrutiny ?? 1f;
         bool odd = player.Crouched || player.GunUp || IsRestricted(player.Room);
+
+        // A man checking faces looks at anyone on their feet near him, however well they behave. (Sat
+        // down, the first lines of this have already let them be.) This is his own rule, apart from
+        // "too close", so a mission where closeness alone means nothing can still have such a man.
+        if (!odd && guard.Def.ChecksFaces && _level.Def.Mission?.PassengerCover == true && distance <= Tuning.CheckFacesMetres)
+        {
+            Fault = DisguiseFault.BeingChecked;
+            time = Tuning.CheckFacesSeconds * Tuning.DifficultyTimeScale * (player.Speed > Tuning.RunningAbove ? Tuning.CheckFacesRunScale : 1f);
+            return true;
+        }
         if (!odd && distance > Tuning.DisguiseCloseMetres * scrutiny)
         {
             return false;
@@ -201,4 +211,6 @@ public enum DisguiseFault
     TooClose,
     /// <summary>Running, where the cover is someone with no reason to.</summary>
     Running,
+    /// <summary>On your feet near a man who is checking faces: sit down, or get out of his sight.</summary>
+    BeingChecked,
 }

@@ -60,6 +60,15 @@ public sealed partial class GameSim
             float distance = to.Length();
             Vector3 flat = new(to.X, 0f, to.Z);
             bool ahead = flat.LengthSquared() < 0.01f || Vector3.Dot(Vector3.Normalize(flat), forward) >= tuning.UseConeCosine;
+
+            // An alarm button with no alarm ringing has nothing for the player to do: it must not take
+            // the press from the door beside it. (TRAIN's first door forward had one in its doorway
+            // and would not open: second review, 24 Dec 2026.)
+            if (Level.Def.Buttons[i].Action == ButtonAction.Alarm && !Guards.AlarmOn && !Guards.IsAlarmButtonBroken(i))
+            {
+                continue;
+            }
+
             if (distance < nearest && ahead
                 && Level.HasLineOfSight(State, eye, Level.Def.Buttons[i].Position - Vector3.Normalize(to) * ButtonSightStopsShort, Player.Room))
             {

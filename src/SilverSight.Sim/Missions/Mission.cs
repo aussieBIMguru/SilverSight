@@ -191,6 +191,43 @@ public sealed partial class Mission
     }
 
     /// <summary>
+    /// Whether an open objective still wants something that lies in a room a coupling in this level would
+    /// drop: asked before the lever is pulled, so the player is told once.
+    /// </summary>
+    public bool WantsSomethingAboard(GameSim sim)
+    {
+        // Asked every step until a coupling goes: plain loops, nothing for the heap.
+        IReadOnlyList<DeviceDef> devices = sim.Level.Def.Devices;
+        IReadOnlyList<ItemDef> items = sim.Level.Def.Items;
+        for (int d = 0; d < devices.Count; d++)
+        {
+            if (devices[d].Kind != DeviceKind.Coupling)
+            {
+                continue;
+            }
+
+            for (int i = 0; i < _objectives.Length; i++)
+            {
+                if (_objectives[i].Kind != ObjectiveKind.Collect || _states[i] != ObjectiveState.Open)
+                {
+                    continue;
+                }
+
+                string[] wanted = _objectives[i].Targets;
+                for (int item = 0; item < items.Count; item++)
+                {
+                    if (!sim.Devices.ItemTaken[item] && Array.IndexOf(wanted, items[item].Id) >= 0 && Array.IndexOf(devices[d].Links, items[item].Room) >= 0)
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// How many things are still to do before the way out counts: <see cref="Remaining"/> without the
     /// way out itself. Zero means only leaving is left.
     /// </summary>

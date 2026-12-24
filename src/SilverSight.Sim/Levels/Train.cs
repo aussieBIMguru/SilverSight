@@ -97,7 +97,7 @@ public static partial class Train
     private const float EndWall = 0.3f, Ceiling = Panel * 3f;
 
     private static readonly RoomLook Panelled = new("carriage_panel", "floor_tiles", "ceiling_panels");
-    private static readonly RoomLook Plain = new("metal_panel", "concrete_floor", "ceiling_panels");
+    private static readonly RoomLook Plain = new("cab_plate", "deck_plate", "cab_plate");
     private static readonly RoomLook Outside = new("metal_panel", "deck_plate", "hull_plate");
     private static readonly RoomLook Frame = new("door_frame", "deck_plate", "door_frame");
     private static readonly RoomLook Bellows = new("hull_plate", "deck_plate", "hull_plate");
@@ -105,6 +105,9 @@ public static partial class Train
     private static readonly Vector3 WarmLamp = new(1f, 0.74f, 0.45f);
     private static readonly Vector3 DimLamp = new(0.55f, 0.4f, 0.25f);
     private static readonly Vector3 Night = new(0.11f, 0.13f, 0.17f);
+
+    /// <summary>The light on open snow beside the line: what the ground going by is drawn at. A first guess, matched by eye.</summary>
+    private static readonly Vector3 SnowLight = new(0.42f, 0.46f, 0.56f);
     private static readonly Vector3 Haze = new(0.035f, 0.045f, 0.07f);
 
     private static readonly DoorDef EndDoor = new(DoorKind.Slide, "door_metal") { Window = true };
@@ -283,12 +286,13 @@ public static partial class Train
                     above = tread;
                 }
 
-                b.Box(Trackside, x0 + 13f, Out + CabSteps * 0.4f, x0 + 21f, Out + 6f, -1.2f, -1.2f, snow, Open);
+                // Lit as the snow beside the line is, so it is not a dark pad on a pale field.
+                b.Box(Trackside, x0 + 13f, Out + CabSteps * 0.4f, x0 + 21f, Out + 6f, -1.2f, -1.2f, snow, room => Open(room) with { Ambient = SnowLight });
                 b.Link(above, Trackside);
                 break;
 
             case Tender:
-                b.Box(Inside(car), x0, -In, x1, In, 0f, 1.4f, Outside, Open);
+                b.Box(Inside(car), x0, -In, x1, In, 0f, 1.4f, Bellows, Open);
                 break;
 
             case Flat:
@@ -346,7 +350,7 @@ public static partial class Train
     /// <summary>How many steps go down from the cab's side door to the snow.</summary>
     private const int CabSteps = 3;
 
-    private static readonly RoomLook Boarded = new("timber_wall", "concrete_floor", "ceiling_panels");
+    private static readonly RoomLook Boarded = new("van_boards", "floor_planks", "ceiling_panels");
     private static readonly RoomLook Painted = new("livery", "deck_plate", "hull_plate");
 
     /// <summary>
