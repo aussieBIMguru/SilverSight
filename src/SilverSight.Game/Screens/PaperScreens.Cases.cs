@@ -161,6 +161,7 @@ public static partial class PaperScreens
             }
 
             Paper.Type(canvas, best > 0f ? $"Best time {MissionReport.Clock(best)}" : "Closed at a higher clearance", x, at.Bottom - 22, Paper.Ink);
+            BadgeMarks(canvas, flow.BadgesFor(entry), flow.File, entry.Id, x, at.Bottom - 38);
             return;
         }
 
@@ -178,6 +179,8 @@ public static partial class PaperScreens
             Paper.Pencil(canvas, "Not built yet.", x + 104, at.Y + 106, Paper.StampRed);
         }
 
+        // What this case has earned so far, of what it offers: the marks only. Their names are in the dossier.
+        BadgeMarks(canvas, flow.BadgesFor(entry), flow.File, entry.Id, x, at.Bottom - 16);
         if (entry.Id == flow.Withdrawn)
         {
             Paper.Stamp(canvas, "WITHDRAWN", new Vector2(at.Center.X + 20, at.Bottom - 34), -0.1f, Paper.StampBlue, scale: 2);
@@ -208,153 +211,11 @@ public static partial class PaperScreens
         Paper.Type(canvas, name, leftPage.X + 13, 5, Paper.Ink);
         Paper.Page(canvas, leftPage, Paper.Sheet);
         Paper.Page(canvas, rightPage, Paper.Sheet);
-        int letters = Paper.Letters(pageWidth - 14), lx = leftPage.X + 7, rx = rightPage.X + 7, top = leftPage.Y + 8;
-        int rows = (leftPage.Height - 30) / Paper.LinePitch;
-
-        switch (flow.Spread)
-        {
-            case 0:
-            {
-                // Orders: typed, and run on to the facing page under the photograph if they are long.
-                Paper.Type(canvas, "FIELD ORDER", lx, top);
-                canvas.Rect(lx, top + 10, pageWidth - 14, 1, Paper.Faded);
-                List<string> order = [];
-                foreach (string paragraph in mission?.Briefing ?? [])
-                {
-                    order.AddRange(Paper.Wrap(paragraph, letters));
-                    order.Add(string.Empty);
-                }
-
-                if (order.Count == 0)
-                {
-                    order.Add("No orders on file.");
-                }
-
-                int onLeft = rows;
-                int orderEnds = Paper.Block(canvas, order, lx, top + 16, onLeft);
-                Rectangle photo = Paper.PhotoFrame(canvas, new Rectangle(rx + 6, top + 4, pageWidth - 30, 58));
-                if (!SitePhoto(canvas, entry, scene, photo))
-                {
-                    Paper.Pencil(canvas, "site photo to come", photo.X + 6, photo.Center.Y - 3, new Color(150, 154, 160));
-                }
-
-                Paper.Clip(canvas, photo.X + 14, photo.Y - 2);
-                int y = photo.Bottom + 8;
-                if (order.Count > onLeft)
-                {
-                    y = Paper.Block(canvas, [.. order.Skip(onLeft)], rx, y) + 2;
-                }
-
-                // Every order carries her neat signature, under its last line: on whichever page that is.
-                if (order.Count > onLeft)
-                {
-                    y = Signature(canvas, rx, y - 6) + 6;
-                }
-                else if (orderEnds < leftPage.Bottom - 26)
-                {
-                    Signature(canvas, lx, orderEnds - 6);
-                }
-
-                // Hask, in pencil, under whatever the office typed.
-                foreach (DossierNote note in NotesFrom(mission, "hask"))
-                {
-                    foreach (string line in Paper.Wrap(note.Text, letters))
-                    {
-                        if (y <= rightPage.Bottom - 22)
-                        {
-                            Paper.Pencil(canvas, line, rx, y);
-                        }
-
-                        y += Paper.LinePitch;
-                    }
-
-                    y += 4;
-                }
-
-                break;
-            }
-
-            case 1:
-            {
-                // What is signed out, typed; Marsh's yellow note stuck under it; Quill's green slip opposite.
-                Paper.Type(canvas, "EQUIPMENT ISSUED", lx, top);
-                canvas.Rect(lx, top + 10, pageWidth - 14, 1, Paper.Faded);
-                int y = top + 16;
-                foreach ((string count, string thing) in Issued(mission))
-                {
-                    Paper.Type(canvas, count, lx, y, Paper.Faded);
-                    Paper.Type(canvas, thing.Length > letters - 3 ? thing[..(letters - 3)] : thing, lx + 14, y);
-                    y += Paper.LinePitch + 1;
-                }
-
-                Paper.Type(canvas, "Body armour: none issued", lx, y + 4);
-                Paper.Type(canvas, "Signed out to: SPARROW", lx, y + 18, Paper.Faded);
-                y += 38;
-                foreach (DossierNote note in NotesFrom(mission, "marsh"))
-                {
-                    y = Slip(canvas, note.Text, lx + 6, y, pageWidth - 26, StickyYellow, Paper.Ink, pencil: false, singed: false) + 8;
-                }
-
-                int slipY = top + 6;
-                foreach (DossierNote note in NotesFrom(mission, "quill"))
-                {
-                    slipY = Slip(canvas, note.Text, rx + 4, slipY, pageWidth - 22, QuillSlip, QuillGreen, pencil: true, singed: true) + 10;
-                }
-
-                break;
-            }
-
-            default:
-            {
-                // Every objective is listed. Those above this clearance are blacked out, line for line.
-                Paper.Type(canvas, "OBJECTIVES", lx, top);
-                canvas.Rect(lx, top + 10, pageWidth - 14, 1, Paper.Faded);
-                int y = top + 16;
-                foreach (ObjectiveDef objective in mission?.Objectives ?? [])
-                {
-                    bool cleared = Mission.RankOf(objective.From) <= flow.Clearance;
-                    List<string> wrapped = Paper.Wrap(objective.Text, letters - 2);
-                    Paper.Type(canvas, "-", lx, y);
-                    foreach (string line in wrapped)
-                    {
-                        if (y > leftPage.Bottom - 16)
-                        {
-                            break;
-                        }
-
-                        if (cleared)
-                        {
-                            Paper.Type(canvas, line, lx + 12, y);
-                        }
-                        else
-                        {
-                            Paper.Bar(canvas, lx + 12, y, line.Length);
-                        }
-
-                        y += Paper.LinePitch;
-                    }
-
-                    y += 3;
-                }
-
-                Paper.Type(canvas, "Clearance", rx, top, Paper.Faded);
-                Paper.Type(canvas, ClearanceNames[flow.Clearance], rx, top + Paper.LinePitch);
-                float best = flow.File.BestSeconds(entry.Id, flow.Clearance);
-                Paper.Type(canvas, "Best time", rx, top + 30, Paper.Faded);
-                Paper.Type(canvas, best > 0f ? MissionReport.Clock(best) : "none", rx, top + 30 + Paper.LinePitch);
-
-                // The box the stamp goes in. Confirm on this page issues the case.
-                Rectangle box = new(rx + 8, top + 76, pageWidth - 30, 46);
-                canvas.Rect(box.X, box.Y, box.Width, 1, Paper.Faded);
-                canvas.Rect(box.X, box.Bottom, box.Width, 1, Paper.Faded);
-                canvas.Rect(box.X, box.Y, 1, box.Height, Paper.Faded);
-                canvas.Rect(box.Right, box.Y, 1, box.Height + 1, Paper.Faded);
-                Paper.Pencil(canvas, "stamp here", box.X + 6, box.Bottom - 12, new Color(160, 156, 148));
-                Paper.Stamp(canvas, "ISSUED", new Vector2(box.Center.X, box.Center.Y - 3), -0.08f, Paper.StampRed * 0.35f, scale: 2);
-                break;
-            }
-        }
-
+        DossierLayout layout = flow.Dossier;
+        int spreadAt = Math.Min(flow.Spread, layout.Spreads.Count - 1);
+        DossierSpread spread = layout.Spreads[spreadAt];
+        DrawSide(canvas, flow, entry, spread.Left, leftPage, scene);
+        DrawSide(canvas, flow, entry, spread.Right, rightPage, scene);
         // A page turning: a leaf standing up from the spine for a moment. It is drawn over pages that have
         // already changed, so it holds nothing up.
         if (flow.SincePageTurn < PageTurnSeconds)
@@ -367,39 +228,88 @@ public static partial class PaperScreens
             canvas.Rect(lean >= 0f ? standing.Right - 1 : standing.X, standing.Y, 1, standing.Height, Color.Black * 0.25f);
         }
 
-        Paper.Pencil(canvas, $"{flow.Spread + 1}/{ScreenFlow.Spreads}", rightPage.Right - 24, rightPage.Bottom - 12);
-        Paper.Keys(canvas, flow.Spread == ScreenFlow.Spreads - 1 ? "Enter: issue and go   A D: pages   Esc: cases" : "Enter: next page   Tab: straight in   Esc: cases");
+        string mark = $"{spreadAt + 1}/{layout.Spreads.Count}";
+        Paper.Pencil(canvas, mark, rightPage.Right - 6 - mark.Length * PixelFont.Advance, rightPage.Bottom - 12);
+        Paper.Keys(canvas, spreadAt == layout.Spreads.Count - 1 ? "Enter: issue and go   A D: pages   Esc: cases" : "Enter: next page   A D: pages   Tab: straight in   Esc: cases");
     }
 
-    /// <summary>
-    /// What a mission signs out to you: its weapons with how many, then its gadgets. A mission that issues
-    /// nothing in particular (a test level) shows the standard four.
-    /// </summary>
-    private static List<(string Count, string Thing)> Issued(MissionDef? mission)
+    /// <summary>One page of the dossier, as the layout placed it: heading, photograph, lines, signature, notes; and on the last page, the stamp's box.</summary>
+    private static void DrawSide(HudCanvas canvas, ScreenFlow flow, CaseEntry entry, DossierSide side, Rectangle page, Texture2D? scene)
     {
-        List<(string, string)> issued = [];
-        foreach (LoadoutItem item in mission?.Loadout ?? [])
+        if (side.Heading.Length > 0)
         {
-            if (SilverSight.Sim.Weapons.Arsenal.Find(item.Weapon) is SilverSight.Sim.Weapons.WeaponDefinition weapon)
+            Paper.Type(canvas, side.Heading, page.X + DossierLayout.TextLeft, page.Y + DossierLayout.Top);
+            canvas.Rect(page.X + DossierLayout.TextLeft, page.Y + DossierLayout.Top + 10, page.Width - 2 * DossierLayout.TextLeft, 1, Paper.Faded);
+        }
+
+        if (side.Photo)
+        {
+            Rectangle photo = Paper.PhotoFrame(canvas, new Rectangle(page.X + DossierLayout.TextLeft + 6, page.Y + DossierLayout.Top + 4, page.Width - 30, DossierLayout.PhotoHeight));
+            if (!SitePhoto(canvas, entry, scene, photo))
             {
-                issued.Add((item.Count > 0 ? $"{item.Count}" : "1", weapon.Name));
+                Paper.Pencil(canvas, "site photo to come", photo.X + 6, photo.Center.Y - 3, new Color(150, 154, 160));
+            }
+
+            Paper.Clip(canvas, photo.X + 14, photo.Y - 2);
+        }
+
+        foreach (DossierLine line in side.Lines)
+        {
+            int x = page.X + line.X, y = page.Y + line.Y;
+            switch (line.Ink)
+            {
+                case DossierInk.Pencil:
+                    Paper.Pencil(canvas, line.Text, x, y);
+                    break;
+                case DossierInk.Redacted:
+                    Paper.Bar(canvas, x, y, line.Text.Length);
+                    break;
+                default:
+                    Paper.Type(canvas, line.Text, x, y, line.Ink == DossierInk.Faded ? Paper.Faded : Paper.Ink);
+                    break;
             }
         }
 
-        foreach (ItemKind gadget in mission?.Kit ?? [])
+        if (side.SignatureY >= 0)
         {
-            issued.Add(("1", SilverSight.Sim.Gear.Devices.NameOf(gadget, CardLevel.None)));
+            Signature(canvas, page.X + DossierLayout.TextLeft, page.Y + side.SignatureY);
         }
 
-        if (issued.Count == 0)
+        foreach (DossierSlip slip in side.Slips)
         {
-            foreach (SilverSight.Sim.Weapons.WeaponDefinition weapon in SilverSight.Sim.Weapons.Arsenal.CoreFour)
-            {
-                issued.Add(("1", weapon.Name));
-            }
+            Rectangle at = new(page.X + slip.At.X, page.Y + slip.At.Y, slip.At.Width, slip.At.Height);
+            Slip(canvas, slip.Lines, at, slip.Quill ? QuillSlip : StickyYellow, slip.Quill ? QuillGreen : Paper.Ink, pencil: slip.Quill, singed: slip.Quill);
         }
 
-        return issued;
+        if (side.Kind != DossierSideKind.Stamp)
+        {
+            return;
+        }
+
+        int rx = page.X + DossierLayout.TextLeft, top = page.Y + DossierLayout.Top;
+        Paper.Type(canvas, "Clearance", rx, top, Paper.Faded);
+        Paper.Type(canvas, ClearanceNames[flow.Clearance], rx, top + Paper.LinePitch);
+        float best = flow.File.BestSeconds(entry.Id, flow.Clearance);
+        Paper.Type(canvas, "Best time", rx + 84, top, Paper.Faded);
+        Paper.Type(canvas, best > 0f ? MissionReport.Clock(best) : "none", rx + 84, top + Paper.LinePitch);
+
+        // The box the stamp goes in. Confirm on this page issues the case.
+        Rectangle box = new(rx + 8, top + 30, page.Width - 30, 46);
+        canvas.Rect(box.X, box.Y, box.Width, 1, Paper.Faded);
+        canvas.Rect(box.X, box.Bottom, box.Width, 1, Paper.Faded);
+        canvas.Rect(box.X, box.Y, 1, box.Height, Paper.Faded);
+        canvas.Rect(box.Right, box.Y, 1, box.Height + 1, Paper.Faded);
+        Paper.Pencil(canvas, "stamp here", box.X + 6, box.Bottom - 12, new Color(160, 156, 148));
+        Paper.Stamp(canvas, "ISSUED", new Vector2(box.Center.X, box.Center.Y - 3), -0.08f, Paper.StampRed * 0.35f, scale: 2);
+
+        // What can be earned here, and what has been.
+        if (flow.BadgesOnOffer.Count > 0)
+        {
+            int y = top + 90;
+            Paper.Type(canvas, "COMMENDATIONS", rx, y);
+            canvas.Rect(rx, y + 10, page.Width - 2 * DossierLayout.TextLeft, 1, Paper.Faded);
+            BadgeList(canvas, flow.BadgesOnOffer, held: null, fresh: null, flow.File, entry.Id, rx, y + 16, page.Width - 2 * DossierLayout.TextLeft);
+        }
     }
 
     /// <summary>Ellery's signature and her office, under an order. Returns the y below it.</summary>
@@ -412,26 +322,13 @@ public static partial class PaperScreens
         return y + 22;
     }
 
-    /// <summary>The notes one person has left in a dossier.</summary>
-    private static IEnumerable<DossierNote> NotesFrom(MissionDef? mission, string who)
-    {
-        foreach (DossierNote note in mission?.Notes ?? [])
-        {
-            if (string.Equals(note.From, who, StringComparison.OrdinalIgnoreCase))
-            {
-                yield return note;
-            }
-        }
-    }
-
     /// <summary>
-    /// A small piece of paper stuck or clipped to a page, as tall as its words need: Marsh's yellow note,
-    /// Quill's green slip with its corners singed. Returns the y below it.
+    /// A small piece of paper stuck or clipped to a page, where the layout put it: Marsh's yellow note,
+    /// Quill's green slip with its corners singed.
     /// </summary>
-    private static int Slip(HudCanvas canvas, string text, int x, int y, int width, Color paper, Color ink, bool pencil, bool singed)
+    private static void Slip(HudCanvas canvas, IReadOnlyList<string> lines, Rectangle at, Color paper, Color ink, bool pencil, bool singed)
     {
-        List<string> lines = Paper.Wrap(text, Paper.Letters(width - 10));
-        int height = lines.Count * Paper.LinePitch + 10;
+        int x = at.X, y = at.Y, width = at.Width, height = at.Height;
         canvas.Rect(x + 1, y + 2, width, height, Color.Black * 0.25f);
         canvas.Rect(x, y, width, height, paper);
         canvas.Rect(x, y, width, 3, Color.Black * 0.06f);
@@ -448,12 +345,9 @@ public static partial class PaperScreens
 
         for (int i = 0; i < lines.Count; i++)
         {
-            canvas.Typed(lines[i], x + 5, y + 6 + i * Paper.LinePitch, ink, slanted: pencil);
+            canvas.Typed(lines[i], x + DossierLayout.SlipInset, y + DossierLayout.SlipInset + 1 + i * Paper.LinePitch, ink, slanted: pencil);
         }
-
-        return y + height;
     }
-
     /// <summary>
     /// Arriving: the picture comes up out of black, and the case's name, the place and the hour are typed
     /// at the lower left for a few seconds. Drawn over the mission, which is already being played: it never
@@ -689,7 +583,10 @@ public static partial class PaperScreens
         Paper.Keys(canvas, "Enter: choose   W S: move");
     }
 
-    /// <summary>The after-action report: the mission loop's figures on the same form, and the stamp.</summary>
+    /// <summary>The most rows of figures an after-action report with badges under them has room for.</summary>
+    public const int ReportFigureRows = 10;
+
+    /// <summary>The after-action report: the mission loop's figures on the same form, the badges the run earned, and the stamp.</summary>
     private static void DrawReport(HudCanvas canvas, ScreenFlow flow)
     {
         Paper.Desk(canvas);
@@ -700,8 +597,29 @@ public static partial class PaperScreens
         canvas.Rect(x, y + 11, form.Width - 24, 1, Paper.Ink);
         Paper.Type(canvas, flow.Case?.Title ?? string.Empty, x, y + 18);
         Paper.Type(canvas, ClearanceNames[flow.Clearance], x + 130, y + 18, Paper.Faded);
-        Paper.Block(canvas, flow.Report, x, y + 36, (form.Height - 70) / Paper.LinePitch);
-        Paper.Stamp(canvas, "CLOSED", new Vector2(form.Right - 78, form.Bottom - 42), -0.14f, Paper.StampRed, scale: 3);
+        IReadOnlyList<BadgeKind> offered = flow.BadgesOnOffer;
+        if (offered.Count == 0 || flow.Case is null)
+        {
+            Paper.Block(canvas, flow.Report, x, y + 36, (form.Height - 70) / Paper.LinePitch);
+            Paper.Stamp(canvas, "CLOSED", new Vector2(form.Right - 78, form.Bottom - 42), -0.14f, Paper.StampRed, scale: 3);
+            Paper.Keys(canvas, "Any key: back to the cases");
+            return;
+        }
+
+        // With badges to show, the figures keep the top of the form and the remarks that only repeated
+        // them (nobody killed, never seen) give way to the badges themselves.
+        int figures = 0;
+        while (figures < flow.Report.Count && flow.Report[figures].Length > 0)
+        {
+            figures++;
+        }
+
+        Paper.Block(canvas, flow.Report, x, y + 36, Math.Min(figures, ReportFigureRows));
+        Paper.Stamp(canvas, "CLOSED", new Vector2(form.Right - 64, form.Y + 110), -0.14f, Paper.StampRed, scale: 2);
+        int badgesAt = form.Y + 46 + ReportFigureRows * Paper.LinePitch + 6;
+        Paper.Type(canvas, "COMMENDATIONS", x, badgesAt);
+        canvas.Rect(x, badgesAt + 10, form.Width - 24, 1, Paper.Faded);
+        BadgeList(canvas, offered, flow.BadgesThisRun, flow.BadgesNew, flow.File, flow.Case.Id, x, badgesAt + 16, form.Width - 24);
         Paper.Keys(canvas, "Any key: back to the cases");
     }
 }

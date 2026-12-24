@@ -62,6 +62,7 @@ public sealed class WristComputer
     {
         Menu.Open();
         Page = sim.Mission.Objectives.Count > 0 ? WristPage.Objectives : WristPage.Menu;
+        Sheet = 0;
         Write(sim);
     }
 
@@ -69,18 +70,37 @@ public sealed class WristComputer
     public void Turn(int pages, GameSim sim)
     {
         Page = (WristPage)((((int)Page + pages) % Names.Length + Names.Length) % Names.Length);
+        Sheet = 0;
         Write(sim);
     }
 
-    /// <summary>Moves the pick on the menu page. The other pages have nothing to pick.</summary>
+    /// <summary>
+    /// Moves the pick on the menu page. On any other page it turns to the next or the last sheet of a page
+    /// too long for the screen, so the whole of a long briefing can be read (Gavin, 24 Dec 2026: "cant
+    /// scroll down or go next page to read the rest after ...").
+    /// </summary>
     public void Move(int lines, GameSim sim)
     {
         if (Page == WristPage.Menu)
         {
             Menu.Move(lines);
-            Write(sim);
         }
+        else
+        {
+            Sheet += Math.Sign(lines);
+        }
+
+        Write(sim);
     }
+
+    /// <summary>Which sheet of a long page is showing, from 0. A page that fits the screen has one.</summary>
+    public int Sheet { get; private set; }
+
+    /// <summary>How many sheets the page showing has.</summary>
+    public int Sheets { get; private set; } = 1;
+
+    /// <summary>Lines of the page's own words on each sheet of a long page: the last row says which sheet it is.</summary>
+    public const int SheetRows = ScreenRows - 1;
 
     /// <summary>What Enter means: the menu's choice on the menu page; back to the game on any other.</summary>
     public PauseChoice Choose() => Page == WristPage.Menu ? Menu.Choose() : new PauseChoice(PauseAction.Resume);
@@ -145,11 +165,26 @@ public sealed class WristComputer
                 break;
         }
 
-        // A page longer than the screen keeps its top: what matters most is written first.
-        if (_lines.Count > ScreenRows)
+        // A page longer than the screen is cut into sheets, and its last row says which is up and how to
+        // turn them. Nothing is dropped: it used to end in "..." with the rest out of reach.
+        while (_lines.Count > 0 && _lines[^1].Length == 0)
         {
-            _lines.RemoveRange(ScreenRows - 1, _lines.Count - ScreenRows + 1);
-            _lines.Add("...");
+            _lines.RemoveAt(_lines.Count - 1);
+        }
+
+        Sheets = _lines.Count <= ScreenRows ? 1 : (_lines.Count + SheetRows - 1) / SheetRows;
+        Sheet = Math.Clamp(Sheet, 0, Sheets - 1);
+        if (Sheets > 1)
+        {
+            int from = Sheet * SheetRows, count = Math.Min(SheetRows, _lines.Count - from);
+            _lines.RemoveRange(from + count, _lines.Count - from - count);
+            _lines.RemoveRange(0, from);
+            while (_lines.Count < SheetRows)
+            {
+                _lines.Add(string.Empty);
+            }
+
+            _lines.Add($"SHEET {Sheet + 1} / {Sheets}     W S: MORE");
         }
     }
 

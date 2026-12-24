@@ -58,8 +58,13 @@ public sealed class PlaytestFeedbackTests : IDisposable
         // The pick starts on the newest open case: the stand-in. Opening it, turning its pages, and going in.
         Assert.Equal(Sounds.PageTurn, Pressed(flow, FlowKey.Confirm));
         Assert.Equal(FlowScreen.Dossier, flow.Screen);
-        Assert.Equal(Sounds.PageTurn, Pressed(flow, FlowKey.Confirm));
-        Assert.Equal(Sounds.PageTurn, Pressed(flow, FlowKey.Confirm));
+        // A dossier has as many spreads as its words need (R20): never fewer than three.
+        Assert.True(flow.SpreadCount >= ScreenFlow.LeastSpreads);
+        for (int turn = 1; turn < flow.SpreadCount; turn++)
+        {
+            Assert.Equal(Sounds.PageTurn, Pressed(flow, FlowKey.Confirm));
+        }
+
         Assert.Equal(Sounds.Stamp, Pressed(flow, FlowKey.Confirm));
         Assert.Equal(FlowScreen.Mission, flow.Screen);
     }

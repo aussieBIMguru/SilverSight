@@ -240,6 +240,12 @@ public sealed record MissionDef(string Title)
     /// a waiter may go where no guest may, and still not upstairs. Null leaves <see cref="Restricted"/> as it is.
     /// </summary>
     public string[]? UniformRestricted { get; init; }
+
+    /// <summary>
+    /// Badges this mission does not offer though its data would allow them: one that cannot be earned
+    /// here for a reason the data doesn't show (see <see cref="SilverSight.Sim.Missions.Badges.OnOffer"/>).
+    /// </summary>
+    public SilverSight.Sim.Missions.BadgeKind[] BadgesNotOffered { get; init; } = [];
 }
 
 /// <summary>One weapon of a starting loadout.</summary>
