@@ -155,8 +155,8 @@ public sealed partial class Guards
             {
                 if (guard.Seated)
                 {
-                    // Out of the seat, not down into it.
-                    LeaveSeat(guard);
+                    // He slumps where he sits (his figure's DownClip): between two seats there is no floor to fall on.
+                    guard.Seated = false;
                 }
 
                 if (guard.Mind != GuardMind.Down)

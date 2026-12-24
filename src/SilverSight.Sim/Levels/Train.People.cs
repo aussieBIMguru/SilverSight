@@ -13,6 +13,9 @@ public static partial class Train
     /// <summary>The ids of the two papers that say who sold your route: the officers' list, and the telegram in the guard's van.</summary>
     public const string PassengerList = "train.list", Telegram = "train.telegram";
 
+    /// <summary>The id of the rule that you must not be seen for what you are inside the train while the troop coach is still coupled on.</summary>
+    public const string Unmade = "unmade";
+
     private static void BuildPeople(LevelBuilder b)
     {
         GuardDef Soldier(params string[] route) => new(GuardKind.Soldier, route);
@@ -167,8 +170,13 @@ public static partial class Train
         b.Person("attendant", Inside(SleeperTwo), At(SleeperTwo, 19f, -0.82f), West, "clerk", FigureRole.Civilian, follows: false);
     }
 
-    /// <summary>Where on a bunk someone asleep is laid, across the train, and the way they face: so the body lies along the bunk.</summary>
-    private const float SleeperLiesZ = 0.55f, SleeperYaw = South;
+    /// <summary>
+    /// Where on a bunk someone asleep is laid, across the train, and the way they face. Someone lying
+    /// down lies behind where their feet were, so facing the corridor puts the head to the window and
+    /// the whole of them on the bunk. Facing the window, as they did, the head and shoulders lay through
+    /// the corridor wall (Gavin, 24 Dec 2026: "sleeping ones heads stick out into corridor walls").
+    /// </summary>
+    private const float SleeperLiesZ = 0.42f, SleeperYaw = North;
 
     /// <summary>The rooms, and the families of rooms by the start of their ids, where a passenger would be out of place.</summary>
     private static readonly string[] NotForPassengers =
@@ -211,6 +219,14 @@ public static partial class Train
             // Both papers: the list alone says they had your berth; the telegram says who sent it. The
             // telegram is behind the release, so it has to be fetched before the rear is dropped.
             new ObjectiveDef("route", ObjectiveKind.Collect, "Find who sold your route: the officers' list and the guard's telegram") { Targets = [PassengerList, Telegram], From = "secret" },
+            // Until the rear is dropped the troop coach is still on the train: let one of them see you
+            // for what you are and the whole coach is roused. A man alone on a roof can tell nobody
+            // until he gets down (Gavin, 24 Dec 2026). A first guess, not played.
+            new ObjectiveDef(Unmade, ObjectiveKind.Avoid, "Don't be made inside the train before the rear is dropped")
+            {
+                Rule = AvoidRule.Made, Until = "uncouple", From = "secret",
+                ExceptRooms = [.. b.RoomIds.Where(id => id.StartsWith("roof.", StringComparison.Ordinal) || id.StartsWith("plank.", StringComparison.Ordinal))],
+            },
             new ObjectiveDef("passengers", ObjectiveKind.Avoid, "Minimise civilian casualties") { Rule = AvoidRule.CivilianDeaths, Allowed = [5, 3, 0] },
             new ObjectiveDef("brake", ObjectiveKind.Use, "Stop the train") { Targets = [Brake], Radio = "She's stopping. The side door, the moment you are done aboard." },
             new ObjectiveDef("out", ObjectiveKind.Escape, "Get off and away") { Targets = [Trackside] },

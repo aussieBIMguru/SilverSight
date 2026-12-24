@@ -580,10 +580,10 @@ public sealed class TrainTests(ITestOutputHelper output)
         {
             FigureState body = sim.Figures.States[man.Figure];
             Vector3 sat = body.Position;
-            sim.Figures.KnockOut(man.Figure, sim.Seconds, sim.Events);
+            man.Alert = true;
             sim.Step(PlayerCommand.Idle, Step);
             Assert.False(man.Seated);
-            Assert.True(Vector3.Distance(sat, body.Position) > 0.5f, $"'{man.Id}' stayed in his seat.");
+            Assert.True(Vector3.Distance(sat with { Y = 0f }, body.Position with { Y = 0f }) > 0.5f, $"'{man.Id}' stayed in his seat.");
             foreach (PropDef prop in level.Def.Props.Where(prop => !prop.Passing && !prop.Scenery))
             {
                 bool inside = body.Position.X > prop.Min.X && body.Position.X < prop.Max.X && body.Position.Z > prop.Min.Z && body.Position.Z < prop.Max.Z
@@ -708,7 +708,7 @@ public sealed class TrainTests(ITestOutputHelper output)
         Assert.True(level.HasLineOfSight(null, new Vector3(middle, 1.5f, 0f), new Vector3(middle, Train.FootboardY + 1.6f, Train.Out + 0.4f)));
     }
     [Fact]
-    public void SomeoneInASeat_CowersWhereTheySit_AndFallsOutOfItNotIntoIt()
+    public void SomeoneInASeat_CowersWhereTheySit_AndStruckThereSlumpsInIt()
     {
         Level level = Build(out _);
         GameSim sim = Quiet(level);
@@ -719,23 +719,19 @@ public sealed class TrainTests(ITestOutputHelper output)
         sim.Step(PlayerCommand.Idle, Step);
         Assert.All(seated, figure => Assert.Equal("sit_cower", sim.Figures.States[figure].ClipName));
 
-        // Every one of them, knocked out: off the seat onto clear floor, and only the once.
+        // Every one of them, knocked out: slumped where they sit. (They used to be slid off the seat
+        // and laid flat; between two seats a body's length does not fit, and they lay through the
+        // seat behind. TrainBodyTests holds every part of them clear of the furniture.)
         foreach (int figure in seated)
         {
-        Vector3 sat = sim.Figures.States[figure].Position;
-        sim.Figures.KnockOut(figure, sim.Seconds, sim.Events);
-        sim.Step(PlayerCommand.Idle, Step);
-        sim.Step(PlayerCommand.Idle, Step);
-        Vector3 fallen = sim.Figures.States[figure].Position;
-        Assert.True(Vector3.Distance(sat, fallen) >= People.OffSeatMetres - 0.01f, $"'{level.Figures[figure].Def.Id}' stayed in the seat at {sat}.");
-        foreach (PropDef prop in level.Def.Props)
-        {
-            bool inside = fallen.X > prop.Min.X && fallen.X < prop.Max.X && fallen.Z > prop.Min.Z && fallen.Z < prop.Max.Z && prop.Min.Y < 0.3f && prop.Max.Y > 0f;
-            Assert.False(inside, $"'{level.Figures[figure].Def.Id}' fell into '{prop.Id}'.");
-        }
+            Vector3 sat = sim.Figures.States[figure].Position;
+            sim.Figures.KnockOut(figure, sim.Seconds, sim.Events);
+            sim.Step(PlayerCommand.Idle, Step);
+            sim.Step(PlayerCommand.Idle, Step);
+            Assert.Equal(sat, sim.Figures.States[figure].Position);
+            Assert.Equal("sit_slump", sim.Figures.States[figure].ClipName);
         }
     }
-
     [Fact]
     public void TheKettle_FillsTheCarriageWithSteam_NobodySeesThroughIt_AndATapFillsItAgain()
     {
@@ -797,7 +793,7 @@ public sealed class TrainTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void ASeatedSoldier_SitsUntilHeSeesYou_ThenIsOnHisFeetInFrontOfTheSeat_AndFallsOutOfItNotIntoIt()
+    public void ASeatedSoldier_SitsUntilHeSeesYou_ThenIsOnHisFeetInFrontOfTheSeat_AndStruckInItSlumpsThere()
     {
         Level level = Build(out _);
         (float x0, _) = Train.Span(Train.DayOne);
@@ -826,13 +822,23 @@ public sealed class TrainTests(ITestOutputHelper output)
         Assert.NotEqual("sit", sim.Figures.States[man.Figure].ClipName);
         Assert.InRange(Vector3.Distance(sat, sim.Figures.States[man.Figure].Position), Guards.OffSeatMetres - 0.1f, Guards.OffSeatMetres + 0.1f);
 
-        // One knocked out where he sits goes forward onto the floor.
+        // One knocked out where he sits slumps in the seat: he is not slid off it and laid through
+        // the seat behind. So does one killed in it.
         GuardState other = seated.First(guard => guard.Id == "seat.saloon");
         Vector3 before = sim.Figures.States[other.Figure].Position;
         sim.Figures.KnockOut(other.Figure, sim.Seconds, sim.Events);
         sim.Step(PlayerCommand.Idle, Step);
         Assert.False(other.Seated);
-        Assert.Equal(Guards.OffSeatMetres, Vector3.Distance(before, sim.Figures.States[other.Figure].Position), 2);
+        Assert.Equal(before, sim.Figures.States[other.Figure].Position);
+        Assert.Equal("sit_slump", sim.Figures.States[other.Figure].ClipName);
+
+        GuardState shot = seated.First(guard => guard.Id == "troop.1");
+        before = sim.Figures.States[shot.Figure].Position;
+        Assert.True(shot.Seated);
+        sim.Figures.Hurt(shot.Figure, 500f, sim.Seconds, sim.Events);
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.Equal(before, sim.Figures.States[shot.Figure].Position);
+        Assert.Equal("sit_slump", sim.Figures.States[shot.Figure].ClipName);
     }
 
     [Theory]

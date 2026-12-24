@@ -162,16 +162,49 @@ public static class Poses
         .Turn(BodyPart.UpperArmRight, pitch: 24f, roll: 6f).Turn(BodyPart.LowerArmRight, pitch: 58f);
 
     /// <summary>
-    /// Frightened without getting up: still sat, bent forward, hands onto the head. Someone in a seat who
-    /// dropped to their knees where they were knelt inside the seat (Gavin, 24 Dec 2026).
+    /// Frightened without getting up: still sat, bent forward over the knees, hands onto the back of the
+    /// head. Someone in a seat who dropped to their knees where they were knelt inside the seat (Gavin,
+    /// 24 Dec 2026).
     /// </summary>
+    /// <remarks>
+    /// A pitch turns a part about its joint the way it swings a hanging leg forward, so a torso, which
+    /// stands up from its joint, leans forward on a negative one. The first build of this pose had it
+    /// positive: everyone frightened in a seat threw themselves back through the seat's back.
+    /// </remarks>
     public static Pose SitCowerPose { get; } = new Pose()
         .Hips(y: -0.4f)
-        .Turn(BodyPart.Torso, pitch: 30f).Turn(BodyPart.Head, pitch: 24f)
+        .Turn(BodyPart.Torso, pitch: -32f).Turn(BodyPart.Head, pitch: -20f)
         .Turn(BodyPart.UpperLegLeft, pitch: 86f).Turn(BodyPart.LowerLegLeft, pitch: -86f)
         .Turn(BodyPart.UpperLegRight, pitch: 86f).Turn(BodyPart.LowerLegRight, pitch: -86f)
-        .Turn(BodyPart.UpperArmLeft, roll: -105f).Turn(BodyPart.LowerArmLeft, roll: -118f)
-        .Turn(BodyPart.UpperArmRight, roll: 105f).Turn(BodyPart.LowerArmRight, roll: 118f);
+
+        // Elbows forward, not out: in a window seat the wall is a hand's width from the shoulder, and
+        // elbows held out sideways went through it.
+        .Turn(BodyPart.UpperArmLeft, pitch: 112f, roll: -6f).Turn(BodyPart.LowerArmLeft, pitch: 122f)
+        .Turn(BodyPart.UpperArmRight, pitch: 112f, roll: 6f).Turn(BodyPart.LowerArmRight, pitch: 122f);
+
+    /// <summary>
+    /// Out cold or dead in a seat: still sat, slumped forward, forearms on the knees. Someone struck in
+    /// a seat used to be slid off it and laid flat, and between two seats a body's length does not fit:
+    /// it lay through the seat behind.
+    /// </summary>
+    public static Pose SitSlumpPose { get; } = new Pose()
+        .Hips(y: -0.4f)
+        .Turn(BodyPart.Torso, pitch: -30f).Turn(BodyPart.Head, pitch: -34f, yaw: 14f)
+        .Turn(BodyPart.UpperLegLeft, pitch: 86f).Turn(BodyPart.LowerLegLeft, pitch: -86f)
+        .Turn(BodyPart.UpperLegRight, pitch: 86f).Turn(BodyPart.LowerLegRight, pitch: -80f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 44f, roll: -4f).Turn(BodyPart.LowerArmLeft, pitch: 58f)
+        .Turn(BodyPart.UpperArmRight, pitch: 50f, roll: 4f).Turn(BodyPart.LowerArmRight, pitch: 50f);
+    /// <summary>
+    /// Asleep on the back in a bed: straight, arms in, hands on the stomach. The fall's end pose has the
+    /// arms flung out, wider than a bunk.
+    /// </summary>
+    public static Pose AsleepPose { get; } = new Pose()
+        .Hips(y: 0.15f - Skeleton.Human.HipHeight, z: 0.5f)
+        .Turn(BodyPart.Pelvis, pitch: 90f)
+        .Turn(BodyPart.Head, yaw: 20f)
+        .Turn(BodyPart.UpperArmLeft, roll: -5f).Turn(BodyPart.LowerArmLeft, pitch: 30f, roll: 42f)
+        .Turn(BodyPart.UpperArmRight, roll: 5f).Turn(BodyPart.LowerArmRight, pitch: 30f, roll: -42f)
+        .Turn(BodyPart.FootLeft, pitch: -40f).Turn(BodyPart.FootRight, pitch: -40f);
 
     private static readonly Pose Breathe = new Pose()
         .Turn(BodyPart.Torso, pitch: 2.5f).Turn(BodyPart.Head, pitch: -2.5f, yaw: 6f)
@@ -197,7 +230,8 @@ public static class Poses
         PoseClip.Held("cower", CowerPose),
         PoseClip.Held("sit", SitPose),
         PoseClip.Held("sit_cower", SitCowerPose),
-        PoseClip.Held("asleep", Down),
+        PoseClip.Held("sit_slump", SitSlumpPose),
+        PoseClip.Held("asleep", AsleepPose),
         new PoseClip("walk", 0.9f, loops: true, (0f, StrideLeft), (0.45f, StrideLeft.Mirrored())),
         new PoseClip("down", 0.5f, loops: false, (0f, Down)),
     }.ToDictionary(clip => clip.Name, StringComparer.OrdinalIgnoreCase);

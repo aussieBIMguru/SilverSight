@@ -127,6 +127,9 @@ public sealed partial class Guards
     {
         guard.Seated = true;
         _figures.Play(guard.Figure, Poses.Find("sit"), 0f);
+
+        // Struck before he is up, he slumps where he sits.
+        _figures.States[guard.Figure].DownClip = Poses.Find("sit_slump");
     }
 
     /// <summary>Whether a seated man has no reason yet to get up.</summary>
@@ -154,13 +157,14 @@ public sealed partial class Guards
     }
 
     /// <summary>
-    /// Moves a seated man forward off his seat, once: standing up, or falling, he needs floor. Sat where
+    /// Moves a seated man forward off his seat, once: standing up, he needs floor. Sat where
     /// the level put him he is inside the seat's box.
     /// </summary>
     private void LeaveSeat(GuardState guard)
     {
         guard.Seated = false;
         FigureState body = _figures.States[guard.Figure];
+        body.DownClip = null;
         if (body.Room < 0)
         {
             return;
