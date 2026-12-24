@@ -38,6 +38,8 @@ public sealed partial class Devices
         return null;
     }
 
+    private int _playerRoom = -1;
+
     /// <summary>How many doors have been barred so far, and how many bars have been broken: for a report, and for tests.</summary>
     public int BarsDropped { get; private set; }
 
@@ -51,12 +53,33 @@ public sealed partial class Devices
     public float BarStrain(int device, float holdSeconds) =>
         _status[device].Door >= 0 && holdSeconds > 0f ? MathF.Min(1f, _state.BarForced[_status[device].Door] / holdSeconds) : 0f;
 
+    /// <summary>
+    /// A bar is worked from its own room, and dropped only across a door that is shut. It used to shut
+    /// an open door and bar it in one go, from anywhere in reach: drop it and step through as the door
+    /// swung to, and you were on the far side of a barred door with nobody able to force or lift it
+    /// (second hostile review, 25 Dec 2026).
+    /// </summary>
     private (string Text, float Seconds, UseAnswer Answer) WhatTheBarDoes(DeviceStatus status) =>
-        status.Door < 0 ? (string.Empty, 0f, UseAnswer.Nothing)
+        status.Door < 0 || _playerRoom != status.Room ? (string.Empty, 0f, UseAnswer.Nothing)
         : _state.DoorBarred[status.Door] ? ("LIFT THE BAR", BarSeconds, UseAnswer.Possible)
+        : _doors.Phase(status.Door) != DoorPhase.Closed ? ("SHUT THE DOOR FIRST", 0f, UseAnswer.Lacking)
         : ("BAR THE DOOR", BarSeconds, UseAnswer.Possible);
 
-    /// <summary>Drops the bar, shutting the door first if it stands open; or lifts it.</summary>
+    /// <summary>
+    /// Someone on the bar's own side lifts it: an attacker who has come round, or been shut in. The
+    /// sim calls this; the bar is not broken and can be dropped again.
+    /// </summary>
+    public void LiftBar(int door, List<string> messages)
+    {
+        if (door >= 0 && _state.DoorBarred[door])
+        {
+            _state.DoorBarred[door] = false;
+            _state.BarForced[door] = 0f;
+            messages.Add("THEY HAVE LIFTED A BAR");
+        }
+    }
+
+    /// <summary>Drops the bar across its shut door, or lifts it.</summary>
     private void WorkTheBar(DeviceStatus status, List<SimEvent> events, List<string> messages)
     {
         int door = status.Door;
@@ -72,9 +95,9 @@ public sealed partial class Devices
             return;
         }
 
-        if (_doors.Phase(door) is DoorPhase.Open or DoorPhase.Opening)
+        if (_doors.Phase(door) != DoorPhase.Closed || _playerRoom != status.Room)
         {
-            _doors.Use(door, events);
+            return;
         }
 
         _state.DoorBarred[door] = true;

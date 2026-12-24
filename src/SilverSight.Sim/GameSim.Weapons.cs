@@ -168,7 +168,16 @@ public sealed partial class GameSim
         {
             bool hitWorld = Level.RayCast(State, origin, direction, ShotRange - travelled, room, out RayHit worldHit);
             float reach = hitWorld ? worldHit.Distance : ShotRange - travelled;
-            if (Figures.RayCast(origin, direction, reach, Seconds, out int figure, out BodyHit bodyHit))
+            bool struck = Figures.RayCast(origin, direction, reach, Seconds, out int figure, out BodyHit bodyHit);
+
+            // Clear of every wall as far as him, and yet no line of sight: the round went out of the
+            // rooms on the way. Where the level says so, it is gone.
+            if (struck && Level.Def.RoundsLeave && !Level.HasLineOfSight(State, origin, origin + direction * MathF.Max(0f, bodyHit.Distance - 0.4f), room))
+            {
+                struck = false;
+            }
+
+            if (struck)
             {
                 Vector3 point = origin + direction * bodyHit.Distance;
                 float roundDamage = gun.DamageAt(travelled + bodyHit.Distance) * keeps;

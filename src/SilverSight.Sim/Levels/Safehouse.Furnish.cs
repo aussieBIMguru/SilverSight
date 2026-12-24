@@ -359,7 +359,8 @@ public static partial class Safehouse
         f.Chair("kitchen.chair", 6.45f, 8.8f, 1, "wood_polished");
         f.Show("rug.back", 6.6f, 9.9f, 8.6f, 11.1f, 0f, 0.015f, "rug", 2f);
         b.Button("widow.medical", f.Back, f.At(8.9f, Depth - 0.03f, 1.35f), ButtonAction.Heal, "button_heal");
-        b.Person("tenant.widow", f.Front, f.At(9.45f, 4.2f), f.Facing(0f), "evening_dress_red", FigureRole.Civilian, follows: false);
+        // On her feet between the piano and her chair, in a day coat: she stood inside the armchair, in an evening dress at dawn.
+        b.Person("tenant.widow", f.Front, f.At(9.4f, 2.7f), f.Facing(180f), "coat_woman", FigureRole.Civilian, follows: false);
     }
 
     /// <summary>

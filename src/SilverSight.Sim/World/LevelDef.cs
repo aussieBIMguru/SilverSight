@@ -446,6 +446,14 @@ public sealed record LevelDef
     /// <summary>Ladders.</summary>
     public IReadOnlyList<LadderDef> Ladders { get; init; } = [];
 
+    /// <summary>
+    /// True where a round that leaves the rooms (out of a window, over a parapet) is gone and hits
+    /// nobody beyond. Nobody out there can see in by that way either, so without this the player could
+    /// shoot men in the street from a window and never be answered. A first step: it may be right for
+    /// every level, and is on only where it was found.
+    /// </summary>
+    public bool RoundsLeave { get; init; }
+
     /// <summary>Places to sit.</summary>
     public IReadOnlyList<SeatDef> Seats { get; init; } = [];
 

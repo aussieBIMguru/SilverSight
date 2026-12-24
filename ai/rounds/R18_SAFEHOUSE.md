@@ -185,3 +185,47 @@ Engine files touched by the fixes: `Gear/Devices.cs`, `Devices.Screens.cs`, `Loc
 ## Feedback
 
 ## Result
+
+## Second hostile review (25 Dec 2026)
+
+A fresh session that did not build it: 117 stills, nine sim runs with scripted defenders. Its verdict was "not acceptable as it stands". On Gavin's instruction to wrap up, only what was broken was fixed; the rest is listed below it as known.
+
+| Finding | What was done |
+|---|---|
+| **Bar a door and step through as it shuts:** you are outside a barred door, the men inside can neither force nor lift it, and the siege never ends | A bar drops only across a shut door, and only from its own room (`SHUT THE DOOR FIRST` otherwise). A man on a bar's own side lifts it after 1.5 s (`THEY HAVE LIFTED A BAR`). Only a bar that is being forced stops the clock that ends the siege. Tested on all eleven bars, and with every door barred: the siege ends |
+| **A charge blasts through the wall it is fixed to:** a man in the flat with the door shut set it off and died; the caretaker lost 45 through two walls every time | A blast's ray that starts by going into the wall, floor or shut door the charge is on is stopped there (`GameSim.Blast.cs`, for every blast, grenades included). A trip charge is tripped only by someone with a clear line to it. Tested: the man behind the wall and the caretaker are untouched, the man on the landing is not |
+| **One-way shooting from windows:** you could kill men in the street who could not see you | Neither way now. In this level a round that leaves the rooms (out of a window, over the parapet) is gone (`LevelDef.RoundsLeave`). The first review's "cannot be shot into from a window" is now true. It is a level setting because other levels may have been played with the old behaviour: see the open question below |
+| **The two men in the street were scenery** | They are sentries: if either has a clear sight of you within 30 m, or is hurt, the first wave comes at once (`THEY HAVE SEEN YOU`) |
+| House guns said `DEAD DROP` | They say `TAKEN:` and the gun's name (fixed by EMBASSY's pick-up messages; now tested here) |
+| The widow stood inside her armchair, in an evening dress at dawn | Moved clear, in a day coat; a test checks nobody on their feet stands inside a solid thing |
+
+**Open question for Gavin:** should a round that leaves the rooms be gone in every level? Today, outside this level, a shot over a rail can hit someone in a room that is not joined to yours, who cannot see you or shoot back (PLATFORM's deck down onto the gantries, for one). It reads as a free kill; changing it changes how levels he has played behave.
+
+### Known, not done
+
+Measured by the reviewer; none of this is fixed.
+
+- **The siege is mostly waiting, not upbeat action.** Scripted defender holding from the study with the rifle:
+
+  | Run | Siege over | Shooting | Nobody in sight | Health left | Rifle left |
+  |---|---|---|---|---|---|
+  | Agent, guns only | 197 s | 24 s | 128 s | 92 | 27+30 |
+  | Secret, guns only | 196 s | 26 s | 124 s | 4 | 15+30 |
+  | Secret, guns only, second seed | died at 186 s | 20 s | 121 s | 0 | 10+60 |
+  | Covert, guns only | 200 s | 32 s | 123 s | 9 | 18+0 |
+  | Agent, bars and charges | 255 s | 12 s | 184 s | 87 | 13+90 |
+  | Secret, bars and charges | 229 s | 16 s | 153 s | 100 | 13+60 |
+  | Covert, bars and charges | 249 s | 19 s | 170 s | 100 | 7+60 |
+
+  Nothing reaches the top floor before about 87 s, then nothing again until about 160 s, when the second wave and the roof wave arrive together. Burning the papers (climb plus burn: 45 s) is done before the first attacker is through the street door, so it never has to be bought. Guns only is a coin toss on Secret; bars and charges make Covert trivial. The pistol, the shotgun and all five supply boxes went unused. The reviewer's fix: someone arriving every 20 to 30 s, and a burn longer than the climb. (These bots stand still; a moving player would see more.)
+- **The roof wave stalls if you are below the second floor:** nobody is sent on after the siege is called off 45 s after the last wave, so with the player in the gun room or the cellar all five stopped on the stairs.
+- **A floor is lost behind your own bar:** men forcing a barred party door stand in the back room and count. Warned at 62.6 s, lost at 71.0 s, the bar broke at 77.6 s. The warning also fires three to five times a run for men passing through, and eight seconds is not enough to climb four floors to answer it.
+- **Attackers stand in one another on Covert** (pairs sharing a spot in the stove room for up to 6 s; the test for this runs Agent only) **and shoot each other** (nine of eighteen down in one run with the player idle on the roof).
+- **Tenants count for nothing, and the caretaker is never attacked.** Killing all four says nothing on Agent; only the caretaker fails anything, on Secret and Covert. Marsh's note asks you to keep them alive.
+- **Waves can be seen appearing:** the cellar's men through the boiler room grating, the roof's from much of the roof. The next roof is not on the list of places that stop the clock.
+- **Trip charges:** on each floor one of the two landing charges is approached from inside the flat, so with the wall now stopping it, it will not trip for men coming that way. Attackers do not avoid charges.
+- **Looks:** the street is closed at both ends; the car is a steel box; number 14 has no door surround, cornice or pipes. The street door's bar hangs under the hall portrait. The house guns are two blue cubes on the floor. Stairs are concrete with a steel rail and bare landings. The cellar is modern concrete, the coal a stepped pyramid, the boiler door white. The roof's stairhead is a slab over a hole. Every room has the same modern ceiling panel. Two of the attackers' four looks read as uniform, and all carry rifles. Four civilians in 208 rooms, all standing still.
+- **Text:** "the flat on the left of the stairs as you come up" is wrong from the east stair (the study is the far flat, over the street door). "THEY HOLD THE SECOND FLOOR: DRIVE THEM OUT" for men running through.
+- **Tests that still claim more than they prove:** the wave-climb test runs Agent with the player on the top floor only; the floor tests place frozen men; the bot walk removes every attacker; nothing fights.
+
+Not seen on screen in either review: a bar dropped or forced, a charge going off, the yard, cellar and roof waves on the move. Nothing heard.

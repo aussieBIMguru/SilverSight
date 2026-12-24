@@ -60,6 +60,48 @@ public sealed partial class Guards
         }
     }
 
+    private float[]? _healthAtFirst;
+
+    /// <summary>
+    /// Whether any man of a wave who waits in plain view (held in reserve, but not hidden) has reason to
+    /// start it: he is down or hurt, or he has a clear sight of the player within a distance.
+    /// </summary>
+    public bool SentryRoused(int wave, in PlayerSeen player, float metres)
+    {
+        // What each man's health was when first asked: a clearance scales it, so "full" is not one number.
+        if (_healthAtFirst is null)
+        {
+            _healthAtFirst = new float[_guards.Length];
+            for (int i = 0; i < _guards.Length; i++)
+            {
+                _healthAtFirst[i] = _figures.States[_guards[i].Figure].Health;
+            }
+        }
+
+        for (int i = 0; i < _guards.Length; i++)
+        {
+            GuardState guard = _guards[i];
+            FigureState body = _figures.States[guard.Figure];
+            if (guard.Wave != wave || guard.Mind != GuardMind.Reserve || guard.Def.Hidden)
+            {
+                continue;
+            }
+
+            if (body.IsDown || body.Health < _healthAtFirst[i])
+            {
+                return true;
+            }
+
+            Vector3 eye = body.Position + Vector3.UnitY * Tuning.EyeHeight;
+            if (player.Alive && Vector3.DistanceSquared(eye, player.Eye) < metres * metres && _level.HasLineOfSight(_state, eye, player.Eye, body.Room))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>How many of a siege's attackers are on their feet and in the level, and how many of those stand in a room of a set.</summary>
     /// <param name="firstWave">The lowest <see cref="GuardDef.Wave"/> number that is a siege wave.</param>
     /// <param name="rooms">True for each room that counts, by index; null to count none.</param>
@@ -88,7 +130,10 @@ public sealed partial class Guards
     }
 
     /// <summary>Whether any guard who is up and in the level is within a distance of a point, on the same floor.</summary>
-    public bool AnyoneNear(Vector3 point, float metres)
+    /// <param name="point">The point.</param>
+    /// <param name="metres">How near.</param>
+    /// <param name="inSight">True to count only a man with nothing solid between him and the point: one in the next room, the other side of a wall, is not near it.</param>
+    public bool AnyoneNear(Vector3 point, float metres, bool inSight = false)
     {
         for (int i = 0; i < _guards.Length; i++)
         {
@@ -100,7 +145,8 @@ public sealed partial class Guards
             }
 
             Vector3 apart = body.Position - point;
-            if (MathF.Abs(apart.Y) < SameFloorMetres && apart.X * apart.X + apart.Z * apart.Z < metres * metres)
+            if (MathF.Abs(apart.Y) < SameFloorMetres && apart.X * apart.X + apart.Z * apart.Z < metres * metres
+                && (!inSight || _level.HasLineOfSight(_state, body.Position + Vector3.UnitY * 1.2f, point, body.Room)))
             {
                 return true;
             }

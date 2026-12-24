@@ -188,6 +188,11 @@ public sealed partial class GameSim
         }
 
         Vector3 direction = to / distance;
+        if (IntoItsOwnWall(blast, direction, distance))
+        {
+            return false;
+        }
+
         Vector3 from = blast.Position + direction * BlastStandOff;
         float left = distance - BlastStandOff - BlastStopsShort;
         int room = Level.FindRoom(from, blast.Room);
@@ -250,7 +255,23 @@ public sealed partial class GameSim
 
         // From a little way out of whatever the charge is stuck to, towards the point.
         Vector3 direction = to / distance;
+        if (IntoItsOwnWall(blast, direction, distance))
+        {
+            return false;
+        }
+
         Vector3 from = blast.Position + direction * BlastStandOff;
         return !Level.RayCast(State, from, direction, distance - BlastStandOff - BlastStopsShort, Level.FindRoom(from, blast.Room), out _);
     }
+
+    /// <summary>
+    /// Whether a blast's ray starts by going into the wall, floor or shut door the charge is fixed to.
+    /// The stand-off that clears a charge of the thing it is stuck to also carried the ray through a
+    /// wall four centimetres behind it: a charge by a landing door killed a man in the flat with the
+    /// door shut, and took 45 off the caretaker through two walls (second hostile review of SAFEHOUSE).
+    /// A prop is not a wall: a charge on a generator still reaches what is beyond it.
+    /// </summary>
+    private bool IntoItsOwnWall(in Blast blast, Vector3 direction, float distance) =>
+        Level.RayCast(State, blast.Position, direction, MathF.Min(distance, BlastStandOff + 0.05f), blast.Room, out RayHit near)
+        && near.Kind != RayHitKind.Prop;
 }

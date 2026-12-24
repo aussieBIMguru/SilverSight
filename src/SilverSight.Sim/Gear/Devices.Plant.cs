@@ -68,7 +68,8 @@ public sealed partial class Devices
                 // A trip charge takes a moment to arm, so that setting one with a man already at the
                 // door does not put it off in your hands.
                 status.Timer -= def.Trip ? stepSeconds : 0f;
-                bool tripped = def.Trip && status.Timer <= 0f && _guards.AnyoneNear(def.Position, TripMetres);
+                // Tripped by someone who has come to it, not by a man the other side of the wall it is on.
+                bool tripped = def.Trip && status.Timer <= 0f && _guards.AnyoneNear(def.Position, TripMetres, inSight: true);
                 if ((onFuse && status.Timer <= 0f) || (!onFuse && (detonate || tripped)))
                 {
                     status.State = DeviceState.Broken;
