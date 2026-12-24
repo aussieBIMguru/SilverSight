@@ -358,7 +358,7 @@ public sealed class ShipyardRuleTests
         }
 
         // The warning that comes before she could have known (STORY, mission 7): on stepping into the rail yard.
-        GameSim yard = ShipyardTests.Quiet(level, at: new Vector3(89f, 0f, 12f), yaw: -MathF.PI / 2f);
+        GameSim yard = ShipyardTests.Quiet(level, at: new Vector3(91f, 0f, 12f), yaw: -MathF.PI / 2f);
         ShipyardRun run = new(yard);
         run.Walk((93f, 12f));
         Assert.Contains(yard.Messages, message => message.Contains("GUARD COMING ROUND THE VANS", StringComparison.Ordinal));
@@ -371,7 +371,10 @@ public sealed class ShipyardRuleTests
         Assert.False(east.Figures.States[hask].Absent);
         Assert.Contains(east.Messages, message => message.Contains("A MAN ON THE FAR JETTY", StringComparison.Ordinal));
         Assert.True(east.Level.HasLineOfSight(east.State, east.ViewEye, east.Figures.StrikePoint(hask), east.Player.Room) is false, "The far jetty can be shot at.");
-        walk.Walk((199f, 50f), (199f, 29.5f), (205.5f, 29.5f));
+        east.Devices.Give(ItemKind.Card, CardLevel.Red);
+        walk.Walk((194.5f, 45f), (198f, 41f));
+        walk.ThroughGate(2);
+        walk.Walk((202.6f, 29.5f), (205.5f, 29.5f));
         Assert.True(east.Figures.States[hask].Absent, $"He is still on the jetty with you on the gangway, in {walk.Room}.");
     }
 }

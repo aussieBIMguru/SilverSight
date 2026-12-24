@@ -62,14 +62,20 @@ public static partial class Shipyard
         }
 
         // On the ground, west to east.
-        Patrol("apron.west", false, (42f, 50f, FaceEast), (98f, 50f, FaceWest));
+        Patrol("apron.west", false, (42f, 50f, FaceEast), (86f, 50f, FaceWest));
         Patrol("lane.west", false, (59.5f, 12f, FaceSouth), (59.5f, 35f, FaceNorth));
         Patrol("road.west", false, (48f, 12f, FaceEast), (90f, 12f, FaceWest));
-        Patrol("railyard", true, (94f, 18f, FaceEast), (127f, 18f, FaceSouth), (146f, 30f, FaceWest), (110f, 34f, FaceNorth));
-        Patrol("apron.mid", false, (104f, 50f, FaceEast), (160f, 50f, FaceWest));
+        Patrol("railyard", true, (94f, 18f, FaceEast), (127f, 18f, FaceSouth), (145f, 30f, FaceWest), (110f, 34f, FaceNorth));
+        Patrol("apron.mid", false, (96f, 50f, FaceEast), (144f, 50f, FaceWest));
         Patrol("lane.east", false, (165.5f, 12f, FaceSouth), (165.5f, 35f, FaceNorth));
         Patrol("road.east", false, (150f, 12f, FaceEast), (198f, 12f, FaceWest));
-        Patrol("gangway", false, (200.5f, 33.5f, FaceWest));
+        Patrol("gangway", false, (202.6f, 33.5f, FaceWest));
+
+        // More on the ground than there were (R29): each yard has someone between its gate and the next.
+        Patrol("apron.east", false, (154f, 50f, FaceEast), (196f, 50f, FaceWest));
+        Patrol("gate.west", false, (84f, 41f, FaceWest), (72f, 36f, FaceWest));
+        Patrol("gate.mid", false, (142f, 41f, FaceWest), (134f, 34f, FaceWest));
+        Patrol("gate.east", true, (196f, 41f, FaceWest), (190f, 36f, FaceWest));
 
         // The man at the camera screens, in the harbour office.
         b.Guard("office.watch", OfficeFront, new Vector3(119.4f, 0f, 41.5f), FaceWest, new GuardDef(GuardKind.Soldier, [Post("post.office.watch", 119.4f, 41.5f, FaceWest, OfficeFront)]), "rain_cape");
@@ -83,12 +89,15 @@ public static partial class Shipyard
         // The nests. A marksman looks west, the way you come; he sees what is lit, or near, or has
         // just fired without the thunder to hide it. They are dummies to the ordinary senses: a man
         // at a scope or a searchlight is not listening for footsteps.
-        GuardDef Marksman() => new(GuardKind.Soldier, Dummy: true) { Nest = new NestDef(NestKind.Sniper) };
-        GuardDef Spotter(string light) => new(GuardKind.Soldier, Dummy: true) { Nest = new NestDef(NestKind.Spotter) { Light = light } };
-        b.Guard(Snipers[0], CraneWest, new Vector3(62.3f, CabY, 41f), FaceWest, Marksman(), "rain_cape");
-        b.Guard(Snipers[1], CraneEast, new Vector3(168.3f, CabY, 41f), FaceWest, Marksman(), "rain_cape");
+        GuardDef Marksman(CardLevel pass = CardLevel.None) => new(GuardKind.Soldier, Dummy: true, Carries: pass) { Nest = new NestDef(NestKind.Sniper) };
+        GuardDef Spotter(string light, CardLevel pass = CardLevel.None) => new(GuardKind.Soldier, Dummy: true, Carries: pass) { Nest = new NestDef(NestKind.Spotter) { Light = light } };
+
+        // Each gate's pass is on the man in the nest that watches it (R29): the west crane's has the first
+        // yard's, the office's searchlight man the rail yard's, the east crane's the gangway's.
+        b.Guard(Snipers[0], CraneWest, new Vector3(62.3f, CabY, 41f), FaceWest, Marksman(CardLevel.Blue), "rain_cape");
+        b.Guard(Snipers[1], CraneEast, new Vector3(168.3f, CabY, 41f), FaceWest, Marksman(CardLevel.Red), "rain_cape");
         b.Guard(Snipers[2], ShipBridge, new Vector3(213.3f, BridgeY, 46f), FaceWest, Marksman(), "rain_cape");
-        b.Guard(Spotters[0], OfficeRoof, new Vector3(120.8f, OfficeRoofY, 40f), FaceWest, Spotter(Spotlights[0]), "rain_cape");
+        b.Guard(Spotters[0], OfficeRoof, new Vector3(120.8f, OfficeRoofY, 40f), FaceWest, Spotter(Spotlights[0], CardLevel.Amber), "rain_cape");
         b.Guard(Spotters[1], ShedRoof, new Vector3(196f, ShedRoofY, 5.6f), 135f, Spotter(Spotlights[1]), "rain_cape");
 
         // Their searchlights: the office's sweeps the apron and the rail yard to the west of it; the
@@ -116,8 +125,8 @@ public static partial class Shipyard
         b.Scenery("jetty.piles", jetty, new Vector3(150f, SeaY - 1.5f, 72f), new Vector3(196f, -0.03f, 75f), "hull_rust", 3f);
 
         b.Pad("bay." + LampBay, s.Ground(46f, 52.6f), new Vector3(46f, 0f, 52.6f), -55f);
-        b.Pad(StartPad, WarehouseRoof, new Vector3(30f, WarehouseRoofY, 30f), FaceEast);
-        b.Pad(HalcyonRig.StartPad, WarehouseRoof, new Vector3(30f, WarehouseRoofY, 30f), FaceEast);
+        b.Pad(StartPad, WarehouseRoof, StartAt, FaceEast);
+        b.Pad(HalcyonRig.StartPad, WarehouseRoof, StartAt, FaceEast);
     }
 
 
@@ -128,7 +137,7 @@ public static partial class Shipyard
         Briefing =
         [
             "A freighter at the east end of this quay sails before light with crates that are not on her manifest. Put a tracker on her deck cargo and come away. Nobody is to know she was visited.",
-            "You go in by boat at the west end and up onto the warehouse roof. The quay is watched from above: marksmen in the two cranes and on her bridge, and two men with searchlights, on the harbour office and at the east end of the long shed. They see what is lit. Clear them as you go east, or keep to the dark and the lanes, where the patrols are. The shed's roof is a way along the north side.",
+            "You go in by boat at the west end and up onto the warehouse roof. The quay is three fenced yards, and each gate wants a pass. The passes are on the men who watch from above: the marksman in the west crane has the first, the searchlight man on the harbour office the second, the marksman in the east crane the one for her gangway. They see what is lit. Put each down, go up for his pass, and go on east. A third marksman is on her bridge and a second searchlight on the long shed.",
             "Your rifle is loud. There is a storm over the harbour: count three from each flash and fire under the thunder, and nobody will hear it. A silencer has been left in the open container at the south-east corner of the first rows. Leave by either boat.",
             "At Secret Agent clearance and above: photograph what is in the open crate in the second rows, and put the yard's three cameras out; their breaker is in the harbour office. At Covert Agent clearance the two searchlight men are to go down, and no shot of yours is to be heard before they have.",
         ],
@@ -141,7 +150,7 @@ public static partial class Shipyard
         Handler = "ellery",
         Loadout = [new LoadoutItem("longacre"), new LoadoutItem("halden_s"), new LoadoutItem("knife")],
         Kit = [ItemKind.Tracker, ItemKind.Camera],
-        Senses = new SensesDef { SightMetres = GuardSightMetres, StepNoiseScale = RainStepScale },
+        Senses = new SensesDef { SightMetres = GuardSightMetres, StepNoiseScale = RainStepScale, DarkBelow = DarkBelow, LitAbove = LitAbove },
 
         // A guess: ten minutes for someone who waits for the thunder.
         TargetSeconds = 600f,
@@ -149,10 +158,10 @@ public static partial class Shipyard
         [
             new RadioCueDef("Sparrow, it is Ellery. Tonight you have me on the radio.") { Rooms = [WarehouseRoof] },
             new RadioCueDef("Count three from the lightning. Fire under the thunder.") { Rooms = [WarehouseRoof], NotBefore = 7f },
-            new RadioCueDef("West crane is clear. Next, the light on the office roof.") { WhenDown = Snipers[0] },
+            new RadioCueDef("West crane is clear. He has the first gate's pass. Go up.") { WhenDown = Snipers[0] },
             new RadioCueDef("Guard coming round the vans on your left. Wait for him.") { Box = [90f, 8f, 96f, 36f], Unless = "railyard" },
-            new RadioCueDef("That light is out. East crane has a rifle on the apron.") { WhenDown = Spotters[0] },
-            new RadioCueDef("East crane clear. A light on the shed, a rifle on the ship.") { WhenDown = Snipers[1] },
+            new RadioCueDef("That light is out. He has the second gate's pass.") { WhenDown = Spotters[0] },
+            new RadioCueDef("East crane clear. Gangway pass is his. Rifle on her bridge.") { WhenDown = Snipers[1] },
             new RadioCueDef("Two of them in the east lanes. Keep to the dark side.") { Box = [146f, 8f, 152f, 36f] },
             new RadioCueDef("Good. That is the last light.") { WhenDown = Spotters[1] },
             new RadioCueDef("Her bridge is clear. Go aboard.") { WhenDown = Snipers[2] },

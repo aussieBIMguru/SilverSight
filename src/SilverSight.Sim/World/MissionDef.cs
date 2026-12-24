@@ -484,6 +484,16 @@ public sealed record SensesDef
 
     /// <summary>Multiplies how far the player's footsteps carry: below 1 is quieter.</summary>
     public float StepNoiseScale { get; init; } = 1f;
+
+    /// <summary>
+    /// The brightness under which someone counts as in the dark, and over which as lit; 0 for the usual
+    /// (<see cref="Actors.GuardTuning.DarkBelow"/>). For a level drawn brighter than a night level usually
+    /// is, so that it can be seen, whose shadows are still shadows (SHIPYARD, R29).
+    /// </summary>
+    public float DarkBelow { get; init; }
+
+    /// <inheritdoc cref="DarkBelow"/>
+    public float LitAbove { get; init; }
 }
 
 /// <summary>

@@ -46,16 +46,16 @@ public static partial class Shipyard
         // Bollards along the edge, and a coil of line by every other one.
         for (int i = 0; i < 16; i++)
         {
-            float x = 14f + i * 12f;
-            if (x is > 6f and < 13f or > 194f and < 201f)
+            float x = 13f + i * 12f;
+            if (x is > 194f)
             {
                 continue;
             }
 
-            Stand($"bollard.{i + 1}", x - 0.22f, 55.1f, x + 0.22f, 55.54f, 0.55f, "hull_rust", 0.6f);
+            Stand($"bollard.{i + 1}", x - 0.22f, 55.3f, x + 0.22f, 55.74f, 0.55f, "hull_rust", 0.6f);
             if (i % 2 == 0)
             {
-                Stand($"line.{i + 1}", x + 0.6f, 54.9f, x + 1.5f, 55.6f, 0.22f, "cloth_grey", 0.5f);
+                Stand($"line.{i + 1}", x + 0.6f, 55f, x + 1.5f, 55.7f, 0.22f, "cloth_grey", 0.5f);
             }
         }
 
@@ -154,8 +154,8 @@ public static partial class Shipyard
             ("road.pallet.3", 188f, 8.4f, 2.2f, 1.4f, 1.2f, "crate_metal"),
             ("yard.sleepers", 132f, 18.6f, 3f, 1.2f, 0.7f, "crate_wood"), ("yard.drums", 100f, 30f, 1.7f, 0.8f, 1.1f, "drum"),
             ("yard.pallet", 144f, 18.7f, 2.2f, 1.6f, 1.2f, "crate_wood"), ("lane.pallet", 38f, 14f, 2.2f, 1.6f, 1.2f, "crate_wood"),
-            ("east.pallet.1", 201f, 16.6f, 2.2f, 1.6f, 1.2f, "crate_wood"), ("east.pallet.2", 201f, 39.2f, 2.4f, 1.8f, 1.4f, "crate_metal"),
-            ("gangway.hut", 201.2f, 20.65f, 2.4f, 2.2f, 2.3f, "wagon_wood"),
+            ("east.pallet.1", 201.4f, 5.2f, 1.6f, 1.6f, 1.2f, "crate_wood"), ("east.pallet.2", 201.3f, 47f, 1f, 1.8f, 1.4f, "crate_metal"),
+            ("gangway.hut", 201.3f, 1.2f, 1.8f, 2.2f, 2.3f, "wagon_wood"),
         ];
         foreach ((string id, float x, float z, float w, float d, float h, string texture) in loose)
         {
