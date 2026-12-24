@@ -182,3 +182,14 @@ No public release is planned (D-87). If that changes:
 - **BARRACKS (R13), not done:** buildings set at an angle (the yard only cuts ground round blocks on the axes: the main thing between the camp and "not too orthogonal"); ground that rises and falls; people and guard numbers that change with clearance (the commandant awake at his desk on Covert); a site photograph for a campaign case; manned watchtowers; a fence that stops a thrown grenade; a bot that plays it through, loud and quiet; a way to open a named case's dossier from the command line for stills.
 - **TRAIN (R16), not done:** falling off a roof; the rear receding instead of vanishing; sway and the sound of wheels; a jump at a passing water tower instead of a step; the hidden bug CAMPAIGN lists; a count of passengers lost on the HUD; a sound for the kettle; guards who can sit; a bot that plays it through. The old rig's Covert table wants measuring again now that bodies do not raise the alarm (D-138).
 - **From the hostile reviews (24 to 25 Dec 2026), not done:** each of `ai/rounds/R13`, `R15`, `R16`, `R17`, `R18`, `R19` has a "Known, not done" list or open questions. The general ones: a challenge before fire for an unarmed man; hiding as the play in VIENNA; SAFEHOUSE's waves re-timed so something reaches you every twenty to thirty seconds; tenants and the caretaker at risk; whether a round that leaves the rooms should be gone in every level; a second review of EMBASSY and a third of BARRACKS; whole-mission bot runs with guards live for every level.
+
+## Left from the play-test fixes of 24 Dec 2026
+
+- TRAIN: the intercom variant of the "made" rule (a soldier who makes you must reach an intercom to warn the other cars), written up in R16 and not built.
+- The kneeling `cower` and `held` poses probably lean and look backwards, as the seated cower did.
+- A door whose key lock is destroyed still opens to the key, though the message says it is sealed. Hostages behind a sealed door don't fail the rescue.
+- Floating-things check (`FloatingThingsTests`) is asserted for VIENNA and SAFEHOUSE only. Unlooked-at hits: EMBASSY about 25 (cloakroom racks, coats, hats), BARRACKS 7, PLATFORM 8, TRAIN 147 (mostly under-floor running gear, likely false).
+- EMBASSY: climbing a ladder or ivy is not itself a cover fault; women's small-talk lines have no voice; people don't turn to face you when they speak.
+- SAFEHOUSE: the men inside aren't scaled by clearance; heading down before the siege ends meets no late men; the hold itself is still mostly waiting.
+- VIENNA: no police beat enters the church; the seat gives the word even if the agent has fled; turned scenery isn't drawn inside a turned roofed room.
+- Badges: nobody has shown by play that each offered badge can be earned ("Never seen" in VIENNA, TRAIN and EMBASSY are the ones to try); the in-mission results panel doesn't show them; `PaperScreens.Cases.cs` is past 500 lines.
