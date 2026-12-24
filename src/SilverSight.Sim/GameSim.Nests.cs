@@ -97,7 +97,7 @@ public sealed partial class GameSim
             Vector3 along = metres > 1e-3f ? flight / metres : Vector3.UnitX;
             Events.Add(new SimEvent(SimEventKind.GuardFired, guards[i].Figure, eye, 1f, along, 1));
             Events.Add(new SimEvent(SimEventKind.Tracer, -1, eye, metres, along, Detail: 1));
-            HurtPlayer(nest.Damage, -along, chest);
+            HurtPlayer(nest.Damage * Difficulty.DamageToYou, -along, chest);
             Messages.Add("SNIPER");
 
             // And whoever is on the ground nearby comes to where you were.

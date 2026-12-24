@@ -24,6 +24,16 @@ public sealed class ShipyardTests(ITestOutputHelper output)
 
     internal static Level Build() => Bays.BuildRig(Shipyard.Bay, RigTime.Night, -1, []);
 
+    /// <summary>
+    /// The level with the men in the nests and nobody on the ground: for trying the nests alone. (A guard
+    /// who is only marked as away still hears, and comes.)
+    /// </summary>
+    internal static Level BuildNestsOnly()
+    {
+        LevelDef def = Shipyard.Build();
+        return Level.Build(def with { Figures = [.. def.Figures.Where(figure => figure.Guard is null || figure.Guard.Nest is not null)] });
+    }
+
     /// <summary>A sim in which nobody senses or walks, and nothing watches: for trying the place itself.</summary>
     internal static GameSim Quiet(Level level, string difficulty = "agent", Vector3? at = null, float yaw = 0f)
     {

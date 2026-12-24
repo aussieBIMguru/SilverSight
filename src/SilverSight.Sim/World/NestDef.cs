@@ -156,6 +156,12 @@ public sealed record RadioCueDef(string Line)
     /// <summary>Ids of rooms: said the first time the player stands in any of them. Empty for none.</summary>
     public string[] Rooms { get; init; } = [];
 
+    /// <summary>
+    /// A rectangle in plan, as west, north, east, south: said the first time the player stands in it.
+    /// For open ground, where one room may be most of a quay. Empty for none.
+    /// </summary>
+    public float[] Box { get; init; } = [];
+
     /// <summary>The id of a figure: said when they go down. Null for none.</summary>
     public string? WhenDown { get; init; }
 

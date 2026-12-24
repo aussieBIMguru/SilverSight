@@ -130,7 +130,8 @@ public sealed partial class GameSim
             }
 
             RadioCueDef cue = cues[i];
-            bool now = cue.WhenDown is string who ? IsDown(who) : Array.IndexOf(cue.Rooms, room) >= 0;
+            bool inBox = cue.Box.Length == 4 && Player.Position.X >= cue.Box[0] && Player.Position.Z >= cue.Box[1] && Player.Position.X <= cue.Box[2] && Player.Position.Z <= cue.Box[3];
+            bool now = cue.WhenDown is string who ? IsDown(who) : inBox || Array.IndexOf(cue.Rooms, room) >= 0;
             if (!now || Seconds < cue.NotBefore)
             {
                 continue;

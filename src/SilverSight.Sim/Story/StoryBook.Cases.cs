@@ -69,7 +69,17 @@ public static partial class StoryBook
         {
             NotedAt = (1, "The duty log shows the file was signed out days ago, not years."),
         },
-        null, null, null, null, null, null,
+
+        // From here the folder is no longer Hask's to write in (STORY, "The dossier": his notes are
+        // razored out, and Marsh's turn careful).
+        new("SHIPYARD",
+            "A tracker put on a freighter's deck cargo, on a quay, in a storm.",
+            "Her crates hold missile parts. A man ran along the far jetty and was gone. The Chief worked the radio herself.",
+            "Somebody has taken a razor to these margins. I shall keep mine short. O.", true,
+            "She warned of a guard before any camera could have shown him.",
+            "A matchbook: a time, and a crate number.",
+            "A running man drops what is in his hand. Try under the last lamp. O."),
+        null, null, null, null, null,
     ];
 
     /// <summary>The sheets for the twelve missions: an account and a page of clues each, the account's tab locked until the mission is closed.</summary>

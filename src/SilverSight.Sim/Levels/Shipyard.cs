@@ -36,6 +36,12 @@ public static partial class Shipyard
     /// <summary>The bay name, and the level's one-word code name.</summary>
     public const string Bay = "shipyard";
 
+    /// <summary>
+    /// A second bay, for pictures and for trying the marksmen: the same level, started under the second
+    /// lamp on the apron, in the west crane's arc and facing it.
+    /// </summary>
+    public const string LampBay = "shipyard.lamp";
+
     /// <summary>The size of the quay.</summary>
     public const float LandX = 204f, LandZ = 56f;
 

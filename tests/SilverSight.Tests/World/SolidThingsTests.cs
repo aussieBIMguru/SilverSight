@@ -15,7 +15,7 @@ namespace SilverSight.Tests.World;
 public sealed class SolidThingsTests(ITestOutputHelper output)
 {
     /// <summary>Every level that is built, by its bay.</summary>
-    public static TheoryData<string> Bays => [PlatformRig.Bay, Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, "all"];
+    public static TheoryData<string> Bays => [PlatformRig.Bay, Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, Shipyard.Bay, "all"];
 
     private static Level Build(string bay) => SilverSight.Game.Bays.BuildRig(bay, RigTime.Night, -1, []);
 

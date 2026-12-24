@@ -115,27 +115,11 @@ public static partial class Shipyard
         b.Lamp("jetty.lamp", jetty, new Vector3(172f, 4.05f, 72.25f), SodiumLamp, 16f);
         b.Scenery("jetty.piles", jetty, new Vector3(150f, SeaY - 1.5f, 72f), new Vector3(196f, -0.03f, 75f), "hull_rust", 3f);
 
+        b.Pad("bay." + LampBay, s.Ground(46f, 52.6f), new Vector3(46f, 0f, 52.6f), -55f);
         b.Pad(StartPad, WarehouseRoof, new Vector3(30f, WarehouseRoofY, 30f), FaceEast);
         b.Pad(HalcyonRig.StartPad, WarehouseRoof, new Vector3(30f, WarehouseRoofY, 30f), FaceEast);
     }
 
-    /// <summary>Every piece of ground with any part inside a rectangle.</summary>
-    private static string[] GroundIn(Site s, float x0, float z0, float x1, float z1)
-    {
-        List<string> found = [];
-        for (float x = x0 + 0.25f; x < x1; x += 0.5f)
-        {
-            for (float z = z0 + 0.25f; z < z1; z += 0.5f)
-            {
-                if (s.Yard.At(x, z) is { Length: > 0 } room && !found.Contains(room))
-                {
-                    found.Add(room);
-                }
-            }
-        }
-
-        return [.. found];
-    }
 
     private static void BuildMission(Site s) => s.Builder.Mission = new MissionDef("Shipyard")
     {
@@ -166,13 +150,13 @@ public static partial class Shipyard
             new RadioCueDef("Sparrow, it is Ellery. Tonight you have me on the radio.") { Rooms = [WarehouseRoof] },
             new RadioCueDef("Count three from the lightning. Fire under the thunder.") { Rooms = [WarehouseRoof], NotBefore = 7f },
             new RadioCueDef("West crane is clear. Next, the light on the office roof.") { WhenDown = Snipers[0] },
-            new RadioCueDef("Guard coming round the vans on your left. Wait for him.") { Rooms = GroundIn(s, 90f, 8f, 96f, 36f), Unless = "railyard" },
+            new RadioCueDef("Guard coming round the vans on your left. Wait for him.") { Box = [90f, 8f, 96f, 36f], Unless = "railyard" },
             new RadioCueDef("That light is out. East crane has a rifle on the apron.") { WhenDown = Spotters[0] },
             new RadioCueDef("East crane clear. A light on the shed, a rifle on the ship.") { WhenDown = Snipers[1] },
-            new RadioCueDef("Two of them in the east lanes. Keep to the dark side.") { Rooms = GroundIn(s, 146f, 8f, 152f, 36f) },
+            new RadioCueDef("Two of them in the east lanes. Keep to the dark side.") { Box = [146f, 8f, 152f, 36f] },
             new RadioCueDef("Good. That is the last light.") { WhenDown = Spotters[1] },
             new RadioCueDef("Her bridge is clear. Go aboard.") { WhenDown = Snipers[2] },
-            new RadioCueDef("A man on the far jetty, running. Leave him to me.") { Rooms = GroundIn(s, 176f, 44f, 200f, 56f) },
+            new RadioCueDef("A man on the far jetty, running. Leave him to me.") { Box = [176f, 44f, 200f, 56f] },
             new RadioCueDef(string.Empty) { Rooms = [.. Gangway, GangwayHead], Hides = Hask },
         ],
         Objectives =

@@ -38,6 +38,15 @@ public static class Voices
     /// </summary>
     public const string Woman = "w", MarshVoice = "m", ChiefVoice = "e";
 
+    /// <summary>The Chief over the radio, in the missions where she takes it herself (STORY, mission 7): her voice, with the radio's treatment.</summary>
+    public const string RadioChief = "radio_e";
+
+    /// <summary>Whose voice a mission's radio lines are in: your handler's as a rule, the Chief's when she is on it.</summary>
+    public static string RadioOf(MissionDef? mission) => mission?.Handler == "ellery" ? RadioChief : Radio;
+
+    /// <summary>Whether a voice is heard over the radio.</summary>
+    public static bool IsRadio(string voice) => voice is Radio or RadioChief;
+
     /// <summary>
     /// Who speaks for each voice: a speech model, how fast he talks, and how his pitch is moved. Three
     /// speakers make five voices: the fourth guard is the first speaker pitched up, and the radio is the
@@ -52,6 +61,7 @@ public static class Voices
         Woman => new VoiceCast("en_US-kristin-medium", 0.98f, 1.04f),
         MarshVoice => new VoiceCast("en_US-kristin-medium", 1.04f, 1f),
         ChiefVoice => new VoiceCast("en_US-kristin-medium", 1.12f, 0.93f),
+        RadioChief => new VoiceCast("en_US-kristin-medium", 1.12f, 0.93f),
         _ => new VoiceCast("en_US-bryce-medium", 1.08f, 0.93f),
     };
 
@@ -188,7 +198,26 @@ public static class Voices
 
         AddSmallTalk(lines, Embassy.Build());
         AddSmallTalk(lines, Archive.Build());
+        AddHandlerLines(lines, Shipyard.Build());
         return lines;
+    }
+
+    /// <summary>
+    /// A level's radio lines in the voice of whoever is on its radio: what is said as objectives are
+    /// done, and what is said as you come to places and people go down.
+    /// </summary>
+    private static void AddHandlerLines(List<VoiceLine> lines, LevelDef level)
+    {
+        string voice = RadioOf(level.Mission);
+        IEnumerable<string> said = (level.Mission?.Objectives ?? []).Select(objective => objective.Radio ?? string.Empty)
+            .Concat((level.Mission?.Cues ?? []).Select(cue => cue.Line));
+        foreach (string text in said)
+        {
+            if (text.Length > 0 && !lines.Exists(line => line.Voice == voice && KeyOf(line.Text) == KeyOf(text)))
+            {
+                lines.Add(new VoiceLine(voice, text, false));
+            }
+        }
     }
 
     /// <summary>

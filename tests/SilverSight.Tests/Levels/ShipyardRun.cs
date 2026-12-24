@@ -23,7 +23,7 @@ internal sealed class ShipyardRun(GameSim sim)
     {
         foreach ((float x, float z) in points)
         {
-            Assert.True(_bot.WalkTo(x, z, seconds: 40f), $"Stopped short of ({x}, {z}) at {sim.Player.Position} in {Room}.");
+            Assert.True(_bot.WalkTo(x, z, seconds: 40f), $"Stopped short of ({x}, {z}) at {sim.Player.Position} in {Room}: health {sim.Vitals.Health:0}, darkness {sim.Guards.PlayerDarkness:0.00}, last said: {string.Join(" / ", sim.Messages.TakeLast(3))}.");
         }
     }
 
@@ -82,10 +82,16 @@ internal sealed class ShipyardRun(GameSim sim)
         }
     }
 
-    /// <summary>Shoots a figure through the chest, and says whether it went down.</summary>
+    /// <summary>How far above a standing man's feet his head is aimed at, in metres.</summary>
+    public const float HeadHeight = 1.69f;
+
+    /// <summary>
+    /// Shoots a standing figure through the head, where one round is enough on any clearance, and says
+    /// whether it went down.
+    /// </summary>
     public bool Drop(int figure)
     {
-        Shoot(sim.Figures.StrikePoint(figure));
+        Shoot(sim.Figures.States[figure].Position + Vector3.UnitY * HeadHeight);
         Wait(0.3f);
         return sim.Figures.States[figure].IsDown;
     }

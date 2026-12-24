@@ -77,7 +77,7 @@ public sealed class StoryBookTests
         Assert.Equal(4, pages.Count(page => page is { Kind: StoryPageKind.Person, Locked: false, PortraitShown: true }));
         Assert.Equal("? ? ?", pages.Single(page => page.Kind == StoryPageKind.Unknown).Heading);
 
-        string[] secrets = ["BARRACKS", "TRAIN", "VIENNA", "SAFEHOUSE", "EMBASSY", "ARCHIVE", "CORVANE", "VARRICK", "MERIDIAN", "WARDEN"];
+        string[] secrets = ["BARRACKS", "TRAIN", "VIENNA", "SAFEHOUSE", "EMBASSY", "ARCHIVE", "SHIPYARD", "CORVANE", "VARRICK", "MERIDIAN", "WARDEN"];
         string said = string.Join('\n', pages.SelectMany(Shown)).ToUpperInvariant();
         foreach (string secret in secrets)
         {

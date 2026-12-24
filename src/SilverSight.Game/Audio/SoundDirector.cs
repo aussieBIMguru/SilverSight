@@ -58,6 +58,7 @@ public sealed partial class SoundDirector : IDisposable
         }
 
         LoadVoices();
+        LoadStorm();
 
         // Music is not a short effect: it is loaded beside them, not among them.
         _player.Load(Music.TitleChord, Synth.Render(Music.TitlePreset));
@@ -78,6 +79,8 @@ public sealed partial class SoundDirector : IDisposable
         _player.LoadLoop(Music.EmbassyTense, Music.RenderEmbassyTense());
         _player.LoadLoop(Music.ArchiveCalm, Music.RenderArchiveCalm());
         _player.LoadLoop(Music.ArchiveTense, Music.RenderArchiveTense());
+        _player.LoadLoop(Music.ShipyardCalm, Music.RenderShipyardCalm());
+        _player.LoadLoop(Music.ShipyardTense, Music.RenderShipyardTense());
         _player.LoadLoop(Sounds.DataLoop, Sounds.RenderDataLoop());
     }
 
@@ -340,6 +343,7 @@ public sealed partial class SoundDirector : IDisposable
         _player.SetLoop(Sounds.Wind, 0f);
         _player.SetLoop(Sounds.Sea, 0f);
         _player.SetLoop(Sounds.Hum, 0f);
+        HushStorm();
     }
 
     /// <summary>
@@ -374,6 +378,7 @@ public sealed partial class SoundDirector : IDisposable
     /// <summary>Plays a sound for each thing the sim reported since last time.</summary>
     public void ApplyEvents(GameSim sim)
     {
+        ApplyStormEvents(sim);
         foreach (SimEvent simEvent in sim.Events)
         {
             switch (simEvent.Kind)
@@ -618,7 +623,7 @@ public sealed partial class SoundDirector : IDisposable
                 _player.Play(Sounds.RadioClick, 0.8f);
                 if (SpokenWords)
                 {
-                    _player.Play(Voices.Name(Voices.Radio, message[Voices.RadioPrefix.Length..]), 0.9f);
+                    _player.Play(Voices.Name(Voices.RadioOf(sim.Level.Def.Mission), message[Voices.RadioPrefix.Length..]), 0.9f);
                 }
             }
         }
@@ -676,6 +681,7 @@ public sealed partial class SoundDirector : IDisposable
     public void Update(GameSim sim, float frameSeconds)
     {
         UpdateRoomSound(sim, frameSeconds);
+        UpdateStorm(sim, frameSeconds);
         UpdateMusicAndGear(sim, frameSeconds);
         if (!_alarmOn)
         {

@@ -126,7 +126,7 @@ public sealed class ShipyardRuleTests
     public void AMarksman_ShowsAGlintAndALine_ThenFires_AtSomeoneStoodUnderALamp()
     {
         // Under the second lamp on the apron, in the west crane's arc.
-        Level level = ShipyardTests.Build();
+        Level level = ShipyardTests.BuildNestsOnly();
         GameSim sim = NestsOnly(level, new Vector3(46f, 0f, 52.6f));
         int sniper = ShipyardTests.FigureOf(level, Shipyard.Snipers[0]);
         ShipyardTests.Idle(sim, 0.6f);
@@ -145,7 +145,7 @@ public sealed class ShipyardRuleTests
 
         Assert.True(fired, "He never fired.");
         Assert.InRange(sim.Seconds, 1.4, 1.8);
-        Assert.Equal(PlayerVitals.MaxHealth - new NestDef(NestKind.Sniper).Damage, sim.Vitals.Health);
+        Assert.Equal(PlayerVitals.MaxHealth - new NestDef(NestKind.Sniper).Damage * Difficulty.Agent.DamageToYou, sim.Vitals.Health, 3);
         Assert.Contains("SNIPER", sim.Messages);
 
         // And he is a while working the bolt: no glint straight after.
@@ -156,7 +156,7 @@ public sealed class ShipyardRuleTests
     [Fact]
     public void TheSameGroundInTheDark_IsNotSeen_UntilAnUnhiddenShotGivesItAway()
     {
-        Level level = ShipyardTests.Build();
+        Level level = ShipyardTests.BuildNestsOnly();
         Vector3 under = new(46f, 0f, 52.6f);
         for (int pass = 0; pass < 2; pass++)
         {
