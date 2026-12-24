@@ -111,6 +111,11 @@ public static class RoomMeshBuilder
         foreach (int index in room.Lamps)
         {
             LampDef lamp = level.Lamps[index].Def;
+            if (lamp.Bare)
+            {
+                continue;
+            }
+
             bool lit = state is null || state.LampLit[index];
             Vector3 p = lamp.Position.ToXna();
             For(meshes.Unlit, LampTexture).AddBox(

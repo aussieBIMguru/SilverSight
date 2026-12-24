@@ -134,4 +134,27 @@ A fresh session that had not built the level took 91 stills and ran a probe, at 
 | 15 | Small things | The stale comment is rewritten and `Barracks.cs` is split into five files; fir trunks are bark; crates are off the road and off the sentry's line; doors are panelled, not a ship's door with a porthole |
 
 **Left as they were:** the alarm's reserves are still nowhere until it rings, not asleep in huts 1 and 2 (it would change two tests and how the waves come out; cheap it is not). The towers have no man in them. The strong room's door is still not locked. The two bunks the sleepers lie in have no upper tier, so they can get up.
+### Second hostile review (24 Dec 2026)
+
+A second fresh session checked the first round's fixes (all held but the ones marked partly) and found one new fault. Objectives, routes, pick-ups and restricted rooms were not touched. First-review finding 11 (no route choice once in uniform) is still an open question for Gavin.
+
+| # | Finding | What was done |
+|---|---|---|
+| 1 | **Broken:** woken sleepers were shoved into the wall behind their beds and never moved; the commandant never came through his door | Fixed in the engine, not by nudging three beds. A woken man is stood on the nearest clear floor, a body's width from walls and furniture (`Guards.GetOutOfBed`), and then goes to look: to where the alarm was raised, or to the shot that woke him. Test: all three wake on clear floor, all three are more than 4 m from their beds a minute later, and the commandant is out of his bedroom |
+| 2 | The twelve path lamps hovered half a metre above their posts | A thin neck joins post and shade. It is filed where it casts no shadow: a post to one side was tried and laid a dark stripe across the road |
+| 3 | A ceiling fitting drawn in mid-air over the brazier and by the commandant's cot | A lamp can be bare (`LampDef.Bare`, `LevelBuilder.BareLamp`): no fitting is drawn. The brazier's glow comes out of orange coals; the bedside light is a shaded lamp on his table; each tower has a lantern |
+| 4 | The stair was a black block | A lamp half-way up |
+| 5 | Windows outside only; two office windows painted over the bookcase and the safe | Every window that has a room behind it shows inside as dark glass. The office's windows are in its south wall only |
+| 6 | The motor pool made no sense as a garage | Its way in is 3.2 m by 2.8 m (a lorry is 2.3 by 2.5) with two leaves that would shut it; both lorries stand nose to the doors; tyres, a jack and a tool board; a third lorry outside |
+| 7 | The flagpole could be walked through; the "white" stones were dark | The pole is a thing on the ground. Each stone is filed under the ground it lies on, in white |
+| 8 | More than half the ground outside the wire was not a way out | Every piece of ground wholly beyond the wire is. The ground is split along all four sides of the wire (`Yard.SplitAlongZ` added). Test: 4 m grid over the whole land |
+| 9 | Under-populated where it should be fullest | Sleeping shapes under the blankets in huts 1 and 2 and their lamps turned low; a lantern in each tower; stove pipes through five roofs; trodden paths between the doors men use; a table, benches and mugs in hut 3; rifle racks; a staff car on the verge. **Not done:** the alarm's six men still appear standing in their huts; nobody is in the towers |
+| 10 | The generator was a control console | An engine block on a bed with a panel, an exhaust up through the roof under its stack, a drum, a cable run to the breaker |
+| 11 | The "lit road" had dark stretches | Two lamps added: half-way along the gate road and on the verge of the road to the headquarters' door. Both roads are now measured every two metres. The way from the cut to the wash house is dark on purpose and the test says so |
+| 12 | Sparse rooms | Office: cabinets, a portrait, a map, a second lamp. Duty room: a bench. Back room: shelves and a second lamp. Radio hut: a table, a stool, papers. Headquarters: nine more dark windows outside. Gate: a lintel and a board. Sentry box: open to the road. **Not done:** wires from the generator, pitched roofs |
+| 13 | Nits on screen | A garrison flag of our own design (a white fir on green); the first dead drop lies under a corner of tarpaulin; a danger plate over the safe's wire box; par time 270 s, not 660 |
+| 14 | Text and comments | "Keep clear of the officers"; the rifle is "on the floor beside the lorries"; stale and misplaced comments put right |
+| 15 | Tests that claimed more than they proved | Added: the sleepers (above); every one of the alarm's six leaves his hut; every place beyond the wire is a way out and can be reached; the lit roads between the lamps; the side door's lock and key. **Not done:** a whole run with live guards from the trees to the safe and out |
+
+**Seen in stills after this pass:** listed in the session's report. **Not seen:** anyone getting out of bed, the alarm's men arriving, a lorry's windscreen from the front (they face the door wall).
 ## Result

@@ -6,19 +6,20 @@ namespace SilverSight.Sim.Levels;
 // What stands in the open: lamps, spotlights, towers, trees, cover, the dead drops and the start.
 public static partial class Barracks
 {
-    /// <summary>
-    /// What stands in the open: lamps along the paths and none behind the buildings, the three spotlights,
-    /// the towers' cabs, a flagpole, firs, and the two dead drops.
-    /// </summary>
-    /// <summary>The height a path lamp burns at, and the height its post stops at.</summary>
+    /// <summary>The height a path lamp burns at, and the height its post stops at: the neck between them casts no shadow.</summary>
     public const float LampY = 3.8f, PostTopY = 3.3f;
 
     /// <summary>Where the path lamps stand, in the order they are numbered.</summary>
     public static IReadOnlyList<Vector2> PathLamps { get; private set; } = [];
 
+    /// <summary>
+    /// What stands in the open: lamps along the paths and none behind the buildings, the three spotlights,
+    /// the towers' cabs, a flagpole, firs, and the two dead drops.
+    /// </summary>
     private static void BuildOutdoors(Site s)
     {
         LevelBuilder b = s.Builder;
+        string far = s.Yard.At(10f, 110f);
 
         // Lit: the gate, the road in to the headquarters, and the way from there round the parade ground
         // to the mess and the huts. A lamp every fourteen metres or so, each a pool with dark between.
@@ -28,6 +29,10 @@ public static partial class Barracks
         [
             (126.8f, 73f), (118f, 79.8f), (99f, 79.8f), (92.5f, 59.4f), (90f, 49f), (84.2f, 36.5f), (72f, 33f),
             (52f, 40f), (52f, 56f), (56f, 70f), (59f, 74.5f), (112f, 33f),
+
+            // Two more, where the lit road had dark stretches: half-way along the gate road, and on the
+            // verge of the road up to the headquarters' door.
+            (108.5f, 79.8f), (94.3f, 69.4f),
         ];
         PathLamps = [.. lamps.Select(lamp => new Vector2(lamp.X, lamp.Z))];
         for (int i = 0; i < lamps.Length; i++)
@@ -40,11 +45,15 @@ public static partial class Barracks
                 continue;
             }
 
-            // The post stops well short of the lamp and the shade is over it: a post up to the lamp's own
-            // height threw a square shadow three metres across at its foot, and a man standing in it on
-            // the lit road counted as in the dark.
+            // The post stops well short of the lamp: a post up to the lamp's own height threw a square
+            // shadow three metres across at its foot, and a man standing in it on the lit road counted as
+            // in the dark. Stopping it short left the lamp hanging half a metre above it in the air, so a
+            // thin neck joins the two. The neck is filed under ground far away, where nothing looks for
+            // it: it is seen, it is in nobody's way, and it throws no shadow. Anything solid beside or
+            // under a lamp does (a post to one side was tried, and laid a dark stripe across the road).
             b.Lamp($"path.lamp.{i + 1}", room, new Vector3(x, LampY, z), PathLamp, 9.5f);
             b.Scenery($"path.post.{i + 1}", room, new Vector3(x - 0.07f, 0f, z - 0.07f), new Vector3(x + 0.07f, PostTopY, z + 0.07f), "hull_rust");
+            b.Scenery($"path.neck.{i + 1}", room == far ? s.Yard.At(140f, 10f) : far, new Vector3(x - 0.025f, PostTopY, z - 0.025f), new Vector3(x + 0.025f, LampY + 0.12f, z + 0.025f), "gun_black");
             b.Scenery($"path.shade.{i + 1}", room, new Vector3(x - 0.3f, LampY + 0.12f, z - 0.3f), new Vector3(x + 0.3f, LampY + 0.2f, z + 0.3f), "hull_rust");
         }
 
@@ -58,7 +67,7 @@ public static partial class Barracks
         Spot(Spotlights[1], 123.6f, 6.2f, 22.4f, 115f, 90f, 34f, 9f);
         Spot(Spotlights[2], 95f, 6.6f, 58f, 90f, 80f, 40f, 10f);
 
-        string anywhere = s.Yard.At(10f, 110f);
+        string anywhere = far;
 
         // The tops of the firs, cut out against the sky, one row of them stood behind the dark of the
         // wood on every side. The board is one tile high, so no tree stands on another.
@@ -67,7 +76,9 @@ public static partial class Barracks
         b.Scenery("trees.south", anywhere, new Vector3(-4f, TreesBase, LandZ + 0.4f), new Vector3(LandX + 4f, TreesTop, LandZ + 0.6f), "treeline", TreesTile);
         b.Scenery("trees.west", anywhere, new Vector3(-0.6f, TreesBase, -4f), new Vector3(-0.4f, TreesTop, LandZ + 4f), "treeline", TreesTile);
         b.Scenery("trees.east", anywhere, new Vector3(LandX + 0.4f, TreesBase, -4f), new Vector3(LandX + 0.6f, TreesTop, LandZ + 4f), "treeline", TreesTile);
-        b.Scenery("parade.flagpole", anywhere, new Vector3(73.9f, 0f, 54.9f), new Vector3(74.1f, 8f, 55.1f), "metal_panel");
+
+        // The flagpole is a thing on the ground where it stands: you walk round it.
+        b.Prop("parade.flagpole", s.Yard.Holding(73.7f, 54.7f, 74.3f, 55.3f) is { Length: > 0 } pole ? pole : anywhere, new Vector3(73.92f, 0f, 54.92f), new Vector3(74.08f, 8.2f, 55.08f), "metal_panel", 1f);
 
         // Firs out in the snow between you and the wire: something to stand behind on the way down.
         // And in threes along the north and east sides, so that there too the wood begins before its edge.
@@ -119,6 +130,11 @@ public static partial class Barracks
         // Dead drop one, outside the cut in the wire: spare magazines. Dead drop two is in the motor pool:
         // a rifle and grenades for the way out. Carrying the rifle in uniform is your own look-out.
         b.Weapon("drop.wire", s.Yard.At(38f, 97f), new Vector3(38f, s.Yard.HeightAt(38f, 97f), 97f), "halden_s");
+
+        // Left under a corner of tarpaulin weighted with a stone, not lying on bare snow.
+        float dropY = s.Yard.HeightAt(38f, 97f);
+        b.Scenery("drop.wire.tarp", s.Yard.At(38f, 97f), new Vector3(37.3f, dropY + 0.005f, 96.5f), new Vector3(38.5f, dropY + 0.05f, 97.6f), "cloth_olive", 1f, 20f);
+        b.Scenery("drop.wire.stone", s.Yard.At(38f, 97f), new Vector3(37.4f, dropY, 96.6f), new Vector3(37.7f, dropY + 0.22f, 96.9f), "concrete_wall", 0.4f);
         b.Weapon("drop.motor.rifle", "motor", new Vector3(44.6f, 0f, 78.2f), "kolt_varga_74");
         b.Weapon("drop.motor.grenades", "motor", new Vector3(45.4f, 0f, 78.2f), "grenade");
         b.Carried("barracks.uniform", "soldier.wash", ItemKind.Uniform);

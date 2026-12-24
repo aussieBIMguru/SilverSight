@@ -39,48 +39,82 @@ public static partial class Barracks
         }
 
         // A window on the outside of a wall that runs east and west (at one Z), or north and south (at one X).
-        void WindowAtZ(string id, float x, float faceZ, float outwards, float bottom, bool lit) => Looked(
-            id, new Vector3(x, bottom, MathF.Min(faceZ, faceZ + outwards * 0.04f)), new Vector3(x + 1.2f, bottom + 1.2f, MathF.Max(faceZ, faceZ + outwards * 0.04f)), lit ? "window_lit" : "window_dark", 1.2f);
-        void WindowAtX(string id, float z, float faceX, float outwards, float bottom, bool lit) => Looked(
-            id, new Vector3(MathF.Min(faceX, faceX + outwards * 0.04f), bottom, z), new Vector3(MathF.Max(faceX, faceX + outwards * 0.04f), bottom + 1.2f, z + 1.2f), lit ? "window_lit" : "window_dark", 1.2f);
+        // Named a room, it shows on that room's side of the wall too, as night through glass: a building
+        // with windows outside and none within was a box with pictures on it.
+        void WindowAtZ(string id, float x, float faceZ, float outwards, float bottom, bool lit, string? inside = null)
+        {
+            Looked(id, new Vector3(x, bottom, MathF.Min(faceZ, faceZ + outwards * 0.04f)), new Vector3(x + 1.2f, bottom + 1.2f, MathF.Max(faceZ, faceZ + outwards * 0.04f)), lit ? "window_lit" : "window_dark", 1.2f);
+            if (inside is not null)
+            {
+                float a = faceZ - outwards * (Wall + 0.01f), c = faceZ - outwards * (Wall + 0.04f);
+                b.Scenery(id + ".inside", inside, new Vector3(x, bottom, MathF.Min(a, c)), new Vector3(x + 1.2f, bottom + 1.2f, MathF.Max(a, c)), "window_dark", 1.2f);
+            }
+        }
+
+        void WindowAtX(string id, float z, float faceX, float outwards, float bottom, bool lit, string? inside = null)
+        {
+            Looked(id, new Vector3(MathF.Min(faceX, faceX + outwards * 0.04f), bottom, z), new Vector3(MathF.Max(faceX, faceX + outwards * 0.04f), bottom + 1.2f, z + 1.2f), lit ? "window_lit" : "window_dark", 1.2f);
+            if (inside is not null)
+            {
+                float a = faceX - outwards * (Wall + 0.01f), c = faceX - outwards * (Wall + 0.04f);
+                b.Scenery(id + ".inside", inside, new Vector3(MathF.Min(a, c), bottom, z), new Vector3(MathF.Max(a, c), bottom + 1.2f, z + 1.2f), "window_dark", 1.2f);
+            }
+        }
 
         const float Sill = 1.1f, UpperSill = UpperY + 1.1f;
 
         // The mess: lit along its front, dark at the back.
         foreach (float x in (float[])[79.8f, 82.2f, 90.4f, 92.8f])
         {
-            WindowAtZ($"mess.window.s.{x:0}", x, 33f + Wall, 1f, Sill, lit: true);
+            WindowAtZ($"mess.window.s.{x:0}", x, 33f + Wall, 1f, Sill, lit: true, "mess");
         }
 
         foreach (float x in (float[])[81f, 86.4f, 92f])
         {
-            WindowAtZ($"mess.window.n.{x:0}", x, 21f - Wall, -1f, Sill, lit: false);
+            WindowAtZ($"mess.window.n.{x:0}", x, 21f - Wall, -1f, Sill, lit: false, "mess");
         }
 
-        WindowAtX("mess.window.e", 26.4f, 96f + Wall, 1f, Sill, lit: true);
+        WindowAtX("mess.window.e", 26.4f, 96f + Wall, 1f, Sill, lit: true, "mess");
 
         // The headquarters: the duty room and the back room lit below; above, the office lit, and the
         // room he sleeps in dark. Nothing lit beside the side door.
-        WindowAtX("hq.window.w.duty", 56.4f, 96f - Wall, -1f, Sill, lit: true);
-        WindowAtX("hq.window.w.office.1", 62.2f, 96f - Wall, -1f, UpperSill, lit: true);
-        WindowAtX("hq.window.w.office.2", 64.6f, 96f - Wall, -1f, UpperSill, lit: true);
-        WindowAtX("hq.window.w.bedroom", 56.4f, 96f - Wall, -1f, UpperSill, lit: false);
-        WindowAtZ("hq.window.n.duty", 99.4f, 54f - Wall, -1f, Sill, lit: true);
-        WindowAtZ("hq.window.n.stair", 109.2f, 54f - Wall, -1f, Sill, lit: false);
-        WindowAtZ("hq.window.n.bedroom", 99.4f, 54f - Wall, -1f, UpperSill, lit: false);
-        WindowAtZ("hq.window.n.upper", 105.5f, 54f - Wall, -1f, UpperSill, lit: false);
-        WindowAtX("hq.window.e.back", 68.4f, 120f + Wall, 1f, Sill, lit: true);
+        // The office's windows are in its south wall only: its west wall is books, and the safe behind them.
+        WindowAtX("hq.window.w.duty", 56.4f, 96f - Wall, -1f, Sill, lit: true, "hq.duty");
+        WindowAtX("hq.window.w.bedroom", 56.4f, 96f - Wall, -1f, UpperSill, lit: false, "hq.bedroom");
+        WindowAtZ("hq.window.n.duty", 99.4f, 54f - Wall, -1f, Sill, lit: true, "hq.duty");
+        WindowAtZ("hq.window.n.stair", 109.2f, 54f - Wall, -1f, Sill, lit: false, "hq.stair.foot");
+        WindowAtZ("hq.window.n.bedroom", 100.4f, 54f - Wall, -1f, UpperSill, lit: false, "hq.bedroom");
+        WindowAtZ("hq.window.n.upper", 105.5f, 54f - Wall, -1f, UpperSill, lit: false, "hq.upper");
+        WindowAtX("hq.window.e.back", 66.5f, 120f + Wall, 1f, Sill, lit: true, "hq.back");
         WindowAtX("hq.window.e.upper.1", 57f, 120f + Wall, 1f, UpperSill, lit: false);
         WindowAtX("hq.window.e.upper.2", 66.4f, 120f + Wall, 1f, UpperSill, lit: false);
-        WindowAtZ("hq.window.s.back", 117.2f, 72f + Wall, 1f, Sill, lit: false);
-        WindowAtZ("hq.window.s.office.1", 98f, 72f + Wall, 1f, UpperSill, lit: true);
-        WindowAtZ("hq.window.s.office.2", 100.6f, 72f + Wall, 1f, UpperSill, lit: true);
-        WindowAtZ("hq.window.s.upper", 105.5f, 72f + Wall, 1f, UpperSill, lit: false);
+        WindowAtZ("hq.window.s.back", 117.9f, 72f + Wall, 1f, Sill, lit: false, "hq.back");
+        WindowAtZ("hq.window.s.office.1", 98f, 72f + Wall, 1f, UpperSill, lit: true, "hq.office");
+        WindowAtZ("hq.window.s.office.2", 100.6f, 72f + Wall, 1f, UpperSill, lit: true, "hq.office");
+        WindowAtZ("hq.window.s.upper", 105.5f, 72f + Wall, 1f, UpperSill, lit: false, "hq.upper");
+
+        // A headquarters has more windows than rooms you go into: dark panes along the rest of each face.
+        foreach (float x in (float[])[113.4f, 116.6f])
+        {
+            WindowAtZ($"hq.window.n.east.{x:0}", x, 54f - Wall, -1f, Sill, lit: false);
+            WindowAtZ($"hq.window.n.east.upper.{x:0}", x, 54f - Wall, -1f, UpperSill, lit: false);
+        }
+
+        foreach (float x in (float[])[110f, 113.2f, 116.6f])
+        {
+            WindowAtZ($"hq.window.s.east.upper.{x:0}", x, 72f + Wall, 1f, UpperSill, lit: false);
+        }
+
+        WindowAtZ("hq.window.s.corridor", 105.5f, 72f + Wall, 1f, Sill, lit: false, "hq.corridor");
+        WindowAtX("hq.window.e.ground", 59.4f, 120f + Wall, 1f, Sill, lit: false);
+        WindowAtX("hq.window.e.upper.3", 61.6f, 120f + Wall, 1f, UpperSill, lit: false);
 
         // The motor pool: one dark pane by the side door, and its vehicle doors run back either side of the way in.
-        WindowAtX("motor.window.e", 74.6f, 52f + Wall, 1f, Sill, lit: false);
-        Looked("motor.door.west", new Vector3(40f, 0f, 72f - Wall - 0.05f), new Vector3(42.6f, 3f, 72f - Wall - 0.01f), "door_blast", 3f);
-        Looked("motor.door.east", new Vector3(45.4f, 0f, 72f - Wall - 0.05f), new Vector3(48f, 3f, 72f - Wall - 0.01f), "door_blast", 3f);
+        // Each leaf is half the opening, so the pair would shut it.
+        WindowAtX("motor.window.e", 74.6f, 52f + Wall, 1f, Sill, lit: false, "motor");
+        float leaf = MotorDoorWidth / 2f, jamb = 44f - leaf;
+        Looked("motor.door.west", new Vector3(jamb - leaf, 0f, 72f - Wall - 0.05f), new Vector3(jamb, MotorDoorHeight, 72f - Wall - 0.01f), "door_blast", MotorDoorHeight);
+        Looked("motor.door.east", new Vector3(44f + leaf, 0f, 72f - Wall - 0.05f), new Vector3(44f + leaf * 2f, MotorDoorHeight, 72f - Wall - 0.01f), "door_blast", MotorDoorHeight);
 
         // The cabins. Each hut has two panes a side; only the third, where two men sleep, shows a light.
         for (int hut = 1; hut <= 3; hut++)
@@ -88,8 +122,10 @@ public static partial class Barracks
             Cabin cabin = s.Cabins[$"hut.{hut}"];
             foreach (float along in (float[])[-3.8f, 3.8f])
             {
-                cabin.OnWall($"hut.{hut}.window.n.{along:0}", along, -1, 1.1f, Sill, Sill + 1.1f, hut == 3 && along < 0f ? "window_lit" : "window_dark", 1.1f);
+                cabin.OnWall($"hut.{hut}.window.n.{along:0}", along, -1, 1.1f, Sill, Sill + 1.1f, "window_dark", 1.1f);
                 cabin.OnWall($"hut.{hut}.window.s.{along:0}", along, 1, 1.1f, Sill, Sill + 1.1f, "window_dark", 1.1f);
+                cabin.InWall($"hut.{hut}.window.n.{along:0}.inside", along, -1, 1.1f, Sill, Sill + 1.1f, "window_dark", 1.1f);
+                cabin.InWall($"hut.{hut}.window.s.{along:0}.inside", along, 1, 1.1f, Sill, Sill + 1.1f, "window_dark", 1.1f);
             }
         }
 
@@ -101,13 +137,20 @@ public static partial class Barracks
         // The gatehouse looks at its gate: a lit window in the end towards it, and one beside its door.
         s.Cabins["gatehouse"].OnWall("gatehouse.window.e", 0f, 1, 1.1f, Sill, Sill + 1.1f, "window_lit", 1.1f, alongX: false);
         s.Cabins["gatehouse"].OnWall("gatehouse.window.n", 1.9f, -1, 1.1f, Sill, Sill + 1.1f, "window_lit", 1.1f);
+        s.Cabins["wash"].InWall("wash.window.s.inside", -1.5f, 1, 1.1f, Sill + 0.3f, Sill + 1.2f, "window_dark", 1.1f);
+        s.Cabins["wash"].InWall("wash.window.n.inside", 2.7f, -1, 1.1f, Sill + 0.3f, Sill + 1.2f, "window_dark", 1.1f);
+        s.Cabins["radio"].InWall("radio.window.n.inside", 0f, -1, 1.1f, Sill, Sill + 1.1f, "window_dark", 1.1f);
+        s.Cabins["radio"].InWall("radio.window.s.inside", 0f, 1, 1.1f, Sill, Sill + 1.1f, "window_dark", 1.1f);
+        s.Cabins["gatehouse"].InWall("gatehouse.window.e.inside", 0f, 1, 1.1f, Sill, Sill + 1.1f, "window_dark", 1.1f, alongX: false);
+        s.Cabins["gatehouse"].InWall("gatehouse.window.n.inside", 1.9f, -1, 1.1f, Sill, Sill + 1.1f, "window_dark", 1.1f);
 
         BuildTowers(s);
         BuildRoadAndGate(s, OnGround);
         BuildInteriors(s);
+        BuildLivedIn(s, OnGround);
 
         // The generator: a stack through the roof, a warning by the door, drums of fuel round the back.
-        Looked("generator.stack", new Vector3(123.3f, WallTop, 41f), new Vector3(123.8f, 5.8f, 41.5f), "hull_rust", 1f);
+        Looked("generator.stack", new Vector3(123.2f, WallTop, 45.2f), new Vector3(123.7f, 5.8f, 45.7f), "hull_rust", 1f);
         Looked("generator.sign", new Vector3(118f - Wall - 0.04f, 1.3f, 44.6f), new Vector3(118f - Wall - 0.005f, 1.9f, 45.2f), "sign_danger", 0.6f);
         OnGround("generator.drum.1", 119.2f, 47.6f, 119.8f, 48.2f, 0.9f, "drum", 0.9f);
         OnGround("generator.drum.2", 120f, 47.6f, 120.6f, 48.2f, 0.9f, "drum", 0.9f);
@@ -118,15 +161,16 @@ public static partial class Barracks
         b.Scenery("radio.mast", s.Yard.At(mast.X, mast.Z) is { Length: > 0 } ground ? ground : far, new Vector3(mast.X - 0.08f, 0f, mast.Z - 0.08f), new Vector3(mast.X + 0.08f, 15f, mast.Z + 0.08f), "hull_rust");
         b.Scenery("radio.mast.arm", far, new Vector3(mast.X - 1f, 13.6f, mast.Z - 0.04f), new Vector3(mast.X + 1f, 13.7f, mast.Z + 0.04f), "hull_rust");
 
-        // The parade ground: the flag on its pole, and a line of whitewashed stones round the square.
-        // The stones are only looked at and are filed far off, so nobody has to walk round them.
-        b.Scenery("parade.flag", s.Yard.At(75f, 56f), new Vector3(74.1f, 6.5f, 54.97f), new Vector3(75.8f, 7.6f, 55.03f), "cloth_orange", 1.2f);
+        // The parade ground: the garrison's flag on its pole, and a line of whitewashed stones round the
+        // square. The stones are only looked at, so nobody has to walk round them; each is filed under
+        // the ground it lies on, so it is as bright as the snow beside it and brighter under a lamp.
+        b.Scenery("parade.flag", s.Yard.At(75f, 56f), new Vector3(74.1f, 6.4f, 54.97f), new Vector3(75.8f, 8.1f, 55.03f), "flag_garrison", 1.7f);
         int stone = 0;
         for (float x = 62f; x <= 86f; x += 4f)
         {
             foreach (float z in (float[])[42f, 68f])
             {
-                b.Scenery($"parade.stone.{++stone}", far, new Vector3(x - 0.18f, 0f, z - 0.18f), new Vector3(x + 0.18f, 0.22f, z + 0.18f), "concrete_wall", 0.5f);
+                b.Scenery($"parade.stone.{++stone}", s.Yard.At(x, z) is { Length: > 0 } lies ? lies : far, new Vector3(x - 0.18f, 0f, z - 0.18f), new Vector3(x + 0.18f, 0.22f, z + 0.18f), "cloth_white", 0.5f);
             }
         }
 
@@ -134,7 +178,7 @@ public static partial class Barracks
         {
             foreach (float x in (float[])[62f, 86f])
             {
-                b.Scenery($"parade.stone.{++stone}", far, new Vector3(x - 0.18f, 0f, z - 0.18f), new Vector3(x + 0.18f, 0.22f, z + 0.18f), "concrete_wall", 0.5f);
+                b.Scenery($"parade.stone.{++stone}", s.Yard.At(x, z) is { Length: > 0 } lies ? lies : far, new Vector3(x - 0.18f, 0f, z - 0.18f), new Vector3(x + 0.18f, 0.22f, z + 0.18f), "cloth_white", 0.5f);
             }
         }
 
@@ -185,6 +229,14 @@ public static partial class Barracks
 
             b.Scenery($"tower.{id}.roof", ground, new Vector3(x0 - 0.9f, eaves, z0 - 0.9f), new Vector3(x1 + 0.9f, eaves + 0.2f, z1 + 0.9f), "snow", 3f);
             b.Scenery($"tower.{id}.ladder", ground, new Vector3(x0 + 0.9f, 0f, z0 - 0.5f), new Vector3(x0 + 1.5f, deck + 0.18f, z0 - 0.44f), "ladder", 0.6f);
+
+            // A lantern in the cab: somebody is up there, or was.
+            b.Scenery($"tower.{id}.lantern", ground, new Vector3(x0 + 1.05f, rail + 0.5f, z0 + 1.05f), new Vector3(x0 + 1.35f, rail + 0.85f, z0 + 1.35f), "lamp_glow", 0.3f);
+            b.Scenery($"tower.{id}.lantern.hook", ground, new Vector3(x0 + 1.18f, rail + 0.85f, z0 + 1.18f), new Vector3(x0 + 1.22f, eaves, z0 + 1.22f), "gun_black", 0.3f);
+            if (ground.Length > 0)
+            {
+                b.BareLamp($"tower.{id}.lantern.light", ground, new Vector3(x0 + 1.2f, rail + 0.4f, z0 + 1.2f), new Vector3(0.8f, 0.55f, 0.3f), 3.2f);
+            }
 
             // Braces between the legs, low enough to see and high enough to walk under.
             b.Scenery($"tower.{id}.brace.n", ground, new Vector3(x0, 2.9f, z0 + 0.1f), new Vector3(x1, 3.05f, z0 + 0.2f), "timber_wall", 1.5f);
@@ -240,16 +292,25 @@ public static partial class Barracks
         b.Scenery("gate.barrier.post", s.Yard.At(129f, 80.3f), new Vector3(129.1f, 0f, 79.86f), new Vector3(129.25f, 1.1f, 80f), "hull_rust", 0.5f);
         b.Scenery("gate.barrier.pole", s.Yard.At(129f, 80.3f), new Vector3(129.12f, 1.1f, 79.88f), new Vector3(129.24f, 4.6f, 79.98f), "hazard_stripes", 0.5f);
 
-        if (onGround("gate.box", 128.3f, 71.6f, 129.3f, 72.8f, 2.3f, "timber_wall", 1.2f, 0f, true))
+        // A beam across the gateway from post to post, high enough for a lorry's tilt.
+        b.Scenery("gate.lintel", s.Yard.At(129.5f, 77f), new Vector3(129.36f, 3.3f, 73.45f), new Vector3(129.64f, 3.6f, 80.55f), "timber_wall", 1.2f);
+        b.Scenery("gate.board", s.Yard.At(129.5f, 77f), new Vector3(129.3f, 2.9f, 76.1f), new Vector3(129.34f, 3.3f, 77.9f), "sign_danger", 0.9f);
+
+        // The sentry box: a back and two sides, open towards the road, under its own roof.
+        bool box = onGround("gate.box.back", 129.2f, 71.6f, 129.3f, 72.8f, 2.3f, "timber_wall", 1.2f, 0f, true);
+        box &= onGround("gate.box.north", 128.3f, 71.6f, 129.2f, 71.68f, 2.3f, "timber_wall", 1.2f, 0f, true);
+        box &= onGround("gate.box.south", 128.3f, 72.72f, 129.2f, 72.8f, 2.3f, "timber_wall", 1.2f, 0f, true);
+        if (box)
         {
             b.Scenery("gate.box.roof", s.Yard.At(128.8f, 72.2f), new Vector3(128.1f, 2.3f, 71.4f), new Vector3(129.5f, 2.42f, 73f), "snow", 2f);
         }
 
+        // The brazier: its light comes up out of the coals, and the coals are orange.
         if (onGround("gate.brazier", 127.2f, 71.7f, 127.7f, 72.2f, 0.75f, "hull_rust", 0.5f, 0f, true))
         {
             string room = s.Yard.At(127.45f, 71.95f);
-            b.Scenery("gate.brazier.coals", room, new Vector3(127.25f, 0.75f, 71.75f), new Vector3(127.65f, 0.8f, 72.15f), "lamp_glow", 0.4f);
-            b.Lamp("gate.brazier.glow", room, new Vector3(127.45f, 1.2f, 71.95f), new Vector3(1.3f, 0.6f, 0.25f), 4f);
+            b.Scenery("gate.brazier.coals", room, new Vector3(127.25f, 0.75f, 71.75f), new Vector3(127.65f, 0.82f, 72.15f), "cloth_orange", 0.4f);
+            b.BareLamp("gate.brazier.glow", room, new Vector3(127.45f, 0.95f, 71.95f), new Vector3(1.3f, 0.6f, 0.25f), 4f);
         }
     }
 

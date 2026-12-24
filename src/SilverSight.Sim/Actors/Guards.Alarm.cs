@@ -348,9 +348,10 @@ public sealed partial class Guards
 
         AlarmOn = true;
         _state.AlarmOn = true;
-        AlarmEndsDisguiseAndSleep();
+        // Where it was raised is known before anyone is woken by it: a man got out of bed goes to look there.
         _alarmRaisedAt = position;
         _alarmRaisedRoom = room;
+        AlarmEndsDisguiseAndSleep();
 
         // The first wave sets out in a moment; raised again after being shut off, the next one does.
         _nextWave = Math.Max(1, _nextWave);

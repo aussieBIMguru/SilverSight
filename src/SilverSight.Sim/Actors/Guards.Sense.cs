@@ -237,7 +237,7 @@ public sealed partial class Guards
             return;
         }
 
-        WakeSleepersNear(position, loudnessMetres);
+        WakeSleepersNear(position, room, loudnessMetres);
 
         // Everyone who hears it is alert from now on. The nearest few who aren't already busy go and look.
         SendToLook(position, room, loudnessMetres, position, room, except: -1);

@@ -247,7 +247,15 @@ public sealed record SeatDef(string Id, string Room, Vector3 Position, float Yaw
 /// <param name="Colour">Colour at full strength, 0..1 per channel.</param>
 /// <param name="Radius">Metres at which its light has faded to nothing.</param>
 /// <param name="Breakable">Whether it can be shot out.</param>
-public sealed record LampDef(string Id, string Room, Vector3 Position, Vector3 Colour, float Radius, bool Breakable = true);
+public sealed record LampDef(string Id, string Room, Vector3 Position, Vector3 Colour, float Radius, bool Breakable = true)
+{
+    /// <summary>
+    /// True for a light with no ceiling fitting drawn at it: the glow of a brazier, a table lamp, a
+    /// lantern. The level draws what it shines from. Without this a lamp at head height showed a ceiling
+    /// panel hanging in mid-air.
+    /// </summary>
+    public bool Bare { get; init; }
+}
 
 /// <summary>What sort of guard a figure is.</summary>
 public enum GuardKind

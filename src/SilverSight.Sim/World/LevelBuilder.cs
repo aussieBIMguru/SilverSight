@@ -315,6 +315,10 @@ public sealed class LevelBuilder
     public void Lamp(string id, string room, Vector3 position, Vector3 colour, float radius, bool breakable = true) =>
         _lamps.Add(new LampDef(id, room, position, colour, radius, breakable));
 
+    /// <summary>Adds a light with no fitting drawn: put it in or on something the level draws itself.</summary>
+    public void BareLamp(string id, string room, Vector3 position, Vector3 colour, float radius, bool breakable = false) =>
+        _lamps.Add(new LampDef(id, room, position, colour, radius, breakable) { Bare = true });
+
     /// <summary>Adds a searchlight or beacon.</summary>
     public void MovingLight(MovingLightDef light) => _movingLights.Add(light);
 
