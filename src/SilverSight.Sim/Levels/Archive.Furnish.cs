@@ -59,7 +59,7 @@ public static partial class Archive
         // The public counter: a long counter with a grille on it, a flap at the east end, benches and a
         // table of forms on the public's side, cabinets behind.
         Stand(b, Counter, 0f, 0.3f, 4f, 7.6f, 4.7f, 1.05f, "wood_dark", 1.4f);
-        On(b, Counter, 1.05f, 0.3f, 4.3f, 7.6f, 4.36f, 0.95f, "railing", 1f);
+        On(b, Counter, 1.05f, 0.3f, 4.3f, 7.6f, 4.36f, 1.15f, "railing", 1.15f);
         Stand(b, Counter, 0f, 0.5f, 0.3f, 3f, 0.8f, 0.45f, "wood_polished", 1f);
         Stand(b, Counter, 0f, 7.4f, 0.4f, 9.2f, 1.1f, 1f, "wood_dark", 1f);
         On(b, Counter, 1f, 7.7f, 0.55f, 8.2f, 0.9f, 0.04f, "paper", 0.5f);
@@ -97,7 +97,7 @@ public static partial class Archive
         Stand(b, Post, 0f, 20.4f, 8.2f, 21.2f, 9f, 0.7f, "blanket", 0.8f);
         Stand(b, Post, 0f, 20.4f, 9.2f, 21.3f, 10.1f, 0.55f, "blanket", 0.8f);
         Stand(b, Post, 0f, 21.5f, 9.6f, 22.3f, 10.5f, 0.8f, "blanket", 0.8f);
-        Stand(b, Post, 0f, 21.4f, 0.25f, 27.2f, 0.7f, 2f, "mailboxes", 1.9f);
+        Stand(b, Post, 0f, 20.25f, 0.5f, 20.7f, 4.3f, 2f, "mailboxes", 1.9f);
         Stand(b, Post, 0f, 28.4f, 8.6f, 29.6f, 10.6f, 1.2f, "console", 1.2f);
         Hang(b, Post, "pipes", new Vector3(27.6f, 2.5f, 10.9f), new Vector3(29.9f, 3.1f, 10.98f), 1.2f);
         Stand(b, Post, 0f, 28.9f, 1.6f, 29.5f, 2.6f, 0.9f, "crate_metal", 0.9f);
@@ -133,11 +133,11 @@ public static partial class Archive
         On(b, MarshRoom, y + 0.76f, 14.3f, 3.7f, 14.5f, 3.9f, 0.3f, "dress_red", 0.3f);
         Stand(b, MarshRoom, y, 10.3f, 6.6f, 11.1f, 9f, 0.45f, "carpet_red", 1f);
         Stand(b, MarshRoom, y, 10.3f, 6.4f, 10.55f, 9.2f, 0.9f, "carpet_red", 1f);
-        Stand(b, MarshRoom, y, 15.4f, 0.25f, 19.2f, 0.8f, 1.4f, "filing_cabinet", 1.4f);
+        Stand(b, MarshRoom, y, 19.1f, 0.4f, 19.65f, 4.2f, 1.4f, "filing_cabinet", 1.4f);
         Stand(b, MarshRoom, y, 18.4f, 7.4f, 19.4f, 8.8f, 0.76f, "wood_dark", 1f);
         On(b, MarshRoom, y + 0.76f, 18.7f, 7.7f, 19.3f, 8.5f, 0.45f, "console", 0.8f);
         Hang(b, MarshRoom, "rug", new Vector3(11.6f, y + 0.005f, 5.2f), new Vector3(15.8f, y + 0.02f, 8.4f), 4.2f);
-        Hang(b, MarshRoom, "painting_still", new Vector3(12f, y + 1.4f, 0.02f), new Vector3(13.2f, y + 2.3f, 0.06f), 1.2f);
+        Hang(b, MarshRoom, "painting_still", new Vector3(10.02f, y + 1.4f, 1.2f), new Vector3(10.06f, y + 2.3f, 2.4f), 1.2f);
         Windows(b, MarshRoom, y, 10f);
         b.Item(ChiefKey, MarshRoom, new Vector3(15.05f, y, 3.3f), ItemKind.Key);
         b.Device(new DeviceDef { Id = DutyLogSpot, Room = MarshRoom, Position = new Vector3(18.66f, y + 1f, 8.1f), Kind = DeviceKind.PlantSpot, Plant = ItemKind.Copier, Holds = DutyLog });
@@ -148,7 +148,7 @@ public static partial class Archive
         On(b, HaskRoom, y + 0.76f, 25.5f, 3.1f, 25.7f, 3.3f, 0.4f, "brass", 0.3f);
         Stand(b, HaskRoom, y, 24.5f, 4.6f, 24.95f, 5.05f, 0.45f, "wood_dark", 0.6f);
         Stand(b, HaskRoom, y, 25.6f, 4.6f, 26.05f, 5.05f, 0.45f, "wood_dark", 0.6f);
-        Stand(b, HaskRoom, y, 20.3f, 0.25f, 23.4f, 0.65f, 2.3f, "bookshelf", 1.6f);
+        Stand(b, HaskRoom, y, 21.2f, 10.5f, 24.2f, 10.9f, 2.3f, "bookshelf", 1.6f);
         Stand(b, HaskRoom, y, 20.3f, 8.2f, 20.9f, 10.6f, 1.4f, "filing_cabinet", 1.4f);
         Hang(b, HaskRoom, "greatcoat", new Vector3(29.9f, y + 0.6f, 9.2f), new Vector3(29.97f, y + 1.9f, 9.9f), 1.3f);
         Hang(b, HaskRoom, "painting_landscape", new Vector3(26f, y + 1.3f, 10.94f), new Vector3(28.4f, y + 2.5f, 10.98f), 2.4f);
@@ -189,10 +189,10 @@ public static partial class Archive
         b.Item(ShelfMark, Index, new Vector3(16.85f, y, 2f), ItemKind.Code);
         b.Device(new DeviceDef
         {
-            Id = "index.terminal", Room = Index, Position = new Vector3(13.2f, y + 1.1f, 0.14f), Kind = DeviceKind.Terminal,
+            Id = "index.terminal", Room = Index, Position = new Vector3(15.1f, y + 1.1f, 0.14f), Kind = DeviceKind.Terminal,
             Menu = [new TerminalEntry("CAGE CAMERA", TerminalAction.WatchCamera, CageCamera), new TerminalEntry("LOBBY CAMERA", TerminalAction.WatchCamera, "cam.lobby")],
         });
-        Stand(b, Index, y, 12.7f, 0.25f, 13.7f, 0.75f, 0.76f, "wood_dark", 1f);
+        Stand(b, Index, y, 14.6f, 0.25f, 15.6f, 0.75f, 0.76f, "wood_dark", 1f);
         Windows(b, Index, y, 10f);
 
         // The Chief's office: a big desk, her card in its tray, two armchairs, books, a portrait.
@@ -202,7 +202,7 @@ public static partial class Archive
         On(b, Chief, y + 0.78f, 25.3f, 3.3f, 25.5f, 3.5f, 0.42f, "brass", 0.3f);
         Stand(b, Chief, y, 23.6f, 5.6f, 24.3f, 6.3f, 0.5f, "carpet_red", 0.7f);
         Stand(b, Chief, y, 26.2f, 5.6f, 26.9f, 6.3f, 0.5f, "carpet_red", 0.7f);
-        Stand(b, Chief, y, 20.3f, 0.25f, 23.2f, 0.65f, 2.6f, "bookshelf", 1.6f);
+        Stand(b, Chief, y, 20.3f, 0.25f, 21.9f, 0.65f, 2.6f, "bookshelf", 1.6f);
         Stand(b, Chief, y, 20.3f, 8f, 20.8f, 10.6f, 1.2f, "wood_polished", 1.2f);
         Hang(b, Chief, "painting_portrait", new Vector3(26.6f, y + 1.3f, 10.94f), new Vector3(27.8f, y + 2.7f, 10.98f), 1.4f);
         Hang(b, Chief, "rug", new Vector3(22.6f, y + 0.005f, 1.6f), new Vector3(28.4f, y + 0.02f, 7.2f), 5.6f);

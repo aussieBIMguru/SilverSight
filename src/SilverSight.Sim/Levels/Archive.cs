@@ -112,6 +112,7 @@ public static partial class Archive
         BuildShaft(plan);
         Furnish(plan);
         FurnishStacks(plan);
+        Dress(plan);
         BuildPeople(plan);
         BuildMission(plan);
 
@@ -372,7 +373,7 @@ public static partial class Archive
         string street = b.Box(Street, -4f, -7f, 34f, -Wall, 0f, RoofY + 1.2f, Town, Open);
         b.Doorway(street, Counter, new Vector2(5f, -Wall / 2f), 1.6f, 2.5f, Frame, Wooden);
         b.Lamp("street.lamp.door", street, new Vector3(5f, 3f, -0.75f), StreetLamp, 9f);
-        b.Lamp("street.lamp.e", street, new Vector3(24f, 4.2f, -6.4f), StreetLamp, 11f);
+        b.Lamp("street.lamp.e", street, new Vector3(24f, 4.2f, -6.85f), StreetLamp, 11f);
 
         string roof = b.Box(Roof, 0f, 0f, 30f, 18f, RoofY, RoofY + 1.1f, Leads, room => Open(room) with { RailEdges = [North, South, West] });
         plan.OffLimits.Add(roof);

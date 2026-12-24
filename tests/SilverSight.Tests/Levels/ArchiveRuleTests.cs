@@ -267,4 +267,55 @@ public sealed class ArchiveRuleTests(ITestOutputHelper output)
         Run(sim, GameSim.LureSeconds + 1f);
         Assert.Null(sim.LureAt);
     }
+
+    [Fact]
+    public void TheNightStaff_WalkTheirRounds_AndTakeNoNoticeOfSomeoneWorkingLate()
+    {
+        Level level = ArchiveTests.Build();
+
+        // Stood in the hall in front of the night desk, where anyone working late might be.
+        GameSim sim = Live(level, "covert", new Vector3(15f, 0f, 7.5f));
+        Dictionary<string, HashSet<string>> reached = sim.Guards.All.ToDictionary(guard => guard.Id, _ => new HashSet<string>());
+        for (int i = 0; i < 200 * 60; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+            if (i % 15 != 0)
+            {
+                continue;
+            }
+
+            foreach (GuardState guard in sim.Guards.All)
+            {
+                Vector3 at = sim.Figures.States[guard.Figure].Position;
+                foreach (string pad in guard.Def.Route ?? [])
+                {
+                    if (level.FindPad(pad) is PadDef post && Vector3.Distance(post.Position, at) < 0.7f)
+                    {
+                        reached[guard.Id].Add(pad);
+                    }
+                }
+            }
+        }
+
+        foreach (GuardState guard in sim.Guards.All)
+        {
+            int posts = (guard.Def.Route ?? []).Distinct().Count();
+            output.WriteLine($"{guard.Id}: {reached[guard.Id].Count} of {posts} posts in 200 s.");
+            if (guard.Def.Seated)
+            {
+                Assert.True(guard.Seated, $"{guard.Id} got up for no reason.");
+            }
+            else
+            {
+                Assert.True(reached[guard.Id].Count >= Math.Min(posts, 2), $"{guard.Id} reached {reached[guard.Id].Count} of {posts} posts.");
+            }
+        }
+
+        // Nobody looked twice, nobody challenged, and the rule that nobody may is still kept.
+        Assert.True(sim.Guards.Disguised);
+        Assert.All(sim.Guards.All, guard => Assert.False(guard.HasSpotted));
+        Assert.False(sim.Guards.AlarmOn);
+        Assert.Equal(0, sim.TimesCaught);
+        Assert.True(sim.Mission.CanBeCompleted);
+    }
 }
