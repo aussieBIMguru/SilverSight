@@ -146,6 +146,10 @@ public static partial class Vienna
 
         problems = [.. b.Problems, .. trouble, .. yard.Problems];
         LevelDef built = b.Build();
+
+        // Every build finds the same places, so whichever finishes last leaves the same lists.
+        _hides = [.. site.Hides];
+        _ladderFeet = [.. site.LadderFeet];
         return built with
         {
             // The last of the light in the west. What lies under the sky where nothing is drawn is more
@@ -276,6 +280,14 @@ public static partial class Vienna
         public Yard Yard { get; } = yard;
 
         public List<string> Trouble { get; } = trouble;
+
+        // What a build finds out as it goes, kept with the build: two builds at once (two test classes)
+        // wrote the same static lists and read each other's half-made ones. Published once, at the end.
+        public List<(string Id, Vector2 Spot, Vector2 Out)> Hides { get; } = [];
+
+        public List<Vector2> LadderFeet { get; } = [];
+
+        public Vector3 RoofStart { get; set; }
 
         /// <summary>A piece of street to file something under when it has none of its own: the start of the quay.</summary>
         public string Anywhere { get; } = yard.At(3f, 17f);

@@ -129,6 +129,7 @@ public static partial class Vienna
             {
                 b.Lamp($"farbank.lamp.{x:0}", bank, new Vector3(x, 3.9f, z), new Vector3(1.6f, 1.2f, 0.7f), 9f);
                 b.Scenery($"farbank.post.{x:0}", bank, new Vector3(x - 0.05f, 0f, z - 0.05f), new Vector3(x + 0.05f, 3f, z + 0.05f), "hull_rust");
+                b.Scenery($"farbank.neck.{x:0}", s.Anywhere, new Vector3(x - 0.025f, 3f, z - 0.025f), new Vector3(x + 0.025f, 3.95f, z + 0.025f), "gun_black");
             }
         }
     }

@@ -51,6 +51,8 @@ public sealed partial class Mission
     private readonly long[] _guardHitTick;
     private readonly bool[] _counts;
     private readonly bool[] _innocent;
+    private readonly bool[] _excepted;
+    private int _exceptedKills;
     private bool _alarmWasOn;
     // True from the start, so a mission that begins at its own way out (a boat you come back to) says
     // nothing about it until you have been away and come back.
@@ -91,9 +93,15 @@ public sealed partial class Mission
         _guardHitTick = new long[figures];
         _counts = new bool[figures];
         _innocent = new bool[figures];
+        _excepted = new bool[figures];
         for (int i = 0; i < figures; i++)
         {
             FigureDef figure = level.Figures[i].Def;
+            foreach (ObjectiveDef objective in level.Def.Mission?.Objectives ?? [])
+            {
+                _excepted[i] |= objective.Rule == AvoidRule.GuardDeaths && Array.IndexOf(objective.Except, figure.Id) >= 0;
+            }
+
             _health[i] = Figures.FullHealth;
             _guardHitTick[i] = -1;
             _innocent[i] = figure.Role != FigureRole.None;
@@ -206,6 +214,20 @@ public sealed partial class Mission
 
             return left;
         }
+    }
+
+    /// <summary>The words of the first thing still to do before the way out counts, or null if there is none: said at the door when it is the only one.</summary>
+    private string? FirstStillToDo()
+    {
+        for (int i = 0; i < _states.Length; i++)
+        {
+            if (_states[i] == ObjectiveState.Open && !IsKept(_objectives[i].Kind) && _objectives[i].Kind != ObjectiveKind.Escape)
+            {
+                return _objectives[i].Text;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Where an objective stands.</summary>
@@ -364,7 +386,7 @@ public sealed partial class Mission
             // Said only once something has been done: where the way out is also where you came in
             // (BARRACKS' trees), stepping back to it in the first minute is not trying to leave.
             sim.Messages.Add(CanBeCompleted
-                ? $"NOT YET: {RemainingBeforeLeaving} STILL TO DO"
+                ? RemainingBeforeLeaving == 1 && FirstStillToDo() is string what ? "NOT YET: " + what.ToUpperInvariant() : $"NOT YET: {RemainingBeforeLeaving} STILL TO DO"
                 : "THE MISSION HAS FAILED");
         }
 
@@ -440,6 +462,7 @@ public sealed partial class Mission
                 {
                     // Someone knocked out and then killed was counted as knocked out; now he is a kill.
                     Stats.Kills++;
+                    _exceptedKills += _excepted[i] ? 1 : 0;
                     Stats.KnockOuts -= _knockedOut[i] ? 1 : 0;
                     _ruleKill = _ruleTouch = true;
                 }

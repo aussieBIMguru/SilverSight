@@ -102,6 +102,9 @@ public readonly record struct HudState
     /// <summary>True while the player is sat in a seat.</summary>
     public bool Seated { get; init; }
 
+    /// <summary>True while the player is crouched under a cover and nobody has them in sight: hidden, not at fault.</summary>
+    public bool OutOfSight { get; init; }
+
     /// <summary>How near the most doubtful guard in sight is to seeing through the uniform, 0 to 1.</summary>
     public float Doubt { get; init; }
 
@@ -443,7 +446,8 @@ public sealed class HudDirector
             Seated = sim.PlayerSeated,
             CoverLabel = gear.HasUniform ? sim.Level.Def.Mission?.UniformName ?? "IN UNIFORM" : sim.Level.Def.Mission?.CoverName ?? "IN UNIFORM",
             Doubt = sim.Guards.Doubt,
-            Fault = sim.Guards.Fault,
+            Fault = sim.Guards.Fault == SilverSight.Sim.Actors.DisguiseFault.Crouching && !sim.Guards.AnyoneSees ? SilverSight.Sim.Actors.DisguiseFault.None : sim.Guards.Fault,
+            OutOfSight = sim.Guards.Fault == SilverSight.Sim.Actors.DisguiseFault.Crouching && !sim.Guards.AnyoneSees,
             Seconds = (float)sim.Seconds,
             Screen = screen,
             ScreenLines = screen is HudScreen.Terminal or HudScreen.Inventory ? _lines : null,

@@ -88,7 +88,7 @@ public static partial class Vienna
         Police("police.9", ThirdCall, true, 0, -3.2f, 50.2f, (20f, 51f, East), (42f, 52f, East), (50f, 62f, South), (70f, 57f, East), (44f, 70f, West));
 
         // And one sent up onto the roof that looks down on number 14, with the second lot: he comes out of its stair head.
-        b.Guard("police.roof", Roofs[1], _roofStart, 0f, new GuardDef(GuardKind.Soldier, [.. RoofBeat], Wave: SecondCall, Hidden: true), "police");
+        b.Guard("police.roof", Roofs[1], s.RoofStart, 0f, new GuardDef(GuardKind.Soldier, [.. RoofBeat], Wave: SecondCall, Hidden: true), "police");
 
         // Outside number 14, from the start: a man in a long coat under the lamp, who is not waiting for a tram.
         b.Guard("watcher", s.Yard.At(138f, 85.6f), new Vector3(138f, 0f, 85.6f), West,
@@ -138,10 +138,14 @@ public static partial class Vienna
         [
             new ObjectiveDef("meet", ObjectiveKind.Eliminate, "Meet the contact on the quay")
             {
-                Targets = [Contact], Radio = "That was meant to be seen. Walk away. They want whoever is standing over that man.",
+                Targets = [Contact], Radio = "That was meant to be seen. Take what he was carrying, then walk away.",
             },
             new ObjectiveDef("safehouse", ObjectiveKind.Escape, "Reach the safe house: number 14") { Targets = [SafeHouse], After = "meet" },
-            new ObjectiveDef("police", ObjectiveKind.Avoid, "Minimise police casualties: five, three or none by clearance") { Rule = AvoidRule.GuardDeaths, Allowed = [5, 3, 0] },
+            new ObjectiveDef("police", ObjectiveKind.Avoid, "Minimise police casualties: five, three or none by clearance")
+            {
+                // The man outside number 14 is somebody's hired watcher, not a policeman.
+                Rule = AvoidRule.GuardDeaths, Allowed = [5, 3, 0], Except = ["watcher"],
+            },
             new ObjectiveDef("civilians", ObjectiveKind.Avoid, "Harm no civilians") { Rule = AvoidRule.HarmCivilian, From = "secret" },
             new ObjectiveDef("key", ObjectiveKind.Collect, "Recover the contact's key") { Targets = ["vienna.key"], From = "secret" },
             new ObjectiveDef("unfollowed", ObjectiveKind.Avoid, "Arrive with nobody following") { Rule = AvoidRule.Followed, From = "covert" },

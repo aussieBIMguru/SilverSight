@@ -25,13 +25,11 @@ public static partial class Vienna
     /// <summary>Where the foot of each fire ladder is, in the street: filled in as the roofs are built.</summary>
     public static IReadOnlyList<Vector2> LadderFeet => _ladderFeet;
 
-    private static readonly List<Vector2> _ladderFeet = [];
-    private static Vector3 _roofStart;
+    private static Vector2[] _ladderFeet = [];
 
     private static void BuildRoofs(Site s)
     {
         LevelBuilder b = s.Builder;
-        _ladderFeet.Clear();
 
         // (roof, the block it is on, [ladder: along the face, which face (0 north, 1 east, 2 south, 3 west) in the block's own axes]).
         (string Roof, int Block, (float Along, int Face)[] Ladders)[] roofs =
@@ -79,7 +77,7 @@ public static partial class Vienna
                     continue;
                 }
 
-                _ladderFeet.Add(foot);
+                s.LadderFeet.Add(foot);
                 b.Link(ground, roof);
                 b.Ladder($"{roof}.ladder.{i + 1}", ground, a, c, 0f, RoofWalkY, "ladder");
             }
@@ -139,8 +137,8 @@ public static partial class Vienna
         Vector3 On(float x, float z) => new(x2 + x * cos2 + z * sin2, RoofWalkY, z2 - x * sin2 + z * cos2);
         Vector3 head = On(-w2 * 0.2f, -d2 * 0.3f);
         b.Prop("roof.stairhead", Roofs[1], head - new Vector3(1.1f, 0f, 1.1f), head + new Vector3(1.1f, 2.3f, 1.1f), "tenement", 2.3f, yaw2);
-        _roofStart = On(-w2 * 0.2f + 2f, -d2 * 0.3f);
-        b.Pad(RoofBeat[0], Roofs[1], _roofStart, yaw2);
+        s.RoofStart = On(-w2 * 0.2f + 2f, -d2 * 0.3f);
+        b.Pad(RoofBeat[0], Roofs[1], s.RoofStart, yaw2);
         b.Pad(RoofBeat[1], Roofs[1], On(w2 * 0.15f, d2 * 0.32f), yaw2 + 180f);
     }
 }

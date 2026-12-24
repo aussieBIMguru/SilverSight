@@ -60,6 +60,27 @@ public sealed partial class Guards
     /// </summary>
     public bool Unsuspecting { get; set; }
 
+    /// <summary>
+    /// True while any man on his feet has the player in sight. For the HUD: crouching behind something
+    /// with nobody looking is hiding, and the screen should not tell a hidden player to stand up.
+    /// </summary>
+    public bool AnyoneSees
+    {
+        get
+        {
+            for (int i = 0; i < _guards.Length; i++)
+            {
+                GuardState guard = _guards[i];
+                if (guard.SeesPlayer && !_figures.States[guard.Figure].IsDown && !guard.Def.Dummy && guard.Mind is not (GuardMind.Reserve or GuardMind.Down))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
     /// <summary>True while anyone has the player in sight or is out looking for them.</summary>
     public bool Hunting
     {

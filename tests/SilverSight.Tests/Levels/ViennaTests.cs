@@ -381,4 +381,120 @@ public sealed class ViennaTests(ITestOutputHelper output)
 
         Assert.Equal(MissionOutcome.Complete, sim.Mission.Outcome);
     }
+
+    [Fact]
+    public void TheLevelCanBeBuiltManyTimesAtOnce_AndEveryBuildIsTheSame()
+    {
+        // Fails without the fix: a build cleared and refilled static lists of hides and ladder feet, so
+        // two test classes building together read each other's half-made ones (third review: the suite
+        // failed three runs in five).
+        (int Rooms, int Props, int Figures, int Problems, int Hides, int Feet)[] seen = new (int, int, int, int, int, int)[24];
+        Parallel.For(0, seen.Length, i =>
+        {
+            LevelDef def = Vienna.Build(out IReadOnlyList<string> problems);
+            seen[i] = (def.Rooms.Count, def.Props.Count, def.Figures.Count, problems.Count, Vienna.Hides.Count, Vienna.LadderFeet.Count);
+        });
+
+        Assert.All(seen, one => Assert.Equal(seen[0], one));
+        Assert.Equal(0, seen[0].Problems);
+        Assert.Equal(4, seen[0].Feet);
+        Assert.True(seen[0].Hides >= 18);
+    }
+
+    [Fact]
+    public void TheWatcherIsNotPolice_ForTheCasualtyRule_AndAPolicemanIs()
+    {
+        Level level = Build();
+        GameSim sim = Bays.NewSim(level, Vienna.Bay, Difficulty.CovertAgent);
+        sim.Guards.Frozen = true;
+        sim.Guards.CallOut(Vienna.FirstCall);
+        GuardState watcher = sim.Guards.All.First(guard => guard.Id == "watcher");
+        sim.Figures.Hurt(watcher.Figure, 1000f, sim.Seconds, sim.Events);
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.Equal(1, sim.Mission.Stats.Kills);
+        Assert.NotEqual(ObjectiveState.Failed, sim.Mission.StateOf("police"));
+
+        GuardState policeman = sim.Guards.All.First(guard => guard.Id == "police.1");
+        sim.Figures.Hurt(policeman.Figure, 1000f, sim.Seconds, sim.Events);
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("police"));
+    }
+
+    [Fact]
+    public void AtTheDoorWithOneThingLeft_YouAreToldWhatItIs()
+    {
+        Level level = Build();
+        GameSim sim = Bays.NewSimAt(level, Vienna.Bay, Difficulty.SecretAgent, new Vector3(135f, 0f, 86.4f), MathF.PI);
+        int contact = Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == Vienna.Contact);
+        sim.Guards.Frozen = true;
+        sim.Mission.NoteGuardHit(contact, sim.Tick + 1);
+        sim.Figures.Hurt(contact, 1000f, sim.Seconds, sim.Events);
+        sim.Step(PlayerCommand.Idle, Step);
+        SilverSight.Tests.Support.WalkerBot bot = new(sim);
+        bot.WalkTo(135f, 93f, seconds: 12f);
+        Assert.Equal(Vienna.SafeHouse, bot.Room);
+        Assert.Contains("NOT YET: RECOVER THE CONTACT'S KEY", sim.Messages);
+        Assert.DoesNotContain(sim.Messages, message => message.Contains("STILL TO DO", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void CrouchedWhereNobodySeesYou_IsNotAFaultToBeToldAbout_AndInFrontOfAPolicemanItIs()
+    {
+        // Fails without the fix: the cover's line read "STAND UP" in red to a player crouched in a hide.
+        Level level = Build();
+        (string _, Vector2 spot, Vector2 _) = Vienna.Hides.First(hide => hide.Id.StartsWith("hedge.", StringComparison.Ordinal));
+        GameSim sim = Bays.NewSimAt(level, Vienna.Bay, Difficulty.Agent, new Vector3(spot.X, 0f, spot.Y), 0f);
+        int contact = Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == Vienna.Contact);
+        sim.Mission.NoteGuardHit(contact, sim.Tick + 1);
+        sim.Figures.Hurt(contact, 1000f, sim.Seconds, sim.Events);
+        for (int i = 0; i < 90; i++)
+        {
+            sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Crouch }, Step);
+        }
+
+        Assert.True(sim.Guards.Disguised);
+        Assert.Equal(DisguiseFault.Crouching, sim.Guards.Fault);
+        Assert.False(sim.Guards.AnyoneSees);
+
+        // Out in the lit street, crouched three metres in front of a man looking at you: seen, and told so.
+        GameSim open = Bays.NewSimAt(level, Vienna.Bay, Difficulty.Agent, new Vector3(42f, 0f, 30f), 0f);
+        open.Mission.NoteGuardHit(contact, open.Tick + 1);
+        open.Figures.Hurt(contact, 1000f, open.Seconds, open.Events);
+        open.Guards.CallOut(Vienna.FirstCall);
+        GuardState man = open.Guards.All.First(guard => guard.Id == "police.1");
+        for (int i = 0; i < 60; i++)
+        {
+            open.Figures.Place(man.Figure, new Vector3(42f, 0f, 33f), 0f, level.FindRoom(new Vector3(42f, 1f, 33f), -1));
+            open.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Crouch }, Step);
+        }
+
+        Assert.True(open.Guards.AnyoneSees);
+        Assert.Equal(DisguiseFault.Crouching, open.Guards.Fault);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void ABridgesStepsCannotBeJumpedUp_TheRailingsRoundThemStandOverHeadHeight(int bridge)
+    {
+        // Fails without the railings: a jumping player went up the flight to the deck and met a wall nobody could see.
+        Level level = Build();
+        float x = bridge == 0 ? 81f : 118f;
+        Assert.Contains(level.Def.Props, prop => prop.Id == $"bridge.rail.{x:0}.side" && prop.Max.Y >= 4f);
+        Assert.Contains(level.Def.Props, prop => prop.Id == $"bridge.rail.{x:0}.gate" && prop.Max.Y >= 4f);
+        foreach ((float fromX, float fromZ) in new[] { (x + 6f, 15.6f), (x + 4f, 15.6f), (x + 8.4f, 13.4f) })
+        {
+            GameSim sim = Bays.NewSimAt(level, Vienna.Bay, Difficulty.Agent, new Vector3(fromX, 0f, fromZ), 0f);
+            sim.Guards.Frozen = true;
+            SilverSight.Tests.Support.WalkerBot bot = new(sim);
+            float highest = 0f;
+            for (int tries = 0; tries < 6; tries++)
+            {
+                bot.WalkTo(x + 3.5f, 13.4f, hop: true, seconds: 2f);
+                highest = MathF.Max(highest, sim.Player.Position.Y);
+            }
+
+            Assert.True(highest < 0.9f, $"Got up to {highest:0.00} m on the steps from ({fromX}, {fromZ}): at {sim.Player.Position}.");
+        }
+    }
 }

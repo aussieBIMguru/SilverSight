@@ -44,7 +44,7 @@ Mission 3 as a base level: a canal quay and old streets at dusk, a meeting that 
 | **Called out, not alarmed.** Reserves appear and walk their routes, wary, without knowing where you are. Nobody senses the player before the shot. | `Guards.CallOut`, `Guards.Unsuspecting` | waves 3, 4, 5 |
 | **A limit on guards killed by you**, by clearance. Knocking out is not killing. | `AvoidRule.GuardDeaths` | 5, 3, 0 |
 | **Not followed.** While anyone sees you or is looking, or has within the last twelve seconds, standing at the way out does not end the mission. It cannot be failed, only lost or dealt with. | `AvoidRule.Followed`, `Guards.Hunting`, `Mission.Leave`, `Mission.UnfollowedSeconds` | 12 s |
-| **A cover that running breaks, and how hard it is looked at.** | `MissionDef.CoverNoRunning`, `CoverScrutiny`, `DisguiseFault.Running` | scrutiny 2.4: 6 m, 3.3 s |
+| **A cover that running breaks, and how hard it is looked at.** | `MissionDef.CoverNoRunning`, `CoverScrutiny`, `DisguiseFault.Running` | scrutiny 2.4: within 6 m; challenged after 3.6 s on Agent, 2.1 s on Secret, 1.1 s on Covert (measured by the third review) |
 | **Falling hurts.** A drop is free up to a height and costs for each metre beyond it. A level can opt out. | `GameSim.Fall.cs`, `PlayerTuning.SafeDropMetres`, `FallDamagePerMetre`, `LevelDef.NoFallDamage` | 4.5 m free, 14 a metre: an 11.3 m roof costs 95 |
 | **A key in your pocket opens its door** when you try the door, not only its lock. | `Devices.UnlockWithKeyHeld` | |
 | **A walled yard is seen from above.** | `RoomDef.SeenFromAbove`, `PortalView` | |
@@ -102,6 +102,47 @@ On Agent a runner still gets in, seen and shot at. That is the easiest clearance
 | Bare stretches | Middle and east quay, wedge lane, square | Bollards along the rail, a fisherman, a couple, things in the wedge lane and a man; three more lamps and four stalls in the square |
 | Layout | West of x = 100 is still boxes on a grid | **Not changed.** A second house front and a landmark in each dark street tell the streets apart; the blocks stand where they stood |
 
+## Third hostile review (25 Dec 2026)
+
+A third fresh session, with bots that walk and hide from the real start, all police live. Its verdict: sound as a base (nothing sticks, nothing falls through, every clearance completes), with four things to do before handing over. Gavin then asked for essentials only, so those four and two small ones were done and the rest is listed below as known.
+
+| # | Finding | What was done |
+|---|---|---|
+| 1 | The tests failed three runs in five: a build wrote static lists, and two test classes built at once | A build keeps what it finds with itself and publishes once at the end. Test: twenty-four builds at once, all the same |
+| 2 | Number 14's curtains, pictures and rug not drawn | Already put right by SAFEHOUSE's fix (scenery under a roof is drawn with its room), merged after the reviewer's copy was taken. Seen in three stills |
+| 3 | Crouched in a hide, the HUD said STAND UP in red | A crouch nobody sees is not a fault: the line reads OUT OF SIGHT. Seen by someone, it still says STAND UP. Shared with TRAIN, EMBASSY and BARRACKS; their other wording is unchanged |
+| 4 | The bridge steps could be jumped up to an unseen wall | Iron railings 4.4 m high down the open side of each flight and across its foot. Test: a jumping bot from three sides gets no higher than a step |
+| 11 | The watcher counted as police for the casualty rule | `ObjectiveDef.Except`: his death is not counted. Test |
+| 12 | "Walk away" against "recover the key"; `NOT YET: 1 STILL TO DO` named nothing | The radio line is "Take what he was carrying, then walk away". With one thing left, the door says what it is (every level) |
+| 14 | Lanterns floating above their posts | A thin neck joins each, as in BARRACKS, on the street and the far bank |
+
+## Known, not done (for Gavin)
+
+From the third review, with its measurements. These are balance and richness, left for after he has played it.
+
+**Play**
+
+- **Hiding is not yet the play.** Walking straight past a policeman is safe on Agent and Secret even at 1.5 m (his notice peaks at 0.41 and 0.60 against 0.78 to be challenged). Standing still is what gets you caught: at up to 3 m on Agent, 4.5 m on Secret, 5.5 m on Covert as he walks by. Within 6 m of one facing you and standing, you are challenged at 3.6, 2.1 and 1.1 s and shot at 6.2, 3.7 and 1.9 s. So the hides asked for are not needed, and keeping still as he passes is the dangerous thing. Suggested: count closeness only inside his clear cone, in the open, and scaled by how fast the gap is closing.
+- **Being spotted is being shot,** with no challenge, though the briefing says the police are doing their job. Suggested: a shout and a few seconds first when your hands are empty (EMBASSY's trespass warning is the pattern).
+- **Civilians do not help.** There is no crowd term: standing among them is standing alone. Being near the body does not matter either, though the radio says it does.
+- **The door on Covert is a timing lock.** A clear seven seconds to reach it from the east never came in eight minutes; from the west 11% of the time, with waits of up to 104 s; from the fourth ladder's foot 23%. No hide looks at the door. A glance from the watcher gives `YOU WERE FOLLOWED`, and standing in the room ten seconds cures it. Suggested: a hedge against number 14's front at x 128 to 133, and the watcher's west pad moved to (141, 85.6).
+- **The courtyards with the key are the golden path:** unseen on every clearance, 87 to 144 s. No policeman enters them. Suggested: a beat past the lane door at (85, 46).
+- **No hide on the towpath east of x 68 (90 m) or in the wedge lane,** and a beat walks each. Both middle ladders land in the wedge lane. A careful bot on the towpath was cornered; in the wedge lane it backed off 84 times in 18 minutes and never got through.
+- **One hedge is seen down its slot** from the west police post's door (the lane hedge at x 12 to 17): men coming out shot a crouched bot on Secret and Covert. One nook (lane 2, middle) has a beat's turn at its mouth.
+- **The roofs:** no bot crossed the second cleanly (the man up there spotted it at 4.7 to 8.1 m). Half of each roof's edges have no parapet, because a face with a ladder is skipped whole. The first roof is unwatched.
+- **The south-west quarter is on no beat and no route:** nobody came within 19 to 42 m of its streets in eight minutes.
+- **Careful bots, for the record:** lit streets in unseen on Agent (132 s) and Secret (182 s, seen by the watcher on the step), dead on Covert; courtyards unseen on all three; towpath dead on all three; roofs in on Agent only.
+
+**Looks**
+
+- Laundry lines read as beams, courtyard washing as a shelf; the courtyard gate is drawn across two windows; the garage has blast doors; carts have no wheels, the café no chairs, vans read as containers; the nooks are eleven identical pairs of stone fins that no street has; ladders are hard to see; roofs are black with nothing to mark the edge; the watcher's coat reads as military.
+- Bare stretches, with what the reviewer counted: the towpath (3 people, no lamp, 90 m); the south road (one man in 160 m); the west lane (nobody); the wedge lane; the square's east half; the courtyards (three or four things in 15 by 21 m); the far bank (no doors, nobody).
+- All 44 civilians stand still. The canal is brim-full. The church is a flat-roofed box with a tower. No tram runs.
+
+**Text and tests**
+
+- Quill's note says "six paces" where the rule is six metres, "a doorway nook" for a buttress, and calls the roofs quiet though one has a man on it. The casualty objective shows all three limits, not yours.
+- The hide test runs on Agent only and moves its policeman along a straight line; nobody walks the courtyards or the roofs to number 14 in a test; the unfollowed test removes the key and knocks the watcher out by hand.
 ## Not seen, not played, not heard
 
 **Seen as stills (this pass):** listed in the commit's report: every street, both bridges, the three yards, both roofs, the square from its corners, the church, the tram stop, number 14 outside and in, and high views.
@@ -121,7 +162,7 @@ On Agent a runner still gets in, seen and shot at. That is the easiest clearance
 - **Civilians cower; they do not run.** The crowd stands still.
 - **Police are soldiers in a grey tunic and cap.**
 - **No tram runs.** There are rails, a wire and a stop.
-- **The lower steps of each bridge's flight can be walked through:** only the upper part is solid.
+- **The bridges are not ways across.** Each flight of steps is solid and is railed in over head height with a gate across its foot.
 - **The west of the town is still a grid.**
 
 ## Feedback
