@@ -7068,6 +7068,7 @@
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
+        "RestoreSeconds": 0,
         "Needed": false
       },
       {
@@ -7093,6 +7094,7 @@
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
+        "RestoreSeconds": 0,
         "Needed": false
       },
       {
@@ -7118,6 +7120,7 @@
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
+        "RestoreSeconds": 0,
         "Needed": false
       },
       {
@@ -7146,6 +7149,7 @@
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
+        "RestoreSeconds": 0,
         "Needed": false
       },
       {
@@ -7171,6 +7175,7 @@
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
+        "RestoreSeconds": 0,
         "Needed": false
       },
       {
@@ -7196,6 +7201,7 @@
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
+        "RestoreSeconds": 0,
         "Needed": false
       },
       {
@@ -7231,6 +7237,7 @@
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
+        "RestoreSeconds": 0,
         "Needed": true
       },
       {
@@ -7256,6 +7263,7 @@
         "Plant": "Charge",
         "FuseSeconds": 6,
         "Trip": false,
+        "RestoreSeconds": 0,
         "Needed": false
       },
       {
@@ -7324,6 +7332,7 @@
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
+        "RestoreSeconds": 0,
         "Needed": false
       },
       {
@@ -7349,6 +7358,7 @@
         "Plant": "Copier",
         "FuseSeconds": 6,
         "Trip": false,
+        "RestoreSeconds": 0,
         "Needed": false
       },
       {
@@ -7374,6 +7384,7 @@
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
+        "RestoreSeconds": 0,
         "Needed": false
       },
       {
@@ -7399,6 +7410,7 @@
         "Plant": "Tracker",
         "FuseSeconds": 6,
         "Trip": false,
+        "RestoreSeconds": 0,
         "Needed": false
       },
       {
@@ -7428,6 +7440,7 @@
         "Plant": "Bug",
         "FuseSeconds": 6,
         "Trip": false,
+        "RestoreSeconds": 0,
         "Needed": false
       }
     ],
@@ -7760,6 +7773,7 @@
       "Restricted": [],
       "PassengerCover": false,
       "StartHolstered": false,
+      "Escort": null,
       "Ambush": null,
       "CrowdCover": false,
       "FleeTo": [],

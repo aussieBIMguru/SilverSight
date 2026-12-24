@@ -342,7 +342,7 @@ public static partial class Archive
         LevelBuilder b = plan.Builder;
         (float Y, string House, DoorDef? Door)[] floors =
         [
-            (TopTierY, TopEast, Steel), (BelowY, Duty, FromInside), (0f, Post, Steel), (FirstY, HaskRoom, FromInside), (SecondY, Chief, FromInside), (RoofY, Roof, Steel),
+            (TopTierY, TopEast, null), (BelowY, Duty, FromInside), (0f, Post, null), (FirstY, HaskRoom, FromInside), (SecondY, Chief, FromInside), (RoofY, Roof, Steel),
         ];
         const float x0 = 30.3f, x1 = 31.5f, z0 = 1.4f, cell = 1.2f, reach = 1.9f;
         for (int i = 0; i < floors.Length; i++)

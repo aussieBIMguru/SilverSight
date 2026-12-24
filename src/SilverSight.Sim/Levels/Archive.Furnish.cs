@@ -208,11 +208,7 @@ public static partial class Archive
         Hang(b, Chief, "rug", new Vector3(22.6f, y + 0.005f, 1.6f), new Vector3(28.4f, y + 0.02f, 7.2f), 5.6f);
         Windows(b, Chief, y, 20f);
         b.Item("chief.card", Chief, new Vector3(27.35f, y, 3.3f), ItemKind.Card, CardLevel.Red);
-        b.Device(new DeviceDef
-        {
-            Id = "cam.chief", Room = SecondCorridor, Position = new Vector3(29.75f, y + 2.7f, 12.5f), Kind = DeviceKind.Camera,
-            YawDegrees = FaceWest, SweepDegrees = 30f, RangeMetres = 9f, ConeDegrees = 22f, PeriodSeconds = 9f,
-        });
+
     }
 
     private static void FurnishBelow(LevelBuilder b)
@@ -232,7 +228,7 @@ public static partial class Archive
         b.Device(new DeviceDef
         {
             Id = FuseBoard, Room = Boiler, Position = new Vector3(9.67f, y + 1.4f, 7f), Kind = DeviceKind.BreakerBox,
-            Links = [.. Grid, CageCamera, "cam.lobby", "cam.chief"], RestoreSeconds = GridOutSeconds,
+            Links = [.. Grid, CageCamera, "cam.lobby"], RestoreSeconds = GridOutSeconds,
         });
 
         // The dead files: four ranks of them, to the ceiling.
@@ -261,7 +257,7 @@ public static partial class Archive
         b.Device(new DeviceDef
         {
             Id = "duty.terminal", Room = Duty, Position = new Vector3(28.6f, y + 1.1f, 10.86f), Kind = DeviceKind.Terminal,
-            Menu = [new TerminalEntry("CAGE CAMERA", TerminalAction.WatchCamera, CageCamera), new TerminalEntry("CHIEF'S CORRIDOR", TerminalAction.WatchCamera, "cam.chief")],
+            Menu = [new TerminalEntry("CAGE CAMERA", TerminalAction.WatchCamera, CageCamera), new TerminalEntry("LOBBY CAMERA", TerminalAction.WatchCamera, "cam.lobby")],
         });
         Stand(b, Duty, y, 28.1f, 10.2f, 29.1f, 10.7f, 0.76f, "wood_dark", 1f);
 
