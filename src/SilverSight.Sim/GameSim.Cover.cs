@@ -17,7 +17,15 @@ public sealed partial class GameSim
         }
         else if (Weapons.Current?.Definition.Id == Arsenal.Cricket.Id)
         {
-            SetLure();
+            ThrowLure();
+        }
+        else if (Weapons.Current?.Definition.Id == Arsenal.Nightcap.Id)
+        {
+            UseStun();
+        }
+        else if (Weapons.Current?.Definition.Id == Arsenal.Blinker.Id)
+        {
+            UseJammer();
         }
         else
         {

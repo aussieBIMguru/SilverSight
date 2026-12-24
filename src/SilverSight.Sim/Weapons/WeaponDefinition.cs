@@ -48,6 +48,12 @@ public sealed record WeaponDefinition
     /// <summary>For anything thrown: how fast it leaves the hand, in metres a second.</summary>
     public float ThrowSpeed { get; init; }
 
+    /// <summary>
+    /// For a tool that winds itself up again: seconds after a use before it has another. 0 for one that
+    /// does not. Such a tool never runs out and cannot be worked twice running.
+    /// </summary>
+    public float RechargeSeconds { get; init; }
+
     /// <summary>Stable id, also used to find its sound and its model.</summary>
     public required string Id { get; init; }
 
@@ -364,9 +370,9 @@ public static class Arsenal
     };
 
     /// <summary>
-    /// The Clockwork Cricket (ARCHIVE): a wind-up tin thing set down with the trigger. A few seconds
-    /// later it starts to chirp, and whoever is nearest comes to see what it is. One, and it is not
-    /// picked up again. Not one of <see cref="Everything"/>: a mission issues it.
+    /// The Clockwork Cricket (ARCHIVE): a wind-up tin thing thrown with the trigger. Where it lands it
+    /// whistles, then chirps, and whoever is nearest comes to see what it is. One; it can be picked up
+    /// where it lies and thrown again. Not one of <see cref="Everything"/>: a mission issues it.
     /// </summary>
     public static WeaponDefinition Cricket { get; } = new()
     {
@@ -375,6 +381,57 @@ public static class Arsenal
         Kind = WeaponKind.Tool,
         MagazineSize = 1,
         StartingMagazine = 1,
+        ShotsPerSecond = 1f,
+        Damage = 0f,
+        ReloadSeconds = 0f,
+        ReloadClickSeconds = 0f,
+        RaiseSeconds = 0.3f,
+        NoiseMetres = 0f,
+        MaxNoiseMetres = 0f,
+        ThrowSpeed = 9f,
+        KickDegrees = 0f,
+        FlashRadius = 0f,
+    };
+
+    /// <summary>
+    /// The Nightcap (ARCHIVE; Gavin: "a tranq gun or something like that... could be a taser I guess to
+    /// justify it being a recharge time"): a stun device that looks like a pocket telephone. The trigger
+    /// puts whoever is in front of it, within a few metres, to sleep where he stands. It never runs out,
+    /// and takes half a minute to wind itself up again. Not one of <see cref="Everything"/>.
+    /// </summary>
+    public static WeaponDefinition Nightcap { get; } = new()
+    {
+        Id = "nightcap",
+        Name = "NIGHTCAP",
+        Kind = WeaponKind.Tool,
+        MagazineSize = 1,
+        StartingMagazine = 1,
+        RechargeSeconds = 30f,
+        ShotsPerSecond = 1f,
+        Damage = 0f,
+        ReloadSeconds = 0f,
+        ReloadClickSeconds = 0f,
+        RaiseSeconds = 0.3f,
+        NoiseMetres = 2f,
+        MaxNoiseMetres = 2f,
+        KickDegrees = 0f,
+        FlashRadius = 0f,
+    };
+
+    /// <summary>
+    /// The Blinker (ARCHIVE; Gavin: "a temporary jamming device that disables a camera you aim it at for
+    /// like 15 seconds"): looks like a pager. The trigger blinds the camera it is pointed at for a
+    /// quarter of a minute. It never runs out, and takes half a minute to wind itself up again. Not one
+    /// of <see cref="Everything"/>.
+    /// </summary>
+    public static WeaponDefinition Blinker { get; } = new()
+    {
+        Id = "blinker",
+        Name = "BLINKER",
+        Kind = WeaponKind.Tool,
+        MagazineSize = 1,
+        StartingMagazine = 1,
+        RechargeSeconds = 30f,
         ShotsPerSecond = 1f,
         Damage = 0f,
         ReloadSeconds = 0f,
@@ -404,6 +461,6 @@ public static class Arsenal
             }
         }
 
-        return id == Kettle.Id ? Kettle : id == Camera.Id ? Camera : id == Cricket.Id ? Cricket : null;
+        return id == Kettle.Id ? Kettle : id == Camera.Id ? Camera : id == Cricket.Id ? Cricket : id == Nightcap.Id ? Nightcap : id == Blinker.Id ? Blinker : null;
     }
 }

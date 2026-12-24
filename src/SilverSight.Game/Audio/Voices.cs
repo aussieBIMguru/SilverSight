@@ -33,6 +33,12 @@ public static class Voices
     public const string Radio = "radio";
 
     /// <summary>
+    /// The women's voices (Gavin, 24 Dec 2026: "Marsh/the womans lines should actually speak"): one for
+    /// any woman, guard or guest; Marsh's own; and the Chief's. One speaker makes all three, by pace and pitch.
+    /// </summary>
+    public const string Woman = "w", MarshVoice = "m", ChiefVoice = "e";
+
+    /// <summary>
     /// Who speaks for each voice: a speech model, how fast he talks, and how his pitch is moved. Three
     /// speakers make five voices: the fourth guard is the first speaker pitched up, and the radio is the
     /// third pitched down and slowed. Every model here is public domain (THIRD-PARTY-NOTICES.md).
@@ -43,6 +49,9 @@ public static class Voices
         "b" => new VoiceCast("en_US-norman-medium", 1.02f, 1f),
         "c" => new VoiceCast("en_US-bryce-medium", 0.97f, 1f),
         "d" => new VoiceCast("en_US-john-medium", 0.95f, 1.1f),
+        Woman => new VoiceCast("en_US-kristin-medium", 0.98f, 1.04f),
+        MarshVoice => new VoiceCast("en_US-kristin-medium", 1.04f, 1f),
+        ChiefVoice => new VoiceCast("en_US-kristin-medium", 1.12f, 0.93f),
         _ => new VoiceCast("en_US-bryce-medium", 1.08f, 0.93f),
     };
 
@@ -65,6 +74,32 @@ public static class Voices
 
     /// <summary>Which voice a guard has: they take turns through the four, so men talking together are different voices.</summary>
     public static string OfGuard(int guard) => Guards[Math.Abs(guard) % Guards.Count];
+
+    /// <summary>
+    /// Which voice a figure has, by who it is and what it wears: Marsh and the Chief their own, any other
+    /// woman the women's, and a man the turn his number gives him.
+    /// </summary>
+    /// <param name="id">The figure's id.</param>
+    /// <param name="outfit">The name of its outfit.</param>
+    /// <param name="speaker">The number its lines are spoken under: a guard's index, or below zero for anyone else.</param>
+    public static string OfFigure(string id, string outfit, int speaker) =>
+        id == Archive.Marsh ? MarshVoice
+        : id == Archive.TheChief ? ChiefVoice
+        : SilverSight.Sim.Bodies.Outfit.Find(outfit).Build == SilverSight.Sim.Bodies.BodyBuild.Woman ? Woman
+        : OfGuard(speaker);
+
+    /// <summary>Which voice says a spoken line in a level: the speaker's number is a guard's index, or below zero for a civilian (<see cref="People.SpeakerOf"/>).</summary>
+    public static string OfSpeaker(Level level, IReadOnlyList<GuardState> guards, int speaker)
+    {
+        int figure = speaker >= 0 ? (speaker < guards.Count ? guards[speaker].Figure : -1) : -1 - speaker;
+        if (figure < 0 || figure >= level.Figures.Count)
+        {
+            return OfGuard(speaker);
+        }
+
+        FigureDef who = level.Figures[figure].Def;
+        return OfFigure(who.Id, who.Outfit, speaker);
+    }
 
     /// <summary>A line's words as part of a file name: small letters and digits, everything else an underscore.</summary>
     public static string KeyOf(string text)
@@ -126,6 +161,20 @@ public static class Voices
             }
         }
 
+        // The women among the guards say what the men say, in the women's voice.
+        foreach ((string[] group, bool shout) in said)
+        {
+            foreach (string text in group)
+            {
+                lines.Add(new VoiceLine(Woman, text, shout));
+            }
+        }
+
+        foreach (string text in GuardLines.Chats.SelectMany(chat => chat).Distinct())
+        {
+            lines.Add(new VoiceLine(Woman, text, false));
+        }
+
         // Every level's radio lines; the same words said twice are one clip.
         ObjectiveDef[] old = HalcyonRig.Build(out _, RigGuards.All).Mission?.Objectives ?? [], platform = PlatformRig.Build().Mission?.Objectives ?? [];
         ObjectiveDef[] barracks = [.. Barracks.Build().Mission?.Objectives ?? [], .. Train.Build().Mission?.Objectives ?? [], .. Vienna.Build().Mission?.Objectives ?? [], .. Safehouse.Build().Mission?.Objectives ?? []];
@@ -138,33 +187,47 @@ public static class Voices
         }
 
         AddSmallTalk(lines, Embassy.Build());
+        AddSmallTalk(lines, Archive.Build());
         return lines;
     }
 
     /// <summary>
-    /// A level's small talk, each line in the voice of each man who may say it. The voices are all men's,
-    /// so a woman's lines get no clip and are heard as the wordless murmur, with the words on screen.
+    /// A level's small talk, each line in the voice of each person who may say it, and what anyone says
+    /// as they hand something over or speak up for the player.
     /// </summary>
     private static void AddSmallTalk(List<VoiceLine> lines, LevelDef level)
     {
-        foreach (SmallTalkDef talk in level.Mission?.SmallTalk ?? [])
+        void Add(string voice, string text)
         {
-            for (int figure = 0; figure < level.Figures.Count; figure++)
+            if (!lines.Exists(line => line.Voice == voice && KeyOf(line.Text) == KeyOf(text)))
             {
-                FigureDef who = level.Figures[figure];
-                if (Array.IndexOf(talk.Who, who.Id) < 0 || who.Outfit.Contains("dress", StringComparison.Ordinal) || who.Outfit.Contains("woman", StringComparison.Ordinal))
-                {
-                    continue;
-                }
+                lines.Add(new VoiceLine(voice, text, false));
+            }
+        }
 
-                string voice = OfGuard(People.SpeakerOf(figure));
-                foreach (string text in talk.Lines)
+        for (int figure = 0; figure < level.Figures.Count; figure++)
+        {
+            FigureDef who = level.Figures[figure];
+            string voice = OfFigure(who.Id, who.Outfit, People.SpeakerOf(figure));
+            foreach (SmallTalkDef talk in level.Mission?.SmallTalk ?? [])
+            {
+                foreach (string text in Array.IndexOf(talk.Who, who.Id) >= 0 ? talk.Lines : [])
                 {
-                    if (!lines.Exists(line => line.Voice == voice && KeyOf(line.Text) == KeyOf(text)))
-                    {
-                        lines.Add(new VoiceLine(voice, text, false));
-                    }
+                    Add(voice, text);
                 }
+            }
+
+            foreach (HandoverDef handover in level.Mission?.Handovers ?? [])
+            {
+                if (handover.Who == who.Id)
+                {
+                    Add(voice, handover.Line);
+                }
+            }
+
+            if (level.Mission?.Escort is { VouchWords.Length: > 0 } escort && escort.Voucher == who.Id)
+            {
+                Add(voice, escort.VouchWords);
             }
         }
     }

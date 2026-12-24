@@ -53,7 +53,8 @@ internal static class Floating
         for (int i = 0; i < boxes.Count; i++)
         {
             float reach = i < props ? Touch : Bracket;
-            held[i] = (i < props && OnAFloor(level, boxes[i])) || OnAWall(level, boxes[i], reach) || UnderACeiling(level, boxes[i], i < props ? Rest : Bracket);
+            held[i] = (i < props && OnAFloor(level, boxes[i])) || OnAWall(level, boxes[i], reach) || UnderACeiling(level, boxes[i], i < props ? Rest : Bracket)
+                || (i < props && OnTheGroundBeyond(level, boxes[i]));
         }
 
         // Whatever touches something held up is held up: a lantern on its neck on its post, goods on a stall.
@@ -106,6 +107,28 @@ internal static class Floating
         }
 
         return floating;
+    }
+
+    /// <summary>
+    /// Whether a box is a far building standing on the ground the level draws beyond its rooms: no room
+    /// over or under any part of it, and its foot down at that ground (a skyline seen from a roof).
+    /// </summary>
+    private static bool OnTheGroundBeyond(Level level, Box box)
+    {
+        if (box.Min.Y > level.Def.Sky.SeaLevel + 0.5f)
+        {
+            return false;
+        }
+
+        foreach (Room room in level.Rooms)
+        {
+            if (box.Max.X > room.BoundsMin.X && box.Min.X < room.BoundsMax.X && box.Max.Z > room.BoundsMin.Y && box.Min.Z < room.BoundsMax.Y)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Whether a box reaches the floor of a room it stands over.</summary>

@@ -43,6 +43,15 @@ public static partial class Sounds
     /// <summary>The decoder working on a lock: a two-note chirp, over and over.</summary>
     public const string DecoderChirp = "decoder_chirp";
 
+    /// <summary>The cricket landing and starting up: a thin rising whistle, to say it is working.</summary>
+    public const string LureWhistle = "lure_whistle";
+
+    /// <summary>The cricket chirping: two quick dry notes.</summary>
+    public const string LureChirp = "lure_chirp";
+
+    /// <summary>The stun device: a short hard buzz.</summary>
+    public const string StunBuzz = "stun_buzz";
+
     /// <summary>A camera jammed: a warble falling into static.</summary>
     public const string Jammed = "jammed";
 
@@ -185,6 +194,26 @@ public static partial class Sounds
             new SynthVoice { Wave = Waveform.Square, Frequency = 1976f, Duty = 0.4f, Volume = 0.4f, Delay = 0.06f, Attack = 0.002f, Decay = 0.015f, Sustain = 0.6f, Hold = 0.02f, Release = 0.02f, Lowpass = 4400f },
         ])
         { Volume = 0.45f },
+
+        new SfxPreset(LureWhistle,
+        [
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 1500f, Sweep = 0.9f, Volume = 0.5f, Attack = 0.02f, Decay = 0.1f, Sustain = 0.8f, Hold = 0.35f, Release = 0.12f, Lowpass = 5200f, VibratoRate = 9f, VibratoDepth = 0.02f },
+        ])
+        { Volume = 0.55f },
+
+        new SfxPreset(LureChirp,
+        [
+            new SynthVoice { Wave = Waveform.Square, Frequency = 3300f, Duty = 0.25f, Volume = 0.35f, Attack = 0.002f, Decay = 0.02f, Sustain = 0.5f, Hold = 0.03f, Release = 0.02f, Lowpass = 5200f, VibratoRate = 55f, VibratoDepth = 0.08f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 3300f, Duty = 0.25f, Volume = 0.35f, Delay = 0.11f, Attack = 0.002f, Decay = 0.02f, Sustain = 0.5f, Hold = 0.03f, Release = 0.03f, Lowpass = 5200f, VibratoRate = 55f, VibratoDepth = 0.08f },
+        ])
+        { Volume = 0.5f },
+
+        new SfxPreset(StunBuzz,
+        [
+            new SynthVoice { Wave = Waveform.Square, Frequency = 120f, Duty = 0.2f, Volume = 0.5f, Attack = 0.002f, Decay = 0.05f, Sustain = 0.8f, Hold = 0.18f, Release = 0.05f, Lowpass = 3000f, VibratoRate = 60f, VibratoDepth = 0.2f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 5000f, Volume = 0.3f, Attack = 0.002f, Decay = 0.05f, Sustain = 0.6f, Hold = 0.15f, Release = 0.06f, Lowpass = 4200f },
+        ])
+        { Volume = 0.5f },
 
         new SfxPreset(Jammed,
         [

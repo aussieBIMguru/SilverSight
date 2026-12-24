@@ -7,7 +7,7 @@ Every line a guard can say, and every radio line, has a clip in `assets/voices`.
 ## Making them
 
 1. Get Piper's Windows build (`piper_windows_amd64.zip`, https://github.com/rhasspy/piper/releases, version 2023.11.14-2) and unzip it.
-2. Beside the unzipped `piper` folder, make a `voices` folder holding, for each of `john`, `norman` and `bryce`, the files `en_US-<name>-medium.onnx` and `.onnx.json` from https://huggingface.co/rhasspy/piper-voices (under `en/en_US/<name>/medium`).
+2. Beside the unzipped `piper` folder, make a `voices` folder holding, for each of `john`, `norman`, `bryce` and `kristin` (the women's voices, added 24 Dec 2026), the files `en_US-<name>-medium.onnx` and `.onnx.json` from https://huggingface.co/rhasspy/piper-voices (under `en/en_US/<name>/medium`).
 3. Build, then run once:
 
 ```powershell
@@ -19,7 +19,7 @@ That says each line in `Voices.AllLines()`, trims it, rolls off the lows and hig
 
 ## Changing how they sound
 
-- **Who speaks:** `Voices.CastOf`: a model, a pace and a pitch for each of the guards' four voices and the radio. Three speakers make the five voices; another model is another row.
+- **Who speaks:** `Voices.CastOf`: a model, a pace and a pitch for each of the guards' four voices, the radio, and the three women's voices ("w" any woman, "m" Marsh, "e" the Chief). Four speakers make the eight voices; another model is another row. `Voices.OfFigure` says who gets which.
 - **How it is treated and how loud:** `Voices.Treat`, `TalkLevel`, `ShoutLevel`, `RadioLevel`.
 - **A new line:** add it to `GuardLines` and run the command again.
 

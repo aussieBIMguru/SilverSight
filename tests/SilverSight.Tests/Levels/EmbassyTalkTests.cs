@@ -161,7 +161,7 @@ public sealed class EmbassyTalkTests(ITestOutputHelper output)
         string voice = Voices.OfGuard(People.SpeakerOf(attendant));
         Assert.All(mission.SmallTalk.Single(talk => talk.Who.Contains("attendant")).Lines, text => Assert.Contains(clips, clip => clip.Voice == voice && clip.Text == text));
         string[] womens = mission.SmallTalk.Single(talk => talk.Who.Contains("guest.b2")).Lines;
-        Assert.DoesNotContain(clips, clip => womens.Contains(clip.Text));
+        Assert.All(womens, text => Assert.Contains(clips, clip => clip.Voice == Voices.Woman && clip.Text == text));
 
         // Everyone named has lines, is a civilian, and is in the level; no line is so long two share a clip's name.
         Assert.All(mission.SmallTalk.SelectMany(talk => talk.Who), id => Assert.Contains(level.Def.Figures, figure => figure.Id == id && figure.Role == FigureRole.Civilian));

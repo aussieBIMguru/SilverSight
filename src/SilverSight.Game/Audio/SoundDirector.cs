@@ -553,6 +553,18 @@ public sealed partial class SoundDirector : IDisposable
                     Placed(sim, Sounds.DecoderChirp, simEvent.Position, SmallSoundMetres);
                     break;
 
+                case SimEventKind.LureWhistle:
+                    Placed(sim, Sounds.LureWhistle, simEvent.Position, ImpactMetres);
+                    break;
+
+                case SimEventKind.LureChirp:
+                    Placed(sim, Sounds.LureChirp, simEvent.Position, ImpactMetres);
+                    break;
+
+                case SimEventKind.StunBuzz:
+                    Placed(sim, Sounds.StunBuzz, simEvent.Position, SmallSoundMetres);
+                    break;
+
                 case SimEventKind.CameraJammed:
                     Placed(sim, Sounds.Jammed, simEvent.Position, SmallSoundMetres);
                     break;
@@ -591,7 +603,7 @@ public sealed partial class SoundDirector : IDisposable
         foreach (SpokenLine line in sim.Guards.Spoken)
         {
             // The words themselves if there is a clip of them, in his voice; the old murmur if not.
-            string clip = Voices.Name(Voices.OfGuard(line.Guard), line.Text);
+            string clip = Voices.Name(Voices.OfSpeaker(sim.Level, sim.Guards.All, line.Guard), line.Text);
             string voice = SpokenWords && _player.Has(clip) ? clip : line.Shout ? Sounds.VoiceShout : line.Guard % 2 == 0 ? Sounds.VoiceLow : Sounds.VoiceHigh;
 
             // No two men quite alike, even with the same voice: each a shade higher or lower.

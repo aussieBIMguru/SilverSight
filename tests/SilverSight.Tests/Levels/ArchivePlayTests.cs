@@ -135,7 +135,25 @@ public sealed class ArchivePlayTests(ITestOutputHelper output)
         Assert.Equal(Archive.Chief, player.Room);
     }
 
-    /// <summary>The errands, in the order the briefing gives them, by the stairs; then out by the back stair.</summary>
+    /// <summary>Points a carried instrument along the way the player faces and works it once.</summary>
+    private static void Work(GameSim sim, string weapon)
+    {
+        int slot = sim.Weapons.SlotOf(weapon);
+        Assert.True(slot >= 0, $"Not carrying {weapon}.");
+        sim.Step(PlayerCommand.Idle with { SelectWeapon = slot + 1 }, Step);
+        for (int i = 0; i < 90 && !(sim.Weapons.Phase == SilverSight.Sim.Weapons.WeaponPhase.Ready && sim.Weapons.CurrentIndex == slot); i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Fire }, Step);
+        sim.Step(PlayerCommand.Idle, Step);
+    }
+
+    /// <summary>
+    /// The errands, in the order the briefing gives them. The night staff are not there (this says the
+    /// mission can be done, not that it is hard); the cameras, the microphones and the grid are all live.
+    /// </summary>
     private void RunMission(string difficulty)
     {
         Level level = ArchiveTests.Build();
@@ -145,52 +163,114 @@ public sealed class ArchivePlayTests(ITestOutputHelper output)
         Player player = new(sim);
         Assert.Equal(Archive.Street, player.Room);
 
-        // In at the front, through the counter and the hall, and up the main stair to Marsh's room.
-        player.Walk((5f, -1.5f), (5f, 2.4f), (8.6f, 2.4f), (8.6f, 5.5f), (11.5f, 5.5f), (15f, 9.5f), (15f, 12.5f), (1f, 12.5f), (1f, 14.9f), (8.5f, 14.9f), (8.5f, 12.5f), (15f, 12.5f), (15f, 9.5f), (15.05f, 3.5f));
-        Assert.Contains(Archive.ChiefKey, level.Def.Items.Where((_, i) => sim.Devices.ItemTaken[i]).Select(item => item.Id));
-
+        // In at the front, through the counter and into the hall.
+        player.Walk((5f, -1.5f), (5f, 2.4f), (8.6f, 2.4f), (8.6f, 5.5f), (11.5f, 5.5f));
         if (difficulty != "agent")
         {
+            // Above Agent the two instruments are on the roof: through the post room's ventilator, up
+            // three ladders of the book lift, out of the door, to the tin behind the chimney.
+            player.Walk((18.6f, 5.5f), (21.4f, 5.5f), (22.2f, 4.2f), (28.6f, 4.2f));
+            player.Walk(CommandButtons.Crouch, (30.9f, 4.4f));
+            player.Walk((30.9f, 5.6f), (30.9f, 6.8f), (30.9f, 8f));
+            Assert.Equal("lift.5", player.Room);
+            player.Walk((28.6f, 8f), (26f, 8f), (26f, 11f), (12.6f, 11f), (12.6f, 10.6f), (11.3f, 10.5f));
+            Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("drop"));
+
+            // Back to the shaft and down two ladders to Hask's office, whose grille opens from inside.
+            player.Walk((12.6f, 11f), (26f, 11f), (26f, 8f), (28.6f, 8f), (30.9f, 8f), (30.9f, 6.55f));
+            for (int i = 0; i < 8 * 60 && sim.Player.Position.Y > F2 + 0.2f; i++)
+            {
+                sim.Step(PlayerCommand.Idle, Step);
+            }
+
+            player.Walk((30.9f, 5.35f));
+            for (int i = 0; i < 8 * 60 && sim.Player.Position.Y > F1 + 0.2f; i++)
+            {
+                sim.Step(PlayerCommand.Idle, Step);
+            }
+
+            Assert.InRange(sim.Player.Position.Y, F1 - 0.05f, F1 + 0.2f);
+            player.Walk(CommandButtons.Crouch, (28.8f, 5.6f));
+            Assert.Equal(Archive.HaskRoom, player.Room);
+
             // The duty log: the copier goes on the registry terminal now, and is collected on the way out.
-            player.Walk((17.6f, 8.1f));
+            player.Walk((27.4f, 8.4f), (25f, 9.8f), (25f, 12.5f), (15f, 12.5f), (15f, 9.5f), (17.6f, 8.1f));
             int spot = DeviceIndex(level, Archive.DutyLogSpot);
             player.UseAt(18.66f, 8.1f, 4f, () => sim.Devices.Status[spot].Planted);
+            player.Walk((15f, 9.5f), (15f, 12.5f), (8.5f, 12.5f));
+        }
+        else
+        {
+            // On Agent they are in the pocket: straight up the main stair to the first floor.
+            player.Walk((15f, 9.5f), (15f, 12.5f), (1f, 12.5f), (1f, 14.9f), (8.5f, 14.9f), (8.5f, 12.5f));
         }
 
-        // Up to the second floor: the shelf mark from the card index, then the Chief's card.
-        player.Walk((15f, 9.5f), (15f, 12.5f), (8.5f, 12.5f), (8.5f, 17.1f), (1f, 17.1f), (1f, 12.5f), (15f, 12.5f), (15f, 9.6f), (16.85f, 9.6f), (16.85f, 2f));
-        player.Walk((16.85f, 9.6f), (15f, 9.6f), (15f, 12.5f), (24.2f, 12.5f));
-        int chiefLock = DeviceIndex(level, "chief.lock");
-        player.UseAt(25.9f, 11.3f, 4f, () => sim.Devices.Status[chiefLock].Opened);
-        player.Walk((25f, 12.5f), (25f, 9.6f), (27.6f, 5f), (27.35f, 3.5f));
+        Assert.Equal(["blinker", "cricket", "nightcap"], sim.Weapons.Slots.Select(slot => slot.Definition.Id).Order());
+
+        // Up to the second floor: the shelf mark from the card index, then in to the Chief, who gives her card.
+        player.Walk((8.5f, 17.1f), (1f, 17.1f), (1f, 12.5f), (15f, 12.5f), (15f, 9.6f), (16.85f, 9.6f), (16.85f, 2f));
+        player.Walk((16.85f, 9.6f), (15f, 9.6f), (15f, 12.5f), (25f, 12.5f), (25f, 9.6f), (25.5f, 4.6f));
+        player.Wait(0.5f);
         Assert.Equal(CardLevel.Red, sim.Devices.Card);
 
-        // Down: the main stair, the cellar door, the dead files' corridor, the lobby, the stair to the stacks.
+        // Down: the main stair, the cellar door, and the corridor below stairs.
         player.Walk((25f, 9.6f), (25f, 12.5f), (1f, 12.5f), (1f, 17.1f), (8.5f, 17.1f), (8.5f, 14.9f), (1f, 14.9f), (1f, 12.5f), (11.6f, 12.5f), (11.6f, 17.1f), (19f, 17.1f), (19.05f, 12.5f));
         Assert.Equal(Archive.BelowCorridor, player.Room);
 
-        // The fuse board in the boiler room: the grid and both cameras are out for a minute. Then the
-        // lobby and down, without stopping.
+        // The corridor's camera looks along it from the west end: the Blinker, pointed at it from out
+        // of its range, buys a quarter of a minute. Then the fuse board in the boiler room puts all
+        // three cameras and the grid out for a minute.
+        player.Walk((12.4f, 12.5f), (11.9f, 12.5f));
+        Work(sim, "blinker");
+        int corridorCamera = DeviceIndex(level, Archive.BelowCamera);
+        Assert.Equal(SilverSight.Sim.Gear.DeviceState.Jammed, sim.Devices.Status[corridorCamera].State);
         player.Walk((5f, 12.5f), (5f, 9.6f), (8.9f, 7f));
         int firstBeam = Enumerable.Range(0, level.Def.Lasers.Count).First(i => level.Def.Lasers[i].Id == Archive.Grid[0]);
         player.UseAt(9.67f, 7f, 4f, () => sim.Devices.LaserIsOff(firstBeam));
-        player.Walk((5f, 9.6f), (5f, 12.5f), (11.5f, 12.5f), (11.5f, 19.3f), (26.8f, 19.3f), (26.8f, 16.5f));
-        Assert.Equal(Archive.TopEast, player.Room);
+        player.Walk((5f, 9.6f), (5f, 12.5f));
+        if (difficulty == "covert")
+        {
+            // Nothing of tonight may remain: the tapes, in the surveillance room across the corridor.
+            int recorder = DeviceIndex(level, Archive.Recorder);
+            player.Walk((7.6f, 12.5f), (7.6f, 16.5f));
+            player.UseAt(7.6f, 17.28f, Archive.WipeSeconds + 3f, () => sim.Devices.Status[recorder].Opened);
+            Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("tapes"));
+            player.Walk((7.6f, 12.5f));
+        }
 
-        // Round the top tier to the iron stair, down it to the floor, and in at the cage.
-        player.Walk((26.3f, 1.2f), (26.3f, -0.7f), (3.7f, -0.7f), (3.7f, 16.8f), (1.5f, 16.8f), (1.5f, 19.2f), (14.5f, 19.2f), (14.5f, 16.5f), (10.4f, 14f), (10.4f, 5f), (15f, 5f));
+        // The lobby and the stair down, while its camera is still dark.
+        player.Walk((11.5f, 12.5f), (11.5f, 19.3f), (26.8f, 19.3f), (26.8f, 16.5f));
+        Assert.Equal(Archive.TopEast, player.Room);
+        Assert.False(sim.Guards.AlarmOn, "A camera saw the way down.");
+
+        // Round the top tier to the iron stair, down it to the floor, and up the east side of the
+        // floor (the camera looks down the west) to the cage's door.
+        player.Walk((26.3f, 1.2f), (26.3f, -0.7f), (3.7f, -0.7f), (3.7f, 16.8f), (1.5f, 16.8f), (1.5f, 19.2f), (14.5f, 19.2f), (14.5f, 16.5f), (18.6f, 14f), (18.6f, 5f), (16f, 5.5f));
         Assert.Equal(Archive.FloorNorth, player.Room);
-        Assert.True(sim.Devices.LaserIsOff(firstBeam), $"The grid came back on after {sim.Mission.Stats.Seconds:0} s, before the cage was reached.");
+
+        // Wait for the minute to run out, so the grid is live when it is crossed: by timing, in and out.
+        for (int i = 0; i < 70 * 60 && sim.Devices.LaserIsOff(firstBeam); i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.False(sim.Devices.LaserIsOff(firstBeam));
         int reader = DeviceIndex(level, Archive.CageReader);
         player.UseAt(16f, 6.2f, 4f, () => sim.Devices.Status[reader].Opened);
-        player.Walk((15f, 7f), (15f, 9.9f));
+        ArchiveTests.CrossGrid(sim, inward: true);
         Assert.Equal(Archive.Cage, player.Room);
+        player.Walk((15f, 10.1f));
         player.UseAt(15f, 10.72f, 6f, () => sim.Devices.Quest.Contains(Archive.WardenFile));
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("file"));
+        ArchiveTests.CrossGrid(sim, inward: false);
         Assert.Equal(0, sim.Devices.LaserTrips);
 
-        // Out: back up the iron stair and the stair to the lobby, and up the back stair to the first floor.
-        player.Walk((15f, 5f), (10.4f, 5f), (10.4f, 14f), (14.5f, 16.5f), (14.5f, 19.2f), (1.5f, 19.2f), (1.5f, 16.8f), (3.7f, 16.8f), (3.7f, -0.7f), (26.3f, -0.7f), (26.8f, 16.5f), (26.8f, 19.3f), (11.5f, 19.3f), (11.5f, 12.5f), (21f, 12.5f), (21f, 14.9f), (28.5f, 14.9f));
+        // Out: the east side again, the iron stair, the stair to the lobby (its camera wants the Blinker
+        // now), and up the back stair.
+        player.Walk((15f, 5f), (18.6f, 5f), (18.6f, 14f), (14.5f, 16.5f), (14.5f, 19.2f), (1.5f, 19.2f), (1.5f, 16.8f), (3.7f, 16.8f), (3.7f, -0.7f), (26.3f, -0.7f), (26.8f, 16.5f), (26.8f, 19.3f), (22f, 19.3f));
+        Work(sim, "blinker");
+        Assert.Equal(SilverSight.Sim.Gear.DeviceState.Jammed, sim.Devices.Status[DeviceIndex(level, Archive.LobbyCamera)].State);
+        player.Walk((11.5f, 19.3f), (11.5f, 12.5f), (21f, 12.5f), (21f, 14.9f), (28.5f, 14.9f));
         Assert.Equal("bs.g", player.Room);
         if (difficulty != "agent")
         {
@@ -211,8 +291,8 @@ public sealed class ArchivePlayTests(ITestOutputHelper output)
         Assert.Equal(MissionOutcome.Complete, sim.Mission.Outcome);
         Assert.Equal(0, sim.TimesCaught);
         Assert.Equal(0, sim.Mission.Stats.Kills);
+        Assert.False(sim.Guards.AlarmOn);
     }
-
     [Theory]
     [InlineData("agent")]
     [InlineData("secret")]

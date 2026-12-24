@@ -27,7 +27,7 @@ public static partial class Archive
     private static void BuildStacks(Plan plan)
     {
         LevelBuilder b = plan.Builder;
-        RoomDef Hall(RoomDef room) => room with { Ambient = new Vector3(0.11f, 0.115f, 0.135f), Fog = new FogDef(new Vector3(0.03f, 0.033f, 0.045f), 22f, 80f), TextureMetres = 2.9f, Echo = 0.7f };
+        RoomDef Hall(RoomDef room) => room with { Ambient = new Vector3(0.07f, 0.075f, 0.095f), Fog = new FogDef(new Vector3(0.03f, 0.033f, 0.045f), 22f, 80f), TextureMetres = 2.9f, Echo = 0.7f };
         RoomDef Meshed(RoomDef room) => Hall(room) with { RailTexture = "fence_wire", RailHeight = MeshHeight };
         RoomLook stone = Cellar with { Ceiling = "metal_panel" };
         string Part(string id, float x0, float z0, float x1, float z1, float y, RoomLook look, Func<RoomDef, RoomDef> light)
@@ -40,9 +40,12 @@ public static partial class Archive
         // The floor, in four pieces round the cage, and the cage: mesh to west and east, a pier with
         // the door in it on the north, and a wall behind the cabinets on the south.
         string floorNorth = Part(FloorNorth, 8f, 3.5f, 22f, CageZ0 - Wall, StacksY, stone, Meshed);
-        string floorWest = Part(FloorWest, 8f, CageZ0 - Wall, CageX0, CageZ1, StacksY, stone, Meshed);
-        string floorEast = Part(FloorEast, CageX1, CageZ0 - Wall, 22f, CageZ1, StacksY, stone, Meshed);
-        string floorSouth = Part(FloorSouth, 8f, CageZ1, 22f, 18f, StacksY, stone, Meshed);
+        // The wall behind the cabinets is as thick as the pier in front: the floor's south piece
+        // starts that far back, and the side pieces run on past the cage's corner to meet it, so the
+        // wall has an end you can see (Gavin: "some thickness like a wall, not a 2d plane").
+        string floorWest = Part(FloorWest, 8f, CageZ0 - Wall, CageX0, CageZ1 + Wall, StacksY, stone, Meshed);
+        string floorEast = Part(FloorEast, CageX1, CageZ0 - Wall, 22f, CageZ1 + Wall, StacksY, stone, Meshed);
+        string floorSouth = Part(FloorSouth, 8f, CageZ1 + Wall, 22f, 18f, StacksY, stone, Meshed);
         string cage = Part(Cage, CageX0, CageZ0, CageX1, CageZ1, StacksY, stone, Meshed);
         b.Link(floorNorth, floorWest);
         b.Link(floorNorth, floorEast);
@@ -107,18 +110,24 @@ public static partial class Archive
         // In from the stair below the lobby, at the top tier's south-east corner.
         plan.OffLimits.AddRange(b.Doorway("s.foot", topEast, new Vector2(26.8f, 18.15f), 1.2f, 2.2f, Frame, Steel));
 
-        // Light: very little. One over each part of the top tier, one at each landing of the stair,
-        // and the cage lit from inside so it is seen from everywhere.
-        b.Lamp("stacks.lamp.n", topNorth, new Vector3(15f, StacksCeiling - 0.15f, -1.75f), NightLamp, 11f);
-        b.Lamp("stacks.lamp.w", topWest, new Vector3(2.2f, StacksCeiling - 0.15f, 9f), NightLamp, 9f);
-        b.Lamp("stacks.lamp.e", topEast, new Vector3(27.8f, StacksCeiling - 0.15f, 9f), NightLamp, 9f);
+        // Light, after Gavin played it ("some better/more dynamic lighting in the stacks room"): the
+        // hall is darker than it was and the light in it is in pools. A hard white work light over the
+        // cage, amber bulkheads low on the upper tiers' walls, green desk lamps, and the three guards'
+        // torches moving through it. Between the pools it is dark enough to stand in.
+        Vector3 amber = new(1f, 0.62f, 0.25f);
+        b.Lamp("stacks.lamp.n", topNorth, new Vector3(15f, StacksCeiling - 0.15f, -1.75f), NightLamp * 0.7f, 9f);
+        b.BareLamp("stacks.bulkhead.nw", topNorth, new Vector3(4.5f, TopTierY + 2.2f, -3.4f), amber, 6f);
+        b.BareLamp("stacks.bulkhead.ne", topNorth, new Vector3(25.5f, TopTierY + 2.2f, -3.4f), amber, 6f);
+        b.BareLamp("stacks.bulkhead.w", topWest, new Vector3(0.12f, TopTierY + 2.2f, 8.3f), amber, 6f);
+        b.BareLamp("stacks.bulkhead.e", topEast, new Vector3(29.88f, TopTierY + 2.2f, 10.8f), amber, 6f);
+        b.BareLamp("stacks.bulkhead.mw", middleWest, new Vector3(4.62f, MiddleTierY + 2.2f, 11.8f), amber * 0.8f, 5f);
+        b.BareLamp("stacks.bulkhead.me", middleEast, new Vector3(25.38f, MiddleTierY + 2.2f, 6.8f), amber * 0.8f, 5f);
+        b.BareLamp("stacks.bulkhead.mn", middleNorth, new Vector3(15f, MiddleTierY + 2.2f, 0.12f), amber * 0.8f, 6f);
         b.Lamp("well.lamp.2", landingTop, new Vector3(1.5f, StacksCeiling - 0.15f, 19.2f), CoolLamp, 6f);
         b.Lamp("well.lamp.1", landingMiddle, new Vector3(8f, MiddleTierY + 2.3f, 19.95f), CoolLamp, 5f);
         b.Lamp("well.lamp.0", landingFloor, new Vector3(14.5f, StacksY + 2.3f, 19.95f), CoolLamp, 5f);
-        b.Lamp("stacks.lamp.floor.w", floorWest, new Vector3(10.2f, StacksCeiling - 0.15f, 8.8f), NightLamp * 1.6f, 15f);
-        b.Lamp("stacks.lamp.floor.e", floorEast, new Vector3(19.8f, StacksCeiling - 0.15f, 8.8f), NightLamp * 1.6f, 15f);
-        b.Lamp("stacks.lamp.floor.s", floorSouth, new Vector3(15f, StacksCeiling - 0.15f, 15f), NightLamp * 1.6f, 15f);
+        b.Lamp("stacks.lamp.floor.s", floorSouth, new Vector3(15f, StacksCeiling - 0.15f, 15f), NightLamp * 1.2f, 12f);
         b.BareLamp("cage.door.lamp", floorNorth, new Vector3(15f, StacksY + 2.5f, 6f), new Vector3(0.9f, 0.85f, 0.7f), 5f);
-        b.BareLamp("cage.lamp", cage, new Vector3(15f, StacksY + 2.9f, 9f), new Vector3(0.9f, 0.85f, 0.7f), 9f);
+        b.BareLamp("cage.lamp", cage, new Vector3(15f, StacksY + 3.2f, 9f), new Vector3(1.25f, 1.25f, 1.3f), 11f);
     }
 }

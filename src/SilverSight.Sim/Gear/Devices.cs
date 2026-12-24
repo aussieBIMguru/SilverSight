@@ -501,6 +501,9 @@ public sealed partial class Devices
             case DeviceKind.Stove:
                 return status.Opened ? (string.Empty, 0f, UseAnswer.Nothing) : ("BURN THE PAPERS", def.UseSeconds > 0f ? def.UseSeconds : BurnSeconds, UseAnswer.Possible);
 
+            case DeviceKind.Recorder:
+                return status.Opened ? ("TAPES WIPED", 0f, UseAnswer.Nothing) : ("WIPE THE TAPES", def.UseSeconds > 0f ? def.UseSeconds : WipeSeconds, UseAnswer.Possible);
+
             case DeviceKind.Tap:
                 return !HasKettle ? (string.Empty, 0f, UseAnswer.Nothing)
                     : KettleFull ? ("KETTLE IS FULL", 0f, UseAnswer.Nothing)
@@ -614,6 +617,11 @@ public sealed partial class Devices
                 messages.Add("THE PAPERS ARE BURNT");
                 break;
 
+            case DeviceKind.Recorder:
+                status.Opened = true;
+                messages.Add("THE TAPES ARE WIPED: TONIGHT WAS NEVER RECORDED");
+                break;
+
             case DeviceKind.Brake:
                 // The door it names is not unlocked here: the sim opens it once there is nothing left
                 // to do aboard, so nobody steps off into the snow with the job half done and no way back.
@@ -623,6 +631,61 @@ public sealed partial class Devices
                 messages.Add("BRAKE ON");
                 break;
         }
+    }
+
+    /// <summary>Seconds of holding Use to wipe a recorder's tapes, where the device does not say. A first guess.</summary>
+    public const float WipeSeconds = 6f;
+
+    /// <summary>
+    /// The hand-held jammer is pointed and worked: the working camera nearest the line of aim, within a
+    /// cone and a range and in plain sight, is blinded for a while. Returns false if there was none.
+    /// </summary>
+    /// <param name="eye">Where it is pointed from.</param>
+    /// <param name="aim">Which way, as a unit vector.</param>
+    /// <param name="room">The room that is in.</param>
+    /// <param name="metres">How far it reaches.</param>
+    /// <param name="coneCosine">How far off the line a camera may be, as a cosine.</param>
+    /// <param name="seconds">How long the camera stays blind.</param>
+    /// <param name="events">Where to report it.</param>
+    /// <param name="messages">Where to say so.</param>
+    public bool JamCameraAhead(Vector3 eye, Vector3 aim, int room, float metres, float coneCosine, float seconds, List<SimEvent> events, List<string> messages)
+    {
+        int best = -1;
+        float bestCosine = coneCosine;
+        for (int i = 0; i < _status.Length; i++)
+        {
+            DeviceDef def = _level.Def.Devices[i];
+            if (def.Kind != DeviceKind.Camera || _status[i].State != DeviceState.Working)
+            {
+                continue;
+            }
+
+            Vector3 to = def.Position - eye;
+            float distance = to.Length();
+            if (distance > metres || distance < 0.05f)
+            {
+                continue;
+            }
+
+            float cosine = Vector3.Dot(to / distance, aim);
+            if (cosine > bestCosine && _level.HasLineOfSight(_state, eye, def.Position - to / distance * SightStopsShort, room))
+            {
+                bestCosine = cosine;
+                best = i;
+            }
+        }
+
+        if (best < 0)
+        {
+            return false;
+        }
+
+        _status[best].State = DeviceState.Jammed;
+        _status[best].JamLeft = seconds;
+        _status[best].Seen = 0f;
+        events.Add(new SimEvent(SimEventKind.CameraJammed, best, _level.Def.Devices[best].Position));
+        messages.Add($"CAMERA BLIND FOR {seconds:0} SECONDS");
+        return true;
     }
 
     /// <summary>Seconds of holding Use to pull an emergency brake.</summary>

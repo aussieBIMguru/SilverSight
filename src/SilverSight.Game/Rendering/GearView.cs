@@ -498,6 +498,17 @@ public sealed class GearView : IDisposable
                 continue;
             }
 
+            if (thing.Kind == SilverSight.Sim.Weapons.WeaponKind.Tool)
+            {
+                // The cricket: a tin body the size of a matchbox, drawn over life size so it can be found
+                // again, with a key in its back that glints while it is still going.
+                Matrix tin = Matrix.CreateScale(0.12f, 0.07f, 0.18f) * Matrix.CreateRotationX(tumble) * Matrix.CreateRotationY(thing.Resting ? thing.Position.X * 3f : heading)
+                    * Matrix.CreateTranslation(thing.Position.ToXna() + Vector3.Up * 0.035f);
+                triangles += Draw(device, world, _plain, tin, light * new Vector3(0.5f, 0.85f, 0.45f) * 1.3f);
+                triangles += Box(device, world, _plain, thing.Position + N.Vector3.UnitY * 0.1f, new Vector3(0.05f, 0.05f, 0.02f), (float)simSeconds * 6f, new Vector3(1.8f, 1.5f, 0.5f));
+                continue;
+            }
+
             Matrix body = Matrix.CreateScale(0.1f, 0.12f, 0.1f) * Matrix.CreateRotationX(tumble) * Matrix.CreateRotationY(heading)
                 * Matrix.CreateTranslation(thing.Position.ToXna() + Vector3.Up * 0.04f);
             triangles += Draw(device, world, _plain, body, light * 0.45f);

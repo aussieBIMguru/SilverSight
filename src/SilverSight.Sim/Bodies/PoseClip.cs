@@ -414,11 +414,14 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         Build = BodyBuild.Woman, Skirt = SkirtLength.Knee, Legs = "skin", Hair = "hair_all_red",
     };
 
+    /// <summary>Section Chief Maud Ellery, working late: a dark green dress, brown hair up, and an exact look (STORY: "calm, kind, exact").</summary>
+    public static Outfit ChiefLook { get; } = TravellerWoman with { Name = "chief", Face = "face_woman_b", Head = "hair_brown", Hair = "hair_all_brown" };
+
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
     [
         Guard, Officer, BareHeaded, Crew, CrewWoman, CoatWoman, CoatMan, EveningDress, Sentry, OfficerCoat, Soldier, Commandant, Clerk, Traveller, TravellerWoman,
-        Police, Plainclothes, Hired, HiredHat, Guest, GuestDark, EveningDressRed, Waiter, Security, Registry, RegistryWoman, MarshLook,
+        Police, Plainclothes, Hired, HiredHat, Guest, GuestDark, EveningDressRed, Waiter, Security, Registry, RegistryWoman, MarshLook, ChiefLook,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

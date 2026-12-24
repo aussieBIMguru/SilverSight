@@ -13,8 +13,14 @@ public static partial class Archive
     /// <summary>Seconds the file takes to find and read with the shelf mark in hand. A first guess.</summary>
     public const float ReadSeconds = 2.5f;
 
-    /// <summary>Seconds the two sweeping beams take to close and open again. A first guess.</summary>
-    public const float JawSeconds = 7f;
+    /// <summary>Seconds a curtain of the grid takes to cross the cage and come back. A first guess.</summary>
+    public const float CurtainSeconds = 6f;
+
+    /// <summary>Where the two curtains stand, as distances south of the cage's north wall, and how far each slides, in metres.</summary>
+    public const float CurtainAZ = CageZ0 + 1.2f, CurtainBZ = CageZ0 + 2.5f, CurtainTravel = 2.6f;
+
+    /// <summary>South of this line inside the cage no beam ever comes: where the cabinet is opened and the file read.</summary>
+    public const float GridClearZ = CurtainBZ + 0.45f;
 
     private static void FurnishStacks(Plan plan)
     {
@@ -82,24 +88,31 @@ public static partial class Archive
             Holds = WardenFile, UseSeconds = ReadSeconds, Needed = true,
         });
 
-        // The grid, from the door inwards: a beam that switches, one to duck, one to step over, and two
-        // that sweep together across the cabinet's front and apart again.
-        LaserDef Beam(string id, float x0, float z0, float x1, float z1, float height) => new()
+        // The grid: two curtains of upright beams across the way in. Each is five beams half a metre
+        // apart, floor to head height, and slides from one side of the cage to the other and back; the
+        // second is half a turn behind the first, so when one stands west the other stands east. Past
+        // the first there is a clear strip to wait in; past the second there is nothing: the cabinet
+        // and the reading stand are in the clear. Nothing lies along the floor.
+        for (int i = 0; i < 2 * CurtainBeams; i++)
         {
-            Id = id, Room = Cage, From = new Vector3(x0, f + height, z0), To = new Vector3(x1, f + height, z1),
-        };
-        b.Laser(Beam(Grid[0], CageX0 + 0.05f, 7f, CageX1 - 0.05f, 7f, 0.9f) with { Pattern = LaserPattern.Switch, PeriodSeconds = 5f, OnShare = 0.55f });
-        b.Laser(Beam(Grid[1], CageX0 + 0.05f, 7.8f, CageX1 - 0.05f, 7.8f, 1.4f));
-        b.Laser(Beam(Grid[2], CageX0 + 0.05f, 8.6f, CageX1 - 0.05f, 8.6f, 0.3f));
-        b.Laser(Beam(Grid[3], CageX0 + 0.2f, 9.3f, CageX0 + 0.2f, 11.45f, 0.9f) with { Pattern = LaserPattern.Sweep, Travel = new Vector3(2.25f, 0f, 0f), PeriodSeconds = JawSeconds });
-        b.Laser(Beam(Grid[4], CageX1 - 0.2f, 9.3f, CageX1 - 0.2f, 11.45f, 0.9f) with { Pattern = LaserPattern.Sweep, Travel = new Vector3(-2.25f, 0f, 0f), PeriodSeconds = JawSeconds });
+            bool second = i >= CurtainBeams;
+            float x = CageX0 + 0.2f + (i % CurtainBeams) * CurtainSpacing, z = second ? CurtainBZ : CurtainAZ;
+            b.Laser(new LaserDef
+            {
+                Id = Grid[i], Room = Cage, From = new Vector3(x, f + 0.05f, z), To = new Vector3(x, f + 2.6f, z),
+                Pattern = LaserPattern.Sweep, Travel = new Vector3(CurtainTravel, 0f, 0f), PeriodSeconds = CurtainSeconds, Phase = second ? 0.5f : 0f,
+            });
+        }
 
-        // The camera on the cage's door, on a post in the nave's north-east corner.
-        Stand(b, FloorNorth, f, 21.5f, 3.65f, 21.8f, 3.95f, 2.95f, "metal_panel", 1f);
+        // The camera in the stacks, on a post in the nave's north-west corner: it looks south down the
+        // west side of the floor, not at the cage's door. (It used to watch the door, and rang the alarm
+        // on anyone stood at the reader with the right card in his hand. Gavin: "the alarm to the cage
+        // tripped when I used the card, that's quite confusing".) The east side of the floor is its blind side.
+        Stand(b, FloorNorth, f, 8.15f, 3.65f, 8.45f, 3.95f, 2.95f, "metal_panel", 1f);
         b.Device(new DeviceDef
         {
-            Id = CageCamera, Room = FloorNorth, Position = new Vector3(21.65f, f + 3f, 3.8f), Kind = DeviceKind.Camera,
-            YawDegrees = 112f, SweepDegrees = 44f, RangeMetres = 9f, ConeDegrees = 26f, PeriodSeconds = 9f,
+            Id = CageCamera, Room = FloorNorth, Position = new Vector3(8.6f, f + 3f, 4.1f), Kind = DeviceKind.Camera,
+            YawDegrees = 176f, SweepDegrees = 26f, RangeMetres = 10f, ConeDegrees = 24f, PeriodSeconds = 9f,
         });
     }
 }

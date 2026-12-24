@@ -61,7 +61,7 @@ Roles: **G** guard, **O** officer, **C** civilian, **H** hostage, **N** named. O
 | | | The Meridian man N | man | `dinner_black`, grey hair, **cufflinks with the symbol** |
 | 6 | **The Archive** | Registry night guards G (**your own side: nobody may be killed**) | man, woman | `registry_blue`, cap |
 | | | Night clerks, cleaners C | man, woman | `shirt_braces`; `blouse_skirt`; `overalls_grey` |
-| | | Odette Marsh N (if she is seen; the story has her only in notes) | woman | `blouse_skirt` in her own colour, red hair |
+| | | Odette Marsh N (seen at her desk and heard, on Gavin's word of 24 Dec 2026) | woman | `blouse_skirt` in her own colour, red hair |
 | 7 | **Shipyard** | Yard guards G | man | `rain_cape`, sou'wester |
 | | | Spotters on the cranes G | man | `rain_cape`, hood up, a long rifle |
 | | | Dockers C | man | `overalls_grey`, flat cap or hard hat |
@@ -154,5 +154,5 @@ Everything else waits for the mission that needs it and is drawn from this table
 
 1. **Women among enemy guards** are planned in three missions (6, 9, 11), not in the armies of 1, 2, 7, 8 and 10. Say if you want them everywhere, or nowhere.
 2. **The caretaker** (Mission 4) and **the rig's doctor** have no description in the story; they are guesses.
-3. **Marsh** is written only in notes. If she should be seen (the Archive is her building), she needs a look.
+3. **Marsh** was written only in notes. **Answered 24 Dec 2026:** she is seen at her desk in the Archive, in teal with red hair, and she speaks (her own voice; `Voices.MarshVoice`).
 4. Thirty-five outfits is the plan's size, not a promise: CAMPAIGN already names Shipyard and Observatory as the first to cut.

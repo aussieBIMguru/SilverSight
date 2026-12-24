@@ -325,6 +325,13 @@ public sealed record GuardDef(
     /// he comes through is the answer, and walking past him is not.
     /// </summary>
     public bool ChecksFaces { get; init; }
+
+    /// <summary>
+    /// Carries a torch: a cone of light in front of him as wide and as long as he sees clearly, so where
+    /// it falls is where he will see you (ARCHIVE; Gavin: "guards and torch extents will be needed so you
+    /// know when/where they will see you"). It lights whoever stands in it, as any light does.
+    /// </summary>
+    public bool Torch { get; init; }
 }
 
 /// <summary>

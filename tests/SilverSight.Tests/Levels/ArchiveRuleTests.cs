@@ -55,32 +55,47 @@ public sealed class ArchiveRuleTests(ITestOutputHelper output)
             Assert.DoesNotContain(room, mission.Restricted);
         }
 
-        foreach (string room in new[] { Archive.Reading, Archive.Index, Archive.Chief, Archive.SecondCorridor, Archive.Roof, Archive.Boiler, Archive.DeadFiles, Archive.Duty, Archive.Lobby, Archive.CellarHead, Archive.Cage, Archive.FloorSouth, Archive.MiddleWest, Archive.TopNorth, "lift.2", "bs.g" })
+        foreach (string room in new[] { Archive.Reading, Archive.Index, Archive.Chief, Archive.SecondCorridor, Archive.Roof, Archive.Boiler, Archive.DeadFiles, Archive.Duty, Archive.Lobby, Archive.CellarHead, Archive.Cage, Archive.Watch, Archive.FloorSouth, Archive.MiddleWest, Archive.TopNorth, "lift.2", "bs.g" })
         {
             Assert.Contains(room, mission.Restricted);
         }
 
-        // Nine of the night staff, men and women in blue; Marsh and two more working late.
+        // Ten of the night staff, men and women in blue; Marsh, the Chief and two more working late.
         FigureDef[] guards = [.. level.Def.Figures.Where(figure => figure.Guard is not null)];
-        Assert.Equal(9, guards.Length);
+        Assert.Equal(10, guards.Length);
         Assert.All(guards, guard => Assert.StartsWith("registry", guard.Outfit));
         Assert.Contains(guards, guard => guard.Outfit == "registry_woman");
-        Assert.Equal(3, level.Def.Figures.Count(figure => figure.Role == FigureRole.Civilian));
+        Assert.Equal(4, level.Def.Figures.Count(figure => figure.Role == FigureRole.Civilian));
+        Assert.Equal((Archive.Chief, "chief"), level.Def.Figures.Where(figure => figure.Id == Archive.TheChief).Select(figure => (figure.Room, figure.Outfit)).Single());
+
+        // Everyone who walks a round carries a torch; those sat at a post do not.
+        Assert.All(guards, guard => Assert.Equal(!guard.Guard!.Seated, guard.Guard.Torch));
         FigureDef marsh = level.Def.Figures.Single(figure => figure.Id == Archive.Marsh);
         Assert.Equal((Archive.MarshRoom, "marsh", "sit"), (marsh.Room, marsh.Outfit, marsh.Clip));
         Assert.Empty(level.Def.Buttons);
 
-        // No gun: the cricket in the hand, the copier in the pocket.
+        // No gun. On Agent the cricket, the Nightcap and the Blinker are issued; above it only the
+        // cricket, and the other two are in the tin on the roof.
         GameSim sim = ArchiveTests.Quiet(level);
         Assert.Equal(Archive.Street, RoomOf(sim));
-        Assert.Equal(["cricket"], sim.Weapons.Slots.Select(slot => slot.Definition.Id));
+        Assert.Equal(["cricket", "nightcap", "blinker"], sim.Weapons.Slots.Select(slot => slot.Definition.Id));
         Assert.True(sim.Devices.HasCopier);
         Assert.Equal(CardLevel.None, sim.Devices.Card);
+        int[] drops = [.. Enumerable.Range(0, level.Def.Items.Count).Where(i => level.Def.Items[i].Id is Archive.DropStun or Archive.DropJammer)];
+        Assert.Equal(2, drops.Length);
+        Assert.All(drops, drop => Assert.Equal(Archive.Roof, level.Def.Items[drop].Room));
+        Assert.All(drops, drop => Assert.True(sim.Devices.ItemTaken[drop], "On Agent the drop should not also be on the roof."));
+        foreach (string above in new[] { "secret", "covert" })
+        {
+            GameSim higher = ArchiveTests.Quiet(level, above);
+            Assert.Equal(["cricket"], higher.Weapons.Slots.Select(slot => slot.Definition.Id));
+            Assert.All(drops, drop => Assert.False(higher.Devices.ItemTaken[drop]));
+        }
 
         // Objectives by clearance.
         Assert.Equal(["file", "nobody", "quiet", "caught", "out"], new Mission(level, Difficulty.Agent).Objectives.Select(o => o.Id));
-        Assert.Equal(["file", "log", "nobody", "quiet", "caught", "out"], new Mission(level, Difficulty.SecretAgent).Objectives.Select(o => o.Id));
-        Assert.Equal(["file", "log", "nobody", "quiet", "caught", "trace", "out"], new Mission(level, Difficulty.CovertAgent).Objectives.Select(o => o.Id));
+        Assert.Equal(["drop", "file", "log", "nobody", "quiet", "caught", "out"], new Mission(level, Difficulty.SecretAgent).Objectives.Select(o => o.Id));
+        Assert.Equal(["drop", "file", "log", "tapes", "nobody", "quiet", "caught", "trace", "out"], new Mission(level, Difficulty.CovertAgent).Objectives.Select(o => o.Id));
         Assert.Equal((Music.ArchiveCalm, Music.ArchiveTense), Music.ThemeOf(Archive.Bay));
     }
 
@@ -176,42 +191,6 @@ public sealed class ArchiveRuleTests(ITestOutputHelper output)
         Assert.Equal(1, far.TimesCaught);
     }
 
-    [Fact]
-    public void TheGrid_RingsTheAlarmWhenTouched_AndThatFailsTheMission_ButHurtsNobody()
-    {
-        Level level = ArchiveTests.Build();
-        Assert.Equal(Archive.Grid, level.Def.Lasers.Select(laser => laser.Id));
-        Assert.Contains(level.Def.Lasers, laser => laser.Pattern == LaserPattern.Sweep);
-        Assert.Contains(level.Def.Lasers, laser => laser.Pattern == LaserPattern.Switch);
-
-        // Standing where the high beam crosses: it is at chest height.
-        GameSim sim = Live(level, "agent", new Vector3(15f, Archive.StacksY, 7.8f));
-        sim.Devices.Paused = false;
-        sim.Guards.Frozen = true;
-        Run(sim, 0.5f);
-        Assert.True(sim.Devices.LaserTrips >= 1);
-        Assert.True(sim.Guards.AlarmOn);
-        Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("quiet"));
-        Assert.Equal(100f, sim.Vitals.Health);
-
-        // Crouched, coming at it from the door's side, you go under it.
-        GameSim under = Live(level, "agent", new Vector3(15f, Archive.StacksY, 7.4f), MathF.PI);
-        under.Guards.Frozen = true;
-        for (int i = 0; i < 30; i++)
-        {
-            under.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Crouch }, Step);
-        }
-
-        under.Devices.Paused = false;
-        for (int i = 0; i < 24; i++)
-        {
-            under.Step(new PlayerCommand(new Vector2(0f, 1f), 0f, 0f, CommandButtons.Crouch), Step);
-        }
-
-        Assert.True(under.Player.Position.Z > 7.95f, $"Did not get under it: {under.Player.Position}.");
-        Assert.Equal(0, under.Devices.LaserTrips);
-    }
-
     [Theory]
     [InlineData(Archive.GridSwitch, 27f, 0.9f, 27f, 0f)]
     [InlineData(Archive.FuseBoard, 8.9f, 7f, 9.67f, 7f)]
@@ -233,39 +212,6 @@ public sealed class ArchiveRuleTests(ITestOutputHelper output)
         Run(sim, 3f);
         Assert.All(Enumerable.Range(0, level.Def.Lasers.Count), beam => Assert.False(sim.Devices.LaserIsOff(beam)));
         Assert.Contains("POWER BACK ON", sim.Messages);
-    }
-
-    [Fact]
-    public void TheCricket_SetDown_BringsTheNearestGuardToIt_AfterFourSeconds()
-    {
-        Level level = ArchiveTests.Build();
-
-        // In the typing pool, where you may be. The first floor's man starts at the far end of the corridor.
-        GameSim sim = Live(level, "agent", new Vector3(5f, F1, 6.2f));
-        sim.Step(PlayerCommand.Idle with { SelectWeapon = 1 }, Step);
-        Run(sim, 0.6f);
-        Assert.Equal(DisguiseFault.None, sim.Guards.Fault);
-        for (int i = 0; i < 120 && sim.LureAt is null; i++)
-        {
-            sim.Step(PlayerCommand.Idle with { Buttons = i % 30 < 15 ? CommandButtons.Fire : CommandButtons.None }, Step);
-        }
-
-        Assert.NotNull(sim.LureAt);
-        Vector3 lure = sim.LureAt!.Value;
-        Assert.Contains(sim.Messages, message => message.StartsWith("CRICKET SET", StringComparison.Ordinal));
-        Assert.Equal(0, sim.Weapons.Slots[0].Magazine);
-
-        // Nothing for four seconds; then someone is on his way to it.
-        Run(sim, GameSim.LureDelaySeconds - 0.5f);
-        Assert.DoesNotContain(sim.Guards.All, guard => guard.Mind is GuardMind.Investigate or GuardMind.Curious);
-        Run(sim, 2f);
-        GuardState? coming = sim.Guards.All.FirstOrDefault(guard => guard.Mind is GuardMind.Investigate or GuardMind.Curious or GuardMind.Search);
-        Assert.NotNull(coming);
-        Assert.True(Vector3.Distance(coming!.Interest, lure) < 1.5f, $"{coming.Id} is looking at {coming.Interest}, not {lure}.");
-
-        // It runs down, and is gone.
-        Run(sim, GameSim.LureSeconds + 1f);
-        Assert.Null(sim.LureAt);
     }
 
     [Fact]

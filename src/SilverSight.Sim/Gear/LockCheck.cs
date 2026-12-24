@@ -83,6 +83,20 @@ public static class LockCheck
                 }
             }
 
+            // And so is a card someone hands over, once the room they are in can be reached.
+            foreach (HandoverDef handover in level.Def.Mission?.Handovers ?? [])
+            {
+                foreach (FigureDef figure in level.Def.Figures)
+                {
+                    int room = level.RoomIndex(figure.Room);
+                    if (figure.Id == handover.Who && room >= 0 && reached[room] && (int)handover.Card > (int)card)
+                    {
+                        card = handover.Card;
+                        changed = true;
+                    }
+                }
+            }
+
             // A terminal that can be reached opens whatever doors its menu offers.
             foreach (DeviceDef terminal in level.Def.Devices)
             {

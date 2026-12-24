@@ -142,8 +142,23 @@ public sealed class DynamicLights
             }
         }
 
+        // Torches the guards carry: each lights its own room and the rooms open to it.
+        if (Torches is SilverSight.Sim.Actors.Guards guards)
+        {
+            for (int i = 0; i < guards.All.Count && count < into.Length; i++)
+            {
+                if (guards.All[i].Def.Torch && guards.TorchBeam(i, out LightBeam torch, out int torchRoom) && guards.TorchReaches(torchRoom, room))
+                {
+                    into[count++] = new ShaderLight(torch.Position.ToXna(), torch.Direction.ToXna(), torch.Colour.ToXna(), torch.Range, torch.ConeCosine);
+                }
+            }
+        }
+
         return count;
     }
+
+    /// <summary>The guards, whose torches are drawn as lights; null for none. Set from the sim before each redraw.</summary>
+    public SilverSight.Sim.Actors.Guards? Torches { get; set; }
 
     /// <summary>Whether the alarm is on: alarm beacons are drawn only then. Set from the sim before each redraw.</summary>
     public bool AlarmOn { get; set; }
