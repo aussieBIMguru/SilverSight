@@ -39,6 +39,15 @@ public static class Voices
     public const string Woman = "w", MarshVoice = "m", ChiefVoice = "e";
 
     /// <summary>
+    /// The Chief on the radio (STORY, missions 7 and 8: "Ellery takes over your radio herself"): her own
+    /// voice, treated as the radio's is. A mission names it as its <see cref="MissionDef.RadioVoice"/>.
+    /// </summary>
+    public const string ChiefRadio = "er";
+
+    /// <summary>Whether a voice is heard over the radio, and its clips treated so.</summary>
+    public static bool IsRadio(string voice) => voice is Radio or ChiefRadio;
+
+    /// <summary>
     /// Who speaks for each voice: a speech model, how fast he talks, and how his pitch is moved. Three
     /// speakers make five voices: the fourth guard is the first speaker pitched up, and the radio is the
     /// third pitched down and slowed. Every model here is public domain (THIRD-PARTY-NOTICES.md).
@@ -52,6 +61,7 @@ public static class Voices
         Woman => new VoiceCast("en_US-kristin-medium", 0.98f, 1.04f),
         MarshVoice => new VoiceCast("en_US-kristin-medium", 1.04f, 1f),
         ChiefVoice => new VoiceCast("en_US-kristin-medium", 1.12f, 0.93f),
+        ChiefRadio => new VoiceCast("en_US-kristin-medium", 1.12f, 0.93f),
         _ => new VoiceCast("en_US-bryce-medium", 1.08f, 0.93f),
     };
 
@@ -188,7 +198,25 @@ public static class Voices
 
         AddSmallTalk(lines, Embassy.Build());
         AddSmallTalk(lines, Archive.Build());
+        AddRadio(lines, Jungle.Build());
         return lines;
+    }
+
+    /// <summary>
+    /// The radio lines of a mission whose radio is not the usual handler's (<see cref="MissionDef.RadioVoice"/>),
+    /// and the line its staged end is said in.
+    /// </summary>
+    private static void AddRadio(List<VoiceLine> lines, LevelDef level)
+    {
+        string voice = level.Mission?.RadioVoice ?? Radio;
+        IEnumerable<string?> said = (level.Mission?.Objectives ?? []).Select(objective => objective.Radio).Append(level.Mission?.Finale?.Line);
+        foreach (string? text in said)
+        {
+            if (text is { Length: > 0 } && !lines.Exists(line => line.Voice == voice && KeyOf(line.Text) == KeyOf(text)))
+            {
+                lines.Add(new VoiceLine(voice, text, false));
+            }
+        }
     }
 
     /// <summary>

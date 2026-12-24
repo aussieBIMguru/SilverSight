@@ -78,6 +78,8 @@ public sealed partial class SoundDirector : IDisposable
         _player.LoadLoop(Music.EmbassyTense, Music.RenderEmbassyTense());
         _player.LoadLoop(Music.ArchiveCalm, Music.RenderArchiveCalm());
         _player.LoadLoop(Music.ArchiveTense, Music.RenderArchiveTense());
+        _player.LoadLoop(Music.JungleCalm, Music.RenderJungleCalm());
+        _player.LoadLoop(Music.JungleTense, Music.RenderJungleTense());
         _player.LoadLoop(Sounds.DataLoop, Sounds.RenderDataLoop());
     }
 
@@ -205,8 +207,11 @@ public sealed partial class SoundDirector : IDisposable
                 ? SiegeTension * sim.SiegeWavesOut / siege.WaveSeconds.Length
                 : 0f;
             _tension = Math.Clamp(_tension + (hunted ? TenseRise : -TenseFall) * frameSeconds, least, 1f);
-            _player.SetLoop(_theme.Calm, MusicOn ? (1f - _tension) * LevelVolume : 0f, keepRunning: true);
-            _player.SetLoop(_theme.Tense, MusicOn ? _tension * TenseVolume : 0f, keepRunning: true);
+
+            // A mission's staged last moment is played in silence: the shooting has stopped, and so has the band.
+            bool heard = MusicOn && !sim.FinaleBegun;
+            _player.SetLoop(_theme.Calm, heard ? (1f - _tension) * LevelVolume : 0f, keepRunning: true);
+            _player.SetLoop(_theme.Tense, heard ? _tension * TenseVolume : 0f, keepRunning: true);
         }
 
         // At a terminal: a key for each line of its menu passed, and the wire while it copies.
@@ -557,6 +562,16 @@ public sealed partial class SoundDirector : IDisposable
                     Placed(sim, Sounds.LureWhistle, simEvent.Position, ImpactMetres);
                     break;
 
+                case SimEventKind.FinaleBegan:
+                    // The shooting has stopped: birds.
+                    _player.Play(Sounds.Birds, 0.85f);
+                    break;
+
+                case SimEventKind.FinaleTurned:
+                    // Guns brought up, all round.
+                    _player.Play(Sounds.ReloadClick, 0.9f);
+                    break;
+
                 case SimEventKind.LureChirp:
                     Placed(sim, Sounds.LureChirp, simEvent.Position, ImpactMetres);
                     break;
@@ -618,7 +633,7 @@ public sealed partial class SoundDirector : IDisposable
                 _player.Play(Sounds.RadioClick, 0.8f);
                 if (SpokenWords)
                 {
-                    _player.Play(Voices.Name(Voices.Radio, message[Voices.RadioPrefix.Length..]), 0.9f);
+                    _player.Play(Voices.Name(sim.Level.Def.Mission?.RadioVoice ?? Voices.Radio, message[Voices.RadioPrefix.Length..]), 0.9f);
                 }
             }
         }

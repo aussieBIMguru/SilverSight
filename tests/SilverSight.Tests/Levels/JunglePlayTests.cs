@@ -1,0 +1,217 @@
+using System.Numerics;
+using SilverSight.Game;
+using SilverSight.Sim;
+using SilverSight.Sim.Actors;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Input;
+using SilverSight.Sim.Levels;
+using SilverSight.Sim.Missions;
+using SilverSight.Sim.World;
+using SilverSight.Tests.Support;
+using Xunit.Abstractions;
+
+namespace SilverSight.Tests.Levels;
+
+/// <summary>
+/// JUNGLE walked: the river from the landing to the camp's back, the two ways in, and the whole mission
+/// through both halves on each clearance by a scripted player. The camp's soldiers are absent for the
+/// whole-mission runs: they say the mission can be done, and nothing about whether it is hard. What the
+/// commandos and the soldiers do to each other is in <see cref="JungleRuleTests"/>.
+/// </summary>
+public sealed class JunglePlayTests(ITestOutputHelper output)
+{
+    private const float Step = JungleTests.Step;
+
+    /// <summary>A scripted player: walks a list of points, turns to face things, holds Use.</summary>
+    internal sealed class Player(GameSim sim)
+    {
+        private readonly WalkerBot _bot = new(sim);
+
+        public string Room => _bot.Room;
+
+        public void Walk(params (float X, float Z)[] points)
+        {
+            foreach ((float x, float z) in points)
+            {
+                Assert.True(_bot.WalkTo(x, z, seconds: 40f), $"Stopped short of ({x}, {z}) at {sim.Player.Position} in {Room}.");
+            }
+        }
+
+        public void Face(float x, float z)
+        {
+            for (int i = 0; i < 120; i++)
+            {
+                Vector2 to = new Vector2(x, z) - new Vector2(sim.Player.Position.X, sim.Player.Position.Z);
+                float off = MathF.IEEERemainder(MathF.Atan2(-to.X, -to.Y) - sim.Player.Yaw, MathF.Tau);
+                if (MathF.Abs(off) < 0.02f)
+                {
+                    break;
+                }
+
+                sim.Step(new PlayerCommand(Vector2.Zero, Math.Clamp(off, -0.2f, 0.2f), 0f, CommandButtons.None), Step);
+            }
+        }
+
+        /// <summary>Turns to face a plan point, then holds Use until a condition holds or time runs out.</summary>
+        public void UseAt(float x, float z, float seconds, Func<bool> until)
+        {
+            Face(x, z);
+            for (int i = 0; i < seconds * 60f && !until(); i++)
+            {
+                sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Use }, Step);
+            }
+
+            sim.Step(PlayerCommand.Idle, Step);
+            Assert.True(until(), $"Use at ({x}, {z}) did nothing in {seconds} s, from {sim.Player.Position} in {Room}. Prompt: '{sim.Devices.Prompt.Text}' / '{sim.People.Prompt.Text}'.");
+        }
+
+        public void Press(CommandButtons button)
+        {
+            sim.Step(PlayerCommand.Idle with { Buttons = button }, Step);
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        public void Wait(float seconds, Func<bool>? until = null) => JungleTests.Run(sim, seconds, until);
+    }
+
+    internal static int Device(Level level, string id) => Enumerable.Range(0, level.Def.Devices.Count).First(i => level.Def.Devices[i].Id == id);
+
+    internal static int Figure(Level level, string id) => Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == id);
+
+    /// <summary>
+    /// Takes every soldier out of the level before it starts, the men an alarm would bring as well: gone,
+    /// and counted as nobody's doing. (Only hidden, they still stood in the way, and the reserves came
+    /// out when the gate went.)
+    /// </summary>
+    internal static void SendSoldiersAway(GameSim sim)
+    {
+        foreach (GuardState guard in sim.Guards.All)
+        {
+            sim.Mission.NoteGuardHit(guard.Figure, sim.Tick + 1);
+            sim.Figures.States[guard.Figure].Health = 0f;
+            sim.Figures.States[guard.Figure].Absent = true;
+        }
+    }
+
+    // The river, by its middle: from the landing, up beside the falls, along the upper bed.
+    private static readonly (float X, float Z)[] UpTheRiver = [(20f, 72f), (30f, 70f), (86f, 70f), (88.5f, 75f), (102.5f, 75f), (106f, 70f)];
+
+    // In by the drain and across the camp to the inside of the gate, round the generator shed.
+    private static readonly (float X, float Z)[] ByTheDrain = [(128f, 70f), (131f, 63f), (131f, 53f), (125.5f, 41f), (122f, 34f), (113.5f, 31f)];
+
+    [Fact]
+    public void TheRiver_IsWalked_FromTheLandingToTheDrain_AndIntoTheCamp()
+    {
+        Level level = JungleTests.Build();
+        GameSim sim = JungleTests.Quiet(level);
+        SendSoldiersAway(sim);
+        Player player = new(sim);
+        player.Walk(UpTheRiver);
+        Assert.Equal(Jungle.CampY, sim.Player.Position.Y, 0.2f);
+        player.Walk(ByTheDrain);
+        Assert.True(Jungle.InCamp(new Vector2(sim.Player.Position.X, sim.Player.Position.Z)));
+        output.WriteLine($"Landing to the inside of the gate by the drain: {sim.Seconds:0} s at a run.");
+    }
+
+    [Fact]
+    public void TheOtherWaysIn_AreWalked_TheCaveBehindTheFalls_TheHill_AndTheWicket()
+    {
+        Level level = JungleTests.Build();
+        GameSim sim = JungleTests.Quiet(level);
+        SendSoldiersAway(sim);
+        Player player = new(sim);
+
+        // The cave, north of the rock; then the upper bed to the hill's foot, up to the mast, and in by the wicket.
+        player.Walk((20f, 72f), (30f, 70f), (86f, 66f), (88.5f, 65f), (102.5f, 65f), (106f, 70f), (160f, 70f), (167f, 66f), (167f, 34f), (184f, 33f), (190f, 28.4f));
+        Assert.Equal(Jungle.HillY, sim.Player.Position.Y, 0.2f);
+        player.Walk((184f, 33f), (167f, 31f), (160.2f, 31f), (156f, 31f));
+        Assert.True(Jungle.InCamp(new Vector2(sim.Player.Position.X, sim.Player.Position.Z)));
+
+        // And from the lower river up to the track, by the gap beside the log bridge.
+        GameSim second = JungleTests.Quiet(level);
+        SendSoldiersAway(second);
+        new Player(second).Walk((20f, 72f), (30f, 70f), (48f, 64f), (48f, 52f));
+        Assert.True(second.Player.Position.Z < Jungle.GullyNorth - 6f);
+    }
+
+    [Theory]
+    [InlineData("agent")]
+    [InlineData("secret")]
+    [InlineData("covert")]
+    public void TheWholeMission_IsDone_ThroughBothHalves_ByAScriptedPlayer(string clearance)
+    {
+        Level level = JungleTests.Build();
+        GameSim sim = Bays.NewSim(level, Jungle.Bay, Difficulty.Find(clearance));
+        SendSoldiersAway(sim);
+        Player player = new(sim);
+        bool secret = clearance != "agent", covert = clearance == "covert";
+        Assert.Equal(Jungle.ChargesIssued, sim.Devices.Charges);
+
+        player.Walk(UpTheRiver);
+        if (secret)
+        {
+            // Over the hill first: a charge on the mast, and in by the wicket.
+            player.Walk((160f, 70f), (167f, 66f), (167f, 34f), (184f, 33f), (190f, 28.4f));
+            player.UseAt(Jungle.Mast.X, Jungle.Mast.Y, 5f, () => sim.Devices.Status[Device(level, Jungle.MastCharge)].Planted);
+            Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("mast"));
+            player.Walk((184f, 33f), (167f, 31f), (160.2f, 31f), (156f, 31f), (147f, 27f));
+            if (covert)
+            {
+                player.Walk((Jungle.GunEast.X, 21.5f), (Jungle.GunEast.X, 18.2f));
+                player.UseAt(Jungle.GunEast.X, Jungle.GunEast.Y, 5f, () => sim.Devices.Status[Device(level, Jungle.GunChargeEast)].Planted);
+                player.Walk((Jungle.GunEast.X, 21.5f), (Jungle.GunWest.X, 21.5f), (Jungle.GunWest.X, 18.2f));
+                player.UseAt(Jungle.GunWest.X, Jungle.GunWest.Y, 5f, () => sim.Devices.Status[Device(level, Jungle.GunChargeWest)].Planted);
+                player.Walk((Jungle.GunWest.X, 21.5f));
+            }
+
+            player.Walk((136f, 30f), (124f, 32.6f), (113.5f, 31f));
+        }
+        else
+        {
+            player.Walk(ByTheDrain);
+        }
+
+        // The gate: a charge on its inside, back out of the way, and the detonator.
+        player.UseAt(Jungle.CampWest, 31f, 5f, () => sim.Devices.Status[Device(level, Jungle.GateCharge)].Planted);
+        Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("gate"));
+        Assert.False(sim.People.AlliesIn);
+        player.Walk((125f, 32.6f));
+        player.Press(CommandButtons.Gadget);
+        player.Wait(1f);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("gate"));
+        Assert.True(sim.People.AlliesIn);
+        Assert.True(sim.Vitals.Health > 99f, "The gate's charge hurt the man who set it off from across the parade ground.");
+        if (covert)
+        {
+            Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("guns"));
+        }
+
+        // The second half: the plans, with the commandos coming on behind.
+        player.Walk((123f, 24f), (123f, 18.4f), (126f, 14.75f));
+        player.Wait(2f, () => sim.Mission.StateOf("plans") == ObjectiveState.Done);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("plans"));
+        if (secret)
+        {
+            player.Walk((123f, 18.4f), (123f, 23f), (136f, 30f), (146f, 44.9f), (151f, 45f), (151f, 48.4f));
+            foreach ((string id, float x, float z) in ((string, float, float)[])[(Jungle.Scientists[0], 150f, 50f), (Jungle.Scientists[1], 154f, 51f), (Jungle.Scientists[2], 157.4f, 49f)])
+            {
+                Person scientist = sim.People.PersonOf(Figure(level, id))!;
+                player.Walk((MathF.Max(150.6f, x - 1.4f), z - 0.6f));
+                player.UseAt(x, z, 5f, () => scientist.State != PersonState.Held);
+                player.Press(CommandButtons.None);
+            }
+
+            player.Wait(60f, () => sim.Mission.StateOf("scientists") == ObjectiveState.Done);
+            Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("scientists"));
+        }
+
+        // Nothing left but the end: it comes by itself, and it ends the mission as done.
+        Assert.True(sim.Mission.OnlyFinaleLeft);
+        player.Wait(40f, () => sim.Mission.Outcome != MissionOutcome.Playing);
+        Assert.True(sim.FinaleOver);
+        Assert.Equal(MissionOutcome.Complete, sim.Mission.Outcome);
+        Assert.True(sim.Vitals.Health > 99f);
+        Assert.True(sim.AllyLine >= 1, $"The commandos never left the gate: line {sim.AllyLine}.");
+        output.WriteLine($"{clearance}: done in {sim.Mission.Stats.Seconds:0} s at a run, the soldiers absent; commandos on line {sim.AllyLine + 1}, {sim.AlliesStanding} standing.");
+    }
+}

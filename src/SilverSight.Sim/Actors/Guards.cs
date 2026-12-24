@@ -214,7 +214,11 @@ public sealed partial class Guards
                     Sense(i, player, stepSeconds, seconds);
                 }
 
-                Think(i, player, stepSeconds, seconds, events);
+                // Told of an ally and with no sight of the player, he holds on the ally (Guards.Allies.cs).
+                if (!HoldsOnAlly(i))
+                {
+                    Think(i, player, stepSeconds, seconds, events);
+                }
             }
 
             // No walking while a reaction plays, or while he is down on one knee.

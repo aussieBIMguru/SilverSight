@@ -150,7 +150,8 @@ internal static class WalkFlood
         foreach (int index in room.Props)
         {
             PropDef prop = level.Props[index].Def;
-            if (prop.Glass || prop.Passing || prop.Max.Y <= floor + StepUp || prop.Min.Y >= floor + Height)
+            // A barrier is a plug on purpose, until it is blown up (LevelBuilder.Barrier): glass and it are let off.
+                if (prop.Glass || prop.Passing || prop.Breaks >= LevelBuilder.BarrierShots || prop.Max.Y <= floor + StepUp || prop.Min.Y >= floor + Height)
             {
                 continue;
             }

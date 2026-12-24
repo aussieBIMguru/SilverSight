@@ -7812,7 +7812,10 @@
       "CoverScrutiny": 1,
       "UniformName": "IN UNIFORM",
       "UniformRestricted": null,
-      "BadgesNotOffered": []
+      "BadgesNotOffered": [],
+      "RadioVoice": null,
+      "Allies": null,
+      "Finale": null
     },
     "Passing": null,
     "NoFallDamage": false,

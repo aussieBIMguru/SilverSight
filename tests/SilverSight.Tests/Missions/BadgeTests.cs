@@ -219,7 +219,7 @@ public sealed class BadgeTests : IDisposable
         Assert.True(new FileCabinet(_folder).Load(0, out _)!.HasBadge(barracks.Id, BadgeKind.NeverSeen));
     }
 
-    public static TheoryData<string> BuiltLevels => [Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, PlatformRig.Bay];
+    public static TheoryData<string> BuiltLevels => [Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, Jungle.Bay, PlatformRig.Bay];
 
     [Theory]
     [MemberData(nameof(BuiltLevels))]
@@ -235,7 +235,8 @@ public sealed class BadgeTests : IDisposable
         Assert.Equal(mission.TargetSeconds > 0f, offered.Contains(BadgeKind.OnTime));
         Assert.Equal(level.Figures.Any(figure => figure.Role != FigureRole.None), offered.Contains(BadgeKind.NoneHarmed));
         bool siege = mission.Objectives.Any(objective => objective.Kind == ObjectiveKind.Hold && Mission.RankOf(objective.From) == 0);
-        Assert.Equal(!siege, offered.Contains(BadgeKind.NeverSeen));
+        // A mission may also say a badge cannot be earned in it, for a reason its data does not show (JUNGLE: nobody storms a camp unseen).
+        Assert.Equal(!siege && !mission.BadgesNotOffered.Contains(BadgeKind.NeverSeen), offered.Contains(BadgeKind.NeverSeen));
         Assert.True(!offered.Contains(BadgeKind.NoKills) || !mission.Objectives.Any(objective =>
             objective.Kind == ObjectiveKind.Eliminate && Mission.RankOf(objective.From) == 0 && objective.Targets.Any(target => target != mission.Ambush?.Victim)));
         Assert.True(!offered.Contains(BadgeKind.NoAlarm) || level.Buttons.Any(button => button.Action == ButtonAction.Alarm));

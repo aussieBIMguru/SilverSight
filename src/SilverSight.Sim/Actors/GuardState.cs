@@ -211,6 +211,10 @@ public sealed class GuardState
 
     internal float StuckFor;
 
+    // Where an ally of the player's is, and until when he holds his gun on it (Guards.Allies.cs).
+    internal Vector3 AllyAt;
+    internal double AllyUntil;
+
     /// <summary>True while he has turned on the hostage he holds and is counting down. Set and cleared by <see cref="People"/>.</summary>
     public bool TurnedOnHostage { get; internal set; }
 

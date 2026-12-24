@@ -221,7 +221,8 @@ public sealed partial class GameSim
         Seconds += stepSeconds;
 
         // Once the player is down nothing they press does anything; the world goes on without them.
-        PlayerCommand input = PlayerDead ? PlayerCommand.Idle : command;
+        // Nor in a mission's staged last moment (GameSim.Finale.cs).
+        PlayerCommand input = PlayerDead || FinaleHolds ? PlayerCommand.Idle : command;
         DeadSeconds = PlayerDead ? DeadSeconds + stepSeconds : 0f;
         ShowInventory = input.IsHeld(CommandButtons.Inventory);
         StepBlasts(input, stepSeconds);
@@ -302,6 +303,8 @@ public sealed partial class GameSim
         StepSiege(stepSeconds);
         StepLure(stepSeconds);
         StepHandovers();
+        StepFinale(stepSeconds);
+        StepAllies(stepSeconds);
 
         // A weapon left in the level comes to hand; a uniform is on from the moment it is taken.
         while (Devices.WeaponsFound.Count > 0)

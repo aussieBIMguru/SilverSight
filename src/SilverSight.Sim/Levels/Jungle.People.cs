@@ -1,0 +1,177 @@
+using System.Numerics;
+using SilverSight.Sim.Missions;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim.Levels;
+
+// Who is here, and what you are here to do. Camp soldiers in olive and bush hats walk the river, the
+// track and the camp; gun crews and the mast guard wear helmets; three scientists are kept in the cages;
+// six commandos lie up outside the gate until it is blown.
+public static partial class Jungle
+{
+    /// <summary>The commandos, by id.</summary>
+    public static IReadOnlyList<string> Commandos { get; } = ["commando.1", "commando.2", "commando.3", "commando.4", "commando.5", "commando.6"];
+
+    /// <summary>The scientists in the cages, by id.</summary>
+    public static IReadOnlyList<string> Scientists { get; } = ["scientist.1", "scientist.2", "scientist.3"];
+
+    /// <summary>How far this mission's soldiers see, in metres: there is mist on everything. A first guess.</summary>
+    public const float MistSightMetres = 26f;
+
+    /// <summary>How much of a footstep carries here: wet ground, and the river over it. A first guess.</summary>
+    public const float WetStepScale = 0.8f;
+
+    /// <summary>How many charges are issued: the gate, the mast, and one for each gun.</summary>
+    public const int ChargesIssued = 4;
+
+    private static void BuildPeople(Site s)
+    {
+        LevelBuilder b = s.Builder;
+        GuardDef Soldier(params string[] route) => new(GuardKind.Soldier, route);
+
+        string Post(string id, float x, float z, float yaw)
+        {
+            b.Pad(id, s.At(x, z, id), s.On(x, z), yaw);
+            return id;
+        }
+
+        void Man(string id, float x, float z, float yaw, GuardDef guard, string outfit = "jungle_soldier") =>
+            b.Guard(id, s.At(x, z, id), s.On(x, z), yaw, guard, guard.Kind == GuardKind.Officer ? "jungle_officer" : outfit);
+
+        // The river. One man wades the lower gully, one stands over the falls and walks the upper bed,
+        // one watches the foot of the hill.
+        Man("river.lower", 46f, 70f, -90f, Soldier(Post("post.lower.west", 42f, 70f, 90f), Post("post.lower.east", 82f, 71f, -90f)));
+        Man("river.falls", 105f, 75f, 90f, Soldier(Post("post.falls.top", 105f, 75f, 90f), Post("post.falls.bed", 122f, 70f, -90f)));
+        Man("river.upper", 140f, 72f, -90f, Soldier(Post("post.upper.west", 138f, 72f, 90f), Post("post.upper.east", 160f, 70f, -90f)));
+
+        // The track: two at the checkpoint who talk, and one who walks its length.
+        Man("track.check.a", 62.5f, 29.2f, 90f, Soldier(Post("post.check.a", 62.5f, 29.2f, 90f)) with { ChatsWith = "track.check.b" });
+        Man("track.check.b", 62.5f, 32.6f, 90f, Soldier(Post("post.check.b", 62.5f, 32.6f, 90f), Post("post.check.walk", 74f, 31f, -90f)) with { ChatsWith = "track.check.a" });
+        Man("track.patrol", 30f, 31f, -90f, Soldier(Post("post.track.west", 22f, 31f, 90f), Post("post.track.east", 96f, 31f, -90f)));
+
+        // The hill: the mast guard, and a man on the path up from the river.
+        Man("hill.mast", 188f, 28.4f, 180f, Soldier(Post("post.mast", 188f, 28.4f, 180f), Post("post.mast.south", 185f, 44f, 0f)), "jungle_crew");
+        Man("hill.path", 167f, 58f, 0f, Soldier(Post("post.path.south", 167f, 60f, 180f), Post("post.path.north", 167f, 36f, 0f)));
+
+        // The camp. Two inside the gate, one of whom walks; one round the parade ground; the officer in
+        // the command hut and a man at its door; one by the generator; one by the cages; the wicket.
+        Man("gate.a", 114.2f, 29.6f, -90f, Soldier(Post("post.gate.a", 114.2f, 29.6f, -90f)) with { ChatsWith = "gate.b" });
+        Man("gate.b", 114.2f, 32.6f, -90f, Soldier(Post("post.gate.b", 114.2f, 32.6f, -90f), Post("post.gate.walk", 126f, 31f, 90f)) with { ChatsWith = "gate.a" });
+        Man("parade", 124f, 26f, -90f, Soldier(Post("post.parade.nw", 124f, 26f, -90f), Post("post.parade.ne", 144f, 26f, 180f), Post("post.parade.se", 144f, 41f, 90f), Post("post.parade.sw", 126f, 41f, 0f)));
+        b.Pad("post.command.desk", Command, new Vector3(121f, CampY, 15f), -90f);
+        b.Pad("post.command.door", Command, new Vector3(123f, CampY, 18.6f), 180f);
+        b.Guard("command.officer", Command, new Vector3(121f, CampY, 15f), -90f, new GuardDef(GuardKind.Officer, ["post.command.desk", "post.command.door"]), "jungle_officer");
+        Man("command.door", 125.4f, 22.2f, 180f, Soldier(Post("post.command.out", 125.4f, 22.2f, 180f)));
+        Man("generator.man", 125f, 47f, 90f, Soldier(Post("post.generator", 125f, 47f, 90f), Post("post.generator.east", 128f, 51f, 0f)));
+        Man("cages.man", 143.5f, 49f, -90f, Soldier(Post("post.cages", 143.5f, 49f, -90f), Post("post.cages.north", 140f, 44f, 0f)));
+        Man("wicket.man", 157f, 31f, -90f, Soldier(Post("post.wicket", 157f, 31f, -90f)));
+
+        // The gun crews: two to a gun, in helmets, talking.
+        Man("crew.west.a", GunWest.X - 1.2f, GunWest.Y + 2.9f, 0f, Soldier(Post("post.crew.west.a", GunWest.X - 1.2f, GunWest.Y + 2.9f, 0f)) with { ChatsWith = "crew.west.b" }, "jungle_crew");
+        Man("crew.west.b", GunWest.X + 1.3f, GunWest.Y + 3.1f, 0f, Soldier(Post("post.crew.west.b", GunWest.X + 1.3f, GunWest.Y + 3.1f, 0f)) with { ChatsWith = "crew.west.a" }, "jungle_crew");
+        Man("crew.east.a", GunEast.X - 1.1f, GunEast.Y + 2.9f, 0f, Soldier(Post("post.crew.east.a", GunEast.X - 1.1f, GunEast.Y + 2.9f, 0f)) with { ChatsWith = "crew.east.b" }, "jungle_crew");
+        Man("crew.east.b", GunEast.X + 1.2f, GunEast.Y + 3.1f, 0f, Soldier(Post("post.crew.east.b", GunEast.X + 1.2f, GunEast.Y + 3.1f, 0f)) with { ChatsWith = "crew.east.a" }, "jungle_crew");
+
+        // What an alarm brings: three, then three more, out of the bunkhouse.
+        for (int i = 0; i < 3; i++)
+        {
+            b.Guard($"reserve.one.{i + 1}", Bunkhouse, new Vector3(149f + i * 2.4f, CampY, 39f), 90f, new GuardDef(Wave: 1, Hidden: true), "jungle_soldier");
+            b.Guard($"reserve.two.{i + 1}", Bunkhouse, new Vector3(149f + i * 2.4f, CampY, 41f), 90f, new GuardDef(Wave: 2, Hidden: true), "jungle_soldier");
+        }
+
+        // The scientists, in the cages: freed, they make for the gate by themselves.
+        (float X, float Z, string Outfit)[] kept = [(150f, 50f, "coat_man"), (154f, 51f, "coat_woman"), (157.4f, 49f, "coat_man")];
+        for (int i = 0; i < kept.Length; i++)
+        {
+            b.Person(Scientists[i], s.At(kept[i].X, kept[i].Z, Scientists[i]), s.On(kept[i].X, kept[i].Z), 0f, kept[i].Outfit, FigureRole.Hostage, follows: false);
+        }
+
+        // The commandos: in the trees either side of the track, a little way back from the gate. Nowhere
+        // until the gate is blown.
+        (float X, float Z)[] lieUp = [(105f, 21f), (106.4f, 23.4f), (104.2f, 25f), (105f, 37.4f), (106.4f, 39.4f), (104.2f, 41.6f)];
+        for (int i = 0; i < Commandos.Count; i++)
+        {
+            b.Ally(Commandos[i], s.At(lieUp[i].X, lieUp[i].Z, Commandos[i]), s.On(lieUp[i].X, lieUp[i].Z), -90f, "commando");
+        }
+    }
+
+    private static void BuildMission(Site s)
+    {
+        LevelBuilder b = s.Builder;
+
+        // The lines the commandos take in turn: inside the gate, the parade ground, the front of the
+        // command hut, then the east side by the guns and the cages.
+        (float X, float Z)[][] lines =
+        [
+            [(118f, 26.4f), (118f, 29.4f), (118f, 32.6f), (118f, 36f), (121f, 30f), (121f, 33f)],
+            [(130f, 24.6f), (130.4f, 28f), (130.4f, 34f), (130f, 38f), (133f, 30f), (133f, 33f)],
+            [(121f, 23f), (124f, 24f), (128f, 23.4f), (131f, 22.6f), (126f, 26f), (129f, 26.6f)],
+            [(141f, 23f), (141f, 28f), (141f, 34f), (142f, 40f), (144.6f, 30f), (144.6f, 33f)],
+        ];
+        string[][] pads = new string[lines.Length][];
+        for (int line = 0; line < lines.Length; line++)
+        {
+            pads[line] = new string[lines[line].Length];
+            for (int i = 0; i < lines[line].Length; i++)
+            {
+                (float x, float z) = lines[line][i];
+                pads[line][i] = $"ally.line.{line + 1}.{i + 1}";
+                b.Pad(pads[line][i], s.At(x, z, pads[line][i]), s.On(x, z), -90f);
+            }
+        }
+
+        // The scientists are safe on the track outside the gate, where the commandos came from.
+        string[] outside = [.. b.RoomIds.Where(id => id.StartsWith("ground", StringComparison.Ordinal) && b.RoomOf(id) is RoomDef room
+            && room.Outline.All(point => point.X <= CampWest + 0.02f && point.X >= 96f && point.Y >= GateNorth - 6f && point.Y <= GateSouth + 6f))];
+
+        LoadoutItem[] loadout = [new("halden_s"), new("knife"), new("grenade", 3)];
+        b.Mission = new MissionDef("Jungle")
+        {
+            Place = "A river in the interior. Mist",
+            When = "0540 hours. First light",
+            Briefing =
+            [
+                "A camp at the head of this river holds the plans for the weapon the shipyard's crates were for, and three scientists who would rather not be building it. I am sending you because I trust you to come back.",
+                "Go up the river bed alone and quietly: the gullies run under their track. Come in at the back of the camp, by the drain under its south side or over the hill and through the wicket. Set a charge on the inside of the gate and blow it.",
+                "A section of commandos will be in the trees by the track from first light. When the gate goes they come in, and they go forward when you do. Find the plans in the command hut. I shall be on the radio the whole time.",
+            ],
+            Notes =
+            [
+                new DossierNote("marsh", "Mr Hask's desk has been cleared. I was not asked to do it and I was not told why. Do be careful whom you thank for things."),
+                new DossierNote("quill", "Four charges, on you: gate, mast, and one for each gun if you are asked for them. The detonator is the Gadget button and sets off all that are waiting. A rifle under a tarpaulin in the upper river, below the drain. The section's kit is not mine and I was not shown it."),
+            ],
+            Loadout = loadout,
+            Kit = [.. Enumerable.Repeat(ItemKind.Charge, ChargesIssued)],
+            SafeRooms = outside,
+            Senses = new SensesDef { SightMetres = MistSightMetres, StepNoiseScale = WetStepScale },
+
+            // The Chief has the radio herself (STORY, missions 7 and 8).
+            RadioVoice = "er",
+
+            // A first guess: the river at a careful pace is four or five minutes, the camp as long again.
+            TargetSeconds = 600f,
+            Objectives =
+            [
+                new ObjectiveDef("gate", ObjectiveKind.Destroy, "Blow the gate, from inside") { Targets = [.. GateLeaves], Radio = "That's the gate. They're coming in. Go forward and they'll go with you." },
+                new ObjectiveDef("plans", ObjectiveKind.Collect, "Find the plans") { Targets = [Plans], Radio = "You have them. Well done. Hold on there." },
+                new ObjectiveDef("scientists", ObjectiveKind.Rescue, "Free the scientists") { From = "secret" },
+                new ObjectiveDef("mast", ObjectiveKind.Use, "Plant a charge on the radio mast") { Targets = [MastCharge], From = "secret" },
+                new ObjectiveDef("guns", ObjectiveKind.Destroy, "Destroy the anti-air guns") { Targets = [.. Guns], From = "covert" },
+                new ObjectiveDef("camp", ObjectiveKind.Finale, "Take the camp") { After = "gate" },
+            ],
+            Allies = new AlliesDef([.. Commandos], "gate")
+            {
+                Lines = pads,
+                Call = "THE GATE IS DOWN: THE COMMANDOS ARE COMING IN",
+            },
+            Finale = new FinaleDef
+            {
+                Message = "THE CAMP HAS FALLEN",
+                Line = "I'm sorry, Sparrow. It has to be somebody.",
+            },
+
+            // Nobody storms a camp unseen, or without ringing its alarm.
+            BadgesNotOffered = [BadgeKind.NeverSeen, BadgeKind.NoAlarm, BadgeKind.NoKills],
+        };
+    }
+}

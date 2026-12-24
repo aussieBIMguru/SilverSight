@@ -417,11 +417,24 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>Section Chief Maud Ellery, working late: a dark green dress, brown hair up, and an exact look (STORY: "calm, kind, exact").</summary>
     public static Outfit ChiefLook { get; } = TravellerWoman with { Name = "chief", Face = "face_woman_b", Head = "hair_brown", Hair = "hair_all_brown" };
 
+    /// <summary>A soldier of the river camp (JUNGLE): olive, and a bush hat with no badge.</summary>
+    public static Outfit JungleSoldier { get; } = Guard with { Name = "jungle_soldier", Hat = "hat_bush", HatCloth = "cloth_olive" };
+
+    /// <summary>A gun crew or the mast guard: the same olive under a steel helmet.</summary>
+    public static Outfit JungleCrew { get; } = Guard with { Name = "jungle_crew", Hat = "helmet_steel", HatCloth = "cloth_olive", Face = "face_guard_b", Head = "hair_brown" };
+
+    /// <summary>The camp's officer: olive, the peaked cap.</summary>
+    public static Outfit JungleOfficer { get; } = Guard with { Name = "jungle_officer", Face = "face_guard_b", Head = "hair_brown" };
+
+    /// <summary>A commando: a plain khaki smock and a knitted cap, and nothing on either to say whose he is.</summary>
+    public static Outfit Commando { get; } = new("commando", "face_guard_b", "hair_dark", "cap_knit", "smock_plain", "cloth_khaki", "skin", "boot") { HatCloth = "cloth_khaki" };
+
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
     [
         Guard, Officer, BareHeaded, Crew, CrewWoman, CoatWoman, CoatMan, EveningDress, Sentry, OfficerCoat, Soldier, Commandant, Clerk, Traveller, TravellerWoman,
         Police, Plainclothes, Hired, HiredHat, Guest, GuestDark, EveningDressRed, Waiter, Security, Registry, RegistryWoman, MarshLook, ChiefLook,
+        JungleSoldier, JungleCrew, JungleOfficer, Commando,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

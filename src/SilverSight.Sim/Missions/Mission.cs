@@ -107,7 +107,8 @@ public sealed partial class Mission
 
             _health[i] = Figures.FullHealth;
             _guardHitTick[i] = -1;
-            _innocent[i] = figure.Role != FigureRole.None;
+            // A fighter on the player's side is nobody's to protect: he took his chance.
+            _innocent[i] = figure.Role is not (FigureRole.None or FigureRole.Ally);
 
             // Practice targets and the drill hall's dummies are not people: shooting them is what they are for.
             _counts[i] = _innocent[i] || figure.Guard is { Dummy: false };

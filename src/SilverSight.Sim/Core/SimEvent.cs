@@ -145,6 +145,10 @@ public enum SimEventKind
     LureChirp,
     /// <summary>The stun device was worked: a short hard buzz at the hand.</summary>
     StunBuzz,
+    /// <summary>A mission's staged last moment has begun: the shooting has stopped (GameSim.Finale.cs).</summary>
+    FinaleBegan,
+    /// <summary>In that moment, the allies have turned on the player, who can do nothing more.</summary>
+    FinaleTurned,
 }
 
 /// <summary>One event.</summary>

@@ -24,6 +24,8 @@ public enum PersonState
     Safe,
     /// <summary>Dead.</summary>
     Dead,
+    /// <summary>A fighter on the player's side (<c>People.Allies.cs</c>).</summary>
+    Ally,
 }
 
 /// <summary>One civilian or hostage.</summary>
@@ -34,7 +36,7 @@ public sealed class Person
         Figure = figure;
         Def = def;
         Captor = captor;
-        State = def.Role == FigureRole.Hostage ? PersonState.Held : PersonState.Calm;
+        State = def.Role == FigureRole.Hostage ? PersonState.Held : def.Role == FigureRole.Ally ? PersonState.Ally : PersonState.Calm;
     }
 
     /// <summary>Which figure they are.</summary>
@@ -68,6 +70,12 @@ public sealed class Person
     internal float TalkWait;
     internal float NearSeconds;
     internal int LastLine = -1;
+
+    // An ally's orders (People.Allies.cs): where to go, and what to keep a gun on until when.
+    internal Vector3 AllyGoal;
+    internal int AllyGoalRoom = -1;
+    internal Vector3 AllyAim;
+    internal double AllyAimUntil;
     internal readonly RoutePath Path = new();
 }
 
@@ -190,6 +198,11 @@ public sealed partial class People
             // two seats there is no floor a body's length long to fall on.
             figures.States[i].DownClip = def.Clip == "sit" ? Poses.Find("sit_slump") : def.Clip == "asleep" ? Poses.Find("asleep") : null;
             Hostages += def.Role == FigureRole.Hostage ? 1 : 0;
+            if (def.Role == FigureRole.Ally)
+            {
+                // Nowhere until they are brought in (People.Allies.cs).
+                figures.States[i].Absent = true;
+            }
         }
 
         _people = [.. people];
@@ -336,6 +349,10 @@ public sealed partial class People
                 case PersonState.Leaving:
                     Leave(person, body, stepSeconds, events);
                     ArriveIfSafe(person, body, messages);
+                    break;
+
+                case PersonState.Ally:
+                    StepAlly(person, body, stepSeconds, seconds, events);
                     break;
 
                 case PersonState.Safe:
@@ -515,7 +532,7 @@ public sealed partial class People
     /// <summary>Drops someone to the floor with their hands over their head. A held hostage is already as low as they can get.</summary>
     private void Frighten(Person person)
     {
-        if (person.State is PersonState.Held or PersonState.Safe or PersonState.Dead || _figures.States[person.Figure].IsDown)
+        if (person.State is PersonState.Held or PersonState.Safe or PersonState.Dead or PersonState.Ally || _figures.States[person.Figure].IsDown)
         {
             return;
         }
