@@ -28,6 +28,12 @@ public sealed partial class Guards
     public float PlayerDarkness => _playerDark;
 
     /// <summary>
+    /// Above zero while the player's own torch is on (<see cref="World.TorchDef"/>): they count as lit, and are
+    /// seen this many times further off than usual. Zero with no torch, or with it off. Set by the sim.
+    /// </summary>
+    public float PlayerTorchSeenScale { get; set; }
+
+    /// <summary>
     /// The seconds a guard's notice takes to fill when he sees the whole of someone lit and standing at a
     /// distance: the round's table read as one curve.
     /// </summary>
@@ -69,6 +75,12 @@ public sealed partial class Guards
         float brightness = (light.X + light.Y + light.Z) / 3f;
         float lit = Math.Clamp((brightness - Tuning.DarkBelow) / (Tuning.LitAbove - Tuning.DarkBelow), 0f, 1f);
         _playerDark = 1f - lit;
+
+        // Someone carrying a lit torch is as plain as someone stood under a lamp.
+        if (PlayerTorchSeenScale > 0f)
+        {
+            _playerDark = 0f;
+        }
     }
 
     /// <summary>
@@ -88,7 +100,8 @@ public sealed partial class Guards
         bool outdoors = player.Room >= 0 && _level.Rooms[player.Room].Def.OpenSky;
         float rangeScale = 1f + ((outdoors ? Tuning.OutdoorDarkScale : Tuning.DarkScale) - 1f) * _playerDark;
         float timeScale = 0f;
-        if (player.Alive && distance < Tuning.SightMetres * Tuning.SenseRangeScale * rangeScale && distance > 0.01f)
+        float torchScale = PlayerTorchSeenScale > 0f ? PlayerTorchSeenScale : 1f;
+        if (player.Alive && distance < Tuning.SightMetres * Tuning.SenseRangeScale * rangeScale * torchScale && distance > 0.01f)
         {
             // Where you are in his view: clear, at the edge, or out of it.
             Vector2 forward = new(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw));

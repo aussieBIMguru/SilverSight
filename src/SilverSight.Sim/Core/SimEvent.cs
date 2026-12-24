@@ -153,6 +153,8 @@ public enum SimEventKind
     Lightning,
     /// <summary>Thunder starts to roll. Amount is how long it lasts, in seconds.</summary>
     Thunder,
+    /// <summary>The player's torch was switched. Amount is 1 for on and 0 for off.</summary>
+    TorchSwitched,
 }
 
 /// <summary>One event.</summary>

@@ -715,6 +715,7 @@
     "Passing": null,
     "NoFallDamage": false,
     "Siege": null,
-    "Storm": null
+    "Storm": null,
+    "Tide": null
   }
 }

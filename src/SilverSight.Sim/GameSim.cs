@@ -226,6 +226,7 @@ public sealed partial class GameSim
         DeadSeconds = PlayerDead ? DeadSeconds + stepSeconds : 0f;
         ShowInventory = input.IsHeld(CommandButtons.Inventory);
         StepBlasts(input, stepSeconds);
+        StepTorch(input);
 
         // At a terminal or a safe the controls go to it, and the body stands still. Whatever is still held
         // on getting up counts for nothing until it has been let go.
@@ -251,7 +252,7 @@ public sealed partial class GameSim
 
         PlayerCommand acted = SeatedCommand(Aim.Step(input, gunUp ? Weapons.Current?.Definition : null, stepSeconds));
         StepLean(input, stepSeconds);
-        Player.SpeedScale = 1f + (Aim.Tuning.MoveScale - 1f) * Aim.Zoom;
+        Player.SpeedScale = (1f + (Aim.Tuning.MoveScale - 1f) * Aim.Zoom) * WadeScale;
         Player.Step(Level, State, acted, stepSeconds, Events);
         StepFall();
         Vitals.Step(stepSeconds);
@@ -306,6 +307,7 @@ public sealed partial class GameSim
         StepFinale(stepSeconds);
         StepAllies(stepSeconds);
         StepParties(stepSeconds);
+        StepTide(stepSeconds);
         StepStorm();
         StepNests(stepSeconds);
         StepRadioCues();

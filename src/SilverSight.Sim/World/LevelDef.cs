@@ -523,6 +523,9 @@ public sealed record LevelDef
 
     /// <summary>The storm over the level: lightning on a rhythm and thunder that hides a shot; null for a quiet sky.</summary>
     public StormDef? Storm { get; init; }
+
+    /// <summary>A tide that comes in over part of the level; null for one that stays dry.</summary>
+    public TideDef? Tide { get; init; }
 }
 
 /// <summary>

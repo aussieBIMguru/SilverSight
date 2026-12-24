@@ -44,6 +44,10 @@ public sealed class LevelView : IDisposable
     private readonly bool[] _sceneryDrawn;
     private readonly DoorView[] _doors;
     private readonly PortalView _portals = new();
+    private readonly WaterView _water;
+
+    /// <summary>The height of a tide's water now; far below everything where there is none. Set before each draw.</summary>
+    public float WaterY { get; set; } = float.MinValue;
 
     /// <summary>Builds every room's mesh.</summary>
     /// <param name="device">The graphics device.</param>
@@ -61,6 +65,7 @@ public sealed class LevelView : IDisposable
         _sky = new SkyView(device, level.Def.Sky, textures);
         _figures = new FigureView(device, level, textures);
         _gear = new GearView(device, level, textures);
+        _water = new WaterView(device, level, state, textures);
 
         _rooms = new List<(Texture2D, Mesh)>[level.Rooms.Count];
         _scenery = new List<(Texture2D, Mesh)>[level.Rooms.Count];
@@ -300,6 +305,8 @@ public sealed class LevelView : IDisposable
                 triangles += mesh.TriangleCount;
             }
 
+            triangles += _water.Draw(_world, _device, roomIndex, WaterY);
+
             // Scenery listed under a room with a roof over it is part of that room: a rug, a picture,
             // a curtain. It is drawn with the room, in the room's own light and fog. (It used to be
             // drawn only when the sky was in view, so indoors it was not there at all until a window
@@ -461,6 +468,7 @@ public sealed class LevelView : IDisposable
         }
 
         _sky.Dispose();
+        _water.Dispose();
         _figures.Dispose();
         _gear.Dispose();
     }

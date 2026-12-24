@@ -7823,6 +7823,7 @@
       "Kit": [],
       "SafeRooms": [],
       "SafeAfter": null,
+      "Torch": null,
       "Parties": [],
       "Restricted": [],
       "PassengerCover": false,
@@ -7850,6 +7851,7 @@
     "Passing": null,
     "NoFallDamage": false,
     "Siege": null,
-    "Storm": null
+    "Storm": null,
+    "Tide": null
   }
 }
