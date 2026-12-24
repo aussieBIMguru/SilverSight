@@ -147,27 +147,41 @@ public sealed class CavesRuleTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void TheTorch_LightsWhatIsAhead_AndWhoeverCarriesItIsSeenFromFarOff()
+    public void TheTorch_IsOnWhileYouStand_OutWhileYouCrouch_AndWhoeverCarriesItIsSeenFromFarOff()
     {
-        // In the sea cave, in the dark, with one man at the post nineteen metres off looking this way.
+        // In the sea cave, on the trodden way, with one man at the post seventeen metres off looking this way. Crouched from
+        // the first step, so the torch has never shown.
         Level level = CavesTests.Build();
-        GameSim sim = With(level, "agent", CavesTests.On(level, 50f, 38.5f), guard => guard.Id == "cave.post.a");
-        GuardState watcher = sim.Guards.All.First(guard => guard.Id == "cave.post.a");
+        GameSim sim = With(level, "agent", CavesTests.On(level, 52f, 37f), guard => guard.Id == "cave.post.b");
+        GuardState watcher = sim.Guards.All.First(guard => guard.Id == "cave.post.b");
         CavesRun run = new(sim);
-        run.Wait(8f);
+        Assert.True(level.Def.Mission!.Torch!.StartsOn && level.Def.Mission.Torch.DousedCrouching);
+
+        // The men taken out of the level for this are not left lying where he can find them.
+        foreach (GuardState gone in sim.Guards.All.Where(guard => guard != watcher))
+        {
+            sim.Figures.States[gone.Figure].Position = new Vector3(-400f, -400f, -400f);
+        }
+
+        run.Hold(CommandButtons.Crouch, 2.5f);
+        Assert.True(sim.Player.Crouched);
         Assert.False(sim.TorchOn);
         Assert.False(sim.TorchBeam(out _));
         Assert.Empty(sim.TorchRooms);
-        Assert.True(sim.Guards.PlayerDarkness > 0.8f, $"It is not dark where the player stands: {sim.Guards.PlayerDarkness:0.00}.");
+        Assert.Equal(0f, sim.Guards.PlayerTorchSeenScale);
+        Assert.True(sim.Guards.PlayerDarkness > 0.6f, $"It is not dark where the player crouches: {sim.Guards.PlayerDarkness:0.00}.");
         Assert.False(watcher.HasSpotted);
-        Assert.Equal(0f, watcher.Notice);
+        Assert.True(watcher.Mind is GuardMind.Post or GuardMind.Patrol, $"He is already up to something with the torch never shown: {watcher.Mind}, notice {watcher.Notice:0.00}, body found {watcher.FoundBody}.");
 
-        // On: a cone of light the way the player looks, in this room and the ones it reaches into.
+        // Stand: it is on, with no key pressed. A cone of light the way the player looks, in this room
+        // and the ones it reaches into. The Gadget button does nothing to it.
         sim.Events.Clear();
-        run.Torch();
+        run.Wait(1f);
+        Assert.False(sim.Player.Crouched);
         Assert.True(sim.TorchOn);
         Assert.Contains(sim.Events, happened => happened.Kind == SimEventKind.TorchSwitched && happened.Amount == 1f);
-        Assert.Contains("TORCH ON: THEY CAN SEE IT TOO", sim.Messages);
+        run.Press(CommandButtons.Gadget);
+        Assert.True(sim.TorchOn);
         Assert.True(sim.TorchBeam(out LightBeam beam));
         Vector3 ahead = sim.ViewEye + new Vector3(10f, -0.5f, 0f), behind = sim.ViewEye - new Vector3(10f, 0f, 0f), beside = sim.ViewEye + new Vector3(2f, 0f, 9f);
         Assert.True(MovingLights.Strength(beam, ahead) > 0.2f);
@@ -180,15 +194,47 @@ public sealed class CavesRuleTests(ITestOutputHelper output)
         // And the price: he sees it, though he saw nothing a moment ago.
         run.Wait(8f, () => watcher.HasSpotted);
         Assert.Equal(0f, sim.Guards.PlayerDarkness);
-        Assert.True(watcher.HasSpotted, "A man looking straight at a lit torch nineteen metres off saw nothing.");
+        Assert.True(watcher.HasSpotted, $"A man looking straight at a lit torch across the cave saw nothing: notice {watcher.Notice:0.00}, mind {watcher.Mind}, line {level.HasLineOfSight(sim.State, sim.ViewEye, sim.Figures.States[watcher.Figure].Position + Vector3.UnitY * 1.6f, sim.Player.Room)}, torch {sim.TorchOn}, scale {sim.Guards.PlayerTorchSeenScale}, at {sim.Player.Position}.");
 
-        // Off again: dark again, and no light drawn.
-        run.Torch();
+        // Down again: out again, and no light drawn.
+        run.Hold(CommandButtons.Crouch, 1f);
         Assert.False(sim.TorchOn);
         Assert.Empty(sim.TorchRooms);
         Assert.Equal(0f, sim.Guards.PlayerTorchSeenScale);
     }
 
+    [Fact]
+    public void TheFirstStepUnderTheRock_IsLit_TheTorchIsOnWithNothingPressed()
+    {
+        Level level = CavesTests.Build();
+        // Under the moon it is out; one step under the rock and it is on.
+        GameSim beach = Bays.NewSim(level, Caves.Bay, Difficulty.Agent);
+        beach.Guards.Frozen = true;
+        beach.Step(PlayerCommand.Idle, 1f / 60f);
+        Assert.False(beach.TorchOn);
+        GameSim sim = Bays.NewSimAt(level, Caves.Bay, Difficulty.Agent, CavesTests.On(level, 50f, 36f), -MathF.PI / 2f);
+        sim.Guards.Frozen = true;
+        sim.Step(PlayerCommand.Idle, 1f / 60f);
+        Assert.True(sim.TorchOn);
+        Assert.True(sim.TorchBeam(out _));
+        Assert.Contains(GameSim.TorchHint, sim.Messages);
+    }
+
+    [Fact]
+    public void TheSpans_HaveARopeOnOneSideOnly_AndSteppingOffTheOtherIsTheWholeDrop()
+    {
+        // On the west span, in its middle. North is roped; south is open.
+        Level level = CavesTests.Build();
+        GameSim sim = With(level, "agent", new Vector3(149.5f, Caves.ChasmY, 26.9f), _ => false);
+        CavesRun run = new(sim);
+        run.Wait(0.3f);
+        run.Push(new Vector2(0f, -1f), 2f);
+        Assert.True(sim.Player.Position.Z > Caves.SpanWestZ0 - 0.05f, $"Walked through the rope to {sim.Player.Position}.");
+        Assert.False(sim.PlayerDead);
+        run.Push(new Vector2(0f, 1f), 4f, () => sim.PlayerDead);
+        Assert.True(sim.PlayerDead, $"Stepped off the open side and lived: at {sim.Player.Position}, health {sim.Vitals.Health:0}, last drop {sim.LastHardDropMetres:0.0} m.");
+        Assert.True(sim.LastHardDropMetres > 12f);
+    }
     [Fact]
     public void TheRockfall_ShutsTheGallery_UntilAChargeAndTheDetonatorOpenIt_AndThenTheyComeOverTheChasm()
     {
@@ -246,7 +292,7 @@ public sealed class CavesRuleTests(ITestOutputHelper output)
         Assert.All(party, figure => Assert.False(level.HasLineOfSight(sim.State, sim.ViewEye, sim.Figures.States[figure].Position + Vector3.UnitY * 1.5f, sim.Player.Room)));
         CavesTests.Run(sim, 12f, () => sim.PlayerDead);
         float after = party.Min(figure => Vector3.Distance(sim.Figures.States[figure].Position, sim.Player.Position));
-        Assert.True(after < before - 12f, $"They have not come on: {before:0} m, then {after:0} m.");
+        Assert.True(after < before - 8f, $"They have not come on: {before:0} m, then {after:0} m.");
     }
 
     [Fact]

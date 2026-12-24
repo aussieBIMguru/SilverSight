@@ -35,7 +35,7 @@ public static partial class Caves
     public const float LandX = 244f, LandZ = 72f;
 
     /// <summary>The heights of the ground: the sea's bed at the land's west edge, the beach, the sea cave and gallery, the chasm's rims, the crystal chamber, the door, and the chasm's floor.</summary>
-    public const float SeaBedY = -0.5f, BeachY = 0.5f, CaveY = -0.3f, ChasmY = 3f, CrystalY = 6f, DoorY = 7.5f, PitY = -9f;
+    public const float SeaBedY = -0.5f, BeachY = 0.5f, CaveY = -0.3f, ChasmY = 3f, CrystalY = 6f, DoorY = 7.5f, PitY = -13f;
 
     /// <summary>The height of the sea, and of the water in the caves before the tide turns.</summary>
     public const float SeaY = -0.12f;
@@ -123,15 +123,16 @@ public static partial class Caves
     private static readonly RoomLook Frame = new("door_frame", "deck_plate", "door_frame");
 
     /// <summary>
-    /// A night with no moon, under the cliff: dark enough that the shore watch see nobody who keeps out
+    /// A low moon over the sea, and the cliff's shadow: light enough to see the beach by (R29: the first
+    /// screen was black), and still dark enough that the shore watch see nobody who keeps out
     /// of their fire's light (<see cref="Actors.GuardTuning.DarkBelow"/>). A first guess.
     /// </summary>
-    public static readonly Vector3 Night = new(0.12f, 0.13f, 0.17f);
+    public static readonly Vector3 Night = new(0.34f, 0.4f, 0.54f);
 
     /// <summary>Inside: almost nothing. What you see by is your torch, theirs, and the lamps at their posts.</summary>
-    public static readonly Vector3 Dark = new(0.032f, 0.036f, 0.044f);
+    public static readonly Vector3 Dark = new(0.085f, 0.095f, 0.112f);
 
-    private static readonly Vector3 SeaMist = new(0.035f, 0.045f, 0.06f), CaveBlack = new(0.008f, 0.01f, 0.013f);
+    private static readonly Vector3 SeaMist = new(0.1f, 0.13f, 0.2f), CaveBlack = new(0.012f, 0.015f, 0.019f);
     private static readonly Vector3 WarmLamp = new(1.35f, 0.95f, 0.5f), CrystalGlow = new(0.3f, 0.95f, 0.9f), DeepGlow = new(1.2f, 0.34f, 0.12f);
 
     /// <summary>Builds the level. Any trouble the builder had is in <paramref name="problems"/>.</summary>
@@ -170,7 +171,7 @@ public static partial class Caves
         {
             // The sea beyond the beach runs in, and is as dark as the night (R29): as painted it was the
             // brightest thing in the level.
-            Sky = new SkyDef(night.Zenith, SeaMist, SeaY, built.Sky.SeaTexture, built.Sky.SkyTexture) { SeaFlow = new Vector2(0.3f, 0.1f), SeaTint = new Vector3(0.3f, 0.33f, 0.38f) },
+            Sky = new SkyDef(new Vector3(0.025f, 0.04f, 0.1f), SeaMist, SeaY, built.Sky.SeaTexture, built.Sky.SkyTexture) { SeaFlow = new Vector2(0.3f, 0.1f), SeaTint = new Vector3(0.3f, 0.33f, 0.38f) },
             Tide = BuildTide(),
         };
     }
@@ -192,6 +193,40 @@ public static partial class Caves
         return null;
     }
 
+    /// <summary>Whether a point in plan is in one of the chasm's two drops.</summary>
+    public static bool InChasm(float x, float z) =>
+        z > ChasmNorth && z < ChasmSouth && ((x > ChasmWestX0 && x < ChasmWestX1) || (x > ChasmEastX0 && x < ChasmEastX1));
+
+    /// <summary>Whether a point in plan is solid rock: on the land, in no open place, and not over the chasm.</summary>
+    public static bool IsRock(float x, float z) => x > 0f && x < DoorX + 0.5f && z > 0f && z < LandZ && OpenAt(x, z) is null && !InChasm(x, z);
+
+    /// <summary>
+    /// How far a point in plan is from the nearest rock, looking sixteen ways, up to <paramref name="most"/>;
+    /// and which way that rock is.
+    /// </summary>
+    public static float ClearOf(float x, float z, float most, out Vector2 towards)
+    {
+        float nearest = most;
+        towards = Vector2.UnitX;
+        for (int way = 0; way < 16; way++)
+        {
+            (float sin, float cos) = MathF.SinCos(way * MathF.Tau / 16f);
+            for (float along = 0.25f; along < nearest; along += 0.25f)
+            {
+                if (IsRock(x + cos * along, z + sin * along))
+                {
+                    nearest = along;
+                    towards = new Vector2(cos, sin);
+                    break;
+                }
+            }
+        }
+
+        return nearest;
+    }
+
+    /// <inheritdoc cref="ClearOf(float, float, float, out Vector2)"/>
+    public static float ClearOf(float x, float z, float most) => ClearOf(x, z, most, out _);
     /// <summary>
     /// Makes each piece of ground what it is: the beach keeps the sky; everything else gets the roof its
     /// open place has, a little higher or lower from one piece to the next, and the dark.
@@ -207,19 +242,22 @@ public static partial class Caves
         Open place = OpenAt(middle.X, middle.Y) ?? Opens[0];
         if (place.Stage == 1)
         {
-            return room with { Look = Sand, Ambient = Night, Fog = new FogDef(SeaMist, 12f, 70f), LightCell = 2f, TextureMetres = 3f };
+            return room with { Look = Sand, Ambient = Night, Fog = new FogDef(SeaMist, 20f, 120f), LightCell = 2f, TextureMetres = 3f };
         }
 
         // The yard gave it the cliff's height over its highest corner; take that off to find the corner.
         float highest = room.CeilingY - CliffHeight;
         float uneven = place.Head > 5f ? Chance((int)middle.X, (int)middle.Y, 11) * 1.6f - 0.4f : Chance((int)middle.X, (int)middle.Y, 12) * 0.3f;
+
+        // A vault, not a box: the roof of a high place comes down towards its walls (R29).
+        float vault = place.Head > 4.5f ? 0.5f + 0.5f * Math.Clamp((ClearOf(middle.X, middle.Y, 7f) - 1f) / 5f, 0f, 1f) : 1f;
         return room with
         {
             OpenSky = false,
-            CeilingY = highest + place.Head + uneven,
+            CeilingY = highest + MathF.Max(2.5f, place.Head * vault) + uneven,
             Look = Rock,
             Ambient = Dark,
-            Fog = new FogDef(CaveBlack, 5f, 44f),
+            Fog = new FogDef(CaveBlack, 7f, 52f),
             LightCell = 2f,
             TextureMetres = 3f,
             Echo = place.Head > 5f ? 0.95f : 0.8f,
@@ -261,9 +299,6 @@ public static partial class Caves
     {
         (float X0, float Z0, float X1, float Z1, string Texture)[] outcrops =
         [
-            // The beach.
-            (17f, 21f, 20.5f, 25f, "cave_rock"), (26f, 43f, 29.5f, 46f, "cave_rock"), (14f, 50f, 17f, 53f, "cave_rock"), (32f, 16f, 35f, 19.5f, "cave_rock"),
-
             // The sea cave: two pillars from floor to roof.
             (57f, 31f, 60f, 34.5f, "cave_rock"), (67f, 41f, 70.5f, 44f, "cave_rock"),
 
@@ -310,6 +345,9 @@ public static partial class Caves
         public Yard Yard { get; } = yard;
 
         public List<string> Trouble { get; } = trouble;
+
+        /// <summary>Places in plan that rock is not grown over: where people stand, lamps, cover, the set pieces.</summary>
+        public List<Vector2> Kept { get; } = [];
 
         /// <summary>The ground at a point, or the first ground there is with a note of trouble if there is none there.</summary>
         public string At(float x, float z, string what)
