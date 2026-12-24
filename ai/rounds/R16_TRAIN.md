@@ -81,6 +81,7 @@ Mission 2 as a real level: a sleeper train at night, carrying the dossier west, 
 - **"that guy sittings knees go through his coat"**: seated passengers wear travelling clothes with no skirts; the long coat is for people on their feet.
 - **"can internal panelling be neater less timbery and aligned panels to windows, seating etc."**: everything inside is set out on one panel width, 0.85 m. A carriage and its gangway are 25 panels, a window two, bays four apart, a berth and its wall five, and the wall's pattern repeats every three. The wall is a wooden dado to sill height and cream panels above.
 - An overlap rule caught the first gangways: two openings may not share a stretch of one edge, so a gangway is two rooms, doors north and ladders south.
+- **24 Dec 2026, Gavin's second play** (branch `pt-train`): the clipping and the "made" rule. See Feedback rows 11 to 14.
 
 ## Not seen, not played, not heard
 
@@ -119,6 +120,25 @@ Mission 2 as a real level: a sleeper train at night, carrying the dossier west, 
 | 10 | "a smoked out carriage lets you walk through and past even standing guards unseen?" | Yes: nobody sees into, out of or through steam, at any distance. Left as it is; a "not within arm's reach" rule would make it useless in a 1.2 m aisle |
 
 Not seen after this batch: the kettle in the hand, a gantry going over, a guard ducking, the brake stopping the land, the rear falling away, a seated cower, a soldier standing up, the view from a seat, the HUD's PASSENGER line. All are tested in the sim; none has been watched. Balance is a guess: 21 soldiers aboard now, against an easier way through.
+
+**Gavin's second play, 24 Dec 2026.** His words: "Passengers on train still clip things, sleeping ones heads stick out into corridor walls. If not already the case secret and upward should fail if you get 'made' before decoupling the guard car i think, unless by someone on the roof. That or theres intercom systems guards can use like alarnms to warn the other cars for failure?"
+
+| # | What Gavin said | Kind | What was found and done |
+|---|---|---|---|
+| 11 | "Passengers on train still clip things" | Bug | Three causes, all found by a new test that holds every drawn part of everyone sat or lying on the train clear of walls, seats, backs, tables and bunks, at rest, frightened and knocked out (`TrainBodyTests`; it listed several hundred faults before the fixes). (a) The seated cower had its lean the wrong way round: a torso leans forward on a negative pitch, and the pose had it positive, so everyone frightened in a seat threw themselves back through the seat's back. Seen in a still before and after. (b) Its elbows were held out sideways, through the wall beside a window seat. They are forward now. (c) Someone knocked out or killed in a seat was slid forward and laid flat on their back, and between two seats a body's length does not fit: they lay through the seat behind. They now slump where they sit, forearms on knees (new pose `sit_slump`). The same for a soldier struck in his seat; one who is shot is no longer stood up first and then dropped |
+| 12 | "sleeping ones heads stick out into corridor walls" | Bug | A body lying down lies behind where its feet were. The sleepers faced the window, so head and shoulders lay through the corridor partition. They face the corridor now: head to the window, the whole of them on the bunk. The asleep pose was the fall's end pose, arms flung wider than a bunk; it has its own now, arms in, hands on the stomach. Frightened or knocked out in bed, they stay lying as they were (they used to kneel up in the bunk) |
+| 13 | "secret and upward should fail if you get 'made' before decoupling the guard car... unless by someone on the roof" | Design change | It was not the case: being made cost nothing but the alarm. Now, on Secret Agent and Covert Agent, there is an objective "Don't be made inside the train before the rear is dropped". The moment any soldier inside the train sees you for what you are, it fails and the mission can no longer be completed. A man standing on a roof or a plank when he sees you does not break it; if he comes down and others find you, they do. It lifts when the rear is uncoupled. On Agent there is no such rule |
+| 14 | "That or theres intercom systems guards can use like alarms to warn the other cars" | Design change, not taken | The alternative. Not built: the direct rule was the default asked for. If the direct rule plays as too harsh, this is the softer version: a man who makes you has to reach one of the three alarm buttons already aboard (dining car, first sleeper, first day coach) before it counts, which gives you the seconds to stop him |
+
+**Decisions to log** (for DECISIONS; not numbered here):
+
+- TRAIN, Secret Agent and up: made inside the train before the rear is dropped fails the mission; a roof man's sighting does not count; lifts at the uncoupling. New `AvoidRule.Made` with `ObjectiveDef.ExceptRooms`. Gavin's ask of 24 Dec 2026; the intercom variant is the alternative if it is too harsh. A first guess, not played.
+- Anyone struck where they sit or lie stays there (slumped in the seat, or lying as they lay), in every level, in place of being slid off the seat and laid flat. `FigureState.DownClip`. Supersedes the "goes forward onto clear floor" of row 6.
+- "Made" is a guard's certainty (`HasSpotted`), the same moment the cover is blown. A trespass warning, a searcher's doubt and a raised alarm that nobody's eyes caused are not it.
+
+Seen in stills after this batch: a frightened passenger in a day-coach window seat, before (head back through the seat) and after (bent forward, hands by the head, clear of wall and seat back); a knocked-out passenger slumped in the same seat; a sleeper on her bunk, head to the window, hands on her stomach; the same berth's doorway from the corridor with nothing through the wall; the passenger at rest. Not seen: a soldier slumped in his seat, a sleeper knocked out, the new objective's line in the dossier (it is past page 1, and no launch argument turns the page) or on the HUD, the failure message in play. The rule has never been played: whether it is fair with four searchers checking faces is a guess.
+
+Noticed and left alone, outside TRAIN: the kneeling poses used elsewhere (`cower`, `held`) have the same positive pitch on torso and head that the seated cower had, so they lean and look back, not forward, though their comments say "head bowed". Nobody has complained of them; they want a look.
 ## First hostile review (24 Dec 2026)
 
 A fresh session that had not built the level took 88 stills and ran bots against it. Its findings, and what was done. "Broken" items each have a test that fails without the fix.

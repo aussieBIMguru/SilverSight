@@ -109,6 +109,8 @@ public sealed partial class Mission
             // Practice targets and the drill hall's dummies are not people: shooting them is what they are for.
             _counts[i] = _innocent[i] || figure.Guard is { Dummy: false };
         }
+
+        SetUpMade(level);
     }
 
     /// <summary>The rooms that are the way out at this difficulty: where a hostage is safe. Empty if there is none.</summary>
@@ -334,6 +336,7 @@ public sealed partial class Mission
         }
 
         _ruleKill = _ruleTouch = _ruleHarm = _ruleAlarm = _ruleSeen = _ruleChallenged = false;
+        _ruleMade = false;
         Leave(sim);
     }
 
@@ -472,6 +475,7 @@ public sealed partial class Mission
 
         _alarmWasOn = alarm;
         _ruleChallenged |= sim.Guards.Challenged;
+        NoteMade(sim);
         Stats.HostagesSaved = sim.People.HostagesSafe;
         Stats.HostagesLost = sim.People.HostagesDead;
         if (!Stats.Seen)

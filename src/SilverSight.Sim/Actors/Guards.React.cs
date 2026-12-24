@@ -60,7 +60,13 @@ public sealed partial class Guards
         if (hit.WentDown)
         {
             _figures.Play(figure, ChooseFall(body, hit.Zone, part, localPoint, along, big), 0.08f);
-            guard.Knock += push * (big ? Tuning.BigKnockMetres : Tuning.KnockMetres);
+
+            // A man who slumps in his seat is not shoved along the floor by the round.
+            if (body.DownClip is null)
+            {
+                guard.Knock += push * (big ? Tuning.BigKnockMetres : Tuning.KnockMetres);
+            }
+
             DropGun(index, push, nearby: true, events);
             if (!byGuard)
             {

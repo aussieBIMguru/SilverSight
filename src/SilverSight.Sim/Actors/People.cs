@@ -61,7 +61,6 @@ public sealed class Person
     internal float Speed;
     internal float ReplanIn;
     internal bool Warned;
-    internal bool OffSeat;
     internal bool Fleeing;
     internal int RoundAt;
     internal float RoundWait;
@@ -124,53 +123,8 @@ public sealed partial class People
     private static readonly PoseClip Held = Poses.Find("held");
     private static readonly PoseClip Cower = Poses.Find("cower");
 
-    /// <summary>How far forward of a seat someone who falls out of it lands, in metres: into the room in front, not through the seat.</summary>
+    /// <summary>How far forward of a seat someone who gets up out of it stands, in metres: on the floor in front, not in the seat.</summary>
     public const float OffSeatMetres = 0.75f;
-
-    /// <summary>
-    /// Someone sat down who is knocked out or killed goes forward off the seat, once: the fall is played
-    /// where there is floor for it. Sat where the level put them, they are inside the seat's box.
-    /// </summary>
-    private void SlideOffSeat(Person person, FigureState body)
-    {
-        if (person.Def.Clip != "sit" || person.OffSeat)
-        {
-            return;
-        }
-
-        // Forward if there is floor there; if a table or desk is in front, to one side or the other.
-        person.OffSeat = true;
-        Vector3 forward = new(-MathF.Sin(body.Yaw), 0f, -MathF.Cos(body.Yaw)), side = new(forward.Z, 0f, -forward.X);
-        ReadOnlySpan<Vector3> ways = [forward, side, -side, forward * 1.5f, side * 1.5f, -side * 1.5f, forward + side, forward - side];
-        foreach (Vector3 way in ways)
-        {
-            Vector3 there = body.Position + way * OffSeatMetres;
-            if (FloorIsClear(there, body.Room))
-            {
-                body.Position = there;
-                return;
-            }
-        }
-    }
-
-    /// <summary>Whether a spot is inside the room and not inside anything standing on its floor.</summary>
-    private bool FloorIsClear(Vector3 at, int room)
-    {
-        if (room < 0 || !_level.Rooms[room].ContainsPlan(new Vector2(at.X, at.Z)))
-        {
-            return false;
-        }
-
-        foreach (PropDef prop in _level.Def.Props)
-        {
-            if (prop.Min.Y < at.Y + 0.3f && prop.Max.Y > at.Y && at.X > prop.Min.X && at.X < prop.Max.X && at.Z > prop.Min.Z && at.Z < prop.Max.Z)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
 
     /// <summary>How someone with nothing to fear holds themselves: standing, or sat down if the level sat them.</summary>
     private static PoseClip RestOf(Person person) => person.Def.Clip is "sit" or "asleep" ? Poses.Find(person.Def.Clip) : Idle;
@@ -227,6 +181,10 @@ public sealed partial class People
             Person person = new(i, def, captor);
             people.Add(person);
             figures.Play(i, person.State == PersonState.Held ? Held : RestOf(person), 0f);
+
+            // Struck where they sit or lie, they stay there: slumped in the seat, or as they lay. Between
+            // two seats there is no floor a body's length long to fall on.
+            figures.States[i].DownClip = def.Clip == "sit" ? Poses.Find("sit_slump") : def.Clip == "asleep" ? Poses.Find("asleep") : null;
             Hostages += def.Role == FigureRole.Hostage ? 1 : 0;
         }
 
@@ -295,14 +253,12 @@ public sealed partial class People
                 EndWarning(person);
                 person.State = PersonState.Dead;
                 body.GivesWay = false;
-                SlideOffSeat(person, body);
                 continue;
             }
 
             if (body.KnockedOut)
             {
                 EndWarning(person);
-                SlideOffSeat(person, body);
                 continue;
             }
 
@@ -563,11 +519,12 @@ public sealed partial class People
             person.State = PersonState.Cowering;
             person.Path.Clear();
             person.Speed = 0f;
-            bool sat = person.Def.Clip == "sit" && !person.OffSeat;
-            person.Fleeing = !sat && person.Before == PersonState.Calm && PlanFlight(person);
+            // Sat down they cower where they sit; in bed they lie still. Neither gets up and runs.
+            bool sat = person.Def.Clip == "sit", inBed = person.Def.Clip == "asleep";
+            person.Fleeing = !sat && !inBed && person.Before == PersonState.Calm && PlanFlight(person);
             if (!person.Fleeing)
             {
-                _figures.Play(person.Figure, sat ? Poses.Find("sit_cower") : Cower, 0.2f);
+                _figures.Play(person.Figure, sat ? Poses.Find("sit_cower") : inBed ? Poses.Find("asleep") : Cower, 0.2f);
             }
         }
 

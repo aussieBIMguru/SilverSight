@@ -80,6 +80,12 @@ public sealed class FigureState
     /// <summary>How an animated figure is held at this step.</summary>
     public Pose Pose { get; } = new();
 
+    /// <summary>
+    /// What it sinks into if it goes down where it is, in place of any fall: slumped in the seat it is
+    /// sat in, or lying as it lay in a bed. Null for someone on their feet, who falls to the floor.
+    /// </summary>
+    public PoseClip? DownClip { get; internal set; }
+
     /// <summary>Id of the gun in its hand, or null. See <see cref="Weapons.Arsenal"/>.</summary>
     public string? Gun { get; internal set; }
 
@@ -266,7 +272,12 @@ public sealed partial class Figures
         }
 
         float fallen = (float)Math.Clamp((seconds - state.DownAtSeconds) / FallSeconds, 0.0, 1.0);
-        Pose.Blend(_clipPose, Poses.Down, fallen * fallen, into);
+        if (state.DownClip is PoseClip rests)
+        {
+            rests.Sample(rests.Length, _downPose);
+        }
+
+        Pose.Blend(_clipPose, state.DownClip is null ? Poses.Down : _downPose, fallen * fallen, into);
     }
 
     /// <summary>Where every part of a figure is in the world at a time.</summary>

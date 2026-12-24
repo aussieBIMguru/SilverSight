@@ -68,6 +68,13 @@ public enum AvoidRule
     /// looking for you, standing at the way out does not end the mission. Lose them, and it does.
     /// </summary>
     Followed,
+
+    /// <summary>
+    /// Nobody may see you for what you are, except someone standing where he cannot pass the word on
+    /// (<see cref="ObjectiveDef.ExceptRooms"/>): a man alone on a train's roof. Unlike <see cref="Seen"/>
+    /// it is about who saw, and where he stood when he did.
+    /// </summary>
+    Made,
 }
 
 /// <summary>Men called out some seconds after a mission's staged shot, by the wave they were held in.</summary>
@@ -139,6 +146,12 @@ public sealed record ObjectiveDef(string Id, ObjectiveKind Kind, string Text)
     /// though they are set against you: a hired watcher among police.
     /// </summary>
     public string[] Except { get; init; } = [];
+
+    /// <summary>
+    /// For <see cref="AvoidRule.Made"/>: ids of the rooms where a man who sees you for what you are does
+    /// not break the rule, because from there he can tell nobody.
+    /// </summary>
+    public string[] ExceptRooms { get; init; } = [];
 
     /// <summary>A line from your handler when this is done, or when this rule lifts; null for none.</summary>
     public string? Radio { get; init; }

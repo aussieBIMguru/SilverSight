@@ -123,6 +123,7 @@ public sealed partial class Mission
                     // Never broken: while you are followed the way out simply does not count (see Leave).
                     AvoidRule.Followed => false,
                     AvoidRule.LoseGround => sim.FloorsLost > 0,
+                    AvoidRule.Made => _ruleMade,
                     _ => _ruleTouch,
                 };
                 if (broken)

@@ -19,8 +19,9 @@ public sealed partial class Guards
     /// </summary>
     private void NoteHurt(int index, Vector3 from)
     {
+        // A seated man is not stood up here: being alert gets him up on his next step, if he is still
+        // alive for it. Stood up first, a man killed by the same shot fell back through his seat.
         Wake(index);
-        StandUp(index);
         GuardState guard = _guards[index];
         if (guard.Def.Dummy)
         {
