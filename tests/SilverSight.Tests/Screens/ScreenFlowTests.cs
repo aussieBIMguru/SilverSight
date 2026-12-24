@@ -315,14 +315,25 @@ public sealed class ScreenFlowTests : IDisposable
 
         // Closed at Secret Agent counts at Agent, with no time of its own there, and not at Covert Agent.
         Press(flow, FlowKey.Back, FlowKey.Left, FlowKey.Confirm);
-        desk = flow.View();
+        desk = DeskShowingPlatform(flow);
         Assert.EndsWith("CLOSED", desk.Lines.Single(line => line.StartsWith("-- PLATFORM", StringComparison.Ordinal)), StringComparison.Ordinal);
         Press(flow, FlowKey.Back, FlowKey.Right, FlowKey.Right, FlowKey.Confirm);
-        Assert.EndsWith("OPEN", flow.View().Lines.Single(line => line.StartsWith("-- PLATFORM", StringComparison.Ordinal)), StringComparison.Ordinal);
+        Assert.EndsWith("OPEN", DeskShowingPlatform(flow).Lines.Single(line => line.StartsWith("-- PLATFORM", StringComparison.Ordinal)), StringComparison.Ordinal);
 
         // The card in the drawer has the field time.
         Press(flow, FlowKey.Back, FlowKey.Back);
         Assert.Equal("FILE 1   SPARROW  0/12  2:05  SECRET AGENT", flow.View().Lines[0]);
+    }
+
+    /// <summary>The desk scrolls round the pick now there are more folders than rows: move down until Platform's tab is shown.</summary>
+    private static FlowView DeskShowingPlatform(ScreenFlow flow)
+    {
+        for (int press = 0; press < 20 && !flow.View().Lines.Any(line => line.StartsWith("-- PLATFORM", StringComparison.Ordinal)); press++)
+        {
+            flow.Press(FlowKey.Down);
+        }
+
+        return flow.View();
     }
 
     [Fact]

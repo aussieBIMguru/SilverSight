@@ -141,6 +141,7 @@ public static partial class StoryBook
         5 => "embassy.guestlist",
         6 => "archive.carbon",
         8 => "jungle.manifest",
+        7 => "shipyard.matchbook",
         _ => null,
     };
 

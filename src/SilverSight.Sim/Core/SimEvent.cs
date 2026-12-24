@@ -149,6 +149,10 @@ public enum SimEventKind
     FinaleBegan,
     /// <summary>In that moment, the allies have turned on the player, who can do nothing more.</summary>
     FinaleTurned,
+    /// <summary>Lightning: the sky is lit for a moment. Amount is how long, in seconds.</summary>
+    Lightning,
+    /// <summary>Thunder starts to roll. Amount is how long it lasts, in seconds.</summary>
+    Thunder,
 }
 
 /// <summary>One event.</summary>

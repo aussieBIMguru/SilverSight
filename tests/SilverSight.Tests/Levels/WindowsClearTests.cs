@@ -125,6 +125,16 @@ public sealed class WindowsClearTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void Shipyard_NothingCoversAWindow()
+    {
+        LevelDef def = Shipyard.Build(out _);
+        List<string> found = Covered(def);
+        found.ForEach(output.WriteLine);
+        Assert.True(def.Props.Count(IsPane) >= 5, "The quay's lit windows and skylights were not found.");
+        Assert.Empty(found);
+    }
+
+    [Fact]
     public void Platform_NothingCoversAWindow()
     {
         LevelDef def = PlatformRig.Build(out _);

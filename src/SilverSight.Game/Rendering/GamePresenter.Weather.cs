@@ -1,0 +1,94 @@
+using Microsoft.Xna.Framework;
+using SilverSight.Engine.Rendering;
+using SilverSight.Sim;
+using N = System.Numerics;
+
+namespace SilverSight.Game.Rendering;
+
+// What a storm and its marksmen look like (SHIPYARD): rain as streaks round the eye while it is out of
+// doors, a flash that lights the ground with each stroke of lightning, and for a marksman taking aim the
+// glint of his scope and the thin line of his sight through the rain, brighter as his aim settles.
+public sealed partial class GamePresenter
+{
+    /// <summary>How many streaks of rain are drawn, how far out from the eye, and over what height. First guesses.</summary>
+    public const int RainStreaks = 110;
+
+    /// <inheritdoc cref="RainStreaks"/>
+    public const float RainReach = 11f;
+
+    /// <inheritdoc cref="RainStreaks"/>
+    public const float RainHeight = 8f;
+
+    /// <summary>How fast the rain falls, in metres a second, how long a streak is, and how far it leans with the wind.</summary>
+    public const float RainSpeed = 15f;
+
+    /// <inheritdoc cref="RainSpeed"/>
+    public const float RainStreak = 0.75f;
+
+    /// <inheritdoc cref="RainSpeed"/>
+    public const float RainLean = 0.22f;
+
+    /// <summary>How far a flash of lightning lights the ground round the player, in metres.</summary>
+    public const float LightningRadius = 90f;
+
+    private static readonly Color RainColour = new(92, 104, 120);
+    private static readonly Color SightDim = new(120, 26, 20), SightBright = new(255, 70, 50), Glint = new(255, 250, 235);
+
+    /// <summary>A stroke of lightning: for a moment everything near is lit from overhead.</summary>
+    private void Lightning(GameSim sim)
+    {
+        if (!Calm)
+        {
+            _lights.AddFlash(sim.Level, sim.State, sim.Player.Eye + N.Vector3.UnitY * 3f, LightningRadius);
+        }
+    }
+
+    /// <summary>Adds the rain and any marksman's line of sight to the lines drawn in the scene.</summary>
+    private void AddWeather(GameSim sim, in CameraPose camera)
+    {
+        N.Vector3 eye = camera.Eye;
+        foreach (NestSight sight in sim.NestSights)
+        {
+            // The line: from his scope to where it rests on you, dim at first and bright as he is about to fire.
+            Color line = Color.Lerp(SightDim, SightBright, sight.Aim);
+            _lines.Add(sight.Eye.ToXna(), sight.Target.ToXna(), line);
+
+            // The glint: a small star at the scope, the same size on the screen however far off it is.
+            float size = MathF.Max(0.05f, N.Vector3.Distance(eye, sight.Eye) * (0.006f + 0.006f * sight.Aim));
+            Vector3 at = sight.Eye.ToXna();
+            _lines.Add(at - Vector3.UnitY * size, at + Vector3.UnitY * size, Glint);
+            _lines.Add(at - Vector3.UnitX * size, at + Vector3.UnitX * size, Glint);
+            _lines.Add(at - Vector3.UnitZ * size, at + Vector3.UnitZ * size, Glint);
+        }
+
+        if (sim.Level.Def.Storm is not { Rain: true } || camera.Room < 0 || !sim.Level.Rooms[camera.Room].Def.OpenSky)
+        {
+            return;
+        }
+
+        // Each streak has its own place in a box that travels with the eye, and falls through it over and
+        // over: the same streaks every frame, so nothing is made here.
+        float fallen = (float)(sim.Seconds * RainSpeed % RainHeight);
+        for (int i = 0; i < RainStreaks; i++)
+        {
+            float hx = Hash(i, 1), hz = Hash(i, 2), hy = Hash(i, 3);
+            float x = eye.X + Wrap(hx * RainReach * 2f - eye.X, RainReach * 2f) - RainReach;
+            float z = eye.Z + Wrap(hz * RainReach * 2f - eye.Z, RainReach * 2f) - RainReach;
+            float y = eye.Y + RainHeight * 0.6f - Wrap(hy * RainHeight + fallen, RainHeight);
+            _lines.Add(new Vector3(x, y, z), new Vector3(x + RainLean * RainStreak, y - RainStreak, z), RainColour);
+        }
+    }
+
+    private static float Wrap(float value, float size)
+    {
+        float wrapped = value % size;
+        return wrapped < 0f ? wrapped + size : wrapped;
+    }
+
+    private static float Hash(int index, int salt)
+    {
+        uint h = (uint)(index * 374761393 + salt * 668265263);
+        h = (h ^ (h >> 13)) * 1274126177u;
+        return ((h ^ (h >> 16)) & 0xFFFFFF) / 16777216f;
+    }
+}

@@ -16,6 +16,8 @@ public enum DossierInk
     Pencil,
     /// <summary>Blacked out: a bar as long as the words.</summary>
     Redacted,
+    /// <summary>Written in ink by hand, upright: the Chief's own note where Hask's pencil used to be.</summary>
+    Hand,
 }
 
 /// <summary>What a page of the dossier is for.</summary>
@@ -264,7 +266,10 @@ public sealed class DossierLayout
         bool pencilled = false;
         foreach (DossierNote note in mission?.Notes ?? [])
         {
-            if (!string.Equals(note.From, "hask", StringComparison.OrdinalIgnoreCase))
+            // Hask's pencil; or, in the missions where he is gone and the Chief writes where he did
+            // (STORY, missions 7 and 8), her own hand in ink.
+            bool chief = string.Equals(note.From, "ellery", StringComparison.OrdinalIgnoreCase);
+            if (!chief && !string.Equals(note.From, "hask", StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }
@@ -283,7 +288,7 @@ public sealed class DossierLayout
                     Turn();
                 }
 
-                Side(at).Lines.Add(new DossierLine(line, TextLeft, y, DossierInk.Pencil));
+                Side(at).Lines.Add(new DossierLine(line, TextLeft, y, chief ? DossierInk.Hand : DossierInk.Pencil));
                 y += Paper.LinePitch;
             }
 

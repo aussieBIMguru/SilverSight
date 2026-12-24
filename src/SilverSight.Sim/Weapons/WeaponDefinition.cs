@@ -461,6 +461,21 @@ public static class Arsenal
             }
         }
 
-        return id == Kettle.Id ? Kettle : id == Camera.Id ? Camera : id == Cricket.Id ? Cricket : id == Nightcap.Id ? Nightcap : id == Blinker.Id ? Blinker : null;
+        return id == Kettle.Id ? Kettle : id == Camera.Id ? Camera : id == Cricket.Id ? Cricket : id == Nightcap.Id ? Nightcap : id == Blinker.Id ? Blinker
+            : id == LongacreQuiet.Id ? LongacreQuiet : null;
     }
+
+    /// <summary>
+    /// The Longacre with its silencer on (SHIPYARD's dead drop): the same rifle, heard no further than a
+    /// cough, with no flash. Fewer rounds come with it. Its numbers are first guesses.
+    /// </summary>
+    public static WeaponDefinition LongacreQuiet { get; } = Longacre with
+    {
+        Id = "longacre_s",
+        Name = "LONGACRE, SILENCED",
+        StartingReserve = 10,
+        NoiseMetres = 6f,
+        MaxNoiseMetres = 6f,
+        FlashRadius = 0f,
+    };
 }

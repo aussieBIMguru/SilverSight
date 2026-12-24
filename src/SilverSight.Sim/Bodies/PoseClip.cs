@@ -428,6 +428,14 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
 
     /// <summary>A commando: a plain khaki smock and a knitted cap, and nothing on either to say whose he is.</summary>
     public static Outfit Commando { get; } = new("commando", "face_guard_b", "hair_dark", "cap_knit", "smock_plain", "cloth_khaki", "skin", "boot") { HatCloth = "cloth_khaki" };
+    /// <summary>
+    /// A yard guard in the rain: a black oilskin cape to the knee and a yellow sou'wester (LOOKS.md,
+    /// mission 7). The cape is the coat's skirts, as LOOKS has it.
+    /// </summary>
+    public static Outfit RainCape { get; } = new("rain_cape", "face_guard_a", "hair_dark", "souwester", "cape_oilskin", "cloth_oilskin", "skin", "boot")
+    {
+        Skirt = SkirtLength.Knee, Legs = "cloth_grey", HatCloth = "cloth_yellow",
+    };
 
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
@@ -435,6 +443,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         Guard, Officer, BareHeaded, Crew, CrewWoman, CoatWoman, CoatMan, EveningDress, Sentry, OfficerCoat, Soldier, Commandant, Clerk, Traveller, TravellerWoman,
         Police, Plainclothes, Hired, HiredHat, Guest, GuestDark, EveningDressRed, Waiter, Security, Registry, RegistryWoman, MarshLook, ChiefLook,
         JungleSoldier, JungleCrew, JungleOfficer, Commando,
+        RainCape,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

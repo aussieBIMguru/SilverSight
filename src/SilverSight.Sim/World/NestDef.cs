@@ -1,0 +1,179 @@
+namespace SilverSight.Sim.World;
+
+/// <summary>What a man in a nest does from it.</summary>
+public enum NestKind
+{
+    /// <summary>A marksman: he finds you through his scope, and after a moment's aim he fires.</summary>
+    Sniper,
+    /// <summary>A spotter: he works a spotlight, and whoever it catches has the patrols sent to them.</summary>
+    Spotter,
+}
+
+/// <summary>
+/// Makes a guard a man in a nest (SHIPYARD; Gavin, 24 Dec 2026: "its more of a sniping level with snipers
+/// around as well. Clear out the nests"). He stays where he was put and watches the ground in front of
+/// him, a long way out. Give him <see cref="GuardDef.Dummy"/> as well, so that the ordinary senses of a
+/// guard on his feet do not also run: what a nest sees is here. Every number is a first guess.
+/// </summary>
+/// <param name="Kind">Marksman or spotter.</param>
+public sealed record NestDef(NestKind Kind)
+{
+    /// <summary>For a spotter: the id of the spotlight he works. It goes dark when he goes down.</summary>
+    public string? Light { get; init; }
+
+    /// <summary>How far out he watches, in metres.</summary>
+    public float RangeMetres { get; init; } = 90f;
+
+    /// <summary>Degrees either side of the way he was faced that he watches.</summary>
+    public float ConeDegrees { get; init; } = 60f;
+
+    /// <summary>Inside this many metres he sees you in his arc whatever the light.</summary>
+    public float NearMetres { get; init; } = 16f;
+
+    /// <summary>
+    /// Beyond <see cref="NearMetres"/> he sees you only while you are lit: while the dark on you
+    /// (<see cref="Actors.Guards.PlayerDarkness"/>, 0 lit to 1 dark) is under this.
+    /// </summary>
+    public float DarkAbove { get; init; } = 0.55f;
+
+    /// <summary>A marksman's seconds of aim, glint showing and beam on you, before he fires.</summary>
+    public float AimSeconds { get; init; } = 1.5f;
+
+    /// <summary>How fast his aim is lost while he cannot see you, in seconds of aim a second.</summary>
+    public float LoseAimRate { get; init; } = 2f;
+
+    /// <summary>A marksman's seconds between shots.</summary>
+    public float ReloadSeconds { get; init; } = 4f;
+
+    /// <summary>What a marksman's round does to you.</summary>
+    public float Damage { get; init; } = 55f;
+
+    /// <summary>
+    /// How far from where you stand the patrols are called when a marksman fires at you or a spotter's
+    /// light holds you, in metres.
+    /// </summary>
+    public float CallMetres { get; init; } = 55f;
+
+    /// <summary>A spotter's seconds between calls while his light stays on you.</summary>
+    public float CallEverySeconds { get; init; } = 6f;
+}
+
+/// <summary>
+/// A storm over a level (SHIPYARD; Gavin: "time to thunder rolls after lightning strikes, predictable
+/// timing that way, fun mechanic"). Lightning comes on a fixed rhythm, the same every time, and the thunder
+/// follows each flash after the same wait: count from the flash and fire under the roll, and the shot is
+/// not heard. Pure of the sim's clock. Every number is a first guess.
+/// </summary>
+public sealed record StormDef
+{
+    /// <summary>Seconds from the start of the level to the first flash.</summary>
+    public float FirstSeconds { get; init; } = 9f;
+
+    /// <summary>Seconds from each flash to the next, used in turn, round and round.</summary>
+    public float[] GapsSeconds { get; init; } = [16f, 21f, 14f, 19f];
+
+    /// <summary>Seconds from a flash to the start of its thunder: always the same, so it can be counted.</summary>
+    public float ThunderDelaySeconds { get; init; } = 3f;
+
+    /// <summary>Seconds a roll of thunder lasts: the window a shot is lost in.</summary>
+    public float ThunderSeconds { get; init; } = 3.5f;
+
+    /// <summary>How far a shot fired under the thunder is heard, in metres: 0 for not at all.</summary>
+    public float MaskedNoiseMetres { get; init; }
+
+    /// <summary>Seconds a flash lights the sky for.</summary>
+    public float FlashSeconds { get; init; } = 0.35f;
+
+    /// <summary>True where it is raining.</summary>
+    public bool Rain { get; init; } = true;
+
+    /// <summary>
+    /// When the last flash at or before a time was, in seconds; negative before the first.
+    /// </summary>
+    public double LastFlash(double seconds)
+    {
+        if (seconds < FirstSeconds || GapsSeconds.Length == 0)
+        {
+            return seconds < FirstSeconds ? -1.0 : FirstSeconds;
+        }
+
+        double round = 0.0;
+        foreach (float gap in GapsSeconds)
+        {
+            round += Math.Max(1f, gap);
+        }
+
+        double into = (seconds - FirstSeconds) % round, flash = seconds - into;
+        foreach (float gap in GapsSeconds)
+        {
+            double length = Math.Max(1f, gap);
+            if (into < length)
+            {
+                break;
+            }
+
+            into -= length;
+            flash += length;
+        }
+
+        return flash;
+    }
+
+    /// <summary>Whether the sky is lit by a flash at a time.</summary>
+    public bool FlashAt(double seconds)
+    {
+        double flash = LastFlash(seconds);
+        return flash >= 0.0 && seconds - flash < FlashSeconds;
+    }
+
+    /// <summary>Whether thunder is rolling at a time.</summary>
+    public bool ThunderAt(double seconds)
+    {
+        // The roll may still be going when the next flash comes, so the one before is looked at too.
+        double flash = LastFlash(seconds);
+        if (flash < 0.0)
+        {
+            return false;
+        }
+
+        double since = seconds - flash;
+        if (since >= ThunderDelaySeconds && since < ThunderDelaySeconds + ThunderSeconds)
+        {
+            return true;
+        }
+
+        double before = LastFlash(flash - 0.01);
+        return before >= 0.0 && seconds - before >= ThunderDelaySeconds && seconds - before < ThunderDelaySeconds + ThunderSeconds;
+    }
+}
+
+/// <summary>
+/// Something your handler says over the radio when you come somewhere, or when someone goes down: once.
+/// </summary>
+/// <param name="Line">The words.</param>
+public sealed record RadioCueDef(string Line)
+{
+    /// <summary>Ids of rooms: said the first time the player stands in any of them. Empty for none.</summary>
+    public string[] Rooms { get; init; } = [];
+
+    /// <summary>
+    /// A rectangle in plan, as west, north, east, south: said the first time the player stands in it.
+    /// For open ground, where one room may be most of a quay. Empty for none.
+    /// </summary>
+    public float[] Box { get; init; } = [];
+
+    /// <summary>The id of a figure: said when they go down. Null for none.</summary>
+    public string? WhenDown { get; init; }
+
+    /// <summary>The id of a figure who must still be up for a room's line to be said, or null: no warning of a man already dealt with.</summary>
+    public string? Unless { get; init; }
+
+    /// <summary>
+    /// The id of a figure who is gone from the level from this moment, or null: someone glimpsed a long
+    /// way off, who is not there when you arrive. With this, <see cref="Line"/> may be empty.
+    /// </summary>
+    public string? Hides { get; init; }
+
+    /// <summary>Seconds into the mission before which it is not said.</summary>
+    public float NotBefore { get; init; }
+}

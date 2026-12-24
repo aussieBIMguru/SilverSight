@@ -197,6 +197,23 @@ public static class TextureCatalog
         new("hair_red", Tiling.Across, PeoplePainters.HairRed),
         new("hair_all_red", Tiling.Both, PeoplePainters.HairAllRed),
         new("face_marsh", Tiling.None, PeoplePainters.FaceMarsh),
+
+        // A quay in the rain (SHIPYARD)
+        new("quay_concrete", Tiling.Both, DockPainters.QuayConcrete),
+        new("shed_iron", Tiling.Both, DockPainters.ShedIron),
+        new("container_red", Tiling.Both, DockPainters.ContainerRed),
+        new("container_blue", Tiling.Both, DockPainters.ContainerBlue),
+        new("container_green", Tiling.Both, DockPainters.ContainerGreen),
+        new("container_rust", Tiling.Both, DockPainters.ContainerRust),
+        new("crane_steel", Tiling.Both, DockPainters.CraneSteel),
+        new("wagon_wood", Tiling.Both, DockPainters.WagonWood),
+        new("ship_hull", Tiling.Both, DockPainters.ShipHull),
+        new("ship_house", Tiling.Both, DockPainters.ShipHouse),
+        new("crate_stencil", Tiling.None, DockPainters.CrateStencil),
+        new("sign_harbour", Tiling.None, DockPainters.SignHarbour),
+        new("cloth_oilskin", Tiling.Both, PeoplePainters.ClothOilskin),
+        new("souwester", Tiling.None, PeoplePainters.Souwester),
+        new("cape_oilskin", Tiling.None, PeoplePainters.CapeOilskin),
         // Guns, marks, targets and buttons
         new("gun_steel", Tiling.Both, EffectPainters.GunSteel),
         new("gun_black", Tiling.Both, EffectPainters.GunBlack),

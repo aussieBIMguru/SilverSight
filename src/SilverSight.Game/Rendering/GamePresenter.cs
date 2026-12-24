@@ -24,7 +24,7 @@ public readonly record struct SceneRequest(CameraPose Camera, WorldLook Look, bo
 /// Turns the sim into the 3D picture: the level, the figures, bullet marks, tracers, live lights and the gun
 /// in hand. It reads the sim and its events and never changes it (ENGINE §1).
 /// </summary>
-public sealed class GamePresenter : IDisposable
+public sealed partial class GamePresenter : IDisposable
 {
     /// <summary>Where a tracer starts, from the eye: to the right, below and ahead, about where the barrel is.</summary>
     private static readonly N.Vector3 BarrelFromEye = new(0.12f, -0.1f, 0.5f);
@@ -107,6 +107,10 @@ public sealed class GamePresenter : IDisposable
                         _weapon.OnShot(sim.Weapons.Slots[simEvent.Detail].Definition);
                     }
 
+                    break;
+
+                case SimEventKind.Lightning:
+                    Lightning(sim);
                     break;
 
                 case SimEventKind.Tracer:
@@ -257,6 +261,7 @@ public sealed class GamePresenter : IDisposable
         // Tracers are things in the world: a wall or a crate in front of one hides it. The debug lines
         // after them are a plan, and show through everything.
         _effects.AddTracerLines(_lines);
+        AddWeather(sim, camera);
         _lines.Draw(_level.View, _level.Projection, depthTested: true);
         if (request.MapLines)
         {

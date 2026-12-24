@@ -1,0 +1,180 @@
+using System.Numerics;
+using SilverSight.Sim.Actors;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Missions;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim;
+
+// A storm over the level: lightning on a rhythm, thunder after each flash, and a shot fired under the
+// thunder heard by nobody (SHIPYARD; Gavin, 24 Dec 2026: "time to thunder rolls after lightning strikes,
+// predictable timing that way, fun mechanic"). And what your handler says over the radio as you go.
+public sealed partial class GameSim
+{
+    private double _stormSeenTo = -1.0;
+    private bool[]? _cueSaid;
+
+    /// <summary>True while thunder is rolling: a shot fired now is lost in it.</summary>
+    public bool Thunder => Level.Def.Storm is StormDef storm && storm.ThunderAt(Seconds);
+
+    /// <summary>True while a flash of lightning lights the sky.</summary>
+    public bool LightningNow => Level.Def.Storm is StormDef storm && storm.FlashAt(Seconds);
+
+    /// <summary>
+    /// Seconds until the thunder of the last flash begins; 0 while it rolls or when none is on its way.
+    /// What a player counts in their head, for a test or a bot to read.
+    /// </summary>
+    public float ThunderIn
+    {
+        get
+        {
+            if (Level.Def.Storm is not StormDef storm || storm.LastFlash(Seconds) is not (>= 0.0 and double flash))
+            {
+                return 0f;
+            }
+
+            double wait = flash + storm.ThunderDelaySeconds - Seconds;
+            return wait > 0.0 ? (float)wait : 0f;
+        }
+    }
+
+    /// <summary>How many of the player's shots somebody set against them has heard.</summary>
+    public int ShotsHeard { get; private set; }
+
+    /// <summary>Seconds left in which the flash and crack of an unhidden shot give the player's place away to a nest.</summary>
+    public float ShotGiveAwayLeft { get; private set; }
+
+    /// <summary>How long an unhidden shot gives the player's place away to a nest that can see it, in seconds. A first guess.</summary>
+    public const float ShotGiveAwaySeconds = 2.5f;
+
+    /// <summary>A shot louder than this, unhidden, is one a nest notices, in metres. A silenced one is not.</summary>
+    public const float GiveAwayAboveMetres = 15f;
+
+    /// <summary>Reports each flash and each roll as it starts, for the view and the ear.</summary>
+    private void StepStorm()
+    {
+        if (Level.Def.Storm is not StormDef storm)
+        {
+            return;
+        }
+
+        double flash = storm.LastFlash(Seconds);
+        if (flash >= 0.0 && flash > _stormSeenTo)
+        {
+            _stormSeenTo = flash;
+            _thunderDue = flash + storm.ThunderDelaySeconds;
+            Events.Add(new SimEvent(SimEventKind.Lightning, -1, Player.Position, storm.FlashSeconds));
+        }
+
+        if (_thunderDue >= 0.0 && Seconds >= _thunderDue)
+        {
+            _thunderDue = -1.0;
+            Events.Add(new SimEvent(SimEventKind.Thunder, -1, Player.Position, storm.ThunderSeconds));
+        }
+    }
+
+    private double _thunderDue = -1.0;
+    private double _cueQuietUntil;
+
+    /// <summary>Seconds left clear after one radio cue before the next may be said. A first guess.</summary>
+    public const float CueGapSeconds = 4f;
+
+    /// <summary>How far a shot of the player's is heard just now: all the way, or as far as the thunder lets it.</summary>
+    private float ShotNoiseNow(float metres) =>
+        Level.Def.Storm is StormDef storm && storm.ThunderAt(Seconds) ? MathF.Min(metres, storm.MaskedNoiseMetres) : metres;
+
+    /// <summary>
+    /// A shot of the player's has made a noise. If anyone set against them is near enough to hear it, it
+    /// is counted (<see cref="AvoidRule.Heard"/>); and a loud one gives their place away to the nests.
+    /// </summary>
+    private void NoteShotHeard(Vector3 at, float metres)
+    {
+        if (metres > GiveAwayAboveMetres)
+        {
+            ShotGiveAwayLeft = ShotGiveAwaySeconds;
+        }
+
+        IReadOnlyList<GuardState> guards = Guards.All;
+        for (int i = 0; i < guards.Count; i++)
+        {
+            FigureState body = Figures.States[guards[i].Figure];
+            if (!body.IsDown && !body.Absent && Vector3.DistanceSquared(body.Position, at) <= metres * metres)
+            {
+                ShotsHeard++;
+                return;
+            }
+        }
+    }
+
+    /// <summary>Says each of the mission's radio cues once: on coming somewhere, or when someone goes down.</summary>
+    private void StepRadioCues()
+    {
+        RadioCueDef[] cues = Level.Def.Mission?.Cues ?? [];
+        if (cues.Length == 0 || PlayerDead)
+        {
+            return;
+        }
+
+        if (Seconds < _cueQuietUntil)
+        {
+            return;
+        }
+
+        _cueSaid ??= new bool[cues.Length];
+        string room = Player.Room >= 0 ? Level.Rooms[Player.Room].Def.Id : string.Empty;
+        for (int i = 0; i < cues.Length; i++)
+        {
+            if (_cueSaid[i])
+            {
+                continue;
+            }
+
+            RadioCueDef cue = cues[i];
+            bool inBox = cue.Box.Length == 4 && Player.Position.X >= cue.Box[0] && Player.Position.Z >= cue.Box[1] && Player.Position.X <= cue.Box[2] && Player.Position.Z <= cue.Box[3];
+            bool now = cue.WhenDown is string who ? IsDown(who) : inBox || Array.IndexOf(cue.Rooms, room) >= 0;
+            if (!now || Seconds < cue.NotBefore)
+            {
+                continue;
+            }
+
+            _cueSaid[i] = true;
+            if (cue.Unless is string dealtWith && IsDown(dealtWith))
+            {
+                continue;
+            }
+
+            for (int figure = 0; cue.Hides is string gone && figure < Level.Figures.Count; figure++)
+            {
+                if (Level.Figures[figure].Def.Id == gone)
+                {
+                    Figures.States[figure].Absent = true;
+                }
+            }
+
+            if (cue.Line.Length == 0)
+            {
+                continue;
+            }
+
+            Messages.Add(Mission.RadioPrefix + cue.Line.ToUpperInvariant());
+
+            // One at a time, with a breath between: two said together would talk over each other.
+            _cueQuietUntil = Seconds + CueGapSeconds;
+            return;
+        }
+    }
+
+    /// <summary>Whether a figure, by id, is down or not there at all.</summary>
+    private bool IsDown(string id)
+    {
+        for (int i = 0; i < Level.Figures.Count; i++)
+        {
+            if (Level.Figures[i].Def.Id == id)
+            {
+                return Figures.States[i].IsDown;
+            }
+        }
+
+        return true;
+    }
+}
