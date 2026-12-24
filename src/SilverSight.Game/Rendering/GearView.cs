@@ -25,7 +25,7 @@ public sealed class GearView : IDisposable
     private readonly Texture2D _glass;
     private readonly List<(int Prop, Mesh Mesh)> _panes = [];
     private readonly List<int> _drums = [];
-    private readonly List<(int Prop, Texture2D Texture)> _loose = [];
+    private readonly List<(int Prop, Texture2D Texture, Mesh? Tiled)> _loose = [];
     private readonly Texture2D _coat, _cap, _jacket;
 
     /// <summary>How bright the land going by a moving level is drawn: moonlight on snow.</summary>
@@ -62,7 +62,9 @@ public sealed class GearView : IDisposable
             {
                 // A crate that can burst, or a box set at an angle: not baked into its room, which only
                 // knows boxes that stay and stand square.
-                _loose.Add((i, textures.Get(prop.Texture)));
+                // A big one has a mesh of its own, tiled at its metres: stretched from the unit box, a
+                // block of houses wore one storey's windows across its whole front (TurnedBoxes).
+                _loose.Add((i, textures.Get(prop.Texture), TurnedBoxes.Tiled(prop) ? TurnedBoxes.Build(prop).Upload(device) : null));
             }
         }
 
@@ -316,7 +318,7 @@ public sealed class GearView : IDisposable
         // own room is, so a turned thing hung indoors (the window on the inside of a hut's wall) is seen
         // from inside with the door shut. Until 24 Dec 2026 it was not: those panes showed only with sky
         // in view.
-        foreach ((int prop, Texture2D texture) in _loose)
+        foreach ((int prop, Texture2D texture, Mesh? tiled) in _loose)
         {
             int room = level.Props[prop].Room;
             PropDef box = level.Props[prop].Def;
@@ -336,6 +338,16 @@ public sealed class GearView : IDisposable
             }
 
             Vector3 light = LightSampler.At(level, state, middle with { Y = box.Max.Y + 0.05f }, N.Vector3.UnitY, room).ToXna();
+            if (tiled is not null)
+            {
+                world.SetWorld(Matrix.CreateRotationY(box.YawDegrees * MathF.PI / 180f) * Matrix.CreateTranslation(middle.ToXna()));
+                world.SetTexture(texture);
+                world.SetTint(light);
+                world.Draw(device, tiled);
+                triangles += tiled.TriangleCount;
+                continue;
+            }
+
             triangles += Box(device, world, texture, middle, (box.Max - box.Min).ToXna(), box.YawDegrees * MathF.PI / 180f, light);
         }
 
@@ -540,6 +552,11 @@ public sealed class GearView : IDisposable
         foreach ((_, Mesh mesh) in _panes)
         {
             mesh.Dispose();
+        }
+
+        foreach ((_, _, Mesh? tiled) in _loose)
+        {
+            tiled?.Dispose();
         }
     }
 

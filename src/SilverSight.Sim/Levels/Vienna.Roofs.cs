@@ -136,7 +136,7 @@ public static partial class Vienna
         (float sin2, float cos2) = MathF.SinCos(yaw2 * MathF.PI / 180f);
         Vector3 On(float x, float z) => new(x2 + x * cos2 + z * sin2, RoofWalkY, z2 - x * sin2 + z * cos2);
         Vector3 head = On(-w2 * 0.2f, -d2 * 0.3f);
-        b.Prop("roof.stairhead", Roofs[1], head - new Vector3(1.1f, 0f, 1.1f), head + new Vector3(1.1f, 2.3f, 1.1f), "tenement", 2.3f, yaw2);
+        b.Prop("roof.stairhead", Roofs[1], head - new Vector3(1.1f, 0f, 1.1f), head + new Vector3(1.1f, 2.3f, 1.1f), "wall_stone", 1.5f, yaw2);
         s.RoofStart = On(-w2 * 0.2f + 2f, -d2 * 0.3f);
         b.Pad(RoofBeat[0], Roofs[1], s.RoofStart, yaw2);
         b.Pad(RoofBeat[1], Roofs[1], On(w2 * 0.15f, d2 * 0.32f), yaw2 + 180f);
