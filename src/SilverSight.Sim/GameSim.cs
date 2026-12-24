@@ -63,7 +63,7 @@ public sealed partial class GameSim
         Guards = new Guards(level, State, Doors, Figures, new SimRandom(seed * 7919u + 17u), guardTuning);
         Devices = new Devices(level, State, Doors, Guards);
         Mission = new Mission(level, Difficulty);
-        People = new People(level, State, Doors, Figures, Guards, Difficulty, Mission.SafeRooms(level));
+        People = new People(level, State, Doors, Figures, Guards, Difficulty, Mission.SafeRooms(level), seed * 31u + 5u);
         if (!Difficulty.ArmourToFind)
         {
             Devices.Withhold(ItemKind.Armour);

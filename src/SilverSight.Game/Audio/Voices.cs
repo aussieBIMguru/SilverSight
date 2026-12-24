@@ -137,7 +137,36 @@ public static class Voices
             }
         }
 
+        AddSmallTalk(lines, Embassy.Build());
         return lines;
+    }
+
+    /// <summary>
+    /// A level's small talk, each line in the voice of each man who may say it. The voices are all men's,
+    /// so a woman's lines get no clip and are heard as the wordless murmur, with the words on screen.
+    /// </summary>
+    private static void AddSmallTalk(List<VoiceLine> lines, LevelDef level)
+    {
+        foreach (SmallTalkDef talk in level.Mission?.SmallTalk ?? [])
+        {
+            for (int figure = 0; figure < level.Figures.Count; figure++)
+            {
+                FigureDef who = level.Figures[figure];
+                if (Array.IndexOf(talk.Who, who.Id) < 0 || who.Outfit.Contains("dress", StringComparison.Ordinal) || who.Outfit.Contains("woman", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                string voice = OfGuard(People.SpeakerOf(figure));
+                foreach (string text in talk.Lines)
+                {
+                    if (!lines.Exists(line => line.Voice == voice && KeyOf(line.Text) == KeyOf(text)))
+                    {
+                        lines.Add(new VoiceLine(voice, text, false));
+                    }
+                }
+            }
+        }
     }
 
     /// <summary>The <c>assets/voices</c> folder: the repository's while developing, else beside the program. Null if there is none.</summary>

@@ -125,7 +125,7 @@ public static partial class Embassy
         Picture(b, "pass.picture.e2", "up.pass", new Vector3(27.97f, UpperY + 1.9f, 12.4f), 1f, alongX: false, "painting_portrait");
 
         // The guest rooms: curtains at the windows the outside shows, rugs, a lamp by each bed, a chair.
-        foreach (float x in (float[])[7.4f, 9.4f, 12.6f, 14.6f])
+        foreach (float x in (float[])[7.4f, 11.6f, 13.9f])
         {
             Curtain(b, $"guest.1.curtain.{x:0.0}", "up.guest.1", x, 25.2f, UpperY, wallToSouth: true);
         }
@@ -148,6 +148,8 @@ public static partial class Embassy
         // The balcony's front rail, either side of the gap the trellis comes up to.
         b.Scenery("balcony.rail.w", Balcony, new Vector3(19f, UpperY, 26.9f), new Vector3(24.5f, UpperY + 1f, 26.96f), "railing", 1f);
         b.Scenery("balcony.rail.e", Balcony, new Vector3(25.5f, UpperY, 26.9f), new Vector3(27f, UpperY + 1f, 26.96f), "railing", 1f);
+        b.Scenery("balcony.w.rail", BalconyWest, new Vector3(12.3f, UpperY, 26.9f), new Vector3(15.1f, UpperY + 1f, 26.96f), "railing", 1f);
+        b.Prop("balcony.w.urn", BalconyWest, new Vector3(14.3f, UpperY, 25.7f), new Vector3(14.9f, UpperY + 0.9f, 26.3f), "wall_stone", 0.8f);
     }
 
     private static void MoreOutside(LevelBuilder b)
@@ -173,7 +175,11 @@ public static partial class Embassy
         Standard(b, "forecourt.standard.e", Forecourt, 28.6f, -8.6f, 3f, WarmLamp, 7.5f);
 
         // The trellis: a climber on the wall behind it, so it is a trellis and not a ladder up bare stone.
-        b.Scenery("trellis.climber", Terrace, new Vector3(23.8f, 0f, 27f), new Vector3(26.2f, UpperY, 27.04f), "hedge", 1.2f);
+        b.Scenery("trellis.climber", Terrace, new Vector3(23.6f, 0f, 27f), new Vector3(26.4f, UpperY, 27.03f), "ivy", 1.6f);
+
+        // The ivy at the west end: wider than what can be climbed. No higher than the balcony's floor:
+        // anything above it there would stand in the way of whoever tops out.
+        b.Scenery("ivy.growth", TerraceWest, new Vector3(11f, 0f, 27f), new Vector3(12.55f, UpperY, 27.03f), "ivy", 1.6f);
 
         // The garden: water in the fountain, lanterns on short posts along the paths.
         b.Scenery("garden.fountain.water", Garden, new Vector3(16f, 0.5f, 38f), new Vector3(18f, 0.53f, 40f), "sea", 2f);

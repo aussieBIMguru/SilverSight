@@ -239,8 +239,8 @@ public static partial class Embassy
 
         // The guest rooms: bedside tables, a dressing table with its glass, cases, a chair by the balcony door.
         b.Prop("guest.1.bedside", "up.guest.1", new Vector3(8.7f, UpperY, 24.4f), new Vector3(9.3f, UpperY + 0.6f, 25f), "wood_polished", 0.7f);
-        b.Prop("guest.1.dresser", "up.guest.1", new Vector3(11f, UpperY, 24.6f), new Vector3(12.6f, UpperY + 0.8f, 25.1f), "wood_polished", 0.9f);
-        b.Prop("guest.1.glass", "up.guest.1", new Vector3(11.3f, UpperY + 0.8f, 25.12f), new Vector3(12.3f, UpperY + 1.8f, 25.17f), "glass", 1f);
+        b.Prop("guest.1.dresser", "up.guest.1", new Vector3(9.8f, UpperY, 24.6f), new Vector3(11.4f, UpperY + 0.8f, 25.1f), "wood_polished", 0.9f);
+        b.Prop("guest.1.glass", "up.guest.1", new Vector3(10.1f, UpperY + 0.8f, 25.12f), new Vector3(11.1f, UpperY + 1.8f, 25.17f), "glass", 1f);
         b.Prop("guest.1.case", "up.guest.1", new Vector3(6.4f, UpperY, 20.6f), new Vector3(7.2f, UpperY + 0.5f, 21.1f), "wood_polished", 0.7f);
         Picture(b, "guest.1.picture", "up.guest.1", new Vector3(6.03f, UpperY + 1.9f, 23.6f), 1f, alongX: false, "painting_landscape");
         b.Prop("guest.2.bedside", GuestRoom, new Vector3(19f, UpperY, 24.4f), new Vector3(19.6f, UpperY + 0.6f, 25f), "wood_polished", 0.7f);

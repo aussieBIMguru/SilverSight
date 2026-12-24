@@ -86,6 +86,7 @@ From `ai/proposals/NEXT_THREE_OPTIONS.md` and what Gavin said while it was being
 - Furniture in the door texture looked like doors: a polished wood texture replaced it.
 - **A bot's entrance on Covert failed "never be challenged" before reaching the ballroom.** The cause was general, not this level's: a disguised player's footsteps still drew every guard in earshot. Fixed in the engine (see the table), which also applies to BARRACKS and TRAIN.
 - Four civilians were given rounds to walk so the party moves.
+- **Play-test, 24 Dec 2026:** small talk, the trellis made visible, and a second climb by ivy to a new west balcony. See "Feedback". Check green: 0 warnings, 1605 tests, smoke OK.
 
 ## Not seen, not played, not heard
 
@@ -211,5 +212,59 @@ Both runs cut the cameras first. Without that the office's own camera has to be 
 
 **Left undone:** nothing is drawn inside the open safe; no rope or sign on the grand stair; the back stair still starts in the pantry; guests react only to a gun or a shot, not to a waiter where a guest should be or to running; sitting does nothing (the notes no longer promise it); the office camera's timing has no test; no clean Covert run of the grand stair.
 ## Feedback
+
+### Play-test, 24 Dec 2026 (Gavin)
+
+His words, each point as he wrote it:
+
+1. "Embassy: not sure if worth having some guests randomly say lines to you if youre near them, like the cloakroom guy, random npc lines for idle chit chat here and there etc."
+2. "The general addition of doodads and objects worked well, levels feel more vibrant"
+3. "ALSO ITD BE COOL TO HAVE VINES YOU CAN CLIMB OUTSIDE EMBASSY TO CLIMB UP TO THAT LEVEL MAYBE AS ANOTHER ROUTE"
+
+| # | Kind | What happened |
+|---|---|---|
+| 1 | New idea, asked for now | **Small talk**, as a general rule any level can use (`MissionDef.SmallTalk`, `People.Talk.cs`). Someone with lines says one when you have stood within 2.4 m of them for 0.7 s, in their room, walking or still, hands empty, not crouched, cover unbroken and nothing odd about you, no alarm, and no guard looking for anyone. The same person not again for 40 s; nobody else for 9 s; never the line they or anyone said last. One shot or one fright anywhere ends it for the evening. The choice is seeded from the sim's seed. Shown and heard the way a guard's talk is: the subtitle line, and a clip in one of the four guard voices for a man. **32 lines** in ten groups: guests (men, women), people sitting, the smoking room, the dining room, the ambassador, the waiters, the cloakroom attendant, the band, and the kitchen (said only to someone in the waiter's jacket). Three are worth hearing: the smoking room's about the brandy, the attendant's about what is left behind the coats, and the waiters' and a guest's about the upper floor being private. The cloakroom man had no line before this; he has four now. |
+| 2 | Praise | Recorded. Nothing changed. |
+| 3 | Design change | **There was already a trellis** from the terrace to the east balcony, and it could not be seen: green laths on a dark hedge slab against a stone wall at night (still: a black rectangle). Two things done. **It can now be seen:** the laths are painted white and the slab behind is a new cut-out `ivy` texture. **A second climb:** old ivy at the terrace's west end goes up to a new balcony on the west guest room, whose door is across the gallery from the study's. Its foot is under the terrace lantern and beside where the terrace man turns at the west end of his round; its head is out of bounds to a guest and to a waiter. The dossier's second paragraph names both. |
+
+**Tests added:** `EmbassyTalkTests` (4: the attendant speaks, waits, never repeats; a group speaks one at a time with the gap; nobody talks to someone crouched, trespassing, brushing past, after an alarm or after a shot; the same seed says the same things and every man's line has a clip named for his voice). `EmbassyTests.TheIvy_IsClimbedFromTheTerraceToTheWestBalcony_AndComesInOppositeTheStudy` (a guest at the foot, an intruder at the head, up, in, across to the gallery, and down again; a guard's route to the balcony exists). `EmbassyCovertTests.Covert_ByTheIvy_...` (the whole mission on Covert with everyone live, by the ivy, never challenged). The three older whole-mission runs still pass.
+
+**Found on the way, and fixed:** foliage drawn above the balcony's floor stood in the way of anyone topping out (scenery is solid): both growths now stop at the floor. A balcony over a garden door made the way up the wall and the way through it one opening: the west balcony sits between the two doors.
+
+**Seen as stills:** the trellis before (a black slab) and after (white lattice and leaves); the ivy from the terrace, with the balcony and its glazed door above; the balcony from on it, with the gap in its rail; the west guest room's new door between its curtains.
+
+**Not seen, not heard, not played:**
+- No line has been heard or seen on screen as a subtitle. The clips were made (77 new files, about 6 MB) and none was listened to.
+- **The men's lines are in the guards' voices**, treated for a steel room; a guest may sound like a sentry. **Women's lines have no clip:** there is no woman's voice, so they are the wordless murmur with the words on screen.
+- Nobody has climbed either growth by hand. No prompt says a wall can be climbed; you walk into it, as with any ladder.
+- The ivy by lamplight is still dim: readable in the stills, not striking.
+
+**Known, not done:**
+- **Climbing is not odd in itself.** A guard who watches a guest go up the ivy does nothing until the guest is on the balcony, which is out of bounds. Making the climb itself a fault needs the cover rules to know about ladders.
+- People do not turn to face you when they speak.
+- The numbers (2.4 m, 0.7 s, 40 s, 9 s, 3 m/s) are first guesses.
+- The house now has **four** ways up. Whether that is one too many was already an open question at three.
+
+### Decisions to log (play-test)
+
+11. Small talk is a mission's list of who says what, not a field on each person: one place to read it, and no change to how a figure is saved. (Claude)
+12. A civilian's line goes out on the guards' spoken-line queue under a number below zero (`People.SpeakerOf`), so the HUD and the sound play it with no new path. (Claude)
+13. One shot or one fright ends small talk for the rest of the mission, not for a while: a party that has heard a gun does not go back to the sturgeon. (Claude)
+14. Gavin asked for climbable vines not knowing the trellis was there. Read as two faults: the trellis was invisible, and one outside climb at the east end is not "vines outside the embassy". Both answered; the trellis kept. (Claude)
+15. The ivy comes up at the study's end of the gallery, the dark end. The key is still in the office at the other end, so it shortens the way out more than the way in. (Claude)
+
+### Shared files touched (play-test)
+
+| File | Change |
+|---|---|
+| `World/MissionDef.cs` | One property, `SmallTalk`, after `FleeTo` |
+| `World/SmallTalkDef.cs` | New |
+| `Actors/People.cs` | Three fields on `Person`; a `talkSeed` parameter; four one-line calls |
+| `Actors/People.Talk.cs` | New |
+| `GameSim.cs` | One line: `People` is given a seed |
+| `Audio/Voices.cs` | `AddSmallTalk`, called once from `AllLines` |
+| `TextureCatalog.cs`, `PartyPainters.Service.cs` | `ivy`; the trellis's laths white |
+| `assets/levels` | Regenerated (`halcyon.json`, `custom/example.json` gain the empty list) |
+| `assets/voices` | 77 new clips |
 
 ## Result
