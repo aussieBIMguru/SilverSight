@@ -125,3 +125,59 @@ Add-Arrow 970 520 970 492 -Loud; Add-Arrow 970 400 970 372 -Loud; Add-Arrow 970 
 Add-Note 40 630 "FLOW: a short quiet approach, tunnels under the ruin to set the charges, then the assault is straight up the great stair, terrace by terrace. Why: a strong shape, and stepped terraces suit rooms and stairs far better than open jungle. Why not: less 'river gullies' than you asked for, and ruins are a new kit of parts." 1000
 Add-Legend 1100 440
 Save-Map 'jungle_option_c_ruins.png'
+
+# ══ BLACKSITE (mission 9) ════════════════════════════════════════════════════════════════════════════════
+function Add-Legend([int]$x, [int]$y) {
+  $items = @(@('G', 'a contractor''s round'), @('K', 'a card to steal'), @('C', 'camera'), @('V', 'a vent or duct'), @('R', 'your gear'), @('F', 'your file (Secret)'))
+  $i = 0
+  foreach ($item in $items) { Add-Tag ($x + 12) ($y + 12 + $i * 28) $item[0]; $script:g.DrawString($item[1], $small, $brush, ($x + 32), ($y + 3 + $i * 28)); $i++ }
+  $p = New-Object Drawing.Pen([Drawing.Color]::FromArgb(190, 40, 30), 2.6); $script:g.DrawLine($p, $x, ($y + 12 + $i * 28), ($x + 26), ($y + 12 + $i * 28)); $p.Dispose()
+  $script:g.DrawString('the way out, armed', $small, $brush, ($x + 32), ($y + 3 + $i * 28))
+}
+
+# ── A: the wheel ─────────────────────────────────────────────────────────────────────────────────────────
+Start-Map 1500 780 'BLACKSITE, OPTION A: THE WHEEL' 'A round cell block with a watch room at the hub, and the offices in a ring outside it. Recommended.'
+Add-Box 560 250 380 200 "THE HUB`nwatch room: glass all round,`nthe cell doors' board,`nthe camera wall" 'Key'
+Add-Box 300 120 900 100 "NORTH CELLS: six doors on a curved gallery. STARTS in cell 4." 'Start'
+Add-Box 300 480 900 100 "SOUTH CELLS: six doors. One other prisoner, who talks." 'White'
+Add-Box 40 120 230 460 "WEST RING`n`ninterview rooms,`nthe infirmary,`nshowers,`nlaundry chute" 'Dark'
+Add-Box 1230 120 230 300 "EAST RING`n`nproperty store:`nyour gear.`nRecords:`nyour file" 'Goal'
+Add-Box 1230 440 230 140 "THE LIFT`nand the stair up.`nThe only way out" 'Snow' -Open
+Add-Tag 580 265 'C'; Add-Tag 920 265 'G'; Add-Tag 320 135 'G'; Add-Tag 1180 495 'G'; Add-Tag 60 135 'K'; Add-Tag 60 565 'V'; Add-Tag 320 205 'V'; Add-Tag 1250 135 'R'; Add-Tag 1440 135 'F'; Add-Tag 1250 405 'C'; Add-Tag 250 350 'G'; Add-Tag 1180 205 'C'
+Add-Arrow 300 170 272 170; Add-Arrow 155 580 155 600; Add-Arrow 940 350 1228 300; Add-Arrow 1200 170 1228 170
+Add-Arrow 1345 420 1345 438 -Loud
+Add-Note 40 610 "FLOW: you wake in a cell with nothing. The hub sees every door, so the first problem is leaving the cell unseen (the vent, or the meal round). Work round the outer ring away from the glass: a card off a guard, the infirmary for a blade, the property store for your gear. Then you are armed and the level turns: out past the hub to the lift. Why: one clear idea (be where the hub is not looking), small, and the turn from helpless to armed happens in one room. Why not: a ring is short; it needs the outer rooms to be worth the time." 1000
+Add-Legend 1100 610
+Save-Map 'blacksite_option_a_wheel.png'
+
+# ── B: the levels ────────────────────────────────────────────────────────────────────────────────────────
+Start-Map 1500 780 'BLACKSITE, OPTION B: THREE LEVELS DOWN' 'A buried block. You start at the bottom and each floor up is a different kind of room.'
+Add-Note 40 132 'TOP' 80; Add-Box 130 110 420 110 "LOADING BAY`nlorries, the gate, daylight" 'Snow' -Open
+Add-Box 570 110 420 110 "GUARD QUARTERS`nlockers, a mess, the armoury" 'White'
+Add-Box 1010 110 420 110 "CONTROL ROOM`ncameras, doors, the lift" 'Key'
+Add-Note 40 272 'MIDDLE' 80; Add-Box 130 250 420 110 "INTERVIEW ROOMS`nmirrors, a tape recorder" 'White'
+Add-Box 570 250 420 110 "RECORDS`nyour file, the charge sheet" 'Goal'
+Add-Box 1010 250 420 110 "PROPERTY STORE`nyour gear, behind a cage" 'Goal'
+Add-Note 40 412 'BOTTOM' 80; Add-Box 130 390 420 110 "THE CELLS`nSTART. Twelve, a guard's desk" 'Start'
+Add-Box 570 390 420 110 "SHOWERS AND LAUNDRY`nsteam, a chute upward" 'Dark'
+Add-Box 1010 390 420 110 "BOILERS AND DUCTS`nthe way round every door" 'Dark'
+Add-Tag 150 405 'G'; Add-Tag 530 405 'K'; Add-Tag 970 405 'V'; Add-Tag 1410 405 'V'; Add-Tag 590 265 'F'; Add-Tag 1030 265 'R'; Add-Tag 1410 265 'C'; Add-Tag 150 265 'G'; Add-Tag 1030 125 'C'; Add-Tag 590 125 'G'; Add-Tag 970 125 'K'; Add-Tag 150 125 'G'
+Add-Arrow 550 445 568 445; Add-Arrow 990 445 1008 445; Add-Arrow 780 390 780 362; Add-Arrow 1220 390 1220 362; Add-Arrow 990 305 1008 305
+Add-Arrow 1220 250 1220 222 -Loud; Add-Arrow 1010 165 992 165 -Loud; Add-Arrow 570 165 552 165 -Loud
+Add-Note 40 530 "FLOW: bottom floor with nothing, by ducts and the laundry; middle floor for the file and the gear; top floor armed, through their own quarters to the loading bay. Why: a climb towards daylight is a strong line, and each floor plays differently (crawl, sneak, fight). Why not: it is ARCHIVE turned upside down, two missions after ARCHIVE." 1000
+Add-Legend 1100 530
+Save-Map 'blacksite_option_b_levels.png'
+
+# ── C: the island ────────────────────────────────────────────────────────────────────────────────────────
+Start-Map 1500 780 'BLACKSITE, OPTION C: THE FORT' 'An old sea fort: a cell block in the casemates, a yard open to the sky, and the wall walk above.'
+Add-Box 420 250 660 220 "THE YARD`nexercise square, a flagpole with no flag,`nfloodlit at night" 'Snow' -Open
+Add-Box 40 250 360 220 "WEST CASEMATES`nSTART. Cells in the old`ngun rooms, a tide drain" 'Start'
+Add-Box 1100 250 360 220 "EAST CASEMATES`nproperty store, records,`nthe commandant's room" 'Goal'
+Add-Box 40 110 1420 110 "NORTH WALL: the gatehouse, the guard room, the jetty beyond it and one boat" 'Key'
+Add-Box 40 500 1420 80 "THE WALL WALK: all the way round, above the lights; two men on it" 'Dark' -Open
+Add-Tag 60 265 'V'; Add-Tag 380 455 'G'; Add-Tag 1120 265 'R'; Add-Tag 1440 265 'F'; Add-Tag 1120 455 'C'; Add-Tag 60 125 'K'; Add-Tag 740 125 'G'; Add-Tag 440 265 'C'; Add-Tag 300 515 'G'; Add-Tag 1200 515 'G'; Add-Tag 1060 455 'G'
+Add-Arrow 220 470 220 498; Add-Arrow 1280 498 1280 472; Add-Arrow 400 360 418 360; Add-Arrow 1080 360 1098 360
+Add-Arrow 1280 250 1280 222 -Loud; Add-Arrow 1440 165 1460 165 -Loud
+Add-Note 40 600 "FLOW: out of the cell by the tide drain or the door, then across to the east side: the lit yard, the wall walk above the lights, or round through the gatehouse. Gear, file, then out by the gate to the jetty. Why: sky, sea and stone make it unlike any indoor level, and the yard is a good open problem with no weapon. Why not: 'a prison with no name' reads better buried than on a rock, and the sea needs dressing." 1000
+Add-Legend 1100 600
+Save-Map 'blacksite_option_c_fort.png'
