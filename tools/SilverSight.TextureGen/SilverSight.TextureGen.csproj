@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Draws the starter texture set in code and writes it as PNG files (D-49). Plain .NET: no MonoGame, no
+    packages. Run with: .\dev.ps1 textures
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>SilverSight.TextureGen</RootNamespace>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,98 @@
+using System.Numerics;
+
+namespace SilverSight.Tests;
+
+/// <summary>Command-line arguments: opening straight to a view and smoke runs.</summary>
+public sealed class LaunchOptionsTests
+{
+    [Fact]
+    public void NoArguments_GivesDefaults()
+    {
+        LaunchOptions options = LaunchOptions.Parse([]);
+
+        Assert.Null(options.SmokePath);
+        Assert.Null(options.View);
+        Assert.False(options.FourByThree);
+        Assert.Empty(options.Warnings);
+    }
+
+    [Fact]
+    public void Smoke_TakesAnOptionalPath()
+    {
+        Assert.Equal("out.png", LaunchOptions.Parse(["--smoke", "out.png"]).SmokePath);
+        Assert.Equal("smoke.png", LaunchOptions.Parse(["--smoke", "--4x3"]).SmokePath);
+    }
+
+    [Fact]
+    public void View_ReadsPositionAndDegrees_InAnyCulture()
+    {
+        LaunchOptions options = LaunchOptions.Parse(["--view", "0,1.6,-9.5,180,-10"]);
+
+        Assert.Equal(new ViewPlacement(new Vector3(0f, 1.6f, -9.5f), 180f, -10f), options.View);
+    }
+
+    [Theory]
+    [InlineData("1,2,3")]
+    [InlineData("a,b,c,d,e")]
+    public void View_Malformed_IsSkippedWithAWarning(string value)
+    {
+        LaunchOptions options = LaunchOptions.Parse(["--view", value]);
+
+        Assert.Null(options.View);
+        Assert.Single(options.Warnings);
+    }
+
+    [Fact]
+    public void FourByThree_IsAFlag()
+    {
+        Assert.True(LaunchOptions.Parse(["--4x3"]).FourByThree);
+    }
+
+    [Fact]
+    public void Bay_NamesATestBay_AndNeedsAName()
+    {
+        Assert.Equal("move", LaunchOptions.Parse(["--bay", "move"]).Bay);
+
+        LaunchOptions missing = LaunchOptions.Parse(["--bay", "--map"]);
+        Assert.Null(missing.Bay);
+        Assert.True(missing.MapLines);
+        Assert.Single(missing.Warnings);
+    }
+
+    [Fact]
+    public void View_AcceptsANegativeFirstNumber()
+    {
+        Assert.NotNull(LaunchOptions.Parse(["--view", "-11,1.6,1.5,-10,-5"]).View);
+    }
+
+    [Fact]
+    public void Break_TakesAListOfLampIds_Flash_IsAFlag_AndTime_IsSeconds()
+    {
+        LaunchOptions options = LaunchOptions.Parse(["--break", "a.1, b.2", "--flash", "--time", "2.5"]);
+
+        Assert.Equal(["a.1", "b.2"], options.BreakLamps);
+        Assert.True(options.Flash);
+        Assert.Equal(2.5f, options.StartSeconds);
+        Assert.Empty(options.Warnings);
+    }
+
+    [Theory]
+    [InlineData("--time", "soon")]
+    [InlineData("--time", "9999")]
+    public void Time_Malformed_IsSkippedWithAWarning(string name, string value)
+    {
+        LaunchOptions options = LaunchOptions.Parse([name, value]);
+
+        Assert.Equal(0f, options.StartSeconds);
+        Assert.Single(options.Warnings);
+    }
+
+    [Fact]
+    public void MapAndDoorsOpen_AreFlags()
+    {
+        LaunchOptions options = LaunchOptions.Parse(["--map", "--doors-open"]);
+
+        Assert.True(options.MapLines);
+        Assert.True(options.DoorsOpen);
+    }
+}

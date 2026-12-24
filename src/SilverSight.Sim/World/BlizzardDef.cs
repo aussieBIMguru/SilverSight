@@ -1,0 +1,133 @@
+namespace SilverSight.Sim.World;
+
+/// <summary>
+/// A blizzard over a level (SUMMIT; Gavin, 24 Dec 2026: "Run and gun, with whiteouts"). On a fixed
+/// rhythm, the same every time, the snow closes in: the wind is heard rising for a few seconds, then for
+/// a few more nobody out of doors sees past a few metres, the player included; then it thins. Move up
+/// under it, as a shot was fired under SHIPYARD's thunder. Pure of the sim's clock. Every number is a
+/// first guess until played.
+/// </summary>
+public sealed record BlizzardDef
+{
+    /// <summary>Seconds from the start of the level to the first whiteout.</summary>
+    public float FirstSeconds { get; init; } = 22f;
+
+    /// <summary>Seconds from the start of each whiteout to the start of the next, used in turn, round and round.</summary>
+    public float[] GapsSeconds { get; init; } = [27f, 33f, 24f, 30f];
+
+    /// <summary>Seconds before each whiteout in which the wind is heard rising and the view begins to thicken.</summary>
+    public float WarnSeconds { get; init; } = 3f;
+
+    /// <summary>Seconds a whiteout lasts at its full.</summary>
+    public float WhiteSeconds { get; init; } = 7f;
+
+    /// <summary>Seconds it takes to thin again afterwards.</summary>
+    public float ClearSeconds { get; init; } = 2f;
+
+    /// <summary>How far anyone out of doors sees while it is at its full, in metres.</summary>
+    public float SightMetres { get; init; } = 5f;
+
+    /// <summary>How thick the view is while the wind is rising, as a share of the full whiteout, 0 to 1.</summary>
+    public float WarnStrength { get; init; } = 0.45f;
+
+    /// <summary>True where snow is falling the whole time.</summary>
+    public bool Snow { get; init; } = true;
+
+    /// <summary>
+    /// When the whiteout that is on, or the last one to have begun, began, in seconds; negative before the first.
+    /// </summary>
+    public double LastStart(double seconds)
+    {
+        if (seconds < FirstSeconds)
+        {
+            return -1.0;
+        }
+
+        double round = 0.0;
+        foreach (float gap in GapsSeconds)
+        {
+            round += MinGap(gap);
+        }
+
+        if (round <= 0.0)
+        {
+            return FirstSeconds;
+        }
+
+        double into = (seconds - FirstSeconds) % round, start = seconds - into;
+        foreach (float gap in GapsSeconds)
+        {
+            double length = MinGap(gap);
+            if (into < length)
+            {
+                break;
+            }
+
+            into -= length;
+            start += length;
+        }
+
+        return start;
+    }
+
+    /// <summary>When the next whiteout after a time begins, in seconds.</summary>
+    public double NextStart(double seconds)
+    {
+        double last = LastStart(seconds);
+        if (last < 0.0)
+        {
+            return FirstSeconds;
+        }
+
+        // The gap in use is the one whose start this was: step a hair past it and ask again.
+        double probe = last;
+        for (int i = 0; i < 400; i++)
+        {
+            probe += 0.25;
+            double next = LastStart(probe);
+            if (next > last + 1e-6)
+            {
+                return next;
+            }
+        }
+
+        return last;
+    }
+
+    /// <summary>Whether a whiteout is at its full at a time: nobody out of doors sees past <see cref="SightMetres"/>.</summary>
+    public bool WhiteAt(double seconds)
+    {
+        double last = LastStart(seconds);
+        return last >= 0.0 && seconds - last < WhiteSeconds;
+    }
+
+    /// <summary>Whether the wind is rising at a time: a whiteout is about to begin.</summary>
+    public bool WarningAt(double seconds) => !WhiteAt(seconds) && NextStart(seconds) - seconds <= WarnSeconds;
+
+    /// <summary>
+    /// How thick the view is at a time, 0 to 1: nothing, then thickening as the wind rises, full for the
+    /// whiteout, and thinning after it.
+    /// </summary>
+    public float Strength(double seconds)
+    {
+        double last = LastStart(seconds);
+        float after = 0f;
+        if (last >= 0.0)
+        {
+            double since = seconds - last;
+            if (since < WhiteSeconds)
+            {
+                return 1f;
+            }
+
+            after = ClearSeconds > 0f ? Math.Clamp(1f - (float)((since - WhiteSeconds) / ClearSeconds), 0f, 1f) : 0f;
+        }
+
+        double until = NextStart(seconds) - seconds;
+        float before = WarnSeconds > 0f && until <= WarnSeconds ? WarnStrength * (1f - (float)(until / WarnSeconds)) : 0f;
+        return MathF.Max(after, before);
+    }
+
+    // A gap can never be shorter than the whiteout and its warning: one must end before the next is heard coming.
+    private double MinGap(float gap) => Math.Max(gap, WhiteSeconds + ClearSeconds + WarnSeconds + 1f);
+}

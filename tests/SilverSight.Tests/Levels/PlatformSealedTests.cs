@@ -1,0 +1,87 @@
+using SilverSight.Game;
+using SilverSight.Sim;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Input;
+using SilverSight.Sim.Levels;
+using SilverSight.Sim.Missions;
+using SilverSight.Sim.World;
+using Xunit.Abstractions;
+
+namespace SilverSight.Tests.Levels;
+
+/// <summary>
+/// PLATFORM: a card reader shot off the wall with work still to do behind its door fails the mission at
+/// once and says so (Gavin, 24 Dec 2026: "It should fail the mission yes"); with that work already done,
+/// or another way round still open, it fails nothing.
+/// </summary>
+public sealed class PlatformSealedTests(ITestOutputHelper output)
+{
+    private const float Step = 1f / 60f;
+
+    private static GameSim Start(string difficulty, out Level level)
+    {
+        level = Bays.BuildRig(PlatformRig.Bay, RigTime.Night, -1, []);
+        GameSim sim = Bays.NewSim(level, PlatformRig.Bay, Difficulty.Find(difficulty));
+        sim.Guards.Frozen = true;
+        sim.Step(PlayerCommand.Idle, Step);
+        return sim;
+    }
+
+    private static void Break(GameSim sim, Level level, string reader)
+    {
+        int index = level.Def.Devices.ToList().FindIndex(device => device.Id == reader);
+        Assert.True(sim.Devices.OnBlast(index, sim.Events, sim.Messages));
+        sim.Step(PlayerCommand.Idle, Step);
+    }
+
+    [Theory]
+    [InlineData("reader.blue", "agent")]
+    [InlineData("reader.amber", "agent")]
+    [InlineData("reader.vault", "agent")]
+    [InlineData("reader.blue", "covert")]
+    [InlineData("reader.amber", "covert")]
+    [InlineData("reader.vault", "covert")]
+    public void WhatEachReaderCutsOff_IsSaidAtOnce(string reader, string difficulty)
+    {
+        GameSim sim = Start(difficulty, out Level level);
+        Assert.True(sim.Mission.CanBeCompleted);
+
+        Break(sim, level, reader);
+
+        string failed = string.Join(", ", sim.Mission.Objectives.Where(o => sim.Mission.StateOf(o.Id) == ObjectiveState.Failed).Select(o => o.Id));
+        output.WriteLine($"{reader} on {difficulty}: failed [{failed}]");
+
+        // Whatever it failed, it said so; and it never fails the mission in silence or speaks of failure for nothing.
+        Assert.Equal(!sim.Mission.CanBeCompleted, sim.Messages.Contains(Mission.SealedOutMessage));
+        Assert.Equal(Expected(reader, difficulty), failed);
+    }
+
+    /// <summary>What lies behind each reader's door and nowhere else, by the level's plan.</summary>
+    private static string Expected(string reader, string difficulty) => (reader, difficulty) switch
+    {
+        // The blue door and the amber door are each the only way west: the files' terminal is beyond both,
+        // and so is the vault with the ledger, which is only asked for from Secret up.
+        ("reader.blue" or "reader.amber", "agent") => "files",
+        ("reader.blue" or "reader.amber", _) => "files, ledger",
+
+        // The vault's own reader is not the only way in: the terminal in the west wing opens that door too.
+        _ => string.Empty,
+    };
+
+    [Fact]
+    public void WithTheWorkBehindItDone_ADestroyedReaderFailsNothing()
+    {
+        GameSim sim = Start("agent", out Level level);
+
+        // The files are behind the blue door and the amber. Copied already, nothing is left there to want.
+        sim.Devices.Give(ItemKind.Quest, key: "platform.files");
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("files"));
+
+        Break(sim, level, "reader.amber");
+
+        Assert.Contains("READER DESTROYED: THE DOOR IS SEALED", sim.Messages);
+        Assert.True(sim.Mission.CanBeCompleted);
+        Assert.DoesNotContain(Mission.SealedOutMessage, sim.Messages);
+    }
+}

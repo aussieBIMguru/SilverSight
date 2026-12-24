@@ -1,0 +1,513 @@
+namespace SilverSight.Sim.Bodies;
+
+/// <summary>
+/// A short animation: poses at set times, blended in between and usually looped. A held pose is a clip with
+/// one key. Sampling is a pure function of time, so an animation looks the same in a replay.
+/// </summary>
+public sealed class PoseClip
+{
+    private readonly (float Time, Pose Pose)[] _keys;
+
+    /// <summary>Creates a clip.</summary>
+    /// <param name="name">The name levels and code refer to it by.</param>
+    /// <param name="length">Seconds it lasts; after that a looping clip starts again.</param>
+    /// <param name="loops">Whether it repeats or holds its last pose.</param>
+    /// <param name="keys">Poses and the times they are reached, in order, starting at 0.</param>
+    public PoseClip(string name, float length, bool loops, params (float Time, Pose Pose)[] keys)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(keys.Length, 1);
+        Name = name;
+        Length = MathF.Max(length, 0.001f);
+        Loops = loops;
+        _keys = keys;
+    }
+
+    /// <summary>The name levels and code refer to it by.</summary>
+    public string Name { get; }
+
+    /// <summary>Seconds it lasts.</summary>
+    public float Length { get; }
+
+    /// <summary>Whether it repeats.</summary>
+    public bool Loops { get; }
+
+    /// <summary>
+    /// Whether limbs ease in and out of each key. True for most clips. A walk sets it false: a planted foot
+    /// only stays put if the leg over it swings back at an even rate.
+    /// </summary>
+    public bool Eased { get; init; } = true;
+
+    /// <summary>A clip that just holds one pose.</summary>
+    public static PoseClip Held(string name, Pose pose) => new(name, 1f, loops: true, (0f, pose));
+
+    /// <summary>Writes the pose at a time into <paramref name="into"/>. Allocates nothing.</summary>
+    public void Sample(double seconds, Pose into)
+    {
+        float time = Loops
+            ? (float)(seconds - Math.Floor(seconds / Length) * Length)
+            : (float)Math.Clamp(seconds, 0.0, Length);
+
+        // Find the keys either side. A looping clip blends from its last key back round to its first.
+        int next = 0;
+        while (next < _keys.Length && _keys[next].Time <= time)
+        {
+            next++;
+        }
+
+        (float Time, Pose Pose) from = _keys[Math.Max(0, next - 1)];
+        (float Time, Pose Pose) to;
+        float toTime;
+        if (next < _keys.Length)
+        {
+            to = _keys[next];
+            toTime = to.Time;
+        }
+        else if (Loops)
+        {
+            to = _keys[0];
+            toTime = Length;
+        }
+        else
+        {
+            into.CopyFrom(from.Pose);
+            return;
+        }
+
+        float span = toTime - from.Time;
+        float amount = span <= 1e-5f ? 1f : (time - from.Time) / span;
+
+        // Ease in and out of each key, so limbs slow as they change direction.
+        Pose.Blend(from.Pose, to.Pose, Eased ? amount * amount * (3f - 2f * amount) : amount, into);
+    }
+}
+
+/// <summary>The poses and clips characters use so far. Angles are first guesses, judged from pictures.</summary>
+public static class Poses
+{
+    /// <summary>Hips this far below standing put one knee on the ground.</summary>
+    private const float KneelDrop = -0.4f;
+
+    /// <summary>Standing at ease, arms a little out from the sides.</summary>
+    public static Pose Stand { get; } = new Pose()
+        .Turn(BodyPart.UpperArmLeft, roll: -5f).Turn(BodyPart.UpperArmRight, roll: 5f)
+        .Turn(BodyPart.LowerArmLeft, pitch: 8f).Turn(BodyPart.LowerArmRight, pitch: 8f);
+
+    /// <summary>Standing square with a pistol held out in both hands.</summary>
+    public static Pose Aim { get; } = new Pose()
+        .Turn(BodyPart.Torso, yaw: -12f).Turn(BodyPart.Head, yaw: 12f)
+        .Turn(BodyPart.UpperArmRight, pitch: 86f, roll: -8f).Turn(BodyPart.LowerArmRight, pitch: 4f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 70f, roll: 28f).Turn(BodyPart.LowerArmLeft, pitch: 26f)
+        .Turn(BodyPart.UpperLegLeft, pitch: 14f).Turn(BodyPart.LowerLegLeft, pitch: -16f)
+        .Turn(BodyPart.UpperLegRight, pitch: -10f).Turn(BodyPart.FootRight, pitch: 10f)
+        .Hips(y: -0.02f);
+
+    /// <summary>Down on the right knee, aiming.</summary>
+    public static Pose Kneel { get; } = new Pose()
+        .Hips(y: KneelDrop)
+        .Turn(BodyPart.Torso, pitch: 6f)
+        .Turn(BodyPart.UpperLegLeft, pitch: 76f).Turn(BodyPart.LowerLegLeft, pitch: -76f)
+        .Turn(BodyPart.UpperLegRight, pitch: -4f).Turn(BodyPart.LowerLegRight, pitch: -86f).Turn(BodyPart.FootRight, pitch: -88f)
+        .Turn(BodyPart.UpperArmRight, pitch: 82f, roll: -8f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 68f, roll: 28f).Turn(BodyPart.LowerArmLeft, pitch: 26f);
+
+    /// <summary>Hands up.</summary>
+    public static Pose Surrender { get; } = new Pose()
+        .Turn(BodyPart.Head, pitch: -6f)
+        .Turn(BodyPart.UpperArmLeft, roll: -112f).Turn(BodyPart.LowerArmLeft, roll: -58f)
+        .Turn(BodyPart.UpperArmRight, roll: 112f).Turn(BodyPart.LowerArmRight, roll: 58f);
+
+    /// <summary>Flat on the back, arms flung out. Where a figure ends up at 0 health until M4 gives it a fall.</summary>
+    public static Pose Down { get; } = new Pose()
+        .Hips(y: 0.15f - Skeleton.Human.HipHeight, z: 0.5f)
+        .Turn(BodyPart.Pelvis, pitch: 90f)
+        .Turn(BodyPart.Head, yaw: 25f)
+        .Turn(BodyPart.UpperArmLeft, roll: -55f).Turn(BodyPart.UpperArmRight, roll: 40f).Turn(BodyPart.LowerArmRight, pitch: 30f)
+        .Turn(BodyPart.UpperLegLeft, roll: -8f).Turn(BodyPart.UpperLegRight, roll: 12f, pitch: 10f).Turn(BodyPart.LowerLegRight, pitch: -25f)
+        .Turn(BodyPart.FootLeft, pitch: -40f).Turn(BodyPart.FootRight, pitch: -40f);
+
+    /// <summary>A hostage: on both knees, hands behind the back, head bowed. A first guess, not yet seen.</summary>
+    public static Pose HeldPose { get; } = new Pose()
+        .Hips(y: -0.47f)
+        .Turn(BodyPart.Torso, pitch: 8f).Turn(BodyPart.Head, pitch: 20f)
+        .Turn(BodyPart.LowerLegLeft, pitch: -88f).Turn(BodyPart.FootLeft, pitch: -85f)
+        .Turn(BodyPart.LowerLegRight, pitch: -88f).Turn(BodyPart.FootRight, pitch: -85f)
+        .Turn(BodyPart.UpperArmLeft, pitch: -28f, roll: 6f).Turn(BodyPart.LowerArmLeft, roll: 42f)
+        .Turn(BodyPart.UpperArmRight, pitch: -28f, roll: -6f).Turn(BodyPart.LowerArmRight, roll: -42f);
+
+    /// <summary>
+    /// Down on both knees with the arms over the head: someone frightened by gunfire. The legs are the held
+    /// pose's, so a coat or a skirt hangs straight. The first guess was a deep squat with the thighs past
+    /// level, which Gavin saw as "bends over weirdly and doesn't sit neatly".
+    /// </summary>
+    public static Pose CowerPose { get; } = new Pose()
+        .Hips(y: -0.47f)
+        .Turn(BodyPart.Torso, pitch: 24f).Turn(BodyPart.Head, pitch: 26f)
+        .Turn(BodyPart.LowerLegLeft, pitch: -88f).Turn(BodyPart.FootLeft, pitch: -85f)
+        .Turn(BodyPart.LowerLegRight, pitch: -88f).Turn(BodyPart.FootRight, pitch: -85f)
+
+        // The arms are the surrender's, folded further: elbows out, hands onto the head.
+        .Turn(BodyPart.UpperArmLeft, roll: -105f).Turn(BodyPart.LowerArmLeft, roll: -118f)
+        .Turn(BodyPart.UpperArmRight, roll: 105f).Turn(BodyPart.LowerArmRight, roll: 118f);
+
+    /// <summary>
+    /// Sat on a seat about knee high: hips down to it, thighs out in front, shins down, hands in the lap.
+    /// The figure is placed on the seat itself, not in front of it. A first guess, not yet seen.
+    /// </summary>
+    public static Pose SitPose { get; } = new Pose()
+        .Hips(y: -0.4f)
+        .Turn(BodyPart.Torso, pitch: 4f).Turn(BodyPart.Head, pitch: 6f)
+        .Turn(BodyPart.UpperLegLeft, pitch: 86f).Turn(BodyPart.LowerLegLeft, pitch: -86f)
+        .Turn(BodyPart.UpperLegRight, pitch: 86f).Turn(BodyPart.LowerLegRight, pitch: -86f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 24f, roll: -6f).Turn(BodyPart.LowerArmLeft, pitch: 58f)
+        .Turn(BodyPart.UpperArmRight, pitch: 24f, roll: 6f).Turn(BodyPart.LowerArmRight, pitch: 58f);
+
+    /// <summary>
+    /// Frightened without getting up: still sat, bent forward over the knees, hands onto the back of the
+    /// head. Someone in a seat who dropped to their knees where they were knelt inside the seat (Gavin,
+    /// 24 Dec 2026).
+    /// </summary>
+    /// <remarks>
+    /// A pitch turns a part about its joint the way it swings a hanging leg forward, so a torso, which
+    /// stands up from its joint, leans forward on a negative one. The first build of this pose had it
+    /// positive: everyone frightened in a seat threw themselves back through the seat's back.
+    /// </remarks>
+    public static Pose SitCowerPose { get; } = new Pose()
+        .Hips(y: -0.4f)
+        .Turn(BodyPart.Torso, pitch: -32f).Turn(BodyPart.Head, pitch: -20f)
+        .Turn(BodyPart.UpperLegLeft, pitch: 86f).Turn(BodyPart.LowerLegLeft, pitch: -86f)
+        .Turn(BodyPart.UpperLegRight, pitch: 86f).Turn(BodyPart.LowerLegRight, pitch: -86f)
+
+        // Elbows forward, not out: in a window seat the wall is a hand's width from the shoulder, and
+        // elbows held out sideways went through it.
+        .Turn(BodyPart.UpperArmLeft, pitch: 112f, roll: -6f).Turn(BodyPart.LowerArmLeft, pitch: 122f)
+        .Turn(BodyPart.UpperArmRight, pitch: 112f, roll: 6f).Turn(BodyPart.LowerArmRight, pitch: 122f);
+
+    /// <summary>
+    /// Out cold or dead in a seat: still sat, slumped forward, forearms on the knees. Someone struck in
+    /// a seat used to be slid off it and laid flat, and between two seats a body's length does not fit:
+    /// it lay through the seat behind.
+    /// </summary>
+    public static Pose SitSlumpPose { get; } = new Pose()
+        .Hips(y: -0.4f)
+        .Turn(BodyPart.Torso, pitch: -30f).Turn(BodyPart.Head, pitch: -34f, yaw: 14f)
+        .Turn(BodyPart.UpperLegLeft, pitch: 86f).Turn(BodyPart.LowerLegLeft, pitch: -86f)
+        .Turn(BodyPart.UpperLegRight, pitch: 86f).Turn(BodyPart.LowerLegRight, pitch: -80f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 44f, roll: -4f).Turn(BodyPart.LowerArmLeft, pitch: 58f)
+        .Turn(BodyPart.UpperArmRight, pitch: 50f, roll: 4f).Turn(BodyPart.LowerArmRight, pitch: 50f);
+    /// <summary>
+    /// Asleep on the back in a bed: straight, arms in, hands on the stomach. The fall's end pose has the
+    /// arms flung out, wider than a bunk.
+    /// </summary>
+    public static Pose AsleepPose { get; } = new Pose()
+        .Hips(y: 0.15f - Skeleton.Human.HipHeight, z: 0.5f)
+        .Turn(BodyPart.Pelvis, pitch: 90f)
+        .Turn(BodyPart.Head, yaw: 20f)
+        .Turn(BodyPart.UpperArmLeft, roll: -5f).Turn(BodyPart.LowerArmLeft, pitch: 30f, roll: 42f)
+        .Turn(BodyPart.UpperArmRight, roll: 5f).Turn(BodyPart.LowerArmRight, pitch: 30f, roll: -42f)
+        .Turn(BodyPart.FootLeft, pitch: -40f).Turn(BodyPart.FootRight, pitch: -40f);
+
+    private static readonly Pose Breathe = new Pose()
+        .Turn(BodyPart.Torso, pitch: 2.5f).Turn(BodyPart.Head, pitch: -2.5f, yaw: 6f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 4f, roll: -7f).Turn(BodyPart.UpperArmRight, pitch: 4f, roll: 7f)
+        .Turn(BodyPart.LowerArmLeft, pitch: 10f).Turn(BodyPart.LowerArmRight, pitch: 10f);
+
+    private static readonly Pose StrideLeft = new Pose()
+        .Turn(BodyPart.Torso, pitch: 4f)
+        .Turn(BodyPart.UpperLegLeft, pitch: 30f).Turn(BodyPart.LowerLegLeft, pitch: -12f)
+        .Turn(BodyPart.UpperLegRight, pitch: -24f).Turn(BodyPart.LowerLegRight, pitch: -32f).Turn(BodyPart.FootRight, pitch: 20f)
+        .Turn(BodyPart.UpperArmLeft, pitch: -22f, roll: -4f).Turn(BodyPart.LowerArmLeft, pitch: 14f)
+        .Turn(BodyPart.UpperArmRight, pitch: 26f, roll: 4f).Turn(BodyPart.LowerArmRight, pitch: 28f)
+        .Hips(y: -0.03f);
+
+    /// <summary>Every clip, by name.</summary>
+    public static IReadOnlyDictionary<string, PoseClip> Clips { get; } = new[]
+    {
+        new PoseClip("idle", 3.2f, loops: true, (0f, Stand), (1.6f, Breathe)),
+        PoseClip.Held("aim", Aim),
+        PoseClip.Held("kneel", Kneel),
+        PoseClip.Held("surrender", Surrender),
+        PoseClip.Held("held", HeldPose),
+        PoseClip.Held("cower", CowerPose),
+        PoseClip.Held("sit", SitPose),
+        PoseClip.Held("sit_cower", SitCowerPose),
+        PoseClip.Held("sit_slump", SitSlumpPose),
+        PoseClip.Held("asleep", AsleepPose),
+        new PoseClip("walk", 0.9f, loops: true, (0f, StrideLeft), (0.45f, StrideLeft.Mirrored())),
+        new PoseClip("down", 0.5f, loops: false, (0f, Down)),
+    }.ToDictionary(clip => clip.Name, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The clip with a name, or the idle clip if there is none. Looks here first, then among the guards'
+    /// clips and their reactions.
+    /// </summary>
+    public static PoseClip Find(string name)
+    {
+        if (Clips.TryGetValue(name, out PoseClip? clip))
+        {
+            return clip;
+        }
+
+        // By index: walking these lists through their interface would allocate, and a posed figure asks
+        // for its clip every time it is drawn.
+        for (int i = 0; i < GuardClips.All.Count; i++)
+        {
+            if (string.Equals(GuardClips.All[i].Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return GuardClips.All[i];
+            }
+        }
+
+        for (int i = 0; i < ReactionClips.All.Count; i++)
+        {
+            if (string.Equals(ReactionClips.All[i].Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return ReactionClips.All[i];
+            }
+        }
+
+        return Clips["idle"];
+    }
+}
+
+/// <summary>What a character wears, as texture names. The view picks the textures up by these.</summary>
+/// <param name="Name">The name levels refer to it by.</param>
+/// <param name="Face">Front of the head.</param>
+/// <param name="Head">Hair: the sides, back and top of the head.</param>
+/// <param name="Hat">Front of the cap, with its badge; null for a bare head. The rest of the cap is cloth.</param>
+/// <param name="Chest">Front of the torso.</param>
+/// <param name="Cloth">Sleeves, trousers and back.</param>
+/// <param name="Skin">Hands and nose.</param>
+/// <param name="Boot">Feet.</param>
+public sealed record Outfit(string Name, string Face, string Head, string? Hat, string Chest, string Cloth, string Skin, string Boot)
+{
+    /// <summary>Which body wears it.</summary>
+    public BodyBuild Build { get; init; }
+
+    /// <summary>Whether it has a skirt, or a coat's skirts, and how long.</summary>
+    public SkirtLength Skirt { get; init; }
+
+    /// <summary>The legs, when they aren't the cloth of the rest: stockings or bare skin under a skirt. Null for the cloth.</summary>
+    public string? Legs { get; init; }
+
+    /// <summary>The arms, when they aren't sleeved in the cloth: bare, for an evening dress. Null for the cloth.</summary>
+    public string? Arms { get; init; }
+
+    /// <summary>The crown of the hat, when it isn't the cloth: a hard hat's shell. Null for the cloth.</summary>
+    public string? HatCloth { get; init; }
+
+    /// <summary>Hair worn long: a shaped piece on the back of the head, in this texture. Null for cropped hair.</summary>
+    public string? Hair { get; init; }
+
+    /// <summary>With <see cref="Hair"/>: true for hair pinned up in a knot, false for a bob to the jaw.</summary>
+    public bool HairUp { get; init; }
+
+    /// <summary>The skeleton this outfit is worn on.</summary>
+    public Skeleton Skeleton => Skeleton.For(Build, Skirt);
+
+    /// <summary>A rig hand in orange overalls and a hard hat (LOOKS.md).</summary>
+    public static Outfit Crew { get; } = new("crew", "face_guard_b", "hair_brown", "hat_hard", "overalls_orange", "cloth_orange", "skin", "boot") { HatCloth = "cloth_yellow" };
+
+    /// <summary>A woman of the rig's crew, in the same overalls, her hair in a bob under the hat.</summary>
+    public static Outfit CrewWoman { get; } = Crew with
+    {
+        Name = "crew_woman", Build = BodyBuild.Woman, Face = "face_woman_a", Head = "hair_dark", Hair = "hair_all_dark",
+    };
+
+    /// <summary>A doctor or scientist in a white coat to the knee, bare-headed, her hair pinned up.</summary>
+    public static Outfit CoatWoman { get; } = new("coat_woman", "face_woman_b", "hair_brown", null, "coat_white", "cloth_white", "skin", "boot")
+    {
+        Build = BodyBuild.Woman, Skirt = SkirtLength.Knee, Legs = "cloth_grey", Hair = "hair_all_brown", HairUp = true,
+    };
+
+    /// <summary>A man in the same white coat.</summary>
+    public static Outfit CoatMan { get; } = new("coat_man", "face_guard_a", "hair_dark", null, "coat_white", "cloth_white", "skin", "boot")
+    {
+        Skirt = SkirtLength.Knee, Legs = "cloth_grey",
+    };
+
+    /// <summary>A woman in a long green evening dress, bare-armed, her hair pinned up: for the embassy (LOOKS.md).</summary>
+    public static Outfit EveningDress { get; } = new("evening_dress", "face_woman_a", "hair_dark", null, "dress_green", "cloth_green", "skin", "boot")
+    {
+        Build = BodyBuild.Woman, Skirt = SkirtLength.Long, Arms = "skin", Legs = "skin", Hair = "hair_all_dark", HairUp = true,
+    };
+
+    /// <summary>A guard in olive fatigues and a cap.</summary>
+    public static Outfit Guard { get; } = new("guard", "face_guard_a", "hair_dark", "cap_olive", "uniform_olive", "cloth_olive", "skin", "boot");
+
+    /// <summary>An officer in grey and a cap.</summary>
+    public static Outfit Officer { get; } = new("officer", "face_guard_b", "hair_brown", "cap_grey", "uniform_grey", "cloth_grey", "skin", "boot");
+
+    /// <summary>A guard who has lost his cap.</summary>
+    public static Outfit BareHeaded { get; } = Guard with { Name = "guard_bare", Hat = null };
+
+    /// <summary>A winter sentry: a grey greatcoat to the knee and a fur cap (LOOKS.md, Barracks).</summary>
+    public static Outfit Sentry { get; } = new("sentry", "face_guard_a", "hair_dark", "cap_fur", "greatcoat", "cloth_grey", "skin", "boot")
+    {
+        Skirt = SkirtLength.Knee, Legs = "cloth_grey", HatCloth = "hair_all_dark",
+    };
+
+    /// <summary>An officer out of doors: the same greatcoat under his grey cap.</summary>
+    public static Outfit OfficerCoat { get; } = Sentry with { Name = "officer_coat", Face = "face_guard_b", Head = "hair_brown", Hat = "cap_grey", HatCloth = null };
+
+    /// <summary>A soldier indoors, in grey with a cap.</summary>
+    public static Outfit Soldier { get; } = new("soldier", "face_guard_a", "hair_dark", "cap_grey", "uniform_grey", "cloth_grey", "skin", "boot");
+
+    /// <summary>The commandant, as he sleeps: an officer with his cap off.</summary>
+    public static Outfit Commandant { get; } = Officer with { Name = "commandant", Hat = null };
+
+    /// <summary>A clerk: a soldier's grey, bare-headed. No soldier.</summary>
+    public static Outfit Clerk { get; } = Soldier with { Name = "clerk", Hat = null, Face = "face_guard_b", Head = "hair_brown" };
+
+    /// <summary>
+    /// A man travelling: a grey suit, bare-headed. No coat skirts, so he can sit down in it (a seated
+    /// man's knees came through a coat that hung straight: Gavin, 24 Dec 2026).
+    /// </summary>
+    public static Outfit Traveller { get; } = new("traveller", "face_guard_b", "hair_brown", null, "uniform_grey", "cloth_grey", "skin", "boot");
+
+    /// <summary>A woman travelling: a green jacket and trousers, her hair in a bob.</summary>
+    public static Outfit TravellerWoman { get; } = new("traveller_woman", "face_woman_a", "hair_dark", null, "dress_green", "cloth_green", "skin", "boot")
+    {
+        Build = BodyBuild.Woman, Hair = "hair_all_dark",
+    };
+
+    /// <summary>A city policeman: the grey tunic and cap, no greatcoat.</summary>
+    public static Outfit Police { get; } = Soldier with { Name = "police", Face = "face_guard_a", Head = "hair_dark", Hat = "cap_grey" };
+
+    /// <summary>A man in a long coat, bare-headed: someone's hired watcher, not in any uniform.</summary>
+    public static Outfit Plainclothes { get; } = Sentry with { Name = "plainclothes", Hat = null, HatCloth = null, Face = "face_guard_b", Head = "hair_brown" };
+
+    public static Outfit Hired { get; } = Sentry with { Name = "hired", Hat = null, HatCloth = null, Face = "face_guard_b" };
+
+    /// <summary>The one who gives the hired men their orders: the same overcoat, and a flat cap.</summary>
+    public static Outfit HiredHat { get; } = Sentry with { Name = "hired_hat", Hat = "cap_grey", HatCloth = null, Head = "hair_brown" };
+
+    /// <summary>A man at a reception: a dark evening suit over a white shirt front (EMBASSY).</summary>
+    public static Outfit Guest { get; } = new("guest", "face_guard_b", "hair_brown", null, "suit_evening", "cloth_black", "skin", "boot");
+
+    /// <summary>Another guest: the same suit, a darker head.</summary>
+    public static Outfit GuestDark { get; } = Guest with { Name = "guest_dark", Face = "face_guard_a", Head = "hair_dark" };
+
+    /// <summary>A woman at a reception in a long dark red dress, her brown hair pinned up.</summary>
+    public static Outfit EveningDressRed { get; } = EveningDress with
+    {
+        Name = "evening_dress_red", Face = "face_woman_b", Head = "hair_brown", Chest = "dress_red", Cloth = "cloth_red", Hair = "hair_all_brown",
+    };
+
+    /// <summary>A waiter: a white jacket buttoned to the neck over dark trousers.</summary>
+    public static Outfit Waiter { get; } = new("waiter", "face_guard_a", "hair_dark", null, "jacket_white", "cloth_white", "skin", "boot") { Legs = "cloth_black" };
+
+    /// <summary>House security in plain clothes: a grey suit, bare-headed, and not there for the music.</summary>
+    public static Outfit Security { get; } = Traveller with { Name = "security", Face = "face_guard_a", Head = "hair_dark" };
+
+    /// <summary>The Registry's night staff: a dark blue tunic and cap (LOOKS.md, mission 6). They are on your side.</summary>
+    public static Outfit Registry { get; } = new("registry", "face_guard_b", "hair_brown", "cap_blue", "uniform_blue", "cloth_blue", "skin", "boot");
+
+    /// <summary>A woman of the night staff, in the same blue, her hair in a bob under the cap.</summary>
+    public static Outfit RegistryWoman { get; } = Registry with
+    {
+        Name = "registry_woman", Build = BodyBuild.Woman, Face = "face_woman_a", Head = "hair_dark", Hair = "hair_all_dark",
+    };
+
+    /// <summary>Odette Marsh, the Chief's secretary: a blouse and skirt in her own teal, red hair to the jaw (LOOKS.md).</summary>
+    public static Outfit MarshLook { get; } = new("marsh", "face_marsh", "hair_red", null, "blouse_teal", "cloth_teal", "skin", "boot")
+    {
+        Build = BodyBuild.Woman, Skirt = SkirtLength.Knee, Legs = "skin", Hair = "hair_all_red",
+    };
+
+    /// <summary>Section Chief Maud Ellery, working late: a dark green dress, brown hair up, and an exact look (STORY: "calm, kind, exact").</summary>
+    public static Outfit ChiefLook { get; } = TravellerWoman with { Name = "chief", Face = "face_woman_b", Head = "hair_brown", Hair = "hair_all_brown" };
+
+    /// <summary>A soldier of the river camp (JUNGLE): olive, and a bush hat with no badge.</summary>
+    public static Outfit JungleSoldier { get; } = Guard with { Name = "jungle_soldier", Hat = "hat_bush", HatCloth = "cloth_olive" };
+
+    /// <summary>A gun crew or the mast guard: the same olive under a steel helmet.</summary>
+    public static Outfit JungleCrew { get; } = Guard with { Name = "jungle_crew", Hat = "helmet_steel", HatCloth = "cloth_olive", Face = "face_guard_b", Head = "hair_brown" };
+
+    /// <summary>The camp's officer: olive, the peaked cap.</summary>
+    public static Outfit JungleOfficer { get; } = Guard with { Name = "jungle_officer", Face = "face_guard_b", Head = "hair_brown" };
+
+    /// <summary>A commando: a plain khaki smock and a knitted cap, and nothing on either to say whose he is.</summary>
+    public static Outfit Commando { get; } = new("commando", "face_guard_b", "hair_dark", "cap_knit", "smock_plain", "cloth_khaki", "skin", "boot") { HatCloth = "cloth_khaki" };
+    /// <summary>
+    /// A yard guard in the rain: a black oilskin cape to the knee and a yellow sou'wester (LOOKS.md,
+    /// mission 7). The cape is the coat's skirts, as LOOKS has it.
+    /// </summary>
+    public static Outfit RainCape { get; } = new("rain_cape", "face_guard_a", "hair_dark", "souwester", "cape_oilskin", "cloth_oilskin", "skin", "boot")
+    {
+        Skirt = SkirtLength.Knee, Legs = "cloth_grey", HatCloth = "cloth_yellow",
+    };
+
+    /// <summary>The front company's own night guard (TOWER): a dark blazer and trousers, bare-headed.</summary>
+    public static Outfit TowerGuard { get; } = Guest with { Name = "tower_guard", Face = "face_guard_a", Head = "hair_dark" };
+
+    /// <summary>Armed response (TOWER's lower floors): dark blue, and a steel helmet.</summary>
+    public static Outfit TowerResponse { get; } = Registry with { Name = "tower_response", Face = "face_guard_a", Head = "hair_dark", Hat = "helmet_steel", HatCloth = "cloth_black" };
+
+    /// <summary>An office cleaner on the night shift: a white overall jacket over dark trousers.</summary>
+    public static Outfit Cleaner { get; } = Waiter with { Name = "cleaner", Face = "face_guard_b", Head = "hair_brown" };
+
+    /// <summary>A woman of the same firm: a plain coat, her hair tied back.</summary>
+    public static Outfit CleanerWoman { get; } = CoatWoman with { Name = "cleaner_woman" };
+    /// <summary>
+    /// One of the Chief's hired contractors (PRISON; LOOKS.md, mission 9): black, a cap, no badge, and
+    /// nothing on it to say whose they are.
+    /// </summary>
+    public static Outfit Contractor { get; } = new("contractor", "face_guard_a", "hair_dark", "cap_black", "uniform_black", "cloth_black", "skin", "boot");
+
+    /// <summary>A woman among them, in the same black, her hair in a bob under the cap.</summary>
+    public static Outfit ContractorWoman { get; } = Contractor with
+    {
+        Name = "contractor_woman", Build = BodyBuild.Woman, Face = "face_woman_a", Hair = "hair_all_dark",
+    };
+
+    /// <summary>Whoever has a floor's card: the same black, bare-headed.</summary>
+    public static Outfit ContractorChief { get; } = Contractor with { Name = "contractor_chief", Hat = null, Face = "face_guard_b", Head = "hair_brown" };
+
+    /// <summary>Somebody held: the rig's orange overalls with no hat, which is what the place issues.</summary>
+    public static Outfit Prisoner { get; } = Crew with { Name = "prisoner", Hat = null, HatCloth = null };
+
+    /// <summary>
+    /// One of Ellery's contractors on the mountain (SUMMIT): a white smock to the knee over white, and a
+    /// fur cap. No badge.
+    /// </summary>
+    public static Outfit SnowSmock { get; } = new("snow_smock", "face_guard_a", "hair_dark", "cap_fur", "coat_white", "cloth_white", "skin", "boot")
+    {
+        Skirt = SkirtLength.Knee, Legs = "cloth_white", HatCloth = "cloth_white",
+    };
+    /// <summary>
+    /// A soldier of the volcano's garrison, as CAVES meets them: grey, under a steel helmet. (LOOKS.md gives
+    /// the lair's guards a teal of their own, which is not painted yet; this stands in for it.)
+    /// </summary>
+    public static Outfit Garrison { get; } = Soldier with { Name = "garrison", Hat = "helmet_steel", HatCloth = "cloth_grey" };
+
+    /// <summary>The garrison's officer: the same grey, the peaked cap.</summary>
+    public static Outfit GarrisonOfficer { get; } = Officer with { Name = "garrison_officer" };
+
+    /// <summary>Every outfit.</summary>
+    public static IReadOnlyList<Outfit> All { get; } =
+    [
+        Guard, Officer, BareHeaded, Crew, CrewWoman, CoatWoman, CoatMan, EveningDress, Sentry, OfficerCoat, Soldier, Commandant, Clerk, Traveller, TravellerWoman,
+        Police, Plainclothes, Hired, HiredHat, Guest, GuestDark, EveningDressRed, Waiter, Security, Registry, RegistryWoman, MarshLook, ChiefLook,
+        JungleSoldier, JungleCrew, JungleOfficer, Commando,
+        RainCape,
+        TowerGuard, TowerResponse, Cleaner, CleanerWoman,
+        Contractor, ContractorWoman, ContractorChief, Prisoner,
+        SnowSmock,
+        Garrison, GarrisonOfficer,
+    ];
+
+    /// <summary>The outfit with a name, or the guard's if there is none.</summary>
+    public static Outfit Find(string name)
+    {
+        // A plain loop: this is asked for every figure in view, every redraw, and must cost the heap nothing.
+        for (int i = 0; i < All.Count; i++)
+        {
+            if (string.Equals(All[i].Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return All[i];
+            }
+        }
+
+        return Guard;
+    }
+}

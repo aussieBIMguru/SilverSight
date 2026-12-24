@@ -1,0 +1,116 @@
+namespace SilverSight.Sim.World;
+
+/// <summary>
+/// Fighters on the player's side (JUNGLE; Gavin, 24 Dec 2026: "six who push with you"). They are nowhere
+/// until the objective named by <see cref="After"/> is done; then they appear where the level put them
+/// and go forward a line at a time (<see cref="Lines"/>), each line taken when the player has gone on
+/// towards it. They shoot the guards they can see, the guards shoot them, and they can die: losing them
+/// never fails anything. Every number is a first guess until played.
+/// </summary>
+/// <param name="Who">The ids of the figures, each with <see cref="FigureRole.Ally"/>.</param>
+/// <param name="After">The id of the objective that brings them in.</param>
+public sealed record AlliesDef(string[] Who, string After)
+{
+    /// <summary>
+    /// The lines they hold in turn: each a list of pad ids, one a man (shared round if there are fewer).
+    /// They go to the first as they come in.
+    /// </summary>
+    public string[][] Lines { get; init; } = [];
+
+    /// <summary>What the screen says as they come in; empty says nothing.</summary>
+    public string Call { get; init; } = string.Empty;
+
+    /// <summary>How near the middle of the next line the player must come for them to take it, in metres.</summary>
+    public float AdvanceMetres { get; init; } = 7f;
+
+    /// <summary>The least time they spend on one line before going on to the next, in seconds.</summary>
+    public float AdvanceSeconds { get; init; } = 4f;
+
+    /// <summary>What each of them can take: picked men, harder to put down than the camp's (whose is 100).</summary>
+    public float Health { get; init; } = 180f;
+
+    /// <summary>How far they see and shoot, in metres.</summary>
+    public float RangeMetres { get; init; } = 34f;
+
+    /// <summary>Seconds between one man's shots.</summary>
+    public float ShotSeconds { get; init; } = 0.9f;
+
+    /// <summary>The chance one of their shots is aimed true, 0 to 1; the rest go wide.</summary>
+    public float HitChance { get; init; } = 0.42f;
+
+    /// <summary>How far off a shot that goes wide is thrown, as a share of the distance.</summary>
+    public float MissSpread { get; init; } = 0.09f;
+
+    /// <summary>Seconds between a guard's shots at one of them, and the chance each is aimed true.</summary>
+    public float GuardShotSeconds { get; init; } = 1.4f;
+
+    /// <inheritdoc cref="GuardShotSeconds"/>
+    public float GuardHitChance { get; init; } = 0.14f;
+
+    /// <summary>The id of the gun they carry.</summary>
+    public string Gun { get; init; } = "kolt_varga_74";
+}
+
+/// <summary>
+/// A party of men who set out after the player (JUNGLE; Gavin, 24 Dec 2026: "soldiers to kill, some coming
+/// at you etc. actively"). They are every guard whose <see cref="GuardDef.Wave"/> is <see cref="Wave"/>:
+/// nowhere until the player first stands in <see cref="Box"/>, or <see cref="After"/> is done and
+/// <see cref="AfterSeconds"/> have gone by; then they appear where the level put them, which should be
+/// out of sight, and come for the player wherever they are, and keep coming.
+/// </summary>
+/// <param name="Wave">The wave number: <see cref="SiegeDef.FirstWave"/> and up, since 1 and 2 answer an alarm.</param>
+public sealed record PartyDef(int Wave)
+{
+    /// <summary>A rectangle in plan, as west, north, east, south: they set out when the player first stands in it. Empty for none.</summary>
+    public float[] Box { get; init; } = [];
+
+    /// <summary>
+    /// For a level with floors one over another: the lowest and highest the player's feet may be for
+    /// <see cref="Box"/> to count, in metres. Empty for any height.
+    /// </summary>
+    public float[] Heights { get; init; } = [];
+
+    /// <summary>The id of an objective: they set out once it is done. Null for none.</summary>
+    public string? After { get; init; }
+
+    /// <summary>Seconds after <see cref="After"/> is done before they set out.</summary>
+    public float AfterSeconds { get; init; }
+
+    /// <summary>What the screen says as they set out; empty says nothing.</summary>
+    public string Call { get; init; } = string.Empty;
+
+    /// <summary>True if the alarm rings as they set out: the building knows (TOWER, when what you came for is taken).</summary>
+    public bool Alarm { get; init; }
+}
+
+/// <summary>
+/// A mission that ends in a staged moment and not at a way out (JUNGLE's last minute; Gavin: "mission
+/// ends on it"). It begins when everything else there is to do is done and the fighting has died down
+/// (or <see cref="WaitSeconds"/> have gone by, when whoever is left gives up). Then the level goes quiet,
+/// the player can do nothing more, the allies turn their guns on the player, a line is said, and the
+/// objective of kind <see cref="ObjectiveKind.Finale"/> is done, which ends the mission as completed.
+/// Nobody is shot. Every number is a first guess.
+/// </summary>
+public sealed record FinaleDef
+{
+    /// <summary>Seconds with nobody after the player before it begins.</summary>
+    public float QuietSeconds { get; init; } = 3f;
+
+    /// <summary>The longest it waits for quiet once everything is done; then the guards left standing give up.</summary>
+    public float WaitSeconds { get; init; } = 25f;
+
+    /// <summary>What the screen says as it begins.</summary>
+    public string Message { get; init; } = string.Empty;
+
+    /// <summary>Seconds from the beginning until the player can do nothing more and the allies turn.</summary>
+    public float TurnSeconds { get; init; } = 4f;
+
+    /// <summary>Seconds from the beginning until the line is said.</summary>
+    public float LineSeconds { get; init; } = 7f;
+
+    /// <summary>The line, as the radio says it.</summary>
+    public string Line { get; init; } = string.Empty;
+
+    /// <summary>Seconds from the beginning until it is over.</summary>
+    public float EndSeconds { get; init; } = 12f;
+}

@@ -1,0 +1,523 @@
+using System.Globalization;
+using System.Numerics;
+
+namespace SilverSight;
+
+/// <summary>A camera placement given on the command line.</summary>
+/// <param name="Position">Eye position in metres.</param>
+/// <param name="YawDegrees">Turn; positive is left, 0 faces −Z.</param>
+/// <param name="PitchDegrees">Tilt; positive is up.</param>
+public readonly record struct ViewPlacement(Vector3 Position, float YawDegrees, float PitchDegrees);
+
+/// <summary>What the command line asked for.</summary>
+public sealed record LaunchOptions
+{
+    private const string DefaultSmokePath = "smoke.png";
+
+    /// <summary>When set, run for a moment, save the low-res picture here (and the window beside it) and exit.</summary>
+    public string? SmokePath { get; init; }
+
+    /// <summary>When set, the free camera starts here instead of the player walking.</summary>
+    public ViewPlacement? View { get; init; }
+
+    /// <summary>Start at 320×240 instead of 426×240.</summary>
+    public bool FourByThree { get; init; }
+
+    /// <summary>The test bay to start in, such as <c>move</c>; null starts at the rig's usual start.</summary>
+    public string? Bay { get; init; }
+
+    /// <summary>Start with the room and portal lines showing.</summary>
+    public bool MapLines { get; init; }
+
+    /// <summary>Build the rig for night instead of day.</summary>
+    public bool Night { get; init; }
+
+    /// <summary>The difficulty: <c>agent</c>, <c>secret</c> (the usual one) or <c>covert</c>.</summary>
+    public string Difficulty { get; init; } = "secret";
+
+    /// <summary>A harmless explosion goes off a few metres ahead of the camera a moment into the run (<c>--blast</c>): for a picture of the fire and smoke.</summary>
+    public bool Blast { get; init; }
+
+    /// <summary>Every civilian starts frightened and stays so (<c>--frighten</c>): for a picture of how they cower.</summary>
+    public bool Frighten { get; init; }
+
+    /// <summary>Guards neither sense, decide nor walk; they still react to being hit.</summary>
+    public bool FreezeGuards { get; init; }
+
+    /// <summary>Most guards to leave in the level; −1 leaves them all, 0 gives an empty rig.</summary>
+    public int MaxGuards { get; init; } = -1;
+
+    /// <summary>
+    /// Clip names for a contact sheet: the guards, in the level's order, are each held in one of these.
+    /// See <see cref="ClipAt"/>.
+    /// </summary>
+    public IReadOnlyList<string> Clips { get; init; } = [];
+
+    /// <summary>How far through its clip each guard named by <see cref="Clips"/> is held, 0..1.</summary>
+    public float ClipAt { get; init; } = 1f;
+
+    /// <summary>Start with every door open, to see through them in a picture.</summary>
+    public bool DoorsOpen { get; init; }
+
+    /// <summary>Ids of lamps to break before the first frame, to see a room without them.</summary>
+    public IReadOnlyList<string> BreakLamps { get; init; } = [];
+
+    /// <summary>Keep a flash burning in front of the camera, to see what a muzzle flash lights.</summary>
+    public bool Flash { get; init; }
+
+    /// <summary>Seconds of sim time to run before the first frame, to catch a moving light at a chosen moment.</summary>
+    public float StartSeconds { get; init; }
+
+    /// <summary>The gun to have in hand at the first frame, 1 to 9; 0 leaves the first.</summary>
+    public int Weapon { get; init; }
+
+    /// <summary>Buttons held for the whole of a smoke run, to picture firing or aiming.</summary>
+    public SilverSight.Sim.Input.CommandButtons Hold { get; init; }
+
+    /// <summary>Draw the HUD from made-up state instead of the game's, to see every part of it at once.</summary>
+    public bool HudDemo { get; init; }
+
+    /// <summary>With <see cref="HudDemo"/>: the panel to show over it (<c>--hud-demo terminal|safe|inventory</c>).</summary>
+    public SilverSight.Game.Hud.HudScreen HudDemoScreen { get; init; }
+
+    /// <summary>How strong auto-aim is when it is on, 0 to 1 (<c>--auto-aim x</c>). It is on while the gamepad is in use.</summary>
+    public float AutoAim { get; init; } = 1f;
+
+    /// <summary>Auto-aim for the mouse too (<c>--auto-aim-always</c>): for trying it without a pad.</summary>
+    public bool AutoAimAlways { get; init; }
+
+    /// <summary>Start with the pause menu up (<c>--paused</c>): for a picture of it.</summary>
+    public bool Paused { get; init; }
+
+    /// <summary>
+    /// When set, measure instead of play (<c>--bench [file.txt]</c>): the camera goes round the rig's widest
+    /// views with the frame rate unlimited, the cost of every frame is noted, the report is written here,
+    /// and the game exits. Reads no devices, like a smoke run.
+    /// </summary>
+    public string? BenchPath { get; init; }
+
+    /// <summary>Seconds a bench spends at each view (<c>--bench-seconds n</c>).</summary>
+    public float BenchSeconds { get; init; } = 3f;
+
+    /// <summary>Open the level designer instead of playing (<c>--edit [name]</c>).</summary>
+    public bool Edit { get; init; }
+
+    /// <summary>
+    /// With <see cref="Edit"/>: the name of the level in <c>assets/levels/custom</c> to open, or to start if
+    /// there is none of that name. Null opens the rig to look at, which can't be saved over.
+    /// </summary>
+    public string? EditName { get; init; }
+
+    /// <summary>
+    /// With <see cref="Edit"/> in a smoke run: a pretend pointer for the panels (<c>--pointer x1,y1,x2,y2</c>,
+    /// in window pixels). It rests at the first place, presses the left button there, and drags to the second,
+    /// so a still can show a pick or a drag without a real mouse being touched.
+    /// </summary>
+    public (int FromX, int FromY, int ToX, int ToY)? Pointer { get; init; }
+
+    /// <summary>
+    /// With <see cref="Edit"/> in a smoke run: play the level from the designer after a few frames, as F5
+    /// does (<c>--edit-play</c>), and with <c>--edit-play back</c> come back from it a few frames later, as
+    /// Escape does. For stills of both, with no key pressed.
+    /// </summary>
+    public string? EditPlay { get; init; }
+
+    /// <summary>
+    /// With <see cref="Paused"/>: how many pages on from its first the wrist computer opens
+    /// (<c>--wrist objectives|briefing|kit|status|menu</c>, which also pauses).
+    /// </summary>
+    public int WristPage { get; init; }
+
+    /// <summary>
+    /// Open on one screen of the front end, for a picture of it (<c>--screen credits|spy|title|files|clearance|
+    /// cases|dossier|death|report</c>). In a smoke run the save files are a scratch set, never the player's own.
+    /// </summary>
+    public string? Screen { get; init; }
+
+    /// <summary>Skip the credits and the spy: open on the title (<c>--no-intro</c>).</summary>
+    public bool NoIntro { get; init; }
+
+    /// <summary>With <see cref="Edit"/>: the designer tool to start with, by name (<c>--tool room</c>).</summary>
+    public string? Tool { get; init; }
+
+    /// <summary>Play a designed level instead of the rig (<c>--level name</c>): one from <c>assets/levels/custom</c>.</summary>
+    public string? LevelName { get; init; }
+
+    /// <summary>
+    /// When set, write the rig as a level file into this folder and exit without opening a window
+    /// (<c>--dump-levels [folder]</c>). The file in <c>assets/levels</c> is made this way, and a test fails
+    /// if it and the builder differ.
+    /// </summary>
+    public string? DumpLevelsPath { get; init; }
+
+    /// <summary>When set, write every sound as a WAV file into this folder and exit without opening a window.</summary>
+    public string? DumpSoundsPath { get; init; }
+
+    /// <summary>Makes every spoken line's clip with the speech program at this path, then exits (<c>--make-voices</c>).</summary>
+    public string? MakeVoicesWith { get; init; }
+
+    /// <summary>Arguments that couldn't be read; reported, never fatal.</summary>
+    public IReadOnlyList<string> Warnings { get; init; } = [];
+
+    /// <summary>
+    /// Reads the arguments: <c>--smoke [file.png]</c>, <c>--bay name</c>, <c>--view x,y,z,yaw,pitch</c>
+    /// (degrees), <c>--4x3</c>, <c>--map</c>, <c>--doors-open</c>, <c>--break lampId,lampId</c>,
+    /// <c>--flash</c>, <c>--time seconds</c>, <c>--weapon n</c>, <c>--hold fire,aim</c> and
+    /// <c>--hud-demo</c>. Unknown arguments are ignored; malformed ones are skipped with a warning.
+    /// </summary>
+    public static LaunchOptions Parse(IReadOnlyList<string> args)
+    {
+        LaunchOptions options = new();
+        List<string> warnings = [];
+
+        for (int i = 0; i < args.Count; i++)
+        {
+            switch (args[i])
+            {
+                case "--smoke":
+                    options = options with { SmokePath = HasValue(args, i) ? args[++i] : DefaultSmokePath };
+                    break;
+
+                case "--bay":
+                    if (HasValue(args, i))
+                    {
+                        options = options with { Bay = args[++i] };
+                    }
+                    else
+                    {
+                        warnings.Add("--bay needs a name, e.g. --bay move");
+                    }
+
+                    break;
+
+                case "--view":
+                    if (HasValue(args, i) && TryParseView(args[i + 1], out ViewPlacement placement))
+                    {
+                        options = options with { View = placement };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--view needs x,y,z,yaw,pitch (metres and degrees), e.g. --view 0,1.6,-9,180,0");
+                    }
+
+                    break;
+
+                case "--paused":
+                    options = options with { Paused = true };
+                    break;
+
+                case "--bench":
+                    options = options with { BenchPath = HasValue(args, i) ? args[++i] : "bench.txt" };
+                    break;
+
+                case "--bench-seconds":
+                    if (HasValue(args, i) && float.TryParse(args[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out float each) && each is > 0f and <= 60f)
+                    {
+                        options = options with { BenchSeconds = each };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--bench-seconds needs seconds from 0 to 60, e.g. --bench-seconds 3");
+                    }
+
+                    break;
+
+                case "--4x3":
+                    options = options with { FourByThree = true };
+                    break;
+
+                case "--map":
+                    options = options with { MapLines = true };
+                    break;
+
+                case "--night":
+                    options = options with { Night = true };
+                    break;
+
+                case "--difficulty":
+                    if (HasValue(args, i) && SilverSight.Sim.Core.Difficulty.All.Any(d => string.Equals(d.Name, args[i + 1], StringComparison.OrdinalIgnoreCase)))
+                    {
+                        options = options with { Difficulty = args[++i].ToLowerInvariant() };
+                    }
+                    else
+                    {
+                        warnings.Add("--difficulty needs agent, secret or covert");
+                    }
+
+                    break;
+
+                case "--blast":
+                    options = options with { Blast = true };
+                    break;
+
+                case "--frighten":
+                    options = options with { Frighten = true };
+                    break;
+
+                case "--freeze-guards":
+                    options = options with { FreezeGuards = true };
+                    break;
+
+                case "--guards":
+                    if (HasValue(args, i) && int.TryParse(args[i + 1], NumberStyles.None, CultureInfo.InvariantCulture, out int guards))
+                    {
+                        options = options with { MaxGuards = guards };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--guards needs a number, e.g. --guards 0 for an empty rig");
+                    }
+
+                    break;
+
+                case "--clips":
+                    if (HasValue(args, i))
+                    {
+                        options = options with { Clips = args[++i].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) };
+                    }
+                    else
+                    {
+                        warnings.Add("--clips needs clip names, e.g. --clips death_back,death_front");
+                    }
+
+                    break;
+
+                case "--clip-at":
+                    if (HasValue(args, i) && float.TryParse(args[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out float share) && share is >= 0f and <= 1f)
+                    {
+                        options = options with { ClipAt = share };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--clip-at needs a share from 0 to 1, e.g. --clip-at 0.5");
+                    }
+
+                    break;
+
+                case "--doors-open":
+                    options = options with { DoorsOpen = true };
+                    break;
+
+                case "--flash":
+                    options = options with { Flash = true };
+                    break;
+
+                case "--hud-demo":
+                    options = options with { HudDemo = true };
+                    if (HasValue(args, i) && Enum.TryParse(args[i + 1], ignoreCase: true, out SilverSight.Game.Hud.HudScreen panel))
+                    {
+                        options = options with { HudDemoScreen = panel };
+                        i++;
+                    }
+
+                    break;
+
+                case "--auto-aim-always":
+                    options = options with { AutoAimAlways = true };
+                    break;
+
+                case "--screen":
+                    options = options with { Screen = HasValue(args, i) ? args[++i].ToLowerInvariant() : "title" };
+                    break;
+
+                case "--no-intro":
+                    options = options with { NoIntro = true };
+                    break;
+
+                case "--wrist":
+                    // Opens paused, on a page of the wrist computer, for a picture of it.
+                    if (HasValue(args, i) && Enum.TryParse(args[i + 1], ignoreCase: true, out SilverSight.Game.Hud.WristPage page))
+                    {
+                        options = options with { Paused = true, WristPage = (int)page };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--wrist needs a page: objectives, briefing, kit, status or menu");
+                    }
+
+                    break;
+
+                case "--auto-aim":
+                    if (HasValue(args, i) && float.TryParse(args[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out float autoAim))
+                    {
+                        options = options with { AutoAim = Math.Clamp(autoAim, 0f, 1f) };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--auto-aim needs a number from 0 to 1");
+                    }
+
+                    break;
+
+                case "--edit":
+                    options = options with { Edit = true, EditName = HasValue(args, i) ? args[++i] : null };
+                    break;
+
+                case "--pointer":
+                    int[] places = HasValue(args, i)
+                        ? [.. args[i + 1].Split(',').Select(part => int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out int pixel) ? pixel : -1)]
+                        : [];
+                    if (places.Length == 4 && places.All(pixel => pixel >= 0))
+                    {
+                        options = options with { Pointer = (places[0], places[1], places[2], places[3]) };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--pointer needs four window pixels, e.g. --pointer 300,200,420,260");
+                    }
+
+                    break;
+
+                case "--edit-play":
+                    options = options with { EditPlay = HasValue(args, i) ? args[++i] : "stay" };
+                    break;
+
+                case "--tool":
+                    if (HasValue(args, i))
+                    {
+                        options = options with { Tool = args[++i] };
+                    }
+                    else
+                    {
+                        warnings.Add("--tool needs a designer tool's name, e.g. --tool room");
+                    }
+
+                    break;
+
+                case "--level":
+                    if (HasValue(args, i))
+                    {
+                        options = options with { LevelName = args[++i] };
+                    }
+                    else
+                    {
+                        warnings.Add("--level needs the name of a level in assets/levels/custom, e.g. --level cellar");
+                    }
+
+                    break;
+
+                case "--dump-levels":
+                    options = options with { DumpLevelsPath = HasValue(args, i) ? args[++i] : "levels" };
+                    break;
+
+                case "--make-voices":
+                    if (HasValue(args, i))
+                    {
+                        options = options with { MakeVoicesWith = args[++i] };
+                    }
+                    else
+                    {
+                        warnings.Add("--make-voices needs the path of piper.exe");
+                    }
+
+                    break;
+
+                case "--dump-sounds":
+                    options = options with { DumpSoundsPath = HasValue(args, i) ? args[++i] : "sounds" };
+                    break;
+
+                case "--weapon":
+                    if (HasValue(args, i) && int.TryParse(args[i + 1], NumberStyles.None, CultureInfo.InvariantCulture, out int weapon) && weapon is >= 1 and <= 9)
+                    {
+                        options = options with { Weapon = weapon };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--weapon needs a number from 1 to 9, e.g. --weapon 3");
+                    }
+
+                    break;
+
+                case "--hold":
+                    if (HasValue(args, i) && TryParseButtons(args[i + 1], out SilverSight.Sim.Input.CommandButtons buttons))
+                    {
+                        options = options with { Hold = buttons };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--hold needs button names, e.g. --hold fire,aim");
+                    }
+
+                    break;
+
+                case "--break":
+                    if (HasValue(args, i))
+                    {
+                        options = options with { BreakLamps = args[++i].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) };
+                    }
+                    else
+                    {
+                        warnings.Add("--break needs lamp ids, e.g. --break light.hall.1,light.hall.2");
+                    }
+
+                    break;
+
+                case "--time":
+                    if (HasValue(args, i) && float.TryParse(args[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out float seconds) && seconds is >= 0f and <= 600f)
+                    {
+                        options = options with { StartSeconds = seconds };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--time needs seconds from 0 to 600, e.g. --time 2.5");
+                    }
+
+                    break;
+            }
+        }
+
+        return options with { Warnings = warnings };
+    }
+
+    // A value may start with a minus sign (a negative x in --view), but not with two.
+    private static bool HasValue(IReadOnlyList<string> args, int i) =>
+        i + 1 < args.Count && !args[i + 1].StartsWith("--", StringComparison.Ordinal);
+
+    private static bool TryParseButtons(string text, out SilverSight.Sim.Input.CommandButtons buttons)
+    {
+        buttons = SilverSight.Sim.Input.CommandButtons.None;
+        foreach (string name in text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (!Enum.TryParse(name, ignoreCase: true, out SilverSight.Sim.Input.CommandButtons one) || int.TryParse(name, out _))
+            {
+                return false;
+            }
+
+            buttons |= one;
+        }
+
+        return buttons != SilverSight.Sim.Input.CommandButtons.None;
+    }
+
+    private static bool TryParseView(string text, out ViewPlacement placement)
+    {
+        placement = default;
+        string[] parts = text.Split(',');
+        if (parts.Length != 5)
+        {
+            return false;
+        }
+
+        float[] values = new float[5];
+        for (int i = 0; i < 5; i++)
+        {
+            if (!float.TryParse(parts[i], NumberStyles.Float, CultureInfo.InvariantCulture, out values[i]))
+            {
+                return false;
+            }
+        }
+
+        placement = new ViewPlacement(new Vector3(values[0], values[1], values[2]), values[3], values[4]);
+        return true;
+    }
+}

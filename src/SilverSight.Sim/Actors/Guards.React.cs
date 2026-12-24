@@ -1,0 +1,433 @@
+using System.Numerics;
+using SilverSight.Sim.Bodies;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim.Actors;
+
+// Reactions to being hit, and the falls. Guns that leave a hand are in Guards.Guns.cs.
+public sealed partial class Guards
+{
+    /// <summary>How much of a shot's line must point along his facing for it to count as from behind, or (negated) from the front.</summary>
+    private const float BehindCosine = 0.35f;
+
+    /// <summary>How near a wall must be behind him for him to slide down it, in metres.</summary>
+    private const float WallBehindMetres = 0.75f;
+
+    /// <summary>Height on the torso, from its joint, below which a hit counts as the stomach.</summary>
+    private const float StomachBelow = 0.2f;
+
+    private readonly PoseClip[] _falls = new PoseClip[8];
+    private int _lastFall = -1;
+
+    /// <summary>
+    /// A shot has struck a figure. If it is a guard: he falls the right way for where and from where he was
+    /// hit, or reacts to it, and is knocked away from the shot.
+    /// </summary>
+    /// <param name="figure">The figure struck.</param>
+    /// <param name="hit">What the shot did.</param>
+    /// <param name="part">The part struck.</param>
+    /// <param name="localPoint">Where on the part, in its own space.</param>
+    /// <param name="shotDirection">The way the shot was travelling.</param>
+    /// <param name="shotFrom">Where it was fired from.</param>
+    /// <param name="roundDamage">
+    /// What the round does to a torso, before the zone it struck is counted. A heavy round is one that is
+    /// heavy wherever it lands; a pistol shot to the head is deadly but not heavy.
+    /// </param>
+    /// <param name="events">Where to report what happens.</param>
+    /// <param name="byGuard">
+    /// True when another guard fired it by accident. He reacts and can die of it like any hit, but nobody
+    /// takes it for the enemy's work: no hunt for the shooter, and a word for him instead.
+    /// </param>
+    public void OnShot(
+        int figure, in FigureHit hit, BodyPart part, Vector3 localPoint, Vector3 shotDirection, Vector3 shotFrom,
+        float roundDamage, List<SimEvent> events, bool byGuard = false)
+    {
+        int index = GuardOf(figure);
+        if (index < 0)
+        {
+            return;
+        }
+
+        GuardState guard = _guards[index];
+        FigureState body = _figures.States[figure];
+        Vector2 push = new(shotDirection.X, shotDirection.Z);
+        push = push.LengthSquared() > 1e-6f ? Vector2.Normalize(push) : Vector2.Zero;
+        Vector2 forward = new(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw));
+        float along = Vector2.Dot(push, forward);
+        bool big = roundDamage >= Tuning.BigHitDamage;
+
+        if (hit.WentDown)
+        {
+            _figures.Play(figure, ChooseFall(body, hit.Zone, part, localPoint, along, big), 0.08f);
+
+            // A man who slumps in his seat is not shoved along the floor by the round.
+            if (body.DownClip is null)
+            {
+                guard.Knock += push * (big ? Tuning.BigKnockMetres : Tuning.KnockMetres);
+            }
+
+            DropGun(index, push, nearby: true, events);
+            if (!byGuard)
+            {
+                WitnessFall(index, shotFrom, _level.FindRoom(shotFrom, body.Room));
+            }
+
+            return;
+        }
+
+        if (body.IsDown)
+        {
+            return;
+        }
+
+        if (byGuard)
+        {
+            Say(index, Pick(GuardLines.WatchIt), shout: true);
+        }
+        else
+        {
+            NoteHurt(index, shotFrom);
+        }
+        ReactionKind kind = hit.Zone == HitZone.Hat ? ReactionKind.HatOff
+            : big ? ReactionKind.BigHit
+            : part switch
+            {
+                BodyPart.UpperArmRight or BodyPart.LowerArmRight or BodyPart.HandRight => ReactionKind.GunArm,
+                BodyPart.UpperArmLeft or BodyPart.LowerArmLeft or BodyPart.HandLeft => ReactionKind.OffArm,
+                BodyPart.UpperLegLeft or BodyPart.LowerLegLeft or BodyPart.FootLeft => ReactionKind.Leg,
+                BodyPart.UpperLegRight or BodyPart.LowerLegRight or BodyPart.FootRight => ReactionKind.Leg,
+                _ when along > BehindCosine => ReactionKind.Behind,
+                BodyPart.Pelvis => ReactionKind.Stomach,
+                BodyPart.Torso when localPoint.Y < StomachBelow => ReactionKind.Stomach,
+                _ => ReactionKind.Chest,
+            };
+
+        // A leg hit puts down the knee of the leg that was hit; everything else alternates.
+        bool leftLeg = part is BodyPart.UpperLegLeft or BodyPart.LowerLegLeft or BodyPart.FootLeft;
+        if (!StartReaction(index, kind, kind == ReactionKind.Leg ? (leftLeg ? 1 : 0) : -1, events))
+        {
+            return;
+        }
+
+        guard.Knock += push * (big ? Tuning.BigKnockMetres : Tuning.KnockMetres);
+        if (kind == ReactionKind.Leg)
+        {
+            guard.KneeLeft = Tuning.KneeSeconds;
+            guard.Limping = true;
+            guard.Stance = leftLeg ? ReactionClips.KneeLeft : ReactionClips.KneeRight;
+        }
+        else if (kind == ReactionKind.GunArm && guard.Armed && _random.NextFloat() < Tuning.DropGunChance)
+        {
+            DropGun(index, push, nearby: false, events);
+        }
+    }
+
+    /// <summary>
+    /// A blow has landed on a figure. Someone unaware, or with his hands up, is knocked out: down for good,
+    /// alive. A guard who has noticed the striker is only hurt and staggered (D-81). Returns true if it
+    /// knocked him out.
+    /// </summary>
+    /// <param name="figure">The figure struck.</param>
+    /// <param name="from">Where the striker stands.</param>
+    /// <param name="seconds">Sim time.</param>
+    /// <param name="events">Where to report what happens.</param>
+    /// <param name="certain">True for a blow that puts anyone down, seen coming or not: the stun device.</param>
+    public bool OnStruck(int figure, Vector3 from, double seconds, List<SimEvent> events, bool certain = false)
+    {
+        int index = GuardOf(figure);
+        if (index < 0)
+        {
+            return _figures.KnockOut(figure, seconds, events);
+        }
+
+        GuardState guard = _guards[index];
+        FigureState body = _figures.States[figure];
+        if (body.IsDown)
+        {
+            return false;
+        }
+
+        Vector2 push = new(body.Position.X - from.X, body.Position.Z - from.Z);
+        push = push.LengthSquared() > 1e-6f ? Vector2.Normalize(push) : Vector2.Zero;
+        Vector2 forward = new(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw));
+
+        if (certain || !guard.HasSpotted || guard.Mind == GuardMind.HandsUp)
+        {
+            _figures.KnockOut(figure, seconds, events);
+
+            // Struck from behind he pitches forward; from the front or side his legs just go.
+            PoseClip fall = Vector2.Dot(push, forward) > BehindCosine && ClearAhead(body, forward) >= ReactionClips.RoomInFront(ReactionClips.KnockedOutFront)
+                ? ReactionClips.KnockedOutFront
+                : ReactionClips.KnockedOutSide;
+            _figures.Play(figure, fall, 0.08f);
+            guard.Knock += push * Tuning.KnockMetres;
+            DropGun(index, push, nearby: true, events);
+            return true;
+        }
+
+        NoteHurt(index, from);
+        if (_figures.Hurt(figure, Tuning.StrikeDamage, seconds, events))
+        {
+            _figures.Play(figure, ReactionClips.DeathCrumple, 0.08f);
+            DropGun(index, push, nearby: true, events);
+        }
+        else if (StartReaction(index, ReactionKind.Struck, -1, events))
+        {
+            guard.Knock += push * Tuning.KnockMetres * 2f;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// An explosion has caught a figure. A guard it kills is thrown off his feet, where there is room; one it
+    /// doesn't is knocked about as by a heavy round, and knows something is very wrong.
+    /// </summary>
+    /// <param name="figure">The figure caught.</param>
+    /// <param name="from">Where the blast was.</param>
+    /// <param name="died">Whether it killed him.</param>
+    /// <param name="events">Where to report what happens.</param>
+    public void OnBlast(int figure, Vector3 from, bool died, List<SimEvent> events)
+    {
+        int index = GuardOf(figure);
+        if (index < 0)
+        {
+            return;
+        }
+
+        GuardState guard = _guards[index];
+        FigureState body = _figures.States[figure];
+        Vector2 push = new(body.Position.X - from.X, body.Position.Z - from.Z);
+        push = push.LengthSquared() > 1e-6f ? Vector2.Normalize(push) : new Vector2(MathF.Sin(body.Yaw), MathF.Cos(body.Yaw));
+        Vector2 forward = new(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw));
+        guard.Knock += push * Tuning.BigKnockMetres;
+        if (died)
+        {
+            _figures.Play(figure, ChooseFall(body, HitZone.Torso, BodyPart.Torso, new Vector3(0f, 0.3f, 0f), Vector2.Dot(push, forward), big: true), 0.08f);
+            DropGun(index, push, nearby: false, events);
+            return;
+        }
+
+        NoteHurt(index, from);
+        StartReaction(index, ReactionKind.BigHit, -1, events);
+    }
+
+    /// <summary>Holds a guard in one moment of a clip and stops him doing anything else: for pictures of clips.</summary>
+    /// <param name="guard">Which guard.</param>
+    /// <param name="clip">The clip.</param>
+    /// <param name="share">How far through it, 0..1.</param>
+    public void HoldForPicture(int guard, PoseClip clip, float share)
+    {
+        GuardState state = _guards[guard];
+        state.Posed = true;
+        _figures.Play(state.Figure, clip, 0f);
+        _figures.SetClipRate(state.Figure, 0f);
+        _figures.States[state.Figure].ClipTime = Math.Clamp(share, 0f, 1f) * clip.Length;
+    }
+
+    /// <summary>
+    /// Counts down the reaction he is playing and the time he spends on one knee. Returns true while he is
+    /// reacting: he does nothing else until it is over.
+    /// </summary>
+    private bool StepReaction(int index, float stepSeconds)
+    {
+        GuardState guard = _guards[index];
+        if (guard.KneeLeft > 0f)
+        {
+            guard.KneeLeft -= stepSeconds;
+            if (guard.KneeLeft <= 0f)
+            {
+                guard.Stance = null;
+            }
+        }
+
+        if (guard.ReactionLeft <= 0f)
+        {
+            return false;
+        }
+
+        guard.ReactionLeft -= stepSeconds;
+        if (guard.ReactionLeft <= 0f)
+        {
+            guard.ReactionWeight = 0;
+            _figures.Play(guard.Figure, guard.Stance ?? Idle, 0.3f);
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Starts a reaction unless one at least as heavy is still playing or began too recently: automatic fire
+    /// must not freeze him for ever, and a bigger hit always interrupts a smaller one.
+    /// </summary>
+    /// <param name="index">Which guard.</param>
+    /// <param name="kind">Which reaction.</param>
+    /// <param name="version">Which version, or −1 to take a different one from last time.</param>
+    /// <param name="events">Where to report it.</param>
+    private bool StartReaction(int index, ReactionKind kind, int version, List<SimEvent> events)
+    {
+        GuardState guard = _guards[index];
+        int weight = kind switch
+        {
+            ReactionKind.BigHit => 3,
+            ReactionKind.Stomach or ReactionKind.Leg => 2,
+            _ => 1,
+        };
+
+        bool interrupts = guard.ReactionLeft > 0f && weight > guard.ReactionWeight;
+        if (!interrupts && guard.SinceReaction < Tuning.ReactionLockSeconds)
+        {
+            return false;
+        }
+
+        IReadOnlyList<PoseClip> versions = ReactionClips.Versions(kind);
+        if (version < 0)
+        {
+            version = _random.NextFloat() < 0.5f ? 0 : 1;
+            if ((int)kind * 2 + version == guard.LastReaction)
+            {
+                version = 1 - version;
+            }
+        }
+
+        // A guard hit in the middle of a burst stops firing.
+        StopFiring(guard);
+        guard.LastReaction = (int)kind * 2 + version;
+        guard.ReactionLeft = versions[version].Length;
+        guard.ReactionWeight = weight;
+        guard.SinceReaction = 0f;
+        _figures.Play(guard.Figure, versions[version], 0.07f);
+        events.Add(new SimEvent(SimEventKind.FigureFlinched, guard.Figure, _figures.States[guard.Figure].Position, Detail: (int)kind));
+        return true;
+    }
+
+    /// <summary>
+    /// Picks a fall by where he was hit and from which side, leaving out any that would put him through a
+    /// wall, and never the one the last man did.
+    /// </summary>
+    private PoseClip ChooseFall(FigureState body, HitZone zone, BodyPart part, Vector3 localPoint, float along, bool big)
+    {
+        Vector2 forward = new(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw));
+        float clearAhead = ClearAhead(body, forward), clearBehind = ClearAhead(body, -forward);
+        bool fromBehind = along > BehindCosine, fromFront = along < -BehindCosine;
+        bool low = part == BodyPart.Pelvis || (part == BodyPart.Torso && localPoint.Y < StomachBelow);
+
+        int count = 0;
+        void Offer(PoseClip fall) => _falls[count++] = fall;
+        if (big)
+        {
+            Offer(ReactionClips.DeathThrown);
+            Offer(ReactionClips.DeathSpin);
+            Offer(ReactionClips.DeathBack);
+        }
+        else if (fromBehind)
+        {
+            Offer(ReactionClips.DeathFront);
+            Offer(ReactionClips.DeathKnees);
+            Offer(ReactionClips.DeathCrumple);
+        }
+        else if (!fromFront)
+        {
+            Offer(ReactionClips.DeathSpin);
+            Offer(ReactionClips.DeathCrumple);
+            Offer(ReactionClips.DeathFold);
+        }
+        else if (zone == HitZone.Head)
+        {
+            Offer(ReactionClips.DeathHead);
+            Offer(ReactionClips.DeathBack);
+            Offer(ReactionClips.DeathSpin);
+        }
+        else if (zone == HitZone.Limb)
+        {
+            Offer(ReactionClips.DeathCrumple);
+            Offer(ReactionClips.DeathKnees);
+            Offer(ReactionClips.DeathRadio);
+        }
+        else if (low)
+        {
+            Offer(ReactionClips.DeathFold);
+            Offer(ReactionClips.DeathCrumple);
+            Offer(ReactionClips.DeathRadio);
+            Offer(ReactionClips.DeathKnees);
+        }
+        else
+        {
+            Offer(ReactionClips.DeathBack);
+            Offer(ReactionClips.DeathCrumple);
+            Offer(ReactionClips.DeathRadio);
+            Offer(ReactionClips.DeathSpin);
+        }
+
+        // A wall right behind a man shot from the front: he slides down it, whatever else was on offer.
+        if (!fromBehind && clearBehind < WallBehindMetres && _lastFall != FallNumber(ReactionClips.DeathWall))
+        {
+            _lastFall = FallNumber(ReactionClips.DeathWall);
+            return ReactionClips.DeathWall;
+        }
+
+        int kept = 0;
+        for (int i = 0; i < count; i++)
+        {
+            PoseClip fall = _falls[i];
+            bool fits = ReactionClips.RoomBehind(fall) <= clearBehind && ReactionClips.RoomInFront(fall) <= clearAhead;
+            if (fits && FallNumber(fall) != _lastFall)
+            {
+                _falls[kept++] = fall;
+            }
+        }
+
+        // The list is in order of how well each fall suits the hit: the first is three times as likely as
+        // the last, so the fitting one is usual and the others still turn up.
+        PoseClip chosen = ReactionClips.DeathCrumple;
+        if (kept > 0)
+        {
+            float total = 0f;
+            for (int i = 0; i < kept; i++)
+            {
+                total += FallWeight(i);
+            }
+
+            float pick = _random.NextFloat() * total;
+            chosen = _falls[kept - 1];
+            for (int i = 0; i < kept; i++)
+            {
+                pick -= FallWeight(i);
+                if (pick < 0f)
+                {
+                    chosen = _falls[i];
+                    break;
+                }
+            }
+        }
+
+        _lastFall = FallNumber(chosen);
+        return chosen;
+    }
+
+    /// <summary>How likely the fall at a place in the list of candidates is, against the others: 3, 2, then 1.</summary>
+    private static float FallWeight(int place) => MathF.Max(1f, 3f - place);
+
+    private static int FallNumber(PoseClip fall)
+    {
+        for (int i = 0; i < ReactionClips.Deaths.Count; i++)
+        {
+            if (ReferenceEquals(ReactionClips.Deaths[i], fall))
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>How far it is clear from his chest in a direction across the floor, up to three metres.</summary>
+    private float ClearAhead(FigureState body, Vector2 direction)
+    {
+        const float look = 3f;
+        Vector3 chest = body.Position + Vector3.UnitY;
+        return _level.RayCast(_state, chest, new Vector3(direction.X, 0f, direction.Y), look, body.Room, out RayHit hit) ? hit.Distance : look;
+    }
+
+}

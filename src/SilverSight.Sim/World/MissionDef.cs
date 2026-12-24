@@ -1,0 +1,521 @@
+namespace SilverSight.Sim.World;
+
+/// <summary>What an objective asks for (BRIEF §10). The sim works out done and failed from its own state.</summary>
+public enum ObjectiveKind
+{
+    /// <summary>Done when the player stands in any of the target rooms.</summary>
+    Reach,
+    /// <summary>Done when every target is carried: an item's id, or the name of a thing a safe, terminal or copier gives.</summary>
+    Collect,
+    /// <summary>Done when every target device has had its job done: a gadget planted on a spot, a terminal's power switched. Fails if one is destroyed first.</summary>
+    Use,
+    /// <summary>Done when every target safe, reader or lock has been opened. Fails if one is destroyed first.</summary>
+    Open,
+    /// <summary>Done when every target is out of action by any means: a camera, a spotlight, a lamp, a laser, an alarm button.</summary>
+    Disable,
+    /// <summary>Done when every target is destroyed: a device, or a prop such as a fuel drum.</summary>
+    Destroy,
+    /// <summary>Done when enough hostages are safe. Fails when too many are dead for that.</summary>
+    Rescue,
+    /// <summary>Kept for as long as every target figure is alive; settled when the mission ends. Fails if one dies.</summary>
+    Protect,
+    /// <summary>A rule kept for as long as it isn't broken (see <see cref="AvoidRule"/>); settled when it lifts or the mission ends.</summary>
+    Avoid,
+    /// <summary>Done when every target figure is dead.</summary>
+    Eliminate,
+    /// <summary>Done when every target figure has his hands up or is knocked out. Fails if one is killed.</summary>
+    Capture,
+    /// <summary>Done when the player stands in an exit room with everything else done. It ends the mission.</summary>
+    Escape,
+    /// <summary>Done when the level's siege is over: every wave has come (<see cref="SiegeDef"/>).</summary>
+    Hold,
+    /// <summary>Done when the mission's staged last moment has played out (<see cref="FinaleDef"/>). It ends the mission.</summary>
+    Finale,
+}
+
+/// <summary>What an <see cref="ObjectiveKind.Avoid"/> objective forbids.</summary>
+public enum AvoidRule
+{
+    /// <summary>The alarm must never ring.</summary>
+    Alarm,
+    /// <summary>No guard may spot you for certain, and no camera or spotlight may catch you.</summary>
+    Seen,
+    /// <summary>You may kill nobody. Knocking out is never killing.</summary>
+    Kill,
+    /// <summary>You may not hurt a civilian or a hostage.</summary>
+    HarmCivilian,
+    /// <summary>You may neither kill nor knock out anybody: leave no trace.</summary>
+    Touch,
+    /// <summary>
+    /// Nobody may challenge you: no guard's suspicion of you may reach the point where he comes over, and
+    /// none may spot you for what you are. Stricter than <see cref="Seen"/>, which waits for certainty.
+    /// </summary>
+    Challenged,
+    /// <summary>
+    /// You may kill no more civilians than the difficulty allows (<see cref="ObjectiveDef.Allowed"/>). Only
+    /// your own kills count: what a guard's bullet does is his doing.
+    /// </summary>
+    CivilianDeaths,
+    /// <summary>No floor of a place under siege may be lost: an attacker left standing at its heart (<see cref="SiegeDef.Floors"/>).</summary>
+    LoseGround,
+
+    /// <summary>
+    /// You may kill no more of those set against you than the difficulty allows
+    /// (<see cref="ObjectiveDef.Allowed"/>): police doing their job, say. Knocking out is not killing.
+    /// </summary>
+    GuardDeaths,
+
+    /// <summary>
+    /// You must not arrive followed. It cannot be failed: while anyone has you in sight or is still
+    /// looking for you, standing at the way out does not end the mission. Lose them, and it does.
+    /// </summary>
+    Followed,
+
+    /// <summary>
+    /// Nobody may see you for what you are, except someone standing where he cannot pass the word on
+    /// (<see cref="ObjectiveDef.ExceptRooms"/>): a man alone on a train's roof. Unlike <see cref="Seen"/>
+    /// it is about who saw, and where he stood when he did.
+    /// </summary>
+    Made,
+
+    /// <summary>
+    /// You may be caught no more often than the difficulty allows (<see cref="ObjectiveDef.Allowed"/>),
+    /// where being caught is being walked out, not shot (<see cref="EscortDef"/>).
+    /// </summary>
+    Caught,
+
+    /// <summary>
+    /// No shot of yours may be heard by anyone set against you: fire under thunder, or with something
+    /// quiet, or from further off than the sound carries.
+    /// </summary>
+    Heard,
+}
+
+/// <summary>
+/// A place whose guards are on your own side (ARCHIVE): they never fire. One who is sure of you comes
+/// after you, and when he reaches you, you are caught: stood down, walked back to a pad, and the clock
+/// is charged for it. How often that may happen is a rule's business (<see cref="AvoidRule.Caught"/>).
+/// </summary>
+/// <param name="Pad">The id of the pad the player is walked back to.</param>
+public sealed record EscortDef(string Pad)
+{
+    /// <summary>How near a guard who has seen you for what you are must come to catch you, in metres. A first guess.</summary>
+    public float CatchMetres { get; init; } = 1.7f;
+
+    /// <summary>Seconds added to the mission's clock each time, for the walk back. A first guess.</summary>
+    public float PenaltySeconds { get; init; } = 40f;
+
+    /// <summary>What the screen says when you are walked back.</summary>
+    public string Message { get; init; } = "CAUGHT: WALKED BACK";
+
+    /// <summary>The id of someone who will speak for you, once, if you are caught near them; or null.</summary>
+    public string? Voucher { get; init; }
+
+    /// <summary>How near the voucher you must be for that, in metres. A first guess.</summary>
+    public float VouchMetres { get; init; } = 7f;
+
+    /// <summary>What the voucher says, shown on screen.</summary>
+    public string VouchLine { get; init; } = string.Empty;
+
+    /// <summary>The voucher's words alone, said aloud where they sit; empty for none.</summary>
+    public string VouchWords { get; init; } = string.Empty;
+}
+
+/// <summary>Men called out some seconds after a mission's staged shot, by the wave they were held in.</summary>
+/// <param name="AfterSeconds">Seconds after the shot.</param>
+/// <param name="Wave">The wave number their <see cref="GuardDef.Wave"/> gives: use 3 and up, since 1 and 2 answer an alarm.</param>
+public sealed record CallOutDef(float AfterSeconds, int Wave);
+
+/// <summary>
+/// A mission's one staged moment: the player comes near someone, and someone else shoots them dead.
+/// </summary>
+/// <param name="Victim">The id of the figure who is shot.</param>
+/// <param name="Shooter">The id of the figure who fires: someone standing where the player cannot reach.</param>
+public sealed record AmbushDef(string Victim, string Shooter)
+{
+    /// <summary>How near the victim the player must come for it to happen, in metres.</summary>
+    public float TriggerMetres { get; init; } = 3f;
+
+    /// <summary>Seconds the shooter stays in view afterwards.</summary>
+    public float ShooterLeavesSeconds { get; init; } = 4f;
+
+    /// <summary>How far the shot is heard, in metres.</summary>
+    public float NoiseMetres { get; init; } = 60f;
+
+    /// <summary>Said on screen as it happens, and when the first men are called out.</summary>
+    public string Message { get; init; } = string.Empty;
+
+    /// <inheritdoc cref="Message"/>
+    public string CalledMessage { get; init; } = string.Empty;
+
+    /// <summary>Who is sent to look, and when.</summary>
+    public CallOutDef[] CallOuts { get; init; } = [];
+
+    /// <summary>
+    /// The name of something the player must carry before the victim will be spoken to, or null. With
+    /// one, coming near is not enough: nothing happens until the player, carrying it, faces the victim
+    /// within <see cref="TalkMetres"/> and presses Use. The shot comes <see cref="ShotAfterSeconds"/>
+    /// later. Without one the shot comes as the player comes near, as before.
+    /// </summary>
+    public string? Word { get; init; }
+
+    /// <summary>How near the victim the player must be to speak, in metres.</summary>
+    public float TalkMetres { get; init; } = 2.4f;
+
+    /// <summary>What the Use prompt says when the word can be given.</summary>
+    public string TalkPrompt { get; init; } = "SPEAK";
+
+    /// <summary>The name of what the player carries away from the exchange, or null: the answer given back.</summary>
+    public string? Reply { get; init; }
+
+    /// <summary>What the screen says as the word is given and answered.</summary>
+    public string TalkMessage { get; init; } = string.Empty;
+
+    /// <summary>What the screen says, once, to a player who comes up without the word.</summary>
+    public string NoWordMessage { get; init; } = string.Empty;
+
+    /// <summary>Seconds between the word being given and the shot. A first guess.</summary>
+    public float ShotAfterSeconds { get; init; } = 2f;
+}
+
+/// <summary>One objective, as data.</summary>
+/// <param name="Id">Stable name; other objectives refer to it.</param>
+/// <param name="Kind">What it asks for.</param>
+/// <param name="Text">What the player is told, as an order: "Crack the safe".</param>
+public sealed record ObjectiveDef(string Id, ObjectiveKind Kind, string Text)
+{
+    /// <summary>What it is about, by id: rooms, items, devices, lamps, lights, lasers, buttons, props or figures, as the kind needs.</summary>
+    public string[] Targets { get; init; } = [];
+
+    /// <summary>The easiest difficulty it applies on, by name (BRIEF §10): "agent" for all three, "secret", or "covert".</summary>
+    public string From { get; init; } = "agent";
+
+    /// <summary>The id of an objective that must be done before this one is given, or null. Until then it isn't shown.</summary>
+    public string? After { get; init; }
+
+    /// <summary>
+    /// For a rule: the id of an objective that lifts it when done, or null to last the whole mission. "No
+    /// alarm before the safe"; "kill nobody until you are cleared to".
+    /// </summary>
+    public string? Until { get; init; }
+
+    /// <summary>For <see cref="ObjectiveKind.Avoid"/>: what is forbidden.</summary>
+    public AvoidRule Rule { get; init; }
+
+    /// <summary>For <see cref="ObjectiveKind.Rescue"/>: how many must be safe; 0 means every one.</summary>
+    public int Count { get; init; }
+
+    /// <summary>
+    /// For <see cref="AvoidRule.CivilianDeaths"/>: how many are allowed on each difficulty, easiest first.
+    /// A difficulty past the end of the list allows none.
+    /// </summary>
+    public int[] Allowed { get; init; } = [];
+
+    /// <summary>
+    /// For <see cref="AvoidRule.GuardDeaths"/>: ids of figures whose deaths this rule does not count,
+    /// though they are set against you: a hired watcher among police.
+    /// </summary>
+    public string[] Except { get; init; } = [];
+
+    /// <summary>
+    /// For <see cref="AvoidRule.Made"/>: ids of the rooms where a man who sees you for what you are does
+    /// not break the rule, because from there he can tell nobody.
+    /// </summary>
+    public string[] ExceptRooms { get; init; } = [];
+
+    /// <summary>
+    /// Ids of figures who must be alive for this to be done: someone to speak to, someone to be given
+    /// something by. If one dies before it is done, it has failed.
+    /// </summary>
+    public string[] NeedsAlive { get; init; } = [];
+
+    /// <summary>A line from your handler when this is done, or when this rule lifts; null for none.</summary>
+    public string? Radio { get; init; }
+}
+
+/// <summary>A level's mission: what to do there, and where it ends.</summary>
+/// <param name="Title">The mission's name.</param>
+public sealed record MissionDef(string Title)
+{
+    /// <summary>The briefing, a line at a time.</summary>
+    public string[] Briefing { get; init; } = [];
+
+    /// <summary>The objectives, in the order they are listed. Any order unless one waits for another.</summary>
+    public ObjectiveDef[] Objectives { get; init; } = [];
+
+    /// <summary>The time to beat, in seconds; 0 for none.</summary>
+    public float TargetSeconds { get; init; }
+
+    /// <summary>Where it is, as the screen says on arriving: "North Sea". Empty for none.</summary>
+    public string Place { get; init; } = string.Empty;
+
+    /// <summary>When it is, as the screen says on arriving: "0410 hours". Empty for none.</summary>
+    public string When { get; init; } = string.Empty;
+
+    /// <summary>What the rest of the office has added to the dossier, in the order written.</summary>
+    public DossierNote[] Notes { get; init; } = [];
+
+    /// <summary>The weapons you start with, in order. Empty leaves it to whoever starts the level (a test bay gives everything).</summary>
+    public LoadoutItem[] Loadout { get; init; } = [];
+
+    /// <summary>The gadgets already on you at the start: a mission doesn't make you find your own tools.</summary>
+    public ItemKind[] Kit { get; init; } = [];
+
+    /// <summary>
+    /// Ids of the rooms where a hostage is safe, when that is not the way out: a helipad they are lifted
+    /// from while you go on. Empty means the way out. A hostage who is safe is soon gone.
+    /// </summary>
+    public string[] SafeRooms { get; init; } = [];
+
+    /// <summary>
+    /// The id of an objective that opens the way to <see cref="SafeRooms"/>, or null. Until it is done a
+    /// freed hostage stays where they were freed: they do not go and stand at a gate that is about to be
+    /// blown (JUNGLE; Gavin, 24 Dec 2026: "the rescued scientists wait at the gate before its open so
+    /// would get blown up too").
+    /// </summary>
+    public string? SafeAfter { get; init; }
+
+    /// <summary>A torch the player carries and switches with the Gadget button (CAVES); null for none.</summary>
+    public TorchDef? Torch { get; init; }
+
+    /// <summary>Men who come looking for the player as they get on (JUNGLE). Empty for none.</summary>
+    public PartyDef[] Parties { get; init; } = [];
+
+    /// <summary>Doors that are let go when an objective is done (SUMMIT's dome, shut until the dish is down). Empty for none.</summary>
+    public UnlockDef[] Unlocks { get; init; } = [];
+
+    /// <summary>
+    /// Ids of the rooms no ordinary soldier may be in: in a uniform, being seen there is as odd as running
+    /// or crouching, and a guard's doubt builds (BRIEF §9).
+    /// </summary>
+    public string[] Restricted { get; init; } = [];
+
+    /// <summary>
+    /// True where the player starts as one of the crowd: with nothing in their hands they pass for a
+    /// passenger, by the rule a stolen uniform works by, until the alarm rings. <see cref="Restricted"/>
+    /// are then the places no passenger may be.
+    /// </summary>
+    public bool PassengerCover { get; init; }
+
+    /// <summary>True where the player starts with nothing in their hands. A mission with <see cref="PassengerCover"/> does anyway.</summary>
+    public bool StartHolstered { get; init; }
+
+    /// <summary>
+    /// True where the player starts with nothing at all: no gun, no knife, only their hands (PRISON). A
+    /// blow with the hand still lands, and the first weapon taken up comes straight to hand.
+    /// </summary>
+    public bool StartsUnarmed { get; init; }
+
+    /// <summary>
+    /// True for a mission nobody ordered (PRISON; STORY, mission 9: "no folder"): its dossier's first
+    /// page is not headed as an order and nobody has signed it.
+    /// </summary>
+    public bool NoOrder { get; init; }
+
+    /// <summary>
+    /// True where what is said as objectives are done comes over a loudspeaker in the building and not
+    /// over the player's radio (PRISON, where they have none): shown and voiced so, in <see cref="RadioVoice"/>.
+    /// </summary>
+    public bool Loudspeaker { get; init; }
+
+    /// <summary>Set where the guards are colleagues who catch and never shoot; null everywhere else.</summary>
+    public EscortDef? Escort { get; init; }
+
+    /// <summary>The mission's staged shot, if it has one.</summary>
+    public AmbushDef? Ambush { get; init; }
+    /// <summary>
+    /// True where the cover is being one of a crowd of strangers (passengers, guests), not one of a body
+    /// of men who know each other (a borrowed uniform among soldiers). Three things follow. Standing near
+    /// a guard, or being walked past by one, is what such people do: nearness alone never gives you
+    /// away. Somewhere you may not be, unarmed, you are first told to go back, and only dealt with if
+    /// you stay. And an alarm that nobody's eyes caused (a camera's, a tripped beam) does not end the
+    /// cover: it ends when someone has seen you for what you are.
+    /// </summary>
+    public bool CrowdCover { get; init; }
+
+    /// <summary>
+    /// Ids of pads people run to when they take fright, where there are any: out of the room and away,
+    /// not down on the floor in the line of fire. Each goes to the nearest that is not where they stand.
+    /// </summary>
+    public string[] FleeTo { get; init; } = [];
+
+    /// <summary>What some of the people say to the player in passing, while nothing is wrong (<c>People.Talk.cs</c>).</summary>
+    public SmallTalkDef[] SmallTalk { get; init; } = [];
+
+    /// <summary>People who hand the player something, with a word, when the player comes up to them.</summary>
+    public HandoverDef[] Handovers { get; init; } = [];
+
+    /// <summary>How this mission's guards see and hear, where it differs from the usual; null for the usual.</summary>
+    public SensesDef? Senses { get; init; }
+
+    /// <summary>What picking up a uniform in the level says on screen; null for the plain words.</summary>
+    public string? UniformTaken { get; init; }
+
+    /// <summary>What that cover is called on screen: a passenger on a train, a guest at a party.</summary>
+    public string CoverName { get; init; } = "PASSENGER";
+
+    /// <summary>
+    /// True where running breaks the cover: a town where the police are after someone hurrying away.
+    /// Seen running, the player is noticed as if they had no cover at all. Elsewhere the ordinary pace
+    /// is nothing odd (BARRACKS: "let me run/normal pace").
+    /// </summary>
+    public bool CoverNoRunning { get; init; }
+
+    /// <summary>
+    /// How hard anyone looks at someone under this cover: the distance inside which they are looked at
+    /// twice is multiplied by it, and the seconds that takes divided by it. 1 is a soldier among
+    /// soldiers; more is a man answering a description among police who have it.
+    /// </summary>
+    public float CoverScrutiny { get; init; } = 1f;
+
+    /// <summary>What a uniform found in the level is called on screen once it is on: a soldier's coat, a waiter's jacket.</summary>
+    public string UniformName { get; init; } = "IN UNIFORM";
+
+    /// <summary>
+    /// Ids of the rooms out of bounds once a uniform is on, when they differ from <see cref="Restricted"/>:
+    /// a waiter may go where no guest may, and still not upstairs. Null leaves <see cref="Restricted"/> as it is.
+    /// </summary>
+    public string[]? UniformRestricted { get; init; }
+
+    /// <summary>
+    /// Badges this mission does not offer though its data would allow them: one that cannot be earned
+    /// here for a reason the data doesn't show (see <see cref="SilverSight.Sim.Missions.Badges.OnOffer"/>).
+    /// </summary>
+    public SilverSight.Sim.Missions.BadgeKind[] BadgesNotOffered { get; init; } = [];
+
+    /// <summary>
+    /// The voice the radio's lines are said in, where it is not the usual handler's; null for his. The
+    /// name is one the game's voices know: the sim only carries it.
+    /// </summary>
+    public string? RadioVoice { get; init; }
+
+    /// <summary>Fighters on the player's side who come in part-way through, or null.</summary>
+    public AlliesDef? Allies { get; init; }
+
+    /// <summary>A staged last moment the mission ends on, or null for one that ends at a way out.</summary>
+    public FinaleDef? Finale { get; init; }
+    /// <summary>Who is on your radio, by name in lower case: "hask" as a rule, "ellery" when she takes it over herself (STORY, mission 7).</summary>
+    public string Handler { get; init; } = "hask";
+
+    /// <summary>What your handler says as you come to places, or as people go down: each once.</summary>
+    public RadioCueDef[] Cues { get; init; } = [];
+}
+
+/// <summary>One weapon of a starting loadout.</summary>
+/// <param name="Weapon">The weapon's id, such as <c>halden_s</c>.</param>
+/// <param name="Count">For a knife or grenades, how many; 0 for the weapon's usual number. Ignored for a gun.</param>
+public sealed record LoadoutItem(string Weapon, int Count = 0)
+{
+    /// <summary>
+    /// The highest clearance this is issued at, by name ("agent"); null for every clearance. Above it the
+    /// player starts without, and finds it in the level if <see cref="Drop"/> says where.
+    /// </summary>
+    public string? Upto { get; init; }
+
+    /// <summary>
+    /// The id of an item in the level that is this same thing, left for those it was not issued to. Where
+    /// it was issued, that item is taken out of the level before play.
+    /// </summary>
+    public string? Drop { get; init; }
+
+    /// <summary>Whether this is issued at a clearance.</summary>
+    public bool IssuedAt(Core.Difficulty difficulty)
+    {
+        if (Upto is null)
+        {
+            return true;
+        }
+
+        IReadOnlyList<Core.Difficulty> all = Core.Difficulty.All;
+        int limit = -1, rank = -1;
+        for (int i = 0; i < all.Count; i++)
+        {
+            limit = all[i].Name == Upto ? i : limit;
+            rank = all[i].Name == difficulty.Name ? i : rank;
+        }
+
+        return limit < 0 || rank <= limit;
+    }
+}
+
+/// <summary>
+/// Someone who gives the player something when the player comes to them (ARCHIVE; Gavin, 24 Dec 2026:
+/// "The chief should give you her card with a voice line"). It happens once, when the player stands near
+/// them in their room with nothing in the way; they must be on their feet or in their chair, and alive.
+/// </summary>
+/// <param name="Who">The figure's id.</param>
+/// <param name="Line">What they say as they hand it over.</param>
+public sealed record HandoverDef(string Who, string Line)
+{
+    /// <summary>The keycard handed over, or none.</summary>
+    public CardLevel Card { get; init; }
+
+    /// <summary>The id of a quest item or key handed over as well, or null.</summary>
+    public string? Item { get; init; }
+
+    /// <summary>How near the player must come, in metres. A first guess.</summary>
+    public float Metres { get; init; } = 2.6f;
+
+    /// <summary>
+    /// A second thing they say, <see cref="ThenSeconds"/> after the first, if they are still on their
+    /// feet: for someone with more to say than one breath holds (SUMMIT). Empty for none.
+    /// </summary>
+    public string Then { get; init; } = string.Empty;
+
+    /// <summary>Seconds between the first line and <see cref="Then"/>.</summary>
+    public float ThenSeconds { get; init; } = 7f;
+}
+
+/// <summary>
+/// How a mission's guards see and hear, where it is not the usual (ARCHIVE; Gavin, 24 Dec 2026: "a bit
+/// less prone to hear/see you at periphery, its more stay out of their vision, dont make too much noise
+/// and youre OK"). Laid over the guard tuning when the level starts. Every number is a first guess.
+/// </summary>
+public sealed record SensesDef
+{
+    /// <summary>How far they see, in metres; 0 for the usual.</summary>
+    public float SightMetres { get; init; }
+
+    /// <summary>Degrees either side of straight ahead in which they see clearly; 0 for the usual. A torch's cone is this wide.</summary>
+    public float ClearDegrees { get; init; }
+
+    /// <summary>Degrees either side out to which they see at all; 0 for the usual.</summary>
+    public float EdgeDegrees { get; init; }
+
+    /// <summary>Multiplies the seconds they take to notice someone at the edge of their view: above 1 is slower.</summary>
+    public float EdgeTimeScale { get; init; } = 1f;
+
+    /// <summary>Multiplies how far the player's footsteps carry: below 1 is quieter.</summary>
+    public float StepNoiseScale { get; init; } = 1f;
+
+    /// <summary>
+    /// The brightness under which someone counts as in the dark, and over which as lit; 0 for the usual
+    /// (<see cref="Actors.GuardTuning.DarkBelow"/>). For a level drawn brighter than a night level usually
+    /// is, so that it can be seen, whose shadows are still shadows (SHIPYARD, R29).
+    /// </summary>
+    public float DarkBelow { get; init; }
+
+    /// <inheritdoc cref="DarkBelow"/>
+    public float LitAbove { get; init; }
+}
+
+/// <summary>
+/// A note someone has added to a dossier (STORY, "The dossier"): a few lines in their own hand, beside the
+/// typed order.
+/// </summary>
+/// <param name="From">Who wrote it, by name in lower case: "hask" (pencil in the margin), "marsh" (a yellow note), "quill" (a green slip with the equipment).</param>
+/// <param name="Text">What it says.</param>
+public sealed record DossierNote(string From, string Text);
+
+/// <summary>What part a figure plays, beyond standing there (BRIEF §9).</summary>
+public enum FigureRole
+{
+    /// <summary>A posed figure, or a guard if it has a <see cref="GuardDef"/>.</summary>
+    None,
+    /// <summary>Staff or a bystander: never fights, and is frightened by guns.</summary>
+    Civilian,
+    /// <summary>Held somewhere until freed; then follows, or runs for the exit.</summary>
+    Hostage,
+    /// <summary>A fighter on the player's side (<see cref="AlliesDef"/>): nobody's to protect, and not a bystander.</summary>
+    Ally,
+}

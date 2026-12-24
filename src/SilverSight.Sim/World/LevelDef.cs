@@ -1,0 +1,610 @@
+using System.Numerics;
+
+namespace SilverSight.Sim.World;
+
+// The level format: plain records with stable ids and no logic, so the designer and JSON can take them over
+// later (BRIEF §7). Plan positions are Vector2 (X, Z) in metres; heights are Y. See ENGINE §3.
+
+/// <summary>What an edge of a room is where no portal opens it.</summary>
+public enum EdgeKind
+{
+    /// <summary>A wall to the room's full height.</summary>
+    Wall,
+    /// <summary>A low rail: blocks bodies, never rays or sight. The world's edge outdoors.</summary>
+    Rail,
+}
+
+/// <summary>Fog for a room's surfaces.</summary>
+/// <param name="Colour">Fog colour, 0..1 per channel.</param>
+/// <param name="Start">Metres from the eye where fog begins.</param>
+/// <param name="End">Metres from the eye where everything is fog.</param>
+public readonly record struct FogDef(Vector3 Colour, float Start, float End);
+
+/// <summary>The textures a room is drawn with, by name.</summary>
+/// <param name="Wall">Wall texture.</param>
+/// <param name="Floor">Floor texture.</param>
+/// <param name="Ceiling">Ceiling texture; unused under open sky.</param>
+public sealed record RoomLook(string Wall, string Floor, string Ceiling);
+
+/// <summary>A convex room (D-50).</summary>
+public sealed record RoomDef
+{
+    /// <summary>Stable name, unique in the level, such as <c>deck.2</c>.</summary>
+    public required string Id { get; init; }
+
+    /// <summary>The convex floor outline in plan (X, Z). Either winding; the level sorts it out.</summary>
+    public required Vector2[] Outline { get; init; }
+
+    /// <summary>Floor height at <see cref="FloorAnchor"/>.</summary>
+    public float FloorY { get; init; }
+
+    /// <summary>Ceiling height; under open sky, the height of the room's walls.</summary>
+    public float CeilingY { get; init; } = 3f;
+
+    /// <summary>No ceiling: the sky shows, and nothing stops a jump.</summary>
+    public bool OpenSky { get; init; }
+
+    /// <summary>Rise in metres per metre along X and Z, for a ramp. Zero for a flat floor.</summary>
+    public Vector2 FloorGradient { get; init; }
+
+    /// <summary>The plan point where the floor is exactly <see cref="FloorY"/>.</summary>
+    public Vector2 FloorAnchor { get; init; }
+
+    /// <summary>Textures.</summary>
+    public required RoomLook Look { get; init; }
+
+    /// <summary>Edges that are rails instead of walls, by index: edge i runs from outline point i to i+1.</summary>
+    public int[] RailEdges { get; init; } = [];
+
+    /// <summary>How tall this room's rails are, in metres: a deck rail by default, a camp's wire fence if taller.</summary>
+    public float RailHeight { get; init; } = 1.1f;
+
+    /// <summary>Texture name for this room's rails.</summary>
+    public string RailTexture { get; init; } = "railing";
+
+    /// <summary>True for a floor thin enough that feet on it are heard in the room beneath, as a carriage roof is.</summary>
+    public bool HeardBelow { get; init; }
+
+    /// <summary>
+    /// True for a walled place under the sky that can be looked down into from higher ground: a courtyard
+    /// seen from a roof. It is drawn whenever the outdoors is in view, as a railed deck is, since no
+    /// opening leads the eye into it. Without it the yard is a hole with the sky's ground showing through.
+    /// </summary>
+    public bool SeenFromAbove { get; init; }
+
+    /// <summary>Per-edge wall texture overrides, by edge index. Missing or null entries use the room's wall.</summary>
+    public string?[] EdgeTextures { get; init; } = [];
+
+    /// <summary>Light that reaches everywhere in the room, 0..1 per channel.</summary>
+    public Vector3 Ambient { get; init; } = new(0.2f, 0.2f, 0.22f);
+
+    /// <summary>Fog for this room's surfaces.</summary>
+    public FogDef Fog { get; init; } = new(new Vector3(0.09f, 0.11f, 0.13f), 6f, 30f);
+
+    /// <summary>Largest cell, in metres, its faces are split into for baked light (D-54).</summary>
+    public float LightCell { get; init; } = 1f;
+
+    /// <summary>Metres per texture repeat on its walls, floor and ceiling.</summary>
+    public float TextureMetres { get; init; } = 2f;
+
+    /// <summary>
+    /// Which way and how fast the room's floor runs, in metres a second along X and Z: for a floor that is
+    /// water (a river bed, a fall, a harbour). Only looked at: it carries nobody. Zero for a floor that
+    /// stays put. Whatever else in the room wears the floor's texture runs with it.
+    /// </summary>
+    public Vector2 FloorFlow { get; init; }
+
+    /// <summary>
+    /// How much the room rings, 0 (dead) to 1 (a tiled hall); negative to have it worked out from the room's
+    /// size and what its walls are made of (<see cref="RoomSound.EchoOf"/>).
+    /// </summary>
+    public float Echo { get; init; } = -1f;
+
+    /// <summary>How loud the hum of machinery is here, 0 to 1. Most rooms have none.</summary>
+    public float Hum { get; init; }
+}
+
+/// <summary>How a door moves.</summary>
+public enum DoorKind
+{
+    /// <summary>Slides sideways into the wall.</summary>
+    Slide,
+    /// <summary>Swings on a hinge at the portal's first end.</summary>
+    Swing,
+    /// <summary>Slides up into the lintel.</summary>
+    Lift,
+}
+
+/// <summary>A door in a portal. Locks and cards are devices, added in M5.</summary>
+/// <param name="Kind">How it moves.</param>
+/// <param name="Texture">Texture name for the leaf.</param>
+/// <param name="OpenSeconds">Time to open or close fully.</param>
+/// <param name="HoldSeconds">Time it stays open before closing by itself; 0 means until used again.</param>
+/// <param name="StartsOpen">Open when the level starts.</param>
+/// <param name="Locked">
+/// Locked when the level starts: Use does nothing until a card reader, a key lock or a switch linked to it
+/// unlocks it. Guards carry what they need and pass regardless. It is locked from the side its reader
+/// or key lock is on: from the other side it opens by hand, so nobody is shut in.
+/// </param>
+/// <param name="OneWay">Opens for the player only from its portal's room A side: a door with no handle on the other.</param>
+/// <param name="Window">
+/// Has a vision panel at head height: you and the guards can see through it, and a bullet goes through it,
+/// while the door is shut.
+/// </param>
+public sealed record DoorDef(
+    DoorKind Kind, string Texture, float OpenSeconds = 0.7f, float HoldSeconds = 4f, bool StartsOpen = false,
+    bool Locked = false, bool OneWay = false, bool Window = false)
+{
+    /// <summary>
+    /// True for a door that shuts and is barred the moment the alarm first rings (TOWER's lifts: Gavin's
+    /// review, 25 Dec 2026, "the lifts do nothing at the trip"). One standing open shuts; none opens again.
+    /// A door with the player in the dead-end room behind it is left alone, so nobody is shut in.
+    /// </summary>
+    public bool ShutsOnAlarm { get; init; }
+}
+
+/// <summary>An opening between two rooms along a shared stretch of edge.</summary>
+public sealed record PortalDef
+{
+    /// <summary>Stable name.</summary>
+    public required string Id { get; init; }
+
+    /// <summary>Id of the room on one side.</summary>
+    public required string RoomA { get; init; }
+
+    /// <summary>Id of the room on the other side.</summary>
+    public required string RoomB { get; init; }
+
+    /// <summary>One end of the opening in plan.</summary>
+    public required Vector2 A { get; init; }
+
+    /// <summary>The other end.</summary>
+    public required Vector2 B { get; init; }
+
+    /// <summary>Bottom of the opening. Above a floor it is a ledge or a window sill.</summary>
+    public required float SillY { get; init; }
+
+    /// <summary>Top of the opening.</summary>
+    public required float HeadY { get; init; }
+
+    /// <summary>The door in it, if any.</summary>
+    public DoorDef? Door { get; init; }
+
+    /// <summary>
+    /// True for a wire fence or a grille across the opening: it is seen through, shot through and heard
+    /// through, and nobody walks through it. Each room draws it in its own rail texture, to its rail height.
+    /// </summary>
+    public bool Fence { get; init; }
+}
+
+/// <summary>A box that blocks, can be stood on and stops rays. Axis-aligned for now.</summary>
+/// <param name="Id">Stable name.</param>
+/// <param name="Room">Id of the room that owns it; it should lie inside that room.</param>
+/// <param name="Min">Lowest corner.</param>
+/// <param name="Max">Highest corner.</param>
+/// <param name="Texture">Texture name.</param>
+/// <param name="TextureMetres">Metres per texture repeat.</param>
+/// <param name="Glass">
+/// A pane of glass: it stops bodies, but sight passes through it, and the first bullet to strike it breaks
+/// it, after which it is gone.
+/// </param>
+/// <param name="Explosive">A fuel drum: a bullet or a blast sets it off, and it takes its neighbours with it.</param>
+/// <param name="Scenery">
+/// Something to look at that nobody can get to: a boat on the water beyond a rail, a rig's leg in the sea.
+/// It may lie outside its room, which only says when it is drawn.
+/// </param>
+/// <param name="Breaks">
+/// For a crate: how many bullets it takes before it bursts, with a small bang. 0 for a thing that never
+/// breaks: a steel box, a desk. A blast breaks it at once.
+/// </param>
+/// <param name="YawDegrees">
+/// How far the box is turned about its own upright middle; positive turns left, as a figure's facing
+/// does. <paramref name="Min"/> and <paramref name="Max"/> are the box before it is turned (see <see cref="PropShape"/>).
+/// </param>
+/// <param name="Passing">
+/// For scenery beside a level that is meant to be moving (a train): it slides past at the level's
+/// <see cref="LevelDef.Passing"/> speed and comes round again. Only looked at; nothing in the sim knows of it.
+/// </param>
+public sealed record PropDef(
+    string Id, string Room, Vector3 Min, Vector3 Max, string Texture, float TextureMetres = 1f, bool Glass = false,
+    bool Explosive = false, bool Scenery = false, int Breaks = 0, float YawDegrees = 0f, bool Passing = false);
+
+/// <summary>
+/// How the land goes by a level that stands still and is meant to be moving. Passing scenery and the ground
+/// itself slide along X at this speed; a thing that goes off one end of the stretch comes on at the other.
+/// </summary>
+/// <param name="Speed">Metres a second along +X: positive for a level travelling towards −X.</param>
+/// <param name="From">The X where passing things come on.</param>
+/// <param name="Span">How long the stretch is before they come round again, in metres.</param>
+public sealed record PassingDef(float Speed, float From, float Span)
+{
+    /// <summary>
+    /// Where along the stretch each overhead bar starts (a signal gantry over a railway line). A bar that
+    /// passes someone standing taller than <see cref="BarClearY"/> strikes them: on a roof, get down.
+    /// </summary>
+    public float[] Bars { get; init; } = [];
+
+    /// <summary>The height of the underside of the bars.</summary>
+    public float BarClearY { get; init; }
+
+    /// <summary>What a bar does to someone it strikes.</summary>
+    public float BarDamage { get; init; } = 40f;
+
+    /// <summary>Where something that is passing is now, given how far the land has travelled.</summary>
+    public float Where(float startX, double travelled)
+    {
+        float along = (float)((startX - From + travelled) % Span);
+        return From + (along < 0f ? along + Span : along);
+    }
+}
+
+/// <summary>A named point with a facing: a start point now; guard posts and the rest later.</summary>
+/// <param name="Id">Stable name, such as <c>bay.move</c>.</param>
+/// <param name="Room">Id of the room it is in.</param>
+/// <param name="Position">Where, at floor level.</param>
+/// <param name="YawDegrees">Facing; 0 faces −Z, positive turns left.</param>
+public sealed record PadDef(string Id, string Room, Vector3 Position, float YawDegrees);
+
+/// <summary>A ladder: a strip on a wall, climbed by pushing into it.</summary>
+/// <param name="Id">Stable name.</param>
+/// <param name="Room">Id of the room you stand in to climb it.</param>
+/// <param name="A">One end of the strip in plan, on the room's edge.</param>
+/// <param name="B">The other end.</param>
+/// <param name="BottomY">Height of its foot.</param>
+/// <param name="TopY">Height of its top, usually the sill of the portal above it.</param>
+/// <param name="Texture">Texture name.</param>
+public sealed record LadderDef(string Id, string Room, Vector2 A, Vector2 B, float BottomY, float TopY, string Texture);
+
+/// <summary>A place to sit: the player can take it if nobody is in it.</summary>
+/// <param name="Id">Stable id.</param>
+/// <param name="Room">The room it is in.</param>
+/// <param name="Position">Where someone sat in it is, at floor height.</param>
+/// <param name="YawDegrees">The way they face.</param>
+public sealed record SeatDef(string Id, string Room, Vector3 Position, float YawDegrees)
+{
+    /// <summary>
+    /// The name of something the player is given for sitting here a moment, or null: a word passed by
+    /// whoever is in the next seat (VIENNA's church). It is carried as a quest item and given once.
+    /// </summary>
+    public string? Gives { get; init; }
+
+    /// <summary>Seconds sat here before <see cref="Gives"/> is handed over. A first guess.</summary>
+    public float GivesSeconds { get; init; } = 2.5f;
+
+    /// <summary>What the screen says as it is handed over; empty for the plain words.</summary>
+    public string GivesMessage { get; init; } = string.Empty;
+}
+
+/// <summary>A fixed lamp, baked into the room's light.</summary>
+/// <param name="Id">Stable name.</param>
+/// <param name="Room">Id of the room it hangs in.</param>
+/// <param name="Position">Where it hangs.</param>
+/// <param name="Colour">Colour at full strength, 0..1 per channel.</param>
+/// <param name="Radius">Metres at which its light has faded to nothing.</param>
+/// <param name="Breakable">Whether it can be shot out.</param>
+public sealed record LampDef(string Id, string Room, Vector3 Position, Vector3 Colour, float Radius, bool Breakable = true)
+{
+    /// <summary>
+    /// True for a light with no ceiling fitting drawn at it: the glow of a brazier, a table lamp, a
+    /// lantern. The level draws what it shines from. Without this a lamp at head height showed a ceiling
+    /// panel hanging in mid-air.
+    /// </summary>
+    public bool Bare { get; init; }
+}
+
+/// <summary>What sort of guard a figure is.</summary>
+public enum GuardKind
+{
+    /// <summary>A soldier with a rifle.</summary>
+    Soldier,
+    /// <summary>An officer with a pistol, who calls others.</summary>
+    Officer,
+}
+
+/// <summary>What makes a figure a guard: someone who walks, notices and reacts.</summary>
+/// <param name="Kind">Soldier or officer.</param>
+/// <param name="Route">
+/// Ids of the pads he walks between, in order, round and round, pausing at each and facing the way the pad
+/// does. One pad is a post he stands at. Empty means he stays where he was put.
+/// </param>
+/// <param name="Dummy">
+/// True for a guard who sees and hears nothing: he stands, or walks his route, and reacts to being hit. For
+/// the <c>dummy</c> bay.
+/// </param>
+/// <param name="ChatsWith">Id of another guard he stops to talk to when they meet at a post, or null.</param>
+/// <param name="Wave">
+/// 1 or 2 for a guard who waits out of sight and comes only when the alarm is raised, in the first or second
+/// wave; 0 for one who is on duty from the start.
+/// </param>
+/// <param name="Carries">A keycard he has on him. It falls where he does, to be picked up.</param>
+/// <param name="Hidden">
+/// For a guard in a wave: true if he is nowhere at all until his wave is sent, and then appears where the
+/// level put him, which should be a dead end out of the way. False leaves him standing there in plain view
+/// from the start, as the first rig's barracks did.
+/// </param>
+/// <param name="Asleep">True for a man asleep where he was put: he lies still and senses nothing until something wakes him.</param>
+public sealed record GuardDef(
+    GuardKind Kind = GuardKind.Soldier, string[]? Route = null, bool Dummy = false, string? ChatsWith = null, int Wave = 0,
+    CardLevel Carries = CardLevel.None, bool Hidden = false, bool Asleep = false)
+{
+    /// <summary>
+    /// True for a man sat down where he was put, which should be on a seat, facing the way he sits. He
+    /// sees and hears as usual, and gets to his feet in front of the seat the moment anything troubles him.
+    /// </summary>
+    public bool Seated { get; init; }
+
+    /// <summary>
+    /// True for a man going through a crowd looking for someone (TRAIN's searchers, berth by berth).
+    /// Where the player passes for one of that crowd (<see cref="MissionDef.PassengerCover"/>), he looks
+    /// hard at anyone on their feet near him and is satisfied by anyone sat down: so taking a seat as
+    /// he comes through is the answer, and walking past him is not.
+    /// </summary>
+    public bool ChecksFaces { get; init; }
+
+    /// <summary>
+    /// Carries a torch: a cone of light in front of him as wide and as long as he sees clearly, so where
+    /// it falls is where he will see you (ARCHIVE; Gavin: "guards and torch extents will be needed so you
+    /// know when/where they will see you"). It lights whoever stands in it, as any light does.
+    /// </summary>
+    public bool Torch { get; init; }
+
+    /// <summary>Set for a man in a nest: a marksman or a spotter, who watches a long way out from where he was put.</summary>
+    public NestDef? Nest { get; init; }
+}
+
+/// <summary>
+/// A character in the level. Without <see cref="Guard"/> it only stands and plays its clip: a target. With
+/// it, it is a guard.
+/// </summary>
+/// <param name="Id">Stable name.</param>
+/// <param name="Room">Id of the room it stands in.</param>
+/// <param name="Position">Where its feet are.</param>
+/// <param name="YawDegrees">Facing; 0 faces −Z, positive turns left.</param>
+/// <param name="Clip">Name of the pose clip it plays, such as <c>idle</c> or <c>kneel</c>.</param>
+/// <param name="Outfit">Name of what it wears, such as <c>guard</c>.</param>
+/// <param name="Guard">What kind of guard it is, or null for a posed figure.</param>
+public sealed record FigureDef(
+    string Id, string Room, Vector3 Position, float YawDegrees, string Clip, string Outfit, GuardDef? Guard = null)
+{
+    /// <summary>The part it plays if it isn't a guard: a civilian, or a hostage.</summary>
+    public FigureRole Role { get; init; }
+
+    /// <summary>For a hostage: the id of the guard holding them, who turns on them if alerted; null if nobody is.</summary>
+    public string? Captor { get; init; }
+
+    /// <summary>For a hostage: true to follow the player once freed; false to run for the exit alone.</summary>
+    public bool Follows { get; init; } = true;
+
+    /// <summary>
+    /// For a civilian with somewhere to be: ids of pads they walk between in turn while nothing frightens
+    /// them, standing a while at each. A waiter between the kitchen and the buffet. Empty stays put.
+    /// </summary>
+    public string[] Round { get; init; } = [];
+}
+
+/// <summary>What a wall button does when used. Stand-ins for the test bays until devices arrive (M5).</summary>
+public enum ButtonAction
+{
+    /// <summary>Hurts the player, as if hit from the button's side.</summary>
+    Hurt,
+    /// <summary>Restores some health.</summary>
+    Heal,
+    /// <summary>Adds armour.</summary>
+    Armour,
+    /// <summary>Gives a magazine's worth of ammo for every gun carried.</summary>
+    Ammo,
+    /// <summary>An alarm button: a guard who reaches it raises the alarm; using it again shuts the alarm off.</summary>
+    Alarm,
+}
+
+/// <summary>A button on a wall, worked with Use.</summary>
+/// <param name="Id">Stable name.</param>
+/// <param name="Room">Id of the room it is in.</param>
+/// <param name="Position">Where its middle is.</param>
+/// <param name="Action">What it does.</param>
+/// <param name="Texture">Texture name for its face.</param>
+public sealed record ButtonDef(string Id, string Room, Vector3 Position, ButtonAction Action, string Texture);
+
+/// <summary>How a moving light moves.</summary>
+public enum MovingLightKind
+{
+    /// <summary>Swings to and fro about its base heading: a searchlight.</summary>
+    Sweep,
+    /// <summary>Turns all the way round, steadily: an alarm beacon.</summary>
+    Spin,
+}
+
+/// <summary>A light that moves on the sim clock and is drawn in real time, not baked (D-53).</summary>
+public sealed record MovingLightDef
+{
+    /// <summary>Stable name.</summary>
+    public required string Id { get; init; }
+
+    /// <summary>Id of the room it is mounted in.</summary>
+    public required string Room { get; init; }
+
+    /// <summary>Where the lamp is.</summary>
+    public required Vector3 Position { get; init; }
+
+    /// <summary>How it moves.</summary>
+    public MovingLightKind Kind { get; init; } = MovingLightKind.Sweep;
+
+    /// <summary>Colour at full strength, 0..1 per channel.</summary>
+    public Vector3 Colour { get; init; } = Vector3.One;
+
+    /// <summary>Metres at which its light has faded to nothing.</summary>
+    public float Range { get; init; } = 20f;
+
+    /// <summary>Full width of its cone in degrees.</summary>
+    public float ConeDegrees { get; init; } = 30f;
+
+    /// <summary>Heading at the middle of a sweep, or at the start of a spin; 0 faces −Z, positive turns left.</summary>
+    public float YawDegrees { get; init; }
+
+    /// <summary>Tilt; negative points down.</summary>
+    public float PitchDegrees { get; init; } = -30f;
+
+    /// <summary>Full width of a sweep in degrees. Unused by a spin.</summary>
+    public float SweepDegrees { get; init; } = 90f;
+
+    /// <summary>Seconds for one sweep there and back, or one full turn.</summary>
+    public float PeriodSeconds { get; init; } = 8f;
+
+    /// <summary>True for an alarm beacon: it shines only while the alarm is on.</summary>
+    public bool OnAlarm { get; init; }
+
+    /// <summary>
+    /// True for a spotlight: being caught in its beam gives you away to every guard who can see you, its
+    /// lamp can be shot out, and a breaker box linked to it cuts its power.
+    /// </summary>
+    public bool Spotlight { get; init; }
+}
+
+/// <summary>What lies beyond the level's edge outdoors.</summary>
+/// <param name="Zenith">Sky colour overhead, 0..1 per channel.</param>
+/// <param name="Horizon">Sky colour at the horizon. Outdoor fog should match it.</param>
+/// <param name="SeaLevel">Height of the sea.</param>
+/// <param name="SeaTexture">Texture name for the sea.</param>
+/// <param name="SkyTexture">Texture name for the clouds: a brightness map the sky colours show through.</param>
+public sealed record SkyDef(Vector3 Zenith, Vector3 Horizon, float SeaLevel, string SeaTexture, string SkyTexture)
+{
+    /// <summary>Which way and how fast the sea runs, in metres a second along X and Z. Zero for a sea that lies still.</summary>
+    public Vector2 SeaFlow { get; init; }
+
+    /// <summary>
+    /// The light on the sea, as a colour its texture is multiplied by: white leaves it as painted, which
+    /// is too bright for a night with no moon.
+    /// </summary>
+    public Vector3 SeaTint { get; init; } = Vector3.One;
+}
+
+/// <summary>A whole level as data.</summary>
+public sealed record LevelDef
+{
+    /// <summary>Sky and sea, drawn whenever an open-sky room is in view.</summary>
+    public SkyDef Sky { get; init; } = new(new Vector3(0.3f, 0.36f, 0.45f), new Vector3(0.62f, 0.66f, 0.7f), -18f, "sea", "sky");
+
+    /// <summary>Stable name.</summary>
+    public required string Id { get; init; }
+
+    /// <summary>Rooms.</summary>
+    public required IReadOnlyList<RoomDef> Rooms { get; init; }
+
+    /// <summary>Portals.</summary>
+    public required IReadOnlyList<PortalDef> Portals { get; init; }
+
+    /// <summary>Props.</summary>
+    public IReadOnlyList<PropDef> Props { get; init; } = [];
+
+    /// <summary>Pads.</summary>
+    public IReadOnlyList<PadDef> Pads { get; init; } = [];
+
+    /// <summary>Ladders.</summary>
+    public IReadOnlyList<LadderDef> Ladders { get; init; } = [];
+
+    /// <summary>
+    /// True where a round that leaves the rooms (out of a window, over a parapet) is gone and hits
+    /// nobody beyond. Nobody out there can see in by that way either, so without this the player could
+    /// shoot men in the street from a window and never be answered. A first step: it may be right for
+    /// every level, and is on only where it was found.
+    /// </summary>
+    public bool RoundsLeave { get; init; }
+
+    /// <summary>Places to sit.</summary>
+    public IReadOnlyList<SeatDef> Seats { get; init; } = [];
+
+    /// <summary>Lamps.</summary>
+    public IReadOnlyList<LampDef> Lamps { get; init; } = [];
+
+    /// <summary>Searchlights and beacons.</summary>
+    public IReadOnlyList<MovingLightDef> MovingLights { get; init; } = [];
+
+    /// <summary>Posed characters.</summary>
+    public IReadOnlyList<FigureDef> Figures { get; init; } = [];
+
+    /// <summary>Wall buttons.</summary>
+    public IReadOnlyList<ButtonDef> Buttons { get; init; } = [];
+
+    /// <summary>Devices: readers, locks, cameras, microphones, breaker boxes.</summary>
+    public IReadOnlyList<DeviceDef> Devices { get; init; } = [];
+
+    /// <summary>Things to pick up: cards, keys, the decoder, the jammer.</summary>
+    public IReadOnlyList<ItemDef> Items { get; init; } = [];
+
+    /// <summary>Laser beams.</summary>
+    public IReadOnlyList<LaserDef> Lasers { get; init; } = [];
+
+    /// <summary>What there is to do here, or null for a level that is only a place.</summary>
+    public MissionDef? Mission { get; init; }
+
+    /// <summary>How the land goes by, for a level meant to be moving; null for one that stands still.</summary>
+    public PassingDef? Passing { get; init; }
+
+    /// <summary>True for a level where a long drop does no harm, whatever <see cref="Player.PlayerTuning.SafeDropMetres"/> says.</summary>
+    public bool NoFallDamage { get; init; }
+
+    /// <summary>The attack a level is held against, wave by wave; null for a level nobody storms.</summary>
+    public SiegeDef? Siege { get; init; }
+
+    /// <summary>The storm over the level: lightning on a rhythm and thunder that hides a shot; null for a quiet sky.</summary>
+    public StormDef? Storm { get; init; }
+
+    /// <summary>The blizzard over the level: whiteouts on a rhythm in which nobody sees far; null for clear air.</summary>
+    public BlizzardDef? Blizzard { get; init; }
+    /// <summary>A tide that comes in over part of the level; null for one that stays dry.</summary>
+    public TideDef? Tide { get; init; }
+
+    /// <summary>Places where mist stands: spray at the foot of falling water, over a rapid. Only looked at.</summary>
+    public IReadOnlyList<MistDef> Mists { get; init; } = [];
+}
+
+/// <summary>
+/// A place held against waves of attackers on a clock (SAFEHOUSE). Wave <c>i</c> (from 0) is every guard
+/// whose <see cref="GuardDef.Wave"/> is <see cref="FirstWave"/> + i: they wait out of sight until its
+/// time, then come for the player wherever they are. It is over a while after the last wave sets out,
+/// or sooner if every attacker is down.
+/// </summary>
+public sealed record SiegeDef
+{
+    /// <summary>The <see cref="GuardDef.Wave"/> number of the first siege wave: above the two an alarm brings.</summary>
+    public const int FirstWave = 3;
+
+    /// <summary>When each wave sets out, in seconds from the start of the level.</summary>
+    public required float[] WaveSeconds { get; init; }
+
+    /// <summary>What the player is told as each wave sets out; a missing or empty entry says nothing.</summary>
+    public string[] Calls { get; init; } = [];
+
+    /// <summary>What the player is told a few seconds before each wave sets out: where it is coming from.</summary>
+    public string[] Warnings { get; init; } = [];
+
+    /// <summary>
+    /// Ids of rooms that are not the place being held: the street outside, the way out. While the player
+    /// stands in one the siege's clock does not run, so the place cannot be held from outside it.
+    /// </summary>
+    public string[] Away { get; init; } = [];
+
+    /// <summary>Seconds after the last wave sets out at which the siege is over, whoever is still standing.</summary>
+    public float OverSeconds { get; init; } = 60f;
+
+    /// <summary>The floors to be held: each a name and the rooms an attacker must not be left standing in.</summary>
+    public SiegeFloor[] Floors { get; init; } = [];
+
+    /// <summary>
+    /// The <see cref="GuardDef.Wave"/> number of the men left behind: nowhere until the siege is over, then
+    /// each appears where the level put him and stands there, on the way out. One appears only while the
+    /// player cannot see the place and is at least <see cref="LateClearMetres"/> from it.
+    /// </summary>
+    public const int LateWave = 20;
+
+    /// <summary>How far the player must be from a man left behind for him to appear, in metres. A first guess.</summary>
+    public float LateClearMetres { get; init; } = 7f;
+
+    /// <summary>What the player is told when the first of the men left behind appears; empty says nothing.</summary>
+    public string LateCall { get; init; } = "";
+}
+
+/// <summary>One floor of a place under siege.</summary>
+/// <param name="Name">What it is called when it is lost: "THE FIRST FLOOR".</param>
+/// <param name="Rooms">Ids of the rooms at its heart.</param>
+public sealed record SiegeFloor(string Name, string[] Rooms);

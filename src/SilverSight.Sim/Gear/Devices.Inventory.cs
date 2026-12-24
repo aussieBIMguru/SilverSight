@@ -1,0 +1,402 @@
+using System.Numerics;
+using SilverSight.Sim.Actors;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim.Gear;
+
+// What the player carries: cards, keys, gadgets and quest items; picking them up, and listing them.
+public sealed partial class Devices
+{
+    /// <summary>How near an item you must walk to pick it up, in metres.</summary>
+    public const float PickUpMetres = 0.8f;
+
+    /// <summary>How far above or below your feet an item may be and still be picked up, in metres.</summary>
+    public const float PickUpHeightMetres = 1.6f;
+
+    /// <summary>Where a fallen guard's card lies, from where he does, in metres: beside him, not under him.</summary>
+    private static readonly Vector3 DroppedCardOffset = new(0.35f, 0f, 0.2f);
+
+    // The words for each card and item, made once: prompts are asked for every step and must cost nothing.
+    private static readonly string[] CardNames = [.. Enum.GetValues<CardLevel>().Select(card => $"{card.ToString().ToUpperInvariant()} KEYCARD")];
+    private static readonly string[] CardShortNames = [.. Enum.GetValues<CardLevel>().Select(card => $"{card.ToString().ToUpperInvariant()} CARD")];
+    private static readonly string[] NeedsCard = [.. Enum.GetValues<CardLevel>().Select(card => $"NEEDS {card.ToString().ToUpperInvariant()} CARD")];
+    private static readonly string[] ItemNames = [.. Enum.GetValues<ItemKind>().Select(ItemName)];
+    private static readonly string[] PlantItem = [.. Enum.GetValues<ItemKind>().Select(kind => "PLANT " + ItemName(kind))];
+    private static readonly string[] NeedsItem = [.. Enum.GetValues<ItemKind>().Select(kind => "NEEDS " + ItemName(kind))];
+
+    private readonly bool[] _itemTaken;
+    private readonly bool[] _cardDropped;
+    private readonly HashSet<string> _keys = new(StringComparer.Ordinal);
+    private readonly List<(CardLevel Card, Vector3 Position)> _looseCards = [];
+    private readonly List<string> _quest = [];
+
+    /// <summary>The best keycard carried.</summary>
+    public CardLevel Card { get; private set; }
+
+    /// <summary>Whether the decoder is carried.</summary>
+    public bool HasDecoder { get; private set; }
+
+    /// <summary>Whether the jammer is carried.</summary>
+    public bool HasJammer { get; private set; }
+
+    /// <summary>Whether the data copier is carried (not planted somewhere).</summary>
+    public bool HasCopier { get; private set; }
+
+    /// <summary>Bugs, trackers and charges carried.</summary>
+    public int Bugs { get; private set; }
+
+    /// <inheritdoc cref="Bugs"/>
+    public int Trackers { get; private set; }
+
+    /// <inheritdoc cref="Bugs"/>
+    public int Charges { get; private set; }
+
+    /// <summary>The metal keys carried, by id.</summary>
+    public IReadOnlyCollection<string> Keys => _keys;
+
+    /// <summary>Quest items held: ids of things a mission is about. Never lost.</summary>
+    public IReadOnlyList<string> Quest => _quest;
+
+    /// <summary>Whether each of the level's items has been picked up.</summary>
+    public IReadOnlyList<bool> ItemTaken => _itemTaken;
+
+    /// <summary>Keycards dropped by guards who went down, not yet picked up.</summary>
+    public IReadOnlyList<(CardLevel Card, Vector3 Position)> LooseCards => _looseCards;
+
+    /// <summary>Gives the player an item directly: for tests, and for bays that start you equipped.</summary>
+    public void Give(ItemKind kind, CardLevel card = CardLevel.None, string? key = null)
+    {
+        switch (kind)
+        {
+            case ItemKind.Card:
+                Card = (CardLevel)Math.Max((int)Card, (int)card);
+                break;
+            case ItemKind.Key when key is not null:
+                _keys.Add(key);
+                break;
+            case ItemKind.Decoder:
+                HasDecoder = true;
+                break;
+            case ItemKind.Jammer:
+                HasJammer = true;
+                break;
+            case ItemKind.Bug:
+                Bugs++;
+                break;
+            case ItemKind.Tracker:
+                Trackers++;
+                break;
+            case ItemKind.Charge:
+                Charges++;
+                break;
+            case ItemKind.Copier:
+                HasCopier = true;
+                break;
+            case ItemKind.Code when key is not null:
+                // A safe's combination on a slip of paper: kept with the keys, by its id.
+                _keys.Add(key);
+                break;
+            case ItemKind.Quest when key is not null && !_quest.Contains(key):
+                _quest.Add(key);
+                break;
+            case ItemKind.Armour:
+                // Not carried: the sim puts it on at once.
+                ArmourTaken++;
+                break;
+            case ItemKind.Uniform:
+                // Worn at once, and listed by its id so a mission can ask for it.
+                HasUniform = true;
+                if (key is not null && !_quest.Contains(key))
+                {
+                    _quest.Add(key);
+                }
+
+                break;
+            case ItemKind.Kettle:
+                HasKettle = KettleFull = true;
+                break;
+            case ItemKind.Camera:
+                HasCamera = true;
+                break;
+            case ItemKind.Weapon when key is not null:
+                // Not carried here: the sim hands it to the player's guns.
+                WeaponsFound.Enqueue(key);
+                break;
+        }
+    }
+
+    /// <summary>Whether the miniature camera is carried.</summary>
+    public bool HasCamera { get; private set; }
+
+    /// <summary>Whether the player has put on a uniform. Whether it still fools anyone is the guards' to say.</summary>
+    public bool HasUniform { get; private set; }
+
+    /// <summary>Ids of weapons picked up from the level and not yet handed to the player's guns: the sim empties it.</summary>
+    public Queue<string> WeaponsFound { get; } = new();
+
+    /// <summary>How many vests of armour have been picked up. The sim puts each on as it is taken.</summary>
+    public int ArmourTaken { get; private set; }
+
+    /// <summary>Takes every item of a kind out of the level before play: armour on the hardest difficulty.</summary>
+    public void Withhold(ItemKind kind)
+    {
+        for (int i = 0; i < _itemTaken.Length; i++)
+        {
+            _itemTaken[i] |= _level.Def.Items[i].Kind == kind;
+        }
+    }
+
+    /// <summary>Takes one item out of the level before play, by id: something the player was issued instead.</summary>
+    public void WithholdItem(string id)
+    {
+        for (int i = 0; i < _itemTaken.Length; i++)
+        {
+            _itemTaken[i] |= _level.Def.Items[i].Id == id;
+        }
+    }
+
+    /// <summary>What an item is called on screen.</summary>
+    public static string NameOf(ItemKind kind, CardLevel card) =>
+        kind == ItemKind.Card ? CardNames[(int)card] : ItemNames[(int)kind];
+
+    private static string ItemName(ItemKind kind) => kind switch
+    {
+        ItemKind.Card => "KEYCARD",
+        ItemKind.Key => "KEY",
+        ItemKind.Decoder => "DECODER",
+        ItemKind.Jammer => "JAMMER",
+        ItemKind.Bug => "BUG",
+        ItemKind.Tracker => "TRACKER",
+        ItemKind.Copier => "DATA COPIER",
+        ItemKind.Charge => "CHARGE",
+        ItemKind.Code => "COMBINATION",
+        ItemKind.Armour => "BODY ARMOUR",
+        ItemKind.Uniform => "UNIFORM: YOU ARE DISGUISED",
+        ItemKind.Weapon => "DEAD DROP",
+        ItemKind.Kettle => "TRAVELLING KETTLE",
+        ItemKind.Camera => "CAMERA",
+        _ => "ITEM",
+    };
+
+    /// <summary>
+    /// What picking something up says. A combination says its numbers and which safe; a weapon left for
+    /// you says which; a uniform says what the mission calls it.
+    /// </summary>
+    private string TakenMessage(ItemDef item)
+    {
+        switch (item.Kind)
+        {
+            // A key says which key it is, as a paper says which paper.
+            case ItemKind.Key:
+            case ItemKind.Quest:
+                return "TAKEN: " + QuestName(item.Id);
+
+            case ItemKind.Code:
+                foreach (DeviceDef device in _level.Def.Devices)
+                {
+                    if (device.Kind == DeviceKind.Safe && device.Key == item.Id && device.Combination.Length > 0)
+                    {
+                        return $"COMBINATION {string.Join('-', device.Combination)}: THE {device.Id.Replace('.', ' ').Replace('_', ' ').ToUpperInvariant()}";
+                    }
+                }
+
+                break;
+
+            case ItemKind.Weapon when Weapons.Arsenal.Find(item.Weapon ?? string.Empty) is Weapons.WeaponDefinition weapon:
+                return "TAKEN: " + weapon.Name;
+
+            case ItemKind.Uniform when _level.Def.Mission?.UniformTaken is string words:
+                return words;
+        }
+
+        return NameOf(item.Kind, item.Card);
+    }
+
+    /// <summary>A quest item's name for the screen: the last part of its id, in capitals.</summary>
+    public static string QuestName(string id) => id[(id.LastIndexOf('.') + 1)..].Replace('_', ' ').ToUpperInvariant();
+
+    // Where each item lies now, and the guard who still has it on him (−1 once it is on the floor, or if nobody ever did).
+    private Vector3[] _itemAt = [];
+    private int[] _itemCarrier = [];
+
+    /// <summary>True while a guard still has an item on him: it is not in the level to be seen or taken.</summary>
+    public bool ItemHeld(int item) => item >= 0 && item < _itemCarrier.Length && _itemCarrier[item] >= 0;
+
+    /// <summary>Where an item lies: where the level put it, or beside the guard who dropped it.</summary>
+    public Vector3 ItemPosition(int item) => item >= 0 && item < _itemAt.Length ? _itemAt[item] : _level.Def.Items[item].Position;
+
+    /// <summary>Finds who carries what, once: the first time anything asks.</summary>
+    private void SetUpCarriedItems()
+    {
+        IReadOnlyList<ItemDef> items = _level.Def.Items;
+        _itemAt = new Vector3[items.Count];
+        _itemCarrier = new int[items.Count];
+        for (int i = 0; i < items.Count; i++)
+        {
+            _itemAt[i] = items[i].Position;
+            _itemCarrier[i] = -1;
+            for (int g = 0; g < _guards.All.Count && items[i].CarriedBy is not null; g++)
+            {
+                _itemCarrier[i] = _guards.All[g].Id == items[i].CarriedBy ? g : _itemCarrier[i];
+            }
+        }
+    }
+
+    /// <summary>A guard who had something on him and has gone down leaves it lying by him.</summary>
+    private void DropItemsOfFallenGuards()
+    {
+        for (int i = 0; i < _itemCarrier.Length; i++)
+        {
+            if (_itemCarrier[i] >= 0 && _guards.All[_itemCarrier[i]].Mind == GuardMind.Down)
+            {
+                Vector3 fell = _guards.BodyOf(_itemCarrier[i]).Position;
+                _itemAt[i] = fell - DroppedCardOffset with { Y = 0f };
+                _itemCarrier[i] = -1;
+            }
+        }
+    }
+
+    /// <summary>Walking over an item takes it.</summary>
+    private void PickUp(Vector3 feet, List<SimEvent> events, List<string> messages)
+    {
+        DropItemsOfFallenGuards();
+        for (int i = 0; i < _itemTaken.Length; i++)
+        {
+            ItemDef item = _level.Def.Items[i];
+            if (_itemTaken[i] || _itemCarrier[i] >= 0 || !InPickUpReach(_itemAt[i] - feet))
+            {
+                continue;
+            }
+
+            _itemTaken[i] = true;
+            Give(item.Kind, item.Card, item.Kind == ItemKind.Weapon ? item.Weapon : item.Id);
+            events.Add(new SimEvent(SimEventKind.ItemPickedUp, i, _itemAt[i], Detail: (int)item.Kind));
+            messages.Add(TakenMessage(item));
+        }
+
+        for (int i = _looseCards.Count - 1; i >= 0; i--)
+        {
+            if (InPickUpReach(_looseCards[i].Position - feet))
+            {
+                Give(ItemKind.Card, _looseCards[i].Card);
+                events.Add(new SimEvent(SimEventKind.ItemPickedUp, -1, _looseCards[i].Position, Detail: (int)ItemKind.Card));
+                messages.Add(NameOf(ItemKind.Card, _looseCards[i].Card));
+                _looseCards.RemoveAt(i);
+            }
+        }
+    }
+
+    private static bool InPickUpReach(Vector3 to) =>
+        MathF.Abs(to.Y) <= PickUpHeightMetres && to.X * to.X + to.Z * to.Z <= PickUpMetres * PickUpMetres;
+
+    /// <summary>A guard who carried a card and has gone down leaves it lying by him.</summary>
+    private void DropCardsOfFallenGuards()
+    {
+        for (int i = 0; i < _cardDropped.Length; i++)
+        {
+            GuardState guard = _guards.All[i];
+            if (!_cardDropped[i] && guard.Def.Carries != CardLevel.None && guard.Mind == GuardMind.Down)
+            {
+                _cardDropped[i] = true;
+                _looseCards.Add((guard.Def.Carries, _guards.BodyOf(i).Position + DroppedCardOffset));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Something is handed to the player that was never lying in the level: a word given by someone
+    /// sat beside them, an answer given back. Carried as a quest item. Does nothing if already carried.
+    /// </summary>
+    /// <param name="id">Its name, as an objective knows it.</param>
+    /// <param name="at">Where it happened, for the sound.</param>
+    /// <param name="words">What the screen says; empty for the plain "TAKEN" line.</param>
+    public void HandOver(string id, Vector3 at, List<SimEvent> events, List<string> messages, string words = "")
+    {
+        if (_quest.Contains(id))
+        {
+            return;
+        }
+
+        _quest.Add(id);
+        events.Add(new SimEvent(SimEventKind.ItemPickedUp, -1, at, Detail: (int)ItemKind.Quest));
+        messages.Add(words.Length > 0 ? words : "TAKEN: " + QuestName(id));
+    }
+
+    /// <summary>A quest item comes into the player's hands: listed, and never lost.</summary>
+    private void TakeQuest(string id, Vector3 at, List<SimEvent> events, List<string> messages)
+    {
+        if (_quest.Contains(id))
+        {
+            return;
+        }
+
+        _quest.Add(id);
+        events.Add(new SimEvent(SimEventKind.ItemPickedUp, -1, at, Detail: (int)ItemKind.Quest));
+        messages.Add("TAKEN: " + QuestName(id));
+    }
+
+    /// <summary>
+    /// A number that changes whenever what is carried changes, so a list of it need only be rebuilt then.
+    /// </summary>
+    public int InventoryStamp =>
+        (int)Card + (HasDecoder ? 8 : 0) + (HasJammer ? 16 : 0) + (HasCopier ? 32 : 0) + (KettleFull ? 2 : 0) + (HasKettle ? 4 : 0) + (HasCamera ? 1 << 24 : 0)
+        + Bugs * 64 + Trackers * 512 + Charges * 4096 + _keys.Count * 32768 + _quest.Count * 1048576;
+
+    /// <summary>What the player carries, one line each, in the order it is shown: gadgets, card, keys, quest items.</summary>
+    /// <param name="into">The list to fill; emptied first.</param>
+    public void ListInventory(List<string> into)
+    {
+        into.Clear();
+        if (HasDecoder)
+        {
+            into.Add("DECODER");
+        }
+
+        if (HasJammer)
+        {
+            into.Add("JAMMER");
+        }
+
+        if (HasCopier)
+        {
+            into.Add("DATA COPIER");
+        }
+
+        if (HasKettle)
+        {
+            into.Add(KettleFull ? "KETTLE: FULL" : "KETTLE: EMPTY");
+        }
+
+        if (HasCamera)
+        {
+            into.Add("CAMERA");
+        }
+
+        AddCounted(into, "BUG", Bugs);
+        AddCounted(into, "TRACKER", Trackers);
+        AddCounted(into, "CHARGE", Charges);
+        if (Card != CardLevel.None)
+        {
+            into.Add(CardShortNames[(int)Card]);
+        }
+
+        foreach (string key in _keys)
+        {
+            into.Add("KEY: " + QuestName(key));
+        }
+
+        foreach (string quest in _quest)
+        {
+            into.Add(QuestName(quest));
+        }
+    }
+
+    private static void AddCounted(List<string> into, string name, int count)
+    {
+        if (count > 0)
+        {
+            into.Add(count == 1 ? name : $"{name} X{count}");
+        }
+    }
+}

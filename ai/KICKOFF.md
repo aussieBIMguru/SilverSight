@@ -1,0 +1,59 @@
+# SilverSight: Kickoff
+
+*22 Dec 2026. The order of the rounds, and how to start each one. Claude Code runs in PowerShell in the repo folder on Gavin's PC.*
+
+## Starting a round
+
+```powershell
+claude --model fable --permission-mode auto -n r5 "Read ai/KICKOFF.md and start R5."
+```
+
+Change the number, the name and the model to match the table. If a limit stops it, `claude --resume r5` and say "carry on".
+
+## The rounds
+
+| Round | What | Model | Before it starts |
+|---|---|---|---|
+| R1 to R4 | Skeleton, rooms, light, guns and HUD | | Done |
+| **[R5](rounds/R5_GUARDS_NOTICE.md)** | Guards that notice, react and give up; the night rig | Fable | Closed 23 Dec; played, "ok for now" |
+| **[R6](rounds/R6_GUARDS_FIGHT.md)** | Guards that fight | Fable | Closed 23 Dec; played, "ok for now" |
+| **[R7](rounds/R7_DEVICES_DOORS.md)** | Doors, keys, glass, cameras, spotlights | Fable | Closed 23 Dec; played, "ok for now" |
+| **[R8](rounds/R8_DEVICES_GADGETS.md)** | Terminals, safes, planting, explosions, lasers | Fable | Closed 23 Dec; played, "ok for now" |
+| **[R9](rounds/R9_ARSENAL.md)** | Knife, shotgun, grenades, pickups, gamepad | Fable | Closed 23 Dec; played, "ok for now" |
+| **[R10](rounds/R10_ENGINE_PROOF.md)** | Review, the `all` bay, speed, sign-off | Fable | Built 23 Dec; **waiting for Gavin to play it and sign off the engine** |
+| **[R11](rounds/R11_DESIGNER.md)** | Level designer | Fable | Built 23 Dec without the sign-off, this once (D-120); **waiting for Gavin to use it** |
+| **[R12](rounds/R12_MISSION_LOOP.md)** | Mission loop: objectives, wrist computer, results, hostages (M7); more looks and types of people, planned from the campaign ([`LOOKS.md`](LOOKS.md)) | Fable | Built 23 Dec without the sign-off, this once (D-120); **waiting for Gavin to play it** |
+| **[R13](rounds/R13_BARRACKS.md)** | Mission 1: BARRACKS (M8). Option A, built after eight staged questions | Fable | Built 23 Dec 2026; **waiting for Gavin to play it** |
+| **[R14](rounds/R14_FRONT_END.md)** | Front end: credits, the spy, title, files, clearance, cases, dossier, death, report (the screens of M9) | Fable | **Building**, started 23 Dec on Gavin's word (D-124); P0 first, then stop to show him a page |
+| [R15](rounds/R15_PLATFORM.md) | Halcyon Platform rebuilt to Gavin's map: a real level outside the twelve | | Built 23 Dec 2026; play-test |
+| **[R16](rounds/R16_TRAIN.md)** | Mission 2: TRAIN (M10). Option A, fourteen carriages, built after eight staged questions | Fable | Built 24 Dec 2026; **waiting for Gavin to play it** |
+| **[R17](rounds/R17_VIENNA.md)** | Mission 3: VIENNA (M10 ◆). Layout A, as a base level, in one night with R18 and R19 (D-144) | Fable | Built 24 Dec 2026, reviewed twice; **waiting for Gavin to play it** |
+| **[R18](rounds/R18_SAFEHOUSE.md)** | Mission 4: SAFEHOUSE (M10). Two alternating stairwells, bars, charges, three waves. Built by a parallel session | Fable | Built 24 Dec 2026, reviewed; **waiting for Gavin to play it** |
+| **[R19](rounds/R19_EMBASSY.md)** | Mission 5: EMBASSY (M10). The residence, a guest's cover, three ways up. Built by a parallel session | Fable | Built 24 Dec 2026, reviewed; **waiting for Gavin to play it** |
+| **[R20](rounds/R20_BADGES.md)** | Mission badges; dossier pages that turn; notes that fit (from Gavin's play of 24 Dec) | Fable | Built 24 Dec 2026; **waiting for Gavin to look** |
+| **[R21](rounds/R21_ARCHIVE.md)** | Mission 6: ARCHIVE (M11). The Registry's house over its stacks; colleagues who catch, not shoot | Fable | Built 24 Dec 2026 as a base level; **waiting for Gavin to play it** |
+| **[R22](rounds/R22_STORY.md)** | THE STORY: a dossier on the desk that grows with play | Fable | Built 24 Dec 2026; **waiting for Gavin to read it** |
+| **[R23](rounds/R23_SHIPYARD.md)** | Mission 7: SHIPYARD (M11). The long quay, nests, thunder | Fable | Built 24 Dec 2026 as a base level; **waiting for Gavin to play it** |
+| **[R24](rounds/R24_JUNGLE.md)** | Mission 8: JUNGLE (M11 ◆). The river, the gate, the commandos | Fable | Built 24 Dec 2026 as a base level; **waiting for Gavin to play it** |
+| **[R25](rounds/R25_PRISON.md)** | Mission 9: PRISON. A break-out up three floors | Fable | Built 24 Dec 2026 as a base level; unplayed |
+| **[R26](rounds/R26_SUMMIT.md)** | Mission 10: SUMMIT. One road up a mountain in a blizzard, to Ellery | Fable | Built 24 Dec 2026 as a base level; unplayed |
+| **[R27](rounds/R27_TOWER.md)** | Mission 11: TOWER (new). Roof down to the street; the campaign becomes fourteen | Fable | Built 24 Dec 2026 as a base level; unplayed |
+| **[R28](rounds/R28_CAVES.md)** | Mission 12: CAVES (new). Beach, sea cave, caverns, the base's back door | Fable | Built 24 Dec 2026 as a base level; unplayed |
+| **[R29](rounds/R29_REVIEW.md)** | Hostile review of SHIPYARD, JUNGLE, PRISON, SUMMIT, TOWER and CAVES: one general pass, then each level | Fable | Done 25 Dec 2026; **waiting for Gavin to play the six** |
+| R30 on | Missions 13 and 14 (Lair ◆, Countdown ◆), then the finish | | |
+
+The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
+
+R29 on aren't written yet, on purpose. Every level has a one-word code name (D-134). Before starting any round, check `ai/` for files another session has added (`workflows/ROUND_START.md`, step 0).
+
+## Rules for every round
+
+- **First, commit any documents waiting in the working tree** as their own commit.
+- Follow `ai/workflows/ROUND_START.md`, then the round file, then `ROUND_END.md`. If the round is already partly done, resume from its progress log.
+- After every phase: `.\dev.ps1 check` passes, you've opened the pictures and looked at them, the progress log is current, and the work is committed on `develop`. Never push.
+- Unattended means don't wait for answers: take the default, log it in `ai/DECISIONS.md`, carry on.
+- If a tool or command is refused, don't work around it. Do what you can without it and say so in the handover.
+- If the same problem beats you twice, stub it with `TODO(R<n>)`, log it, move on.
+- Smoke runs are approved, including ones that take focus. Don't send real key presses.
+- **Stop when the round is closed.** Don't start the next one unless Gavin's prompt names it.
+- No missions, story or menus before R10 is signed off.

@@ -1,0 +1,878 @@
+using SilverSight.Game.Design;
+using SilverSight.Sim.Missions;
+using SilverSight.Sim.Story;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Game.Screens;
+
+/// <summary>The screens outside a mission, and the two a mission ends on (R14).</summary>
+public enum FlowScreen
+{
+    /// <summary>Two index cards.</summary>
+    Credits,
+    /// <summary>The spy, watched by a camera.</summary>
+    Spy,
+    /// <summary>The title.</summary>
+    Title,
+    /// <summary>The drawer of personnel cards.</summary>
+    Files,
+    /// <summary>Choosing a card to shred, then confirming.</summary>
+    Shred,
+    /// <summary>Choosing a level to open in the designer.</summary>
+    Designer,
+    /// <summary>The three passes.</summary>
+    Clearance,
+    /// <summary>The desk of folders.</summary>
+    Cases,
+    /// <summary>A folder open: three spreads.</summary>
+    Dossier,
+    /// <summary>In the mission. The flow waits to be told how it ended.</summary>
+    Mission,
+    /// <summary>Dead: the redaction, then the casualty form.</summary>
+    Casualty,
+    /// <summary>The after-action report.</summary>
+    Report,
+    /// <summary>What the player has set: flashes, voices, music. Reached from the drawer's label.</summary>
+    Settings,
+    /// <summary>The story so far: a folder of its own on the desk, read and not played (R22).</summary>
+    Story,
+}
+
+/// <summary>What can be pressed outside a mission.</summary>
+public enum FlowKey
+{
+    /// <summary>Up the list.</summary>
+    Up,
+    /// <summary>Down the list.</summary>
+    Down,
+    /// <summary>The one before; the page before.</summary>
+    Left,
+    /// <summary>The one after; the page after.</summary>
+    Right,
+    /// <summary>Confirm.</summary>
+    Confirm,
+    /// <summary>Back a step.</summary>
+    Back,
+    /// <summary>Start: straight into the mission.</summary>
+    Start,
+    /// <summary>Any other key: it skips a sequence and does nothing else.</summary>
+    Other,
+}
+
+/// <summary>What the flow asks the game to do.</summary>
+public enum FlowAction
+{
+    /// <summary>Nothing.</summary>
+    None,
+    /// <summary>Start the case named, at the clearance named. Also asked for when a case is re-opened after dying.</summary>
+    StartMission,
+    /// <summary>Open the level designer on the level named.</summary>
+    OpenDesigner,
+    /// <summary>Close the game.</summary>
+    Quit,
+}
+
+/// <summary>What a press led to.</summary>
+/// <param name="Action">What to do.</param>
+/// <param name="Case">For <see cref="FlowAction.StartMission"/>: which case.</param>
+/// <param name="Difficulty">For <see cref="FlowAction.StartMission"/>: the clearance, as the sim names it.</param>
+/// <param name="Level">For <see cref="FlowAction.OpenDesigner"/>: a level's name; empty for a new one; null for the rig.</param>
+public readonly record struct FlowRequest(FlowAction Action, CaseEntry? Case = null, string Difficulty = "secret", string? Level = null);
+
+/// <summary>What a screen shows, as plain lines: the placeholder every screen has until its paper is drawn.</summary>
+/// <param name="Screen">Which screen.</param>
+/// <param name="Title">Its heading.</param>
+/// <param name="Lines">Its lines.</param>
+/// <param name="Selected">The line picked out; −1 for none.</param>
+/// <param name="Note">A line under the list: a stamp, a reason, a best time.</param>
+/// <param name="Keys">What the keys do, for the foot of the screen.</param>
+public sealed record FlowView(FlowScreen Screen, string Title, IReadOnlyList<string> Lines, int Selected, string Note, string Keys);
+
+/// <summary>
+/// Everything outside a mission, as rules with no drawing (R14): credits, the spy, the title, the files,
+/// clearance, the cases, the dossier; and how a mission is left, by finishing, dying or giving up. The
+/// window presses its keys, tells it the time, and draws what it says. It reads and writes the save files.
+/// </summary>
+/// <remarks>What each screen says is in <c>ScreenFlow.Views.cs</c>.</remarks>
+public sealed partial class ScreenFlow
+{
+    /// <summary>Seconds the credits and the spy run for, if nothing is pressed.</summary>
+    public const float CreditsSeconds = 3f;
+
+    /// <inheritdoc cref="CreditsSeconds"/>
+    public const float SpySeconds = 7f;
+
+    /// <summary>After dying: seconds before a key is listened to, and seconds before the casualty form comes up by itself.</summary>
+    public const float DeathLockSeconds = 0.5f;
+
+    /// <inheritdoc cref="DeathLockSeconds"/>
+    public const float DeathFormSeconds = 1.7f;
+
+    /// <summary>The fewest spreads a dossier has: orders, equipment, objectives. A long one has more (<see cref="SpreadCount"/>).</summary>
+    public const int LeastSpreads = 3;
+
+    private DossierLayout? _dossier;
+    private (MissionDef? Mission, int Clearance, int PageWidth) _dossierFor;
+    private IReadOnlyList<BadgeKind> _offered = [], _earnedNow = [], _newBadges = [];
+    private LevelDef? _site;
+
+    /// <summary>The width of the picture the screens are drawn on, in its own pixels: the window says. A dossier's pages are laid out for it.</summary>
+    public int PaperWidth { get; set; } = 364;
+
+    /// <summary>Where every word of the open dossier goes: laid out afresh when the case, the clearance or the picture's width changes.</summary>
+    public DossierLayout Dossier
+    {
+        get
+        {
+            (MissionDef?, int, int) wanted = (_mission, Clearance, DossierLayout.PageWidthFor(PaperWidth));
+            if (_dossier is null || wanted != _dossierFor)
+            {
+                _dossierFor = wanted;
+                _dossier = new DossierLayout(_mission, Clearance, wanted.Item3, DossierLayout.Issued(_mission));
+            }
+
+            return _dossier;
+        }
+    }
+
+    private StoryLayout? _story;
+    private (PersonnelFile? File, StoryProgress? Pretend, int PageWidth) _storyFor;
+    private StoryProgress? _storyPretend;
+
+    /// <summary>How far the open file has got through the story; or, for a picture of the story dossier, how far it was asked to pretend.</summary>
+    public StoryProgress StoryProgress => _storyPretend ?? Cases.StoryProgressOf(File, _custom);
+
+    /// <summary>Where every word of the story dossier goes for the open file: laid out afresh when the file or the picture's width changes.</summary>
+    public StoryLayout Story
+    {
+        get
+        {
+            (PersonnelFile?, StoryProgress?, int) wanted = (File, _storyPretend, DossierLayout.PageWidthFor(PaperWidth));
+            if (_story is null || !ReferenceEquals(wanted.Item1, _storyFor.File) || !ReferenceEquals(wanted.Item2, _storyFor.Pretend) || wanted.Item3 != _storyFor.PageWidth)
+            {
+                _storyFor = wanted;
+                _story = new StoryLayout(StoryBook.Pages(StoryProgress), wanted.Item3);
+            }
+
+            return _story;
+        }
+    }
+
+    /// <summary>How many spreads the open dossier has.</summary>
+    public int SpreadCount => Dossier.Spreads.Count;
+
+    /// <summary>The badges up for grabs on the case whose folder is open, the SilverSight badge last; empty if it offers none.</summary>
+    public IReadOnlyList<BadgeKind> BadgesOnOffer => _offered;
+
+    private readonly Dictionary<string, IReadOnlyList<BadgeKind>> _offeredByCase = [];
+
+    /// <summary>The badges up for grabs on any case on the desk; empty for one with no level. Worked out once each time the desk is opened.</summary>
+    public IReadOnlyList<BadgeKind> BadgesFor(CaseEntry entry)
+    {
+        if (!_offeredByCase.TryGetValue(entry.Id, out IReadOnlyList<BadgeKind>? offered))
+        {
+            offered = entry.Built && Cases.LevelOf(entry, _custom) is LevelDef level ? Badges.OnOffer(level) : [];
+            _offeredByCase[entry.Id] = offered;
+        }
+
+        return offered;
+    }
+
+    /// <summary>On the report: the badges the run just finished earned, and those of them never held before.</summary>
+    public IReadOnlyList<BadgeKind> BadgesThisRun => _earnedNow;
+
+    /// <inheritdoc cref="BadgesThisRun"/>
+    public IReadOnlyList<BadgeKind> BadgesNew => _newBadges;
+
+    /// <summary>The clearances, as the sim names them.</summary>
+    public static IReadOnlyList<string> ClearanceIds { get; } = ["agent", "secret", "covert"];
+
+    private readonly FileCabinet _cabinet;
+    private readonly LevelFiles? _custom;
+    private List<CaseEntry> _cases = [];
+    private List<string> _levels = [];
+    private IReadOnlyList<string> _report = [];
+    private MissionDef? _mission;
+    private int _picked;
+    private int _shredding = -1;
+    private float _clock;
+    private string _note = string.Empty;
+    private string? _withdrawn;
+    private string _cause = string.Empty;
+    private (int Done, int Of) _objectives;
+    private float _fieldSeconds;
+
+    /// <summary>Starts at the credits.</summary>
+    /// <param name="cabinet">The save files.</param>
+    /// <param name="custom">The designer's levels, or null for none.</param>
+    public ScreenFlow(FileCabinet cabinet, LevelFiles? custom)
+    {
+        _cabinet = cabinet;
+        _custom = custom;
+        _settingsFolder = Path.GetDirectoryName(cabinet.PathOf(0)) ?? string.Empty;
+        Settings = GameSettings.Load(_settingsFolder);
+    }
+
+    private readonly string _settingsFolder;
+    private float _turnClock = 10f;
+
+    /// <summary>What the player has set. Read at launch; saved whenever one is changed.</summary>
+    public GameSettings Settings { get; private set; }
+
+    /// <summary>Seconds since the dossier's page was last turned, and which way it went: for the turn's quarter second of motion.</summary>
+    public float SincePageTurn => _turnClock;
+
+    /// <inheritdoc cref="SincePageTurn"/>
+    public bool PageTurnedForward { get; private set; }
+
+    /// <summary>The file just shredded, while the drawer still shows it going; −1 for none.</summary>
+    public int LastShredded { get; private set; } = -1;
+
+    /// <summary>The id of the case just closed, while the desk still shows its stamp landing; null for none.</summary>
+    public string? JustClosed { get; private set; }
+
+    /// <summary>The screen showing.</summary>
+    public FlowScreen Screen { get; private set; }
+
+    /// <summary>The save file open, from 0; −1 before one is chosen.</summary>
+    public int Slot { get; private set; } = -1;
+
+    /// <summary>What the open file holds.</summary>
+    public PersonnelFile File { get; private set; } = new();
+
+    /// <summary>The clearance chosen: 0 Agent, 1 Secret Agent, 2 Covert Agent.</summary>
+    public int Clearance { get; private set; } = 1;
+
+    /// <summary>The case whose folder is open, or that is being played.</summary>
+    public CaseEntry? Case { get; private set; }
+
+    /// <summary>Which spread of the dossier is open, from 0.</summary>
+    public int Spread { get; private set; }
+
+    // What the screens' drawing needs to know beyond the plain lines of View(): all of it read only.
+
+    /// <summary>The line or thing picked out on the screen showing.</summary>
+    public int Picked => _picked;
+
+    /// <summary>Seconds the screen showing has been up.</summary>
+    public float Clock => _clock;
+
+    /// <summary>The note under the screen: a stamp, a reason, or nothing.</summary>
+    public string Note => _note;
+
+    /// <summary>On the shred screen: the file being asked about, or −1 while one is still being chosen.</summary>
+    public int Shredding => _shredding;
+
+    /// <summary>The folders on the desk, in order.</summary>
+    public IReadOnlyList<CaseEntry> Desk => _cases;
+
+    /// <summary>The designer's levels, for its list.</summary>
+    public IReadOnlyList<string> Levels => _levels;
+
+    /// <summary>The id of the case just abandoned, whose folder is stamped; null for none.</summary>
+    public string? Withdrawn => _withdrawn;
+
+    /// <summary>The briefing and objectives of the case whose folder is open; null if it has none.</summary>
+    public MissionDef? Mission => _mission;
+
+    /// <summary>The level of the case whose folder is open, for the plan of the site; null if it can't be had.</summary>
+    public LevelDef? Site
+    {
+        get => _site;
+        private set
+        {
+            _site = value;
+            _offered = value is null ? [] : Badges.OnOffer(value);
+        }
+    }
+
+    /// <summary>The after-action report's lines.</summary>
+    public IReadOnlyList<string> Report => _report;
+
+    /// <summary>For the casualty form: what did it, the time in the field, and objectives done out of how many.</summary>
+    public (string Cause, float Seconds, int Done, int Of) Casualty => (_cause, _fieldSeconds, _objectives.Done, _objectives.Of);
+
+    /// <summary>What a card in the drawer holds, as last read: null for a blank card. <paramref name="damaged"/> is true if it can't be read.</summary>
+    public PersonnelFile? CardAt(int slot, out bool damaged)
+    {
+        damaged = slot is >= 0 and < FileCabinet.Slots && _cardDamaged[slot];
+        return slot is >= 0 and < FileCabinet.Slots ? _cards[slot] : null;
+    }
+
+    private readonly PersonnelFile?[] _cards = new PersonnelFile?[FileCabinet.Slots];
+    private readonly bool[] _cardDamaged = new bool[FileCabinet.Slots];
+
+    /// <summary>Reads the three cards afresh: on reaching the drawer, and after anything that changes one.</summary>
+    private void ReadTheCards()
+    {
+        for (int slot = 0; slot < FileCabinet.Slots; slot++)
+        {
+            _cards[slot] = _cabinet.Load(slot, out string note);
+            _cardDamaged[slot] = _cards[slot] is null && note.Length > 0;
+        }
+    }
+
+    /// <summary>True on the casualty screen once the form is up: before that the view is still the mission's.</summary>
+    public bool FormIsUp => Screen == FlowScreen.Casualty && _clock >= DeathFormSeconds;
+
+    /// <summary>True when a screen of the flow has the picture: anything but the mission itself, and the moment of dying before the form.</summary>
+    public bool HasThePicture => Screen != FlowScreen.Mission && (Screen != FlowScreen.Casualty || FormIsUp);
+
+    /// <summary>Time passing: the credits and the spy move on by themselves, and the casualty form comes up.</summary>
+    public void Advance(float seconds)
+    {
+        _clock += seconds;
+        _turnClock += seconds;
+        if (Screen == FlowScreen.Credits && _clock >= CreditsSeconds)
+        {
+            Go(FlowScreen.Spy);
+        }
+        else if (Screen == FlowScreen.Spy && _clock >= SpySeconds)
+        {
+            Go(FlowScreen.Title);
+        }
+    }
+
+    /// <summary>Goes straight to the title, as a key does during the credits or the spy.</summary>
+    public void SkipIntro()
+    {
+        if (Screen is FlowScreen.Credits or FlowScreen.Spy)
+        {
+            Go(FlowScreen.Title);
+        }
+    }
+
+    /// <summary>One press of a key. Returns what the game should do about it, if anything.</summary>
+    public FlowRequest Press(FlowKey key)
+    {
+        if (key is FlowKey.Up or FlowKey.Down or FlowKey.Back)
+        {
+            _note = string.Empty;
+        }
+
+        switch (Screen)
+        {
+            case FlowScreen.Credits or FlowScreen.Spy:
+                Go(FlowScreen.Title);
+                break;
+
+            case FlowScreen.Title:
+                // Any key but back. There is nothing behind the title to go back to.
+                if (key != FlowKey.Back)
+                {
+                    Go(FlowScreen.Files, Math.Max(0, Slot));
+                }
+
+                break;
+
+            case FlowScreen.Files:
+                return PressFiles(key);
+
+            case FlowScreen.Shred:
+                PressShred(key);
+                break;
+
+            case FlowScreen.Designer:
+                return PressDesigner(key);
+
+            case FlowScreen.Clearance:
+                if (key is FlowKey.Left or FlowKey.Up)
+                {
+                    _picked = Math.Max(0, _picked - 1);
+                }
+                else if (key is FlowKey.Right or FlowKey.Down)
+                {
+                    _picked = Math.Min(CaseLadder.Clearances - 1, _picked + 1);
+                }
+                else if (key == FlowKey.Back)
+                {
+                    Go(FlowScreen.Files, Slot);
+                }
+                else if (key is FlowKey.Confirm or FlowKey.Start)
+                {
+                    Clearance = _picked;
+                    File = File with { LastClearance = Clearance };
+                    Save();
+                    OpenCases(null);
+                }
+
+                break;
+
+            case FlowScreen.Cases:
+                return PressCases(key);
+
+            case FlowScreen.Dossier:
+                return PressDossier(key);
+
+            case FlowScreen.Story:
+                PressStory(key);
+                break;
+
+            case FlowScreen.Casualty:
+                return PressCasualty(key);
+
+            case FlowScreen.Report:
+                // Continue, by any key: back to the desk, with the stamp on the folder.
+                OpenCases(Case);
+                _note = "CLOSED.";
+                JustClosed = Case?.Id;
+                break;
+
+            case FlowScreen.Settings:
+                // Each setting, then the way back. Confirm, left or right switches the one picked.
+                Move(key, Settings.Lines.Count + 1);
+                if (key == FlowKey.Back || (key == FlowKey.Confirm && _picked == Settings.Lines.Count))
+                {
+                    Go(FlowScreen.Files, FileCabinet.Slots + 2);
+                }
+                else if (key is FlowKey.Confirm or FlowKey.Left or FlowKey.Right && _picked < Settings.Lines.Count)
+                {
+                    Settings = Settings.Toggled(_picked);
+                    _note = Settings.Save(_settingsFolder) ? string.Empty : "COULDN'T BE SAVED. IT HOLDS UNTIL YOU QUIT.";
+                }
+
+                break;
+        }
+
+        return default;
+    }
+
+    /// <summary>The mission was completed: the case is closed in the file at once, and the report comes up.</summary>
+    /// <param name="seconds">How long it took.</param>
+    /// <param name="report">The report's lines, as the mission loop writes them.</param>
+    /// <param name="earned">The badges the run earned (<see cref="Badges.Earned"/>); null for none.</param>
+    /// <param name="found">The quest items held at the end, by the level's names for them; null for none. Kept for the story dossier.</param>
+    public void Completed(float seconds, IReadOnlyList<string> report, IReadOnlyList<BadgeKind>? earned = null, IReadOnlyList<string>? found = null)
+    {
+        _earnedNow = earned ?? [];
+        _newBadges = [];
+        if (Case is CaseEntry closed)
+        {
+            _newBadges = [.. _earnedNow.Where(badge => !File.HasBadge(closed.Id, badge))];
+            File = File.WithClosed(closed.Id, Clearance, seconds).WithBadges(closed.Id, _earnedNow).WithFound(closed.Id, found ?? []);
+            Save();
+        }
+
+        _report = report;
+        _withdrawn = null;
+        Go(FlowScreen.Report);
+    }
+
+    /// <summary>The player died. The view stays the mission's for a moment; then the casualty form.</summary>
+    /// <param name="cause">What did it, in a word or two: GUNFIRE, BLAST, FALL.</param>
+    /// <param name="seconds">Time in the field this attempt.</param>
+    /// <param name="done">Objectives done.</param>
+    /// <param name="of">Objectives there were.</param>
+    public void Died(string cause, float seconds, int done, int of)
+    {
+        _cause = cause;
+        _fieldSeconds = seconds;
+        _objectives = (done, of);
+        File = File with { FieldSeconds = File.FieldSeconds + MathF.Max(0f, seconds) };
+        Save();
+        Go(FlowScreen.Casualty);
+    }
+
+    /// <summary>The mission was given up from the pause menu: back to the desk, the folder stamped, nothing lost.</summary>
+    public void Abandon(float seconds)
+    {
+        File = File with { FieldSeconds = File.FieldSeconds + MathF.Max(0f, seconds) };
+        Save();
+        _withdrawn = Case?.Id;
+        OpenCases(Case);
+        _note = "WITHDRAWN. NOTHING IS HELD AGAINST YOU.";
+    }
+
+    /// <summary>The designer was closed: back to the drawer it was opened from.</summary>
+    public void DesignerClosed() => Go(FlowScreen.Files, FileCabinet.Slots + 1);
+
+    /// <summary>
+    /// Jumps to a screen, for a picture of it, choosing whatever it needs on the way: the first file, the
+    /// middle clearance, the stand-in case. Returns false if there is no such screen.
+    /// </summary>
+    /// <param name="bay">A built campaign level's one-word name, to open its case instead of the stand-in's; null for the stand-in.</param>
+    public bool JumpTo(string screen, string? bay = null)
+    {
+        CaseEntry opened = Cases.Campaign.FirstOrDefault(entry => entry.Level is not null && entry.Level == bay) ?? Cases.Rig;
+        // "dossier2" and "dossier3" are the dossier's second and third spreads, and so on up to nine.
+        int spread = 0;
+        if (screen.StartsWith("dossier", StringComparison.OrdinalIgnoreCase) && screen.Length == 8 && screen[7] is >= '1' and <= '9')
+        {
+            spread = screen[7] - '1';
+            screen = "dossier";
+        }
+
+        // "story", "story3" for its third spread, and "story3@6e" for that spread as a file would see it
+        // with the first six missions closed and their evidence found ("@6" without).
+        if (screen.StartsWith("story", StringComparison.OrdinalIgnoreCase))
+        {
+            string rest = screen[5..];
+            int mark = rest.IndexOf('@');
+            string page = mark >= 0 ? rest[..mark] : rest, stage = mark >= 0 ? rest[(mark + 1)..] : string.Empty;
+            bool withEvidence = stage.EndsWith('e');
+            if ((page.Length > 0 && !int.TryParse(page, out spread)) || (mark >= 0 && !int.TryParse(stage.TrimEnd('e'), out _)))
+            {
+                return false;
+            }
+
+            Slot = 0;
+            File = _cabinet.Load(0, out _) ?? new PersonnelFile();
+            Clearance = File.LastClearance;
+            _storyPretend = mark >= 0 ? StoryProgress.Through(int.Parse(stage.TrimEnd('e')), withEvidence) : null;
+            OpenCases(Cases.Story);
+            Go(FlowScreen.Story);
+            Spread = Math.Clamp(spread - 1, 0, Story.Spreads.Count - 1);
+            return true;
+        }
+
+        if (!Enum.TryParse(screen, ignoreCase: true, out FlowScreen wanted) && !string.Equals(screen, "death", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        if (string.Equals(screen, "death", StringComparison.OrdinalIgnoreCase))
+        {
+            wanted = FlowScreen.Casualty;
+        }
+
+        Go(wanted);
+        if (wanted is FlowScreen.Credits or FlowScreen.Spy or FlowScreen.Title or FlowScreen.Files or FlowScreen.Shred or FlowScreen.Designer)
+        {
+            _levels = [.. _custom?.Names() ?? []];
+            return true;
+        }
+
+        Slot = 0;
+        File = _cabinet.Load(0, out _) ?? new PersonnelFile();
+        Clearance = _picked = File.LastClearance;
+        if (wanted != FlowScreen.Clearance)
+        {
+            OpenCases(opened);
+            Case = opened;
+            _mission = Cases.MissionOf(opened, _custom);
+            Site = Cases.LevelOf(opened, _custom);
+            _report = _report.Count > 0 ? _report : ["Time            7:42", "Shots           31", "Accuracy        58%", "Kills           4", "Knocked out     3", "Alarms          1"];
+            Screen = wanted;
+            Spread = wanted == FlowScreen.Dossier ? Math.Min(spread, SpreadCount - 1) : 0;
+            if (wanted == FlowScreen.Report && _earnedNow.Count == 0 && _offered.Count > 1)
+            {
+                // A picture of the report: the first two badges on offer earned, the first of them new.
+                _earnedNow = [_offered[0], _offered[1]];
+                _newBadges = [_offered[0]];
+            }
+            _picked = wanted == FlowScreen.Cases ? _picked : 0;
+            _clock = wanted == FlowScreen.Casualty ? DeathFormSeconds : 0f;
+            _cause = "GUNFIRE";
+            _objectives = (1, _mission?.Objectives.Length ?? 0);
+        }
+
+        return true;
+    }
+
+    private FlowRequest PressFiles(FlowKey key)
+    {
+        // Three cards; under them, what sits on the drawer's label.
+        const int shred = FileCabinet.Slots, designer = shred + 1, settings = shred + 2, quit = shred + 3;
+        Move(key, quit + 1);
+        if (key == FlowKey.Back)
+        {
+            Go(FlowScreen.Title);
+        }
+        else if (key != FlowKey.Confirm)
+        {
+            return default;
+        }
+        else if (_picked == quit)
+        {
+            return new FlowRequest(FlowAction.Quit);
+        }
+        else if (_picked == designer)
+        {
+            _levels = [.. _custom?.Names() ?? []];
+            Go(FlowScreen.Designer);
+        }
+        else if (_picked == settings)
+        {
+            Go(FlowScreen.Settings);
+        }
+        else if (_picked == shred)
+        {
+            _shredding = -1;
+            Go(FlowScreen.Shred);
+        }
+        else
+        {
+            // A card: an empty one is started by choosing it.
+            Slot = _picked;
+            PersonnelFile? read = _cabinet.Load(Slot, out string note);
+            if (read is null && note.Length > 0)
+            {
+                // Damaged beyond its backup: say so, and leave it for the player to shred.
+                _note = note.ToUpperInvariant();
+                Slot = -1;
+                return default;
+            }
+
+            File = read ?? new PersonnelFile();
+            Save();
+            Go(FlowScreen.Clearance, File.LastClearance);
+            _note = note.ToUpperInvariant();
+        }
+
+        return default;
+    }
+
+    private void PressShred(FlowKey key)
+    {
+        if (_shredding < 0)
+        {
+            // Which card.
+            Move(key, FileCabinet.Slots + 1);
+            if (key == FlowKey.Back || (key == FlowKey.Confirm && _picked == FileCabinet.Slots))
+            {
+                Go(FlowScreen.Files, FileCabinet.Slots);
+            }
+            else if (key == FlowKey.Confirm && _cabinet.Exists(_picked))
+            {
+                // Confirm first, with "no" picked.
+                _shredding = _picked;
+                _picked = 0;
+            }
+            else if (key == FlowKey.Confirm)
+            {
+                _note = "THAT CARD IS BLANK.";
+            }
+
+            return;
+        }
+
+        Move(key, 2);
+        if (key == FlowKey.Back || (key == FlowKey.Confirm && _picked == 0))
+        {
+            _shredding = -1;
+            Go(FlowScreen.Shred);
+        }
+        else if (key == FlowKey.Confirm)
+        {
+            int gone = _shredding;
+            string result = _cabinet.Shred(gone, out string problem) ? $"FILE {gone + 1} SHREDDED." : problem.ToUpperInvariant();
+            if (Slot == gone)
+            {
+                Slot = -1;
+                File = new PersonnelFile();
+            }
+
+            _shredding = -1;
+            Go(FlowScreen.Files, gone);
+            _note = result;
+            LastShredded = result.EndsWith("SHREDDED.", StringComparison.Ordinal) ? gone : -1;
+        }
+    }
+
+    private FlowRequest PressDesigner(FlowKey key)
+    {
+        // A new level; each level there is; the rig to look at.
+        int count = _levels.Count + 2;
+        Move(key, count);
+        if (key == FlowKey.Back)
+        {
+            Go(FlowScreen.Files, FileCabinet.Slots + 1);
+        }
+        else if (key == FlowKey.Confirm)
+        {
+            string? level = _picked == 0 ? string.Empty : _picked == count - 1 ? null : _levels[_picked - 1];
+            return new FlowRequest(FlowAction.OpenDesigner, Level: level);
+        }
+
+        return default;
+    }
+
+    private FlowRequest PressCases(FlowKey key)
+    {
+        Move(key, _cases.Count);
+        if (key == FlowKey.Back)
+        {
+            Go(FlowScreen.Clearance, Clearance);
+            return default;
+        }
+
+        if (key is not (FlowKey.Confirm or FlowKey.Start) || _cases.Count == 0)
+        {
+            return default;
+        }
+
+        CaseEntry picked = _cases[_picked];
+        if (picked.Source == CaseSource.Story)
+        {
+            // Not a case: a folder to read. Either key opens it.
+            Case = picked;
+            Spread = 0;
+            Go(FlowScreen.Story);
+            return default;
+        }
+
+        if (Cases.StateOf(picked, Clearance, File) == CaseState.Sealed)
+        {
+            _note = $"SEALED. CLOSE CASE {picked.Number - 1:00} AT THIS CLEARANCE FIRST.";
+            return default;
+        }
+
+        if (!picked.Built)
+        {
+            _note = "OPEN, BUT THIS MISSION ISN'T BUILT YET.";
+            return default;
+        }
+
+        Case = picked;
+        _mission = Cases.MissionOf(picked, _custom);
+        Site = Cases.LevelOf(picked, _custom);
+        _withdrawn = null;
+        if (key == FlowKey.Start)
+        {
+            return StartMission();
+        }
+
+        Spread = 0;
+        Go(FlowScreen.Dossier);
+        return default;
+    }
+
+    private FlowRequest PressDossier(FlowKey key)
+    {
+        switch (key)
+        {
+            case FlowKey.Back:
+                OpenCases(Case);
+                break;
+
+            case FlowKey.Start:
+                return StartMission();
+
+            // Confirm turns the page; on the last one it starts the mission.
+            case FlowKey.Confirm when Spread >= SpreadCount - 1:
+                return StartMission();
+
+            case FlowKey.Confirm or FlowKey.Right when Spread < SpreadCount - 1:
+                Spread++;
+                (_turnClock, PageTurnedForward) = (0f, true);
+                break;
+
+            case FlowKey.Left when Spread > 0:
+                Spread--;
+                (_turnClock, PageTurnedForward) = (0f, false);
+                break;
+        }
+
+        return default;
+    }
+
+    /// <summary>The story dossier: the same keys as a mission's, and nothing to start. Confirm on the last spread closes it.</summary>
+    private void PressStory(FlowKey key)
+    {
+        int count = Story.Spreads.Count;
+        switch (key)
+        {
+            case FlowKey.Back:
+            case FlowKey.Confirm when Spread >= count - 1:
+                OpenCases(Cases.Story);
+                break;
+
+            case FlowKey.Confirm or FlowKey.Right when Spread < count - 1:
+                Spread++;
+                (_turnClock, PageTurnedForward) = (0f, true);
+                break;
+
+            case FlowKey.Left when Spread > 0:
+                Spread--;
+                (_turnClock, PageTurnedForward) = (0f, false);
+                break;
+        }
+    }
+
+    private FlowRequest PressCasualty(FlowKey key)
+    {
+        // Nothing for the first half second, so the press that was being held when the shot landed doesn't count.
+        if (_clock < DeathLockSeconds)
+        {
+            return default;
+        }
+
+        // Before the form is up, any key brings it up. A second press then re-opens the case.
+        if (_clock < DeathFormSeconds)
+        {
+            _clock = DeathFormSeconds;
+            _picked = 0;
+            return default;
+        }
+
+        Move(key, 3);
+        if (key == FlowKey.Back || (key == FlowKey.Confirm && _picked == 1))
+        {
+            OpenCases(Case);
+        }
+        else if (key == FlowKey.Confirm && _picked == 2)
+        {
+            Go(FlowScreen.Title);
+        }
+        else if (key is FlowKey.Confirm or FlowKey.Start)
+        {
+            return StartMission();
+        }
+
+        return default;
+    }
+
+    private FlowRequest StartMission()
+    {
+        Go(FlowScreen.Mission);
+        return new FlowRequest(FlowAction.StartMission, Case, ClearanceIds[Clearance]);
+    }
+
+    /// <summary>Opens the desk for the clearance chosen, on the case just left, or the newest there is to do.</summary>
+    private void OpenCases(CaseEntry? left)
+    {
+        _cases = Cases.All(_custom);
+        _offeredByCase.Clear();
+        int at = left is null ? -1 : _cases.FindIndex(entry => entry.Id == left.Id);
+        if (at < 0)
+        {
+            // The first case that is open and can be played; failing that, the newest open on the ladder.
+            at = _cases.FindIndex(entry => entry.Built && entry.Source != CaseSource.Story && Cases.StateOf(entry, Clearance, File) == CaseState.Open);
+            at = at >= 0 ? at : CaseLadder.NewestOpen(Cases.CampaignBest(File), Clearance);
+        }
+
+        Go(FlowScreen.Cases, at);
+    }
+
+    private void Save()
+    {
+        if (Slot >= 0 && !_cabinet.Save(Slot, File, out string problem))
+        {
+            _note = problem.ToUpperInvariant();
+        }
+    }
+
+    private void Go(FlowScreen screen, int pick = 0)
+    {
+        LastShredded = -1;
+        JustClosed = null;
+        Screen = screen;
+        _picked = pick;
+        _clock = 0f;
+        _note = string.Empty;
+        if (screen is FlowScreen.Files or FlowScreen.Shred)
+        {
+            // A picture's pretended progress does not outlive a visit to the drawer.
+            _storyPretend = null;
+            ReadTheCards();
+        }
+    }
+
+    private void Move(FlowKey key, int count)
+    {
+        if (count > 0 && key is FlowKey.Up or FlowKey.Down)
+        {
+            _picked = (_picked + (key == FlowKey.Down ? 1 : count - 1)) % count;
+        }
+    }
+}

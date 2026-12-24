@@ -1,0 +1,129 @@
+using System.Numerics;
+using SilverSight.Sim.Actors;
+using SilverSight.Sim.Missions;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim;
+
+// Parties who come looking for the player as they get on (JUNGLE; PartyDef), and the rule that a freed
+// hostage waits until the way to safety is open (MissionDef.SafeAfter).
+public sealed partial class GameSim
+{
+    /// <summary>Seconds between sending a party's men on again to where the player now is. A first guess.</summary>
+    public const float PartyPressSeconds = 5f;
+
+    private bool[]? _partyOut;
+    private double[]? _partyDue, _partyHeld;
+
+    /// <summary>
+    /// A party does not appear where the player is looking, inside this many metres and with a clear
+    /// line; it waits to be out of view, but no longer than <see cref="PartyHoldSeconds"/>. First guesses.
+    /// </summary>
+    public const float PartySeenMetres = 40f;
+
+    /// <inheritdoc cref="PartySeenMetres"/>
+    public const float PartyHoldSeconds = 8f;
+
+    /// <summary>How far off the middle of the view still counts as looking at a place, as a cosine (about 55 degrees).</summary>
+    public const float PartySeenCosine = 0.57f;
+    private float _partyPressIn;
+
+    /// <summary>How many parties have set out so far.</summary>
+    public int PartiesOut { get; private set; }
+
+    private void StepParties(float stepSeconds)
+    {
+        if (Level.Def.Mission is not MissionDef mission)
+        {
+            return;
+        }
+
+        People.WayOutShut = mission.SafeAfter is string opens && Mission.StateOf(opens) != ObjectiveState.Done;
+        PartyDef[] parties = mission.Parties;
+        if (parties.Length == 0 || PlayerDead || Guards.Frozen || FinaleBegun)
+        {
+            return;
+        }
+
+        _partyOut ??= new bool[parties.Length];
+        _partyDue ??= new double[parties.Length];
+        _partyHeld ??= new double[parties.Length];
+        for (int i = 0; i < parties.Length; i++)
+        {
+            if (_partyOut[i])
+            {
+                continue;
+            }
+
+            PartyDef party = parties[i];
+            bool inBox = party.Box.Length == 4 && Player.Position.X >= party.Box[0] && Player.Position.Z >= party.Box[1] && Player.Position.X <= party.Box[2] && Player.Position.Z <= party.Box[3]
+                && (party.Heights.Length != 2 || (Player.Position.Y >= party.Heights[0] && Player.Position.Y <= party.Heights[1]));
+            bool after = false;
+            if (party.After is string id && Mission.StateOf(id) == ObjectiveState.Done)
+            {
+                // The clock starts when the objective is first seen done.
+                _partyDue[i] = _partyDue[i] > 0.0 ? _partyDue[i] : Seconds + party.AfterSeconds + 1e-3;
+                after = Seconds >= _partyDue[i];
+            }
+
+            if (!inBox && !after)
+            {
+                continue;
+            }
+
+            // Nobody steps out of thin air in front of the player: while the place a party would appear
+            // is in plain view it waits, for a few seconds at most.
+            if (PartyInView(party.Wave))
+            {
+                _partyHeld[i] = _partyHeld[i] > 0.0 ? _partyHeld[i] : Seconds + 1e-3;
+                if (Seconds - _partyHeld[i] < PartyHoldSeconds)
+                {
+                    continue;
+                }
+            }
+
+            _partyOut[i] = true;
+            PartiesOut++;
+            if (party.Alarm && !Guards.AlarmOn)
+            {
+                Guards.RaiseAlarmAt(Player.Position, Player.Room, Events);
+            }
+
+            if ((Guards.SendWave(party.Wave, Player.Position, Player.Room, Events) > 0 || party.Alarm) && party.Call.Length > 0)
+            {
+                Messages.Add(party.Call);
+            }
+        }
+
+        // Men of a party who have lost the player, or never found them, are sent on to where they are now.
+        _partyPressIn -= stepSeconds;
+        if (PartiesOut > 0 && _partyPressIn <= 0f)
+        {
+            _partyPressIn = PartyPressSeconds;
+            Guards.PressOn(SiegeDef.FirstWave, Player.Position, Player.Room);
+        }
+    }
+
+    /// <summary>Whether the player is looking, from near and with a clear line, at where any man of a waiting wave would appear.</summary>
+    private bool PartyInView(int wave)
+    {
+        Vector3 eye = ViewEye, look = Aim.Direction(Player.Yaw, Player.Pitch);
+        IReadOnlyList<GuardState> guards = Guards.All;
+        for (int g = 0; g < guards.Count; g++)
+        {
+            if (guards[g].Wave != wave || guards[g].Mind != GuardMind.Reserve)
+            {
+                continue;
+            }
+
+            Vector3 chest = Figures.States[guards[g].Figure].Position + Vector3.UnitY * 1.2f, to = chest - eye;
+            float metres = to.Length();
+            if (metres < PartySeenMetres && metres > 0.05f && Vector3.Dot(to / metres, look) > PartySeenCosine && Level.HasLineOfSight(State, eye, chest, Player.Room))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}

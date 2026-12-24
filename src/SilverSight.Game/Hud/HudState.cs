@@ -1,0 +1,478 @@
+using SilverSight.Sim;
+using SilverSight.Sim.Actors;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Gear;
+using SilverSight.Sim.Player;
+using SilverSight.Sim.Weapons;
+using SilverSight.Sim.World;
+using N = System.Numerics;
+
+namespace SilverSight.Game.Hud;
+
+/// <summary>
+/// Everything the HUD shows, as plain values. The HUD is drawn from this and nothing else (ENGINE §6), so a
+/// picture test can hand it made-up state with no game running.
+/// </summary>
+public readonly record struct HudState
+{
+    /// <summary>Whether a gun is in hand, so the ammo count shows.</summary>
+    public bool ShowAmmo { get; init; }
+
+    /// <summary>Rounds shown in the magazine. Counts back up after a reload's click.</summary>
+    public int Magazine { get; init; }
+
+    /// <summary>Rounds carried besides.</summary>
+    public int Reserve { get; init; }
+
+    /// <summary>True for a rifle round's icon, false for a pistol's.</summary>
+    public bool RifleRound { get; init; }
+
+    /// <summary>Whether the crosshair shows: only in precision aim.</summary>
+    public bool Crosshair { get; init; }
+
+    /// <summary>Where the crosshair is: tangents of its angle off the view's centre, X right and Y up.</summary>
+    public N.Vector2 CrosshairTangents { get; init; }
+
+    /// <summary>The view's vertical field of view, to place the crosshair.</summary>
+    public float FieldOfViewDegrees { get; init; }
+
+    /// <summary>The spread of a shot fired now, in degrees: the crosshair opens to show it.</summary>
+    public float SpreadDegrees { get; init; }
+
+    /// <summary>Whether the view is through a scope: the rest of the screen is masked.</summary>
+    public bool Scope { get; init; }
+
+    /// <summary>Health, 0 to 1.</summary>
+    public float Health { get; init; }
+
+    /// <summary>Armour, 0 to 1.</summary>
+    public float Armour { get; init; }
+
+    /// <summary>How visible the two dials are, 0 to 1: they sweep in when hit and fade.</summary>
+    public float Dials { get; init; }
+
+    /// <summary>The one message line, or null.</summary>
+    public string? Message { get; init; }
+
+    /// <summary>How visible the message is, 0 to 1.</summary>
+    public float MessageAlpha { get; init; }
+
+    /// <summary>What someone nearby has just said, or null. Shown in the middle, low down.</summary>
+    public string? Subtitle { get; init; }
+
+    /// <summary>How visible the subtitle is, 0 to 1.</summary>
+    public float SubtitleAlpha { get; init; }
+
+    /// <summary>True when the words were shouted: drawn brighter.</summary>
+    public bool SubtitleShout { get; init; }
+
+    /// <summary>What Use would do now, or null: the one prompt on screen ("Use card", "Needs amber card").</summary>
+    public string? Prompt { get; init; }
+
+    /// <summary>How far through a job that takes time the prompt's device is, 0 to 1; 0 shows no bar.</summary>
+    public float PromptProgress { get; init; }
+
+    /// <summary>False when the prompt names something you lack: drawn dimmer.</summary>
+    public bool PromptPossible { get; init; }
+
+    /// <summary>How far the picture has faded to black after dying, 0 to 1.</summary>
+    public float DeathFade { get; init; }
+
+    /// <summary>How strong the red edge flash is, 0 to 1.</summary>
+    public float HitFlash { get; init; }
+
+    /// <summary>Where the last hit came from, as an angle round the player: 0 ahead, positive to the left, in radians.</summary>
+    public float HitAngle { get; init; }
+
+    /// <summary>
+    /// True once an objective has failed and the mission can no longer be completed: said at the lower left
+    /// for as long as you play on, with how to give it up.
+    /// </summary>
+    public bool MissionFailed { get; init; }
+
+    /// <summary>
+    /// What the player is holding out for, if anything (a shutter rising, a fuse burning), and the seconds
+    /// left of it: counted down at the top of the view (<see cref="SilverSight.Sim.GameSim.Waiting"/>).
+    /// </summary>
+    public string? Waiting { get; init; }
+
+    /// <inheritdoc cref="Waiting"/>
+    public float WaitingSeconds { get; init; }
+
+    /// <summary>True while the player's uniform still fools the guards: said at the lower left, with how near one is to seeing through it.</summary>
+    public bool Disguised { get; init; }
+
+    /// <summary>True when the disguise is being one of the crowd, not a uniform: the label says so.</summary>
+    public bool Passenger { get; init; }
+
+    /// <summary>What the disguise is called: IN UNIFORM, PASSENGER, GUEST, WAITER. The mission says.</summary>
+    public string? CoverLabel { get; init; }
+
+    /// <summary>True while the player is sat in a seat.</summary>
+    public bool Seated { get; init; }
+
+    /// <summary>True while the player is crouched under a cover and nobody has them in sight: hidden, not at fault.</summary>
+    public bool OutOfSight { get; init; }
+
+    /// <summary>How near the most doubtful guard in sight is to seeing through the uniform, 0 to 1.</summary>
+    public float Doubt { get; init; }
+
+    /// <summary>What the player is doing that gives the uniform away, if anything: said beside the label.</summary>
+    public SilverSight.Sim.Actors.DisguiseFault Fault { get; init; }
+
+    /// <summary>True when the player has turned flashes off: a hit still shows at the edge it came from, but the whole view doesn't redden.</summary>
+    public bool Calm { get; init; }
+
+    /// <summary>Seconds the mission has run, for the failed line's slow pulse.</summary>
+    public float Seconds { get; init; }
+
+    /// <summary>True for a knife or grenades: the number is how many are left, and there is no reserve to show.</summary>
+    public bool CountOnly { get; init; }
+
+    /// <summary>The panel over the view, if any: a terminal's menu, a safe's dial, or what is carried.</summary>
+    public HudScreen Screen { get; init; }
+
+    /// <summary>The panel's lines: a terminal's menu, or the inventory.</summary>
+    public IReadOnlyList<string>? ScreenLines { get; init; }
+
+    /// <summary>The menu line picked out.</summary>
+    public int ScreenSelected { get; init; }
+
+    /// <summary>The terminal's bottom line: what the last choice did.</summary>
+    public string? ScreenNote { get; init; }
+
+    /// <summary>How far a job at the terminal has got, 0 to 1.</summary>
+    public float ScreenProgress { get; init; }
+
+    /// <summary>Where the safe's dial stands, in marks.</summary>
+    public float Dial { get; init; }
+
+    /// <summary>How many of the safe's numbers are set, and how many it has.</summary>
+    public int DialStage { get; init; }
+
+    /// <inheritdoc cref="DialStage"/>
+    public int DialNumbers { get; init; }
+
+    /// <summary>The wrist computer's heading, or the results page's.</summary>
+    public string? ScreenTitle { get; init; }
+
+    /// <summary>The wrist computer's tabs, and which one is showing.</summary>
+    public IReadOnlyList<string>? ScreenTabs { get; init; }
+
+    /// <inheritdoc cref="ScreenTabs"/>
+    public int ScreenTab { get; init; }
+
+    /// <summary>What the keys do, along the foot of a screen before a mission.</summary>
+    public string? ScreenKeys { get; init; }
+
+    private static readonly string[] DemoObjectives =
+    [
+        "(+) GET ABOARD UNSEEN", "(+) FIND A BLUE CARD", "( ) COPY THE SHIPPING FILES", "( ) FREE THE CREW", "(X) RAISE NO ALARM",
+        "( ) REACH THE HELIPAD", string.Empty, "3 TO DO.   SECRET AGENT",
+    ];
+
+    private static readonly string[] DemoResults =
+    [
+        "DIFFICULTY      SECRET AGENT", "TIME            7:42   TO BEAT 9:00", "SHOTS           31", "ACCURACY        58%",
+        "HITS            HEAD 6  BODY 9  LIMB 3", "KILLS           4", "KNOCKED OUT     3", "ALARMS          1", "HOSTAGES SAFE   3 OF 4", string.Empty,
+        "TARGET TIME BEATEN.",
+    ];
+
+    private static readonly string[] DemoMenu =["LOBBY CAMERA", "VAULT DOOR", "LASER GRID", "ALARM", "COPY FILES"];
+    private static readonly string[] DemoCarried = ["DECODER", "DATA COPIER", "BUG X2", "CHARGE", "AMBER CARD", "KEY: STORE", "LEDGER"];
+
+    /// <summary>Made-up state showing one of the panels, for a picture of it. None gives <see cref="Demo"/>.</summary>
+    public static HudState DemoOf(HudScreen screen) => screen switch
+    {
+        HudScreen.Terminal => new HudState { Screen = screen, ScreenLines = DemoMenu, ScreenSelected = 4, ScreenNote = "COPYING", ScreenProgress = 0.45f },
+        HudScreen.Safe => new HudState { Screen = screen, Dial = 12.3f, DialStage = 1, DialNumbers = 3 },
+        HudScreen.Inventory => new HudState { Screen = screen, ScreenLines = DemoCarried, ShowAmmo = true, Magazine = 7, Reserve = 21 },
+        HudScreen.Wrist => new HudState
+        {
+            Screen = screen, ScreenLines = DemoObjectives, ScreenSelected = -1, ScreenTitle = "HALCYON PLATFORM", ScreenTabs = WristComputer.Tabs,
+            Health = 0.7f, Armour = 0.4f,
+        },
+        HudScreen.Results => new HudState { Screen = screen, ScreenLines = DemoResults, ScreenTitle = "MISSION COMPLETE" },
+        _ => Demo,
+    };
+
+    /// <summary>Made-up state with everything showing at once, for a picture of the whole HUD.</summary>
+    public static HudState Demo => new()
+    {
+        ShowAmmo = true,
+        Magazine = 23,
+        Reserve = 120,
+        RifleRound = true,
+        Crosshair = true,
+        CrosshairTangents = new N.Vector2(0.12f, 0.05f),
+        FieldOfViewDegrees = 44f,
+        SpreadDegrees = 1.2f,
+        Health = 0.6f,
+        Armour = 0.3f,
+        Dials = 1f,
+        Message = "PICKED UP BODY ARMOUR",
+        MessageAlpha = 1f,
+        Subtitle = "WHO'S THERE?",
+        SubtitleAlpha = 1f,
+        Prompt = "DECODE LOCK",
+        PromptProgress = 0.6f,
+        PromptPossible = true,
+        HitFlash = 0.8f,
+        HitAngle = -MathF.PI / 2f,
+    };
+}
+
+/// <summary>A panel the HUD can lay over the view.</summary>
+public enum HudScreen
+{
+    /// <summary>None.</summary>
+    None,
+    /// <summary>A terminal's menu. It fills the view: at a terminal you can hear the room but not see it.</summary>
+    Terminal,
+    /// <summary>A safe's dial, over a dimmed view.</summary>
+    Safe,
+    /// <summary>What is carried, down the left side, while its button is held.</summary>
+    Inventory,
+    /// <summary>The pause menu, over a dimmed view. Its lines and the one picked out are the screen's.</summary>
+    Pause,
+    /// <summary>The wrist computer: what pausing shows now. Tabs, a title, a page of lines, and the two dials.</summary>
+    Wrist,
+    /// <summary>The results of a finished mission.</summary>
+    Results,
+    /// <summary>A screen before a mission: the title, the files, the mission list, a briefing.</summary>
+    Front,
+}
+
+/// <summary>
+/// Works out what the HUD should show from the sim and its events, and keeps the timing that is only about
+/// the HUD: how long the dials stay after a hit, how long a message lasts, the magazine counting back up.
+/// </summary>
+public sealed class HudDirector
+{
+    /// <summary>Seconds the dials stay after a hit before fading (BRIEF §11).</summary>
+    public const float DialSeconds = 2f;
+
+    /// <summary>Seconds the dials take to fade out, and to sweep in.</summary>
+    public const float DialFadeSeconds = 0.35f;
+
+    /// <summary>Seconds a message stays, including its fade.</summary>
+    public const float MessageSeconds = 3f;
+
+    /// <summary>Seconds the red edge flash lasts.</summary>
+    public const float HitFlashSeconds = 0.6f;
+
+    /// <summary>Rounds a second the magazine number counts up after a reload.</summary>
+    public const float CountUpPerSecond = 30f;
+
+    private float _dialLeft;
+    private float _dialIn;
+    private float _messageLeft;
+    private string? _message;
+    private float _hitLeft;
+    private float _hitAngle;
+    private float _shownMagazine;
+    private int _shownSlot = -1;
+
+    /// <summary>Takes in what the sim reported since last time.</summary>
+    public void ApplyEvents(GameSim sim)
+    {
+        foreach (SimEvent simEvent in sim.Events)
+        {
+            switch (simEvent.Kind)
+            {
+                case SimEventKind.PlayerHurt:
+                    _dialLeft = DialSeconds + DialFadeSeconds;
+                    _hitLeft = HitFlashSeconds;
+
+                    // Turn the world direction of the harm into an angle round the player's view.
+                    N.Vector3 forward = Spectator.Forward(sim.Player.Yaw, 0f), right = Spectator.Right(sim.Player.Yaw);
+                    _hitAngle = MathF.Atan2(-N.Vector3.Dot(simEvent.Direction, right), N.Vector3.Dot(simEvent.Direction, forward));
+                    break;
+
+                case SimEventKind.WeaponSwitched:
+                    if (sim.Weapons.Phase != WeaponPhase.Holstered && sim.Weapons.Current is WeaponSlot slot)
+                    {
+                        Say(slot.Definition.Name);
+                    }
+
+                    break;
+            }
+        }
+
+        foreach (string message in sim.Messages)
+        {
+            Say(message);
+
+            // Armour and health pick-ups show the dials too, so the change can be seen.
+            _dialLeft = DialSeconds + DialFadeSeconds;
+        }
+
+        // What guards say, if it carries to the player's ears by the same routes any sound takes: talk only
+        // from close by, a shout from much further. A shout is never pushed off the screen by talk.
+        N.Vector3 ear = sim.Player.Eye;
+        int earRoom = sim.Level.FindRoom(ear, sim.Player.Room);
+        foreach (SpokenLine line in sim.Guards.Spoken)
+        {
+            float carries = line.Shout ? sim.Guards.Tuning.ShoutMetres * ShoutCarries : sim.Guards.Tuning.OverhearMetres;
+            int room = sim.Level.FindRoom(line.Position);
+            bool kept = _subtitleLeft > 0f && _subtitleShout && !line.Shout;
+            if (kept || earRoom < 0 || room < 0 || SoundPaths.Heard(sim.Level, sim.State, line.Position, room, carries, ear, earRoom).Strength <= 0f)
+            {
+                continue;
+            }
+
+            _subtitle = line.Text.ToUpperInvariant();
+            _subtitleShout = line.Shout;
+            _subtitleLeft = SubtitleSeconds;
+        }
+    }
+
+    /// <summary>After dying: seconds before the fade starts, seconds it takes, and how dark it gets.</summary>
+    public const float DeathFadeAfter = 0.4f;
+
+    /// <inheritdoc cref="DeathFadeAfter"/>
+    public const float DeathFadeSeconds = 2f;
+
+    /// <inheritdoc cref="DeathFadeAfter"/>
+    public const float DeathFadeMost = 0.85f;
+
+    /// <summary>Seconds a line someone said stays on screen, including its fade.</summary>
+    public const float SubtitleSeconds = 2.8f;
+
+    /// <summary>How much further the words of a shout can be made out than other guards react to it.</summary>
+    public const float ShoutCarries = 1.4f;
+
+    private string? _subtitle;
+    private float _subtitleLeft;
+    private bool _subtitleShout;
+
+    /// <summary>
+    /// Forgets everything that belonged to the sim that was playing: messages, subtitles, the hit flash, and
+    /// the lines of whatever panel was up. Call it whenever the sim is replaced: the panel's lines are kept
+    /// by device number, and another level's device 3 is not this one's.
+    /// </summary>
+    public void Reset()
+    {
+        _dialLeft = _dialIn = _messageLeft = _hitLeft = _subtitleLeft = 0f;
+        _message = _subtitle = null;
+        _subtitleShout = false;
+        _shownSlot = -1;
+        _shownMagazine = 0f;
+        _lines.Clear();
+        _linesFor = -1;
+    }
+
+    /// <summary>Shows a message on the one line, replacing any that was there.</summary>
+    public void Say(string message)
+    {
+        _message = message.ToUpperInvariant();
+        _messageLeft = MessageSeconds;
+    }
+
+    /// <summary>Advances the HUD's own timers by one frame.</summary>
+    public void Update(GameSim sim, float frameSeconds)
+    {
+        _dialIn = _dialLeft > 0f ? MathF.Min(1f, _dialIn + frameSeconds / DialFadeSeconds) : 0f;
+        _dialLeft = MathF.Max(0f, _dialLeft - frameSeconds);
+        _messageLeft = MathF.Max(0f, _messageLeft - frameSeconds);
+        _subtitleLeft = MathF.Max(0f, _subtitleLeft - frameSeconds);
+        _hitLeft = MathF.Max(0f, _hitLeft - frameSeconds);
+
+        // The magazine number drops at once when a shot is fired, and counts up after a reload's click.
+        int actual = sim.Weapons.Current?.Magazine ?? 0;
+        if (_shownSlot != sim.Weapons.CurrentIndex || actual <= _shownMagazine)
+        {
+            _shownSlot = sim.Weapons.CurrentIndex;
+            _shownMagazine = actual;
+        }
+        else
+        {
+            _shownMagazine = MathF.Min(actual, _shownMagazine + CountUpPerSecond * frameSeconds);
+        }
+    }
+
+    /// <summary>The state to draw now.</summary>
+    /// <param name="sim">The sim, read only.</param>
+    /// <param name="crosshair">Where the crosshair is, with look the sim hasn't yet taken in.</param>
+    /// <param name="scoped">Whether the gun view has given way to the scope.</param>
+    public HudState Build(GameSim sim, N.Vector2 crosshair, bool scoped)
+    {
+        Devices gear = sim.Devices;
+        UsePrompt prompt = gear.Prompt.Text.Length > 0 ? gear.Prompt : sim.People.Prompt.Text.Length > 0 ? sim.People.Prompt
+            : sim.AmbushPrompt.Text.Length > 0 ? sim.AmbushPrompt : sim.SitPrompt;
+        HudScreen screen = sim.PlayerDead ? HudScreen.None
+            : gear.Mode == ScreenMode.Terminal ? HudScreen.Terminal
+            : gear.Mode == ScreenMode.Safe ? HudScreen.Safe
+            : sim.ShowInventory ? HudScreen.Inventory : HudScreen.None;
+        DeviceDef? active = gear.Active >= 0 ? sim.Level.Def.Devices[gear.Active] : null;
+        if (screen == HudScreen.Terminal && active is not null && _linesFor != gear.Active)
+        {
+            _linesFor = gear.Active;
+            _lines.Clear();
+            foreach (TerminalEntry entry in active.Menu)
+            {
+                _lines.Add(entry.Label.ToUpperInvariant());
+            }
+        }
+        else if (screen == HudScreen.Inventory && _linesFor != -2 - gear.InventoryStamp)
+        {
+            _linesFor = -2 - gear.InventoryStamp;
+            gear.ListInventory(_lines);
+        }
+
+        WeaponSlot? slot = sim.Weapons.Phase == WeaponPhase.Holstered ? null : sim.Weapons.Current;
+        bool moving = new N.Vector2(sim.Player.Velocity.X, sim.Player.Velocity.Z).Length() > 1f;
+        return new HudState
+        {
+            ShowAmmo = slot is not null,
+            Magazine = (int)_shownMagazine,
+            Reserve = slot?.Reserve ?? 0,
+            RifleRound = slot is not null && slot.Definition.Mode != FireMode.Single,
+            CountOnly = slot is not null && slot.Definition.Kind != WeaponKind.Gun,
+            Crosshair = sim.Aim.Aiming,
+            CrosshairTangents = crosshair,
+            FieldOfViewDegrees = sim.Aim.FieldOfViewDegrees,
+            SpreadDegrees = sim.Weapons.SpreadDegrees(moving, sim.Aim.Aiming),
+            Scope = scoped,
+            Health = sim.Vitals.Health / PlayerVitals.MaxHealth,
+            Armour = sim.Vitals.Armour / PlayerVitals.MaxArmour,
+            // Dead: the dials stay up, empty, and the picture fades slowly; the way back is any key.
+            Dials = sim.PlayerDead ? 1f : MathF.Min(_dialIn, MathF.Min(1f, _dialLeft / DialFadeSeconds)),
+            DeathFade = Math.Clamp((sim.DeadSeconds - DeathFadeAfter) / DeathFadeSeconds, 0f, DeathFadeMost),
+            Message = sim.PlayerDead ? "YOU ARE DOWN - PRESS ANY KEY" : _messageLeft > 0f ? _message : null,
+            MessageAlpha = sim.PlayerDead ? 1f : MathF.Min(1f, _messageLeft / 0.5f),
+            // A device's prompt if there is one; if not, a hostage's.
+            Prompt = sim.PlayerDead || prompt.Text.Length == 0 ? null : prompt.Text,
+            PromptProgress = prompt.Progress,
+            PromptPossible = prompt.Possible,
+            Subtitle = _subtitleLeft > 0f ? _subtitle : null,
+            SubtitleAlpha = MathF.Min(1f, _subtitleLeft / 0.5f),
+            SubtitleShout = _subtitleShout,
+            HitFlash = _hitLeft / HitFlashSeconds,
+            HitAngle = _hitAngle,
+            MissionFailed = sim.Mission.Def is not null && !sim.Mission.CanBeCompleted && !sim.PlayerDead,
+            Waiting = sim.PlayerDead ? null : sim.Waiting?.Label,
+            WaitingSeconds = sim.Waiting?.Seconds ?? 0f,
+            Disguised = sim.Guards.Disguised && !sim.PlayerDead,
+            Passenger = !gear.HasUniform && sim.Level.Def.Mission?.PassengerCover == true,
+            Seated = sim.PlayerSeated,
+            CoverLabel = gear.HasUniform ? sim.Level.Def.Mission?.UniformName ?? "IN UNIFORM" : sim.Level.Def.Mission?.CoverName ?? "IN UNIFORM",
+            Doubt = sim.Guards.Doubt,
+            Fault = sim.Guards.Fault == SilverSight.Sim.Actors.DisguiseFault.Crouching && !sim.Guards.AnyoneSees ? SilverSight.Sim.Actors.DisguiseFault.None : sim.Guards.Fault,
+            OutOfSight = sim.Guards.Fault == SilverSight.Sim.Actors.DisguiseFault.Crouching && !sim.Guards.AnyoneSees,
+            Seconds = (float)sim.Seconds,
+            Screen = screen,
+            ScreenLines = screen is HudScreen.Terminal or HudScreen.Inventory ? _lines : null,
+            ScreenSelected = gear.Selected,
+            ScreenNote = gear.ScreenNote.Length > 0 ? gear.ScreenNote : null,
+            ScreenProgress = gear.Active >= 0 && screen == HudScreen.Terminal ? gear.Status[gear.Active].Copy : 0f,
+            Dial = gear.Dial,
+            DialStage = gear.DialStage,
+            DialNumbers = active?.Combination.Length ?? 0,
+        };
+    }
+
+    // The lines of the panel showing, kept between frames and rebuilt only when what they list changes.
+    private readonly List<string> _lines = new(12);
+    private int _linesFor = -1;
+}

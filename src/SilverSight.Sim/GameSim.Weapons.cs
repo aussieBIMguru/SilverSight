@@ -1,0 +1,291 @@
+using System.Numerics;
+using SilverSight.Sim.Actors;
+using SilverSight.Sim.Bodies;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Player;
+using SilverSight.Sim.Weapons;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim;
+
+// What the player's weapons do to the world: shots (one round or a shotgun's nine, through glass and thin
+// doors, bent a little by auto-aim), and blows with a gun or the knife.
+public sealed partial class GameSim
+{
+    /// <summary>How much of its damage a round keeps after going through a pane of glass, and through a thin door.</summary>
+    public const float GlassKeeps = 0.75f;
+
+    /// <inheritdoc cref="GlassKeeps"/>
+    public const float ThinDoorKeeps = 0.5f;
+
+    /// <summary>How far past a surface a round that goes through it is picked up again, in metres.</summary>
+    private const float PassMetres = 0.2f;
+
+    /// <summary>The most surfaces one round goes through.</summary>
+    private const int MostPasses = 2;
+
+    /// <summary>How far a strike with a gun reaches, in metres across the floor. A first guess.</summary>
+    public const float MeleeReach = 1.5f;
+
+    /// <summary>How far a slash with the knife reaches: you have to be closer than with a gun butt.</summary>
+    public const float KnifeReach = 1.25f;
+
+    /// <summary>How far off the view's centre line someone can be and still be struck, as a cosine (about 40°).</summary>
+    public const float MeleeConeCosine = 0.77f;
+
+    /// <summary>The widest auto-aim reaches off the centre of the view, in degrees, at full strength.</summary>
+    public const float AutoAimDegrees = 7f;
+
+    /// <summary>How far away auto-aim will pick someone out, in metres.</summary>
+    public const float AutoAimMetres = 45f;
+
+    // One shot's hits on figures, gathered so a man caught by six pellets reacts once, to all of them.
+    private readonly (int Figure, FigureHit Result, BodyHit Body, Vector3 Direction, float Damage)[] _shotHits =
+        new (int, FigureHit, BodyHit, Vector3, float)[16];
+
+    private int _shotHitCount;
+
+    /// <summary>
+    /// How strongly shots from the hip are pulled onto someone near the centre of the view: 0 off, 1 full.
+    /// The host sets it from the device in use: on for a gamepad, off for the mouse (BRIEF §10).
+    /// </summary>
+    public float AutoAim { get; set; }
+
+    /// <summary>
+    /// Where a shot from the hip really goes: straight down the view, unless auto-aim is on and someone
+    /// standing is near enough to the centre of it and in plain sight, in which case at their chest.
+    /// Precision aim is never helped: the crosshair is yours.
+    /// </summary>
+    public Vector3 AutoAimed(Vector3 eye, Vector3 aim, int eyeRoom)
+    {
+        if (AutoAim <= 0f || Aim.Aiming)
+        {
+            return aim;
+        }
+
+        float best = MathF.Cos(AutoAimDegrees * AutoAim * MathF.PI / 180f);
+        Vector3 chosen = aim;
+        for (int i = 0; i < Figures.States.Count; i++)
+        {
+            // Help with the aim never pulls onto a civilian or a hostage (BRIEF §9). The bullets still can.
+            FigureState figure = Figures.States[i];
+            if (figure.IsDown || People.PersonOf(i) is not null)
+            {
+                continue;
+            }
+
+            Vector3 chest = Figures.StrikePoint(i);
+            Vector3 to = chest - eye;
+            float distance = to.Length();
+            if (distance < 0.5f || distance > AutoAimMetres)
+            {
+                continue;
+            }
+
+            float cosine = Vector3.Dot(to / distance, aim);
+            if (cosine > best && Level.HasLineOfSight(State, eye, chest, eyeRoom))
+            {
+                best = cosine;
+                chosen = to / distance;
+            }
+        }
+
+        return chosen;
+    }
+
+    /// <summary>
+    /// Traces the shot just fired: from the eye, through the crosshair, off by the gun's spread. The nearest
+    /// thing wins, whether wall, prop, door or body part (BRIEF §2). A shotgun does this nine times. Reports
+    /// the shot, what it struck, and its flash.
+    /// </summary>
+    private void FireShot()
+    {
+        WeaponDefinition gun = Weapons.Current!.Definition;
+        Vector3 eye = ViewEye;
+        int eyeRoom = Level.FindRoom(eye, Player.Room);
+        bool moving = new Vector2(Player.Velocity.X, Player.Velocity.Z).Length() > SpeedCountsAsMoving || !Player.Grounded;
+
+        // Spread: tilt the aim by a random point in a disc whose radius is the tangent of the spread angle.
+        // The bloom is what there was before this shot: its own belongs to the next one.
+        Vector3 aim = AutoAimed(eye, Aim.Direction(Player.Yaw, Player.Pitch), eyeRoom);
+        float degrees = Weapons.ShotSpreadDegrees(moving, Aim.Aiming);
+        float spread = MathF.Tan(degrees * MathF.PI / 180f);
+        Vector3 right = Vector3.Normalize(Vector3.Cross(aim, Vector3.UnitY));
+        Vector3 up = Vector3.Cross(right, aim);
+
+        // Guards hear it by the same routes the player's ears use. A burst is one noise, not ten.
+        if (_shotNoiseIn <= 0f)
+        {
+            _shotNoiseIn = NoiseEverySeconds;
+
+            // Under a roll of thunder a shot is lost in it (SHIPYARD).
+            float heard = ShotNoiseNow(Weapons.LastShotNoiseMetres);
+            if (heard > 0f)
+            {
+                Guards.OnNoise(eye, eyeRoom, heard, gunshot: true);
+                Devices.OnNoise(eye, eyeRoom, heard);
+                People.OnGunshot(eye);
+                NoteShotHeard(eye, heard);
+            }
+        }
+
+        if (gun.FlashRadius > 0f)
+        {
+            Flash(eye + aim * 0.6f, gun.FlashRadius);
+        }
+
+        _shotHitCount = 0;
+        int pellets = Math.Max(1, gun.Pellets);
+        for (int pellet = 0; pellet < pellets; pellet++)
+        {
+            Vector2 off = _random.NextInDisc() * spread;
+            Vector3 direction = Vector3.Normalize(aim + right * off.X + up * off.Y);
+            if (pellet == 0)
+            {
+                // One report for the whole shot: the view kicks once and the sound plays once.
+                Events.Add(new SimEvent(SimEventKind.ShotFired, -1, eye, Weapons.LastShotNoiseMetres, pellets > 1 ? aim : direction, Weapons.CurrentIndex));
+            }
+
+            float flew = TraceRound(eye, direction, eyeRoom, gun);
+            if (pellet == 0)
+            {
+                Events.Add(new SimEvent(SimEventKind.Tracer, -1, eye, flew, direction, Detail: 0));
+            }
+        }
+
+        // Everyone hit reacts once, to the whole of what hit them: nine pellets are one heavy blow.
+        Mission.Stats.NoteShot(_shotHitCount > 0);
+        for (int i = 0; i < _shotHitCount; i++)
+        {
+            (int figure, FigureHit result, BodyHit body, Vector3 direction, float damage) = _shotHits[i];
+            Mission.Stats.NoteHit(result.Zone);
+            Guards.OnShot(figure, result, body.Part, body.LocalPoint, direction, eye, damage, Events);
+        }
+    }
+
+    /// <summary>
+    /// One round's flight. It stops at the first body or solid thing, except that a pane of glass (which it
+    /// breaks) and a thin wooden door let it through, weaker. Returns how far it flew, in metres: the gun's
+    /// whole range if nothing stopped it.
+    /// </summary>
+    private float TraceRound(Vector3 origin, Vector3 direction, int room, WeaponDefinition gun)
+    {
+        float keeps = 1f, travelled = 0f;
+        for (int pass = 0; pass <= MostPasses && room >= 0; pass++)
+        {
+            bool hitWorld = Level.RayCast(State, origin, direction, ShotRange - travelled, room, out RayHit worldHit);
+            float reach = hitWorld ? worldHit.Distance : ShotRange - travelled;
+            bool struck = Figures.RayCast(origin, direction, reach, Seconds, out int figure, out BodyHit bodyHit);
+
+            // Clear of every wall as far as him, and yet no line of sight: the round went out of the
+            // rooms on the way. Where the level says so, it is gone.
+            if (struck && Level.Def.RoundsLeave && !Level.HasLineOfSight(State, origin, origin + direction * MathF.Max(0f, bodyHit.Distance - 0.4f), room))
+            {
+                struck = false;
+            }
+
+            if (struck)
+            {
+                Vector3 point = origin + direction * bodyHit.Distance;
+                float roundDamage = gun.DamageAt(travelled + bodyHit.Distance) * keeps;
+                FigureHit result = Figures.ApplyHit(figure, bodyHit, roundDamage, direction, point, Seconds, Events, headKills: gun.Pellets <= 1);
+                NoteShotHit(figure, result, bodyHit, direction, roundDamage);
+                Events.Add(new SimEvent(SimEventKind.BulletHit, figure, point, travelled + bodyHit.Distance, -direction, (int)SurfaceKind.Flesh));
+                return travelled + bodyHit.Distance;
+            }
+
+            if (!hitWorld)
+            {
+                return ShotRange;
+            }
+
+            // A shot that strikes a lamp's fitting puts it out; one on an alarm button breaks it.
+            float through = PassesThrough(worldHit);
+            StrikeWorld(worldHit);
+            if (through <= 0f)
+            {
+                return travelled + worldHit.Distance;
+            }
+
+            keeps *= through;
+            travelled += worldHit.Distance + PassMetres;
+            origin = worldHit.Point + direction * PassMetres;
+            room = Level.FindRoom(origin, worldHit.Room);
+        }
+
+        // Spent after as many surfaces as a round goes through, or out of the level beyond one.
+        return travelled;
+    }
+
+    /// <summary>
+    /// How much of a round gets through what it has just struck: most of it through glass, half through a
+    /// wooden door, none through anything else.
+    /// </summary>
+    private float PassesThrough(in RayHit hit) => hit.Kind switch
+    {
+        RayHitKind.Prop when Level.Props[hit.Index].Def.Glass && !State.PropGone[hit.Index] => GlassKeeps,
+        RayHitKind.Door when Surfaces.FromTexture(Level.TextureAt(hit)) == SurfaceKind.Wood => ThinDoorKeeps,
+        _ => 0f,
+    };
+
+    /// <summary>Adds a hit to what this shot has done to a figure, so several pellets count as one blow.</summary>
+    private void NoteShotHit(int figure, in FigureHit result, in BodyHit body, Vector3 direction, float damage)
+    {
+        for (int i = 0; i < _shotHitCount; i++)
+        {
+            if (_shotHits[i].Figure == figure)
+            {
+                // Keep the pellet that put him down, if one did; the damage is the sum.
+                FigureHit kept = _shotHits[i].Result.WentDown ? _shotHits[i].Result : result;
+                BodyHit where = _shotHits[i].Result.WentDown ? _shotHits[i].Body : body;
+                _shotHits[i] = (figure, kept, where, direction, _shotHits[i].Damage + damage);
+                return;
+            }
+        }
+
+        if (_shotHitCount < _shotHits.Length)
+        {
+            _shotHits[_shotHitCount++] = (figure, result, body, direction, damage);
+        }
+    }
+
+    /// <summary>
+    /// The moment a strike connects. With a gun: someone on their feet within reach and ahead, with nothing
+    /// between, is knocked out if he didn't see it coming, and only hurt if he did (D-81). With the knife: he
+    /// is killed if he didn't see it coming, and cut if he did. Otherwise the blow lands on whatever is in
+    /// front, or swings through air.
+    /// </summary>
+    private void LandStrike()
+    {
+        bool slash = Weapons.StrikeIsSlash;
+        float reachMetres = slash ? KnifeReach : MeleeReach;
+        Vector3 eye = Player.Eye;
+        int eyeRoom = Level.FindRoom(eye, Player.Room);
+        int figure = Figures.FindInReach(eye, Player.Yaw, reachMetres, MeleeConeCosine);
+        if (figure >= 0)
+        {
+            Vector3 point = Figures.StrikePoint(figure);
+            if (Level.HasLineOfSight(State, eye, point, eyeRoom))
+            {
+                if (slash)
+                {
+                    Guards.OnSlashed(figure, Player.Position, Arsenal.Knife.Damage, Seconds, Events);
+                }
+                else
+                {
+                    Guards.OnStruck(figure, Player.Position, Seconds, Events);
+                }
+
+                Events.Add(new SimEvent(SimEventKind.MeleeHit, figure, point, slash ? 1f : 0f, Detail: (int)SurfaceKind.Flesh));
+                return;
+            }
+        }
+
+        Vector3 forward = Spectator.Forward(Player.Yaw, Player.Pitch);
+        if (Level.RayCast(State, eye, forward, reachMetres, eyeRoom, out RayHit hit))
+        {
+            SurfaceKind surface = Surfaces.FromTexture(Level.TextureAt(hit));
+            Events.Add(new SimEvent(SimEventKind.MeleeHit, -1, hit.Point, slash ? 1f : 0f, hit.Normal, (int)surface));
+        }
+    }
+}

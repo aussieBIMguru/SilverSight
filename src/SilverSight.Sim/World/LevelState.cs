@@ -1,0 +1,80 @@
+namespace SilverSight.Sim.World;
+
+/// <summary>The parts of a level that change while it runs: how far each door is open and which lamps still work.</summary>
+public sealed class LevelState
+{
+    /// <summary>Creates the starting state for a level.</summary>
+    public LevelState(Level level)
+    {
+        DoorOpen = new float[level.Doors.Count];
+        for (int i = 0; i < DoorOpen.Length; i++)
+        {
+            DoorOpen[i] = level.Portals[level.Doors[i]].Def.Door!.StartsOpen ? 1f : 0f;
+        }
+
+        LampLit = new bool[level.Lamps.Count];
+        Array.Fill(LampLit, true);
+
+        DoorLocked = new bool[level.Doors.Count];
+        for (int i = 0; i < DoorLocked.Length; i++)
+        {
+            DoorLocked[i] = level.Portals[level.Doors[i]].Def.Door!.Locked;
+        }
+
+        DoorBarred = new bool[level.Doors.Count];
+        BarForced = new float[level.Doors.Count];
+        PropGone = new bool[level.Props.Count];
+        PropHits = new int[level.Props.Count];
+        RoomGone = new bool[level.Rooms.Count];
+        Steam = new float[level.Rooms.Count];
+        MovingLightOff = new bool[level.MovingLights.Count];
+    }
+
+    /// <summary>Whether each door is locked: Use does nothing to a locked door.</summary>
+    public bool[] DoorLocked { get; }
+
+    /// <summary>Whether each door has a bar dropped across it: nobody opens it, though it can be forced.</summary>
+    public bool[] DoorBarred { get; }
+
+    /// <summary>How many seconds each barred door has been forced for: at the bar's limit it breaks.</summary>
+    public float[] BarForced { get; }
+
+    /// <summary>Whether each prop has been destroyed: a broken pane of glass is gone for rays, bodies and the eye.</summary>
+    public bool[] PropGone { get; }
+
+    /// <summary>How many bullets each prop has taken: a crate bursts at the number its definition gives.</summary>
+    public int[] PropHits { get; }
+
+    /// <summary>
+    /// Rooms that are no longer part of the level: carriages uncoupled and left behind. Nothing walks,
+    /// sees or shoots into one, and it is not drawn.
+    /// </summary>
+    public bool[] RoomGone { get; }
+
+    /// <summary>Seconds of steam left in each room: nobody sees into, out of or through a room full of it.</summary>
+    public float[] Steam { get; }
+
+    /// <summary>
+    /// For a level meant to be moving: how far the land has gone by so far, in metres, and how fast the
+    /// level is going as a share of its full speed (1 until something brakes it).
+    /// </summary>
+    public double LandTravelled { get; set; }
+
+    /// <inheritdoc cref="LandTravelled"/>
+    public float Speed { get; set; } = 1f;
+
+    /// <summary>How far behind the rooms that were left behind have fallen, in metres: they are drawn there until they are out of sight.</summary>
+    public float LeftBehindMetres { get; set; }
+
+    /// <summary>Whether each moving light is dark: its lamp shot out, or its power cut.</summary>
+    public bool[] MovingLightOff { get; }
+
+    /// <summary>How far each door is open: 0 shut, 1 fully open.</summary>
+    public float[] DoorOpen { get; }
+
+    /// <summary>Whether each lamp still works.</summary>
+    public bool[] LampLit { get; }
+
+    /// <summary>True while the alarm is ringing. Lights marked as alarm beacons shine only then.</summary>
+    public bool AlarmOn { get; set; }
+}

@@ -1,0 +1,10 @@
+<Project>
+  <!--
+    MonoGame's WindowsDX package needs Windows Forms, but its implicit usings clash with MonoGame's
+    own Color, Point, Keys and ButtonState.
+  -->
+  <ItemGroup Condition="'$(UseWindowsForms)' == 'true'">
+    <Using Remove="System.Drawing" />
+    <Using Remove="System.Windows.Forms" />
+  </ItemGroup>
+</Project>

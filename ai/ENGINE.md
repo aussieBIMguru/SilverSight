@@ -1,0 +1,476 @@
+# SilverSight: Engine design
+
+*Version 0.13 · 23 Dec 2026. The design from the top down: the whole first, then each system, then how each is proven. `BRIEF.md` says what the game is; this says how the engine is put together. Numbers are first guesses.*
+
+*0.13 adds missions, people who aren't guards, and the second body, as built in R12 (§11).*
+
+*0.12 adds the level designer as built in R11 (§10).*
+
+*0.11 records what R10's review and proof settled: a look that leaves the level sees nothing (§3), one rule for what breaks a device (§8), each round reporting its own flight (§5), levels as files, and how speed is measured (§9).*
+
+*0.7 adds what R4 settled while building §5 and §6: precision aim, what a kick does, hit zones, the HUD canvas and dials, and how sound is made and placed.*
+
+*0.6 records what R2 and R3 found by building §3 and §4: what vertex light can't show, how a cone's edge is shaped, mipmaps, cut-outs, and how characters are drawn and lit.*
+
+*0.5 is the sceptical review before R2 (DECISIONS D-49 to D-58). What changed: a world model section (§3), light sampling moved into the sim, moving lights done in the shader, faces split on a world grid, open areas spelled out, textures as PNG files, and the systems table put in an order that can be built.*
+
+**Rule for this stage:** no missions, story or menus until every system here works on the test level (Halcyon Platform).
+
+## 1. The whole
+
+```
+ input ──> SIM (60 Hz, no MonoGame) ──> state + events ──> VIEW (redraw rate)
+           player, weapons, guards,                        renderer, weapon view,
+           rooms, doors, lights, damage                    HUD, audio, effects
+```
+
+- **The sim decides; the view shows.** The view never changes the sim.
+- **State:** what exists now (positions, poses, ammo, health, door and lamp states). Anything that moves keeps its last two steps, and the view blends them. There is no whole-world snapshot copy: it would cost an allocation every step to give the same result.
+- **Events:** things that happened once (shot fired, door opened, lamp broken, guard shouted). Each becomes sound, a decal, a flash, a rebuilt room mesh or a HUD message. The sim adds them to a queue; the view empties it every frame.
+- **Inputs are plain data** (`PlayerCommand`: move, look, fire, reload...), so a test, the bot, a replay or a gamepad can all drive the same game.
+
+### One frame
+
+1. Read devices into a `PlayerCommand`. Mouse look goes straight to the camera, so aiming never lags.
+2. Run 0 to 5 sim steps.
+3. Turn the new events into sounds and effects.
+4. Redraw the 3D scene if it's due: sky, rooms, props, characters, effects, then the weapon on its own depth range.
+5. Draw the HUD every frame, scale up, present.
+
+## 2. Systems
+
+| System | Lives in | Owns | Needs |
+|---|---|---|---|
+| **World** | Sim | Rooms, portals, door movement, lamps and moving lights, ray casts, light at a point, what can be seen from where, sound spread, routes | Nothing |
+| **Player** | Sim | Movement, small jump, stance, ladders, health, armour, view angles | World |
+| **Bodies** | Sim | Skeleton, poses, clips, animation timing; hit zones from R4 | Nothing |
+| **Weapons** | Sim | Fire, reload, switch, spread, ray hits, noise | World, Bodies |
+| **Devices** | Sim | Locks, terminals, safes, cameras, spotlight controls, planted items, links between them | World |
+| **Guards** | Sim | Senses, decisions, movement, shooting | World, Bodies, Weapons, Devices |
+| **Renderer** | Engine | Meshes, textures, the world shader, fog, low-res target, lines for debug overlays | Nothing |
+| **Level view** | Game | Room meshes built from the world, baked light, sky, doors, characters | Renderer, World |
+| **Weapon view** | Game | The gun and hands on screen: sway, kick, reload dip | Renderer |
+| **HUD** | Game | Dials, ammo, crosshair, messages | Renderer |
+| **Audio** | Engine | Synth, voices, position, reverb | Nothing |
+
+"Needs" only ever points up the table within the sim, so systems can be built and tested in this order.
+
+**Who owns a door:** the World moves it and knows whether it blocks walking, sight and sound. Devices decide who may open it (locks, cards, links). A plain door needs no device.
+
+**Why light is in the World:** guards see you more easily when you're lit, and a broken lamp must make a room darker for them as well as for the picture. So "how much light reaches this point" is one pure function in the sim. The view bakes room meshes with it; guards will ask it about the player.
+
+## 3. The world model
+
+One structure for drawing, collision, navigation, sight, hearing and light (BRIEF §7). The details that the brief leaves open:
+
+- **A room is convex.** Its floor outline is a convex polygon, with a floor height (flat or one slope), and a ceiling height or open sky. An L-shaped or large space is several rooms joined by **open portals** along their shared edges. Convex rooms make "inside", "straight line across" and "which wall is next" trivial and exact. The designer (M6) will split drawn shapes into convex rooms itself.
+- **Edges** are wall (full height), rail (blocks walking, not sight) or carry portals. A portal is a span of an edge with a sill and a head height, so one type covers doorways, windows, vents, ledges you can drop off, and fully open joins.
+- **Walls have thickness** because a doorway is its own small room filling the gap between two rooms. A door sits in the portal in the middle of it.
+- **Rooms stack.** Finding a room uses the outline and the height range, so a pump room can sit under a mess hall.
+- **Stairs** are a run of thin rooms, each a step higher. **Ramps** are sloped rooms. **Ladders** are a strip on a wall under a raised portal.
+- **Props** are boxes owned by one room: they block, can be stood on, and stop rays.
+- **Pads** are named points with a facing. Test bays start at one.
+
+### Open areas
+
+Rooms and portals suit buildings; outdoors needs care (BRIEF §14's biggest risk).
+
+- An open area is a **grid of open-sky rooms**, roughly 8 to 12 m across, joined by open portals. Portal drawing then still cuts out what is behind the camera or a building, and collision and rays still only look at nearby rooms.
+- **Height outdoors** (a helipad, a ledge, a ramp) is more rooms with different floor heights. A drop is a portal whose sill is the higher floor: you can walk off it, see over it, and not walk back up.
+- **The edge of the world** is a rail or a wall, never an open edge. A ray that leaves over a rail hits nothing.
+- **Sky and sea** are drawn first, whenever any open-sky room is on screen. The outdoor fog colour is the horizon colour, so the far edge fades into it.
+- **Fog belongs to the surface, not the camera.** Each room's surfaces fade to that room's fog, so looking out of a dark doorway shows a bright hazy deck, and nothing pops when you step through.
+- **Cost:** the flood visits each room once however many ways lead to it (it tracks the screen area per room and only revisits when that grows), so a 3×3 grid costs 9 visits, not every path through it.
+- **Not solved yet:** uneven ground (jungle) and foliage. Sloped rooms cover gentle terrain; a height field per room is the likely answer, decided before Mission 8.
+
+### Questions the world answers
+
+| Question | Used by |
+|---|---|
+| Which room is this point in? | Everything |
+| What does this ray hit first? (walks room to room through portals; closed doors stop it) | Sight, bullets, shadows, use |
+| What blocks this body here? (walls, jambs, rails, shut doors, props, steps too high) | Player, guards |
+| Which rooms can be seen from here? (portal flood) | Drawing; later, which guards are awake |
+| How much light reaches this point? | Baking, characters, guard sight |
+
+**What can't be drawn can't be seen (R10).** The picture is drawn through portals, so sight is judged through portals too. A line of sight that leaves the rooms on its way (over a rail and across open water, above the top of a yard's wall, from a point in no room) is "not seen", for guards, cameras and the player's reach alike. A bullet on the same line is different: it flies out of the level and hits nothing. A level that wants two places to see each other across a gap must join them with open-sky rooms, which is also what makes one drawn from the other.
+
+**A ray trusts nobody about where it starts.** The caller's room is used only if the origin is really in it; otherwise the room is looked up. A muzzle, a hand or a leaning head may have crossed into the next room without its body.
+
+**Glass and light.** A look passes a pane and a shut door's vision panel. A bullet passes the panel, and breaks the pane on its way through (D-112). Light passes a pane, whole or broken, and never a shut door (D-56).
+
+## 4. Lighting and graphics
+
+| Layer | What it does |
+|---|---|
+| **Baked light** | Each room's lamps are spread over wall, floor and prop vertices at load, with a shadow ray to each lamp. Stored as vertex colour. |
+| **Portal spill** | The shadow ray walks through portals, so a bright corridor leaks into a dark room through an open doorway. A portal that holds a door passes no baked light: a shut door with light under it would look wrong, and re-baking as it swings would pop. |
+| **Lamps can break** | The sim marks the lamp dead and raises an event; the view re-bakes that room and the rooms its light reached. Darker rooms help you hide. |
+| **Character light** | One colour and one direction sampled from the same function at the chest, eased as they move. |
+| **Dynamic light** | Muzzle flash, explosion: a short-lived point light. |
+| **Moving light** | Searchlights and alarm beacons: a cone that sweeps on the sim clock. Standing in one makes you easier to see. |
+| **Surface** | 32 to 64 pixel PNG textures (below), three-point filter, texture × vertex colour. |
+| **Air** | Smooth fog per room. |
+| **Finish** | 426×240 target, 15-bit dither, slight softness on scale-up. |
+
+Render order: sky → rooms near to far → props → characters → decals → glass and smoke back to front → weapon.
+
+### Splitting faces for baked light
+
+Vertex light needs vertices, so big faces are split. Three traps, and the answers:
+
+- **Cracks.** If each face is split from its own corner, neighbouring faces get vertices in different places, and single-pixel gaps sparkle along the join. So everything is split on **one world grid**: floors and ceilings along the grid lines, walls where the grid lines cross them and at fixed heights. Faces that meet share their vertices.
+- **Texture seams.** Texture coordinates also come from world position, so a floor tiles straight across the join between two rooms.
+- **Triangle count.** A 1 m grid makes a plain room about 600 triangles and would make the deck thousands. The cell size is set per room: 1 m indoors, 2 m or more outdoors where light is flat.
+
+**What it can't show:** a shadow much smaller than the cell. A 0.5 m pillar on a 1 m grid casts nothing you can see; a 1 m block in a room split at 0.5 m casts a clear one. Where a shadow matters to the look or to play, make the caster big or split the room finer. A lamp's strength may go above 1, which is how light is made to reach through a doorway and still read.
+
+### Moving and dynamic lights
+
+Baked vertex light can't move, and re-baking 60 times a second is out of the question. So these are done **in the world shader, per pixel**: up to 4 lights for each room drawn, each a point or a cone, added to the baked colour. The facing comes from the surface itself (screen-space derivatives), so meshes need no normals.
+
+- The sim owns the light's position and aim; it steps on the sim clock, so a sweep is the same in a replay.
+- A light is applied only to its own room and the rooms the world says it reaches through open portals. That stops a searchlight shining through a wall into the room behind. Inside those rooms it has no shadows; props don't block it. Accepted for now.
+- "Am I lit?" for guard sight is answered in the sim with a real ray, so standing behind a crate does hide you even though the picture shows no shadow.
+- A cone is full strength in its middle and fades over the outer third of its width. A fixed-width soft edge made narrow beams vanish.
+- A beam that grazes a surface barely lights it. A searchlight needs height and a steep aim (the rig's is 7.6 m up at 30°), and on a daylit deck a strength well above 1.
+- A flash (a muzzle flash, later an explosion) is a point light that lasts about a tenth of a second. It reaches its own room and the rooms beside it through open portals and doors that aren't shut.
+
+### Characters
+
+- A character is 16 rigid parts on a skeleton: pelvis, torso, head, three parts to each limb, and a hat. The skeleton, the poses and the blending between them are in the sim (`Bodies`), so hit zones will sit exactly where the body is drawn.
+- Each part has a block (for hit zones) and a drawn shape inside it: tapered towards one end, with its corners cut to give eight sides. That is what stops a figure looking like a stack of boxes (D-72). The hat is its own part so it can be shot off.
+- A pose is a turn for each joint plus a hip offset. A clip is a few poses at set times, sampled as a pure function of sim time.
+- Each part is drawn on its own with the world shader. A face wraps the front of the head and a uniform the front of the chest; the rest is hair, cloth, skin and boot.
+- Light: one colour and one direction from the sim's light function at the chest, eased as it changes. The shader shades each face by how squarely it meets that direction, so a figure has a lit side. Moving lights and flashes fall on figures like anything else.
+
+### Textures
+
+Textures are **PNG files**, 32 to 64 pixels a side, with small palettes (D-49).
+
+- `tools/SilverSight.TextureGen` draws the starter set in code and writes `assets/textures/generated/`. It also checks that each one tiles and saves a contact sheet.
+- The game loads every PNG at startup. A file of the same name in `assets/textures/custom/` **always wins**, and the generator never writes there, so a repaint is safe.
+- A level names its textures. A missing name draws as an obvious checker and is logged; it never stops the game.
+- Fully transparent texels are cut out (gratings, rails, ladders). There is no blending except for glass. On load, each hole takes the colour of the solid texels beside it, or the filter would draw a dark fringe.
+- **Mipmaps.** Each solid texture gets smaller copies, and the shader picks one per pixel by distance, still three-point filtered. Without them a tread-plate deck shimmers. Cut-outs get none, or their bars would average away at range.
+- **Tiling is checked, not assumed.** The tool compares each texture's wrap with its inside, stepping over a joint drawn on purpose at the edge. Noise must wrap at the tile size, and a feature that spans the whole tile (one long wave crest) shows as a ruled line when repeated.
+- A texture that goes on a box should be square: boxes map one repeat to equal metres each way.
+
+### Budget
+
+60 frames a second on a laptop's built-in graphics.
+
+- **Things with a silhouette** (props, characters, weapons, effects): 5,000 triangles a frame. This is the number that keeps the period look.
+- **Flat world surfaces** are split only to carry light, which changes nothing about their shape, so they are counted apart: 20,000 a frame as a first limit. Measured in the `all` bay at M5.
+- Draw calls: one per texture per visible room, plus one per body part. Fine at this scale; batch body parts if guards ever cost more than the world.
+
+## 5. Weapons: display, fire, reload
+
+One state machine for every gun. The sim owns it; the weapon view only animates it.
+
+```
+Raising ──> Ready ──trigger──> Firing ──cooldown──> Ready
+              │                   └──magazine empty──> Reloading
+              ├──reload──> Reloading ──> Ready
+              └──switch──> Lowering ──> (next gun) Raising
+```
+
+- **Fire modes:** single, automatic, bolt. A press during the last moment of cooldown is remembered.
+- **Reload:** the gun drops out of view, the magazine clicks, the gun comes back. Unused rounds stay in the pool, so nothing is lost by reloading early. Ammo moves at the **click**, so switching away before it loses nothing and gains nothing. Runs by itself when empty, if there's ammo.
+- **Shots** leave the camera, not the barrel. The tracer and flash come from the barrel.
+- **Spread** grows with sustained fire and movement and shrinks when still or aiming.
+- **On screen:** each gun has a rest position, sway, walk bob, kick and recovery, and a muzzle flash that also lights the room. It draws on its own depth range, so it never pokes through a wall.
+- **Everything is data** in `WeaponDefinition`: damage, rate, magazine, reload time and click time, spread, range falloff, noise, view offsets.
+
+| First guesses | Rounds | Shots a second | Damage | Reload (s) |
+|---|---:|---:|---:|---:|
+| Wren 9 (PPK type) | 7 | 5 | 25 | 1.4 |
+| Halden S (silenced) | 16 | 5 | 22 | 1.6 |
+| Kolt-Varga 74 (AK-47 type) | 30 | 10 | 20 | 2.0 |
+| Longacre (tactical sniper) | 5 | 0.8 | 100 | 2.6 |
+
+A normal guard has 100 health, so a pistol needs four body shots or one to the head. Knife, shotgun, grenades and remote charges follow the core four, through the same state machine.
+
+### As built (R4)
+
+- **A shot** is one ray from the eye through the crosshair, tilted by a random point inside the spread cone from the sim's own seeded generator. It is cast against the world and against every figure near its line; the nearest hit wins.
+- **Hit zones** are the bones' blocks, placed by the pose that draws them: torso and pelvis ×1, limbs ×0.5. A single bullet in the head kills, whatever the gun, range or difficulty; a shotgun pellet there does ×4 (D-116). The hat is a zone of its own that takes no damage and comes off.
+- **Precision aim:** hold to zoom and slow to 40% speed. Look moves a crosshair over the middle 62% of the screen; pushing past that turns the view. The view applies look the sim hasn't taken in yet to the crosshair, so it never lags. The wheel changes zoom on a gun with two.
+- **Look is slowed by the zoom** (D-82), by the ratio of what the two views take in. Without that, one count of the mouse moves a scoped picture several low-res pixels and aiming feels locked to a grid. A scoped gun has no free crosshair: look turns the view.
+- **The strike** (D-81) is one more state of the same machine: any gun, 0.5 s, connecting at 0.16 s. It knocks out whoever is within 1.5 m and roughly ahead with nothing between: down for good, alive. From M4 that applies to a guard who is unaware or has surrendered; one who is fighting is only hurt.
+- **Kick is only seen.** A shot knocks the gun back and tips the camera up for a moment, but the sim's aim doesn't move: where you point is where the next shot goes, widened by spread. Real recoil can be added to the sim later if the guns feel too tame.
+- **Noise** is a distance in metres. Each shot of a burst is 10% louder than the last, up to the gun's limit. How well it is heard somewhere is worked out along the least-lossy route through portals: 1.5 m lost at each opening, 16 m at a shut door.
+- **A bullet that lands on a lamp's fitting breaks it.**
+- **The gun on screen** is boxes in view space, drawn after the scene on a cleared depth buffer with its own 50° field of view, lit by the light where the player stands.
+- **Marks:** 32 for each kind of surface in fixed pools, lit like the surface; up to 8 red marks on a figure, fixed to the part struck.
+
+### As built (R9): the rest of the arsenal
+
+| First guesses | Carried | Rate | Damage | Notes |
+|---|---:|---:|---:|---|
+| Harrow 12 (pump shotgun) | 5 + 20 | 1.15 a second | 9 × 16 | 3.4° cone; full damage to 7 m, a fifth of it by 26 m |
+| Knife | 1 (up to 3) | 1.6 a second | kills unaware, else 55 | Reach 1.25 m. Thrown while aiming: 24 m/s |
+| Grenade | 3 (up to 6) | | 200 at the centre, 5.5 m | 3.5 s from the pin. To you, any blast is × 0.3, 0.45 or 0.7 by difficulty (D-116) |
+
+- **Kinds** (D-109): `WeaponDefinition.Kind` decides what the trigger does. Knife and grenade add no new machine, only the `Cooking` phase and three signals.
+- **Shots** are in `GameSim.Weapons`: a shot is `Pellets` rays; a round may pass glass and wooden doors, weaker (D-112); hits on one figure are gathered so he reacts once.
+- **Thrown things** are in `GameSim.Thrown`: a small body under gravity, moved by a ray each step. A knife stops where it strikes and waits to be picked up; a grenade bounces, rests, and becomes one of R8's blasts.
+- **Guards** (`Guards.Arsenal`, D-111): knifed, running from a grenade (nothing else is thought of meanwhile), and shouting then lobbing one of their own.
+- **Auto-aim** (D-113) bends a hip shot onto the nearest chest within a few degrees and in plain sight. It is a number on the sim that the host sets from the device in use; precision aim is never helped.
+- **Pickups:** a fallen guard's gun is taken up if you have none like it, or gives its magazine if you have.
+
+## 6. HUD
+
+- Drawn on a fixed low-res canvas over the scene, at full frame rate.
+- **Health and armour dials:** left and right of the view, segmented, appear when hit, fade after 2 seconds.
+- **Ammo:** magazine and reserve, bottom right, with an icon for the round. The magazine number counts back up at the reload click.
+- **Crosshair:** only while aiming. **Messages:** one line, lower left. **Hit direction:** red edge flash.
+- The HUD reads the state and events only. A picture test feeds it made-up state, with no game running.
+
+### As built (R4)
+
+- The HUD has **its own low-res picture**, the same size as the scene's, redrawn every frame and scaled up over it. So it stays smooth when the scene is redrawn at 20 or 30 Hz, and its pixels match the scene's.
+- It is drawn from `HudState`, plain values. `HudDirector` works those out from the sim and its events and owns timing that is only the HUD's: dials stay 2 s after a hit, a message 3 s, the magazine number counts up at 30 a second after the reload click.
+- **Each dial is one continuous curved band** with thin slices through it, ten segments draining from the top (D-74). Health is amber, red at 30% and below; armour is blue.
+- The crosshair's gap opens with the gun's spread. A scoped gun hides itself and the HUD masks the view to a circle.
+- `--hud-demo` draws everything at once from made-up state.
+
+## 6a. Sound
+
+- **Made in code.** The synth is PolyGunner's: layered oscillators with envelopes. Added: a room tail (four damped echoes), which is what makes a gunshot sound like it happened in a place; and a muffled copy of every sound.
+- Rendered once at start-up at 22,050 Hz. The low rate is part of the period sound.
+- **The sim never plays a sound.** It raises events; `SoundDirector` plays the player's own gun straight and places the rest: volume by the route through the rooms, pan by the opening it came through, the muffled copy if that route passed a shut door.
+- **No falling tones in a gunshot** (D-83). A pitched layer that drops fast is a zap, and the first set sounded "pew pew" for exactly that reason. Weight comes from a low thump that holds its pitch, a layer of low filtered noise, and driving the mix into the soft clip.
+- A gun is a click, a body and a tail. The four are built to differ: the rifle brightest, the pocket pistol next, the silenced pistol dull and dry with no tail, the sniper rifle deepest and longest with the bolt after it.
+- **Checked by numbers, not by ear.** Tests measure length, level and brightness, and that the guns keep that order. Whether they sound good is Gavin's to judge; `--dump-sounds` writes them as WAV files.
+- **Places** (R9, D-114): `RoomSound` in the sim says how much a room rings and what its floor is. Your footfalls are sim events; other people's are worked out from how far each figure moved. A room's echo is the shot replayed twice, later, duller and quieter. Wind, sea and hum are loops (`LoopSynth`) whose levels follow the room your head is in.
+
+## 7. Enemies
+
+Built in layers, each usable before the next exists:
+
+1. **Body:** jointed blocks with a head, torso, limbs and hit zones that follow the pose.
+2. **Reactions:** flinch, clutch, stagger, fall, by zone. Tested on a dummy that never fights back.
+3. **Movement:** routes through portals, opening doors, not getting stuck on each other.
+4. **Senses:** sight and hearing.
+5. **Decisions:** patrol, investigate, search, run for the alarm, surrender to a gun up close, fight. In a fight: stand, kneel, sidestep, roll, advance. No cover or team tactics.
+6. **Shooting back:** more accurate the closer you are, using the same weapons and rules as you.
+
+Layers 1 to 5 except fighting are round R5; fighting and shooting back are R6. Their files hold the numbers.
+
+First-guess chance to hit, each shot, on Secret Agent:
+
+| Distance | 3 m | 8 m | 15 m | 30 m |
+|---|---:|---:|---:|---:|
+| Chance | 70% | 45% | 25% | 8% |
+
+### As built (R5): layers 1 to 5, without fighting
+
+- **A guard is a figure with a `GuardDef`** (D-92). `Sim/Actors/Figures` owns every body: where it is, its pose, hit zones, health, hat. `Sim/Actors/Guards` owns what a guard does, split by concern: `.Move`, `.React`, `.Sense`, `.Think` (calm) and `.Alert` (everything else). `GuardState` is fixed storage; a step allocates nothing. `GuardTuning` names every number.
+- **Each step, in this order:** the light on the player (every tenth step); then for each guard: his reaction if one is playing, else senses, decisions, movement. A fixed order, and his own random stream, so a run repeats exactly.
+- **Animation** (D-93): one clip at a time, blended from however he was held, with an arms pose laid over it. Gait clips run at the rate of the ground covered. Reactions and falls are short clips of hand-made poses in `Bodies/ReactionClips`. A body that has finished falling is `Settled`: never posed again, light kept.
+- **Routes** (`World/Routes`): the shortest chain of portals this body fits through (tall enough, a step up at most, no real drop), then corners of props inside each room. Doors are opened from 1.7 m and waited for. Feet rest on the highest floor under the body within a step, or a flight of steps can never be started.
+- **Not jamming:** guards give way to each other by halves with a push to the right; one who gets nowhere for 1.2 s plans again and ignores people for 1.5 s. The player always gives way to anyone standing.
+- **Sight** (D-94): a notice meter from the round's table. One ray a step, round head, chest and legs. Light on the player's chest, moving lights included, scales range and time smoothly.
+- **Hearing** uses `SoundPaths`, the same routes as the player's ears. Footsteps four times a second; a burst is one noise. Of those who hear a shot or a shout, the nearest three not already out go to it.
+- **Decisions:** post, patrol, chat, curious, investigate, search, spotted, check a body, run for the alarm, hands up, fetch the gun, down. `GuardMindTests` has a test for each arrow and one that every state leads back to his post.
+- **What he says** is text (`GuardLines`) with a wordless synth murmur for a voice; the HUD shows a line only if it would carry to the player's ears.
+- **The alarm** is a flag in `LevelState`, so beacons (`MovingLightDef.OnAlarm`) and anything later can read it.
+- **Debug:** F9 adds each guard's cone, notice bar, path and interest to the room lines, coloured by what he is doing. `--freeze-guards`, `--guards n`, `--clips a,b --clip-at 0.5`.
+
+### As built (R6): fighting and shooting back
+
+- **The dice choose, then a real shot is fired** (`Guards.Fight`). His chance comes from the table above times what you and he are doing; a hit is aimed at the part of you he can see, a miss up to a metre to one side. The sim traces it like any shot (`GameSim.Fight`): the nearest of wall, prop, door, another guard or you stops it. So cover works without any notion of cover, and accidents happen and count.
+- **You are an upright cylinder plus a head.** Leaning moves only the eye and head; guards' rays go to where the head really is.
+- **Turns:** a counter of guards firing, three at most; a turn is one burst. A friend within half a metre of the line to you means no burst.
+- **Moves** are picked every second or two by weight: distance, what he did last, and whether there is floor to step or roll onto. A roll is played like a reaction, with the mover carrying him sideways.
+- **Difficulty** (`Core/Difficulty`) is laid over `GuardTuning` when the sim is made: reaction, accuracy, damage, guard health, notice time, sense range, wave size and gap.
+- **Alarm waves** are guards placed in the level from the start, held in reserve (`GuardDef.Wave`), sensing nothing until released. Nothing spawns.
+- **Death** is a flag on the sim: input stops, guards stand down, the view and HUD do the rest. The host rebuilds the sim on a key.
+- **Fairness** is measured, not argued: `FairnessTests` runs a bot at three skills through the ambush 100 times on each difficulty and holds the shares won to the round's table (D-100 records what that changed).
+
+## 8. Devices: doors, keys, terminals and gadgets
+
+One system covers everything you can use, plant, crack, hack or break. A new device is mostly new data, not new code.
+
+### The shape
+
+Every device has a **state**, an optional **need** (a key item or gadget), a **use time**, a **noise**, and **links** to other devices.
+
+```
+ keycard ──> card reader ──opens──> door
+ terminal ──switches──> cameras, doors, lights, alarm
+ breaker box ──powers──> spotlights, cameras, electric fence
+ charge ──destroys──> generator ──powers──> everything on that circuit
+```
+
+- **Links are data**, drawn as lines in the level designer.
+- **Using something happens in real time.** The world never pauses. Let go, move away or get hit and it stops; long jobs keep their progress.
+- **Guards notice.** They see you doing it, hear it, and find what you left: an open safe, a dead camera, a dark spotlight. Each has a small chance to be checked, so quiet methods matter.
+- **There's usually a second way:** the card, or the decoder, or a charge, or the vent. Loud ways are quicker.
+
+### The devices
+
+| Device | How you use it | Notes |
+|---|---|---|
+| **Doors** | Use | Plain, locked, one-way, blast. Guards open doors they have the right to. |
+| **Key items** | Pick up, or take from a guard | Metal keys for old locks; **keycards** in three levels (blue, amber, red), where a higher card opens lower readers. |
+| **Card reader** | Use with the right card | Decoder works too: slower, and it beeps. Shooting it jams the door shut. |
+| **Remote terminal** | Use, then pick from a short menu on its screen | Watch a camera, unlock a door, cut lights, stop an alarm, copy files. You can't see behind you while you're on it. |
+| **Data copier** | Plant on a terminal and wait | You can walk off, but must collect it. |
+| **Safe** | Hold and turn the dial, stop on the clicks | Three numbers, about 10 seconds with a steady hand. A code found elsewhere opens it at once. A charge opens it loudly. |
+| **Bug** | Plant on a phone, lamp or desk | Must be out of sight of everyone. |
+| **Tracker** | Plant on a vehicle or crate | As above. |
+| **Camera** | Jam (30 s), shoot, or switch off | Shooting is loud unless silenced, and a dead camera brings a guard. Jamming brings nobody. |
+| **Microphones** | Move slowly, or cut the wire | They hear footsteps and gunshots. |
+| **Laser beam** | Duck, step over, time it, or cut power | Always visible, brighter through dust. One beam, or a **grid**: a group of beams that hold still, sweep, or switch between patterns. Patterns are data, run on the sim clock, and give a warning before they change. Touching one fires its link, usually an alarm. |
+| **Spotlight** | Shoot the lamp, cut power, or take out the operator | Being caught in one alerts every guard who can see you. |
+| **Charge** | Plant on a marked spot | Timer or remote. Planted ones can be found and disarmed on Covert Agent. |
+| **Alarm button, alarm box** | Use to stop, shoot to break | A broken box can't be used by them either. |
+| **Quest items** | Pick up | Dossier, ledger, plans, tape reels. Listed in the wrist computer, never lost, never dropped. |
+
+### Rules that keep it fair
+
+- **Nothing can lock you out.** If you destroy something an objective needs, that objective fails at once and says so. The way out of a level never depends on something breakable.
+- The one prompt on screen says what will happen: "Crack safe", "Needs amber card".
+- The validator and the bot both check that every key can be reached before its door.
+
+### As built (R7): doors, keys, glass and watching eyes
+
+- **`Sim/Gear/Devices`** holds what you carry and every device's state (D-102). Each step: pick up what you walk over; run the cameras, microphones and spotlights; find the device Use would work (nearest in reach, roughly ahead, in sight); work it while Use is held. It tells the sim whether it took Use, so one press never also opens the door beside a reader.
+- **State that others must read is in `LevelState`:** `DoorLocked`, `PropGone` (broken glass), `MovingLightOff` (a lamp shot out or unpowered), `AlarmOn`. Rays, bodies, light on the player, guards and the view all read those.
+- **`RayCast(..., sight)`** is the one place glass and vision panels are decided (D-103). `HasLineOfSight` is a sight ray.
+- **Cameras** see as guards do, one ray a step round three heights, with their own 0.9 s meter. **Microphones** use `SoundPaths`. **Spotlights** use `MovingLights.Strength`. None of them is a new way of seeing or hearing.
+- **Traces** live with the guards (`Guards.Traces`): devices report what was left; guards consider each once.
+- **`LockCheck`** is the validator's first rule: from a pad with empty pockets, every room and item must be reachable without the decoder.
+- **Drawing** (`Game/Rendering/GearView`): boxes in telling colours, drawn each frame; glass added over the scene after the solid world, writing no depth.
+
+### As built (R8): terminals, safes, planting, explosions, lasers
+
+- **Screens** (`Devices.Screens`, D-104, D-105): `Devices.Mode` says a terminal or a safe has the controls. `GameSim` then gives raw input to `StepScreen` and an idle command to the body. The HUD draws the panel from `HudState` (`HudRenderer.Screens`); the sim knows nothing of how it looks.
+- **Planting** (`Devices.Plant`): a `PlantSpot` device names the one gadget it takes. Fuses and the copier run in `StepPlanted`; the Gadget button is the detonator for charges with no fuse. Differs from the table above: a bug or tracker may be planted in sight, and being seen gives you away (D-108); disarming on Covert Agent is not built.
+- **Explosions** (`GameSim.Blast`, D-106): devices queue a `Blast`; the sim deals with it, since only the sim knows everything a blast can reach. One rule for charges, drums and (R9) grenades. A destroyed generator switches its links off for good; `Needed` devices raise `NeededThingDestroyed`.
+- **Lasers** (`Devices.Lasers`, D-107): `BeamAt(def, seconds)` is pure, so the sim, the drawing, the tests and a bot agree on where a beam is. `Touches` is the one rule for stepping over and ducking under.
+- **Inventory**: `Devices.ListInventory` fills a list the HUD shows while the Inventory button is held. Quest items are ids in `Devices.Quest`.
+
+### As settled in R10's review
+
+- **Who gets a press of Use.** A device answers one of three ways: it can be worked now; it would work if you had what it asks for (it takes the press, to refuse it); or it has nothing to do (a spent reader, a camera you can't jam). The last may still say a word, but leaves the press for the door or button beside it, and never hides a device further off that has something to say.
+- **One hold, one job.** When a job is done, Use must be let go before another starts: a breaker held does not flip back.
+- **One rule for breaking** (`Devices.Break`). A bullet breaks the small electrics: readers, locks, cameras, microphones, breaker boxes, terminals. A blast breaks those and generators. Nothing breaks a safe or a plant spot. Whatever broke it, a reader or lock jams its door, a generator's circuit dies, anyone sitting at it is thrown out, and a thing a mission needs says so.
+- **A blast reaches a fixed thing** (a device, a pane, a drum) only if no wall, floor or shut door is between them. Props in the way don't shield it: the thing may itself be a prop, or bolted to one.
+- **Getting up from a screen,** whatever was held counts for nothing until it has been let go: the trigger held to copy files does not fire the gun when a hit throws you out.
+- **A round reports its own flight** (`Tracer`): where from, which way, and how far before something stopped it. The view draws the streak from that and never has to pair a shot with whichever strike came next.
+
+## 9. How each system is proven
+
+Every system gets three kinds of proof before the next one starts:
+
+1. **Tests** on the sim, headless.
+2. **A test bay** on the Halcyon rig, opened directly with `--bay <name>`.
+3. **A picture** from a smoke run in that bay, looked at by Claude, then a play-test by Gavin.
+
+| Bay | Shows |
+|---|---|
+| `move` | Jumps, stairs, ramps, ladders, tight corners, doors |
+| `light` | A searchlight, an alarm beacon, bright, dark and coloured rooms side by side, a doorway spilling light, breakable lamps, fog |
+| `range` | Targets at 3, 8, 15 and 30 m, every gun, every surface for decals |
+| `hud` | Buttons to hurt, heal, armour up and swap guns |
+| `dummy` | Guards that react but don't fight |
+| `devices` | One of everything above, wired together: cards, terminal, safe, camera, spotlight, charges, a short laser grid |
+| `guards` | Quiet patrols, an alarm, an ambush |
+| `deck` | Open air, long sight lines, fog, height |
+| `all` | Everything at once: the engine's final exam. From the boat landing to the helipad, with the garrison, the barracks' waves and the wing's guards all on the rig (R10) |
+
+### The whole rig, played by a bot (R10)
+
+`tests/Support/RigBot.cs` plays the `all` bay with the commands a person has: look, move, Use, fire. It finds its way by rooms and portals, does every job on the route (kit, camera, three locked doors, terminal, safe, charge) and reaches the helipad, loud or quiet. It is the proof that the systems work together through the front door, not by a test reaching in. Tests ask for well under what it was measured to do, so they fail on a broken route and not on a small shift in balance. What it can't say is whether any of it is fair or fun.
+
+### Levels as files (R10)
+
+`LevelJson` writes a `LevelDef` as JSON and reads it back with nothing lost: every field, kinds as words, a point on one line, the format's number first. The C# builders remain the source until the designer takes over (R11); `assets/levels/halcyon.json` is written from them by `.\dev.ps1 levels`, and a test fails if the two differ. A second test plays the same seeded bot run on the level from the builder and the level from the file and asks for the same result to the last digit. A file that can't be read is reported with a reason and never thrown.
+
+### Measuring speed (R10)
+
+`.\dev.ps1 bench` runs a Release build with the frame rate unlimited, puts a free camera at each of the rig's widest views in turn with everyone on the rig, and writes `artifacts/bench.txt`: frame time (mean, p50, p95, p99, worst), the update and draw shares, triangles against the two budgets in §4, draw calls, and bytes allocated a frame. It says HELD or NOT HELD against a sixtieth of a second, and IN or OVER BUDGET. Two tests cover the sim's side: a steady step of the whole rig allocates nothing, and half an hour of it leaves nobody stuck and nothing growing.
+
+## 10. The level designer (R11)
+
+Inside the game's exe, opened with `--edit [name]`. How to use it is `DESIGNER.md`; this is how it is put together.
+
+### Four layers, and where a decision may live
+
+| Layer | Where | Holds | Knows about |
+|---|---|---|---|
+| The document | `Sim/Design/` | `LevelEdit` (every change, as a pure function from one `LevelDef` to the next, or a refusal with a reason), `LevelDocument` (history), `Snap`, `Polygons`, `LevelCheck` | Nothing but the level records |
+| The editor | `Game/Design/` | `EditorState`: the tool in hand, what is picked, what a pointer press, move and release do. `PlanView`: the plan's camera and what is under a point. `LevelFiles`. | The document. No window, no ImGui |
+| The panels | `SilverSight/Design/DesignerUi*` | What is drawn where, and passing the pointer on | The editor, Dear ImGui |
+| The window | `GameHost.Edit*` | Files, the game's picture of the level, flying, playing and coming back | Everything |
+
+**A decision about the level is never made in the panels or the window.** That is what lets a test draw a level "by hand": `EditorStateTests` and `ExampleLevel` make levels with pointer events alone.
+
+### The rules it works by
+
+- **The document is a `LevelDef`**, the same records the game loads. Nothing is changed in place, so undo is a list of whole levels and a snapshot costs one reference. A drag previews its edit from the level as it was when the drag began, and becomes one step of history when it ends.
+- **Rooms are the spaces; walls are the gaps.** `LevelEdit.Relink` remakes every join after any change to rooms: two rooms that touch along an edge, with heights that overlap, get a portal over the shared span. A door stays with the join between the same two rooms. Run on the rig, it gives exactly the portals the builder made by hand.
+- **A doorway is a small room across a wall's thickness**, in two halves with the door between them, as on the rig.
+- **A concave outline is cut into convex rooms** as it is drawn (D-50), which then join by the rule above.
+- **An edit that would break the level is refused with a reason**, shown in the status line; the level is never left half changed.
+- **The picture beside the plan is the game's own.** When the document's revision changes, the level is built and handed to `GameHost.UseSim` with the guards frozen. A level that can't be built says so in the status line and the last good picture stays.
+- **Playing from the designer** builds a fresh sim from the document as it stands, saved or not; coming back throws that sim away.
+- **Files:** a save is written whole to a temporary file, read back, and only then replaces the old file, which is kept as `.bak`. Names are letters, digits, hyphens and underscores. The rig's own file is never written by the designer.
+
+### Dear ImGui
+
+`Engine/Ui/ImGuiLayer` is our own binding to `ImGui.NET`: it feeds the mouse, keys and typed text in and draws the vertex lists out. **Dear ImGui's own assertions are native and stop the program with a dialog** (they can't be caught). One is known and avoided: a number box must not be asked to "return true on Enter"; `DesignerUi.Number` and `.Point` keep what is typed until the box is left instead.
+
+### How it is proven
+
+Every command and every tool has tests with no window. Two parts of the rig are made again from nothing by the commands and compared with the builder's (`RigRemadeTests`). The example level is held to its recipe and played. The panels are proven by stills, with a pretend pointer where a click or a drag is needed (`--pointer`, `--tool`, `--edit-play`). What that leaves unproven is in the handover.
+
+## 11. Missions and people (R12)
+
+### A mission is data in the level
+
+`LevelDef.Mission` holds a title, a briefing and a list of objectives (`Sim/World/MissionDef.cs`). An objective is a kind, the ids of what it is about, the easiest difficulty it applies on, and optionally an objective it waits **after**, or for a rule an objective it lasts **until**, and a radio line. One level file is one mission.
+
+`Sim/Missions/Mission.cs` is stepped last in the sim's step. It **watches and never acts**: each open objective is judged from the sim's own state (which room the player is in, what is carried, each device's state, who is alive), and nothing it does changes the world. A level with no mission still has a `Mission`, with no objectives, so the counting is always on.
+
+| Kind | Done when | Fails when |
+|---|---|---|
+| Reach | The player is in a target room | |
+| Collect | Every target is carried | |
+| Use, Open | Every target device has been planted on, or opened (once done, stays done) | A target is destroyed first |
+| Disable | Every target is out of action at once: off or broken, not merely jammed | |
+| Destroy | Every target device is broken, or prop gone | |
+| Rescue | Enough hostages are safe | Too many are dead for that |
+| Protect | (kept) the mission ends | A target dies |
+| Avoid | (kept) its until-objective is done, or the mission ends | Its rule is broken: alarm, seen, kill, harm a civilian, touch anybody |
+| Eliminate | Every target is dead | |
+| Capture | Every target is knocked out or has his hands up | A target is killed |
+| Escape | The player is in a target room with everything else done. It ends the mission. | |
+
+- Things to do are judged before rules, so a rule lifts in the step its until-objective is done.
+- A failed objective doesn't end the mission. At the way out the player is told what is left, or that it has failed.
+- **Whose kill:** the mission compares every figure's health with the step before. A guard's round striking a figure is noted that step, so it isn't the player's. A blast is always counted as the player's (blasts have no owner yet). Practice targets and dummies count for nothing.
+- `MissionStats` counts time, shots (one a pull), hits by zone, kills and knock-outs apart, alarms, civilians harmed, hostages out and lost.
+- It allocates nothing in steady play; lines for the HUD are made only when something happens.
+
+### People who aren't guards
+
+A figure with a `Role` of civilian or hostage belongs to `Sim/Actors/People.cs`. They use the guards' rooms, portals, route planner and collider; they are stepped after devices and before guards.
+
+- **Hostage:** Held → (Use held 1.5 s) → Following or Leaving → Safe in an exit room; Cowering and back when a shot goes off within 14 m; Dead.
+- **The captor's clock:** a hostage may name a guard. When he has seen the player for certain, or the alarm rings, he is flagged `TurnedOnHostage`: the guards' step then makes him stand and face the hostage and do nothing else, and `People` counts 4 s (6 s on the easiest difficulty), once. Down, knocked out or hands up cancels it.
+- **A follower gives way:** `FigureState.GivesWay` lets the player walk through her. She is still solid to guards and doors.
+- **Safe** is being in a room an Escape objective names. At the way out a follower doesn't hang back, and once safe she walks clear of the way in.
+- **Civilian:** Calm → Cowering at a gun pointed their way in plain sight within 8 m, or a shot.
+- Auto-aim skips them; rays don't.
+
+### Bodies and looks
+
+`Skeleton.For(build, skirt)` gives one of six shared skeletons: man or woman, each with no skirt, a knee-length one or a long one. **Every build has its joints at the same heights**, so every pose and clip fits every build; only widths differ. `BodyPart.Skirt` hangs from the pelvis; on a build without one its block is empty and it is neither drawn nor hit. It turns half-way with the mean of the two thighs. An `Outfit` names its build and skirt, and may bare or recolour arms and legs, give the hat its own shell, and add long hair as a shaped piece on the head. What is planned for the twelve missions is `LOOKS.md`.
+
+### How it is proven
+
+Each kind of objective is completed, and failed where it can be, on a two-room level, at each difficulty. Every change of a hostage's state has a test, and the captor's count is timed at each difficulty. `RigBot` plays the rig's mission end to end, freeing the crew and waiting for them; the table of skills against difficulties is in R12's round file. The wrist computer's pages and the results are built from a sim and compared as text.

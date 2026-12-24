@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Play": {
+      "commandName": "Project"
+    },
+    "Smoke": {
+      "commandName": "Project",
+      "commandLineArgs": "--smoke smoke.png"
+    }
+  }
+}

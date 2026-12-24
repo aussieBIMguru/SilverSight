@@ -1,0 +1,206 @@
+using System.Numerics;
+
+namespace SilverSight.Sim.Core;
+
+/// <summary>Things that happen once in the sim. The view turns each into sound, effects or rebuilt meshes.</summary>
+public enum SimEventKind
+{
+    /// <summary>The player left the ground by jumping.</summary>
+    Jumped,
+    /// <summary>The player landed. Amount is the downward speed in metres per second.</summary>
+    Landed,
+    /// <summary>A door started to open. Subject is the door index.</summary>
+    DoorOpening,
+    /// <summary>A door reached fully open.</summary>
+    DoorOpened,
+    /// <summary>A door started to close.</summary>
+    DoorClosing,
+    /// <summary>A door reached fully shut.</summary>
+    DoorClosed,
+    /// <summary>A lamp was broken. Subject is the lamp index.</summary>
+    LampBroken,
+    /// <summary>A short flash of light, such as a muzzle flash. Amount is its radius in metres.</summary>
+    Flash,
+    /// <summary>
+    /// A shot left the player's gun. Position is the eye, Direction the way it went, Amount how far it is
+    /// heard in metres, Detail the weapon slot.
+    /// </summary>
+    ShotFired,
+    /// <summary>
+    /// A bullet struck something. Position is where, Direction the surface's normal, Detail the
+    /// surface kind, Subject the figure hit (or −1), Door the door hit (or −1), Amount the distance it flew.
+    /// </summary>
+    BulletHit,
+    /// <summary>The trigger clicked on an empty gun.</summary>
+    DryFire,
+    /// <summary>A reload began. Detail is the weapon slot.</summary>
+    ReloadStarted,
+    /// <summary>The magazine clicked in.</summary>
+    ReloadClicked,
+    /// <summary>The gun in hand changed, came out or was put away.</summary>
+    WeaponSwitched,
+    /// <summary>The player was hurt. Direction points from the player towards the harm; Amount is the damage taken.</summary>
+    PlayerHurt,
+    /// <summary>A wall button was pressed. Subject is the button index.</summary>
+    ButtonPressed,
+    /// <summary>A figure's hat was shot off. Subject is the figure index.</summary>
+    HatShotOff,
+    /// <summary>A figure went down. Subject is the figure index.</summary>
+    FigureDown,
+    /// <summary>The player swung the gun as a club.</summary>
+    MeleeSwing,
+    /// <summary>
+    /// A strike connected. Position is where, Detail the surface kind, Subject the figure struck (or −1 for
+    /// a wall or prop).
+    /// </summary>
+    MeleeHit,
+    /// <summary>A figure was knocked out, alive. Subject is the figure index.</summary>
+    FigureKnockedOut,
+    /// <summary>A gun hit the floor: shot out of a guard's hand, or let go as he fell. Subject is the figure.</summary>
+    GunDropped,
+    /// <summary>The player picked a gun up off the floor for its rounds. Detail is the weapon slot they went to.</summary>
+    GunPickedUp,
+    /// <summary>A guard picked his gun back up. Subject is the figure.</summary>
+    GunRetrieved,
+    /// <summary>The alarm was raised. Subject is the button index; Position is the button.</summary>
+    AlarmRaised,
+    /// <summary>The alarm was shut off at a button.</summary>
+    AlarmStopped,
+    /// <summary>A guard flinched from a hit that didn't put him down. Subject is the figure.</summary>
+    FigureFlinched,
+    /// <summary>
+    /// A guard fired. Subject is the figure, Position the muzzle, Direction the way the shot went, Detail 1
+    /// for a rifle and 0 for a pistol.
+    /// </summary>
+    GuardFired,
+    /// <summary>A guard began to reload. Subject is the figure.</summary>
+    GuardReloading,
+    /// <summary>A guard finished reloading.</summary>
+    GuardReloaded,
+    /// <summary>The player's health ran out.</summary>
+    PlayerDied,
+    /// <summary>An alarm button was shot out: nobody can raise the alarm from it now. Subject is the button.</summary>
+    AlarmButtonBroken,
+    /// <summary>An alarm button took a bullet and still works. Subject is the button; Amount is how many it has taken.</summary>
+    AlarmButtonHit,
+    /// <summary>A wave of guards set out in answer to the alarm. Detail is which wave, 1 or 2.</summary>
+    WaveSetOut,
+    /// <summary>The player picked something up. Subject is the item's index; Detail its kind.</summary>
+    ItemPickedUp,
+    /// <summary>A device was worked: a reader accepted a card, a lock a key, a breaker was thrown. Subject is the device.</summary>
+    DeviceUsed,
+    /// <summary>The decoder beeped while working on a reader. Subject is the device.</summary>
+    DecoderBeep,
+    /// <summary>A device was broken by a bullet. Subject is the device.</summary>
+    DeviceBroken,
+    /// <summary>A camera was jammed. Subject is the device.</summary>
+    CameraJammed,
+    /// <summary>A camera has seen enough and raised the alarm. Subject is the device.</summary>
+    CameraAlarm,
+    /// <summary>A pane of glass broke. Subject is the prop's index.</summary>
+    GlassBroken,
+    /// <summary>A spotlight's lamp was shot out. Subject is the moving light's index.</summary>
+    SpotlightBroken,
+    /// <summary>The player tried something that needs what they haven't got: a locked door, a reader without its card.</summary>
+    Refused,
+    /// <summary>A safe's dial passed a mark. Detail is 1 when it is the number being sought: a heavier click.</summary>
+    SafeTick,
+    /// <summary>One of a safe's numbers was set. Detail is how many are set now.</summary>
+    SafeNumberSet,
+    /// <summary>A gadget was planted. Subject is the device (the spot); Detail the kind of gadget.</summary>
+    GadgetPlanted,
+    /// <summary>Something blew up. Position is where; Amount its radius in metres.</summary>
+    Explosion,
+    /// <summary>The player touched a laser beam. Subject is the beam's index.</summary>
+    LaserTripped,
+    /// <summary>
+    /// Something a mission needs was destroyed. Subject is the device. Objectives arrive later; the event is
+    /// raised now so one that depended on it can fail at once.
+    /// </summary>
+    NeededThingDestroyed,
+    /// <summary>A grenade's pin was pulled by the player.</summary>
+    GrenadePin,
+    /// <summary>Something was thrown. Detail is the kind of weapon; Direction the way it went.</summary>
+    Thrown,
+    /// <summary>Something thrown struck the world. Amount is how hard, in metres a second; Detail the surface.</summary>
+    ThrownLanded,
+    /// <summary>The player took a step. Detail is the surface underfoot; Amount 1 for a run, less for a walk.</summary>
+    Footstep,
+    /// <summary>
+    /// A round's flight, for the streak it leaves: Position is where it was fired from (the eye, or a
+    /// guard's muzzle), Direction the way it went, Amount how far it flew before something stopped it (the
+    /// gun's whole range if nothing did), Detail 1 when a guard fired it and 0 for the player. One for each
+    /// shot, whatever it hit, so the view never has to guess which strike belongs to which shot.
+    /// </summary>
+    Tracer,
+    /// <summary>An objective was done. Subject is its place in the mission's list.</summary>
+    ObjectiveDone,
+    /// <summary>An objective can no longer be done. Subject is its place in the mission's list.</summary>
+    ObjectiveFailed,
+    /// <summary>Every objective is done and the way out reached.</summary>
+    MissionComplete,
+    /// <summary>A thrown lure has come to rest and started up: a whistle from where it lies.</summary>
+    LureWhistle,
+    /// <summary>A lure chirped where it lies.</summary>
+    LureChirp,
+    /// <summary>The stun device was worked: a short hard buzz at the hand.</summary>
+    StunBuzz,
+    /// <summary>A mission's staged last moment has begun: the shooting has stopped (GameSim.Finale.cs).</summary>
+    FinaleBegan,
+    /// <summary>In that moment, the allies have turned on the player, who can do nothing more.</summary>
+    FinaleTurned,
+    /// <summary>Lightning: the sky is lit for a moment. Amount is how long, in seconds.</summary>
+    Lightning,
+    /// <summary>Thunder starts to roll. Amount is how long it lasts, in seconds.</summary>
+    Thunder,
+    /// <summary>A blizzard's wind is rising: a whiteout is a few seconds off. Amount is how many.</summary>
+    WhiteoutWarned,
+    /// <summary>A whiteout has closed in. Amount is how long it lasts, in seconds.</summary>
+    WhiteoutBegan,
+    /// <summary>The player's torch was switched. Amount is 1 for on and 0 for off.</summary>
+    TorchSwitched,
+}
+
+/// <summary>One event.</summary>
+/// <param name="Kind">What happened.</param>
+/// <param name="Subject">Index of the thing it happened to, or −1.</param>
+/// <param name="Position">Where, for sound and effects.</param>
+/// <param name="Amount">A size that depends on the kind.</param>
+/// <param name="Direction">A direction that depends on the kind.</param>
+/// <param name="Detail">A whole number that depends on the kind.</param>
+/// <param name="Door">
+/// For a bullet strike, the door it landed on, or −1. A door moves, so anything left on it has to be fixed
+/// to the door, not to the world.
+/// </param>
+public readonly record struct SimEvent(
+    SimEventKind Kind, int Subject, Vector3 Position, float Amount = 0f, Vector3 Direction = default, int Detail = 0,
+    int Door = -1);
+
+/// <summary>
+/// The sim's own random numbers: a small generator seeded once, so a run can be replayed exactly. Nothing in
+/// the sim may use any other source of chance.
+/// </summary>
+public sealed class SimRandom
+{
+    private uint _state;
+
+    /// <summary>Starts from a seed.</summary>
+    public SimRandom(uint seed) => _state = seed == 0 ? 0x9E3779B9u : seed;
+
+    /// <summary>The next value from 0 up to, but not including, 1.</summary>
+    public float NextFloat()
+    {
+        _state ^= _state << 13;
+        _state ^= _state >> 17;
+        _state ^= _state << 5;
+        return (_state >> 8) / 16777216f;
+    }
+
+    /// <summary>A random point in the unit disc, evenly spread.</summary>
+    public Vector2 NextInDisc()
+    {
+        float angle = NextFloat() * MathF.Tau;
+        float radius = MathF.Sqrt(NextFloat());
+        return new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * radius;
+    }
+}

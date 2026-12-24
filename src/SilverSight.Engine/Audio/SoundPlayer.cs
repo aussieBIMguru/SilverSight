@@ -1,0 +1,200 @@
+using Microsoft.Xna.Framework.Audio;
+
+namespace SilverSight.Engine.Audio;
+
+/// <summary>
+/// Plays rendered sounds through MonoGame. Each sound is kept twice: clear, and muffled for when it is heard
+/// through a shut door. If the machine has no sound device the player stays silent and nothing fails.
+/// </summary>
+public sealed class SoundPlayer : IDisposable
+{
+    private readonly Dictionary<string, (SoundEffect Clear, SoundEffect Muffled)> _sounds = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (SoundEffect Effect, SoundEffectInstance Voice)> _loops = new(StringComparer.OrdinalIgnoreCase);
+    private bool _silent;
+
+    /// <summary>True if no sound device could be used; every call then does nothing.</summary>
+    public bool Silent => _silent;
+
+    /// <summary>Sounds loaded.</summary>
+    public int Count => _sounds.Count;
+
+    /// <summary>Whether a sound of this name is loaded: a voice clip may or may not have been made.</summary>
+    public bool Has(string name) => _sounds.ContainsKey(name);
+
+    /// <summary>Master level, 0 to 1.</summary>
+    public float Volume { get; set; } = 0.8f;
+
+    /// <summary>Adds a sound under a name, rendering its muffled copy too.</summary>
+    public void Load(string name, short[] samples, int sampleRate = Synth.DefaultSampleRate)
+    {
+        if (_silent)
+        {
+            return;
+        }
+
+        try
+        {
+            SoundEffect clear = new(Synth.ToBytes(samples), sampleRate, AudioChannels.Mono);
+            SoundEffect muffled = new(Synth.ToBytes(Synth.Muffle(samples, sampleRate)), sampleRate, AudioChannels.Mono);
+            _sounds[name] = (clear, muffled);
+        }
+        catch (Exception error) when (error is NoAudioHardwareException or InvalidOperationException or DllNotFoundException)
+        {
+            // No device, or no audio library: carry on without sound.
+            _silent = true;
+            Console.WriteLine($"Sound is off: {error.Message}");
+        }
+    }
+
+    /// <summary>Plays a sound once. An unknown name, or too many sounds at once, is ignored.</summary>
+    /// <param name="name">The sound.</param>
+    /// <param name="volume">Loudness, 0 to 1, before the master level.</param>
+    /// <param name="pan">−1 hard left, 0 centre, 1 hard right.</param>
+    /// <param name="muffled">Play the copy heard through a door.</param>
+    /// <param name="pitch">−1 an octave down, 0 as rendered, 1 an octave up.</param>
+    public void Play(string name, float volume = 1f, float pan = 0f, bool muffled = false, float pitch = 0f)
+    {
+        if (_silent || volume <= 0.005f || !_sounds.TryGetValue(name, out (SoundEffect Clear, SoundEffect Muffled) sound))
+        {
+            return;
+        }
+
+        try
+        {
+            (muffled ? sound.Muffled : sound.Clear).Play(
+                Math.Clamp(volume * Volume, 0f, 1f), Math.Clamp(pitch, -1f, 1f), Math.Clamp(pan, -1f, 1f));
+        }
+        catch (Exception error) when (error is InstancePlayLimitException or NoAudioHardwareException or InvalidOperationException)
+        {
+            // Too many at once, or the device went away: drop this one.
+        }
+    }
+
+    /// <summary>
+    /// Adds a background loop under a name. It makes no sound until <see cref="SetLoop"/> gives it a level.
+    /// With <paramref name="looped"/> false it is a track that plays once and can be stopped: a piece of music.
+    /// </summary>
+    public void LoadLoop(string name, short[] samples, int sampleRate = Synth.DefaultSampleRate, bool looped = true)
+    {
+        if (_silent)
+        {
+            return;
+        }
+
+        try
+        {
+            SoundEffect effect = new(Synth.ToBytes(samples), sampleRate, AudioChannels.Mono);
+            SoundEffectInstance voice = effect.CreateInstance();
+            voice.IsLooped = looped;
+            voice.Volume = 0f;
+            _loops[name] = (effect, voice);
+        }
+        catch (Exception error) when (error is NoAudioHardwareException or InvalidOperationException or DllNotFoundException)
+        {
+            _silent = true;
+            Console.WriteLine($"Sound is off: {error.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Sets how loud a background loop is, 0 to 1 before the master level. It starts when first given a
+    /// level and pauses at none, so a silent loop costs nothing.
+    /// </summary>
+    /// <param name="name">The loop.</param>
+    /// <param name="volume">Its level.</param>
+    /// <param name="keepRunning">Keep it playing, silently, at no level: for two loops that must stay in step with each other.</param>
+    public void SetLoop(string name, float volume, bool keepRunning = false)
+    {
+        if (_silent || !_loops.TryGetValue(name, out (SoundEffect Effect, SoundEffectInstance Voice) loop))
+        {
+            return;
+        }
+
+        try
+        {
+            float level = Math.Clamp(volume * Volume, 0f, 1f);
+            if (level <= 0.003f && keepRunning && loop.Voice.State == SoundState.Playing)
+            {
+                loop.Voice.Volume = 0f;
+                return;
+            }
+
+            if (level <= 0.003f)
+            {
+                if (loop.Voice.State == SoundState.Playing)
+                {
+                    loop.Voice.Pause();
+                }
+
+                return;
+            }
+
+            loop.Voice.Volume = level;
+            if (loop.Voice.State != SoundState.Playing)
+            {
+                loop.Voice.Play();
+            }
+        }
+        catch (Exception error) when (error is InstancePlayLimitException or NoAudioHardwareException or InvalidOperationException)
+        {
+            // The device went away: carry on without it.
+        }
+    }
+
+    /// <summary>Plays a loop or a track from its beginning at a level, 0 to 1 before the master level.</summary>
+    public void Restart(string name, float volume)
+    {
+        if (_silent || !_loops.TryGetValue(name, out (SoundEffect Effect, SoundEffectInstance Voice) loop))
+        {
+            return;
+        }
+
+        try
+        {
+            loop.Voice.Stop();
+            loop.Voice.Volume = Math.Clamp(volume * Volume, 0f, 1f);
+            loop.Voice.Play();
+        }
+        catch (Exception error) when (error is InstancePlayLimitException or NoAudioHardwareException or InvalidOperationException)
+        {
+            // The device went away: carry on without it.
+        }
+    }
+
+    /// <summary>Stops a loop or a track where it is; the next <see cref="Restart"/> or <see cref="SetLoop"/> begins it again from the start.</summary>
+    public void Stop(string name)
+    {
+        if (_silent || !_loops.TryGetValue(name, out (SoundEffect Effect, SoundEffectInstance Voice) loop))
+        {
+            return;
+        }
+
+        try
+        {
+            loop.Voice.Stop();
+        }
+        catch (Exception error) when (error is NoAudioHardwareException or InvalidOperationException)
+        {
+            // The device went away: carry on without it.
+        }
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        foreach ((SoundEffect effect, SoundEffectInstance voice) in _loops.Values)
+        {
+            voice.Dispose();
+            effect.Dispose();
+        }
+
+        _loops.Clear();
+        foreach ((SoundEffect clear, SoundEffect muffled) in _sounds.Values)
+        {
+            clear.Dispose();
+            muffled.Dispose();
+        }
+
+        _sounds.Clear();
+    }
+}
