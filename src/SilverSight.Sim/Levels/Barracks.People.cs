@@ -104,14 +104,20 @@ public static partial class Barracks
         }
     }
 
+    /// <summary>Whether a piece of ground lies wholly on the far side of one of the wire's four lines.</summary>
+    private static bool BeyondTheWire(RoomDef room)
+    {
+        const float Slack = 0.02f;
+        return room.Outline.All(point => point.X <= WireWest + Slack) || room.Outline.All(point => point.X >= WireEast - Slack)
+            || room.Outline.All(point => point.Y <= WireNorth + Slack) || room.Outline.All(point => point.Y >= WireSouth - Slack);
+    }
+
     private static void BuildMission(Site s)
     {
-        // The way out is anywhere beyond the wire: the trees to the south and west, or the road past the gate.
-        string[] beyond =
-        [
-            .. new[] { (15f, 105f), (33f, 105f), (38f, 105f), (80f, 105f), (140f, 77f), (140f, 30f), (75f, 8f) }
-                .Select(point => s.Yard.At(point.Item1, point.Item2)).Where(room => room.Length > 0).Distinct(),
-        ];
+        // The way out is anywhere beyond the wire, on every side: every piece of ground that lies wholly
+        // outside it. (A list of seven places left more than half the ground outside the wire as nowhere:
+        // you could walk the west wood for ever with the dossier and nothing happened.)
+        string[] beyond = [.. s.Builder.RoomIds.Where(id => id.StartsWith("ground", StringComparison.Ordinal) && s.Builder.RoomOf(id) is RoomDef room && BeyondTheWire(room))];
 
         s.Builder.Mission = new MissionDef("Barracks")
         {
@@ -125,15 +131,17 @@ public static partial class Barracks
             ],
             Notes =
             [
-                new DossierNote("hask", "In their coat you are one of them. Gun away. Don't crouch, don't stand close. Keep off the officers. Upstairs is theirs alone: go up when no one is looking. If one stares, walk on. H."),
+                new DossierNote("hask", "In their coat you are one of them. Gun away. Don't crouch, don't stand close. Keep clear of the officers. Upstairs is theirs alone: go up when no one is looking. If one stares, walk on. H."),
                 new DossierNote("marsh", "The uniform should fit. I guessed your measurements. I'm rarely wrong and never sorry."),
-                new DossierNote("quill", "Spare magazines by the wire. A rifle and grenades between the lorries in the motor pool, for the way out. In the coat, an empty hand drops a man who trusts it. Quietly."),
+                new DossierNote("quill", "Spare magazines by the wire. A rifle and grenades on the floor beside the lorries in the motor pool, for the way out. In the coat, an empty hand drops a man who trusts it. Quietly."),
             ],
             Loadout = [new LoadoutItem("halden_s"), new LoadoutItem("knife")],
             Restricted = ["hq.strong", "hq.landing", "hq.upper", "hq.office", "hq.bedroom", "radio", "generator"],
 
-            // A first guess: nobody has played it.
-            TargetSeconds = 660f,
+            // The whole thing can be walked in a little over a minute by someone who knows it and drops
+            // one man (measured by the second review's bot). A careful first run, waiting on patrols and
+            // working the safe, is taken as four times that. Still a guess until Gavin sets a time.
+            TargetSeconds = 270f,
             Objectives =
             [
                 new ObjectiveDef("uniform", ObjectiveKind.Collect, "Get a uniform") { Targets = ["barracks.uniform"], Radio = "Gun away, head up. You're a soldier, not a tourist." },

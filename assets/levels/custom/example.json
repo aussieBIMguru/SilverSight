@@ -561,7 +561,8 @@
         "Position": [12.8, 2.85, 2],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 7,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "lamp.2",
@@ -569,7 +570,8 @@
         "Position": [17, 2.85, 2],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 7,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "lamp.3",
@@ -577,7 +579,8 @@
         "Position": [14.3, 2.85, 5.3],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 7,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       }
     ],
     "MovingLights": [],

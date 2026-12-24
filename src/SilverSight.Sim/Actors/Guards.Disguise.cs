@@ -226,8 +226,11 @@ public sealed partial class Guards
         _figures.States[guard.Figure].ClipTime = lying.Length;
     }
 
-    /// <summary>Wakes a sleeper: he gets up alert, and looks for what woke him.</summary>
-    private void Wake(int index)
+    /// <summary>Wakes a sleeper: he gets up alert, and goes to look for what woke him.</summary>
+    /// <param name="index">Which guard.</param>
+    /// <param name="cause">Where the noise that woke him was, if it was a noise; the alarm's place is used when it is ringing.</param>
+    /// <param name="causeRoom">The room that was in.</param>
+    private void Wake(int index, Vector3? cause = null, int causeRoom = -1)
     {
         GuardState guard = _guards[index];
         if (!guard.Asleep || _figures.States[guard.Figure].IsDown)
@@ -239,17 +242,73 @@ public sealed partial class Guards
         guard.Alert = true;
         guard.Notice = MathF.Max(guard.Notice, Suspicious);
         _figures.Play(guard.Figure, Poses.Find("idle"), 0.5f);
+        GetOutOfBed(guard);
+
+        // He does not stand by his bed wondering. With the alarm ringing he goes to where it was raised;
+        // woken by a shot, to where that was. (He used to stay where he woke: the commandant "asleep next
+        // door" to his own safe never came through the door when it rang.)
+        Vector3? towards = AlarmOn && _alarmRaisedRoom >= 0 ? _alarmRaisedAt : cause;
+        int towardsRoom = AlarmOn && _alarmRaisedRoom >= 0 ? _alarmRaisedRoom : causeRoom;
+        if (towards is Vector3 there && towardsRoom >= 0 && !guard.Def.Dummy)
+        {
+            guard.Searches = true;
+            guard.Interest = there;
+            guard.InterestRoom = towardsRoom;
+            guard.Mind = GuardMind.Post;
+            SetMind(index, GuardMind.Investigate);
+            if (!GoTo(index, there, Tuning.RunSpeed))
+            {
+                StartSearch(index, Tuning.SearchPlaces);
+            }
+        }
+    }
+
+    /// <summary>How far apart the places tried for a man getting out of bed are, in metres, and how many rings of them.</summary>
+    private const float OutOfBedStep = 0.35f;
+
+    /// <inheritdoc cref="OutOfBedStep"/>
+    private const int OutOfBedRings = 8;
+
+    /// <summary>
+    /// Stands a woken man on the nearest clear floor, a body's width from any wall and anything on the
+    /// floor. Lying where the level put him he is inside his bed's box, and left to the collider he was
+    /// pushed out the nearest way, which for a bed against a wall was into the wall: he stood there for
+    /// good (second review of BARRACKS, 24 Dec 2026: the commandant never came through his door).
+    /// </summary>
+    private void GetOutOfBed(GuardState guard)
+    {
+        FigureState body = _figures.States[guard.Figure];
+        if (body.Room < 0)
+        {
+            return;
+        }
+
+        Room room = _level.Rooms[body.Room];
+        for (int ring = 1; ring <= OutOfBedRings; ring++)
+        {
+            for (int step = 0; step < 8; step++)
+            {
+                (float sin, float cos) = MathF.SinCos(step * MathF.PI / 4f);
+                float x = body.Position.X + cos * ring * OutOfBedStep, z = body.Position.Z + sin * ring * OutOfBedStep;
+                Vector3 there = new(x, room.FloorAt(new Vector2(x, z)), z);
+                if (FloorIsClear(there, body.Room))
+                {
+                    body.Position = there;
+                    return;
+                }
+            }
+        }
     }
 
     /// <summary>A shot or a blast wakes anyone asleep within half the distance it carries.</summary>
-    private void WakeSleepersNear(Vector3 position, float loudnessMetres)
+    private void WakeSleepersNear(Vector3 position, int room, float loudnessMetres)
     {
         float within = loudnessMetres * 0.5f;
         for (int i = 0; i < _guards.Length; i++)
         {
             if (_guards[i].Asleep && Vector3.DistanceSquared(_figures.States[_guards[i].Figure].Position, position) < within * within)
             {
-                Wake(i);
+                Wake(i, position, room);
             }
         }
     }

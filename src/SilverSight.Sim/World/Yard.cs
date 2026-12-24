@@ -38,7 +38,7 @@ public sealed class Yard
     private readonly List<Block> _fences = [];
     private readonly List<(string Name, Vector2 Centre, float Width, float Depth, float Yaw, string Texture)> _angled = [];
     private readonly List<(float From, float To, float Height)> _riseX = [], _riseZ = [];
-    private readonly List<float> _splitsX = [];
+    private readonly List<float> _splitsX = [], _splitsZ = [];
     private readonly List<(string Id, Vector2 A, Vector2 B, Vector2 C)> _triangles = [];
     private readonly List<Cell> _cells = [];
     private float[] _xs = [], _zs = [];
@@ -160,6 +160,9 @@ public sealed class Yard
     /// </summary>
     public void SplitAlongX(float x) => _splitsX.Add(x);
 
+    /// <inheritdoc cref="SplitAlongX"/>
+    public void SplitAlongZ(float z) => _splitsZ.Add(z);
+
     /// <summary>The height of the ground at a point in plan.</summary>
     public float HeightAt(float x, float z)
     {
@@ -182,7 +185,7 @@ public sealed class Yard
     {
         IEnumerable<Block> all = _blocks.Concat(_fences);
         _xs = Cuts(_x0, _x1, all.SelectMany(block => (float[])[block.X0, block.X1]).Concat(_riseX.SelectMany(rise => (float[])[rise.From, rise.To])).Concat(_splitsX));
-        _zs = Cuts(_z0, _z1, all.SelectMany(block => (float[])[block.Z0, block.Z1]).Concat(_riseZ.SelectMany(rise => (float[])[rise.From, rise.To])));
+        _zs = Cuts(_z0, _z1, all.SelectMany(block => (float[])[block.Z0, block.Z1]).Concat(_riseZ.SelectMany(rise => (float[])[rise.From, rise.To])).Concat(_splitsZ));
         int across = _xs.Length - 1, down = _zs.Length - 1;
         foreach ((float[] cuts, string axis) in ((float[], string)[])[(_xs, "X"), (_zs, "Z")])
         {
@@ -403,7 +406,8 @@ public sealed class Yard
         || _splitsX.Exists(split => MathF.Abs(split - _xs[i]) < Near);
 
     /// <inheritdoc cref="BreakX"/>
-    private bool BreakZ(int j) => _riseZ.Exists(rise => MathF.Abs(rise.From - _zs[j]) < Near || MathF.Abs(rise.To - _zs[j]) < Near);
+    private bool BreakZ(int j) => _riseZ.Exists(rise => MathF.Abs(rise.From - _zs[j]) < Near || MathF.Abs(rise.To - _zs[j]) < Near)
+        || _splitsZ.Exists(split => MathF.Abs(split - _zs[j]) < Near);
 
     /// <summary>Whether a fence runs along the north side of a grid square.</summary>
     private bool FenceNorth(int i, int j) => i >= 0 && j >= 0 && i < _xs.Length - 1 && j < _zs.Length && _fences.Exists(fence =>

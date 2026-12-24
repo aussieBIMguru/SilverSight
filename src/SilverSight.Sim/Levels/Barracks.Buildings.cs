@@ -8,18 +8,20 @@ namespace SilverSight.Sim.Levels;
 public static partial class Barracks
 {
     /// <summary>
-    /// Everything with one room: the motor pool, the wash house, three sleeping huts, the mess, the radio
-    /// hut, the generator shed and the gatehouse. Each has one job, and they stand well apart.
-    /// </summary>
-    /// <summary>
     /// A bunk in two tiers against a hut's wall: a frame, a mattress under an issue blanket at the
     /// height a sleeper lies at (half a metre), the same again above, and a board at its head.
     /// </summary>
     /// <param name="upper">False for a bunk someone is asleep in at the start: he has to be able to get up.</param>
-    private static void Bunk(Cabin hut, string id, float along, float z0, float z1, bool upper = true)
+    /// <param name="hump">True for a bunk with a man asleep under the blanket who is only looked at.</param>
+    private static void Bunk(Cabin hut, string id, float along, float z0, float z1, bool upper = true, bool hump = false)
     {
         hut.Prop(id, along, z0, along + 2f, z1, 0f, 0.36f, "joinery", 2f);
         hut.Shelf(id + ".blanket", along, z0, along + 2f, z1, 0.36f, 0.5f, "blanket", 1f);
+        if (hump)
+        {
+            hut.Shelf(id + ".sleeper", along + 0.35f, z0 + 0.18f, along + 1.9f, z1 - 0.18f, 0.5f, 0.74f, "blanket", 0.7f);
+            hut.Shelf(id + ".sleeper.head", along + 0.08f, z0 + 0.3f, along + 0.33f, z1 - 0.3f, 0.5f, 0.7f, "hair_all_dark", 0.3f);
+        }
         if (upper)
         {
             hut.Shelf(id + ".upper", along, z0, along + 2f, z1, 1.3f, 1.42f, "joinery", 2f);
@@ -29,30 +31,24 @@ public static partial class Barracks
         hut.Prop(id + ".head", along - 0.06f, z0, along, z1, 0f, upper ? 1.75f : 0.9f, "joinery", 2f);
     }
 
+    /// <summary>
+    /// Everything with one room: the motor pool, the wash house, three sleeping huts, the mess, the radio
+    /// hut, the generator shed and the gatehouse. Each has one job, and they stand well apart.
+    /// </summary>
     private static void BuildHuts(Site s)
     {
         LevelBuilder b = s.Builder;
 
-        // The motor pool: two lorries, fuel, and the second dead drop on the floor between them. Square to the road.
+        // The motor pool: two lorries nose to the doors, fuel, and the second dead drop on the floor
+        // beside them. Square to the road. Its way in is a vehicle's: wider and taller than a lorry.
         string motor = s.Building("motor", 36f, 72f, 52f, 84f, "metal_panel", Shed);
-        s.Door(motor, 44f, 72f - Wall / 2f, 2.6f, null);
+        s.Door(motor, 44f, 72f - Wall / 2f, MotorDoorWidth, null, MotorDoorHeight);
         s.Door(motor, 52f + Wall / 2f, 80f, 1.2f, Metal);
         b.Lamp("motor.lamp.1", motor, new Vector3(41f, Ceiling - 0.15f, 78.1f), CoolLamp, 9f);
         b.Lamp("motor.lamp.2", motor, new Vector3(48.5f, Ceiling - 0.15f, 78.1f), CoolLamp, 9f);
-        foreach ((string id, float z, float yaw) in new[] { ("a", 74.6f, 0f), ("b", 79.4f, 0f) })
+        foreach ((string id, float x) in new[] { ("a", 36.5f), ("b", 39.4f) })
         {
-            // A lorry: a cab on its chassis, a bed at axle height with a canvas tilt over it, six
-            // wheels, and glass in the cab. You can see under it, and nothing is under it.
-            b.Prop($"motor.lorry.{id}.chassis", motor, new Vector3(37.2f, 0.45f, z + 0.5f), new Vector3(43.6f, 0.9f, z + 1.8f), "gun_black", 1f, yaw);
-            b.Prop($"motor.lorry.{id}.cab", motor, new Vector3(37f, 0.7f, z), new Vector3(39.2f, 2.3f, z + 2.3f), "cloth_olive", 1.1f, yaw);
-            b.Prop($"motor.lorry.{id}.bed", motor, new Vector3(39.2f, 0.9f, z), new Vector3(43.6f, 1.4f, z + 2.3f), "crate_wood", 1.2f, yaw);
-            b.Prop($"motor.lorry.{id}.tilt", motor, new Vector3(39.4f, 1.4f, z + 0.1f), new Vector3(43.6f, 2.5f, z + 2.2f), "cloth_olive", 1f, yaw);
-            b.Scenery($"motor.lorry.{id}.screen", motor, new Vector3(36.95f, 1.5f, z + 0.25f), new Vector3(37f, 2.1f, z + 2.05f), "glass", 1f);
-            foreach (float axle in (float[])[37.5f, 41f, 42.6f])
-            {
-                b.Prop($"motor.lorry.{id}.wheel.{axle:0.0}.n", motor, new Vector3(axle, 0f, z + 0.02f), new Vector3(axle + 0.9f, 0.9f, z + 0.32f), "gun_black", 0.9f);
-                b.Prop($"motor.lorry.{id}.wheel.{axle:0.0}.s", motor, new Vector3(axle, 0f, z + 1.98f), new Vector3(axle + 0.9f, 0.9f, z + 2.28f), "gun_black", 0.9f);
-            }
+            Lorry(b, $"motor.lorry.{id}", motor, x, 73.2f);
         }
 
         b.Drum("motor.drum.1", motor, new Vector3(50.8f, 0f, 73.2f));
@@ -60,6 +56,11 @@ public static partial class Barracks
         b.Drum("motor.drum.3", motor, new Vector3(50.8f, 0f, 74.3f));
         b.Prop("motor.bench", motor, new Vector3(46f, 0f, 83f), new Vector3(51.6f, 0.9f, 83.8f), "crate_metal", 1.2f);
         b.Crate("motor.crate", motor, new Vector3(44.4f, 0f, 82.4f), new Vector3(45.4f, 1f, 83.4f), yawDegrees: 25f);
+
+        // A workshop as well as a garage: spare tyres, a jack, and the board the tools hang on.
+        b.Prop("motor.tyres", motor, new Vector3(50.6f, 0f, 76f), new Vector3(51.5f, 0.9f, 76.9f), "tyre", 0.45f);
+        b.Prop("motor.jack", motor, new Vector3(43.1f, 0f, 80.7f), new Vector3(43.5f, 0.32f, 81.1f), "hull_rust", 0.4f);
+        b.Scenery("motor.toolboard", motor, new Vector3(51.94f, 1.1f, 76.4f), new Vector3(51.98f, 2f, 78.6f), "toolboard", 2.2f);
 
         // The wash house, set at an angle to everything: the man in it has the uniform on him, and the
         // key to the headquarters' side door hangs by the lockers. Inside, x runs along its length and z across.
@@ -88,17 +89,19 @@ public static partial class Barracks
         huts[2].Door(0f, 1, 1.1f, Wooden);
         for (int hut = 0; hut < huts.Length; hut++)
         {
-            huts[hut].Lamp($"hut.{hut + 1}.lamp", 0f, 0f, WarmLamp, hut == 2 ? 3.5f : 6f);
+            // Turned down in all three, since men are asleep in them, but not so far that the hut cannot
+            // be read: at a reach of 3.5 m a twelve-metre room was a lamp in the dark.
+            huts[hut].Lamp($"hut.{hut + 1}.lamp", 0f, 0f, WarmLamp * 0.8f, 6.5f);
             for (int bunk = 0; bunk < 3; bunk++)
             {
                 float along = -5.5f + bunk * 3.4f;
-                Bunk(huts[hut], $"hut.{hut + 1}.bunk.n{bunk + 1}", along, -3.7f, -2.8f, upper: hut != 2 || bunk == 1);
+                Bunk(huts[hut], $"hut.{hut + 1}.bunk.n{bunk + 1}", along, -3.7f, -2.8f, upper: hut != 2 || bunk == 1, hump: hut != 2 || bunk == 1);
 
                 // The middle of the south wall is where the second and third huts have their door: no
                 // bunk across it. The first hut's door is in its end wall, so it has all six.
                 if (bunk != 1 || hut == 0)
                 {
-                    Bunk(huts[hut], $"hut.{hut + 1}.bunk.s{bunk + 1}", along, 2.8f, 3.7f);
+                    Bunk(huts[hut], $"hut.{hut + 1}.bunk.s{bunk + 1}", along, 2.8f, 3.7f, hump: bunk != 2);
                 }
             }
         }
@@ -115,7 +118,7 @@ public static partial class Barracks
         b.Prop("mess.stove", mess, new Vector3(94.4f, 0f, 30.4f), new Vector3(95.7f, 1.1f, 32.6f), "hull_rust", 1f);
         b.Button("alarm.mess", mess, new Vector3(95.97f, 1.3f, 22f), ButtonAction.Alarm, "button_hurt");
 
-        // The radio hut, turned to face the mast that isn't drawn: the set, and the terminal with the codes.
+        // The radio hut, turned to face its mast: the set, and the terminal with the codes.
         Cabin radio = s.Cabin("radio", new Vector2(111.2f, 26f), 8f, 8f, 70f, "timber_wall", Hut);
         radio.Door(0f, -1, 1.1f, Wooden, alongX: false);
         radio.Lamp("radio.lamp", 0f, 0f, CoolLamp, 6f);
@@ -131,7 +134,15 @@ public static partial class Barracks
         string generator = s.Building("generator", 118f, 40f, 125f, 47f, "metal_panel", Shed);
         s.Door(generator, 118f - Wall / 2f, 43.5f, 1.1f, Metal);
         b.Lamp("generator.lamp", generator, new Vector3(121.5f, Ceiling - 0.15f, 43.5f), new Vector3(0.95f, 0.25f, 0.18f), 5.5f);
-        b.Prop("generator.set", generator, new Vector3(122f, 0f, 44.5f), new Vector3(124.6f, 1.4f, 46.6f), "console", 1.2f);
+        // The set: an engine block and its dynamo on a bed, a small panel on its near end, an exhaust
+        // up through the roof, a drum of fuel, and the cable run round the wall to the breaker.
+        b.Prop("generator.set", generator, new Vector3(122f, 0.25f, 44.5f), new Vector3(124.6f, 1.4f, 46.6f), "engine", 1.3f);
+        b.Prop("generator.set.bed", generator, new Vector3(121.9f, 0f, 44.4f), new Vector3(124.7f, 0.25f, 46.7f), "hull_rust", 1f);
+        b.Prop("generator.set.panel", generator, new Vector3(121.7f, 0.25f, 45f), new Vector3(122f, 1.3f, 46f), "console", 1f);
+        b.Prop("generator.exhaust", generator, new Vector3(123.3f, 1.4f, 45.3f), new Vector3(123.6f, Ceiling, 45.6f), "pipes", 0.6f);
+        b.Drum("generator.drum.inside", generator, new Vector3(118.7f, 0f, 46.2f));
+        b.Scenery("generator.cable", generator, new Vector3(121.6f, 1.9f, 40.03f), new Vector3(124.9f, 2.02f, 40.1f), "pipes", 1f);
+        b.Scenery("generator.cable.east", generator, new Vector3(124.9f, 1.9f, 40.03f), new Vector3(124.97f, 2.02f, 44.6f), "pipes", 1f);
         b.Device(new DeviceDef
         {
             Id = "generator.breaker", Room = generator, Position = new Vector3(121.5f, 1.3f, 40.03f), Kind = DeviceKind.BreakerBox, Links = [.. Spotlights],
@@ -144,5 +155,28 @@ public static partial class Barracks
         gate.Lamp("gatehouse.lamp", 0f, 0f, WarmLamp, 5.5f);
         gate.Prop("gatehouse.desk", -2.7f, 1.8f, -0.6f, 2.7f, 0f, 0.9f, "joinery", 1.4f);
         b.Button("alarm.gate", gate.Room, gate.Point(2.97f, -2f, 1.3f), ButtonAction.Alarm, "button_hurt");
+    }
+
+    /// <summary>The width and height of the motor pool's way in: a lorry is 2.3 m wide and 2.5 m high.</summary>
+    public const float MotorDoorWidth = 3.2f, MotorDoorHeight = 2.8f;
+
+    /// <summary>
+    /// A lorry facing north, its nose at <paramref name="z"/>: a cab on its chassis with glass in it, a
+    /// bed at axle height under a canvas tilt, and six wheels. You can see under it, and nothing is under it.
+    /// </summary>
+    private static void Lorry(LevelBuilder b, string id, string room, float x, float z)
+    {
+        b.Prop($"{id}.chassis", room, new Vector3(x + 0.5f, 0.45f, z + 0.2f), new Vector3(x + 1.8f, 0.9f, z + 6.6f), "gun_black", 1f);
+        b.Prop($"{id}.cab", room, new Vector3(x, 0.7f, z), new Vector3(x + 2.3f, 2.3f, z + 2.2f), "cloth_olive", 1.1f);
+        b.Prop($"{id}.bed", room, new Vector3(x, 0.9f, z + 2.2f), new Vector3(x + 2.3f, 1.4f, z + 6.6f), "crate_wood", 1.2f);
+        b.Prop($"{id}.tilt", room, new Vector3(x + 0.1f, 1.4f, z + 2.4f), new Vector3(x + 2.2f, 2.5f, z + 6.6f), "cloth_olive", 1f);
+        b.Scenery($"{id}.screen", room, new Vector3(x + 0.25f, 1.5f, z - 0.05f), new Vector3(x + 2.05f, 2.1f, z), "glass", 1f);
+        b.Scenery($"{id}.lamp.w", room, new Vector3(x + 0.2f, 0.95f, z - 0.04f), new Vector3(x + 0.5f, 1.2f, z), "lamp_glow", 0.3f);
+        b.Scenery($"{id}.lamp.e", room, new Vector3(x + 1.8f, 0.95f, z - 0.04f), new Vector3(x + 2.1f, 1.2f, z), "lamp_glow", 0.3f);
+        foreach (float axle in (float[])[0.5f, 4f, 5.5f])
+        {
+            b.Prop($"{id}.wheel.{axle:0.0}.w", room, new Vector3(x + 0.02f, 0f, z + axle), new Vector3(x + 0.32f, 0.9f, z + axle + 0.9f), "tyre", 0.9f);
+            b.Prop($"{id}.wheel.{axle:0.0}.e", room, new Vector3(x + 1.98f, 0f, z + axle), new Vector3(x + 2.28f, 0.9f, z + axle + 0.9f), "tyre", 0.9f);
+        }
     }
 }

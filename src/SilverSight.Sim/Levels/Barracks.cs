@@ -128,6 +128,12 @@ public static partial class Barracks
         // mission 3.6 m short of the gate).
         yard.SplitAlongX(WireEast);
 
+        // The same at the cut in the south wire, and along the other two sides for good measure: every
+        // piece of ground is then wholly inside the wire or wholly outside it.
+        yard.SplitAlongZ(WireSouth);
+        yard.SplitAlongZ(WireNorth);
+        yard.SplitAlongX(WireWest);
+
         // The two watchtowers stand on legs you can see between, so they are not blocks on the ground:
         // see BuildDressing. (As a block, the north-east one lined up with the generator shed to leave a
         // strip of ground a metre wide that a sentry stuck in.)
@@ -136,7 +142,7 @@ public static partial class Barracks
     /// <summary>What the level's builders share: the level, its ground, and the doors waiting for the ground to be laid.</summary>
     private sealed class Site(LevelBuilder builder, Yard yard, List<string> trouble)
     {
-        private readonly List<(string Room, float X, float Z, float Width, DoorDef? Door)> _doors = [];
+        private readonly List<(string Room, float X, float Z, float Width, float Height, DoorDef? Door)> _doors = [];
         private readonly List<(string Room, Vector2 At, Vector2 Outside, float Width, DoorDef? Door)> _cabinDoors = [];
 
         /// <summary>The cabins set at an angle, by name.</summary>
@@ -200,12 +206,12 @@ public static partial class Barracks
             _roofs.Add((id, new Vector3(x0, bottom, z0), new Vector3(x1, top, z1), texture));
 
         /// <summary>Notes an outside door, in the middle of a building's wall: cut once the ground is laid.</summary>
-        public void Door(string room, float x, float z, float width, DoorDef? door) => _doors.Add((room, x, z, width, door));
+        public void Door(string room, float x, float z, float width, DoorDef? door, float height = 2.1f) => _doors.Add((room, x, z, width, height, door));
 
         /// <summary>Cuts every outside door through to the ground beside it, and puts the roofs on.</summary>
         public void CutDoors()
         {
-            foreach ((string room, float x, float z, float width, DoorDef? door) in _doors)
+            foreach ((string room, float x, float z, float width, float height, DoorDef? door) in _doors)
             {
                 // The ground is on exactly one side of a point in the middle of an outside wall.
                 string ground = string.Empty;
@@ -214,7 +220,7 @@ public static partial class Barracks
                     ground = ground.Length > 0 ? ground : Yard.At(x + dx, z + dz);
                 }
 
-                if (ground.Length == 0 || Builder.Doorway(ground, room, new Vector2(x, z), width, 2.1f, Frame, door).Count == 0)
+                if (ground.Length == 0 || Builder.Doorway(ground, room, new Vector2(x, z), width, height, Frame, door).Count == 0)
                 {
                     Trouble.Add($"The outside door of '{room}' at ({x}, {z}) has no ground to open onto.");
                 }
@@ -275,6 +281,18 @@ public static partial class Barracks
             float halfX = alongX ? wide / 2f : 0.03f, halfZ = alongX ? 0.03f : wide / 2f;
             string ground = site.Yard.At(beyond.X, beyond.Z) is { Length: > 0 } found ? found : site.Yard.At(10f, 110f);
             site.Builder.Scenery(id, ground, new Vector3(middle.X - halfX, bottom, middle.Z - halfZ), new Vector3(middle.X + halfX, top, middle.Z + halfZ), texture, metres, yaw);
+        }
+
+        /// <summary>
+        /// Hangs something flat on the inside of one of its walls, such as the window that shows outside:
+        /// the same <paramref name="side"/> and <paramref name="along"/> as <see cref="OnWall"/>.
+        /// </summary>
+        public void InWall(string id, float along, int side, float wide, float bottom, float top, string texture, float metres, bool alongX = true)
+        {
+            float inside = (alongX ? depth : width) / 2f - 0.03f;
+            Vector3 middle = alongX ? Point(along, side * inside) : Point(side * inside, along);
+            float halfX = alongX ? wide / 2f : 0.02f, halfZ = alongX ? 0.02f : wide / 2f;
+            site.Builder.Scenery(id, room, new Vector3(middle.X - halfX, bottom, middle.Z - halfZ), new Vector3(middle.X + halfX, top, middle.Z + halfZ), texture, metres, yaw);
         }
 
         /// <summary>How far it is turned, in degrees.</summary>

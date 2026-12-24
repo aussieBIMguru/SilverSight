@@ -5634,7 +5634,8 @@
         "Position": [2.5, 2.45, -1],
         "Colour": [1, 0.74, 0.45],
         "Radius": 5.5,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "corridor.2",
@@ -5642,7 +5643,8 @@
         "Position": [7, 2.45, -1],
         "Colour": [1, 0.74, 0.45],
         "Radius": 5.5,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "corridor.3",
@@ -5650,7 +5652,8 @@
         "Position": [11.5, 2.45, -1],
         "Colour": [1, 0.74, 0.45],
         "Radius": 5.5,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "store.1",
@@ -5658,7 +5661,8 @@
         "Position": [1.8, 2.85, -5.3],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 6.5,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "store.2",
@@ -5666,7 +5670,8 @@
         "Position": [4.4, 2.85, -5.3],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 6.5,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "control.1",
@@ -5674,7 +5679,8 @@
         "Position": [8.5, 2.85, -5.3],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 7,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "control.2",
@@ -5682,7 +5688,8 @@
         "Position": [12, 2.85, -5.3],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 7,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "mess.1",
@@ -5690,7 +5697,8 @@
         "Position": [3, 2.85, 2.8],
         "Colour": [1, 0.74, 0.45],
         "Radius": 7,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "stairs.1",
@@ -5698,7 +5706,8 @@
         "Position": [7.8, 2.85, 0.8],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 6,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "stairs.2",
@@ -5706,7 +5715,8 @@
         "Position": [7.8, -0.6, 5],
         "Colour": [0.95, 0.25, 0.18],
         "Radius": 6,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "pump.1",
@@ -5714,7 +5724,8 @@
         "Position": [1.5, -0.55, 2.8],
         "Colour": [0.95, 0.25, 0.18],
         "Radius": 6,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "pump.2",
@@ -5722,7 +5733,8 @@
         "Position": [4.5, -0.55, 2.8],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 5,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "landing.door",
@@ -5730,7 +5742,8 @@
         "Position": [7.8, -0.55, 6.4],
         "Colour": [1, 0.74, 0.45],
         "Radius": 6.5,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "landing.slip",
@@ -5738,7 +5751,8 @@
         "Position": [11.6, -0.55, 8.6],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 5.5,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "move.hall.1",
@@ -5746,7 +5760,8 @@
         "Position": [-11, 4.3, 1.8],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 9,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "move.hall.2",
@@ -5754,7 +5769,8 @@
         "Position": [-7.2, 4.3, 1.8],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 9,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "move.hall.3",
@@ -5762,7 +5778,8 @@
         "Position": [-3.4, 4.3, 1.8],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 9,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "move.gantry.1",
@@ -5770,7 +5787,8 @@
         "Position": [-10.3, 4.3, -7.5],
         "Colour": [1, 0.74, 0.45],
         "Radius": 8,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "move.ramp.1",
@@ -5778,7 +5796,8 @@
         "Position": [-13.3, 4.3, -4.2],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 7,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "move.shaft.1",
@@ -5786,7 +5805,8 @@
         "Position": [-9.1, 4.3, -4.2],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 7,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "move.zig.a",
@@ -5794,7 +5814,8 @@
         "Position": [-6.2, 2.25, -5.45],
         "Colour": [1, 0.74, 0.45],
         "Radius": 5,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "move.zig.b",
@@ -5802,7 +5823,8 @@
         "Position": [-3.7, 2.25, -2.75],
         "Colour": [1, 0.74, 0.45],
         "Radius": 5,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "light.hall.1",
@@ -5810,7 +5832,8 @@
         "Position": [5.2, 2.65, 7.1],
         "Colour": [1, 0.74, 0.45],
         "Radius": 6,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "light.hall.2",
@@ -5818,7 +5841,8 @@
         "Position": [9.2, 2.65, 7.1],
         "Colour": [1.72, 1.8, 1.88],
         "Radius": 8,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "light.hall.3",
@@ -5826,7 +5850,8 @@
         "Position": [12.7, 2.65, 7.1],
         "Colour": [1, 0.74, 0.45],
         "Radius": 6,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "light.bright.1",
@@ -5834,7 +5859,8 @@
         "Position": [13.3, 2.85, 11.2],
         "Colour": [1, 1, 0.94],
         "Radius": 8,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "light.red.1",
@@ -5842,7 +5868,8 @@
         "Position": [5, 2.85, 9.2],
         "Colour": [1, 0.16, 0.1],
         "Radius": 5.5,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "light.red.2",
@@ -5850,7 +5877,8 @@
         "Position": [6.8, 2.85, 11.2],
         "Colour": [0.1, 0.9, 0.5],
         "Radius": 5.5,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "range.lamp.-9",
@@ -5858,7 +5886,8 @@
         "Position": [-9, 3.45, 15.7],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 8.5,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "range.lamp.-3",
@@ -5866,7 +5895,8 @@
         "Position": [-3, 3.45, 15.7],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 8.5,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "range.lamp.3",
@@ -5874,7 +5904,8 @@
         "Position": [3, 3.45, 15.7],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 8.5,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "range.lamp.9",
@@ -5882,7 +5913,8 @@
         "Position": [9, 3.45, 15.7],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 8.5,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "range.lamp.15",
@@ -5890,7 +5922,8 @@
         "Position": [15, 3.45, 15.7],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 8.5,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "range.lamp.21",
@@ -5898,7 +5931,8 @@
         "Position": [21, 3.45, 15.7],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 8.5,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "dummy.lamp.3",
@@ -5906,7 +5940,8 @@
         "Position": [2.5, 3.05, -12.6],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 8,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "dummy.lamp.7",
@@ -5914,7 +5949,8 @@
         "Position": [7, 3.05, -12.6],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 8,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "dummy.lamp.12",
@@ -5922,7 +5958,8 @@
         "Position": [11.5, 3.05, -12.6],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 8,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "barracks.1",
@@ -5930,7 +5967,8 @@
         "Position": [-18.1, 2.85, 1.8],
         "Colour": [1, 0.74, 0.45],
         "Radius": 7,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "wing.lobby.1",
@@ -5938,7 +5976,8 @@
         "Position": [-3.1, 3.05, 7.2],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 7,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "wing.lobby.2",
@@ -5946,7 +5985,8 @@
         "Position": [-3.1, 3.05, 10.4],
         "Colour": [0.86, 0.9, 0.94],
         "Radius": 7,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "wing.office.1",
@@ -5954,7 +5994,8 @@
         "Position": [-8, 3.05, 8.2],
         "Colour": [1, 0.74, 0.45],
         "Radius": 7,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "wing.closet.1",
@@ -5962,7 +6003,8 @@
         "Position": [1, 2.65, 10],
         "Colour": [1, 0.74, 0.45],
         "Radius": 5,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "wing.plant.1",
@@ -5970,7 +6012,8 @@
         "Position": [1.6, 2.65, 6.6],
         "Colour": [0.95, 0.25, 0.18],
         "Radius": 5,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       },
       {
         "Id": "wing.lasers.1",
@@ -5978,7 +6021,8 @@
         "Position": [-21.2, 2.85, 7.1],
         "Colour": [1, 0.74, 0.45],
         "Radius": 5,
-        "Breakable": true
+        "Breakable": true,
+        "Bare": false
       }
     ],
     "MovingLights": [
