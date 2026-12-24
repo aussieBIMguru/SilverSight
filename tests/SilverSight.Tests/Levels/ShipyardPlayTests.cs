@@ -208,14 +208,16 @@ public sealed class ShipyardPlayTests(ITestOutputHelper output)
             run.Walk((184f, 26.25f), (180.5f, 26.25f));
         }
 
-        // Out of the rows on their dark side, to the dark ground short of the last lamp's pool.
-        run.Walk((180.5f, 34f), (184.5f, 40f), (188.8f, 44.6f));
+        // The shed's searchlight man first, from under him at the east end of the rows: his light sweeps
+        // the ground her bridge is shot from, and would show you to it.
+        run.Walk((180.5f, 24f), (196.2f, 24f), (196.2f, 26f));
+        Clear(Shipyard.Spotters[1]);
 
-        // Her bridge, from the dark between the last two lamps; then the shed's searchlight man from below him.
+        // Then her bridge, from the dark ground short of the last lamp's pool.
+        run.Walk((196.2f, 34f), (188.8f, 44.6f));
+        run.Wait(0.3f);
         Assert.True(sim.Guards.PlayerDarkness > 0.55f, $"The ground the bridge is shot from is lit: darkness {sim.Guards.PlayerDarkness:0.00}.");
         Clear(Shipyard.Snipers[2]);
-        run.Walk((198.5f, 44f));
-        Clear(Shipyard.Spotters[1]);
         if (covert)
         {
             Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("spotters"));

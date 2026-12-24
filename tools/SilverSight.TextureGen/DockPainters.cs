@@ -17,7 +17,7 @@ internal static class DockPainters
     /// </summary>
     public static Canvas QuayConcrete()
     {
-        Rgba concrete = C(0x42464A), joint = C(0x24272A), sheen = C(0x525A62), stain = C(0x34373A);
+        Rgba concrete = C(0x6E747A), joint = C(0x3A3E42), sheen = C(0x8A949E), stain = C(0x5A5F64);
         return new Canvas(S, S).Paint((x, y) =>
         {
             if (x % 32 == 0 || y % 32 == 0)
@@ -34,7 +34,7 @@ internal static class DockPainters
     /// <summary>Corrugated iron, grey-green, upright: a lit crest and a dark trough every eight pixels, with rust in patches.</summary>
     public static Canvas ShedIron()
     {
-        Rgba iron = C(0x4A5450), rust = C(0x6A4028);
+        Rgba iron = C(0x66706A), rust = C(0x7A4A2E);
         return new Canvas(S, S).Paint((x, y) =>
         {
             int across = x % 8;

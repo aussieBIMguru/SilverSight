@@ -75,14 +75,14 @@ public static partial class Shipyard
     private static readonly RoomLook RoofLook = new("shed_iron", "roof_felt", "roof_felt");
     private static readonly RoomLook CabLook = new("crane_steel", "grating", "crane_steel");
     private static readonly RoomLook Inside = new("concrete_wall", "floor_tiles", "ceiling_panels");
-    private static readonly RoomLook BoxLook = new("container_rust", "deck_plate", "container_rust");
+    private static readonly RoomLook BoxLook = new("shed_iron", "deck_plate", "shed_iron");
     private static readonly RoomLook Frame = new("door_frame", "concrete_floor", "door_frame");
 
     /// <summary>
     /// Night under cloud: under the line the guards count as dark (<see cref="Actors.GuardTuning.DarkBelow"/>),
     /// so the ground between the lamps hides you. A first guess.
     /// </summary>
-    public static readonly Vector3 Night = new(0.14f, 0.155f, 0.195f);
+    public static readonly Vector3 Night = new(0.16f, 0.175f, 0.215f);
 
     private static readonly Vector3 Murk = new(0.05f, 0.062f, 0.08f);
     private static readonly Vector3 SodiumLamp = new(2f, 1.45f, 0.75f);
@@ -231,12 +231,12 @@ public static partial class Shipyard
         (float dx, float dz) = (WestStackX[2], RowZ[3]);
         string drop = b.Box(DropBox, dx + Wall, dz + Wall, dx + StackLong - Wall, dz + StackDeep - Wall, 0f, 2.3f, BoxLook, Dim);
         s.Door(drop, dx + StackLong - Wall / 2f, dz + StackDeep / 2f, 1.3f, BoxDoor);
-        b.BareLamp("box.drop.lamp", drop, new Vector3(dx + 2f, 0.9f, dz + StackDeep / 2f), RedLamp * 0.5f, 3.5f);
+        b.Lamp("box.drop.lamp", drop, new Vector3(dx + 4f, 2.15f, dz + StackDeep / 2f), RedLamp * 0.8f, 6f);
 
         (float cx, float cz) = (EastStackX[2], RowZ[2]);
         string cargo = b.Box(CargoBox, cx + Wall, cz + Wall, cx + StackLong - Wall, cz + StackDeep - Wall, 0f, 2.3f, BoxLook, Dim);
         s.Door(cargo, cx + Wall / 2f, cz + StackDeep / 2f, 1.3f, BoxDoor);
-        b.BareLamp("box.cargo.lamp", cargo, new Vector3(cx + StackLong - 2f, 0.9f, cz + StackDeep / 2f), WarmLamp * 0.5f, 3.5f);
+        b.Lamp("box.cargo.lamp", cargo, new Vector3(cx + 5f, 2.15f, cz + StackDeep / 2f), WarmLamp * 0.9f, 6f);
     }
 
     /// <summary>
