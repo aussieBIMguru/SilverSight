@@ -15,6 +15,9 @@ namespace SilverSight.Sim;
 // is forced only from the side without the bar; a floor is warned of before it is lost and is not lost
 // while the player is on it; the place cannot be held from outside it; and barred doors stop the
 // clock that ends the siege, so barring everything delays them and does not run them out of time.
+//
+// After the second (25 Dec 2026): only a bar being forced stops that clock; a man on a bar's own side
+// lifts it; and the men waiting in plain view before the first wave rouse it if they see you or are hit.
 public sealed partial class GameSim
 {
     /// <summary>Seconds of being forced that a bar on a door holds for.</summary>
@@ -54,6 +57,14 @@ public sealed partial class GameSim
     private float _pressIn, _thumpIn, _broughtForward, _sinceWave, _overClock;
     private bool _awaySaid;
     private Vector2?[]? _barSides;
+    private float[]? _barLifting;
+    private bool _forcingNow;
+
+    /// <summary>Seconds an attacker on a bar's own side takes to lift it.</summary>
+    public const float BarLiftSeconds = 1.5f;
+
+    /// <summary>How far off a man posted outside a place under siege knows the player when he sees them, in metres.</summary>
+    public const float SentrySeesMetres = 30f;
 
     /// <summary>Seconds the siege's clock has run: it stops while the player is outside the place being held.</summary>
     public float SiegeSeconds { get; private set; }
@@ -101,6 +112,14 @@ public sealed partial class GameSim
         SiegeSeconds += ran;
         _sinceWave += ran;
 
+        // The men posted outside before it starts are not scenery: if one of them sees the player, or is
+        // shot at, the first lot come at once.
+        if (SiegeWavesOut == 0 && NextWaveIn > 0f && Guards.SentryRoused(SiegeDef.FirstWave, SeenPlayer(), SentrySeesMetres))
+        {
+            _broughtForward += NextWaveIn;
+            Messages.Add("THEY HAVE SEEN YOU");
+        }
+
         // The last lot all but down, and more to come: they do not wait for the clock.
         bool more = SiegeWavesOut < siege.WaveSeconds.Length;
         if (more && SiegeWavesOut > 0 && _sinceWave > EarlyAfterSeconds && NextWaveIn > WaveWarningSeconds
@@ -142,7 +161,10 @@ public sealed partial class GameSim
         // up. That time does not run while a door is barred against them or the player is away.
         if (SiegeWavesOut >= siege.WaveSeconds.Length)
         {
-            bool held = AwayFromThePlace || Array.IndexOf(State.DoorBarred, true) >= 0;
+            // Only a bar that is being forced holds the clock. A bar nobody is at holds nothing: with
+            // any barred door stopping it, a door barred where no attacker could come to it left the
+            // siege with no end.
+            bool held = AwayFromThePlace || _forcingNow;
             _overClock += held ? 0f : stepSeconds;
             bool allDown = _sinceWave > 1f && Guards.AttackersUp(SiegeDef.FirstWave, null, out _) == 0;
             if (allDown || _overClock >= siege.OverSeconds)
@@ -228,6 +250,7 @@ public sealed partial class GameSim
     private void StepDoorBars(float stepSeconds)
     {
         bool thump = false;
+        _forcingNow = false;
         _thumpIn -= stepSeconds;
         for (int door = 0; door < State.DoorBarred.Length; door++)
         {
@@ -241,11 +264,31 @@ public sealed partial class GameSim
             Vector2 middle = (portal.A + portal.B) / 2f, along = Vector2.Normalize(portal.B - portal.A), across = new(-along.Y, along.X);
             _barSides[door] ??= Devices.BarSideOf(door) is Vector2 bar ? across * (Vector2.Dot(bar - middle, across) >= 0f ? -1f : 1f) : Vector2.Zero;
             Vector3 at = new(middle.X, portal.Def.SillY, middle.Y);
-            if (!Guards.AnyoneForcing(at, _barSides[door]!.Value, BarForceMetres))
+            Vector2 farSide = _barSides[door]!.Value;
+
+            // A man on the bar's own side does not stand looking at it: he lifts it.
+            _barLifting ??= new float[State.DoorBarred.Length];
+            if (farSide != Vector2.Zero && Guards.AnyoneForcing(at, -farSide, BarForceMetres))
+            {
+                _barLifting[door] += stepSeconds;
+                if (_barLifting[door] >= BarLiftSeconds)
+                {
+                    _barLifting[door] = 0f;
+                    Devices.LiftBar(door, Messages);
+                    continue;
+                }
+            }
+            else
+            {
+                _barLifting[door] = 0f;
+            }
+
+            if (!Guards.AnyoneForcing(at, farSide, BarForceMetres))
             {
                 continue;
             }
 
+            _forcingNow = true;
             State.BarForced[door] += stepSeconds;
             if (State.BarForced[door] >= BarHoldSeconds)
             {

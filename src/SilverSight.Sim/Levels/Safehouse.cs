@@ -113,6 +113,7 @@ public static partial class Safehouse
         {
             // Dawn over the roofs; the ground beyond the walls is only ever seen from a window.
             Sky = new SkyDef(DawnZenith, DawnHorizon, -0.3f, "cobbles", built.Sky.SkyTexture),
+            RoundsLeave = true,
             Siege = new SiegeDef
             {
                 WaveSeconds = [FirstWaveSeconds, FirstWaveSeconds + WaveGapSeconds, FirstWaveSeconds + WaveGapSeconds * 2f],
@@ -318,7 +319,7 @@ public static partial class Safehouse
         float high = FloorY(Roof) + 0.8f;
         // The far side of each is drawn as a rail the height of a house front. It looks the same, and
         // it makes them rooms that are seen from any window or from the roof, as the open air is: the
-        // street and the yard are down there to look at. (They cannot be shot into from a window: stacked
+        // street and the yard are down there to look at. (They cannot be shot into from a window, nor seen out of from below: a round that leaves the rooms is gone, RoundsLeave. Stacked
         // windows cannot each open onto one room's edge. See the round file.)
         string street = b.Box(Street, -6f, -9f, Width + 6f, -Wall, 0f, high, Outside, room => Open(room) with
         {

@@ -371,7 +371,11 @@ public sealed class SafehouseTests(ITestOutputHelper output)
             Run(sim, Safehouse.FirstWaveSeconds + Safehouse.WaveGapSeconds * 2f + Safehouse.OverSeconds + 30f);
             Assert.True(sim.AwayFromThePlace);
             Assert.Contains("THE HOUSE IS NOT HELD FROM OUT HERE", sim.Messages);
-            Assert.Equal(0, sim.SiegeWavesOut);
+
+            // In the culvert nothing starts. In the street the two men watching the door see you, and
+            // that brings the first lot (second review): but the clock still waits, and no more come.
+            Assert.Equal(room == Safehouse.Street ? 1 : 0, sim.SiegeWavesOut);
+            Assert.True(sim.SiegeSeconds < 1f);
             Assert.False(sim.SiegeOver);
             Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
             Assert.NotEqual(ObjectiveState.Done, sim.Mission.StateOf("hold"));
@@ -444,7 +448,12 @@ public sealed class SafehouseTests(ITestOutputHelper output)
         GuardState man = Put(sim, 0, new Vector3(4.9f, y, 3f), Safehouse.Room(2, "a.front"));
         Run(sim, 3f);
         Assert.Equal(0f, sim.State.BarForced[barred]);
+
+        // What he does do, being on the bar's side, is lift it (second review); it is dropped again here.
+        Assert.False(sim.State.DoorBarred[barred]);
+        Assert.Contains("THEY HAVE LIFTED A BAR", sim.Messages);
         sim.Figures.Place(man.Figure, new Vector3(2.8f, y, 3f), 0f, level.RoomIndex(Safehouse.Landing(2, true)));
+        sim.State.DoorBarred[barred] = true;
         Run(sim, 3f);
         Assert.InRange(sim.State.BarForced[barred], 2.5f, 3.1f);
 
