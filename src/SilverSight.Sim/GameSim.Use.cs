@@ -89,6 +89,13 @@ public sealed partial class GameSim
             return false;
         }
 
+        // A shutter on its motor is not stopped by a hand: once it is going up it goes up (PRISON).
+        if (Doors.Phase(door) is DoorPhase.Opening or DoorPhase.Open && Level.Portals[Level.Doors[door]].Def.Door is { OpenSeconds: > SlowDoorSeconds })
+        {
+            Messages.Add(Doors.Phase(door) == DoorPhase.Open ? "IT IS UP" : "IT IS RISING");
+            return true;
+        }
+
         // A locked door, or one with no handle on this side, says so and stays shut.
         if (Devices.MayOpen(door, Player.Room, new Vector2(Player.Position.X, Player.Position.Z), out string why))
         {
@@ -102,6 +109,9 @@ public sealed partial class GameSim
 
         return true;
     }
+
+    /// <summary>A door that takes longer than this to open is a motor's, not a hand's: Use does not turn it back, in seconds.</summary>
+    public const float SlowDoorSeconds = 10f;
 
     private void PressButton(int index)
     {

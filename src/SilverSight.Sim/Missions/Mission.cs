@@ -154,6 +154,9 @@ public sealed partial class Mission
     /// <summary>What goes in front of a radio line's words in the messages, so whoever plays its voice can tell it apart.</summary>
     public const string RadioPrefix = "RADIO: ";
 
+    /// <summary>What goes in front instead where the words come over a loudspeaker (<see cref="MissionDef.Loudspeaker"/>).</summary>
+    public const string SpeakerPrefix = "LOUDSPEAKER: ";
+
     /// <summary>The level's mission, or null if it has none.</summary>
     public MissionDef? Def { get; }
 
@@ -410,7 +413,7 @@ public sealed partial class Mission
         }
         else if (objective.Radio is not null)
         {
-            sim.Messages.Add(RadioPrefix + objective.Radio.ToUpperInvariant());
+            sim.Messages.Add((Def?.Loudspeaker == true ? SpeakerPrefix : RadioPrefix) + objective.Radio.ToUpperInvariant());
         }
         else if (!IsKept(objective.Kind))
         {

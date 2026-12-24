@@ -502,7 +502,7 @@ public sealed partial class Devices
                 return status.Opened ? (string.Empty, 0f, UseAnswer.Nothing) : ("BURN THE PAPERS", def.UseSeconds > 0f ? def.UseSeconds : BurnSeconds, UseAnswer.Possible);
 
             case DeviceKind.Recorder:
-                return status.Opened ? ("TAPES WIPED", 0f, UseAnswer.Nothing) : ("WIPE THE TAPES", def.UseSeconds > 0f ? def.UseSeconds : WipeSeconds, UseAnswer.Possible);
+                return status.Opened ? (def.Says?.Done ?? "TAPES WIPED", 0f, UseAnswer.Nothing) : (def.Says?.Prompt ?? "WIPE THE TAPES", def.UseSeconds > 0f ? def.UseSeconds : WipeSeconds, UseAnswer.Possible);
 
             case DeviceKind.Tap:
                 return !HasKettle ? (string.Empty, 0f, UseAnswer.Nothing)
@@ -619,7 +619,7 @@ public sealed partial class Devices
 
             case DeviceKind.Recorder:
                 status.Opened = true;
-                messages.Add("THE TAPES ARE WIPED: TONIGHT WAS NEVER RECORDED");
+                messages.Add(def.Says?.Message ?? "THE TAPES ARE WIPED: TONIGHT WAS NEVER RECORDED");
                 break;
 
             case DeviceKind.Brake:

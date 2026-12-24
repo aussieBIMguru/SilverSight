@@ -12,7 +12,7 @@ public sealed class TextureGenTests
     [Fact]
     public void Catalogue_HasItsTextures_WithUniqueFileSafeNames()
     {
-        Assert.InRange(TextureCatalog.All.Count, 28, 200);
+        Assert.InRange(TextureCatalog.All.Count, 28, 260);
         Assert.Equal(TextureCatalog.All.Count, TextureCatalog.All.Select(spec => spec.Name).Distinct().Count());
         Assert.All(TextureCatalog.All, spec => Assert.Matches("^[a-z0-9_]+$", spec.Name));
     }

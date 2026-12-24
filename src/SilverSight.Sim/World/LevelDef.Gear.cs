@@ -185,6 +185,12 @@ public enum DeviceKind
     Recorder,
 }
 
+/// <summary>A device's own words, where the usual ones do not fit.</summary>
+/// <param name="Prompt">What the Use prompt says before it is worked.</param>
+/// <param name="Done">What the prompt says afterwards.</param>
+/// <param name="Message">What the screen says as it is done.</param>
+public sealed record DeviceWords(string Prompt, string Done, string Message);
+
 /// <summary>A device in the level. Every device has a state, a need, a use time and links; the rest depends on its kind.</summary>
 public sealed record DeviceDef
 {
@@ -268,6 +274,12 @@ public sealed record DeviceDef
     /// off until someone restores it. A switch that buys a few seconds, not a way of turning things off.
     /// </summary>
     public float RestoreSeconds { get; init; }
+
+    /// <summary>
+    /// For a recorder: what its prompt says, what it says once done, and what the screen says as it is
+    /// done, where they are not about tapes (PRISON's records terminal wipes a file). Null for the usual.
+    /// </summary>
+    public DeviceWords? Says { get; init; }
 
     /// <summary>
     /// True when a mission needs this thing whole. Destroying it is said at once, on screen and as an event,

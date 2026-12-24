@@ -179,6 +179,14 @@ public sealed class PlayerWeapons
         if (isNew)
         {
             _slots.Add(new WeaponSlot(weapon));
+            if (_slots.Count == 1)
+            {
+                // The first thing ever taken up, by someone who had nothing: it comes straight to hand.
+                CurrentIndex = 0;
+                BareHanded = false;
+                Enter(WeaponPhase.Raising);
+            }
+
             return _slots.Count - 1;
         }
 
@@ -229,6 +237,29 @@ public sealed class PlayerWeapons
 
         if (Current is not WeaponSlot slot)
         {
+            // Nothing carried at all (PRISON's cell): the hands still strike.
+            if (Phase == WeaponPhase.Striking)
+            {
+                if (!_struck && PhaseSeconds >= StrikeLandsSeconds)
+                {
+                    _struck = true;
+                    return WeaponSignal.StrikeLanded;
+                }
+
+                if (PhaseSeconds >= StrikeSeconds)
+                {
+                    BareHanded = false;
+                    Enter(WeaponPhase.Holstered);
+                }
+            }
+            else if ((pressed & (CommandButtons.Melee | CommandButtons.Fire)) != 0)
+            {
+                _struck = false;
+                BareHanded = true;
+                Enter(WeaponPhase.Striking);
+                return WeaponSignal.StrikeStarted;
+            }
+
             return WeaponSignal.None;
         }
 

@@ -79,7 +79,17 @@ public static partial class StoryBook
             "She warned of a guard before any camera could have shown him.",
             "A matchbook: a time, and a crate number.",
             "A running man drops what is in his hand. Try under the last lamp. O."),
-        null, null, null, null, null,
+        null,
+
+        // No folder went with this one (STORY, mission 9): the account is Marsh's alone, written after.
+        new("PRISON",
+            "No order was cut. Sparrow was held in a prison that is on nobody's books, staffed by hired men and women in black.",
+            "Their file says Sparrow is WARDEN. The payments, the dates and the signatures all fit. Hask opened the last door.",
+            "It is beautiful work. I typed none of it. O.", true,
+            "The guards wore no badge and answered to no service. Somebody pays them out of her own pocket.",
+            "Sparrow's own file, with a closing date already typed.",
+            "They keep a file on everyone they keep. Yours was on the desk, not in the drawer. O."),
+        null, null, null,
     ];
 
     /// <summary>The sheets for the twelve missions: an account and a page of clues each, the account's tab locked until the mission is closed.</summary>

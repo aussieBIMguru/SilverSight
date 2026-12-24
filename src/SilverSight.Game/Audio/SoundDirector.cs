@@ -81,6 +81,8 @@ public sealed partial class SoundDirector : IDisposable
         _player.LoadLoop(Music.ArchiveTense, Music.RenderArchiveTense());
         _player.LoadLoop(Music.JungleCalm, Music.RenderJungleCalm());
         _player.LoadLoop(Music.JungleTense, Music.RenderJungleTense());
+        _player.LoadLoop(Music.PrisonCalm, Music.RenderPrisonCalm());
+        _player.LoadLoop(Music.PrisonTense, Music.RenderPrisonTense());
         _player.LoadLoop(Music.ShipyardCalm, Music.RenderShipyardCalm());
         _player.LoadLoop(Music.ShipyardTense, Music.RenderShipyardTense());
         _player.LoadLoop(Sounds.DataLoop, Sounds.RenderDataLoop());
@@ -640,6 +642,11 @@ public sealed partial class SoundDirector : IDisposable
                 {
                     _player.Play(Voices.Name(Voices.RadioOf(sim.Level.Def.Mission), message[Voices.RadioPrefix.Length..]), 0.9f);
                 }
+            }
+            else if (message.StartsWith(SilverSight.Sim.Missions.Mission.SpeakerPrefix, StringComparison.Ordinal) && SpokenWords)
+            {
+                // A loudspeaker in the building (PRISON): the same voice, no click, and everywhere at once.
+                _player.Play(Voices.Name(Voices.RadioOf(sim.Level.Def.Mission), message[SilverSight.Sim.Missions.Mission.SpeakerPrefix.Length..]), 1f);
             }
         }
     }
