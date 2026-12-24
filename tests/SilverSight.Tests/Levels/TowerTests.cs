@@ -83,11 +83,15 @@ public sealed class TowerTests(ITestOutputHelper output)
             Assert.True(until(), $"Use at ({x}, {z}) did nothing in {seconds} s, from {sim.Player.Position} in {Room}. Prompt: '{sim.Devices.Prompt.Text}'.");
         }
 
-        /// <summary>Down a stair from the landing above to the landing below: along the gallery, across the top, down the flight.</summary>
-        public void Down(bool west)
+        /// <summary>
+        /// Down a stair from the landing of a floor to the landing below: along the gallery, across the
+        /// top, down the flight. The flight to the lobby is twice as long as the others.
+        /// </summary>
+        public void Down(bool west, int from)
         {
             float gallery = west ? 2.6f : Tower.Width - 2.6f, flight = west ? 0.85f : Tower.Width - 0.85f;
-            Walk((gallery, 5f), (gallery, 12.6f), (flight, 12.6f), (flight, 5f));
+            float top = Tower.FlightZ1(from - 1) + 1.3f;
+            Walk((gallery, 5f), (gallery, top), (flight, top), (flight, 5f));
         }
     }
 
@@ -216,6 +220,85 @@ public sealed class TowerTests(ITestOutputHelper output)
         Assert.False(sim.Guards.AlarmOn);
         Assert.Equal(0, sim.PartiesOut);
         Assert.Equal(100f, sim.Vitals.Health);
+    }
+
+    [Fact]
+    public void EveryFloorIsGlassToTheCity_TheTradingFloorIsOneHall_AndTheLobbyIsTallBehindAGlassFront()
+    {
+        // R29's review: "a few small dim boxes", "no windows where it matters", "nothing to hide behind".
+        Level level = Build();
+        float GlassOf(Func<string, bool> inside, Func<Room, bool> outside)
+        {
+            float metres = 0f;
+            foreach (Portal portal in level.Portals)
+            {
+                Room a = level.Rooms[portal.RoomA], b = level.Rooms[portal.RoomB];
+                if (portal.Def.Fence && ((inside(a.Def.Id) && outside(b)) || (inside(b.Def.Id) && outside(a))))
+                {
+                    metres += Vector2.Distance(portal.A, portal.B);
+                }
+            }
+
+            return metres;
+        }
+
+        // Every floor above the lobby: most of its street side is glass onto open air, and its back is glazed too.
+        for (int floor = Tower.Trading; floor <= Tower.Penthouse; floor++)
+        {
+            string prefix = $"f{floor}.";
+            float front = GlassOf(id => id.StartsWith(prefix, StringComparison.Ordinal), room => room.Def.OpenSky && room.Def.Id.Contains(".win", StringComparison.Ordinal));
+            float back = GlassOf(id => id.StartsWith(prefix, StringComparison.Ordinal), room => room.Def.OpenSky && room.Def.Id.Contains(".back", StringComparison.Ordinal));
+            output.WriteLine($"floor {floor}: {front:0.0} m of glass on the street, {back:0.0} m behind.");
+            Assert.True(front >= (floor == Tower.Records ? 22f : 30f), $"Floor {floor} has only {front:0.0} m of glass on the street.");
+            // The records floor keeps its strongroom and its guard room blind.
+            Assert.True(back >= (floor == Tower.Records ? 5f : 9f), $"Floor {floor} has only {back:0.0} m of glass at the back.");
+        }
+
+        // The trading floor is one hall, with a gallery reached by steps, and things in it to stand behind.
+        Room hall = level.Rooms.First(room => room.Def.Id == Tower.Room(Tower.Trading, "b"));
+        float width = hall.Def.Outline.Max(point => point.X) - hall.Def.Outline.Min(point => point.X), depth = hall.Def.Outline.Max(point => point.Y) - hall.Def.Outline.Min(point => point.Y);
+        Assert.True(width * depth >= 450f, $"The trading hall is {width:0.0} by {depth:0.0} m.");
+        Assert.Contains(level.Rooms, room => room.Def.Id == Tower.Room(Tower.Trading, "b.gallery") && room.Def.FloorY > Tower.FloorY(Tower.Trading) + 0.5f);
+        int Standing(string room) => level.Def.Props.Count(prop => prop.Room == room && !prop.Glass && prop.Max.Y - prop.Min.Y >= 1.9f);
+        Assert.Equal(Tower.HallPillars.Count + Tower.PriceBoards.Count, Standing(hall.Def.Id));
+        Assert.True(Tower.StandingCover >= 2f);
+
+        // The lobby is two storeys high, its front is glass onto the street, and it has pillars.
+        Room lobby = level.Rooms.First(room => room.Def.Id == Tower.Room(Tower.Lobby, "b"));
+        Assert.True(lobby.Def.CeilingY - lobby.Def.FloorY >= 6f);
+        Assert.True(GlassOf(id => id.StartsWith("f0.front", StringComparison.Ordinal), room => room.Def.Id == Tower.Street) >= 20f);
+        Assert.True(Standing(lobby.Def.Id) >= Tower.LobbyPillars.Count);
+    }
+
+    [Fact]
+    public void TheLifts_StandOpenUntilTheAlarm_ThenShutForGood_AndNobodyIsShutIn()
+    {
+        Level level = Build();
+        int[] lifts = [.. Enumerable.Range(0, level.Doors.Count).Where(door => level.Portals[level.Doors[door]].Def.Door is { ShutsOnAlarm: true })];
+        Assert.Equal(5, lifts.Length);
+
+        GameSim sim = Bays.NewSim(level, Tower.Bay, Difficulty.Agent);
+        SendGuardsAway(sim);
+        Run(sim, 1f);
+        Assert.False(sim.LockedDown);
+        Assert.All(lifts, door => Assert.Equal(DoorPhase.Open, sim.Doors.Phase(door)));
+        sim.Guards.RaiseAlarmAt(sim.Player.Position, sim.Player.Room, sim.Events);
+        Run(sim, 2f);
+        Assert.True(sim.LockedDown);
+        Assert.All(lifts, door => Assert.Equal(DoorPhase.Closed, sim.Doors.Phase(door)));
+        Assert.All(lifts, door => Assert.True(sim.State.DoorBarred[door]));
+
+        // Stood in a car when it rings: that one is left open, the rest shut.
+        GameSim inside = Bays.NewSimAt(level, Tower.Bay, Difficulty.Agent, new Vector3((Tower.LiftX0 + Tower.LiftX1) / 2f, Tower.FloorY(Tower.Records), Tower.LiftZ1 - 0.8f), 0f);
+        SendGuardsAway(inside);
+        Run(inside, 0.5f);
+        Assert.Equal(Tower.Room(Tower.Records, "lift"), level.Rooms[inside.Player.Room].Def.Id);
+        inside.Guards.RaiseAlarmAt(inside.Player.Position, inside.Player.Room, inside.Events);
+        Run(inside, 2f);
+        int mine = lifts.Single(door => level.Rooms[level.Portals[level.Doors[door]].RoomA].Def.Id == Tower.Room(Tower.Records, "lift") || level.Rooms[level.Portals[level.Doors[door]].RoomB].Def.Id == Tower.Room(Tower.Records, "lift"));
+        Assert.Equal(DoorPhase.Open, inside.Doors.Phase(mine));
+        Assert.False(inside.State.DoorBarred[mine]);
+        Assert.All(lifts.Where(door => door != mine), door => Assert.Equal(DoorPhase.Closed, inside.Doors.Phase(door)));
     }
 
     [Fact]

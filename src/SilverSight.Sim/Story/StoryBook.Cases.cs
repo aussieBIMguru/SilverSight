@@ -102,7 +102,7 @@ public static partial class StoryBook
             "Calder & Voss surveys nothing. It buys fuel, cable and concrete, and ships all of it to one island with a mountain on it.",
             "A survey company with no surveyors. I have filed it under Fiction. O.", true,
             "The fuel goes out every month. Nothing has ever come back.",
-            "A cancelled cheque from the partners' safe. The payee's mark is a circle cut by a single line.",
+            "A cancelled cheque from behind the chairman's picture. The payee's mark is a circle cut by a single line.",
             "Partners keep what could hang them where they can see it. Try behind the chairman's picture. O."),
         new("CAVES",
             "Landed on the north beach. In by the sea cave with the tide behind, and up through the caverns to the base's back door.",

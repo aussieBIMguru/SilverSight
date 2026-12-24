@@ -272,6 +272,18 @@ public static class TextureCatalog
         // The prison with no name (PRISON)
         new("uniform_black", Tiling.None, PeoplePainters.UniformBlack),
         new("cap_black", Tiling.None, PeoplePainters.CapBlack),
+
+        // A city office tower at night (TOWER)
+        new("glass_wall", Tiling.Across, TowerPainters.GlassWall),
+        new("wall_panelled", Tiling.Across, TowerPainters.WallPanelled),
+        new("wall_office", Tiling.Across, TowerPainters.WallOffice),
+        new("carpet_grey", Tiling.Both, TowerPainters.CarpetGrey),
+        new("marble_wall", Tiling.Both, TowerPainters.MarbleWall),
+        new("ticker_board", Tiling.Both, TowerPainters.TickerBoard),
+        new("lift_door", Tiling.None, TowerPainters.LiftDoor),
+        new("asphalt", Tiling.Both, TowerPainters.Asphalt),
+        new("car_paint", Tiling.Across, TowerPainters.CarPaint),
+        new("tower_lit", Tiling.Both, TowerPainters.TowerLit),
     ];
 }
 

@@ -470,7 +470,8 @@
           "StartsOpen": false,
           "Locked": false,
           "OneWay": false,
-          "Window": false
+          "Window": false,
+          "ShutsOnAlarm": false
         },
         "Fence": false
       },
@@ -490,7 +491,8 @@
           "StartsOpen": false,
           "Locked": false,
           "OneWay": false,
-          "Window": false
+          "Window": false,
+          "ShutsOnAlarm": false
         },
         "Fence": false
       },
@@ -510,7 +512,8 @@
           "StartsOpen": false,
           "Locked": true,
           "OneWay": false,
-          "Window": false
+          "Window": false,
+          "ShutsOnAlarm": false
         },
         "Fence": false
       }

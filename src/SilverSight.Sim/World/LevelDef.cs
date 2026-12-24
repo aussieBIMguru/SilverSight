@@ -133,7 +133,15 @@ public enum DoorKind
 /// </param>
 public sealed record DoorDef(
     DoorKind Kind, string Texture, float OpenSeconds = 0.7f, float HoldSeconds = 4f, bool StartsOpen = false,
-    bool Locked = false, bool OneWay = false, bool Window = false);
+    bool Locked = false, bool OneWay = false, bool Window = false)
+{
+    /// <summary>
+    /// True for a door that shuts and is barred the moment the alarm first rings (TOWER's lifts: Gavin's
+    /// review, 25 Dec 2026, "the lifts do nothing at the trip"). One standing open shuts; none opens again.
+    /// A door with the player in the dead-end room behind it is left alone, so nobody is shut in.
+    /// </summary>
+    public bool ShutsOnAlarm { get; init; }
+}
 
 /// <summary>An opening between two rooms along a shared stretch of edge.</summary>
 public sealed record PortalDef
