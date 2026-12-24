@@ -8,6 +8,14 @@ namespace SilverSight.Sim.Levels;
 // nowhere until it rings, and then come out of two of the huts; two more wake in the third.
 public static partial class Barracks
 {
+    /// <summary>
+    /// How far east the hall man stands, 1.4 m inside the front door at x = 96 and facing it. A first
+    /// guess until played: near enough that nobody comes in past him, and more than a walking step's
+    /// carry (3 m) from the way between the corridor and the duty room's door at x = 100, so someone
+    /// who walks across behind his back is not heard. Running there is heard: 8 m.
+    /// </summary>
+    public const float HallPostX = 97.4f;
+
     private static void BuildPeople(Site s)
     {
         LevelBuilder b = s.Builder;
@@ -85,10 +93,17 @@ public static partial class Barracks
         // The radio hut: the clerk, who is no soldier.
         b.Person("clerk", s.Cabins["radio"].Room, s.Cabins["radio"].Point(-1f, -2.2f), s.Cabins["radio"].Facing(0f), "clerk", FigureRole.Civilian);
 
-        // The headquarters. The duty officer has the only card for the office door; one man walks the
-        // hall and the corridor, one the corridor upstairs; and the commandant is asleep.
+        // The headquarters. The duty officer has the only card for the office door; one man stands in
+        // the hall, one walks the corridor upstairs; and the commandant is asleep.
         b.Guard("officer.duty", "hq.duty", new Vector3(98f, 0f, 56.4f), 180f, Officer(Post("post.duty.desk", 98f, 56.4f, 180f, "hq.duty"), Post("post.duty.door", 100f, 58.6f, 180f, "hq.duty")) with { Carries = CardLevel.Blue });
-        b.Guard("soldier.hall", "hq.hall", new Vector3(101f, 0f, 63f), -90f, Soldier(Post("post.hall", 101f, 63f, -90f, "hq.hall"), Post("post.corridor.south", 106.1f, 70f, 0f, "hq.corridor"), Post("post.corridor.north", 106.1f, 56f, 180f, "hq.corridor")), "soldier");
+
+        // The hall man is the front door's: he stands a few steps inside it, facing it, and the hall is
+        // no place for a soldier (see the mission's restricted rooms). Whoever comes in by the front
+        // walks into his face; whoever comes in by the side door and the corridor comes up behind him.
+        // (He used to walk the hall and the corridor, twenty-odd seconds away for every four at his post,
+        // and the hall was free to anyone in a coat: the side-door key was worth nothing. Gavin, 24 Dec
+        // 2026: "Restrict the side door like we had before?")
+        b.Guard("soldier.hall", "hq.hall", new Vector3(HallPostX, 0f, 63f), 90f, Soldier(Post("post.hall", HallPostX, 63f, 90f, "hq.hall")), "soldier");
         b.Guard("soldier.upper", "hq.upper", new Vector3(106.1f, UpperY, 56f), 180f, Soldier(Post("post.upper.north", 106.1f, 56f, 180f, "hq.upper", UpperY), Post("post.upper.south", 106.1f, 70.4f, 0f, "hq.upper", UpperY)), "soldier");
         b.Guard("commandant", "hq.bedroom", new Vector3(97.4f, UpperY + 0.5f, 54.9f), -90f, new GuardDef(GuardKind.Officer, Asleep: true), "commandant");
 
@@ -127,16 +142,17 @@ public static partial class Barracks
             [
                 "The garrison holds a file on arms moving through the district, in the commandant's own safe. Bring it out unopened, to my hand only.",
                 "The wire is cut at the south-west corner. A uniform will take you across the camp. The man in the wash house is your size: first hut east of the motor pool, door on the far side.",
-                "His safe is wired. Find the box and cut it, or open it and run. The side door of his headquarters is kept locked; its key hangs in the wash house. Leave by the gate or the wire.",
+                "His safe is wired. Find the box and cut it, or open it and run. A man in his front hall watches the door, and the hall is no place for a soldier: go in by the side door, behind him, and tread softly. It is kept locked; its key hangs in the wash house. Leave by the gate or the wire.",
             ],
             Notes =
             [
-                new DossierNote("hask", "In their coat you are one of them. Gun away. Don't crouch, don't stand close. Keep clear of the officers. Upstairs is theirs alone: go up when no one is looking. If one stares, walk on. H."),
+                new DossierNote("hask", "In their coat you are one of them. Gun away. Don't crouch, don't stand close. Keep clear of the officers. Their front hall and upstairs are not for you: in by the side door, up when no one is looking. H."),
                 new DossierNote("marsh", "The uniform should fit. I guessed your measurements. I'm rarely wrong and never sorry."),
                 new DossierNote("quill", "Spare magazines by the wire. A rifle and grenades on the floor beside the lorries in the motor pool, for the way out. In the coat, an empty hand drops a man who trusts it. Quietly."),
             ],
             Loadout = [new LoadoutItem("halden_s"), new LoadoutItem("knife")],
-            Restricted = ["hq.strong", "hq.landing", "hq.upper", "hq.office", "hq.bedroom", "radio", "generator"],
+            // The front hall is the officers' and the duty watch's: a soldier comes in by the side door.
+            Restricted = ["hq.hall", "hq.strong", "hq.landing", "hq.upper", "hq.office", "hq.bedroom", "radio", "generator"],
 
             // The whole thing can be walked in a little over a minute by someone who knows it and drops
             // one man (measured by the second review's bot). A careful first run, waiting on patrols and

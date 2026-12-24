@@ -8,6 +8,13 @@ namespace SilverSight.Sim.Levels;
 public static partial class Barracks
 {
     /// <summary>
+    /// Where a sleeping hut's two windows a side are, along its length: the middles of the wall between
+    /// the first and second bunks (which stand from -5.5 to -3.5 and -2.1 to -0.1) and of the wall past
+    /// the third (1.3 to 3.3). At -3.8 and 3.8 they were behind the upper tiers.
+    /// </summary>
+    private static readonly float[] HutWindowsAlong = [-2.8f, 4.4f];
+
+    /// <summary>
     /// A bunk in two tiers against a hut's wall: a frame, a mattress under an issue blanket at the
     /// height a sleeper lies at (half a metre), the same again above, and a board at its head.
     /// </summary>
