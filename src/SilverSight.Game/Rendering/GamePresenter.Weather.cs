@@ -79,7 +79,17 @@ public sealed partial class GamePresenter
             _lines.Add(at - Vector3.UnitZ * size, at + Vector3.UnitZ * size, Glint);
         }
 
-        if (sim.Level.Def.Storm is not { Rain: true } || camera.Room < 0 || !sim.Level.Rooms[camera.Room].Def.OpenSky)
+        if (camera.Room < 0 || !sim.Level.Rooms[camera.Room].Def.OpenSky)
+        {
+            return;
+        }
+
+        if (sim.Level.Def.Blizzard is { Snow: true })
+        {
+            AddSnow(sim, eye);
+        }
+
+        if (sim.Level.Def.Storm is not { Rain: true })
         {
             return;
         }
@@ -94,6 +104,35 @@ public sealed partial class GamePresenter
             float z = eye.Z + Wrap(hz * RainReach * 2f - eye.Z, RainReach * 2f) - RainReach;
             float y = eye.Y + RainHeight * 0.6f - Wrap(hy * RainHeight + fallen, RainHeight);
             _lines.Add(new Vector3(x, y, z), new Vector3(x + RainLean * RainStreak, y - RainStreak, z), RainColour);
+        }
+    }
+
+    /// <summary>How many flakes of snow are drawn, and how many more at the full of a whiteout. First guesses.</summary>
+    public const int SnowFlakes = 150, WhiteoutFlakes = 260;
+
+    /// <summary>How fast snow falls and is blown along, in metres a second, and how much faster it is blown in a whiteout.</summary>
+    public const float SnowFall = 3.2f, SnowBlow = 5f, WhiteoutBlowScale = 3.5f;
+
+    private static readonly Color SnowColour = new(226, 232, 240);
+
+    /// <summary>
+    /// Snow: short streaks in a box that travels with the eye, falling slowly and blown along X; in a
+    /// whiteout there are more of them and they go nearly flat. The same flakes every frame: nothing is made.
+    /// </summary>
+    private void AddSnow(GameSim sim, N.Vector3 eye)
+    {
+        float white = sim.WhiteoutStrength;
+        float blow = SnowBlow * (1f + (WhiteoutBlowScale - 1f) * white);
+        float fallen = (float)(sim.Seconds * SnowFall % RainHeight), blown = (float)(sim.Seconds * blow % (RainReach * 2f));
+        int flakes = SnowFlakes + (int)(WhiteoutFlakes * white);
+        float streak = 0.05f + 0.3f * white;
+        for (int i = 0; i < flakes; i++)
+        {
+            float hx = Hash(i, 4), hz = Hash(i, 5), hy = Hash(i, 6);
+            float x = eye.X + Wrap(hx * RainReach * 2f + blown - eye.X, RainReach * 2f) - RainReach;
+            float z = eye.Z + Wrap(hz * RainReach * 2f - eye.Z, RainReach * 2f) - RainReach;
+            float y = eye.Y + RainHeight * 0.6f - Wrap(hy * RainHeight + fallen, RainHeight);
+            _lines.Add(new Vector3(x, y, z), new Vector3(x + streak, y - 0.05f, z), SnowColour);
         }
     }
 

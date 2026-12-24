@@ -20,6 +20,9 @@ public static partial class Sounds
     /// </summary>
     public const string Thunder = "thunder";
 
+    /// <summary>A blizzard's wind rising to a howl over a few seconds, before a whiteout.</summary>
+    public const string WindGust = "wind_gust";
+
     /// <summary>The rain's loop.</summary>
     public static LoopPreset RainLoop { get; } = new(Rain, 4f) { Noise = 0.6f, NoiseLowpass = 5200f, Swells = 3, SwellDepth = 0.18f, Volume = 0.5f };
 
@@ -45,6 +48,14 @@ public static partial class Sounds
             new SynthVoice { Wave = Waveform.Sine, Frequency = 62f, Sweep = 0.6f, Volume = 0.9f, Attack = 0.005f, Decay = 0.4f, Sustain = 0.6f, Hold = 0.9f, Release = 0.3f },
         ])
         { Volume = 1f },
+
+        // A blizzard's gust (SUMMIT): the wind heard rising before a whiteout closes in.
+        new SfxPreset(WindGust,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 2600f, Volume = 0.9f, Attack = 1.4f, Decay = 0.3f, Sustain = 0.8f, Hold = 0.8f, Release = 1.2f, Lowpass = 1100f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 420f, Sweep = 1.6f, Volume = 0.12f, Attack = 1.2f, Decay = 0.3f, Sustain = 0.7f, Hold = 0.8f, Release = 1.2f, VibratoRate = 3f, VibratoDepth = 0.06f },
+        ])
+        { Volume = 0.8f },
     ];
 }
 
@@ -61,6 +72,9 @@ public sealed partial class SoundDirector
 
     /// <inheritdoc cref="RainVolume"/>
     public const float CrackVolume = 0.5f;
+
+    /// <summary>How loud a blizzard's gust is, and how many times louder the wind blows at the full of a whiteout. First guesses.</summary>
+    public const float GustVolume = 0.7f, WhiteoutWindScale = 2.4f;
 
     private float _rain;
 
@@ -86,6 +100,10 @@ public sealed partial class SoundDirector
             else if (simEvent.Kind == SimEventKind.Thunder)
             {
                 _player.Play(Sounds.Thunder, ThunderVolume);
+            }
+            else if (simEvent.Kind == SimEventKind.WhiteoutWarned)
+            {
+                _player.Play(Sounds.WindGust, GustVolume);
             }
         }
     }

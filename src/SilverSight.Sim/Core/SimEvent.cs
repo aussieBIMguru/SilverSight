@@ -153,6 +153,10 @@ public enum SimEventKind
     Lightning,
     /// <summary>Thunder starts to roll. Amount is how long it lasts, in seconds.</summary>
     Thunder,
+    /// <summary>A blizzard's wind is rising: a whiteout is a few seconds off. Amount is how many.</summary>
+    WhiteoutWarned,
+    /// <summary>A whiteout has closed in. Amount is how long it lasts, in seconds.</summary>
+    WhiteoutBegan,
 }
 
 /// <summary>One event.</summary>

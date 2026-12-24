@@ -62,6 +62,10 @@ public sealed class LevelView : IDisposable
         _figures = new FigureView(device, level, textures);
         _gear = new GearView(device, level, textures);
 
+        // People and things out of doors are in the same weather as the ground they stand on.
+        _figures.RoomFog = RoomFog;
+        _gear.RoomFog = RoomFog;
+
         _rooms = new List<(Texture2D, Mesh)>[level.Rooms.Count];
         _scenery = new List<(Texture2D, Mesh)>[level.Rooms.Count];
         _sceneryDrawn = new bool[level.Rooms.Count];
@@ -281,7 +285,7 @@ public sealed class LevelView : IDisposable
         if (_portals.SeesSky)
         {
             float drift = _level.Def.Passing is not null ? (float)(_state.LandTravelled % 1024.0) : 0f;
-            _sky.Draw(_world, camera.Eye.ToXna(), look, OutdoorFog(eyeFog), drift, SkyFlash);
+            _sky.Draw(_world, camera.Eye.ToXna(), look, OutdoorFog(eyeFog), drift, SkyFlash, Whiteout);
             triangles += _sky.TriangleCount;
         }
 
@@ -390,7 +394,7 @@ public sealed class LevelView : IDisposable
                 int room = gun.There ? _level.FindRoom(gun.Position + N.Vector3.UnitY * 0.2f) : -1;
                 if (room >= 0 && _portals.IsVisible(room))
                 {
-                    _world.SetFog(_level.Rooms[room].Def.Fog.ToFog());
+                    _world.SetFog(RoomFog(room));
                     N.Vector3 light = LightSampler.At(_level, _state, gun.Position + N.Vector3.UnitY * 0.1f, N.Vector3.UnitY, room);
                     triangles += _figures.DrawLooseGun(_device, _world, gun.GunId, gun.Position, gun.Yaw, light);
                 }
@@ -420,7 +424,7 @@ public sealed class LevelView : IDisposable
                 continue;
             }
 
-            _world.SetFog(_level.Rooms[portal.RoomA].Def.Fog.ToFog());
+            _world.SetFog(RoomFog(portal.RoomA));
             _world.SetLights(reaching[..lights.Gather(_level, simSeconds, portal.RoomA, reaching)]);
             triangles += door.Draw(_device, _world, _state.DoorOpen[door.Index], camera.Eye.ToXna());
         }
@@ -505,7 +509,29 @@ public sealed class LevelView : IDisposable
     /// <summary>How much of the outdoor fog's colour a full flash replaces with the lightning's, 0 to 1. A first guess.</summary>
     public const float LightningFogAmount = 0.55f;
 
-    private Fog Lit(Fog fog) => SkyFlash <= 0f
-        ? fog
-        : new Fog(Color.Lerp(fog.Colour, SkyView.LightningColour, SkyFlash * LightningFogAmount), fog.Start, fog.End);
+    /// <summary>
+    /// How far a blizzard has closed in just now, 0 to 1: set before each draw. Out of doors the fog
+    /// turns to the snow's colour and comes in to a few metres; the sky goes with it.
+    /// </summary>
+    public float Whiteout { get; set; }
+
+    /// <summary>Where the outdoor fog starts and ends at the full of a whiteout, in metres. First guesses.</summary>
+    public const float WhiteoutFogStart = 0.5f, WhiteoutFogEnd = 9f;
+
+    /// <summary>A room's fog as it is just now: out of doors, with the lightning and the whiteout in it.</summary>
+    private Fog RoomFog(int room) => _level.Rooms[room].Def.OpenSky ? Lit(_level.Rooms[room].Def.Fog.ToFog()) : _level.Rooms[room].Def.Fog.ToFog();
+
+    private Fog Lit(Fog fog)
+    {
+        if (Whiteout > 0f)
+        {
+            fog = new Fog(
+                Color.Lerp(fog.Colour, SkyView.WhiteoutColour, Whiteout * 0.85f),
+                MathHelper.Lerp(fog.Start, WhiteoutFogStart, Whiteout), MathHelper.Lerp(fog.End, WhiteoutFogEnd, Whiteout));
+        }
+
+        return SkyFlash <= 0f
+            ? fog
+            : new Fog(Color.Lerp(fog.Colour, SkyView.LightningColour, SkyFlash * LightningFogAmount), fog.Start, fog.End);
+    }
 }

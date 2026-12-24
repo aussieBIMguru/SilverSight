@@ -437,6 +437,15 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         Skirt = SkirtLength.Knee, Legs = "cloth_grey", HatCloth = "cloth_yellow",
     };
 
+    /// <summary>
+    /// One of Ellery's contractors on the mountain (SUMMIT): a white smock to the knee over white, and a
+    /// fur cap. No badge.
+    /// </summary>
+    public static Outfit SnowSmock { get; } = new("snow_smock", "face_guard_a", "hair_dark", "cap_fur", "coat_white", "cloth_white", "skin", "boot")
+    {
+        Skirt = SkirtLength.Knee, Legs = "cloth_white", HatCloth = "cloth_white",
+    };
+
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
     [
@@ -444,6 +453,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         Police, Plainclothes, Hired, HiredHat, Guest, GuestDark, EveningDressRed, Waiter, Security, Registry, RegistryWoman, MarshLook, ChiefLook,
         JungleSoldier, JungleCrew, JungleOfficer, Commando,
         RainCape,
+        SnowSmock,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

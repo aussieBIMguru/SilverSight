@@ -79,7 +79,18 @@ public static partial class StoryBook
             "She warned of a guard before any camera could have shown him.",
             "A matchbook: a time, and a crate number.",
             "A running man drops what is in his hand. Try under the last lamp. O."),
-        null, null, null, null, null,
+        null, null,
+
+        // The official voice is gone by now (STORY, "The dossier": a school exercise book that Hask, Marsh
+        // and Quill all write in). The margin is Hask's again.
+        new("SUMMIT",
+            "The uplink dish at the observatory blown. The Chief found in the dome.",
+            "She had nothing left to sell. Varrick left her there. She gave a name: Calder & Voss Mineral Survey.",
+            "She said one favour. I have known which for nine years. H.", false,
+            "Your file has a week missing, nine years back. Nobody will say why.",
+            "Her letter of resignation, never sent: dated the day after that week.",
+            "A letter not sent is kept where it was written. Try her desk. O."),
+        null, null,
     ];
 
     /// <summary>The sheets for the twelve missions: an account and a page of clues each, the account's tab locked until the mission is closed.</summary>

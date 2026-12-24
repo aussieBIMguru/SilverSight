@@ -115,6 +115,12 @@ public sealed partial class GameSim
         float metres = to.Length();
         // A loud shot in the open turns every nest that can see its flash, however far and wherever faced.
         bool givenAway = ShotGiveAwayLeft > 0f;
+        if (metres > Guards.SightCapMetres)
+        {
+            // A whiteout: his scope shows him snow.
+            return false;
+        }
+
         if (metres > (givenAway ? MathF.Max(nest.RangeMetres, nest.ShotRangeMetres) : nest.RangeMetres) || metres < 0.05f)
         {
             return false;

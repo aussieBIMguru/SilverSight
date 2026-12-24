@@ -27,6 +27,9 @@ public sealed class SkyView : IDisposable
     /// <summary>How much of the sky's own colour a full flash replaces with <see cref="LightningColour"/>, 0 to 1.</summary>
     public const float LightningSkyAmount = 0.8f;
 
+    /// <summary>The colour a blizzard's whiteout turns the sky and everything far off. A first guess.</summary>
+    public static readonly Color WhiteoutColour = new(188, 194, 204);
+
     // Degrees above the horizon of each ring of the dome, and how far towards the zenith colour it is.
     private static readonly (float Elevation, float Blend)[] Rings =
         [(-12f, 0f), (0f, 0f), (8f, 0.25f), (22f, 0.6f), (45f, 0.9f), (90f, 1f)];
@@ -83,15 +86,20 @@ public sealed class SkyView : IDisposable
     /// <param name="outdoorFog">The fog of the open-sky room in view.</param>
     /// <param name="drift">How far the ground has slid along X, in metres: for a level meant to be moving.</param>
     /// <param name="flash">How brightly lightning lights the sky just now, 0 to 1.</param>
-    public void Draw(WorldEffect world, Vector3 eye, WorldLook look, Fog outdoorFog, float drift = 0f, float flash = 0f)
+    /// <param name="white">How far a blizzard has closed in just now, 0 to 1.</param>
+    public void Draw(WorldEffect world, Vector3 eye, WorldLook look, Fog outdoorFog, float drift = 0f, float flash = 0f, float white = 0f)
     {
         // The dome: no fog, and no depth, so everything else draws over it. Lightning is a fog of its own
         // colour over the whole dome: a night sky is too dark for a tint to lift, so the light is mixed in.
         _device.DepthStencilState = DepthStencilState.None;
-        world.SetLook(look with { FogEnabled = flash > 0f });
+        world.SetLook(look with { FogEnabled = flash > 0f || white > 0f });
         if (flash > 0f)
         {
             world.SetFog(new Fog(LightningColour, 0f, DomeRadius / MathF.Min(1f, flash * LightningSkyAmount)));
+        }
+        else if (white > 0f)
+        {
+            world.SetFog(new Fog(WhiteoutColour, 0f, DomeRadius / MathF.Min(1f, white)));
         }
 
         world.SetWorld(Matrix.CreateTranslation(eye));

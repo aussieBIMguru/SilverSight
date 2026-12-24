@@ -20,7 +20,7 @@ public sealed class DossierLayoutTests
     /// <summary>The two page widths there are: a wide picture's, and a 4:3 one's.</summary>
     private static readonly int[] PageWidths = [DossierLayout.PageWidthFor(426), DossierLayout.PageWidthFor(320)];
 
-    public static TheoryData<string> BuiltLevels => [Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, Shipyard.Bay, Jungle.Bay, PlatformRig.Bay, "all"];
+    public static TheoryData<string> BuiltLevels => [Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, Shipyard.Bay, Jungle.Bay, Summit.Bay, PlatformRig.Bay, "all"];
 
     private static MissionDef MissionOf(string bay)
     {

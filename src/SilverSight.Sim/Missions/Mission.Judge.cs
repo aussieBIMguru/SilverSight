@@ -57,8 +57,10 @@ public sealed partial class Mission
                     }
                 }
 
+                // An item counts as carried however it came to hand: picked up, or handed over by whoever
+                // had it on them (SUMMIT: what Ellery tells you is also the paper in her pocket).
                 return All(sim, index, targets, latch: true, static (sim, target) => target.Type == TargetType.Item
-                    ? sim.Devices.ItemTaken[target.Index]
+                    ? sim.Devices.ItemTaken[target.Index] || Carries(sim, target.Name)
                     : Carries(sim, target.Name));
 
             case ObjectiveKind.Use:

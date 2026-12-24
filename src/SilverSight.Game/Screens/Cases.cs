@@ -68,7 +68,7 @@ public static class Cases
         Case(7, "Shipyard", "Rain, cranes and containers") with { Level = Shipyard.Bay },
         Case(8, "Jungle", "River gullies, then the gates") with { Level = Jungle.Bay },
         Case(9, "Blacksite", "A prison with no name"),
-        Case(10, "Observatory", "A mountain top in a blizzard"),
+        Case(10, "Summit", "A mountain top in a blizzard") with { Level = Summit.Bay },
         Case(11, "Lair", "Lava tubes and a monorail"),
         Case(12, "Countdown", "The control room and the silo"),
     ];
@@ -142,6 +142,7 @@ public static class Cases
         CaseSource.Campaign when entry.Level == Embassy.Bay => EmbassyLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Archive.Bay => ArchiveLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Jungle.Bay => JungleLevel.Value.Mission,
+        CaseSource.Campaign when entry.Level == Summit.Bay => SummitLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Shipyard.Bay => ShipyardLevel.Value.Mission,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []) is LevelDef level ? level.Mission : null,
         _ => null,
@@ -158,6 +159,7 @@ public static class Cases
         CaseSource.Campaign when entry.Level == Embassy.Bay => EmbassyLevel.Value,
         CaseSource.Campaign when entry.Level == Archive.Bay => ArchiveLevel.Value,
         CaseSource.Campaign when entry.Level == Jungle.Bay => JungleLevel.Value,
+        CaseSource.Campaign when entry.Level == Summit.Bay => SummitLevel.Value,
         CaseSource.Campaign when entry.Level == Shipyard.Bay => ShipyardLevel.Value,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []),
         _ => null,
@@ -181,6 +183,7 @@ public static class Cases
     private static readonly Lazy<LevelDef> EmbassyLevel = new(() => Embassy.Build());
     private static readonly Lazy<LevelDef> ArchiveLevel = new(() => Archive.Build());
     private static readonly Lazy<LevelDef> JungleLevel = new(() => Jungle.Build());
+    private static readonly Lazy<LevelDef> SummitLevel = new(() => Summit.Build());
     private static readonly Lazy<LevelDef> ShipyardLevel = new(() => Shipyard.Build());
 
     private static readonly Lazy<LevelDef> RigLevel = new(() => PlatformRig.Build());

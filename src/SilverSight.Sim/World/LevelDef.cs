@@ -523,6 +523,9 @@ public sealed record LevelDef
 
     /// <summary>The storm over the level: lightning on a rhythm and thunder that hides a shot; null for a quiet sky.</summary>
     public StormDef? Storm { get; init; }
+
+    /// <summary>The blizzard over the level: whiteouts on a rhythm in which nobody sees far; null for clear air.</summary>
+    public BlizzardDef? Blizzard { get; init; }
 }
 
 /// <summary>
