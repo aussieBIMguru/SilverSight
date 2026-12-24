@@ -94,7 +94,9 @@ public sealed class SharedRulesTests
         // PRISON's loading bay: the one door in the level that takes a minute.
         Level level = Bays.BuildRig(Prison.Bay, RigTime.Night, -1, []);
         int shutter = Enumerable.Range(0, level.Doors.Count).Single(door => level.Portals[level.Doors[door]].Def.Door is { OpenSeconds: > GameSim.SlowDoorSeconds });
-        float whole = level.Portals[level.Doors[shutter]].Def.Door!.OpenSeconds;
+        // The count is to the moment there is room to get under it, which is the minute the level promises.
+        float whole = level.Portals[level.Doors[shutter]].Def.Door!.OpenSeconds * DoorRules.BlocksBodiesBelow;
+        Assert.Equal(Prison.ShutterSeconds, whole, 2);
         GameSim sim = Bays.NewSim(level, Prison.Bay, Difficulty.Agent);
         sim.Guards.Frozen = true;
         Assert.Null(sim.Waiting);

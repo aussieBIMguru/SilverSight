@@ -94,12 +94,19 @@ internal sealed class PrisonRun(GameSim sim)
     public void TakeTheMealGuard()
     {
         int guard = PrisonTests.Figure(sim.Level, SilverSight.Sim.Levels.Prison.MealGuard);
-        Assert.True(_bot.WalkTo(3.3f, 2.8f, CommandButtons.Crouch, seconds: 12f), $"Could not come up behind the meal guard: at {sim.Player.Position}.");
-        Face(3.5f, 1.6f);
+
+        // They open the door, come in and set the meal down: wait in the corner until their back is turned.
+        Vector3 shelf = new(SilverSight.Sim.Levels.Prison.MealShelf.X, sim.Player.Position.Y, SilverSight.Sim.Levels.Prison.MealShelf.Y);
+        Wait(12f, () => Vector3.Distance(sim.Figures.States[guard].Position, shelf) < 0.5f);
+        Assert.True(Vector3.Distance(sim.Figures.States[guard].Position, shelf) < 0.5f, $"The meal guard never came in: at {sim.Figures.States[guard].Position}.");
+        Assert.True(sim.Vitals.Health > 99f, $"The meal guard saw the prisoner in the corner and fired: health {sim.Vitals.Health:0}.");
+        Wait(0.6f);
+        Assert.True(_bot.WalkTo(shelf.X - 0.2f, shelf.Z + 1.2f, CommandButtons.Crouch, seconds: 12f), $"Could not come up behind the meal guard: at {sim.Player.Position}.");
+        Face(shelf.X, shelf.Z);
         Press(CommandButtons.Fire);
         Wait(1.2f, () => sim.Figures.States[guard].IsDown);
         Assert.True(sim.Figures.States[guard].IsDown, $"A blow from behind did not put the meal guard down: his health {sim.Figures.States[guard].Health:0}, yours {sim.Vitals.Health:0}.");
         Wait(0.8f);
-        Walk((3.5f, 2f), (3.5f, 1.5f), (3.4f, 2.6f));
+        Walk((shelf.X, shelf.Z + 0.4f), (shelf.X, shelf.Z - 0.1f), (shelf.X - 0.1f, shelf.Z + 1f));
     }
 }

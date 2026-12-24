@@ -272,6 +272,14 @@ public static class TextureCatalog
         // The prison with no name (PRISON)
         new("uniform_black", Tiling.None, PeoplePainters.UniformBlack),
         new("cap_black", Tiling.None, PeoplePainters.CapBlack),
+        new("prison_wall", Tiling.Across, PrisonPainters.BlockWall),
+        new("prison_floor", Tiling.Both, PrisonPainters.BlockFloor),
+        new("cell_bars", Tiling.None, PrisonPainters.CellBars),
+        new("prison_office", Tiling.Across, PrisonPainters.OfficeWall),
+        new("prison_lino", Tiling.Both, PrisonPainters.Lino),
+        new("prison_brick", Tiling.Across, PrisonPainters.QuartersWall),
+        new("prison_bay", Tiling.Both, PrisonPainters.BayFloor),
+        new("prison_outer", Tiling.Both, PrisonPainters.OuterWall),
     ];
 }
 
