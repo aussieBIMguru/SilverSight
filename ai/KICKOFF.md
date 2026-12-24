@@ -33,11 +33,13 @@ Change the number, the name and the model to match the table. If a limit stops i
 | **[R20](rounds/R20_BADGES.md)** | Mission badges; dossier pages that turn; notes that fit (from Gavin's play of 24 Dec) | Fable | Built 24 Dec 2026; **waiting for Gavin to look** |
 | **[R21](rounds/R21_ARCHIVE.md)** | Mission 6: ARCHIVE (M11). The Registry's house over its stacks; colleagues who catch, not shoot | Fable | Built 24 Dec 2026 as a base level; **waiting for Gavin to play it** |
 | **[R22](rounds/R22_STORY.md)** | THE STORY: a dossier on the desk that grows with play | Fable | Built 24 Dec 2026; **waiting for Gavin to read it** |
-| R23 on | The other six missions, about one a round (M10 to M12), then the finish (M13) | | |
+| **[R23](rounds/R23_SHIPYARD.md)** | Mission 7: SHIPYARD (M11). The long quay, nests, thunder | Fable | Built 24 Dec 2026 as a base level; **waiting for Gavin to play it** |
+| **[R24](rounds/R24_JUNGLE.md)** | Mission 8: JUNGLE (M11 ◆). The river, the gate, the commandos | Fable | Built 24 Dec 2026 as a base level; **waiting for Gavin to play it** |
+| R25 on | The other four missions, about one a round (M10 to M12), then the finish (M13) | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
 
-R23 on aren't written yet, on purpose. Every level has a one-word code name (D-134). Before starting any round, check `ai/` for files another session has added (`workflows/ROUND_START.md`, step 0).
+R25 on aren't written yet, on purpose. Every level has a one-word code name (D-134). Before starting any round, check `ai/` for files another session has added (`workflows/ROUND_START.md`, step 0).
 
 ## Rules for every round
 
