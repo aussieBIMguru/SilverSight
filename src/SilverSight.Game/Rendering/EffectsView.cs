@@ -176,5 +176,6 @@ public sealed partial class EffectsView : IDisposable
         }
 
         DisposePuffs();
+        DisposeMist();
     }
 }

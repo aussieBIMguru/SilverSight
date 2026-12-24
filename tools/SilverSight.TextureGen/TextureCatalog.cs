@@ -250,6 +250,9 @@ public static class TextureCatalog
         new("plans_map", Tiling.None, JunglePainters.PlansMap),
         new("gun_mount", Tiling.None, JunglePainters.GunMount),
         new("mast_lattice", Tiling.None, JunglePainters.MastLattice),
+        new("palm_frond", Tiling.None, JunglePainters.PalmFrond),
+        new("liana", Tiling.Across, JunglePainters.Liana),
+        new("river_foam", Tiling.Both, JunglePainters.RiverFoam),
 
         // A beach at night and the caverns behind it (CAVES)
         new("cave_rock", Tiling.Both, CavePainters.CaveRock),
