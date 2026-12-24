@@ -1,0 +1,56 @@
+using SilverSight.Sim.Gear;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim;
+
+/// <summary>Something the player is waiting out, for the screen to count down.</summary>
+/// <param name="Label">What it is, in capitals.</param>
+/// <param name="Seconds">How long is left.</param>
+public readonly record struct Countdown(string Label, float Seconds);
+
+// A clock for whatever the player is holding out for (R29's general review: PRISON's shutter, CAVES'
+// fuse on the back door and any charge on a fuse all ran with nothing on screen to say how long was
+// left). It is read off what is already there: a door on a motor that is on its way up, or a charge
+// whose fuse is burning. Levels ask for nothing; a level with neither shows nothing.
+public sealed partial class GameSim
+{
+    /// <summary>What a door on a motor is called while it rises, and a charge while its fuse burns.</summary>
+    public const string ShutterLabel = "SHUTTER", FuseLabel = "CHARGE";
+
+    /// <summary>
+    /// The shortest wait running just now: a slow door opening (one that takes over
+    /// <see cref="SlowDoorSeconds"/>), or a planted charge on a fuse. Null when there is none.
+    /// </summary>
+    public Countdown? Waiting
+    {
+        get
+        {
+            float least = float.MaxValue;
+            string label = string.Empty;
+            for (int door = 0; door < Level.Doors.Count; door++)
+            {
+                if (Doors.Phase(door) == DoorPhase.Opening && Level.Portals[Level.Doors[door]].Def.Door is { OpenSeconds: > SlowDoorSeconds } slow)
+                {
+                    float left = (1f - State.DoorOpen[door]) * slow.OpenSeconds;
+                    if (left < least)
+                    {
+                        (least, label) = (left, ShutterLabel);
+                    }
+                }
+            }
+
+            IReadOnlyList<DeviceStatus> status = Devices.Status;
+            for (int i = 0; i < status.Count; i++)
+            {
+                DeviceDef def = Level.Def.Devices[i];
+                if (def.Kind == DeviceKind.PlantSpot && def.Plant == ItemKind.Charge && def.FuseSeconds > 0f && !def.Trip
+                    && status[i].Planted && status[i].State != DeviceState.Broken && status[i].Timer > 0f && status[i].Timer < least)
+                {
+                    (least, label) = (status[i].Timer, FuseLabel);
+                }
+            }
+
+            return label.Length > 0 ? new Countdown(label, least) : null;
+        }
+    }
+}

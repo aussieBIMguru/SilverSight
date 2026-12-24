@@ -52,6 +52,9 @@ public static partial class Jungle
 
     private const float Ceiling = 2.8f;
 
+    /// <summary>How fast the river runs in its beds, and over the falls, in metres a second. First guesses.</summary>
+    public const float RiverFlow = 0.7f, FallsFlow = 3.2f;
+
     private static readonly RoomLook Ground = new("rock_wet", "jungle_floor", "jungle_floor");
     private static readonly RoomLook Hut = new("timber_wall", "floor_planks", "thatch");
     private static readonly RoomLook Shed = new("metal_panel", "concrete_floor", "hull_plate");
@@ -172,7 +175,11 @@ public static partial class Jungle
             }
 
             string floor = InRiver(middle) ? "river_shallows" : InCamp(middle) || OnTrack(middle) ? "mud_track" : "jungle_floor";
-            s.Builder.Change(id, def => def with { Look = def.Look with { Floor = floor } });
+            // The river runs down to the landing (R29: "the water flowing down"): slowly in the beds, fast
+            // where the ground falls, and out of the drain into the upper bed.
+            bool falls = room.FloorGradient != Vector2.Zero, drain = middle.Y < GullyNorth;
+            Vector2 flow = floor != "river_shallows" ? Vector2.Zero : falls ? new Vector2(-FallsFlow, 0f) : drain ? new Vector2(-0.1f, RiverFlow) : new Vector2(-RiverFlow, 0f);
+            s.Builder.Change(id, def => def with { Look = def.Look with { Floor = floor }, FloorFlow = flow });
         }
     }
 

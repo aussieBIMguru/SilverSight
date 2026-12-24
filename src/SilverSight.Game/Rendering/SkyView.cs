@@ -40,6 +40,8 @@ public sealed class SkyView : IDisposable
     private readonly Texture2D _clouds;
     private readonly Texture2D _seaTexture;
     private readonly float _seaLevel;
+    private readonly System.Numerics.Vector2 _seaFlow;
+    private readonly Vector3 _seaTint;
 
     /// <summary>Builds the dome and sea for a level.</summary>
     public SkyView(GraphicsDevice device, SkyDef sky, TextureSet textures)
@@ -48,6 +50,8 @@ public sealed class SkyView : IDisposable
         _clouds = textures.Get(sky.SkyTexture);
         _seaTexture = textures.Get(sky.SeaTexture);
         _seaLevel = sky.SeaLevel;
+        _seaFlow = sky.SeaFlow;
+        _seaTint = new Vector3(sky.SeaTint.X, sky.SeaTint.Y, sky.SeaTint.Z);
 
         MeshBuilder dome = new();
         for (int ring = 0; ring + 1 < Rings.Length; ring++)
@@ -87,7 +91,8 @@ public sealed class SkyView : IDisposable
     /// <param name="drift">How far the ground has slid along X, in metres: for a level meant to be moving.</param>
     /// <param name="flash">How brightly lightning lights the sky just now, 0 to 1.</param>
     /// <param name="white">How far a blizzard has closed in just now, 0 to 1.</param>
-    public void Draw(WorldEffect world, Vector3 eye, WorldLook look, Fog outdoorFog, float drift = 0f, float flash = 0f, float white = 0f)
+    /// <param name="seconds">The level's clock: a sea with a flow runs by it.</param>
+    public void Draw(WorldEffect world, Vector3 eye, WorldLook look, Fog outdoorFog, float drift = 0f, float flash = 0f, float white = 0f, double seconds = 0.0)
     {
         // The dome: no fog, and no depth, so everything else draws over it. Lightning is a fog of its own
         // colour over the whole dome: a night sky is too dark for a tint to lift, so the light is mixed in.
@@ -114,7 +119,11 @@ public sealed class SkyView : IDisposable
         world.SetFog(outdoorFog);
         world.SetWorld(Matrix.CreateTranslation(snapX, _seaLevel, snapZ));
         world.SetTexture(_seaTexture);
+        world.SetTint(_seaTint);
+        world.SetScroll(WaterFlow.Scroll(_seaFlow, seconds, SeaTextureMetres));
         world.Draw(_device, _sea);
+        world.SetScroll(Vector2.Zero);
+        world.SetTint(Vector3.One);
         world.SetWorld(Matrix.Identity);
     }
 

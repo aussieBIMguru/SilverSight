@@ -87,6 +87,12 @@ public static partial class Shipyard
     /// <summary>How far a rifle fired outside the thunder is heard along the quay, in metres. A first guess.</summary>
     public const float LoudShotMetres = 140f;
 
+    /// <summary>Which way and how fast the harbour's water runs, in metres a second, and the light on it. First guesses.</summary>
+    public static readonly Vector2 HarbourFlow = new(0.35f, 0.18f);
+
+    /// <inheritdoc cref="HarbourFlow"/>
+    public static readonly Vector3 HarbourLight = new(0.42f, 0.44f, 0.5f);
+
     private static readonly Vector3 Murk = new(0.05f, 0.062f, 0.08f);
     private static readonly Vector3 SodiumLamp = new(2f, 1.45f, 0.75f);
     private static readonly Vector3 WarmLamp = new(1f, 0.74f, 0.45f);
@@ -140,7 +146,8 @@ public static partial class Shipyard
         LevelDef built = b.Build();
         return built with
         {
-            Sky = new SkyDef(night.Zenith * 0.6f, Murk, SeaY, built.Sky.SeaTexture, built.Sky.SkyTexture),
+            // The harbour runs (R29), and is no brighter than the night over it: as painted it outshone the quay.
+            Sky = new SkyDef(night.Zenith * 0.6f, Murk, SeaY, built.Sky.SeaTexture, built.Sky.SkyTexture) { SeaFlow = HarbourFlow, SeaTint = HarbourLight },
             Storm = new StormDef { LoudShotMetres = LoudShotMetres },
         };
     }

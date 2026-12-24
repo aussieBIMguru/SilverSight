@@ -88,6 +88,13 @@ public sealed record RoomDef
     public float TextureMetres { get; init; } = 2f;
 
     /// <summary>
+    /// Which way and how fast the room's floor runs, in metres a second along X and Z: for a floor that is
+    /// water (a river bed, a fall, a harbour). Only looked at: it carries nobody. Zero for a floor that
+    /// stays put. Whatever else in the room wears the floor's texture runs with it.
+    /// </summary>
+    public Vector2 FloorFlow { get; init; }
+
+    /// <summary>
     /// How much the room rings, 0 (dead) to 1 (a tiled hall); negative to have it worked out from the room's
     /// size and what its walls are made of (<see cref="RoomSound.EchoOf"/>).
     /// </summary>
@@ -451,7 +458,17 @@ public sealed record MovingLightDef
 /// <param name="SeaLevel">Height of the sea.</param>
 /// <param name="SeaTexture">Texture name for the sea.</param>
 /// <param name="SkyTexture">Texture name for the clouds: a brightness map the sky colours show through.</param>
-public sealed record SkyDef(Vector3 Zenith, Vector3 Horizon, float SeaLevel, string SeaTexture, string SkyTexture);
+public sealed record SkyDef(Vector3 Zenith, Vector3 Horizon, float SeaLevel, string SeaTexture, string SkyTexture)
+{
+    /// <summary>Which way and how fast the sea runs, in metres a second along X and Z. Zero for a sea that lies still.</summary>
+    public Vector2 SeaFlow { get; init; }
+
+    /// <summary>
+    /// The light on the sea, as a colour its texture is multiplied by: white leaves it as painted, which
+    /// is too bright for a night with no moon.
+    /// </summary>
+    public Vector3 SeaTint { get; init; } = Vector3.One;
+}
 
 /// <summary>A whole level as data.</summary>
 public sealed record LevelDef

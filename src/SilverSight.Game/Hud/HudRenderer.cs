@@ -135,6 +135,19 @@ public sealed partial class HudRenderer
             }
         }
 
+        if (state.Waiting is not null && state.Screen == HudScreen.None)
+        {
+            // The wait: top middle, minutes and seconds, redder and beating in its last ten seconds.
+            int whole = (int)MathF.Ceiling(MathF.Max(0f, state.WaitingSeconds));
+            _text.Clear().Append(state.Waiting).Append(' ').Append(whole / 60).Append(':').Append((char)('0' + whole % 60 / 10)).Append((char)('0' + whole % 10));
+            int width = _text.Length * PixelFont.Advance;
+            int x = (canvas.Width - width) / 2;
+            bool late = whole <= WaitingLateSeconds;
+            float beat = late && !state.Calm ? 0.7f + 0.3f * MathF.Sin(state.Seconds * 8f) : 1f;
+            canvas.Text(_text, x + 1, Margin + 1, Shadow);
+            canvas.Text(_text, x, Margin, (late ? HitColour : Ink) * beat);
+        }
+
         if (state.Message is not null && state.MessageAlpha > 0f)
         {
             _text.Clear().Append(state.Message);
@@ -179,6 +192,9 @@ public sealed partial class HudRenderer
 
     /// <inheritdoc cref="PromptAtPercent"/>
     public const int PromptBarPixels = 3;
+
+    /// <summary>The last seconds of a wait, in which its count turns red.</summary>
+    public const int WaitingLateSeconds = 10;
 
     /// <summary>How far above the message line a subtitle sits, in low-res pixels.</summary>
     public const int SubtitleRisePixels = 26;

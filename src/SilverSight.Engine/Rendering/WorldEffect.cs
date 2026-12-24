@@ -55,6 +55,7 @@ public sealed class WorldEffect
     private readonly EffectParameter _threePoint;
     private readonly EffectParameter _dither;
     private readonly EffectParameter _tint;
+    private readonly EffectParameter _scroll;
     private readonly EffectParameter _mipLevels;
     private readonly EffectParameter _lightPositionsParameter;
     private readonly EffectParameter _lightDirectionsParameter;
@@ -86,6 +87,7 @@ public sealed class WorldEffect
         _threePoint = Parameter("ThreePointFilter");
         _dither = Parameter("DitherEnabled");
         _tint = Parameter("Tint");
+        _scroll = Parameter("TexScroll");
         _mipLevels = Parameter("MipLevels");
         _lightPositionsParameter = Parameter("LightPositions");
         _lightDirectionsParameter = Parameter("LightDirections");
@@ -137,6 +139,12 @@ public sealed class WorldEffect
     /// Multiplies the next meshes by a colour: the light on something that moves. White for baked meshes.
     /// </summary>
     public void SetTint(Vector3 tint) => _tint.SetValue(tint);
+
+    /// <summary>
+    /// Slides the texture across the next meshes by a part of a repeat each way: water that runs. Set it
+    /// back to zero afterwards; everything else stays put.
+    /// </summary>
+    public void SetScroll(Vector2 repeats) => _scroll.SetValue(repeats);
 
     /// <summary>
     /// Sets the moving and flashing lights for the meshes drawn next: at most <see cref="MaxLights"/>; any
