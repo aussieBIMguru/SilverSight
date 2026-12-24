@@ -67,7 +67,7 @@ public static class Cases
         Case(6, "Archive", "Your own headquarters at night") with { Level = Archive.Bay },
         Case(7, "Shipyard", "Rain, cranes and containers") with { Level = Shipyard.Bay },
         Case(8, "Jungle", "River gullies, then the gates") with { Level = Jungle.Bay },
-        Case(9, "Blacksite", "A prison with no name"),
+        Case(9, "Prison", "A prison with no name") with { Level = Prison.Bay },
         Case(10, "Observatory", "A mountain top in a blizzard"),
         Case(11, "Tower", "A city office tower at night") with { Level = Tower.Bay },
         Case(12, "Caves", "A beach at night, then caverns under the volcano"),
@@ -144,6 +144,7 @@ public static class Cases
         CaseSource.Campaign when entry.Level == Embassy.Bay => EmbassyLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Archive.Bay => ArchiveLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Jungle.Bay => JungleLevel.Value.Mission,
+        CaseSource.Campaign when entry.Level == Prison.Bay => PrisonLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Shipyard.Bay => ShipyardLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Tower.Bay => TowerLevel.Value.Mission,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []) is LevelDef level ? level.Mission : null,
@@ -161,6 +162,7 @@ public static class Cases
         CaseSource.Campaign when entry.Level == Embassy.Bay => EmbassyLevel.Value,
         CaseSource.Campaign when entry.Level == Archive.Bay => ArchiveLevel.Value,
         CaseSource.Campaign when entry.Level == Jungle.Bay => JungleLevel.Value,
+        CaseSource.Campaign when entry.Level == Prison.Bay => PrisonLevel.Value,
         CaseSource.Campaign when entry.Level == Shipyard.Bay => ShipyardLevel.Value,
         CaseSource.Campaign when entry.Level == Tower.Bay => TowerLevel.Value,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []),
@@ -185,6 +187,7 @@ public static class Cases
     private static readonly Lazy<LevelDef> EmbassyLevel = new(() => Embassy.Build());
     private static readonly Lazy<LevelDef> ArchiveLevel = new(() => Archive.Build());
     private static readonly Lazy<LevelDef> JungleLevel = new(() => Jungle.Build());
+    private static readonly Lazy<LevelDef> PrisonLevel = new(() => Prison.Build());
     private static readonly Lazy<LevelDef> ShipyardLevel = new(() => Shipyard.Build());
     private static readonly Lazy<LevelDef> TowerLevel = new(() => Tower.Build());
 

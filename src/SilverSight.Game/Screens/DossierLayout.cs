@@ -202,7 +202,7 @@ public sealed class DossierLayout
             while (sides.Count <= side)
             {
                 int index = sides.Count;
-                sides.Add(new DossierSide(DossierSideKind.Orders, index % 2 == 1 ? string.Empty : index == 0 ? "FIELD ORDER" : "FIELD ORDER, continued") { Photo = index == 1 });
+                sides.Add(new DossierSide(DossierSideKind.Orders, index % 2 == 1 ? string.Empty : index == 0 ? (mission?.NoOrder == true ? NoOrderHeading : "FIELD ORDER") : "FIELD ORDER, continued") { Photo = index == 1 });
             }
 
             return sides[side];
@@ -249,7 +249,7 @@ public sealed class DossierLayout
         {
             Line("No orders on file.", DossierInk.Typed);
         }
-        else
+        else if (mission?.NoOrder != true)
         {
             // Signed under the last line, on whichever page that is; whole, never across a turn.
             int top = y == StartOf(at) ? y : y - 6;
@@ -443,12 +443,21 @@ public sealed class DossierLayout
         sides.Add(new DossierSide(DossierSideKind.Stamp, string.Empty));
     }
 
+    /// <summary>What heads the first page of a mission nobody ordered, and its equipment list's one row.</summary>
+    public const string NoOrderHeading = "NO ORDER ON FILE", NothingIssued = "NOTHING";
+
     /// <summary>
     /// What a mission signs out to you: its weapons with how many, then its gadgets. A mission that issues
     /// nothing in particular (a test level) shows the standard four.
     /// </summary>
     public static List<(string Count, string Thing)> Issued(MissionDef? mission)
     {
+        if (mission?.StartsUnarmed == true)
+        {
+            // Nothing was signed out: what you had was taken from you (PRISON).
+            return [("0", NothingIssued)];
+        }
+
         List<(string, string)> issued = [];
         foreach (LoadoutItem item in mission?.Loadout ?? [])
         {

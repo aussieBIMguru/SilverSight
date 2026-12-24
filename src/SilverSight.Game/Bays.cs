@@ -53,6 +53,7 @@ public static class Bays
             : bay == Archive.Bay ? Archive.Build(out builderProblems)
             : bay == Jungle.Bay ? Jungle.Build(out builderProblems)
             : bay == Tower.Bay ? Tower.Build(out builderProblems)
+            : bay == Prison.Bay ? Prison.Build(out builderProblems)
             : bay == Shipyard.Bay || bay == Shipyard.LampBay ? Shipyard.Build(out builderProblems)
             : HalcyonRig.Build(time, out builderProblems, guards: GuardsFor(bay, maxGuards));
         if (maxGuards >= 0)
@@ -112,6 +113,11 @@ public static class Bays
     /// <param name="difficulty">The clearance: some things are issued only up to one, and left in the level above it. Null for everything.</param>
     public static IReadOnlyList<WeaponDefinition> LoadoutOf(Level level, Difficulty? difficulty = null)
     {
+        if (level.Def.Mission?.StartsUnarmed == true)
+        {
+            return [];
+        }
+
         LoadoutItem[] issued = level.Def.Mission?.Loadout ?? [];
         if (issued.Length == 0)
         {

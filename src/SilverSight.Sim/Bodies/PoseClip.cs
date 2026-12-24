@@ -448,6 +448,23 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
 
     /// <summary>A woman of the same firm: a plain coat, her hair tied back.</summary>
     public static Outfit CleanerWoman { get; } = CoatWoman with { Name = "cleaner_woman" };
+    /// <summary>
+    /// One of the Chief's hired contractors (PRISON; LOOKS.md, mission 9): black, a cap, no badge, and
+    /// nothing on it to say whose they are.
+    /// </summary>
+    public static Outfit Contractor { get; } = new("contractor", "face_guard_a", "hair_dark", "cap_black", "uniform_black", "cloth_black", "skin", "boot");
+
+    /// <summary>A woman among them, in the same black, her hair in a bob under the cap.</summary>
+    public static Outfit ContractorWoman { get; } = Contractor with
+    {
+        Name = "contractor_woman", Build = BodyBuild.Woman, Face = "face_woman_a", Hair = "hair_all_dark",
+    };
+
+    /// <summary>Whoever has a floor's card: the same black, bare-headed.</summary>
+    public static Outfit ContractorChief { get; } = Contractor with { Name = "contractor_chief", Hat = null, Face = "face_guard_b", Head = "hair_brown" };
+
+    /// <summary>Somebody held: the rig's orange overalls with no hat, which is what the place issues.</summary>
+    public static Outfit Prisoner { get; } = Crew with { Name = "prisoner", Hat = null, HatCloth = null };
 
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
@@ -457,6 +474,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         JungleSoldier, JungleCrew, JungleOfficer, Commando,
         RainCape,
         TowerGuard, TowerResponse, Cleaner, CleanerWoman,
+        Contractor, ContractorWoman, ContractorChief, Prisoner,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

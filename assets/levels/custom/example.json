@@ -642,6 +642,7 @@
         "FuseSeconds": 6,
         "Trip": false,
         "RestoreSeconds": 0,
+        "Says": null,
         "Needed": false
       },
       {
@@ -668,6 +669,7 @@
         "FuseSeconds": 6,
         "Trip": false,
         "RestoreSeconds": 0,
+        "Says": null,
         "Needed": false
       },
       {
@@ -696,6 +698,7 @@
         "FuseSeconds": 6,
         "Trip": false,
         "RestoreSeconds": 0,
+        "Says": null,
         "Needed": false
       }
     ],

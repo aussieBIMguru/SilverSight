@@ -7121,6 +7121,7 @@
         "FuseSeconds": 6,
         "Trip": false,
         "RestoreSeconds": 0,
+        "Says": null,
         "Needed": false
       },
       {
@@ -7147,6 +7148,7 @@
         "FuseSeconds": 6,
         "Trip": false,
         "RestoreSeconds": 0,
+        "Says": null,
         "Needed": false
       },
       {
@@ -7173,6 +7175,7 @@
         "FuseSeconds": 6,
         "Trip": false,
         "RestoreSeconds": 0,
+        "Says": null,
         "Needed": false
       },
       {
@@ -7202,6 +7205,7 @@
         "FuseSeconds": 6,
         "Trip": false,
         "RestoreSeconds": 0,
+        "Says": null,
         "Needed": false
       },
       {
@@ -7228,6 +7232,7 @@
         "FuseSeconds": 6,
         "Trip": false,
         "RestoreSeconds": 0,
+        "Says": null,
         "Needed": false
       },
       {
@@ -7254,6 +7259,7 @@
         "FuseSeconds": 6,
         "Trip": false,
         "RestoreSeconds": 0,
+        "Says": null,
         "Needed": false
       },
       {
@@ -7290,6 +7296,7 @@
         "FuseSeconds": 6,
         "Trip": false,
         "RestoreSeconds": 0,
+        "Says": null,
         "Needed": true
       },
       {
@@ -7316,6 +7323,7 @@
         "FuseSeconds": 6,
         "Trip": false,
         "RestoreSeconds": 0,
+        "Says": null,
         "Needed": false
       },
       {
@@ -7385,6 +7393,7 @@
         "FuseSeconds": 6,
         "Trip": false,
         "RestoreSeconds": 0,
+        "Says": null,
         "Needed": false
       },
       {
@@ -7411,6 +7420,7 @@
         "FuseSeconds": 6,
         "Trip": false,
         "RestoreSeconds": 0,
+        "Says": null,
         "Needed": false
       },
       {
@@ -7437,6 +7447,7 @@
         "FuseSeconds": 6,
         "Trip": false,
         "RestoreSeconds": 0,
+        "Says": null,
         "Needed": false
       },
       {
@@ -7463,6 +7474,7 @@
         "FuseSeconds": 6,
         "Trip": false,
         "RestoreSeconds": 0,
+        "Says": null,
         "Needed": false
       },
       {
@@ -7493,6 +7505,7 @@
         "FuseSeconds": 6,
         "Trip": false,
         "RestoreSeconds": 0,
+        "Says": null,
         "Needed": false
       }
     ],
@@ -7827,6 +7840,9 @@
       "Restricted": [],
       "PassengerCover": false,
       "StartHolstered": false,
+      "StartsUnarmed": false,
+      "NoOrder": false,
+      "Loudspeaker": false,
       "Escort": null,
       "Ambush": null,
       "CrowdCover": false,

@@ -294,6 +294,24 @@ public sealed record MissionDef(string Title)
     /// <summary>True where the player starts with nothing in their hands. A mission with <see cref="PassengerCover"/> does anyway.</summary>
     public bool StartHolstered { get; init; }
 
+    /// <summary>
+    /// True where the player starts with nothing at all: no gun, no knife, only their hands (PRISON). A
+    /// blow with the hand still lands, and the first weapon taken up comes straight to hand.
+    /// </summary>
+    public bool StartsUnarmed { get; init; }
+
+    /// <summary>
+    /// True for a mission nobody ordered (PRISON; STORY, mission 9: "no folder"): its dossier's first
+    /// page is not headed as an order and nobody has signed it.
+    /// </summary>
+    public bool NoOrder { get; init; }
+
+    /// <summary>
+    /// True where what is said as objectives are done comes over a loudspeaker in the building and not
+    /// over the player's radio (PRISON, where they have none): shown and voiced so, in <see cref="RadioVoice"/>.
+    /// </summary>
+    public bool Loudspeaker { get; init; }
+
     /// <summary>Set where the guards are colleagues who catch and never shoot; null everywhere else.</summary>
     public EscortDef? Escort { get; init; }
 

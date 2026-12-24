@@ -207,6 +207,8 @@ public static class Voices
         AddSmallTalk(lines, Archive.Build());
         AddRadio(lines, Jungle.Build());
         AddHandlerLines(lines, Tower.Build());
+        AddRadio(lines, Prison.Build());
+        AddSmallTalk(lines, Prison.Build());
         AddHandlerLines(lines, Shipyard.Build());
         return lines;
     }

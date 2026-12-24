@@ -255,6 +255,10 @@ public static class TextureCatalog
         new("cap_knit", Tiling.None, PeoplePainters.CapKnit),
         new("smock_plain", Tiling.None, PeoplePainters.SmockPlain),
         new("cloth_khaki", Tiling.Both, PeoplePainters.ClothKhaki),
+
+        // The prison with no name (PRISON)
+        new("uniform_black", Tiling.None, PeoplePainters.UniformBlack),
+        new("cap_black", Tiling.None, PeoplePainters.CapBlack),
     ];
 }
 
