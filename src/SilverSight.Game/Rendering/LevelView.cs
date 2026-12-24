@@ -281,7 +281,7 @@ public sealed class LevelView : IDisposable
         if (_portals.SeesSky)
         {
             float drift = _level.Def.Passing is not null ? (float)(_state.LandTravelled % 1024.0) : 0f;
-            _sky.Draw(_world, camera.Eye.ToXna(), look, OutdoorFog(eyeFog), drift);
+            _sky.Draw(_world, camera.Eye.ToXna(), look, OutdoorFog(eyeFog), drift, SkyFlash);
             triangles += _sky.TriangleCount;
         }
 
@@ -476,7 +476,7 @@ public sealed class LevelView : IDisposable
     /// <summary>A room's fog: its own, or steam if the kettle has been let off in it, thinning over its last seconds.</summary>
     private Fog FogOf(int room)
     {
-        Fog own = _level.Rooms[room].Def.Fog.ToFog();
+        Fog own = _level.Rooms[room].Def.OpenSky ? Lit(_level.Rooms[room].Def.Fog.ToFog()) : _level.Rooms[room].Def.Fog.ToFog();
         float thick = Math.Clamp(_state.Steam[room] / SteamClearSeconds, 0f, 1f);
         return thick <= 0f ? own : new Fog(Color.Lerp(own.Colour, SteamColour, thick), MathHelper.Lerp(own.Start, 0.2f, thick), MathHelper.Lerp(own.End, SteamEnd, thick));
     }
@@ -489,10 +489,23 @@ public sealed class LevelView : IDisposable
         {
             if (_level.Rooms[visible[v]].Def.OpenSky)
             {
-                return _level.Rooms[visible[v]].Def.Fog.ToFog();
+                return Lit(_level.Rooms[visible[v]].Def.Fog.ToFog());
             }
         }
 
         return fallback;
     }
+
+    /// <summary>
+    /// How brightly lightning lights the sky just now, 0 to 1: set before each draw. The sky takes its
+    /// colour, and so does the murk out of doors, so that far things stand out black against it.
+    /// </summary>
+    public float SkyFlash { get; set; }
+
+    /// <summary>How much of the outdoor fog's colour a full flash replaces with the lightning's, 0 to 1. A first guess.</summary>
+    public const float LightningFogAmount = 0.55f;
+
+    private Fog Lit(Fog fog) => SkyFlash <= 0f
+        ? fog
+        : new Fog(Color.Lerp(fog.Colour, SkyView.LightningColour, SkyFlash * LightningFogAmount), fog.Start, fog.End);
 }

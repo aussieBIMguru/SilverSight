@@ -16,7 +16,7 @@ public static partial class Sounds
 
     /// <summary>
     /// A roll of thunder, as long as a storm's thunder lasts (<see cref="Sim.World.StormDef.ThunderSeconds"/>):
-    /// a heavy first clap, then low noise that swells twice and dies away.
+    /// a clap, then a rumble that holds for exactly that long and stops.
     /// </summary>
     public const string Thunder = "thunder";
 
@@ -35,23 +35,29 @@ public static partial class Sounds
 
         new SfxPreset(Thunder,
         [
-            new SynthVoice { Wave = Waveform.Noise, Frequency = 500f, Volume = 1f, Attack = 0.01f, Decay = 0.35f, Sustain = 0.5f, Hold = 0.5f, Release = 0.6f, Lowpass = 320f },
-            new SynthVoice { Wave = Waveform.Sine, Frequency = 58f, Sweep = -0.3f, Volume = 0.9f, Attack = 0.005f, Decay = 0.5f, Sustain = 0.3f, Hold = 0.6f, Release = 0.8f },
-            new SynthVoice { Wave = Waveform.Noise, Frequency = 300f, Volume = 0.8f, Delay = 0.9f, Attack = 0.25f, Decay = 0.4f, Sustain = 0.6f, Hold = 0.6f, Release = 0.9f, Lowpass = 200f },
-            new SynthVoice { Wave = Waveform.Sine, Frequency = 44f, Volume = 0.6f, Delay = 0.9f, Attack = 0.2f, Decay = 0.5f, Sustain = 0.5f, Hold = 0.8f, Release = 1.2f, VibratoRate = 7f, VibratoDepth = 0.2f },
-            new SynthVoice { Wave = Waveform.Noise, Frequency = 220f, Volume = 0.5f, Delay = 2f, Attack = 0.3f, Decay = 0.4f, Sustain = 0.4f, Hold = 0.3f, Release = 1.1f, Lowpass = 150f },
+            // The clap that opens it: bright enough to be heard over rain and music on small speakers.
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 4000f, Volume = 1f, Attack = 0.003f, Decay = 0.18f, Sustain = 0.35f, Hold = 0.15f, Release = 0.25f, Lowpass = 2400f },
+
+            // The roll: a mid rumble that holds for the whole window and then stops short, so that the
+            // end of the sound is the end of the cover.
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1400f, Volume = 1f, Attack = 0.02f, Decay = 0.3f, Sustain = 0.75f, Hold = 0.85f, Release = 0.3f, Lowpass = 700f },
+            new SynthVoice { Wave = Waveform.Saw, Frequency = 52f, Volume = 0.55f, Attack = 0.01f, Decay = 0.3f, Sustain = 0.7f, Hold = 0.85f, Release = 0.3f, VibratoRate = 11f, VibratoDepth = 0.35f, Lowpass = 420f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 62f, Sweep = -0.3f, Volume = 0.9f, Attack = 0.005f, Decay = 0.4f, Sustain = 0.6f, Hold = 0.75f, Release = 0.3f },
         ])
-        { Volume = 0.9f },
+        { Volume = 1f },
     ];
 }
 
 public sealed partial class SoundDirector
 {
-    /// <summary>How loud the rain is under the open sky, and each of the storm's sounds. First guesses.</summary>
-    public const float RainVolume = 0.34f;
+    /// <summary>
+    /// How loud the rain is under the open sky, and each of the storm's sounds. The rain was 0.34 and
+    /// drowned the rest (Gavin, 24 Dec 2026: "rain is way too loud, needs to be like at least half as loud").
+    /// </summary>
+    public const float RainVolume = 0.14f;
 
     /// <inheritdoc cref="RainVolume"/>
-    public const float ThunderVolume = 0.95f;
+    public const float ThunderVolume = 1f;
 
     /// <inheritdoc cref="RainVolume"/>
     public const float CrackVolume = 0.5f;

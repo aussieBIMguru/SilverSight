@@ -113,14 +113,16 @@ public sealed partial class GameSim
     {
         Vector3 to = chest - eye;
         float metres = to.Length();
-        if (metres > nest.RangeMetres || metres < 0.05f)
+        // A loud shot in the open turns every nest that can see its flash, however far and wherever faced.
+        bool givenAway = ShotGiveAwayLeft > 0f;
+        if (metres > (givenAway ? MathF.Max(nest.RangeMetres, nest.ShotRangeMetres) : nest.RangeMetres) || metres < 0.05f)
         {
             return false;
         }
 
         float yaw = Level.Figures[figure].Def.YawDegrees * MathF.PI / 180f;
         Vector2 forward = new(-MathF.Sin(yaw), -MathF.Cos(yaw)), flat = new(to.X, to.Z);
-        if (flat.LengthSquared() > 1e-6f && Vector2.Dot(Vector2.Normalize(flat), forward) < MathF.Cos(nest.ConeDegrees * MathF.PI / 180f))
+        if (!givenAway && flat.LengthSquared() > 1e-6f && Vector2.Dot(Vector2.Normalize(flat), forward) < MathF.Cos(nest.ConeDegrees * MathF.PI / 180f))
         {
             return false;
         }

@@ -54,8 +54,14 @@ public sealed class ShipyardRuleTests
         Assert.Equal(95.0, storm.LastFlash(96.0));
         Assert.False(storm.ThunderAt(11.9));
         Assert.True(storm.ThunderAt(12.0));
-        Assert.True(storm.ThunderAt(15.4));
-        Assert.False(storm.ThunderAt(15.6));
+        Assert.True(storm.ThunderAt(13.4));
+        Assert.False(storm.ThunderAt(13.6));
+
+        // The sky is lit from the flash, in two strokes, and dark again before the thunder.
+        Assert.Equal(0f, storm.FlashStrength(8.9));
+        Assert.Equal(1f, storm.FlashStrength(9.0));
+        Assert.True(storm.FlashStrength(9.2) < storm.FlashStrength(9.3), "No second stroke.");
+        Assert.Equal(0f, storm.FlashStrength(9.0 + storm.FlashSeconds));
 
         // In play: the same on any seed, a flash and then its thunder three seconds after.
         Level level = ShipyardTests.Build();
@@ -196,6 +202,53 @@ public sealed class ShipyardRuleTests
 
             Assert.Equal(pass == 0, seen > 0);
         }
+    }
+
+    [Fact]
+    public void ALoudShotInTheOpen_IsHeardTheLengthOfTheQuay_AndTurnsTheNestsThatWereNotLooking()
+    {
+        // On the apron behind the west crane's man, and too far from the east crane's for him to see.
+        Level level = ShipyardTests.Build();
+        Vector3 at = new(74f, 0f, 52.6f);
+        GameSim sim = Bays.NewSimAt(level, Shipyard.Bay, Difficulty.Agent, at, -MathF.PI / 2f);
+        sim.Devices.Paused = true;
+        float nearest = float.MaxValue;
+        foreach (GuardState guard in sim.Guards.All)
+        {
+            // The patrols stand where they are, and none is within the rifle's own earshot.
+            FigureState body = sim.Figures.States[guard.Figure];
+            if (guard.Def.Nest is null && Vector3.Distance(body.Position, at) < Arsenal.Longacre.NoiseMetres + 5f)
+            {
+                body.Absent = true;
+            }
+            else if (guard.Def.Nest is null)
+            {
+                nearest = MathF.Min(nearest, Vector3.Distance(body.Position, at));
+            }
+        }
+
+        Assert.InRange(nearest, Arsenal.Longacre.NoiseMetres, Shipyard.LoudShotMetres);
+        ShipyardRun run = new(sim);
+        run.WaitForQuiet();
+        int seen = 0;
+        for (int i = 0; i < 2 * 60; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+            seen += sim.NestSights.Count;
+        }
+
+        Assert.Equal(0, seen);
+        run.WaitForQuiet();
+        run.Shoot(sim.ViewEye + new Vector3(0f, 30f, 40f));
+        for (int i = 0; i < 60; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+            seen += sim.NestSights.Count;
+        }
+
+        Assert.Equal(1, sim.ShotsHeard);
+        Assert.Contains(GameSim.ShotHeardMessage, sim.Messages);
+        Assert.True(seen > 0, "No marksman turned to a rifle fired in the open behind him.");
     }
 
     [Fact]

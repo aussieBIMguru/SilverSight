@@ -180,7 +180,25 @@ For the main session to number. All by Claude, unattended, on 24 Dec 2026.
 
 ## Feedback
 
-None yet.
+### First play, 24 Dec 2026
+
+Gavin: "rain is way too loud, needs to be like at least half as loud"; "the lightning/thunder wasnt easy to see or hear, we need the sky to light up w lightning as well, and a rumbling thunder sound to last 1s or so where we can safely shoot"; "i generally sniped without drawing any attention regardless it seemed"; "the menu is weird, two shipyards, and then lots of jungle/shipyard after".
+
+| Point | What was wrong | What was done |
+|---|---|---|
+| Rain too loud | `RainVolume` 0.34 | 0.14 |
+| Lightning hard to see | A flash lit only the ground near you, for 0.35 s | The sky and the far murk now take the lightning's colour, in two strokes over 0.6 s (`StormDef.FlashStrength`, `LevelView.SkyFlash`). With flashing turned down it is one soft glow |
+| Thunder hard to hear, window too long | A 3.5 s roll made mostly of very low notes | The window is 1.5 s (`StormDef.ThunderSeconds`). The sound is a bright clap, then a mid rumble that holds for the window and stops with it |
+| Sniping drew no attention | A rifle was heard 55 m on a 204 m quay, and a marksman only turned to a shot inside his own arc and 90 m | A loud shot outside the thunder is heard 140 m (`StormDef.LoudShotMetres`, set in `Shipyard.LoudShotMetres`), every marksman with a line to you inside 170 m turns to it whichever way he faced (`NestDef.ShotRangeMetres`) for 4 s, long enough for one round back, and you are told "YOUR SHOT WAS HEARD" |
+| Two Shipyards on the desk | The merge of R23 and R24 kept both sides' rows in `Cases.Campaign`: 14 rows, which also put every case after 7 on the wrong rung of the ladder | The two spare rows are gone; a test holds the list to twelve cases numbered 1 to 12 |
+
+Tests: `ALoudShotInTheOpen_IsHeardTheLengthOfTheQuay_AndTurnsTheNestsThatWereNotLooking`, `TheCampaign_IsTwelveCases_NumberedOneToTwelve_EachOnce`, and the storm test now covers the two strokes and the shorter roll. 2022 pass.
+
+Seen in stills: the sky lit on the first stroke and dimmer on the second, from the warehouse roof (`artifacts/shipyard-flash-8.5.png`, `-8.9.png`).
+
+Not seen or heard: the new thunder and the quieter rain have not been heard by anyone. The flash has not been seen moving. Nobody has played against the louder shot; 140 m, 170 m and 4 s are first guesses.
+
+A save made while the desk had 14 rows may show cases 9 on as sealed or open wrongly until case 7 or 8 is finished again; the ids on file are unchanged.
 
 ## Result
 

@@ -43,6 +43,24 @@ public sealed partial class GamePresenter
         }
     }
 
+    /// <summary>How brightly the sky may be lit with flashing turned down, 0 to 1.</summary>
+    public const float CalmSkyFlash = 0.3f;
+
+    /// <summary>
+    /// How brightly lightning lights the sky just now, 0 to 1 (Gavin, 24 Dec 2026: "we need the sky to
+    /// light up w lightning as well"). With flashing turned down it is one soft glow and no flicker.
+    /// </summary>
+    private float SkyFlash(GameSim sim)
+    {
+        if (sim.Level.Def.Storm is not Sim.World.StormDef storm)
+        {
+            return 0f;
+        }
+
+        float strength = storm.FlashStrength(sim.Seconds);
+        return Calm ? (strength > 0f ? CalmSkyFlash : 0f) : strength;
+    }
+
     /// <summary>Adds the rain and any marksman's line of sight to the lines drawn in the scene.</summary>
     private void AddWeather(GameSim sim, in CameraPose camera)
     {

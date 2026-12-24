@@ -206,6 +206,16 @@ public sealed class ScreenFlowTests : IDisposable
     }
 
     [Fact]
+    public void TheCampaign_IsTwelveCases_NumberedOneToTwelve_EachOnce()
+    {
+        // The desk once listed SHIPYARD and JUNGLE twice over (a merge kept both sides), which also threw
+        // the ladder out: a case's place in the list is its number less one.
+        Assert.Equal(Enumerable.Range(1, 12), Cases.Campaign.Select(entry => entry.Number));
+        Assert.Equal(12, Cases.Campaign.Select(entry => entry.Id).Distinct().Count());
+        Assert.Equal(12, Cases.Campaign.Select(entry => entry.Title).Distinct().Count());
+    }
+
+    [Fact]
     public void TheDesk_ShowsSealedCasesByNumberOnly_AndOpensOnWhatThereIsToPlay()
     {
         ScreenFlow flow = AtTheCases(onThePlatform: false);

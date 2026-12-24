@@ -255,6 +255,7 @@ public sealed partial class GamePresenter : IDisposable
         _lights.AlarmOn = sim.State.AlarmOn;
         _lights.Off = sim.State.MovingLightOff;
         _lights.Torches = sim.Guards;
+        _level.SkyFlash = SkyFlash(sim);
         _level.Draw(target, camera, request.Look, _lights, sim.Seconds, sim.Figures, _effects, fieldOfView, sim.Guards, sim.Devices, sim.Thrown);
         int triangles = _level.TriangleCount;
 

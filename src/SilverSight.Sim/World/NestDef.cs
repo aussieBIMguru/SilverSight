@@ -24,6 +24,12 @@ public sealed record NestDef(NestKind Kind)
     /// <summary>How far out he watches, in metres.</summary>
     public float RangeMetres { get; init; } = 90f;
 
+    /// <summary>
+    /// How far out he finds whoever has just fired a loud shot in the open, in metres, whichever way he
+    /// was faced: he turns to the flash and the crack.
+    /// </summary>
+    public float ShotRangeMetres { get; init; } = 170f;
+
     /// <summary>Degrees either side of the way he was faced that he watches.</summary>
     public float ConeDegrees { get; init; } = 60f;
 
@@ -75,14 +81,39 @@ public sealed record StormDef
     /// <summary>Seconds from a flash to the start of its thunder: always the same, so it can be counted.</summary>
     public float ThunderDelaySeconds { get; init; } = 3f;
 
-    /// <summary>Seconds a roll of thunder lasts: the window a shot is lost in.</summary>
-    public float ThunderSeconds { get; init; } = 3.5f;
+    /// <summary>
+    /// Seconds a roll of thunder lasts: the window a shot is lost in. Short, so that it has to be counted
+    /// to (Gavin, 24 Dec 2026: "a rumbling thunder sound to last 1s or so where we can safely shoot").
+    /// </summary>
+    public float ThunderSeconds { get; init; } = 1.5f;
 
     /// <summary>How far a shot fired under the thunder is heard, in metres: 0 for not at all.</summary>
     public float MaskedNoiseMetres { get; init; }
 
-    /// <summary>Seconds a flash lights the sky for.</summary>
-    public float FlashSeconds { get; init; } = 0.35f;
+    /// <summary>
+    /// How far a loud shot fired outside the thunder carries, in metres, if that is further than the
+    /// weapon's own: a rifle in the open is heard the length of a quay (Gavin: "i generally sniped without
+    /// drawing any attention regardless"). 0 leaves the weapon's own.
+    /// </summary>
+    public float LoudShotMetres { get; init; }
+
+    /// <summary>Seconds a flash lights the sky for: two strokes, the second fading.</summary>
+    public float FlashSeconds { get; init; } = 0.6f;
+
+    /// <summary>
+    /// How brightly the sky is lit at a time, 0 to 1: a full stroke, a dip, then a second that fades.
+    /// </summary>
+    public float FlashStrength(double seconds)
+    {
+        double flash = LastFlash(seconds);
+        if (flash < 0.0 || FlashSeconds <= 0f || seconds - flash >= FlashSeconds)
+        {
+            return 0f;
+        }
+
+        float through = (float)((seconds - flash) / FlashSeconds);
+        return through < 0.25f ? 1f : through < 0.4f ? 0.25f : (1f - through) / 0.6f * 0.9f;
+    }
 
     /// <summary>True where it is raining.</summary>
     public bool Rain { get; init; } = true;

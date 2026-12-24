@@ -45,7 +45,10 @@ public sealed partial class GameSim
     public float ShotGiveAwayLeft { get; private set; }
 
     /// <summary>How long an unhidden shot gives the player's place away to a nest that can see it, in seconds. A first guess.</summary>
-    public const float ShotGiveAwaySeconds = 2.5f;
+    public const float ShotGiveAwaySeconds = 4f;
+
+    /// <summary>What the player is told when a shot of theirs is heard under a storm.</summary>
+    public const string ShotHeardMessage = "YOUR SHOT WAS HEARD";
 
     /// <summary>A shot louder than this, unhidden, is one a nest notices, in metres. A silenced one is not.</summary>
     public const float GiveAwayAboveMetres = 15f;
@@ -80,8 +83,21 @@ public sealed partial class GameSim
     public const float CueGapSeconds = 4f;
 
     /// <summary>How far a shot of the player's is heard just now: all the way, or as far as the thunder lets it.</summary>
-    private float ShotNoiseNow(float metres) =>
-        Level.Def.Storm is StormDef storm && storm.ThunderAt(Seconds) ? MathF.Min(metres, storm.MaskedNoiseMetres) : metres;
+    private float ShotNoiseNow(float metres)
+    {
+        if (Level.Def.Storm is not StormDef storm)
+        {
+            return metres;
+        }
+
+        if (storm.ThunderAt(Seconds))
+        {
+            return MathF.Min(metres, storm.MaskedNoiseMetres);
+        }
+
+        // In the open a loud one carries the length of the yard; a silenced one stays as quiet as it is.
+        return metres > GiveAwayAboveMetres ? MathF.Max(metres, storm.LoudShotMetres) : metres;
+    }
 
     /// <summary>
     /// A shot of the player's has made a noise. If anyone set against them is near enough to hear it, it
@@ -101,6 +117,11 @@ public sealed partial class GameSim
             if (!body.IsDown && !body.Absent && Vector3.DistanceSquared(body.Position, at) <= metres * metres)
             {
                 ShotsHeard++;
+                if (Level.Def.Storm is not null)
+                {
+                    Messages.Add(ShotHeardMessage);
+                }
+
                 return;
             }
         }
