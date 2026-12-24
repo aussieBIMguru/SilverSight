@@ -40,7 +40,7 @@ public static partial class Jungle
 
         // The river. One man wades the lower gully, one stands over the falls and walks the upper bed,
         // one watches the foot of the hill.
-        Man("river.lower", 40f, 70f, -90f, Soldier(Post("post.lower.west", 36f, 70f, 90f), Post("post.lower.east", 82f, 71f, -90f)));
+        Man("river.lower", 46f, 70f, -90f, Soldier(Post("post.lower.west", 42f, 70f, 90f), Post("post.lower.east", 82f, 71f, -90f)));
         Man("river.falls", 105f, 75f, 90f, Soldier(Post("post.falls.top", 105f, 75f, 90f), Post("post.falls.bed", 122f, 70f, -90f)));
         Man("river.upper", 140f, 72f, -90f, Soldier(Post("post.upper.west", 138f, 72f, 90f), Post("post.upper.east", 160f, 70f, -90f)));
 
@@ -133,7 +133,7 @@ public static partial class Jungle
             [
                 "A camp at the head of this river holds the plans for the weapon the shipyard's crates were for, and three scientists who would rather not be building it. I am sending you because I trust you to come back.",
                 "Go up the river bed alone and quietly: the gullies run under their track. Come in at the back of the camp, by the drain under its south side or over the hill and through the wicket. Set a charge on the inside of the gate and blow it.",
-                "A section of commandos will be in the trees by the track from first light. When the gate goes they come in, and they go forward when you do. Find the plans in the command hut. I shall be on the radio the whole time. E.",
+                "A section of commandos will be in the trees by the track from first light. When the gate goes they come in, and they go forward when you do. Find the plans in the command hut. I shall be on the radio the whole time.",
             ],
             Notes =
             [
@@ -144,6 +144,9 @@ public static partial class Jungle
             Kit = [.. Enumerable.Repeat(ItemKind.Charge, ChargesIssued)],
             SafeRooms = outside,
             Senses = new SensesDef { SightMetres = MistSightMetres, StepNoiseScale = WetStepScale },
+
+            // The Chief has the radio herself (STORY, missions 7 and 8).
+            RadioVoice = "er",
 
             // A first guess: the river at a careful pace is four or five minutes, the camp as long again.
             TargetSeconds = 600f,

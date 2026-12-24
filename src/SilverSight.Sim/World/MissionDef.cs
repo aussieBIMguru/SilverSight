@@ -342,6 +342,12 @@ public sealed record MissionDef(string Title)
     /// </summary>
     public SilverSight.Sim.Missions.BadgeKind[] BadgesNotOffered { get; init; } = [];
 
+    /// <summary>
+    /// The voice the radio's lines are said in, where it is not the usual handler's; null for his. The
+    /// name is one the game's voices know: the sim only carries it.
+    /// </summary>
+    public string? RadioVoice { get; init; }
+
     /// <summary>Fighters on the player's side who come in part-way through, or null.</summary>
     public AlliesDef? Allies { get; init; }
 

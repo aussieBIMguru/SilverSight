@@ -46,6 +46,9 @@ public static partial class Sounds
     /// <summary>The cricket landing and starting up: a thin rising whistle, to say it is working.</summary>
     public const string LureWhistle = "lure_whistle";
 
+    /// <summary>Birds starting up again in the trees after the shooting has stopped: two calls, one near and one far.</summary>
+    public const string Birds = "birds_after";
+
     /// <summary>The cricket chirping: two quick dry notes.</summary>
     public const string LureChirp = "lure_chirp";
 
@@ -200,6 +203,17 @@ public static partial class Sounds
             new SynthVoice { Wave = Waveform.Sine, Frequency = 1500f, Sweep = 0.9f, Volume = 0.5f, Attack = 0.02f, Decay = 0.1f, Sustain = 0.8f, Hold = 0.35f, Release = 0.12f, Lowpass = 5200f, VibratoRate = 9f, VibratoDepth = 0.02f },
         ])
         { Volume = 0.55f },
+
+        new SfxPreset(Birds,
+        [
+            // One bird near, a falling pair; one far, a rising three. Under two seconds: it is an effect, not a loop.
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 3100f, Sweep = -0.25f, Volume = 0.7f, Delay = 0.3f, Attack = 0.01f, Decay = 0.05f, Sustain = 0.6f, Hold = 0.09f, Release = 0.06f, VibratoRate = 28f, VibratoDepth = 0.03f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 2700f, Sweep = -0.25f, Volume = 0.7f, Delay = 0.55f, Attack = 0.01f, Decay = 0.05f, Sustain = 0.6f, Hold = 0.12f, Release = 0.08f, VibratoRate = 28f, VibratoDepth = 0.03f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 4200f, Sweep = 0.3f, Volume = 0.4f, Delay = 1.3f, Attack = 0.01f, Decay = 0.03f, Sustain = 0.7f, Hold = 0.06f, Release = 0.05f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 4500f, Sweep = 0.3f, Volume = 0.4f, Delay = 1.48f, Attack = 0.01f, Decay = 0.03f, Sustain = 0.7f, Hold = 0.06f, Release = 0.05f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 4800f, Sweep = 0.3f, Volume = 0.4f, Delay = 1.66f, Attack = 0.01f, Decay = 0.03f, Sustain = 0.7f, Hold = 0.09f, Release = 0.07f },
+        ])
+        { Volume = 0.9f },
 
         new SfxPreset(LureChirp,
         [

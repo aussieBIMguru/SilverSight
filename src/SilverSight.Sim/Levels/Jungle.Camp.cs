@@ -52,7 +52,7 @@ public static partial class Jungle
         LevelBuilder b = s.Builder;
         string Inside(string id, (float X0, float Z0, float X1, float Z1) box, RoomLook look, Vector2 door, string roof)
         {
-            string room = b.Box(id, box.X0, box.Z0, box.X1, box.Z1, CampY, CampY + Ceiling, look, def => def with { Ambient = new Vector3(0.1f, 0.1f, 0.09f), TextureMetres = 2f });
+            string room = b.Box(id, box.X0, box.Z0, box.X1, box.Z1, CampY, CampY + Ceiling, look, def => def with { Ambient = new Vector3(0.17f, 0.16f, 0.14f), TextureMetres = 2f });
             string ground = string.Empty;
             foreach ((float dx, float dz) in ((float, float)[])[(0.3f, 0f), (-0.3f, 0f), (0f, 0.3f), (0f, -0.3f)])
             {
@@ -80,7 +80,7 @@ public static partial class Jungle
         b.Prop("command.radio", command, new Vector3(118.2f, CampY, 12.2f), new Vector3(119.6f, CampY + 1.1f, 13f), "console", 1f);
         b.Prop("command.cot", command, new Vector3(118.2f, CampY, 17.2f), new Vector3(120.2f, CampY + 0.45f, 19.8f), "blanket", 1f);
         b.Prop("command.files", command, new Vector3(127.2f, CampY, 17f), new Vector3(127.9f, CampY + 1.5f, 19f), "filing_cabinet", 1f);
-        b.Lamp("command.lamp", command, new Vector3(123f, CampY + Ceiling - 0.15f, 16f), WarmLamp, 7f);
+        b.Lamp("command.lamp", command, new Vector3(123f, CampY + Ceiling - 0.15f, 15.4f), WarmLamp * 1.3f, 9f);
         b.Button("alarm.command", command, new Vector3(CommandBox.X1 - 0.03f, CampY + 1.3f, 15.5f), ButtonAction.Alarm, "button_hurt");
 
         // The generator shed: the set itself, a breaker for the quiet way, fuel.

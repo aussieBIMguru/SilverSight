@@ -145,7 +145,7 @@ internal static class Program
                     continue;
                 }
 
-                short[] clip = SilverSight.Game.Audio.Voices.Treat(raw, rate, line.Shout, line.Voice == SilverSight.Game.Audio.Voices.Radio, out int clipRate, cast.Pitch);
+                short[] clip = SilverSight.Game.Audio.Voices.Treat(raw, rate, line.Shout, SilverSight.Game.Audio.Voices.IsRadio(line.Voice), out int clipRate, cast.Pitch);
                 SilverSight.Engine.Audio.Synth.SaveWav(Path.Combine(folder, SilverSight.Game.Audio.Voices.Name(line.Voice, line.Text) + ".wav"), clip, clipRate);
                 made++;
             }
