@@ -167,4 +167,60 @@ From the third review, with its measurements. These are balance and richness, le
 
 ## Feedback
 
+### Play-test, 24 Dec 2026 (Gavin played it)
+
+His words:
+
+1. "Viennas/safe house: Some floating objects in rooms liek on the roof or in the 3 door compound in vienna"
+2. "Vienna: Maybe we first meet an agent in the church and sit down next to them to get a code word to give to the cotnact, which we say to the contact before they are shot as a subobjective, and the dead drop saying where to meet them is in the 3 room compound? obj1: dead drop, obj2: rendevous with agent, obj3: meet with contact, obj4: safe house. Then secret/cover obj laidatop that. tHIS SHOULD HELP BUILD OUT THE LEVEL A BIT I THINK"
+3. "The general addition of doodads and objects worked well, levels feel more vibrant"
+
+| # | Sort | What happened |
+|---|---|---|
+| 1 | Bug | **Fixed, with a test that fails without it.** Cause: three things. The washing in each courtyard was one long sheet with no line and no posts. The lamp over the middle yard's cellar door was half a metre out from the wall with no bracket. And every shop window's glow, the tavern's, the police posts' blue lamps and five others were ordinary lamps, which draw a ceiling fitting: 26 small panels hung in the air in front of shop fronts. Now: a line from wall to wall in each yard with three sheets on it and gaps to walk through; the yard lamp is on the wall over a cellar door that is now drawn; number 14's door lamp is on its stone case; the glows are bare lights. VIENNA's roofs had nothing floating, by the check and by two stills; "on the roof" is most likely SAFEHOUSE's washing line. |
+| 2 | Design change | **Done.** See below. |
+| 3 | Praise | Recorded. Nothing to do. |
+
+**The check (item 1).** `tests/SilverSight.Tests/Support/Floating.cs` and `World/FloatingThingsTests.cs`: every box, lamp fitting and thing to pick up must reach a floor, a wall, a ceiling, or something that does. It runs on all six levels and is asserted for VIENNA only; the others' lists are written to the test's output. What it found elsewhere, not gone through by anyone: BARRACKS 7 (the four tree-line strips, two gate leaves, the side key 1.3 m up), PLATFORM 8 (the boat on the water, the derrick light), SAFEHOUSE 18 (washing lines in two flats and on the roof, a music stand, four lamps), EMBASSY 25 (the cloakroom's racks, coats, shelf and hats), TRAIN 147 (wheels, bogies and rails under the floor, which stand on nothing the level has as a floor: mostly not real). Some of these are honest (a boat floats); each wants a look.
+
+**The mission as it now runs (item 2).**
+
+| | Objective | How |
+|---|---|---|
+| 1 | Collect the dead drop | The gate from the arcade street is now unlocked. The paper is under a stone at the foot of the well in the middle yard. Walking over it takes it. |
+| 2 | Sit beside our man in the church | The church is now a room: a door from the square, sixteen pews, an altar, four lanterns, five people. Hask's man is in the sixth pew on the right, second from the aisle. Take the aisle seat beside him (the SIT DOWN prompt), stay 2.5 s, and he gives the word. |
+| 3 | Meet the contact at the rail | He is nobody to you until the word is given: walking up to him no longer springs the shot. Without the word the screen says so, once. |
+| 3a | Give him the word, and hear his answer | Facing him within 2.4 m with the word on you: GIVE THE WORD. He answers; 2.2 s later the shot. |
+| 4 | Reach the safe house | As before. |
+
+The rule on police casualties, the civilians rule, the key and "arrive with nobody following" sit on top as before.
+
+- **The yards changed to carry it.** The door from the middle yard on into the third is now the locked one (lock on the middle yard's side; from the third yard it opens by hand). So without the dead man's key the first two yards are a dead end, and with it the three are still the way through to the lane.
+- **Killing the contact or the agent yourself before the word has passed fails the mission**: nobody is left to give or take it. A new field on an objective, `NeedsAlive`.
+- **Target time 180 s to 300 s.** A first guess. A bot at a run, police held still after the shot, has the drop at 13 s, the word at 36 s, is at the rail at 55 s and in number 14 at 90 s (written to the test output each run). Nobody has timed it at a walk.
+
+**Engine, all additive:** `SeatDef.Gives/GivesSeconds/GivesMessage` and `LevelBuilder.Seat(SeatDef)`; `AmbushDef.Word/TalkMetres/TalkPrompt/Reply/TalkMessage/NoWordMessage/ShotAfterSeconds`; `ObjectiveDef.NeedsAlive`; `Devices.HandOver`; `GameSim.AmbushPrompt/AmbushSpoken` (the HUD shows the prompt). An ambush with no `Word` behaves as it did.
+
+**Tests added:** nothing hangs in the air (VIENNA held to it); without the word nothing happens at the rail, and the prompt is there only facing him with the word; the seat beside the agent gives the word once after a moment and no other pew does; the agent dead before he has spoken fails the mission; the whole mission from the start pad to number 14 on Agent (police held still after the shot); the shot test now does the errands first, by walking; shooting the contact yourself fails the word. Tests about what comes after the shot take the level without the errands (`ViennaErrands.Without`).
+
+**Seen as stills:** the nave from the door (runner, pews, stained windows, lanterns on chains), the altar with its candles and window, the pews from behind with people in them and the door, the church door from the square, the middle yard with the well, the drop's marker and the washing, the first yard, the street gate, both roofs.
+
+**Not seen, not played:** the SIT DOWN and GIVE THE WORD prompts on screen, the word's line of text, the shot coming after the answer, a walk of the new order from start to finish by a person. The washing line itself is too thin to make out in a still. The agent's and contact's lines are text only: no voice.
+
+**Known, and left:**
+- The church is a room the police never enter: no beat goes in. After the shot it is 60 m from the quay, so it is not a free hide from the first lot, but nobody will look there.
+- The word is given by the seat, not by the man: if he has run off in a fright the seat still gives it. If he is dead the mission has failed anyway.
+- A player who goes to the church first is given the word, and the objective for it is ticked when the drop is collected. The drop cannot be skipped.
+- The first yard's street gate is open to everyone now, so the first two yards are a place to stand out of the street. They are still out of bounds: being seen in one after the shot marks you.
+- A test helper that walks a planned route (`ViennaErrands.WalkBy`) stuck on a buttress on the quay: the planner's straight leg across a wide piece of street passes through props that a guard steers round. Not a fault in play that anyone has seen; the walk home in the whole-mission test uses fixed points.
+
+### Decisions to log
+
+- **VIENNA's order of work is the drop, the church, the word, the shot, number 14** (Gavin, 24 Dec 2026). The contact is not shot until he has been given the word; the wait after it is 2.2 s, a first guess.
+- **The street gate of the courtyards is unlocked and the inner door is the locked one**, so the drop can be reached without the key and the key still buys the way through. The easiest thing to change later: one flag on each door.
+- **Killing the agent or the contact before the word has passed fails the mission**, by a new `NeedsAlive` on an objective. Default taken unattended; the other choice was to let the mission go on without the sub-objective.
+- **The word and the answer are invented lines** ("the ferry no longer runs on Sundays" / "then I shall walk"), shown as text. Easy to change.
+- **A shop window's glow is a bare light.** A lamp that is not bare draws a ceiling fitting, and one drawn at a glow hangs in the air.
+- **Things inside a turned room are props, not scenery**, even when only looked at: turned scenery is drawn with the outdoors and does not show inside a roofed room.
+
 ## Result

@@ -7629,6 +7629,7 @@
           "Allowed": [],
           "Except": [],
           "ExceptRooms": [],
+          "NeedsAlive": [],
           "Radio": null
         },
         {
@@ -7644,6 +7645,7 @@
           "Allowed": [],
           "Except": [],
           "ExceptRooms": [],
+          "NeedsAlive": [],
           "Radio": null
         },
         {
@@ -7659,6 +7661,7 @@
           "Allowed": [],
           "Except": [],
           "ExceptRooms": [],
+          "NeedsAlive": [],
           "Radio": null
         },
         {
@@ -7676,6 +7679,7 @@
           "Allowed": [],
           "Except": [],
           "ExceptRooms": [],
+          "NeedsAlive": [],
           "Radio": null
         },
         {
@@ -7693,6 +7697,7 @@
           "Allowed": [],
           "Except": [],
           "ExceptRooms": [],
+          "NeedsAlive": [],
           "Radio": null
         },
         {
@@ -7708,6 +7713,7 @@
           "Allowed": [],
           "Except": [],
           "ExceptRooms": [],
+          "NeedsAlive": [],
           "Radio": "Files received. Make all the noise you like."
         },
         {
@@ -7727,6 +7733,7 @@
           "Allowed": [],
           "Except": [],
           "ExceptRooms": [],
+          "NeedsAlive": [],
           "Radio": null
         }
       ],

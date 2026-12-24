@@ -311,6 +311,9 @@ public sealed class LevelBuilder
     /// <summary>Adds a place to sit, at floor height on the seat itself.</summary>
     public void Seat(string id, string room, Vector3 position, float yawDegrees) => _seats.Add(new SeatDef(id, room, position, yawDegrees));
 
+    /// <summary>Adds a place to sit that is more than a seat: one where sitting gets you something.</summary>
+    public void Seat(SeatDef seat) => _seats.Add(seat);
+
     /// <summary>Adds a lamp.</summary>
     public void Lamp(string id, string room, Vector3 position, Vector3 colour, float radius, bool breakable = true) =>
         _lamps.Add(new LampDef(id, room, position, colour, radius, breakable));

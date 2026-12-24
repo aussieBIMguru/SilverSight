@@ -106,6 +106,32 @@ public sealed record AmbushDef(string Victim, string Shooter)
 
     /// <summary>Who is sent to look, and when.</summary>
     public CallOutDef[] CallOuts { get; init; } = [];
+
+    /// <summary>
+    /// The name of something the player must carry before the victim will be spoken to, or null. With
+    /// one, coming near is not enough: nothing happens until the player, carrying it, faces the victim
+    /// within <see cref="TalkMetres"/> and presses Use. The shot comes <see cref="ShotAfterSeconds"/>
+    /// later. Without one the shot comes as the player comes near, as before.
+    /// </summary>
+    public string? Word { get; init; }
+
+    /// <summary>How near the victim the player must be to speak, in metres.</summary>
+    public float TalkMetres { get; init; } = 2.4f;
+
+    /// <summary>What the Use prompt says when the word can be given.</summary>
+    public string TalkPrompt { get; init; } = "SPEAK";
+
+    /// <summary>The name of what the player carries away from the exchange, or null: the answer given back.</summary>
+    public string? Reply { get; init; }
+
+    /// <summary>What the screen says as the word is given and answered.</summary>
+    public string TalkMessage { get; init; } = string.Empty;
+
+    /// <summary>What the screen says, once, to a player who comes up without the word.</summary>
+    public string NoWordMessage { get; init; } = string.Empty;
+
+    /// <summary>Seconds between the word being given and the shot. A first guess.</summary>
+    public float ShotAfterSeconds { get; init; } = 2f;
 }
 
 /// <summary>One objective, as data.</summary>
@@ -152,6 +178,12 @@ public sealed record ObjectiveDef(string Id, ObjectiveKind Kind, string Text)
     /// not break the rule, because from there he can tell nobody.
     /// </summary>
     public string[] ExceptRooms { get; init; } = [];
+
+    /// <summary>
+    /// Ids of figures who must be alive for this to be done: someone to speak to, someone to be given
+    /// something by. If one dies before it is done, it has failed.
+    /// </summary>
+    public string[] NeedsAlive { get; init; } = [];
 
     /// <summary>A line from your handler when this is done, or when this rule lifts; null for none.</summary>
     public string? Radio { get; init; }

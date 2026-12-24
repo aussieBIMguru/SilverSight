@@ -3,8 +3,8 @@ using SilverSight.Sim.World;
 
 namespace SilverSight.Sim.Levels;
 
-// The police, the two men the mission is about, and what you are there to do. Nobody is against you
-// until the shot. Then the police come out of their posts in three lots, from four sides, and walk the
+// The police, the two men the mission is about, and what you are there to do: the drop, the man in the
+// church (Vienna.Church.cs), the word at the rail, number 14. Nobody is against you until the shot. Then the police come out of their posts in three lots, from four sides, and walk the
 // streets looking for a man in a hurry: they do not know where you are (Gavin, 24 Dec 2026: "ideally
 // they search for you vs know where you are so you get chances to evade/knock out"). Walking, with empty
 // hands, you are one of the crowd to them unless one comes close; running, crouching in view, a gun
@@ -107,8 +107,9 @@ public static partial class Vienna
         When = "Dusk. The lamps are coming on",
         Briefing =
         [
-            "You have the dossier. Hask has chosen a man to take it off you: grey suit, bare-headed, at the rail on the canal quay.",
-            "Hand it over and walk away. If anything is wrong, the safe house is number 14, across the old town to the south-east.",
+            "You have the dossier. Hask has chosen a man to take it off you, and has written down nowhere who he is or how he will know you.",
+            "A dead drop says where Hask's own man is sitting: the yards behind the arcade street, the middle one, at the foot of the well. Sit down beside him and he will give you a word.",
+            "Take the word to the man at the rail on the canal quay: grey suit, bare-headed. Say it before anything else. If anything is wrong, the safe house is number 14, to the south-east.",
             "This is a city, not a camp. The police are doing their job: leave them alive. And in a city a man who walks is nobody. A man who runs is the one they want.",
         ],
         Notes =
@@ -119,8 +120,9 @@ public static partial class Vienna
         ],
         Loadout = [new LoadoutItem("halden_s")],
 
-        // First guesses: nobody has played it. A careful walk by the lanes is about two minutes.
-        TargetSeconds = 180f,
+        // First guesses: nobody has played it. The drop, the church and the quay are about two minutes
+        // at a walk before the shot, and a careful walk by the lanes about two after it.
+        TargetSeconds = 300f,
         PassengerCover = true,
         CoverName = "ONE OF THE CROWD",
         CoverNoRunning = true,
@@ -130,15 +132,32 @@ public static partial class Vienna
         {
             TriggerMetres = 3.5f,
             ShooterLeavesSeconds = 4.5f,
+
+            // He is nobody to you until the word is said (Gavin, 24 Dec 2026). He answers; then the shot.
+            Word = TheWord,
+            Reply = HisAnswer,
+            TalkPrompt = "GIVE THE WORD",
+            TalkMessage = "\"THE FERRY NO LONGER RUNS ON SUNDAYS.\" \"THEN I SHALL WALK.\"",
+            NoWordMessage = "HE LOOKS AT THE WATER. YOU HAVE NO WORD FOR HIM YET",
+            ShotAfterSeconds = 2.2f,
             Message = "A SHOT FROM ACROSS THE WATER",
             CalledMessage = "WHISTLES: THE POLICE ARE COMING. WALK",
             CallOuts = [new CallOutDef(FirstCallSeconds, FirstCall), new CallOutDef(SecondCallSeconds, SecondCall), new CallOutDef(ThirdCallSeconds, ThirdCall)],
         },
         Objectives =
         [
-            new ObjectiveDef("meet", ObjectiveKind.Eliminate, "Meet the contact on the quay")
+            new ObjectiveDef("drop", ObjectiveKind.Collect, "Collect the dead drop: the middle yard behind the arcade street, at the well") { Targets = [DeadDrop] },
+            new ObjectiveDef("agent", ObjectiveKind.Collect, "The church on the square: sit beside our man and he will give you the word")
             {
-                Targets = [Contact], Radio = "That was meant to be seen. Take what he was carrying, then walk away.",
+                Targets = [TheWord], After = "drop", NeedsAlive = [Agent],
+            },
+            new ObjectiveDef("meet", ObjectiveKind.Eliminate, "Meet the contact at the rail on the canal quay")
+            {
+                Targets = [Contact], After = "agent", Radio = "That was meant to be seen. Take what he was carrying, then walk away.",
+            },
+            new ObjectiveDef("word", ObjectiveKind.Collect, "Give him the word, and hear his answer")
+            {
+                Targets = [HisAnswer], After = "agent", NeedsAlive = [Contact],
             },
             new ObjectiveDef("safehouse", ObjectiveKind.Escape, "Reach the safe house: number 14") { Targets = [SafeHouse], After = "meet" },
             new ObjectiveDef("police", ObjectiveKind.Avoid, "Minimise police casualties: five, three or none by clearance")

@@ -22,7 +22,9 @@ public sealed class ViennaPlayTests(ITestOutputHelper output)
 {
     private const float Step = 1f / 60f;
 
-    private static Level Build() => Bays.BuildRig(Vienna.Bay, RigTime.Night, -1, []);
+    // These are about what comes after the shot: the level is taken without the errands before it
+    // (the drop, the church, the word), which ViennaTests walks.
+    private static Level Build() => Level.Build(ViennaErrands.Without(Vienna.Build()));
 
     private static int Figure(Level level, string id) => Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == id);
 
@@ -304,19 +306,19 @@ public sealed class ViennaPlayTests(ITestOutputHelper output)
         }
 
         Assert.Contains("vienna.key", sim.Devices.Keys);
-        int gate = SilverSight.Sim.Gear.Devices.DoorNear(level, new Vector2(46.85f, 34f)), south = SilverSight.Sim.Gear.Devices.DoorNear(level, new Vector2(85f, 44.15f));
+        int gate = SilverSight.Sim.Gear.Devices.DoorNear(level, new Vector2(77.45f, 38f)), south = SilverSight.Sim.Gear.Devices.DoorNear(level, new Vector2(85f, 44.15f));
         Assert.True(gate >= 0 && south >= 0 && gate != south);
         Assert.True(sim.State.DoorLocked[gate] && sim.State.DoorLocked[south]);
 
-        // No key, no gate: the answer a man without it gets.
-        GameSim without = Bays.NewSimAt(level, Vienna.Bay, Difficulty.Agent, new Vector3(45.6f, 0f, 34f), 0f);
-        Assert.False(without.Devices.MayOpen(gate, without.Player.Room, new Vector2(45.6f, 34f), out string why));
+        // No key, no way on from the middle yard: the answer a man without it gets.
+        GameSim without = Bays.NewSimAt(level, Vienna.Bay, Difficulty.Agent, new Vector3(76.4f, 0f, 38f), 0f);
+        Assert.False(without.Devices.MayOpen(gate, without.Player.Room, new Vector2(76.4f, 38f), out string why));
         Assert.Equal("LOCKED", why);
 
-        // With it, trying the gate itself turns the key.
-        Assert.True(bot.WalkTo(41f, 18f, seconds: 12f));
-        Assert.True(bot.WalkTo(41.5f, 33f, seconds: 12f));
-        Assert.True(bot.WalkTo(45.6f, 34f, seconds: 6f));
+        // With it: in at the street gate, which is open to anyone, and trying the inner door itself turns the key.
+        RoutePlanner walker = new(level, new BodyShape(0.3f, 1.8f, 0.4f));
+        Assert.True(ViennaErrands.WalkBy(sim, bot, walker, 45.4f, 34f), $"Stopped at {sim.Player.Position}.");
+        Assert.True(ViennaErrands.WalkBy(sim, bot, walker, 76.5f, 38f), $"Stopped at {sim.Player.Position} in {bot.Room}.");
         Assert.True(sim.Devices.MayOpen(gate, sim.Player.Room, new Vector2(sim.Player.Position.X, sim.Player.Position.Z), out _));
         Assert.False(sim.State.DoorLocked[gate]);
 

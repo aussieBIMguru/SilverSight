@@ -4,10 +4,11 @@ using SilverSight.Sim.World;
 namespace SilverSight.Sim.Levels;
 
 /// <summary>
-/// VIENNA, the third mission (CAMPAIGN 3 ◆): a canal quay and the old streets behind it at dusk. You meet
+/// VIENNA, the third mission (CAMPAIGN 3 ◆): a canal quay and the old streets behind it at dusk. A dead
+/// drop in the courtyards sends you to a man in the church, who gives you a word; you give the word to
 /// the contact at the rail; he is shot from across the water; the police come out to look for whoever
 /// was standing over him; and you get to the safe house, number 14, by the lit streets, the dark towpath
-/// and lanes, three locked courtyards that the dead man's key opens, or over two roofs by fire ladder.
+/// and lanes, the courtyards (the dead man's key opens the way through them), or over two roofs by fire ladder.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -136,6 +137,7 @@ public static partial class Vienna
         Site site = new(b, yard, trouble);
         BuildCourtyards(site);
         BuildSafeHouse(site);
+        BuildChurch(site);
         BuildSkyline(site);
         BuildRoofs(site);
         BuildStreets(site);
@@ -164,10 +166,12 @@ public static partial class Vienna
 
     /// <summary>
     /// Three yards behind a row of houses, dark, with washing and handcarts, and the houses' back
-    /// windows over them. The gate from the arcade street, the door from the alley and the door into
-    /// the lane are all locked from the street, and the dead man's key opens any of them (try the door
-    /// with the key on you, or its lock); from inside they open by hand. So they are a way through and a
-    /// way south for someone who went back to the body, and for nobody else.
+    /// windows over them. The gate from the arcade street is open, and the dead drop is in the middle
+    /// yard at the foot of the well (Gavin, 24 Dec 2026). The door on into the third yard, the door from
+    /// the alley and the door into the lane are locked, and the dead man's key opens any of them (try
+    /// the door with the key on you, or its lock); from the third yard's side they open by hand. So the
+    /// first two yards are a dead end for anyone, and the three are a way through and a way south for
+    /// someone who went back to the body.
     /// </summary>
     private static void BuildCourtyards(Site s)
     {
@@ -183,7 +187,13 @@ public static partial class Vienna
         }
 
         b.Doorway(Courtyards[0], Courtyards[1], new Vector2(62.15f, 30f), 1.3f, 2.1f, Frame, Wooden);
-        b.Doorway(Courtyards[1], Courtyards[2], new Vector2(77.45f, 38f), 1.3f, 2.1f, Frame, Wooden);
+        // The door on into the third yard is locked from this side, and the dead man's key opens it: without
+        // the key the first two yards are a dead end with the drop in it, and with it they are a way through.
+        b.Doorway(Courtyards[1], Courtyards[2], new Vector2(77.45f, 38f), 1.3f, 2.1f, Frame, Gate);
+        b.Device(new DeviceDef
+        {
+            Id = "court.inner.lock", Room = Courtyards[1], Position = new Vector3(77.27f, 1.2f, 39.1f), Kind = DeviceKind.KeyLock, Key = "vienna.key", Door = new Vector2(77.45f, 38f),
+        });
         // Each way in: its door, the lock on the street side of it, and a spot in the street the lock is filed under.
         (string Id, int Yard, float X, float Z, float Width, float LockX, float LockZ, float StreetX, float StreetZ)[] gates =
         [
@@ -193,6 +203,13 @@ public static partial class Vienna
         ];
         foreach ((string id, int yardIndex, float x, float z, float width, float lockX, float lockZ, float streetX, float streetZ) in gates)
         {
+            // The gate from the arcade street stands unlocked: the drop is behind it, and you are sent to it.
+            if (id == "court.gate.lock")
+            {
+                s.StreetDoor(Courtyards[yardIndex], x, z, width, Gate with { Locked = false });
+                continue;
+            }
+
             s.StreetDoor(Courtyards[yardIndex], x, z, width, Gate);
             b.Device(new DeviceDef
             {
@@ -204,16 +221,36 @@ public static partial class Vienna
         b.Prop("court.1.cart", Courtyards[0], new Vector3(47.4f, 0f, 24f), new Vector3(49.8f, 1.1f, 25.4f), "crate_wood", 1.2f);
         b.Prop("court.1.bush", Courtyards[0], new Vector3(55f, 0f, 41.6f), new Vector3(60f, 1.2f, 43f), "hedge", 1.2f);
         b.Crate("court.1.crates", Courtyards[0], new Vector3(48f, 0f, 41f), new Vector3(49.2f, 1.2f, 42.2f), yawDegrees: 15f);
-        b.Prop("court.1.washing", Courtyards[0], new Vector3(51f, 1.5f, 30f), new Vector3(60f, 2.3f, 30.1f), "cloth_white", 1.5f);
         b.Prop("court.2.well", Courtyards[1], new Vector3(68.6f, 0f, 31.6f), new Vector3(70.6f, 0.9f, 33.6f), "wall_stone", 1f, 30f);
-        b.Prop("court.2.washing", Courtyards[1], new Vector3(64f, 1.5f, 26f), new Vector3(76f, 2.3f, 26.1f), "cloth_white", 1.5f);
         b.Prop("court.2.bush", Courtyards[1], new Vector3(71f, 0f, 41.6f), new Vector3(76f, 1.2f, 43f), "hedge", 1.2f);
-        b.Lamp("court.2.lamp", Courtyards[1], new Vector3(69.8f, 2.9f, 23.2f), WarmLamp, 5f);
+        // The lamp is on a bracket on the wall over the cellar door. It hung half a metre out in the air.
+        b.Lamp("court.2.lamp", Courtyards[1], new Vector3(69.8f, 2.9f, 22.82f), WarmLamp, 5f);
+        b.Scenery("court.2.cellar", Courtyards[1], new Vector3(69.2f, 0f, 22.62f), new Vector3(70.4f, 1.9f, 22.68f), "door_panel", 1.9f);
         b.Prop("court.3.barrels", Courtyards[2], new Vector3(78f, 0f, 22.9f), new Vector3(80f, 1.1f, 24.1f), "wood_dark", 1f);
         b.Prop("court.3.cart", Courtyards[2], new Vector3(90.2f, 0f, 37f), new Vector3(92.7f, 1.1f, 38.5f), "crate_wood", 1.2f);
         b.Prop("court.3.bush", Courtyards[2], new Vector3(87f, 0f, 22.9f), new Vector3(92.4f, 1.2f, 24.4f), "hedge", 1.2f);
-        b.Prop("court.3.washing", Courtyards[2], new Vector3(79f, 1.5f, 34f), new Vector3(88f, 2.3f, 34.1f), "cloth_white", 1.5f);
 
+        // Washing, on a line strung from wall to wall across each yard: sheets down to the knee, with
+        // gaps to walk through. Each sheet hung in the air with no line when this was first played.
+        (int Yard, float Z, float[] Sheets)[] lines = [(0, 30f, [50.2f, 53.4f, 56.6f]), (1, 26f, [64.4f, 67.8f, 72.6f]), (2, 34f, [79.2f, 82.6f, 86f])];
+        foreach ((int yardIndex, float z, float[] sheets) in lines)
+        {
+            b.Scenery($"court.{yardIndex + 1}.line", Courtyards[yardIndex], new Vector3(spans[yardIndex].X0, 2.3f, z + 0.04f), new Vector3(spans[yardIndex].X1, 2.33f, z + 0.06f), "gun_black", 0.5f);
+            for (int i = 0; i < sheets.Length; i++)
+            {
+                b.Prop($"court.{yardIndex + 1}.washing.{i + 1}", Courtyards[yardIndex], new Vector3(sheets[i], 0.6f + i % 2 * 0.3f, z), new Vector3(sheets[i] + 2.2f, 2.3f, z + 0.1f), i % 2 == 0 ? "cloth_white" : "cloth_grey", 1.5f);
+            }
+        }
+
+        // Round the well: a bench against the back wall, a wash tub and a pail.
+        b.Prop("court.2.bench", Courtyards[1], new Vector3(64f, 0f, 43.4f), new Vector3(66f, 0.45f, 43.95f), "joinery", 1f);
+        b.Prop("court.2.tub", Courtyards[1], new Vector3(71.6f, 0f, 31.4f), new Vector3(72.5f, 0.6f, 32.3f), "wood_dark", 0.9f);
+        b.Scenery("court.2.pail", Courtyards[1], new Vector3(68f, 0f, 34f), new Vector3(68.3f, 0.35f, 34.3f), "hull_rust", 0.4f);
+        b.Prop("court.1.barrow", Courtyards[0], new Vector3(52f, 0f, 22.9f), new Vector3(53.6f, 0.7f, 23.8f), "wood_dark", 1f);
+
+        // The dead drop: a folded paper under a loose stone at the foot of the well in the middle yard.
+        b.Item(DeadDrop, Courtyards[1], new Vector3(69.6f, 0f, 34.3f), ItemKind.Quest);
+        b.Scenery("court.2.stone", Courtyards[1], new Vector3(69.2f, 0f, 34.1f), new Vector3(70f, 0.06f, 34.5f), "wall_stone", 0.8f);
         // The houses these are the backs of: their upper floors on all four sides, lit and dark windows,
         // letter boxes by the doors, and two people at home.
         string anywhere = Courtyards[1];
@@ -269,7 +306,7 @@ public static partial class Vienna
         b.Scenery("safehouse.case.e", step, new Vector3(135.62f, 0f, 87.9f), new Vector3(136.6f, 2.7f, 88f), "wall_stone", 1.5f);
         b.Scenery("safehouse.case.top", step, new Vector3(133.9f, 2.12f, 87.9f), new Vector3(136.6f, 2.9f, 88f), "wall_stone", 1.5f);
         b.Scenery("safehouse.number", step, new Vector3(135.9f, 1.45f, 87.84f), new Vector3(136.4f, 1.95f, 87.9f), "sign_14", 0.5f);
-        b.Lamp("safehouse.door.lamp", step, new Vector3(135f, 2.5f, 87.1f), WarmLamp, 4.5f);
+        b.Lamp("safehouse.door.lamp", step, new Vector3(135f, 2.5f, 87.72f), WarmLamp, 4.5f);
     }
 
     /// <summary>What the level's builders share: the level, its ground, and ways to put things on it.</summary>
@@ -363,7 +400,8 @@ public static partial class Vienna
             string room = Yard.At(x, z);
             if (room.Length > 0)
             {
-                Builder.Lamp(id, room, new Vector3(x, y, z), colour, radius);
+                // Bare: the glow is a window's or a doorway's. A fitting drawn at it hung in the air in front of every shop.
+                Builder.BareLamp(id, room, new Vector3(x, y, z), colour, radius);
             }
         }
 

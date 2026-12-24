@@ -34,7 +34,7 @@ public sealed partial class GameSim
     public const float StandUpPush = 0.5f;
 
     private int[]? _seatRooms;
-    private float _seatShare;
+    private float _seatShare, _seatSeconds;
     private Vector3 _seatEye;
 
     /// <summary>Which of the level's seats the player is sat in, or −1.</summary>
@@ -104,6 +104,14 @@ public sealed partial class GameSim
         float eased = _seatShare * _seatShare * (3f - 2f * _seatShare);
         SeatOffset = _seatShare > 0f ? (_seatEye - Player.Eye) * eased : Vector3.Zero;
         Guards.PlayerSeated = PlayerSeated;
+
+        // A seat where sitting gets you something: sat there long enough, it is handed over.
+        _seatSeconds = PlayerSeated ? _seatSeconds + stepSeconds : 0f;
+        if (PlayerSeated && Level.Def.Seats[SeatedAt] is { Gives: string given } seatDef && _seatSeconds >= seatDef.GivesSeconds)
+        {
+            Devices.HandOver(given, seatDef.Position, Events, Messages, seatDef.GivesMessage);
+        }
+
         return took;
     }
 

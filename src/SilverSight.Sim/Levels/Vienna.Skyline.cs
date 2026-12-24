@@ -37,6 +37,27 @@ public static partial class Vienna
 
         foreach ((string id, float x, float z, float width, float depth, float yaw, float top, string front) in Turned)
         {
+            if (id == "church")
+            {
+                // The church is hollow now: its upper walls are four slabs round the nave, not one block through it.
+                (float sin, float cos) = MathF.SinCos(yaw * MathF.PI / 180f);
+                string lit = Beside(x, z, MathF.Max(width, depth) / 2f + 3f);
+                const float Thick = 0.25f;
+                (string Side, float X, float Z, float HalfX, float HalfZ)[] walls =
+                [
+                    ("north", 0f, -depth / 2f + Thick / 2f, width / 2f, Thick / 2f), ("south", 0f, depth / 2f - Thick / 2f, width / 2f, Thick / 2f),
+                    ("west", -width / 2f + Thick / 2f, 0f, Thick / 2f, depth / 2f), ("east", width / 2f - Thick / 2f, 0f, Thick / 2f, depth / 2f),
+                ];
+                foreach ((string side, float wx, float wz, float halfX, float halfZ) in walls)
+                {
+                    Vector3 middle = new(x + wx * cos + wz * sin, 0f, z - wx * sin + wz * cos);
+                    b.Scenery($"{id}.upper.{side}", lit, new Vector3(middle.X - halfX, WallTop, middle.Z - halfZ), new Vector3(middle.X + halfX, top, middle.Z + halfZ), front, WallTop, yaw);
+                }
+
+                b.Scenery(id + ".roof", anywhere, new Vector3(x - width / 2f - 0.5f, top, z - depth / 2f - 0.5f), new Vector3(x + width / 2f + 0.5f, top + 0.3f, z + depth / 2f + 0.5f), "roof_felt", 3f, yaw);
+                continue;
+            }
+
             b.Scenery(id + ".upper", Beside(x, z, MathF.Max(width, depth) / 2f + 3f), new Vector3(x - width / 2f, WallTop, z - depth / 2f), new Vector3(x + width / 2f, top, z + depth / 2f), front, WallTop, yaw);
             b.Scenery(id + ".roof", anywhere, new Vector3(x - width / 2f - 0.5f, top, z - depth / 2f - 0.5f), new Vector3(x + width / 2f + 0.5f, top + 0.3f, z + depth / 2f + 0.5f), "roof_felt", 3f, yaw);
         }
