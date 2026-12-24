@@ -385,6 +385,7 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         {
             // Outside a mission everything is paper on a desk (R14). The game's last picture goes with it,
             // for the photograph on a casualty form.
+            _flow!.PaperWidth = _hudCanvas.Width;
             PaperScreens.Draw(_hudCanvas, _flow!, _target.Picture);
             DrawTheWipe();
         }

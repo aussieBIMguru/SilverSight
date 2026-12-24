@@ -7762,7 +7762,8 @@
       "CoverNoRunning": false,
       "CoverScrutiny": 1,
       "UniformName": "IN UNIFORM",
-      "UniformRestricted": null
+      "UniformRestricted": null,
+      "BadgesNotOffered": []
     },
     "Passing": null,
     "NoFallDamage": false,

@@ -136,9 +136,10 @@ public sealed partial class ScreenFlow
         CaseEntry entry = Case!;
         List<string> lines = [];
         string heading;
-        switch (Spread)
+        DossierSideKind kind = Dossier.Spreads[Math.Min(Spread, SpreadCount - 1)].Left.Kind;
+        switch (kind)
         {
-            case 0:
+            case DossierSideKind.Orders:
                 heading = "ORDERS";
                 foreach (string paragraph in _mission?.Briefing ?? [])
                 {
@@ -153,7 +154,7 @@ public sealed partial class ScreenFlow
 
                 break;
 
-            case 1:
+            case DossierSideKind.Equipment:
                 heading = "SITE AND KIT";
                 lines.Add(WristComputer.Pair("SITE", entry.Place.ToUpperInvariant()));
                 lines.Add("PLAN OF THE SITE: NOT DRAWN YET.");
@@ -184,9 +185,9 @@ public sealed partial class ScreenFlow
             lines.RemoveAt(0);
         }
 
-        bool last = Spread == Spreads - 1;
+        bool last = Spread >= SpreadCount - 1;
         return new FlowView(
-            Screen, $"{entry.Title.ToUpperInvariant()}: {heading}", lines, -1, $"PAGE {Spread + 1} OF {Spreads}",
+            Screen, $"{entry.Title.ToUpperInvariant()}: {heading}", lines, -1, $"PAGE {Spread + 1} OF {SpreadCount}",
             last ? "ENTER: ISSUED, GO   A D: PAGES   ESC: CASES" : "ENTER: NEXT PAGE   TAB: STRAIGHT IN   ESC: CASES");
     }
 }

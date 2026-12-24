@@ -11,6 +11,12 @@ public sealed record CaseRecord
 
     /// <summary>The best time at each clearance, in seconds; 0 for none. Only a finish at that very clearance sets it.</summary>
     public float[] BestSeconds { get; init; } = new float[CaseLadder.Clearances];
+
+    /// <summary>
+    /// The badges earned on this case so far, by name (<see cref="BadgeKind"/>), at any clearance and over
+    /// any number of runs. A file written before there were badges has none.
+    /// </summary>
+    public string[] Badges { get; init; } = [];
 }
 
 /// <summary>
@@ -56,8 +62,35 @@ public sealed record PersonnelFile
             best[clearance] = seconds;
         }
 
-        CaseRecord after = new() { BestClearance = CaseLadder.AfterClosing(BestOf(caseId), clearance), BestSeconds = best };
+        CaseRecord after = new() { BestClearance = CaseLadder.AfterClosing(BestOf(caseId), clearance), BestSeconds = best, Badges = before?.Badges ?? [] };
         return this with { Cases = new Dictionary<string, CaseRecord>(Cases) { [caseId] = after }, FieldSeconds = FieldSeconds + MathF.Max(0f, seconds) };
+    }
+
+    /// <summary>Whether a badge has ever been earned on a case.</summary>
+    public bool HasBadge(string caseId, BadgeKind badge) =>
+        Cases.TryGetValue(caseId, out CaseRecord? record) && record.Badges is not null && Array.IndexOf(record.Badges, badge.ToString()) >= 0;
+
+    /// <summary>
+    /// This file with a run's badges added to a case's. Badges are only ever added: a worse run later
+    /// takes none away. A case with no record yet (never closed) is left alone.
+    /// </summary>
+    public PersonnelFile WithBadges(string caseId, IReadOnlyList<BadgeKind> earned)
+    {
+        if (earned.Count == 0 || !Cases.TryGetValue(caseId, out CaseRecord? before))
+        {
+            return this;
+        }
+
+        List<string> held = [.. before.Badges ?? []];
+        foreach (BadgeKind badge in earned)
+        {
+            if (!held.Contains(badge.ToString()))
+            {
+                held.Add(badge.ToString());
+            }
+        }
+
+        return this with { Cases = new Dictionary<string, CaseRecord>(Cases) { [caseId] = before with { Badges = [.. held] } } };
     }
 }
 

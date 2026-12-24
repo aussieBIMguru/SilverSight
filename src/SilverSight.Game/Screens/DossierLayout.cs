@@ -1,0 +1,471 @@
+using Microsoft.Xna.Framework;
+using SilverSight.Engine.Rendering;
+using SilverSight.Sim.Missions;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Game.Screens;
+
+/// <summary>How a line of a dossier page is written.</summary>
+public enum DossierInk
+{
+    /// <summary>Typed, in ink.</summary>
+    Typed,
+    /// <summary>Typed, faded.</summary>
+    Faded,
+    /// <summary>Pencilled, slanted.</summary>
+    Pencil,
+    /// <summary>Blacked out: a bar as long as the words.</summary>
+    Redacted,
+}
+
+/// <summary>What a page of the dossier is for.</summary>
+public enum DossierSideKind
+{
+    /// <summary>The field order's words.</summary>
+    Orders,
+    /// <summary>What is signed out, and the notes stuck to it.</summary>
+    Equipment,
+    /// <summary>The objectives.</summary>
+    Objectives,
+    /// <summary>The last page: clearance, best time, badges, and the box the stamp goes in.</summary>
+    Stamp,
+}
+
+/// <summary>One line of words on a dossier page, placed. Positions are from the page's top left corner.</summary>
+/// <param name="Text">The words.</param>
+/// <param name="X">Left edge.</param>
+/// <param name="Y">Top edge.</param>
+/// <param name="Ink">How it is written.</param>
+public readonly record struct DossierLine(string Text, int X, int Y, DossierInk Ink);
+
+/// <summary>A note stuck to a dossier page, placed: Marsh's yellow one or Quill's green slip.</summary>
+/// <param name="At">The note, from the page's top left corner.</param>
+/// <param name="Lines">Its words, wrapped to fit it.</param>
+/// <param name="Quill">True for Quill's slip; false for Marsh's note.</param>
+public sealed record DossierSlip(Rectangle At, IReadOnlyList<string> Lines, bool Quill)
+{
+    /// <summary>The rectangle the words cover, from the page's top left corner.</summary>
+    public Rectangle Words
+    {
+        get
+        {
+            int longest = 0;
+            foreach (string line in Lines)
+            {
+                longest = Math.Max(longest, line.Length);
+            }
+
+            return new Rectangle(At.X + DossierLayout.SlipInset, At.Y + DossierLayout.SlipInset + 1, longest * PixelFont.Advance, Math.Max(0, Lines.Count * Paper.LinePitch - 2));
+        }
+    }
+}
+
+/// <summary>One page of the dossier: its heading, its lines and its notes, all placed.</summary>
+public sealed class DossierSide(DossierSideKind kind, string heading)
+{
+    /// <summary>What the page is for.</summary>
+    public DossierSideKind Kind { get; } = kind;
+
+    /// <summary>The heading typed across its top with a rule under it; empty for none.</summary>
+    public string Heading { get; } = heading;
+
+    /// <summary>Its lines.</summary>
+    public List<DossierLine> Lines { get; } = [];
+
+    /// <summary>Its notes.</summary>
+    public List<DossierSlip> Slips { get; } = [];
+
+    /// <summary>True where the site's photograph is clipped to the top of the page.</summary>
+    public bool Photo { get; init; }
+
+    /// <summary>The top of the section chief's signature, or −1 where she has not signed.</summary>
+    public int SignatureY { get; set; } = -1;
+}
+
+/// <summary>Two facing pages.</summary>
+/// <param name="Left">The left page.</param>
+/// <param name="Right">The right page.</param>
+public sealed record DossierSpread(DossierSide Left, DossierSide Right);
+
+/// <summary>
+/// Where every word of a dossier goes (R20). The order, the notes and the objectives are laid out into as
+/// many spreads as they need, so nothing runs off a page and nothing is cut short: a long order turns
+/// over, a note that will not fit under the equipment list is made wider or moved to the next page. It
+/// draws nothing; <see cref="PaperScreens"/> draws what it says, and the flow counts its spreads.
+/// </summary>
+/// <remarks>
+/// Before this, an order's overflow ran straight off the foot of the right page, Hask's pencil was dropped
+/// where it met the foot, and a note was as tall as its words whether or not the page was (Gavin, 24 Dec
+/// 2026: "sticky notes on briefing pages overflowing pages").
+/// </remarks>
+public sealed class DossierLayout
+{
+    /// <summary>A page's height, the left edge of its words and the top of them, in pixels.</summary>
+    public const int PageHeight = 204;
+
+    /// <inheritdoc cref="PageHeight"/>
+    public const int TextLeft = 7;
+
+    /// <inheritdoc cref="PageHeight"/>
+    public const int Top = 8;
+
+    /// <summary>Where words start under a page's heading.</summary>
+    public const int HeadedTop = Top + 16;
+
+    /// <summary>The lowest a word may reach on a left page, and on a right one, which keeps its corner for the page number.</summary>
+    public const int LeftFoot = 196;
+
+    /// <inheritdoc cref="LeftFoot"/>
+    public const int RightFoot = 188;
+
+    /// <summary>The photograph's height on the first right page, and where words start under it.</summary>
+    public const int PhotoHeight = 58;
+
+    /// <inheritdoc cref="PhotoHeight"/>
+    public const int UnderPhoto = Top + 4 + PhotoHeight + 8;
+
+    /// <summary>The signature's height with the office under it.</summary>
+    public const int SignatureHeight = 22;
+
+    /// <summary>Pixels between a note's edge and its words, and between one note and the next.</summary>
+    public const int SlipInset = 5;
+
+    /// <inheritdoc cref="SlipInset"/>
+    public const int SlipGap = 8;
+
+    /// <summary>Pixels a page's margins take from a note at its widest: it is never wider than the page less this.</summary>
+    public const int SlipWidestMargin = 14;
+
+    /// <summary>The most rows of the equipment list; more than this and the last row says how many are left out.</summary>
+    public const int IssuedRows = 12;
+
+    private readonly List<DossierSpread> _spreads = [];
+
+    /// <summary>The spreads, in the order they are turned through. Never fewer than three.</summary>
+    public IReadOnlyList<DossierSpread> Spreads => _spreads;
+
+    /// <summary>The width of a page this was laid out for.</summary>
+    public int PageWidth { get; }
+
+    /// <summary>How wide a page is on a picture of a given width: 172 pixels, less on a narrow one.</summary>
+    public static int PageWidthFor(int canvasWidth) => Math.Min(172, (Math.Min(canvasWidth, 364) - 12) / 2);
+
+    /// <summary>Lays a mission's dossier out.</summary>
+    /// <param name="mission">The mission; null for a case with none.</param>
+    /// <param name="clearance">The clearance it is opened at: objectives above it are blacked out.</param>
+    /// <param name="pageWidth">A page's width in pixels.</param>
+    /// <param name="issued">The equipment list's rows: how many, and what.</param>
+    public DossierLayout(MissionDef? mission, int clearance, int pageWidth, IReadOnlyList<(string Count, string Thing)> issued)
+    {
+        PageWidth = pageWidth;
+        List<DossierSide> sides = [];
+        Orders(mission, sides);
+        Pair(sides, DossierSideKind.Orders);
+        sides.Clear();
+        Equipment(mission, issued, sides);
+        Pair(sides, DossierSideKind.Equipment);
+        sides.Clear();
+        Objectives(mission, clearance, sides);
+        Pair(sides, DossierSideKind.Objectives);
+    }
+
+    private int Letters => Paper.Letters(PageWidth - 2 * TextLeft);
+
+    /// <summary>Turns a run of pages into spreads, with a blank page at the end if they are odd.</summary>
+    private void Pair(List<DossierSide> sides, DossierSideKind kind)
+    {
+        if (sides.Count % 2 == 1)
+        {
+            sides.Add(new DossierSide(kind, string.Empty));
+        }
+
+        for (int i = 0; i < sides.Count; i += 2)
+        {
+            _spreads.Add(new DossierSpread(sides[i], sides[i + 1]));
+        }
+    }
+
+    private static int FootOf(int side) => side % 2 == 0 ? LeftFoot : RightFoot;
+
+    /// <summary>
+    /// The order: typed down the left page, on under the photograph, and over to as many more pages as it
+    /// needs. Her signature under its last line; Hask's pencil after that.
+    /// </summary>
+    private void Orders(MissionDef? mission, List<DossierSide> sides)
+    {
+        int at = 0, y = HeadedTop;
+        int StartOf(int side) => side % 2 == 0 ? HeadedTop : side == 1 ? UnderPhoto : Top;
+        DossierSide Side(int side)
+        {
+            while (sides.Count <= side)
+            {
+                int index = sides.Count;
+                sides.Add(new DossierSide(DossierSideKind.Orders, index % 2 == 1 ? string.Empty : index == 0 ? "FIELD ORDER" : "FIELD ORDER, continued") { Photo = index == 1 });
+            }
+
+            return sides[side];
+        }
+
+        void Turn()
+        {
+            at++;
+            y = StartOf(at);
+        }
+
+        void Line(string text, DossierInk ink)
+        {
+            if (text.Length == 0)
+            {
+                // A gap between paragraphs: not kept at the top of a page.
+                y += y == StartOf(at) ? 0 : Paper.LinePitch;
+                return;
+            }
+
+            if (y + PixelFont.GlyphHeight > FootOf(at))
+            {
+                Turn();
+            }
+
+            Side(at).Lines.Add(new DossierLine(text, TextLeft, y, ink));
+            y += Paper.LinePitch;
+        }
+
+        Side(1);
+        bool any = false;
+        foreach (string paragraph in mission?.Briefing ?? [])
+        {
+            foreach (string line in Paper.Wrap(paragraph, Letters))
+            {
+                Line(line, DossierInk.Typed);
+                any = true;
+            }
+
+            Line(string.Empty, DossierInk.Typed);
+        }
+
+        if (!any)
+        {
+            Line("No orders on file.", DossierInk.Typed);
+        }
+        else
+        {
+            // Signed under the last line, on whichever page that is; whole, never across a turn.
+            int top = y == StartOf(at) ? y : y - 6;
+            if (top + SignatureHeight > FootOf(at))
+            {
+                Turn();
+                top = y;
+            }
+
+            Side(at).SignatureY = top;
+            y = top + SignatureHeight + 6;
+        }
+
+        bool pencilled = false;
+        foreach (DossierNote note in mission?.Notes ?? [])
+        {
+            if (!string.Equals(note.From, "hask", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (!pencilled && at == 0)
+            {
+                // On the first spread he writes under the photograph, not under her signature.
+                Turn();
+            }
+
+            pencilled = true;
+            foreach (string line in Paper.Wrap(note.Text, Letters))
+            {
+                if (y + PixelFont.GlyphHeight > FootOf(at))
+                {
+                    Turn();
+                }
+
+                Side(at).Lines.Add(new DossierLine(line, TextLeft, y, DossierInk.Pencil));
+                y += Paper.LinePitch;
+            }
+
+            y += 4;
+        }
+    }
+
+    /// <summary>
+    /// What is signed out, with Marsh's notes stuck under the list and Quill's slips opposite. A note that
+    /// will not fit where it belongs is made as wide as the page; if that is not enough it goes to the
+    /// next page with room; and one too long for a whole page is cut across two.
+    /// </summary>
+    private void Equipment(MissionDef? mission, IReadOnlyList<(string Count, string Thing)> issued, List<DossierSide> sides)
+    {
+        List<int> cursors = [];
+        int StartOf(int side) => side % 2 == 0 ? HeadedTop : Top + 6;
+        DossierSide Side(int side)
+        {
+            while (sides.Count <= side)
+            {
+                int index = sides.Count;
+                sides.Add(new DossierSide(DossierSideKind.Equipment, index % 2 == 1 ? string.Empty : index == 0 ? "EQUIPMENT ISSUED" : "EQUIPMENT ISSUED, notes"));
+                cursors.Add(StartOf(index));
+            }
+
+            return sides[side];
+        }
+
+        DossierSide list = Side(0);
+        Side(1);
+        int y = HeadedTop, shown = issued.Count > IssuedRows ? IssuedRows - 1 : issued.Count;
+        for (int i = 0; i < shown; i++)
+        {
+            string thing = issued[i].Thing.Length > Letters - 3 ? issued[i].Thing[..(Letters - 3)] : issued[i].Thing;
+            list.Lines.Add(new DossierLine(issued[i].Count, TextLeft, y, DossierInk.Faded));
+            list.Lines.Add(new DossierLine(thing, TextLeft + 14, y, DossierInk.Typed));
+            y += Paper.LinePitch + 1;
+        }
+
+        if (shown < issued.Count)
+        {
+            list.Lines.Add(new DossierLine($"and {issued.Count - shown} more", TextLeft + 14, y, DossierInk.Faded));
+            y += Paper.LinePitch + 1;
+        }
+
+        list.Lines.Add(new DossierLine("Body armour: none issued", TextLeft, y + 4, DossierInk.Typed));
+        list.Lines.Add(new DossierLine("Signed out to: SPARROW", TextLeft, y + 18, DossierInk.Faded));
+        cursors[0] = y + 38;
+
+        void Stick(string text, bool quill, int from)
+        {
+            int usual = PageWidth - (quill ? 22 : 26), widest = PageWidth - SlipWidestMargin;
+            for (int side = from; ; side++)
+            {
+                DossierSide page = Side(side);
+                int room = FootOf(side) - cursors[side];
+                foreach (int width in (int[])[usual, widest])
+                {
+                    List<string> lines = Paper.Wrap(text, Paper.Letters(width - 2 * SlipInset));
+                    int height = lines.Count * Paper.LinePitch + 2 * SlipInset;
+                    if (height <= room)
+                    {
+                        page.Slips.Add(new DossierSlip(new Rectangle((PageWidth - width) / 2, cursors[side], width, height), lines, quill));
+                        cursors[side] += height + SlipGap;
+                        return;
+                    }
+                }
+
+                if (cursors[side] == StartOf(side))
+                {
+                    // A whole empty page is not enough for it: as much as fits here, the rest overleaf.
+                    List<string> lines = Paper.Wrap(text, Paper.Letters(widest - 2 * SlipInset));
+                    int fit = Math.Max(1, (room - 2 * SlipInset) / Paper.LinePitch);
+                    page.Slips.Add(new DossierSlip(new Rectangle(SlipWidestMargin / 2, cursors[side], widest, fit * Paper.LinePitch + 2 * SlipInset), lines.GetRange(0, fit), quill));
+                    cursors[side] = FootOf(side);
+                    text = string.Join(' ', lines.Skip(fit));
+                }
+            }
+        }
+
+        foreach (DossierNote note in mission?.Notes ?? [])
+        {
+            if (string.Equals(note.From, "quill", StringComparison.OrdinalIgnoreCase))
+            {
+                Stick(note.Text, quill: true, from: 1);
+            }
+        }
+
+        foreach (DossierNote note in mission?.Notes ?? [])
+        {
+            if (string.Equals(note.From, "marsh", StringComparison.OrdinalIgnoreCase))
+            {
+                Stick(note.Text, quill: false, from: 0);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Every objective, those above this clearance blacked out line for line. They run on to more pages
+    /// if they must; the last spread always has the stamp's page on its right.
+    /// </summary>
+    private void Objectives(MissionDef? mission, int clearance, List<DossierSide> sides)
+    {
+        int at = 0, y = HeadedTop;
+        DossierSide Side(int side)
+        {
+            while (sides.Count <= side)
+            {
+                int index = sides.Count;
+                sides.Add(new DossierSide(DossierSideKind.Objectives, index % 2 == 1 ? string.Empty : index == 0 ? "OBJECTIVES" : "OBJECTIVES, continued"));
+            }
+
+            return sides[side];
+        }
+
+        Side(0);
+        foreach (ObjectiveDef objective in mission?.Objectives ?? [])
+        {
+            bool cleared = Mission.RankOf(objective.From) <= clearance;
+            List<string> wrapped = Paper.Wrap(objective.Text, Letters - 2);
+            int start = at % 2 == 0 ? HeadedTop : Top;
+
+            // Kept together where it can be: an order is not split across a turn for the sake of a line.
+            if (y > start && y + wrapped.Count * Paper.LinePitch - 2 > FootOf(at))
+            {
+                at++;
+                y = at % 2 == 0 ? HeadedTop : Top;
+            }
+
+            Side(at).Lines.Add(new DossierLine("-", TextLeft, y, DossierInk.Typed));
+            foreach (string line in wrapped)
+            {
+                if (y + PixelFont.GlyphHeight > FootOf(at))
+                {
+                    at++;
+                    y = at % 2 == 0 ? HeadedTop : Top;
+                }
+
+                Side(at).Lines.Add(new DossierLine(line, TextLeft + 12, y, cleared ? DossierInk.Typed : DossierInk.Redacted));
+                y += Paper.LinePitch;
+            }
+
+            y += 3;
+        }
+
+        // The stamp's page is the right page of the last spread.
+        if (sides.Count % 2 == 0)
+        {
+            sides.Add(new DossierSide(DossierSideKind.Objectives, "OBJECTIVES, continued"));
+        }
+
+        sides.Add(new DossierSide(DossierSideKind.Stamp, string.Empty));
+    }
+
+    /// <summary>
+    /// What a mission signs out to you: its weapons with how many, then its gadgets. A mission that issues
+    /// nothing in particular (a test level) shows the standard four.
+    /// </summary>
+    public static List<(string Count, string Thing)> Issued(MissionDef? mission)
+    {
+        List<(string, string)> issued = [];
+        foreach (LoadoutItem item in mission?.Loadout ?? [])
+        {
+            if (SilverSight.Sim.Weapons.Arsenal.Find(item.Weapon) is SilverSight.Sim.Weapons.WeaponDefinition weapon)
+            {
+                issued.Add((item.Count > 0 ? $"{item.Count}" : "1", weapon.Name));
+            }
+        }
+
+        foreach (ItemKind gadget in mission?.Kit ?? [])
+        {
+            issued.Add(("1", SilverSight.Sim.Gear.Devices.NameOf(gadget, CardLevel.None)));
+        }
+
+        if (issued.Count == 0)
+        {
+            foreach (SilverSight.Sim.Weapons.WeaponDefinition weapon in SilverSight.Sim.Weapons.Arsenal.CoreFour)
+            {
+                issued.Add(("1", weapon.Name));
+            }
+        }
+
+        return issued;
+    }
+}

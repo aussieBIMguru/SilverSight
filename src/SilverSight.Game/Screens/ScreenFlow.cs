@@ -105,8 +105,58 @@ public sealed partial class ScreenFlow
     /// <inheritdoc cref="DeathLockSeconds"/>
     public const float DeathFormSeconds = 1.7f;
 
-    /// <summary>How many spreads a dossier has.</summary>
-    public const int Spreads = 3;
+    /// <summary>The fewest spreads a dossier has: orders, equipment, objectives. A long one has more (<see cref="SpreadCount"/>).</summary>
+    public const int LeastSpreads = 3;
+
+    private DossierLayout? _dossier;
+    private (MissionDef? Mission, int Clearance, int PageWidth) _dossierFor;
+    private IReadOnlyList<BadgeKind> _offered = [], _earnedNow = [], _newBadges = [];
+    private LevelDef? _site;
+
+    /// <summary>The width of the picture the screens are drawn on, in its own pixels: the window says. A dossier's pages are laid out for it.</summary>
+    public int PaperWidth { get; set; } = 364;
+
+    /// <summary>Where every word of the open dossier goes: laid out afresh when the case, the clearance or the picture's width changes.</summary>
+    public DossierLayout Dossier
+    {
+        get
+        {
+            (MissionDef?, int, int) wanted = (_mission, Clearance, DossierLayout.PageWidthFor(PaperWidth));
+            if (_dossier is null || wanted != _dossierFor)
+            {
+                _dossierFor = wanted;
+                _dossier = new DossierLayout(_mission, Clearance, wanted.Item3, DossierLayout.Issued(_mission));
+            }
+
+            return _dossier;
+        }
+    }
+
+    /// <summary>How many spreads the open dossier has.</summary>
+    public int SpreadCount => Dossier.Spreads.Count;
+
+    /// <summary>The badges up for grabs on the case whose folder is open, the SilverSight badge last; empty if it offers none.</summary>
+    public IReadOnlyList<BadgeKind> BadgesOnOffer => _offered;
+
+    private readonly Dictionary<string, IReadOnlyList<BadgeKind>> _offeredByCase = [];
+
+    /// <summary>The badges up for grabs on any case on the desk; empty for one with no level. Worked out once each time the desk is opened.</summary>
+    public IReadOnlyList<BadgeKind> BadgesFor(CaseEntry entry)
+    {
+        if (!_offeredByCase.TryGetValue(entry.Id, out IReadOnlyList<BadgeKind>? offered))
+        {
+            offered = entry.Built && Cases.LevelOf(entry, _custom) is LevelDef level ? Badges.OnOffer(level) : [];
+            _offeredByCase[entry.Id] = offered;
+        }
+
+        return offered;
+    }
+
+    /// <summary>On the report: the badges the run just finished earned, and those of them never held before.</summary>
+    public IReadOnlyList<BadgeKind> BadgesThisRun => _earnedNow;
+
+    /// <inheritdoc cref="BadgesThisRun"/>
+    public IReadOnlyList<BadgeKind> BadgesNew => _newBadges;
 
     /// <summary>The clearances, as the sim names them.</summary>
     public static IReadOnlyList<string> ClearanceIds { get; } = ["agent", "secret", "covert"];
@@ -200,7 +250,15 @@ public sealed partial class ScreenFlow
     public MissionDef? Mission => _mission;
 
     /// <summary>The level of the case whose folder is open, for the plan of the site; null if it can't be had.</summary>
-    public LevelDef? Site { get; private set; }
+    public LevelDef? Site
+    {
+        get => _site;
+        private set
+        {
+            _site = value;
+            _offered = value is null ? [] : Badges.OnOffer(value);
+        }
+    }
 
     /// <summary>The after-action report's lines.</summary>
     public IReadOnlyList<string> Report => _report;
@@ -352,11 +410,15 @@ public sealed partial class ScreenFlow
     /// <summary>The mission was completed: the case is closed in the file at once, and the report comes up.</summary>
     /// <param name="seconds">How long it took.</param>
     /// <param name="report">The report's lines, as the mission loop writes them.</param>
-    public void Completed(float seconds, IReadOnlyList<string> report)
+    /// <param name="earned">The badges the run earned (<see cref="Badges.Earned"/>); null for none.</param>
+    public void Completed(float seconds, IReadOnlyList<string> report, IReadOnlyList<BadgeKind>? earned = null)
     {
+        _earnedNow = earned ?? [];
+        _newBadges = [];
         if (Case is CaseEntry closed)
         {
-            File = File.WithClosed(closed.Id, Clearance, seconds);
+            _newBadges = [.. _earnedNow.Where(badge => !File.HasBadge(closed.Id, badge))];
+            File = File.WithClosed(closed.Id, Clearance, seconds).WithBadges(closed.Id, _earnedNow);
             Save();
         }
 
@@ -401,9 +463,9 @@ public sealed partial class ScreenFlow
     public bool JumpTo(string screen, string? bay = null)
     {
         CaseEntry opened = Cases.Campaign.FirstOrDefault(entry => entry.Level is not null && entry.Level == bay) ?? Cases.Rig;
-        // "dossier2" and "dossier3" are the dossier's second and third spreads.
+        // "dossier2" and "dossier3" are the dossier's second and third spreads, and so on up to nine.
         int spread = 0;
-        if (screen.StartsWith("dossier", StringComparison.OrdinalIgnoreCase) && screen.Length == 8 && screen[7] is >= '1' and <= '3')
+        if (screen.StartsWith("dossier", StringComparison.OrdinalIgnoreCase) && screen.Length == 8 && screen[7] is >= '1' and <= '9')
         {
             spread = screen[7] - '1';
             screen = "dossier";
@@ -437,7 +499,13 @@ public sealed partial class ScreenFlow
             Site = Cases.LevelOf(opened, _custom);
             _report = _report.Count > 0 ? _report : ["Time            7:42", "Shots           31", "Accuracy        58%", "Kills           4", "Knocked out     3", "Alarms          1"];
             Screen = wanted;
-            Spread = wanted == FlowScreen.Dossier ? spread : 0;
+            Spread = wanted == FlowScreen.Dossier ? Math.Min(spread, SpreadCount - 1) : 0;
+            if (wanted == FlowScreen.Report && _earnedNow.Count == 0 && _offered.Count > 1)
+            {
+                // A picture of the report: the first two badges on offer earned, the first of them new.
+                _earnedNow = [_offered[0], _offered[1]];
+                _newBadges = [_offered[0]];
+            }
             _picked = wanted == FlowScreen.Cases ? _picked : 0;
             _clock = wanted == FlowScreen.Casualty ? DeathFormSeconds : 0f;
             _cause = "GUNFIRE";
@@ -618,10 +686,10 @@ public sealed partial class ScreenFlow
                 return StartMission();
 
             // Confirm turns the page; on the last one it starts the mission.
-            case FlowKey.Confirm when Spread == Spreads - 1:
+            case FlowKey.Confirm when Spread >= SpreadCount - 1:
                 return StartMission();
 
-            case FlowKey.Confirm or FlowKey.Right when Spread < Spreads - 1:
+            case FlowKey.Confirm or FlowKey.Right when Spread < SpreadCount - 1:
                 Spread++;
                 (_turnClock, PageTurnedForward) = (0f, true);
                 break;
@@ -678,6 +746,7 @@ public sealed partial class ScreenFlow
     private void OpenCases(CaseEntry? left)
     {
         _cases = Cases.All(_custom);
+        _offeredByCase.Clear();
         int at = left is null ? -1 : _cases.FindIndex(entry => entry.Id == left.Id);
         if (at < 0)
         {
