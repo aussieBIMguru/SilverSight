@@ -131,14 +131,14 @@ public static partial class StoryBook
 
     private static StorySheet Behind => new("behind", StoryPageKind.Unknown)
     {
-        Headings = [Typed("? ? ?"), Typed("THE MERIDIAN", After(12))],
+        Headings = [Typed("? ? ?"), Typed("THE MERIDIAN", After(StoryProgress.Missions))],
         Texts =
         [
             Faded("Nothing on file.", new StoryGate(Until: 5)),
             Hask("Varrick's ledger has money coming in as well as going out. From whom? H.", After(5)),
-            Bar("Financiers who fund both sides of everything.", After(12)),
-            Bar("They gave Varrick his money. They collect people.", After(12)),
-            Bar("Their mark: a circle cut by a single line.", After(12)),
+            Bar("Financiers who fund both sides of everything.", After(StoryProgress.Missions)),
+            Bar("They gave Varrick his money. They collect people.", After(StoryProgress.Missions)),
+            Bar("Their mark: a circle cut by a single line.", After(StoryProgress.Missions)),
         ],
     };
 }

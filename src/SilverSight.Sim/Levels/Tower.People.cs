@@ -1,0 +1,162 @@
+using System.Numerics;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim.Levels;
+
+// Who is in the building, and what you are there to do. At the top: the firm's own night guards in dark
+// blazers, and the cleaners. Lower down, and only once the strongroom has been opened: armed response in
+// helmets, who come up the stairs for you in parties.
+public static partial class Tower
+{
+    /// <summary>What you came for, as the strongroom's safe gives it: the survey file that says where the money goes.</summary>
+    public const string MoneyTrail = "tower.survey";
+
+    /// <summary>The safe, the slip its combination is written on, and where that is found.</summary>
+    public const string Safe = "tower.safe", Combination = "tower.combination";
+
+    /// <summary>The partners' ledger, as the copier gives it, and the terminal the copier goes on.</summary>
+    public const string Ledger = "tower.ledger", LedgerSpot = "tower.ledger.spot";
+
+    /// <summary>The hidden evidence: a cancelled cheque, behind the chairman's picture.</summary>
+    public const string Cheque = "tower.cheque";
+
+    /// <summary>The cleaners, by id.</summary>
+    public static IReadOnlyList<string> Cleaners { get; } = ["cleaner.1", "cleaner.2", "cleaner.3"];
+
+    /// <summary>
+    /// The waves of the parties who come for you: up from the trading floor as the safe is opened, up from
+    /// the lobby a little after, in from the street as you reach the trading floor, and in again as you
+    /// reach the lobby.
+    /// </summary>
+    public const int PartyTrading = 3, PartyLobby = 4, PartyStreet = 5, PartyDoor = 6;
+
+    /// <summary>Seconds after the safe is opened that the lobby's party sets out. A first guess.</summary>
+    public const float LobbyPartySeconds = 25f;
+
+    /// <summary>What the screen says as the building is tripped.</summary>
+    public const string TripCall = "THE BUILDING IS LOCKED DOWN: THEY ARE COMING UP THE STAIRS";
+
+    /// <summary>The numbers on the strongroom's safe.</summary>
+    public static readonly int[] SafeNumbers = [27, 4, 61];
+
+    /// <summary>The facing, in degrees, that looks from a place to a point in plan.</summary>
+    private static float Towards(float x, float z, float toX, float toZ) => MathF.Atan2(-(toX - x), -(toZ - z)) * 180f / MathF.PI;
+
+    private static void BuildPeople(LevelBuilder b)
+    {
+        string Post(string id, int floor, string part, float x, float z, float yaw)
+        {
+            b.Pad(id, Room(floor, part), new Vector3(x, FloorY(floor), z), yaw);
+            return id;
+        }
+
+        void Guard(string id, int floor, string part, float x, float z, float yaw, bool officer, params string[] route) =>
+            b.Guard(id, Room(floor, part), new Vector3(x, FloorY(floor), z), yaw, new GuardDef(officer ? GuardKind.Officer : GuardKind.Soldier, route), "tower_guard");
+
+        // The roof: one man by the stair head, who walks to the parapet and back.
+        b.Pad("post.roof.a", RoofMain, new Vector3(9f, FloorY(Roof), 8.6f), 90f);
+        b.Pad("post.roof.b", RoofMain, new Vector3(14f, FloorY(Roof), 2.2f), 0f);
+        b.Guard("roof.1", RoofMain, new Vector3(9f, FloorY(Roof), 8.6f), 90f, new GuardDef(GuardKind.Soldier, ["post.roof.a", "post.roof.b"]), "tower_guard");
+
+        // The penthouse: one who walks the lounge and the boardroom, one at the chairman's door.
+        Guard("pent.1", Penthouse, "a", 8f, 3f, -90f, false, Post("post.pent.a", Penthouse, "a", 8f, 3f, -90f), Post("post.pent.b", Penthouse, "b", 19.9f, 2f, 90f));
+        Guard("pent.2", Penthouse, "c", 28.4f, 6.6f, 90f, false, Post("post.pent.c", Penthouse, "c", 28.4f, 6.6f, 90f));
+
+        // The executive floor: one in the partners' office, the night officer among the secretaries'
+        // desks, one in the waiting room.
+        Guard("exec.1", Executive, "c", 22.4f, 8.2f, -90f, false, Post("post.exec.c1", Executive, "c", 22.4f, 8.2f, -90f), Post("post.exec.c2", Executive, "c", 29f, 8.2f, 90f));
+        Guard("exec.2", Executive, "b", 19.8f, 6.6f, 90f, true, Post("post.exec.b", Executive, "b", 19.8f, 6.6f, 90f));
+        Guard("exec.3", Executive, "a", 5.2f, 2.6f, -90f, false, Post("post.exec.a1", Executive, "a", 5.2f, 2.6f, -90f), Post("post.exec.a2", Executive, "a", 11.6f, 7.6f, 90f));
+
+        // The records floor: the reading room, the stacks, the strongroom, and one off duty in the guard room.
+        Guard("rec.1", Records, "a", 11.4f, 7.8f, 90f, false, Post("post.rec.a1", Records, "a", 11.4f, 7.8f, 90f), Post("post.rec.a2", Records, "a", 5f, 2.4f, -90f));
+        Guard("rec.2", Records, "b", 19.4f, 8.2f, 90f, false, Post("post.rec.b", Records, "b", 19.4f, 8.2f, 90f));
+        Guard("rec.3", Records, "c", 28f, 6.4f, 90f, false, Post("post.rec.c", Records, "c", 28f, 6.4f, 90f));
+        Guard("rec.4", Records, "b.guardroom", 19.4f, 12.2f, 90f, false, Post("post.rec.guard", Records, "b.guardroom", 19.4f, 12.2f, 90f));
+
+        // Below: two on the trading floor, two in the lobby.
+        Guard("trade.1", Trading, "c", 29f, 7.6f, 90f, false, Post("post.trade.c", Trading, "c", 29f, 7.6f, 90f));
+        Guard("trade.2", Trading, "a", 5.2f, 8.6f, -90f, false, Post("post.trade.a1", Trading, "a", 5.2f, 8.6f, -90f), Post("post.trade.a2", Trading, "a", 11.6f, 2.2f, 90f));
+        Guard("lobby.1", Lobby, "a", 7.5f, 7f, 0f, false, Post("post.lobby.a", Lobby, "a", 7.5f, 7f, 0f));
+        Guard("lobby.2", Lobby, "c", 23.2f, 2.2f, 90f, false, Post("post.lobby.c", Lobby, "c", 23.2f, 2.2f, 90f));
+
+        // The parties: nowhere until they set out (BuildMission), then they come for you.
+        (int Wave, string Room, float Y, (float X, float Z)[] At)[] parties =
+        [
+            (PartyTrading, Tower.Room(Trading, "b"), FloorY(Trading), [(14.2f, 1.6f), (15.6f, 1.6f), (17f, 1.6f), (18.4f, 1.6f)]),
+            (PartyLobby, Tower.Room(Lobby, "b"), 0f, [(14.2f, 1.8f), (15.6f, 1.8f), (17f, 1.8f), (18.4f, 1.8f)]),
+            (PartyStreet, Street, 0f, [(20f, -5f), (22f, -5.6f), (24f, -5f), (26f, -5.6f)]),
+            (PartyDoor, Street, 0f, [(10f, -6f), (12f, -6.6f), (14f, -6f)]),
+        ];
+        foreach ((int wave, string room, float y, (float X, float Z)[] at) in parties)
+        {
+            for (int i = 0; i < at.Length; i++)
+            {
+                b.Guard($"party.{wave}.{i + 1}", room, new Vector3(at[i].X, y, at[i].Z), 0f,
+                    new GuardDef(i == 0 ? GuardKind.Officer : GuardKind.Soldier, Wave: wave, Hidden: true), "tower_response");
+            }
+        }
+
+        // The cleaners: one to a floor at the top, each going between two jobs.
+        (string Id, int Floor, string Part, float X0, float Z0, float X1, float Z1, string Outfit)[] cleaners =
+        [
+            (Cleaners[0], Penthouse, "b", 14.2f, 8.6f, 20f, 8.8f, "cleaner_woman"),
+            (Cleaners[1], Executive, "a", 5f, 6.8f, 11f, 6.9f, "cleaner"),
+            (Cleaners[2], Records, "a", 5.2f, 7.6f, 11.8f, 7.8f, "cleaner_woman"),
+        ];
+        foreach ((string id, int floor, string part, float x0, float z0, float x1, float z1, string outfit) in cleaners)
+        {
+            b.Pad(id + ".a", Room(floor, part), new Vector3(x0, FloorY(floor), z0), Towards(x0, z0, x1, z1));
+            b.Pad(id + ".b", Room(floor, part), new Vector3(x1, FloorY(floor), z1), Towards(x1, z1, x0, z0));
+            b.Stroller(id, Room(floor, part), new Vector3(x0, FloorY(floor), z0), Towards(x0, z0, x1, z1), outfit, id + ".a", id + ".b");
+        }
+
+        // You are put down at the east end of the roof, facing the stair head.
+        Vector3 start = new(30f, FloorY(Roof), 7f);
+        b.Pad(StartPad, RoofMain, start, 90f);
+        b.Pad(HalcyonRig.StartPad, RoofMain, start, 90f);
+    }
+
+    private static void BuildMission(LevelBuilder b) => b.Mission = new MissionDef("Tower")
+    {
+        Place = "The city. " + Company,
+        When = "0210 hours",
+        Briefing =
+        [
+            Company + " has the top four floors of a tower in the city and has never surveyed anything. It pays for an island. Its books will say which.",
+            "You go in from the roof. The top two floors are the partners': a few of the firm's own guards, and the cleaners, who are nobody's enemy. The records are a floor below, in a strongroom. The combination will be somewhere a partner can find it.",
+            "Opening that safe will be noticed. The lifts are shut for the night, so the way out is the stairs, and they will be coming up them. The stairs change ends at every floor: to go down you cross the building.",
+        ],
+        Notes =
+        [
+            new DossierNote("marsh", "The cleaners are Mrs Dunmore's people. I have had the same firm in for the office for years. Do let them finish their shift."),
+            new DossierNote("quill", "A silenced pistol, and the copier for the partners' ledger if you are asked for it: twenty seconds on their terminal, then bring it away. Their guard room is on the records floor and keeps a rifle and a shotgun. I should call there before you open anything."),
+        ],
+        Loadout = [new LoadoutItem("halden_s"), new LoadoutItem("knife")],
+        Kit = [ItemKind.Copier],
+
+        // A first guess: four minutes of care at the top, four of noise on the way down.
+        TargetSeconds = 480f,
+        Objectives =
+        [
+            new ObjectiveDef("money", ObjectiveKind.Collect, "Find where the money goes") { Targets = [MoneyTrail], Radio = "That's it. An island. Now get down those stairs." },
+            new ObjectiveDef("ledger", ObjectiveKind.Collect, "Copy the partners' ledger") { Targets = [Ledger], From = "secret", Radio = "The ledger too. Good." },
+            new ObjectiveDef("cleaners", ObjectiveKind.Avoid, "Leave the cleaners unharmed") { Rule = AvoidRule.HarmCivilian, From = "covert" },
+            new ObjectiveDef("quiet", ObjectiveKind.Avoid, "Ring no alarm before you have it") { Rule = AvoidRule.Alarm, Until = "money", From = "covert" },
+            new ObjectiveDef("out", ObjectiveKind.Escape, "Reach the street") { Targets = [Street] },
+        ],
+        Cues =
+        [
+            new RadioCueDef("You're down. West stair, then through their offices. Quietly, while you can.") { Rooms = [RoofMain], NotBefore = 2f },
+            new RadioCueDef("Records floor. The strongroom is at the far end.") { Rooms = [Room(Records, "a")] },
+            new RadioCueDef("That's the lobby. The street door is at the far end. Go.") { Rooms = [Room(Lobby, "a")] },
+        ],
+        Parties =
+        [
+            new PartyDef(PartyTrading) { After = "money", Alarm = true, Call = TripCall },
+            new PartyDef(PartyLobby) { After = "money", AfterSeconds = LobbyPartySeconds, Call = "MORE OF THEM, FROM THE LOBBY" },
+            new PartyDef(PartyStreet) { Box = [AX0, 0f, CX1, ChainZ1], Heights = [FloorY(Trading) - 0.2f, FloorY(Trading) + 0.4f], Call = "VANS IN THE STREET: THEY ARE COMING IN" },
+            new PartyDef(PartyDoor) { Box = [0f, 0f, AX1, ChainZ1], Heights = [-0.2f, 0.4f], Call = "MORE AT THE STREET DOOR" },
+        ],
+    };
+}

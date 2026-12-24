@@ -78,10 +78,10 @@ public sealed partial class ScreenFlow
                 continue;
             }
 
-            // Cases closed out of twelve at any clearance, time in the field, and the highest clearance held.
+            // Cases closed out of the campaign's at any clearance, time in the field, and the highest clearance held.
             int closed = CaseLadder.ClosedAt(Cases.CampaignBest(card), 0);
             string highest = card.HighestClearance >= 0 ? ClearanceNames[card.HighestClearance] : "NONE YET";
-            yield return $"FILE {slot + 1}   SPARROW  {closed}/12  {MissionReport.Clock(card.FieldSeconds)}  {highest}";
+            yield return $"FILE {slot + 1}   SPARROW  {closed}/{Cases.Campaign.Count}  {MissionReport.Clock(card.FieldSeconds)}  {highest}";
         }
     }
 
@@ -91,7 +91,7 @@ public sealed partial class ScreenFlow
         List<string> lines = [];
         for (int clearance = 0; clearance < CaseLadder.Clearances; clearance++)
         {
-            lines.Add($"{ClearanceNames[clearance],-14}CASES CLOSED {CaseLadder.ClosedAt(best, clearance)}/12");
+            lines.Add($"{ClearanceNames[clearance],-14}CASES CLOSED {CaseLadder.ClosedAt(best, clearance)}/{Cases.Campaign.Count}");
         }
 
         string note = _note.Length > 0 ? _note : ClearanceFor[Math.Clamp(_picked, 0, CaseLadder.Clearances - 1)];

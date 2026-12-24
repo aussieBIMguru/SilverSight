@@ -191,7 +191,7 @@ public sealed class ScreenFlowTests : IDisposable
 
         // Three passes, each saying how far you have got on it; it opens on the middle one for a new file.
         FlowView passes = flow.View();
-        Assert.Equal(["AGENT         CASES CLOSED 0/12", "SECRET AGENT  CASES CLOSED 0/12", "COVERT AGENT  CASES CLOSED 0/12"], passes.Lines);
+        Assert.Equal(["AGENT         CASES CLOSED 0/14", "SECRET AGENT  CASES CLOSED 0/14", "COVERT AGENT  CASES CLOSED 0/14"], passes.Lines);
         Assert.Equal(1, passes.Selected);
 
         Press(flow, FlowKey.Right, FlowKey.Right, FlowKey.Confirm);
@@ -206,13 +206,13 @@ public sealed class ScreenFlowTests : IDisposable
     }
 
     [Fact]
-    public void TheCampaign_IsTwelveCases_NumberedOneToTwelve_EachOnce()
+    public void TheCampaign_IsFourteenCases_NumberedOneToFourteen_EachOnce()
     {
         // The desk once listed SHIPYARD and JUNGLE twice over (a merge kept both sides), which also threw
         // the ladder out: a case's place in the list is its number less one.
-        Assert.Equal(Enumerable.Range(1, 12), Cases.Campaign.Select(entry => entry.Number));
-        Assert.Equal(12, Cases.Campaign.Select(entry => entry.Id).Distinct().Count());
-        Assert.Equal(12, Cases.Campaign.Select(entry => entry.Title).Distinct().Count());
+        Assert.Equal(Enumerable.Range(1, 14), Cases.Campaign.Select(entry => entry.Number));
+        Assert.Equal(14, Cases.Campaign.Select(entry => entry.Id).Distinct().Count());
+        Assert.Equal(14, Cases.Campaign.Select(entry => entry.Title).Distinct().Count());
     }
 
     [Fact]
@@ -332,7 +332,7 @@ public sealed class ScreenFlowTests : IDisposable
 
         // The card in the drawer has the field time.
         Press(flow, FlowKey.Back, FlowKey.Back);
-        Assert.Equal("FILE 1   SPARROW  0/12  2:05  SECRET AGENT", flow.View().Lines[0]);
+        Assert.Equal("FILE 1   SPARROW  0/14  2:05  SECRET AGENT", flow.View().Lines[0]);
     }
 
     /// <summary>The desk scrolls round the pick now there are more folders than rows: move down until Platform's tab is shown.</summary>

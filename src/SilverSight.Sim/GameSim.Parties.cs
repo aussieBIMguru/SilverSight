@@ -41,7 +41,8 @@ public sealed partial class GameSim
             }
 
             PartyDef party = parties[i];
-            bool inBox = party.Box.Length == 4 && Player.Position.X >= party.Box[0] && Player.Position.Z >= party.Box[1] && Player.Position.X <= party.Box[2] && Player.Position.Z <= party.Box[3];
+            bool inBox = party.Box.Length == 4 && Player.Position.X >= party.Box[0] && Player.Position.Z >= party.Box[1] && Player.Position.X <= party.Box[2] && Player.Position.Z <= party.Box[3]
+                && (party.Heights.Length != 2 || (Player.Position.Y >= party.Heights[0] && Player.Position.Y <= party.Heights[1]));
             bool after = false;
             if (party.After is string id && Mission.StateOf(id) == ObjectiveState.Done)
             {
@@ -57,7 +58,12 @@ public sealed partial class GameSim
 
             _partyOut[i] = true;
             PartiesOut++;
-            if (Guards.SendWave(party.Wave, Player.Position, Player.Room, Events) > 0 && party.Call.Length > 0)
+            if (party.Alarm && !Guards.AlarmOn)
+            {
+                Guards.RaiseAlarmAt(Player.Position, Player.Room, Events);
+            }
+
+            if ((Guards.SendWave(party.Wave, Player.Position, Player.Room, Events) > 0 || party.Alarm) && party.Call.Length > 0)
             {
                 Messages.Add(party.Call);
             }

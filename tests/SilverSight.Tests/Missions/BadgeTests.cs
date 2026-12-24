@@ -219,7 +219,7 @@ public sealed class BadgeTests : IDisposable
         Assert.True(new FileCabinet(_folder).Load(0, out _)!.HasBadge(barracks.Id, BadgeKind.NeverSeen));
     }
 
-    public static TheoryData<string> BuiltLevels => [Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, Shipyard.Bay, Jungle.Bay, PlatformRig.Bay];
+    public static TheoryData<string> BuiltLevels => [Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, Shipyard.Bay, Jungle.Bay, Tower.Bay, PlatformRig.Bay];
 
     [Theory]
     [MemberData(nameof(BuiltLevels))]

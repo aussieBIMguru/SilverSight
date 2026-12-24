@@ -437,6 +437,18 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         Skirt = SkirtLength.Knee, Legs = "cloth_grey", HatCloth = "cloth_yellow",
     };
 
+    /// <summary>The front company's own night guard (TOWER): a dark blazer and trousers, bare-headed.</summary>
+    public static Outfit TowerGuard { get; } = Guest with { Name = "tower_guard", Face = "face_guard_a", Head = "hair_dark" };
+
+    /// <summary>Armed response (TOWER's lower floors): dark blue, and a steel helmet.</summary>
+    public static Outfit TowerResponse { get; } = Registry with { Name = "tower_response", Face = "face_guard_a", Head = "hair_dark", Hat = "helmet_steel", HatCloth = "cloth_black" };
+
+    /// <summary>An office cleaner on the night shift: a white overall jacket over dark trousers.</summary>
+    public static Outfit Cleaner { get; } = Waiter with { Name = "cleaner", Face = "face_guard_b", Head = "hair_brown" };
+
+    /// <summary>A woman of the same firm: a plain coat, her hair tied back.</summary>
+    public static Outfit CleanerWoman { get; } = CoatWoman with { Name = "cleaner_woman" };
+
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
     [
@@ -444,6 +456,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         Police, Plainclothes, Hired, HiredHat, Guest, GuestDark, EveningDressRed, Waiter, Security, Registry, RegistryWoman, MarshLook, ChiefLook,
         JungleSoldier, JungleCrew, JungleOfficer, Commando,
         RainCape,
+        TowerGuard, TowerResponse, Cleaner, CleanerWoman,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

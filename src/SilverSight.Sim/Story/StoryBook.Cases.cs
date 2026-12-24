@@ -3,7 +3,7 @@ namespace SilverSight.Sim.Story;
 // The story's words, mission by mission: what happened, what was noticed, what was found, and Marsh's
 // hint for what was missed. Missions 1 to 6 are written in the Registry's official voice, as STORY.md
 // has the folder for that stretch: typed, with Hask's pencil and Marsh's notes. The later missions have
-// tabs and no words yet.
+// tabs and no words yet, but for TOWER (11).
 public static partial class StoryBook
 {
     /// <summary>What a mission's account and clues say. Lines are short: a page holds about fifteen of twenty-six letters.</summary>
@@ -79,10 +79,22 @@ public static partial class StoryBook
             "She warned of a guard before any camera could have shown him.",
             "A matchbook: a time, and a crate number.",
             "A running man drops what is in his hand. Try under the last lamp. O."),
-        null, null, null, null, null,
+        null, // 8: JUNGLE
+        null, // 9
+        null, // 10
+        new("TOWER",
+            "The offices of Calder & Voss Mineral Survey entered by the roof, at night. Sparrow left by the street.",
+            "Calder & Voss surveys nothing. It buys fuel, cable and concrete, and ships all of it to one island with a mountain on it.",
+            "A survey company with no surveyors. I have filed it under Fiction. O.", true,
+            "The fuel goes out every month. Nothing has ever come back.",
+            "A cancelled cheque from the partners' safe. The payee's mark is a circle cut by a single line.",
+            "Partners keep what could hang them where they can see it. Try behind the chairman's picture. O."),
+        null, // 12: CAVES
+        null, // 13
+        null, // 14
     ];
 
-    /// <summary>The sheets for the twelve missions: an account and a page of clues each, the account's tab locked until the mission is closed.</summary>
+    /// <summary>The sheets for the missions: an account and a page of clues each, the account's tab locked until the mission is closed.</summary>
     private static IEnumerable<StorySheet> CaseSheets()
     {
         for (int mission = 1; mission <= StoryProgress.Missions; mission++)
