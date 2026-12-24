@@ -1,5 +1,6 @@
 using SilverSight.Game.Design;
 using SilverSight.Sim.Missions;
+using SilverSight.Sim.Story;
 using SilverSight.Sim.World;
 
 namespace SilverSight.Game.Screens;
@@ -33,6 +34,8 @@ public enum FlowScreen
     Report,
     /// <summary>What the player has set: flashes, voices, music. Reached from the drawer's label.</summary>
     Settings,
+    /// <summary>The story so far: a folder of its own on the desk, read and not played (R22).</summary>
+    Story,
 }
 
 /// <summary>What can be pressed outside a mission.</summary>
@@ -129,6 +132,29 @@ public sealed partial class ScreenFlow
             }
 
             return _dossier;
+        }
+    }
+
+    private StoryLayout? _story;
+    private (PersonnelFile? File, StoryProgress? Pretend, int PageWidth) _storyFor;
+    private StoryProgress? _storyPretend;
+
+    /// <summary>How far the open file has got through the story; or, for a picture of the story dossier, how far it was asked to pretend.</summary>
+    public StoryProgress StoryProgress => _storyPretend ?? Cases.StoryProgressOf(File, _custom);
+
+    /// <summary>Where every word of the story dossier goes for the open file: laid out afresh when the file or the picture's width changes.</summary>
+    public StoryLayout Story
+    {
+        get
+        {
+            (PersonnelFile?, StoryProgress?, int) wanted = (File, _storyPretend, DossierLayout.PageWidthFor(PaperWidth));
+            if (_story is null || !ReferenceEquals(wanted.Item1, _storyFor.File) || !ReferenceEquals(wanted.Item2, _storyFor.Pretend) || wanted.Item3 != _storyFor.PageWidth)
+            {
+                _storyFor = wanted;
+                _story = new StoryLayout(StoryBook.Pages(StoryProgress), wanted.Item3);
+            }
+
+            return _story;
         }
     }
 
@@ -378,6 +404,10 @@ public sealed partial class ScreenFlow
             case FlowScreen.Dossier:
                 return PressDossier(key);
 
+            case FlowScreen.Story:
+                PressStory(key);
+                break;
+
             case FlowScreen.Casualty:
                 return PressCasualty(key);
 
@@ -411,14 +441,15 @@ public sealed partial class ScreenFlow
     /// <param name="seconds">How long it took.</param>
     /// <param name="report">The report's lines, as the mission loop writes them.</param>
     /// <param name="earned">The badges the run earned (<see cref="Badges.Earned"/>); null for none.</param>
-    public void Completed(float seconds, IReadOnlyList<string> report, IReadOnlyList<BadgeKind>? earned = null)
+    /// <param name="found">The quest items held at the end, by the level's names for them; null for none. Kept for the story dossier.</param>
+    public void Completed(float seconds, IReadOnlyList<string> report, IReadOnlyList<BadgeKind>? earned = null, IReadOnlyList<string>? found = null)
     {
         _earnedNow = earned ?? [];
         _newBadges = [];
         if (Case is CaseEntry closed)
         {
             _newBadges = [.. _earnedNow.Where(badge => !File.HasBadge(closed.Id, badge))];
-            File = File.WithClosed(closed.Id, Clearance, seconds).WithBadges(closed.Id, _earnedNow);
+            File = File.WithClosed(closed.Id, Clearance, seconds).WithBadges(closed.Id, _earnedNow).WithFound(closed.Id, found ?? []);
             Save();
         }
 
@@ -469,6 +500,29 @@ public sealed partial class ScreenFlow
         {
             spread = screen[7] - '1';
             screen = "dossier";
+        }
+
+        // "story", "story3" for its third spread, and "story3@6e" for that spread as a file would see it
+        // with the first six missions closed and their evidence found ("@6" without).
+        if (screen.StartsWith("story", StringComparison.OrdinalIgnoreCase))
+        {
+            string rest = screen[5..];
+            int mark = rest.IndexOf('@');
+            string page = mark >= 0 ? rest[..mark] : rest, stage = mark >= 0 ? rest[(mark + 1)..] : string.Empty;
+            bool withEvidence = stage.EndsWith('e');
+            if ((page.Length > 0 && !int.TryParse(page, out spread)) || (mark >= 0 && !int.TryParse(stage.TrimEnd('e'), out _)))
+            {
+                return false;
+            }
+
+            Slot = 0;
+            File = _cabinet.Load(0, out _) ?? new PersonnelFile();
+            Clearance = File.LastClearance;
+            _storyPretend = mark >= 0 ? StoryProgress.Through(int.Parse(stage.TrimEnd('e')), withEvidence) : null;
+            OpenCases(Cases.Story);
+            Go(FlowScreen.Story);
+            Spread = Math.Clamp(spread - 1, 0, Story.Spreads.Count - 1);
+            return true;
         }
 
         if (!Enum.TryParse(screen, ignoreCase: true, out FlowScreen wanted) && !string.Equals(screen, "death", StringComparison.OrdinalIgnoreCase))
@@ -648,6 +702,15 @@ public sealed partial class ScreenFlow
         }
 
         CaseEntry picked = _cases[_picked];
+        if (picked.Source == CaseSource.Story)
+        {
+            // Not a case: a folder to read. Either key opens it.
+            Case = picked;
+            Spread = 0;
+            Go(FlowScreen.Story);
+            return default;
+        }
+
         if (Cases.StateOf(picked, Clearance, File) == CaseState.Sealed)
         {
             _note = $"SEALED. CLOSE CASE {picked.Number - 1:00} AT THIS CLEARANCE FIRST.";
@@ -703,6 +766,29 @@ public sealed partial class ScreenFlow
         return default;
     }
 
+    /// <summary>The story dossier: the same keys as a mission's, and nothing to start. Confirm on the last spread closes it.</summary>
+    private void PressStory(FlowKey key)
+    {
+        int count = Story.Spreads.Count;
+        switch (key)
+        {
+            case FlowKey.Back:
+            case FlowKey.Confirm when Spread >= count - 1:
+                OpenCases(Cases.Story);
+                break;
+
+            case FlowKey.Confirm or FlowKey.Right when Spread < count - 1:
+                Spread++;
+                (_turnClock, PageTurnedForward) = (0f, true);
+                break;
+
+            case FlowKey.Left when Spread > 0:
+                Spread--;
+                (_turnClock, PageTurnedForward) = (0f, false);
+                break;
+        }
+    }
+
     private FlowRequest PressCasualty(FlowKey key)
     {
         // Nothing for the first half second, so the press that was being held when the shot landed doesn't count.
@@ -751,7 +837,7 @@ public sealed partial class ScreenFlow
         if (at < 0)
         {
             // The first case that is open and can be played; failing that, the newest open on the ladder.
-            at = _cases.FindIndex(entry => entry.Built && Cases.StateOf(entry, Clearance, File) == CaseState.Open);
+            at = _cases.FindIndex(entry => entry.Built && entry.Source != CaseSource.Story && Cases.StateOf(entry, Clearance, File) == CaseState.Open);
             at = at >= 0 ? at : CaseLadder.NewestOpen(Cases.CampaignBest(File), Clearance);
         }
 
@@ -776,6 +862,8 @@ public sealed partial class ScreenFlow
         _note = string.Empty;
         if (screen is FlowScreen.Files or FlowScreen.Shred)
         {
+            // A picture's pretended progress does not outlive a visit to the drawer.
+            _storyPretend = null;
             ReadTheCards();
         }
     }

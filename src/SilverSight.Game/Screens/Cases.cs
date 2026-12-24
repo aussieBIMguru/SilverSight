@@ -1,6 +1,7 @@
 using SilverSight.Game.Design;
 using SilverSight.Sim.Levels;
 using SilverSight.Sim.Missions;
+using SilverSight.Sim.Story;
 using SilverSight.Sim.World;
 
 namespace SilverSight.Game.Screens;
@@ -14,6 +15,8 @@ public enum CaseSource
     StandIn,
     /// <summary>A level made in the designer.</summary>
     Custom,
+    /// <summary>Not a case at all: the story so far, as a folder of its own on the desk (R22).</summary>
+    Story,
 }
 
 /// <summary>One folder on the desk.</summary>
@@ -47,6 +50,12 @@ public static class Cases
     /// <summary>The first rig, kept as a demo and a test level (Gavin: "keep old rig in as a demo/test thing anyway for now").</summary>
     public static CaseEntry OldRig { get; } = new(OldRigId, CaseSource.StandIn, 0, "Test Rig", "The engine's test level, by day");
 
+    /// <summary>
+    /// The story so far: a folder that is read, not played. It lies where the first rig's used to (Gavin,
+    /// 24 Dec 2026: "hide the daytime demo rig level for now and put THE STORY under there").
+    /// </summary>
+    public static CaseEntry Story { get; } = new("story", CaseSource.Story, 0, "The Story", "What is known so far");
+
     /// <summary>The campaign, in order (CAMPAIGN.md). All names are placeholders. None has a level yet.</summary>
     public static IReadOnlyList<CaseEntry> Campaign { get; } =
     [
@@ -64,11 +73,14 @@ public static class Cases
         Case(12, "Countdown", "The control room and the silo"),
     ];
 
-    /// <summary>The whole desk: the twelve, the rig, then every designer level that has a mission.</summary>
+    /// <summary>
+    /// The whole desk: the twelve, the rig, the story, then every designer level that has a mission. The
+    /// first rig is no longer on it; it is still a case (<see cref="OldRig"/>) and still a bay.
+    /// </summary>
     /// <param name="custom">The designer's levels, or null to leave them out.</param>
     public static List<CaseEntry> All(LevelFiles? custom)
     {
-        List<CaseEntry> all = [.. Campaign, Rig, OldRig];
+        List<CaseEntry> all = [.. Campaign, Rig, Story];
         foreach (string name in custom?.Names() ?? [])
         {
             if (custom!.Load(name, []) is { Mission: MissionDef mission })
@@ -90,6 +102,34 @@ public static class Cases
     public static CaseState StateOf(CaseEntry entry, int clearance, PersonnelFile file) => entry.Source == CaseSource.Campaign
         ? CaseLadder.StateOf(CampaignBest(file), entry.Number - 1, clearance)
         : file.BestOf(entry.Id) >= clearance ? CaseState.Closed : CaseState.Open;
+
+    /// <summary>
+    /// How far a file has got through the story: the clearance each of the twelve is closed at, which
+    /// hidden evidence is on file, and for a case closed without it, whether its level has it to find.
+    /// </summary>
+    public static StoryProgress StoryProgressOf(PersonnelFile file, LevelFiles? custom)
+    {
+        HashSet<int> found = [], placed = [];
+        foreach (CaseEntry entry in Campaign)
+        {
+            if (file.BestOf(entry.Id) == CaseLadder.Never || StoryBook.EvidenceItem(entry.Number) is not string item)
+            {
+                continue;
+            }
+
+            if (file.HasFound(entry.Id, item))
+            {
+                found.Add(entry.Number);
+                placed.Add(entry.Number);
+            }
+            else if (LevelOf(entry, custom) is LevelDef level && level.Items.Any(thing => thing.Id == item))
+            {
+                placed.Add(entry.Number);
+            }
+        }
+
+        return new StoryProgress { Best = CampaignBest(file), Evidence = found, Placed = placed };
+    }
 
     /// <summary>A case's briefing and objectives, if it has a level: the rig's from its builder, a designer level's from its file.</summary>
     public static MissionDef? MissionOf(CaseEntry entry, LevelFiles? custom) => entry.Source switch

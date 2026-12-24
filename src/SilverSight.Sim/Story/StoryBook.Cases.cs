@@ -1,0 +1,120 @@
+namespace SilverSight.Sim.Story;
+
+// The story's words, mission by mission: what happened, what was noticed, what was found, and Marsh's
+// hint for what was missed. Missions 1 to 6 are written in the Registry's official voice, as STORY.md
+// has the folder for that stretch: typed, with Hask's pencil and Marsh's notes. The later missions have
+// tabs and no words yet.
+public static partial class StoryBook
+{
+    /// <summary>What a mission's account and clues say. Lines are short: a page holds about fifteen of twenty-six letters.</summary>
+    /// <param name="Title">Its one-word name.</param>
+    /// <param name="Report">What happened, typed.</param>
+    /// <param name="Finding">What it turned up, typed.</param>
+    /// <param name="Margin">Hask's pencil, or Marsh's note where he cannot write.</param>
+    /// <param name="MarginIsMarsh">True if the margin is Marsh's.</param>
+    /// <param name="Noted">What a careful reader noticed: the fair clue.</param>
+    /// <param name="Found">What the hidden evidence is, once it is on file.</param>
+    /// <param name="Riddle">Marsh's hint to where it was, for a mission closed without it.</param>
+    private sealed record CaseWords(
+        string Title, string Report, string Finding, string Margin, bool MarginIsMarsh, string Noted, string Found, string Riddle)
+    {
+        /// <summary>A second thing noticed, only at a clearance: (the clearance, the words); null for none.</summary>
+        public (int Clearance, string Text)? NotedAt { get; init; }
+    }
+
+    private static readonly CaseWords?[] Written =
+    [
+        new("BARRACKS",
+            "Dossier taken from the commandant's safe and carried out of the camp.",
+            "It is a private file, not a military one. He was hiding it from his own side.",
+            "A man who hides paper from his own army expects to need it. H.", false,
+            "The order asks for the dossier \"unopened\", and \"to my hand only\".",
+            "The commandant's draft of a letter to one Anton Varrick. Never sent.",
+            "A man writes his worst letters nearest his pillow. You were upstairs and didn't look. O."),
+        new("TRAIN",
+            "Dossier carried west by the night train. Soldiers boarded and asked for Sparrow by name.",
+            "They had the seat number.",
+            "Nobody guesses a seat number. H.", false,
+            "Marsh: \"The Chief had me type your travel plans twice. One for the file.\"",
+            "A telegram from the guard's van. It gives Sparrow's carriage and seat.",
+            "A guard keeps his post where he keeps his tea: the van at the very back. O."),
+        new("VIENNA",
+            "Handover attempted on the canal quay. The contact was shot from across the water. The police were called on Sparrow.",
+            "The man who fired tipped his hat. He knows Sparrow.",
+            "His name is Corvane. I taught him. I taught you better. H.", false,
+            "Hask chose the contact without telling the office. Only one person asked him where.",
+            "The contact's half-finished note. It reads \"not the handler\".",
+            "The dead keep their post in their pockets. It seems rude to look. Look. O."),
+        new("SAFEHOUSE",
+            "Number 14 held while the papers were burned. Sparrow left by the cellar.",
+            "The address was known to five people.",
+            "Five. I have counted twice, and I am one of them. H.", false,
+            "The order to burn everything arrived before the attack did.",
+            "The caretaker's visitor book.",
+            "Caretakers write down everyone who calls. It is their only vice. O."),
+        new("EMBASSY",
+            "Varrick's ledger photographed at the residence during a reception.",
+            "The ledger pays a source called WARDEN. WARDEN is on the Registry's own payroll.",
+            "Then it is one of us. Say nothing in the building. H.", false,
+            "WARDEN's payments fall on dates the staff newsletter lists under Leave.",
+            "The guest list.",
+            "Somebody at the door had a list of everyone who came. Doormen do not eat them. O."),
+        new("ARCHIVE",
+            "The WARDEN file read in the stacks, after hours and without authority.",
+            "The file names Control Officer Hask. Behind it is a second folder: a blank label, and Sparrow's photograph.",
+            "Two folders for one traitor. Somebody does like a spare. O.", true,
+            "The ink on the WARDEN file is fresh.",
+            "A carbon sheet, initialled.",
+            "Typists keep the carbons. I should know. O.")
+        {
+            NotedAt = (1, "The duty log shows the file was signed out days ago, not years."),
+        },
+        null, null, null, null, null, null,
+    ];
+
+    /// <summary>The sheets for the twelve missions: an account and a page of clues each, the account's tab locked until the mission is closed.</summary>
+    private static IEnumerable<StorySheet> CaseSheets()
+    {
+        for (int mission = 1; mission <= StoryProgress.Missions; mission++)
+        {
+            CaseWords? words = Written[mission - 1];
+            StoryGate closed = After(mission);
+            string tab = $"CASE {mission:00}";
+            yield return new StorySheet($"case.{mission:00}.account", StoryPageKind.Account, mission)
+            {
+                Gate = closed,
+                LockedHeading = tab,
+                Headings = [Typed(words is null ? tab : $"{tab}: {words.Title}")],
+                Stamps = [Typed("CLOSED")],
+                Texts = words is null
+                    ? [Faded("Not yet written up.")]
+                    :
+                    [
+                        Typed(words.Report), Faded("FINDING"), Typed(words.Finding),
+                        words.MarginIsMarsh ? Marsh(words.Margin) : Hask(words.Margin),
+                    ],
+            };
+
+            if (words is null)
+            {
+                continue;
+            }
+
+            List<StoryText> clues = [Faded("NOTED"), Typed(words.Noted)];
+            if (words.NotedAt is (int clearance, string more))
+            {
+                clues.Add(Typed(more, new StoryGate(After: mission, Clearance: clearance)));
+            }
+
+            clues.Add(Faded(EvidenceLabel));
+            clues.Add(Typed(words.Found, new StoryGate(Evidence: mission)));
+            clues.Add(Marsh(words.Riddle, new StoryGate(Missed: mission)));
+            yield return new StorySheet($"case.{mission:00}.clues", StoryPageKind.Clues, mission)
+            {
+                Gate = closed,
+                Headings = [Typed($"{tab}: ON FILE")],
+                Texts = clues,
+            };
+        }
+    }
+}

@@ -44,7 +44,7 @@ public sealed partial class GameHost
         _flow = new ScreenFlow(ReadsDevices ? FileCabinet.Default() : ScratchCabinet(), LevelFiles.Default());
         if (_options.Screen is string screen && !_flow.JumpTo(screen, _options.Bay))
         {
-            Console.WriteLine($"There is no screen '{screen}': credits, spy, title, files, clearance, cases, dossier, death or report.");
+            Console.WriteLine($"There is no screen '{screen}': credits, spy, title, files, clearance, cases, dossier, story, death or report.");
         }
         else if (_options.NoIntro)
         {
@@ -246,7 +246,7 @@ public sealed partial class GameHost
         Mission mission = _sim.Mission;
         if (_flow.Screen == FlowScreen.Mission && mission.Outcome == MissionOutcome.Complete)
         {
-            _flow.Completed(mission.Stats.Seconds, MissionReport.Lines(_sim), Badges.Earned(_sim.Level.Def, mission));
+            _flow.Completed(mission.Stats.Seconds, MissionReport.Lines(_sim), Badges.Earned(_sim.Level.Def, mission), [.. _sim.Devices.Quest]);
             StartTheWipe("CASE CLOSED", Paper.StampRed);
         }
         else if (_flow.Screen == FlowScreen.Mission && _sim.PlayerDead)
@@ -438,9 +438,10 @@ public sealed partial class GameHost
 
         _heardScreen = screen;
         _heardClock = _flow.Clock;
-        bool atTheDesk = screen is FlowScreen.Files or FlowScreen.Shred or FlowScreen.Designer or FlowScreen.Clearance or FlowScreen.Cases or FlowScreen.Dossier or FlowScreen.Report;
-        _sounds.Desk(atTheDesk && screen != FlowScreen.Dossier && !Editing, frameSeconds);
-        _sounds.DossierMusic(screen == FlowScreen.Dossier && !Editing, frameSeconds);
+        bool atTheDesk = screen is FlowScreen.Files or FlowScreen.Shred or FlowScreen.Designer or FlowScreen.Clearance or FlowScreen.Cases or FlowScreen.Dossier or FlowScreen.Story or FlowScreen.Report;
+        bool reading = screen is FlowScreen.Dossier or FlowScreen.Story;
+        _sounds.Desk(atTheDesk && !reading && !Editing, frameSeconds);
+        _sounds.DossierMusic(reading && !Editing, frameSeconds);
     }
 
     /// <summary>What the HUD shows for a front-end screen.</summary>

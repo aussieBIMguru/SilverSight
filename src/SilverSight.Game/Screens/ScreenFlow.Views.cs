@@ -48,6 +48,7 @@ public sealed partial class ScreenFlow
         FlowScreen.Clearance => ClearanceView(),
         FlowScreen.Cases => CasesView(),
         FlowScreen.Dossier => DossierView(),
+        FlowScreen.Story => StoryView(),
         FlowScreen.Casualty => new FlowView(
             Screen, "CASUALTY FORM",
             [
@@ -117,7 +118,12 @@ public sealed partial class ScreenFlow
     /// <summary>One folder's tab: its number and name, and its stamp. A sealed case shows its number only.</summary>
     private string CaseLine(CaseEntry entry)
     {
-        string number = entry.Number > 0 ? $"{entry.Number:00}" : entry.Source == CaseSource.StandIn ? "--" : "++";
+        string number = entry.Number > 0 ? $"{entry.Number:00}" : entry.Source == CaseSource.StandIn ? "--" : entry.Source == CaseSource.Story ? "::" : "++";
+        if (entry.Source == CaseSource.Story)
+        {
+            return $"{number} {entry.Title.ToUpperInvariant(),-22}TO READ";
+        }
+
         CaseState state = Cases.StateOf(entry, Clearance, File);
         if (state == CaseState.Sealed)
         {
@@ -129,6 +135,33 @@ public sealed partial class ScreenFlow
             : !entry.Built ? "OPEN, NOT BUILT"
             : entry.Id == _withdrawn ? "WITHDRAWN" : "OPEN";
         return $"{number} {entry.Title.ToUpperInvariant(),-22}{stamp}";
+    }
+
+    /// <summary>The story dossier's open spread, as plain lines: both pages' headings and words, bars as bars.</summary>
+    private FlowView StoryView()
+    {
+        StoryLayout story = Story;
+        int at = Math.Clamp(Spread, 0, story.Spreads.Count - 1);
+        List<string> lines = [];
+        foreach (StorySide side in (StorySide[])[story.Spreads[at].Left, story.Spreads[at].Right])
+        {
+            if (side.Heading.Length > 0)
+            {
+                lines.Add(side.Locked ? $"{side.Heading}   {side.Stamp}" : side.Heading);
+            }
+
+            foreach (DossierLine line in side.Lines)
+            {
+                lines.Add(line.Ink == DossierInk.Redacted ? Bar(line.Text.Length) : line.Text.ToUpperInvariant());
+            }
+
+            foreach (DossierSlip slip in side.Slips)
+            {
+                lines.AddRange(slip.Lines.Select(words => words.ToUpperInvariant()));
+            }
+        }
+
+        return new FlowView(Screen, "THE STORY", lines, -1, $"PAGE {at + 1} OF {story.Spreads.Count}", "A D: PAGES   ESC: CLOSE");
     }
 
     private FlowView DossierView()

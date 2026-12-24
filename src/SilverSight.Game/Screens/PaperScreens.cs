@@ -63,6 +63,9 @@ public static partial class PaperScreens
             case FlowScreen.Dossier:
                 DrawDossier(canvas, flow, scene);
                 break;
+            case FlowScreen.Story:
+                DrawStory(canvas, flow);
+                break;
             case FlowScreen.Casualty:
                 DrawCasualty(canvas, flow, scene);
                 break;
