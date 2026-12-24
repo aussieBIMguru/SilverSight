@@ -81,6 +81,12 @@ public enum AvoidRule
     /// where being caught is being walked out, not shot (<see cref="EscortDef"/>).
     /// </summary>
     Caught,
+
+    /// <summary>
+    /// No shot of yours may be heard by anyone set against you: fire under thunder, or with something
+    /// quiet, or from further off than the sound carries.
+    /// </summary>
+    Heard,
 }
 
 /// <summary>
@@ -339,6 +345,12 @@ public sealed record MissionDef(string Title)
     /// here for a reason the data doesn't show (see <see cref="SilverSight.Sim.Missions.Badges.OnOffer"/>).
     /// </summary>
     public SilverSight.Sim.Missions.BadgeKind[] BadgesNotOffered { get; init; } = [];
+
+    /// <summary>Who is on your radio, by name in lower case: "hask" as a rule, "ellery" when she takes it over herself (STORY, mission 7).</summary>
+    public string Handler { get; init; } = "hask";
+
+    /// <summary>What your handler says as you come to places, or as people go down: each once.</summary>
+    public RadioCueDef[] Cues { get; init; } = [];
 }
 
 /// <summary>One weapon of a starting loadout.</summary>

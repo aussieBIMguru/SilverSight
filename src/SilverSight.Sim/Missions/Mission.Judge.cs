@@ -125,6 +125,7 @@ public sealed partial class Mission
                     AvoidRule.LoseGround => sim.FloorsLost > 0,
                     AvoidRule.Made => _ruleMade,
                     AvoidRule.Caught => sim.TimesCaught > (_rank < objective.Allowed.Length ? objective.Allowed[_rank] : 0),
+                    AvoidRule.Heard => sim.ShotsHeard > 0,
                     _ => _ruleTouch,
                 };
                 if (broken)

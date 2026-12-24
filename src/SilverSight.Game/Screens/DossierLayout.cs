@@ -264,7 +264,10 @@ public sealed class DossierLayout
         bool pencilled = false;
         foreach (DossierNote note in mission?.Notes ?? [])
         {
-            if (!string.Equals(note.From, "hask", StringComparison.OrdinalIgnoreCase))
+            // Hask's pencil; or, in the missions where he is gone and the Chief writes where he did
+            // (STORY, missions 7 and 8), her own hand in ink.
+            bool chief = string.Equals(note.From, "ellery", StringComparison.OrdinalIgnoreCase);
+            if (!chief && !string.Equals(note.From, "hask", StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }
@@ -283,7 +286,7 @@ public sealed class DossierLayout
                     Turn();
                 }
 
-                Side(at).Lines.Add(new DossierLine(line, TextLeft, y, DossierInk.Pencil));
+                Side(at).Lines.Add(new DossierLine(line, TextLeft, y, chief ? DossierInk.Typed : DossierInk.Pencil));
                 y += Paper.LinePitch;
             }
 

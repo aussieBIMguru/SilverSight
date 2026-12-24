@@ -117,9 +117,16 @@ public sealed partial class GameSim
         if (_shotNoiseIn <= 0f)
         {
             _shotNoiseIn = NoiseEverySeconds;
-            Guards.OnNoise(eye, eyeRoom, Weapons.LastShotNoiseMetres, gunshot: true);
-            Devices.OnNoise(eye, eyeRoom, Weapons.LastShotNoiseMetres);
-            People.OnGunshot(eye);
+
+            // Under a roll of thunder a shot is lost in it (SHIPYARD).
+            float heard = ShotNoiseNow(Weapons.LastShotNoiseMetres);
+            if (heard > 0f)
+            {
+                Guards.OnNoise(eye, eyeRoom, heard, gunshot: true);
+                Devices.OnNoise(eye, eyeRoom, heard);
+                People.OnGunshot(eye);
+                NoteShotHeard(eye, heard);
+            }
         }
 
         if (gun.FlashRadius > 0f)

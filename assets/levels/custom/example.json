@@ -607,7 +607,8 @@
           "Asleep": false,
           "Seated": false,
           "ChecksFaces": false,
-          "Torch": false
+          "Torch": false,
+          "Nest": null
         },
         "Role": "None",
         "Captor": null,
@@ -713,6 +714,7 @@
     "Mission": null,
     "Passing": null,
     "NoFallDamage": false,
-    "Siege": null
+    "Siege": null,
+    "Storm": null
   }
 }

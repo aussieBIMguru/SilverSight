@@ -65,7 +65,7 @@ public static class Cases
         Case(4, "Safehouse", "An apartment block at dawn") with { Level = Safehouse.Bay },
         Case(5, "Embassy", "A black-tie party") with { Level = Embassy.Bay },
         Case(6, "Archive", "Your own headquarters at night") with { Level = Archive.Bay },
-        Case(7, "Shipyard", "Rain, cranes and containers"),
+        Case(7, "Shipyard", "Rain, cranes and containers") with { Level = Shipyard.Bay },
         Case(8, "Jungle", "River gullies, then the gates"),
         Case(9, "Blacksite", "A prison with no name"),
         Case(10, "Observatory", "A mountain top in a blizzard"),
@@ -141,6 +141,7 @@ public static class Cases
         CaseSource.Campaign when entry.Level == Safehouse.Bay => SafehouseLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Embassy.Bay => EmbassyLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Archive.Bay => ArchiveLevel.Value.Mission,
+        CaseSource.Campaign when entry.Level == Shipyard.Bay => ShipyardLevel.Value.Mission,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []) is LevelDef level ? level.Mission : null,
         _ => null,
     };
@@ -155,6 +156,7 @@ public static class Cases
         CaseSource.Campaign when entry.Level == Safehouse.Bay => SafehouseLevel.Value,
         CaseSource.Campaign when entry.Level == Embassy.Bay => EmbassyLevel.Value,
         CaseSource.Campaign when entry.Level == Archive.Bay => ArchiveLevel.Value,
+        CaseSource.Campaign when entry.Level == Shipyard.Bay => ShipyardLevel.Value,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []),
         _ => null,
     };
@@ -176,6 +178,7 @@ public static class Cases
     private static readonly Lazy<LevelDef> SafehouseLevel = new(() => Safehouse.Build());
     private static readonly Lazy<LevelDef> EmbassyLevel = new(() => Embassy.Build());
     private static readonly Lazy<LevelDef> ArchiveLevel = new(() => Archive.Build());
+    private static readonly Lazy<LevelDef> ShipyardLevel = new(() => Shipyard.Build());
 
     private static readonly Lazy<LevelDef> RigLevel = new(() => PlatformRig.Build());
     private static readonly Lazy<LevelDef> OldRigLevel = new(() => HalcyonRig.Build(out _, RigGuards.All));

@@ -332,6 +332,9 @@ public sealed record GuardDef(
     /// know when/where they will see you"). It lights whoever stands in it, as any light does.
     /// </summary>
     public bool Torch { get; init; }
+
+    /// <summary>Set for a man in a nest: a marksman or a spotter, who watches a long way out from where he was put.</summary>
+    public NestDef? Nest { get; init; }
 }
 
 /// <summary>
@@ -517,6 +520,9 @@ public sealed record LevelDef
 
     /// <summary>The attack a level is held against, wave by wave; null for a level nobody storms.</summary>
     public SiegeDef? Siege { get; init; }
+
+    /// <summary>The storm over the level: lightning on a rhythm and thunder that hides a shot; null for a quiet sky.</summary>
+    public StormDef? Storm { get; init; }
 }
 
 /// <summary>

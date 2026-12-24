@@ -145,6 +145,10 @@ public enum SimEventKind
     LureChirp,
     /// <summary>The stun device was worked: a short hard buzz at the hand.</summary>
     StunBuzz,
+    /// <summary>Lightning: the sky is lit for a moment. Amount is how long, in seconds.</summary>
+    Lightning,
+    /// <summary>Thunder starts to roll. Amount is how long it lasts, in seconds.</summary>
+    Thunder,
 }
 
 /// <summary>One event.</summary>
