@@ -288,6 +288,20 @@ public sealed class LevelBuilder
     public void Crate(string id, string room, Vector3 min, Vector3 max, float yawDegrees = 0f, int shots = 3) =>
         _props.Add(new PropDef(id, room, min, max, "crate_wood", MathF.Max(0.5f, max.X - min.X), Breaks: shots, YawDegrees: yawDegrees));
 
+    /// <summary>How many bullets a barrier is said to take: more than anyone carries, so only a blast shifts it.</summary>
+    public const int BarrierShots = 100_000;
+
+    /// <summary>
+    /// Adds something that stands in the way until it is blown up: a gate's leaf, a gun on its mount.
+    /// Bullets do nothing to it; a blast that reaches it takes it away for good.
+    /// </summary>
+    public void Barrier(string id, string room, Vector3 min, Vector3 max, string texture, float textureMetres = 1f, float yawDegrees = 0f) =>
+        _props.Add(new PropDef(id, room, min, max, texture, textureMetres, Breaks: BarrierShots, YawDegrees: yawDegrees));
+
+    /// <summary>Adds a fighter on the player's side (<see cref="AlliesDef"/>).</summary>
+    public void Ally(string id, string room, Vector3 position, float yawDegrees, string outfit) =>
+        _figures.Add(new FigureDef(id, room, position, yawDegrees, "idle", outfit) { Role = FigureRole.Ally });
+
     /// <summary>Adds something that goes by outside a level meant to be moving: a telegraph pole, a fir.</summary>
     public void Passing(string id, string room, Vector3 min, Vector3 max, string texture, float textureMetres = 1f, float yawDegrees = 0f) =>
         _props.Add(new PropDef(id, room, min, max, texture, textureMetres, Scenery: true, YawDegrees: yawDegrees, Passing: true));

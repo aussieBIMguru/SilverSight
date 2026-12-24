@@ -212,6 +212,32 @@ public static class TextureCatalog
         new("button_heal", Tiling.None, EffectPainters.ButtonHeal),
         new("button_armour", Tiling.None, EffectPainters.ButtonArmour),
         new("button_ammo", Tiling.None, EffectPainters.ButtonAmmo),
+
+        // A river camp at first light (JUNGLE)
+        new("jungle_floor", Tiling.Both, JunglePainters.JungleFloor),
+        new("river_shallows", Tiling.Both, JunglePainters.RiverShallows),
+        new("mud_track", Tiling.Both, JunglePainters.MudTrack),
+        new("rock_wet", Tiling.Both, JunglePainters.RockWet),
+        new("palisade", Tiling.Both, JunglePainters.Palisade),
+        new("gate_timber", Tiling.None, JunglePainters.GateTimber),
+        new("thatch", Tiling.Both, JunglePainters.Thatch),
+        new("undergrowth", Tiling.Both, JunglePainters.Undergrowth),
+        new("fern", Tiling.None, JunglePainters.Fern),
+        new("jungle_wall", Tiling.Both, JunglePainters.JungleWall),
+        new("jungle_canopy", Tiling.Across, JunglePainters.JungleCanopy),
+        new("jungle_leaves", Tiling.Both, JunglePainters.JungleLeaves),
+        new("vine", Tiling.Down, JunglePainters.Vine),
+        new("waterfall", Tiling.Both, JunglePainters.Waterfall),
+        new("sandbags", Tiling.Both, JunglePainters.Sandbags),
+        new("camo_net", Tiling.Both, JunglePainters.CamoNet),
+        new("plans_map", Tiling.None, JunglePainters.PlansMap),
+        new("gun_mount", Tiling.None, JunglePainters.GunMount),
+        new("mast_lattice", Tiling.None, JunglePainters.MastLattice),
+        new("hat_bush", Tiling.None, PeoplePainters.HatBush),
+        new("helmet_steel", Tiling.None, PeoplePainters.HelmetSteel),
+        new("cap_knit", Tiling.None, PeoplePainters.CapKnit),
+        new("smock_plain", Tiling.None, PeoplePainters.SmockPlain),
+        new("cloth_khaki", Tiling.Both, PeoplePainters.ClothKhaki),
     ];
 }
 

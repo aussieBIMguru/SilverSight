@@ -29,6 +29,8 @@ public enum ObjectiveKind
     Escape,
     /// <summary>Done when the level's siege is over: every wave has come (<see cref="SiegeDef"/>).</summary>
     Hold,
+    /// <summary>Done when the mission's staged last moment has played out (<see cref="FinaleDef"/>). It ends the mission.</summary>
+    Finale,
 }
 
 /// <summary>What an <see cref="ObjectiveKind.Avoid"/> objective forbids.</summary>
@@ -339,6 +341,12 @@ public sealed record MissionDef(string Title)
     /// here for a reason the data doesn't show (see <see cref="SilverSight.Sim.Missions.Badges.OnOffer"/>).
     /// </summary>
     public SilverSight.Sim.Missions.BadgeKind[] BadgesNotOffered { get; init; } = [];
+
+    /// <summary>Fighters on the player's side who come in part-way through, or null.</summary>
+    public AlliesDef? Allies { get; init; }
+
+    /// <summary>A staged last moment the mission ends on, or null for one that ends at a way out.</summary>
+    public FinaleDef? Finale { get; init; }
 }
 
 /// <summary>One weapon of a starting loadout.</summary>
@@ -437,4 +445,6 @@ public enum FigureRole
     Civilian,
     /// <summary>Held somewhere until freed; then follows, or runs for the exit.</summary>
     Hostage,
+    /// <summary>A fighter on the player's side (<see cref="AlliesDef"/>): nobody's to protect, and not a bystander.</summary>
+    Ally,
 }

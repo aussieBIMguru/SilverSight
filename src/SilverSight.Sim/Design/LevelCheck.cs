@@ -103,7 +103,8 @@ public static class LevelCheck
                 // Scenery is still let off here: BARRACKS' gate posts and PLATFORM's rails are filed beside
                 // openings on purpose. What is held to a body's width, scenery and all, is the walk-flood
                 // test over every built level (SolidThingsTests).
-                if (here && inTheWay && !def.Scenery && !def.Glass)
+                // A barrier is in the way on purpose: it is what a charge is for (LevelBuilder.Barrier).
+                if (here && inTheWay && !def.Scenery && !def.Glass && def.Breaks < LevelBuilder.BarrierShots)
                 {
                     problems.Add(new CheckProblem(
                         CheckSeverity.Warning, $"The prop '{def.Id}' stands in the way through an opening of '{built.Rooms[prop.Room].Def.Id}'. Move it clear.",
@@ -144,7 +145,8 @@ public static class LevelCheck
         // Hostages need somewhere to be safe, whether or not anything else is asked of the player.
         bool wayOut = level.Mission?.Objectives.Any(objective => objective.Kind == ObjectiveKind.Escape && objective.Targets.Length > 0) ?? false;
         bool hostages = level.Figures.Any(figure => figure.Role == FigureRole.Hostage && figure.Guard is null);
-        if (hostages && !wayOut)
+        bool safeRooms = level.Mission is { SafeRooms.Length: > 0 };
+        if (hostages && !wayOut && !safeRooms)
         {
             problems.Add(new CheckProblem(CheckSeverity.Warning, "There are hostages but no way out: add an Escape objective naming the room they are safe in."));
         }
@@ -166,14 +168,15 @@ public static class LevelCheck
             problems.Add(new CheckProblem(CheckSeverity.Error, "The mission asks for hostages to be rescued, and there are none. Set someone's role to hostage."));
         }
 
-        if (mission.Objectives.Length > 0 && !wayOut)
+        // A mission that ends on a staged moment has no way out by design (FinaleDef).
+        if (mission.Objectives.Length > 0 && !wayOut && mission.Finale is null)
         {
             problems.Add(new CheckProblem(CheckSeverity.Warning, "The mission has no way out. It will end the moment the last thing is done."));
         }
 
         foreach (ObjectiveDef objective in mission.Objectives)
         {
-            bool needsTargets = objective.Kind is not (ObjectiveKind.Avoid or ObjectiveKind.Rescue or ObjectiveKind.Hold);
+            bool needsTargets = objective.Kind is not (ObjectiveKind.Avoid or ObjectiveKind.Rescue or ObjectiveKind.Hold or ObjectiveKind.Finale);
             if (needsTargets && objective.Targets.Length == 0)
             {
                 problems.Add(new CheckProblem(CheckSeverity.Error, $"Objective '{objective.Id}' isn't about anything yet: give it a target."));
