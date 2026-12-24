@@ -35,11 +35,16 @@ Change the number, the name and the model to match the table. If a limit stops i
 | **[R22](rounds/R22_STORY.md)** | THE STORY: a dossier on the desk that grows with play | Fable | Built 24 Dec 2026; **waiting for Gavin to read it** |
 | **[R23](rounds/R23_SHIPYARD.md)** | Mission 7: SHIPYARD (M11). The long quay, nests, thunder | Fable | Built 24 Dec 2026 as a base level; **waiting for Gavin to play it** |
 | **[R24](rounds/R24_JUNGLE.md)** | Mission 8: JUNGLE (M11 ◆). The river, the gate, the commandos | Fable | Built 24 Dec 2026 as a base level; **waiting for Gavin to play it** |
-| R25 on | The other four missions, about one a round (M10 to M12), then the finish (M13) | | |
+| **[R25](rounds/R25_PRISON.md)** | Mission 9: PRISON. A break-out up three floors | Fable | Built 24 Dec 2026 as a base level; unplayed |
+| **[R26](rounds/R26_SUMMIT.md)** | Mission 10: SUMMIT. One road up a mountain in a blizzard, to Ellery | Fable | Built 24 Dec 2026 as a base level; unplayed |
+| **[R27](rounds/R27_TOWER.md)** | Mission 11: TOWER (new). Roof down to the street; the campaign becomes fourteen | Fable | Built 24 Dec 2026 as a base level; unplayed |
+| **[R28](rounds/R28_CAVES.md)** | Mission 12: CAVES (new). Beach, sea cave, caverns, the base's back door | Fable | Built 24 Dec 2026 as a base level; unplayed |
+| R29 | Hostile review of SHIPYARD, JUNGLE, PRISON, SUMMIT, TOWER and CAVES: one general pass, then each level | | Next |
+| R30 on | Missions 13 and 14 (Lair ◆, Countdown ◆), then the finish | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
 
-R25 on aren't written yet, on purpose. Every level has a one-word code name (D-134). Before starting any round, check `ai/` for files another session has added (`workflows/ROUND_START.md`, step 0).
+R29 on aren't written yet, on purpose. Every level has a one-word code name (D-134). Before starting any round, check `ai/` for files another session has added (`workflows/ROUND_START.md`, step 0).
 
 ## Rules for every round
 
