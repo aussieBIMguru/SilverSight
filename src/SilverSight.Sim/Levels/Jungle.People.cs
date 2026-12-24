@@ -21,8 +21,14 @@ public static partial class Jungle
     /// <summary>How much of a footstep carries here: wet ground, and the river over it. A first guess.</summary>
     public const float WetStepScale = 0.8f;
 
-    /// <summary>How many charges are issued: the gate, the mast, and one for each gun.</summary>
-    public const int ChargesIssued = 4;
+    /// <summary>How many charges are issued: the gate, the mast, one for each gun, and one for the generator.</summary>
+    public const int ChargesIssued = 5;
+
+    /// <summary>
+    /// The waves of the parties who come looking for you: down the lower river, down the upper river,
+    /// along the track, and after the gate is blown in by the wicket and then down from the hill.
+    /// </summary>
+    public const int PartyRiver = 3, PartyUpper = 4, PartyTrack = 5, PartyWicket = 6, PartyHill = 7;
 
     private static void BuildPeople(Site s)
     {
@@ -79,7 +85,38 @@ public static partial class Jungle
             b.Guard($"reserve.two.{i + 1}", Bunkhouse, new Vector3(149f + i * 2.4f, CampY, 41f), 90f, new GuardDef(Wave: 2, Hidden: true), "jungle_soldier");
         }
 
-        // The scientists, in the cages: freed, they make for the gate by themselves.
+        // More on the way up (Gavin, 24 Dec 2026: "the level feels quite sparse, probably needs some longer
+        // leadup zones with soldiers to kill"): two talking at the bend, one in the cave behind the falls,
+        // two in the upper bed, one at the drain's mouth, two more on the track, one outside the wicket.
+        Man("river.bend.a", 66f, 65.5f, -90f, Soldier(Post("post.bend.a", 66f, 65.5f, -90f)) with { ChatsWith = "river.bend.b" });
+        Man("river.bend.b", 67.6f, 67f, -90f, Soldier(Post("post.bend.b", 67.6f, 67f, -90f), Post("post.bend.walk", 56f, 74f, -90f)) with { ChatsWith = "river.bend.a" });
+        Man("river.cave", 95f, 65f, -90f, Soldier(Post("post.cave", 95f, 65f, -90f)));
+        Man("river.pool.a", 150f, 66f, -90f, Soldier(Post("post.pool.a", 150f, 66f, -90f)) with { ChatsWith = "river.pool.b" });
+        Man("river.pool.b", 151.4f, 67.6f, -90f, Soldier(Post("post.pool.b", 151.4f, 67.6f, -90f), Post("post.pool.walk", 136f, 75f, -90f)) with { ChatsWith = "river.pool.a" });
+        Man("river.drain", 127f, 65f, 180f, Soldier(Post("post.drain", 127f, 65f, 180f), Post("post.drain.west", 112f, 66f, -90f)));
+        Man("track.mid", 44f, 29.5f, -90f, Soldier(Post("post.track.mid.west", 40f, 29.5f, -90f), Post("post.track.mid.east", 58f, 32.5f, 90f)));
+        Man("track.camp", 88f, 26.4f, -90f, Soldier(Post("post.track.camp", 88f, 26.4f, -90f)));
+        Man("hill.wicket", 163f, 33.4f, 90f, Soldier(Post("post.wicket.out", 163f, 33.4f, 90f)));
+
+        // The parties who come looking (Gavin: "some coming at you etc. actively"): nowhere until they
+        // set out (BuildMission), then they appear here, far off in the mist, and come for you.
+        (int Wave, (float X, float Z)[] At)[] parties =
+        [
+            (PartyRiver, [(86f, 65f), (86.6f, 74f), (84.6f, 75.4f)]),
+            (PartyUpper, [(160f, 66f), (161f, 70f), (160f, 74f)]),
+            (PartyTrack, [(98f, 29.5f), (99.2f, 31f), (98f, 32.5f)]),
+            (PartyWicket, [(163f, 29.6f), (162.6f, 31f), (163f, 32.4f), (165.4f, 31f)]),
+            (PartyHill, [(167f, 44f), (168f, 46.4f), (166f, 48.6f), (167f, 51f)]),
+        ];
+        foreach ((int wave, (float X, float Z)[] at) in parties)
+        {
+            for (int i = 0; i < at.Length; i++)
+            {
+                Man($"party.{wave}.{i + 1}", at[i].X, at[i].Z, -90f, new GuardDef(Wave: wave, Hidden: true));
+            }
+        }
+
+        // The scientists, in the cages: freed, they wait there until the gate is down.
         (float X, float Z, string Outfit)[] kept = [(150f, 50f, "coat_man"), (154f, 51f, "coat_woman"), (157.4f, 49f, "coat_man")];
         for (int i = 0; i < kept.Length; i++)
         {
@@ -124,7 +161,7 @@ public static partial class Jungle
         string[] outside = [.. b.RoomIds.Where(id => id.StartsWith("ground", StringComparison.Ordinal) && b.RoomOf(id) is RoomDef room
             && room.Outline.All(point => point.X <= CampWest + 0.02f && point.X >= 96f && point.Y >= GateNorth - 6f && point.Y <= GateSouth + 6f))];
 
-        LoadoutItem[] loadout = [new("halden_s"), new("knife"), new("grenade", 3)];
+        LoadoutItem[] loadout = [new("halden_s"), new("knife"), new("grenade", 3), new("detonator")];
         b.Mission = new MissionDef("Jungle")
         {
             Place = "A river in the interior. Mist",
@@ -138,11 +175,20 @@ public static partial class Jungle
             Notes =
             [
                 new DossierNote("marsh", "Mr Hask's desk has been cleared. I was not asked to do it and I was not told why. Do be careful whom you thank for things."),
-                new DossierNote("quill", "Four charges, on you: gate, mast, and one for each gun if you are asked for them. The detonator is the Gadget button and sets off all that are waiting. A rifle under a tarpaulin in the upper river, below the drain. The section's kit is not mine and I was not shown it."),
+                new DossierNote("quill", "Five charges, on you: gate, mast, one for each gun if you are asked for them, and a spare that would suit their generator. Hold Use at the marked place to set one. The detonator is the little box with the guarded switch: take it out like a gun and pull the trigger, and all that are waiting go off together, so stand well back first. A rifle under a tarpaulin in the upper river, below the drain. The section's kit is not mine and I was not shown it."),
             ],
             Loadout = loadout,
             Kit = [.. Enumerable.Repeat(ItemKind.Charge, ChargesIssued)],
             SafeRooms = outside,
+            SafeAfter = "gate",
+            Parties =
+            [
+                new PartyDef(PartyRiver) { Box = [34f, GullyNorth, 60f, GullySouth], Call = "A PATROL IS COMING DOWN THE RIVER" },
+                new PartyDef(PartyUpper) { Box = [104f, GullyNorth, 124f, GullySouth], Call = "MORE OF THEM, FROM UPRIVER" },
+                new PartyDef(PartyTrack) { Box = [30f, 24f, 60f, 38f], Call = "A PATROL IS COMING DOWN THE TRACK" },
+                new PartyDef(PartyWicket) { After = "gate", AfterSeconds = 6f, Call = "THEY ARE COMING IN BY THE WICKET" },
+                new PartyDef(PartyHill) { After = "gate", AfterSeconds = 40f, Call = "MORE OF THEM, DOWN FROM THE HILL" },
+            ],
             Senses = new SensesDef { SightMetres = MistSightMetres, StepNoiseScale = WetStepScale },
 
             // The Chief has the radio herself (STORY, missions 7 and 8).

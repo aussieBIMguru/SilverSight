@@ -27,6 +27,10 @@ public sealed partial class GameSim
         {
             UseJammer();
         }
+        else if (Weapons.Current?.Definition.Id == Arsenal.Detonator.Id)
+        {
+            UseDetonator();
+        }
         else
         {
             UseKettle();

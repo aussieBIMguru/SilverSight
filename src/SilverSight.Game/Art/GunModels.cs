@@ -41,6 +41,7 @@ public static class GunModels
         "cricket" => Cricket(),
         "nightcap" => Nightcap(),
         "blinker" => Blinker(),
+        "detonator" => Detonator(),
         _ => Wren9(),
     };
 
@@ -129,6 +130,19 @@ public static class GunModels
         kit.Box(Skin, 0.004f, -0.005f, -0.035f, 0.07f, 0.045f, 0.05f);
         kit.Box(Sleeve, 0.03f, -0.09f, 0.18f, 0.08f, 0.08f, 0.36f, pitch: -22f, yaw: -6f);
         return kit.Finish(new Vector3(0f, 0.04f, -0.09f), new Vector3(0.15f, -0.15f, -0.42f), twoHanded: false);
+    }
+
+    /// <summary>The detonator, held in the fist: a dark box, a steel guard over its switch, a short aerial.</summary>
+    private static GunModel Detonator()
+    {
+        Kit kit = new();
+        kit.Box(Black, 0f, 0.05f, -0.05f, 0.06f, 0.1f, 0.035f);
+        kit.Box(Steel, 0f, 0.105f, -0.05f, 0.03f, 0.014f, 0.03f);
+        kit.Box(Steel, 0f, 0.075f, -0.07f, 0.02f, 0.03f, 0.006f);
+        kit.Box(Steel, 0.022f, 0.15f, -0.045f, 0.005f, 0.09f, 0.005f);
+        kit.Box(Skin, 0.004f, 0f, -0.04f, 0.075f, 0.06f, 0.055f);
+        kit.Box(Sleeve, 0.03f, -0.09f, 0.18f, 0.08f, 0.08f, 0.36f, pitch: -22f, yaw: -6f);
+        return kit.Finish(new Vector3(0f, 0.11f, -0.09f), new Vector3(0.15f, -0.16f, -0.4f), twoHanded: false);
     }
 
     /// <summary>A miniature camera held up in the fingers: a flat black body, a lens, a winder and a wrist cord.</summary>

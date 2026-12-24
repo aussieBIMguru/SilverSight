@@ -1,6 +1,7 @@
 using System.Numerics;
 using SilverSight.Sim.Actors;
 using SilverSight.Sim.Core;
+using SilverSight.Sim.Weapons;
 using SilverSight.Sim.Gear;
 using SilverSight.Sim.Input;
 using SilverSight.Sim.World;
@@ -53,6 +54,29 @@ public sealed partial class GameSim
     private readonly List<(Blast Blast, float In)> _chain = new(8);
     private CommandButtons _previousGadget;
 
+    private bool _detonatorPressed;
+
+    /// <summary>
+    /// The detonator's switch is thrown: every charge waiting for it goes off at the next step. It is
+    /// ready again at once; with nothing set it says so.
+    /// </summary>
+    private void UseDetonator()
+    {
+        Weapons.SetUses(Arsenal.Detonator.Id, 1);
+        if (PlayerDead)
+        {
+            return;
+        }
+
+        if (Devices.ChargesWaiting == 0)
+        {
+            Messages.Add("NO CHARGE IS SET");
+            return;
+        }
+
+        _detonatorPressed = true;
+    }
+
     /// <summary>Explosions so far. For tests, and for anything that counts them.</summary>
     public int Explosions { get; private set; }
 
@@ -69,7 +93,10 @@ public sealed partial class GameSim
     /// <summary>One step of everything explosive: fuses and the detonator, new blasts, and drums waiting their turn.</summary>
     private void StepBlasts(in PlayerCommand input, float stepSeconds)
     {
-        bool detonate = input.IsHeld(CommandButtons.Gadget) && (_previousGadget & CommandButtons.Gadget) == 0;
+        // The detonator in the hand, or (where no detonator is carried) the Gadget button as before.
+        bool key = Weapons.SlotOf(Arsenal.Detonator.Id) < 0 && input.IsHeld(CommandButtons.Gadget) && (_previousGadget & CommandButtons.Gadget) == 0;
+        bool detonate = key || _detonatorPressed;
+        _detonatorPressed = false;
         _previousGadget = input.Buttons;
         Devices.StepPlanted(stepSeconds, detonate, Events, Messages);
         for (int i = 0; i < Devices.PendingBlasts.Count; i++)

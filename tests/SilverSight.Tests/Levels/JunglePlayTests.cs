@@ -71,6 +71,17 @@ public sealed class JunglePlayTests(ITestOutputHelper output)
             sim.Step(PlayerCommand.Idle, Step);
         }
 
+        /// <summary>Takes out the detonator, as a person would, and pulls its trigger.</summary>
+        public void Detonate()
+        {
+            int slot = sim.Weapons.SlotOf(SilverSight.Sim.Weapons.Arsenal.Detonator.Id);
+            Assert.True(slot >= 0, "No detonator is carried.");
+            sim.Step(PlayerCommand.Idle with { SelectWeapon = slot + 1 }, Step);
+            Wait(2f, () => sim.Weapons.CurrentIndex == slot && sim.Weapons.Phase == SilverSight.Sim.Weapons.WeaponPhase.Ready);
+            Assert.Equal(slot, sim.Weapons.CurrentIndex);
+            Press(CommandButtons.Fire);
+        }
+
         public void Wait(float seconds, Func<bool>? until = null) => JungleTests.Run(sim, seconds, until);
     }
 
@@ -176,7 +187,11 @@ public sealed class JunglePlayTests(ITestOutputHelper output)
         Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("gate"));
         Assert.False(sim.People.AlliesIn);
         player.Walk((125f, 32.6f));
+
+        // The old key does nothing now that the detonator is a thing carried.
         player.Press(CommandButtons.Gadget);
+        Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("gate"));
+        player.Detonate();
         player.Wait(1f);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("gate"));
         Assert.True(sim.People.AlliesIn);
@@ -200,6 +215,8 @@ public sealed class JunglePlayTests(ITestOutputHelper output)
                 player.UseAt(x, z, 5f, () => scientist.State != PersonState.Held);
                 player.Press(CommandButtons.None);
             }
+
+            // Freed after the gate went, so they go at once. (Freed before, they wait: JungleTests.)
 
             player.Wait(60f, () => sim.Mission.StateOf("scientists") == ObjectiveState.Done);
             Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("scientists"));

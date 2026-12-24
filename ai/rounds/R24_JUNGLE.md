@@ -135,7 +135,25 @@ All numbers are first guesses. Each has a test in `JungleRuleTests`.
 
 ## Feedback
 
-None yet.
+### First play, 24 Dec 2026
+
+Gavin: "how do i blow the charges in jungle, the level feels quite sparse, probably needs some longer leadup zones with soldiers to kill, some coming at you etc. actively, it feels too easy currently and i could place charge on gate and the 2 boilers but not the one inside and no way to detonate as well. the rescued scientists wait at the gate before its open so would get blown up too". Then: "maybe detonator is an item? having a macro key seems silly". And: "some odd trees and sparse texturing/static water texturing that looks a bit ugly" (to the backlog, for the hostile review of the next few levels).
+
+| Point | What was wrong | What was done |
+|---|---|---|
+| No way to detonate | The detonator was the Gadget key (G) and only Quill's note said so | The detonator is a thing carried (`Arsenal.Detonator`): take it out like a gun and pull the trigger. Setting a charge says "CHARGE SET: TAKE OUT THE DETONATOR AND FIRE". With nothing set it says "NO CHARGE IS SET". The key does nothing while a detonator is carried |
+| "not the one inside" | Not sure which was meant. The generator in its shed took no charge | A fifth charge is issued and the generator has a place for it (`Jungle.GeneratorCharge`). Nothing asks for it; it puts the tower lights out |
+| Scientists at the gate | Freed, they ran to the shut gate and stood inside the blast | `MissionDef.SafeAfter = "gate"`: freed before the gate is down, they stay in the cage, and go when it is. The cage's gap is 3.2 m, not 2: one of them stuck on its post |
+| Sparse, too easy | 19 soldiers on duty, 3 of them on the river | 9 more on duty: a pair at the lower bend, one in the cave behind the falls, a pair and one more in the upper bed, two on the track, one outside the wicket |
+| Nobody comes at you | Soldiers only walked their rounds | Five parties (`MissionDef.Parties`, `GameSim.Parties.cs`), 17 men, who appear far off in the mist and come for you wherever you are: three down the lower river when you are well into it, three down the upper river past the falls, three down the track, then after the gate is blown four in by the wicket at 6 s and four from the hill at 40 s |
+
+Tests: `APartyComesDownTheRiver_...`, `AScientistFreedBeforeTheGateIsDown_WaitsInTheCage_AndGoesWhenItIs`, `TheDetonator_IsCarried_SaysSoWithNothingSet_AndNeverRunsOut`; the whole-mission run now blows the gate with the detonator in hand and checks the old key does nothing. 2026 pass.
+
+Seen in a still: the detonator in the hand at the landing, named on screen (`artifacts/jungle-detonator.png`).
+
+Not seen or played: nobody has fought the parties or the extra men. How many, where they appear and when are first guesses, and the level may now be too hard or still too easy. A party appears 40 m or more off, in mist, but could be seen arriving on a clear line. The level was not made longer: the land is the same 200 by 92 m with more people on it.
+
+Question left with Gavin: which charge was "the one inside"?
 
 ## Result
 

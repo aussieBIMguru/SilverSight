@@ -22,6 +22,9 @@ public static partial class Jungle
     /// <summary>Where a charge goes: on the gate, on each gun, on the mast.</summary>
     public const string GateCharge = "gate.charge", MastCharge = "mast.charge", GunChargeWest = "aa.charge.west", GunChargeEast = "aa.charge.east";
 
+    /// <summary>A place for the spare charge: on the generator, inside its shed. Nothing asks for it.</summary>
+    public const string GeneratorCharge = "generator.charge";
+
     /// <summary>What you came for, and what the story's page for this mission is found by.</summary>
     public const string Plans = "jungle.plans", Manifest = "jungle.manifest";
 
@@ -42,8 +45,8 @@ public static partial class Jungle
 
         // The cages, in the south-east corner: wire on two sides, the palisade and the rock on the others,
         // and a gap in the wire for a gate.
-        s.Yard.Fence("cage.north.west", BunkBox.X0 - Wall, 46f, 150f, 46f);
-        s.Yard.Fence("cage.north.east", 152f, 46f, CampEast, 46f);
+        s.Yard.Fence("cage.north.west", BunkBox.X0 - Wall, 46f, 149.4f, 46f);
+        s.Yard.Fence("cage.north.east", 152.6f, 46f, CampEast, 46f);
         s.Yard.Fence("cage.west", BunkBox.X0 - Wall, 46f, BunkBox.X0 - Wall, CampSouth);
     }
 
@@ -87,6 +90,10 @@ public static partial class Jungle
         b.Prop("generator.set", shed, new Vector3(117.4f, CampY, 44.3f), new Vector3(120.6f, CampY + 1.4f, 45.9f), "engine", 1.6f);
         b.Device(new DeviceDef { Id = "camp.generator.set", Room = shed, Position = new Vector3(119f, CampY + 0.9f, 46f), Kind = DeviceKind.Generator, Links = [.. TowerLights] });
         b.Device(new DeviceDef { Id = "camp.breaker", Room = shed, Position = new Vector3(ShedBox.X0 + 0.03f, CampY + 1.4f, 48f), Kind = DeviceKind.BreakerBox, Links = [.. TowerLights] });
+        b.Device(new DeviceDef
+        {
+            Id = GeneratorCharge, Room = shed, Position = new Vector3(120.64f, CampY + 0.8f, 45.1f), Kind = DeviceKind.PlantSpot, Plant = ItemKind.Charge, FuseSeconds = 0f,
+        });
         b.Drum("generator.drum.1", shed, new Vector3(117f, CampY, 49.3f));
         b.Drum("generator.drum.2", shed, new Vector3(118.2f, CampY, 49.3f));
         b.Lamp("generator.lamp", shed, new Vector3(119f, CampY + Ceiling - 0.15f, 47.5f), new Vector3(0.9f, 0.95f, 0.8f), 6f);

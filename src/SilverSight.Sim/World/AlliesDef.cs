@@ -52,6 +52,29 @@ public sealed record AlliesDef(string[] Who, string After)
 }
 
 /// <summary>
+/// A party of men who set out after the player (JUNGLE; Gavin, 24 Dec 2026: "soldiers to kill, some coming
+/// at you etc. actively"). They are every guard whose <see cref="GuardDef.Wave"/> is <see cref="Wave"/>:
+/// nowhere until the player first stands in <see cref="Box"/>, or <see cref="After"/> is done and
+/// <see cref="AfterSeconds"/> have gone by; then they appear where the level put them, which should be
+/// out of sight, and come for the player wherever they are, and keep coming.
+/// </summary>
+/// <param name="Wave">The wave number: <see cref="SiegeDef.FirstWave"/> and up, since 1 and 2 answer an alarm.</param>
+public sealed record PartyDef(int Wave)
+{
+    /// <summary>A rectangle in plan, as west, north, east, south: they set out when the player first stands in it. Empty for none.</summary>
+    public float[] Box { get; init; } = [];
+
+    /// <summary>The id of an objective: they set out once it is done. Null for none.</summary>
+    public string? After { get; init; }
+
+    /// <summary>Seconds after <see cref="After"/> is done before they set out.</summary>
+    public float AfterSeconds { get; init; }
+
+    /// <summary>What the screen says as they set out; empty says nothing.</summary>
+    public string Call { get; init; } = string.Empty;
+}
+
+/// <summary>
 /// A mission that ends in a staged moment and not at a way out (JUNGLE's last minute; Gavin: "mission
 /// ends on it"). It begins when everything else there is to do is done and the fighting has died down
 /// (or <see cref="WaitSeconds"/> have gone by, when whoever is left gives up). Then the level goes quiet,

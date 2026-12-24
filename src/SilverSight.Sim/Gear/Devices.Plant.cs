@@ -28,6 +28,29 @@ public sealed partial class Devices
     /// <inheritdoc cref="ChargeRadius"/>
     public const float ChargeDamage = 220f;
 
+    /// <summary>
+    /// What the screen says when a charge that waits for the detonator is set. It says how, because
+    /// nothing else did (Gavin, 24 Dec 2026, of JUNGLE: "no way to detonate").
+    /// </summary>
+    public const string DetonatorReady = "CHARGE SET: TAKE OUT THE DETONATOR AND FIRE";
+
+    /// <summary>How many charges are set and waiting for the detonator.</summary>
+    public int ChargesWaiting
+    {
+        get
+        {
+            int waiting = 0;
+            for (int i = 0; i < _status.Length; i++)
+            {
+                DeviceDef def = _level.Def.Devices[i];
+                waiting += def.Kind == DeviceKind.PlantSpot && def.Plant == ItemKind.Charge && def.FuseSeconds <= 0f && !def.Trip
+                    && _status[i].Planted && _status[i].State != DeviceState.Broken ? 1 : 0;
+            }
+
+            return waiting;
+        }
+    }
+
     /// <summary>Blasts set off this step, for the sim to deal with and then empty.</summary>
     public List<Blast> PendingBlasts { get; } = new(4);
 
@@ -146,7 +169,7 @@ public sealed partial class Devices
             case ItemKind.Charge:
                 Charges--;
                 status.Timer = def.Trip ? TripArmSeconds : def.FuseSeconds;
-                messages.Add(def.Trip ? "TRIP CHARGE SET" : def.FuseSeconds > 0f ? "CHARGE SET" : "CHARGE SET: DETONATOR READY");
+                messages.Add(def.Trip ? "TRIP CHARGE SET" : def.FuseSeconds > 0f ? "CHARGE SET" : DetonatorReady);
                 break;
             case ItemKind.Copier:
                 HasCopier = false;

@@ -443,6 +443,29 @@ public static class Arsenal
         FlashRadius = 0f,
     };
 
+    /// <summary>
+    /// The detonator (JUNGLE; Gavin, 24 Dec 2026: "maybe detonator is an item? having a macro key seems
+    /// silly"): a small box with a guarded switch, held like the camera. The trigger sets off every
+    /// charge that is waiting for it. It never runs out. Not one of <see cref="Everything"/>.
+    /// </summary>
+    public static WeaponDefinition Detonator { get; } = new()
+    {
+        Id = "detonator",
+        Name = "DETONATOR",
+        Kind = WeaponKind.Tool,
+        MagazineSize = 1,
+        StartingMagazine = 1,
+        ShotsPerSecond = 1f,
+        Damage = 0f,
+        ReloadSeconds = 0f,
+        ReloadClickSeconds = 0f,
+        RaiseSeconds = 0.3f,
+        NoiseMetres = 0f,
+        MaxNoiseMetres = 0f,
+        KickDegrees = 0f,
+        FlashRadius = 0f,
+    };
+
     /// <summary>The core four, in the order the number keys pick them.</summary>
     public static IReadOnlyList<WeaponDefinition> CoreFour { get; } = [Wren9, HaldenS, KoltVarga74, Longacre];
 
@@ -462,7 +485,7 @@ public static class Arsenal
         }
 
         return id == Kettle.Id ? Kettle : id == Camera.Id ? Camera : id == Cricket.Id ? Cricket : id == Nightcap.Id ? Nightcap : id == Blinker.Id ? Blinker
-            : id == LongacreQuiet.Id ? LongacreQuiet : null;
+            : id == LongacreQuiet.Id ? LongacreQuiet : id == Detonator.Id ? Detonator : null;
     }
 
     /// <summary>

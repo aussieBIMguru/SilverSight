@@ -268,6 +268,17 @@ public sealed record MissionDef(string Title)
     public string[] SafeRooms { get; init; } = [];
 
     /// <summary>
+    /// The id of an objective that opens the way to <see cref="SafeRooms"/>, or null. Until it is done a
+    /// freed hostage stays where they were freed: they do not go and stand at a gate that is about to be
+    /// blown (JUNGLE; Gavin, 24 Dec 2026: "the rescued scientists wait at the gate before its open so
+    /// would get blown up too").
+    /// </summary>
+    public string? SafeAfter { get; init; }
+
+    /// <summary>Men who come looking for the player as they get on (JUNGLE). Empty for none.</summary>
+    public PartyDef[] Parties { get; init; } = [];
+
+    /// <summary>
     /// Ids of the rooms no ordinary soldier may be in: in a uniform, being seen there is as odd as running
     /// or crouching, and a guard's doubt builds (BRIEF §9).
     /// </summary>

@@ -199,3 +199,9 @@ No public release is planned (D-87). If that changes:
 - ARCHIVE: no gauge for the 30 s recharge; cameras don't show where they look; a torch isn't drawn in the hand and doesn't light its holder; the Nightcap works on Marsh and the Chief; the Chief's outfit is a placeholder; the grid is probably easy now; the whole-mission run still has no night staff in it.
 - THE STORY: SAFEHOUSE, EMBASSY and ARCHIVE need their evidence items placed (`safehouse.visitors`, `embassy.guestlist`, `archive.carbon`); evidence counts only if the case is closed holding it; pictures are flat drawn heads, not the game's figures; the folder is 11 to 14 spreads long.
 - Gavin on music: "Theyre all beginning to sound a little too similar"; older themes could be revisited as variants.
+
+## For the hostile review of levels 7 on (Gavin, 24 Dec 2026)
+
+- JUNGLE: "some odd trees and sparse texturing/static water texturing that looks a bit ugly". Gavin: revisit in a hostile review once the next few levels exist, as was done for the earlier ones.
+- JUNGLE: the land was not made longer when soldiers were added; longer lead-up ground is still open.
+- The Gadget key still detonates on levels that issue no detonator (none do now but JUNGLE); fold the kettle's key the same way if wanted.

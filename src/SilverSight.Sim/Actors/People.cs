@@ -218,6 +218,12 @@ public sealed partial class People
     /// <summary>How many hostages the level has, how many are safe, and how many are dead.</summary>
     public int Hostages { get; }
 
+    /// <summary>
+    /// True while the way to safety is not open yet (<see cref="World.MissionDef.SafeAfter"/>): a freed
+    /// hostage who would make for it stays where they are. Set by the sim.
+    /// </summary>
+    public bool WayOutShut { get; set; }
+
     /// <inheritdoc cref="Hostages"/>
     public int HostagesSafe { get; private set; }
 
@@ -347,6 +353,14 @@ public sealed partial class People
                     break;
 
                 case PersonState.Leaving:
+                    if (WayOutShut)
+                    {
+                        // Nowhere to go yet: they stay where they were freed.
+                        person.Path.Clear();
+                        Walk(person, body, 0f, stepSeconds, events);
+                        break;
+                    }
+
                     Leave(person, body, stepSeconds, events);
                     ArriveIfSafe(person, body, messages);
                     break;
@@ -449,7 +463,8 @@ public sealed partial class People
         person.State = person.Def.Follows || !wayOut ? PersonState.Following : PersonState.Leaving;
         body.GivesWay = true;
         _figures.Play(person.Figure, Idle, 0.4f);
-        messages.Add(person.State == PersonState.Following ? "HOSTAGE FREED: THEY WILL FOLLOW YOU" : "HOSTAGE FREED: THEY ARE MAKING FOR THE WAY OUT");
+        messages.Add(person.State == PersonState.Following ? "HOSTAGE FREED: THEY WILL FOLLOW YOU"
+            : WayOutShut ? "HOSTAGE FREED: THEY WILL WAIT UNTIL THE WAY OUT IS OPEN" : "HOSTAGE FREED: THEY ARE MAKING FOR THE WAY OUT");
         return true;
     }
 

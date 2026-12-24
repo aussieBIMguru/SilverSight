@@ -141,4 +141,69 @@ public sealed class JungleTests(ITestOutputHelper output)
         Run(sim, 0.5f);
         Assert.All(lights, light => Assert.True(sim.State.MovingLightOff[light]));
     }
+
+    [Fact]
+    public void APartyComesDownTheRiver_WhenThePlayerIsWellUpTheLowerGully_AndClosesOnThem()
+    {
+        // Live. Nobody of the party is anywhere until the player is in the lower gully.
+        Level level = Build();
+        int[] party = [.. Enumerable.Range(0, level.Figures.Count).Where(i => level.Figures[i].Def.Guard?.Wave == Jungle.PartyRiver)];
+        Assert.Equal(3, party.Length);
+        GameSim sim = Bays.NewSim(level, Jungle.Bay, Difficulty.Agent);
+        Run(sim, 2f);
+        Assert.Equal(0, sim.PartiesOut);
+        Assert.All(party, figure => Assert.True(sim.Figures.States[figure].Absent));
+
+        GameSim there = Bays.NewSimAt(level, Jungle.Bay, Difficulty.Agent, new Vector3(40f, 0f, 70f), -MathF.PI / 2f);
+        Run(there, 0.1f);
+        Assert.Equal(1, there.PartiesOut);
+        Assert.Contains("A PATROL IS COMING DOWN THE RIVER", there.Messages);
+        Assert.All(party, figure => Assert.False(there.Figures.States[figure].Absent));
+        float before = party.Min(figure => Vector3.Distance(there.Figures.States[figure].Position, there.Player.Position));
+        Assert.True(before > 40f, $"They appear {before:0} m off: too near not to be seen arriving.");
+        Run(there, 12f, () => there.PlayerDead);
+        float after = party.Min(figure => Vector3.Distance(there.Figures.States[figure].Position, there.Player.Position));
+        Assert.True(after < before - 15f, $"They have not come on: {before:0} m, then {after:0} m.");
+    }
+
+    [Fact]
+    public void AScientistFreedBeforeTheGateIsDown_WaitsInTheCage_AndGoesWhenItIs()
+    {
+        Level level = Build();
+        GameSim sim = Bays.NewSimAt(level, Jungle.Bay, Difficulty.SecretAgent, new Vector3(150.6f, Jungle.CampY, 49.4f), 0f);
+        JunglePlayTests.SendSoldiersAway(sim);
+        JunglePlayTests.Player player = new(sim);
+        int figure = JunglePlayTests.Figure(level, Jungle.Scientists[0]);
+        Person scientist = sim.People.PersonOf(figure)!;
+        Vector3 held = sim.Figures.States[figure].Position;
+        player.UseAt(150f, 50f, 5f, () => scientist.State != PersonState.Held);
+        Assert.Contains("HOSTAGE FREED: THEY WILL WAIT UNTIL THE WAY OUT IS OPEN", sim.Messages);
+        player.Wait(8f);
+        Assert.True(Vector3.Distance(held, sim.Figures.States[figure].Position) < 1.5f, "A freed scientist set off for a gate that is still shut.");
+        Assert.Equal(0, sim.People.HostagesSafe);
+
+        // The gate goes, a long way from them, and they are off.
+        sim.Explode(new Vector3(Jungle.CampWest + Jungle.Stake + 0.1f, Jungle.CampY + 1.2f, 31f), 6f, 220f);
+        player.Wait(1f);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("gate"));
+        Assert.True(sim.Figures.States[figure].IsAlive);
+        player.Wait(120f, () => sim.People.HostagesSafe == 1);
+        Assert.True(sim.People.HostagesSafe == 1, $"Not safe two minutes on: {scientist.State} at {sim.Figures.States[figure].Position}, alive {sim.Figures.States[figure].IsAlive}.");
+    }
+
+    [Fact]
+    public void TheDetonator_IsCarried_SaysSoWithNothingSet_AndNeverRunsOut()
+    {
+        Level level = Build();
+        GameSim sim = Quiet(level);
+        JunglePlayTests.Player player = new(sim);
+        player.Detonate();
+        Assert.Contains("NO CHARGE IS SET", sim.Messages);
+        Assert.Equal(0, sim.Explosions);
+        Assert.Equal(0, sim.Devices.ChargesWaiting);
+        sim.Messages.Clear();
+        player.Wait(1.2f);
+        player.Press(CommandButtons.Fire);
+        Assert.Contains("NO CHARGE IS SET", sim.Messages);
+    }
 }
