@@ -87,6 +87,55 @@ public sealed class LairRideSoundTests(ITestOutputHelper output)
         Assert.True(SoundDirector.SpeechSeconds(said.Text.Length) is > 4f and < 9f);
     }
 
+    [Fact]
+    public void EachOfHisClips_IsLouderThanTheRideAndTheMusicTogether_OnceTheyHaveStoodBack()
+    {
+        // The clips themselves this time, off the disk, against everything else that is playing on the
+        // ride: its rumble, and the theme, calm or (straight from a fight at the red door) tense.
+        string folder = Voices.FindFolder()!;
+        float ride = Loudness(LoopSynth.Render(Sounds.LairLoops.Single(loop => loop.Name == Sounds.Ride))) * SoundDirector.RideVolume;
+        float calm = Music.ScoreCalmLevel / 32768f * SoundDirector.LevelVolume, tense = Music.ScoreTenseLevel / 32768f * SoundDirector.TenseVolume;
+
+        // Half a second into a line, by the director's own easing, sixty frames a second.
+        float duck = 1f;
+        for (int frame = 0; frame < 30; frame++)
+        {
+            duck = SoundDirector.DuckAfter(duck, 5f, 1f / 60f);
+        }
+
+        float music = SoundDirector.MusicDuckFor(duck);
+        Assert.Equal(1f, SoundDirector.MusicDuckFor(1f), 4);
+        Assert.Equal(SoundDirector.SpeechMusicDuckTo, SoundDirector.MusicDuckFor(SoundDirector.SpeechDuckTo), 4);
+        float Together(float rideAt, float musicAt) => MathF.Sqrt(rideAt * rideAt + musicAt * musicAt);
+        float before = Together(ride, tense), withCalm = Together(ride * duck, calm * music), withTense = Together(ride * duck, tense * music);
+        foreach (string text in Lair.Offer.Select(line => line.Text).Append(Lair.OfferShot))
+        {
+            float clip = Loudness(ReadWav(Path.Combine(folder, Voices.Name(Voices.CorvaneVoice, text) + ".wav"))) * SoundDirector.StoryLeastVolume;
+            output.WriteLine($"{clip:0.000} for his words; ride {ride:0.000}, music {calm:0.000} calm, {tense:0.000} tense: {before:0.000} together at full, {withCalm:0.000} or {withTense:0.000} stood back. '{text}'");
+            Assert.True(clip < before, "At full they would not drown him: this test no longer shows the fault.");
+            Assert.True(clip > withCalm * 1.9f, $"His words are {clip / withCalm:0.0} times the ride and the calm theme.");
+            Assert.True(clip > withTense * 1.4f, $"His words are {clip / withTense:0.0} times the ride and the tense theme.");
+        }
+    }
+
+    /// <summary>The samples of a 16-bit mono clip.</summary>
+    private static short[] ReadWav(string path)
+    {
+        byte[] bytes = File.ReadAllBytes(path);
+        for (int at = 12; at + 8 <= bytes.Length;)
+        {
+            int length = BitConverter.ToInt32(bytes, at + 4);
+            if (bytes.AsSpan(at, 4).SequenceEqual("data"u8))
+            {
+                return System.Runtime.InteropServices.MemoryMarshal.Cast<byte, short>(bytes.AsSpan(at + 8, Math.Min(length, bytes.Length - at - 8))).ToArray();
+            }
+
+            at += 8 + length + (length & 1);
+        }
+
+        throw new InvalidDataException(path);
+    }
+
     /// <summary>The most the ride's rumble may be, beside a line of speech being spoken over it.</summary>
     private const float RideMostOfSpeech = 1f / 3f;
 }

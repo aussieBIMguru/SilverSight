@@ -207,9 +207,10 @@ public sealed partial class SoundDirector : IDisposable
             _tension = Math.Clamp(_tension + (hunted ? TenseRise : -TenseFall) * frameSeconds, least, 1f);
 
             // A mission's staged last moment is played in silence: the shooting has stopped, and so has the band.
-            bool heard = MusicOn && !sim.FinaleBegun;
-            _player.SetLoop(_theme.Calm, heard ? (1f - _tension) * LevelVolume : 0f, keepRunning: true);
-            _player.SetLoop(_theme.Tense, heard ? _tension * TenseVolume : 0f, keepRunning: true);
+            // It stands back, as the place's own loops do, while a line of the story is spoken (SoundDirector.Speech.cs).
+            float heard = MusicOn && !sim.FinaleBegun ? MusicDuckFor(_duck) : 0f;
+            _player.SetLoop(_theme.Calm, heard * (1f - _tension) * LevelVolume, keepRunning: true);
+            _player.SetLoop(_theme.Tense, heard * _tension * TenseVolume, keepRunning: true);
         }
 
         // At a terminal: a key for each line of its menu passed, and the wire while it copies.

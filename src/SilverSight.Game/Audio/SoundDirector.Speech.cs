@@ -24,6 +24,12 @@ public sealed partial class SoundDirector
     /// </summary>
     public const float SpeechDuckTo = 0.2f, SpeechDuckEase = 6f;
 
+    /// <summary>
+    /// How much of a level's music is left meanwhile. (Calm, it is three quarters as loud as a man
+    /// talking; tense, half as loud again as he is.) A first guess.
+    /// </summary>
+    public const float SpeechMusicDuckTo = 0.3f;
+
     /// <summary>Seconds a spoken line is taken to last when its clip's length is not known: a breath, and its letters at a talking pace.</summary>
     public const float SpeechLeadSeconds = 0.4f, SpeechLettersPerSecond = 15f;
 
@@ -37,6 +43,16 @@ public sealed partial class SoundDirector
 
     /// <summary>What the loops are brought to while there are this many seconds of speech still to come.</summary>
     public static float DuckFor(float speechSecondsLeft) => speechSecondsLeft > 0f ? SpeechDuckTo : 1f;
+
+    /// <summary>Where the loops have got to a moment later, on their way down for speech or back up after it.</summary>
+    /// <param name="duck">What they are multiplied by now.</param>
+    /// <param name="speechSecondsLeft">How much speech is still to come.</param>
+    /// <param name="frameSeconds">How long the moment is.</param>
+    public static float DuckAfter(float duck, float speechSecondsLeft, float frameSeconds) =>
+        duck + (DuckFor(speechSecondsLeft) - duck) * (1f - MathF.Exp(-SpeechDuckEase * frameSeconds));
+
+    /// <summary>What a level's music is multiplied by when the place's loops are multiplied by this: it stands back with them, by less.</summary>
+    public static float MusicDuckFor(float duck) => 1f - (1f - duck) * (1f - SpeechMusicDuckTo) / (1f - SpeechDuckTo);
 
     /// <summary>
     /// How a spoken line should be played for a listener. A guard's talk and shouts go by the routes any
@@ -91,7 +107,7 @@ public sealed partial class SoundDirector
     private void UpdateSpeech(float frameSeconds)
     {
         _speechLeft = MathF.Max(0f, _speechLeft - frameSeconds);
-        _duck += (DuckFor(_speechLeft) - _duck) * (1f - MathF.Exp(-SpeechDuckEase * frameSeconds));
+        _duck = DuckAfter(_duck, _speechLeft, frameSeconds);
     }
 
     private void HushSpeech()
