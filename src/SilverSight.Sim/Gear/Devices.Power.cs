@@ -41,7 +41,7 @@ public sealed partial class Devices
         for (int i = 0; i < _status.Length; i++)
         {
             DeviceDef def = _level.Def.Devices[i];
-            if (_status[i].State == DeviceState.Broken || !BulletBreaks(def.Kind)
+            if (_status[i].State == DeviceState.Broken || def.Armoured || !BulletBreaks(def.Kind)
                 || Vector3.DistanceSquared(def.Position, point) > HitRadius * HitRadius)
             {
                 continue;
@@ -75,7 +75,7 @@ public sealed partial class Devices
     /// </summary>
     public bool OnBlast(int index, List<SimEvent> events, List<string> messages)
     {
-        if (index < 0 || index >= _status.Length || _status[index].State == DeviceState.Broken
+        if (index < 0 || index >= _status.Length || _status[index].State == DeviceState.Broken || _level.Def.Devices[index].Armoured
             || !BlastBreaks(_level.Def.Devices[index].Kind))
         {
             return false;

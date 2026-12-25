@@ -186,7 +186,7 @@ public static partial class Prison
         b.Doorway(block, lobby, CellGate, 1.4f, 2.2f, Frame, Gate);
         b.Device(new DeviceDef
         {
-            Id = CellReader, Room = block, Position = new Vector3(29.97f, y + 1.3f, 8.6f), Kind = DeviceKind.CardReader, Card = CardLevel.Blue, Door = CellGate, Needed = true,
+            Id = CellReader, Room = block, Position = new Vector3(29.97f, y + 1.3f, 8.6f), Kind = DeviceKind.CardReader, Card = CardLevel.Blue, Door = CellGate, Needed = true, Armoured = true,
         });
         IReadOnlyList<string> up = b.Steps("c.up", new Vector2(36f, 6.5f), Vector2.UnitX, Vector2.UnitY, width: 2f, count: 18, tread: 0.3f, baseY: y, rise: 0.2f, ceilingY: MiddleY + Height, Concrete, Lit);
         b.Link(lobby, up[0]);
@@ -233,7 +233,7 @@ public static partial class Prison
         b.Doorway(corridor, lobby, MiddleGate, 1.4f, 2.2f, Frame, Gate);
         b.Device(new DeviceDef
         {
-            Id = MiddleReader, Room = corridor, Position = new Vector3(6.03f, y + 1.3f, 11.9f), Kind = DeviceKind.CardReader, Card = CardLevel.Amber, Door = MiddleGate, Needed = true,
+            Id = MiddleReader, Room = corridor, Position = new Vector3(6.03f, y + 1.3f, 11.9f), Kind = DeviceKind.CardReader, Card = CardLevel.Amber, Door = MiddleGate, Needed = true, Armoured = true,
         });
         IReadOnlyList<string> up = b.Steps("m.up", new Vector2(2f, 6f), -Vector2.UnitY, Vector2.UnitX, width: 2f, count: 18, tread: 0.3f, baseY: y, rise: 0.2f, ceilingY: TopY + Height, Concrete, Lit);
         b.Link(lobby, up[0]);
@@ -305,7 +305,7 @@ public static partial class Prison
         b.Doorway(LoadingBay, yard, ShutterAt, 4f, 3.4f, Frame, Shutter);
         b.Device(new DeviceDef
         {
-            Id = ShutterReader, Room = LoadingBay, Position = new Vector3(57.97f, TopY + 1.3f, 2.2f), Kind = DeviceKind.CardReader, Card = CardLevel.Red, Door = ShutterAt, Needed = true,
+            Id = ShutterReader, Room = LoadingBay, Position = new Vector3(57.97f, TopY + 1.3f, 2.2f), Kind = DeviceKind.CardReader, Card = CardLevel.Red, Door = ShutterAt, Needed = true, Armoured = true,
         });
         b.BareLamp("shutter.light", LoadingBay, new Vector3(57.9f, TopY + 3.7f, -1f), RedLamp, 5f);
         b.Lamp("yard.lamp", yard, new Vector3(58.45f, TopY + 4f, -1f), YardLamp, 13f);

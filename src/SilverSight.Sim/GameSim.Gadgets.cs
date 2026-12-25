@@ -217,7 +217,7 @@ public sealed partial class GameSim
             FigureState speaker = Figures.States[_thenFigure];
             if (!speaker.IsDown && !speaker.Absent)
             {
-                Guards.Spoken.Add(new SpokenLine(People.SpeakerOf(_thenFigure), handovers[_thenOf].Then, speaker.Position + Vector3.UnitY * 1.2f, Shout: false));
+                Guards.Spoken.Add(new SpokenLine(People.SpeakerOf(_thenFigure), handovers[_thenOf].Then, speaker.Position + Vector3.UnitY * 1.2f, Shout: false, Story: true));
             }
 
             _thenOf = -1;
@@ -248,7 +248,7 @@ public sealed partial class GameSim
                 }
 
                 Vector3 mouth = body.Position + Vector3.UnitY * 1.2f;
-                Guards.Spoken.Add(new SpokenLine(People.SpeakerOf(i), handover.Line, mouth, Shout: false));
+                Guards.Spoken.Add(new SpokenLine(People.SpeakerOf(i), handover.Line, mouth, Shout: false, Story: true));
                 if (handover.Card != CardLevel.None)
                 {
                     Devices.Give(ItemKind.Card, handover.Card);

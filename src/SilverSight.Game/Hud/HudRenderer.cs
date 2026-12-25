@@ -97,6 +97,15 @@ public sealed partial class HudRenderer
             // with suggestion to abort"). Above the message line, which comes and goes under it.
             int y = canvas.Height - Margin - PixelFont.GlyphHeight - 2 * PixelFont.LineHeight - 2;
             float pulse = 0.75f + 0.25f * MathF.Sin(state.Seconds * 3f);
+
+            // And why, on the row above: he "often failed the mission randomly ... wasn't clear" (Gavin, 25 Dec 2026).
+            if (state.MissionFailedWhy is not null)
+            {
+                _text.Clear().Append(state.MissionFailedWhy);
+                canvas.Text(_text, Margin + 1, y - PixelFont.LineHeight + 1, Shadow);
+                canvas.Text(_text, Margin, y - PixelFont.LineHeight, Ink * 0.9f);
+            }
+
             _text.Clear().Append("MISSION FAILED");
             canvas.Text(_text, Margin + 1, y + 1, Shadow);
             canvas.Text(_text, Margin, y, HitColour * pulse);
@@ -177,15 +186,58 @@ public sealed partial class HudRenderer
         if (state.Subtitle is not null && state.SubtitleAlpha > 0f)
         {
             // What someone said: centred, a few lines up from the bottom, clear of the message and the ammo.
-            _text.Clear().Append('"').Append(state.Subtitle).Append('"');
-            _text.Replace('"', '\'');
-            int width = _text.Length * PixelFont.Advance;
-            int x = Math.Max(Margin, (canvas.Width - width) / 2);
-            int y = canvas.Height - Margin - PixelFont.GlyphHeight - SubtitleRisePixels;
-            canvas.Text(_text, x + 1, y + 1, Shadow * state.SubtitleAlpha);
-            canvas.Text(_text, x, y, (state.SubtitleShout ? ShoutInk : SpeechInk) * state.SubtitleAlpha);
+            // A long line is broken at spaces and stacked upwards, so its last row sits where one row would.
+            _whole.Clear().Append('"').Append(state.Subtitle).Append('"');
+            _whole.Replace('"', '\'');
+            int most = Math.Max(8, (canvas.Width - 2 * Margin) / PixelFont.Advance);
+            int rows = 0;
+            for (int at = 0; at < _whole.Length; rows++)
+            {
+                at = WrapNext(_whole, WrapEnd(_whole, at, most));
+            }
+
+            int y = canvas.Height - Margin - PixelFont.GlyphHeight - SubtitleRisePixels - (rows - 1) * PixelFont.LineHeight;
+            Color ink = (state.SubtitleShout ? ShoutInk : SpeechInk) * state.SubtitleAlpha;
+            for (int at = 0; at < _whole.Length; y += PixelFont.LineHeight)
+            {
+                int end = WrapEnd(_whole, at, most);
+                _text.Clear().Append(_whole, at, end - at);
+                int x = Math.Max(Margin, (canvas.Width - _text.Length * PixelFont.Advance) / 2);
+                canvas.Text(_text, x + 1, y + 1, Shadow * state.SubtitleAlpha);
+                canvas.Text(_text, x, y, ink);
+                at = WrapNext(_whole, end);
+            }
         }
     }
+
+    // The whole of a subtitle with its quotation marks, before it is cut into rows.
+    private readonly StringBuilder _whole = new(160);
+
+    /// <summary>
+    /// Where the row of wrapped text that starts at <paramref name="start"/> ends (one past its last
+    /// letter): the last space that keeps it within <paramref name="most"/> letters, or the hard limit
+    /// if a single word is longer than that.
+    /// </summary>
+    public static int WrapEnd(StringBuilder text, int start, int most)
+    {
+        if (text.Length - start <= most)
+        {
+            return text.Length;
+        }
+
+        for (int i = start + most; i > start; i--)
+        {
+            if (text[i] == ' ')
+            {
+                return i;
+            }
+        }
+
+        return start + most;
+    }
+
+    /// <summary>Where the next row starts after one that ended at <paramref name="end"/>: past the space it was broken at.</summary>
+    public static int WrapNext(StringBuilder text, int end) => end < text.Length && text[end] == ' ' ? end + 1 : end;
 
     /// <summary>How far down the view the Use prompt sits, as a percentage of its height, and how thick its bar is.</summary>
     public const int PromptAtPercent = 62;

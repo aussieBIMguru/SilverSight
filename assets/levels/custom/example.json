@@ -659,7 +659,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false
       },
       {
         "Id": "device.2",
@@ -686,7 +687,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false
       },
       {
         "Id": "device.3",
@@ -715,7 +717,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false
       }
     ],
     "Items": [

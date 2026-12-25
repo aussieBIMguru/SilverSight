@@ -135,6 +135,28 @@ public sealed class UseAndBreakTests
     }
 
     [Fact]
+    public void AnArmouredReader_IsBrokenByNeitherABulletNorABlast_AndStillOpensItsDoor()
+    {
+        // The reader on a gate a fight happens in front of (PRISON, SUMMIT, SHIPYARD): Gavin "often failed
+        // the mission randomly" when a stray round or a guard's grenade sealed one.
+        Level level = TwoHalls(new DoorDef(DoorKind.Slide, "door_metal", Locked: true), b => b.Device(new DeviceDef
+        {
+            Id = "reader", Room = "west", Position = new Vector3(11.97f, 1.3f, 4.2f), Kind = DeviceKind.CardReader, Card = CardLevel.Blue,
+            Door = new Vector2(12.15f, 5f), Needed = true, Armoured = true,
+        }));
+        GameSim sim = Start(level, AtTheDoor, yawDegrees: -90f);
+        sim.Devices.Give(ItemKind.Card, CardLevel.Blue);
+
+        Assert.False(sim.Devices.OnBulletHit(sim.Level.Def.Devices[0].Position, sim.Events, sim.Messages));
+        Assert.False(sim.Devices.OnBlast(0, sim.Events, sim.Messages));
+
+        Assert.Equal(DeviceState.Working, sim.Devices.Status[0].State);
+        Assert.DoesNotContain(sim.Events, e => e.Kind == SimEventKind.NeededThingDestroyed);
+        Run(sim, 0.5f, HoldUse);
+        Assert.True(sim.Devices.Status[0].Opened);
+    }
+
+    [Fact]
     public void ABlast_DoesNotReachADeviceOrADrum_ThroughAWall()
     {
         // A terminal and a fuel drum just the other side of the wall between the halls, the door shut.

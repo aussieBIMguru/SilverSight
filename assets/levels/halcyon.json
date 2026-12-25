@@ -7245,7 +7245,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false
       },
       {
         "Id": "wing.reader.office",
@@ -7272,7 +7273,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false
       },
       {
         "Id": "wing.lock.closet",
@@ -7299,7 +7301,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false
       },
       {
         "Id": "wing.breaker",
@@ -7329,7 +7332,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false
       },
       {
         "Id": "wing.mic",
@@ -7356,7 +7360,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false
       },
       {
         "Id": "wing.reader.vault",
@@ -7383,7 +7388,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false
       },
       {
         "Id": "wing.generator",
@@ -7420,7 +7426,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": true
+        "Needed": true,
+        "Armoured": false
       },
       {
         "Id": "wing.spot.charge",
@@ -7447,7 +7454,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false
       },
       {
         "Id": "wing.terminal",
@@ -7517,7 +7525,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false
       },
       {
         "Id": "wing.spot.copier",
@@ -7544,7 +7553,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false
       },
       {
         "Id": "wing.spot.bug",
@@ -7571,7 +7581,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false
       },
       {
         "Id": "wing.spot.tracker",
@@ -7598,7 +7609,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false
       },
       {
         "Id": "wing.safe",
@@ -7629,7 +7641,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false
       }
     ],
     "Items": [

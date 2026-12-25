@@ -26,7 +26,8 @@ public readonly record struct PlayerSeen(
 /// <param name="Text">The words.</param>
 /// <param name="Position">Where he was.</param>
 /// <param name="Shout">True for a shout, which carries; false for talk you have to be near to catch.</param>
-public readonly record struct SpokenLine(int Guard, string Text, Vector3 Position, bool Shout);
+/// <param name="Story">True for a line of the story (a handover): it is always shown, and stays long enough to read.</param>
+public readonly record struct SpokenLine(int Guard, string Text, Vector3 Position, bool Shout, bool Story = false);
 
 /// <summary>
 /// The guards: figures that walk, notice and react. This class owns their state and runs them each step, in

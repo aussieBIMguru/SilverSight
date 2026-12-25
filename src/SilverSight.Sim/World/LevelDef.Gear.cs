@@ -286,4 +286,12 @@ public sealed record DeviceDef
     /// so an objective that depended on it can fail on the spot rather than leave you locked out.
     /// </summary>
     public bool Needed { get; init; }
+
+    /// <summary>
+    /// True for a thing in a steel case that neither a bullet nor a blast breaks: the reader on a gate
+    /// that a fight is meant to happen in front of. Without it a stray round, or a guard's grenade,
+    /// sealed the gate and failed the mission with the player none the wiser (Gavin, 25 Dec 2026, on
+    /// PRISON: "I also often failed the mission randomly ... wasn't clear").
+    /// </summary>
+    public bool Armoured { get; init; }
 }
