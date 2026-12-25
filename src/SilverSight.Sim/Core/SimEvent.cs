@@ -185,6 +185,8 @@ public enum SimEventKind
     Rumble,
     /// <summary>A puff of gas let into a room (<c>ReckoningDef</c>). Position is where; Amount is how wide, in metres.</summary>
     GasVented,
+    /// <summary>Armoured glass struck from behind: it stars and holds (<c>ReckoningDef.Stars</c>). Position and Direction are its face; Amount is half the star's width, in metres.</summary>
+    PaneStarred,
 }
 
 /// <summary>One event.</summary>

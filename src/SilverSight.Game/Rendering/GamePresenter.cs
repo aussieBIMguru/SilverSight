@@ -86,6 +86,10 @@ public sealed partial class GamePresenter : IDisposable
                     _effects.AddDust(sim.Level, sim.State, simEvent.Position, ViewShake.LandingRadius);
                     break;
 
+                case SimEventKind.PaneStarred:
+                    _effects.AddMark(sim.Level, sim.State, simEvent.Position, simEvent.Direction, SurfaceKind.Glass, simEvent.Amount);
+                    break;
+
                 case SimEventKind.GasVented:
                     _effects.AddGas(simEvent.Position, simEvent.Amount);
                     break;

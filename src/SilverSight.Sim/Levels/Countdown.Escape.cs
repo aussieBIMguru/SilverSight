@@ -18,12 +18,13 @@ public static partial class Countdown
     /// <summary>
     /// The base's remote guns in Varrick's booth. Until his telephone goes dead they look out through
     /// the glass and follow you about the pit, and never fire: the glass would stop them as it stops
-    /// you. Then they turn round. First guesses.
+    /// you. Then they turn round. Each round does little, so that he is a second and a half going down and
+    /// not gone between two blinks. First guesses.
     /// </summary>
     public static IReadOnlyList<TurretDef> BoothGuns { get; } =
     [
-        new TurretDef(GunWest, Booth, new Vector3(-BoothHalf + 0.55f, PitY + BoothCeiling - 0.45f, -20.3f)) { RestYawDegrees = 180f, RestPitchDegrees = -10f, WatchesPlayer = true, BarrelMetres = 0.55f },
-        new TurretDef(GunEast, Booth, new Vector3(BoothHalf - 0.55f, PitY + BoothCeiling - 0.45f, -20.3f)) { RestYawDegrees = 180f, RestPitchDegrees = -10f, WatchesPlayer = true, BarrelMetres = 0.55f },
+        new TurretDef(GunWest, Booth, new Vector3(-BoothHalf + 0.55f, PitY + BoothCeiling - 0.45f, -20.3f)) { RestYawDegrees = 180f, RestPitchDegrees = -10f, WatchesPlayer = true, BarrelMetres = 0.55f, Damage = 5f },
+        new TurretDef(GunEast, Booth, new Vector3(BoothHalf - 0.55f, PitY + BoothCeiling - 0.45f, -20.3f)) { RestYawDegrees = 180f, RestPitchDegrees = -10f, WatchesPlayer = true, BarrelMetres = 0.55f, Damage = 5f },
     ];
 
     /// <summary>
@@ -190,6 +191,9 @@ public static partial class Countdown
         }
 
         b.Lamp("trench.lamp.1", Trench[0], new Vector3(16f, PitY + 3.45f, 0f), WarnLamp, 12f);
+
+        // By the way into the duct, so that the way on is the one lit thing beyond the slab.
+        b.Lamp("trench.lamp.duct", Trench[0], new Vector3(25.4f, PitY + 3.45f, -1.2f), WorkLamp, 9f);
         b.Lamp("trench.lamp.2", Trench[1], new Vector3(40f, PitY + 3.45f, 0f), FireGlow, 12f);
         b.Lamp("trench.lamp.3", Trench[1], new Vector3(52f, PitY + 3.45f, 0f), WarnLamp, 12f);
         b.Lamp("trench.lamp.4", Trench[2], new Vector3(64f, PitY + 3.45f, 0f), FireGlow, 12f);

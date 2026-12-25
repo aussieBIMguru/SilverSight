@@ -197,6 +197,29 @@ public sealed class CountdownEscapeTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void HeIsSeenToGoDown_FromInFrontOfTheGlass_WhichStarsAndHolds_AndNothingReachesYou()
+    {
+        // Watched from a metre and a half off the glass, where anyone would stand: he is hit again and
+        // again for a second or more, the pane stars in front of him, and the player is not touched.
+        Level level = CountdownTests.Build();
+        GameSim sim = At(level, 0f, Silo.PitY, -17f);
+        CountdownRuleTests.Work(sim, 3);
+        CountdownRuleTests.Work(sim, 2);
+        CountdownRuleTests.Work(sim, 1);
+        CountdownRuleTests.CutBoxes(sim);
+        CountdownTests.Run(sim, Silo.GunsFireSeconds + 2f, () => sim.Turrets.Any(gun => gun.Shots > 0));
+        double from = sim.Seconds;
+        CountdownTests.Run(sim, 5f, () => sim.ReckoningDone);
+        Assert.InRange(sim.Seconds - from, 1.0, 3.0);
+        SimEvent[] stars = [.. sim.Events.Where(e => e.Kind == SimEventKind.PaneStarred)];
+        Assert.True(stars.Length >= 6, $"Only {stars.Length} stars on the glass.");
+        PropDef pane = level.Props[CavesRun.Prop(level, Silo.BoothGlassId)].Def;
+        Assert.All(stars, star => Assert.True(star.Position.Z >= pane.Max.Z - 0.01f && star.Position.X > pane.Min.X && star.Position.X < pane.Max.X && star.Direction == Vector3.UnitZ));
+        Assert.DoesNotContain(sim.Events, e => e.Kind == SimEventKind.PlayerHurt);
+        Assert.Equal(100f, sim.Vitals.Health);
+    }
+
+    [Fact]
     public void ByGasInstead_HeChokesBehindTheGlass_AndTheGunsNeverTurn()
     {
         // The other end Gavin offered. In the game it is one constant (Countdown.VarrickEnd); here the

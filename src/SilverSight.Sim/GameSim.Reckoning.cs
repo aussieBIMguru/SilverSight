@@ -31,6 +31,9 @@ public sealed partial class GameSim
     /// <summary>How far from where the player is looking through a pane its stars are scattered, in metres.</summary>
     public const float StarScatterMetres = 0.9f;
 
+    /// <summary>Half the width of a usual star in armoured glass, in metres: far bigger than a bullet's hole, to be seen across a room. A first guess.</summary>
+    public const float StarHalfMetres = 0.16f;
+
     /// <summary>
     /// Stars a pane where a round from inside has struck it: a mark on the face that is towards the
     /// player, near where the line from their eye to someone behind it crosses it. The pane holds.
@@ -60,7 +63,7 @@ public sealed partial class GameSim
             ? new Vector3(face, Math.Clamp(through.Y + up, pane.Min.Y + 0.1f, pane.Max.Y - 0.1f), Math.Clamp(through.Z + across, pane.Min.Z + 0.1f, pane.Max.Z - 0.1f))
             : new Vector3(Math.Clamp(through.X + across, pane.Min.X + 0.1f, pane.Max.X - 0.1f), Math.Clamp(through.Y + up, pane.Min.Y + 0.1f, pane.Max.Y - 0.1f), face);
         ReckoningStars++;
-        Events.Add(new SimEvent(SimEventKind.BulletHit, -1, at, 0f, alongX ? new Vector3(side, 0f, 0f) : new Vector3(0f, 0f, side), (int)SurfaceKind.Glass));
+        Events.Add(new SimEvent(SimEventKind.PaneStarred, prop, at, StarHalfMetres * (0.7f + 0.6f * MathF.Abs(MathF.Sin(round))), alongX ? new Vector3(side, 0f, 0f) : new Vector3(0f, 0f, side)));
     }
 
     private void StepReckoning()

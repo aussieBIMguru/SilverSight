@@ -634,6 +634,10 @@ public sealed partial class SoundDirector : IDisposable
                     _player.Play(Sounds.Explosion, 1f);
                     break;
 
+                case SimEventKind.PaneStarred:
+                    Placed(sim, Sounds.Impact(SurfaceKind.Glass), simEvent.Position, ImpactMetres);
+                    break;
+
                 case SimEventKind.Rumble:
                     // The whole place shuddering (DestructDef): a deep bang from everywhere, by how hard.
                     _player.Play(Sounds.Explosion, 0.35f + 0.5f * simEvent.Amount, pitch: RumblePitch);
