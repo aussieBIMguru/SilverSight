@@ -105,7 +105,7 @@ public sealed class WorkshopTests(ITestOutputHelper output)
         (Vector3 At, string Room)[] to =
         [
             (new Vector3(5.5f, 0f, 6f), Workshop.Shop), (new Vector3(12.6f, 0f, 6f), Workshop.Range), (new Vector3(5f, Workshop.LoftY, 14f), Workshop.Loft),
-            (new Vector3(-5.3f, 0f, 34.5f), Workshop.Cabin), (new Vector3(8f, 0f, 24f), Workshop.YardMain),
+            (new Vector3(-4.6f, Workshop.CabinFloorY, 34.5f), Workshop.Cabin), (new Vector3(-4.6f, 0f, 34.5f), Workshop.CabinBase), (new Vector3(8f, 0f, 24f), Workshop.YardMain),
         ];
         foreach ((Vector3 start, string startRoom) in from)
         {
@@ -116,9 +116,10 @@ public sealed class WorkshopTests(ITestOutputHelper output)
         }
 
         // The loft's hatch is a rail, not a way down: the only way to the loft is the stair.
-        Portal hatch = level.Portals.Single(portal => portal.Def.Fence);
+        // (The three rails are the hatch's and the signal cabin's two windows.)
+        Assert.Equal(3, level.Portals.Count(portal => portal.Def.Fence));
+        Portal hatch = level.Portals.Single(portal => portal.Def.Fence && level.RoomIndex(Workshop.Hatch) is int room && (portal.RoomA == room || portal.RoomB == room));
         Assert.Equal(Workshop.LoftY, hatch.Def.SillY);
-        Assert.Contains(Workshop.Hatch, (string[])[level.Rooms[hatch.RoomA].Def.Id, level.Rooms[hatch.RoomB].Def.Id]);
         float middle = (Workshop.HatchX0 + Workshop.HatchX1) / 2f;
         LevelState state = new(level);
         Assert.True(level.HasLineOfSight(state, new Vector3(middle, Workshop.LoftY + 1.3f, 15.6f), new Vector3(middle, 1.2f, 30f), level.RoomIndex(Workshop.Loft)),
@@ -189,8 +190,10 @@ public sealed class WorkshopTests(ITestOutputHelper output)
         IEnumerable<string> radio = mission.Objectives.Select(objective => objective.Radio ?? string.Empty).Concat(mission.Cues.Select(cue => cue.Line));
         Assert.All(radio, line => Assert.True(line.Length <= 90, $"'{line}' is {line.Length} characters."));
         Assert.Equal(3, radio.Count(line => line.Length > 0));
+        // Four minutes is what it is played against. Left quite alone the siege would run a little
+        // under five: the gaps are for a slow hand, and close up for a quick one.
         Assert.Equal(240f, mission.TargetSeconds);
-        Assert.True(Workshop.FirstWaveSeconds + Workshop.WaveGapSeconds * (Workshop.Waves.Length - 1) + Workshop.OverSeconds <= mission.TargetSeconds);
+        Assert.True(Workshop.SquadSeconds()[^1] + Workshop.OverSeconds <= Workshop.LongestSiegeSeconds);
         Assert.True(mission.StartsUnarmed);
         Assert.Equal(["hold", "quill", "out"], new Mission(Level.Build(Workshop.Build()), Difficulty.Agent).Objectives.Select(objective => objective.Id));
     }

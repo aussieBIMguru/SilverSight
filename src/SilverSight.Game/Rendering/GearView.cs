@@ -58,7 +58,7 @@ public sealed class GearView : IDisposable
             {
                 _drums.Add(i);
             }
-            else if (prop.Breaks > 0 || PropShape.Turned(prop) || prop.Passing)
+            else if (prop.Breaks > 0 || PropShape.Turned(prop) || prop.Passing || MoverDef.Any(level.Def, prop.Id))
             {
                 // A crate that can burst, or a box set at an angle: not baked into its room, which only
                 // knows boxes that stay and stand square.
@@ -302,7 +302,8 @@ public sealed class GearView : IDisposable
                     else
                     {
                         triangles += Box(device, world, _plain, def.Position - N.Vector3.UnitY * 0.18f, new Vector3(0.3f, 0.34f, 0.3f), 0f, new Vector3(1.3f, 1f, 0.4f) * light);
-                        triangles += Box(device, world, _plain, def.Position + N.Vector3.UnitY * 0.06f, new Vector3(0.07f), 0f, simSeconds % 1.0 < 0.5 ? new Vector3(0.3f, 1.7f, 0.4f) : Dead);
+                        triangles += Box(device, world, _plain, def.Position + N.Vector3.UnitY * 0.06f, new Vector3(0.07f), 0f,
+                            simSeconds % 1.0 < 0.5 && status.State != DeviceState.Broken ? new Vector3(0.3f, 1.7f, 0.4f) : Dead);
                     }
 
                     break;
@@ -346,6 +347,7 @@ public sealed class GearView : IDisposable
                 continue;
             }
 
+            // Its place; what the sim has moved (PropShift: a car, a boat, a load) is added further down.
             N.Vector3 middle = (box.Min + box.Max) / 2f;
             middle.Y += state.PropLift[prop];
             world.SetFog(FogAt(level, room));
@@ -457,6 +459,37 @@ public sealed class GearView : IDisposable
             else if (beam.Warning && simSeconds % 0.12 < 0.06)
             {
                 triangles += Beam(device, world, beam, LaserCoreMetres, LaserGlow);
+            }
+        }
+
+        // A trap that makes beams (TrapKind.Dazzle), once it is set and until it has gone off: three
+        // from where it stands, fanned low across the ground that springs it.
+        foreach (TrapDef trap in level.Def.Traps)
+        {
+            if (trap.Kind != TrapKind.Dazzle || trap.Box.Length != 4)
+            {
+                continue;
+            }
+
+            for (int i = 0; i < level.Def.Devices.Count; i++)
+            {
+                if (level.Def.Devices[i].Id != trap.Spot || !gear.Status[i].Opened || gear.Status[i].State == DeviceState.Broken
+                    || _deviceRooms[i] < 0 || !inView.IsVisible(_deviceRooms[i]))
+                {
+                    continue;
+                }
+
+                world.SetFog(FogAt(level, _deviceRooms[i]));
+                N.Vector3 from = trap.At ?? level.Def.Devices[i].Position;
+                float floor = level.Rooms[_deviceRooms[i]].Def.FloorY;
+                for (int b = 0; b < TrapBeams; b++)
+                {
+                    float along = b / (float)(TrapBeams - 1);
+                    N.Vector3 to = new(trap.Box[0], floor + 0.35f + 0.45f * b, trap.Box[1] + (trap.Box[3] - trap.Box[1]) * along);
+                    LaserBeam beam = new(from, to, true, false);
+                    triangles += Beam(device, world, beam, LaserCoreMetres, TrapBeamCore);
+                    triangles += Beam(device, world, beam, LaserGlowMetres, TrapBeamGlow);
+                }
             }
         }
 
@@ -617,6 +650,13 @@ public sealed class GearView : IDisposable
 
     /// <inheritdoc cref="LaserCoreMetres"/>
     public const float LaserGlowMetres = 0.09f;
+
+    /// <summary>How many beams a set trap that makes beams shows.</summary>
+    public const int TrapBeams = 3;
+
+    // A trap's beams are a pale green, to tell them from an alarm's red: these are yours.
+    private static readonly Vector3 TrapBeamCore = new(0.6f, 2.2f, 1.2f);
+    private static readonly Vector3 TrapBeamGlow = new(0.05f, 0.4f, 0.2f);
 
     private static readonly Vector3 LaserCore = new(2.4f, 0.5f, 0.4f);
     private static readonly Vector3 LaserGlow = new(0.5f, 0.04f, 0.03f);

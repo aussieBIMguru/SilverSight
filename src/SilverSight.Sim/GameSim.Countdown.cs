@@ -31,6 +31,12 @@ public sealed partial class GameSim
                 return clock;
             }
 
+            // Then someone being stood over by the men who came for them (GameSim.Snatch.cs).
+            if (SnatchShown is Countdown taken)
+            {
+                return taken;
+            }
+
             float least = float.MaxValue;
             string label = string.Empty;
             for (int door = 0; door < Level.Doors.Count; door++)
@@ -58,7 +64,21 @@ public sealed partial class GameSim
                 }
             }
 
-            return label.Length > 0 ? new Countdown(label, least) : null;
+            if (label.Length > 0)
+            {
+                return new Countdown(label, least);
+            }
+
+            // Last, a siege that counts its waves (SiegeDef.Counts): which is next and how soon, and
+            // once the last has come, how long until they give up.
+            if (Level.Def.Siege is { Counts.Length: > 0 } siege && !SiegeOver && !PlayerDead)
+            {
+                return SiegeWavesOut < siege.WaveSeconds.Length
+                    ? new Countdown(siege.Counts[Math.Min(SiegeWavesOut, siege.Counts.Length - 1)], NextWaveIn)
+                    : new Countdown(siege.LastCount, SiegeOverIn);
+            }
+
+            return null;
         }
     }
 }

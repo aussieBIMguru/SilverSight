@@ -495,6 +495,18 @@ public sealed partial class Mission
                 sim.Messages.Add("YOU WERE FOLLOWED: LOSE THEM FIRST");
             }
         }
+        else if (atExit && othersDone && sim.LeaverToWaitFor() is string waitFor)
+        {
+            // Someone who is leaving with you has not got here yet (LeaverDef.WaitFor).
+            if (!_wasAtExit)
+            {
+                sim.Messages.Add(waitFor);
+            }
+        }
+        else if (atExit && othersDone && sim.LastWordToCome)
+        {
+            // Someone is half way through what they have to say, and is to have the last word.
+        }
         else if (atExit && othersDone)
         {
             Complete(sim, exit);

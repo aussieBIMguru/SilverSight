@@ -516,6 +516,18 @@ public sealed record HandoverDef(string Who, string Line)
 
     /// <summary>The id of a weapon handed over as well, such as <c>halden_s</c>, or null: it comes to hand as one found does.</summary>
     public string? Weapon { get; init; }
+
+    /// <summary>
+    /// How many of a siege's waves must have set out before this is on offer; 0 for from the start. For
+    /// someone who has it ready only part of the way through (WORKSHOP: Quill finishes a gadget).
+    /// </summary>
+    public int AfterWaves { get; init; }
+
+    /// <summary>
+    /// True if the way out does not end the mission between their first line and <see cref="Then"/>:
+    /// for someone who is to have the last word (WORKSHOP's Marsh).
+    /// </summary>
+    public bool LastWord { get; init; }
 }
 
 /// <summary>

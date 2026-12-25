@@ -89,6 +89,11 @@ public sealed partial class GameSim
         ? MathF.Max(0f, siege.WaveSeconds[SiegeWavesOut] - _broughtForward - SiegeSeconds)
         : 0f;
 
+    /// <summary>Once the last wave has come: seconds until the attack is called off whoever is still standing; 0 before, and when it is over.</summary>
+    public float SiegeOverIn => Level.Def.Siege is SiegeDef siege && !SiegeOver && SiegeWavesOut >= siege.WaveSeconds.Length
+        ? MathF.Max(0f, siege.OverSeconds - _overClock)
+        : 0f;
+
     /// <summary>True while the player stands somewhere that is not the place being held.</summary>
     public bool AwayFromThePlace { get; private set; }
 
@@ -142,7 +147,7 @@ public sealed partial class GameSim
         float warning = siege.WarningSeconds > 0f ? siege.WarningSeconds : WaveWarningSeconds;
         bool more = SiegeWavesOut < siege.WaveSeconds.Length;
         if (more && SiegeWavesOut > 0 && _sinceWave > earlyAfter && NextWaveIn > warning
-            && Guards.AttackersUp(SiegeDef.FirstWave, null, out _) <= NearlyDownMen)
+            && Guards.AttackersUp(SiegeDef.FirstWave, null, out _) <= (siege.EarlyWhenUp > 0 ? siege.EarlyWhenUp : NearlyDownMen))
         {
             _broughtForward += NextWaveIn - warning;
         }
@@ -157,7 +162,9 @@ public sealed partial class GameSim
 
         while (SiegeWavesOut < siege.WaveSeconds.Length && SiegeSeconds >= siege.WaveSeconds[SiegeWavesOut] - _broughtForward)
         {
-            Guards.SendWave(SiegeDef.FirstWave + SiegeWavesOut, Player.Position, Player.Room, Events);
+            // To the player, unless this lot have come for somebody else (GameSim.Snatch.cs).
+            (Vector3 goal, int goalRoom) = WaveGoal(SiegeDef.FirstWave + SiegeWavesOut);
+            Guards.SendWave(SiegeDef.FirstWave + SiegeWavesOut, goal, goalRoom, Events);
             if (SiegeWavesOut < siege.Calls.Length && siege.Calls[SiegeWavesOut].Length > 0)
             {
                 Messages.Add(siege.Calls[SiegeWavesOut]);

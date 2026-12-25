@@ -745,6 +745,8 @@
     "Traps": [],
     "Overhead": null,
     "RailCar": null,
-    "DeadlyFloors": null
+    "DeadlyFloors": null,
+    "Snatch": null,
+    "Movers": []
   }
 }

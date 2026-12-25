@@ -325,6 +325,8 @@ WORKSHOP is playable by bay and nothing else.
 
 ## Feedback
 
+Reviewed and changed in [R34_WORKSHOP.md](R34_WORKSHOP.md) (25 Dec 2026): the waves, the traps' ground, Quill, Marsh's arrival and the cabin are as that file says, not as above.
+
 ## Result
 
 Built as a base level. `.\dev.ps1 check` prints ALL GREEN with 0 warnings; 2401 tests pass and one measurement is skipped by design (33 of them are WORKSHOP's). Not played by anyone.

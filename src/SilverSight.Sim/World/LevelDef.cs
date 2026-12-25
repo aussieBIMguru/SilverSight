@@ -571,6 +571,12 @@ public sealed record LevelDef
 
     /// <summary>Floors that kill whoever stands on them; null for none.</summary>
     public DeadlyFloorDef? DeadlyFloors { get; init; }
+
+    /// <summary>Someone the attackers come for who is not the player (<see cref="SnatchDef"/>); null for nobody.</summary>
+    public SnatchDef? Snatch { get; init; }
+
+    /// <summary>Things that move once: a car that drives up, a load that falls (<see cref="MoverDef"/>). Empty for none.</summary>
+    public IReadOnlyList<MoverDef> Movers { get; init; } = [];
 }
 
 /// <summary>
@@ -629,6 +635,22 @@ public sealed record SiegeDef
 
     /// <summary>Seconds before a wave sets out at which the player is warned of it; 0 for the usual (<c>GameSim.WaveWarningSeconds</c>).</summary>
     public float WarningSeconds { get; init; }
+
+    /// <summary>
+    /// How many of the attackers so far may still be on their feet for the next wave to be brought
+    /// forward; 0 for the usual (<c>GameSim.NearlyDownMen</c>). Two, where they come in pairs close together.
+    /// </summary>
+    public int EarlyWhenUp { get; init; }
+
+    /// <summary>
+    /// What the top of the screen calls each wave while it is the next to come, with the seconds until
+    /// it does: "WAVE 2 OF 6". Several entries may share a name (pairs that come one after another as
+    /// one wave). Empty to show no count (SAFEHOUSE).
+    /// </summary>
+    public string[] Counts { get; init; } = [];
+
+    /// <summary>With <see cref="Counts"/>: what the screen says once the last has come, with the seconds until they give up.</summary>
+    public string LastCount { get; init; } = "LAST WAVE";
 }
 
 /// <summary>One floor of a place under siege.</summary>

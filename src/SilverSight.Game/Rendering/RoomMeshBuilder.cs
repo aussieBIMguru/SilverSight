@@ -66,7 +66,7 @@ public static class RoomMeshBuilder
         foreach (int index in room.Props)
         {
             PropDef prop = level.Props[index].Def;
-            if (prop.Glass || prop.Explosive || prop.Scenery || prop.Breaks > 0 || PropShape.Turned(prop))
+            if (prop.Glass || prop.Explosive || prop.Scenery || prop.Breaks > 0 || PropShape.Turned(prop) || MoverDef.Any(level.Def, prop.Id))
             {
                 // A pane is see-through and can be broken, and a fuel drum can go up: both are drawn each
                 // frame by the gear view, not baked. Scenery is seen from many rooms, and has a mesh of its
@@ -140,7 +140,7 @@ public static class RoomMeshBuilder
         foreach (int index in room.Props)
         {
             PropDef prop = level.Props[index].Def;
-            if (prop.Scenery && !prop.Glass && !prop.Explosive && !PropShape.Turned(prop) && !prop.Passing)
+            if (prop.Scenery && !prop.Glass && !prop.Explosive && !PropShape.Turned(prop) && !prop.Passing && !MoverDef.Any(level.Def, prop.Id))
             {
                 MeshBuilder builder = For(lit, prop.Texture);
                 builder.MaxCellMetres = cell;

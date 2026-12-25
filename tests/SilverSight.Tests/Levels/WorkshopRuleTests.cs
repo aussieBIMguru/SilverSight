@@ -50,10 +50,19 @@ public sealed class WorkshopRuleTests(ITestOutputHelper output)
         Assert.Equal(4, level.Def.Traps.Count);
         foreach ((string item, string spot, string needs) in all)
         {
-            // On a bench in the shop, within reach of someone stood at the bench.
-            ItemDef lying = level.Def.Items.Single(thing => thing.Id == item);
-            Assert.Equal(Workshop.Shop, lying.Room);
-            Assert.Equal(ItemKind.Quest, lying.Kind);
+            // The two finished ones lie on their benches in the shop, within reach of someone stood
+            // there; the Kettle and the Hook are Quill's to hand over when he has finished them (R34).
+            if (item is Workshop.Knocker or Workshop.Nightingale)
+            {
+                ItemDef lying = level.Def.Items.Single(thing => thing.Id == item);
+                Assert.Equal(Workshop.Shop, lying.Room);
+                Assert.Equal(ItemKind.Quest, lying.Kind);
+            }
+            else
+            {
+                Assert.DoesNotContain(level.Def.Items, thing => thing.Id == item);
+                Assert.Single(level.Def.Mission!.Handovers, handover => handover.Who == Workshop.Quill && handover.Item == item && handover.AfterWaves > 0);
+            }
 
             // Its place, come to empty-handed, says what to fetch; nothing is set.
             DeviceDef place = Device(level, spot);
@@ -146,10 +155,13 @@ public sealed class WorkshopRuleTests(ITestOutputHelper output)
         GameSim sim = SetAt(level, Workshop.NightingaleSpot, Workshop.Nightingale, StandAt(level, Device(level, Workshop.NightingaleSpot)));
         Run(sim, 3f);
 
-        // Wave two comes over the wall: one at the foot of the stage, one half way down it, one still in the lot.
-        sim.Guards.SendWave(SiegeDef.FirstWave + 1, sim.Player.Position, sim.Player.Room, sim.Events);
-        GuardState[] men = [.. sim.Guards.All.Where(guard => guard.Wave == SiegeDef.FirstWave + 1)];
-        Assert.Equal(Workshop.Waves[1].Wall, men.Length);
+        // Wave two comes over the wall, two and two: one at the foot of the stage, one half way down it, one still in the lot.
+        Assert.Equal(Workshop.Way.Wall, Workshop.Squads[2].Way);
+        Assert.Equal(Workshop.Way.Wall, Workshop.Squads[3].Way);
+        sim.Guards.SendWave(SiegeDef.FirstWave + 2, sim.Player.Position, sim.Player.Room, sim.Events);
+        sim.Guards.SendWave(SiegeDef.FirstWave + 3, sim.Player.Position, sim.Player.Room, sim.Events);
+        GuardState[] men = [.. sim.Guards.All.Where(guard => guard.Wave is SiegeDef.FirstWave + 2 or SiegeDef.FirstWave + 3)];
+        Assert.Equal(4, men.Length);
         sim.Figures.Place(men[1].Figure, new Vector3(-6.2f, 1.25f, 17.8f), 0f, level.RoomIndex("stage.5"));
         sim.Figures.Place(men[0].Figure, new Vector3(-3.4f, 0f, 17.8f), 0f, level.RoomIndex(Workshop.YardMain));
         Run(sim, 0.2f);
@@ -174,9 +186,22 @@ public sealed class WorkshopRuleTests(ITestOutputHelper output)
         GuardState man = Put(sim, 0, new Vector3(Workshop.MainDoor.X, 0f, Workshop.YardZ0 + 1f), Workshop.YardMain);
         Run(sim, 0.2f);
         Assert.True(sim.IsTrapSprung(TrapOf(level, "trap.hook")));
-        Assert.True(sim.State.PropGone[load], "The load is still on the hoist.");
         Assert.True(sim.Figures.States[man.Figure].IsDown);
         Assert.Contains("THE HOOK HAS LET GO", sim.Messages);
+
+        // The load is seen to fall (R34: it was there, and then it was not): part of the way down
+        // now, and faster as it goes; then it bursts on the cobbles and is gone.
+        float drop = Workshop.LoadTop - 1.1f;
+        Assert.False(sim.State.PropGone[load], "The load vanished from the hoist: it should fall.");
+        float early = -sim.State.PropShift[load].Y;
+        Assert.InRange(early, 0.05f, drop * 0.5f);
+        Run(sim, 0.15f);
+        float later = -sim.State.PropShift[load].Y;
+        Assert.True(later - early > early, $"It is not gathering speed: {early:0.00} m, then {later:0.00} m.");
+        int bangs = sim.Explosions;
+        Run(sim, Workshop.LoadFallSeconds);
+        Assert.True(sim.State.PropGone[load], "The load is still there after it landed.");
+        Assert.Equal(bangs + 1, sim.Explosions);
     }
 
     [Fact]
@@ -186,7 +211,7 @@ public sealed class WorkshopRuleTests(ITestOutputHelper output)
         DeviceDef spot = Device(level, Workshop.KnockerSpot);
         GameSim sim = At(level, StandAt(level, spot), 0f);
         sim.Devices.Give(ItemKind.Quest, key: Workshop.Knocker);
-        Put(sim, 0, new Vector3(Workshop.StreetGate.X, 0f, Workshop.YardZ1 + 1f), Workshop.Street);
+        Put(sim, 0, new Vector3(Workshop.StreetGate.X, 0f, Workshop.YardZ1 - 1.2f), Workshop.YardSouth);
         Face(sim, spot.Position);
         Run(sim, Devices.TrapSetSeconds + 0.1f, CommandButtons.Use);
         Assert.True(sim.IsTrapSet(TrapOf(level, "trap.knocker")));
@@ -217,16 +242,25 @@ public sealed class WorkshopRuleTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void FiveWaves_ComeCloseTogether_ByTheGateAndOverTheWall_AndWaitWhereTheyCannotBeSeen()
+    public void SixWaves_InSeventeenLotsOfTwoOrThree_ComeCloseTogether_ByTheGateAndOverTheWall_AndWaitWhereTheyCannotBeSeen()
     {
         Level level = Build();
         GameSim sim = At(level, new Vector3(5.5f, 0f, 14f), 0f);
         int Present() => sim.Guards.All.Count(guard => guard.Wave >= SiegeDef.FirstWave && guard.Wave < Workshop.PartyLast && !sim.Figures.States[guard.Figure].Absent);
-        int[] size = [.. Workshop.Waves.Select(wave => wave.Gate + wave.Wall)];
-        Assert.Equal(5, size.Length);
-        Assert.Equal(26, size.Sum());
+        int[] size = [.. Workshop.Squads.Select(squad => squad.Men)];
+        float[] times = Workshop.SquadSeconds();
+        Assert.Equal(17, size.Length);
+        Assert.Equal(36, size.Sum());
         Assert.Equal(size.Sum() + 2, sim.Guards.All.Count);
         Assert.Equal(0, Present());
+
+        // In pairs, but for the chief's three and the last three (Gavin: "parties in pairs, not threes");
+        // forty at most ("about forty is plenty"); six waves counted, each from a side the one before it was not.
+        Assert.All(size.Take(15), men => Assert.Equal(2, men));
+        Assert.True(sim.Guards.All.Count <= 40);
+        Assert.Equal(Enumerable.Range(1, Workshop.WaveCount), Workshop.Squads.Select(squad => squad.Wave).Distinct());
+        Assert.True(SiegeDef.FirstWave + size.Length <= SiegeDef.LateWave, "A lot's wave number runs into the one the engine keeps for men left behind.");
+        Assert.Equal(4, Workshop.Squads.Count(squad => squad.Way is Workshop.Way.RangeDoor or Workshop.Way.ArchDoors));
 
         // Every one of them waits round the street's corner or in the lot beyond the wall.
         Assert.All(level.Def.Figures.Where(figure => figure.Guard is not null), figure =>
@@ -235,27 +269,33 @@ public sealed class WorkshopRuleTests(ITestOutputHelper output)
             Assert.Contains(figure.Room, (string[])[Workshop.StreetCorner, Workshop.Lot]);
         });
 
-        // No gap between waves is longer than forty seconds: SAFEHOUSE's sixty-five were mostly waiting.
-        Assert.True(Workshop.WaveGapSeconds <= 40f && Workshop.FirstWaveSeconds <= 30f);
+        // No gap is longer than eighteen seconds even with nobody put down: SAFEHOUSE's sixty-five were mostly waiting.
+        Assert.True(Workshop.WaveGapSeconds <= 18f && Workshop.SquadGapSeconds <= 13f && Workshop.FirstWaveSeconds <= 30f);
         int expected = 0;
-        for (int wave = 0; wave < size.Length; wave++)
+        for (int lot = 0; lot < size.Length; lot++)
         {
-            Run(sim, (wave == 0 ? Workshop.FirstWaveSeconds : Workshop.WaveGapSeconds) - (wave == 0 ? 1f : 2f));
-            Assert.Equal(wave, sim.SiegeWavesOut);
-            Assert.Contains(Workshop.Siege.Warnings[wave], sim.Messages);
+            // The top of the screen counts the wave that is next, and the seconds to it.
+            SilverSight.Sim.Countdown? count = sim.Waiting;
+            Assert.Equal($"WAVE {Workshop.Squads[lot].Wave} OF 6 IN", count?.Label);
+            Assert.InRange(count!.Value.Seconds, 0f, 35.1f);
+
+            Run(sim, times[lot] - (lot == 0 ? 0f : times[lot - 1]) - (lot == 0 ? 1f : 2f));
+            Assert.Equal(lot, sim.SiegeWavesOut);
+            Assert.Contains(Workshop.Siege.Warnings[lot], sim.Messages);
+            sim.Messages.Clear();
             Run(sim, 2f);
-            expected += size[wave];
-            Assert.Equal(wave + 1, sim.SiegeWavesOut);
+            expected += size[lot];
+            Assert.Equal(lot + 1, sim.SiegeWavesOut);
             Assert.Equal(expected, Present());
-            Assert.Contains(Workshop.Siege.Calls[wave], sim.Messages);
         }
 
         Assert.False(sim.SiegeOver);
+        Assert.Equal("LAST WAVE: THEY GIVE UP IN", sim.Waiting?.Label);
         Run(sim, Workshop.OverSeconds + 1f);
         Assert.True(sim.SiegeOver);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("hold"));
         output.WriteLine($"Called off at {sim.SiegeSeconds:0} s with nobody put down.");
-        Assert.True(sim.SiegeSeconds <= level.Def.Mission!.TargetSeconds);
+        Assert.True(sim.SiegeSeconds <= Workshop.LongestSiegeSeconds);
     }
 
     [Theory]
@@ -310,7 +350,7 @@ public sealed class WorkshopRuleTests(ITestOutputHelper output)
         float y = room == Workshop.Lot ? Workshop.StageTop : 0f;
         GameSim sim = At(level, new Vector3(x, y, z), 0f);
         Assert.Equal(room, level.Rooms[sim.Player.Room].Def.Id);
-        Run(sim, Workshop.FirstWaveSeconds + Workshop.WaveGapSeconds * (Workshop.Waves.Length - 1) + Workshop.OverSeconds + 20f);
+        Run(sim, Workshop.SquadSeconds()[^1] + Workshop.OverSeconds + 20f);
         Assert.True(sim.AwayFromThePlace);
         Assert.Contains("THE ARCH IS NOT HELD FROM OUT HERE", sim.Messages);
         Assert.True(sim.SiegeSeconds < 1f);
@@ -360,34 +400,71 @@ public sealed class WorkshopRuleTests(ITestOutputHelper output)
             guard.Wave = 99;
         }
 
-        Run(sim, Workshop.FirstWaveSeconds + Workshop.WaveGapSeconds * (Workshop.Waves.Length - 1) + 3f);
+        // Until then the lane is empty: no car, and no Marsh (R34: both stood there from the start).
+        int marsh = FigureOf(level, Workshop.Marsh);
+        int[] car = [.. Enumerable.Range(0, level.Props.Count).Where(i => level.Props[i].Def.Id.StartsWith(Workshop.CarProps, StringComparison.Ordinal))];
+        Assert.True(car.Length >= 8, "The car has lost its parts.");
+        Run(sim, 1f);
+        Assert.True(sim.Figures.States[marsh].Absent, "Marsh is in the lane before Quill has packed.");
+        Assert.All(car, part => Assert.True(sim.State.PropGone[part], $"'{level.Props[part].Def.Id}' is in the lane before Quill has packed."));
+        Assert.True(level.Portals[level.Doors[gate]].Def.Door!.Window, "The lane cannot be seen through the back gate.");
+
+        for (int i = 0; i < 60 * 300 && !sim.SiegeOver; i++)
+        {
+            sim.Step(PlayerCommand.Idle, 1f / 60f);
+        }
+
+        Run(sim, 1f);
         Assert.True(sim.SiegeOver);
         Assert.False(sim.State.DoorLocked[gate]);
-        Assert.Contains("A CAR AT THE BACK GATE", sim.Messages);
+        Assert.Contains("QUILL HAS PACKED: THE BACK GATE IS OPEN", sim.Messages);
         Assert.Equal(1, sim.LeaversSent);
         Assert.Contains(sim.Guards.Spoken, line => line.Text == Workshop.QuillLeaves);
 
-        // He makes his own way to the car, by the gate, and is gone; nobody counts him as a hostage.
-        for (int i = 0; i < 60 * 60 && !sim.People.IsOut(quill); i++)
+        // The car is coming up the lane: there to be seen, a long way off, and Marsh not yet out of it.
+        Assert.All(car, part => Assert.False(sim.State.PropGone[part]));
+        Assert.All(car, part => Assert.InRange(sim.State.PropShift[part].X, Workshop.CarDriveMetres * 0.3f, Workshop.CarDriveMetres));
+        Assert.True(sim.Figures.States[marsh].Absent);
+        Assert.Equal(0, sim.MoversArrived);
+
+        // Where the car will stop, before it has and before Quill has come: the mission waits for
+        // him, and says so (R34: it ended at the car whether or not he had reached it).
+        Assert.False(sim.People.IsOut(quill));
+        sim.Messages.Clear();
+        sim.Guards.Spoken.Clear();
+        sim.Player.Place(level, new Vector3(Workshop.LaneCarX0 + 0.8f, 0f, 21.5f), -MathF.PI / 2f);
+        Run(sim, 0.3f);
+        Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
+        Assert.Contains("NOT WITHOUT QUILL: SEE HIM TO THE CAR", sim.Messages);
+        Assert.DoesNotContain(sim.Guards.Spoken, line => line.Text == Workshop.MarshLine);
+
+        // The car stops; Marsh gets out and says where Ellery went. The gate has opened by itself.
+        Run(sim, Workshop.CarDriveSeconds);
+        Assert.All(car, part => Assert.Equal(Vector3.Zero, sim.State.PropShift[part]));
+        Assert.False(sim.Figures.States[marsh].Absent, "Marsh did not get out of the car.");
+        Assert.Contains("MARSH IS AT THE BACK GATE WITH THE CAR", sim.Messages);
+        Assert.True(sim.State.DoorOpen[gate] > 0.9f, "The back gate did not open by itself.");
+        Assert.Contains(sim.Guards.Spoken, line => line.Text == Workshop.MarshLine && line.Story);
+        Assert.Contains("warrant", Workshop.MarshLine);
+
+        // Quill makes his own way to the car, by the gate, and is gone; nobody counts him as a hostage.
+        // With him there the mission still waits for Marsh's last word, and then it is done.
+        double? quillOut = null, lastWord = null;
+        for (int i = 0; i < 60 * 60 && sim.Mission.Outcome == MissionOutcome.Playing; i++)
         {
             sim.Step(PlayerCommand.Idle, 1f / 60f);
+            quillOut ??= sim.People.IsOut(quill) ? sim.Seconds : null;
+            lastWord ??= sim.Guards.Spoken.Any(line => line.Text == Workshop.MarshThen) ? sim.Seconds : null;
         }
 
         Assert.True(sim.People.IsOut(quill), $"Quill is at {sim.Figures.States[quill].Position} in {level.Rooms[sim.Figures.States[quill].Room].Def.Id}.");
         Assert.Equal(0, sim.People.HostagesSafe);
         Assert.DoesNotContain(sim.Messages, message => message.StartsWith("HOSTAGE", StringComparison.Ordinal));
         Assert.NotEqual(ObjectiveState.Failed, sim.Mission.StateOf("quill"));
-
-        // Marsh is at the mouth of the lane: what she says is said on the way to the car.
-        sim.Guards.Spoken.Clear();
-        sim.Player.Place(level, new Vector3(22f, 0f, 24f), 0f);
-        Run(sim, 0.3f);
-        Assert.Contains(sim.Guards.Spoken, line => line.Text == Workshop.MarshLine && line.Story);
-        Assert.Contains("warrant", Workshop.MarshLine);
-        Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
-        sim.Player.Place(level, new Vector3(Workshop.LaneCarX0 + 1.5f, 0f, 23f), 0f);
-        Run(sim, 0.3f);
         Assert.Equal(MissionOutcome.Complete, sim.Mission.Outcome);
+        Assert.True(lastWord is not null, $"Marsh never had her last word: Quill out at {quillOut:0.0} s, done at {sim.Seconds:0.0} s; said: {string.Join(" | ", sim.Guards.Spoken.Select(line => line.Text))}");
+        Assert.True(sim.Seconds >= quillOut && sim.Seconds >= lastWord, "The mission ended before Quill was at the car and Marsh had had the last word.");
+        output.WriteLine($"Quill at the car {quillOut:0.0} s, Marsh's last word {lastWord:0.0} s, done {sim.Seconds:0.0} s.");
     }
 
     [Fact]
@@ -411,8 +488,11 @@ public sealed class WorkshopRuleTests(ITestOutputHelper output)
         ItemDef envelope = level.Def.Items.Single(item => item.Id == Workshop.Envelope);
         Assert.Equal(Workshop.Cabin, envelope.Room);
         GameSim sim = At(level, new Vector3(-5.3f, 0f, 33f), 0f, difficulty);
+        Assert.Equal(Workshop.CabinBase, level.Rooms[sim.Player.Room].Def.Id);
         Assert.Equal(asked, sim.Mission.StateOf("envelope") == ObjectiveState.Open);
-        sim.Player.Place(level, new Vector3(envelope.Position.X + 0.4f, 0f, envelope.Position.Z), 0f);
+        Run(sim, 0.2f);
+        Assert.DoesNotContain(Workshop.Envelope, sim.Devices.Quest);
+        sim.Player.Place(level, new Vector3(envelope.Position.X + 0.4f, Workshop.CabinFloorY, envelope.Position.Z), 0f);
         Run(sim, 0.2f);
         Assert.Contains(Workshop.Envelope, sim.Devices.Quest);
         Assert.Equal(asked, sim.Mission.StateOf("envelope") == ObjectiveState.Done);
@@ -426,7 +506,7 @@ public sealed class WorkshopRuleTests(ITestOutputHelper output)
         int item = Enumerable.Range(0, level.Def.Items.Count).First(i => level.Def.Items[i].Id == Workshop.Evidence);
         Assert.Equal(Workshop.Leader, level.Def.Items[item].CarriedBy);
         Assert.True(sim.Devices.ItemHeld(item));
-        GuardState leader = Put(sim, Workshop.Waves.Length - 1, new Vector3(8f, 0f, 30f), Workshop.YardMain);
+        GuardState leader = Put(sim, 15, new Vector3(8f, 0f, 30f), Workshop.YardMain);
         Assert.Equal(Workshop.Leader, leader.Id);
         sim.Figures.Hurt(leader.Figure, 10000f, sim.Seconds, sim.Events);
         Run(sim, 1f);
@@ -503,6 +583,7 @@ public sealed class WorkshopRuleTests(ITestOutputHelper output)
         Assert.DoesNotContain(Workshop.YardMain, ids);
         Assert.DoesNotContain(Workshop.Street, ids);
         Assert.DoesNotContain(Workshop.Lot, ids);
-        Assert.True(ids.Length <= 3, $"The lane reaches {ids.Length} rooms with its gate shut.");
+        Assert.Contains(Workshop.LaneFar, ids);
+        Assert.True(ids.Length <= 4, $"The lane reaches {ids.Length} rooms with its gate shut.");
     }
 }

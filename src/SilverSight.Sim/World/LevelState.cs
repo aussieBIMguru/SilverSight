@@ -58,7 +58,8 @@ public sealed class LevelState
     /// How far each prop is drawn from where the level put it: for scenery the sim moves (LAIR's car on
     /// its line; FREIGHTER's boat going down its falls, <see cref="SceneChangeDef.Moves"/>). Only looked
     /// at: rays and bodies know a prop where it was built, unlike <see cref="PropLift"/>, which takes a
-    /// prop out of the way of bodies and bullets once it has gone far enough.
+    /// prop out of the way of bodies and bullets once it has gone far enough. WORKSHOP's car and falling
+    /// load (<see cref="MoverDef"/>) use it too: three sessions each added this, and it is one.
     /// </summary>
     public System.Numerics.Vector3[] PropShift { get; }
 
