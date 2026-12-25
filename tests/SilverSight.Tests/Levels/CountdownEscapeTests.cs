@@ -21,16 +21,21 @@ public sealed class CountdownEscapeTests(ITestOutputHelper output)
 {
     private const float Step = CountdownTests.Step;
 
-    /// <summary>Works the three terminals and cuts the four boxes from wherever the player is, and waits for Varrick's end.</summary>
-    internal static void EndVarrick(GameSim sim)
+    /// <summary>Works the three terminals and cuts the four boxes from wherever the player is, and waits for Varrick's end; and, unless told not to, for the base to begin to go.</summary>
+    internal static void EndVarrick(GameSim sim, bool going = true)
     {
         CountdownRuleTests.Work(sim, 3);
         CountdownRuleTests.Work(sim, 2);
         CountdownRuleTests.Work(sim, 1);
         CountdownRuleTests.CutBoxes(sim);
-        CountdownTests.Run(sim, Silo.VarrickDeadBySeconds + 1f, () => sim.DestructRunning);
-        Assert.True(sim.DestructRunning, "Varrick's end did not set the base going.");
+        CountdownTests.Run(sim, Silo.VarrickDeadBySeconds + 1f, () => sim.Mission.StateOf("varrick") == ObjectiveState.Done);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("varrick"));
+        Assert.False(sim.DestructRunning);
+        if (going)
+        {
+            CountdownTests.Run(sim, Silo.DestructAfterSeconds + 1f, () => sim.DestructRunning);
+            Assert.True(sim.DestructRunning, "Varrick's end did not set the base going.");
+        }
 
         // And a step more, for what waits on that to see it.
         CountdownTests.Run(sim, 2.5f * Step);
@@ -91,7 +96,7 @@ public sealed class CountdownEscapeTests(ITestOutputHelper output)
         CountdownTests.Run(sim, 5f);
         All(stopped, running: false);
         CountdownRuleTests.CutBoxes(sim);
-        CountdownTests.Run(sim, Silo.VarrickDeadBySeconds + 1f, () => sim.DestructRunning);
+        CountdownTests.Run(sim, Silo.VarrickDeadBySeconds + Silo.DestructAfterSeconds + 1f, () => sim.DestructRunning);
         CountdownTests.Run(sim, 3f);
         Assert.InRange(sim.Waiting!.Value.Whole, (int)Silo.EscapeSeconds[rank] - 4, (int)Silo.EscapeSeconds[rank] - 1);
         All(sim.Waiting.Value.Whole, running: true);
@@ -215,7 +220,15 @@ public sealed class CountdownEscapeTests(ITestOutputHelper output)
         Assert.True(stars.Length >= 6, $"Only {stars.Length} stars on the glass.");
         PropDef pane = level.Props[CavesRun.Prop(level, Silo.BoothGlassId)].Def;
         Assert.All(stars, star => Assert.True(star.Position.Z >= pane.Max.Z - 0.01f && star.Position.X > pane.Min.X && star.Position.X < pane.Max.X && star.Direction == Vector3.UnitZ));
+        Assert.True(stars.Select(star => MathF.Round(star.Position.Y, 1)).Distinct().Count() >= 4, "The stars are in rows.");
         Assert.DoesNotContain(sim.Events, e => e.Kind == SimEventKind.PlayerHurt);
+
+        // Nor in the first seconds after, by the explosions overhead: they are to be seen, not to kill
+        // whoever has stood and watched.
+        CountdownTests.Run(sim, Silo.DestructAfterSeconds + 8f);
+        Assert.True(sim.BurstsGone >= 3);
+        SimEvent[] hurt = [.. sim.Events.Where(e => e.Kind == SimEventKind.PlayerHurt)];
+        Assert.True(hurt.Length == 0, string.Join("; ", hurt.Select(e => $"{e.Amount:0} from {e.Direction}")));
         Assert.Equal(100f, sim.Vitals.Health);
     }
 

@@ -58,7 +58,7 @@ public sealed partial class GameSim
 
         // Scattered about that by an amount that goes round with the count: no dice.
         float round = ReckoningStars * 2.399f;
-        float across = MathF.Sin(round) * StarScatterMetres, up = MathF.Cos(round * 1.31f) * StarScatterMetres * 0.6f;
+        float across = MathF.Sin(round) * StarScatterMetres, up = MathF.Cos(round * 1.77f) * StarScatterMetres * 0.6f;
         Vector3 at = alongX
             ? new Vector3(face, Math.Clamp(through.Y + up, pane.Min.Y + 0.1f, pane.Max.Y - 0.1f), Math.Clamp(through.Z + across, pane.Min.Z + 0.1f, pane.Max.Z - 0.1f))
             : new Vector3(Math.Clamp(through.X + across, pane.Min.X + 0.1f, pane.Max.X - 0.1f), Math.Clamp(through.Y + up, pane.Min.Y + 0.1f, pane.Max.Y - 0.1f), face);

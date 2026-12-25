@@ -12,7 +12,7 @@ public sealed partial class GameSim
     /// <summary>Seconds between one bite of a burning floor and the next. The harm is the fire's own rate times this.</summary>
     public const float FireBiteSeconds = 0.25f;
 
-    private double _destructBegan = -1.0, _rumbleNext;
+    private double _destructBegan = -1.0, _destructDue = -1.0, _rumbleNext;
     private int _rumbles;
     private bool[]? _burst;
     private double[]? _burstDue;
@@ -56,6 +56,12 @@ public sealed partial class GameSim
         if (!DestructRunning)
         {
             if (Mission.StateOf(def.After) != ObjectiveState.Done)
+            {
+                return;
+            }
+
+            _destructDue = _destructDue < 0.0 ? Seconds + def.AfterSeconds : _destructDue;
+            if (Seconds < _destructDue - 1e-3)
             {
                 return;
             }

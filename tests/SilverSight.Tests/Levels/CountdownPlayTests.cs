@@ -161,7 +161,7 @@ public sealed class CountdownPlayTests(ITestOutputHelper output)
         // Covert Agent's alone, and called THE LAIR).
         run.Wait(Silo.VarrickDeadBySeconds + 1f, () => sim.Mission.StateOf("varrick") == ObjectiveState.Done);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("varrick"));
-        run.Wait(0.2f);
+        run.Wait(Silo.DestructAfterSeconds + 0.3f);
         Assert.Equal(GameSim.ClockPhase.Running, sim.ClockPhaseOf(Silo.LairClock));
         Assert.Equal("DESTRUCT", sim.Waiting?.Label);
         Assert.Equal(covert ? ObjectiveState.Open : ObjectiveState.Waiting, sim.Mission.StateOf("blow"));

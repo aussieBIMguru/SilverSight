@@ -24,7 +24,7 @@ public sealed partial class GameSim
     }
 
     private float[]? _clockLeft;
-    private double[]? _clockBegan;
+    private double[]? _clockBegan, _clockDue;
     private ClockPhase[]? _clockPhase;
     private bool[][]? _clockAdded;
     private int[]? _clockWarned;
@@ -107,6 +107,16 @@ public sealed partial class GameSim
                 if (start <= 0f || (clock.After is string after && Mission.StateOf(after) != ObjectiveState.Done))
                 {
                     continue;
+                }
+
+                if (clock.AfterSeconds > 0f)
+                {
+                    _clockDue ??= new double[clocks.Length];
+                    _clockDue[i] = _clockDue[i] > 0.0 ? _clockDue[i] : Seconds + clock.AfterSeconds;
+                    if (Seconds < _clockDue[i] - 1e-3)
+                    {
+                        continue;
+                    }
                 }
 
                 _clockPhase[i] = ClockPhase.Running;

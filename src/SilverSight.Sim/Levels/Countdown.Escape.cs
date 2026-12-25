@@ -193,7 +193,7 @@ public static partial class Countdown
         b.Lamp("trench.lamp.1", Trench[0], new Vector3(16f, PitY + 3.45f, 0f), WarnLamp, 12f);
 
         // By the way into the duct, so that the way on is the one lit thing beyond the slab.
-        b.Lamp("trench.lamp.duct", Trench[0], new Vector3(25.4f, PitY + 3.45f, -1.2f), WorkLamp, 9f);
+        b.Lamp("trench.lamp.duct", Trench[0], new Vector3(26.8f, PitY + 3.45f, -1.2f), WorkLamp, 11f);
         b.Lamp("trench.lamp.2", Trench[1], new Vector3(40f, PitY + 3.45f, 0f), FireGlow, 12f);
         b.Lamp("trench.lamp.3", Trench[1], new Vector3(52f, PitY + 3.45f, 0f), WarnLamp, 12f);
         b.Lamp("trench.lamp.4", Trench[2], new Vector3(64f, PitY + 3.45f, 0f), FireGlow, 12f);

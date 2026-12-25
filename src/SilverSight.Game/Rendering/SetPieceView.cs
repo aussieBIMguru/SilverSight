@@ -138,7 +138,7 @@ public sealed class SetPieceView : IDisposable
         Matrix placed = Matrix.CreateRotationY(MathF.Atan2(board.Faces.X, board.Faces.Y)) * Matrix.CreateTranslation(board.Centre.ToXna());
         int triangles = Draw(device, world, _dark, Matrix.CreateScale(board.Width, board.Height, 0.05f) * placed, new Vector3(0.32f));
         Vector3 lit = reading.Running ? Running : reading.Clock >= 0 ? Settled : Running * 0.5f;
-        float high = board.Height * 0.62f, wide = high * 0.5f, gap = wide * 0.3f, colon = wide * 0.3f, bar = high * 0.11f;
+        float high = board.Height * 0.62f, wide = high * 0.5f, gap = wide * 0.3f, colon = wide * 0.3f, bar = high * 0.145f;
         (int m10, int m1, int s10, int s1) = reading.Digits;
         float inner = colon / 2f + gap + wide / 2f, step = wide + gap;
         triangles += DrawDigit(device, world, placed, m10, -inner - step, wide, high, bar, lit);

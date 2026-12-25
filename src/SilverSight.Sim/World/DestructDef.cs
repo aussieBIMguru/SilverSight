@@ -15,6 +15,9 @@ namespace SilverSight.Sim.World;
 /// <param name="After">The id of the objective that starts it.</param>
 public sealed record DestructDef(string After)
 {
+    /// <summary>Seconds after that before it starts: a breath, for what has just happened to be seen and spoken of.</summary>
+    public float AfterSeconds { get; init; }
+
     /// <summary>The explosions on the way out.</summary>
     public BurstDef[] Bursts { get; init; } = [];
 

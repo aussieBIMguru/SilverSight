@@ -60,6 +60,9 @@ public sealed record ClockDef(string Id, string Label)
     /// </summary>
     public float[] MostSeconds { get; init; } = [];
 
+    /// <summary>Seconds after <see cref="After"/> is done before it starts; 0 for at once.</summary>
+    public float AfterSeconds { get; init; }
+
     /// <summary>
     /// True for a clock that kills whoever is still there when it runs out (R36; COUNTDOWN's way out,
     /// Gavin: "timers to suit"): the place goes up, with <see cref="Why"/> as the last thing the screen says.

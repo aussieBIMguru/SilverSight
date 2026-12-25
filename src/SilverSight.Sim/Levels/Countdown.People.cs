@@ -57,12 +57,18 @@ public static partial class Countdown
     public const float ElleryAdds = 120f, ElleryAtSeconds = 12f;
 
     /// <summary>
-    /// The way out, by clearance, easiest first: how long from Varrick's end until the base goes up
+    /// The way out, by clearance, easiest first: how long from the alarm until the base goes up
     /// with whoever is still in it. Every clearance, and it kills (R36; R31 gave only Covert Agent a
     /// second count, and it killed nobody). First guesses, set from the bot: on Agent it is out in about
     /// 35 to 48 seconds, somebody 1.8 times as slow is just in time, and three times as slow is not.
     /// </summary>
-    public static readonly float[] EscapeSeconds = [90f, 75f, 60f];
+    public static readonly float[] EscapeSeconds = [85f, 70f, 60f];
+
+    /// <summary>
+    /// Seconds from Varrick's end to the base's voice and its alarm: long enough for the radio to say its
+    /// line about him (four and a half) before another voice speaks. A first guess.
+    /// </summary>
+    public const float DestructAfterSeconds = 5f;
 
     /// <summary>What Ellery says. Her last words are the only order she ever gives without signing it (STORY).</summary>
     public const string ElleryLine = "Sparrow. Launch room code seven one nine four. It buys two minutes. Come home.";
@@ -306,13 +312,13 @@ public static partial class Countdown
                 // to fail, only the base going up with you in it.
                 new ClockDef(LairClock, "DESTRUCT")
                 {
-                    StartSeconds = EscapeSeconds, After = "varrick", Fails = "blow", Why = LairBlew, Kills = true,
+                    StartSeconds = EscapeSeconds, After = "varrick", AfterSeconds = DestructAfterSeconds, Fails = "blow", Why = LairBlew, Kills = true,
                     StartSay = DestructStartSay, WarnAt = [60f, 30f, 10f], WarnSay = DestructWarnSay,
                 },
             ],
             Boards = [.. Boards],
             Turrets = [.. BoothGuns],
-            Destruct = new DestructDef("varrick") { Bursts = [.. Bursts], Fires = [.. Fires], Message = "THE BASE IS GOING UP: GET TO THE BOAT" },
+            Destruct = new DestructDef("varrick") { AfterSeconds = DestructAfterSeconds, Bursts = [.. Bursts], Fires = [.. Fires], Message = "THE BASE IS GOING UP: GET TO THE BOAT" },
             Tannoy = new TannoyDef(Varrick)
             {
                 Until = "shutters", Clip = Bodies.StoryClips.Microphone.Name,

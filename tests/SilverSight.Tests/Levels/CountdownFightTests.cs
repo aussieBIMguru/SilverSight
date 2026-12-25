@@ -272,7 +272,7 @@ public sealed class CountdownFightTests(ITestOutputHelper output)
 
         // He goes. The player is stood where the first lets go: it is on its way down behind them, above
         // head height and not yet in anybody's way; then it lands, with a noise, and is solid.
-        CountdownEscapeTests.EndVarrick(sim);
+        CountdownEscapeTests.EndVarrick(sim, going: false);
         Assert.Equal(1, sim.FallsBegun);
         Assert.Contains("THE ROOF IS COMING IN", sim.Messages);
         run.Wait(0.1f);
@@ -304,7 +304,7 @@ public sealed class CountdownFightTests(ITestOutputHelper output)
         under.Guards.Frozen = true;
         CavesRun slow = new(under);
         slow.SendSoldiersAway();
-        CountdownEscapeTests.EndVarrick(under);
+        CountdownEscapeTests.EndVarrick(under, going: false);
         Assert.Equal(1, under.FallsBegun);
         slow.Push(new Vector2(1f, 0f), 0.8f, () => under.Player.Position.X > sixth.Min.X + 0.4f);
         slow.Wait(1.5f);
