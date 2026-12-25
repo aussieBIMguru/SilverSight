@@ -99,7 +99,7 @@ public static partial class Ending
         b.Prop("office.books", office, new Vector3(0.05f, 0f, 0.3f), new Vector3(0.45f, 2.3f, 2.4f), "bookshelf", 1.15f);
         b.Prop("office.books.n", office, new Vector3(5.6f, 0f, 0.05f), new Vector3(7.6f, 2.3f, 0.45f), "bookshelf", 1.15f);
         b.Prop("office.cabinet", office, new Vector3(7.5f, 0f, 2.6f), new Vector3(7.95f, 1.4f, 4.4f), "filing_cabinet", 1.4f);
-        b.Staged("office.picture", office, new Vector3(1.1f, 1.35f, 0.02f), new Vector3(2.3f, 2.25f, 0.06f), "painting_landscape");
+        Fitted(b, office, "office.picture",new Vector3(1.1f, 1.35f, 0.02f), new Vector3(2.3f, 2.25f, 0.06f), "painting_landscape");
         Lies(b, office, "office.rug", 4f, 4.3f, 3.6f, 2.4f, 0.004f, "rug", 0f, 0.012f);
         Chair(b, office, "visitor", 3.1f, 4.1f, FaceNorth, "wood_dark");
         b.Prop("office.stand", office, new Vector3(0.25f, 0f, 5.9f), new Vector3(0.33f, 1.8f, 5.98f), "wood_dark", 1f);
@@ -125,7 +125,7 @@ public static partial class Ending
         Table(b, plain, "plain.table", PlainTable.X - 0.75f, PlainTable.Z - 0.38f, PlainTable.X + 0.75f, PlainTable.Z + 0.38f, "wood_dark");
         Chair(b, plain, "plain.chair", PlainSeat.X, PlainSeat.Z, FaceSouth, "wood_dark");
         Chair(b, plain, "plain.other", PlainSeat.X, PlainTable.Z + 0.75f, FaceNorth, "wood_dark");
-        b.Staged("plain.door", plain, new Vector3(20.02f, 0f, 2.6f), new Vector3(20.07f, 2.05f, 3.5f), "door_metal");
+        Fitted(b, plain, "plain.door",new Vector3(20.02f, 0f, 2.6f), new Vector3(20.07f, 2.05f, 3.5f), "door_metal");
 
         // The pad in front of the chair; and, if she is here to fill it, the pages she has done.
         Lies(b, plain, "plain.pad", PlainTable.X + 0.06f, PlainTable.Z - 0.08f, 0.24f, 0.32f, TableY, "paper", 4f);

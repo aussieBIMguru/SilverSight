@@ -140,13 +140,13 @@ public static partial class Ending
         // Her hull under the rail, the wheel on its stand with a screen over it, and what lies about aft.
         b.Scenery("boat.hull", deck, new Vector3(-0.2f, SeaY - 0.4f, -1.75f), new Vector3(8.6f, -0.02f, 1.75f), "ship_hull", 2f);
         b.Prop("boat.stand", deck, new Vector3(5.25f, 0f, -0.75f), new Vector3(5.7f, 1.02f, 0.75f), "ship_house", 1.1f);
-        b.Staged("boat.wheel", deck, new Vector3(5.18f, 0.66f, -0.3f), new Vector3(5.24f, 1.26f, 0.3f), "ship_wheel");
-        b.Staged("boat.dials", deck, new Vector3(5.27f, 1.02f, -0.62f), new Vector3(5.66f, 1.06f, -0.22f), "console");
+        Fitted(b, deck, "boat.wheel", new Vector3(5.18f, 0.66f, -0.3f), new Vector3(5.24f, 1.26f, 0.3f), "ship_wheel");
+        Fitted(b, deck, "boat.dials", new Vector3(5.27f, 1.02f, -0.62f), new Vector3(5.66f, 1.06f, -0.22f), "console");
         b.Prop("boat.post.n", deck, new Vector3(5.62f, 1.02f, -0.75f), new Vector3(5.7f, 1.95f, -0.67f), "gun_black", 1f);
         b.Prop("boat.post.s", deck, new Vector3(5.62f, 1.02f, 0.67f), new Vector3(5.7f, 1.95f, 0.75f), "gun_black", 1f);
         b.Prop("boat.screen.top", deck, new Vector3(5.6f, 1.95f, -0.78f), new Vector3(5.72f, 2.02f, 0.78f), "gun_black", 1f);
         b.Crate("boat.box", deck, new Vector3(0.5f, 0f, -1.3f), new Vector3(1.2f, 0.55f, -0.6f), 12f);
-        b.Staged("boat.belt", deck, new Vector3(0.03f, 0.1f, 0.5f), new Vector3(0.09f, 0.7f, 1.1f), "lifebelt");
+        Fitted(b, deck, "boat.belt", new Vector3(0.03f, 0.1f, 0.5f), new Vector3(0.09f, 0.7f, 1.1f), "lifebelt");
         b.Prop("boat.bitt.n", deck, new Vector3(7.3f, 0f, -0.9f), new Vector3(7.55f, 0.4f, -0.65f), "gun_black", 1f);
         b.Prop("boat.bitt.s", deck, new Vector3(7.3f, 0f, 0.65f), new Vector3(7.55f, 0.4f, 0.9f), "gun_black", 1f);
 
@@ -220,6 +220,13 @@ public static partial class Ending
             b.Prop($"{id}.leg.{++leg}", room, new Vector3(x, 0f, z), new Vector3(x + 0.08f, TableY - 0.06f, z + 0.08f), texture, 1f);
         }
     }
+
+    /// <summary>
+    /// Something flat that wears one whole picture on its face: a door, a painting, the wheel. Turned by
+    /// a hair, which is what has a texture fitted to a face.
+    /// </summary>
+    private static void Fitted(LevelBuilder b, string room, string id, Vector3 min, Vector3 max, string texture) =>
+        b.Scenery(id, room, min, max, texture, MathF.Max(max.X - min.X, MathF.Max(max.Y - min.Y, max.Z - min.Z)), 0.3f);
 
     /// <summary>
     /// Something small that lies on a table and shows its whole picture on its top: a card, a file, a

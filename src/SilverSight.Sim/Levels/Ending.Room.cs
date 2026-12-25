@@ -80,9 +80,9 @@ public static partial class Ending
 
         // Low lights close to the walls: they reach the panelling and not the people, who are shapes against it.
         Vector3 wash = new(1.7f, 1.8f, 2.4f);
-        b.BareLamp("lamp.end.n", room, new Vector3(13.3f, 1.7f, 2f), wash * 1.6f, 2.6f);
-        b.BareLamp("lamp.end", room, new Vector3(13.4f, 1.6f, 3.5f), wash * 1.6f, 1.9f);
-        b.BareLamp("lamp.end.s", room, new Vector3(13.3f, 1.7f, 5f), wash * 1.6f, 2.6f);
+        b.BareLamp("lamp.end.n", room, new Vector3(13.4f, 1.7f, 1.9f), wash * 1.3f, 2.1f);
+        b.BareLamp("lamp.end", room, new Vector3(13.5f, 1.6f, 3.5f), wash * 1.3f, 1.5f);
+        b.BareLamp("lamp.end.s", room, new Vector3(13.4f, 1.7f, 5.1f), wash * 1.3f, 2.1f);
         for (int i = 0; i < 4; i++)
         {
             float x = 2.4f + 3.2f * i;
