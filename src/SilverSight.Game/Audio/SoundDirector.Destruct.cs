@@ -16,9 +16,6 @@ public sealed partial class SoundDirector
     private float _destructIn;
     private int _destructNotes;
 
-    /// <summary>How many notes the destruct alarm has sounded since the sim began: for tests.</summary>
-    public int DestructNotes => _destructNotes;
-
     private void UpdateDestruct(GameSim sim, float frameSeconds)
     {
         if (!sim.DestructRunning || sim.PlayerDead || sim.Mission.Outcome != SilverSight.Sim.Missions.MissionOutcome.Playing)

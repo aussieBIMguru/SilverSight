@@ -86,7 +86,7 @@ public static partial class Countdown
     /// you are when it goes off, and how long its rectangle is; and the pace at which they come down
     /// the trench by themselves after the first few seconds, for whoever is not running. First guesses.
     /// </summary>
-    public const float BurstRadius = 4.5f, BurstDamage = 40f, BurstPast = 5f, BurstBox = 4f, BurstFirstSeconds = 8f, BurstSecondsAMetre = 0.62f;
+    public const float BurstRadius = 4.5f, BurstDamage = 40f, BurstPast = 5f, BurstBox = 4f, BurstFirstSeconds = 8f, BurstSecondsAMetre = 0.7f;
 
     // Where the trench's explosions go off: along it, and which side.
     private static readonly (float X, float Z)[] BurstsAt =

@@ -60,9 +60,9 @@ public static partial class Countdown
     /// The way out, by clearance, easiest first: how long from Varrick's end until the base goes up
     /// with whoever is still in it. Every clearance, and it kills (R36; R31 gave only Covert Agent a
     /// second count, and it killed nobody). First guesses, set from the bot: on Agent it is out in about
-    /// 35 seconds, and somebody 1.8 times as slow in about a minute.
+    /// 35 to 48 seconds, somebody 1.8 times as slow is just in time, and three times as slow is not.
     /// </summary>
-    public static readonly float[] EscapeSeconds = [75f, 70f, 60f];
+    public static readonly float[] EscapeSeconds = [90f, 75f, 60f];
 
     /// <summary>What Ellery says. Her last words are the only order she ever gives without signing it (STORY).</summary>
     public const string ElleryLine = "Sparrow. Launch room code seven one nine four. It buys two minutes. Come home.";
