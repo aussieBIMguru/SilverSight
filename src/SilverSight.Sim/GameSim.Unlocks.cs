@@ -38,6 +38,11 @@ public sealed partial class GameSim
 
             State.DoorLocked[door] = false;
             DoorsLetGo++;
+            if (unlock.Opens && Doors.Phase(door) is DoorPhase.Closed or DoorPhase.Closing)
+            {
+                Doors.Use(door, Events);
+            }
+
             if (unlock.Wave > 0)
             {
                 Guards.CallOut(unlock.Wave);

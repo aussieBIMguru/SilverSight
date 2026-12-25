@@ -57,6 +57,7 @@ public static class Bays
             : bay == Summit.Bay ? Summit.Build(out builderProblems)
             : bay == Caves.Bay || Caves.StageBays.Contains(bay) ? Caves.Build(out builderProblems)
             : bay == Shipyard.Bay || bay == Shipyard.LampBay ? Shipyard.Build(out builderProblems)
+            : bay is not null && SilverSight.Sim.Levels.Countdown.Bays.Contains(bay) ? SilverSight.Sim.Levels.Countdown.Build(out builderProblems, bay)
             : HalcyonRig.Build(time, out builderProblems, guards: GuardsFor(bay, maxGuards));
         if (maxGuards >= 0)
         {

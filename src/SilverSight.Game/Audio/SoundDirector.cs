@@ -91,6 +91,8 @@ public sealed partial class SoundDirector : IDisposable
         _player.LoadLoop(Music.ShipyardTense, Music.RenderShipyardTense());
         _player.LoadLoop(Music.SummitCalm, Music.RenderSummitCalm());
         _player.LoadLoop(Music.SummitTense, Music.RenderSummitTense());
+        _player.LoadLoop(Music.CountdownCalm, Music.RenderCountdownCalm());
+        _player.LoadLoop(Music.CountdownTense, Music.RenderCountdownTense());
         _player.LoadLoop(Sounds.DataLoop, Sounds.RenderDataLoop());
     }
 
@@ -631,6 +633,16 @@ public sealed partial class SoundDirector : IDisposable
 
                 case SimEventKind.GadgetPlanted:
                     _player.Play(Sounds.Plant);
+                    break;
+
+                case SimEventKind.ClockAdded or SimEventKind.ClockStopped:
+                    // The count put back, or stopped (COUNTDOWN): the same chime as anything done.
+                    _player.Play(Sounds.SafeSet);
+                    break;
+
+                case SimEventKind.ClockRanOut or SimEventKind.FloorCollapsed:
+                    // The missile going, or a floor: there is no louder noise in the game.
+                    _player.Play(Sounds.Explosion, 1f);
                     break;
             }
         }

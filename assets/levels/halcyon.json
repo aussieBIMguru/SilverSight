@@ -7999,7 +7999,10 @@
       "Allies": null,
       "Finale": null,
       "Handler": "hask",
-      "Cues": []
+      "Cues": [],
+      "Clocks": [],
+      "Tannoy": null,
+      "Collapse": null
     },
     "Passing": null,
     "NoFallDamage": false,

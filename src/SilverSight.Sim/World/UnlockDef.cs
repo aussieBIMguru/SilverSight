@@ -22,4 +22,7 @@ public sealed record UnlockDef(string After, Vector2 Door, float Y)
     /// on a level with no alarm to ring; 3 and up are parties, who are sent after the player.
     /// </summary>
     public int Wave { get; init; }
+
+    /// <summary>True for a door that opens by itself as it lets go (COUNTDOWN's shutters): nobody has to try it to find out.</summary>
+    public bool Opens { get; init; }
 }

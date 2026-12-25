@@ -159,6 +159,16 @@ public enum SimEventKind
     WhiteoutBegan,
     /// <summary>The player's torch was switched. Amount is 1 for on and 0 for off.</summary>
     TorchSwitched,
+    /// <summary>One of the mission's clocks has started (COUNTDOWN). Subject is the clock; Amount is its seconds.</summary>
+    ClockStarted,
+    /// <summary>Time was added to a clock. Subject is the clock; Amount is the seconds added.</summary>
+    ClockAdded,
+    /// <summary>A clock was stopped in time. Subject is the clock; Amount is what was left.</summary>
+    ClockStopped,
+    /// <summary>A clock ran out. Subject is the clock.</summary>
+    ClockRanOut,
+    /// <summary>A floor has gone, with whoever was on it. Position is where.</summary>
+    FloorCollapsed,
 }
 
 /// <summary>One event.</summary>
