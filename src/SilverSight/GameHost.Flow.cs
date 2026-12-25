@@ -41,10 +41,14 @@ public sealed partial class GameHost
     /// <summary>Makes the flow and shows it. In a smoke run the save files are a scratch set in the temp folder.</summary>
     private void OpenTheFrontEnd()
     {
-        _flow = new ScreenFlow(ReadsDevices ? FileCabinet.Default() : ScratchCabinet(), LevelFiles.Default());
+        _flow = new ScreenFlow(ReadsDevices ? FileCabinet.Default() : ScratchCabinet(), LevelFiles.Default())
+        {
+            // --ending: what the player is pretended to have done, for a picture or to try a version out.
+            EndingPretend = _options.Ending,
+        };
         if (_options.Screen is string screen && !_flow.JumpTo(screen, _options.Bay))
         {
-            Console.WriteLine($"There is no screen '{screen}': credits, spy, title, files, clearance, cases, dossier, story, death or report.");
+            Console.WriteLine($"There is no screen '{screen}': credits, spy, title, files, clearance, cases, dossier, story, death, report, ending, ending.escape, ending.office, ending.room or ending.credits.");
         }
         else if (_options.NoIntro)
         {
@@ -407,8 +411,9 @@ public sealed partial class GameHost
         bool arrived = _heardScreen != screen;
         if (arrived)
         {
-            if (screen == FlowScreen.Credits)
+            if (screen is FlowScreen.Credits or FlowScreen.EndCredits)
             {
+                // The closing credits play the theme the opening has, and land on the same chord (R36).
                 _sounds.Intro(playing: true);
             }
             else if (screen == FlowScreen.Title)
@@ -429,10 +434,19 @@ public sealed partial class GameHost
             _sounds.Ui(sound);
         }
 
+        // The closing credits land on the title's chord as the name comes up, as the opening does (R36).
+        const float nameAt = ScreenFlow.EndCreditsCardSeconds * 2f;
+        if (screen == FlowScreen.EndCredits && !arrived && _heardClock < nameAt && _flow.Clock >= nameAt)
+        {
+            _sounds.Intro(playing: false);
+            _sounds.Ui(Music.TitleChord);
+        }
+
         _heardScreen = screen;
         _heardClock = _flow.Clock;
         bool atTheDesk = screen is FlowScreen.Files or FlowScreen.Shred or FlowScreen.Designer or FlowScreen.Clearance or FlowScreen.Cases or FlowScreen.Dossier or FlowScreen.Story or FlowScreen.Report;
-        bool reading = screen is FlowScreen.Dossier or FlowScreen.Story;
+        // The dossier's loop is also the ending's office scene (STORY §8: "clean and warm ... the last office scene").
+        bool reading = screen is FlowScreen.Dossier or FlowScreen.Story || _flow.EndingNow is { Music: Music.Dossier };
         _sounds.Desk(atTheDesk && !reading && !Editing, frameSeconds);
         _sounds.DossierMusic(reading && !Editing, frameSeconds);
     }

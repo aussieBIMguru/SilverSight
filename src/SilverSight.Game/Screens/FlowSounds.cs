@@ -25,6 +25,9 @@ public static class FlowSounds
         // The bars, the last of them heavier, and the stamp on the form.
         (FlowScreen.Casualty, PaperScreens.DeathFreezeSeconds, Sounds.Shutter), (FlowScreen.Casualty, 0.7f, Sounds.MeleeThud), (FlowScreen.Casualty, 1f, Sounds.MeleeThud), (FlowScreen.Casualty, 1.4f, Sounds.DoorStop),
         (FlowScreen.Casualty, ScreenFlow.DeathFormSeconds, Sounds.Stamp),
+
+        // The closing credits (R36): two slides, as the opening has. The title's chord, as the name comes up, is the window's to play.
+        (FlowScreen.EndCredits, 0f, Sounds.Projector), (FlowScreen.EndCredits, ScreenFlow.EndCreditsCardSeconds, Sounds.Projector),
     ];
 
     /// <summary>
@@ -48,6 +51,9 @@ public static class FlowSounds
                 FlowScreen.Files when shredded => Sounds.Shredder,
                 FlowScreen.Files when before == FlowScreen.Title => Sounds.Drawer,
                 FlowScreen.Casualty or FlowScreen.Report => null,
+
+                // The ending has its own sounds, and a skipped scene adds none.
+                FlowScreen.Ending or FlowScreen.EndCredits => null,
                 _ => Sounds.PageTurn,
             };
         }

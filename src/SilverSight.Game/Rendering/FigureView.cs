@@ -364,6 +364,13 @@ public sealed class FigureView : IDisposable
         foreach (Bone bone in skeleton.Bones)
         {
             Vector3 min = bone.BoxMin.ToXna(), max = bone.BoxMax.ToXna();
+
+            // An empty sleeve (R36): nothing below the left elbow.
+            if (outfit.EmptySleeve && bone.Part is BodyPart.LowerArmLeft or BodyPart.HandLeft)
+            {
+                continue;
+            }
+
             switch (bone.Part)
             {
                 case BodyPart.Head:

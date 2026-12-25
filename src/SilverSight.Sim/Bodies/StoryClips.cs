@@ -59,6 +59,7 @@ public static class StoryClips
             }
         }
 
-        return null;
+        // The ending's own (EndingClips.cs, R36): sat at a desk or a table, writing, waving.
+        return EndingClips.Find(name);
     }
 }

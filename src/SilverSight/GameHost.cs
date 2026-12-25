@@ -220,6 +220,9 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         if (FlowHasThePicture)
         {
             StepTheFlow();
+
+            // A scene of the ending is a set with nobody in it to play: it is stepped here (R36).
+            StepTheEnding(frameSeconds, gameTime.ElapsedGameTime.TotalSeconds);
             _previousPad = _devices.Pad;
             _previousMouse = _devices.Mouse;
             _stepsThisFrame = 0;
@@ -394,6 +397,7 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
             // for the photograph on a casualty form.
             _flow!.PaperWidth = _hudCanvas.Width;
             PaperScreens.Draw(_hudCanvas, _flow!, _target.Picture);
+            DrawTheEndingsWords(_hudCanvas);
             DrawTheWipe();
         }
         else if (_paused || ShowingResults)

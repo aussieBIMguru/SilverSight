@@ -143,6 +143,15 @@ public sealed record LaunchOptions
     /// </summary>
     public string? Screen { get; init; }
 
+    /// <summary>
+    /// What the player is pretended to have done, for the ending (<c>--ending ellery,corvane,evidence</c>,
+    /// any of the three, or <c>--ending none</c>): Ellery taken alive, Corvane spared, all the evidence
+    /// found. With no <c>--screen</c> it plays the whole ending from its first scene; with
+    /// <c>--screen ending.escape|ending.office|ending.room|ending.credits</c> it opens on that one. Null
+    /// leaves it to the save file.
+    /// </summary>
+    public SilverSight.Sim.Levels.EndingFacts? Ending { get; init; }
+
     /// <summary>Skip the credits and the spy: open on the title (<c>--no-intro</c>).</summary>
     public bool NoIntro { get; init; }
 
@@ -345,6 +354,19 @@ public sealed record LaunchOptions
                 case "--no-intro":
                     options = options with { NoIntro = true };
                     break;
+
+                case "--ending":
+                {
+                    // Any of the three things done, by name; anything else in the list (or no list) is "not done".
+                    string done = HasValue(args, i) ? args[++i].ToLowerInvariant() : string.Empty;
+                    string[] named = done.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                    options = options with
+                    {
+                        Ending = new SilverSight.Sim.Levels.EndingFacts(named.Contains("ellery"), named.Contains("corvane"), named.Contains("evidence")),
+                        Screen = options.Screen ?? "ending",
+                    };
+                    break;
+                }
 
                 case "--wrist":
                     // Opens paused, on a page of the wrist computer, for a picture of it.
