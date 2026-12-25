@@ -45,7 +45,8 @@ Change the number, the name and the model to match the table. If a limit stops i
 | **[R32](rounds/R32_WORKSHOP.md)** | Mission 10: WORKSHOP (new). A siege held with Quill's gadgets | Fable | Built 25 Dec 2026 as a base level and merged; reviewed and fixed in [R34](rounds/R34_WORKSHOP.md); unplayed |
 | **[R33](rounds/R33_FREIGHTER.md)** | Mission 13: FREIGHTER (new). A ship in a storm, bow to bridge; the campaign becomes sixteen | Fable | Built 25 Dec 2026 as a base level and merged; reviewed and fixed in [R34](rounds/R34_FREIGHTER.md); unplayed |
 | **R34** | Merge and wire the four (done: sixteen cases, fixed save ids, the story's choices saved); a hostile review and fix pass of each (`rounds/R34_<LEVEL>.md`) | Fable | Done 25 Dec 2026: all four reviewed, fixed and merged. Unplayed; nothing seen moving or heard; waiting for Gavin to play |
-| R35 on | The ending's three scenes, site photos for the four, then the finish | | |
+| **[R35](rounds/R35_ARMOURY.md)** | Guns (Krieg SMG, Opus Magnum), pickups that look like what they are, the score, dossier pictures and briefings, the pause menu | Fable | Built and merged 25 Dec 2026; nothing heard; waiting for Gavin to play |
+| R36 on | Gavin's notes on LAIR and COUNTDOWN (the ride, the duel, the clock, Varrick's end); the ending's three scenes; then the finish | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
 

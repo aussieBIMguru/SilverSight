@@ -1,6 +1,6 @@
 # R35: Armoury, score and desk
 
-*Started 25 Dec 2026 · After the sixteen missions · Unattended · Status: Building*
+*Started 25 Dec 2026 · After the sixteen missions · Unattended · Status: Play-test*
 
 ## Goal
 
@@ -65,8 +65,15 @@ His notes on LAIR and COUNTDOWN from the same play (Corvane's lines on the ride,
   - **Tests changed because behaviour did:** three that counted one pistol's reserve; FREIGHTER's and LAIR's that named the rifle as issued; COUNTDOWN's bot and LAIR's duel bot now take up a rifle when they have one (the Krieg alone lost one seed in three down the gantries, and the duel on Secret Agent); the bay tests' count of guns.
   - **Seen:** the Krieg and silenced Krieg in the hand (read well); PRISON's gear table (two pistols as pistols, a vest as a vest). **The magnum in the hand reads pale tan under the rig's warm lamps, not silver: for Gavin to judge.** **Not seen:** any gun in a guard's hand, ammunition or the other item shapes, anything turning; nothing heard.
 - **C, desk** (merged `a5f310b`, 2812 tests, check green): see [R35_DESK](R35_DESK.md). Seen in its stills: the pause menu, LAIR's and BARRACKS' dossiers with photo and headed sections.
-- **B, score:** still building on `r35-score`.
+- **B, score** (merged `5a21936`, 2831 tests, check green, no conflicts): see [R35_SCORE](R35_SCORE.md). Unheard.
+- **P9** (25 Dec 2026): all three merged; `.\dev.ps1 check` ALL GREEN, 0 warnings, 2831 pass, 1 skipped by design; `artifacts/smoke.png` looked at (the rig's corridor, the pistol, 7 and 106 on the counter: the shared pistol store).
 
 ## Feedback
 
 ## Result
+
+Built and merged on 25 Dec 2026; waiting for Gavin to play. Everything he asked for in this round is in: the two guns and the silenced Krieg, guards who carry them, ammunition by kind, pickups that look like what they are, a longer reach, the score, dossier pictures, briefings and the pause menu.
+
+- **To play-test:** the feel of the Krieg against the rifle and of the magnum's kick; whether the magnum looks silver; whether pickups read at a glance and whether turning is right or cheesy; whether things on crates can now be taken; every theme by ear, loud missions and stealth ones; each briefing's words; the on-screen hint lines.
+- **Not seen or heard:** in the handover.
+- **Moved to the backlog:** "Left by R35", and his notes on LAIR and COUNTDOWN for the next round.

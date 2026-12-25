@@ -227,17 +227,11 @@ Each level's round file has the table of what was done ("Feedback"). What was no
 - One more bonus mission ("None for now"): BRIDGE (nine years ago, the job in the missing week, Corvane as your partner), RANGE (Quill's proving ground against the clock), MERIDIAN (the house with the long table, with all the evidence). Each has a map.
 - LAIR's other layouts (the ride as the whole level; the crater in rings) and COUNTDOWN's (up the silo; three wings), and one long clock for COUNTDOWN in place of terminals that buy time.
 
-## Gavin's play of the four new levels (25 Dec 2026): NEXT ROUND, not started
+## Gavin's play of the four new levels (25 Dec 2026): the next round
 
-He played all four: "actually decent and not too hard at all, if anything somewhat straightforward but I like them generally". So D-191's worry (Agent too hard) is answered: do not ease them.
+He played all four: "actually decent and not too hard at all, if anything somewhat straightforward but I like them generally". Do not ease them. What he asked for first (guns, pickups, music, dossier pictures and briefings, the pause menu, reach) was R35 and is done.
 
-**Three areas to do now (R35, no round file written yet):**
-
-1. **New guns, and guards who use them.** The rifle stays. Add the **Krieg SMG** (maker: Deutsche DMK), silenced and unsilenced; missions usually start you with the Krieg, not the rifle. Add the **Opus Magnum**: a bit more damage, slow rate of fire, recoil; silver with a barrel and a light brown stock; more elite enemies carry it too.
-2. **Pickups look like what they are.** Guns are guns. Ammo looks like ammo for its type, and there are four types: pistols share one, machine guns share one, magnums their own, rifles their own. Body armour and other items look like themselves. They may sit and spin like a pickup, or lie on the ground if spinning is too cheesy.
-3. **Music.** "Not good for most levels"; fine until EMBASSY, downhill after, and very quiet in later levels. Wanted: PLATFORM's energy for all but stealth missions: high action, a driving beat and riffs, electric and heavy guitar on the action tracks; iconic and driving, in the way of the best 90s spy shooters. Different riffs are welcome. (Starts in `Music.cs`, `Music.Level.cs` and one `Music.<Level>.cs` each.)
-
-**For later, from the same play:**
+**Still to do, from the same play:**
 
 - LAIR: Corvane's lines on the ride did not play and could not be heard.
 - LAIR: the larger scenery did not move on the ride, so the movement did not read from the sides.
@@ -246,6 +240,19 @@ He played all four: "actually decent and not too hard at all, if anything somewh
 - LAIR: the fight with Corvane was too easy and basic. Idea: he sends minions, then comes out, shoots and retreats, over a few rounds.
 - COUNTDOWN: the countdown boards were wrong and out of step with the real clock. On Agent the clock was no threat: he ended with about six minutes left.
 - COUNTDOWN: the ending might not have a floor drop. Ideas: gas, and Varrick chokes; or machine guns turn on him, showing someone took him out. (His mission ◆ and the plot: agree before changing.)
+
+## Left by R35 (25 Dec 2026)
+
+- The magnum in the hand reads pale tan under warm lamps: the silver texture wants an eye on it, or a darker steel for sights, hammer and flutes.
+- No gun has been seen in a guard's hand; the Krieg's and magnum's held shapes are a few boxes.
+- Explicit ammunition pickups (a box of a kind, not a gun's "dead drop") if levels come to want them; the magnum has no ammunition lying in any level, only what officers drop.
+- The on-screen hint lines (`RadioCueDef.Seen`) were placed from the level code: walk each level and check they fire where they should. BARRACKS' three and SUMMIT's one are the likeliest to be off.
+- BARRACKS' dossier is four spreads with a blank page; EMBASSY's and ARCHIVE's may be as long.
+- A volume changed while paused takes effect on resume. The F keys still work without `--debug`.
+- BARRACKS' and SAFEHOUSE's site photos are foreground-heavy; CAVES' and TOWER's are dark.
+- The score is unheard: expect a pass by ear (`R35_SCORE.md` has a "listen for" list, and a way to write every loop to a WAV). `--dump-sounds` writes only PLATFORM's theme. `Music.Band.cs` is at the split limit.
+- `FairnessTests` fails in a fresh checkout until `artifacts/` exists: it wants a `Directory.CreateDirectory`.
+- Quill's notes in CAVES and JUNGLE and any other text that names the rifle as issued: check against the loadouts.
 
 ## Left by the reviews of the four new levels (R34, 25 Dec 2026)
 
