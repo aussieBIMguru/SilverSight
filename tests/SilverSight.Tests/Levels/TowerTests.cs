@@ -340,7 +340,7 @@ public sealed class TowerTests(ITestOutputHelper output)
         }
 
         // The mission's hidden evidence is in the level under the name the story expects.
-        Assert.Equal(Tower.Cheque, SilverSight.Sim.Story.StoryBook.EvidenceItem(11));
+        Assert.Equal(Tower.Cheque, SilverSight.Sim.Story.StoryBook.EvidenceItem(12));
         Assert.Contains(level.Def.Items, item => item.Id == Tower.Cheque && item.Kind == ItemKind.Quest);
     }
 }

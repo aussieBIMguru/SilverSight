@@ -68,11 +68,17 @@ public static class Cases
         Case(7, "Shipyard", "Rain, cranes and containers") with { Level = Shipyard.Bay },
         Case(8, "Jungle", "River gullies, then the gates") with { Level = Jungle.Bay },
         Case(9, "Prison", "A prison with no name") with { Level = Prison.Bay },
-        Case(10, "Summit", "A mountain top in a blizzard") with { Level = Summit.Bay },
-        Case(11, "Tower", "A city office tower at night") with { Level = Tower.Bay },
-        Case(12, "Caves", "A beach at night, then caverns under the volcano") with { Level = Caves.Bay },
-        Case(13, "Lair", "Lava tubes and a monorail"),
-        Case(14, "Countdown", "The control room and the silo"),
+
+        // Sixteen since 25 Dec 2026 (D-182): WORKSHOP and FREIGHTER went in at 10 and 13. A case's id is
+        // what a save file keeps it under, so it does not move with its number: SUMMIT, TOWER and CAVES
+        // keep the ids they had as 10, 11 and 12, and what was closed before the change is still closed.
+        Case(10, "Workshop", "A railway arch at night, in rain", "case.workshop") with { Level = Workshop.Bay },
+        Case(11, "Summit", "A mountain top in a blizzard", "case.10") with { Level = Summit.Bay },
+        Case(12, "Tower", "A city office tower at night", "case.11") with { Level = Tower.Bay },
+        Case(13, "Freighter", "A supply ship at sea, in a storm", "case.freighter") with { Level = Freighter.Bay },
+        Case(14, "Caves", "A beach at night, then caverns under the volcano", "case.12") with { Level = Caves.Bay },
+        Case(15, "Lair", "Lava tubes and a monorail", "case.lair"),
+        Case(16, "Countdown", "The control room and the silo", "case.countdown") with { Level = SilverSight.Sim.Levels.Countdown.Bay },
     ];
 
     /// <summary>
@@ -149,6 +155,9 @@ public static class Cases
         CaseSource.Campaign when entry.Level == Caves.Bay => CavesLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Shipyard.Bay => ShipyardLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Tower.Bay => TowerLevel.Value.Mission,
+        CaseSource.Campaign when entry.Level == Workshop.Bay => WorkshopLevel.Value.Mission,
+        CaseSource.Campaign when entry.Level == Freighter.Bay => FreighterLevel.Value.Mission,
+        CaseSource.Campaign when entry.Level == SilverSight.Sim.Levels.Countdown.Bay => CountdownLevel.Value.Mission,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []) is LevelDef level ? level.Mission : null,
         _ => null,
     };
@@ -169,6 +178,9 @@ public static class Cases
         CaseSource.Campaign when entry.Level == Caves.Bay => CavesLevel.Value,
         CaseSource.Campaign when entry.Level == Shipyard.Bay => ShipyardLevel.Value,
         CaseSource.Campaign when entry.Level == Tower.Bay => TowerLevel.Value,
+        CaseSource.Campaign when entry.Level == Workshop.Bay => WorkshopLevel.Value,
+        CaseSource.Campaign when entry.Level == Freighter.Bay => FreighterLevel.Value,
+        CaseSource.Campaign when entry.Level == SilverSight.Sim.Levels.Countdown.Bay => CountdownLevel.Value,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []),
         _ => null,
     };
@@ -196,9 +208,13 @@ public static class Cases
     private static readonly Lazy<LevelDef> CavesLevel = new(() => Caves.Build());
     private static readonly Lazy<LevelDef> ShipyardLevel = new(() => Shipyard.Build());
     private static readonly Lazy<LevelDef> TowerLevel = new(() => Tower.Build());
+    private static readonly Lazy<LevelDef> WorkshopLevel = new(() => Workshop.Build());
+    private static readonly Lazy<LevelDef> FreighterLevel = new(() => Freighter.Build());
+    private static readonly Lazy<LevelDef> CountdownLevel = new(() => SilverSight.Sim.Levels.Countdown.Build());
 
     private static readonly Lazy<LevelDef> RigLevel = new(() => PlatformRig.Build());
     private static readonly Lazy<LevelDef> OldRigLevel = new(() => HalcyonRig.Build(out _, RigGuards.All));
 
-    private static CaseEntry Case(int number, string title, string place) => new($"case.{number:00}", CaseSource.Campaign, number, title, place);
+    /// <summary>A campaign case. Its id is its number's unless one is given: an id is kept in save files and must never change.</summary>
+    private static CaseEntry Case(int number, string title, string place, string? id = null) => new(id ?? $"case.{number:00}", CaseSource.Campaign, number, title, place);
 }

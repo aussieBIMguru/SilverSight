@@ -379,7 +379,7 @@ public sealed class SummitRuleTests(ITestOutputHelper output)
         }
 
         Assert.NotEqual(SilverSight.Game.Audio.Music.RenderSummitCalm(), SilverSight.Game.Audio.Music.RenderSummitTense());
-        Assert.Contains(level.Def.Items, item => item.Id == SilverSight.Sim.Story.StoryBook.EvidenceItem(10) && item.Kind == ItemKind.Quest);
+        Assert.Contains(level.Def.Items, item => item.Id == SilverSight.Sim.Story.StoryBook.EvidenceItem(11) && item.Kind == ItemKind.Quest);
         Assert.DoesNotContain(BadgeKind.NeverSeen, Badges.OnOffer(level.Def));
         GameSim sim = Bays.NewSim(level, Summit.Bay, Difficulty.Agent);
         Assert.Equal(Summit.SnowSightMetres, sim.Guards.Tuning.SightMetres);

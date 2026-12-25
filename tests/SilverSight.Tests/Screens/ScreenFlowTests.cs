@@ -1,5 +1,6 @@
 using SilverSight.Game.Design;
 using SilverSight.Game.Screens;
+using SilverSight.Sim.Story;
 using SilverSight.Sim.Design;
 using SilverSight.Sim.Missions;
 using SilverSight.Sim.World;
@@ -191,7 +192,7 @@ public sealed class ScreenFlowTests : IDisposable
 
         // Three passes, each saying how far you have got on it; it opens on the middle one for a new file.
         FlowView passes = flow.View();
-        Assert.Equal(["AGENT         CASES CLOSED 0/14", "SECRET AGENT  CASES CLOSED 0/14", "COVERT AGENT  CASES CLOSED 0/14"], passes.Lines);
+        Assert.Equal(["AGENT         CASES CLOSED 0/16", "SECRET AGENT  CASES CLOSED 0/16", "COVERT AGENT  CASES CLOSED 0/16"], passes.Lines);
         Assert.Equal(1, passes.Selected);
 
         Press(flow, FlowKey.Right, FlowKey.Right, FlowKey.Confirm);
@@ -206,13 +207,45 @@ public sealed class ScreenFlowTests : IDisposable
     }
 
     [Fact]
-    public void TheCampaign_IsFourteenCases_NumberedOneToFourteen_EachOnce()
+    public void TheCampaign_IsSixteenCases_NumberedOneToSixteen_EachOnce()
     {
         // The desk once listed SHIPYARD and JUNGLE twice over (a merge kept both sides), which also threw
         // the ladder out: a case's place in the list is its number less one.
-        Assert.Equal(Enumerable.Range(1, 14), Cases.Campaign.Select(entry => entry.Number));
-        Assert.Equal(14, Cases.Campaign.Select(entry => entry.Id).Distinct().Count());
-        Assert.Equal(14, Cases.Campaign.Select(entry => entry.Title).Distinct().Count());
+        Assert.Equal(Enumerable.Range(1, 16), Cases.Campaign.Select(entry => entry.Number));
+        Assert.Equal(16, Cases.Campaign.Select(entry => entry.Id).Distinct().Count());
+        Assert.Equal(16, Cases.Campaign.Select(entry => entry.Title).Distinct().Count());
+        Assert.Equal(StoryProgress.Missions, Cases.Campaign.Count);
+    }
+
+    [Fact]
+    public void AFileFromBeforeTheCampaignGrew_KeepsWhatItClosed_AndTheTwoNewCasesAreOpenAndSealNothing()
+    {
+        // WORKSHOP and FREIGHTER went in at 10 and 13 (25 Dec 2026). A save file keeps a case under its id,
+        // so SUMMIT, TOWER and CAVES keep the ids they had as 10, 11 and 12: Gavin's file had closed all
+        // twelve that existed, and none of that may move to another case or be sealed behind a new one.
+        string Id(string title) => Cases.Campaign.Single(entry => entry.Title == title).Id;
+        Assert.Equal(("case.10", "case.11", "case.12"), (Id("Summit"), Id("Tower"), Id("Caves")));
+        Assert.All(Cases.Campaign.Take(9), entry => Assert.Equal($"case.{entry.Number:00}", entry.Id));
+
+        PersonnelFile file = new();
+        for (int old = 1; old <= 12; old++)
+        {
+            file = file.WithClosed($"case.{old:00}", 0, 300f + old);
+        }
+
+        CaseState State(string title) => Cases.StateOf(Cases.Campaign.Single(entry => entry.Title == title), 0, file);
+        Assert.All(new[] { "Barracks", "Prison", "Summit", "Tower", "Caves" }, title => Assert.Equal(CaseState.Closed, State(title)));
+        Assert.Equal(CaseState.Open, State("Workshop"));
+        Assert.Equal(CaseState.Open, State("Freighter"));
+        Assert.Equal(CaseState.Open, State("Lair"));
+        Assert.Equal(CaseState.Sealed, State("Countdown"));
+        Assert.Equal(310f + 0f, file.BestSeconds(Id("Summit"), 0));
+        Assert.Equal(12, CaseLadder.ClosedAt(Cases.CampaignBest(file), 0));
+
+        // And the story folder reads the same file by the new numbers: SUMMIT's page is open at 11, WORKSHOP's locked at 10.
+        StoryProgress progress = Cases.StoryProgressOf(file, null);
+        Assert.True(progress.Closed(11) && progress.Closed(12) && progress.Closed(14));
+        Assert.False(progress.Closed(10) || progress.Closed(13) || progress.Closed(15) || progress.Closed(16));
     }
 
     [Fact]
@@ -332,7 +365,7 @@ public sealed class ScreenFlowTests : IDisposable
 
         // The card in the drawer has the field time.
         Press(flow, FlowKey.Back, FlowKey.Back);
-        Assert.Equal("FILE 1   SPARROW  0/14  2:05  SECRET AGENT", flow.View().Lines[0]);
+        Assert.Equal("FILE 1   SPARROW  0/16  2:05  SECRET AGENT", flow.View().Lines[0]);
     }
 
     /// <summary>The desk scrolls round the pick now there are more folders than rows: move down until Platform's tab is shown.</summary>

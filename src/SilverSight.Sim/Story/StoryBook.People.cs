@@ -8,6 +8,9 @@ public static partial class StoryBook
     /// <summary>A gate nothing in the game can open yet: for a bar that never lifts.</summary>
     private static StoryGate Never => new(After: StoryProgress.Missions + 1);
 
+    /// <summary>SUMMIT's place in the story, where Ellery says what the favour was: 11 since WORKSHOP went in at 10 (D-182).</summary>
+    private const int Summit = 11;
+
     private static StorySheet Cover => new("cover", StoryPageKind.Cover)
     {
         Headings = [Typed("THE STORY SO FAR")],
@@ -34,7 +37,7 @@ public static partial class StoryBook
             Bar("Hask's pupil. One of two.", After(3)),
             Bar("Safe house: 14. Five knew.", After(4)),
             Bar("Absent 7 days, 9 years ago", After(5)),
-            Bar("Reason: wounded, flown out", After(10)),
+            Bar("Reason: wounded, flown out", After(Summit)),
             Bar("Second folder: this photo", After(6)),
             Bar("Charge: Sparrow is WARDEN", After(9)),
             Bar("Closing date: typed", new StoryGate(Evidence: 9)),
@@ -68,7 +71,7 @@ public static partial class StoryBook
                 Typed("Calm, kind, exact. Remembers birthdays."),
                 Typed("Took over Sparrow's radio herself.", After(7)),
                 Hask("She is WARDEN. H.", After(8)),
-                Typed("One favour, nine years ago, to save an agent. The agent was Sparrow.", After(10)),
+                Typed("One favour, nine years ago, to save an agent. The agent was Sparrow.", After(Summit)),
             ],
         };
 
