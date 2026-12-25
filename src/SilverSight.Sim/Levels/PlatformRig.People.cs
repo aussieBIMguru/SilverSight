@@ -104,19 +104,26 @@ public static partial class PlatformRig
             When = "0410 hours. Flat calm",
             Briefing =
             [
-                "Halcyon Platform went quiet two days ago. The men who took it hold two of the crew, and have a company scientist working under guard. Leave her unharmed.",
-                "Go in by boat, under the rig. Climb the leg to the gantries, find the lower door and work up. Copy the shipping files, get the crew to the helipad, and come back down to the boat.",
-                "The crew go out by helicopter, not you. Their guards will turn on them if they see you coming.",
+                "Halcyon Platform went quiet two days ago. The men who took it hold two of the crew, and have a company scientist working under guard.",
+                "Go in by boat. The Section wants the shipping files, and the crew alive: their guards will turn on them if they see you coming. They leave by helicopter. You go back to the boat.",
             ],
+
+            // Kept short enough that the rig's order is one spread: the Chief and Hask under the photograph.
             Notes =
             [
+                new DossierNote("ellery", "The scientist is not to be harmed. Bring the crew home, Sparrow. E."),
                 new DossierNote("hask", "Nobody on the gantries can reach an alarm. Deal with them there, quietly, and the rig sleeps on. H."),
-                new DossierNote("marsh", "Two cards on two guards: blue in the guards' room off the corridor, the other on whoever is minding the scientist. I do hope she is being difficult."),
+                new DossierNote("marsh", "Two doors want cards, and cards live in pockets. As for the scientist, I do hope she is being difficult."),
                 new DossierNote("quill", "Decoder, copier, jammer and one charge, all signed for. The charge is for the generator, if the Section asks for it done. Do not test it on the boat. Pemberton tested one on a boat."),
             ],
             Loadout = [new LoadoutItem("halden_s"), new LoadoutItem("wren9"), new LoadoutItem("knife"), new LoadoutItem("grenade", 1)],
             Kit = [ItemKind.Decoder, ItemKind.Copier, ItemKind.Jammer, ItemKind.Charge],
             SafeRooms = [PadRoom],
+            Cues =
+            [
+                new RadioCueDef("A blue card in the guards' room off this corridor") { Rooms = ["hub"], Seen = true },
+                new RadioCueDef("Whoever minds the scientist has the other card") { Rooms = ["west.ante"], Seen = true },
+            ],
 
             // A first guess: nobody has played it.
             TargetSeconds = 600f,

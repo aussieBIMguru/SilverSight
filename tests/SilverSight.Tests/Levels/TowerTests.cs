@@ -333,7 +333,7 @@ public sealed class TowerTests(ITestOutputHelper output)
         // In five: eighty beats, sixteen bars, at its own pace.
         Assert.Equal(80, SilverSight.Game.Audio.Music.TowerBeats);
         IReadOnlyList<SilverSight.Game.Audio.VoiceLine> clips = SilverSight.Game.Audio.Voices.AllLines();
-        IEnumerable<string> said = level.Def.Mission.Objectives.Select(objective => objective.Radio ?? string.Empty).Concat(level.Def.Mission.Cues.Select(cue => cue.Line));
+        IEnumerable<string> said = level.Def.Mission.Objectives.Select(objective => objective.Radio ?? string.Empty).Concat(level.Def.Mission.Cues.Where(cue => !cue.Seen).Select(cue => cue.Line));
         foreach (string line in said.Where(line => line.Length > 0))
         {
             Assert.Contains(clips, clip => clip.Voice == SilverSight.Game.Audio.Voices.Radio && clip.Text == line);

@@ -136,16 +136,14 @@ public static partial class Shipyard
         When = "0320 hours. A storm over the harbour",
         Briefing =
         [
-            "A freighter at the east end of this quay sails before light with crates that are not on her manifest. Put a tracker on her deck cargo and come away. Nobody is to know she was visited.",
-            "You go in by boat at the west end and up onto the warehouse roof. The quay is three fenced yards, and each gate wants a pass. The passes are on the men who watch from above: the marksman in the west crane has the first, the searchlight man on the harbour office the second, the marksman in the east crane the one for her gangway. They see what is lit. Put each down, go up for his pass, and go on east. A third marksman is on her bridge and a second searchlight on the long shed.",
-            "Your rifle is loud. There is a storm over the harbour: count three from each flash and fire under the thunder, and nobody will hear it. A silencer has been left in the open container at the south-east corner of the first rows. Leave by either boat.",
-            "At Secret Agent clearance and above: photograph what is in the open crate in the second rows, and put the yard's three cameras out; their breaker is in the harbour office. At Covert Agent clearance the two searchlight men are to go down, and no shot of yours is to be heard before they have.",
+            "The ledger's shipments leave from one commercial quay. A freighter at its east end sails before light with crates that are on nobody's manifest, and we should like to know where she takes them.",
+            "Put a tracker on her deck cargo and come away. Nobody is to know she was visited. The quay is fenced, lit and watched from above, and there is a storm over the harbour that will cover a good deal.",
         ],
         Notes =
         [
-            new DossierNote("ellery", "Control Officer Hask is not available. I shall be on your radio myself tonight. I am told I have a soothing voice. Do be careful, Sparrow. E."),
+            new DossierNote("ellery", "Control Officer Hask is not available. I shall be on your radio myself tonight. I am told I have a soothing voice. If you should see what is in those crates, Sparrow, I should not be sorry to hear it had come to harm. Do be careful. E."),
             new DossierNote("marsh", "Take a waterproof. I would say more, but these days one's notes are read. So: take a waterproof. O."),
-            new DossierNote("quill", "One Longacre, as loud as its maker intended. One Barnacle: a magnetic tracker. Keep away from pacemakers, compasses and Pemberton. One camera. There are rounds in the crane cabs if you can get up to them. Dry your feet afterwards."),
+            new DossierNote("quill", "One Longacre, as loud as its maker intended: there is thunder about, and a shot under it is a shot nobody heard. Something to quieten it went ahead and is in the first rows, in a container left open. One Barnacle: a magnetic tracker. Keep away from pacemakers, compasses and Pemberton. One camera. Dry your feet afterwards."),
         ],
         Handler = "ellery",
         Loadout = [new LoadoutItem("longacre"), new LoadoutItem("halden_s"), new LoadoutItem("knife")],
@@ -158,6 +156,7 @@ public static partial class Shipyard
         [
             new RadioCueDef("Sparrow, it is Ellery. Tonight you have me on the radio.") { Rooms = [WarehouseRoof] },
             new RadioCueDef("Count three from the lightning. Fire under the thunder.") { Rooms = [WarehouseRoof], NotBefore = 7f },
+            new RadioCueDef("Each gate wants a pass. The men on the cranes carry them") { Rooms = [WarehouseRoof], NotBefore = 14f, Seen = true },
             new RadioCueDef("West crane is clear. He has the first gate's pass. Go up.") { WhenDown = Snipers[0] },
             new RadioCueDef("Guard coming round the vans on your left. Wait for him.") { Box = [90f, 8f, 96f, 36f], Unless = "railyard" },
             new RadioCueDef("That light is out. He has the second gate's pass.") { WhenDown = Spotters[0] },

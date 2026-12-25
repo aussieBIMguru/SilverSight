@@ -187,7 +187,7 @@ public sealed class WorkshopTests(ITestOutputHelper output)
     public void EveryRadioLine_FitsARadioLine_AndTheMissionIsFourMinutesAtMost()
     {
         MissionDef mission = Workshop.Build().Mission!;
-        IEnumerable<string> radio = mission.Objectives.Select(objective => objective.Radio ?? string.Empty).Concat(mission.Cues.Select(cue => cue.Line));
+        IEnumerable<string> radio = mission.Objectives.Select(objective => objective.Radio ?? string.Empty).Concat(mission.Cues.Where(cue => !cue.Seen).Select(cue => cue.Line));
         Assert.All(radio, line => Assert.True(line.Length <= 90, $"'{line}' is {line.Length} characters."));
         Assert.Equal(3, radio.Count(line => line.Length > 0));
         // Four minutes is what it is played against. Left quite alone the siege would run a little

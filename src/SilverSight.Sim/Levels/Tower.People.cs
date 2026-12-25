@@ -170,15 +170,16 @@ public static partial class Tower
         When = "0210 hours",
         Briefing =
         [
-            Company + " has a tower in the city to itself and has never surveyed anything. It pays for an island. Its books will say which.",
-            "You go in from the roof. The top floor is the chairman's flat and the one below it is the partners': a few of the firm's own guards, and the cleaners, who are nobody's enemy. The records are a floor below that, in a strongroom. The combination will be somewhere a partner can find it.",
-            "Opening that safe will be noticed. The lifts lock the moment it is, so the way out is the stairs, and they will be coming up them. The stairs change ends at every floor: to go down you cross the building, the dealing floor and the front hall last.",
+            "She told you who pays for it. " + Company + " has a tower in the city to itself and has never surveyed anything. It pays for an island, and its books will say which.",
+            "You are put down on the roof at night and you leave by the street. It should be quiet at the top. It will not be quiet once their records are open, and it is a long way down.",
         ],
         Notes =
         [
+            new DossierNote("hask", "A few of the firm's own guards at the top, and the cleaners, who are nobody's enemy. The moment their strongroom is touched the lifts lock and the rest come up the stairs to meet you. I should be gone before they are organised. H."),
             new DossierNote("marsh", "The cleaners are Mrs Dunmore's people. I have had the same firm in for the office for years. Do let them finish their shift."),
-            new DossierNote("quill", "A silenced pistol, and the copier for the partners' ledger if you are asked for it: twenty seconds on their terminal, then bring it away. Their guard room is on the records floor and keeps a rifle, a shotgun, and the switch for the strongroom: three beams across it and a camera over the safe, and either one is the alarm. I should call there before you open anything."),
+            new DossierNote("quill", "The quiet pistol and a knife, and the copier for the partners' ledger if you are asked for it: twenty seconds on their terminal, then bring it away. Nothing louder on the list. Firms like that keep a guard room, and guard rooms keep what guards like. Pemberton worked in an office once. They still talk about it."),
         ],
+        NoOrder = true,
         Loadout = [new LoadoutItem("halden_s"), new LoadoutItem("knife")],
         Kit = [ItemKind.Copier],
 
@@ -196,6 +197,12 @@ public static partial class Tower
         [
             new RadioCueDef("You're down. West stair, then through their offices. Quietly, while you can.") { Rooms = [RoofMain], NotBefore = 2f },
             new RadioCueDef("Records floor. The strongroom is at the far end.") { Rooms = [Room(Records, "a")] },
+
+            // What the briefing used to say about the strongroom (Gavin, 25 Dec 2026: "security on the
+            // strongroom"), noticed on the floors themselves (R35).
+            new RadioCueDef("A partner will keep the strongroom's numbers on this floor") { Rooms = [Room(Executive, "a")], Seen = true },
+            new RadioCueDef("Their guard room has the switch for the strongroom") { Rooms = [Room(Records, "a")], Seen = true },
+            new RadioCueDef("The stairs change ends at every floor: cross the building") { Rooms = [Room(Trading, "a")], Seen = true },
             new RadioCueDef("That's the lobby. The street door is at the far end. Go.") { Rooms = [Room(Lobby, "a")] },
         ],
         Parties =

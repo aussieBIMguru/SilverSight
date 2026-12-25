@@ -138,17 +138,26 @@ public static partial class Barracks
         {
             Place = "A garrison in the hills. Snow",
             When = "0240 hours. Eleven below",
+            // The briefing's shape (R35): where things stand and what the job is for, then a few lines
+            // from each of the people who brief you. It does not say how; what it used to give away is
+            // shown by the place itself (Cues, below).
             Briefing =
             [
-                "The garrison holds a file on arms moving through the district, in the commandant's own safe. Bring it out unopened, to my hand only.",
-                "The wire is cut at the south-west corner. A uniform will take you across the camp. The man in the wash house is your size: first hut east of the motor pool, door on the far side.",
-                "His safe is wired. Find the box and cut it, or open it and run. A man in his front hall watches the door, and the hall is no place for a soldier: go in by the side door, behind him, and tread softly. It is kept locked; its key hangs in the wash house. Leave by the gate or the wire.",
+                "A garrison in the hills keeps a file its commandant has shown to nobody: who is moving arms through the district, and who is paid to look away. It is in his own safe, and by the end of the week it will be somewhere we cannot reach.",
+                "You go in over the wire tonight, cross the camp as one of them, and bring the file out. Getting in should be quiet. Getting out need not be.",
             ],
             Notes =
             [
-                new DossierNote("hask", "In their coat you are one of them. Gun away. Don't crouch, don't stand close. Keep clear of the officers. Their front hall and upstairs are not for you: in by the side door, up when no one is looking. H."),
+                new DossierNote("ellery", "Bring it out unopened, Sparrow, and to my hand only. Not the registry, not Control. I would not ask if it did not matter. E."),
+                new DossierNote("hask", "In their coat you are one of them, so be one: gun away, no crouching, and do not stand close to anybody. Officers know their own men. A soldier has no business in the commandant's end of the house, and his safe is wired to something. H."),
                 new DossierNote("marsh", "The uniform should fit. I guessed your measurements. I'm rarely wrong and never sorry."),
-                new DossierNote("quill", "Spare magazines by the wire. A rifle and grenades on the floor beside the lorries in the motor pool, for the way out. In the coat, an empty hand drops a man who trusts it. Quietly."),
+                new DossierNote("quill", "The quiet pistol and a knife, signed for. Spare magazines went ahead to the wire, and something louder is under a tarpaulin among their lorries, for the way out. In the coat, an empty hand drops a man who trusts it. Quietly."),
+            ],
+            Cues =
+            [
+                new RadioCueDef("A lit hut east of the motor pool: their wash house") { Box = [-1000f, -1000f, 1000f, 1000f], NotBefore = 4f, Seen = true },
+                new RadioCueDef("The wash house: a coat your size, and a key by the lockers") { Box = [58f, 75f, 71f, 87f], Seen = true },
+                new RadioCueDef("The front hall is watched. The side door is kept locked") { Box = [90f, 48f, 126f, 80f], Seen = true },
             ],
             Loadout = [new LoadoutItem("halden_s"), new LoadoutItem("knife")],
             // The front hall is the officers' and the duty watch's: a soldier comes in by the side door.

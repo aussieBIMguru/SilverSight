@@ -143,6 +143,14 @@ public sealed class WristComputer
                     _lines.Add(string.Empty);
                 }
 
+                // Then what each of the people who briefed you had to say, under their name (R35).
+                foreach (DossierNote note in mission.Def?.Notes ?? [])
+                {
+                    _lines.Add(Screens.DossierLayout.SectionName(note.From) + ":");
+                    Wrap(note.Text.ToUpperInvariant(), _lines);
+                    _lines.Add(string.Empty);
+                }
+
                 if (_lines.Count == 0)
                 {
                     _lines.Add("NO BRIEFING FOR THIS PLACE.");

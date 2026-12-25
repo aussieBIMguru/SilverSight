@@ -177,7 +177,8 @@ public sealed partial class GameSim
                 continue;
             }
 
-            Messages.Add(Mission.RadioPrefix + cue.Line.ToUpperInvariant());
+            // Something noticed is put on screen as it stands; anything else is said over the radio.
+            Messages.Add(cue.Seen ? cue.Line.ToUpperInvariant() : Mission.RadioPrefix + cue.Line.ToUpperInvariant());
 
             // One at a time, with a breath between: two said together would talk over each other.
             _cueQuietUntil = Seconds + CueGapSeconds;

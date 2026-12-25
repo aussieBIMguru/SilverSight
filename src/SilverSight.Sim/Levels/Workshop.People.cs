@@ -333,16 +333,14 @@ public static partial class Workshop
         When = "0050 hours. Rain",
         Briefing =
         [
-            "No folder. This is the back of a goods docket, and my pencil.",
-            "They want Quill before he can say what he built for her. He will not leave without his trunk, and he says he needs four minutes.",
-            "The arch has two doors on the yard. The yard has a gate on the street, and a coal stage where the wall is down. They will use both, and when that fails they will go for him and not for you.",
-            "His benches are covered in things that are not finished. He says each will work once. Carry them to where their tickets say, and set them. Bar what will bar.",
-            "At Secret Agent clearance and above: Marsh left an envelope in the signal cabin across the yard. Fetch it between their visits. At Covert Agent clearance: none of them sets foot inside the arch.",
+            "The night after the prison. The Registry is closed to you, and the one place left is Quill's workshop under a railway arch. The contractors who held you have found it too.",
+            "They want Quill before he can say what he built for her. He will not leave without his trunk, and he says he needs four minutes. Hold the arch until he has packed, and see him to the car.",
         ],
         Notes =
         [
-            new DossierNote("quill", "Four, two finished. The Door-Knocker goes on the gate pier. The Nightingale goes at the foot of the coal stage: face the other way. Pemberton faced it. Come back to me for the Kettle, which hangs inside the range door, and for the Obliging Hook, which is for the hoist in the loft, and whatever is on the hoist is for whoever is under it."),
-            new DossierNote("marsh", "The cabin's register, upstairs, under Tuesday. I was never there and nor was the envelope. Bring him a coat; he will forget. O."),
+            new DossierNote("hask", "No folder. This is the back of a goods docket, and my pencil. They will come by the street and over the wall, and when that fails they will go for him and not for you. Bar what will bar. I am too old to carry a trunk. H."),
+            new DossierNote("quill", "Nothing is issued, because nothing is finished. Four things on my benches will each work once, and each has a ticket tied to it that says where it likes to be. Come back to me for the last two. The Nightingale wants you facing the other way. Pemberton faced it."),
+            new DossierNote("marsh", "I am bringing the car, and I shall not be parking it twice. I left an envelope in the signal cabin, and I was never there. Bring him a coat. He will forget. O."),
         ],
         StartsUnarmed = true,
         NoOrder = true,
@@ -357,7 +355,11 @@ public static partial class Workshop
         Leavers = [new LeaverDef(Quill, "hold") { Line = QuillLeaves, WaitFor = "NOT WITHOUT QUILL: SEE HIM TO THE CAR" }],
         Unlocks = [new UnlockDef("hold", BackGate, 0f) { Message = "QUILL HAS PACKED: THE BACK GATE IS OPEN", Opens = true }],
         Parties = [new PartyDef(PartyLast) { After = "hold", AfterSeconds = LastPairSeconds, Call = "TWO MORE AT THE GATE, FOR QUILL: SEE HIM TO THE CAR" }],
-        Cues = [new RadioCueDef(ArriveRadio) { Rooms = [Front, Shop] }],
+        Cues =
+        [
+            new RadioCueDef(ArriveRadio) { Rooms = [Front, Shop] },
+            new RadioCueDef("Four tickets: gate pier, coal stage, range door, loft hoist") { Rooms = [Front, Shop], NotBefore = 8f, Seen = true },
+        ],
         Objectives =
         [
             new ObjectiveDef("hold", ObjectiveKind.Hold, "Hold the arch until Quill has packed") { Radio = PackedRadio },
