@@ -226,3 +226,15 @@ Each level's round file has the table of what was done ("Feedback"). What was no
 - Missions for other gaps in the story: BORDER (after SAFEHOUSE: home across a frontier), OPERA (after EMBASSY: Corvane asks to talk; he is otherwise seen once before the fight in LAIR), LODGINGS (after ARCHIVE: Hask's rooms the night he goes). Each has a paragraph and a place on `proposals/story_gaps.png`.
 - One more bonus mission ("None for now"): BRIDGE (nine years ago, the job in the missing week, Corvane as your partner), RANGE (Quill's proving ground against the clock), MERIDIAN (the house with the long table, with all the evidence). Each has a map.
 - LAIR's other layouts (the ride as the whole level; the crater in rings) and COUNTDOWN's (up the silo; three wings), and one long clock for COUNTDOWN in place of terminals that buy time.
+
+## Left by the reviews of the four new levels (R34, 25 Dec 2026)
+
+Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
+
+- **All four:** Agent may be too hard for an average player (bots only; D-191). No site photo for any dossier. No voice clip has been listened to. The ending's three scenes after COUNTDOWN are not built.
+- **A rule for who comes at which clearance**, so WORKSHOP can send fewer men on Agent only.
+- **WORKSHOP:** "over the wall" is a walled stair that reads as a blank box; men who reach Quill only stand by him; the car has no light or engine sound; Quill has a guard's voice; lathe, drill and hoist are boxes.
+- **FREIGHTER:** still shorter than CAVES (a second task on the bridge?); rain, lamps and deck do not lean with the sea; the gangway does not swing; crew below still in orange overalls; the briefing does not mention the engine room.
+- **LAIR:** the whole stretch comes to the first shot; the works car kills some of the garrison; a strafing player can fall into the lava; the tubes' roof is stepped; Corvane says "on the sideboard" of a letter on a small table; Quill's note does not mention vests or padlocks; the duel is lenient for a good player who arrives fresh.
+- **COUNTDOWN:** the count on the walls is a still picture (03:59, while Agent starts at 3:00); no men seen on other gantries (needs an opening through a floor); the missile leaves without flame; falling roof has no dust; a grenade over a rail lies in the air; the three 14 s waits at gates want playing.
+- **Engine:** a railed room edge with an opening is drawn as a wall; one stretch of a room's side holds only one opening (no window over a door).
