@@ -20,6 +20,12 @@ namespace SilverSight.Tests.Levels;
 /// </summary>
 public sealed class LairPlayTests(ITestOutputHelper output)
 {
+    /// <summary>
+    /// The longest a bot is given for the duel, in seconds. It was 240 when it was one fight with him
+    /// alone; it is three now, each with his house guard first and his comings and goings (R36).
+    /// </summary>
+    internal const float DuelMostSeconds = 300f;
+
     /// <summary>Fights Corvane with a bot until he is beaten, the player is down, or time runs out.</summary>
     internal static bool FightCorvane(GameSim sim, BotSkill skill, uint seed, float atMostSeconds)
     {
@@ -254,9 +260,12 @@ public sealed class LairPlayTests(ITestOutputHelper output)
             sim.Vitals.AddArmour(difficulty.ArmourToFind ? SilverSight.Sim.Player.PlayerVitals.MaxArmour : 0f);
             run.Walk((252.6f, 9f), LairFightTests.DuelStand);
             double began = sim.Seconds;
-            bool beaten = FightCorvane(sim, skill, seed, 240f);
+            bool beaten = FightCorvane(sim, skill, seed, DuelMostSeconds);
             won += beaten ? 1 : 0;
-            lines.Add($"{(beaten ? "won" : sim.PlayerDead ? "died" : "timed out")} in {sim.Seconds - began:0} s, health {sim.Vitals.Health:0}+{sim.Vitals.Armour:0}, he had {sim.Guards.DuellistLeft:0} left; {sim.Mission.Stats.Hits} hits of {sim.Mission.Stats.Shots}; he fired {sim.Events.Count(e => e.Kind == SimEventKind.GuardFired)}, {sim.Events.Count(e => e.Kind == SimEventKind.GuardFired && e.Amount > 0.5f)} aimed true");
+            lines.Add($"{(beaten ? "won" : sim.PlayerDead ? "died" : "timed out")} in {sim.Seconds - began:0} s, health {sim.Vitals.Health:0}+{sim.Vitals.Armour:0}, he had {sim.Guards.DuellistLeft:0} left; round {sim.DuelRound}, out {sim.DuelSpells} times; {sim.Mission.Stats.Hits} hits of {sim.Mission.Stats.Shots}; he fired {Fired(true, false)}, {Fired(true, true)} aimed true; his house guard {Fired(false, false)}, {Fired(false, true)}");
+
+            int Fired(bool his, bool trueOnly) => sim.Events.Count(e => e.Kind == SimEventKind.GuardFired
+                && (e.Subject == LairRun.Figure(level, Lair.Corvane)) == his && (!trueOnly || e.Amount > 0.5f));
         }
 
         output.WriteLine($"{clearance}: {player} beat Corvane {won} times in {fights}.");

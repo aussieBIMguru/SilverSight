@@ -172,6 +172,7 @@ public sealed partial class GameSim
         {
             Guards.Spoken.Add(new SpokenLine(People.SpeakerOf(_rideSpeaker), ride.Lines[_rideLine].Text, mouth, Shout: false, Story: true));
             _rideSaidUntil = RideSeconds + RideDef.SaidInSeconds(ride.Lines[_rideLine].Text);
+            _rideTurnLeft = RideTurnSeconds;
             _rideLine++;
             RideOfferHeard = _rideLine == ride.Lines.Length;
         }
@@ -181,9 +182,19 @@ public sealed partial class GameSim
         RideFacing = ride.FacesSpeaker && !RideShotFired && !PlayerDead && RideSeconds < _rideSaidUntil;
         if (RideFacing)
         {
-            TurnPlayerTo(speaker.Position + Vector3.UnitY * RideFaceHeight, ride.FaceDegreesPerSecond, stepSeconds, ride.FaceFreeDegrees, ride.FaceFreePitchDegrees);
+            // As each line begins, all the way round to him; and then the player has their little either way.
+            // (With the slack from the first they were left with him at the edge of the view.)
+            bool turning = _rideTurnLeft > 0f;
+            _rideTurnLeft -= stepSeconds;
+            TurnPlayerTo(speaker.Position + Vector3.UnitY * RideFaceHeight, ride.FaceDegreesPerSecond, stepSeconds,
+                turning ? 0f : ride.FaceFreeDegrees, turning ? 0f : ride.FaceFreePitchDegrees);
         }
     }
+
+    /// <summary>How long the player is turned squarely to a speaker as a line begins, in seconds, before the slack: enough to come right round at the usual rate. A first guess.</summary>
+    public const float RideTurnSeconds = 1.6f;
+
+    private float _rideTurnLeft;
 
     /// <summary>How far above a speaker's feet the player is turned to look, in metres: his face.</summary>
     public const float RideFaceHeight = 1.6f;

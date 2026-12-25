@@ -213,7 +213,7 @@ public sealed record DuelDef(string Who)
     public float OutSeconds { get; init; } = 16f;
 
     /// <inheritdoc cref="OutSeconds"/>
-    public float OutPerReaction { get; init; } = 8f;
+    public float OutPerReaction { get; init; } = 14f;
 
     /// <summary>How long he keeps out of reach between one spell out and the next in the same round, and between one round and the next, in seconds. First guesses.</summary>
     public float AwaySeconds { get; init; } = 7f;

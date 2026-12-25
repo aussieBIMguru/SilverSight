@@ -82,7 +82,12 @@ public sealed partial class Guards
     public bool DuellistHurt => _duellist >= 0 && BodyOf(_duellist).Health < _duelFull + DuelReserveHealth - 0.5f;
 
     /// <summary>True when the duellist has taken all he can, or has lost his gun: he should now yield.</summary>
-    public bool DuellistBeaten => _duellist >= 0 && _duelBegun && !_duelYielded && (BodyOf(_duellist).Health <= DuelReserveHealth || !_guards[_duellist].Armed);
+    /// <remarks>
+    /// In a fight in rounds only the last round can beat him: one great hit in an earlier one takes him
+    /// under for a step, before the round's floor gives back what it could not cost him (Guards.DuelRounds.cs).
+    /// </remarks>
+    public bool DuellistBeaten => _duellist >= 0 && _duelBegun && !_duelYielded
+        && ((BodyOf(_duellist).Health <= DuelReserveHealth && _duelFloor <= DuelReserveHealth) || !_guards[_duellist].Armed);
 
     /// <summary>True once the duellist has given up the fight.</summary>
     public bool DuellistYielded => _duelYielded;
@@ -483,7 +488,10 @@ public sealed partial class Guards
     {
         GuardState guard = _guards[index];
         FigureState body = _figures.States[guard.Figure];
-        bool far = ++_duelMoves % DuelFarMoveEvery == 0;
+
+        // (In a fight in rounds every move is a short one: he changes sides behind the scenes, by the way
+        // he comes out, and once out he is out. R36.)
+        bool far = !_duelRounds && ++_duelMoves % DuelFarMoveEvery == 0;
         Span<int> best = stackalloc int[DuelNearChoices], bestWay = stackalloc int[DuelNearChoices];
         Span<float> cost = stackalloc float[DuelNearChoices];
         int found = 0;

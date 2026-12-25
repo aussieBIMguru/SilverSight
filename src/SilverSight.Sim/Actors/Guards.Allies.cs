@@ -36,24 +36,30 @@ public sealed partial class Guards
         int gaveUp = 0;
         for (int i = 0; i < _guards.Length; i++)
         {
-            GuardState guard = _guards[i];
-            FigureState body = _figures.States[guard.Figure];
-            if (body.IsDown || body.Absent || guard.Posed || guard.Mind is GuardMind.Reserve or GuardMind.HandsUp or GuardMind.Down)
-            {
-                continue;
-            }
-
-            EndChat(i);
-            Halt(i);
-            StopFiring(guard);
-            Vector2 aside = new(-MathF.Cos(body.Yaw), MathF.Sin(body.Yaw));
-            DropGun(i, aside, nearby: true, events);
-            SetMind(i, GuardMind.HandsUp);
-            gaveUp++;
+            gaveUp += GivesUp(i, events) ? 1 : 0;
         }
 
         Frozen = true;
         return gaveUp;
+    }
+
+    /// <summary>One man gives up: gun down, hands up. False if he was in no state to.</summary>
+    private bool GivesUp(int index, List<SimEvent> events)
+    {
+        GuardState guard = _guards[index];
+        FigureState body = _figures.States[guard.Figure];
+        if (body.IsDown || body.Absent || guard.Posed || guard.Mind is GuardMind.Reserve or GuardMind.HandsUp or GuardMind.Down)
+        {
+            return false;
+        }
+
+        EndChat(index);
+        Halt(index);
+        StopFiring(guard);
+        Vector2 aside = new(-MathF.Cos(body.Yaw), MathF.Sin(body.Yaw));
+        DropGun(index, aside, nearby: true, events);
+        SetMind(index, GuardMind.HandsUp);
+        return true;
     }
 
     /// <summary>One step of a guard who is being told about an ally: true if that is all he does this step.</summary>

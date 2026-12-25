@@ -128,6 +128,11 @@ public sealed partial class GameSim
                 DuelBeaten = true;
                 DuelStage = DuelStage.None;
                 Guards.YieldDuel(Events);
+                foreach (int wave in _duelWaves)
+                {
+                    Guards.WaveGivesUp(wave, Events);
+                }
+
                 SayInDuel(duel.BeatenLine);
             }
             else

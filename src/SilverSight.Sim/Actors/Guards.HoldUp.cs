@@ -73,6 +73,10 @@ public sealed partial class Guards
         GuardState guard = _guards[index];
         FigureState body = _figures.States[guard.Figure];
         Face(index, player.Feet);
+        if (guard.GaveUpForGood)
+        {
+            return;
+        }
 
         Vector3 chest = body.Position + Vector3.UnitY * ChestHeight;
         Vector2 toHim = new(body.Position.X - player.Feet.X, body.Position.Z - player.Feet.Z);

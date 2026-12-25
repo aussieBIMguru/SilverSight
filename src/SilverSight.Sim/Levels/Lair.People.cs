@@ -14,17 +14,14 @@ public static partial class Lair
     public const string Corvane = "corvane", CorvaneRiding = Corvane;
 
     /// <summary>
-    /// The waves his house guard come in by, one for each of the duel's three rounds: the pair who
-    /// always come, the one more from Secret Agent up, and the one more again on Covert Agent (rounds
-    /// two and three only). Above the parties' waves. First guesses, set with the bots (R36).
+    /// The waves his house guard come in by. A pair for each of the duel's three rounds, at every
+    /// clearance; one more in the last from Secret Agent up; and on Covert Agent one more in the second
+    /// and one more again in the last. Above the parties' waves. First guesses, set with the bots (R36).
     /// </summary>
     public static IReadOnlyList<int> RoundWaves { get; } = [10, 11, 12];
 
     /// <inheritdoc cref="RoundWaves"/>
-    public static IReadOnlyList<int> RoundWavesSecret { get; } = [13, 14, 15];
-
-    /// <inheritdoc cref="RoundWaves"/>
-    public static IReadOnlyList<int> RoundWavesCovert { get; } = [16, 17, 18];
+    public const int SecondRoundWaveCovert = 13, LastRoundWaveSecret = 14, LastRoundWaveCovert = 15;
 
     /// <summary>What the screen says as each round begins, as he comes out, as he goes back, and as he goes back having lost the round (R36; for Gavin to check).</summary>
     public static IReadOnlyList<string> RoundCalls { get; } =
@@ -38,8 +35,22 @@ public static partial class Lair
     public const string CorvaneOut = "CORVANE IS OUT: HE CAN BE HURT NOW", CorvaneBack = "CORVANE HAS GONE BACK BEHIND THE BAIZE DOOR",
         CorvaneRoundLost = "THAT ROUND IS YOURS: CORVANE HAS GONE BACK";
 
-    /// <summary>Where he walks to from his car as the cars come in: up the north stair, to the back of the first box of that gallery.</summary>
-    public const string CorvaneEntersBy = "duel.gallery.n.w.back";
+    /// <summary>
+    /// Where he walks to from his car as the cars come in: up the south stair, whose foot is just inside
+    /// his own door, to the back of the first box of that gallery. (Not the north one: he would cross
+    /// the main doorway under the nose of a player who ran for it.)
+    /// </summary>
+    public const string CorvaneEntersBy = "duel.gallery.s.w.back";
+
+    /// <summary>How long before the cars stop he turns from his glass, in seconds: he is at his door as they come to rest. A first guess.</summary>
+    public const float CorvaneLeadSeconds = 2.6f;
+
+    /// <summary>
+    /// How much longer he stands at each place for every second a guard at this clearance takes to react,
+    /// and how long he keeps away between one spell out and the next, in seconds. Set with the bots (R36);
+    /// first guesses until played.
+    /// </summary>
+    public const float CorvaneStandPerReaction = 1.2f, CorvaneAwaySeconds = 5f;
 
     /// <summary>Who carries each door's card: the tubes' foreman, the works' chief, the house guard's captain.</summary>
     public static IReadOnlyList<string> CardHolders { get; } = ["tubes.foreman", "works.chief", "house.captain"];
@@ -120,9 +131,6 @@ public static partial class Lair
     /// (the usual are 0.2 and 0.45): raised by as much as the tubes' own light was. First guesses.
     /// </summary>
     public const float SeenDarkBelow = 0.3f, SeenLitAbove = 0.58f;
-
-    /// <summary>The box he is stood in when the car arrives: the middle one of the north gallery.</summary>
-    public const string CorvaneStartsAt = "duel.gallery.n.m";
 
     private static void BuildPeople(LevelBuilder b)
     {
@@ -231,11 +239,9 @@ public static partial class Lair
         Helpers(RoundWaves[1], RideOther, house, (243f, OtherZ0 + 2.2f), (246.6f, OtherZ0 + 2.2f));
         Helpers(RoundWaves[2], ServiceWay("n"), houseWoman, (286.8f, northWay));
         Helpers(RoundWaves[2], ServiceWay("s"), house, (286.8f, southWay));
-        Helpers(RoundWavesSecret[0], ServiceBack, house, (290.7f, 5f));
-        Helpers(RoundWavesSecret[1], ServiceWay("n"), house, (288f, northWay));
-        Helpers(RoundWavesSecret[2], RideOther, houseWoman, (244.8f, OtherZ0 + 2.6f));
-        Helpers(RoundWavesCovert[1], ServiceWay("s"), house, (288f, southWay));
-        Helpers(RoundWavesCovert[2], ServiceBack, house, (290.7f, 11f));
+        Helpers(SecondRoundWaveCovert, ServiceWay("n"), house, (288f, northWay));
+        Helpers(LastRoundWaveSecret, RideOther, houseWoman, (244.8f, OtherZ0 + 2.6f));
+        Helpers(LastRoundWaveCovert, ServiceBack, house, (290.7f, 11f));
 
         void Helpers(int wave, string room, string outfit, params (float X, float Z)[] at)
         {
@@ -322,12 +328,13 @@ public static partial class Lair
             HealthScale = CorvaneHealthScale, BeginLine = DuelBegins, BeatenLine = DuelBeaten, SparedLine = DuelSpared, LeavesBy = CorvaneLeavesBy,
 
             // R36: he walks in ahead of you, and the fight is in three rounds.
-            EntersBy = CorvaneEntersBy,
+            EntersBy = CorvaneEntersBy, EnterLeadSeconds = CorvaneLeadSeconds,
+            StandPerReaction = CorvaneStandPerReaction, AwaySeconds = CorvaneAwaySeconds,
             Rounds =
             [
-                new DuelRoundDef(RoundCalls[0]) { Waves = [new DuelWaveDef(RoundWaves[0]), new DuelWaveDef(RoundWavesSecret[0], "secret")] },
-                new DuelRoundDef(RoundCalls[1]) { Waves = [new DuelWaveDef(RoundWaves[1]), new DuelWaveDef(RoundWavesSecret[1], "secret"), new DuelWaveDef(RoundWavesCovert[1], "covert")] },
-                new DuelRoundDef(RoundCalls[2]) { Waves = [new DuelWaveDef(RoundWaves[2]), new DuelWaveDef(RoundWavesSecret[2], "secret"), new DuelWaveDef(RoundWavesCovert[2], "covert")] },
+                new DuelRoundDef(RoundCalls[0]) { Waves = [new DuelWaveDef(RoundWaves[0])] },
+                new DuelRoundDef(RoundCalls[1]) { Waves = [new DuelWaveDef(RoundWaves[1]), new DuelWaveDef(SecondRoundWaveCovert, "covert")] },
+                new DuelRoundDef(RoundCalls[2]) { Waves = [new DuelWaveDef(RoundWaves[2]), new DuelWaveDef(LastRoundWaveSecret, "secret"), new DuelWaveDef(LastRoundWaveCovert, "covert")] },
             ],
             OutMessage = CorvaneOut, AwayMessage = CorvaneBack, RoundLostMessage = CorvaneRoundLost,
         },

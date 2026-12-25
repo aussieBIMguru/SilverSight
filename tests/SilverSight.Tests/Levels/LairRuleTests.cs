@@ -243,14 +243,20 @@ public sealed class LairRuleTests(ITestOutputHelper output)
         Assert.True(sim.RideOfferHeard && !sim.RideShotFired);
         Assert.Equal([.. Lair.Offer.Select(line => line.Text)], sim.Guards.Spoken.Where(line => line.Story).Select(line => line.Text).ToArray());
         Assert.Contains(Lair.RideEnds, sim.Messages);
-        Assert.True(sim.Figures.States[speaker].Absent);
 
-        // The rock it left has come round to stand ahead of it, in the gap before the landing.
+        // (R36, Gavin: "he just vanishes at the end". He used to be gone from his car here, and another
+        // figure there on a gallery. He is one man now, and still in the world. How he walks in is
+        // LairRoundsTests', since nobody walks in this one.)
+        Assert.Equal(speaker, duellist);
+        Assert.False(sim.Figures.States[speaker].Absent);
+
+        // The rock at the far side stands ahead of it, in the gap before the landing. (R36: a face of its
+        // own; the one the car left used to come round to be it.)
         PassingDef passing = level.Def.Passing!;
-        PropDef rock = level.Props[LairRun.Prop(level, "crater.rock.north")].Def;
+        PropDef rock = level.Props[LairRun.Prop(level, "crater.rock.north.ahead")].Def;
         Assert.InRange(passing.Where(rock.Min.X, sim.State.LandTravelled), 249.02f, 249.3f);
 
-        // Corvane is now in the dining room, waiting; and the way to him is open.
+        // The way to him is open.
         run.Wait(0.2f);
         Assert.False(sim.Figures.States[duellist].Absent);
         Assert.False(sim.DuelBegun);
@@ -277,7 +283,11 @@ public sealed class LairRuleTests(ITestOutputHelper output)
         Assert.True(sim.RideShotFired);
         Assert.False(sim.RideOfferHeard);
         Assert.Equal([Lair.Offer[0].Text, Lair.OfferShot], sim.Guards.Spoken.Where(line => line.Story).Select(line => line.Text).ToArray());
-        Assert.Equal(Figures.FullHealth, sim.Figures.States[speaker].Health);
+
+        // (R36: he is the duellist from the moment his car comes in, so what he can take is the fight's.)
+        Assert.False(sim.Guards.DuellistHurt);
+        Assert.Equal(Figures.FullHealth * sim.Guards.Tuning.HealthScale * Lair.CorvaneHealthScale, sim.Guards.DuellistLeft, 1);
+        Assert.True(sim.Figures.States[speaker].IsAlive);
         Assert.True(sim.Mission.Stats.Shots >= 4);
         Assert.Equal(0, sim.Mission.Stats.Hits);
     }
@@ -288,18 +298,24 @@ public sealed class LairRuleTests(ITestOutputHelper output)
         Level level = LairTests.Build();
         GameSim sim = LairTests.Quiet(level, "agent", new Vector3(236f, Lair.FloorY, 9f));
         LairRun run = new(sim);
+
+        // (R36: his house guard are not in this one: the rounds are LairRoundsTests'. He comes out the
+        // sooner for there being nobody to deal with. He walks in from his car, and is let get there.)
+        run.SendSoldiersAway();
+        sim.Guards.Frozen = false;
         RideAcross(sim, run);
-        run.Wait(0.2f);
+        run.Wait(8f);
         int guard = LairRun.Guard(sim, Lair.Corvane), figure = sim.Guards.All[guard].Figure;
         FigureState body = sim.Figures.States[figure];
         float full = Figures.FullHealth * sim.Guards.Tuning.HealthScale * Lair.CorvaneHealthScale;
         Assert.Equal(full, sim.Guards.DuellistLeft, 1);
         Assert.Equal(3f, Lair.CorvaneHealthScale);
         Assert.True(body.HeadProof);
-        Assert.Equal(GuardMind.Reserve, sim.Guards.All[guard].Mind);
+
+        // (R36: on his feet, not held in reserve: he walked in.)
+        Assert.Equal(GuardMind.Post, sim.Guards.All[guard].Mind);
 
         // It begins when you step into the room.
-        sim.Guards.Frozen = false;
         run.Walk((252.6f, 9f), (257.4f, 9f));
         run.Wait(0.2f);
         Assert.True(sim.DuelBegun);
@@ -308,13 +324,18 @@ public sealed class LairRuleTests(ITestOutputHelper output)
         Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("corvane"));
 
         // A round in the head hurts him four times over, and no more: it is not the end of him.
-        FigureHit head = sim.Figures.ApplyHit(figure, new BodyHit(BodyPart.Head, 5f, Vector3.Zero, Vector3.UnitZ), 30f, Vector3.UnitX, body.Position + Vector3.UnitY * 1.6f, sim.Seconds, sim.Events);
-        Assert.Equal((120f, false), (head.Damage, head.WentDown));
-        Assert.Equal(full - 120f, sim.Guards.DuellistLeft, 1);
+        // (R36: he can be hurt only once he has come out, and a round of the fight costs him a third and
+        // no more; so the head shot is a light one, to be seen whole.)
+        run.Wait(30f, () => sim.DuelStage == DuelStage.Out);
+        Assert.Equal(DuelStage.Out, sim.DuelStage);
+        FigureHit head = sim.Figures.ApplyHit(figure, new BodyHit(BodyPart.Head, 5f, Vector3.Zero, Vector3.UnitZ), 15f, Vector3.UnitX, body.Position + Vector3.UnitY * 1.6f, sim.Seconds, sim.Events);
+        Assert.Equal((60f, false), (head.Damage, head.WentDown));
+        Assert.Equal(full - 60f, sim.Guards.DuellistLeft, 1);
         run.Wait(0.1f);
         Assert.False(sim.DuelBeaten);
 
-        // "Always moving, never in the open" (R34). Over a minute, with someone stood on the floor inside
+        // "Always moving, never in the open" (R34). Over a minute of him out (R36: he now goes back
+        // between spells, and that time is not counted), with someone stood on the floor inside
         // the door: he shows himself a dozen times or so at several places on both sides, never long at
         // one, and fires from them. Between places he is in no open room, and the player on the floor
         // cannot see his chest: he goes along the backs of the galleries and the aisles, and round
@@ -325,11 +346,21 @@ public sealed class LairRuleTests(ITestOutputHelper output)
         DuelDef duel = level.Def.Mission!.Duel!;
         float stoodLongest = 0f, stood = 0f, hiddenSeconds = 0f, seenHidden = 0f;
         int shows = 0;
-        bool wasStood = false;
-        for (int i = 0; i < 60 * 60; i++)
+        bool wasStood = false, atIt = false;
+        for (int i = 0, out60 = 0; out60 < 60 * 60 && i < 60 * 240; i++)
         {
             sim.Step(PlayerCommand.Idle, LairTests.Step);
             sim.Vitals.Heal(100f);
+            // (Each time out is counted from when he reaches his first place: until then he is still
+            // coming up from the passage, which he never had to do before R36.)
+            atIt = sim.DuelStage == DuelStage.Out && (atIt || !sim.Guards.DuellistMoving);
+            if (!atIt)
+            {
+                (wasStood, stood) = (false, 0f);
+                continue;
+            }
+
+            out60++;
             bool stands = !sim.Guards.DuellistMoving;
             stood = stands ? stood + LairTests.Step : 0f;
             stoodLongest = MathF.Max(stoodLongest, stood);
@@ -344,7 +375,7 @@ public sealed class LairRuleTests(ITestOutputHelper output)
             {
                 string room = level.Rooms[body.Room].Def.Id;
                 through.Add(room.StartsWith("backstair", StringComparison.Ordinal) ? "backstair" : room.StartsWith("gallery", StringComparison.Ordinal) ? "gallery" : room);
-                Assert.DoesNotContain(room, duel.Open);
+                Assert.False(duel.Open.Contains(room), $"Between places he was in {room}, at {body.Position}, bound for {sim.Guards.DuellistPlace}, spell {sim.DuelSpells}.");
                 hiddenSeconds += LairTests.Step;
                 seenHidden += level.HasLineOfSight(sim.State, sim.Player.Eye, body.Position + Vector3.UnitY * 1.2f, sim.Player.Room) ? LairTests.Step : 0f;
             }
@@ -363,6 +394,8 @@ public sealed class LairRuleTests(ITestOutputHelper output)
         Assert.All(Lair.CorvaneCovers, cover => Assert.DoesNotContain(level.FindPad(cover)!.Room, duel.Open));
 
         // The last of what he can take: he is beaten, not dead. The gun falls, and the lift lets go.
+        // (R36: the last of the last round. The two before it cannot beat him, whatever is put into him.)
+        LoseRounds(sim, run, figure, downTo: duel.Rounds.Length);
         sim.Figures.Hurt(figure, sim.Guards.DuellistLeft - 1f, sim.Seconds, sim.Events);
         run.Wait(0.1f);
         Assert.False(sim.DuelBeaten);
@@ -387,7 +420,25 @@ public sealed class LairRuleTests(ITestOutputHelper output)
         Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
     }
 
-    /// <summary>Rides across, walks in, and wears Corvane down to the point he yields.</summary>
+    /// <summary>Has Corvane lose each round of the duel up to the one given, and waits until he is out to fight in that one.</summary>
+    internal static void LoseRounds(GameSim sim, LairRun run, int figure, int downTo)
+    {
+        for (int step = 0; step < 60 * 300 && !(sim.DuelRound == downTo && sim.DuelStage == DuelStage.Out); step++)
+        {
+            if (sim.DuelStage == DuelStage.Out)
+            {
+                sim.Figures.Hurt(figure, 1000f, sim.Seconds, sim.Events);
+            }
+
+            run.Wait(LairTests.Step);
+            sim.Vitals.Heal(100f);
+            Assert.False(sim.DuelBeaten);
+        }
+
+        Assert.Equal((downTo, DuelStage.Out), (sim.DuelRound, sim.DuelStage));
+    }
+
+    /// <summary>Rides across, walks in, and wears Corvane down to the point he yields. His house guard are not there (LairRoundsTests has them).</summary>
     private static (GameSim Sim, LairRun Run, int Guard) Beaten(Level level)
     {
         GameSim sim = LairTests.Quiet(level, "agent", new Vector3(236f, Lair.FloorY, 9f));
@@ -395,15 +446,19 @@ public sealed class LairRuleTests(ITestOutputHelper output)
 
         // (Started on the platform, so the red door is taken as opened with its card.)
         sim.Devices.Status[LairRun.Device(level, Lair.RedReader)].Opened = true;
-        RideAcross(sim, run);
+        run.SendSoldiersAway();
         sim.Guards.Frozen = false;
+        RideAcross(sim, run);
+        run.Wait(8f);
         sim.Vitals.AddArmour(1000f);
         run.Walk((252.6f, 9f), (258.6f, 9f));
         run.Wait(0.2f);
         int guard = LairRun.Guard(sim, Lair.Corvane);
         FigureState body = sim.Guards.BodyOf(guard);
 
-        // He is worn down at a moment when he is stood somewhere in plain view, so what follows can be seen.
+        // Two rounds lost (R36), and then he is worn down at a moment when he is stood somewhere in plain
+        // view, so what follows can be seen.
+        LoseRounds(sim, run, sim.Guards.All[guard].Figure, level.Def.Mission!.Duel!.Rounds.Length);
         bool InView() => !sim.Guards.DuellistMoving && level.HasLineOfSight(sim.State, sim.Player.Eye, body.Position + Vector3.UnitY * 1.6f, sim.Player.Room);
         for (int i = 0; i < 60 * 60 && !InView(); i++)
         {

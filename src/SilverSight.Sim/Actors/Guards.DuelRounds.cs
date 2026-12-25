@@ -1,4 +1,5 @@
 using System.Numerics;
+using SilverSight.Sim.Core;
 using SilverSight.Sim.World;
 
 namespace SilverSight.Sim.Actors;
@@ -44,6 +45,22 @@ public sealed partial class Guards
             if (guard.Wave == wave && guard.Mind is GuardMind.Post or GuardMind.Patrol && !_figures.States[guard.Figure].IsDown)
             {
                 Hunt(i, towards, room);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The duel is over: whoever is left of one wave of its helpers lays down his gun and puts his hands
+    /// up, and stays that way. What becomes of the beaten man is then decided with nobody shooting.
+    /// </summary>
+    public void WaveGivesUp(int wave, List<SimEvent> events)
+    {
+        for (int i = 0; i < _guards.Length; i++)
+        {
+            if (_guards[i].Wave == wave && i != _duellist && GivesUp(i, events))
+            {
+                _guards[i].GaveUpForGood = true;
+                CarryGunFor(i);
             }
         }
     }
@@ -137,8 +154,8 @@ public sealed partial class Guards
     }
 
     /// <summary>
-    /// He comes out again: from the back way he went in by, or another if the player is watching that
-    /// one, and on to one of his places to fire. False if he was not withdrawn.
+    /// He comes out again: from any of his back ways that the player is not watching, by chance, and on
+    /// to one of his places near it to fire. False if he was not withdrawn.
     /// </summary>
     public bool ComeOutDuellist(in PlayerSeen player)
     {
@@ -151,18 +168,13 @@ public sealed partial class Guards
         FigureState body = BodyOf(_duellist);
         if (body.Absent && _duelWays.Length > 0)
         {
-            int way = -1;
-            float furthest = -1f;
-            for (int i = 0; i < _duelWays.Length; i++)
+            // Any of them that nobody is looking at, by chance: which side he comes from is not to be
+            // known. If all are being looked at, the one he went in by.
+            int way = -1, first = Math.Min(_duelWays.Length - 1, (int)(_random.NextFloat() * _duelWays.Length));
+            for (int i = 0; i < _duelWays.Length && way < 0; i++)
             {
-                // The one he went in by if nobody is looking at it; failing that the furthest from the player that nobody is looking at.
-                int at = (Math.Max(_duelWayAt, 0) + i) % _duelWays.Length;
-                bool seen = _level.HasLineOfSight(_state, player.Eye, _duelWays[at] + Vector3.UnitY * 1.3f, player.Room);
-                float metres = Vector3.Distance(_duelWays[at], player.Feet);
-                if (!seen && (i == 0 || metres > furthest))
-                {
-                    (way, furthest) = (at, i == 0 ? float.MaxValue : metres);
-                }
+                int at = (first + i) % _duelWays.Length;
+                way = _level.HasLineOfSight(_state, player.Eye, _duelWays[at] + Vector3.UnitY * 1.3f, player.Room) ? -1 : at;
             }
 
             way = way >= 0 ? way : Math.Max(_duelWayAt, 0);

@@ -85,7 +85,7 @@ public sealed class LairFightTests(ITestOutputHelper output)
                 float before = sim.Vitals.Health + sim.Vitals.Armour;
                 run.Walk((252.6f, 9f), DuelStand);
                 double began = sim.Seconds;
-                bool beaten = LairPlayTests.FightCorvane(sim, skill, seed, 240f);
+                bool beaten = LairPlayTests.FightCorvane(sim, skill, seed, LairPlayTests.DuelMostSeconds);
                 beatHim += beaten ? 1 : 0;
                 duel = $" THE DUEL: {(beaten ? "WON" : sim.PlayerDead ? "died" : "timed out")} in {sim.Seconds - began:0} s, cost {before - sim.Vitals.Health - sim.Vitals.Armour:0} of {before:0}, he had {sim.Guards.DuellistLeft:0} left.";
             }

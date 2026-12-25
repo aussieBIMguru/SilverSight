@@ -89,7 +89,7 @@ public sealed partial class Guards
             for (int i = 0; i < _guards.Length; i++)
             {
                 GuardState guard = _guards[i];
-                if (_figures.States[guard.Figure].IsDown || guard.Def.Dummy || guard.Mind is GuardMind.Reserve or GuardMind.Down)
+                if (_figures.States[guard.Figure].IsDown || guard.Def.Dummy || guard.GaveUpForGood || guard.Mind is GuardMind.Reserve or GuardMind.Down)
                 {
                     continue;
                 }
