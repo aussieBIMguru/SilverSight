@@ -25,8 +25,11 @@ public static partial class Ending
     /// <summary>The middle of the out-tray, at the desk's east end.</summary>
     public static readonly Vector3 OutTray = new(4.78f, TableY, 2.5f);
 
-    /// <summary>Where Pemberton stands, in the corridor outside the open door.</summary>
-    public static readonly Vector3 PembertonStands = new(-0.95f, 0f, 3.7f);
+    /// <summary>The middle of the office's door, along its west wall; and where Pemberton stands in the corridor outside it: in line with the middle of the door as the camera sees it, so his raised arm shows.</summary>
+    public const float OfficeDoorZ = 3.7f;
+
+    /// <inheritdoc cref="OfficeDoorZ"/>
+    public static readonly Vector3 PembertonStands = new(-0.95f, 0f, 3.36f);
 
     /// <summary>The chair in the plain room, and the middle of the table in front of it.</summary>
     public static readonly Vector3 PlainSeat = new(22.3f, 0f, 1.3f), PlainTable = new(22.3f, TableY, 2f);
@@ -42,18 +45,19 @@ public static partial class Ending
         RoomLook panelled = new("wall_panelled", "parquet", "ceiling_plaster"), passage = new("wall_office", "carpet_grey", "ceiling_panels");
         string office = b.Box(Office, 0f, 0f, 8f, 7f, 0f, 3.2f, panelled, room => room with
         {
-            Ambient = new Vector3(0.2f, 0.19f, 0.18f), Fog = Indoors, TextureMetres = 3.2f, LightCell = 0.5f,
+            Ambient = new Vector3(0.27f, 0.26f, 0.25f), Fog = Indoors, TextureMetres = 3.2f, LightCell = 0.5f,
         });
         string corridor = b.Box(Corridor, -2.4f, 1f, -0.2f, 6.4f, 0f, 2.8f, passage, room => room with
         {
             Ambient = new Vector3(0.24f, 0.24f, 0.25f), Fog = Indoors, TextureMetres = 2.8f,
         });
-        b.Doorway(office, corridor, new Vector2(-0.1f, PembertonStands.Z), 1.2f, 2.15f, new RoomLook("joinery", "parquet", "joinery"));
+        b.Doorway(office, corridor, new Vector2(-0.1f, OfficeDoorZ), 1.2f, 2.15f, new RoomLook("joinery", "parquet", "joinery"));
         b.Pad("bay." + bay, office, new Vector3(7.2f, 0f, 6.2f), FaceNorth);
 
         // Morning through the window behind the desk, the desk's own lamp, and the corridor's.
-        b.Staged("office.window", office, new Vector3(2.9f, 0.95f, 0.02f), new Vector3(5.1f, 2.75f, 0.07f), "window_day");
-        b.BareLamp("office.day", office, new Vector3(4f, 2.1f, 0.6f), new Vector3(0.82f, 0.86f, 0.95f), 7.5f);
+        b.Scenery("office.window", office, new Vector3(2.95f, 0.8f, 0.02f), new Vector3(5.05f, 2.9f, 0.07f), "window_day_glow", 2.1f);
+        b.BareLamp("office.day", office, new Vector3(4f, 2.3f, 0.7f), new Vector3(1f, 0.98f, 0.95f), 9.5f);
+        b.BareLamp("office.day.floor", office, new Vector3(4.6f, 2.6f, 4.6f), new Vector3(0.5f, 0.48f, 0.44f), 6.5f);
         b.BareLamp("office.desk", office, new Vector3(3.2f, TableY + 0.5f, 2.4f), new Vector3(0.9f, 0.72f, 0.45f), 3.2f);
         b.Lamp("corridor.lamp", corridor, new Vector3(-1.3f, 2.75f, 3.7f), new Vector3(0.8f, 0.8f, 0.74f), 5f, breakable: false);
 
@@ -115,7 +119,7 @@ public static partial class Ending
         RoomLook bare = new("concrete_wall", "prison_lino", "ceiling_panels");
         string plain = b.Box(PlainRoom, 20f, 0f, 24.6f, 4.4f, 0f, 2.7f, bare, room => room with
         {
-            Ambient = new Vector3(0.11f, 0.11f, 0.12f), Fog = Indoors, TextureMetres = 2.7f, LightCell = 0.5f,
+            Ambient = new Vector3(0.2f, 0.2f, 0.21f), Fog = Indoors, TextureMetres = 2.7f, LightCell = 0.5f,
         });
         b.Lamp("plain.lamp", plain, new Vector3(PlainTable.X, 2.65f, PlainTable.Z), new Vector3(0.95f, 0.92f, 0.8f), 5.2f, breakable: false);
         Table(b, plain, "plain.table", PlainTable.X - 0.75f, PlainTable.Z - 0.38f, PlainTable.X + 0.75f, PlainTable.Z + 0.38f, "wood_dark");

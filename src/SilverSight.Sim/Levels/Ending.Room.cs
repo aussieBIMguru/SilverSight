@@ -46,9 +46,9 @@ public static partial class Ending
     public static string NextFileTexture(EndingFacts facts) => facts.AllEvidence ? "file_sparrow" : "file_plain";
 
     /// <summary>
-    /// The room: long, dark and expensive. One lamp hangs low over the head of the table, shaded so that
-    /// it lights the wood, the files and the hands on it and no face; two dim lights on the walls behind
-    /// are only enough to give the people at the table an outline.
+    /// The room: long, dark and expensive. Three lamps hang low along the table, shaded so that they light
+    /// the wood, the files and nobody's face; dim lights on the walls behind are only enough to give the
+    /// people at the table an outline.
     /// </summary>
     private static void BuildRoom(LevelBuilder b, string bay, EndingFacts facts)
     {
@@ -73,20 +73,25 @@ public static partial class Ending
             b.Figure(MemberPrefix + (i + 1), room, new Vector3(x, 0f, z), north ? FaceSouth : FaceNorth, clips[i], outfits[i]);
         }
 
-        // The lamp: its light is below a deep shade, so it falls on the table and stops short of anyone's chest.
-        b.BareLamp("lamp.table", room, TableLamp, new Vector3(1f, 0.86f, 0.62f), 2.9f);
-        float top = TableLamp.Y + 0.16f, skirt = TableLamp.Y - 0.12f, out0 = 0.2f, out1 = 0.23f;
-        b.Prop("shade.top", room, new Vector3(TableLamp.X - out1, top, TableLamp.Z - out1), new Vector3(TableLamp.X + out1, top + 0.03f, TableLamp.Z + out1), "brass", 0.5f);
-        b.Prop("shade.w", room, new Vector3(TableLamp.X - out1, skirt, TableLamp.Z - out1), new Vector3(TableLamp.X - out0, top, TableLamp.Z + out1), "brass", 0.5f);
-        b.Prop("shade.e", room, new Vector3(TableLamp.X + out0, skirt, TableLamp.Z - out1), new Vector3(TableLamp.X + out1, top, TableLamp.Z + out1), "brass", 0.5f);
-        b.Prop("shade.n", room, new Vector3(TableLamp.X - out0, skirt, TableLamp.Z - out1), new Vector3(TableLamp.X + out0, top, TableLamp.Z - out0), "brass", 0.5f);
-        b.Prop("shade.s", room, new Vector3(TableLamp.X - out0, skirt, TableLamp.Z + out0), new Vector3(TableLamp.X + out0, top, TableLamp.Z + out1), "brass", 0.5f);
-        b.Prop("shade.cord", room, new Vector3(TableLamp.X - 0.012f, top + 0.03f, TableLamp.Z - 0.012f), new Vector3(TableLamp.X + 0.012f, 3.4f, TableLamp.Z + 0.012f), "gun_black", 1f);
-        b.BareLamp("lamp.wall.n", room, new Vector3(6.5f, 2.6f, 0.4f), new Vector3(0.16f, 0.18f, 0.28f), 5.5f);
-        b.BareLamp("lamp.wall.s", room, new Vector3(8.5f, 2.6f, 6.6f), new Vector3(0.16f, 0.18f, 0.28f), 5.5f);
+        // Three lamps hang along the table, the one at its head the brightest.
+        ShadedLamp(b, room, "head", TableLamp, new Vector3(1f, 0.86f, 0.62f));
+        ShadedLamp(b, room, "middle", TableLamp with { X = 7.9f }, new Vector3(1f, 0.86f, 0.62f));
+        ShadedLamp(b, room, "foot", TableLamp with { X = 4.9f }, new Vector3(1f, 0.86f, 0.62f));
+
+        // Low lights close to the walls: they reach the panelling and not the people, who are shapes against it.
+        Vector3 wash = new(1.7f, 1.8f, 2.4f);
+        b.BareLamp("lamp.end.n", room, new Vector3(13.3f, 1.7f, 2f), wash * 1.6f, 2.6f);
+        b.BareLamp("lamp.end", room, new Vector3(13.4f, 1.6f, 3.5f), wash * 1.6f, 1.9f);
+        b.BareLamp("lamp.end.s", room, new Vector3(13.3f, 1.7f, 5f), wash * 1.6f, 2.6f);
+        for (int i = 0; i < 4; i++)
+        {
+            float x = 2.4f + 3.2f * i;
+            b.BareLamp($"lamp.wall.n.{i + 1}", room, new Vector3(x, 1.9f, 0.55f), wash, 2.4f);
+            b.BareLamp($"lamp.wall.s.{i + 1}", room, new Vector3(x, 1.9f, 6.45f), wash, 2.4f);
+        }
 
         // The lamp that finds his face: dark until the script lights it, and only ever lit if all the evidence was found.
-        Vector3 from = TableLamp + new Vector3(0.1f, -0.2f, 0.05f), to = GreyFace - from;
+        Vector3 from = new(TableLamp.X + 0.3f, 1.62f, TableLamp.Z + 0.2f), to = GreyFace - from;
         b.MovingLight(new MovingLightDef
         {
             Id = FaceLight, Room = room, Position = from, Kind = MovingLightKind.Sweep, SweepDegrees = 0f, PeriodSeconds = 60f,
@@ -96,12 +101,18 @@ public static partial class Ending
 
         // Varrick's file, the stamp's mark, and the file slid over: closed, and then open at a page.
         Lies(b, room, VarrickFile, FilePlace.X, FilePlace.Z, 0.3f, 0.4f, TableY, "file_varrick", 4f);
-        Lies(b, room, WrittenOff, FilePlace.X + 0.01f, FilePlace.Z + 0.03f, 0.27f, 0.27f, TableY + 0.013f, "stamp_written_off", -10f, 0.003f);
+        Lies(b, room, WrittenOff, FilePlace.X + 0.01f, FilePlace.Z + 0.06f, 0.26f, 0.26f, TableY + 0.013f, "stamp_written_off", 14f, 0.003f);
         Lies(b, room, NextFile, NextFilePlace.X, NextFilePlace.Z, 0.3f, 0.4f, TableY, NextFileTexture(facts), -5f);
-        Lies(b, room, NextFileOpen, NextFilePlace.X - 0.31f, NextFilePlace.Z + 0.02f, 0.3f, 0.4f, TableY, "file_inside", -9f, 0.006f);
-        Lies(b, room, NextFilePage, NextFilePlace.X, NextFilePlace.Z, 0.28f, 0.38f, TableY + 0.008f, "file_page", -5f, 0.006f);
+        if (facts.AllEvidence)
+        {
+            // Only this version ever opens it.
+            Lies(b, room, NextFileOpen, NextFilePlace.X - 0.31f, NextFilePlace.Z + 0.02f, 0.3f, 0.4f, TableY, "file_inside", -9f, 0.006f);
+            Lies(b, room, NextFilePage, NextFilePlace.X, NextFilePlace.Z, 0.28f, 0.38f, TableY + 0.008f, "file_page", -5f, 0.006f);
+        }
 
-        // His cuff, and the link in it: a circle cut by a line.
+        // His hand where the lamp falls on it (a figure is lit all over as his chest is, and his is in the
+        // dark), his cuff, and the link in it: a circle cut by a line.
+        b.Scenery("hand", room, Wrist + new Vector3(-0.142f, -0.058f, -0.05f), Wrist + new Vector3(-0.03f, 0.056f, 0.05f), "skin", 0.3f, 2f);
         b.Scenery("cuff", room, Wrist + new Vector3(-0.03f, -0.062f, -0.064f), Wrist + new Vector3(0.035f, 0.062f, 0.064f), "cloth_white", 0.2f, 2f);
         b.Scenery(Cufflink, room, Wrist + new Vector3(-0.027f, -0.03f, 0.064f), Wrist + new Vector3(0.027f, 0.03f, 0.074f), "cufflink", 0.06f, 2f);
 
@@ -113,5 +124,22 @@ public static partial class Ending
             float x = 4.9f + i * 1.9f;
             b.Prop($"glass.{i + 1}", room, new Vector3(x, TableY, 3.46f), new Vector3(x + 0.07f, TableY + 0.12f, 3.53f), "glass", 0.3f);
         }
+    }
+
+    /// <summary>
+    /// A lamp hung low over the table: its light is under a deep square shade, so it falls on the table and
+    /// stops short of the chest of anyone sat at it.
+    /// </summary>
+    private static void ShadedLamp(LevelBuilder b, string room, string name, Vector3 at, Vector3 colour)
+    {
+        b.BareLamp("lamp." + name, room, at, colour, 2.9f);
+        float top = at.Y + 0.16f, skirt = at.Y - 0.14f, inside = 0.2f, outside = 0.23f;
+        string shade = $"shade.{name}.";
+        b.Prop(shade + "top", room, new Vector3(at.X - outside, top, at.Z - outside), new Vector3(at.X + outside, top + 0.03f, at.Z + outside), "brass", 0.5f);
+        b.Prop(shade + "w", room, new Vector3(at.X - outside, skirt, at.Z - outside), new Vector3(at.X - inside, top, at.Z + outside), "brass", 0.5f);
+        b.Prop(shade + "e", room, new Vector3(at.X + inside, skirt, at.Z - outside), new Vector3(at.X + outside, top, at.Z + outside), "brass", 0.5f);
+        b.Prop(shade + "n", room, new Vector3(at.X - inside, skirt, at.Z - outside), new Vector3(at.X + inside, top, at.Z - inside), "brass", 0.5f);
+        b.Prop(shade + "s", room, new Vector3(at.X - inside, skirt, at.Z + inside), new Vector3(at.X + inside, top, at.Z + outside), "brass", 0.5f);
+        b.Prop(shade + "cord", room, new Vector3(at.X - 0.012f, top + 0.03f, at.Z - 0.012f), new Vector3(at.X + 0.012f, 3.4f, at.Z + 0.012f), "gun_black", 1f);
     }
 }

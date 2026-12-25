@@ -401,7 +401,8 @@ public static class TextureCatalog
         new("helmet_lair", Tiling.None, PeoplePainters.HelmetLair),
 
         // The ending's three scenes (R36)
-        new("window_day", Tiling.None, EndingPainters.WindowDay),
+        new("window_day_glow", Tiling.None, EndingPainters.WindowDay),
+        new("sun_glow", Tiling.None, EndingPainters.Sun),
         new("birthday_card", Tiling.None, EndingPainters.BirthdayCard),
         new("postcard_vienna", Tiling.None, EndingPainters.PostcardVienna),
         new("matchbook", Tiling.None, EndingPainters.Matchbook),

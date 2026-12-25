@@ -119,7 +119,7 @@ public static partial class Ending
     public static readonly Vector3 Helm = new(4.55f, 1.62f, 0f);
 
     /// <summary>Where the volcano's top is as the scene starts: what the first look is at.</summary>
-    public static readonly Vector3 VolcanoTop = new(-150f, 70f, 6f);
+    public static readonly Vector3 VolcanoTop = new(-200f, 72f, 6f);
 
     private static readonly Vector3 DawnZenith = new(0.22f, 0.27f, 0.44f), DawnHorizon = new(0.98f, 0.66f, 0.44f);
 
@@ -153,23 +153,47 @@ public static partial class Ending
         // The volcano astern: an island that climbs in steps to a crater, each step set a little askew so
         // it is rock and not a staircase, with the fire in its top and what it throws up.
         Vector3 at = VolcanoTop with { Y = 0f };
-        Volcano(b, deck, "shore", at, 150f, 190f, SeaY - 2f, 9f, "black_sand", 7f);
-        Volcano(b, deck, "foot", at + new Vector3(-6f, 0f, 4f), 108f, 150f, 9f, 24f, "cave_rock", -9f);
-        Volcano(b, deck, "flank", at + new Vector3(-8f, 0f, -3f), 76f, 104f, 24f, 42f, "cave_rock", 12f);
-        Volcano(b, deck, "shoulder", at + new Vector3(-6f, 0f, 2f), 50f, 64f, 42f, 58f, "lava_rock", -6f);
-        Volcano(b, deck, "rim", at, 30f, 36f, 58f, 70f, "lava_rock", 8f);
-        Volcano(b, deck, "fire", at, 20f, 24f, 70f, 71.5f, "lava", 8f);
-        Volcano(b, deck, "smoke.1", at + new Vector3(0f, 0f, 3f), 16f, 18f, 76f, 92f, "trench_rubble", 20f);
-        Volcano(b, deck, "smoke.2", at + new Vector3(2f, 0f, 12f), 24f, 26f, 94f, 112f, "trench_rubble", -14f);
-        Volcano(b, deck, "smoke.3", at + new Vector3(6f, 0f, 28f), 34f, 36f, 112f, 128f, "trench_rubble", 31f);
+        const int steps = 20;
+        for (int i = 0; i < steps; i++)
+        {
+            // Steep at the top and spreading at the foot, as a cone of ash lies.
+            float low = i / (float)steps, wide = 26f + 170f * MathF.Pow(1f - low, 2.1f);
+            float askew = VolcanoAskew[i % VolcanoAskew.Length];
+            float y0 = i == 0 ? SeaY - 2f : low * VolcanoTop.Y, y1 = (i + 1f) / steps * VolcanoTop.Y;
+            Volcano(b, deck, $"step.{i + 1}", at + new Vector3(-0.1f * wide, 0f, askew * 0.003f * wide), wide * 0.8f, wide, y0, y1, i < 2 ? "black_sand" : "lava_rock", askew * 0.6f);
+        }
 
-        // The sun, a hand's breadth clear of the sea, dead ahead.
-        b.Staged("sun", deck, new Vector3(250f, 3f, -19f), new Vector3(251f, 37f, 15f), "lamp_glow");
+        // An older, smaller hill on its shoulder, so the two sides of it are not alike.
+        for (int i = 0; i < 6; i++)
+        {
+            float wide = 24f + 52f * MathF.Pow(1f - i / 6f, 1.7f);
+            Volcano(b, deck, $"hill.{i + 1}", at + new Vector3(4f, 0f, -58f), wide, wide, i * 3.6f, (i + 1) * 3.6f, "cave_rock", -VolcanoAskew[i]);
+        }
+
+        // The fire in its top, one stream of it down the side that faces the boat, and the smoke.
+        Volcano(b, deck, "fire", at, 19f, 21f, VolcanoTop.Y - 1f, VolcanoTop.Y + 1.6f, "flame_glow", 8f);
+        for (int i = 0; i < 9; i++)
+        {
+            float y = VolcanoTop.Y - 3.5f * i, low = 1f - 3.5f * (i + 1) / VolcanoTop.Y, wide = 26f + 170f * MathF.Pow(1f - low, 2.1f);
+            Volcano(b, deck, $"stream.{i + 1}", at + new Vector3(0.3f * wide + 0.6f, 0f, 3f + VolcanoAskew[i] * 0.16f), 3f, 3.4f - 0.2f * i, y - 3.6f, y, "flame_glow", VolcanoAskew[i]);
+        }
+
+        for (int i = 0; i < 9; i++)
+        {
+            float size = 13f + 3.4f * i;
+            Volcano(b, deck, $"smoke.{i + 1}", at + new Vector3(0.4f * i, 0f, 0.55f * i * i), size, size * 1.15f, VolcanoTop.Y + 2f + 7f * i, VolcanoTop.Y + 12f + 7.6f * i, "cloth_grey", 23f * i);
+        }
+
+        // The sun, just clear of the sea, dead ahead.
+        b.Scenery("sun", deck, new Vector3(250f, 0.5f, -14f), new Vector3(250.5f, 28.5f, 14f), "sun_glow", 28f);
     }
+
+    /// <summary>How far each step of the volcano is turned, in degrees, and so how far it is out of line with the one under it.</summary>
+    private static readonly float[] VolcanoAskew = [7f, -11f, 4f, 13f, -6f, -14f, 9f, 2f, -9f, 12f, -3f];
 
     /// <summary>One step of the volcano: a block of rock about a middle, turned so it is tiled and drawn by itself.</summary>
     private static void Volcano(LevelBuilder b, string room, string name, Vector3 middle, float deep, float wide, float y0, float y1, string texture, float yawDegrees) =>
-        b.Scenery(VolcanoPrefix + name, room, new Vector3(middle.X - deep / 2f, y0, middle.Z - wide / 2f), new Vector3(middle.X + deep / 2f, y1, middle.Z + wide / 2f), texture, 12f, yawDegrees);
+        b.Scenery(VolcanoPrefix + name, room, new Vector3(middle.X - deep / 2f, y0, middle.Z - wide / 2f), new Vector3(middle.X + deep / 2f, y1, middle.Z + wide / 2f), texture, 24f, yawDegrees == 0f ? 1f : yawDegrees);
 
     // ---- Shared furniture -------------------------------------------------------------------------
 

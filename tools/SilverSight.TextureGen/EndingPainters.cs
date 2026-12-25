@@ -80,6 +80,13 @@ internal static class EndingPainters
         return canvas.Quantise(Join(Ramp(high, 3, 0.94f, 1.04f), Ramp(low, 3, 0.94f, 1.02f), [high.Mixed(low, 0.33f), high.Mixed(low, 0.66f), roof, roofLit, bar, frame]));
     }
 
+    /// <summary>The sun low over the sea: a pale disc with a warmer rim, and nothing round it.</summary>
+    public static Canvas Sun()
+    {
+        Rgba rim = C(0xFFC070), pale = C(0xFFE8B0), white = C(0xFFF8E0);
+        return new Canvas(S, S, Rgba.Clear).Disc(32, 32, 31f, rim).Disc(32, 32, 28f, pale).Disc(32, 32, 22f, white);
+    }
+
     /// <summary>
     /// A birthday card, stood up: cream, a red border, a small brown bird on a twig and a candle's
     /// flame over it. Nobody's design but ours.
@@ -164,19 +171,20 @@ internal static class EndingPainters
         Rgba label = shadowed ? C(0x6A5A40) : Sheet, smear = C(0x4E4230);
         Canvas canvas = new Canvas(S, S).Paint((x, y) => Worn(shadowed ? Manila.Scaled(0.72f) : Manila, x, y, S, 16, 3603, 0.06f));
         canvas.Rect(0, 0, S, 2, ManilaDark).Rect(0, S - 2, S, 2, ManilaDark).Rect(0, 0, 2, S, ManilaDark).Rect(S - 2, 0, 2, S, ManilaDark);
-        canvas.Rect(4, 8, S - 8, 1, ManilaDark);
-        canvas.Rect(4, 18, S - 8, 18, label).Rect(4, 18, S - 8, 1, ManilaDark).Rect(4, 35, S - 8, 1, ManilaDark);
+
+        // The label is at the head of the cover, so a stamp can land under it and both be read.
+        canvas.Rect(3, 6, S - 6, 16, label).Rect(3, 6, S - 6, 1, ManilaDark).Rect(3, 21, S - 6, 1, ManilaDark);
         if (shadowed)
         {
-            canvas.Rect(9, 24, 40, 5, smear);
+            canvas.Rect(9, 11, 40, 5, smear);
         }
         else
         {
-            Word(canvas, name, (S - WidthOf(name, 2)) / 2, 22, 2, Ink);
+            Word(canvas, name, (S - WidthOf(name, 2)) / 2, 9, 2, Ink);
         }
 
-        // A reference number's worth of small type under the label, and a clip.
-        canvas.Rect(8, 44, 20, 1, ManilaDark).Rect(8, 48, 30, 1, ManilaDark).Rect(50, 0, 6, 6, C(0x8A9096));
+        // A reference number's worth of small type at the foot, and a clip.
+        canvas.Rect(8, 54, 20, 1, ManilaDark).Rect(8, 58, 30, 1, ManilaDark).Rect(50, 0, 6, 5, C(0x8A9096));
         return canvas.Quantise(Join(Ramp(Manila, 4, 0.66f, 1.06f), [ManilaDark, label, smear, Ink, C(0x8A9096)]));
     }
 

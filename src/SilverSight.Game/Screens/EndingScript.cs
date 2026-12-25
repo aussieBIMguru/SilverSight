@@ -191,7 +191,7 @@ public sealed class EndingScript
             Seconds = 20f,
             Camera =
             [
-                new EndingKey(0f, helm, 90f, 10f), new EndingKey(8f, helm, 90f, 7f),
+                new EndingKey(0f, helm, 90f, 5f), new EndingKey(9.5f, helm, 90f, 2f),
                 new EndingKey(15f, helm, 270f, 3f), new EndingKey(20f, helm + new N.Vector3(0.3f, 0f, 0f), 270f, 2f),
             ],
             Lines = [marsh],
@@ -251,12 +251,13 @@ public sealed class EndingScript
     private static EndingScript Room(EndingFacts facts)
     {
         N.Vector3 file = Ending.FilePlace, next = Ending.NextFilePlace, wrist = Ending.Wrist;
-        N.Vector3 over = new(10.72f, 1.25f, 4.02f), close = wrist + new N.Vector3(-0.2f, 0.2f, 0.4f);
+        N.Vector3 over = new(11.02f, 1.3f, 3.82f), overNext = new(11.04f, 1.3f, 4.26f), close = wrist + new N.Vector3(0.03f, 0.07f, 0.25f);
         List<EndingKey> camera =
         [
-            new EndingKey(0f, new N.Vector3(1.3f, 1.5f, 3.5f), 270f, -3f), new EndingKey(7.5f, new N.Vector3(3.1f, 1.42f, 3.5f), 270f, -4f),
-            EndingKey.Look(7.5f, over, file, cut: true), EndingKey.Look(11.4f, over + new N.Vector3(0.05f, -0.03f, -0.03f), file),
-            EndingKey.Look(14f, over + new N.Vector3(0.08f, -0.03f, 0.06f), next),
+            // From under the level of the lamps' shades, so everyone is a shape against the wall behind.
+            new EndingKey(0f, new N.Vector3(2.3f, 1.27f, 3.5f), 270f, -3f), new EndingKey(7.5f, new N.Vector3(3.3f, 1.24f, 3.5f), 270f, -3f),
+            EndingKey.Look(7.5f, over, file, cut: true), EndingKey.Look(11.4f, over + new N.Vector3(0.02f, -0.04f, -0.03f), file),
+            EndingKey.Look(13f, overNext, next),
         ];
         List<EndingCue> cues =
         [
@@ -275,8 +276,8 @@ public sealed class EndingScript
             cues.Add(new EndingCue(18.8f, EndingCueKind.Show, Ending.NextFileOpen));
             cues.Add(new EndingCue(18.8f, EndingCueKind.Show, Ending.NextFilePage));
             cues.Add(new EndingCue(18.8f, EndingCueKind.Sound, Sounds.PageTurn));
-            camera.Add(EndingKey.Look(20.6f, over + new N.Vector3(0.08f, -0.03f, 0.06f), next));
-            camera.Add(EndingKey.Look(22.6f, over + new N.Vector3(0.1f, -0.04f, 0.07f), next));
+            camera.Add(EndingKey.Look(20.2f, overNext, next));
+            camera.Add(EndingKey.Look(22.6f, overNext + new N.Vector3(0.02f, -0.05f, -0.03f), next));
             settleFrom = 22.6f;
         }
 
