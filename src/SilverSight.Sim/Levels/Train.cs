@@ -167,7 +167,7 @@ public static partial class Train
         problems = b.Problems;
         NightTuning night = NightTuning.Default;
         LevelDef built = b.Build();
-        return built with
+        return built.Armed(soldiers: Weapons.Arsenal.Krieg.Id) with
         {
             // The ground beside the line: snow, a little below the wheels, going by.
             Sky = new SkyDef(night.Zenith, Haze, -1.6f, "snow", built.Sky.SkyTexture),

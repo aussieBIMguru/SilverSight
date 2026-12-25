@@ -161,8 +161,19 @@ internal sealed class CountdownBot
             return true;
         }
 
+        // R35: what is issued is the Krieg, which is a poor thing down the length of a gantry or the
+        // trench. The first dead man's rifle is taken up and used from then on, as anyone would: with
+        // the Krieg alone this bot died on its third go, at the jetty and on the way to the fuel.
+        int dropped = sim.Weapons.SlotOf(SilverSight.Sim.Weapons.Arsenal.KoltVarga74.Id);
+        if (!_onShotgun && dropped >= 0 && sim.Weapons.CurrentIndex != dropped && sim.Weapons.Phase == SilverSight.Sim.Weapons.WeaponPhase.Ready)
+        {
+            Tick(PlayerCommand.Idle with { SelectWeapon = dropped + 1 });
+            return true;
+        }
+
         // And back to it when a dead man's magazine has been walked over.
-        if (_onShotgun && sim.Weapons.SlotOf(SilverSight.Sim.Weapons.Arsenal.KoltVarga74.Id) is >= 0 and int rifle && sim.Weapons.Slots[rifle].Reserve > 0)
+        int rifle = dropped >= 0 ? dropped : sim.Weapons.SlotOf(SilverSight.Sim.Weapons.Arsenal.Krieg.Id);
+        if (_onShotgun && rifle >= 0 && sim.Weapons.Slots[rifle].Reserve > 0)
         {
             _onShotgun = false;
             Tick(PlayerCommand.Idle with { SelectWeapon = rifle + 1 });

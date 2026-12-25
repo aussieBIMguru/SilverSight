@@ -172,7 +172,7 @@ public static partial class Tower
 
         problems = b.Problems;
         LevelDef built = b.Build();
-        return built with
+        return built.Armed(soldiers: Weapons.Arsenal.Krieg.Id) with
         {
             // The city at night: the ground beyond the walls is only ever seen from a window or the roof.
             Sky = new SkyDef(NightZenith, CityGlow, -0.3f, "asphalt", built.Sky.SkyTexture),

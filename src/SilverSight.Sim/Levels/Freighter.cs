@@ -153,7 +153,7 @@ public static partial class Freighter
 
         problems = [.. b.Problems, .. trouble, .. s.Fore.Problems, .. s.Cargo.Problems];
         LevelDef built = b.Build();
-        return built with
+        return built.Armed(soldiers: Weapons.Arsenal.Krieg.Id) with
         {
             Sky = new SkyDef(StormOverhead, StormHorizon, SeaY, "sea_storm", built.Sky.SkyTexture) { SeaFlow = Swell, SeaTint = SeaLight, SeaSway = Roll },
             Storm = new StormDef(),

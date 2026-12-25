@@ -200,6 +200,15 @@ public sealed class GuardState
     /// <summary>Rounds left in his gun.</summary>
     public int Magazine { get; internal set; }
 
+    /// <summary>The id of the gun he was issued: his own, or what the level arms his kind with.</summary>
+    public string Gun { get; internal set; } = string.Empty;
+
+    /// <summary>Rounds in a full magazine of it.</summary>
+    public int FullMagazine { get; internal set; }
+
+    /// <summary>True if it is a magnum: each round does more, and he waits longer between them.</summary>
+    public bool HeavyGun { get; internal set; }
+
     /// <summary>Seconds left of a reload; he can't fire meanwhile.</summary>
     public float ReloadLeft { get; internal set; }
 

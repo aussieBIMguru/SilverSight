@@ -242,7 +242,7 @@ public static partial class Countdown
                 new DossierNote("marsh", "I have borrowed a boat. Its owner does not know and I should like to return it. The trench comes out where the cliff is burnt black: you cannot miss it, though I expect you will try. O."),
                 new DossierNote("quill", "A Kolt, a Harrow, three grenades. Nothing clever this time: there was no time to make it, and nothing I make would go through that glass. Do not shoot the green tanks on the second gantry while you are standing on the second gantry. Pemberton read a count backwards once. We found his watch."),
             ],
-            Loadout = [new LoadoutItem("kolt_varga_74"), new LoadoutItem("harrow12"), new LoadoutItem("grenade", 3)],
+            Loadout = [new LoadoutItem("krieg"), new LoadoutItem("harrow12"), new LoadoutItem("grenade", 3)],
 
             // A first guess: the three terminals in five minutes, the pit in three, and out.
             TargetSeconds = 540f,

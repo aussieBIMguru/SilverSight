@@ -31,7 +31,11 @@ public sealed class FreighterRuleTests(ITestOutputHelper output)
         Level level = FreighterTests.Build();
         GameSim sim = Bays.NewSim(level, Freighter.Bay, Difficulty.Agent);
         FreighterRun run = new(sim);
-        Assert.Equal(Arsenal.KoltVarga74.Id, sim.Weapons.Current?.Definition.Id);
+        Assert.Equal(Arsenal.KriegQuiet.Id, sim.Weapons.Current?.Definition.Id);
+
+        // What is issued is silenced (R35). This is about a loud gun: a rifle off one of her crew.
+        sim.TakeWeapon(Arsenal.KoltVarga74);
+        run.Take(Arsenal.KoltVarga74.Id);
 
         // Up at the sky over her stem, so that nothing is hit: this is about the noise.
         run.Face(sim.ViewEye + new Vector3(-30f, 40f, 0f));

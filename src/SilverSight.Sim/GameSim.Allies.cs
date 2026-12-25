@@ -196,7 +196,7 @@ public sealed partial class GameSim
                 Vector3 muzzle = Guards.MuzzleOf(g);
                 Vector3 aim = ShotWay(muzzle, them.Position + Vector3.UnitY * AllyChestHeight, Roll(g, 3) < def.GuardHitChance, def.MissSpread, g + 50);
                 bool rifle = guards[g].Def.Kind != GuardKind.Officer;
-                Guards.Shots.Add(new GuardShot(g, muzzle, aim, 0f, Guards.GunOf(guards[g].Def.Kind)));
+                Guards.Shots.Add(new GuardShot(g, muzzle, aim, 0f, Guards.GunOf(g)));
                 Events.Add(new SimEvent(SimEventKind.GuardFired, guards[g].Figure, muzzle, 0f, aim, rifle ? 1 : 0));
             }
         }

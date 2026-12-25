@@ -65,7 +65,7 @@ public sealed class LairPlayTests(ITestOutputHelper output)
             // The tubes' technician: no key in hand yet, so the padlock is shot off.
             run.Walk((15.75f, 20f));
             int padlock = LairRun.Device(level, Lair.CellLocks[0]);
-            run.Take(SilverSight.Sim.Weapons.Arsenal.KoltVarga74.Id);
+            run.Take(SilverSight.Sim.Weapons.Arsenal.Krieg.Id);
             run.FireAt(() => level.Def.Devices[padlock].Position, 8, () => sim.Devices.Status[padlock].Opened);
             Assert.True(sim.Devices.Status[padlock].Opened);
             run.Walk((15.75f, 20.6f), (15.75f, 23.5f));
@@ -160,6 +160,11 @@ public sealed class LairPlayTests(ITestOutputHelper output)
         LairRuleTests.RideAcross(sim, run);
         Assert.True(sim.RideOfferHeard);
         run.Wait(0.2f);
+
+        // The rifle left on the landing is taken on the way in: it is there for what comes next (R34),
+        // and since R35 what is issued is the Krieg.
+        run.Walk((252.6f, 9f), (252.4f, 6.4f));
+        Assert.True(sim.Weapons.SlotOf(SilverSight.Sim.Weapons.Arsenal.KoltVarga74.Id) >= 0, "The rifle on the landing was not taken.");
         run.Walk((252.6f, 9f), LairFightTests.DuelStand);
         Assert.True(sim.DuelBegun);
 

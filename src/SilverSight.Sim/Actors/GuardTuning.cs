@@ -397,6 +397,16 @@ public sealed record GuardTuning
     /// <inheritdoc cref="RifleDamage"/>
     public float PistolDamage { get; init; } = 18f;
 
+    /// <summary>
+    /// A guard with a magnum (R35: the officers of the last garrisons): each round does this many times
+    /// a pistol's, and he waits this many times as long between shots, so he is no more dangerous over
+    /// a minute and a good deal more so in a moment. First guesses.
+    /// </summary>
+    public float MagnumDamageScale { get; init; } = 1.4f;
+
+    /// <inheritdoc cref="MagnumDamageScale"/>
+    public float MagnumPauseScale { get; init; } = 1.45f;
+
     /// <summary>Every bullet's damage to you is multiplied by this: the difficulty's.</summary>
     public float DamageScale { get; init; } = 1f;
 

@@ -8,8 +8,20 @@ namespace SilverSight.Sim.Gear;
 // What the player carries: cards, keys, gadgets and quest items; picking them up, and listing them.
 public sealed partial class Devices
 {
-    /// <summary>How near an item you must walk to pick it up, in metres.</summary>
-    public const float PickUpMetres = 0.8f;
+    /// <summary>
+    /// How near an item you must walk to pick it up, in metres. 0.8 until R35 (Gavin, 25 Dec 2026: "lots
+    /// of items sit on boxes so we can't actually get to them"). A first guess.
+    /// </summary>
+    public const float PickUpMetres = 1.1f;
+
+    /// <summary>
+    /// How near is near enough for something raised off the floor you stand on (on a crate, a bench, a
+    /// shelf): what it lies on keeps your feet further off, so the reach is an arm's, not a step's.
+    /// </summary>
+    public const float RaisedPickUpMetres = 1.7f;
+
+    /// <summary>How far above your feet a thing must be to count as raised, in metres.</summary>
+    public const float RaisedAboveMetres = 0.2f;
 
     /// <summary>How far above or below your feet an item may be and still be picked up, in metres.</summary>
     public const float PickUpHeightMetres = 1.6f;
@@ -264,7 +276,7 @@ public sealed partial class Devices
         for (int i = 0; i < _itemTaken.Length; i++)
         {
             ItemDef item = _level.Def.Items[i];
-            if (_itemTaken[i] || _itemCarrier[i] >= 0 || !InPickUpReach(_itemAt[i] - feet))
+            if (_itemTaken[i] || _itemCarrier[i] >= 0 || !CanTake(_itemAt[i], feet))
             {
                 continue;
             }
@@ -277,7 +289,7 @@ public sealed partial class Devices
 
         for (int i = _looseCards.Count - 1; i >= 0; i--)
         {
-            if (InPickUpReach(_looseCards[i].Position - feet))
+            if (CanTake(_looseCards[i].Position, feet))
             {
                 Give(ItemKind.Card, _looseCards[i].Card);
                 events.Add(new SimEvent(SimEventKind.ItemPickedUp, -1, _looseCards[i].Position, Detail: (int)ItemKind.Card));
@@ -287,8 +299,35 @@ public sealed partial class Devices
         }
     }
 
-    private static bool InPickUpReach(Vector3 to) =>
-        MathF.Abs(to.Y) <= PickUpHeightMetres && to.X * to.X + to.Z * to.Z <= PickUpMetres * PickUpMetres;
+    /// <summary>The reach there was before R35, in metres: within it nothing is asked but nearness, as it always was.</summary>
+    public const float SureReachMetres = 0.8f;
+
+    /// <summary>How high the hand that reaches is, and how far above where it lies a thing is reached for, in metres.</summary>
+    private const float ReachFromHeight = 1.2f, ReachToHeight = 0.2f;
+
+    /// <summary>
+    /// Whether the player, standing here, takes something lying there: near enough, and, past the old
+    /// short reach, with nothing solid between the hand and it. The longer reach must not take a thing
+    /// through a wall or a shut door.
+    /// </summary>
+    private bool CanTake(Vector3 lies, Vector3 feet)
+    {
+        Vector3 to = lies - feet;
+        if (!InPickUpReach(to))
+        {
+            return false;
+        }
+
+        return to.X * to.X + to.Z * to.Z <= SureReachMetres * SureReachMetres
+            || _level.HasLineOfSight(_state, feet + Vector3.UnitY * ReachFromHeight, lies + Vector3.UnitY * ReachToHeight, _playerRoom);
+    }
+
+    /// <summary>Whether something this far from the player's feet is near enough to take.</summary>
+    public static bool InPickUpReach(Vector3 to)
+    {
+        float reach = to.Y > RaisedAboveMetres ? RaisedPickUpMetres : PickUpMetres;
+        return MathF.Abs(to.Y) <= PickUpHeightMetres && to.X * to.X + to.Z * to.Z <= reach * reach;
+    }
 
     /// <summary>A guard who carried a card and has gone down leaves it lying by him.</summary>
     private void DropCardsOfFallenGuards()

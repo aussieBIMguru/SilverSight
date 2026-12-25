@@ -47,7 +47,11 @@ internal sealed class LairDuelBot
         if (!_armed)
         {
             _armed = true;
-            return PlayerCommand.Idle with { SelectWeapon = 1 };
+
+            // The rifle, if one has been taken up on the way (off a soldier, or from the landing, where
+            // one is left for this): across this room it is the better gun than the Krieg that is issued (R35).
+            int rifle = sim.Weapons.SlotOf(Arsenal.KoltVarga74.Id);
+            return PlayerCommand.Idle with { SelectWeapon = rifle >= 0 ? rifle + 1 : 1 };
         }
 
         // Out of rounds in this gun: the next one that has any.

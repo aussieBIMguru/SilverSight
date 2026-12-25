@@ -328,6 +328,13 @@ public sealed record GuardDef(
     CardLevel Carries = CardLevel.None, bool Hidden = false, bool Asleep = false)
 {
     /// <summary>
+    /// The id of the gun he carries, or null for what the level arms his kind with
+    /// (<see cref="LevelDef.SoldierGun"/>, <see cref="LevelDef.OfficerGun"/>). His kind still says how he
+    /// fights: a soldier in bursts, an officer a shot at a time.
+    /// </summary>
+    public string? Gun { get; init; }
+
+    /// <summary>
     /// True for a man sat down where he was put, which should be on a seat, facing the way he sits. He
     /// sees and hears as usual, and gets to his feet in front of the seat the moment anything troubles him.
     /// </summary>
@@ -577,6 +584,20 @@ public sealed record LevelDef
 
     /// <summary>Things that move once: a car that drives up, a load that falls (<see cref="MoverDef"/>). Empty for none.</summary>
     public IReadOnlyList<MoverDef> Movers { get; init; } = [];
+
+    /// <summary>
+    /// The id of the gun this level's soldiers carry, and its officers: the rifle and the small pistol
+    /// unless a level says otherwise (R35: the Krieg indoors and in town, the Opus Magnum for the officers
+    /// of the last garrisons). One man can differ (<see cref="GuardDef.Gun"/>).
+    /// </summary>
+    public string SoldierGun { get; init; } = "kolt_varga_74";
+
+    /// <inheritdoc cref="SoldierGun"/>
+    public string OfficerGun { get; init; } = "wren9";
+
+    /// <summary>This level with its soldiers, its officers or both carrying another gun.</summary>
+    public LevelDef Armed(string? soldiers = null, string? officers = null) =>
+        this with { SoldierGun = soldiers ?? SoldierGun, OfficerGun = officers ?? OfficerGun };
 }
 
 /// <summary>

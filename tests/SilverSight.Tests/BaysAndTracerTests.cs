@@ -42,7 +42,9 @@ public sealed class BaysAndTracerTests
 
         GameSim ambush = Bays.NewSim(level, "ambush", Difficulty.Find("agent"));
         Assert.Equal(level.FindPad("bay.ambush")!.Position, ambush.Player.Position);
-        Assert.Equal(7, ambush.Weapons.Slots.Count);
+        // Every weapon: the first seven, and since R35 the Krieg, the Opus Magnum and the silenced Krieg.
+        Assert.Equal(SilverSight.Sim.Weapons.Arsenal.All.Count, ambush.Weapons.Slots.Count);
+        Assert.Equal(10, ambush.Weapons.Slots.Count);
         Assert.Equal("agent", ambush.Difficulty.Name, ignoreCase: true);
         Assert.Equal(ambush.Difficulty.StartArmour, ambush.Vitals.Armour);
 
@@ -64,7 +66,7 @@ public sealed class BaysAndTracerTests
 
         Assert.Equal(standing, sim.Player.Position);
         Assert.Equal("covert", sim.Difficulty.Name, ignoreCase: true);
-        Assert.Equal(7, sim.Weapons.Slots.Count);
+        Assert.Equal(10, sim.Weapons.Slots.Count);
         Assert.Equal(sim.Difficulty.StartArmour, sim.Vitals.Armour);
     }
 

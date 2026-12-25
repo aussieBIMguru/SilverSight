@@ -559,7 +559,11 @@ public sealed partial class SoundDirector : IDisposable
 
                 case SimEventKind.GuardFired:
                     // The same guns as yours, heard from where he stands.
-                    Placed(sim, Sounds.GunShot(simEvent.Detail == 1 ? "kolt_varga_74" : "wren9"), simEvent.Position, GuardGunMetres);
+                    // Whatever is in his hand; a shot with nobody's hand on it (a nest, an ambush) is a rifle's.
+                    string theirs = simEvent.Subject >= 0 && sim.Figures.States[simEvent.Subject].Gun is string held
+                        ? held
+                        : simEvent.Detail == 1 ? "kolt_varga_74" : "wren9";
+                    Placed(sim, Sounds.GunShot(theirs), simEvent.Position, GuardGunMetres);
                     break;
 
                 case SimEventKind.GuardReloading:

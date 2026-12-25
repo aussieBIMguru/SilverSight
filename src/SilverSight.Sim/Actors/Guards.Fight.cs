@@ -82,7 +82,7 @@ public sealed partial class Guards
         guard.Move = FightMove.Stand;
         if (guard.Magazine <= 0 && guard.ReloadLeft <= 0f)
         {
-            guard.Magazine = guard.Def.Kind == GuardKind.Officer ? PistolRounds : RifleRounds;
+            guard.Magazine = guard.FullMagazine;
         }
     }
 
@@ -112,7 +112,7 @@ public sealed partial class Guards
             guard.ReloadLeft -= stepSeconds;
             if (guard.ReloadLeft <= 0f)
             {
-                guard.Magazine = guard.Def.Kind == GuardKind.Officer ? PistolRounds : RifleRounds;
+                guard.Magazine = guard.FullMagazine;
                 events.Add(new SimEvent(SimEventKind.GuardReloaded, guard.Figure, body.Position));
             }
         }
@@ -215,6 +215,9 @@ public sealed partial class Guards
             StopFiring(guard);
             guard.PauseLeft = Tuning.BurstGapMin + (Tuning.BurstGapMax - Tuning.BurstGapMin) * _random.NextFloat();
             guard.PauseLeft *= Shaken ? 1.5f : 1f;
+
+            // A magnum takes longer to bring back down between shots.
+            guard.PauseLeft *= guard.HeavyGun ? Tuning.MagnumPauseScale : 1f;
         }
 
         if (guard.Magazine <= 0)
@@ -268,7 +271,10 @@ public sealed partial class Guards
         }
 
         float damage = (officer ? Tuning.PistolDamage : Tuning.RifleDamage) * Tuning.DamageScale * (index == _duellist ? _duelDamageScale : 1f);
-        Shots.Add(new GuardShot(index, muzzle, aim, damage, GunOf(guard.Def.Kind)));
+
+        // A magnum's round is heavier. Not a duellist's: what his rounds do is the duel's own number.
+        damage *= guard.HeavyGun && index != _duellist ? Tuning.MagnumDamageScale : 1f;
+        Shots.Add(new GuardShot(index, muzzle, aim, damage, guard.Gun));
         events.Add(new SimEvent(SimEventKind.GuardFired, guard.Figure, muzzle, hit ? 1f : 0f, aim, officer ? 0 : 1));
     }
 

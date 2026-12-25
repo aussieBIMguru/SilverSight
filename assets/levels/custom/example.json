@@ -622,6 +622,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -750,6 +751,8 @@
     "RailCar": null,
     "DeadlyFloors": null,
     "Snatch": null,
-    "Movers": []
+    "Movers": [],
+    "SoldierGun": "kolt_varga_74",
+    "OfficerGun": "wren9"
   }
 }

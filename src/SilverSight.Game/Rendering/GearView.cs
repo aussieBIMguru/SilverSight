@@ -27,6 +27,7 @@ public sealed class GearView : IDisposable
     private readonly List<int> _drums = [];
     private readonly List<(int Prop, Texture2D Texture, Mesh? Tiled)> _loose = [];
     private readonly Texture2D _coat, _cap, _jacket;
+    private readonly PickupView _pickups;
 
     /// <summary>How bright the land going by a moving level is drawn: moonlight on snow.</summary>
     private static readonly Vector3 PassingLight = new(0.2f, 0.23f, 0.3f);
@@ -47,6 +48,7 @@ public sealed class GearView : IDisposable
         _coat = textures.Get("greatcoat");
         _cap = textures.Get("cap_fur");
         _jacket = textures.Get("jacket_white");
+        _pickups = new PickupView(device, textures);
         for (int i = 0; i < level.Props.Count; i++)
         {
             PropDef prop = level.Props[i].Def;
@@ -135,7 +137,9 @@ public sealed class GearView : IDisposable
     /// <param name="inView">The rooms in view.</param>
     /// <param name="gear">Devices and items in the sim.</param>
     /// <param name="simSeconds">Sim time, for anything that blinks.</param>
-    public int Draw(GraphicsDevice device, WorldEffect world, Level level, LevelState state, PortalView inView, Devices gear, double simSeconds)
+    public int Draw(
+        GraphicsDevice device, WorldEffect world, Level level, LevelState state, PortalView inView, Devices gear, double simSeconds,
+        SilverSight.Sim.Weapons.PlayerWeapons? carried = null)
     {
         int triangles = 0;
         world.SetFacingLight(Vector3.Up, 0f);
@@ -415,12 +419,12 @@ public sealed class GearView : IDisposable
                 continue;
             }
 
-            triangles += Item(device, world, item.Kind, item.Card, lies, spin);
+            triangles += _pickups.Draw(device, world, item.Kind, item.Card, item.Weapon, lies, spin, carried);
         }
 
         foreach ((CardLevel card, N.Vector3 position) in gear.LooseCards)
         {
-            triangles += Item(device, world, ItemKind.Card, card, position, spin);
+            triangles += _pickups.Draw(device, world, ItemKind.Card, card, null, position, spin, carried);
         }
 
         // Glass last, added onto what is behind it: a sheen, not a surface. It writes no depth.
@@ -606,6 +610,7 @@ public sealed class GearView : IDisposable
     public void Dispose()
     {
         _box.Dispose();
+        _pickups.Dispose();
         foreach ((_, Mesh mesh) in _panes)
         {
             mesh.Dispose();
@@ -617,24 +622,9 @@ public sealed class GearView : IDisposable
         }
     }
 
-    private int Item(GraphicsDevice device, WorldEffect world, ItemKind kind, CardLevel card, N.Vector3 position, float spin)
-    {
-        // Stood on edge and drawn well over life size: lying flat, a card was a two-centimetre sliver that
-        // could not be found at this resolution (Gavin, play-test of R7).
-        (Vector3 size, Vector3 tint) = kind switch
-        {
-            ItemKind.Card => (new Vector3(0.3f, 0.19f, 0.03f), ColourOf(card)),
-            ItemKind.Key => (new Vector3(0.26f, 0.1f, 0.03f), new Vector3(1.6f, 1.3f, 0.4f)),
-            ItemKind.Decoder => (new Vector3(0.16f, 0.24f, 0.08f), new Vector3(0.5f, 1.5f, 0.6f)),
-            ItemKind.Bug or ItemKind.Tracker => (new Vector3(0.13f, 0.13f, 0.06f), PlantColour(kind)),
-            ItemKind.Copier => (new Vector3(0.22f, 0.14f, 0.06f), PlantColour(kind)),
-            ItemKind.Charge => (new Vector3(0.22f, 0.16f, 0.12f), PlantColour(kind)),
-            ItemKind.Code => (new Vector3(0.18f, 0.24f, 0.02f), new Vector3(1.6f, 1.6f, 1.4f)),
-            _ => (new Vector3(0.14f, 0.2f, 0.14f), new Vector3(0.5f, 0.7f, 1.6f)),
-        };
-        float bob = MathF.Sin(spin * PickupBobRate) * PickupBobMetres;
-        return Box(device, world, _plain, position + N.Vector3.UnitY * (PickupLiftMetres + bob), size, spin, tint);
-    }
+    // Things to pick up are drawn by PickupView (R35): each as what it is, stood up and well over life
+    // size, because lying flat a card was a two-centimetre sliver that could not be found at this
+    // resolution (Gavin, play-test of R7).
 
     /// <summary>How high off the floor the middle of something to pick up floats, in metres. A first guess.</summary>
     public const float PickupLiftMetres = 0.4f;

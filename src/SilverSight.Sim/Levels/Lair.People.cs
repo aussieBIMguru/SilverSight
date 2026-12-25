@@ -245,7 +245,7 @@ public static partial class Lair
             new DossierNote("marsh", "Edmund wrote to him once. I posted it myself, to a hotel in Vienna, and I have always wondered whether it was read. If you find it, do not open it either. O."),
             new DossierNote("quill", "A Kolt, a Halden, a Harrow, four grenades. Four charges for the pumps: they are on a long clock and will keep. And the tie clip. It opens one blast door that you have no card for, blue or amber, once: face the reader and use it. It will not shift the red one; that door was built by somebody who had met me. Pemberton wore the prototype to a wedding. I'd stand further back than you're thinking."),
         ],
-        Loadout = [new LoadoutItem("kolt_varga_74"), new LoadoutItem("halden_s"), new LoadoutItem("harrow12"), new LoadoutItem("grenade", 4)],
+        Loadout = [new LoadoutItem("krieg"), new LoadoutItem("halden_s"), new LoadoutItem("harrow12"), new LoadoutItem("grenade", 4)],
         Kit = [.. Enumerable.Repeat(ItemKind.Charge, ChargesIssued)],
 
         // The tubes are drawn lighter than they were so that they can be seen (R34); to the garrison's

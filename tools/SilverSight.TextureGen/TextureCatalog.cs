@@ -235,6 +235,8 @@ public static class TextureCatalog
         new("gun_steel", Tiling.Both, EffectPainters.GunSteel),
         new("gun_black", Tiling.Both, EffectPainters.GunBlack),
         new("gun_wood", Tiling.Both, EffectPainters.GunWood),
+        new("gun_silver", Tiling.Both, EffectPainters.GunSilver),
+        new("gun_tan", Tiling.Both, EffectPainters.GunTan),
         new("muzzle_flash", Tiling.None, EffectPainters.MuzzleFlash),
         new("decal_metal", Tiling.None, EffectPainters.DecalMetal),
         new("decal_concrete", Tiling.None, EffectPainters.DecalConcrete),

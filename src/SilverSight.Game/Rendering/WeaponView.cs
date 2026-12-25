@@ -108,7 +108,7 @@ public sealed class WeaponView : IDisposable
         _device = device;
         _tuning = tuning ?? WeaponViewTuning.Default;
         // Every weapon there is, not only those carried now: anything can be picked up later (R9).
-        foreach (WeaponDefinition weapon in Arsenal.Everything.Concat(weapons.Slots.Select(slot => slot.Definition)))
+        foreach (WeaponDefinition weapon in Arsenal.Everything.Concat(Arsenal.Later).Append(Arsenal.LongacreQuiet).Concat(weapons.Slots.Select(slot => slot.Definition)))
         {
             if (_guns.ContainsKey(weapon.Id))
             {

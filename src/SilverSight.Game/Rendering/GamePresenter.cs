@@ -261,7 +261,7 @@ public sealed partial class GamePresenter : IDisposable
         _level.WaterY = sim.TideY;
         _level.SkyFlash = SkyFlash(sim);
         _level.Whiteout = sim.WhiteoutStrength;
-        _level.Draw(target, camera, request.Look, _lights, sim.Seconds, sim.Figures, _effects, fieldOfView, sim.Guards, sim.Devices, sim.Thrown);
+        _level.Draw(target, camera, request.Look, _lights, sim.Seconds, sim.Figures, _effects, fieldOfView, sim.Guards, sim.Devices, sim.Thrown, sim.Weapons);
         int triangles = _level.TriangleCount;
 
         // Tracers are things in the world: a wall or a crate in front of one hides it. The debug lines

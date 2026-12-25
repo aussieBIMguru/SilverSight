@@ -127,7 +127,9 @@ public static class Bays
         LoadoutItem[] issued = level.Def.Mission?.Loadout ?? [];
         if (issued.Length == 0)
         {
-            return Arsenal.Everything;
+            // A test bay with no mission has every gun there is, the later ones on keys 8 and 9 (R35);
+            // a mission that names no loadout keeps the first seven, as it always had.
+            return level.Def.Mission is null ? Arsenal.All : Arsenal.Everything;
         }
 
         issued = [.. issued.Where(item => difficulty is null || item.IssuedAt(difficulty))];

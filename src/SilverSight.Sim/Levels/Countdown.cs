@@ -163,7 +163,7 @@ public static partial class Countdown
 
         problems = b.Problems;
         LevelDef built = b.Build();
-        return built with
+        return built.Armed(officers: Weapons.Arsenal.OpusMagnum.Id) with
         {
             // Dawn, seen up the silo through its open doors and from the jetty at the trench's end.
             Sky = new SkyDef(DawnZenith, DawnHorizon, SeaSideY - 0.9f, built.Sky.SeaTexture, built.Sky.SkyTexture) { SeaFlow = new Vector2(0.25f, 0.1f), SeaTint = new Vector3(0.75f, 0.62f, 0.55f) },

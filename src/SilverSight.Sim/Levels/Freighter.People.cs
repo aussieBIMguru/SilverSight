@@ -152,7 +152,7 @@ public static partial class Freighter
             new DossierNote("marsh", "I asked the register what she carries. Mineral samples, outward, every voyage. Nobody ships rocks to an island made of them. Wear something that dries. O."),
             new DossierNote("quill", "The Barnacle is still on her, so do thank it. A rifle, the quiet pistol, three grenades, a camera, and one charge on an eight-second fuse for anything tall and made of lattice. Stand round a corner. The camera is the waterproof one. Pemberton tested the other."),
         ],
-        Loadout = [new LoadoutItem("kolt_varga_74"), new LoadoutItem("halden_s"), new LoadoutItem("knife"), new LoadoutItem("grenade", 3)],
+        Loadout = [new LoadoutItem("krieg_s"), new LoadoutItem("halden_s"), new LoadoutItem("knife"), new LoadoutItem("grenade", 3)],
         Kit = [ItemKind.Camera, ItemKind.Charge],
         Senses = new SensesDef { SightMetres = RainSightMetres, StepNoiseScale = GaleStepScale, DarkBelow = DarkBelow, LitAbove = LitAbove },
 

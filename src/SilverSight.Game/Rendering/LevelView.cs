@@ -260,10 +260,12 @@ public sealed class LevelView : IDisposable
     /// <param name="guards">The guards, for the guns they have dropped; null draws none.</param>
     /// <param name="gear">Devices and items, with the glass; null draws none.</param>
     /// <param name="thrown">Knives and grenades in the air or lying about; null draws none.</param>
+    /// <param name="carried">The player's guns: a gun left in the level that they already carry is drawn as its ammunition.</param>
     public void Draw(
         RetroTarget target, CameraPose camera, WorldLook look, DynamicLights lights, double simSeconds,
         Figures figures, EffectsView effects, float fieldOfViewDegrees = FieldOfViewDegrees, Guards? guards = null,
-        SilverSight.Sim.Gear.Devices? gear = null, IReadOnlyList<SilverSight.Sim.ThrownThing>? thrown = null)
+        SilverSight.Sim.Gear.Devices? gear = null, IReadOnlyList<SilverSight.Sim.ThrownThing>? thrown = null,
+        SilverSight.Sim.Weapons.PlayerWeapons? carried = null)
     {
         Span<ShaderLight> reaching = stackalloc ShaderLight[WorldEffect.MaxLights];
         N.Vector3 forward = Sim.Player.Spectator.Forward(camera.Yaw, camera.Pitch);
@@ -428,7 +430,7 @@ public sealed class LevelView : IDisposable
 
         if (gear is not null)
         {
-            triangles += _gear.Draw(_device, _world, _level, _state, _portals, gear, simSeconds);
+            triangles += _gear.Draw(_device, _world, _level, _state, _portals, gear, simSeconds, carried);
         }
 
         if (guards is not null)

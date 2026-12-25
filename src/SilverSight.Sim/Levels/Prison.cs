@@ -118,7 +118,7 @@ public static partial class Prison
         problems = b.Problems;
         NightTuning night = NightTuning.Default;
         LevelDef built = b.Build();
-        return built with
+        return built.Armed(soldiers: Weapons.Arsenal.Krieg.Id) with
         {
             // A snow sky is not black: the cloud is low and takes the yard's lamps.
             Sky = new SkyDef(SnowZenith, SnowHorizon, -0.4f, "snow", built.Sky.SkyTexture),

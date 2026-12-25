@@ -286,7 +286,9 @@ public sealed class FreighterTests(ITestOutputHelper output)
         Assert.Equal(Freighter.RainSightMetres, sim.Guards.Tuning.SightMetres);
         Assert.True(sim.Devices.HasCamera);
         Assert.Equal(1, sim.Devices.Charges);
-        Assert.True(sim.Weapons.SlotOf(SilverSight.Sim.Weapons.Arsenal.KoltVarga74.Id) >= 0);
+        // R35: the silenced Krieg in place of the rifle (Gavin: "usually you don't start with" the rifle).
+        Assert.Equal(0, sim.Weapons.SlotOf(SilverSight.Sim.Weapons.Arsenal.KriegQuiet.Id));
+        Assert.True(sim.Weapons.SlotOf(SilverSight.Sim.Weapons.Arsenal.KoltVarga74.Id) < 0);
         Assert.DoesNotContain(BadgeKind.NeverSeen, Badges.OnOffer(level.Def));
 
         // The bays that start part-way along are the same level.

@@ -153,7 +153,7 @@ public static partial class Summit
         // The ground was laid open to the sky and its openings reach as high as the sky does; where the
         // tunnel has since been roofed, each opening into it stops at the roof.
         HashSet<string> roofed = [.. built.Rooms.Where(room => !room.OpenSky && room.Id.StartsWith("ground", StringComparison.Ordinal)).Select(room => room.Id)];
-        return built with
+        return built.Armed(officers: Weapons.Arsenal.OpusMagnum.Id) with
         {
             Portals = [.. built.Portals.Select(portal => roofed.Contains(portal.RoomA) || roofed.Contains(portal.RoomB) ? portal with { HeadY = MathF.Min(portal.HeadY, TunnelRoofY) } : portal)],
 

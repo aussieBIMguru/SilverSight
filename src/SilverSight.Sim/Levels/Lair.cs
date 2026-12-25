@@ -142,7 +142,7 @@ public static partial class Lair
 
         problems = b.Problems;
         LevelDef built = b.Build();
-        return built with
+        return built.Armed(officers: Weapons.Arsenal.OpusMagnum.Id) with
         {
             // The crater, seen only from the car that crosses it: smoke overhead, a red haze at the rim,
             // and far below a lake of the stuff, which is what the "sea" is here.

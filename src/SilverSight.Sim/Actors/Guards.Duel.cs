@@ -405,7 +405,7 @@ public sealed partial class Guards
     /// </summary>
     private void StepDuellistGun(int index, GuardState guard, FigureState body, in PlayerSeen player, float stepSeconds, List<SimEvent> events)
     {
-        int full = guard.Def.Kind == GuardKind.Officer ? PistolRounds : RifleRounds;
+        int full = guard.FullMagazine;
         if (guard.ReloadLeft > 0f)
         {
             guard.ReloadLeft -= stepSeconds;

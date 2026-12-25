@@ -64,7 +64,7 @@ public sealed class FreighterFightTests(ITestOutputHelper output)
             sim.State.DoorLocked[door] = false;
         }
 
-        FighterBot bot = new(sim, skill, seed, weapon: sim.Weapons.SlotOf(Arsenal.KoltVarga74.Id) + 1);
+        FighterBot bot = new(sim, skill, seed, weapon: sim.Weapons.SlotOf(Arsenal.KriegQuiet.Id) + 1);
         int next = 0;
         long steps = 0;
         float stuck = 0f;
@@ -151,7 +151,7 @@ public sealed class FreighterFightTests(ITestOutputHelper output)
     /// </summary>
     private sealed class Boarder(GameSim sim, BotSkill skill, uint seed)
     {
-        private readonly FighterBot _bot = new(sim, skill, seed, weapon: sim.Weapons.SlotOf(Arsenal.KoltVarga74.Id) + 1);
+        private readonly FighterBot _bot = new(sim, skill, seed, weapon: sim.Weapons.SlotOf(Arsenal.KriegQuiet.Id) + 1);
         private long _steps;
         private bool _armed;
 

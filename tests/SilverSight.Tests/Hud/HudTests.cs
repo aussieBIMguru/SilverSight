@@ -115,7 +115,8 @@ public sealed class HudTests
         HudState state = hud.Build(sim, default, scoped: false);
 
         Assert.True(state.ShowAmmo);
-        Assert.Equal((7, 42), (state.Magazine, state.Reserve));
+        // The reserve shown is every pistol round carried: the Wren's 42 and the Halden's 64 are one store (R35).
+        Assert.Equal((7, 106), (state.Magazine, state.Reserve));
         Assert.False(state.Crosshair);
         Assert.Equal(0f, state.Dials);
         Assert.Null(state.Message);

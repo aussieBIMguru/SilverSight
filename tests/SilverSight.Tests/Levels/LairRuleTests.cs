@@ -269,7 +269,7 @@ public sealed class LairRuleTests(ITestOutputHelper output)
         run.Walk((239f, 9f), (244.8f, 9.6f));
         run.Wait(8f, () => sim.Ride == RideStage.Riding);
         run.Wait(8f);
-        run.Take(Arsenal.KoltVarga74.Id);
+        run.Take(Arsenal.Krieg.Id);
         Vector3 chest = sim.Figures.States[speaker].Position + Vector3.UnitY * 1.35f;
         run.FireAt(() => chest, 4, () => false);
         run.Wait(Lair.RideSeconds, () => sim.Ride == RideStage.Arrived);
@@ -458,7 +458,7 @@ public sealed class LairRuleTests(ITestOutputHelper output)
         Assert.Equal(Guards.DuelBeatenHealth, body.Health);
 
         // One round, anywhere.
-        run.Take(Arsenal.KoltVarga74.Id);
+        run.Take(Arsenal.Krieg.Id);
         run.FireAt(() => body.Position + Vector3.UnitY * 1.62f, 20, () => !body.IsAlive);
         output.WriteLine($"Shots {sim.Mission.Stats.Shots}, hits {sim.Mission.Stats.Hits}, from {sim.ViewEye} to {body.Position}.");
         Assert.False(body.IsAlive, $"A beaten man took twenty rounds, stood at {body.Position}.");
@@ -587,7 +587,7 @@ public sealed class LairRuleTests(ITestOutputHelper output)
         // A round on the padlock, and the door is free. Nothing has failed.
         int padlockAt = LairRun.Device(level, Lair.CellLocks[0]);
         run.Walk((15.75f, 20f));
-        run.Take(Arsenal.KoltVarga74.Id);
+        run.Take(Arsenal.Krieg.Id);
         run.FireAt(() => level.Def.Devices[padlockAt].Position, 8, () => sim.Devices.Status[padlockAt].Opened);
         Assert.True(sim.Devices.Status[padlockAt].Opened, "Eight rounds at the padlock did not shift it.");
         Assert.Contains(SilverSight.Sim.Gear.Devices.LockShotOff, sim.Messages);

@@ -110,7 +110,7 @@ public static partial class Workshop
 
         problems = [.. b.Problems, .. own];
         LevelDef built = b.Build();
-        return built with
+        return built.Armed(soldiers: Weapons.Arsenal.Krieg.Id) with
         {
             // A city sky at night: black overhead, and the glow of the town on the cloud.
             Sky = new SkyDef(NightZenith, CityGlow, -0.4f, "cobbles_wet", built.Sky.SkyTexture),

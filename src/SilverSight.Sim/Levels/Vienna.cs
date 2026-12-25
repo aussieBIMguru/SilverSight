@@ -152,7 +152,7 @@ public static partial class Vienna
         // Every build finds the same places, so whichever finishes last leaves the same lists.
         _hides = [.. site.Hides];
         _ladderFeet = [.. site.LadderFeet];
-        return built with
+        return built.Armed(soldiers: Weapons.Arsenal.Krieg.Id) with
         {
             // The last of the light in the west. What lies under the sky where nothing is drawn is more
             // street: the first build had the canal's water there, and a courtyard nobody could see into

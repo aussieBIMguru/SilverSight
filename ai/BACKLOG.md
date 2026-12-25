@@ -241,6 +241,8 @@ He played all four: "actually decent and not too hard at all, if anything somewh
 
 - LAIR: Corvane's lines on the ride did not play and could not be heard.
 - LAIR: the larger scenery did not move on the ride, so the movement did not read from the sides.
+- LAIR: on the ride, "ideally you're forced to look at him" while he talks (the view turned to Corvane, as SUMMIT's ending turns you to the commando).
+- LAIR: "he just vanishes at the end" of the ride. He should run into the area ahead of you, or his car should get further forward before he disappears, if that is how he beats you there.
 - LAIR: the fight with Corvane was too easy and basic. Idea: he sends minions, then comes out, shoots and retreats, over a few rounds.
 - COUNTDOWN: the countdown boards were wrong and out of step with the real clock. On Agent the clock was no threat: he ended with about six minutes left.
 - COUNTDOWN: the ending might not have a floor drop. Ideas: gas, and Varrick chokes; or machine guns turn on him, showing someone took him out. (His mission ◆ and the plot: agree before changing.)

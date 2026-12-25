@@ -81,10 +81,14 @@ public sealed partial class Guards
             GuardState guard = new(i, def);
             guards.Add(guard);
             figures.Play(i, Poses.Find("idle"), 0f);
-            figures.SetGun(i, GunOf(def.Guard.Kind));
+            guard.Gun = def.Guard.Gun ?? (def.Guard.Kind == GuardKind.Officer ? level.Def.OfficerGun : level.Def.SoldierGun);
+            Weapons.WeaponDefinition? issued = Weapons.Arsenal.Find(guard.Gun);
+            guard.FullMagazine = issued?.MagazineSize ?? (def.Guard.Kind == GuardKind.Officer ? PistolRounds : RifleRounds);
+            guard.HeavyGun = issued?.Ammo == Weapons.AmmoKind.Magnum;
+            figures.SetGun(i, guard.Gun);
             figures.States[i].Health = Figures.FullHealth * Tuning.HealthScale;
             guard.HabitIn = Tuning.HabitGapMin + (Tuning.HabitGapMax - Tuning.HabitGapMin) * random.NextFloat();
-            guard.Magazine = def.Guard.Kind == GuardKind.Officer ? PistolRounds : RifleRounds;
+            guard.Magazine = guard.FullMagazine;
             guard.Grenades = def.Guard.Kind == GuardKind.Officer || def.Guard.Dummy ? 0 : Tuning.GrenadesEach;
             guard.BodiesSeen = new bool[level.Figures.Count];
             guard.Wave = def.Guard.Wave;
@@ -131,8 +135,11 @@ public sealed partial class Guards
     /// <summary>The guard whose body a figure is, or −1 for a posed figure.</summary>
     public int GuardOf(int figure) => figure >= 0 && figure < _guardOfFigure.Length ? _guardOfFigure[figure] : -1;
 
-    /// <summary>The id of the gun a kind of guard carries.</summary>
+    /// <summary>The id of the gun a kind of guard carries where the level does not say: the rifle, or an officer's pistol.</summary>
     public static string GunOf(GuardKind kind) => kind == GuardKind.Officer ? "wren9" : "kolt_varga_74";
+
+    /// <summary>The id of the gun a guard was issued.</summary>
+    public string GunOf(int guard) => _guards[guard].Gun;
 
     /// <summary>Advances every guard one step.</summary>
     /// <param name="player">What can be known of the player.</param>

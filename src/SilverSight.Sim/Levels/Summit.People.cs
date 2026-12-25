@@ -214,7 +214,7 @@ public static partial class Summit
                 new DossierNote("marsh", "Nine years ago she wrote a letter and did not send it. I typed the envelope. If it is still in her desk I should like to know what day she put on it. O."),
                 new DossierNote("quill", "A Kolt, a Harrow, four grenades. Two charges, one more than you need, because the cold does things to putty. The detonator is the little box: take it out and pull the trigger. One data copier. I tested everything in the cold store and lost a glove to it. There are rifles on the dome and nothing I have given you will reach them, so a Longacre went up ahead of you with the met office's stores: on a crate behind their instrument hut, the first thing you come to at the top."),
             ],
-            Loadout = [new LoadoutItem("kolt_varga_74"), new LoadoutItem("harrow12"), new LoadoutItem("grenade", 4), new LoadoutItem("detonator")],
+            Loadout = [new LoadoutItem("krieg"), new LoadoutItem("harrow12"), new LoadoutItem("grenade", 4), new LoadoutItem("detonator")],
             Kit = [.. Enumerable.Repeat(ItemKind.Charge, ChargesIssued), ItemKind.Copier],
             Senses = new SensesDef { SightMetres = SnowSightMetres, DarkBelow = SnowDarkBelow, LitAbove = SnowLitAbove },
 
