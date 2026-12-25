@@ -40,11 +40,12 @@ Change the number, the name and the model to match the table. If a limit stops i
 | **[R27](rounds/R27_TOWER.md)** | Mission 11: TOWER (new). Roof down to the street; the campaign becomes fourteen | Fable | Played by Gavin 25 Dec 2026; his notes done (more men, beams and a camera on the strongroom), waiting for him to play again |
 | **[R28](rounds/R28_CAVES.md)** | Mission 12: CAVES (new). Beach, sea cave, caverns, the base's back door | Fable | Played by Gavin 25 Dec 2026; his notes done (the garrison eased), waiting for him to play again |
 | **[R29](rounds/R29_REVIEW.md)** | Hostile review of SHIPYARD, JUNGLE, PRISON, SUMMIT, TOWER and CAVES: one general pass, then each level | Fable | Done 25 Dec 2026. Gavin played PRISON, TOWER, SUMMIT, JUNGLE and CAVES the same day and his notes are done (each level's round file, "Feedback"; D-173 to D-179); **waiting for him to play them again** |
-| **[R30](rounds/R30_LAIR.md)** | Mission 15: LAIR ◆. Beside the monorail to Corvane | Fable | **Building**, 25 Dec 2026, unattended, in a worktree (branch `r30-lair`) |
-| **[R31](rounds/R31_COUNTDOWN.md)** | Mission 16: COUNTDOWN ◆. Down the silo against the clock; Varrick | Fable | **Building**, as above (branch `r31-countdown`) |
-| **[R32](rounds/R32_WORKSHOP.md)** | Mission 10: WORKSHOP (new). A siege held with Quill's gadgets | Fable | **Building**, as above (branch `r32-workshop`) |
-| **[R33](rounds/R33_FREIGHTER.md)** | Mission 13: FREIGHTER (new). A ship in a storm, bow to bridge; the campaign becomes sixteen | Fable | **Building**, as above (branch `r33-freighter`) |
-| R34 on | Merge and wire the four (desk, story folder, numbering); a hostile review of each; then the finish | | |
+| **[R30](rounds/R30_LAIR.md)** | Mission 15: LAIR ◆. Beside the monorail to Corvane | Fable | Built 25 Dec 2026 as a base level and merged; unplayed; being reviewed (R34) |
+| **[R31](rounds/R31_COUNTDOWN.md)** | Mission 16: COUNTDOWN ◆. Down the silo against the clock; Varrick | Fable | Built 25 Dec 2026 as a base level and merged; unplayed; being reviewed (R34) |
+| **[R32](rounds/R32_WORKSHOP.md)** | Mission 10: WORKSHOP (new). A siege held with Quill's gadgets | Fable | Built 25 Dec 2026 as a base level and merged; unplayed; being reviewed (R34) |
+| **[R33](rounds/R33_FREIGHTER.md)** | Mission 13: FREIGHTER (new). A ship in a storm, bow to bridge; the campaign becomes sixteen | Fable | Built 25 Dec 2026 as a base level and merged; unplayed; being reviewed (R34) |
+| **R34** | Merge and wire the four (done: sixteen cases, fixed save ids, the story's choices saved); a hostile review and fix pass of each (`rounds/R34_<LEVEL>.md`) | Fable | Merge and wiring done 25 Dec 2026; **reviews running** on branches `r34-countdown`, `r34-workshop`, `r34-freighter`, `r34-lair` |
+| R35 on | The ending's three scenes, site photos for the four, then the finish | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
 
