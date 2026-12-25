@@ -9,8 +9,25 @@ namespace SilverSight.Sim.Levels;
 // parties who come down the tunnels at you as you get on.
 public static partial class Caves
 {
-    /// <summary>How far the garrison see, in metres: it is dark, and they are used to it. A first guess.</summary>
-    public const float DarkSightMetres = 28f;
+    /// <summary>
+    /// How far the garrison see, in metres: it is dark, and they are used to it. Eased after Gavin's first
+    /// play (25 Dec 2026, on Agent: "Guards seemed to be abld to spot me quite easily"): 28 → 22, which
+    /// in the dark is five and a half metres. Still a guess.
+    /// </summary>
+    public const float DarkSightMetres = 22f;
+
+    /// <summary>
+    /// How much further than that they see someone whose torch is lit: 1.6 (the usual) → 1.1. A standing
+    /// player's torch was seen at 45 m, which is across any chamber here and down most of a tunnel; now
+    /// it is 24 m. A second guess.
+    /// </summary>
+    public const float TorchSeenScale = 1.1f;
+
+    /// <summary>
+    /// How much longer than usual they take to notice someone, anywhere in their view and at its edge:
+    /// half as long again, and half as long again on top of that at the edge. Second guesses.
+    /// </summary>
+    public const float SlowNoticeScale = 1.5f, SlowEdgeScale = 1.5f;
 
     /// <summary>How much of a footstep carries here: rock and water give everything back. A first guess.</summary>
     public const float EchoStepScale = 1.15f;
@@ -125,22 +142,22 @@ public static partial class Caves
             When = "0210 hours. A low moon",
             Briefing =
             [
-                "The tower's books put the base under this mountain, and its supplies come in by sea. You go ashore on the black beach on its north side, where the boats land, and go in the way the stores go.",
-                "There is a shore watch on the beach with a signal lamp. Beyond the cliff a sea cave runs back to a flooded gallery, a chasm, a chamber the surveyors called the crystal room, and then a steel door: the back of the base. It is one way all the way, and it is held.",
-                "The tide turns as you go in, and it fills the sea cave and the gallery to the roof. There is no coming back that way. Two charges: one for whatever is in your way, one for the door. The door's has a long fuse. Set it, keep them off it, and go through when it has gone.",
-                "At Secret Agent clearance and above: photograph the manifest at the landing stage in the sea cave. At Covert Agent clearance: the shore watch must not light their signal lamp. It is lit by their alarm. Put it out before anyone rings one.",
+                "The tower's books put the base under this mountain, and its supplies come in by sea. The freighter's boat has put you on the black beach on its north side, where their boats land.",
+                "Go in the way the stores go: under the cliff, through the rock, to the back door of the base, and through it. It is one way all the way, it is held, and the tide is coming in behind you.",
             ],
             Notes =
             [
-                new DossierNote("marsh", "I have typed this one myself, on my own machine, and burnt the ribbon. Nobody here knows where you are tonight but me. Mind the tide; I looked it up. O."),
-                new DossierNote("quill", "One torch, clipped to your collar so both hands are free. It lights itself when you go in under the rock, and it is out while you crouch. They will see it as far as you see by it. Two charges. The detonator is for the first; the second I have given forty-five seconds of fuse, because that door will not notice anything smaller and you will want to be elsewhere. One camera. It is not waterproof. Nor are you."),
+                new DossierNote("hask", "There is a shore watch on the beach, and what they see the base hears. Past them it is dark, and they know it better than you do. The sea fills the way in behind you to the roof, so there is no coming back. Keep going. H."),
+                new DossierNote("marsh", "I have typed this one myself, on my own machine, and burnt the ribbon. Nobody here knows where you are tonight but me. Mind the tide. I looked it up. O."),
+                new DossierNote("quill", "One torch, clipped to your collar so both hands are free. It lights itself under the rock and is out while you crouch. They will see it as far as you see by it. Two charges: the detonator is for the first, and the second has forty-five seconds of fuse, because that door will not notice anything smaller. One camera. It is not waterproof. Nor are you."),
             ],
+            NoOrder = true,
             Loadout = loadout,
             Kit = [.. Enumerable.Repeat(ItemKind.Charge, ChargesIssued), ItemKind.Camera],
             // On under the rock from the first step in, out under the moon, and out while you crouch: no switch (R29). Softer than it was, so
             // that what is near is lit and not burnt white.
-            Torch = new TorchDef { StartsOn = true, DousedCrouching = true, OutUnderSky = true, Colour = new Vector3(1.3f, 1.24f, 1.08f), RangeMetres = 34f, ConeDegrees = 36f },
-            Senses = new SensesDef { SightMetres = DarkSightMetres, StepNoiseScale = EchoStepScale },
+            Torch = new TorchDef { StartsOn = true, DousedCrouching = true, OutUnderSky = true, Colour = new Vector3(1.3f, 1.24f, 1.08f), RangeMetres = 34f, ConeDegrees = 36f, SeenScale = TorchSeenScale },
+            Senses = new SensesDef { SightMetres = DarkSightMetres, StepNoiseScale = EchoStepScale, NoticeTimeScale = SlowNoticeScale, EdgeTimeScale = SlowEdgeScale },
 
             // A first guess: twelve minutes for someone who fights the whole way and does not stop to look.
             TargetSeconds = 720f,

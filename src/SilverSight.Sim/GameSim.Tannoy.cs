@@ -1,0 +1,91 @@
+using SilverSight.Sim.Actors;
+using SilverSight.Sim.Missions;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim;
+
+// A voice on the loudspeakers that is never quiet (TannoyDef; COUNTDOWN). It speaks in lines of the
+// story: subtitles, heard wherever the player is. (R31's floor that went with whoever was on it was
+// here too; R36 took it out for a staged end, GameSim.Reckoning.cs.)
+public sealed partial class GameSim
+{
+    /// <summary>Seconds after a new set of lines comes into use before its first is said. A first guess.</summary>
+    public const float TannoyTurnSeconds = 2.5f;
+
+    private int _tannoyFigure = -2, _tannoySet = -1, _tannoyLine;
+    private double _tannoyNext;
+
+    /// <summary>How many lines the loudspeakers have said so far.</summary>
+    public int TannoyLines { get; private set; }
+
+    /// <summary>The last thing the loudspeakers said; empty before the first.</summary>
+    public string TannoyLast { get; private set; } = string.Empty;
+
+    private int FigureIndex(string id)
+    {
+        for (int i = 0; i < Level.Figures.Count; i++)
+        {
+            if (Level.Figures[i].Def.Id == id)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>Says a line of the story in a figure's voice, at the player's ear.</summary>
+    private void SayOverSpeakers(int figure, string text) =>
+        Guards.Spoken.Add(new SpokenLine(People.SpeakerOf(figure), text, Player.Eye, Shout: false, Story: true));
+
+    private void StepTannoy()
+    {
+        if (Level.Def.Mission?.Tannoy is not TannoyDef def || PlayerDead || Mission.Outcome != MissionOutcome.Playing)
+        {
+            return;
+        }
+
+        _tannoyFigure = _tannoyFigure == -2 ? FigureIndex(def.Who) : _tannoyFigure;
+        if (_tannoyFigure < 0 || !Figures.States[_tannoyFigure].IsAlive || Figures.States[_tannoyFigure].Absent
+            || (def.Until is string until && Mission.StateOf(until) == ObjectiveState.Done))
+        {
+            return;
+        }
+
+        // The set in use is the last whose objective is done.
+        int set = -1;
+        for (int i = 0; i < def.Sets.Length; i++)
+        {
+            set = def.Sets[i].After is not string after || Mission.StateOf(after) == ObjectiveState.Done ? i : set;
+        }
+
+        if (set < 0)
+        {
+            return;
+        }
+
+        if (_tannoySet < 0 && def.Clip.Length > 0)
+        {
+            // How he stands to say it, from his first word on.
+            Figures.Play(_tannoyFigure, Bodies.Poses.Find(def.Clip), 0.4f);
+        }
+
+        if (set != _tannoySet)
+        {
+            _tannoyNext = _tannoySet < 0 ? def.FirstSeconds : Math.Min(_tannoyNext, Seconds + TannoyTurnSeconds);
+            (_tannoySet, _tannoyLine) = (set, 0);
+        }
+
+        TannoySet lines = def.Sets[set];
+        if (Seconds < _tannoyNext || lines.Lines.Length == 0 || (_tannoyLine >= lines.Lines.Length && !lines.Loop))
+        {
+            return;
+        }
+
+        TannoyLast = lines.Lines[_tannoyLine % lines.Lines.Length];
+        _tannoyLine++;
+        TannoyLines++;
+        _tannoyNext = Seconds + def.EverySeconds;
+        SayOverSpeakers(_tannoyFigure, TannoyLast);
+    }
+}

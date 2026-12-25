@@ -63,8 +63,13 @@ public sealed class TowerPlayTests(ITestOutputHelper output)
         player.Down(west: true, Tower.Executive);
         Assert.Equal(Y(Tower.Records), sim.Player.Position.Y, 0.15f);
 
-        // The records floor, west to east: the reading room, down the middle of the stacks, the strongroom and its safe.
-        player.Walk((2f, 3f), (5f, 3.4f), (13f, 3.4f), (15.3f, 3.4f), (15.3f, 6.8f), (29.8f, 6.8f), (29.8f, 10.6f), (32.5f, 10.6f), (36.7f, 12.2f));
+        // The records floor, west to east: the reading room, round the stacks to the guard room and its
+        // terminal, which switches the strongroom's beams and camera off; then the strongroom and its safe.
+        player.Walk((2f, 3f), (5f, 3.4f), (13f, 3.4f), (15.3f, 3.4f), (15.3f, 13.1f), (19.4f, 13.1f), (19.4f, 15.6f), (20.5f, 20.2f));
+        player.Terminal(20.5f, 21.3f, entry: 1);
+        Assert.Equal(DeviceState.Off, sim.Devices.Status[TowerTests.Device(level, Tower.VaultCamera)].State);
+        Assert.All(Enumerable.Range(0, level.Def.Lasers.Count), beam => Assert.True(sim.Devices.LaserIsOff(beam)));
+        player.Walk((19.4f, 15.6f), (19.4f, 13.1f), (29.8f, 13.1f), (29.8f, 10.6f), (32.5f, 10.6f), (36.7f, 12.2f));
         Assert.False(sim.Guards.AlarmOn);
         Assert.Equal(0, sim.PartiesOut);
         Assert.False(sim.LockedDown);
@@ -102,7 +107,9 @@ public sealed class TowerPlayTests(ITestOutputHelper output)
         output.WriteLine($"{clearance}: {sim.Mission.Stats.Seconds:0} s at a run, the guards absent, outcome {sim.Mission.Outcome}, in {player.Room}. "
             + string.Join("; ", sim.Mission.Objectives.Select((o, i) => $"{o.Id}={sim.Mission.StateOf(i)}")));
         Assert.Equal(MissionOutcome.Complete, sim.Mission.Outcome);
-        Assert.Equal(4, sim.PartiesOut);
+
+        // Five parties now: the last comes in from the street's east end as you cross the front hall.
+        Assert.Equal(5, sim.PartiesOut);
         Assert.True(sim.Vitals.Health > 99f);
     }
 
@@ -111,7 +118,85 @@ public sealed class TowerPlayTests(ITestOutputHelper output)
     {
         GameSim sim = Bays.NewSimAt(level, Tower.Bay, Difficulty.Find(clearance), new Vector3(36.7f, Tower.FloorY(Tower.Records), 12.2f), MathF.PI);
         sim.Devices.Give(ItemKind.Code, key: Tower.Combination);
+
+        // They got here past the beams, and the camera over the safe has been dealt with.
+        Assert.True(sim.Devices.OnBlast(TowerTests.Device(level, Tower.VaultCamera), sim.Events, sim.Messages));
         return sim;
+    }
+
+    [Theory]
+    [InlineData("agent")]
+    [InlineData("covert")]
+    public void TheStrongroom_HasThreeBeamsAndACamera_EitherIsTheAlarm_AndTheGuardRoomsTerminalSwitchesBothOff(string clearance)
+    {
+        // Gavin, 25 Dec 2026: "Maybe implement a device as we hadnt had any for a while"; he chose
+        // "security on the strongroom".
+        Level level = TowerTests.Build();
+        string vault = Tower.Room(Tower.Records, "c");
+        Assert.Equal(3, level.Def.Lasers.Count);
+        Assert.All(level.Def.Lasers, beam => Assert.Equal(vault, beam.Room));
+        DeviceDef camera = level.Def.Devices[TowerTests.Device(level, Tower.VaultCamera)], terminal = level.Def.Devices[TowerTests.Device(level, Tower.VaultTerminal)];
+        Assert.Equal(vault, camera.Room);
+        Assert.Equal(Tower.Room(Tower.Records, "b.guardroom"), terminal.Room);
+        Assert.Equal([.. Tower.VaultBeams, Tower.VaultCamera], terminal.Links);
+        // Said on the records floor itself, as a line on the screen, since the briefing stopped saying how (R35).
+        Assert.Contains(level.Def.Mission!.Cues, cue => cue.Seen && cue.Line.Contains("the switch for the strongroom", StringComparison.Ordinal) && cue.Rooms.Contains(Tower.Room(Tower.Records, "a")));
+
+        // Every beam lies between the door and the safe, and from the front of the room to the back: there is no way round.
+        Assert.All(level.Def.Lasers, beam => Assert.True(beam.From.X > 32f && beam.From.X < 35f && beam.From.Z < 1.2f && beam.To.Z > 13.5f));
+
+        // Walked straight in from the door with nothing switched off: the alarm, and the armed response comes up.
+        float y = Tower.FloorY(Tower.Records);
+        GameSim walked = Bays.NewSimAt(level, Tower.Bay, Difficulty.Find(clearance), new Vector3(32f, y, 10.6f), -MathF.PI / 2f);
+        TowerTests.SendGuardsAway(walked);
+        Assert.False(walked.Guards.AlarmOn);
+        TowerTests.Player straight = new(walked);
+        straight.Walk((36.5f, 10.6f));
+        TowerTests.Run(walked, 4f, () => walked.Guards.AlarmOn);
+        Assert.True(walked.Guards.AlarmOn, "Nothing in the strongroom rang the alarm.");
+        Assert.True(walked.LockedDown);
+        Assert.Equal(clearance == "covert" ? ObjectiveState.Failed : ObjectiveState.Waiting, walked.Mission.StateOf("quiet"));
+
+        // The camera alone, the beams being behind you: stood at the safe, it has you in a few seconds.
+        GameSim watched = Bays.NewSimAt(level, Tower.Bay, Difficulty.Find(clearance), new Vector3(36.7f, y, 12.2f), MathF.PI);
+        TowerTests.SendGuardsAway(watched);
+        TowerTests.Run(watched, 12f, () => watched.Guards.AlarmOn);
+        Assert.True(watched.Guards.AlarmOn, "The camera over the safe never saw who was stood at it.");
+
+        // Switched off at the guard room's terminal: the same walk rings nothing.
+        GameSim quiet = Bays.NewSimAt(level, Tower.Bay, Difficulty.Find(clearance), new Vector3(20.5f, y, 20.2f), MathF.PI);
+        TowerTests.SendGuardsAway(quiet);
+        TowerTests.Player careful = new(quiet);
+        careful.Terminal(20.5f, 21.3f, entry: 1);
+        careful.Walk((19.4f, 15.6f), (19.4f, 13.1f), (29.8f, 13.1f), (29.8f, 10.6f), (32.5f, 10.6f), (36.5f, 10.6f), (36.7f, 12.2f));
+        TowerTests.Run(quiet, 8f);
+        Assert.False(quiet.Guards.AlarmOn);
+    }
+
+    [Fact]
+    public void ThereAreMoreOfThem_OnEveryFloor_AndInTheLastShootout()
+    {
+        // Gavin, 25 Dec 2026, on Agent: "maybe a few more contractors needed, a few extra in the final
+        // shootout would help a bit as well, was slightly too easy".
+        Level level = TowerTests.Build();
+        List<GuardDef> guards = [.. level.Def.Figures.Where(figure => figure.Guard is not null).Select(figure => figure.Guard!)];
+        // Nineteen on duty before; seven more.
+        Assert.Equal(26, guards.Count(guard => !guard.Hidden));
+        Assert.Equal(6, guards.Count(guard => guard.Wave == Tower.PartyStreet));
+        Assert.Equal(5, guards.Count(guard => guard.Wave == Tower.PartyDoor));
+        Assert.Equal(4, guards.Count(guard => guard.Wave == Tower.PartyHall));
+
+        // Nobody is posted in the strongroom: it is the beams' and the camera's.
+        Assert.DoesNotContain(level.Def.Figures, figure => figure.Guard is not null && figure.Room == Tower.Room(Tower.Records, "c"));
+
+        // The last party waits for the middle of the front hall, and a floor above it does not count.
+        GameSim above = Bays.NewSimAt(level, Tower.Bay, Difficulty.Agent, new Vector3(30f, Tower.FloorY(Tower.Records), 6.8f), 0f);
+        TowerTests.SendGuardsAway(above);
+        TowerTests.Run(above, 1f);
+        Assert.Equal(0, above.PartiesOut);
+        GameSim hall = Bays.NewSimAt(level, Tower.Bay, Difficulty.Agent, new Vector3(24.6f, 0f, 7.6f), 0f);
+        TowerTests.Run(hall, 0.3f);
+        Assert.Contains("A SECOND VAN: MORE OF THEM, FROM THE EAST", hall.Messages);
     }
 
     private static void OpenTheSafe(GameSim sim)

@@ -8,6 +8,8 @@ namespace SilverSight.Sim;
 public sealed partial class GameSim
 {
     private bool[]? _unlocked;
+    private float[]? _unlockDue;
+    private int[]? _waveDoor;
 
     /// <summary>How many of the mission's held doors have let go so far.</summary>
     public int DoorsLetGo { get; private set; }
@@ -24,9 +26,32 @@ public sealed partial class GameSim
         for (int i = 0; i < unlocks.Length; i++)
         {
             UnlockDef unlock = unlocks[i];
-            if (_unlocked[i] || Mission.StateOf(unlock.After) != ObjectiveState.Done)
+            if (_unlocked[i])
+            {
+                // Let go already; the men behind it may still be waiting for it to come up (WaveWhenUp).
+                if (_waveDoor is not null && _waveDoor[i] > 0 && State.DoorOpen[_waveDoor[i] - 1] >= DoorRules.BlocksBodiesBelow)
+                {
+                    _waveDoor[i] = 0;
+                    Guards.CallOut(unlock.Wave);
+                }
+
+                continue;
+            }
+
+            if (Mission.StateOf(unlock.After) != ObjectiveState.Done)
             {
                 continue;
+            }
+
+            if (unlock.AfterSeconds > 0f)
+            {
+                // It waits a while first: counted from the step the objective was first seen done.
+                _unlockDue ??= new float[unlocks.Length];
+                _unlockDue[i] = _unlockDue[i] > 0f ? _unlockDue[i] : (float)Seconds + unlock.AfterSeconds;
+                if (Seconds < _unlockDue[i])
+                {
+                    continue;
+                }
             }
 
             _unlocked[i] = true;
@@ -38,7 +63,18 @@ public sealed partial class GameSim
 
             State.DoorLocked[door] = false;
             DoorsLetGo++;
-            if (unlock.Wave > 0)
+            if (unlock.Opens && Doors.Phase(door) is DoorPhase.Closed or DoorPhase.Closing)
+            {
+                Doors.Use(door, Events);
+            }
+
+            if (unlock.Wave > 0 && unlock.WaveWhenUp)
+            {
+                // Not yet: when it is up (above). The door's index plus one is kept until then.
+                _waveDoor ??= new int[unlocks.Length];
+                _waveDoor[i] = door + 1;
+            }
+            else if (unlock.Wave > 0)
             {
                 Guards.CallOut(unlock.Wave);
             }

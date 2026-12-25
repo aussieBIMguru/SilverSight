@@ -54,6 +54,14 @@ public sealed class PlatformSealedTests(ITestOutputHelper output)
         // Whatever it failed, it said so; and it never fails the mission in silence or speaks of failure for nothing.
         Assert.Equal(!sim.Mission.CanBeCompleted, sim.Messages.Contains(Mission.SealedOutMessage));
         Assert.Equal(Expected(reader, difficulty), failed);
+
+        // And the reason stays to be read for as long as the player goes on: the first thing that failed, and why.
+        Assert.Equal(sim.Mission.CanBeCompleted, sim.Mission.FailedBecause is null);
+        if (sim.Mission.FailedBecause is string why)
+        {
+            Assert.EndsWith(": SEALED OUT BY A DESTROYED READER", why, StringComparison.Ordinal);
+            Assert.StartsWith(sim.Mission.Objectives.First(o => sim.Mission.StateOf(o.Id) == ObjectiveState.Failed).Text.ToUpperInvariant(), why, StringComparison.Ordinal);
+        }
     }
 
     /// <summary>What lies behind each reader's door and nowhere else, by the level's plan.</summary>

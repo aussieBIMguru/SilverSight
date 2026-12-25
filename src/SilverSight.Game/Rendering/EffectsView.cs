@@ -65,7 +65,7 @@ public sealed partial class EffectsView : IDisposable
     };
 
     /// <summary>Leaves a mark where a bullet struck the world, lit like the surface it is on.</summary>
-    public void AddMark(Level level, LevelState state, N.Vector3 position, N.Vector3 normal, SurfaceKind kind)
+    public void AddMark(Level level, LevelState state, N.Vector3 position, N.Vector3 normal, SurfaceKind kind, float halfSize = MarkHalfSize)
     {
         if (kind == SurfaceKind.Flesh)
         {
@@ -74,7 +74,7 @@ public sealed partial class EffectsView : IDisposable
 
         int room = level.FindRoom(position + normal * 0.05f);
         Color light = room >= 0 ? LightSampler.At(level, state, position, normal, room).ToColour() : Color.Gray;
-        (Vector3 a, Vector3 b, Vector3 c, Vector3 d) = MarkCorners(position.ToXna(), normal.ToXna());
+        (Vector3 a, Vector3 b, Vector3 c, Vector3 d) = MarkCorners(position.ToXna(), normal.ToXna(), halfSize);
         _marks[(int)kind].AddQuad(a, b, c, d, light);
     }
 

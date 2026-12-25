@@ -184,21 +184,34 @@ public static partial class Train
         $"car.{Troop}", $"car.{Van}", $"car.{Mail}", $"car.{Baggage}", $"car.{Tender}", $"car.{Flat}", "car.0", "roof", "plank", "foot", Trackside,
     ];
 
+    /// <summary>Every room of one carriage, by its number: where something about it is noticed.</summary>
+    private static string[] CarRooms(LevelBuilder b, int carriage) =>
+        [.. b.RoomIds.Where(id => id == $"car.{carriage}" || id.StartsWith($"car.{carriage}.", StringComparison.Ordinal))];
+
     private static void BuildMission(LevelBuilder b) => b.Mission = new MissionDef("Train")
     {
         Place = "The night express, westbound",
         When = "0320 hours. Snow on the line",
         Briefing =
         [
-            "You are carrying the dossier west by the night express. It was stopped at the last halt and soldiers came aboard at both ends. They are asking for you by your berth.",
-            "Their own coach is coupled on behind. Go back, drop it and the men in it, then come forward to the engine. Pull the brake in the cab. Its side door opens once she has stopped and there is nothing left for you to do aboard.",
-            "There are passengers in every carriage. They are not yours to spend.",
+            "You are carrying the dossier west on the night express. She was stopped at the last halt, and soldiers came aboard at both ends with a coach of their own coupled on behind. They are not searching the train. They are asking for you, by your berth.",
+            "Keep the dossier, be rid of their coach, stop her where you choose and be gone before they know which field you are in. The passengers are not yours to spend.",
         ],
         Notes =
         [
-            new DossierNote("hask", "Three ways along: the corridor, over the roofs, or the footboard on the south side. Gun away and you are a passenger as far forward as the dining car. The men searching look hard at anyone on their feet: take a free seat as one comes through, or shut a berth door on him, and he walks by. Beyond it, and outside, you are nobody's passenger. On the roof, get down for the gantries. The release is by the rear door of the second day coach. The mail van is locked; the steward keeps the key at his counter. H."),
-            new DossierNote("marsh", "The Chief had me type your travel plans twice. One for the file. She does like a spare. Two papers aboard say who had the other: the officers' list in the dining car, and a telegram in the guard's van. The van goes when you drop the rear. Fetch it first. Wrap up warm."),
+            new DossierNote("ellery", "I am told the line was to have been clear. I shall find out why it was not. Do not let that folder out of your coat for anyone, Sparrow, in any uniform. E."),
+            new DossierNote("hask", "Somebody gave them your berth, and I should like to know who. Gun away and you are a passenger like the rest, as far forward as the diners. The men searching look hardest at anyone on his feet. Further forward, or outside, you are nobody's passenger. H."),
+            new DossierNote("marsh", "The Chief had me type your travel plans twice. One for the file. She does like a spare. If a paper aboard says who had the other, I should like to read it. Wrap up warm."),
             new DossierNote("quill", "The Travelling Kettle: take it in hand like a pistol and pull the trigger, and the carriage fills with steam. Refill at any tap. Do not make tea in it. Pemberton made tea in it."),
+        ],
+        Cues =
+        [
+            new RadioCueDef("Three ways along: the corridor, the roofs, the footboard") { Rooms = CarRooms(b, SleeperThree), NotBefore = 3f, Seen = true },
+            new RadioCueDef("A free seat or a shut berth door, and a searcher walks by") { Rooms = CarRooms(b, SleeperTwo), Seen = true },
+            new RadioCueDef("The coupling release is by this coach's rear door") { Rooms = CarRooms(b, DayTwo), Seen = true },
+            new RadioCueDef("The guard's van goes with the rear: fetch from it first") { Rooms = CarRooms(b, DayTwo), Seen = true },
+            new RadioCueDef("The steward keeps the mail van's key at his counter") { Rooms = CarRooms(b, Dining), Seen = true },
+            new RadioCueDef("Signal gantries over the line: get down for them") { Rooms = [.. b.RoomIds.Where(id => id.StartsWith("roof.", StringComparison.Ordinal))], Seen = true },
         ],
         Loadout = [new LoadoutItem("halden_s"), new LoadoutItem("knife"), new LoadoutItem("kettle")],
 

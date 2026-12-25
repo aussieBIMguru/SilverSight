@@ -13,6 +13,9 @@ public static partial class Prison
     /// <summary>Your things, on the table in the property store: the pistol, the submachine gun, grenades and a vest.</summary>
     public const string GearPistol = "gear.wren9", GearGun = "gear.halden", GearGrenades = "gear.grenades", GearVest = "gear.vest";
 
+    /// <summary>How far south your things lie, on the property store's table.</summary>
+    public const float GearZ = 5.15f;
+
     /// <summary>What is behind the third brick from the drain in your cell (STORY, mission 9: the scrap under the door).</summary>
     public const string Brick = "cell.brick";
 
@@ -114,6 +117,9 @@ public static partial class Prison
         }
 
         Stand(b, CellLobby, y, 30.6f, 4.3f, 32f, 5.3f, 1.1f, "crate_wood");
+
+        // The gate log's desk, against the north wall: whoever keeps it has their back to the gate.
+        Stand(b, CellLobby, y, 33.8f, 4.05f, 35.4f, 4.6f, 1.05f, "wood_dark", 1.2f);
         Stand(b, CellLobby, y, 34.4f, 9.6f, 35.7f, 10.7f, 1.3f, "crate_metal");
         Hang(b, Block, "sign_exit", new Vector3(29.93f, y + 2.3f, 6.2f), new Vector3(29.97f, y + 2.6f, 7f), 0.8f);
         Hang(b, Block, "sign_danger", new Vector3(29.93f, y + 1.2f, 6.2f), new Vector3(29.97f, y + 1.8f, 6.8f), 0.6f);
@@ -150,14 +156,25 @@ public static partial class Prison
 
         // The property store: boxed belongings along the back wall, a counter, and a table with what
         // came in last, which is yours.
-        Stand(b, Property, y, 16.6f, 3.2f, 25.6f, 3.8f, 1.9f, "box_files", 1.9f);
+        // The shelves stop short of the back door from the pipe passage, in the north-east corner.
+        Stand(b, Property, y, 16.6f, 3.2f, 23.8f, 3.65f, 1.9f, "box_files", 1.9f);
         Stand(b, Property, y, 17f, 6.6f, 20f, 7.2f, 1.05f, "wood_dark", 1.4f);
-        Stand(b, Property, y, 19f, 4.6f, 23f, 5.4f, 0.8f, "wood_dark", 1.2f);
+        Stand(b, Property, y, 19f, 4.8f, 23f, 5.4f, 0.8f, "wood_dark", 1.2f);
         Stand(b, Property, y, 24.6f, 6.4f, 25.6f, 8.6f, 1.6f, "luggage", 1.6f);
-        b.Weapon(GearPistol, Property, new Vector3(19.6f, y + 0.8f, 5.3f), "wren9");
-        b.Weapon(GearGun, Property, new Vector3(20.6f, y + 0.8f, 5.3f), "halden_s");
-        b.Weapon(GearGrenades, Property, new Vector3(21.6f, y + 0.8f, 5.3f), "grenade");
-        b.Item(GearVest, Property, new Vector3(22.5f, y + 0.8f, 5.3f), ItemKind.Armour);
+
+        // In the middle of the table, so they can be reached from the back of the room as well as the front.
+        b.Weapon(GearPistol, Property, new Vector3(19.6f, y + 0.8f, GearZ), "wren9");
+        b.Weapon(GearGun, Property, new Vector3(20.6f, y + 0.8f, GearZ), "halden_s");
+        b.Weapon(GearGrenades, Property, new Vector3(21.6f, y + 0.8f, GearZ), "grenade");
+        b.Item(GearVest, Property, new Vector3(22.5f, y + 0.8f, GearZ), ItemKind.Armour);
+
+        // The pipe passage behind: pipes along its north wall, and what gets left in a place nobody goes.
+        Hang(b, Service, "pipes", new Vector3(16.5f, y + 1.9f, 0.92f), new Vector3(41f, y + 2.3f, 1.02f), 1f);
+        Hang(b, Service, "pipes", new Vector3(16.6f, y + 0.5f, 0.94f), new Vector3(41f, y + 0.8f, 1f), 1f);
+        Stand(b, Service, y, 28.6f, 0.95f, 29.6f, 1.5f, 0.7f, "crate_wood");
+        Stand(b, Service, y, 36.4f, 2.1f, 37.3f, 2.65f, 0.9f, "crate_metal");
+        Stand(b, ServiceEnd, y, 41.6f, 2.9f, 42.6f, 3.6f, 1.1f, "crate_metal");
+        Hang(b, MiddleLanding, "sign_danger", new Vector3(42.7f, y + 1.3f, 4.02f), new Vector3(43.1f, y + 1.7f, 4.06f), 0.4f);
 
         // The records room: cabinets, a desk with your file on it, and the terminal it was typed at.
         Stand(b, Records, y, 6.2f, 3.2f, 12f, 3.8f, 1.4f, "filing_cabinet", 1.4f);

@@ -1,0 +1,142 @@
+using System.Numerics;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Missions;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim;
+
+// A place coming apart round the player (DestructDef, R36): shudders, explosions that chase, and floor
+// that burns. The clock that says how long there is belongs to ClockDef; what falls, to FallDef.
+public sealed partial class GameSim
+{
+    /// <summary>Seconds between one bite of a burning floor and the next. The harm is the fire's own rate times this.</summary>
+    public const float FireBiteSeconds = 0.25f;
+
+    private double _destructBegan = -1.0, _destructDue = -1.0, _rumbleNext;
+    private int _rumbles;
+    private bool[]? _burst;
+    private double[]? _burstDue;
+    private float _fireBiteIn;
+
+    /// <summary>True from the moment the mission's place begins to come apart: its beacons are lit and its alarm sounds.</summary>
+    public bool DestructRunning => _destructBegan >= 0.0;
+
+    /// <summary>Seconds it has been coming apart for; 0 before it starts.</summary>
+    public float DestructSeconds => DestructRunning ? (float)(Seconds - _destructBegan) : 0f;
+
+    /// <summary>How many of its explosions have gone off so far.</summary>
+    public int BurstsGone { get; private set; }
+
+    /// <summary>How many times a burning floor has hurt the player so far.</summary>
+    public int FireBites { get; private set; }
+
+    /// <summary>For a picture of a mission part-way through: a device is as someone who had dealt with it would leave it. False if there is none of that name.</summary>
+    public bool WorkForPicture(string device)
+    {
+        for (int i = 0; i < Level.Def.Devices.Count; i++)
+        {
+            if (Level.Def.Devices[i].Id == device)
+            {
+                Devices.Status[i].Opened = true;
+                Devices.Status[i].State = Gear.DeviceState.Off;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void StepDestruct(float stepSeconds)
+    {
+        if (Level.Def.Mission?.Destruct is not DestructDef def)
+        {
+            return;
+        }
+
+        if (!DestructRunning)
+        {
+            if (Mission.StateOf(def.After) != ObjectiveState.Done)
+            {
+                return;
+            }
+
+            _destructDue = _destructDue < 0.0 ? Seconds + def.AfterSeconds : _destructDue;
+            if (Seconds < _destructDue - 1e-3)
+            {
+                return;
+            }
+
+            _destructBegan = Seconds;
+            _rumbleNext = Seconds;
+            _burst = new bool[def.Bursts.Length];
+            _burstDue = new double[def.Bursts.Length];
+            Events.Add(new SimEvent(SimEventKind.DestructBegan, -1, Player.Position));
+            if (def.Message.Length > 0)
+            {
+                Messages.Add(def.Message);
+            }
+        }
+
+        if (PlayerDead || Mission.Outcome != MissionOutcome.Playing)
+        {
+            return;
+        }
+
+        // The whole place shudders: felt and heard everywhere, hurting nobody.
+        if (def.RumbleSeconds.Length > 0 && Seconds >= _rumbleNext)
+        {
+            float strength = def.RumbleStrength.Length > 0 ? def.RumbleStrength[_rumbles % def.RumbleStrength.Length] : 0.4f;
+            _rumbleNext = Seconds + MathF.Max(0.3f, def.RumbleSeconds[_rumbles % def.RumbleSeconds.Length]);
+            _rumbles++;
+            Events.Add(new SimEvent(SimEventKind.Rumble, -1, Player.Position, strength));
+        }
+
+        Vector3 feet = Player.Position;
+        for (int i = 0; i < def.Bursts.Length; i++)
+        {
+            BurstDef burst = def.Bursts[i];
+            if (_burst![i])
+            {
+                continue;
+            }
+
+            if (_burstDue![i] <= 0.0)
+            {
+                bool inBox = burst.Box.Length == 4 && feet.X >= burst.Box[0] && feet.Z >= burst.Box[1] && feet.X <= burst.Box[2] && feet.Z <= burst.Box[3];
+                bool late = burst.AtSeconds > 0f && DestructSeconds >= burst.AtSeconds;
+                if (!inBox && !late)
+                {
+                    continue;
+                }
+
+                _burstDue[i] = Seconds + (inBox ? burst.DelaySeconds : 0f) + 1e-3;
+            }
+
+            if (Seconds < _burstDue[i])
+            {
+                continue;
+            }
+
+            _burst[i] = true;
+            BurstsGone++;
+            Explode(burst.At, burst.Radius, burst.Damage);
+        }
+
+        _fireBiteIn -= stepSeconds;
+        if (_fireBiteIn > 0f)
+        {
+            return;
+        }
+
+        foreach (FireDef fire in def.Fires)
+        {
+            if (fire.Holds(feet))
+            {
+                _fireBiteIn = FireBiteSeconds;
+                FireBites++;
+                HurtPlayer(fire.DamagePerSecond * FireBiteSeconds, -Vector3.UnitY, feet, wound: false);
+                break;
+            }
+        }
+    }
+}

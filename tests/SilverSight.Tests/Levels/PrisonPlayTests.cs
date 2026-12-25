@@ -59,7 +59,7 @@ public sealed class PrisonPlayTests(ITestOutputHelper output)
         Assert.Equal(Prison.MiddleY, sim.Player.Position.Y, 0.2f);
 
         // The middle floor: your gear, and on Secret your file.
-        run.Walk((39f, 10.8f), (21f, 10.8f), (21f, 8f), (20.6f, 5.9f), (19.6f, 5.9f), (21.6f, 5.9f), (22.5f, 5.9f));
+        run.Walk((39f, 10.8f), (21f, 10.8f), (21f, 8f), (20.6f, 5.75f), (19.6f, 5.75f), (21.6f, 5.75f), (22.5f, 5.75f));
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("gear"));
         run.Walk((21f, 8f), (21f, 10.8f));
         if (secret)
@@ -107,13 +107,80 @@ public sealed class PrisonPlayTests(ITestOutputHelper output)
         Assert.Equal(MissionOutcome.Complete, sim.Mission.Outcome);
     }
 
+    [Theory]
+    [InlineData("agent")]
+    [InlineData("covert")]
+    public void AQuietPrisoner_CreepsFromTheCellToTheirGear_WithEveryoneAtTheirPost_AndNobodyTheWiser(string clearance)
+    {
+        // Gavin, 25 Dec 2026: "I think it's impossible to get out without killing/knocking out or not
+        // being seen ... It also didnt seem possible to get to my gear without being seen". He chose
+        // "sneak to gear, then loud". Everyone is in the building; one blow is struck, in the cell.
+        Level level = PrisonTests.Build();
+        GameSim sim = Bays.NewSim(level, Prison.Bay, Difficulty.Find(clearance));
+        PrisonRun run = new(sim);
+        FigureState walker = sim.Figures.States[PrisonTests.Figure(level, "c.walk")], lobby = sim.Figures.States[PrisonTests.Figure(level, Prison.LobbyMan)];
+
+        // "Nobody the wiser": nobody has stopped what they were doing over you. A man far down the block
+        // who has you at the edge of his eye for a second and thinks nothing of it has not noticed you.
+        bool Calm() => sim.Guards.All.All(guard => guard.Mind is GuardMind.Post or GuardMind.Patrol or GuardMind.Chat or GuardMind.Reserve or GuardMind.Down);
+        void Quiet(string where) => Assert.True(Calm() && !sim.Guards.AlarmOn && sim.PartiesOut == 0 && sim.Vitals.Health > 99f && !sim.Mission.Stats.Seen,
+            $"Noticed {where}: hunting {sim.Guards.Hunting}, alarm {sim.Guards.AlarmOn}, parties {sim.PartiesOut}, health {sim.Vitals.Health:0}, seen {sim.Mission.Stats.Seen}, at {sim.Player.Position} after {sim.Seconds:0} s. "
+            + string.Join("; ", sim.Guards.All.Where(guard => guard.Mind is not (GuardMind.Post or GuardMind.Patrol or GuardMind.Chat or GuardMind.Reserve or GuardMind.Down)).Select(guard => $"{guard.Id} {guard.Mind}"))
+            + " In view of: " + string.Join("; ", sim.Guards.All.Where(guard => guard.SeesPlayer).Select(guard => $"{guard.Id} at {sim.Figures.States[guard.Figure].Position} yaw {sim.Figures.States[guard.Figure].Yaw * 180f / MathF.PI:0} notice {guard.Notice:0.00}")));
+        void Creep(params (float X, float Z)[] points)
+        {
+            foreach ((float x, float z) in points)
+            {
+                Assert.True(run.CreepTo(x, z), $"Stopped short of ({x}, {z}) at {sim.Player.Position} in {run.Room}.");
+                Quiet($"on the way to ({x}, {z})");
+            }
+        }
+
+        // The blow, the card; then out of the door's line while the block's walker comes west and turns.
+        run.TakeTheMealGuard();
+        Assert.Equal(CardLevel.Blue, sim.Devices.Card);
+        Creep((3.9f, 4.4f));
+        Quiet("in the cell");
+        run.Wait(60f, () => walker.Position.X < 6f);
+        run.Wait(30f, () => walker.Position.X > 11f);
+        Assert.True(walker.Position.X > 11f, $"The walker never went east again: at {walker.Position}.");
+        Quiet("waiting for the walker to go by");
+
+        // Behind them down the block, and into the showers as they stand at the far end.
+        Creep((2.35f, 4.8f), (2.35f, 7f), (24.9f, 7f), (25f, 5.2f), (28f, 4.4f));
+        Quiet("following the walker to the showers");
+        run.Wait(30f, () => walker.Position.X < 19f);
+        Quiet("in the showers");
+
+        // The gate, in the dark end of the block; the man beyond it is at his desk with his back to it.
+        Creep((25f, 5.2f), (25.2f, 6.9f), (29.25f, 8.65f));
+        Assert.True(lobby.Position.Z < 6f);
+        Quiet("at the gate");
+        run.UseAt(29.97f, 8.6f, 3f, () => sim.Devices.Status[PrisonTests.Device(level, Prison.CellReader)].Opened);
+        Creep((29.3f, 7.5f), (31f, 7.5f), (33.6f, 8.1f), (36.4f, 7.8f), (41.9f, 7.5f));
+        Quiet("past the lobby and up the stair");
+        Assert.Equal(Prison.MiddleY, sim.Player.Position.Y, 0.2f);
+
+        // The service door, the pipes, the back of the property store, and what is on its table.
+        Creep((43.7f, 5.6f), (43.7f, 2.4f), (40f, 1.8f), (25.4f, 1.8f), (24.8f, 2.3f), (24.8f, 3.4f), (24.2f, 4.45f), (22.5f, 4.45f), (21.6f, 4.45f), (20.6f, 4.45f));
+        Quiet("in the property store, behind the clerk");
+        Assert.Equal(1, sim.Mission.Stats.KnockOuts + sim.Mission.Stats.Kills);
+        Creep((19.6f, 4.45f));
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("gear"));
+        output.WriteLine($"{clearance}: the gear in hand after {sim.Seconds:0} s, one blow struck, nobody the wiser.");
+
+        // And then it is the fight it was: they come down for whoever has their things back.
+        run.Wait(8f, () => sim.PartiesOut > 0);
+        Assert.Equal(1, sim.PartiesOut);
+    }
+
     [Fact]
     public void TheCellsFloor_AsItStands_IsAFightAGoodPlayerCanWinWithTheMealGuardsRifle()
     {
         // Agent. You have just taken the rifle and stepped out into the block; the floor's six others
         // are live, and so are the two beyond the gate, who come when they hear it.
         Level level = PrisonTests.Build();
-        string[] floor = ["c.walk", "c.gate", "c.guard.a", "c.guard.b", "c.store.man", "c.lobby.a"];
+        string[] floor = ["c.walk", Prison.DayRoomMan, "c.guard.a", "c.guard.b", "c.store.man", "c.lobby.a"];
         int wins = 0, runs = 0;
         foreach (BotSkill skill in (BotSkill[])[BotSkill.Average, BotSkill.Good])
         {

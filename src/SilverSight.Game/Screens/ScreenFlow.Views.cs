@@ -63,7 +63,7 @@ public sealed partial class ScreenFlow
             6 + _picked, "LOST IN THE FIELD", "ENTER: CHOOSE"),
         FlowScreen.Report => new FlowView(Screen, "AFTER-ACTION REPORT", _report, -1, "CLOSED", "ANY KEY: BACK TO THE CASES"),
         FlowScreen.Settings => new FlowView(
-            Screen, "SETTINGS", [.. Settings.Lines.Select(line => WristComputer.Pair(line.Name.ToUpperInvariant(), line.On ? "ON" : "OFF")), "BACK"], _picked, _note, ListKeys),
+            Screen, "SETTINGS", [.. Settings.Lines.Select(line => WristComputer.Pair(line.Name.ToUpperInvariant(), line.Value)), "BACK"], _picked, _note, ListKeys),
         _ => new FlowView(Screen, string.Empty, [], -1, string.Empty, string.Empty),
     };
 
@@ -110,7 +110,10 @@ public sealed partial class ScreenFlow
 
         CaseEntry? picked = _cases.Count > 0 ? _cases[_picked] : null;
         bool known = picked is not null && Cases.StateOf(picked, Clearance, File) != CaseState.Sealed;
-        string note = _note.Length > 0 ? _note : known ? picked!.Place.ToUpperInvariant() + "." : string.Empty;
+        string note = _note.Length > 0 ? _note
+            : known ? picked!.Place.ToUpperInvariant() + "."
+            : picked?.Id == Cases.RigId ? Cases.BonusSealedNote
+            : string.Empty;
         return new FlowView(
             Screen, $"CASES: {ClearanceNames[Clearance]}", lines, _picked - first, note, "ENTER: OPEN   TAB: STRAIGHT IN   ESC: CLEARANCE");
     }

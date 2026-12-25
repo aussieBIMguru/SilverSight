@@ -172,7 +172,9 @@ public sealed class PlayerWeaponsTests
         Tap(before, new PlayerCommand(Vector2.Zero, 0f, 0f, CommandButtons.None, SelectWeapon: 2));
         Run(before, Idle, 1f);
         Assert.Equal(1, before.CurrentIndex);
-        Assert.Equal((6, 42), (before.Slots[0].Magazine, before.Slots[0].Reserve));
+        // Both pistols load from one store of pistol rounds (R35): what came with each is in it.
+        int pistolRounds = Arsenal.Wren9.StartingReserve + Arsenal.HaldenS.StartingReserve;
+        Assert.Equal((6, pistolRounds), (before.Slots[0].Magazine, before.Slots[0].Reserve));
 
         PlayerWeapons after = Ready(Arsenal.Wren9, Arsenal.HaldenS);
         Tap(after, Fire);
@@ -181,7 +183,70 @@ public sealed class PlayerWeaponsTests
         Run(after, Idle, Arsenal.Wren9.ReloadClickSeconds + 0.1f);
         Tap(after, new PlayerCommand(Vector2.Zero, 0f, 0f, CommandButtons.None, SelectWeapon: 2));
         Run(after, Idle, 1f);
-        Assert.Equal((7, 41), (after.Slots[0].Magazine, after.Slots[0].Reserve));
+        Assert.Equal((7, pistolRounds - 1), (after.Slots[0].Magazine, after.Slots[0].Reserve));
+    }
+
+    [Fact]
+    public void GunsOfOneKind_ShareOneStoreOfRounds_AndOtherKindsKeepTheirOwn()
+    {
+        // Gavin, 25 Dec 2026: "pistols and machine guns used two distinct ammo types between all types
+        // of them, magnums their own and rifles their own".
+        Assert.Equal(AmmoKind.Pistol, Arsenal.Wren9.Ammo);
+        Assert.Equal(AmmoKind.Pistol, Arsenal.HaldenS.Ammo);
+        Assert.Equal(AmmoKind.Machine, Arsenal.KoltVarga74.Ammo);
+        Assert.Equal(AmmoKind.Machine, Arsenal.Krieg.Ammo);
+        Assert.Equal(AmmoKind.Machine, Arsenal.KriegQuiet.Ammo);
+        Assert.Equal(AmmoKind.Magnum, Arsenal.OpusMagnum.Ammo);
+        Assert.Equal(AmmoKind.Rifle, Arsenal.Longacre.Ammo);
+        Assert.Equal(AmmoKind.Rifle, Arsenal.LongacreQuiet.Ammo);
+        Assert.Equal(AmmoKind.Shell, Arsenal.Harrow12.Ammo);
+        Assert.Equal(AmmoKind.None, Arsenal.Knife.Ammo);
+
+        PlayerWeapons weapons = Ready(Arsenal.Krieg, Arsenal.OpusMagnum);
+        Assert.Equal(Arsenal.Krieg.StartingReserve, weapons.Rounds(AmmoKind.Machine));
+        Assert.Equal(Arsenal.OpusMagnum.StartingReserve, weapons.Rounds(AmmoKind.Magnum));
+
+        // A guard's rifle, taken up: a new gun on the keys, and its rounds are the Krieg's too.
+        int rifle = weapons.Give(Arsenal.KoltVarga74, out bool isNew);
+        Assert.True(isNew);
+        Assert.Equal(weapons.Slots[0].Reserve, weapons.Slots[rifle].Reserve);
+        Assert.Equal(Arsenal.Krieg.StartingReserve + Arsenal.KoltVarga74.StartingReserve, weapons.Slots[0].Reserve);
+        Assert.Equal(Arsenal.OpusMagnum.StartingReserve, weapons.Slots[1].Reserve);
+
+        // Rounds for a gun not carried yet are kept, and are there when the gun is.
+        Assert.False(weapons.Takes(AmmoKind.Rifle));
+        weapons.AddRounds(AmmoKind.Rifle, 5);
+        int longacre = weapons.Give(Arsenal.Longacre, out _);
+        Assert.Equal(Arsenal.Longacre.StartingReserve + 5, weapons.Slots[longacre].Reserve);
+        Assert.True(weapons.Takes(AmmoKind.Rifle));
+    }
+
+    [Fact]
+    public void TheNewGuns_AreWhatWasAskedFor()
+    {
+        // The Krieg: quicker and lighter than the rifle, with less reach. Silenced: the same gun, quiet and dark.
+        Assert.Equal("KRIEG SMG", Arsenal.Krieg.Name);
+        Assert.Equal(FireMode.Automatic, Arsenal.Krieg.Mode);
+        Assert.True(Arsenal.Krieg.ShotsPerSecond > Arsenal.KoltVarga74.ShotsPerSecond);
+        Assert.True(Arsenal.Krieg.Damage <= Arsenal.KoltVarga74.Damage);
+        Assert.True(Arsenal.Krieg.LongRange < Arsenal.KoltVarga74.LongRange);
+        Assert.True(Arsenal.Krieg.DamageAt(50f) < 0.7f * Arsenal.KoltVarga74.DamageAt(50f), "Down a long corridor the rifle should be much the better gun.");
+        Assert.True(Arsenal.KriegQuiet.Damage < Arsenal.Krieg.Damage);
+        Assert.True(Arsenal.KriegQuiet.NoiseMetres < Arsenal.Krieg.NoiseMetres / 4f);
+        Assert.Equal(0f, Arsenal.KriegQuiet.FlashRadius);
+        Assert.Equal(Arsenal.Krieg.MagazineSize, Arsenal.KriegQuiet.MagazineSize);
+
+        // The Opus Magnum: "a bit more damage ... slow rate of fire with recoil".
+        Assert.Equal("OPUS MAGNUM", Arsenal.OpusMagnum.Name);
+        Assert.True(Arsenal.OpusMagnum.Damage > 2f * Arsenal.Wren9.Damage);
+        Assert.True(Arsenal.OpusMagnum.ShotsPerSecond < Arsenal.Wren9.ShotsPerSecond / 2f);
+        Assert.True(Arsenal.OpusMagnum.KickDegrees > 2f * Arsenal.Wren9.KickDegrees);
+        Assert.Equal(6, Arsenal.OpusMagnum.MagazineSize);
+
+        foreach (WeaponDefinition gun in Arsenal.Later)
+        {
+            Assert.Same(gun, Arsenal.Find(gun.Id));
+        }
     }
 
     [Fact]

@@ -81,6 +81,29 @@ public sealed record PartyDef(int Wave)
 
     /// <summary>True if the alarm rings as they set out: the building knows (TOWER, when what you came for is taken).</summary>
     public bool Alarm { get; init; }
+
+    /// <summary>
+    /// True for a party that only sets out from <see cref="Box"/> while somebody is after the player or
+    /// the alarm is ringing: nobody comes for someone they have not noticed (PRISON; Gavin, 25 Dec
+    /// 2026, chose "sneak to gear, then loud"). A player who goes through the box unnoticed is let be.
+    /// </summary>
+    public bool NeedsNotice { get; init; }
+
+    /// <summary>
+    /// With <see cref="After"/>, for an objective about several devices: they set out once this many of
+    /// them are dealt with, and do not wait for the rest (COUNTDOWN: two more for each junction box
+    /// broken). 0 waits for the objective to be done.
+    /// </summary>
+    public int AfterCount { get; init; }
+
+    /// <summary>
+    /// A door, as a point in plan on its doorway and the height of its floor (x, z, y): they set out
+    /// once it has risen or opened far enough to get through, and not before (R36; COUNTDOWN's gates,
+    /// Gavin: "the guards that are behind the slow blast doors just hang out there and can get shot,
+    /// maybe they spawn at stair base ... after the doors are almost up properly"). Nobody stands behind
+    /// a rising door waiting to be shot under it. Empty for none.
+    /// </summary>
+    public float[] DoorUp { get; init; } = [];
 }
 
 /// <summary>
@@ -113,4 +136,24 @@ public sealed record FinaleDef
 
     /// <summary>Seconds from the beginning until it is over.</summary>
     public float EndSeconds { get; init; } = 12f;
+
+    /// <summary>
+    /// True where the allies come up to the player before they turn, and the player is turned to face the
+    /// nearest of them (JUNGLE; Gavin, 25 Dec 2026: "ideally at least one commando comes up to you before
+    /// you get captured and you face them, as otherwise you just cant see why the mission ends that
+    /// way"). The seconds above are then counted from the moment one of them has reached the player.
+    /// </summary>
+    public bool AlliesClose { get; init; }
+
+    /// <summary>With <see cref="AlliesClose"/>: how near, in plain sight, one of them must come for that, in metres.</summary>
+    public float MeetMetres { get; init; } = 3.4f;
+
+    /// <summary>With <see cref="AlliesClose"/>: how far from the player each of them stops, in metres.</summary>
+    public float StandOffMetres { get; init; } = 2.3f;
+
+    /// <summary>With <see cref="AlliesClose"/>: the longest the end waits for one of them to arrive, in seconds; then it goes on without.</summary>
+    public float MeetWaitSeconds { get; init; } = 25f;
+
+    /// <summary>With <see cref="AlliesClose"/>: how fast the player is turned to face them, in degrees a second.</summary>
+    public float FaceDegreesPerSecond { get; init; } = 140f;
 }

@@ -36,6 +36,30 @@ internal static class EffectPainters
         }).Quantise(Ramp(wood, 5, 0.7f, 1.3f));
     }
 
+    /// <summary>Bright nickel plate for the Opus Magnum: pale, with a hard sheen line along it.</summary>
+    public static Canvas GunSilver()
+    {
+        // Cool and a good deal darker than white, so it stands off a pale wall; the bright line and the
+        // dark one under it are what say "polished metal" at this size.
+        Rgba plate = C(0x7A8CA8);
+        return new Canvas(32, 32).Paint((x, y) =>
+        {
+            float sheen = y % 16 is 3 or 4 ? 1.7f : y % 16 is 5 or 12 or 13 ? 0.6f : 1f;
+            return Worn(plate, x, y, 32, 8, 74, 0.08f).Scaled(sheen);
+        }).Quantise(Ramp(plate, 6, 0.5f, 1.7f));
+    }
+
+    /// <summary>Light brown grips for the Opus Magnum: pale walnut, grain running down the grip.</summary>
+    public static Canvas GunTan()
+    {
+        Rgba wood = C(0xB98A56);
+        return new Canvas(32, 32).Paint((x, y) =>
+        {
+            float grain = Noise.Stretched(x, y, 32, 16, 2, 75) * 0.7f + Noise.Stretched(x, y, 32, 32, 4, 76) * 0.3f;
+            return wood.Scaled(0.8f + grain * 0.4f);
+        }).Quantise(Ramp(wood, 5, 0.75f, 1.25f));
+    }
+
     /// <summary>A muzzle flash: a ragged star, white hot in the middle, on nothing.</summary>
     public static Canvas MuzzleFlash()
     {

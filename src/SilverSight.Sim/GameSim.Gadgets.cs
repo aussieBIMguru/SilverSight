@@ -217,7 +217,7 @@ public sealed partial class GameSim
             FigureState speaker = Figures.States[_thenFigure];
             if (!speaker.IsDown && !speaker.Absent)
             {
-                Guards.Spoken.Add(new SpokenLine(People.SpeakerOf(_thenFigure), handovers[_thenOf].Then, speaker.Position + Vector3.UnitY * 1.2f, Shout: false));
+                Guards.Spoken.Add(new SpokenLine(People.SpeakerOf(_thenFigure), handovers[_thenOf].Then, speaker.Position + Vector3.UnitY * 1.2f, Shout: false, Story: true));
             }
 
             _thenOf = -1;
@@ -225,7 +225,8 @@ public sealed partial class GameSim
 
         for (int h = 0; h < handovers.Length; h++)
         {
-            if (_handedOver[h])
+            // One that waits on a siege's waves is on offer only while the siege lasts.
+            if (_handedOver[h] || handovers[h].AfterWaves > SiegeWavesOut || (handovers[h].AfterWaves > 0 && SiegeOver))
             {
                 continue;
             }
@@ -242,13 +243,13 @@ public sealed partial class GameSim
                 }
 
                 _handedOver[h] = true;
-                if (handover.Then.Length > 0)
+                if (handover.Then.Length > 0 && !LastWordToCome)
                 {
                     (_thenOf, _thenFigure, _thenAt) = (h, i, Seconds + handover.ThenSeconds);
                 }
 
                 Vector3 mouth = body.Position + Vector3.UnitY * 1.2f;
-                Guards.Spoken.Add(new SpokenLine(People.SpeakerOf(i), handover.Line, mouth, Shout: false));
+                Guards.Spoken.Add(new SpokenLine(People.SpeakerOf(i), handover.Line, mouth, Shout: false, Story: true));
                 if (handover.Card != CardLevel.None)
                 {
                     Devices.Give(ItemKind.Card, handover.Card);
@@ -260,12 +261,21 @@ public sealed partial class GameSim
                 {
                     Devices.HandOver(item, body.Position, Events, Messages);
                 }
+
+                if (handover.Weapon is string gun)
+                {
+                    // Not carried here: the step hands it to the player's guns, as it does a dead drop.
+                    Devices.Give(ItemKind.Weapon, key: gun);
+                }
             }
         }
     }
 
     private int _thenOf = -1, _thenFigure;
     private double _thenAt;
+
+    /// <summary>True while someone who is to have the last word (<see cref="HandoverDef.LastWord"/>) has said their first line and not yet their second.</summary>
+    public bool LastWordToCome => _thenOf >= 0 && Level.Def.Mission is { } mission && mission.Handovers[_thenOf].LastWord;
 
     /// <summary>Whether a handover has happened yet, by its place in the mission's list.</summary>
     public bool HandedOver(int index) => _handedOver is not null && index >= 0 && index < _handedOver.Length && _handedOver[index];

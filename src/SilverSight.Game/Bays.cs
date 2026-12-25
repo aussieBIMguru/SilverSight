@@ -57,6 +57,11 @@ public static class Bays
             : bay == Summit.Bay ? Summit.Build(out builderProblems)
             : bay == Caves.Bay || Caves.StageBays.Contains(bay) ? Caves.Build(out builderProblems)
             : bay == Shipyard.Bay || bay == Shipyard.LampBay ? Shipyard.Build(out builderProblems)
+            : bay is not null && SilverSight.Sim.Levels.Countdown.Bays.Contains(bay) ? SilverSight.Sim.Levels.Countdown.Build(out builderProblems, bay)
+            : bay == Workshop.Bay ? Workshop.Build(out builderProblems)
+            : bay == Freighter.Bay || Freighter.StageBays.Contains(bay) ? Freighter.Build(out builderProblems)
+            : bay == Lair.Bay || Lair.StageBays.Contains(bay) ? Lair.Build(out builderProblems)
+            : Ending.TryParse(bay, out EndingScene scene, out EndingFacts facts) ? Ending.Build(scene, facts, out builderProblems)
             : HalcyonRig.Build(time, out builderProblems, guards: GuardsFor(bay, maxGuards));
         if (maxGuards >= 0)
         {
@@ -123,7 +128,9 @@ public static class Bays
         LoadoutItem[] issued = level.Def.Mission?.Loadout ?? [];
         if (issued.Length == 0)
         {
-            return Arsenal.Everything;
+            // A test bay with no mission has every gun there is, the later ones on keys 8 and 9 (R35);
+            // a mission that names no loadout keeps the first seven, as it always had.
+            return level.Def.Mission is null ? Arsenal.All : Arsenal.Everything;
         }
 
         issued = [.. issued.Where(item => difficulty is null || item.IssuedAt(difficulty))];

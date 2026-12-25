@@ -89,7 +89,17 @@ public static partial class StoryBook
             "Sparrow's own file, with a closing date already typed.",
             "They keep a file on everyone they keep. Yours was on the desk, not in the drawer. O."),
         // The official voice is gone by now (STORY, "The dossier": a school exercise book that Hask, Marsh
-        // and Quill all write in). The margin is Hask's again.
+        // and Quill all write in). WORKSHOP (25 Dec 2026) is where the three of them come together; its
+        // words are R32's, for Gavin to read.
+        new("WORKSHOP",
+            "Held Mr Quill's arch under the viaduct against the Chief's contractors until he had packed. Out by the lane.",
+            "Ellery is not in London. She took the night train north on a warrant from her own office.",
+            "I typed it. One way. I thought that odd, and then I thought of you. O.", true,
+            "The envelope from the signal cabin holds the warrant's carbon: her signature, and no return half.",
+            "The contractors' docket for the arch. It is dated two days before the jungle.",
+            "Men paid by the job keep the paperwork on them. Do go through pockets. O."),
+
+        // The margin is Hask's again.
         new("SUMMIT",
             "The uplink dish at the observatory blown. The Chief found in the dome.",
             "She had nothing left to sell. Varrick left her there. She gave a name: Calder & Voss Mineral Survey.",
@@ -104,6 +114,15 @@ public static partial class StoryBook
             "The fuel goes out every month. Nothing has ever come back.",
             "A cancelled cheque from behind the chairman's picture. The payee's mark is a circle cut by a single line.",
             "Partners keep what could hang them where they can see it. Try behind the chairman's picture. O."),
+
+        // FREIGHTER (25 Dec 2026): its words are R33's, for Gavin to read.
+        new("FREIGHTER",
+            "Boarded the Oriel Voss over her bows in a gale. Through her holds to the bridge. Engines stopped. Away in her boat.",
+            "She carries the fuel. The launch cannot go until she arrives, and she will not arrive tonight.",
+            "They will fetch it when the sea goes down. That is a day. Do not spend it. H.", false,
+            "Two cases in the second hold, shipped as survey instruments. Photographed.",
+            "The master's standing orders, in Varrick's hand. If boarded, sink her.",
+            "A master who is told to drown his own crew keeps the order where he keeps the bottle. O."),
         new("CAVES",
             "Landed on the north beach. In by the sea cave with the tide behind, and up through the caverns to the base's back door.",
             "The base is supplied by sea, and the caverns are its cellar. The door was blown.",
@@ -111,8 +130,23 @@ public static partial class StoryBook
             "The landing stage's manifest lists more rations than a garrison that size could eat.",
             "The shore watch's slate. The back door is opened from inside at each turn of the tide.",
             "Soldiers chalk up what they must not forget, and leave it where it glitters. O."),
-        null, // 13
-        null, // 14
+        // LAIR: its words are R30's (shortened to fit the narrow page), for Gavin to read.
+        new("LAIR",
+            "In by the back door and through the mountain beside their monorail. Across the crater by car to Varrick's dining room.",
+            "Corvane was beaten at Varrick's own table. The lift goes down to the silo.",
+            "He was the tidier of you. I told him so, which was the mistake. H.", false,
+            "Varrick dines off plates with a mark on them that is not his: a circle, cut by one line.",
+            "A letter addressed to L. Corvane at a hotel in Vienna, in Hask's hand, never opened.",
+            "A man who keeps a letter he will not read keeps it where he eats. O."),
+
+        // COUNTDOWN: its words are R31's, for Gavin to read.
+        new("COUNTDOWN",
+            "Down the silo by its three gantries with the count running. The count was stopped. Varrick was in the pit, behind glass.",
+            "He telephoned somebody for more time and was not given it. His floor went, and he with it.",
+            "The boat has gone back where I found it. Nobody has asked. O.", true,
+            "He was more frightened of the telephone than of Sparrow.",
+            "The exchange's slip from his booth. The number he dialled is not a number any exchange admits to.",
+            "A man who begs writes the number down first. Look beside his door, not behind his glass. O."),
     ];
 
     /// <summary>The sheets for the missions: an account and a page of clues each, the account's tab locked until the mission is closed.</summary>

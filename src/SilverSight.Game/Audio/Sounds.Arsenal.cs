@@ -79,6 +79,50 @@ public static partial class Sounds
         ])
         { TailSeconds = 0.6f, TailAmount = 0.55f, Volume = 2.4f },
 
+        // R35's guns. Unheard: first guesses, built from the same parts as the four above.
+
+        // Krieg SMG: lighter and tighter than the rifle, made to run together at twelve a second: a
+        // bright snap, a short mid bark, a small thump, almost no tail.
+        new SfxPreset(GunShot("krieg"),
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 10000f, Volume = 1f, Attack = 0.0005f, Decay = 0.006f, Sustain = 0f, Hold = 0f, Release = 0f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 6000f, Volume = 0.9f, Decay = 0.025f, Sustain = 0.15f, Hold = 0.008f, Release = 0.03f, Lowpass = 4200f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 2000f, Volume = 0.9f, Decay = 0.03f, Sustain = 0.15f, Hold = 0.008f, Release = 0.03f, Lowpass = 1200f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 105f, Sweep = 0.65f, Volume = 0.9f, Decay = 0.045f, Sustain = 0.1f, Hold = 0f, Release = 0.025f },
+        ])
+        { TailSeconds = 0.25f, TailAmount = 0.3f, Volume = 1.5f },
+
+        // The same gun silenced: a dry cough and the bolt's clatter, a little busier than the Halden's.
+        new SfxPreset(GunShot("krieg_s"),
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 2000f, Volume = 0.6f, Attack = 0.002f, Decay = 0.025f, Sustain = 0.1f, Hold = 0f, Release = 0.025f, Lowpass = 750f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 100f, Sweep = 0.7f, Volume = 0.55f, Decay = 0.035f, Sustain = 0f, Hold = 0f, Release = 0.02f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 3400f, Volume = 0.2f, Delay = 0.02f, Attack = 0.0005f, Decay = 0.008f, Sustain = 0f, Hold = 0f, Release = 0f, Lowpass = 2200f },
+        ])
+        { Volume = 0.8f },
+
+        // Opus Magnum: one enormous flat crack with a long boom under it that rolls away: the loudest
+        // thing in the hand after the shotgun, and nothing after it but the echo.
+        new SfxPreset(GunShot("opus_magnum"),
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 9500f, Volume = 1f, Attack = 0.0005f, Decay = 0.01f, Sustain = 0f, Hold = 0f, Release = 0f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 5000f, Volume = 1f, Decay = 0.08f, Sustain = 0.25f, Hold = 0.02f, Release = 0.1f, Lowpass = 3000f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1600f, Volume = 1f, Attack = 0.001f, Decay = 0.1f, Sustain = 0.2f, Hold = 0.02f, Release = 0.1f, Lowpass = 900f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 74f, Sweep = 0.6f, Volume = 1f, Decay = 0.16f, Sustain = 0.15f, Hold = 0f, Release = 0.1f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 600f, Volume = 1f, Attack = 0.001f, Decay = 0.15f, Sustain = 0.15f, Hold = 0f, Release = 0.12f, Lowpass = 280f },
+        ])
+        { TailSeconds = 0.9f, TailAmount = 0.6f, Volume = 2.3f },
+
+        // The Longacre with its silencer on: a heavy thud and the bolt worked by hand.
+        new SfxPreset(GunShot("longacre_s"),
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1600f, Volume = 0.7f, Attack = 0.003f, Decay = 0.05f, Sustain = 0.1f, Hold = 0f, Release = 0.04f, Lowpass = 600f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 70f, Sweep = 0.7f, Volume = 0.7f, Decay = 0.07f, Sustain = 0f, Hold = 0f, Release = 0.03f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 6000f, Volume = 0.3f, Delay = 0.5f, Attack = 0.0005f, Decay = 0.012f, Sustain = 0f, Hold = 0f, Release = 0f, Lowpass = 4500f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 5000f, Volume = 0.34f, Delay = 0.7f, Attack = 0.0005f, Decay = 0.016f, Sustain = 0f, Hold = 0f, Release = 0f, Lowpass = 3800f },
+        ])
+        { Volume = 0.9f },
+
         // A dent: the knock of the bullet, a short clank of the plate buckling, and a rattle of loose parts.
         // Unheard: a first guess.
         new SfxPreset(Dent,

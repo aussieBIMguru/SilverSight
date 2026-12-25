@@ -159,6 +159,34 @@ public enum SimEventKind
     WhiteoutBegan,
     /// <summary>The player's torch was switched. Amount is 1 for on and 0 for off.</summary>
     TorchSwitched,
+    /// <summary>One of the mission's clocks has started (COUNTDOWN). Subject is the clock; Amount is its seconds.</summary>
+    ClockStarted,
+    /// <summary>Time was added to a clock. Subject is the clock; Amount is the seconds added.</summary>
+    ClockAdded,
+    /// <summary>A clock was stopped in time. Subject is the clock; Amount is what was left.</summary>
+    ClockStopped,
+    /// <summary>A clock ran out. Subject is the clock.</summary>
+    ClockRanOut,
+    /// <summary>A trap the player set was sprung (GameSim.Traps.cs). Subject is the trap's place in the level's list; Detail its kind; Amount its reach in metres.</summary>
+    TrapSprung,
+    /// <summary>Something heavy has started to go over the level: a train on a viaduct. Amount is how long it takes, in seconds.</summary>
+    OverheadBegan,
+    /// <summary>Something heavy has come down and landed (<c>FallDef</c>; COUNTDOWN's trench). Position is where; Subject is the prop.</summary>
+    RockFell,
+    /// <summary>A car on a line (RailCarDef) sounds its horn as it sets off: coming onto the line, or leaving a stop. Position is where it is; Direction.X the way it is going.</summary>
+    RailCarHorn,
+    /// <summary>The car has pulled up at a stop. Position is where; Subject the stop.</summary>
+    RailCarStopped,
+    /// <summary>A ride (RideDef) has set off, or has arrived. Amount is 1 for setting off and 0 for arriving.</summary>
+    RideMoved,
+    /// <summary>A place has begun to come apart (<c>DestructDef</c>, R36; COUNTDOWN's way out): its alarm starts.</summary>
+    DestructBegan,
+    /// <summary>The whole place shudders (<c>DestructDef</c>): felt and heard wherever the player is. Amount is how hard, 0 to 1.</summary>
+    Rumble,
+    /// <summary>A puff of gas let into a room (<c>ReckoningDef</c>). Position is where; Amount is how wide, in metres.</summary>
+    GasVented,
+    /// <summary>Armoured glass struck from behind: it stars and holds (<c>ReckoningDef.Stars</c>). Position and Direction are its face; Amount is half the star's width, in metres.</summary>
+    PaneStarred,
 }
 
 /// <summary>One event.</summary>

@@ -183,6 +183,11 @@ public enum DeviceKind
     /// <see cref="DeviceDef.UseSeconds"/> is how long it takes.
     /// </summary>
     Recorder,
+    /// <summary>
+    /// A marked place where a trap is set (<see cref="TrapDef"/>): hold Use for <see cref="DeviceDef.UseSeconds"/>
+    /// with the thing its <see cref="DeviceDef.Key"/> names in your pockets. Done once. Its words are in <see cref="DeviceDef.Says"/>.
+    /// </summary>
+    TrapSpot,
 }
 
 /// <summary>A device's own words, where the usual ones do not fit.</summary>
@@ -278,6 +283,7 @@ public sealed record DeviceDef
     /// <summary>
     /// For a recorder: what its prompt says, what it says once done, and what the screen says as it is
     /// done, where they are not about tapes (PRISON's records terminal wipes a file). Null for the usual.
+    /// A brake takes its prompt and its message from here too (FREIGHTER's engine telegraph).
     /// </summary>
     public DeviceWords? Says { get; init; }
 
@@ -286,4 +292,20 @@ public sealed record DeviceDef
     /// so an objective that depended on it can fail on the spot rather than leave you locked out.
     /// </summary>
     public bool Needed { get; init; }
+
+    /// <summary>
+    /// True for a thing in a steel case that neither a bullet nor a blast breaks: the reader on a gate
+    /// that a fight is meant to happen in front of. Without it a stray round, or a guard's grenade,
+    /// sealed the gate and failed the mission with the player none the wiser (Gavin, 25 Dec 2026, on
+    /// PRISON: "I also often failed the mission randomly ... wasn't clear").
+    /// </summary>
+    public bool Armoured { get; init; }
+
+    /// <summary>
+    /// For a key lock: true for a padlock or a bolt on the outside of a door, which a round or a blast
+    /// knocks off, and then the door is free. Without it a broken lock seals its door for good. (LAIR's
+    /// technicians, R34: "locked in a side room", with the key on someone in that stretch or the lock
+    /// shot off.)
+    /// </summary>
+    public bool ShotOpens { get; init; }
 }

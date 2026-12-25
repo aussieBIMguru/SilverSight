@@ -267,7 +267,7 @@ public static partial class Shipyard
 
             b.Device(new DeviceDef
             {
-                Id = GateReaders[i], Room = west, Position = new Vector3(x - 0.03f, 1.3f, at.Y - 1.9f), Kind = DeviceKind.CardReader, Card = cards[i], Door = at, Needed = true,
+                Id = GateReaders[i], Room = west, Position = new Vector3(x - 0.03f, 1.3f, at.Y - 1.9f), Kind = DeviceKind.CardReader, Card = cards[i], Door = at, Needed = true, Armoured = true,
             });
 
             // A lamp over the gate, so it is found, and a board on the pier.

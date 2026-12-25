@@ -83,7 +83,7 @@ public sealed class FigureView : IDisposable
         _mark = mark.Upload(device);
         _markTexture = textures.Get("hit_mark");
 
-        foreach (string gunId in new[] { "wren9", "kolt_varga_74" })
+        foreach (string gunId in HeldGunIds)
         {
             List<(Texture2D, Mesh)> gun = [];
             foreach ((string texture, MeshBuilder builder) in BuildHeldGun(gunId))
@@ -253,6 +253,9 @@ public sealed class FigureView : IDisposable
         return triangles;
     }
 
+    /// <summary>Every gun a guard may carry or drop: each has a model for his hand and the floor.</summary>
+    public static IReadOnlyList<string> HeldGunIds { get; } = ["wren9", "halden_s", "kolt_varga_74", "krieg", "krieg_s", "opus_magnum", "longacre", "harrow12"];
+
     /// <summary>
     /// A gun as a guard holds it, in the space of his right hand: the arm hangs along −Y, so the barrel runs
     /// that way and points where the arm does. A few boxes: it is seen from across a room.
@@ -260,12 +263,46 @@ public sealed class FigureView : IDisposable
     public static List<(string Texture, MeshBuilder Builder)> BuildHeldGun(string gunId)
     {
         const float metres = 0.3f;
-        if (gunId == "wren9")
+        if (gunId is "wren9" or "halden_s")
         {
             return
             [
                 ("gun_black", new MeshBuilder().AddBox(new Vector3(-0.015f, -0.1f, -0.05f), new Vector3(0.015f, -0.02f, -0.01f), Color.White, metres)),
                 ("gun_steel", new MeshBuilder().AddBox(new Vector3(-0.016f, -0.27f, -0.085f), new Vector3(0.016f, -0.07f, -0.045f), Color.White, metres)),
+            ];
+        }
+
+        if (gunId == "opus_magnum")
+        {
+            // Pale grips, a bright frame and cylinder, and a barrel half as long again as the pistol's:
+            // it must be told from the pistol across a room, so the silver is what is big.
+            return
+            [
+                ("gun_tan", new MeshBuilder().AddBox(new Vector3(-0.017f, -0.1f, -0.05f), new Vector3(0.017f, -0.01f, -0.005f), Color.White, metres)),
+                ("gun_silver", new MeshBuilder()
+                    .AddBox(new Vector3(-0.024f, -0.18f, -0.1f), new Vector3(0.024f, -0.07f, -0.04f), Color.White, metres)
+                    .AddBox(new Vector3(-0.012f, -0.4f, -0.095f), new Vector3(0.012f, -0.18f, -0.06f), Color.White, metres)),
+            ];
+        }
+
+        if (gunId is "krieg" or "krieg_s")
+        {
+            // Short and all black and steel, with a straight magazine well forward and no wooden stock:
+            // half the rifle's length. Silenced, a fat tube on the front.
+            MeshBuilder black = new MeshBuilder()
+                .AddBox(new Vector3(-0.02f, -0.3f, -0.095f), new Vector3(0.02f, 0.05f, -0.045f), Color.White, metres)
+                .AddBox(new Vector3(-0.014f, -0.04f, -0.045f), new Vector3(0.014f, 0.03f, 0.03f), Color.White, metres);
+            if (gunId == "krieg_s")
+            {
+                black.AddBox(new Vector3(-0.018f, -0.62f, -0.09f), new Vector3(0.018f, -0.4f, -0.052f), Color.White, metres);
+            }
+
+            return
+            [
+                ("gun_black", black),
+                ("gun_steel", new MeshBuilder()
+                    .AddBox(new Vector3(-0.011f, -0.42f, -0.082f), new Vector3(0.011f, -0.3f, -0.06f), Color.White, metres)
+                    .AddBox(new Vector3(-0.012f, -0.23f, -0.045f), new Vector3(0.012f, -0.18f, 0.1f), Color.White, metres)),
             ];
         }
 
@@ -327,6 +364,13 @@ public sealed class FigureView : IDisposable
         foreach (Bone bone in skeleton.Bones)
         {
             Vector3 min = bone.BoxMin.ToXna(), max = bone.BoxMax.ToXna();
+
+            // An empty sleeve (R36): nothing below the left elbow.
+            if (outfit.EmptySleeve && bone.Part is BodyPart.LowerArmLeft or BodyPart.HandLeft)
+            {
+                continue;
+            }
+
             switch (bone.Part)
             {
                 case BodyPart.Head:

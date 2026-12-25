@@ -181,7 +181,7 @@ public static partial class Summit
             // The reader, a lamp and a board over the door, on the side you come to.
             float face = fromWest ? x0 - 0.03f : x1 + 0.03f, off = fromWest ? x0 - 0.5f : x1 + 0.5f;
             string near = fromWest ? west : east;
-            b.Device(new DeviceDef { Id = reader, Room = near, Position = new Vector3(face, y + 1.3f, at.Y + 2.3f), Kind = DeviceKind.CardReader, Card = card, Door = at, Needed = true });
+            b.Device(new DeviceDef { Id = reader, Room = near, Position = new Vector3(face, y + 1.3f, at.Y + 2.3f), Kind = DeviceKind.CardReader, Card = card, Door = at, Needed = true, Armoured = true });
             b.Lamp(id + ".lamp", near, new Vector3(off, y + 3.6f, at.Y), new Vector3(1.2f, 0.3f, 0.25f), 7f);
             b.Scenery(id + ".board", near, new Vector3(MathF.Min(face, face + (fromWest ? -0.06f : 0.06f)), y + 3f, at.Y - 1.6f), new Vector3(MathF.Max(face, face + (fromWest ? -0.06f : 0.06f)), y + 3.5f, at.Y + 1.6f), "hazard_stripes", 1f);
         }

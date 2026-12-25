@@ -27,12 +27,23 @@ public static class GunModels
     /// <summary>Metres per texture repeat on gun parts: small, so the grain reads at arm's length.</summary>
     private const float TextureMetres = 0.12f;
 
+    /// <summary>
+    /// A weapon as it lies in the world to be picked up: the same model as in the hand, without the hand
+    /// and sleeve (R35: a gun to pick up looks like that gun).
+    /// </summary>
+    public static IReadOnlyList<(string Texture, MeshBuilder Builder)> BuildLoose(string weaponId) =>
+        [.. Build(weaponId).Parts.Where(part => part.Texture is not (Skin or Sleeve))];
+
     /// <summary>Builds the model for a weapon id; an unknown id gets the first pistol.</summary>
     public static GunModel Build(string weaponId) => weaponId switch
     {
         "halden_s" => HaldenS(),
         "kolt_varga_74" => KoltVarga74(),
-        "longacre" => Longacre(),
+        "longacre" => Longacre(quiet: false),
+        "longacre_s" => Longacre(quiet: true),
+        "krieg" => Krieg(quiet: false),
+        "krieg_s" => Krieg(quiet: true),
+        "opus_magnum" => OpusMagnum(),
         "harrow12" => Harrow12(),
         "knife" => Knife(),
         "grenade" => Grenade(),
@@ -220,7 +231,82 @@ public static class GunModels
         return kit.Finish(new Vector3(0f, 0.03f, -0.72f), new Vector3(0.12f, -0.13f, -0.2f), twoHanded: true);
     }
 
-    private static GunModel Longacre()
+    /// <summary>
+    /// The Krieg SMG: a short square receiver, a stubby barrel in a ventilated jacket, a straight
+    /// magazine ahead of the grip and a wire stock folded along the side. Nothing on it is wood. Silenced,
+    /// a fat tube as long again as the gun's front half.
+    /// </summary>
+    private static GunModel Krieg(bool quiet)
+    {
+        Kit kit = new();
+        kit.Box(Black, 0f, 0.025f, -0.09f, 0.044f, 0.058f, 0.26f);
+        kit.Box(Steel, 0f, 0.06f, -0.09f, 0.012f, 0.012f, 0.2f);
+        kit.Box(Steel, 0f, 0.068f, -0.2f, 0.006f, 0.018f, 0.012f);
+        kit.Box(Steel, 0f, 0.066f, 0.02f, 0.02f, 0.014f, 0.016f);
+
+        // The barrel jacket, and the muzzle showing past it.
+        kit.Box(Steel, 0f, 0.028f, -0.28f, 0.034f, 0.034f, 0.13f);
+        kit.Box(Black, 0f, 0.028f, -0.36f, 0.018f, 0.018f, 0.04f);
+
+        // A straight magazine, well forward of the grip: what tells it from the rifle at a glance.
+        kit.Box(Steel, 0f, -0.085f, -0.15f, 0.026f, 0.17f, 0.04f, pitch: 4f);
+
+        // The cocking handle on the left, and the wire stock folded forward along the right side.
+        kit.Box(Steel, -0.03f, 0.04f, -0.14f, 0.02f, 0.01f, 0.014f);
+        kit.Box(Steel, 0.026f, 0.03f, -0.02f, 0.006f, 0.008f, 0.3f);
+        kit.Box(Steel, 0.026f, 0.005f, -0.17f, 0.006f, 0.06f, 0.008f);
+        kit.Box(Black, 0f, -0.05f, 0.016f, 0.03f, 0.09f, 0.044f, pitch: -14f);
+        float muzzle = -0.38f;
+        if (quiet)
+        {
+            kit.Box(Black, 0f, 0.028f, -0.5f, 0.044f, 0.044f, 0.26f);
+            kit.Box(Steel, 0f, 0.028f, -0.372f, 0.036f, 0.036f, 0.012f);
+            muzzle = -0.63f;
+        }
+
+        kit.GripHand();
+        kit.ForeHand(-0.27f);
+        return kit.Finish(new Vector3(0f, 0.028f, muzzle), new Vector3(0.12f, -0.13f, -0.22f), twoHanded: true);
+    }
+
+    /// <summary>
+    /// The Opus Magnum (Gavin: "silver gun with barrel and light brown stock"): a big nickel revolver. A
+    /// long heavy barrel with a rib along the top and a lug under it, a fat cylinder, a hammer spur, and
+    /// pale walnut grips that swell at the heel.
+    /// </summary>
+    private static GunModel OpusMagnum()
+    {
+        Kit kit = new();
+        const string Silver = "gun_silver", Tan = "gun_tan";
+
+        // Frame and top strap.
+        kit.Box(Silver, 0f, 0.022f, -0.03f, 0.03f, 0.05f, 0.1f);
+        kit.Box(Silver, 0f, 0.052f, -0.05f, 0.022f, 0.012f, 0.14f);
+
+        // The cylinder, wider than the frame, in two crossed boxes so it reads as round.
+        kit.Box(Silver, 0f, 0.022f, -0.07f, 0.052f, 0.04f, 0.066f);
+        kit.Box(Silver, 0f, 0.022f, -0.07f, 0.04f, 0.052f, 0.066f);
+        kit.Box(Steel, 0f, 0.022f, -0.07f, 0.054f, 0.012f, 0.05f);
+
+        // The barrel, its rib and the lug beneath; a ramp front sight.
+        kit.Box(Silver, 0f, 0.03f, -0.22f, 0.024f, 0.024f, 0.24f);
+        kit.Box(Silver, 0f, 0.048f, -0.22f, 0.012f, 0.012f, 0.24f);
+        kit.Box(Silver, 0f, 0.01f, -0.18f, 0.016f, 0.018f, 0.14f);
+        kit.Box(Steel, 0f, 0.062f, -0.325f, 0.006f, 0.014f, 0.02f);
+        kit.Box(Steel, 0f, 0.03f, -0.342f, 0.014f, 0.014f, 0.006f);
+
+        // Hammer spur, trigger guard, and the grips.
+        kit.Box(Steel, 0f, 0.058f, 0.03f, 0.01f, 0.022f, 0.02f, pitch: 30f);
+        kit.Box(Silver, 0f, -0.016f, -0.045f, 0.008f, 0.024f, 0.05f);
+        kit.Box(Tan, 0f, -0.04f, 0.022f, 0.032f, 0.07f, 0.046f, pitch: -16f);
+        kit.Box(Tan, 0f, -0.085f, 0.04f, 0.036f, 0.04f, 0.056f, pitch: -16f);
+        kit.GripHand();
+
+        // Held a little higher and nearer the middle than the small pistol, so the pale grips show.
+        return kit.Finish(new Vector3(0f, 0.03f, -0.35f), new Vector3(0.115f, -0.105f, -0.3f), twoHanded: false);
+    }
+
+    private static GunModel Longacre(bool quiet)
     {
         Kit kit = new();
         kit.Box(Steel, 0f, 0.03f, -0.1f, 0.04f, 0.045f, 0.3f);
@@ -238,9 +324,15 @@ public static class GunModels
         kit.Box(Black, 0f, 0.088f, 0.06f, 0.042f, 0.042f, 0.04f);
         kit.Box(Steel, 0f, 0.062f, -0.18f, 0.016f, 0.02f, 0.02f);
         kit.Box(Steel, 0f, 0.062f, -0.02f, 0.016f, 0.02f, 0.02f);
+        if (quiet)
+        {
+            // The silencer (SHIPYARD's dead drop): until R35 this rifle was drawn as the small pistol.
+            kit.Box(Black, 0f, 0.035f, -1.06f, 0.04f, 0.04f, 0.26f);
+        }
+
         kit.GripHand();
         kit.ForeHand(-0.33f);
-        return kit.Finish(new Vector3(0f, 0.035f, -0.96f), new Vector3(0.12f, -0.135f, -0.18f), twoHanded: true);
+        return kit.Finish(new Vector3(0f, 0.035f, quiet ? -1.2f : -0.96f), new Vector3(0.12f, -0.135f, -0.18f), twoHanded: true);
     }
 
     /// <summary>Collects boxes by texture while a gun is put together.</summary>

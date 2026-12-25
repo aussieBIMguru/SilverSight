@@ -31,7 +31,7 @@ public static class Synth
 
         for (int i = 0; i < preset.Voices.Count; i++)
         {
-            RenderVoice(preset.Voices[i], mix, sampleRate, seed: 0x5EED + (i * 7919));
+            RenderVoice(preset.Voices[i], mix, sampleRate, seed: 0x5EED + (i * 7919), wrap: false);
         }
 
         if (preset.TailSeconds > 0f)
@@ -40,6 +40,27 @@ public static class Synth
         }
 
         return ToPcm(mix, preset.Volume, preset.BitDepth);
+    }
+
+    /// <summary>
+    /// Adds voices into a buffer that is a loop: a voice still sounding at the end of the buffer carries on
+    /// from its start, so a piece of music repeats without a cut note. Nothing is clipped or scaled; the
+    /// caller mixes and limits. A voice longer than the loop laps it.
+    /// </summary>
+    /// <param name="voices">The voices, each with its own delay from the start of the loop.</param>
+    /// <param name="loop">The loop to add them to. Its length is the loop's length.</param>
+    /// <param name="sampleRate">Samples per second.</param>
+    public static void MixLoop(IReadOnlyList<SynthVoice> voices, float[] loop, int sampleRate = DefaultSampleRate)
+    {
+        if (loop.Length == 0)
+        {
+            return;
+        }
+
+        for (int i = 0; i < voices.Count; i++)
+        {
+            RenderVoice(voices[i], loop, sampleRate, seed: 0x5EED + (i * 7919), wrap: true);
+        }
     }
 
     /// <summary>Envelope level (0..1) of <paramref name="voice"/> at <paramref name="time"/> seconds from the sound's start.</summary>
@@ -158,17 +179,27 @@ public static class Synth
         }
     }
 
-    private static void RenderVoice(SynthVoice voice, float[] mix, int sampleRate, int seed)
+    private static void RenderVoice(SynthVoice voice, float[] mix, int sampleRate, int seed, bool wrap)
     {
         int start = (int)(voice.Delay * sampleRate);
-        int end = Math.Min(mix.Length, (int)MathF.Ceiling(voice.EndSeconds * sampleRate));
+        int last = (int)MathF.Ceiling(voice.EndSeconds * sampleRate);
+        int end = wrap ? last : Math.Min(mix.Length, last);
         float envelopeSeconds = MathF.Max(voice.EnvelopeSeconds, 1e-4f);
         float lowpass = voice.Lowpass > 0f ? 1f - MathF.Exp(-MathF.Tau * voice.Lowpass / sampleRate) : 1f;
+        float highpass = voice.Highpass > 0f ? 1f - MathF.Exp(-MathF.Tau * voice.Highpass / sampleRate) : 0f;
+
+        // Driven, the wave is pushed into a soft clip and brought back to the level it had, so a voice is
+        // no louder for it at its peak, only fuller.
+        bool driven = voice.Drive > 0f;
+        float driveLevel = driven ? 1f / MathF.Tanh(voice.Drive) : 1f;
+        bool glides = voice.GlideSeconds > 0f && voice.Glide > 0f && voice.Glide != 1f;
 
         uint noiseState = (uint)seed | 1u;
         float noiseValue = 0f;
         float phase = 0f;
         float filtered = 0f;
+        float low = 0f;
+        int at = mix.Length > 0 ? start % mix.Length : 0;
 
         for (int i = start; i < end; i++)
         {
@@ -177,10 +208,19 @@ public static class Synth
 
             // The sweep is a ratio: a negative one has no power, and would turn the whole mix to nothing
             // (it did: SHIPYARD's thunder was silent for it). Anything not above zero means no sweep.
-            float frequency = voice.Sweep > 0f ? voice.Frequency * MathF.Pow(voice.Sweep, local / envelopeSeconds) : voice.Frequency;
+            // A sweep of exactly one is no sweep either, and is spared the arithmetic.
+            float frequency = voice.Sweep > 0f && voice.Sweep != 1f ? voice.Frequency * MathF.Pow(voice.Sweep, local / envelopeSeconds) : voice.Frequency;
+            if (glides && local < voice.GlideSeconds)
+            {
+                // A bent note: it starts off its pitch and arrives, quickly at first and then easing in.
+                float left = 1f - (local / voice.GlideSeconds);
+                frequency *= MathF.Pow(voice.Glide, left * left);
+            }
+
             if (voice.VibratoRate > 0f)
             {
-                frequency *= 1f + (voice.VibratoDepth * MathF.Sin(MathF.Tau * voice.VibratoRate * local));
+                float depth = voice.VibratoDelay > 0f ? voice.VibratoDepth * Math.Clamp(local / voice.VibratoDelay, 0f, 1f) : voice.VibratoDepth;
+                frequency *= 1f + (depth * MathF.Sin(MathF.Tau * voice.VibratoRate * local));
             }
 
             float previousPhase = phase;
@@ -217,7 +257,26 @@ public static class Synth
             }
 
             filtered += (sample - filtered) * lowpass;
-            mix[i] += filtered * voice.Volume * Envelope(voice, time);
+            float shaped = filtered;
+            if (highpass > 0f)
+            {
+                // What is left when the slow part of the wave is taken away.
+                low += (shaped - low) * highpass;
+                shaped -= low;
+            }
+
+            if (driven)
+            {
+                shaped = MathF.Tanh(shaped * voice.Drive) * driveLevel;
+            }
+
+            float value = shaped * voice.Volume * Envelope(voice, time);
+            mix[at] += value;
+            if (++at == mix.Length)
+            {
+                // Only a wrapped voice gets here: an unwrapped one stops at the end of the mix.
+                at = 0;
+            }
         }
     }
 

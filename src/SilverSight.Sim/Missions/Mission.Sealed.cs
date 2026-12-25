@@ -43,6 +43,7 @@ public sealed partial class Mission
 
         bool[] reached = StillReachable(sim);
         bool any = false;
+        _sealing = true;
         for (int i = 0; i < _objectives.Length; i++)
         {
             if (_states[i] is ObjectiveState.Open or ObjectiveState.Waiting && !IsKept(_objectives[i].Kind) && CutOff(sim, i, reached))
@@ -51,6 +52,8 @@ public sealed partial class Mission
                 any = true;
             }
         }
+
+        _sealing = false;
 
         if (any)
         {

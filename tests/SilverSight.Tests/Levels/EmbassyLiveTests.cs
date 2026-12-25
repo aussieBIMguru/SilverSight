@@ -149,7 +149,8 @@ public sealed class EmbassyLiveTests(ITestOutputHelper output)
         Assert.True(bot.WalkTo(26.35f, 18.65f) && bot.WalkTo(34f, 18.65f, seconds: 6f));
         Hold(sim, CommandButtons.None, 12f, () => sim.Guards.AlarmOn);
         Assert.True(sim.Guards.AlarmOn);
-        Assert.Contains(level.Def.Mission!.Notes, note => note.Text.Contains("box in the wine cellar", StringComparison.Ordinal));
+        // Noticed below stairs, as a line on the screen, since the briefing stopped saying how (R35).
+        Assert.Contains(level.Def.Mission!.Cues, cue => cue.Seen && cue.Line.Contains("box in the wine cellar", StringComparison.Ordinal));
     }
 
     [Fact]

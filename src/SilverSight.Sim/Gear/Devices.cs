@@ -493,7 +493,7 @@ public sealed partial class Devices
                     : ("UNCOUPLE", CouplingSeconds, UseAnswer.Possible);
 
             case DeviceKind.Brake:
-                return status.Opened ? (string.Empty, 0f, UseAnswer.Nothing) : ("PULL THE BRAKE", BrakeUseSeconds, UseAnswer.Possible);
+                return status.Opened ? (string.Empty, 0f, UseAnswer.Nothing) : (def.Says?.Prompt ?? "PULL THE BRAKE", def.UseSeconds > 0f ? def.UseSeconds : BrakeUseSeconds, UseAnswer.Possible);
 
             case DeviceKind.DoorBar:
                 return WhatTheBarDoes(status);
@@ -508,6 +508,9 @@ public sealed partial class Devices
                 return !HasKettle ? (string.Empty, 0f, UseAnswer.Nothing)
                     : KettleFull ? ("KETTLE IS FULL", 0f, UseAnswer.Nothing)
                     : ("FILL THE KETTLE", TapSeconds, UseAnswer.Possible);
+
+            case DeviceKind.TrapSpot:
+                return WhatSettingATrapDoes(def, status);
 
             default:
                 return (string.Empty, 0f, UseAnswer.Nothing);
@@ -628,7 +631,11 @@ public sealed partial class Devices
                 status.Opened = true;
                 BrakePulled = true;
                 BrakeDoor = status.Door;
-                messages.Add("BRAKE ON");
+                messages.Add(def.Says?.Message ?? "BRAKE ON");
+                break;
+
+            case DeviceKind.TrapSpot:
+                SetTrap(def, status, messages);
                 break;
         }
     }

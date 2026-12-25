@@ -49,7 +49,9 @@ public sealed partial class GameHost
     /// <summary>A fresh sim at the bay's start, set up as the command line asked.</summary>
     private GameSim NewSim()
     {
-        GameSim sim = Bays.NewSim(_level, _options.Bay, Difficulty.Find(_options.Difficulty));
+        GameSim sim = _options.At is ViewPlacement at
+            ? Bays.NewSimAt(_level, _options.Bay, Difficulty.Find(_options.Difficulty), at.Position, Microsoft.Xna.Framework.MathHelper.ToRadians(at.YawDegrees))
+            : Bays.NewSim(_level, _options.Bay, Difficulty.Find(_options.Difficulty));
         ApplyStartOptions(sim, _options);
         return sim;
     }
@@ -152,12 +154,42 @@ public sealed partial class GameHost
             runFor = MathF.Max(runFor, WeaponPickSeconds);
         }
 
-        // Run the clock on, so a picture can catch a searchlight mid-sweep or a gun already raised.
-        for (int i = 0; i < (int)(runFor / stepSeconds); i++)
+        if (options.At is ViewPlacement { PitchDegrees: not 0f } tilted)
         {
+            sim.Step(PlayerCommand.Idle with { LookPitch = Microsoft.Xna.Framework.MathHelper.ToRadians(tilted.PitchDegrees) }, stepSeconds);
+        }
+
+        // A mission part-way through: each device dealt with as a person would have, one after another.
+        foreach (string id in options.Worked)
+        {
+            if (!sim.WorkForPicture(id))
+            {
+                Console.WriteLine($"There is no device '{id}' to work.");
+            }
+
+            for (int i = 0; i < 6; i++)
+            {
+                sim.Step(PlayerCommand.Idle, stepSeconds);
+            }
+        }
+
+        // Run the clock on, so a picture can catch a searchlight mid-sweep or a gun already raised.
+        int steps = (int)(runFor / stepSeconds);
+        for (int i = 0; i < steps; i++)
+        {
+            if (options.Worked.Count > 0 && (steps - i) * stepSeconds > LastMomentSeconds)
+            {
+                // Only the last moment's explosions, landings and lines are for the picture, not a minute's at once.
+                sim.Events.RemoveAll(one => one.Kind is SimEventKind.Explosion or SimEventKind.RockFell or SimEventKind.Rumble or SimEventKind.Tracer or SimEventKind.GasVented);
+                sim.Messages.Clear();
+            }
+
             sim.Step(PlayerCommand.Idle, stepSeconds);
         }
     }
+
+    /// <summary>How much of what happened before the first frame a picture of a mission part-way through still shows.</summary>
+    private const float LastMomentSeconds = 0.25f;
 
     private static int FindLamp(Level level, string id)
     {

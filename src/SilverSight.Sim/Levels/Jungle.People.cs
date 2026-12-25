@@ -195,14 +195,18 @@ public static partial class Jungle
             When = "1810 hours. Last light",
             Briefing =
             [
-                "A camp at the head of this river holds the plans for the weapon the shipyard's crates were for, and three scientists who would rather not be building it. I am sending you because I trust you to come back.",
-                "Go up the river bed alone and quietly: it is the one way they do not watch. Where the river ends, climb the hill, go round the camp by its north wall, and come down on the gate from outside. Set a charge on it and blow it.",
-                "A section of commandos will be in the trees by the track from last light. When the gate goes they come in, and they go forward when you do. Find the plans in the command hut. I shall be on the radio the whole time.",
+                "The shipyard's crates were parts of a weapon, and the plans for it are in a camp at the head of this river, with three scientists who would rather not be building it.",
+                "You go up alone and quietly and open the gate from outside. A section of commandos is in the trees from last light, and they come in when it goes. Take the camp, find the plans, and bring the scientists out if you can.",
             ],
             Notes =
             [
+                new DossierNote("ellery", "The section is not ours, but they are good, and they go forward when you do. I shall be on the radio the whole time. I am sending you because I trust you to come back, Sparrow, and I want you to know that I chose you for this myself. E."),
                 new DossierNote("marsh", "Mr Hask's desk has been cleared. I was not asked to do it and I was not told why. Do be careful whom you thank for things."),
-                new DossierNote("quill", "Five charges, on you: gate, mast, one for each gun if you are asked for them, and a spare that would suit their generator. Hold Use at the marked place to set one. The detonator is the little box with the guarded switch: take it out like a gun and pull the trigger, and all that are waiting go off together, so stand well back first. A rifle under a tarpaulin in the upper river, below the drain. There are marksmen in the gate towers: they shoot at what their lamps find, so stay out of the light or put it out. The section's kit is not mine and I was not shown it."),
+                new DossierNote("quill", "Five charges, on you, and the detonator: the little box with the guarded switch. Take it out like a gun and pull the trigger, and all that are waiting go off together, so stand well back first. A rifle went upriver ahead of you, under a tarpaulin. Their marksmen shoot at what their lamps find. The section's kit is not mine and I was not shown it."),
+            ],
+            Cues =
+            [
+                new RadioCueDef("The river bed is the one way they do not watch") { Box = [-1000f, -1000f, 1000f, 1000f], NotBefore = 4f, Seen = true },
             ],
             Loadout = loadout,
             Kit = [.. Enumerable.Repeat(ItemKind.Charge, ChargesIssued)],
@@ -239,6 +243,8 @@ public static partial class Jungle
             },
             Finale = new FinaleDef
             {
+                // They walk up to you, and you are turned to look at the nearest, before the line.
+                AlliesClose = true,
                 Message = "THE CAMP HAS FALLEN",
                 Line = "I'm sorry, Sparrow. It has to be somebody.",
             },

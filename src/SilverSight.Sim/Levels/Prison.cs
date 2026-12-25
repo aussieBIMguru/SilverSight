@@ -45,6 +45,12 @@ public static partial class Prison
     /// <summary>The three gates, as points in plan on their doorways: the cells', the middle floor's, and the bay's shutter.</summary>
     public static readonly Vector2 CellGate = new(30.15f, 7.5f), MiddleGate = new(5.85f, 10.8f), ShutterAt = new(58.15f, -1f);
 
+    /// <summary>The pipe passage behind the middle floor's north rooms, and the room at its landing end.</summary>
+    public const string Service = "m.service", ServiceEnd = "m.service.end";
+
+    /// <summary>The service door on the landing and the property store's back door, as points in plan on their doorways.</summary>
+    public static readonly Vector2 ServiceDoor = new(43.7f, 3.85f), StoreBackDoor = new(24.8f, 2.85f);
+
     /// <summary>The readers that open them.</summary>
     public const string CellReader = "reader.cells", MiddleReader = "reader.middle", ShutterReader = "reader.shutter";
 
@@ -53,6 +59,9 @@ public static partial class Prison
     /// for about a minute against waves while it rises"). A first guess.
     /// </summary>
     public const float ShutterSeconds = 60f;
+
+    /// <summary>Seconds the cells' gate stands open before it slides shut again. A first guess.</summary>
+    public const float CellGateHoldSeconds = 3f;
 
     private const float Wall = 0.3f, Height = 3f, BayHeight = 5f;
     private const float FaceNorth = 0f, FaceWest = 90f, FaceEast = -90f, FaceSouth = 180f;
@@ -109,7 +118,7 @@ public static partial class Prison
         problems = b.Problems;
         NightTuning night = NightTuning.Default;
         LevelDef built = b.Build();
-        return built with
+        return built.Armed(soldiers: Weapons.Arsenal.Krieg.Id) with
         {
             // A snow sky is not black: the cloud is low and takes the yard's lamps.
             Sky = new SkyDef(SnowZenith, SnowHorizon, -0.4f, "snow", built.Sky.SkyTexture),
@@ -139,6 +148,15 @@ public static partial class Prison
     /// <summary>A room under strip lights that are never turned off.</summary>
     private static RoomDef Lit(RoomDef room) => room with { Ambient = new Vector3(0.13f, 0.135f, 0.145f), TextureMetres = Height, Fog = Indoors };
 
+    /// <summary>The pipe passage: nobody lights it, and nobody is in it.</summary>
+    private static RoomDef Unlit(RoomDef room) => room with { Ambient = new Vector3(0.13f, 0.14f, 0.15f), TextureMetres = Height, Fog = Indoors };
+
+    /// <summary>
+    /// The cell block: its gate end has no lamp, so the room's own light is lifted to just under what
+    /// the guards count as dark (<see cref="Actors.GuardTuning.DarkBelow"/>, 0.2): seen by, not seen in.
+    /// </summary>
+    private static RoomDef LitBlock(RoomDef room) => LitCells(room) with { Ambient = new Vector3(0.15f, 0.185f, 0.155f) };
+
     /// <summary>A cell: darker than the corridor outside it.</summary>
     private static RoomDef Dim(RoomDef room) => room with { Ambient = new Vector3(0.12f, 0.14f, 0.12f), TextureMetres = Height, Fog = Indoors };
 
@@ -157,7 +175,7 @@ public static partial class Prison
     private static void BuildCells(LevelBuilder b)
     {
         float y = CellsY, top = CellsY + Height;
-        string block = b.Box(Block, 0f, 6f, 30f, 9f, y, top, BlockLook, LitCells);
+        string block = b.Box(Block, 0f, 6f, 30f, 9f, y, top, BlockLook, LitBlock);
         for (int i = 0; i < 4; i++)
         {
             float x = i * 5f;
@@ -178,22 +196,30 @@ public static partial class Prison
 
         // The day room is open to the block: a bay of fixed tables, wide enough to fight out of.
         b.Doorway(block, interview, new Vector2(5f, 9.15f), 5f, 2.5f, Frame);
-        b.Doorway(block, guard, new Vector2(15f, 9.15f), 1.2f, 2.1f, Frame, Bars);
+
+        // A steel door, not bars: the two inside used to watch a stretch of the block through it, and
+        // nobody could cross that stretch quietly (Gavin, 25 Dec 2026: "sneak to gear, then loud").
+        b.Doorway(block, guard, new Vector2(15f, 9.15f), 1.2f, 2.1f, Frame, Steel);
         b.Doorway(block, store, new Vector2(25f, 9.15f), 1f, 2.1f, Frame, Steel);
 
         // The gate: a blue card's. Beyond it the lobby, and the stair east and up.
         string lobby = b.Box(CellLobby, 30.3f, 4f, 36f, 11f, y, top, BlockLook, LitCells);
-        b.Doorway(block, lobby, CellGate, 1.4f, 2.2f, Frame, Gate);
+
+
+        // This one shuts itself behind you: left open, the lit lobby showed all the way down the block.
+        b.Doorway(block, lobby, CellGate, 1.4f, 2.2f, Frame, Gate with { HoldSeconds = CellGateHoldSeconds });
         b.Device(new DeviceDef
         {
-            Id = CellReader, Room = block, Position = new Vector3(29.97f, y + 1.3f, 8.6f), Kind = DeviceKind.CardReader, Card = CardLevel.Blue, Door = CellGate, Needed = true,
+            Id = CellReader, Room = block, Position = new Vector3(29.97f, y + 1.3f, 8.6f), Kind = DeviceKind.CardReader, Card = CardLevel.Blue, Door = CellGate, Needed = true, Armoured = true,
         });
         IReadOnlyList<string> up = b.Steps("c.up", new Vector2(36f, 6.5f), Vector2.UnitX, Vector2.UnitY, width: 2f, count: 18, tread: 0.3f, baseY: y, rise: 0.2f, ceilingY: MiddleY + Height, Concrete, Lit);
         b.Link(lobby, up[0]);
 
         b.Lamp("c.block.lamp.w", block, new Vector3(5f, top - 0.15f, 7.5f), CellLamp, 8f);
         b.Lamp("c.block.lamp.m", block, new Vector3(15f, top - 0.15f, 7.5f), CellLamp, 8f);
-        b.Lamp("c.block.lamp.e", block, new Vector3(25f, top - 0.15f, 7.5f), CellLamp, 8f);
+
+        // The tube at the gate end of the block is dead: the last few metres before the gate are dark,
+        // and whoever waits beside its reader is not seen from down the block (25 Dec 2026).
         b.Lamp("c.showers.lamp", showers, new Vector3(25f, top - 0.15f, 2.8f), CellLamp * 0.8f, 7f);
         b.Lamp("c.interview.lamp", interview, new Vector3(5f, top - 0.15f, 11.6f), CellLamp, 7f);
         b.Lamp("c.guard.lamp", guard, new Vector3(15f, top - 0.15f, 11.6f), TubeLamp, 8f);
@@ -233,10 +259,24 @@ public static partial class Prison
         b.Doorway(corridor, lobby, MiddleGate, 1.4f, 2.2f, Frame, Gate);
         b.Device(new DeviceDef
         {
-            Id = MiddleReader, Room = corridor, Position = new Vector3(6.03f, y + 1.3f, 11.9f), Kind = DeviceKind.CardReader, Card = CardLevel.Amber, Door = MiddleGate, Needed = true,
+            Id = MiddleReader, Room = corridor, Position = new Vector3(6.03f, y + 1.3f, 11.9f), Kind = DeviceKind.CardReader, Card = CardLevel.Amber, Door = MiddleGate, Needed = true, Armoured = true,
         });
         IReadOnlyList<string> up = b.Steps("m.up", new Vector2(2f, 6f), -Vector2.UnitY, Vector2.UnitX, width: 2f, count: 18, tread: 0.3f, baseY: y, rise: 0.2f, ceilingY: TopY + Height, Concrete, Lit);
         b.Link(lobby, up[0]);
+
+        // The quiet way to your things (Gavin, 25 Dec 2026: "It also didnt seem possible to get to my
+        // gear without being seen"; he chose "sneak to gear, then loud"). A service door on the landing,
+        // straight ahead as you come up the stair, a pipe passage along the back of intake and the
+        // property store, and a door into the store behind the clerk. It reaches nothing else: the
+        // amber gate is still the only way on.
+        string serviceEnd = b.Box(ServiceEnd, 41.4f, 0.9f, 44.4f, 3.7f, y, top, Concrete, Unlit);
+        string service = b.Box(Service, 16.3f, 0.9f, 41.1f, 2.7f, y, top, Concrete, Unlit);
+        b.Doorway(serviceEnd, landing, ServiceDoor, 1f, 2.1f, Frame, Steel);
+        b.Doorway(service, serviceEnd, new Vector2(41.25f, 1.8f), 1.2f, 2.1f, Frame);
+        b.Doorway(service, property, StoreBackDoor, 1f, 2.1f, Frame, Steel);
+        b.Lamp("m.service.lamp", service, new Vector3(34f, top - 0.15f, 1.8f), CageLamp * 0.8f, 7f);
+        b.Lamp("m.service.lamp.w", service, new Vector3(22f, top - 0.15f, 1.8f), CageLamp * 0.8f, 7f);
+        b.BareLamp("m.service.door.lamp", landing, new Vector3(43.7f, top - 0.35f, 4.1f), new Vector3(0.2f, 0.9f, 0.3f), 2.5f);
 
         b.Lamp("m.landing.lamp", landing, new Vector3(42.9f, top - 0.15f, 8f), DeskLamp, 7f);
         b.Lamp("m.corridor.lamp.e", corridor, new Vector3(35f, top - 0.15f, 10.8f), DeskLamp, 8f);
@@ -305,7 +345,7 @@ public static partial class Prison
         b.Doorway(LoadingBay, yard, ShutterAt, 4f, 3.4f, Frame, Shutter);
         b.Device(new DeviceDef
         {
-            Id = ShutterReader, Room = LoadingBay, Position = new Vector3(57.97f, TopY + 1.3f, 2.2f), Kind = DeviceKind.CardReader, Card = CardLevel.Red, Door = ShutterAt, Needed = true,
+            Id = ShutterReader, Room = LoadingBay, Position = new Vector3(57.97f, TopY + 1.3f, 2.2f), Kind = DeviceKind.CardReader, Card = CardLevel.Red, Door = ShutterAt, Needed = true, Armoured = true,
         });
         b.BareLamp("shutter.light", LoadingBay, new Vector3(57.9f, TopY + 3.7f, -1f), RedLamp, 5f);
         b.Lamp("yard.lamp", yard, new Vector3(58.45f, TopY + 4f, -1f), YardLamp, 13f);

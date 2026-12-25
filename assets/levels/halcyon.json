@@ -8,7 +8,8 @@
       "SeaTexture": "sea",
       "SkyTexture": "sky",
       "SeaFlow": [0, 0],
-      "SeaTint": [1, 1, 1]
+      "SeaTint": [1, 1, 1],
+      "SeaSway": null
     },
     "Id": "halcyon",
     "Rooms": [
@@ -6425,6 +6426,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -6451,6 +6453,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -6477,6 +6480,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -6503,6 +6507,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -6529,6 +6534,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -6555,6 +6561,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -6584,6 +6591,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -6610,6 +6618,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -6636,6 +6645,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -6662,6 +6672,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -6688,6 +6699,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -6714,6 +6726,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -6740,6 +6753,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -6769,6 +6783,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -6797,6 +6812,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -6826,6 +6842,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -6854,6 +6871,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -6883,6 +6901,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -6913,6 +6932,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -6944,6 +6964,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -6975,6 +6996,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -7003,6 +7025,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -7032,6 +7055,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -7061,6 +7085,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -7090,6 +7115,7 @@
           "Carries": "Blue",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -7118,6 +7144,7 @@
           "Carries": "Amber",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -7245,7 +7272,9 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.reader.office",
@@ -7272,7 +7301,9 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.lock.closet",
@@ -7299,7 +7330,9 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.breaker",
@@ -7329,7 +7362,9 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.mic",
@@ -7356,7 +7391,9 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.reader.vault",
@@ -7383,7 +7420,9 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.generator",
@@ -7420,7 +7459,9 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": true
+        "Needed": true,
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.spot.charge",
@@ -7447,7 +7488,9 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.terminal",
@@ -7517,7 +7560,9 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.spot.copier",
@@ -7544,7 +7589,9 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.spot.bug",
@@ -7571,7 +7618,9 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.spot.tracker",
@@ -7598,7 +7647,9 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.safe",
@@ -7629,7 +7680,9 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false,
+        "ShotOpens": false
       }
     ],
     "Items": [
@@ -7831,7 +7884,8 @@
           "Except": [],
           "ExceptRooms": [],
           "NeedsAlive": [],
-          "Radio": null
+          "Radio": null,
+          "Before": []
         },
         {
           "Id": "crew",
@@ -7847,7 +7901,8 @@
           "Except": [],
           "ExceptRooms": [],
           "NeedsAlive": [],
-          "Radio": null
+          "Radio": null,
+          "Before": []
         },
         {
           "Id": "unharmed",
@@ -7863,7 +7918,8 @@
           "Except": [],
           "ExceptRooms": [],
           "NeedsAlive": [],
-          "Radio": null
+          "Radio": null,
+          "Before": []
         },
         {
           "Id": "ledger",
@@ -7881,7 +7937,8 @@
           "Except": [],
           "ExceptRooms": [],
           "NeedsAlive": [],
-          "Radio": null
+          "Radio": null,
+          "Before": []
         },
         {
           "Id": "generator",
@@ -7899,7 +7956,8 @@
           "Except": [],
           "ExceptRooms": [],
           "NeedsAlive": [],
-          "Radio": null
+          "Radio": null,
+          "Before": []
         },
         {
           "Id": "quiet",
@@ -7915,7 +7973,8 @@
           "Except": [],
           "ExceptRooms": [],
           "NeedsAlive": [],
-          "Radio": "Files received. Make all the noise you like."
+          "Radio": "Files received. Make all the noise you like.",
+          "Before": []
         },
         {
           "Id": "out",
@@ -7935,7 +7994,8 @@
           "Except": [],
           "ExceptRooms": [],
           "NeedsAlive": [],
-          "Radio": null
+          "Radio": null,
+          "Before": []
         }
       ],
       "TargetSeconds": 480,
@@ -7986,7 +8046,21 @@
       "Allies": null,
       "Finale": null,
       "Handler": "hask",
-      "Cues": []
+      "Cues": [],
+      "Clocks": [],
+      "Tannoy": null,
+      "Leavers": [],
+      "Changes": [],
+      "Ride": null,
+      "Duel": null,
+      "Bypass": null,
+      "Falls": [],
+      "PartiesPressFrom": 0,
+      "NearestSafeRoom": false,
+      "Boards": [],
+      "Turrets": [],
+      "Reckoning": null,
+      "Destruct": null
     },
     "Passing": null,
     "NoFallDamage": false,
@@ -7994,6 +8068,14 @@
     "Storm": null,
     "Blizzard": null,
     "Tide": null,
-    "Mists": []
+    "Mists": [],
+    "Traps": [],
+    "Overhead": null,
+    "RailCar": null,
+    "DeadlyFloors": null,
+    "Snatch": null,
+    "Movers": [],
+    "SoldierGun": "kolt_varga_74",
+    "OfficerGun": "wren9"
   }
 }

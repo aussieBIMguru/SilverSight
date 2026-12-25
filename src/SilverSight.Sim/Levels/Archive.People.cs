@@ -114,16 +114,23 @@ public static partial class Archive
         When = "2310 hours. The night staff are on",
         Briefing =
         [
-            "The dossier names WARDEN and nothing else. The Registry's own file on WARDEN is in the stacks under this building, in the cage. You are not cleared to read it, and nobody who is can be asked. Read it tonight and be gone before anyone knows it was opened.",
-            "Come in at the front with your own pass, as people do who are working late. The ground and first floors are yours on that footing. The Chief's floor, the roof, below stairs and the stacks are not. The night staff are our own people: nobody is to be hurt, and no alarm is to ring. They carry torches: keep out of the light and walk softly and they will not trouble you. One of them finding you where you should not be will walk you back to the night desk, once. After that it is a matter for the Chief.",
-            "The file's shelf mark is in the card index on the second floor; without it you would have to find the cabinet's numbers by ear. The cage wants the Chief's card. She is in her office tonight: go in and ask her. In the cage two curtains of beams slide from side to side across the way in. Watch them and walk through when the way is clear, or put them out for a minute at the duty room's switch or the fuse board in the boiler room. Past the second there is nothing between you and the cabinet. The stair down to the stacks is watched. The book lift's shaft, from the ventilator in the post room, is not.",
-            "At Secret Agent clearance and above, your two instruments are not issued at the door: they are in a tin on the roof, behind the chimney, and the roof is reached by the book lift. At Covert Agent clearance nothing of tonight may remain: wipe the tapes in the surveillance room below stairs before you leave.",
+            "The ledger pays a name the dossier only hints at: WARDEN, on the Registry's own payroll. The Registry has a file of its own on WARDEN, in the cage in the stacks under this building. You are not cleared to read it, and nobody who is can be asked.",
+            "Read it tonight, in your own headquarters, and be gone before anyone knows it was opened. The night staff are our own people: nobody is to be hurt and no alarm is to ring.",
         ],
         Notes =
         [
-            new DossierNote("hask", "I have not seen this order and you have not shown it to me. The night staff walk their rounds by the clock: learn the clock. If you are walked out, go quietly. H."),
+            new DossierNote("ellery", "I cannot sign you into the cage, Sparrow, but I can work late, and my door will be open. Whatever that file says, I would rather you read it than heard it from someone else. E."),
+            new DossierNote("hask", "I have not seen this order and you have not shown it to me. The night staff walk their rounds by the clock, with torches: keep out of the light and tread softly. One of them finding you will walk you back to the desk, once. If you are walked out, go quietly. H."),
             new DossierNote("marsh", "If anyone catches you after hours, say you came for me. They'll believe it and I shall deny it."),
-            new DossierNote("quill", "No sidearm: you would only be tempted. One data copier. One Clockwork Cricket: throw it, and when it whistles it has started. Fetch it back afterwards; they are not cheap. One Nightcap, which looks like a telephone: point it at a colleague within five paces and apologise in the morning. One Blinker, which looks like a pager: point it at a camera and for fifteen seconds that camera sees nothing. I take mine into the staff lavatory. One never knows who is watching, and I would sooner they were not. Each wants half a minute to get its breath back. So do I."),
+            new DossierNote("quill", "No sidearm: you would only be tempted. One copier. A Clockwork Cricket: throw it, and when it whistles it has started. A Nightcap, which looks like a telephone: point it at a colleague and apologise in the morning. A Blinker, which looks like a pager: for fifteen seconds a camera sees nothing. Each wants half a minute to get its breath back. So do I."),
+        ],
+        Cues =
+        [
+            new RadioCueDef("The ground and first floors are yours. The rest are not") { Rooms = [Hall], NotBefore = 3f, Seen = true },
+            new RadioCueDef("The book lift's shaft, behind the ventilator, is not watched") { Rooms = [Post], Seen = true },
+            new RadioCueDef("The card index has the file's shelf mark") { Rooms = [Index, Reading], Seen = true },
+            new RadioCueDef("The cage wants the Chief's card. Her light is on") { Rooms = [SecondCorridor], Seen = true },
+            new RadioCueDef("The beams go out at the duty room's switch or the fuse board") { Rooms = [Lobby, BelowCorridor], Seen = true },
         ],
         Loadout =
         [

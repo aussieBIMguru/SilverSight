@@ -114,7 +114,7 @@ public sealed partial class SoundDirector
         bool raining = sim.Level.Def.Storm is { Rain: true };
         float air = raining ? OpenAir(sim.Level, sim.Level.FindRoom(sim.Player.Eye, sim.Player.Room)) : 0f;
         _rain += (air * RainVolume - _rain) * (1f - MathF.Exp(-LoopEase * frameSeconds));
-        _player.SetLoop(Sounds.Rain, _rain);
+        _player.SetLoop(Sounds.Rain, _rain * _duck);
     }
 
     private void HushStorm()

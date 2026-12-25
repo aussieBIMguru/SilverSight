@@ -53,11 +53,18 @@ public enum WeaponSignal
 /// <summary>One gun being carried.</summary>
 public sealed class WeaponSlot
 {
-    internal WeaponSlot(WeaponDefinition definition)
+    // The store of rounds every gun of a kind draws on, by AmmoKind; shared with the other slots.
+    private readonly int[] _store;
+    private int _own;
+
+    internal WeaponSlot(WeaponDefinition definition, int[] store)
     {
         Definition = definition;
+        _store = store;
         Magazine = definition.StartingMagazine >= 0 ? definition.StartingMagazine : definition.MagazineSize;
-        Reserve = definition.StartingReserve;
+
+        // What comes with a gun goes into the store with what was there already.
+        Reserve += definition.StartingReserve;
     }
 
     /// <summary>Whether it can be brought out: a gun always can; a knife or grenades only while there is one left.</summary>
@@ -69,8 +76,25 @@ public sealed class WeaponSlot
     /// <summary>Rounds in the magazine.</summary>
     public int Magazine { get; internal set; }
 
-    /// <summary>Rounds carried besides.</summary>
-    public int Reserve { get; internal set; }
+    /// <summary>
+    /// Rounds carried besides: for a gun, all there are of its kind of ammunition, which every gun of
+    /// that kind shares.
+    /// </summary>
+    public int Reserve
+    {
+        get => Definition.Ammo == AmmoKind.None ? _own : _store[(int)Definition.Ammo];
+        internal set
+        {
+            if (Definition.Ammo == AmmoKind.None)
+            {
+                _own = value;
+            }
+            else
+            {
+                _store[(int)Definition.Ammo] = value;
+            }
+        }
+    }
 
     /// <summary>For a tool that winds itself up again: seconds until it has its next use. 0 when it is ready.</summary>
     public float RechargeLeft { get; internal set; }

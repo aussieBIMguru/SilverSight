@@ -265,7 +265,8 @@ public static class Poses
             }
         }
 
-        return Clips["idle"];
+        // A story's own (StoryClips.cs, R34), last: a man at a microphone, on a telephone.
+        return StoryClips.Find(name) ?? Clips["idle"];
     }
 }
 
@@ -300,6 +301,13 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
 
     /// <summary>With <see cref="Hair"/>: true for hair pinned up in a knot, false for a bob to the jaw.</summary>
     public bool HairUp { get; init; }
+
+    /// <summary>
+    /// True for someone whose left arm ends above the elbow: the forearm and hand are not drawn, and the
+    /// sleeve is all there is (R36). Off for everyone else. Only looked at: such a figure is for a scene
+    /// and not a fight, and the blocks a shot is tested against are unchanged.
+    /// </summary>
+    public bool EmptySleeve { get; init; }
 
     /// <summary>The skeleton this outfit is worn on.</summary>
     public Skeleton Skeleton => Skeleton.For(Build, Skirt);
@@ -483,6 +491,51 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>The garrison's officer: the same grey, the peaked cap.</summary>
     public static Outfit GarrisonOfficer { get; } = Officer with { Name = "garrison_officer" };
 
+    /// <summary>Barnaby Quill (WORKSHOP): a white workshop coat, brown hair, no hat.</summary>
+    public static Outfit QuillLook { get; } = CoatMan with { Name = "quill", Face = "face_guard_b", Head = "hair_brown" };
+
+    /// <summary>One of Varrick's own works staff (LAIR): a grey boiler suit and a yellow hard hat.</summary>
+    public static Outfit LairWorker { get; } = new("lair_worker", "face_guard_a", "hair_dark", "hat_hard", "boiler_grey", "cloth_grey", "skin", "boot") { HatCloth = "cloth_yellow" };
+
+    /// <summary>Whoever has a stretch of the works: the same boiler suit, a white hat.</summary>
+    public static Outfit LairForeman { get; } = LairWorker with { Name = "lair_foreman", Face = "face_guard_b", Head = "hair_brown", HatCloth = "cloth_white" };
+
+    /// <summary>A steward of Varrick's table: the waiter's white jacket, and a pistol under it.</summary>
+    public static Outfit Steward { get; } = Waiter with { Name = "steward" };
+
+    /// <summary>
+    /// His house guard: the lair's own teal tunic and an open helmet (LOOKS.md, mission 11: "Lair guards,
+    /// `lair_teal`, open helmet"). R34: they were in dark suits, which is nobody's uniform.
+    /// </summary>
+    public static Outfit HouseGuard { get; } = new("house_guard", "face_guard_a", "hair_dark", "helmet_lair", "uniform_teal", "cloth_lair_teal", "skin", "boot") { HatCloth = "cloth_white" };
+
+    /// <summary>A woman of the house guard, in the same teal, her hair in a bob under the helmet (LOOKS.md: the lair's guards are men and women).</summary>
+    public static Outfit HouseGuardWoman { get; } = HouseGuard with { Name = "house_guard_woman", Build = BodyBuild.Woman, Face = "face_woman_a", Hair = "hair_all_dark" };
+
+    /// <summary>A launch technician, locked up until wanted: a white coat.</summary>
+    public static Outfit Technician { get; } = CoatMan with { Name = "technician" };
+
+    /// <summary>A woman among them, in the same coat.</summary>
+    public static Outfit TechnicianWoman { get; } = CoatWoman with { Name = "technician_woman" };
+
+    /// <summary>Lukas Corvane: a dark evening suit and a dark hat (STORY: "polite, tidy, expensive").</summary>
+    public static Outfit CorvaneLook { get; } = Guest with { Name = "corvane", Hat = "hat_bush", HatCloth = "cloth_black" };
+
+    /// <summary>
+    /// Control Officer Hask behind a desk (the ending, R36): the head he has in PRISON and SHIPYARD, in a
+    /// grey suit with no coat over it, so he can sit down in it.
+    /// </summary>
+    public static Outfit HaskLook { get; } = Traveller with { Name = "hask" };
+
+    /// <summary>The grey-haired man of the Meridian (STORY: EMBASSY's guest, and the ending's last scene): a dark evening suit, grey hair.</summary>
+    public static Outfit MeridianLook { get; } = Guest with { Name = "meridian", Face = "face_grey", Head = "hair_grey" };
+
+    /// <summary>
+    /// Pemberton, who tested Quill's equipment (STORY §6: "a one-armed man waves in the final office
+    /// scene"): a workshop coat, and an empty left sleeve.
+    /// </summary>
+    public static Outfit PembertonLook { get; } = CoatMan with { Name = "pemberton", EmptySleeve = true };
+
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
     [
@@ -494,6 +547,10 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         Contractor, ContractorWoman, ContractorChief, Prisoner,
         SnowSmock,
         Garrison, GarrisonOfficer,
+        QuillLook,
+        LairWorker, LairForeman, Steward, HouseGuard, Technician, TechnicianWoman, CorvaneLook,
+        HouseGuardWoman,
+        HaskLook, MeridianLook, PembertonLook,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

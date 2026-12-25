@@ -41,6 +41,18 @@ public sealed record LaunchOptions
     /// <summary>Every civilian starts frightened and stays so (<c>--frighten</c>): for a picture of how they cower.</summary>
     public bool Frighten { get; init; }
 
+    /// <summary>
+    /// Where the player is stood at the start, and facing (<c>--at x,y,z,yaw,pitch</c>), in place of the bay's
+    /// pad: feet, not eyes. For a picture through their own eyes, with the HUD, anywhere in a level.
+    /// </summary>
+    public ViewPlacement? At { get; init; }
+
+    /// <summary>
+    /// Devices already dealt with, by id and in order (<c>--worked id,id</c>), before <c>--time</c> is run:
+    /// for a picture of a mission part-way through, which no launch could reach before.
+    /// </summary>
+    public IReadOnlyList<string> Worked { get; init; } = [];
+
     /// <summary>Guards neither sense, decide nor walk; they still react to being hit.</summary>
     public bool FreezeGuards { get; init; }
 
@@ -90,6 +102,15 @@ public sealed record LaunchOptions
     public bool Paused { get; init; }
 
     /// <summary>
+    /// List the development tools on the pause menu (<c>--debug</c>): the test bays, the difficulty and the
+    /// time of day. A player's menu has none of them (R35).
+    /// </summary>
+    public bool Debug { get; init; }
+
+    /// <summary>Start paused on the menu page with its options up (<c>--options</c>): for a picture of them.</summary>
+    public bool PauseOptions { get; init; }
+
+    /// <summary>
     /// When set, measure instead of play (<c>--bench [file.txt]</c>): the camera goes round the rig's widest
     /// views with the frame rate unlimited, the cost of every frame is noted, the report is written here,
     /// and the game exits. Reads no devices, like a smoke run.
@@ -133,6 +154,15 @@ public sealed record LaunchOptions
     /// cases|dossier|death|report</c>). In a smoke run the save files are a scratch set, never the player's own.
     /// </summary>
     public string? Screen { get; init; }
+
+    /// <summary>
+    /// What the player is pretended to have done, for the ending (<c>--ending ellery,corvane,evidence</c>,
+    /// any of the three, or <c>--ending none</c>): Ellery taken alive, Corvane spared, all the evidence
+    /// found. With no <c>--screen</c> it plays the whole ending from its first scene; with
+    /// <c>--screen ending.escape|ending.office|ending.room|ending.credits</c> it opens on that one. Null
+    /// leaves it to the save file.
+    /// </summary>
+    public SilverSight.Sim.Levels.EndingFacts? Ending { get; init; }
 
     /// <summary>Skip the credits and the spy: open on the title (<c>--no-intro</c>).</summary>
     public bool NoIntro { get; init; }
@@ -205,6 +235,15 @@ public sealed record LaunchOptions
 
                 case "--paused":
                     options = options with { Paused = true };
+                    break;
+
+                case "--debug":
+                    options = options with { Debug = true };
+                    break;
+
+                case "--options":
+                    // A picture of the pause menu's options: paused, on the menu page, with them up.
+                    options = options with { Paused = true, WristPage = (int)SilverSight.Game.Hud.WristPage.Menu, PauseOptions = true };
                     break;
 
                 case "--bench":
@@ -327,6 +366,19 @@ public sealed record LaunchOptions
                 case "--no-intro":
                     options = options with { NoIntro = true };
                     break;
+
+                case "--ending":
+                {
+                    // Any of the three things done, by name; anything else in the list (or no list) is "not done".
+                    string done = HasValue(args, i) ? args[++i].ToLowerInvariant() : string.Empty;
+                    string[] named = done.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                    options = options with
+                    {
+                        Ending = new SilverSight.Sim.Levels.EndingFacts(named.Contains("ellery"), named.Contains("corvane"), named.Contains("evidence")),
+                        Screen = options.Screen ?? "ending",
+                    };
+                    break;
+                }
 
                 case "--wrist":
                     // Opens paused, on a page of the wrist computer, for a picture of it.
@@ -457,6 +509,31 @@ public sealed record LaunchOptions
                     else
                     {
                         warnings.Add("--break needs lamp ids, e.g. --break light.hall.1,light.hall.2");
+                    }
+
+                    break;
+
+                case "--at":
+                    if (HasValue(args, i) && TryParseView(args[i + 1], out ViewPlacement stood))
+                    {
+                        options = options with { At = stood };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--at needs x,y,z,yaw,pitch (metres and degrees), e.g. --at 0,0,-9,180,0");
+                    }
+
+                    break;
+
+                case "--worked":
+                    if (HasValue(args, i))
+                    {
+                        options = options with { Worked = args[++i].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) };
+                    }
+                    else
+                    {
+                        warnings.Add("--worked needs device ids, e.g. --worked terminal.3,terminal.2");
                     }
 
                     break;

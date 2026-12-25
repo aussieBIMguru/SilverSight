@@ -18,6 +18,8 @@ public enum DossierInk
     Redacted,
     /// <summary>Written in ink by hand, upright: the Chief's own note where Hask's pencil used to be.</summary>
     Hand,
+    /// <summary>A small heading over a section of the briefing: SITUATION, or who the section is from (R35).</summary>
+    Heading,
 }
 
 /// <summary>What a page of the dossier is for.</summary>
@@ -46,7 +48,13 @@ public readonly record struct DossierLine(string Text, int X, int Y, DossierInk 
 /// <param name="Quill">True for Quill's slip; false for Marsh's note.</param>
 public sealed record DossierSlip(Rectangle At, IReadOnlyList<string> Lines, bool Quill)
 {
-    /// <summary>The rectangle the words cover, from the page's top left corner.</summary>
+    /// <summary>Who it is from, as a small heading along its top; empty for none (the second half of a note cut across two pages).</summary>
+    public string Heading { get; init; } = string.Empty;
+
+    /// <summary>Pixels the heading takes from the top of the note: a line, or nothing.</summary>
+    public int HeadingHeight => Heading.Length > 0 ? Paper.LinePitch + 1 : 0;
+
+    /// <summary>The rectangle the words cover, from the page's top left corner: under the heading, if there is one.</summary>
     public Rectangle Words
     {
         get
@@ -57,7 +65,7 @@ public sealed record DossierSlip(Rectangle At, IReadOnlyList<string> Lines, bool
                 longest = Math.Max(longest, line.Length);
             }
 
-            return new Rectangle(At.X + DossierLayout.SlipInset, At.Y + DossierLayout.SlipInset + 1, longest * PixelFont.Advance, Math.Max(0, Lines.Count * Paper.LinePitch - 2));
+            return new Rectangle(At.X + DossierLayout.SlipInset, At.Y + DossierLayout.SlipInset + 1 + HeadingHeight, longest * PixelFont.Advance, Math.Max(0, Lines.Count * Paper.LinePitch - 2));
         }
     }
 }
@@ -232,8 +240,28 @@ public sealed class DossierLayout
             y += Paper.LinePitch;
         }
 
+        // A heading is never left alone at the foot of a page: it turns over with the line under it.
+        void Head(string text)
+        {
+            y += y == StartOf(at) ? 0 : 2;
+            if (y + Paper.LinePitch + PixelFont.GlyphHeight > FootOf(at))
+            {
+                Turn();
+            }
+
+            Side(at).Lines.Add(new DossierLine(text, TextLeft, y, DossierInk.Heading));
+            y += Paper.LinePitch + 1;
+        }
+
         Side(1);
         bool any = false;
+        if ((mission?.Briefing.Length ?? 0) > 0)
+        {
+            // Where things stand, before anyone has their say (Gavin, 25 Dec 2026: "an overview of where
+            // the mission is at currently, then sections from each guide from there").
+            Head(SituationHeading);
+        }
+
         foreach (string paragraph in mission?.Briefing ?? [])
         {
             foreach (string line in Paper.Wrap(paragraph, Letters))
@@ -264,10 +292,11 @@ public sealed class DossierLayout
         }
 
         bool pencilled = false;
+        string lastFrom = string.Empty;
         foreach (DossierNote note in mission?.Notes ?? [])
         {
-            // Hask's pencil; or, in the missions where he is gone and the Chief writes where he did
-            // (STORY, missions 7 and 8), her own hand in ink.
+            // Hask's pencil; or the Chief's own hand in ink. Each under a small heading that says whose
+            // it is. Marsh's and Quill's are stuck to the equipment pages.
             bool chief = string.Equals(note.From, "ellery", StringComparison.OrdinalIgnoreCase);
             if (!chief && !string.Equals(note.From, "hask", StringComparison.OrdinalIgnoreCase))
             {
@@ -276,11 +305,17 @@ public sealed class DossierLayout
 
             if (!pencilled && at == 0)
             {
-                // On the first spread he writes under the photograph, not under her signature.
+                // On the first spread they write under the photograph, not under her signature.
                 Turn();
             }
 
             pencilled = true;
+            if (!string.Equals(lastFrom, note.From, StringComparison.OrdinalIgnoreCase))
+            {
+                Head(SectionName(note.From));
+                lastFrom = note.From;
+            }
+
             foreach (string line in Paper.Wrap(note.Text, Letters))
             {
                 if (y + PixelFont.GlyphHeight > FootOf(at))
@@ -340,18 +375,20 @@ public sealed class DossierLayout
 
         void Stick(string text, bool quill, int from)
         {
+            // Headed with whose it is; the second half of one cut across two pages is not headed again.
+            string heading = SectionName(quill ? "quill" : "marsh");
             int usual = PageWidth - (quill ? 22 : 26), widest = PageWidth - SlipWidestMargin;
             for (int side = from; ; side++)
             {
                 DossierSide page = Side(side);
-                int room = FootOf(side) - cursors[side];
+                int room = FootOf(side) - cursors[side], head = heading.Length > 0 ? Paper.LinePitch + 1 : 0;
                 foreach (int width in (int[])[usual, widest])
                 {
                     List<string> lines = Paper.Wrap(text, Paper.Letters(width - 2 * SlipInset));
-                    int height = lines.Count * Paper.LinePitch + 2 * SlipInset;
+                    int height = lines.Count * Paper.LinePitch + 2 * SlipInset + head;
                     if (height <= room)
                     {
-                        page.Slips.Add(new DossierSlip(new Rectangle((PageWidth - width) / 2, cursors[side], width, height), lines, quill));
+                        page.Slips.Add(new DossierSlip(new Rectangle((PageWidth - width) / 2, cursors[side], width, height), lines, quill) { Heading = heading });
                         cursors[side] += height + SlipGap;
                         return;
                     }
@@ -361,10 +398,11 @@ public sealed class DossierLayout
                 {
                     // A whole empty page is not enough for it: as much as fits here, the rest overleaf.
                     List<string> lines = Paper.Wrap(text, Paper.Letters(widest - 2 * SlipInset));
-                    int fit = Math.Max(1, (room - 2 * SlipInset) / Paper.LinePitch);
-                    page.Slips.Add(new DossierSlip(new Rectangle(SlipWidestMargin / 2, cursors[side], widest, fit * Paper.LinePitch + 2 * SlipInset), lines.GetRange(0, fit), quill));
+                    int fit = Math.Max(1, (room - 2 * SlipInset - head) / Paper.LinePitch);
+                    page.Slips.Add(new DossierSlip(new Rectangle(SlipWidestMargin / 2, cursors[side], widest, fit * Paper.LinePitch + 2 * SlipInset + head), lines.GetRange(0, fit), quill) { Heading = heading });
                     cursors[side] = FootOf(side);
                     text = string.Join(' ', lines.Skip(fit));
+                    heading = string.Empty;
                 }
             }
         }
@@ -442,6 +480,22 @@ public sealed class DossierLayout
 
         sides.Add(new DossierSide(DossierSideKind.Stamp, string.Empty));
     }
+
+    /// <summary>What heads the first part of every briefing: where things stand now, and what the job is for.</summary>
+    public const string SituationHeading = "SITUATION";
+
+    /// <summary>
+    /// What a section of a briefing is headed with, by who it is from (<see cref="DossierNote.From"/>):
+    /// the people who brief Sparrow, as STORY has them. Anyone else is headed with their name as given.
+    /// </summary>
+    public static string SectionName(string from) => from.ToLowerInvariant() switch
+    {
+        "ellery" => "THE CHIEF",
+        "hask" => "HASK, CONTROL",
+        "quill" => "QUILL, EQUIPMENT",
+        "marsh" => "MARSH",
+        _ => from.ToUpperInvariant(),
+    };
 
     /// <summary>What heads the first page of a mission nobody ordered, and its equipment list's one row.</summary>
     public const string NoOrderHeading = "NO ORDER ON FILE", NothingIssued = "NOTHING";

@@ -340,5 +340,56 @@ public static partial class Tower
             Holds = MoneyTrail, Needed = true,
         });
         s.Light("c", "lamp", 36.6f, 7f, new Vector3(0.75f, 0.85f, 0.95f), 10f);
+        FurnishVaultSecurity(b, s);
+    }
+
+    /// <summary>Where the strongroom's three beams cross it, west to east, in metres along X: between its door and its safe.</summary>
+    public static IReadOnlyList<float> VaultBeamX { get; } = [32.6f, 33.8f, 34.9f];
+
+    /// <summary>
+    /// The strongroom's security (Gavin, 25 Dec 2026: "Maybe implement a device as we hadnt had any for a
+    /// while"; he chose "security on the strongroom"). Three beams from the front of the room to the back,
+    /// between the door and the safe: one to step over, one to duck, one that rides up and down. A camera
+    /// in the back corner that sees the safe and the door. Either is the alarm, which brings the armed
+    /// response up before the safe is open. A terminal in the guard room switches all of it off; the
+    /// camera can be shot out from the door; the beams can be got past by hand. Every number is a first guess.
+    /// </summary>
+    private static void FurnishVaultSecurity(LevelBuilder b, Storeyed s)
+    {
+        string vault = Room(Records, "c"), guardRoom = Room(Records, "b.guardroom");
+        const float Front = 1.05f, Back = ChainZ1 - 0.05f;
+        LaserDef Across(int index, float height) => new()
+        {
+            Id = VaultBeams[index], Room = vault, From = new Vector3(VaultBeamX[index], s.Y + height, Front), To = new Vector3(VaultBeamX[index], s.Y + height, Back),
+        };
+
+        b.Laser(Across(0, 0.3f));
+        b.Laser(Across(1, 1.5f));
+        b.Laser(Across(2, 0.3f) with { Pattern = LaserPattern.Sweep, Travel = new Vector3(0f, 1.4f, 0f), PeriodSeconds = 5f });
+
+        // The beams' posts at the back wall, so there is something they come out of.
+        for (int i = 0; i < VaultBeamX.Count; i++)
+        {
+            s.Show("c", $"beam.post.{i + 1}", VaultBeamX[i] - 0.06f, Back - 0.02f, VaultBeamX[i] + 0.06f, Back + 0.04f, 0.1f, 1.9f, "metal_panel", 1f);
+        }
+
+        b.Device(new DeviceDef
+        {
+            Id = VaultCamera, Room = vault, Position = new Vector3(FX1 - 0.25f, s.Y + 2.7f, 12.6f), Kind = DeviceKind.Camera,
+            YawDegrees = 90f, SweepDegrees = 22f, RangeMetres = 12.5f, ConeDegrees = 24f, PeriodSeconds = 7f,
+        });
+
+        // The switch for it: a console against the guard room's back wall, behind whoever is at the lockers.
+        s.Thing("b.guardroom", "console", 19.6f, 21.3f, 21.4f, Depth - 0.05f, 1.1f, "console", 1.2f);
+        b.BareLamp("f2.guardroom.screens", guardRoom, new Vector3(20.5f, s.Y + 1.7f, 20.9f), new Vector3(0.5f, 0.85f, 0.65f), 4f);
+        b.Device(new DeviceDef
+        {
+            Id = VaultTerminal, Room = guardRoom, Position = new Vector3(20.5f, s.Y + 1.25f, 21.26f), Kind = DeviceKind.Terminal, Links = [.. VaultBeams, VaultCamera],
+            Menu =
+            [
+                new TerminalEntry("STRONGROOM CAMERA", TerminalAction.WatchCamera, VaultCamera),
+                new TerminalEntry("STRONGROOM BEAMS AND CAMERA", TerminalAction.SwitchPower),
+            ],
+        });
     }
 }

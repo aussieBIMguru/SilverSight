@@ -190,7 +190,22 @@ THE STORY, mission 10:
 
 ## Feedback
 
-None yet.
+### First play, 25 Dec 2026 (on Agent)
+
+Gavin: "Summit; mision was OK, but there were a lot of guards to deal with, maybe a few too many overall? There were a lot of packs of 3, maybe pairs would make more sense generally. Being able to find a sniper dead drop might make sense to deal wih the two on the roof near the end. We need subtitles during the story based lines at the end"
+
+| Point | Sort | What was done |
+|---|---|---|
+| "a few too many overall" | Tuning | On duty 51 → 40: one fewer in the forecourt and on the summit, two fewer on each leg of the road, three fewer on the terrace. The sandbags they stood behind are still there. Her three in the dome are unchanged |
+| "packs of 3, maybe pairs" | Tuning | All six parties are pairs: 19 men → 12 |
+| "a sniper dead drop" | Design | A Longacre on a crate against the east wall of the instrument hut, the first thing on the summit (`Summit.RifleDrop`). The hut stands between it and both galleries. Quill's note says where it is |
+| "subtitles during the story based lines" | Bug | Ellery's two lines were one row of text for 2.8 s that ran off both edges of the screen, and the radio's last line was on the message line for 3 s. Now, on every level, what the radio, a loudspeaker or anyone handing something over says is a subtitle: wrapped to the screen in up to as many rows as it needs, held for as long as it takes to read (1.5 s and 14 letters a second, 3.5 to 12 s), and never pushed off by a guard's talk (`HudDirector.ShowStory`, `HudRenderer.WrapEnd`) |
+
+Tests: `ThereAreFewerOfThem_InPairs_AndARifleIsLeftBehindTheHutForTheMarksmen`, `ALineOfTheStory_IsASubtitle_StaysLongEnoughToRead_AndNoGuardsTalkPushesItOff`, `ALongSubtitle_IsBrokenAtSpacesIntoRowsThatFit`; the parties' test now asks for pairs.
+
+Seen in a still (`artifacts/pt-summit-drop.png`): the crate and the rifle's marker against the hut. Not seen: a wrapped subtitle on screen (the wrapping is tested as rows of text, not looked at), Ellery's lines at the end, the fight with fewer men. The gates' readers can no longer be shot off the wall (see R25's feedback).
+
+Text changed by Claude, for Gavin to check: Quill's note ends "... There are rifles on the dome and nothing I have given you will reach them, so a Longacre went up ahead of you with the met office's stores: on a crate behind their instrument hut, the first thing you come to at the top."
 
 ## Result
 

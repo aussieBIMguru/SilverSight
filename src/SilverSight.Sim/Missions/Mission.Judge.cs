@@ -128,6 +128,9 @@ public sealed partial class Mission
                     AvoidRule.Made => _ruleMade,
                     AvoidRule.Caught => sim.TimesCaught > (_rank < objective.Allowed.Length ? objective.Allowed[_rank] : 0),
                     AvoidRule.Heard => sim.ShotsHeard > 0,
+
+                    // Never broken here: its clock fails it (Mission.Clock.cs).
+                    AvoidRule.OutOfTime => false,
                     _ => _ruleTouch,
                 };
                 if (broken)
@@ -142,6 +145,9 @@ public sealed partial class Mission
 
             case ObjectiveKind.Finale:
                 return sim.FinaleOver ? ObjectiveState.Done : ObjectiveState.Open;
+
+            case ObjectiveKind.Duel:
+                return sim.DuelBeaten ? ObjectiveState.Done : ObjectiveState.Open;
 
             case ObjectiveKind.Eliminate:
                 return All(sim, index, targets, latch: true, static (sim, target) => !sim.Figures.States[target.Index].IsAlive);

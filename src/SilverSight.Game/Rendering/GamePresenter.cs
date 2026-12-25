@@ -51,7 +51,11 @@ public sealed partial class GamePresenter : IDisposable
         _weapon = new WeaponView(device, sim.Weapons, textures);
         _effects = new EffectsView(device, textures);
         _lines = new LineBatch(device);
+        _setPieces = new SetPieceView(device, sim.Level, textures);
+        _level.SetPieces = _setPieces;
     }
+
+    private readonly SetPieceView _setPieces;
 
     /// <summary>The level view, for what was in view and how much was drawn.</summary>
     public LevelView Level => _level;
@@ -73,8 +77,23 @@ public sealed partial class GamePresenter : IDisposable
     {
         foreach (SimEvent simEvent in sim.Events)
         {
+            // Whatever jolts the view: an explosion, a hit, a slab landing, the place shuddering (ViewShake).
+            _shake.Jolt(ViewShake.For(simEvent, sim.Player.Eye));
             switch (simEvent.Kind)
             {
+                case SimEventKind.RockFell:
+                    // A piece of roof landing throws up dust where it fell (R36).
+                    _effects.AddDust(sim.Level, sim.State, simEvent.Position, ViewShake.LandingRadius);
+                    break;
+
+                case SimEventKind.PaneStarred:
+                    _effects.AddMark(sim.Level, sim.State, simEvent.Position, simEvent.Direction, SurfaceKind.Glass, simEvent.Amount);
+                    break;
+
+                case SimEventKind.GasVented:
+                    _effects.AddGas(simEvent.Position, simEvent.Amount);
+                    break;
+
                 case SimEventKind.LampBroken:
                     // Only noted here: a blast that breaks three lamps should bake their rooms once, not thrice.
                     _level.NoteLampBroken(simEvent.Subject);
@@ -85,15 +104,9 @@ public sealed partial class GamePresenter : IDisposable
                     break;
 
                 case SimEventKind.Explosion:
-                    // The sim asks for the flash itself; the scorch and the jolt to the view are ours.
+                    // The sim asks for the flash itself; the scorch is ours (and the jolt, above).
                     _effects.AddScorch(sim.Level, sim.State, simEvent.Position, simEvent.Amount);
                     _effects.AddExplosion(sim.Level, sim.State, simEvent.Position, simEvent.Amount);
-                    _shake = MathF.Max(_shake, ShakeFor(N.Vector3.Distance(simEvent.Position, sim.Player.Eye), simEvent.Amount));
-                    break;
-
-                case SimEventKind.PlayerHurt:
-                    // A hit jolts the view, harder for a harder hit: most of what a knock feels like.
-                    _shake = MathF.Max(_shake, Math.Clamp(HitJolt * simEvent.Amount / HitJoltDamage, HitJolt * 0.5f, 0.9f));
                     break;
 
                 case SimEventKind.GuardFired:
@@ -169,33 +182,32 @@ public sealed partial class GamePresenter : IDisposable
         _lights.Update(frameSeconds);
         _effects.Update(frameSeconds);
         _weapon.Update(sim, frameSeconds, _turnRate);
-        _shake = MathF.Max(0f, _shake - frameSeconds / ShakeSeconds);
-        _shakeClock += frameSeconds;
+        _shake.Update(frameSeconds);
+        _setPieces.Update(sim, _effects, frameSeconds);
     }
 
-    /// <summary>How long an explosion's jolt to the view lasts at its strongest, and how far it tips the view.</summary>
-    public const float ShakeSeconds = 0.6f;
+    /// <summary>How long an explosion's jolt to the view lasts at its strongest, and how far it tips the view (<see cref="ViewShake"/>).</summary>
+    public const float ShakeSeconds = ViewShake.Seconds;
 
     /// <inheritdoc cref="ShakeSeconds"/>
-    public const float ShakeRadians = 0.035f;
-
-    /// <summary>How hard a hit of <see cref="HitJoltDamage"/> jolts the view, as a share of an explosion's worst. A first guess.</summary>
-    public const float HitJolt = 0.55f;
-
-    /// <inheritdoc cref="HitJolt"/>
-    public const float HitJoltDamage = 20f;
+    public const float ShakeRadians = ViewShake.Radians;
 
     /// <summary>True when the player has turned flashes and shake off: nothing jolts the view.</summary>
-    public bool Calm { get; set; }
+    public bool Calm
+    {
+        get => _shake.Calm;
+        set => _shake.Calm = value;
+    }
 
-    private float _shake;
-    private float _shakeClock;
+    private readonly ViewShake _shake = new();
+
+    /// <summary>The jolt to the view, for anything that wants to know how hard it is being shaken.</summary>
+    public ViewShake Shake => _shake;
 
     /// <summary>
     /// How hard an explosion jolts the view, 0 to 1: full within its radius, fading to nothing at four times that.
     /// </summary>
-    public static float ShakeFor(float distance, float radius) =>
-        radius <= 0f ? 0f : Math.Clamp((radius * 4f - distance) / (radius * 3f), 0f, 1f);
+    public static float ShakeFor(float distance, float radius) => ViewShake.ForBlast(distance, radius);
 
     /// <summary>
     /// The player's camera for this redraw, and where the crosshair is. Look that hasn't reached the sim yet
@@ -219,12 +231,12 @@ public sealed partial class GamePresenter : IDisposable
         fallen = fallen * fallen * (3f - 2f * fallen);
 
         // An explosion's jolt: two quick wobbles that die away.
-        float jolt = Calm ? 0f : _shake * _shake * ShakeRadians;
+        (float joltYaw, float joltPitch) = _shake.Offset;
         return camera with
         {
             Eye = camera.Eye + sim.LeanOffset + sim.SeatOffset - N.Vector3.UnitY * (DeathDropMetres * fallen),
-            Yaw = camera.Yaw + jolt * MathF.Sin(_shakeClock * 47f),
-            Pitch = camera.Pitch + _weapon.CameraKickRadians + DeathTipRadians * fallen + jolt * MathF.Sin(_shakeClock * 61f),
+            Yaw = camera.Yaw + joltYaw,
+            Pitch = camera.Pitch + _weapon.CameraKickRadians + DeathTipRadians * fallen + joltPitch,
         };
     }
 
@@ -252,7 +264,9 @@ public sealed partial class GamePresenter : IDisposable
         _lastPitch = camera.Pitch;
 
         float fieldOfView = request.FirstPerson ? sim.Aim.FieldOfViewDegrees : LevelView.FieldOfViewDegrees;
-        _lights.AlarmOn = sim.State.AlarmOn;
+        // Alarm beacons turn for the alarm, and for a place that is coming apart (DestructDef).
+        _lights.AlarmOn = sim.State.AlarmOn || sim.DestructRunning;
+        _setPieces.Read(sim);
         _lights.Off = sim.State.MovingLightOff;
         _lights.Torches = sim.Guards;
         _lights.PlayerTorch = sim.TorchBeam(out SilverSight.Sim.World.LightBeam torch) ? torch : null;
@@ -261,7 +275,7 @@ public sealed partial class GamePresenter : IDisposable
         _level.WaterY = sim.TideY;
         _level.SkyFlash = SkyFlash(sim);
         _level.Whiteout = sim.WhiteoutStrength;
-        _level.Draw(target, camera, request.Look, _lights, sim.Seconds, sim.Figures, _effects, fieldOfView, sim.Guards, sim.Devices, sim.Thrown);
+        _level.Draw(target, camera, request.Look, _lights, sim.Seconds, sim.Figures, _effects, fieldOfView, sim.Guards, sim.Devices, sim.Thrown, sim.Weapons);
         int triangles = _level.TriangleCount;
 
         // Tracers are things in the world: a wall or a crate in front of one hides it. The debug lines
@@ -299,5 +313,6 @@ public sealed partial class GamePresenter : IDisposable
         _weapon.Dispose();
         _effects.Dispose();
         _lines.Dispose();
+        _setPieces.Dispose();
     }
 }

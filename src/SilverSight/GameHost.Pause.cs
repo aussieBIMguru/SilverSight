@@ -1,13 +1,14 @@
 using Microsoft.Xna.Framework.Input;
 using SilverSight.Game.Hud;
+using SilverSight.Game.Screens;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Levels;
 using SilverSight.Sim.Missions;
 
 namespace SilverSight;
 
-// Pausing: the wrist computer (objectives, briefing, kit, status, and the menu of bays and settings), and the
-// results page a finished mission ends on.
+// Pausing: the wrist computer (objectives, briefing, kit, status, and the menu with its options), what the
+// player has set, and the results page a finished mission ends on.
 public sealed partial class GameHost
 {
     private readonly PauseMenu _pauseMenu;
@@ -29,22 +30,85 @@ public sealed partial class GameHost
         _paused = !_paused;
         if (_paused)
         {
+            // The options show what is set now, wherever it was last changed.
+            _pauseMenu.Settings = Settings;
             _wrist.Open(_sim);
         }
 
         _sceneClock.ForceRefresh();
     }
 
-    /// <summary>One frame of the wrist computer: turn the pages, move the pick, choose.</summary>
+    private GameSettings _looseSettings = new();
+
+    /// <summary>
+    /// What the player has set: the open drawer's, kept beside the save files; or, started straight into a
+    /// bay with no drawer, a set of its own that lasts for the run.
+    /// </summary>
+    private GameSettings Settings => _flow?.Settings ?? _looseSettings;
+
+    /// <summary>Takes what the pause menu's options now say, keeps it where settings are kept, and applies it.</summary>
+    private void KeepTheOptions()
+    {
+        if (_flow is null)
+        {
+            _looseSettings = _pauseMenu.Settings;
+        }
+        else if (!_flow.ChangeSettings(_pauseMenu.Settings))
+        {
+            Console.WriteLine("The settings couldn't be saved. They hold until you quit.");
+        }
+
+        ApplySettings();
+    }
+
+    /// <summary>
+    /// What the player has set holds everywhere, from the moment it is switched: the two volumes, whether
+    /// the radio speaks, the flashes, and how the mouse turns the view.
+    /// </summary>
+    private void ApplySettings()
+    {
+        GameSettings settings = Settings;
+        _reader.MouseScale = settings.MouseScale;
+        _reader.InvertLook = settings.InvertLook;
+        PaperScreens.Calm = !settings.Flashes;
+        if (_presenter is not null)
+        {
+            _presenter.Calm = !settings.Flashes;
+        }
+
+        if (_sounds is not null)
+        {
+            _sounds.SpokenWords = settings.SpokenVoices;
+            _sounds.MusicOn = settings.Music;
+            _sounds.Player.MusicVolume = settings.MusicGain;
+            _sounds.Player.EffectsVolume = settings.SoundGain;
+        }
+    }
+
+    /// <summary>One frame of the wrist computer: turn the pages, move the pick, choose. In the options the sideways keys change the setting picked.</summary>
     private void StepPauseMenu()
     {
         if (_devices.WasKeyPressed(Keys.Left) || _devices.WasKeyPressed(Keys.A) || PadPressed(Buttons.LeftShoulder) || PadPressed(Buttons.DPadLeft))
         {
-            _wrist.Turn(-1, _sim);
+            if (_wrist.Adjust(-1, _sim))
+            {
+                KeepTheOptions();
+            }
+            else
+            {
+                _wrist.Turn(-1, _sim);
+            }
         }
         else if (_devices.WasKeyPressed(Keys.Right) || _devices.WasKeyPressed(Keys.D) || PadPressed(Buttons.RightShoulder) || PadPressed(Buttons.DPadRight))
         {
-            _wrist.Turn(1, _sim);
+            if (_wrist.Adjust(1, _sim))
+            {
+                KeepTheOptions();
+            }
+            else
+            {
+                _wrist.Turn(1, _sim);
+            }
         }
         else if (_devices.WasKeyPressed(Keys.Up) || _devices.WasKeyPressed(Keys.W) || PadPressed(Buttons.DPadUp))
         {
@@ -96,6 +160,21 @@ public sealed partial class GameHost
 
             case PauseAction.Restart:
                 StartBay(_options.Bay);
+                break;
+
+            case PauseAction.Options:
+                _pauseMenu.EnterOptions();
+                _wrist.Write(_sim);
+                break;
+
+            case PauseAction.Setting:
+                KeepTheOptions();
+                _wrist.Write(_sim);
+                break;
+
+            case PauseAction.Back:
+                _pauseMenu.LeaveOptions();
+                _wrist.Write(_sim);
                 break;
 
             case PauseAction.GoToBay:

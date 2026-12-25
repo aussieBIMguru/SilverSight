@@ -50,7 +50,8 @@ public sealed class BarracksSideDoorTests(ITestOutputHelper output)
         Assert.Equal("hq.hall", man.Room);
         Assert.Equal(90f, man.YawDegrees);
         Assert.Single(man.Guard!.Route!);
-        Assert.Contains("side door", string.Join(" ", level.Def.Mission!.Briefing));
+        // The briefing no longer says how (R35): the side door is noticed as you come up to the house.
+        Assert.Contains(level.Def.Mission!.Cues, cue => cue.Seen && cue.Line.Contains("side door", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]

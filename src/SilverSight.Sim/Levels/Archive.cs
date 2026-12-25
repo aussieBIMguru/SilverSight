@@ -133,7 +133,7 @@ public static partial class Archive
         problems = b.Problems;
         NightTuning night = NightTuning.Default;
         LevelDef built = b.Build();
-        return built with
+        return built.Armed(soldiers: Weapons.Arsenal.Krieg.Id) with
         {
             Sky = new SkyDef(night.Zenith, night.Horizon, -0.4f, "cobbles", built.Sky.SkyTexture),
 

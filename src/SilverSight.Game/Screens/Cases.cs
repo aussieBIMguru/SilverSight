@@ -44,8 +44,18 @@ public static class Cases
     /// <summary>The first rig's id: the engine's test level, kept as a demo.</summary>
     public const string OldRigId = "halcyon";
 
-    /// <summary>The rig, as the one mission that exists so far. Outside the fourteen, and always open.</summary>
-    public static CaseEntry Rig { get; } = new(RigId, CaseSource.StandIn, 0, "Platform", "Halcyon Platform, North Sea, by night");
+/// <summary>
+    /// The rig: a bonus file, outside the campaign. Sealed until the last case is closed (Gavin, 25 Dec
+    /// 2026: "make platform a bonus mission for beating the game vs unlocked by default. Maybe set its
+    /// scene as Sparrow's first proper mission"). Until then it was the one mission that was always open.
+    /// </summary>
+    public static CaseEntry Rig { get; } = new(RigId, CaseSource.StandIn, 0, "Platform", "Halcyon Platform, North Sea, by night. Sparrow's first job");
+
+    /// <summary>What the desk says of a bonus file that is still sealed.</summary>
+    public const string BonusSealedNote = "A BONUS FILE. CLOSE THE LAST CASE TO BREAK ITS SEAL.";
+
+    /// <summary>True once a file has closed the campaign's last case at any clearance: the game has been finished.</summary>
+    public static bool CampaignFinished(PersonnelFile file) => file.BestOf(Campaign[^1].Id) != CaseLadder.Never;
 
     /// <summary>The first rig, kept as a demo and a test level (Gavin: "keep old rig in as a demo/test thing anyway for now").</summary>
     public static CaseEntry OldRig { get; } = new(OldRigId, CaseSource.StandIn, 0, "Test Rig", "The engine's test level, by day");
@@ -68,11 +78,17 @@ public static class Cases
         Case(7, "Shipyard", "Rain, cranes and containers") with { Level = Shipyard.Bay },
         Case(8, "Jungle", "River gullies, then the gates") with { Level = Jungle.Bay },
         Case(9, "Prison", "A prison with no name") with { Level = Prison.Bay },
-        Case(10, "Summit", "A mountain top in a blizzard") with { Level = Summit.Bay },
-        Case(11, "Tower", "A city office tower at night") with { Level = Tower.Bay },
-        Case(12, "Caves", "A beach at night, then caverns under the volcano") with { Level = Caves.Bay },
-        Case(13, "Lair", "Lava tubes and a monorail"),
-        Case(14, "Countdown", "The control room and the silo"),
+
+        // Sixteen since 25 Dec 2026 (D-182): WORKSHOP and FREIGHTER went in at 10 and 13. A case's id is
+        // what a save file keeps it under, so it does not move with its number: SUMMIT, TOWER and CAVES
+        // keep the ids they had as 10, 11 and 12, and what was closed before the change is still closed.
+        Case(10, "Workshop", "A railway arch at night, in rain", "case.workshop") with { Level = Workshop.Bay },
+        Case(11, "Summit", "A mountain top in a blizzard", "case.10") with { Level = Summit.Bay },
+        Case(12, "Tower", "A city office tower at night", "case.11") with { Level = Tower.Bay },
+        Case(13, "Freighter", "A supply ship at sea, in a storm", "case.freighter") with { Level = Freighter.Bay },
+        Case(14, "Caves", "A beach at night, then caverns under the volcano", "case.12") with { Level = Caves.Bay },
+        Case(15, "Lair", "Lava tubes and a monorail", "case.lair") with { Level = Lair.Bay },
+        Case(16, "Countdown", "The control room and the silo", "case.countdown") with { Level = SilverSight.Sim.Levels.Countdown.Bay },
     ];
 
     /// <summary>
@@ -98,11 +114,13 @@ public static class Cases
     public static int[] CampaignBest(PersonnelFile file) => [.. Campaign.Select(entry => file.BestOf(entry.Id))];
 
     /// <summary>
-    /// Where a case stands at a clearance for a file. The fourteen follow the ladder. The rig and designer
+    /// Where a case stands at a clearance for a file. The campaign's cases follow the ladder. Designer
     /// levels are outside it: always open, and closed once finished at that clearance or a harder one.
+    /// The rig is a bonus: sealed until the campaign has been finished, then as a designer level is.
     /// </summary>
     public static CaseState StateOf(CaseEntry entry, int clearance, PersonnelFile file) => entry.Source == CaseSource.Campaign
         ? CaseLadder.StateOf(CampaignBest(file), entry.Number - 1, clearance)
+        : entry.Id == RigId && !CampaignFinished(file) ? CaseState.Sealed
         : file.BestOf(entry.Id) >= clearance ? CaseState.Closed : CaseState.Open;
 
     /// <summary>
@@ -149,6 +167,10 @@ public static class Cases
         CaseSource.Campaign when entry.Level == Caves.Bay => CavesLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Shipyard.Bay => ShipyardLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Tower.Bay => TowerLevel.Value.Mission,
+        CaseSource.Campaign when entry.Level == Workshop.Bay => WorkshopLevel.Value.Mission,
+        CaseSource.Campaign when entry.Level == Freighter.Bay => FreighterLevel.Value.Mission,
+        CaseSource.Campaign when entry.Level == Lair.Bay => LairLevel.Value.Mission,
+        CaseSource.Campaign when entry.Level == SilverSight.Sim.Levels.Countdown.Bay => CountdownLevel.Value.Mission,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []) is LevelDef level ? level.Mission : null,
         _ => null,
     };
@@ -169,6 +191,10 @@ public static class Cases
         CaseSource.Campaign when entry.Level == Caves.Bay => CavesLevel.Value,
         CaseSource.Campaign when entry.Level == Shipyard.Bay => ShipyardLevel.Value,
         CaseSource.Campaign when entry.Level == Tower.Bay => TowerLevel.Value,
+        CaseSource.Campaign when entry.Level == Workshop.Bay => WorkshopLevel.Value,
+        CaseSource.Campaign when entry.Level == Freighter.Bay => FreighterLevel.Value,
+        CaseSource.Campaign when entry.Level == Lair.Bay => LairLevel.Value,
+        CaseSource.Campaign when entry.Level == SilverSight.Sim.Levels.Countdown.Bay => CountdownLevel.Value,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []),
         _ => null,
     };
@@ -196,9 +222,14 @@ public static class Cases
     private static readonly Lazy<LevelDef> CavesLevel = new(() => Caves.Build());
     private static readonly Lazy<LevelDef> ShipyardLevel = new(() => Shipyard.Build());
     private static readonly Lazy<LevelDef> TowerLevel = new(() => Tower.Build());
+    private static readonly Lazy<LevelDef> WorkshopLevel = new(() => Workshop.Build());
+    private static readonly Lazy<LevelDef> FreighterLevel = new(() => Freighter.Build());
+    private static readonly Lazy<LevelDef> LairLevel = new(() => Lair.Build());
+    private static readonly Lazy<LevelDef> CountdownLevel = new(() => SilverSight.Sim.Levels.Countdown.Build());
 
     private static readonly Lazy<LevelDef> RigLevel = new(() => PlatformRig.Build());
     private static readonly Lazy<LevelDef> OldRigLevel = new(() => HalcyonRig.Build(out _, RigGuards.All));
 
-    private static CaseEntry Case(int number, string title, string place) => new($"case.{number:00}", CaseSource.Campaign, number, title, place);
+    /// <summary>A campaign case. Its id is its number's unless one is given: an id is kept in save files and must never change.</summary>
+    private static CaseEntry Case(int number, string title, string place, string? id = null) => new(id ?? $"case.{number:00}", CaseSource.Campaign, number, title, place);
 }

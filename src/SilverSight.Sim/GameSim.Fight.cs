@@ -87,6 +87,12 @@ public sealed partial class GameSim
                 continue;
             }
 
+            if (hitFigure && SnatchSpares(figure))
+            {
+                // The one they came to take: a round of theirs that finds him is no accident they are let have.
+                continue;
+            }
+
             if (hitFigure)
             {
                 // An accident, and it counts: the round does to him what it would do to anyone.

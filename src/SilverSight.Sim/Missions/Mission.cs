@@ -172,6 +172,15 @@ public sealed partial class Mission
     /// <summary>Anything in the mission's data that points at something the level hasn't got.</summary>
     public IReadOnlyList<string> Problems => _problems;
 
+    /// <summary>
+    /// Why the mission can no longer be completed, in capitals: the first objective to fail and what
+    /// failed it. Null while nothing has.
+    /// </summary>
+    public string? FailedBecause { get; private set; }
+
+    // True while a destroyed reader's cut-off objectives are being failed, so the reason says so.
+    private bool _sealing;
+
     /// <summary>True when no objective has failed, so the mission can still be completed.</summary>
     public bool CanBeCompleted
     {
@@ -342,6 +351,12 @@ public sealed partial class Mission
                     // Someone it needed is dead before it was done: it never can be now.
                     Settle(sim, i, ObjectiveState.Failed);
                 }
+                else if (_states[i] == ObjectiveState.Open && TooLate(sim, i))
+                {
+                    _tooLate = true;
+                    Settle(sim, i, ObjectiveState.Failed);
+                    _tooLate = false;
+                }
                 else if (_states[i] == ObjectiveState.Open && _objectives[i].Kind != ObjectiveKind.Escape)
                 {
                     Settle(sim, i, Judge(sim, i));
@@ -410,6 +425,16 @@ public sealed partial class Mission
         if (!done)
         {
             sim.Messages.Add("FAILED: " + objective.Text.ToUpperInvariant());
+
+            // The first failure is the reason the mission cannot be completed: kept, so it can be shown
+            // for as long as the player goes on.
+            FailedBecause ??= objective.Text.ToUpperInvariant() + (_sealing ? ": SEALED OUT BY A DESTROYED READER" : _tooLate ? TooLateReason : objective.Kind switch
+            {
+                ObjectiveKind.Use or ObjectiveKind.Open => ": IT WAS DESTROYED",
+                ObjectiveKind.Rescue or ObjectiveKind.Protect or ObjectiveKind.Capture => ": THEY ARE DEAD",
+                ObjectiveKind.Avoid => ": THE RULE WAS BROKEN",
+                _ => ": IT CANNOT BE DONE NOW",
+            });
         }
         else if (objective.Radio is not null)
         {
@@ -469,6 +494,18 @@ public sealed partial class Mission
             {
                 sim.Messages.Add("YOU WERE FOLLOWED: LOSE THEM FIRST");
             }
+        }
+        else if (atExit && othersDone && sim.LeaverToWaitFor() is string waitFor)
+        {
+            // Someone who is leaving with you has not got here yet (LeaverDef.WaitFor).
+            if (!_wasAtExit)
+            {
+                sim.Messages.Add(waitFor);
+            }
+        }
+        else if (atExit && othersDone && sim.LastWordToCome)
+        {
+            // Someone is half way through what they have to say, and is to have the last word.
         }
         else if (atExit && othersDone)
         {

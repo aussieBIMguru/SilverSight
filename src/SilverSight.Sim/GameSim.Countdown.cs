@@ -6,7 +6,18 @@ namespace SilverSight.Sim;
 /// <summary>Something the player is waiting out, for the screen to count down.</summary>
 /// <param name="Label">What it is, in capitals.</param>
 /// <param name="Seconds">How long is left.</param>
-public readonly record struct Countdown(string Label, float Seconds);
+public readonly record struct Countdown(string Label, float Seconds)
+{
+    /// <summary>The whole seconds every display shows for it: the screen's count, a board on a wall, a voice.</summary>
+    public int Whole => WholeOf(Seconds);
+
+    /// <summary>
+    /// The whole seconds shown for a time left: rounded up, so that a count reads 0:01 through its last
+    /// second and 0:00 only when it is over. Everything that shows or says a count uses this one rule
+    /// (R36: the boards on COUNTDOWN's walls read 03:59 whatever the clock said).
+    /// </summary>
+    public static int WholeOf(float seconds) => (int)MathF.Ceiling(MathF.Max(0f, seconds));
+}
 
 // A clock for whatever the player is holding out for (R29's general review: PRISON's shutter, CAVES'
 // fuse on the back door and any charge on a fuse all ran with nothing on screen to say how long was
@@ -25,8 +36,27 @@ public sealed partial class GameSim
     {
         get
         {
+            // A clock the mission is played against comes first (GameSim.LaunchClock.cs).
+            if (ClockShown is Countdown clock)
+            {
+                return clock;
+            }
+
+            // Then someone being stood over by the men who came for them (GameSim.Snatch.cs).
+            if (SnatchShown is Countdown taken)
+            {
+                return taken;
+            }
+
             float least = float.MaxValue;
             string label = string.Empty;
+
+            // A car on a line that is about to reach the player (GameSim.Hazards.cs).
+            if (RailCarDue is Countdown car)
+            {
+                (least, label) = (car.Seconds, car.Label);
+            }
+
             for (int door = 0; door < Level.Doors.Count; door++)
             {
                 if (Doors.Phase(door) == DoorPhase.Opening && Level.Portals[Level.Doors[door]].Def.Door is { OpenSeconds: > SlowDoorSeconds } slow)
@@ -52,7 +82,21 @@ public sealed partial class GameSim
                 }
             }
 
-            return label.Length > 0 ? new Countdown(label, least) : null;
+            if (label.Length > 0)
+            {
+                return new Countdown(label, least);
+            }
+
+            // Last, a siege that counts its waves (SiegeDef.Counts): which is next and how soon, and
+            // once the last has come, how long until they give up.
+            if (Level.Def.Siege is { Counts.Length: > 0 } siege && !SiegeOver && !PlayerDead)
+            {
+                return SiegeWavesOut < siege.WaveSeconds.Length
+                    ? new Countdown(siege.Counts[Math.Min(SiegeWavesOut, siege.Counts.Length - 1)], NextWaveIn)
+                    : new Countdown(siege.LastCount, SiegeOverIn);
+            }
+
+            return null;
         }
     }
 }

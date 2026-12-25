@@ -88,7 +88,7 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
 
         _reader = new CommandReader(bindings);
         _time = options.Night ? RigTime.Night : RigTime.Day;
-        _pauseMenu = new PauseMenu(Difficulty.Find(options.Difficulty).Name, options.Night);
+        _pauseMenu = new PauseMenu(Difficulty.Find(options.Difficulty).Name, options.Night, options.Debug);
         _paused = options.Paused;
         _level = BuildRig();
         Bays.StartPad(_level, options.Bay, out bool found);
@@ -105,6 +105,12 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
             for (int turn = 0; turn < options.WristPage; turn++)
             {
                 _wrist.Turn(1, _sim);
+            }
+
+            if (options.PauseOptions)
+            {
+                _pauseMenu.EnterOptions();
+                _wrist.Write(_sim);
             }
         }
 
@@ -162,6 +168,7 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         // A smoke run goes through every step of making and playing sounds, but with the level at nothing:
         // it may run while Gavin is working, and it still proves the sound path doesn't crash.
         _sounds = new SoundDirector();
+        _sounds.Player.MusicPrefix = GameSettings.MusicPrefix;
         if (!ReadsDevices)
         {
             _sounds.Player.Volume = 0f;
@@ -213,6 +220,9 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         if (FlowHasThePicture)
         {
             StepTheFlow();
+
+            // A scene of the ending is a set with nobody in it to play: it is stepped here (R36).
+            StepTheEnding(frameSeconds, gameTime.ElapsedGameTime.TotalSeconds);
             _previousPad = _devices.Pad;
             _previousMouse = _devices.Mouse;
             _stepsThisFrame = 0;
@@ -387,6 +397,7 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
             // for the photograph on a casualty form.
             _flow!.PaperWidth = _hudCanvas.Width;
             PaperScreens.Draw(_hudCanvas, _flow!, _target.Picture);
+            DrawTheEndingsWords(_hudCanvas);
             DrawTheWipe();
         }
         else if (_paused || ShowingResults)
@@ -400,7 +411,7 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         {
             // In a mission the casualty form says you are down; the test bays' line about pressing a key is theirs.
             HudState playing = _hud.Build(_sim, crosshair, _presenter.Weapon.Scoped);
-            playing = playing with { Calm = _flow is { Settings.Flashes: false } };
+            playing = playing with { Calm = !Settings.Flashes };
             _hudRenderer.Draw(_hudCanvas, _flowOwnsTheMission && _sim.PlayerDead ? playing with { Message = null } : playing);
 
             // Arriving: out of black, with the case, the place and the hour at the lower left.

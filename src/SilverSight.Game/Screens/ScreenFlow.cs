@@ -36,6 +36,10 @@ public enum FlowScreen
     Settings,
     /// <summary>The story so far: a folder of its own on the desk, read and not played (R22).</summary>
     Story,
+    /// <summary>One of the ending's three scenes (R36): the set has the picture, with its words over it.</summary>
+    Ending,
+    /// <summary>The closing credits: two index cards and the title.</summary>
+    EndCredits,
 }
 
 /// <summary>What can be pressed outside a mission.</summary>
@@ -331,6 +335,10 @@ public sealed partial class ScreenFlow
         {
             Go(FlowScreen.Title);
         }
+        else
+        {
+            AdvanceEnding();
+        }
     }
 
     /// <summary>Goes straight to the title, as a key does during the credits or the spy.</summary>
@@ -412,10 +420,21 @@ public sealed partial class ScreenFlow
                 return PressCasualty(key);
 
             case FlowScreen.Report:
+                // The last case: the ending first, and the desk and its stamp after the credits (R36).
+                if (Case?.Id == LastCaseId)
+                {
+                    BeginEnding(Case, closed: true);
+                    break;
+                }
+
                 // Continue, by any key: back to the desk, with the stamp on the folder.
                 OpenCases(Case);
                 _note = "CLOSED.";
                 JustClosed = Case?.Id;
+                break;
+
+            case FlowScreen.Ending or FlowScreen.EndCredits:
+                PressEnding();
                 break;
 
             case FlowScreen.Settings:
@@ -427,7 +446,7 @@ public sealed partial class ScreenFlow
                 }
                 else if (key is FlowKey.Confirm or FlowKey.Left or FlowKey.Right && _picked < Settings.Lines.Count)
                 {
-                    Settings = Settings.Toggled(_picked);
+                    Settings = key == FlowKey.Confirm ? Settings.Toggled(_picked) : Settings.Changed(_picked, key == FlowKey.Left ? -1 : 1);
                     _note = Settings.Save(_settingsFolder) ? string.Empty : "COULDN'T BE SAVED. IT HOLDS UNTIL YOU QUIT.";
                 }
 
@@ -437,12 +456,24 @@ public sealed partial class ScreenFlow
         return default;
     }
 
+    /// <summary>
+    /// Sets the settings from somewhere other than the drawer's sheet (the pause menu's options, R35) and
+    /// keeps them, as the sheet does. False if they couldn't be written; they still hold for this run.
+    /// </summary>
+    public bool ChangeSettings(GameSettings settings)
+    {
+        Settings = settings;
+        return Settings.Save(_settingsFolder);
+    }
+
     /// <summary>The mission was completed: the case is closed in the file at once, and the report comes up.</summary>
     /// <param name="seconds">How long it took.</param>
     /// <param name="report">The report's lines, as the mission loop writes them.</param>
     /// <param name="earned">The badges the run earned (<see cref="Badges.Earned"/>); null for none.</param>
     /// <param name="found">The quest items held at the end, by the level's names for them; null for none. Kept for the story dossier.</param>
-    public void Completed(float seconds, IReadOnlyList<string> report, IReadOnlyList<BadgeKind>? earned = null, IReadOnlyList<string>? found = null)
+    /// <param name="choices">The story's choices this run made, by name (<see cref="StoryChoices.Made"/>); null for none. The latest run's stand.</param>
+    public void Completed(float seconds, IReadOnlyList<string> report, IReadOnlyList<BadgeKind>? earned = null, IReadOnlyList<string>? found = null,
+        IReadOnlyList<(string Name, bool Made)>? choices = null)
     {
         _earnedNow = earned ?? [];
         _newBadges = [];
@@ -450,6 +481,11 @@ public sealed partial class ScreenFlow
         {
             _newBadges = [.. _earnedNow.Where(badge => !File.HasBadge(closed.Id, badge))];
             File = File.WithClosed(closed.Id, Clearance, seconds).WithBadges(closed.Id, _earnedNow).WithFound(closed.Id, found ?? []);
+            foreach ((string name, bool made) in choices ?? [])
+            {
+                File = File.WithChoice(closed.Id, name, made);
+            }
+
             Save();
         }
 
@@ -522,6 +558,12 @@ public sealed partial class ScreenFlow
             OpenCases(Cases.Story);
             Go(FlowScreen.Story);
             Spread = Math.Clamp(spread - 1, 0, Story.Spreads.Count - 1);
+            return true;
+        }
+
+        // "ending.escape", "ending.office", "ending.room", "ending.credits": a scene of the ending, or its credits.
+        if (JumpToEnding(screen.ToLowerInvariant()))
+        {
             return true;
         }
 
@@ -772,6 +814,11 @@ public sealed partial class ScreenFlow
         int count = Story.Spreads.Count;
         switch (key)
         {
+            // Once the last case is closed, Start plays the ending again (R36).
+            case FlowKey.Start when EndingEarned:
+                BeginEnding(Cases.Story, closed: false);
+                break;
+
             case FlowKey.Back:
             case FlowKey.Confirm when Spread >= count - 1:
                 OpenCases(Cases.Story);

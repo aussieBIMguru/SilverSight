@@ -13,7 +13,7 @@ namespace SilverSight.Game.Rendering;
 public sealed partial class EffectsView
 {
     /// <summary>Most pieces of fire and of smoke alive at once; the oldest is replaced.</summary>
-    public const int MaxFire = 24;
+    public const int MaxFire = 64;
 
     /// <inheritdoc cref="MaxFire"/>
     public const int MaxSmoke = 48;

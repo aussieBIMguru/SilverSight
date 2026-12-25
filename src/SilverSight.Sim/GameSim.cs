@@ -56,6 +56,7 @@ public sealed partial class GameSim
                 ClearDegrees = senses.ClearDegrees > 0f ? senses.ClearDegrees : guardTuning.ClearDegrees,
                 EdgeDegrees = senses.EdgeDegrees > 0f ? senses.EdgeDegrees : guardTuning.EdgeDegrees,
                 EdgeTimeScale = guardTuning.EdgeTimeScale * senses.EdgeTimeScale,
+                DifficultyTimeScale = guardTuning.DifficultyTimeScale * senses.NoticeTimeScale,
                 WalkStepMetres = guardTuning.WalkStepMetres * senses.StepNoiseScale,
                 RunStepMetres = guardTuning.RunStepMetres * senses.StepNoiseScale,
                 DarkBelow = senses.DarkBelow > 0f ? senses.DarkBelow : guardTuning.DarkBelow,
@@ -311,11 +312,24 @@ public sealed partial class GameSim
         StepParties(stepSeconds);
         StepLockdown();
         StepUnlocks();
+        StepChanges();
         StepTide(stepSeconds);
         StepStorm();
         StepBlizzard();
         StepNests(stepSeconds);
         StepRadioCues();
+        StepClocks(stepSeconds);
+        StepTannoy();
+        StepReckoning();
+        StepTurrets(stepSeconds);
+        StepSetPieces();
+        StepDestruct(stepSeconds);
+        StepTraps(stepSeconds);
+        StepLeavers();
+        StepOverhead();
+        StepHazardsAndRides(input, stepSeconds);
+        StepSnatch(stepSeconds);
+        StepMovers(stepSeconds);
 
         // A weapon left in the level comes to hand; a uniform is on from the moment it is taken.
         while (Devices.WeaponsFound.Count > 0)

@@ -21,8 +21,28 @@ public sealed class SoundPlayer : IDisposable
     /// <summary>Whether a sound of this name is loaded: a voice clip may or may not have been made.</summary>
     public bool Has(string name) => _sounds.ContainsKey(name);
 
+    /// <summary>How long a loaded sound lasts, in seconds; 0 for one that is not loaded (or with no sound device).</summary>
+    public float SecondsOf(string name) =>
+        !_silent && _sounds.TryGetValue(name, out (SoundEffect Clear, SoundEffect Muffled) sound) ? (float)sound.Clear.Duration.TotalSeconds : 0f;
+
     /// <summary>Master level, 0 to 1.</summary>
     public float Volume { get; set; } = 0.8f;
+
+    /// <summary>
+    /// What the names of the sounds that are music begin with; null if none is told apart. Those are levelled
+    /// by <see cref="MusicVolume"/>, everything else by <see cref="EffectsVolume"/>.
+    /// </summary>
+    public string? MusicPrefix { get; set; }
+
+    /// <summary>The level of music, 0 to 1, under the master level: the player's setting.</summary>
+    public float MusicVolume { get; set; } = 1f;
+
+    /// <summary>The level of every sound that is not music, 0 to 1, under the master level: the player's setting.</summary>
+    public float EffectsVolume { get; set; } = 1f;
+
+    /// <summary>What a sound's own loudness is multiplied by: the master level and the level of its kind.</summary>
+    public float GainOf(string name) =>
+        Volume * (MusicPrefix is string prefix && name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? MusicVolume : EffectsVolume);
 
     /// <summary>Adds a sound under a name, rendering its muffled copy too.</summary>
     public void Load(string name, short[] samples, int sampleRate = Synth.DefaultSampleRate)
@@ -54,15 +74,15 @@ public sealed class SoundPlayer : IDisposable
     /// <param name="pitch">−1 an octave down, 0 as rendered, 1 an octave up.</param>
     public void Play(string name, float volume = 1f, float pan = 0f, bool muffled = false, float pitch = 0f)
     {
-        if (_silent || volume <= 0.005f || !_sounds.TryGetValue(name, out (SoundEffect Clear, SoundEffect Muffled) sound))
+        float level = Math.Clamp(volume * GainOf(name), 0f, 1f);
+        if (_silent || volume <= 0.005f || level <= 0f || !_sounds.TryGetValue(name, out (SoundEffect Clear, SoundEffect Muffled) sound))
         {
             return;
         }
 
         try
         {
-            (muffled ? sound.Muffled : sound.Clear).Play(
-                Math.Clamp(volume * Volume, 0f, 1f), Math.Clamp(pitch, -1f, 1f), Math.Clamp(pan, -1f, 1f));
+            (muffled ? sound.Muffled : sound.Clear).Play(level, Math.Clamp(pitch, -1f, 1f), Math.Clamp(pan, -1f, 1f));
         }
         catch (Exception error) when (error is InstancePlayLimitException or NoAudioHardwareException or InvalidOperationException)
         {
@@ -112,7 +132,7 @@ public sealed class SoundPlayer : IDisposable
 
         try
         {
-            float level = Math.Clamp(volume * Volume, 0f, 1f);
+            float level = Math.Clamp(volume * GainOf(name), 0f, 1f);
             if (level <= 0.003f && keepRunning && loop.Voice.State == SoundState.Playing)
             {
                 loop.Voice.Volume = 0f;
@@ -152,7 +172,7 @@ public sealed class SoundPlayer : IDisposable
         try
         {
             loop.Voice.Stop();
-            loop.Voice.Volume = Math.Clamp(volume * Volume, 0f, 1f);
+            loop.Voice.Volume = Math.Clamp(volume * GainOf(name), 0f, 1f);
             loop.Voice.Play();
         }
         catch (Exception error) when (error is InstancePlayLimitException or NoAudioHardwareException or InvalidOperationException)

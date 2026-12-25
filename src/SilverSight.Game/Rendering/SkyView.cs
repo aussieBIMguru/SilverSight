@@ -42,6 +42,7 @@ public sealed class SkyView : IDisposable
     private readonly float _seaLevel;
     private readonly System.Numerics.Vector2 _seaFlow;
     private readonly Vector3 _seaTint;
+    private readonly SeaSwayDef? _sway;
 
     /// <summary>Builds the dome and sea for a level.</summary>
     public SkyView(GraphicsDevice device, SkyDef sky, TextureSet textures)
@@ -52,6 +53,7 @@ public sealed class SkyView : IDisposable
         _seaLevel = sky.SeaLevel;
         _seaFlow = sky.SeaFlow;
         _seaTint = new Vector3(sky.SeaTint.X, sky.SeaTint.Y, sky.SeaTint.Z);
+        _sway = sky.SeaSway;
 
         MeshBuilder dome = new();
         for (int ring = 0; ring + 1 < Rings.Length; ring++)
@@ -107,7 +109,9 @@ public sealed class SkyView : IDisposable
             world.SetFog(new Fog(WhiteoutColour, 0f, DomeRadius / MathF.Min(1f, white)));
         }
 
-        world.SetWorld(Matrix.CreateTranslation(eye));
+        // Seen from a ship that rolls, the sky leans and the sea leans and lifts with it (SeaSwayDef).
+        float roll = _sway?.RollAt(seconds) ?? 0f;
+        world.SetWorld(roll == 0f ? Matrix.CreateTranslation(eye) : Matrix.CreateRotationX(-roll) * Matrix.CreateTranslation(eye));
         world.SetTexture(_clouds);
         world.Draw(_device, _dome);
         _device.DepthStencilState = DepthStencilState.Default;
@@ -117,7 +121,9 @@ public sealed class SkyView : IDisposable
         float snapZ = MathF.Floor(eye.Z / SeaTextureMetres) * SeaTextureMetres;
         world.SetLook(look);
         world.SetFog(outdoorFog);
-        world.SetWorld(Matrix.CreateTranslation(snapX, _seaLevel, snapZ));
+        world.SetWorld(_sway is null
+            ? Matrix.CreateTranslation(snapX, _seaLevel, snapZ)
+            : Matrix.CreateTranslation(snapX, 0f, snapZ - _sway.AxisZ) * Matrix.CreateRotationX(-roll) * Matrix.CreateTranslation(0f, _seaLevel + _sway.HeaveAt(seconds), _sway.AxisZ));
         world.SetTexture(_seaTexture);
         world.SetTint(_seaTint);
         world.SetScroll(WaterFlow.Scroll(_seaFlow, seconds, SeaTextureMetres));

@@ -43,12 +43,15 @@ public static partial class Music
     ];
 
     /// <inheritdoc cref="SafehouseCalm"/>
-    public static short[] RenderSafehouseCalm(int sampleRate = Synth.DefaultSampleRate) => RenderSafehouse(SafehouseCalm, tense: false, sampleRate);
+    public static short[] RenderSafehouseCalm(int sampleRate = Synth.DefaultSampleRate) => RenderSafehouse(SafehouseCalm, tense: false, sampleRate).Loop;
 
     /// <inheritdoc cref="SafehouseCalm"/>
-    public static short[] RenderSafehouseTense(int sampleRate = Synth.DefaultSampleRate) => RenderSafehouse(SafehouseTense, tense: true, sampleRate);
+    public static short[] RenderSafehouseTense(int sampleRate = Synth.DefaultSampleRate) => RenderSafehouse(SafehouseTense, tense: true, sampleRate).Loop;
 
-    private static short[] RenderSafehouse(string name, bool tense, int sampleRate)
+    /// <summary>The tune's answer to the motif, as notes in the order they are played: what tells this theme from the others.</summary>
+    public static IReadOnlyList<int> SafehouseRiff => [.. SafehouseAnswer.Select(note => note.Note)];
+
+    private static ScoreTake RenderSafehouse(string name, bool tense, int sampleRate)
     {
         float beat = 60f / SafehouseTempo;
         int length = (int)MathF.Round(SafehouseBeats * beat * sampleRate);
@@ -154,13 +157,13 @@ public static partial class Music
         Amplify(lead, tense ? 6.5f : 3f, sampleRate);
 
         short[] synth = ToLoop(Synth.Render(new SfxPreset(name, voices) { Volume = 0.55f }, sampleRate), SafehouseBeats * beat, sampleRate);
-        short[] loop = new short[length];
+        float[] mixed = new float[length];
         for (int i = 0; i < length; i++)
         {
-            float mixed = synth[i] / 32768f * (tense ? 1f : 0.92f) + guitar[i] * (tense ? 0.27f : 0.2f) + lead[i] * (tense ? 0.28f : 0.3f);
-            loop[i] = (short)(MathF.Tanh(mixed * 1.15f) * 30000f);
+            mixed[i] = synth[i] / 32768f * (tense ? 1f : 0.92f) + guitar[i] * (tense ? 0.27f : 0.2f) + lead[i] * (tense ? 0.28f : 0.3f);
         }
 
-        return loop;
+        // Brought to the score's levels (R35), so no mission is quieter than PLATFORM.
+        return new ScoreTake(Master(mixed, tense ? ScoreTenseLevel : ScoreCalmLevel), DrumBeatShare(voices, beat, SafehouseBeats));
     }
 }

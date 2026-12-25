@@ -1,5 +1,6 @@
 using SilverSight.Game.Design;
 using SilverSight.Game.Screens;
+using SilverSight.Sim.Story;
 using SilverSight.Sim.Design;
 using SilverSight.Sim.Missions;
 using SilverSight.Sim.World;
@@ -28,6 +29,47 @@ public sealed class ScreenFlowTests : IDisposable
 
     private ScreenFlow NewFlow(bool custom = false) => new(Cabinet, custom ? Levels : null);
 
+    /// <summary>A file that has closed the campaign's last case and nothing else: enough to break the bonus file's seal.</summary>
+    private static PersonnelFile FinishedFile => new PersonnelFile().WithClosed(Cases.Campaign[^1].Id, 0, 0f);
+
+    [Fact]
+    public void ThePlatform_IsABonusFile_SealedUntilTheLastCaseIsClosed_AtAnyClearance()
+    {
+        // Gavin, 25 Dec 2026: "make platform a bonus mission for beating the game vs unlocked by default".
+        PersonnelFile fresh = new();
+        Assert.False(Cases.CampaignFinished(fresh));
+        Assert.All(new[] { 0, 1, 2 }, clearance => Assert.Equal(CaseState.Sealed, Cases.StateOf(Cases.Rig, clearance, fresh)));
+
+        // Fifteen of the sixteen is not the game.
+        PersonnelFile nearly = fresh;
+        foreach (CaseEntry entry in Cases.Campaign.Take(Cases.Campaign.Count - 1))
+        {
+            nearly = nearly.WithClosed(entry.Id, 2, 100f);
+        }
+
+        Assert.Equal(CaseState.Sealed, Cases.StateOf(Cases.Rig, 0, nearly));
+
+        // The last one, at the easiest clearance: open at every clearance, and closed where it has been played.
+        PersonnelFile done = nearly.WithClosed(Cases.Campaign[^1].Id, 0, 100f);
+        Assert.True(Cases.CampaignFinished(done));
+        Assert.All(new[] { 0, 1, 2 }, clearance => Assert.Equal(CaseState.Open, Cases.StateOf(Cases.Rig, clearance, done)));
+        Assert.Equal(CaseState.Closed, Cases.StateOf(Cases.Rig, 1, done.WithClosed(Cases.RigId, 1, 100f)));
+
+        // On a new file's desk it is a sealed tab that says how it is opened, and cannot be started.
+        ScreenFlow flow = AtTheCases(onThePlatform: false);
+        for (int i = 0; i < 20 && !flow.View().Lines[flow.View().Selected].StartsWith("--", StringComparison.Ordinal); i++)
+        {
+            flow.Press(FlowKey.Down);
+        }
+
+        FlowView view = flow.View();
+        Assert.EndsWith("SEALED", view.Lines[view.Selected]);
+        Assert.DoesNotContain("PLATFORM", view.Lines[view.Selected]);
+        Assert.Equal(Cases.BonusSealedNote, view.Note);
+        Assert.NotEqual(FlowAction.StartMission, flow.Press(FlowKey.Start).Action);
+        Assert.Equal(FlowScreen.Cases, flow.Screen);
+    }
+
     private static void Press(ScreenFlow flow, params FlowKey[] keys)
     {
         foreach (FlowKey key in keys)
@@ -43,6 +85,13 @@ public sealed class ScreenFlowTests : IDisposable
     /// </summary>
     private ScreenFlow AtTheCases(int clearance = 1, bool custom = false, bool onThePlatform = true)
     {
+        if (onThePlatform)
+        {
+            // The platform is a bonus file now, sealed until the campaign's last case is closed (R36):
+            // the tests that play it start from a file that has done so, at the easiest clearance.
+            Assert.True(Cabinet.Save(0, FinishedFile, out _));
+        }
+
         ScreenFlow flow = NewFlow(custom);
         Press(flow, FlowKey.Other, FlowKey.Other, FlowKey.Confirm);
         Assert.Equal(FlowScreen.Clearance, flow.Screen);
@@ -191,7 +240,7 @@ public sealed class ScreenFlowTests : IDisposable
 
         // Three passes, each saying how far you have got on it; it opens on the middle one for a new file.
         FlowView passes = flow.View();
-        Assert.Equal(["AGENT         CASES CLOSED 0/14", "SECRET AGENT  CASES CLOSED 0/14", "COVERT AGENT  CASES CLOSED 0/14"], passes.Lines);
+        Assert.Equal(["AGENT         CASES CLOSED 0/16", "SECRET AGENT  CASES CLOSED 0/16", "COVERT AGENT  CASES CLOSED 0/16"], passes.Lines);
         Assert.Equal(1, passes.Selected);
 
         Press(flow, FlowKey.Right, FlowKey.Right, FlowKey.Confirm);
@@ -206,13 +255,45 @@ public sealed class ScreenFlowTests : IDisposable
     }
 
     [Fact]
-    public void TheCampaign_IsFourteenCases_NumberedOneToFourteen_EachOnce()
+    public void TheCampaign_IsSixteenCases_NumberedOneToSixteen_EachOnce()
     {
         // The desk once listed SHIPYARD and JUNGLE twice over (a merge kept both sides), which also threw
         // the ladder out: a case's place in the list is its number less one.
-        Assert.Equal(Enumerable.Range(1, 14), Cases.Campaign.Select(entry => entry.Number));
-        Assert.Equal(14, Cases.Campaign.Select(entry => entry.Id).Distinct().Count());
-        Assert.Equal(14, Cases.Campaign.Select(entry => entry.Title).Distinct().Count());
+        Assert.Equal(Enumerable.Range(1, 16), Cases.Campaign.Select(entry => entry.Number));
+        Assert.Equal(16, Cases.Campaign.Select(entry => entry.Id).Distinct().Count());
+        Assert.Equal(16, Cases.Campaign.Select(entry => entry.Title).Distinct().Count());
+        Assert.Equal(StoryProgress.Missions, Cases.Campaign.Count);
+    }
+
+    [Fact]
+    public void AFileFromBeforeTheCampaignGrew_KeepsWhatItClosed_AndTheTwoNewCasesAreOpenAndSealNothing()
+    {
+        // WORKSHOP and FREIGHTER went in at 10 and 13 (25 Dec 2026). A save file keeps a case under its id,
+        // so SUMMIT, TOWER and CAVES keep the ids they had as 10, 11 and 12: Gavin's file had closed all
+        // twelve that existed, and none of that may move to another case or be sealed behind a new one.
+        string Id(string title) => Cases.Campaign.Single(entry => entry.Title == title).Id;
+        Assert.Equal(("case.10", "case.11", "case.12"), (Id("Summit"), Id("Tower"), Id("Caves")));
+        Assert.All(Cases.Campaign.Take(9), entry => Assert.Equal($"case.{entry.Number:00}", entry.Id));
+
+        PersonnelFile file = new();
+        for (int old = 1; old <= 12; old++)
+        {
+            file = file.WithClosed($"case.{old:00}", 0, 300f + old);
+        }
+
+        CaseState State(string title) => Cases.StateOf(Cases.Campaign.Single(entry => entry.Title == title), 0, file);
+        Assert.All(new[] { "Barracks", "Prison", "Summit", "Tower", "Caves" }, title => Assert.Equal(CaseState.Closed, State(title)));
+        Assert.Equal(CaseState.Open, State("Workshop"));
+        Assert.Equal(CaseState.Open, State("Freighter"));
+        Assert.Equal(CaseState.Open, State("Lair"));
+        Assert.Equal(CaseState.Sealed, State("Countdown"));
+        Assert.Equal(310f + 0f, file.BestSeconds(Id("Summit"), 0));
+        Assert.Equal(12, CaseLadder.ClosedAt(Cases.CampaignBest(file), 0));
+
+        // And the story folder reads the same file by the new numbers: SUMMIT's page is open at 11, WORKSHOP's locked at 10.
+        StoryProgress progress = Cases.StoryProgressOf(file, null);
+        Assert.True(progress.Closed(11) && progress.Closed(12) && progress.Closed(14));
+        Assert.False(progress.Closed(10) || progress.Closed(13) || progress.Closed(15) || progress.Closed(16));
     }
 
     [Fact]
@@ -332,7 +413,8 @@ public sealed class ScreenFlowTests : IDisposable
 
         // The card in the drawer has the field time.
         Press(flow, FlowKey.Back, FlowKey.Back);
-        Assert.Equal("FILE 1   SPARROW  0/14  2:05  SECRET AGENT", flow.View().Lines[0]);
+        // One of sixteen: the last case, which the file had closed so that the platform could be played at all.
+        Assert.Equal("FILE 1   SPARROW  1/16  2:05  SECRET AGENT", flow.View().Lines[0]);
     }
 
     /// <summary>The desk scrolls round the pick now there are more folders than rows: move down until Platform's tab is shown.</summary>

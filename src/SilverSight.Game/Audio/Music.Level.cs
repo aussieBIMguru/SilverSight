@@ -69,14 +69,17 @@ public static partial class Music
     /// and chugging on the low strings with an open chord every other bar, a picked bass in step with it
     /// over a low hum, a plucked synth in the bars the tune rests, and the tune picked clean an octave down.
     /// </summary>
-    public static short[] RenderLevelCalm(int sampleRate = Synth.DefaultSampleRate) => RenderLevel(LevelCalm, tense: false, sampleRate);
+    public static short[] RenderLevelCalm(int sampleRate = Synth.DefaultSampleRate) => RenderLevel(LevelCalm, tense: false, sampleRate).Loop;
 
     /// <summary>
     /// The same bars with the alarm up: the full broken beat with ghost strokes and fast cymbals, open
     /// power chords pushed across the bar with the amplifier driven hard, the bass leaping the octave over
     /// a growl, tom fills, and the tune on an overdriven lead with a synth doubling it.
     /// </summary>
-    public static short[] RenderLevelTense(int sampleRate = Synth.DefaultSampleRate) => RenderLevel(LevelTense, tense: true, sampleRate);
+    public static short[] RenderLevelTense(int sampleRate = Synth.DefaultSampleRate) => RenderLevel(LevelTense, tense: true, sampleRate).Loop;
+
+    /// <summary>The tune's answer to the motif, as notes in the order they are played: what tells this theme from the others.</summary>
+    public static IReadOnlyList<int> LevelRiff => [.. LevelAnswer.Select(note => note.Note)];
 
     /// <summary>
     /// The names of the calm and tense themes a level plays. Every level has its own (Gavin, 23 Dec 2026:
@@ -95,9 +98,13 @@ public static partial class Music
         : levelId.StartsWith("caves", StringComparison.OrdinalIgnoreCase) ? (CavesCalm, CavesTense)
         : levelId.StartsWith("shipyard", StringComparison.OrdinalIgnoreCase) ? (ShipyardCalm, ShipyardTense)
         : levelId.StartsWith("summit", StringComparison.OrdinalIgnoreCase) ? (SummitCalm, SummitTense)
+        : levelId.StartsWith("countdown", StringComparison.OrdinalIgnoreCase) ? (CountdownCalm, CountdownTense)
+        : levelId.StartsWith("workshop", StringComparison.OrdinalIgnoreCase) ? (WorkshopCalm, WorkshopTense)
+        : levelId.StartsWith("freighter", StringComparison.OrdinalIgnoreCase) ? (FreighterCalm, FreighterTense)
+        : levelId.StartsWith("lair", StringComparison.OrdinalIgnoreCase) ? (LairCalm, LairTense)
         : (LevelCalm, LevelTense);
 
-    private static short[] RenderLevel(string name, bool tense, int sampleRate)
+    private static ScoreTake RenderLevel(string name, bool tense, int sampleRate)
     {
         float beat = 60f / LevelTempo;
         int length = (int)MathF.Round(LevelBeats * beat * sampleRate);
@@ -217,7 +224,7 @@ public static partial class Music
             loop[i] = (short)(MathF.Tanh(mixed * 1.15f) * 30000f);
         }
 
-        return loop;
+        return new ScoreTake(loop, DrumBeatShare(voices, beat, LevelBeats));
     }
 
     /// <summary>

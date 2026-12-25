@@ -8,7 +8,8 @@
       "SeaTexture": "sea",
       "SkyTexture": "sky",
       "SeaFlow": [0, 0],
-      "SeaTint": [1, 1, 1]
+      "SeaTint": [1, 1, 1],
+      "SeaSway": null
     },
     "Id": "example",
     "Rooms": [
@@ -621,6 +622,7 @@
           "Carries": "None",
           "Hidden": false,
           "Asleep": false,
+          "Gun": null,
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
@@ -659,7 +661,9 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "device.2",
@@ -686,7 +690,9 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "device.3",
@@ -715,7 +721,9 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
-        "Needed": false
+        "Needed": false,
+        "Armoured": false,
+        "ShotOpens": false
       }
     ],
     "Items": [
@@ -737,6 +745,14 @@
     "Storm": null,
     "Blizzard": null,
     "Tide": null,
-    "Mists": []
+    "Mists": [],
+    "Traps": [],
+    "Overhead": null,
+    "RailCar": null,
+    "DeadlyFloors": null,
+    "Snatch": null,
+    "Movers": [],
+    "SoldierGun": "kolt_varga_74",
+    "OfficerGun": "wren9"
   }
 }

@@ -219,6 +219,20 @@ A normal guard has 100 health, so a pistol needs four body shots or one to the h
 - **Auto-aim** (D-113) bends a hip shot onto the nearest chest within a few degrees and in plain sight. It is a number on the sim that the host sets from the device in use; precision aim is never helped.
 - **Pickups:** a fallen guard's gun is taken up if you have none like it, or gives its magazine if you have.
 
+### As built (R35): later guns, kinds of ammunition, pickups
+
+| First guesses | Carried | Rate | Damage | Notes |
+|---|---:|---:|---:|---|
+| Krieg SMG | 30 + 120 | 12 a second | 20 | Full to 20 m, four tenths by 55 m; heard 36 m. What is usually issued in place of the rifle |
+| Krieg SMG, silenced | 30 + 120 | 12 a second | 15 | Heard 7 m, no flash |
+| Opus Magnum | 6 + 24 | 1.8 a second | 62 | 4.5° of kick; heard 50 m |
+
+- **Ammunition is by kind** (`AmmoKind`: pistol, machine-gun, magnum, rifle, shell). `PlayerWeapons` keeps one store for each kind and every gun of that kind loads from it (`WeaponSlot.Reserve` is that store), so a guard's rifle feeds the Krieg. Knives, grenades and tools keep their own count.
+- **Later guns are found by id** (`Arsenal.Later`, `Arsenal.Find`); `Arsenal.Everything` is still the first seven. A test bay with no mission starts with `Arsenal.All`.
+- **What a guard carries** is the level's (`LevelDef.SoldierGun`, `OfficerGun`, set with `Armed(...)`) unless he has his own (`GuardDef.Gun`). His kind still says how he fights: a soldier in bursts, an officer a shot at a time. The gun is what he is seen with, heard with (`SoundDirector` reads it off the figure) and drops; only a magnum changes his numbers (`GuardTuning.MagnumDamageScale`, `MagnumPauseScale`), and never a duellist's.
+- **Things to pick up are drawn by `PickupView`**, each as what it is: a weapon as its own model without the hand (`GunModels.BuildLoose`); a gun the player already carries as its kind of ammunition (`PickupView.ShownAsAmmo`); a vest; a shape for each gadget. They turn and bob. A level still leaves ammunition as a weapon "dead drop".
+- **Reach** (`Devices.CanTake`): 1.1 m on the floor, 1.7 m for a thing more than 0.2 m above the feet, and past the old 0.8 m only with a clear line from the hand to it.
+
 ## 6. HUD
 
 - Drawn on a fixed low-res canvas over the scene, at full frame rate.
@@ -235,6 +249,11 @@ A normal guard has 100 health, so a pistol needs four body shots or one to the h
 - The crosshair's gap opens with the gun's spread. A scoped gun hides itself and the HUD masks the view to a circle.
 - `--hud-demo` draws everything at once from made-up state.
 
+### Speech and failure (25 Dec 2026)
+
+- **A line of the story is a subtitle.** What the radio or a loudspeaker says (a message with `Mission.RadioPrefix` or `SpeakerPrefix`) and what someone says as they hand something over (`SpokenLine.Story`) goes to the subtitle, not the message line. It is wrapped at spaces to the canvas (`HudRenderer.WrapEnd`), stacked upwards from where one row would sit, held for `HudDirector.StorySeconds` (1.5 s and 14 letters a second, 3.5 to 12 s), and nothing a guard says replaces it. A guard's own talk is as before: one row, 2.8 s, heard only if it carries to the player.
+- **Why a mission failed stays up.** `Mission.FailedBecause` is the first objective to fail and what failed it; `HudState.MissionFailedWhy` draws it over "MISSION FAILED" for as long as the player goes on.
+
 ## 6a. Sound
 
 - **Made in code.** The synth is PolyGunner's: layered oscillators with envelopes. Added: a room tail (four damped echoes), which is what makes a gunshot sound like it happened in a place; and a muffled copy of every sound.
@@ -244,6 +263,8 @@ A normal guard has 100 health, so a pistol needs four body shots or one to the h
 - A gun is a click, a body and a tail. The four are built to differ: the rifle brightest, the pocket pistol next, the silenced pistol dull and dry with no tail, the sniper rifle deepest and longest with the bolt after it.
 - **Checked by numbers, not by ear.** Tests measure length, level and brightness, and that the guns keep that order. Whether they sound good is Gavin's to judge; `--dump-sounds` writes them as WAV files.
 - **Places** (R9, D-114): `RoomSound` in the sim says how much a room rings and what its floor is. Your footfalls are sim events; other people's are worked out from how far each figure moved. A room's echo is the shot replayed twice, later, duller and quieter. Wind, sea and hum are loops (`LoopSynth`) whose levels follow the room your head is in.
+- **The score** (R35): every level has a calm and an alarm loop of one tempo and length, listed in `Music.Score` and rendered in parallel at start-up (`Music.RenderScore`). All are played by one band (`Music.Band.cs`: kit, driven bass, rhythm and lead guitar) and mastered to named levels (`Music.Master`: calm, alarm, a quieter calm for stealth missions, a step up for the last two). The synth gained `SynthVoice.Highpass`, `Drive`, `Glide` and `VibratoDelay`, and `Synth.MixLoop`, which wraps a loop's tail round to its start; a voice that asks for none of them renders exactly as before. Tests hold loudness against PLATFORM's, drums on a share of beats, a band in every alarm loop, no two riffs alike, and a clean seam. **Nothing is tuned by ear.**
+- **The player's levels:** sounds whose names begin `music_` are levelled by the music setting, everything else by the sound setting (`SoundPlayer.MusicPrefix`).
 
 ## 7. Enemies
 
@@ -455,6 +476,13 @@ Every command and every tool has tests with no window. Two parts of the rig are 
 - **Whose kill:** the mission compares every figure's health with the step before. A guard's round striking a figure is noted that step, so it isn't the player's. A blast is always counted as the player's (blasts have no owner yet). Practice targets and dummies count for nothing.
 - `MissionStats` counts time, shots (one a pull), hits by zone, kills and knock-outs apart, alarms, civilians harmed, hostages out and lost.
 - It allocates nothing in steady play; lines for the HUD are made only when something happens.
+
+### Rules a mission can ask for (R24 to 25 Dec 2026)
+
+- **Parties** (`MissionDef.Parties`, `GameSim.Parties.cs`): men of a wave who appear out of sight and come for the player, when the player stands in a box or an objective is done. `PartyDef.NeedsNotice` makes a box count only while somebody is after the player or the alarm rings, so a level can be crept past it (PRISON).
+- **A steel-cased device** (`DeviceDef.Armoured`): neither a bullet nor a blast breaks it. For the reader on a gate that a fight happens in front of; every other reader still jams its door when shot, and fails what it seals.
+- **A staged end** (`MissionDef.Finale`, `GameSim.Finale.cs`): quiet, the guards give up, the controls go dead, a line, the end. With `FinaleDef.AlliesClose` the allies first walk up to the player, the clock waits for one to arrive in plain sight, and the player is turned to face him (`PlayerBody.TurnTowards`).
+- **A mission's own senses** (`MissionDef.Senses`): how far and wide its guards see, how loud a footstep is, where dark begins, and `NoticeTimeScale`, which stretches the seconds they take to notice anyone.
 
 ### People who aren't guards
 

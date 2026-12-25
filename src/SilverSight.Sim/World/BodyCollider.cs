@@ -117,7 +117,7 @@ public sealed class BodyCollider
             foreach (int prop in current.Props)
             {
                 // A pane of glass that has been broken is no longer in anyone's way.
-                if (!state.PropGone[prop])
+                if (!state.PropGone[prop] && !state.PropAway(prop))
                 {
                     _props.Add(prop);
                 }

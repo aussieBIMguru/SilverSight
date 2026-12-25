@@ -143,9 +143,16 @@ public static partial class StoryBook
         8 => "jungle.manifest",
         9 => "prison.file",
         7 => "shipyard.matchbook",
-        11 => "tower.cheque",
-        12 => "caves.slate",
-        10 => "summit.letter",
+
+
+        // Sixteen since 25 Dec 2026 (D-182): WORKSHOP is 10 and FREIGHTER 13, and what followed each moved on.
+        10 => "workshop.docket",
+        11 => "summit.letter",
+        12 => "tower.cheque",
+        13 => "freighter.orders",
+        14 => "caves.slate",
+        15 => "lair.letter",
+        16 => "countdown.number",
         _ => null,
     };
 

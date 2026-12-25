@@ -116,7 +116,7 @@ public static partial class Embassy
         problems = b.Problems;
         NightTuning night = NightTuning.Default;
         LevelDef built = b.Build();
-        return built with
+        return built.Armed(soldiers: Weapons.Arsenal.Krieg.Id) with
         {
             // Beyond the walls: dark ground a little below the lane, and the night.
             Sky = new SkyDef(night.Zenith, night.Horizon, CellarY - 0.4f, "gravel", built.Sky.SkyTexture),

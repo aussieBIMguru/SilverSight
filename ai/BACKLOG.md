@@ -208,3 +208,72 @@ No public release is planned (D-87). If that changes:
 - JUNGLE, after the second play (Gavin): "its a bit weird being able to get to the other side of the door pre letting in the commandos"; make the level "slightly more linear, possibly even some snipers or people on machine gun turrets or something to change it up, the water flowing down and better edges to the stage. Let a hostile review figure it out later".
 - All levels (Gavin): "the levels tend to feel a bit too broad/open so you can bypass a lot of them vs a run/gun style approach". New levels are built linear; the review should ask of each older one what can be bypassed.
 - The hostile review is of SHIPYARD, JUNGLE, BLACKSITE and OBSERVATORY together, once the last two are in.
+
+## Left from the play-test of 25 Dec 2026 (PRISON, TOWER, SUMMIT, JUNGLE, CAVES)
+
+Each level's round file has the table of what was done ("Feedback"). What was not:
+
+- PRISON: quiet stops at the gear, as Gavin chose; a quiet way on the upper floors was his third option and was not built. The creep has only been done by a bot that knows the route: whether a person finds the showers in time and the service door is not known.
+- CAVES: the signal lamp is still lit by any alarm anywhere (his choice). The other two options offered were a runner who must reach the lamp and can be stopped, or only the beach's alarm counting; try one if easing the garrison is not enough. If they still spot him too easily, change the torch (a switch, or less spill), not the same four numbers again.
+- TOWER: the fight with 26 on duty and 23 in parties has not been tried by a bot or a person. No level but TOWER, ARCHIVE and the old rig has beams; the middle of the campaign still has few devices.
+- SUMMIT: 40 on duty and pairs are guesses aimed at Agent; Secret and Covert were not looked at separately.
+- Steel-cased readers (`DeviceDef.Armoured`) are on PRISON, SUMMIT and SHIPYARD only. PLATFORM, ARCHIVE and the rest keep D-154 (a destroyed reader fails what it seals); a stray round can still do that there.
+- Subtitles: a line longer than about 150 letters stays the full 12 s; nothing queues two story lines said within a second of each other (the second replaces the first).
+- SHIPYARD was not in this batch of notes.
+
+## Offered and not chosen (25 Dec 2026, `proposals/FINALE_OPTIONS.md`)
+
+- Missions for other gaps in the story: BORDER (after SAFEHOUSE: home across a frontier), OPERA (after EMBASSY: Corvane asks to talk; he is otherwise seen once before the fight in LAIR), LODGINGS (after ARCHIVE: Hask's rooms the night he goes). Each has a paragraph and a place on `proposals/story_gaps.png`.
+- One more bonus mission ("None for now"): BRIDGE (nine years ago, the job in the missing week, Corvane as your partner), RANGE (Quill's proving ground against the clock), MERIDIAN (the house with the long table, with all the evidence). Each has a map.
+- LAIR's other layouts (the ride as the whole level; the crater in rings) and COUNTDOWN's (up the silo; three wings), and one long clock for COUNTDOWN in place of terminals that buy time.
+
+## Small bugs from Gavin's play (25 Dec 2026): to fix later
+
+- (FREIGHTER's sky-high door is fixed: R36's log.)
+- The ending (R36): STORY §3's count of Meridian symbols walked past, and the dossier unlocked with Ellery's signatures circled, are not built. Half way round the escape's turn there is a second or two of empty sea.
+
+## More bonus missions (Gavin, 25 Dec 2026): for later
+
+"We might also have one for beating all missions on secret, and one for covert as well later", as the best console spy shooters of the period rewarded each difficulty. PLATFORM is the first, for finishing the game at all (D-199). The three sketched in `proposals/FINALE_OPTIONS.md` (BRIDGE, RANGE, MERIDIAN) are the candidates. `Cases.StateOf` is where a bonus file's seal is decided.
+
+## Gavin's play of the whole game on Secret Agent (25 Dec 2026, after R35): for a later round
+
+He said "we may later on review" these. They let him "cheese them quite hard".
+
+- **How guard alertness works**, as a whole.
+- **Head shots on a guard who knows he is under attack:** perhaps not a kill in one. (A man who has not noticed you still goes down to one.)
+- **Finding a body they have just seen shot:** guards should look towards where the shot came from, not crowd round the body and call it in at once.
+
+## Gavin's play of the four new levels (25 Dec 2026)
+
+He played all four: "actually decent and not too hard at all, if anything somewhat straightforward but I like them generally". Do not ease them. Everything he asked for from it was R35 and R36, and is done.
+
+## Left by R36 (26 Dec 2026)
+
+- LAIR: his car does not pull ahead of yours (rooms cannot move); he walks in ahead of you instead. The duel's middle winning time on Agent is about three minutes by bot: too long?
+- COUNTDOWN: no checkpoint before the escape, so dying to its clock replays the mission; Covert's count was not fought by the bot; the gas ending has no choking pose; Varrick falls out of sight behind his desk from in front of the glass; the unused `launch_clock` texture can go.
+
+## Left by R35 (25 Dec 2026)
+
+- The magnum in the hand reads pale tan under warm lamps: the silver texture wants an eye on it, or a darker steel for sights, hammer and flutes.
+- No gun has been seen in a guard's hand; the Krieg's and magnum's held shapes are a few boxes.
+- Explicit ammunition pickups (a box of a kind, not a gun's "dead drop") if levels come to want them; the magnum has no ammunition lying in any level, only what officers drop.
+- The on-screen hint lines (`RadioCueDef.Seen`) were placed from the level code: walk each level and check they fire where they should. BARRACKS' three and SUMMIT's one are the likeliest to be off.
+- BARRACKS' dossier is four spreads with a blank page; EMBASSY's and ARCHIVE's may be as long.
+- A volume changed while paused takes effect on resume. The F keys still work without `--debug`.
+- BARRACKS' and SAFEHOUSE's site photos are foreground-heavy; CAVES' and TOWER's are dark.
+- The score is unheard: expect a pass by ear (`R35_SCORE.md` has a "listen for" list, and a way to write every loop to a WAV). `--dump-sounds` writes only PLATFORM's theme. `Music.Band.cs` is at the split limit.
+- `FairnessTests` fails in a fresh checkout until `artifacts/` exists: it wants a `Directory.CreateDirectory`.
+- Quill's notes in CAVES and JUNGLE and any other text that names the rifle as issued: check against the loadouts.
+
+## Left by the reviews of the four new levels (R34, 25 Dec 2026)
+
+Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
+
+- **All four:** Agent may be too hard for an average player (bots only; D-191). No site photo for any dossier. No voice clip has been listened to. The ending's three scenes after COUNTDOWN are not built.
+- **A rule for who comes at which clearance**, so WORKSHOP can send fewer men on Agent only.
+- **WORKSHOP:** "over the wall" is a walled stair that reads as a blank box; men who reach Quill only stand by him; the car has no light or engine sound; Quill has a guard's voice; lathe, drill and hoist are boxes.
+- **FREIGHTER:** still shorter than CAVES (a second task on the bridge?); rain, lamps and deck do not lean with the sea; the gangway does not swing; crew below still in orange overalls; the briefing does not mention the engine room.
+- **LAIR:** the whole stretch comes to the first shot; the works car kills some of the garrison; a strafing player can fall into the lava; the tubes' roof is stepped; Corvane says "on the sideboard" of a letter on a small table; Quill's note does not mention vests or padlocks; the duel is lenient for a good player who arrives fresh.
+- **COUNTDOWN:** the count on the walls is a still picture (03:59, while Agent starts at 3:00); no men seen on other gantries (needs an opening through a floor); the missile leaves without flame; falling roof has no dust; a grenade over a rail lies in the air; the three 14 s waits at gates want playing.
+- **Engine:** a railed room edge with an opening is drawn as a wall; one stretch of a room's side holds only one opening (no window over a door).

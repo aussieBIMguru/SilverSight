@@ -3,13 +3,18 @@ using SilverSight.Engine.Audio;
 namespace SilverSight.Game.Audio;
 
 // EMBASSY's own theme (Gavin, 24 Dec 2026: "a waltz/DnB beat like track that can shift into a higher
-// octane flavour if under fire"). A waltz at 174 beats a minute, which is a ballroom's pace in three and a
-// breakbeat's pace as well: sixty-four bars, a chord every two. While nobody doubts you it is a
-// waltz with something restless under it: bass on the one, plucked chords on the two and three, a vibraphone
-// carrying the tune, strings behind, and quietly beneath all that a rolling sub-bass and ticking hats.
-// Under fire the same bars become the breakbeat outright: kick and snare driving every bar, sixteenth
-// hats, a growling bass, brass stabbing the two and three, and the tune an octave up on a lead and a
-// driven string. The tune opens with the game's motif, stretched into three. Ours; it quotes nobody's music.
+// octane flavour if under fire"; 25 Dec: the score from here on was thin and quiet). Written again for
+// the band (Music.Band.cs).
+//   Riff:  in three. A power chord on the one, two chugs, then the chord's third and fifth picked on the
+//          way out; the next bar answers it downwards from the octave. Eleven strokes over two bars.
+//   Key:   D minor, a chord every two bars (the motif's own three and round by G minor, F and C).
+//   Pace:  174 in three: a ballroom's pace, and a breakbeat's.
+//   Lead:  calm, a vibraphone; under fire, the lead guitar, bent into its long notes.
+// How it differs from its neighbours: it is the only theme in three. SAFEHOUSE before it is four on the
+// floor at 156; ARCHIVE after it swings in G. Calm, it is a mission played by stealth and so a waltz, but
+// one with a kick on every one, rims on the two and three and a bass that rolls: quieter than the rest,
+// never without a pulse. Under fire the same bars are a breakbeat in three with the guitar on top.
+// The tune opens with the game's motif, stretched into three. Ours; it quotes nobody's music.
 public static partial class Music
 {
     /// <summary>EMBASSY's theme while you pass for a guest, and under fire.</summary>
@@ -52,11 +57,17 @@ public static partial class Music
         (60, 0f, 2f, 62), (60, 2f, 1f, 65), (61, 0f, 3f, 69), (62, 0f, 3f, 74), (63, 0f, 2f, 62),
     ];
 
-    /// <inheritdoc cref="EmbassyCalm"/>
-    public static short[] RenderEmbassyCalm(int sampleRate = Synth.DefaultSampleRate) => RenderEmbassy(EmbassyCalm, tense: false, sampleRate);
+    /// <summary>EMBASSY's riff over a minor chord, as semitones above the root in the order they are struck.</summary>
+    public static IReadOnlyList<int> EmbassyRiff => [0, 0, 0, 3, 7, 0, 0, 12, 7, 3, 0];
+
+    /// <summary>EMBASSY's tune, as notes in the order they are played.</summary>
+    public static IReadOnlyList<int> EmbassyMelody => [.. WaltzMotif(0, 0).Concat(EmbassyTune).Select(note => note.Note)];
 
     /// <inheritdoc cref="EmbassyCalm"/>
-    public static short[] RenderEmbassyTense(int sampleRate = Synth.DefaultSampleRate) => RenderEmbassy(EmbassyTense, tense: true, sampleRate);
+    public static short[] RenderEmbassyCalm(int sampleRate = Synth.DefaultSampleRate) => PerformEmbassy(tense: false, sampleRate).Loop;
+
+    /// <inheritdoc cref="EmbassyCalm"/>
+    public static short[] RenderEmbassyTense(int sampleRate = Synth.DefaultSampleRate) => PerformEmbassy(tense: true, sampleRate).Loop;
 
     /// <summary>The motif in three: each of its two phrases over two bars, at the bar it starts on and so many notes higher.</summary>
     private static IEnumerable<(int Bar, float Beat, float For, int Note)> WaltzMotif(int bar, int raise) =>
@@ -65,146 +76,103 @@ public static partial class Music
         (bar + 2, 0f, 2f, 67 + raise), (bar + 2, 2f, 1f, 64 + raise), (bar + 3, 0f, 3f, 61 + raise),
     ];
 
-    private static short[] RenderEmbassy(string name, bool tense, int sampleRate)
+    private static ScoreTake PerformEmbassy(bool tense, int sampleRate)
     {
-        float beat = 60f / EmbassyTempo;
-        int length = (int)MathF.Round(EmbassyBeats * beat * sampleRate);
-        List<SynthVoice> voices = [];
-        float[] plucked = new float[length], lead = new float[length];
-        uint seed = 1924;
-
+        Band band = new(EmbassyTempo, EmbassyBeats, sampleRate, seed: 1924);
         for (int bar = 0; bar < EmbassyBars.Length * 2; bar++)
         {
             (int root, bool minor) = EmbassyBars[bar / 2];
             float start = bar * 3f;
-            int third = minor ? 3 : 4;
+            int third = minor ? 3 : 4, low = root > 40 ? root - 12 : root, guitar = root < 36 ? root + 12 : root;
             bool odd = bar % 2 == 1;
-            int low = root > 40 ? root - 12 : root;
 
             if (tense)
             {
-                // The break: kick on the one and pushed before the three, snare on the two and after the three.
-                foreach (float at in odd ? (float[])[0f, 1.5f, 2.25f] : [0f, 1.5f])
+                // The break in three: kick on the one and pushed before the three, snare on the two and after it.
+                band.Drums(Drum.Kick, odd ? "X.....x..x.." : "X.....x.....", start, 0.25f);
+                band.Drums(Drum.Snare, odd ? "....X.....Xo" : "....X..o..X.", start, 0.25f);
+                band.Drums(Drum.Hat, "x.x.x.x.x.x.", start, 0.25f);
+                band.Hat(start + 2.5f, 0.8f, open: true);
+                if (bar % 8 == 0)
                 {
-                    voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = 126f, Sweep = 0.34f, Volume = 0.98f, Delay = (start + at) * beat, Attack = 0.001f, Decay = 0.12f, Sustain = 0f, Hold = 0f, Release = 0.05f });
+                    band.Crash(start);
                 }
 
-                foreach ((float at, float loud) in odd ? ((float, float)[])[(1f, 0.46f), (2.5f, 0.4f), (2.75f, 0.14f)] : [(1f, 0.46f), (2.5f, 0.42f)])
+                if (bar % 8 == 7)
                 {
-                    float when = (start + at) * beat;
-                    voices.Add(new SynthVoice { Wave = Waveform.Noise, Frequency = 5400f, Volume = loud, Delay = when, Attack = 0.001f, Decay = 0.1f, Sustain = 0f, Hold = 0f, Release = 0.05f, Lowpass = 3800f });
-                    voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = 205f, Sweep = 0.7f, Volume = loud * 0.85f, Delay = when, Attack = 0.001f, Decay = 0.07f, Sustain = 0f, Hold = 0f, Release = 0.03f });
+                    band.Tom(start + 2f, 150f);
+                    band.Tom(start + 2.25f, 120f);
+                    band.Tom(start + 2.5f, 120f);
+                    band.Tom(start + 2.75f, 92f);
                 }
 
-                for (float at = 0f; at < 3f; at += 0.25f)
-                {
-                    voices.Add(Brush((start + at) * beat, at % 0.5f == 0.25f ? 0.03f : 0.05f));
-                }
-
-                // The bass growls: two saws a hair apart, on a pattern of half-beats that leans forward.
+                // The riff, and the bass leaning forward under it.
+                Stroke[] riff = odd
+                    ? [new(0f, 0, 0.5f, 'c'), new(0.5f, 0, 0.4f, 'm'), new(1f, 12, 0.5f, 'n'), new(1.5f, 7, 0.5f, 'n'), new(2f, third, 0.5f, 'n'), new(2.5f, 0, 0.4f, 'm')]
+                    : [new(0f, 0, 1f, 'c'), new(1f, 0, 0.4f, 'm'), new(1.5f, 0, 0.4f, 'm'), new(2f, third, 0.5f, 'n'), new(2.5f, 7, 0.5f, 'n')];
+                band.Riff(riff, start, guitar);
                 int[] growl = odd ? [0, 0, -1, 12, 0, 7] : [0, -1, 0, 0, 12, -1];
                 for (int half = 0; half < growl.Length; half++)
                 {
-                    if (growl[half] < 0)
+                    if (growl[half] >= 0)
                     {
-                        continue;
+                        band.Bass(low + growl[half], start + half * 0.5f, 0.42f);
                     }
-
-                    float at = (start + half * 0.5f) * beat;
-                    foreach (float detune in (float[])[0.994f, 1.006f])
-                    {
-                        voices.Add(new SynthVoice
-                        {
-                            Wave = Waveform.Saw, Frequency = Hertz(low + growl[half]) * detune, Volume = 0.3f, Delay = at, Attack = 0.004f, Decay = 0.08f, Sustain = 0.6f,
-                            Hold = 0.3f * beat, Release = 0.05f, Lowpass = 680f,
-                        });
-                    }
-
-                    voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = Hertz(low + growl[half]), Volume = 0.5f, Delay = at, Attack = 0.004f, Decay = 0.09f, Sustain = 0.5f, Hold = 0.3f * beat, Release = 0.05f });
-                }
-
-                // Brass on the two and the three, where the waltz had its plucked chords.
-                foreach (float at in (float[])[1f, 2f])
-                {
-                    voices.Add(Horn(root + 24, (start + at) * beat, 0.3f * beat, 0.17f));
-                    voices.Add(Horn(root + 24 + third, (start + at) * beat, 0.3f * beat, 0.14f));
-                    voices.Add(Horn(root + 31, (start + at) * beat, 0.3f * beat, 0.14f));
-                }
-
-                // A driven string chugging the root under it all.
-                for (int half = 0; half < 6; half++)
-                {
-                    AddString(plucked, sampleRate, root, (start + half * 0.5f) * beat, 0.4f * beat, 0.5f, half == 0 ? 1.2f : 0.07f, ref seed);
-                    AddString(plucked, sampleRate, root + 7, (start + half * 0.5f) * beat + 0.004f, 0.4f * beat, 0.4f, half == 0 ? 1.2f : 0.06f, ref seed);
                 }
             }
             else
             {
-                // The waltz: a soft drum and the bass on the one, brushes and plucked chords on the two and three.
-                voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = 110f, Sweep = 0.4f, Volume = 0.55f, Delay = start * beat, Attack = 0.001f, Decay = 0.13f, Sustain = 0f, Hold = 0f, Release = 0.05f });
-                voices.Add(Bass(low, start * beat, 0.9f * beat, 0.62f));
+                // The waltz, with a pulse: a kick on the one, rims on the two and three, a cymbal ticking between.
+                band.Kick(start, 0.7f);
+                band.Rim(start + 1f, 0.5f);
+                band.Rim(start + 2f, 0.6f);
+                band.Drums(Drum.Hat, "x.xoxox.xoxo", start, 0.25f, 0.5f);
+                band.Bass(low, start, 0.9f);
+
+                // Plucked chords on the two and three, as a waltz has them.
                 foreach (float at in (float[])[1f, 2f])
                 {
-                    voices.Add(Brush((start + at) * beat, 0.07f));
-                    foreach (int step in (int[])[12, 12 + third, 19])
-                    {
-                        AddString(plucked, sampleRate, root + step, (start + at) * beat, 0.7f * beat, 0.42f, 0.5f, ref seed);
-                    }
+                    band.Pick(guitar + 12, start + at, 0.7f, 0.6f);
+                    band.Pick(guitar + 12 + third, start + at, 0.7f, 0.5f);
+                    band.Pick(guitar + 19, start + at, 0.7f, 0.5f);
                 }
 
-                // And under it, what the room does not hear: a sub-bass rolling in half-beats, hats ticking,
-                // and a ghost of a snare before every second bar.
-                int[] roll = odd ? [-1, 0, 12, -1, 7, 0] : [-1, 12, 0, -1, 0, 7];
+                // Under it, what the room does not hear: the bass rolling on in half-beats.
+                int[] roll = odd ? [-1, -1, 12, -1, 7, 0] : [-1, -1, -1, 12, 0, 7];
                 for (int half = 0; half < roll.Length; half++)
                 {
-                    float at = (start + half * 0.5f) * beat;
-                    voices.Add(Brush(at + 0.25f * beat, 0.016f));
                     if (roll[half] >= 0)
                     {
-                        voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = Hertz(low + roll[half]), Volume = 0.2f, Delay = at, Attack = 0.004f, Decay = 0.08f, Sustain = 0.4f, Hold = 0.2f * beat, Release = 0.05f });
+                        band.Bass(low + roll[half], start + half * 0.5f, 0.4f, 0.55f);
                     }
-                }
-
-                if (odd)
-                {
-                    voices.Add(new SynthVoice { Wave = Waveform.Noise, Frequency = 5000f, Volume = 0.09f, Delay = (start + 2.5f) * beat, Attack = 0.001f, Decay = 0.08f, Sustain = 0f, Hold = 0f, Release = 0.04f, Lowpass = 3200f });
                 }
             }
 
             // Strings hold each bar's chord, calm or not.
-            voices.Add(Pad(root + 12, start * beat, 2.7f * beat, tense ? 0.06f : 0.09f));
-            voices.Add(Pad(root + 12 + third, start * beat, 2.7f * beat, tense ? 0.04f : 0.07f));
+            band.Colour(Pad(root + 12, band.At(start), 2.7f * band.Beat, tense ? 0.06f : 0.1f));
+            band.Colour(Pad(root + 12 + third, band.At(start), 2.7f * band.Beat, tense ? 0.04f : 0.08f));
         }
 
         // The tune: the motif in three at the start and again an octave up from bar 16, then what follows it.
         IEnumerable<(int Bar, float Beat, float For, int Note)> tune = WaltzMotif(0, 0).Concat(WaltzMotif(16, 12)).Concat(EmbassyTune);
         foreach ((int bar, float at, float held, int note) in tune)
         {
-            float when = (bar * 3f + at) * beat, seconds = held * beat;
+            float when = bar * 3f + at;
             if (tense)
             {
-                AddString(lead, sampleRate, note, when, seconds, 0.65f, 1.5f, ref seed);
-                voices.Add(SynthLead(note + 12, 1f, when, seconds, 0.11f));
+                band.Lead(note, when, held * 0.96f, 1f, bend: held >= 3f && bar % 4 == 1 ? 2 : 0);
+                band.Colour(SynthLead(note + 12, 1f, band.At(when), held * band.Beat, 0.05f));
             }
             else
             {
                 // A vibraphone: a bell with a soft octave over it.
-                voices.Add(Bell(note, when, seconds, 0.26f));
-                voices.Add(Bell(note + 12, when, seconds * 0.6f, 0.06f));
+                band.Colour(Bell(note, band.At(when), held * band.Beat, 0.3f));
+                band.Colour(Bell(note + 12, band.At(when), held * band.Beat * 0.6f, 0.07f));
             }
         }
 
-        Amplify(plucked, tense ? RhythmDriveTense : 1.4f, sampleRate);
-        Amplify(lead, 6f, sampleRate);
-
-        short[] synth = ToLoop(Synth.Render(new SfxPreset(name, voices) { Volume = 0.55f }, sampleRate), EmbassyBeats * beat, sampleRate);
-        short[] loop = new short[length];
-        for (int i = 0; i < length; i++)
-        {
-            float mixed = synth[i] / 32768f * (tense ? 1f : 0.95f) + plucked[i] * (tense ? 0.24f : 0.3f) + lead[i] * 0.28f;
-            loop[i] = (short)(MathF.Tanh(mixed * 1.15f) * 30000f);
-        }
-
-        return loop;
+        return band.Mix(tense
+            ? new BandMix { Level = ScoreTenseLevel }
+            : new BandMix { Level = ScoreStealthLevel, RhythmDrive = 1.5f, Rhythm = 0.6f, Drums = 0.5f });
     }
 }

@@ -27,6 +27,7 @@ public sealed class GearView : IDisposable
     private readonly List<int> _drums = [];
     private readonly List<(int Prop, Texture2D Texture, Mesh? Tiled)> _loose = [];
     private readonly Texture2D _coat, _cap, _jacket;
+    private readonly PickupView _pickups;
 
     /// <summary>How bright the land going by a moving level is drawn: moonlight on snow.</summary>
     private static readonly Vector3 PassingLight = new(0.2f, 0.23f, 0.3f);
@@ -47,6 +48,7 @@ public sealed class GearView : IDisposable
         _coat = textures.Get("greatcoat");
         _cap = textures.Get("cap_fur");
         _jacket = textures.Get("jacket_white");
+        _pickups = new PickupView(device, textures);
         for (int i = 0; i < level.Props.Count; i++)
         {
             PropDef prop = level.Props[i].Def;
@@ -58,7 +60,7 @@ public sealed class GearView : IDisposable
             {
                 _drums.Add(i);
             }
-            else if (prop.Breaks > 0 || PropShape.Turned(prop) || prop.Passing)
+            else if (prop.Breaks > 0 || PropShape.Turned(prop) || prop.Passing || MoverDef.Any(level.Def, prop.Id))
             {
                 // A crate that can burst, or a box set at an angle: not baked into its room, which only
                 // knows boxes that stay and stand square.
@@ -135,7 +137,9 @@ public sealed class GearView : IDisposable
     /// <param name="inView">The rooms in view.</param>
     /// <param name="gear">Devices and items in the sim.</param>
     /// <param name="simSeconds">Sim time, for anything that blinks.</param>
-    public int Draw(GraphicsDevice device, WorldEffect world, Level level, LevelState state, PortalView inView, Devices gear, double simSeconds)
+    public int Draw(
+        GraphicsDevice device, WorldEffect world, Level level, LevelState state, PortalView inView, Devices gear, double simSeconds,
+        SilverSight.Sim.Weapons.PlayerWeapons? carried = null)
     {
         int triangles = 0;
         world.SetFacingLight(Vector3.Up, 0f);
@@ -289,6 +293,26 @@ public sealed class GearView : IDisposable
                         status.State == DeviceState.Broken ? Dead : new Vector3(0.3f, 1.7f, 0.4f));
                     break;
 
+                case DeviceKind.TrapSpot:
+                {
+                    // A hook on a plate, with a tag blinking beside it until the thing is hung there; then
+                    // the thing itself, brass, with one small lamp that says it is set.
+                    triangles += Box(device, world, _plain, def.Position, new Vector3(0.3f, 0.3f, 0.3f) * 0.5f, 0f, light * 0.45f);
+                    if (!status.Opened)
+                    {
+                        float blink = 0.5f + 0.4f * MathF.Sin((float)simSeconds * 4f);
+                        triangles += Box(device, world, _plain, def.Position - N.Vector3.UnitY * 0.22f, new Vector3(0.16f, 0.2f, 0.16f), 0f, new Vector3(1.6f, 1.1f, 0.3f) * blink);
+                    }
+                    else
+                    {
+                        triangles += Box(device, world, _plain, def.Position - N.Vector3.UnitY * 0.18f, new Vector3(0.3f, 0.34f, 0.3f), 0f, new Vector3(1.3f, 1f, 0.4f) * light);
+                        triangles += Box(device, world, _plain, def.Position + N.Vector3.UnitY * 0.06f, new Vector3(0.07f), 0f,
+                            simSeconds % 1.0 < 0.5 && status.State != DeviceState.Broken ? new Vector3(0.3f, 1.7f, 0.4f) : Dead);
+                    }
+
+                    break;
+                }
+
                 default:
                     triangles += Box(device, world, _panel, def.Position, new Vector3(0.34f, 0.46f, 0.34f), 0f, alive ? light : light * 0.35f);
                     break;
@@ -327,16 +351,22 @@ public sealed class GearView : IDisposable
                 continue;
             }
 
+            // Its place; what the sim has moved (PropShift: a car, a boat, a load) is added further down.
             N.Vector3 middle = (box.Min + box.Max) / 2f;
+            middle.Y += state.PropLift[prop];
             world.SetFog(FogAt(level, room));
             if (box.Passing && level.Def.Passing is PassingDef passing)
             {
                 // It goes by: where it would be now if the land were moving, come round again when it leaves.
+                // On a sea that leans and lifts, it rides the water.
                 middle.X = passing.Where(middle.X, state.LandTravelled);
-                triangles += Box(device, world, texture, middle, (box.Max - box.Min).ToXna(), box.YawDegrees * MathF.PI / 180f, PassingLight);
+                middle.Y += level.Def.Sky.SeaSway?.LiftAt(middle.Z, simSeconds) ?? 0f;
+                triangles += Box(device, world, texture, middle, (box.Max - box.Min).ToXna(), box.YawDegrees * MathF.PI / 180f, passing.Light?.ToXna() ?? PassingLight);
                 continue;
             }
 
+            // Scenery the sim moves (a car on a line) is drawn where the sim has it now.
+            middle += state.PropShift[prop];
             Vector3 light = LightSampler.At(level, state, middle with { Y = box.Max.Y + 0.05f }, N.Vector3.UnitY, room).ToXna();
             if (tiled is not null)
             {
@@ -389,12 +419,12 @@ public sealed class GearView : IDisposable
                 continue;
             }
 
-            triangles += Item(device, world, item.Kind, item.Card, lies, spin);
+            triangles += _pickups.Draw(device, world, item.Kind, item.Card, item.Weapon, lies, spin, carried);
         }
 
         foreach ((CardLevel card, N.Vector3 position) in gear.LooseCards)
         {
-            triangles += Item(device, world, ItemKind.Card, card, position, spin);
+            triangles += _pickups.Draw(device, world, ItemKind.Card, card, null, position, spin, carried);
         }
 
         // Glass last, added onto what is behind it: a sheen, not a surface. It writes no depth.
@@ -433,6 +463,37 @@ public sealed class GearView : IDisposable
             else if (beam.Warning && simSeconds % 0.12 < 0.06)
             {
                 triangles += Beam(device, world, beam, LaserCoreMetres, LaserGlow);
+            }
+        }
+
+        // A trap that makes beams (TrapKind.Dazzle), once it is set and until it has gone off: three
+        // from where it stands, fanned low across the ground that springs it.
+        foreach (TrapDef trap in level.Def.Traps)
+        {
+            if (trap.Kind != TrapKind.Dazzle || trap.Box.Length != 4)
+            {
+                continue;
+            }
+
+            for (int i = 0; i < level.Def.Devices.Count; i++)
+            {
+                if (level.Def.Devices[i].Id != trap.Spot || !gear.Status[i].Opened || gear.Status[i].State == DeviceState.Broken
+                    || _deviceRooms[i] < 0 || !inView.IsVisible(_deviceRooms[i]))
+                {
+                    continue;
+                }
+
+                world.SetFog(FogAt(level, _deviceRooms[i]));
+                N.Vector3 from = trap.At ?? level.Def.Devices[i].Position;
+                float floor = level.Rooms[_deviceRooms[i]].Def.FloorY;
+                for (int b = 0; b < TrapBeams; b++)
+                {
+                    float along = b / (float)(TrapBeams - 1);
+                    N.Vector3 to = new(trap.Box[0], floor + 0.35f + 0.45f * b, trap.Box[1] + (trap.Box[3] - trap.Box[1]) * along);
+                    LaserBeam beam = new(from, to, true, false);
+                    triangles += Beam(device, world, beam, LaserCoreMetres, TrapBeamCore);
+                    triangles += Beam(device, world, beam, LaserGlowMetres, TrapBeamGlow);
+                }
             }
         }
 
@@ -549,6 +610,7 @@ public sealed class GearView : IDisposable
     public void Dispose()
     {
         _box.Dispose();
+        _pickups.Dispose();
         foreach ((_, Mesh mesh) in _panes)
         {
             mesh.Dispose();
@@ -560,24 +622,9 @@ public sealed class GearView : IDisposable
         }
     }
 
-    private int Item(GraphicsDevice device, WorldEffect world, ItemKind kind, CardLevel card, N.Vector3 position, float spin)
-    {
-        // Stood on edge and drawn well over life size: lying flat, a card was a two-centimetre sliver that
-        // could not be found at this resolution (Gavin, play-test of R7).
-        (Vector3 size, Vector3 tint) = kind switch
-        {
-            ItemKind.Card => (new Vector3(0.3f, 0.19f, 0.03f), ColourOf(card)),
-            ItemKind.Key => (new Vector3(0.26f, 0.1f, 0.03f), new Vector3(1.6f, 1.3f, 0.4f)),
-            ItemKind.Decoder => (new Vector3(0.16f, 0.24f, 0.08f), new Vector3(0.5f, 1.5f, 0.6f)),
-            ItemKind.Bug or ItemKind.Tracker => (new Vector3(0.13f, 0.13f, 0.06f), PlantColour(kind)),
-            ItemKind.Copier => (new Vector3(0.22f, 0.14f, 0.06f), PlantColour(kind)),
-            ItemKind.Charge => (new Vector3(0.22f, 0.16f, 0.12f), PlantColour(kind)),
-            ItemKind.Code => (new Vector3(0.18f, 0.24f, 0.02f), new Vector3(1.6f, 1.6f, 1.4f)),
-            _ => (new Vector3(0.14f, 0.2f, 0.14f), new Vector3(0.5f, 0.7f, 1.6f)),
-        };
-        float bob = MathF.Sin(spin * PickupBobRate) * PickupBobMetres;
-        return Box(device, world, _plain, position + N.Vector3.UnitY * (PickupLiftMetres + bob), size, spin, tint);
-    }
+    // Things to pick up are drawn by PickupView (R35): each as what it is, stood up and well over life
+    // size, because lying flat a card was a two-centimetre sliver that could not be found at this
+    // resolution (Gavin, play-test of R7).
 
     /// <summary>How high off the floor the middle of something to pick up floats, in metres. A first guess.</summary>
     public const float PickupLiftMetres = 0.4f;
@@ -593,6 +640,13 @@ public sealed class GearView : IDisposable
 
     /// <inheritdoc cref="LaserCoreMetres"/>
     public const float LaserGlowMetres = 0.09f;
+
+    /// <summary>How many beams a set trap that makes beams shows.</summary>
+    public const int TrapBeams = 3;
+
+    // A trap's beams are a pale green, to tell them from an alarm's red: these are yours.
+    private static readonly Vector3 TrapBeamCore = new(0.6f, 2.2f, 1.2f);
+    private static readonly Vector3 TrapBeamGlow = new(0.05f, 0.4f, 0.2f);
 
     private static readonly Vector3 LaserCore = new(2.4f, 0.5f, 0.4f);
     private static readonly Vector3 LaserGlow = new(0.5f, 0.04f, 0.03f);

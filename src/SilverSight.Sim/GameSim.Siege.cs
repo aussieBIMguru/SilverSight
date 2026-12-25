@@ -89,6 +89,11 @@ public sealed partial class GameSim
         ? MathF.Max(0f, siege.WaveSeconds[SiegeWavesOut] - _broughtForward - SiegeSeconds)
         : 0f;
 
+    /// <summary>Once the last wave has come: seconds until the attack is called off whoever is still standing; 0 before, and when it is over.</summary>
+    public float SiegeOverIn => Level.Def.Siege is SiegeDef siege && !SiegeOver && SiegeWavesOut >= siege.WaveSeconds.Length
+        ? MathF.Max(0f, siege.OverSeconds - _overClock)
+        : 0f;
+
     /// <summary>True while the player stands somewhere that is not the place being held.</summary>
     public bool AwayFromThePlace { get; private set; }
 
@@ -119,7 +124,7 @@ public sealed partial class GameSim
         AwayFromThePlace = Player.Room >= 0 && _awayRooms[Player.Room];
         if (AwayFromThePlace && !_awaySaid && siege.Away.Length > 0)
         {
-            Messages.Add("THE HOUSE IS NOT HELD FROM OUT HERE");
+            Messages.Add(siege.AwayMessage);
         }
 
         _awaySaid = AwayFromThePlace;
@@ -137,15 +142,18 @@ public sealed partial class GameSim
         }
 
         // The last lot all but down, and more to come: they do not wait for the clock.
+        // A siege may set its own two times (SiegeDef; WORKSHOP's waves are closer together).
+        float earlyAfter = siege.EarlyAfterSeconds > 0f ? siege.EarlyAfterSeconds : EarlyAfterSeconds;
+        float warning = siege.WarningSeconds > 0f ? siege.WarningSeconds : WaveWarningSeconds;
         bool more = SiegeWavesOut < siege.WaveSeconds.Length;
-        if (more && SiegeWavesOut > 0 && _sinceWave > EarlyAfterSeconds && NextWaveIn > WaveWarningSeconds
-            && Guards.AttackersUp(SiegeDef.FirstWave, null, out _) <= NearlyDownMen)
+        if (more && SiegeWavesOut > 0 && _sinceWave > earlyAfter && NextWaveIn > warning
+            && Guards.AttackersUp(SiegeDef.FirstWave, null, out _) <= (siege.EarlyWhenUp > 0 ? siege.EarlyWhenUp : NearlyDownMen))
         {
-            _broughtForward += NextWaveIn - WaveWarningSeconds;
+            _broughtForward += NextWaveIn - warning;
         }
 
         // A word before each wave, with where it is coming from: time to drop a bar or get to a door.
-        if (more && before > WaveWarningSeconds && NextWaveIn <= WaveWarningSeconds)
+        if (more && before > warning && NextWaveIn <= warning)
         {
             Messages.Add(SiegeWavesOut < siege.Warnings.Length && siege.Warnings[SiegeWavesOut].Length > 0
                 ? siege.Warnings[SiegeWavesOut]
@@ -154,7 +162,9 @@ public sealed partial class GameSim
 
         while (SiegeWavesOut < siege.WaveSeconds.Length && SiegeSeconds >= siege.WaveSeconds[SiegeWavesOut] - _broughtForward)
         {
-            Guards.SendWave(SiegeDef.FirstWave + SiegeWavesOut, Player.Position, Player.Room, Events);
+            // To the player, unless this lot have come for somebody else (GameSim.Snatch.cs).
+            (Vector3 goal, int goalRoom) = WaveGoal(SiegeDef.FirstWave + SiegeWavesOut);
+            Guards.SendWave(SiegeDef.FirstWave + SiegeWavesOut, goal, goalRoom, Events);
             if (SiegeWavesOut < siege.Calls.Length && siege.Calls[SiegeWavesOut].Length > 0)
             {
                 Messages.Add(siege.Calls[SiegeWavesOut]);
@@ -243,18 +253,20 @@ public sealed partial class GameSim
                 continue;
             }
 
-            _floorHeld[i] += playerThere ? 0f : stepSeconds;
-            if (!_floorWarned[i] && _floorHeld[i] >= FloorLostSeconds * FloorWarnShare)
+            // A floor may set its own time, and may be lost with the player on it (SiegeFloor; WORKSHOP).
+            float lostAfter = siege.Floors[i].LostSeconds > 0f ? siege.Floors[i].LostSeconds : FloorLostSeconds;
+            _floorHeld[i] += playerThere && !siege.Floors[i].EvenWithPlayer ? 0f : stepSeconds;
+            if (!_floorWarned[i] && _floorHeld[i] >= lostAfter * FloorWarnShare)
             {
                 _floorWarned[i] = true;
                 Messages.Add("THEY HOLD " + siege.Floors[i].Name + ": DRIVE THEM OUT");
             }
 
-            if (_floorHeld[i] >= FloorLostSeconds)
+            if (_floorHeld[i] >= lostAfter)
             {
                 _floorLost[i] = true;
                 FloorsLost++;
-                Messages.Add(siege.Floors[i].Name + " IS LOST");
+                Messages.Add(siege.Floors[i].LostMessage.Length > 0 ? siege.Floors[i].LostMessage : siege.Floors[i].Name + " IS LOST");
             }
         }
     }

@@ -30,6 +30,15 @@ public static partial class Tower
     /// </summary>
     public const int PartyTrading = 3, PartyLobby = 4, PartyStreet = 5, PartyDoor = 6;
 
+    /// <summary>The wave of the last party: in from the street's east end as you come out into the middle of the front hall.</summary>
+    public const int PartyHall = 7;
+
+    /// <summary>The strongroom's camera, the terminal in the guard room that switches the strongroom off, and its three beams.</summary>
+    public const string VaultCamera = "tower.vault.camera", VaultTerminal = "tower.vault.terminal";
+
+    /// <inheritdoc cref="VaultCamera"/>
+    public static IReadOnlyList<string> VaultBeams { get; } = ["tower.beam.1", "tower.beam.2", "tower.beam.3"];
+
     /// <summary>How many of the armed response each of the alarm's two waves brings. A first guess.</summary>
     public const int AlarmMen = 3;
 
@@ -66,18 +75,31 @@ public static partial class Tower
         Guard("pent.2", Penthouse, "c", 40f, 9.6f, 90f, false, Post("post.pent.c", Penthouse, "c", 40f, 9.6f, 90f));
         Guard("pent.3", Penthouse, "a.bar", 16.4f, 20f, 90f, false, Post("post.pent.bar", Penthouse, "a.bar", 16.4f, 20f, 90f));
 
+        // More of them on every floor (Gavin, 25 Dec 2026, on Agent: "maybe a few more contractors
+        // needed ... was slightly too easy"): seven more on duty, each stood clear of the furniture
+        // by a door or in an aisle. First guesses, like the rest.
+        Guard("pent.4", Penthouse, "c.private", 35.6f, 15.3f, 0f, false, Post("post.pent.private", Penthouse, "c.private", 35.6f, 15.3f, 0f));
+
         // The executive floor: one in the partners' office, the night officer among the secretaries'
         // desks, one in the waiting room, one in the boardroom.
         Guard("exec.1", Executive, "c", 29.6f, 9.2f, -90f, false, Post("post.exec.c1", Executive, "c", 29.6f, 9.2f, -90f), Post("post.exec.c2", Executive, "c", 40.6f, 9.2f, 90f));
         Guard("exec.2", Executive, "b", 27.2f, 8.4f, 90f, true, Post("post.exec.b", Executive, "b", 27.2f, 8.4f, 90f));
         Guard("exec.3", Executive, "a", 5.4f, 2.6f, -90f, false, Post("post.exec.a1", Executive, "a", 5.4f, 2.6f, -90f), Post("post.exec.a2", Executive, "a", 12.6f, 8.6f, 90f));
         Guard("exec.4", Executive, "b.boardroom", 16f, 15.4f, -90f, false, Post("post.exec.board", Executive, "b.boardroom", 16f, 15.4f, -90f));
+        Guard("exec.5", Executive, "b", 15.2f, DoorZ(Executive, aToB: true), -90f, false,
+            Post("post.exec.b1", Executive, "b", 15.2f, DoorZ(Executive, aToB: true), -90f), Post("post.exec.b2", Executive, "b", 26.6f, DoorZ(Executive, aToB: false), 90f));
 
         // The records floor: the reading room, the stacks, the strongroom, and one off duty in the guard room.
         Guard("rec.1", Records, "a", 10.6f, 11.6f, 90f, false, Post("post.rec.a1", Records, "a", 10.6f, 11.6f, 90f), Post("post.rec.a2", Records, "a", 5f, 2.4f, -90f));
         Guard("rec.2", Records, "b", 29.8f, 6.8f, 90f, false, Post("post.rec.b", Records, "b", 29.8f, 6.8f, 90f));
-        Guard("rec.3", Records, "c", 40.6f, 11f, 90f, false, Post("post.rec.c", Records, "c", 40.6f, 11f, 90f));
-        Guard("rec.4", Records, "b.guardroom", 22f, 20.4f, 90f, false, Post("post.rec.guard", Records, "b.guardroom", 22f, 20.4f, 90f));
+
+        // Nobody stands in the strongroom now: it has beams and a camera (Tower.Furnish.cs). Its man
+        // walks the stacks' back aisle, past the guard room's door; another watches the middle aisle
+        // from its west end; and the one off duty in the guard room is at his locker, with his back to
+        // the door and to the terminal that switches the strongroom off.
+        Guard("rec.3", Records, "b", 16f, 13.1f, -90f, false, Post("post.rec.back.w", Records, "b", 16f, 13.1f, -90f), Post("post.rec.back.e", Records, "b", 29.6f, 13.1f, 90f));
+        Guard("rec.4", Records, "b.guardroom", 22f, 17f, -90f, false, Post("post.rec.guard", Records, "b.guardroom", 22f, 17f, -90f));
+        Guard("rec.5", Records, "b", 15.2f, 6.8f, -90f, false, Post("post.rec.mid", Records, "b", 15.2f, 6.8f, -90f));
 
         // Below: three on the trading floor, one of whom walks the hall; four in the lobby.
         Guard("trade.1", Trading, "c", 40f, 9f, 90f, false, Post("post.trade.c", Trading, "c", 40f, 9f, 90f));
@@ -87,6 +109,10 @@ public static partial class Tower
         Guard("lobby.2", Lobby, "b", 28.5f, 17.4f, 0f, true, Post("post.lobby.desk", Lobby, "b", 28.5f, 17.4f, 0f));
         Guard("lobby.3", Lobby, "a.post", 10f, 20.4f, -90f, false, Post("post.lobby.post", Lobby, "a.post", 10f, 20.4f, -90f));
         Guard("lobby.4", Lobby, "b", 37f, 3f, 90f, false, Post("post.lobby.door", Lobby, "b", 37f, 3f, 90f));
+        Guard("trade.4", Trading, "b", 31.5f, 12.2f, -90f, false, Post("post.trade.b3", Trading, "b", 31.5f, 12.2f, -90f));
+        Guard("trade.5", Trading, "b", 18.4f, 5.2f, -90f, false, Post("post.trade.b4", Trading, "b", 18.4f, 5.2f, -90f));
+        Guard("lobby.5", Lobby, "b", 33f, 10.8f, 90f, false, Post("post.lobby.mid", Lobby, "b", 33f, 10.8f, 90f));
+        Guard("lobby.6", Lobby, "b", 42.6f, 12f, 90f, false, Post("post.lobby.east", Lobby, "b", 42.6f, 12f, 90f));
 
         // What an alarm brings, at any time (the review: "the quiet half can be skipped by simply
         // shooting"): three of the armed response out of the executive pantry, then three more out of
@@ -102,8 +128,12 @@ public static partial class Tower
         [
             (PartyTrading, Tower.Room(Trading, "b"), FloorY(Trading), [(18.6f, 16.6f), (20f, 16.6f), (29f, 16.6f), (31.4f, 16.6f)]),
             (PartyLobby, Tower.Room(Lobby, "b"), 0f, [(22f, 18f), (23.4f, 19.2f), (34f, 18f), (35.4f, 19.2f)]),
-            (PartyStreet, Street, 0f, [(22f, -12.4f), (24f, -12.8f), (35f, -12.2f), (37f, -12.6f)]),
-            (PartyDoor, Street, 0f, [(5f, -10f), (8f, -10.6f), (11f, -10f)]),
+
+            // The last shootout is bigger (Gavin: "a few extra in the final shootout would help"): two
+            // more with each of the street's parties, and a second van's worth as you cross the hall.
+            (PartyStreet, Street, 0f, [(22f, -12.4f), (24f, -12.8f), (35f, -12.2f), (37f, -12.6f), (27f, -12.4f), (30.5f, -12.6f)]),
+            (PartyDoor, Street, 0f, [(5f, -10f), (8f, -10.6f), (11f, -10f), (14f, -10.4f), (2f, -10.6f)]),
+            (PartyHall, Street, 0f, [(40f, -12.2f), (42f, -12.6f), (44.5f, -11f), (46.5f, -12.4f)]),
         ];
         foreach ((int wave, string room, float y, (float X, float Z)[] at) in parties)
         {
@@ -140,15 +170,16 @@ public static partial class Tower
         When = "0210 hours",
         Briefing =
         [
-            Company + " has a tower in the city to itself and has never surveyed anything. It pays for an island. Its books will say which.",
-            "You go in from the roof. The top floor is the chairman's flat and the one below it is the partners': a few of the firm's own guards, and the cleaners, who are nobody's enemy. The records are a floor below that, in a strongroom. The combination will be somewhere a partner can find it.",
-            "Opening that safe will be noticed. The lifts lock the moment it is, so the way out is the stairs, and they will be coming up them. The stairs change ends at every floor: to go down you cross the building, the dealing floor and the front hall last.",
+            "She told you who pays for it. " + Company + " has a tower in the city to itself and has never surveyed anything. It pays for an island, and its books will say which.",
+            "You are put down on the roof at night and you leave by the street. It should be quiet at the top. It will not be quiet once their records are open, and it is a long way down.",
         ],
         Notes =
         [
+            new DossierNote("hask", "A few of the firm's own guards at the top, and the cleaners, who are nobody's enemy. The moment their strongroom is touched the lifts lock and the rest come up the stairs to meet you. I should be gone before they are organised. H."),
             new DossierNote("marsh", "The cleaners are Mrs Dunmore's people. I have had the same firm in for the office for years. Do let them finish their shift."),
-            new DossierNote("quill", "A silenced pistol, and the copier for the partners' ledger if you are asked for it: twenty seconds on their terminal, then bring it away. Their guard room is on the records floor and keeps a rifle and a shotgun. I should call there before you open anything."),
+            new DossierNote("quill", "The quiet pistol and a knife, and the copier for the partners' ledger if you are asked for it: twenty seconds on their terminal, then bring it away. Nothing louder on the list. Firms like that keep a guard room, and guard rooms keep what guards like. Pemberton worked in an office once. They still talk about it."),
         ],
+        NoOrder = true,
         Loadout = [new LoadoutItem("halden_s"), new LoadoutItem("knife")],
         Kit = [ItemKind.Copier],
 
@@ -166,6 +197,12 @@ public static partial class Tower
         [
             new RadioCueDef("You're down. West stair, then through their offices. Quietly, while you can.") { Rooms = [RoofMain], NotBefore = 2f },
             new RadioCueDef("Records floor. The strongroom is at the far end.") { Rooms = [Room(Records, "a")] },
+
+            // What the briefing used to say about the strongroom (Gavin, 25 Dec 2026: "security on the
+            // strongroom"), noticed on the floors themselves (R35).
+            new RadioCueDef("A partner will keep the strongroom's numbers on this floor") { Rooms = [Room(Executive, "a")], Seen = true },
+            new RadioCueDef("Their guard room has the switch for the strongroom") { Rooms = [Room(Records, "a")], Seen = true },
+            new RadioCueDef("The stairs change ends at every floor: cross the building") { Rooms = [Room(Trading, "a")], Seen = true },
             new RadioCueDef("That's the lobby. The street door is at the far end. Go.") { Rooms = [Room(Lobby, "a")] },
         ],
         Parties =
@@ -174,6 +211,7 @@ public static partial class Tower
             new PartyDef(PartyLobby) { After = "money", AfterSeconds = LobbyPartySeconds, Call = "MORE OF THEM, FROM THE LOBBY" },
             new PartyDef(PartyStreet) { Box = [AX0, 0f, FX1, Depth], Heights = [FloorY(Trading) - 0.2f, FloorY(Trading) + 1.2f], Call = "VANS IN THE STREET: THEY ARE COMING IN" },
             new PartyDef(PartyDoor) { Box = [0f, 0f, Cuts(Lobby).AX1, ChainZ1], Heights = [-0.2f, 0.4f], Call = "MORE AT THE STREET DOOR" },
+            new PartyDef(PartyHall) { Box = [20f, 0f, Width, Depth], Heights = [-0.2f, 0.4f], Call = "A SECOND VAN: MORE OF THEM, FROM THE EAST" },
         ],
     };
 }

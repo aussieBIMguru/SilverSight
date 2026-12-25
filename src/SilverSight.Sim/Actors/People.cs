@@ -600,6 +600,12 @@ public sealed partial class People
             person.Path.Clear();
         }
 
+        if (person.Def.Role != FigureRole.Hostage)
+        {
+            // Someone who left by themselves (People.Go.cs): not a hostage, and not counted as one.
+            return;
+        }
+
         HostagesSafe++;
         messages.Add($"HOSTAGE SAFE: {HostagesSafe} OF {Hostages}");
     }

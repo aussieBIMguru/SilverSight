@@ -109,7 +109,7 @@ public static partial class Safehouse
 
         problems = b.Problems;
         LevelDef built = b.Build();
-        return built with
+        return built.Armed(soldiers: Weapons.Arsenal.Krieg.Id) with
         {
             // Dawn over the roofs; the ground beyond the walls is only ever seen from a window.
             Sky = new SkyDef(DawnZenith, DawnHorizon, -0.3f, "cobbles", built.Sky.SkyTexture),

@@ -59,38 +59,22 @@ public sealed partial class SoundDirector : IDisposable
 
         LoadVoices();
         LoadStorm();
+        LoadWorkshop();
+        LoadLair();
 
         // Music is not a short effect: it is loaded beside them, not among them.
         _player.Load(Music.TitleChord, Synth.Render(Music.TitlePreset));
         _player.LoadLoop(Music.Intro, Music.RenderIntro(), looped: false);
         _player.LoadLoop(Music.Desk, Music.RenderDesk());
         _player.LoadLoop(Music.Dossier, Music.RenderDossier());
-        _player.LoadLoop(Music.LevelCalm, Music.RenderLevelCalm());
-        _player.LoadLoop(Music.LevelTense, Music.RenderLevelTense());
-        _player.LoadLoop(Music.BarracksCalm, Music.RenderBarracksCalm());
-        _player.LoadLoop(Music.BarracksTense, Music.RenderBarracksTense());
-        _player.LoadLoop(Music.TrainCalm, Music.RenderTrainCalm());
-        _player.LoadLoop(Music.TrainTense, Music.RenderTrainTense());
-        _player.LoadLoop(Music.ViennaCalm, Music.RenderViennaCalm());
-        _player.LoadLoop(Music.ViennaTense, Music.RenderViennaTense());
-        _player.LoadLoop(Music.SafehouseCalm, Music.RenderSafehouseCalm());
-        _player.LoadLoop(Music.SafehouseTense, Music.RenderSafehouseTense());
-        _player.LoadLoop(Music.EmbassyCalm, Music.RenderEmbassyCalm());
-        _player.LoadLoop(Music.EmbassyTense, Music.RenderEmbassyTense());
-        _player.LoadLoop(Music.ArchiveCalm, Music.RenderArchiveCalm());
-        _player.LoadLoop(Music.ArchiveTense, Music.RenderArchiveTense());
-        _player.LoadLoop(Music.JungleCalm, Music.RenderJungleCalm());
-        _player.LoadLoop(Music.JungleTense, Music.RenderJungleTense());
-        _player.LoadLoop(Music.TowerCalm, Music.RenderTowerCalm());
-        _player.LoadLoop(Music.TowerTense, Music.RenderTowerTense());
-        _player.LoadLoop(Music.PrisonCalm, Music.RenderPrisonCalm());
-        _player.LoadLoop(Music.PrisonTense, Music.RenderPrisonTense());
-        _player.LoadLoop(Music.CavesCalm, Music.RenderCavesCalm());
-        _player.LoadLoop(Music.CavesTense, Music.RenderCavesTense());
-        _player.LoadLoop(Music.ShipyardCalm, Music.RenderShipyardCalm());
-        _player.LoadLoop(Music.ShipyardTense, Music.RenderShipyardTense());
-        _player.LoadLoop(Music.SummitCalm, Music.RenderSummitCalm());
-        _player.LoadLoop(Music.SummitTense, Music.RenderSummitTense());
+
+        // Every mission's theme, from the score's own list so none can be left out, rendered side by side:
+        // one after another they were most of the wait at start-up.
+        foreach ((string name, short[] loop) in Music.RenderScore())
+        {
+            _player.LoadLoop(name, loop);
+        }
+
         _player.LoadLoop(Sounds.DataLoop, Sounds.RenderDataLoop());
     }
 
@@ -223,9 +207,10 @@ public sealed partial class SoundDirector : IDisposable
             _tension = Math.Clamp(_tension + (hunted ? TenseRise : -TenseFall) * frameSeconds, least, 1f);
 
             // A mission's staged last moment is played in silence: the shooting has stopped, and so has the band.
-            bool heard = MusicOn && !sim.FinaleBegun;
-            _player.SetLoop(_theme.Calm, heard ? (1f - _tension) * LevelVolume : 0f, keepRunning: true);
-            _player.SetLoop(_theme.Tense, heard ? _tension * TenseVolume : 0f, keepRunning: true);
+            // It stands back, as the place's own loops do, while a line of the story is spoken (SoundDirector.Speech.cs).
+            float heard = MusicOn && !sim.FinaleBegun ? MusicDuckFor(_duck) : 0f;
+            _player.SetLoop(_theme.Calm, heard * (1f - _tension) * LevelVolume, keepRunning: true);
+            _player.SetLoop(_theme.Tense, heard * _tension * TenseVolume, keepRunning: true);
         }
 
         // At a terminal: a key for each line of its menu passed, and the wire while it copies.
@@ -360,6 +345,8 @@ public sealed partial class SoundDirector : IDisposable
         _player.SetLoop(Sounds.Sea, 0f);
         _player.SetLoop(Sounds.Hum, 0f);
         HushStorm();
+        HushLair();
+        HushSpeech();
     }
 
     /// <summary>
@@ -395,6 +382,8 @@ public sealed partial class SoundDirector : IDisposable
     public void ApplyEvents(GameSim sim)
     {
         ApplyStormEvents(sim);
+        ApplyWorkshopEvents(sim);
+        ApplyLairEvents(sim);
         foreach (SimEvent simEvent in sim.Events)
         {
             switch (simEvent.Kind)
@@ -546,7 +535,11 @@ public sealed partial class SoundDirector : IDisposable
 
                 case SimEventKind.GuardFired:
                     // The same guns as yours, heard from where he stands.
-                    Placed(sim, Sounds.GunShot(simEvent.Detail == 1 ? "kolt_varga_74" : "wren9"), simEvent.Position, GuardGunMetres);
+                    // Whatever is in his hand; a shot with nobody's hand on it (a nest, an ambush) is a rifle's.
+                    string theirs = simEvent.Subject >= 0 && sim.Figures.States[simEvent.Subject].Gun is string held
+                        ? held
+                        : simEvent.Detail == 1 ? "kolt_varga_74" : "wren9";
+                    Placed(sim, Sounds.GunShot(theirs), simEvent.Position, GuardGunMetres);
                     break;
 
                 case SimEventKind.GuardReloading:
@@ -632,6 +625,30 @@ public sealed partial class SoundDirector : IDisposable
                 case SimEventKind.GadgetPlanted:
                     _player.Play(Sounds.Plant);
                     break;
+
+                case SimEventKind.ClockAdded or SimEventKind.ClockStopped:
+                    // The count put back, or stopped (COUNTDOWN): the same chime as anything done.
+                    _player.Play(Sounds.SafeSet);
+                    break;
+
+                case SimEventKind.ClockRanOut:
+                    // The missile going, or the base: there is no louder noise in the game.
+                    _player.Play(Sounds.Explosion, 1f);
+                    break;
+
+                case SimEventKind.PaneStarred:
+                    Placed(sim, Sounds.Impact(SurfaceKind.Glass), simEvent.Position, ImpactMetres);
+                    break;
+
+                case SimEventKind.Rumble:
+                    // The whole place shuddering (DestructDef): a deep bang from everywhere, by how hard.
+                    _player.Play(Sounds.Explosion, 0.35f + 0.5f * simEvent.Amount, pitch: RumblePitch);
+                    break;
+
+                case SimEventKind.RockFell:
+                    // A piece of the roof landing (COUNTDOWN's trench): the same bang, where it fell, lower.
+                    Placed(sim, Sounds.Explosion, simEvent.Position, ExplosionMetres, pitch: -0.35f);
+                    break;
             }
         }
 
@@ -643,7 +660,8 @@ public sealed partial class SoundDirector : IDisposable
             string voice = SpokenWords && _player.Has(clip) ? clip : line.Shout ? Sounds.VoiceShout : line.Guard % 2 == 0 ? Sounds.VoiceLow : Sounds.VoiceHigh;
 
             // No two men quite alike, even with the same voice: each a shade higher or lower.
-            Placed(sim, voice, line.Position, line.Shout ? ShoutMetres : TalkMetres, pitch: (Math.Abs(line.Guard) * 5 % 7 - 3) * ClipPitchSpread);
+            // (A line of the story is always heard, and the place's loops stand back for it: SoundDirector.Speech.cs.)
+            PlaySpoken(sim, voice, line, (Math.Abs(line.Guard) * 5 % 7 - 3) * ClipPitchSpread);
         }
 
         // Your handler, at your ear: the words if there is a clip, and the radio's click either way.
@@ -654,13 +672,20 @@ public sealed partial class SoundDirector : IDisposable
                 _player.Play(Sounds.RadioClick, 0.8f);
                 if (SpokenWords)
                 {
-                    _player.Play(Voices.Name(Voices.RadioOf(sim.Level.Def.Mission), message[Voices.RadioPrefix.Length..]), 0.9f);
+                    // In the voice of whoever is on this mission's radio; or, for a line there is no clip
+                    // of in that voice, the Chief's, if she has said it (COUNTDOWN: her code, on Marsh's radio).
+                    string words = message[Voices.RadioPrefix.Length..], usual = Voices.Name(Voices.RadioOf(sim.Level.Def.Mission), words);
+                    string said = _player.Has(usual) ? usual : Voices.Name(Voices.ChiefRadio, words);
+                    _player.Play(said, 0.9f);
+                    SpeechBegins(said, words.Length);
                 }
             }
             else if (message.StartsWith(SilverSight.Sim.Missions.Mission.SpeakerPrefix, StringComparison.Ordinal) && SpokenWords)
             {
                 // A loudspeaker in the building (PRISON): the same voice, no click, and everywhere at once.
-                _player.Play(Voices.Name(Voices.RadioOf(sim.Level.Def.Mission), message[SilverSight.Sim.Missions.Mission.SpeakerPrefix.Length..]), 1f);
+                // Where the place has a voice of its own for the line (COUNTDOWN's counts), that one.
+                string said = message[SilverSight.Sim.Missions.Mission.SpeakerPrefix.Length..], own = Voices.Name(Voices.BaseVoice, said);
+                _player.Play(_player.Has(own) ? own : Voices.Name(Voices.RadioOf(sim.Level.Def.Mission), said), 1f);
             }
         }
     }
@@ -716,9 +741,12 @@ public sealed partial class SoundDirector : IDisposable
     /// </summary>
     public void Update(GameSim sim, float frameSeconds)
     {
+        UpdateSpeech(frameSeconds);
         UpdateRoomSound(sim, frameSeconds);
         UpdateStorm(sim, frameSeconds);
+        UpdateLair(sim, frameSeconds);
         UpdateMusicAndGear(sim, frameSeconds);
+        UpdateDestruct(sim, frameSeconds);
         if (!_alarmOn)
         {
             return;

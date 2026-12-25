@@ -31,6 +31,8 @@ public enum ObjectiveKind
     Hold,
     /// <summary>Done when the mission's staged last moment has played out (<see cref="FinaleDef"/>). It ends the mission.</summary>
     Finale,
+    /// <summary>Done when the mission's duel is won (<see cref="DuelDef"/>): its man is beaten, whatever is done with him then. Its target is him.</summary>
+    Duel,
 }
 
 /// <summary>What an <see cref="ObjectiveKind.Avoid"/> objective forbids.</summary>
@@ -89,6 +91,12 @@ public enum AvoidRule
     /// quiet, or from further off than the sound carries.
     /// </summary>
     Heard,
+
+    /// <summary>
+    /// A clock must not run out (<see cref="ClockDef.Fails"/> names this objective): "escape before the
+    /// lair blows". Nothing else breaks it; the clock fails it, with the clock's own reason.
+    /// </summary>
+    OutOfTime,
 }
 
 /// <summary>
@@ -231,6 +239,12 @@ public sealed record ObjectiveDef(string Id, ObjectiveKind Kind, string Text)
 
     /// <summary>A line from your handler when this is done, or when this rule lifts; null for none.</summary>
     public string? Radio { get; init; }
+
+    /// <summary>
+    /// Ids of rooms this must be done before the player stands in: step into one with it still open and
+    /// it has failed (FREIGHTER: "bring down the radio mast before you reach the bridge"). Empty for none.
+    /// </summary>
+    public string[] Before { get; init; } = [];
 }
 
 /// <summary>A level's mission: what to do there, and where it ends.</summary>
@@ -399,6 +413,57 @@ public sealed record MissionDef(string Title)
 
     /// <summary>What your handler says as you come to places, or as people go down: each once.</summary>
     public RadioCueDef[] Cues { get; init; } = [];
+
+    /// <summary>Clocks the mission is played against (COUNTDOWN). Empty for none.</summary>
+    public ClockDef[] Clocks { get; init; } = [];
+
+    /// <summary>Someone who talks over the place's loudspeakers the whole way through, or null.</summary>
+    public TannoyDef? Tannoy { get; init; }
+
+    /// <summary>People who make for the way out by themselves once an objective is done (<see cref="LeaverDef"/>). Empty for none.</summary>
+    public LeaverDef[] Leavers { get; init; } = [];
+
+    /// <summary>Things in the level that are taken away or brought in when an objective is done (FREIGHTER's boat, lowered). Empty for none.</summary>
+    public SceneChangeDef[] Changes { get; init; } = [];
+
+    /// <summary>A ride in a car while the land goes by, or null (LAIR).</summary>
+    public RideDef? Ride { get; init; }
+
+    /// <summary>A fight with one man that ends in a choice, or null (LAIR).</summary>
+    public DuelDef? Duel { get; init; }
+
+    /// <summary>Something carried that opens a card's door without the card, or null (LAIR's Tie Clip).</summary>
+    public BypassDef? Bypass { get; init; }
+
+    /// <summary>Things that come down as the player passes (<see cref="FallDef"/>; COUNTDOWN's flame trench). Empty for none.</summary>
+    public FallDef[] Falls { get; init; } = [];
+
+    /// <summary>
+    /// The lowest <see cref="GuardDef.Wave"/> whose men are sent on after the player once any party is
+    /// out (<see cref="PartyDef"/>); 0 for the usual, which is every wave from <see cref="SiegeDef.FirstWave"/>
+    /// up. A level that also holds men at posts in waves of 3 and up (COUNTDOWN: each stage below a
+    /// gate) sets this above them, so that they keep their posts and only the parties come.
+    /// </summary>
+    public int PartiesPressFrom { get; init; }
+
+    /// <summary>
+    /// True where a freed hostage who goes alone makes for whichever of <see cref="SafeRooms"/> is the
+    /// least walk away, not the first in the list there is a way to: a level with a way out in each
+    /// stretch, and people held in each (LAIR, R34).
+    /// </summary>
+    public bool NearestSafeRoom { get; init; }
+
+    /// <summary>Boards on the walls that show one of <see cref="Clocks"/>, live (<see cref="ClockBoardDef"/>, R36). Empty for none.</summary>
+    public ClockBoardDef[] Boards { get; init; } = [];
+
+    /// <summary>Guns on mounts that turn to a target and fire when given an order (<see cref="TurretDef"/>, R36). Empty for none.</summary>
+    public TurretDef[] Turrets { get; init; } = [];
+
+    /// <summary>Somebody's end, staged, once an objective is done (<see cref="ReckoningDef"/>, R36); or null.</summary>
+    public ReckoningDef? Reckoning { get; init; }
+
+    /// <summary>The place coming apart round the player once an objective is done (<see cref="DestructDef"/>, R36); or null.</summary>
+    public DestructDef? Destruct { get; init; }
 }
 
 /// <summary>One weapon of a starting loadout.</summary>
@@ -464,6 +529,21 @@ public sealed record HandoverDef(string Who, string Line)
 
     /// <summary>Seconds between the first line and <see cref="Then"/>.</summary>
     public float ThenSeconds { get; init; } = 7f;
+
+    /// <summary>The id of a weapon handed over as well, such as <c>halden_s</c>, or null: it comes to hand as one found does.</summary>
+    public string? Weapon { get; init; }
+
+    /// <summary>
+    /// How many of a siege's waves must have set out before this is on offer; 0 for from the start. For
+    /// someone who has it ready only part of the way through (WORKSHOP: Quill finishes a gadget).
+    /// </summary>
+    public int AfterWaves { get; init; }
+
+    /// <summary>
+    /// True if the way out does not end the mission between their first line and <see cref="Then"/>:
+    /// for someone who is to have the last word (WORKSHOP's Marsh).
+    /// </summary>
+    public bool LastWord { get; init; }
 }
 
 /// <summary>
@@ -484,6 +564,12 @@ public sealed record SensesDef
 
     /// <summary>Multiplies the seconds they take to notice someone at the edge of their view: above 1 is slower.</summary>
     public float EdgeTimeScale { get; init; } = 1f;
+
+    /// <summary>
+    /// Multiplies the seconds they take to notice someone anywhere in their view: above 1 is slower
+    /// (CAVES; Gavin, 25 Dec 2026: "Guards seemed to be abld to spot me quite easily").
+    /// </summary>
+    public float NoticeTimeScale { get; init; } = 1f;
 
     /// <summary>Multiplies how far the player's footsteps carry: below 1 is quieter.</summary>
     public float StepNoiseScale { get; init; } = 1f;

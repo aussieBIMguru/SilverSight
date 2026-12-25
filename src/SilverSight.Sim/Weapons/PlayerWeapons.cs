@@ -24,6 +24,7 @@ public sealed class PlayerWeapons
     private const int HolsterTarget = -2;
 
     private readonly List<WeaponSlot> _slots = [];
+    private readonly int[] _store = new int[Enum.GetValues<AmmoKind>().Length];
     private CommandButtons _previousButtons;
     private int _target = NoTarget;
     private int _lastDrawn;
@@ -39,10 +40,36 @@ public sealed class PlayerWeapons
     {
         foreach (WeaponDefinition definition in loadout)
         {
-            _slots.Add(new WeaponSlot(definition));
+            _slots.Add(new WeaponSlot(definition, _store));
         }
 
         Phase = _slots.Count > 0 ? WeaponPhase.Raising : WeaponPhase.Holstered;
+    }
+
+    /// <summary>Rounds of a kind carried besides what is in the guns: every gun of that kind loads from it.</summary>
+    public int Rounds(AmmoKind kind) => _store[(int)kind];
+
+    /// <summary>Adds rounds of a kind, whether or not a gun that takes them is carried yet.</summary>
+    public void AddRounds(AmmoKind kind, int rounds)
+    {
+        if (kind != AmmoKind.None)
+        {
+            _store[(int)kind] += Math.Max(0, rounds);
+        }
+    }
+
+    /// <summary>True if a gun that takes a kind of ammunition is carried.</summary>
+    public bool Takes(AmmoKind kind)
+    {
+        for (int i = 0; i < _slots.Count; i++)
+        {
+            if (_slots[i].Definition.Ammo == kind && kind != AmmoKind.None)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Puts the first weapon away before the first step: for a mission that starts among people.</summary>
@@ -178,7 +205,7 @@ public sealed class PlayerWeapons
         isNew = slot < 0;
         if (isNew)
         {
-            _slots.Add(new WeaponSlot(weapon));
+            _slots.Add(new WeaponSlot(weapon, _store));
             if (_slots.Count == 1)
             {
                 // The first thing ever taken up, by someone who had nothing: it comes straight to hand.

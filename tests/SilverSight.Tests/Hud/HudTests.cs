@@ -115,7 +115,8 @@ public sealed class HudTests
         HudState state = hud.Build(sim, default, scoped: false);
 
         Assert.True(state.ShowAmmo);
-        Assert.Equal((7, 42), (state.Magazine, state.Reserve));
+        // The reserve shown is every pistol round carried: the Wren's 42 and the Halden's 64 are one store (R35).
+        Assert.Equal((7, 106), (state.Magazine, state.Reserve));
         Assert.False(state.Crosshair);
         Assert.Equal(0f, state.Dials);
         Assert.Null(state.Message);
@@ -184,6 +185,67 @@ public sealed class HudTests
 
         Run(sim, hud, PlayerCommand.Idle, HudDirector.MessageSeconds);
         Assert.Null(hud.Build(sim, default, false).Message);
+    }
+
+    [Fact]
+    public void ALineOfTheStory_IsASubtitle_StaysLongEnoughToRead_AndNoGuardsTalkPushesItOff()
+    {
+        // Gavin, 25 Dec 2026, on SUMMIT's end: "We need subtitles during the story based lines".
+        const string radio = SilverSight.Sim.Missions.Mission.RadioPrefix + "One road, and you are at the bottom of it. The gate wants a card: their sergeant will have it.";
+        GameSim sim = Sim();
+        HudDirector hud = new();
+
+        // The handler's line is speech, not the message line it used to run off the edge of.
+        sim.Messages.Add(radio);
+        hud.ApplyEvents(sim);
+        sim.Messages.Clear();
+        HudState state = hud.Build(sim, default, false);
+        Assert.Equal(radio.ToUpperInvariant(), state.Subtitle);
+        Assert.Null(state.Message);
+
+        // A guard beside the player says something: the story's line stays.
+        sim.Guards.Spoken.Add(new SilverSight.Sim.Actors.SpokenLine(0, "Who's there?", sim.Player.Eye, Shout: true));
+        hud.ApplyEvents(sim);
+        sim.Guards.Spoken.Clear();
+        Assert.Equal(radio.ToUpperInvariant(), hud.Build(sim, default, false).Subtitle);
+
+        // It outlasts an ordinary line by as long as it takes to read, and then goes.
+        float stays = HudDirector.StorySeconds(radio.Length);
+        Assert.True(stays > HudDirector.SubtitleSeconds * 2f, $"stays {stays} s");
+        Run(sim, hud, PlayerCommand.Idle, stays - 0.5f);
+        Assert.NotNull(hud.Build(sim, default, false).Subtitle);
+        Run(sim, hud, PlayerCommand.Idle, 0.6f);
+        Assert.Null(hud.Build(sim, default, false).Subtitle);
+
+        // What someone hands over with (Ellery, Hask) is a line of the story too, wherever it is said from.
+        sim.Guards.Spoken.Add(new SilverSight.Sim.Actors.SpokenLine(0, "One favour.", new N.Vector3(500f, 0f, 500f), Shout: false, Story: true));
+        hud.ApplyEvents(sim);
+        sim.Guards.Spoken.Clear();
+        Assert.Equal("ONE FAVOUR.", hud.Build(sim, default, false).Subtitle);
+    }
+
+    [Fact]
+    public void ALongSubtitle_IsBrokenAtSpacesIntoRowsThatFit()
+    {
+        System.Text.StringBuilder text = new("'VARRICK LEFT ME TO THE CLOCK. CALDER AND VOSS MINERAL SURVEY. THEIR BOOKS SAY WHERE THE MONEY GOES.'");
+        const int most = 40;
+        List<string> rows = [];
+        for (int at = 0; at < text.Length;)
+        {
+            int end = HudRenderer.WrapEnd(text, at, most);
+            rows.Add(text.ToString(at, end - at));
+            at = HudRenderer.WrapNext(text, end);
+        }
+
+        Assert.Equal(3, rows.Count);
+        Assert.All(rows, row => Assert.True(row.Length <= most && !row.StartsWith(' ') && !row.EndsWith(' '), row));
+        Assert.Equal(text.ToString(), string.Join(" ", rows));
+
+        // A word longer than a row is cut, not lost; a short line is one row.
+        System.Text.StringBuilder word = new("ABCDEFGHIJ");
+        Assert.Equal(4, HudRenderer.WrapEnd(word, 0, 4));
+        Assert.Equal(4, HudRenderer.WrapNext(word, 4));
+        Assert.Equal(10, HudRenderer.WrapEnd(word, 0, 10));
     }
 
     [Fact]

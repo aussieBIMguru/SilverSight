@@ -138,15 +138,20 @@ public static partial class Safehouse
         When = "0540 hours. First light",
         Briefing =
         [
-            "The handover never happened, and now they know the house. Two of Corvane's people are in the street already, and some got in over the roofs in the night: expect them in the flats as you climb. More will come by the yard, the cellar and the roofs.",
-            "The office's papers are in a trunk in the study: top floor, the flat on the left of the stairs as you come up. Burn them in the stove. Hold the house until they have nothing left to send, then go out through the cellar: the old culvert runs to the canal.",
-            "Neither stair goes all the way up. Each climbs one floor and stops, and the next flight is at the other end of the house: to change floor you go through the flats.",
+            "The handover never happened. The contact is dead, the police have your description, and by first light Corvane's people have the address of the one house in the old town that was ours.",
+            "The office's papers are still in it. Burn them, hold the house until they have nothing left to send, and get out from under it. There are people living there who have nothing to do with us.",
         ],
         Notes =
         [
-            new DossierNote("hask", "All of it, in the stove. Do not read it first. And do not let them settle on a floor behind you: if they are left standing in its back rooms while you are elsewhere, that floor is theirs. You will be warned."),
+            new DossierNote("ellery", "Burn everything, Sparrow, every sheet, and do not stop to look at what you are burning. I am so sorry about the quay. I had no idea our friend was in any danger. E."),
+            new DossierNote("hask", "Her order to burn it all was on my desk before they were in the street. Think about that later. Do not let them settle on a floor behind you: a floor they are left standing on is theirs. You will be warned. H."),
             new DossierNote("marsh", "The caretaker is Herr Adler, first floor. He has kept that house for us for eleven years and he will not leave it. There are tenants: a family below him, a student and a widow above. Please see that they are all still there tomorrow."),
-            new DossierNote("quill", "Three door-knockers issued: set one by a landing door and two seconds later it is waiting for whoever comes through. The doors have bars: a bar holds about twenty seconds against a shoulder, from the side without the bar. Rifle and shotgun in the ground floor back room; cartridges there, with Adler, and in the study."),
+            new DossierNote("quill", "Three door-knockers: set one by a door and two seconds later it is waiting for whoever comes through. The doors have bars, and a bar holds about twenty seconds against a shoulder. Something heavier is in the house already, downstairs at the back, with cartridges. Pemberton set one on his own door."),
+        ],
+        Cues =
+        [
+            new RadioCueDef("The papers are in the study: top floor, left of the stair") { Rooms = [Room(Ground, "a.front")], NotBefore = 3f, Seen = true },
+            new RadioCueDef("Neither stair goes all the way up: cross the flats") { Rooms = [Room(Ground, "a.front")], Seen = true },
         ],
         TargetSeconds = 300f,
         Loadout = [new LoadoutItem("halden_s")],

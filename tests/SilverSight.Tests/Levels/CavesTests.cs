@@ -229,6 +229,18 @@ public sealed class CavesTests(ITestOutputHelper output)
         GameSim sim = Bays.NewSim(level, Caves.Bay, Difficulty.SecretAgent);
         MissionDef mission = level.Def.Mission!;
         Assert.Equal(Caves.DarkSightMetres, sim.Guards.Tuning.SightMetres);
+
+        // Eased after Gavin's first play (25 Dec 2026: "Guards seemed to be abld to spot me quite easily"):
+        // they see less far, a lit torch is seen across a chamber and no further, and they are half as
+        // long again in noticing, more at the edge of their view. Against the usual guard of this clearance:
+        SilverSight.Sim.Actors.GuardTuning usual = SilverSight.Sim.Actors.GuardTuning.Default.For(Difficulty.SecretAgent), here = sim.Guards.Tuning;
+        Assert.True(here.SightMetres <= 22f && here.SightMetres * here.DarkScale < 6f);
+        Assert.True(here.SightMetres * mission.Torch!.SeenScale < 25f, $"A lit torch is seen at {here.SightMetres * mission.Torch.SeenScale:0} m.");
+        Assert.Equal(usual.DifficultyTimeScale * 1.5f, here.DifficultyTimeScale, 3);
+        Assert.Equal(usual.EdgeTimeScale * 1.5f, here.EdgeTimeScale, 3);
+
+        // The rule about the signal lamp is as it was (he chose "leave the rule, ease the guards").
+        Assert.Contains(mission.Objectives, objective => objective is { Id: "unlit", Kind: ObjectiveKind.Avoid, Rule: AvoidRule.Alarm, Until: "lamp", From: "covert" });
         Assert.Null(mission.RadioVoice);
         Assert.Equal((SilverSight.Game.Audio.Music.CavesCalm, SilverSight.Game.Audio.Music.CavesTense), SilverSight.Game.Audio.Music.ThemeOf(Caves.Bay));
 

@@ -36,6 +36,9 @@ public sealed record WeaponDefinition
     /// <summary>What sort of weapon it is.</summary>
     public WeaponKind Kind { get; init; } = WeaponKind.Gun;
 
+    /// <summary>What it is loaded with. Guns of one kind share one store of rounds; None keeps its own.</summary>
+    public AmmoKind Ammo { get; init; }
+
     /// <summary>Projectiles in each shot: one for a rifle, several for a shotgun. Each does <see cref="Damage"/>.</summary>
     public int Pellets { get; init; } = 1;
 
@@ -152,13 +155,14 @@ public sealed record WeaponDefinition
 }
 
 /// <summary>The guns. The core four come first (BRIEF §6); the type in brackets is what each should feel like.</summary>
-public static class Arsenal
+public static partial class Arsenal
 {
     /// <summary>Standard sidearm (compact pocket-pistol type): small, accurate, 7 rounds.</summary>
     public static WeaponDefinition Wren9 { get; } = new()
     {
         Id = "wren9",
         Name = "WREN 9",
+        Ammo = AmmoKind.Pistol,
         MagazineSize = 7,
         StartingReserve = 42,
         ShotsPerSecond = 5f,
@@ -177,6 +181,7 @@ public static class Arsenal
     {
         Id = "halden_s",
         Name = "HALDEN S",
+        Ammo = AmmoKind.Pistol,
         MagazineSize = 16,
         StartingReserve = 64,
         ShotsPerSecond = 5f,
@@ -196,6 +201,7 @@ public static class Arsenal
     {
         Id = "kolt_varga_74",
         Name = "KOLT-VARGA 74",
+        Ammo = AmmoKind.Machine,
         Mode = FireMode.Automatic,
         MagazineSize = 30,
         StartingReserve = 120,
@@ -224,6 +230,7 @@ public static class Arsenal
     {
         Id = "longacre",
         Name = "LONGACRE",
+        Ammo = AmmoKind.Rifle,
         Mode = FireMode.Bolt,
         MagazineSize = 5,
         StartingReserve = 20,
@@ -255,6 +262,7 @@ public static class Arsenal
     {
         Id = "harrow12",
         Name = "HARROW 12",
+        Ammo = AmmoKind.Shell,
         Mode = FireMode.Bolt,
         Pellets = 9,
         MagazineSize = 5,
@@ -485,7 +493,8 @@ public static class Arsenal
         }
 
         return id == Kettle.Id ? Kettle : id == Camera.Id ? Camera : id == Cricket.Id ? Cricket : id == Nightcap.Id ? Nightcap : id == Blinker.Id ? Blinker
-            : id == LongacreQuiet.Id ? LongacreQuiet : id == Detonator.Id ? Detonator : null;
+            : id == LongacreQuiet.Id ? LongacreQuiet : id == Detonator.Id ? Detonator
+            : id == Krieg.Id ? Krieg : id == KriegQuiet.Id ? KriegQuiet : id == OpusMagnum.Id ? OpusMagnum : null;
     }
 
     /// <summary>

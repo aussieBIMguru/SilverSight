@@ -35,12 +35,19 @@ Change the number, the name and the model to match the table. If a limit stops i
 | **[R22](rounds/R22_STORY.md)** | THE STORY: a dossier on the desk that grows with play | Fable | Built 24 Dec 2026; **waiting for Gavin to read it** |
 | **[R23](rounds/R23_SHIPYARD.md)** | Mission 7: SHIPYARD (M11). The long quay, nests, thunder | Fable | Built 24 Dec 2026 as a base level; **waiting for Gavin to play it** |
 | **[R24](rounds/R24_JUNGLE.md)** | Mission 8: JUNGLE (M11 ◆). The river, the gate, the commandos | Fable | Built 24 Dec 2026 as a base level; **waiting for Gavin to play it** |
-| **[R25](rounds/R25_PRISON.md)** | Mission 9: PRISON. A break-out up three floors | Fable | Built 24 Dec 2026 as a base level; unplayed |
-| **[R26](rounds/R26_SUMMIT.md)** | Mission 10: SUMMIT. One road up a mountain in a blizzard, to Ellery | Fable | Built 24 Dec 2026 as a base level; unplayed |
-| **[R27](rounds/R27_TOWER.md)** | Mission 11: TOWER (new). Roof down to the street; the campaign becomes fourteen | Fable | Built 24 Dec 2026 as a base level; unplayed |
-| **[R28](rounds/R28_CAVES.md)** | Mission 12: CAVES (new). Beach, sea cave, caverns, the base's back door | Fable | Built 24 Dec 2026 as a base level; unplayed |
-| **[R29](rounds/R29_REVIEW.md)** | Hostile review of SHIPYARD, JUNGLE, PRISON, SUMMIT, TOWER and CAVES: one general pass, then each level | Fable | Done 25 Dec 2026; **waiting for Gavin to play the six** |
-| R30 on | Missions 13 and 14 (Lair ◆, Countdown ◆), then the finish | | |
+| **[R25](rounds/R25_PRISON.md)** | Mission 9: PRISON. A break-out up three floors | Fable | Played by Gavin 25 Dec 2026; his notes done (a quiet way to the gear), waiting for him to play again |
+| **[R26](rounds/R26_SUMMIT.md)** | Mission 10: SUMMIT. One road up a mountain in a blizzard, to Ellery | Fable | Played by Gavin 25 Dec 2026; his notes done (fewer men, pairs, a rifle left), waiting for him to play again |
+| **[R27](rounds/R27_TOWER.md)** | Mission 11: TOWER (new). Roof down to the street; the campaign becomes fourteen | Fable | Played by Gavin 25 Dec 2026; his notes done (more men, beams and a camera on the strongroom), waiting for him to play again |
+| **[R28](rounds/R28_CAVES.md)** | Mission 12: CAVES (new). Beach, sea cave, caverns, the base's back door | Fable | Played by Gavin 25 Dec 2026; his notes done (the garrison eased), waiting for him to play again |
+| **[R29](rounds/R29_REVIEW.md)** | Hostile review of SHIPYARD, JUNGLE, PRISON, SUMMIT, TOWER and CAVES: one general pass, then each level | Fable | Done 25 Dec 2026. Gavin played PRISON, TOWER, SUMMIT, JUNGLE and CAVES the same day and his notes are done (each level's round file, "Feedback"; D-173 to D-179); **waiting for him to play them again** |
+| **[R30](rounds/R30_LAIR.md)** | Mission 15: LAIR ◆. Beside the monorail to Corvane | Fable | Built 25 Dec 2026 as a base level and merged; reviewed and fixed in [R34](rounds/R34_LAIR.md); unplayed |
+| **[R31](rounds/R31_COUNTDOWN.md)** | Mission 16: COUNTDOWN ◆. Down the silo against the clock; Varrick | Fable | Built 25 Dec 2026 as a base level and merged; reviewed and fixed in [R34](rounds/R34_COUNTDOWN.md); unplayed |
+| **[R32](rounds/R32_WORKSHOP.md)** | Mission 10: WORKSHOP (new). A siege held with Quill's gadgets | Fable | Built 25 Dec 2026 as a base level and merged; reviewed and fixed in [R34](rounds/R34_WORKSHOP.md); unplayed |
+| **[R33](rounds/R33_FREIGHTER.md)** | Mission 13: FREIGHTER (new). A ship in a storm, bow to bridge; the campaign becomes sixteen | Fable | Built 25 Dec 2026 as a base level and merged; reviewed and fixed in [R34](rounds/R34_FREIGHTER.md); unplayed |
+| **R34** | Merge and wire the four (done: sixteen cases, fixed save ids, the story's choices saved); a hostile review and fix pass of each (`rounds/R34_<LEVEL>.md`) | Fable | Done 25 Dec 2026: all four reviewed, fixed and merged. Unplayed; nothing seen moving or heard; waiting for Gavin to play |
+| **[R35](rounds/R35_ARMOURY.md)** | Guns (Krieg SMG, Opus Magnum), pickups that look like what they are, the score, dossier pictures and briefings, the pause menu | Fable | Built and merged 25 Dec 2026; nothing heard; waiting for Gavin to play |
+| **[R36](rounds/R36_FINALE.md)** | LAIR's ride and duel, COUNTDOWN's clock and escape, the ending, PLATFORM as a bonus | Fable, then Opus | Built and merged 26 Dec 2026; waiting for Gavin to play |
+| R37 on | How guards react (alertness, head shots, bodies); then the finish | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
 

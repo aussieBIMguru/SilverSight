@@ -64,6 +64,17 @@ public sealed class PlayerBody
         Position = PreviousPosition = position;
     }
 
+    /// <summary>
+    /// Turns the view towards a facing and a tilt, by no more than <paramref name="mostRadians"/>: for a
+    /// staged moment in which the player's hands are off the controls and they are turned to look at
+    /// something (JUNGLE's last moment).
+    /// </summary>
+    public void TurnTowards(float yaw, float pitch, float mostRadians)
+    {
+        Yaw += Math.Clamp(MathF.IEEERemainder(yaw - Yaw, MathF.Tau), -mostRadians, mostRadians);
+        Pitch += Math.Clamp(pitch - Pitch, -mostRadians, mostRadians);
+    }
+
     /// <summary>Feel numbers in use.</summary>
     public PlayerTuning Tuning => _tuning;
 

@@ -69,7 +69,7 @@ public sealed class SharedRulesTests
         int spot = Enumerable.Range(0, level.Def.Devices.Count).First(i => level.Def.Devices[i].Id == "wing.spot.charge");
         sim.Devices.Status[spot].Planted = true;
         sim.Devices.Status[spot].Timer = level.Def.Devices[spot].FuseSeconds;
-        Assert.Equal(new Countdown(GameSim.FuseLabel, 6f), sim.Waiting);
+        Assert.Equal(new SilverSight.Sim.Countdown(GameSim.FuseLabel, 6f), sim.Waiting);
         for (int i = 0; i < 120; i++)
         {
             sim.Step(PlayerCommand.Idle, Step);

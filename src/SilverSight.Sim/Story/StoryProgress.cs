@@ -8,7 +8,7 @@ namespace SilverSight.Sim.Story;
 public sealed record StoryProgress
 {
     /// <summary>How many missions the story has.</summary>
-    public const int Missions = 14;
+    public const int Missions = 16;
 
     /// <summary>What <see cref="Best"/> holds for a mission never closed.</summary>
     public const int Never = -1;

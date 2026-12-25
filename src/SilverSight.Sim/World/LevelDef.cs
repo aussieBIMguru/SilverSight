@@ -230,6 +230,12 @@ public sealed record PassingDef(float Speed, float From, float Span)
     /// <summary>What a bar does to someone it strikes.</summary>
     public float BarDamage { get; init; } = 40f;
 
+    /// <summary>
+    /// The light passing scenery is drawn in, as a colour that multiplies its texture; null for the
+    /// usual, a night sky's dim blue. (LAIR's crater is lit red from the lake under it.)
+    /// </summary>
+    public Vector3? Light { get; init; }
+
     /// <summary>Where something that is passing is now, given how far the land has travelled.</summary>
     public float Where(float startX, double travelled)
     {
@@ -327,6 +333,13 @@ public sealed record GuardDef(
     GuardKind Kind = GuardKind.Soldier, string[]? Route = null, bool Dummy = false, string? ChatsWith = null, int Wave = 0,
     CardLevel Carries = CardLevel.None, bool Hidden = false, bool Asleep = false)
 {
+    /// <summary>
+    /// The id of the gun he carries, or null for what the level arms his kind with
+    /// (<see cref="LevelDef.SoldierGun"/>, <see cref="LevelDef.OfficerGun"/>). His kind still says how he
+    /// fights: a soldier in bursts, an officer a shot at a time.
+    /// </summary>
+    public string? Gun { get; init; }
+
     /// <summary>
     /// True for a man sat down where he was put, which should be on a seat, facing the way he sits. He
     /// sees and hears as usual, and gets to his feet in front of the seat the moment anything troubles him.
@@ -476,6 +489,9 @@ public sealed record SkyDef(Vector3 Zenith, Vector3 Horizon, float SeaLevel, str
     /// is too bright for a night with no moon.
     /// </summary>
     public Vector3 SeaTint { get; init; } = Vector3.One;
+
+    /// <summary>How the sea leans and lifts as seen from a ship that rolls in it, or null for a sea that lies level (<see cref="SeaSwayDef"/>).</summary>
+    public SeaSwayDef? SeaSway { get; init; }
 }
 
 /// <summary>A whole level as data.</summary>
@@ -556,6 +572,38 @@ public sealed record LevelDef
 
     /// <summary>Places where mist stands: spray at the foot of falling water, over a rapid. Only looked at.</summary>
     public IReadOnlyList<MistDef> Mists { get; init; } = [];
+
+    /// <summary>Traps the player can set (<see cref="TrapDef"/>). Empty for none.</summary>
+    public IReadOnlyList<TrapDef> Traps { get; init; } = [];
+
+    /// <summary>Something heavy that goes over the level on a rhythm (a train on a viaduct); null for none.</summary>
+    public OverheadDef? Overhead { get; init; }
+
+    /// <summary>A car that runs a line through the level on a clock and kills whoever is in its way; null for none.</summary>
+    public RailCarDef? RailCar { get; init; }
+
+    /// <summary>Floors that kill whoever stands on them; null for none.</summary>
+    public DeadlyFloorDef? DeadlyFloors { get; init; }
+
+    /// <summary>Someone the attackers come for who is not the player (<see cref="SnatchDef"/>); null for nobody.</summary>
+    public SnatchDef? Snatch { get; init; }
+
+    /// <summary>Things that move once: a car that drives up, a load that falls (<see cref="MoverDef"/>). Empty for none.</summary>
+    public IReadOnlyList<MoverDef> Movers { get; init; } = [];
+
+    /// <summary>
+    /// The id of the gun this level's soldiers carry, and its officers: the rifle and the small pistol
+    /// unless a level says otherwise (R35: the Krieg indoors and in town, the Opus Magnum for the officers
+    /// of the last garrisons). One man can differ (<see cref="GuardDef.Gun"/>).
+    /// </summary>
+    public string SoldierGun { get; init; } = "kolt_varga_74";
+
+    /// <inheritdoc cref="SoldierGun"/>
+    public string OfficerGun { get; init; } = "wren9";
+
+    /// <summary>This level with its soldiers, its officers or both carrying another gun.</summary>
+    public LevelDef Armed(string? soldiers = null, string? officers = null) =>
+        this with { SoldierGun = soldiers ?? SoldierGun, OfficerGun = officers ?? OfficerGun };
 }
 
 /// <summary>
@@ -602,9 +650,53 @@ public sealed record SiegeDef
 
     /// <summary>What the player is told when the first of the men left behind appears; empty says nothing.</summary>
     public string LateCall { get; init; } = "";
+
+    /// <summary>What the player is told on stepping into one of the <see cref="Away"/> rooms while the siege runs.</summary>
+    public string AwayMessage { get; init; } = "THE HOUSE IS NOT HELD FROM OUT HERE";
+
+    /// <summary>
+    /// Seconds a wave must have been out before the next may be brought forward because it is all but
+    /// down; 0 for the usual (<c>GameSim.EarlyAfterSeconds</c>).
+    /// </summary>
+    public float EarlyAfterSeconds { get; init; }
+
+    /// <summary>Seconds before a wave sets out at which the player is warned of it; 0 for the usual (<c>GameSim.WaveWarningSeconds</c>).</summary>
+    public float WarningSeconds { get; init; }
+
+    /// <summary>
+    /// How many of the attackers so far may still be on their feet for the next wave to be brought
+    /// forward; 0 for the usual (<c>GameSim.NearlyDownMen</c>). Two, where they come in pairs close together.
+    /// </summary>
+    public int EarlyWhenUp { get; init; }
+
+    /// <summary>
+    /// What the top of the screen calls each wave while it is the next to come, with the seconds until
+    /// it does: "WAVE 2 OF 6". Several entries may share a name (pairs that come one after another as
+    /// one wave). Empty to show no count (SAFEHOUSE).
+    /// </summary>
+    public string[] Counts { get; init; } = [];
+
+    /// <summary>With <see cref="Counts"/>: what the screen says once the last has come, with the seconds until they give up.</summary>
+    public string LastCount { get; init; } = "LAST WAVE";
 }
 
 /// <summary>One floor of a place under siege.</summary>
 /// <param name="Name">What it is called when it is lost: "THE FIRST FLOOR".</param>
 /// <param name="Rooms">Ids of the rooms at its heart.</param>
-public sealed record SiegeFloor(string Name, string[] Rooms);
+public sealed record SiegeFloor(string Name, string[] Rooms)
+{
+    /// <summary>
+    /// Seconds an attacker may stand in it before it is lost; 0 for the usual. Short, for a place nobody
+    /// of theirs is to get into at all (WORKSHOP's arch).
+    /// </summary>
+    public float LostSeconds { get; init; }
+
+    /// <summary>
+    /// True for ground that is lost even while the player is on its floor: a place that is all one floor,
+    /// where "you are there fighting for it" would mean it could never be lost.
+    /// </summary>
+    public bool EvenWithPlayer { get; init; }
+
+    /// <summary>What the screen says when it is lost, where "<see cref="Name"/> IS LOST" will not do; empty for that.</summary>
+    public string LostMessage { get; init; } = string.Empty;
+}

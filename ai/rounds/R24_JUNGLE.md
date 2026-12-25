@@ -155,6 +155,18 @@ Not seen or played: nobody has fought the parties or the extra men. How many, wh
 
 Question left with Gavin: which charge was "the one inside"?
 
+### Second play, 25 Dec 2026 (on Agent, after R29's pass)
+
+Gavin: "Jungle; ideally at least one commando comes up to you before youj get captured and you face them, as otherwise you just cant see why the mission ends that way"
+
+| Point | Sort | What was wrong | What was done |
+|---|---|---|---|
+| The ending cannot be seen | Design (◆, as he asked) | When the camp fell the commandos stayed on whichever fixed line they were on and turned their guns from there, often out of the player's sight; four seconds later the player was frozen looking at whatever they had been looking at | `FinaleDef.AlliesClose`, set for JUNGLE. When the camp falls each commando comes to the player from where he is and stops 2.3 m short. The staged moment's clock waits until one of them is within 3.4 m and in plain sight (25 s at most, or at once if none is left standing). Then, as before, four seconds on the controls go dead and the guns come up; and now the player is turned, at 140° a second, to face the nearest commando. The line and the end follow at the same intervals as before |
+
+Test: `TheEnd_IsStaged_...` now starts with the nearest commando 19.7 m off, waits for him, and checks the end does not go on until he is there, that the player ends looking at him (within 12°) and he at the player.
+
+Not seen or played: the walk up, the turn, the guns coming round. No still was taken: it is a moment in motion. Nothing spoken changed. The radio's last line is now a wrapped subtitle that stays long enough to read (see R26's feedback).
+
 ## Result
 
 Open: waiting for Gavin to play it.

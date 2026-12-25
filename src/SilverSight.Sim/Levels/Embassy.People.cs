@@ -142,15 +142,26 @@ public static partial class Embassy
         When = "2140 hours. Carriages at midnight",
         Briefing =
         [
-            "The ambassador keeps a ledger of what has gone through the district and who was paid to look away. It is in the safe in his study, upstairs. Photograph it and leave it there: the less he knows of tonight, the longer it is worth having.",
-            "You are on the list. Downstairs you are a guest, and a guest has no weapon and no business on the upper floor or below stairs: found there, you will be asked to leave, once. The grand stair is watched. There are other ways up: the back stair off the pantry, which is the staff's; and the garden front, where a trellis at the east end of the terrace and old ivy at the west each reach a balcony.",
-            "The study is kept locked and its key is on the desk in his office, along the gallery. There are cameras upstairs. Leave by the gate as you came, or by the staff door to the lane.",
+            "The dossier's money runs through one embassy. Its ambassador keeps a ledger of what has gone through the district and who was paid to look away, and tonight he gives a reception with it locked in his study upstairs.",
+            "You are on the guest list. Photograph the ledger and leave it where it lies: the less he knows of tonight, the longer it is worth having. A guest carries nothing and has no business off the ground floor.",
         ],
         Notes =
         [
-            new DossierNote("hask", "You are a guest until someone has a reason to look twice. Stand where you like downstairs and keep your hands empty. Their own men wear grey and do not drink. H."),
-            new DossierNote("marsh", "The invitation is real. I had it printed twice. He keeps the safe's combination where he can find it after brandy: in the smoking room."),
-            new DossierNote("quill", "One camera: hold it on the ledger, there are a good many pages. One bug, for a telephone. Three cameras of theirs upstairs, all fed from a box in the wine cellar. A waiter's jacket hangs just inside the service door off the ballroom: in it the kitchen, the cellar and the back stair are yours. Something heavier is behind the coats, if the evening goes that way."),
+            new DossierNote("ellery", "Bring the photographs to me, and to nobody else until I have read them. There are names in that ledger that could hurt people who do not deserve it. Do enjoy the party. E."),
+            new DossierNote("hask", "You are a guest until someone has a reason to look twice. Stand where you like downstairs and keep your hands empty. Their own men wear grey and do not drink. Found where a guest should not be, you will be asked to leave, once. H."),
+            new DossierNote("marsh", "The invitation is real. I had it printed twice. Black tie suits you. I had the seams let out where it counts: under the holster."),
+            new DossierNote("quill", "One camera: hold it on the ledger, there are a good many pages. One bug, for a telephone, if you are asked. They have cameras of their own upstairs. No sidearm on the list, though I am told a house like that keeps something behind the coats. The last camera went to a wedding with Pemberton."),
+        ],
+        Cues =
+        [
+            new RadioCueDef("The grand stair is watched. There are other ways up") { Rooms = [Hall], Seen = true },
+            new RadioCueDef("A waiter's jacket hangs inside the service door") { Rooms = [Ballroom], Seen = true },
+            new RadioCueDef("The back stair, off the pantry, is the staff's") { Rooms = [Pantry, Dining], Seen = true },
+            new RadioCueDef("A trellis at one end of the terrace, old ivy at the other") { Rooms = [Terrace, TerraceWest, Garden], Seen = true },
+            new RadioCueDef("He keeps the safe's numbers here, where the brandy is") { Rooms = [Smoking], Seen = true },
+            new RadioCueDef("Something heavier is behind the coats") { Rooms = [Cloakroom], Seen = true },
+            new RadioCueDef("Their cameras upstairs are fed from a box in the wine cellar") { Rooms = [Kitchen, ServiceCorridor, WineCellar], Seen = true },
+            new RadioCueDef("The study is kept locked. Its key is on his office desk") { Rooms = [Gallery, Landing, BackLanding, Balcony, BalconyWest], Seen = true },
         ],
         Loadout = [new LoadoutItem("camera")],
         Kit = [ItemKind.Camera, ItemKind.Bug],

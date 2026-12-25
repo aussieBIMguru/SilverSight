@@ -176,7 +176,25 @@ Not played by a person. The scripted player walks the whole way down on each cle
 
 ## Feedback
 
-None yet.
+### First play, 25 Dec 2026 (on Agent)
+
+Gavin: "Tower; mission was OK, maybe a few more contractors needed, a few extra in the final shootout would help a bit as well, was slightly too easy. Maybe implement a device as we hadnt had any for a while"
+
+Asked which kind of device, he chose **"Security on the strongroom"**.
+
+| Point | Sort | What was done |
+|---|---|---|
+| "a few more contractors needed" | Tuning | 19 on duty → 26: one more in the chairman's flat (at the bedroom door), one who walks the secretaries' floor from door to door, one at the west end of the stacks' middle aisle, two more on the trading floor, two more in the front hall. Each is stood by a door or in an aisle, clear of furniture |
+| "a few extra in the final shootout" | Tuning | The street's party 4 → 6, the street door's 3 → 5, and a new last party of 4 (`Tower.PartyHall`) from the street's east end as you come out into the middle of the front hall: "A SECOND VAN: MORE OF THEM, FROM THE EAST". Parties: 15 men → 23 |
+| "implement a device" | Design | The strongroom is no longer guarded by a man but by three beams and a camera (`Tower.FurnishVaultSecurity`). The beams run from the front of the room to the back between the door and the safe: one at the shin, one at the chest, one that rides up and down every 5 s. The camera is in the back corner and sees the door and the safe. Either is the alarm, which locks the lifts and brings the armed response up before the safe is open (and on Covert breaks "ring no alarm before you have it"). Three answers: the terminal in the guard room ("STRONGROOM BEAMS AND CAMERA") switches all of it off; the camera can be shot out from the door with the silenced pistol; the beams can be stepped over and ducked. The strongroom's man now walks the stacks' back aisle past the guard room's door, and the one off duty in the guard room stands at his locker with his back to the door and the terminal |
+
+Tests: `TheStrongroom_HasThreeBeamsAndACamera_EitherIsTheAlarm_AndTheGuardRoomsTerminalSwitchesBothOff` (Agent and Covert), `ThereAreMoreOfThem_OnEveryFloor_AndInTheLastShootout`; the whole-mission run now goes by the guard room's terminal and counts five parties.
+
+Seen in stills (`artifacts/pt-tower-vault.png`, `pt-tower-guardroom.png`): the beams across the strongroom from its door with the safe beyond; the console in the guard room.
+
+Not seen or played: the beam that moves, the camera turning, anyone stepping over a beam by hand, the fight with the extra men. The whole-mission run still has the guards sent away, so whether 26 and 23 is right, too many or still too few is a guess. No voiced line changed.
+
+Text changed by Claude, for Gavin to check: Quill's note now reads "... Their guard room is on the records floor and keeps a rifle, a shotgun, and the switch for the strongroom: three beams across it and a camera over the safe, and either one is the alarm. I should call there before you open anything."
 
 ## Result
 

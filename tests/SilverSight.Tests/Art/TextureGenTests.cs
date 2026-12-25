@@ -12,7 +12,8 @@ public sealed class TextureGenTests
     [Fact]
     public void Catalogue_HasItsTextures_WithUniqueFileSafeNames()
     {
-        Assert.InRange(TextureCatalog.All.Count, 28, 280);
+        // Raised from 280 when four levels were built at once (R30 to R33): sixteen missions' worth.
+        Assert.InRange(TextureCatalog.All.Count, 28, 340);
         Assert.Equal(TextureCatalog.All.Count, TextureCatalog.All.Select(spec => spec.Name).Distinct().Count());
         Assert.All(TextureCatalog.All, spec => Assert.Matches("^[a-z0-9_]+$", spec.Name));
     }

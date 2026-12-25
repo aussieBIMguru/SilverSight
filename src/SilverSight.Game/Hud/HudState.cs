@@ -90,6 +90,9 @@ public readonly record struct HudState
     /// </summary>
     public bool MissionFailed { get; init; }
 
+    /// <summary>Why it failed, in capitals, or null: shown over the failed line for as long as it is.</summary>
+    public string? MissionFailedWhy { get; init; }
+
     /// <summary>
     /// What the player is holding out for, if anything (a shutter rising, a fuse burning), and the seconds
     /// left of it: counted down at the top of the view (<see cref="SilverSight.Sim.GameSim.Waiting"/>).
@@ -301,6 +304,16 @@ public sealed class HudDirector
 
         foreach (string message in sim.Messages)
         {
+            // What the handler or a loudspeaker says is speech: it goes where speech goes, wrapped and
+            // held long enough to read (Gavin, 25 Dec 2026: "we need subtitles during the story based
+            // lines"). On the one message line it ran off the edge and was gone in three seconds.
+            if (message.StartsWith(SilverSight.Sim.Missions.Mission.RadioPrefix, StringComparison.Ordinal)
+                || message.StartsWith(SilverSight.Sim.Missions.Mission.SpeakerPrefix, StringComparison.Ordinal))
+            {
+                ShowStory(message);
+                continue;
+            }
+
             Say(message);
 
             // Armour and health pick-ups show the dials too, so the change can be seen.
@@ -314,8 +327,15 @@ public sealed class HudDirector
         foreach (SpokenLine line in sim.Guards.Spoken)
         {
             float carries = line.Shout ? sim.Guards.Tuning.ShoutMetres * ShoutCarries : sim.Guards.Tuning.OverhearMetres;
+            if (line.Story)
+            {
+                ShowStory(line.Text);
+                continue;
+            }
+
+            // Nothing a guard says pushes a line of the story off the screen.
             int room = sim.Level.FindRoom(line.Position);
-            bool kept = _subtitleLeft > 0f && _subtitleShout && !line.Shout;
+            bool kept = _subtitleLeft > 0f && (_subtitleStory || (_subtitleShout && !line.Shout));
             if (kept || earRoom < 0 || room < 0 || SoundPaths.Heard(sim.Level, sim.State, line.Position, room, carries, ear, earRoom).Strength <= 0f)
             {
                 continue;
@@ -323,8 +343,24 @@ public sealed class HudDirector
 
             _subtitle = line.Text.ToUpperInvariant();
             _subtitleShout = line.Shout;
+            _subtitleStory = false;
             _subtitleLeft = SubtitleSeconds;
         }
+    }
+
+    /// <summary>The least a line of the story stays up, the seconds before reading starts, the letters read in a second, and the most it stays. First guesses.</summary>
+    public const float StoryLeastSeconds = 3.5f, StoryLeadSeconds = 1.5f, StoryLettersPerSecond = 14f, StoryMostSeconds = 12f;
+
+    /// <summary>Seconds a line of the story stays on screen: longer the more there is to read.</summary>
+    public static float StorySeconds(int letters) => Math.Clamp(StoryLeadSeconds + letters / StoryLettersPerSecond, StoryLeastSeconds, StoryMostSeconds);
+
+    /// <summary>Shows a line of the story as a subtitle: it replaces whatever was there and no guard's talk replaces it.</summary>
+    private void ShowStory(string text)
+    {
+        _subtitle = text.ToUpperInvariant();
+        _subtitleShout = false;
+        _subtitleStory = true;
+        _subtitleLeft = StorySeconds(text.Length);
     }
 
     /// <summary>After dying: seconds before the fade starts, seconds it takes, and how dark it gets.</summary>
@@ -344,7 +380,7 @@ public sealed class HudDirector
 
     private string? _subtitle;
     private float _subtitleLeft;
-    private bool _subtitleShout;
+    private bool _subtitleShout, _subtitleStory;
 
     /// <summary>
     /// Forgets everything that belonged to the sim that was playing: messages, subtitles, the hit flash, and
@@ -355,7 +391,7 @@ public sealed class HudDirector
     {
         _dialLeft = _dialIn = _messageLeft = _hitLeft = _subtitleLeft = 0f;
         _message = _subtitle = null;
-        _subtitleShout = false;
+        _subtitleShout = _subtitleStory = false;
         _shownSlot = -1;
         _shownMagazine = 0f;
         _lines.Clear();
@@ -451,6 +487,7 @@ public sealed class HudDirector
             HitFlash = _hitLeft / HitFlashSeconds,
             HitAngle = _hitAngle,
             MissionFailed = sim.Mission.Def is not null && !sim.Mission.CanBeCompleted && !sim.PlayerDead,
+            MissionFailedWhy = sim.Mission.Def is not null && !sim.PlayerDead ? sim.Mission.FailedBecause : null,
             Waiting = sim.PlayerDead ? null : sim.Waiting?.Label,
             WaitingSeconds = sim.Waiting?.Seconds ?? 0f,
             Disguised = sim.Guards.Disguised && !sim.PlayerDead,

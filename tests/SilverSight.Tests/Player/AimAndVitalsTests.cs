@@ -231,7 +231,7 @@ public sealed class AimAndVitalsTests
         sim.Step(new PlayerCommand(Vector2.Zero, MathF.PI, 0f, CommandButtons.None), Step);
         sim.Step(use, Step);
         Assert.Equal(PlayerVitals.MaxHealth - GameSim.ButtonAmount, sim.Vitals.Health);
-        Assert.Equal(Arsenal.Wren9.StartingReserve, sim.Weapons.Slots[0].Reserve);
+        Assert.Equal(Arsenal.Wren9.StartingReserve + Arsenal.HaldenS.StartingReserve, sim.Weapons.Slots[0].Reserve);
     }
 
     [Fact]

@@ -83,6 +83,27 @@ public sealed class TowerTests(ITestOutputHelper output)
             Assert.True(until(), $"Use at ({x}, {z}) did nothing in {seconds} s, from {sim.Player.Position} in {Room}. Prompt: '{sim.Devices.Prompt.Text}'.");
         }
 
+        /// <summary>Sits down at a terminal at a plan point, goes down its menu to an entry, chooses it, and gets up again.</summary>
+        public void Terminal(float x, float z, int entry)
+        {
+            void Tap(PlayerCommand command)
+            {
+                sim.Step(command, Step);
+                sim.Step(PlayerCommand.Idle, Step);
+            }
+
+            UseAt(x, z, SilverSight.Sim.Gear.Devices.SitSeconds + 2f, () => sim.Devices.Mode == SilverSight.Sim.Gear.ScreenMode.Terminal);
+            for (int i = 0; i < entry; i++)
+            {
+                Tap(new PlayerCommand(new Vector2(0f, -1f), 0f, 0f, CommandButtons.None));
+            }
+
+            Assert.Equal(entry, sim.Devices.Selected);
+            Tap(PlayerCommand.Idle with { Buttons = CommandButtons.Use });
+            Tap(PlayerCommand.Idle with { Buttons = CommandButtons.Jump });
+            Assert.Equal(SilverSight.Sim.Gear.ScreenMode.None, sim.Devices.Mode);
+        }
+
         /// <summary>
         /// Down a stair from the landing of a floor to the landing below: along the gallery, across the
         /// top, down the flight. The flight to the lobby is twice as long as the others.
@@ -312,14 +333,14 @@ public sealed class TowerTests(ITestOutputHelper output)
         // In five: eighty beats, sixteen bars, at its own pace.
         Assert.Equal(80, SilverSight.Game.Audio.Music.TowerBeats);
         IReadOnlyList<SilverSight.Game.Audio.VoiceLine> clips = SilverSight.Game.Audio.Voices.AllLines();
-        IEnumerable<string> said = level.Def.Mission.Objectives.Select(objective => objective.Radio ?? string.Empty).Concat(level.Def.Mission.Cues.Select(cue => cue.Line));
+        IEnumerable<string> said = level.Def.Mission.Objectives.Select(objective => objective.Radio ?? string.Empty).Concat(level.Def.Mission.Cues.Where(cue => !cue.Seen).Select(cue => cue.Line));
         foreach (string line in said.Where(line => line.Length > 0))
         {
             Assert.Contains(clips, clip => clip.Voice == SilverSight.Game.Audio.Voices.Radio && clip.Text == line);
         }
 
         // The mission's hidden evidence is in the level under the name the story expects.
-        Assert.Equal(Tower.Cheque, SilverSight.Sim.Story.StoryBook.EvidenceItem(11));
+        Assert.Equal(Tower.Cheque, SilverSight.Sim.Story.StoryBook.EvidenceItem(12));
         Assert.Contains(level.Def.Items, item => item.Id == Tower.Cheque && item.Kind == ItemKind.Quest);
     }
 }
