@@ -391,6 +391,12 @@ public static class TextureCatalog
         new("deck_one", Tiling.None, SiloExtraPainters.DeckOne),
         new("deck_down", Tiling.None, SiloExtraPainters.DeckDown),
         new("pump_gauges", Tiling.None, SiloExtraPainters.PumpGauges),
+
+        // LAIR, from its review (R34)
+        new("car_glass", Tiling.Across, LairPainters.CarGlass),
+        new("uniform_teal", Tiling.None, PeoplePainters.UniformTeal),
+        new("cloth_lair_teal", Tiling.Both, PeoplePainters.ClothLairTeal),
+        new("helmet_lair", Tiling.None, PeoplePainters.HelmetLair),
     ];
 }
 

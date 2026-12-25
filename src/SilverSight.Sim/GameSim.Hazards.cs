@@ -1,5 +1,6 @@
 using System.Numerics;
 using SilverSight.Sim.Actors;
+using SilverSight.Sim.Core;
 using SilverSight.Sim.Input;
 using SilverSight.Sim.World;
 
@@ -15,7 +16,8 @@ public sealed partial class GameSim
 
     private bool[]? _deadlyRoom;
     private bool[]? _carRoom;
-    private int[]? _carStopProps, _carGhostProps, _carGhostRooms;
+    private int[]? _carStopProps, _carGhostProps, _carGhostRooms, _carShutters;
+    private bool[]? _carBeside;
     private bool _carWarned;
     private int _carWarnedPass = -1;
 
@@ -128,17 +130,53 @@ public sealed partial class GameSim
 
             _carStopProps = [.. car.Stops.Select(stop => PropIndex(stop.Prop))];
             _carGhostProps = [.. car.Ghosts.Select(PropIndex)];
+            _carShutters = [.. car.Shutters.Select(PropIndex)];
+
+            // Beside the line: every room that opens onto it. Someone there is told the car is coming too.
+            _carBeside = new bool[Level.Rooms.Count];
+            foreach (int rail in _carGhostRooms)
+            {
+                foreach (int portal in rail >= 0 ? Level.Rooms[rail].Portals : [])
+                {
+                    _carBeside[Level.Portals[portal].Other(rail)] = true;
+                }
+            }
         }
 
         (bool present, float x, int stop, int way, int pass) = car.At(Seconds);
 
         // Once the mission's ride has left, the line behind it is nobody's business: the car is put away.
         present &= Ride == RideStage.Waiting;
+        bool wasMoving = RailCarPresent && RailCarStop < 0;
+        int wasAt = RailCarStop;
         RailCarPresent = present;
         RailCarX = x;
         RailCarStop = present ? stop : -1;
         bool moving = present && stop < 0;
         float half = car.Length / 2f;
+
+        // Heard (R34): a horn as it sets off, onto the line or away from a stop, and its brakes as it pulls up.
+        Vector3 at = new(x, car.FloorY + 1.2f, (car.Z0 + car.Z1) / 2f);
+        if (moving && !wasMoving)
+        {
+            Events.Add(new SimEvent(SimEventKind.RailCarHorn, -1, at, Direction: new Vector3(way, 0f, 0f)));
+        }
+        else if (present && stop >= 0 && stop != wasAt)
+        {
+            Events.Add(new SimEvent(SimEventKind.RailCarStopped, stop, at));
+        }
+
+        // The shutters where the line goes through a wall: up as it comes, down behind it.
+        for (int i = 0; i < _carShutters!.Length; i++)
+        {
+            if (_carShutters[i] >= 0)
+            {
+                PropDef shutter = Level.Props[_carShutters[i]].Def;
+                State.PropGone[_carShutters[i]] = present && MathF.Abs((shutter.Min.X + shutter.Max.X) / 2f - x) < car.ShutterMetres;
+            }
+        }
+
+        StepRailCarDue(car);
 
         // Standing, it is the stop's own prop, as solid as a wall; moving, it is scenery drawn where it is.
         for (int i = 0; i < _carStopProps!.Length; i++)
@@ -196,6 +234,36 @@ public sealed partial class GameSim
         {
             _carWarned = true;
             Messages.Add(car.WarnMessage);
+        }
+    }
+
+    /// <summary>
+    /// How long until the car reaches the player, while they are on the line or in a room that opens
+    /// onto it and the car is no more than <see cref="RailCarDef.DueSeconds"/> off: for the count at the
+    /// top of the screen (R34: the only warning was a line of text to someone already on the rail).
+    /// Null when it is not coming, or is stood beside them.
+    /// </summary>
+    public Countdown? RailCarDue { get; private set; }
+
+    private void StepRailCarDue(RailCarDef car)
+    {
+        RailCarDue = null;
+        int room = Player.Room;
+        if (car.DueLabel.Length == 0 || PlayerDead || Ride != RideStage.Waiting || room < 0 || !(_carRoom![room] || _carBeside![room]))
+        {
+            return;
+        }
+
+        // Where it will be, a tenth of a second at a time: the first moment it is moving and alongside.
+        float reach = car.Length / 2f + 1f;
+        for (float ahead = 0f; ahead <= car.DueSeconds; ahead += 0.1f)
+        {
+            (bool present, float x, int stop, int _, int _) = car.At(Seconds + ahead);
+            if (present && MathF.Abs(x - Player.Position.X) < reach)
+            {
+                RailCarDue = stop < 0 && ahead > 0f ? new Countdown(car.DueLabel, ahead) : null;
+                return;
+            }
         }
     }
 

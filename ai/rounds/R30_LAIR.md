@@ -269,6 +269,8 @@ LAIR is playable by bay and nothing else.
 
 ## Feedback
 
+The hostile review and its fixes are in [`R34_LAIR.md`](R34_LAIR.md): several things above (the duel, the car, the numbers on duty, the vests, the technicians) are no longer as written here.
+
 ## Result
 
 Open: built, waiting for the merge, a hostile review, and Gavin's play.

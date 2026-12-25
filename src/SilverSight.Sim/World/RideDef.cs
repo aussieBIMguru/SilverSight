@@ -68,8 +68,30 @@ public sealed record DuelDef(string Who)
     /// <summary>The ids of the rooms the fight is in: it begins when the player first stands in one.</summary>
     public string[] Rooms { get; init; } = [];
 
-    /// <summary>The ids of the pads he moves between: each beside something solid.</summary>
+    /// <summary>The ids of the pads he fires from: each at something solid.</summary>
     public string[] Covers { get; init; } = [];
+
+    /// <summary>
+    /// For each of <see cref="Covers"/>, in the same order, the id of a pad a step or two away where he
+    /// is out of sight: he goes from one of these to the next, steps out to its cover to fire, and steps
+    /// back. Empty where a cover is its own hiding place.
+    /// </summary>
+    public string[] Backs { get; init; } = [];
+
+    /// <summary>
+    /// The ids of the rooms that are the open floor of the fight: he never crosses one to get from one
+    /// place to the next. A place he cannot reach without doing so is not gone to.
+    /// </summary>
+    public string[] Open { get; init; } = [];
+
+    /// <summary>
+    /// The ids of pads on the ways round the open floor (a passage behind it): where the straight way to
+    /// a place crosses the open, he goes by one of these if that way does not.
+    /// </summary>
+    public string[] Ways { get; init; } = [];
+
+    /// <summary>The least time between one flinch and the next, in seconds: hit, he jerks, holds his fire a moment, and gets back out of sight.</summary>
+    public float FlinchEverySeconds { get; init; } = 1.4f;
 
     /// <summary>How many times an ordinary guard's health he has.</summary>
     public float HealthScale { get; init; } = 3f;
@@ -80,17 +102,27 @@ public sealed record DuelDef(string Who)
     /// <inheritdoc cref="StandMinSeconds"/>
     public float StandMaxSeconds { get; init; } = 2.6f;
 
+    /// <summary>
+    /// How much longer he stands at each place for every second a guard at this clearance takes to react
+    /// (<see cref="Core.Difficulty.ReactionSeconds"/>): he shows himself longer to a player who is
+    /// given longer everywhere else. A first guess.
+    /// </summary>
+    public float StandPerReaction { get; init; } = 1.2f;
+
     /// <summary>How fast he goes between them, in metres a second.</summary>
-    public float RunSpeed { get; init; } = 4.4f;
+    public float RunSpeed { get; init; } = 5.2f;
 
     /// <summary>The most he waits between one shot and the next while he stands with the player in view, in seconds.</summary>
-    public float ShotGapSeconds { get; init; } = 0.5f;
+    public float ShotGapSeconds { get; init; } = 0.2f;
+
+    /// <summary>How much longer that wait is for every second a guard at this clearance takes to react. A first guess.</summary>
+    public float GapPerReaction { get; init; } = 1.7f;
 
     /// <summary>How much likelier his shot is to be aimed true than a guard's, and how much harder it hits.</summary>
-    public float HitScale { get; init; } = 2f;
+    public float HitScale { get; init; } = 1.8f;
 
     /// <inheritdoc cref="HitScale"/>
-    public float DamageScale { get; init; } = 1.5f;
+    public float DamageScale { get; init; } = 0.85f;
 
     /// <summary>What he says as the fight begins, when he is beaten, and when he is let go. Lines of the story; empty says nothing.</summary>
     public string BeginLine { get; init; } = string.Empty;

@@ -242,30 +242,31 @@ internal static class LairPainters
         }).Quantise([rock, shade, rib, lit, hot]);
     }
 
-    /// <summary>A pane no round goes through: almost all of it a hole, with a faint green edge, wire in it, and a glint.</summary>
+    /// <summary>
+    /// A pane no round goes through: all of it a hole but a chrome frame with a green edge inside it, and
+    /// one glint. (R34: it had wire in it every quarter of its width, which with a man behind it was a
+    /// grid of dots over his face.)
+    /// </summary>
     public static Canvas ArmouredGlass()
     {
-        Rgba frame = C(0x2A3230), wire = C(0x6E8C84), glint = C(0xCFE6DC);
+        Rgba frame = C(0xB8C0C6), edge = C(0x4E7A70), glint = C(0xCFE6DC);
         Canvas canvas = new(S, S, Rgba.Clear);
         canvas.Rect(0, 0, S, 2, frame).Rect(0, S - 2, S, 2, frame).Rect(0, 0, 2, S, frame).Rect(S - 2, 0, 2, S, frame);
-        for (int i = 2; i < S - 2; i++)
+        canvas.Rect(2, 2, S - 4, 1, edge).Rect(2, S - 3, S - 4, 1, edge).Rect(2, 2, 1, S - 4, edge).Rect(S - 3, 2, 1, S - 4, edge);
+        for (int i = 0; i < 9; i++)
         {
-            if (i % 16 == 8)
-            {
-                for (int j = 2; j < S - 2; j += 2)
-                {
-                    canvas[i, j] = wire;
-                    canvas[j, i] = wire;
-                }
-            }
+            canvas[10 + i, 18 - i] = glint;
         }
 
-        for (int i = 0; i < 12; i++)
-        {
-            canvas[8 + i, 20 - i] = glint;
-            canvas[12 + i, 21 - i] = glint;
-        }
+        return canvas;
+    }
 
+    /// <summary>The glass of the car you ride in: all of it a hole, with a chrome line along its foot and its head.</summary>
+    public static Canvas CarGlass()
+    {
+        Rgba chrome = C(0xB8C0C6), shade = C(0x5A6268);
+        Canvas canvas = new(S, S, Rgba.Clear);
+        canvas.Rect(0, 0, S, 1, chrome).Rect(0, 1, S, 1, shade).Rect(0, S - 2, S, 1, shade).Rect(0, S - 1, S, 1, chrome);
         return canvas;
     }
 
@@ -321,6 +322,24 @@ internal static class LairPainters
 // The works staff of the base inside the volcano (LAIR): a grey boiler suit. All invented; nobody real.
 internal static partial class PeoplePainters
 {
+    private static readonly Rgba LairTeal = C(0x1C7C7A);
+
+    /// <summary>The front of a lair guard's tunic (LOOKS.md, `lair_teal`): Varrick's teal, a dark belt, chrome buttons, no tie.</summary>
+    public static Canvas UniformTeal() => Uniform(LairTeal, C(0x0E2022), C(0xC4CCD2), tie: false);
+
+    /// <summary>Plain cloth of the same teal, for their sleeves, trousers and backs.</summary>
+    public static Canvas ClothLairTeal() => Cloth(LairTeal, 1631);
+
+    /// <summary>The front of their open helmet: a pale shell with a teal band round it and a dark rim.</summary>
+    public static Canvas HelmetLair()
+    {
+        Rgba shell = C(0xC8CEC8), rim = C(0x20282A), chip = C(0x8A908C);
+        Canvas canvas = new Canvas(32, 32).Paint((x, y) =>
+            y >= 27 ? rim : Noise.Hash(x / 2, y / 2, 1632) > 0.975f ? chip : Worn(shell, x, y, 32, 8, 1633, 0.07f).Scaled(y < 8 ? 1.1f : 1f));
+        canvas.Rect(0, 15, 32, 6, LairTeal).Rect(0, 21, 32, 1, rim);
+        return canvas.Quantise(Join(Ramp(shell, 5, 0.85f, 1.15f), [rim, chip, LairTeal]));
+    }
+
     /// <summary>The front of a grey boiler suit, 64 pixels square: a zip to the collar, two flapped pockets, a teal tab on the breast.</summary>
     public static Canvas BoilerGrey()
     {

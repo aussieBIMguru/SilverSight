@@ -175,6 +175,12 @@ public enum SimEventKind
     OverheadBegan,
     /// <summary>Something heavy has come down and landed (<c>FallDef</c>; COUNTDOWN's trench). Position is where; Subject is the prop.</summary>
     RockFell,
+    /// <summary>A car on a line (RailCarDef) sounds its horn as it sets off: coming onto the line, or leaving a stop. Position is where it is; Direction.X the way it is going.</summary>
+    RailCarHorn,
+    /// <summary>The car has pulled up at a stop. Position is where; Subject the stop.</summary>
+    RailCarStopped,
+    /// <summary>A ride (RideDef) has set off, or has arrived. Amount is 1 for setting off and 0 for arriving.</summary>
+    RideMoved,
 }
 
 /// <summary>One event.</summary>

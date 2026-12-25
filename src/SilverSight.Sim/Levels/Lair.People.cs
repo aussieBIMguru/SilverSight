@@ -62,15 +62,39 @@ public static partial class Lair
     public const string ClipHint = "NO CARD FOR THIS DOOR: THE TIE CLIP WOULD BLOW IT (GADGET)", ClipSet = "TIE CLIP SET: STAND WELL BACK",
         ClipDone = "THE LOCK IS BLOWN", ClipRefused = "THE TIE CLIP WILL NOT MOVE THIS DOOR: IT WANTS ITS RED CARD";
 
-    /// <summary>The pads Corvane goes between in the dining room and its galleries, and the one he leaves by.</summary>
+    /// <summary>
+    /// The pads Corvane fires from: the three boxes of each gallery, at the balustrade, and the two
+    /// arches of each aisle, inside the jamb. None is out on the floor (R34: six of fourteen were).
+    /// </summary>
     public static IReadOnlyList<string> CorvaneCovers { get; } =
     [
-        "duel.pillar.nw", "duel.pillar.ne", "duel.pillar.sw", "duel.pillar.se", "duel.aisle.n", "duel.aisle.s", "duel.end.n", "duel.end.s",
         "duel.gallery.n.w", "duel.gallery.n.m", "duel.gallery.n.e", "duel.gallery.s.w", "duel.gallery.s.m", "duel.gallery.s.e",
+        "duel.arch.n.w", "duel.arch.n.e", "duel.arch.s.w", "duel.arch.s.e",
     ];
 
-    /// <inheritdoc cref="CorvaneCovers"/>
+    /// <summary>Where he waits out of sight at each of <see cref="CorvaneCovers"/>, in the same order: back against the gallery's wall, or along the aisle behind the wall between its arches.</summary>
+    public static IReadOnlyList<string> CorvaneBacks { get; } = [.. CorvaneCovers.Select(cover => cover + ".back")];
+
+    /// <summary>Pads in the servants' passage he goes round by, to change side or floor without crossing the room.</summary>
+    public static IReadOnlyList<string> CorvaneWays { get; } = ["duel.way.n", "duel.way.back", "duel.way.s"];
+
+    /// <summary>The pad he leaves by, if he is let: round behind the lift, out of sight of the room.</summary>
     public const string CorvaneLeavesBy = "duel.leaves";
+
+    /// <summary>
+    /// How far back from the room's wall he stands to fire and to wait: in a gallery's box, and in an
+    /// aisle. First guesses; the waiting places are what keep him out of sight from the floor.
+    /// </summary>
+    public const float BoxStandsBack = 0.6f, BoxWaitsBack = 3f, ArchStandsBack = 0.9f, ArchWaitsBack = 2.4f;
+
+    /// <summary>
+    /// The brightness under which the garrison count someone as in the dark, and over which as lit
+    /// (the usual are 0.2 and 0.45): raised by as much as the tubes' own light was. First guesses.
+    /// </summary>
+    public const float SeenDarkBelow = 0.3f, SeenLitAbove = 0.58f;
+
+    /// <summary>The box he is stood in when the car arrives: the middle one of the north gallery.</summary>
+    public const string CorvaneStartsAt = "duel.gallery.n.m";
 
     private static void BuildPeople(LevelBuilder b)
     {
@@ -98,50 +122,49 @@ public static partial class Lair
             }
         }
 
-        const string worker = "lair_worker", foreman = "lair_foreman", steward = "steward", house = "house_guard";
+        const string worker = "lair_worker", foreman = "lair_foreman", steward = "steward", house = "house_guard", houseWoman = "house_guard_woman";
 
-        // The tubes (10). Two on the first ledge with their backs to the back door, four in the side cave
-        // with the foreman, one in the passage, three at the platform and the door.
+        // The tubes (8; R34: they were 10, all of whom come to the first shot, before any armour). Two on
+        // the first ledge with their backs to the back door, two in the side cave with the foreman, one
+        // in the passage, two at the platform and the door.
         Sentry("tube.a.1", TubeWest, 23f, 6.4f, FaceEast, worker, "tube.a.2");
         Sentry("tube.a.2", TubeWest, 25.4f, 5.2f, FaceWest, worker, "tube.a.1");
-        Sentry("side.a.1", SideCave, 14f, 15.4f, FaceEast, worker);
         Walker("side.a.2", SideCave, worker, (19f, 19.6f, FaceEast), (34f, 19.6f, FaceWest));
         Sentry("side.a.3", SideCave, 35f, 14.6f, FaceWest, worker);
         Stood(CardHolders[0], SideCave, 30.4f, 16.4f, FaceWest, new GuardDef(GuardKind.Officer, [Post(SideCave, 30.4f, 16.4f, FaceWest)], Carries: CardLevel.Blue), foreman);
         Sentry("side.b.1", SidePassage, 43.4f, 15.6f, FaceWest, worker);
-        Sentry("tube.b.1", TubeEast, 55f, 6.2f, FaceWest, worker, "tube.b.2");
-        Sentry("tube.b.2", TubeEast, 57.4f, 5f, FaceEast, worker, "tube.b.1");
+        Sentry("tube.b.1", FarPlatforms[0], CarStops[0] + 2.6f, RailZ0 - 2.1f, FaceSouth, worker);
         Sentry("tube.b.3", TubeEast, 72.6f, 5.4f, FaceWest, worker);
 
-        // The works (13): five in the pump hall, one walking the pipe gallery, the chief and two in the
-        // control room, two in the corridor to the amber door, two down in the pit.
+        // The works (11; R34: they were 13, and with the two parties that is where the average bot died):
+        // three in the pump hall and one on its far platform, one walking the pipe gallery, the chief and
+        // two in the control room, one in the corridor to the amber door, two down in the pit.
         Sentry("hall.1", PumpHall, 93f, 8.4f, FaceWest, worker);
-        Sentry("hall.2", PumpHall, 99.4f, 19.4f, FaceWest, worker);
         Walker("hall.3", PumpHall, worker, (105f, 12f, FaceEast), (116f, 20.4f, FaceWest));
-        Sentry("hall.4", PumpHall, 108.6f, 6.4f, FaceWest, worker);
+        Sentry("hall.4", FarPlatforms[1], CarStops[1] + 2.6f, RailZ0 - 2.1f, FaceSouth, worker);
         Sentry("hall.5", PumpHall, 117f, 11f, FaceWest, worker);
         Walker("gallery.1", PipeGallery, worker, (101f, 25.8f, FaceEast), (137f, 25.8f, FaceWest));
         Sentry("control.1", Control, 126.4f, 11.6f, FaceWest, worker);
         Sentry("control.2", Control, 134.6f, 19f, FaceWest, worker);
         Stood(CardHolders[1], Control, 136.4f, 9.6f, FaceWest, new GuardDef(GuardKind.Officer, [Post(Control, 136.4f, 9.6f, FaceWest)], Carries: CardLevel.Amber), foreman);
-        Sentry("east.1", WorksEast, 149.4f, 10.4f, FaceWest, worker, "east.2");
-        Sentry("east.2", WorksEast, 151.4f, 12.6f, FaceWest, worker, "east.1");
+        Sentry("east.1", WorksEast, 149.4f, 10.4f, FaceWest, worker);
         Sentry("pit.1", Pit, 103f, 39f, FaceNorth, worker, y: PitY);
         Sentry("pit.2", Pit, 103f, 46.4f, FaceWest, worker, y: PitY);
 
-        // The quarters (13): the house guard in dark suits, the stewards in white with pistols.
+        // The quarters (13): the house guard in Varrick's teal and open helmets, men and women (LOOKS.md);
+        // the stewards in white with pistols.
         Sentry("q.lobby.1", QuartersLobby, 160.6f, 13f, FaceWest, house);
         Walker("q.corridor.1", QuartersCorridor, house, (167f, 11.5f, FaceEast), (183.6f, 11.5f, FaceWest));
         Stood("q.bunks.1", BunksWest, 165.3f, 5.15f, FaceEast, new GuardDef(GuardKind.Soldier, Asleep: true), house, 0.45f);
-        Sentry("q.bunks.2", BunksEast, 181f, 6f, FaceSouth, house);
-        Sentry("q.armoury.1", Armoury, 180.4f, 16.4f, FaceNorth, house);
+        Sentry("q.bunks.2", BunksEast, 181f, 6f, FaceSouth, houseWoman);
+        Sentry("q.armoury.1", Armoury, 180.4f, 16.4f, FaceNorth, houseWoman);
         Stood("steward.1", Mess, 191.4f, 8.8f, FaceWest, new GuardDef(GuardKind.Officer, [Post(Mess, 191.4f, 8.8f, FaceWest)]), steward);
         Stood("steward.2", Mess, 199f, 16.4f, FaceWest, new GuardDef(GuardKind.Officer, [Post(Mess, 199f, 16.4f, FaceWest), Post(Mess, 203.4f, 7f, FaceWest)]), steward);
         Stood("steward.3", Mess, 203.6f, 12.6f, FaceWest, new GuardDef(GuardKind.Officer, [Post(Mess, 203.6f, 12.6f, FaceWest)]), steward);
-        Sentry("q.mess.1", Mess, 195.4f, 18.6f, FaceWest, house);
+        Sentry("q.mess.1", FarPlatforms[2], CarStops[2] + 2.6f, RailZ0 - 2.1f, FaceSouth, house);
         Stood(CardHolders[2], Cinema, 214.6f, 14f, FaceSouth, new GuardDef(GuardKind.Officer, [Post(Cinema, 214.6f, 14f, FaceSouth)], Carries: CardLevel.Red), house);
         Sentry("q.cinema.1", Cinema, 212f, 16.2f, FaceSouth, house);
-        Sentry("q.cinema.2", Cinema, 218.4f, 10.8f, FaceSouth, house);
+        Sentry("q.cinema.2", Cinema, 218.4f, 10.8f, FaceSouth, houseWoman);
         Sentry("q.landing.1", Landing, 227.4f, 7f, FaceWest, house);
 
         // The parties, in pairs (Gavin, 25 Dec 2026: "maybe pairs would make more sense"): nowhere until
@@ -151,7 +174,13 @@ public static partial class Lair
         Party(PartyControl, WorksEast, worker, (145f, 10.2f), (146.6f, 12.8f));
         Party(PartyQuarters, Landing, house, (225.4f, 5.6f), (228.2f, 12.4f));
 
-        // The technicians: each bolted into a side room, on their knees, until somebody lets them up.
+        // Each stretch's key to its technicians' padlock, on one of its people: it lies where he falls.
+        for (int stretch = 0; stretch < KeyHolders.Count; stretch++)
+        {
+            b.Carried(CellKeys[stretch == 0 ? 0 : stretch == 1 ? 1 : 3], KeyHolders[stretch], ItemKind.Key);
+        }
+
+        // The technicians: each locked into a side room, on their knees, until somebody lets them up.
         (float X, float Z, float Yaw, string Outfit)[] held = [(15.75f, 24.8f, FaceNorth, "technician"), (127f, 30.2f, FaceNorth, "technician_woman"), (131.6f, 4.4f, FaceWest, "technician"), (167f, 16.2f, FaceNorth, "technician_woman")];
         for (int i = 0; i < Technicians.Count; i++)
         {
@@ -160,27 +189,34 @@ public static partial class Lair
 
         // Corvane. In his car he only talks, and is nobody's target: his glass stops a round. In the
         // dining room he is held out of the level until the car has stopped (GameSim.Duel.cs).
-        b.Figure(CorvaneRiding, RideOther, new Vector3(Windows[1], FloorY, OtherZ0 + 0.75f), FaceNorth, "idle", "corvane");
-        b.Guard(Corvane, GalleryPart(GalleryNorth, 2), new Vector3(272f, GalleryY, DiningZ0 - 1.4f), FaceWest, new GuardDef(GuardKind.Officer, Wave: CorvaneWave, Hidden: true), "corvane");
+        b.Figure(CorvaneRiding, RideOther, new Vector3(CorvaneRidesAt.X, FloorY, CorvaneRidesAt.Y), FaceNorth, "idle", "corvane");
+        b.Guard(Corvane, GalleryPart(GalleryNorth, 2), new Vector3(272.1f, GalleryY, DiningZ0 - BoxStandsBack), FaceSouth, new GuardDef(GuardKind.Officer, Wave: CorvaneWave, Hidden: true), "corvane");
 
-        // Where he fights from: behind each pillar, inside each arch, at the far end, in the galleries' boxes.
-        (string Id, string Room, float X, float Z, float Y)[] covers =
-        [
-            ("duel.pillar.nw", Dining, 266.3f, 4f, FloorY), ("duel.pillar.ne", Dining, 275.3f, 4f, FloorY),
-            ("duel.pillar.sw", Dining, 266.3f, 12f, FloorY), ("duel.pillar.se", Dining, 275.3f, 12f, FloorY),
-            ("duel.aisle.n", AisleNorth, 270.6f, 0.2f, FloorY), ("duel.aisle.s", AisleSouth, 270.6f, 15.8f, FloorY),
-            ("duel.end.n", Dining, 282.4f, 3.4f, FloorY), ("duel.end.s", Dining, 282.4f, 12.6f, FloorY),
-            ("duel.gallery.n.w", GalleryPart(GalleryNorth, 0), 265.4f, 0.4f, GalleryY), ("duel.gallery.n.e", GalleryPart(GalleryNorth, 4), 279.4f, 0.4f, GalleryY),
-            ("duel.gallery.s.w", GalleryPart(GallerySouth, 0), 265.4f, 15.6f, GalleryY), ("duel.gallery.s.e", GalleryPart(GallerySouth, 4), 279.4f, 15.6f, GalleryY),
-            ("duel.gallery.n.m", GalleryPart(GalleryNorth, 2), 272.6f, 0.4f, GalleryY), ("duel.gallery.s.m", GalleryPart(GallerySouth, 2), 272.6f, 15.6f, GalleryY),
-        ];
-        foreach ((string id, string room, float x, float z, float y) in covers)
+        // Where he fights from. A gallery's box: at the balustrade to fire, back against the wall to
+        // wait and to move. An aisle's arch: inside the jamb to fire, along behind the wall to wait.
+        (string Box, int Part, float X)[] boxes = [("w", 0, 265.1f), ("m", 2, 272.1f), ("e", 4, 280.5f)];
+        (string Arch, float FireX, float BackX)[] arches = [("w", 269.4f, 271.4f), ("e", 274.8f, 272.8f)];
+        foreach ((string side, string gallery, string aisle, float edge, float away) in new[] { ("n", GalleryNorth, AisleNorth, DiningZ0, -1f), ("s", GallerySouth, AisleSouth, DiningZ1, 1f) })
         {
-            b.Pad(id, room, new Vector3(x, y, z), FaceWest);
+            float yaw = away < 0f ? FaceSouth : FaceNorth;
+            foreach ((string box, int part, float x) in boxes)
+            {
+                b.Pad($"duel.gallery.{side}.{box}", GalleryPart(gallery, part), new Vector3(x, GalleryY, edge + away * BoxStandsBack), yaw);
+                b.Pad($"duel.gallery.{side}.{box}.back", GalleryPart(gallery, part), new Vector3(x, GalleryY, edge + away * BoxWaitsBack), yaw);
+            }
+
+            foreach ((string arch, float fireX, float backX) in arches)
+            {
+                b.Pad($"duel.arch.{side}.{arch}", aisle, new Vector3(fireX, FloorY, edge + away * ArchStandsBack), yaw);
+                b.Pad($"duel.arch.{side}.{arch}.back", aisle, new Vector3(backX, FloorY, edge + away * ArchWaitsBack), yaw);
+            }
+
+            b.Pad($"duel.way.{side}", ServiceWay(side), new Vector3(287.4f, FloorY, edge + away * 1.35f), FaceWest);
         }
 
-        // Let go, he leaves by the service door at the far end of the south aisle.
-        b.Pad(CorvaneLeavesBy, AisleSouth, new Vector3(283.2f, FloorY, 16.6f), FaceEast);
+        // Round the back of the lift: the way from one side to the other, and the way out if he is let go.
+        b.Pad("duel.way.back", ServiceBack, new Vector3(290.4f, FloorY, 8f), FaceNorth);
+        b.Pad(CorvaneLeavesBy, ServiceBack, new Vector3(290.4f, FloorY, 9.6f), FaceSouth);
 
         // You start in the corner of the room behind the back door, out of the line of its doorway: the
         // two on the first ledge look straight down it now and then, and should not have you for nothing.
@@ -211,7 +247,12 @@ public static partial class Lair
         ],
         Loadout = [new LoadoutItem("kolt_varga_74"), new LoadoutItem("halden_s"), new LoadoutItem("harrow12"), new LoadoutItem("grenade", 4)],
         Kit = [.. Enumerable.Repeat(ItemKind.Charge, ChargesIssued)],
-        SafeRooms = [.. Cells],
+
+        // The tubes are drawn lighter than they were so that they can be seen (R34); to the garrison's
+        // eyes they are as dark as before. Without this the light alone cost the average bot the walk.
+        Senses = new SensesDef { DarkBelow = SeenDarkBelow, LitAbove = SeenLitAbove },
+        SafeRooms = [.. WaysOut],
+        NearestSafeRoom = true,
         Bypass = new BypassDef("TIE CLIP") { Uses = 1, Upto = CardLevel.Amber, Hint = ClipHint, SetMessage = ClipSet, DoneMessage = ClipDone, RefusedMessage = ClipRefused },
         Ride = new RideDef(RideCar, CarDoorIn, CarDoorOut)
         {
@@ -221,7 +262,8 @@ public static partial class Lair
         Duel = new DuelDef(Corvane)
         {
             Rooms = [Dining, AisleNorth, AisleSouth, "stair.n.foot", "stair.s.foot"],
-            Covers = [.. CorvaneCovers], HealthScale = CorvaneHealthScale, BeginLine = DuelBegins, BeatenLine = DuelBeaten, SparedLine = DuelSpared, LeavesBy = CorvaneLeavesBy,
+            Covers = [.. CorvaneCovers], Backs = [.. CorvaneBacks], Ways = [.. CorvaneWays], Open = [Dining, "stair.n.foot", "stair.s.foot"],
+            HealthScale = CorvaneHealthScale, BeginLine = DuelBegins, BeatenLine = DuelBeaten, SparedLine = DuelSpared, LeavesBy = CorvaneLeavesBy,
         },
 
         // The lift is on his word: it does not answer until he is beaten.

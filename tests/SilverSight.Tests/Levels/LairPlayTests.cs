@@ -23,13 +23,12 @@ public sealed class LairPlayTests(ITestOutputHelper output)
     /// <summary>Fights Corvane with a bot until he is beaten, the player is down, or time runs out.</summary>
     internal static bool FightCorvane(GameSim sim, BotSkill skill, uint seed, float atMostSeconds)
     {
-        FighterBot bot = new(sim, skill, seed, weapon: 1);
+        // It holds its ground: with nothing of him in view it waits where it is for him to show himself,
+        // and does not go looking. It aims at whatever of him shows over his cover (LairDuelBot).
+        LairDuelBot bot = new(sim, skill, seed, LairRun.Guard(sim, Lair.Corvane));
         for (int i = 0; i < atMostSeconds * 60f && !sim.DuelBeaten && !sim.PlayerDead; i++)
         {
-            // It holds its ground: with nobody in view it waits where it is for him to show himself, and
-            // does not go looking. (The bot's own way of looking is to walk straight at him, table or no.)
-            PlayerCommand next = bot.Next();
-            sim.Step(bot.SeesSomeone ? next : next with { Move = Vector2.Zero }, LairTests.Step);
+            sim.Step(bot.Next(), LairTests.Step);
         }
 
         return sim.DuelBeaten;
@@ -52,7 +51,9 @@ public sealed class LairPlayTests(ITestOutputHelper output)
         int free = 0;
         void Free(float x, float z)
         {
-            run.UseAt(x, z, 8f, () => sim.People.HostagesSafe == free + 1, height: 0.9f);
+            // Hold Use on them until they get up; they make their own way out from there.
+            int figure = LairRun.Figure(level, Lair.Technicians[free]);
+            run.UseAt(x, z, 8f, () => sim.People.PersonOf(figure)!.State is PersonState.Leaving or PersonState.Safe, height: 0.9f);
             free++;
         }
 
@@ -61,6 +62,12 @@ public sealed class LairPlayTests(ITestOutputHelper output)
         run.Walk((8f, 5.4f), (19f, 5.6f), (22.3f, 7f), (22.3f, 13.5f));
         if (secret)
         {
+            // The tubes' technician: no key in hand yet, so the padlock is shot off.
+            run.Walk((15.75f, 20f));
+            int padlock = LairRun.Device(level, Lair.CellLocks[0]);
+            run.Take(SilverSight.Sim.Weapons.Arsenal.KoltVarga74.Id);
+            run.FireAt(() => level.Def.Devices[padlock].Position, 8, () => sim.Devices.Status[padlock].Opened);
+            Assert.True(sim.Devices.Status[padlock].Opened);
             run.Walk((15.75f, 20.6f), (15.75f, 23.5f));
             Free(15.75f, 24.8f);
             run.Walk((15.75f, 20.6f));
@@ -102,11 +109,18 @@ public sealed class LairPlayTests(ITestOutputHelper output)
                 Assert.Equal(0, sim.Explosions);
             }
 
-            run.Walk((105f, 26.4f), (118f, 25.2f), (126f, 25.6f), (127f, 26.4f), (127f, 28.8f));
-            Free(127f, 30.2f);
-            run.Walk((127f, 26.2f), (132f, 25.6f), (132f, 22.4f), (134.8f, 20.4f), (134.8f, 12f), (130f, 9f), (130f, 4.9f));
+            // The works' key is on a man in the control room: there first, by the gallery's door; then
+            // the room off the control room, and back to the one off the gallery.
+            run.Walk((105f, 26.4f), (118f, 25.2f), (126f, 25.6f), (132f, 25.6f), (132f, 22.4f), (134.8f, 20.4f), (134.8f, 12f), (128f, 11.8f), (126.4f, 11.7f));
+            Assert.Contains(Lair.CellKeys[1], sim.Devices.Keys);
+            run.Walk((130f, 9f), (130f, 4.9f));
+            free = 2;
             Free(131.6f, 4.4f);
-            run.Walk((130f, 8.4f), (134.6f, 11.4f));
+            run.Walk((130f, 8.4f), (134.8f, 12f), (134.8f, 20.4f), (132f, 22.4f), (132f, 25.6f), (127f, 26.4f), (127f, 28.8f));
+            free = 1;
+            Free(127f, 30.2f);
+            free = 3;
+            run.Walk((127f, 26.2f), (132f, 25.6f), (132f, 22.4f), (134.8f, 20.4f), (134.8f, 12f), (134.6f, 11.4f));
         }
         else
         {
@@ -121,8 +135,11 @@ public sealed class LairPlayTests(ITestOutputHelper output)
         run.Walk((154f, 11.5f), (160f, 11.5f), (167f, 11.5f));
         if (secret)
         {
+            Assert.Contains(Lair.CellKeys[3], sim.Devices.Keys);
             run.Walk((167f, 14.6f));
             Free(167f, 16.2f);
+            run.Wait(30f, () => sim.People.HostagesSafe == 4);
+            Assert.Equal(4, sim.People.HostagesSafe);
             run.Wait(0.2f);
             Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("technicians"));
             run.Walk((167f, 11.5f));
@@ -143,7 +160,7 @@ public sealed class LairPlayTests(ITestOutputHelper output)
         LairRuleTests.RideAcross(sim, run);
         Assert.True(sim.RideOfferHeard);
         run.Wait(0.2f);
-        run.Walk((252.6f, 9f), (257.6f, 9f), (259.4f, 5f));
+        run.Walk((252.6f, 9f), LairFightTests.DuelStand);
         Assert.True(sim.DuelBegun);
 
         // The duel, fought by a bot of the skill the clearance is meant for (CAMPAIGN: average, good,
@@ -155,7 +172,10 @@ public sealed class LairPlayTests(ITestOutputHelper output)
 
         float health = sim.Vitals.Health + sim.Vitals.Armour;
         double began = sim.Seconds;
-        bool beaten = FightCorvane(sim, covert ? BotSkill.NearPerfect : secret ? BotSkill.Good : BotSkill.Average, 7, 240f);
+        // (A good shot at every clearance below Covert: this test is of the mission's order, and who
+        // should win the duel is the next test's and LairFightTests'. The duel is minutes long now, and
+        // an average bot on an off day ran this one out of time.)
+        bool beaten = FightCorvane(sim, covert ? BotSkill.NearPerfect : BotSkill.Good, 7, 300f);
         output.WriteLine($"{clearance}: the duel took {sim.Seconds - began:0} s and cost {health - sim.Vitals.Health - sim.Vitals.Armour:0} of {health:0}; shots {sim.Mission.Stats.Shots}, hits {sim.Mission.Stats.Hits}.");
         Assert.True(beaten, $"The bot did not beat him: dead {sim.PlayerDead}, he has {sim.Guards.DuellistLeft:0} left.");
         run.Wait(0.3f);
@@ -167,7 +187,7 @@ public sealed class LairPlayTests(ITestOutputHelper output)
         {
             for (int i = 0; i < 60 * 60 && corvane.IsAlive; i++)
             {
-                sim.Step(new Trigger(sim).At(corvane.Position + Vector3.UnitY * 1.25f), LairTests.Step);
+                sim.Step(new Trigger(sim).At(corvane.Position + Vector3.UnitY * 1.62f), LairTests.Step);
             }
 
             Assert.False(corvane.IsAlive);
@@ -204,7 +224,7 @@ public sealed class LairPlayTests(ITestOutputHelper output)
     }
 
     [Theory]
-    [InlineData("agent", "average", 12, 9)]
+    [InlineData("agent", "average", 12, 8)]
     [InlineData("secret", "average", 12, 0)]
     [InlineData("secret", "good", 12, 7)]
     [InlineData("covert", "good", 12, 0)]
@@ -227,7 +247,7 @@ public sealed class LairPlayTests(ITestOutputHelper output)
             LairRun run = new(sim);
             LairRuleTests.RideAcross(sim, run);
             sim.Vitals.AddArmour(difficulty.ArmourToFind ? SilverSight.Sim.Player.PlayerVitals.MaxArmour : 0f);
-            run.Walk((252.6f, 9f), (257.6f, 9f), (259.4f, 5f));
+            run.Walk((252.6f, 9f), LairFightTests.DuelStand);
             double began = sim.Seconds;
             bool beaten = FightCorvane(sim, skill, seed, 240f);
             won += beaten ? 1 : 0;

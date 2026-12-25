@@ -15,7 +15,8 @@ public sealed partial class GameSim
 
     private int _duelGuard = -2;
     private bool[]? _duelRooms;
-    private Vector3[] _duelCovers = [];
+    private Vector3[] _duelCovers = [], _duelBacks = [], _duelWays = [];
+    private bool[]? _duelOpen;
     private Vector3? _duelExit;
     private bool _duelPlaced;
     private float _duelLowered;
@@ -61,6 +62,17 @@ public sealed partial class GameSim
             }
 
             _duelCovers = [.. duel.Covers.Select(Level.FindPad).OfType<PadDef>().Select(pad => pad.Position)];
+            _duelBacks = [.. duel.Backs.Select(Level.FindPad).OfType<PadDef>().Select(pad => pad.Position)];
+            _duelWays = [.. duel.Ways.Select(Level.FindPad).OfType<PadDef>().Select(pad => pad.Position)];
+            _duelOpen = new bool[Level.Rooms.Count];
+            foreach (string id in duel.Open)
+            {
+                if (Level.RoomIndex(id) is >= 0 and int room)
+                {
+                    _duelOpen[room] = true;
+                }
+            }
+
             _duelExit = duel.LeavesBy is string by ? Level.FindPad(by)?.Position : null;
         }
 
@@ -91,7 +103,10 @@ public sealed partial class GameSim
             }
 
             DuelBegun = true;
-            Guards.BeginDuel(_duelGuard, _duelCovers, duel.StandMinSeconds, duel.StandMaxSeconds, duel.RunSpeed, duel.ShotGapSeconds, duel.HitScale, duel.DamageScale);
+            Guards.SetDuelGround(_duelBacks.Length == _duelCovers.Length ? _duelBacks : [], _duelOpen ?? [], _duelWays, duel.FlinchEverySeconds);
+            float longer = Guards.Tuning.ReactionSeconds * duel.StandPerReaction;
+            Guards.BeginDuel(_duelGuard, _duelCovers, duel.StandMinSeconds + longer, duel.StandMaxSeconds + longer, duel.RunSpeed,
+                duel.ShotGapSeconds + Guards.Tuning.ReactionSeconds * duel.GapPerReaction, duel.HitScale, duel.DamageScale);
             SayInDuel(duel.BeginLine);
         }
 
@@ -113,9 +128,10 @@ public sealed partial class GameSim
         }
 
         // The weapon put away, where he can see it: that is the answer he was waiting for.
-        Vector3 chest = body.Position + Vector3.UnitY * 1.3f;
-        bool lowered = Weapons.Phase == WeaponPhase.Holstered && Vector3.Distance(chest, Player.Eye) < DuelSpareMetres
-            && Level.HasLineOfSight(State, Player.Eye, chest, Player.Room);
+        // (Eye to eye: behind a balustrade his chest may be hidden from the floor, and he can see well enough.)
+        Vector3 eyes = Guards.EyeOf(_duelGuard);
+        bool lowered = Weapons.Phase == WeaponPhase.Holstered && Vector3.Distance(eyes, Player.Eye) < DuelSpareMetres
+            && Level.HasLineOfSight(State, Player.Eye, eyes, Player.Room);
         _duelLowered = lowered ? _duelLowered + stepSeconds : 0f;
         if (_duelLowered >= duel.LowerSeconds)
         {

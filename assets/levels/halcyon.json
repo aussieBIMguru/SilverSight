@@ -7247,7 +7247,8 @@
         "RestoreSeconds": 0,
         "Says": null,
         "Needed": false,
-        "Armoured": false
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.reader.office",
@@ -7275,7 +7276,8 @@
         "RestoreSeconds": 0,
         "Says": null,
         "Needed": false,
-        "Armoured": false
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.lock.closet",
@@ -7303,7 +7305,8 @@
         "RestoreSeconds": 0,
         "Says": null,
         "Needed": false,
-        "Armoured": false
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.breaker",
@@ -7334,7 +7337,8 @@
         "RestoreSeconds": 0,
         "Says": null,
         "Needed": false,
-        "Armoured": false
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.mic",
@@ -7362,7 +7366,8 @@
         "RestoreSeconds": 0,
         "Says": null,
         "Needed": false,
-        "Armoured": false
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.reader.vault",
@@ -7390,7 +7395,8 @@
         "RestoreSeconds": 0,
         "Says": null,
         "Needed": false,
-        "Armoured": false
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.generator",
@@ -7428,7 +7434,8 @@
         "RestoreSeconds": 0,
         "Says": null,
         "Needed": true,
-        "Armoured": false
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.spot.charge",
@@ -7456,7 +7463,8 @@
         "RestoreSeconds": 0,
         "Says": null,
         "Needed": false,
-        "Armoured": false
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.terminal",
@@ -7527,7 +7535,8 @@
         "RestoreSeconds": 0,
         "Says": null,
         "Needed": false,
-        "Armoured": false
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.spot.copier",
@@ -7555,7 +7564,8 @@
         "RestoreSeconds": 0,
         "Says": null,
         "Needed": false,
-        "Armoured": false
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.spot.bug",
@@ -7583,7 +7593,8 @@
         "RestoreSeconds": 0,
         "Says": null,
         "Needed": false,
-        "Armoured": false
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.spot.tracker",
@@ -7611,7 +7622,8 @@
         "RestoreSeconds": 0,
         "Says": null,
         "Needed": false,
-        "Armoured": false
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "wing.safe",
@@ -7643,7 +7655,8 @@
         "RestoreSeconds": 0,
         "Says": null,
         "Needed": false,
-        "Armoured": false
+        "Armoured": false,
+        "ShotOpens": false
       }
     ],
     "Items": [
@@ -8017,7 +8030,8 @@
       "Duel": null,
       "Bypass": null,
       "Falls": [],
-      "PartiesPressFrom": 0
+      "PartiesPressFrom": 0,
+      "NearestSafeRoom": false
     },
     "Passing": null,
     "NoFallDamage": false,

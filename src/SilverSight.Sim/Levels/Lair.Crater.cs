@@ -49,24 +49,41 @@ public static partial class Lair
     /// <summary>The height of the lava lake at the bottom of the crater.</summary>
     public const float LakeY = -34f;
 
-    /// <summary>The sills and heads of the car's windows, how wide one is, and where their middles are along the car.</summary>
-    public const float WindowSill = 1f, WindowHead = 2.05f, WindowWidth = 1.7f;
+    /// <summary>
+    /// The sill and head of the cars' windows, and where one starts and ends along the car: one long
+    /// window down each side (R34; they were three small ones a side, and nothing could be made out).
+    /// </summary>
+    public const float WindowSill = 0.9f, WindowHead = 2.25f, WindowX0 = 241.2f, WindowX1 = 248.4f;
 
-    /// <inheritdoc cref="WindowSill"/>
-    public static IReadOnlyList<float> Windows { get; } = [242.5f, 244.8f, 247.1f];
+    /// <summary>Where the slim posts stand in each long window, along the car.</summary>
+    public static IReadOnlyList<float> WindowPosts { get; } = [243.6f, 246f];
 
-    private const float CarX0 = 240.6f, CarX1 = 249f, CarZ0 = 7.2f, CarZ1 = 10.8f, OtherZ0 = 13.2f, OtherZ1 = 16.8f, CarHead = 2.6f;
+    /// <summary>How far apart the two cars run, side to side, in metres: near enough to see a man's face.</summary>
+    public const float CarGap = 1.4f;
+
+    /// <summary>Where Corvane stands in his car on the ride, in plan: at his glass, opposite the middle of yours.</summary>
+    public static readonly Vector2 CorvaneRidesAt = new(244.8f, OtherZ0 + 0.5f);
+
+    private const float CarX0 = 240.6f, CarX1 = 249f, CarZ0 = 7.2f, CarZ1 = 10.8f, OtherZ0 = CarZ1 + CarGap, OtherZ1 = OtherZ0 + 3.6f, CarHead = 2.6f, SillDepth = 0.15f;
     private const float DiningX0 = 256.3f, DiningX1 = 284f, DiningZ0 = 1.5f, DiningZ1 = 14.5f, DiningHead = 7.2f, StripDepth = 3.5f, StairX0 = 258f, StairX1 = 263.1f, StairWidth = 2f;
 
     private static readonly RoomLook Station = new("marble_wall", "floor_marble", "ceiling_plaster");
     private static readonly RoomLook CarLook = new("carriage_panel", "carpet_grey", "carriage_panel");
-    private static readonly RoomLook Air = new("crater_wall", "lava", "crater_wall");
+    private static readonly RoomLook OtherLook = new("lair_wall", "carpet_red", "ceiling_plaster");
+    private static readonly RoomLook Air = new("gun_steel", "gun_steel", "gun_steel");
+    private static readonly RoomLook GapLook = new("crater_wall", "lava", "crater_wall");
     private static readonly RoomLook DiningLook = new("wall_damask", "floor_marble", "ceiling_plaster");
     private static readonly RoomLook AisleLook = new("wall_panelled", "parquet", "wood_dark");
     private static readonly RoomLook GalleryLook = new("wall_damask", "parquet", "ceiling_plaster");
     private static readonly RoomLook MarbleFrame = new("door_frame", "floor_marble", "door_frame");
 
-    private static readonly Vector3 CraterZenith = new(0.05f, 0.02f, 0.02f), CraterHaze = new(0.42f, 0.14f, 0.05f);
+    // The sky over the crater is night, cold and dark, so that the rim stands against it; the haze in the
+    // crater itself is the lake's red. (R34: both were the same red, and the rim was lost in the sky.)
+    private static readonly Vector3 CraterZenith = new(0.015f, 0.02f, 0.05f), CraterSky = new(0.07f, 0.06f, 0.11f), CraterHaze = new(0.42f, 0.14f, 0.05f);
+    private static readonly FogDef CraterFog = new(CraterHaze, 110f, 620f);
+
+    /// <summary>A height no pane of glass is drawn at: for the far side of an opening that has its glass already.</summary>
+    private const float NoPane = 0.001f;
     private static readonly Vector3 Chandelier = new(1.3f, 1.1f, 0.78f);
 
     private static readonly DoorDef CarIn = new(DoorKind.Slide, "door_metal", OpenSeconds: 0.7f, HoldSeconds: 2.5f);
@@ -79,15 +96,20 @@ public static partial class Lair
     /// <summary>Inside a car: its own lamps, and the crater's red through the glass.</summary>
     private static RoomDef InCar(RoomDef room) => room with
     {
-        Ambient = new Vector3(0.2f, 0.15f, 0.12f), Fog = new FogDef(CraterHaze, 70f, 480f), TextureMetres = CarHead, Hum = 0.6f,
-        RailTexture = "window_pane", RailHeight = WindowHead - WindowSill,
+        Ambient = new Vector3(0.2f, 0.15f, 0.12f), Fog = CraterFog, TextureMetres = CarHead, Hum = 0.6f,
+        RailTexture = "car_glass", RailHeight = WindowHead - WindowSill,
+    };
+
+    /// <summary>Inside his car: every lamp lit, pale walls, so that a man in a dark suit stands out against them from across the gap.</summary>
+    private static RoomDef InOtherCar(RoomDef room) => room with
+    {
+        Ambient = new Vector3(0.62f, 0.56f, 0.46f), Fog = CraterFog, TextureMetres = CarHead, RailHeight = NoPane,
     };
 
     /// <summary>The open crater outside a window: no roof, nothing to stand on.</summary>
     private static RoomDef Outside(RoomDef room) => room with
     {
-        OpenSky = true, Ambient = new Vector3(0.4f, 0.16f, 0.08f), Fog = new FogDef(CraterHaze, 70f, 480f), LightCell = 2f,
-        RailTexture = "window_pane", RailHeight = WindowHead - WindowSill,
+        OpenSky = true, Ambient = new Vector3(0.4f, 0.16f, 0.08f), Fog = CraterFog, LightCell = 2f, RailHeight = NoPane,
     };
 
     /// <summary>Varrick's own rooms: chandeliers, and no expense.</summary>
@@ -101,31 +123,45 @@ public static partial class Lair
 
         // The two cars. Yours has a door at each end; his has none you will ever use.
         string car = b.Box(RideCar, CarX0, CarZ0, CarX1, CarZ1, FloorY, CarHead, CarLook, InCar);
-        string other = b.Box(RideOther, CarX0, OtherZ0, CarX1, OtherZ1, FloorY, CarHead, CarLook, InCar);
+        string other = b.Box(RideOther, CarX0, OtherZ0, CarX1, OtherZ1, FloorY, CarHead, OtherLook, InOtherCar);
         b.Doorway(platform, car, CarDoorIn, 1.6f, 2.2f, Frame, CarIn);
         string arrive = b.Box(RideArrive, 249.6f, 4.3f, 256f, 13.7f, FloorY, 4f, Station, InStation);
         b.Doorway(car, arrive, CarDoorOut, 1.6f, 2.2f, Frame, CarOut);
         b.Lamp("ride.car.lamp", car, new Vector3(244.8f, CarHead - 0.12f, 9f), new Vector3(1.05f, 0.9f, 0.7f), 7f);
-        b.Lamp("ride.other.lamp", other, new Vector3(244.8f, CarHead - 0.12f, 15f), new Vector3(1.15f, 1f, 0.8f), 7f);
+        b.Lamp("ride.other.lamp.w", other, new Vector3(242.8f, CarHead - 0.12f, OtherZ0 + 1.6f), new Vector3(1.5f, 1.35f, 1.1f), 7f);
+        b.Lamp("ride.other.lamp.e", other, new Vector3(246.8f, CarHead - 0.12f, OtherZ0 + 1.6f), new Vector3(1.5f, 1.35f, 1.1f), 7f);
         b.Lamp("ride.arrive.lamp", arrive, new Vector3(252.8f, 3.85f, 9f), Chandelier, 10f);
 
-        // Windows: a pane each, onto a sliver of open air. The south ones look across the gap into his car.
-        string anywhere = string.Empty;
-        for (int i = 0; i < Windows.Count; i++)
+        // One long window down each side of each car. Outside yours is a steel sill a hand deep, and
+        // beyond the sill nothing: the lake is thirty metres down. (The sill is a room, because a
+        // window's foot is the higher of the two floors it joins; the air beyond it is a room whose
+        // floor is the lake's own.) Only your car draws glass: looking through four panes at a man
+        // was the muddle.
+        string north = b.Box("ride.air.n", WindowX0, CarZ0 - SillDepth, WindowX1, CarZ0, WindowSill, WindowSill, Air, Outside);
+        b.Link(car, north, fence: true, head: WindowHead);
+        string near = b.Box("ride.air.s", WindowX0, CarZ1, WindowX1, CarZ1 + SillDepth, WindowSill, WindowSill, Air, Outside);
+        string gap = b.Box("ride.gap", WindowX0, CarZ1 + SillDepth, WindowX1, OtherZ0 - SillDepth, LakeY - 0.06f, LakeY - 0.06f, GapLook, room => Outside(room) with
         {
-            float x0 = Windows[i] - WindowWidth / 2f, x1 = Windows[i] + WindowWidth / 2f;
-            string north = b.Box($"ride.air.n.{i + 1}", x0, CarZ0 - 1f, x1, CarZ0, WindowSill, WindowSill, Air, Outside);
-            b.Link(car, north, fence: true, head: WindowHead);
-            string south = b.Box($"ride.air.s.{i + 1}", x0, CarZ1, x1, OtherZ0, WindowSill, WindowSill, Air, Outside);
-            b.Link(car, south, fence: true, head: WindowHead);
-            b.Link(other, south, fence: true, head: WindowHead);
-            anywhere = north;
+            Ambient = new Vector3(1.2f, 1.05f, 0.95f), TextureMetres = 12f, FloorFlow = new Vector2(0.5f, 0.2f),
+        });
+        string far = b.Box("ride.air.o", WindowX0, OtherZ0 - SillDepth, WindowX1, OtherZ0, WindowSill, WindowSill, Air, Outside);
+        b.Link(car, near, fence: true, head: WindowHead);
+        b.Link(near, gap, fence: true, head: WindowHead);
+        b.Link(gap, far, fence: true, head: WindowHead);
+        b.Link(far, other, fence: true, head: WindowHead);
 
-            // His glass is not yours: it stops a round. (Nothing on the ride can be settled with a gun.)
-            b.Prop($"ride.other.pane.{i + 1}", other, new Vector3(x0, WindowSill, OtherZ0), new Vector3(x1, WindowHead, OtherZ0 + 0.05f), "armoured_glass", 1.1f);
+        // His glass is not yours: it stops a round. (Nothing on the ride can be settled with a gun.)
+        b.Prop("ride.other.pane", other, new Vector3(WindowX0, WindowSill, OtherZ0), new Vector3(WindowX1, WindowHead, OtherZ0 + 0.05f), "armoured_glass", WindowHead - WindowSill);
+
+        // The posts in your own windows, and the brass rail along each sill.
+        for (int i = 0; i < WindowPosts.Count; i++)
+        {
+            float x = WindowPosts[i];
+            b.Prop($"ride.car.post.n.{i + 1}", car, new Vector3(x - 0.05f, WindowSill, CarZ0), new Vector3(x + 0.05f, WindowHead, CarZ0 + 0.08f), "gun_steel", 1f);
+            b.Prop($"ride.car.post.s.{i + 1}", car, new Vector3(x - 0.05f, WindowSill, CarZ1 - 0.08f), new Vector3(x + 0.05f, WindowHead, CarZ1), "gun_steel", 1f);
         }
 
-        BuildCraterScenery(b, anywhere, other);
+        BuildCraterScenery(b, north, other);
         BuildDiningRoom(b, arrive);
     }
 
@@ -140,20 +176,15 @@ public static partial class Lair
         float z = OtherZ0 - skin;
         b.Scenery("ride.other.skin.low", other, new Vector3(CarX0, -0.5f, z), new Vector3(CarX1, WindowSill, OtherZ0), "lair_car", CarHead + 0.7f);
         b.Scenery("ride.other.skin.high", other, new Vector3(CarX0, WindowHead, z), new Vector3(CarX1, CarHead + 0.2f, OtherZ0), "lair_car", CarHead + 0.7f);
-        float from = CarX0;
-        for (int i = 0; i <= Windows.Count; i++)
-        {
-            float until = i < Windows.Count ? Windows[i] - WindowWidth / 2f : CarX1;
-            b.Scenery($"ride.other.skin.pier.{i}", other, new Vector3(from, WindowSill, z), new Vector3(until, WindowHead, OtherZ0), "lair_car", CarHead + 0.7f);
-            from = i < Windows.Count ? Windows[i] + WindowWidth / 2f : CarX1;
-        }
-
+        b.Scenery("ride.other.skin.pier.w", other, new Vector3(CarX0, WindowSill, z), new Vector3(WindowX0, WindowHead, OtherZ0), "lair_car", CarHead + 0.7f);
+        b.Scenery("ride.other.skin.pier.e", other, new Vector3(WindowX1, WindowSill, z), new Vector3(CarX1, WindowHead, OtherZ0), "lair_car", CarHead + 0.7f);
         b.Scenery("ride.other.roof", other, new Vector3(CarX0 - 0.1f, CarHead, OtherZ0 - 0.1f), new Vector3(CarX1 + 0.1f, CarHead + 0.2f, OtherZ1 + 0.1f), "hull_plate", 2f);
         b.Scenery("ride.other.under", other, new Vector3(CarX0, -0.5f, OtherZ0), new Vector3(CarX1, 0f, OtherZ1), "hull_plate", 2f);
 
         // The two beams, the same all the way across, so they need not move.
+        float farBeam = (OtherZ0 + OtherZ1) / 2f;
         b.Scenery("crater.beam.near", air, new Vector3(PassingFrom - 200f, -1.1f, 8.4f), new Vector3(PassingFrom + PassingSpan + 200f, -0.5f, 9.6f), "monorail_beam", 2f);
-        b.Scenery("crater.beam.far", air, new Vector3(PassingFrom - 200f, -1.1f, 14.4f), new Vector3(PassingFrom + PassingSpan + 200f, -0.5f, 15.6f), "monorail_beam", 2f);
+        b.Scenery("crater.beam.far", air, new Vector3(PassingFrom - 200f, -1.1f, farBeam - 0.6f), new Vector3(PassingFrom + PassingSpan + 200f, -0.5f, farBeam + 0.6f), "monorail_beam", 2f);
 
         // The rock the cars come out of: a face all round the two beams' mouth, standing in the gap
         // between the platform and the car so that it is inside no room. It goes by with the crater, and
@@ -173,26 +204,25 @@ public static partial class Lair
         b.Passing("crater.mouth.over", air, new Vector3(darkX0, doorHead, doorZ0), new Vector3(darkX1, CarHead + 0.6f, doorZ1), "gun_black", 2f);
         b.Passing("crater.mouth.under", air, new Vector3(darkX0, -1.2f, doorZ0), new Vector3(darkX1, FloorY, doorZ1), "gun_black", 2f);
 
-        // The crater's far sides: a long way off, and too big to seem to move.
-        b.Scenery("crater.wall.north", air, new Vector3(-200f, LakeY, -150f), new Vector3(700f, 120f, -144f), "crater_wall", 40f);
-        b.Scenery("crater.wall.south", air, new Vector3(-200f, LakeY, 170f), new Vector3(700f, 120f, 176f), "crater_wall", 40f);
+        BuildRim(b, air);
 
-        // What goes by: pylons under the far beam, spires of rock out of the lake, gantries with lamps on.
+        // What goes by: pylons under the far beam, rocks standing out of the lake, gantries with lamps on.
         for (int i = 0; i < 16; i++)
         {
             float x = 262f + i * 40f;
-            b.Passing($"crater.pylon.{i + 1}", air, new Vector3(x, LakeY, 14.5f), new Vector3(x + 1.6f, -1.1f, 15.5f), "monorail_beam", 3f);
-            b.Passing($"crater.pylon.arm.{i + 1}", air, new Vector3(x - 0.4f, -1.9f, 8.2f), new Vector3(x + 2f, -1.1f, 15.8f), "hull_plate", 2f);
+            b.Passing($"crater.pylon.{i + 1}", air, new Vector3(x, LakeY, farBeam - 0.5f), new Vector3(x + 1.6f, -1.1f, farBeam + 0.5f), "monorail_beam", 3f);
+            b.Passing($"crater.pylon.arm.{i + 1}", air, new Vector3(x - 0.4f, -1.9f, 8.2f), new Vector3(x + 2f, -1.1f, farBeam + 0.8f), "hull_plate", 2f);
         }
 
         for (int i = 0; i < 22; i++)
         {
-            // Spires: some near enough to flick past, some far enough to drift.
-            bool northSide = i % 2 == 0;
-            float x = 268f + i * 28.6f + Chance(i, 1) * 14f, away = 13f + Chance(i, 2) * (i % 3 == 0 ? 12f : 70f);
-            float width = 3f + Chance(i, 3) * 9f, height = 8f + Chance(i, 4) * 38f;
-            float near = northSide ? CarZ0 - 1.4f - away : OtherZ1 + 1.2f + away;
-            b.Passing($"crater.spire.{i + 1}", air, new Vector3(x, LakeY, northSide ? near - width : near), new Vector3(x + width, LakeY + 28f + height, northSide ? near : near + width), "lava_rock", 6f, Chance(i, 5) * 40f - 20f);
+            // Rocks in the lake, seen from above as islands of black in it: most stay below the cars,
+            // so the lake, the rim and the sky are never shut out; one in five stands up past them.
+            bool northSide = i % 2 == 0, tall = i % 5 == 2;
+            float x = 268f + i * 28.6f + Chance(i, 1) * 14f, away = SpireKeepsOff + Chance(i, 2) * (i % 3 == 0 ? 20f : 90f);
+            float width = 4f + Chance(i, 3) * 12f, height = tall ? 40f + Chance(i, 4) * 22f : 6f + Chance(i, 4) * 20f;
+            float near = northSide ? CarZ0 - away : OtherZ1 + away;
+            b.Passing($"crater.spire.{i + 1}", air, new Vector3(x, LakeY, northSide ? near - width : near), new Vector3(x + width, LakeY + height, northSide ? near : near + width), "lava_rock", 6f, Chance(i, 5) * 40f - 20f);
         }
 
         for (int i = 0; i < 6; i++)
@@ -235,16 +265,28 @@ public static partial class Lair
             string before = up[^1];
             for (int i = 0; i + 1 < GalleryCuts.Count; i++)
             {
-                string length = b.Box(GalleryPart(gallery, i), GalleryCuts[i], z0, GalleryCuts[i + 1], z1, GalleryY, DiningHead, GalleryLook, room => InDining(room) with { RailHeight = 1f, RailTexture = "railing" });
+                // A walled length is only a passage along the outer wall: whoever goes from box to box
+                // goes along the back of the gallery, and not along its front in view of the room (R34).
+                bool box = i % 2 == 0;
+                float partZ0 = box || north ? z0 : z1 - GalleryPassage, partZ1 = box || !north ? z1 : z0 + GalleryPassage;
+                string length = b.Box(GalleryPart(gallery, i), GalleryCuts[i], partZ0, GalleryCuts[i + 1], partZ1, GalleryY, DiningHead, GalleryLook, room => InDining(room) with { RailHeight = NoPane });
                 b.Link(before, length);
                 if (i % 2 == 0)
                 {
                     b.Link(length, dining, fence: true);
                     b.Lamp($"gallery.{side}.lamp.{i + 1}", length, new Vector3((GalleryCuts[i] + GalleryCuts[i + 1]) / 2f, DiningHead - 0.15f, middle), Chandelier * 0.7f, 8f);
+
+                    // A box's front is a marble balustrade, solid: a man stood back from it is not seen
+                    // from the floor at all, and a man at it shows from the chest up (R34: it was a wire
+                    // rail, and Corvane was in plain view the whole length of both galleries).
+                    float front = north ? z1 - BalustradeDepth : z0;
+                    b.Prop($"gallery.{side}.balustrade.{i + 1}", length, new Vector3(GalleryCuts[i], GalleryY, front), new Vector3(GalleryCuts[i + 1], GalleryY + BalustradeHeight, front + BalustradeDepth), "marble_wall", 2f);
                 }
 
                 before = length;
             }
+
+            string galleryEnd = before;
 
             // The aisle under it: a panelled passage behind the wall, with an arch into the room under
             // each walled length of the gallery.
@@ -257,7 +299,11 @@ public static partial class Lair
             b.Lamp($"under.{side}.lamp.w", under, new Vector3(268.6f, GalleryY - 0.45f, middle), Chandelier * 0.5f, 6f);
             b.Lamp($"under.{side}.lamp.e", under, new Vector3(279f, GalleryY - 0.45f, middle), Chandelier * 0.5f, 6f);
             b.Lamp($"stair.{side}.lamp", up[8], new Vector3(260.55f, DiningHead - 0.15f, flightZ + StairWidth / 2f), Chandelier * 0.6f, 8f);
+            BuildServiceWay(b, side, north, under, galleryEnd);
         }
+
+        // The servants' passage round behind the lift joins the two sides.
+        BuildServiceBack(b);
 
         b.Lamp("dining.lamp.w", dining, new Vector3(262f, DiningHead - 0.15f, 8f), Chandelier * 1.2f, 14f);
         b.Lamp("dining.lamp.m", dining, new Vector3(270f, DiningHead - 0.15f, 8f), Chandelier * 1.2f, 14f);
@@ -267,6 +313,55 @@ public static partial class Lair
         string lift = b.Box(Lift, DiningX1 + GateWall, 6f, 288f, 10f, FloorY, 2.8f, Steel, InBase);
         b.Doorway(dining, lift, LiftDoor, 1.8f, 2.3f, MarbleFrame, LiftDoors);
         b.Lamp("lift.lamp", lift, new Vector3(286.3f, 2.65f, 8f), StripLamp, 5f);
+    }
+
+    /// <summary>The nearest a rock in the lake comes to either car, in metres: none shuts out the view.</summary>
+    public const float SpireKeepsOff = 24f;
+
+    /// <summary>How far off the crater's rim stands from the line, and the lowest and highest its top comes above the cars.</summary>
+    public const float RimMetres = 235f, RimLow = 26f, RimHigh = 84f;
+
+    /// <summary>
+    /// The crater's rim (R34): a ring of rock masses all round the line, each its own height, width and
+    /// angle, so that its top is a broken skyline against the night; and inside it a lower ring of
+    /// scree, nearer the lake and redder for it. A long way off, and too big to seem to move. (It was
+    /// two flat walls 120 m high and 150 m off, which filled the windows to their heads: no sky showed.)
+    /// </summary>
+    private static void BuildRim(LevelBuilder b, string air)
+    {
+        const float middleX = 300f, middleZ = 9f, alongHalf = 500f;
+        int block = 0;
+        void Mass(float x, float z, float width, float depth, float top, float yaw)
+        {
+            // One repeat of the texture from the lake to the top: its red is at its foot, once.
+            b.Scenery($"crater.rim.{++block}", air, new Vector3(x - width / 2f, LakeY, z - depth / 2f), new Vector3(x + width / 2f, top, z + depth / 2f), "crater_wall", top - LakeY, yaw);
+        }
+
+        // North and south: what the windows look at.
+        for (int side = -1; side <= 1; side += 2)
+        {
+            for (int i = 0; i < 18; i++)
+            {
+                float x = middleX - alongHalf + i * (alongHalf * 2f / 17f) + (Chance(i, 11 + side) - 0.5f) * 24f;
+                float off = RimMetres + Chance(i, 13 + side) * 60f;
+                Mass(x, middleZ + side * off, 70f + Chance(i, 15 + side) * 40f, 40f, RimLow + Chance(i, 17 + side) * (RimHigh - RimLow), (Chance(i, 19 + side) - 0.5f) * 28f);
+
+                // The scree inside it: lower than the cars, so the lake is seen to have a shore.
+                float nearer = RimMetres - 70f + Chance(i, 21 + side) * 30f;
+                Mass(x + 20f, middleZ + side * nearer, 60f + Chance(i, 23 + side) * 30f, 50f, -22f + Chance(i, 25 + side) * 26f, (Chance(i, 27 + side) - 0.5f) * 36f);
+            }
+        }
+
+        // East and west: the ends of the crater, far enough to be all but lost in the haze, so that the
+        // lake never runs out to a bare horizon and the rock the cars arrive at comes up out of something.
+        for (int end = -1; end <= 1; end += 2)
+        {
+            for (int i = 0; i < 9; i++)
+            {
+                float z = middleZ - 320f + i * 80f + (Chance(i, 31 + end) - 0.5f) * 30f;
+                Mass(middleX + end * (alongHalf + 20f + Chance(i, 33 + end) * 40f), z, 40f, 90f + Chance(i, 35 + end) * 30f, RimLow + Chance(i, 37 + end) * (RimHigh - RimLow), (Chance(i, 39 + end) - 0.5f) * 24f);
+            }
+        }
     }
 
     /// <summary>A number from 0 to 1 that depends only on what it is asked: the crater is the same every time it is built.</summary>

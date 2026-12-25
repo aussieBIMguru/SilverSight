@@ -77,11 +77,28 @@ public static partial class Lair
     /// <summary>Where the works car stands in each stretch, as the X of its middle: at the tubes' platform, the works', the quarters'.</summary>
     public static IReadOnlyList<float> CarStops { get; } = [58f, 102f, 196f];
 
-    /// <summary>The works car: how long and high it is, how fast it runs, how long it stands, and how often it comes. Gavin's 40 seconds.</summary>
-    public const float CarLength = 6f, CarHeight = 2.5f, CarSpeed = 16f, CarStandSeconds = 5f, CarEverySeconds = 40f, CarFirstSeconds = 16f;
+    /// <summary>
+    /// The works car: how long and high it is, how fast it runs, how long it stands, and how often it
+    /// comes. Gavin's 40 seconds. (R34: eight metres and eight seconds at a platform, where it was six
+    /// and five: it is meant to be something to get behind, and five seconds was gone before anyone had.)
+    /// </summary>
+    public const float CarLength = 8f, CarHeight = 2.5f, CarSpeed = 20f, CarStandSeconds = 8f, CarEverySeconds = 40f, CarFirstSeconds = 16f;
+
+    /// <summary>
+    /// The far platforms: a dock on the other side of the rail at each stop, as long as the platform's
+    /// opening and this deep (R34). Their people fire across the rail; while the car stands it is
+    /// between you and them, and it is between you and the hall if you have crossed.
+    /// </summary>
+    public static IReadOnlyList<string> FarPlatforms { get; } = ["far.tubes", "far.works", "far.quarters"];
+
+    /// <inheritdoc cref="FarPlatforms"/>
+    public const float FarDepth = 3.6f, FarHalfLength = 5f;
+
+    /// <summary>What the top of the screen calls the works car while it counts it in.</summary>
+    public const string CarDue = "WORKS CAR";
 
     /// <summary>The height of the top of the beam the car rides on: what its underside clears.</summary>
-    public const float BeamTopY = 0.1f;
+    public const float BeamTopY = 0f;
 
     /// <summary>What the screen says of the car and the lava.</summary>
     public const string CarComing = "THE WORKS CAR IS COMING: GET OFF THE RAIL", CarStruck = "STRUCK BY THE WORKS CAR", LavaDeath = "THE LAVA HAS YOU";
@@ -99,14 +116,15 @@ public static partial class Lair
     private static readonly RoomLook Steel = new("lair_wall", "lair_floor", "ceiling_panels");
     private static readonly RoomLook Frame = new("door_frame", "lair_floor", "door_frame");
 
-    private static readonly Vector3 TubeDark = new(0.17f, 0.125f, 0.105f), LavaGlow = new(1.5f, 0.46f, 0.14f), CageLamp = new(1.1f, 0.86f, 0.55f);
+    // (R34: the rock's own light was 0.17, 0.125, 0.105 and its haze began at nine metres: away from the
+    // lava nothing could be seen at all. It is still the darkest part of the level.)
+    private static readonly Vector3 TubeDark = new(0.28f, 0.19f, 0.145f), LavaGlow = new(1.5f, 0.46f, 0.14f), CageLamp = new(1.1f, 0.86f, 0.55f);
     private static readonly Vector3 StripLamp = new(0.86f, 0.96f, 1f);
-    private static readonly FogDef TubeFog = new(new Vector3(0.09f, 0.035f, 0.02f), 9f, 60f), Indoors = new(new Vector3(0.03f, 0.035f, 0.04f), 18f, 80f);
+    private static readonly FogDef TubeFog = new(new Vector3(0.1f, 0.04f, 0.022f), 16f, 70f), Indoors = new(new Vector3(0.03f, 0.035f, 0.04f), 18f, 80f);
 
     // A blast door has no window: what is beyond it is not seen until it is open.
     private static readonly DoorDef Gate = new(DoorKind.Slide, "door_blast", OpenSeconds: 1.1f, HoldSeconds: 0f, Locked: true);
     private static readonly DoorDef Plain = new(DoorKind.Slide, "door_metal", OpenSeconds: 0.6f);
-    private static readonly DoorDef Bolted = new(DoorKind.Swing, "door_metal", OpenSeconds: 0.7f, HoldSeconds: 0f);
     private static readonly DoorDef Wooden = new(DoorKind.Swing, "door_panel", OpenSeconds: 0.6f);
 
     /// <summary>Builds the level. Any trouble the builder had is in <paramref name="problems"/>.</summary>
@@ -118,6 +136,7 @@ public static partial class Lair
         BuildQuarters(b);
         BuildCrater(b);
         BuildDressing(b);
+        BuildRock(b);
         BuildPeople(b);
         BuildMission(b);
 
@@ -127,7 +146,7 @@ public static partial class Lair
         {
             // The crater, seen only from the car that crosses it: smoke overhead, a red haze at the rim,
             // and far below a lake of the stuff, which is what the "sea" is here.
-            Sky = new SkyDef(CraterZenith, CraterHaze, LakeY, "lava", built.Sky.SkyTexture) { SeaFlow = new Vector2(0.5f, 0.2f), SeaTint = new Vector3(1.25f, 1.1f, 1f) },
+            Sky = new SkyDef(CraterZenith, CraterSky, LakeY, "lava", built.Sky.SkyTexture) { SeaFlow = new Vector2(0.5f, 0.2f), SeaTint = new Vector3(1.25f, 1.1f, 1f) },
             Passing = new PassingDef(-RideSpeed, PassingFrom, PassingSpan),
             RailCar = BuildCar(),
             DeadlyFloors = new DeadlyFloorDef([.. LavaRooms]) { Message = LavaDeath },
@@ -156,6 +175,8 @@ public static partial class Lair
         FirstSeconds = CarFirstSeconds,
         WarnMessage = CarComing,
         StruckMessage = CarStruck,
+        Shutters = [.. new[] { RailTubes, RailWorks, RailQuarters }.SelectMany(rail => new[] { rail + ".shutter.w", rail + ".shutter.e" })],
+        DueLabel = CarDue,
     };
 
     /// <summary>Rock under the mountain: dark, red from below, and close.</summary>
@@ -194,10 +215,30 @@ public static partial class Lair
 
         // The mouths it comes and goes by: shutters that open for it and for nothing else. (Props, not
         // scenery: scenery is drawn from the crater's car whenever the sky is in view, wherever it is.)
-        foreach ((string end, float x) in new[] { ("w", x0), ("e", x1 - 0.06f) })
+        // They go up as the car comes and down behind it (RailCarDef.Shutters), and behind each is the
+        // dark of the tunnel it goes into. (R34: they were painted on, and the car went through them.)
+        foreach ((string end, float dark, float shutter) in new[] { ("w", x0, x0 + 0.08f), ("e", x1 - 0.05f, x1 - 0.14f) })
         {
-            b.Prop($"{id}.shutter.{end}", id, new Vector3(x, BeamTopY, RailZ0 + 0.2f), new Vector3(x + 0.06f, BeamTopY + CarHeight + 0.3f, RailZ1 - 0.2f), "hazard_stripes", 1f);
+            b.Prop($"{id}.mouth.{end}", id, new Vector3(dark, RailY, RailZ0 + 0.1f), new Vector3(dark + 0.05f, BeamTopY + CarHeight + 0.5f, RailZ1 - 0.1f), "gun_black", 2f);
+            b.Prop($"{id}.shutter.{end}", id, new Vector3(shutter, BeamTopY, RailZ0 + 0.2f), new Vector3(shutter + 0.06f, BeamTopY + CarHeight + 0.3f, RailZ1 - 0.2f), "hazard_stripes", 1f);
         }
+    }
+
+    /// <summary>
+    /// The far platform at a stop: a dock across the rail from the platform, a step up from the bed,
+    /// with sandbags along its edge and a lamp. Returns its id.
+    /// </summary>
+    private static string BuildFarPlatform(LevelBuilder b, int stop, string rail, RoomLook look, Func<RoomDef, RoomDef> lit, Vector3 lamp)
+    {
+        float x = CarStops[stop];
+        string far = b.Box(FarPlatforms[stop], x - FarHalfLength, RailZ0 - FarDepth, x + FarHalfLength, RailZ0, FloorY, TubeHead, look, lit);
+        b.Link(far, rail);
+        b.Prop(far + ".line", far, new Vector3(x - FarHalfLength, FloorY, RailZ0 - 0.3f), new Vector3(x + FarHalfLength, FloorY + 0.02f, RailZ0), "hazard_stripes", 0.6f);
+        b.Prop(far + ".bags.w", far, new Vector3(x - 3.4f, FloorY, RailZ0 - 1.5f), new Vector3(x - 1.2f, FloorY + 1f, RailZ0 - 0.9f), "sandbags", 1f);
+        b.Prop(far + ".bags.e", far, new Vector3(x + 1.6f, FloorY, RailZ0 - 1.5f), new Vector3(x + 3.8f, FloorY + 1f, RailZ0 - 0.9f), "sandbags", 1f);
+        b.Crate(far + ".crate", far, new Vector3(x - 4.8f, FloorY, RailZ0 - 3.4f), new Vector3(x - 3.7f, FloorY + 1f, RailZ0 - 2.3f));
+        b.Lamp(far + ".lamp", far, new Vector3(x, TubeHead - 0.15f, RailZ0 - FarDepth / 2f), lamp, 8f);
+        return far;
     }
 
     /// <summary>The car stood at a platform: there only while it stands (<see cref="RailStopDef.Prop"/>), and then as solid as a wall.</summary>
@@ -242,7 +283,9 @@ public static partial class Lair
         b.Link(lavaEast, side, fence: true);
 
         string cell = b.Box(Cells[0], 13f, 22.3f, 18.5f, 26.5f, FloorY, 3f, Steel, InBase);
-        b.Doorway(side, cell, new Vector2(15.75f, 22.15f), 1.1f, 2.1f, Frame, Bolted);
+        b.Doorway(side, cell, new Vector2(15.75f, 22.15f), 1.1f, 2.1f, Frame, CellDoor);
+        LockCell(b, 0, side, new Vector2(15.75f, 22.15f), new Vector3(16.6f, FloorY + 1.2f, 21.97f));
+        BuildWayOut(b, 0, side, 20f, 22.3f, new Vector2(20.8f, 22.15f));
 
         string passage = b.Box(SidePassage, 38f, 13f, 47f, 17.5f, FloorY, 3.6f, Tube, InRock);
         b.Link(side, passage);
@@ -258,6 +301,7 @@ public static partial class Lair
         b.Link(slabEast, east);
         b.Link(east, RailTubes);
         BuildStop(b, 0, RailTubes);
+        BuildFarPlatform(b, 0, RailTubes, Tube, InRock, CageLamp);
 
         // The channel goes on beside the platform, railed off: seen, and felt.
         string lavaFar = b.Box(LavaRooms[3], 48f, 8f, 72f, 12f, LavaY, TubeHead, LavaLook, Molten);
@@ -270,7 +314,7 @@ public static partial class Lair
         ];
         for (int i = 0; i < glows.Length; i++)
         {
-            b.BareLamp($"lava.glow.{i + 1}", glows[i].Room, new Vector3(glows[i].X, LavaY + 0.9f, glows[i].Z), LavaGlow, 11f);
+            b.BareLamp($"lava.glow.{i + 1}", glows[i].Room, new Vector3(glows[i].X, LavaY + 0.9f, glows[i].Z), LavaGlow, 13f);
         }
 
         (string Room, float X, float Z, float Y)[] lamps =

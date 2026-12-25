@@ -86,6 +86,25 @@ public sealed record RailCarDef
     /// <inheritdoc cref="WarnMessage"/>
     public string StruckMessage { get; init; } = string.Empty;
 
+    /// <summary>
+    /// The ids of props that are shutters across the line where it goes through a wall: each is gone
+    /// while the car is within <see cref="ShutterMetres"/> of it along the line, and back when the car
+    /// has passed. Put something dark behind each: an open shutter shows the tunnel.
+    /// </summary>
+    public string[] Shutters { get; init; } = [];
+
+    /// <inheritdoc cref="Shutters"/>
+    public float ShutterMetres { get; init; } = 16f;
+
+    /// <summary>
+    /// What the top of the screen calls the car while it counts the seconds until the car reaches someone
+    /// on the line or beside it (in a room that opens onto the line); empty counts nothing.
+    /// </summary>
+    public string DueLabel { get; init; } = string.Empty;
+
+    /// <summary>How many seconds off the car is when that count begins.</summary>
+    public float DueSeconds { get; init; } = 6f;
+
     /// <summary>How long one pass takes from coming on to going off, in seconds.</summary>
     public float PassSeconds => MathF.Abs(ToX - FromX) / Speed + Stops.Length * StopSeconds;
 

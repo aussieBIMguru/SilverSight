@@ -448,6 +448,13 @@ public sealed record MissionDef(string Title)
     /// gate) sets this above them, so that they keep their posts and only the parties come.
     /// </summary>
     public int PartiesPressFrom { get; init; }
+
+    /// <summary>
+    /// True where a freed hostage who goes alone makes for whichever of <see cref="SafeRooms"/> is the
+    /// least walk away, not the first in the list there is a way to: a level with a way out in each
+    /// stretch, and people held in each (LAIR, R34).
+    /// </summary>
+    public bool NearestSafeRoom { get; init; }
 }
 
 /// <summary>One weapon of a starting loadout.</summary>
