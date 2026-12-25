@@ -59,8 +59,15 @@ public static class Voices
     /// </summary>
     public const string VarrickVoice = "v";
 
+    /// <summary>
+    /// A place's own automatic voice over its loudspeakers (R36; COUNTDOWN's base counting its launch
+    /// and its own destruction): the women's speaker, slow, flat and low, treated as the radio's is.
+    /// A loudspeaker line with a clip in this voice is said in it.
+    /// </summary>
+    public const string BaseVoice = "x";
+
     /// <summary>Whether a voice is heard over the radio, and its clips treated so.</summary>
-    public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief or VarrickVoice;
+    public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief or VarrickVoice or BaseVoice;
 
     /// <summary>
     /// Who speaks for each voice: a speech model, how fast he talks, and how his pitch is moved. Three
@@ -80,6 +87,7 @@ public static class Voices
         RadioChief => new VoiceCast("en_US-kristin-medium", 1.12f, 0.93f),
         CorvaneVoice => new VoiceCast("en_US-norman-medium", 1.12f, 0.95f),
         VarrickVoice => new VoiceCast("en_US-norman-medium", 0.96f, 0.94f),
+        BaseVoice => new VoiceCast("en_US-kristin-medium", 1.2f, 0.88f),
         _ => new VoiceCast("en_US-bryce-medium", 1.08f, 0.93f),
     };
 
@@ -233,6 +241,16 @@ public static class Voices
         AddHandlerLines(lines, SilverSight.Sim.Levels.Countdown.Build());
         AddLoudspeaker(lines, SilverSight.Sim.Levels.Countdown.Build());
         lines.Add(new VoiceLine(ChiefRadio, SilverSight.Sim.Levels.Countdown.ElleryLine, false));
+
+        // Both ways Varrick may end have their radio line, so that changing Countdown.VarrickEnd needs no new clip.
+        foreach (ReckoningMeans means in Enum.GetValues<ReckoningMeans>())
+        {
+            string ends = SilverSight.Sim.Levels.Countdown.VarrickEnds(means).Radio;
+            if (!lines.Exists(line => line.Voice == Radio && KeyOf(line.Text) == KeyOf(ends)))
+            {
+                lines.Add(new VoiceLine(Radio, ends, false));
+            }
+        }
         AddHandlerLines(lines, Workshop.Build());
         AddSmallTalk(lines, Workshop.Build());
         return lines;
@@ -299,9 +317,18 @@ public static class Voices
             Add(tannoy.Who, tannoy.Sets.SelectMany(set => set.Lines));
         }
 
-        if (level.Mission?.Collapse is CollapseDef collapse)
+        if (level.Mission?.Reckoning is ReckoningDef reckoning)
         {
-            Add(collapse.Who, collapse.Lines.Select(line => line.Text));
+            Add(reckoning.Who, reckoning.Lines.Select(line => line.Text));
+        }
+
+        // What the place's own voice says of its clocks (ClockDef.StartSay), at every clearance.
+        foreach (string text in (level.Mission?.Clocks ?? []).SelectMany(clock => clock.SpokenLines()))
+        {
+            if (!lines.Exists(line => line.Voice == BaseVoice && KeyOf(line.Text) == KeyOf(text)))
+            {
+                lines.Add(new VoiceLine(BaseVoice, text, false));
+            }
         }
     }
 

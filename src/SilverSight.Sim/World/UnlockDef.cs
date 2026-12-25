@@ -28,4 +28,11 @@ public sealed record UnlockDef(string After, Vector2 Door, float Y)
 
     /// <summary>Seconds after the objective is done before the door lets go: for something that has first to arrive (FREIGHTER's boat, going down its falls).</summary>
     public float AfterSeconds { get; init; }
+
+    /// <summary>
+    /// True if the men of <see cref="Wave"/> are brought out only when the door has come up far enough
+    /// to get under, and not as it lets go (R36): for a slow door (COUNTDOWN's gates take a quarter of a
+    /// minute), so that nobody on the far side has that long to walk up to it and be shot under it.
+    /// </summary>
+    public bool WaveWhenUp { get; init; }
 }

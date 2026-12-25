@@ -28,36 +28,65 @@ public static partial class Countdown
     /// <summary>Seconds after guidance is down before the lift's pair sets out, and after a junction box goes before its pair does. First guesses.</summary>
     public const float LiftPartySeconds = 3f, ReadyPartySeconds = 2f;
 
-    /// <summary>Seconds after a terminal is worked before the pair on the next stair sets out. A first guess.</summary>
-    public const float PartySeconds = 6f;
-
-    /// <summary>The count's name on screen, and the second count's (Covert Agent only).</summary>
+    /// <summary>The launch count's name, and the name of the base's own destruction on the way out (every clearance, since R36).</summary>
     public const string LaunchClock = "launch", LairClock = "lair";
 
     /// <summary>
-    /// The count, by clearance, easiest first: what it starts with, and what each of the first two
-    /// terminals adds (the third stops it). First guesses, to be played: on Agent it should never be why
-    /// anyone loses (CAMPAIGN).
+    /// The count, by clearance, easiest first: what it starts with, what each of the first two terminals
+    /// adds (the third stops it), and the most it may ever show. R36, from Gavin's own play ("On agent the
+    /// timer wasn't even close to being a threat, I ended with like 6 minutes on the clock"): each
+    /// terminal now buys about what the next leg costs a good player and no more, and nothing can be
+    /// banked past the cap, so the count is short on every leg and not only the first. First guesses,
+    /// set from the bot (R36_COUNTDOWN.md has its margins).
     /// </summary>
-    public static readonly float[] StartSeconds = [180f, 165f, 135f];
+    public static readonly float[] StartSeconds = [110f, 95f, 80f];
 
     /// <inheritdoc cref="StartSeconds"/>
-    public static readonly float[] TerminalAdds = [180f, 150f, 120f];
+    public static readonly float[] TerminalAdds = [80f, 70f, 55f];
 
-    /// <summary>What Ellery's code adds, once, if she is alive; and how long after the start she reads it out.</summary>
+    /// <inheritdoc cref="StartSeconds"/>
+    public static readonly float[] MostSeconds = [150f, 130f, 105f];
+
+    /// <summary>
+    /// What Ellery's code adds, once, if she is alive, and how long after the start she reads it out.
+    /// Two minutes, as she says and as was settled; it is not held to the cap, so it is two minutes.
+    /// Against R36's shorter count that is more than the whole first leg: with her alive the first
+    /// gantry is not against the clock at all, and from the second the cap has taken it back.
+    /// </summary>
     public const float ElleryAdds = 120f, ElleryAtSeconds = 12f;
 
-    /// <summary>Covert Agent's second count: from the floor going to the boat.</summary>
-    public const float LairSeconds = 90f;
+    /// <summary>
+    /// The way out, by clearance, easiest first: how long from Varrick's end until the base goes up
+    /// with whoever is still in it. Every clearance, and it kills (R36; R31 gave only Covert Agent a
+    /// second count, and it killed nobody). First guesses, set from the bot.
+    /// </summary>
+    public static readonly float[] EscapeSeconds = [80f, 70f, 60f];
 
     /// <summary>What Ellery says. Her last words are the only order she ever gives without signing it (STORY).</summary>
     public const string ElleryLine = "Sparrow. Launch room code seven one nine four. It buys two minutes. Come home.";
 
-    /// <summary>Why the mission failed, when the count ran out; and when the second one did.</summary>
+    /// <summary>Why the mission failed, when the count ran out; and what the screen says when the base goes up with you in it.</summary>
     public const string MissileGone = "THE MISSILE HAS GONE", LairBlew = "THE LAIR BLEW WITH YOU IN IT";
 
-    /// <summary>How long the booth's last scene runs before its floor goes. A first guess.</summary>
-    public const float FloorGoesSeconds = 23f;
+    /// <summary>
+    /// What the base's own voice says, with the time put in from the clock itself (ClockDef.StartSay):
+    /// the launch's warnings, and its destruction. Written by Claude (R36), for Gavin to check.
+    /// </summary>
+    public const string LaunchWarnSay = "Launch in {0}.", DestructStartSay = "Attention. Destruct sequence is running. This base will destroy itself in {0}.", DestructWarnSay = "This base will destroy itself in {0}.";
+
+    /// <summary>
+    /// THE ONE PLACE that says how Varrick ends (R36). Gavin offered two: "machine guns that turn on him
+    /// and fire, showing someone took him out", or "a gas and Varrick chokes in the fumes and dies". The
+    /// round took the guns. For the gas, change this to <see cref="ReckoningMeans.Gas"/>: the scene, its
+    /// words on screen and the radio's line all follow from it (<see cref="VarrickEnds"/>), and the guns
+    /// stay in his booth, watching, and never turn.
+    /// </summary>
+    public const ReckoningMeans VarrickEnd = ReckoningMeans.Guns;
+
+    /// <summary>What the screen says as it turns on him and when he is dead, and what the radio says then: for the guns, and for the gas.</summary>
+    public static (string Turn, string End, string Radio) VarrickEnds(ReckoningMeans means) => means == ReckoningMeans.Gas
+        ? ("GAS IS COMING INTO HIS BOOTH", "GASSED BEHIND HIS OWN GLASS: THAT WAS NOT HIS ORDER", "Gas, and not on his order. Somebody else gave it. The trench, east. Run.")
+        : ("THE GUNS IN HIS BOOTH ARE TURNING ROUND", "SHOT BY HIS OWN GUNS: THAT WAS NOT HIS ORDER", "His own guns, and not on his order. Somebody else gave it. The trench, east. Run.");
 
     /// <summary>What Varrick says over the silo's loudspeakers, by how far down you have got.</summary>
     public static readonly string[] VarrickAtTheTop =
@@ -101,16 +130,13 @@ public static partial class Countdown
     ];
 
     /// <summary>The booth's last scene: he is on the telephone, and then nobody is on the other end.</summary>
-    public static readonly CollapseLine[] VarrickOnTheTelephone =
+    public static readonly SceneLine[] VarrickOnTheTelephone =
     [
         new(1f, "No. No, wait. Operator! Get me the number. The other number. Now!") { Clip = "telephone" },
         new(6.5f, "It is Varrick. There has been a delay. Only a delay. I need a little more time."),
         new(12.5f, "A week. Three days! I have always delivered. You know that I have always delivered."),
         new(18.5f, "Hello? Hello? ...They have hung up. They never hang up.") { Clip = "telephone_dead" },
     ];
-
-    /// <summary>How long the booth's floor, his desk and he are seen to fall for before they are gone. A first guess.</summary>
-    public const float FloorDropSeconds = 1.1f;
 
     /// <summary>
     /// The missile going, if the count runs out: how long it is seen to climb, and how hard it is
@@ -173,12 +199,16 @@ public static partial class Countdown
         Man("pit.5", Apron, -5.4f, PitY, -15.4f, 180f, WavePit);
         Man("pit.6", Apron, 5.4f, PitY, -15f, 180f, WavePit);
 
-        // Four on the way out, who are there when the trench's door goes up: two at the foot of the
-        // ramp, and two on the jetty between you and the boat.
-        Man("trench.1", Trench[2], 51.4f, SeaSideY, -1.6f, 90f, WaveTrench);
-        Man("trench.2", Trench[2], 55.6f, SeaSideY, 1.4f, 90f, WaveTrench);
-        Man("jetty.1", Jetty, 63.5f, SeaSideY, -1.7f, 90f, WaveTrench);
-        Man("jetty.2", Jetty, 66.5f, SeaSideY, 1.7f, 90f, WaveTrench);
+        // The last of the garrison, on the way out (R36: seven, it was four): two beyond the burning
+        // floor, three at the foot of the ramp, and two on the jetty between you and the boat. They
+        // are there when the trench's door goes up, each behind a block.
+        Man("trench.1", Trench[1], 51.9f, PitY, -1.8f, 90f, WaveTrench);
+        Man("trench.2", Trench[1], 54.9f, PitY, 1.8f, 90f, WaveTrench);
+        Man("trench.3", Trench[3], 90.5f, SeaSideY, -1.8f, 90f, WaveTrench);
+        Man("trench.4", Trench[3], 94.4f, SeaSideY, 1.8f, 90f, WaveTrench, officer: true);
+        Man("trench.5", Trench[3], 103.5f, SeaSideY, -2.2f, 90f, WaveTrench);
+        Man("jetty.1", Jetty, TrenchX1 + 5.5f, SeaSideY, -1.7f, 90f, WaveTrench);
+        Man("jetty.2", Jetty, TrenchX1 + 8.5f, SeaSideY, 1.7f, 90f, WaveTrench);
 
         // The pairs who come: nowhere until they set out (BuildMission), then they come for you. One
         // by the lift behind you while gantry three's gate goes up; one up each stair; and three out
@@ -223,8 +253,10 @@ public static partial class Countdown
         ];
         if (elleryAlive)
         {
-            adds.Add(new ClockAddDef { AtSeconds = ElleryAtSeconds, Seconds = [ElleryAdds], Radio = ElleryLine, Message = "ELLERY'S CODE: TWO MINUTES MORE" });
+            adds.Add(new ClockAddDef { AtSeconds = ElleryAtSeconds, Seconds = [ElleryAdds], Radio = ElleryLine, Message = "ELLERY'S CODE: TWO MINUTES MORE", OverMost = true });
         }
+
+        (string turnMessage, string endMessage, string endRadio) = VarrickEnds(VarrickEnd);
 
         b.Mission = new MissionDef("Countdown")
         {
@@ -252,7 +284,7 @@ public static partial class Countdown
                 new ObjectiveDef("fuel", ObjectiveKind.Use, "Shut off the fuel at the terminal on gantry two") { Targets = [Terminal(2)], After = "guidance", Radio = "The fuel is off. One more. The west stair." },
                 new ObjectiveDef("stop", ObjectiveKind.Use, "Stop the launch at gantry one's clamps") { Targets = [Terminal(1)], After = "fuel", Radio = "The count has stopped. Now Varrick. He is in the pit." },
                 new ObjectiveDef("shutters", ObjectiveKind.Disable, "Break the four junction boxes that work Varrick's shutters") { Targets = [.. Boxes], After = "stop", Radio = "His shutters are up. He has nowhere left to go." },
-                new ObjectiveDef("varrick", ObjectiveKind.Eliminate, "Beat Varrick") { Targets = [Varrick], Radio = "He is gone, and the floor with him. The trench, east. Run." },
+                new ObjectiveDef("varrick", ObjectiveKind.Eliminate, "Beat Varrick") { Targets = [Varrick], Radio = endRadio },
                 new ObjectiveDef("wipe", ObjectiveKind.Use, "Wipe the launch computers in the hall off the control room") { Targets = [WipeTerminal], From = "secret", Radio = "Wiped. He cannot build another from that." },
                 new ObjectiveDef("blow", ObjectiveKind.Avoid, "Escape before the lair blows") { Rule = AvoidRule.OutOfTime, From = "covert" },
                 new ObjectiveDef("out", ObjectiveKind.Escape, "Get out by the flame trench to the boat") { Targets = [Boat] },
@@ -262,15 +294,22 @@ public static partial class Countdown
                 new ClockDef(LaunchClock, "LAUNCH")
                 {
                     StartSeconds = StartSeconds, Stops = "stop", Fails = "stop", Why = MissileGone, Adds = [.. adds], Gone = [.. missile],
-                    StopMessage = "THE COUNT HAS STOPPED", WarnAt = [120f, 60f, 30f, 10f],
+                    MostSeconds = MostSeconds, StopMessage = "THE COUNT HAS STOPPED", WarnAt = [60f, 30f, 10f], WarnSay = LaunchWarnSay,
                     RiseSeconds = MissileRiseSeconds, RisePull = MissileRisePull,
                 },
-                new ClockDef(LairClock, "THE LAIR")
+
+                // The base's own destruction, from Varrick's end to the boat: every clearance, and it
+                // kills (R36). The objective it fails is Covert Agent's; below that there is nothing
+                // to fail, only the base going up with you in it.
+                new ClockDef(LairClock, "DESTRUCT")
                 {
-                    StartSeconds = [0f, 0f, LairSeconds], After = "varrick", Fails = "blow", Why = LairBlew,
-                    StartMessage = "THE MOUNTAIN IS GOING: NINETY SECONDS TO THE BOAT", WarnAt = [30f, 10f],
+                    StartSeconds = EscapeSeconds, After = "varrick", Fails = "blow", Why = LairBlew, Kills = true,
+                    StartSay = DestructStartSay, WarnAt = [60f, 30f, 10f], WarnSay = DestructWarnSay,
                 },
             ],
+            Boards = [.. Boards],
+            Turrets = [.. BoothGuns],
+            Destruct = new DestructDef("varrick") { Bursts = [.. Bursts], Fires = [.. Fires], Message = "THE BASE IS GOING UP: GET TO THE BOAT" },
             Tannoy = new TannoyDef(Varrick)
             {
                 Until = "shutters", Clip = Bodies.StoryClips.Microphone.Name,
@@ -282,26 +321,33 @@ public static partial class Countdown
                     new TannoySet(VarrickInThePit) { After = "stop", Loop = true },
                 ],
             },
-            Collapse = new CollapseDef("shutters")
+            // His end (R36): the telephone, the line going dead, and then whoever he was telephoning.
+            // The glass in front of him stars and holds. How it is done is VarrickEnd's to say.
+            Reckoning = new ReckoningDef("shutters")
             {
-                Who = Varrick, Lines = VarrickOnTheTelephone, FallSeconds = FloorGoesSeconds, DropSeconds = FloorDropSeconds,
-                Props = [BoothFloor, BoothDesk, BoothPhone, BoothMic], Figures = [Varrick], Rooms = [Booth],
-                StartMessage = "THE SHUTTER IS UP: HE IS ON THE TELEPHONE", FallMessage = "THE FLOOR OF THE BOOTH HAS GONE, AND VARRICK WITH IT",
+                Who = Varrick, Lines = VarrickOnTheTelephone, Means = VarrickEnd, Turrets = [GunWest, GunEast], Stars = [BoothGlassId],
+                TurnSeconds = GunsTurnSeconds, FireSeconds = GunsFireSeconds, DeadSeconds = VarrickDeadBySeconds,
+                StartMessage = "THE SHUTTER IS UP: HE IS ON THE TELEPHONE", TurnMessage = turnMessage, EndMessage = endMessage,
             },
+
+            // R36: the men of each stage below are brought out when its gate has come up far enough to
+            // get under, and not as it lets go; the pair on its stair set out from the stair's foot at
+            // the same moment. Until then nobody is behind it (Gavin: "the guards that are behind the
+            // slow blast doors just hang out there and can get shot").
             Unlocks =
             [
-                new UnlockDef("guidance", GateThree, GantryThreeY + 1f) { Message = "THE GATE TO THE EAST STAIR IS GOING UP", Wave = WaveTwo, Opens = true },
-                new UnlockDef("fuel", GateTwo, GantryTwoY + 1f) { Message = "THE GATE TO THE WEST STAIR IS GOING UP", Wave = WaveOne, Opens = true },
-                new UnlockDef("stop", GateOne, GantryOneY + 1f) { Message = "THE GATE TO THE PIT IS GOING UP", Wave = WavePit, Opens = true },
+                new UnlockDef("guidance", GateThree, GantryThreeY + 1f) { Message = "THE GATE TO THE EAST STAIR IS GOING UP", Wave = WaveTwo, Opens = true, WaveWhenUp = true },
+                new UnlockDef("fuel", GateTwo, GantryTwoY + 1f) { Message = "THE GATE TO THE WEST STAIR IS GOING UP", Wave = WaveOne, Opens = true, WaveWhenUp = true },
+                new UnlockDef("stop", GateOne, GantryOneY + 1f) { Message = "THE GATE TO THE PIT IS GOING UP", Wave = WavePit, Opens = true, WaveWhenUp = true },
                 new UnlockDef("shutters", ShutterDoor, PitY + 1f) { Opens = true },
-                new UnlockDef("varrick", TrenchDoor, PitY + 1f) { Message = "THE FLAME TRENCH IS OPEN", Wave = WaveTrench, Opens = true },
+                new UnlockDef("varrick", TrenchDoor, PitY + 1f) { Message = "THE FLAME TRENCH IS OPEN", Wave = WaveTrench, Opens = true, WaveWhenUp = true },
             ],
             Parties =
             [
                 new PartyDef(PartyLift) { After = "guidance", AfterSeconds = LiftPartySeconds, Call = "THE LIFT HAS BROUGHT TWO MORE: BEHIND YOU" },
-                new PartyDef(PartyEast) { After = "guidance", AfterSeconds = PartySeconds, Call = "TWO MORE, COMING UP THE EAST STAIR" },
-                new PartyDef(PartyWest) { After = "fuel", AfterSeconds = PartySeconds, Call = "TWO MORE, COMING UP THE WEST STAIR" },
-                new PartyDef(PartyPit) { After = "stop", AfterSeconds = PartySeconds, Call = "TWO MORE, COMING UP FROM THE PIT" },
+                new PartyDef(PartyEast) { DoorUp = [GateThree.X, GateThree.Y, GantryThreeY + 1f], Call = "TWO MORE, COMING UP THE EAST STAIR" },
+                new PartyDef(PartyWest) { DoorUp = [GateTwo.X, GateTwo.Y, GantryTwoY + 1f], Call = "TWO MORE, COMING UP THE WEST STAIR" },
+                new PartyDef(PartyPit) { DoorUp = [GateOne.X, GateOne.Y, GantryOneY + 1f], Call = "TWO MORE, COMING UP FROM THE PIT" },
 
                 // "Break them under fire": each box that goes brings two more out of a ready room.
                 new PartyDef(PartyReadyOne) { After = "shutters", AfterCount = 1, AfterSeconds = ReadyPartySeconds, Call = "ONE BOX DOWN: TWO MORE, FROM THE WEST READY ROOM" },
@@ -323,6 +369,10 @@ public static partial class Countdown
                 new RadioCueDef("Gantry one. The clamps are on the west wall. Lock them and it goes nowhere.") { Rooms = [Side(1, "n")] },
                 new RadioCueDef("He is behind armoured glass. Four junction boxes round the pit work his shutters.") { Rooms = [PitSide("s")] },
                 new RadioCueDef("That is the flame trench. It comes out at the sea, and there is a boat. Run.") { Rooms = [Trench[0]] },
+
+                // R36: what the longer trench puts in the way, noticed as you come to it and not said.
+                new RadioCueDef("THE ROOF IS DOWN ACROSS THE TRENCH: A DUCT ON THE LEFT") { Box = [SlabX1 + 0.6f, -TrenchHalf, TrenchPlugX0, TrenchHalf], Seen = true },
+                new RadioCueDef("THE FLOOR IS BURNING: KEEP TO THE RIGHT-HAND WALL") { Box = [TrenchPlugX1, -TrenchHalf, BurnX0 - 1f, TrenchHalf], Seen = true },
             ],
 
             // Nobody gets down a silo full of the garrison unseen, or without a shot.

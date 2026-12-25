@@ -53,8 +53,61 @@ public sealed record ClockDef(string Id, string Label)
     /// <summary>Seconds left at which the screen says so, once each, highest first: "LAUNCH IN 60 SECONDS".</summary>
     public float[] WarnAt { get; init; } = [];
 
+    /// <summary>
+    /// The most it may ever show at each clearance, easiest first, read as <see cref="StartSeconds"/> is:
+    /// time bought past this is lost, so nobody banks minutes early and strolls the rest (R36: on Agent
+    /// the count was stopped with six minutes on it). Empty, or 0, for no limit.
+    /// </summary>
+    public float[] MostSeconds { get; init; } = [];
+
+    /// <summary>
+    /// True for a clock that kills whoever is still there when it runs out (R36; COUNTDOWN's way out,
+    /// Gavin: "timers to suit"): the place goes up, with <see cref="Why"/> as the last thing the screen says.
+    /// </summary>
+    public bool Kills { get; init; }
+
+    /// <summary>
+    /// What the place's own voice says over its loudspeakers as the clock starts, and at each of
+    /// <see cref="WarnAt"/>, with <c>{0}</c> where the time goes ("Launch in {0}."): the time is put in
+    /// from the clock itself (<see cref="ClockWords"/>), so what is said can never disagree with what is
+    /// counted. Empty says nothing aloud; a warning then goes on screen as "LAUNCH: 60 SECONDS".
+    /// </summary>
+    public string StartSay { get; init; } = string.Empty;
+
+    /// <inheritdoc cref="StartSay"/>
+    public string WarnSay { get; init; } = string.Empty;
+
     /// <summary>The seconds a clearance starts with: by its rank, the easiest being 0.</summary>
     public float StartFor(int rank) => Pick(StartSeconds, rank);
+
+    /// <summary>The most a clearance's clock may show; 0 for no limit.</summary>
+    public float MostFor(int rank) => Pick(MostSeconds, rank);
+
+    /// <summary>What is said aloud as it starts at a clearance; empty for nothing.</summary>
+    public string StartLine(int rank) => StartSay.Length == 0 || StartFor(rank) <= 0f ? string.Empty : string.Format(StartSay, ClockWords.Of(StartFor(rank)));
+
+    /// <summary>What is said aloud at one of its warnings; empty for nothing.</summary>
+    public string WarnLine(float secondsLeft) => WarnSay.Length == 0 ? string.Empty : string.Format(WarnSay, ClockWords.Of(secondsLeft));
+
+    /// <summary>Everything its voice can say, at every clearance: for making the clips.</summary>
+    public IEnumerable<string> SpokenLines()
+    {
+        for (int rank = 0; rank < Math.Max(1, StartSeconds.Length); rank++)
+        {
+            if (StartLine(rank) is { Length: > 0 } start)
+            {
+                yield return start;
+            }
+        }
+
+        foreach (float at in WarnAt)
+        {
+            if (WarnLine(at) is { Length: > 0 } warn)
+            {
+                yield return warn;
+            }
+        }
+    }
 
     /// <summary>The entry of a list for a rank, the last standing for every rank past the end; 0 for an empty list.</summary>
     internal static float Pick(float[] byRank, int rank) => byRank.Length == 0 ? 0f : byRank[Math.Clamp(rank, 0, byRank.Length - 1)];
@@ -80,4 +133,7 @@ public sealed record ClockAddDef
 
     /// <summary>A line said over the radio as it is added; empty for none.</summary>
     public string Radio { get; init; } = string.Empty;
+
+    /// <summary>True for time that is added whole, whatever the clock's <see cref="ClockDef.MostSeconds"/>: a gift, not a purchase.</summary>
+    public bool OverMost { get; init; }
 }

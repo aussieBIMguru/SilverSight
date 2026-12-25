@@ -35,8 +35,8 @@ public static partial class Countdown
         (new Vector2(3f, Ring - 0.08f), PitSide("s")), (new Vector2(-Ring + 0.08f, -15f), Apron),
     ];
 
-    /// <summary>The booth's floor, and what stands on it: all of it goes when the floor does.</summary>
-    public const string BoothFloor = "booth.floor", BoothDesk = "booth.desk", BoothPhone = "booth.phone", BoothMic = "booth.mic", BoothGlassId = "booth.glass";
+    /// <summary>What stands in the booth, and the glass in front of it.</summary>
+    public const string BoothDesk = "booth.desk", BoothPhone = "booth.phone", BoothMic = "booth.mic", BoothGlassId = "booth.glass";
 
     /// <summary>The story's evidence: the number he dialled, on the exchange slip in the booth's vestibule.</summary>
     public const string Evidence = "countdown.number";
@@ -86,8 +86,7 @@ public static partial class Countdown
             b.Prop($"control.desk.{i + 1}", Control, new Vector3(desks[i].X0, y, desks[i].Z0), new Vector3(desks[i].X0 + 5f, y + 1f, desks[i].Z0 + 0.8f), "launch_desk", 1f);
         }
 
-        Picture(b, "control.clock.e", Control, new Vector3(3.5f, y + 1.6f, -16.98f), new Vector3(6.5f, y + 3.1f, -16.9f), "launch_clock");
-        Picture(b, "control.clock.w", Control, new Vector3(-6.5f, y + 1.6f, -16.98f), new Vector3(-3.5f, y + 3.1f, -16.9f), "launch_clock");
+        // The count on the wall either side of the lift is a board that counts (Countdown.Boards.cs).
         b.Lamp("control.lamp.w", Control, new Vector3(-5f, y + Ceiling - 0.15f, -11f), DeskLamp, 11f);
         b.Lamp("control.lamp.e", Control, new Vector3(5f, y + Ceiling - 0.15f, -11f), DeskLamp, 11f);
         b.Lamp("lift.lamp", Lift, new Vector3(0f, y + 2.5f, -18.8f), WorkLamp, 5f, breakable: false);
@@ -182,17 +181,7 @@ public static partial class Countdown
             b.Prop($"g{gantry}.shield.{i + 1}", shields[i].Room, new Vector3(shields[i].X0, y, shields[i].Z0), new Vector3(shields[i].X1, y + ShieldHigh, shields[i].Z1), "blast_shield", ShieldHigh);
         }
 
-        // The count, on the wall you face as you come onto the gantry.
-        if (gantry == 1)
-        {
-            Picture(b, "g1.clock", e, new Vector3(Ring - 0.08f, y + 1.6f, 1.2f), new Vector3(Ring - 0.02f, y + 3.1f, 4.2f), "launch_clock");
-        }
-        else
-        {
-            float z = gantry == 3 ? Ring - 0.08f : -Ring + 0.02f;
-            Picture(b, $"g{gantry}.clock", gantry == 3 ? s : n, new Vector3(-8f, y + 1.6f, z), new Vector3(-5f, y + 3.1f, z + 0.06f), "launch_clock");
-        }
-
+        // The count, on the wall you face as you come onto the gantry, is a board (Countdown.Boards.cs).
         float lampY = y + Ceiling - 0.15f;
         b.Lamp($"g{gantry}.lamp.n", n, new Vector3(0f, lampY, -7.25f), WorkLamp, 11f);
         b.Lamp($"g{gantry}.lamp.s", s, new Vector3(0f, lampY, 7.25f), WorkLamp, 11f);
@@ -352,12 +341,9 @@ public static partial class Countdown
         b.Lamp("apron.lamp.w", Apron, new Vector3(-5f, lampY, -14.5f), WorkLamp, 13f);
         b.Lamp("apron.lamp.e", Apron, new Vector3(5f, lampY, -14.5f), WorkLamp, 13f);
         b.BareLamp("pit.flood", PitShaft, new Vector3(3.8f, 5f, -3.8f), WorkLamp, 16f);
-        Picture(b, "pit.clock", Apron, new Vector3(-8.6f, PitY + 3.6f, -19.48f), new Vector3(-5.6f, PitY + 5.1f, -19.42f), "launch_clock");
 
-        // The booth. Its floor is a slab over a drop with the mountain's fire at the bottom; the glass
-        // is a thing in itself, so that nothing goes through it.
+        // The booth. The glass is a thing in itself, so that nothing goes through it.
         float back = BoothZ0, front = -19.5f;
-        b.Prop(BoothFloor, Booth, new Vector3(-BoothHalf, PitY - 0.3f, back), new Vector3(BoothHalf, PitY, front - 0.12f), "floor_tiles", 2f, 180f);
         b.Prop(BoothGlassId, Booth, new Vector3(-BoothHalf, PitY - 0.3f, front - 0.1f), new Vector3(BoothHalf, PitY + BoothGlass, front - 0.02f), "glass_wall", BoothGlass);
         b.Prop(BoothDesk, Booth, new Vector3(-1.4f, PitY, -21f), new Vector3(1.4f, PitY + 0.85f, -20.3f), "wood_polished", 4f, 180f);
         b.Prop("booth.glass.e", Booth, new Vector3(BoothHalf - 0.1f, PitY - 0.3f, back), new Vector3(BoothHalf - 0.02f, PitY + BoothGlass, front - 0.12f), "glass_wall", BoothGlass);
@@ -367,7 +353,15 @@ public static partial class Countdown
         b.Prop(BoothPhone, Booth, new Vector3(0.45f, PitY + 0.85f, -20.8f), new Vector3(1f, PitY + 1.17f, -20.42f), "meridian_phone", 8f, 180f);
         b.Prop(BoothMic, Booth, new Vector3(-0.35f, PitY + 0.85f, -20.6f), new Vector3(-0.25f, PitY + 1.3f, -20.5f), "gun_steel", 4f, 180f);
         b.Lamp("booth.lamp", Booth, new Vector3(0f, PitY + 3.05f, -21.5f), DeskLamp, 7f, breakable: false);
-        b.BareLamp("booth.fire", Booth, new Vector3(0f, BoothDropY + 1f, -21.5f), FireGlow, 7f);
+
+        // The base's remote guns (R36): two, in opposite corners under the ceiling, each in a steel
+        // housing. They are there from the start and have you in their sights through the glass the
+        // whole time you are in the pit. They are Meridian's, not his (Countdown.Escape.cs).
+        foreach (TurretDef gun in BoothGuns)
+        {
+            Vector3 at = gun.Pivot;
+            b.Scenery(gun.Id + ".housing", Booth, new Vector3(at.X - 0.32f, PitY + BoothCeiling - 0.28f, at.Z - 0.32f), new Vector3(at.X + 0.32f, PitY + BoothCeiling, at.Z + 0.32f), "gun_black", 1f);
+        }
 
         // The vestibule: the exchange's slip on a table, with the number on it.
         b.Prop("vestibule.table", Vestibule, new Vector3(BoothHalf + 2.3f, PitY, -23.4f), new Vector3(BoothHalf + 3.3f, PitY + 0.8f, -22.6f), "wood_dark", 1f);
@@ -375,77 +369,4 @@ public static partial class Countdown
         b.Lamp("vestibule.lamp", Vestibule, new Vector3(BoothHalf + 2f, PitY + 2.85f, -21.7f), DeskLamp, 6f);
     }
 
-    /// <summary>The floor of the trench at a place along it: level, down the ramp, and level again.</summary>
-    public static float TrenchFloorAt(float x) =>
-        x <= TrenchRampX0 ? PitY : x >= TrenchRampX1 ? SeaSideY : PitY + (SeaSideY - PitY) * (x - TrenchRampX0) / (TrenchRampX1 - TrenchRampX0);
-
-    /// <summary>What a piece of the roof does to whoever it lands on. A first guess: a third of a life.</summary>
-    public const float RoofDamage = 35f;
-
-    // The pieces of roof that come down in the trench as you run it (R34: "as the roof comes in"):
-    // where each lands (west, north, east, south, in plan), how high it stands, how it is turned, and
-    // how far short of it you are when it lets go. They land on alternate sides, so the run weaves.
-    private static readonly (float X0, float Z0, float X1, float Z1, float High, float Yaw, float FromX)[] Roof =
-    [
-        (11.8f, -2.7f, 13.3f, 0.9f, 1.7f, 8f, 15f),
-        (22.4f, -0.3f, 24f, 2.6f, 1.5f, -14f, 16.5f),
-        (30f, -2.6f, 31.7f, 0.5f, 1.6f, 11f, 23.5f),
-        (37f, -0.7f, 38.5f, 2.6f, 1.4f, -9f, 30.5f),
-        (43.5f, -2.6f, 45f, 0.3f, 1.6f, 16f, 37.5f),
-        (51.9f, -0.5f, 53.2f, 2.6f, 1.3f, -12f, 45.5f),
-    ];
-
-    /// <summary>The id of a piece of the trench's roof that comes down, counted from the pit.</summary>
-    public static string RoofPiece(int piece) => $"trench.roof.{piece}";
-
-    /// <summary>The trench's falls: each lets go when you are first within a few metres short of it, once Varrick is gone.</summary>
-    public static IReadOnlyList<FallDef> TrenchFalls { get; } =
-    [
-        .. Roof.Select((piece, i) => new FallDef(RoofPiece(i + 1), [piece.FromX, -TrenchHalf, piece.FromX + 7f, TrenchHalf])
-        {
-            After = "varrick", Damage = RoofDamage, DropMetres = piece.X0 > TrenchRampX1 ? 4.7f : 4.1f,
-            Message = i == 0 ? "THE ROOF IS COMING IN" : string.Empty,
-        }),
-    ];
-
-    /// <summary>The trench's lamps, its ribs and embers, the roof that comes down, and the boat.</summary>
-    private static void DressTrench(LevelBuilder b)
-    {
-        for (int i = 0; i < Roof.Length; i++)
-        {
-            (float x0, float z0, float x1, float z1, float high, float yaw, _) = Roof[i];
-            float floor = MathF.Min(TrenchFloorAt(x0), TrenchFloorAt(x1));
-            string room = x0 >= TrenchRampX1 ? Trench[2] : x1 > TrenchRampX0 ? Trench[1] : Trench[0];
-            b.Prop(RoofPiece(i + 1), room, new Vector3(x0, floor - 0.05f, z0), new Vector3(x1, floor + high, z1), "trench_rubble", 1.6f, yaw);
-        }
-
-        // Ribs: a concrete frame every six metres, which is what makes it a duct and not a corridor;
-        // and embers along the foot of the walls, where the last test firing left them.
-        int rib = 0;
-        for (float x = 14f; x < TrenchX1 - 1f; x += 6f)
-        {
-            string room = x >= TrenchRampX1 ? Trench[2] : x >= TrenchRampX0 ? Trench[1] : Trench[0];
-            float floor = TrenchFloorAt(x), top = (x >= TrenchRampX1 ? SeaSideY + 4.2f : PitY + 3.6f) - 0.02f;
-            rib++;
-            b.Scenery($"trench.rib.{rib}.n", room, new Vector3(x, floor - 0.4f, -TrenchHalf), new Vector3(x + 0.5f, top, -TrenchHalf + 0.3f), "concrete_wall", 1.8f);
-            b.Scenery($"trench.rib.{rib}.s", room, new Vector3(x, floor - 0.4f, TrenchHalf - 0.3f), new Vector3(x + 0.5f, top, TrenchHalf), "concrete_wall", 1.8f);
-            b.Scenery($"trench.rib.{rib}.top", room, new Vector3(x, top - 0.35f, -TrenchHalf + 0.3f), new Vector3(x + 0.5f, top, TrenchHalf - 0.3f), "concrete_wall", 1.8f);
-            if (rib % 2 == 0)
-            {
-                b.BareLamp($"trench.ember.{rib}", room, new Vector3(x + 0.25f, floor + 0.3f, rib % 4 == 0 ? -TrenchHalf + 0.5f : TrenchHalf - 0.5f), FireGlow, 5f);
-            }
-        }
-
-        b.Lamp("trench.lamp.1", Trench[0], new Vector3(18f, PitY + 3.45f, 0f), WarnLamp, 12f);
-        b.Lamp("trench.lamp.2", Trench[1], new Vector3(36f, PitY + 3.45f, 0f), FireGlow, 12f);
-        b.Lamp("trench.lamp.3", Trench[2], new Vector3(52f, SeaSideY + 4.05f, 0f), WarnLamp, 12f);
-        b.Prop("trench.block.1", Trench[0], new Vector3(16.5f, PitY, -TrenchHalf), new Vector3(17.7f, PitY + 1.2f, -0.8f), "concrete_wall", 1.2f);
-        b.Prop("trench.block.2", Trench[2], new Vector3(49f, SeaSideY, 0.8f), new Vector3(50.2f, SeaSideY + 1.2f, TrenchHalf), "concrete_wall", 1.2f);
-        b.Prop("jetty.bollard.1", Jetty, new Vector3(68.6f, SeaSideY, -2.7f), new Vector3(69f, SeaSideY + 0.6f, -2.3f), "gun_black", 1f);
-        b.Prop("jetty.bollard.2", Jetty, new Vector3(68.6f, SeaSideY, 2.3f), new Vector3(69f, SeaSideY + 0.6f, 2.7f), "gun_black", 1f);
-
-        // The boat: the room is her deck; her wheelhouse is forward and her hull is below the rail.
-        b.Prop("boat.house", Boat, new Vector3(74.2f, SeaSideY, -1.3f), new Vector3(76.4f, SeaSideY + 1.9f, 1.3f), "ship_house", 1.9f);
-        b.Scenery("boat.hull", Boat, new Vector3(70f, SeaSideY - 0.9f, -TrenchHalf - 0.15f), new Vector3(77.2f, SeaSideY - 0.02f, TrenchHalf + 0.15f), "ship_hull", 2f);
-    }
 }

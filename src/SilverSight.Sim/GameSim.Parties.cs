@@ -15,6 +15,9 @@ public sealed partial class GameSim
     private bool[]? _partyOut;
     private double[]? _partyDue, _partyHeld;
 
+    // For a party that waits on a door: the door's index plus one, 0 until looked up.
+    private int[]? _partyDoor;
+
     /// <summary>
     /// A party does not appear where the player is looking, inside this many metres and with a clear
     /// line; it waits to be out of view, but no longer than <see cref="PartyHoldSeconds"/>. First guesses.
@@ -67,7 +70,16 @@ public sealed partial class GameSim
                 after = Seconds >= _partyDue[i];
             }
 
-            if (!inBox && !after)
+            // Or a door they are to come through has come up far enough to get under (PartyDef.DoorUp).
+            bool doorUp = false;
+            if (party.DoorUp.Length == 3)
+            {
+                _partyDoor ??= new int[parties.Length];
+                _partyDoor[i] = _partyDoor[i] > 0 ? _partyDoor[i] : 1 + Gear.Devices.DoorNear(Level, new Vector2(party.DoorUp[0], party.DoorUp[1]), party.DoorUp[2]);
+                doorUp = _partyDoor[i] > 0 && State.DoorOpen[_partyDoor[i] - 1] >= DoorRules.BlocksBodiesBelow;
+            }
+
+            if (!inBox && !after && !doorUp)
             {
                 continue;
             }

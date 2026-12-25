@@ -76,11 +76,30 @@ public static partial class Countdown
     public const string ControlStairTop = "stair.c.top", ControlStairFoot = "stair.c.foot", EastStairTop = "stair.e.top", EastStairFoot = "stair.e.foot",
         WestStairTop = "stair.w.top", WestStairFoot = "stair.w.foot", PitStairTop = "stair.p.top", PitStairFoot = "stair.p.foot";
 
-    /// <summary>The flame trench's three lengths: level, a ramp down, and level again to the sea.</summary>
-    public static IReadOnlyList<string> Trench { get; } = ["trench.1", "trench.2", "trench.3"];
+    /// <summary>
+    /// The flame trench's four lengths (R36: twice as long as it was, 96 m): level to where the roof is
+    /// already down across it; level again beyond that; a ramp down; and level to the sea. The first two
+    /// are joined only by <see cref="Duct"/>.
+    /// </summary>
+    public static IReadOnlyList<string> Trench { get; } = ["trench.1", "trench.2", "trench.3", "trench.4"];
 
-    /// <summary>The trench in plan, and how far its far end is below the pit.</summary>
-    public const float TrenchX0 = Ring + 0.5f, TrenchRampX0 = 26f, TrenchRampX1 = 46f, TrenchX1 = 58f, TrenchHalf = 3f, SeaSideY = -2f;
+    /// <summary>The service duct beside the trench that goes round the fall.</summary>
+    public const string Duct = "trench.duct";
+
+    /// <summary>
+    /// The trench in plan: where it starts, the fall that plugs it, the ramp, its far end, half its
+    /// width, and how far its far end is below the pit. The jetty and the boat are beyond it.
+    /// </summary>
+    public const float TrenchX0 = Ring + 0.5f, TrenchPlugX0 = 30f, TrenchPlugX1 = 33f, TrenchRampX0 = 56f, TrenchRampX1 = 80f, TrenchX1 = 106f, TrenchHalf = 3f, SeaSideY = -2f;
+
+    /// <inheritdoc cref="TrenchX0"/>
+    public const float JettyX1 = TrenchX1 + 12f, BoatX1 = JettyX1 + 7f;
+
+    /// <summary>The duct in plan: its two ends, and the doorways into it from the trench either side of the fall.</summary>
+    public const float DuctX0 = 25.5f, DuctX1 = 37.5f, DuctDoorIn = 27f, DuctDoorOut = 36f, DuctWide = 1.7f, DuctHigh = 2.1f;
+
+    /// <summary>The trench's room at a place along it; the first length for anywhere in the fall.</summary>
+    public static string TrenchRoomAt(float x) => x >= TrenchRampX1 ? Trench[3] : x >= TrenchRampX0 ? Trench[2] : x >= TrenchPlugX1 ? Trench[1] : Trench[0];
 
     /// <summary>The gates at the end of each gantry, in plan: each lets go when its gantry's terminal has been worked.</summary>
     public static Vector2 GateThree => new(Ring + 0.25f, 3f);
@@ -110,7 +129,7 @@ public static partial class Countdown
     private static readonly RoomLook Well = new("concrete_wall", "concrete_floor", "concrete_wall");
     private static readonly RoomLook Works = new("concrete_wall", "grating", "pipes");
     private static readonly RoomLook Burnt = new("trench_wall", "trench_floor", "trench_wall");
-    private static readonly RoomLook Glassed = new("metal_panel", "silo_void", "ceiling_panels");
+    private static readonly RoomLook Glassed = new("metal_panel", "floor_tiles", "ceiling_panels");
     private static readonly RoomLook Rock = new("cave_rock", "quay_concrete", "cave_rock");
     private static readonly RoomLook Planks = new("ship_hull", "bridge_planks", "ship_hull");
     private static readonly RoomLook Car = new("metal_panel", "floor_tiles", "ceiling_panels");
@@ -509,9 +528,9 @@ public static partial class Countdown
         string apron = b.Box(Apron, -Ring, -19.5f, Ring, -Ring, PitY, top, PitFloor, pit);
         b.Link(n, apron);
 
-        // The booth: its floor is a slab over a drop (Countdown.Dressing.cs), and its front is glass
-        // nobody walks or shoots through.
-        string booth = b.Box(Booth, -BoothHalf, BoothZ0, BoothHalf, -19.5f, BoothDropY, PitY + 3.2f, Glassed, room => room with
+        // The booth: its front is glass nobody walks or shoots through. (R31 put its floor over a drop,
+        // and the floor went with him; R36 gave it a floor like any other, and the base's own guns.)
+        string booth = b.Box(Booth, -BoothHalf, BoothZ0, BoothHalf, -19.5f, PitY, PitY + BoothCeiling, Glassed, room => room with
         {
             Ambient = new Vector3(0.34f, 0.33f, 0.36f), TextureMetres = 3.2f, RailTexture = "glass_wall", RailHeight = BoothGlass,
         });
@@ -542,19 +561,31 @@ public static partial class Countdown
     /// <inheritdoc cref="ReadyWest"/>
     public static Vector2 ReadyEastDoor => new(Ring + 0.25f, -15.5f);
 
-    /// <summary>The booth in plan, how high its glass stands, and how far down the drop under its floor goes.</summary>
-    public const float BoothHalf = 4f, BoothZ0 = -23.5f, BoothGlass = 2.8f, BoothDropY = -6f;
+    /// <summary>The booth in plan, how high its glass stands, and how high its ceiling is.</summary>
+    public const float BoothHalf = 4f, BoothZ0 = -23.5f, BoothGlass = 2.8f, BoothCeiling = 3.2f;
 
-    /// <summary>The flame trench: out of the pit's east side, down a ramp, to a jetty in a sea cave's mouth and the boat.</summary>
+    /// <summary>
+    /// The flame trench: out of the pit's east side, round a fall by a duct, down a ramp, to a jetty in
+    /// a sea cave's mouth and the boat. What happens in it as the base goes is in Countdown.Escape.cs.
+    /// </summary>
     private static void BuildTrench(LevelBuilder b)
     {
         Func<RoomDef, RoomDef> burnt = room => room with { Ambient = new Vector3(0.26f, 0.2f, 0.17f), TextureMetres = 3.6f, Fog = new FogDef(new Vector3(0.16f, 0.1f, 0.07f), 10f, 60f) };
-        string first = b.Box(Trench[0], TrenchX0, -TrenchHalf, TrenchRampX0, TrenchHalf, PitY, PitY + 3.6f, Burnt, burnt);
-        string ramp = b.Box(Trench[1], TrenchRampX0, -TrenchHalf, TrenchRampX1, TrenchHalf, PitY, PitY + 3.6f, Burnt,
+        string first = b.Box(Trench[0], TrenchX0, -TrenchHalf, TrenchPlugX0, TrenchHalf, PitY, PitY + 3.6f, Burnt, burnt);
+        string second = b.Box(Trench[1], TrenchPlugX1, -TrenchHalf, TrenchRampX0, TrenchHalf, PitY, PitY + 3.6f, Burnt, burnt);
+        string ramp = b.Box(Trench[2], TrenchRampX0, -TrenchHalf, TrenchRampX1, TrenchHalf, PitY, PitY + 3.6f, Burnt,
             room => burnt(room) with { FloorGradient = new Vector2((SeaSideY - PitY) / (TrenchRampX1 - TrenchRampX0), 0f) });
-        string last = b.Box(Trench[2], TrenchRampX1, -TrenchHalf, TrenchX1, TrenchHalf, SeaSideY, SeaSideY + 4.2f, Burnt, burnt);
+        string last = b.Box(Trench[3], TrenchRampX1, -TrenchHalf, TrenchX1, TrenchHalf, SeaSideY, SeaSideY + 4.2f, Burnt, burnt);
         b.Doorway(PitSide("e"), first, TrenchDoor, 3f, 3f, Frame, TrenchLeaf);
-        b.Link(first, ramp);
+
+        // R36: the roof is already down across the trench between its first two lengths, and the way
+        // on is a service duct along its north side: low, narrow, and the only way round.
+        float ductZ1 = -TrenchHalf - 0.5f;
+        string duct = b.Box(Duct, DuctX0, ductZ1 - DuctWide, DuctX1, ductZ1, PitY, PitY + DuctHigh, Works,
+            room => burnt(room) with { TextureMetres = DuctHigh, Hum = 0.5f });
+        b.Doorway(first, duct, new Vector2(DuctDoorIn, -TrenchHalf - 0.25f), 1.3f, 1.95f, Frame);
+        b.Doorway(duct, second, new Vector2(DuctDoorOut, -TrenchHalf - 0.25f), 1.3f, 1.95f, Frame);
+        b.Link(second, ramp);
         b.Link(ramp, last);
 
         // The jetty, under the sky at dawn, and the boat tied up at its end.
@@ -563,11 +594,11 @@ public static partial class Countdown
             OpenSky = true, Ambient = new Vector3(0.5f, 0.42f, 0.38f), Fog = new FogDef(DawnHorizon * 0.8f, 40f, 220f), LightCell = 2f, TextureMetres = 4f,
         };
         // Both are as wide as the trench: an opening in part of an open side would be drawn as a wall.
-        string jetty = b.Box(Jetty, TrenchX1, -TrenchHalf, 70f, TrenchHalf, SeaSideY, SeaSideY + 5f, Rock, room => open(room) with
+        string jetty = b.Box(Jetty, TrenchX1, -TrenchHalf, JettyX1, TrenchHalf, SeaSideY, SeaSideY + 5f, Rock, room => open(room) with
         {
             RailEdges = [LevelBuilder.North, LevelBuilder.South], RailHeight = 0.9f, RailTexture = "rope_rail",
         });
-        string boat = b.Box(Boat, 70f, -TrenchHalf, 77f, TrenchHalf, SeaSideY, SeaSideY + 1f, Planks, room => open(room) with
+        string boat = b.Box(Boat, JettyX1, -TrenchHalf, BoatX1, TrenchHalf, SeaSideY, SeaSideY + 1f, Planks, room => open(room) with
         {
             RailEdges = [LevelBuilder.North, LevelBuilder.East, LevelBuilder.South], RailHeight = 0.8f, RailTexture = "ship_hull", TextureMetres = 2f,
         });

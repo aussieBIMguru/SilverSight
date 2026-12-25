@@ -147,7 +147,8 @@ public sealed partial class HudRenderer
         if (state.Waiting is not null && state.Screen == HudScreen.None)
         {
             // The wait: top middle, minutes and seconds, redder and beating in its last ten seconds.
-            int whole = (int)MathF.Ceiling(MathF.Max(0f, state.WaitingSeconds));
+            // The one rule for the whole seconds of any count: a board on a wall shows the same (R36).
+            int whole = SilverSight.Sim.Countdown.WholeOf(state.WaitingSeconds);
             _text.Clear().Append(state.Waiting).Append(' ').Append(whole / 60).Append(':').Append((char)('0' + whole % 60 / 10)).Append((char)('0' + whole % 10));
             int width = _text.Length * PixelFont.Advance;
             int x = (canvas.Width - width) / 2;

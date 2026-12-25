@@ -420,9 +420,6 @@ public sealed record MissionDef(string Title)
     /// <summary>Someone who talks over the place's loudspeakers the whole way through, or null.</summary>
     public TannoyDef? Tannoy { get; init; }
 
-    /// <summary>A floor that goes, with whoever is on it, once an objective is done; or null.</summary>
-    public CollapseDef? Collapse { get; init; }
-
     /// <summary>People who make for the way out by themselves once an objective is done (<see cref="LeaverDef"/>). Empty for none.</summary>
     public LeaverDef[] Leavers { get; init; } = [];
 
@@ -455,6 +452,18 @@ public sealed record MissionDef(string Title)
     /// stretch, and people held in each (LAIR, R34).
     /// </summary>
     public bool NearestSafeRoom { get; init; }
+
+    /// <summary>Boards on the walls that show one of <see cref="Clocks"/>, live (<see cref="ClockBoardDef"/>, R36). Empty for none.</summary>
+    public ClockBoardDef[] Boards { get; init; } = [];
+
+    /// <summary>Guns on mounts that turn to a target and fire when given an order (<see cref="TurretDef"/>, R36). Empty for none.</summary>
+    public TurretDef[] Turrets { get; init; } = [];
+
+    /// <summary>Somebody's end, staged, once an objective is done (<see cref="ReckoningDef"/>, R36); or null.</summary>
+    public ReckoningDef? Reckoning { get; init; }
+
+    /// <summary>The place coming apart round the player once an objective is done (<see cref="DestructDef"/>, R36); or null.</summary>
+    public DestructDef? Destruct { get; init; }
 }
 
 /// <summary>One weapon of a starting loadout.</summary>

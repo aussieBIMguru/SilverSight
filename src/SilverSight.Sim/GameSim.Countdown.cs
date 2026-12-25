@@ -6,7 +6,18 @@ namespace SilverSight.Sim;
 /// <summary>Something the player is waiting out, for the screen to count down.</summary>
 /// <param name="Label">What it is, in capitals.</param>
 /// <param name="Seconds">How long is left.</param>
-public readonly record struct Countdown(string Label, float Seconds);
+public readonly record struct Countdown(string Label, float Seconds)
+{
+    /// <summary>The whole seconds every display shows for it: the screen's count, a board on a wall, a voice.</summary>
+    public int Whole => WholeOf(Seconds);
+
+    /// <summary>
+    /// The whole seconds shown for a time left: rounded up, so that a count reads 0:01 through its last
+    /// second and 0:00 only when it is over. Everything that shows or says a count uses this one rule
+    /// (R36: the boards on COUNTDOWN's walls read 03:59 whatever the clock said).
+    /// </summary>
+    public static int WholeOf(float seconds) => (int)MathF.Ceiling(MathF.Max(0f, seconds));
+}
 
 // A clock for whatever the player is holding out for (R29's general review: PRISON's shutter, CAVES'
 // fuse on the back door and any charge on a fuse all ran with nothing on screen to say how long was

@@ -95,6 +95,15 @@ public sealed record PartyDef(int Wave)
     /// broken). 0 waits for the objective to be done.
     /// </summary>
     public int AfterCount { get; init; }
+
+    /// <summary>
+    /// A door, as a point in plan on its doorway and the height of its floor (x, z, y): they set out
+    /// once it has risen or opened far enough to get through, and not before (R36; COUNTDOWN's gates,
+    /// Gavin: "the guards that are behind the slow blast doors just hang out there and can get shot,
+    /// maybe they spawn at stair base ... after the doors are almost up properly"). Nobody stands behind
+    /// a rising door waiting to be shot under it. Empty for none.
+    /// </summary>
+    public float[] DoorUp { get; init; } = [];
 }
 
 /// <summary>
