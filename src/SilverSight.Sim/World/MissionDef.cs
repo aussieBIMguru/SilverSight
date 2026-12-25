@@ -237,6 +237,12 @@ public sealed record ObjectiveDef(string Id, ObjectiveKind Kind, string Text)
 
     /// <summary>A line from your handler when this is done, or when this rule lifts; null for none.</summary>
     public string? Radio { get; init; }
+
+    /// <summary>
+    /// Ids of rooms this must be done before the player stands in: step into one with it still open and
+    /// it has failed (FREIGHTER: "bring down the radio mast before you reach the bridge"). Empty for none.
+    /// </summary>
+    public string[] Before { get; init; } = [];
 }
 
 /// <summary>A level's mission: what to do there, and where it ends.</summary>
@@ -417,6 +423,9 @@ public sealed record MissionDef(string Title)
 
     /// <summary>People who make for the way out by themselves once an objective is done (<see cref="LeaverDef"/>). Empty for none.</summary>
     public LeaverDef[] Leavers { get; init; } = [];
+
+    /// <summary>Things in the level that are taken away or brought in when an objective is done (FREIGHTER's boat, lowered). Empty for none.</summary>
+    public SceneChangeDef[] Changes { get; init; } = [];
 }
 
 /// <summary>One weapon of a starting loadout.</summary>

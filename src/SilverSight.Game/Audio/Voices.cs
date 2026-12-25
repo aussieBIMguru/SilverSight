@@ -214,6 +214,7 @@ public static class Voices
         AddSmallTalk(lines, Summit.Build());
         AddHandlerLines(lines, Shipyard.Build());
         AddHandlerLines(lines, Caves.Build());
+        AddHandlerLines(lines, Freighter.Build());
         return lines;
     }
 
