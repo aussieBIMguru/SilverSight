@@ -277,28 +277,57 @@ public sealed class LairRuleTests(ITestOutputHelper output)
         run.Wait(0.1f);
         Assert.False(sim.DuelBeaten);
 
-        // He does not stand still: over half a minute he is at four places or more, never long at one,
-        // and he fires from them (and on the run) at someone stood in the middle of the room.
+        // "Always moving, never in the open" (R34). Over a minute, with someone stood on the floor inside
+        // the door: he shows himself a dozen times or so at several places on both sides, never long at
+        // one, and fires from them. Between places he is in no open room, and the player on the floor
+        // cannot see his chest: he goes along the backs of the galleries and the aisles, and round
+        // behind the lift by the servants' passage.
         sim.Vitals.AddArmour(1000f);
         HashSet<int> places = [];
-        float stoodLongest = 0f, stood = 0f;
-        for (int i = 0; i < 30 * 60; i++)
+        HashSet<string> through = [];
+        DuelDef duel = level.Def.Mission!.Duel!;
+        float stoodLongest = 0f, stood = 0f, hiddenSeconds = 0f, seenHidden = 0f;
+        int shows = 0;
+        bool wasStood = false;
+        for (int i = 0; i < 60 * 60; i++)
         {
             sim.Step(PlayerCommand.Idle, LairTests.Step);
             sim.Vitals.Heal(100f);
-            stood = sim.Guards.DuellistMoving ? 0f : stood + LairTests.Step;
+            if (i % 30 == 0)
+            {
+                output.WriteLine($"{i / 60f:0.0}: at {body.Position.X:0.0},{body.Position.Y:0.0},{body.Position.Z:0.0} place {sim.Guards.DuellistPlace} moving {sim.Guards.DuellistMoving} hidden {sim.Guards.DuellistHidden} room {level.Rooms[body.Room].Def.Id}");
+            }
+
+            bool stands = !sim.Guards.DuellistMoving;
+            stood = stands ? stood + LairTests.Step : 0f;
             stoodLongest = MathF.Max(stoodLongest, stood);
-            if (!sim.Guards.DuellistMoving && sim.Guards.DuellistPlace >= 0)
+            shows += stands && !wasStood ? 1 : 0;
+            wasStood = stands;
+            if (stands && sim.Guards.DuellistPlace >= 0)
             {
                 places.Add(sim.Guards.DuellistPlace);
+            }
+
+            if (sim.Guards.DuellistHidden)
+            {
+                string room = level.Rooms[body.Room].Def.Id;
+                through.Add(room.StartsWith("backstair", StringComparison.Ordinal) ? "backstair" : room.StartsWith("gallery", StringComparison.Ordinal) ? "gallery" : room);
+                Assert.DoesNotContain(room, duel.Open);
+                hiddenSeconds += LairTests.Step;
+                seenHidden += level.HasLineOfSight(sim.State, sim.Player.Eye, body.Position + Vector3.UnitY * 1.2f, sim.Player.Room) ? LairTests.Step : 0f;
             }
         }
 
         int fired = sim.Events.Count(simEvent => simEvent.Kind == SimEventKind.GuardFired);
-        output.WriteLine($"Stood at {places.Count} places in thirty seconds ({string.Join(" ", places.Select(place => Lair.CorvaneCovers[place]))}), never longer than {stoodLongest:0.0} s, and fired {fired} rounds.");
-        Assert.True(places.Count >= 4, $"He stood at {places.Count} places in thirty seconds.");
-        Assert.True(stoodLongest <= level.Def.Mission!.Duel!.StandMaxSeconds + 0.6f, $"He stood {stoodLongest:0.0} s at one place.");
-        Assert.True(fired >= 8, $"He fired {fired} rounds in thirty seconds.");
+        output.WriteLine($"Showed himself {shows} times at {places.Count} places in a minute ({string.Join(" ", places.Select(place => Lair.CorvaneCovers[place]))}), never longer than {stoodLongest:0.0} s, and fired {fired} rounds. "
+            + $"Out of sight {hiddenSeconds:0} s of it, going by {string.Join(", ", through)}; in the player's view for {seenHidden:0.0} s of that.");
+        Assert.True(shows >= 6, $"He showed himself {shows} times in a minute.");
+        Assert.True(places.Count >= 3, $"He stood at {places.Count} places in a minute.");
+        Assert.True(stoodLongest <= duel.StandMaxSeconds + sim.Guards.Tuning.ReactionSeconds * duel.StandPerReaction + 0.6f, $"He stood {stoodLongest:0.0} s at one place.");
+        Assert.True(fired >= 10, $"He fired {fired} rounds in a minute.");
+        Assert.True(seenHidden <= 0.5f, $"Between places he was in plain view for {seenHidden:0.0} s.");
+        Assert.Contains(Lair.ServiceBack, through);
+        Assert.All(Lair.CorvaneCovers, cover => Assert.DoesNotContain(level.FindPad(cover)!.Room, duel.Open));
 
         // The last of what he can take: he is beaten, not dead. The gun falls, and the lift lets go.
         sim.Figures.Hurt(figure, sim.Guards.DuellistLeft - 1f, sim.Seconds, sim.Events);
@@ -311,7 +340,11 @@ public sealed class LairRuleTests(ITestOutputHelper output)
         Assert.True(sim.DuelSpared);
         Assert.False(sim.Guards.All[guard].Armed);
         Assert.False(body.HeadProof);
+
+        // Beaten out of sight, he comes out to his cover to be seen; and there he straightens his cuffs.
+        run.Wait(8f, () => sim.Guards.All[guard].Stance == Guards.Cuffs);
         Assert.Equal(Guards.Cuffs, sim.Guards.All[guard].Stance);
+        Assert.True(Vector3.Distance(body.Position, level.FindPad(Lair.CorvaneCovers[sim.Guards.DuellistPlace])!.Position) < 0.6f, $"Beaten, he stands at {body.Position}, which is not his cover.");
         Assert.False(sim.Guards.Hunting);
         Assert.Contains(sim.Guards.Spoken, line => line.Story && line.Text == Lair.DuelBeaten);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("corvane"));
@@ -337,7 +370,7 @@ public sealed class LairRuleTests(ITestOutputHelper output)
         FigureState body = sim.Guards.BodyOf(guard);
 
         // He is worn down at a moment when he is stood somewhere in plain view, so what follows can be seen.
-        bool InView() => !sim.Guards.DuellistMoving && level.HasLineOfSight(sim.State, sim.Player.Eye, body.Position + Vector3.UnitY * 1.3f, sim.Player.Room);
+        bool InView() => !sim.Guards.DuellistMoving && level.HasLineOfSight(sim.State, sim.Player.Eye, body.Position + Vector3.UnitY * 1.6f, sim.Player.Room);
         for (int i = 0; i < 60 * 60 && !InView(); i++)
         {
             sim.Step(PlayerCommand.Idle, LairTests.Step);
@@ -392,7 +425,7 @@ public sealed class LairRuleTests(ITestOutputHelper output)
 
         // One round, anywhere.
         run.Take(Arsenal.KoltVarga74.Id);
-        run.FireAt(() => body.Position + Vector3.UnitY * 1.25f, 20, () => !body.IsAlive);
+        run.FireAt(() => body.Position + Vector3.UnitY * 1.62f, 20, () => !body.IsAlive);
         output.WriteLine($"Shots {sim.Mission.Stats.Shots}, hits {sim.Mission.Stats.Hits}, from {sim.ViewEye} to {body.Position}.");
         Assert.False(body.IsAlive, $"A beaten man took twenty rounds, stood at {body.Position}.");
         run.Wait(0.2f);
@@ -482,7 +515,7 @@ public sealed class LairRuleTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void ATechnician_IsLetOutOfHisRoom_AndIsSafeThere_OnSecretAndAbove()
+    public void ATechnician_IsLockedIn_TheKeyIsOnSomeoneInThatStretch_OrTheLockIsShotOff_AndFreedTheyAreSeenToGo()
     {
         Level level = LairTests.Build();
         Assert.Equal(ObjectiveState.Waiting, At(level, 15.75f, 20f).Mission.StateOf("technicians"));
@@ -493,21 +526,78 @@ public sealed class LairRuleTests(ITestOutputHelper output)
         float[] at = [.. Lair.Technicians.Select(id => level.Def.Figures.Single(figure => figure.Id == id).Position.X)];
         Assert.True(at[0] < Lair.BlueX && at[1] > Lair.BlueX && at[2] > Lair.BlueX && at[2] < Lair.AmberX && at[3] > Lair.AmberX && at[3] < Lair.RedX);
 
+        // "Each locked in a side room" (R34): a padlock on the outside of each door, which a round
+        // knocks off; and its key on one of that stretch's own people.
+        float[] stretches = [0f, Lair.BlueX, Lair.AmberX, Lair.RedX];
+        for (int cell = 0; cell < Lair.Cells.Count; cell++)
+        {
+            DeviceDef padlock = level.Def.Devices.Single(device => device.Id == Lair.CellLocks[cell]);
+            Assert.Equal((DeviceKind.KeyLock, true, false, Lair.CellKeys[cell]), (padlock.Kind, padlock.ShotOpens, padlock.Armoured, padlock.Key));
+            Assert.NotEqual(Lair.Cells[cell], padlock.Room);
+            int door = SilverSight.Sim.Gear.Devices.DoorNear(level, padlock.Door!.Value);
+            Assert.True(level.Portals.Single(portal => portal.Door == door).Def.Door!.Locked);
+            int stretch = cell == 0 ? 0 : cell == 3 ? 2 : 1;
+            ItemDef key = level.Def.Items.Single(item => item.Kind == ItemKind.Key && item.Id == Lair.CellKeys[cell]);
+            Assert.Equal(Lair.KeyHolders[stretch], key.CarriedBy);
+            Assert.InRange(level.Def.Figures.Single(figure => figure.Id == key.CarriedBy).Position.X, stretches[stretch], stretches[stretch + 1]);
+        }
+
         GameSim sim = At(level, 15.75f, 20f, "secret", yaw: MathF.PI);
         LairRun run = new(sim);
         Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("technicians"));
 
-        // The door is bolted on the outside: it opens to a hand. Inside, hold Use on them.
+        // With no key the door does not open to a hand.
+        Assert.False(run.Try(15.75f, 23.5f, 3f), "Walked through a technician's locked door with no key.");
+        Assert.Equal(Lair.SideCave, run.Room);
+
+        // A round on the padlock, and the door is free. Nothing has failed.
+        int padlockAt = LairRun.Device(level, Lair.CellLocks[0]);
+        run.Walk((15.75f, 20f));
+        run.Take(Arsenal.KoltVarga74.Id);
+        run.FireAt(() => level.Def.Devices[padlockAt].Position, 8, () => sim.Devices.Status[padlockAt].Opened);
+        Assert.True(sim.Devices.Status[padlockAt].Opened, "Eight rounds at the padlock did not shift it.");
+        Assert.Contains(SilverSight.Sim.Gear.Devices.LockShotOff, sim.Messages);
+        Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("technicians"));
+        Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
+
+        // Inside, hold Use on them. They get up and go: out of their own door, to the way out of that stretch.
         run.Walk((15.75f, 21.4f), (15.75f, 23.5f));
         Assert.Equal(Lair.Cells[0], run.Room);
-        run.UseAt(15.75f, 24.8f, 8f, () => sim.People.HostagesSafe == 1, height: 0.9f);
-        Assert.Equal(1, sim.People.HostagesSafe);
-        Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("technicians"));
-
-        // A moment later they have gone by the duct, and are out of it.
         int figure = LairRun.Figure(level, Lair.Technicians[0]);
-        run.Wait(20f, () => sim.Figures.States[figure].Absent);
-        Assert.True(sim.Figures.States[figure].Absent);
-        Assert.True(sim.Figures.States[figure].IsAlive);
+        run.UseAt(15.75f, 24.8f, 8f, () => sim.People.PersonOf(figure)!.State == PersonState.Leaving, height: 0.9f);
+        Assert.Equal(0, sim.People.HostagesSafe);
+        HashSet<string> through = [];
+        for (int i = 0; i < 30 * 60 && !sim.Figures.States[figure].Absent; i++)
+        {
+            sim.Step(PlayerCommand.Idle, LairTests.Step);
+            through.Add(level.Rooms[sim.Figures.States[figure].Room].Def.Id);
+        }
+
+        output.WriteLine("Freed, the technician went by " + string.Join(", ", through));
+        Assert.Contains(Lair.SideCave, through);
+        Assert.Contains(Lair.WaysOut[0], through);
+        Assert.Equal(1, sim.People.HostagesSafe);
+        Assert.True(sim.Figures.States[figure].Absent && sim.Figures.States[figure].IsAlive);
+
+        // The quarters' one, with the key off the man who walks that corridor: the key turns as the
+        // door is tried, and they go to the quarters' own way out, not back through two blast doors.
+        GameSim keyed = At(level, 164.6f, 11.5f, "secret");
+        LairRun second = new(keyed);
+        second.Walk((167f, 11.5f));
+        Assert.Contains(Lair.CellKeys[3], keyed.Devices.Keys);
+        second.Walk((167f, 14.6f));
+        Assert.Equal(Lair.Cells[3], second.Room);
+        int last = LairRun.Figure(level, Lair.Technicians[3]);
+        second.UseAt(167f, 16.2f, 8f, () => keyed.People.PersonOf(last)!.State == PersonState.Leaving, height: 0.9f);
+        HashSet<string> way = [];
+        for (int i = 0; i < 30 * 60 && !keyed.Figures.States[last].Absent; i++)
+        {
+            keyed.Step(PlayerCommand.Idle, LairTests.Step);
+            way.Add(level.Rooms[keyed.Figures.States[last].Room].Def.Id);
+        }
+
+        Assert.Contains(Lair.WaysOut[2], way);
+        Assert.DoesNotContain(Lair.WorksEast, way);
+        Assert.Equal(1, keyed.People.HostagesSafe);
     }
 }

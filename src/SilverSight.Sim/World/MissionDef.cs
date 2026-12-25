@@ -437,6 +437,13 @@ public sealed record MissionDef(string Title)
 
     /// <summary>Something carried that opens a card's door without the card, or null (LAIR's Tie Clip).</summary>
     public BypassDef? Bypass { get; init; }
+
+    /// <summary>
+    /// True where a freed hostage who goes alone makes for whichever of <see cref="SafeRooms"/> is the
+    /// least walk away, not the first in the list there is a way to: a level with a way out in each
+    /// stretch, and people held in each (LAIR, R34).
+    /// </summary>
+    public bool NearestSafeRoom { get; init; }
 }
 
 /// <summary>One weapon of a starting loadout.</summary>

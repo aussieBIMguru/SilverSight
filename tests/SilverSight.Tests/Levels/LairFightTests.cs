@@ -18,6 +18,12 @@ namespace SilverSight.Tests.Levels;
 /// </summary>
 public sealed class LairFightTests(ITestOutputHelper output)
 {
+    /// <summary>
+    /// Where the duel's bot stands: just inside the dining room's door, in the middle, with both
+    /// galleries and all four arches in view. (R30's stood under the north gallery, and saw half of it.)
+    /// </summary>
+    internal static readonly (float X, float Z) DuelStand = (258.2f, 8f);
+
     /// <summary>Fights from the back door to the car, the garrison live. Stops where it dies or sticks.</summary>
     internal static (bool Reached, string Where, string Log, LairFighter Bot) FightToTheCar(GameSim sim, BotSkill skill, uint seed, bool vests)
     {
@@ -37,10 +43,10 @@ public sealed class LairFightTests(ITestOutputHelper output)
 
         bool Opened(string reader) => sim.Devices.Status[LairRun.Device(level, reader)].Opened;
         bool reached =
-            Stage("the first ledge and the slab", () => bot.Go((8f, 5.4f), (19f, 5.6f), (22.3f, 7f), (22.3f, 13.5f)))
+            Stage("the first ledge and the slab", () => (!vests || bot.Go((3.9f, 5f))) && bot.Go((4.4f, 6.4f), (8f, 5.4f), (19f, 5.6f), (22.3f, 7f), (22.3f, 13.5f)))
             && Stage("the side cave", () => bot.Go((27.4f, 18.8f), (30.6f, 18.4f)) && bot.GoToBody(Lair.CardHolders[0]) && sim.Devices.Card >= CardLevel.Blue)
             && Stage("the passage and the platform", () => bot.Go((36f, 15f), (45.8f, 15f), (45.8f, 6.5f), (50f, 5.6f), (64f, 5.6f), (70f, 7.5f), (74.4f, 7.3f)))
-            && Stage("the blue door", () => bot.Use(Lair.BlueX, 7.3f, 1.3f, 30f, () => Opened(Lair.BlueReader)) && bot.Go((75f, 5.5f), (80f, 6.5f), (86f, 6.6f)))
+            && Stage("the blue door", () => bot.Use(Lair.BlueX, 7.3f, 1.3f, 30f, () => Opened(Lair.BlueReader)) && bot.Go((75f, 5.5f), (80f, 6.5f)) && (!vests || bot.Go((82.6f, 4.6f))) && bot.Go((82.6f, 6.6f), (86f, 6.6f)))
             && Stage("the pump hall", () => bot.Go((94f, 6.2f), (104f, 13.4f), (118f, 14f)) && (!vests || bot.Go((118.2f, 21f), (118.4f, 22.4f), (118f, 14f))))
             && Stage("the control room", () => bot.Go((124f, 14f), (134.6f, 11.4f)) && bot.GoToBody(Lair.CardHolders[1]) && sim.Devices.Card >= CardLevel.Amber)
             && Stage("the amber door", () => bot.Go((138f, 11.5f), (146.6f, 13.4f), (149f, 13.4f), (154.4f, 13.3f)) && bot.Use(Lair.AmberX, 13.3f, 1.3f, 30f, () => Opened(Lair.AmberReader)) && bot.Go((154f, 11.5f), (160f, 11.5f)))
@@ -65,7 +71,6 @@ public sealed class LairFightTests(ITestOutputHelper output)
         for (uint seed = 1; seed <= runs; seed++)
         {
             GameSim sim = Bays.NewSim(level, Lair.Bay, difficulty, seed: seed * 31u + 5u);
-            sim.Vitals.AddArmour(difficulty.ArmourToFind ? 100f : 0f); // EXPERIMENT
             (bool reached, string where, string log, LairFighter bot) = FightToTheCar(sim, skill, seed, difficulty.ArmourToFind);
             reachedCar += reached ? 1 : 0;
             string duel = string.Empty;
@@ -74,7 +79,7 @@ public sealed class LairFightTests(ITestOutputHelper output)
                 LairRun run = new(sim);
                 LairRuleTests.RideAcross(sim, run);
                 float before = sim.Vitals.Health + sim.Vitals.Armour;
-                run.Walk((252.6f, 9f), (257.6f, 9f), (259.4f, 5f));
+                run.Walk((252.6f, 9f), DuelStand);
                 double began = sim.Seconds;
                 bool beaten = LairPlayTests.FightCorvane(sim, skill, seed, 240f);
                 beatHim += beaten ? 1 : 0;

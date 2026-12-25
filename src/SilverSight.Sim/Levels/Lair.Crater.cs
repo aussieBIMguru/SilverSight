@@ -265,16 +265,24 @@ public static partial class Lair
             string before = up[^1];
             for (int i = 0; i + 1 < GalleryCuts.Count; i++)
             {
-                string length = b.Box(GalleryPart(gallery, i), GalleryCuts[i], z0, GalleryCuts[i + 1], z1, GalleryY, DiningHead, GalleryLook, room => InDining(room) with { RailHeight = 1f, RailTexture = "railing" });
+                string length = b.Box(GalleryPart(gallery, i), GalleryCuts[i], z0, GalleryCuts[i + 1], z1, GalleryY, DiningHead, GalleryLook, room => InDining(room) with { RailHeight = NoPane });
                 b.Link(before, length);
                 if (i % 2 == 0)
                 {
                     b.Link(length, dining, fence: true);
                     b.Lamp($"gallery.{side}.lamp.{i + 1}", length, new Vector3((GalleryCuts[i] + GalleryCuts[i + 1]) / 2f, DiningHead - 0.15f, middle), Chandelier * 0.7f, 8f);
+
+                    // A box's front is a marble balustrade, solid: a man stood back from it is not seen
+                    // from the floor at all, and a man at it shows from the chest up (R34: it was a wire
+                    // rail, and Corvane was in plain view the whole length of both galleries).
+                    float front = north ? z1 - BalustradeDepth : z0;
+                    b.Prop($"gallery.{side}.balustrade.{i + 1}", length, new Vector3(GalleryCuts[i], GalleryY, front), new Vector3(GalleryCuts[i + 1], GalleryY + BalustradeHeight, front + BalustradeDepth), "marble_wall", 2f);
                 }
 
                 before = length;
             }
+
+            string galleryEnd = before;
 
             // The aisle under it: a panelled passage behind the wall, with an arch into the room under
             // each walled length of the gallery.
@@ -287,7 +295,14 @@ public static partial class Lair
             b.Lamp($"under.{side}.lamp.w", under, new Vector3(268.6f, GalleryY - 0.45f, middle), Chandelier * 0.5f, 6f);
             b.Lamp($"under.{side}.lamp.e", under, new Vector3(279f, GalleryY - 0.45f, middle), Chandelier * 0.5f, 6f);
             b.Lamp($"stair.{side}.lamp", up[8], new Vector3(260.55f, DiningHead - 0.15f, flightZ + StairWidth / 2f), Chandelier * 0.6f, 8f);
+            BuildServiceWay(b, side, north, under, galleryEnd);
         }
+
+        // The servants' passage round behind the lift joins the two sides.
+        string back = b.Box(ServiceBack, ServiceX1 - 2f, DiningZ0 - Wall, ServiceX1, DiningZ1 + Wall, FloorY, ServiceHead, ServiceLook, InService);
+        b.Link(ServiceWay("n"), back);
+        b.Link(ServiceWay("s"), back);
+        b.Lamp("service.back.lamp", back, new Vector3(ServiceX1 - 1f, ServiceHead - 0.15f, 8f), WorkLamp * 0.6f, 8f);
 
         b.Lamp("dining.lamp.w", dining, new Vector3(262f, DiningHead - 0.15f, 8f), Chandelier * 1.2f, 14f);
         b.Lamp("dining.lamp.m", dining, new Vector3(270f, DiningHead - 0.15f, 8f), Chandelier * 1.2f, 14f);

@@ -72,11 +72,14 @@ public static partial class Lair
         b.Doorway(hall, control, new Vector2(120.15f, 14f), 2.6f, 2.8f, Frame);
         b.Doorway(control, gallery, new Vector2(132f, 24.15f), 1.6f, 2.4f, Frame, Plain);
 
-        // Two technicians, each bolted into a side room from outside.
+        // Two technicians, each padlocked into a side room from outside; and the works' way out, off the gallery.
         string cellSouth = b.Box(Cells[1], 124f, 27.6f, 130f, 32f, FloorY, 3f, Steel, InBase);
-        b.Doorway(gallery, cellSouth, new Vector2(127f, 27.45f), 1.1f, 2.1f, Frame, Bolted);
+        b.Doorway(gallery, cellSouth, new Vector2(127f, 27.45f), 1.1f, 2.1f, Frame, CellDoor);
+        LockCell(b, 1, gallery, new Vector2(127f, 27.45f), new Vector3(127.85f, FloorY + 1.2f, 27.27f));
         string cellNorth = b.Box(Cells[2], 126f, RailZ1 + Wall, 134f, 5.7f, FloorY, 3f, Steel, InBase);
-        b.Doorway(control, cellNorth, new Vector2(130f, 5.85f), 1.1f, 2.1f, Frame, Bolted);
+        b.Doorway(control, cellNorth, new Vector2(130f, 5.85f), 1.1f, 2.1f, Frame, CellDoor);
+        LockCell(b, 2, control, new Vector2(130f, 5.85f), new Vector3(130.85f, FloorY + 1.2f, 6.03f));
+        BuildWayOut(b, 1, gallery, 133f, 27.6f, new Vector2(133.8f, 27.45f));
 
         // The stair down from the gallery, and the pit: four pumps, a charge's place on each.
         IReadOnlyList<string> down = b.Steps("pit.stair", new Vector2(96f, 27.3f), Vector2.UnitY, Vector2.UnitX, width: 2.2f, count: 25, tread: 0.32f, baseY: FloorY, rise: -0.2f, ceilingY: 3.2f, Works, InWorks);
@@ -154,7 +157,9 @@ public static partial class Lair
         b.Doorway(bunksEast, corridor, new Vector2(180f, 9.85f), 1.1f, 2.1f, CarpetFrame, Wooden);
 
         string store = b.Box(Cells[3], 164f, 13.3f, 170f, 18f, FloorY, 3f, Bunk, InQuarters);
-        b.Doorway(corridor, store, new Vector2(167f, 13.15f), 1.1f, 2.1f, CarpetFrame, Bolted);
+        b.Doorway(corridor, store, new Vector2(167f, 13.15f), 1.1f, 2.1f, CarpetFrame, CellDoor);
+        LockCell(b, 3, corridor, new Vector2(167f, 13.15f), new Vector3(167.85f, FloorY + 1.2f, 12.97f));
+        BuildWayOut(b, 2, lobby, 158.2f, 15.3f, new Vector2(159f, 15.15f));
         string armoury = b.Box(Armoury, 171f, 13.3f, 185.7f, 19f, FloorY, 3f, Steel, InBase);
         b.Doorway(corridor, armoury, new Vector2(178f, 13.15f), 1.2f, 2.1f, CarpetFrame, Plain with { Window = true });
 

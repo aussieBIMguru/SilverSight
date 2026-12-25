@@ -106,7 +106,6 @@ public static partial class Lair
     // A blast door has no window: what is beyond it is not seen until it is open.
     private static readonly DoorDef Gate = new(DoorKind.Slide, "door_blast", OpenSeconds: 1.1f, HoldSeconds: 0f, Locked: true);
     private static readonly DoorDef Plain = new(DoorKind.Slide, "door_metal", OpenSeconds: 0.6f);
-    private static readonly DoorDef Bolted = new(DoorKind.Swing, "door_metal", OpenSeconds: 0.7f, HoldSeconds: 0f);
     private static readonly DoorDef Wooden = new(DoorKind.Swing, "door_panel", OpenSeconds: 0.6f);
 
     /// <summary>Builds the level. Any trouble the builder had is in <paramref name="problems"/>.</summary>
@@ -242,7 +241,9 @@ public static partial class Lair
         b.Link(lavaEast, side, fence: true);
 
         string cell = b.Box(Cells[0], 13f, 22.3f, 18.5f, 26.5f, FloorY, 3f, Steel, InBase);
-        b.Doorway(side, cell, new Vector2(15.75f, 22.15f), 1.1f, 2.1f, Frame, Bolted);
+        b.Doorway(side, cell, new Vector2(15.75f, 22.15f), 1.1f, 2.1f, Frame, CellDoor);
+        LockCell(b, 0, side, new Vector2(15.75f, 22.15f), new Vector3(16.6f, FloorY + 1.2f, 21.97f));
+        BuildWayOut(b, 0, side, 20f, 22.3f, new Vector2(20.8f, 22.15f));
 
         string passage = b.Box(SidePassage, 38f, 13f, 47f, 17.5f, FloorY, 3.6f, Tube, InRock);
         b.Link(side, passage);

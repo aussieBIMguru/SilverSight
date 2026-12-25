@@ -64,13 +64,42 @@ public sealed partial class People
         {
             person.ReplanIn = LeaveReplanSeconds;
             person.Path.Clear();
+            int nearest = -1;
+            float least = float.MaxValue;
+            bool wantsNearest = _level.Def.Mission?.NearestSafeRoom == true;
             for (int i = 0; i < _exitRooms.Length; i++)
             {
                 Room exit = _level.Rooms[_exitRooms[i]];
                 Vector3 middle = new(exit.Centre.X, exit.FloorAt(exit.Centre), exit.Centre.Y);
-                if (_planner.Plan(body.Position, body.Room, middle, _exitRooms[i], person.Path))
+                if (!_planner.Plan(body.Position, body.Room, middle, _exitRooms[i], person.Path))
+                {
+                    continue;
+                }
+
+                if (!wantsNearest)
                 {
                     break;
+                }
+
+                // The least walk of them all (MissionDef.NearestSafeRoom): measured, and planned again below.
+                float walk = 0f;
+                Vector3 from = body.Position;
+                for (int point = 0; point < person.Path.Count; point++)
+                {
+                    walk += Vector3.Distance(from, person.Path.Point(point));
+                    from = person.Path.Point(point);
+                }
+
+                (nearest, least) = walk < least ? (i, walk) : (nearest, least);
+            }
+
+            if (wantsNearest)
+            {
+                person.Path.Clear();
+                if (nearest >= 0)
+                {
+                    Room exit = _level.Rooms[_exitRooms[nearest]];
+                    _planner.Plan(body.Position, body.Room, new Vector3(exit.Centre.X, exit.FloorAt(exit.Centre), exit.Centre.Y), _exitRooms[nearest], person.Path);
                 }
             }
         }

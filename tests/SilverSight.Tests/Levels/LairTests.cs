@@ -177,16 +177,22 @@ public sealed class LairTests(ITestOutputHelper output)
         FigureDef[] onDuty = [.. guards.Where(guard => guard.Guard!.Wave == 0)];
 
         // Gavin, 25 Dec 2026: "about forty on duty is plenty for a long level and fifty was too many".
-        Assert.Equal(36, onDuty.Length);
-        Assert.Equal(10, onDuty.Count(guard => guard.Position.X < Lair.BlueX));
+        // R34: eight in the tubes, not ten. They all come to the first shot, and it is fired before any armour is found.
+        Assert.Equal(34, onDuty.Length);
+        Assert.Equal(8, onDuty.Count(guard => guard.Position.X < Lair.BlueX));
         Assert.Equal(13, onDuty.Count(guard => guard.Position.X > Lair.BlueX && guard.Position.X < Lair.AmberX));
         Assert.Equal(13, onDuty.Count(guard => guard.Position.X > Lair.AmberX));
 
-        // Grey boiler suits and hard hats in the tubes and the works; stewards and a house guard in the quarters.
+        // Grey boiler suits and hard hats in the tubes and the works; stewards and a house guard in the
+        // quarters, and the house guard in the lair's own teal and open helmets, men and women (LOOKS.md).
         Assert.All(guards.Where(guard => guard.Position.X < Lair.AmberX), guard => Assert.StartsWith("lair_", guard.Outfit));
-        Assert.All(guards.Where(guard => guard.Position.X > Lair.AmberX), guard => Assert.Contains(guard.Outfit, (string[])["house_guard", "steward"]));
+        Assert.All(guards.Where(guard => guard.Position.X > Lair.AmberX), guard => Assert.Contains(guard.Outfit, (string[])["house_guard", "house_guard_woman", "steward"]));
         Assert.Equal(3, guards.Count(guard => guard.Outfit == "steward"));
+        Assert.Equal(3, guards.Count(guard => guard.Outfit == "house_guard_woman"));
         Assert.Equal(("boiler_grey", "hat_hard"), (SilverSight.Sim.Bodies.Outfit.Find("lair_worker").Chest, SilverSight.Sim.Bodies.Outfit.Find("lair_worker").Hat));
+        SilverSight.Sim.Bodies.Outfit teal = SilverSight.Sim.Bodies.Outfit.Find("house_guard"), tealWoman = SilverSight.Sim.Bodies.Outfit.Find("house_guard_woman");
+        Assert.Equal(("uniform_teal", "helmet_lair", "cloth_lair_teal"), (teal.Chest, teal.Hat, teal.Cloth));
+        Assert.Equal((SilverSight.Sim.Bodies.BodyBuild.Woman, "uniform_teal"), (tealWoman.Build, tealWoman.Chest));
         Assert.Equal("corvane", level.Def.Figures.Single(figure => figure.Id == Lair.Corvane).Outfit);
 
         // The parties come in pairs ("maybe pairs would make more sense generally"), one wave each.
@@ -252,7 +258,11 @@ public sealed class LairTests(ITestOutputHelper output)
         Assert.Equal(1, sim.BypassLeft);
         Assert.All(Lair.PumpCharges, id => Assert.True(level.Def.Devices.Single(device => device.Id == id).FuseSeconds > 3600f));
         Assert.Contains(level.Def.Items, item => item.Id == Lair.Letter && item.Kind == ItemKind.Quest);
-        Assert.Equal(2, level.Def.Items.Count(item => item.Kind == ItemKind.Armour));
+        // Four vests (R34: there were two, the first of them 118 m in): behind the back door, through the
+        // blue door, in the pump hall, in the armoury. None of them is there on Covert Agent.
+        Assert.Equal(4, level.Def.Items.Count(item => item.Kind == ItemKind.Armour));
+        Assert.Contains(level.Def.Items, item => item.Kind == ItemKind.Armour && item.Room == Lair.BackDoor);
+        Assert.Contains(level.Def.Items, item => item.Kind == ItemKind.Armour && item.Room == Lair.WorksLobby);
         Assert.DoesNotContain(BadgeKind.NeverSeen, Badges.OnOffer(level.Def));
 
         // Varrick's plates are on his table, twelve of them (STORY: the symbol's sighting here).

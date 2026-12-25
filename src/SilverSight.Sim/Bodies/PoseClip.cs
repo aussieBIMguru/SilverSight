@@ -495,8 +495,14 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>A steward of Varrick's table: the waiter's white jacket, and a pistol under it.</summary>
     public static Outfit Steward { get; } = Waiter with { Name = "steward" };
 
-    /// <summary>His house guard: a dark suit, bare-headed.</summary>
-    public static Outfit HouseGuard { get; } = Guest with { Name = "house_guard", Face = "face_guard_a", Head = "hair_dark" };
+    /// <summary>
+    /// His house guard: the lair's own teal tunic and an open helmet (LOOKS.md, mission 11: "Lair guards,
+    /// `lair_teal`, open helmet"). R34: they were in dark suits, which is nobody's uniform.
+    /// </summary>
+    public static Outfit HouseGuard { get; } = new("house_guard", "face_guard_a", "hair_dark", "helmet_lair", "uniform_teal", "cloth_lair_teal", "skin", "boot") { HatCloth = "cloth_white" };
+
+    /// <summary>A woman of the house guard, in the same teal, her hair in a bob under the helmet (LOOKS.md: the lair's guards are men and women).</summary>
+    public static Outfit HouseGuardWoman { get; } = HouseGuard with { Name = "house_guard_woman", Build = BodyBuild.Woman, Face = "face_woman_a", Hair = "hair_all_dark" };
 
     /// <summary>A launch technician, locked up until wanted: a white coat.</summary>
     public static Outfit Technician { get; } = CoatMan with { Name = "technician" };
@@ -520,6 +526,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         Garrison, GarrisonOfficer,
         QuillLook,
         LairWorker, LairForeman, Steward, HouseGuard, Technician, TechnicianWoman, CorvaneLook,
+        HouseGuardWoman,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

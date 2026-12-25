@@ -214,3 +214,4 @@ internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed)
         return sim.Figures.States[figure].IsDown && GoTo(at.X, at.Z);
     }
 }
+

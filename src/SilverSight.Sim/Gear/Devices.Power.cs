@@ -85,6 +85,9 @@ public sealed partial class Devices
         return true;
     }
 
+    /// <summary>What the screen says when a padlock (<see cref="DeviceDef.ShotOpens"/>) is knocked off its door.</summary>
+    public const string LockShotOff = "LOCK SHOT OFF: THE DOOR IS FREE";
+
     /// <summary>
     /// The one way a device is destroyed. It never works again; anyone sitting at it is thrown out; a reader
     /// or lock jams its door shut; a generator's circuit dies with it; and if a mission needed it whole, that
@@ -101,7 +104,14 @@ public sealed partial class Devices
             LeaveScreen();
         }
 
-        if (def.Kind is DeviceKind.CardReader or DeviceKind.KeyLock && status.Door >= 0)
+        if (def.Kind == DeviceKind.KeyLock && def.ShotOpens && status.Door >= 0)
+        {
+            // A padlock is the other way about: knocked off, it holds nothing.
+            status.Opened = true;
+            _state.DoorLocked[status.Door] = false;
+            messages.Add(LockShotOff);
+        }
+        else if (def.Kind is DeviceKind.CardReader or DeviceKind.KeyLock && status.Door >= 0)
         {
             // Said aloud: a reader shot off the wall used to seal its door without a word, and whatever
             // lay behind it was out of reach with nothing to tell the player so (first review of PLATFORM).

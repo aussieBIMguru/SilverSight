@@ -300,4 +300,12 @@ public sealed record DeviceDef
     /// PRISON: "I also often failed the mission randomly ... wasn't clear").
     /// </summary>
     public bool Armoured { get; init; }
+
+    /// <summary>
+    /// For a key lock: true for a padlock or a bolt on the outside of a door, which a round or a blast
+    /// knocks off, and then the door is free. Without it a broken lock seals its door for good. (LAIR's
+    /// technicians, R34: "locked in a side room", with the key on someone in that stretch or the lock
+    /// shot off.)
+    /// </summary>
+    public bool ShotOpens { get; init; }
 }

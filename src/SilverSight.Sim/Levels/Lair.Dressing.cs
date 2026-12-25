@@ -8,8 +8,12 @@ namespace SilverSight.Sim.Levels;
 // whenever the sky is in view, wherever it stands, and the car that crosses the crater has windows.
 public static partial class Lair
 {
-    /// <summary>The vests left about: one in the works, one in the guards' armoury. Not there at all on Covert Agent.</summary>
-    public static IReadOnlyList<string> Vests { get; } = ["lair.vest.works", "lair.vest.armoury"];
+    /// <summary>
+    /// The vests left about: in the works' pump hall and the guards' armoury, and (R34) in the room
+    /// behind the back door and by the lockers through the blue door, because the first of the other two
+    /// was 118 m and twenty men in. Not there at all on Covert Agent.
+    /// </summary>
+    public static IReadOnlyList<string> Vests { get; } = ["lair.vest.works", "lair.vest.armoury", "lair.vest.backdoor", "lair.vest.lobby"];
 
     private static void BuildDressing(LevelBuilder b)
     {
@@ -29,6 +33,12 @@ public static partial class Lair
             Stand(room + ".bunk", room, bedX, bedZ, bedX + 1.9f, bedZ + 0.8f, 0.4f, "blanket", 1.9f);
             Flat(room + ".duct", room, hatchMin, hatchMax, "hatch_steel", 1.2f);
         }
+
+        // The room behind the back door: the door's own guard room, with their lockers and a vest left in it.
+        Stand("backdoor.lockers", BackDoor, 1f, 4f, 3.4f, 4.5f, 1.9f, "metal_panel", 2f);
+        Stand("backdoor.bench", BackDoor, 0.2f, 5.2f, 0.7f, 7f, 0.45f, "wood_dark", 1.2f);
+        b.Item(Vests[2], BackDoor, new Vector3(3.9f, FloorY + 0.2f, 4.7f), ItemKind.Armour);
+        b.Item(Vests[3], WorksLobby, new Vector3(82.9f, FloorY + 0.2f, 4.3f), ItemKind.Armour);
 
         DressTubes(Stand, Flat, Crate, Cell);
         DressWorks(b, Stand, Flat, Crate, Cell);
@@ -112,7 +122,7 @@ public static partial class Lair
         b.Item(Vests[0], PumpHall, new Vector3(118.4f, FloorY + 0.2f, 22.4f), ItemKind.Armour);
 
         // The pipe gallery: pipes low along its far wall (broken where the stair and the cell open off it) and high along its near one.
-        foreach ((string part, float x0, float x1) in new[] { ("w", 88.2f, 95.8f), ("m", 98.4f, 126.2f), ("e", 127.8f, 139.8f) })
+        foreach ((string part, float x0, float x1) in new[] { ("w", 88.2f, 95.8f), ("m", 98.4f, 126.2f), ("e", 127.8f, 133.1f), ("f", 134.5f, 139.8f) })
         {
             flat($"gallery.pipes.low.{part}", PipeGallery, new Vector3(x0, FloorY, 27.02f), new Vector3(x1, FloorY + 0.36f, 27.28f), "pipes", 0.36f);
         }
@@ -259,8 +269,9 @@ public static partial class Lair
             flat($"dining.over.{side}.e", Dining, new Vector3(274.6f, 4.2f, z0), new Vector3(276.6f, 5.8f, z1), "painting_landscape", 2f);
         }
 
-        // The door Corvane leaves by, if he is let: baize, at the far end of the south aisle.
-        flat("aisle.s.servicedoor", AisleSouth, new Vector3(DiningX1 - 0.06f, FloorY, 16f), new Vector3(DiningX1, 2.1f, 17.2f), "door_baize", 2.1f);
+        // (The baize doors at the far end of each aisle are real ones now: Lair.Service.cs.)
+        stand("service.back.trolley", ServiceBack, ServiceX1 - 0.9f, 3.2f, ServiceX1 - 0.2f, 4.4f, 0.9f, "crate_metal", 1.2f);
+        stand("service.back.linen", ServiceBack, ServiceX1 - 0.8f, 11.6f, ServiceX1 - 0.2f, 13.2f, 1.6f, "blanket", 1f);
 
         // The letter: on a small table at the far end of the north aisle, with the post that came for him.
         stand("aisle.n.lettertable", AisleNorth, 282.2f, -0.8f, 283f, 0f, 0.6f, "wood_polished", 0.8f);
