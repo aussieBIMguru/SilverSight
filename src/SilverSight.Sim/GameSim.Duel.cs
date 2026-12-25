@@ -91,7 +91,7 @@ public sealed partial class GameSim
             }
 
             DuelBegun = true;
-            Guards.BeginDuel(_duelGuard, _duelCovers, duel.StandMinSeconds, duel.StandMaxSeconds, duel.RunSpeed);
+            Guards.BeginDuel(_duelGuard, _duelCovers, duel.StandMinSeconds, duel.StandMaxSeconds, duel.RunSpeed, duel.ShotGapSeconds, duel.HitScale, duel.DamageScale);
             SayInDuel(duel.BeginLine);
         }
 

@@ -83,6 +83,15 @@ public sealed record DuelDef(string Who)
     /// <summary>How fast he goes between them, in metres a second.</summary>
     public float RunSpeed { get; init; } = 4.4f;
 
+    /// <summary>The most he waits between one shot and the next while he stands with the player in view, in seconds.</summary>
+    public float ShotGapSeconds { get; init; } = 0.5f;
+
+    /// <summary>How much likelier his shot is to be aimed true than a guard's, and how much harder it hits.</summary>
+    public float HitScale { get; init; } = 2f;
+
+    /// <inheritdoc cref="HitScale"/>
+    public float DamageScale { get; init; } = 1.5f;
+
     /// <summary>What he says as the fight begins, when he is beaten, and when he is let go. Lines of the story; empty says nothing.</summary>
     public string BeginLine { get; init; } = string.Empty;
 

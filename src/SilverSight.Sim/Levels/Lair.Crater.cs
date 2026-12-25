@@ -56,7 +56,7 @@ public static partial class Lair
     public static IReadOnlyList<float> Windows { get; } = [242.5f, 244.8f, 247.1f];
 
     private const float CarX0 = 240.6f, CarX1 = 249f, CarZ0 = 7.2f, CarZ1 = 10.8f, OtherZ0 = 13.2f, OtherZ1 = 16.8f, CarHead = 2.6f;
-    private const float DiningX0 = 256.3f, DiningX1 = 284f, DiningZ0 = 1.5f, DiningZ1 = 14.5f, DiningHead = 7.2f, StripDepth = 3.5f, StairX0 = 258f, StairX1 = 263.1f;
+    private const float DiningX0 = 256.3f, DiningX1 = 284f, DiningZ0 = 1.5f, DiningZ1 = 14.5f, DiningHead = 7.2f, StripDepth = 3.5f, StairX0 = 258f, StairX1 = 263.1f, StairWidth = 2f;
 
     private static readonly RoomLook Station = new("marble_wall", "floor_marble", "ceiling_plaster");
     private static readonly RoomLook CarLook = new("carriage_panel", "carpet_grey", "carriage_panel");
@@ -213,7 +213,11 @@ public static partial class Lair
             // The foot of the stair, open to the room; the flight; and the gallery it comes up into.
             string foot = b.Box($"stair.{side}.foot", DiningX0, z0, StairX0, z1, FloorY, DiningHead, AisleLook, InDining);
             b.Link(dining, foot);
-            IReadOnlyList<string> up = b.Steps($"stair.{side}", new Vector2(StairX0, z0), Vector2.UnitX, Vector2.UnitY, width: StripDepth, count: 17, tread: 0.3f, baseY: FloorY, rise: 0.2f, ceilingY: DiningHead, AisleLook, InDining);
+
+            // The flight keeps to the outer wall, with solid between it and the room: a man coming down
+            // and turning for the room cannot cut the corner back onto the bottom step.
+            float flightZ = north ? z0 : z1 - StairWidth;
+            IReadOnlyList<string> up = b.Steps($"stair.{side}", new Vector2(StairX0, flightZ), Vector2.UnitX, Vector2.UnitY, width: StairWidth, count: 17, tread: 0.3f, baseY: FloorY, rise: 0.2f, ceilingY: DiningHead, AisleLook, InDining);
             b.Link(foot, up[0]);
 
             // The gallery, in five lengths: the first, third and fifth are boxes that look down into the
@@ -244,7 +248,7 @@ public static partial class Lair
             b.Doorway(under, dining, new Vector2((GalleryCuts[3] + GalleryCuts[4]) / 2f, archZ), 2.6f, 2.8f, MarbleFrame);
             b.Lamp($"under.{side}.lamp.w", under, new Vector3(268.6f, GalleryY - 0.45f, middle), Chandelier * 0.5f, 6f);
             b.Lamp($"under.{side}.lamp.e", under, new Vector3(279f, GalleryY - 0.45f, middle), Chandelier * 0.5f, 6f);
-            b.Lamp($"stair.{side}.lamp", up[8], new Vector3(260.5f, DiningHead - 0.15f, middle), Chandelier * 0.6f, 8f);
+            b.Lamp($"stair.{side}.lamp", up[8], new Vector3(260.55f, DiningHead - 0.15f, flightZ + StairWidth / 2f), Chandelier * 0.6f, 8f);
         }
 
         b.Lamp("dining.lamp.w", dining, new Vector3(262f, DiningHead - 0.15f, 8f), Chandelier * 1.2f, 14f);

@@ -22,7 +22,7 @@ public sealed partial class Guards
     public const float DuelBeatenHealth = 1f;
 
     /// <summary>The longest he takes over one move before he stops where he is, in seconds.</summary>
-    public const float DuelMoveMostSeconds = 7f;
+    public const float DuelMoveMostSeconds = 12f;
 
     /// <summary>How near the player a place may be and still be gone to, in metres.</summary>
     public const float DuelKeepOffMetres = 5f;
@@ -35,8 +35,12 @@ public sealed partial class Guards
 
     private int _duellist = -1;
     private Vector3[] _duelCovers = [];
-    private float _duelStandMin, _duelStandMax, _duelSpeed, _duelFull, _duelStandLeft, _duelMoveLeft;
+    private float _duelStandMin, _duelStandMax, _duelSpeed, _duelFull, _duelStandLeft, _duelMoveLeft, _duelShotGap, _duelHealth, _duelSinceHit = 999f;
+    private float _duelHitScale = 1f, _duelDamageScale = 1f;
     private int _duelAt = -1;
+
+    /// <summary>The surest a duellist's shot ever is: however good, he is not a machine.</summary>
+    public const float DuelMostHitChance = 0.8f;
     private bool _duelBegun, _duelMoving, _duelYielded, _duelLeaving;
 
     /// <summary>The guard who is the mission's duellist, or −1.</summary>
@@ -53,6 +57,9 @@ public sealed partial class Guards
 
     /// <summary>True while the duellist is on his way from one place to the next.</summary>
     public bool DuellistMoving => _duelMoving;
+
+    /// <summary>Which of his places the duellist is at or making for, as an index into the list he was given; −1 before his first move.</summary>
+    public int DuellistPlace => _duelAt;
 
     /// <summary>What the duellist can still take before he is beaten; 0 with none, or once he is.</summary>
     public float DuellistLeft => _duellist >= 0 && !_duelYielded ? MathF.Max(0f, BodyOf(_duellist).Health - DuelReserveHealth) : 0f;
@@ -78,7 +85,10 @@ public sealed partial class Guards
     /// <param name="standMin">The least he stands at one, in seconds.</param>
     /// <param name="standMax">The most.</param>
     /// <param name="speed">How fast he goes between them.</param>
-    public void BeginDuel(int guard, IReadOnlyList<Vector3> covers, float standMin, float standMax, float speed)
+    /// <param name="shotGap">The most he waits between one shot and the next while he stands with the player in view, in seconds.</param>
+    /// <param name="hitScale">How much likelier his shot is to be aimed true than a guard's.</param>
+    /// <param name="damageScale">How much harder his round hits than a guard's.</param>
+    public void BeginDuel(int guard, IReadOnlyList<Vector3> covers, float standMin, float standMax, float speed, float shotGap, float hitScale = 1f, float damageScale = 1f)
     {
         if (guard != _duellist || _duelBegun)
         {
@@ -86,8 +96,10 @@ public sealed partial class Guards
         }
 
         _duelBegun = true;
+        (_duelHitScale, _duelDamageScale) = (hitScale, damageScale);
         _duelCovers = [.. covers];
-        (_duelStandMin, _duelStandMax, _duelSpeed) = (standMin, MathF.Max(standMin, standMax), speed);
+        (_duelStandMin, _duelStandMax, _duelSpeed, _duelShotGap) = (standMin, MathF.Max(standMin, standMax), speed, shotGap);
+        _duelHealth = BodyOf(guard).Health;
         GuardState state = _guards[guard];
         state.Wave = 0;
         state.Mind = GuardMind.Post;
@@ -96,6 +108,9 @@ public sealed partial class Guards
         SetMind(guard, GuardMind.Spotted);
         StartFight(guard);
         _duelStandLeft = standMin;
+
+        // A moment before his first shot, as any man takes; and that one goes wide, as any man's does.
+        _duelShotIn = Tuning.ReactionSeconds;
     }
 
     /// <summary>He is beaten: the gun falls, and he stands and straightens his cuffs. Any shot now is his last.</summary>
@@ -168,6 +183,21 @@ public sealed partial class Guards
             return;
         }
 
+        // He does not flinch. Any other man hit in a burst is stopped by it, for as long as the burst
+        // lasts, and then this is no fight at all. A hit only starts a reaction when some time has gone
+        // by since the last (Guards.React.cs): so between his steps that clock reads nothing, and no hit
+        // moves him, lames him, or takes the gun out of his hand. While he acts it reads true, since a
+        // man just hit shoots worse.
+        _duelSinceHit = body.Health < _duelHealth ? 0f : _duelSinceHit + stepSeconds;
+        _duelHealth = body.Health;
+        guard.SinceReaction = _duelSinceHit;
+        StepDuellistFight(index, guard, body, player, stepSeconds, seconds, events);
+        guard.SinceReaction = 0f;
+    }
+
+    /// <summary>The fight itself: from one place to the next, and a shot whenever he stands with the player in view.</summary>
+    private void StepDuellistFight(int index, GuardState guard, FigureState body, in PlayerSeen player, float stepSeconds, double seconds, List<SimEvent> events)
+    {
         Sense(index, player, stepSeconds, seconds);
         guard.Notice = 1f;
         guard.HasSpotted = true;
@@ -176,10 +206,10 @@ public sealed partial class Guards
             SetMind(index, GuardMind.Spotted);
         }
 
+        // He fires whenever he has the player in view, standing or on the run: one aimed round at a time.
+        StepDuellistGun(index, guard, body, player, stepSeconds, events);
         if (_duelMoving)
         {
-            // Between two places he only runs.
-            StopFiring(guard);
             _duelMoveLeft -= stepSeconds;
             if (guard.Path.Done || guard.WishSpeed <= 0f || _duelMoveLeft <= 0f)
             {
@@ -188,78 +218,130 @@ public sealed partial class Guards
                 _duelStandLeft = _duelStandMin + (_duelStandMax - _duelStandMin) * _random.NextFloat();
             }
 
+            // GoTo lets him face the way he runs; with the player in view he keeps his eyes on them.
+            if (guard.SeesPlayer)
+            {
+                Face(index, player.Feet);
+            }
+
             return;
         }
 
         Face(index, player.Feet);
         _duelStandLeft -= stepSeconds;
-        if (player.Alive && guard.SeesPlayer && guard.Armed)
+        if (!guard.SeesPlayer)
         {
-            // Stood where he is, he fires as anyone does; where he goes next is not his fight's to choose.
-            guard.Move = FightMove.Stand;
-            guard.MoveLeft = 1f;
-            ThinkFight(index, player, stepSeconds, events);
-        }
-        else
-        {
-            StopFiring(guard);
-            if (guard.ReloadLeft > 0f)
-            {
-                guard.ReloadLeft -= stepSeconds;
-                guard.Magazine = guard.ReloadLeft <= 0f ? (guard.Def.Kind == GuardKind.Officer ? PistolRounds : RifleRounds) : guard.Magazine;
-            }
+            // Nothing to fire at from here: he does not wait long.
+            _duelStandLeft = MathF.Min(_duelStandLeft, DuelBlindStandSeconds);
         }
 
-        if (_duelStandLeft <= 0f && guard.BurstLeft == 0 && guard.KneeLeft <= 0f && player.Alive)
+        if (_duelStandLeft <= 0f && guard.KneeLeft <= 0f && player.Alive)
         {
             MoveDuellist(index, player);
         }
     }
 
     /// <summary>
-    /// Sends him to another of his places that is not beside the player. Most moves are short: to one of
-    /// the nearest few, counting a floor's height as a long way, so he works along a gallery or among the
-    /// pillars. Every few moves he goes anywhere at all, which is how he changes floor or side.
+    /// His gun: a round as often as his gap allows while he can see the player, slower and wilder on the
+    /// run (<see cref="GuardTuning.MovingHitScale"/>), and a reload when the magazine is out. Each is a
+    /// real shot like any guard's (<see cref="Fire"/>), so a pillar stops it.
+    /// </summary>
+    private void StepDuellistGun(int index, GuardState guard, FigureState body, in PlayerSeen player, float stepSeconds, List<SimEvent> events)
+    {
+        int full = guard.Def.Kind == GuardKind.Officer ? PistolRounds : RifleRounds;
+        if (guard.ReloadLeft > 0f)
+        {
+            guard.ReloadLeft -= stepSeconds;
+            if (guard.ReloadLeft <= 0f)
+            {
+                guard.Magazine = full;
+                events.Add(new SimEvent(SimEventKind.GuardReloaded, guard.Figure, body.Position));
+            }
+
+            return;
+        }
+
+        _duelShotIn -= stepSeconds;
+        if (_duelShotIn > 0f || !player.Alive || !guard.SeesPlayer || !guard.Armed)
+        {
+            return;
+        }
+
+        Fire(index, player, Vector3.Distance(body.Position, player.Feet), events);
+        _duelShotIn = _duelShotGap * (_duelMoving ? DuelRunningGapScale : 1f) * (0.75f + 0.5f * _random.NextFloat());
+        if (--guard.Magazine <= 0)
+        {
+            guard.ReloadLeft = Tuning.ReloadSeconds;
+            events.Add(new SimEvent(SimEventKind.GuardReloading, guard.Figure, body.Position));
+        }
+    }
+
+    /// <summary>How much longer he waits between shots on the run than standing.</summary>
+    public const float DuelRunningGapScale = 1.7f;
+
+    private float _duelShotIn;
+
+    /// <summary>
+    /// Sends him to another of his places that is not beside the player. He wants a place he can fire
+    /// from, so one with the player in view counts for much more than one without. Most moves are short:
+    /// to one of the few that are the least walk away, so he works along a gallery or among the pillars.
+    /// Every few moves the walk does not matter, which is how he changes floor or side.
     /// </summary>
     private void MoveDuellist(int index, in PlayerSeen player)
     {
         GuardState guard = _guards[index];
         FigureState body = _figures.States[guard.Figure];
         bool far = ++_duelMoves % DuelFarMoveEvery == 0;
-        Span<int> near = stackalloc int[DuelNearChoices];
+        Span<int> best = stackalloc int[DuelNearChoices];
+        Span<float> cost = stackalloc float[DuelNearChoices];
         int found = 0;
-        if (!far)
+        for (int i = 0; i < _duelCovers.Length; i++)
         {
-            // The nearest few that will do, nearest first.
-            Span<float> metres = stackalloc float[DuelNearChoices];
-            for (int i = 0; i < _duelCovers.Length; i++)
+            Vector3 place = _duelCovers[i];
+            int room = DuelPlaceWillDo(i, body.Position, player.Feet) ? _level.FindRoom(place + Vector3.UnitY * 0.5f, body.Room) : -1;
+            if (room < 0 || !_planner.Plan(body.Position, body.Room, place, room, _duelScratch))
             {
-                if (!DuelPlaceWillDo(i, body.Position, player.Feet))
-                {
-                    continue;
-                }
+                continue;
+            }
 
-                Vector3 to = _duelCovers[i] - body.Position;
-                float away = MathF.Sqrt(to.X * to.X + to.Z * to.Z) + MathF.Abs(to.Y) * DuelFloorCountsAs;
-                int at = found < DuelNearChoices ? found++ : (away < metres[found - 1] ? found - 1 : -1);
-                for (; at > 0 && metres[at - 1] > away; at--)
-                {
-                    (near[at], metres[at]) = (near[at - 1], metres[at - 1]);
-                }
+            // How far it is on foot, which is not how far it is: the gallery opposite is a long way round.
+            float walk = 0f;
+            Vector3 from = body.Position;
+            for (int point = 0; point < _duelScratch.Count; point++)
+            {
+                walk += Vector3.Distance(from, _duelScratch.Point(point));
+                from = _duelScratch.Point(point);
+            }
 
-                if (at >= 0)
-                {
-                    (near[at], metres[at]) = (i, away);
-                }
+            bool sees = _level.HasLineOfSight(_state, place + Vector3.UnitY * Tuning.EyeHeight, player.Eye, room);
+            float worth = (far ? _random.NextFloat() * DuelBlindCountsAs : walk) + (sees ? 0f : DuelBlindCountsAs);
+            int at = found < DuelNearChoices ? found++ : (worth < cost[found - 1] ? found - 1 : -1);
+            for (; at > 0 && cost[at - 1] > worth; at--)
+            {
+                (best[at], cost[at]) = (best[at - 1], cost[at - 1]);
+            }
+
+            if (at >= 0)
+            {
+                (best[at], cost[at]) = (i, worth);
             }
         }
 
-        int count = far ? _duelCovers.Length : found;
-        int start = count > 0 ? (int)(_random.NextFloat() * count) % count : 0;
+        // Of the best few (the best come first), one that he can see from if there is one; among those, any.
+        int seeing = 0;
+        for (int i = 0; i < found; i++)
+        {
+            seeing += cost[i] < DuelBlindCountsAs ? 1 : 0;
+        }
+
+        // Oftenest the best of them (on a short move, the least walk), sometimes the next, now and then the third.
+        int count = seeing > 0 ? seeing : found;
+        float pick = _random.NextFloat();
+        int start = count == 0 ? 0 : Math.Min(count - 1, pick < DuelBestShare ? 0 : pick < DuelBestShare + (1f - DuelBestShare) * 0.7f ? 1 : 2);
         for (int tries = 0; tries < count; tries++)
         {
-            int next = far ? (start + tries) % count : near[(start + tries) % count];
-            if (!DuelPlaceWillDo(next, body.Position, player.Feet) || !GoTo(index, _duelCovers[next], guard.Limping ? Tuning.LimpSpeed : _duelSpeed))
+            int next = best[(start + tries) % count];
+            if (!GoTo(index, _duelCovers[next], guard.Limping ? Tuning.LimpSpeed : _duelSpeed))
             {
                 continue;
             }
@@ -276,12 +358,19 @@ public sealed partial class Guards
         _duelStandLeft = _duelStandMin;
     }
 
-    /// <summary>How many of his nearest places a short move chooses among, and how often a move is to anywhere at all.</summary>
+    /// <summary>How many of his best places a move chooses among, and how often a move is to anywhere at all.</summary>
     public const int DuelNearChoices = 3, DuelFarMoveEvery = 5;
 
-    /// <summary>How many metres along the floor one metre of height counts as, when he looks for a place near him.</summary>
-    public const float DuelFloorCountsAs = 6f;
+    /// <summary>How many metres of walking a place he cannot see the player from counts as worse than one he can.</summary>
+    public const float DuelBlindCountsAs = 60f;
 
+    /// <summary>The share of his moves that are to the best place there is; the rest are to the next best, or the one after.</summary>
+    public const float DuelBestShare = 0.6f;
+
+    /// <summary>The longest he stands at a place he cannot see the player from, in seconds.</summary>
+    public const float DuelBlindStandSeconds = 0.5f;
+
+    private readonly RoutePath _duelScratch = new();
     private int _duelMoves;
 
     /// <summary>Whether one of his places is worth going to: not the one he is at, and not beside the player.</summary>

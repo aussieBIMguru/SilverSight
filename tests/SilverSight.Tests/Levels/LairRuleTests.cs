@@ -277,21 +277,28 @@ public sealed class LairRuleTests(ITestOutputHelper output)
         run.Wait(0.1f);
         Assert.False(sim.DuelBeaten);
 
-        // He does not stand still: over ten seconds he is at three places or more.
+        // He does not stand still: over half a minute he is at four places or more, never long at one,
+        // and he fires from them (and on the run) at someone stood in the middle of the room.
         sim.Vitals.AddArmour(1000f);
-        HashSet<(int, int)> places = [];
-        for (int i = 0; i < 600; i++)
+        HashSet<int> places = [];
+        float stoodLongest = 0f, stood = 0f;
+        for (int i = 0; i < 30 * 60; i++)
         {
             sim.Step(PlayerCommand.Idle, LairTests.Step);
             sim.Vitals.Heal(100f);
-            if (!sim.Guards.DuellistMoving)
+            stood = sim.Guards.DuellistMoving ? 0f : stood + LairTests.Step;
+            stoodLongest = MathF.Max(stoodLongest, stood);
+            if (!sim.Guards.DuellistMoving && sim.Guards.DuellistPlace >= 0)
             {
-                places.Add(((int)MathF.Round(body.Position.X), (int)MathF.Round(body.Position.Z)));
+                places.Add(sim.Guards.DuellistPlace);
             }
         }
 
-        output.WriteLine($"Stood at {places.Count} places in ten seconds: {string.Join(" ", places)}");
-        Assert.True(places.Count >= 3, $"He stood at {places.Count} places in ten seconds.");
+        int fired = sim.Events.Count(simEvent => simEvent.Kind == SimEventKind.GuardFired);
+        output.WriteLine($"Stood at {places.Count} places in thirty seconds ({string.Join(" ", places.Select(place => Lair.CorvaneCovers[place]))}), never longer than {stoodLongest:0.0} s, and fired {fired} rounds.");
+        Assert.True(places.Count >= 4, $"He stood at {places.Count} places in thirty seconds.");
+        Assert.True(stoodLongest <= level.Def.Mission!.Duel!.StandMaxSeconds + 0.6f, $"He stood {stoodLongest:0.0} s at one place.");
+        Assert.True(fired >= 8, $"He fired {fired} rounds in thirty seconds.");
 
         // The last of what he can take: he is beaten, not dead. The gun falls, and the lift lets go.
         sim.Figures.Hurt(figure, sim.Guards.DuellistLeft - 1f, sim.Seconds, sim.Events);
