@@ -399,6 +399,21 @@ public static class TextureCatalog
         new("uniform_teal", Tiling.None, PeoplePainters.UniformTeal),
         new("cloth_lair_teal", Tiling.Both, PeoplePainters.ClothLairTeal),
         new("helmet_lair", Tiling.None, PeoplePainters.HelmetLair),
+
+        // The ending's three scenes (R36)
+        new("window_day", Tiling.None, EndingPainters.WindowDay),
+        new("birthday_card", Tiling.None, EndingPainters.BirthdayCard),
+        new("postcard_vienna", Tiling.None, EndingPainters.PostcardVienna),
+        new("matchbook", Tiling.None, EndingPainters.Matchbook),
+        new("file_varrick", Tiling.None, EndingPainters.FileVarrick),
+        new("file_sparrow", Tiling.None, EndingPainters.FileSparrow),
+        new("file_plain", Tiling.None, EndingPainters.FilePlain),
+        new("file_inside", Tiling.None, EndingPainters.FileInside),
+        new("file_page", Tiling.None, EndingPainters.FilePage),
+        new("stamp_written_off", Tiling.None, EndingPainters.StampWrittenOff),
+        new("cufflink", Tiling.None, EndingPainters.Cufflink),
+        new("face_grey", Tiling.None, PeoplePainters.FaceGrey),
+        new("hair_grey", Tiling.Across, PeoplePainters.HairGrey),
     ];
 }
 

@@ -59,8 +59,15 @@ public static class Voices
     /// </summary>
     public const string VarrickVoice = "v";
 
+    /// <summary>
+    /// The ending's two speakers (R36): Marsh over the boat's radio, which is her own voice treated as the
+    /// radio's is; and Hask across a desk, which is the voice your handler has always had on the radio,
+    /// heard for once in a room.
+    /// </summary>
+    public const string MarshRadio = "mr", HaskVoice = "h";
+
     /// <summary>Whether a voice is heard over the radio, and its clips treated so.</summary>
-    public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief or VarrickVoice;
+    public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief or VarrickVoice or MarshRadio;
 
     /// <summary>
     /// Who speaks for each voice: a speech model, how fast he talks, and how his pitch is moved. Three
@@ -80,6 +87,7 @@ public static class Voices
         RadioChief => new VoiceCast("en_US-kristin-medium", 1.12f, 0.93f),
         CorvaneVoice => new VoiceCast("en_US-norman-medium", 1.12f, 0.95f),
         VarrickVoice => new VoiceCast("en_US-norman-medium", 0.96f, 0.94f),
+        MarshRadio => new VoiceCast("en_US-kristin-medium", 1.04f, 1f),
         _ => new VoiceCast("en_US-bryce-medium", 1.08f, 0.93f),
     };
 
@@ -235,6 +243,13 @@ public static class Voices
         lines.Add(new VoiceLine(ChiefRadio, SilverSight.Sim.Levels.Countdown.ElleryLine, false));
         AddHandlerLines(lines, Workshop.Build());
         AddSmallTalk(lines, Workshop.Build());
+
+        // The ending (R36): every line any version of its three scenes can say.
+        foreach (SilverSight.Game.Screens.EndingLine line in SilverSight.Game.Screens.EndingScript.EveryLine())
+        {
+            lines.Add(new VoiceLine(line.Voice, line.Text, false));
+        }
+
         return lines;
     }
 

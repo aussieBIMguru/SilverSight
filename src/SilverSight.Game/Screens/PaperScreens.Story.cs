@@ -82,7 +82,9 @@ public static partial class PaperScreens
 
         string mark = $"{at + 1}/{layout.Spreads.Count}";
         Paper.Pencil(canvas, mark, rightPage.Right - 6 - mark.Length * PixelFont.Advance, rightPage.Bottom - 12);
-        Paper.Keys(canvas, at == layout.Spreads.Count - 1 ? "Enter: close   A D: pages   Esc: cases" : "Enter: next page   A D: pages   Esc: cases");
+        // Once the last case is closed the ending can be seen again from here (R36).
+        string ending = flow.EndingEarned ? "   Tab: the ending" : string.Empty;
+        Paper.Keys(canvas, (at == layout.Spreads.Count - 1 ? "Enter: close   A D: pages   Esc: cases" : "Enter: next page   A D: pages   Esc: cases") + ending);
     }
 
     private static void DrawStorySide(HudCanvas canvas, StorySide side, Rectangle page)

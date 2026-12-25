@@ -72,6 +72,12 @@ public static partial class PaperScreens
             case FlowScreen.Report:
                 DrawReport(canvas, flow);
                 break;
+            case FlowScreen.Ending:
+                DrawEnding(canvas, flow);
+                break;
+            case FlowScreen.EndCredits:
+                DrawEndCredits(canvas, flow.Clock);
+                break;
         }
     }
 
@@ -155,7 +161,10 @@ public static partial class PaperScreens
     /// The title: the name comes out of the dark round the ring that is already there, and the ring ends up
     /// round the second I, so that I is the front post of a sight.
     /// </summary>
-    private static void DrawTitle(HudCanvas canvas, float clock)
+    /// <param name="canvas">The HUD's picture.</param>
+    /// <param name="clock">Seconds the name has been coming up.</param>
+    /// <param name="prompt">False to leave out "PRESS ANY KEY": the same name at the end of the closing credits.</param>
+    private static void DrawTitle(HudCanvas canvas, float clock, bool prompt = true)
     {
         const string name = GameName;
         const int scale = NameScale;
@@ -176,7 +185,7 @@ public static partial class PaperScreens
         canvas.Typed(name, x, y, Silver * shown, scale: scale);
         canvas.Rect(x, y + PixelFont.GlyphHeight * scale + 5, width, 1, Silver * (0.35f * shown));
 
-        if (clock > 1f && (clock - 1f) * 1.4f % 1f < 0.62f)
+        if (prompt && clock > 1f && (clock - 1f) * 1.4f % 1f < 0.62f)
         {
             const string press = "PRESS ANY KEY";
             canvas.Typed(press, (canvas.Width - HudCanvas.TextWidth(press.Length)) / 2, y + PixelFont.GlyphHeight * scale + 22, Silver * 0.7f);

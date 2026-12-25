@@ -36,6 +36,10 @@ public enum FlowScreen
     Settings,
     /// <summary>The story so far: a folder of its own on the desk, read and not played (R22).</summary>
     Story,
+    /// <summary>One of the ending's three scenes (R36): the set has the picture, with its words over it.</summary>
+    Ending,
+    /// <summary>The closing credits: two index cards and the title.</summary>
+    EndCredits,
 }
 
 /// <summary>What can be pressed outside a mission.</summary>
@@ -331,6 +335,10 @@ public sealed partial class ScreenFlow
         {
             Go(FlowScreen.Title);
         }
+        else
+        {
+            AdvanceEnding();
+        }
     }
 
     /// <summary>Goes straight to the title, as a key does during the credits or the spy.</summary>
@@ -412,10 +420,21 @@ public sealed partial class ScreenFlow
                 return PressCasualty(key);
 
             case FlowScreen.Report:
+                // The last case: the ending first, and the desk and its stamp after the credits (R36).
+                if (Case?.Id == LastCaseId)
+                {
+                    BeginEnding(Case, closed: true);
+                    break;
+                }
+
                 // Continue, by any key: back to the desk, with the stamp on the folder.
                 OpenCases(Case);
                 _note = "CLOSED.";
                 JustClosed = Case?.Id;
+                break;
+
+            case FlowScreen.Ending or FlowScreen.EndCredits:
+                PressEnding();
                 break;
 
             case FlowScreen.Settings:
@@ -539,6 +558,12 @@ public sealed partial class ScreenFlow
             OpenCases(Cases.Story);
             Go(FlowScreen.Story);
             Spread = Math.Clamp(spread - 1, 0, Story.Spreads.Count - 1);
+            return true;
+        }
+
+        // "ending.escape", "ending.office", "ending.room", "ending.credits": a scene of the ending, or its credits.
+        if (JumpToEnding(screen.ToLowerInvariant()))
+        {
             return true;
         }
 
@@ -789,6 +814,11 @@ public sealed partial class ScreenFlow
         int count = Story.Spreads.Count;
         switch (key)
         {
+            // Once the last case is closed, Start plays the ending again (R36).
+            case FlowKey.Start when EndingEarned:
+                BeginEnding(Cases.Story, closed: false);
+                break;
+
             case FlowKey.Back:
             case FlowKey.Confirm when Spread >= count - 1:
                 OpenCases(Cases.Story);

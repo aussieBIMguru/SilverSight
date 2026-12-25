@@ -302,6 +302,13 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>With <see cref="Hair"/>: true for hair pinned up in a knot, false for a bob to the jaw.</summary>
     public bool HairUp { get; init; }
 
+    /// <summary>
+    /// True for someone whose left arm ends above the elbow: the forearm and hand are not drawn, and the
+    /// sleeve is all there is (R36). Off for everyone else. Only looked at: such a figure is for a scene
+    /// and not a fight, and the blocks a shot is tested against are unchanged.
+    /// </summary>
+    public bool EmptySleeve { get; init; }
+
     /// <summary>The skeleton this outfit is worn on.</summary>
     public Skeleton Skeleton => Skeleton.For(Build, Skirt);
 
@@ -514,6 +521,21 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>Lukas Corvane: a dark evening suit and a dark hat (STORY: "polite, tidy, expensive").</summary>
     public static Outfit CorvaneLook { get; } = Guest with { Name = "corvane", Hat = "hat_bush", HatCloth = "cloth_black" };
 
+    /// <summary>
+    /// Control Officer Hask behind a desk (the ending, R36): the head he has in PRISON and SHIPYARD, in a
+    /// grey suit with no coat over it, so he can sit down in it.
+    /// </summary>
+    public static Outfit HaskLook { get; } = Traveller with { Name = "hask" };
+
+    /// <summary>The grey-haired man of the Meridian (STORY: EMBASSY's guest, and the ending's last scene): a dark evening suit, grey hair.</summary>
+    public static Outfit MeridianLook { get; } = Guest with { Name = "meridian", Face = "face_grey", Head = "hair_grey" };
+
+    /// <summary>
+    /// Pemberton, who tested Quill's equipment (STORY §6: "a one-armed man waves in the final office
+    /// scene"): a workshop coat, and an empty left sleeve.
+    /// </summary>
+    public static Outfit PembertonLook { get; } = CoatMan with { Name = "pemberton", EmptySleeve = true };
+
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
     [
@@ -528,6 +550,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         QuillLook,
         LairWorker, LairForeman, Steward, HouseGuard, Technician, TechnicianWoman, CorvaneLook,
         HouseGuardWoman,
+        HaskLook, MeridianLook, PembertonLook,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>
