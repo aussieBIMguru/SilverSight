@@ -1,14 +1,12 @@
-using System.Numerics;
 using SilverSight.Sim.Actors;
-using SilverSight.Sim.Core;
 using SilverSight.Sim.Missions;
 using SilverSight.Sim.World;
 
 namespace SilverSight.Sim;
 
-// A voice on the loudspeakers that is never quiet (TannoyDef), and a floor that goes with whoever is on
-// it after a few last lines (CollapseDef). Both are COUNTDOWN's, and both speak in lines of the story:
-// subtitles, heard wherever the player is.
+// A voice on the loudspeakers that is never quiet (TannoyDef; COUNTDOWN). It speaks in lines of the
+// story: subtitles, heard wherever the player is. (R31's floor that went with whoever was on it was
+// here too; R36 took it out for a staged end, GameSim.Reckoning.cs.)
 public sealed partial class GameSim
 {
     /// <summary>Seconds after a new set of lines comes into use before its first is said. A first guess.</summary>
@@ -90,148 +88,4 @@ public sealed partial class GameSim
         _tannoyNext = Seconds + def.EverySeconds;
         SayOverSpeakers(_tannoyFigure, TannoyLast);
     }
-
-    private double _collapseBegan = -1.0;
-    private int _collapseLine, _collapseFigure = -2;
-
-    /// <summary>True once the mission's floor has begun to go: its scene is being played.</summary>
-    public bool CollapseBegun => _collapseBegan >= 0.0;
-
-    /// <summary>True once the floor has gone.</summary>
-    public bool CollapseDone { get; private set; }
-
-    private double _collapseFell = -1.0;
-    private float[]? _collapseFrom;
-
-    /// <summary>
-    /// The floor has let go and whoever was on it is on the way down with it: each step they are a
-    /// little lower, and when it is out of sight they are dead and gone (nobody's kill).
-    /// </summary>
-    private void StepCollapseDrop(CollapseDef def)
-    {
-        float t = (float)(Seconds - _collapseFell);
-        bool landed = t >= def.DropSeconds;
-        if (_collapseFrom is null)
-        {
-            // The height each stood at when it went; not a number until then.
-            _collapseFrom = new float[Level.Figures.Count];
-            Array.Fill(_collapseFrom, float.NaN);
-        }
-
-        for (int figure = 0; figure < Level.Figures.Count; figure++)
-        {
-            if (Array.IndexOf(def.Figures, Level.Figures[figure].Def.Id) < 0 || Figures.States[figure].Absent)
-            {
-                continue;
-            }
-
-            FigureState body = Figures.States[figure];
-            if (float.IsNaN(_collapseFrom[figure]))
-            {
-                _collapseFrom[figure] = body.Position.Y;
-            }
-
-            body.PreviousPosition = body.Position;
-            body.Position = body.Position with { Y = _collapseFrom[figure] - 0.5f * FallPull * t * t };
-            if (landed)
-            {
-                Mission.NoteGuardHit(figure, Tick);
-                body.Health = 0f;
-                body.Absent = true;
-            }
-        }
-
-        _collapseFell = landed ? -1.0 : _collapseFell;
-    }
-
-    private void StepCollapse()
-    {
-        if (Level.Def.Mission?.Collapse is not CollapseDef def || PlayerDead)
-        {
-            return;
-        }
-
-        if (_collapseFell >= 0.0)
-        {
-            StepCollapseDrop(def);
-        }
-
-        if (CollapseDone)
-        {
-            return;
-        }
-
-        if (!CollapseBegun)
-        {
-            if (Mission.StateOf(def.After) != ObjectiveState.Done)
-            {
-                return;
-            }
-
-            _collapseBegan = Seconds;
-            if (def.StartMessage.Length > 0)
-            {
-                Messages.Add(def.StartMessage);
-            }
-        }
-
-        double since = Seconds - _collapseBegan;
-        _collapseFigure = _collapseFigure == -2 ? FigureIndex(def.Who) : _collapseFigure;
-        while (_collapseLine < def.Lines.Length && since >= def.Lines[_collapseLine].AtSeconds)
-        {
-            if (_collapseFigure >= 0 && Figures.States[_collapseFigure].IsAlive && !Figures.States[_collapseFigure].Absent)
-            {
-                SayOverSpeakers(_collapseFigure, def.Lines[_collapseLine].Text);
-                if (def.Lines[_collapseLine].Clip.Length > 0)
-                {
-                    Figures.Play(_collapseFigure, Bodies.Poses.Find(def.Lines[_collapseLine].Clip), 0.5f);
-                }
-            }
-
-            _collapseLine++;
-        }
-
-        if (since < def.FallSeconds)
-        {
-            return;
-        }
-
-        CollapseDone = true;
-        Vector3 at = Player.Position;
-        for (int prop = 0; prop < Level.Props.Count; prop++)
-        {
-            if (Array.IndexOf(def.Props, Level.Props[prop].Def.Id) >= 0)
-            {
-                at = (Level.Props[prop].Def.Min + Level.Props[prop].Def.Max) / 2f;
-                if (def.DropSeconds <= 0f)
-                {
-                    State.PropGone[prop] = true;
-                }
-            }
-        }
-
-        // Seen to go, if it is given the time: the floor and what stood on it drop away, and whoever
-        // was on it with them. Otherwise all of it is gone at once.
-        if (def.DropSeconds > 0f)
-        {
-            MoveProps(def.Props, -FallPull, def.DropSeconds, thenGone: true);
-        }
-
-        _collapseFell = Seconds;
-        StepCollapseDrop(def);
-
-        Events.Add(new SimEvent(SimEventKind.FloorCollapsed, -1, at));
-        if (def.FallMessage.Length > 0)
-        {
-            Messages.Add(def.FallMessage);
-        }
-
-        if (Player.Room >= 0 && Array.IndexOf(def.Rooms, Level.Rooms[Player.Room].Def.Id) >= 0)
-        {
-            HurtPlayer(PlayerLostDamage, -Vector3.UnitY, Player.Position, wound: false);
-        }
-    }
-
-    /// <summary>What going down with a floor does to the player: more than anyone has.</summary>
-    public const float PlayerLostDamage = 10_000f;
 }

@@ -167,8 +167,6 @@ public enum SimEventKind
     ClockStopped,
     /// <summary>A clock ran out. Subject is the clock.</summary>
     ClockRanOut,
-    /// <summary>A floor has gone, with whoever was on it. Position is where.</summary>
-    FloorCollapsed,
     /// <summary>A trap the player set was sprung (GameSim.Traps.cs). Subject is the trap's place in the level's list; Detail its kind; Amount its reach in metres.</summary>
     TrapSprung,
     /// <summary>Something heavy has started to go over the level: a train on a viaduct. Amount is how long it takes, in seconds.</summary>
@@ -181,6 +179,14 @@ public enum SimEventKind
     RailCarStopped,
     /// <summary>A ride (RideDef) has set off, or has arrived. Amount is 1 for setting off and 0 for arriving.</summary>
     RideMoved,
+    /// <summary>A place has begun to come apart (<c>DestructDef</c>, R36; COUNTDOWN's way out): its alarm starts.</summary>
+    DestructBegan,
+    /// <summary>The whole place shudders (<c>DestructDef</c>): felt and heard wherever the player is. Amount is how hard, 0 to 1.</summary>
+    Rumble,
+    /// <summary>A puff of gas let into a room (<c>ReckoningDef</c>). Position is where; Amount is how wide, in metres.</summary>
+    GasVented,
+    /// <summary>Armoured glass struck from behind: it stars and holds (<c>ReckoningDef.Stars</c>). Position and Direction are its face; Amount is half the star's width, in metres.</summary>
+    PaneStarred,
 }
 
 /// <summary>One event.</summary>

@@ -184,7 +184,7 @@ Each lists the turn it adds, the fair clue (**C**), the hidden evidence (**E**),
 - **If Ellery is alive,** she radios a launch-room code that adds two minutes to the clock. Her voice shakes. Her last words are the only order she ever gives without signing it: "Come home."
 - **If you spared Corvane,** a blast door that should be locked is standing open, and there's a hat on the hook beside it.
 - Both are gifts, never needed. The mission is balanced to be won without either.
-- *Turn:* beaten, Varrick is on the telephone, begging somebody for more time. The line goes dead. He looks more frightened of that than of you. Then the silo floor goes, and he goes with it.
+- *Turn:* beaten, Varrick is on the telephone, begging somebody for more time. The line goes dead. He looks more frightened of that than of you. Then the guns in his own booth turn round and shoot him: somebody else has written him off. (No floor drop: Gavin, 25 Dec 2026. The guns are one of his two ideas, the default until he says otherwise; the other is gas.)
 - **E** The number he dialled. **S** On the telephone.
 
 ## 5. The ending

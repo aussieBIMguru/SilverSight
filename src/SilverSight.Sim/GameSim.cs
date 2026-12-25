@@ -320,8 +320,10 @@ public sealed partial class GameSim
         StepRadioCues();
         StepClocks(stepSeconds);
         StepTannoy();
-        StepCollapse();
+        StepReckoning();
+        StepTurrets(stepSeconds);
         StepSetPieces();
+        StepDestruct(stepSeconds);
         StepTraps(stepSeconds);
         StepLeavers();
         StepOverhead();

@@ -87,6 +87,9 @@ internal sealed class FighterBot
     /// <summary>True when a guard who could fight is in plain sight at this moment.</summary>
     public bool SeesSomeone => NearestVisible() >= 0;
 
+    /// <summary>How far off the nearest guard in plain sight is, in metres; no number is larger when there is none.</summary>
+    public float NearestMetres => NearestVisible() is >= 0 and int nearest ? Vector3.Distance(sim.Figures.States[sim.Guards.All[nearest].Figure].Position, sim.Player.Position) : float.MaxValue;
+
     /// <summary>True when every guard is down or has his hands up.</summary>
     public bool Won => sim.Guards.All.All(OutOfIt);
 

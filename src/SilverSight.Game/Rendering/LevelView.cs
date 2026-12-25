@@ -46,6 +46,9 @@ public sealed class LevelView : IDisposable
     private readonly PortalView _portals = new();
     private readonly WaterView _water;
 
+    /// <summary>Boards that show a clock and guns on mounts (R36), drawn with the gear; null for none. The presenter's.</summary>
+    public SetPieceView? SetPieces { get; set; }
+
     /// <summary>The height of a tide's water now; far below everything where there is none. Set before each draw.</summary>
     public float WaterY { get; set; } = float.MinValue;
 
@@ -432,6 +435,8 @@ public sealed class LevelView : IDisposable
         {
             triangles += _gear.Draw(_device, _world, _level, _state, _portals, gear, simSeconds, carried);
         }
+
+        triangles += SetPieces?.Draw(_device, _world, _level, _state, _portals, RoomFog) ?? 0;
 
         if (guards is not null)
         {

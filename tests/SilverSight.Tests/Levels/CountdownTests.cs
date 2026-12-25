@@ -126,7 +126,9 @@ public sealed class CountdownTests(ITestOutputHelper output)
             ("gantry one", room => Ring(room, 1)),
             ("the pit's stair", room => room.Def.Id == Silo.PitStairFoot),
             ("the pit", room => room.Def.Id.StartsWith("p.", StringComparison.Ordinal)),
-            ("the flame trench", room => room.Def.Id == Silo.Trench[1]),
+            ("the flame trench", room => room.Def.Id == Silo.Trench[0]),
+            ("the duct round the fall", room => room.Def.Id == Silo.Duct),
+            ("the trench beyond it", room => room.Def.Id == Silo.Trench[1]),
             ("the jetty", room => room.Def.Id == Silo.Jetty),
         ];
         foreach ((string name, Func<Room, bool> isCut) in cuts)
@@ -206,8 +208,10 @@ public sealed class CountdownTests(ITestOutputHelper output)
         Assert.All(guards, guard => Assert.Contains(guard.Outfit, new[] { SilverSight.Sim.Levels.Countdown.SoldierOutfit, SilverSight.Sim.Levels.Countdown.OfficerOutfit }));
         Assert.Equal(7, guards.Count(guard => guard.Guard!.Wave == 0));
 
-        // R34: forty-one, with the pairs who come as the gates go up and as the junction boxes go.
-        Assert.Equal(41, guards.Length);
+        // R34: forty-one, with the pairs who come as the gates go up and as the junction boxes go. R36:
+        // forty-four, three more of them in a trench twice as long.
+        Assert.Equal(44, guards.Length);
+        Assert.Equal(7, guards.Count(guard => guard.Guard!.Wave == Silo.WaveTrench));
         Assert.Equal(7, def.Mission.Parties.Length);
         Assert.Equal(6 + 2 * 4, guards.Count(guard => guard.Guard!.Wave is Silo.WavePit or Silo.PartyPit or Silo.PartyReadyOne or Silo.PartyReadyTwo or Silo.PartyReadyThree));
         Assert.All(def.Mission.Parties, party => Assert.Equal(2, guards.Count(guard => guard.Guard!.Wave == party.Wave)));
@@ -236,8 +240,9 @@ public sealed class CountdownTests(ITestOutputHelper output)
         Assert.Equal(4, tannoy.Sets.Length);
         Assert.True(tannoy.Sets[^1].Loop);
         Assert.All(tannoy.Sets, set => Assert.True(set.Lines.Length >= 4 && set.Lines.Distinct().Count() == set.Lines.Length));
-        Assert.All(tannoy.Sets.SelectMany(set => set.Lines).Concat(mission.Collapse!.Lines.Select(line => line.Text)), line => Assert.True(line.Length <= 110, $"Too long to read: '{line}'."));
-        Assert.True(mission.Collapse!.Lines[^1].AtSeconds < mission.Collapse.FallSeconds);
+        Assert.All(tannoy.Sets.SelectMany(set => set.Lines).Concat(mission.Reckoning!.Lines.Select(line => line.Text)), line => Assert.True(line.Length <= 110, $"Too long to read: '{line}'."));
+        Assert.True(mission.Reckoning!.Lines[^1].AtSeconds + 4f < mission.Reckoning.TurnSeconds, "The guns turn on him before he has finished his last line.");
+        Assert.True(mission.Reckoning.TurnSeconds < mission.Reckoning.FireSeconds && mission.Reckoning.FireSeconds < mission.Reckoning.DeadSeconds);
     }
 
     [Fact]
@@ -256,8 +261,10 @@ public sealed class CountdownTests(ITestOutputHelper output)
             Assert.True(File.Exists(Path.Combine(folder, SilverSight.Game.Audio.Voices.Name(voice, text) + ".wav")), $"No clip of '{text}' in the voice '{voice}'.");
         }
 
-        string[] radio = [.. mission.Objectives.Select(objective => objective.Radio).OfType<string>(), .. mission.Cues.Select(cue => cue.Line)];
+        // (A line that is noticed and not said, RadioCueDef.Seen, has none: R36 has two, in the trench.)
+        string[] radio = [.. mission.Objectives.Select(objective => objective.Radio).OfType<string>(), .. mission.Cues.Where(cue => !cue.Seen).Select(cue => cue.Line)];
         Assert.Equal(12, radio.Length);
+        Assert.Equal(2, mission.Cues.Count(cue => cue.Seen));
         Assert.Equal(SilverSight.Game.Audio.Voices.Radio, SilverSight.Game.Audio.Voices.RadioOf(mission));
         Assert.All(radio, line => Has(SilverSight.Game.Audio.Voices.Radio, line));
 
@@ -268,9 +275,29 @@ public sealed class CountdownTests(ITestOutputHelper output)
         Assert.Equal(SilverSight.Game.Audio.Voices.VarrickVoice, his);
         Assert.DoesNotContain(his, SilverSight.Game.Audio.Voices.Guards);
         Assert.True(SilverSight.Game.Audio.Voices.IsRadio(his));
-        string[] said = [.. mission.Tannoy!.Sets.SelectMany(set => set.Lines), .. mission.Collapse!.Lines.Select(line => line.Text)];
+        string[] said = [.. mission.Tannoy!.Sets.SelectMany(set => set.Lines), .. mission.Reckoning!.Lines.Select(line => line.Text)];
         Assert.Equal(25, said.Length);
         Assert.All(said, line => Has(his, line));
+
+        // R36: what the base itself says of its two counts, at every clearance, in its own voice; and the
+        // radio's line for the other way Varrick may end, so that taking it needs no new clip.
+        string[] counts = [.. mission.Clocks.SelectMany(clock => clock.SpokenLines()).Distinct()];
+        Assert.Equal(3 + 3 + 3, counts.Length);
+
+        // Each by a name of its own: names are cut short, and two counts under one name is a voice that
+        // says eighty when the clock says seventy.
+        Assert.Equal(counts.Length, counts.Select(line => SilverSight.Game.Audio.Voices.Name(SilverSight.Game.Audio.Voices.BaseVoice, line)).Distinct().Count());
+        Assert.All(counts, line => Has(SilverSight.Game.Audio.Voices.BaseVoice, line));
+        Assert.True(SilverSight.Game.Audio.Voices.IsRadio(SilverSight.Game.Audio.Voices.BaseVoice));
+        Assert.All(Enum.GetValues<ReckoningMeans>(), means =>
+        {
+            string line = Silo.VarrickEnds(means).Radio;
+            Has(SilverSight.Game.Audio.Voices.Radio, line);
+
+            // And is over before the base's own voice begins: two voices at once are neither of them heard.
+            Assert.True(SilverSight.Engine.Audio.WavFile.TryRead(Path.Combine(folder, SilverSight.Game.Audio.Voices.Name(SilverSight.Game.Audio.Voices.Radio, line) + ".wav"), out short[] samples, out int rate, out string why), why);
+            Assert.True(samples.Length / (float)rate <= Silo.DestructAfterSeconds, $"The radio's line on his end is {samples.Length / (float)rate:0.0} s, and the base speaks {Silo.DestructAfterSeconds:0} s after it begins.");
+        });
 
         // Ellery's code is sent as a radio line on a mission whose radio is not hers. There is no clip
         // of it in the usual voice, and there is one in hers: that is the one that is played.
@@ -281,7 +308,7 @@ public sealed class CountdownTests(ITestOutputHelper output)
     [Fact]
     public void Varrick_StandsAtHisMicrophone_AndTheClipsOfHisLastSceneAreTheirOwn()
     {
-        // He was one still pose from the lift to the floor going (R31). The three clips are found by
+        // He was one still pose from the lift to his end (R31). The three clips are found by
         // name, are not the idle clip, and differ from one another in the arm that holds the receiver.
         string[] names = ["at_microphone", "telephone", "telephone_dead"];
         SilverSight.Sim.Bodies.PoseClip idle = SilverSight.Sim.Bodies.Poses.Find("idle");
@@ -291,7 +318,7 @@ public sealed class CountdownTests(ITestOutputHelper output)
 
         Level level = Build();
         Assert.Equal("at_microphone", level.Def.Mission!.Tannoy!.Clip);
-        Assert.Equal(["telephone", "", "", "telephone_dead"], level.Def.Mission.Collapse!.Lines.Select(line => line.Clip));
+        Assert.Equal(["telephone", "", "", "telephone_dead"], level.Def.Mission.Reckoning!.Lines.Select(line => line.Clip));
         GameSim sim = Quiet(level);
         int varrick = CavesRun.Figure(level, Silo.Varrick);
         Run(sim, level.Def.Mission.Tannoy.FirstSeconds + 0.5f);
@@ -336,7 +363,7 @@ public sealed class CountdownTests(ITestOutputHelper output)
         foreach (FigureDef figure in level.Def.Figures)
         {
             Vector2 at = new(figure.Position.X, figure.Position.Z);
-            foreach (PropDef prop in level.Def.Props.Where(prop => prop.Room == figure.Room && !prop.Scenery && prop.Id != Silo.BoothFloor))
+            foreach (PropDef prop in level.Def.Props.Where(prop => prop.Room == figure.Room && !prop.Scenery))
             {
                 (Vector2 min, Vector2 max) = PropShape.Bounds(prop);
                 bool inside = at.X > min.X - 0.3f && at.X < max.X + 0.3f && at.Y > min.Y - 0.3f && at.Y < max.Y + 0.3f

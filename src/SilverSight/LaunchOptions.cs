@@ -41,6 +41,18 @@ public sealed record LaunchOptions
     /// <summary>Every civilian starts frightened and stays so (<c>--frighten</c>): for a picture of how they cower.</summary>
     public bool Frighten { get; init; }
 
+    /// <summary>
+    /// Where the player is stood at the start, and facing (<c>--at x,y,z,yaw,pitch</c>), in place of the bay's
+    /// pad: feet, not eyes. For a picture through their own eyes, with the HUD, anywhere in a level.
+    /// </summary>
+    public ViewPlacement? At { get; init; }
+
+    /// <summary>
+    /// Devices already dealt with, by id and in order (<c>--worked id,id</c>), before <c>--time</c> is run:
+    /// for a picture of a mission part-way through, which no launch could reach before.
+    /// </summary>
+    public IReadOnlyList<string> Worked { get; init; } = [];
+
     /// <summary>Guards neither sense, decide nor walk; they still react to being hit.</summary>
     public bool FreezeGuards { get; init; }
 
@@ -497,6 +509,31 @@ public sealed record LaunchOptions
                     else
                     {
                         warnings.Add("--break needs lamp ids, e.g. --break light.hall.1,light.hall.2");
+                    }
+
+                    break;
+
+                case "--at":
+                    if (HasValue(args, i) && TryParseView(args[i + 1], out ViewPlacement stood))
+                    {
+                        options = options with { At = stood };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--at needs x,y,z,yaw,pitch (metres and degrees), e.g. --at 0,0,-9,180,0");
+                    }
+
+                    break;
+
+                case "--worked":
+                    if (HasValue(args, i))
+                    {
+                        options = options with { Worked = args[++i].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) };
+                    }
+                    else
+                    {
+                        warnings.Add("--worked needs device ids, e.g. --worked terminal.3,terminal.2");
                     }
 
                     break;

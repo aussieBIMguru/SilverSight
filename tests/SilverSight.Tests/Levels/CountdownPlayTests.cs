@@ -12,7 +12,7 @@ namespace SilverSight.Tests.Levels;
 
 /// <summary>
 /// COUNTDOWN walked end to end by a scripted player sending plain commands: out of the lift, down the
-/// silo by its three terminals, the four boxes in the pit, the wait for the floor, and out by the trench
+/// silo by its three terminals, the four boxes in the pit, the wait for Varrick's end, and out by the trench
 /// to the boat; at each clearance, with and without each gift. The garrison are not there: this is the
 /// place and the mission's working, not the fight, which nobody has played.
 /// </summary>
@@ -42,13 +42,32 @@ public sealed class CountdownPlayTests(ITestOutputHelper output)
     internal static readonly (float X, float Z)[] ToTheClamps = [(-7.6f, -7.3f), (-7.6f, 0.9f), (-8.2f, 2f)];
     internal static readonly (float X, float Z)[] DownToThePit = [(-7.3f, 7.3f), (7.5f, 7.3f), (7.5f, 11.75f), (4f, 11.75f), (-7.5f, 11.75f), (-7.5f, 8f)];
 
-    // Out by the trench.
-    // Out by the trench, round each piece of its roof as it comes down: they land on alternate sides.
-    internal static readonly (float X, float Z)[] OutByTheTrench =
+    // Out by the trench (R36: twice as long): from the pit to the slab that lies across it, which is jumped.
+    internal static readonly (float X, float Z)[] ToTheSlab = [(3f, 7.6f), (7.7f, 7.3f), (8.5f, 6f), (8.5f, 1.6f), (8.3f, 0f), (12f, 0f), (17.4f, 0.5f)];
+
+    // Just past the slab: this one is walked to with a jump.
+    internal static readonly (float X, float Z) OverTheSlab = (20.4f, 0.5f);
+
+    // Round the fall by the duct, past the burning floor by the right-hand wall, and down the ramp to the
+    // boat, round each piece of roof as it comes down and each block.
+    internal static readonly (float X, float Z)[] OutToTheBoat =
     [
-        (3f, 7.6f), (7.7f, 7.3f), (8.5f, 6f), (8.5f, 1.6f), (8.3f, 0f), (12f, 0f), (15f, 0.8f), (18.2f, 0.8f), (21.5f, -1.7f), (24.5f, -1.8f), (28f, 1.7f), (32.2f, 1.8f), (35f, -1.7f), (39f, -1.8f),
-        (42f, 1.7f), (45.6f, 1.7f), (49f, -1.6f), (54f, -1.7f), (57f, 0f), (64f, 0f), (72f, 0f),
+        (24f, -1f), (27f, -2.2f), (27f, -4.35f), (36f, -4.35f), (36f, -2.2f), (37f, 1.9f), (48.2f, 1.9f), (51.8f, 0.4f), (52.4f, -1f), (57f, -1f), (59f, 1.8f), (66f, 1.8f), (68.6f, -1.8f),
+        (86.6f, -1.8f), (88f, 0.2f), (90.6f, 0.2f), (91.4f, -1.4f), (93.5f, -0.9f), (94.5f, 1.8f), (98.6f, 1.8f), (100.6f, 0.5f), (103.4f, 0.3f), (107f, 0f), (112f, 0f), (Silo.JettyX1 + 2f, 0f),
     ];
+
+    /// <summary>Goes the whole way out, from the pit to the boat, by plain commands.</summary>
+    internal static void RunTheTrench(CavesRun run, GameSim sim)
+    {
+        run.Walk(ToTheSlab);
+        Assert.False(run.Try(OverTheSlab.X, OverTheSlab.Z, 2f), "The slab across the trench was walked over: it is no obstacle.");
+        OverSlab(sim);
+        run.Walk(OutToTheBoat);
+    }
+
+    /// <summary>Jumps the slab from in front of it.</summary>
+    internal static void OverSlab(GameSim sim) =>
+        Assert.True(new Support.WalkerBot(sim).WalkTo(OverTheSlab.X, OverTheSlab.Z, hop: true), $"The slab could not be jumped: {sim.Player.Position}.");
 
     /// <summary>Works a launch terminal from where the player stands.</summary>
     internal static void Work(CavesRun run, GameSim sim, int gantry, string objective)
@@ -134,21 +153,23 @@ public sealed class CountdownPlayTests(ITestOutputHelper output)
         CutTheBoxes(run, sim);
         run.Wait(0.3f);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("shutters"));
-        Assert.True(sim.CollapseBegun);
+        Assert.True(sim.ReckoningBegun);
         Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("varrick"));
         Assert.False(run.Try(12f, 0f, 2f), "Walked into the trench before Varrick was beaten.");
 
-        // The telephone, and then the floor.
-        run.Wait(Silo.FloorGoesSeconds + 2f, () => sim.Mission.StateOf("varrick") == ObjectiveState.Done);
+        // The telephone, and then the guns; and then the base is going, at every clearance (R36: it was
+        // Covert Agent's alone, and called THE LAIR).
+        run.Wait(Silo.VarrickDeadBySeconds + 1f, () => sim.Mission.StateOf("varrick") == ObjectiveState.Done);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("varrick"));
-        run.Wait(0.2f);
-        Assert.Equal(covert ? GameSim.ClockPhase.Running : GameSim.ClockPhase.Waiting, sim.ClockPhaseOf(Silo.LairClock));
-        Assert.Equal(covert ? "THE LAIR" : null, sim.Waiting?.Label);
+        run.Wait(Silo.DestructAfterSeconds + 0.3f);
+        Assert.Equal(GameSim.ClockPhase.Running, sim.ClockPhaseOf(Silo.LairClock));
+        Assert.Equal("DESTRUCT", sim.Waiting?.Label);
+        Assert.Equal(covert ? ObjectiveState.Open : ObjectiveState.Waiting, sim.Mission.StateOf("blow"));
 
-        run.Walk(OutByTheTrench);
+        RunTheTrench(run, sim);
         run.Wait(0.5f);
         output.WriteLine($"{clearance}, {bay}: done in {sim.Mission.Stats.Seconds:0} s at a run, the garrison absent; {left:0} s were left on the count of {Silo.StartSeconds[rank]:0} "
-            + $"(+{Silo.TerminalAdds[rank]:0} a terminal{(ellery ? ", +120 from Ellery" : string.Empty)}); the lair's count stood at {sim.ClockLeft(Silo.LairClock):0}. "
+            + $"(+{Silo.TerminalAdds[rank]:0} a terminal{(ellery ? ", +120 from Ellery" : string.Empty)}); the destruct count stood at {sim.ClockLeft(Silo.LairClock):0} of {Silo.EscapeSeconds[rank]:0}, health {sim.Vitals.Health:0}. "
             + string.Join("; ", sim.Mission.Objectives.Select((o, i) => $"{o.Id}={sim.Mission.StateOf(i)}")));
         Assert.Equal(MissionOutcome.Complete, sim.Mission.Outcome);
         Assert.Null(sim.Mission.FailedBecause);

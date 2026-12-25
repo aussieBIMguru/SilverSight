@@ -43,6 +43,16 @@ public sealed class LaunchOptionsTests
     }
 
     [Fact]
+    public void AtAndWorked_SetAMissionPartWayThrough()
+    {
+        LaunchOptions options = LaunchOptions.Parse(["--at", "2,0,3,90,-5", "--worked", "terminal.3, terminal.2"]);
+
+        Assert.Equal(new ViewPlacement(new Vector3(2f, 0f, 3f), 90f, -5f), options.At);
+        Assert.Equal(["terminal.3", "terminal.2"], options.Worked);
+        Assert.Equal(2, LaunchOptions.Parse(["--at", "1,2", "--worked"]).Warnings.Count);
+    }
+
+    [Fact]
     public void FourByThree_IsAFlag()
     {
         Assert.True(LaunchOptions.Parse(["--4x3"]).FourByThree);

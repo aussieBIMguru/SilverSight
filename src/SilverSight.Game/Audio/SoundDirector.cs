@@ -629,9 +629,18 @@ public sealed partial class SoundDirector : IDisposable
                     _player.Play(Sounds.SafeSet);
                     break;
 
-                case SimEventKind.ClockRanOut or SimEventKind.FloorCollapsed:
-                    // The missile going, or a floor: there is no louder noise in the game.
+                case SimEventKind.ClockRanOut:
+                    // The missile going, or the base: there is no louder noise in the game.
                     _player.Play(Sounds.Explosion, 1f);
+                    break;
+
+                case SimEventKind.PaneStarred:
+                    Placed(sim, Sounds.Impact(SurfaceKind.Glass), simEvent.Position, ImpactMetres);
+                    break;
+
+                case SimEventKind.Rumble:
+                    // The whole place shuddering (DestructDef): a deep bang from everywhere, by how hard.
+                    _player.Play(Sounds.Explosion, 0.35f + 0.5f * simEvent.Amount, pitch: RumblePitch);
                     break;
 
                 case SimEventKind.RockFell:
@@ -669,7 +678,9 @@ public sealed partial class SoundDirector : IDisposable
             else if (message.StartsWith(SilverSight.Sim.Missions.Mission.SpeakerPrefix, StringComparison.Ordinal) && SpokenWords)
             {
                 // A loudspeaker in the building (PRISON): the same voice, no click, and everywhere at once.
-                _player.Play(Voices.Name(Voices.RadioOf(sim.Level.Def.Mission), message[SilverSight.Sim.Missions.Mission.SpeakerPrefix.Length..]), 1f);
+                // Where the place has a voice of its own for the line (COUNTDOWN's counts), that one.
+                string said = message[SilverSight.Sim.Missions.Mission.SpeakerPrefix.Length..], own = Voices.Name(Voices.BaseVoice, said);
+                _player.Play(_player.Has(own) ? own : Voices.Name(Voices.RadioOf(sim.Level.Def.Mission), said), 1f);
             }
         }
     }
@@ -729,6 +740,7 @@ public sealed partial class SoundDirector : IDisposable
         UpdateStorm(sim, frameSeconds);
         UpdateLair(sim, frameSeconds);
         UpdateMusicAndGear(sim, frameSeconds);
+        UpdateDestruct(sim, frameSeconds);
         if (!_alarmOn)
         {
             return;

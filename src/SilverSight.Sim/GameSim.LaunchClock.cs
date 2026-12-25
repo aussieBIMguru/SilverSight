@@ -24,10 +24,16 @@ public sealed partial class GameSim
     }
 
     private float[]? _clockLeft;
-    private double[]? _clockBegan;
+    private double[]? _clockBegan, _clockDue;
     private ClockPhase[]? _clockPhase;
     private bool[][]? _clockAdded;
     private int[]? _clockWarned;
+
+    /// <summary>How many times a clock that kills (<see cref="ClockDef.Kills"/>) has run out on the player.</summary>
+    public int ClockDeaths { get; private set; }
+
+    /// <summary>How far the blast reaches that takes the player when such a clock runs out, in metres: it is the whole place going.</summary>
+    public const float ClockBlastMetres = 14f;
 
     /// <summary>How many times time has been added to any clock so far.</summary>
     public int ClockAdds { get; private set; }
@@ -103,13 +109,36 @@ public sealed partial class GameSim
                     continue;
                 }
 
+                if (clock.AfterSeconds > 0f)
+                {
+                    _clockDue ??= new double[clocks.Length];
+                    _clockDue[i] = _clockDue[i] > 0.0 ? _clockDue[i] : Seconds + clock.AfterSeconds;
+                    if (Seconds < _clockDue[i] - 1e-3)
+                    {
+                        continue;
+                    }
+                }
+
                 _clockPhase[i] = ClockPhase.Running;
                 _clockLeft[i] = start;
                 _clockBegan![i] = Seconds - stepSeconds;
+
+                // A warning at or above what it starts with is not one: a clock of a minute does not say
+                // "one minute" in the same breath as it starts.
+                while (_clockWarned![i] < clock.WarnAt.Length && clock.WarnAt[_clockWarned[i]] >= start)
+                {
+                    _clockWarned[i]++;
+                }
+
                 Events.Add(new SimEvent(SimEventKind.ClockStarted, i, Player.Position, start));
                 if (clock.StartMessage.Length > 0)
                 {
                     Messages.Add(clock.StartMessage);
+                }
+
+                if (clock.StartLine(Mission.Rank) is { Length: > 0 } said)
+                {
+                    Messages.Add(Mission.SpeakerPrefix + said.ToUpperInvariant());
                 }
             }
 
@@ -142,8 +171,16 @@ public sealed partial class GameSim
                 }
 
                 _clockAdded[i][a] = true;
-                float seconds = ClockDef.Pick(add.Seconds, Mission.Rank);
+                // No more can be banked than the clock allows: what is bought past that is lost. Nothing
+                // already on the clock is taken off it, and a gift (OverMost) is added whole.
+                float seconds = ClockDef.Pick(add.Seconds, Mission.Rank), before = _clockLeft[i];
                 _clockLeft[i] += seconds;
+                if (!add.OverMost && clock.MostFor(Mission.Rank) is > 0f and float most)
+                {
+                    _clockLeft[i] = MathF.Max(before, MathF.Min(_clockLeft[i], most));
+                    seconds = _clockLeft[i] - before;
+                }
+
                 ClockAdds++;
                 Events.Add(new SimEvent(SimEventKind.ClockAdded, i, Player.Position, seconds));
                 if (add.Radio.Length > 0)
@@ -172,7 +209,9 @@ public sealed partial class GameSim
                     _clockWarned[i]++;
                 }
 
-                Messages.Add($"{clock.Label}: {clock.WarnAt[_clockWarned[i] - 1]:0} SECONDS");
+                // Aloud, in the place's own voice, where the clock has one; on screen as a line if not.
+                float warned = clock.WarnAt[_clockWarned[i] - 1];
+                Messages.Add(clock.WarnLine(warned) is { Length: > 0 } aloud ? Mission.SpeakerPrefix + aloud.ToUpperInvariant() : $"{clock.Label}: {warned:0} SECONDS");
             }
 
             if (_clockLeft[i] > 0f)
@@ -198,6 +237,15 @@ public sealed partial class GameSim
 
             Events.Add(new SimEvent(SimEventKind.ClockRanOut, i, Player.Position));
             Mission.FailByClock(this, clock.Fails, clock.Why);
+            if (clock.Kills)
+            {
+                // The place goes up with whoever is still in it (R36). R31 let the player walk on so
+                // that the reason stayed on screen; here the reason is the last thing the screen says.
+                // Killed first and blown up after: the blast alone would do it without a word said.
+                ClockDeaths++;
+                KillPlayer(clock.Why, System.Numerics.Vector3.UnitY);
+                Explode(Player.Position + System.Numerics.Vector3.UnitY * 0.6f, ClockBlastMetres, CertainDeath);
+            }
         }
     }
 }
