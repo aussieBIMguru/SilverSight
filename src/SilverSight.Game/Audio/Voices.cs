@@ -330,7 +330,7 @@ public static class Voices
     {
         string voice = RadioOf(level.Mission);
         IEnumerable<string> said = (level.Mission?.Objectives ?? []).Select(objective => objective.Radio ?? string.Empty)
-            .Concat((level.Mission?.Cues ?? []).Select(cue => cue.Line));
+            .Concat((level.Mission?.Cues ?? []).Where(cue => !cue.Seen).Select(cue => cue.Line));
         foreach (string text in said)
         {
             if (text.Length > 0 && !lines.Exists(line => line.Voice == voice && KeyOf(line.Text) == KeyOf(text)))

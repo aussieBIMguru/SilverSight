@@ -90,6 +90,15 @@ public sealed record LaunchOptions
     public bool Paused { get; init; }
 
     /// <summary>
+    /// List the development tools on the pause menu (<c>--debug</c>): the test bays, the difficulty and the
+    /// time of day. A player's menu has none of them (R35).
+    /// </summary>
+    public bool Debug { get; init; }
+
+    /// <summary>Start paused on the menu page with its options up (<c>--options</c>): for a picture of them.</summary>
+    public bool PauseOptions { get; init; }
+
+    /// <summary>
     /// When set, measure instead of play (<c>--bench [file.txt]</c>): the camera goes round the rig's widest
     /// views with the frame rate unlimited, the cost of every frame is noted, the report is written here,
     /// and the game exits. Reads no devices, like a smoke run.
@@ -205,6 +214,15 @@ public sealed record LaunchOptions
 
                 case "--paused":
                     options = options with { Paused = true };
+                    break;
+
+                case "--debug":
+                    options = options with { Debug = true };
+                    break;
+
+                case "--options":
+                    // A picture of the pause menu's options: paused, on the menu page, with them up.
+                    options = options with { Paused = true, WristPage = (int)SilverSight.Game.Hud.WristPage.Menu, PauseOptions = true };
                     break;
 
                 case "--bench":

@@ -143,15 +143,15 @@ public static partial class Freighter
         Briefing =
         [
             Company + " own one ship, the " + Ship + ", and Quill's Barnacle has been riding on her since the shipyard. She sailed for the island two nights ago. She is the only thing afloat their shore watch will not fire on, and her boat is how you land.",
-            "A trawler puts you under her bows in the dark and you go up the anchor chain. There is a gale and she is steaming into it. Her well deck is awash and chained off, so the way aft is through her: the foredeck, down the companion, both holds, up among the deck cargo, over to the house, up to the bridge. Every stage has a door, and what opens each is in that stage. The crew are Varrick's, in oilskins, and there are a good many of them.",
-            "Ring her engines to stop from the bridge. She cannot put a boat down with way on her, and I want her left drifting, not arriving. Then lower the boat and go. There is thunder about, and a shot fired under it is a shot nobody heard. I know you can count. H.",
-            "At Secret Agent clearance and above: photograph whatever is in her second hold. At Covert Agent clearance: her wireless mast stands on the gallery in front of the house. Bring it down before you set foot on the bridge, or the island will know she was taken.",
+            "Board her at sea, in the dark, in a gale. Take her from the bows to the bridge, stop her, and leave in her boat. She is to be left drifting, not arriving.",
         ],
         Notes =
         [
+            new DossierNote("hask", "The crew are Varrick's, in oilskins, and there are a good many of them. Her well deck is awash, so the way aft is through her. There is thunder about, and a shot fired under it is a shot nobody heard. I know you can count. H."),
             new DossierNote("marsh", "I asked the register what she carries. Mineral samples, outward, every voyage. Nobody ships rocks to an island made of them. Wear something that dries. O."),
-            new DossierNote("quill", "The Barnacle is still on her, so do thank it. A rifle, the quiet pistol, three grenades, a camera, and one charge on an eight-second fuse for anything tall and made of lattice. Stand round a corner. The camera is the waterproof one. Pemberton tested the other."),
+            new DossierNote("quill", "The Barnacle is still on her, so do thank it. The quiet Krieg, the quiet pistol, a knife, three grenades, a camera, and one charge on an eight-second fuse for anything tall and made of lattice. Stand round a corner. The camera is the waterproof one. Pemberton tested the other."),
         ],
+        NoOrder = true,
         Loadout = [new LoadoutItem("krieg_s"), new LoadoutItem("halden_s"), new LoadoutItem("knife"), new LoadoutItem("grenade", 3)],
         Kit = [ItemKind.Camera, ItemKind.Charge],
         Senses = new SensesDef { SightMetres = RainSightMetres, StepNoiseScale = GaleStepScale, DarkBelow = DarkBelow, LitAbove = LitAbove },

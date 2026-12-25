@@ -207,4 +207,14 @@ public sealed record RadioCueDef(string Line)
 
     /// <summary>Seconds into the mission before which it is not said.</summary>
     public float NotBefore { get; init; }
+
+    /// <summary>
+    /// True for something noticed, not said: the line is put on screen as it stands, with no radio and no
+    /// voice. For what a briefing used to give away and the place itself now shows (R35; Gavin, 25 Dec
+    /// 2026: "the mission briefing gives away too much of what to do"). Keep it to <see cref="SeenLetters"/>.
+    /// </summary>
+    public bool Seen { get; init; }
+
+    /// <summary>The most letters of a <see cref="Seen"/> line: it is one line on the screen, not a wrapped subtitle.</summary>
+    public const int SeenLetters = 60;
 }

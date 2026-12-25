@@ -358,7 +358,7 @@ public sealed class SummitRuleTests(ITestOutputHelper output)
         IReadOnlyList<SilverSight.Game.Audio.VoiceLine> clips = SilverSight.Game.Audio.Voices.AllLines();
         Assert.Contains(clips, clip => clip.Voice == SilverSight.Game.Audio.Voices.ChiefVoice && clip.Text == Summit.ElleryLine);
         Assert.Contains(clips, clip => clip.Voice == SilverSight.Game.Audio.Voices.ChiefVoice && clip.Text == Summit.ElleryName);
-        IEnumerable<string> radio = mission.Objectives.Select(objective => objective.Radio).Append(mission.Finale!.Line).Concat(mission.Cues.Select(cue => cue.Line)).OfType<string>();
+        IEnumerable<string> radio = mission.Objectives.Select(objective => objective.Radio).Append(mission.Finale!.Line).Concat(mission.Cues.Where(cue => !cue.Seen).Select(cue => cue.Line)).OfType<string>();
         foreach (string line in radio.Where(line => line.Length > 0))
         {
             Assert.Contains(clips, clip => clip.Voice == SilverSight.Game.Audio.Voices.Radio && clip.Text == line);

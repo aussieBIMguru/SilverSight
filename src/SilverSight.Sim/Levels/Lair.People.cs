@@ -235,16 +235,16 @@ public static partial class Lair
         When = "0340 hours. The back door is down",
         Briefing =
         [
-            "You are inside. From the back door there is one way through the mountain, and it runs beside their monorail: lava tubes they never finished, then the works, then where they live. Each ends at a blast door, and each door wants a card. Whoever has that stretch has its card on him.",
-            "A works car runs the line every forty seconds. While it stands at a platform it is something to get behind. When it is moving, be off the rail. The tubes have lava in them, railed off but for two slabs across it. Do not test either.",
-            "The red card opens a platform, and a car from there crosses the crater to Varrick's dining room. Corvane is his dinner guest. He will want to talk first; he always did. Then go through him to the lift.",
-            "At Secret Agent clearance and above: Varrick has four launch technicians locked up, one in the tubes, two in the works, one in the quarters. Without them nothing flies. Let them out. At Covert Agent clearance: there are four reactor pumps in a pit under the works. Put a charge on each.",
+            "You are inside the mountain. From the back door there is one way through it, beside their monorail: the lava tubes, the works, and where they live. Beyond those a car crosses the crater to Varrick's dining room.",
+            "Corvane is his dinner guest. He will want to talk first. He always did. Go through him to the lift, and the lift goes down to the missile.",
         ],
         Notes =
         [
+            new DossierNote("hask", "Each stretch ends at a blast door, and the men on it open it for each other. The works car runs the line whether you are on it or not, and there is lava where the floor stops. As for Lukas: I taught him the same things I taught you. I am sorry for that now. H."),
             new DossierNote("marsh", "Edmund wrote to him once. I posted it myself, to a hotel in Vienna, and I have always wondered whether it was read. If you find it, do not open it either. O."),
-            new DossierNote("quill", "A Kolt, a Halden, a Harrow, four grenades. Four charges for the pumps: they are on a long clock and will keep. And the tie clip. It opens one blast door that you have no card for, blue or amber, once: face the reader and use it. It will not shift the red one; that door was built by somebody who had met me. Pemberton wore the prototype to a wedding. I'd stand further back than you're thinking."),
+            new DossierNote("quill", "A Krieg, a Halden, a Harrow, four grenades, and four charges on a long clock, for pumps if you are asked. And the tie clip. It opens one blast door you have no card for, blue or amber, once: face the reader and use it. It will not shift the red one. Pemberton wore the prototype to a wedding. I'd stand further back than you're thinking."),
         ],
+        NoOrder = true,
         Loadout = [new LoadoutItem("krieg"), new LoadoutItem("halden_s"), new LoadoutItem("harrow12"), new LoadoutItem("grenade", 4)],
         Kit = [.. Enumerable.Repeat(ItemKind.Charge, ChargesIssued)],
 

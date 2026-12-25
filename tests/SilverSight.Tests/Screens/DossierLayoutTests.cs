@@ -34,7 +34,7 @@ public sealed class DossierLayoutTests
     private static void AssertSound(DossierLayout layout, MissionDef mission, int clearance)
     {
         Rectangle page = new(0, 0, layout.PageWidth, DossierLayout.PageHeight);
-        List<string> typedOrders = [], pencil = [], marsh = [], quill = [], objectives = [];
+        List<string> typedOrders = [], pencil = [], marsh = [], quill = [], objectives = [], headings = [];
         Assert.True(layout.Spreads.Count >= ScreenFlow.LeastSpreads);
         Assert.Equal(DossierSideKind.Stamp, layout.Spreads[^1].Right.Kind);
         Assert.Equal(DossierSideKind.Orders, layout.Spreads[0].Left.Kind);
@@ -51,7 +51,14 @@ public sealed class DossierLayoutTests
                 {
                     Assert.True(line.X >= DossierLayout.TextLeft && line.X + line.Text.Length * PixelFont.Advance <= layout.PageWidth - DossierLayout.TextLeft + PixelFont.Advance, $"'{line.Text}' runs off the side: {where}");
                     Assert.True(line.Y >= floor && line.Y + PixelFont.GlyphHeight <= foot, $"'{line.Text}' at y {line.Y} is off the page: {where}");
-                    if (at.Kind == DossierSideKind.Orders)
+                    if (line.Ink == DossierInk.Heading)
+                    {
+                        // A section's heading is the layout's own, not a word of the mission's; and it is
+                        // never the last thing on its page.
+                        headings.Add(line.Text);
+                        Assert.Contains(at.Lines, under => under.Ink != DossierInk.Heading && under.Y > line.Y);
+                    }
+                    else if (at.Kind == DossierSideKind.Orders)
                     {
                         (line.Ink is DossierInk.Pencil or DossierInk.Hand ? pencil : typedOrders).Add(line.Text);
                     }
@@ -83,6 +90,12 @@ public sealed class DossierLayoutTests
                     }
 
                     (slip.Quill ? quill : marsh).AddRange(slip.Lines);
+                    if (slip.Heading.Length > 0)
+                    {
+                        headings.Add(slip.Heading);
+                        Assert.Equal(DossierLayout.SectionName(slip.Quill ? "quill" : "marsh"), slip.Heading);
+                        Assert.True(slip.Words.Y >= slip.At.Y + DossierLayout.SlipInset + slip.HeadingHeight, $"a note's words lie over its heading: {where}");
+                    }
                 }
             }
         }
@@ -94,6 +107,62 @@ public sealed class DossierLayoutTests
         Assert.Equal(Words(mission.Notes.Where(note => string.Equals(note.From, "quill", StringComparison.OrdinalIgnoreCase)).Select(note => note.Text)), Words(quill));
         Assert.Equal(Words(mission.Objectives.Select(objective => objective.Text)), Words(objectives));
         _ = clearance;
+
+        // The briefing's shape (R35): where things stand first, then a headed section from each person
+        // who has written in it, and nobody's section without its heading.
+        if (mission.Briefing.Length > 0)
+        {
+            Assert.Equal(DossierLayout.SituationHeading, headings[0]);
+            Assert.Equal(DossierLayout.SituationHeading, layout.Spreads[0].Left.Lines[0].Text);
+        }
+
+        foreach (string from in mission.Notes.Select(note => note.From.ToLowerInvariant()).Distinct())
+        {
+            Assert.Contains(DossierLayout.SectionName(from), headings);
+        }
+    }
+
+    public static TheoryData<string> DeskCases => [.. Cases.Campaign.Select(entry => entry.Id), Cases.RigId];
+
+    private static readonly string[] Briefers = ["ellery", "hask", "quill", "marsh"];
+
+    /// <summary>The words that say how, which a briefing must not (Gavin, 25 Dec 2026): the objectives carry the requirements.</summary>
+    private static readonly string[] GivesTheRouteAway =
+    [
+        "keycard", "key hangs", "key is on", "its key", "combination", "side door", "back stair", "trellis", "ivy", "ventilator", "book lift", "fuse board",
+        "pipe", "service door", "wash house", "go up for his pass", "anchor chain", "junction box", "is on him", "has it on him", "on the desk",
+    ];
+
+    [Theory]
+    [MemberData(nameof(DeskCases))]
+    public void EveryBriefing_IsASituationThenASectionFromEachPerson_AndDoesNotSayHow(string id)
+    {
+        CaseEntry entry = Cases.Campaign.FirstOrDefault(found => found.Id == id) ?? Cases.Rig;
+        MissionDef mission = Cases.MissionOf(entry, null)!;
+
+        // A short situation: one or two paragraphs that fit the first page.
+        Assert.InRange(mission.Briefing.Length, 1, 3);
+        Assert.True(mission.Briefing.Sum(paragraph => paragraph.Length) <= 420, $"{entry.Title}'s situation is {mission.Briefing.Sum(paragraph => paragraph.Length)} letters");
+
+        // Sections only from the people STORY has briefing Sparrow, one each, each a few lines.
+        Assert.NotEmpty(mission.Notes);
+        Assert.All(mission.Notes, note => Assert.Contains(note.From.ToLowerInvariant(), Briefers));
+        Assert.Equal(mission.Notes.Length, mission.Notes.Select(note => note.From.ToLowerInvariant()).Distinct().Count());
+        Assert.All(mission.Notes, note => Assert.True(note.Text.Length <= 360, $"{entry.Title}, {note.From}: {note.Text.Length} letters"));
+
+        // Hask is gone from the folder in missions 7 and 8 and the Chief from 9 on (STORY, "The dossier through the game").
+        bool chief = mission.Notes.Any(note => note.From.Equals("ellery", StringComparison.OrdinalIgnoreCase));
+        bool hask = mission.Notes.Any(note => note.From.Equals("hask", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(entry.Number is 0 or <= 8, chief);
+        Assert.Equal(entry.Number is not (7 or 8 or 9), hask);
+        Assert.Equal(entry.Number >= 9, mission.NoOrder);
+
+        // None of it says how.
+        string all = string.Join(" ", mission.Briefing.Concat(mission.Notes.Select(note => note.Text))).ToLowerInvariant();
+        Assert.All(GivesTheRouteAway, phrase => Assert.DoesNotContain(phrase, all));
+
+        // What the place itself shows instead is one line on the screen each.
+        Assert.All(mission.Cues.Where(cue => cue.Seen), cue => Assert.InRange(cue.Line.Length, 1, RadioCueDef.SeenLetters));
     }
 
     [Theory]

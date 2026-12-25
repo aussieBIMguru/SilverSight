@@ -26,6 +26,12 @@ public sealed class CommandReader
         _look = look ?? LookTuning.Default;
     }
 
+    /// <summary>What the mouse's turn is multiplied by: the player's setting. 1 is the tuned speed.</summary>
+    public float MouseScale { get; set; } = 1f;
+
+    /// <summary>Pushing forward looks down, for the mouse and the stick: the player's setting, over the tuning's own.</summary>
+    public bool InvertLook { get; set; }
+
     /// <summary>Turn gathered since the last command, in radians; positive is left.</summary>
     public float PendingYaw { get; private set; }
 
@@ -39,11 +45,11 @@ public sealed class CommandReader
     /// <param name="frameSeconds">Length of the frame, for the stick's turn rate.</param>
     public void AddFrame(Point mouseDelta, Vector2 rightStick, int wheelDelta, float frameSeconds)
     {
-        float invert = _look.InvertY ? -1f : 1f;
+        float invert = _look.InvertY != InvertLook ? -1f : 1f;
         _movedMouse |= mouseDelta != Point.Zero || wheelDelta != 0;
 
-        PendingYaw -= mouseDelta.X * _look.MouseRadiansPerCount;
-        PendingPitch -= mouseDelta.Y * _look.MouseRadiansPerCount * invert;
+        PendingYaw -= mouseDelta.X * _look.MouseRadiansPerCount * MouseScale;
+        PendingPitch -= mouseDelta.Y * _look.MouseRadiansPerCount * MouseScale * invert;
 
         PendingYaw -= Curve(rightStick.X) * _look.StickYawRadiansPerSecond * frameSeconds;
         PendingPitch += Curve(rightStick.Y) * _look.StickPitchRadiansPerSecond * frameSeconds * invert;

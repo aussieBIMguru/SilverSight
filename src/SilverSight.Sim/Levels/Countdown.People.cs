@@ -232,16 +232,16 @@ public static partial class Countdown
             When = "0540 hours. The count is running",
             Briefing =
             [
-                "The lift from his dining room goes down to one place, and the missile is in it. It is fuelled, it is aimed at the summit, and its count has started. Nobody is coming. There is you.",
-                "The silo goes down in stages: the control room, then three gantries round the missile, then the pit. Each gantry has a launch terminal. Shut down guidance on the third and the fuel on the second, and each puts the count back. Lock the clamps on the first and it stops. Each gate down opens when its terminal is done, and not before.",
-                "Varrick is at the bottom, in a booth made to keep a launch out. He will not come out of it and he will not stop talking. Four junction boxes round the pit work its shutters. After him there is one way out: the flame trench, east, to the sea. Marsh has a boat there. H.",
-                "At Secret Agent clearance and above: wipe the launch computers in the hall off the control room. It takes twenty seconds and the count does not wait. At Covert Agent clearance: when he is done with, the mountain will not stand long. Be on the boat before it goes.",
+                "The lift from his dining room goes down to one place, and the missile is in it. It is aimed at the summit and its count has started, on what fuel they have. Nobody is coming. There is you.",
+                "Stop the launch, finish Varrick, and get out before the mountain does what mountains do. Marsh has a boat.",
             ],
             Notes =
             [
-                new DossierNote("marsh", "I have borrowed a boat. Its owner does not know and I should like to return it. The trench comes out where the cliff is burnt black: you cannot miss it, though I expect you will try. O."),
-                new DossierNote("quill", "A Kolt, a Harrow, three grenades. Nothing clever this time: there was no time to make it, and nothing I make would go through that glass. Do not shoot the green tanks on the second gantry while you are standing on the second gantry. Pemberton read a count backwards once. We found his watch."),
+                new DossierNote("hask", "The silo goes down in stages round the missile, and every stage you take from them buys you time for the next. Varrick is at the bottom, behind glass made to keep a launch out. He will not come out and he will not stop talking. Do not listen. H."),
+                new DossierNote("marsh", "I have borrowed a boat. Its owner does not know and I should like to return it. I shall be where the cliff is burnt black: you cannot miss it, though I expect you will try. O."),
+                new DossierNote("quill", "A Krieg, a Harrow, three grenades. Nothing clever this time: there was no time to make it, and nothing I make would go through that glass. Do not shoot the green tanks on the second gantry while you are standing on the second gantry. Pemberton read a count backwards once. We found his watch."),
             ],
+            NoOrder = true,
             Loadout = [new LoadoutItem("krieg"), new LoadoutItem("harrow12"), new LoadoutItem("grenade", 3)],
 
             // A first guess: the three terminals in five minutes, the pit in three, and out.

@@ -1,3 +1,5 @@
+using SilverSight.Game.Screens;
+
 namespace SilverSight.Game.Hud;
 
 /// <summary>What a line of the pause menu does when chosen.</summary>
@@ -7,18 +9,24 @@ public enum PauseAction
     None,
     /// <summary>Back to the game.</summary>
     Resume,
-    /// <summary>Start the bay you are in again, from the top.</summary>
+    /// <summary>Start the mission you are in again, from the top.</summary>
     Restart,
-    /// <summary>Start in another bay. <see cref="PauseChoice.Bay"/> names it.</summary>
+    /// <summary>Start in another bay. <see cref="PauseChoice.Bay"/> names it. Only with <c>--debug</c>.</summary>
     GoToBay,
-    /// <summary>Step to the next difficulty. It applies when a bay next starts.</summary>
+    /// <summary>Step to the next difficulty. It applies when a bay next starts. Only with <c>--debug</c>.</summary>
     NextDifficulty,
-    /// <summary>Swap day for night. It applies when a bay next starts.</summary>
+    /// <summary>Swap day for night. It applies when a bay next starts. Only with <c>--debug</c>.</summary>
     SwitchTime,
     /// <summary>Give the mission up and go back to the cases (or the title, if no file is open). Asked twice.</summary>
     Abandon,
     /// <summary>Close the game.</summary>
     Quit,
+    /// <summary>Open the options: the menu's lines become the settings.</summary>
+    Options,
+    /// <summary>A setting was chosen: it goes over, or up one. <see cref="PauseMenu.Settings"/> has the result.</summary>
+    Setting,
+    /// <summary>Leave the options for the menu's own lines.</summary>
+    Back,
 }
 
 /// <summary>What was chosen from the pause menu.</summary>
@@ -27,16 +35,18 @@ public enum PauseAction
 public readonly record struct PauseChoice(PauseAction Action, string? Bay = null);
 
 /// <summary>
-/// The pause menu (Gavin, 23 Dec 2026): Escape stops the game instead of closing it, and offers the test
-/// bays to start in, the fights first, with the difficulty and the time of day beside them. It holds only
-/// what is listed and which line is picked out; the host does what is chosen.
+/// The pause menu. As a player meets it (R35; Gavin, 25 Dec 2026: "the debug menu can go, and have actual
+/// regular options only like restart, quit etc."): resume, restart the mission, options, quit to the desk,
+/// quit the game. The options are the settings the file drawer's sheet has, changed here without leaving
+/// the mission. It holds only what is listed and which line is picked out; the host does what is chosen.
 /// </summary>
 /// <remarks>
-/// A stand-in until the real menus (after M5). The bays are the same ones <c>--bay</c> takes.
+/// The list of test bays, the difficulty and the time of day that it first carried (23 Dec 2026) are
+/// development tools: they are only listed when the game is started with <c>--debug</c>.
 /// </remarks>
 public sealed class PauseMenu
 {
-    /// <summary>The bays offered, in order, each with the words shown for it. The whole rig comes first, then the fights.</summary>
+    /// <summary>The bays offered with <c>--debug</c>, in order, each with the words shown for it. The whole rig comes first, then the fights.</summary>
     public static IReadOnlyList<(string Bay, string Label)> Bays { get; } =
     [
         ("all", "THE WHOLE RIG"),
@@ -50,79 +60,167 @@ public sealed class PauseMenu
         ("light", "LAMP STORE"),
     ];
 
-    /// <summary>The difficulties, as <c>--difficulty</c> takes them, in the order the menu steps through.</summary>
+    /// <summary>The difficulties, as <c>--difficulty</c> takes them, in the order the debug menu steps through.</summary>
     public static IReadOnlyList<string> Difficulties { get; } = ["agent", "secret", "covert"];
 
     private readonly List<PauseAction> _actions = [];
     private readonly List<string?> _bays = [];
-    private readonly List<string> _lines = [];
-    private int _difficultyLine;
-    private int _timeLine;
+    private readonly List<string> _main = [];
+    private readonly List<string> _options = [];
+    private readonly int _difficultyLine = -1;
+    private readonly int _timeLine = -1;
+    private readonly int _abandonLine;
+    private GameSettings _settings;
+    private int _picked;
+    private int _pickedOption;
 
     /// <summary>Builds the menu.</summary>
     /// <param name="difficulty">The difficulty now set.</param>
     /// <param name="night">Whether it is set for night.</param>
-    public PauseMenu(string difficulty, bool night)
+    /// <param name="debug">List the development tools too: the test bays, the difficulty and the time of day.</param>
+    /// <param name="settings">What the player has set; the defaults if none is given.</param>
+    public PauseMenu(string difficulty, bool night, bool debug = false, GameSettings? settings = null)
     {
+        Debug = debug;
+        _settings = settings ?? new GameSettings();
         Add("RESUME", PauseAction.Resume);
-        Add("START AGAIN", PauseAction.Restart);
-        foreach ((string bay, string label) in Bays)
+        Add("RESTART MISSION", PauseAction.Restart);
+        Add("OPTIONS", PauseAction.Options);
+        if (debug)
         {
-            Add(label, PauseAction.GoToBay, bay);
+            foreach ((string bay, string label) in Bays)
+            {
+                Add(label, PauseAction.GoToBay, bay);
+            }
+
+            _difficultyLine = _main.Count;
+            Add(string.Empty, PauseAction.NextDifficulty);
+            _timeLine = _main.Count;
+            Add(string.Empty, PauseAction.SwitchTime);
         }
 
-        _difficultyLine = _lines.Count;
-        Add(string.Empty, PauseAction.NextDifficulty);
-        _timeLine = _lines.Count;
-        Add(string.Empty, PauseAction.SwitchTime);
-        _abandonLine = _lines.Count;
+        _abandonLine = _main.Count;
         Add(AbandonLine, PauseAction.Abandon);
-        Add("QUIT", PauseAction.Quit);
+        Add("QUIT GAME", PauseAction.Quit);
         Show(difficulty, night);
+        WriteOptions();
     }
 
-    /// <summary>The lines, top to bottom.</summary>
-    public IReadOnlyList<string> Lines => _lines;
+    /// <summary>True if the development tools are listed.</summary>
+    public bool Debug { get; }
 
-    /// <summary>The line picked out.</summary>
-    public int Selected { get; private set; }
+    /// <summary>True while the options are up in place of the menu's own lines.</summary>
+    public bool InOptions { get; private set; }
 
-    private const string AbandonLine = "ABANDON THE CASE";
-    private const string AbandonAskedLine = "ABANDON: ENTER TO CONFIRM";
-    private readonly int _abandonLine;
+    /// <summary>The lines showing, top to bottom: the menu's, or the options'.</summary>
+    public IReadOnlyList<string> Lines => InOptions ? _options : _main;
 
-    /// <summary>True once abandoning has been chosen once: choosing it again does it. Moving away, or opening the menu, forgets it.</summary>
+    /// <summary>The line picked out, of those showing.</summary>
+    public int Selected => InOptions ? _pickedOption : _picked;
+
+    /// <summary>What the player has set, as the options show it. Setting it rewrites their lines.</summary>
+    public GameSettings Settings
+    {
+        get => _settings;
+        set
+        {
+            _settings = value;
+            WriteOptions();
+        }
+    }
+
+    private const string AbandonLine = "QUIT TO DESK";
+    private const string AbandonAskedLine = "QUIT TO DESK: ENTER TO CONFIRM";
+    private const string BackLine = "BACK";
+
+    /// <summary>True once quitting to the desk has been chosen once: choosing it again does it. Moving away, or opening the menu, forgets it.</summary>
     public bool AbandonAsked { get; private set; }
 
-    /// <summary>Puts the pick back on the top line: for when the menu opens.</summary>
+    /// <summary>Puts the pick back on the top line of the menu's own lines: for when the menu opens.</summary>
     public void Open()
     {
-        Selected = 0;
+        InOptions = false;
+        _picked = 0;
+        _pickedOption = 0;
         AskAbandon(false);
     }
 
     /// <summary>Moves the pick down (positive) or up, going round at the ends.</summary>
     public void Move(int lines)
     {
-        Selected = ((Selected + lines) % _lines.Count + _lines.Count) % _lines.Count;
+        int count = Lines.Count;
+        if (InOptions)
+        {
+            _pickedOption = ((_pickedOption + lines) % count + count) % count;
+        }
+        else
+        {
+            _picked = ((_picked + lines) % count + count) % count;
+        }
+
         AskAbandon(false);
     }
 
-    /// <summary>Marks abandoning as asked for once, or not: the line says what a second press will do.</summary>
+    /// <summary>Marks quitting to the desk as asked for once, or not: the line says what a second press will do.</summary>
     public void AskAbandon(bool asked)
     {
         AbandonAsked = asked;
-        _lines[_abandonLine] = asked ? AbandonAskedLine : AbandonLine;
+        _main[_abandonLine] = asked ? AbandonAskedLine : AbandonLine;
     }
 
-    /// <summary>What choosing the line picked out means.</summary>
-    public PauseChoice Choose() => new(_actions[Selected], _bays[Selected]);
+    /// <summary>What choosing the line picked out means. Choosing a setting has already changed it by the time this returns.</summary>
+    public PauseChoice Choose()
+    {
+        if (!InOptions)
+        {
+            return new PauseChoice(_actions[_picked], _bays[_picked]);
+        }
 
-    /// <summary>Rewrites the two lines that show a setting.</summary>
+        if (_pickedOption >= _settings.Lines.Count)
+        {
+            return new PauseChoice(PauseAction.Back);
+        }
+
+        Settings = _settings.Toggled(_pickedOption);
+        return new PauseChoice(PauseAction.Setting);
+    }
+
+    /// <summary>
+    /// Pushes the setting picked out up (positive) or down: a switch goes over, a number moves one and stops
+    /// at its ends. True if anything changed. Nothing happens outside the options, or on the way back.
+    /// </summary>
+    public bool Adjust(int by)
+    {
+        if (!InOptions || _pickedOption >= _settings.Lines.Count)
+        {
+            return false;
+        }
+
+        GameSettings changed = _settings.Changed(_pickedOption, by);
+        bool different = changed != _settings;
+        Settings = changed;
+        return different;
+    }
+
+    /// <summary>Shows the options in place of the menu's lines, picked at the top.</summary>
+    public void EnterOptions()
+    {
+        InOptions = true;
+        _pickedOption = 0;
+        AskAbandon(false);
+    }
+
+    /// <summary>Back from the options to the menu's own lines, with OPTIONS still picked.</summary>
+    public void LeaveOptions() => InOptions = false;
+
+    /// <summary>Rewrites the two debug lines that show a setting. Without <c>--debug</c> there are none and nothing changes.</summary>
     public void Show(string difficulty, bool night)
     {
-        _lines[_difficultyLine] = "DIFFICULTY: " + difficulty.ToUpperInvariant();
-        _lines[_timeLine] = night ? "TIME: NIGHT" : "TIME: DAY";
+        if (_difficultyLine >= 0)
+        {
+            _main[_difficultyLine] = "DIFFICULTY: " + difficulty.ToUpperInvariant();
+            _main[_timeLine] = night ? "TIME: NIGHT" : "TIME: DAY";
+        }
     }
 
     /// <summary>The difficulty after one in the menu's order; an unknown one goes to the middle.</summary>
@@ -139,9 +237,20 @@ public sealed class PauseMenu
         return Difficulties[1];
     }
 
+    private void WriteOptions()
+    {
+        _options.Clear();
+        foreach ((string name, string value) in _settings.Lines)
+        {
+            _options.Add(WristComputer.Pair(name.ToUpperInvariant(), value, 20));
+        }
+
+        _options.Add(BackLine);
+    }
+
     private void Add(string line, PauseAction action, string? bay = null)
     {
-        _lines.Add(line);
+        _main.Add(line);
         _actions.Add(action);
         _bays.Add(bay);
     }

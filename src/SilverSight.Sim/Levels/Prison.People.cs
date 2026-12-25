@@ -34,8 +34,11 @@ public static partial class Prison
     /// <summary>The man at the day room's notice board, and the one at the gate log's desk in the lobby beyond the cells' gate.</summary>
     public const string DayRoomMan = "c.dayroom", LobbyMan = "c.lobby.a";
 
-    /// <summary>The briefing's last line: where the quiet way to your things is (written by Claude, for Gavin to check).</summary>
-    public const string ServiceHint = "They walked you in past a service door on the landing above the cells, with a green lamp over it. Your things went to the property store. The pipes behind that door run along the back of it.";
+    /// <summary>
+    /// What is noticed on the landing above the cells: where the quiet way to your things is. It was the
+    /// briefing's last line until R35 (written by Claude, for Gavin to check).
+    /// </summary>
+    public const string ServiceHint = "A service door under a green lamp. Pipes run behind it";
 
     /// <summary>What Hask says in the yard (STORY, mission 9: "You're heavy," says Hask, "and I haven't lifted you yet.").</summary>
     public const string HaskLine = "You're heavy, and I haven't lifted you yet. The lorry. Now.";
@@ -165,12 +168,14 @@ public static partial class Prison
             "Nobody ordered this. Nobody at the Registry knows where you are.",
             "Their file says you are WARDEN. The payments, the dates and the signatures all fit. It is beautiful work.",
             "The door opens once a day, for the meal. Today it has just opened.",
-            ServiceHint,
         ],
         Notes =
         [
             new DossierNote("marsh", "Third brick from the drain. I did try to tell you. Twice. O."),
         ],
+
+        // What the scrap used to spell out is noticed on the landing itself (R35): you have no radio here.
+        Cues = [new RadioCueDef(ServiceHint) { Rooms = [MiddleLanding], Seen = true }],
         StartsUnarmed = true,
         NoOrder = true,
         Loudspeaker = true,

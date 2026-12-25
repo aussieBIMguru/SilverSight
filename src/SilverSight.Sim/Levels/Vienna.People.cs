@@ -107,16 +107,19 @@ public static partial class Vienna
         When = "Dusk. The lamps are coming on",
         Briefing =
         [
-            "You have the dossier. Hask has chosen a man to take it off you, and has written down nowhere who he is or how he will know you.",
-            "A dead drop says where Hask's own man is sitting: the yards behind the arcade street, the middle one, at the foot of the well. Sit down beside him and he will give you a word.",
-            "Take the word to the man at the rail on the canal quay: grey suit, bare-headed. Say it before anything else. If anything is wrong, the safe house is number 14, to the south-east.",
-            "This is a city, not a camp. The police are doing their job: leave them alive. And in a city a man who walks is nobody. A man who runs is the one they want.",
+            "You have the dossier, and the office does not. Hask has chosen a man of his own to take it from you, here, tonight, and has put nothing about him on paper.",
+            "Find his people, learn the word, and make the handover on the quay. This is a city, not a camp: the police are doing their job, and a man who walks is nobody. A man who runs is the one they want.",
         ],
         Notes =
         [
-            new DossierNote("Hask", "My choice of man, and I have told nobody at the office where. H."),
+            new DossierNote("ellery", "I should have preferred it brought straight to me, and I have said so. Since it is not to be, hand it over and come home. Only tell me when it is done. I do worry. E."),
+            new DossierNote("Hask", "My choice of man, and I have told nobody at the office where. If it goes wrong there is a house of ours in the old town, and you know the number. H."),
             new DossierNote("Marsh", "Only one person asked Hask where you were meeting. I typed the answer. M."),
-            new DossierNote("Quill", "Hands empty, walking, and keep six paces off any policeman. If one is coming at you: a doorway nook, or down behind a hedge that is against a wall. A cart in the open hides nothing. Up a fire ladder is quiet. Coming down the quick way is not survivable."),
+            new DossierNote("Quill", "Your sidearm, and you will not want it: hands empty, walking, and six paces off any policeman. If one comes at you, be somewhere a man might reasonably stand. Roofs are quiet going up. Coming down the quick way is not survivable. Pemberton has the X-rays."),
+        ],
+        Cues =
+        [
+            new RadioCueDef("A doorway nook, or a hedge against a wall, will hide you") { Box = [-1000f, -1000f, 1000f, 1000f], NotBefore = 4f, Seen = true },
         ],
         Loadout = [new LoadoutItem("halden_s")],
 

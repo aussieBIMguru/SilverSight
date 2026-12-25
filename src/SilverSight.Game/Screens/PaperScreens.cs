@@ -266,7 +266,10 @@ public static partial class PaperScreens
     /// <inheritdoc cref="ShredSeconds"/>
     public const float PageTurnSeconds = 0.15f;
 
-    /// <summary>What the player has set, as a typed sheet: each line with ON or OFF ringed in pencil.</summary>
+    /// <summary>Pixels from one line of the settings sheet to the next: eight lines on a sheet 150 high.</summary>
+    public const int SettingsPitch = 13;
+
+    /// <summary>What the player has set, as a typed sheet: each line with ON or OFF ringed in pencil, or a number on a rule of ticks.</summary>
     private static void DrawSettings(HudCanvas canvas, ScreenFlow flow)
     {
         Paper.Desk(canvas);
@@ -274,10 +277,10 @@ public static partial class PaperScreens
         Paper.Page(canvas, sheet, Paper.Sheet);
         Paper.Type(canvas, "STANDING INSTRUCTIONS", sheet.X + 12, sheet.Y + 12);
         canvas.Rect(sheet.X + 10, sheet.Y + 23, sheet.Width - 20, 1, Paper.Faded);
-        IReadOnlyList<(string Name, bool On)> lines = flow.Settings.Lines;
+        IReadOnlyList<(string Name, string Value)> lines = flow.Settings.Lines;
         for (int i = 0; i <= lines.Count; i++)
         {
-            int y = sheet.Y + 36 + i * 18;
+            int y = sheet.Y + 32 + i * SettingsPitch;
             string name = i < lines.Count ? lines[i].Name : "Back to the drawer";
             if (flow.Picked == i)
             {
@@ -285,19 +288,35 @@ public static partial class PaperScreens
             }
 
             Paper.Type(canvas, name, sheet.X + 14, y);
-            if (i < lines.Count)
+            if (i >= lines.Count)
+            {
+                continue;
+            }
+
+            if (lines[i].Value is "ON" or "OFF")
             {
                 // Both words typed; the one that holds is in ink and ringed, the other faded.
-                bool on = lines[i].On;
+                bool on = lines[i].Value == "ON";
                 Paper.Type(canvas, "ON", sheet.Right - 62, y, on ? Paper.Ink : Paper.Faded * 0.6f);
                 Paper.Type(canvas, "OFF", sheet.Right - 36, y, on ? Paper.Faded * 0.6f : Paper.Ink);
                 canvas.Ring(new Vector2(on ? sheet.Right - 56 : sheet.Right - 27, y + 3), on ? 9f : 11f, 1f, Paper.Graphite);
             }
+            else
+            {
+                // A number: a row of ticks along a rule, as many inked as it is set to, and the figure after.
+                int set = int.TryParse(lines[i].Value, out int parsed) ? parsed : 0;
+                for (int tick = 0; tick < GameSettings.Steps; tick++)
+                {
+                    canvas.Rect(sheet.Right - 84 + tick * 5, y + (tick < set ? 0 : 4), 3, tick < set ? 7 : 3, tick < set ? Paper.Ink : Paper.Faded * 0.6f);
+                }
+
+                Paper.Type(canvas, lines[i].Value, sheet.Right - 28, y);
+            }
         }
 
-        Paper.Pencil(canvas, "For every file alike.", sheet.X + 12, sheet.Bottom - 16);
+        Paper.Pencil(canvas, "For every file alike.", sheet.X + 12, sheet.Bottom - 14);
         Paper.Note(canvas, flow.Note, 196);
-        Paper.Keys(canvas, "W S: move   Enter: switch   Esc: back");
+        Paper.Keys(canvas, "W S: move   A D or Enter: change   Esc: back");
     }
 
     private static void DrawPersonnelCard(HudCanvas canvas, Rectangle card, int slot, PersonnelFile? file, bool damaged, bool picked)

@@ -63,7 +63,7 @@ public sealed partial class ScreenFlow
             6 + _picked, "LOST IN THE FIELD", "ENTER: CHOOSE"),
         FlowScreen.Report => new FlowView(Screen, "AFTER-ACTION REPORT", _report, -1, "CLOSED", "ANY KEY: BACK TO THE CASES"),
         FlowScreen.Settings => new FlowView(
-            Screen, "SETTINGS", [.. Settings.Lines.Select(line => WristComputer.Pair(line.Name.ToUpperInvariant(), line.On ? "ON" : "OFF")), "BACK"], _picked, _note, ListKeys),
+            Screen, "SETTINGS", [.. Settings.Lines.Select(line => WristComputer.Pair(line.Name.ToUpperInvariant(), line.Value)), "BACK"], _picked, _note, ListKeys),
         _ => new FlowView(Screen, string.Empty, [], -1, string.Empty, string.Empty),
     };
 

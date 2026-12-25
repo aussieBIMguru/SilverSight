@@ -139,7 +139,8 @@ public sealed class TowerPlayTests(ITestOutputHelper output)
         Assert.Equal(vault, camera.Room);
         Assert.Equal(Tower.Room(Tower.Records, "b.guardroom"), terminal.Room);
         Assert.Equal([.. Tower.VaultBeams, Tower.VaultCamera], terminal.Links);
-        Assert.Contains("the switch for the strongroom", level.Def.Mission!.Notes.Single(note => note.From == "quill").Text);
+        // Said on the records floor itself, as a line on the screen, since the briefing stopped saying how (R35).
+        Assert.Contains(level.Def.Mission!.Cues, cue => cue.Seen && cue.Line.Contains("the switch for the strongroom", StringComparison.Ordinal) && cue.Rooms.Contains(Tower.Room(Tower.Records, "a")));
 
         // Every beam lies between the door and the safe, and from the front of the room to the back: there is no way round.
         Assert.All(level.Def.Lasers, beam => Assert.True(beam.From.X > 32f && beam.From.X < 35f && beam.From.Z < 1.2f && beam.To.Z > 13.5f));

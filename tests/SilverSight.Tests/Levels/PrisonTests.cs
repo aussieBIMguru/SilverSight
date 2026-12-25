@@ -132,7 +132,11 @@ public sealed class PrisonTests(ITestOutputHelper output)
 
         // Nobody is posted in it or on the landing it opens from, and the briefing says it is there.
         Assert.DoesNotContain(level.Figures, figure => figure.Def.Guard is { Hidden: false } && figure.Def.Room is Prison.Service or Prison.ServiceEnd or Prison.MiddleLanding);
-        Assert.Contains(Prison.ServiceHint, level.Def.Mission!.Briefing);
+        // The briefing no longer says so (R35): it is noticed on the landing itself, as a line on the screen.
+        Assert.DoesNotContain(level.Def.Mission!.Briefing, paragraph => paragraph.Contains("service door", StringComparison.OrdinalIgnoreCase));
+        RadioCueDef seen = level.Def.Mission.Cues.Single(cue => cue.Line == Prison.ServiceHint);
+        Assert.True(seen.Seen);
+        Assert.Equal([Prison.MiddleLanding], seen.Rooms);
 
         // The party that used to come down the stair at anyone who reached the gate waits to be given a reason.
         Assert.True(level.Def.Mission.Parties.Single(party => party.Wave == Prison.PartyStair).NeedsNotice);

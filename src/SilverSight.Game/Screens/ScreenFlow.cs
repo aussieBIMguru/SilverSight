@@ -427,7 +427,7 @@ public sealed partial class ScreenFlow
                 }
                 else if (key is FlowKey.Confirm or FlowKey.Left or FlowKey.Right && _picked < Settings.Lines.Count)
                 {
-                    Settings = Settings.Toggled(_picked);
+                    Settings = key == FlowKey.Confirm ? Settings.Toggled(_picked) : Settings.Changed(_picked, key == FlowKey.Left ? -1 : 1);
                     _note = Settings.Save(_settingsFolder) ? string.Empty : "COULDN'T BE SAVED. IT HOLDS UNTIL YOU QUIT.";
                 }
 
@@ -435,6 +435,16 @@ public sealed partial class ScreenFlow
         }
 
         return default;
+    }
+
+    /// <summary>
+    /// Sets the settings from somewhere other than the drawer's sheet (the pause menu's options, R35) and
+    /// keeps them, as the sheet does. False if they couldn't be written; they still hold for this run.
+    /// </summary>
+    public bool ChangeSettings(GameSettings settings)
+    {
+        Settings = settings;
+        return Settings.Save(_settingsFolder);
     }
 
     /// <summary>The mission was completed: the case is closed in the file at once, and the report comes up.</summary>

@@ -272,6 +272,11 @@ public static partial class PaperScreens
                 case DossierInk.Redacted:
                     Paper.Bar(canvas, x, y, line.Text.Length);
                     break;
+                case DossierInk.Heading:
+                    // A section's heading: small capitals in faded type, with a short rule under them.
+                    Paper.Type(canvas, line.Text, x, y, Paper.Faded);
+                    canvas.Rect(x, y + PixelFont.GlyphHeight + 1, line.Text.Length * PixelFont.Advance, 1, Paper.Faded * 0.6f);
+                    break;
                 default:
                     Paper.Type(canvas, line.Text, x, y, line.Ink == DossierInk.Faded ? Paper.Faded : Paper.Ink);
                     break;
@@ -286,7 +291,7 @@ public static partial class PaperScreens
         foreach (DossierSlip slip in side.Slips)
         {
             Rectangle at = new(page.X + slip.At.X, page.Y + slip.At.Y, slip.At.Width, slip.At.Height);
-            Slip(canvas, slip.Lines, at, slip.Quill ? QuillSlip : StickyYellow, slip.Quill ? QuillGreen : Paper.Ink, pencil: slip.Quill, singed: slip.Quill);
+            Slip(canvas, slip.Lines, at, slip.Quill ? QuillSlip : StickyYellow, slip.Quill ? QuillGreen : Paper.Ink, pencil: slip.Quill, singed: slip.Quill, slip.Heading);
         }
 
         if (side.Kind != DossierSideKind.Stamp)
@@ -334,8 +339,9 @@ public static partial class PaperScreens
     /// A small piece of paper stuck or clipped to a page, where the layout put it: Marsh's yellow note,
     /// Quill's green slip with its corners singed.
     /// </summary>
-    private static void Slip(HudCanvas canvas, IReadOnlyList<string> lines, Rectangle at, Color paper, Color ink, bool pencil, bool singed)
+    private static void Slip(HudCanvas canvas, IReadOnlyList<string> lines, Rectangle at, Color paper, Color ink, bool pencil, bool singed, string heading = "")
     {
+        int headed = heading.Length > 0 ? Paper.LinePitch + 1 : 0;
         int x = at.X, y = at.Y, width = at.Width, height = at.Height;
         canvas.Rect(x + 1, y + 2, width, height, Color.Black * 0.25f);
         canvas.Rect(x, y, width, height, paper);
@@ -351,9 +357,16 @@ public static partial class PaperScreens
             canvas.Rect(x, y + height - 2, 2, 2, Paper.Sheet);
         }
 
+        if (headed > 0)
+        {
+            // Whose it is, typed small along the top, with a rule under it.
+            canvas.Typed(heading, x + DossierLayout.SlipInset, y + DossierLayout.SlipInset, ink * 0.6f);
+            canvas.Rect(x + DossierLayout.SlipInset, y + DossierLayout.SlipInset + PixelFont.GlyphHeight + 1, heading.Length * PixelFont.Advance, 1, ink * 0.35f);
+        }
+
         for (int i = 0; i < lines.Count; i++)
         {
-            canvas.Typed(lines[i], x + DossierLayout.SlipInset, y + DossierLayout.SlipInset + 1 + i * Paper.LinePitch, ink, slanted: pencil);
+            canvas.Typed(lines[i], x + DossierLayout.SlipInset, y + DossierLayout.SlipInset + 1 + headed + i * Paper.LinePitch, ink, slanted: pencil);
         }
     }
     /// <summary>

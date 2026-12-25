@@ -205,15 +205,16 @@ public static partial class Summit
             When = "1640 hours. A blizzard",
             Briefing =
             [
-                "She is on the mountain. The observatory has a dish that talks to whatever Varrick has in the sky, and Maud went up there this morning with every contractor she has left. I do not know what she means to trade. I know she has nothing else.",
-                "There is one road from the cable car to the dome and no other way: the mountain on one hand and the drop on the other, three gates across it, and their people behind whatever is on it, with more coming down as you go up. Each gate wants a card, and whoever has that stretch of road has it on him. Put a charge on the dish's mount on the terrace and that is the uplink done. The dome's door is on the same circuit: it will not open until the dish is down.",
-                "The weather is yours. Every half minute it closes in and nobody sees past his own hand: go forward in that. Each stage's floodlights have a breaker at the foot of it. Then the dome. I should like to hear what she has to say. H.",
+                "She is on the mountain. The observatory has a dish that talks to whatever Varrick has in the sky, and Ellery went up this morning with every contractor she has left. Nobody knows what she means to trade. She has nothing else.",
+                "Break the uplink, and reach her. There is one road up, in a blizzard, and it is held all the way.",
             ],
             Notes =
             [
+                new DossierNote("hask", "One road: the mountain on one hand, the drop on the other, and more of them coming down as you go up. The weather is yours. When it closes in nobody sees past his own hand, and that includes them. Then the dome. I should like to hear what Maud has to say. H."),
                 new DossierNote("marsh", "Nine years ago she wrote a letter and did not send it. I typed the envelope. If it is still in her desk I should like to know what day she put on it. O."),
-                new DossierNote("quill", "A Kolt, a Harrow, four grenades. Two charges, one more than you need, because the cold does things to putty. The detonator is the little box: take it out and pull the trigger. One data copier. I tested everything in the cold store and lost a glove to it. There are rifles on the dome and nothing I have given you will reach them, so a Longacre went up ahead of you with the met office's stores: on a crate behind their instrument hut, the first thing you come to at the top."),
+                new DossierNote("quill", "A Krieg, a Harrow, four grenades. Two charges, one more than you need, because the cold does things to putty, and the detonator. One data copier. I tested everything in the cold store and lost a glove to it. There are rifles on the dome and nothing I have given you will reach them, so a Longacre went up ahead with the met office's stores."),
             ],
+            NoOrder = true,
             Loadout = [new LoadoutItem("krieg"), new LoadoutItem("harrow12"), new LoadoutItem("grenade", 4), new LoadoutItem("detonator")],
             Kit = [.. Enumerable.Repeat(ItemKind.Charge, ChargesIssued), ItemKind.Copier],
             Senses = new SensesDef { SightMetres = SnowSightMetres, DarkBelow = SnowDarkBelow, LitAbove = SnowLitAbove },
@@ -248,6 +249,7 @@ public static partial class Summit
                 new RadioCueDef("The dish is the uplink, and it holds the dome shut. A charge on its mount.") { Box = [0f, Z4, 30f, 84f] },
                 new RadioCueDef("The summit's lights are on a breaker in that staff block. There are rifles on the dome.") { Box = [36.4f, 86f, 46f, 100f] },
                 new RadioCueDef("Rifles either side of the dome's door. In the dark or in the white they cannot find you.") { Box = [70f, Z5, LandX, 126f] },
+                new RadioCueDef("A long rifle on a crate behind the instrument hut") { Box = [DropAt.X - 14f, DropAt.Y - 14f, DropAt.X + 14f, DropAt.Y + 14f], Seen = true },
             ],
             Finale = new FinaleDef
             {
