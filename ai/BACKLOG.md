@@ -227,6 +227,24 @@ Each level's round file has the table of what was done ("Feedback"). What was no
 - One more bonus mission ("None for now"): BRIDGE (nine years ago, the job in the missing week, Corvane as your partner), RANGE (Quill's proving ground against the clock), MERIDIAN (the house with the long table, with all the evidence). Each has a map.
 - LAIR's other layouts (the ride as the whole level; the crater in rings) and COUNTDOWN's (up the silo; three wings), and one long clock for COUNTDOWN in place of terminals that buy time.
 
+## Gavin's play of the four new levels (25 Dec 2026): NEXT ROUND, not started
+
+He played all four: "actually decent and not too hard at all, if anything somewhat straightforward but I like them generally". So D-191's worry (Agent too hard) is answered: do not ease them.
+
+**Three areas to do now (R35, no round file written yet):**
+
+1. **New guns, and guards who use them.** The rifle stays. Add the **Krieg SMG** (maker: Deutsche DMK), silenced and unsilenced; missions usually start you with the Krieg, not the rifle. Add the **Opus Magnum**: a bit more damage, slow rate of fire, recoil; silver with a barrel and a light brown stock; more elite enemies carry it too.
+2. **Pickups look like what they are.** Guns are guns. Ammo looks like ammo for its type, and there are four types: pistols share one, machine guns share one, magnums their own, rifles their own. Body armour and other items look like themselves. They may sit and spin like a pickup, or lie on the ground if spinning is too cheesy.
+3. **Music.** "Not good for most levels"; fine until EMBASSY, downhill after, and very quiet in later levels. Wanted: PLATFORM's energy for all but stealth missions: high action, a driving beat and riffs, electric and heavy guitar on the action tracks; iconic and driving, in the way of the best 90s spy shooters. Different riffs are welcome. (Starts in `Music.cs`, `Music.Level.cs` and one `Music.<Level>.cs` each.)
+
+**For later, from the same play:**
+
+- LAIR: Corvane's lines on the ride did not play and could not be heard.
+- LAIR: the larger scenery did not move on the ride, so the movement did not read from the sides.
+- LAIR: the fight with Corvane was too easy and basic. Idea: he sends minions, then comes out, shoots and retreats, over a few rounds.
+- COUNTDOWN: the countdown boards were wrong and out of step with the real clock. On Agent the clock was no threat: he ended with about six minutes left.
+- COUNTDOWN: the ending might not have a floor drop. Ideas: gas, and Varrick chokes; or machine guns turn on him, showing someone took him out. (His mission ◆ and the plot: agree before changing.)
+
 ## Left by the reviews of the four new levels (R34, 25 Dec 2026)
 
 Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
