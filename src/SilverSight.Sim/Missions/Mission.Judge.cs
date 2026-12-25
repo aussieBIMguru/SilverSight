@@ -128,6 +128,9 @@ public sealed partial class Mission
                     AvoidRule.Made => _ruleMade,
                     AvoidRule.Caught => sim.TimesCaught > (_rank < objective.Allowed.Length ? objective.Allowed[_rank] : 0),
                     AvoidRule.Heard => sim.ShotsHeard > 0,
+
+                    // Never broken here: its clock fails it (Mission.Clock.cs).
+                    AvoidRule.OutOfTime => false,
                     _ => _ruleTouch,
                 };
                 if (broken)

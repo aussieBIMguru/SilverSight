@@ -317,6 +317,9 @@ public sealed partial class GameSim
         StepBlizzard();
         StepNests(stepSeconds);
         StepRadioCues();
+        StepClocks(stepSeconds);
+        StepTannoy();
+        StepCollapse();
 
         // A weapon left in the level comes to hand; a uniform is on from the moment it is taken.
         while (Devices.WeaponsFound.Count > 0)

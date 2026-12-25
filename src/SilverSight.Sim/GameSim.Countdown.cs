@@ -25,6 +25,12 @@ public sealed partial class GameSim
     {
         get
         {
+            // A clock the mission is played against comes first (GameSim.LaunchClock.cs).
+            if (ClockShown is Countdown clock)
+            {
+                return clock;
+            }
+
             float least = float.MaxValue;
             string label = string.Empty;
             for (int door = 0; door < Level.Doors.Count; door++)

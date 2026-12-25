@@ -89,6 +89,12 @@ public enum AvoidRule
     /// quiet, or from further off than the sound carries.
     /// </summary>
     Heard,
+
+    /// <summary>
+    /// A clock must not run out (<see cref="ClockDef.Fails"/> names this objective): "escape before the
+    /// lair blows". Nothing else breaks it; the clock fails it, with the clock's own reason.
+    /// </summary>
+    OutOfTime,
 }
 
 /// <summary>
@@ -399,6 +405,15 @@ public sealed record MissionDef(string Title)
 
     /// <summary>What your handler says as you come to places, or as people go down: each once.</summary>
     public RadioCueDef[] Cues { get; init; } = [];
+
+    /// <summary>Clocks the mission is played against (COUNTDOWN). Empty for none.</summary>
+    public ClockDef[] Clocks { get; init; } = [];
+
+    /// <summary>Someone who talks over the place's loudspeakers the whole way through, or null.</summary>
+    public TannoyDef? Tannoy { get; init; }
+
+    /// <summary>A floor that goes, with whoever is on it, once an objective is done; or null.</summary>
+    public CollapseDef? Collapse { get; init; }
 }
 
 /// <summary>One weapon of a starting loadout.</summary>

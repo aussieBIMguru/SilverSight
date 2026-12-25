@@ -315,6 +315,22 @@ public static class TextureCatalog
         new("rock_snow", Tiling.Both, SummitPainters.RockSnow),
         new("snow_fresh", Tiling.Both, SummitPainters.SnowFresh),
         new("dome_white", Tiling.Both, SummitPainters.DomeWhite),
+
+        // A missile silo under a volcano (COUNTDOWN)
+        new("silo_wall", Tiling.Across, SiloPainters.SiloWall),
+        new("silo_void", Tiling.Both, SiloPainters.SiloVoid),
+        new("clear", Tiling.None, SiloPainters.Clear),
+        new("missile_skin", Tiling.Across, SiloPainters.MissileSkin),
+        new("missile_nose", Tiling.Across, SiloPainters.MissileNose),
+        new("gantry_grate", Tiling.None, SiloPainters.GantryGrate),
+        new("trench_wall", Tiling.Across, SiloPainters.TrenchWall),
+        new("trench_floor", Tiling.Across, SiloPainters.TrenchFloor),
+        new("launch_desk", Tiling.None, SiloPainters.LaunchDesk),
+        new("launch_clock", Tiling.None, SiloPainters.LaunchClock),
+        new("tape_drive", Tiling.None, SiloPainters.TapeDrive),
+        new("fuel_tank", Tiling.Across, SiloPainters.FuelTank),
+        new("hazard_door", Tiling.None, SiloPainters.HazardDoor),
+        new("hat_on_hook", Tiling.None, SiloPainters.HatOnHook),
     ];
 }
 
