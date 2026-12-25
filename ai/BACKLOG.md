@@ -229,7 +229,8 @@ Each level's round file has the table of what was done ("Feedback"). What was no
 
 ## Small bugs from Gavin's play (25 Dec 2026): to fix later
 
-- FREIGHTER: "the door at the end of freighter glitches out and goes sky high". Likely the gate by the boat or the boat deck's door, drawn or slid far above its opening: check that doorway's head height, and the props that move with the boat going down its falls (`SceneChangeDef.Moves`, `LevelState.PropShift`), which were merged from three sessions.
+- (FREIGHTER's sky-high door is fixed: R36's log.)
+- The ending (R36): STORY §3's count of Meridian symbols walked past, and the dossier unlocked with Ellery's signatures circled, are not built. Half way round the escape's turn there is a second or two of empty sea.
 
 ## More bonus missions (Gavin, 25 Dec 2026): for later
 

@@ -39,7 +39,7 @@ For a later round, in the backlog: how guards' alertness works; whether a head s
 | P0 | Round file, backlog, worktrees, three streams started | Committed | Done |
 | A | LAIR's ride and duel | Merged, check green, stills | |
 | B | COUNTDOWN's boards, clock, doors, escape and Varrick's end | Merged, check green, stills | |
-| C | The ending's three scenes | Merged, check green, stills | |
+| C | The ending's three scenes | Merged, check green, stills | Done |
 | P9 | Merge, check, handover | `.\dev.ps1 check` green | |
 
 ## Done when
@@ -53,6 +53,9 @@ For a later round, in the backlog: how guards' alertness works; whether a head s
 
 - **P0** (25 Dec 2026): this file; worktrees `wt\r36-lair`, `wt\r36-countdown`, `wt\r36-ending` under the session's scratchpad.
 - **PLATFORM as a bonus** (asked while the three streams were building; D-199): `Cases.StateOf` seals the rig until `Cases.CampaignFinished`; the folder is headed BONUS and says "UNTIL THE LAST CASE IS CLOSED"; the order's date line reads "Your first order, years ago". The menu tests that play the platform start from a file that has closed the last case. 2832 tests, check green. Seen: the sealed bonus folder on a blank save (`artifacts/r36-desk-bonus.png`). Not seen: the folder open on a finished save.
+- **Handed from Fable to Opus** (25 Dec 2026, night, Gavin's weekly limit): resumed agents keep the model they started with, so the three were stopped and three fresh Opus ones took over the same worktrees.
+- **C, the ending** (merged `2502ce2`, 2920 tests, suite green): see [R36_ENDING](R36_ENDING.md). Closing COUNTDOWN goes report, escape, office, room, credits, desk; Tab in the story folder plays it again; `--ending ellery,corvane,evidence` or `--ending none` plays it from a launch. Seen in stills only; nothing heard.
+- **FREIGHTER's last door** (Gavin: "glitches out and goes sky high"): the ladder's gate joins two outdoor rooms, whose opening counts as 60 m high, and `DoorView` built its leaf to fill it. A gate in the open air is now drawn 2.2 m tall (`DoorView.LeafHeight`). With it, scenery a mission takes away (`LevelBuilder.Staged`) is no longer also baked into its room, which had left the hoisted gangway and the hung boat showing after they were lowered. `StagedAndGateTests`; the gate seen before and after (`artifacts/r36-gate-before.png`, `-after.png`), the lowered boat not looked at.
 
 ## Feedback
 

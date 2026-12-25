@@ -50,7 +50,7 @@ public sealed class DoorView : IDisposable
         _kind = def.Kind;
         _texture = textures.Get(def.Texture);
         _width = N.Vector2.Distance(portal.A, portal.B);
-        _height = portal.Head - portal.Sill;
+        _height = LeafHeight(portal);
 
         // Built in its own space: X along the opening from the hinge side, Y up from the sill.
         MeshBuilder builder = new();
@@ -95,6 +95,20 @@ public sealed class DoorView : IDisposable
         _placement = Matrix.CreateRotationY(turn) * Matrix.CreateTranslation(portal.A.X, portal.Sill, portal.A.Y);
     }
 
+    /// <summary>How tall a gate between two pieces of open ground is drawn, in metres.</summary>
+    public const float OpenAirLeafMetres = 2.2f;
+
+    /// <summary>
+    /// How tall a door's leaf is drawn. It fills its opening, except between two rooms under the open sky:
+    /// that opening has no top (<see cref="Level.OpenSkyHead"/>, sixty metres up), and a gate built to it
+    /// was a pillar into the clouds with one mesh stretched up it (Gavin, 25 Dec 2026, FREIGHTER's last door).
+    /// </summary>
+    public static float LeafHeight(Portal portal)
+    {
+        float opening = portal.Head - portal.Sill;
+        return portal.Head >= Level.OpenSkyHead ? MathF.Min(opening, OpenAirLeafMetres) : opening;
+    }
+
     /// <summary>Which door this is.</summary>
     public int Index { get; }
 
@@ -103,7 +117,7 @@ public sealed class DoorView : IDisposable
     {
         Portal portal = level.Portals[level.Doors[Index]];
         N.Vector2 middle = (portal.A + portal.B) / 2f;
-        N.Vector3 point = new(middle.X, (portal.Sill + portal.Head) / 2f, middle.Y);
+        N.Vector3 point = new(middle.X, portal.Sill + _height / 2f, middle.Y);
 
         // A door has a room on each side, often lit quite differently. Keep both, and draw with the light of
         // whichever side the camera is on.

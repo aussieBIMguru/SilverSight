@@ -140,8 +140,10 @@ public static class RoomMeshBuilder
         foreach (int index in room.Props)
         {
             PropDef prop = level.Props[index].Def;
-            if (prop.Scenery && !prop.Glass && !prop.Explosive && !PropShape.Turned(prop) && !prop.Passing && !MoverDef.Any(level.Def, prop.Id))
+            if (prop.Scenery && prop.Breaks == 0 && !prop.Glass && !prop.Explosive && !PropShape.Turned(prop) && !prop.Passing && !MoverDef.Any(level.Def, prop.Id))
             {
+                // (Not one that can go, LevelBuilder.Staged: the gear view draws those one by one. Baked in
+                // here as well they were drawn twice, and FREIGHTER's boat still hung there once lowered.)
                 MeshBuilder builder = For(lit, prop.Texture);
                 builder.MaxCellMetres = cell;
                 builder.AddBox(prop.Min.ToXna(), prop.Max.ToXna(), Color.White, prop.TextureMetres);
