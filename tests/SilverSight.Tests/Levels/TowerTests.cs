@@ -83,6 +83,27 @@ public sealed class TowerTests(ITestOutputHelper output)
             Assert.True(until(), $"Use at ({x}, {z}) did nothing in {seconds} s, from {sim.Player.Position} in {Room}. Prompt: '{sim.Devices.Prompt.Text}'.");
         }
 
+        /// <summary>Sits down at a terminal at a plan point, goes down its menu to an entry, chooses it, and gets up again.</summary>
+        public void Terminal(float x, float z, int entry)
+        {
+            void Tap(PlayerCommand command)
+            {
+                sim.Step(command, Step);
+                sim.Step(PlayerCommand.Idle, Step);
+            }
+
+            UseAt(x, z, SilverSight.Sim.Gear.Devices.SitSeconds + 2f, () => sim.Devices.Mode == SilverSight.Sim.Gear.ScreenMode.Terminal);
+            for (int i = 0; i < entry; i++)
+            {
+                Tap(new PlayerCommand(new Vector2(0f, -1f), 0f, 0f, CommandButtons.None));
+            }
+
+            Assert.Equal(entry, sim.Devices.Selected);
+            Tap(PlayerCommand.Idle with { Buttons = CommandButtons.Use });
+            Tap(PlayerCommand.Idle with { Buttons = CommandButtons.Jump });
+            Assert.Equal(SilverSight.Sim.Gear.ScreenMode.None, sim.Devices.Mode);
+        }
+
         /// <summary>
         /// Down a stair from the landing of a floor to the landing below: along the gallery, across the
         /// top, down the flight. The flight to the lobby is twice as long as the others.
