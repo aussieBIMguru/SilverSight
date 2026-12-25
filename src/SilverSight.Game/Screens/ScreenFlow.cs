@@ -442,7 +442,9 @@ public sealed partial class ScreenFlow
     /// <param name="report">The report's lines, as the mission loop writes them.</param>
     /// <param name="earned">The badges the run earned (<see cref="Badges.Earned"/>); null for none.</param>
     /// <param name="found">The quest items held at the end, by the level's names for them; null for none. Kept for the story dossier.</param>
-    public void Completed(float seconds, IReadOnlyList<string> report, IReadOnlyList<BadgeKind>? earned = null, IReadOnlyList<string>? found = null)
+    /// <param name="choices">The story's choices this run made, by name (<see cref="StoryChoices.Made"/>); null for none. The latest run's stand.</param>
+    public void Completed(float seconds, IReadOnlyList<string> report, IReadOnlyList<BadgeKind>? earned = null, IReadOnlyList<string>? found = null,
+        IReadOnlyList<(string Name, bool Made)>? choices = null)
     {
         _earnedNow = earned ?? [];
         _newBadges = [];
@@ -450,6 +452,11 @@ public sealed partial class ScreenFlow
         {
             _newBadges = [.. _earnedNow.Where(badge => !File.HasBadge(closed.Id, badge))];
             File = File.WithClosed(closed.Id, Clearance, seconds).WithBadges(closed.Id, _earnedNow).WithFound(closed.Id, found ?? []);
+            foreach ((string name, bool made) in choices ?? [])
+            {
+                File = File.WithChoice(closed.Id, name, made);
+            }
+
             Save();
         }
 

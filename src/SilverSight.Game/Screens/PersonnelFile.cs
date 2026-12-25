@@ -105,6 +105,32 @@ public sealed record PersonnelFile
     }
 
     /// <summary>
+    /// This file with a choice of the story set as the latest run of a case made it (R34: whether Corvane
+    /// was spared, whether Ellery lived). Unlike what is found, a choice is not only ever added: playing the
+    /// case again and choosing otherwise changes it. It is kept among the case's found things under its
+    /// name, there for yes and absent for no, so an old file reads as "no" and needs no new field.
+    /// </summary>
+    public PersonnelFile WithChoice(string caseId, string choice, bool made)
+    {
+        if (!Cases.TryGetValue(caseId, out CaseRecord? before) || HasFound(caseId, choice) == made)
+        {
+            return this;
+        }
+
+        List<string> held = [.. before.Found ?? []];
+        if (made)
+        {
+            held.Add(choice);
+        }
+        else
+        {
+            held.Remove(choice);
+        }
+
+        return this with { Cases = new Dictionary<string, CaseRecord>(Cases) { [caseId] = before with { Found = [.. held] } } };
+    }
+
+    /// <summary>
     /// This file with a run's badges added to a case's. Badges are only ever added: a worse run later
     /// takes none away. A case with no record yet (never closed) is left alone.
     /// </summary>

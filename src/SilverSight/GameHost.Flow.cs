@@ -209,7 +209,8 @@ public sealed partial class GameHost
     {
         _options = _options with
         {
-            Bay = Cases.BayOf(entry),
+            // The last mission is started with whatever help the story's choices earned.
+            Bay = (_flow is null ? null : StoryChoices.BayFor(entry, _flow.File)) ?? Cases.BayOf(entry),
             LevelName = entry.Source == CaseSource.Custom ? entry.Level : null,
             Difficulty = difficulty,
         };
@@ -246,7 +247,7 @@ public sealed partial class GameHost
         Mission mission = _sim.Mission;
         if (_flow.Screen == FlowScreen.Mission && mission.Outcome == MissionOutcome.Complete)
         {
-            _flow.Completed(mission.Stats.Seconds, MissionReport.Lines(_sim), Badges.Earned(_sim.Level.Def, mission), [.. _sim.Devices.Quest]);
+            _flow.Completed(mission.Stats.Seconds, MissionReport.Lines(_sim), Badges.Earned(_sim.Level.Def, mission), [.. _sim.Devices.Quest], StoryChoices.Made(_sim));
             StartTheWipe("CASE CLOSED", Paper.StampRed);
         }
         else if (_flow.Screen == FlowScreen.Mission && _sim.PlayerDead)
