@@ -1,6 +1,6 @@
 # SilverSight: Story
 
-*Version 0.4 · 22 Dec 2026 · **The whole plot, twists included.** Agreed with Gavin through five sets of questions. Objectives, difficulty and unlocking are in [`CAMPAIGN.md`](CAMPAIGN.md).*
+*Version 0.5 · 25 Dec 2026 · **The whole plot, twists included.** Agreed with Gavin through five sets of questions, and since: Tower and Caves (24 Dec), Workshop and Freighter (25 Dec). Objectives, difficulty and unlocking are in [`CAMPAIGN.md`](CAMPAIGN.md).*
 
 ## 1. The story in one page
 
@@ -64,20 +64,22 @@ You stop him. There's peace, for now. Then a room full of comfortable people clo
 | **1 to 6** | Official Registry file: typed orders signed by Ellery, Hask in the margins, Marsh's sticky notes, Quill's equipment slips |
 | **7 to 8** | Hask's notes are **razored out**. His photo is stamped UNDER REVIEW. Ellery adds warm notes of her own. Marsh's jokes turn careful. |
 | **9** | No folder. One scrap of paper, slid under a cell door. |
-| **10 to 12** | A battered school exercise book. Hask, Marsh and Quill all write in it, and the official voice is gone. |
+| **10 to 16** | A battered school exercise book. Hask, Marsh and Quill all write in it, and the official voice is gone. |
 | **After the end** | Every page unlocked, with Ellery's signatures circled in pencil |
 
 **Black bars:** harder objectives are blacked out until you pick that difficulty. Bars also hide names that lift as you learn them.
 
 ### Hidden evidence
 
-One optional item in each mission adds a page. If you finish without it, Marsh leaves a riddle hinting at the spot ("Men never look inside the piano. I've hidden things there for years."). Collect all fourteen and the last scene shows a face instead of a shadow.
+One optional item in each mission adds a page. If you finish without it, Marsh leaves a riddle hinting at the spot ("Men never look inside the piano. I've hidden things there for years."). Collect all sixteen and the last scene shows a face instead of a shadow.
 
 ### The Meridian's symbol
 
 Hidden once in every mission and never pointed out. The dossier says nothing about it until the end, when the results screen counts how many you walked past.
 
-## 4. The fourteen missions
+## 4. The sixteen missions
+
+Sixteen since 25 Dec 2026: Gavin added WORKSHOP (10) and FREIGHTER (13) to fill two joins in Act 3 (`proposals/FINALE_SETTLED.md`), which moved Observatory, Tower, Caves, the Lair and Countdown along.
 
 Each lists the turn it adds, the fair clue (**C**), the hidden evidence (**E**), and where the symbol is (**S**). The quoted lines are samples to set the voices.
 
@@ -137,29 +139,40 @@ Each lists the turn it adds, the fair clue (**C**), the hidden evidence (**E**),
 - **E** Your own file, with a closing date already typed. **S** Stamped on the cell lock.
 - *The scrap under the door, typed, yellow:* "Third brick from the drain. I did try to tell you. Twice. O."
 
-**10. Observatory.** A blizzard. Break the uplink. Corner Ellery.
+**10. Workshop.** The night after the break-out. Quill's workshop under a railway arch is the only place left, and Ellery's contractors come for him while he packs. Hold it, with whatever is half-built on his benches.
+- Added with Gavin, 25 Dec 2026, to fill a join: the next folder is an exercise book with Quill and Marsh writing in it, and nothing showed them joining you.
+- Marsh arrives with the car. She typed the travel warrant, so she knows where Ellery has gone: up the mountain.
+- Its turn, evidence, symbol and lines are Claude's until Gavin has read them (`rounds/R32_WORKSHOP.md`).
+
+**11. Observatory.** A blizzard. Break the uplink. Corner Ellery.
 - *Turn:* she came to trade the last copy of the dossier for her freedom. Varrick laughed and left her there with the clock running. "One favour," she says. "I only ever meant to do the one. You were bleeding, and they had a helicopter."
 - **The favour was your life.** The dossier has hinted at it: your file has a week missing nine years ago, Hask won't discuss it, and her resignation letter is dated the day after.
 - She never knew where the volcano is. She knows who pays for it, and tells you either way: a front company, Calder & Voss Mineral Survey, with offices in a city tower. It's the first honest thing she's done in years. (Changed with Gavin, 24 Dec 2026: the place is found in TOWER, not handed over.)
-- **Your choice:** take her alive, or don't. On Covert Agent, taking her alive is an objective. Alive, she helps in Mission 14.
+- **Your choice:** take her alive, or don't. On Covert Agent, taking her alive is an objective. Alive, she helps in Mission 16.
 - **E** Her resignation letter, dated nine years ago and never sent. **S** Engraved on the telescope.
 - **Quill's gadget: Hand Warmers.** Homemade. Two uses: warm hands, or a melted lock. "Not both. Please, not both."
 
-**11. Tower.** A city office tower at night, the offices of Calder & Voss Mineral Survey. Dropped on the roof; down floor by floor to the street.
+**12. Tower.** A city office tower at night, the offices of Calder & Voss Mineral Survey. Dropped on the roof; down floor by floor to the street.
 - Quiet at the top: find where the money goes (shipping records, a survey map, fuel deliveries). Taking it trips the building, and the rest is a fight down to the street.
 - Added with Gavin, 24 Dec 2026 ("an office tower where we hunt down the location of the base of operations vs just going right to it"). Its turn, evidence and Marsh's lines are Claude's until Gavin has read them (ounds/R27_TOWER.md).
 
-**12. Caves.** A black-sand beach at night, where your boat comes ashore, then the caverns under the volcano. In by a sea cave and up through the rock to the base's back door.
+**13. Freighter.** The Barnacle you put on a hull in the Shipyard is still talking. Board Calder & Voss's supply ship at sea, at night, in a storm; fight from the bow to the bridge; stop her, and take her boat to the island.
+- Added with Gavin, 25 Dec 2026, to fill a join: Tower ends with "an island" and Caves begins on its beach.
+- Its turn, evidence, symbol and lines are Claude's until Gavin has read them (`rounds/R33_FREIGHTER.md`).
+
+**14. Caves.** A black-sand beach at night, where your boat comes ashore, then the caverns under the volcano. In by a sea cave and up through the rock to the base's back door.
 - Added with Gavin, 24 Dec 2026 ("you go into cavern systems to access the operations base from within"). A fight in the dark by torchlight; the tide closes the way behind you; charges open the way ahead. It ends at the blast door the Lair begins behind.
 - Its turn, evidence and Marsh's lines are Claude's until Gavin has read them (ounds/R28_CAVES.md).
 
-**13. The Lair.** Free the technicians. Beat Corvane.
+**15. The Lair.** Free the technicians. Beat Corvane.
+- In beside the monorail: lava tubes, the works, the living quarters; then a short ride across the open crater, on which his car runs alongside yours and he makes his offer; then Varrick's dining room (settled with Gavin, 25 Dec 2026).
 - **Your choice:** once he's beaten he drops the gun and straightens his cuffs. Lower your weapon and he goes; shoot and he doesn't. Either way the objective counts.
 - *Turn:* before the fight he offers you his fee to walk away, for Hask's sake. If you've read the matchbook, you know Hask once asked him to come home.
 - **E** Corvane's unopened letter from Hask. **S** Varrick's dinner plates.
 - **Quill's gadget: the Tie Clip.** A tiny charge for one blast door. "I'd stand further back than you're thinking."
 
-**14. Countdown.** Stop the launch. Beat Varrick. Get out.
+**16. Countdown.** Stop the launch. Beat Varrick. Get out.
+- Down the silo round the missile, a launch terminal on each gantry; each one worked buys the time to reach the next. Varrick does not fight: he is behind armoured glass in the blast pit with a microphone, and his shutters have to be broken open (settled with Gavin, 25 Dec 2026).
 - **If Ellery is alive,** she radios a launch-room code that adds two minutes to the clock. Her voice shakes. Her last words are the only order she ever gives without signing it: "Come home."
 - **If you spared Corvane,** a blast door that should be locked is standing open, and there's a hat on the hook beside it.
 - Both are gifts, never needed. The mission is balanced to be won without either.
@@ -180,7 +193,7 @@ Each lists the turn it adds, the fair clue (**C**), the hidden evidence (**E**),
 | **Didn't** | Her chair is empty and her birthday card to you is still in the out-tray. The word dies with her. |
 | **Spared Corvane** | A postcard from Vienna, unsigned. Hask reads it twice and says nothing. |
 | **Didn't** | Hask keeps the matchbook. |
-| **Found all 12 pieces of evidence** | In the last scene **the grey-haired man's face comes into the light**, and he opens a file marked SPARROW |
+| **Found all 16 pieces of evidence** | In the last scene **the grey-haired man's face comes into the light**, and he opens a file marked SPARROW |
 | **Found fewer** | He stays in shadow, and so does the name on the file |
 
 Every version is a win. The peace is real, and temporary.

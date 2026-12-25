@@ -220,3 +220,9 @@ Each level's round file has the table of what was done ("Feedback"). What was no
 - Steel-cased readers (`DeviceDef.Armoured`) are on PRISON, SUMMIT and SHIPYARD only. PLATFORM, ARCHIVE and the rest keep D-154 (a destroyed reader fails what it seals); a stray round can still do that there.
 - Subtitles: a line longer than about 150 letters stays the full 12 s; nothing queues two story lines said within a second of each other (the second replaces the first).
 - SHIPYARD was not in this batch of notes.
+
+## Offered and not chosen (25 Dec 2026, `proposals/FINALE_OPTIONS.md`)
+
+- Missions for other gaps in the story: BORDER (after SAFEHOUSE: home across a frontier), OPERA (after EMBASSY: Corvane asks to talk; he is otherwise seen once before the fight in LAIR), LODGINGS (after ARCHIVE: Hask's rooms the night he goes). Each has a paragraph and a place on `proposals/story_gaps.png`.
+- One more bonus mission ("None for now"): BRIDGE (nine years ago, the job in the missing week, Corvane as your partner), RANGE (Quill's proving ground against the clock), MERIDIAN (the house with the long table, with all the evidence). Each has a map.
+- LAIR's other layouts (the ride as the whole level; the crater in rings) and COUNTDOWN's (up the silo; three wings), and one long clock for COUNTDOWN in place of terminals that buy time.
