@@ -151,11 +151,11 @@ public sealed class PrisonRuleTests(ITestOutputHelper output)
     [Fact]
     public void SeenUnarmed_TheyOpenFire_AndNobodyWalksYouBack()
     {
-        // Out in the block with nothing, in front of the man at the gate.
+        // Out in the block with nothing, in the way of the man who walks it.
         Level level = PrisonTests.Build();
         Assert.Null(level.Def.Mission!.Escort);
         GameSim sim = Bays.NewSimAt(level, Prison.Bay, Difficulty.Agent, new Vector3(22f, Prison.CellsY, 7.5f), -MathF.PI / 2f);
-        PrisonRun.SendAway(sim, "c.gate");
+        PrisonRun.SendAway(sim, "c.walk");
         Assert.Empty(sim.Weapons.Slots);
         bool fired = false;
         for (int i = 0; i < 12 * 60 && !fired; i++)
@@ -179,7 +179,7 @@ public sealed class PrisonRuleTests(ITestOutputHelper output)
         Assert.Equal(3, party.Length);
         Assert.All(party, figure => Assert.True(sim.Figures.States[figure].Absent));
         PrisonRun run = new(sim);
-        run.Walk((20.6f, 5.9f), (19.6f, 5.9f), (21.6f, 5.9f), (22.5f, 5.9f));
+        run.Walk((20.6f, 5.75f), (19.6f, 5.75f), (21.6f, 5.75f), (22.5f, 5.75f));
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("gear"));
         Assert.True(sim.Weapons.SlotOf("wren9") >= 0 && sim.Weapons.SlotOf("halden_s") >= 0 && sim.Weapons.SlotOf("grenade") >= 0);
         Assert.True(sim.Vitals.Armour > 0f, "The vest was not put on.");
@@ -212,6 +212,11 @@ public sealed class PrisonRuleTests(ITestOutputHelper output)
         GameSim below = Bays.NewSimAt(level, Prison.Bay, Difficulty.Agent, new Vector3(26f, Prison.CellsY, 7.5f), 0f);
         int[] party = [.. Enumerable.Range(0, level.Figures.Count).Where(i => level.Figures[i].Def.Guard?.Wave == Prison.PartyStair)];
         PrisonRun.SendAway(below, [.. party.Select(i => level.Figures[i].Def.Id)]);
+        PrisonTests.Run(below, 0.5f);
+
+        // Nobody has noticed anyone: nobody comes (Gavin, 25 Dec 2026: "sneak to gear, then loud").
+        Assert.Equal(0, below.PartiesOut);
+        below.Guards.RaiseAlarmAt(below.Player.Position, below.Player.Room, below.Events);
         PrisonTests.Run(below, 0.5f);
         Assert.Equal(1, below.PartiesOut);
         Assert.Contains("THEY ARE COMING DOWN THE STAIR", below.Messages);

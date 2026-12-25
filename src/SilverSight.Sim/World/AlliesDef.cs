@@ -81,6 +81,13 @@ public sealed record PartyDef(int Wave)
 
     /// <summary>True if the alarm rings as they set out: the building knows (TOWER, when what you came for is taken).</summary>
     public bool Alarm { get; init; }
+
+    /// <summary>
+    /// True for a party that only sets out from <see cref="Box"/> while somebody is after the player or
+    /// the alarm is ringing: nobody comes for someone they have not noticed (PRISON; Gavin, 25 Dec
+    /// 2026, chose "sneak to gear, then loud"). A player who goes through the box unnoticed is let be.
+    /// </summary>
+    public bool NeedsNotice { get; init; }
 }
 
 /// <summary>

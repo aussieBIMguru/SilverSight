@@ -65,6 +65,79 @@ public sealed class PrisonTests(ITestOutputHelper output)
         output.WriteLine($"{def.Rooms.Count} rooms, {def.Portals.Count} portals, {def.Props.Count} props, {def.Figures.Count} figures, {def.Figures.Count(figure => figure.Guard is not null)} of them contractors.");
     }
 
+    [Theory]
+    [InlineData(Prison.Bay)]
+    [InlineData(Summit.Bay)]
+    [InlineData(Shipyard.Bay)]
+    public void AGatesReader_IsInASteelCase_SoAStrayRoundOrAGrenadeCannotSealTheWayOn(string bay)
+    {
+        // Gavin, 25 Dec 2026, on PRISON: "I also often failed the mission randomly, I assume by
+        // triggering alarms, wasn't clear". A fight happens in front of each of these gates.
+        Level level = Bays.BuildRig(bay, RigTime.Night, -1, []);
+        List<DeviceDef> readers = [.. level.Def.Devices.Where(device => device.Kind == DeviceKind.CardReader && device.Needed)];
+        Assert.NotEmpty(readers);
+        Assert.All(readers, reader => Assert.True(reader.Armoured, $"{reader.Id} can be shot off the wall."));
+
+        GameSim sim = Bays.NewSim(level, bay, Difficulty.Agent);
+        sim.Guards.Frozen = true;
+        for (int i = 0; i < level.Def.Devices.Count; i++)
+        {
+            if (readers.Contains(level.Def.Devices[i]))
+            {
+                Assert.False(sim.Devices.OnBulletHit(level.Def.Devices[i].Position, sim.Events, sim.Messages));
+                Assert.False(sim.Devices.OnBlast(i, sim.Events, sim.Messages));
+            }
+        }
+
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.True(sim.Mission.CanBeCompleted);
+        Assert.Null(sim.Mission.FailedBecause);
+    }
+
+    [Fact]
+    public void TheQuietWay_IsAServiceDoorOnTheLanding_APipePassage_AndTheStoresBackDoor_AndItGoesNowhereElse()
+    {
+        Level level = Build();
+        Room service = level.Rooms[level.RoomIndex(Prison.Service)], end = level.Rooms[level.RoomIndex(Prison.ServiceEnd)];
+
+
+        // A doorway is a small room of its own: what a room is beside is what lies through its doorways.
+        int[] Next(int room) => [.. level.Rooms[room].Portals.Select(index => level.Portals[index]).Select(portal => portal.RoomA == room ? portal.RoomB : portal.RoomA)];
+        HashSet<string> Beside(Room room)
+        {
+            int self = level.RoomIndex(room.Def.Id);
+            HashSet<int> seen = [self];
+            Queue<int> queue = new([self]);
+            HashSet<string> found = [];
+            while (queue.Count > 0)
+            {
+                foreach (int other in Next(queue.Dequeue()).Where(seen.Add))
+                {
+                    if (level.Rooms[other].Def.Id.StartsWith("door.", StringComparison.Ordinal))
+                    {
+                        queue.Enqueue(other);
+                    }
+                    else
+                    {
+                        found.Add(level.Rooms[other].Def.Id);
+                    }
+                }
+            }
+
+            return found;
+        }
+
+        Assert.Equal(new[] { Prison.Property, Prison.ServiceEnd }, Beside(service).Order().ToArray());
+        Assert.Equal(new[] { Prison.MiddleLanding, Prison.Service }, Beside(end).Order().ToArray());
+
+        // Nobody is posted in it or on the landing it opens from, and the briefing says it is there.
+        Assert.DoesNotContain(level.Figures, figure => figure.Def.Guard is { Hidden: false } && figure.Def.Room is Prison.Service or Prison.ServiceEnd or Prison.MiddleLanding);
+        Assert.Contains(Prison.ServiceHint, level.Def.Mission!.Briefing);
+
+        // The party that used to come down the stair at anyone who reached the gate waits to be given a reason.
+        Assert.True(level.Def.Mission.Parties.Single(party => party.Wave == Prison.PartyStair).NeedsNotice);
+    }
+
     [Fact]
     public void NothingFloats_NoWayIsPlugged_AndTheThemeIsItsOwn()
     {

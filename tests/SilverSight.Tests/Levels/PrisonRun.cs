@@ -27,6 +27,9 @@ internal sealed class PrisonRun(GameSim sim)
         }
     }
 
+    /// <summary>Goes to a point crouched, as someone creeping would. True if it got there.</summary>
+    public bool CreepTo(float x, float z) => _bot.WalkTo(x, z, CommandButtons.Crouch, seconds: 40f);
+
     public void Face(float x, float z)
     {
         for (int i = 0; i < 160; i++)

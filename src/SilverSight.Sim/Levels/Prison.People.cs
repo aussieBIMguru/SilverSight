@@ -31,6 +31,12 @@ public static partial class Prison
     /// <summary>What the other prisoner says when you come into their cell, and then.</summary>
     public const string PrisonerLine = "You are the one they call Warden. Your things are in the property store, the floor above.", PrisonerThen = "Start the shutter and I will run for it. Do not wait for me.";
 
+    /// <summary>The man at the day room's notice board, and the one at the gate log's desk in the lobby beyond the cells' gate.</summary>
+    public const string DayRoomMan = "c.dayroom", LobbyMan = "c.lobby.a";
+
+    /// <summary>The briefing's last line: where the quiet way to your things is (written by Claude, for Gavin to check).</summary>
+    public const string ServiceHint = "They walked you in past a service door on the landing above the cells, with a green lamp over it. Your things went to the property store. The pipes behind that door run along the back of it.";
+
     /// <summary>What Hask says in the yard (STORY, mission 9: "You're heavy," says Hask, "and I haven't lifted you yet.").</summary>
     public const string HaskLine = "You're heavy, and I haven't lifted you yet. The lorry. Now.";
 
@@ -67,8 +73,14 @@ public static partial class Prison
         // stood inside already, the door open).
         float c = CellsY;
         Stood(MealGuard, Block, MealStart.X, MealStart.Y, FaceNorth, c, new GuardDef(GuardKind.Soldier, [Post(Cell, MealShelf.X, MealShelf.Y, FaceNorth, c)], Carries: CardLevel.Blue));
-        Walker("c.walk", Block, c, FaceEast, (9f, 7.5f, FaceEast), (26f, 7.5f, FaceWest));
-        Sentry("c.gate", Block, 28.6f, 7.9f, FaceWest, c);
+
+        // The cells' floor can be crept (Gavin, 25 Dec 2026: "I think it's impossible to get out without
+        // killing/knocking out or not being seen"; he chose "sneak to gear, then loud"). The block's one
+        // walker goes its whole length and looks the way they are going at each end, so whoever follows
+        // behind them can step into the showers as they turn. The man who stood at the gate looking
+        // down the whole block is at the day room's notice board with his back to it.
+        Walker("c.walk", Block, c, FaceEast, (27.4f, 7.5f, FaceEast), (5f, 7.5f, FaceWest));
+        Sentry(DayRoomMan, "c.interview", 4.6f, 13.3f, FaceSouth, c);
         Sentry("c.guard.a", GuardRoom, 13f, 11.5f, FaceEast, c, "c.guard.b");
         Sentry("c.guard.b", GuardRoom, 15f, 11.6f, FaceWest, c, "c.guard.a");
 
@@ -76,11 +88,20 @@ public static partial class Prison
         // times in three). So the store's man is asleep on his shift, and one of the two beyond the gate
         // has gone up to the landing.
         Stood("c.store.man", "c.store", 25f, 11.5f, FaceNorth, c, new GuardDef(GuardKind.Soldier, Asleep: true));
-        Sentry("c.lobby.a", CellLobby, 33f, 7.5f, FaceWest, c);
+
+
+        // Beyond the gate one man stands at the gate log's desk in the far corner, writing, with the gate
+        // and the foot of the stair behind him: you can see his back through the gate before you open
+        // it. (A man who walked the lobby meant waiting at the gate for him, and the block's walker
+        // came back down the block in that time: tried with a bot, 25 Dec 2026.)
+        Sentry(LobbyMan, CellLobby, 34.6f, 5.3f, FaceNorth, c);
 
         // The middle floor.
         float m = MiddleY;
-        Sentry("m.landing.a", MiddleLanding, 42.9f, 9.4f, FaceNorth, m);
+
+        // Nobody stands on the landing now: the man who did is inside the corridor's door, looking down
+        // the corridor, and the service door is reached behind him.
+        Sentry("m.landing.a", Corridor, 39.6f, 10.8f, FaceWest, m);
         Walker("m.walk", Corridor, m, FaceWest, (38f, 10.8f, FaceWest), (12f, 10.8f, FaceEast));
         Sentry("m.post", Corridor, 24f, 11f, FaceEast, m);
         Sentry("m.gate", Corridor, 8f, 10.5f, FaceEast, m);
@@ -144,6 +165,7 @@ public static partial class Prison
             "Nobody ordered this. Nobody at the Registry knows where you are.",
             "Their file says you are WARDEN. The payments, the dates and the signatures all fit. It is beautiful work.",
             "The door opens once a day, for the meal. Today it has just opened.",
+            ServiceHint,
         ],
         Notes =
         [
@@ -159,7 +181,8 @@ public static partial class Prison
         Handovers = [new HandoverDef(Hask, HaskLine) { Metres = 9f }, new HandoverDef(Prisoner, PrisonerLine) { Metres = 3.4f, Then = PrisonerThen, ThenSeconds = 6f }],
         Parties =
         [
-            new PartyDef(PartyStair) { Box = [22f, 6f, 30f, 9f], Heights = [CellsY - 0.5f, CellsY + 1.5f], Call = "THEY ARE COMING DOWN THE STAIR" },
+            // Only for someone they know is out: creep to the gate and nobody comes down.
+            new PartyDef(PartyStair) { Box = [22f, 6f, 30f, 9f], Heights = [CellsY - 0.5f, CellsY + 1.5f], Call = "THEY ARE COMING DOWN THE STAIR", NeedsNotice = true },
             new PartyDef(PartyGear) { After = "gear", AfterSeconds = 3f, Call = "MORE OF THEM, FROM THE FLOOR ABOVE" },
             new PartyDef(PartyTop) { Box = [6f, -3f, 13f, 0f], Heights = [TopY - 0.5f, TopY + 1.5f], Call = "THEY ARE COMING OUT OF THE WASH ROOM" },
             new PartyDef(PartyBayFirst) { After = "shutter", AfterSeconds = 2f, Call = "THE SHUTTER IS RISING: HOLD THE BAY" },

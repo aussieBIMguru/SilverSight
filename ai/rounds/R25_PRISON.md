@@ -155,7 +155,26 @@ Not heard: the theme, either half. The Chief's line and Hask's line (their clips
 
 ## Feedback
 
-None yet.
+### First play, 25 Dec 2026 (on Agent)
+
+Gavin: "Black site; I think it's impossible to get out without killing/knocking out or not being seen, it's very much a run/gun. I also often failed the mission randomly, I assume by triggering alarms, wasn't clear. It also didnt seem possible to get to my gear without being seen if that was intentional?"
+
+Asked how the escape should play, he chose **"Sneak to gear, then loud"** (D-170).
+
+| Point | Sort | What was wrong | What was done |
+|---|---|---|---|
+| "often failed the mission randomly ... wasn't clear" | Bug | No alarm fails this mission. A bullet within 0.3 m of a gate's card reader, or any grenade's blast (the contractors throw them), broke the reader, sealed the gate and failed every objective beyond it. It was said for three seconds on the message line and then only "MISSION FAILED" stayed | `DeviceDef.Armoured`: the three gates' readers are in steel cases that neither a bullet nor a blast breaks (also SUMMIT's and SHIPYARD's gates). `Mission.FailedBecause`: the first objective to fail and why is now shown over "MISSION FAILED" for as long as you play on, on every level |
+| "impossible to get out without ... being seen" | Design | The gate sentry looked down the whole block; the guard room watched it through bars; three came down the stair whenever you reached the gate; a man faced the stair head | The block's walker goes its whole length and looks the way they are going, so you can follow behind and step into the showers as they turn. The gate sentry is at the day room's notice board with his back to the block. The guard room's door is steel. The gate end of the block is dark (its tube is dead; the room's own light is lifted so you can see). The stair party comes only if somebody has noticed you (`PartyDef.NeedsNotice`). The man beyond the gate is at a desk with his back to it; the gate shuts itself after 3 s |
+| "didnt seem possible to get to my gear without being seen" | Design | The only way to the property store was the lit corridor past intake's three, a post and a walker | A service door on the landing (green lamp, straight ahead as you come up), a pipe passage behind intake and the store, and a back door into the store behind the clerk. Your things are in the middle of the table and can be taken from behind. It reaches nothing else. The landing's man is now inside the corridor's door, looking down the corridor |
+| After the gear | As asked | | Unchanged: the Chief's line, the party from the floor above after 3 s, and the fight to the shutter |
+
+Tests: `AQuietPrisoner_CreepsFromTheCellToTheirGear_WithEveryoneAtTheirPost_AndNobodyTheWiser` (Agent and Covert, everyone in the building: one blow in the cell, the gear in hand after 82 s, then the party comes), `TheQuietWay_IsAServiceDoorOnTheLanding_...`, `AGatesReader_IsInASteelCase_...` (PRISON, SUMMIT, SHIPYARD), `AnArmouredReader_IsBrokenByNeitherABulletNorABlast_...`; the stair party's test now needs an alarm first.
+
+Seen in stills (`artifacts/pt-prison-*.png`): the service door on the landing, the pipe passage, the store from its back door with the clerk's back and the gear, the dark end of the block with the gate.
+
+Not seen or played: nobody has crept it by hand. The bot knows the route and the timing; whether a person finds the showers in time, or the service door, is not known. The first fight's numbers moved a little (the same bot test still passes: 4 of 6).
+
+Text written by Claude, for Gavin to check: the briefing's new last line, "They walked you in past a service door on the landing above the cells, with a green lamp over it. Your things went to the property store. The pipes behind that door run along the back of it."
 
 ## Result
 
