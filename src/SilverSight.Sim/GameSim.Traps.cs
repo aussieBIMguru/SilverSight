@@ -123,6 +123,9 @@ public sealed partial class GameSim
     {
         _trapSprung![index] = true;
         TrapsSprung++;
+
+        // Spent: its place shows it (no lamp, and no beams from one that made them).
+        Devices.Status[_trapSpot![index]].State = DeviceState.Broken;
         DeviceDef spot = Level.Def.Devices[_trapSpot![index]];
         Vector3 at = trap.At ?? spot.Position;
         int room = Level.FindRoom(at + Vector3.UnitY * 0.1f, Devices.Status[_trapSpot[index]].Room);

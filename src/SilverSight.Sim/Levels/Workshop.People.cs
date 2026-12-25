@@ -124,7 +124,7 @@ public static partial class Workshop
         MarshThen = "Do get in, Sparrow. You look dreadful. It rather suits you.";
 
     /// <summary>What Hask says as you arrive, when Quill has packed, and when you have the envelope. Each fits a radio line.</summary>
-    public const string ArriveRadio = "They found the arch. A van in the street, and more behind the wall. He wants four minutes.",
+    public const string ArriveRadio = "They found the arch. A van in the street, more behind the wall. He wants four minutes.",
         PackedRadio = "That's his trunk shut. Back gate, the pair of you. Marsh is bringing the car.",
         EnvelopeRadio = "You have her envelope. Don't open it. She will know.";
 

@@ -215,6 +215,8 @@ public static class Voices
         AddHandlerLines(lines, Shipyard.Build());
         AddHandlerLines(lines, Caves.Build());
         AddHandlerLines(lines, Freighter.Build());
+        AddHandlerLines(lines, Workshop.Build());
+        AddSmallTalk(lines, Workshop.Build());
         return lines;
     }
 
@@ -294,6 +296,15 @@ public static class Voices
             if (level.Mission?.Escort is { VouchWords.Length: > 0 } escort && escort.Voucher == who.Id)
             {
                 Add(voice, escort.VouchWords);
+            }
+
+            // What someone says as they set off for the way out by themselves (WORKSHOP's Quill).
+            foreach (LeaverDef leaver in level.Mission?.Leavers ?? [])
+            {
+                if (leaver.Who == who.Id && leaver.Line.Length > 0)
+                {
+                    Add(voice, leaver.Line);
+                }
             }
         }
     }
