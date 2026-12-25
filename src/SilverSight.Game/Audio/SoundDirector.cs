@@ -60,6 +60,7 @@ public sealed partial class SoundDirector : IDisposable
         LoadVoices();
         LoadStorm();
         LoadWorkshop();
+        LoadLair();
 
         // Music is not a short effect: it is loaded beside them, not among them.
         _player.Load(Music.TitleChord, Synth.Render(Music.TitlePreset));
@@ -369,6 +370,7 @@ public sealed partial class SoundDirector : IDisposable
         _player.SetLoop(Sounds.Sea, 0f);
         _player.SetLoop(Sounds.Hum, 0f);
         HushStorm();
+        HushLair();
     }
 
     /// <summary>
@@ -405,6 +407,7 @@ public sealed partial class SoundDirector : IDisposable
     {
         ApplyStormEvents(sim);
         ApplyWorkshopEvents(sim);
+        ApplyLairEvents(sim);
         foreach (SimEvent simEvent in sim.Events)
         {
             switch (simEvent.Kind)
@@ -738,6 +741,7 @@ public sealed partial class SoundDirector : IDisposable
     {
         UpdateRoomSound(sim, frameSeconds);
         UpdateStorm(sim, frameSeconds);
+        UpdateLair(sim, frameSeconds);
         UpdateMusicAndGear(sim, frameSeconds);
         if (!_alarmOn)
         {

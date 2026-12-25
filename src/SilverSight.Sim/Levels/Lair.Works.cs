@@ -61,6 +61,7 @@ public static partial class Lair
         // The works' platform: a wide opening in the hall's north wall, onto the rail.
         b.Doorway(hall, RailWorks, new Vector2(CarStops[1], 3.5f), 10f, 3.4f, Frame);
         BuildStop(b, 1, RailWorks);
+        BuildFarPlatform(b, 1, RailWorks, Works, InWorks, WorkLamp);
 
         string gallery = b.Box(PipeGallery, 88f, 24.3f, 140f, 27.3f, FloorY, 3.2f, Works, InWorks);
         b.Doorway(hall, gallery, new Vector2(92f, 24.15f), 2.2f, 2.5f, Frame);
@@ -169,6 +170,7 @@ public static partial class Lair
         // The quarters' platform: the staff come to dinner by the car.
         b.Doorway(mess, RailQuarters, new Vector2(CarStops[2], 3.65f), 8f, 3f, Frame);
         BuildStop(b, 2, RailQuarters);
+        BuildFarPlatform(b, 2, RailQuarters, Works, InWorks, WorkLamp);
 
         // The cinema: dark but for the screen, which is running a newsreel nobody is watching now.
         string cinema = b.Box(Cinema, 206.3f, 8f, 223f, 22f, FloorY, 4.5f, CinemaLook, room => InQuarters(room) with { Ambient = new Vector3(0.09f, 0.085f, 0.1f), LightCell = 2f });

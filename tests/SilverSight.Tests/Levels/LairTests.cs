@@ -258,9 +258,11 @@ public sealed class LairTests(ITestOutputHelper output)
         Assert.Equal(1, sim.BypassLeft);
         Assert.All(Lair.PumpCharges, id => Assert.True(level.Def.Devices.Single(device => device.Id == id).FuseSeconds > 3600f));
         Assert.Contains(level.Def.Items, item => item.Id == Lair.Letter && item.Kind == ItemKind.Quest);
-        // Four vests (R34: there were two, the first of them 118 m in): behind the back door, through the
-        // blue door, in the pump hall, in the armoury. None of them is there on Covert Agent.
-        Assert.Equal(4, level.Def.Items.Count(item => item.Kind == ItemKind.Armour));
+        // Five vests (R34: there were two, the first of them 118 m in): behind the back door, through the
+        // blue door, in the pump hall, in the armoury, and on the landing outside the dining room. None
+        // of them is there on Covert Agent.
+        Assert.Equal(5, level.Def.Items.Count(item => item.Kind == ItemKind.Armour));
+        Assert.Contains(level.Def.Items, item => item.Kind == ItemKind.Armour && item.Room == Lair.RideArrive);
         Assert.Contains(level.Def.Items, item => item.Kind == ItemKind.Armour && item.Room == Lair.BackDoor);
         Assert.Contains(level.Def.Items, item => item.Kind == ItemKind.Armour && item.Room == Lair.WorksLobby);
         Assert.DoesNotContain(BadgeKind.NeverSeen, Badges.OnOffer(level.Def));

@@ -172,7 +172,10 @@ public sealed class LairPlayTests(ITestOutputHelper output)
 
         float health = sim.Vitals.Health + sim.Vitals.Armour;
         double began = sim.Seconds;
-        bool beaten = FightCorvane(sim, covert ? BotSkill.NearPerfect : secret ? BotSkill.Good : BotSkill.Average, 7, 240f);
+        // (A good shot at every clearance below Covert: this test is of the mission's order, and who
+        // should win the duel is the next test's and LairFightTests'. The duel is minutes long now, and
+        // an average bot on an off day ran this one out of time.)
+        bool beaten = FightCorvane(sim, covert ? BotSkill.NearPerfect : BotSkill.Good, 7, 300f);
         output.WriteLine($"{clearance}: the duel took {sim.Seconds - began:0} s and cost {health - sim.Vitals.Health - sim.Vitals.Armour:0} of {health:0}; shots {sim.Mission.Stats.Shots}, hits {sim.Mission.Stats.Hits}.");
         Assert.True(beaten, $"The bot did not beat him: dead {sim.PlayerDead}, he has {sim.Guards.DuellistLeft:0} left.");
         run.Wait(0.3f);

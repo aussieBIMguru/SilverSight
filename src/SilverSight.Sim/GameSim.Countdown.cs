@@ -33,6 +33,13 @@ public sealed partial class GameSim
 
             float least = float.MaxValue;
             string label = string.Empty;
+
+            // A car on a line that is about to reach the player (GameSim.Hazards.cs).
+            if (RailCarDue is Countdown car)
+            {
+                (least, label) = (car.Seconds, car.Label);
+            }
+
             for (int door = 0; door < Level.Doors.Count; door++)
             {
                 if (Doors.Phase(door) == DoorPhase.Opening && Level.Portals[Level.Doors[door]].Def.Door is { OpenSeconds: > SlowDoorSeconds } slow)

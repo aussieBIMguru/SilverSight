@@ -13,7 +13,10 @@ public static partial class Lair
     /// behind the back door and by the lockers through the blue door, because the first of the other two
     /// was 118 m and twenty men in. Not there at all on Covert Agent.
     /// </summary>
-    public static IReadOnlyList<string> Vests { get; } = ["lair.vest.works", "lair.vest.armoury", "lair.vest.backdoor", "lair.vest.lobby"];
+    public static IReadOnlyList<string> Vests { get; } = ["lair.vest.works", "lair.vest.armoury", "lair.vest.backdoor", "lair.vest.lobby", "lair.vest.landing"];
+
+    /// <summary>The rifle left on the landing outside the dining room (R34).</summary>
+    public const string LandingRifle = "lair.landing.rifle";
 
     private static void BuildDressing(LevelBuilder b)
     {
@@ -39,6 +42,14 @@ public static partial class Lair
         Stand("backdoor.bench", BackDoor, 0.2f, 5.2f, 0.7f, 7f, 0.45f, "wood_dark", 1.2f);
         b.Item(Vests[2], BackDoor, new Vector3(3.9f, FloorY + 0.2f, 4.7f), ItemKind.Armour);
         b.Item(Vests[3], WorksLobby, new Vector3(82.9f, FloorY + 0.2f, 4.3f), ItemKind.Armour);
+
+        // And one on the landing outside his dining room: whatever the walk has cost, nobody below
+        // Covert Agent goes in to Corvane without it (R34: a bot that reached him did so with nothing left).
+        b.Item(Vests[4], RideArrive, new Vector3(253.4f, FloorY + 0.2f, 5f), ItemKind.Armour);
+
+        // With a rifle beside it, at every clearance: the walk empties one, and a pistol is a poor
+        // thing to have left for a man who shows his head for two seconds at twenty metres.
+        b.Weapon(LandingRifle, RideArrive, new Vector3(252.2f, FloorY + 0.3f, 5f), "kolt_varga_74");
 
         DressTubes(Stand, Flat, Crate, Cell);
         DressWorks(b, Stand, Flat, Crate, Cell);

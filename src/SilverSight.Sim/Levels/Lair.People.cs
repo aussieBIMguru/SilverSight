@@ -127,7 +127,7 @@ public static partial class Lair
         Sentry("side.a.3", SideCave, 35f, 14.6f, FaceWest, worker);
         Stood(CardHolders[0], SideCave, 30.4f, 16.4f, FaceWest, new GuardDef(GuardKind.Officer, [Post(SideCave, 30.4f, 16.4f, FaceWest)], Carries: CardLevel.Blue), foreman);
         Sentry("side.b.1", SidePassage, 43.4f, 15.6f, FaceWest, worker);
-        Sentry("tube.b.1", TubeEast, 55f, 6.2f, FaceWest, worker);
+        Sentry("tube.b.1", FarPlatforms[0], CarStops[0] + 2.6f, RailZ0 - 2.1f, FaceSouth, worker);
         Sentry("tube.b.3", TubeEast, 72.6f, 5.4f, FaceWest, worker);
 
         // The works (13): five in the pump hall, one walking the pipe gallery, the chief and two in the
@@ -135,7 +135,7 @@ public static partial class Lair
         Sentry("hall.1", PumpHall, 93f, 8.4f, FaceWest, worker);
         Sentry("hall.2", PumpHall, 99.4f, 19.4f, FaceWest, worker);
         Walker("hall.3", PumpHall, worker, (105f, 12f, FaceEast), (116f, 20.4f, FaceWest));
-        Sentry("hall.4", PumpHall, 108.6f, 6.4f, FaceWest, worker);
+        Sentry("hall.4", FarPlatforms[1], CarStops[1] + 2.6f, RailZ0 - 2.1f, FaceSouth, worker);
         Sentry("hall.5", PumpHall, 117f, 11f, FaceWest, worker);
         Walker("gallery.1", PipeGallery, worker, (101f, 25.8f, FaceEast), (137f, 25.8f, FaceWest));
         Sentry("control.1", Control, 126.4f, 11.6f, FaceWest, worker);
@@ -156,7 +156,7 @@ public static partial class Lair
         Stood("steward.1", Mess, 191.4f, 8.8f, FaceWest, new GuardDef(GuardKind.Officer, [Post(Mess, 191.4f, 8.8f, FaceWest)]), steward);
         Stood("steward.2", Mess, 199f, 16.4f, FaceWest, new GuardDef(GuardKind.Officer, [Post(Mess, 199f, 16.4f, FaceWest), Post(Mess, 203.4f, 7f, FaceWest)]), steward);
         Stood("steward.3", Mess, 203.6f, 12.6f, FaceWest, new GuardDef(GuardKind.Officer, [Post(Mess, 203.6f, 12.6f, FaceWest)]), steward);
-        Sentry("q.mess.1", Mess, 195.4f, 18.6f, FaceWest, house);
+        Sentry("q.mess.1", FarPlatforms[2], CarStops[2] + 2.6f, RailZ0 - 2.1f, FaceSouth, house);
         Stood(CardHolders[2], Cinema, 214.6f, 14f, FaceSouth, new GuardDef(GuardKind.Officer, [Post(Cinema, 214.6f, 14f, FaceSouth)], Carries: CardLevel.Red), house);
         Sentry("q.cinema.1", Cinema, 212f, 16.2f, FaceSouth, house);
         Sentry("q.cinema.2", Cinema, 218.4f, 10.8f, FaceSouth, houseWoman);

@@ -660,7 +660,8 @@
         "RestoreSeconds": 0,
         "Says": null,
         "Needed": false,
-        "Armoured": false
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "device.2",
@@ -688,7 +689,8 @@
         "RestoreSeconds": 0,
         "Says": null,
         "Needed": false,
-        "Armoured": false
+        "Armoured": false,
+        "ShotOpens": false
       },
       {
         "Id": "device.3",
@@ -718,7 +720,8 @@
         "RestoreSeconds": 0,
         "Says": null,
         "Needed": false,
-        "Armoured": false
+        "Armoured": false,
+        "ShotOpens": false
       }
     ],
     "Items": [

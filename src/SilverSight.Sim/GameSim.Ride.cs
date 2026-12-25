@@ -1,5 +1,6 @@
 using System.Numerics;
 using SilverSight.Sim.Actors;
+using SilverSight.Sim.Core;
 using SilverSight.Sim.Gear;
 using SilverSight.Sim.World;
 
@@ -85,6 +86,7 @@ public sealed partial class GameSim
                     LeaveEveryoneBehind();
                 }
 
+                Events.Add(new SimEvent(SimEventKind.RideMoved, -1, Player.Position, 1f));
                 if (ride.StartMessage.Length > 0)
                 {
                     Messages.Add(ride.StartMessage);
@@ -119,6 +121,7 @@ public sealed partial class GameSim
                     }
                 }
 
+                Events.Add(new SimEvent(SimEventKind.RideMoved, -1, Player.Position, 0f));
                 if (ride.ArriveMessage.Length > 0)
                 {
                     Messages.Add(ride.ArriveMessage);

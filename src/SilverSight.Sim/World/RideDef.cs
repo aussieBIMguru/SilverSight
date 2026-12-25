@@ -116,13 +116,13 @@ public sealed record DuelDef(string Who)
     public float ShotGapSeconds { get; init; } = 0.2f;
 
     /// <summary>How much longer that wait is for every second a guard at this clearance takes to react. A first guess.</summary>
-    public float GapPerReaction { get; init; } = 1.3f;
+    public float GapPerReaction { get; init; } = 1.7f;
 
     /// <summary>How much likelier his shot is to be aimed true than a guard's, and how much harder it hits.</summary>
     public float HitScale { get; init; } = 1.8f;
 
     /// <inheritdoc cref="HitScale"/>
-    public float DamageScale { get; init; } = 1.15f;
+    public float DamageScale { get; init; } = 0.85f;
 
     /// <summary>What he says as the fight begins, when he is beaten, and when he is let go. Lines of the story; empty says nothing.</summary>
     public string BeginLine { get; init; } = string.Empty;

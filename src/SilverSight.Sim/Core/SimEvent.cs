@@ -173,6 +173,12 @@ public enum SimEventKind
     TrapSprung,
     /// <summary>Something heavy has started to go over the level: a train on a viaduct. Amount is how long it takes, in seconds.</summary>
     OverheadBegan,
+    /// <summary>A car on a line (RailCarDef) sounds its horn as it sets off: coming onto the line, or leaving a stop. Position is where it is; Direction.X the way it is going.</summary>
+    RailCarHorn,
+    /// <summary>The car has pulled up at a stop. Position is where; Subject the stop.</summary>
+    RailCarStopped,
+    /// <summary>A ride (RideDef) has set off, or has arrived. Amount is 1 for setting off and 0 for arriving.</summary>
+    RideMoved,
 }
 
 /// <summary>One event.</summary>

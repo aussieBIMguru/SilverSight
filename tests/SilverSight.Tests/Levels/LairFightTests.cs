@@ -42,6 +42,7 @@ public sealed class LairFightTests(ITestOutputHelper output)
         }
 
         bool Opened(string reader) => sim.Devices.Status[LairRun.Device(level, reader)].Opened;
+
         bool reached =
             Stage("the first ledge and the slab", () => (!vests || bot.Go((3.9f, 5f))) && bot.Go((4.4f, 6.4f), (8f, 5.4f), (19f, 5.6f), (22.3f, 7f), (22.3f, 13.5f)))
             && Stage("the side cave", () => bot.Go((27.4f, 18.8f), (30.6f, 18.4f)) && bot.GoToBody(Lair.CardHolders[0]) && sim.Devices.Card >= CardLevel.Blue)
@@ -58,9 +59,9 @@ public sealed class LairFightTests(ITestOutputHelper output)
     }
 
     [Theory]
-    [InlineData("agent", "average", 6, 0)]
-    [InlineData("agent", "good", 4, 0)]
-    [InlineData("secret", "good", 4, 0)]
+    [InlineData("agent", "average", 8, 2)]
+    [InlineData("agent", "good", 4, 3)]
+    [InlineData("secret", "good", 4, 2)]
     [InlineData("covert", "near-perfect", 4, 0)]
     public void TheWalkToCorvane_FoughtByABot_WithEveryoneOnDuty(string clearance, string player, int runs, int atLeast)
     {
@@ -78,6 +79,9 @@ public sealed class LairFightTests(ITestOutputHelper output)
             {
                 LairRun run = new(sim);
                 LairRuleTests.RideAcross(sim, run);
+                // The landing: the rifle left there, and the vest beside it where there is one.
+                run.Walk((252.2f, 9f), (252.2f, 5.2f), (253.4f, 5.2f));
+
                 float before = sim.Vitals.Health + sim.Vitals.Armour;
                 run.Walk((252.6f, 9f), DuelStand);
                 double began = sim.Seconds;
@@ -96,6 +100,10 @@ public sealed class LairFightTests(ITestOutputHelper output)
         }
 
         output.WriteLine($"{clearance}: {player} reached the car {reachedCar} times in {runs}, and beat Corvane {beatHim} times.");
-        Assert.True(reachedCar >= atLeast, $"On {clearance} a player who is {player} reached the car {reachedCar} times in {runs}; {atLeast} were asked.");
+
+        // What is asked is the whole of it: the walk, and then Corvane with what the walk left. The bot
+        // stands in the open to shoot, so a row it wins a person wins; the Covert Agent row asks nothing,
+        // and is there to be read (R34: no bot has done it without armour).
+        Assert.True(beatHim >= atLeast, $"On {clearance} a player who is {player} fought through and beat Corvane {beatHim} times in {runs}; {atLeast} were asked.");
     }
 }

@@ -131,14 +131,32 @@ public sealed class LairRuleTests(ITestOutputHelper output)
         Assert.Contains(Lair.CarComing, sim.Messages);
         Assert.Contains(Lair.CarStruck, sim.Messages);
         Assert.True(sim.Messages.IndexOf(Lair.CarComing) < sim.Messages.IndexOf(Lair.CarStruck));
-        Assert.InRange(sim.Seconds, Lair.CarFirstSeconds + 1.5, Lair.CarFirstSeconds + 2.5);
+        double reaches = Lair.CarFirstSeconds + (37f - car.FromX - car.Length / 2f) / car.Speed;
+        Assert.InRange(sim.Seconds, reaches - 0.3, reaches + 0.3);
 
-        // On the ledge beside it, a whole pass goes by and nothing happens; nor is anything said.
+        // It was heard and counted in first (R34): a horn as it came onto the line, and at the top of
+        // the screen "WORKS CAR" and the seconds until it reached them.
+        Assert.Contains(sim.Events, simEvent => simEvent.Kind == SimEventKind.RailCarHorn);
+        GameSim counted = At(level, 37f, 1.5f, y: Lair.RailY);
+        LairTests.Run(counted, Lair.CarFirstSeconds - 2f);
+        Assert.Equal(Lair.CarDue, counted.Waiting?.Label);
+        Assert.InRange(counted.Waiting!.Value.Seconds, (float)(reaches - Lair.CarFirstSeconds) + 1.4f, (float)(reaches - Lair.CarFirstSeconds) + 2.4f);
+
+        // On the ledge beside it, a whole pass goes by and nothing happens; the line of text is not for
+        // them, but the count is, while it is coming: they are beside the rail.
         GameSim safe = At(level, 25f, 3.6f);
-        LairTests.Run(safe, Lair.CarFirstSeconds + car.PassSeconds + 2f);
+        bool countedIn = false;
+        for (int i = 0; i < (Lair.CarFirstSeconds + car.PassSeconds + 2f) * 60f; i++)
+        {
+            safe.Step(PlayerCommand.Idle, LairTests.Step);
+            countedIn |= safe.Waiting?.Label == Lair.CarDue;
+        }
+
         Assert.False(safe.PlayerDead);
         Assert.Equal(0, safe.RailCarStruck);
         Assert.DoesNotContain(Lair.CarComing, safe.Messages);
+        Assert.True(countedIn, "Stood beside the rail, nothing counted the car in.");
+        Assert.Null(At(level, 30.4f, 16.4f).Waiting);
 
         // Stood at the tubes' platform it is as solid as a wall: someone on the bed beyond its end
         // cannot be seen from down the ledge. When it has gone, they can.
@@ -156,9 +174,28 @@ public sealed class LairRuleTests(ITestOutputHelper output)
         Assert.False(watch.State.PropGone[stopped]);
         Assert.True(watch.State.PropGone[ghost]);
         Assert.False(level.HasLineOfSight(watch.State, downTheLedge, behindTheCar));
+
+        // "Cover while it stands at a platform" (R34): there is a far platform across the rail at each
+        // stop, with one of theirs on it, and the standing car is between it and the platform: neither
+        // can see the other past it, for eight seconds. Its brakes were heard as it pulled up.
+        Vector3 onThePlatform = new(Lair.CarStops[0], 1.4f, 5.5f), onTheFarOne = new(Lair.CarStops[0] + 2.6f, 1.4f, Lair.RailZ0 - 2.1f);
+        Assert.False(level.HasLineOfSight(watch.State, onThePlatform, onTheFarOne));
+        Assert.False(level.HasLineOfSight(watch.State, onThePlatform + Vector3.UnitX * 2f, onTheFarOne - Vector3.UnitX * 4f));
+        Assert.Contains(watch.Events, simEvent => simEvent.Kind == SimEventKind.RailCarStopped && simEvent.Subject == 0);
+        Assert.Equal(8f, car.StopSeconds);
+        Assert.Equal(3, Lair.FarPlatforms.Count(far => level.Def.Figures.Count(figure => figure.Room == far && figure.Guard is not null) == 1));
         LairTests.Run(watch, car.StopSeconds + 1f);
         Assert.True(watch.State.PropGone[stopped]);
         Assert.True(level.HasLineOfSight(watch.State, downTheLedge, behindTheCar));
+        Assert.True(level.HasLineOfSight(watch.State, onThePlatform, onTheFarOne));
+
+        // The shutter at the end of the stretch is up while the car goes through it, and down otherwise.
+        int shutter = LairRun.Prop(level, Lair.RailTubes + ".shutter.e");
+        GameSim gate = At(level, 25f, 3.6f);
+        LairTests.Run(gate, arrives + car.StopSeconds + (Lair.BlueX - Lair.CarStops[0]) / car.Speed);
+        Assert.True(gate.State.PropGone[shutter], "The car is going out by a shut shutter.");
+        LairTests.Run(gate, 3f);
+        Assert.False(gate.State.PropGone[shutter]);
 
         // The moving car is drawn where the sim has it.
         LairTests.Run(watch, 0.5f, () => !watch.State.PropGone[LairRun.Prop(level, "car.moving.works")]);
@@ -338,7 +375,8 @@ public sealed class LairRuleTests(ITestOutputHelper output)
         Assert.False(body.HeadProof);
 
         // Beaten out of sight, he comes out to his cover to be seen; and there he straightens his cuffs.
-        run.Wait(8f, () => sim.Guards.All[guard].Stance == Guards.Cuffs);
+        // (The test may have beaten him half-way round the back, which no round could: so it may be a walk.)
+        run.Wait(45f, () => sim.Guards.All[guard].Stance == Guards.Cuffs);
         Assert.Equal(Guards.Cuffs, sim.Guards.All[guard].Stance);
         Assert.True(Vector3.Distance(body.Position, level.FindPad(Lair.CorvaneCovers[sim.Guards.DuellistPlace])!.Position) < 0.6f, $"Beaten, he stands at {body.Position}, which is not his cover.");
         Assert.False(sim.Guards.Hunting);
