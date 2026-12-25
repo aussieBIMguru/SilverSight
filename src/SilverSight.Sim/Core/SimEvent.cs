@@ -169,6 +169,10 @@ public enum SimEventKind
     ClockRanOut,
     /// <summary>A floor has gone, with whoever was on it. Position is where.</summary>
     FloorCollapsed,
+    /// <summary>A trap the player set was sprung (GameSim.Traps.cs). Subject is the trap's place in the level's list; Detail its kind; Amount its reach in metres.</summary>
+    TrapSprung,
+    /// <summary>Something heavy has started to go over the level: a train on a viaduct. Amount is how long it takes, in seconds.</summary>
+    OverheadBegan,
 }
 
 /// <summary>One event.</summary>

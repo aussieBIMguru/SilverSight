@@ -509,6 +509,9 @@ public sealed partial class Devices
                     : KettleFull ? ("KETTLE IS FULL", 0f, UseAnswer.Nothing)
                     : ("FILL THE KETTLE", TapSeconds, UseAnswer.Possible);
 
+            case DeviceKind.TrapSpot:
+                return WhatSettingATrapDoes(def, status);
+
             default:
                 return (string.Empty, 0f, UseAnswer.Nothing);
         }
@@ -629,6 +632,10 @@ public sealed partial class Devices
                 BrakePulled = true;
                 BrakeDoor = status.Door;
                 messages.Add("BRAKE ON");
+                break;
+
+            case DeviceKind.TrapSpot:
+                SetTrap(def, status, messages);
                 break;
         }
     }

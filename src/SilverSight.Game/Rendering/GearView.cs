@@ -289,6 +289,25 @@ public sealed class GearView : IDisposable
                         status.State == DeviceState.Broken ? Dead : new Vector3(0.3f, 1.7f, 0.4f));
                     break;
 
+                case DeviceKind.TrapSpot:
+                {
+                    // A hook on a plate, with a tag blinking beside it until the thing is hung there; then
+                    // the thing itself, brass, with one small lamp that says it is set.
+                    triangles += Box(device, world, _plain, def.Position, new Vector3(0.3f, 0.3f, 0.3f) * 0.5f, 0f, light * 0.45f);
+                    if (!status.Opened)
+                    {
+                        float blink = 0.5f + 0.4f * MathF.Sin((float)simSeconds * 4f);
+                        triangles += Box(device, world, _plain, def.Position - N.Vector3.UnitY * 0.22f, new Vector3(0.16f, 0.2f, 0.16f), 0f, new Vector3(1.6f, 1.1f, 0.3f) * blink);
+                    }
+                    else
+                    {
+                        triangles += Box(device, world, _plain, def.Position - N.Vector3.UnitY * 0.18f, new Vector3(0.3f, 0.34f, 0.3f), 0f, new Vector3(1.3f, 1f, 0.4f) * light);
+                        triangles += Box(device, world, _plain, def.Position + N.Vector3.UnitY * 0.06f, new Vector3(0.07f), 0f, simSeconds % 1.0 < 0.5 ? new Vector3(0.3f, 1.7f, 0.4f) : Dead);
+                    }
+
+                    break;
+                }
+
                 default:
                     triangles += Box(device, world, _panel, def.Position, new Vector3(0.34f, 0.46f, 0.34f), 0f, alive ? light : light * 0.35f);
                     break;

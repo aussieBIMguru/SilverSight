@@ -260,6 +260,12 @@ public sealed partial class GameSim
                 {
                     Devices.HandOver(item, body.Position, Events, Messages);
                 }
+
+                if (handover.Weapon is string gun)
+                {
+                    // Not carried here: the step hands it to the player's guns, as it does a dead drop.
+                    Devices.Give(ItemKind.Weapon, key: gun);
+                }
             }
         }
     }

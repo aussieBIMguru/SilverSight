@@ -556,6 +556,12 @@ public sealed record LevelDef
 
     /// <summary>Places where mist stands: spray at the foot of falling water, over a rapid. Only looked at.</summary>
     public IReadOnlyList<MistDef> Mists { get; init; } = [];
+
+    /// <summary>Traps the player can set (<see cref="TrapDef"/>). Empty for none.</summary>
+    public IReadOnlyList<TrapDef> Traps { get; init; } = [];
+
+    /// <summary>Something heavy that goes over the level on a rhythm (a train on a viaduct); null for none.</summary>
+    public OverheadDef? Overhead { get; init; }
 }
 
 /// <summary>
@@ -602,9 +608,37 @@ public sealed record SiegeDef
 
     /// <summary>What the player is told when the first of the men left behind appears; empty says nothing.</summary>
     public string LateCall { get; init; } = "";
+
+    /// <summary>What the player is told on stepping into one of the <see cref="Away"/> rooms while the siege runs.</summary>
+    public string AwayMessage { get; init; } = "THE HOUSE IS NOT HELD FROM OUT HERE";
+
+    /// <summary>
+    /// Seconds a wave must have been out before the next may be brought forward because it is all but
+    /// down; 0 for the usual (<c>GameSim.EarlyAfterSeconds</c>).
+    /// </summary>
+    public float EarlyAfterSeconds { get; init; }
+
+    /// <summary>Seconds before a wave sets out at which the player is warned of it; 0 for the usual (<c>GameSim.WaveWarningSeconds</c>).</summary>
+    public float WarningSeconds { get; init; }
 }
 
 /// <summary>One floor of a place under siege.</summary>
 /// <param name="Name">What it is called when it is lost: "THE FIRST FLOOR".</param>
 /// <param name="Rooms">Ids of the rooms at its heart.</param>
-public sealed record SiegeFloor(string Name, string[] Rooms);
+public sealed record SiegeFloor(string Name, string[] Rooms)
+{
+    /// <summary>
+    /// Seconds an attacker may stand in it before it is lost; 0 for the usual. Short, for a place nobody
+    /// of theirs is to get into at all (WORKSHOP's arch).
+    /// </summary>
+    public float LostSeconds { get; init; }
+
+    /// <summary>
+    /// True for ground that is lost even while the player is on its floor: a place that is all one floor,
+    /// where "you are there fighting for it" would mean it could never be lost.
+    /// </summary>
+    public bool EvenWithPlayer { get; init; }
+
+    /// <summary>What the screen says when it is lost, where "<see cref="Name"/> IS LOST" will not do; empty for that.</summary>
+    public string LostMessage { get; init; } = string.Empty;
+}

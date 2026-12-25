@@ -740,6 +740,8 @@
     "Storm": null,
     "Blizzard": null,
     "Tide": null,
-    "Mists": []
+    "Mists": [],
+    "Traps": [],
+    "Overhead": null
   }
 }

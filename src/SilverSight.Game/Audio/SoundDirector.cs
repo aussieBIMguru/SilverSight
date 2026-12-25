@@ -59,6 +59,7 @@ public sealed partial class SoundDirector : IDisposable
 
         LoadVoices();
         LoadStorm();
+        LoadWorkshop();
 
         // Music is not a short effect: it is loaded beside them, not among them.
         _player.Load(Music.TitleChord, Synth.Render(Music.TitlePreset));
@@ -93,6 +94,8 @@ public sealed partial class SoundDirector : IDisposable
         _player.LoadLoop(Music.SummitTense, Music.RenderSummitTense());
         _player.LoadLoop(Music.CountdownCalm, Music.RenderCountdownCalm());
         _player.LoadLoop(Music.CountdownTense, Music.RenderCountdownTense());
+        _player.LoadLoop(Music.WorkshopCalm, Music.RenderWorkshopCalm());
+        _player.LoadLoop(Music.WorkshopTense, Music.RenderWorkshopTense());
         _player.LoadLoop(Sounds.DataLoop, Sounds.RenderDataLoop());
     }
 
@@ -397,6 +400,7 @@ public sealed partial class SoundDirector : IDisposable
     public void ApplyEvents(GameSim sim)
     {
         ApplyStormEvents(sim);
+        ApplyWorkshopEvents(sim);
         foreach (SimEvent simEvent in sim.Events)
         {
             switch (simEvent.Kind)
