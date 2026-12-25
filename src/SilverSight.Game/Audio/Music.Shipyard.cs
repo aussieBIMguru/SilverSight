@@ -43,6 +43,14 @@ public static partial class Music
 
     private static readonly Stroke[] ShipyardHang = [.. ShipyardGallop, new(2f, 7, 1.9f, 'c')];
 
+    // Under the motif's last note the whole bar is on B, where that note belongs; and the loop's last bar stays home.
+    private static readonly Stroke[] ShipyardTurn =
+    [
+        new(0f, 7, 0.45f, 'c'), new(0.5f, 7, 0.2f, 'm'), new(0.75f, 7, 0.2f, 'm'), new(1f, 7, 0.3f, 'm'), new(1.5f, 7, 0.2f, 'm'), new(1.75f, 7, 0.2f, 'm'), new(2f, 7, 1.9f, 'c'),
+    ];
+
+    private static readonly Stroke[] ShipyardHome = [.. ShipyardGallop, new(2f, 0, 1.9f, 'c')];
+
     // The middle eight: a chord a bar, each galloped on its own root.
     private static readonly int[] ShipyardMiddle = [8, 10, 0, 0, 8, 10, 7, 7];
 
@@ -54,7 +62,7 @@ public static partial class Music
     [
         (8, 0f, 3f, 76), (8, 3f, 1f, 79), (9, 0f, 4f, 83), (10, 0f, 3f, 81), (10, 3f, 1f, 78), (11, 0f, 4f, 75),
         (12, 0f, 1f, 83), (12, 1f, 1f, 81), (12, 2f, 2f, 79), (13, 0f, 1f, 78), (13, 1f, 1f, 79), (13, 2f, 2f, 81),
-        (14, 0f, 2f, 83), (14, 2f, 1f, 86), (14, 3f, 1f, 88), (15, 0f, 2f, 87), (15, 2f, 2f, 83),
+        (14, 0f, 2f, 83), (14, 2f, 1f, 86), (14, 3f, 1f, 88), (15, 0f, 2f, 88), (15, 2f, 2f, 87),
         (16, 0f, 1.5f, 84), (16, 1.5f, 0.5f, 83), (16, 2f, 2f, 79), (17, 0f, 1.5f, 86), (17, 1.5f, 0.5f, 84), (17, 2f, 2f, 81),
         (18, 0f, 3f, 88), (18, 3f, 0.5f, 86), (18, 3.5f, 0.5f, 83), (19, 0f, 1f, 79), (19, 1f, 1f, 81), (19, 2f, 2f, 83),
         (20, 0f, 1f, 84), (20, 1f, 1f, 88), (20, 2f, 2f, 91), (21, 0f, 1f, 90), (21, 1f, 1f, 86), (21, 2f, 2f, 81),
@@ -132,20 +140,10 @@ public static partial class Music
             }
             else
             {
-                Stroke[] riff = bar % 4 == 3 ? ShipyardHang : bar % 2 == 1 ? ShipyardSecond : ShipyardFirst;
-                if (tense)
-                {
-                    band.Riff(riff, start, ShipyardRoot, bassUnder: true);
-                }
-                else
-                {
-                    // Calm, the same riff with the palm kept on the strings: its chords are chugs.
-                    foreach (Stroke stroke in riff)
-                    {
-                        band.Chug(ShipyardRoot + stroke.Step, start + stroke.At);
-                        band.Bass(ShipyardRoot + stroke.Step, start + stroke.At, MathF.Min(stroke.For, 0.45f), 0.9f);
-                    }
-                }
+                Stroke[] riff = bar == 31 ? ShipyardHome : bar is 11 or 27 ? ShipyardTurn : bar % 4 == 3 ? ShipyardHang : bar % 2 == 1 ? ShipyardSecond : ShipyardFirst;
+
+                // Calm, the same riff with the palm kept on the strings: only the chord that opens a bar rings.
+                band.Riff(riff, start, ShipyardRoot, bassUnder: true, held: !tense);
             }
 
             // Low strings under it all: the open fifth.

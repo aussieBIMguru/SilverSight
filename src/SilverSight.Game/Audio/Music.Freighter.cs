@@ -104,33 +104,25 @@ public static partial class Music
                 band.Metal(start, 0.06f, 1760f);
             }
 
+            // Calm, the palm stays on the strings: only the chord that opens the bar rings, and the rest is left to the squeezebox.
+            band.Riff(riff, start, root, held: !tense);
             foreach (Stroke stroke in riff)
             {
-                // Calm, the palm stays on the strings and the chords are left to the squeezebox.
-                if (tense)
-                {
-                    band.Riff([stroke], start, root);
-                }
-                else
-                {
-                    band.Chug(root + stroke.Step, start + stroke.At, stroke.How == 'm' ? 0.8f : 1f);
-                }
-
                 int note = root + stroke.Step - 12;
-                band.Bass(note < 30 ? note + 12 : note, start + stroke.At, MathF.Min(stroke.For, 1.8f), stroke.How == 'm' ? 0.8f : 1f);
+                band.Bass(note < 30 ? note + 12 : note, start + stroke.At, MathF.Min(stroke.For, 1.2f), stroke.How == 'm' ? 0.8f : 1f);
             }
 
             // The squeezebox: breathed in for half the bar and out for the other, the chord's fifth and its octave.
             foreach (float at in (float[])[0f, 6f])
             {
-                band.Reeds(root + 19, start + at, 5.6f, tense ? 0.035f : 0.06f);
-                band.Reeds(root + 24, start + at, 5.6f, tense ? 0.03f : 0.05f);
+                band.Reeds(root + 19, start + at, 5.6f, tense ? 0.02f : 0.035f);
+                band.Reeds(root + 24, start + at, 5.6f, tense ? 0.018f : 0.03f);
             }
         }
 
         foreach ((int bar, float at, float held, int note) in FreighterTune)
         {
-            band.Reeds(note, bar * 12f + at, held, tense ? 0.07f : 0.15f);
+            band.Reeds(note, bar * 12f + at, held, tense ? 0.05f : 0.11f);
         }
 
         if (tense)
@@ -138,6 +130,6 @@ public static partial class Music
             band.LeadTune(FreighterTune, 12f);
         }
 
-        return band.Mix(tense ? new BandMix { Level = ScoreTenseLevel } : new BandMix { Level = ScoreCalmLevel, RhythmDrive = RhythmDriveCalm, Rhythm = 0.4f });
+        return band.Mix(tense ? new BandMix { Level = ScoreTenseLevel } : new BandMix { Level = ScoreCalmLevel, RhythmDrive = RhythmDriveCalm });
     }
 }

@@ -34,7 +34,7 @@ public static partial class Music
     public const float GuitarTightHertz = 150f;
 
     /// <summary>The lead guitar's speaker, in hertz: duller than the rhythm's, so a high held note sings and does not fizz.</summary>
-    public const float LeadCabinetHertz = 2200f;
+    public const float LeadCabinetHertz = 2000f;
 
     /// <summary>A loop as rendered, with what was measured while it was made.</summary>
     /// <param name="Loop">The samples: exactly the loop's length.</param>
@@ -53,11 +53,11 @@ public static partial class Music
 
         public float Drums { get; init; } = 0.6f;
 
-        public float Bass { get; init; } = 1f;
+        public float Bass { get; init; } = 1.15f;
 
-        public float Rhythm { get; init; } = 0.46f;
+        public float Rhythm { get; init; } = 0.42f;
 
-        public float Lead { get; init; } = 0.34f;
+        public float Lead { get; init; } = 0.44f;
 
         public float Colour { get; init; } = 1f;
 
@@ -172,7 +172,7 @@ public static partial class Music
         {
             Struck(at);
             float when = At(at);
-            _drums.Add(new SynthVoice { Wave = Waveform.Square, Frequency = 820f, Duty = 0.3f, Volume = 0.3f * loud, Delay = when, Attack = 0.0005f, Decay = 0.02f, Sustain = 0f, Hold = 0f, Release = 0.006f, Lowpass = 3000f });
+            _drums.Add(new SynthVoice { Wave = Waveform.Square, Frequency = 820f, Duty = 0.3f, Volume = 0.3f * loud, Delay = when, Attack = 0.0005f, Decay = 0.02f, Sustain = 0f, Hold = 0f, Release = 0.006f, Lowpass = 3000f, Highpass = 200f });
             _drums.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = 410f, Volume = 0.25f * loud, Delay = when, Attack = 0.0005f, Decay = 0.03f, Sustain = 0f, Hold = 0f, Release = 0.01f });
         }
 
@@ -222,7 +222,7 @@ public static partial class Music
             float when = At(at), seconds = beats * Beat, hold = MathF.Max(0f, seconds - 0.15f);
             _bass.Add(new SynthVoice { Wave = Waveform.Saw, Frequency = Hertz(note), Volume = 0.45f * loud, Delay = when, Attack = 0.004f, Decay = 0.1f, Sustain = 0.7f, Hold = hold, Release = 0.045f, Lowpass = 700f, Drive = 2.5f });
             _bass.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = Hertz(note), Volume = 0.62f * loud, Delay = when, Attack = 0.004f, Decay = 0.1f, Sustain = 0.75f, Hold = hold, Release = 0.045f });
-            _bass.Add(new SynthVoice { Wave = Waveform.Square, Frequency = Hertz(note + 12), Duty = 0.3f, Volume = 0.13f * loud, Delay = when, Attack = 0.002f, Decay = 0.06f, Sustain = 0f, Hold = 0f, Release = 0.02f, Lowpass = 1500f });
+            _bass.Add(new SynthVoice { Wave = Waveform.Square, Frequency = Hertz(note + 12), Duty = 0.3f, Volume = 0.13f * loud, Delay = when, Attack = 0.002f, Decay = 0.06f, Sustain = 0f, Hold = 0f, Release = 0.02f, Lowpass = 1500f, Highpass = 120f });
         }
 
         /// <summary>An open power chord: the root, the fifth over it and the octave, struck a hair apart.</summary>
@@ -250,18 +250,23 @@ public static partial class Music
             AddString(_rhythm, SampleRate, note + 12, when + 0.003f, rings, 0.2f * loud, 0.8f, ref _seed);
         }
 
-        /// <summary>A bar's riff on the rhythm guitar, over a root. With <paramref name="bassUnder"/> the bass plays it too, an octave down.</summary>
-        public void Riff(IReadOnlyList<Stroke> riff, float start, int root, float loud = 1f, bool bassUnder = false)
+        /// <summary>
+        /// A bar's riff on the rhythm guitar, over a root. With <paramref name="bassUnder"/> the bass plays it
+        /// too. <paramref name="held"/> is how a riff is played while nobody is after you: the same strokes
+        /// with the palm kept down, so only the chord that opens the bar rings and the rest of its chords are chugs.
+        /// </summary>
+        public void Riff(IReadOnlyList<Stroke> riff, float start, int root, float loud = 1f, bool bassUnder = false, bool held = false)
         {
             for (int i = 0; i < riff.Count; i++)
             {
                 Stroke stroke = riff[i];
                 float at = start + stroke.At;
-                switch (stroke.How)
+                char how = held && stroke.How == 'c' && stroke.At > 0f ? 'm' : stroke.How;
+                switch (how)
                 {
                     case 'm': Chug(root + stroke.Step, at, loud); break;
-                    case 'c': Chord(root + stroke.Step, at, stroke.For, loud); break;
-                    default: Pick(root + stroke.Step, at, stroke.For, loud); break;
+                    case 'c': Chord(root + stroke.Step, at, held ? MathF.Min(stroke.For, 0.35f / Beat) : stroke.For, held ? loud * 0.85f : loud); break;
+                    default: Pick(root + stroke.Step, at, stroke.For, held ? loud * 0.85f : loud); break;
                 }
 
                 if (bassUnder)
@@ -287,7 +292,7 @@ public static partial class Music
                 _lead.Add(new SynthVoice
                 {
                     Wave = wave, Duty = 0.35f, Frequency = Hertz(note) * detune, Volume = volume * loud, Delay = when, Attack = 0.008f, Decay = decay, Sustain = 0.82f,
-                    Hold = MathF.Max(0f, seconds - 0.008f - decay - release), Release = release, Lowpass = 2600f,
+                    Hold = MathF.Max(0f, seconds - 0.008f - decay - release), Release = release, Lowpass = 2600f, Highpass = 60f,
                     Glide = bend == 0 ? 1f : MathF.Pow(2f, -bend / 12f), GlideSeconds = bend == 0 ? 0f : MathF.Min(0.16f, seconds * 0.5f),
                     VibratoRate = trembles ? 5.6f : 0f, VibratoDepth = 0.008f, VibratoDelay = 0.22f,
                 });
@@ -352,7 +357,8 @@ public static partial class Music
                 _colour.Add(new SynthVoice
                 {
                     Wave = Waveform.Square, Duty = 0.26f, Frequency = Hertz(note) * apart, Volume = loud, Delay = when, Attack = 0.03f, Decay = 0.08f, Sustain = 0.85f,
-                    Hold = MathF.Max(0f, seconds - 0.17f), Release = 0.06f, Lowpass = 2100f,
+                    // A narrow pulse sits off centre, which is a thump every time a note starts and stops: the high-pass takes that out.
+                    Hold = MathF.Max(0f, seconds - 0.17f), Release = 0.06f, Lowpass = 2100f, Highpass = 60f,
                 });
             }
         }
@@ -381,7 +387,7 @@ public static partial class Music
                 _colour.Add(new SynthVoice
                 {
                     Wave = Waveform.Square, Frequency = hertz * times, Duty = 0.35f, Volume = loud, Delay = At(at), Attack = 0.0005f, Decay = 0.06f, Sustain = 0.1f, Hold = 0.01f, Release = 0.09f,
-                    Lowpass = 3200f,
+                    Lowpass = 3200f, Highpass = 200f,
                 });
             }
         }
@@ -389,7 +395,7 @@ public static partial class Music
         /// <summary>A clock's tick, or a relay's.</summary>
         public void Tick(float at, float loud, float hertz = 2100f) => _colour.Add(new SynthVoice
         {
-            Wave = Waveform.Square, Frequency = hertz, Duty = 0.2f, Volume = loud, Delay = At(at), Attack = 0.0005f, Decay = 0.016f, Sustain = 0f, Hold = 0f, Release = 0.006f, Lowpass = 5200f,
+            Wave = Waveform.Square, Frequency = hertz, Duty = 0.2f, Volume = loud, Delay = At(at), Attack = 0.0005f, Decay = 0.016f, Sustain = 0f, Hold = 0f, Release = 0.006f, Lowpass = 5200f, Highpass = 300f,
         });
 
         /// <summary>Strings holding a note under everything.</summary>
@@ -502,6 +508,9 @@ public static partial class Music
         int length = signal.Length, warm = Math.Min(length, sampleRate / 4);
         float keep = 1f - MathF.Exp(-MathF.Tau * cabinetHertz / sampleRate), thin = tightHertz > 0f ? 1f - MathF.Exp(-MathF.Tau * tightHertz / sampleRate) : 0f;
         float low = 0f, first = 0f, second = 0f, lean = MathF.Tanh(0.12f);
+
+        // A lopsided clip leaves the wave sitting off centre while a note sounds. Centred again after the speaker, slowly.
+        float centre = 1f - MathF.Exp(-MathF.Tau * 25f / sampleRate), off = 0f;
         for (int i = length - warm; i < length * 2; i++)
         {
             // Each sample is read before it is written over, the end of the loop twice: once to warm the filters.
@@ -511,9 +520,10 @@ public static partial class Music
             clipped = (MathF.Tanh(clipped * 1.3f + 0.12f) - lean) * 0.9f;
             first += keep * (clipped - first);
             second += keep * (first - second);
+            off += centre * (second - off);
             if (i >= length)
             {
-                signal[i - length] = second;
+                signal[i - length] = second - off;
             }
         }
     }

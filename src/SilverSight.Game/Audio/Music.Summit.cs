@@ -90,9 +90,10 @@ public static partial class Music
             // The riff: each group of three a chord and a gallop, then the two chords that climb.
             foreach (float group in (float[])[0f, 3f])
             {
-                if (tense)
+                // Calm, only the chord that opens the bar rings; the palm is down for the rest.
+                if (tense || group == 0f)
                 {
-                    band.Chord(SummitRoot, start + group, 0.95f);
+                    band.Chord(SummitRoot, start + group, 0.95f, tense ? 1f : 0.85f);
                 }
                 else
                 {

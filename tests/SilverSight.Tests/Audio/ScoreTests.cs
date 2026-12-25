@@ -9,8 +9,7 @@ namespace SilverSight.Tests.Audio;
 public sealed class ScoreFixture
 {
     /// <summary>Each theme with its two takes.</summary>
-    public IReadOnlyList<(Music.ScoreTheme Theme, Music.ScoreTake Calm, Music.ScoreTake Tense)> Takes { get; } =
-        [.. Music.Score.AsParallel().AsOrdered().Select(theme => (theme, theme.Perform(false, Synth.DefaultSampleRate), theme.Perform(true, Synth.DefaultSampleRate)))];
+    public IReadOnlyList<(Music.ScoreTheme Theme, Music.ScoreTake Calm, Music.ScoreTake Tense)> Takes { get; } = Music.PerformScore();
 }
 
 /// <summary>
@@ -119,6 +118,12 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
             Assert.True(Peak(calm.Loop) <= 30500 && Peak(tense.Loop) <= 30500, $"{theme.Level} clips.");
             Assert.NotEqual(calm.Loop, tense.Loop);
         }
+
+        // Rendered side by side at start-up, and the same every time whichever finishes first: one theme
+        // made again on its own is sample for sample what the whole score's rendering gave.
+        (Music.ScoreTheme workshop, Music.ScoreTake _, Music.ScoreTake hunted) = score.Takes.Single(take => take.Theme.Level == "workshop");
+        Assert.Equal(hunted.Loop, workshop.Perform(true, Synth.DefaultSampleRate).Loop);
+        Assert.Equal(hunted.Loop, Music.RenderWorkshopTense());
     }
 
     [Fact]
@@ -136,6 +141,10 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
             double calmLevel = Level(calm.Loop), tenseLevel = Level(tense.Loop), boost = theme.Finale ? Music.ScoreFinaleBoost : 1f;
             Assert.InRange(tenseLevel, tenseYard * boost * (1 - LevelMargin), tenseYard * boost * (1 + LevelMargin));
             Assert.True(tenseLevel >= calmLevel, $"{theme.Level}: tense {tenseLevel:0} is quieter than calm {calmLevel:0}.");
+
+            // And each is at the level the score's list says it is made to.
+            Assert.InRange(calmLevel, theme.LevelOf(false) * (1 - LevelMargin), theme.LevelOf(false) * (1 + LevelMargin));
+            Assert.InRange(tenseLevel, theme.LevelOf(true) * (1 - LevelMargin), theme.LevelOf(true) * (1 + LevelMargin));
             if (theme.StealthCalm)
             {
                 // Under the others, and plainly there: no quieter than TRAIN's was, which Gavin found fine.
@@ -219,6 +228,40 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
             int[] steps = [.. theme.Melody.Skip(1).Select((note, i) => note - theme.Melody[i])];
             bool found = Enumerable.Range(0, Math.Max(0, steps.Length - motif.Length + 1)).Any(from => steps.AsSpan(from, motif.Length).SequenceEqual(motif));
             Assert.True(found, $"{theme.Level}'s tune has not the motif in it.");
+        }
+    }
+
+    [Fact]
+    public void NoLoopSitsOffCentre_OrThumpsBelowWhatCanBeHeard()
+    {
+        // A voice that is not centred on zero (a narrow pulse, a lopsided clip) thumps as its notes start and
+        // stop, and eats the room the music needs. Found by measuring FREIGHTER's reeds: more than half of that
+        // loop's power was under 150 Hz and none of it was music. What is left under 20 Hz is a small share of any
+        // loop the band plays. (The five themes written before it are not held to this: PLATFORM's own tense loop
+        // has 7% of its power down there, and it is the one Gavin likes, so it is left exactly as it was.)
+        double blend = 1 - Math.Exp(-Math.Tau * 20 / Synth.DefaultSampleRate);
+        foreach ((Music.ScoreTheme theme, Music.ScoreTake calm, Music.ScoreTake tense) in score.Takes.Skip(5))
+        {
+            foreach ((string which, short[] loop) in ((string, short[])[])[("calm", calm.Loop), ("tense", tense.Loop)])
+            {
+                // Twice round, so the filter has settled before anything is counted.
+                double first = 0, second = 0, under = 0, all = 0;
+                for (int i = 0; i < loop.Length * 2; i++)
+                {
+                    short sample = loop[i % loop.Length];
+                    first += blend * (sample - first);
+                    second += blend * (first - second);
+                    if (i >= loop.Length)
+                    {
+                        under += second * second;
+                        all += (double)sample * sample;
+                    }
+                }
+
+                output.WriteLine($"{theme.Level} {which}: {under / all:P1} under 20 Hz, mean {loop.Average(sample => (double)sample):0}");
+                Assert.True(under / all < 0.015, $"{theme.Level} {which}: {under / all:P1} of its power is under 20 Hz.");
+                Assert.InRange(loop.Average(sample => (double)sample), -150, 150);
+            }
         }
     }
 

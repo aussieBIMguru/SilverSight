@@ -67,40 +67,14 @@ public sealed partial class SoundDirector : IDisposable
         _player.LoadLoop(Music.Intro, Music.RenderIntro(), looped: false);
         _player.LoadLoop(Music.Desk, Music.RenderDesk());
         _player.LoadLoop(Music.Dossier, Music.RenderDossier());
-        _player.LoadLoop(Music.LevelCalm, Music.RenderLevelCalm());
-        _player.LoadLoop(Music.LevelTense, Music.RenderLevelTense());
-        _player.LoadLoop(Music.BarracksCalm, Music.RenderBarracksCalm());
-        _player.LoadLoop(Music.BarracksTense, Music.RenderBarracksTense());
-        _player.LoadLoop(Music.TrainCalm, Music.RenderTrainCalm());
-        _player.LoadLoop(Music.TrainTense, Music.RenderTrainTense());
-        _player.LoadLoop(Music.ViennaCalm, Music.RenderViennaCalm());
-        _player.LoadLoop(Music.ViennaTense, Music.RenderViennaTense());
-        _player.LoadLoop(Music.SafehouseCalm, Music.RenderSafehouseCalm());
-        _player.LoadLoop(Music.SafehouseTense, Music.RenderSafehouseTense());
-        _player.LoadLoop(Music.EmbassyCalm, Music.RenderEmbassyCalm());
-        _player.LoadLoop(Music.EmbassyTense, Music.RenderEmbassyTense());
-        _player.LoadLoop(Music.ArchiveCalm, Music.RenderArchiveCalm());
-        _player.LoadLoop(Music.ArchiveTense, Music.RenderArchiveTense());
-        _player.LoadLoop(Music.JungleCalm, Music.RenderJungleCalm());
-        _player.LoadLoop(Music.JungleTense, Music.RenderJungleTense());
-        _player.LoadLoop(Music.TowerCalm, Music.RenderTowerCalm());
-        _player.LoadLoop(Music.TowerTense, Music.RenderTowerTense());
-        _player.LoadLoop(Music.PrisonCalm, Music.RenderPrisonCalm());
-        _player.LoadLoop(Music.PrisonTense, Music.RenderPrisonTense());
-        _player.LoadLoop(Music.CavesCalm, Music.RenderCavesCalm());
-        _player.LoadLoop(Music.CavesTense, Music.RenderCavesTense());
-        _player.LoadLoop(Music.ShipyardCalm, Music.RenderShipyardCalm());
-        _player.LoadLoop(Music.ShipyardTense, Music.RenderShipyardTense());
-        _player.LoadLoop(Music.SummitCalm, Music.RenderSummitCalm());
-        _player.LoadLoop(Music.SummitTense, Music.RenderSummitTense());
-        _player.LoadLoop(Music.CountdownCalm, Music.RenderCountdownCalm());
-        _player.LoadLoop(Music.CountdownTense, Music.RenderCountdownTense());
-        _player.LoadLoop(Music.WorkshopCalm, Music.RenderWorkshopCalm());
-        _player.LoadLoop(Music.WorkshopTense, Music.RenderWorkshopTense());
-        _player.LoadLoop(Music.FreighterCalm, Music.RenderFreighterCalm());
-        _player.LoadLoop(Music.FreighterTense, Music.RenderFreighterTense());
-        _player.LoadLoop(Music.LairCalm, Music.RenderLairCalm());
-        _player.LoadLoop(Music.LairTense, Music.RenderLairTense());
+
+        // Every mission's theme, from the score's own list so none can be left out, rendered side by side:
+        // one after another they were most of the wait at start-up.
+        foreach ((string name, short[] loop) in Music.RenderScore())
+        {
+            _player.LoadLoop(name, loop);
+        }
+
         _player.LoadLoop(Sounds.DataLoop, Sounds.RenderDataLoop());
     }
 

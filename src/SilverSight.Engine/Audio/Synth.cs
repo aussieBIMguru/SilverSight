@@ -199,6 +199,7 @@ public static class Synth
         float phase = 0f;
         float filtered = 0f;
         float low = 0f;
+        int at = mix.Length > 0 ? start % mix.Length : 0;
 
         for (int i = start; i < end; i++)
         {
@@ -270,13 +271,11 @@ public static class Synth
             }
 
             float value = shaped * voice.Volume * Envelope(voice, time);
-            if (wrap)
+            mix[at] += value;
+            if (++at == mix.Length)
             {
-                mix[i % mix.Length] += value;
-            }
-            else
-            {
-                mix[i] += value;
+                // Only a wrapped voice gets here: an unwrapped one stops at the end of the mix.
+                at = 0;
             }
         }
     }

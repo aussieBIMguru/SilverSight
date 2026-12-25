@@ -30,6 +30,32 @@ public static partial class Music
     /// <summary>Every mission's theme, in the order the campaign plays them. The oil rig's bonus mission has none of its own and plays PLATFORM's.</summary>
     public static IReadOnlyList<ScoreTheme> Score => ScoreList.Value;
 
+    /// <summary>
+    /// Renders every theme's two loops, each under the name it is played by, in the score's order. The
+    /// loops are rendered side by side on as many threads as there are, since each is its own work and
+    /// together they are the longest wait at start-up; the result is the same whatever the order they finish in.
+    /// </summary>
+    public static IReadOnlyList<(string Name, short[] Loop)> RenderScore(int sampleRate = SilverSight.Engine.Audio.Synth.DefaultSampleRate)
+    {
+        List<(string Name, short[] Loop)> loops = [];
+        foreach ((ScoreTheme theme, ScoreTake calm, ScoreTake tense) in PerformScore(sampleRate))
+        {
+            loops.Add((theme.Calm, calm.Loop));
+            loops.Add((theme.Tense, tense.Loop));
+        }
+
+        return loops;
+    }
+
+    /// <summary>Every theme with its two takes, measured as they were made: what <see cref="RenderScore"/> renders, kept whole for the tests.</summary>
+    public static IReadOnlyList<(ScoreTheme Theme, ScoreTake Calm, ScoreTake Tense)> PerformScore(int sampleRate = SilverSight.Engine.Audio.Synth.DefaultSampleRate)
+    {
+        IReadOnlyList<ScoreTheme> themes = Score;
+        ScoreTake[] takes = new ScoreTake[themes.Count * 2];
+        Parallel.For(0, takes.Length, i => takes[i] = themes[i / 2].Perform(i % 2 == 1, sampleRate));
+        return [.. themes.Select((theme, i) => (theme, takes[i * 2], takes[i * 2 + 1]))];
+    }
+
     /// <summary>The motif's notes, and after them a theme's own answer to it: the tune of a theme that plays the motif as written.</summary>
     private static IReadOnlyList<int> AfterMotif(IEnumerable<int> answer) => [.. Motif.Select(note => note.Note), .. answer];
 

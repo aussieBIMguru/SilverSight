@@ -111,18 +111,10 @@ public static partial class Music
                 {
                     band.Crash(start);
                 }
+            }
 
-                band.Riff(riff, start, CountdownRoot, bassUnder: true);
-            }
-            else
-            {
-                // The riff with the palm on the strings.
-                foreach (Stroke stroke in riff)
-                {
-                    band.Chug(CountdownRoot + stroke.Step, start + stroke.At, stroke.How == 'm' ? 0.8f : 1f);
-                    band.Bass(CountdownRoot + stroke.Step, start + stroke.At, MathF.Min(stroke.For, 0.45f), stroke.How == 'm' ? 0.7f : 1f);
-                }
-            }
+            // Calm, the riff with the palm on the strings: only the chord that opens the bar rings.
+            band.Riff(riff, start, CountdownRoot, bassUnder: true, held: !tense);
 
             // The siren: two saws wailing up and down, once in two bars while it is quiet and once a bar when it is not.
             if (tense || bar % 2 == 0)

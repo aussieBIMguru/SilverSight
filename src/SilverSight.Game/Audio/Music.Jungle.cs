@@ -131,21 +131,13 @@ public static partial class Music
                     band.Bass(root - 12, start + at, 0.4f, 0.8f);
                 }
             }
-            else if (tense)
+            else
             {
-                band.Riff(odd ? JungleSecond : JungleFirst, start, JungleRoot);
+                // Quiet, the riff with the palm on the strings: only the chord that opens the bar rings.
+                band.Riff(odd ? JungleSecond : JungleFirst, start, JungleRoot, held: !tense);
                 foreach (Stroke stroke in odd ? JungleSecond : JungleFirst)
                 {
                     band.Bass(JungleRoot - 12 + stroke.Step, start + stroke.At, MathF.Min(stroke.For, 0.45f));
-                }
-            }
-            else
-            {
-                // Quiet, the riff with the palm on the strings.
-                foreach (Stroke stroke in odd ? JungleSecond : JungleFirst)
-                {
-                    band.Chug(JungleRoot + stroke.Step, start + stroke.At);
-                    band.Bass(JungleRoot - 12 + stroke.Step, start + stroke.At, MathF.Min(stroke.For, 0.45f), 0.9f);
                 }
             }
 

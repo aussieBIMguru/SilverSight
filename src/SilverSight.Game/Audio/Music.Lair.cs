@@ -125,12 +125,8 @@ public static partial class Music
                 band.Hat(start + 0.5f, 0.8f, open: true);
                 band.Hat(start + 4.5f, 0.8f, open: true);
 
-                // The riff with the palm on the strings, and the bass under it.
-                foreach (Stroke stroke in riff)
-                {
-                    band.Chug(LairRoot + stroke.Step, start + stroke.At, stroke.How == 'm' ? 0.8f : 1f);
-                    band.Bass(LairRoot + stroke.Step, start + stroke.At, MathF.Min(stroke.For, 0.9f), stroke.How == 'm' ? 0.7f : 1f);
-                }
+                // The riff with the palm on the strings, only the chord that opens the bar left to ring, and the bass under it.
+                band.Riff(riff, start, LairRoot, bassUnder: true, held: true);
             }
 
             // The motor heard through rock: two notes a fifth apart, a hair out with themselves.
