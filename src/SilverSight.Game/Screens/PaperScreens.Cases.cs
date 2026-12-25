@@ -125,12 +125,15 @@ public static partial class PaperScreens
     private static string NumberOf(CaseEntry entry) => entry.Number > 0 ? $"{entry.Number:00}" : entry.Source == CaseSource.StandIn ? "--" : entry.Source == CaseSource.Story ? "::" : "++";
 
     /// <summary>The picked folder: closed with its stamp and best time, open with its photograph, or sealed with a number only.</summary>
+    /// <summary>What a sealed bonus folder says under its seal.</summary>
+    public const string BonusSealedLine = "UNTIL THE LAST CASE IS CLOSED";
+
     private static void DrawBigFolder(HudCanvas canvas, ScreenFlow flow, CaseEntry entry, Rectangle at, Texture2D? scene, bool stamping)
     {
         CaseState state = Cases.StateOf(entry, flow.Clearance, flow.File);
         Paper.Folder(canvas, at, 10, 62, lit: true);
         int x = at.X + 12, y = at.Y + 12;
-        Paper.Type(canvas, entry.Number > 0 ? $"CASE {entry.Number:00}" : entry.Source == CaseSource.StandIn ? "STAND-IN" : "LOCAL", at.X + 16, at.Y - 5, Paper.Ink);
+        Paper.Type(canvas, entry.Number > 0 ? $"CASE {entry.Number:00}" : entry.Source == CaseSource.StandIn ? "BONUS" : "LOCAL", at.X + 16, at.Y - 5, Paper.Ink);
 
         // The clearance everything here is for, stamped in the corner.
         Paper.Stamp(canvas, ClearanceNames[flow.Clearance].ToUpperInvariant(), new Vector2(at.Right - 52, at.Y + 16), 0.06f, Paper.StampBlue);
@@ -146,6 +149,12 @@ public static partial class PaperScreens
             canvas.Ring(seal, 9f, 1.5f, new Color(86, 14, 14));
             canvas.Line(seal - new Vector2(0f, 12f), seal + new Vector2(0f, 12f), 1.5f, new Color(86, 14, 14));
             Paper.Type(canvas, "SEALED", at.Center.X - 18, at.Bottom - 24, Paper.Ink);
+            if (entry.Id == Cases.RigId)
+            {
+                // A bonus file says how its seal is broken; a case in the campaign is simply next in turn.
+                Paper.Type(canvas, BonusSealedLine, at.Center.X - BonusSealedLine.Length * 3, at.Bottom - 13, Paper.Ink);
+            }
+
             return;
         }
 

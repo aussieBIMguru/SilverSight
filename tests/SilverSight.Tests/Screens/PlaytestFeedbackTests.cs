@@ -390,6 +390,9 @@ public sealed class PlaytestFeedbackTests : IDisposable
     [Fact]
     public void APageTurn_ACaseJustClosed_AndAFileJustShredded_AreKnownForTheirMomentOfMotion()
     {
+        // The platform's dossier is what "dossier" jumps to, and it is a bonus file now (R36): the file
+        // on the desk has closed the last case, so its seal is broken and it can be started.
+        Assert.True(new FileCabinet(Path.Combine(_folder, "files")).Save(0, new PersonnelFile().WithClosed(Cases.Campaign[^1].Id, 0, 0f), out _));
         ScreenFlow flow = NewFlow();
         Assert.True(flow.JumpTo("dossier"));
         Assert.True(flow.SincePageTurn > PaperScreens.PageTurnSeconds);

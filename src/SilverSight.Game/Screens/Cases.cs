@@ -44,8 +44,18 @@ public static class Cases
     /// <summary>The first rig's id: the engine's test level, kept as a demo.</summary>
     public const string OldRigId = "halcyon";
 
-    /// <summary>The rig, as the one mission that exists so far. Outside the fourteen, and always open.</summary>
-    public static CaseEntry Rig { get; } = new(RigId, CaseSource.StandIn, 0, "Platform", "Halcyon Platform, North Sea, by night");
+/// <summary>
+    /// The rig: a bonus file, outside the campaign. Sealed until the last case is closed (Gavin, 25 Dec
+    /// 2026: "make platform a bonus mission for beating the game vs unlocked by default. Maybe set its
+    /// scene as Sparrow's first proper mission"). Until then it was the one mission that was always open.
+    /// </summary>
+    public static CaseEntry Rig { get; } = new(RigId, CaseSource.StandIn, 0, "Platform", "Halcyon Platform, North Sea, by night. Sparrow's first job");
+
+    /// <summary>What the desk says of a bonus file that is still sealed.</summary>
+    public const string BonusSealedNote = "A BONUS FILE. CLOSE THE LAST CASE TO BREAK ITS SEAL.";
+
+    /// <summary>True once a file has closed the campaign's last case at any clearance: the game has been finished.</summary>
+    public static bool CampaignFinished(PersonnelFile file) => file.BestOf(Campaign[^1].Id) != CaseLadder.Never;
 
     /// <summary>The first rig, kept as a demo and a test level (Gavin: "keep old rig in as a demo/test thing anyway for now").</summary>
     public static CaseEntry OldRig { get; } = new(OldRigId, CaseSource.StandIn, 0, "Test Rig", "The engine's test level, by day");
@@ -104,11 +114,13 @@ public static class Cases
     public static int[] CampaignBest(PersonnelFile file) => [.. Campaign.Select(entry => file.BestOf(entry.Id))];
 
     /// <summary>
-    /// Where a case stands at a clearance for a file. The fourteen follow the ladder. The rig and designer
+    /// Where a case stands at a clearance for a file. The campaign's cases follow the ladder. Designer
     /// levels are outside it: always open, and closed once finished at that clearance or a harder one.
+    /// The rig is a bonus: sealed until the campaign has been finished, then as a designer level is.
     /// </summary>
     public static CaseState StateOf(CaseEntry entry, int clearance, PersonnelFile file) => entry.Source == CaseSource.Campaign
         ? CaseLadder.StateOf(CampaignBest(file), entry.Number - 1, clearance)
+        : entry.Id == RigId && !CampaignFinished(file) ? CaseState.Sealed
         : file.BestOf(entry.Id) >= clearance ? CaseState.Closed : CaseState.Open;
 
     /// <summary>

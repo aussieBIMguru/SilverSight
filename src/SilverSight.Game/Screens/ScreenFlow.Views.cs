@@ -110,7 +110,10 @@ public sealed partial class ScreenFlow
 
         CaseEntry? picked = _cases.Count > 0 ? _cases[_picked] : null;
         bool known = picked is not null && Cases.StateOf(picked, Clearance, File) != CaseState.Sealed;
-        string note = _note.Length > 0 ? _note : known ? picked!.Place.ToUpperInvariant() + "." : string.Empty;
+        string note = _note.Length > 0 ? _note
+            : known ? picked!.Place.ToUpperInvariant() + "."
+            : picked?.Id == Cases.RigId ? Cases.BonusSealedNote
+            : string.Empty;
         return new FlowView(
             Screen, $"CASES: {ClearanceNames[Clearance]}", lines, _picked - first, note, "ENTER: OPEN   TAB: STRAIGHT IN   ESC: CLEARANCE");
     }

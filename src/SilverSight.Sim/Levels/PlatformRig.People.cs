@@ -101,7 +101,11 @@ public static partial class PlatformRig
         b.Mission = new MissionDef("Platform")
         {
             Place = "North Sea, off the shipping lanes",
-            When = "0410 hours. Flat calm",
+            // A bonus file, opened by finishing the campaign (Gavin, 25 Dec 2026: "Maybe set its scene as
+            // Sparrow's first proper mission"): an old order, from before any of it. The words that say
+            // so are Claude's, for him to check.
+            // (In the date line and not a paragraph of its own: one more paragraph made the order two spreads.)
+            When = "Your first order, years ago. 0410 hours",
             Briefing =
             [
                 "Halcyon Platform went quiet two days ago. The men who took it hold two of the crew, and have a company scientist working under guard.",

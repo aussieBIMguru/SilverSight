@@ -29,6 +29,47 @@ public sealed class ScreenFlowTests : IDisposable
 
     private ScreenFlow NewFlow(bool custom = false) => new(Cabinet, custom ? Levels : null);
 
+    /// <summary>A file that has closed the campaign's last case and nothing else: enough to break the bonus file's seal.</summary>
+    private static PersonnelFile FinishedFile => new PersonnelFile().WithClosed(Cases.Campaign[^1].Id, 0, 0f);
+
+    [Fact]
+    public void ThePlatform_IsABonusFile_SealedUntilTheLastCaseIsClosed_AtAnyClearance()
+    {
+        // Gavin, 25 Dec 2026: "make platform a bonus mission for beating the game vs unlocked by default".
+        PersonnelFile fresh = new();
+        Assert.False(Cases.CampaignFinished(fresh));
+        Assert.All(new[] { 0, 1, 2 }, clearance => Assert.Equal(CaseState.Sealed, Cases.StateOf(Cases.Rig, clearance, fresh)));
+
+        // Fifteen of the sixteen is not the game.
+        PersonnelFile nearly = fresh;
+        foreach (CaseEntry entry in Cases.Campaign.Take(Cases.Campaign.Count - 1))
+        {
+            nearly = nearly.WithClosed(entry.Id, 2, 100f);
+        }
+
+        Assert.Equal(CaseState.Sealed, Cases.StateOf(Cases.Rig, 0, nearly));
+
+        // The last one, at the easiest clearance: open at every clearance, and closed where it has been played.
+        PersonnelFile done = nearly.WithClosed(Cases.Campaign[^1].Id, 0, 100f);
+        Assert.True(Cases.CampaignFinished(done));
+        Assert.All(new[] { 0, 1, 2 }, clearance => Assert.Equal(CaseState.Open, Cases.StateOf(Cases.Rig, clearance, done)));
+        Assert.Equal(CaseState.Closed, Cases.StateOf(Cases.Rig, 1, done.WithClosed(Cases.RigId, 1, 100f)));
+
+        // On a new file's desk it is a sealed tab that says how it is opened, and cannot be started.
+        ScreenFlow flow = AtTheCases(onThePlatform: false);
+        for (int i = 0; i < 20 && !flow.View().Lines[flow.View().Selected].StartsWith("--", StringComparison.Ordinal); i++)
+        {
+            flow.Press(FlowKey.Down);
+        }
+
+        FlowView view = flow.View();
+        Assert.EndsWith("SEALED", view.Lines[view.Selected]);
+        Assert.DoesNotContain("PLATFORM", view.Lines[view.Selected]);
+        Assert.Equal(Cases.BonusSealedNote, view.Note);
+        Assert.NotEqual(FlowAction.StartMission, flow.Press(FlowKey.Start).Action);
+        Assert.Equal(FlowScreen.Cases, flow.Screen);
+    }
+
     private static void Press(ScreenFlow flow, params FlowKey[] keys)
     {
         foreach (FlowKey key in keys)
@@ -44,6 +85,13 @@ public sealed class ScreenFlowTests : IDisposable
     /// </summary>
     private ScreenFlow AtTheCases(int clearance = 1, bool custom = false, bool onThePlatform = true)
     {
+        if (onThePlatform)
+        {
+            // The platform is a bonus file now, sealed until the campaign's last case is closed (R36):
+            // the tests that play it start from a file that has done so, at the easiest clearance.
+            Assert.True(Cabinet.Save(0, FinishedFile, out _));
+        }
+
         ScreenFlow flow = NewFlow(custom);
         Press(flow, FlowKey.Other, FlowKey.Other, FlowKey.Confirm);
         Assert.Equal(FlowScreen.Clearance, flow.Screen);
@@ -365,7 +413,8 @@ public sealed class ScreenFlowTests : IDisposable
 
         // The card in the drawer has the field time.
         Press(flow, FlowKey.Back, FlowKey.Back);
-        Assert.Equal("FILE 1   SPARROW  0/16  2:05  SECRET AGENT", flow.View().Lines[0]);
+        // One of sixteen: the last case, which the file had closed so that the platform could be played at all.
+        Assert.Equal("FILE 1   SPARROW  1/16  2:05  SECRET AGENT", flow.View().Lines[0]);
     }
 
     /// <summary>The desk scrolls round the pick now there are more folders than rows: move down until Platform's tab is shown.</summary>

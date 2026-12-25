@@ -52,6 +52,7 @@ For a later round, in the backlog: how guards' alertness works; whether a head s
 ## Progress log
 
 - **P0** (25 Dec 2026): this file; worktrees `wt\r36-lair`, `wt\r36-countdown`, `wt\r36-ending` under the session's scratchpad.
+- **PLATFORM as a bonus** (asked while the three streams were building; D-199): `Cases.StateOf` seals the rig until `Cases.CampaignFinished`; the folder is headed BONUS and says "UNTIL THE LAST CASE IS CLOSED"; the order's date line reads "Your first order, years ago". The menu tests that play the platform start from a file that has closed the last case. 2832 tests, check green. Seen: the sealed bonus folder on a blank save (`artifacts/r36-desk-bonus.png`). Not seen: the folder open on a finished save.
 
 ## Feedback
 
