@@ -227,7 +227,15 @@ Each level's round file has the table of what was done ("Feedback"). What was no
 - One more bonus mission ("None for now"): BRIDGE (nine years ago, the job in the missing week, Corvane as your partner), RANGE (Quill's proving ground against the clock), MERIDIAN (the house with the long table, with all the evidence). Each has a map.
 - LAIR's other layouts (the ride as the whole level; the crater in rings) and COUNTDOWN's (up the silo; three wings), and one long clock for COUNTDOWN in place of terminals that buy time.
 
-## Gavin's play of the four new levels (25 Dec 2026): the next round
+## Gavin's play of the whole game on Secret Agent (25 Dec 2026, after R35): for a later round
+
+He said "we may later on review" these. They let him "cheese them quite hard".
+
+- **How guard alertness works**, as a whole.
+- **Head shots on a guard who knows he is under attack:** perhaps not a kill in one. (A man who has not noticed you still goes down to one.)
+- **Finding a body they have just seen shot:** guards should look towards where the shot came from, not crowd round the body and call it in at once.
+
+## Gavin's play of the four new levels (25 Dec 2026): R36, building
 
 He played all four: "actually decent and not too hard at all, if anything somewhat straightforward but I like them generally". Do not ease them. What he asked for first (guns, pickups, music, dossier pictures and briefings, the pause menu, reach) was R35 and is done.
 
@@ -239,6 +247,8 @@ He played all four: "actually decent and not too hard at all, if anything somewh
 - LAIR: "he just vanishes at the end" of the ride. He should run into the area ahead of you, or his car should get further forward before he disappears, if that is how he beats you there.
 - LAIR: the fight with Corvane was too easy and basic. Idea: he sends minions, then comes out, shoots and retreats, over a few rounds.
 - COUNTDOWN: the countdown boards were wrong and out of step with the real clock. On Agent the clock was no threat: he ended with about six minutes left.
+- COUNTDOWN (added after his Secret Agent play): the guards behind the slow blast doors "just hang out there and can get shot"; bring them in at the stair's foot once you head in, or when the doors are almost up.
+- COUNTDOWN (the same): the final countdown "should be more dramatic, with an alarm and self destruct alert, shaking, explosions as you head out as slabs drop, maybe a twice as long escape corridor and timers to suit".
 - COUNTDOWN: the ending might not have a floor drop. Ideas: gas, and Varrick chokes; or machine guns turn on him, showing someone took him out. (His mission ◆ and the plot: agree before changing.)
 
 ## Left by R35 (25 Dec 2026)

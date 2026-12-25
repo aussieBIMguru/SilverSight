@@ -1,0 +1,58 @@
+# R36: The last two missions and the ending
+
+*Started 25 Dec 2026 · After R35 · Unattended · Status: Building*
+
+## Goal
+
+Gavin played the whole game on Secret Agent after R35 ("the music, items and guns were great") and said to work on the open items. At the end: LAIR's ride and duel and COUNTDOWN's descent and escape play as he asked, and the game has its ending.
+
+## Settled questions
+
+| Question | Answer | By |
+|---|---|---|
+| R35's music, pickups and guns | "Great". R35 is closed | Gavin |
+| LAIR: the ride | Corvane's lines must play and be heard. You are turned to face him while he talks. He does not vanish at the end: his car pulls ahead, or he is seen going into the room ahead of you. The large scenery must move so the ride reads from the sides | Gavin |
+| LAIR: the duel | Too easy and basic. "Maybe he spawns minions then comes out and shoots at you then retreats in a few rounds" | Gavin |
+| COUNTDOWN: the boards and the clock | The boards were wrong and out of step with the real clock. On Agent the clock was no threat (about six minutes left at the end) | Gavin |
+| COUNTDOWN: the men behind the blast doors | They "just hang out there and can get shot": bring them in at the stair's foot once you head in, or when the door is almost up | Gavin |
+| COUNTDOWN: the escape | "More dramatic, with an alarm and self destruct alert, shaking, explosions as you head out as slabs drop, maybe a twice as long escape corridor and timers to suit" | Gavin |
+| COUNTDOWN: Varrick's end | Not a floor drop. He offered gas, or "machine guns that turn on him and fire, showing someone took him out". **Default taken: the guns**, because STORY's last scene stamps his file WRITTEN OFF and his telephone has just gone dead: it is Meridian that does it. One place to change if he prefers the gas | Gavin's options; the choice is Claude's default |
+| The ending | STORY §5's three scenes (the escape, the office, the room), with the details that change by what you did | STORY, agreed earlier |
+| Attended? | Unattended, as the last rounds | Claude's default |
+
+## In scope
+
+Three streams, each in its own worktree, merged here.
+
+- **A, LAIR** (branch `r36-lair`).
+- **B, COUNTDOWN** (branch `r36-countdown`).
+- **C, the ending** (branch `r36-ending`).
+
+## Out of scope
+
+For a later round, in the backlog: how guards' alertness works; whether a head shot kills outright a guard who knows he is under attack; guards who find a man they have just seen shot looking for the shooter and not crowding the body.
+
+## Phases
+
+| # | Phase | Done when | Status |
+|---|---|---|---|
+| P0 | Round file, backlog, worktrees, three streams started | Committed | Done |
+| A | LAIR's ride and duel | Merged, check green, stills | |
+| B | COUNTDOWN's boards, clock, doors, escape and Varrick's end | Merged, check green, stills | |
+| C | The ending's three scenes | Merged, check green, stills | |
+| P9 | Merge, check, handover | `.\dev.ps1 check` green | |
+
+## Done when
+
+- [ ] Every phase is done
+- [ ] 0 warnings, all tests pass
+- [ ] Seen on screen, or listed in the handover as not seen
+- [ ] HANDOVER, DECISIONS and BACKLOG are current
+
+## Progress log
+
+- **P0** (25 Dec 2026): this file; worktrees `wt\r36-lair`, `wt\r36-countdown`, `wt\r36-ending` under the session's scratchpad.
+
+## Feedback
+
+## Result
