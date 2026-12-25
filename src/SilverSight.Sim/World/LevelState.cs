@@ -28,7 +28,11 @@ public sealed class LevelState
         RoomGone = new bool[level.Rooms.Count];
         Steam = new float[level.Rooms.Count];
         MovingLightOff = new bool[level.MovingLights.Count];
+        PropShift = new System.Numerics.Vector3[level.Props.Count];
     }
+
+    /// <summary>How far from its place each prop is drawn just now: all zero but for things that move once (<see cref="MoverDef"/>).</summary>
+    public System.Numerics.Vector3[] PropShift { get; }
 
     /// <summary>Whether each door is locked: Use does nothing to a locked door.</summary>
     public bool[] DoorLocked { get; }

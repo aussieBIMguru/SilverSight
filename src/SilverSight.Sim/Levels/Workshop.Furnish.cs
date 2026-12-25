@@ -17,6 +17,12 @@ public static partial class Workshop
     /// <summary>The guns on the range's table, the cartridges, and the vest.</summary>
     public const string RangeRifle = "range.rifle", RangePistol = "range.pistol", RangeVest = "range.vest";
 
+    /// <summary>The other vests: by Quill's trunk, in the loft, and in the signal cabin.</summary>
+    public const string ShopVest = "shop.vest", LoftVest = "loft.vest", CabinVest = "cabin.vest";
+
+    /// <summary>The medicine chest on the shop's wall, and the cartridge boxes on the range's and the loft's.</summary>
+    public const string Medical = "shop.medical", RangeCartridges = "range.cartridges", LoftCartridges = "loft.cartridges";
+
     /// <summary>The load on the hoist over the arch's doors: gone once the hook lets it go.</summary>
     public const string HoistLoad = "hoist.load";
 
@@ -32,7 +38,9 @@ public static partial class Workshop
             b.Scenery($"{room}.{name}", room, new Vector3(x0, bottom, z0), new Vector3(x1, top, z1), texture, metres);
 
         // A bench with one of the gadgets on it: timber, a littered top, a lamp over it, a ticket, the thing itself.
-        void GadgetBench(string name, string item, float x0, float z0, float x1, float z1, Vector3 lamp)
+        // (R34: the Kettle's bench and the Hook's have the thing half built on them and nothing to take:
+        // Quill hands each over when he has finished it.)
+        void GadgetBench(string name, string? item, float x0, float z0, float x1, float z1, Vector3 lamp)
         {
             Thing(Shop, $"bench.{name}", x0, z0, x1, z1, BenchTop - 0.04f, "wood_dark", 1.2f);
             Show(Shop, $"bench.{name}.top", x0, z0, x1, z1, BenchTop - 0.04f, BenchTop, "bench_clutter", 1.6f);
@@ -41,7 +49,11 @@ public static partial class Workshop
             bool alongWest = x1 - x0 < z1 - z0;
             Vector3 middle = alongWest ? new Vector3(x1 - 0.2f, OnBench, (z0 + z1) / 2f) : new Vector3((x0 + x1) / 2f, OnBench, z1 - 0.2f);
             Show(Shop, $"bench.{name}.works", middle.X - 0.22f, middle.Z - 0.22f, middle.X + 0.22f, middle.Z + 0.22f, BenchTop, BenchTop + 0.34f, "brass", 0.5f);
-            b.Item(item, Shop, middle, ItemKind.Quest);
+            if (item is not null)
+            {
+                b.Item(item, Shop, middle, ItemKind.Quest);
+            }
+
             b.BareLamp($"shop.bench.{name}.glow", Shop, lamp, BenchLamp, 3.2f);
             Show(Shop, $"bench.{name}.shade", lamp.X - 0.16f, lamp.Z - 0.16f, lamp.X + 0.16f, lamp.Z + 0.16f, lamp.Y + 0.05f, lamp.Y + 0.2f, "brass", 0.4f);
         }
@@ -57,7 +69,7 @@ public static partial class Workshop
         }
 
         // The west wall: two benches north of the stair, one south of it.
-        GadgetBench("kettle", Kettle, 0f, 0.6f, 0.9f, 2.6f, new Vector3(0.55f, 1.9f, 1.6f));
+        GadgetBench("kettle", null, 0f, 0.6f, 0.9f, 2.6f, new Vector3(0.55f, 1.9f, 1.6f));
         GadgetBench("knocker", Knocker, 0f, 3.3f, 0.9f, 5.3f, new Vector3(0.55f, 1.9f, 4.3f));
         GadgetBench("nightingale", Nightingale, 0f, 8.3f, 0.9f, 10.3f, new Vector3(0.55f, 1.9f, 9.3f));
         Show(Shop, "toolboard.w", 0.02f, 3.4f, 0.06f, 5.2f, 1.2f, 2.3f, "toolboard", 1.4f);
@@ -69,7 +81,7 @@ public static partial class Workshop
         Show(Shop, "drawing.1", 2.2f, 0.02f, 3.6f, 0.05f, 1.5f, 2.6f, "blueprint", 1.2f);
         Show(Shop, "drawing.2", 3.8f, 0.02f, 5.2f, 0.05f, 1.6f, 2.7f, "blueprint", 1.2f);
         Show(Shop, "blackboard", 8.6f, 0.02f, 10.6f, 0.05f, 1.2f, 2.5f, "notice_board", 1.4f);
-        GadgetBench("hook", Hook, 6f, 0f, 8f, 0.9f, new Vector3(7f, 1.9f, 0.55f));
+        GadgetBench("hook", null, 6f, 0f, 8f, 0.9f, new Vector3(7f, 1.9f, 0.55f));
 
         // The east wall: shelves of coils and books, the stove and its flue, tools by the range door.
         Thing(Shop, "shelves", ArchWidth - 0.5f, 0.9f, ArchWidth, 4.2f, 2.2f, "bookshelf", 1.6f);
@@ -108,6 +120,22 @@ public static partial class Workshop
         Thing(Loft, "sacks", 3.8f, 12.2f, 5.6f, 13f, LoftY + 0.6f, "sandbags", 1f, LoftY);
         Thing(Loft, "chest", 9.6f, 12.3f, 10.7f, 13.1f, LoftY + 0.7f, "luggage", 1f, LoftY);
 
+        // Two more of his test vests, each where an errand takes you: on the packed crate by the trunk,
+        // where you come back to him for a gadget, and on the chest in the loft, by the hoist. (R34: an
+        // average shot was dead after fifteen of them with the one vest there was.) None at Covert Agent.
+        // His medicine chest, on the wall by the drawing desk, and cartridges on the range's wall and
+        // the loft's: what SAFEHOUSE's house had and this place did not (R34). Each is a walk away
+        // from the doors, so each is a choice.
+        b.Button(Medical, Shop, new Vector3(5.6f, 1.35f, 0.03f), ButtonAction.Heal, "button_heal");
+        b.Button(RangeCartridges, Range, new Vector3(RangeX1 - 0.03f, 1.35f, 12.3f), ButtonAction.Ammo, "button_ammo");
+        b.Button(LoftCartridges, Loft, new Vector3(6.6f, LoftY + 1.35f, FrontZ + 0.03f), ButtonAction.Ammo, "button_ammo");
+
+        // And rifles for their rounds: one on the vice bench inside the doors, one in the loft by the hatch.
+        b.Weapon("front.rifle", Front, new Vector3(0.75f, BenchTop + 0.02f, 12.8f), "kolt_varga_74");
+        b.Weapon("loft.rifle", Loft, new Vector3(6.2f, LoftY + 0.05f, 15.2f), "kolt_varga_74");
+        b.Item(ShopVest, Shop, new Vector3(8.6f, 0.72f, 10.3f), ItemKind.Armour);
+        b.Item(LoftVest, Loft, new Vector3(10.1f, LoftY + 0.72f, 13f), ItemKind.Armour);
+
         // The range: butts and targets at the far end, a firing bench, the gun table by the yard door.
         Thing(Range, "butts", RangeX0, 0f, RangeX1, 0.8f, 1.3f, "sandbags", 1f);
         Show(Range, "target.1", 11.6f, 0.82f, 12.3f, 0.86f, 1.35f, 2.15f, "target_board", 0.8f);
@@ -122,14 +150,24 @@ public static partial class Workshop
 
         // The signal cabin: the lever frame under the front windows, the block shelf over it, the
         // register desk, a stove. Marsh's envelope is in the register.
-        Thing(Cabin, "frame", CabinX1 - Wall - 0.75f, 32.9f, CabinX1 - Wall, 37.1f, 1.15f, "lever_frame", 1.15f);
-        Show(Cabin, "block.shelf", CabinX1 - Wall - 0.4f, 33.2f, CabinX1 - Wall, 36.8f, 2f, 2.4f, "console", 1.2f);
-        Show(Cabin, "diagram", CabinX1 - Wall - 0.05f, 33.6f, CabinX1 - Wall - 0.02f, 36.4f, 2.45f, 2.9f, "blueprint", 1.4f);
-        Thing(Cabin, "desk", YardX0 + Wall, 34f, YardX0 + Wall + 0.8f, 35.6f, 0.95f, "joinery", 1.2f);
-        Show(Cabin, "register", YardX0 + Wall + 0.1f, 34.3f, YardX0 + Wall + 0.7f, 35.2f, 0.95f, 1f, "paper", 0.6f);
-        b.Item(Envelope, Cabin, new Vector3(YardX0 + Wall + 0.75f, 0.97f, 34.8f), ItemKind.Quest);
-        Thing(Cabin, "stove", YardX0 + Wall + 0.1f, 36.7f, YardX0 + Wall + 0.8f, 37.4f, 0.9f, "hull_rust", 0.8f);
-        Show(Cabin, "stove.flue", YardX0 + Wall + 0.35f, 36.95f, YardX0 + Wall + 0.55f, 37.15f, 0.9f, 3f, "hull_rust", 0.6f);
-        b.BareLamp("cabin.stove.glow", Cabin, new Vector3(YardX0 + Wall + 1.1f, 0.5f, 37f), new Vector3(1f, 0.45f, 0.15f), 2.4f);
+        // (R34: upstairs now. The frame is along the south wall, so both windows can be stood at.)
+        float up = CabinFloorY, east = CabinX1 - Wall, west = YardX0 + Wall + 1f, north = CabinZ0 + Wall, south = YardZ1 - Wall;
+        Thing(Cabin, "frame", west + 1.3f, south - 0.7f, east - 0.3f, south, up + 1.15f, "lever_frame", 1.15f, up);
+        Show(Cabin, "block.shelf", west + 1.4f, south - 0.4f, east - 0.4f, south, up + 1.9f, up + 2.25f, "console", 1.2f);
+        Show(Cabin, "diagram", west + 0.02f, 33.5f, west + 0.05f, 35.3f, up + 1.5f, up + 2.2f, "blueprint", 1.4f);
+        Thing(Cabin, "desk", west, 33.6f, west + 0.8f, 35.2f, up + 0.95f, "joinery", 1.2f, up);
+        Show(Cabin, "register", west + 0.1f, 33.9f, west + 0.7f, 34.8f, up + 0.95f, up + 1f, "paper", 0.6f);
+        b.Item(Envelope, Cabin, new Vector3(west + 0.75f, up + 0.97f, 34.4f), ItemKind.Quest);
+        Thing(Cabin, "stove", east - 0.8f, north + 0.05f, east - 0.1f, north + 0.75f, up + 0.9f, "hull_rust", 0.8f, up);
+        Show(Cabin, "stove.flue", east - 0.55f, north + 0.3f, east - 0.35f, north + 0.5f, up + 0.9f, CabinCeiling, "hull_rust", 0.6f);
+        b.BareLamp("cabin.stove.glow", Cabin, new Vector3(east - 1.1f, up + 0.5f, north + 0.6f), new Vector3(1f, 0.45f, 0.15f), 2.4f);
+
+        // Under it, the locking room: the rods and cranks the levers work, a shelf of cells, a locker
+        // with the signalman's things on it (a vest among them, where there is one to find).
+        Thing(CabinBase, "locking", east - 0.6f, 33f, east, 36.6f, 1.3f, "pipes", 1.2f);
+        Show(CabinBase, "rods", east - 0.5f, 33.1f, east - 0.1f, 36.5f, 1.3f, CabinBaseCeiling, "lever_frame", 1.1f);
+        Thing(CabinBase, "cells", west, 35.4f, west + 0.5f, south - 0.1f, 1.6f, "bookshelf", 1.6f);
+        Thing(CabinBase, "locker", east - 1.1f, south - 0.8f, east - 0.1f, south - 0.05f, 0.8f, "luggage", 1f);
+        b.Item(CabinVest, CabinBase, new Vector3(east - 0.6f, 0.82f, south - 0.7f), ItemKind.Armour);
     }
 }

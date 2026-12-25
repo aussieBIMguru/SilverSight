@@ -50,6 +50,32 @@ public sealed partial class GameSim
         }
     }
 
+    /// <summary>
+    /// What the screen says at the way out while someone the mission waits for (<see cref="LeaverDef.WaitFor"/>)
+    /// is alive and has not got there; null when there is nobody to wait for.
+    /// </summary>
+    public string? LeaverToWaitFor()
+    {
+        LeaverDef[] leavers = Level.Def.Mission?.Leavers ?? [];
+        for (int i = 0; i < leavers.Length; i++)
+        {
+            if (leavers[i].WaitFor.Length == 0)
+            {
+                continue;
+            }
+
+            for (int f = 0; f < Level.Figures.Count; f++)
+            {
+                if (Level.Figures[f].Def.Id == leavers[i].Who && Figures.States[f].IsAlive && !People.IsOut(f))
+                {
+                    return leavers[i].WaitFor;
+                }
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Tells the view each time something starts to go over.</summary>
     private void StepOverhead()
     {

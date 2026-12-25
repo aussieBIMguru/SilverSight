@@ -54,7 +54,7 @@ public static partial class Workshop
         YardMain = "yard.1", YardWest = "yard.2", YardSouth = "yard.3", Cabin = "cabin", Street = "street", StreetCorner = "street.corner", Lane = "lane", Lot = "lot";
 
     /// <summary>The doors, as points in plan on their doorways: the arch's, the range's, the street gate, the back gate, the cabin's.</summary>
-    public static readonly Vector2 MainDoor = new(5.5f, 16.15f), RangeDoor = new(12.65f, 16.15f), StreetGate = new(6f, 38.2f), BackGate = new(20.2f, 24f), CabinDoor = new(-5.3f, 31.65f);
+    public static readonly Vector2 MainDoor = new(5.5f, 16.15f), RangeDoor = new(12.65f, 16.15f), StreetGate = new(6f, 38.2f), BackGate = new(20.2f, 24f), CabinDoor = new(-7.2f, 31.65f);
 
     /// <summary>The door between the shop and the test range, and the gap in the wall at the head of the coal stage.</summary>
     public static readonly Vector2 PartitionDoor = new(11.15f, 9f), StageGap = new(-8.2f, 17.8f);
@@ -91,7 +91,9 @@ public static partial class Workshop
     private static readonly DoorDef IronGate = new(DoorKind.Slide, "gate_iron", OpenSeconds: 0.9f, HoldSeconds: 0f, Window: true);
 
     // Shut to everyone until Quill has packed (BuildMission: an UnlockDef), then it is the way out.
-    private static readonly DoorDef TimberGate = new(DoorKind.Slide, "gate_timber", OpenSeconds: 0.9f, HoldSeconds: 0f, Locked: true);
+    // Bars, to see the lane through: an empty lane before, and the car coming up it after (R34; it
+    // was boards, with Marsh and the car stood behind them from the start).
+    private static readonly DoorDef BackIronGate = new(DoorKind.Slide, "gate_iron", OpenSeconds: 0.9f, HoldSeconds: 0f, Window: true, Locked: true);
 
     /// <summary>Builds the level. Any trouble the builder had is in <paramref name="problems"/>.</summary>
     public static LevelDef Build(out IReadOnlyList<string> problems)
@@ -117,6 +119,8 @@ public static partial class Workshop
             Storm = new StormDef { FirstSeconds = NoLightning, Rain = true },
             Siege = Siege,
             Traps = Traps,
+            Snatch = Snatch,
+            Movers = Movers,
 
             // The trains: what is seen is a string of carriages that comes round on the viaduct; what is
             // heard is told to the view as each starts over. The two keep the same time.
@@ -240,13 +244,59 @@ public static partial class Workshop
         string lot = b.Box(Lot, LotX0, LotZ0, YardX0 - YardWall, LotZ1, StageTop, StageTop + WallTop, LotLook, room => Open(room) with { Ambient = new Vector3(0.1f, 0.1f, 0.12f) });
         b.Doorway(stage[^1], lot, StageGap, 2.8f, 3.3f, Gateway);
 
-        // The signal cabin: one room at the yard's level, its door on the north side.
-        string cabin = b.Box(Cabin, YardX0 + Wall, CabinZ0 + Wall, CabinX1 - Wall, YardZ1 - Wall, 0f, 3f, CabinLook, room => room with
+        BuildCabin(b);
+    }
+
+    /// <summary>How high the signal cabin's upper floor is, the ceilings of its two floors, and how high the sills of its windows are above that floor.</summary>
+    public const float CabinFloorY = 2.6f, CabinBaseCeiling = 2.4f, CabinCeiling = 5.2f, CabinSill = 1f;
+
+    /// <summary>Ids of the cabin's lower room and its two windows; and how far the east window runs, in Z, and the north one, in X.</summary>
+    public const string CabinBase = "cabin.base", CabinWindowEast = "cabin.window.e", CabinWindowNorth = "cabin.window.n";
+
+    /// <inheritdoc cref="CabinBase"/>
+    public const float CabinEastZ0 = 32.8f, CabinEastZ1 = 36.8f, CabinNorthX0 = -6.3f, CabinNorthX1 = -4.3f;
+
+    private const float CabinStairX1 = YardX0 + Wall + 1f, CabinStairZ0 = CabinZ0 + Wall + 0.9f, CabinTread = 0.3f;
+    private const int CabinRisers = 10;
+
+    /// <summary>
+    /// The signal cabin (R34: it was one room on the ground with no window to see out of). A brick base
+    /// with the door in its north side and the locking room inside; a stair up its west wall; and the
+    /// operating floor above, with the lever frame under a long window over the south of the yard and
+    /// the street gate, and a second window north up the yard to the coal stage and the arch. Both
+    /// windows have a sill to get down behind: somewhere to shoot from, across the yard from the loft.
+    /// </summary>
+    private static void BuildCabin(LevelBuilder b)
+    {
+        RoomDef Inside(RoomDef room) => room with
         {
-            Ambient = new Vector3(0.21f, 0.18f, 0.15f), TextureMetres = 3f, Fog = new FogDef(new Vector3(0.05f, 0.04f, 0.035f), 14f, 60f),
-        });
-        b.Doorway(YardWest, cabin, CabinDoor, 1f, 2.1f, Frame, InnerDoor with { Window = true });
-        b.Lamp("cabin.lamp", cabin, new Vector3(-5.3f, 2.85f, 34.8f), CabinLamp, 6.5f);
+            Ambient = new Vector3(0.21f, 0.18f, 0.15f), TextureMetres = 2.6f, Fog = new FogDef(new Vector3(0.05f, 0.04f, 0.035f), 14f, 60f),
+        };
+
+        float x0 = YardX0 + Wall, x1 = CabinX1 - Wall, z0 = CabinZ0 + Wall, z1 = YardZ1 - Wall;
+        string below = b.Box(CabinBase, CabinStairX1, z0, x1, z1, 0f, CabinBaseCeiling, new RoomLook("arch_brick", "concrete_floor", "joinery"), Inside);
+        string above = b.Box(Cabin, CabinStairX1, z0, x1, z1, CabinFloorY, CabinCeiling, CabinLook, Inside);
+
+        // The stair, up the west wall: a foot inside the door, ten steps south, a head beside the frame.
+        string foot = b.Box("cabin.stair.foot", x0, z0, CabinStairX1, CabinStairZ0, 0f, CabinCeiling, CabinLook, Inside);
+        b.Doorway(YardWest, foot, CabinDoor, 0.9f, 2.1f, Frame, InnerDoor with { Window = true });
+        IReadOnlyList<string> steps = b.Steps("cabin.stair", new Vector2(x0, CabinStairZ0), Vector2.UnitY, Vector2.UnitX, CabinStairX1 - x0, CabinRisers, CabinTread, 0f, CabinFloorY / CabinRisers, CabinCeiling, CabinLook, Inside);
+        string head = b.Box("cabin.stair.head", x0, CabinStairZ0 + CabinRisers * CabinTread, CabinStairX1, z1, CabinFloorY, CabinCeiling, CabinLook, Inside);
+        b.Link(below, foot);
+        b.Link(foot, steps[0]);
+        b.Link(steps[^1], head);
+        b.Link(head, above);
+
+        // The windows: an opening through the wall with a rail, as the loft's hatch is.
+        string east = b.Box(CabinWindowEast, x1, CabinEastZ0, CabinX1, CabinEastZ1, CabinFloorY, CabinFloorY + 2f, Frame, room => Inside(room) with { RailHeight = CabinSill });
+        string north = b.Box(CabinWindowNorth, CabinNorthX0, CabinZ0, CabinNorthX1, z0, CabinFloorY, CabinFloorY + 2f, Frame, room => Inside(room) with { RailHeight = CabinSill });
+        b.Link(above, east);
+        b.Link(east, YardSouth, fence: true);
+        b.Link(above, north);
+        b.Link(north, YardWest, fence: true);
+
+        b.Lamp("cabin.lamp", above, new Vector3(-4.6f, CabinCeiling - 0.15f, 34.8f), CabinLamp, 6.5f);
+        b.Lamp("cabin.base.lamp", below, new Vector3(-4.6f, CabinBaseCeiling - 0.15f, 34.8f), CabinLamp * 0.7f, 5f);
     }
 
     /// <summary>How wide the arch's sliding doors are.</summary>
@@ -263,24 +313,29 @@ public static partial class Workshop
         b.Link(street, corner);
         b.Doorway(YardSouth, street, StreetGate, StreetGateWidth, 3.2f, Gateway, IronGate);
 
-        // The lane: Marsh waits at its mouth, and the car stands at its far end. Reaching the car is
-        // the way out, so what she has to say is said on the way to it.
+        // The lane, seen through the back gate's bars: empty until Quill has packed, when the car comes
+        // up it from the dark and stops just inside the gate (Movers) and Marsh gets out. Where the car
+        // stops is the way out; she stands at the lane's mouth, so what she has to say is said on the
+        // way to it. Beyond, the lane goes on into the dark, the way the car came.
         string lane = b.Box(Lane, YardX1 + YardWall, 20f, LaneCarX0, 28f, 0f, WallTop, StreetLook, Open);
         string car = b.Box(LaneCar, LaneCarX0, 20f, LaneX1, 28f, 0f, WallTop, StreetLook, Open);
+        string far = b.Box(LaneFar, LaneX1, 20f, LaneFarX1, 28f, 0f, WallTop, StreetLook, room => Open(room) with { Ambient = new Vector3(0.1f, 0.1f, 0.12f) });
         b.Link(lane, car);
-        b.Doorway(YardMain, lane, BackGate, 3f, 3.2f, Gateway, TimberGate);
+        b.Link(car, far);
+        b.Doorway(YardMain, lane, BackGate, 3f, 3.2f, Gateway, BackIronGate);
 
         b.Lamp("street.lamp", street, new Vector3(1f, 4.8f, 41f), SodiumLamp, 14f);
         b.Lamp("street.lamp.e", street, new Vector3(15f, 4.8f, 44f), SodiumLamp, 13f);
-        b.Lamp("lane.lamp", lane, new Vector3(27f, 4.6f, 20.2f), SodiumLamp, 13f, breakable: false);
+        b.Lamp("lane.lamp", lane, new Vector3(23f, 4.6f, 20.2f), SodiumLamp, 13f, breakable: false);
+        b.Lamp("lane.far.lamp", far, new Vector3(52f, 4.6f, 20.2f), SodiumLamp, 12f, breakable: false);
     }
 
     /// <summary>How wide the street gate is, and how far south the street goes.</summary>
     public const float StreetGateWidth = 3.4f, StreetZ1 = 46f;
 
-    /// <summary>The far end of the lane, where the car stands: the way out.</summary>
-    public const string LaneCar = "lane.car";
+    /// <summary>The part of the lane the car stops in, just inside the back gate: the way out. And the rest of the lane, the way the car comes.</summary>
+    public const string LaneCar = "lane.car", LaneFar = "lane.far";
 
-    /// <summary>Where that end of the lane begins and stops, in X.</summary>
-    public const float LaneCarX0 = 37f, LaneX1 = 46f;
+    /// <summary>Where the car's part of the lane begins and stops, in X, and where the lane ends.</summary>
+    public const float LaneCarX0 = 25f, LaneX1 = 33f, LaneFarX1 = 80f;
 }

@@ -742,6 +742,8 @@
     "Tide": null,
     "Mists": [],
     "Traps": [],
-    "Overhead": null
+    "Overhead": null,
+    "Snatch": null,
+    "Movers": []
   }
 }

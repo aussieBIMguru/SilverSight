@@ -134,7 +134,8 @@ public sealed partial class GameSim
             Messages.Add(trap.Sprung);
         }
 
-        if (_trapProp![index] >= 0)
+        // Its load is gone; unless something moves it (GameSim.Movers.cs), which then sees it fall first.
+        if (_trapProp![index] >= 0 && !MoverOwns(_trapProp[index]))
         {
             State.PropGone[_trapProp[index]] = true;
         }

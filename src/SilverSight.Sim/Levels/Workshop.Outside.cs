@@ -116,7 +116,12 @@ public static partial class Workshop
         // The signal cabin's roof and name board, and the lamp over its door.
         Show(YardWest, "cabin.roof", YardX0 - 0.4f, CabinZ0 - 0.5f, CabinX1 + 0.5f, YardZ1 + 0.4f, WallTop, WallTop + 0.25f, "roof_felt", 1.5f);
         Show(YardWest, "cabin.ridge", YardX0, CabinZ0 + 1.2f, CabinX1 - 0.8f, YardZ1 - 1f, WallTop + 0.25f, WallTop + 0.8f, "roof_felt", 1.5f);
-        b.Lamp("cabin.door.lamp", YardWest, new Vector3(CabinDoor.X, 2.9f, CabinZ0 - 0.3f), CabinLamp, 7f);
+        b.Lamp("cabin.door.lamp", YardWest, new Vector3(CabinDoor.X, 2.35f, CabinZ0 - 0.3f), CabinLamp, 7f);
+
+        // The sills of its two windows, boarded: something to get down behind. They stop at the sill's
+        // height, so nothing crosses the opening above it.
+        Show(YardSouth, "cabin.sill.e", CabinX1, CabinEastZ0, CabinX1 + 0.05f, CabinEastZ1, CabinFloorY, CabinFloorY + CabinSill - 0.06f, "timber_wall", 2f);
+        Show(YardWest, "cabin.sill.n", CabinNorthX0, CabinZ0 - 0.05f, CabinNorthX1, CabinZ0, CabinFloorY, CabinFloorY + CabinSill - 0.06f, "timber_wall", 2f);
 
         // The city over the walls: the backs of houses with a few windows lit, and a warehouse.
         Show(YardSouth, "houses.s", YardX0 - 12f, StreetZ1 + 0.02f, YardX1 + 14f, StreetZ1 + 4f, 0f, 12.5f, "tenement", 4f);
@@ -134,25 +139,29 @@ public static partial class Workshop
         Show(Street, "van.lamps", 8.8f, 42.8f, 8.84f, 44.3f, 0.7f, 0.95f, "lamp_glow", 0.5f);
         b.BareLamp("street.van.glow", Street, new Vector3(9.6f, 0.9f, 43.5f), new Vector3(1.1f, 1.05f, 0.9f), 5f);
 
-        // The lane: Marsh's car, nose to the east, its lamps lit and its near door standing open.
+        // The lane: Marsh's car, where it stops: nose to the gate, its lamps lit, its near door standing
+        // open. Every part of it is one of the things that move (Movers): it is not there until Quill
+        // has packed, and then it comes up the lane.
         Thing(LaneCar, "car", CarX0, CarZ0, CarX0 + 4.3f, CarZ0 + 1.75f, 0.95f, "car_paint", 1.6f, 0.28f);
         Thing(LaneCar, "car.cabin", CarX0 + 1.1f, CarZ0 + 0.12f, CarX0 + 3.2f, CarZ0 + 1.63f, 1.45f, "window_dark", 1.2f, 0.95f);
-        foreach ((string wheel, float wx) in new[] { ("f", CarX0 + 3.2f), ("r", CarX0 + 0.5f) })
+        foreach ((string wheel, float wx) in new[] { ("f", CarX0 + 0.5f), ("r", CarX0 + 3.2f) })
         {
             Show(LaneCar, $"car.wheel.{wheel}.1", wx, CarZ0 - 0.03f, wx + 0.62f, CarZ0 + 0.2f, 0f, 0.62f, "tyre", 0.62f);
             Show(LaneCar, $"car.wheel.{wheel}.2", wx, CarZ0 + 1.55f, wx + 0.62f, CarZ0 + 1.78f, 0f, 0.62f, "tyre", 0.62f);
         }
 
-        Show(LaneCar, "car.lamps", CarX0 + 4.3f, CarZ0 + 0.2f, CarX0 + 4.34f, CarZ0 + 1.55f, 0.55f, 0.8f, "lamp_glow", 0.5f);
-        Show(LaneCar, "car.tail", CarX0 - 0.04f, CarZ0 + 0.2f, CarX0, CarZ0 + 1.55f, 0.55f, 0.75f, "tail_glow", 0.5f);
+        Show(LaneCar, "car.lamps", CarX0 - 0.04f, CarZ0 + 0.2f, CarX0, CarZ0 + 1.55f, 0.55f, 0.8f, "lamp_glow", 0.5f);
+        Show(LaneCar, "car.tail", CarX0 + 4.3f, CarZ0 + 0.2f, CarX0 + 4.34f, CarZ0 + 1.55f, 0.55f, 0.75f, "tail_glow", 0.5f);
         Show(LaneCar, "car.door", CarX0 + 1.9f, CarZ0 - 0.75f, CarX0 + 1.96f, CarZ0, 0.3f, 1.4f, "car_paint", 1.2f);
-        b.BareLamp("lane.car.glow", LaneCar, new Vector3(CarX0 - 0.8f, 0.7f, CarZ0 + 0.9f), new Vector3(0.9f, 0.2f, 0.15f), 4f);
-        b.Lamp("lane.car.lamp", LaneCar, new Vector3(41f, 4.6f, 20.2f), SodiumLamp, 12f, breakable: false);
+        b.Lamp("lane.car.lamp", LaneCar, new Vector3(30f, 4.6f, 20.2f), SodiumLamp, 12f, breakable: false);
     }
 
     /// <summary>How high the top of the hoist's load hangs, and where the head of the train stands as the level starts.</summary>
     public const float LoadTop = 4.5f, TrainHeadX = TrainFrom + 12f;
 
-    /// <summary>Where Marsh's car stands in the lane: its south-west corner.</summary>
-    public const float CarX0 = 39.5f, CarZ0 = 24.6f;
+    /// <summary>Where Marsh's car stops in the lane: its south-west corner.</summary>
+    public const float CarX0 = 26.4f, CarZ0 = 24.9f;
+
+    /// <summary>What the ids of the car's parts all start with.</summary>
+    public const string CarProps = LaneCar + ".car";
 }
