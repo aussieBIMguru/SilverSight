@@ -160,7 +160,7 @@ public static partial class Lair
 
         // Corvane. In his car he only talks, and is nobody's target: his glass stops a round. In the
         // dining room he is held out of the level until the car has stopped (GameSim.Duel.cs).
-        b.Figure(CorvaneRiding, RideOther, new Vector3(Windows[1], FloorY, OtherZ0 + 0.75f), FaceNorth, "idle", "corvane");
+        b.Figure(CorvaneRiding, RideOther, new Vector3(CorvaneRidesAt.X, FloorY, CorvaneRidesAt.Y), FaceNorth, "idle", "corvane");
         b.Guard(Corvane, GalleryPart(GalleryNorth, 2), new Vector3(272f, GalleryY, DiningZ0 - 1.4f), FaceWest, new GuardDef(GuardKind.Officer, Wave: CorvaneWave, Hidden: true), "corvane");
 
         // Where he fights from: behind each pillar, inside each arch, at the far end, in the galleries' boxes.

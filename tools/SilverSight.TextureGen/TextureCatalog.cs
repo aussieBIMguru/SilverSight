@@ -375,6 +375,10 @@ public static class TextureCatalog
         new("cinema_screen", Tiling.None, LairPainters.CinemaScreen),
         new("boiler_grey", Tiling.None, PeoplePainters.BoilerGrey),
         new("lair_car", Tiling.Across, LairPainters.LairCar),
+        new("car_glass", Tiling.Across, LairPainters.CarGlass),
+        new("uniform_teal", Tiling.None, PeoplePainters.UniformTeal),
+        new("cloth_lair_teal", Tiling.Both, PeoplePainters.ClothLairTeal),
+        new("helmet_lair", Tiling.None, PeoplePainters.HelmetLair),
     ];
 }
 
