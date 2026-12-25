@@ -169,6 +169,133 @@ public sealed class LairTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void TheGarrison_IsVarricksOwn_AboutForty_InPairsWhenTheyCome_AndLeavesTheStartAlone()
+    {
+        Level level = Build();
+        MissionDef mission = level.Def.Mission!;
+        FigureDef[] guards = [.. level.Def.Figures.Where(figure => figure.Guard is not null && figure.Id != Lair.Corvane)];
+        FigureDef[] onDuty = [.. guards.Where(guard => guard.Guard!.Wave == 0)];
+
+        // Gavin, 25 Dec 2026: "about forty on duty is plenty for a long level and fifty was too many".
+        Assert.Equal(36, onDuty.Length);
+        Assert.Equal(10, onDuty.Count(guard => guard.Position.X < Lair.BlueX));
+        Assert.Equal(13, onDuty.Count(guard => guard.Position.X > Lair.BlueX && guard.Position.X < Lair.AmberX));
+        Assert.Equal(13, onDuty.Count(guard => guard.Position.X > Lair.AmberX));
+
+        // Grey boiler suits and hard hats in the tubes and the works; stewards and a house guard in the quarters.
+        Assert.All(guards.Where(guard => guard.Position.X < Lair.AmberX), guard => Assert.StartsWith("lair_", guard.Outfit));
+        Assert.All(guards.Where(guard => guard.Position.X > Lair.AmberX), guard => Assert.Contains(guard.Outfit, (string[])["house_guard", "steward"]));
+        Assert.Equal(3, guards.Count(guard => guard.Outfit == "steward"));
+        Assert.Equal(("boiler_grey", "hat_hard"), (SilverSight.Sim.Bodies.Outfit.Find("lair_worker").Chest, SilverSight.Sim.Bodies.Outfit.Find("lair_worker").Hat));
+        Assert.Equal("corvane", level.Def.Figures.Single(figure => figure.Id == Lair.Corvane).Outfit);
+
+        // The parties come in pairs ("maybe pairs would make more sense generally"), one wave each.
+        Assert.Equal(4, mission.Parties.Length);
+        Assert.All(mission.Parties, party => Assert.Equal(2, guards.Count(guard => guard.Guard!.Wave == party.Wave && guard.Guard.Hidden)));
+        Assert.Equal(onDuty.Length + 8, guards.Length);
+
+        // There is no alarm here to ring, and no camera: what answers you is the parties.
+        Assert.Empty(level.Def.Buttons);
+        Assert.DoesNotContain(level.Def.Devices, device => device.Kind == DeviceKind.Camera);
+
+        // Live, for three minutes, with the player stood where the mission starts: nobody sees them,
+        // nobody sets out, and neither the car nor the lava takes anyone on a round.
+        GameSim sim = Bays.NewSim(level, Lair.Bay, Difficulty.SecretAgent);
+        IReadOnlyList<GuardState> all = sim.Guards.All;
+        Dictionary<(int Guard, int Post), float> nearest = [];
+        for (int step = 0; step < 180 * 60; step++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+            for (int g = 0; g < all.Count && step % 6 == 0; g++)
+            {
+                string[] route = all[g].Def.Route ?? [];
+                for (int post = 0; post < route.Length; post++)
+                {
+                    float distance = Vector3.Distance(level.FindPad(route[post])!.Position, sim.Figures.States[all[g].Figure].Position);
+                    nearest[(g, post)] = MathF.Min(distance, nearest.GetValueOrDefault((g, post), float.MaxValue));
+                }
+            }
+        }
+
+        foreach (((int guard, int post), float distance) in nearest)
+        {
+            Assert.True(distance < 1.6f, $"'{all[guard].Id}' never came within {distance:0.0} m of his post '{all[guard].Def.Route![post]}'.");
+        }
+
+        Assert.False(sim.Mission.Stats.Seen, "Somebody saw the player stood at the back door: " + string.Join(", ", all.Where(guard => guard.HasSpotted || guard.Notice > 0.3f).Select(guard => guard.Id)));
+        Assert.Equal(0, sim.PartiesOut);
+        Assert.Equal(0, sim.RailCarStruck);
+        Assert.Equal(0, sim.DeadlyFloorDeaths);
+        Assert.Equal(100f, sim.Vitals.Health);
+        Assert.Equal(RideStage.Waiting, sim.Ride);
+        Assert.False(sim.DuelBegun);
+    }
+
+    [Fact]
+    public void TheMission_ItsKit_ItsWords_AndItsTheme_AreItsOwn()
+    {
+        Level level = Build();
+        MissionDef mission = level.Def.Mission!;
+        GameSim sim = Bays.NewSim(level, Lair.Bay, Difficulty.Agent);
+
+        // Agent: a red card, and Corvane; then the lift. Secret adds the technicians, Covert the pumps.
+        Assert.Equal(["red", "corvane", "lift"], sim.Mission.Objectives.Select(objective => objective.Id).ToArray());
+        Assert.Equal(["red", "technicians", "corvane", "lift"], Bays.NewSim(level, Lair.Bay, Difficulty.SecretAgent).Mission.Objectives.Select(objective => objective.Id).ToArray());
+        Assert.Equal(["red", "technicians", "pumps", "corvane", "lift"], Bays.NewSim(level, Lair.Bay, Difficulty.CovertAgent).Mission.Objectives.Select(objective => objective.Id).ToArray());
+        Assert.Equal(ObjectiveKind.Duel, mission.Objectives.Single(objective => objective.Id == "corvane").Kind);
+
+        // What is issued: three guns and grenades, four charges on a long clock, and no detonator
+        // (the Gadget button is the Tie Clip's).
+        Assert.Equal(Lair.ChargesIssued, sim.Devices.Charges);
+        Assert.True(sim.Weapons.SlotOf(SilverSight.Sim.Weapons.Arsenal.Detonator.Id) < 0);
+        Assert.Equal(4, sim.Weapons.Slots.Count);
+        Assert.Equal(1, sim.BypassLeft);
+        Assert.All(Lair.PumpCharges, id => Assert.True(level.Def.Devices.Single(device => device.Id == id).FuseSeconds > 3600f));
+        Assert.Contains(level.Def.Items, item => item.Id == Lair.Letter && item.Kind == ItemKind.Quest);
+        Assert.Equal(2, level.Def.Items.Count(item => item.Kind == ItemKind.Armour));
+        Assert.DoesNotContain(BadgeKind.NeverSeen, Badges.OnOffer(level.Def));
+
+        // Varrick's plates are on his table, twelve of them (STORY: the symbol's sighting here).
+        Assert.Equal(12, level.Def.Props.Count(prop => prop.Texture == "dinner_plate"));
+
+        // Every line the radio says fits its ninety letters and has a clip in the usual voice; and
+        // everything Corvane says has one in his own.
+        IReadOnlyList<SilverSight.Game.Audio.VoiceLine> clips = SilverSight.Game.Audio.Voices.AllLines();
+        string[] radio = [.. mission.Objectives.Select(objective => objective.Radio).OfType<string>(), .. mission.Cues.Select(cue => cue.Line)];
+        Assert.Equal(10, radio.Length);
+        Assert.Null(mission.RadioVoice);
+        foreach (string line in radio)
+        {
+            Assert.True(line.Length <= 90, $"Too long for the radio: '{line}' ({line.Length}).");
+            Assert.Contains(clips, clip => clip.Voice == SilverSight.Game.Audio.Voices.Radio && clip.Text == line);
+        }
+
+        string[] corvane = [.. Lair.Offer.Select(line => line.Text), Lair.OfferShot, Lair.DuelBegins, Lair.DuelBeaten, Lair.DuelSpared];
+        foreach (string line in corvane)
+        {
+            Assert.Contains(clips, clip => clip.Voice == SilverSight.Game.Audio.Voices.CorvaneVoice && clip.Text == line);
+        }
+
+        int riding = Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == Lair.CorvaneRiding);
+        Assert.Equal(SilverSight.Game.Audio.Voices.CorvaneVoice, SilverSight.Game.Audio.Voices.OfSpeaker(level, sim.Guards.All, People.SpeakerOf(riding)));
+        Assert.Equal(SilverSight.Game.Audio.Voices.CorvaneVoice, SilverSight.Game.Audio.Voices.OfSpeaker(level, sim.Guards.All, LairRun.Guard(sim, Lair.Corvane)));
+
+        // Its own theme: seven beats in the bar, and not the same thing twice.
+        Assert.Equal((SilverSight.Game.Audio.Music.LairCalm, SilverSight.Game.Audio.Music.LairTense), SilverSight.Game.Audio.Music.ThemeOf(Lair.Bay));
+        Assert.Equal(0, SilverSight.Game.Audio.Music.LairBeats % 7);
+        short[] calm = SilverSight.Game.Audio.Music.RenderLairCalm(), tense = SilverSight.Game.Audio.Music.RenderLairTense();
+        foreach (short[] theme in (short[][])[calm, tense])
+        {
+            float seconds = theme.Length / (float)SilverSight.Engine.Audio.Synth.DefaultSampleRate;
+            Assert.InRange(seconds, 48f, 49f);
+            Assert.True(theme.Max(sample => Math.Abs((int)sample)) > 6000, "The theme is all but silent.");
+            Assert.True(theme.Max(sample => Math.Abs((int)sample)) < 32700, "The theme clips.");
+        }
+
+        Assert.NotEqual(calm, tense);
+    }
+
+    [Fact]
     public void AScriptedPlayer_WalksFromTheBackDoor_ToTheRidesPlatform_WithEveryGateOpen()
     {
         // The place itself: nobody in it, the three gates opened for the walker, the car put away.

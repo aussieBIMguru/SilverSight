@@ -91,6 +91,8 @@ public sealed partial class SoundDirector : IDisposable
         _player.LoadLoop(Music.ShipyardTense, Music.RenderShipyardTense());
         _player.LoadLoop(Music.SummitCalm, Music.RenderSummitCalm());
         _player.LoadLoop(Music.SummitTense, Music.RenderSummitTense());
+        _player.LoadLoop(Music.LairCalm, Music.RenderLairCalm());
+        _player.LoadLoop(Music.LairTense, Music.RenderLairTense());
         _player.LoadLoop(Sounds.DataLoop, Sounds.RenderDataLoop());
     }
 

@@ -7999,7 +7999,10 @@
       "Allies": null,
       "Finale": null,
       "Handler": "hask",
-      "Cues": []
+      "Cues": [],
+      "Ride": null,
+      "Duel": null,
+      "Bypass": null
     },
     "Passing": null,
     "NoFallDamage": false,
@@ -8007,6 +8010,8 @@
     "Storm": null,
     "Blizzard": null,
     "Tide": null,
-    "Mists": []
+    "Mists": [],
+    "RailCar": null,
+    "DeadlyFloors": null
   }
 }

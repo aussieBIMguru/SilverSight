@@ -19,6 +19,9 @@ public static partial class Lair
     /// <summary>The four technicians, in the order of <see cref="Cells"/>.</summary>
     public static IReadOnlyList<string> Technicians { get; } = ["technician.1", "technician.2", "technician.3", "technician.4"];
 
+    /// <summary>Where you start, in plan: the south-west corner of the room behind the back door.</summary>
+    public static readonly Vector2 StartAt = new(1.4f, 8.45f);
+
     /// <summary>The story's hidden evidence for this mission: Corvane's letter from Hask, unopened (STORY, mission 15).</summary>
     public const string Letter = "lair.letter";
 
@@ -179,8 +182,10 @@ public static partial class Lair
         // Let go, he leaves by the service door at the far end of the south aisle.
         b.Pad(CorvaneLeavesBy, AisleSouth, new Vector3(283.2f, FloorY, 16.6f), FaceEast);
 
-        b.Pad(StartPad, BackDoor, new Vector3(1.6f, FloorY, 6.5f), FaceEast);
-        b.Pad(HalcyonRig.StartPad, BackDoor, new Vector3(1.6f, FloorY, 6.5f), FaceEast);
+        // You start in the corner of the room behind the back door, out of the line of its doorway: the
+        // two on the first ledge look straight down it now and then, and should not have you for nothing.
+        b.Pad(StartPad, BackDoor, new Vector3(StartAt.X, FloorY, StartAt.Y), FaceEast + 28f);
+        b.Pad(HalcyonRig.StartPad, BackDoor, new Vector3(StartAt.X, FloorY, StartAt.Y), FaceEast + 28f);
     }
 
     private static void BuildMission(LevelBuilder b) => b.Mission = new MissionDef("Lair")
