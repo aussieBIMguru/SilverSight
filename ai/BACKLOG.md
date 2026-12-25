@@ -227,6 +227,10 @@ Each level's round file has the table of what was done ("Feedback"). What was no
 - One more bonus mission ("None for now"): BRIDGE (nine years ago, the job in the missing week, Corvane as your partner), RANGE (Quill's proving ground against the clock), MERIDIAN (the house with the long table, with all the evidence). Each has a map.
 - LAIR's other layouts (the ride as the whole level; the crater in rings) and COUNTDOWN's (up the silo; three wings), and one long clock for COUNTDOWN in place of terminals that buy time.
 
+## Small bugs from Gavin's play (25 Dec 2026): to fix later
+
+- FREIGHTER: "the door at the end of freighter glitches out and goes sky high". Likely the gate by the boat or the boat deck's door, drawn or slid far above its opening: check that doorway's head height, and the props that move with the boat going down its falls (`SceneChangeDef.Moves`, `LevelState.PropShift`), which were merged from three sessions.
+
 ## More bonus missions (Gavin, 25 Dec 2026): for later
 
 "We might also have one for beating all missions on secret, and one for covert as well later", as the best console spy shooters of the period rewarded each difficulty. PLATFORM is the first, for finishing the game at all (D-199). The three sketched in `proposals/FINALE_OPTIONS.md` (BRIDGE, RANGE, MERIDIAN) are the candidates. `Cases.StateOf` is where a bonus file's seal is decided.
