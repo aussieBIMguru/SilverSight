@@ -46,6 +46,7 @@ internal readonly record struct SiloRun(
 internal sealed class CountdownBot
 {
     private const float Step = FighterBot.Step;
+    private const float RunsPastMetres = 22f;
     private const float Arrived = 0.35f, MaxTurn = 0.22f, StuckSeconds = 24f;
 
     private readonly GameSim sim;
@@ -73,8 +74,10 @@ internal sealed class CountdownBot
     public SiloRun Play()
     {
         bool done = Jobs();
-        if (!done && !sim.PlayerDead)
+        if (!done && (!sim.PlayerDead || sim.ClockDeaths > 0))
         {
+            _job += sim.ClockDeaths > 0 ? " (the base went up)" : string.Empty;
+
             // Where it stood, with what in hand, and who it could see: why a run that neither won nor died stopped.
             _job += $" at ({sim.Player.Position.X:0.0}, {sim.Player.Position.Y:0.0}, {sim.Player.Position.Z:0.0}), {sim.Weapons.Current?.Definition.Id} {sim.Weapons.Current?.Magazine}+{sim.Weapons.Current?.Reserve}, "
                 + $"sees {(_fighter.SeesSomeone ? "someone" : "nobody")}, standing: {string.Join(",", sim.Guards.All.Where(guard => guard.Mind is not (SilverSight.Sim.Actors.GuardMind.Down or SilverSight.Sim.Actors.GuardMind.Reserve)).Select(guard => guard.Id))}";
@@ -108,7 +111,10 @@ internal sealed class CountdownBot
             && Job("waiting for his end", () => Hold(60f, () => sim.Mission.StateOf("varrick") == ObjectiveState.Done))
             && Job("to the slab", () => Walk(CountdownPlayTests.ToTheSlab))
             && Job("over the slab", () => Walk(jump: true, CountdownPlayTests.OverTheSlab))
-            && Job("out to the boat", () => Walk(CountdownPlayTests.OutToTheBoat) && Hold(1f, () => sim.Mission.Outcome != MissionOutcome.Playing));
+            && Job("through the duct", () => Walk(CountdownPlayTests.OutToTheBoat[..5]))
+            && Job("past the fire", () => Walk(CountdownPlayTests.OutToTheBoat[5..10]))
+            && Job("down the ramp", () => Walk(CountdownPlayTests.OutToTheBoat[10..14]))
+            && Job("out to the boat", () => Walk(CountdownPlayTests.OutToTheBoat[14..]) && Hold(1f, () => sim.Mission.Outcome != MissionOutcome.Playing));
     }
 
     private bool Job(string name, Func<bool> work)
@@ -205,7 +211,7 @@ internal sealed class CountdownBot
             if (at >= 0)
             {
                 _said++;
-                if (Math.Abs(ClockWords.SecondsIn(message[(at + 4)..].TrimEnd('.')) - clock.Whole) > 1)
+                if (Math.Abs(ClockWords.SecondsIn(message[(at + 4)..].Split('.')[0]) - clock.Whole) > 1)
                 {
                     _wrong = $"'{message}' was said at {clock.Seconds:0.00} s";
                 }
@@ -244,6 +250,13 @@ internal sealed class CountdownBot
         }
 
         if (!_fighter.SeesSomeone)
+        {
+            return false;
+        }
+
+        // On the way out it is running for its life: it stops for whoever is near enough to stop it, and
+        // not to trade shots down seventy metres of trench. And nobody stands to fight with nothing to fire.
+        if ((sim.DestructRunning && _fighter.NearestMetres > RunsPastMetres) || sim.Weapons.Slots.All(gun => gun.Magazine + gun.Reserve == 0))
         {
             return false;
         }

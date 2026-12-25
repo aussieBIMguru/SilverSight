@@ -39,9 +39,9 @@ public sealed class CountdownRuleTests
     }
 
     [Theory]
-    [InlineData("agent", 110f, 80f, 150f)]
-    [InlineData("secret", 95f, 70f, 130f)]
-    [InlineData("covert", 80f, 55f, 105f)]
+    [InlineData("agent", 90f, 70f, 100f)]
+    [InlineData("secret", 130f, 65f, 95f)]
+    [InlineData("covert", 120f, 60f, 85f)]
     public void TheCount_StartsWithTheMission_EachTerminalAddsToIt_UpToACap_AndTheThirdStopsIt(string clearance, float start, float adds, float most)
     {
         // R36: the numbers are Gavin's note ("the timer wasn't even close to being a threat"), and so is
@@ -64,13 +64,15 @@ public sealed class CountdownRuleTests
         Assert.Equal(0, sim.ClockAdds);
 
         // The first two put it back, once each; working one twice adds nothing more.
-        CountdownTests.Run(sim, 40f);
+        // Worked with twenty seconds left, the first adds all it has; the second, too soon after, only
+        // as much as the cap lets it.
+        CountdownTests.Run(sim, start - 30f);
         Work(sim, 3);
-        Assert.Equal(start - 50.1f + adds, sim.ClockLeft(Silo.LaunchClock), 0.2f);
+        Assert.Equal(20f + adds, sim.ClockLeft(Silo.LaunchClock), 0.2f);
         Assert.Equal(1, sim.ClockAdds);
         CountdownTests.Run(sim, 5f);
         Assert.Equal(1, sim.ClockAdds);
-        Assert.True(start - 55.2f + adds * 2f > most, "This is not a test of the cap.");
+        Assert.True(15f + adds * 2f > most, "This is not a test of the cap.");
         Work(sim, 2);
         Assert.Equal(most, sim.ClockLeft(Silo.LaunchClock), 0.15f);
         Assert.Equal(2, sim.ClockAdds);
@@ -81,7 +83,7 @@ public sealed class CountdownRuleTests
         CountdownTests.Run(sim, 0.1f);
         Assert.Equal(GameSim.ClockPhase.Stopped, sim.ClockPhaseOf(Silo.LaunchClock));
         float stoppedAt = sim.ClockLeft(Silo.LaunchClock);
-        Assert.True(stoppedAt > start);
+        Assert.InRange(stoppedAt, most - 1f, most);
 
         // What the top of the screen counts now is the pit's gate on its way up (R34), and then nothing.
         Assert.Equal(GameSim.ShutterLabel, sim.Waiting?.Label);
@@ -177,8 +179,9 @@ public sealed class CountdownRuleTests
     [Fact]
     public void VarrickIsNeverQuiet_HisLinesFollowHowFarDownYouAre_AndHeStopsWhenHisShuttersGo()
     {
-        Level level = CountdownTests.Build();
-        GameSim sim = CountdownTests.Quiet(level, "agent");
+        // With Ellery's two minutes: R36's count is not long enough to hear a whole set out without them.
+        Level level = CountdownTests.Build(Silo.ElleryBay);
+        GameSim sim = CountdownTests.Quiet(level, "agent", Silo.ElleryBay);
         TannoyDef tannoy = level.Def.Mission!.Tannoy!;
         int varrick = CavesRun.Figure(level, Silo.Varrick);
 
@@ -385,7 +388,13 @@ public sealed class CountdownRuleTests
         Assert.Contains("THE LIFT HAS BROUGHT TWO MORE: BEHIND YOU", sim.Messages);
         Assert.False(Here($"party.{Silo.PartyEast}.1") || Here("g2.1"));
         Assert.True(sim.State.DoorOpen[gate] < DoorRules.BlocksBodiesBelow, "The gate was up before anyone had time to come.");
-        CountdownTests.Run(sim, Silo.GateSeconds, () => sim.PartiesOut > 1);
+
+        // (The lift's pair are on the player, who is kept alive: nobody comes for the dead.)
+        CountdownTests.Run(sim, Silo.GateSeconds, () =>
+        {
+            sim.Vitals.AddArmour(100f);
+            return sim.PartiesOut > 1;
+        });
         Assert.True(sim.State.DoorOpen[gate] >= DoorRules.BlocksBodiesBelow, "The gate never came up.");
         CountdownTests.Run(sim, 0.1f);
         Assert.True(Here($"party.{Silo.PartyEast}.1") && Here($"party.{Silo.PartyEast}.2") && Here("g2.1") && Here("g2.4"));

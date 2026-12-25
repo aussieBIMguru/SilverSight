@@ -31,6 +31,9 @@ public sealed class CountdownEscapeTests(ITestOutputHelper output)
         CountdownTests.Run(sim, Silo.VarrickDeadBySeconds + 1f, () => sim.DestructRunning);
         Assert.True(sim.DestructRunning, "Varrick's end did not set the base going.");
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("varrick"));
+
+        // And a step more, for what waits on that to see it.
+        CountdownTests.Run(sim, 2.5f * Step);
     }
 
     /// <summary>A sim with the garrison sent away and the player stood somewhere, facing along the trench.</summary>
@@ -239,7 +242,7 @@ public sealed class CountdownEscapeTests(ITestOutputHelper output)
         Assert.False(sim.PlayerDead);
         Assert.Equal(100f, sim.Vitals.Health);
         Assert.True(sim.Events.Count(e => e.Kind == SimEventKind.Rumble) > start / 4f);
-        Assert.Equal(level.Def.Mission!.Destruct!.Bursts.Count(burst => burst.AtSeconds < start - 2f), sim.BurstsGone);
+        Assert.Equal(level.Def.Mission!.Destruct!.Bursts.Count(burst => burst.AtSeconds < sim.DestructSeconds), sim.BurstsGone);
         foreach (float at in (float[])[60f, 30f, 10f])
         {
             Assert.Equal(at < start ? 1 : 0, sim.Messages.Count(message => message == Mission.SpeakerPrefix + string.Format(Silo.DestructWarnSay, ClockWords.Of(at)).ToUpperInvariant()));

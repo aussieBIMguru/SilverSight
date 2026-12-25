@@ -32,12 +32,15 @@ public sealed class CountdownFightTests(ITestOutputHelper output)
             + $"least shown {run.LeastLeft:0}; health {run.Health:0}, kills {run.Kills}. {run.Why} [{run.Marks}]");
 
     [Fact]
-    public void OnAgent_ARegularPlayersBot_FinishesEveryTime_TakesMinutesNotOne_AndTheCountIsNeverWhyItLoses()
+    public void OnAgent_ARegularPlayersBot_FinishesEveryTime_AndTheCountPressesAPersonAllTheWay_WithoutBeatingOneWhoKeepsMoving()
     {
-        // As R31 left it this bot was on the boat in 163 s with the count never under 3:32, and the
-        // average bot never got off the first gantry. Now: three goes of three finished, each over
-        // three minutes of fighting (a person is perhaps twice as slow as a bot that never looks about
-        // it), with the count showing under 2:40 on the first leg and never near nothing.
+        // R34 set the count so that somebody four times as slow as this bot still stopped it, and Gavin
+        // finished with "like 6 minutes on the clock": "on agent the timer wasn't even close to being a
+        // threat". By his six minutes he was about 1.8 times as slow as the bot. R36 sets it from that:
+        // such a player is under a minute at the tightest point of every run and is never comfortable;
+        // one two and a half times as slow still stops it. (Slower to fight and find the way: a gate's
+        // fourteen seconds are the same for everybody.)
+        const float GoodPlayer = 1.8f, AveragePlayer = 2.5f;
         float slowest = 0f;
         for (uint seed = 1; seed <= 3; seed++)
         {
@@ -46,21 +49,43 @@ public sealed class CountdownFightTests(ITestOutputHelper output)
             Assert.True(run.Done, $"The good bot did not finish on Agent (#{seed}): {run.Job}. {run.Why}");
             Assert.True(run.Seconds > 180f, $"Over in {run.Seconds:0} s: the game's last level should take minutes.");
             Assert.True(run.Kills >= 34, $"Only {run.Kills} of them were fought: the rest were walked past.");
-            Assert.InRange(run.LeastLeft, 60f, Silo.StartSeconds[0] - 15f);
             slowest = MathF.Max(slowest, run.StoppedAt);
 
-            // The rule the numbers were set by: on Agent, somebody four times as slow as this to each
-            // terminal still stops the count. (Five times, as it stands; four is what is held to.)
-            float first = run.GuidanceAt, second = run.FuelAt - run.GuidanceAt, third = run.StoppedAt - run.FuelAt;
-            float left = Silo.StartSeconds[0] - 4f * first;
-            Assert.True(left > 0f, $"Four times slower to guidance ({4f * first:0} s) and the count has run out.");
-            left += Silo.TerminalAdds[0] - 4f * second;
-            Assert.True(left > 0f, $"Four times slower to the fuel ({4f * second:0} s) and the count has run out.");
-            left += Silo.TerminalAdds[0] - 4f * third;
-            Assert.True(left > 0f, $"Four times slower to the clamps ({4f * third:0} s) and the count has run out.");
+            float good = Tightest(run, 0, GoodPlayer), average = Tightest(run, 0, AveragePlayer);
+            output.WriteLine($"  a player {GoodPlayer} times as slow: {good:0} s at the tightest; {AveragePlayer} times: {average:0} s. Out with {run.LeftAtBoat:0} of {Silo.EscapeSeconds[0]:0} s.");
+            Assert.InRange(good, 15f, 50f);
+            Assert.True(average > 0f, $"A player {AveragePlayer} times as slow as the bot runs out of time on Agent ({average:0} s).");
+
+            // And the way out: with seconds in hand; a good player with fewer; a careless one is not out at all.
+            float ran = Silo.EscapeSeconds[0] - run.LeftAtBoat;
+            output.WriteLine($"  the way out took {ran:0} s; {GoodPlayer} times as slow, {Silo.EscapeSeconds[0] - ran * GoodPlayer:0} s in hand; {AveragePlayer} times, {Silo.EscapeSeconds[0] - ran * AveragePlayer:0} s.");
+            Assert.InRange(run.LeftAtBoat, 10f, 50f);
+            Assert.InRange(Silo.EscapeSeconds[0] - ran * GoodPlayer, 0f, 30f);
+            Assert.True(ran * 3f > Silo.EscapeSeconds[0], "Somebody three times as slow still gets out: it is no threat.");
+
+            // Every board, the screen and the base's own voice agreed with the clock all the way.
+            Assert.Equal(string.Empty, run.WrongCount);
+            Assert.True(run.CountsSaid >= 2, "The base never said a count aloud.");
         }
 
-        output.WriteLine($"Agent: the count was stopped by {slowest:0} s at the latest; it starts at {Silo.StartSeconds[0]:0} and each terminal adds {Silo.TerminalAdds[0]:0}.");
+        output.WriteLine($"Agent: the count was stopped by {slowest:0} s at the latest; it starts at {Silo.StartSeconds[0]:0} and each terminal adds {Silo.TerminalAdds[0]:0}, to {Silo.MostSeconds[0]:0} at most.");
+    }
+
+    /// <summary>
+    /// The least the count would show to somebody so many times as slow as a bot's run in everything but
+    /// waiting for the two gates on the way: at guidance, at the fuel or at the clamps. Below nothing, it ran out.
+    /// </summary>
+    private static float Tightest(SiloRun run, int rank, float slower)
+    {
+        float Leg(float seconds, bool gate) => gate ? (seconds - Silo.GateSeconds) * slower + Silo.GateSeconds : seconds * slower;
+        float left = Silo.StartSeconds[rank] - Leg(run.GuidanceAt, gate: false), least = left;
+        foreach (float leg in (float[])[run.FuelAt - run.GuidanceAt, run.StoppedAt - run.FuelAt])
+        {
+            left = MathF.Min(left + Silo.TerminalAdds[rank], Silo.MostSeconds[rank]) - Leg(leg, gate: true);
+            least = MathF.Min(least, left);
+        }
+
+        return least;
     }
 
     [Fact]
@@ -75,6 +100,9 @@ public sealed class CountdownFightTests(ITestOutputHelper output)
             Say("secret", BotSkill.Good, seed, run);
             done += run.Done ? 1 : 0;
             Assert.True(run.StoppedAt > 0f, $"The good bot never stopped the count on Secret Agent (#{seed}): {run.Job}.");
+            float tightest = Tightest(run, 1, 1.5f);
+            output.WriteLine($"  a player 1.5 times as slow: {tightest:0} s at the tightest; 1.8 times: {Tightest(run, 1, 1.8f):0} s. {run.LeftAtBoat:0} s left of the way out.");
+            Assert.InRange(tightest, 5f, 50f);
         }
 
         Assert.True(done >= 1, "The good bot never finished on Secret Agent.");
@@ -105,7 +133,12 @@ public sealed class CountdownFightTests(ITestOutputHelper output)
         Assert.All(level.Def.Mission.Parties, party => Assert.True(party.Wave >= Silo.PartyEast));
         Assert.All((int[])[Silo.WaveTwo, Silo.WaveOne, Silo.WavePit, Silo.WaveTrench], wave => Assert.True(wave < Silo.PartyEast));
         sim.Devices.Status[CavesRun.Device(level, Silo.Terminal(3))].Opened = true;
-        CountdownTests.Run(sim, Silo.GateSeconds + 8f);
+        CountdownTests.Run(sim, Silo.GateSeconds + 8f, () =>
+        {
+            // Kept alive: the lift's pair are on the player for longer than they were, and nobody comes for the dead.
+            sim.Vitals.AddArmour(100f);
+            return false;
+        });
         Assert.Equal(2, sim.PartiesOut);
         foreach (FigureDef man in level.Def.Figures.Where(figure => figure.Guard?.Wave == Silo.WaveTwo))
         {

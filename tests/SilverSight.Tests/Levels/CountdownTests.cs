@@ -283,6 +283,10 @@ public sealed class CountdownTests(ITestOutputHelper output)
         // radio's line for the other way Varrick may end, so that taking it needs no new clip.
         string[] counts = [.. mission.Clocks.SelectMany(clock => clock.SpokenLines()).Distinct()];
         Assert.Equal(3 + 3 + 3, counts.Length);
+
+        // Each by a name of its own: names are cut short, and two counts under one name is a voice that
+        // says eighty when the clock says seventy.
+        Assert.Equal(counts.Length, counts.Select(line => SilverSight.Game.Audio.Voices.Name(SilverSight.Game.Audio.Voices.BaseVoice, line)).Distinct().Count());
         Assert.All(counts, line => Has(SilverSight.Game.Audio.Voices.BaseVoice, line));
         Assert.True(SilverSight.Game.Audio.Voices.IsRadio(SilverSight.Game.Audio.Voices.BaseVoice));
         Assert.All(Enum.GetValues<ReckoningMeans>(), means => Has(SilverSight.Game.Audio.Voices.Radio, Silo.VarrickEnds(means).Radio));

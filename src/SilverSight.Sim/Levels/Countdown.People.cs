@@ -37,30 +37,32 @@ public static partial class Countdown
     /// timer wasn't even close to being a threat, I ended with like 6 minutes on the clock"): each
     /// terminal now buys about what the next leg costs a good player and no more, and nothing can be
     /// banked past the cap, so the count is short on every leg and not only the first. First guesses,
-    /// set from the bot (R36_COUNTDOWN.md has its margins).
+    /// set from the bot (R36_COUNTDOWN.md has its margins). Secret and Covert Agent start with more
+    /// because they have the computer hall to wipe first, which is half a minute there and back.
     /// </summary>
-    public static readonly float[] StartSeconds = [110f, 95f, 80f];
+    public static readonly float[] StartSeconds = [90f, 130f, 120f];
 
     /// <inheritdoc cref="StartSeconds"/>
-    public static readonly float[] TerminalAdds = [80f, 70f, 55f];
+    public static readonly float[] TerminalAdds = [70f, 65f, 60f];
 
     /// <inheritdoc cref="StartSeconds"/>
-    public static readonly float[] MostSeconds = [150f, 130f, 105f];
+    public static readonly float[] MostSeconds = [100f, 95f, 85f];
 
     /// <summary>
     /// What Ellery's code adds, once, if she is alive, and how long after the start she reads it out.
     /// Two minutes, as she says and as was settled; it is not held to the cap, so it is two minutes.
-    /// Against R36's shorter count that is more than the whole first leg: with her alive the first
-    /// gantry is not against the clock at all, and from the second the cap has taken it back.
+    /// Against R36's shorter count that is worth the whole first leg and most of the second: with her
+    /// alive only the last gantry is against the clock.
     /// </summary>
     public const float ElleryAdds = 120f, ElleryAtSeconds = 12f;
 
     /// <summary>
     /// The way out, by clearance, easiest first: how long from Varrick's end until the base goes up
     /// with whoever is still in it. Every clearance, and it kills (R36; R31 gave only Covert Agent a
-    /// second count, and it killed nobody). First guesses, set from the bot.
+    /// second count, and it killed nobody). First guesses, set from the bot: on Agent it is out in about
+    /// 35 seconds, and somebody 1.8 times as slow in about a minute.
     /// </summary>
-    public static readonly float[] EscapeSeconds = [80f, 70f, 60f];
+    public static readonly float[] EscapeSeconds = [75f, 70f, 60f];
 
     /// <summary>What Ellery says. Her last words are the only order she ever gives without signing it (STORY).</summary>
     public const string ElleryLine = "Sparrow. Launch room code seven one nine four. It buys two minutes. Come home.";
@@ -70,9 +72,10 @@ public static partial class Countdown
 
     /// <summary>
     /// What the base's own voice says, with the time put in from the clock itself (ClockDef.StartSay):
-    /// the launch's warnings, and its destruction. Written by Claude (R36), for Gavin to check.
+    /// the launch's warnings, and its destruction. Written by Claude (R36), for Gavin to check. The time
+    /// has to come early in a line: a clip is named by the first four dozen letters of what it says.
     /// </summary>
-    public const string LaunchWarnSay = "Launch in {0}.", DestructStartSay = "Attention. Destruct sequence is running. This base will destroy itself in {0}.", DestructWarnSay = "This base will destroy itself in {0}.";
+    public const string LaunchWarnSay = "Launch in {0}.", DestructStartSay = "Attention. Self destruct in {0}. Leave the base.", DestructWarnSay = "This base will destroy itself in {0}.";
 
     /// <summary>
     /// THE ONE PLACE that says how Varrick ends (R36). Gavin offered two: "machine guns that turn on him
