@@ -208,3 +208,15 @@ No public release is planned (D-87). If that changes:
 - JUNGLE, after the second play (Gavin): "its a bit weird being able to get to the other side of the door pre letting in the commandos"; make the level "slightly more linear, possibly even some snipers or people on machine gun turrets or something to change it up, the water flowing down and better edges to the stage. Let a hostile review figure it out later".
 - All levels (Gavin): "the levels tend to feel a bit too broad/open so you can bypass a lot of them vs a run/gun style approach". New levels are built linear; the review should ask of each older one what can be bypassed.
 - The hostile review is of SHIPYARD, JUNGLE, BLACKSITE and OBSERVATORY together, once the last two are in.
+
+## Left from the play-test of 25 Dec 2026 (PRISON, TOWER, SUMMIT, JUNGLE, CAVES)
+
+Each level's round file has the table of what was done ("Feedback"). What was not:
+
+- PRISON: quiet stops at the gear, as Gavin chose; a quiet way on the upper floors was his third option and was not built. The creep has only been done by a bot that knows the route: whether a person finds the showers in time and the service door is not known.
+- CAVES: the signal lamp is still lit by any alarm anywhere (his choice). The other two options offered were a runner who must reach the lamp and can be stopped, or only the beach's alarm counting; try one if easing the garrison is not enough. If they still spot him too easily, change the torch (a switch, or less spill), not the same four numbers again.
+- TOWER: the fight with 26 on duty and 23 in parties has not been tried by a bot or a person. No level but TOWER, ARCHIVE and the old rig has beams; the middle of the campaign still has few devices.
+- SUMMIT: 40 on duty and pairs are guesses aimed at Agent; Secret and Covert were not looked at separately.
+- Steel-cased readers (`DeviceDef.Armoured`) are on PRISON, SUMMIT and SHIPYARD only. PLATFORM, ARCHIVE and the rest keep D-154 (a destroyed reader fails what it seals); a stray round can still do that there.
+- Subtitles: a line longer than about 150 letters stays the full 12 s; nothing queues two story lines said within a second of each other (the second replaces the first).
+- SHIPYARD was not in this batch of notes.

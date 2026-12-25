@@ -56,6 +56,7 @@ public sealed partial class GameSim
                 ClearDegrees = senses.ClearDegrees > 0f ? senses.ClearDegrees : guardTuning.ClearDegrees,
                 EdgeDegrees = senses.EdgeDegrees > 0f ? senses.EdgeDegrees : guardTuning.EdgeDegrees,
                 EdgeTimeScale = guardTuning.EdgeTimeScale * senses.EdgeTimeScale,
+                DifficultyTimeScale = guardTuning.DifficultyTimeScale * senses.NoticeTimeScale,
                 WalkStepMetres = guardTuning.WalkStepMetres * senses.StepNoiseScale,
                 RunStepMetres = guardTuning.RunStepMetres * senses.StepNoiseScale,
                 DarkBelow = senses.DarkBelow > 0f ? senses.DarkBelow : guardTuning.DarkBelow,

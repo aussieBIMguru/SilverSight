@@ -180,7 +180,20 @@ CAVES is playable by bay and nothing else. After TOWER's renumbering is merged:
 
 ## Feedback
 
-None yet.
+### First play, 25 Dec 2026 (on Agent)
+
+Gavin: "Caves; generally a fine mission, quite challenging generally, and unsure how easy to avoid the signal fire lighting occuring overall. Guards seemed to be abld to spot me quite easily"
+
+Asked how the signal lamp should be lit, he chose **"Leave the rule, ease the guards"**: any alarm still lights it (a Covert Agent objective only), and the garrison were made slower and shorter-sighted.
+
+| Point | Sort | What was wrong | What was done (old → new) |
+|---|---|---|---|
+| "spot me quite easily" | Tuning | The torch is on whenever you stand under the rock, and a lit torch was seen 1.6 times further than the garrison's 28 m: 45 m, which is across any chamber and down most of a tunnel | `Caves.DarkSightMetres` 28 → 22 (in the dark 7 → 5.5 m). `Caves.TorchSeenScale` 1.6 → 1.1 (a lit torch seen at 45 → 24 m). `Caves.SlowNoticeScale` 1 → 1.5 (half as long again to notice you anywhere in view), through a new `SensesDef.NoticeTimeScale`. `Caves.SlowEdgeScale` 1 → 1.5 (and half as long again on top at the edge of their view) |
+| "how easy to avoid the signal fire lighting" | Design | Unchanged, as he chose. With the guards eased, an alarm is less likely to be rung before the lamp is down | The rule stands: "Let no alarm be rung before the lamp is down", Covert Agent only |
+
+Test: `TheDark_ShortensSight_...` now holds the four numbers against the usual guard of the same clearance, and that the lamp's rule is as it was. The torch test (a man 17 m off sees a lit torch within 8 s) still passes with the new numbers.
+
+Not played. If a number does not fix the feel, the next thing to try is the torch itself (a switch again, or a narrower spill), not more of the same four numbers. Whether the dark is now a way past everyone on Agent is still not known (R29's note).
 
 ## Result
 

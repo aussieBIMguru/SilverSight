@@ -35,11 +35,11 @@ Change the number, the name and the model to match the table. If a limit stops i
 | **[R22](rounds/R22_STORY.md)** | THE STORY: a dossier on the desk that grows with play | Fable | Built 24 Dec 2026; **waiting for Gavin to read it** |
 | **[R23](rounds/R23_SHIPYARD.md)** | Mission 7: SHIPYARD (M11). The long quay, nests, thunder | Fable | Built 24 Dec 2026 as a base level; **waiting for Gavin to play it** |
 | **[R24](rounds/R24_JUNGLE.md)** | Mission 8: JUNGLE (M11 ◆). The river, the gate, the commandos | Fable | Built 24 Dec 2026 as a base level; **waiting for Gavin to play it** |
-| **[R25](rounds/R25_PRISON.md)** | Mission 9: PRISON. A break-out up three floors | Fable | Built 24 Dec 2026 as a base level; unplayed |
-| **[R26](rounds/R26_SUMMIT.md)** | Mission 10: SUMMIT. One road up a mountain in a blizzard, to Ellery | Fable | Built 24 Dec 2026 as a base level; unplayed |
-| **[R27](rounds/R27_TOWER.md)** | Mission 11: TOWER (new). Roof down to the street; the campaign becomes fourteen | Fable | Built 24 Dec 2026 as a base level; unplayed |
-| **[R28](rounds/R28_CAVES.md)** | Mission 12: CAVES (new). Beach, sea cave, caverns, the base's back door | Fable | Built 24 Dec 2026 as a base level; unplayed |
-| **[R29](rounds/R29_REVIEW.md)** | Hostile review of SHIPYARD, JUNGLE, PRISON, SUMMIT, TOWER and CAVES: one general pass, then each level | Fable | Done 25 Dec 2026; **waiting for Gavin to play the six** |
+| **[R25](rounds/R25_PRISON.md)** | Mission 9: PRISON. A break-out up three floors | Fable | Played by Gavin 25 Dec 2026; his notes done (a quiet way to the gear), waiting for him to play again |
+| **[R26](rounds/R26_SUMMIT.md)** | Mission 10: SUMMIT. One road up a mountain in a blizzard, to Ellery | Fable | Played by Gavin 25 Dec 2026; his notes done (fewer men, pairs, a rifle left), waiting for him to play again |
+| **[R27](rounds/R27_TOWER.md)** | Mission 11: TOWER (new). Roof down to the street; the campaign becomes fourteen | Fable | Played by Gavin 25 Dec 2026; his notes done (more men, beams and a camera on the strongroom), waiting for him to play again |
+| **[R28](rounds/R28_CAVES.md)** | Mission 12: CAVES (new). Beach, sea cave, caverns, the base's back door | Fable | Played by Gavin 25 Dec 2026; his notes done (the garrison eased), waiting for him to play again |
+| **[R29](rounds/R29_REVIEW.md)** | Hostile review of SHIPYARD, JUNGLE, PRISON, SUMMIT, TOWER and CAVES: one general pass, then each level | Fable | Done 25 Dec 2026. Gavin played PRISON, TOWER, SUMMIT, JUNGLE and CAVES the same day and his notes are done (each level's round file, "Feedback"; D-173 to D-179); **waiting for him to play them again** |
 | R30 on | Missions 13 and 14 (Lair ◆, Countdown ◆), then the finish | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.

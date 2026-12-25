@@ -485,6 +485,12 @@ public sealed record SensesDef
     /// <summary>Multiplies the seconds they take to notice someone at the edge of their view: above 1 is slower.</summary>
     public float EdgeTimeScale { get; init; } = 1f;
 
+    /// <summary>
+    /// Multiplies the seconds they take to notice someone anywhere in their view: above 1 is slower
+    /// (CAVES; Gavin, 25 Dec 2026: "Guards seemed to be abld to spot me quite easily").
+    /// </summary>
+    public float NoticeTimeScale { get; init; } = 1f;
+
     /// <summary>Multiplies how far the player's footsteps carry: below 1 is quieter.</summary>
     public float StepNoiseScale { get; init; } = 1f;
 

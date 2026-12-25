@@ -235,6 +235,11 @@ A normal guard has 100 health, so a pistol needs four body shots or one to the h
 - The crosshair's gap opens with the gun's spread. A scoped gun hides itself and the HUD masks the view to a circle.
 - `--hud-demo` draws everything at once from made-up state.
 
+### Speech and failure (25 Dec 2026)
+
+- **A line of the story is a subtitle.** What the radio or a loudspeaker says (a message with `Mission.RadioPrefix` or `SpeakerPrefix`) and what someone says as they hand something over (`SpokenLine.Story`) goes to the subtitle, not the message line. It is wrapped at spaces to the canvas (`HudRenderer.WrapEnd`), stacked upwards from where one row would sit, held for `HudDirector.StorySeconds` (1.5 s and 14 letters a second, 3.5 to 12 s), and nothing a guard says replaces it. A guard's own talk is as before: one row, 2.8 s, heard only if it carries to the player.
+- **Why a mission failed stays up.** `Mission.FailedBecause` is the first objective to fail and what failed it; `HudState.MissionFailedWhy` draws it over "MISSION FAILED" for as long as the player goes on.
+
 ## 6a. Sound
 
 - **Made in code.** The synth is PolyGunner's: layered oscillators with envelopes. Added: a room tail (four damped echoes), which is what makes a gunshot sound like it happened in a place; and a muffled copy of every sound.
@@ -455,6 +460,13 @@ Every command and every tool has tests with no window. Two parts of the rig are 
 - **Whose kill:** the mission compares every figure's health with the step before. A guard's round striking a figure is noted that step, so it isn't the player's. A blast is always counted as the player's (blasts have no owner yet). Practice targets and dummies count for nothing.
 - `MissionStats` counts time, shots (one a pull), hits by zone, kills and knock-outs apart, alarms, civilians harmed, hostages out and lost.
 - It allocates nothing in steady play; lines for the HUD are made only when something happens.
+
+### Rules a mission can ask for (R24 to 25 Dec 2026)
+
+- **Parties** (`MissionDef.Parties`, `GameSim.Parties.cs`): men of a wave who appear out of sight and come for the player, when the player stands in a box or an objective is done. `PartyDef.NeedsNotice` makes a box count only while somebody is after the player or the alarm rings, so a level can be crept past it (PRISON).
+- **A steel-cased device** (`DeviceDef.Armoured`): neither a bullet nor a blast breaks it. For the reader on a gate that a fight happens in front of; every other reader still jams its door when shot, and fails what it seals.
+- **A staged end** (`MissionDef.Finale`, `GameSim.Finale.cs`): quiet, the guards give up, the controls go dead, a line, the end. With `FinaleDef.AlliesClose` the allies first walk up to the player, the clock waits for one to arrive in plain sight, and the player is turned to face him (`PlayerBody.TurnTowards`).
+- **A mission's own senses** (`MissionDef.Senses`): how far and wide its guards see, how loud a footstep is, where dark begins, and `NoticeTimeScale`, which stretches the seconds they take to notice anyone.
 
 ### People who aren't guards
 

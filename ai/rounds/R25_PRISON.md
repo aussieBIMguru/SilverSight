@@ -159,7 +159,7 @@ Not heard: the theme, either half. The Chief's line and Hask's line (their clips
 
 Gavin: "Black site; I think it's impossible to get out without killing/knocking out or not being seen, it's very much a run/gun. I also often failed the mission randomly, I assume by triggering alarms, wasn't clear. It also didnt seem possible to get to my gear without being seen if that was intentional?"
 
-Asked how the escape should play, he chose **"Sneak to gear, then loud"** (D-170).
+Asked how the escape should play, he chose **"Sneak to gear, then loud"** (D-173; the readers and the failure reason are D-174).
 
 | Point | Sort | What was wrong | What was done |
 |---|---|---|---|

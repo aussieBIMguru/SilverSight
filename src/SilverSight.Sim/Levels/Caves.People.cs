@@ -9,8 +9,25 @@ namespace SilverSight.Sim.Levels;
 // parties who come down the tunnels at you as you get on.
 public static partial class Caves
 {
-    /// <summary>How far the garrison see, in metres: it is dark, and they are used to it. A first guess.</summary>
-    public const float DarkSightMetres = 28f;
+    /// <summary>
+    /// How far the garrison see, in metres: it is dark, and they are used to it. Eased after Gavin's first
+    /// play (25 Dec 2026, on Agent: "Guards seemed to be abld to spot me quite easily"): 28 → 22, which
+    /// in the dark is five and a half metres. Still a guess.
+    /// </summary>
+    public const float DarkSightMetres = 22f;
+
+    /// <summary>
+    /// How much further than that they see someone whose torch is lit: 1.6 (the usual) → 1.1. A standing
+    /// player's torch was seen at 45 m, which is across any chamber here and down most of a tunnel; now
+    /// it is 24 m. A second guess.
+    /// </summary>
+    public const float TorchSeenScale = 1.1f;
+
+    /// <summary>
+    /// How much longer than usual they take to notice someone, anywhere in their view and at its edge:
+    /// half as long again, and half as long again on top of that at the edge. Second guesses.
+    /// </summary>
+    public const float SlowNoticeScale = 1.5f, SlowEdgeScale = 1.5f;
 
     /// <summary>How much of a footstep carries here: rock and water give everything back. A first guess.</summary>
     public const float EchoStepScale = 1.15f;
@@ -139,8 +156,8 @@ public static partial class Caves
             Kit = [.. Enumerable.Repeat(ItemKind.Charge, ChargesIssued), ItemKind.Camera],
             // On under the rock from the first step in, out under the moon, and out while you crouch: no switch (R29). Softer than it was, so
             // that what is near is lit and not burnt white.
-            Torch = new TorchDef { StartsOn = true, DousedCrouching = true, OutUnderSky = true, Colour = new Vector3(1.3f, 1.24f, 1.08f), RangeMetres = 34f, ConeDegrees = 36f },
-            Senses = new SensesDef { SightMetres = DarkSightMetres, StepNoiseScale = EchoStepScale },
+            Torch = new TorchDef { StartsOn = true, DousedCrouching = true, OutUnderSky = true, Colour = new Vector3(1.3f, 1.24f, 1.08f), RangeMetres = 34f, ConeDegrees = 36f, SeenScale = TorchSeenScale },
+            Senses = new SensesDef { SightMetres = DarkSightMetres, StepNoiseScale = EchoStepScale, NoticeTimeScale = SlowNoticeScale, EdgeTimeScale = SlowEdgeScale },
 
             // A first guess: twelve minutes for someone who fights the whole way and does not stop to look.
             TargetSeconds = 720f,
