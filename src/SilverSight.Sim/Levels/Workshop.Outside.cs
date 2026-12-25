@@ -61,6 +61,7 @@ public static partial class Workshop
         Show(YardMain, "hoist.jib", MainDoor.X - 0.1f, YardZ0, MainDoor.X + 0.1f, YardZ0 + 1.5f, 4.75f, 4.95f, "wood_dark", 1f);
         Show(YardMain, "hoist.strut", MainDoor.X - 0.06f, YardZ0, MainDoor.X + 0.06f, YardZ0 + 0.12f, 4.75f, 5.3f, "wood_dark", 1f);
         Show(YardMain, "hoist.rope", MainDoor.X - 0.03f, YardZ0 + 1.17f, MainDoor.X + 0.03f, YardZ0 + 1.23f, LoadTop, 4.75f, "rope_rail", 0.5f);
+        b.Lamp("hoist.lamp", YardMain, new Vector3(MainDoor.X + 0.6f, 5.05f, YardZ0 + 1.6f), GasLamp * 1.2f, 13f);
         b.Crate(HoistLoad, YardMain, new Vector3(MainDoor.X - 0.8f, LoadTop - 1.1f, YardZ0 + 0.5f), new Vector3(MainDoor.X + 0.8f, LoadTop, YardZ0 + 1.9f), shots: 40);
 
         // The train: a string of lit carriages on the viaduct, that comes round (LevelDef.Passing).
@@ -84,8 +85,8 @@ public static partial class Workshop
         Thing(YardMain, "post", 7.9f, 29.5f, 8.1f, 29.7f, 4.8f, "metal_panel", 1f);
         Show(YardMain, "post.arm", 7.94f, 28.9f, 8.06f, 29.6f, 4.7f, 4.8f, "metal_panel", 1f);
         b.Lamp("yard.lamp", YardMain, new Vector3(8f, 4.55f, 28.9f), GasLamp, 15f);
-        b.Lamp("arch.lamp.w", YardMain, new Vector3(2.4f, 3.9f, YardZ0 + 0.35f), GasLamp, 11f);
-        b.Lamp("arch.lamp.e", YardMain, new Vector3(RangeDoor.X, 3.2f, YardZ0 + 0.35f), GasLamp * 0.8f, 9f);
+        b.Lamp("arch.lamp.w", YardMain, new Vector3(2.4f, 3.9f, YardZ0 + 0.6f), GasLamp * 1.3f, 14f);
+        b.Lamp("arch.lamp.e", YardMain, new Vector3(RangeDoor.X, 3.2f, YardZ0 + 0.6f), GasLamp, 11f);
         b.Lamp("stage.lamp", YardWest, new Vector3(YardX0 + 0.3f, 4.3f, 23f), GasLamp * 0.8f, 11f);
         b.Lamp("backgate.lamp", YardMain, new Vector3(YardX1 - 0.3f, 4.2f, 27f), GasLamp * 0.8f, 10f);
 

@@ -82,6 +82,9 @@ public static partial class Workshop
     private static readonly Vector3 RangeLamp = new(0.85f, 0.95f, 1f);
     private static readonly Vector3 NightZenith = new(0.035f, 0.04f, 0.06f), CityGlow = new(0.27f, 0.2f, 0.15f);
 
+    // The light the yard has with no lamp on it: the town's glow off the cloud. Enough to see the walls by.
+    private static readonly Vector3 YardAmbient = new(0.27f, 0.25f, 0.27f);
+
     private static readonly DoorDef SlidingDoors = new(DoorKind.Slide, "door_wood", OpenSeconds: 0.8f, HoldSeconds: 0f);
     private static readonly DoorDef PlankDoor = new(DoorKind.Swing, "door_wood", OpenSeconds: 0.5f, HoldSeconds: 0f);
     private static readonly DoorDef InnerDoor = new(DoorKind.Swing, "door_panel", OpenSeconds: 0.5f);
@@ -143,13 +146,13 @@ public static partial class Workshop
     /// <summary>The range: colder, lit from its far end.</summary>
     private static RoomDef Cold(RoomDef room) => room with
     {
-        Ambient = new Vector3(0.11f, 0.12f, 0.13f), TextureMetres = 2f, Fog = new FogDef(new Vector3(0.04f, 0.045f, 0.05f), 14f, 60f),
+        Ambient = new Vector3(0.17f, 0.18f, 0.2f), TextureMetres = 2f, Fog = new FogDef(new Vector3(0.04f, 0.045f, 0.05f), 14f, 60f),
     };
 
     /// <summary>Out in the rain at night: walls drawn once from the cobbles to their coping.</summary>
     private static RoomDef Open(RoomDef room) => room with
     {
-        OpenSky = true, Ambient = new Vector3(0.2f, 0.19f, 0.2f), LightCell = 2f, TextureMetres = WallTop, Fog = new FogDef(CityGlow * 0.55f, 14f, 70f),
+        OpenSky = true, Ambient = YardAmbient, LightCell = 2f, TextureMetres = WallTop, Fog = new FogDef(CityGlow * 0.55f, 14f, 70f),
     };
 
     /// <summary>
@@ -188,6 +191,7 @@ public static partial class Workshop
         b.Lamp("stair.lamp", steps[StairRisers / 2], new Vector3(-StairWidth / 2f, Vault - 0.3f, StairZ0 + StairRisers * StairTread / 2f), GasLamp * 0.6f, 6f);
         b.Lamp("range.lamp.s", range, new Vector3(12.65f, RangeCeiling - 0.15f, 13.4f), RangeLamp * 0.8f, 6.5f);
         b.Lamp("range.lamp.n", range, new Vector3(12.65f, RangeCeiling - 0.15f, 2.2f), RangeLamp * 1.1f, 7f);
+        b.Lamp("range.lamp.m", range, new Vector3(12.65f, RangeCeiling - 0.15f, 8f), RangeLamp * 0.7f, 6.5f);
     }
 
     /// <summary>The hoist's hatch in the loft's front wall, in X, and the height of its head.</summary>
@@ -239,7 +243,7 @@ public static partial class Workshop
         // The signal cabin: one room at the yard's level, its door on the north side.
         string cabin = b.Box(Cabin, YardX0 + Wall, CabinZ0 + Wall, CabinX1 - Wall, YardZ1 - Wall, 0f, 3f, CabinLook, room => room with
         {
-            Ambient = new Vector3(0.14f, 0.12f, 0.1f), TextureMetres = 3f, Fog = new FogDef(new Vector3(0.05f, 0.04f, 0.035f), 14f, 60f),
+            Ambient = new Vector3(0.21f, 0.18f, 0.15f), TextureMetres = 3f, Fog = new FogDef(new Vector3(0.05f, 0.04f, 0.035f), 14f, 60f),
         });
         b.Doorway(YardWest, cabin, CabinDoor, 1f, 2.1f, Frame, InnerDoor with { Window = true });
         b.Lamp("cabin.lamp", cabin, new Vector3(-5.3f, 2.85f, 34.8f), CabinLamp, 6.5f);
