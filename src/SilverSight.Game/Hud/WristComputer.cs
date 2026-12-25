@@ -15,7 +15,7 @@ public enum WristPage
     Kit,
     /// <summary>Health, armour, the clock and the count so far.</summary>
     Status,
-    /// <summary>Resume, start again, the test bays, difficulty, time of day, quit.</summary>
+    /// <summary>Resume, restart, options, quit to the desk, quit the game.</summary>
     Menu,
 }
 
@@ -52,7 +52,7 @@ public sealed class WristComputer
     public IReadOnlyList<string> Lines => _lines;
 
     /// <summary>The line picked out, on the menu page; −1 on the others, where nothing is chosen.</summary>
-    public int Selected => Page == WristPage.Menu ? Menu.Selected : -1;
+    public int Selected => Page != WristPage.Menu ? -1 : Sheets > 1 ? Menu.Selected - Sheet * SheetRows : Menu.Selected;
 
     /// <summary>What the page is headed with: the mission's name, or the page's.</summary>
     public string Title { get; private set; } = string.Empty;
@@ -91,6 +91,25 @@ public sealed class WristComputer
         }
 
         Write(sim);
+    }
+
+    /// <summary>What heads the menu page while the options are up.</summary>
+    public const string OptionsTitle = "OPTIONS    A D OR ENTER: CHANGE";
+
+    /// <summary>
+    /// A sideways key on the menu page's options changes the setting picked out, and is not a page turn.
+    /// True if the key was taken; then <see cref="PauseMenu.Settings"/> may have changed.
+    /// </summary>
+    public bool Adjust(int by, GameSim sim)
+    {
+        if (Page != WristPage.Menu || !Menu.InOptions)
+        {
+            return false;
+        }
+
+        Menu.Adjust(by);
+        Write(sim);
+        return true;
     }
 
     /// <summary>Which sheet of a long page is showing, from 0. A page that fits the screen has one.</summary>
@@ -161,6 +180,8 @@ public sealed class WristComputer
                 break;
 
             default:
+                // In the options the sideways keys change a setting, so the heading says so.
+                Title = Menu.InOptions ? OptionsTitle : Title;
                 _lines.AddRange(Menu.Lines);
                 break;
         }
@@ -173,7 +194,9 @@ public sealed class WristComputer
         }
 
         Sheets = _lines.Count <= ScreenRows ? 1 : (_lines.Count + SheetRows - 1) / SheetRows;
-        Sheet = Math.Clamp(Sheet, 0, Sheets - 1);
+
+        // A menu too long for the screen (the debug list) shows the sheet its pick is on.
+        Sheet = Page == WristPage.Menu && Sheets > 1 ? Menu.Selected / SheetRows : Math.Clamp(Sheet, 0, Sheets - 1);
         if (Sheets > 1)
         {
             int from = Sheet * SheetRows, count = Math.Min(SheetRows, _lines.Count - from);
@@ -189,7 +212,7 @@ public sealed class WristComputer
     }
 
     /// <summary>A label and its value, the value starting at a fixed column.</summary>
-    public static string Pair(string label, string value) => label.PadRight(16) + value;
+    public static string Pair(string label, string value, int column = 16) => label.PadRight(column) + value;
 
     /// <summary>The mark an objective is listed with.</summary>
     public static string MarkOf(ObjectiveState state) => state switch

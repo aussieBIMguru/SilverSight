@@ -109,7 +109,7 @@ public sealed partial class HudRenderer
             _text.Clear().Append("MISSION FAILED");
             canvas.Text(_text, Margin + 1, y + 1, Shadow);
             canvas.Text(_text, Margin, y, HitColour * pulse);
-            _text.Clear().Append("ESC, THEN ABANDON THE CASE");
+            _text.Clear().Append("ESC, THEN RESTART MISSION");
             canvas.Text(_text, Margin + 1, y + PixelFont.LineHeight + 1, Shadow);
             canvas.Text(_text, Margin, y + PixelFont.LineHeight, Ink * 0.7f);
         }
