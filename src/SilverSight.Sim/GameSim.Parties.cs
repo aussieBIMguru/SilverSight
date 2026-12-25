@@ -60,7 +60,7 @@ public sealed partial class GameSim
                 && (party.Heights.Length != 2 || (Player.Position.Y >= party.Heights[0] && Player.Position.Y <= party.Heights[1]))
                 && (!party.NeedsNotice || Guards.Hunting || Guards.AlarmOn);
             bool after = false;
-            if (party.After is string id && Mission.StateOf(id) == ObjectiveState.Done)
+            if (party.After is string id && (party.AfterCount > 0 ? Mission.DevicesDealtWith(this, id) >= party.AfterCount : Mission.StateOf(id) == ObjectiveState.Done))
             {
                 // The clock starts when the objective is first seen done.
                 _partyDue[i] = _partyDue[i] > 0.0 ? _partyDue[i] : Seconds + party.AfterSeconds + 1e-3;
@@ -101,7 +101,7 @@ public sealed partial class GameSim
         if (PartiesOut > 0 && _partyPressIn <= 0f)
         {
             _partyPressIn = PartyPressSeconds;
-            Guards.PressOn(SiegeDef.FirstWave, Player.Position, Player.Room);
+            Guards.PressOn(mission.PartiesPressFrom > 0 ? mission.PartiesPressFrom : SiegeDef.FirstWave, Player.Position, Player.Room);
         }
     }
 

@@ -321,6 +321,7 @@ public sealed partial class GameSim
         StepClocks(stepSeconds);
         StepTannoy();
         StepCollapse();
+        StepSetPieces();
         StepTraps(stepSeconds);
         StepLeavers();
         StepOverhead();

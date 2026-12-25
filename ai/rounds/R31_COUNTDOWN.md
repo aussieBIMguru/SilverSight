@@ -303,6 +303,8 @@ Not touched: `Voices.cs`, `PoseClip.cs`, `LevelDef.cs`, `Cases`, `StoryBook*`, `
 
 ## Feedback
 
+The hostile review and what it changed are in [`R34_COUNTDOWN.md`](R34_COUNTDOWN.md); where the two differ, that file is the later.
+
 ## Result
 
 Open: waiting for the merge, and for Gavin to play it.

@@ -29,21 +29,26 @@ public sealed class CountdownPlayTests(ITestOutputHelper output)
     internal static readonly (float X, float Z)[] ToGuidance = [(-8.5f, -14.5f), (-11.75f, -14.5f), (-11.75f, -12.5f), (-11.75f, -2.5f), (-8.5f, -2.5f), (-7.3f, -7.3f), (4f, -7.7f)];
 
     // Through the gate, down the east stair onto gantry two, and round to its terminal.
-    internal static readonly (float X, float Z)[] ToFuel = [(7.3f, -7.3f), (7.3f, 3f), (11.75f, 3f), (11.75f, 0.5f), (11.75f, -9f), (8.5f, -8.5f), (7.3f, -6f), (7.3f, 7.2f), (6f, 7.8f)];
+    internal static readonly (float X, float Z)[] ToFuel = [(7.3f, -7.3f), (7.3f, 3f), (11.75f, 3f), (11.75f, 0.5f), (11.75f, -9f), (9f, -8.5f), (8.7f, -7.2f), (7.3f, -6f), (7.3f, 8.2f), (6f, 8.3f)];
 
     // Through the gate and down the west stair to its foot.
     internal static readonly (float X, float Z)[] DownTheWestStair = [(-7.3f, 7.3f), (-7.3f, 3f), (-11.75f, 3f), (-11.75f, 0.5f), (-11.75f, -9f)];
 
     // Onto gantry one: through Corvane's door if it stands open, or round by the pump room.
     internal static readonly (float X, float Z)[] ByCorvanesDoor = [(-10.6f, -8.5f), (-8.4f, -8.5f)];
-    internal static readonly (float X, float Z)[] RoundByThePumps = [(-15f, -9f), (-15f, -12.3f), (-12f, -12.3f), (-6f, -12.3f), (-6f, -8.6f)];
+    internal static readonly (float X, float Z)[] RoundByThePumps = [(-15f, -9f), (-15f, -12.3f), (-12f, -12.3f), (-6f, -12.3f), (-6f, -8.8f), (-8f, -8.8f)];
 
     // Round gantry one to its terminal, then through the gate, down the pit's stair and into the pit.
     internal static readonly (float X, float Z)[] ToTheClamps = [(-7.6f, -7.3f), (-7.6f, 0.9f), (-8.2f, 2f)];
     internal static readonly (float X, float Z)[] DownToThePit = [(-7.3f, 7.3f), (7.5f, 7.3f), (7.5f, 11.75f), (4f, 11.75f), (-7.5f, 11.75f), (-7.5f, 8f)];
 
     // Out by the trench.
-    internal static readonly (float X, float Z)[] OutByTheTrench = [(8.3f, 0f), (12f, 0f), (18f, 1.2f), (24f, 0f), (40f, 0f), (47f, -1.2f), (53f, -1.2f), (57f, 0f), (64f, 0f), (72f, 0f)];
+    // Out by the trench, round each piece of its roof as it comes down: they land on alternate sides.
+    internal static readonly (float X, float Z)[] OutByTheTrench =
+    [
+        (3f, 7.6f), (7.7f, 7.3f), (8.5f, 6f), (8.5f, 1.6f), (8.3f, 0f), (12f, 0f), (15f, 0.8f), (18.2f, 0.8f), (21.5f, -1.7f), (24.5f, -1.8f), (28f, 1.7f), (32.2f, 1.8f), (35f, -1.7f), (39f, -1.8f),
+        (42f, 1.7f), (45.6f, 1.7f), (49f, -1.6f), (54f, -1.7f), (57f, 0f), (64f, 0f), (72f, 0f),
+    ];
 
     /// <summary>Works a launch terminal from where the player stands.</summary>
     internal static void Work(CavesRun run, GameSim sim, int gantry, string objective)
@@ -55,16 +60,18 @@ public sealed class CountdownPlayTests(ITestOutputHelper output)
     }
 
     /// <summary>Walks to each junction box in the pit and cuts it, from the foot of the pit's stair.</summary>
+    // Round the pit to each junction box in turn, into its alcove from in front: west, the apron, east, south.
+    internal static readonly ((float X, float Z)[] Way, int Box)[] RoundTheBoxes =
+    [
+        ([(-7.7f, 6f), (-7.7f, 0f), (-8.5f, 0f)], 0),
+        ([(-7.7f, 0f), (-7.7f, -7.3f), (-7.7f, -15f), (-8.5f, -15f)], 3),
+        ([(-7.7f, -15f), (-7.7f, -11f), (7.7f, -11f), (7.7f, -3.5f), (8.5f, -3.5f)], 1),
+        ([(7.7f, -3.5f), (7.9f, -1.9f), (8.5f, 1f), (8.5f, 6f), (7.7f, 7.3f), (3f, 7.6f), (3f, 8.5f)], 2),
+    ];
+
     internal static void CutTheBoxes(CavesRun run, GameSim sim)
     {
-        ((float X, float Z)[] Way, int Box)[] round =
-        [
-            ([(-8.4f, 6f), (-8.4f, 0f)], 0),
-            ([(-8.4f, -7.3f), (-8.4f, -15f)], 3),
-            ([(-8.4f, -11f), (8.5f, -11f), (8.55f, -7.3f), (8.55f, 3.5f)], 1),
-            ([(8.4f, 7.3f), (3f, 8.2f)], 2),
-        ];
-        foreach (((float X, float Z)[] way, int box) in round)
+        foreach (((float X, float Z)[] way, int box) in RoundTheBoxes)
         {
             run.Walk(way);
             Vector2 at = Silo.BoxesAt[box].At;
@@ -119,7 +126,7 @@ public sealed class CountdownPlayTests(ITestOutputHelper output)
         float left = sim.ClockLeft(Silo.LaunchClock);
         Work(run, sim, 1, "stop");
         Assert.Equal(GameSim.ClockPhase.Stopped, sim.ClockPhaseOf(Silo.LaunchClock));
-        Assert.Null(sim.Waiting);
+        Assert.Equal(GameSim.ShutterLabel, sim.Waiting?.Label);
         Assert.Equal((ellery ? 3 : 2), sim.ClockAdds);
 
         run.Walk(DownToThePit);

@@ -381,6 +381,16 @@ public static class TextureCatalog
         new("ship_wheel", Tiling.None, FreighterPainters.ShipWheel),
         new("boat_hull", Tiling.Across, FreighterPainters.BoatHull),
         new("ship_port", Tiling.None, FreighterPainters.ShipPort),
+
+        // COUNTDOWN, from its review (R34)
+        new("trench_rubble", Tiling.Both, SiloExtraPainters.TrenchRubble),
+        new("blast_shield", Tiling.None, SiloExtraPainters.BlastShield),
+        new("meridian_phone", Tiling.None, SiloExtraPainters.MeridianPhone),
+        new("deck_three", Tiling.None, SiloExtraPainters.DeckThree),
+        new("deck_two", Tiling.None, SiloExtraPainters.DeckTwo),
+        new("deck_one", Tiling.None, SiloExtraPainters.DeckOne),
+        new("deck_down", Tiling.None, SiloExtraPainters.DeckDown),
+        new("pump_gauges", Tiling.None, SiloExtraPainters.PumpGauges),
     ];
 }
 

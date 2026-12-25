@@ -8015,7 +8015,9 @@
       "Changes": [],
       "Ride": null,
       "Duel": null,
-      "Bypass": null
+      "Bypass": null,
+      "Falls": [],
+      "PartiesPressFrom": 0
     },
     "Passing": null,
     "NoFallDamage": false,

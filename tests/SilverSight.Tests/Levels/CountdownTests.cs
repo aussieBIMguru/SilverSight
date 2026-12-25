@@ -205,7 +205,11 @@ public sealed class CountdownTests(ITestOutputHelper output)
         FigureDef[] guards = [.. def.Figures.Where(figure => figure.Guard is not null)];
         Assert.All(guards, guard => Assert.StartsWith("garrison", guard.Outfit));
         Assert.Equal(7, guards.Count(guard => guard.Guard!.Wave == 0));
-        Assert.Equal(32, guards.Length);
+
+        // R34: forty-one, with the pairs who come as the gates go up and as the junction boxes go.
+        Assert.Equal(41, guards.Length);
+        Assert.Equal(7, def.Mission.Parties.Length);
+        Assert.Equal(6 + 2 * 4, guards.Count(guard => guard.Guard!.Wave is Silo.WavePit or Silo.PartyPit or Silo.PartyReadyOne or Silo.PartyReadyTwo or Silo.PartyReadyThree));
         Assert.All(def.Mission.Parties, party => Assert.Equal(2, guards.Count(guard => guard.Guard!.Wave == party.Wave)));
         Assert.All(guards.Where(guard => guard.Guard!.Wave > 0), guard => Assert.True(guard.Guard!.Hidden));
 
@@ -234,6 +238,69 @@ public sealed class CountdownTests(ITestOutputHelper output)
         Assert.All(tannoy.Sets, set => Assert.True(set.Lines.Length >= 4 && set.Lines.Distinct().Count() == set.Lines.Length));
         Assert.All(tannoy.Sets.SelectMany(set => set.Lines).Concat(mission.Collapse!.Lines.Select(line => line.Text)), line => Assert.True(line.Length <= 110, $"Too long to read: '{line}'."));
         Assert.True(mission.Collapse!.Lines[^1].AtSeconds < mission.Collapse.FallSeconds);
+    }
+
+    [Fact]
+    public void EverythingSaid_HasAClip_VarrickInAVoiceOfHisOwn_AndEllerysCodeInHers()
+    {
+        // R34. R31 made no clips: thirty-odd lines were subtitles in silence, and Varrick would have
+        // spoken in whichever guard's voice his number gave him.
+        Level level = Build(Silo.BothBay);
+        MissionDef mission = level.Def.Mission!;
+        IReadOnlyList<SilverSight.Game.Audio.VoiceLine> lines = SilverSight.Game.Audio.Voices.AllLines();
+        string? folder = SilverSight.Game.Audio.Voices.FindFolder();
+        Assert.NotNull(folder);
+        void Has(string voice, string text)
+        {
+            Assert.Contains(lines, line => line.Voice == voice && line.Text == text);
+            Assert.True(File.Exists(Path.Combine(folder, SilverSight.Game.Audio.Voices.Name(voice, text) + ".wav")), $"No clip of '{text}' in the voice '{voice}'.");
+        }
+
+        string[] radio = [.. mission.Objectives.Select(objective => objective.Radio).OfType<string>(), .. mission.Cues.Select(cue => cue.Line)];
+        Assert.Equal(12, radio.Length);
+        Assert.Equal(SilverSight.Game.Audio.Voices.Radio, SilverSight.Game.Audio.Voices.RadioOf(mission));
+        Assert.All(radio, line => Has(SilverSight.Game.Audio.Voices.Radio, line));
+
+        // Varrick: every line of the loudspeakers and of the telephone, in his own voice, which is no
+        // guard's and is treated as a loudspeaker's would be.
+        int varrick = CavesRun.Figure(level, Silo.Varrick);
+        string his = SilverSight.Game.Audio.Voices.OfSpeaker(level, [], People.SpeakerOf(varrick));
+        Assert.Equal(SilverSight.Game.Audio.Voices.VarrickVoice, his);
+        Assert.DoesNotContain(his, SilverSight.Game.Audio.Voices.Guards);
+        Assert.True(SilverSight.Game.Audio.Voices.IsRadio(his));
+        string[] said = [.. mission.Tannoy!.Sets.SelectMany(set => set.Lines), .. mission.Collapse!.Lines.Select(line => line.Text)];
+        Assert.Equal(25, said.Length);
+        Assert.All(said, line => Has(his, line));
+
+        // Ellery's code is sent as a radio line on a mission whose radio is not hers. There is no clip
+        // of it in the usual voice, and there is one in hers: that is the one that is played.
+        Assert.False(File.Exists(Path.Combine(folder, SilverSight.Game.Audio.Voices.Name(SilverSight.Game.Audio.Voices.Radio, Silo.ElleryLine) + ".wav")));
+        Has(SilverSight.Game.Audio.Voices.ChiefRadio, Silo.ElleryLine);
+    }
+
+    [Fact]
+    public void Varrick_StandsAtHisMicrophone_AndTheClipsOfHisLastSceneAreTheirOwn()
+    {
+        // He was one still pose from the lift to the floor going (R31). The three clips are found by
+        // name, are not the idle clip, and differ from one another in the arm that holds the receiver.
+        string[] names = ["at_microphone", "telephone", "telephone_dead"];
+        SilverSight.Sim.Bodies.PoseClip idle = SilverSight.Sim.Bodies.Poses.Find("idle");
+        Assert.Same(idle, SilverSight.Sim.Bodies.Poses.Find("no_such_clip"));
+        Assert.All(names, name => Assert.Equal(name, SilverSight.Sim.Bodies.Poses.Find(name).Name));
+        Assert.Equal(names.Length, names.Select(name => SilverSight.Sim.Bodies.Poses.Find(name)).Distinct().Count());
+
+        Level level = Build();
+        Assert.Equal("at_microphone", level.Def.Mission!.Tannoy!.Clip);
+        Assert.Equal(["telephone", "", "", "telephone_dead"], level.Def.Mission.Collapse!.Lines.Select(line => line.Clip));
+        GameSim sim = Quiet(level);
+        int varrick = CavesRun.Figure(level, Silo.Varrick);
+        Run(sim, level.Def.Mission.Tannoy.FirstSeconds + 0.5f);
+        Assert.Equal("at_microphone", sim.Figures.States[varrick].ClipName);
+
+        // The telephone is red, big enough to see through the glass, and its dial is the symbol.
+        PropDef phone = level.Def.Props.Single(prop => prop.Id == Silo.BoothPhone);
+        Assert.Equal("meridian_phone", phone.Texture);
+        Assert.True(phone.Max.X - phone.Min.X >= 0.5f);
     }
 
     [Theory]

@@ -29,12 +29,36 @@ public sealed class LevelState
         Steam = new float[level.Rooms.Count];
         MovingLightOff = new bool[level.MovingLights.Count];
         PropShift = new System.Numerics.Vector3[level.Props.Count];
+        PropLift = new float[level.Props.Count];
+
+        // What a mission has come down later (FallDef) is not there until it does.
+        foreach (FallDef fall in level.Def.Mission?.Falls ?? [])
+        {
+            for (int prop = 0; prop < PropGone.Length; prop++)
+            {
+                PropGone[prop] |= level.Props[prop].Def.Id == fall.Prop;
+            }
+        }
     }
+
+    /// <summary>
+    /// How far each prop is above where it stands, in metres (below, if negative): a missile on its
+    /// way up, a floor on its way down, a rock on its way to the ground (R34). Only turned props and
+    /// crates are drawn one by one and so can be seen to move.
+    /// </summary>
+    public float[] PropLift { get; }
+
+    /// <summary>How far from its place a prop may be and still be met there by bodies and bullets, in metres.</summary>
+    public const float PropAwayMetres = 0.5f;
+
+    /// <summary>True while a prop is far enough from where it stands that nothing meets it there.</summary>
+    public bool PropAway(int prop) => MathF.Abs(PropLift[prop]) > PropAwayMetres;
 
     /// <summary>
     /// How far each prop is drawn from where the level put it: for scenery the sim moves (LAIR's car on
     /// its line; FREIGHTER's boat going down its falls, <see cref="SceneChangeDef.Moves"/>). Only looked
-    /// at: rays and bodies know a prop where it was built. (Two branches each added this; they are one.)
+    /// at: rays and bodies know a prop where it was built, unlike <see cref="PropLift"/>, which takes a
+    /// prop out of the way of bodies and bullets once it has gone far enough.
     /// </summary>
     public System.Numerics.Vector3[] PropShift { get; }
 

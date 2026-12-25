@@ -119,8 +119,15 @@ public static partial class Countdown
     private static readonly DoorDef Steel = new(DoorKind.Swing, "door_metal", OpenSeconds: 0.6f);
     private static readonly DoorDef LiftDoors = new(DoorKind.Slide, "lift_door", OpenSeconds: 0.9f, HoldSeconds: 0f, StartsOpen: true);
 
-    // Locked, with no reader: the mission lets each go when its stage is done (MissionDef.Unlocks).
-    private static readonly DoorDef Gate = new(DoorKind.Slide, "hazard_door", OpenSeconds: 0.9f, HoldSeconds: 0f, Locked: true);
+    /// <summary>
+    /// Seconds a gantry's gate takes to rise far enough to get under, once its terminal is worked (R34).
+    /// The count runs through it, and whoever is coming has that long to arrive. A first guess.
+    /// </summary>
+    public const float GateSeconds = 14f;
+
+    // Locked, with no reader: the mission lets each go when its stage is done (MissionDef.Unlocks). A
+    // gantry's gate is a blast door on a motor: it is passable when four fifths up (DoorRules.BlocksBodiesBelow).
+    private static readonly DoorDef Gate = new(DoorKind.Lift, "hazard_door", OpenSeconds: GateSeconds / DoorRules.BlocksBodiesBelow, HoldSeconds: 0f, Locked: true);
     private static readonly DoorDef Shutter = new(DoorKind.Lift, "door_blast", OpenSeconds: 1.5f, HoldSeconds: 0f, Locked: true);
     private static readonly DoorDef TrenchLeaf = new(DoorKind.Lift, "hazard_door", OpenSeconds: 1.6f, HoldSeconds: 0f, Locked: true);
 
@@ -250,8 +257,61 @@ public static partial class Countdown
             b.Scenery($"{room}.{name}.e", room, new Vector3(Core, y0, -Core), new Vector3(Core + Thick, y1, Core), "silo_wall", Ceiling);
         }
 
-        Walls("below", PitY, floor);
-        Walls("above", top, SiloTop);
+        // R34: the silo's wall is not blank above and below. Where another gantry is, the wall is open
+        // and the gantry is there to be seen: its deck, its rail, its back wall and its roof. (Nobody
+        // is on it: a room here still cannot look into another through a floor.)
+        void Recess(float deck)
+        {
+            string name = $"{room}.deck{deck:0}";
+            float roof = deck + Ceiling;
+            (string Side, float X0, float Z0, float X1, float Z1)[] ring =
+            [
+                ("n", -Ring, -Ring, Ring, -Core), ("s", -Ring, Core, Ring, Ring), ("w", -Ring, -Core, -Core, Core), ("e", Core, -Core, Ring, Core),
+            ];
+            foreach ((string side, float x0, float z0, float x1, float z1) in ring)
+            {
+                b.Scenery($"{name}.floor.{side}", room, new Vector3(x0, deck - 0.25f, z0), new Vector3(x1, deck, z1), "gantry_grate", Ceiling);
+                b.Scenery($"{name}.roof.{side}", room, new Vector3(x0, roof, z0), new Vector3(x1, roof + 0.25f, z1), "concrete_wall", Ceiling);
+            }
+
+            b.Scenery($"{name}.back.n", room, new Vector3(-Ring - Thick, deck, -Ring - Thick), new Vector3(Ring + Thick, roof, -Ring), "silo_wall", Ceiling);
+            b.Scenery($"{name}.back.s", room, new Vector3(-Ring - Thick, deck, Ring), new Vector3(Ring + Thick, roof, Ring + Thick), "silo_wall", Ceiling);
+            b.Scenery($"{name}.back.w", room, new Vector3(-Ring - Thick, deck, -Ring), new Vector3(-Ring, roof, Ring), "silo_wall", Ceiling);
+            b.Scenery($"{name}.back.e", room, new Vector3(Ring, deck, -Ring), new Vector3(Ring + Thick, roof, Ring), "silo_wall", Ceiling);
+
+            const float Rail = 1.1f, Bar = 0.06f;
+            b.Scenery($"{name}.rail.n", room, new Vector3(-Core, deck, -Core - Bar), new Vector3(Core, deck + Rail, -Core), "railing", Rail);
+            b.Scenery($"{name}.rail.s", room, new Vector3(-Core, deck, Core), new Vector3(Core, deck + Rail, Core + Bar), "railing", Rail);
+            b.Scenery($"{name}.rail.w", room, new Vector3(-Core - Bar, deck, -Core), new Vector3(-Core, deck + Rail, Core), "railing", Rail);
+            b.Scenery($"{name}.rail.e", room, new Vector3(Core, deck, -Core), new Vector3(Core + Bar, deck + Rail, Core), "railing", Rail);
+        }
+
+        // The wall in bands, from the pit's floor to the doors: solid except across this room's own
+        // height and across each other gantry's.
+        List<(float From, float To, float Deck)> open = [(floor, top, float.NaN)];
+        foreach (float deck in (float[])[GantryOneY, GantryTwoY, GantryThreeY])
+        {
+            if (deck < floor || deck > top)
+            {
+                open.Add((deck, deck + Ceiling, deck));
+            }
+        }
+
+        open.Sort((a, c) => a.From.CompareTo(c.From));
+        float wallFrom = PitY;
+        int band = 0;
+        foreach ((float from, float to, float deck) in open)
+        {
+            Walls($"wall{++band}", wallFrom, from);
+            if (!float.IsNaN(deck))
+            {
+                Recess(deck);
+            }
+
+            wallFrom = MathF.Max(wallFrom, to);
+        }
+
+        Walls($"wall{++band}", wallFrom, SiloTop);
         if (floor > PitY)
         {
             b.Scenery($"{room}.bottom", room, new Vector3(-Core, PitY - 0.3f, -Core), new Vector3(Core, PitY, Core), "trench_floor", Ceiling);
@@ -456,10 +516,31 @@ public static partial class Countdown
             Ambient = new Vector3(0.34f, 0.33f, 0.36f), TextureMetres = 3.2f, RailTexture = "glass_wall", RailHeight = BoothGlass,
         });
         b.Link(apron, booth, fence: true, head: PitY + BoothGlass);
-        string vestibule = b.Box(Vestibule, BoothHalf + 0.5f, BoothZ0, BoothHalf + 3.5f, -19.9f, PitY, PitY + 3f, Desks, Indoors(3f));
+
+        // The vestibule is against the booth's east side, and what is between them is the same glass
+        // (R34): from it you watch him telephone, and nobody gets at him. R31 had a doorway here, by
+        // which he could be shot the moment his shutter was up, and the story's last scene with him.
+        string vestibule = b.Box(Vestibule, BoothHalf, BoothZ0, BoothHalf + 3.5f, -19.9f, PitY, PitY + 3f, Desks, room => Indoors(3f)(room) with { RailTexture = "glass_wall", RailHeight = BoothGlass });
         b.Doorway(apron, vestibule, ShutterDoor, 1.4f, 2.3f, Frame, Shutter);
-        b.Doorway(vestibule, booth, new Vector2(BoothHalf + 0.25f, -22f), 1.2f, 2.2f, Frame);
+        b.Link(vestibule, booth, fence: true, head: PitY + BoothGlass);
+
+        // Two ready rooms off the pit (R34), where the men who come as the junction boxes go are until
+        // they come: a place for them to come out of that is not a gate.
+        Func<RoomDef, RoomDef> ready = room => Indoors()(room) with { Hum = 0.3f };
+        string west = b.Box(ReadyWest, -16.5f, -4.5f, -WellNear, 4.5f, PitY, PitY + Ceiling, Well, ready);
+        string east = b.Box(ReadyEast, WellNear, -18.5f, 16.5f, -12f, PitY, PitY + Ceiling, Well, ready);
+        b.Doorway(w, west, ReadyWestDoor, 1.3f, 2.2f, Frame, Steel);
+        b.Doorway(apron, east, ReadyEastDoor, 1.3f, 2.2f, Frame, Steel);
     }
+
+    /// <summary>The two ready rooms off the pit, and their doors in plan.</summary>
+    public const string ReadyWest = "ready.w", ReadyEast = "ready.e";
+
+    /// <inheritdoc cref="ReadyWest"/>
+    public static Vector2 ReadyWestDoor => new(-Ring - 0.25f, -3f);
+
+    /// <inheritdoc cref="ReadyWest"/>
+    public static Vector2 ReadyEastDoor => new(Ring + 0.25f, -15.5f);
 
     /// <summary>The booth in plan, how high its glass stands, and how far down the drop under its floor goes.</summary>
     public const float BoothHalf = 4f, BoothZ0 = -23.5f, BoothGlass = 2.8f, BoothDropY = -6f;

@@ -265,7 +265,8 @@ public static class Poses
             }
         }
 
-        return Clips["idle"];
+        // A story's own (StoryClips.cs, R34), last: a man at a microphone, on a telephone.
+        return StoryClips.Find(name) ?? Clips["idle"];
     }
 }
 
