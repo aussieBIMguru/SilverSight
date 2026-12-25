@@ -239,6 +239,8 @@ public static partial class Jungle
             },
             Finale = new FinaleDef
             {
+                // They walk up to you, and you are turned to look at the nearest, before the line.
+                AlliesClose = true,
                 Message = "THE CAMP HAS FALLEN",
                 Line = "I'm sorry, Sparrow. It has to be somebody.",
             },

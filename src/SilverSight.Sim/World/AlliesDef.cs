@@ -120,4 +120,24 @@ public sealed record FinaleDef
 
     /// <summary>Seconds from the beginning until it is over.</summary>
     public float EndSeconds { get; init; } = 12f;
+
+    /// <summary>
+    /// True where the allies come up to the player before they turn, and the player is turned to face the
+    /// nearest of them (JUNGLE; Gavin, 25 Dec 2026: "ideally at least one commando comes up to you before
+    /// you get captured and you face them, as otherwise you just cant see why the mission ends that
+    /// way"). The seconds above are then counted from the moment one of them has reached the player.
+    /// </summary>
+    public bool AlliesClose { get; init; }
+
+    /// <summary>With <see cref="AlliesClose"/>: how near, in plain sight, one of them must come for that, in metres.</summary>
+    public float MeetMetres { get; init; } = 3.4f;
+
+    /// <summary>With <see cref="AlliesClose"/>: how far from the player each of them stops, in metres.</summary>
+    public float StandOffMetres { get; init; } = 2.3f;
+
+    /// <summary>With <see cref="AlliesClose"/>: the longest the end waits for one of them to arrive, in seconds; then it goes on without.</summary>
+    public float MeetWaitSeconds { get; init; } = 25f;
+
+    /// <summary>With <see cref="AlliesClose"/>: how fast the player is turned to face them, in degrees a second.</summary>
+    public float FaceDegreesPerSecond { get; init; } = 140f;
 }

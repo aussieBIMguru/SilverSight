@@ -183,6 +183,22 @@ public sealed class JungleRuleTests(ITestOutputHelper output)
         Assert.DoesNotContain(sim.Guards.All, guard => sim.Figures.States[guard.Figure].Solid && guard.Mind is not (GuardMind.HandsUp or GuardMind.Reserve));
         Assert.False(sim.FinaleHolds);
 
+        // The commandos come up to the player, wherever they were, and the moment waits for the first of
+        // them (Gavin, 25 Dec 2026: "ideally at least one commando comes up to you before you get
+        // captured and you face them, as otherwise you just cant see why the mission ends that way").
+        int Figure(string id) => Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == id);
+        float NearestCommando() => Jungle.Commandos.Select(Figure).Where(figure => sim.Figures.States[figure].Solid)
+            .Min(figure => Vector3.Distance(sim.Figures.States[figure].Position, sim.Player.Position));
+        float far = NearestCommando();
+        Assert.True(far > 6f, $"A commando was already beside the player: {far:0.0} m.");
+        Assert.False(sim.FinaleMet);
+        JungleTests.Run(sim, 40f, () => sim.FinaleMet);
+        Assert.True(sim.FinaleMet);
+        Assert.False(sim.FinaleHolds);
+        FinaleDef finale = level.Def.Mission!.Finale!;
+        Assert.True(NearestCommando() < finale.MeetMetres, $"The end went on with the nearest commando {NearestCommando():0.0} m off.");
+        output.WriteLine($"The nearest commando was {far:0.0} m off as the camp fell, and reached the player {sim.Seconds:0.0} s into the test.");
+
         // Then the player can do nothing, the line is said, and it ends as a mission done.
         JungleTests.Run(sim, 6f, () => sim.FinaleHolds);
         Assert.True(sim.FinaleHolds);
@@ -192,6 +208,16 @@ public sealed class JungleRuleTests(ITestOutputHelper output)
         {
             sim.Step(new PlayerCommand(new Vector2(0f, 1f), 0.1f, 0f, CommandButtons.Fire), Step);
         }
+
+        // Turned to face him, whatever was pressed: he is in the middle of the view, with his gun on you.
+        int near = Jungle.Commandos.Select(Figure).Where(figure => sim.Figures.States[figure].Solid)
+            .MinBy(figure => Vector3.Distance(sim.Figures.States[figure].Position, sim.Player.Position));
+        Vector3 toHim = sim.Figures.States[near].Position - sim.Player.Position;
+        float off = MathF.Abs(MathF.IEEERemainder(MathF.Atan2(-toHim.X, -toHim.Z) - sim.Player.Yaw, MathF.Tau)) * 180f / MathF.PI;
+        Assert.True(off < 12f, $"The player ends looking {off:0}° away from the nearest commando.");
+        Vector3 toPlayer = -toHim;
+        float his = MathF.Abs(MathF.IEEERemainder(MathF.Atan2(-toPlayer.X, -toPlayer.Z) - sim.Figures.States[near].Yaw, MathF.Tau)) * 180f / MathF.PI;
+        Assert.True(his < 20f, $"The nearest commando ends facing {his:0}° away from the player.");
 
         Assert.Equal(stood, sim.Player.Position);
         Assert.Contains(Mission.RadioPrefix + "I'M SORRY, SPARROW. IT HAS TO BE SOMEBODY.", sim.Messages);

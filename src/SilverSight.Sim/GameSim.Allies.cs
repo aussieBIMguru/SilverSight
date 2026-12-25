@@ -106,6 +106,23 @@ public sealed partial class GameSim
                 continue;
             }
 
+            if (FinaleBegun && Level.Def.Mission?.Finale is { AlliesClose: true } finale)
+            {
+                // The fighting is over: they come up to the player, each from where he is, and stop a
+                // couple of paces short. Sent again only when the player has moved, so that a man is
+                // not made to plan his way afresh every step.
+                Vector3 from = body.Position - Player.Position;
+                from.Y = 0f;
+                float away = from.Length();
+                Vector3 stop = away > finale.StandOffMetres ? Player.Position + from / away * finale.StandOffMetres : body.Position;
+                if (Vector3.DistanceSquared(stop, ally.AllyGoal) > 1f)
+                {
+                    People.SendAlly(ally, stop);
+                }
+
+                continue;
+            }
+
             if (def.Lines.Length > 0 && def.Lines[_allyLine].Length > 0)
             {
                 string[] line = def.Lines[_allyLine];
