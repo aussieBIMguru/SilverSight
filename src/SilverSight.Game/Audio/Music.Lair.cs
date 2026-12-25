@@ -2,21 +2,27 @@ using SilverSight.Engine.Audio;
 
 namespace SilverSight.Game.Audio;
 
-// LAIR's own theme. How it differs from the rest (Gavin, 24 Dec 2026: "be careful with further tracks
-// not to just use exact riff/feel as before"): it is the only one with seven beats in the bar, counted
-// four and three, and the only one on C sharp. What carries the tune is a music box (STORY, the music:
-// Corvane is "too perfect, like a music box"): the game's motif a semitone down, every note exactly
-// where it is written and exactly as loud as the last, over a machine that is not a kit: one piston
-// stroke on the one and one on the five, a hiss of steam after each, and a drone of two notes a fifth
-// apart that beats slowly against itself, as a big motor does heard through rock. While it is quiet that
-// is all there is, and the box plays the motif once in six bars and then its own answer, the motif
-// upside down. When they are after you the machine doubles: a low string figure in quavers that goes
-// root, fifth, sixth and never lands, struck iron on the four-and-three, brass in octaves holding the
-// drone's two notes a bar each, and the box goes on over all of it at the same pace and the same
-// loudness as before, which is the point of it. Ours; it quotes nobody.
+// LAIR's own theme, written again for the band (Gavin, 25 Dec 2026: the later themes were thin and
+// quiet; "driving beat and riffs, elec/heavy guitar"; the last two missions the biggest). It had been a
+// music box over a piston and a drone, and all but silent.
+//   Riff:  a stamp in seven. A chord on the low C sharp, three chugs, the chord again, and the flat
+//          third and fourth picked on the way to the bar's last three beats, which are a chord on A
+//          galloped and a chord on G sharp. The answering bar turns its tail down (E, D sharp) and ends
+//          on B and on the D a semitone over home. Twenty-four strokes in two bars.
+//   Key:   C sharp minor.
+//   Pace:  seven crotchets to the bar, counted four and three, at 104: the slowest and the heaviest, the
+//          kick doubled in semiquavers under the chugs.
+//   Lead:  a music box (STORY: Corvane is "too perfect, like a music box") which plays the motif exactly
+//          as written and exactly as loud whatever happens under it, and the lead guitar round it. Brass
+//          in octaves hold the roots once they are after you.
+// How it differs from its neighbours: CAVES before it rolls in six on F sharp; COUNTDOWN after it is
+// the fastest thing in the game, in four. This is the only theme in seven crotchets, the only one in
+// C sharp minor, and the only one whose tune is a music box. With COUNTDOWN it is made the loudest.
+// The game's motif, a semitone down, is the box's whole part: stated in the first bar, and in the
+// second answered upside down. Ours; it quotes nobody's music.
 public static partial class Music
 {
-    /// <summary>LAIR's theme while nobody is looking for you, and when they are.</summary>
+    /// <summary>LAIR's theme while the place runs itself, and when it turns on you.</summary>
     public const string LairCalm = "music_lair_calm";
 
     /// <inheritdoc cref="LairCalm"/>
@@ -28,103 +34,137 @@ public static partial class Music
     /// <inheritdoc cref="LairTempo"/>
     public const int LairBeats = 84;
 
-    /// <summary>The note the whole of it hangs on: the C sharp below the bass stave.</summary>
+    /// <summary>The low C sharp the riff stamps on.</summary>
     private const int LairRoot = 37;
 
-    /// <summary>How far the motif is moved to sit on that note: down a semitone.</summary>
-    private const int LairShift = -1;
+    private static readonly Stroke[] LairFirst =
+    [
+        new(0f, 0, 0.95f, 'c'), new(1f, 0, 0.2f, 'm'), new(1.25f, 0, 0.2f, 'm'), new(1.5f, 0, 0.3f, 'm'), new(2f, 0, 0.7f, 'c'), new(2.75f, 0, 0.2f, 'm'),
+        new(3f, 3, 0.5f, 'n'), new(3.5f, 5, 0.5f, 'n'),
+        new(4f, 8, 0.95f, 'c'), new(5f, 8, 0.2f, 'm'), new(5.25f, 8, 0.2f, 'm'), new(5.5f, 8, 0.3f, 'm'), new(6f, 7, 0.95f, 'c'),
+    ];
+
+    private static readonly Stroke[] LairSecond =
+    [
+        new(0f, 0, 0.95f, 'c'), new(1f, 0, 0.2f, 'm'), new(1.25f, 0, 0.2f, 'm'), new(1.5f, 0, 0.3f, 'm'), new(2f, 0, 0.7f, 'c'), new(2.75f, 0, 0.2f, 'm'),
+        new(3f, 3, 0.5f, 'n'), new(3.5f, 2, 0.5f, 'n'),
+        new(4f, -2, 1.4f, 'c'), new(5.5f, -2, 0.3f, 'm'), new(6f, 1, 0.95f, 'c'),
+    ];
+
+    /// <summary>LAIR's riff, as semitones above C sharp in the order they are struck.</summary>
+    public static IReadOnlyList<int> LairRiff => [.. LairFirst.Concat(LairSecond).Select(stroke => stroke.Step)];
+
+    // The music box's two bars: the motif a semitone down, its second half fitted into the bar's last three
+    // beats, and then the same shape upside down. The beat, how long, the note.
+    private static readonly (float At, float For, int Note)[] LairBox =
+    [
+        (0f, 1.5f, 61), (1.5f, 0.5f, 64), (2f, 2f, 68), (4f, 1.5f, 66), (5.5f, 0.5f, 63), (6f, 1f, 60),
+        (7f, 1.5f, 73), (8.5f, 0.5f, 69), (9f, 2f, 66), (11f, 1.5f, 71), (12.5f, 0.5f, 74), (13f, 1f, 78),
+    ];
+
+    // The guitar's part round it: the bar, the beat, how long, the note.
+    private static readonly (int Bar, float At, float For, int Note)[] LairTune =
+    [
+        (2, 0f, 2f, 80), (2, 2f, 1f, 76), (2, 3f, 1f, 78), (2, 4f, 2f, 81), (2, 6f, 1f, 80),
+        (3, 0f, 3f, 85), (3, 3f, 0.5f, 83), (3, 3.5f, 0.5f, 80), (3, 4f, 2f, 78), (3, 6f, 1f, 81),
+        (6, 0f, 0.5f, 85), (6, 0.5f, 0.5f, 83), (6, 1f, 0.5f, 80), (6, 1.5f, 0.5f, 78), (6, 2f, 1f, 76), (6, 3f, 1f, 73), (6, 4f, 1f, 76), (6, 5f, 1f, 81), (6, 6f, 1f, 84),
+        (7, 0f, 2f, 85), (7, 2f, 2f, 88), (7, 4f, 2f, 90), (7, 6f, 1f, 86),
+        (8, 0f, 1.5f, 80), (8, 1.5f, 0.5f, 78), (8, 2f, 2f, 76), (8, 4f, 1.5f, 81), (8, 5.5f, 0.5f, 80), (8, 6f, 1f, 84),
+        (9, 0f, 1f, 73), (9, 1f, 1f, 76), (9, 2f, 1f, 80), (9, 3f, 1f, 85), (9, 4f, 2f, 83), (9, 6f, 1f, 86),
+    ];
+
+    /// <summary>LAIR's tune, as notes in the order they are played: the box's, then the guitar's.</summary>
+    public static IReadOnlyList<int> LairMelody => [.. LairBox.Select(note => note.Note), .. LairTune.Select(note => note.Note)];
 
     /// <inheritdoc cref="LairCalm"/>
-    public static short[] RenderLairCalm(int sampleRate = Synth.DefaultSampleRate) => RenderLair(LairCalm, tense: false, sampleRate);
+    public static short[] RenderLairCalm(int sampleRate = Synth.DefaultSampleRate) => PerformLair(tense: false, sampleRate).Loop;
 
     /// <inheritdoc cref="LairCalm"/>
-    public static short[] RenderLairTense(int sampleRate = Synth.DefaultSampleRate) => RenderLair(LairTense, tense: true, sampleRate);
+    public static short[] RenderLairTense(int sampleRate = Synth.DefaultSampleRate) => PerformLair(tense: true, sampleRate).Loop;
 
-    private static short[] RenderLair(string name, bool tense, int sampleRate)
+    private static ScoreTake PerformLair(bool tense, int sampleRate)
     {
-        float beat = 60f / LairTempo;
-        List<SynthVoice> voices = [];
-
-        void Box(int note, float at, float volume)
+        Band band = new(LairTempo, LairBeats, sampleRate, seed: 9001);
+        for (int bar = 0; bar < 12; bar++)
         {
-            // One tooth of a music box's comb: a clean high tone that is struck and dies, with the
-            // octave over it for the ring. Never any louder or softer than the one before.
-            voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = Hertz(note + 12), Volume = volume, Delay = at, Attack = 0.001f, Decay = 0.5f, Sustain = 0f, Hold = 0f, Release = 0.3f });
-            voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = Hertz(note + 24) * 1.002f, Volume = volume * 0.4f, Delay = at, Attack = 0.001f, Decay = 0.22f, Sustain = 0f, Hold = 0f, Release = 0.15f });
-            voices.Add(new SynthVoice { Wave = Waveform.Triangle, Frequency = Hertz(note + 12), Volume = volume * 0.3f, Delay = at, Attack = 0.001f, Decay = 0.05f, Sustain = 0f, Hold = 0f, Release = 0.03f });
-        }
+            float start = bar * 7f;
+            bool odd = bar % 2 == 1;
+            Stroke[] riff = odd ? LairSecond : LairFirst;
 
-        void Piston(float at, float volume)
-        {
-            // A stroke of something heavy, and the steam let go after it.
-            voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = 52f, Sweep = 0.7f, Volume = volume, Delay = at, Attack = 0.002f, Decay = 0.26f, Sustain = 0f, Hold = 0f, Release = 0.14f });
-            voices.Add(new SynthVoice { Wave = Waveform.Noise, Frequency = 400f, Volume = volume * 0.25f, Delay = at, Attack = 0.001f, Decay = 0.04f, Sustain = 0f, Hold = 0f, Release = 0.03f, Lowpass = 700f });
-            voices.Add(new SynthVoice { Wave = Waveform.Noise, Frequency = 5000f, Volume = volume * 0.11f, Delay = at + 0.5f * beat, Attack = 0.05f, Decay = 0.5f, Sustain = 0f, Hold = 0f, Release = 0.3f, Lowpass = 3600f });
-        }
-
-        void Iron(float at, float volume)
-        {
-            // Struck iron: two tones that do not agree, gone at once.
-            voices.Add(new SynthVoice { Wave = Waveform.Square, Frequency = 830f, Volume = volume, Delay = at, Attack = 0.001f, Decay = 0.05f, Sustain = 0f, Hold = 0f, Release = 0.04f, Lowpass = 3000f });
-            voices.Add(new SynthVoice { Wave = Waveform.Square, Frequency = 1244f, Volume = volume * 0.7f, Delay = at, Attack = 0.001f, Decay = 0.035f, Sustain = 0f, Hold = 0f, Release = 0.03f, Lowpass = 4200f });
-        }
-
-        // The box's two phrases, each two bars long: the motif, every beat of it one and three quarters
-        // (eight beats written, fourteen played), and its answer, the motif turned upside down about its first note.
-        const float stretch = 1.75f;
-        int first = Motif[0].Note;
-        for (int bar = 0; bar < LairBeats / 7; bar++)
-        {
-            float start = bar * 7f * beat;
-
-            // The motor: two notes a fifth apart, each a hair out with itself, a bar at a time.
-            foreach (int over in (int[])[0, 7])
-            {
-                voices.Add(new SynthVoice { Wave = Waveform.Saw, Frequency = Hertz(LairRoot + over), Volume = tense ? 0.1f : 0.085f, Delay = start, Attack = 0.3f, Decay = 0.2f, Sustain = 0.9f, Hold = 7f * beat - 0.5f, Release = 0.4f, Lowpass = 300f });
-                voices.Add(new SynthVoice { Wave = Waveform.Saw, Frequency = Hertz(LairRoot + over) * 1.006f, Volume = tense ? 0.08f : 0.07f, Delay = start, Attack = 0.3f, Decay = 0.2f, Sustain = 0.9f, Hold = 7f * beat - 0.5f, Release = 0.4f, Lowpass = 300f });
-            }
-
-            // Four and three.
-            Piston(start, tense ? 0.6f : 0.4f);
-            Piston(start + 4f * beat, tense ? 0.5f : 0.3f);
             if (tense)
             {
-                // The strings: quavers, root, fifth, sixth, and round again, so three against the seven.
-                for (int half = 0; half < 14; half++)
+                // The stamp: kick on the one and the five with the snare between, and the kick doubled under every chug.
+                band.Drums(Drum.Kick, odd ? "X...xxx.....x.x.X.....x....." : "X...xxx.....x.x.X...xxx.....", start, 0.25f);
+                band.Drums(Drum.Snare, odd ? "........X...............X.oo" : "........X...............X...", start, 0.25f);
+                band.Drums(Drum.Hat, "x.x.x.x.x.x.x.x.x.x.x.x.x.x.", start, 0.25f);
+                band.Hat(start + 3.5f, 0.9f, open: true);
+                band.Crash(start, odd ? 0.6f : 1f);
+                band.Metal(start + 4f, 0.09f, 980f);
+                band.Metal(start + 6f, 0.09f, 1240f);
+                if (odd)
                 {
-                    int over = ((bar * 14 + half) % 3) switch { 0 => 0, 1 => 7, _ => 8 };
-                    voices.Add(new SynthVoice { Wave = Waveform.Saw, Frequency = Hertz(LairRoot + 12 + over), Volume = half is 0 or 8 ? 0.2f : 0.13f, Delay = start + half * 0.5f * beat, Attack = 0.006f, Decay = 0.07f, Sustain = 0.45f, Hold = 0.22f * beat, Release = 0.05f, Lowpass = 900f });
+                    band.Tom(start + 5f, 110f);
+                    band.Tom(start + 5.25f, 84f);
                 }
 
-                foreach (float at in (float[])[2f, 3f, 5.5f, 6.5f])
-                {
-                    Iron(start + at * beat, 0.07f);
-                }
+                band.Riff(riff, start, LairRoot, bassUnder: true);
 
-                // Brass, in octaves: the root one bar, the fifth the next, and a step up into every fourth.
-                int held = bar % 4 == 3 ? 8 : bar % 2 == 0 ? 0 : 7;
-                voices.Add(Horn(LairRoot + 12 + held, start, 6.5f * beat, 0.12f));
-                voices.Add(Horn(LairRoot + 24 + held, start, 6.5f * beat, 0.08f));
+                // Brass in octaves on the roots: the home note for four beats, then the bar's two last chords.
+                band.Brass(LairRoot + 24, start, 3.8f, 0.13f, octaves: true);
+                band.Brass(LairRoot + 24 + (odd ? -2 : 8), start + 4f, 1.9f, 0.13f, octaves: true);
+                band.Brass(LairRoot + 24 + (odd ? 1 : 7), start + 6f, 0.95f, 0.13f, octaves: true);
             }
-            else if (bar % 2 == 1)
+            else
             {
-                // A breath of the minor third over the motor, every other bar.
-                voices.Add(Pad(LairRoot + 27, start + 4f * beat, 3f * beat, 0.035f));
+                // The machine: a piston on the one and the five, a quieter stroke between, steam after each.
+                band.Kick(start);
+                band.Kick(start + 4f);
+                band.Snare(start + 2f, 0.55f);
+                band.Snare(start + 6f, 0.55f);
+                band.Drums(Drum.Hat, "x.x.x.x.x.x.x.", start, 0.5f, 0.6f);
+                band.Hat(start + 0.5f, 0.8f, open: true);
+                band.Hat(start + 4.5f, 0.8f, open: true);
+
+                // The riff with the palm on the strings, only the chord that opens the bar left to ring, and the bass under it.
+                band.Riff(riff, start, LairRoot, bassUnder: true, held: true);
             }
 
-            // The box: the motif in bars 1 and 2 of each six (tense: of each four), its answer two bars later.
-            int cycle = tense ? 4 : 6, within = bar % cycle;
-            if (within is 0 or 2)
+            // The motor heard through rock: two notes a fifth apart, a hair out with themselves.
+            band.Strings(LairRoot + 12, start, 6.8f, tense ? 0.06f : 0.1f);
+            band.Colour(Pad(LairRoot + 19, band.At(start), 6.8f * band.Beat, tense ? 0.05f : 0.08f) with { Frequency = Hertz(LairRoot + 19) * 1.004f });
+        }
+
+        // The box: every two bars, every note exactly as loud as the last, calm or not.
+        for (int pair = 0; pair < 6; pair++)
+        {
+            foreach ((float at, float held, int note) in LairBox)
             {
-                foreach ((int note, float at, float _) in Motif)
+                band.Chime(note + 24, pair * 14f + at, held, 0.2f);
+                if (tense && pair is 2 or 5)
                 {
-                    int played = within == 0 ? note : first - (note - first);
-                    Box(played + LairShift, start + at * stretch * beat, 0.13f);
+                    // Twice the guitar joins it.
+                    band.Lead(note + 12, pair * 14f + at, held * 0.96f);
                 }
             }
         }
 
-        SfxPreset preset = new(name, voices) { Volume = tense ? 0.62f : 0.58f, TailSeconds = 0.8f, TailAmount = tense ? 0.25f : 0.4f };
-        return ToLoop(Synth.Render(preset, sampleRate), LairBeats * beat, sampleRate);
+        if (tense)
+        {
+            band.LeadTune(LairTune, 7f);
+            band.LeadTune(LairTune, 7f, 0.5f, raise: -12);
+        }
+        else
+        {
+            // Calm, a muted horn has the guitar's first phrase and its last.
+            foreach ((int bar, float at, float held, int note) in LairTune.Where(note => note.Bar is 2 or 3 or 8 or 9))
+            {
+                band.Brass(note - 12, bar * 7f + at, held, 0.2f);
+            }
+        }
+
+        float most = ScoreFinaleBoost;
+        return band.Mix(tense
+            ? new BandMix { Level = ScoreTenseLevel * most, RhythmDrive = 13f }
+            : new BandMix { Level = ScoreCalmLevel * most, RhythmDrive = RhythmDriveCalm, Rhythm = 0.4f });
     }
 }

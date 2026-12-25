@@ -41,12 +41,15 @@ public static partial class Music
     ];
 
     /// <inheritdoc cref="BarracksCalm"/>
-    public static short[] RenderBarracksCalm(int sampleRate = Synth.DefaultSampleRate) => RenderBarracks(BarracksCalm, tense: false, sampleRate);
+    public static short[] RenderBarracksCalm(int sampleRate = Synth.DefaultSampleRate) => RenderBarracks(BarracksCalm, tense: false, sampleRate).Loop;
 
     /// <inheritdoc cref="BarracksCalm"/>
-    public static short[] RenderBarracksTense(int sampleRate = Synth.DefaultSampleRate) => RenderBarracks(BarracksTense, tense: true, sampleRate);
+    public static short[] RenderBarracksTense(int sampleRate = Synth.DefaultSampleRate) => RenderBarracks(BarracksTense, tense: true, sampleRate).Loop;
 
-    private static short[] RenderBarracks(string name, bool tense, int sampleRate)
+    /// <summary>The horn's answer to the motif, as notes in the order they are played: what tells this theme from the others.</summary>
+    public static IReadOnlyList<int> BarracksRiff => [.. BarracksAnswer.Select(note => note.Note)];
+
+    private static ScoreTake RenderBarracks(string name, bool tense, int sampleRate)
     {
         float beat = 60f / BarracksTempo;
         int length = (int)MathF.Round(BarracksBeats * beat * sampleRate);
@@ -94,11 +97,14 @@ public static partial class Music
                 }
                 else
                 {
+                    // R35: under the rim a quiet snare, and a second drum on the three, so that the walk has a
+                    // backbeat while it is still quiet (Gavin: a driving beat everywhere but the stealth missions).
                     voices.Add(new SynthVoice { Wave = Waveform.Square, Frequency = 820f, Duty = 0.3f, Volume = 0.1f, Delay = when, Attack = 0.0005f, Decay = 0.018f, Sustain = 0f, Hold = 0f, Release = 0.005f, Lowpass = 2600f });
+                    voices.Add(new SynthVoice { Wave = Waveform.Noise, Frequency = 5200f, Volume = 0.22f, Delay = when, Attack = 0.001f, Decay = 0.09f, Sustain = 0f, Hold = 0f, Release = 0.04f, Lowpass = 3600f });
                 }
             }
 
-            foreach (float at in tense ? (float[])[0f, 2f, 2.67f] : [0f])
+            foreach (float at in tense ? (float[])[0f, 2f, 2.67f] : [0f, 2f])
             {
                 voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = 118f, Sweep = 0.38f, Volume = tense ? 0.9f : 0.5f, Delay = (start + at) * beat, Attack = 0.001f, Decay = 0.13f, Sustain = 0f, Hold = 0f, Release = 0.05f });
             }
@@ -166,13 +172,13 @@ public static partial class Music
         Amplify(stabs, 8f, sampleRate);
 
         short[] synth = ToLoop(Synth.Render(new SfxPreset(name, voices) { Volume = 0.55f }, sampleRate), BarracksBeats * beat, sampleRate);
-        short[] loop = new short[length];
+        float[] mixed = new float[length];
         for (int i = 0; i < length; i++)
         {
-            float mixed = synth[i] / 32768f * (tense ? 1f : 0.9f) + guitar[i] * (tense ? 0.3f : 0.36f) + stabs[i] * 0.22f;
-            loop[i] = (short)(MathF.Tanh(mixed * 1.15f) * 30000f);
+            mixed[i] = synth[i] / 32768f * (tense ? 1f : 0.9f) + guitar[i] * (tense ? 0.3f : 0.36f) + stabs[i] * 0.22f;
         }
 
-        return loop;
+        // Brought to the score's levels (R35), so no mission is quieter than PLATFORM.
+        return new ScoreTake(Master(mixed, tense ? ScoreTenseLevel : ScoreCalmLevel), DrumBeatShare(voices, beat, BarracksBeats));
     }
 }

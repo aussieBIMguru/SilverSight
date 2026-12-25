@@ -26,17 +26,20 @@ public static partial class Music
     private static readonly int[] ViennaBars = [38, 38, 39, 38, 38, 38, 39, 38, 43, 43, 41, 39, 38, 38, 39, 38];
 
     /// <inheritdoc cref="ViennaCalm"/>
-    public static short[] RenderViennaCalm(int sampleRate = Synth.DefaultSampleRate) => RenderVienna(ViennaCalm, tense: false, sampleRate);
+    public static short[] RenderViennaCalm(int sampleRate = Synth.DefaultSampleRate) => RenderVienna(ViennaCalm, tense: false, sampleRate).Loop;
 
     /// <inheritdoc cref="ViennaCalm"/>
-    public static short[] RenderViennaTense(int sampleRate = Synth.DefaultSampleRate) => RenderVienna(ViennaTense, tense: true, sampleRate);
+    public static short[] RenderViennaTense(int sampleRate = Synth.DefaultSampleRate) => RenderVienna(ViennaTense, tense: true, sampleRate).Loop;
 
-    private static short[] RenderVienna(string name, bool tense, int sampleRate)
+    /// <summary>The bass's two bars, as semitones above the root in the order they are played: what tells this theme from the others.</summary>
+    public static IReadOnlyList<int> ViennaRiff => [0, 0, 3, 0, 7, 5];
+
+    private static ScoreTake RenderVienna(string name, bool tense, int sampleRate)
     {
         float beat = 60f / ViennaTempo;
         int length = (int)MathF.Round(ViennaBeats * beat * sampleRate);
         List<SynthVoice> voices = [];
-        float[] zither = new float[length], bassString = new float[length];
+        float[] zither = new float[length], bassString = new float[length], guitar = new float[length];
         uint seed = 1683;
 
         for (int bar = 0; bar < ViennaBars.Length; bar++)
@@ -55,6 +58,27 @@ public static partial class Music
             for (float at = 0f; at < 4f; at += tense ? 0.25f : 1f)
             {
                 voices.Add(new SynthVoice { Wave = Waveform.Square, Frequency = at % 1f == 0f ? 1900f : 2500f, Duty = 0.2f, Volume = at % 1f == 0f ? 0.05f : 0.028f, Delay = (start + at) * beat, Attack = 0.0005f, Decay = 0.018f, Sustain = 0f, Hold = 0f, Release = 0.006f, Lowpass = 5200f });
+            }
+
+            // R35 (Gavin: the score wants a driving beat everywhere but the missions played by stealth): the
+            // heartbeat is answered. Calm, a soft drum before the three and a quiet snare on the four, so
+            // three beats in four carry a stroke. Seen, a snare on the two as well, and a guitar with the
+            // palm on it going with the bass, open on the one.
+            if (!tense)
+            {
+                voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = 96f, Sweep = 0.45f, Volume = 0.45f, Delay = (start + 2f) * beat, Attack = 0.002f, Decay = 0.16f, Sustain = 0f, Hold = 0f, Release = 0.06f });
+                voices.Add(new SynthVoice { Wave = Waveform.Noise, Frequency = 5000f, Volume = 0.2f, Delay = (start + 3f) * beat, Attack = 0.001f, Decay = 0.09f, Sustain = 0f, Hold = 0f, Release = 0.04f, Lowpass = 3400f });
+            }
+            else
+            {
+                voices.Add(new SynthVoice { Wave = Waveform.Noise, Frequency = 5000f, Volume = 0.3f, Delay = (start + 1f) * beat, Attack = 0.001f, Decay = 0.1f, Sustain = 0f, Hold = 0f, Release = 0.05f, Lowpass = 3400f });
+                for (int half = 0; half < 8; half++)
+                {
+                    bool open = half == 0 || (odd && half == 5);
+                    float at = (start + half * 0.5f) * beat;
+                    AddString(guitar, sampleRate, root, at, (open ? 0.9f : 0.4f) * beat, 0.5f, open ? 1.2f : 0.07f, ref seed);
+                    AddString(guitar, sampleRate, root + 7, at + 0.004f, (open ? 0.9f : 0.4f) * beat, 0.4f, open ? 1.2f : 0.06f, ref seed);
+                }
             }
 
             if (tense)
@@ -82,8 +106,9 @@ public static partial class Music
             }
 
             // The pad: root and fifth, with the flat second sounding against it in every other bar.
-            voices.Add(Pad(root + 12, start * beat, 3.9f * beat, 0.075f));
-            voices.Add(Pad(root + 19, start * beat, 3.9f * beat, 0.05f));
+            // (R35: fuller while it is quiet, so that being as loud as the rest does not fall to the heartbeat alone.)
+            voices.Add(Pad(root + 12, start * beat, 3.9f * beat, tense ? 0.075f : 0.14f));
+            voices.Add(Pad(root + 19, start * beat, 3.9f * beat, tense ? 0.05f : 0.1f));
             if (odd)
             {
                 voices.Add(Pad(root + 25, (start + 2f) * beat, 1.9f * beat, 0.035f));
@@ -123,13 +148,14 @@ public static partial class Music
         Amplify(zither, tense ? 3f : 1.6f, sampleRate);
 
         short[] synth = ToLoop(Synth.Render(new SfxPreset(name, voices) { Volume = 0.55f }, sampleRate), ViennaBeats * beat, sampleRate);
-        short[] loop = new short[length];
+        Amplify(guitar, RhythmDriveTense, sampleRate);
+        float[] mixed = new float[length];
         for (int i = 0; i < length; i++)
         {
-            float mixed = synth[i] / 32768f * (tense ? 1f : 0.85f) + bassString[i] * 0.3f + zither[i] * (tense ? 0.24f : 0.2f);
-            loop[i] = (short)(MathF.Tanh(mixed * 1.1f) * 30000f);
+            mixed[i] = synth[i] / 32768f * (tense ? 1f : 0.85f) + bassString[i] * 0.3f + zither[i] * (tense ? 0.24f : 0.2f) + guitar[i] * 0.2f;
         }
 
-        return loop;
+        // Brought to the score's levels (R35), so no mission is quieter than PLATFORM.
+        return new ScoreTake(Master(mixed, tense ? ScoreTenseLevel : ScoreCalmLevel), DrumBeatShare(voices, beat, ViennaBeats));
     }
 }

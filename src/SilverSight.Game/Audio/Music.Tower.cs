@@ -2,21 +2,25 @@ using SilverSight.Engine.Audio;
 
 namespace SilverSight.Game.Audio;
 
-// TOWER's own theme. How it differs from every other (Gavin, 24 Dec 2026: "be careful with further
-// tracks not to just use exact riff/feel as before levels"):
-//   - It is in five: five crotchets to the bar, counted three and two. Nothing else is. The others are in
-//     four, but for EMBASSY's waltz and SHIPYARD's slow twelve.
-//   - It is in F minor. The others sit in D, A, G or E.
-//   - Calm, it is an empty office at two in the morning: an electric piano's chords, held, with the top
-//     note rung again on the fourth beat; a plucked bass that walks the three and then the two; a clock.
-//     No drums at all. The game's motif comes once, on a muted trumpet, stretched across two bars of five.
-//   - Hunted, the same bars run downstairs: the bass plays all ten quavers, a closed cymbal chatters in
-//     semiquavers with the accent moving, a rim knock answers on the fourth beat, the piano stabs off the
-//     beat, and the trumpet takes the motif an octave up with a second one a third under it.
-// Sixteen bars at a hundred and twelve. Ours; it quotes nobody's music.
+// TOWER's own theme, written again for the band (Gavin, 25 Dec 2026: the later themes were thin and
+// quiet; "driving beat and riffs, elec/heavy guitar"). Hunted, it had been a bass, a cymbal and a piano
+// with no drum under them.
+//   Riff:  a funk in five. Two chugs and the flat third, a chug and the fourth, the flat fifth flicked
+//          back to the fourth, then over the last two beats a chord on C and one on B flat; the
+//          answering bar reaches the fifth and ends on A flat and B flat. Seventeen strokes in two bars.
+//   Key:   C minor, with four bars on A flat and B flat in the middle and a bar of G to turn it round.
+//   Pace:  five crotchets to the bar, counted three and two, at 112, the semiquavers doing the running.
+//   Lead:  a trumpet with the lead guitar under it; calm, a muted trumpet, once.
+// How it differs from its neighbours: SUMMIT before it gallops in ten in B flat minor; FREIGHTER after
+// it is a heavy shuffle in twelve. This is the only theme in five crotchets and the only one in C minor.
+// It is a mission played by stealth until the alarm: calm, it is an empty office at two in the morning,
+// an electric piano's chords, a bass that walks the three and then the two, a clock, and under them a
+// soft kick and a rim so that it has a pulse. Hunted, the same sixteen bars run downstairs.
+// The game's motif is the tune of the last two bars, moved to C minor and laid across the five. Ours; it
+// quotes nobody's music.
 public static partial class Music
 {
-    /// <summary>TOWER's theme while nobody is looking for you, and when they are.</summary>
+    /// <summary>TOWER's theme while the building sleeps, and after the alarm.</summary>
     public const string TowerCalm = "music_tower_calm";
 
     /// <inheritdoc cref="TowerCalm"/>
@@ -28,134 +32,136 @@ public static partial class Music
     /// <inheritdoc cref="TowerTempo"/>
     public const int TowerBeats = 80;
 
-    // Each bar's chord: its root, and whether its third is minor. F minor, D flat, B flat minor, C; then F minor, A flat, D flat, G, C.
-    private static readonly (int Root, bool Minor)[] TowerBars =
+    /// <summary>The low C the riff is played on.</summary>
+    private const int TowerRoot = 36;
+
+    private static readonly Stroke[] TowerFirst =
     [
-        (41, true), (41, true), (37, false), (37, false), (46, true), (46, true), (36, false), (36, false),
-        (41, true), (44, false), (37, false), (46, true), (43, true), (36, false), (41, true), (36, false),
+        new(0f, 0, 0.2f, 'm'), new(0.25f, 0, 0.2f, 'm'), new(0.5f, 3, 0.5f, 'n'), new(1f, 0, 0.3f, 'm'), new(1.5f, 5, 0.5f, 'n'), new(2f, 6, 0.25f, 'n'), new(2.25f, 5, 0.7f, 'n'),
+        new(3f, 0, 0.8f, 'c'), new(4f, -2, 0.95f, 'c'),
     ];
 
-    /// <inheritdoc cref="TowerCalm"/>
-    public static short[] RenderTowerCalm(int sampleRate = Synth.DefaultSampleRate) => RenderTower(TowerCalm, tense: false, sampleRate);
+    private static readonly Stroke[] TowerSecond =
+    [
+        new(0f, 0, 0.2f, 'm'), new(0.25f, 0, 0.2f, 'm'), new(0.5f, 3, 0.5f, 'n'), new(1f, 0, 0.3f, 'm'), new(1.5f, 5, 0.5f, 'n'), new(2f, 7, 0.95f, 'n'),
+        new(3f, -4, 0.95f, 'c'), new(4f, -2, 0.95f, 'c'),
+    ];
+
+    // The bars that leave C, as semitones from it: the middle four, and the last bar's G.
+    private static readonly Stroke[] TowerStabs =
+    [
+        new(0f, 0, 1.4f, 'c'), new(1.5f, 0, 0.3f, 'm'), new(2f, 0, 0.3f, 'm'), new(2.5f, 0, 0.3f, 'm'), new(3f, 0, 0.95f, 'c'), new(4f, 0, 0.95f, 'c'),
+    ];
+
+    /// <summary>TOWER's riff, as semitones above C in the order they are struck.</summary>
+    public static IReadOnlyList<int> TowerRiff => [.. TowerFirst.Concat(TowerSecond).Select(stroke => stroke.Step)];
+
+    // The tune: the bar, the beat, how long, the note. The motif in bars 14 and 15.
+    private static readonly (int Bar, float At, float For, int Note)[] TowerTune =
+    [
+        (4, 0f, 1.5f, 79), (4, 1.5f, 0.5f, 77), (4, 2f, 1f, 75), (4, 3f, 1f, 72), (4, 4f, 1f, 74),
+        (5, 0f, 1.5f, 75), (5, 1.5f, 0.5f, 77), (5, 2f, 1f, 79), (5, 3f, 1f, 80), (5, 4f, 1f, 82),
+        (6, 0f, 2f, 84), (6, 2f, 0.5f, 82), (6, 2.5f, 0.5f, 79), (6, 3f, 1f, 75), (6, 4f, 1f, 77),
+        (7, 0f, 3f, 79), (7, 3f, 1f, 75), (7, 4f, 1f, 77),
+        (8, 0f, 1.5f, 75), (8, 1.5f, 0.5f, 72), (8, 2f, 1f, 80), (8, 3f, 2f, 84), (9, 0f, 2f, 87), (9, 2f, 1f, 84), (9, 3f, 1f, 80), (9, 4f, 1f, 79),
+        (10, 0f, 1.5f, 77), (10, 1.5f, 0.5f, 74), (10, 2f, 1f, 82), (10, 3f, 2f, 86), (11, 0f, 2f, 89), (11, 2f, 1f, 86), (11, 3f, 1f, 82), (11, 4f, 1f, 80),
+        (12, 0f, 0.5f, 84), (12, 0.5f, 0.5f, 82), (12, 1f, 0.5f, 79), (12, 1.5f, 0.5f, 77), (12, 2f, 1f, 75), (12, 3f, 2f, 72),
+        (13, 0f, 0.5f, 75), (13, 0.5f, 0.5f, 77), (13, 1f, 1f, 79), (13, 2f, 1f, 84), (13, 3f, 1f, 80), (13, 4f, 1f, 82),
+        (14, 0f, 2f, 72), (14, 2f, 1f, 75), (14, 3f, 2f, 79), (15, 0f, 2f, 77), (15, 2f, 1f, 74), (15, 3f, 2f, 71),
+    ];
+
+    /// <summary>TOWER's tune, as notes in the order they are played.</summary>
+    public static IReadOnlyList<int> TowerMelody => [.. TowerTune.Select(note => note.Note)];
 
     /// <inheritdoc cref="TowerCalm"/>
-    public static short[] RenderTowerTense(int sampleRate = Synth.DefaultSampleRate) => RenderTower(TowerTense, tense: true, sampleRate);
+    public static short[] RenderTowerCalm(int sampleRate = Synth.DefaultSampleRate) => PerformTower(tense: false, sampleRate).Loop;
 
-    private static short[] RenderTower(string name, bool tense, int sampleRate)
+    /// <inheritdoc cref="TowerCalm"/>
+    public static short[] RenderTowerTense(int sampleRate = Synth.DefaultSampleRate) => PerformTower(tense: true, sampleRate).Loop;
+
+    private static ScoreTake PerformTower(bool tense, int sampleRate)
     {
-        float beat = 60f / TowerTempo;
-        List<SynthVoice> voices = [];
-
-        // An electric piano: a sine with a bell of a partial over it that dies at once.
-        void Piano(int note, float atBeats, float beats, float volume)
+        Band band = new(TowerTempo, TowerBeats, sampleRate, seed: 6012);
+        for (int bar = 0; bar < 16; bar++)
         {
-            float when = atBeats * beat, seconds = MathF.Max(0.05f, beats * beat);
-            voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = Hertz(note), Volume = volume, Delay = when, Attack = 0.004f, Decay = 0.5f, Sustain = 0.35f, Hold = seconds, Release = 0.35f, VibratoRate = 5.2f, VibratoDepth = 0.004f });
-            voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = Hertz(note) * 4f, Volume = volume * 0.22f, Delay = when, Attack = 0.001f, Decay = 0.09f, Sustain = 0f, Hold = 0f, Release = 0.05f });
-        }
-
-        // A muted trumpet: a thin pulse, pinched.
-        void Trumpet(int note, float atBeats, float beats, float volume)
-        {
-            float when = atBeats * beat, seconds = MathF.Max(0.08f, beats * beat - 0.04f);
-            voices.Add(new SynthVoice { Wave = Waveform.Square, Frequency = Hertz(note), Duty = 0.16f, Volume = volume, Delay = when, Attack = 0.03f, Decay = 0.06f, Sustain = 0.8f, Hold = seconds, Release = 0.1f, Lowpass = tense ? 2600f : 1700f, VibratoRate = 5.5f, VibratoDepth = 0.007f });
-        }
-
-        for (int bar = 0; bar < TowerBars.Length; bar++)
-        {
-            (int root, bool minor) = TowerBars[bar];
             float start = bar * 5f;
-            int third = minor ? 3 : 4;
-            int[] chord = [root + 12, root + 12 + third, root + 19, root + 24 + (minor ? 2 : 4)];
+            bool odd = bar % 2 == 1;
+
+            // Where the bar sits: C, but A flat and B flat for two bars each in the middle, and G to turn it round.
+            int away = bar is 8 or 9 ? -4 : bar is 10 or 11 ? -2 : bar == 15 ? 7 : 0;
+            int root = TowerRoot + away, third = away is -4 or -2 or 7 ? 4 : 3;
+            Stroke[] riff = away != 0 ? TowerStabs : odd ? TowerSecond : TowerFirst;
 
             if (tense)
             {
-                // Stabs off the beat: after one, after three, after four.
-                foreach (float at in (float[])[0.5f, 2.5f, 3.5f])
+                // The three and then the two: kick, snare, snare with a push; kick, snare. Cymbals in semiquavers.
+                band.Drums(Drum.Kick, odd ? "X..x......x.X.....x." : "X..x......x.X.......", start, 0.25f);
+                band.Drums(Drum.Snare, odd ? "....X..oX.......X.oo" : "....X..oX.......X...", start, 0.25f);
+                band.Drums(Drum.Hat, "xoxoxoxoxoxoxoxoxoxo", start, 0.25f);
+                band.Hat(start + 2.5f, 0.9f, open: true);
+                if (bar % 4 == 0)
                 {
-                    foreach (int note in chord)
-                    {
-                        Piano(note, start + at, 0.2f, 0.055f);
-                    }
+                    band.Crash(start);
+                }
+
+                band.Riff(riff, start, root, bassUnder: true);
+
+                // The piano stabs off the beat.
+                foreach (float at in (float[])[0.75f, 3.5f])
+                {
+                    band.Chime(root + 24 + third, start + at, 0.5f, 0.07f);
+                    band.Chime(root + 31, start + at, 0.5f, 0.07f);
+                    band.Chime(root + 34, start + at, 0.5f, 0.06f);
                 }
             }
             else
             {
-                // Held, and the top note rung again where the two begins.
-                foreach (int note in chord)
+                // An empty office: a soft kick on the one and where the two begins, a rim on the five, a clock.
+                band.Kick(start, 0.6f);
+                band.Kick(start + 3f, 0.5f);
+                band.Rim(start + 4f, 0.8f);
+                for (int beat = 0; beat < 5; beat++)
                 {
-                    Piano(note, start, 2.6f, 0.06f);
+                    band.Tick(start + beat, 0.05f, beat % 2 == 0 ? 1900f : 2500f);
+                    band.Hat(start + beat + 0.5f, 0.4f);
                 }
 
-                Piano(chord[3], start + 3f, 1.6f, 0.07f);
-            }
-
-            // The bass: plucked. Calm, it walks three and two; hunted, every quaver, the fifth on the off-beats.
-            float[] steps = tense ? [0f, 0.5f, 1f, 1.5f, 2f, 2.5f, 3f, 3.5f, 4f, 4.5f] : [0f, 1f, 2f, 3f, 4f];
-            for (int n = 0; n < steps.Length; n++)
-            {
-                int note = tense ? (n % 2 == 1 ? root + 7 : n == 6 ? root + 12 : root) : n switch { 1 => root + third, 2 => root + 7, 3 => root + 12, 4 => root + 7, _ => root };
-                voices.Add(new SynthVoice { Wave = Waveform.Triangle, Frequency = Hertz(note), Volume = tense ? 0.3f : 0.24f, Delay = (start + steps[n]) * beat, Attack = 0.003f, Decay = 0.16f, Sustain = 0.25f, Hold = tense ? 0.05f : 0.16f, Release = 0.12f, Lowpass = 700f });
-            }
-
-            // The clock: a dry tick on every beat, the one a shade lower.
-            for (int n = 0; n < 5 && !tense; n++)
-            {
-                voices.Add(new SynthVoice { Wave = Waveform.Square, Frequency = n == 0 ? 1500f : 2100f, Duty = 0.5f, Volume = 0.018f, Delay = (start + n) * beat, Attack = 0.0005f, Decay = 0.012f, Sustain = 0f, Hold = 0f, Release = 0.01f, Lowpass = 5000f });
-            }
-
-            if (!tense)
-            {
-                continue;
-            }
-
-            // A closed cymbal in semiquavers; the accent falls on one, on three, and on the quaver before four.
-            for (int n = 0; n < 20; n++)
-            {
-                bool accent = n is 0 or 8 or 14;
-                voices.Add(new SynthVoice { Wave = Waveform.Noise, Frequency = 9500f, Volume = accent ? 0.07f : 0.03f, Delay = (start + n * 0.25f) * beat, Attack = 0.0005f, Decay = 0.02f, Sustain = 0f, Hold = 0f, Release = 0.015f, Lowpass = 11000f });
-            }
-
-            // A low drum on one and on the quaver after two; a rim knock on four.
-            foreach ((float at, float volume) in ((float, float)[])[(0f, 0.36f), (2.5f, 0.26f)])
-            {
-                voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = 74f, Sweep = 0.55f, Volume = volume, Delay = (start + at) * beat, Attack = 0.001f, Decay = 0.12f, Sustain = 0f, Hold = 0f, Release = 0.06f });
-            }
-
-            voices.Add(new SynthVoice { Wave = Waveform.Square, Frequency = 820f, Duty = 0.3f, Volume = 0.09f, Delay = (start + 3f) * beat, Attack = 0.0005f, Decay = 0.03f, Sustain = 0f, Hold = 0f, Release = 0.02f, Lowpass = 3200f });
-        }
-
-        // The tune: the game's motif on the trumpet over the seventh and eighth bars and again over the
-        // last two, its eight beats stretched to ten; up a minor third, in F minor.
-        foreach (int from in (int[])[6, 14])
-        {
-            foreach ((int Note, float At, float For) played in Motif)
-            {
-                int note = played.Note + 3 + (tense ? 12 : 0);
-                Trumpet(note, from * 5f + played.At * 1.25f, played.For * 1.25f, tense ? 0.1f : 0.09f);
-                if (tense)
+                // The piano's chord, held, its top note rung again on the fourth beat.
+                foreach (int step in (int[])[24, 24 + third, 31, 34])
                 {
-                    Trumpet(note - 3, from * 5f + played.At * 1.25f, played.For * 1.25f, 0.045f);
+                    band.Chime(root + step, start, 3.5f, 0.12f);
+                }
+
+                band.Chime(root + 34, start + 3f, 1.8f, 0.1f);
+
+                // The bass walks the three and then the two.
+                int[] walk = [0, third, 7, 10, 7];
+                for (int beat = 0; beat < 5; beat++)
+                {
+                    band.Bass(root + walk[beat], start + beat, 0.85f, 0.9f);
                 }
             }
+
+            band.Strings(root + 24, start, 4.7f, tense ? 0.04f : 0.07f);
         }
 
-        // The answer, in the third and eleventh bars: three notes climbing on the piano, and one left hanging.
-        foreach (int bar in (int[])[2, 10])
+        if (tense)
         {
-            int root = TowerBars[bar].Root + 36;
-            Piano(root, bar * 5f + 1f, 0.5f, 0.07f);
-            Piano(root + 4, bar * 5f + 1.5f, 0.5f, 0.07f);
-            Piano(root + 7, bar * 5f + 2f, 1f, 0.07f);
-            Piano(root + 11, bar * 5f + 3f, 2f, 0.08f);
+            band.LeadTune(TowerTune, 5f, raise: -12);
+            foreach ((int bar, float at, float held, int note) in TowerTune)
+            {
+                band.Brass(note, bar * 5f + at, held, 0.17f);
+            }
         }
-
-        short[] synth = ToLoop(Synth.Render(new SfxPreset(name, voices) { Volume = 0.6f }, sampleRate), TowerBeats * beat, sampleRate);
-        for (int i = 0; i < synth.Length; i++)
+        else
         {
-            synth[i] = (short)(MathF.Tanh(synth[i] / 32768f * (tense ? 1.25f : 1.1f)) * 30000f);
+            // The muted trumpet has only the motif, at the end.
+            foreach ((int bar, float at, float held, int note) in TowerTune.Where(note => note.Bar >= 14))
+            {
+                band.Colour(Horn(note - 12, band.At(bar * 5f + at), held * band.Beat, 0.26f) with { Lowpass = 900f });
+            }
         }
 
-        return synth;
+        return band.Mix(tense ? new BandMix { Level = ScoreTenseLevel, RhythmDrive = 9f } : new BandMix { Level = ScoreStealthLevel, Drums = 0.5f });
     }
 }

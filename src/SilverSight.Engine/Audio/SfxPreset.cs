@@ -69,6 +69,30 @@ public sealed record SynthVoice
     /// <summary>One-pole low-pass cutoff in Hz (0 = off). Softens harsh square and noise layers.</summary>
     public float Lowpass { get; init; }
 
+    /// <summary>
+    /// One-pole high-pass cutoff in Hz (0 = off), after the low-pass. Takes the body out of noise, which is
+    /// what makes a cymbal or the crack of a snare and not a thud.
+    /// </summary>
+    public float Highpass { get; init; }
+
+    /// <summary>
+    /// How hard the wave is pushed into a soft clip (0 = off), after the filters and before the envelope.
+    /// The peak level stays what <see cref="Volume"/> says: a driven voice is fuller, not louder at its top.
+    /// </summary>
+    public float Drive { get; init; }
+
+    /// <summary>
+    /// The pitch a note starts at, as a multiple of <see cref="Frequency"/>, when <see cref="GlideSeconds"/>
+    /// is above zero (1 = no glide; 0.944 = a semitone under). A bent string, or a drum's skin settling.
+    /// </summary>
+    public float Glide { get; init; } = 1f;
+
+    /// <summary>Seconds the pitch takes to arrive from <see cref="Glide"/> (0 = off).</summary>
+    public float GlideSeconds { get; init; }
+
+    /// <summary>Seconds over which the vibrato comes in from nothing (0 = at full depth from the start).</summary>
+    public float VibratoDelay { get; init; }
+
     /// <summary>Envelope length in seconds, not counting <see cref="Delay"/>.</summary>
     public float EnvelopeSeconds => Attack + Decay + Hold + Release;
 

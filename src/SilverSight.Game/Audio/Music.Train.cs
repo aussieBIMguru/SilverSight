@@ -43,12 +43,18 @@ public static partial class Music
     ];
 
     /// <inheritdoc cref="TrainCalm"/>
-    public static short[] RenderTrainCalm(int sampleRate = Synth.DefaultSampleRate) => RenderTrain(TrainCalm, tense: false, sampleRate);
+    public static short[] RenderTrainCalm(int sampleRate = Synth.DefaultSampleRate) => RenderTrain(TrainCalm, tense: false, sampleRate).Loop;
 
     /// <inheritdoc cref="TrainCalm"/>
-    public static short[] RenderTrainTense(int sampleRate = Synth.DefaultSampleRate) => RenderTrain(TrainTense, tense: true, sampleRate);
+    public static short[] RenderTrainTense(int sampleRate = Synth.DefaultSampleRate) => RenderTrain(TrainTense, tense: true, sampleRate).Loop;
 
-    private static short[] RenderTrain(string name, bool tense, int sampleRate)
+    /// <summary>The bass's roll over two bars, as semitones above the root in the order they are played: what tells this theme from the others.</summary>
+    public static IReadOnlyList<int> TrainRiff => [0, 0, 12, 0, 7, 0, 12, 7, 5, 0, 0, 12, 7, 0, 12, 7, 0, 5, 7];
+
+    /// <summary>TRAIN's tune, as notes in the order they are played: the motif, and its answer.</summary>
+    public static IReadOnlyList<int> TrainMelody => AfterMotif(TrainAnswer.Select(note => note.Note));
+
+    private static ScoreTake RenderTrain(string name, bool tense, int sampleRate)
     {
         float beat = 60f / TrainTempo;
         int length = (int)MathF.Round(TrainBeats * beat * sampleRate);
@@ -160,13 +166,13 @@ public static partial class Music
         Amplify(lead, tense ? 6f : 1.8f, sampleRate);
 
         short[] synth = ToLoop(Synth.Render(new SfxPreset(name, voices) { Volume = 0.55f }, sampleRate), TrainBeats * beat, sampleRate);
-        short[] loop = new short[length];
+        float[] mixed = new float[length];
         for (int i = 0; i < length; i++)
         {
-            float mixed = synth[i] / 32768f * (tense ? 1f : 0.9f) + guitar[i] * 0.26f + lead[i] * (tense ? 0.28f : 0.32f);
-            loop[i] = (short)(MathF.Tanh(mixed * 1.15f) * 30000f);
+            mixed[i] = synth[i] / 32768f * (tense ? 1f : 0.9f) + guitar[i] * 0.26f + lead[i] * (tense ? 0.28f : 0.32f);
         }
 
-        return loop;
+        // Brought to the score's levels (R35): a mission played by stealth, so quiet until the shooting starts.
+        return new ScoreTake(Master(mixed, tense ? ScoreTenseLevel : ScoreStealthLevel), DrumBeatShare(voices, beat, TrainBeats));
     }
 }
