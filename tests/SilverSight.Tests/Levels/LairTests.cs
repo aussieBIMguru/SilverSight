@@ -293,6 +293,12 @@ public sealed class LairTests(ITestOutputHelper output)
         }
 
         Assert.NotEqual(calm, tense);
+
+        // The bays that start part-way along are the same level; the one in the car leaves at once.
+        Assert.All(Lair.StageBays, bay => Assert.NotNull(Bays.BuildRig(bay, RigTime.Night, -1, []).FindPad("bay." + bay)));
+        GameSim inTheCar = Bays.NewSim(level, Lair.StageBays[2], Difficulty.Agent);
+        Run(inTheCar, 0.2f);
+        Assert.Equal(RideStage.Riding, inTheCar.Ride);
     }
 
     [Fact]

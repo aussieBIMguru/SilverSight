@@ -331,6 +331,7 @@ public static class TextureCatalog
         new("dinner_plate", Tiling.None, LairPainters.DinnerPlate),
         new("cinema_screen", Tiling.None, LairPainters.CinemaScreen),
         new("boiler_grey", Tiling.None, PeoplePainters.BoilerGrey),
+        new("lair_car", Tiling.Across, LairPainters.LairCar),
     ];
 }
 

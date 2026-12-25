@@ -202,6 +202,22 @@ public static partial class Lair
         stand("ride.car.bench", RideCar, 241.3f, CarZ0, 248.3f, CarZ0 + 0.45f, 0.45f, "wood_polished", 1.4f);
         stand("ride.other.bench", RideOther, 241.3f, OtherZ1 - 0.45f, 248.3f, OtherZ1, 0.45f, "wood_polished", 1.4f);
         flat("ride.arrive.carpet", RideArrive, new Vector3(249.6f, FloorY, 8f), new Vector3(256f, FloorY + 0.02f, 10f), "carpet_red", 2f);
+
+        // The end of the car, standing in the wall at each station with its door in it: cream and teal,
+        // a lamp either side, and the dark of the tunnel round it.
+        foreach ((string station, string room, float x0, float x1) in new[] { ("platform", RidePlatform, 239.9f, 240f), ("arrive", RideArrive, 249.6f, 249.7f) })
+        {
+            float darkX0 = x0 < 245f ? x0 + 0.04f : x0, darkX1 = x0 < 245f ? x1 : x1 - 0.04f;
+            flat($"ride.{station}.tunnel.n", room, new Vector3(darkX0, FloorY, 6.2f), new Vector3(darkX1, 3.3f, CarZ0), "gun_black", 2f);
+            flat($"ride.{station}.tunnel.s", room, new Vector3(darkX0, FloorY, CarZ1), new Vector3(darkX1, 3.3f, 11.8f), "gun_black", 2f);
+            flat($"ride.{station}.tunnel.top", room, new Vector3(darkX0, CarHead, CarZ0), new Vector3(darkX1, 3.3f, CarZ1), "gun_black", 2f);
+            flat($"ride.{station}.car.n", room, new Vector3(x0, FloorY, CarZ0), new Vector3(x1, CarHead, 8.2f), "lair_car", CarHead + 0.7f);
+            flat($"ride.{station}.car.s", room, new Vector3(x0, FloorY, 9.8f), new Vector3(x1, CarHead, CarZ1), "lair_car", CarHead + 0.7f);
+            flat($"ride.{station}.car.top", room, new Vector3(x0, 2.2f, 8.2f), new Vector3(x1, CarHead, 9.8f), "lair_car", CarHead + 0.7f);
+            float lampX = x0 < 245f ? x0 - 0.06f : x1;
+            flat($"ride.{station}.lamp.n", room, new Vector3(lampX, 1.7f, 7.5f), new Vector3(lampX + 0.06f, 1.95f, 7.75f), "lamp_red_glow", 0.25f);
+            flat($"ride.{station}.lamp.s", room, new Vector3(lampX, 1.7f, 10.25f), new Vector3(lampX + 0.06f, 1.95f, 10.5f), "lamp_red_glow", 0.25f);
+        }
         stand("ride.arrive.urn.n", RideArrive, 254.6f, 4.6f, 255.4f, 5.4f, 1.3f, "marble_wall", 1f);
         stand("ride.arrive.urn.s", RideArrive, 254.6f, 12.6f, 255.4f, 13.4f, 1.3f, "marble_wall", 1f);
 

@@ -79,14 +79,14 @@ public static partial class Lair
     /// <summary>Inside a car: its own lamps, and the crater's red through the glass.</summary>
     private static RoomDef InCar(RoomDef room) => room with
     {
-        Ambient = new Vector3(0.2f, 0.15f, 0.12f), Fog = new FogDef(CraterHaze, 30f, 260f), TextureMetres = CarHead, Hum = 0.6f,
+        Ambient = new Vector3(0.2f, 0.15f, 0.12f), Fog = new FogDef(CraterHaze, 70f, 480f), TextureMetres = CarHead, Hum = 0.6f,
         RailTexture = "window_pane", RailHeight = WindowHead - WindowSill,
     };
 
     /// <summary>The open crater outside a window: no roof, nothing to stand on.</summary>
     private static RoomDef Outside(RoomDef room) => room with
     {
-        OpenSky = true, Ambient = new Vector3(0.4f, 0.16f, 0.08f), Fog = new FogDef(CraterHaze, 30f, 260f), LightCell = 2f,
+        OpenSky = true, Ambient = new Vector3(0.4f, 0.16f, 0.08f), Fog = new FogDef(CraterHaze, 70f, 480f), LightCell = 2f,
         RailTexture = "window_pane", RailHeight = WindowHead - WindowSill,
     };
 
@@ -138,13 +138,13 @@ public static partial class Lair
         // His car from outside: the side towards you, with its windows left open in it, its roof, its floor.
         const float skin = 0.06f;
         float z = OtherZ0 - skin;
-        b.Scenery("ride.other.skin.low", other, new Vector3(CarX0, -0.5f, z), new Vector3(CarX1, WindowSill, OtherZ0), "works_car", CarHead);
-        b.Scenery("ride.other.skin.high", other, new Vector3(CarX0, WindowHead, z), new Vector3(CarX1, CarHead + 0.2f, OtherZ0), "works_car", CarHead);
+        b.Scenery("ride.other.skin.low", other, new Vector3(CarX0, -0.5f, z), new Vector3(CarX1, WindowSill, OtherZ0), "lair_car", CarHead + 0.7f);
+        b.Scenery("ride.other.skin.high", other, new Vector3(CarX0, WindowHead, z), new Vector3(CarX1, CarHead + 0.2f, OtherZ0), "lair_car", CarHead + 0.7f);
         float from = CarX0;
         for (int i = 0; i <= Windows.Count; i++)
         {
             float until = i < Windows.Count ? Windows[i] - WindowWidth / 2f : CarX1;
-            b.Scenery($"ride.other.skin.pier.{i}", other, new Vector3(from, WindowSill, z), new Vector3(until, WindowHead, OtherZ0), "works_car", CarHead);
+            b.Scenery($"ride.other.skin.pier.{i}", other, new Vector3(from, WindowSill, z), new Vector3(until, WindowHead, OtherZ0), "lair_car", CarHead + 0.7f);
             from = i < Windows.Count ? Windows[i] + WindowWidth / 2f : CarX1;
         }
 
@@ -164,6 +164,14 @@ public static partial class Lair
         b.Passing("crater.rock.south", air, new Vector3(rockX0, LakeY, OtherZ1 + 0.6f), new Vector3(rockX1, top, 110f), "crater_wall", 18f);
         b.Passing("crater.rock.over", air, new Vector3(rockX0, CarHead + 0.6f, CarZ0 - 1.4f), new Vector3(rockX1, top, OtherZ1 + 0.6f), "crater_wall", 18f);
         b.Passing("crater.rock.under", air, new Vector3(rockX0, LakeY, CarZ0 - 1.4f), new Vector3(rockX1, -1.2f, OtherZ1 + 0.6f), "crater_wall", 18f);
+
+        // And the dark of the mouth itself, behind that face: all of it but the car's own doorway, which
+        // is a room. (Without it the mouth showed the sky's red through the mountain.)
+        const float darkX0 = 240.03f, darkX1 = 240.12f, doorZ0 = 8.2f, doorZ1 = 9.8f, doorHead = 2.2f;
+        b.Passing("crater.mouth.north", air, new Vector3(darkX0, -1.2f, CarZ0 - 1.4f), new Vector3(darkX1, CarHead + 0.6f, doorZ0), "gun_black", 2f);
+        b.Passing("crater.mouth.south", air, new Vector3(darkX0, -1.2f, doorZ1), new Vector3(darkX1, CarHead + 0.6f, OtherZ1 + 0.6f), "gun_black", 2f);
+        b.Passing("crater.mouth.over", air, new Vector3(darkX0, doorHead, doorZ0), new Vector3(darkX1, CarHead + 0.6f, doorZ1), "gun_black", 2f);
+        b.Passing("crater.mouth.under", air, new Vector3(darkX0, -1.2f, doorZ0), new Vector3(darkX1, FloorY, doorZ1), "gun_black", 2f);
 
         // The crater's far sides: a long way off, and too big to seem to move.
         b.Scenery("crater.wall.north", air, new Vector3(-200f, LakeY, -150f), new Vector3(700f, 120f, -144f), "crater_wall", 40f);

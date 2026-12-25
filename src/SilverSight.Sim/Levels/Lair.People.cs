@@ -186,6 +186,11 @@ public static partial class Lair
         // two on the first ledge look straight down it now and then, and should not have you for nothing.
         b.Pad(StartPad, BackDoor, new Vector3(StartAt.X, FloorY, StartAt.Y), FaceEast + 28f);
         b.Pad(HalcyonRig.StartPad, BackDoor, new Vector3(StartAt.X, FloorY, StartAt.Y), FaceEast + 28f);
+
+        // The bays that start part-way along.
+        b.Pad("bay." + StageBays[0], WorksLobby, new Vector3(79f, FloorY, 6.4f), FaceEast);
+        b.Pad("bay." + StageBays[1], QuartersLobby, new Vector3(158.6f, FloorY, 11.5f), FaceEast);
+        b.Pad("bay." + StageBays[2], RideCar, new Vector3(242.4f, FloorY, 9f), FaceEast);
     }
 
     private static void BuildMission(LevelBuilder b) => b.Mission = new MissionDef("Lair")

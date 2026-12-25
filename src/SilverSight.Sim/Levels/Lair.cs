@@ -34,6 +34,13 @@ public static partial class Lair
     /// <summary>The pad the mission starts at: inside the back door, facing down the tube.</summary>
     public const string StartPad = "bay.lair";
 
+    /// <summary>
+    /// Bays that start part-way along, for trying a stretch or taking a picture of it: beyond the blue
+    /// door, beyond the amber, and stood in the car (which leaves at once). The mission cannot be
+    /// finished from one: the red door's objective is behind you.
+    /// </summary>
+    public static IReadOnlyList<string> StageBays { get; } = ["lair.works", "lair.quarters", "lair.ride"];
+
     /// <summary>Heights: the floor everything is on, the monorail's bed, the lava, the reactor pit, the dining room's galleries.</summary>
     public const float FloorY = 0f, RailY = -0.3f, LavaY = -2.4f, PitY = -5f, GalleryY = 3.4f;
 
@@ -92,7 +99,7 @@ public static partial class Lair
     private static readonly RoomLook Steel = new("lair_wall", "lair_floor", "ceiling_panels");
     private static readonly RoomLook Frame = new("door_frame", "lair_floor", "door_frame");
 
-    private static readonly Vector3 TubeDark = new(0.13f, 0.1f, 0.09f), LavaGlow = new(1.5f, 0.46f, 0.14f), CageLamp = new(1.1f, 0.86f, 0.55f);
+    private static readonly Vector3 TubeDark = new(0.17f, 0.125f, 0.105f), LavaGlow = new(1.5f, 0.46f, 0.14f), CageLamp = new(1.1f, 0.86f, 0.55f);
     private static readonly Vector3 StripLamp = new(0.86f, 0.96f, 1f);
     private static readonly FogDef TubeFog = new(new Vector3(0.09f, 0.035f, 0.02f), 9f, 60f), Indoors = new(new Vector3(0.03f, 0.035f, 0.04f), 18f, 80f);
 

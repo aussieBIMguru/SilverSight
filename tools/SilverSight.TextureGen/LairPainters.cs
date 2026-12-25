@@ -124,6 +124,24 @@ internal static class LairPainters
         return canvas.Quantise(Join(Ramp(yellow, 4, 0.7f, 1.08f), [black, glass, glint, rivet, Teal]));
     }
 
+    /// <summary>The skin of Varrick's own monorail cars: cream above a teal waist, a dark skirt, a chrome strip, and rivets. No windows: those are cut in it.</summary>
+    public static Canvas LairCar()
+    {
+        Rgba cream = C(0xD8D0B8), shade = C(0xA8A08C), skirt = C(0x20262A), chrome = C(0xC4CCD2), rivet = C(0x8C8674);
+        Canvas canvas = new Canvas(S, S).Paint((x, y) => Worn(cream, x, y, S, 16, 1621, 0.05f));
+        canvas.Rect(0, 34, S, 14, Teal).Rect(0, 33, S, 1, chrome).Rect(0, 48, S, 1, chrome).Rect(0, 49, S, 15, skirt).Rect(0, 0, S, 2, shade);
+        for (int x = 0; x < S; x += 16)
+        {
+            canvas.Rect(x, 2, 1, 31, shade);
+            canvas[x + 4, 5] = rivet;
+            canvas[x + 12, 5] = rivet;
+            canvas[x + 4, 29] = rivet;
+            canvas[x + 12, 29] = rivet;
+        }
+
+        return canvas.Quantise(Join(Ramp(cream, 4, 0.8f, 1.06f), [skirt, chrome, rivet, Teal]));
+    }
+
     /// <summary>The base's wall: pale grey-green pressed panels, a seam between each, and a teal band at shoulder height.</summary>
     public static Canvas LairWall()
     {
