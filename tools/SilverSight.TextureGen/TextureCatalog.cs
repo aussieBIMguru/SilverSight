@@ -375,6 +375,12 @@ public static class TextureCatalog
         new("cinema_screen", Tiling.None, LairPainters.CinemaScreen),
         new("boiler_grey", Tiling.None, PeoplePainters.BoilerGrey),
         new("lair_car", Tiling.Across, LairPainters.LairCar),
+
+        // FREIGHTER, from its review (R34)
+        new("deck_awash", Tiling.Both, FreighterPainters.DeckAwash),
+        new("ship_wheel", Tiling.None, FreighterPainters.ShipWheel),
+        new("boat_hull", Tiling.Across, FreighterPainters.BoatHull),
+        new("ship_port", Tiling.None, FreighterPainters.ShipPort),
     ];
 }
 

@@ -63,7 +63,7 @@ public static partial class Freighter
 
     /// <summary>The rooms that are not open deck, by id.</summary>
     public const string Bow = "bow", Well = "well", ForeHead = "fore.head", ForeFoot = "fore.foot", ForeStore = "fore.store", HoldOne = "hold.1", HoldTwo = "hold.2",
-        AftFoot = "aft.foot", AftHead = "aft.head", CargoTop = "cargo.top", Gangway = "gangway";
+        AftFoot = "aft.foot", AftHead = "aft.head", CargoRow = "cargo.row", CargoTop = "cargo.top", Gangway = "gangway", GapPort = "gap.port", GapStarboard = "gap.starboard";
 
     private static readonly RoomLook DeckLook = new("ship_house", "ship_deck", "ship_house");
     private static readonly RoomLook TopLook = new("container_rust", "hatch_tarp", "container_rust");
@@ -107,8 +107,19 @@ public static partial class Freighter
     /// <summary>The devices that open them: the companion's reader, the hatch's gear in the second hold, the gangway's winch.</summary>
     public const string CompanionReader = "fore.reader", HatchGear = "hold.gear", GangwayWinch = "gangway.winch";
 
-    /// <summary>The gangway while it is hauled up: a prop across its own end, gone once the winch is worked.</summary>
-    public const string GangwayRaised = "gangway.raised";
+    /// <summary>
+    /// The gangway itself: its grating, its rails and the sling it hangs in. It is drawn hoisted
+    /// <see cref="GangwayHoist"/> above its place until the winch is worked, and then comes down over
+    /// <see cref="GangwaySeconds"/> (<see cref="SceneChangeDef.Moves"/>). The room under it is always
+    /// there and is not drawn; the gate at its head is shut until the gangway has landed.
+    /// </summary>
+    public static IReadOnlyList<string> GangwaySpan { get; } = ["gangway.span", "gangway.rail.n", "gangway.rail.s", "gangway.sling.n", "gangway.sling.s", "gangway.spreader"];
+
+    /// <summary>The length of fall paid out as it comes down: not there until it has landed.</summary>
+    public const string GangwayFall = "gangway.fall.down";
+
+    /// <inheritdoc cref="GangwaySpan"/>
+    public const float GangwayHoist = 3f, GangwaySeconds = 4f;
 
     private static RoomDef Open(RoomDef room) => room with
     {
@@ -131,6 +142,7 @@ public static partial class Freighter
         BuildHolds(s);
         BuildCargo(s);
         BuildHouse(s);
+        BuildEngineRoom(s);
         BuildBridge(s);
         BuildBoat(s);
         BuildHull(s);
@@ -143,7 +155,7 @@ public static partial class Freighter
         LevelDef built = b.Build();
         return built with
         {
-            Sky = new SkyDef(StormOverhead, StormHorizon, SeaY, "sea_storm", built.Sky.SkyTexture) { SeaFlow = Swell, SeaTint = SeaLight },
+            Sky = new SkyDef(StormOverhead, StormHorizon, SeaY, "sea_storm", built.Sky.SkyTexture) { SeaFlow = Swell, SeaTint = SeaLight, SeaSway = Roll },
             Storm = new StormDef(),
             Passing = new PassingDef(SeaSpeed, SeaFrom, SeaSpan),
         };
@@ -214,7 +226,9 @@ public static partial class Freighter
     private static void BuildWell(Site s)
     {
         LevelBuilder b = s.Builder;
-        b.Box(Well, WellX, 0f, CargoX, Beam, MainY, MainY + 1.1f, DeckLook, room => Open(room) with { RailEdges = [North, South] });
+        // Its floor is the sea running across it (R34): the one deck aboard that is drawn in water, and it moves.
+        b.Box(Well, WellX, 0f, CargoX, Beam, MainY, MainY + 1.1f, new RoomLook("ship_house", "deck_awash", "ship_house"),
+            room => Open(room) with { RailEdges = [North, South], FloorFlow = Awash, TextureMetres = 4f });
         foreach (string deck in s.Along(s.Fore, x: WellX))
         {
             b.Link(deck, Well, fence: true);
@@ -248,83 +262,7 @@ public static partial class Freighter
     public const float HatchSeconds = 3f, WinchSeconds = 4f, TelegraphSeconds = 1.5f, FallsSeconds = 5f;
 
     /// <summary>What the screen says as each stage's way opens.</summary>
-    public const string HatchOpens = "THE HATCH AT THE HEAD OF THE STAIR IS OPEN", GangwayDown = "THE GANGWAY IS DOWN";
-
-    /// <summary>
-    /// The deck cargo: the hood the stair comes up under, containers lashed about the deck, and across
-    /// the whole of her aft of them a stack one container high with a stair of crates up onto it. From
-    /// its top a gangway crosses to the house, hauled up until its winch is worked.
-    /// </summary>
-    private static void BuildCargo(Site s)
-    {
-        LevelBuilder b = s.Builder;
-        Yard yard = s.Cargo;
-        yard.Solid("aft.hood", CargoX, 9f, 76.4f, 11.6f, "ship_house");
-        yard.Solid("box.n", 78f, 0f, 84f, 3.2f, "container_blue");
-        yard.Solid("box.m", 79f, 5.5f, 81.8f, 11.6f, "container_red");
-        yard.Solid("ramp", 81.8f, 12.5f, 86f, 14.5f, "container_rust");
-        yard.Solid("stack.n", 86f, 0f, GapX, 5.5f, "container_green");
-        yard.Solid("stack.m", 86f, 5.5f, GapX, 11.6f, "container_rust");
-        yard.Solid("stack.s", 86f, 11.6f, GapX, Beam, "container_blue");
-        yard.Build();
-        s.RailTheSides(yard);
-        foreach (string deck in s.Along(yard, x: CargoX))
-        {
-            b.Link(Well, deck, fence: true);
-        }
-
-        // Under the hood: the stair up from the second hold, and the hatch at its head.
-        RoomDef Shaft(RoomDef room) => Below(room) with { Ambient = new Vector3(0.2f, 0.19f, 0.17f) };
-        string foot = b.Box(AftFoot, CargoX + Wall, 9f + Wall, 67.5f, 11.6f - Wall, HoldY, MainY + 2.3f, ShaftLook, Shaft);
-        IReadOnlyList<string> steps = b.Steps("aft.stair", new Vector2(67.5f, 9f + Wall), Vector2.UnitX, Vector2.UnitY, 2f, 24, 0.3f, HoldY, 0.2f, MainY + 2.3f, ShaftLook, Shaft);
-        string head = b.Box(AftHead, 74.7f, 9f + Wall, 76.4f - Wall, 11.6f - Wall, MainY, MainY + 2.3f, ShaftLook, Shaft);
-        b.Link(foot, steps[0]);
-        b.Link(steps[^1], head);
-        b.Doorway(HoldTwo, foot, new Vector2(CargoX + Wall / 2f, 10.3f), 1.2f, 2.1f, Frame);
-        string outside = s.At(76.8f, HatchAt.Y);
-        if (b.Doorway(head, outside, HatchAt, 1.2f, 2.1f, Frame, HatchDoor).Count == 0)
-        {
-            s.Trouble.Add("The hatch at the head of the stair could not be cut.");
-        }
-
-        b.Lamp("aft.stair.lamp", steps[12], new Vector3(71.25f, MainY + 2.15f, 10.3f), WarmLamp, 9f);
-        b.Lamp("aft.hatch.lamp", outside, new Vector3(76.6f, MainY + 2.5f, HatchAt.Y), RedLamp, 6f);
-
-        // The stair of crates, between two containers' sides, up onto the stack.
-        IReadOnlyList<string> ramp = b.Steps("ramp", new Vector2(81.8f, 12.5f), Vector2.UnitX, Vector2.UnitY, 2f, 14, 0.3f, MainY, 0.2f, UpperY + 1.1f, new RoomLook("container_rust", "crate_wood", "container_rust"),
-            room => Open(room) with { RailEdges = [0, 2], TextureMetres = 1.4f });
-        b.Link(s.At(81.5f, 13.5f), ramp[0]);
-
-        // The top of the stack: railed, with a kerb of lashing bars along its fore edge, and joined to
-        // the deck forward of it so that eyes and bullets pass between the two.
-        string top = b.Box(CargoTop, 86f, 0f, GapX, Beam, UpperY, UpperY + 1.1f, TopLook, room => Open(room) with { RailEdges = [North, East, South, West], TextureMetres = 2.6f });
-        b.Link(ramp[^1], top);
-        foreach (string deck in s.Along(yard, x: 86f, east: true))
-        {
-            b.Link(deck, top);
-        }
-
-        b.Prop("cargo.kerb.n", top, new Vector3(86.02f, UpperY, 0.1f), new Vector3(86.3f, UpperY + 0.6f, 12.3f), "hull_rust", 1f);
-        b.Prop("cargo.kerb.s", top, new Vector3(86.02f, UpperY, 14.7f), new Vector3(86.3f, UpperY + 0.6f, 15.9f), "hull_rust", 1f);
-
-        // The gangway: a grating from the stack's aft edge to the house's gallery, with a gate at its
-        // head; hauled up on its falls until the winch beside it is worked.
-        string gangway = b.Box(Gangway, GapX + Wall, 7f, HouseX, 9f, UpperY, UpperY + 1.1f, GratingLook, room => Open(room) with { RailEdges = [North, South], RailHeight = 1f });
-        if (b.Doorway(top, gangway, GangwayGate, 1.6f, 2.2f, GratingLook, GateDoor).Count == 0)
-        {
-            s.Trouble.Add("The gangway's gate could not be cut.");
-        }
-
-        b.Barrier(GangwayRaised, gangway, new Vector3(GapX + Wall + 0.04f, UpperY, 7.05f), new Vector3(GapX + Wall + 0.2f, UpperY + 2.7f, 8.95f), "grating", 1f);
-        b.Prop("gangway.winch.drum", top, new Vector3(94.6f, UpperY, 4.4f), new Vector3(95.6f, UpperY + 1.1f, 5.6f), "hull_rust", 0.8f);
-        b.Device(new DeviceDef
-        {
-            Id = GangwayWinch, Room = top, Position = new Vector3(94.56f, UpperY + 0.9f, 5f), Kind = DeviceKind.Recorder, UseSeconds = WinchSeconds, Needed = true, Armoured = true,
-            Says = new DeviceWords("LOWER THE GANGWAY", "THE GANGWAY IS DOWN", GangwayDown),
-        });
-        b.Lamp("gangway.lamp", top, new Vector3(95.4f, UpperY + 2.6f, 6.6f), RedLamp, 7f);
-        b.Prop("gangway.lamp.post", top, new Vector3(95.3f, UpperY, 6.5f), new Vector3(95.5f, UpperY + 2.55f, 6.7f), "hull_rust", 1f);
-    }
+    public const string HatchOpens = "THE HATCH AT THE HEAD OF THE STAIR IS OPEN", GangwayComing = "THE GANGWAY IS COMING DOWN", GangwayDown = "THE GANGWAY IS DOWN: ITS GATE IS OPEN";
 
     /// <summary>What the level's builders share: the level, its two stretches of open deck, and what went wrong.</summary>
     private sealed class Site
@@ -378,6 +316,29 @@ public static partial class Freighter
             if (found.Count == 0 && !east)
             {
                 return Along(yard, x, east: true);
+            }
+
+            return found;
+        }
+
+        /// <summary>Every piece of a stretch of deck that lies along a side of something standing on it: a rectangle in plan.</summary>
+        public List<string> Beside(Yard yard, float x0, float z0, float x1, float z1)
+        {
+            List<string> found = [];
+            foreach (string id in Pieces(yard))
+            {
+                if (Builder.RoomOf(id) is not RoomDef room)
+                {
+                    continue;
+                }
+
+                float west = room.Outline.Min(point => point.X), east = room.Outline.Max(point => point.X), north = room.Outline.Min(point => point.Y), south = room.Outline.Max(point => point.Y);
+                bool alongX = (MathF.Abs(south - z0) < 0.02f || MathF.Abs(north - z1) < 0.02f) && MathF.Min(east, x1) - MathF.Max(west, x0) > 0.1f;
+                bool alongZ = (MathF.Abs(east - x0) < 0.02f || MathF.Abs(west - x1) < 0.02f) && MathF.Min(south, z1) - MathF.Max(north, z0) > 0.1f;
+                if (alongX || alongZ)
+                {
+                    found.Add(id);
+                }
             }
 
             return found;

@@ -476,6 +476,9 @@ public sealed record SkyDef(Vector3 Zenith, Vector3 Horizon, float SeaLevel, str
     /// is too bright for a night with no moon.
     /// </summary>
     public Vector3 SeaTint { get; init; } = Vector3.One;
+
+    /// <summary>How the sea leans and lifts as seen from a ship that rolls in it, or null for a sea that lies level (<see cref="SeaSwayDef"/>).</summary>
+    public SeaSwayDef? SeaSway { get; init; }
 }
 
 /// <summary>A whole level as data.</summary>

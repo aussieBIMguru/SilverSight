@@ -14,6 +14,9 @@ public static partial class Freighter
     /// <summary>Who carries what opens a stage: the bosun, on the foredeck, and the master, in his cabin.</summary>
     public const string Bosun = "fore.bosun", Master = "house.master";
 
+    /// <summary>What her officers wear: dark blue and a cap.</summary>
+    public const string OfficerOutfit = "registry";
+
     /// <summary>The waves of the pairs who come forward: up the companion, through the bulkhead, down the hatch, over the gangway, down from the bridge, and up from below once she has stopped.</summary>
     public const int PartyFore = 3, PartyHold = 4, PartyHatch = 5, PartyGangway = 6, PartyHouse = 7, PartyEngines = 8;
 
@@ -39,7 +42,9 @@ public static partial class Freighter
             b.Guard(id, first, new Vector3(beat[0].X, b.RoomOf(first)?.FloorY ?? 0f, beat[0].Z), beat[0].Yaw, new GuardDef(officer ? GuardKind.Officer : GuardKind.Soldier, route), outfit);
         }
 
-        const string oilskin = "rain_cape", overalls = "crew", uniform = "officer";
+        // Her officers wear a merchant officer's dark blue and a cap, not the army's grey (R34): the
+        // one outfit already made that is cut so.
+        const string oilskin = "rain_cape", overalls = "crew", uniform = OfficerOutfit;
 
         // 1. The foredeck: a lookout each side, one who walks the port side, one in the store, and the bosun at the companion.
         Man("fore.port", null, oilskin, false, (15.6f, 2.8f, FaceNorth));
@@ -50,37 +55,41 @@ public static partial class Freighter
         b.Guard(Bosun, bosunAt, new Vector3(17.6f, MainY, 7.3f), FaceSouth,
             new GuardDef(GuardKind.Officer, [s.Post("post.fore.bosun", bosunAt, 17.6f, 7.3f, FaceSouth)], Carries: CardLevel.Blue), oilskin);
 
-        // 2. The first hold: three among the cargo and one who walks its length.
-        Man("hold1.a", HoldOne, overalls, false, (40.8f, 7.8f, FaceWest));
-        Man("hold1.b", HoldOne, overalls, false, (38.5f, 3.4f, FaceWest));
-        Man("hold1.c", HoldOne, overalls, false, (45.2f, 6.6f, FaceWest));
-        Man("hold1.walk", HoldOne, overalls, false, (35.6f, 10.4f, FaceEast), (44.6f, 10.4f, FaceWest));
+        // 2. The first hold: one in each bay between the tiers, one at the far door, and one who walks the middle bay.
+        Man("hold1.a", HoldOne, overalls, false, (32.6f, 5.6f, FaceWest));
+        Man("hold1.b", HoldOne, overalls, false, (44.8f, 6.6f, FaceWest));
+        Man("hold1.c", HoldOne, overalls, false, (46.4f, 12.4f, FaceWest));
+        Man("hold1.walk", HoldOne, overalls, false, (37.4f, 10.8f, FaceNorth), (37.4f, 3.4f, FaceSouth));
 
-        // 3. The second hold: her mate by the cases, three among the cargo, and one at the hatch's gear.
+        // 3. The second hold: her mate by the stair's foot, three among the cargo, and one at the hatch's gear.
         Man("hold2.a", HoldTwo, overalls, false, (50.9f, 6.4f, FaceWest));
         Man("hold2.b", HoldTwo, overalls, false, (58.8f, 12.2f, FaceWest));
         Man("hold2.walk", HoldTwo, overalls, false, (53.5f, 3.6f, FaceEast), (62.6f, 3.6f, FaceWest));
         Man("hold2.gear", HoldTwo, overalls, false, (64.4f, 4.4f, FaceWest));
-        Man("hold2.mate", HoldTwo, uniform, true, (60.8f, 10.2f, FaceWest));
+        Man("hold2.mate", HoldTwo, uniform, true, (63.8f, 9.6f, FaceWest));
 
-        // 4. The deck cargo: three on the deck and three on top of the stack.
-        Man("cargo.a", null, oilskin, false, (80.2f, 4.4f, FaceWest));
-        Man("cargo.b", null, oilskin, false, (83.6f, 15.3f, FaceWest));
-        Man("cargo.walk", null, oilskin, false, (78f, 9f, FaceWest), (78f, 15f, FaceNorth));
+        // 4. The deck cargo: three on the deck, one on the row of containers, and two on top of the stack.
+        Man("cargo.a", null, oilskin, false, (80.2f, 4.4f, FaceEast));
+        Man("cargo.b", null, oilskin, false, (82.4f, 9.2f, FaceWest));
+        Man("cargo.walk", null, oilskin, false, (77.6f, 9.8f, FaceWest), (77.4f, 13.2f, FaceNorth));
+        Man("cargo.row", CargoRow, oilskin, false, (78.6f, 1.8f, FaceWest));
         Man("top.a", CargoTop, oilskin, false, (88.4f, 9f, FaceWest));
         Man("top.b", CargoTop, oilskin, false, (92f, 11.4f, FaceWest));
-        Man("top.c", CargoTop, oilskin, false, (93.6f, 3.2f, FaceWest));
 
         // 5. The house: two on the gallery, one in the alleyway, two in the mess, the operator at his
-        // set, and the master in his cabin with the bridge's key.
+        // set; and below, in the engine room, one on each catwalk, and on the platform the chief and
+        // the master, who has the bridge's key on him.
         Man("gallery.a", GalleryPort, oilskin, false, (101.4f, 5.2f, FaceWest));
         Man("gallery.b", GalleryStarboard, oilskin, false, (101.2f, 12f, FaceWest));
-        Man("alley.a", Alley, overalls, false, (112f, 8f, FaceWest), (117.6f, 8f, FaceWest));
+        Man("alley.a", Alley, overalls, false, (112f, 8f, FaceWest), (116.4f, 8f, FaceWest));
         Man("mess.a", Mess, overalls, false, (111.6f, 4.5f, FaceWest));
         Man("mess.b", Mess, overalls, false, (104.4f, 3.1f, FaceEast));
         Man("wireless.op", Wireless, uniform, false, (106.6f, 11.4f, FaceSouth));
-        b.Guard(Master, MasterCabin, new Vector3(112.6f, UpperY, 11.2f), FaceNorth,
-            new GuardDef(GuardKind.Officer, [s.Post("post.house.master", MasterCabin, 112.6f, 11.2f, FaceNorth)]), uniform);
+        Man("engine.a", CatwalkPort, overalls, false, (114.6f, 5.2f, FaceEast));
+        Man("engine.b", CatwalkStarboard, overalls, false, (108.8f, 12f, FaceEast), (117.4f, 12f, FaceWest));
+        Man("engine.chief", Platform, uniform, true, (105.3f, 5.4f, FaceEast));
+        b.Guard(Master, Platform, new Vector3(105.3f, EngineY, 8f), FaceEast,
+            new GuardDef(GuardKind.Officer, [s.Post("post.house.master", Platform, 105.3f, 8f, FaceEast)]), uniform);
         b.Carried(BridgeKey, Master, ItemKind.Key);
 
         // 6. The bridge: one in the passage, the helmsman, a lookout, and the officer of the watch in the chart room.
@@ -106,7 +115,7 @@ public static partial class Freighter
             (PartyHatch, s.At(77.6f, 10.3f), oilskin, [(77.6f, 9.6f), (77.6f, 11f)]),
             (PartyGangway, Gallery, oilskin, [(102f, 7.4f), (102f, 8.8f)]),
             (PartyHouse, Passage, oilskin, [(123f, 10.3f), (121.4f, 10.3f)]),
-            (PartyEngines, Alley, overalls, [(117f, 8f), (115.4f, 8f)]),
+            (PartyEngines, CatwalkStarboardAft, overalls, [(119.6f, 9.9f), (122.8f, 9.9f)]),
         ];
         foreach ((int wave, string room, string outfit, (float X, float Z)[] at) in parties)
         {
@@ -165,22 +174,29 @@ public static partial class Freighter
         Unlocks =
         [
             new UnlockDef("hatch", HatchAt, MainY + 1f),
-            new UnlockDef("gangway", GangwayGate, UpperY + 1f),
+            new UnlockDef("gangway", GangwayGate, UpperY + 1f) { AfterSeconds = GangwaySeconds },
             new UnlockDef("engines", LeeDoor, BridgeY + 1f) { Message = LeeDoorOpens, Wave = BoatDeckWave },
-            new UnlockDef("boat", BoatGate, UpperY + 1f),
+            new UnlockDef("boat", BoatGate, UpperY + 1f) { AfterSeconds = BoatSeconds },
         ],
+
+        // What is lowered is seen to come down (R34): the gangway on its fall, the boat on hers. The
+        // gate at each waits for it.
         Changes =
         [
-            new SceneChangeDef("gangway") { Hides = [GangwayRaised] },
+            new SceneChangeDef("gangway") { Moves = [.. GangwaySpan], Travel = new Vector3(0f, -GangwayHoist, 0f), TravelSeconds = GangwaySeconds, Shows = [GangwayFall], Message = GangwayDown },
             new SceneChangeDef("mast") { WhenGone = MastFoot, Hides = [.. MastStanding], Shows = [.. MastFallen], Message = MastDown },
-            new SceneChangeDef("boat") { Hides = [.. BoatHung], Shows = [.. BoatDown] },
+            new SceneChangeDef("boat")
+            {
+                Moves = [.. BoatHung, .. BoatFalls], Travel = new Vector3(0f, -BoatHangs, 0f), TravelSeconds = BoatSeconds,
+                Hides = [.. BoatHung], Shows = [.. BoatDown, .. BoatFallsOut], Message = BoatIsDown,
+            },
         ],
         Parties =
         [
             new PartyDef(PartyFore) { Box = [13f, 0f, WellX, Beam], Heights = [MainY - 0.3f, MainY + 2f], Call = "TWO MORE, UP THE COMPANION" },
             new PartyDef(PartyHold) { Box = [31f, 2f, 47.5f, 14f], Heights = [HoldY - 0.3f, HoldY + 2f], Call = "MORE OF THEM, THROUGH THE BULKHEAD" },
             new PartyDef(PartyHatch) { After = "hatch", AfterSeconds = 3f, Call = "THE HATCH IS OPEN: THEY ARE COMING DOWN IT" },
-            new PartyDef(PartyGangway) { After = "gangway", AfterSeconds = 2f, Call = "THEY ARE COMING OVER THE GANGWAY" },
+            new PartyDef(PartyGangway) { After = "gangway", AfterSeconds = GangwaySeconds + 1f, Call = "THEY ARE COMING OVER THE GANGWAY" },
             new PartyDef(PartyHouse) { Box = [FrontX, 2f, 120f, 14f], Heights = [UpperY - 0.3f, UpperY + 2f], Call = "MORE OF THEM, DOWN FROM THE BRIDGE" },
             new PartyDef(PartyEngines) { After = "engines", AfterSeconds = 4f, Call = "THE WATCH BELOW IS COMING UP" },
         ],
@@ -193,6 +209,8 @@ public static partial class Freighter
             new RadioCueDef("Second hold. The hatch gear is on the far bulkhead.") { Rooms = [HoldTwo] },
             new RadioCueDef("Deck cargo. The way on is over the top of it.") { Box = [76.4f, 0f, 86f, Beam] },
             new RadioCueDef("That lattice is her wireless mast. The bridge wants the master's key.") { Rooms = [Gallery] },
+            new RadioCueDef("He'll be below with the engines. The casing doors are aft: down the port one.") { Rooms = [Alley] },
+            new RadioCueDef("Engine room. Their master is on the platform at the fore end, with the chief.") { Rooms = [LandingPort] },
             new RadioCueDef("That door is the bridge. Have the key ready.") { Rooms = [Passage] },
             new RadioCueDef("There's her boat. Work the falls.") { Rooms = [BoatDeck] },
         ],

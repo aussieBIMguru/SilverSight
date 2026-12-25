@@ -32,8 +32,9 @@ public sealed class LevelState
     }
 
     /// <summary>
-    /// How far each prop is drawn from where the level put it: for scenery the sim moves (a car on a
-    /// line). Only looked at: rays and bodies know a prop where it was built.
+    /// How far each prop is drawn from where the level put it: for scenery the sim moves (LAIR's car on
+    /// its line; FREIGHTER's boat going down its falls, <see cref="SceneChangeDef.Moves"/>). Only looked
+    /// at: rays and bodies know a prop where it was built. (Two branches each added this; they are one.)
     /// </summary>
     public System.Numerics.Vector3[] PropShift { get; }
 

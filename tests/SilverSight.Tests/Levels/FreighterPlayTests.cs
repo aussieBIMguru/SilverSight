@@ -24,26 +24,45 @@ public sealed class FreighterPlayTests(ITestOutputHelper output)
     // In at the companion's door, down its stair, and through the door at its foot into the first hold.
     internal static readonly (float X, float Z)[] DownTheCompanion = [(18.3f, 6.3f), (19.9f, 6.3f), (27.3f, 6.3f), (28.2f, 6.3f), (30.3f, 6.3f)];
 
-    // Through the first hold among its cargo, and the bulkhead door into the second.
-    internal static readonly (float X, float Z)[] ThroughTheFirstHold = [(32.2f, 6.4f), (36.3f, 5.6f), (40.6f, 5.9f), (44.7f, 6.3f), (45.6f, 10.6f), (46.7f, 11.5f), (48.9f, 11.5f), (51.4f, 11.2f)];
+    // Through the first hold: round the first tier by its starboard end, round the second by its port
+    // end, and the bulkhead door into the second hold.
+    internal static readonly (float X, float Z)[] ThroughTheFirstHold =
+    [
+        (31.6f, 7.2f), (34f, 10.4f), (35.5f, 11f), (37.3f, 10.6f), (37.3f, 4.6f), (41.5f, 4.6f), (42.8f, 6.2f), (45f, 7.2f), (46.4f, 9f), (46.7f, 11.5f), (48.9f, 11.5f), (51.4f, 11.2f),
+    ];
 
-    // Up the second hold's west side and across its north side to the hatch's gear.
-    internal static readonly (float X, float Z)[] ToTheGear = [(51.4f, 6f), (51.6f, 4.4f), (56f, 4.2f), (64.7f, 4f)];
+    // Up the second hold's west side, along the cases on its port side, and through the tier's gap to the hatch's gear.
+    internal static readonly (float X, float Z)[] ToTheGear = [(51.4f, 6f), (51.2f, 4.2f), (56f, 4.2f), (61.5f, 4.2f), (64.7f, 4f)];
 
     // From the gear to the stair's foot, up under the hood, and out by the hatch.
     internal static readonly (float X, float Z)[] UpTheHatch = [(64.9f, 9.2f), (65.3f, 10.3f), (66.9f, 10.3f), (75f, 10.3f), (77.4f, 10.3f)];
 
-    // Round the boxes to the stair of crates, up it, and across the top of the stack to the winch.
-    internal static readonly (float X, float Z)[] OverTheCargo = [(77.9f, 12.3f), (81.2f, 13.5f), (86.8f, 13.5f), (89f, 13.2f), (89.6f, 8.7f), (91f, 5.4f), (93.7f, 5f)];
+    // Forward along the deck beside the hood to the stair of crates in the port corner, up it, aft
+    // along the row of containers, and across the top of the stack to the winch.
+    internal static readonly (float X, float Z)[] OverTheCargo =
+    [
+        (77.5f, 8.3f), (74.8f, 8.3f), (72.5f, 5.9f), (68.4f, 5.6f), (66.6f, 4.4f), (66.6f, 1.6f), (67.6f, 1.6f), (71.8f, 1.6f), (74f, 1.2f), (78f, 1.2f), (79.6f, 2.2f), (82.4f, 2.2f), (86.6f, 1.8f),
+        (88f, 2.6f), (90.6f, 2.8f), (91f, 5.4f), (93.7f, 5f),
+    ];
 
     // Over the gangway onto the gallery.
     internal static readonly (float X, float Z)[] OverTheGangway = [(93.7f, 6.6f), (95f, 8f), (97.2f, 8f), (100.7f, 8f)];
 
-    // In at the house's door, along the alleyway, and into the master's cabin to where he fell.
-    internal static readonly (float X, float Z)[] ToTheMaster = [(101.6f, 8f), (104.6f, 8f), (114f, 8f), (114f, 10.2f), (112.6f, 11.2f)];
+    // In at the house's door, along the alleyway to the port casing, down it, forward along the port
+    // catwalk, and onto the platform to where the master fell.
+    internal static readonly (float X, float Z)[] ToTheMaster =
+    [
+        (101.6f, 8f), (104.6f, 8f), (117.6f, 8f), (117.6f, 6.4f), (117.6f, 3.3f), (118.9f, 3.3f), (124f, 3.3f), (125f, 3.3f), (125f, 5.9f), (124f, 6.1f), (119f, 6.1f), (112f, 6f), (106.6f, 5.6f),
+        (105.3f, 6.2f), (105.3f, 8f),
+    ];
 
-    // Out again, up the stair, along the bridge deck's passage to the lock.
-    internal static readonly (float X, float Z)[] ToTheBridgeDoor = [(114f, 10.2f), (114f, 8f), (119.2f, 8f), (124.3f, 8f), (124.7f, 9.2f), (124.7f, 10.5f), (111.3f, 10.5f)];
+    // Aft along the starboard catwalk, up the starboard casing, out into the alleyway, up the stair,
+    // and along the bridge deck's passage to the lock.
+    internal static readonly (float X, float Z)[] ToTheBridgeDoor =
+    [
+        (105.4f, 11.6f), (106.8f, 12.1f), (109.5f, 11.9f), (113.6f, 11.9f), (118f, 10.1f), (119f, 9.9f), (124f, 9.9f), (125f, 10f), (125f, 12.7f), (124f, 12.7f), (119f, 12.7f), (117.6f, 12.7f),
+        (117.6f, 9.8f), (117.6f, 8f), (119.2f, 8f), (124.3f, 8f), (124.7f, 9.2f), (124.7f, 10.5f), (111.3f, 10.5f),
+    ];
 
     // Out by the lee door, down the wing's stair, and along the boat deck to the falls.
     internal static readonly (float X, float Z)[] ToTheFalls = [(107f, 12.6f), (107f, 14.9f), (109.7f, 15f), (114.6f, 15.5f), (118.6f, 15.5f), (119.4f, 15.4f)];
@@ -98,14 +117,23 @@ public sealed class FreighterPlayTests(ITestOutputHelper output)
         run.Walk(UpTheHatch);
         Assert.Equal(Freighter.MainY, sim.Player.Position.Y, 0.1f);
 
-        // The deck cargo: up onto the stack, the winch, and the gangway.
-        run.Walk(OverTheCargo);
+        // The deck cargo: forward to the stair of crates, along the row, onto the stack, the winch,
+        // and the gangway, which comes down on its fall before its gate lets go.
+        run.Walk(OverTheCargo[..10]);
+        Assert.Equal(Freighter.CargoRow, run.Room);
+        Assert.Equal(Freighter.UpperY, sim.Player.Position.Y, 0.1f);
+        run.Walk(OverTheCargo[10..]);
         Assert.Equal(Freighter.CargoTop, run.Room);
-        int raised = FreighterRun.Prop(level, Freighter.GangwayRaised);
-        Assert.False(sim.State.PropGone[raised]);
+        int span = FreighterRun.Prop(level, Freighter.GangwaySpan[0]), gangwayGate = FreighterRun.Door(level, Freighter.GangwayGate, Freighter.UpperY + 1f);
+        Assert.All(sim.State.PropShift, shift => Assert.Equal(System.Numerics.Vector3.Zero, shift));
         run.UseAt(94.56f, 5f, Freighter.WinchSeconds + 2f, () => sim.Mission.StateOf("gangway") == ObjectiveState.Done, height: 0.9f);
+        run.Wait(Freighter.GangwaySeconds / 2f);
+        Assert.True(sim.State.DoorLocked[gangwayGate], "The gangway's gate let go while the gangway was still coming down.");
+        Assert.InRange(sim.State.PropShift![span].Y, -Freighter.GangwayHoist + 0.3f, -0.3f);
+        run.Wait(Freighter.GangwaySeconds, () => !sim.State.DoorLocked[gangwayGate]);
         run.Wait(0.2f);
-        Assert.True(sim.State.PropGone[raised]);
+        Assert.False(sim.State.DoorLocked[gangwayGate]);
+        Assert.Equal(-Freighter.GangwayHoist, sim.State.PropShift[span].Y, 0.001f);
         run.Walk(OverTheGangway);
         Assert.Equal(Freighter.Gallery, run.Room);
 
@@ -126,11 +154,19 @@ public sealed class FreighterPlayTests(ITestOutputHelper output)
             run.Walk((100.8f, 8f));
         }
 
-        // The house: the master's key, the stair, the bridge's door.
-        run.Walk(ToTheMaster);
+        // The house: down the port casing into the engine room, the master's key on the platform at the
+        // engine's fore end, up the starboard casing, the stair, the bridge's door.
+        run.Walk(ToTheMaster[..9]);
+        Assert.Equal(Freighter.LandingPort, run.Room);
+        Assert.Equal(Freighter.EngineY, sim.Player.Position.Y, 0.1f);
+        run.Walk(ToTheMaster[9..]);
+        Assert.Equal(Freighter.Platform, run.Room);
         run.Wait(0.5f);
         Assert.Contains(Freighter.BridgeKey, sim.Devices.Keys);
-        run.Walk(ToTheBridgeDoor);
+        run.Walk(ToTheBridgeDoor[..12]);
+        Assert.Equal(Freighter.EngineOut, run.Room);
+        Assert.Equal(Freighter.UpperY, sim.Player.Position.Y, 0.1f);
+        run.Walk(ToTheBridgeDoor[12..]);
         Assert.Equal(Freighter.Passage, run.Room);
         Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("bridge"));
         run.UseAt(110.33f, 9.5f, 4f, () => sim.Devices.Status[FreighterRun.Device(level, Freighter.BridgeLock)].Opened, height: 1.3f);
@@ -158,8 +194,19 @@ public sealed class FreighterPlayTests(ITestOutputHelper output)
         Assert.True(sim.State.DoorLocked[gate]);
         Assert.All(Freighter.BoatDown, id => Assert.True(sim.State.PropGone[FreighterRun.Prop(level, id)]));
         run.UseAt(119.4f, 14.53f, Freighter.FallsSeconds + 2f, () => sim.Mission.StateOf("boat") == ObjectiveState.Done);
+
+        // It goes down its falls, and until it is on the water the gate is shut and nothing is there to stand in.
+        int hung = FreighterRun.Prop(level, Freighter.BoatHung[0]);
+        run.Wait(Freighter.BoatSeconds / 2f);
+        Assert.True(sim.State.DoorLocked[gate], "The gate to the ladder let go while the boat was still in the air.");
+        Assert.False(sim.State.PropGone[hung]);
+        Assert.InRange(sim.State.PropShift![hung].Y, -Freighter.BoatHangs + 1f, -1f);
+        Assert.Equal(1, sim.ChangesUnderWay);
+        run.Wait(Freighter.BoatSeconds, () => !sim.State.DoorLocked[gate]);
         run.Wait(0.2f);
         Assert.False(sim.State.DoorLocked[gate]);
+        Assert.Contains(Freighter.BoatIsDown, sim.Messages);
+        Assert.Equal(0, sim.ChangesUnderWay);
         Assert.All(Freighter.BoatHung, id => Assert.True(sim.State.PropGone[FreighterRun.Prop(level, id)]));
         Assert.All(Freighter.BoatDown, id => Assert.False(sim.State.PropGone[FreighterRun.Prop(level, id)]));
         Assert.Equal(0f, sim.State.Speed, 2);

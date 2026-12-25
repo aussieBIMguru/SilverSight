@@ -8,7 +8,8 @@
       "SeaTexture": "sea",
       "SkyTexture": "sky",
       "SeaFlow": [0, 0],
-      "SeaTint": [1, 1, 1]
+      "SeaTint": [1, 1, 1],
+      "SeaSway": null
     },
     "Id": "halcyon",
     "Rooms": [

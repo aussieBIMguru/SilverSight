@@ -147,11 +147,15 @@ public sealed class FreighterRuleTests(ITestOutputHelper output)
         foreach (SceneChangeDef change in mission.Changes)
         {
             Assert.Contains(mission.Objectives, objective => objective.Id == change.After);
-            foreach (string id in change.Hides.Concat(change.Shows))
+            foreach (string id in change.Hides.Concat(change.Shows).Concat(change.Moves))
             {
                 PropDef prop = level.Def.Props.Single(prop => prop.Id == id);
                 Assert.True(prop.Breaks > 0, $"'{id}' is part of its room's mesh and could not be taken away.");
             }
+
+            // What travels is only looked at: a thing that stops bodies may not move through them.
+            Assert.All(change.Moves, id => Assert.True(level.Def.Props.Single(prop => prop.Id == id).Scenery, $"'{id}' travels and is solid."));
+            Assert.True(change.Moves.Length == 0 || change.TravelSeconds > 0f);
         }
     }
 
@@ -293,25 +297,153 @@ public sealed class FreighterRuleTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void TheGangway_StandsHauledUpAcrossItsOwnEnd_UntilTheWinchIsWorked()
+    public void TheGangway_HangsHoistedOverItsPlace_AndComesDownOnItsFallWhenTheWinchIsWorked()
     {
+        // SceneChangeDef.Moves and UnlockDef.AfterSeconds (R34): what a change moves travels first; what
+        // it shows, what it says, and the gate that waits on it, come when the travel is over.
         Level level = FreighterTests.Build();
         GameSim sim = FreighterTests.Quiet(level, at: new Vector3(93.7f, Freighter.UpperY, 5f));
         FreighterRun run = new(sim);
         run.Wait(0.1f);
         int gate = FreighterRun.Door(level, Freighter.GangwayGate, Freighter.UpperY + 1f);
+        int span = FreighterRun.Prop(level, Freighter.GangwaySpan[0]), fall = FreighterRun.Prop(level, Freighter.GangwayFall);
         Assert.True(sim.State.DoorLocked[gate]);
+        Assert.All(sim.State.PropShift, shift => Assert.Equal(System.Numerics.Vector3.Zero, shift));
+        Assert.True(sim.State.PropGone[fall]);
+
+        // It hangs clear over the heads of anyone on the stack: its grating is a man's height above the gate's sill.
+        Assert.True(level.Props[span].Def.Min.Y > Freighter.UpperY + 2.4f);
+        Assert.All(Freighter.GangwaySpan, id => Assert.True(level.Def.Props.Single(prop => prop.Id == id).Scenery, $"'{id}' would stop a body."));
 
         // Stood at the gate, it does not open and nobody walks through it.
         Assert.False(run.Try(97.4f, 8f, 4f), "Walked through the gangway's gate before the winch was worked.");
         Assert.Equal(Freighter.CargoTop, run.Room);
         run.Walk((93.7f, 6.4f), (93.7f, 5f));
         run.UseAt(94.56f, 5f, Freighter.WinchSeconds + 1f, () => sim.Mission.StateOf("gangway") == ObjectiveState.Done, height: 0.9f);
-        run.Wait(0.2f);
+        run.Wait(0.1f);
+        Assert.Contains(Freighter.GangwayComing, sim.Messages);
+        Assert.DoesNotContain(Freighter.GangwayDown, sim.Messages);
+        Assert.Equal(1, sim.ChangesUnderWay);
+        Assert.Equal(0, sim.ChangesMade);
+
+        // On its way: every part of it the same distance down, the gate still shut.
+        float last = 0f;
+        for (int i = 0; i < 6; i++)
+        {
+            run.Wait(Freighter.GangwaySeconds / 8f);
+            float down = sim.State.PropShift![span].Y;
+            Assert.True(down < last, "The gangway is not coming down.");
+            Assert.All(Freighter.GangwaySpan, id => Assert.Equal(down, sim.State.PropShift[FreighterRun.Prop(level, id)].Y));
+            Assert.True(sim.State.DoorLocked[gate]);
+            last = down;
+        }
+
+        Assert.False(run.Try(97.4f, 8f, 0.6f), "Walked out onto the gangway's place while it was still in the air.");
+        run.Wait(Freighter.GangwaySeconds, () => sim.ChangesMade > 0);
+        run.Wait(0.1f);
+        Assert.Equal(-Freighter.GangwayHoist, sim.State.PropShift![span].Y, 0.001f);
+        Assert.Equal(Freighter.UpperY, level.Props[span].Def.Max.Y + sim.State.PropShift[span].Y, 0.02f);
+        Assert.False(sim.State.PropGone[fall]);
         Assert.Contains(Freighter.GangwayDown, sim.Messages);
         Assert.False(sim.State.DoorLocked[gate]);
-        Assert.True(sim.State.PropGone[FreighterRun.Prop(level, Freighter.GangwayRaised)]);
+        Assert.Equal(0, sim.ChangesUnderWay);
         Assert.True(run.Try(95f, 8f) && run.Try(97.4f, 8f) && run.Try(100.8f, 8f), $"Stopped on the gangway at {sim.Player.Position}.");
         Assert.Equal(Freighter.Gallery, run.Room);
+    }
+
+    [Fact]
+    public void TheSea_LeansAndLifts_OneSideUpAsTheOtherGoesDown_AndNeverComesOverTheBoat()
+    {
+        // SeaSwayDef (R34): she cannot roll, so the sea does. Pure of the clock.
+        Level level = FreighterTests.Build();
+        SeaSwayDef sway = level.Def.Sky.SeaSway!;
+        Assert.Equal(Freighter.Beam / 2f, sway.AxisZ);
+        float most = 0f, sum = 0f;
+        for (int i = 0; i < 900; i++)
+        {
+            double seconds = i * 0.1;
+            float port = sway.LiftAt(-30f, seconds), starboard = sway.LiftAt(Freighter.Beam + 30f, seconds), heave = sway.HeaveAt(seconds);
+            Assert.Equal(port - heave, -(starboard - heave), 0.0005f);
+            Assert.Equal(sway.LiftAt(sway.AxisZ, seconds), heave, 0.0005f);
+            most = MathF.Max(most, MathF.Abs(port));
+            sum += sway.RollAt(seconds);
+        }
+
+        // It is seen: most of a metre, thirty metres off. And it comes back to level: no drift.
+        Assert.InRange(most, 0.6f, 2f);
+        Assert.InRange(sum / 900f, -0.002f, 0.002f);
+        Assert.Equal(sway.RollAt(3.0), sway.RollAt(3.0 + sway.RollSeconds * 7), 0.0005f);
+
+        // The boat on the water stands still, so the sea must never come over its boards; and its place
+        // has its floor under the lowest the sea ever drops there, so that no patch of level water shows.
+        Room boat = level.Rooms[level.RoomIndex(Freighter.Boat)];
+        float reach = sway.MostLiftAt(boat.BoundsMax.Y);
+        Assert.True(Freighter.SeaY + reach < Freighter.BoatY, $"The sea comes {reach:0.00} m up at the boat, over its boards.");
+        Assert.True(boat.FloorMin < Freighter.SeaY - reach, "The boat's place shows above the sea when the sea drops.");
+
+        // What goes by rides the same water: every crest reaches below the lowest the sea drops under it.
+        foreach (PropDef crest in level.Def.Props.Where(prop => prop.Passing && prop.Id.StartsWith("sea.crest", StringComparison.Ordinal)))
+        {
+            (Vector2 low, Vector2 high) = PropShape.Bounds(crest);
+            float far = MathF.Max(MathF.Abs(low.Y - sway.AxisZ), MathF.Abs(high.Y - sway.AxisZ));
+            Assert.True(crest.Min.Y < Freighter.SeaY - 0.3f, $"'{crest.Id}' would be left standing on nothing.");
+            Assert.True(far < 70f);
+        }
+
+        // A level with no sway is as it was.
+        Assert.Null(Shipyard.Build().Sky.SeaSway);
+    }
+
+    [Fact]
+    public void TheWellDeck_IsAwash_ItsFloorIsWaterAndRuns()
+    {
+        Level level = FreighterTests.Build();
+        RoomDef well = level.Rooms[level.RoomIndex(Freighter.Well)].Def;
+        Assert.Equal("deck_awash", well.Look.Floor);
+        Assert.Equal(Freighter.Awash, well.FloorFlow);
+        Assert.True(well.FloorFlow.Length() > 1f);
+
+        // Nothing else aboard is: only the deck nobody can walk.
+        Assert.Single(level.Rooms, room => room.Def.FloorFlow != Vector2.Zero);
+        Assert.Equal(Freighter.CrestsASide * 4 + Freighter.WashASide * 2 + Freighter.SeasAtTheRail, level.Def.Props.Count(prop => prop.Passing));
+    }
+
+    [Fact]
+    public void TheBridge_LooksOutOverTheWholeLengthOfHer()
+    {
+        // R34: the wheelhouse's panes were drawn as a solid sheet with nothing joined on beyond them.
+        // What is drawn is what can be reached through openings, fenced or not: from the wheelhouse that
+        // must be the gallery, the gap, the deck cargo, the well deck, the foredeck and her bows.
+        Level level = FreighterTests.Build();
+        HashSet<int> seen = [level.RoomIndex(Freighter.Wheelhouse)];
+        Queue<int> next = new(seen);
+        while (next.Count > 0)
+        {
+            int room = next.Dequeue();
+            foreach (int index in level.Rooms[room].Portals)
+            {
+                Portal portal = level.Portals[index];
+                int other = portal.Other(room);
+
+                // Through glass and over rails, but not through a door: doors are shut.
+                if (other >= 0 && portal.Door < 0 && level.Rooms[other].Def.OpenSky && seen.Add(other))
+                {
+                    next.Enqueue(other);
+                }
+            }
+        }
+
+        foreach (string id in (string[])[Freighter.Gallery, Freighter.GalleryPort, Freighter.GalleryStarboard, Freighter.GapPort, Freighter.GapStarboard, Freighter.CargoTop, Freighter.CargoRow, Freighter.Well, Freighter.Bow])
+        {
+            Assert.True(seen.Contains(level.RoomIndex(id)), $"'{id}' is not seen from the wheelhouse.");
+        }
+
+        // Each forward window is glass that is seen through, and tall enough to see the deck from where the helmsman stands.
+        RoomDef[] panes = [.. level.Def.Rooms.Where(room => room.Id.StartsWith("wheelhouse.win.", StringComparison.Ordinal))];
+        Assert.Equal(4, panes.Length);
+        Assert.All(panes, pane => Assert.Equal("glass_wall", pane.RailTexture));
+
+        // And there is light out there to see her by between the flashes: a lamp over each hatch and on the stack.
+        Assert.True(level.Def.Lamps.Count(lamp => lamp.Room == Freighter.Well) >= 3);
     }
 }

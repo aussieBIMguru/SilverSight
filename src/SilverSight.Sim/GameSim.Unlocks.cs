@@ -8,6 +8,7 @@ namespace SilverSight.Sim;
 public sealed partial class GameSim
 {
     private bool[]? _unlocked;
+    private float[]? _unlockDue;
 
     /// <summary>How many of the mission's held doors have let go so far.</summary>
     public int DoorsLetGo { get; private set; }
@@ -27,6 +28,17 @@ public sealed partial class GameSim
             if (_unlocked[i] || Mission.StateOf(unlock.After) != ObjectiveState.Done)
             {
                 continue;
+            }
+
+            if (unlock.AfterSeconds > 0f)
+            {
+                // It waits a while first: counted from the step the objective was first seen done.
+                _unlockDue ??= new float[unlocks.Length];
+                _unlockDue[i] = _unlockDue[i] > 0f ? _unlockDue[i] : (float)Seconds + unlock.AfterSeconds;
+                if (Seconds < _unlockDue[i])
+                {
+                    continue;
+                }
             }
 
             _unlocked[i] = true;

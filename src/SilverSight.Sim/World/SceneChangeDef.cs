@@ -28,4 +28,26 @@ public sealed record SceneChangeDef(string After)
 
     /// <summary>What the screen says as it happens; empty says nothing.</summary>
     public string Message { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Ids of props that travel as the change comes (R34; FREIGHTER's boat going down its falls, its
+    /// gangway coming down): each goes from its own place by <see cref="Travel"/> over
+    /// <see cref="TravelSeconds"/>, and stays there. What is in <see cref="Hides"/> goes, and what is in
+    /// <see cref="Shows"/> comes, when the travel is over and not before; the message is said then too.
+    /// They should be props made with <see cref="LevelBuilder.Staged"/>: only looked at, stopping nobody.
+    /// </summary>
+    public string[] Moves { get; init; } = [];
+
+    /// <inheritdoc cref="Moves"/>
+    public System.Numerics.Vector3 Travel { get; init; }
+
+    /// <inheritdoc cref="Moves"/>
+    public float TravelSeconds { get; init; }
+
+    /// <summary>How far along its travel something is, 0 to 1, a time after it set out: eased at both ends, as a winch starts and stops.</summary>
+    public float TravelShare(float seconds)
+    {
+        float share = TravelSeconds <= 0f ? 1f : Math.Clamp(seconds / TravelSeconds, 0f, 1f);
+        return share * share * (3f - 2f * share);
+    }
 }

@@ -166,7 +166,7 @@ public sealed class FreighterTests(ITestOutputHelper output)
         }
 
         // Each stage is a cut in the way too: take any one of these rooms out and the boat is beyond reach.
-        foreach (string cut in (string[])[Freighter.ForeHead, Freighter.HoldOne, Freighter.HoldTwo, Freighter.AftHead, Freighter.CargoTop, Freighter.Gangway, Freighter.Gallery, Freighter.Alley,
+        foreach (string cut in (string[])[Freighter.ForeHead, Freighter.HoldOne, Freighter.HoldTwo, Freighter.AftHead, Freighter.CargoRow, Freighter.CargoTop, Freighter.Gangway, Freighter.Gallery, Freighter.Alley,
             Freighter.BridgeHead, Freighter.Passage, Freighter.Wheelhouse, Freighter.Wing, Freighter.BoatDeck, Freighter.LadderHead, Freighter.LadderFoot])
         {
             int room = level.RoomIndex(cut);
@@ -184,6 +184,16 @@ public sealed class FreighterTests(ITestOutputHelper output)
         Assert.Equal(Freighter.HoldY, level.Rooms[level.RoomIndex(Freighter.HoldTwo)].FloorMin, 0.01f);
         Assert.Equal(Freighter.UpperY, level.Rooms[level.RoomIndex(Freighter.Gallery)].FloorMin, 0.01f);
         Assert.Equal(Freighter.BridgeY, level.Rooms[level.RoomIndex(Freighter.Wheelhouse)].FloorMin, 0.01f);
+        Assert.Equal(Freighter.EngineY, level.Rooms[level.RoomIndex(Freighter.Platform)].FloorMin, 0.01f);
+
+        // The engine room is gone round, not into and out again: in by one casing and out by the other,
+        // with the platform at the far end of both.
+        int alley = level.RoomIndex(Freighter.Alley), platform = level.RoomIndex(Freighter.Platform);
+        foreach (string casing in (string[])[Freighter.EngineIn, Freighter.EngineOut])
+        {
+            int shut = level.RoomIndex(casing);
+            Assert.True(Reaches(level, alley, platform, portal => portal.RoomA == shut || portal.RoomB == shut), $"With '{casing}' shut the platform is cut off: there is one way in, not two.");
+        }
         Assert.True(level.Rooms[level.RoomIndex(Freighter.Boat)].FloorMin < Freighter.SeaY + 0.1f);
     }
 
@@ -236,12 +246,21 @@ public sealed class FreighterTests(ITestOutputHelper output)
         Assert.Equal(6, mission.Parties.Length);
         Assert.All(mission.Parties, party => Assert.Equal(2, guards.Count(guard => guard.Guard!.Wave == party.Wave)));
         Assert.All(mission.Parties, party => Assert.All(guards.Where(guard => guard.Guard!.Wave == party.Wave), guard => Assert.True(guard.Guard!.Hidden)));
-        Assert.All(guards, guard => Assert.Contains(guard.Outfit, (string[])["rain_cape", "crew", "officer"]));
+        Assert.All(guards, guard => Assert.Contains(guard.Outfit, (string[])["rain_cape", "crew", Freighter.OfficerOutfit]));
+        Assert.Equal(5, guards.Count(guard => guard.Outfit == Freighter.OfficerOutfit));
         output.WriteLine($"{onDuty} on duty, {guards.Length - onDuty} in parties.");
 
-        // What opens each stage is in that stage: the card on the bosun, the key on the master.
+        // What opens each stage is in that stage: the card on the bosun, the key on the master, who is
+        // not in his cabin off the alleyway but below, at the far end of the engine room (R34), with
+        // two catwalks, the chief and two hands between the casings' doors and him.
         Assert.Equal(CardLevel.Blue, level.Def.Figures.Single(figure => figure.Id == Freighter.Bosun).Guard!.Carries);
         Assert.Equal(Freighter.Master, level.Def.Items.Single(item => item.Id == Freighter.BridgeKey).CarriedBy);
+        FigureDef master = level.Def.Figures.Single(figure => figure.Id == Freighter.Master);
+        Assert.Equal(Freighter.Platform, master.Room);
+        Assert.Equal(Freighter.EngineY, master.Position.Y);
+        Assert.True(master.Position.X < Freighter.EngineX + 2f && Freighter.CasingX - master.Position.X > 10f, "The master is not at the far end of the engine room from its doors.");
+        Assert.Equal(3, guards.Count(guard => guard.Id.StartsWith("engine.", StringComparison.Ordinal)));
+        Assert.Equal(3, Freighter.Vests.Count);
         DeviceDef reader = level.Def.Devices.Single(device => device.Id == Freighter.CompanionReader);
         Assert.True(reader is { Armoured: true, Needed: true, Card: CardLevel.Blue });
         Assert.All(level.Def.Devices.Where(device => device.Needed), device => Assert.True(device.Armoured, $"'{device.Id}' is needed and can be broken."));
@@ -263,7 +282,7 @@ public sealed class FreighterTests(ITestOutputHelper output)
         Assert.NotNull(level.Def.Storm);
         Assert.True(level.Def.Storm!.Rain);
         Assert.Equal(Freighter.SeaSpeed, level.Def.Passing!.Speed);
-        Assert.Equal(Freighter.CrestsASide * 2, level.Def.Props.Count(prop => prop.Passing));
+        Assert.Equal(Freighter.CrestsASide * 4, level.Def.Props.Count(prop => prop.Passing && prop.Id.StartsWith("sea.crest", StringComparison.Ordinal)));
         Assert.Equal(Freighter.RainSightMetres, sim.Guards.Tuning.SightMetres);
         Assert.True(sim.Devices.HasCamera);
         Assert.Equal(1, sim.Devices.Charges);
