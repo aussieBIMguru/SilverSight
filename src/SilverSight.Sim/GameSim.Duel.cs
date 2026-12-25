@@ -81,16 +81,22 @@ public sealed partial class GameSim
             return;
         }
 
-        // He is there once any ride is over, and not before.
+        // He is there once any ride is over, and not before; or, where he walks in ahead of the player
+        // (EntersBy), from a few seconds before it ends: he is seen to get there first.
         if (!_duelPlaced)
         {
-            if (Level.Def.Mission.Ride is not null && Ride != RideStage.Arrived)
+            bool ahead = duel.EntersBy is not null && Level.Def.Mission.Ride is RideDef ride && Ride == RideStage.Riding && RideSeconds >= ride.Seconds - duel.EnterLeadSeconds;
+            if (Level.Def.Mission.Ride is not null && Ride != RideStage.Arrived && !ahead)
             {
                 return;
             }
 
             _duelPlaced = true;
             Guards.PlaceDuellist(_duelGuard, duel.HealthScale);
+            if (duel.EntersBy is string by && Level.FindPad(by) is PadDef to)
+            {
+                Guards.EnterDuellist(_duelGuard, to.Position, duel.EnterSpeed);
+            }
         }
 
         FigureState body = Guards.BodyOf(_duelGuard);
@@ -108,6 +114,11 @@ public sealed partial class GameSim
             Guards.BeginDuel(_duelGuard, _duelCovers, duel.StandMinSeconds + longer, duel.StandMaxSeconds + longer, duel.RunSpeed,
                 duel.ShotGapSeconds + Guards.Tuning.ReactionSeconds * duel.GapPerReaction, duel.HitScale, duel.DamageScale);
             SayInDuel(duel.BeginLine);
+            if (duel.Rounds.Length > 0)
+            {
+                // In rounds (GameSim.DuelRounds.cs): his helpers first, and he keeps out of reach.
+                BeginDuelRound(duel, 0);
+            }
         }
 
         if (!DuelBeaten)
@@ -115,8 +126,13 @@ public sealed partial class GameSim
             if (Guards.DuellistBeaten)
             {
                 DuelBeaten = true;
+                DuelStage = DuelStage.None;
                 Guards.YieldDuel(Events);
                 SayInDuel(duel.BeatenLine);
+            }
+            else
+            {
+                StepDuelRounds(duel, stepSeconds);
             }
 
             return;

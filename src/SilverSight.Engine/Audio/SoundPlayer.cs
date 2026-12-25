@@ -21,6 +21,10 @@ public sealed class SoundPlayer : IDisposable
     /// <summary>Whether a sound of this name is loaded: a voice clip may or may not have been made.</summary>
     public bool Has(string name) => _sounds.ContainsKey(name);
 
+    /// <summary>How long a loaded sound lasts, in seconds; 0 for one that is not loaded (or with no sound device).</summary>
+    public float SecondsOf(string name) =>
+        !_silent && _sounds.TryGetValue(name, out (SoundEffect Clear, SoundEffect Muffled) sound) ? (float)sound.Clear.Duration.TotalSeconds : 0f;
+
     /// <summary>Master level, 0 to 1.</summary>
     public float Volume { get; set; } = 0.8f;
 

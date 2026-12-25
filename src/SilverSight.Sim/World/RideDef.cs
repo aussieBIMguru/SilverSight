@@ -51,6 +51,44 @@ public sealed record RideDef(string Car, Vector2 InDoor, Vector2 OutDoor)
     /// mission for good, as people left behind by a train are.
     /// </summary>
     public bool LeavesBehind { get; init; } = true;
+
+    /// <summary>
+    /// True where the player's view is turned to the speaker while they speak and held near them (R36;
+    /// Gavin: "ideally you're forced to look at him"). They may still look a little either way
+    /// (<see cref="FaceFreeDegrees"/>), and may still draw and fire. False leaves the view alone.
+    /// </summary>
+    public bool FacesSpeaker { get; init; }
+
+    /// <summary>How fast the view is turned to the speaker, in degrees a second. A first guess.</summary>
+    public float FaceDegreesPerSecond { get; init; } = 110f;
+
+    /// <summary>How far to either side of the speaker the player may still look while held, and how far above or below, in degrees. First guesses.</summary>
+    public float FaceFreeDegrees { get; init; } = 24f;
+
+    /// <inheritdoc cref="FaceFreeDegrees"/>
+    public float FaceFreePitchDegrees { get; init; } = 12f;
+
+    /// <summary>
+    /// True where the speaker is not gone when the ride ends: some other rule has them from there (a
+    /// duel's man, who gets out and walks in ahead of the player: <see cref="DuelDef.EntersBy"/>).
+    /// </summary>
+    public bool SpeakerStays { get; init; }
+
+    /// <summary>How long a line takes to say, in seconds: a breath, and its letters at a talking pace. What the view is held for.</summary>
+    public static float SaidInSeconds(string text) => 0.6f + text.Length / 14f;
+}
+
+/// <summary>One of a round's waves of helpers in a duel fought in rounds.</summary>
+/// <param name="Wave">The <see cref="GuardDef.Wave"/> number of the men: held hidden until the round begins.</param>
+/// <param name="From">The lowest clearance they come at: "agent" for always, "secret", "covert".</param>
+public sealed record DuelWaveDef(int Wave, string From = "agent");
+
+/// <summary>One round of a duel fought in rounds (<see cref="DuelDef.Rounds"/>).</summary>
+/// <param name="Message">What the screen says as it begins.</param>
+public sealed record DuelRoundDef(string Message)
+{
+    /// <summary>Who comes in as it begins.</summary>
+    public DuelWaveDef[] Waves { get; init; } = [];
 }
 
 /// <summary>
@@ -138,6 +176,59 @@ public sealed record DuelDef(string Who)
 
     /// <summary>The id of the pad he walks to when let go, where he is gone; null to stay where he stands.</summary>
     public string? LeavesBy { get; init; }
+
+    /// <summary>
+    /// The id of a pad he walks to as the player's ride comes in, from wherever the level put him: he is
+    /// seen to get there first, on his own feet (R36; he used to be gone from one place and there in
+    /// another). Null leaves him standing where the level put him, as before.
+    /// </summary>
+    public string? EntersBy { get; init; }
+
+    /// <summary>How long before the ride ends he sets off, in seconds, and how fast he walks. First guesses.</summary>
+    public float EnterLeadSeconds { get; init; } = 4.5f;
+
+    /// <inheritdoc cref="EnterLeadSeconds"/>
+    public float EnterSpeed { get; init; } = 3.2f;
+
+    /// <summary>
+    /// The rounds of a fight in rounds (R36; Gavin: "maybe he spawns minions then comes out and shoots at
+    /// you then retreats in a few rounds"). Empty for the fight as it was: no helpers, always out.
+    /// <para>
+    /// Each round its helpers come in (<see cref="DuelRoundDef.Waves"/>) while he keeps out of reach at
+    /// one of <see cref="Ways"/>; when they are down, or <see cref="OutAfterSeconds"/> have gone by, he
+    /// comes out to his places and fights as before for a spell (<see cref="OutSeconds"/>), then withdraws.
+    /// He can be hurt only while out. Each round can cost him no more than its share of his health; when
+    /// he has lost it he withdraws at once and the next round begins. Losing the last, he is beaten.
+    /// </para>
+    /// </summary>
+    public DuelRoundDef[] Rounds { get; init; } = [];
+
+    /// <summary>The longest he lets his helpers fight without him before he comes out all the same, in seconds. A first guess.</summary>
+    public float OutAfterSeconds { get; init; } = 22f;
+
+    /// <summary>How long after the last helper is down he comes out, in seconds. A first guess.</summary>
+    public float OutBeatSeconds { get; init; } = 2.5f;
+
+    /// <summary>How long he stays out at a time, in seconds, and how much longer for every second a guard at this clearance takes to react. First guesses.</summary>
+    public float OutSeconds { get; init; } = 16f;
+
+    /// <inheritdoc cref="OutSeconds"/>
+    public float OutPerReaction { get; init; } = 8f;
+
+    /// <summary>How long he keeps out of reach between one spell out and the next in the same round, and between one round and the next, in seconds. First guesses.</summary>
+    public float AwaySeconds { get; init; } = 7f;
+
+    /// <inheritdoc cref="AwaySeconds"/>
+    public float BetweenRoundsSeconds { get; init; } = 4f;
+
+    /// <summary>What the screen says as he comes out, as he withdraws with the round still his, and as he withdraws having lost it. Empty says nothing.</summary>
+    public string OutMessage { get; init; } = string.Empty;
+
+    /// <inheritdoc cref="OutMessage"/>
+    public string AwayMessage { get; init; } = string.Empty;
+
+    /// <inheritdoc cref="OutMessage"/>
+    public string RoundLostMessage { get; init; } = string.Empty;
 }
 
 /// <summary>

@@ -141,9 +141,11 @@ public sealed partial class SoundDirector
         _lava += (lava - _lava) * ease;
         _railCar += (car - _railCar) * ease;
         _ride += (ride - _ride) * ease;
-        _player.SetLoop(Sounds.Lava, _lava);
-        _player.SetLoop(Sounds.RailCar, _railCar);
-        _player.SetLoop(Sounds.Ride, _ride);
+
+        // All three stand back while a line of the story is spoken (SoundDirector.Speech.cs).
+        _player.SetLoop(Sounds.Lava, _lava * _duck);
+        _player.SetLoop(Sounds.RailCar, _railCar * _duck);
+        _player.SetLoop(Sounds.Ride, _ride * _duck);
     }
 
     private void HushLair()

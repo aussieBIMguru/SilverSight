@@ -107,12 +107,7 @@ public sealed partial class GameSim
         if (FinaleHolds && def.AlliesClose && NearestAllyInSight(FaceWithinMetres) is >= 0 and int facing)
         {
             // Hands off the controls, the player is turned to look at whoever has a gun on them.
-            Vector3 chest = Figures.States[_allies![facing].Figure].Position + Vector3.UnitY * AllyChestHeight, to = chest - Player.Eye;
-            float flat = MathF.Sqrt(to.X * to.X + to.Z * to.Z);
-            if (flat > 0.05f)
-            {
-                Player.TurnTowards(MathF.Atan2(-to.X, -to.Z), MathF.Atan2(to.Y, flat), def.FaceDegreesPerSecond * MathF.PI / 180f * stepSeconds);
-            }
+            TurnPlayerTo(Figures.States[_allies![facing].Figure].Position + Vector3.UnitY * AllyChestHeight, def.FaceDegreesPerSecond, stepSeconds);
         }
 
         if (!_finaleLineSaid && FinaleSeconds >= def.LineSeconds && def.Line.Length > 0)

@@ -56,6 +56,10 @@ public sealed partial class Guards
         Moving,
         /// <summary>Stepping out to his cover.</summary>
         Out,
+        /// <summary>A fight in rounds: on his way out of reach, by one of his back ways (Guards.DuelRounds.cs).</summary>
+        Leaving,
+        /// <summary>A fight in rounds: out of reach, and gone once nobody is looking, until he is brought out again.</summary>
+        Away,
     }
 
     private int _duellist = -1;
@@ -143,6 +147,7 @@ public sealed partial class Guards
         }
 
         _duelBegun = true;
+        _duelEntering = false;
         (_duelHitScale, _duelDamageScale) = (hitScale, damageScale);
         _duelCovers = [.. covers];
         if (_duelBacks.Length != _duelCovers.Length)
@@ -252,7 +257,27 @@ public sealed partial class Guards
 
         if (!_duelBegun)
         {
+            // Walking in ahead of the player (EnterDuellist): there, he stands and waits.
+            if (_duelEntering && (guard.Path.Done || guard.WishSpeed <= 0f))
+            {
+                _duelEntering = false;
+                Halt(index);
+            }
+
             return;
+        }
+
+        // In a fight in rounds nothing hurts him while he is out of it, and no round costs him more
+        // than its share: what a hit took beyond that is given back, and the round is lost.
+        if (DuellistAway && body.Health < _duelHealth)
+        {
+            body.Health = _duelHealth;
+        }
+
+        if (_duelRounds && body.Health < _duelFloor)
+        {
+            body.Health = _duelFloor;
+            _duelRoundLost = true;
         }
 
         // A hit in a burst stops any other man for as long as the burst lasts, and then this is no fight
@@ -296,6 +321,13 @@ public sealed partial class Guards
         if (guard.Mind != GuardMind.Spotted)
         {
             SetMind(index, GuardMind.Spotted);
+        }
+
+        if (_duelPhase is DuelPhase.Leaving or DuelPhase.Away)
+        {
+            // Out of the fight for the moment: no gun, no places (Guards.DuelRounds.cs).
+            StepDuellistAway(index, guard, body, player, stepSeconds);
+            return;
         }
 
         // He fires whenever he has the player in view, wherever he is: one aimed round at a time.
