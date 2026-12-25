@@ -173,6 +173,8 @@ public enum SimEventKind
     TrapSprung,
     /// <summary>Something heavy has started to go over the level: a train on a viaduct. Amount is how long it takes, in seconds.</summary>
     OverheadBegan,
+    /// <summary>Something heavy has come down and landed (<c>FallDef</c>; COUNTDOWN's trench). Position is where; Subject is the prop.</summary>
+    RockFell,
 }
 
 /// <summary>One event.</summary>

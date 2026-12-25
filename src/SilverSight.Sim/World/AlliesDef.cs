@@ -88,6 +88,13 @@ public sealed record PartyDef(int Wave)
     /// 2026, chose "sneak to gear, then loud"). A player who goes through the box unnoticed is let be.
     /// </summary>
     public bool NeedsNotice { get; init; }
+
+    /// <summary>
+    /// With <see cref="After"/>, for an objective about several devices: they set out once this many of
+    /// them are dealt with, and do not wait for the rest (COUNTDOWN: two more for each junction box
+    /// broken). 0 waits for the objective to be done.
+    /// </summary>
+    public int AfterCount { get; init; }
 }
 
 /// <summary>

@@ -21,6 +21,9 @@ public sealed record TannoyDef(string Who)
 
     /// <summary>The id of an objective: once it is done he says no more from here. Null for none.</summary>
     public string? Until { get; init; }
+
+    /// <summary>The name of the clip he stands in while he talks (<c>at_microphone</c>); empty leaves him as the level posed him.</summary>
+    public string Clip { get; init; } = string.Empty;
 }
 
 /// <summary>Some of what a <see cref="TannoyDef"/> says.</summary>
@@ -67,9 +70,19 @@ public sealed record CollapseDef(string After)
 
     /// <inheritdoc cref="StartMessage"/>
     public string FallMessage { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Seconds the floor, what stood on it and whoever stood on it are seen to fall for before they are
+    /// gone; 0 and they are gone at once.
+    /// </summary>
+    public float DropSeconds { get; init; }
 }
 
 /// <summary>One line of a <see cref="CollapseDef"/>'s scene.</summary>
 /// <param name="AtSeconds">Seconds since the scene began.</param>
 /// <param name="Text">The words.</param>
-public sealed record CollapseLine(float AtSeconds, string Text);
+public sealed record CollapseLine(float AtSeconds, string Text)
+{
+    /// <summary>The name of a clip the speaker takes up as he says it (<c>telephone</c>); empty leaves him as he was.</summary>
+    public string Clip { get; init; } = string.Empty;
+}

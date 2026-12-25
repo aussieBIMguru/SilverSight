@@ -347,6 +347,7 @@ public sealed class GearView : IDisposable
             }
 
             N.Vector3 middle = (box.Min + box.Max) / 2f;
+            middle.Y += state.PropLift[prop];
             world.SetFog(FogAt(level, room));
             if (box.Passing && level.Def.Passing is PassingDef passing)
             {

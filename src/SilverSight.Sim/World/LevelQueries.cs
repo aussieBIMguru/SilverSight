@@ -323,7 +323,7 @@ public sealed partial class Level
             PropDef prop = _props[propIndex].Def;
 
             // A broken pane is gone; a whole one doesn't stop a look, only a bullet.
-            if ((state is not null && state.PropGone[propIndex]) || (sight && prop.Glass))
+            if ((state is not null && (state.PropGone[propIndex] || state.PropAway(propIndex))) || (sight && prop.Glass))
             {
                 continue;
             }

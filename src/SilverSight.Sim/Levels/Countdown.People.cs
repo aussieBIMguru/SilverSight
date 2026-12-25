@@ -19,6 +19,15 @@ public static partial class Countdown
     /// <summary>The waves of the pairs who come up the stairs: the east stair, the west, the pit's.</summary>
     public const int PartyEast = 7, PartyWest = 8, PartyPit = 9;
 
+    /// <summary>
+    /// The waves of the pairs R34 added: the one the lift brings behind you while gantry three's gate
+    /// goes up, and the three that come out of the pit's ready rooms as its junction boxes go.
+    /// </summary>
+    public const int PartyLift = 10, PartyReadyOne = 11, PartyReadyTwo = 12, PartyReadyThree = 13;
+
+    /// <summary>Seconds after guidance is down before the lift's pair sets out, and after a junction box goes before its pair does. First guesses.</summary>
+    public const float LiftPartySeconds = 3f, ReadyPartySeconds = 2f;
+
     /// <summary>Seconds after a terminal is worked before the pair on the next stair sets out. A first guess.</summary>
     public const float PartySeconds = 6f;
 
@@ -30,7 +39,7 @@ public static partial class Countdown
     /// terminals adds (the third stops it). First guesses, to be played: on Agent it should never be why
     /// anyone loses (CAMPAIGN).
     /// </summary>
-    public static readonly float[] StartSeconds = [240f, 180f, 150f];
+    public static readonly float[] StartSeconds = [180f, 165f, 135f];
 
     /// <inheritdoc cref="StartSeconds"/>
     public static readonly float[] TerminalAdds = [180f, 150f, 120f];
@@ -94,11 +103,21 @@ public static partial class Countdown
     /// <summary>The booth's last scene: he is on the telephone, and then nobody is on the other end.</summary>
     public static readonly CollapseLine[] VarrickOnTheTelephone =
     [
-        new(1f, "No. No, wait. Operator! Get me the number. The other number. Now!"),
+        new(1f, "No. No, wait. Operator! Get me the number. The other number. Now!") { Clip = "telephone" },
         new(6.5f, "It is Varrick. There has been a delay. Only a delay. I need a little more time."),
         new(12.5f, "A week. Three days! I have always delivered. You know that I have always delivered."),
-        new(18.5f, "Hello? Hello? ...They have hung up. They never hang up."),
+        new(18.5f, "Hello? Hello? ...They have hung up. They never hang up.") { Clip = "telephone_dead" },
     ];
+
+    /// <summary>How long the booth's floor, his desk and he are seen to fall for before they are gone. A first guess.</summary>
+    public const float FloorDropSeconds = 1.1f;
+
+    /// <summary>
+    /// The missile going, if the count runs out: how long it is seen to climb, and how hard it is
+    /// pulled. Six seconds at this pull is 43 m, which takes its tail out of the top of the silo.
+    /// First guesses.
+    /// </summary>
+    public const float MissileRiseSeconds = 6f, MissileRisePull = 2.4f;
 
     private static void BuildPeople(LevelBuilder b)
     {
@@ -126,7 +145,7 @@ public static partial class Countdown
         // Gantry two: four, until the gate above lets go.
         y = GantryTwoY;
         Man("g2.1", Side(2, "e"), 7.3f, y, -1.5f, 0f, WaveTwo);
-        Man("g2.2", Side(2, "s"), 3.4f, y, 7.3f, -90f, WaveTwo, officer: true);
+        Man("g2.2", Side(2, "s"), 1.6f, y, 7.6f, -90f, WaveTwo, officer: true);
         Man("g2.3", Side(2, "s"), -6.5f, y, 7.3f, -90f, WaveTwo);
         Man("g2.4", Side(2, "w"), -7.3f, y, -1f, 0f, WaveTwo);
 
@@ -138,26 +157,34 @@ public static partial class Countdown
         Man("g1.4", Side(1, "e"), 7.3f, y, 2f, 180f, WaveOne);
         Man("pump.1", Pump, -19.5f, y, -10.4f, -90f, WaveOne);
         Man("pump.2", Pump, -16.4f, y, -7f, -90f, WaveOne);
-        Man("pump.3", Pump, -20.5f, y, -4f, -90f, WaveOne);
 
         // The pit: his last six.
         Man("pit.1", PitSide("w"), -7.6f, PitY, -2.6f, 180f, WavePit);
-        Man("pit.2", PitSide("e"), 8.5f, PitY, -3.4f, 180f, WavePit);
+        Man("pit.2", PitSide("e"), 8.5f, PitY, 3.4f, 180f, WavePit);
         Man("pit.3", PitSide("n"), -3f, PitY, -7.4f, 180f, WavePit);
         Man("pit.4", PitSide("s"), 4.4f, PitY, 7.2f, 90f, WavePit, officer: true);
         Man("pit.5", Apron, -5.4f, PitY, -15.4f, 180f, WavePit);
         Man("pit.6", Apron, 5.4f, PitY, -15f, 180f, WavePit);
 
-        // Two in the trench, who are there when its door goes up.
+        // Four on the way out, who are there when the trench's door goes up: two at the foot of the
+        // ramp, and two on the jetty between you and the boat.
         Man("trench.1", Trench[2], 51.4f, SeaSideY, -1.6f, 90f, WaveTrench);
-        Man("trench.2", Trench[2], 54f, SeaSideY, 1.4f, 90f, WaveTrench);
+        Man("trench.2", Trench[2], 55.6f, SeaSideY, 1.4f, 90f, WaveTrench);
+        Man("jetty.1", Jetty, 63.5f, SeaSideY, -1.7f, 90f, WaveTrench);
+        Man("jetty.2", Jetty, 66.5f, SeaSideY, 1.7f, 90f, WaveTrench);
 
-        // The pairs on the stairs: nowhere until they set out (BuildMission), then they come for you.
+        // The pairs who come: nowhere until they set out (BuildMission), then they come for you. One
+        // by the lift behind you while gantry three's gate goes up; one up each stair; and three out
+        // of the pit's ready rooms as its junction boxes go.
         (int Wave, string Room, float Y, (float X, float Z)[] At)[] parties =
         [
+            (PartyLift, Lift, ControlY, [(-0.7f, -19.3f), (0.7f, -19.3f)]),
             (PartyEast, EastStairFoot, GantryTwoY, [(10.9f, -9.6f), (12.6f, -8.4f)]),
             (PartyWest, WestStairFoot, GantryOneY, [(-12.6f, -9.7f), (-11f, -8.2f)]),
             (PartyPit, PitStairFoot, PitY, [(-8.3f, 10.9f), (-6.8f, 12.7f)]),
+            (PartyReadyOne, ReadyWest, PitY, [(-12.5f, -1.5f), (-14.2f, 1.2f)]),
+            (PartyReadyTwo, ReadyEast, PitY, [(12f, -15.4f), (14.4f, -16.4f)]),
+            (PartyReadyThree, ReadyWest, PitY, [(-11.6f, 1.6f), (-14.6f, -2.4f)]),
         ];
         foreach ((int wave, string room, float floor, (float X, float Z)[] at) in parties)
         {
@@ -228,7 +255,8 @@ public static partial class Countdown
                 new ClockDef(LaunchClock, "LAUNCH")
                 {
                     StartSeconds = StartSeconds, Stops = "stop", Fails = "stop", Why = MissileGone, Adds = [.. adds], Gone = [.. missile],
-                    StopMessage = "THE COUNT HAS STOPPED", WarnAt = [60f, 30f, 10f],
+                    StopMessage = "THE COUNT HAS STOPPED", WarnAt = [120f, 60f, 30f, 10f],
+                    RiseSeconds = MissileRiseSeconds, RisePull = MissileRisePull,
                 },
                 new ClockDef(LairClock, "THE LAIR")
                 {
@@ -238,7 +266,7 @@ public static partial class Countdown
             ],
             Tannoy = new TannoyDef(Varrick)
             {
-                Until = "shutters",
+                Until = "shutters", Clip = Bodies.StoryClips.Microphone.Name,
                 Sets =
                 [
                     new TannoySet(VarrickAtTheTop),
@@ -249,24 +277,37 @@ public static partial class Countdown
             },
             Collapse = new CollapseDef("shutters")
             {
-                Who = Varrick, Lines = VarrickOnTheTelephone, FallSeconds = FloorGoesSeconds,
+                Who = Varrick, Lines = VarrickOnTheTelephone, FallSeconds = FloorGoesSeconds, DropSeconds = FloorDropSeconds,
                 Props = [BoothFloor, BoothDesk, BoothPhone, BoothMic], Figures = [Varrick], Rooms = [Booth],
                 StartMessage = "THE SHUTTER IS UP: HE IS ON THE TELEPHONE", FallMessage = "THE FLOOR OF THE BOOTH HAS GONE, AND VARRICK WITH IT",
             },
             Unlocks =
             [
-                new UnlockDef("guidance", GateThree, GantryThreeY + 1f) { Message = "THE GATE TO THE EAST STAIR IS OPEN", Wave = WaveTwo },
-                new UnlockDef("fuel", GateTwo, GantryTwoY + 1f) { Message = "THE GATE TO THE WEST STAIR IS OPEN", Wave = WaveOne },
-                new UnlockDef("stop", GateOne, GantryOneY + 1f) { Message = "THE GATE TO THE PIT IS OPEN", Wave = WavePit },
+                new UnlockDef("guidance", GateThree, GantryThreeY + 1f) { Message = "THE GATE TO THE EAST STAIR IS GOING UP", Wave = WaveTwo, Opens = true },
+                new UnlockDef("fuel", GateTwo, GantryTwoY + 1f) { Message = "THE GATE TO THE WEST STAIR IS GOING UP", Wave = WaveOne, Opens = true },
+                new UnlockDef("stop", GateOne, GantryOneY + 1f) { Message = "THE GATE TO THE PIT IS GOING UP", Wave = WavePit, Opens = true },
                 new UnlockDef("shutters", ShutterDoor, PitY + 1f) { Opens = true },
                 new UnlockDef("varrick", TrenchDoor, PitY + 1f) { Message = "THE FLAME TRENCH IS OPEN", Wave = WaveTrench, Opens = true },
             ],
             Parties =
             [
+                new PartyDef(PartyLift) { After = "guidance", AfterSeconds = LiftPartySeconds, Call = "THE LIFT HAS BROUGHT TWO MORE: BEHIND YOU" },
                 new PartyDef(PartyEast) { After = "guidance", AfterSeconds = PartySeconds, Call = "TWO MORE, COMING UP THE EAST STAIR" },
                 new PartyDef(PartyWest) { After = "fuel", AfterSeconds = PartySeconds, Call = "TWO MORE, COMING UP THE WEST STAIR" },
                 new PartyDef(PartyPit) { After = "stop", AfterSeconds = PartySeconds, Call = "TWO MORE, COMING UP FROM THE PIT" },
+
+                // "Break them under fire": each box that goes brings two more out of a ready room.
+                new PartyDef(PartyReadyOne) { After = "shutters", AfterCount = 1, AfterSeconds = ReadyPartySeconds, Call = "ONE BOX DOWN: TWO MORE, FROM THE WEST READY ROOM" },
+                new PartyDef(PartyReadyTwo) { After = "shutters", AfterCount = 2, AfterSeconds = ReadyPartySeconds, Call = "TWO BOXES DOWN: TWO MORE, FROM BESIDE THE BOOTH" },
+                new PartyDef(PartyReadyThree) { After = "shutters", AfterCount = 3, AfterSeconds = ReadyPartySeconds, Call = "THREE BOXES DOWN: THE LAST OF THEM, FROM THE WEST" },
             ],
+            Falls = [.. TrenchFalls],
+
+            // The men of each stage keep their posts; it is the pairs who come for you (R34). R31 held
+            // the stages in waves 3 to 6, which are numbers a party's pressing takes for its own, so
+            // once the first pair was out everyone below ran up the stairs: the pit was empty by the
+            // time anyone reached it.
+            PartiesPressFrom = PartyEast,
             Cues =
             [
                 new RadioCueDef("The count is running. Three terminals, one to a gantry. The stair is on your right.") { Rooms = [Control], NotBefore = 1.5f },

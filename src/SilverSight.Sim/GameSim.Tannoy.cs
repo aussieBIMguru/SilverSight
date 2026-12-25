@@ -66,6 +66,12 @@ public sealed partial class GameSim
             return;
         }
 
+        if (_tannoySet < 0 && def.Clip.Length > 0)
+        {
+            // How he stands to say it, from his first word on.
+            Figures.Play(_tannoyFigure, Bodies.Poses.Find(def.Clip), 0.4f);
+        }
+
         if (set != _tannoySet)
         {
             _tannoyNext = _tannoySet < 0 ? def.FirstSeconds : Math.Min(_tannoyNext, Seconds + TannoyTurnSeconds);
@@ -94,9 +100,63 @@ public sealed partial class GameSim
     /// <summary>True once the floor has gone.</summary>
     public bool CollapseDone { get; private set; }
 
+    private double _collapseFell = -1.0;
+    private float[]? _collapseFrom;
+
+    /// <summary>
+    /// The floor has let go and whoever was on it is on the way down with it: each step they are a
+    /// little lower, and when it is out of sight they are dead and gone (nobody's kill).
+    /// </summary>
+    private void StepCollapseDrop(CollapseDef def)
+    {
+        float t = (float)(Seconds - _collapseFell);
+        bool landed = t >= def.DropSeconds;
+        if (_collapseFrom is null)
+        {
+            // The height each stood at when it went; not a number until then.
+            _collapseFrom = new float[Level.Figures.Count];
+            Array.Fill(_collapseFrom, float.NaN);
+        }
+
+        for (int figure = 0; figure < Level.Figures.Count; figure++)
+        {
+            if (Array.IndexOf(def.Figures, Level.Figures[figure].Def.Id) < 0 || Figures.States[figure].Absent)
+            {
+                continue;
+            }
+
+            FigureState body = Figures.States[figure];
+            if (float.IsNaN(_collapseFrom[figure]))
+            {
+                _collapseFrom[figure] = body.Position.Y;
+            }
+
+            body.PreviousPosition = body.Position;
+            body.Position = body.Position with { Y = _collapseFrom[figure] - 0.5f * FallPull * t * t };
+            if (landed)
+            {
+                Mission.NoteGuardHit(figure, Tick);
+                body.Health = 0f;
+                body.Absent = true;
+            }
+        }
+
+        _collapseFell = landed ? -1.0 : _collapseFell;
+    }
+
     private void StepCollapse()
     {
-        if (Level.Def.Mission?.Collapse is not CollapseDef def || CollapseDone || PlayerDead)
+        if (Level.Def.Mission?.Collapse is not CollapseDef def || PlayerDead)
+        {
+            return;
+        }
+
+        if (_collapseFell >= 0.0)
+        {
+            StepCollapseDrop(def);
+        }
+
+        if (CollapseDone)
         {
             return;
         }
@@ -122,6 +182,10 @@ public sealed partial class GameSim
             if (_collapseFigure >= 0 && Figures.States[_collapseFigure].IsAlive && !Figures.States[_collapseFigure].Absent)
             {
                 SayOverSpeakers(_collapseFigure, def.Lines[_collapseLine].Text);
+                if (def.Lines[_collapseLine].Clip.Length > 0)
+                {
+                    Figures.Play(_collapseFigure, Bodies.Poses.Find(def.Lines[_collapseLine].Clip), 0.5f);
+                }
             }
 
             _collapseLine++;
@@ -138,21 +202,23 @@ public sealed partial class GameSim
         {
             if (Array.IndexOf(def.Props, Level.Props[prop].Def.Id) >= 0)
             {
-                State.PropGone[prop] = true;
                 at = (Level.Props[prop].Def.Min + Level.Props[prop].Def.Max) / 2f;
+                if (def.DropSeconds <= 0f)
+                {
+                    State.PropGone[prop] = true;
+                }
             }
         }
 
-        for (int figure = 0; figure < Level.Figures.Count; figure++)
+        // Seen to go, if it is given the time: the floor and what stood on it drop away, and whoever
+        // was on it with them. Otherwise all of it is gone at once.
+        if (def.DropSeconds > 0f)
         {
-            if (Array.IndexOf(def.Figures, Level.Figures[figure].Def.Id) >= 0)
-            {
-                // The floor's doing, not the player's.
-                Mission.NoteGuardHit(figure, Tick);
-                Figures.States[figure].Health = 0f;
-                Figures.States[figure].Absent = true;
-            }
+            MoveProps(def.Props, -FallPull, def.DropSeconds, thenGone: true);
         }
+
+        _collapseFell = Seconds;
+        StepCollapseDrop(def);
 
         Events.Add(new SimEvent(SimEventKind.FloorCollapsed, -1, at));
         if (def.FallMessage.Length > 0)

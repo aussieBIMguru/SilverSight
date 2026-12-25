@@ -426,6 +426,17 @@ public sealed record MissionDef(string Title)
 
     /// <summary>Things in the level that are taken away or brought in when an objective is done (FREIGHTER's boat, lowered). Empty for none.</summary>
     public SceneChangeDef[] Changes { get; init; } = [];
+
+    /// <summary>Things that come down as the player passes (<see cref="FallDef"/>; COUNTDOWN's flame trench). Empty for none.</summary>
+    public FallDef[] Falls { get; init; } = [];
+
+    /// <summary>
+    /// The lowest <see cref="GuardDef.Wave"/> whose men are sent on after the player once any party is
+    /// out (<see cref="PartyDef"/>); 0 for the usual, which is every wave from <see cref="SiegeDef.FirstWave"/>
+    /// up. A level that also holds men at posts in waves of 3 and up (COUNTDOWN: each stage below a
+    /// gate) sets this above them, so that they keep their posts and only the parties come.
+    /// </summary>
+    public int PartiesPressFrom { get; init; }
 }
 
 /// <summary>One weapon of a starting loadout.</summary>

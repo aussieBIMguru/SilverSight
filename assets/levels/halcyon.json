@@ -8011,7 +8011,9 @@
       "Tannoy": null,
       "Collapse": null,
       "Leavers": [],
-      "Changes": []
+      "Changes": [],
+      "Falls": [],
+      "PartiesPressFrom": 0
     },
     "Passing": null,
     "NoFallDamage": false,

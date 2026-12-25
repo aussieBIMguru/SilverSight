@@ -182,7 +182,13 @@ public sealed partial class GameSim
 
             _clockLeft[i] = 0f;
             _clockPhase[i] = ClockPhase.RanOut;
-            for (int prop = 0; prop < Level.Props.Count; prop++)
+            if (clock.RiseSeconds > 0f)
+            {
+                // Seen to go: it climbs, faster and faster, and is gone when it is out of the top.
+                MoveProps(clock.Gone, clock.RisePull, clock.RiseSeconds, thenGone: true);
+            }
+
+            for (int prop = 0; clock.RiseSeconds <= 0f && prop < Level.Props.Count; prop++)
             {
                 if (Array.IndexOf(clock.Gone, Level.Props[prop].Def.Id) >= 0)
                 {

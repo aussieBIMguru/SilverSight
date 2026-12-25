@@ -35,6 +35,15 @@ public sealed record ClockDef(string Id, string Label)
     /// <summary>Ids of props that are gone when it runs out: what left (a missile), or what came down.</summary>
     public string[] Gone { get; init; } = [];
 
+    /// <summary>
+    /// Seconds the <see cref="Gone"/> props are seen to climb for before they are gone, gaining
+    /// <see cref="RisePull"/> metres a second each second (a missile leaving); 0 and they are gone at once.
+    /// </summary>
+    public float RiseSeconds { get; init; }
+
+    /// <inheritdoc cref="RiseSeconds"/>
+    public float RisePull { get; init; } = 3f;
+
     /// <summary>What the screen says as it starts and as it is stopped; empty says nothing.</summary>
     public string StartMessage { get; init; } = string.Empty;
 

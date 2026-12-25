@@ -50,8 +50,14 @@ public static class Voices
     /// </summary>
     public const string ChiefRadio = "er";
 
+    /// <summary>
+    /// Varrick's own voice (COUNTDOWN, R34): he is heard over the silo's loudspeakers from the lift to
+    /// the pit, so his clips are treated as the radio's are.
+    /// </summary>
+    public const string VarrickVoice = "v";
+
     /// <summary>Whether a voice is heard over the radio, and its clips treated so.</summary>
-    public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief;
+    public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief or VarrickVoice;
 
     /// <summary>
     /// Who speaks for each voice: a speech model, how fast he talks, and how his pitch is moved. Three
@@ -69,6 +75,7 @@ public static class Voices
         ChiefVoice => new VoiceCast("en_US-kristin-medium", 1.12f, 0.93f),
         ChiefRadio => new VoiceCast("en_US-kristin-medium", 1.12f, 0.93f),
         RadioChief => new VoiceCast("en_US-kristin-medium", 1.12f, 0.93f),
+        VarrickVoice => new VoiceCast("en_US-norman-medium", 0.96f, 0.94f),
         _ => new VoiceCast("en_US-bryce-medium", 1.08f, 0.93f),
     };
 
@@ -101,6 +108,7 @@ public static class Voices
     /// <param name="speaker">The number its lines are spoken under: a guard's index, or below zero for anyone else.</param>
     public static string OfFigure(string id, string outfit, int speaker) =>
         id == Archive.Marsh ? MarshVoice
+        : id == SilverSight.Sim.Levels.Countdown.Varrick ? VarrickVoice
         : id == Archive.TheChief || id == Summit.Ellery ? ChiefVoice
         : SilverSight.Sim.Bodies.Outfit.Find(outfit).Build == SilverSight.Sim.Bodies.BodyBuild.Woman ? Woman
         : OfGuard(speaker);
@@ -215,7 +223,45 @@ public static class Voices
         AddHandlerLines(lines, Shipyard.Build());
         AddHandlerLines(lines, Caves.Build());
         AddHandlerLines(lines, Freighter.Build());
+        AddHandlerLines(lines, SilverSight.Sim.Levels.Countdown.Build());
+        AddLoudspeaker(lines, SilverSight.Sim.Levels.Countdown.Build());
+        lines.Add(new VoiceLine(ChiefRadio, SilverSight.Sim.Levels.Countdown.ElleryLine, false));
         return lines;
+    }
+
+    /// <summary>
+    /// What a level's loudspeakers say (<see cref="TannoyDef"/>) and what is said as its floor goes
+    /// (<see cref="CollapseDef"/>), each in the voice of the figure who says it.
+    /// </summary>
+    private static void AddLoudspeaker(List<VoiceLine> lines, LevelDef level)
+    {
+        void Add(string who, IEnumerable<string> said)
+        {
+            int figure = level.Figures.ToList().FindIndex(one => one.Id == who);
+            if (figure < 0)
+            {
+                return;
+            }
+
+            string voice = OfFigure(who, level.Figures[figure].Outfit, People.SpeakerOf(figure));
+            foreach (string text in said)
+            {
+                if (!lines.Exists(line => line.Voice == voice && KeyOf(line.Text) == KeyOf(text)))
+                {
+                    lines.Add(new VoiceLine(voice, text, false));
+                }
+            }
+        }
+
+        if (level.Mission?.Tannoy is TannoyDef tannoy)
+        {
+            Add(tannoy.Who, tannoy.Sets.SelectMany(set => set.Lines));
+        }
+
+        if (level.Mission?.Collapse is CollapseDef collapse)
+        {
+            Add(collapse.Who, collapse.Lines.Select(line => line.Text));
+        }
     }
 
     /// <summary>

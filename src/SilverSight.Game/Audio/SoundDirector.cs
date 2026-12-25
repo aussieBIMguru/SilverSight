@@ -650,6 +650,11 @@ public sealed partial class SoundDirector : IDisposable
                     // The missile going, or a floor: there is no louder noise in the game.
                     _player.Play(Sounds.Explosion, 1f);
                     break;
+
+                case SimEventKind.RockFell:
+                    // A piece of the roof landing (COUNTDOWN's trench): the same bang, where it fell, lower.
+                    Placed(sim, Sounds.Explosion, simEvent.Position, ExplosionMetres, pitch: -0.35f);
+                    break;
             }
         }
 
@@ -672,7 +677,10 @@ public sealed partial class SoundDirector : IDisposable
                 _player.Play(Sounds.RadioClick, 0.8f);
                 if (SpokenWords)
                 {
-                    _player.Play(Voices.Name(Voices.RadioOf(sim.Level.Def.Mission), message[Voices.RadioPrefix.Length..]), 0.9f);
+                    // In the voice of whoever is on this mission's radio; or, for a line there is no clip
+                    // of in that voice, the Chief's, if she has said it (COUNTDOWN: her code, on Marsh's radio).
+                    string words = message[Voices.RadioPrefix.Length..], usual = Voices.Name(Voices.RadioOf(sim.Level.Def.Mission), words);
+                    _player.Play(_player.Has(usual) ? usual : Voices.Name(Voices.ChiefRadio, words), 0.9f);
                 }
             }
             else if (message.StartsWith(SilverSight.Sim.Missions.Mission.SpeakerPrefix, StringComparison.Ordinal) && SpokenWords)
