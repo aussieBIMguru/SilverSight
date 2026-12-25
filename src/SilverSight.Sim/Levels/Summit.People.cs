@@ -49,6 +49,12 @@ public static partial class Summit
     /// </summary>
     public const float SnowDarkBelow = 0.56f, SnowLitAbove = 0.8f;
 
+    /// <summary>The rifle left for you on the summit, and where it lies in plan: against the east wall of the instrument hut.</summary>
+    public const string RifleDrop = "summit.rifle";
+
+    /// <inheritdoc cref="RifleDrop"/>
+    public static readonly Vector2 DropAt = new(70.1f, 112.4f);
+
     /// <summary>How many charges are issued: one for the dish, and a spare.</summary>
     public const int ChargesIssued = 2;
 
@@ -84,12 +90,16 @@ public static partial class Summit
 
         void Stands(string id, float x, float z, float yaw) => Man(id, x, z, yaw, Soldier(Post("post." + id, x, z, yaw)));
 
-        // The forecourt: two at the gate, two behind sandbags, one who walks, and the sergeant by the
+        // Fewer of them (Gavin, 25 Dec 2026, on Agent: "there were a lot of guards to deal with, maybe a
+        // few too many overall?"): 40 on duty where there were 51. One is gone from the forecourt and
+        // the summit, two from each leg of the road, three from the terrace. The sandbags they stood
+        // behind are still there, to be used by whoever gets to them first.
+
+        // The forecourt: two at the gate, one behind sandbags, one who walks, and the sergeant by the
         // gatehouse, who has the gate's card.
         Man("gate.a", 61.5f, 15.6f, FaceWest, Soldier(Post("post.gate.a", 61.5f, 15.6f, FaceWest)) with { ChatsWith = "gate.b" });
         Man("gate.b", 61.5f, 20.6f, FaceWest, Soldier(Post("post.gate.b", 61.5f, 20.6f, FaceWest), Post("post.gate.walk", 44f, 17f, FaceWest)) with { ChatsWith = "gate.a" });
         Stands("forecourt.bags", 56.8f, 17.6f, FaceWest);
-        Stands("forecourt.bags.2", 48.8f, 22.2f, FaceWest);
         Man("forecourt.walk", 32f, 8f, FaceEast, Soldier(Post("post.forecourt.west", 30f, 8f, FaceEast), Post("post.forecourt.east", 47f, 9f, FaceWest)));
         Man(CardHolders[0], 55.6f, 12.4f, FaceWest, new GuardDef(GuardKind.Officer, [Post("post.gate.sergeant", 55.6f, 12.4f, FaceWest)], Carries: CardLevel.Blue));
 
@@ -98,45 +108,36 @@ public static partial class Summit
         Stands("leg.a.crates", 65f, 29.2f, FaceEast);
         Stands("leg.a.lorry", 58.8f, 34.2f, FaceEast);
         Stands("leg.a.shed", 44f, 31.8f, FaceEast);
-        Stands("leg.a.shed.2", 35f, 33.7f, FaceEast);
-        Stands("leg.a.bags.3", 24f, 33.5f, FaceEast);
         Man("leg.a.walk", 30f, 36f, FaceEast, Soldier(Post("post.leg.a.west", 28f, 36f, FaceEast), Post("post.leg.a.east", 50f, 36f, FaceEast)));
         Stands("leg.a.ramp", 11f, 31f, FaceEast);
 
-        // The second leg: you come in at its west end. Two in the tunnel.
+        // The second leg: you come in at its west end. One in the tunnel.
         Stands("leg.b.bags", 16.6f, 46f, FaceWest);
         Stands("leg.b.crates", 24.6f, 43.8f, FaceWest);
         Stands("leg.b.bags.2", 32.6f, 48.8f, FaceWest);
         Stands("leg.b.tunnel", 47.4f, 45.3f, FaceWest);
-        Stands("leg.b.tunnel.2", 52.4f, 48.7f, FaceWest);
         Stands("leg.b.bags.3", 62.6f, 45f, FaceWest);
         Stands("leg.b.cat", 68.6f, 49.2f, FaceWest);
-        Stands("leg.b.bags.4", 76.6f, 48f, FaceWest);
 
         // The third leg: you come in at its east end. The road's sergeant is by its gate with the card.
         Stands("leg.c.bags", 71f, 60f, FaceEast);
         Stands("leg.c.lorry", 63f, 57.2f, FaceEast);
-        Stands("leg.c.bags.2", 61.4f, 62.8f, FaceEast);
         Stands("leg.c.shed", 51f, 60.8f, FaceEast);
         Stands("leg.c.shed.2", 44f, 57.7f, FaceEast);
         Stands("leg.c.bags.3", 32f, 60.2f, FaceEast);
-        Stands("leg.c.bags.4", 27f, 63.3f, FaceEast);
         Man(CardHolders[1], 30f, 56.6f, FaceEast, new GuardDef(GuardKind.Officer, [Post("post.road.sergeant", 30f, 56.6f, FaceEast)], Carries: CardLevel.Amber));
 
         // The terrace: you come in at its north-west corner. The dish, the staff block's door and its
         // officer (who has the last gate's card), and the way on under the bluff.
         Stands("terrace.bags", 15.6f, 75f, FaceWest);
         Stands("terrace.crates", 26.6f, 72.8f, FaceWest);
-        Stands("terrace.bags.2", 39.6f, 76f, FaceWest);
         Man("dish.a", 46f, 85f, FaceWest, Soldier(Post("post.dish.a", 46f, 85f, FaceWest)) with { ChatsWith = "dish.b" });
         Man("dish.b", 47f, 75.4f, FaceWest, Soldier(Post("post.dish.b", 47f, 75.4f, FaceWest), Post("post.dish.walk", 57f, 80f, FaceWest)) with { ChatsWith = "dish.a" });
         Stands("staff.door.a", 38.6f, 90.6f, 45f);
-        Stands("staff.door.b", 38.6f, 95.4f, 45f);
         b.Pad("post.staff.officer", Staff, new Vector3(24f, TerraceY, 93f), FaceEast);
         b.Guard(CardHolders[2], Staff, new Vector3(24f, TerraceY, 93f), FaceEast, new GuardDef(GuardKind.Officer, ["post.staff.officer"], Carries: CardLevel.Red), "snow_smock");
         Stands("terrace.cat", 41.8f, 102.2f, FaceWest);
         Stands("terrace.bags.3", 59.6f, 98f, FaceWest);
-        Stands("terrace.bags.4", 61.6f, 104f, FaceWest);
         Stands("terrace.gate", 63.6f, 98.6f, FaceWest);
         Man("terrace.walk", 46f, 92f, FaceWest, Soldier(Post("post.terrace.west", 44f, 92f, FaceWest), Post("post.terrace.east", 60f, 90f, FaceWest)));
 
@@ -145,7 +146,6 @@ public static partial class Summit
         Stands("summit.bags", 75f, 114f, FaceEast);
         Stands("summit.hut", 62.6f, 116f, FaceEast);
         Stands("summit.bags.2", 61f, 121.5f, FaceEast);
-        Stands("summit.bags.3", 51f, 114f, FaceEast);
         Stands("summit.bags.4", 45.4f, 115f, FaceEast);
         Stands("summit.door", 36.6f, 117.4f, -60f);
 
@@ -153,6 +153,12 @@ public static partial class Summit
         GuardDef Marksman() => new(GuardKind.Soldier, Dummy: true) { Nest = new NestDef(NestKind.Sniper) { RangeMetres = 60f, ConeDegrees = 85f, NearMetres = 9f } };
         b.Guard(Marksmen[0], Galleries[0], new Vector3(26.3f, GalleryY, 120.4f), -50f, Marksman(), "snow_smock");
         b.Guard(Marksmen[1], Galleries[1], new Vector3(41.6f, GalleryY, 120.4f), -50f, Marksman(), "snow_smock");
+
+        // A marksman's rifle left for you in the lee of the instrument hut, the first thing on the summit
+        // (Gavin, 25 Dec 2026: "Being able to find a sniper dead drop might make sense to deal wih the
+        // two on the roof near the end"). The hut stands between it and both galleries.
+        s.Stand("cover.summit.drop", DropAt.X - 0.6f, DropAt.Y - 0.45f, DropAt.X + 0.6f, DropAt.Y + 0.45f, 0.5f, "crate_wood");
+        b.Weapon(RifleDrop, s.At(DropAt.X, DropAt.Y, RifleDrop), new Vector3(DropAt.X, SummitY + 0.5f, DropAt.Y), "longacre");
 
         // Her last men, in the dome.
         (float X, float Z)[] last = [(DomeAt.X - 4.5f, DomeBox.Z0 + 8f), (DomeAt.X + 4.5f, DomeBox.Z0 + 8f), (DomeAt.X - 2.6f, DomeAt.Y + 3.4f)];
@@ -170,14 +176,16 @@ public static partial class Summit
 
         // The parties who come down the road (Gavin: "Squads that come down"): nowhere until they set
         // out, then they appear a stretch above, out of sight, and come for you.
+        // In pairs (Gavin, 25 Dec 2026: "There were a lot of packs of 3, maybe pairs would make more
+        // sense generally"): twelve men in six parties, where there were nineteen.
         (int Wave, (float X, float Z)[] At)[] parties =
         [
-            (PartyLegA, [(42f, 47f), (46f, 47.8f), (50f, 46.4f)]),
-            (PartyLegB, [(48f, 61.4f), (51f, 63.4f), (56.4f, 62.6f)]),
-            (PartyLegC, [(4f, 58f), (6f, 61f), (3.4f, 64f)]),
-            (PartyTerrace, [(72f, 99f), (75f, 102f), (78f, 99.6f), (74f, 105f)]),
-            (PartySummit, [(14f, 141f), (12f, 145f), (17f, 148f)]),
-            (PartyUplink, [(84f, 112f), (86f, 115f), (83f, 118f)]),
+            (PartyLegA, [(42f, 47f), (46f, 47.8f)]),
+            (PartyLegB, [(48f, 61.4f), (51f, 63.4f)]),
+            (PartyLegC, [(4f, 58f), (6f, 61f)]),
+            (PartyTerrace, [(72f, 99f), (75f, 102f)]),
+            (PartySummit, [(14f, 141f), (12f, 145f)]),
+            (PartyUplink, [(84f, 112f), (86f, 115f)]),
         ];
         foreach ((int wave, (float X, float Z)[] at) in parties)
         {
@@ -204,7 +212,7 @@ public static partial class Summit
             Notes =
             [
                 new DossierNote("marsh", "Nine years ago she wrote a letter and did not send it. I typed the envelope. If it is still in her desk I should like to know what day she put on it. O."),
-                new DossierNote("quill", "A Kolt, a Harrow, four grenades. Two charges, one more than you need, because the cold does things to putty. The detonator is the little box: take it out and pull the trigger. One data copier. I tested everything in the cold store and lost a glove to it."),
+                new DossierNote("quill", "A Kolt, a Harrow, four grenades. Two charges, one more than you need, because the cold does things to putty. The detonator is the little box: take it out and pull the trigger. One data copier. I tested everything in the cold store and lost a glove to it. There are rifles on the dome and nothing I have given you will reach them, so a Longacre went up ahead of you with the met office's stores: on a crate behind their instrument hut, the first thing you come to at the top."),
             ],
             Loadout = [new LoadoutItem("kolt_varga_74"), new LoadoutItem("harrow12"), new LoadoutItem("grenade", 4), new LoadoutItem("detonator")],
             Kit = [.. Enumerable.Repeat(ItemKind.Charge, ChargesIssued), ItemKind.Copier],

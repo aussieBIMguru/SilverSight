@@ -124,6 +124,41 @@ public sealed class SummitRuleTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void ThereAreFewerOfThem_InPairs_AndARifleIsLeftBehindTheHutForTheMarksmen()
+    {
+        // Gavin, 25 Dec 2026, on Agent: "there were a lot of guards to deal with, maybe a few too many
+        // overall? There were a lot of packs of 3, maybe pairs would make more sense generally. Being
+        // able to find a sniper dead drop might make sense to deal wih the two on the roof near the end."
+        Level level = SummitTests.Build();
+        List<GuardDef> guards = [.. level.Def.Figures.Where(figure => figure.Guard is not null && figure.Id != Summit.Ellery).Select(figure => figure.Guard!)];
+        Assert.Equal(40, guards.Count(guard => guard.Wave == 0));
+        Assert.Equal(12, guards.Count(guard => guard.Hidden));
+        Assert.All(level.Def.Mission!.Parties, party => Assert.Equal(2, guards.Count(guard => guard.Wave == party.Wave)));
+
+        // The rifle: on the summit, the first thing you come to, with the hut between it and both galleries.
+        ItemDef rifle = level.Def.Items.Single(item => item.Id == Summit.RifleDrop);
+        Assert.Equal("longacre", rifle.Weapon);
+        Assert.Equal(Summit.SummitY + 0.5f, rifle.Position.Y, 0.01f);
+        GameSim sim = SummitTests.Quiet(level, at: new Vector3(Summit.DropAt.X, Summit.SummitY, Summit.DropAt.Y + 1.4f));
+        foreach (string marksman in Summit.Marksmen)
+        {
+            int figure = Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == marksman);
+            Vector3 eye = sim.Figures.States[figure].Position + Vector3.UnitY * 1.6f;
+            Assert.True(Vector3.Distance(eye, rifle.Position) < 60f);
+            Assert.False(level.HasLineOfSight(sim.State, eye, rifle.Position + Vector3.UnitY * 0.9f, level.FindRoom(eye)), $"{marksman} looks straight at where the rifle is left.");
+        }
+
+        // Walked up to, it is yours, and Quill says where it is.
+        Assert.True(sim.Weapons.SlotOf("longacre") < 0);
+        SummitTests.Run(sim, 0.2f);
+        SilverSight.Tests.Support.WalkerBot bot = new(sim);
+        Assert.True(bot.WalkTo(Summit.DropAt.X + 0.2f, Summit.DropAt.Y + 0.7f, seconds: 6f));
+        SummitTests.Run(sim, 0.3f);
+        Assert.True(sim.Weapons.SlotOf("longacre") >= 0, "The rifle was not picked up.");
+        Assert.Contains("Longacre", level.Def.Mission.Notes.Single(note => note.From == "quill").Text);
+    }
+
+    [Fact]
     public void TheMarksmenOnTheDome_FindWhoeverIsLitBelowThem_AndNobodyInTheDarkOrTheWhite()
     {
         Level level = SummitTests.Build();
@@ -221,7 +256,8 @@ public sealed class SummitRuleTests(ITestOutputHelper output)
         foreach ((Vector3 at, int wave, string call) in stages)
         {
             int[] party = [.. Enumerable.Range(0, level.Figures.Count).Where(i => level.Figures[i].Def.Guard?.Wave == wave)];
-            Assert.InRange(party.Length, 3, 4);
+            // In pairs (Gavin, 25 Dec 2026: "a lot of packs of 3, maybe pairs would make more sense").
+            Assert.Equal(2, party.Length);
             GameSim sim = Bays.NewSimAt(level, Summit.Bay, Difficulty.Agent, at, 0f);
             SummitTests.Run(sim, 0.1f);
             Assert.Contains(call, sim.Messages);
