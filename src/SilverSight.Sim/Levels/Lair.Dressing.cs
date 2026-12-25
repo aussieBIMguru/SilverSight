@@ -152,6 +152,13 @@ public static partial class Lair
         flat("control.plan", Control, new Vector3(120.3f, 1.1f, 17f), new Vector3(120.36f, 2.4f, 21f), "plans_map", 2f);
         stand("control.cabinet", Control, 121f, 22.8f, 124f, 23.6f, 1.8f, "filing_cabinet", 1f);
 
+        // (R34: the room was a bare floor with one island.) A second desk, the reactor's board along the
+        // back wall with its own screens, and the line's diagram over the north desks.
+        stand("control.desk.w", Control, 121.6f, 16.6f, 125.6f, 17.5f, 1.05f, "console", 1.2f);
+        stand("control.board", Control, 125f, 23.3f, 130.6f, 23.95f, 2.3f, "metal_panel", 2f);
+        flat("control.board.screens", Control, new Vector3(125.3f, 1.1f, 23.24f), new Vector3(130.3f, 2.1f, 23.3f), "monitors", 1.6f);
+        flat("control.line", Control, new Vector3(131.6f, 1.5f, 6f), new Vector3(138.6f, 2.6f, 6.06f), "plans_map", 2.4f);
+
         // The corridor to the amber door.
         crate("works.east.crate", WorksEast, 143f, 9.2f, 1.2f);
         stand("works.east.bags", WorksEast, 147.4f, 10.2f, 148f, 12.8f, 1f, "sandbags");
@@ -190,9 +197,14 @@ public static partial class Lair
         b.Weapon("lair.armoury.shotgun", Armoury, new Vector3(174.9f, FloorY + 0.5f, 14.9f), "harrow12");
 
         // The mess: three long tables, a counter along the far wall, the platform's line.
-        stand("q.mess.table.1", Mess, 189.4f, 6.4f, 194.4f, 7.4f, 0.8f, "wood_dark", 2f);
-        stand("q.mess.table.2", Mess, 189.4f, 13f, 194.4f, 14f, 0.8f, "wood_dark", 2f);
-        stand("q.mess.table.3", Mess, 197.4f, 9.6f, 202.4f, 10.6f, 0.8f, "wood_dark", 2f);
+        stand("q.mess.table.1", Mess, 189.4f, 6.4f, 194.4f, 7.4f, 0.8f, "wood_polished", 2f);
+        stand("q.mess.table.2", Mess, 189.4f, 13f, 194.4f, 14f, 0.8f, "wood_polished", 2f);
+        stand("q.mess.table.3", Mess, 197.4f, 9.6f, 202.4f, 10.6f, 0.8f, "wood_polished", 2f);
+        foreach ((string table, float x0, float z) in new[] { ("1", 189.4f, 6.9f), ("2", 189.4f, 13.5f), ("3", 197.4f, 10.1f) })
+        {
+            // A cloth down each: the tables were three black boxes.
+            flat($"q.mess.cloth.{table}", Mess, new Vector3(x0 + 0.2f, 0.8f, z - 0.3f), new Vector3(x0 + 4.8f, 0.82f, z + 0.3f), "blanket", 1.2f);
+        }
         stand("q.mess.counter", Mess, 188f, 19.8f, 200f, 20.6f, 1.05f, "joinery", 1.5f);
         stand("q.mess.urn", Mess, 201.6f, 19.6f, 202.6f, 20.6f, 1.5f, "crate_metal", 1f);
         flat("q.mess.line", Mess, new Vector3(CarStops[2] - 4f, FloorY, 4.3f), new Vector3(CarStops[2] + 4f, FloorY + 0.02f, 4.6f), "hazard_stripes", 0.6f);

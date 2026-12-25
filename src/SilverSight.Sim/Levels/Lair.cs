@@ -116,9 +116,11 @@ public static partial class Lair
     private static readonly RoomLook Steel = new("lair_wall", "lair_floor", "ceiling_panels");
     private static readonly RoomLook Frame = new("door_frame", "lair_floor", "door_frame");
 
-    private static readonly Vector3 TubeDark = new(0.17f, 0.125f, 0.105f), LavaGlow = new(1.5f, 0.46f, 0.14f), CageLamp = new(1.1f, 0.86f, 0.55f);
+    // (R34: the rock's own light was 0.17, 0.125, 0.105 and its haze began at nine metres: away from the
+    // lava nothing could be seen at all. It is still the darkest part of the level.)
+    private static readonly Vector3 TubeDark = new(0.28f, 0.19f, 0.145f), LavaGlow = new(1.5f, 0.46f, 0.14f), CageLamp = new(1.1f, 0.86f, 0.55f);
     private static readonly Vector3 StripLamp = new(0.86f, 0.96f, 1f);
-    private static readonly FogDef TubeFog = new(new Vector3(0.09f, 0.035f, 0.02f), 9f, 60f), Indoors = new(new Vector3(0.03f, 0.035f, 0.04f), 18f, 80f);
+    private static readonly FogDef TubeFog = new(new Vector3(0.1f, 0.04f, 0.022f), 16f, 70f), Indoors = new(new Vector3(0.03f, 0.035f, 0.04f), 18f, 80f);
 
     // A blast door has no window: what is beyond it is not seen until it is open.
     private static readonly DoorDef Gate = new(DoorKind.Slide, "door_blast", OpenSeconds: 1.1f, HoldSeconds: 0f, Locked: true);
@@ -134,6 +136,7 @@ public static partial class Lair
         BuildQuarters(b);
         BuildCrater(b);
         BuildDressing(b);
+        BuildRock(b);
         BuildPeople(b);
         BuildMission(b);
 
@@ -311,7 +314,7 @@ public static partial class Lair
         ];
         for (int i = 0; i < glows.Length; i++)
         {
-            b.BareLamp($"lava.glow.{i + 1}", glows[i].Room, new Vector3(glows[i].X, LavaY + 0.9f, glows[i].Z), LavaGlow, 11f);
+            b.BareLamp($"lava.glow.{i + 1}", glows[i].Room, new Vector3(glows[i].X, LavaY + 0.9f, glows[i].Z), LavaGlow, 13f);
         }
 
         (string Room, float X, float Z, float Y)[] lamps =

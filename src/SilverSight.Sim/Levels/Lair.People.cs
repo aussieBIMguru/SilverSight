@@ -87,6 +87,12 @@ public static partial class Lair
     /// </summary>
     public const float BoxStandsBack = 0.6f, BoxWaitsBack = 3f, ArchStandsBack = 0.9f, ArchWaitsBack = 2.4f;
 
+    /// <summary>
+    /// The brightness under which the garrison count someone as in the dark, and over which as lit
+    /// (the usual are 0.2 and 0.45): raised by as much as the tubes' own light was. First guesses.
+    /// </summary>
+    public const float SeenDarkBelow = 0.3f, SeenLitAbove = 0.58f;
+
     /// <summary>The box he is stood in when the car arrives: the middle one of the north gallery.</summary>
     public const string CorvaneStartsAt = "duel.gallery.n.m";
 
@@ -130,10 +136,10 @@ public static partial class Lair
         Sentry("tube.b.1", FarPlatforms[0], CarStops[0] + 2.6f, RailZ0 - 2.1f, FaceSouth, worker);
         Sentry("tube.b.3", TubeEast, 72.6f, 5.4f, FaceWest, worker);
 
-        // The works (13): five in the pump hall, one walking the pipe gallery, the chief and two in the
-        // control room, two in the corridor to the amber door, two down in the pit.
+        // The works (11; R34: they were 13, and with the two parties that is where the average bot died):
+        // three in the pump hall and one on its far platform, one walking the pipe gallery, the chief and
+        // two in the control room, one in the corridor to the amber door, two down in the pit.
         Sentry("hall.1", PumpHall, 93f, 8.4f, FaceWest, worker);
-        Sentry("hall.2", PumpHall, 99.4f, 19.4f, FaceWest, worker);
         Walker("hall.3", PumpHall, worker, (105f, 12f, FaceEast), (116f, 20.4f, FaceWest));
         Sentry("hall.4", FarPlatforms[1], CarStops[1] + 2.6f, RailZ0 - 2.1f, FaceSouth, worker);
         Sentry("hall.5", PumpHall, 117f, 11f, FaceWest, worker);
@@ -141,8 +147,7 @@ public static partial class Lair
         Sentry("control.1", Control, 126.4f, 11.6f, FaceWest, worker);
         Sentry("control.2", Control, 134.6f, 19f, FaceWest, worker);
         Stood(CardHolders[1], Control, 136.4f, 9.6f, FaceWest, new GuardDef(GuardKind.Officer, [Post(Control, 136.4f, 9.6f, FaceWest)], Carries: CardLevel.Amber), foreman);
-        Sentry("east.1", WorksEast, 149.4f, 10.4f, FaceWest, worker, "east.2");
-        Sentry("east.2", WorksEast, 151.4f, 12.6f, FaceWest, worker, "east.1");
+        Sentry("east.1", WorksEast, 149.4f, 10.4f, FaceWest, worker);
         Sentry("pit.1", Pit, 103f, 39f, FaceNorth, worker, y: PitY);
         Sentry("pit.2", Pit, 103f, 46.4f, FaceWest, worker, y: PitY);
 
@@ -242,6 +247,10 @@ public static partial class Lair
         ],
         Loadout = [new LoadoutItem("kolt_varga_74"), new LoadoutItem("halden_s"), new LoadoutItem("harrow12"), new LoadoutItem("grenade", 4)],
         Kit = [.. Enumerable.Repeat(ItemKind.Charge, ChargesIssued)],
+
+        // The tubes are drawn lighter than they were so that they can be seen (R34); to the garrison's
+        // eyes they are as dark as before. Without this the light alone cost the average bot the walk.
+        Senses = new SensesDef { DarkBelow = SeenDarkBelow, LitAbove = SeenLitAbove },
         SafeRooms = [.. WaysOut],
         NearestSafeRoom = true,
         Bypass = new BypassDef("TIE CLIP") { Uses = 1, Upto = CardLevel.Amber, Hint = ClipHint, SetMessage = ClipSet, DoneMessage = ClipDone, RefusedMessage = ClipRefused },

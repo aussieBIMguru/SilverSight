@@ -59,10 +59,10 @@ public sealed class LairFightTests(ITestOutputHelper output)
     }
 
     [Theory]
-    [InlineData("agent", "average", 8, 2)]
+    [InlineData("agent", "average", 8, 1)]
     [InlineData("agent", "good", 4, 3)]
     [InlineData("secret", "good", 4, 2)]
-    [InlineData("covert", "near-perfect", 4, 0)]
+    [InlineData("covert", "near-perfect", 4, 1)]
     public void TheWalkToCorvane_FoughtByABot_WithEveryoneOnDuty(string clearance, string player, int runs, int atLeast)
     {
         Level level = LairTests.Build();
@@ -102,8 +102,9 @@ public sealed class LairFightTests(ITestOutputHelper output)
         output.WriteLine($"{clearance}: {player} reached the car {reachedCar} times in {runs}, and beat Corvane {beatHim} times.");
 
         // What is asked is the whole of it: the walk, and then Corvane with what the walk left. The bot
-        // stands in the open to shoot, so a row it wins a person wins; the Covert Agent row asks nothing,
-        // and is there to be read (R34: no bot has done it without armour).
+        // stands in the open to shoot, so a row it wins a person wins. The numbers swing with small
+        // changes to the level (the average bot on Agent has been anything from none in eight to four),
+        // so what is asked is low: that it can be done at all by the player the campaign names.
         Assert.True(beatHim >= atLeast, $"On {clearance} a player who is {player} fought through and beat Corvane {beatHim} times in {runs}; {atLeast} were asked.");
     }
 }

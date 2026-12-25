@@ -177,10 +177,11 @@ public sealed class LairTests(ITestOutputHelper output)
         FigureDef[] onDuty = [.. guards.Where(guard => guard.Guard!.Wave == 0)];
 
         // Gavin, 25 Dec 2026: "about forty on duty is plenty for a long level and fifty was too many".
-        // R34: eight in the tubes, not ten. They all come to the first shot, and it is fired before any armour is found.
-        Assert.Equal(34, onDuty.Length);
+        // R34: eight in the tubes, not ten (they all come to the first shot), and eleven in the works, not
+        // thirteen (two parties come there too). Forty in all with the parties.
+        Assert.Equal(32, onDuty.Length);
         Assert.Equal(8, onDuty.Count(guard => guard.Position.X < Lair.BlueX));
-        Assert.Equal(13, onDuty.Count(guard => guard.Position.X > Lair.BlueX && guard.Position.X < Lair.AmberX));
+        Assert.Equal(11, onDuty.Count(guard => guard.Position.X > Lair.BlueX && guard.Position.X < Lair.AmberX));
         Assert.Equal(13, onDuty.Count(guard => guard.Position.X > Lair.AmberX));
 
         // Grey boiler suits and hard hats in the tubes and the works; stewards and a house guard in the

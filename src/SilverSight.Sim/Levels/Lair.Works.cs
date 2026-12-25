@@ -19,7 +19,7 @@ public static partial class Lair
     /// </summary>
     public const float PumpFuseSeconds = 1e7f;
 
-    private const float HallHead = 8f, PitHead = -0.6f;
+    private const float HallHead = 8f, PitHead = -0.6f, MessWindowSill = 1.25f, MessWindowHead = 3.1f;
 
     // The works: poured concrete, plate overhead, and pipes on everything.
     private static readonly RoomLook Works = new("concrete_wall", "concrete_floor", "hull_plate");
@@ -166,6 +166,19 @@ public static partial class Lair
 
         string mess = b.Box(Mess, 186.3f, 4.3f, 206f, 21f, FloorY, 4.2f, MessLook, room => InQuarters(room) with { Ambient = new Vector3(0.18f, 0.17f, 0.15f), LightCell = 2f });
         b.Doorway(corridor, mess, new Vector2(186.15f, 11.5f), 2.2f, 2.5f, CarpetFrame);
+
+        // The mess's window (R34): behind the servery, a long pane onto a cavern with a lake of lava in it.
+        // The quarters said "hotel"; this says where the hotel is. (A window's foot is the higher of the
+        // two floors it joins, so the pane stands on a sill that is a room a hand deep.)
+        b.Change(mess, room => room with { RailTexture = "car_glass", RailHeight = MessWindowHead - MessWindowSill });
+        string sill = b.Box("q.view.sill", 190f, 21f, 198f, 21.15f, MessWindowSill, MessWindowHead, Tube, room => InRock(room) with { RailHeight = 0.001f });
+        string view = b.Box("q.view", 187f, 21.15f, 201f, 29f, LavaY - 1.6f, 7f, LavaLook, Molten);
+        b.Link(mess, sill, fence: true, head: MessWindowHead);
+        b.Link(sill, view, fence: true, head: MessWindowHead);
+        b.BareLamp("q.view.glow.w", view, new Vector3(191f, LavaY, 25f), LavaGlow, 12f);
+        b.BareLamp("q.view.glow.e", view, new Vector3(197f, LavaY, 25f), LavaGlow, 12f);
+        b.Prop("q.view.rock.w", view, new Vector3(187.6f, LavaY - 1.6f, 25.4f), new Vector3(190.4f, 2.4f, 28.4f), "lava_rock", 3f, 18f);
+        b.Prop("q.view.rock.e", view, new Vector3(197.4f, LavaY - 1.6f, 26f), new Vector3(199.8f, 0.6f, 28.6f), "lava_rock", 3f, -24f);
 
         // The quarters' platform: the staff come to dinner by the car.
         b.Doorway(mess, RailQuarters, new Vector2(CarStops[2], 3.65f), 8f, 3f, Frame);
