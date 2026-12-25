@@ -31,6 +31,8 @@ public enum ObjectiveKind
     Hold,
     /// <summary>Done when the mission's staged last moment has played out (<see cref="FinaleDef"/>). It ends the mission.</summary>
     Finale,
+    /// <summary>Done when the mission's duel is won (<see cref="DuelDef"/>): its man is beaten, whatever is done with him then. Its target is him.</summary>
+    Duel,
 }
 
 /// <summary>What an <see cref="ObjectiveKind.Avoid"/> objective forbids.</summary>
@@ -399,6 +401,15 @@ public sealed record MissionDef(string Title)
 
     /// <summary>What your handler says as you come to places, or as people go down: each once.</summary>
     public RadioCueDef[] Cues { get; init; } = [];
+
+    /// <summary>A ride in a car while the land goes by, or null (LAIR).</summary>
+    public RideDef? Ride { get; init; }
+
+    /// <summary>A fight with one man that ends in a choice, or null (LAIR).</summary>
+    public DuelDef? Duel { get; init; }
+
+    /// <summary>Something carried that opens a card's door without the card, or null (LAIR's Tie Clip).</summary>
+    public BypassDef? Bypass { get; init; }
 }
 
 /// <summary>One weapon of a starting loadout.</summary>

@@ -207,6 +207,11 @@ public sealed partial class Guards
                 Face(i, guard.HostageAt);
                 _figures.SetArms(guard.Figure, GuardClips.AimArms);
             }
+            else if (!reacting && !Frozen && i == _duellist)
+            {
+                // The mission's one hard man has a way of fighting of his own (Guards.Duel.cs).
+                StepDuellist(i, player, stepSeconds, seconds, events);
+            }
             else if (!reacting && !Frozen)
             {
                 // A dummy walks his route and reacts to hits, but sees and hears nothing.

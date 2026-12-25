@@ -337,6 +337,8 @@ public sealed class GearView : IDisposable
                 continue;
             }
 
+            // Scenery the sim moves (a car on a line) is drawn where the sim has it now.
+            middle += state.PropShift[prop];
             Vector3 light = LightSampler.At(level, state, middle with { Y = box.Max.Y + 0.05f }, N.Vector3.UnitY, room).ToXna();
             if (tiled is not null)
             {

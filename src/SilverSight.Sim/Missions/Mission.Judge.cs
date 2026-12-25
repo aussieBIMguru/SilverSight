@@ -143,6 +143,9 @@ public sealed partial class Mission
             case ObjectiveKind.Finale:
                 return sim.FinaleOver ? ObjectiveState.Done : ObjectiveState.Open;
 
+            case ObjectiveKind.Duel:
+                return sim.DuelBeaten ? ObjectiveState.Done : ObjectiveState.Open;
+
             case ObjectiveKind.Eliminate:
                 return All(sim, index, targets, latch: true, static (sim, target) => !sim.Figures.States[target.Index].IsAlive);
 

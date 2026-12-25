@@ -556,6 +556,12 @@ public sealed record LevelDef
 
     /// <summary>Places where mist stands: spray at the foot of falling water, over a rapid. Only looked at.</summary>
     public IReadOnlyList<MistDef> Mists { get; init; } = [];
+
+    /// <summary>A car that runs a line through the level on a clock and kills whoever is in its way; null for none.</summary>
+    public RailCarDef? RailCar { get; init; }
+
+    /// <summary>Floors that kill whoever stands on them; null for none.</summary>
+    public DeadlyFloorDef? DeadlyFloors { get; init; }
 }
 
 /// <summary>

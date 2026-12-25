@@ -483,6 +483,27 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>The garrison's officer: the same grey, the peaked cap.</summary>
     public static Outfit GarrisonOfficer { get; } = Officer with { Name = "garrison_officer" };
 
+    /// <summary>One of Varrick's own works staff (LAIR): a grey boiler suit and a yellow hard hat.</summary>
+    public static Outfit LairWorker { get; } = new("lair_worker", "face_guard_a", "hair_dark", "hat_hard", "boiler_grey", "cloth_grey", "skin", "boot") { HatCloth = "cloth_yellow" };
+
+    /// <summary>Whoever has a stretch of the works: the same boiler suit, a white hat.</summary>
+    public static Outfit LairForeman { get; } = LairWorker with { Name = "lair_foreman", Face = "face_guard_b", Head = "hair_brown", HatCloth = "cloth_white" };
+
+    /// <summary>A steward of Varrick's table: the waiter's white jacket, and a pistol under it.</summary>
+    public static Outfit Steward { get; } = Waiter with { Name = "steward" };
+
+    /// <summary>His house guard: a dark suit, bare-headed.</summary>
+    public static Outfit HouseGuard { get; } = Guest with { Name = "house_guard", Face = "face_guard_a", Head = "hair_dark" };
+
+    /// <summary>A launch technician, locked up until wanted: a white coat.</summary>
+    public static Outfit Technician { get; } = CoatMan with { Name = "technician" };
+
+    /// <summary>A woman among them, in the same coat.</summary>
+    public static Outfit TechnicianWoman { get; } = CoatWoman with { Name = "technician_woman" };
+
+    /// <summary>Lukas Corvane: a dark evening suit and a dark hat (STORY: "polite, tidy, expensive").</summary>
+    public static Outfit CorvaneLook { get; } = Guest with { Name = "corvane", Hat = "hat_bush", HatCloth = "cloth_black" };
+
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
     [
@@ -494,6 +515,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         Contractor, ContractorWoman, ContractorChief, Prisoner,
         SnowSmock,
         Garrison, GarrisonOfficer,
+        LairWorker, LairForeman, Steward, HouseGuard, Technician, TechnicianWoman, CorvaneLook,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

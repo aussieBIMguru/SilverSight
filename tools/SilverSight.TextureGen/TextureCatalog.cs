@@ -315,6 +315,22 @@ public static class TextureCatalog
         new("rock_snow", Tiling.Both, SummitPainters.RockSnow),
         new("snow_fresh", Tiling.Both, SummitPainters.SnowFresh),
         new("dome_white", Tiling.Both, SummitPainters.DomeWhite),
+
+        // A base inside a volcano (LAIR)
+        new("lava", Tiling.Both, LairPainters.Lava),
+        new("lava_rock", Tiling.Both, LairPainters.LavaRock),
+        new("rail_bed", Tiling.Both, LairPainters.RailBed),
+        new("monorail_beam", Tiling.Across, LairPainters.MonorailBeam),
+        new("works_car", Tiling.None, LairPainters.WorksCar),
+        new("lair_wall", Tiling.Across, LairPainters.LairWall),
+        new("lair_floor", Tiling.Both, LairPainters.LairFloor),
+        new("works_wall", Tiling.Across, LairPainters.WorksWall),
+        new("reactor_pump", Tiling.None, LairPainters.ReactorPump),
+        new("crater_wall", Tiling.Across, LairPainters.CraterWall),
+        new("armoured_glass", Tiling.None, LairPainters.ArmouredGlass),
+        new("dinner_plate", Tiling.None, LairPainters.DinnerPlate),
+        new("cinema_screen", Tiling.None, LairPainters.CinemaScreen),
+        new("boiler_grey", Tiling.None, PeoplePainters.BoilerGrey),
     ];
 }
 
