@@ -235,16 +235,18 @@ public sealed class LairPlayTests(ITestOutputHelper output)
     }
 
     [Theory]
-    [InlineData("agent", "average", 12, 8)]
+    // (R36: forty-eight fights a row, not twelve, and the same shares asked: 8 and 7 in 12. In three
+    // rounds the luck of a dozen fights swings from 6 to 11, whoever is fighting.)
+    [InlineData("agent", "average", 48, 32)]
     [InlineData("secret", "average", 12, 0)]
-    [InlineData("secret", "good", 12, 7)]
+    [InlineData("secret", "good", 48, 28)]
     [InlineData("covert", "good", 12, 0)]
-    [InlineData("covert", "near-perfect", 12, 7)]
+    [InlineData("covert", "near-perfect", 48, 28)]
     public void TheDuel_IsWonByWhoItShouldBe_AtEachClearance(string clearance, string player, int fights, int atLeast)
     {
         // CAMPAIGN's balance rule: an average player wins on Agent, a good one on Secret Agent, and only
         // a near-perfect one on Covert Agent. The duel alone, fresh off the car, behind one vest where
-        // the clearance has one to find, a dozen times with a different seed each; the bot stands in
+        // the clearance has one to find, many times over with a different seed each; the bot stands in
         // the open, which nobody should. Rows with nothing asked of them are measurements.
         Level level = LairTests.Build();
         BotSkill skill = BotSkill.All.Single(candidate => candidate.Name == player);
