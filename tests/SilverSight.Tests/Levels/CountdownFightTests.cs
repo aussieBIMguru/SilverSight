@@ -95,9 +95,9 @@ public sealed class CountdownFightTests(ITestOutputHelper output)
     [Fact]
     public void TheMenOfAStage_KeepTheirPosts_ItIsThePairsWhoCome()
     {
-        // Live, the player stood in the lift. Guidance goes down: gantry two's four are called out and
-        // two pairs set out. A quarter of a minute on, the pairs have moved towards the player and the
-        // four are where the level put them. (R31: all of them ran for the player together, and by the
+        // Live, the player stood in the lift. Guidance goes down: the lift's pair sets out, and once the
+        // gate is up (R36) gantry two's four are called out and the stair's pair sets out. Some seconds
+        // on, the pairs have moved towards the player and the four are where the level put them. (R31: all of them ran for the player together, and by the
         // time anyone reached the pit it was empty.)
         Level level = CountdownTests.Build();
         GameSim sim = Bays.NewSim(level, Silo.Bay, Difficulty.Agent);
@@ -105,7 +105,7 @@ public sealed class CountdownFightTests(ITestOutputHelper output)
         Assert.All(level.Def.Mission.Parties, party => Assert.True(party.Wave >= Silo.PartyEast));
         Assert.All((int[])[Silo.WaveTwo, Silo.WaveOne, Silo.WavePit, Silo.WaveTrench], wave => Assert.True(wave < Silo.PartyEast));
         sim.Devices.Status[CavesRun.Device(level, Silo.Terminal(3))].Opened = true;
-        CountdownTests.Run(sim, 16f);
+        CountdownTests.Run(sim, Silo.GateSeconds + 8f);
         Assert.Equal(2, sim.PartiesOut);
         foreach (FigureDef man in level.Def.Figures.Where(figure => figure.Guard?.Wave == Silo.WaveTwo))
         {
@@ -184,7 +184,7 @@ public sealed class CountdownFightTests(ITestOutputHelper output)
             Live(0.2f, () => false);
         }
 
-        Live(Silo.PartySeconds + GameSim.PartyHoldSeconds + 1f, () => live.PartiesOut >= 4);
+        Live(Silo.GateSeconds + GameSim.PartyHoldSeconds + 1f, () => live.PartiesOut >= 4);
         Assert.Equal(4, live.PartiesOut);
         (int Wave, string Call)[] ready =
         [
@@ -213,16 +213,17 @@ public sealed class CountdownFightTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void TheRoofComesInAsYouRunTheTrench_APieceAtATime_AheadOfYou_AndWhoeverIsUnderOneIsHurt()
+    public void TheRoofComesInAsYouRunTheTrench_APieceAtATime_BehindYouAndAhead_AndWhoeverIsUnderOneIsHurt()
     {
+        // R36: twelve pieces, where there were six, in a trench twice as long; and some land behind.
         Level level = CountdownTests.Build();
         FallDef[] falls = level.Def.Mission!.Falls;
-        Assert.Equal(6, falls.Length);
+        Assert.Equal(12, falls.Length);
         int[] pieces = [.. falls.Select(fall => CavesRun.Prop(level, fall.Prop))];
         Assert.All(pieces, piece => Assert.True(PropShape.Turned(level.Props[piece].Def), "A piece of the roof that is built into its room cannot be seen to fall."));
 
         // Until Varrick is gone none of it is there, wherever the player stands.
-        GameSim sim = Bays.NewSimAt(level, Silo.Bay, Difficulty.Agent, new Vector3(18f, Silo.PitY, 1f), -MathF.PI / 2f);
+        GameSim sim = Bays.NewSimAt(level, Silo.Bay, Difficulty.Agent, new Vector3(17f, Silo.PitY, 1f), -MathF.PI / 2f);
         sim.Guards.Frozen = true;
         CavesRun run = new(sim);
         run.SendSoldiersAway();
@@ -230,65 +231,43 @@ public sealed class CountdownFightTests(ITestOutputHelper output)
         Assert.Equal(0, sim.FallsBegun);
         Assert.All(pieces, piece => Assert.True(sim.State.PropGone[piece]));
 
-        // He goes. The player is stood where the first two let go: both are on their way down, above
-        // head height and not yet in anybody's way; then they land, with a noise, and are solid.
-        foreach (int gantry in (int[])[3, 2, 1])
-        {
-            sim.Devices.Status[CavesRun.Device(level, Silo.Terminal(gantry))].Opened = true;
-            run.Wait(0.1f);
-        }
-
-        foreach (string box in Silo.Boxes)
-        {
-            sim.Devices.Status[CavesRun.Device(level, box)].State = DeviceState.Off;
-        }
-
-        run.Wait(Silo.FloorGoesSeconds + Silo.FloorDropSeconds + 1f, () => sim.FallsBegun >= 2);
-        Assert.Equal(2, sim.FallsBegun);
+        // He goes. The player is stood where the first lets go: it is on its way down behind them, above
+        // head height and not yet in anybody's way; then it lands, with a noise, and is solid.
+        CountdownEscapeTests.EndVarrick(sim);
+        Assert.Equal(1, sim.FallsBegun);
         Assert.Contains("THE ROOF IS COMING IN", sim.Messages);
         run.Wait(0.1f);
         Assert.False(sim.State.PropGone[pieces[0]]);
         Assert.True(sim.State.PropLift[pieces[0]] > 2f && sim.State.PropAway(pieces[0]));
-        Assert.False(sim.State.PropGone[pieces[2]] && sim.FallsBegun > 2);
+        Assert.True(sim.State.PropGone[pieces[1]]);
         Assert.DoesNotContain(sim.Events, e => e.Kind == SimEventKind.RockFell);
         run.Wait(1.2f);
         Assert.Equal(0f, sim.State.PropLift[pieces[0]]);
-        Assert.False(sim.State.PropAway(pieces[1]));
-        Assert.Equal(2, sim.Events.Count(e => e.Kind == SimEventKind.RockFell));
+        Assert.False(sim.State.PropAway(pieces[0]));
+        Assert.Single(sim.Events, e => e.Kind == SimEventKind.RockFell);
         Assert.Equal(100f, sim.Vitals.Health);
 
-        // They land on alternate sides: the run weaves, and is run all the way to the boat.
-        float[] sides = [.. pieces.Select(piece => (level.Props[piece].Def.Min.Z + level.Props[piece].Def.Max.Z) / 2f)];
-        for (int i = 1; i < sides.Length; i++)
-        {
-            Assert.True(sides[i] * sides[i - 1] < 0f, $"Pieces {i} and {i + 1} of the roof land on the same side.");
-        }
-
-        run.Walk(CountdownPlayTests.OutByTheTrench[7..]);
+        // Each is let go from a stretch of the trench that is clear of where it lands, some behind and
+        // some ahead; and the run is run all the way to the boat without being touched.
+        int behind = falls.Where((fall, i) => fall.Box[0] > level.Props[pieces[i]].Def.Max.X).Count(), ahead = falls.Where((fall, i) => fall.Box[2] < level.Props[pieces[i]].Def.Min.X).Count();
+        Assert.Equal(12, behind + ahead);
+        Assert.True(behind >= 5 && ahead >= 5, $"{behind} land behind and {ahead} ahead.");
+        CountdownPlayTests.OverSlab(sim);
+        run.Walk(CountdownPlayTests.OutToTheBoat);
         run.Wait(0.5f);
-        Assert.Equal(6, sim.FallsBegun);
+        Assert.Equal(12, sim.FallsBegun);
         Assert.Equal(MissionOutcome.Complete, sim.Mission.Outcome);
         Assert.Equal(100f, sim.Vitals.Health);
 
-        // Stood where one lands, you are hurt by it, a third of a life, and not killed.
-        PropDef second = level.Props[pieces[1]].Def;
-        GameSim under = Bays.NewSimAt(level, Silo.Bay, Difficulty.Agent, new Vector3((second.Min.X + second.Max.X) / 2f, Silo.PitY, (second.Min.Z + second.Max.Z) / 2f), -MathF.PI / 2f);
+        // Run in under one as it lets go, and you are hurt by it, a third of a life, and not killed.
+        PropDef sixth = level.Props[pieces[5]].Def;
+        GameSim under = Bays.NewSimAt(level, Silo.Bay, Difficulty.Agent, new Vector3(sixth.Min.X - 0.6f, Silo.TrenchFloorAt(sixth.Min.X - 0.6f), (sixth.Min.Z + sixth.Max.Z) / 2f), -MathF.PI / 2f);
         under.Guards.Frozen = true;
         CavesRun slow = new(under);
         slow.SendSoldiersAway();
-        foreach (int gantry in (int[])[3, 2, 1])
-        {
-            under.Devices.Status[CavesRun.Device(level, Silo.Terminal(gantry))].Opened = true;
-            slow.Wait(0.1f);
-        }
-
-        foreach (string box in Silo.Boxes)
-        {
-            under.Devices.Status[CavesRun.Device(level, box)].State = DeviceState.Off;
-        }
-
-        slow.Wait(Silo.FloorGoesSeconds + Silo.FloorDropSeconds + 1f, () => under.FallsBegun >= 1);
+        CountdownEscapeTests.EndVarrick(under);
         Assert.Equal(1, under.FallsBegun);
+        slow.Push(new Vector2(1f, 0f), 0.8f, () => under.Player.Position.X > sixth.Min.X + 0.4f);
         slow.Wait(1.5f);
         Assert.Contains(under.Events, e => e.Kind == SimEventKind.RockFell);
         Assert.InRange(under.Vitals.Health, 100f - Silo.RoofDamage - 0.5f, 100f - Silo.RoofDamage * Difficulty.Agent.DamageToYou * 0.5f);

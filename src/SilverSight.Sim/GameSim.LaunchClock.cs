@@ -112,6 +112,14 @@ public sealed partial class GameSim
                 _clockPhase[i] = ClockPhase.Running;
                 _clockLeft[i] = start;
                 _clockBegan![i] = Seconds - stepSeconds;
+
+                // A warning at or above what it starts with is not one: a clock of a minute does not say
+                // "one minute" in the same breath as it starts.
+                while (_clockWarned![i] < clock.WarnAt.Length && clock.WarnAt[_clockWarned[i]] >= start)
+                {
+                    _clockWarned[i]++;
+                }
+
                 Events.Add(new SimEvent(SimEventKind.ClockStarted, i, Player.Position, start));
                 if (clock.StartMessage.Length > 0)
                 {
@@ -223,9 +231,10 @@ public sealed partial class GameSim
             {
                 // The place goes up with whoever is still in it (R36). R31 let the player walk on so
                 // that the reason stayed on screen; here the reason is the last thing the screen says.
+                // Killed first and blown up after: the blast alone would do it without a word said.
                 ClockDeaths++;
-                Explode(Player.Position + System.Numerics.Vector3.UnitY * 0.6f, ClockBlastMetres, CertainDeath);
                 KillPlayer(clock.Why, System.Numerics.Vector3.UnitY);
+                Explode(Player.Position + System.Numerics.Vector3.UnitY * 0.6f, ClockBlastMetres, CertainDeath);
             }
         }
     }

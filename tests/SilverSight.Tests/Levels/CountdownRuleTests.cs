@@ -13,22 +13,22 @@ namespace SilverSight.Tests.Levels;
 
 /// <summary>
 /// COUNTDOWN's own rules, one test each: the count (it starts, is added to, stops, runs out and says
-/// why), Ellery's code, the second count, Varrick on the loudspeakers, the glass, the shutter, the
-/// telephone and the floor.
+/// why), Ellery's code, Varrick on the loudspeakers, the glass, the shutter and the telephone. What R36
+/// brought (the boards, his end, the way out) is in <see cref="CountdownEscapeTests"/>.
 /// </summary>
 public sealed class CountdownRuleTests
 {
     private const float Step = CountdownTests.Step;
 
     /// <summary>Marks a launch terminal as worked, as holding Use at it would.</summary>
-    private static void Work(GameSim sim, int gantry)
+    internal static void Work(GameSim sim, int gantry)
     {
         sim.Devices.Status[CavesRun.Device(sim.Level, Silo.Terminal(gantry))].Opened = true;
         CountdownTests.Run(sim, 0.1f);
     }
 
     /// <summary>Cuts all four junction boxes, as holding Use at each would.</summary>
-    private static void CutBoxes(GameSim sim)
+    internal static void CutBoxes(GameSim sim)
     {
         foreach (string box in Silo.Boxes)
         {
@@ -39,11 +39,13 @@ public sealed class CountdownRuleTests
     }
 
     [Theory]
-    [InlineData("agent", 180f, 180f)]
-    [InlineData("secret", 165f, 150f)]
-    [InlineData("covert", 135f, 120f)]
-    public void TheCount_StartsWithTheMission_EachTerminalAddsToIt_AndTheThirdStopsIt(string clearance, float start, float adds)
+    [InlineData("agent", 110f, 80f, 150f)]
+    [InlineData("secret", 95f, 70f, 130f)]
+    [InlineData("covert", 80f, 55f, 105f)]
+    public void TheCount_StartsWithTheMission_EachTerminalAddsToIt_UpToACap_AndTheThirdStopsIt(string clearance, float start, float adds, float most)
     {
+        // R36: the numbers are Gavin's note ("the timer wasn't even close to being a threat"), and so is
+        // the cap: worked quickly, the terminals bank no more than it allows. They were 180 +180 and no cap.
         Level level = CountdownTests.Build();
         GameSim sim = CountdownTests.Quiet(level, clearance);
         Assert.Null(sim.Waiting);
@@ -62,13 +64,15 @@ public sealed class CountdownRuleTests
         Assert.Equal(0, sim.ClockAdds);
 
         // The first two put it back, once each; working one twice adds nothing more.
+        CountdownTests.Run(sim, 40f);
         Work(sim, 3);
-        Assert.Equal(start - 10.1f + adds, sim.ClockLeft(Silo.LaunchClock), 0.15f);
+        Assert.Equal(start - 50.1f + adds, sim.ClockLeft(Silo.LaunchClock), 0.2f);
         Assert.Equal(1, sim.ClockAdds);
         CountdownTests.Run(sim, 5f);
         Assert.Equal(1, sim.ClockAdds);
+        Assert.True(start - 55.2f + adds * 2f > most, "This is not a test of the cap.");
         Work(sim, 2);
-        Assert.Equal(start - 15.2f + adds * 2f, sim.ClockLeft(Silo.LaunchClock), 0.2f);
+        Assert.Equal(most, sim.ClockLeft(Silo.LaunchClock), 0.15f);
         Assert.Equal(2, sim.ClockAdds);
         Assert.Contains(sim.Messages, message => message.Contains("THE COUNT IS PUT BACK"));
 
@@ -101,8 +105,9 @@ public sealed class CountdownRuleTests
         CountdownTests.Run(sim, start - 5f);
         Assert.Equal(GameSim.ClockPhase.Running, sim.ClockPhaseOf(Silo.LaunchClock));
         Assert.Null(sim.Mission.FailedBecause);
-        Assert.Contains("LAUNCH: 60 SECONDS", sim.Messages);
-        Assert.Contains("LAUNCH: 10 SECONDS", sim.Messages);
+        // Said aloud by the base itself (R36), where a line on the screen read "LAUNCH: 60 SECONDS".
+        Assert.Contains(Mission.SpeakerPrefix + "LAUNCH IN ONE MINUTE.", sim.Messages);
+        Assert.Contains(Mission.SpeakerPrefix + "LAUNCH IN TEN SECONDS.", sim.Messages);
         int[] missile = [.. Enumerable.Range(0, level.Props.Count).Where(i => level.Props[i].Def.Id.StartsWith("missile.", StringComparison.Ordinal))];
         Assert.All(missile, prop => Assert.False(sim.State.PropGone[prop]));
 
@@ -170,43 +175,6 @@ public sealed class CountdownRuleTests
     }
 
     [Fact]
-    public void OnCovertAgent_ASecondCountRunsFromTheFloorGoing_AndIfItRunsOutTheLairHasBlown()
-    {
-        Level level = CountdownTests.Build();
-        foreach (string clearance in (string[])["agent", "secret", "covert"])
-        {
-            GameSim sim = CountdownTests.Quiet(level, clearance);
-            Work(sim, 3);
-            Work(sim, 2);
-            Work(sim, 1);
-            CutBoxes(sim);
-            Assert.Equal(GameSim.ClockPhase.Waiting, sim.ClockPhaseOf(Silo.LairClock));
-            CountdownTests.Run(sim, Silo.FloorGoesSeconds + Silo.FloorDropSeconds + 1f);
-            Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("varrick"));
-
-            if (clearance != "covert")
-            {
-                // No second count, and nothing to fail: wait as long as you like.
-                Assert.Equal(ObjectiveState.Waiting, sim.Mission.StateOf("blow"));
-                CountdownTests.Run(sim, Silo.LairSeconds + 5f);
-                Assert.Equal(GameSim.ClockPhase.Waiting, sim.ClockPhaseOf(Silo.LairClock));
-                Assert.Null(sim.Waiting);
-                Assert.True(sim.Mission.CanBeCompleted);
-                continue;
-            }
-
-            Assert.Equal(GameSim.ClockPhase.Running, sim.ClockPhaseOf(Silo.LairClock));
-            Assert.Equal("THE LAIR", sim.Waiting?.Label);
-            Assert.InRange(sim.Waiting!.Value.Seconds, Silo.LairSeconds - 2.5f, Silo.LairSeconds);
-            Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("blow"));
-            CountdownTests.Run(sim, Silo.LairSeconds + 1f);
-            Assert.Equal(GameSim.ClockPhase.RanOut, sim.ClockPhaseOf(Silo.LairClock));
-            Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("blow"));
-            Assert.Equal("ESCAPE BEFORE THE LAIR BLOWS: " + Silo.LairBlew, sim.Mission.FailedBecause);
-        }
-    }
-
-    [Fact]
     public void VarrickIsNeverQuiet_HisLinesFollowHowFarDownYouAre_AndHeStopsWhenHisShuttersGo()
     {
         Level level = CountdownTests.Build();
@@ -243,18 +211,18 @@ public sealed class CountdownRuleTests
 
         // His shutters go: the loudspeakers have nothing more, and the telephone has him.
         CutBoxes(sim);
-        CountdownTests.Run(sim, Silo.FloorGoesSeconds - 1f);
+        CountdownTests.Run(sim, Silo.GunsTurnSeconds - 1f);
         Assert.Equal(said, sim.TannoyLines);
         Assert.Equal(said + Silo.VarrickOnTheTelephone.Length, sim.Guards.Spoken.Count(line => line.Story));
         Assert.Equal(Silo.VarrickOnTheTelephone[^1].Text, sim.Guards.Spoken.Last(line => line.Story).Text);
     }
 
     [Fact]
-    public void BreakingAllFourBoxes_OpensTheBooth_HeTelephones_AndTheFloorGoesWithHim()
+    public void BreakingAllFourBoxes_OpensTheBooth_HeTelephones_AndTheBasesOwnGunsTurnOnHim()
     {
         Level level = CountdownTests.Build();
         GameSim sim = CountdownTests.Quiet(level, "agent");
-        int varrick = CavesRun.Figure(level, Silo.Varrick), floor = CavesRun.Prop(level, Silo.BoothFloor);
+        int varrick = CavesRun.Figure(level, Silo.Varrick);
         int shutter = Devices.DoorNear(level, Silo.ShutterDoor, 1f), trench = Devices.DoorNear(level, Silo.TrenchDoor, 1f);
         Work(sim, 3);
         Work(sim, 2);
@@ -268,7 +236,7 @@ public sealed class CountdownRuleTests
         sim.Devices.Status[CavesRun.Device(level, Silo.Boxes[2])].State = DeviceState.Off;
         CountdownTests.Run(sim, 2f);
         Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("shutters"));
-        Assert.False(sim.CollapseBegun);
+        Assert.False(sim.ReckoningBegun);
         Assert.True(sim.State.DoorLocked[shutter]);
         Assert.Equal(0f, sim.State.DoorOpen[shutter]);
 
@@ -276,7 +244,7 @@ public sealed class CountdownRuleTests
         sim.Devices.OnBulletHit(level.Def.Devices[CavesRun.Device(level, Silo.Boxes[3])].Position, sim.Events, sim.Messages);
         CountdownTests.Run(sim, 3f);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("shutters"));
-        Assert.True(sim.CollapseBegun);
+        Assert.True(sim.ReckoningBegun);
         Assert.False(sim.State.DoorLocked[shutter]);
         Assert.True(sim.State.DoorOpen[shutter] > 0.9f, "The shutter did not go up by itself.");
         Assert.Contains("THE SHUTTER IS UP: HE IS ON THE TELEPHONE", sim.Messages);
@@ -290,23 +258,34 @@ public sealed class CountdownRuleTests
         CountdownTests.Run(sim, Silo.VarrickOnTheTelephone[^1].AtSeconds - 3f + 0.5f);
         Assert.Equal("telephone_dead", sim.Figures.States[varrick].ClipName);
 
-        // Then the floor goes, and is seen to: the slab, the desk and he drop together for a second,
-        // and only then are gone. R31 had all of it vanish between two frames.
-        float stood = sim.Figures.States[varrick].Position.Y;
-        CountdownTests.Run(sim, Silo.FloorGoesSeconds - Silo.VarrickOnTheTelephone[^1].AtSeconds - 0.5f + Silo.FloorDropSeconds * 0.5f);
-        Assert.True(sim.CollapseDone);
-        Assert.Contains(sim.Events, e => e.Kind == SimEventKind.FloorCollapsed);
-        Assert.False(sim.State.PropGone[floor]);
-        Assert.True(sim.State.PropLift[floor] < -0.5f, "The floor has let go and has not dropped.");
-        Assert.True(sim.Figures.States[varrick].IsAlive && !sim.Figures.States[varrick].Absent);
-        Assert.Equal(sim.State.PropLift[floor], sim.Figures.States[varrick].Position.Y - stood, 0.2f);
+        // Then the base's own guns (R36; it was a floor that dropped): two that have looked out at the
+        // pit all this time swing round and bear on him, hold for a moment, and fire.
+        FigureState he = sim.Figures.States[varrick];
+        Vector3 stood = he.Position;
+        float Off(int gun) => MathF.Acos(Math.Clamp(Vector3.Dot(TurretDef.Direction(sim.Turrets[gun].Yaw, sim.Turrets[gun].Pitch),
+            Vector3.Normalize(he.Position + Vector3.UnitY * 1.25f - level.Def.Mission!.Turrets[gun].Pivot)), -1f, 1f));
+        Assert.Equal(2, sim.Turrets.Count);
+        Assert.All(sim.Turrets, gun => Assert.Equal(-1, gun.Target));
+        Assert.All((int[])[0, 1], gun => Assert.True(Off(gun) > 1.2f, $"Gun {gun + 1} is pointed at him before it has been turned on him."));
+        CountdownTests.Run(sim, Silo.GunsFireSeconds - Silo.VarrickOnTheTelephone[^1].AtSeconds - 0.5f - 0.2f);
+        Assert.True(sim.ReckoningTurned);
+        Assert.Contains(Silo.VarrickEnds(ReckoningMeans.Guns).Turn, sim.Messages);
+        Assert.All((int[])[0, 1], gun => Assert.True(Off(gun) < 0.06f, $"Gun {gun + 1} has not come round to him by the time it is to fire."));
+        Assert.All(sim.Turrets, gun => Assert.Equal(0, gun.Shots));
+        Assert.True(he.IsAlive);
         Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("varrick"));
-        CountdownTests.Run(sim, Silo.FloorDropSeconds);
-        Assert.True(sim.State.PropGone[floor]);
-        Assert.True(sim.State.PropGone[CavesRun.Prop(level, Silo.BoothDesk)]);
+
+        CountdownTests.Run(sim, Silo.VarrickDeadBySeconds - Silo.GunsFireSeconds + 0.3f);
+        Assert.True(sim.ReckoningDone);
+        Assert.All(sim.Turrets, gun => Assert.True(gun.Shots > 0, "One of the guns never fired."));
+
+        // He lies where he stood, behind glass that has starred and holds, and it is nobody's kill.
+        Assert.False(he.IsAlive);
+        Assert.False(he.Absent);
+        Assert.True(Vector3.Distance(stood, he.Position) < 1.5f);
         Assert.False(sim.State.PropGone[CavesRun.Prop(level, Silo.BoothGlassId)]);
-        Assert.False(sim.Figures.States[varrick].IsAlive);
-        Assert.True(sim.Figures.States[varrick].Absent);
+        Assert.True(sim.ReckoningStars > 0);
+        Assert.Contains(Silo.VarrickEnds(ReckoningMeans.Guns).End, sim.Messages);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("varrick"));
         Assert.Equal(0, sim.Mission.Stats.Kills);
         Assert.False(sim.PlayerDead);
@@ -365,8 +344,9 @@ public sealed class CountdownRuleTests
         Assert.Equal(Figures.FullHealth, sim.Figures.States[varrick].Health);
         Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("varrick"));
 
-        // So every line of the telephone is said, the floor takes him and nobody else, and it is nobody's kill.
-        run.Wait(Silo.FloorGoesSeconds + Silo.FloorDropSeconds + 1f, () => sim.Mission.StateOf("varrick") == ObjectiveState.Done);
+        // So every line of the telephone is said, the guns take him and nobody else (the player is a pane
+        // of glass away), and it is nobody's kill.
+        run.Wait(Silo.VarrickDeadBySeconds + 1f,() => sim.Mission.StateOf("varrick") == ObjectiveState.Done);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("varrick"));
         Assert.Equal(Silo.VarrickOnTheTelephone.Length, sim.Guards.Spoken.Count(line => line.Story && Silo.VarrickOnTheTelephone.Any(said => said.Text == line.Text)));
         Assert.False(sim.PlayerDead);
@@ -374,10 +354,12 @@ public sealed class CountdownRuleTests
     }
 
     [Fact]
-    public void EachStageBelow_IsNowhereUntilItsGateLetsGo_AndThenAPairComesUpTheStair()
+    public void EachStageBelow_IsNowhereUntilItsGateIsUp_AndThenAPairComesUpTheStair()
     {
-        // Live. Nobody below a gate is there to open it from the far side: gantry two's men appear as
-        // gantry three's gate lets go, and the pair on the east stair a few seconds after.
+        // Live. Nobody below a gate is there while it rises (R36; Gavin: "the guards that are behind the
+        // slow blast doors just hang out there and can get shot"): gantry two's men, and the pair on the
+        // east stair, appear when gantry three's gate is up far enough to get under. R34 had them there
+        // as it let go. The pair by the lift, behind you, still comes in the wait.
         Level level = CountdownTests.Build();
         GameSim sim = Bays.NewSim(level, Silo.Bay, Difficulty.Agent);
         bool Here(string id) => !sim.Figures.States[CavesRun.Figure(level, id)].Absent;
@@ -390,23 +372,24 @@ public sealed class CountdownRuleTests
         CountdownTests.Run(sim, 0.5f);
         Assert.Equal(1, sim.DoorsLetGo);
         Assert.Contains("THE GATE TO THE EAST STAIR IS GOING UP", sim.Messages);
-        Assert.True(Here("g2.1") && Here("g2.4"));
-        Assert.False(Here("g1.1") || Here("pit.1") || Here($"party.{Silo.PartyEast}.1"));
+        Assert.False(Here("g2.1") || Here("g2.4") || Here("g1.1") || Here("pit.1") || Here($"party.{Silo.PartyEast}.1"));
 
         // The gate is a blast door on a motor (R34): it takes a quarter of a minute to come up far
-        // enough to get under, and in that time two come by the lift behind and two up the stair in front.
+        // enough to get under, and in that time two come by the lift behind.
         int gate = Devices.DoorNear(level, Silo.GateThree, Silo.GantryThreeY + 1f);
         Assert.False(sim.State.DoorLocked[gate]);
         Assert.True(sim.State.DoorOpen[gate] is > 0f and < DoorRules.BlocksBodiesBelow, "The gate is not on its way up.");
-        CountdownTests.Run(sim, Silo.PartySeconds + GameSim.PartyHoldSeconds + 1f, () => sim.PartiesOut > 1);
-        Assert.Equal(2, sim.PartiesOut);
+        CountdownTests.Run(sim, Silo.LiftPartySeconds + GameSim.PartyHoldSeconds + 1f, () => sim.PartiesOut > 0);
+        Assert.Equal(1, sim.PartiesOut);
         Assert.True(Here($"party.{Silo.PartyLift}.1") && Here($"party.{Silo.PartyLift}.2"));
         Assert.Contains("THE LIFT HAS BROUGHT TWO MORE: BEHIND YOU", sim.Messages);
-        Assert.True(Here($"party.{Silo.PartyEast}.1") && Here($"party.{Silo.PartyEast}.2"));
-        Assert.Contains("TWO MORE, COMING UP THE EAST STAIR", sim.Messages);
+        Assert.False(Here($"party.{Silo.PartyEast}.1") || Here("g2.1"));
         Assert.True(sim.State.DoorOpen[gate] < DoorRules.BlocksBodiesBelow, "The gate was up before anyone had time to come.");
-        CountdownTests.Run(sim, Silo.GateSeconds);
+        CountdownTests.Run(sim, Silo.GateSeconds, () => sim.PartiesOut > 1);
         Assert.True(sim.State.DoorOpen[gate] >= DoorRules.BlocksBodiesBelow, "The gate never came up.");
+        CountdownTests.Run(sim, 0.1f);
+        Assert.True(Here($"party.{Silo.PartyEast}.1") && Here($"party.{Silo.PartyEast}.2") && Here("g2.1") && Here("g2.4"));
+        Assert.Contains("TWO MORE, COMING UP THE EAST STAIR", sim.Messages);
         Assert.False(Here($"party.{Silo.PartyWest}.1"));
     }
 

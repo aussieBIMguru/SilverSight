@@ -165,7 +165,7 @@ public sealed partial class GameSim
 
         // He is dead where he stood, and stays there to be seen. The guns stay on him.
         ReckoningDone = true;
-        foreach (string id in def.Turrets)
+        foreach (string id in def.Means == ReckoningMeans.Guns ? def.Turrets : [])
         {
             OrderTurret(TurretIndex(id), _reckoningFigure, fire: false);
         }

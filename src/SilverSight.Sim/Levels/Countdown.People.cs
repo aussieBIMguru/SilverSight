@@ -205,7 +205,7 @@ public static partial class Countdown
         Man("trench.1", Trench[1], 51.9f, PitY, -1.8f, 90f, WaveTrench);
         Man("trench.2", Trench[1], 54.9f, PitY, 1.8f, 90f, WaveTrench);
         Man("trench.3", Trench[3], 90.5f, SeaSideY, -1.8f, 90f, WaveTrench);
-        Man("trench.4", Trench[3], 94.4f, SeaSideY, 1.8f, 90f, WaveTrench, officer: true);
+        Man("trench.4", Trench[3], 93.8f, SeaSideY, 1.8f, 90f, WaveTrench, officer: true);
         Man("trench.5", Trench[3], 103.5f, SeaSideY, -2.2f, 90f, WaveTrench);
         Man("jetty.1", Jetty, TrenchX1 + 5.5f, SeaSideY, -1.7f, 90f, WaveTrench);
         Man("jetty.2", Jetty, TrenchX1 + 8.5f, SeaSideY, 1.7f, 90f, WaveTrench);

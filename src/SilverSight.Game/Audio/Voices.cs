@@ -289,8 +289,9 @@ public static class Voices
     }
 
     /// <summary>
-    /// What a level's loudspeakers say (<see cref="TannoyDef"/>) and what is said as its floor goes
-    /// (<see cref="CollapseDef"/>), each in the voice of the figure who says it.
+    /// What a level's loudspeakers say (<see cref="TannoyDef"/>) and what is said in somebody's staged end
+    /// (<see cref="ReckoningDef"/>), each in the voice of the figure who says it; and what the place's own
+    /// voice says of its clocks.
     /// </summary>
     private static void AddLoudspeaker(List<VoiceLine> lines, LevelDef level)
     {

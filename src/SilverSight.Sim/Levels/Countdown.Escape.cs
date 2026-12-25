@@ -61,9 +61,9 @@ public static partial class Countdown
         (44f, 1f, 45.6f, 2.8f, 1.5f, 16f, [48.6f, -TrenchHalf, 51f, TrenchHalf]),
         (63.5f, -2.6f, 65f, 0.4f, 1.5f, -12f, [57f, -TrenchHalf, 63.2f, TrenchHalf]),
         (70.5f, -0.4f, 72f, 2.6f, 1.4f, 9f, [64f, -TrenchHalf, 70.2f, TrenchHalf]),
-        (72.5f, -2.6f, 74f, 0.2f, 1.6f, -15f, [76.5f, -TrenchHalf, 79.5f, TrenchHalf]),
+        (74.6f, -2.6f, 76.1f, 0.2f, 1.6f, -15f, [78.6f, -TrenchHalf, 81.6f, TrenchHalf]),
         (84.5f, -0.3f, 86f, 2.6f, 1.5f, 13f, [78f, -TrenchHalf, 84.2f, TrenchHalf]),
-        (96.5f, -2.6f, 98f, 0.3f, 1.4f, -10f, [90f, -TrenchHalf, 96.2f, TrenchHalf]),
+        (95.4f, -2.6f, 96.8f, 0.3f, 1.4f, -10f, [89f, -TrenchHalf, 95f, TrenchHalf]),
         (98.6f, 0.2f, 100f, 2.6f, 1.6f, 14f, [102f, -TrenchHalf, 105f, TrenchHalf]),
         (103.6f, -1.5f, 105.2f, 1.4f, 1.7f, -7f, [TrenchX1 + 1.5f, -TrenchHalf, TrenchX1 + 6f, TrenchHalf]),
     ];
@@ -181,7 +181,7 @@ public static partial class Countdown
         b.BareLamp("trench.fire.2", Trench[1], new Vector3((BurnX0 + BurnX1) / 2f, PitY + 0.6f, -1.2f), FireGlow, 9f);
 
         // Blocks for the last of the garrison to stand behind, and for you.
-        (float X, bool North)[] blocks = [(50f, true), (53f, false), (88.6f, true), (92.5f, false), (101.6f, true)];
+        (float X, bool North)[] blocks = [(50f, true), (53f, false), (88.6f, true), (91.8f, false), (101.6f, true)];
         for (int i = 0; i < blocks.Length; i++)
         {
             float x = blocks[i].X, floor = TrenchFloorAt(x);
