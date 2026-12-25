@@ -562,6 +562,12 @@ public sealed record LevelDef
 
     /// <summary>Something heavy that goes over the level on a rhythm (a train on a viaduct); null for none.</summary>
     public OverheadDef? Overhead { get; init; }
+
+    /// <summary>A car that runs a line through the level on a clock and kills whoever is in its way; null for none.</summary>
+    public RailCarDef? RailCar { get; init; }
+
+    /// <summary>Floors that kill whoever stands on them; null for none.</summary>
+    public DeadlyFloorDef? DeadlyFloors { get; init; }
 }
 
 /// <summary>

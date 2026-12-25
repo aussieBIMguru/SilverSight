@@ -151,6 +151,7 @@ public static partial class StoryBook
         12 => "tower.cheque",
         13 => "freighter.orders",
         14 => "caves.slate",
+        15 => "lair.letter",
         16 => "countdown.number",
         _ => null,
     };

@@ -98,6 +98,8 @@ public sealed partial class SoundDirector : IDisposable
         _player.LoadLoop(Music.WorkshopTense, Music.RenderWorkshopTense());
         _player.LoadLoop(Music.FreighterCalm, Music.RenderFreighterCalm());
         _player.LoadLoop(Music.FreighterTense, Music.RenderFreighterTense());
+        _player.LoadLoop(Music.LairCalm, Music.RenderLairCalm());
+        _player.LoadLoop(Music.LairTense, Music.RenderLairTense());
         _player.LoadLoop(Sounds.DataLoop, Sounds.RenderDataLoop());
     }
 

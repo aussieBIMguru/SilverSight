@@ -120,6 +120,9 @@ public sealed class FigureState
     /// </summary>
     public bool Settled { get; internal set; }
 
+    /// <summary>True for someone a bullet in the head only hurts as much as its damage says: a mission's one hard man, while he fights.</summary>
+    public bool HeadProof { get; internal set; }
+
     internal Vector3 HatVelocity;
     internal int NextMark;
     internal PoseClip? Clip;
@@ -369,7 +372,7 @@ public sealed partial class Figures
         // A bullet in the head kills: any gun, any range, however tough the difficulty has made him
         // (Gavin, play-test of R9; CAMPAIGN: "a head shot still kills"). A single shotgun pellet does so only
         // if four times its damage would kill an ordinary guard.
-        if (zone == HitZone.Head && damage > 0f && (headKills || dealt >= FullHealth))
+        if (zone == HitZone.Head && damage > 0f && !state.HeadProof && (headKills || dealt >= FullHealth))
         {
             dealt = MathF.Max(dealt, state.Health);
         }

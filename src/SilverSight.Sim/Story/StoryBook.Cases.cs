@@ -130,7 +130,14 @@ public static partial class StoryBook
             "The landing stage's manifest lists more rations than a garrison that size could eat.",
             "The shore watch's slate. The back door is opened from inside at each turn of the tide.",
             "Soldiers chalk up what they must not forget, and leave it where it glitters. O."),
-        null, // 15: LAIR
+        // LAIR: its words are R30's (shortened to fit the narrow page), for Gavin to read.
+        new("LAIR",
+            "In by the back door and through the mountain beside their monorail. Across the crater by car to Varrick's dining room.",
+            "Corvane was beaten at Varrick's own table. The lift goes down to the silo.",
+            "He was the tidier of you. I told him so, which was the mistake. H.", false,
+            "Varrick dines off plates with a mark on them that is not his: a circle, cut by one line.",
+            "A letter addressed to L. Corvane at a hotel in Vienna, in Hask's hand, never opened.",
+            "A man who keeps a letter he will not read keeps it where he eats. O."),
 
         // COUNTDOWN: its words are R31's, for Gavin to read.
         new("COUNTDOWN",

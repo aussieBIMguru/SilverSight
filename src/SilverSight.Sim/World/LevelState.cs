@@ -28,7 +28,14 @@ public sealed class LevelState
         RoomGone = new bool[level.Rooms.Count];
         Steam = new float[level.Rooms.Count];
         MovingLightOff = new bool[level.MovingLights.Count];
+        PropShift = new System.Numerics.Vector3[level.Props.Count];
     }
+
+    /// <summary>
+    /// How far each prop is drawn from where the level put it: for scenery the sim moves (a car on a
+    /// line). Only looked at: rays and bodies know a prop where it was built.
+    /// </summary>
+    public System.Numerics.Vector3[] PropShift { get; }
 
     /// <summary>Whether each door is locked: Use does nothing to a locked door.</summary>
     public bool[] DoorLocked { get; }

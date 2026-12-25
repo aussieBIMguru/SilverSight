@@ -8011,7 +8011,10 @@
       "Tannoy": null,
       "Collapse": null,
       "Leavers": [],
-      "Changes": []
+      "Changes": [],
+      "Ride": null,
+      "Duel": null,
+      "Bypass": null
     },
     "Passing": null,
     "NoFallDamage": false,
@@ -8021,6 +8024,8 @@
     "Tide": null,
     "Mists": [],
     "Traps": [],
-    "Overhead": null
+    "Overhead": null,
+    "RailCar": null,
+    "DeadlyFloors": null
   }
 }

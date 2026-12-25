@@ -77,7 +77,7 @@ public static class Cases
         Case(12, "Tower", "A city office tower at night", "case.11") with { Level = Tower.Bay },
         Case(13, "Freighter", "A supply ship at sea, in a storm", "case.freighter") with { Level = Freighter.Bay },
         Case(14, "Caves", "A beach at night, then caverns under the volcano", "case.12") with { Level = Caves.Bay },
-        Case(15, "Lair", "Lava tubes and a monorail", "case.lair"),
+        Case(15, "Lair", "Lava tubes and a monorail", "case.lair") with { Level = Lair.Bay },
         Case(16, "Countdown", "The control room and the silo", "case.countdown") with { Level = SilverSight.Sim.Levels.Countdown.Bay },
     ];
 
@@ -157,6 +157,7 @@ public static class Cases
         CaseSource.Campaign when entry.Level == Tower.Bay => TowerLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Workshop.Bay => WorkshopLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == Freighter.Bay => FreighterLevel.Value.Mission,
+        CaseSource.Campaign when entry.Level == Lair.Bay => LairLevel.Value.Mission,
         CaseSource.Campaign when entry.Level == SilverSight.Sim.Levels.Countdown.Bay => CountdownLevel.Value.Mission,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []) is LevelDef level ? level.Mission : null,
         _ => null,
@@ -180,6 +181,7 @@ public static class Cases
         CaseSource.Campaign when entry.Level == Tower.Bay => TowerLevel.Value,
         CaseSource.Campaign when entry.Level == Workshop.Bay => WorkshopLevel.Value,
         CaseSource.Campaign when entry.Level == Freighter.Bay => FreighterLevel.Value,
+        CaseSource.Campaign when entry.Level == Lair.Bay => LairLevel.Value,
         CaseSource.Campaign when entry.Level == SilverSight.Sim.Levels.Countdown.Bay => CountdownLevel.Value,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []),
         _ => null,
@@ -210,6 +212,7 @@ public static class Cases
     private static readonly Lazy<LevelDef> TowerLevel = new(() => Tower.Build());
     private static readonly Lazy<LevelDef> WorkshopLevel = new(() => Workshop.Build());
     private static readonly Lazy<LevelDef> FreighterLevel = new(() => Freighter.Build());
+    private static readonly Lazy<LevelDef> LairLevel = new(() => Lair.Build());
     private static readonly Lazy<LevelDef> CountdownLevel = new(() => SilverSight.Sim.Levels.Countdown.Build());
 
     private static readonly Lazy<LevelDef> RigLevel = new(() => PlatformRig.Build());

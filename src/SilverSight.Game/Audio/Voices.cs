@@ -50,6 +50,9 @@ public static class Voices
     /// </summary>
     public const string ChiefRadio = "er";
 
+    /// <summary>Lukas Corvane's voice (LAIR): the second guard's speaker, slower and a shade lower. He is never in a hurry.</summary>
+    public const string CorvaneVoice = "k";
+
     /// <summary>Whether a voice is heard over the radio, and its clips treated so.</summary>
     public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief;
 
@@ -69,6 +72,7 @@ public static class Voices
         ChiefVoice => new VoiceCast("en_US-kristin-medium", 1.12f, 0.93f),
         ChiefRadio => new VoiceCast("en_US-kristin-medium", 1.12f, 0.93f),
         RadioChief => new VoiceCast("en_US-kristin-medium", 1.12f, 0.93f),
+        CorvaneVoice => new VoiceCast("en_US-norman-medium", 1.12f, 0.95f),
         _ => new VoiceCast("en_US-bryce-medium", 1.08f, 0.93f),
     };
 
@@ -102,6 +106,7 @@ public static class Voices
     public static string OfFigure(string id, string outfit, int speaker) =>
         id == Archive.Marsh ? MarshVoice
         : id == Archive.TheChief || id == Summit.Ellery ? ChiefVoice
+        : id == Lair.Corvane || id == Lair.CorvaneRiding ? CorvaneVoice
         : SilverSight.Sim.Bodies.Outfit.Find(outfit).Build == SilverSight.Sim.Bodies.BodyBuild.Woman ? Woman
         : OfGuard(speaker);
 
@@ -215,7 +220,41 @@ public static class Voices
         AddHandlerLines(lines, Shipyard.Build());
         AddHandlerLines(lines, Caves.Build());
         AddHandlerLines(lines, Freighter.Build());
+        AddHandlerLines(lines, Lair.Build());
+        AddRideAndDuel(lines, Lair.Build());
         return lines;
+    }
+
+    /// <summary>What whoever rides alongside says on a mission's ride, and what its duellist says, each in that figure's own voice.</summary>
+    private static void AddRideAndDuel(List<VoiceLine> lines, LevelDef level)
+    {
+        void Add(string? who, IEnumerable<string> said)
+        {
+            int figure = level.Figures.ToList().FindIndex(candidate => candidate.Id == who);
+            if (figure < 0)
+            {
+                return;
+            }
+
+            string voice = OfFigure(level.Figures[figure].Id, level.Figures[figure].Outfit, People.SpeakerOf(figure));
+            foreach (string text in said)
+            {
+                if (text.Length > 0 && !lines.Exists(line => line.Voice == voice && KeyOf(line.Text) == KeyOf(text)))
+                {
+                    lines.Add(new VoiceLine(voice, text, false));
+                }
+            }
+        }
+
+        if (level.Mission?.Ride is RideDef ride)
+        {
+            Add(ride.Speaker, ride.Lines.Select(line => line.Text).Append(ride.ShotLine));
+        }
+
+        if (level.Mission?.Duel is DuelDef duel)
+        {
+            Add(duel.Who, [duel.BeginLine, duel.BeatenLine, duel.SparedLine]);
+        }
     }
 
     /// <summary>

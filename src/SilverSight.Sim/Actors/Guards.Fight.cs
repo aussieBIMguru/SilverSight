@@ -246,6 +246,7 @@ public sealed partial class Guards
         chance *= guard.Speed > StandsBelow ? Tuning.MovingHitScale : 1f;
         chance *= guard.SinceReaction < Tuning.JustHitSeconds ? Tuning.JustHitScale : 1f;
         chance *= Shaken ? Tuning.ShakenHitScale : 1f;
+        chance = index == _duellist ? MathF.Min(DuelMostHitChance, chance * _duelHitScale) : chance;
 
         // The first shot after spotting you always misses: close enough to hear.
         bool hit = !guard.FirstShot && _random.NextFloat() < chance;
@@ -266,7 +267,7 @@ public sealed partial class Guards
             aim = Vector3.Normalize(target + side * (off * sign) + Vector3.UnitY * lift - muzzle);
         }
 
-        float damage = (officer ? Tuning.PistolDamage : Tuning.RifleDamage) * Tuning.DamageScale;
+        float damage = (officer ? Tuning.PistolDamage : Tuning.RifleDamage) * Tuning.DamageScale * (index == _duellist ? _duelDamageScale : 1f);
         Shots.Add(new GuardShot(index, muzzle, aim, damage, GunOf(guard.Def.Kind)));
         events.Add(new SimEvent(SimEventKind.GuardFired, guard.Figure, muzzle, hit ? 1f : 0f, aim, officer ? 0 : 1));
     }

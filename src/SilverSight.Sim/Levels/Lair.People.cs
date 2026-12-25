@@ -1,0 +1,260 @@
+using System.Numerics;
+using SilverSight.Sim.Missions;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim.Levels;
+
+// Who is here, and what you are here to do. Varrick's own people hold the place (Gavin, 25 Dec 2026):
+// works staff in grey boiler suits and hard hats in the tubes and the works, stewards and a house guard
+// in the quarters. Whoever has each stretch carries its door's card. Four technicians are locked in side
+// rooms. Corvane talks from his car on the way across the crater, and fights in the dining room.
+public static partial class Lair
+{
+    /// <summary>Lukas Corvane as he fights, and as he rides alongside.</summary>
+    public const string Corvane = "corvane", CorvaneRiding = "corvane.ride";
+
+    /// <summary>Who carries each door's card: the tubes' foreman, the works' chief, the house guard's captain.</summary>
+    public static IReadOnlyList<string> CardHolders { get; } = ["tubes.foreman", "works.chief", "house.captain"];
+
+    /// <summary>The four technicians, in the order of <see cref="Cells"/>.</summary>
+    public static IReadOnlyList<string> Technicians { get; } = ["technician.1", "technician.2", "technician.3", "technician.4"];
+
+    /// <summary>Where you start, in plan: the south-west corner of the room behind the back door.</summary>
+    public static readonly Vector2 StartAt = new(1.4f, 8.45f);
+
+    /// <summary>The story's hidden evidence for this mission: Corvane's letter from Hask, unopened (STORY, mission 15).</summary>
+    public const string Letter = "lair.letter";
+
+    /// <summary>The waves of the parties who come along the line at you: one in the tubes, two in the works, one in the quarters.</summary>
+    public const int PartyTubes = 3, PartyWorks = 4, PartyControl = 5, PartyQuarters = 6;
+
+    /// <summary>The wave Corvane waits in, out of the level, until the car has crossed. (No alarm rings here to call it.)</summary>
+    public const int CorvaneWave = 2;
+
+    /// <summary>How many charges are issued: one for each reactor pump.</summary>
+    public const int ChargesIssued = 4;
+
+    /// <summary>How many times an ordinary guard's health Corvane has. Gavin: "about three times a guard's health".</summary>
+    public const float CorvaneHealthScale = 3f;
+
+    /// <summary>
+    /// What Corvane says from his car, and when, in seconds into the ride: the offer (STORY: "he offers
+    /// you his fee to walk away, for Hask's sake"). He is never rude.
+    /// </summary>
+    public static IReadOnlyList<RideLine> Offer { get; } =
+    [
+        new(5f, "Good evening, Sparrow. Forgive the glass. I did not want this to be a short conversation."),
+        new(13f, "Mr Varrick pays me a great deal to stand in his dining room tonight. Take it. All of it. Go home."),
+        new(21f, "Not for your sake. For Edmund's. He taught us both, and he ought to keep one of us."),
+        new(29f, "No? Then I shall see you at table. It is laid for twelve, and we shall not be disturbed."),
+    ];
+
+    /// <summary>What he says if you fire on the ride, when the fight begins, when he is beaten, and when you let him go.</summary>
+    public const string OfferShot = "Ah. That is an answer as well. At table, then.",
+        DuelBegins = "Do mind the plates. They are his, and he counts them.",
+        DuelBeaten = "Enough. You were always the better pupil. He never told me so either.",
+        DuelSpared = "Thank you. His letter is on the sideboard. I never opened it. I knew what it would ask.";
+
+    /// <summary>What the screen says as the car leaves and arrives, and when the lift lets go.</summary>
+    public const string RideStarts = "THE CAR IS AWAY: ACROSS THE CRATER", RideEnds = "THE FAR SIDE: VARRICK'S DINING ROOM", LiftOpens = "THE LIFT IS UNLOCKED";
+
+    /// <summary>The Tie Clip's words on screen.</summary>
+    public const string ClipHint = "NO CARD FOR THIS DOOR: THE TIE CLIP WOULD BLOW IT (GADGET)", ClipSet = "TIE CLIP SET: STAND WELL BACK",
+        ClipDone = "THE LOCK IS BLOWN", ClipRefused = "THE TIE CLIP WILL NOT MOVE THIS DOOR: IT WANTS ITS RED CARD";
+
+    /// <summary>The pads Corvane goes between in the dining room and its galleries, and the one he leaves by.</summary>
+    public static IReadOnlyList<string> CorvaneCovers { get; } =
+    [
+        "duel.pillar.nw", "duel.pillar.ne", "duel.pillar.sw", "duel.pillar.se", "duel.aisle.n", "duel.aisle.s", "duel.end.n", "duel.end.s",
+        "duel.gallery.n.w", "duel.gallery.n.m", "duel.gallery.n.e", "duel.gallery.s.w", "duel.gallery.s.m", "duel.gallery.s.e",
+    ];
+
+    /// <inheritdoc cref="CorvaneCovers"/>
+    public const string CorvaneLeavesBy = "duel.leaves";
+
+    private static void BuildPeople(LevelBuilder b)
+    {
+        string Post(string room, float x, float z, float yaw, float y = FloorY)
+        {
+            string id = FormattableString.Invariant($"post.{room}.{x:0.#}.{z:0.#}");
+            b.Pad(id, room, new Vector3(x, y, z), yaw);
+            return id;
+        }
+
+        void Stood(string id, string room, float x, float z, float yaw, GuardDef guard, string outfit, float y = FloorY) =>
+            b.Guard(id, room, new Vector3(x, y, z), yaw, guard, outfit);
+
+        void Sentry(string id, string room, float x, float z, float yaw, string outfit, string? chats = null, float y = FloorY) =>
+            Stood(id, room, x, z, yaw, new GuardDef(GuardKind.Soldier, [Post(room, x, z, yaw, y)], ChatsWith: chats), outfit, y);
+
+        void Walker(string id, string room, string outfit, params (float X, float Z, float Yaw)[] round) =>
+            Stood(id, room, round[0].X, round[0].Z, round[0].Yaw, new GuardDef(GuardKind.Soldier, [.. round.Select(at => Post(room, at.X, at.Z, at.Yaw))]), outfit);
+
+        void Party(int wave, string room, string outfit, params (float X, float Z)[] at)
+        {
+            for (int i = 0; i < at.Length; i++)
+            {
+                Stood($"party.{wave}.{i + 1}", room, at[i].X, at[i].Z, FaceWest, new GuardDef(Wave: wave, Hidden: true), outfit);
+            }
+        }
+
+        const string worker = "lair_worker", foreman = "lair_foreman", steward = "steward", house = "house_guard";
+
+        // The tubes (10). Two on the first ledge with their backs to the back door, four in the side cave
+        // with the foreman, one in the passage, three at the platform and the door.
+        Sentry("tube.a.1", TubeWest, 23f, 6.4f, FaceEast, worker, "tube.a.2");
+        Sentry("tube.a.2", TubeWest, 25.4f, 5.2f, FaceWest, worker, "tube.a.1");
+        Sentry("side.a.1", SideCave, 14f, 15.4f, FaceEast, worker);
+        Walker("side.a.2", SideCave, worker, (19f, 19.6f, FaceEast), (34f, 19.6f, FaceWest));
+        Sentry("side.a.3", SideCave, 35f, 14.6f, FaceWest, worker);
+        Stood(CardHolders[0], SideCave, 30.4f, 16.4f, FaceWest, new GuardDef(GuardKind.Officer, [Post(SideCave, 30.4f, 16.4f, FaceWest)], Carries: CardLevel.Blue), foreman);
+        Sentry("side.b.1", SidePassage, 43.4f, 15.6f, FaceWest, worker);
+        Sentry("tube.b.1", TubeEast, 55f, 6.2f, FaceWest, worker, "tube.b.2");
+        Sentry("tube.b.2", TubeEast, 57.4f, 5f, FaceEast, worker, "tube.b.1");
+        Sentry("tube.b.3", TubeEast, 72.6f, 5.4f, FaceWest, worker);
+
+        // The works (13): five in the pump hall, one walking the pipe gallery, the chief and two in the
+        // control room, two in the corridor to the amber door, two down in the pit.
+        Sentry("hall.1", PumpHall, 93f, 8.4f, FaceWest, worker);
+        Sentry("hall.2", PumpHall, 99.4f, 19.4f, FaceWest, worker);
+        Walker("hall.3", PumpHall, worker, (105f, 12f, FaceEast), (116f, 20.4f, FaceWest));
+        Sentry("hall.4", PumpHall, 108.6f, 6.4f, FaceWest, worker);
+        Sentry("hall.5", PumpHall, 117f, 11f, FaceWest, worker);
+        Walker("gallery.1", PipeGallery, worker, (101f, 25.8f, FaceEast), (137f, 25.8f, FaceWest));
+        Sentry("control.1", Control, 126.4f, 11.6f, FaceWest, worker);
+        Sentry("control.2", Control, 134.6f, 19f, FaceWest, worker);
+        Stood(CardHolders[1], Control, 136.4f, 9.6f, FaceWest, new GuardDef(GuardKind.Officer, [Post(Control, 136.4f, 9.6f, FaceWest)], Carries: CardLevel.Amber), foreman);
+        Sentry("east.1", WorksEast, 149.4f, 10.4f, FaceWest, worker, "east.2");
+        Sentry("east.2", WorksEast, 151.4f, 12.6f, FaceWest, worker, "east.1");
+        Sentry("pit.1", Pit, 103f, 39f, FaceNorth, worker, y: PitY);
+        Sentry("pit.2", Pit, 103f, 46.4f, FaceWest, worker, y: PitY);
+
+        // The quarters (13): the house guard in dark suits, the stewards in white with pistols.
+        Sentry("q.lobby.1", QuartersLobby, 160.6f, 13f, FaceWest, house);
+        Walker("q.corridor.1", QuartersCorridor, house, (167f, 11.5f, FaceEast), (183.6f, 11.5f, FaceWest));
+        Stood("q.bunks.1", BunksWest, 165.3f, 5.15f, FaceEast, new GuardDef(GuardKind.Soldier, Asleep: true), house, 0.45f);
+        Sentry("q.bunks.2", BunksEast, 181f, 6f, FaceSouth, house);
+        Sentry("q.armoury.1", Armoury, 180.4f, 16.4f, FaceNorth, house);
+        Stood("steward.1", Mess, 191.4f, 8.8f, FaceWest, new GuardDef(GuardKind.Officer, [Post(Mess, 191.4f, 8.8f, FaceWest)]), steward);
+        Stood("steward.2", Mess, 199f, 16.4f, FaceWest, new GuardDef(GuardKind.Officer, [Post(Mess, 199f, 16.4f, FaceWest), Post(Mess, 203.4f, 7f, FaceWest)]), steward);
+        Stood("steward.3", Mess, 203.6f, 12.6f, FaceWest, new GuardDef(GuardKind.Officer, [Post(Mess, 203.6f, 12.6f, FaceWest)]), steward);
+        Sentry("q.mess.1", Mess, 195.4f, 18.6f, FaceWest, house);
+        Stood(CardHolders[2], Cinema, 214.6f, 14f, FaceSouth, new GuardDef(GuardKind.Officer, [Post(Cinema, 214.6f, 14f, FaceSouth)], Carries: CardLevel.Red), house);
+        Sentry("q.cinema.1", Cinema, 212f, 16.2f, FaceSouth, house);
+        Sentry("q.cinema.2", Cinema, 218.4f, 10.8f, FaceSouth, house);
+        Sentry("q.landing.1", Landing, 227.4f, 7f, FaceWest, house);
+
+        // The parties, in pairs (Gavin, 25 Dec 2026: "maybe pairs would make more sense"): nowhere until
+        // they set out (BuildMission), then they appear a room or two ahead and come for you.
+        Party(PartyTubes, TubeEast, worker, (68.6f, 4.6f), (69.4f, 6.9f));
+        Party(PartyWorks, Control, worker, (123.4f, 20.6f), (125.6f, 22f));
+        Party(PartyControl, WorksEast, worker, (145f, 10.2f), (146.6f, 12.8f));
+        Party(PartyQuarters, Landing, house, (225.4f, 5.6f), (228.2f, 12.4f));
+
+        // The technicians: each bolted into a side room, on their knees, until somebody lets them up.
+        (float X, float Z, float Yaw, string Outfit)[] held = [(15.75f, 24.8f, FaceNorth, "technician"), (127f, 30.2f, FaceNorth, "technician_woman"), (131.6f, 4.4f, FaceWest, "technician"), (167f, 16.2f, FaceNorth, "technician_woman")];
+        for (int i = 0; i < Technicians.Count; i++)
+        {
+            b.Person(Technicians[i], Cells[i], new Vector3(held[i].X, FloorY, held[i].Z), held[i].Yaw, held[i].Outfit, FigureRole.Hostage, follows: false);
+        }
+
+        // Corvane. In his car he only talks, and is nobody's target: his glass stops a round. In the
+        // dining room he is held out of the level until the car has stopped (GameSim.Duel.cs).
+        b.Figure(CorvaneRiding, RideOther, new Vector3(Windows[1], FloorY, OtherZ0 + 0.75f), FaceNorth, "idle", "corvane");
+        b.Guard(Corvane, GalleryPart(GalleryNorth, 2), new Vector3(272f, GalleryY, DiningZ0 - 1.4f), FaceWest, new GuardDef(GuardKind.Officer, Wave: CorvaneWave, Hidden: true), "corvane");
+
+        // Where he fights from: behind each pillar, inside each arch, at the far end, in the galleries' boxes.
+        (string Id, string Room, float X, float Z, float Y)[] covers =
+        [
+            ("duel.pillar.nw", Dining, 266.3f, 4f, FloorY), ("duel.pillar.ne", Dining, 275.3f, 4f, FloorY),
+            ("duel.pillar.sw", Dining, 266.3f, 12f, FloorY), ("duel.pillar.se", Dining, 275.3f, 12f, FloorY),
+            ("duel.aisle.n", AisleNorth, 270.6f, 0.2f, FloorY), ("duel.aisle.s", AisleSouth, 270.6f, 15.8f, FloorY),
+            ("duel.end.n", Dining, 282.4f, 3.4f, FloorY), ("duel.end.s", Dining, 282.4f, 12.6f, FloorY),
+            ("duel.gallery.n.w", GalleryPart(GalleryNorth, 0), 265.4f, 0.4f, GalleryY), ("duel.gallery.n.e", GalleryPart(GalleryNorth, 4), 279.4f, 0.4f, GalleryY),
+            ("duel.gallery.s.w", GalleryPart(GallerySouth, 0), 265.4f, 15.6f, GalleryY), ("duel.gallery.s.e", GalleryPart(GallerySouth, 4), 279.4f, 15.6f, GalleryY),
+            ("duel.gallery.n.m", GalleryPart(GalleryNorth, 2), 272.6f, 0.4f, GalleryY), ("duel.gallery.s.m", GalleryPart(GallerySouth, 2), 272.6f, 15.6f, GalleryY),
+        ];
+        foreach ((string id, string room, float x, float z, float y) in covers)
+        {
+            b.Pad(id, room, new Vector3(x, y, z), FaceWest);
+        }
+
+        // Let go, he leaves by the service door at the far end of the south aisle.
+        b.Pad(CorvaneLeavesBy, AisleSouth, new Vector3(283.2f, FloorY, 16.6f), FaceEast);
+
+        // You start in the corner of the room behind the back door, out of the line of its doorway: the
+        // two on the first ledge look straight down it now and then, and should not have you for nothing.
+        b.Pad(StartPad, BackDoor, new Vector3(StartAt.X, FloorY, StartAt.Y), FaceEast + 28f);
+        b.Pad(HalcyonRig.StartPad, BackDoor, new Vector3(StartAt.X, FloorY, StartAt.Y), FaceEast + 28f);
+
+        // The bays that start part-way along.
+        b.Pad("bay." + StageBays[0], WorksLobby, new Vector3(79f, FloorY, 6.4f), FaceEast);
+        b.Pad("bay." + StageBays[1], QuartersLobby, new Vector3(158.6f, FloorY, 11.5f), FaceEast);
+        b.Pad("bay." + StageBays[2], RideCar, new Vector3(242.4f, FloorY, 9f), FaceEast);
+    }
+
+    private static void BuildMission(LevelBuilder b) => b.Mission = new MissionDef("Lair")
+    {
+        Place = "Under the volcano",
+        When = "0340 hours. The back door is down",
+        Briefing =
+        [
+            "You are inside. From the back door there is one way through the mountain, and it runs beside their monorail: lava tubes they never finished, then the works, then where they live. Each ends at a blast door, and each door wants a card. Whoever has that stretch has its card on him.",
+            "A works car runs the line every forty seconds. While it stands at a platform it is something to get behind. When it is moving, be off the rail. The tubes have lava in them, railed off but for two slabs across it. Do not test either.",
+            "The red card opens a platform, and a car from there crosses the crater to Varrick's dining room. Corvane is his dinner guest. He will want to talk first; he always did. Then go through him to the lift.",
+            "At Secret Agent clearance and above: Varrick has four launch technicians locked up, one in the tubes, two in the works, one in the quarters. Without them nothing flies. Let them out. At Covert Agent clearance: there are four reactor pumps in a pit under the works. Put a charge on each.",
+        ],
+        Notes =
+        [
+            new DossierNote("marsh", "Edmund wrote to him once. I posted it myself, to a hotel in Vienna, and I have always wondered whether it was read. If you find it, do not open it either. O."),
+            new DossierNote("quill", "A Kolt, a Halden, a Harrow, four grenades. Four charges for the pumps: they are on a long clock and will keep. And the tie clip. It opens one blast door that you have no card for, blue or amber, once: face the reader and use it. It will not shift the red one; that door was built by somebody who had met me. Pemberton wore the prototype to a wedding. I'd stand further back than you're thinking."),
+        ],
+        Loadout = [new LoadoutItem("kolt_varga_74"), new LoadoutItem("halden_s"), new LoadoutItem("harrow12"), new LoadoutItem("grenade", 4)],
+        Kit = [.. Enumerable.Repeat(ItemKind.Charge, ChargesIssued)],
+        SafeRooms = [.. Cells],
+        Bypass = new BypassDef("TIE CLIP") { Uses = 1, Upto = CardLevel.Amber, Hint = ClipHint, SetMessage = ClipSet, DoneMessage = ClipDone, RefusedMessage = ClipRefused },
+        Ride = new RideDef(RideCar, CarDoorIn, CarDoorOut)
+        {
+            Y = FloorY, Seconds = RideSeconds, RampSeconds = RideRampSeconds, Speaker = CorvaneRiding, Lines = [.. Offer], ShotLine = OfferShot,
+            StartMessage = RideStarts, ArriveMessage = RideEnds,
+        },
+        Duel = new DuelDef(Corvane)
+        {
+            Rooms = [Dining, AisleNorth, AisleSouth, "stair.n.foot", "stair.s.foot"],
+            Covers = [.. CorvaneCovers], HealthScale = CorvaneHealthScale, BeginLine = DuelBegins, BeatenLine = DuelBeaten, SparedLine = DuelSpared, LeavesBy = CorvaneLeavesBy,
+        },
+
+        // The lift is on his word: it does not answer until he is beaten.
+        Unlocks = [new UnlockDef("corvane", LiftDoor, FloorY + 1f) { Message = LiftOpens }],
+
+        // A first guess: fourteen minutes for someone who fights the whole way.
+        TargetSeconds = 840f,
+        Parties =
+        [
+            new PartyDef(PartyTubes) { Box = [12f, 12f, 38f, 22f], Call = "MORE OF THEM, FROM THE PLATFORM" },
+            new PartyDef(PartyWorks) { Box = [86f, 4f, 106f, 24f], Call = "MORE OF THEM, OUT OF THE CONTROL ROOM" },
+            new PartyDef(PartyControl) { Box = [121f, 6f, 140f, 24f], Call = "MORE OF THEM, DOWN THE CORRIDOR" },
+            new PartyDef(PartyQuarters) { Box = [187f, 4.3f, 206f, 21f], Call = "THE HOUSE GUARD ARE COMING THROUGH THE CINEMA" },
+        ],
+        Cues =
+        [
+            new RadioCueDef("You are in. The monorail runs beside you. Be off the rail when the car comes.") { Rooms = [TubeWest] },
+            new RadioCueDef("Lava under those slabs. One step off the side and that is that.") { Rooms = [SlabWest] },
+            new RadioCueDef("A blast door. It wants a blue card, and somebody on this stretch has one.") { Box = [66f, RailZ1, BlueX, 8f] },
+            new RadioCueDef("The works. Their reactor pumps are in a pit under this floor.") { Rooms = [PumpHall] },
+            new RadioCueDef("Living quarters. The stewards carry pistols. The red card is the one you want.") { Rooms = [QuartersLobby] },
+            new RadioCueDef("That car crosses the crater to his dining room. Corvane will be at the far end of it.") { Rooms = [RidePlatform] },
+        ],
+        Objectives =
+        [
+            new ObjectiveDef("red", ObjectiveKind.Open, "Find a red card and open the way to the monorail") { Targets = [RedReader], Radio = "That is the platform. Get into the car." },
+            new ObjectiveDef("technicians", ObjectiveKind.Rescue, "Free the four launch technicians") { From = "secret", Radio = "All four are out. Nobody is left who can launch it for him." },
+            new ObjectiveDef("pumps", ObjectiveKind.Use, "Plant a charge on each of the four reactor pumps") { Targets = [.. PumpCharges], From = "covert", Radio = "Four charges on four pumps. When this place goes, it will go properly." },
+            new ObjectiveDef("corvane", ObjectiveKind.Duel, "Beat Corvane") { Targets = [Corvane], Radio = "It is done. What you do with him now is yours. The lift is behind him." },
+            new ObjectiveDef("lift", ObjectiveKind.Escape, "Take the lift down to the silo") { Targets = [Lift] },
+        ],
+
+        // Nobody walks through a mountain full of them unseen or without a shot. (No alarm rings here at all.)
+        BadgesNotOffered = [BadgeKind.NeverSeen, BadgeKind.NoKills],
+    };
+}

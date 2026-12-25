@@ -129,6 +129,14 @@ public static class LockCheck
                 }
             }
 
+            // The door a ride opens as it arrives (MissionDef.Ride) is open once its car can be stood in.
+            if (level.Def.Mission?.Ride is RideDef ride && level.RoomIndex(ride.Car) is >= 0 and int car && reached[car]
+                && Devices.DoorNear(level, ride.OutDoor, ride.Y + Devices.WallThingHeight) is >= 0 and int arrives && !unlocked[arrives])
+            {
+                unlocked[arrives] = true;
+                changed = true;
+            }
+
             foreach (DeviceDef device in level.Def.Devices)
             {
                 int room = level.RoomIndex(device.Room);
