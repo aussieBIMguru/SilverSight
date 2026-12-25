@@ -79,7 +79,7 @@ public static partial class Lair
     /// </summary>
     public const float WindowSill = 0.9f, WindowHead = 2.25f, WindowX0 = 241.2f, WindowX1 = 248.4f;
 
-    /// <summary>Where the slim posts stand in each long window, along the car.</summary>
+    /// <summary>Where the slim posts stand in the long window that looks on the crater, along the car.</summary>
     public static IReadOnlyList<float> WindowPosts { get; } = [243.6f, 246f];
 
     /// <summary>How far apart the two cars run, side to side, in metres: near enough to see a man's face.</summary>
@@ -186,12 +186,12 @@ public static partial class Lair
         // His glass is not yours: it stops a round. (Nothing on the ride can be settled with a gun.)
         b.Prop("ride.other.pane", other, new Vector3(WindowX0, WindowSill, OtherZ0), new Vector3(WindowX1, WindowHead, OtherZ0 + 0.05f), "armoured_glass", WindowHead - WindowSill);
 
-        // The posts in your own windows, and the brass rail along each sill.
+        // The posts in the window that looks on the crater. (R36: not in the one that looks on him. You
+        // are turned to face him now, and from the door's end of the car a post stood exactly over him.)
         for (int i = 0; i < WindowPosts.Count; i++)
         {
             float x = WindowPosts[i];
             b.Prop($"ride.car.post.n.{i + 1}", car, new Vector3(x - 0.05f, WindowSill, CarZ0), new Vector3(x + 0.05f, WindowHead, CarZ0 + 0.08f), "gun_steel", 1f);
-            b.Prop($"ride.car.post.s.{i + 1}", car, new Vector3(x - 0.05f, WindowSill, CarZ1 - 0.08f), new Vector3(x + 0.05f, WindowHead, CarZ1), "gun_steel", 1f);
         }
 
         BuildCraterScenery(b, north, other);

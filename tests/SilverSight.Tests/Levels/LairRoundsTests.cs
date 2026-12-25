@@ -60,6 +60,15 @@ public sealed class LairRoundsTests(ITestOutputHelper output)
         run.Wait(2f);
         Assert.True(OffHim(sim, him) <= 3f, $"Two seconds into his first line you look {OffHim(sim, him):0} degrees off him.");
 
+        // And nothing stands between, wherever in the car you are: his face is in plain sight.
+        foreach (float x in new[] { 241.4f, 242.4f, 243.6f, 244.8f, 246f, 248.2f })
+        {
+            // (As far as his glass, which stops a round and so counts as solid to the sim.)
+            Vector3 eye = new(x, 1.6f, 9f), face = him.Position + Vector3.UnitY * 1.6f;
+            float glass = level.Props[LairRun.Prop(level, "ride.other.pane")].Def.Min.Z - 0.05f;
+            Assert.True(level.HasLineOfSight(sim.State, eye, Vector3.Lerp(eye, face, (glass - eye.Z) / (face.Z - eye.Z)), level.RoomIndex(Lair.RideCar)), $"From {x} something hides him.");
+        }
+
         // Pull away as hard as you like: a little either way, and no further.
         float furthest = 0f;
         for (int i = 0; i < 60; i++)
