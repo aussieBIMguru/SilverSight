@@ -10,7 +10,7 @@ namespace SilverSight.Sim.Levels;
 public static partial class Freighter
 {
     /// <summary>The house's rooms, by id.</summary>
-    public const string Gallery = "gallery", Alley = "alley", Mess = "mess", Pantry = "pantry", Wireless = "wireless", MasterCabin = "master", BridgeHead = "bridge.head",
+    public const string Gallery = "gallery", GalleryPort = "gallery.port", GalleryStarboard = "gallery.starboard", BoatDeckGate = "boatdeck.gate", Alley = "alley", Mess = "mess", Pantry = "pantry", Wireless = "wireless", MasterCabin = "master", BridgeHead = "bridge.head",
         Passage = "passage", Wheelhouse = "wheelhouse", ChartRoom = "chartroom", Wing = "wing", BoatDeck = "boatdeck", LadderHead = "ladder.head", LadderFoot = "ladder.foot", Boat = "boat";
 
     /// <summary>The key to the bridge's door, which the master has on him; the lock it fits; the telegraph; and the boat's falls.</summary>
@@ -63,8 +63,18 @@ public static partial class Freighter
     private static void BuildHouse(Site s)
     {
         LevelBuilder b = s.Builder;
-        string gallery = b.Box(Gallery, HouseX, 0f, FrontX, Beam, UpperY, HouseTop, Outside, room => Against(room, East, North, South, West));
+        // The gallery is three pieces of deck: where the gangway lands, and what lies to port and to
+        // starboard of it. A railed side with an opening in it is drawn as a wall all the way along, so
+        // the piece the gangway comes onto has no rail of its own and the other two have no opening in
+        // theirs. Each draws the house's front as far up as the bridge deck; above that the front is the
+        // wheelhouse's, and is built round its windows (BuildHull).
+        RoomDef Front(RoomDef room, params int[] rails) => Against(room, East, rails) with { CeilingY = BridgeY - 0.2f };
+        string gallery = b.Box(Gallery, HouseX, 7f, FrontX, 9f, UpperY, HouseTop, Outside, room => Front(room));
+        string port = b.Box(GalleryPort, HouseX, 0f, FrontX, 7f, UpperY, HouseTop, Outside, room => Front(room, North, West));
+        string starboard = b.Box(GalleryStarboard, HouseX, 9f, FrontX, Beam, UpperY, HouseTop, Outside, room => Front(room, South, West));
         b.Link(Gangway, gallery);
+        b.Link(gallery, port);
+        b.Link(gallery, starboard);
 
         string alley = b.Box(Alley, FrontX + Wall, 7f, 119.5f, 9f, UpperY, CabinTop, CabinLook, Cabin);
         string mess = b.Box(Mess, FrontX + Wall, 2f + Wall, 113f, 7f - Wall, UpperY, CabinTop, CabinLook, Cabin);
@@ -92,7 +102,7 @@ public static partial class Freighter
         b.Lamp("master.lamp", master, new Vector3(113.6f, CabinTop - 0.12f, 11.6f), WarmLamp, 8f);
         b.Lamp("bridge.stair.lamp", steps[7], new Vector3(121.7f, BridgeTop - 0.12f, 8f), WarmLamp, 8f);
 
-        BuildMast(s, gallery);
+        BuildMast(s, starboard);
     }
 
     /// <summary>
@@ -143,7 +153,7 @@ public static partial class Freighter
         const float sill = 0.9f, glassHead = 2.1f;
         void Window(string id, float x0, float z0, float x1, float z1)
         {
-            string air = b.Box(id, x0, z0, x1, z1, BridgeY + sill, BridgeY + sill, Outside, room => Open(room) with { RailTexture = "glass_wall", RailHeight = glassHead - sill });
+            string air = b.Box(id, x0, z0, x1, z1, BridgeY + sill, BridgeY + sill, Outside, room => Open(room) with { RailTexture = "glass", RailHeight = glassHead - sill });
             b.Link(wheelhouse, air, fence: true, head: BridgeY + glassHead);
         }
 
@@ -174,9 +184,14 @@ public static partial class Freighter
 
         IReadOnlyList<string> down = b.Steps("wing.stair", new Vector2(110f, 14f), Vector2.UnitX, Vector2.UnitY, 2f, 14, 0.3f, BridgeY, -0.2f, HouseTop, Outside,
             room => Open(room) with { CeilingY = HouseTop, RailEdges = [2], EdgeTextures = ["ship_house"], TextureMetres = 2.8f });
-        string boatDeck = b.Box(BoatDeck, 114.2f, 14f, AftX, Beam, UpperY, HouseTop, Outside, room => Against(room, North, East, South));
+
+        // The boat deck, and at its after end the piece the ladder's gate opens off: its own piece of
+        // deck, so that the rest of the boat deck's side is a rail with no opening in it.
+        string boatDeck = b.Box(BoatDeck, 114.2f, 14f, 124.6f, Beam, UpperY, HouseTop, Outside, room => Against(room, North, South));
+        string gateDeck = b.Box(BoatDeckGate, 124.6f, 14f, AftX, Beam, UpperY, HouseTop, Outside, room => Against(room, North, East));
         b.Link(wing, down[0]);
         b.Link(down[^1], boatDeck);
+        b.Link(boatDeck, gateDeck);
         b.Lamp("wing.lamp", wing, new Vector3(107f, BridgeY + 2.3f, 14.12f), GreenLamp, 7f);
         b.Lamp("boatdeck.lamp", boatDeck, new Vector3(120f, UpperY + 2.5f, 14.12f), DeckLamp * 0.7f, 10f);
     }
@@ -194,7 +209,7 @@ public static partial class Freighter
 
         // The ladder's head, its thirty-two steps forward and down along her side, and the grating at its foot.
         string head = b.Box(LadderHead, 124.6f, Beam, AftX, outboard, UpperY, UpperY + 1.1f, GratingLook, room => Open(room) with { RailEdges = [East, South] });
-        b.Link(BoatDeck, head, GateDoor);
+        b.Link(BoatDeckGate, head, GateDoor);
         IReadOnlyList<string> steps = b.Steps("ladder", new Vector2(124.6f, Beam), -Vector2.UnitX, Vector2.UnitY, ladderWide, 32, 0.3f, UpperY, -0.2f, UpperY + 1.1f, GratingLook,
             room => side(room) with { RailEdges = [2] });
         string foot = b.Box(LadderFoot, 113.6f, Beam, 115f, outboard, BoatY, UpperY + 1.1f, GratingLook, room => side(room) with { RailEdges = [West], EdgeTextures = ["ship_hull"] });
@@ -202,7 +217,7 @@ public static partial class Freighter
         b.Link(steps[^1], foot);
 
         // The boat's place on the water: nothing but sea until the boat is there.
-        string boat = b.Box(Boat, 110.4f, outboard, 116.4f, outboard + 2.2f, SeaY + 0.02f, SeaY + 0.6f, new RoomLook("hull_rust", "sea_storm", "hull_rust"),
+        string boat = b.Box(Boat, 110.4f, outboard, 116.4f, outboard + 2.2f, SeaY + 0.02f, SeaY + 0.02f, new RoomLook("hull_rust", "sea_storm", "hull_rust"),
             room => Open(room) with { RailEdges = [North, East, South, West], RailHeight = 0.05f, FloorFlow = Swell, TextureMetres = 8f });
         b.Link(foot, boat);
 

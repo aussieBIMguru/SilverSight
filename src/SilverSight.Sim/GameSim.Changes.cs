@@ -33,7 +33,7 @@ public sealed partial class GameSim
         for (int i = 0; i < changes.Length; i++)
         {
             SceneChangeDef change = changes[i];
-            if (_changed[i] || Mission.StateOf(change.After) != ObjectiveState.Done)
+            if (_changed[i] || (Mission.StateOf(change.After) != ObjectiveState.Done && !IsGone(change.WhenGone)))
             {
                 continue;
             }
@@ -47,6 +47,20 @@ public sealed partial class GameSim
                 Messages.Add(change.Message);
             }
         }
+    }
+
+    /// <summary>Whether a prop, by id, is gone. Null, or a name the level has no prop for, is not.</summary>
+    private bool IsGone(string? prop)
+    {
+        for (int i = 0; prop is not null && i < Level.Props.Count; i++)
+        {
+            if (Level.Props[i].Def.Id == prop)
+            {
+                return State.PropGone[i];
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Takes away, or puts back, each prop of a list by its id. A name the level has no prop for is passed over.</summary>

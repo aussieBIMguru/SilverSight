@@ -20,6 +20,12 @@ public sealed record SceneChangeDef(string After)
     /// <summary>Ids of the props that are not there until the objective is done.</summary>
     public string[] Shows { get; init; } = [];
 
+    /// <summary>
+    /// The id of a prop whose going brings the change as well, or null: for something that can be done
+    /// on a clearance that has no objective for it (FREIGHTER's mast, which anyone may blow down).
+    /// </summary>
+    public string? WhenGone { get; init; }
+
     /// <summary>What the screen says as it happens; empty says nothing.</summary>
     public string Message { get; init; } = string.Empty;
 }

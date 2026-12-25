@@ -192,9 +192,32 @@ public sealed class FreighterRuleTests(ITestOutputHelper output)
 
         // The mast is not on the way to anywhere but the bridge: it stands on the gallery the gangway lands on.
         DeviceDef charge = level.Def.Devices.Single(device => device.Id == Freighter.MastCharge);
-        Assert.Equal(Freighter.Gallery, charge.Room);
+        Assert.Equal(Freighter.GalleryStarboard, charge.Room);
         Assert.True(charge.FuseSeconds >= 6f);
         output.WriteLine($"{clearance}: {sim.Mission.FailedBecause ?? "nothing failed"}");
+    }
+
+    [Fact]
+    public void OnAgent_TheMastCanStillBeBroughtDown_AndAllOfItGoes()
+    {
+        // SceneChangeDef.WhenGone: nobody asked for it on Agent, and a charge on its foot still takes the
+        // whole mast, not the foot from under it.
+        Level level = FreighterTests.Build();
+        GameSim sim = FreighterTests.Quiet(level, at: new Vector3(101.4f, Freighter.UpperY, 12.5f));
+        FreighterRun run = new(sim);
+        run.Wait(0.1f);
+        Assert.Equal(ObjectiveState.Waiting, sim.Mission.StateOf("mast"));
+        Assert.All(Freighter.MastStanding, id => Assert.False(sim.State.PropGone[FreighterRun.Prop(level, id)]));
+        run.UseAt(101.4f, 13.22f, 5f, () => sim.Devices.Status[FreighterRun.Device(level, Freighter.MastCharge)].Planted, height: 0.9f);
+        run.Walk((100.8f, 12f), (100.8f, 3f));
+        run.Wait(Freighter.MastFuseSeconds + 2f, () => sim.ChangesMade > 0);
+        Assert.Equal(1, sim.ChangesMade);
+        Assert.Contains(Freighter.MastDown, sim.Messages);
+        Assert.True(sim.State.PropGone[FreighterRun.Prop(level, Freighter.MastFoot)]);
+        Assert.All(Freighter.MastStanding, id => Assert.True(sim.State.PropGone[FreighterRun.Prop(level, id)]));
+        Assert.All(Freighter.MastFallen, id => Assert.False(sim.State.PropGone[FreighterRun.Prop(level, id)]));
+        Assert.Equal(100f, sim.Vitals.Health);
+        Assert.True(sim.Mission.CanBeCompleted);
     }
 
     [Fact]
@@ -217,6 +240,34 @@ public sealed class FreighterRuleTests(ITestOutputHelper output)
         Assert.Contains("TWO MORE, UP THE COMPANION", sim.Messages);
         Assert.All(pair, man => Assert.False(sim.Figures.States[man.Figure].Absent));
         Assert.All(pair, man => Assert.Equal(Freighter.HoldY, sim.Figures.States[man.Figure].Position.Y, 0.3f));
+    }
+
+    [Fact]
+    public void OnceTheyKnow_TheForedeckComesForward_AndThePairGetsUpThroughTheCompanionsLockedDoor()
+    {
+        // Live, and loud: walk onto the foredeck and fire. The crew there fight, and the two sent up from
+        // the hold come up the stair and out through the door the player has no card for yet.
+        Level level = FreighterTests.Build();
+        GameSim sim = Bays.NewSim(level, Freighter.Bay, Difficulty.Agent);
+        FreighterRun run = new(sim);
+        run.Try(9.6f, 4.6f, 6f);
+        run.Try(13.6f, 4.6f, 6f);
+        run.Face(sim.ViewEye + new Vector3(-30f, 40f, 0f));
+        run.Fire();
+        GuardState[] pair = [.. sim.Guards.All.Where(guard => guard.Wave == Freighter.PartyFore)];
+        bool pairOnDeck = false, hurt = false;
+        for (int step = 0; step < 60 * 60 && !(pairOnDeck && hurt) && !sim.PlayerDead; step++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+            hurt |= sim.Vitals.Health < 100f || sim.Vitals.Armour < sim.Difficulty.StartArmour;
+            pairOnDeck |= pair.Any(man => sim.Figures.States[man.Figure] is { Absent: false } body && body.Position.Y > Freighter.MainY - 0.2f && body.Position.X < 19f);
+        }
+
+        output.WriteLine($"After {sim.Seconds:0} s: health {sim.Vitals.Health:0}, parties out {sim.PartiesOut}, the pair at "
+            + string.Join(" and ", pair.Select(man => sim.Figures.States[man.Figure].Position.ToString("0.0"))));
+        Assert.True(sim.Guards.All.Count(guard => guard.HasSpotted) >= 2, "Fewer than two of the foredeck's crew found the player.");
+        Assert.True(hurt, "A minute of standing in the open on her foredeck with the crew alerted, and not a scratch.");
+        Assert.True(pairOnDeck, "The pair from the hold never came out onto the foredeck.");
     }
 
     [Fact]

@@ -73,8 +73,8 @@ public static partial class Freighter
 
         // 5. The house: two on the gallery, one in the alleyway, two in the mess, the operator at his
         // set, and the master in his cabin with the bridge's key.
-        Man("gallery.a", Gallery, oilskin, false, (101.4f, 5.2f, FaceWest));
-        Man("gallery.b", Gallery, oilskin, false, (101.2f, 12f, FaceWest));
+        Man("gallery.a", GalleryPort, oilskin, false, (101.4f, 5.2f, FaceWest));
+        Man("gallery.b", GalleryStarboard, oilskin, false, (101.2f, 12f, FaceWest));
         Man("alley.a", Alley, overalls, false, (112f, 8f, FaceWest), (117.6f, 8f, FaceWest));
         Man("mess.a", Mess, overalls, false, (111.6f, 4.5f, FaceWest));
         Man("mess.b", Mess, overalls, false, (104.4f, 3.1f, FaceEast));
@@ -90,7 +90,7 @@ public static partial class Freighter
         Man("bridge.watch", ChartRoom, uniform, true, (112f, 7.4f, FaceWest));
 
         // The boat deck's three: held where they stand until she has stopped and the lee door opens.
-        (float X, float Z)[] aft = [(117.8f, 15.2f), (121f, 15.3f), (124.6f, 15f)];
+        (float X, float Z)[] aft = [(117.8f, 15.2f), (121f, 15.3f), (123.6f, 15.3f)];
         for (int i = 0; i < aft.Length; i++)
         {
             string post = s.Post($"post.boatdeck.{i + 1}", BoatDeck, aft[i].X, aft[i].Z, FaceWest);
@@ -172,7 +172,7 @@ public static partial class Freighter
         Changes =
         [
             new SceneChangeDef("gangway") { Hides = [GangwayRaised] },
-            new SceneChangeDef("mast") { Hides = [.. MastStanding], Shows = [.. MastFallen], Message = MastDown },
+            new SceneChangeDef("mast") { WhenGone = MastFoot, Hides = [.. MastStanding], Shows = [.. MastFallen], Message = MastDown },
             new SceneChangeDef("boat") { Hides = [.. BoatHung], Shows = [.. BoatDown] },
         ],
         Parties =

@@ -87,6 +87,18 @@ public static partial class Freighter
         // The house below its upper deck: one mass, with nothing of the level inside it at that height.
         b.Scenery("house.lower", Gallery, new Vector3(HouseX, MainY, 0f), new Vector3(AftX, UpperY - 0.05f, Beam), "ship_house", 2.8f);
 
+        // The wheelhouse's front, over the gallery: plating below the windows and above them, and a pier
+        // at each end and between each pair. The glass itself is the wheelhouse's (BuildBridge).
+        const float sillY = BridgeY + 0.9f, headY = BridgeY + 2.1f;
+        b.Scenery("bridge.front.low", Gallery, new Vector3(FrontX - skin, BridgeY - 0.2f, 2f), new Vector3(FrontX, sillY, 14f), "ship_house", 2.8f);
+        b.Scenery("bridge.front.high", Gallery, new Vector3(FrontX - skin, headY, 2f), new Vector3(FrontX, HouseTop, 14f), "hull_plate", 2f);
+        foreach ((string name, float z0, float z1) in ((string, float, float)[])[("a", 2f, 2.9f), ("b", 6f, 6.5f), ("c", 9.5f, 10f), ("d", 13.1f, 14f)])
+        {
+            b.Scenery("bridge.front.pier." + name, Gallery, new Vector3(FrontX - skin, sillY, z0), new Vector3(FrontX, headY, z1), "hull_plate", 2f);
+        }
+
+        b.Scenery("bridge.dodger", Gallery, new Vector3(FrontX - 0.3f, BridgeY - 0.2f, 0f), new Vector3(FrontX + 0.2f, BridgeY - 0.05f, Beam), "hull_plate", 2f);
+
         // The house above it, where no deck stands against it to draw it: its port side, its back and its roof.
         b.Scenery("house.port", Gallery, new Vector3(FrontX, UpperY, 2f - skin), new Vector3(AftX, HouseTop, 2f), "ship_house", 2.8f);
         b.Scenery("house.aft", BoatDeck, new Vector3(AftX, UpperY, 2f), new Vector3(AftX + skin, HouseTop, 14f), "ship_house", 2.8f);

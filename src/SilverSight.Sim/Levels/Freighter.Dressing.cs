@@ -31,11 +31,12 @@ public static partial class Freighter
     private static void DressForedeck(Site s)
     {
         LevelBuilder b = s.Builder;
-        b.Prop("bow.windlass", Bow, new Vector3(4.6f, MainY, 6.2f), new Vector3(6.6f, MainY + 1.15f, 9.8f), "hull_rust", 1f);
-        b.Prop("bow.windlass.drum.n", Bow, new Vector3(4.9f, MainY + 0.3f, 5.5f), new Vector3(6.3f, MainY + 1f, 6.2f), "gun_black", 0.6f);
-        b.Prop("bow.windlass.drum.s", Bow, new Vector3(4.9f, MainY + 0.3f, 9.8f), new Vector3(6.3f, MainY + 1f, 10.5f), "gun_black", 0.6f);
-        b.Scenery("bow.chain.n", Bow, new Vector3(0.5f, MainY, 6.6f), new Vector3(4.6f, MainY + 0.1f, 6.8f), "gun_black", 0.3f);
-        b.Scenery("bow.chain.s", Bow, new Vector3(0.5f, MainY, 9.2f), new Vector3(4.6f, MainY + 0.1f, 9.4f), "gun_black", 0.3f);
+        b.Prop("bow.windlass", Bow, new Vector3(4.8f, MainY, 6.4f), new Vector3(6.4f, MainY + 0.9f, 9.6f), "hull_plate", 1.6f);
+        b.Prop("bow.windlass.drum.n", Bow, new Vector3(5f, MainY, 5.6f), new Vector3(6.2f, MainY + 0.8f, 6.4f), "gun_black", 0.6f);
+        b.Prop("bow.windlass.drum.s", Bow, new Vector3(5f, MainY, 9.6f), new Vector3(6.2f, MainY + 0.8f, 10.4f), "gun_black", 0.6f);
+        b.Prop("bow.windlass.brake", Bow, new Vector3(5.4f, MainY + 0.9f, 7.8f), new Vector3(5.8f, MainY + 1.25f, 8.2f), "hull_rust", 0.4f);
+        b.Scenery("bow.chain.n", Bow, new Vector3(0.5f, MainY, 6.6f), new Vector3(4.8f, MainY + 0.1f, 6.8f), "gun_black", 0.3f);
+        b.Scenery("bow.chain.s", Bow, new Vector3(0.5f, MainY, 9.2f), new Vector3(4.8f, MainY + 0.1f, 9.4f), "gun_black", 0.3f);
         b.Scenery("bow.chain.over", Bow, new Vector3(-0.3f, SeaY, 6.6f), new Vector3(-0.1f, MainY + 0.15f, 6.8f), "gun_black", 0.3f);
         b.Scenery("bow.jackstaff", Bow, new Vector3(0.25f, MainY, 7.95f), new Vector3(0.35f, MainY + 3f, 8.05f), "gun_steel", 1f);
         b.Prop("bow.bitts.n", Bow, new Vector3(5.2f, MainY, 2.6f), new Vector3(6f, MainY + 0.55f, 3.2f), "hull_rust", 0.5f);
@@ -183,8 +184,8 @@ public static partial class Freighter
     private static void DressHouse(Site s)
     {
         LevelBuilder b = s.Builder;
-        s.Put("gallery.locker.n", Gallery, 101.4f, 3f, 102.8f, 4.2f, 1.15f, "door_metal");
-        s.Put("gallery.locker.s", Gallery, 101.5f, 10.4f, 102.8f, 11.6f, 1.15f, "door_metal");
+        s.Put("gallery.locker.n", GalleryPort, 101.4f, 3f, 102.8f, 4.2f, 1.15f, "door_metal");
+        s.Put("gallery.locker.s", GalleryStarboard, 101.5f, 10.4f, 102.8f, 11.6f, 1.15f, "door_metal");
         b.Scenery("gallery.lifebelt", Gallery, new Vector3(FrontX - 0.06f, UpperY + 1.1f, 5.4f), new Vector3(FrontX - 0.01f, UpperY + 1.8f, 6.1f), "lifebelt", 0.7f);
         b.Scenery("gallery.board", Gallery, new Vector3(FrontX - 0.05f, UpperY + 1.2f, 9.4f), new Vector3(FrontX - 0.01f, UpperY + 2f, 10.6f), "shipping_board", 1.2f);
 
@@ -217,7 +218,9 @@ public static partial class Freighter
     private static void DressBridge(Site s)
     {
         LevelBuilder b = s.Builder;
-        s.Put("wheel.stand", Wheelhouse, 104.5f, 7.7f, 104.9f, 8.3f, 1.15f, "wood_polished", 0.6f);
+        s.Put("wheel.stand", Wheelhouse, 104.5f, 7.8f, 104.9f, 8.2f, 0.95f, "wood_polished", 0.6f);
+        s.Put("wheel.rim", Wheelhouse, 104.9f, 7.5f, 104.98f, 8.5f, 1f, "wood_dark", 1f, up: 0.55f);
+        s.Put("wheel.hub", Wheelhouse, 104.98f, 7.9f, 105.04f, 8.1f, 0.2f, "brass", 0.3f, up: 0.95f);
         s.Put("wheel.binnacle", Wheelhouse, 105.9f, 7.75f, 106.4f, 8.25f, 1.25f, "brass", 0.6f);
         s.Put("wheel.console.n", Wheelhouse, 103.36f, 3f, 103.9f, 6.2f, 0.9f, "console", 0.9f);
         s.Put("wheel.console.s", Wheelhouse, 103.36f, 10.6f, 103.9f, 13.2f, 0.9f, "monitors", 0.9f);
@@ -232,7 +235,7 @@ public static partial class Freighter
 
         s.Put("passage.locker", Passage, 116f, 9.34f, 117.2f, 9.85f, 1.2f, "door_metal");
         s.Put("wing.lamp.stand", Wing, 104.3f, 15f, 104.9f, 15.6f, 1.3f, "hull_plate", 0.6f);
-        s.Put("boatdeck.locker", BoatDeck, 122f, 14.04f, 124f, 14.7f, 1.1f, "door_metal");
+        s.Put("boatdeck.locker", BoatDeck, 120.8f, 14.04f, 122.6f, 14.7f, 1.1f, "door_metal");
         s.Put("boatdeck.raft", BoatDeck, 115f, 14.04f, 116.6f, 14.9f, 0.7f, "hatch_tarp", 1.2f);
         b.Scenery("boatdeck.lifebelt", BoatDeck, new Vector3(117f, UpperY + 1.1f, 14.01f), new Vector3(117.7f, UpperY + 1.8f, 14.06f), "lifebelt", 0.7f);
     }
