@@ -54,6 +54,18 @@ His notes on LAIR and COUNTDOWN from the same play (Corvane's lines on the ride,
 ## Progress log
 
 - **P0** (25 Dec 2026): this file; worktrees `wt\r35-score` and `wt\r35-desk` under the session's scratchpad.
+- **A1 to A3, guns and pickups** (commit `9ec2177`, 2751 tests, check green):
+  - **Guns** (`Weapons/Arsenal.Krieg.cs`): `krieg` (KRIEG SMG: 12 a second, 20 a round as the rifle, full to 20 m then falling to four tenths at 55 m; quieter than the rifle), `krieg_s` (silenced: 15 a round, heard 7 m, no flash), `opus_magnum` (OPUS MAGNUM: six rounds of 62, under two a second, 4.5° of kick). All first guesses. The Krieg's reach was set by the bots: with less in each round or a shorter reach, bots that had fought COUNTDOWN and LAIR with the rifle lost.
+  - **Ammunition** (`AmmoKind`): pistol, machine-gun, magnum, rifle, and shells for the shotgun (a fifth kind Gavin did not name). Every gun of a kind loads from one store (`PlayerWeapons.Rounds`), so a guard's rifle feeds the Krieg. The reserve the HUD shows is that store.
+  - **Loadouts:** SUMMIT, LAIR and COUNTDOWN issue the Krieg in place of the rifle; FREIGHTER the silenced Krieg. No other mission issued the rifle. A test bay with no mission has all ten guns (Krieg on 8, magnum on 9).
+  - **Guards** (`LevelDef.SoldierGun`/`OfficerGun`, `GuardDef.Gun`): soldiers carry the Krieg in TRAIN, VIENNA, SAFEHOUSE, EMBASSY, ARCHIVE, PRISON, TOWER, WORKSHOP and FREIGHTER; officers carry the magnum in SUMMIT, LAIR and COUNTDOWN (each round 1.4 times a pistol's, 1.45 times the wait between; Corvane's rounds stay the duel's own). A soldier with a Krieg fights exactly as one with a rifle did: it is what he is seen with, heard with and drops. Models in the hand and on the floor, and a shot sound, for each.
+  - **Pickups** (`Rendering/PickupView.cs`): a gun is that gun's model, over life size, turning; a gun you already carry is drawn as its kind of ammunition (carton, magazine, red carton of six, charger clip, shells); a vest is a vest; key, card, decoder, jammer, bug, tracker, copier, charge, slip and folder each have a shape. They turn and bob as before.
+  - **Reach** (`Devices.PickUpMetres` 0.8 to 1.1; 1.7 for a thing more than 0.2 m above your feet; past the old 0.8 only with nothing solid between).
+  - **Also fixed:** the silenced Longacre was drawn as the small pistol and had no shot sound.
+  - **Tests changed because behaviour did:** three that counted one pistol's reserve; FREIGHTER's and LAIR's that named the rifle as issued; COUNTDOWN's bot and LAIR's duel bot now take up a rifle when they have one (the Krieg alone lost one seed in three down the gantries, and the duel on Secret Agent); the bay tests' count of guns.
+  - **Seen:** the Krieg and silenced Krieg in the hand (read well); PRISON's gear table (two pistols as pistols, a vest as a vest). **The magnum in the hand reads pale tan under the rig's warm lamps, not silver: for Gavin to judge.** **Not seen:** any gun in a guard's hand, ammunition or the other item shapes, anything turning; nothing heard.
+- **C, desk** (merged `a5f310b`, 2812 tests, check green): see [R35_DESK](R35_DESK.md). Seen in its stills: the pause menu, LAIR's and BARRACKS' dossiers with photo and headed sections.
+- **B, score:** still building on `r35-score`.
 
 ## Feedback
 
