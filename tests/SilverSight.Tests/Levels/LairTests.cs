@@ -173,8 +173,18 @@ public sealed class LairTests(ITestOutputHelper output)
     {
         Level level = Build();
         MissionDef mission = level.Def.Mission!;
-        FigureDef[] guards = [.. level.Def.Figures.Where(figure => figure.Guard is not null && figure.Id != Lair.Corvane)];
+        // (The house guard who come in to the duel's rounds are counted by themselves, below: R36.)
+        int[] roundWaves = [.. Lair.RoundWaves, .. Lair.RoundWavesSecret, .. Lair.RoundWavesCovert];
+        FigureDef[] helpers = [.. level.Def.Figures.Where(figure => figure.Guard is not null && roundWaves.Contains(figure.Guard.Wave))];
+        FigureDef[] guards = [.. level.Def.Figures.Where(figure => figure.Guard is not null && figure.Id != Lair.Corvane).Except(helpers)];
         FigureDef[] onDuty = [.. guards.Where(guard => guard.Guard!.Wave == 0)];
+
+        // The duel's rounds: a pair a round on Agent, three on Secret Agent, three, four and four on
+        // Covert Agent, all of the house guard, all nowhere until their round.
+        Assert.Equal([2, 2, 2], Lair.RoundWaves.Select(wave => helpers.Count(helper => helper.Guard!.Wave == wave)).ToArray());
+        Assert.Equal([1, 1, 1], Lair.RoundWavesSecret.Select(wave => helpers.Count(helper => helper.Guard!.Wave == wave)).ToArray());
+        Assert.Equal([0, 1, 1], Lair.RoundWavesCovert.Select(wave => helpers.Count(helper => helper.Guard!.Wave == wave)).ToArray());
+        Assert.All(helpers, helper => Assert.True(helper.Guard!.Hidden && helper.Outfit.StartsWith("house_guard", StringComparison.Ordinal), helper.Id));
 
         // Gavin, 25 Dec 2026: "about forty on duty is plenty for a long level and fifty was too many".
         // R34: eight in the tubes, not ten (they all come to the first shot), and eleven in the works, not

@@ -10,8 +10,36 @@ namespace SilverSight.Sim.Levels;
 // rooms. Corvane talks from his car on the way across the crater, and fights in the dining room.
 public static partial class Lair
 {
-    /// <summary>Lukas Corvane as he fights, and as he rides alongside.</summary>
-    public const string Corvane = "corvane", CorvaneRiding = "corvane.ride";
+    /// <summary>Lukas Corvane: as he fights, and as he rides alongside. One man since R36 (they were two figures, and he vanished from the one place to be in the other).</summary>
+    public const string Corvane = "corvane", CorvaneRiding = Corvane;
+
+    /// <summary>
+    /// The waves his house guard come in by, one for each of the duel's three rounds: the pair who
+    /// always come, the one more from Secret Agent up, and the one more again on Covert Agent (rounds
+    /// two and three only). Above the parties' waves. First guesses, set with the bots (R36).
+    /// </summary>
+    public static IReadOnlyList<int> RoundWaves { get; } = [10, 11, 12];
+
+    /// <inheritdoc cref="RoundWaves"/>
+    public static IReadOnlyList<int> RoundWavesSecret { get; } = [13, 14, 15];
+
+    /// <inheritdoc cref="RoundWaves"/>
+    public static IReadOnlyList<int> RoundWavesCovert { get; } = [16, 17, 18];
+
+    /// <summary>What the screen says as each round begins, as he comes out, as he goes back, and as he goes back having lost the round (R36; for Gavin to check).</summary>
+    public static IReadOnlyList<string> RoundCalls { get; } =
+    [
+        "ROUND 1 OF 3: HIS HOUSE GUARD, BY THE SERVANTS' DOORS",
+        "ROUND 2 OF 3: MORE OF THEM, OFF HIS CAR BEHIND YOU",
+        "LAST ROUND: THE HOUSE GUARD, FROM BOTH ENDS",
+    ];
+
+    /// <inheritdoc cref="RoundCalls"/>
+    public const string CorvaneOut = "CORVANE IS OUT: HE CAN BE HURT NOW", CorvaneBack = "CORVANE HAS GONE BACK BEHIND THE BAIZE DOOR",
+        CorvaneRoundLost = "THAT ROUND IS YOURS: CORVANE HAS GONE BACK";
+
+    /// <summary>Where he walks to from his car as the cars come in: up the north stair, to the back of the first box of that gallery.</summary>
+    public const string CorvaneEntersBy = "duel.gallery.n.w.back";
 
     /// <summary>Who carries each door's card: the tubes' foreman, the works' chief, the house guard's captain.</summary>
     public static IReadOnlyList<string> CardHolders { get; } = ["tubes.foreman", "works.chief", "house.captain"];
@@ -189,8 +217,33 @@ public static partial class Lair
 
         // Corvane. In his car he only talks, and is nobody's target: his glass stops a round. In the
         // dining room he is held out of the level until the car has stopped (GameSim.Duel.cs).
-        b.Figure(CorvaneRiding, RideOther, new Vector3(CorvaneRidesAt.X, FloorY, CorvaneRidesAt.Y), FaceNorth, "idle", "corvane");
-        b.Guard(Corvane, GalleryPart(GalleryNorth, 2), new Vector3(272.1f, GalleryY, DiningZ0 - BoxStandsBack), FaceSouth, new GuardDef(GuardKind.Officer, Wave: CorvaneWave, Hidden: true), "corvane");
+        // (R36: one man, not two. He rides at his glass, gets out at his own platform as the cars come
+        // in, and walks into the dining room ahead of you. There used to be a figure in the car who was
+        // gone when it stopped and a guard on a gallery who was there when it had.)
+        b.Guard(Corvane, RideOther, new Vector3(CorvaneRidesAt.X, FloorY, CorvaneRidesAt.Y), FaceNorth, new GuardDef(GuardKind.Officer, Wave: CorvaneWave, Hidden: true), "corvane");
+
+        // His house guard, for the fight in rounds: nowhere until their round begins, then out of the
+        // servants' passages by the baize doors, or off his car and in by his own door behind you.
+        // A pair a round on Agent; more as the clearance rises (BuildMission).
+        const float northWay = DiningZ0 - 1.35f, southWay = DiningZ1 + 1.35f;
+        Helpers(RoundWaves[0], ServiceWay("n"), house, (285.6f, northWay));
+        Helpers(RoundWaves[0], ServiceWay("s"), houseWoman, (285.6f, southWay));
+        Helpers(RoundWaves[1], RideOther, house, (243f, OtherZ0 + 2.2f), (246.6f, OtherZ0 + 2.2f));
+        Helpers(RoundWaves[2], ServiceWay("n"), houseWoman, (286.8f, northWay));
+        Helpers(RoundWaves[2], ServiceWay("s"), house, (286.8f, southWay));
+        Helpers(RoundWavesSecret[0], ServiceBack, house, (290.7f, 5f));
+        Helpers(RoundWavesSecret[1], ServiceWay("n"), house, (288f, northWay));
+        Helpers(RoundWavesSecret[2], RideOther, houseWoman, (244.8f, OtherZ0 + 2.6f));
+        Helpers(RoundWavesCovert[1], ServiceWay("s"), house, (288f, southWay));
+        Helpers(RoundWavesCovert[2], ServiceBack, house, (290.7f, 11f));
+
+        void Helpers(int wave, string room, string outfit, params (float X, float Z)[] at)
+        {
+            for (int i = 0; i < at.Length; i++)
+            {
+                Stood($"round.{wave}.{room}.{i + 1}", room, at[i].X, at[i].Z, FaceWest, new GuardDef(Wave: wave, Hidden: true), outfit);
+            }
+        }
 
         // Where he fights from. A gallery's box: at the balustrade to fire, back against the wall to
         // wait and to move. An aisle's arch: inside the jamb to fire, along behind the wall to wait.
@@ -258,12 +311,25 @@ public static partial class Lair
         {
             Y = FloorY, Seconds = RideSeconds, RampSeconds = RideRampSeconds, Speaker = CorvaneRiding, Lines = [.. Offer], ShotLine = OfferShot,
             StartMessage = RideStarts, ArriveMessage = RideEnds,
+
+            // R36: you are turned to him while he speaks; and he is not gone when the car stops (the duel has him).
+            FacesSpeaker = true, SpeakerStays = true,
         },
         Duel = new DuelDef(Corvane)
         {
             Rooms = [Dining, AisleNorth, AisleSouth, "stair.n.foot", "stair.s.foot"],
             Covers = [.. CorvaneCovers], Backs = [.. CorvaneBacks], Ways = [.. CorvaneWays], Open = [Dining, "stair.n.foot", "stair.s.foot"],
             HealthScale = CorvaneHealthScale, BeginLine = DuelBegins, BeatenLine = DuelBeaten, SparedLine = DuelSpared, LeavesBy = CorvaneLeavesBy,
+
+            // R36: he walks in ahead of you, and the fight is in three rounds.
+            EntersBy = CorvaneEntersBy,
+            Rounds =
+            [
+                new DuelRoundDef(RoundCalls[0]) { Waves = [new DuelWaveDef(RoundWaves[0]), new DuelWaveDef(RoundWavesSecret[0], "secret")] },
+                new DuelRoundDef(RoundCalls[1]) { Waves = [new DuelWaveDef(RoundWaves[1]), new DuelWaveDef(RoundWavesSecret[1], "secret"), new DuelWaveDef(RoundWavesCovert[1], "covert")] },
+                new DuelRoundDef(RoundCalls[2]) { Waves = [new DuelWaveDef(RoundWaves[2]), new DuelWaveDef(RoundWavesSecret[2], "secret"), new DuelWaveDef(RoundWavesCovert[2], "covert")] },
+            ],
+            OutMessage = CorvaneOut, AwayMessage = CorvaneBack, RoundLostMessage = CorvaneRoundLost,
         },
 
         // The lift is on his word: it does not answer until he is beaten.
