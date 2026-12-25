@@ -36,7 +36,7 @@ public static partial class Lair
     private static readonly DoorDef Baize = new(DoorKind.Swing, "door_baize", OpenSeconds: 0.5f);
 
     /// <summary>Behind the green baize: bare, dim, and no carpet.</summary>
-    private static RoomDef InService(RoomDef room) => room with { Ambient = new Vector3(0.13f, 0.12f, 0.11f), Fog = Indoors, TextureMetres = 3f, Hum = 0.25f };
+    private static RoomDef InService(RoomDef room) => room with { Ambient = new Vector3(0.2f, 0.185f, 0.17f), Fog = Indoors, TextureMetres = 3f, Hum = 0.25f };
 
     /// <summary>
     /// One side's servants' way: a short passage behind the aisle's far end, the baize door into it, and
