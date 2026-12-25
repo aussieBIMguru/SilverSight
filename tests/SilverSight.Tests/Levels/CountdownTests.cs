@@ -203,7 +203,7 @@ public sealed class CountdownTests(ITestOutputHelper output)
         // Who is here (Gavin, 25 Dec 2026: "about forty on duty is plenty for a long level"; this one is
         // short and against a clock): thirty-two in all, seven of them there from the start.
         FigureDef[] guards = [.. def.Figures.Where(figure => figure.Guard is not null)];
-        Assert.All(guards, guard => Assert.StartsWith("garrison", guard.Outfit));
+        Assert.All(guards, guard => Assert.Contains(guard.Outfit, new[] { SilverSight.Sim.Levels.Countdown.SoldierOutfit, SilverSight.Sim.Levels.Countdown.OfficerOutfit }));
         Assert.Equal(7, guards.Count(guard => guard.Guard!.Wave == 0));
 
         // R34: forty-one, with the pairs who come as the gates go up and as the junction boxes go.

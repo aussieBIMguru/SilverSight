@@ -119,6 +119,13 @@ public static partial class Countdown
     /// </summary>
     public const float MissileRiseSeconds = 6f, MissileRisePull = 2.4f;
 
+    /// <summary>
+    /// What the silo's men wear: Varrick's own people, as LAIR's are (the same base, one lift down), so
+    /// the house guard's teal and a foreman's suit for whoever leads a deck. Until R34's merge they wore
+    /// CAVES' grey, because LAIR's outfits were being made in another session.
+    /// </summary>
+    public const string SoldierOutfit = "house_guard", OfficerOutfit = "lair_foreman";
+
     private static void BuildPeople(LevelBuilder b)
     {
         // A man at his post: on duty from the start, or held in a wave until his stage is opened.
@@ -127,7 +134,7 @@ public static partial class Countdown
             Vector3 at = new(x, y, z);
             b.Pad("post." + id, room, at, yaw);
             b.Guard(id, room, at, yaw, new GuardDef(officer ? GuardKind.Officer : GuardKind.Soldier, ["post." + id], Wave: wave, Hidden: wave > 0 && hidden),
-                officer ? "garrison_officer" : "garrison");
+                officer ? OfficerOutfit : SoldierOutfit);
         }
 
         // The control room: two at the desks, watching the missile and not the lift. One in the computer hall.
@@ -190,7 +197,7 @@ public static partial class Countdown
         {
             for (int i = 0; i < at.Length; i++)
             {
-                b.Guard($"party.{wave}.{i + 1}", room, new Vector3(at[i].X, floor, at[i].Z), 0f, new GuardDef(Wave: wave, Hidden: true), "garrison");
+                b.Guard($"party.{wave}.{i + 1}", room, new Vector3(at[i].X, floor, at[i].Z), 0f, new GuardDef(Wave: wave, Hidden: true), SoldierOutfit);
             }
         }
 

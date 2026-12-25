@@ -65,7 +65,7 @@ Each column adds to the ones before it.
 | 7 | Shipyard | Plant the tracker; escape | Photograph the cargo; disable the cameras | Drop the spotters unheard |
 | 8 | Jungle | Blow the gate; find the plans | Free the scientists; plant a charge on the radio mast | Destroy the anti-air guns |
 | 9 | Prison | Recover your gear; escape | Wipe your file | Get the other prisoner out alive |
-| 10 | Workshop | Hold the arch until Quill has packed; get out to the car | Fetch Marsh's envelope from the signal cabin | Lose no ground |
+| 10 | Workshop | Hold the arch until Quill has packed; see Quill to the car in the lane | Fetch Marsh's envelope from the signal cabin | Lose no ground |
 | 11 | Summit | Break the uplink; confront Ellery | Copy the guidance data | Take Ellery alive |
 | 12 | Tower | Find where the money goes; reach the street | Copy the partners' ledger | Leave the cleaners unharmed and ring no alarm before you have it |
 | 13 | Freighter | Reach the bridge; stop her engines; lower the boat and go | Photograph the cargo in the second hold | Bring down the radio mast before you reach the bridge |
