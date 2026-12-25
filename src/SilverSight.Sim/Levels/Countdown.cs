@@ -104,7 +104,6 @@ public static partial class Countdown
     public static Vector2 CorvaneDoor => new(-Ring - 0.25f, -8.5f);
 
     private static readonly RoomLook Deck = new("silo_wall", "gantry_grate", "concrete_wall");
-    private static readonly RoomLook Shaft = new("silo_wall", "silo_void", "silo_void");
     private static readonly RoomLook PitFloor = new("silo_wall", "trench_floor", "concrete_wall");
     private static readonly RoomLook Desks = new("metal_panel", "floor_tiles", "ceiling_panels");
     private static readonly RoomLook Computers = new("wall_office", "floor_tiles", "ceiling_panels");
@@ -201,38 +200,92 @@ public static partial class Countdown
     /// </summary>
     private static void BuildShaft(LevelBuilder b, List<string> missile)
     {
-        // The floor of each, and how high its own walls stand: the pit's, the three gantries', the top.
-        (string Id, float Floor, float Walls, float Roofed)[] slices =
+        // Each room's floor and ceiling: the pit's, the three gantries', the top. Each begins a little
+        // under its own deck, where the one below ends.
+        const float Under = 0.4f;
+        (string Id, float Floor, float Top)[] slices =
         [
-            (PitShaft, PitY, 3.5f, PitCeiling),
-            (ShaftOf(1), 3.5f, GantryOneY + 1.2f, GantryOneY + Ceiling),
-            (ShaftOf(2), GantryOneY + 1.2f, GantryTwoY + 1.2f, GantryTwoY + Ceiling),
-            (ShaftOf(3), GantryTwoY + 1.2f, GantryThreeY + 1.2f, GantryThreeY + Ceiling),
-            (TopShaft, GantryThreeY + 1.2f, SiloTop, SiloTop),
+            (PitShaft, PitY, GantryOneY - Under),
+            (ShaftOf(1), GantryOneY - Under, GantryTwoY - Under),
+            (ShaftOf(2), GantryTwoY - Under, GantryThreeY - Under),
+            (ShaftOf(3), GantryThreeY - Under, ControlY - Under),
+            (TopShaft, ControlY - Under, SiloTop),
         ];
-        foreach ((string id, float floor, float walls, float roofed) in slices)
+        foreach ((string id, float floor, float top) in slices)
         {
-            bool pit = id == PitShaft;
-            b.Box(id, -Core, -Core, Core, Core, floor, walls, pit ? PitFloor : Shaft, room => room with
+            // What a room has no floor or ceiling of its own for is drawn in nothing at all, so that the
+            // rest of the silo, which it has as scenery, is seen through it.
+            RoomLook look = new("silo_wall", floor > PitY ? "clear" : "trench_floor", top < SiloTop ? "clear" : "hazard_stripes");
+            b.Box(id, -Core, -Core, Core, Core, floor, top, look, room => room with
             {
-                OpenSky = true, Ambient = SiloAir, LightCell = 2.5f, TextureMetres = Ceiling, RailTexture = "railing", RailHeight = 1.1f,
-                Fog = new FogDef(new Vector3(0.1f, 0.08f, 0.07f), 18f, 90f),
+                Ambient = SiloAir, LightCell = 2.5f, TextureMetres = Ceiling, RailTexture = "railing", RailHeight = 1.1f,
+                Fog = new FogDef(new Vector3(0.1f, 0.08f, 0.07f), 22f, 110f),
             });
-            BuildMissile(b, id, floor, walls, missile);
-
-            // The silo's own wall above where this room's neighbours are roofed, up to its doors.
-            if (roofed < SiloTop)
-            {
-                const float Thick = 0.3f;
-                b.Scenery($"{id}.wall.n", id, new Vector3(-Core - Thick, roofed, -Core - Thick), new Vector3(Core + Thick, SiloTop, -Core), "silo_wall", Ceiling);
-                b.Scenery($"{id}.wall.s", id, new Vector3(-Core - Thick, roofed, Core), new Vector3(Core + Thick, SiloTop, Core + Thick), "silo_wall", Ceiling);
-                b.Scenery($"{id}.wall.w", id, new Vector3(-Core - Thick, roofed, -Core), new Vector3(-Core, SiloTop, Core), "silo_wall", Ceiling);
-                b.Scenery($"{id}.wall.e", id, new Vector3(Core, roofed, -Core), new Vector3(Core + Thick, SiloTop, Core), "silo_wall", Ceiling);
-            }
+            BuildMissile(b, id, floor, top, missile);
+            BuildSiloRound(b, id, floor, top);
         }
 
         // The control room's wall of glass, onto the top of it.
         b.Link(Control, TopShaft, fence: true);
+    }
+
+    /// <summary>
+    /// The rest of the silo, as one of the shaft's rooms sees it: its wall below the room's floor and
+    /// above its ceiling, the pit's floor at the bottom and the doors at the top, a lip at each gantry's
+    /// deck, and what holds the missile at each height. Only looked at; it is drawn with its room.
+    /// </summary>
+    private static void BuildSiloRound(LevelBuilder b, string room, float floor, float top)
+    {
+        const float Thick = 0.3f;
+        void Walls(string name, float y0, float y1)
+        {
+            if (y1 - y0 < 0.05f)
+            {
+                return;
+            }
+
+            b.Scenery($"{room}.{name}.n", room, new Vector3(-Core - Thick, y0, -Core - Thick), new Vector3(Core + Thick, y1, -Core), "silo_wall", Ceiling);
+            b.Scenery($"{room}.{name}.s", room, new Vector3(-Core - Thick, y0, Core), new Vector3(Core + Thick, y1, Core + Thick), "silo_wall", Ceiling);
+            b.Scenery($"{room}.{name}.w", room, new Vector3(-Core - Thick, y0, -Core), new Vector3(-Core, y1, Core), "silo_wall", Ceiling);
+            b.Scenery($"{room}.{name}.e", room, new Vector3(Core, y0, -Core), new Vector3(Core + Thick, y1, Core), "silo_wall", Ceiling);
+        }
+
+        Walls("below", PitY, floor);
+        Walls("above", top, SiloTop);
+        if (floor > PitY)
+        {
+            b.Scenery($"{room}.bottom", room, new Vector3(-Core, PitY - 0.3f, -Core), new Vector3(Core, PitY, Core), "trench_floor", Ceiling);
+            b.Scenery($"{room}.table", room, new Vector3(-2.7f, 2.4f, -2.7f), new Vector3(2.7f, MissileFoot, 2.7f), "hazard_stripes", 1f);
+        }
+
+        if (top < SiloTop)
+        {
+            b.Scenery($"{room}.doors", room, new Vector3(-Core, SiloTop, -Core), new Vector3(Core, SiloTop + 0.3f, Core), "hazard_stripes", 2f);
+        }
+
+        // A lip of deck round the shaft at each gantry, and at the control room's window.
+        foreach (float deck in (float[])[GantryOneY, GantryTwoY, GantryThreeY, ControlY])
+        {
+            const float Lip = 0.35f;
+            b.Scenery($"{room}.lip{deck:0}.n", room, new Vector3(-Core, deck - 0.25f, -Core), new Vector3(Core, deck, -Core + Lip), "hazard_stripes", 1f);
+            b.Scenery($"{room}.lip{deck:0}.s", room, new Vector3(-Core, deck - 0.25f, Core - Lip), new Vector3(Core, deck, Core), "hazard_stripes", 1f);
+            b.Scenery($"{room}.lip{deck:0}.w", room, new Vector3(-Core, deck - 0.25f, -Core + Lip), new Vector3(-Core + Lip, deck, Core - Lip), "hazard_stripes", 1f);
+            b.Scenery($"{room}.lip{deck:0}.e", room, new Vector3(Core - Lip, deck - 0.25f, -Core + Lip), new Vector3(Core, deck, Core - Lip), "hazard_stripes", 1f);
+        }
+
+        // Gantry one's clamps: four arms from the silo's wall to the missile.
+        float y = GantryOneY;
+        b.Scenery($"{room}.clamp.e", room, new Vector3(MissileHalf, y + 0.4f, -0.35f), new Vector3(Core, y + 1f, 0.35f), "crane_steel", 1f);
+        b.Scenery($"{room}.clamp.w", room, new Vector3(-Core, y + 0.4f, -0.35f), new Vector3(-MissileHalf, y + 1f, 0.35f), "crane_steel", 1f);
+        b.Scenery($"{room}.clamp.n", room, new Vector3(-0.35f, y + 0.4f, -Core), new Vector3(0.35f, y + 1f, -MissileHalf), "crane_steel", 1f);
+        b.Scenery($"{room}.clamp.s", room, new Vector3(-0.35f, y + 0.4f, MissileHalf), new Vector3(0.35f, y + 1f, Core), "crane_steel", 1f);
+
+        // Gantry two's fuel hoses, and gantry three's umbilical.
+        y = GantryTwoY;
+        b.Scenery($"{room}.hose.1", room, new Vector3(-Core, y + 1f, 1f), new Vector3(-MissileHalf, y + 1.3f, 1.3f), "pipes", 1f);
+        b.Scenery($"{room}.hose.2", room, new Vector3(1f, y + 1.6f, -Core), new Vector3(1.3f, y + 1.9f, -MissileHalf), "pipes", 1f);
+        y = GantryThreeY;
+        b.Scenery($"{room}.umbilical", room, new Vector3(-0.2f, y + 1.6f, MissileHalf - 0.3f), new Vector3(0.2f, y + 1.9f, Core), "pipes", 1f);
     }
 
     /// <summary>The id of the shaft's room beside a gantry.</summary>
@@ -242,11 +295,11 @@ public static partial class Countdown
     public const float MissileFoot = 3f, MissileShoulder = 21.5f, MissileTip = 27.5f, MissileHalf = 1.5f;
 
     /// <summary>
-    /// One room's own missile: solid as far up as the room's walls go, and above that only looked at.
-    /// Every piece is set at an angle, which is what makes the body eight-sided, and is also what lets
-    /// it be taken away if the count runs out.
+    /// One room's own missile: solid where it stands in the room, and above and below that only looked
+    /// at. Every piece is set at an angle, which is what makes the body eight-sided, and is also what
+    /// lets it be taken away if the count runs out.
     /// </summary>
-    private static void BuildMissile(LevelBuilder b, string room, float floor, float walls, List<string> ids)
+    private static void BuildMissile(LevelBuilder b, string room, float floor, float top, List<string> ids)
     {
         void Piece(string name, float y0, float y1, float half, string skin, bool solid)
         {
@@ -272,13 +325,14 @@ public static partial class Countdown
             }
         }
 
-        float from = MathF.Max(floor, MissileFoot), solidTop = Math.Clamp(walls, from, MissileShoulder);
-        Piece("body", from, solidTop, MissileHalf, "missile_skin", solid: true);
-        Piece("above", solidTop, MissileShoulder, MissileHalf, "missile_skin", solid: false);
+        float from = Math.Clamp(floor, MissileFoot, MissileShoulder), to = Math.Clamp(top, MissileFoot, MissileShoulder);
+        Piece("below", MissileFoot, from, MissileHalf, "missile_skin", solid: false);
+        Piece("body", from, to, MissileHalf, "missile_skin", solid: true);
+        Piece("above", to, MissileShoulder, MissileHalf, "missile_skin", solid: false);
         (float Y0, float Y1, float Half)[] nose = [(MissileShoulder, 23.5f, 1.25f), (23.5f, 25.5f, 0.9f), (25.5f, MissileTip, 0.5f)];
         for (int i = 0; i < nose.Length; i++)
         {
-            Piece($"nose{i + 1}", MathF.Max(nose[i].Y0, floor), nose[i].Y1, nose[i].Half, "missile_nose", solid: false);
+            Piece($"nose{i + 1}", nose[i].Y0, nose[i].Y1, nose[i].Half, "missile_nose", solid: false);
         }
     }
 

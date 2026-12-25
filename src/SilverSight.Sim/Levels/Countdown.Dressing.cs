@@ -157,20 +157,6 @@ public static partial class Countdown
             b.Prop("g2.tank.1", n, new Vector3(1.6f, y, -Ring), new Vector3(4.2f, y + 2.6f, -Ring + 1.1f), "fuel_tank", 2.6f);
             b.Prop("g2.tank.2", n, new Vector3(4.6f, y, -Ring), new Vector3(7.2f, y + 2.6f, -Ring + 1.1f), "fuel_tank", 2.6f);
             b.Drum("g2.drum.tank", n, new Vector3(0.9f, y, -Ring + 0.6f));
-            b.Scenery("g2.hose.1", ShaftOf(2), new Vector3(-Core, y + 1f, 1f), new Vector3(-MissileHalf, y + 1.3f, 1.3f), "pipes", 1f);
-            b.Scenery("g2.hose.2", ShaftOf(2), new Vector3(1f, y + 1.6f, -Core), new Vector3(1.3f, y + 1.9f, -MissileHalf), "pipes", 1f);
-        }
-        else if (gantry == 1)
-        {
-            // The clamps: four arms from the silo's wall to the missile.
-            b.Scenery("g1.clamp.e", ShaftOf(1), new Vector3(MissileHalf, y + 0.4f, -0.35f), new Vector3(Core, y + 1f, 0.35f), "crane_steel", 1f);
-            b.Scenery("g1.clamp.w", ShaftOf(1), new Vector3(-Core, y + 0.4f, -0.35f), new Vector3(-MissileHalf, y + 1f, 0.35f), "crane_steel", 1f);
-            b.Scenery("g1.clamp.n", ShaftOf(1), new Vector3(-0.35f, y + 0.4f, -Core), new Vector3(0.35f, y + 1f, -MissileHalf), "crane_steel", 1f);
-            b.Scenery("g1.clamp.s", ShaftOf(1), new Vector3(-0.35f, y + 0.4f, MissileHalf), new Vector3(0.35f, y + 1f, Core), "crane_steel", 1f);
-        }
-        else
-        {
-            b.Scenery("g3.umbilical", ShaftOf(3), new Vector3(-0.2f, y + 1.6f, MissileHalf - 0.3f), new Vector3(0.2f, y + 1.9f, Core), "pipes", 1f);
         }
 
         // The count, on the wall you face as you come onto the gantry.
@@ -208,8 +194,8 @@ public static partial class Countdown
             b.Lamp(room + ".lamp", room, new Vector3(x, y + Ceiling - 0.15f, z), WorkLamp, 7f);
         }
 
-        b.Item("countdown.vest.1", EastStairFoot, new Vector3(12.9f, GantryTwoY + 0.3f, -10f), ItemKind.Armour);
-        b.Item("countdown.vest.2", PitStairTop, new Vector3(8.4f, GantryOneY + 0.3f, 12.9f), ItemKind.Armour);
+        b.Item("countdown.vest.1", EastStairFoot, new Vector3(12.9f, GantryTwoY + 0.02f, -10f), ItemKind.Armour);
+        b.Item("countdown.vest.2", PitStairTop, new Vector3(8.4f, GantryOneY + 0.02f, 12.9f), ItemKind.Armour);
 
         // The pump room: two pumps to fight round, and pipes along the passage.
         float y1 = GantryOneY;
@@ -249,6 +235,12 @@ public static partial class Countdown
         }
 
         b.Prop("table.ring", PitShaft, new Vector3(-2.7f, 2.4f, -2.7f), new Vector3(2.7f, MissileFoot, 2.7f), "hazard_stripes", 1f);
+
+        // The mountain, behind whoever stands on the jetty: three masses of rock round the trench's mouth.
+        const float Face = TrenchX1 - 0.05f, Back = TrenchRampX1 + 0.5f, Peak = 90f, Wide = 120f;
+        b.Scenery("volcano.north", Jetty, new Vector3(Back, SeaSideY - 1f, -Wide), new Vector3(Face, Peak, -TrenchHalf), "cave_rock", 8f);
+        b.Scenery("volcano.south", Jetty, new Vector3(Back, SeaSideY - 1f, TrenchHalf), new Vector3(Face, Peak, Wide), "cave_rock", 8f);
+        b.Scenery("volcano.over", Jetty, new Vector3(Back, SeaSideY + 4.2f, -TrenchHalf), new Vector3(Face, Peak, TrenchHalf), "cave_rock", 8f);
 
         // Deflectors: low walls of concrete round the pit, and steel boxes on the apron.
         (string Room, float X0, float Z0, float X1, float Z1)[] cover =
@@ -292,7 +284,7 @@ public static partial class Countdown
 
         // The vestibule: the exchange's slip on a table, with the number on it.
         b.Prop("vestibule.table", Vestibule, new Vector3(BoothHalf + 2.3f, PitY, -23.4f), new Vector3(BoothHalf + 3.3f, PitY + 0.8f, -22.6f), "wood_dark", 1f);
-        b.Item(Evidence, Vestibule, new Vector3(BoothHalf + 2.5f, PitY + 0.95f, -23f), ItemKind.Quest);
+        b.Item(Evidence, Vestibule, new Vector3(BoothHalf + 2.5f, PitY + 0.82f, -23f), ItemKind.Quest);
         b.Lamp("vestibule.lamp", Vestibule, new Vector3(BoothHalf + 2f, PitY + 2.85f, -21.7f), DeskLamp, 6f);
     }
 

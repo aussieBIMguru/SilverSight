@@ -53,6 +53,9 @@ public sealed class CountdownRuleTests
         Assert.Equal(GameSim.ClockPhase.Running, sim.ClockPhaseOf(Silo.LaunchClock));
         Assert.Equal("LAUNCH", sim.Waiting?.Label);
         Assert.Equal(start, sim.Waiting!.Value.Seconds, 0.05f);
+        SilverSight.Game.Hud.HudState hud = new SilverSight.Game.Hud.HudDirector().Build(sim, Vector2.Zero, scoped: false);
+        Assert.Equal("LAUNCH", hud.Waiting);
+        Assert.Equal(start, hud.WaitingSeconds, 0.05f);
         Assert.Contains(sim.Events, e => e.Kind == SimEventKind.ClockStarted);
         CountdownTests.Run(sim, 10f);
         Assert.Equal(start - 10f, sim.ClockLeft(Silo.LaunchClock), 0.1f);
@@ -327,6 +330,32 @@ public sealed class CountdownRuleTests
         run.Wait(0.2f);
         Assert.True(sim.PlayerDead, "Stood on the booth's floor as it went, and lived.");
         Assert.Equal(MissionOutcome.Dead, sim.Mission.Outcome);
+    }
+
+    [Fact]
+    public void EachStageBelow_IsNowhereUntilItsGateLetsGo_AndThenAPairComesUpTheStair()
+    {
+        // Live. Nobody below a gate is there to open it from the far side: gantry two's men appear as
+        // gantry three's gate lets go, and the pair on the east stair a few seconds after.
+        Level level = CountdownTests.Build();
+        GameSim sim = Bays.NewSim(level, Silo.Bay, Difficulty.Agent);
+        bool Here(string id) => !sim.Figures.States[CavesRun.Figure(level, id)].Absent;
+        CountdownTests.Run(sim, 2f);
+        Assert.True(Here("g3.1") && Here("control.1"));
+        Assert.False(Here("g2.1") || Here("g1.1") || Here("pump.1") || Here("pit.1") || Here("trench.1") || Here($"party.{Silo.PartyEast}.1"));
+        Assert.Equal(0, sim.DoorsLetGo);
+
+        sim.Devices.Status[CavesRun.Device(level, Silo.Terminal(3))].Opened = true;
+        CountdownTests.Run(sim, 0.5f);
+        Assert.Equal(1, sim.DoorsLetGo);
+        Assert.Contains("THE GATE TO THE EAST STAIR IS OPEN", sim.Messages);
+        Assert.True(Here("g2.1") && Here("g2.4"));
+        Assert.False(Here("g1.1") || Here("pit.1") || Here($"party.{Silo.PartyEast}.1"));
+        CountdownTests.Run(sim, Silo.PartySeconds + GameSim.PartyHoldSeconds + 1f, () => sim.PartiesOut > 0);
+        Assert.Equal(1, sim.PartiesOut);
+        Assert.True(Here($"party.{Silo.PartyEast}.1") && Here($"party.{Silo.PartyEast}.2"));
+        Assert.Contains("TWO MORE, COMING UP THE EAST STAIR", sim.Messages);
+        Assert.False(Here($"party.{Silo.PartyWest}.1"));
     }
 
     [Fact]

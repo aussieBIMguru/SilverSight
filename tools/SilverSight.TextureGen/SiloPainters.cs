@@ -28,6 +28,9 @@ internal static class SiloPainters
         return canvas.Quantise(Join(Ramp(concrete, 5, 0.8f, 1.14f), [joint, rib, ribLit, yellow, black]));
     }
 
+    /// <summary>Nothing at all: every pixel a hole. For a floor or a ceiling that is not there, so what is beyond it is seen.</summary>
+    public static Canvas Clear() => new(16, 16, Rgba.Clear);
+
     /// <summary>What is under a gantry and over it: the dark of the silo, with nothing in it to see.</summary>
     public static Canvas SiloVoid()
     {

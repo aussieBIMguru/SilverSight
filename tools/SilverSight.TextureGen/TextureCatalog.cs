@@ -319,6 +319,7 @@ public static class TextureCatalog
         // A missile silo under a volcano (COUNTDOWN)
         new("silo_wall", Tiling.Across, SiloPainters.SiloWall),
         new("silo_void", Tiling.Both, SiloPainters.SiloVoid),
+        new("clear", Tiling.None, SiloPainters.Clear),
         new("missile_skin", Tiling.Across, SiloPainters.MissileSkin),
         new("missile_nose", Tiling.Across, SiloPainters.MissileNose),
         new("gantry_grate", Tiling.None, SiloPainters.GantryGrate),

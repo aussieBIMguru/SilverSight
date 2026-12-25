@@ -236,6 +236,24 @@ public sealed class CountdownTests(ITestOutputHelper output)
         Assert.True(mission.Collapse!.Lines[^1].AtSeconds < mission.Collapse.FallSeconds);
     }
 
+    [Theory]
+    [InlineData(Silo.Bay)]
+    [InlineData(Silo.BothBay)]
+    public void NothingFloats_AndNothingSolidPlugsAWay(string bay)
+    {
+        // The rules every built level is held to (FloatingThingsTests, SolidThingsTests), held here
+        // so that the shared lists need not be touched before the merge.
+        Level level = Build(bay);
+        List<string> floating = SilverSight.Tests.Support.Floating.Things(level), plugs = SilverSight.Tests.Support.WalkFlood.Plugs(level);
+        foreach (string thing in floating.Concat(plugs))
+        {
+            output.WriteLine(thing);
+        }
+
+        Assert.Empty(floating);
+        Assert.Empty(plugs);
+    }
+
     [Fact]
     public void EveryMan_StandsClearOfTheFurniture_AndNobodySeesThePlayerInTheLift()
     {
