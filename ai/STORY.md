@@ -141,8 +141,12 @@ Each lists the turn it adds, the fair clue (**C**), the hidden evidence (**E**),
 
 **10. Workshop.** The night after the break-out. Quill's workshop under a railway arch is the only place left, and Ellery's contractors come for him while he packs. Hold it, with whatever is half-built on his benches.
 - Added with Gavin, 25 Dec 2026, to fill a join: the next folder is an exercise book with Quill and Marsh writing in it, and nothing showed them joining you.
-- Marsh arrives with the car. She typed the travel warrant, so she knows where Ellery has gone: up the mountain.
-- Its turn, evidence, symbol and lines are Claude's until Gavin has read them (`rounds/R32_WORKSHOP.md`).
+- *Turn:* it was never a hurried arrest. The contractors' job docket for this address is dated two days before the commandos turned their guns on you: Ellery had the three of you priced as one job. And she is not at her desk to see it done. Marsh typed her travel warrant: one way, to the mountain. (Agreed by Gavin, 25 Dec 2026.)
+- Marsh brings the car, and it is she who says where Ellery has gone.
+- **C** On Secret Agent, Marsh's envelope in the signal cabin is the carbon of that warrant: Ellery's own signature, and no return half. **E** The docket, in the pocket of the man who leads the last wave. **S** Cast into the boss of the yard's iron street gate.
+- No gadget is issued; four unfinished ones are on the benches, and are the traps.
+- *Quill:* "It pulls left. Pemberton thought it pulled right, and he was very nearly correct."
+- *Marsh:* "Do get in, Sparrow. You look dreadful. It rather suits you."
 
 **11. Observatory.** A blizzard. Break the uplink. Corner Ellery.
 - *Turn:* she came to trade the last copy of the dossier for her freedom. Varrick laughed and left her there with the clock running. "One favour," she says. "I only ever meant to do the one. You were bleeding, and they had a helicopter."
@@ -158,7 +162,10 @@ Each lists the turn it adds, the fair clue (**C**), the hidden evidence (**E**),
 
 **13. Freighter.** The Barnacle you put on a hull in the Shipyard is still talking. Board Calder & Voss's supply ship at sea, at night, in a storm; fight from the bow to the bridge; stop her, and take her boat to the island.
 - Added with Gavin, 25 Dec 2026, to fill a join: Tower ends with "an island" and Caves begins on its beach.
-- Its turn, evidence, symbol and lines are Claude's until Gavin has read them (`rounds/R33_FREIGHTER.md`).
+- *Turn:* she is not a supply ship. Her second hold has two long steel cases signed out as "survey instruments", and they are the missile's fuel: **the launch is waiting for this ship.** Left adrift with her engines stopped, she is why there is still a clock to beat in the silo; they will come out for her when the sea goes down. (Agreed by Gavin, 25 Dec 2026.)
+- **C** The register has her carrying mineral samples *outward* on every voyage, to an island made of rock. **E** The master's standing orders, in Varrick's hand: "If she is boarded, open the sea cocks. The cargo is worth more than the ship, and the ship more than the crew." **S** Painted on her side by the head of the ladder, where a load mark goes; a load mark's line lies level, and this one stands upright.
+- She is the only thing afloat the shore watch will not fire on, and it is her boat that lands on the beach. On Covert Agent her radio mast is down first, so the island never hears she was taken.
+- *Marsh, if the evidence is missed:* "A master who is told to drown his own crew keeps the order where he keeps the bottle. O."
 
 **14. Caves.** A black-sand beach at night, where your boat comes ashore, then the caverns under the volcano. In by a sea cave and up through the rock to the base's back door.
 - Added with Gavin, 24 Dec 2026 ("you go into cavern systems to access the operations base from within"). A fight in the dark by torchlight; the tide closes the way behind you; charges open the way ahead. It ends at the blast door the Lair begins behind.
@@ -173,6 +180,7 @@ Each lists the turn it adds, the fair clue (**C**), the hidden evidence (**E**),
 
 **16. Countdown.** Stop the launch. Beat Varrick. Get out.
 - Down the silo round the missile, a launch terminal on each gantry; each one worked buys the time to reach the next. Varrick does not fight: he is behind armoured glass in the blast pit with a microphone, and his shutters have to be broken open (settled with Gavin, 25 Dec 2026).
+- There is still a clock because the fuel never arrived (mission 13): they are launching on what they have, and each terminal you reach is one more thing they had not finished.
 - **If Ellery is alive,** she radios a launch-room code that adds two minutes to the clock. Her voice shakes. Her last words are the only order she ever gives without signing it: "Come home."
 - **If you spared Corvane,** a blast door that should be locked is standing open, and there's a hat on the hook beside it.
 - Both are gifts, never needed. The mission is balanced to be won without either.
