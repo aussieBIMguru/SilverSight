@@ -57,6 +57,7 @@ public static class Bays
             : bay == Summit.Bay ? Summit.Build(out builderProblems)
             : bay == Caves.Bay || Caves.StageBays.Contains(bay) ? Caves.Build(out builderProblems)
             : bay == Shipyard.Bay || bay == Shipyard.LampBay ? Shipyard.Build(out builderProblems)
+            : bay == Freighter.Bay || Freighter.StageBays.Contains(bay) ? Freighter.Build(out builderProblems)
             : HalcyonRig.Build(time, out builderProblems, guards: GuardsFor(bay, maxGuards));
         if (maxGuards >= 0)
         {

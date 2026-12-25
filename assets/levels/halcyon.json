@@ -7844,7 +7844,8 @@
           "Except": [],
           "ExceptRooms": [],
           "NeedsAlive": [],
-          "Radio": null
+          "Radio": null,
+          "Before": []
         },
         {
           "Id": "crew",
@@ -7860,7 +7861,8 @@
           "Except": [],
           "ExceptRooms": [],
           "NeedsAlive": [],
-          "Radio": null
+          "Radio": null,
+          "Before": []
         },
         {
           "Id": "unharmed",
@@ -7876,7 +7878,8 @@
           "Except": [],
           "ExceptRooms": [],
           "NeedsAlive": [],
-          "Radio": null
+          "Radio": null,
+          "Before": []
         },
         {
           "Id": "ledger",
@@ -7894,7 +7897,8 @@
           "Except": [],
           "ExceptRooms": [],
           "NeedsAlive": [],
-          "Radio": null
+          "Radio": null,
+          "Before": []
         },
         {
           "Id": "generator",
@@ -7912,7 +7916,8 @@
           "Except": [],
           "ExceptRooms": [],
           "NeedsAlive": [],
-          "Radio": null
+          "Radio": null,
+          "Before": []
         },
         {
           "Id": "quiet",
@@ -7928,7 +7933,8 @@
           "Except": [],
           "ExceptRooms": [],
           "NeedsAlive": [],
-          "Radio": "Files received. Make all the noise you like."
+          "Radio": "Files received. Make all the noise you like.",
+          "Before": []
         },
         {
           "Id": "out",
@@ -7948,7 +7954,8 @@
           "Except": [],
           "ExceptRooms": [],
           "NeedsAlive": [],
-          "Radio": null
+          "Radio": null,
+          "Before": []
         }
       ],
       "TargetSeconds": 480,
@@ -7999,7 +8006,8 @@
       "Allies": null,
       "Finale": null,
       "Handler": "hask",
-      "Cues": []
+      "Cues": [],
+      "Changes": []
     },
     "Passing": null,
     "NoFallDamage": false,

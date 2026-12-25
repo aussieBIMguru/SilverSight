@@ -315,6 +315,20 @@ public static class TextureCatalog
         new("rock_snow", Tiling.Both, SummitPainters.RockSnow),
         new("snow_fresh", Tiling.Both, SummitPainters.SnowFresh),
         new("dome_white", Tiling.Both, SummitPainters.DomeWhite),
+
+        // A cargo ship at sea at night in a storm (FREIGHTER)
+        new("ship_deck", Tiling.Both, FreighterPainters.ShipDeck),
+        new("hold_ribs", Tiling.Both, FreighterPainters.HoldRibs),
+        new("hold_floor", Tiling.Both, FreighterPainters.HoldFloor),
+        new("hatch_tarp", Tiling.Both, FreighterPainters.HatchTarp),
+        new("ship_cabin", Tiling.Across, FreighterPainters.ShipCabin),
+        new("ship_lino", Tiling.Both, FreighterPainters.ShipLino),
+        new("sea_storm", Tiling.Both, FreighterPainters.SeaStorm),
+        new("wave_crest", Tiling.None, FreighterPainters.WaveCrest),
+        new("funnel_band", Tiling.Across, FreighterPainters.FunnelBand),
+        new("ship_chart", Tiling.None, FreighterPainters.ShipChart),
+        new("load_mark", Tiling.None, FreighterPainters.LoadMark),
+        new("cargo_case", Tiling.None, FreighterPainters.CargoCase),
     ];
 }
 

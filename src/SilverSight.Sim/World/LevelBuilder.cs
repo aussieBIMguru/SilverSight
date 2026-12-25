@@ -298,6 +298,14 @@ public sealed class LevelBuilder
     public void Barrier(string id, string room, Vector3 min, Vector3 max, string texture, float textureMetres = 1f, float yawDegrees = 0f) =>
         _props.Add(new PropDef(id, room, min, max, texture, textureMetres, Breaks: BarrierShots, YawDegrees: yawDegrees));
 
+    /// <summary>
+    /// Adds scenery that a mission's change may take away or bring in (<see cref="MissionDef.Changes"/>): a
+    /// boat hanging in its davits. Like other scenery it may lie outside its room and stops nobody; unlike
+    /// it, it is drawn by itself and not as part of its room, so it can go.
+    /// </summary>
+    public void Staged(string id, string room, Vector3 min, Vector3 max, string texture, float textureMetres = 1f) =>
+        _props.Add(new PropDef(id, room, min, max, texture, textureMetres, Scenery: true, Breaks: BarrierShots));
+
     /// <summary>Adds a fighter on the player's side (<see cref="AlliesDef"/>).</summary>
     public void Ally(string id, string room, Vector3 position, float yawDegrees, string outfit) =>
         _figures.Add(new FigureDef(id, room, position, yawDegrees, "idle", outfit) { Role = FigureRole.Ally });

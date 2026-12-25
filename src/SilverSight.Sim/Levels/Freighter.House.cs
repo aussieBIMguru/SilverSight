@@ -1,0 +1,248 @@
+using System.Numerics;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim.Levels;
+
+// Her house, aft: the fore gallery the gangway lands on, with the wireless mast stepped on it; the upper
+// deck's alleyway with the mess, the pantry, the wireless room and the master's cabin off it; the stair
+// up; the bridge deck's passage to the bridge's door; the wheelhouse and the chart room; and, once she
+// has stopped, the lee wing, the stair down to the boat deck, the boat and the ladder down her side.
+public static partial class Freighter
+{
+    /// <summary>The house's rooms, by id.</summary>
+    public const string Gallery = "gallery", Alley = "alley", Mess = "mess", Pantry = "pantry", Wireless = "wireless", MasterCabin = "master", BridgeHead = "bridge.head",
+        Passage = "passage", Wheelhouse = "wheelhouse", ChartRoom = "chartroom", Wing = "wing", BoatDeck = "boatdeck", LadderHead = "ladder.head", LadderFoot = "ladder.foot", Boat = "boat";
+
+    /// <summary>The key to the bridge's door, which the master has on him; the lock it fits; the telegraph; and the boat's falls.</summary>
+    public const string BridgeKey = "freighter.bridge_key", BridgeLock = "bridge.lock", Telegraph = "telegraph", Falls = "boat.falls";
+
+    /// <summary>The wireless mast's foot, which a charge brings down, and the place the charge goes.</summary>
+    public const string MastFoot = "mast.foot", MastCharge = "mast.charge";
+
+    /// <summary>What stands of the mast until it is brought down, and what lies there after.</summary>
+    public static IReadOnlyList<string> MastStanding { get; } = ["mast.pole", "mast.yard"];
+
+    /// <inheritdoc cref="MastStanding"/>
+    public static IReadOnlyList<string> MastFallen { get; } = ["mast.fallen", "mast.stump"];
+
+    /// <summary>The boat while it hangs in its davits, and once it is on the water.</summary>
+    public static IReadOnlyList<string> BoatHung { get; } = ["boat.hung.hull", "boat.hung.cover", "boat.hung.fall.fore", "boat.hung.fall.aft"];
+
+    /// <inheritdoc cref="BoatHung"/>
+    public static IReadOnlyList<string> BoatDown { get; } = ["boat.down.boards", "boat.down.north", "boat.down.south", "boat.down.bow", "boat.down.stern", "boat.down.thwart", "boat.down.engine"];
+
+    /// <summary>What the screen says as the mast goes, as she loses way, and as the boat reaches the water.</summary>
+    public const string MastDown = "HER WIRELESS MAST IS DOWN", LeeDoorOpens = "SHE IS LOSING WAY: THE WIND IS OFF THE LEE DOOR", BoatIsDown = "THE BOAT IS ON THE WATER: THE GATE TO THE LADDER IS OPEN";
+
+    /// <summary>Seconds of fuse on the mast's charge: long enough to get round the house's corner. A first guess.</summary>
+    public const float MastFuseSeconds = 8f;
+
+    /// <summary>The wave the men on the boat deck are held in until she has stopped (<see cref="UnlockDef.Wave"/>).</summary>
+    public const int BoatDeckWave = 2;
+
+    private const float CabinTop = UpperY + 2.4f, BridgeTop = BridgeY + 2.4f, HouseTop = BridgeTop + 0.4f;
+
+    private static readonly RoomLook CabinLook = new("ship_cabin", "ship_lino", "ceiling_panels");
+    private static readonly RoomLook BridgeLook = new("ship_cabin", "parquet", "ceiling_panels");
+    private static readonly RoomLook Outside = new("ship_house", "ship_deck", "ship_house");
+
+    private static RoomDef Cabin(RoomDef room) => room with
+    {
+        Ambient = new Vector3(0.26f, 0.25f, 0.23f), TextureMetres = 2.4f, RailTexture = "glass_wall", RailHeight = 1.2f, Hum = 0.3f,
+    };
+
+    /// <summary>Open deck against the house: its inboard side is the house's own wall, drawn to the house's top.</summary>
+    private static RoomDef Against(RoomDef room, int houseSide, params int[] rails)
+    {
+        string?[] textures = new string?[4];
+        textures[houseSide] = "ship_house";
+        return Open(room) with { CeilingY = HouseTop, RailEdges = rails, EdgeTextures = textures, TextureMetres = 2.8f };
+    }
+
+    /// <summary>The upper deck of the house: the gallery, the alleyway and its four rooms, and the stair to the bridge deck.</summary>
+    private static void BuildHouse(Site s)
+    {
+        LevelBuilder b = s.Builder;
+        string gallery = b.Box(Gallery, HouseX, 0f, FrontX, Beam, UpperY, HouseTop, Outside, room => Against(room, East, North, South, West));
+        b.Link(Gangway, gallery);
+
+        string alley = b.Box(Alley, FrontX + Wall, 7f, 119.5f, 9f, UpperY, CabinTop, CabinLook, Cabin);
+        string mess = b.Box(Mess, FrontX + Wall, 2f + Wall, 113f, 7f - Wall, UpperY, CabinTop, CabinLook, Cabin);
+        string pantry = b.Box(Pantry, 113f + Wall, 2f + Wall, 119f, 7f - Wall, UpperY, CabinTop, CabinLook, Cabin);
+        string wireless = b.Box(Wireless, FrontX + Wall, 9f + Wall, 109f, 14f - Wall, UpperY, CabinTop, CabinLook, Cabin);
+        string master = b.Box(MasterCabin, 109f + Wall, 9f + Wall, 118f, 14f - Wall, UpperY, CabinTop, new RoomLook("ship_cabin", "carpet_red", "ceiling_panels"), Cabin);
+        b.Doorway(gallery, alley, new Vector2(FrontX + Wall / 2f, 8f), 1.2f, 2.1f, Frame, SteelDoor);
+        b.Doorway(alley, mess, new Vector2(108f, 7f - Wall / 2f), 1.2f, 2.1f, Frame, CabinDoor);
+        b.Doorway(mess, pantry, new Vector2(113f + Wall / 2f, 4.5f), 1.1f, 2.1f, Frame, CabinDoor);
+        b.Doorway(alley, wireless, new Vector2(106f, 9f + Wall / 2f), 1.1f, 2.1f, Frame, CabinDoor);
+        b.Doorway(alley, master, new Vector2(114f, 9f + Wall / 2f), 1.1f, 2.1f, Frame, CabinDoor);
+
+        // The stair up, at the alleyway's aft end, and its head on the bridge deck.
+        IReadOnlyList<string> steps = b.Steps("bridge.stair", new Vector2(119.5f, 7f), Vector2.UnitX, Vector2.UnitY, 2f, 14, 0.3f, UpperY, 0.2f, BridgeTop, CabinLook, Cabin);
+        string head = b.Box(BridgeHead, 123.7f, 7f, 125.7f, 9f, BridgeY, BridgeTop, CabinLook, Cabin);
+        b.Link(alley, steps[0]);
+        b.Link(steps[^1], head);
+
+        b.Lamp("gallery.lamp", gallery, new Vector3(FrontX - 0.12f, UpperY + 2.5f, 8f), WarmLamp, 9f);
+        b.Lamp("alley.lamp.1", alley, new Vector3(107f, CabinTop - 0.12f, 8f), WarmLamp, 8f);
+        b.Lamp("alley.lamp.2", alley, new Vector3(115.5f, CabinTop - 0.12f, 8f), WarmLamp, 8f);
+        b.Lamp("mess.lamp", mess, new Vector3(108f, CabinTop - 0.12f, 4.5f), WarmLamp, 9f);
+        b.Lamp("pantry.lamp", pantry, new Vector3(116f, CabinTop - 0.12f, 4.5f), CoolLamp * 0.8f, 6f);
+        b.Lamp("wireless.lamp", wireless, new Vector3(106f, CabinTop - 0.12f, 11.6f), GreenLamp * 0.7f, 7f);
+        b.Lamp("master.lamp", master, new Vector3(113.6f, CabinTop - 0.12f, 11.6f), WarmLamp, 8f);
+        b.Lamp("bridge.stair.lamp", steps[7], new Vector3(121.7f, BridgeTop - 0.12f, 8f), WarmLamp, 8f);
+
+        BuildMast(s, gallery);
+    }
+
+    /// <summary>
+    /// The wireless mast, stepped on the gallery's starboard end: a foot that a charge takes away, and
+    /// above it what is taken away with it (<see cref="MissionDef.Changes"/>).
+    /// </summary>
+    private static void BuildMast(Site s, string gallery)
+    {
+        LevelBuilder b = s.Builder;
+        const float x = 101.4f, z = 13.6f;
+        b.Barrier(MastFoot, gallery, new Vector3(x - 0.35f, UpperY, z - 0.35f), new Vector3(x + 0.35f, UpperY + 1.6f, z + 0.35f), "hull_rust", 0.8f);
+        b.Barrier(MastStanding[0], gallery, new Vector3(x - 0.2f, UpperY + 1.6f, z - 0.2f), new Vector3(x + 0.2f, UpperY + 13f, z + 0.2f), "mast_lattice", 1.2f);
+        b.Barrier(MastStanding[1], gallery, new Vector3(x - 0.06f, UpperY + 10.4f, z - 2.2f), new Vector3(x + 0.06f, UpperY + 10.55f, z + 2.2f), "hull_rust", 1f);
+
+        // Once it is down: gone over the side, but for a length of it across the rail, and a stump.
+        b.Barrier(MastFallen[0], gallery, new Vector3(x - 0.2f, UpperY + 0.75f, z + 0.3f), new Vector3(x + 0.2f, UpperY + 1.15f, Beam - 0.04f), "mast_lattice", 1.2f);
+        b.Barrier(MastFallen[1], gallery, new Vector3(x - 0.3f, UpperY, z - 0.3f), new Vector3(x + 0.3f, UpperY + 0.4f, z + 0.3f), "hull_rust", 0.6f);
+        b.Device(new DeviceDef
+        {
+            Id = MastCharge, Room = gallery, Position = new Vector3(x, UpperY + 0.9f, z - 0.38f), Kind = DeviceKind.PlantSpot, Plant = ItemKind.Charge, FuseSeconds = MastFuseSeconds, Armoured = true,
+        });
+        b.Lamp("mast.lamp", gallery, new Vector3(x, UpperY + 2.2f, z - 0.5f), RedLamp, 5f);
+    }
+
+    /// <summary>
+    /// The bridge deck: the passage from the stair's head to the bridge's door, the wheelhouse with its
+    /// windows over the whole of her, and the chart room behind it.
+    /// </summary>
+    private static void BuildBridge(Site s)
+    {
+        LevelBuilder b = s.Builder;
+        string passage = b.Box(Passage, 110f + Wall, 9f + Wall, 125.7f, 11.3f, BridgeY, BridgeTop, CabinLook, Cabin);
+        string wheelhouse = b.Box(Wheelhouse, FrontX + Wall, 2f + Wall, 110f, 14f - Wall, BridgeY, BridgeTop, BridgeLook, room => Cabin(room) with { Ambient = new Vector3(0.2f, 0.2f, 0.21f) });
+        string chart = b.Box(ChartRoom, 110f + Wall, 2f + Wall, 119.2f, 8.7f, BridgeY, BridgeTop, BridgeLook, Cabin);
+        b.Doorway(BridgeHead, passage, new Vector2(124.7f, 9f + Wall / 2f), 1.2f, 2.1f, Frame);
+        if (b.Doorway(passage, wheelhouse, BridgeDoor, 1.2f, 2.1f, Frame, HeldDoor).Count == 0)
+        {
+            s.Trouble.Add("The bridge's door could not be cut.");
+        }
+
+        b.Doorway(wheelhouse, chart, new Vector2(110f + Wall / 2f, 5f), 1.1f, 2.1f, Frame, CabinDoor);
+        b.Device(new DeviceDef
+        {
+            Id = BridgeLock, Room = passage, Position = new Vector3(110f + Wall + 0.03f, BridgeY + 1.3f, 9.5f), Kind = DeviceKind.KeyLock, Key = BridgeKey, Door = BridgeDoor, Needed = true, Armoured = true,
+        });
+
+        // The windows: three forward, over the gallery and the whole length of her, and one each side.
+        const float sill = 0.9f, glassHead = 2.1f;
+        void Window(string id, float x0, float z0, float x1, float z1)
+        {
+            string air = b.Box(id, x0, z0, x1, z1, BridgeY + sill, BridgeY + sill, Outside, room => Open(room) with { RailTexture = "glass_wall", RailHeight = glassHead - sill });
+            b.Link(wheelhouse, air, fence: true, head: BridgeY + glassHead);
+        }
+
+        Window("wheelhouse.win.1", FrontX, 2.9f, FrontX + Wall, 6f);
+        Window("wheelhouse.win.2", FrontX, 6.5f, FrontX + Wall, 9.5f);
+        Window("wheelhouse.win.3", FrontX, 10f, FrontX + Wall, 13.1f);
+        Window("wheelhouse.win.port", 104.2f, 2f, 108.8f, 2f + Wall);
+
+        // The telegraph, at the forward windows beside the wheel.
+        b.Prop("telegraph.stand", wheelhouse, new Vector3(104.2f, BridgeY, 9.3f), new Vector3(104.6f, BridgeY + 1.05f, 9.7f), "gun_steel", 0.5f);
+        b.Device(new DeviceDef
+        {
+            Id = Telegraph, Room = wheelhouse, Position = new Vector3(104.63f, BridgeY + 1f, 9.5f), Kind = DeviceKind.Brake, UseSeconds = TelegraphSeconds, Needed = true, Armoured = true,
+            Says = new DeviceWords("RING STOP ENGINES", "STOPPED", "STOP ENGINES: SHE IS LOSING WAY"),
+        });
+
+        b.Lamp("passage.lamp.1", passage, new Vector3(121f, BridgeTop - 0.12f, 10.3f), WarmLamp, 8f);
+        b.Lamp("passage.lamp.2", passage, new Vector3(113.5f, BridgeTop - 0.12f, 10.3f), RedLamp, 7f);
+        b.Lamp("wheelhouse.lamp", wheelhouse, new Vector3(107f, BridgeTop - 0.12f, 8f), RedLamp * 0.8f, 9f);
+        b.Lamp("chart.lamp", chart, new Vector3(114.6f, BridgeTop - 0.12f, 5.4f), WarmLamp, 8f);
+
+        // The lee wing, outside the wheelhouse's starboard door, and the stair down aft from it to the boat deck.
+        string wing = b.Box(Wing, 104f, 14f, 110f, Beam, BridgeY, HouseTop, Outside, room => Against(room, North, West, South));
+        if (b.Doorway(wheelhouse, wing, LeeDoor, 1.1f, 2.1f, Frame, HeldDoor).Count == 0)
+        {
+            s.Trouble.Add("The lee door could not be cut.");
+        }
+
+        IReadOnlyList<string> down = b.Steps("wing.stair", new Vector2(110f, 14f), Vector2.UnitX, Vector2.UnitY, 2f, 14, 0.3f, BridgeY, -0.2f, HouseTop, Outside,
+            room => Open(room) with { CeilingY = HouseTop, RailEdges = [2], EdgeTextures = ["ship_house"], TextureMetres = 2.8f });
+        string boatDeck = b.Box(BoatDeck, 114.2f, 14f, AftX, Beam, UpperY, HouseTop, Outside, room => Against(room, North, East, South));
+        b.Link(wing, down[0]);
+        b.Link(down[^1], boatDeck);
+        b.Lamp("wing.lamp", wing, new Vector3(107f, BridgeY + 2.3f, 14.12f), GreenLamp, 7f);
+        b.Lamp("boatdeck.lamp", boatDeck, new Vector3(120f, UpperY + 2.5f, 14.12f), DeckLamp * 0.7f, 10f);
+    }
+
+    /// <summary>
+    /// The boat: hung in its davits outboard of the boat deck until its falls are worked, then on the
+    /// water at the foot of the ladder down her side, whose gate opens when it is. Standing in it ends
+    /// the mission.
+    /// </summary>
+    private static void BuildBoat(Site s)
+    {
+        LevelBuilder b = s.Builder;
+        const float outboard = 17.2f, ladderWide = outboard - Beam;
+        Func<RoomDef, RoomDef> side = room => Open(room) with { CeilingY = UpperY + 1.1f, EdgeTextures = ["ship_hull"], TextureMetres = 3f };
+
+        // The ladder's head, its thirty-two steps forward and down along her side, and the grating at its foot.
+        string head = b.Box(LadderHead, 124.6f, Beam, AftX, outboard, UpperY, UpperY + 1.1f, GratingLook, room => Open(room) with { RailEdges = [East, South] });
+        b.Link(BoatDeck, head, GateDoor);
+        IReadOnlyList<string> steps = b.Steps("ladder", new Vector2(124.6f, Beam), -Vector2.UnitX, Vector2.UnitY, ladderWide, 32, 0.3f, UpperY, -0.2f, UpperY + 1.1f, GratingLook,
+            room => side(room) with { RailEdges = [2] });
+        string foot = b.Box(LadderFoot, 113.6f, Beam, 115f, outboard, BoatY, UpperY + 1.1f, GratingLook, room => side(room) with { RailEdges = [West], EdgeTextures = ["ship_hull"] });
+        b.Link(head, steps[0]);
+        b.Link(steps[^1], foot);
+
+        // The boat's place on the water: nothing but sea until the boat is there.
+        string boat = b.Box(Boat, 110.4f, outboard, 116.4f, outboard + 2.2f, SeaY + 0.02f, SeaY + 0.6f, new RoomLook("hull_rust", "sea_storm", "hull_rust"),
+            room => Open(room) with { RailEdges = [North, East, South, West], RailHeight = 0.05f, FloorFlow = Swell, TextureMetres = 8f });
+        b.Link(foot, boat);
+
+        // On the water: boards to stand on, her sides, a thwart and the engine's box.
+        float z0 = outboard, z1 = outboard + 2.2f, x0 = 110.4f, x1 = 116.4f, gunwale = BoatY + 0.55f;
+        b.Barrier(BoatDown[0], boat, new Vector3(x0, SeaY - 0.3f, z0), new Vector3(x1, BoatY, z1), "floor_planks", 1.2f);
+        b.Barrier(BoatDown[1], boat, new Vector3(x0, BoatY, z0), new Vector3(113.6f, gunwale, z0 + 0.12f), "hull_plate", 1.5f);
+        b.Barrier(BoatDown[2], boat, new Vector3(x0, BoatY, z1 - 0.12f), new Vector3(x1, gunwale, z1), "hull_plate", 1.5f);
+        b.Staged(BoatDown[3], boat,new Vector3(x0 - 0.9f, SeaY - 0.2f, z0 + 0.3f), new Vector3(x0, gunwale, z1 - 0.3f), "hull_plate", 1.2f);
+        b.Barrier(BoatDown[4], boat, new Vector3(x1 - 0.12f, BoatY, z0 + 0.12f), new Vector3(x1, gunwale, z1 - 0.12f), "hull_plate", 1.2f);
+        b.Barrier(BoatDown[5], boat, new Vector3(112.2f, BoatY, z0 + 0.12f), new Vector3(112.5f, BoatY + 0.35f, z1 - 0.12f), "floor_planks", 1f);
+        b.Barrier(BoatDown[6], boat, new Vector3(115.3f, BoatY, z0 + 0.7f), new Vector3(116.1f, BoatY + 0.6f, z1 - 0.7f), "console", 0.8f);
+
+        // In the davits: outboard of the ladder, clear of it, under its cover.
+        const float hungY = UpperY + 0.5f, hz0 = outboard + 0.2f, hz1 = outboard + 2.4f;
+        b.Staged(BoatHung[0], head, new Vector3(116.4f, hungY, hz0), new Vector3(122.4f, hungY + 0.9f, hz1), "hull_plate", 1.5f);
+        b.Staged(BoatHung[1], head, new Vector3(116.3f, hungY + 0.9f, hz0 - 0.05f), new Vector3(122.5f, hungY + 1.05f, hz1 + 0.05f), "hatch_tarp", 2f);
+        b.Staged(BoatHung[2], head, new Vector3(117f, hungY + 1.05f, hz0 + 1f), new Vector3(117.08f, UpperY + 3.2f, hz0 + 1.08f), "gun_steel", 1f);
+        b.Staged(BoatHung[3], head,new Vector3(121.8f, hungY + 1.05f, hz0 + 1f), new Vector3(121.88f, UpperY + 3.2f, hz0 + 1.08f), "gun_steel", 1f);
+
+        // The davits themselves stay: two arms over the side, and the winch that works the falls.
+        foreach ((string name, float x) in ((string, float)[])[("fore", 117f), ("aft", 121.8f)])
+        {
+            b.Scenery($"davit.{name}.post", BoatDeck, new Vector3(x - 0.12f, UpperY, Beam - 0.5f), new Vector3(x + 0.12f, UpperY + 3.3f, Beam - 0.26f), "hull_rust", 1f);
+            b.Scenery($"davit.{name}.arm", BoatDeck, new Vector3(x - 0.1f, UpperY + 3.2f, Beam - 0.5f), new Vector3(x + 0.1f, UpperY + 3.4f, hz0 + 1.2f), "hull_rust", 1f);
+        }
+
+        b.Prop("boat.falls.drum", BoatDeck, new Vector3(118.9f, UpperY, 14.02f), new Vector3(119.9f, UpperY + 1f, 14.5f), "hull_rust", 0.8f);
+        b.Device(new DeviceDef
+        {
+            Id = Falls, Room = BoatDeck, Position = new Vector3(119.4f, UpperY + 1.2f, 14.53f), Kind = DeviceKind.Recorder, UseSeconds = FallsSeconds, Needed = true, Armoured = true,
+            Says = new DeviceWords("LOWER THE BOAT", "THE BOAT IS DOWN", BoatIsDown),
+        });
+
+        // What says whose she really is: beside the ladder's head, where a load mark goes, a ring with
+        // one line through it, standing upright. Never pointed out.
+        b.Scenery("load.mark", head, new Vector3(122.9f, UpperY - 2.5f, Beam - 0.01f), new Vector3(124.5f, UpperY - 0.9f, Beam + 0.02f), "load_mark", 1.6f);
+        b.Prop("ladder.lamp.post", head, new Vector3(125.82f, UpperY, Beam + 0.04f), new Vector3(125.96f, UpperY + 2.1f, Beam + 0.18f), "hull_rust", 1f);
+        b.Scenery("ladder.lamp.glow", head, new Vector3(125.76f, UpperY + 2.1f, Beam), new Vector3(126f, UpperY + 2.34f, Beam + 0.24f), "lamp_red_glow", 0.3f);
+        b.BareLamp("ladder.lamp", head, new Vector3(125.6f, UpperY + 2.2f, Beam + 0.3f), RedLamp, 6f);
+        b.BareLamp("ladder.foot.lamp", foot, new Vector3(114.3f, BoatY + 1.6f, Beam + 0.12f), CoolLamp * 0.7f, 7f);
+    }
+}

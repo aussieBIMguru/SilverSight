@@ -351,6 +351,12 @@ public sealed partial class Mission
                     // Someone it needed is dead before it was done: it never can be now.
                     Settle(sim, i, ObjectiveState.Failed);
                 }
+                else if (_states[i] == ObjectiveState.Open && TooLate(sim, i))
+                {
+                    _tooLate = true;
+                    Settle(sim, i, ObjectiveState.Failed);
+                    _tooLate = false;
+                }
                 else if (_states[i] == ObjectiveState.Open && _objectives[i].Kind != ObjectiveKind.Escape)
                 {
                     Settle(sim, i, Judge(sim, i));
@@ -422,7 +428,7 @@ public sealed partial class Mission
 
             // The first failure is the reason the mission cannot be completed: kept, so it can be shown
             // for as long as the player goes on.
-            FailedBecause ??= objective.Text.ToUpperInvariant() + (_sealing ? ": SEALED OUT BY A DESTROYED READER" : objective.Kind switch
+            FailedBecause ??= objective.Text.ToUpperInvariant() + (_sealing ? ": SEALED OUT BY A DESTROYED READER" : _tooLate ? TooLateReason : objective.Kind switch
             {
                 ObjectiveKind.Use or ObjectiveKind.Open => ": IT WAS DESTROYED",
                 ObjectiveKind.Rescue or ObjectiveKind.Protect or ObjectiveKind.Capture => ": THEY ARE DEAD",

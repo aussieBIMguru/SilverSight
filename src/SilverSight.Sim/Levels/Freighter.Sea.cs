@@ -1,0 +1,108 @@
+using System.Numerics;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim.Levels;
+
+// The sea she is in, and what of her is only looked at from her own deck: her plating down to the
+// water, her stem and her stern, the mass of the house under its upper deck, its roof and her funnel.
+// She stands still and the sea goes by her (TRAIN's rule): the water itself, and breaking crests on
+// both sides that come up from ahead, pass, and come round again. Ring the telegraph and it all slows.
+public static partial class Freighter
+{
+    /// <summary>How fast the sea goes by, in metres a second: about twelve knots into the weather. A first guess.</summary>
+    public const float SeaSpeed = 6f;
+
+    /// <summary>The stretch of sea the crests pass along before they come round again: where it begins, and how long it is.</summary>
+    public const float SeaFrom = -80f, SeaSpan = 300f;
+
+    /// <summary>The swell across her, in metres a second, which runs whether she is under way or not; and the light on the water.</summary>
+    public static readonly Vector2 Swell = new(0.5f, 1.3f);
+
+    /// <inheritdoc cref="Swell"/>
+    public static readonly Vector3 SeaLight = new(0.55f, 0.6f, 0.68f);
+
+    /// <summary>How many crests go by on each side of her.</summary>
+    public const int CrestsASide = 16;
+
+    private static void BuildSea(Site s)
+    {
+        LevelBuilder b = s.Builder;
+        for (int i = 0; i < CrestsASide * 2; i++)
+        {
+            bool port = i % 2 == 0;
+            float along = SeaFrom + SeaSpan * (i / 2 + Chance(i, 1) * 0.7f) / CrestsASide;
+            float off = 5f + Chance(i, 2) * 38f, wide = 7f + Chance(i, 3) * 9f, high = 1.1f + Chance(i, 4) * 1.3f;
+            float z = port ? -off : Beam + off;
+
+            // Each stands across the way she is going, turned a little, so its face is seen from the deck.
+            b.Passing($"sea.crest.{i + 1}", Well, new Vector3(along, SeaY - 0.15f, z - wide / 2f), new Vector3(along + 0.25f, SeaY + high, z + wide / 2f), "wave_crest", MathF.Max(wide, high),
+                (port ? -1f : 1f) * (18f + Chance(i, 5) * 30f));
+        }
+    }
+
+    /// <summary>A number from 0 to 1 that is always the same for the same two numbers: for placing things unevenly.</summary>
+    private static float Chance(int a, int b)
+    {
+        uint hash = unchecked((uint)(a * 374761393 + b * 668265263));
+        hash = (hash ^ (hash >> 13)) * 1274126177u;
+        return ((hash ^ (hash >> 16)) & 0xFFFF) / 65535f;
+    }
+
+    /// <summary>Her hull and her house from outside. Everything here is only looked at.</summary>
+    private static void BuildHull(Site s)
+    {
+        LevelBuilder b = s.Builder;
+        const float keel = SeaY - 1.6f, skin = 0.06f, stern = Length - 2f;
+
+        // Her sides, as slabs and not as one block: the holds and the two stairs are inside her, and
+        // a block's top would be a floor across the head of each stair.
+        b.Scenery("hull.port", Well, new Vector3(BowX, keel, -skin), new Vector3(stern, MainY - 0.02f, 0f), "ship_hull", 3f);
+        b.Scenery("hull.starboard.fore", Well, new Vector3(BowX, keel, Beam), new Vector3(113.6f, MainY - 0.02f, Beam + skin), "ship_hull", 3f);
+        b.Scenery("hull.starboard.aft", Well, new Vector3(AftX, keel, Beam), new Vector3(stern, MainY - 0.02f, Beam + skin), "ship_hull", 3f);
+
+        // Her bows: the two flared sides, turned to follow the deck's edge, and the stem between them.
+        float slant = MathF.Sqrt(BowX * BowX + 5.5f * 5.5f), turn = MathF.Atan2(5.5f, BowX) * 180f / MathF.PI;
+        b.Scenery("hull.bow.port", Bow, new Vector3(BowX / 2f - slant / 2f, keel, 2.75f - skin), new Vector3(BowX / 2f + slant / 2f, MainY - 0.02f, 2.75f), "ship_hull", 3f, turn);
+        b.Scenery("hull.bow.starboard", Bow, new Vector3(BowX / 2f - slant / 2f, keel, Beam - 2.75f), new Vector3(BowX / 2f + slant / 2f, MainY - 0.02f, Beam - 2.75f + skin), "ship_hull", 3f, -turn);
+        b.Scenery("hull.stem", Bow, new Vector3(-skin, keel, 5.5f), new Vector3(0f, MainY + 0.5f, 10.5f), "ship_hull", 3f);
+
+        // Her poop, aft of the house: a deck nobody gets to, its rails, the round of her stern and a staff.
+        b.Scenery("poop.deck", BoatDeck, new Vector3(AftX, MainY - 0.14f, 0f), new Vector3(stern, MainY, Beam), "ship_deck", 2f);
+        b.Scenery("poop.round", BoatDeck, new Vector3(stern, keel, 3f), new Vector3(Length, MainY, Beam - 3f), "ship_hull", 3f);
+        b.Scenery("poop.transom", BoatDeck, new Vector3(stern - skin, keel, 0f), new Vector3(stern, MainY, Beam), "ship_hull", 3f);
+        b.Scenery("poop.rail.port", BoatDeck, new Vector3(AftX, MainY, 0f), new Vector3(stern, MainY + 1.1f, 0.04f), "railing", 1.1f);
+        b.Scenery("poop.rail.starboard", BoatDeck, new Vector3(AftX, MainY, Beam - 0.04f), new Vector3(stern, MainY + 1.1f, Beam), "railing", 1.1f);
+        b.Scenery("poop.staff", BoatDeck, new Vector3(Length - 0.6f, MainY, 7.95f), new Vector3(Length - 0.5f, MainY + 3.4f, 8.05f), "gun_steel", 1f);
+        b.Scenery("poop.sternlight", BoatDeck, new Vector3(Length - 0.7f, MainY + 1.6f, 7.85f), new Vector3(Length - 0.45f, MainY + 1.85f, 8.15f), "lamp_white_glow", 0.3f);
+        b.Scenery("poop.capstan", BoatDeck, new Vector3(131f, MainY, 7.2f), new Vector3(132.6f, MainY + 1.1f, 8.8f), "hull_rust", 1f);
+
+        // Under the gangway: the strip of deck between the cargo and the house, and the cargo's aft face.
+        b.Scenery("gap.deck", Gangway, new Vector3(GapX, MainY - 0.14f, 0f), new Vector3(HouseX, MainY, Beam), "ship_deck", 2f);
+        b.Scenery("gap.stack.n", Gangway, new Vector3(GapX, MainY, 0f), new Vector3(GapX + 0.05f, UpperY - 0.04f, 5.5f), "container_green_doors", 2.6f);
+        b.Scenery("gap.stack.m", Gangway, new Vector3(GapX, MainY, 5.5f), new Vector3(GapX + 0.05f, UpperY - 0.04f, 11.6f), "container_rust_doors", 2.6f);
+        b.Scenery("gap.stack.s", Gangway, new Vector3(GapX, MainY, 11.6f), new Vector3(GapX + 0.05f, UpperY - 0.04f, Beam), "container_blue_doors", 2.6f);
+        b.Scenery("gap.drums", Gangway, new Vector3(97.2f, MainY, 2f), new Vector3(99f, MainY + 1.1f, 4.4f), "drum", 1.1f);
+        b.Scenery("gap.coil", Gangway, new Vector3(97f, MainY, 11.5f), new Vector3(98.6f, MainY + 0.5f, 13.1f), "rope_rail", 0.6f);
+
+        // The house below its upper deck: one mass, with nothing of the level inside it at that height.
+        b.Scenery("house.lower", Gallery, new Vector3(HouseX, MainY, 0f), new Vector3(AftX, UpperY - 0.05f, Beam), "ship_house", 2.8f);
+
+        // The house above it, where no deck stands against it to draw it: its port side, its back and its roof.
+        b.Scenery("house.port", Gallery, new Vector3(FrontX, UpperY, 2f - skin), new Vector3(AftX, HouseTop, 2f), "ship_house", 2.8f);
+        b.Scenery("house.aft", BoatDeck, new Vector3(AftX, UpperY, 2f), new Vector3(AftX + skin, HouseTop, 14f), "ship_house", 2.8f);
+        b.Scenery("house.roof", Gallery, new Vector3(FrontX, HouseTop, 2f), new Vector3(AftX, HouseTop + 0.12f, 14f), "roof_felt", 3f);
+        b.Scenery("house.sidedeck.port", Gallery, new Vector3(FrontX, UpperY, 0f), new Vector3(AftX, UpperY + 1.1f, 0.04f), "railing", 1.1f);
+
+        // Her funnel, in the company's colours, and what stands round it.
+        const float funnelHigh = 6.4f;
+        b.Scenery("funnel", Gallery, new Vector3(113.5f, HouseTop + 0.12f, 5.8f), new Vector3(118.5f, HouseTop + funnelHigh, 10.2f), "funnel_band", funnelHigh);
+        b.Scenery("funnel.cowl", Gallery, new Vector3(113.3f, HouseTop + funnelHigh, 5.6f), new Vector3(118.7f, HouseTop + funnelHigh + 0.3f, 10.4f), "gun_black", 1f);
+        b.Scenery("funnel.vent.1", Gallery, new Vector3(120.4f, HouseTop, 4f), new Vector3(121.4f, HouseTop + 1.9f, 5f), "hull_plate", 1f);
+        b.Scenery("funnel.vent.2", Gallery, new Vector3(120.4f, HouseTop, 11f), new Vector3(121.4f, HouseTop + 1.9f, 12f), "hull_plate", 1f);
+        b.Scenery("monkey.rail", Gallery, new Vector3(FrontX, HouseTop + 0.12f, 2f), new Vector3(FrontX + 0.04f, HouseTop + 1.1f, 14f), "railing", 1f);
+        b.Scenery("monkey.compass", Gallery, new Vector3(105.6f, HouseTop + 0.12f, 7.6f), new Vector3(106.4f, HouseTop + 1.4f, 8.4f), "brass", 0.8f);
+        b.Scenery("masthead.light", Gallery, new Vector3(106.7f, HouseTop + 4.6f, 7.85f), new Vector3(107f, HouseTop + 4.9f, 8.15f), "lamp_white_glow", 0.3f);
+        b.Scenery("masthead.post", Gallery, new Vector3(106.9f, HouseTop + 0.12f, 7.92f), new Vector3(107.06f, HouseTop + 5.2f, 8.08f), "gun_steel", 1f);
+        b.Scenery("sidelight.port", Gallery, new Vector3(104.4f, BridgeY + 1.3f, 1.7f), new Vector3(104.9f, BridgeY + 1.6f, 1.95f), "lamp_red_glow", 0.3f);
+    }
+}

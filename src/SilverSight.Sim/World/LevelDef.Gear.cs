@@ -278,6 +278,7 @@ public sealed record DeviceDef
     /// <summary>
     /// For a recorder: what its prompt says, what it says once done, and what the screen says as it is
     /// done, where they are not about tapes (PRISON's records terminal wipes a file). Null for the usual.
+    /// A brake takes its prompt and its message from here too (FREIGHTER's engine telegraph).
     /// </summary>
     public DeviceWords? Says { get; init; }
 

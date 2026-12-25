@@ -1,0 +1,25 @@
+namespace SilverSight.Sim.World;
+
+/// <summary>
+/// Something in the level that changes when an objective is done (FREIGHTER: a boat that hangs in its
+/// davits until it is lowered, and is then on the water; a mast that stands until it is brought down).
+/// The things are props, by id. Those in <see cref="Shows"/> are not there until the objective is done;
+/// those in <see cref="Hides"/> are there until then and gone after. A prop that is gone is not drawn,
+/// stops nobody and stops no bullet.
+/// </summary>
+/// <remarks>
+/// Each prop named should be one the level draws by itself and not as part of its room: one made with
+/// <see cref="LevelBuilder.Barrier"/>, which is also what stands in the way until a blast takes it.
+/// </remarks>
+/// <param name="After">The id of the objective that brings the change.</param>
+public sealed record SceneChangeDef(string After)
+{
+    /// <summary>Ids of the props that are there from the start and gone once the objective is done.</summary>
+    public string[] Hides { get; init; } = [];
+
+    /// <summary>Ids of the props that are not there until the objective is done.</summary>
+    public string[] Shows { get; init; } = [];
+
+    /// <summary>What the screen says as it happens; empty says nothing.</summary>
+    public string Message { get; init; } = string.Empty;
+}
