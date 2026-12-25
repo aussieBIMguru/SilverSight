@@ -2,148 +2,168 @@ using SilverSight.Engine.Audio;
 
 namespace SilverSight.Game.Audio;
 
-// SHIPYARD's own theme. How it differs from every other, since Gavin found them growing alike (24 Dec
-// 2026: "be careful with further tracks not to just use exact riff/feel as before levels"):
-//   - It is in compound time, twelve quavers to the bar, a slow swell like water against a quay. Every
-//     other theme is in four but EMBASSY's waltz, which is three times its pace.
-//   - It is in E minor. The others sit in D, A or G.
-//   - It has no kit, no guitar, no organ and no whistle. Calm, it is a foghorn's two low notes, a ship's
-//     bell, a bowed bass that leans on the two big beats of the bar, and rain ticking; the game's motif
-//     comes once, drawn out to twice its length on a muted horn. BARRACKS broods too, but on brushes and
-//     a vibraphone in a march's four; VIENNA is a heartbeat and a zither.
-//   - Hunted, the same bars are hammered: a galloping pair of low drums (long-short, long-short), a struck
-//     plate on the off-beats like a riveter, the bass in octaves on every beat, horns in fourths, and the
-//     motif on the horn an octave up with a second horn a fourth under it.
-// Sixteen bars at sixty-six dotted crotchets a minute. Ours; it quotes nobody's music.
+// SHIPYARD's own theme, written again for the band (Gavin, 25 Dec 2026: the later themes were thin and
+// quiet; "driving beat and riffs, elec/heavy guitar"). It had been a slow swell with no kit and no guitar.
+//   Riff:  a gallop on the low E string, a quaver and two semiquavers to the beat like a riveter, broken
+//          by a chord on G in the first bar and by C and D climbing home in the second; every fourth bar
+//          it lands on B and hangs there. Eighteen strokes in two bars.
+//   Key:   E minor. The middle eight go C, D, E and C, D, B.
+//   Pace:  176, dead straight: the fastest gallop in the game.
+//   Lead:  the lead guitar with a second a fourth under it, and a horn doubling it; calm, the horn alone.
+// How it differs from its neighbours: ARCHIVE before it swings in G at 132; JUNGLE after it is a drum
+// piece in A at 138 on a three-three-two. This is the one that gallops, and the only one in E. A struck
+// plate rings off the beat all the way through, which is the yard.
+// The tune opens with the game's motif, moved to E and drawn out over four bars. Ours; it quotes nobody.
 public static partial class Music
 {
-    /// <summary>SHIPYARD's theme while nobody is looking for you, and when they are.</summary>
+    /// <summary>SHIPYARD's theme while nobody knows you are there, and when they do.</summary>
     public const string ShipyardCalm = "music_shipyard_calm";
 
     /// <inheritdoc cref="ShipyardCalm"/>
     public const string ShipyardTense = "music_shipyard_tense";
 
-    /// <summary>Quavers a minute of SHIPYARD's theme (sixty-six dotted crotchets), and how many quavers it is: sixteen bars of twelve.</summary>
-    public const float ShipyardTempo = 198f;
+    /// <summary>Beats a minute of SHIPYARD's theme, and how many beats it is: thirty-two bars.</summary>
+    public const float ShipyardTempo = 176f;
 
     /// <inheritdoc cref="ShipyardTempo"/>
-    public const int ShipyardQuavers = 192;
+    public const int ShipyardBeats = 128;
 
-    // Each bar's chord: its root, and whether its third is minor. E minor, C, A minor, B; then E minor, G, C, A minor, F sharp, B.
-    private static readonly (int Root, bool Minor)[] ShipyardBars =
+    /// <summary>The low E the riff gallops on.</summary>
+    private const int ShipyardRoot = 40;
+
+    // The gallop: a quaver and two semiquavers. Then each bar's own ending.
+    private static readonly Stroke[] ShipyardGallop =
     [
-        (40, true), (40, true), (36, false), (36, false), (45, true), (45, true), (35, false), (35, false),
-        (40, true), (43, false), (36, false), (45, true), (42, true), (35, false), (40, true), (35, false),
+        new(0f, 0, 0.3f, 'm'), new(0.5f, 0, 0.2f, 'm'), new(0.75f, 0, 0.2f, 'm'), new(1f, 0, 0.3f, 'm'), new(1.5f, 0, 0.2f, 'm'), new(1.75f, 0, 0.2f, 'm'),
     ];
 
-    /// <inheritdoc cref="ShipyardCalm"/>
-    public static short[] RenderShipyardCalm(int sampleRate = Synth.DefaultSampleRate) => RenderShipyard(ShipyardCalm, tense: false, sampleRate);
+    private static readonly Stroke[] ShipyardFirst = [.. ShipyardGallop, new(2f, 3, 0.9f, 'c'), new(3f, 0, 0.3f, 'm'), new(3.5f, 0, 0.2f, 'm'), new(3.75f, 0, 0.2f, 'm')];
+
+    private static readonly Stroke[] ShipyardSecond = [.. ShipyardGallop, new(2f, 8, 0.95f, 'c'), new(3f, 10, 0.95f, 'c')];
+
+    private static readonly Stroke[] ShipyardHang = [.. ShipyardGallop, new(2f, 7, 1.9f, 'c')];
+
+    // The middle eight: a chord a bar, each galloped on its own root.
+    private static readonly int[] ShipyardMiddle = [8, 10, 0, 0, 8, 10, 7, 7];
+
+    /// <summary>SHIPYARD's riff, as semitones above E in the order they are struck.</summary>
+    public static IReadOnlyList<int> ShipyardRiff => [.. ShipyardFirst.Concat(ShipyardSecond).Select(stroke => stroke.Step)];
+
+    // The tune: the bar, the beat, how long, the note. The motif in E over bars 8 to 11 and again from 24.
+    private static readonly (int Bar, float At, float For, int Note)[] ShipyardTune =
+    [
+        (8, 0f, 3f, 76), (8, 3f, 1f, 79), (9, 0f, 4f, 83), (10, 0f, 3f, 81), (10, 3f, 1f, 78), (11, 0f, 4f, 75),
+        (12, 0f, 1f, 83), (12, 1f, 1f, 81), (12, 2f, 2f, 79), (13, 0f, 1f, 78), (13, 1f, 1f, 79), (13, 2f, 2f, 81),
+        (14, 0f, 2f, 83), (14, 2f, 1f, 86), (14, 3f, 1f, 88), (15, 0f, 2f, 87), (15, 2f, 2f, 83),
+        (16, 0f, 1.5f, 84), (16, 1.5f, 0.5f, 83), (16, 2f, 2f, 79), (17, 0f, 1.5f, 86), (17, 1.5f, 0.5f, 84), (17, 2f, 2f, 81),
+        (18, 0f, 3f, 88), (18, 3f, 0.5f, 86), (18, 3.5f, 0.5f, 83), (19, 0f, 1f, 79), (19, 1f, 1f, 81), (19, 2f, 2f, 83),
+        (20, 0f, 1f, 84), (20, 1f, 1f, 88), (20, 2f, 2f, 91), (21, 0f, 1f, 90), (21, 1f, 1f, 86), (21, 2f, 2f, 81),
+        (22, 0f, 2f, 83), (22, 2f, 2f, 87), (23, 0f, 3f, 90),
+        (24, 0f, 3f, 76), (24, 3f, 1f, 79), (25, 0f, 4f, 83), (26, 0f, 3f, 81), (26, 3f, 1f, 78), (27, 0f, 4f, 75),
+        (28, 0f, 0.5f, 88), (28, 0.5f, 0.5f, 86), (28, 1f, 0.5f, 83), (28, 1.5f, 0.5f, 81), (28, 2f, 0.5f, 79), (28, 2.5f, 0.5f, 78), (28, 3f, 1f, 76),
+        (29, 0f, 1f, 79), (29, 1f, 1f, 78), (29, 2f, 2f, 76),
+        (30, 0f, 0.5f, 83), (30, 0.5f, 0.5f, 81), (30, 1f, 0.5f, 79), (30, 1.5f, 0.5f, 78), (30, 2f, 0.5f, 76), (30, 2.5f, 0.5f, 74), (30, 3f, 1f, 71),
+        (31, 0f, 3.5f, 76),
+    ];
+
+    /// <summary>SHIPYARD's tune, as notes in the order they are played.</summary>
+    public static IReadOnlyList<int> ShipyardMelody => [.. ShipyardTune.Select(note => note.Note)];
 
     /// <inheritdoc cref="ShipyardCalm"/>
-    public static short[] RenderShipyardTense(int sampleRate = Synth.DefaultSampleRate) => RenderShipyard(ShipyardTense, tense: true, sampleRate);
+    public static short[] RenderShipyardCalm(int sampleRate = Synth.DefaultSampleRate) => PerformShipyard(tense: false, sampleRate).Loop;
 
-    private static short[] RenderShipyard(string name, bool tense, int sampleRate)
+    /// <inheritdoc cref="ShipyardCalm"/>
+    public static short[] RenderShipyardTense(int sampleRate = Synth.DefaultSampleRate) => PerformShipyard(tense: true, sampleRate).Loop;
+
+    private static ScoreTake PerformShipyard(bool tense, int sampleRate)
     {
-        float quaver = 60f / ShipyardTempo;
-        List<SynthVoice> voices = [];
-
-        // A muted horn: a narrow square wave with the top taken off and a slow tremble.
-        void Horn(int note, float atQuavers, float quavers, float volume)
+        Band band = new(ShipyardTempo, ShipyardBeats, sampleRate, seed: 1907);
+        for (int bar = 0; bar < 32; bar++)
         {
-            float when = atQuavers * quaver, seconds = MathF.Max(0.1f, quavers * quaver - 0.05f);
-            voices.Add(new SynthVoice { Wave = Waveform.Square, Frequency = Hertz(note), Duty = 0.28f, Volume = volume, Delay = when, Attack = 0.05f, Decay = 0.08f, Sustain = 0.8f, Hold = seconds, Release = 0.12f, Lowpass = tense ? 1900f : 1200f, VibratoRate = 4.6f, VibratoDepth = 0.008f });
-            voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = Hertz(note), Volume = volume * 0.6f, Delay = when, Attack = 0.06f, Decay = 0.08f, Sustain = 0.85f, Hold = seconds, Release = 0.12f });
-        }
+            float start = bar * 4f;
+            bool middle = bar is >= 16 and < 24;
 
-        for (int bar = 0; bar < ShipyardBars.Length; bar++)
-        {
-            (int root, bool minor) = ShipyardBars[bar];
-            float start = bar * 12f;
-            int third = minor ? 3 : 4;
-
-            // The foghorn: the root and the fifth under everything, swelling in over the first half of the bar.
-            foreach ((int tone, float volume) in ((int, float)[])[(root, 0.16f), (root + 7, 0.07f)])
+            // The kit gallops with the guitar. Calm, the same beat with the pushes left out.
+            band.Drums(Drum.Kick, tense ? "X.xx....X.xx...." : "X.......X.x.....", start, 0.25f, tense ? 1f : 0.85f);
+            band.Drums(Drum.Snare, tense ? (bar % 2 == 1 ? "....X.......X.oo" : "....X.......X...") : "....X.......X...", start, 0.25f, tense ? 1f : 0.7f);
+            band.Drums(Drum.Hat, tense ? "x.x.x.x.x.x.x.x." : "x...x...x...x...", start, 0.25f);
+            if (tense && bar % 8 == 0)
             {
-                voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = Hertz(tone), Volume = volume, Delay = start * quaver, Attack = 2.2f * quaver, Decay = 0.3f, Sustain = 0.8f, Hold = 7.5f * quaver, Release = 2f * quaver });
+                band.Crash(start);
             }
 
-            // The bowed bass: it leans on the two big beats of the bar. Hunted, octaves on all four.
-            float[] pushes = tense ? [0f, 3f, 6f, 9f] : [0f, 6f];
-            for (int n = 0; n < pushes.Length; n++)
+            if (tense && bar % 8 == 7)
             {
-                int note = tense && n % 2 == 1 ? root + 12 : root;
-                voices.Add(new SynthVoice { Wave = Waveform.Square, Frequency = Hertz(note), Duty = 0.5f, Volume = tense ? 0.2f : 0.13f, Delay = (start + pushes[n]) * quaver, Attack = tense ? 0.01f : 0.09f, Decay = 0.12f, Sustain = 0.6f, Hold = (tense ? 2f : 4f) * quaver, Release = 0.2f, Lowpass = tense ? 520f : 300f });
+                band.Tom(start + 3f, 150f);
+                band.Tom(start + 3.25f, 150f);
+                band.Tom(start + 3.5f, 115f);
+                band.Tom(start + 3.75f, 88f);
             }
 
-            // Rain: a tick on every quaver, a shade louder on the beats.
-            for (int n = 0; n < 12; n++)
-            {
-                voices.Add(new SynthVoice { Wave = Waveform.Noise, Frequency = 8000f, Volume = n % 3 == 0 ? 0.028f : 0.014f, Delay = (start + n) * quaver, Attack = 0.001f, Decay = 0.02f, Sustain = 0f, Hold = 0f, Release = 0.015f, Lowpass = 10000f });
-            }
+            // The riveter: a struck plate off the beat.
+            band.Metal(start + 1.5f, tense ? 0.09f : 0.07f);
+            band.Metal(start + 3.5f, tense ? 0.09f : 0.07f, 1420f);
 
-            // The ship's bell, once every other bar: a struck note with a sour partial over it.
-            if (bar % 2 == 0)
+            if (middle)
             {
-                voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = Hertz(76), Volume = 0.07f, Delay = (start + 9f) * quaver, Attack = 0.001f, Decay = 0.5f, Sustain = 0.15f, Hold = 0.3f, Release = 0.9f });
-                voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = Hertz(76) * 2.76f, Volume = 0.03f, Delay = (start + 9f) * quaver, Attack = 0.001f, Decay = 0.25f, Sustain = 0f, Hold = 0f, Release = 0.3f });
-            }
-
-            if (!tense)
-            {
-                continue;
-            }
-
-            // The drums: a gallop, long-short on every beat, the long one lower.
-            for (int beat = 0; beat < 4; beat++)
-            {
-                foreach ((float at, float pitch, float volume) in ((float, float, float)[])[(0f, 82f, 0.34f), (2f, 110f, 0.2f)])
-                {
-                    voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = pitch, Sweep = 0.5f, Volume = volume, Delay = (start + beat * 3f + at) * quaver, Attack = 0.001f, Decay = 0.11f, Sustain = 0f, Hold = 0f, Release = 0.07f });
-                    voices.Add(new SynthVoice { Wave = Waveform.Noise, Frequency = 900f, Volume = volume * 0.35f, Delay = (start + beat * 3f + at) * quaver, Attack = 0.001f, Decay = 0.03f, Sustain = 0f, Hold = 0f, Release = 0.02f, Lowpass = 1400f });
-                }
-            }
-
-            // The riveter: a struck plate on the quaver after the second and fourth beats.
-            foreach (float at in (float[])[4f, 10f])
-            {
-                voices.Add(new SynthVoice { Wave = Waveform.Square, Frequency = 1480f, Duty = 0.3f, Volume = 0.07f, Delay = (start + at) * quaver, Attack = 0.0005f, Decay = 0.05f, Sustain = 0f, Hold = 0f, Release = 0.05f, Lowpass = 4200f });
-                voices.Add(new SynthVoice { Wave = Waveform.Square, Frequency = 2217f, Duty = 0.4f, Volume = 0.04f, Delay = (start + at) * quaver, Attack = 0.0005f, Decay = 0.09f, Sustain = 0f, Hold = 0f, Release = 0.08f, Lowpass = 5200f });
-            }
-
-            // Horns in fourths, held across the second half of the bar.
-            Horn(root + 12 + third, start + 6f, 5f, 0.05f);
-            Horn(root + 12 + third + 5, start + 6f, 5f, 0.04f);
-        }
-
-        // The tune: the game's motif on the muted horn, each of its beats drawn out to a dotted crotchet,
-        // over the seventh and eighth bars and again over the last two; up a tone, in E minor.
-        foreach (int from in (int[])[6, 14])
-        {
-            foreach ((int Note, float At, float For) played in Motif)
-            {
-                int note = played.Note + 2 + (tense ? 12 : 0);
-                Horn(note, from * 12f + played.At * 3f, played.For * 3f, tense ? 0.11f : 0.12f);
+                // The middle eight: a chord on the one, and its root galloped under the palm for the rest of the bar.
+                int root = ShipyardRoot + ShipyardMiddle[bar - 16];
                 if (tense)
                 {
-                    Horn(note - 5, from * 12f + played.At * 3f, played.For * 3f, 0.05f);
+                    band.Chord(root, start, 0.5f);
+                    band.Chord(root, start + 2f, 0.5f);
+                }
+
+                for (int beat = 0; beat < 4; beat++)
+                {
+                    foreach (float at in (float[])[0.5f, 0.75f])
+                    {
+                        band.Chug(root, start + beat + at);
+                    }
+
+                    if (!tense || beat % 2 == 1)
+                    {
+                        band.Chug(root, start + beat);
+                    }
+
+                    band.Bass(root > 44 ? root - 12 : root, start + beat, 0.45f);
+                    band.Bass(root > 44 ? root - 12 : root, start + beat + 0.5f, 0.4f, 0.8f);
                 }
             }
+            else
+            {
+                Stroke[] riff = bar % 4 == 3 ? ShipyardHang : bar % 2 == 1 ? ShipyardSecond : ShipyardFirst;
+                if (tense)
+                {
+                    band.Riff(riff, start, ShipyardRoot, bassUnder: true);
+                }
+                else
+                {
+                    // Calm, the same riff with the palm kept on the strings: its chords are chugs.
+                    foreach (Stroke stroke in riff)
+                    {
+                        band.Chug(ShipyardRoot + stroke.Step, start + stroke.At);
+                        band.Bass(ShipyardRoot + stroke.Step, start + stroke.At, MathF.Min(stroke.For, 0.45f), 0.9f);
+                    }
+                }
+            }
+
+            // Low strings under it all: the open fifth.
+            band.Strings(52, start, 3.7f, tense ? 0.05f : 0.08f);
+            band.Strings(59, start, 3.7f, tense ? 0.04f : 0.06f);
         }
 
-        // The answer, in the third and eleventh bars: the foghorn's call, two long notes falling a minor third.
-        foreach (int bar in (int[])[2, 10])
+        if (tense)
         {
-            int root = ShipyardBars[bar].Root + 24;
-            Horn(root + 7, bar * 12f + 3f, 4f, 0.07f);
-            Horn(root + 4, bar * 12f + 7.5f, 4.5f, 0.07f);
+            band.LeadTune(ShipyardTune, 4f);
+            band.LeadTune(ShipyardTune, 4f, 0.55f, raise: -5);
         }
 
-        short[] synth = ToLoop(Synth.Render(new SfxPreset(name, voices) { Volume = 0.6f }, sampleRate), ShipyardQuavers * quaver, sampleRate);
-        for (int i = 0; i < synth.Length; i++)
+        foreach ((int bar, float at, float held, int note) in ShipyardTune)
         {
-            synth[i] = (short)(MathF.Tanh(synth[i] / 32768f * (tense ? 1.25f : 1.1f)) * 30000f);
+            band.Brass(tense ? note : note - 12, bar * 4f + at, held, tense ? 0.12f : 0.3f);
         }
 
-        return synth;
+        return band.Mix(tense ? new BandMix { Level = ScoreTenseLevel } : new BandMix { Level = ScoreCalmLevel, RhythmDrive = RhythmDriveCalm, Rhythm = 0.36f });
     }
 }

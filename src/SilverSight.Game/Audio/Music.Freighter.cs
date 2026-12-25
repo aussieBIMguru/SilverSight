@@ -2,174 +2,142 @@ using SilverSight.Engine.Audio;
 
 namespace SilverSight.Game.Audio;
 
-// FREIGHTER's own theme. How it differs from the rest (Gavin, 24 Dec 2026: "be careful with further
-// tracks not to just use exact riff/feel as before"):
-//   - It is in seven: seven quavers to the bar, counted two, two and three, so every bar lurches and
-//     comes up late, as a deck does in a head sea. Nothing else in the game is in seven. SHIPYARD, the
-//     other tune with water in it, rolls evenly in twelve; CAVES and SUMMIT are in five.
-//   - It is in C minor, which no other theme uses, and its chords are the motif's own three moved there
-//     (C minor, A flat, G) with F minor and B flat for the turn.
-//   - Its voice is a squeezebox: pairs of reeds a hair apart, breathed in on one half of the bar and out
-//     on the other. Under it, quiet, is the ship: an engine's thump on the first of each group, and a
-//     wire singing in the wind, high up, that never settles on a note of the chord. The game's motif comes
-//     once in the sixteen bars, on the reeds, a tone down from where it is written and drawn out over two
-//     bars of seven.
-//   - Hunted, the same bars are stamped: a deep drum on the first of each group and a crack on the sixth
-//     quaver, the bass running root, root, fifth against the seven, the reeds stabbing the off-quavers, a
-//     bell struck hard at the top of every fourth bar, and the motif twice on brass in octaves.
-// Sixteen bars of seven at two hundred and ten quavers a minute: thirty-two seconds. Ours; it quotes nobody.
+// FREIGHTER's own theme, written again for the band (Gavin, 25 Dec 2026: the later themes were thin and
+// quiet; "driving beat and riffs, elec/heavy guitar"). It had been a squeezebox over an engine's thump.
+//   Riff:  a heavy shuffle, long and short like a hull taking a sea: a chord and a chug, twice, then
+//          three notes walked up and back (the flat third, the fourth, the flat third) and a chord to
+//          land on. The answering bar walks down from the fifth and lands a tone under, on F sharp.
+//          Seventeen strokes in two bars.
+//   Key:   G sharp minor, which nothing else is in; E and F sharp in the middle, D sharp to turn it round.
+//   Pace:  twelve quavers to the bar in four big beats, 100 of those a minute.
+//   Lead:  a squeezebox (two reeds a hair apart) with the lead guitar; calm, the squeezebox alone.
+// How it differs from its neighbours: TOWER before it is a funk in five in C minor; CAVES after it is a
+// slow six on F sharp with an echo on everything. This is the only shuffle in twelve and the only theme
+// with a squeezebox. A ship's bell is struck at the top of every fourth bar.
+// The game's motif is the tune of the last two bars, moved to G sharp minor. Ours; it quotes nobody.
 public static partial class Music
 {
-    /// <summary>FREIGHTER's theme while nobody is looking for you, and when they are.</summary>
+    /// <summary>FREIGHTER's theme while the ship does not know you are aboard, and when it does.</summary>
     public const string FreighterCalm = "music_freighter_calm";
 
     /// <inheritdoc cref="FreighterCalm"/>
     public const string FreighterTense = "music_freighter_tense";
 
-    /// <summary>Quavers a minute of FREIGHTER's theme, and how many quavers it is: sixteen bars of seven.</summary>
-    public const float FreighterTempo = 210f;
+    /// <summary>Quavers a minute of FREIGHTER's theme, and how many quavers it is: sixteen bars of twelve.</summary>
+    public const float FreighterTempo = 300f;
 
     /// <inheritdoc cref="FreighterTempo"/>
-    public const int FreighterQuavers = 112;
+    public const int FreighterQuavers = 192;
 
-    /// <summary>How far the motif is moved to sit in C minor: down a tone.</summary>
-    private const int FreighterShift = -2;
+    /// <summary>The G sharp the riff rolls on.</summary>
+    private const int FreighterRoot = 44;
 
-    // Each bar's chord: its root, and whether its third is minor. C minor, A flat and G as the motif has
-    // them; then F minor, E flat and B flat for the turn home.
-    private static readonly (int Root, bool Minor)[] FreighterBars =
+    private static readonly Stroke[] FreighterFirst =
     [
-        (36, true), (36, true), (44, false), (43, false), (36, true), (41, true), (44, false), (43, false),
-        (36, true), (36, true), (39, false), (41, true), (44, false), (46, false), (43, false), (36, true),
+        new(0f, 0, 1.6f, 'c'), new(2f, 0, 0.7f, 'm'), new(3f, 0, 1.6f, 'c'), new(5f, 0, 0.7f, 'm'),
+        new(6f, 3, 0.95f, 'n'), new(7f, 5, 0.95f, 'n'), new(8f, 3, 0.95f, 'n'), new(9f, 0, 1.9f, 'c'), new(11f, 0, 0.7f, 'm'),
     ];
 
-    /// <inheritdoc cref="FreighterCalm"/>
-    public static short[] RenderFreighterCalm(int sampleRate = Synth.DefaultSampleRate) => RenderFreighter(FreighterCalm, tense: false, sampleRate);
+    private static readonly Stroke[] FreighterSecond =
+    [
+        new(0f, 0, 1.6f, 'c'), new(2f, 0, 0.7f, 'm'), new(3f, 0, 1.6f, 'c'), new(5f, 0, 0.7f, 'm'),
+        new(6f, 7, 0.95f, 'n'), new(7f, 5, 0.95f, 'n'), new(8f, 3, 0.95f, 'n'), new(9f, -2, 2.9f, 'c'),
+    ];
+
+    // The bars that leave G sharp: a chord on each big beat with a chug before the next.
+    private static readonly Stroke[] FreighterStabs =
+    [
+        new(0f, 0, 1.9f, 'c'), new(2f, 0, 0.7f, 'm'), new(3f, 0, 1.9f, 'c'), new(5f, 0, 0.7f, 'm'), new(6f, 0, 1.9f, 'c'), new(8f, 0, 0.7f, 'm'), new(9f, 0, 1.9f, 'c'), new(11f, 0, 0.7f, 'm'),
+    ];
+
+    /// <summary>FREIGHTER's riff, as semitones above G sharp in the order they are struck.</summary>
+    public static IReadOnlyList<int> FreighterRiff => [.. FreighterFirst.Concat(FreighterSecond).Select(stroke => stroke.Step)];
+
+    // The tune: the bar, the quaver in it, how many quavers, the note. The motif in bars 14 and 15.
+    private static readonly (int Bar, float At, float For, int Note)[] FreighterTune =
+    [
+        (4, 0f, 3f, 80), (4, 3f, 2f, 78), (4, 5f, 1f, 75), (4, 6f, 3f, 76), (4, 9f, 3f, 75), (5, 0f, 3f, 73), (5, 3f, 3f, 75), (5, 6f, 3f, 71), (5, 9f, 3f, 73),
+        (6, 0f, 2f, 80), (6, 2f, 1f, 83), (6, 3f, 3f, 85), (6, 6f, 2f, 83), (6, 8f, 1f, 80), (6, 9f, 3f, 78), (7, 0f, 6f, 80), (7, 6f, 3f, 78), (7, 9f, 3f, 73),
+        (8, 0f, 3f, 76), (8, 3f, 3f, 80), (8, 6f, 6f, 83), (9, 0f, 3f, 88), (9, 3f, 3f, 87), (9, 6f, 3f, 83), (9, 9f, 3f, 80),
+        (10, 0f, 3f, 78), (10, 3f, 3f, 82), (10, 6f, 6f, 85), (11, 0f, 3f, 87), (11, 3f, 3f, 82), (11, 6f, 3f, 79), (11, 9f, 3f, 75),
+        (12, 0f, 1f, 80), (12, 1f, 1f, 83), (12, 2f, 1f, 80), (12, 3f, 3f, 87), (12, 6f, 1f, 85), (12, 7f, 1f, 83), (12, 8f, 1f, 80), (12, 9f, 3f, 78),
+        (13, 0f, 1f, 75), (13, 1f, 1f, 78), (13, 2f, 1f, 80), (13, 3f, 3f, 83), (13, 6f, 3f, 80), (13, 9f, 3f, 78),
+        (14, 0f, 4f, 80), (14, 4f, 2f, 83), (14, 6f, 6f, 87), (15, 0f, 4f, 85), (15, 4f, 2f, 82), (15, 6f, 6f, 79),
+    ];
+
+    /// <summary>FREIGHTER's tune, as notes in the order they are played.</summary>
+    public static IReadOnlyList<int> FreighterMelody => [.. FreighterTune.Select(note => note.Note)];
 
     /// <inheritdoc cref="FreighterCalm"/>
-    public static short[] RenderFreighterTense(int sampleRate = Synth.DefaultSampleRate) => RenderFreighter(FreighterTense, tense: true, sampleRate);
+    public static short[] RenderFreighterCalm(int sampleRate = Synth.DefaultSampleRate) => PerformFreighter(tense: false, sampleRate).Loop;
 
-    private static short[] RenderFreighter(string name, bool tense, int sampleRate)
+    /// <inheritdoc cref="FreighterCalm"/>
+    public static short[] RenderFreighterTense(int sampleRate = Synth.DefaultSampleRate) => PerformFreighter(tense: true, sampleRate).Loop;
+
+    private static ScoreTake PerformFreighter(bool tense, int sampleRate)
     {
-        float quaver = 60f / FreighterTempo;
-        List<SynthVoice> voices = [];
-
-        // A squeezebox note: two reeds a hair apart, with the bellows' slow swell on them.
-        void Reed(int note, float atQuavers, float quavers, float volume, float attack = 0.06f)
+        // Written in quavers; a foot taps every three of them.
+        Band band = new(FreighterTempo, FreighterQuavers, sampleRate, seed: 4470, pulse: 3f);
+        for (int bar = 0; bar < 16; bar++)
         {
-            float when = atQuavers * quaver, seconds = MathF.Max(0.06f, quavers * quaver - attack);
-            foreach (float detune in (float[])[0.996f, 1.004f])
+            float start = bar * 12f;
+            bool odd = bar % 2 == 1;
+
+            // Where the bar sits: G sharp, but E for two bars and F sharp and D sharp for one each in the middle, and D sharp to end.
+            int away = bar is 8 or 9 ? -4 : bar == 10 ? -2 : bar is 11 or 15 ? -5 : 0;
+            int root = FreighterRoot + away;
+            Stroke[] riff = away != 0 ? FreighterStabs : odd ? FreighterSecond : FreighterFirst;
+
+            // The shuffle: kick on the one and the three with a push before each, snare on the two and the four.
+            band.Drums(Drum.Kick, tense ? "X....xX....x" : "X.....X.....", start, 1f, tense ? 1f : 0.85f);
+            band.Drums(Drum.Snare, tense && odd ? "...X.....Xoo" : "...X.....X..", start, 1f, tense ? 1f : 0.6f);
+            band.Drums(Drum.Hat, tense ? "XoxXoxXoxXox" : "x.xx.xx.xx.x", start, 1f, 0.9f);
+            if (tense && bar % 4 == 0)
             {
-                voices.Add(new SynthVoice
-                {
-                    Wave = Waveform.Square, Frequency = Hertz(note) * detune, Duty = 0.36f, Volume = volume, Delay = when, Attack = attack, Decay = 0.08f, Sustain = 0.8f,
-                    Hold = seconds, Release = 0.09f, Lowpass = tense ? 2100f : 1500f, VibratoRate = 3.2f, VibratoDepth = 0.003f,
-                });
+                band.Crash(start);
             }
-        }
 
-        void Drum(float atQuavers, float hertz, float volume)
-        {
-            float when = atQuavers * quaver;
-            voices.Add(new SynthVoice { Wave = Waveform.Sine, Frequency = hertz, Sweep = 0.55f, Volume = volume, Delay = when, Attack = 0.001f, Decay = 0.16f, Sustain = 0f, Hold = 0f, Release = 0.08f });
-            voices.Add(new SynthVoice { Wave = Waveform.Noise, Frequency = 600f, Volume = volume * 0.18f, Delay = when, Attack = 0.001f, Decay = 0.02f, Sustain = 0f, Hold = 0f, Release = 0.02f, Lowpass = 900f });
-        }
-
-        // Where each group of the bar begins: two, two and three.
-        float[] groups = [0f, 2f, 4f];
-        for (int bar = 0; bar < FreighterBars.Length; bar++)
-        {
-            (int root, bool minor) = FreighterBars[bar];
-            float start = bar * 7f;
-            int third = minor ? 3 : 4;
-
-            if (tense)
+            // The ship's bell, at the top of every fourth bar.
+            if (bar % 4 == 0)
             {
-                // The stamp: a deep drum on each group, lighter on the second, and a crack on the sixth quaver.
-                Drum(start, 62f, 0.7f);
-                Drum(start + 2f, 74f, 0.42f);
-                Drum(start + 4f, 62f, 0.6f);
-                voices.Add(new SynthVoice { Wave = Waveform.Noise, Frequency = 5000f, Volume = 0.34f, Delay = (start + 5f) * quaver, Attack = 0.001f, Decay = 0.09f, Sustain = 0f, Hold = 0f, Release = 0.04f, Lowpass = 3400f });
-                for (int tick = 0; tick < 7; tick++)
-                {
-                    voices.Add(Brush((start + tick) * quaver, tick is 0 or 2 or 4 ? 0.02f : 0.045f));
-                }
-
-                // The bass: root, root, fifth, round and round, so it turns against the seven.
-                for (int tick = 0; tick < 7; tick++)
-                {
-                    int note = (bar * 7 + tick) % 3 == 2 ? root + 7 : root;
-                    voices.Add(new SynthVoice
-                    {
-                        Wave = Waveform.Saw, Frequency = Hertz(note), Volume = tick is 0 or 4 ? 0.38f : 0.27f, Delay = (start + tick) * quaver, Attack = 0.004f, Decay = 0.07f, Sustain = 0.5f,
-                        Hold = 0.5f * quaver, Release = 0.04f, Lowpass = 520f,
-                    });
-                }
-
-                // The reeds, stabbed on the quavers between the drums.
-                foreach (float at in (float[])[1f, 3f, 5f, 6f])
-                {
-                    Reed(root + 12, start + at, 0.5f, 0.06f, attack: 0.008f);
-                    Reed(root + 12 + third, start + at, 0.5f, 0.05f, attack: 0.008f);
-                    Reed(root + 19, start + at, 0.5f, 0.05f, attack: 0.008f);
-                }
-
-                if (bar % 4 == 0)
-                {
-                    voices.Add(Bell(root + 36, start * quaver, 4f * quaver, 0.16f));
-                    voices.Add(Bell(root + 43, start * quaver, 4f * quaver, 0.08f));
-                }
+                band.Chime(87, start, 6f, tense ? 0.12f : 0.16f);
+                band.Metal(start, 0.06f, 1760f);
             }
-            else
+
+            foreach (Stroke stroke in riff)
             {
-                // The engine, a long way under your feet: a thump on the first of each group, the third the least.
-                for (int group = 0; group < groups.Length; group++)
-                {
-                    Drum(start + groups[group], 48f, group == 0 ? 0.36f : group == 1 ? 0.22f : 0.28f);
-                }
-
-                // The squeezebox, breathed in over the two twos and out over the three.
-                Reed(root + 12, start, 3.8f, 0.05f, attack: 0.18f);
-                Reed(root + 19, start, 3.8f, 0.04f, attack: 0.18f);
-                Reed(root + 12 + third, start + 4f, 2.8f, 0.045f, attack: 0.14f);
-                Reed(root + 24, start + 4f, 2.8f, 0.03f, attack: 0.14f);
-                voices.Add(Bass(root, start * quaver, 3.6f * quaver, 0.3f));
-                voices.Add(Bass(root + 7, (start + 4f) * quaver, 2.6f * quaver, 0.2f));
-
-                // The wire in the wind: one long high note every other bar, sliding, never on the chord.
-                if (bar % 2 == 1)
-                {
-                    voices.Add(new SynthVoice
-                    {
-                        Wave = Waveform.Sine, Frequency = Hertz(root + 49 + bar % 3), Sweep = bar % 4 == 1 ? 1.06f : 0.95f, Volume = 0.035f, Delay = (start + 1f) * quaver, Attack = 0.5f, Decay = 0.3f,
-                        Sustain = 0.7f, Hold = 4f * quaver, Release = 0.6f, VibratoRate = 6.5f, VibratoDepth = 0.012f,
-                    });
-                }
-            }
-        }
-
-        // The tune: the game's motif, a tone down, each of its beats a quaver and three quarters long, so
-        // its two halves take a bar of seven each. Quiet: once, on the reeds, from the fifth bar. Hunted:
-        // on brass in octaves from the third bar and the eleventh.
-        const float stretch = 1.75f;
-        foreach (int bar in tense ? (int[])[2, 10] : [4])
-        {
-            foreach ((int note, float at, float held) in Motif)
-            {
-                float when = bar * 7f + at * stretch, quavers = held * stretch;
+                // Calm, the palm stays on the strings and the chords are left to the squeezebox.
                 if (tense)
                 {
-                    voices.Add(Horn(note + FreighterShift, when * quaver, quavers * quaver, 0.17f));
-                    voices.Add(Horn(note + FreighterShift - 12, when * quaver, quavers * quaver, 0.13f));
+                    band.Riff([stroke], start, root);
                 }
                 else
                 {
-                    Reed(note + FreighterShift + 12, when, quavers, 0.075f, attack: 0.05f);
+                    band.Chug(root + stroke.Step, start + stroke.At, stroke.How == 'm' ? 0.8f : 1f);
                 }
+
+                int note = root + stroke.Step - 12;
+                band.Bass(note < 30 ? note + 12 : note, start + stroke.At, MathF.Min(stroke.For, 1.8f), stroke.How == 'm' ? 0.8f : 1f);
+            }
+
+            // The squeezebox: breathed in for half the bar and out for the other, the chord's fifth and its octave.
+            foreach (float at in (float[])[0f, 6f])
+            {
+                band.Reeds(root + 19, start + at, 5.6f, tense ? 0.035f : 0.06f);
+                band.Reeds(root + 24, start + at, 5.6f, tense ? 0.03f : 0.05f);
             }
         }
 
-        SfxPreset preset = new(name, voices) { Volume = tense ? 0.6f : 0.56f, TailSeconds = tense ? 0.35f : 0.8f, TailAmount = tense ? 0.2f : 0.35f };
-        return ToLoop(Synth.Render(preset, sampleRate), FreighterQuavers * quaver, sampleRate);
+        foreach ((int bar, float at, float held, int note) in FreighterTune)
+        {
+            band.Reeds(note, bar * 12f + at, held, tense ? 0.07f : 0.15f);
+        }
+
+        if (tense)
+        {
+            band.LeadTune(FreighterTune, 12f);
+        }
+
+        return band.Mix(tense ? new BandMix { Level = ScoreTenseLevel } : new BandMix { Level = ScoreCalmLevel, RhythmDrive = RhythmDriveCalm, Rhythm = 0.4f });
     }
 }
