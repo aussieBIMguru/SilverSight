@@ -25,14 +25,63 @@ public static partial class Freighter
     /// <inheritdoc cref="MastStanding"/>
     public static IReadOnlyList<string> MastFallen { get; } = ["mast.fallen", "mast.stump"];
 
-    /// <summary>The boat while it hangs in its davits, and once it is on the water.</summary>
-    public static IReadOnlyList<string> BoatHung { get; } = ["boat.hung.hull", "boat.hung.cover", "boat.hung.fall.fore", "boat.hung.fall.aft"];
+    /// <summary>
+    /// The boat while it hangs in its davits, and once it is on the water: the same parts twice. The
+    /// first set is only looked at and goes down the falls over <see cref="BoatSeconds"/> when they are
+    /// worked; the second is solid, and is there when the first has arrived.
+    /// </summary>
+    public static IReadOnlyList<string> BoatHung { get; } = BoatParts("boat.hung");
 
     /// <inheritdoc cref="BoatHung"/>
-    public static IReadOnlyList<string> BoatDown { get; } = ["boat.down.boards", "boat.down.north", "boat.down.south", "boat.down.bow", "boat.down.stern", "boat.down.thwart", "boat.down.engine"];
+    public static IReadOnlyList<string> BoatDown { get; } = BoatParts("boat.down");
+
+    /// <summary>The falls from the davits' arms to the boat as it hangs, which go down with it; and the length paid out above them, there once it is down.</summary>
+    public static IReadOnlyList<string> BoatFalls { get; } = ["boat.fall.fore", "boat.fall.aft"];
+
+    /// <inheritdoc cref="BoatFalls"/>
+    public static IReadOnlyList<string> BoatFallsOut { get; } = ["boat.fall.out.fore", "boat.fall.out.aft"];
+
+    /// <summary>Where the boat lies along her side, bow and stern; its beam; how far it hangs above the water; and the seconds it takes to go down. The last is a first guess.</summary>
+    public const float BoatBow = 110.4f, BoatStern = 116.4f, BoatBeam = 2.2f, BoatHangs = UpperY + 1f - BoatY, BoatSeconds = 6f;
+
+    private static readonly float[] DavitsAt = [111.8f, 115.2f];
+
+    private static string[] BoatParts(string prefix) =>
+        [.. ((string[])["hull", "north.fore", "north.aft", "south", "bow.1", "bow.2", "stern", "thwart.1", "thwart.2", "engine"]).Select(part => $"{prefix}.{part}")];
+
+    /// <summary>The boat's parts, with its bottom boards at a height: solid for the one on the water, only looked at for the one in the davits.</summary>
+    private static void BuildBoatAt(LevelBuilder b, string room, IReadOnlyList<string> names, float boards, float bottom, float z0, bool solid)
+    {
+        float x0 = BoatBow, x1 = BoatStern, z1 = z0 + BoatBeam, gunwale = boards + 0.55f;
+        void Part(int i, Vector3 min, Vector3 max, string texture, float metres, bool inside = true)
+        {
+            // Her bow reaches past the boat's own place, and a solid thing may not leave its room.
+            if (solid && inside)
+            {
+                b.Barrier(names[i], room, min, max, texture, metres);
+            }
+            else
+            {
+                b.Staged(names[i], room, min, max, texture, metres);
+            }
+        }
+
+        // The gunwale on the ship's side is in two lengths: the ladder's foot comes aboard between them.
+        Part(0, new Vector3(x0, bottom, z0), new Vector3(x1, boards, z1), "boat_hull", 1.15f);
+        Part(1, new Vector3(x0, boards, z0), new Vector3(113.6f, gunwale, z0 + 0.12f), "boat_hull", 0.55f);
+        Part(2, new Vector3(115f, boards, z0), new Vector3(x1, gunwale, z0 + 0.12f), "boat_hull", 0.55f);
+        Part(3, new Vector3(x0, boards, z1 - 0.12f), new Vector3(x1, gunwale, z1), "boat_hull", 0.55f);
+        Part(4, new Vector3(x0 - 0.5f, bottom, z0 + 0.35f), new Vector3(x0, gunwale, z1 - 0.35f), "boat_hull", 1.15f, inside: false);
+        Part(5, new Vector3(x0 - 0.9f, bottom, z0 + 0.75f), new Vector3(x0 - 0.5f, gunwale, z1 - 0.75f), "boat_hull", 1.15f, inside: false);
+        Part(6, new Vector3(x1 - 0.12f, boards, z0 + 0.12f), new Vector3(x1, gunwale, z1 - 0.12f), "boat_hull", 0.55f);
+        Part(7, new Vector3(111f, boards, z0 + 0.12f), new Vector3(111.3f, boards + 0.35f, z1 - 0.12f), "wood_dark", 1f);
+        Part(8, new Vector3(112.6f, boards, z0 + 0.12f), new Vector3(112.9f, boards + 0.35f, z1 - 0.12f), "wood_dark", 1f);
+        Part(9, new Vector3(115.4f, boards, z0 + 0.7f), new Vector3(116.1f, boards + 0.6f, z1 - 0.7f), "engine", 0.8f);
+    }
 
     /// <summary>What the screen says as the mast goes, as she loses way, and as the boat reaches the water.</summary>
-    public const string MastDown = "HER WIRELESS MAST IS DOWN", LeeDoorOpens = "SHE IS LOSING WAY: THE WIND IS OFF THE LEE DOOR", BoatIsDown = "THE BOAT IS ON THE WATER: THE GATE TO THE LADDER IS OPEN";
+    public const string MastDown = "HER WIRELESS MAST IS DOWN", LeeDoorOpens = "SHE IS LOSING WAY: THE WIND IS OFF THE LEE DOOR", BoatGoing = "THE BOAT IS GOING DOWN ITS FALLS",
+        BoatIsDown = "THE BOAT IS ON THE WATER: THE GATE TO THE LADDER IS OPEN";
 
     /// <summary>Seconds of fuse on the mast's charge: long enough to get round the house's corner. A first guess.</summary>
     public const float MastFuseSeconds = 8f;
@@ -42,8 +91,9 @@ public static partial class Freighter
 
     private const float CabinTop = UpperY + 2.4f, BridgeTop = BridgeY + 2.4f, HouseTop = BridgeTop + 0.4f;
 
-    private static readonly RoomLook CabinLook = new("ship_cabin", "ship_lino", "ceiling_panels");
-    private static readonly RoomLook BridgeLook = new("ship_cabin", "parquet", "ceiling_panels");
+    // A steel deckhead, not a ceiling of tiles: R34, when the house read as an office.
+    private static readonly RoomLook CabinLook = new("ship_cabin", "ship_lino", "metal_panel");
+    private static readonly RoomLook BridgeLook = new("ship_cabin", "floor_planks", "metal_panel");
     private static readonly RoomLook Outside = new("ship_house", "ship_deck", "ship_house");
 
     private static RoomDef Cabin(RoomDef room) => room with
@@ -65,22 +115,27 @@ public static partial class Freighter
         LevelBuilder b = s.Builder;
         // The gallery is three pieces of deck: where the gangway lands, and what lies to port and to
         // starboard of it. A railed side with an opening in it is drawn as a wall all the way along, so
-        // the piece the gangway comes onto has no rail of its own and the other two have no opening in
-        // theirs. Each draws the house's front as far up as the bridge deck; above that the front is the
-        // wheelhouse's, and is built round its windows (BuildHull).
-        RoomDef Front(RoomDef room, params int[] rails) => Against(room, East, rails) with { CeilingY = BridgeY - 0.2f };
+        // the piece the gangway comes onto has no rail of its own, and the other two are railed only to
+        // seaward: their forward sides are joined through a rail to the gap below (R34), so that the
+        // deck cargo and all of her forward of it are seen from here. Each draws the house's front to
+        // its top, with an opening wherever one of the wheelhouse's windows looks out through it.
+        RoomDef Front(RoomDef room, params int[] rails) => Against(room, East, rails);
         string gallery = b.Box(Gallery, HouseX, 7f, FrontX, 9f, UpperY, HouseTop, Outside, room => Front(room));
-        string port = b.Box(GalleryPort, HouseX, 0f, FrontX, 7f, UpperY, HouseTop, Outside, room => Front(room, North, West));
-        string starboard = b.Box(GalleryStarboard, HouseX, 9f, FrontX, Beam, UpperY, HouseTop, Outside, room => Front(room, South, West));
+        string port = b.Box(GalleryPort, HouseX, 0f, FrontX, 7f, UpperY, HouseTop, Outside, room => Front(room, North));
+        string starboard = b.Box(GalleryStarboard, HouseX, 9f, FrontX, Beam, UpperY, HouseTop, Outside, room => Front(room, South));
         b.Link(Gangway, gallery);
         b.Link(gallery, port);
         b.Link(gallery, starboard);
+        b.Link(GapPort, port, fence: true);
+        b.Link(GapStarboard, starboard, fence: true);
 
+        // The pantry and the master's cabin stop short of the alleyway's after end: the engine room's
+        // two casings stand there (Freighter.Engine.cs).
         string alley = b.Box(Alley, FrontX + Wall, 7f, 119.5f, 9f, UpperY, CabinTop, CabinLook, Cabin);
         string mess = b.Box(Mess, FrontX + Wall, 2f + Wall, 113f, 7f - Wall, UpperY, CabinTop, CabinLook, Cabin);
-        string pantry = b.Box(Pantry, 113f + Wall, 2f + Wall, 119f, 7f - Wall, UpperY, CabinTop, CabinLook, Cabin);
+        string pantry = b.Box(Pantry, 113f + Wall, 2f + Wall, CasingX - Wall, 7f - Wall, UpperY, CabinTop, CabinLook, Cabin);
         string wireless = b.Box(Wireless, FrontX + Wall, 9f + Wall, 109f, 14f - Wall, UpperY, CabinTop, CabinLook, Cabin);
-        string master = b.Box(MasterCabin, 109f + Wall, 9f + Wall, 118f, 14f - Wall, UpperY, CabinTop, new RoomLook("ship_cabin", "carpet_red", "ceiling_panels"), Cabin);
+        string master = b.Box(MasterCabin, 109f + Wall, 9f + Wall, CasingX - Wall, 14f - Wall, UpperY, CabinTop, new RoomLook("ship_cabin", "carpet_red", "metal_panel"), Cabin);
         b.Doorway(gallery, alley, new Vector2(FrontX + Wall / 2f, 8f), 1.2f, 2.1f, Frame, SteelDoor);
         b.Doorway(alley, mess, new Vector2(108f, 7f - Wall / 2f), 1.2f, 2.1f, Frame, CabinDoor);
         b.Doorway(mess, pantry, new Vector2(113f + Wall / 2f, 4.5f), 1.1f, 2.1f, Frame, CabinDoor);
@@ -150,16 +205,27 @@ public static partial class Freighter
         });
 
         // The windows: three forward, over the gallery and the whole length of her, and one each side.
+        // Each is a sliver of open air in the thickness of the wall, glazed on the wheelhouse's side, and
+        // open on its far side to the gallery below: so the gallery, the gap, the deck cargo and all of
+        // her forward of it are drawn through the glass (R34: the panes were a solid sheet, and nothing
+        // lay beyond them to be seen).
         const float sill = 0.9f, glassHead = 2.1f;
-        void Window(string id, float x0, float z0, float x1, float z1)
+        void Window(string id, float x0, float z0, float x1, float z1, params string[] beyond)
         {
-            string air = b.Box(id, x0, z0, x1, z1, BridgeY + sill, BridgeY + sill, Outside, room => Open(room) with { RailTexture = "glass", RailHeight = glassHead - sill });
+            string air = b.Box(id, x0, z0, x1, z1, BridgeY + sill, BridgeY + sill, Outside, room => Open(room) with { RailTexture = "glass_wall", RailHeight = glassHead - sill });
             b.Link(wheelhouse, air, fence: true, head: BridgeY + glassHead);
+            foreach (string deck in beyond)
+            {
+                b.Link(air, deck, head: BridgeY + glassHead);
+            }
         }
 
-        Window("wheelhouse.win.1", FrontX, 2.9f, FrontX + Wall, 6f);
-        Window("wheelhouse.win.2", FrontX, 6.5f, FrontX + Wall, 9.5f);
-        Window("wheelhouse.win.3", FrontX, 10f, FrontX + Wall, 13.1f);
+        Window("wheelhouse.win.1", FrontX, 2.9f, FrontX + Wall, 6f, GalleryPort);
+        // The middle one stands over the house's front door, and one stretch of a room's side can have
+        // only one opening in it: so it opens onto the gallery at its two ends, either side of the door.
+        // That is enough: what is seen through an opening is drawn whole.
+        Window("wheelhouse.win.2", FrontX, 6.5f, FrontX + Wall, 9.5f, GalleryPort, GalleryStarboard);
+        Window("wheelhouse.win.3", FrontX, 10f, FrontX + Wall, 13.1f, GalleryStarboard);
         Window("wheelhouse.win.port", 104.2f, 2f, 108.8f, 2f + Wall);
 
         // The telegraph, at the forward windows beside the wheel.
@@ -216,40 +282,39 @@ public static partial class Freighter
         b.Link(head, steps[0]);
         b.Link(steps[^1], foot);
 
-        // The boat's place on the water: nothing but sea until the boat is there.
-        string boat = b.Box(Boat, 110.4f, outboard, 116.4f, outboard + 2.2f, SeaY + 0.02f, SeaY + 0.02f, new RoomLook("hull_rust", "sea_storm", "hull_rust"),
-            room => Open(room) with { RailEdges = [North, East, South, West], RailHeight = 0.05f, FloorFlow = Swell, TextureMetres = 8f });
+        // The boat's place on the water: a floor under the sea, which nobody stands on. What is stood on
+        // is the boat, once it is there. Under the sea and not at it, because the sea leans and lifts
+        // (SeaSway) and a patch of it that did not would show.
+        string boat = b.Box(Boat, BoatBow, outboard, BoatStern, outboard + BoatBeam, SeaY - 0.75f, SeaY - 0.75f, new RoomLook("hull_rust", "sea_storm", "hull_rust"),
+            room => Open(room) with { RailEdges = [North, East, South, West], RailHeight = 0.05f, TextureMetres = 8f });
         b.Link(foot, boat);
 
-        // On the water: boards to stand on, her sides, a thwart and the engine's box.
-        float z0 = outboard, z1 = outboard + 2.2f, x0 = 110.4f, x1 = 116.4f, gunwale = BoatY + 0.55f;
-        b.Barrier(BoatDown[0], boat, new Vector3(x0, SeaY - 0.3f, z0), new Vector3(x1, BoatY, z1), "floor_planks", 1.2f);
-        b.Barrier(BoatDown[1], boat, new Vector3(x0, BoatY, z0), new Vector3(113.6f, gunwale, z0 + 0.12f), "hull_plate", 1.5f);
-        b.Barrier(BoatDown[2], boat, new Vector3(x0, BoatY, z1 - 0.12f), new Vector3(x1, gunwale, z1), "hull_plate", 1.5f);
-        b.Staged(BoatDown[3], boat,new Vector3(x0 - 0.9f, SeaY - 0.2f, z0 + 0.3f), new Vector3(x0, gunwale, z1 - 0.3f), "hull_plate", 1.2f);
-        b.Barrier(BoatDown[4], boat, new Vector3(x1 - 0.12f, BoatY, z0 + 0.12f), new Vector3(x1, gunwale, z1 - 0.12f), "hull_plate", 1.2f);
-        b.Barrier(BoatDown[5], boat, new Vector3(112.2f, BoatY, z0 + 0.12f), new Vector3(112.5f, BoatY + 0.35f, z1 - 0.12f), "floor_planks", 1f);
-        b.Barrier(BoatDown[6], boat, new Vector3(115.3f, BoatY, z0 + 0.7f), new Vector3(116.1f, BoatY + 0.6f, z1 - 0.7f), "console", 0.8f);
+        // The boat, twice over: hanging in the davits, which is only looked at and goes down its falls
+        // when they are worked (MissionDef.Changes), and on the water, which is solid and is there once
+        // the other has arrived. They are the same shape, so one becomes the other unseen.
+        float hung = UpperY + 1f;
+        BuildBoatAt(b, boat, BoatHung, hung, hung - 0.7f, outboard, solid: false);
+        BuildBoatAt(b, boat, BoatDown, BoatY, SeaY - 0.75f, outboard, solid: true);
 
-        // In the davits: outboard of the ladder, clear of it, under its cover.
-        const float hungY = UpperY + 0.5f, hz0 = outboard + 0.2f, hz1 = outboard + 2.4f;
-        b.Staged(BoatHung[0], head, new Vector3(116.4f, hungY, hz0), new Vector3(122.4f, hungY + 0.9f, hz1), "hull_plate", 1.5f);
-        b.Staged(BoatHung[1], head, new Vector3(116.3f, hungY + 0.9f, hz0 - 0.05f), new Vector3(122.5f, hungY + 1.05f, hz1 + 0.05f), "hatch_tarp", 2f);
-        b.Staged(BoatHung[2], head, new Vector3(117f, hungY + 1.05f, hz0 + 1f), new Vector3(117.08f, UpperY + 3.2f, hz0 + 1.08f), "gun_steel", 1f);
-        b.Staged(BoatHung[3], head,new Vector3(121.8f, hungY + 1.05f, hz0 + 1f), new Vector3(121.88f, UpperY + 3.2f, hz0 + 1.08f), "gun_steel", 1f);
-
-        // The davits themselves stay: two arms over the side, and the winch that works the falls.
-        foreach ((string name, float x) in ((string, float)[])[("fore", 117f), ("aft", 121.8f)])
+        // The davits themselves stay: two posts on her side outboard of the rail, an arm from each over
+        // the boat, and the falls: a length from each arm to the boat as it hangs, which goes down
+        // with it, and the length paid out above that, which is there once it is on the water.
+        float armY = UpperY + 3.3f, fallZ = outboard + BoatBeam / 2f, gunwale = 0.55f;
+        for (int i = 0; i < DavitsAt.Length; i++)
         {
-            b.Scenery($"davit.{name}.post", BoatDeck, new Vector3(x - 0.12f, UpperY, Beam - 0.5f), new Vector3(x + 0.12f, UpperY + 3.3f, Beam - 0.26f), "hull_rust", 1f);
-            b.Scenery($"davit.{name}.arm", BoatDeck, new Vector3(x - 0.1f, UpperY + 3.2f, Beam - 0.5f), new Vector3(x + 0.1f, UpperY + 3.4f, hz0 + 1.2f), "hull_rust", 1f);
+            float x = DavitsAt[i];
+            string name = i == 0 ? "fore" : "aft";
+            b.Scenery($"davit.{name}.post", BoatDeck, new Vector3(x - 0.12f, UpperY - 0.6f, Beam + 0.02f), new Vector3(x + 0.12f, armY + 0.1f, Beam + 0.24f), "hull_rust", 1f);
+            b.Scenery($"davit.{name}.arm", BoatDeck, new Vector3(x - 0.1f, armY - 0.1f, Beam + 0.02f), new Vector3(x + 0.1f, armY + 0.1f, fallZ + 0.1f), "hull_rust", 1f);
+            b.Staged(BoatFalls[i], boat, new Vector3(x - 0.03f, hung + gunwale, fallZ - 0.03f), new Vector3(x + 0.03f, armY - 0.1f, fallZ + 0.03f), "gun_steel", 1f);
+            b.Staged(BoatFallsOut[i], boat, new Vector3(x - 0.03f, armY - 0.1f - (hung - BoatY), fallZ - 0.03f), new Vector3(x + 0.03f, armY - 0.1f, fallZ + 0.03f), "gun_steel", 1f);
         }
 
         b.Prop("boat.falls.drum", BoatDeck, new Vector3(118.9f, UpperY, 14.02f), new Vector3(119.9f, UpperY + 1f, 14.5f), "hull_rust", 0.8f);
         b.Device(new DeviceDef
         {
             Id = Falls, Room = BoatDeck, Position = new Vector3(119.4f, UpperY + 1.2f, 14.53f), Kind = DeviceKind.Recorder, UseSeconds = FallsSeconds, Needed = true, Armoured = true,
-            Says = new DeviceWords("LOWER THE BOAT", "THE BOAT IS DOWN", BoatIsDown),
+            Says = new DeviceWords("LOWER THE BOAT", "LOWERED", BoatGoing),
         });
 
         // What says whose she really is: beside the ladder's head, where a load mark goes, a ring with

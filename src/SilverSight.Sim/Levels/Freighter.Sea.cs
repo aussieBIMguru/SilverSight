@@ -4,9 +4,11 @@ using SilverSight.Sim.World;
 namespace SilverSight.Sim.Levels;
 
 // The sea she is in, and what of her is only looked at from her own deck: her plating down to the
-// water, her stem and her stern, the mass of the house under its upper deck, its roof and her funnel.
-// She stands still and the sea goes by her (TRAIN's rule): the water itself, and breaking crests on
-// both sides that come up from ahead, pass, and come round again. Ring the telegraph and it all slows.
+// water, her stem and her stern, the house under its upper deck, its roof and her funnel.
+// She stands still and the sea goes by her (TRAIN's rule): the water itself, breaking crests on both
+// sides that come up from ahead, pass, and come round again, the wash along her plating, and seas that
+// lift to her rail. Ring the telegraph and it all slows. And she rolls (R34): the sea leans and lifts
+// round her (SeaSwayDef), since she herself cannot.
 public static partial class Freighter
 {
     /// <summary>How fast the sea goes by, in metres a second: about twelve knots into the weather. A first guess.</summary>
@@ -21,8 +23,17 @@ public static partial class Freighter
     /// <inheritdoc cref="Swell"/>
     public static readonly Vector3 SeaLight = new(0.55f, 0.6f, 0.68f);
 
-    /// <summary>How many crests go by on each side of her.</summary>
-    public const int CrestsASide = 16;
+    /// <summary>How fast the water on the well deck runs across it, in metres a second. A first guess.</summary>
+    public static readonly Vector2 Awash = new(0.5f, 2.2f);
+
+    /// <summary>
+    /// Her roll, as the sea shows it: how far it leans each way and how long a roll takes, how far it
+    /// lifts and how long that takes. Small, so that the boat on the water is never under it. First guesses.
+    /// </summary>
+    public static readonly SeaSwayDef Roll = new(Beam / 2f) { RollDegrees = 1.4f, RollSeconds = 9f, HeaveMetres = 0.12f, HeaveSeconds = 6.3f };
+
+    /// <summary>How many crests go by on each side of her, each of them two boards crossed; how many lengths of wash along each side; and how many seas lift to her weather rail.</summary>
+    public const int CrestsASide = 16, WashASide = 9, SeasAtTheRail = 5;
 
     private static void BuildSea(Site s)
     {
@@ -32,11 +43,33 @@ public static partial class Freighter
             bool port = i % 2 == 0;
             float along = SeaFrom + SeaSpan * (i / 2 + Chance(i, 1) * 0.7f) / CrestsASide;
             float off = 5f + Chance(i, 2) * 38f, wide = 7f + Chance(i, 3) * 9f, high = 1.1f + Chance(i, 4) * 1.3f;
-            float z = port ? -off : Beam + off;
+            float z = port ? -off : Beam + off, turn = (port ? -1f : 1f) * (18f + Chance(i, 5) * 30f);
 
-            // Each stands across the way she is going, turned a little, so its face is seen from the deck.
-            b.Passing($"sea.crest.{i + 1}", Well, new Vector3(along, SeaY - 0.15f, z - wide / 2f), new Vector3(along + 0.25f, SeaY + high, z + wide / 2f), "wave_crest", MathF.Max(wide, high),
-                (port ? -1f : 1f) * (18f + Chance(i, 5) * 30f));
+            // Each is two boards crossed, so that it has a face whichever way it is looked at; and each
+            // goes well down under the water, so that when the sea drops away from it it is not left
+            // standing on nothing.
+            Vector3 min = new(along, SeaY - 1.7f, z - wide / 2f), max = new(along + 0.25f, SeaY + high, z + wide / 2f);
+            b.Passing($"sea.crest.{i + 1}", Well, min, max, "wave_crest", MathF.Max(wide, high + 1.7f), turn);
+            b.Passing($"sea.crest.{i + 1}.cross", Well, min, max with { Y = SeaY + high * 0.8f }, "wave_crest", MathF.Max(wide, high + 1.7f), turn + (port ? 62f : -62f));
+        }
+
+        // The wash along her plating: flat lengths of foam lying on the water against each side, going aft.
+        for (int i = 0; i < WashASide * 2; i++)
+        {
+            bool port = i % 2 == 0;
+            float along = SeaFrom + SeaSpan * (i / 2 + Chance(i, 11) * 0.6f) / WashASide;
+            float length = 5f + Chance(i, 12) * 7f, wide = 1.2f + Chance(i, 13) * 1.6f;
+            float inner = port ? -0.25f - wide : Beam + 0.25f;
+            b.Passing($"sea.wash.{i + 1}", Well, new Vector3(along, SeaY + 0.02f, inner), new Vector3(along + length, SeaY + 0.1f, inner + wide), "river_foam", 2.5f);
+        }
+
+        // Seas that lift to her weather rail, the port one, and go aft along it: the top of one shows
+        // over the deck's edge as it passes. These are what come aboard over the well deck.
+        for (int i = 0; i < SeasAtTheRail; i++)
+        {
+            float along = SeaFrom + SeaSpan * (i + Chance(i, 21) * 0.5f) / SeasAtTheRail;
+            float length = 6f + Chance(i, 22) * 5f, high = 0.5f + Chance(i, 23) * 0.5f;
+            b.Passing($"sea.rail.{i + 1}", Well, new Vector3(along, SeaY - 1.5f, -1.5f), new Vector3(along + length, MainY + high, -0.35f), "wave_crest", length);
         }
     }
 
@@ -76,16 +109,23 @@ public static partial class Freighter
         b.Scenery("poop.sternlight", BoatDeck, new Vector3(Length - 0.7f, MainY + 1.6f, 7.85f), new Vector3(Length - 0.45f, MainY + 1.85f, 8.15f), "lamp_white_glow", 0.3f);
         b.Scenery("poop.capstan", BoatDeck, new Vector3(131f, MainY, 7.2f), new Vector3(132.6f, MainY + 1.1f, 8.8f), "hull_rust", 1f);
 
-        // Under the gangway: the strip of deck between the cargo and the house, and the cargo's aft face.
-        b.Scenery("gap.deck", Gangway, new Vector3(GapX, MainY - 0.14f, 0f), new Vector3(HouseX, MainY, Beam), "ship_deck", 2f);
-        b.Scenery("gap.stack.n", Gangway, new Vector3(GapX, MainY, 0f), new Vector3(GapX + 0.05f, UpperY - 0.04f, 5.5f), "container_green_doors", 2.6f);
-        b.Scenery("gap.stack.m", Gangway, new Vector3(GapX, MainY, 5.5f), new Vector3(GapX + 0.05f, UpperY - 0.04f, 11.6f), "container_rust_doors", 2.6f);
-        b.Scenery("gap.stack.s", Gangway, new Vector3(GapX, MainY, 11.6f), new Vector3(GapX + 0.05f, UpperY - 0.04f, Beam), "container_blue_doors", 2.6f);
-        b.Scenery("gap.drums", Gangway, new Vector3(97.2f, MainY, 2f), new Vector3(99f, MainY + 1.1f, 4.4f), "drum", 1.1f);
-        b.Scenery("gap.coil", Gangway, new Vector3(97f, MainY, 11.5f), new Vector3(98.6f, MainY + 0.5f, 13.1f), "rope_rail", 0.6f);
+        // Aft of the deck cargo: the stack's after face, in its containers' doors, and what lies on the
+        // strip of deck under the gangway.
+        b.Scenery("gap.stack.n", GapPort, new Vector3(GapX, MainY, 0f), new Vector3(GapX + 0.05f, UpperY - 0.04f, 5.6f), "container_green_doors", 2.6f);
+        b.Scenery("gap.stack.m", GapPort, new Vector3(GapX, MainY, 5.6f), new Vector3(GapX + 0.05f, UpperY - 0.04f, 11.6f), "container_rust_doors", 2.6f);
+        b.Scenery("gap.stack.s", GapStarboard, new Vector3(GapX, MainY, 11.6f), new Vector3(GapX + 0.05f, UpperY - 0.04f, Beam), "container_blue_doors", 2.6f);
+        b.Scenery("gap.under", GapPort, new Vector3(GapX + 0.05f, MainY - 0.14f, 7f), new Vector3(HouseX, MainY, 9f), "ship_deck", 2f);
+        b.Scenery("gap.drums", GapPort, new Vector3(97.2f, MainY, 2f), new Vector3(99f, MainY + 1.1f, 4.4f), "drum", 1.1f);
+        b.Scenery("gap.coil", GapStarboard, new Vector3(97f, MainY, 11.5f), new Vector3(98.6f, MainY + 0.5f, 13.1f), "rope_rail", 0.6f);
 
-        // The house below its upper deck: one mass, with nothing of the level inside it at that height.
-        b.Scenery("house.lower", Gallery, new Vector3(HouseX, MainY, 0f), new Vector3(AftX, UpperY - 0.05f, Beam), "ship_house", 2.8f);
+        // The house below its upper deck, as four faces and not one mass: the engine room is inside it
+        // (R34). And the side decks at the level of the upper deck, which nothing else draws.
+        b.Scenery("house.lower.front", Gallery, new Vector3(HouseX, MainY, 0f), new Vector3(HouseX + skin, UpperY - 0.05f, Beam), "ship_house", 2.8f);
+        b.Scenery("house.lower.aft", BoatDeck, new Vector3(AftX - skin, MainY, 0f), new Vector3(AftX, UpperY - 0.05f, Beam), "ship_house", 2.8f);
+        b.Scenery("house.lower.port", Gallery, new Vector3(HouseX, MainY, 0f), new Vector3(AftX, UpperY - 0.05f, skin), "ship_house", 2.8f);
+        b.Scenery("house.lower.starboard", BoatDeck, new Vector3(HouseX, MainY, Beam - skin), new Vector3(AftX, UpperY - 0.05f, Beam), "ship_house", 2.8f);
+        b.Scenery("house.sidedeck.port.deck", Gallery, new Vector3(FrontX, UpperY - 0.2f, 0f), new Vector3(AftX, UpperY - 0.05f, 2f), "ship_deck", 2f);
+        b.Scenery("house.sidedeck.starboard.deck", BoatDeck, new Vector3(FrontX, UpperY - 0.2f, 14f), new Vector3(114.2f, UpperY - 0.05f, Beam), "ship_deck", 2f);
 
         // The wheelhouse's front, over the gallery: plating below the windows and above them, and a pier
         // at each end and between each pair. The glass itself is the wheelhouse's (BuildBridge).

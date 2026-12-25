@@ -25,4 +25,7 @@ public sealed record UnlockDef(string After, Vector2 Door, float Y)
 
     /// <summary>True for a door that opens by itself as it lets go (COUNTDOWN's shutters): nobody has to try it to find out.</summary>
     public bool Opens { get; init; }
+
+    /// <summary>Seconds after the objective is done before the door lets go: for something that has first to arrive (FREIGHTER's boat, going down its falls).</summary>
+    public float AfterSeconds { get; init; }
 }

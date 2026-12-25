@@ -77,4 +77,10 @@ public sealed class LevelState
 
     /// <summary>True while the alarm is ringing. Lights marked as alarm beacons shine only then.</summary>
     public bool AlarmOn { get; set; }
+
+    /// <summary>
+    /// How far each prop is drawn from its own place, in metres, or null while nothing in the level has
+    /// moved: a boat going down its falls (<see cref="SceneChangeDef.Moves"/>). Only looked at.
+    /// </summary>
+    public System.Numerics.Vector3[]? PropShift { get; set; }
 }

@@ -237,6 +237,8 @@ Not seen or heard:
 
 ## Feedback
 
+Reviewed and fixed in [`R34_FREIGHTER.md`](R34_FREIGHTER.md) (25 Dec 2026).
+
 ## Result
 
 Built as a base level; waiting for Gavin to play it. What he should look at first: whether six doors in 140 m is too many stops, whether the holds are a fight or a corridor, and whether 34 and six pairs is right for a ship this size.

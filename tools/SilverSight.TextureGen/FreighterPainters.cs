@@ -351,4 +351,120 @@ internal static class FreighterPainters
         canvas.Rect(38, 50, 3, 5, white).Rect(43, 50, 5, 5, white).Rect(50, 50, 3, 5, white);
         return canvas.Quantise(Join(Ramp(steel, 5, 0.8f, 1.15f), [band, yellow, ink, white, bolt]));
     }
+
+    /// <summary>
+    /// A deck with the sea running across it (R34): dark water with the red plating showing through in
+    /// the troughs, and streaks and rags of foam drawn out the way it runs. It is slid across the well
+    /// deck, so it tiles both ways.
+    /// </summary>
+    public static Canvas DeckAwash()
+    {
+        Rgba water = C(0x1C2A34), deep = C(0x121C24), oxide = C(0x4A322C), foam = C(0xB8C4C8), spume = C(0x6C7E86);
+        return new Canvas(S, S).Paint((x, y) =>
+        {
+            float streak = Noise.Stretched(x, y, S, 4, 16, 921), rag = Noise.Cloud(x, y, S, 8, 922), depth = Noise.Cloud(x, y, S, 16, 923);
+            if (streak > 0.72f && rag > 0.42f)
+            {
+                return rag > 0.6f ? foam : spume;
+            }
+
+            if (depth < 0.3f)
+            {
+                // A trough: the deck shows through, and its welds.
+                return x % 32 == 0 || y % 32 == 0 ? deep : Worn(oxide, x, y, S, 8, 924, 0.1f);
+            }
+
+            return streak > 0.6f ? spume.Scaled(0.7f) : water.Mixed(deep, depth - 0.3f);
+        }).Quantise(Join(Ramp(water, 4, 0.75f, 1.25f), Ramp(oxide, 3, 0.8f, 1.1f), [deep, foam, spume, spume.Scaled(0.7f)]));
+    }
+
+    /// <summary>
+    /// A ship's wheel seen face on, not tiling, with the air between its spokes left clear: a wooden rim
+    /// with a brass band, eight spokes that run out past the rim as handles, a brass boss.
+    /// </summary>
+    public static Canvas ShipWheel()
+    {
+        Rgba wood = C(0x7A5230), dark = C(0x4A3018), brass = C(0xC8A848);
+        return new Canvas(S, S).Paint((x, y) =>
+        {
+            float dx = x + 0.5f - S / 2f, dy = y + 0.5f - S / 2f, far = MathF.Sqrt(dx * dx + dy * dy);
+            if (far < 5f)
+            {
+                return far < 2f ? dark : brass;
+            }
+
+            // Eight spokes: how far this pixel lies from the nearest of them, across it.
+            float angle = MathF.Atan2(dy, dx), nearest = MathF.Round(angle / (MathF.PI / 4f)) * (MathF.PI / 4f);
+            float across = MathF.Abs(MathF.Sin(angle - nearest)) * far;
+            bool spoke = across < 1.4f && far < 31f, handle = far > 25f;
+            if (far is > 19f and < 24.5f)
+            {
+                return far is > 21f and < 22.5f ? brass : spoke ? dark : wood;
+            }
+
+            return spoke ? (handle ? wood.Scaled(1.15f) : dark.Mixed(wood, 0.5f)) : Rgba.Clear;
+        }).Quantise([wood, wood.Scaled(1.15f), dark, dark.Mixed(wood, 0.5f), brass]);
+    }
+
+    /// <summary>
+    /// A ship's boat's side, across only: white planking laid in strakes, each casting a line of shadow
+    /// on the one below, a dark rubbing strake along the top, and a grab line looped along under it.
+    /// </summary>
+    public static Canvas BoatHull()
+    {
+        Rgba white = C(0xC4C8C0), shade = C(0x8A9090), strake = C(0x3A2A1E), line = C(0x9A8A5A), stain = C(0xA8A490);
+        return new Canvas(S, S).Paint((x, y) =>
+        {
+            if (y < 6)
+            {
+                return y == 5 ? strake.Scaled(0.7f) : strake;
+            }
+
+            // The grab line: a shallow loop every sixteen pixels.
+            int loop = 9 + (int)MathF.Round(3f * MathF.Sin(x % 16 * MathF.PI / 16f));
+            if (y == loop)
+            {
+                return line;
+            }
+
+            int plank = (y - 6) % 10;
+            if (plank == 9)
+            {
+                return shade;
+            }
+
+            return Noise.Hash(x / 3, y / 10, 931) > 0.9f && plank > 5 ? stain : Worn(white, x, y, S, 16, 932, 0.05f);
+        }).Quantise(Join(Ramp(white, 4, 0.85f, 1.08f), [shade, strake, strake.Scaled(0.7f), line, stain]));
+    }
+
+    /// <summary>
+    /// A port in a cabin's side, not tiling: the cream paint of the bulkhead, a brass ring with its
+    /// dogs, and black glass with rain running down it and one cold glint.
+    /// </summary>
+    public static Canvas ShipPort()
+    {
+        Rgba cream = C(0xA8A48C), brass = C(0xB89848), dog = C(0x7A6430), glass = C(0x0C1218), rain = C(0x3A4A58), glint = C(0x8A9AA8), shadow = C(0x6E6A58);
+        return new Canvas(S, S).Paint((x, y) =>
+        {
+            float dx = x + 0.5f - S / 2f, dy = y + 0.5f - S / 2f, far = MathF.Sqrt(dx * dx + dy * dy);
+            if (far > 27f)
+            {
+                return far < 29f && dy > 0f ? shadow : Worn(cream, x, y, S, 16, 941, 0.05f);
+            }
+
+            if (far > 20f)
+            {
+                // The ring, and a dog at each quarter.
+                bool atDog = (MathF.Abs(dx) < 3f || MathF.Abs(dy) < 3f) && far > 22f;
+                return atDog ? dog : far > 25.5f ? dog : brass;
+            }
+
+            if (dx is > -12f and < -7f && dy is > -13f and < -9f)
+            {
+                return glint;
+            }
+
+            return Noise.Hash(x, 0, 942) > 0.78f && Noise.Hash(x, y / 7, 943) > 0.4f ? rain : glass;
+        }).Quantise(Join(Ramp(cream, 3, 0.9f, 1.06f), [brass, dog, glass, rain, glint, shadow]));
+    }
 }

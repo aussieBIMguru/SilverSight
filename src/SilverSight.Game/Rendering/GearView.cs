@@ -346,12 +346,14 @@ public sealed class GearView : IDisposable
                 continue;
             }
 
-            N.Vector3 middle = (box.Min + box.Max) / 2f;
+            N.Vector3 middle = (box.Min + box.Max) / 2f + (state.PropShift is null ? N.Vector3.Zero : state.PropShift[prop]);
             world.SetFog(FogAt(level, room));
             if (box.Passing && level.Def.Passing is PassingDef passing)
             {
                 // It goes by: where it would be now if the land were moving, come round again when it leaves.
+                // On a sea that leans and lifts, it rides the water.
                 middle.X = passing.Where(middle.X, state.LandTravelled);
+                middle.Y += level.Def.Sky.SeaSway?.LiftAt(middle.Z, simSeconds) ?? 0f;
                 triangles += Box(device, world, texture, middle, (box.Max - box.Min).ToXna(), box.YawDegrees * MathF.PI / 180f, PassingLight);
                 continue;
             }

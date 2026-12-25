@@ -358,6 +358,10 @@ public static class TextureCatalog
         new("ship_chart", Tiling.None, FreighterPainters.ShipChart),
         new("load_mark", Tiling.None, FreighterPainters.LoadMark),
         new("cargo_case", Tiling.None, FreighterPainters.CargoCase),
+        new("deck_awash", Tiling.Both, FreighterPainters.DeckAwash),
+        new("ship_wheel", Tiling.None, FreighterPainters.ShipWheel),
+        new("boat_hull", Tiling.Across, FreighterPainters.BoatHull),
+        new("ship_port", Tiling.None, FreighterPainters.ShipPort),
     ];
 }
 
