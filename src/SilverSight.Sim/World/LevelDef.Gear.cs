@@ -183,6 +183,11 @@ public enum DeviceKind
     /// <see cref="DeviceDef.UseSeconds"/> is how long it takes.
     /// </summary>
     Recorder,
+    /// <summary>
+    /// A marked place where a trap is set (<see cref="TrapDef"/>): hold Use for <see cref="DeviceDef.UseSeconds"/>
+    /// with the thing its <see cref="DeviceDef.Key"/> names in your pockets. Done once. Its words are in <see cref="DeviceDef.Says"/>.
+    /// </summary>
+    TrapSpot,
 }
 
 /// <summary>A device's own words, where the usual ones do not fit.</summary>

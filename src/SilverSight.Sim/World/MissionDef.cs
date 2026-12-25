@@ -399,6 +399,9 @@ public sealed record MissionDef(string Title)
 
     /// <summary>What your handler says as you come to places, or as people go down: each once.</summary>
     public RadioCueDef[] Cues { get; init; } = [];
+
+    /// <summary>People who make for the way out by themselves once an objective is done (<see cref="LeaverDef"/>). Empty for none.</summary>
+    public LeaverDef[] Leavers { get; init; } = [];
 }
 
 /// <summary>One weapon of a starting loadout.</summary>
@@ -464,6 +467,9 @@ public sealed record HandoverDef(string Who, string Line)
 
     /// <summary>Seconds between the first line and <see cref="Then"/>.</summary>
     public float ThenSeconds { get; init; } = 7f;
+
+    /// <summary>The id of a weapon handed over as well, such as <c>halden_s</c>, or null: it comes to hand as one found does.</summary>
+    public string? Weapon { get; init; }
 }
 
 /// <summary>

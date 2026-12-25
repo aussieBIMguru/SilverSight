@@ -483,6 +483,9 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>The garrison's officer: the same grey, the peaked cap.</summary>
     public static Outfit GarrisonOfficer { get; } = Officer with { Name = "garrison_officer" };
 
+    /// <summary>Barnaby Quill (WORKSHOP): a white workshop coat, brown hair, no hat.</summary>
+    public static Outfit QuillLook { get; } = CoatMan with { Name = "quill", Face = "face_guard_b", Head = "hair_brown" };
+
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
     [
@@ -494,6 +497,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         Contractor, ContractorWoman, ContractorChief, Prisoner,
         SnowSmock,
         Garrison, GarrisonOfficer,
+        QuillLook,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

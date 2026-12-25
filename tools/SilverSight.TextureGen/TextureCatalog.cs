@@ -315,6 +315,19 @@ public static class TextureCatalog
         new("rock_snow", Tiling.Both, SummitPainters.RockSnow),
         new("snow_fresh", Tiling.Both, SummitPainters.SnowFresh),
         new("dome_white", Tiling.Both, SummitPainters.DomeWhite),
+
+        // WORKSHOP: a railway arch, its yard and a signal cabin
+        new("arch_brick", Tiling.Both, WorkshopPainters.ArchBrick),
+        new("arch_vault", Tiling.Both, WorkshopPainters.ArchVault),
+        new("yard_wall", Tiling.Across, WorkshopPainters.YardWall),
+        new("cobbles_wet", Tiling.Both, WorkshopPainters.CobblesWet),
+        new("bench_clutter", Tiling.None, WorkshopPainters.BenchClutter),
+        new("blueprint", Tiling.None, WorkshopPainters.Blueprint),
+        new("lathe_iron", Tiling.Both, WorkshopPainters.LatheIron),
+        new("lever_frame", Tiling.Across, WorkshopPainters.LeverFrame),
+        new("cabin_board", Tiling.Across, WorkshopPainters.CabinBoard),
+        new("gate_iron", Tiling.None, WorkshopPainters.GateIron),
+        new("train_side", Tiling.Across, WorkshopPainters.TrainSide),
     ];
 }
 
