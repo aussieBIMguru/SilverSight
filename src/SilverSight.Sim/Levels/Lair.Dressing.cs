@@ -270,8 +270,8 @@ public static partial class Lair
         }
 
         // (The baize doors at the far end of each aisle are real ones now: Lair.Service.cs.)
-        stand("service.back.trolley", ServiceBack, ServiceX1 - 0.9f, 3.2f, ServiceX1 - 0.2f, 4.4f, 0.9f, "crate_metal", 1.2f);
-        stand("service.back.linen", ServiceBack, ServiceX1 - 0.8f, 11.6f, ServiceX1 - 0.2f, 13.2f, 1.6f, "blanket", 1f);
+        stand("service.back.trolley", ServiceBack, BackX1 - 0.65f, 3.2f, BackX1 - 0.05f, 4.4f, 0.9f, "crate_metal", 1.2f);
+        stand("service.back.linen", ServiceBack, BackX1 - 0.6f, 11.6f, BackX1 - 0.05f, 13.2f, 1.6f, "blanket", 1f);
 
         // The letter: on a small table at the far end of the north aisle, with the post that came for him.
         stand("aisle.n.lettertable", AisleNorth, 282.2f, -0.8f, 283f, 0f, 0.6f, "wood_polished", 0.8f);

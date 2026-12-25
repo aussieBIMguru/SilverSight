@@ -210,8 +210,8 @@ public static partial class Lair
         }
 
         // Round the back of the lift: the way from one side to the other, and the way out if he is let go.
-        b.Pad("duel.way.back", ServiceBack, new Vector3(289.9f, FloorY, 8f), FaceNorth);
-        b.Pad(CorvaneLeavesBy, ServiceBack, new Vector3(289.9f, FloorY, 9.6f), FaceSouth);
+        b.Pad("duel.way.back", ServiceBack, new Vector3(290.4f, FloorY, 8f), FaceNorth);
+        b.Pad(CorvaneLeavesBy, ServiceBack, new Vector3(290.4f, FloorY, 9.6f), FaceSouth);
 
         // You start in the corner of the room behind the back door, out of the line of its doorway: the
         // two on the first ledge look straight down it now and then, and should not have you for nothing.

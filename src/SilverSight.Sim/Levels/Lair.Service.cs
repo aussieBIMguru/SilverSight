@@ -23,9 +23,14 @@ public static partial class Lair
     /// <summary>How high and how thick the galleries' balustrades are: a man stood at one shows from the chest up.</summary>
     public const float BalustradeHeight = 0.9f, BalustradeDepth = 0.2f;
 
-    private const float ServiceX0 = DiningX1 + Wall, ServiceX1 = 290.9f, ServiceHead = 2.8f, BackStairWidth = 1.1f, BackStairFoot = 1.2f;
+    /// <summary>How wide the passage is behind each walled length of a gallery, in metres.</summary>
+    public const float GalleryPassage = 1.3f;
+
+    private const float ServiceX0 = DiningX1 + Wall, ServiceHead = 2.8f, BackStairWidth = 1.1f, BackStairTread = 0.3f;
     private const int BackStairSteps = 17;
-    private const float BackStairTread = 0.3f;
+
+    /// <summary>Where the passage behind the lift begins and ends, west to east: the back stairs come down into its ends.</summary>
+    private const float BackX0 = ServiceX0 + 0.3f + BackStairSteps * BackStairTread, BackX1 = BackX0 + 2f;
 
     private static readonly RoomLook ServiceLook = new("concrete_wall", "floor_planks", "ceiling_panels");
     private static readonly DoorDef Baize = new(DoorKind.Swing, "door_baize", OpenSeconds: 0.5f);
@@ -48,17 +53,29 @@ public static partial class Lair
         float outer = north ? DiningZ0 - StripDepth : DiningZ1 + StripDepth, inner = north ? DiningZ0 - Wall : DiningZ1 + Wall;
         float stairZ0 = north ? outer : outer - BackStairWidth, stairZ1 = stairZ0 + BackStairWidth;
         float wayZ0 = north ? stairZ1 : inner, wayZ1 = north ? inner : stairZ0;
-        string way = b.Box(ServiceWay(side), ServiceX0, wayZ0, ServiceX1, wayZ1, FloorY, ServiceHead, ServiceLook, InService);
+        string way = b.Box(ServiceWay(side), ServiceX0, wayZ0, BackX0, wayZ1, FloorY, ServiceHead, ServiceLook, InService);
         b.Doorway(aisle, way, north ? BaizeNorth : BaizeSouth, 1.1f, 2.1f, Frame, Baize);
         b.Lamp($"service.{side}.lamp", way, new Vector3(287.4f, ServiceHead - 0.15f, (wayZ0 + wayZ1) / 2f), WorkLamp * 0.6f, 7f);
 
-        // The back stair: from a foot at the passage's far end, west and up, to a door in the gallery's end wall.
-        float top = ServiceX0 + 0.3f, footX = top + BackStairSteps * BackStairTread;
-        string foot = b.Box($"backstair.{side}.foot", footX, stairZ0, footX + BackStairFoot, stairZ1, FloorY, DiningHead, ServiceLook, InService);
-        b.Link(way, foot);
-        IReadOnlyList<string> up = b.Steps($"backstair.{side}", new Vector2(footX, stairZ0), -Vector2.UnitX, Vector2.UnitY, BackStairWidth, BackStairSteps, BackStairTread, FloorY, GalleryY / BackStairSteps, DiningHead, ServiceLook, InService);
-        b.Link(foot, up[0]);
+        // The back stair: from the end of the passage behind the lift, west and up, to a door in the
+        // gallery's end wall. It comes down straight into that passage: a man off its bottom step has
+        // two paces ahead of him before he need turn. (A stair that ended in a foot with the way on at
+        // its side sent him round the corner and back up the bottom step, for good.)
+        IReadOnlyList<string> up = b.Steps($"backstair.{side}", new Vector2(BackX0, stairZ0), -Vector2.UnitX, Vector2.UnitY, BackStairWidth, BackStairSteps, BackStairTread, FloorY, GalleryY / BackStairSteps, DiningHead, ServiceLook, InService);
         b.Doorway(up[^1], galleryEnd, new Vector2(DiningX1 + 0.15f, (stairZ0 + stairZ1) / 2f), 0.9f, 2.1f, Frame);
-        b.Lamp($"backstair.{side}.lamp", up[8], new Vector3(footX - 8.5f * BackStairTread, DiningHead - 0.15f, (stairZ0 + stairZ1) / 2f), WorkLamp * 0.5f, 7f);
+        b.Lamp($"backstair.{side}.lamp", up[8], new Vector3(BackX0 - 8.5f * BackStairTread, DiningHead - 0.15f, (stairZ0 + stairZ1) / 2f), WorkLamp * 0.5f, 7f);
+    }
+
+    /// <summary>The passage round behind the lift: it joins the two sides, and both back stairs come down into it.</summary>
+    private static void BuildServiceBack(LevelBuilder b)
+    {
+        string back = b.Box(ServiceBack, BackX0, DiningZ0 - StripDepth, BackX1, DiningZ1 + StripDepth, FloorY, ServiceHead, ServiceLook, InService);
+        foreach (string side in (string[])["n", "s"])
+        {
+            b.Link(ServiceWay(side), back);
+            b.Link($"backstair.{side}.1", back);
+        }
+
+        b.Lamp("service.back.lamp", back, new Vector3(BackX0 + 1f, ServiceHead - 0.15f, 8f), WorkLamp * 0.6f, 8f);
     }
 }

@@ -113,10 +113,10 @@ public sealed record DuelDef(string Who)
     public float RunSpeed { get; init; } = 5.2f;
 
     /// <summary>The most he waits between one shot and the next while he stands with the player in view, in seconds.</summary>
-    public float ShotGapSeconds { get; init; } = 0.35f;
+    public float ShotGapSeconds { get; init; } = 0.2f;
 
     /// <summary>How much longer that wait is for every second a guard at this clearance takes to react. A first guess.</summary>
-    public float GapPerReaction { get; init; } = 0.8f;
+    public float GapPerReaction { get; init; } = 1.3f;
 
     /// <summary>How much likelier his shot is to be aimed true than a guard's, and how much harder it hits.</summary>
     public float HitScale { get; init; } = 1.8f;

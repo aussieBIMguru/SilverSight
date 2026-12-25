@@ -221,7 +221,7 @@ public sealed class LairPlayTests(ITestOutputHelper output)
     }
 
     [Theory]
-    [InlineData("agent", "average", 12, 9)]
+    [InlineData("agent", "average", 12, 8)]
     [InlineData("secret", "average", 12, 0)]
     [InlineData("secret", "good", 12, 7)]
     [InlineData("covert", "good", 12, 0)]

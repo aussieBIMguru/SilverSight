@@ -265,7 +265,11 @@ public static partial class Lair
             string before = up[^1];
             for (int i = 0; i + 1 < GalleryCuts.Count; i++)
             {
-                string length = b.Box(GalleryPart(gallery, i), GalleryCuts[i], z0, GalleryCuts[i + 1], z1, GalleryY, DiningHead, GalleryLook, room => InDining(room) with { RailHeight = NoPane });
+                // A walled length is only a passage along the outer wall: whoever goes from box to box
+                // goes along the back of the gallery, and not along its front in view of the room (R34).
+                bool box = i % 2 == 0;
+                float partZ0 = box || north ? z0 : z1 - GalleryPassage, partZ1 = box || !north ? z1 : z0 + GalleryPassage;
+                string length = b.Box(GalleryPart(gallery, i), GalleryCuts[i], partZ0, GalleryCuts[i + 1], partZ1, GalleryY, DiningHead, GalleryLook, room => InDining(room) with { RailHeight = NoPane });
                 b.Link(before, length);
                 if (i % 2 == 0)
                 {
@@ -299,10 +303,7 @@ public static partial class Lair
         }
 
         // The servants' passage round behind the lift joins the two sides.
-        string back = b.Box(ServiceBack, ServiceX1 - 2f, DiningZ0 - Wall, ServiceX1, DiningZ1 + Wall, FloorY, ServiceHead, ServiceLook, InService);
-        b.Link(ServiceWay("n"), back);
-        b.Link(ServiceWay("s"), back);
-        b.Lamp("service.back.lamp", back, new Vector3(ServiceX1 - 1f, ServiceHead - 0.15f, 8f), WorkLamp * 0.6f, 8f);
+        BuildServiceBack(b);
 
         b.Lamp("dining.lamp.w", dining, new Vector3(262f, DiningHead - 0.15f, 8f), Chandelier * 1.2f, 14f);
         b.Lamp("dining.lamp.m", dining, new Vector3(270f, DiningHead - 0.15f, 8f), Chandelier * 1.2f, 14f);
