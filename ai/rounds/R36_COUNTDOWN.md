@@ -129,3 +129,4 @@ Stills looked at (`artifacts/r36-*`, not committed): a board reading 01:50 besid
 - Snapshot of the first session's work committed; read; built; old tests brought up to it.
 - Found and fixed on the way: the three spoken destruct times shared one clip's name, so Secret would have heard Agent's time; the clock's death said nothing, because the blast killed first; the guns swung to the body even in the gas ending; two places where fallen roof could have plugged the trench; Varrick died too fast to see.
 - The count and the way out set from the bot; clips made; stills taken.
+- `.\dev.ps1 check`: ALL GREEN, 2,852 passed, 1 skipped (`MeasureTheWholeTable`, as before). Smoke picture looked at: the rig's corridor, as usual.
