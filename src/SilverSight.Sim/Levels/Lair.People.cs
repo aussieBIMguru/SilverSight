@@ -63,7 +63,7 @@ public static partial class Lair
     public static IReadOnlyList<string> CorvaneCovers { get; } =
     [
         "duel.pillar.nw", "duel.pillar.ne", "duel.pillar.sw", "duel.pillar.se", "duel.aisle.n", "duel.aisle.s", "duel.end.n", "duel.end.s",
-        "duel.gallery.n.w", "duel.gallery.n.e", "duel.gallery.s.w", "duel.gallery.s.e",
+        "duel.gallery.n.w", "duel.gallery.n.m", "duel.gallery.n.e", "duel.gallery.s.w", "duel.gallery.s.m", "duel.gallery.s.e",
     ];
 
     /// <inheritdoc cref="CorvaneCovers"/>
@@ -169,6 +169,7 @@ public static partial class Lair
             ("duel.end.n", Dining, 282.4f, 3.4f, FloorY), ("duel.end.s", Dining, 282.4f, 12.6f, FloorY),
             ("duel.gallery.n.w", GalleryPart(GalleryNorth, 0), 265.4f, 0.4f, GalleryY), ("duel.gallery.n.e", GalleryPart(GalleryNorth, 4), 279.4f, 0.4f, GalleryY),
             ("duel.gallery.s.w", GalleryPart(GallerySouth, 0), 265.4f, 15.6f, GalleryY), ("duel.gallery.s.e", GalleryPart(GallerySouth, 4), 279.4f, 15.6f, GalleryY),
+            ("duel.gallery.n.m", GalleryPart(GalleryNorth, 2), 272.6f, 0.4f, GalleryY), ("duel.gallery.s.m", GalleryPart(GallerySouth, 2), 272.6f, 15.6f, GalleryY),
         ];
         foreach ((string id, string room, float x, float z, float y) in covers)
         {

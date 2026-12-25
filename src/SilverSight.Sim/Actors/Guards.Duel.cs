@@ -134,7 +134,7 @@ public sealed partial class Guards
         }
 
         _guards[_duellist].Stance = null;
-        _duelLeaving = GoTo(_duellist, exit, Tuning.WalkSpeed);
+        _duelLeaving = GoTo(_duellist, exit, Tuning.WarySpeed);
         if (!_duelLeaving)
         {
             _guards[_duellist].Stance = Cuffs;
@@ -216,18 +216,50 @@ public sealed partial class Guards
         }
     }
 
-    /// <summary>Sends him to another of his places: one of the nearest few that is not beside the player.</summary>
+    /// <summary>
+    /// Sends him to another of his places that is not beside the player. Most moves are short: to one of
+    /// the nearest few, counting a floor's height as a long way, so he works along a gallery or among the
+    /// pillars. Every few moves he goes anywhere at all, which is how he changes floor or side.
+    /// </summary>
     private void MoveDuellist(int index, in PlayerSeen player)
     {
         GuardState guard = _guards[index];
         FigureState body = _figures.States[guard.Figure];
-        int start = _duelCovers.Length > 0 ? (int)(_random.NextFloat() * _duelCovers.Length) % _duelCovers.Length : 0;
-        for (int tries = 0; tries < _duelCovers.Length; tries++)
+        bool far = ++_duelMoves % DuelFarMoveEvery == 0;
+        Span<int> near = stackalloc int[DuelNearChoices];
+        int found = 0;
+        if (!far)
         {
-            int next = (start + tries) % _duelCovers.Length;
-            Vector3 to = _duelCovers[next];
-            bool here = next == _duelAt || Vector3.Distance(to, body.Position) < 1.2f;
-            if (here || Vector3.Distance(to, player.Feet) < DuelKeepOffMetres || !GoTo(index, to, guard.Limping ? Tuning.LimpSpeed : _duelSpeed))
+            // The nearest few that will do, nearest first.
+            Span<float> metres = stackalloc float[DuelNearChoices];
+            for (int i = 0; i < _duelCovers.Length; i++)
+            {
+                if (!DuelPlaceWillDo(i, body.Position, player.Feet))
+                {
+                    continue;
+                }
+
+                Vector3 to = _duelCovers[i] - body.Position;
+                float away = MathF.Sqrt(to.X * to.X + to.Z * to.Z) + MathF.Abs(to.Y) * DuelFloorCountsAs;
+                int at = found < DuelNearChoices ? found++ : (away < metres[found - 1] ? found - 1 : -1);
+                for (; at > 0 && metres[at - 1] > away; at--)
+                {
+                    (near[at], metres[at]) = (near[at - 1], metres[at - 1]);
+                }
+
+                if (at >= 0)
+                {
+                    (near[at], metres[at]) = (i, away);
+                }
+            }
+        }
+
+        int count = far ? _duelCovers.Length : found;
+        int start = count > 0 ? (int)(_random.NextFloat() * count) % count : 0;
+        for (int tries = 0; tries < count; tries++)
+        {
+            int next = far ? (start + tries) % count : near[(start + tries) % count];
+            if (!DuelPlaceWillDo(next, body.Position, player.Feet) || !GoTo(index, _duelCovers[next], guard.Limping ? Tuning.LimpSpeed : _duelSpeed))
             {
                 continue;
             }
@@ -243,6 +275,18 @@ public sealed partial class Guards
         // Nowhere to go just now: he stays, and tries again shortly.
         _duelStandLeft = _duelStandMin;
     }
+
+    /// <summary>How many of his nearest places a short move chooses among, and how often a move is to anywhere at all.</summary>
+    public const int DuelNearChoices = 3, DuelFarMoveEvery = 5;
+
+    /// <summary>How many metres along the floor one metre of height counts as, when he looks for a place near him.</summary>
+    public const float DuelFloorCountsAs = 6f;
+
+    private int _duelMoves;
+
+    /// <summary>Whether one of his places is worth going to: not the one he is at, and not beside the player.</summary>
+    private bool DuelPlaceWillDo(int place, Vector3 from, Vector3 player) =>
+        place != _duelAt && Vector3.Distance(_duelCovers[place], from) >= 1.2f && Vector3.Distance(_duelCovers[place], player) >= DuelKeepOffMetres;
 
     private static PoseClip BuildCuffs()
     {
