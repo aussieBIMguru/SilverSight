@@ -41,10 +41,34 @@ public static partial class Lair
     /// the rock face the car left behind it (in the gap between the platform and the car) in front of it
     /// at the end (in the gap between the car and the landing).
     /// </summary>
-    public const float PassingFrom = 0f, PassingSpan = CraterMetres + RockComesRound;
+    /// <remarks>
+    /// R36: nothing in the crater comes round any more. The whole of it is laid out once, from the rock
+    /// the cars leave to the rock they arrive at, rim and all, and slides by as one piece
+    /// (<see cref="RockAheadMetres"/>); the stretch below is only long enough that none of it ever
+    /// reaches an end. (Gavin: "the larger scenery pieces didn't move in Lair, so the illusion of
+    /// movement didn't quite work from the sides". The rim stood still, and a rim that came round popped.)
+    /// </remarks>
+    public const float PassingFrom = -900f, PassingSpan = 2600f;
 
-    /// <inheritdoc cref="PassingSpan"/>
+    /// <summary>
+    /// How far the gap ahead of the car (before the landing) is from the gap behind it (after the
+    /// platform): the rock face the cars leave stands in the one, the face they arrive at ends in the other.
+    /// </summary>
     public const float RockComesRound = 9f;
+
+    /// <summary>How far ahead of the rock face the cars leave the face they arrive at starts, in metres: the crater's width and the car's length.</summary>
+    public const float RockAheadMetres = CraterMetres + RockComesRound;
+
+    /// <summary>The platform Corvane's car comes in at, beside the landing and railed off from it; and his way from it into the dining room, as a point in plan on its doorway.</summary>
+    public const string RideHis = "ride.his";
+
+    /// <inheritdoc cref="RideHis"/>
+    public static readonly Vector2 HisCarDoor = new(249.3f, HisCarDoorZ), HisDoor = new(256.15f, 13.35f);
+
+    private const float HisCarDoorZ = 14f;
+
+    /// <summary>How the crater's passing scenery is lit: by the lake under it. (The usual is a night sky's blue.)</summary>
+    public static readonly Vector3 CraterLight = new(0.46f, 0.2f, 0.11f);
 
     /// <summary>The height of the lava lake at the bottom of the crater.</summary>
     public const float LakeY = -34f;
@@ -55,7 +79,7 @@ public static partial class Lair
     /// </summary>
     public const float WindowSill = 0.9f, WindowHead = 2.25f, WindowX0 = 241.2f, WindowX1 = 248.4f;
 
-    /// <summary>Where the slim posts stand in each long window, along the car.</summary>
+    /// <summary>Where the slim posts stand in the long window that looks on the crater, along the car.</summary>
     public static IReadOnlyList<float> WindowPosts { get; } = [243.6f, 246f];
 
     /// <summary>How far apart the two cars run, side to side, in metres: near enough to see a man's face.</summary>
@@ -125,8 +149,17 @@ public static partial class Lair
         string car = b.Box(RideCar, CarX0, CarZ0, CarX1, CarZ1, FloorY, CarHead, CarLook, InCar);
         string other = b.Box(RideOther, CarX0, OtherZ0, CarX1, OtherZ1, FloorY, CarHead, OtherLook, InOtherCar);
         b.Doorway(platform, car, CarDoorIn, 1.6f, 2.2f, Frame, CarIn);
-        string arrive = b.Box(RideArrive, 249.6f, 4.3f, 256f, 13.7f, FloorY, 4f, Station, InStation);
+        string arrive = b.Box(RideArrive, 249.6f, 4.3f, 256f, OtherZ0, FloorY, 4f, Station, InStation);
         b.Doorway(car, arrive, CarDoorOut, 1.6f, 2.2f, Frame, CarOut);
+
+        // His platform (R36): his car has a door at its far end onto a platform of its own beside the
+        // landing, with a rail between the two and its own way into the corner of the dining room. He
+        // gets out as the cars come in and is seen to walk in ahead of you. (He used to be gone from
+        // his car and there on a gallery.)
+        string his = b.Box(RideHis, 249.6f, OtherZ0, 256f, OtherZ1, FloorY, 4f, Station, InStation);
+        b.Link(arrive, his, fence: true);
+        b.Doorway(other, his, HisCarDoor, 1.4f, 2.2f, Frame, CarIn);
+        b.Lamp("ride.his.lamp", his, new Vector3(252.8f, 3.85f, OtherZ0 + 1.8f), Chandelier, 9f);
         b.Lamp("ride.car.lamp", car, new Vector3(244.8f, CarHead - 0.12f, 9f), new Vector3(1.05f, 0.9f, 0.7f), 7f);
         b.Lamp("ride.other.lamp.w", other, new Vector3(242.8f, CarHead - 0.12f, OtherZ0 + 1.6f), new Vector3(1.5f, 1.35f, 1.1f), 7f);
         b.Lamp("ride.other.lamp.e", other, new Vector3(246.8f, CarHead - 0.12f, OtherZ0 + 1.6f), new Vector3(1.5f, 1.35f, 1.1f), 7f);
@@ -153,12 +186,12 @@ public static partial class Lair
         // His glass is not yours: it stops a round. (Nothing on the ride can be settled with a gun.)
         b.Prop("ride.other.pane", other, new Vector3(WindowX0, WindowSill, OtherZ0), new Vector3(WindowX1, WindowHead, OtherZ0 + 0.05f), "armoured_glass", WindowHead - WindowSill);
 
-        // The posts in your own windows, and the brass rail along each sill.
+        // The posts in the window that looks on the crater. (R36: not in the one that looks on him. You
+        // are turned to face him now, and from the door's end of the car a post stood exactly over him.)
         for (int i = 0; i < WindowPosts.Count; i++)
         {
             float x = WindowPosts[i];
             b.Prop($"ride.car.post.n.{i + 1}", car, new Vector3(x - 0.05f, WindowSill, CarZ0), new Vector3(x + 0.05f, WindowHead, CarZ0 + 0.08f), "gun_steel", 1f);
-            b.Prop($"ride.car.post.s.{i + 1}", car, new Vector3(x - 0.05f, WindowSill, CarZ1 - 0.08f), new Vector3(x + 0.05f, WindowHead, CarZ1), "gun_steel", 1f);
         }
 
         BuildCraterScenery(b, north, other);
@@ -190,19 +223,32 @@ public static partial class Lair
         // between the platform and the car so that it is inside no room. It goes by with the crater, and
         // has come round to stand in the gap ahead of the car by the time it stops. (Everything out
         // here is drawn whenever the sky is in view, wherever it is: nothing may lie inside a room.)
+        // (R36: there are two of them now, the one left and the one arrived at, a crater apart; the one
+        // used to come round, and popped into the haze ahead as it did.)
         const float rockX0 = 240.15f, rockX1 = 240.45f, top = 70f;
-        b.Passing("crater.rock.north", air, new Vector3(rockX0, LakeY, -90f), new Vector3(rockX1, top, CarZ0 - 1.4f), "crater_wall", 18f);
-        b.Passing("crater.rock.south", air, new Vector3(rockX0, LakeY, OtherZ1 + 0.6f), new Vector3(rockX1, top, 110f), "crater_wall", 18f);
-        b.Passing("crater.rock.over", air, new Vector3(rockX0, CarHead + 0.6f, CarZ0 - 1.4f), new Vector3(rockX1, top, OtherZ1 + 0.6f), "crater_wall", 18f);
-        b.Passing("crater.rock.under", air, new Vector3(rockX0, LakeY, CarZ0 - 1.4f), new Vector3(rockX1, -1.2f, OtherZ1 + 0.6f), "crater_wall", 18f);
+        const float darkX0 = 240.03f, darkX1 = 240.12f, doorZ0 = 8.2f, doorZ1 = 9.8f, doorHead = 2.2f, hisZ0 = HisCarDoorZ - 0.7f, hisZ1 = HisCarDoorZ + 0.7f;
+        foreach ((string end, float by) in new[] { (string.Empty, 0f), (".ahead", RockAheadMetres) })
+        {
+            b.Passing($"crater.rock.north{end}", air, new Vector3(rockX0 + by, LakeY, -90f), new Vector3(rockX1 + by, top, CarZ0 - 1.4f), "crater_wall", 18f);
+            b.Passing($"crater.rock.south{end}", air, new Vector3(rockX0 + by, LakeY, OtherZ1 + 0.6f), new Vector3(rockX1 + by, top, 110f), "crater_wall", 18f);
+            b.Passing($"crater.rock.over{end}", air, new Vector3(rockX0 + by, CarHead + 0.6f, CarZ0 - 1.4f), new Vector3(rockX1 + by, top, OtherZ1 + 0.6f), "crater_wall", 18f);
+            b.Passing($"crater.rock.under{end}", air, new Vector3(rockX0 + by, LakeY, CarZ0 - 1.4f), new Vector3(rockX1 + by, -1.2f, OtherZ1 + 0.6f), "crater_wall", 18f);
 
-        // And the dark of the mouth itself, behind that face: all of it but the car's own doorway, which
-        // is a room. (Without it the mouth showed the sky's red through the mountain.)
-        const float darkX0 = 240.03f, darkX1 = 240.12f, doorZ0 = 8.2f, doorZ1 = 9.8f, doorHead = 2.2f;
-        b.Passing("crater.mouth.north", air, new Vector3(darkX0, -1.2f, CarZ0 - 1.4f), new Vector3(darkX1, CarHead + 0.6f, doorZ0), "gun_black", 2f);
-        b.Passing("crater.mouth.south", air, new Vector3(darkX0, -1.2f, doorZ1), new Vector3(darkX1, CarHead + 0.6f, OtherZ1 + 0.6f), "gun_black", 2f);
-        b.Passing("crater.mouth.over", air, new Vector3(darkX0, doorHead, doorZ0), new Vector3(darkX1, CarHead + 0.6f, doorZ1), "gun_black", 2f);
-        b.Passing("crater.mouth.under", air, new Vector3(darkX0, -1.2f, doorZ0), new Vector3(darkX1, FloorY, doorZ1), "gun_black", 2f);
+            // And the dark of the mouth itself, behind that face: all of it but the cars' own doorways,
+            // which are rooms. (Without it the mouth showed the sky's red through the mountain.) His
+            // car has a door only at the end it arrives by.
+            bool his = by > 0f;
+            b.Passing($"crater.mouth.north{end}", air, new Vector3(darkX0 + by, -1.2f, CarZ0 - 1.4f), new Vector3(darkX1 + by, CarHead + 0.6f, doorZ0), "gun_black", 2f);
+            b.Passing($"crater.mouth.south{end}", air, new Vector3(darkX0 + by, -1.2f, doorZ1), new Vector3(darkX1 + by, CarHead + 0.6f, his ? hisZ0 : OtherZ1 + 0.6f), "gun_black", 2f);
+            b.Passing($"crater.mouth.over{end}", air, new Vector3(darkX0 + by, doorHead, doorZ0), new Vector3(darkX1 + by, CarHead + 0.6f, doorZ1), "gun_black", 2f);
+            b.Passing($"crater.mouth.under{end}", air, new Vector3(darkX0 + by, -1.2f, doorZ0), new Vector3(darkX1 + by, FloorY, doorZ1), "gun_black", 2f);
+            if (his)
+            {
+                b.Passing("crater.mouth.his.south", air, new Vector3(darkX0 + by, -1.2f, hisZ1), new Vector3(darkX1 + by, CarHead + 0.6f, OtherZ1 + 0.6f), "gun_black", 2f);
+                b.Passing("crater.mouth.his.over", air, new Vector3(darkX0 + by, doorHead, hisZ0), new Vector3(darkX1 + by, CarHead + 0.6f, hisZ1), "gun_black", 2f);
+                b.Passing("crater.mouth.his.under", air, new Vector3(darkX0 + by, -1.2f, hisZ0), new Vector3(darkX1 + by, FloorY, hisZ1), "gun_black", 2f);
+            }
+        }
 
         BuildRim(b, air);
 
@@ -242,6 +288,7 @@ public static partial class Lair
     {
         string dining = b.Box(Dining, DiningX0, DiningZ0, DiningX1, DiningZ1, FloorY, DiningHead, DiningLook, InDining);
         b.Doorway(arrive, dining, new Vector2(256.15f, 9f), 2.6f, 2.9f, MarbleFrame);
+        b.Doorway(RideHis, dining, HisDoor, 1.5f, 2.4f, MarbleFrame);
 
         foreach ((string side, float z0, string gallery, string aisle) in new[] { ("n", DiningZ0 - StripDepth, GalleryNorth, AisleNorth), ("s", DiningZ1, GallerySouth, AisleSouth) })
         {
@@ -324,25 +371,33 @@ public static partial class Lair
     /// <summary>
     /// The crater's rim (R34): a ring of rock masses all round the line, each its own height, width and
     /// angle, so that its top is a broken skyline against the night; and inside it a lower ring of
-    /// scree, nearer the lake and redder for it. A long way off, and too big to seem to move. (It was
-    /// two flat walls 120 m high and 150 m off, which filled the windows to their heads: no sky showed.)
+    /// scree, nearer the lake and redder for it. (It was two flat walls 120 m high and 150 m off, which
+    /// filled the windows to their heads: no sky showed.)
     /// </summary>
+    /// <remarks>
+    /// R36: it goes by. R34 left it standing ("too big to seem to move"), and from the side windows the
+    /// ride did not read as movement. It is laid once along the whole crossing, from behind the rock the
+    /// cars leave to beyond the rock they arrive at, and slides at the car's speed with everything else:
+    /// being a long way off, it crosses the window slowly while the rocks in the lake cross it fast.
+    /// </remarks>
     private static void BuildRim(LevelBuilder b, string air)
     {
-        const float middleX = 300f, middleZ = 9f, alongHalf = 500f;
+        // Where the crossing starts and ends, in the level's own X before anything has moved: the two rock faces.
+        const float westX = 240f, eastX = westX + RockAheadMetres, middleZ = 9f, beyond = 300f;
+        const int along = 26;
         int block = 0;
         void Mass(float x, float z, float width, float depth, float top, float yaw)
         {
             // One repeat of the texture from the lake to the top: its red is at its foot, once.
-            b.Scenery($"crater.rim.{++block}", air, new Vector3(x - width / 2f, LakeY, z - depth / 2f), new Vector3(x + width / 2f, top, z + depth / 2f), "crater_wall", top - LakeY, yaw);
+            b.Passing($"crater.rim.{++block}", air, new Vector3(x - width / 2f, LakeY, z - depth / 2f), new Vector3(x + width / 2f, top, z + depth / 2f), "crater_wall", top - LakeY, yaw);
         }
 
         // North and south: what the windows look at.
         for (int side = -1; side <= 1; side += 2)
         {
-            for (int i = 0; i < 18; i++)
+            for (int i = 0; i < along; i++)
             {
-                float x = middleX - alongHalf + i * (alongHalf * 2f / 17f) + (Chance(i, 11 + side) - 0.5f) * 24f;
+                float x = westX - beyond + i * ((eastX - westX + beyond * 2f) / (along - 1)) + (Chance(i, 11 + side) - 0.5f) * 24f;
                 float off = RimMetres + Chance(i, 13 + side) * 60f;
                 Mass(x, middleZ + side * off, 70f + Chance(i, 15 + side) * 40f, 40f, RimLow + Chance(i, 17 + side) * (RimHigh - RimLow), (Chance(i, 19 + side) - 0.5f) * 28f);
 
@@ -359,7 +414,8 @@ public static partial class Lair
             for (int i = 0; i < 9; i++)
             {
                 float z = middleZ - 320f + i * 80f + (Chance(i, 31 + end) - 0.5f) * 30f;
-                Mass(middleX + end * (alongHalf + 20f + Chance(i, 33 + end) * 40f), z, 40f, 90f + Chance(i, 35 + end) * 30f, RimLow + Chance(i, 37 + end) * (RimHigh - RimLow), (Chance(i, 39 + end) - 0.5f) * 24f);
+                // (Behind each rock face and to both sides of it: the faces are two hundred metres wide.)
+                Mass((end < 0 ? westX : eastX) + end * (30f + Chance(i, 33 + end) * 40f), z, 40f, 90f + Chance(i, 35 + end) * 30f, RimLow + Chance(i, 37 + end) * (RimHigh - RimLow), (Chance(i, 39 + end) - 0.5f) * 24f);
             }
         }
     }

@@ -207,9 +207,10 @@ public sealed partial class SoundDirector : IDisposable
             _tension = Math.Clamp(_tension + (hunted ? TenseRise : -TenseFall) * frameSeconds, least, 1f);
 
             // A mission's staged last moment is played in silence: the shooting has stopped, and so has the band.
-            bool heard = MusicOn && !sim.FinaleBegun;
-            _player.SetLoop(_theme.Calm, heard ? (1f - _tension) * LevelVolume : 0f, keepRunning: true);
-            _player.SetLoop(_theme.Tense, heard ? _tension * TenseVolume : 0f, keepRunning: true);
+            // It stands back, as the place's own loops do, while a line of the story is spoken (SoundDirector.Speech.cs).
+            float heard = MusicOn && !sim.FinaleBegun ? MusicDuckFor(_duck) : 0f;
+            _player.SetLoop(_theme.Calm, heard * (1f - _tension) * LevelVolume, keepRunning: true);
+            _player.SetLoop(_theme.Tense, heard * _tension * TenseVolume, keepRunning: true);
         }
 
         // At a terminal: a key for each line of its menu passed, and the wire while it copies.
@@ -345,6 +346,7 @@ public sealed partial class SoundDirector : IDisposable
         _player.SetLoop(Sounds.Hum, 0f);
         HushStorm();
         HushLair();
+        HushSpeech();
     }
 
     /// <summary>
@@ -658,7 +660,8 @@ public sealed partial class SoundDirector : IDisposable
             string voice = SpokenWords && _player.Has(clip) ? clip : line.Shout ? Sounds.VoiceShout : line.Guard % 2 == 0 ? Sounds.VoiceLow : Sounds.VoiceHigh;
 
             // No two men quite alike, even with the same voice: each a shade higher or lower.
-            Placed(sim, voice, line.Position, line.Shout ? ShoutMetres : TalkMetres, pitch: (Math.Abs(line.Guard) * 5 % 7 - 3) * ClipPitchSpread);
+            // (A line of the story is always heard, and the place's loops stand back for it: SoundDirector.Speech.cs.)
+            PlaySpoken(sim, voice, line, (Math.Abs(line.Guard) * 5 % 7 - 3) * ClipPitchSpread);
         }
 
         // Your handler, at your ear: the words if there is a clip, and the radio's click either way.
@@ -672,7 +675,9 @@ public sealed partial class SoundDirector : IDisposable
                     // In the voice of whoever is on this mission's radio; or, for a line there is no clip
                     // of in that voice, the Chief's, if she has said it (COUNTDOWN: her code, on Marsh's radio).
                     string words = message[Voices.RadioPrefix.Length..], usual = Voices.Name(Voices.RadioOf(sim.Level.Def.Mission), words);
-                    _player.Play(_player.Has(usual) ? usual : Voices.Name(Voices.ChiefRadio, words), 0.9f);
+                    string said = _player.Has(usual) ? usual : Voices.Name(Voices.ChiefRadio, words);
+                    _player.Play(said, 0.9f);
+                    SpeechBegins(said, words.Length);
                 }
             }
             else if (message.StartsWith(SilverSight.Sim.Missions.Mission.SpeakerPrefix, StringComparison.Ordinal) && SpokenWords)
@@ -736,6 +741,7 @@ public sealed partial class SoundDirector : IDisposable
     /// </summary>
     public void Update(GameSim sim, float frameSeconds)
     {
+        UpdateSpeech(frameSeconds);
         UpdateRoomSound(sim, frameSeconds);
         UpdateStorm(sim, frameSeconds);
         UpdateLair(sim, frameSeconds);

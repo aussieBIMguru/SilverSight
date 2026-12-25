@@ -56,6 +56,10 @@ public sealed partial class Guards
         Moving,
         /// <summary>Stepping out to his cover.</summary>
         Out,
+        /// <summary>A fight in rounds: on his way out of reach, by one of his back ways (Guards.DuelRounds.cs).</summary>
+        Leaving,
+        /// <summary>A fight in rounds: out of reach, and gone once nobody is looking, until he is brought out again.</summary>
+        Away,
     }
 
     private int _duellist = -1;
@@ -78,7 +82,12 @@ public sealed partial class Guards
     public bool DuellistHurt => _duellist >= 0 && BodyOf(_duellist).Health < _duelFull + DuelReserveHealth - 0.5f;
 
     /// <summary>True when the duellist has taken all he can, or has lost his gun: he should now yield.</summary>
-    public bool DuellistBeaten => _duellist >= 0 && _duelBegun && !_duelYielded && (BodyOf(_duellist).Health <= DuelReserveHealth || !_guards[_duellist].Armed);
+    /// <remarks>
+    /// In a fight in rounds only the last round can beat him: one great hit in an earlier one takes him
+    /// under for a step, before the round's floor gives back what it could not cost him (Guards.DuelRounds.cs).
+    /// </remarks>
+    public bool DuellistBeaten => _duellist >= 0 && _duelBegun && !_duelYielded
+        && ((BodyOf(_duellist).Health <= DuelReserveHealth && _duelFloor <= DuelReserveHealth) || !_guards[_duellist].Armed);
 
     /// <summary>True once the duellist has given up the fight.</summary>
     public bool DuellistYielded => _duelYielded;
@@ -143,6 +152,7 @@ public sealed partial class Guards
         }
 
         _duelBegun = true;
+        _duelEntering = false;
         (_duelHitScale, _duelDamageScale) = (hitScale, damageScale);
         _duelCovers = [.. covers];
         if (_duelBacks.Length != _duelCovers.Length)
@@ -252,7 +262,27 @@ public sealed partial class Guards
 
         if (!_duelBegun)
         {
+            // Walking in ahead of the player (EnterDuellist): there, he stands and waits.
+            if (_duelEntering && (guard.Path.Done || guard.WishSpeed <= 0f))
+            {
+                _duelEntering = false;
+                Halt(index);
+            }
+
             return;
+        }
+
+        // In a fight in rounds nothing hurts him while he is out of it, and no round costs him more
+        // than its share: what a hit took beyond that is given back, and the round is lost.
+        if (DuellistAway && body.Health < _duelHealth)
+        {
+            body.Health = _duelHealth;
+        }
+
+        if (_duelRounds && body.Health < _duelFloor)
+        {
+            body.Health = _duelFloor;
+            _duelRoundLost = true;
         }
 
         // A hit in a burst stops any other man for as long as the burst lasts, and then this is no fight
@@ -296,6 +326,13 @@ public sealed partial class Guards
         if (guard.Mind != GuardMind.Spotted)
         {
             SetMind(index, GuardMind.Spotted);
+        }
+
+        if (_duelPhase is DuelPhase.Leaving or DuelPhase.Away)
+        {
+            // Out of the fight for the moment: no gun, no places (Guards.DuelRounds.cs).
+            StepDuellistAway(index, guard, body, player, stepSeconds);
+            return;
         }
 
         // He fires whenever he has the player in view, wherever he is: one aimed round at a time.
@@ -451,7 +488,10 @@ public sealed partial class Guards
     {
         GuardState guard = _guards[index];
         FigureState body = _figures.States[guard.Figure];
-        bool far = ++_duelMoves % DuelFarMoveEvery == 0;
+
+        // (In a fight in rounds every move is a short one: he changes sides behind the scenes, by the way
+        // he comes out, and once out he is out. R36.)
+        bool far = !_duelRounds && ++_duelMoves % DuelFarMoveEvery == 0;
         Span<int> best = stackalloc int[DuelNearChoices], bestWay = stackalloc int[DuelNearChoices];
         Span<float> cost = stackalloc float[DuelNearChoices];
         int found = 0;

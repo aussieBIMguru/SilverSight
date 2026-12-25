@@ -153,9 +153,9 @@ public sealed partial class SoundDirector
         _wind += (outdoors * WindVolume * gale - _wind) * ease;
         _sea += (outdoors * SeaVolume - _sea) * ease;
         _hum += (hum * HumVolume - _hum) * ease;
-        _player.SetLoop(Sounds.Wind, _wind);
-        _player.SetLoop(Sounds.Sea, _sea);
-        _player.SetLoop(Sounds.Hum, _hum);
+        _player.SetLoop(Sounds.Wind, _wind * _duck);
+        _player.SetLoop(Sounds.Sea, _sea * _duck);
+        _player.SetLoop(Sounds.Hum, _hum * _duck);
 
         UpdateOthersFootsteps(sim);
     }

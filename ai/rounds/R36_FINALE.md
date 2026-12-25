@@ -1,6 +1,6 @@
 # R36: The last two missions and the ending
 
-*Started 25 Dec 2026 · After R35 · Unattended · Status: Building*
+*Started 25 Dec 2026 · After R35 · Unattended · Status: Play-test*
 
 ## Goal
 
@@ -37,7 +37,7 @@ For a later round, in the backlog: how guards' alertness works; whether a head s
 | # | Phase | Done when | Status |
 |---|---|---|---|
 | P0 | Round file, backlog, worktrees, three streams started | Committed | Done |
-| A | LAIR's ride and duel | Merged, check green, stills | |
+| A | LAIR's ride and duel | Merged, check green, stills | Done |
 | B | COUNTDOWN's boards, clock, doors, escape and Varrick's end | Merged, check green, stills | Done |
 | C | The ending's three scenes | Merged, check green, stills | Done |
 | P9 | Merge, check, handover | `.\dev.ps1 check` green | |
@@ -57,6 +57,7 @@ For a later round, in the backlog: how guards' alertness works; whether a head s
 - **C, the ending** (merged `2502ce2`, 2920 tests, suite green): see [R36_ENDING](R36_ENDING.md). Closing COUNTDOWN goes report, escape, office, room, credits, desk; Tab in the story folder plays it again; `--ending ellery,corvane,evidence` or `--ending none` plays it from a launch. Seen in stills only; nothing heard.
 - **FREIGHTER's last door** (Gavin: "glitches out and goes sky high"): the ladder's gate joins two outdoor rooms, whose opening counts as 60 m high, and `DoorView` built its leaf to fill it. A gate in the open air is now drawn 2.2 m tall (`DoorView.LeafHeight`). With it, scenery a mission takes away (`LevelBuilder.Staged`) is no longer also baked into its room, which had left the hoisted gangway and the hung boat showing after they were lowered. `StagedAndGateTests`; the gate seen before and after (`artifacts/r36-gate-before.png`, `-after.png`), the lowered boat not looked at.
 - **B, COUNTDOWN** (merged 26 Dec 2026, suite green in three parts): see [R36_COUNTDOWN](R36_COUNTDOWN.md). Boards show the real clock; a much tighter count; nobody behind a rising gate; the escape twice as long with a self-destruct clock that kills; Varrick shot by his own booth's guns. Seen in stills only; nothing heard; Covert not fought by the bot.
+- **A, LAIR** (merged 26 Dec 2026): see [R36_LAIR](R36_LAIR.md). Built and tested in a separate worktree, because Gavin was playing from Visual Studio and held the build folder; the smoke run was left out for the same reason. The rain was added to what drops under speech.
 
 ## Feedback
 

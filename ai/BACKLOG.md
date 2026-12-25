@@ -244,21 +244,14 @@ He said "we may later on review" these. They let him "cheese them quite hard".
 - **Head shots on a guard who knows he is under attack:** perhaps not a kill in one. (A man who has not noticed you still goes down to one.)
 - **Finding a body they have just seen shot:** guards should look towards where the shot came from, not crowd round the body and call it in at once.
 
-## Gavin's play of the four new levels (25 Dec 2026): R36, building
+## Gavin's play of the four new levels (25 Dec 2026)
 
-He played all four: "actually decent and not too hard at all, if anything somewhat straightforward but I like them generally". Do not ease them. What he asked for first (guns, pickups, music, dossier pictures and briefings, the pause menu, reach) was R35 and is done.
+He played all four: "actually decent and not too hard at all, if anything somewhat straightforward but I like them generally". Do not ease them. Everything he asked for from it was R35 and R36, and is done.
 
-**Still to do, from the same play:**
+## Left by R36 (26 Dec 2026)
 
-- LAIR: Corvane's lines on the ride did not play and could not be heard.
-- LAIR: the larger scenery did not move on the ride, so the movement did not read from the sides.
-- LAIR: on the ride, "ideally you're forced to look at him" while he talks (the view turned to Corvane, as SUMMIT's ending turns you to the commando).
-- LAIR: "he just vanishes at the end" of the ride. He should run into the area ahead of you, or his car should get further forward before he disappears, if that is how he beats you there.
-- LAIR: the fight with Corvane was too easy and basic. Idea: he sends minions, then comes out, shoots and retreats, over a few rounds.
-- COUNTDOWN: the countdown boards were wrong and out of step with the real clock. On Agent the clock was no threat: he ended with about six minutes left.
-- COUNTDOWN (added after his Secret Agent play): the guards behind the slow blast doors "just hang out there and can get shot"; bring them in at the stair's foot once you head in, or when the doors are almost up.
-- COUNTDOWN (the same): the final countdown "should be more dramatic, with an alarm and self destruct alert, shaking, explosions as you head out as slabs drop, maybe a twice as long escape corridor and timers to suit".
-- COUNTDOWN: the ending might not have a floor drop. Ideas: gas, and Varrick chokes; or machine guns turn on him, showing someone took him out. (His mission ◆ and the plot: agree before changing.)
+- LAIR: his car does not pull ahead of yours (rooms cannot move); he walks in ahead of you instead. The duel's middle winning time on Agent is about three minutes by bot: too long?
+- COUNTDOWN: no checkpoint before the escape, so dying to its clock replays the mission; Covert's count was not fought by the bot; the gas ending has no choking pose; Varrick falls out of sight behind his desk from in front of the glass; the unused `launch_clock` texture can go.
 
 ## Left by R35 (25 Dec 2026)
 

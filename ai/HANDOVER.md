@@ -4,12 +4,14 @@
 
 ## Now
 
-- **R36 is building (25 Dec 2026, night): [R36_FINALE](rounds/R36_FINALE.md).** Gavin played the whole game on Secret Agent after R35 and called its music, pickups and guns "great"; R35 is closed.
-  - **The ending is finished and merged** ([R36_ENDING](rounds/R36_ENDING.md)); so is FREIGHTER's sky-high door. **LAIR and COUNTDOWN are being finished by Opus sessions** that took over from the paused Fable ones (Gavin's weekly Fable limit). If this session was lost: their tasks are `scratchpad\task-r36-lair.md` and `task-r36-countdown.md`, the common brief is [R36_BRIEF](rounds/R36_BRIEF.md), and each keeps its notes in its own worktree. A resumed agent keeps the model it was started with; start a fresh one to change model.
-  - **Three sessions were started in worktrees** under `%TEMP%\claude\s\746419693261\scratchpad\wt\`: `r36-lair` (the ride and the duel), `r36-countdown` (boards, clock, blast doors, escape, Varrick's end) and `r36-ending` (STORY §5's three scenes). Each writes `rounds/R36_<NAME>.md` and commits as it goes; the brief they share is `scratchpad\brief-r36.md`. **Still to do: merge each into `develop` when it finishes** (conflicts so far have always been two branches adding lines at the same place; regenerate `assets/levels` with `.\dev.ps1 levels`; run `.\dev.ps1 check`; look at their stills), then close the round. **If this session was lost, check each worktree's `git log` and notes file before doing anything.**
-  - **Done in this round already:** PLATFORM is a bonus file, sealed until the last case is closed (D-199).
-  - **Gavin's lead for LAIR:** Corvane cannot be heard on the ride because of the monorail's own noise; passed to that session.
-  - **Varrick's end:** the booth's guns turn on him (Claude's default from Gavin's two ideas; the gas is the other).
+- **R36 is built and merged, for Gavin to play (26 Dec 2026): [R36_FINALE](rounds/R36_FINALE.md).** Gavin played the whole game on Secret Agent after R35 and called its music, pickups and guns "great"; R35 is closed.
+  - **LAIR** ([R36_LAIR](rounds/R36_LAIR.md)): Corvane is heard (in every level, music and background now drop while a story line or the radio is spoken); you are turned to face him; he walks in ahead of you; the whole crater slides by; the duel is three rounds with his house guard.
+  - **COUNTDOWN** ([R36_COUNTDOWN](rounds/R36_COUNTDOWN.md)): boards show the real clock; a much tighter count; nobody behind a rising gate; the escape twice as long, with a self-destruct clock that kills; Varrick shot by his own booth's guns (`VarrickEnd` swaps to gas).
+  - **The ending** ([R36_ENDING](rounds/R36_ENDING.md)): three scenes and credits after COUNTDOWN. `--ending ellery,corvane,evidence` or `--ending none` plays it.
+  - **Also:** PLATFORM is a bonus file, sealed until the last case is closed (D-199); FREIGHTER's last gate is door height.
+  - **Not seen or heard:** all of it was judged from tests and stills. Nobody has seen it move, or heard the new clips, alarm or ending music.
+  - **For Gavin to check:** the words each round file lists as Claude's; the guns or the gas for Varrick; whether the escape wants a checkpoint; the length of the duel on Agent.
+  - **Next:** his notes on guards (alertness, head shots on men who know, bodies) in `BACKLOG.md`.
 
 - **R35 is built and merged, and waits for Gavin to play it (25 Dec 2026, night): [R35_ARMOURY](rounds/R35_ARMOURY.md), with [R35_DESK](rounds/R35_DESK.md) and [R35_SCORE](rounds/R35_SCORE.md).** He played the four new missions ("actually decent and not too hard at all, if anything somewhat straightforward") and named what to do next. No session is running. Decisions D-193 to D-198.
   - **Guns:** the Krieg SMG (`krieg`, and `krieg_s` silenced) and the Opus Magnum (`opus_magnum`). SUMMIT, LAIR and COUNTDOWN issue the Krieg in place of the rifle, FREIGHTER the silenced one. Ammunition is by kind and shared (pistol, machine-gun, magnum, rifle, shells). Soldiers carry the Krieg in the town and indoor missions; officers carry the magnum in SUMMIT, LAIR and COUNTDOWN (`LevelDef.SoldierGun`/`OfficerGun`, `GuardDef.Gun`).

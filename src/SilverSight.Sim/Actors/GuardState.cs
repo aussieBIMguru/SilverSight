@@ -265,4 +265,7 @@ public sealed class GuardState
     internal bool FirstShot;
     internal float ReactionDelay;
     internal bool TriedGun;
+
+    /// <summary>His hands are up because the fight is over (a duel's helpers, its man beaten): he does not try his luck, watched or not.</summary>
+    internal bool GaveUpForGood;
 }

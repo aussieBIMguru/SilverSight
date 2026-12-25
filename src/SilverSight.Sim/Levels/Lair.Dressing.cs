@@ -252,7 +252,12 @@ public static partial class Lair
             flat($"ride.{station}.lamp.s", room, new Vector3(lampX, 1.7f, 10.25f), new Vector3(lampX + 0.06f, 1.95f, 10.5f), "lamp_red_glow", 0.25f);
         }
         stand("ride.arrive.urn.n", RideArrive, 254.6f, 4.6f, 255.4f, 5.4f, 1.3f, "marble_wall", 1f);
-        stand("ride.arrive.urn.s", RideArrive, 254.6f, 12.6f, 255.4f, 13.4f, 1.3f, "marble_wall", 1f);
+        // (R36: the landing ends at the rail of his platform, and the second urn stands on that.)
+        stand("ride.arrive.urn.s", RideHis, 254.6f, OtherZ1 - 1.1f, 255.4f, OtherZ1 - 0.3f, 1.3f, "marble_wall", 1f);
+        flat("ride.his.carpet", RideHis, new Vector3(249.6f, FloorY, HisCarDoorZ - 0.9f), new Vector3(256f, FloorY + 0.02f, HisCarDoorZ + 0.9f), "carpet_red", 2f);
+        flat("ride.his.car.n", RideHis, new Vector3(249.6f, FloorY, OtherZ0), new Vector3(249.7f, CarHead, HisCarDoorZ - 0.7f), "lair_car", CarHead + 0.7f);
+        flat("ride.his.car.s", RideHis, new Vector3(249.6f, FloorY, HisCarDoorZ + 0.7f), new Vector3(249.7f, CarHead, OtherZ1), "lair_car", CarHead + 0.7f);
+        flat("ride.his.car.top", RideHis, new Vector3(249.6f, 2.2f, HisCarDoorZ - 0.7f), new Vector3(249.7f, CarHead, HisCarDoorZ + 0.7f), "lair_car", CarHead + 0.7f);
 
         // The dining room: four pillars, the table laid for twelve, and Varrick's plates on it, each
         // with the circle cut by a line (STORY: the symbol's sighting for this mission).

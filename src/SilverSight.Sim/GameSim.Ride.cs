@@ -99,7 +99,7 @@ public sealed partial class GameSim
                 float ramp = MathF.Max(ride.RampSeconds, 0.01f);
                 float share = Math.Clamp(MathF.Min(RideSeconds, ride.Seconds - RideSeconds) / ramp, 0f, 1f);
                 State.Speed = share * share * (3f - 2f * share);
-                StepRideTalk(ride);
+                StepRideTalk(ride, stepSeconds);
                 if (RideSeconds < ride.Seconds)
                 {
                     return;
@@ -107,7 +107,8 @@ public sealed partial class GameSim
 
                 Ride = RideStage.Arrived;
                 State.Speed = 0f;
-                if (_rideSpeaker >= 0)
+                RideFacing = false;
+                if (_rideSpeaker >= 0 && !ride.SpeakerStays)
                 {
                     Figures.States[_rideSpeaker].Absent = true;
                 }
@@ -136,8 +137,9 @@ public sealed partial class GameSim
     }
 
     /// <summary>Whoever rides alongside comes into view and says their piece, unless the player fires first.</summary>
-    private void StepRideTalk(RideDef ride)
+    private void StepRideTalk(RideDef ride, float stepSeconds)
     {
+        RideFacing = false;
         if (_rideSpeaker < 0)
         {
             return;
@@ -169,10 +171,38 @@ public sealed partial class GameSim
         while (_rideLine < ride.Lines.Length && RideSeconds >= ride.Lines[_rideLine].At)
         {
             Guards.Spoken.Add(new SpokenLine(People.SpeakerOf(_rideSpeaker), ride.Lines[_rideLine].Text, mouth, Shout: false, Story: true));
+            _rideSaidUntil = RideSeconds + RideDef.SaidInSeconds(ride.Lines[_rideLine].Text);
+            _rideTurnLeft = RideTurnSeconds;
             _rideLine++;
             RideOfferHeard = _rideLine == ride.Lines.Length;
         }
+
+        // While he is speaking the player is turned to him, and held near him (R36): they may look a
+        // little either way, and may draw and fire, since a shot is an answer. After a shot, nothing holds them.
+        RideFacing = ride.FacesSpeaker && !RideShotFired && !PlayerDead && RideSeconds < _rideSaidUntil;
+        if (RideFacing)
+        {
+            // As each line begins, all the way round to him; and then the player has their little either way.
+            // (With the slack from the first they were left with him at the edge of the view.)
+            bool turning = _rideTurnLeft > 0f;
+            _rideTurnLeft -= stepSeconds;
+            TurnPlayerTo(speaker.Position + Vector3.UnitY * RideFaceHeight, ride.FaceDegreesPerSecond, stepSeconds,
+                turning ? 0f : ride.FaceFreeDegrees, turning ? 0f : ride.FaceFreePitchDegrees);
+        }
     }
+
+    /// <summary>How long the player is turned squarely to a speaker as a line begins, in seconds, before the slack: enough to come right round at the usual rate. A first guess.</summary>
+    public const float RideTurnSeconds = 1.6f;
+
+    private float _rideTurnLeft;
+
+    /// <summary>How far above a speaker's feet the player is turned to look, in metres: his face.</summary>
+    public const float RideFaceHeight = 1.6f;
+
+    private float _rideSaidUntil;
+
+    /// <summary>True while the player's view is being held near whoever speaks on the ride (<see cref="RideDef.FacesSpeaker"/>).</summary>
+    public bool RideFacing { get; private set; }
 
     /// <summary>Everyone on duty who is not in the car is out of the mission: the car has left them.</summary>
     private void LeaveEveryoneBehind()

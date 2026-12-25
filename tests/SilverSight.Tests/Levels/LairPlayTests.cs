@@ -20,6 +20,12 @@ namespace SilverSight.Tests.Levels;
 /// </summary>
 public sealed class LairPlayTests(ITestOutputHelper output)
 {
+    /// <summary>
+    /// The longest a bot is given for the duel, in seconds. It was 240 when it was one fight with him
+    /// alone; it is three now, each with his house guard first and his comings and goings (R36).
+    /// </summary>
+    internal const float DuelMostSeconds = 300f;
+
     /// <summary>Fights Corvane with a bot until he is beaten, the player is down, or time runs out.</summary>
     internal static bool FightCorvane(GameSim sim, BotSkill skill, uint seed, float atMostSeconds)
     {
@@ -229,16 +235,18 @@ public sealed class LairPlayTests(ITestOutputHelper output)
     }
 
     [Theory]
-    [InlineData("agent", "average", 12, 8)]
+    // (R36: forty-eight fights a row, not twelve, and the same shares asked: 8 and 7 in 12. In three
+    // rounds the luck of a dozen fights swings from 6 to 11, whoever is fighting.)
+    [InlineData("agent", "average", 48, 32)]
     [InlineData("secret", "average", 12, 0)]
-    [InlineData("secret", "good", 12, 7)]
+    [InlineData("secret", "good", 48, 28)]
     [InlineData("covert", "good", 12, 0)]
-    [InlineData("covert", "near-perfect", 12, 7)]
+    [InlineData("covert", "near-perfect", 48, 28)]
     public void TheDuel_IsWonByWhoItShouldBe_AtEachClearance(string clearance, string player, int fights, int atLeast)
     {
         // CAMPAIGN's balance rule: an average player wins on Agent, a good one on Secret Agent, and only
         // a near-perfect one on Covert Agent. The duel alone, fresh off the car, behind one vest where
-        // the clearance has one to find, a dozen times with a different seed each; the bot stands in
+        // the clearance has one to find, many times over with a different seed each; the bot stands in
         // the open, which nobody should. Rows with nothing asked of them are measurements.
         Level level = LairTests.Build();
         BotSkill skill = BotSkill.All.Single(candidate => candidate.Name == player);
@@ -254,9 +262,12 @@ public sealed class LairPlayTests(ITestOutputHelper output)
             sim.Vitals.AddArmour(difficulty.ArmourToFind ? SilverSight.Sim.Player.PlayerVitals.MaxArmour : 0f);
             run.Walk((252.6f, 9f), LairFightTests.DuelStand);
             double began = sim.Seconds;
-            bool beaten = FightCorvane(sim, skill, seed, 240f);
+            bool beaten = FightCorvane(sim, skill, seed, DuelMostSeconds);
             won += beaten ? 1 : 0;
-            lines.Add($"{(beaten ? "won" : sim.PlayerDead ? "died" : "timed out")} in {sim.Seconds - began:0} s, health {sim.Vitals.Health:0}+{sim.Vitals.Armour:0}, he had {sim.Guards.DuellistLeft:0} left; {sim.Mission.Stats.Hits} hits of {sim.Mission.Stats.Shots}; he fired {sim.Events.Count(e => e.Kind == SimEventKind.GuardFired)}, {sim.Events.Count(e => e.Kind == SimEventKind.GuardFired && e.Amount > 0.5f)} aimed true");
+            lines.Add($"{(beaten ? "won" : sim.PlayerDead ? "died" : "timed out")} in {sim.Seconds - began:0} s, health {sim.Vitals.Health:0}+{sim.Vitals.Armour:0}, he had {sim.Guards.DuellistLeft:0} left; round {sim.DuelRound}, out {sim.DuelSpells} times; {sim.Mission.Stats.Hits} hits of {sim.Mission.Stats.Shots}; he fired {Fired(true, false)}, {Fired(true, true)} aimed true; his house guard {Fired(false, false)}, {Fired(false, true)}");
+
+            int Fired(bool his, bool trueOnly) => sim.Events.Count(e => e.Kind == SimEventKind.GuardFired
+                && (e.Subject == LairRun.Figure(level, Lair.Corvane)) == his && (!trueOnly || e.Amount > 0.5f));
         }
 
         output.WriteLine($"{clearance}: {player} beat Corvane {won} times in {fights}.");

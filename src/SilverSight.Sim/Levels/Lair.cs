@@ -147,7 +147,7 @@ public static partial class Lair
             // The crater, seen only from the car that crosses it: smoke overhead, a red haze at the rim,
             // and far below a lake of the stuff, which is what the "sea" is here.
             Sky = new SkyDef(CraterZenith, CraterSky, LakeY, "lava", built.Sky.SkyTexture) { SeaFlow = new Vector2(0.5f, 0.2f), SeaTint = new Vector3(1.25f, 1.1f, 1f) },
-            Passing = new PassingDef(-RideSpeed, PassingFrom, PassingSpan),
+            Passing = new PassingDef(-RideSpeed, PassingFrom, PassingSpan) { Light = CraterLight },
             RailCar = BuildCar(),
             DeadlyFloors = new DeadlyFloorDef([.. LavaRooms]) { Message = LavaDeath },
         };

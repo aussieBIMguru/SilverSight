@@ -230,6 +230,12 @@ public sealed record PassingDef(float Speed, float From, float Span)
     /// <summary>What a bar does to someone it strikes.</summary>
     public float BarDamage { get; init; } = 40f;
 
+    /// <summary>
+    /// The light passing scenery is drawn in, as a colour that multiplies its texture; null for the
+    /// usual, a night sky's dim blue. (LAIR's crater is lit red from the lake under it.)
+    /// </summary>
+    public Vector3? Light { get; init; }
+
     /// <summary>Where something that is passing is now, given how far the land has travelled.</summary>
     public float Where(float startX, double travelled)
     {

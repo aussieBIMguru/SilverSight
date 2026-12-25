@@ -361,7 +361,7 @@ public sealed class GearView : IDisposable
                 // On a sea that leans and lifts, it rides the water.
                 middle.X = passing.Where(middle.X, state.LandTravelled);
                 middle.Y += level.Def.Sky.SeaSway?.LiftAt(middle.Z, simSeconds) ?? 0f;
-                triangles += Box(device, world, texture, middle, (box.Max - box.Min).ToXna(), box.YawDegrees * MathF.PI / 180f, PassingLight);
+                triangles += Box(device, world, texture, middle, (box.Max - box.Min).ToXna(), box.YawDegrees * MathF.PI / 180f, passing.Light?.ToXna() ?? PassingLight);
                 continue;
             }
 
