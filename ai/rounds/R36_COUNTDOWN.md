@@ -32,9 +32,9 @@ Gavin's six minutes on Agent make him about 1.8 times as slow as the good bot. S
 
 | Agent, three runs of the good bot | Stopped at | Left | Somebody 1.8 times as slow: least it shows | 2 times | 2.5 times |
 |---|---|---|---|---|---|
-| 1 | 99 s | 62 s | 40 s | above 5 s | 18 s |
-| 2 | 93 s | 61 s | 41 s | above 5 s | 23 s |
-| 3 (a bad day) | 119 s | 53 s | 26 s | above 5 s | runs out |
+| 1 | 99 s | 62 s | 40 s | about 34 s | 18 s |
+| 2 | 93 s | 61 s | 41 s | about 36 s | 23 s |
+| 3 (a bad day) | 119 s | 53 s | 26 s | about 12 s | runs out |
 
 - **The multiple a test holds:** on Agent, a player **twice** as slow as any of the bot's runs, and **two and a half times** as slow as its usual one, still stops the count. R34's was four times, which is why it was no threat.
 - The average bot stops the count on Agent in all three goes, 134 to 139 s in, with 45 to 51 s left and never under 36; it then dies in the fight in the pit.
@@ -44,8 +44,8 @@ Gavin's six minutes on Agent make him about 1.8 times as slow as the good bot. S
 
 ### The way out
 
-- **A breath, then the alarm.** Five seconds after he is dead (so the radio can say its line), the base's own voice says "Attention. Self destruct in eighty five seconds. Leave the base." A two-note alarm, lower than the alarm bell, sounds until the end; seven red beacons turn in the pit, the duct and the trench. The whole place shudders at uneven intervals.
-- **A clock that kills,** at every clearance: Agent 85 s, Secret 70 s, Covert 60 s, on the screen (DESTRUCT) and on the boards. The good bot, running past anyone further than 22 m, is out in 34, 35 and 44 s on Agent; 1.8 times as slow leaves 23, 22 and 6 s; three times as slow is dead.
+- **A breath, then the alarm.** Six seconds after he is dead (so the radio can say its line), the base's own voice says "Attention. Self destruct in eighty five seconds. Leave the base." A two-note alarm, lower than the alarm bell, sounds until the end; seven red beacons turn in the pit, the duct and the trench. The whole place shudders at uneven intervals.
+- **A clock that kills,** at every clearance: Agent 85 s, Secret 70 s, Covert 60 s, on the screen (DESTRUCT) and on the boards. The good bot, running past anyone further than 22 m, is out 33, 37 and 49 s after Varrick's end on Agent, with 58, 54 and 42 s left; 1.8 times as slow leaves 32, 24 and 3 s; three times as slow is dead.
 - **The trench is 96 m** (was 48): a fallen slab to jump, or a gap past its end that burns; a fall that plugs the trench, with a side duct round it; a burning stretch passed by the right-hand wall; then the ramp, the jetty, the boat and the dawn.
 - **Twelve slabs of roof** (was six), some behind you and some ahead, with dust. **Seventeen explosions**: three overhead in the pit as it begins, then one after another down the trench, each going off when you are five metres past it, or by the clock if you are not. Running, you are not hurt; standing by one costs up to 40.
 - **Seven men** (was four): two beyond the fire, three below the ramp, two on the jetty.
@@ -63,8 +63,8 @@ Said aloud, clips made, by the base's own voice (the women's speaker, slow and l
 
 Said by Marsh over the radio, clips made:
 
-- "His own guns, and not on his order. Somebody else gave it. The trench, east. Run." (was "He is gone, and the floor with him. The trench, east. Run.")
-- For the gas, if taken: "Gas, and not on his order. Somebody else gave it. The trench, east. Run."
+- "His own guns, and not our doing. The trench, east. Run." (was "He is gone, and the floor with him. The trench, east. Run.")
+- For the gas, if taken: "Gas, and not our doing. The trench, east. Run."
 
 On screen only:
 
@@ -112,17 +112,17 @@ Old tests whose expectations changed, each because Gavin's notes changed the beh
 
 ## Seen, and not seen
 
-Stills looked at (`artifacts/r36-*`, not committed): a board reading 01:50 beside the screen's LAUNCH 1:50; a stopped board, green; gantry three's gate nearly up with bare stair behind it; the booth before, with both guns pointing out; the guns on Varrick, firing; the glass starred after; the trench's mouth with the slab, a beacon and a board reading 01:12 beside DESTRUCT 1:12; the way into the duct; the duct; the burning floor with two men beyond it and daylight at the far end; a slab down on the ramp with an explosion beyond it; the last length; the jetty and the boat. The stretch beyond the slab was too dark and was given a lamp.
+Stills looked at (`artifacts/r36-*`, not committed): a board reading 01:50 beside the screen's LAUNCH 1:50; a stopped board, green; gantry three's gate nearly up with bare stair behind it; the booth before, with both guns pointing out; the guns on Varrick, firing; the glass starred after, and Varrick dead on the floor from the vestibule; the trench's mouth with the slab, a beacon and a board reading 01:12 beside DESTRUCT 1:12; the way into the duct; the duct; the burning floor with two men beyond it and daylight at the far end; a slab down on the ramp with an explosion beyond it; the last length; the jetty and the boat. The stretch beyond the slab was too dark and was given a lamp.
 
 **Never seen moving:** the guns turning, the shake, the slabs and dust falling, the explosions one after another, the beacons turning. **Never heard:** every new clip, the alarm, the shudders. **Not looked at:** the gas.
 
 ## Left
 
-- Once he falls, Varrick lies behind his desk: from in front of the glass he is out of sight, and from the vestibule beside it he should be in view (not checked in a still).
+- Once he falls, Varrick lies behind his desk: from in front of the glass he is out of sight. From the vestibule beside it he is in plain view.
 - From across a long stretch of trench a board's digits blur at the game's resolution.
 - The picture `launch_clock` is now used by nothing; it was left in the texture list so as not to touch that shared file.
 - Failing the last run means the whole mission again: there are no checkpoints. If 85 seconds proves cruel on Agent, `EscapeSeconds` is the number.
-- `Countdown.cs`, `LaunchOptions.cs` and `CountdownTests` neighbours are near or over 500 lines, as they were.
+- `Countdown.cs` and `LaunchOptions.cs` are over 500 lines, as they were before this.
 
 ## Progress log
 

@@ -289,7 +289,15 @@ public sealed class CountdownTests(ITestOutputHelper output)
         Assert.Equal(counts.Length, counts.Select(line => SilverSight.Game.Audio.Voices.Name(SilverSight.Game.Audio.Voices.BaseVoice, line)).Distinct().Count());
         Assert.All(counts, line => Has(SilverSight.Game.Audio.Voices.BaseVoice, line));
         Assert.True(SilverSight.Game.Audio.Voices.IsRadio(SilverSight.Game.Audio.Voices.BaseVoice));
-        Assert.All(Enum.GetValues<ReckoningMeans>(), means => Has(SilverSight.Game.Audio.Voices.Radio, Silo.VarrickEnds(means).Radio));
+        Assert.All(Enum.GetValues<ReckoningMeans>(), means =>
+        {
+            string line = Silo.VarrickEnds(means).Radio;
+            Has(SilverSight.Game.Audio.Voices.Radio, line);
+
+            // And is over before the base's own voice begins: two voices at once are neither of them heard.
+            Assert.True(SilverSight.Engine.Audio.WavFile.TryRead(Path.Combine(folder, SilverSight.Game.Audio.Voices.Name(SilverSight.Game.Audio.Voices.Radio, line) + ".wav"), out short[] samples, out int rate, out string why), why);
+            Assert.True(samples.Length / (float)rate <= Silo.DestructAfterSeconds, $"The radio's line on his end is {samples.Length / (float)rate:0.0} s, and the base speaks {Silo.DestructAfterSeconds:0} s after it begins.");
+        });
 
         // Ellery's code is sent as a radio line on a mission whose radio is not hers. There is no clip
         // of it in the usual voice, and there is one in hers: that is the one that is played.

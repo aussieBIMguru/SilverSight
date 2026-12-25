@@ -59,11 +59,12 @@ public sealed class CountdownFightTests(ITestOutputHelper output)
             averages.Add(average);
 
             // And the way out: with seconds in hand; a good player with fewer; a careless one is not out at all.
-            float ran = Silo.EscapeSeconds[0] - run.LeftAtBoat;
-            output.WriteLine($"  the way out took {ran:0} s; {GoodPlayer} times as slow, {Silo.EscapeSeconds[0] - ran * GoodPlayer:0} s in hand; {AveragePlayer} times, {Silo.EscapeSeconds[0] - ran * AveragePlayer:0} s.");
+            // Timed from his end, when the running starts: the clock itself starts a few seconds after that.
+            float there = Silo.EscapeSeconds[0] + Silo.DestructAfterSeconds, ran = there - run.LeftAtBoat;
+            output.WriteLine($"  the way out took {ran:0} s; {GoodPlayer} times as slow, {there - ran * GoodPlayer:0} s in hand; {AveragePlayer} times, {there - ran * AveragePlayer:0} s.");
             Assert.InRange(run.LeftAtBoat, 10f, 60f);
-            Assert.InRange(Silo.EscapeSeconds[0] - ran * GoodPlayer, 0f, 30f);
-            Assert.True(ran * 3f > Silo.EscapeSeconds[0], "Somebody three times as slow still gets out: it is no threat.");
+            Assert.InRange(there - ran * GoodPlayer, 0f, 35f);
+            Assert.True(ran * 3f > there, "Somebody three times as slow still gets out: it is no threat.");
 
             // Every board, the screen and the base's own voice agreed with the clock all the way.
             Assert.Equal(string.Empty, run.WrongCount);

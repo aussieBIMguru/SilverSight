@@ -60,15 +60,15 @@ public static partial class Countdown
     /// The way out, by clearance, easiest first: how long from the alarm until the base goes up
     /// with whoever is still in it. Every clearance, and it kills (R36; R31 gave only Covert Agent a
     /// second count, and it killed nobody). First guesses, set from the bot: on Agent it is out in about
-    /// 35 to 48 seconds, somebody 1.8 times as slow is just in time, and three times as slow is not.
+    /// 33 to 49 seconds from Varrick's end, somebody 1.8 times as slow is just in time, and three times as slow is not.
     /// </summary>
     public static readonly float[] EscapeSeconds = [85f, 70f, 60f];
 
     /// <summary>
     /// Seconds from Varrick's end to the base's voice and its alarm: long enough for the radio to say its
-    /// line about him (four and a half) before another voice speaks. A first guess.
+    /// line about him (just under six) before another voice speaks. A first guess.
     /// </summary>
-    public const float DestructAfterSeconds = 5f;
+    public const float DestructAfterSeconds = 6f;
 
     /// <summary>What Ellery says. Her last words are the only order she ever gives without signing it (STORY).</summary>
     public const string ElleryLine = "Sparrow. Launch room code seven one nine four. It buys two minutes. Come home.";
@@ -94,8 +94,8 @@ public static partial class Countdown
 
     /// <summary>What the screen says as it turns on him and when he is dead, and what the radio says then: for the guns, and for the gas.</summary>
     public static (string Turn, string End, string Radio) VarrickEnds(ReckoningMeans means) => means == ReckoningMeans.Gas
-        ? ("GAS IS COMING INTO HIS BOOTH", "GASSED BEHIND HIS OWN GLASS: THAT WAS NOT HIS ORDER", "Gas, and not on his order. Somebody else gave it. The trench, east. Run.")
-        : ("THE GUNS IN HIS BOOTH ARE TURNING ROUND", "SHOT BY HIS OWN GUNS: THAT WAS NOT HIS ORDER", "His own guns, and not on his order. Somebody else gave it. The trench, east. Run.");
+        ? ("GAS IS COMING INTO HIS BOOTH", "GASSED BEHIND HIS OWN GLASS: THAT WAS NOT HIS ORDER", "Gas, and not our doing. The trench, east. Run.")
+        : ("THE GUNS IN HIS BOOTH ARE TURNING ROUND", "SHOT BY HIS OWN GUNS: THAT WAS NOT HIS ORDER", "His own guns, and not our doing. The trench, east. Run.");
 
     /// <summary>What Varrick says over the silo's loudspeakers, by how far down you have got.</summary>
     public static readonly string[] VarrickAtTheTop =
