@@ -52,10 +52,8 @@ Every scene at 16:9 and most at 4:3, the skip question, and the drawer with five
 
 ## Not seen or heard
 
-- **Nobody has heard the music.** It was checked by measurement only.
-- **Nobody has seen the reel move**: the wipes, the flock, the turning, the flashes.
-- Whether picture and music feel together. They share a timeline, but the delay of a real sound card has not been measured.
-- Nobody has pressed a key in it: the skip and the drawer entry are proven by tests.
+- Claude has seen only stills and heard nothing. Gavin has watched it with its music (Feedback).
+- As far as is known nobody has used the skip or the drawer entry by hand: both are proven by tests.
 
 ## Progress log
 
@@ -69,7 +67,12 @@ The reel was opened in the game's window with its music on 26 Dec 2026, at Gavin
 
 ## Feedback
 
-Gavin's play-test notes and what was done about each.
+| Gavin, 26 Dec 2026 | Done |
+|---|---|
+| "loved the credits" | The credits stay as they are |
+| COUNTDOWN: "lose or find ways to avoid the audio of radio vs varrick overlapping ... perfect otherwise" | No line was lost. Varrick waits for the radio and the base's voice to finish (`GameSim.NoteTheAir`). If either speaks while he is talking he is cut off, since the radio says where to go (`SoundPlayer.CutSpeech`). His telephone scene is respaced to start after "His shutters are up", and so that his own lines no longer run into each other: it is 7.5 s longer. With Ellery alive he begins after her code. A test plays the mission's lines against the real lengths of the clips, and fails without the wait. (Its first version took the clips for half their length; they are 11,025 samples a second.) **The cut itself has not been heard** |
+| Varrick "more like it's coming via speakers, slightest distortion and echo, maybe not quite as loud" | `VoiceEffects.OverLoudspeakers`: driven a little, three soft echoes off the walls, at 0.7 of the loudness |
+| "all radio voices need to sound like via radio, slight static in/out etc" | `VoiceEffects.OverRadio`, on every radio voice in every mission and the ending: static as it opens and shuts, a thinner sound, a faint hiss under the words. Both effects go on as the clips are loaded, so no clip was remade; every number is at the top of `VoiceEffects.cs`. **Not heard by Claude** |
 
 ## What to listen and look for
 

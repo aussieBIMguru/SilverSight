@@ -85,11 +85,42 @@ public sealed partial class SoundDirector
         return new SoundPlacement(MathF.Max(routed.Volume, StoryLeastVolume), routed.Volume > 0f ? routed.Pan : pan, false);
     }
 
+    /// <summary>
+    /// Whether a line is one of the man's who has the loudspeakers (Varrick). He never starts over the
+    /// radio (GameSim.Tannoy.cs); and if the radio has something to say while he is talking, he is cut
+    /// off, because the radio is telling the player where to go.
+    /// </summary>
+    public static bool IsOnTheLoudspeakers(Level level, in SpokenLine line)
+    {
+        if (!line.Story || level.Def.Mission?.Tannoy is not TannoyDef tannoy)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < level.Figures.Count; i++)
+        {
+            if (level.Figures[i].Def.Id == tannoy.Who)
+            {
+                return line.Guard == People.SpeakerOf(i);
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Plays a spoken line, and has the place's loops stand back for it if it is one of the story's.</summary>
     private void PlaySpoken(GameSim sim, string sound, in SpokenLine line, float pitch)
     {
         SoundPlacement placement = PlaceSpoken(sim.Level, sim.State, line, sim.Player.Eye, sim.Level.FindRoom(sim.Player.Eye, sim.Player.Room), sim.Player.Yaw);
-        _player.Play(sound, placement.Volume, placement.Pan, placement.Muffled, pitch);
+        if (IsOnTheLoudspeakers(sim.Level, line))
+        {
+            _player.PlaySpeech(sound, placement.Volume, placement.Pan, pitch);
+        }
+        else
+        {
+            _player.Play(sound, placement.Volume, placement.Pan, placement.Muffled, pitch);
+        }
+
         if (line.Story)
         {
             SpeechBegins(sound, line.Text.Length);
@@ -112,6 +143,7 @@ public sealed partial class SoundDirector
 
     private void HushSpeech()
     {
+        _player.CutSpeech();
         _speechLeft = 0f;
         _duck = 1f;
     }

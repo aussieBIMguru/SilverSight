@@ -66,9 +66,9 @@ public static partial class Countdown
 
     /// <summary>
     /// Seconds from Varrick's end to the base's voice and its alarm: long enough for the radio to say its
-    /// line about him (just under six) before another voice speaks. A first guess.
+    /// line about him (just over six, with its static) before another voice speaks. A first guess.
     /// </summary>
-    public const float DestructAfterSeconds = 6f;
+    public const float DestructAfterSeconds = 6.5f;
 
     /// <summary>What Ellery says. Her last words are the only order she ever gives without signing it (STORY).</summary>
     public const string ElleryLine = "Sparrow. Launch room code seven one nine four. It buys two minutes. Come home.";
@@ -138,13 +138,17 @@ public static partial class Countdown
         "You are costing me money by the second, Sparrow. I want you to know that I am keeping count.",
     ];
 
-    /// <summary>The booth's last scene: he is on the telephone, and then nobody is on the other end.</summary>
+    /// <summary>
+    /// The booth's last scene: he is on the telephone, and then nobody is on the other end. His first
+    /// words wait for the radio to say that his shutters are up, which takes it nearly five seconds, and
+    /// each line waits for the one before it: the clips are four to seven and a half seconds long.
+    /// </summary>
     public static readonly SceneLine[] VarrickOnTheTelephone =
     [
-        new(1f, "No. No, wait. Operator! Get me the number. The other number. Now!") { Clip = "telephone" },
-        new(6.5f, "It is Varrick. There has been a delay. Only a delay. I need a little more time."),
-        new(12.5f, "A week. Three days! I have always delivered. You know that I have always delivered."),
-        new(18.5f, "Hello? Hello? ...They have hung up. They never hang up.") { Clip = "telephone_dead" },
+        new(5.25f, "No. No, wait. Operator! Get me the number. The other number. Now!") { Clip = "telephone" },
+        new(13.25f, "It is Varrick. There has been a delay. Only a delay. I need a little more time."),
+        new(19.5f, "A week. Three days! I have always delivered. You know that I have always delivered."),
+        new(26.25f, "Hello? Hello? ...They have hung up. They never hang up.") { Clip = "telephone_dead" },
     ];
 
     /// <summary>
@@ -322,6 +326,9 @@ public static partial class Countdown
             Tannoy = new TannoyDef(Varrick)
             {
                 Until = "shutters", Clip = Bodies.StoryClips.Microphone.Name,
+
+                // With Ellery alive he begins after her code: sooner, and she would cut his first line off.
+                FirstSeconds = elleryAlive ? ElleryAtSeconds + GameSim.AirSeconds(ElleryLine.Length) : 5f,
                 Sets =
                 [
                     new TannoySet(VarrickAtTheTop),

@@ -12,8 +12,36 @@ public sealed partial class GameSim
     /// <summary>Seconds after a new set of lines comes into use before its first is said. A first guess.</summary>
     public const float TannoyTurnSeconds = 2.5f;
 
+    /// <summary>
+    /// How long the radio or the base's own voice is taken to need for a line: a breath, and its letters
+    /// at a pace slower than any of the clips are read (a test holds them to it).
+    /// </summary>
+    public const float AirLeadSeconds = 1.3f, AirLettersPerSecond = 10.5f;
+
     private int _tannoyFigure = -2, _tannoySet = -1, _tannoyLine;
-    private double _tannoyNext;
+    private double _tannoyNext, _airClearAt;
+
+    /// <inheritdoc cref="AirLeadSeconds"/>
+    public static float AirSeconds(int letters) => AirLeadSeconds + letters / AirLettersPerSecond;
+
+    /// <summary>
+    /// Notes what this step put on the radio or in the base's own voice, so that the man on the
+    /// loudspeakers lets it finish. (Gavin, 26 Dec 2026: the radio and Varrick talked over each other.)
+    /// </summary>
+    /// <param name="from">How many messages there were when the step began.</param>
+    private void NoteTheAir(int from)
+    {
+        for (int i = from; i < Messages.Count; i++)
+        {
+            string message = Messages[i];
+            int prefix = message.StartsWith(Mission.RadioPrefix, StringComparison.Ordinal) ? Mission.RadioPrefix.Length
+                : message.StartsWith(Mission.SpeakerPrefix, StringComparison.Ordinal) ? Mission.SpeakerPrefix.Length : 0;
+            if (prefix > 0)
+            {
+                _airClearAt = Math.Max(_airClearAt, Seconds + AirSeconds(message.Length - prefix));
+            }
+        }
+    }
 
     /// <summary>How many lines the loudspeakers have said so far.</summary>
     public int TannoyLines { get; private set; }
@@ -77,7 +105,7 @@ public sealed partial class GameSim
         }
 
         TannoySet lines = def.Sets[set];
-        if (Seconds < _tannoyNext || lines.Lines.Length == 0 || (_tannoyLine >= lines.Lines.Length && !lines.Loop))
+        if (Seconds < _tannoyNext || Seconds < _airClearAt || lines.Lines.Length == 0 || (_tannoyLine >= lines.Lines.Length && !lines.Loop))
         {
             return;
         }

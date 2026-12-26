@@ -31,7 +31,7 @@ public static partial class Countdown
     /// The booth's last scene, in seconds from his shutters going: the guns begin to turn as his last
     /// line ends, open fire two seconds on, and he is dead by the last of these whatever else. First guesses.
     /// </summary>
-    public const float GunsTurnSeconds = 23f, GunsFireSeconds = 25f, VarrickDeadBySeconds = 28f;
+    public const float GunsTurnSeconds = 30.5f, GunsFireSeconds = 32.5f, VarrickDeadBySeconds = 35.5f;
 
     /// <summary>The floor of the trench at a place along it: level, down the ramp, and level again.</summary>
     public static float TrenchFloorAt(float x) =>

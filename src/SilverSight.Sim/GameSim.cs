@@ -222,6 +222,7 @@ public sealed partial class GameSim
     {
         Tick++;
         Seconds += stepSeconds;
+        int messagesBefore = Messages.Count;
 
         // Once the player is down nothing they press does anything; the world goes on without them.
         // Nor in a mission's staged last moment (GameSim.Finale.cs).
@@ -396,6 +397,7 @@ public sealed partial class GameSim
 
         // Last, so it judges the step as it ended: what was done, who went down, what is left.
         Mission.Step(this, stepSeconds);
+        NoteTheAir(messagesBefore);
     }
 
     /// <summary>

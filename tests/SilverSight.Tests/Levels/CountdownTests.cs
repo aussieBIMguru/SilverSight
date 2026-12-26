@@ -321,7 +321,7 @@ public sealed class CountdownTests(ITestOutputHelper output)
         Assert.Equal(["telephone", "", "", "telephone_dead"], level.Def.Mission.Reckoning!.Lines.Select(line => line.Clip));
         GameSim sim = Quiet(level);
         int varrick = CavesRun.Figure(level, Silo.Varrick);
-        Run(sim, level.Def.Mission.Tannoy.FirstSeconds + 0.5f);
+        Run(sim, level.Def.Mission.Tannoy.FirstSeconds + 6f);
         Assert.Equal("at_microphone", sim.Figures.States[varrick].ClipName);
 
         // The telephone is red, big enough to see through the glass, and its dial is the symbol.

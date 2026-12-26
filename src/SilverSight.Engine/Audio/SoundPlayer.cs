@@ -90,6 +90,48 @@ public sealed class SoundPlayer : IDisposable
         }
     }
 
+    private SoundEffectInstance? _speech;
+
+    /// <summary>Plays a sound once, as <see cref="Play"/> does, but so that <see cref="CutSpeech"/> can stop it. One at a time: a new one stops the last.</summary>
+    public void PlaySpeech(string name, float volume, float pan = 0f, float pitch = 0f)
+    {
+        CutSpeech();
+        float level = Math.Clamp(volume * GainOf(name), 0f, 1f);
+        if (_silent || level <= 0f || !_sounds.TryGetValue(name, out (SoundEffect Clear, SoundEffect Muffled) sound))
+        {
+            return;
+        }
+
+        try
+        {
+            _speech = sound.Clear.CreateInstance();
+            _speech.Volume = level;
+            _speech.Pan = Math.Clamp(pan, -1f, 1f);
+            _speech.Pitch = Math.Clamp(pitch, -1f, 1f);
+            _speech.Play();
+        }
+        catch (Exception error) when (error is InstancePlayLimitException or NoAudioHardwareException or InvalidOperationException)
+        {
+            // Too many at once, or the device went away: drop this one.
+        }
+    }
+
+    /// <summary>Stops what <see cref="PlaySpeech"/> started, if it is still going.</summary>
+    public void CutSpeech()
+    {
+        try
+        {
+            _speech?.Stop();
+            _speech?.Dispose();
+        }
+        catch (Exception error) when (error is NoAudioHardwareException or InvalidOperationException)
+        {
+            // The device went away: carry on without it.
+        }
+
+        _speech = null;
+    }
+
     /// <summary>
     /// Adds a background loop under a name. It makes no sound until <see cref="SetLoop"/> gives it a level.
     /// With <paramref name="looped"/> false it is a track that plays once and can be stopped: a piece of music.
@@ -202,6 +244,7 @@ public sealed class SoundPlayer : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        CutSpeech();
         foreach ((SoundEffect effect, SoundEffectInstance voice) in _loops.Values)
         {
             voice.Dispose();

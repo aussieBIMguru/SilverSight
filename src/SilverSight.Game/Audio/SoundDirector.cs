@@ -269,7 +269,8 @@ public sealed partial class SoundDirector : IDisposable
             {
                 if (WavFile.TryRead(file, out short[] samples, out int rate, out _))
                 {
-                    _player.Load(Path.GetFileNameWithoutExtension(file), samples, rate);
+                    string name = Path.GetFileNameWithoutExtension(file);
+                    _player.Load(name, VoiceEffects.For(name, samples, rate), rate);
                     VoiceClips++;
                 }
             }
@@ -669,6 +670,7 @@ public sealed partial class SoundDirector : IDisposable
         {
             if (message.StartsWith(Voices.RadioPrefix, StringComparison.Ordinal))
             {
+                _player.CutSpeech();
                 _player.Play(Sounds.RadioClick, 0.8f);
                 if (SpokenWords)
                 {
@@ -684,6 +686,7 @@ public sealed partial class SoundDirector : IDisposable
             {
                 // A loudspeaker in the building (PRISON): the same voice, no click, and everywhere at once.
                 // Where the place has a voice of its own for the line (COUNTDOWN's counts), that one.
+                _player.CutSpeech();
                 string said = message[SilverSight.Sim.Missions.Mission.SpeakerPrefix.Length..], own = Voices.Name(Voices.BaseVoice, said);
                 _player.Play(_player.Has(own) ? own : Voices.Name(Voices.RadioOf(sim.Level.Def.Mission), said), 1f);
             }
