@@ -29,6 +29,22 @@ public sealed class CreditsReelTests
     }
 
     [Fact]
+    public void TheHomage_ThanksWhoeverItBelongsTo_AndSaysTheGameIsNotTheirs()
+    {
+        Assert.Equal(["RARE", "NINTENDO", "IAN FLEMING"], CreditsReel.Thanks.Select(credit => credit.Name));
+        Assert.Contains("NOT AFFILIATED WITH OR ENDORSED BY", string.Join(' ', CreditsReel.NotAffiliated));
+
+        // The card stays up long enough to read once its last line has landed, and fits a 4:3 picture.
+        float left = CreditsReel.PartOf(ReelScene.Homage).Beats - 1f - CreditsReel.ThanksBeat - 4f;
+        Assert.True(left * CreditsReel.BeatSeconds >= 4.5f, $"{left * CreditsReel.BeatSeconds} s");
+        Assert.All(CreditsReel.Thanks.Select(credit => credit.Role).Concat(CreditsReel.NotAffiliated), line =>
+        {
+            Assert.True(line.Length <= CreditsReel.LongestRole, line);
+            Assert.All(line, letter => Assert.True(PixelFont.Glyphs.ContainsKey(letter), $"no '{letter}' in the font"));
+        });
+    }
+
+    [Fact]
     public void TheReel_IsOneToTwoMinutes_WithNoGaps()
     {
         Assert.InRange(CreditsReel.Seconds, 60f, 120f);

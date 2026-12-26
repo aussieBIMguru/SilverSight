@@ -12,6 +12,8 @@ A late-90s-style first-person spy shooter in C# / .NET 10 / MonoGame, with its o
 
 | File | Holds | Rule |
 |---|---|---|
+| `README.md` | The public page: the game, its inspiration, how it was made | No twists; keep the version and pictures current |
+| `THIRD-PARTY-NOTICES.md`, `licenses/` | What others made, and their licences | Update with every package, voice or tool added |
 | `ai/BRIEF.md` | What we're making | Change only when the design changes |
 | `ai/ENGINE.md` | How the engine is put together, and how each system is proven | Update when a system's design changes |
 | `ai/STORY.md` | Plot, cast, clues, dossier writing, endings, music | Agreed with Gavin; ask before changing the plot |
@@ -72,7 +74,8 @@ A round is one chunk of work with a clear end, usually one milestone from the br
 - New packages must be MIT, BSD, Ms-PL or similarly permissive, and pinned in `Directory.Packages.props`.
 - Edit files with the edit tool, never PowerShell `Get-Content` / `Set-Content`, which damages UTF-8.
 - Apart from `dev.ps1 smoke`, don't take window focus or send real key presses unless Gavin says so or the round is marked unattended. Prefer launch arguments that open straight to a view, and capture only the game's own window.
-- `C:\Users\Gavin\Documents\GitHub\PolyGunner` is a reference to copy pure code from. Never change it.
+- PolyGunner, in the folder beside this repository, is a reference to copy pure code from. Never change it.
+- This repository is public. No personal paths, emails or keys in any file, and no plot twists in `README.md`, `CONTRIBUTING.md` or `docs/`.
 
 ## Commands
 
@@ -84,6 +87,7 @@ A round is one chunk of work with a clear end, usually one milestone from the br
 .\dev.ps1 smoke     # runs for a moment and saves artifacts/smoke.png
 .\dev.ps1 check     # build + test + smoke: run before every commit
 .\dev.ps1 textures  # redraw assets/textures/generated and the contact sheet; never touches custom/
+.\publish.bat         # a release: tests, installer and SHA-256 in artifacts/release (needs Inno Setup 6)
 ```
 
 - After a smoke run, **open `artifacts/smoke.png` and look at it**. A clean exit doesn't mean the picture is right.

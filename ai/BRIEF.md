@@ -1,6 +1,8 @@
 # SilverSight: Project Brief
 
-*Version 0.11 · 22 Dec 2026 · Owner: Gavin Nicholls*
+*Version 0.12 · 26 Dec 2026 · Owner: Gavin Nicholls*
+
+> **This is the plan the game was started from, not a description of what was built.** Since then the campaign grew from twelve missions to sixteen (§14 and §17 list the first twelve; [`CAMPAIGN.md`](CAMPAIGN.md) has them all), Varrick's fight became something else (D-180 on), and the game is released publicly (D-211). Where they differ, [`HANDOVER.md`](HANDOVER.md) and [`DECISIONS.md`](DECISIONS.md) are right.
 
 ## 1. Vision
 
@@ -462,7 +464,7 @@ Work happens in **rounds**. The rules are in [`CLAUDE.md`](../CLAUDE.md), and on
 | **M10** | Act 1 | Night Train, Vienna, Safe House. **Worth passing to friends to try.** |
 | **M11** | Act 2 | Embassy, The Archive, Shipyard, Jungle |
 | **M12** | Act 3 | Black Site, Observatory, The Lair, Countdown |
-| **M13** | Finish | Balance across the campaign, the bonus mission and sliders, and a simple installer to pass around. No public release is planned. |
+| **M13** | Finish | Balance across the campaign, the bonus mission and sliders, and an installer. Released publicly (D-211). |
 
 M10 to M12 are several rounds each, about one mission per round.
 
@@ -476,8 +478,7 @@ M4 and M5 are the gate. If fighting a handful of guards on the rig isn't fun, we
 
 **Hit marks:** a small red mark on the body where the shot landed, and nothing more: no pools, sprays or gore.
 
-**Also settled** (D-31 to D-40, D-84 on): twelve missions in three acts; the story in `STORY.md`; the dossier; three difficulties; one ending with details that change; text with voices (spoken words on trial since D-128, garbled before); real cities and unnamed enemies; about 6 allies against 20 guards in the jungle; how guards notice, react and fight. **The audience is Gavin and friends.** Everything stays original anyway, which leaves a public release possible.
-
+**Also settled** (D-31 to D-40, D-84 on): twelve missions in three acts; the story in `STORY.md`; the dossier; three difficulties; one ending with details that change; text with voices (spoken words on trial since D-128, garbled before); real cities and unnamed enemies; about 6 allies against 20 guards in the jungle; how guards notice, react and fight.
 **Still open:** nothing that blocks a round. New questions go in the round file that needs them.
 
 ## 19. Sources

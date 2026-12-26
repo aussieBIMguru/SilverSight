@@ -33,7 +33,7 @@ Still one way down: the two stairs take turns, and each floor is crossed through
 
 ## Proof: the stills
 
-All in `C:\Users\Gavin\AppData\Local\Temp\claude\s\752312738086\scratchpad\wt\r29-tower\artifacts\`. The city is seen through glass in 2, 2b, 3, 4 and 5.
+All in the review's own `artifacts\` (not kept). The city is seen through glass in 2, 2b, 3, 4 and 5.
 
 | Still | Where | What it shows |
 |---|---|---|

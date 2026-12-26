@@ -332,8 +332,15 @@ public static partial class Music
         play.Brass(66, start + 10f, 2f, 0.45f);
         play.Brass(69, start + 12f, 3.6f, 0.5f);
         play.Sing(78, start + 8f, 7.5f, 0.22f);
-        play.Swell(start + 12f, 4f, 0.45f);
-        play.Roll(start + 13f, 3f, 0.06f, 0.35f);
+
+        // Under the thanks: a step up to G and home again, and the swell into the name.
+        play.Hold([43, 50, 55, 59], start + 16f, 4f, 0.22f);
+        play.Hold([38, 45, 50, 54, 57], start + 20f, 3.8f, 0.24f);
+        play.Sing(79, start + 16f, 3.8f, 0.2f);
+        play.Sing(78, start + 20f, 3.5f, 0.2f);
+        play.Bell(67, start + 16f, 0.3f);
+        play.Swell(start + part.Beats - 4f, 4f, 0.45f);
+        play.Roll(start + part.Beats - 3f, 3f, 0.06f, 0.35f);
 
         // The name: the title's own chord, by everyone, left to ring.
         part = CreditsReel.PartOf(ReelScene.Name);

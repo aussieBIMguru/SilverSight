@@ -1,29 +1,130 @@
 # SilverSight
 
-A first-person spy shooter in the spirit of the late-90s console classics, with its own engine and level designer. Built in C# on .NET 10 and MonoGame.
+![The SilverSight title: silver letters over a cracked lens](docs/images/title.png)
 
-**Status:** the engine is being built. You can walk round a test level, an oil rig, and use four guns. No missions yet.
+**A first-person spy shooter in the style of the late-90s console classics: sixteen missions, a dossier full of secrets, and an engine built from scratch to run it.**
 
-## Getting started
+You are Sparrow, a field agent for an intelligence service disguised as a dull records office. Get in, work through your objectives in whatever order you like, and get out. How loud you are about it is up to you.
 
-Needs Windows, the .NET 10 SDK or later, and Visual Studio 2026 (or just PowerShell).
+| | |
+|---|---|
+| ![A canal quay in Vienna at dusk](docs/images/vienna.png) | ![A black-tie party outside an embassy](docs/images/embassy.png) |
+| ![A sleeper train at night](docs/images/train.png) | ![A mountain road in a blizzard](docs/images/summit.png) |
+| ![A jungle river at sunset](docs/images/jungle.png) | ![Boarding a ship in a storm](docs/images/freighter.png) |
 
-- **Visual Studio:** open `SilverSight.sln`, set **SilverSight** as the startup project, press F5.
-- **PowerShell:** `.\dev.ps1 run` to play, `.\dev.ps1 check` to build, test and smoke-run.
-- **With Claude Code:** see [Kickoff](ai/KICKOFF.md) for the next round and how to start it.
+## The story
 
-## Documents
+It's the mid-1990s. The cold war is over, and nobody has told the people who made money from it.
 
-- [Project brief](ai/BRIEF.md): what we're making
-- [Engine design](ai/ENGINE.md): how it's put together
-- [Story](ai/STORY.md) and [campaign](ai/CAMPAIGN.md): plot and missions (spoilers)
-- [Kickoff](ai/KICKOFF.md): the rounds, and how to start them
-- [Handover](ai/HANDOVER.md): where things stand
-- [Decisions](ai/DECISIONS.md) and [backlog](ai/BACKLOG.md)
-- [CLAUDE.md](CLAUDE.md): how the work is run, in rounds
+The Registry sends you into a snowbound barracks to steal a dossier. It should be a simple job. But from the moment you have it, every enemy seems to know where you'll be next: which train, which seat, which street. Your handler is worried, the office is calm, and somebody at home is selling you.
 
-SilverSight is an independent project. All of its characters, levels, art, sound and music are original.
+What starts as one stolen folder runs through a sleeper train, a Vienna quay, an embassy ball and a good many worse places, with a very expensive plan at the end of it. The folder on your desk grows as you play: typed orders, pencilled warnings, sticky notes, and evidence for those who look for it. A few of your choices are remembered.
+
+*That's as much as we'll say here. The design notes in [`ai/`](ai/README.md) give away the whole plot, twists included.*
+
+## The game
+
+![A mission dossier: the field order, a site photograph and notes in the margin](docs/images/dossier.png)
+
+- **Sixteen missions and a bonus one**, each with its own place, rules and music. Some are quiet, some very much aren't, and in one you may not kill anybody.
+- **Three difficulties: Agent, Secret Agent and Covert Agent.** Harder ones add objectives as well as sharper guards, so each mission is really three.
+- **Guards who see and hear.** Sound carries through doorways, bodies get found, and alarms get rung. Hold a guard up, knock him out, or do it the noisy way.
+- **Disguises, gadgets and sabotage:** safes to crack by ear, cameras, keycards, laser beams, terminals, and equipment with an alarming record in testing.
+- **A small arsenal** of our own invention, from a silenced pistol to a very large revolver.
+- **A level designer** built in, for drawing and playing your own places. See [the guide](ai/DESIGNER.md).
+
+| | |
+|---|---|
+| ![A firefight on the test rig, with the health and armour dials up](docs/images/firefight.png) | ![Objectives on the wrist computer](docs/images/wrist-computer.png) |
+
+## Install
+
+Download `SilverSight-Setup-1.0.0.exe` from this repository's Releases page and run it. It installs for your user only, needs no administrator rights and includes everything the game uses. Upgrading or uninstalling never touches your save files, which live in `%LocalAppData%\SilverSight`.
+
+It needs 64-bit Windows 10 or 11 and a DirectX 11 graphics card.
+
+The installer isn't signed, so Windows may warn you about it. To check that your download is the real one, compare its SHA-256 with the `.sha256` file beside it:
+
+```powershell
+Get-FileHash .\SilverSight-Setup-1.0.0.exe -Algorithm SHA256
+```
+
+## Controls
+
+| Action | Keyboard and mouse | Gamepad |
+|---|---|---|
+| Move and look | WASD and mouse | Sticks |
+| Fire / aim | Left / right mouse | Right / left trigger |
+| Use, open, free a hostage | E (hold for some things) | X |
+| Reload | R | X, with nothing in reach |
+| Change weapon | Wheel or number keys | Y / left bumper |
+| Gadget | G | Right bumper |
+| Strike | F or middle mouse | Right stick click |
+| Crouch / jump | Left Ctrl / Space | B / A |
+| Lean, while aiming | Q / E | Left stick |
+| Walk | Shift | Left stick click |
+| Holster | H | D-pad down |
+| Wrist computer and pause | Esc | Start |
+
+Mouse and keyboard is the tested way to play; the gamepad has had no real play-testing. Keys can be changed in `bindings.json` beside the game.
+
+## Inspiration
+
+SilverSight is a homage to the first-person shooters of the Nintendo 64, above all **GoldenEye 007** and **Perfect Dark**. From them it takes a shape of game:
+
+- places that feel like buildings, not corridors;
+- objectives that grow with the difficulty;
+- guards who stagger, surrender and run for the alarm;
+- an almost empty screen, and a watch-like computer on your wrist;
+- short missions you play again to do better.
+
+The picture comes from the same era: low resolution, small smeared textures, fog and 15-bit colour, only at a steady 60 frames a second.
+
+SilverSight is an independent, free project. It isn't affiliated with or endorsed by the makers or owners of those games, the Nintendo 64 or James Bond, who are [acknowledged in the notices](THIRD-PARTY-NOTICES.md#inspirations-and-trademarks). None of their code, art, sound, music, levels, characters or story is in this game.
+
+## How it was made
+
+SilverSight was designed and directed by Gavin Nicholls and built with [Claude Code](https://claude.com/claude-code), which wrote the code, over five days in December 2026.
+
+The work went in **rounds**, each with a brief, a build and a play-test:
+
+1. **The engine first.** Rooms and doorways, light, guns, guards and gadgets were each proven on a test level, an oil rig, before any mission was started.
+2. **Then the missions**, one or a few at a time, from layouts and answers Gavin gave. Each was checked by automated players, and most were then picked apart by a reviewer that hadn't built them.
+3. **Then play.** Gavin played, said what was wrong, and the notes became the next round. That happened many times.
+
+There are about 145,000 lines of C# and close to 3,000 tests. Some of those play whole levels, to prove they can be finished.
+
+Almost nothing was drawn or recorded by hand. Models, textures, sound effects and music are all made by code. The spoken lines were written for the game and voiced with [Piper](https://github.com/rhasspy/piper), using public-domain voices.
+
+Every brief, decision and play-test note is in [`ai/`](ai/README.md), if you're curious how it went. **It's all spoilers.**
+
+## Build from source
+
+You need Windows and the .NET 10 SDK or later. Visual Studio 2026 is optional.
+
+```powershell
+dotnet tool restore     # the shader compiler, once
+.\dev.ps1 run           # play
+.\dev.ps1 check         # build, test and take a test picture
+.\dev.ps1 edit mylevel  # the level designer
+```
+
+In Visual Studio, open `SilverSight.sln`, set **SilverSight** as the startup project and press F5.
+
+| Folder | Holds |
+|---|---|
+| `src/SilverSight.Sim` | The game's rules: no graphics, no sound, fully testable |
+| `src/SilverSight.Engine` | Drawing, input and audio, on MonoGame |
+| `src/SilverSight.Game` | Turns the rules into pictures and sound |
+| `src/SilverSight` | The program itself, and the level designer |
+| `tests`, `tools`, `assets` | Tests; the texture, icon and voice makers; textures, voices and levels |
+
+**To make a release**, double-click `publish.bat`. It runs the tests, builds a self-contained game and writes `SilverSight-Setup-<version>.exe` and its SHA-256 to `artifacts\release`. It needs [Inno Setup 6](https://jrsoftware.org/isinfo.php). The version number is in `Directory.Build.props`.
+
+## Bugs and ideas
+
+Please [open an issue](../../issues/new/choose) for a bug or a wishlist item. **This repository doesn't accept pull requests.** You're welcome to fork it and make it your own. More in [CONTRIBUTING](CONTRIBUTING.md).
 
 ## Licence
 
-[MIT](LICENSE)
+SilverSight is released under the [MIT License](LICENSE). The components it's built on keep their own licences, listed in [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES.md).

@@ -12,6 +12,8 @@ Change the number, the name and the model to match the table. If a limit stops i
 
 ## The rounds
 
+**Gavin has since played every mission, and the game is complete.** "Waiting for Gavin" in a row below is what was true when that round was built.
+
 | Round | What | Model | Before it starts |
 |---|---|---|---|
 | R1 to R4 | Skeleton, rooms, light, guns and HUD | | Done |
@@ -48,7 +50,8 @@ Change the number, the name and the model to match the table. If a limit stops i
 | **[R35](rounds/R35_ARMOURY.md)** | Guns (Krieg SMG, Opus Magnum), pickups that look like what they are, the score, dossier pictures and briefings, the pause menu | Fable | Built and merged 25 Dec 2026; nothing heard; waiting for Gavin to play |
 | **[R36](rounds/R36_FINALE.md)** | LAIR's ride and duel, COUNTDOWN's clock and escape, the ending, PLATFORM as a bonus | Fable, then Opus | Built and merged 26 Dec 2026; waiting for Gavin to play |
 | **[R37](rounds/R37_CREDITS.md)** | The closing credits: a 007-style reel cut to its own music | Opus | Built 26 Dec 2026; Gavin has watched it and loved it |
-| R38 on | How guards react (alertness, head shots, bodies); then the finish | | |
+| **[R38](rounds/R38_RELEASE.md)** | The public release: README, licences, installer, icon | Opus | Built 26 Dec 2026 |
+| R39 on | How guards react (alertness, head shots, bodies); then the finish | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
 

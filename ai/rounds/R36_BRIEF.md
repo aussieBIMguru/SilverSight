@@ -3,9 +3,9 @@
 SilverSight is a late-90s-style first-person spy shooter in C# / .NET 10 / MonoGame with its own engine. The owner (Gavin) has played the whole game and given notes; you are doing one stream of round R36. Work unattended: do not ask questions; take the sensible default, write it down, carry on. If something fights you too long, stub it with `TODO(R36)`, note it, move on.
 
 ## Where and how
-- Work ONLY in your own git worktree (named in your task). Never touch `C:\Users\Gavin\Documents\GitHub\SilverSight` itself, nor `C:\Users\Gavin\Documents\GitHub\PolyGunner`.
+- Work ONLY in your own git worktree (named in your task). Never touch the main SilverSight folder itself, nor PolyGunner's.
 - Read first, in your worktree: `CLAUDE.md` (binding rules), `ai/rounds/R36_FINALE.md` (this round and the owner's words), `ai/HANDOVER.md`, the parts of `ai/STORY.md`, `ai/CAMPAIGN.md` and `ai/ENGINE.md` your stream touches, and the earlier round files for your level (named in your task).
-- git is not on PATH: use `C:\Users\Gavin\AppData\Local\GitHubDesktop\app-4.0.1\resources\app\git\cmd\git.exe`. Commit with a message from a file (`git commit -F file`); a double-quoted `-m` fails silently here. Check `git log` after. Never push. Commit after each fix so nothing is lost if you are cut off; you will be resumed.
+- git is not on PATH: use `%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`. Commit with a message from a file (`git commit -F file`); a double-quoted `-m` fails silently here. Check `git log` after. Never push. Commit after each fix so nothing is lost if you are cut off; you will be resumed.
 - PowerShell 5.1: no `&&`; do not add `2>&1` to dotnet. Commands: `.\dev.ps1 build`, `.\dev.ps1 test`, `.\dev.ps1 check`, `.\dev.ps1 levels` (regenerates `assets/levels/*.json` after any level or definition change; the level-file tests fail until you do), `.\dev.ps1 textures` (after adding a texture). Do not change the execution policy.
 - Edit files with the edit tool only, never Get-Content/Set-Content/Add-Content or .NET file writes on source files.
 - Stills: `dotnet run --project src/SilverSight/SilverSight.csproj -c Debug --no-build --no-launch-profile -- --bay <name> --freeze-guards --view x,y,z,yaw,pitch --smoke artifacts/<file>.png` (yaw 0 looks along +Z, 180 along −Z; `--time <seconds>` runs the sim on first; `--screen <name>` for a paper screen). The round is unattended, so a window may open briefly. LOOK at every still you take; say what it shows; retake any that is dark, empty or muddled.
@@ -18,7 +18,7 @@ SilverSight is a late-90s-style first-person spy shooter in C# / .NET 10 / MonoG
 - A new engine rule must be general (usable by any level), off by default so no other level changes, and tested. A file heading past about 500 lines is split by concern. No per-frame allocations in sim or draw loops.
 - NO third-party IP anywhere (names, quotes, layouts, music, comments, file names). No new packages.
 - Do not change the plot. STORY.md is the owner's. If the owner's note needs new words (a line of speech, a message on screen), write them in the established voice of that character and list every one in your notes for him to check.
-- Voice clips: spoken lines need a clip. A local copy of the Piper speech tool is at `C:\Users\Gavin\AppData\Local\Temp\claude\s\752312738086\scratchpad\piper\piper\piper.exe` (read-only; never modify that folder); `--make-voices` in the exe makes missing clips into `assets/voices`. Never change an existing clip. If you cannot make a clip, say which lines lack one.
+- Voice clips: spoken lines need a clip. A local copy of the Piper speech tool is at the path in your task (read-only; never modify that folder); `--make-voices` in the exe makes missing clips into `assets/voices`. Never change an existing clip. If you cannot make a clip, say which lines lack one.
 - You cannot hear, and you see only stills. Say plainly what was never seen moving and never heard.
 
 ## Recent changes you must know (R35)

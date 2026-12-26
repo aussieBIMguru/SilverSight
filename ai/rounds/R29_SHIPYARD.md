@@ -29,7 +29,7 @@ Four more on the ground (15, from 11): one on the east apron, and one near each 
 
 ## The five stills (the proof asked for)
 
-All in `C:\Users\Gavin\AppData\Local\Temp\claude\s\752312738086\scratchpad\wt\r29-shipyard\artifacts\`, guards frozen:
+All in the review's own `artifacts\` (not kept), guards frozen:
 
 1. `r29-sy-1-spawn.png`: the start, on the warehouse roof.
 2. `r29-sy-2-yard.png`: the first yard, under the west crane.

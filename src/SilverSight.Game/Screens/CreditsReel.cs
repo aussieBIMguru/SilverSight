@@ -77,6 +77,23 @@ public static class CreditsReel
     /// <summary>What the game is a homage to: the games Gavin asked to have named (26 Dec 2026).</summary>
     public static IReadOnlyList<string> Homage { get; } = ["A HOMAGE", "HEAVILY INSPIRED BY 90'S", "NINTENDO 64 MAINSTAYS SUCH AS", "PERFECT DARK", "AND", "GOLDENEYE"];
 
+    /// <summary>
+    /// Whose those things are, on the card after it (Gavin, 26 Dec 2026): each thing, and who to thank for it.
+    /// The notices file says it in full.
+    /// </summary>
+    public static IReadOnlyList<ReelCredit> Thanks { get; } =
+    [
+        new("GOLDENEYE 007 AND PERFECT DARK", "RARE"),
+        new("THE NINTENDO 64", "NINTENDO"),
+        new("THE WORLD OF JAMES BOND", "IAN FLEMING"),
+    ];
+
+    /// <summary>What is said under <see cref="Thanks"/>, so that nobody takes the homage for a licence.</summary>
+    public static IReadOnlyList<string> NotAffiliated { get; } = ["SILVERSIGHT IS NOT AFFILIATED", "WITH OR ENDORSED BY ANY OF THEM"];
+
+    /// <summary>The beat of the homage's scene on which <see cref="Thanks"/> takes the place of <see cref="Homage"/>.</summary>
+    public const float ThanksBeat = 9f;
+
     /// <summary>The line under the name, at the very end.</summary>
     public const string LastLine = "SPARROW WILL BE BACK, TOKENS PERMITTING.";
 
@@ -128,7 +145,7 @@ public static class CreditsReel
             new("THIS CREDIT", Claude), new("THE NEXT CREDIT", "ALSO CLAUDE CODE"),
         ]),
         (ReelScene.Everything, 4, [0f], [new("PRETTY MUCH EVERYTHING BY", Claude)]),
-        (ReelScene.Homage, 4, [0f], []),
+        (ReelScene.Homage, 6, [0f], []),
         (ReelScene.Name, 4, [0f], []));
 
     /// <summary>Seconds the whole reel lasts.</summary>

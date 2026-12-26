@@ -161,11 +161,11 @@ Nobody had used the designer when these were written; Gavin's first session will
 
 ## Before release
 
-No public release is planned (D-87). If that changes:
+The game is being released publicly (D-211, [R38](rounds/R38_RELEASE.md)). Third-party notices and licences are done. Still open:
 
 - Check the name SilverSight for clashes with existing products.
-- Sweep names, text, levels and music for anything too close to existing IP.
-- Third-party notices and licences.
+- Sweep names, text, levels and music for anything too close to existing IP. Only a search for the obvious names has been done.
+- The installer isn't signed. `publish.bat -Sign` is ready if Gavin gets a certificate.
 
 ## From R14's first feedback (23 Dec 2026)
 

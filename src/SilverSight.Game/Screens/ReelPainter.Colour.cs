@@ -404,14 +404,38 @@ internal static partial class ReelPainter
         {
             string words = CreditsReel.Homage[i];
             float up = beats - set[i].At;
-            if (up > 0f)
+            if (up > 0f && beats < CreditsReel.ThanksBeat)
             {
-                Line(canvas, words, middle - HudCanvas.TextWidth(words.Length, set[i].Scale) / 2f, set[i].Y, (set[i].Scale == 3 ? Yellow : i == 0 ? Orange : White) * Arrive(up), set[i].Scale);
+                Centred(words, set[i].Y, (set[i].Scale == 3 ? Yellow : i == 0 ? Orange : White) * Arrive(up), set[i].Scale);
             }
         }
 
+        // Whose they are, a beat apart, and that this is nothing to do with them.
+        float thanks = beats - CreditsReel.ThanksBeat;
+        if (thanks > 0f)
+        {
+            Centred("WITH THANKS TO", 8f, Orange * Arrive(thanks), 1);
+            for (int i = 0; i < CreditsReel.Thanks.Count; i++)
+            {
+                float up = thanks - 0.5f - i;
+                if (up > 0f)
+                {
+                    Centred(CreditsReel.Thanks[i].Role, 24f + i * 29f, White * Arrive(up), 1);
+                    Centred(CreditsReel.Thanks[i].Name, 34f + i * 29f, Yellow * Arrive(up), 2);
+                }
+            }
+
+            for (int i = 0; i < CreditsReel.NotAffiliated.Count && thanks > 4f; i++)
+            {
+                Centred(CreditsReel.NotAffiliated[i], 114f + i * 10f, White * Arrive(thanks - 4f), 1);
+            }
+        }
+
+        void Centred(string words, float y, Color ink, int scale) =>
+            Line(canvas, words, middle - HudCanvas.TextWidth(words.Length, scale) / 2f, y, ink, scale);
+
         // Down to the black the name comes out of.
-        float end = beats - 15f;
+        float end = beats - (CreditsReel.PartOf(ReelScene.Homage).Beats - 1f);
         if (end > 0f)
         {
             Fill(canvas, Color.Black * Math.Min(1f, end));
