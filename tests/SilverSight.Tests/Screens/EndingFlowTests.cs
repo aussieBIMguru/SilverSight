@@ -77,7 +77,9 @@ public sealed class EndingFlowTests : IDisposable
 
         Assert.Equal(FlowScreen.EndCredits, flow.Screen);
         Assert.Null(flow.EndingNow);
-        Wait(flow, ScreenFlow.EndCreditsSeconds + 0.1f);
+        Wait(flow, CreditsReel.Seconds - 0.5f);
+        Assert.Equal(FlowScreen.EndCredits, flow.Screen);
+        Wait(flow, 0.7f);
         Assert.Equal(FlowScreen.Cases, flow.Screen);
         Assert.Equal(ScreenFlow.LastCaseId, flow.JustClosed);
         Assert.Equal(ScreenFlow.LastCaseId, flow.Desk[flow.Picked].Id);
@@ -89,7 +91,7 @@ public sealed class EndingFlowTests : IDisposable
         ScreenFlow flow = JustClosed(16);
         flow.Press(FlowKey.Confirm);
 
-        for (int stop = 0; stop < 4; stop++)
+        for (int stop = 0; stop < 3; stop++)
         {
             (FlowScreen, EndingScene?) before = (flow.Screen, flow.EndingNow?.Scene);
             Wait(flow, ScreenFlow.EndingSkipLockSeconds - 0.2f);
@@ -100,7 +102,83 @@ public sealed class EndingFlowTests : IDisposable
             Assert.NotEqual(before, (flow.Screen, flow.EndingNow?.Scene));
         }
 
+        Assert.Equal(FlowScreen.EndCredits, flow.Screen);
+    }
+
+    [Fact]
+    public void TheCredits_AreSkippedByTwoKeys_TheSecondOfThemConfirm()
+    {
+        // Gavin, 26 Dec 2026: "skip by a button then another to confirm the intent".
+        ScreenFlow flow = new(new FileCabinet(_folder), null);
+        Assert.True(flow.JumpTo("ending.credits"));
+        flow.Press(FlowKey.Confirm);
+        Assert.False(flow.SkipAsked);
+
+        // Asked by any key; a double press is not an answer; another key means no.
+        Wait(flow, 1.1f);
+        flow.Press(FlowKey.Other);
+        Assert.True(flow.SkipAsked);
+        flow.Press(FlowKey.Confirm);
+        Assert.Equal(FlowScreen.EndCredits, flow.Screen);
+        Wait(flow, 0.4f);
+        flow.Press(FlowKey.Back);
+        Assert.False(flow.SkipAsked);
+        Assert.Equal(FlowScreen.EndCredits, flow.Screen);
+
+        // Left alone, the question goes away, and the next key only asks again.
+        flow.Press(FlowKey.Confirm);
+        Assert.True(flow.SkipAsked);
+        Wait(flow, ScreenFlow.SkipQuestionSeconds + 0.1f);
+        Assert.False(flow.SkipAsked);
+        flow.Press(FlowKey.Confirm);
+        Assert.Equal(FlowScreen.EndCredits, flow.Screen);
+        Wait(flow, 0.4f);
+        flow.Press(FlowKey.Confirm);
         Assert.Equal(FlowScreen.Cases, flow.Screen);
+    }
+
+    [Fact]
+    public void TheDrawer_OffersTheCredits_OnceAnyCardHasClosedTheLastCase_AndGetsThemBack()
+    {
+        FileCabinet cabinet = new(_folder);
+        ScreenFlow flow = new(cabinet, null);
+        Assert.True(flow.JumpTo("files"));
+        Assert.False(flow.CreditsEarned);
+        Assert.DoesNotContain("CREDITS", flow.View().Lines);
+
+        // On the second card, so that it isn't only the open file that counts.
+        Assert.True(cabinet.Save(1, new PersonnelFile().WithClosed(ScreenFlow.LastCaseId, 0, 60f), out _));
+        Assert.True(flow.JumpTo("files"));
+        Assert.True(flow.CreditsEarned);
+        Assert.Equal("QUIT", flow.View().Lines[^1]);
+        while (flow.View().Lines[flow.Picked] != "CREDITS")
+        {
+            flow.Press(FlowKey.Down);
+        }
+
+        int picked = flow.Picked;
+        flow.Press(FlowKey.Confirm);
+        Assert.Equal(FlowScreen.EndCredits, flow.Screen);
+        Wait(flow, CreditsReel.Seconds + 0.1f);
+        Assert.Equal((FlowScreen.Files, picked), (flow.Screen, flow.Picked));
+
+        // Quit is still quit, one further along.
+        flow.Press(FlowKey.Down);
+        Assert.Equal(FlowAction.Quit, flow.Press(FlowKey.Confirm).Action);
+    }
+
+    [Fact]
+    public void TheCreditsClock_WaitsForTheMusic_AndThenFollowsIt()
+    {
+        ScreenFlow flow = new(new FileCabinet(_folder), null);
+        Assert.True(flow.JumpTo("ending.credits"));
+        flow.CreditsHeld = true;
+        Wait(flow, 2f);
+        Assert.Equal(0f, flow.Clock);
+        flow.CreditsHeld = false;
+        flow.KeepCreditsTime(31.5f);
+        flow.Advance(0.5f);
+        Assert.Equal(32f, flow.Clock, 3);
     }
 
     [Fact]
@@ -134,6 +212,10 @@ public sealed class EndingFlowTests : IDisposable
             flow.Press(FlowKey.Back);
         }
 
+        // The credits' question is up: answer it.
+        Wait(flow, 0.4f);
+        flow.Press(FlowKey.Confirm);
+
         // Back at the story it was opened from, with nothing newly closed.
         Assert.Equal(FlowScreen.Cases, flow.Screen);
         Assert.Equal(Cases.Story, flow.Desk[flow.Picked]);
@@ -155,5 +237,17 @@ public sealed class EndingFlowTests : IDisposable
         Assert.Equal(scene, flow.EndingNow?.Scene);
         Assert.True(flow.EndingNow is null || flow.EndingNow.Facts == pretend);
         Assert.False(new ScreenFlow(new FileCabinet(_folder), null).JumpTo("ending.nowhere"));
+        Assert.False(flow.SkipAsked);
+    }
+
+    [Fact]
+    public void ForAPicture_TheSkipQuestion_AndTheDrawersCredits_CanBeOpenedWithoutASave()
+    {
+        ScreenFlow flow = new(new FileCabinet(_folder), null) { EndingPretend = new EndingFacts(true, true, true) };
+        Assert.True(flow.JumpTo("ending.skip"));
+        Wait(flow, 2f);
+        Assert.True(flow.SkipAsked);
+        Assert.True(flow.JumpTo("files"));
+        Assert.Contains("CREDITS", flow.View().Lines);
     }
 }

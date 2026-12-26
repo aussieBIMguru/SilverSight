@@ -161,11 +161,11 @@ Nobody had used the designer when these were written; Gavin's first session will
 
 ## Before release
 
-No public release is planned (D-87). If that changes:
+The game is being released publicly (D-211, [R38](rounds/R38_RELEASE.md)). Third-party notices and licences are done. Still open:
 
 - Check the name SilverSight for clashes with existing products.
-- Sweep names, text, levels and music for anything too close to existing IP.
-- Third-party notices and licences.
+- Sweep names, text, levels and music for anything too close to existing IP. Only a search for the obvious names has been done.
+- The installer isn't signed. `publish.bat -Sign` is ready if Gavin gets a certificate.
 
 ## From R14's first feedback (23 Dec 2026)
 
@@ -247,6 +247,11 @@ He said "we may later on review" these. They let him "cheese them quite hard".
 ## Gavin's play of the four new levels (25 Dec 2026)
 
 He played all four: "actually decent and not too hard at all, if anything somewhat straightforward but I like them generally". Do not ease them. Everything he asked for from it was R35 and R36, and is done.
+
+## Left by R37 (26 Dec 2026)
+
+- The credits' music and timing want a pass by ear and eye (`rounds/R37_CREDITS.md`, "What to listen and look for"). If every hit is early or late by the same amount, one offset in `GameHost.Credits.cs` moves them all.
+- At 4:3 the figure running down the volcano leaves the picture before the scene ends.
 
 ## Left by R36 (26 Dec 2026)
 

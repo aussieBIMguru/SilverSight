@@ -3,6 +3,8 @@
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
+    <!-- Drawn by tools/icon/make-icon.ps1. -->
+    <ApplicationIcon>Assets\SilverSight.ico</ApplicationIcon>
     <!-- Exe (with a console, for log output) while developing; a windowed app for release builds. -->
     <OutputType>Exe</OutputType>
     <OutputType Condition="'$(Configuration)' == 'Release'">WinExe</OutputType>
@@ -14,10 +16,13 @@
 
   <ItemGroup>
     <!--
-      Textures travel with the exe, so a published build finds them. While developing, the game reads the
+      Textures, voices and levels travel with the exe, so a published build finds them. While developing, the game reads the
       repository's assets folder directly, so a repaint shows up without a rebuild.
     -->
-    <Content Include="..\..\assets\**\*.png" Link="assets\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\**\*.png;..\..\assets\**\*.wav;..\..\assets\**\*.json" Link="assets\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The licences ask to go wherever the game goes. -->
+    <Content Include="..\..\LICENSE;..\..\THIRD-PARTY-NOTICES.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\licenses\*.txt" Link="licenses\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

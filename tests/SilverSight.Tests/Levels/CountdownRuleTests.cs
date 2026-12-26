@@ -187,7 +187,9 @@ public sealed class CountdownRuleTests
 
         // His first line within a few seconds, and then one every so often, in order; each is a line of
         // the story in his own voice, at the player's ear, so it is read wherever the player is.
-        CountdownTests.Run(sim, tannoy.FirstSeconds + 0.2f);
+        // (It waits for the radio's opening line to be over.)
+        CountdownTests.Run(sim, tannoy.FirstSeconds + 6f, () => sim.TannoyLines > 0);
+        CountdownTests.Run(sim, 0.2f);
         Assert.Equal(1, sim.TannoyLines);
         Assert.Equal(Silo.VarrickAtTheTop[0], sim.TannoyLast);
         SpokenLine first = Assert.Single(sim.Guards.Spoken, line => line.Story);
@@ -199,7 +201,7 @@ public sealed class CountdownRuleTests
 
         // A terminal worked, and within a few seconds he has something to say about it.
         Work(sim, 3);
-        CountdownTests.Run(sim, GameSim.TannoyTurnSeconds + 0.3f);
+        CountdownTests.Run(sim, 8f);
         Assert.Equal(Silo.VarrickAfterGuidance[0], sim.TannoyLast);
 
         // A set that is used up is not gone round again; the pit's is.
@@ -207,7 +209,7 @@ public sealed class CountdownRuleTests
         Assert.Equal(Silo.VarrickAfterGuidance[^1], sim.TannoyLast);
         Work(sim, 2);
         Work(sim, 1);
-        CountdownTests.Run(sim, GameSim.TannoyTurnSeconds + tannoy.EverySeconds * (Silo.VarrickInThePit.Length + 1));
+        CountdownTests.Run(sim, 8f + tannoy.EverySeconds * (Silo.VarrickInThePit.Length + 1));
         Assert.Contains(sim.TannoyLast, Silo.VarrickInThePit);
         int said = sim.TannoyLines;
         Assert.True(said > 4 + Silo.VarrickAfterGuidance.Length + Silo.VarrickInThePit.Length);
@@ -218,6 +220,81 @@ public sealed class CountdownRuleTests
         Assert.Equal(said, sim.TannoyLines);
         Assert.Equal(said + Silo.VarrickOnTheTelephone.Length, sim.Guards.Spoken.Count(line => line.Story));
         Assert.Equal(Silo.VarrickOnTheTelephone[^1].Text, sim.Guards.Spoken.Last(line => line.Story).Text);
+    }
+
+    [Fact]
+    public void VarrickNeverStartsALine_WhileTheRadioOrTheBaseIsSpeaking()
+    {
+        // Gavin, 26 Dec 2026: "the audio of radio vs varrick overlapping in countdown".
+        Level level = CountdownTests.Build(Silo.ElleryBay);
+        GameSim sim = CountdownTests.Quiet(level, "agent", Silo.ElleryBay);
+        int varrick = People.SpeakerOf(CavesRun.Figure(level, Silo.Varrick)), messages = 0, spoken = 0, radio = 0, his = 0;
+        double clear = 0.0, hisEnd = 0.0;
+
+        // How long a clip lasts as the game plays it, from the file and its own rate, static and all.
+        double Clip(string text, params string[] voices)
+        {
+            string? file = voices.Select(voice => Path.Combine(RepoPaths.Root, "assets", "voices", SilverSight.Game.Audio.Voices.Name(voice, text) + ".wav")).FirstOrDefault(File.Exists);
+            Assert.True(file is not null, $"No clip of '{text}'.");
+            Assert.True(SilverSight.Engine.Audio.WavFile.TryRead(file, out short[] samples, out int rate, out string why), why);
+            return SilverSight.Game.Audio.VoiceEffects.For(Path.GetFileNameWithoutExtension(file), samples, rate).Length / (double)rate;
+        }
+
+        // Someone else begins: they must be done inside the time the sim allows them, and he is cut off.
+        void Begins(string text, params string[] voices)
+        {
+            double seconds = Clip(text, voices);
+            Assert.True(seconds <= GameSim.AirSeconds(text.Length), $"'{text}' lasts {seconds:0.00} s, longer than is allowed for it.");
+            clear = Math.Max(clear, sim.Seconds + seconds);
+            hisEnd = sim.Seconds;
+        }
+
+        void Listen(float seconds)
+        {
+            for (double until = sim.Seconds + seconds; sim.Seconds < until;)
+            {
+                CountdownTests.Run(sim, 1f / 60f);
+                for (; spoken < sim.Guards.Spoken.Count; spoken++)
+                {
+                    SpokenLine line = sim.Guards.Spoken[spoken];
+                    if (line.Story && line.Guard == varrick)
+                    {
+                        his++;
+                        Assert.True(sim.Seconds >= clear, $"At {sim.Seconds:0.0} s he says '{line.Text}' over a voice that is not done until {clear:0.0} s.");
+                        Assert.True(sim.Seconds >= hisEnd, $"At {sim.Seconds:0.0} s he says '{line.Text}' over his own last line, which ends at {hisEnd:0.0} s.");
+                        hisEnd = sim.Seconds + Clip(line.Text, "v") - SilverSight.Game.Audio.VoiceEffects.SpeakerTailSeconds;
+                    }
+                }
+
+                for (; messages < sim.Messages.Count; messages++)
+                {
+                    string message = sim.Messages[messages];
+                    if (message.StartsWith(Mission.RadioPrefix, StringComparison.Ordinal))
+                    {
+                        radio++;
+                        Begins(message[Mission.RadioPrefix.Length..], "radio", "er");
+                    }
+                    else if (message.StartsWith(Mission.SpeakerPrefix, StringComparison.Ordinal))
+                    {
+                        Begins(message[Mission.SpeakerPrefix.Length..], "x");
+                    }
+                }
+            }
+        }
+
+        // The whole of it, from stepping out of the lift (which has the radio's first line) to the
+        // telephone being put down.
+        Assert.True(new CavesRun(sim).Try(0f, -14f, 3f), "Could not step out of the lift.");
+        Listen(45f);
+        for (int terminal = 3; terminal >= 1; terminal--)
+        {
+            Work(sim, terminal);
+            Listen(30f);
+        }
+
+        CutBoxes(sim);
+        Listen(Silo.GunsTurnSeconds);
+        Assert.True(radio >= 6 && his >= 12, $"{radio} on the radio, {his} from him.");
     }
 
     [Fact]
@@ -245,7 +322,7 @@ public sealed class CountdownRuleTests
 
         // The fourth: the shutter is let go and goes up by itself, and he is on the telephone.
         sim.Devices.OnBulletHit(level.Def.Devices[CavesRun.Device(level, Silo.Boxes[3])].Position, sim.Events, sim.Messages);
-        CountdownTests.Run(sim, 3f);
+        CountdownTests.Run(sim, 5.5f);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("shutters"));
         Assert.True(sim.ReckoningBegun);
         Assert.False(sim.State.DoorLocked[shutter]);
@@ -258,7 +335,7 @@ public sealed class CountdownRuleTests
         // He is seen to do it (R34): at the microphone until now, then on the telephone, then with the
         // receiver down when nobody is there.
         Assert.Equal("telephone", sim.Figures.States[varrick].ClipName);
-        CountdownTests.Run(sim, Silo.VarrickOnTheTelephone[^1].AtSeconds - 3f + 0.5f);
+        CountdownTests.Run(sim, Silo.VarrickOnTheTelephone[^1].AtSeconds - 5.5f + 0.5f);
         Assert.Equal("telephone_dead", sim.Figures.States[varrick].ClipName);
 
         // Then the base's own guns (R36; it was a floor that dropped): two that have looked out at the

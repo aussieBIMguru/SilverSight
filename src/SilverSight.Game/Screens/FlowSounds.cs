@@ -26,8 +26,7 @@ public static class FlowSounds
         (FlowScreen.Casualty, PaperScreens.DeathFreezeSeconds, Sounds.Shutter), (FlowScreen.Casualty, 0.7f, Sounds.MeleeThud), (FlowScreen.Casualty, 1f, Sounds.MeleeThud), (FlowScreen.Casualty, 1.4f, Sounds.DoorStop),
         (FlowScreen.Casualty, ScreenFlow.DeathFormSeconds, Sounds.Stamp),
 
-        // The closing credits (R36): two slides, as the opening has. The title's chord, as the name comes up, is the window's to play.
-        (FlowScreen.EndCredits, 0f, Sounds.Projector), (FlowScreen.EndCredits, ScreenFlow.EndCreditsCardSeconds, Sounds.Projector),
+        // The closing credits have none: everything that goes off in them is struck in their music (R37).
     ];
 
     /// <summary>

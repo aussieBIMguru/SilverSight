@@ -48,7 +48,7 @@ public sealed partial class GameHost
         };
         if (_options.Screen is string screen && !_flow.JumpTo(screen, _options.Bay))
         {
-            Console.WriteLine($"There is no screen '{screen}': credits, spy, title, files, clearance, cases, dossier, story, death, report, ending, ending.escape, ending.office, ending.room or ending.credits.");
+            Console.WriteLine($"There is no screen '{screen}': credits, spy, title, files, clearance, cases, dossier, story, death, report, ending, ending.escape, ending.office, ending.room, ending.credits or ending.skip.");
         }
         else if (_options.NoIntro)
         {
@@ -411,9 +411,8 @@ public sealed partial class GameHost
         bool arrived = _heardScreen != screen;
         if (arrived)
         {
-            if (screen is FlowScreen.Credits or FlowScreen.EndCredits)
+            if (screen == FlowScreen.Credits)
             {
-                // The closing credits play the theme the opening has, and land on the same chord (R36).
                 _sounds.Intro(playing: true);
             }
             else if (screen == FlowScreen.Title)
@@ -432,14 +431,6 @@ public sealed partial class GameHost
         foreach (string sound in _flowSounds)
         {
             _sounds.Ui(sound);
-        }
-
-        // The closing credits land on the title's chord as the name comes up, as the opening does (R36).
-        const float nameAt = ScreenFlow.EndCreditsCardSeconds * 2f;
-        if (screen == FlowScreen.EndCredits && !arrived && _heardClock < nameAt && _flow.Clock >= nameAt)
-        {
-            _sounds.Intro(playing: false);
-            _sounds.Ui(Music.TitleChord);
         }
 
         _heardScreen = screen;

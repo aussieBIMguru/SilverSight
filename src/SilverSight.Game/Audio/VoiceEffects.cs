@@ -1,0 +1,140 @@
+namespace SilverSight.Game.Audio;
+
+/// <summary>
+/// What a spoken clip is heard through, put on as it is loaded, so that it can be changed without making
+/// the clips again. (Gavin, 26 Dec 2026: Varrick "more like it's coming via speakers, slightest
+/// distortion and echo, maybe not quite as loud"; and "all radio voices need to sound like via radio,
+/// slight static in/out".) Every number is a first guess, unheard by Claude.
+/// </summary>
+public static class VoiceEffects
+{
+    /// <summary>Seconds of static as a radio opens before the words, and as it shuts after them.</summary>
+    public const float StaticInSeconds = 0.14f, StaticOutSeconds = 0.2f;
+
+    /// <summary>How loud that static is, and the hiss left under the words, beside the words themselves.</summary>
+    public const float StaticShare = 0.45f, HissShare = 0.07f;
+
+    /// <summary>How hard a radio and a loudspeaker are driven: 1 is hardly at all.</summary>
+    public const float RadioDrive = 2f, SpeakerDrive = 2.4f;
+
+    /// <summary>How loud the man on the loudspeakers is, beside what his clips were.</summary>
+    public const float SpeakerShare = 0.7f;
+
+    /// <summary>Seconds the loudspeakers go on sounding after the last word.</summary>
+    public const float SpeakerTailSeconds = 0.5f;
+
+    /// <summary>The silo's walls: how long after a word each comes back, and how loud beside it.</summary>
+    private static readonly (float Seconds, float Share)[] Walls = [(0.095f, 0.32f), (0.19f, 0.18f), (0.33f, 0.09f)];
+
+    /// <summary>A loaded clip as it is to be heard: over a radio, over loudspeakers, or as it is.</summary>
+    /// <param name="name">The clip's name (<see cref="Voices.Name"/>), which says whose voice it is.</param>
+    /// <param name="clip">Its samples.</param>
+    /// <param name="rate">Its samples a second.</param>
+    public static short[] For(string name, short[] clip, int rate) =>
+        IsIn(name, Voices.VarrickVoice) ? OverLoudspeakers(clip, rate)
+        : IsIn(name, Voices.Radio) || IsIn(name, Voices.RadioChief) || IsIn(name, Voices.ChiefRadio) || IsIn(name, Voices.MarshRadio) ? OverRadio(clip, rate)
+        : clip;
+
+    private static bool IsIn(string name, string voice) => name.StartsWith($"say_{voice}_", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>A clip over a radio: a burst of static as it opens, thin and driven words over a hiss, and another burst as it shuts.</summary>
+    public static short[] OverRadio(short[] clip, int rate)
+    {
+        int before = (int)(StaticInSeconds * rate), after = (int)(StaticOutSeconds * rate);
+        float words = Loudness(clip);
+        float[] mix = new float[before + clip.Length + after];
+        Narrowed(clip, rate, 520f, RadioDrive).CopyTo(mix, before);
+
+        // Noise with its bottom taken off, as a set's hiss is; the same every time.
+        float low = 0f, blend = Blend(700f, rate);
+        uint noise = 0x1F123BB5;
+        for (int i = 0; i < mix.Length; i++)
+        {
+            noise = noise * 1664525u + 1013904223u;
+            float hiss = (noise >> 8) / 8388608f - 1f;
+            low += (hiss - low) * blend;
+
+            // Loud until the words begin, and swelling again from the last of them until it is cut off.
+            float open = Math.Clamp(1f - (i - before * 0.6f) / (before * 0.8f), 0f, 1f);
+            float shut = Math.Clamp((i - (before + clip.Length)) / (after * 0.25f), 0f, 1f);
+            mix[i] += (hiss - low) * 1.8f * words * (HissShare + StaticShare * MathF.Max(open, shut));
+        }
+
+        return Finished(mix, rate);
+    }
+
+    /// <summary>A clip over loudspeakers in a big hard place: a little driven, coming back off the walls, and not as loud.</summary>
+    public static short[] OverLoudspeakers(short[] clip, int rate)
+    {
+        float[] words = Narrowed(clip, rate, 330f, SpeakerDrive);
+        float[] mix = new float[clip.Length + (int)(SpeakerTailSeconds * rate)];
+        for (int i = 0; i < words.Length; i++)
+        {
+            mix[i] = words[i] * SpeakerShare;
+        }
+
+        // Each wall takes some of the top off what it gives back.
+        foreach ((float seconds, float share) in Walls)
+        {
+            int late = (int)(seconds * rate);
+            float dull = 0f, blend = Blend(1500f, rate);
+            for (int i = 0; i < words.Length && i + late < mix.Length; i++)
+            {
+                dull += (words[i] - dull) * blend;
+                mix[i + late] += dull * share * SpeakerShare;
+            }
+        }
+
+        return Finished(mix, rate);
+    }
+
+    /// <summary>The words with their low end cut and driven, brought back to the loudness they had.</summary>
+    private static float[] Narrowed(short[] clip, int rate, float lowCut, float drive)
+    {
+        float[] words = new float[clip.Length];
+        float low = 0f, blend = Blend(lowCut, rate), wanted = Loudness(clip);
+        double squares = 0;
+        for (int i = 0; i < clip.Length; i++)
+        {
+            float sample = clip[i] / 32768f;
+            low += (sample - low) * blend;
+            words[i] = MathF.Tanh((sample - low) * drive * 2f);
+            squares += words[i] * words[i];
+        }
+
+        float gain = wanted / MathF.Max(1e-6f, MathF.Sqrt((float)(squares / Math.Max(1, clip.Length))));
+        for (int i = 0; i < words.Length; i++)
+        {
+            words[i] *= gain;
+        }
+
+        return words;
+    }
+
+    private static float Blend(float hertz, int rate) => 1f - MathF.Exp(-MathF.Tau * hertz / rate);
+
+    private static float Loudness(short[] clip)
+    {
+        double squares = 0;
+        foreach (short sample in clip)
+        {
+            squares += (double)sample * sample;
+        }
+
+        return (float)Math.Sqrt(squares / Math.Max(1, clip.Length)) / 32768f;
+    }
+
+    /// <summary>Back to samples, with a few milliseconds' fade at each end so that neither clicks.</summary>
+    private static short[] Finished(float[] mix, int rate)
+    {
+        short[] samples = new short[mix.Length];
+        float fade = MathF.Max(1f, rate / 250f);
+        for (int i = 0; i < mix.Length; i++)
+        {
+            float edge = MathF.Min(1f, MathF.Min(i, mix.Length - 1 - i) / fade);
+            samples[i] = (short)(Math.Clamp(mix[i] * edge, -0.95f, 0.95f) * short.MaxValue);
+        }
+
+        return samples;
+    }
+}

@@ -250,4 +250,4 @@ Every version is a win. The peace is real, and temporary.
 - **Custom difficulty sliders** for guards, damage, armour and the clock. Runs with sliders don't earn best times.
 - **Silly cheats** for beating target times, one per mission.
 
-**Audience:** Gavin and friends. No store page or public release is planned, so the last milestone is a simple installer to pass around. Everything stays original anyway, which leaves the choice open.
+**Audience:** anyone. Written for Gavin and friends; released publicly, free, from 26 Dec 2026 (D-211).
