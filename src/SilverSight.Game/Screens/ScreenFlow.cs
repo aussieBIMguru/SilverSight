@@ -38,7 +38,7 @@ public enum FlowScreen
     Story,
     /// <summary>One of the ending's three scenes (R36): the set has the picture, with its words over it.</summary>
     Ending,
-    /// <summary>The closing credits: two index cards and the title.</summary>
+    /// <summary>The closing credits: the reel (R37), cut to its own music.</summary>
     EndCredits,
 }
 
@@ -325,6 +325,11 @@ public sealed partial class ScreenFlow
     /// <summary>Time passing: the credits and the spy move on by themselves, and the casualty form comes up.</summary>
     public void Advance(float seconds)
     {
+        if (Screen == FlowScreen.EndCredits && CreditsHeld)
+        {
+            return;
+        }
+
         _clock += seconds;
         _turnClock += seconds;
         if (Screen == FlowScreen.Credits && _clock >= CreditsSeconds)
@@ -434,7 +439,7 @@ public sealed partial class ScreenFlow
                 break;
 
             case FlowScreen.Ending or FlowScreen.EndCredits:
-                PressEnding();
+                PressEnding(key);
                 break;
 
             case FlowScreen.Settings:
@@ -614,7 +619,11 @@ public sealed partial class ScreenFlow
     private FlowRequest PressFiles(FlowKey key)
     {
         // Three cards; under them, what sits on the drawer's label.
-        const int shred = FileCabinet.Slots, designer = shred + 1, settings = shred + 2, quit = shred + 3;
+        const int shred = FileCabinet.Slots, designer = shred + 1, settings = shred + 2;
+
+        // Quit is always last; the credits come before it once they have been earned (R37).
+        bool credits = CreditsEarned;
+        int quit = shred + DrawerLabels.Count - 1;
         Move(key, quit + 1);
         if (key == FlowKey.Back)
         {
@@ -636,6 +645,10 @@ public sealed partial class ScreenFlow
         else if (_picked == settings)
         {
             Go(FlowScreen.Settings);
+        }
+        else if (credits && _picked == DrawerCredits)
+        {
+            BeginCredits(fromTheDrawer: true);
         }
         else if (_picked == shred)
         {

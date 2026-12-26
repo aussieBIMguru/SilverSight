@@ -216,6 +216,7 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         }
 
         // The front end: its clock runs, and while one of its screens has the picture nothing else happens.
+        KeepTheCreditsInTime(frameSeconds);
         _flow?.Advance(frameSeconds);
         if (FlowHasThePicture)
         {

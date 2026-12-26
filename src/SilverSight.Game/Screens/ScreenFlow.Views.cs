@@ -38,7 +38,7 @@ public sealed partial class ScreenFlow
             Screen, "SURVEILLANCE", ["A STREET AT NIGHT. SNOW. ONE LAMP.", "SOMEONE WALKS IN FROM THE LEFT, STOPS, TURNS,", "AND SHOOTS THE CAMERA.", string.Empty, "(NOT DRAWN YET.)"],
             -1, $"FRAME {(int)(_clock / 1.5f) + 1:000}", "ANY KEY: SKIP"),
         FlowScreen.Title => new FlowView(Screen, "SILVERSIGHT", [], -1, "PRESS ANY KEY", string.Empty),
-        FlowScreen.Files => new FlowView(Screen, "PERSONNEL", [.. CardLines(), "SHRED A FILE", "LEVEL DESIGNER", "SETTINGS", "QUIT"], _picked, _note, ListKeys),
+        FlowScreen.Files => new FlowView(Screen, "PERSONNEL", [.. CardLines(), .. DrawerLabels], _picked, _note, ListKeys),
         FlowScreen.Shred => _shredding < 0
             ? new FlowView(Screen, "SHRED WHICH FILE?", [.. CardLines(), "BACK"], _picked, _note, ListKeys)
             : new FlowView(Screen, $"SHRED FILE {_shredding + 1}?", ["NO, KEEP IT", "YES, SHRED IT"], _picked, "IT CAN'T BE GOT BACK.", ListKeys),

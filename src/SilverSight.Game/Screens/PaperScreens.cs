@@ -76,7 +76,7 @@ public static partial class PaperScreens
                 DrawEnding(canvas, flow);
                 break;
             case FlowScreen.EndCredits:
-                DrawEndCredits(canvas, flow.Clock);
+                DrawEndCredits(canvas, flow);
                 break;
         }
     }
@@ -226,21 +226,23 @@ public static partial class PaperScreens
         }
 
         // The drawer's label: what else is here. On the shred screen, only the way back.
-        string[] labels = shredding ? ["BACK"] : ["SHRED A FILE", "LEVEL DESIGNER", "SETTINGS", "QUIT"];
-        int labelX = left + 10;
-        for (int i = 0; i < labels.Length; i++)
+        // Five of them (once the credits are earned) only fit the middle 320 pixels set closer together.
+        IReadOnlyList<string> labels = shredding ? ["BACK"] : flow.DrawerLabels;
+        bool tight = labels.Count > 4;
+        int margin = tight ? 3 : 5, labelX = left + (tight ? 4 : 10);
+        for (int i = 0; i < labels.Count; i++)
         {
             bool picked = choosingCard && flow.Picked == FileCabinet.Slots + i;
-            int width = labels[i].Length * PixelFont.Advance + 10;
+            int width = labels[i].Length * PixelFont.Advance + margin * 2;
             canvas.Rect(labelX, 198, width, 15, picked ? Paper.Card : new Color(170, 164, 148));
             canvas.Rect(labelX, 198, width, 1, Color.White * 0.25f);
-            Paper.Type(canvas, labels[i], labelX + 5, 202, picked ? Paper.Ink : Paper.Faded);
+            Paper.Type(canvas, labels[i], labelX + margin, 202, picked ? Paper.Ink : Paper.Faded);
             if (picked)
             {
                 canvas.Rect(labelX, 213, width, 2, Paper.StampRed);
             }
 
-            labelX += width + 8;
+            labelX += width + (tight ? 3 : 8);
         }
 
         if (shredding && flow.Shredding >= 0)

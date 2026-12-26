@@ -11,8 +11,8 @@ public static partial class PaperScreens
     /// <summary>How deep the black bands above and below an ending's scene are, in the picture's own pixels.</summary>
     public const int EndingBandPixels = 18;
 
-    /// <summary>Seconds each of the closing credits' cards takes to come out of black, and the title after them.</summary>
-    public const float EndCreditsFadeSeconds = 0.5f;
+    /// <summary>Seconds the name at the end of the closing credits takes to go to black.</summary>
+    public const float EndCreditsFadeSeconds = 1.2f;
 
     /// <summary>Over a scene of the ending: a band of black above and below, and the black it comes out of and goes into.</summary>
     private static void DrawEnding(HudCanvas canvas, ScreenFlow flow)
@@ -27,28 +27,38 @@ public static partial class PaperScreens
     }
 
     /// <summary>
-    /// The closing credits: the opening's two index cards, one at a time, and then the name as the title
-    /// has it, with nothing to press.
+    /// The closing credits (R37): the reel, and at the end of it the name as the title has it, with nothing
+    /// to press; and over either, the question of skipping them.
     /// </summary>
-    private static void DrawEndCredits(HudCanvas canvas, float clock)
+    private static void DrawEndCredits(HudCanvas canvas, ScreenFlow flow)
     {
-        float card = ScreenFlow.EndCreditsCardSeconds, into;
-        if (clock < card * 2f)
+        ReelPart part = CreditsReel.At(flow.Clock, out float beats);
+        if (part.Scene == ReelScene.Name)
         {
-            // The opening's cards are the first and second halves of its own few seconds.
-            bool second = clock >= card;
-            DrawCredits(canvas, second ? ScreenFlow.CreditsSeconds : 0f);
-            into = second ? clock - card : clock;
+            float into = beats * CreditsReel.BeatSeconds, left = CreditsReel.Seconds - flow.Clock;
+            DrawTitle(canvas, into, prompt: false);
+            float line = Math.Clamp((into - 2f) / 0.6f, 0f, 1f);
+            int x = (canvas.Width - HudCanvas.TextWidth(CreditsReel.LastLine.Length)) / 2;
+            canvas.Typed(CreditsReel.LastLine, x, canvas.Height / 2 + 36, Silver * (0.8f * line));
+            if (left < EndCreditsFadeSeconds)
+            {
+                canvas.Rect(0, 0, canvas.Width, canvas.Height, Color.Black * (1f - MathF.Max(0f, left) / EndCreditsFadeSeconds));
+            }
         }
         else
         {
-            into = clock - card * 2f;
-            DrawTitle(canvas, into, prompt: false);
+            ReelPainter.Draw(canvas, part, beats, Calm);
         }
 
-        if (into < EndCreditsFadeSeconds)
+        if (flow.SkipAsked)
         {
-            canvas.Rect(0, 0, canvas.Width, canvas.Height, Color.Black * (1f - into / EndCreditsFadeSeconds));
+            // A typed slip over the foot of the picture, legible on any of the reel's colours.
+            const string question = "Skip the credits?", keys = "Enter: skip   Any other key: keep watching";
+            int width = keys.Length * PixelFont.Advance + 20;
+            Rectangle slip = new((canvas.Width - width) / 2, canvas.Height - 44, width, 36);
+            Paper.Page(canvas, slip, Paper.Sheet);
+            Paper.Type(canvas, question, slip.X + 10, slip.Y + 8);
+            Paper.Type(canvas, keys, slip.X + 10, slip.Y + 21, Paper.StampRed);
         }
     }
 }

@@ -248,6 +248,11 @@ He said "we may later on review" these. They let him "cheese them quite hard".
 
 He played all four: "actually decent and not too hard at all, if anything somewhat straightforward but I like them generally". Do not ease them. Everything he asked for from it was R35 and R36, and is done.
 
+## Left by R37 (26 Dec 2026)
+
+- The credits' music and timing want a pass by ear and eye (`rounds/R37_CREDITS.md`, "What to listen and look for"). If every hit is early or late by the same amount, one offset in `GameHost.Credits.cs` moves them all.
+- At 4:3 the figure running down the volcano leaves the picture before the scene ends.
+
 ## Left by R36 (26 Dec 2026)
 
 - LAIR: his car does not pull ahead of yours (rooms cannot move); he walks in ahead of you instead. The duel's middle winning time on Agent is about three minutes by bot: too long?

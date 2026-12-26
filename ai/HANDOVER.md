@@ -1,8 +1,10 @@
 # SilverSight: Handover
 
-*Updated 25 Dec 2026 (evening). This page is where things stand now. History is in `ai/rounds/`.*
+*Updated 26 Dec 2026. This page is where things stand now. History is in `ai/rounds/`.*
 
 ## Now
+
+- **R37 is built, for Gavin to watch (26 Dec 2026): [R37_CREDITS](rounds/R37_CREDITS.md).** A 1:56 credits reel after the three closing scenes, cut to its own orchestral piece. Any key asks to skip, Enter does it. CREDITS is in the drawer once the last case is closed. Try it with `.\dev.ps1 run -- --screen ending.credits`. **Seen only as stills; nobody has heard the music or seen it move.** Thirty-one of the credits are Claude's words, for him to check. D-206 to D-209.
 
 - **R36 is built and merged, for Gavin to play (26 Dec 2026): [R36_FINALE](rounds/R36_FINALE.md).** Gavin played the whole game on Secret Agent after R35 and called its music, pickups and guns "great"; R35 is closed.
   - **LAIR** ([R36_LAIR](rounds/R36_LAIR.md)): Corvane is heard (in every level, music and background now drop while a story line or the radio is spoken); you are turned to face him; he walks in ahead of you; the whole crater slides by; the duel is three rounds with his house guard.
@@ -76,7 +78,7 @@
 - **SHIPYARD and JUNGLE have had Gavin's first play and fixes** (round files, Feedback). A negative `SynthVoice.Sweep` silences a whole sound: the synth now ignores one, and a test forbids them.
 - **R29, the hostile review of six levels, is done and merged (25 Dec 2026):** one general pass ([R29_REVIEW](rounds/R29_REVIEW.md): running water, a clock for holds, parties that stay out of view) and one review and fix pass each for SHIPYARD, JUNGLE, PRISON, SUMMIT, TOWER and CAVES (`rounds/R29_<LEVEL>.md`). Gavin's bar was that each level "end up feeling/looking like their theme and somewhat decent"; Claude looked at each level's proof stills before merging and sent CAVES back once. JUNGLE is now one road at sunset with the gate blown from outside; SHIPYARD is three gated yards where each pass is on a nest; SUMMIT has three card gates and the dome shut until the dish is blown. VIENNA's stretched windows were a fault in how turned boxes are drawn, fixed for every level. **Gavin played five of the six after it (not SHIPYARD, as far as his notes say).** Each round file lists what is still short, the decisions to log and the changed text for Gavin to check.
 - **Rules any level can now use:** parties who come for the player (`MissionDef.Parties`), hostages who wait for the way out (`SafeAfter`), a carried detonator, starting unarmed, a loudspeaker, whiteouts (`LevelDef.Blizzard`), a tide (`LevelDef.Tide`), the player's torch (`MissionDef.Torch`); and from 25 Dec: a party that waits to be given a reason (`PartyDef.NeedsNotice`), a steel-cased reader (`DeviceDef.Armoured`), allies who come up to the player at the end (`FinaleDef.AlliesClose`), slower eyes for a mission (`SensesDef.NoticeTimeScale`), a line of the story as a subtitle (`SpokenLine.Story`).
-- **State:** 0 warnings, 2831 tests pass and one measurement is skipped by design (about 22 s), `.\dev.ps1 check` green. All committed on `develop`, nothing pushed.
+- **State:** 0 warnings, 2961 tests pass and one measurement is skipped by design (about 4 minutes), `.\dev.ps1 check` green. All committed on `develop`, nothing pushed.
 - **Tooling:** `git` isn't on PATH; use GitHub Desktop's copy (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`). Shaders build through the `dotnet-mgcb` local tool. Don't add `2>&1` to `dotnet` commands in PowerShell 5.1: it turns stderr lines into errors. Warnings are errors in every build now (`Directory.Build.props`); shader warnings fail `dev.ps1 build` and `check`.
 - [`KICKOFF.md`](KICKOFF.md) lists every round and how to start it. The story is in [`STORY.md`](STORY.md).
 
@@ -210,7 +212,7 @@ After `dotnet run --project src/SilverSight --`, or `.\dev.ps1 run --`:
 - `--hud-demo [terminal|safe|inventory|wrist|results]`. `--paused`. `--wrist objectives|briefing|kit|status|menu` (paused, on that page). `--view x,y,z,yaw,pitch`. `--map`. `--doors-open`. `--break id,id`. `--flash`. `--time seconds`. `--4x3`.
 - `--smoke [file.png]`: 30 frames, save the picture and `<file>_window.png`, exit.
 - `--bench [file.txt]` `--bench-seconds n`: measure the rig's widest views and exit. `--dump-sounds [folder]`. `--dump-levels [folder]`.
-- **With no arguments the game opens on the front end.** `--no-intro` starts at the title. `--screen credits|spy|title|files|clearance|cases|dossier|death|report` opens on one screen (with `--time` for a moment of a sequence). Any of `--bay`, `--level`, `--edit`, `--smoke`, `--bench`, `--view` goes straight in as before.
+- **With no arguments the game opens on the front end.** `--no-intro` starts at the title. `--screen credits|spy|title|files|clearance|cases|dossier|death|report|ending.credits|ending.skip` opens on one screen (with `--time` for a moment of a sequence). Any of `--bay`, `--level`, `--edit`, `--smoke`, `--bench`, `--view` goes straight in as before.
 - `--edit [name]`: the designer. `--level name`: play a designed level. For stills of the designer in a smoke run: `--pointer x1,y1,x2,y2` (a pretend pointer that presses and drags), `--tool name`, `--edit-play [back]`.
 
 ## Controls and debug keys
