@@ -1,6 +1,6 @@
 # R42: STREETS
 
-*Written 27 Dec 2026 · Milestone M15, Act Two mission 2 ◆ · Unattended · Status: Planned · After R41*
+*Written 27 Dec 2026 · Milestone M15, Act Two mission 2 ◆ · Unattended · Status: Building, started 28 Dec 2026 · After R41*
 
 ## Goal
 
@@ -21,6 +21,11 @@
 | What makes the crowd run? | The first shot or blast, not the sight of a gun | Gavin |
 | When? | Straight after SIEGE: out of the Registry's door at about eight in the morning | Claude, default |
 | Which city? | The Registry's own, never named | Claude, default |
+| Do the pursuers run out? | Each stage has a set number, in pairs, four alive at most; standing about brings the next pair sooner; clear them and you get a breather. **On Covert they never stop** until you move on or blow up the van | Gavin, 28 Dec 2026 |
+| When does the chase start? | A quiet first street: two men fold their papers and follow. It breaks loose in the arcade, or earlier if you shoot or they get close | Gavin, 28 Dec 2026 |
+| The morning? | Sun after the storm: low golden light down the streets, wet road, puddles, steam | Gavin, 28 Dec 2026 |
+| How hard? | About the same as SIEGE on each clearance | Gavin, 28 Dec 2026 |
+| On the desk? | Yes, as it is built: the desk is there since R45's first part | Claude, default |
 
 ## The way through
 
