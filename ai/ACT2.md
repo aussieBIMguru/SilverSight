@@ -1,6 +1,6 @@
 # SilverSight: Act Two, the brief
 
-*Version 0.4 · 27 Dec 2026 · Owner: Gavin Nicholls · Sixteen missions and a bonus one. **Spoilers.***
+*Version 0.5 · 27 Dec 2026 · Owner: Gavin Nicholls · Sixteen missions and a bonus one. **Spoilers.***
 
 What Act Two is, what each mission asks for, and what has to be built. The plot is [`ACT2_STORY.md`](ACT2_STORY.md). Everything not mentioned here works as Act One does ([`BRIEF.md`](BRIEF.md), [`CAMPAIGN.md`](CAMPAIGN.md), [`ENGINE.md`](ENGINE.md)).
 
@@ -86,9 +86,9 @@ Gavin's words set each one. "To settle" is what to ask him before its round file
 | 11 PLANE | Ramp shuts. Three holds, up a ladder, the upper deck, the flight-deck door. Radio breaks up and dies. Ends on the voice behind you | Can a shot through the hull hurt you? |
 | 12 RETREAT | Title card: "A few years ago". A phone call, a dead drop in the villa, then beach, palms and rocks to the headland. Sparrow's own guns: the Wren and the Halden | How much is a holiday before it's a fight? |
 | 13 CELLS | Quiet out of the cell block with Sparrow opening doors, then armed and loud. PRISON's shape, a colder look | Which doors Sparrow opens and which are yours |
-| 14 BASE | Up through the works to the ice. Sparrow talks you through it and understands the plan as you do | One continuous climb, or a hub with three jobs? |
+| 14 BASE | Up through the works to the ice. **Drone guns** ◆ guard the ways up until security is disabled; the first is met alone, in a long corridor with cover. ◇ Sparrow talks you through it and understands the plan as you do | One continuous climb, or a hub with three jobs? |
 | 15 SURFACE | Ravines, whiteouts, patrols, men roping in; a relay at each stage; the bunker door | Longer than SUMMIT? A vehicle to hide behind? |
-| 16 BUNKER | Down the stack; hold master control at three doors while a device works; make the canisters inert; back up to turn each missile; the stand-off; a run out against a self-destruct clock | Missiles: three or five? |
+| 16 BUNKER | Down the stack, past **drone guns** ◆ in groups, each with a panel ◇; hold master control at three doors while a device works; make the canisters inert; back up to turn each missile; the stand-off; a run out against a self-destruct clock | Missiles: three or five? |
 
 **16 is the longest mission in the game and has no checkpoint** ◆: die in the escape and you start again. So the escape must be hard to lose by surprise: a generous clock on Agent, nothing that kills without a warning, and the whole mission kept near fifteen minutes. The bot's runs in R57 measure both.
 
@@ -148,6 +148,22 @@ In loud missions inside buildings, men on ropes **crash in through the windows**
 
 The crash is one of the game's big sounds: its own recipe, louder than a pane shot out.
 
+### Drone guns ◆
+
+An automatic gun on a ceiling mount or a floor tripod. If you are near enough and it can see you, it turns, aims and hits you. **A few shots blow it up.** First met in BASE, thick on the ground in BUNKER.
+
+| Part | How it works ◇ |
+|---|---|
+| **Sees** | 18 m, with a clear line, inside its arc (120° unless the level says otherwise). At rest it sweeps slowly, with a hum you can hear round a corner |
+| **Fires** | Whirrs and locks on for 0.6 s (0.9 s on Agent, 0.4 s on Covert), then 8 rounds a second at 6 each. It turns at 80° a second, so it can be outrun close to |
+| **Breaks** | 75 health: three from the Crimson 8, four silenced. It goes up with a small bang that hurts anyone within 1.5 m, and is heard |
+| **Can't be fooled by** | The dark, a flashbang, a stun grenade, the suitcase |
+| **Can be fooled by** | Smoke, staying out of its arc, going under its line |
+| **Switched off** | BASE's "disable security" shuts down every gun in the base. BUNKER's come in groups, each with a panel |
+| **Fairness** | You always see or hear one before it can see you. Never two covering the same doorway below Covert |
+
+Meridian men walk past them freely. In Act Three they can be turned on their owners ([`BACKLOG.md`](BACKLOG.md)), so keep whose side one is on as data.
+
 ## 4. What has to be built
 
 Ordered by when it is first needed. "Has" is what Act One already built.
@@ -174,6 +190,7 @@ Ordered by when it is first needed. "Has" is what Act One already built.
 | Reading a crowd | AIRPORT | Civilians, small talk | The radar, the tag, a false tag |
 | Shots through a hull | PLANE | Glass that breaks | A pull towards the hole. Cut it if it fights back |
 | Playing as someone else | RETREAT | | Hands, voice, dossier and loadout by mission |
+| Drone guns | BASE | `TurretDef` (COUNTDOWN's booth guns): turns, watches you, fires at a figure it is ordered to | Firing at **you** by its own sight; being shot out; a tripod; switching off; whose side it is on. Today it never fires at the player and can't be broken, so COUNTDOWN's stay as they are by default |
 | Doors opened for you | CELLS | Unlocks on an objective | On a voice line |
 | Turning missiles | BUNKER | Launch terminals that buy time | A count for each missile |
 | Two acts on the desk | R45 | `Cases`, `CaseLadder`, saves | §6 |
@@ -261,6 +278,7 @@ One mission a round, in order, as Act One settled into. **R39 comes first ◇:**
 | MANSION | A burglar, at night |
 | BUNKER | No checkpoint |
 | Release | Whole, as 2.0.0 |
+| Drone guns | In BASE and BUNKER. Aim at you and hit you when you're visible and near; a few shots blow one up |
 | Window ambush | Men on ropes crash in through the glass and somersault, in groups, as an ambush when you reach a room |
 | Music | Eaglet has his own riff: faster, more guitar. Both riffs where Sparrow is involved, Sparrow's alone in RETREAT, and the credits play between them |
 

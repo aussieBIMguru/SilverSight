@@ -243,7 +243,36 @@ Planned in `ACT2.md`; its open questions are in §8 there. Kept here so they are
 - Act One's last credits line changes from "SPARROW WILL BE BACK, TOKENS PERMITTING." to "ACT 2 UNLOCKED" (Gavin). Only when Act Two ships (R45's constant).
 - BUNKER has no checkpoint (Gavin, 27 Dec 2026). If playing it says otherwise, COUNTDOWN's escape wants the same rule ("Left by R36").
 - Guards who throw flashbangs, and guards who spot a trip bomb on Covert: not in R40.
-- A third act, ENDGAME, is what Act Two's last scene sets up. Nothing planned.
+- A third act, ENDGAME, is what Act Two's last scene sets up: see below.
+
+## Act Three, ENDGAME: first ideas (27 Dec 2026)
+
+Nothing is agreed beyond Gavin's lines, and nothing is to be built. Spoilers for Act Two.
+
+**Gavin's:**
+- The last act. You play as both Eagle and Sparrow, one of them to a mission.
+- Now and then the other one helps, for example sniping from above.
+- **Calling in Sparrow to interfere with a building** (its surveillance, its lights and so on). "LOVE the idea."
+- **And the opposite: as Sparrow, calling in Eagle's chaos.** Sniping from a window or a nest, hacking drone guns, throwing smoke grenades into rooms. "Super fun."
+
+**Claude's suggestions, to keep or strike:**
+- **Call-ins.** As Eagle, look at a thing and call it in. A few a mission, fewer at each clearance, so each is a decision. Cameras: blind for about 10 s. Lights: one floor dark for about 20 s, which makes the night vision goggles worth carrying. A door: a locked one opens. A telephone or loudspeaker: draws a guard away. A marked guard: one shot from above.
+- **Sparrow is somewhere real.** Calls work only where Sparrow could have reached, and the radio says why when they can't.
+- **Eagle's call-ins, in detail.** The same button and the same few calls, but each one is loud and costs you quiet:
+  - *Nest:* he has a window or a roof across the way. Mark up to three men in his line of sight and he drops them in a row. Guards then take cover from that side, so where his nest is matters.
+  - *Drone gun:* a ceiling or tripod gun you have met as an enemy changes sides for about 15 s, then burns out.
+  - *Smoke:* through a window you mark; fills that room for 30 s (R40's smoke bomb).
+  - *Racket:* he starts a fight at the front, and your route empties towards it.
+  - *Window:* he comes in through the glass himself (Act Two's window ambush, on your side for once). Once in the act.
+- **The contrast is the point.** Sparrow's help takes things away (light, cameras, locks) and nobody knows. Eagle's adds things (bullets, smoke, noise) and everybody does. So Sparrow's missions ask *when* to break the quiet, and Eagle's ask *what* to switch off first.
+- **Drone guns** are met first as plain enemies, in Act Two's BASE and BUNKER (Gavin; `ACT2.md` §3), so that hacking one means something.
+- **The other way round.** One mission has you as Sparrow on the roof, covering Eagle through the windows.
+- **Two rules.** The partner never finishes an objective for you, and can't die by accident.
+- **Music.** The other one's riff comes in just before the help lands.
+- **The finale** breaks the pattern once: one mission that switches between them and ends with both in the room with the grey-haired man.
+- **The question of the act** isn't who he is, which a sharp player knows by then, but how two agents of an office that only keeps records bring down a man the world trusts.
+
+Already in the engine to start from: JUNGLE's allies, breakers and lamps, cameras and their recorder, doors unlocked by an objective. COUNTER (R44) adds a whole building going dark. Build that so a script or a radio call can trigger it, not only a breaker.
 
 ## Guards as a group: left over from R39 (27 Dec 2026)
 
