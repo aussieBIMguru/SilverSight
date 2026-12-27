@@ -30,6 +30,12 @@ public sealed record UnlockDef(string After, Vector2 Door, float Y)
     public float AfterSeconds { get; init; }
 
     /// <summary>
+    /// True for a door that also waits until nothing is left to do but leave (RAID's stage off the roof):
+    /// there is no way back from the far side of it. Come up to it sooner and the screen says what is left.
+    /// </summary>
+    public bool WhenOnlyLeavingIsLeft { get; init; }
+
+    /// <summary>
     /// True if the men of <see cref="Wave"/> are brought out only when the door has come up far enough
     /// to get under, and not as it lets go (R36): for a slow door (COUNTDOWN's gates take a quarter of a
     /// minute), so that nobody on the far side has that long to walk up to it and be shot under it.

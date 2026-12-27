@@ -254,6 +254,39 @@ public sealed partial class Mission
         return false;
     }
 
+    /// <summary>Whether an open objective still wants something that lies below a height: asked before a lift leaves it behind for good.</summary>
+    public bool WantsSomethingBelow(GameSim sim, float y)
+    {
+        IReadOnlyList<ItemDef> items = sim.Level.Def.Items;
+        for (int i = 0; i < _objectives.Length; i++)
+        {
+            if (_objectives[i].Kind != ObjectiveKind.Collect || _states[i] != ObjectiveState.Open)
+            {
+                continue;
+            }
+
+            for (int item = 0; item < items.Count; item++)
+            {
+                if (items[item].Position.Y < y && !sim.Devices.ItemTaken[item] && Array.IndexOf(_objectives[i].Targets, items[item].Id) >= 0)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>What stands between the player and the way out, for the screen: "NOT YET: CRACK THE SAFE". Null if only leaving is left.</summary>
+    public string? NotYet() => !CanBeCompleted
+        ? "THE MISSION HAS FAILED"
+        : RemainingBeforeLeaving switch
+        {
+            0 => null,
+            1 when FirstStillToDo() is string what => "NOT YET: " + what.ToUpperInvariant(),
+            int left => $"NOT YET: {left} STILL TO DO",
+        };
+
     /// <summary>
     /// How many things are still to do before the way out counts: <see cref="Remaining"/> without the
     /// way out itself. Zero means only leaving is left.
@@ -547,9 +580,7 @@ public sealed partial class Mission
         {
             // Said only once something has been done: where the way out is also where you came in
             // (BARRACKS' trees), stepping back to it in the first minute is not trying to leave.
-            sim.Messages.Add(CanBeCompleted
-                ? RemainingBeforeLeaving == 1 && FirstStillToDo() is string what ? "NOT YET: " + what.ToUpperInvariant() : $"NOT YET: {RemainingBeforeLeaving} STILL TO DO"
-                : "THE MISSION HAS FAILED");
+            sim.Messages.Add(NotYet() ?? $"NOT YET: {RemainingBeforeLeaving} STILL TO DO");
         }
 
         _wasAtExit = atExit;

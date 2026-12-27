@@ -26,6 +26,9 @@ public static partial class Raid
     /// </summary>
     public const float SillDeep = 0.04f;
 
+    /// <summary>How far across the car its trolley of cases reaches, and how high: over the head of somebody crouched, under the gun of somebody standing.</summary>
+    public const float TrolleyX1 = 19.8f, TrolleyTop = 1.1f;
+
     /// <summary>A point in plan on the doors: the same for every car.</summary>
     public static readonly Vector2 LiftDoor = new((DoorX0 + DoorX1) / 2f, -SillDeep);
 
@@ -55,6 +58,10 @@ public static partial class Raid
         string sill = b.Box(Cars[stop] + ".sill", DoorX0, -SillDeep, DoorX1, 0f, y, y + DoorHigh, Frame, Alike);
         b.Link(car, sill, LiftDoors);
         b.Link(sill, onto, fence: caged);
+
+        // A goods trolley of steel cases on the west side, waist high: something to duck behind. The panels
+        // beside the doors are no shelter from a man well off to one side (measured, R43).
+        b.Prop(car + ".trolley", car, new Vector3(CarX0 + 0.05f, y, -1f), new Vector3(TrolleyX1, y + TrolleyTop, -0.5f), "crate_metal", TrolleyTop);
 
         // Not to be shot out: a dark car would be followed by a lit one.
         b.Lamp(car + ".lamp", car, new Vector3((CarX0 + CarX1) / 2f, y + CarHigh - 0.1f, (CarZ0 - SillDeep) / 2f), Strip, 5f, breakable: false);

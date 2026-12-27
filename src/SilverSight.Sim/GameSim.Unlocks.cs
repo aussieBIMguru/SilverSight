@@ -1,3 +1,4 @@
+using System.Numerics;
 using SilverSight.Sim.Gear;
 using SilverSight.Sim.Missions;
 using SilverSight.Sim.World;
@@ -10,6 +11,10 @@ public sealed partial class GameSim
     private bool[]? _unlocked;
     private float[]? _unlockDue;
     private int[]? _waveDoor;
+    private bool _atHeldDoor;
+
+    /// <summary>How near a door that waits for everything else the player must come to be told what is left, in metres. A first guess.</summary>
+    public const float TriedMetres = 2f;
 
     /// <summary>How many of the mission's held doors have let go so far.</summary>
     public int DoorsLetGo { get; private set; }
@@ -35,6 +40,20 @@ public sealed partial class GameSim
                     Guards.CallOut(unlock.Wave);
                 }
 
+                continue;
+            }
+
+            if (unlock.WhenOnlyLeavingIsLeft && !(Mission.CanBeCompleted && Mission.RemainingBeforeLeaving == 0))
+            {
+                // The line is made only when it is said: this is asked every step.
+                bool atIt = MathF.Abs(Player.Position.Y - unlock.Y) < Actors.Guards.SameFloorMetres
+                    && Vector2.Distance(new Vector2(Player.Position.X, Player.Position.Z), unlock.Door) < TriedMetres;
+                if (atIt && !_atHeldDoor && Mission.NotYet() is string left)
+                {
+                    Messages.Add(left);
+                }
+
+                _atHeldDoor = atIt;
                 continue;
             }
 

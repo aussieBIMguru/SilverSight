@@ -97,6 +97,9 @@ public enum AvoidRule
     /// lair blows". Nothing else breaks it; the clock fails it, with the clock's own reason.
     /// </summary>
     OutOfTime,
+
+    /// <summary>No call about you may get out by radio (<see cref="CallDef"/>). Being seen is not enough to break it.</summary>
+    CalledIn,
 }
 
 /// <summary>
@@ -470,6 +473,12 @@ public sealed record MissionDef(string Title)
 
     /// <summary>A lift somebody else is working, that stops where it is told, or null (RAID).</summary>
     public LiftDef? Lift { get; init; }
+
+    /// <summary>A radio call the player must stop from getting out, or null (RAID).</summary>
+    public CallDef? Call { get; init; }
+
+    /// <summary>Beams a friend on the radio holds off for the player, or null (RAID's vault).</summary>
+    public BeamsDef? Beams { get; init; }
 
     /// <summary>A fight with one man that ends in a choice, or null (LAIR).</summary>
     public DuelDef? Duel { get; init; }

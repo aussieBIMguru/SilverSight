@@ -34,7 +34,17 @@ internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed, int we
     {
         sim.Step(command, Step);
         _steps++;
+        AfterStep?.Invoke();
     }
+
+    /// <summary>Held all the way between fights: nothing to run, Walk or Crouch to go quietly. Let go while <see cref="FightsWhen"/> says there is a fight.</summary>
+    public CommandButtons Gait { get; init; }
+
+    /// <summary>If given, it fights only while this is so: somebody sneaking leaves a man alone who has not noticed them.</summary>
+    public Func<bool>? FightsWhen { get; init; }
+
+    /// <summary>Called after every step it takes, for a test that wants to watch.</summary>
+    public Action? AfterStep { get; init; }
 
     /// <summary>
     /// How near somebody in view must be before the bot stops to shoot: further off, a poor shot is
@@ -45,7 +55,7 @@ internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed, int we
     /// <summary>One step spent on whoever is in view and near enough to be worth it. False if nobody is.</summary>
     private bool Fight()
     {
-        if (!_fighter.SeesSomeone || NearestInView() > EngageMetres)
+        if (!_fighter.SeesSomeone || NearestInView() > EngageMetres || FightsWhen?.Invoke() == false)
         {
             return false;
         }
@@ -233,7 +243,7 @@ internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed, int we
                     break;
                 }
 
-                Tick(new PlayerCommand(MathF.Abs(off) < 0.5f ? new Vector2(0f, 1f) : Vector2.Zero, Math.Clamp(off, -0.2f, 0.2f), Math.Clamp(-sim.Player.Pitch, -0.1f, 0.1f), buttons));
+                Tick(new PlayerCommand(MathF.Abs(off) < 0.5f ? new Vector2(0f, 1f) : Vector2.Zero, Math.Clamp(off, -0.2f, 0.2f), Math.Clamp(-sim.Player.Pitch, -0.1f, 0.1f), buttons | (FightsWhen?.Invoke() == true ? CommandButtons.None : Gait)));
             }
         }
 

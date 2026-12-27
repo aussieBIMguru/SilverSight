@@ -99,7 +99,10 @@ public static partial class Raid
         BuildFloors(b);
         BuildRoof(b);
         BuildCity(b);
+        Furnish(b);
         BuildDevices(b);
+        BuildBeams(b);
+        BuildPeople(b);
         b.Mission = Mission();
         problems = b.Problems;
         LevelDef built = b.Build();

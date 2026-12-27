@@ -51,7 +51,8 @@ public sealed partial class Mission
                 for (int i = 0; i < targets.Length; i++)
                 {
                     if (targets[i].Type == TargetType.Item && !sim.Devices.ItemTaken[targets[i].Index]
-                        && sim.Level.RoomIndex(sim.Level.Def.Items[targets[i].Index].Room) is >= 0 and int room && sim.State.RoomGone[room])
+                        && (sim.Level.Def.Items[targets[i].Index].Position.Y < sim.LeftBelowY
+                            || (sim.Level.RoomIndex(sim.Level.Def.Items[targets[i].Index].Room) is >= 0 and int room && sim.State.RoomGone[room])))
                     {
                         return ObjectiveState.Failed;
                     }
@@ -128,6 +129,7 @@ public sealed partial class Mission
                     AvoidRule.Made => _ruleMade,
                     AvoidRule.Caught => sim.TimesCaught > (_rank < objective.Allowed.Length ? objective.Allowed[_rank] : 0),
                     AvoidRule.Heard => sim.ShotsHeard > 0,
+                    AvoidRule.CalledIn => sim.CallIsOut,
 
                     // Never broken here: its clock fails it (Mission.Clock.cs).
                     AvoidRule.OutOfTime => false,

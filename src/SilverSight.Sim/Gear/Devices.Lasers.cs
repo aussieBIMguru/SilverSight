@@ -37,6 +37,9 @@ public sealed partial class Devices
     /// <summary>Whether a beam has no power: switched off, or its generator destroyed.</summary>
     public bool LaserIsOff(int index) => _laserOff[index];
 
+    /// <summary>Switches one beam off, or back on if there is still power to it: somebody else is working it (<see cref="BeamsDef"/>).</summary>
+    internal void HoldLaser(int index, bool off) => _laserOff[index] = off || _laserDead[index];
+
     /// <summary>Where a beam is, and whether it is live, at a time. A pure function of the sim clock.</summary>
     public static LaserBeam BeamAt(LaserDef def, double seconds)
     {

@@ -91,7 +91,7 @@ The unknowns come first.
 |---|---|---|---|
 | P0 | The lift, in plain boxes: control room, four cars, the two caged stops | A test rides it: never seen to jump, never out of the car early, always arrives | Done |
 | P1 | The whole building as boxes: dock, decks, 10 to 13, roof | One way up proved, stage by stage | Done |
-| P2 | The call, the vault's beams, objectives, people, parties, window ambush | A scripted player finishes on each clearance; fights measured | |
+| P2 | The call, the vault's beams, objectives, people, parties, window ambush | A scripted player finishes on each clearance; fights measured | Done |
 | P3 | The jump and its scene | The edge can't be gone over before the plans are taken | |
 | P4 | Dressing, theme, voices, dossier, desk | Five stills that aren't mistaken for TOWER | |
 | P5 | **Hostile review of RAID and of STREETS** (Gavin, 28 Dec): reviewers who did not build them, told to break them | Every finding is fixed with a test, or answered here with the reason it isn't | |
@@ -114,6 +114,15 @@ The unknowns come first.
 **P0 and P1, 28 Dec.** The lift is a rule (`LiftDef`, `GameSim.Lift.cs`): four cars that never move, and the player carried between them with every door shut. Eight players pressing things at random rode it and none got out early or saw a jump; the cars are proved alike to the last lamp. From getting in to getting out is 92 s, 30 s of it at each stop. The building stands in plain boxes from the yard to the air off the roof, fourteen "you can't get round this" checks pass, and a bot walks from the yard to the safe in 185 s with nobody about. No people, beams or dressing yet.
 
 Seen on screen as bare boxes: the dock, the lower deck, lift control, stop 1 from the car, floor 10, the roof. For P4: floor 10 is too dark, and the roof's lamps hang from nothing.
+
+**P2, 28 Dec.** The mission can be done by hand on all three clearances, extras included. The radio call (`CallDef`), the vault's beams (`BeamsDef`), a gate that waits for everything else, and the lift's word about a file left below are rules in the sim. Men, furniture, parties and the window ambush are in.
+
+- **Fights, the bot out of 24:** Agent (average) 14, Secret Agent (good) 10, Covert (near-perfect) 11. STREETS was 17, 5, 19. The bot uses no cover except in the lift, and throws nothing.
+- **Undetected on Covert:** a bot that walks, waits for patrols and shoots only a man at his radio gets the worm in with no call out 5 times in 12. That took a screen of cases inside the shutter, a hidden lane behind the lorries, and shorter rounds.
+- **The lift needed cover.** The panels beside the doors don't hide you from a man off to one side, so every car has a waist-high trolley of cases. Behind it the bot loses next to nothing.
+- **Fewer men than the first guesses,** mostly at the stops (5 on Secret Agent, 7 if warned), and vests and rifles either side of the lift, because nothing can be picked up from the cage.
+
+Seen on screen: the dock, both decks with torches, control, the car, floors 10 to 13, the roof. Not seen: the stops with the doors open and men in them. For P4: everything from 10 up is too dark.
 
 *Running the tests:* all of them take about a minute if the level tests are run from a Release build, in two parts, beside the rest in Debug, with `xUnit.MaxParallelThreads=4` each. The same tests, all of them.
 

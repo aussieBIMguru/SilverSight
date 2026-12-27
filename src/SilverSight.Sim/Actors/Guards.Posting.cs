@@ -21,6 +21,9 @@ public sealed partial class Guards
         }
     }
 
+    /// <summary>A guard says something he was given to say, loud enough to be heard across a room.</summary>
+    internal void SayAloud(int index, string line) => Say(index, line, shout: true);
+
     /// <summary>
     /// Brings out everyone held in reserve for a wave to stand at their posts with nothing on their minds:
     /// they have not been told of anybody. <see cref="CallOut"/> is the same for men who have.

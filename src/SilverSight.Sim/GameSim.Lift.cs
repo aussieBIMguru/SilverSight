@@ -33,7 +33,7 @@ public sealed partial class GameSim
     private bool[]? _liftSent;
     private Vector3 _liftRally;
     private float _liftPressIn;
-    private bool _liftCarried, _liftWarned;
+    private bool _liftCarried, _liftWarned, _liftToldForgotten;
 
     /// <summary>What the mission's lift is doing. Always <see cref="LiftStage.Waiting"/> where there is none.</summary>
     public LiftStage Lift { get; private set; }
@@ -45,7 +45,13 @@ public sealed partial class GameSim
     public float LiftSeconds { get; private set; }
 
     /// <summary>True once a call has got out from below, so that more men are at the stops.</summary>
-    public bool LiftWarned { get; private set; }
+    public bool LiftWarned => CallIsOut;
+
+    /// <summary>Everything below this height has been left behind for good by the lift.</summary>
+    public float LeftBelowY { get; private set; } = float.NegativeInfinity;
+
+    /// <summary>Seconds more the lift waits, once, when something still wanted would be left behind. A first guess.</summary>
+    public const float LiftForgottenSeconds = 6f;
 
     private void StepLift(float stepSeconds)
     {
@@ -83,6 +89,13 @@ public sealed partial class GameSim
                 if (Player.Room != _liftCars![LiftStop] || Doors.Phase(_liftDoors![LiftStop]) != DoorPhase.Open)
                 {
                     LiftSeconds = 0f;
+                }
+                else if (LiftStop == 0 && !_liftToldForgotten && Mission.WantsSomethingBelow(this, lift.Stops[1].Y - Guards.SameFloorMetres))
+                {
+                    // There is no coming back: said once, with time to step out again.
+                    _liftToldForgotten = true;
+                    LiftSeconds = lift.BoardSeconds - LiftForgottenSeconds;
+                    Messages.Add("SOMETHING YOU WERE SENT FOR IS STILL DOWN HERE");
                 }
                 else if (LiftSeconds >= lift.BoardSeconds)
                 {
@@ -222,6 +235,7 @@ public sealed partial class GameSim
     private void LeaveTheFloorBelow()
     {
         float above = Level.Def.Mission!.Lift!.Stops[LiftStop + 1].Y - Guards.SameFloorMetres;
+        LeftBelowY = above;
         for (int g = 0; g < Guards.All.Count; g++)
         {
             FigureState body = Figures.States[Guards.All[g].Figure];
