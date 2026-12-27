@@ -49,7 +49,7 @@ public sealed partial class Mission
     // What each figure was a step ago, to see who went down this step, and at whose hand.
     private readonly float[] _health;
     private readonly bool[] _knockedOut;
-    private readonly long[] _guardHitTick;
+    private readonly long[] _guardHitTick, _stunnedTick;
     private readonly bool[] _counts;
     private readonly bool[] _innocent;
     private readonly bool[] _excepted;
@@ -94,6 +94,7 @@ public sealed partial class Mission
         _health = new float[figures];
         _knockedOut = new bool[figures];
         _guardHitTick = new long[figures];
+        _stunnedTick = new long[figures];
         _counts = new bool[figures];
         _innocent = new bool[figures];
         _excepted = new bool[figures];
@@ -106,7 +107,7 @@ public sealed partial class Mission
             }
 
             _health[i] = Figures.FullHealth;
-            _guardHitTick[i] = -1;
+            _guardHitTick[i] = _stunnedTick[i] = -1;
             // A fighter on the player's side is nobody's to protect: he took his chance.
             _innocent[i] = figure.Role is not (FigureRole.None or FigureRole.Ally);
 
@@ -310,6 +311,9 @@ public sealed partial class Mission
 
     /// <summary>A guard's round struck this figure this step: if it dies of it, that isn't the player's doing.</summary>
     internal void NoteGuardHit(int figure, long tick) => _guardHitTick[figure] = tick;
+
+    /// <summary>A stun grenade put this bystander to sleep this step: that harms nobody (ACT2 §3).</summary>
+    internal void NoteStunned(int figure, long tick) => _stunnedTick[figure] = tick;
 
     /// <summary>One step: count what happened, then look at each objective.</summary>
     internal void Step(GameSim sim, float stepSeconds)
@@ -603,7 +607,7 @@ public sealed partial class Mission
                     _ruleTouch = true;
                 }
 
-                if (_innocent[i] && (hurt || (figure.KnockedOut && !_knockedOut[i])))
+                if (_innocent[i] && (hurt || (figure.KnockedOut && !_knockedOut[i] && _stunnedTick[i] != sim.Tick)))
                 {
                     Stats.CiviliansHarmed++;
                     _ruleHarm = true;

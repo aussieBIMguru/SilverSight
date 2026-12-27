@@ -1,6 +1,6 @@
 # R40: Act Two's armoury
 
-*Written 27 Dec 2026 · Milestone M14 · Unattended · Status: Planned · After R39*
+*Written 27 Dec 2026 · Milestone M14 · Unattended · Status: Building (started 27 Dec 2026, on Opus) · After R39*
 
 ## Goal
 
@@ -97,6 +97,13 @@ Men on ropes in the open and helicopters (QUARRY's round), night vision (R44), t
 Whether 0.9 s to switch is a choice or a nuisance; whether the beam can be seen without shouting; whether 3 s of white is too long; whether the Crimson 8 sounds unlike the Wren; whether the window crash makes you jump, and whether 0.8 s of warning is fair or gives it away. **And which of the three riffs is Eaglet's**, best answered before R41's theme is written.
 
 ## Progress log
+
+- **Baseline (27 Dec 2026):** 0 warnings; 2985 passed, 1 skipped.
+- **P0 to P3, the rules (27 Dec 2026).** All in the sim; how they look and sound is P4.
+  - Two forms: `PlayerWeapons.Forms.cs`, `Arsenal.ActTwo.cs`, `CommandButtons.Special` (V, D-pad up).
+  - Trip bombs: `GameSim.TripBombs.cs`. Flash, stun, smoke: `GameSim.Bursts.cs`; a blinded guard: `Guards.Blind.cs`. Smoke is `LevelState.Smoke`, and `Level.HasClearSight` is sight that smoke stops; everything that *looks* now asks it.
+  - Tests: `TwoFormsTests`, `TripBombTests`, `BurstTests`, and a `bindings.json` from before Special. 3017 passed, 1 skipped.
+  - The LAIR duel's forty-eight fights are now fought four at a time. Same seeds, and the same ends fight for fight.
 
 ## Feedback
 

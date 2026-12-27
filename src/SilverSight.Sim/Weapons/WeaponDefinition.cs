@@ -27,6 +27,19 @@ public enum WeaponKind
     Tool,
 }
 
+/// <summary>What a thrown thing with a fuse does when it goes off.</summary>
+public enum BurstKind
+{
+    /// <summary>Explodes, and hurts.</summary>
+    Blast,
+    /// <summary>Blinds whoever has a clear line to it, the player included.</summary>
+    Flash,
+    /// <summary>Knocks out whoever has a clear line to it, unhurt.</summary>
+    Stun,
+    /// <summary>Fills the room it is in with smoke.</summary>
+    Smoke,
+}
+
 /// <summary>
 /// Everything about a gun, as data (ENGINE §5). All names and shapes are our own; every number is a first
 /// guess until played.
@@ -143,6 +156,21 @@ public sealed record WeaponDefinition
 
     /// <summary>How far the muzzle flash lights the room, in metres; 0 for none (a silenced gun).</summary>
     public float FlashRadius { get; init; } = 7f;
+
+    /// <summary>
+    /// The id of what this becomes with the Special button, in the same slot and with the same rounds in
+    /// it; null for something with only one form (R40). The two name each other.
+    /// </summary>
+    public string? OtherForm { get; init; }
+
+    /// <summary>True where a mission issues it without the means to change it: a pistol whose silencer comes later.</summary>
+    public bool FormLocked { get; init; }
+
+    /// <summary>For a tool the trigger does nothing with: a shut suitcase, which is only carried.</summary>
+    public bool Inert { get; init; }
+
+    /// <summary>For something thrown with a fuse: what it does when it goes off (R40).</summary>
+    public BurstKind Burst { get; init; }
 
     /// <summary>Seconds between shots.</summary>
     public float ShotInterval => 1f / MathF.Max(ShotsPerSecond, 0.01f);
@@ -502,7 +530,7 @@ public static partial class Arsenal
 
         return id == Kettle.Id ? Kettle : id == Camera.Id ? Camera : id == Cricket.Id ? Cricket : id == Nightcap.Id ? Nightcap : id == Blinker.Id ? Blinker
             : id == LongacreQuiet.Id ? LongacreQuiet : id == Detonator.Id ? Detonator
-            : id == Krieg.Id ? Krieg : id == KriegQuiet.Id ? KriegQuiet : id == OpusMagnum.Id ? OpusMagnum : null;
+            : id == Krieg.Id ? Krieg : id == KriegQuiet.Id ? KriegQuiet : id == OpusMagnum.Id ? OpusMagnum : FindActTwo(id);
     }
 
     /// <summary>

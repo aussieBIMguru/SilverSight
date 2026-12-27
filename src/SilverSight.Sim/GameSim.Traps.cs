@@ -167,16 +167,7 @@ public sealed partial class GameSim
 
             case TrapKind.Dazzle:
                 Flash(at + Vector3.UnitY, trap.Metres * 2f);
-                for (int g = 0; g < Guards.All.Count; g++)
-                {
-                    int figure = Guards.All[g].Figure;
-                    Vector3 chest = Figures.States[figure].Position + Vector3.UnitY * 1.2f;
-                    if (IsUp(g) && Vector3.Distance(chest, at) <= trap.Metres && Level.HasLineOfSight(State, at + Vector3.UnitY * 0.3f, chest, room))
-                    {
-                        Guards.OnStruck(figure, at, Seconds, Events, certain: true);
-                    }
-                }
-
+                StunGuards(at, room, trap.Metres);
                 break;
         }
 

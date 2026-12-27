@@ -58,6 +58,12 @@ public sealed partial class HudRenderer
             DrawScope(canvas);
         }
 
+        if (state.WhiteOut > 0f)
+        {
+            // Over the world and under the HUD: you can still read your health, and nothing else.
+            canvas.Rect(0, 0, canvas.Width, canvas.Height, (state.Calm ? new Color(96, 98, 102) : Color.White) * state.WhiteOut);
+        }
+
         if (state.DeathFade > 0f)
         {
             // Under everything else the HUD draws, so the dials and the message stay readable.
@@ -129,6 +135,7 @@ public sealed partial class HudRenderer
                 SilverSight.Sim.Actors.DisguiseFault.TooClose => ": TOO CLOSE",
                 SilverSight.Sim.Actors.DisguiseFault.Running => ": RUNNING (HOLD WALK)",
                 SilverSight.Sim.Actors.DisguiseFault.BeingChecked => ": HE IS CHECKING FACES. SIT DOWN",
+                SilverSight.Sim.Actors.DisguiseFault.OpeningCase => ": OPENING THE CASE",
                 _ => state.Seated ? ": SEATED" : state.OutOfSight ? ": OUT OF SIGHT" : string.Empty,
             };
             bool wrong = state.Fault != SilverSight.Sim.Actors.DisguiseFault.None;

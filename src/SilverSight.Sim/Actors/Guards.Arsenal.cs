@@ -75,7 +75,7 @@ public sealed partial class Guards
         GuardState guard = _guards[index];
         Vector2 push = new(body.Position.X - from.X, body.Position.Z - from.Z);
         push = push.LengthSquared() > 1e-6f ? Vector2.Normalize(push) : Vector2.Zero;
-        bool unaware = !guard.HasSpotted || guard.Mind == GuardMind.HandsUp;
+        bool unaware = !guard.HasSpotted || guard.Blind || guard.Mind == GuardMind.HandsUp;
         if (!unaware)
         {
             NoteHurt(index, from);
@@ -115,7 +115,7 @@ public sealed partial class Guards
             FigureState body = _figures.States[guard.Figure];
             if (body.IsDown || guard.Def.Dummy || guard.Posed || guard.Mind is GuardMind.Reserve or GuardMind.HandsUp
                 || Vector3.Distance(body.Position, position) > GrenadeScareMetres
-                || !_level.HasLineOfSight(_state, EyeOf(i), position + Vector3.UnitY * 0.15f, body.Room))
+                || guard.Blind || !_level.HasClearSight(_state, EyeOf(i), position + Vector3.UnitY * 0.15f, body.Room))
             {
                 continue;
             }

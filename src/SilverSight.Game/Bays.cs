@@ -140,7 +140,8 @@ public static class Bays
         {
             if (Arsenal.Find(item.Weapon) is WeaponDefinition weapon)
             {
-                loadout.Add(item.Count > 0 && weapon.Kind != WeaponKind.Gun ? weapon with { MagazineSize = item.Count } : weapon);
+                WeaponDefinition given = Arsenal.Issued(weapon, item.Count);
+                loadout.Add(item.FormLocked ? given with { FormLocked = true } : given);
             }
         }
 

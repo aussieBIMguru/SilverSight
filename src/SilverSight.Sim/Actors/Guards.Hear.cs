@@ -250,7 +250,7 @@ public sealed partial class Guards
             float distance = Vector3.Distance(body.Position, position);
             bool calm = guard.Mind is GuardMind.Post or GuardMind.Patrol or GuardMind.Chat or GuardMind.Curious;
             if (guard.Def.Dummy || body.IsDown || guard.Posed || Frozen || !calm || distance > LampNoticedWithin
-                || !_level.HasLineOfSight(_state, body.Position + Vector3.UnitY * Tuning.EyeHeight, position - Vector3.UnitY * 0.3f, body.Room))
+                || !_level.HasClearSight(_state, body.Position + Vector3.UnitY * Tuning.EyeHeight, position - Vector3.UnitY * 0.3f, body.Room))
             {
                 continue;
             }

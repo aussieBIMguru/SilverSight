@@ -292,7 +292,7 @@ public sealed partial class GameSim
 
             Vector3 chest = Guards.BodyOf(g).Position + Vector3.UnitY * AllyChestHeight;
             float distance = Vector3.DistanceSquared(eye, chest);
-            if (distance < best && Level.HasLineOfSight(State, eye, chest, body.Room))
+            if (distance < best && Level.HasClearSight(State, eye, chest, body.Room))
             {
                 best = distance;
                 nearest = g;
@@ -318,7 +318,7 @@ public sealed partial class GameSim
 
             Vector3 chest = body.Position + Vector3.UnitY * AllyChestHeight;
             float distance = Vector3.DistanceSquared(eye, chest);
-            if (distance < best && Level.HasLineOfSight(State, eye, chest, guard.Room))
+            if (distance < best && Level.HasClearSight(State, eye, chest, guard.Room))
             {
                 best = distance;
                 nearest = i;

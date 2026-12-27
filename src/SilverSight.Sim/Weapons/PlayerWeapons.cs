@@ -6,7 +6,8 @@ namespace SilverSight.Sim.Weapons;
 /// The player's guns and the one state machine they all share: raise, ready, fire, reload, lower, switch.
 /// The sim owns this; the weapon view only animates what it says.
 /// </summary>
-public sealed class PlayerWeapons
+/// <remarks>What is carried and its ammunition are in <c>.Carried.cs</c>; changing a gun's form is in <c>.Forms.cs</c>.</remarks>
+public sealed partial class PlayerWeapons
 {
     /// <summary>A trigger press this long before the gun is ready again is remembered, in seconds.</summary>
     public const float TriggerMemorySeconds = 0.15f;
@@ -44,32 +45,6 @@ public sealed class PlayerWeapons
         }
 
         Phase = _slots.Count > 0 ? WeaponPhase.Raising : WeaponPhase.Holstered;
-    }
-
-    /// <summary>Rounds of a kind carried besides what is in the guns: every gun of that kind loads from it.</summary>
-    public int Rounds(AmmoKind kind) => _store[(int)kind];
-
-    /// <summary>Adds rounds of a kind, whether or not a gun that takes them is carried yet.</summary>
-    public void AddRounds(AmmoKind kind, int rounds)
-    {
-        if (kind != AmmoKind.None)
-        {
-            _store[(int)kind] += Math.Max(0, rounds);
-        }
-    }
-
-    /// <summary>True if a gun that takes a kind of ammunition is carried.</summary>
-    public bool Takes(AmmoKind kind)
-    {
-        for (int i = 0; i < _slots.Count; i++)
-        {
-            if (_slots[i].Definition.Ammo == kind && kind != AmmoKind.None)
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// <summary>Puts the first weapon away before the first step: for a mission that starts among people.</summary>
@@ -159,68 +134,6 @@ public sealed class PlayerWeapons
         return MathF.Min(loudest, gun.NoiseMetres * (1f + gun.NoiseGrowthPerShot * BurstCount));
     }
 
-    /// <summary>
-    /// Adds rounds to a carried gun's reserve; a second copy of a gun gives ammo this way (BRIEF §6). Knives
-    /// and grenades have no reserve: they go straight to hand, up to what can be carried.
-    /// </summary>
-    public void AddAmmo(int slot, int rounds)
-    {
-        if (slot < 0 || slot >= _slots.Count)
-        {
-            return;
-        }
-
-        WeaponSlot carried = _slots[slot];
-        if (carried.Definition.Kind == WeaponKind.Gun)
-        {
-            carried.Reserve += Math.Max(0, rounds);
-        }
-        else
-        {
-            carried.Magazine = Math.Min(carried.Definition.MagazineSize, carried.Magazine + Math.Max(0, rounds));
-        }
-    }
-
-    /// <summary>The slot holding a weapon, or −1 if it isn't carried.</summary>
-    public int SlotOf(string id)
-    {
-        for (int i = 0; i < _slots.Count; i++)
-        {
-            if (_slots[i].Definition.Id == id)
-            {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
-    /// <summary>
-    /// Takes up a weapon found in the world. One already carried gives its magazine as ammunition; a new one
-    /// goes on the end of the number keys. Returns its slot, and whether it was new.
-    /// </summary>
-    public int Give(WeaponDefinition weapon, out bool isNew)
-    {
-        int slot = SlotOf(weapon.Id);
-        isNew = slot < 0;
-        if (isNew)
-        {
-            _slots.Add(new WeaponSlot(weapon, _store));
-            if (_slots.Count == 1)
-            {
-                // The first thing ever taken up, by someone who had nothing: it comes straight to hand.
-                CurrentIndex = 0;
-                BareHanded = false;
-                Enter(WeaponPhase.Raising);
-            }
-
-            return _slots.Count - 1;
-        }
-
-        AddAmmo(slot, weapon.Kind == WeaponKind.Gun ? weapon.MagazineSize : 1);
-        return slot;
-    }
-
     /// <summary>For a grenade just thrown: how long it was held with the pin out, in seconds.</summary>
     public float Cooked { get; private set; }
 
@@ -293,9 +206,13 @@ public sealed class PlayerWeapons
         WeaponDefinition gun = slot.Definition;
         Bloom = MathF.Max(0f, Bloom - gun.SpreadRecoveryPerSecond * stepSeconds);
         NoteSwitchRequests(command, pressed);
+        NoteChangeRequest(pressed);
 
         switch (Phase)
         {
+            case WeaponPhase.Changing:
+                return ChangingStep(slot);
+
             case WeaponPhase.Holstered:
                 if (_target >= 0)
                 {
@@ -427,6 +344,12 @@ public sealed class PlayerWeapons
             return WeaponSignal.None;
         }
 
+        if (_changeAsked)
+        {
+            _changeAsked = false;
+            return BeginChange(slot);
+        }
+
         // The last knife thrown, the last grenade gone: back to the gun that was out before.
         if (!slot.Usable)
         {
@@ -476,7 +399,7 @@ public sealed class PlayerWeapons
 
         if (gun.Kind == WeaponKind.Tool)
         {
-            if (!firePressed)
+            if (!firePressed || gun.Inert)
             {
                 return WeaponSignal.None;
             }
@@ -520,22 +443,6 @@ public sealed class PlayerWeapons
         }
 
         return empty && firePressed ? WeaponSignal.DryFire : WeaponSignal.None;
-    }
-
-    /// <summary>
-    /// Sets how many uses a carried tool has in it: the kettle, filled at a tap or emptied; a use that
-    /// found nothing to work on, given back. Does nothing if it isn't carried.
-    /// </summary>
-    public void SetUses(string toolId, int uses)
-    {
-        for (int i = 0; i < _slots.Count; i++)
-        {
-            if (_slots[i].Definition.Id == toolId)
-            {
-                _slots[i].Magazine = Math.Clamp(uses, 0, _slots[i].Definition.MagazineSize);
-                _slots[i].RechargeLeft = _slots[i].Magazine > 0 ? 0f : _slots[i].RechargeLeft;
-            }
-        }
     }
 
     /// <summary>Remembers a request to change gun or holster; it is acted on when the gun can be lowered.</summary>
@@ -592,6 +499,7 @@ public sealed class PlayerWeapons
         PhaseSeconds = 0f;
         if (phase == WeaponPhase.Raising)
         {
+            _changeAsked = false;
             _lastDrawn = CurrentIndex;
             Bloom = 0f;
             if (_slots[CurrentIndex].Definition.Kind == WeaponKind.Gun)
@@ -609,6 +517,7 @@ public sealed class PlayerWeapons
         WeaponPhase.Firing => slot.Definition.ShotInterval,
         WeaponPhase.Striking => StrikeSeconds,
         WeaponPhase.Cooking => slot.Definition.FuseSeconds,
+        WeaponPhase.Changing => ChangeSeconds,
         _ => 0f,
     };
 }

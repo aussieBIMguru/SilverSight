@@ -27,6 +27,7 @@ public sealed class LevelState
         PropHits = new int[level.Props.Count];
         RoomGone = new bool[level.Rooms.Count];
         Steam = new float[level.Rooms.Count];
+        Smoke = new float[level.Rooms.Count];
         MovingLightOff = new bool[level.MovingLights.Count];
         PropShift = new System.Numerics.Vector3[level.Props.Count];
         PropLift = new float[level.Props.Count];
@@ -86,6 +87,12 @@ public sealed class LevelState
 
     /// <summary>Seconds of steam left in each room: nobody sees into, out of or through a room full of it.</summary>
     public float[] Steam { get; }
+
+    /// <summary>
+    /// Seconds of a smoke bomb's smoke left in each room (R40). Unlike steam it stays in the one room and is
+    /// thick enough that nobody sees through it from the far side: see <see cref="Level.HasClearSight"/>.
+    /// </summary>
+    public float[] Smoke { get; }
 
     /// <summary>
     /// For a level meant to be moving: how far the land has gone by so far, in metres, and how fast the

@@ -207,6 +207,32 @@ public sealed class GamepadTests
     }
 
     [Fact]
+    public void ABindingsFileFromBeforeSpecial_StillLoads_WithSpecialAtItsDefault()
+    {
+        // 1.0.0's file lists every button there was, and Special wasn't one (R40).
+        InputBindings defaults = InputBindings.CreateDefault();
+        System.Text.Json.Nodes.JsonNode old = System.Text.Json.Nodes.JsonNode.Parse(defaults.ToJson())!;
+        foreach (KeyValuePair<string, System.Text.Json.Nodes.JsonNode?> part in old.AsObject())
+        {
+            (part.Value as System.Text.Json.Nodes.JsonObject)?.Remove("Special");
+        }
+
+        old["keys"]!["Reload"] = new System.Text.Json.Nodes.JsonArray("T");
+        Assert.DoesNotContain("Special", old.ToJsonString());
+
+        InputBindings loaded = InputBindings.FromJson(old.ToJsonString(), out IReadOnlyList<string> problems);
+
+        Assert.Empty(problems);
+        Assert.Equal([Keys.T], loaded.Keys[CommandButtons.Reload]);
+        Assert.Equal([Keys.V], loaded.Keys[CommandButtons.Special]);
+        Assert.Equal([Buttons.DPadUp], loaded.PadButtons[CommandButtons.Special]);
+
+        // Nothing else was on either by default.
+        Assert.Single(defaults.Keys, pair => pair.Value.Contains(Keys.V));
+        Assert.Single(defaults.PadButtons, pair => pair.Value.Contains(Buttons.DPadUp));
+    }
+
+    [Fact]
     public void TheBindingsFile_IsWrittenWithTheDefaults_IfThereIsNone_AndReadBackNextTime()
     {
         string folder = Path.Combine(Path.GetTempPath(), "silversight-tests-" + Guid.NewGuid().ToString("N"));

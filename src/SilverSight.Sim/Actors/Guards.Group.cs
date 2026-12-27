@@ -194,7 +194,7 @@ public sealed partial class Guards
             bool inView = distance <= Tuning.SightMetres
                 && (flat.LengthSquared() < 0.25f || Vector2.Dot(Vector2.Normalize(flat), forward) >= MathF.Cos(Tuning.EdgeDegrees * MathF.PI / 180f));
             bool near = distance <= Tuning.FriendHitMetres;
-            if ((!inView && !near) || !_level.HasLineOfSight(_state, eye, chest, body.Room))
+            if ((!inView && !near) || !_level.HasClearSight(_state, eye, chest, body.Room))
             {
                 continue;
             }
@@ -266,7 +266,7 @@ public sealed partial class Guards
 
             // Most rounds end on a wall: look at a point just this side of it.
             Vector3 nearSide = Vector3.Lerp(nearest, eye, 0.1f);
-            if (distance <= Tuning.NearMissMetres && _level.HasLineOfSight(_state, eye, nearSide, body.Room))
+            if (distance <= Tuning.NearMissMetres && _level.HasClearSight(_state, eye, nearSide, body.Room))
             {
                 roused[count] = i;
                 how[count++] = -distance;

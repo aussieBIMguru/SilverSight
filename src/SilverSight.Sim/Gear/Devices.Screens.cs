@@ -231,7 +231,7 @@ public sealed partial class Devices
             Vector3 to = body.Position + Vector3.UnitY - def.Position;
             float distance = to.Length();
             if (!body.IsDown && distance < def.RangeMetres && Vector3.Dot(to / distance, looks) >= cone
-                && _level.HasLineOfSight(_state, def.Position + looks * 0.15f, body.Position + Vector3.UnitY, status.Room))
+                && _level.HasClearSight(_state, def.Position + looks * 0.15f, body.Position + Vector3.UnitY, status.Room))
             {
                 seen++;
             }

@@ -128,7 +128,7 @@ public sealed partial class Guards
             Vector3 target = ray == 0 ? player.Eye : player.Feet + Vector3.UnitY * (player.Height * SightHeights[ray]);
             // Steam hides whoever is in it, and blinds whoever stands in it.
             bool steamed = (player.Room >= 0 && _state.Steam[player.Room] > 0f) || (body.Room >= 0 && _state.Steam[body.Room] > 0f);
-            bool seen = !steamed && _level.HasLineOfSight(_state, eye, target, body.Room);
+            bool seen = !steamed && _level.HasClearSight(_state, eye, target, body.Room);
             guard.ClearRays = seen ? guard.ClearRays | (1 << ray) : guard.ClearRays & ~(1 << ray);
         }
         else
@@ -155,6 +155,12 @@ public sealed partial class Guards
             guard.UnseenSeconds = 0f;
             guard.Interest = player.Feet;
             guard.InterestRoom = player.Room;
+            if (player.OpeningCase && Disguised)
+            {
+                // Nobody opens a gun out of their luggage by mistake. That cover is over, for him and for good.
+                BreakCover();
+                guard.Notice = 1f;
+            }
 
             float time = NoticeSecondsAt(distance) / rangeScale * timeScale;
             time *= player.Crouched ? Tuning.CrouchTimeScale : 1f;
@@ -218,7 +224,7 @@ public sealed partial class Guards
             Vector2 flat = new(to.X, to.Z);
             float distance = to.Length();
             bool ahead = flat.LengthSquared() < 0.25f || Vector2.Dot(Vector2.Normalize(flat), forward) >= cone;
-            if (distance < Tuning.BodySightMetres && ahead && _level.HasLineOfSight(_state, eye, lying, body.Room))
+            if (distance < Tuning.BodySightMetres && ahead && _level.HasClearSight(_state, eye, lying, body.Room))
             {
                 guard.BodiesSeen[i] = true;
                 guard.FoundBody = i;

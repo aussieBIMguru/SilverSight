@@ -296,9 +296,20 @@ public sealed partial class GameSim
             case WeaponSignal.ToolUsed:
                 UseTool();
                 break;
+            case WeaponSignal.ChangeStarted:
+                Events.Add(new SimEvent(SimEventKind.FormChanging, -1, Player.Eye, PlayerWeapons.ChangeSeconds, Detail: Weapons.CurrentIndex));
+                break;
+            case WeaponSignal.FormChanged:
+                Events.Add(new SimEvent(SimEventKind.FormChanged, -1, Player.Eye, Detail: Weapons.CurrentIndex));
+                break;
+            case WeaponSignal.ChangeRefused:
+                Messages.Add("NO SILENCER TO FIT");
+                break;
         }
 
+        StepWhiteOut(stepSeconds);
         StepThrown(stepSeconds);
+        StepTripBombs(stepSeconds);
 
         // Devices first: holding Use on a reader mustn't also open the door beside it with the same press.
         bool deviceTookUse = Devices.Step(SeenPlayer(), input.IsHeld(CommandButtons.Use), usePressed, stepSeconds, Seconds, Events, Messages);
@@ -342,7 +353,7 @@ public sealed partial class GameSim
         }
 
         bool wasDisguised = Guards.Disguised;
-        if (Devices.HasUniform && !Guards.WearsUniform && Weapons.Phase != WeaponPhase.Holstered)
+        if (Devices.HasUniform && !Guards.WearsUniform && !HandsInnocent)
         {
             // Said once, as the coat goes on: the one thing most likely to give it away at once.
             Messages.Add("PUT YOUR WEAPON AWAY");
@@ -362,8 +373,9 @@ public sealed partial class GameSim
 
         // Then people: a hostage is freed by the same hold, unless a device already has it.
         bool personTookUse = People.Step(SeenPlayer(), input.IsHeld(CommandButtons.Use) && !deviceTookUse, stepSeconds, Seconds, Tick, Mission, Events, Messages);
-        bool sitTookUse = StepSitting(usePressed && !deviceTookUse && !personTookUse && !ambushTookUse && Devices.Prompt.Text.Length == 0, stepSeconds);
-        if (usePressed && !deviceTookUse && !personTookUse && !ambushTookUse && !sitTookUse && !UseWhatIsAhead() && UseAlsoReloads && Devices.Prompt.Text.Length == 0)
+        bool bombTookUse = StepTakeTripBomb(input.IsHeld(CommandButtons.Use), !deviceTookUse && !personTookUse && !ambushTookUse, stepSeconds);
+        bool sitTookUse = StepSitting(usePressed && !deviceTookUse && !personTookUse && !ambushTookUse && !bombTookUse && Devices.Prompt.Text.Length == 0, stepSeconds);
+        if (usePressed && !deviceTookUse && !personTookUse && !ambushTookUse && !bombTookUse && !sitTookUse && !UseWhatIsAhead() && UseAlsoReloads && Devices.Prompt.Text.Length == 0)
         {
             _reloadNextStep = true;
         }
@@ -432,10 +444,11 @@ public sealed partial class GameSim
     {
         Vector3 velocity = Player.Velocity;
         // The kettle in the hand is a kettle: nobody takes it for a weapon.
-        bool gunUp = Weapons.Phase is WeaponPhase.Ready or WeaponPhase.Firing && Weapons.Current?.Definition.Kind != WeaponKind.Tool;
+        // Changing its silencer over, it is as plain to see as ever; a suitcase counts once it has come open.
+        bool gunUp = Weapons.Phase is WeaponPhase.Ready or WeaponPhase.Firing or WeaponPhase.Changing && Weapons.Current?.Definition.Kind != WeaponKind.Tool;
         return new PlayerSeen(
             Player.Position, ViewEye, Player.Height, Player.Room, new Vector2(velocity.X, velocity.Z).Length(),
-            Player.Crouched, Player.Yaw, Aim.Direction(Player.Yaw, Player.Pitch), gunUp, !Vitals.IsDown, MathF.Abs(Lean) > 0.3f);
+            Player.Crouched, Player.Yaw, Aim.Direction(Player.Yaw, Player.Pitch), gunUp, !Vitals.IsDown, MathF.Abs(Lean) > 0.3f, Weapons.OpeningAGun);
     }
 
     /// <summary>

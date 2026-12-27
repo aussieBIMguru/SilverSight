@@ -332,6 +332,27 @@ public static class ReactionClips
     /// <inheritdoc cref="KneeRight"/>
     public static PoseClip KneeLeft { get; } = PoseClip.Held("knee_left", OnOneKnee.Mirrored());
 
+    /// <summary>Blinded by a flash: bent a little forward, both forearms across the eyes. The two poses sway about each other.</summary>
+    private static readonly Pose EyesCovered = new Pose()
+        .Hips(y: -0.08f, x: 0.06f)
+        .Turn(BodyPart.Torso, pitch: -14f, roll: 5f).Turn(BodyPart.Head, pitch: -24f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 104f, roll: 14f).Turn(BodyPart.LowerArmLeft, pitch: 112f, roll: 22f)
+        .Turn(BodyPart.UpperArmRight, pitch: 96f, roll: -14f).Turn(BodyPart.LowerArmRight, pitch: 118f, roll: -22f)
+        .Turn(BodyPart.UpperLegLeft, pitch: 20f, roll: -6f).Turn(BodyPart.LowerLegLeft, pitch: -30f)
+        .Turn(BodyPart.UpperLegRight, pitch: 8f, roll: 8f).Turn(BodyPart.LowerLegRight, pitch: -22f);
+
+    /// <inheritdoc cref="EyesCovered"/>
+    private static readonly Pose EyesCoveredSwayed = new Pose()
+        .Hips(y: -0.11f, x: -0.07f, z: 0.05f)
+        .Turn(BodyPart.Torso, pitch: -22f, roll: -7f, yaw: 14f).Turn(BodyPart.Head, pitch: -30f, yaw: -16f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 110f, roll: 18f).Turn(BodyPart.LowerArmLeft, pitch: 116f, roll: 24f)
+        .Turn(BodyPart.UpperArmRight, pitch: 90f, roll: -10f).Turn(BodyPart.LowerArmRight, pitch: 122f, roll: -20f)
+        .Turn(BodyPart.UpperLegLeft, pitch: 10f, roll: -10f).Turn(BodyPart.LowerLegLeft, pitch: -26f)
+        .Turn(BodyPart.UpperLegRight, pitch: 24f, roll: 6f).Turn(BodyPart.LowerLegRight, pitch: -38f);
+
+    /// <summary>Held while a flash's blindness lasts. A first guess.</summary>
+    public static PoseClip Blinded { get; } = new("blinded", 1.7f, loops: true, (0f, EyesCovered), (0.8f, EyesCoveredSwayed));
+
     private static readonly PoseClip[][] Reactions =
     [
         [Passing("react_hat_a", 0.6f, Ducked), Passing("react_hat_b", 0.6f, HandToHead)],
@@ -399,7 +420,7 @@ public static class ReactionClips
 
     /// <summary>Every clip here.</summary>
     public static IReadOnlyList<PoseClip> All { get; } =
-        [.. Reactions.SelectMany(pair => pair), .. Deaths, .. KnockOuts, KneeRight, KneeLeft];
+        [.. Reactions.SelectMany(pair => pair), .. Deaths, .. KnockOuts, KneeRight, KneeLeft, Blinded];
 
     /// <summary>The versions of a reaction: always at least two, so two guards hit alike don't look alike.</summary>
     public static IReadOnlyList<PoseClip> Versions(ReactionKind kind) => Reactions[(int)kind];

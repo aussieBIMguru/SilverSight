@@ -134,20 +134,22 @@ public sealed partial class Level
     public bool RayCast(
         LevelState? state, Vector3 origin, Vector3 direction, float maxDistance, int startRoom, out RayHit hit, bool sight = false,
         bool light = false) =>
-        Walk(state, origin, direction, maxDistance, startRoom, out hit, sight, light, out _);
+        Walk(state, origin, direction, maxDistance, startRoom, out hit, sight, light, out _, out _);
 
     /// <summary>
     /// The ray walk behind <see cref="RayCast"/>. Besides the first hit, it says whether the ray left the
     /// level before going its distance: out of every room, over a rail, above an open-sky wall, or through
     /// more rooms than one ray will walk. A bullet that leaves has hit nothing. A look that leaves has not
     /// seen what lies beyond: what is past the edge of the rooms is not drawn, and must not be seen either.
+    /// And it says whether any room it went through is full of smoke, which stops eyes and nothing else.
     /// </summary>
     private bool Walk(
         LevelState? state, Vector3 origin, Vector3 direction, float maxDistance, int startRoom, out RayHit hit, bool sight, bool light,
-        out bool left)
+        out bool left, out bool smoked)
     {
         hit = default;
         left = false;
+        smoked = false;
 
         // A caller's room is trusted only if the origin is really in it: a point offset from a body (a
         // hand, a muzzle, a lean) may have crossed into the next room, and walking from the wrong room
@@ -168,6 +170,7 @@ public sealed partial class Level
         for (int hop = 0; hop < MaxRayRooms; hop++)
         {
             Room room = _rooms[roomIndex];
+            smoked |= state is not null && state.Smoke[roomIndex] > 0f;
 
             // Where the ray leaves the outline: the nearest edge it crosses heading outward.
             float exit = float.MaxValue;
@@ -272,8 +275,26 @@ public sealed partial class Level
             return true;
         }
 
-        bool blocked = Walk(state, from, offset / distance, distance - RayEpsilon, fromRoom, out _, sight: true, light: false, out bool left);
+        bool blocked = Walk(state, from, offset / distance, distance - RayEpsilon, fromRoom, out _, sight: true, light: false, out bool left, out _);
         return !blocked && !left;
+    }
+
+    /// <summary>
+    /// As <see cref="HasLineOfSight"/>, and no room on the way is full of smoke: what eyes and lenses use.
+    /// The other says only that nothing solid is in the way, which is what a hand reaching for a switch, a
+    /// blow or a blast needs; smoke stops none of those.
+    /// </summary>
+    public bool HasClearSight(LevelState? state, Vector3 from, Vector3 to, int fromRoom = -1)
+    {
+        Vector3 offset = to - from;
+        float distance = offset.Length();
+        if (distance < RayEpsilon)
+        {
+            return true;
+        }
+
+        bool blocked = Walk(state, from, offset / distance, distance - RayEpsilon, fromRoom, out _, sight: true, light: false, out bool left, out bool smoked);
+        return !blocked && !left && !smoked;
     }
 
     private static bool Holds(Room room, Vector3 point, float belowFloor)

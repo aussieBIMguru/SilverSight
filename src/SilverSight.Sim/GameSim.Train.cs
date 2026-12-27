@@ -51,6 +51,7 @@ public sealed partial class GameSim
         for (int i = 0; i < State.Steam.Length; i++)
         {
             State.Steam[i] = MathF.Max(0f, State.Steam[i] - stepSeconds);
+            State.Smoke[i] = MathF.Max(0f, State.Smoke[i] - stepSeconds);
         }
 
         bool pressed = input.IsHeld(CommandButtons.Gadget) && (_previousKettle & CommandButtons.Gadget) == 0;

@@ -186,6 +186,7 @@ public sealed partial class GameSim
             }
         }
 
+        SetOffTripBombs(blast);
         for (int i = 0; i < Level.Def.Devices.Count; i++)
         {
             if (Devices.BlastBreaks(Level.Def.Devices[i].Kind) && ReachesThing(blast, Level.Def.Devices[i].Position))

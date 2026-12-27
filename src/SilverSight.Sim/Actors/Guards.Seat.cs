@@ -138,7 +138,7 @@ public sealed partial class Guards
     /// a cover that holds, a man going down the aisle is nothing to stand for: it is doubt that gets him up.
     /// </remarks>
     private bool StaysSeated(GuardState guard) =>
-        guard.Mind == GuardMind.Post && guard.Notice < Suspicious && !guard.Alert && !(guard.SeesPlayer && !Disguised) && !AlarmOn;
+        !guard.Blind && guard.Mind == GuardMind.Post && guard.Notice < Suspicious && !guard.Alert && !(guard.SeesPlayer && !Disguised) && !AlarmOn;
 
     /// <summary>Gets a seated man to his feet in front of his seat. Does nothing to anyone else.</summary>
     private void StandUp(int index)

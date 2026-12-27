@@ -305,7 +305,12 @@ public sealed partial class People
 
                 case PersonState.Calm:
                     // A civilian who can see a gun pointed their way doesn't wait for it to go off.
-                    if (player.GunUp && player.Alive && SeesGun(player, body))
+                    if (player.OpeningCase && player.Alive && SeesCase(player, body))
+                    {
+                        _guards.BreakCover();
+                        Frighten(person);
+                    }
+                    else if (player.GunUp && player.Alive && SeesGun(player, body))
                     {
                         Frighten(person);
                     }
@@ -495,7 +500,8 @@ public sealed partial class People
         }
 
         // Reeling from a bullet in the head he neither turns on them nor goes on counting (R39).
-        if (captor.Staggered)
+        // Nor while a flash has blinded him (R40).
+        if (captor.Staggered || captor.Blind)
         {
             return;
         }
@@ -585,7 +591,48 @@ public sealed partial class People
         Vector3 to = eyes - player.Eye;
         float distance = to.Length();
         return distance < GunFrightMetres && distance > 1e-3f && Vector3.Dot(to / distance, player.Aim) > 0.6f
-            && _level.HasLineOfSight(_state, player.Eye, eyes, player.Room);
+            && _level.HasClearSight(_state, player.Eye, eyes, player.Room);
+    }
+
+    /// <summary>How far off someone notices a suitcase being opened into a gun, in metres. A first guess.</summary>
+    public const float CaseSeenMetres = 14f;
+
+    /// <summary>Whether someone going about their business can see the player's suitcase come open: in front of them, near enough, and nothing in the way.</summary>
+    private bool SeesCase(in PlayerSeen player, FigureState body)
+    {
+        Vector3 eyes = body.Position + Vector3.UnitY * 1.6f, chest = player.Feet + Vector3.UnitY * (player.Height * 0.6f);
+        Vector3 to = chest - eyes;
+        return to.Length() < CaseSeenMetres && to.X * -MathF.Sin(body.Yaw) + to.Z * -MathF.Cos(body.Yaw) > 0f
+            && _level.HasClearSight(_state, eyes, chest, body.Room);
+    }
+
+    /// <summary>
+    /// A flash has gone off in someone's face, or a stun grenade near someone the player is here for: they
+    /// drop where they are and stay there until it passes. An ally of the player's is made of sterner stuff.
+    /// </summary>
+    public void Daze(int figure, float seconds)
+    {
+        if (PersonOf(figure) is not Person person)
+        {
+            return;
+        }
+
+        Frighten(person);
+        if (person.State != PersonState.Cowering)
+        {
+            return;
+        }
+
+        if (person.Fleeing)
+        {
+            // Nobody runs who can't see where to.
+            person.Fleeing = false;
+            person.Path.Clear();
+            person.Speed = 0f;
+            _figures.Play(person.Figure, Cower, 0.2f);
+        }
+
+        person.FrightLeft = MathF.Max(person.FrightLeft, seconds);
     }
 
     /// <summary>A hostage who has reached the way out is safe: they stay there, and nothing more can happen to them in the count.</summary>

@@ -83,7 +83,7 @@ public sealed partial class GameSim
             }
 
             float cosine = Vector3.Dot(to / distance, aim);
-            if (cosine > best && Level.HasLineOfSight(State, eye, chest, eyeRoom))
+            if (cosine > best && Level.HasClearSight(State, eye, chest, eyeRoom))
             {
                 best = cosine;
                 chosen = to / distance;

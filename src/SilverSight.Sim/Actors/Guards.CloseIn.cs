@@ -68,7 +68,7 @@ public sealed partial class Guards
         Vector3 to = guard.Interest - body.Position;
         float stop = Tuning.CloseInStopMetres + guard.TeamPlace * Tuning.CloseInStaggerMetres;
         return to.X * to.X + to.Z * to.Z <= stop * stop && MathF.Abs(to.Y) < SameFloorMetres + 1f
-            && _level.HasLineOfSight(_state, body.Position + Vector3.UnitY * Tuning.EyeHeight, guard.Interest + Vector3.UnitY * SpotLookHeight, body.Room);
+            && _level.HasClearSight(_state, body.Position + Vector3.UnitY * Tuning.EyeHeight, guard.Interest + Vector3.UnitY * SpotLookHeight, body.Room);
     }
 
     /// <summary>The second and third step out to either side as they stop, where there is floor.</summary>

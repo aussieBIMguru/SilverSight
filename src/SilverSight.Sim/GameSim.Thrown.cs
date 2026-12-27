@@ -18,8 +18,10 @@ namespace SilverSight.Sim;
 /// <param name="ByGuard">True when a guard threw it.</param>
 /// <param name="Age">Seconds since it left the hand.</param>
 /// <param name="Warned">For a grenade: whether those near it have been given their chance to see it.</param>
+/// <param name="Burst">For a grenade: what it does when it goes off.</param>
 public readonly record struct ThrownThing(
-    WeaponKind Kind, Vector3 Position, Vector3 Velocity, int Room, float Fuse, bool Resting, bool ByGuard, float Age, bool Warned);
+    WeaponKind Kind, Vector3 Position, Vector3 Velocity, int Room, float Fuse, bool Resting, bool ByGuard, float Age, bool Warned,
+    BurstKind Burst = BurstKind.Blast);
 
 // Thrown things (R9): the knife and grenades fly as small bodies under gravity, by the same rays as
 // everything else. A knife sticks where it lands and can be picked up again; a grenade bounces, rolls to a
@@ -97,10 +99,17 @@ public sealed partial class GameSim
     /// </summary>
     private void ThrowGrenade()
     {
-        WeaponDefinition grenade = Arsenal.Grenade;
+        WeaponDefinition grenade = Weapons.Current?.Definition ?? Arsenal.Grenade;
         Vector3 aim = Vector3.Normalize(Aim.Direction(Player.Yaw, Player.Pitch) + Vector3.UnitY * GrenadeLoft);
         float fuse = MathF.Max(0f, grenade.FuseSeconds - Weapons.Cooked);
         Vector3 from = HandAhead(aim, GrenadeHandDrop);
+        if (fuse <= 0f && grenade.Burst != BurstKind.Blast)
+        {
+            // Held to the end, but there is nothing in it to kill anyone: you get all of what it does.
+            GoOff(grenade.Burst, from, Level.FindRoom(from, Player.Room));
+            return;
+        }
+
         if (fuse <= 0f)
         {
             // It never left the hand. No difficulty softens that: the blast, and then whatever is left of you.
@@ -113,7 +122,11 @@ public sealed partial class GameSim
             return;
         }
 
-        _thrown.Add(new ThrownThing(WeaponKind.Grenade, from, aim * grenade.ThrowSpeed, Level.FindRoom(from, Player.Room), fuse, false, false, 0f, false));
+        // Smoke breaks where it lands: holding it first shortens nothing. Nobody runs from Act Two's three
+        // (Warned already): they hurt nobody, and a guard who ran clear of every one would never be caught.
+        fuse = grenade.Burst == BurstKind.Smoke ? grenade.FuseSeconds : fuse;
+        bool harmless = grenade.Burst != BurstKind.Blast;
+        _thrown.Add(new ThrownThing(WeaponKind.Grenade, from, aim * grenade.ThrowSpeed, Level.FindRoom(from, Player.Room), fuse, false, false, 0f, harmless, grenade.Burst));
         Events.Add(new SimEvent(SimEventKind.Thrown, -1, from, Direction: aim, Detail: (int)WeaponKind.Grenade));
     }
 
@@ -183,7 +196,7 @@ public sealed partial class GameSim
                 if (thing.Fuse <= 0f)
                 {
                     _thrown.RemoveAt(i);
-                    Explode(new Blast(thing.Position + Vector3.UnitY * 0.1f, thing.Room, GrenadeRadius, Arsenal.Grenade.Damage));
+                    GoOff(thing.Burst, thing.Position, thing.Room);
                     continue;
                 }
             }
@@ -270,6 +283,8 @@ public sealed partial class GameSim
 
         return thing with
         {
+            // A smoke bomb is glass: the first floor it meets breaks it.
+            Fuse = onFloor && thing.Burst == BurstKind.Smoke ? 0f : thing.Fuse,
             Position = hit.Point + hit.Normal * 0.06f,
             Velocity = stops ? Vector3.Zero : after,
             Resting = stops,

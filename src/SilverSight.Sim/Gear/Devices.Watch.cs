@@ -148,7 +148,7 @@ public sealed partial class Devices
             return 0f;
         }
 
-        return _level.HasLineOfSight(_state, def.Position + looks * 0.15f, target, status.Room) ? 1f : 0f;
+        return _level.HasClearSight(_state, def.Position + looks * 0.15f, target, status.Room) ? 1f : 0f;
     }
 
     /// <summary>A spotlight on the player gives them away to every guard who can see them.</summary>
@@ -170,7 +170,7 @@ public sealed partial class Devices
             }
 
             LightBeam beam = MovingLights.BeamAt(light.Def, seconds);
-            if (MovingLights.Strength(beam, chest) >= CaughtStrength && _level.HasLineOfSight(_state, beam.Position, chest, light.Room))
+            if (MovingLights.Strength(beam, chest) >= CaughtStrength && _level.HasClearSight(_state, beam.Position, chest, light.Room))
             {
                 // A beam on a man in uniform shows the guards a man in uniform.
                 InSpotlight = true;

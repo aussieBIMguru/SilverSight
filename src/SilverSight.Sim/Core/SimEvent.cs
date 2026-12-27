@@ -187,6 +187,18 @@ public enum SimEventKind
     GasVented,
     /// <summary>Armoured glass struck from behind: it stars and holds (<c>ReckoningDef.Stars</c>). Position and Direction are its face; Amount is half the star's width, in metres.</summary>
     PaneStarred,
+    /// <summary>What is in hand has begun to change to its other form (R40). Detail is the weapon slot; Amount how long it takes, in seconds.</summary>
+    FormChanging,
+    /// <summary>What is in hand has become its other form. Detail is the weapon slot.</summary>
+    FormChanged,
+    /// <summary>A flashbang, stun grenade or smoke bomb went off. Detail is its <c>BurstKind</c>; Amount its reach in metres.</summary>
+    BurstWentOff,
+    /// <summary>A trip bomb was fixed to a wall. Direction is the way its beam goes; Amount the seconds until it is live.</summary>
+    TripBombLaid,
+    /// <summary>A trip bomb has gone live.</summary>
+    TripBombArmed,
+    /// <summary>The player took a trip bomb back.</summary>
+    TripBombTaken,
 }
 
 /// <summary>One event.</summary>

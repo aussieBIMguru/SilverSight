@@ -31,6 +31,10 @@ public sealed partial class GameSim
         {
             UseDetonator();
         }
+        else if (Weapons.Current?.Definition.Id == Arsenal.TripBomb.Id)
+        {
+            LayTripBomb();
+        }
         else
         {
             UseKettle();

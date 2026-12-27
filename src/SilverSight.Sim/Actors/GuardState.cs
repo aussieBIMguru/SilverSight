@@ -220,6 +220,16 @@ public sealed class GuardState
     /// <summary>True while he reels from it: he does nothing at all.</summary>
     public bool Staggered => ReactionLeft > 0f && ReactionWeight >= Guards.StaggerWeight;
 
+    /// <summary>Seconds left of a flash's blindness (Guards.Blind.cs).</summary>
+    public float BlindLeft { get; internal set; }
+
+    /// <summary>True while he can see nothing: he stands where he is, and anyone can walk up and put him down.</summary>
+    public bool Blind => BlindLeft > 0f;
+
+    // Whether he was blind at the last step, so the moment it passes is noticed; and rounds he has yet to fire wild.
+    internal bool WasBlind;
+    internal int WildLeft;
+
     /// <summary>What he is doing in a fight just now.</summary>
     public FightMove Move { get; internal set; }
 

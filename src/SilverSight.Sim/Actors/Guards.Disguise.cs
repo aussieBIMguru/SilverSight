@@ -28,12 +28,15 @@ public sealed partial class Guards
     /// rung and somebody has seen them for what they are: a camera's alarm upstairs sends men upstairs,
     /// and a guest on the drive is still a guest.
     /// </summary>
-    public bool Disguised => WearsUniform && !(_alarmHasRung && (!CrowdCover || _faceKnown));
+    public bool Disguised => WearsUniform && !_coverBroken && !(_alarmHasRung && (!CrowdCover || _faceKnown));
 
     /// <summary>True where the mission's cover is being one of a crowd of strangers.</summary>
     private bool CrowdCover => _level.Def.Mission?.CrowdCover == true;
 
-    private bool _faceKnown;
+    private bool _faceKnown, _coverBroken;
+
+    /// <summary>Ends whatever cover the player has, for the rest of the mission: someone has watched them take a gun out of a suitcase.</summary>
+    public void BreakCover() => _coverBroken = _faceKnown = true;
 
     /// <summary>
     /// Before a guard treats a guest or a passenger as an intruder for being where they may not be, he
@@ -129,6 +132,7 @@ public sealed partial class Guards
 
     /// <summary>Works out <see cref="Fault"/> for this step, before anyone looks.</summary>
     private void NoteFault(in PlayerSeen player) => Fault = !Disguised || !player.Alive ? DisguiseFault.None
+        : player.OpeningCase ? DisguiseFault.OpeningCase
         : player.GunUp ? DisguiseFault.WeaponOut
         : IsRestricted(player.Room) ? DisguiseFault.OffLimits
         : RunsUnderCover(player) ? DisguiseFault.Running
@@ -352,4 +356,6 @@ public enum DisguiseFault
     Running,
     /// <summary>On your feet near a man who is checking faces: sit down, or get out of his sight.</summary>
     BeingChecked,
+    /// <summary>Opening a suitcase with a gun in it. Anyone who sees it is never fooled again.</summary>
+    OpeningCase,
 }

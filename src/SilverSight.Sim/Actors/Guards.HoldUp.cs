@@ -43,7 +43,7 @@ public sealed partial class Guards
         float onHim = MathF.Max(Vector3.Dot(player.Aim, Vector3.Normalize(toChest)), Vector3.Dot(player.Aim, Vector3.Normalize(toHead)));
         bool aimedAt = distance <= Tuning.HoldUpMetres
             && onHim >= MathF.Cos(Tuning.HoldUpAimDegrees * MathF.PI / 180f)
-            && _level.HasLineOfSight(_state, player.Eye, chest, player.Room);
+            && _level.HasClearSight(_state, player.Eye, chest, player.Room);
         guard.AimedAtFor = aimedAt ? guard.AimedAtFor + stepSeconds : 0f;
         if (guard.AimedAtFor < Tuning.HoldUpSeconds)
         {
@@ -83,7 +83,7 @@ public sealed partial class Guards
         float distance = toHim.Length();
         Vector2 playerForward = new(-MathF.Sin(player.Yaw), -MathF.Cos(player.Yaw));
         bool inView = distance < 0.3f || Vector2.Dot(toHim / distance, playerForward) >= MathF.Cos(Tuning.WatchedDegrees * MathF.PI / 180f);
-        bool watched = player.Alive && distance <= Tuning.UnwatchedMetres && inView && _level.HasLineOfSight(_state, player.Eye, chest, player.Room);
+        bool watched = player.Alive && distance <= Tuning.UnwatchedMetres && inView && _level.HasClearSight(_state, player.Eye, chest, player.Room);
         guard.UnwatchedFor = watched ? 0f : guard.UnwatchedFor + stepSeconds;
         if (guard.UnwatchedFor < Tuning.UnwatchedSeconds)
         {

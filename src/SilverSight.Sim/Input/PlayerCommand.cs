@@ -41,6 +41,9 @@ public enum CommandButtons
 
     /// <summary>Hold to see what you are carrying.</summary>
     Inventory = 1 << 15,
+
+    /// <summary>Change what is in hand to its other form: a silencer on or off, a suitcase opened or shut (R40).</summary>
+    Special = 1 << 16,
 }
 
 /// <summary>

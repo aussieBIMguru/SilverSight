@@ -78,6 +78,9 @@ public readonly record struct HudState
     /// <summary>How far the picture has faded to black after dying, 0 to 1.</summary>
     public float DeathFade { get; init; }
 
+    /// <summary>How white a flashbang has left the view, 0 to 1. Grey and not white with flashes turned off.</summary>
+    public float WhiteOut { get; init; }
+
     /// <summary>How strong the red edge flash is, 0 to 1.</summary>
     public float HitFlash { get; init; }
 
@@ -292,7 +295,7 @@ public sealed class HudDirector
                     _hitAngle = MathF.Atan2(-N.Vector3.Dot(simEvent.Direction, right), N.Vector3.Dot(simEvent.Direction, forward));
                     break;
 
-                case SimEventKind.WeaponSwitched:
+                case SimEventKind.WeaponSwitched or SimEventKind.FormChanged:
                     if (sim.Weapons.Phase != WeaponPhase.Holstered && sim.Weapons.Current is WeaponSlot slot)
                     {
                         Say(slot.Definition.Name);
@@ -435,7 +438,8 @@ public sealed class HudDirector
     {
         Devices gear = sim.Devices;
         UsePrompt prompt = gear.Prompt.Text.Length > 0 ? gear.Prompt : sim.People.Prompt.Text.Length > 0 ? sim.People.Prompt
-            : sim.AmbushPrompt.Text.Length > 0 ? sim.AmbushPrompt : sim.SitPrompt;
+            : sim.AmbushPrompt.Text.Length > 0 ? sim.AmbushPrompt
+            : sim.TripPrompt.Text.Length > 0 ? sim.TripPrompt : sim.SitPrompt;
         HudScreen screen = sim.PlayerDead ? HudScreen.None
             : gear.Mode == ScreenMode.Terminal ? HudScreen.Terminal
             : gear.Mode == ScreenMode.Safe ? HudScreen.Safe
@@ -460,7 +464,7 @@ public sealed class HudDirector
         bool moving = new N.Vector2(sim.Player.Velocity.X, sim.Player.Velocity.Z).Length() > 1f;
         return new HudState
         {
-            ShowAmmo = slot is not null,
+            ShowAmmo = slot is { Definition.Inert: false },
             Magazine = (int)_shownMagazine,
             Reserve = slot?.Reserve ?? 0,
             RifleRound = slot is not null && slot.Definition.Mode != FireMode.Single,
@@ -484,6 +488,7 @@ public sealed class HudDirector
             Subtitle = _subtitleLeft > 0f ? _subtitle : null,
             SubtitleAlpha = MathF.Min(1f, _subtitleLeft / 0.5f),
             SubtitleShout = _subtitleShout,
+            WhiteOut = sim.WhiteOut,
             HitFlash = _hitLeft / HitFlashSeconds,
             HitAngle = _hitAngle,
             MissionFailed = sim.Mission.Def is not null && !sim.Mission.CanBeCompleted && !sim.PlayerDead,

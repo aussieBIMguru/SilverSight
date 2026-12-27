@@ -17,9 +17,10 @@ namespace SilverSight.Sim.Actors;
 /// <param name="GunUp">Whether the player has a gun up and ready.</param>
 /// <param name="Alive">Whether the player is still on their feet.</param>
 /// <param name="Leaning">Whether the player is leaning out: only the head is where <paramref name="Eye"/> is.</param>
+/// <param name="OpeningCase">Whether the player is in the act of opening something innocent into a gun: whoever sees that is not fooled again.</param>
 public readonly record struct PlayerSeen(
     Vector3 Feet, Vector3 Eye, float Height, int Room, float Speed, bool Crouched, float Yaw, Vector3 Aim, bool GunUp, bool Alive = true,
-    bool Leaning = false);
+    bool Leaning = false, bool OpeningCase = false);
 
 /// <summary>Something a guard said: text for the bottom of the screen, and a voice for the speaker.</summary>
 /// <param name="Guard">Who said it.</param>
@@ -206,8 +207,13 @@ public sealed partial class Guards
             guard.SinceReaction += stepSeconds;
             guard.UnderFireLeft = MathF.Max(0f, guard.UnderFireLeft - stepSeconds);
             guard.UnderFireFor += stepSeconds;
+            guard.BlindLeft = MathF.Max(0f, guard.BlindLeft - stepSeconds);
             bool reacting = StepReaction(i, stepSeconds);
-            if (!reacting && !Frozen && StepFlee(i, stepSeconds))
+            if (!reacting && !Frozen && (guard.Blind || guard.WasBlind))
+            {
+                StepBlind(i, stepSeconds, events);
+            }
+            else if (!reacting && !Frozen && StepFlee(i, stepSeconds))
             {
                 // Running from a grenade: nothing else gets a thought until he is clear or out of time.
             }
@@ -305,7 +311,7 @@ public sealed partial class Guards
         state.Notice = 0f;
         state.SeesPlayer = false;
         state.ReactionLeft = 0f;
-        state.FleeLeft = 0f;
+        state.FleeLeft = state.BlindLeft = 0f;
 
         // He is no longer one of the few out looking into a noise: the next shot needs someone free to answer it.
         if (state.Responding)

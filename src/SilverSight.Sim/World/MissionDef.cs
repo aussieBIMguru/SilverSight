@@ -483,6 +483,9 @@ public sealed record LoadoutItem(string Weapon, int Count = 0)
     /// </summary>
     public string? Drop { get; init; }
 
+    /// <summary>True to issue it without the means to change its form: a pistol whose silencer is not issued yet (R40).</summary>
+    public bool FormLocked { get; init; }
+
     /// <summary>Whether this is issued at a clearance.</summary>
     public bool IssuedAt(Core.Difficulty difficulty)
     {

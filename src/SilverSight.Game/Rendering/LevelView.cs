@@ -510,8 +510,20 @@ public sealed class LevelView : IDisposable
     private Fog FogOf(int room)
     {
         Fog own = _level.Rooms[room].Def.OpenSky ? Lit(_level.Rooms[room].Def.Fog.ToFog()) : _level.Rooms[room].Def.Fog.ToFog();
-        float thick = Math.Clamp(_state.Steam[room] / SteamClearSeconds, 0f, 1f);
-        return thick <= 0f ? own : new Fog(Color.Lerp(own.Colour, SteamColour, thick), MathHelper.Lerp(own.Start, 0.2f, thick), MathHelper.Lerp(own.End, SteamEnd, thick));
+        own = Filled(own, SteamColour, SteamEnd, _state.Steam[room]);
+        return Filled(own, SmokeColour, SmokeEnd, _state.Smoke[room]);
+    }
+
+    /// <summary>A smoke bomb's smoke: darker than steam and closer still. First guesses.</summary>
+    private static readonly Color SmokeColour = new(92, 94, 98);
+
+    private const float SmokeEnd = 2.4f;
+
+    /// <summary>A room's fog with something let off in it, thinning over the last seconds of it.</summary>
+    private static Fog Filled(Fog own, Color colour, float end, float secondsLeft)
+    {
+        float thick = Math.Clamp(secondsLeft / SteamClearSeconds, 0f, 1f);
+        return thick <= 0f ? own : new Fog(Color.Lerp(own.Colour, colour, thick), MathHelper.Lerp(own.Start, 0.2f, thick), MathHelper.Lerp(own.End, end, thick));
     }
 
     /// <summary>The fog of the first open-sky room in view, for the sea.</summary>
