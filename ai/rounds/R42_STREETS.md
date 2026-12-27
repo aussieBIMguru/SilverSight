@@ -158,7 +158,7 @@ STREETS is built, from the Registry's door to the helicopter, on all three clear
 
 **Not seen on screen:** the crowd running, agents following or giving chase, a van going up, the window ambush here, the stun grenade among bystanders. All are tested, none watched. The bench measures views without a full chase, so four agents and several bodies in the widest view may go over the shapes budget.
 
-**Not heard:** the theme, and Hask's six clips.
+**Heard by Gavin, not by Claude:** the theme and Hask's six clips: "the radio and theme sounded fine and suited the level" (28 Dec 2026).
 
 **Not made:** steam from a grating, papers that fold (the first two men just stand and then follow), and hotel notepaper for the folder. In the backlog.
 
