@@ -42,6 +42,7 @@ public sealed partial class GameSim
         StepDeadlyFloors();
         StepRailCar();
         StepRide(stepSeconds);
+        StepLift(stepSeconds);
         StepDuel(stepSeconds);
         StepBypass(input);
     }

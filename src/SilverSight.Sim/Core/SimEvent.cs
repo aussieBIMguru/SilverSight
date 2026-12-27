@@ -179,6 +179,8 @@ public enum SimEventKind
     RailCarStopped,
     /// <summary>A ride (RideDef) has set off, or has arrived. Amount is 1 for setting off and 0 for arriving.</summary>
     RideMoved,
+    /// <summary>A lift (LiftDef) has set off from a stop, or has got to one. Subject is the stop; Amount is 1 for setting off and 0 for arriving.</summary>
+    LiftMoved,
     /// <summary>A place has begun to come apart (<c>DestructDef</c>, R36; COUNTDOWN's way out): its alarm starts.</summary>
     DestructBegan,
     /// <summary>The whole place shudders (<c>DestructDef</c>): felt and heard wherever the player is. Amount is how hard, 0 to 1.</summary>

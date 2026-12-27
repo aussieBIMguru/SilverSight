@@ -195,6 +195,9 @@ public sealed partial class Guards
         return guard.FleeLeft > 0f;
     }
 
+    /// <summary>Set by the sim while the player is shut in somewhere with nowhere to go (a lift): nobody throws a grenade in.</summary>
+    public bool HoldGrenades { get; set; }
+
     /// <summary>
     /// In a fight, with you out of sight behind something: now and then one soldier shouts and throws a
     /// grenade at where you were last seen, to move you (R9; rarely, and never on the easiest difficulty).
@@ -218,7 +221,7 @@ public sealed partial class Guards
         }
 
         float distance = Vector3.Distance(body.Position, _lastKnownPlayer);
-        if (guard.Grenades <= 0 || guard.Def.Kind == GuardKind.Officer || !guard.Armed
+        if (HoldGrenades || guard.Grenades <= 0 || guard.Def.Kind == GuardKind.Officer || !guard.Armed
             || guard.UnseenSeconds < ThrowAfterUnseen || _now - _lastThrowAt < ThrowEverySeconds
             || distance < ThrowNearest || distance > ThrowFurthest || _lastKnownRoom < 0)
         {

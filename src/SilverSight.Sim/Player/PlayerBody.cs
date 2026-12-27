@@ -65,6 +65,25 @@ public sealed class PlayerBody
     }
 
     /// <summary>
+    /// Moves the body by an offset without its noticing: view, speed, stance and the smoothing between one
+    /// step and the next all go on as they were. For a lift whose cars are all alike (<see cref="LiftDef"/>).
+    /// Does nothing, and says so, if there is no room there.
+    /// </summary>
+    public bool Carry(Level level, Vector3 offset)
+    {
+        int room = level.FindRoom(Position + offset + Vector3.UnitY * 0.1f);
+        if (room < 0)
+        {
+            return false;
+        }
+
+        Position += offset;
+        PreviousPosition += offset;
+        Room = room;
+        return true;
+    }
+
+    /// <summary>
     /// Turns the view towards a facing and a tilt, by no more than <paramref name="mostRadians"/>: for a
     /// staged moment in which the player's hands are off the controls and they are turned to look at
     /// something (JUNGLE's last moment).

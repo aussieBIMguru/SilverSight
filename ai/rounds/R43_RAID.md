@@ -89,8 +89,8 @@ The unknowns come first.
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | The lift, in plain boxes: control room, three cars, the two caged stops | A test rides it: never seen to jump, never out of the car early, always arrives | |
-| P1 | The whole building as boxes: dock, decks, 10 to 13, roof | One way up proved, stage by stage | |
+| P0 | The lift, in plain boxes: control room, four cars, the two caged stops | A test rides it: never seen to jump, never out of the car early, always arrives | Done |
+| P1 | The whole building as boxes: dock, decks, 10 to 13, roof | One way up proved, stage by stage | Done |
 | P2 | The call, the vault's beams, objectives, people, parties, window ambush | A scripted player finishes on each clearance; fights measured | |
 | P3 | The jump and its scene | The edge can't be gone over before the plans are taken | |
 | P4 | Dressing, theme, voices, dossier, desk | Five stills that aren't mistaken for TOWER | |
@@ -110,6 +110,12 @@ The unknowns come first.
 ## Progress log
 
 **28 Dec 2026.** Gavin gave a new flow and answered four questions; the drafted route (six floors on foot) is replaced. It is in git. Later the same day, Gavin asked for a hostile review of this mission and STREETS before playing: P5.
+
+**P0 and P1, 28 Dec.** The lift is a rule (`LiftDef`, `GameSim.Lift.cs`): four cars that never move, and the player carried between them with every door shut. Eight players pressing things at random rode it and none got out early or saw a jump; the cars are proved alike to the last lamp. From getting in to getting out is 92 s, 30 s of it at each stop. The building stands in plain boxes from the yard to the air off the roof, fourteen "you can't get round this" checks pass, and a bot walks from the yard to the safe in 185 s with nobody about. No people, beams or dressing yet.
+
+Seen on screen as bare boxes: the dock, the lower deck, lift control, stop 1 from the car, floor 10, the roof. For P4: floor 10 is too dark, and the roof's lamps hang from nothing.
+
+*Running the tests:* all of them take about a minute if the level tests are run from a Release build, in two parts, beside the rest in Debug, with `xUnit.MaxParallelThreads=4` each. The same tests, all of them.
 
 ## Feedback
 

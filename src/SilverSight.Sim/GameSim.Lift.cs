@@ -1,0 +1,267 @@
+using System.Numerics;
+using SilverSight.Sim.Actors;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Gear;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim;
+
+/// <summary>What a mission's lift is doing (<see cref="LiftDef"/>).</summary>
+public enum LiftStage
+{
+    /// <summary>Not called: every door is shut.</summary>
+    Waiting,
+    /// <summary>Called, and on its way to the first stop.</summary>
+    Coming,
+    /// <summary>Standing open at the first stop, for the player to get in.</summary>
+    Boarding,
+    /// <summary>Its doors are shutting.</summary>
+    Shutting,
+    /// <summary>Between stops, every door shut.</summary>
+    Moving,
+    /// <summary>Standing open at a stop it will leave again.</summary>
+    Stopped,
+    /// <summary>At the last stop, open for good.</summary>
+    Arrived,
+}
+
+// A lift made of cars that never move, one to a stop, which the player is carried between while every door
+// is shut (LiftDef; RAID).
+public sealed partial class GameSim
+{
+    private int[]? _liftCars, _liftDoors;
+    private bool[]? _liftSent;
+    private Vector3 _liftRally;
+    private float _liftPressIn;
+    private bool _liftCarried, _liftWarned;
+
+    /// <summary>What the mission's lift is doing. Always <see cref="LiftStage.Waiting"/> where there is none.</summary>
+    public LiftStage Lift { get; private set; }
+
+    /// <summary>The stop the lift is at, or the one it last left while it moves.</summary>
+    public int LiftStop { get; private set; }
+
+    /// <summary>Seconds it has been doing it.</summary>
+    public float LiftSeconds { get; private set; }
+
+    /// <summary>True once a call has got out from below, so that more men are at the stops.</summary>
+    public bool LiftWarned { get; private set; }
+
+    private void StepLift(float stepSeconds)
+    {
+        if (Level.Def.Mission?.Lift is not LiftDef lift || !FindLift(lift) || PlayerDead)
+        {
+            return;
+        }
+
+        LiftSeconds += stepSeconds;
+
+        // Anywhere in a car there is nowhere to run from a grenade, the last one included until the player is out of it.
+        Guards.HoldGrenades = Lift != LiftStage.Waiting && Player.Room == _liftCars![LiftStop];
+        LiftStop stop = lift.Stops[LiftStop];
+        switch (Lift)
+        {
+            case LiftStage.Waiting:
+                if (DeviceWorked(lift.Device))
+                {
+                    SetLift(LiftStage.Coming);
+                }
+
+                break;
+
+            case LiftStage.Coming:
+                if (LiftSeconds >= lift.ComesAfterSeconds)
+                {
+                    WorkLiftDoor(LiftStop, open: true);
+                    SetLift(LiftStage.Boarding);
+                }
+
+                break;
+
+            case LiftStage.Boarding:
+                // The clock runs only while the player stands in the car.
+                if (Player.Room != _liftCars![LiftStop] || Doors.Phase(_liftDoors![LiftStop]) != DoorPhase.Open)
+                {
+                    LiftSeconds = 0f;
+                }
+                else if (LiftSeconds >= lift.BoardSeconds)
+                {
+                    WorkLiftDoor(LiftStop, open: false);
+                    SetLift(LiftStage.Shutting);
+                }
+
+                break;
+
+            case LiftStage.Shutting:
+                StepLiftShutting();
+                break;
+
+            case LiftStage.Moving:
+                StepLiftMoving(lift);
+                break;
+
+            case LiftStage.Stopped:
+                StepLiftStopped(lift, stop, stepSeconds);
+                break;
+        }
+    }
+
+    private void SetLift(LiftStage stage)
+    {
+        Lift = stage;
+        LiftSeconds = 0f;
+        _liftWarned = false;
+    }
+
+    /// <summary>The doors go to; if the player has got out, or is in the way of them, they open again and it waits.</summary>
+    private void StepLiftShutting()
+    {
+        int door = _liftDoors![LiftStop];
+        if (Player.Room != _liftCars![LiftStop])
+        {
+            WorkLiftDoor(LiftStop, open: true);
+            SetLift(LiftStage.Boarding);
+        }
+        else if (Doors.Phase(door) == DoorPhase.Open)
+        {
+            // Something was in the doorway and they opened again: another try.
+            WorkLiftDoor(LiftStop, open: false);
+        }
+        else if (Doors.Phase(door) == DoorPhase.Closed)
+        {
+            LeaveTheFloorBelow();
+            _liftCarried = false;
+            SetLift(LiftStage.Moving);
+            Events.Add(new SimEvent(SimEventKind.LiftMoved, LiftStop, Player.Position, 1f));
+        }
+    }
+
+    /// <summary>Half way through, the player is moved to the next car; at the end its doors open.</summary>
+    private void StepLiftMoving(LiftDef lift)
+    {
+        LiftStop next = lift.Stops[LiftStop + 1];
+        if (!_liftCarried && LiftSeconds >= lift.TravelSeconds / 2f)
+        {
+            _liftCarried = true;
+            Player.Carry(Level, Vector3.UnitY * (next.Y - lift.Stops[LiftStop].Y));
+        }
+
+        if (!_liftWarned && LiftSeconds >= lift.TravelSeconds - lift.WarnSeconds)
+        {
+            _liftWarned = true;
+            SayOverRadio(next.WarningRadio);
+        }
+
+        if (LiftSeconds < lift.TravelSeconds)
+        {
+            return;
+        }
+
+        LiftStop++;
+        bool last = LiftStop == lift.Stops.Length - 1;
+        Array.Clear(_liftSent!);
+        _liftPressIn = lift.PressSeconds;
+        _liftRally = next.Rally is string pad && Level.FindPad(pad) is PadDef rally ? rally.Position : Player.Position;
+        SetLift(last ? LiftStage.Arrived : LiftStage.Stopped);
+        Events.Add(new SimEvent(SimEventKind.LiftMoved, LiftStop, Player.Position, 0f));
+        if (last)
+        {
+            State.DoorLocked[_liftDoors![LiftStop]] = false;
+        }
+
+        WorkLiftDoor(LiftStop, open: true);
+        if (next.OpenMessage.Length > 0)
+        {
+            Messages.Add(next.OpenMessage);
+        }
+    }
+
+    /// <summary>A stop: its men come as they are due, and when its time is up the doors shut whoever is left.</summary>
+    private void StepLiftStopped(LiftDef lift, LiftStop stop, float stepSeconds)
+    {
+        int room = Level.FindRoom(_liftRally + Vector3.UnitY * 0.1f), lowest = int.MaxValue;
+        for (int i = 0; i < stop.Waves.Length; i++)
+        {
+            LiftWave wave = stop.Waves[i];
+            lowest = Math.Min(lowest, wave.Wave);
+            if (!_liftSent![i] && LiftSeconds >= wave.AtSeconds)
+            {
+                _liftSent[i] = true;
+                if (wave.CaughtOut && !LiftWarned)
+                {
+                    Guards.PostUnwarned(wave.Wave);
+                }
+                else if (!wave.OnlyIfWarned || LiftWarned)
+                {
+                    Guards.SendWave(wave.Wave, _liftRally, room, Events);
+                }
+            }
+        }
+
+        _liftPressIn -= stepSeconds;
+        if (_liftPressIn <= 0f && stop.Waves.Length > 0)
+        {
+            _liftPressIn = lift.PressSeconds;
+            Guards.PressOn(lowest, _liftRally, room);
+        }
+
+        if (!_liftWarned && LiftSeconds >= stop.HoldSeconds - lift.WarnSeconds)
+        {
+            _liftWarned = true;
+            SayOverRadio(stop.LeavingRadio);
+        }
+
+        if (LiftSeconds >= stop.HoldSeconds)
+        {
+            WorkLiftDoor(LiftStop, open: false);
+            SetLift(LiftStage.Shutting);
+        }
+    }
+
+    /// <summary>Everybody up to and on the floor just left is out of the mission: nothing they do could reach the player.</summary>
+    private void LeaveTheFloorBelow()
+    {
+        float above = Level.Def.Mission!.Lift!.Stops[LiftStop + 1].Y - Guards.SameFloorMetres;
+        for (int g = 0; g < Guards.All.Count; g++)
+        {
+            FigureState body = Figures.States[Guards.All[g].Figure];
+            if (!body.IsDown && !body.Absent && body.Position.Y < above)
+            {
+                Guards.CarryAway(g);
+                body.Absent = true;
+            }
+        }
+    }
+
+    /// <summary>Opens or shuts a stop's doors, if they are not doing it already.</summary>
+    private void WorkLiftDoor(int stop, bool open)
+    {
+        int door = _liftDoors![stop];
+        bool shut = Doors.Phase(door) is DoorPhase.Closed or DoorPhase.Closing;
+        if (shut == open)
+        {
+            Doors.Use(door, Events);
+        }
+    }
+
+    private void SayOverRadio(string line)
+    {
+        if (line.Length > 0 && Mission.RadioUp)
+        {
+            Messages.Add(Missions.Mission.RadioPrefix + line.ToUpperInvariant());
+        }
+    }
+
+    /// <summary>Looks up the cars and doors once. False if the level has not got them all, so that a slip in the data leaves the lift shut and not half working.</summary>
+    private bool FindLift(LiftDef lift)
+    {
+        if (_liftCars is null)
+        {
+            _liftCars = [.. lift.Stops.Select(stop => Level.RoomIndex(stop.Car))];
+            _liftDoors = [.. lift.Stops.Select(stop => Devices.DoorNear(Level, stop.Door, stop.Y + Devices.WallThingHeight))];
+            _liftSent = new bool[lift.Stops.Max(stop => stop.Waves.Length)];
+        }
+
+        return lift.Stops.Length > 1 && Array.TrueForAll(_liftCars, car => car >= 0) && Array.TrueForAll(_liftDoors!, door => door >= 0);
+    }
+}

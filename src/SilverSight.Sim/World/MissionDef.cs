@@ -468,6 +468,9 @@ public sealed record MissionDef(string Title)
     /// <summary>A ride in a car while the land goes by, or null (LAIR).</summary>
     public RideDef? Ride { get; init; }
 
+    /// <summary>A lift somebody else is working, that stops where it is told, or null (RAID).</summary>
+    public LiftDef? Lift { get; init; }
+
     /// <summary>A fight with one man that ends in a choice, or null (LAIR).</summary>
     public DuelDef? Duel { get; init; }
 
