@@ -38,8 +38,9 @@ public static partial class PaperScreens
             float into = beats * CreditsReel.BeatSeconds, left = CreditsReel.Seconds - flow.Clock;
             DrawTitle(canvas, into, prompt: false);
             float line = Math.Clamp((into - 2f) / 0.6f, 0f, 1f);
-            int x = (canvas.Width - HudCanvas.TextWidth(CreditsReel.LastLine.Length)) / 2;
-            canvas.Typed(CreditsReel.LastLine, x, canvas.Height / 2 + 36, Silver * (0.8f * line));
+            string last = flow.ShowsActTwo ? CreditsReel.ActTwoLine : CreditsReel.LastLine;
+            int x = (canvas.Width - HudCanvas.TextWidth(last.Length)) / 2;
+            canvas.Typed(last, x, canvas.Height / 2 + 36, Silver * (0.8f * line));
             if (left < EndCreditsFadeSeconds)
             {
                 canvas.Rect(0, 0, canvas.Width, canvas.Height, Color.Black * (1f - MathF.Max(0f, left) / EndCreditsFadeSeconds));

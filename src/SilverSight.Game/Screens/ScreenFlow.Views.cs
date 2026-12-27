@@ -112,7 +112,7 @@ public sealed partial class ScreenFlow
         bool known = picked is not null && Cases.StateOf(picked, Clearance, File) != CaseState.Sealed;
         string note = _note.Length > 0 ? _note
             : known ? picked!.Place.ToUpperInvariant() + "."
-            : picked?.Id == Cases.RigId ? Cases.BonusSealedNote
+            : picked?.Bonus == true ? Cases.BonusSealedNote
             : string.Empty;
         return new FlowView(
             Screen, $"CASES: {ClearanceNames[Clearance]}", lines, _picked - first, note, "ENTER: OPEN   TAB: STRAIGHT IN   ESC: CLEARANCE");
@@ -121,7 +121,7 @@ public sealed partial class ScreenFlow
     /// <summary>One folder's tab: its number and name, and its stamp. A sealed case shows its number only.</summary>
     private string CaseLine(CaseEntry entry)
     {
-        string number = entry.Number > 0 ? $"{entry.Number:00}" : entry.Source == CaseSource.StandIn ? "--" : entry.Source == CaseSource.Story ? "::" : "++";
+        string number = entry.Number > 0 ? $"{entry.Number:00}" : entry.Bonus || entry.Source == CaseSource.StandIn ? "--" : entry.Source == CaseSource.Story ? "::" : "++";
         if (entry.Source == CaseSource.Story)
         {
             return $"{number} {entry.Title.ToUpperInvariant(),-22}TO READ";

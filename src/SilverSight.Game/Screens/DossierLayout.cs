@@ -88,6 +88,9 @@ public sealed class DossierSide(DossierSideKind kind, string heading)
     /// <summary>True where the site's photograph is clipped to the top of the page.</summary>
     public bool Photo { get; init; }
 
+    /// <summary>True for a sheet pulled out of a fire: its foot is burnt away.</summary>
+    public bool Burnt { get; init; }
+
     /// <summary>The top of the section chief's signature, or −1 where she has not signed.</summary>
     public int SignatureY { get; set; } = -1;
 }
@@ -127,6 +130,9 @@ public sealed class DossierLayout
 
     /// <inheritdoc cref="LeftFoot"/>
     public const int RightFoot = 188;
+
+    /// <summary>The lowest a word may reach on a sheet whose foot is burnt away.</summary>
+    public const int BurntFoot = 164;
 
     /// <summary>The photograph's height on the first right page, and where words start under it.</summary>
     public const int PhotoHeight = 58;
@@ -210,7 +216,7 @@ public sealed class DossierLayout
             while (sides.Count <= side)
             {
                 int index = sides.Count;
-                sides.Add(new DossierSide(DossierSideKind.Orders, index % 2 == 1 ? string.Empty : index == 0 ? (mission?.NoOrder == true ? NoOrderHeading : "FIELD ORDER") : "FIELD ORDER, continued") { Photo = index == 1 });
+                sides.Add(new DossierSide(DossierSideKind.Orders, index % 2 == 1 ? string.Empty : index == 0 ? (mission?.NoOrder == true ? NoOrderHeading : "FIELD ORDER") : "FIELD ORDER, continued") { Photo = index == 1, Burnt = index == 0 && mission?.Burnt == true });
             }
 
             return sides[side];
@@ -231,7 +237,7 @@ public sealed class DossierLayout
                 return;
             }
 
-            if (y + PixelFont.GlyphHeight > FootOf(at))
+            if (y + PixelFont.GlyphHeight > (Side(at).Burnt ? BurntFoot : FootOf(at)))
             {
                 Turn();
             }
@@ -370,7 +376,7 @@ public sealed class DossierLayout
         }
 
         list.Lines.Add(new DossierLine("Body armour: none issued", TextLeft, y + 4, DossierInk.Typed));
-        list.Lines.Add(new DossierLine("Signed out to: SPARROW", TextLeft, y + 18, DossierInk.Faded));
+        list.Lines.Add(new DossierLine($"Signed out to: {mission?.Agent ?? "SPARROW"}", TextLeft, y + 18, DossierInk.Faded));
         cursors[0] = y + 38;
 
         void Stick(string text, bool quill, int from)

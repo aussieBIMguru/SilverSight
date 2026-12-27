@@ -74,11 +74,13 @@ public static partial class Siege
         Place = "The Registry",
         When = "0320 hours. A storm",
         NoOrder = true,
+        Burnt = true,
+        Agent = "EAGLET",
         Briefing =
         [
-            "The Registry stopped answering at twenty to midnight. Every line is cut, the front door is theirs, and eight of our own are still inside, Hask among them. There is nobody left to sign this.",
-            "They have not thought about the roof. You will be put down on it in the storm. Go down through the house, free whoever you find, and leave by the front door.",
-            "They have been in there three hours and have taken nothing. Find out what they are looking for before",
+            "The Registry stopped answering before midnight. Eight of our own are inside, Hask among them. Nobody left can sign this.",
+            "Nobody is watching the roof. Go in by it, free whoever you find, and take the house back.",
+            "They want something. Find out what before",
         ],
         Notes =
         [

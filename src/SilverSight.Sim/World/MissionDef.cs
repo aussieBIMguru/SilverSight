@@ -300,6 +300,12 @@ public sealed record MissionDef(string Title)
     /// <summary>Men on ropes who crash in through the windows as the player reaches a room (R40). Empty for none.</summary>
     public BreachDef[] Breaches { get; init; } = [];
 
+    /// <summary>Whose job it is, as the paperwork has it: who the equipment is signed out to.</summary>
+    public string Agent { get; init; } = "SPARROW";
+
+    /// <summary>True where the only orders are a sheet somebody pulled out of a fire (SIEGE): its foot is burnt away, and the words stop above it.</summary>
+    public bool Burnt { get; init; }
+
     /// <summary>Patches of floor that burn from the start (SIEGE's typing pool). Empty for none. A place that is coming apart has its own (<see cref="DestructDef.Fires"/>).</summary>
     public FireDef[] Fires { get; init; } = [];
 

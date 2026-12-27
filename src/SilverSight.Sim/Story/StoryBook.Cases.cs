@@ -150,14 +150,16 @@ public static partial class StoryBook
     ];
 
     /// <summary>The sheets for the missions: an account and a page of clues each, the account's tab locked until the mission is closed.</summary>
-    private static IEnumerable<StorySheet> CaseSheets()
+    /// <param name="written">An act's words, a mission each.</param>
+    /// <param name="prefix">What its sheets' names begin with, to tell one act's from another's.</param>
+    private static IEnumerable<StorySheet> CaseSheets(CaseWords?[] written, string prefix)
     {
         for (int mission = 1; mission <= StoryProgress.Missions; mission++)
         {
-            CaseWords? words = Written[mission - 1];
+            CaseWords? words = written[mission - 1];
             StoryGate closed = After(mission);
             string tab = $"CASE {mission:00}";
-            yield return new StorySheet($"case.{mission:00}.account", StoryPageKind.Account, mission)
+            yield return new StorySheet($"{prefix}case.{mission:00}.account", StoryPageKind.Account, mission)
             {
                 Gate = closed,
                 LockedHeading = tab,
@@ -186,7 +188,7 @@ public static partial class StoryBook
             clues.Add(Faded(EvidenceLabel));
             clues.Add(Typed(words.Found, new StoryGate(Evidence: mission)));
             clues.Add(Marsh(words.Riddle, new StoryGate(Missed: mission)));
-            yield return new StorySheet($"case.{mission:00}.clues", StoryPageKind.Clues, mission)
+            yield return new StorySheet($"{prefix}case.{mission:00}.clues", StoryPageKind.Clues, mission)
             {
                 Gate = closed,
                 Headings = [Typed($"{tab}: ON FILE")],

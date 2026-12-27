@@ -257,7 +257,7 @@ Gavin's three notes from playing the whole game on Secret Agent were R39 and are
 ## Left by R41 (27 Dec 2026)
 
 - **The surveillance on Covert** makes no difference a bot can show (25 in 48 either way). If restarting it doesn't feel worth it, make the men who are ready worse to meet, not the unwarned ones easier.
-- **The dossier's evidence** (`siege.plan`) can be picked up but isn't on the desk: R45, with `StoryBook.EvidenceItem`.
+- **Thunder should be muffled a bit indoors** (Gavin, 27 Dec 2026, "small one for later"). It plays at one volume wherever you are (`SoundDirector.Storm.cs`, `ThunderVolume`); needs a duller, quieter version under a roof, and perhaps in between by a broken window.
 - **Freed hostages** walk to the roof and are gone; nobody is seen waiting there.
 - **No dust falls** in the house after the attack, and rain isn't heard louder by a window.
 - **Two files past 500 lines** that this round added to: `World/MissionDef.cs` and `Audio/Voices.cs`.

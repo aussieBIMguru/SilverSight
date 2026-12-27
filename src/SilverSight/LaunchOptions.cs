@@ -176,6 +176,9 @@ public sealed record LaunchOptions
     /// <summary>Skip the credits and the spy: open on the title (<c>--no-intro</c>).</summary>
     public bool NoIntro { get; init; }
 
+    /// <summary>Show Act Two's tab and its credits line in a copy built for release, which says nothing of it (<c>--act-two</c>).</summary>
+    public bool ActTwo { get; init; }
+
     /// <summary>With <see cref="Edit"/>: the designer tool to start with, by name (<c>--tool room</c>).</summary>
     public string? Tool { get; init; }
 
@@ -373,6 +376,10 @@ public sealed record LaunchOptions
 
                 case "--screen":
                     options = options with { Screen = HasValue(args, i) ? args[++i].ToLowerInvariant() : "title" };
+                    break;
+
+                case "--act-two":
+                    options = options with { ActTwo = true };
                     break;
 
                 case "--no-intro":

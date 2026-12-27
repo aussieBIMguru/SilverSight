@@ -1,0 +1,74 @@
+using SilverSight.Sim.Levels;
+using SilverSight.Sim.Missions;
+
+namespace SilverSight.Game.Screens;
+
+// Act Two's cases (ACT2.md §2 and §6): sixteen folders of their own, a bonus and a story, on a ladder of
+// their own. A case with no level yet is a placeholder: sealed until the one before it is closed, and
+// "not built yet" after that.
+public static partial class Cases
+{
+    /// <summary>
+    /// Whether Act Two is finished enough for everyone (Gavin, 27 Dec 2026: "only your own builds" until
+    /// then). A copy built for release says nothing of it: no tab, and the credits end as they did. A
+    /// development build shows it, and <c>--act-two</c> shows it in any.
+    /// </summary>
+    public static bool ActTwoReady =>
+#if DEBUG
+        true;
+#else
+        false;
+#endif
+
+    /// <summary>Act Two's bonus file, sealed until its last case is closed.</summary>
+    public const string FledglingId = "act2.fledgling";
+
+    /// <summary>
+    /// Act Two, in order. Its ids are names and never numbers, so they hold whatever the order becomes
+    /// (D-185 learnt that the hard way). The places are short on purpose: a sealed one shows neither.
+    /// </summary>
+    public static IReadOnlyList<CaseEntry> ActTwo { get; } =
+    [
+        Second(1, "Siege", "Your own headquarters, taken, in a storm") with { Level = Siege.Bay },
+        Second(2, "Streets", "The city, on its way to work"),
+        Second(3, "Raid", "An office block that isn't one"),
+        Second(4, "Counter", "The council building, at night"),
+        Second(5, "Subway", "Tunnels, and a station long shut"),
+        Second(6, "Trial", "Quill's own obstacle course"),
+        Second(7, "Quarry", "An open quarry, with something at the bottom"),
+        Second(8, "Mansion", "A country house, after dark"),
+        Second(9, "Underworks", "What lies beneath it"),
+        Second(10, "Airport", "Departures"),
+        Second(11, "Plane", "In flight"),
+        Second(12, "Retreat", "An island, a few years ago"),
+        Second(13, "Cells", "Nowhere you were told of"),
+        Second(14, "Base", "Up from below"),
+        Second(15, "Surface", "Ice, in a storm"),
+        Second(16, "Bunker", "The last door"),
+    ];
+
+    /// <summary>Act Two's bonus file. Not built.</summary>
+    public static CaseEntry Fledgling { get; } = new(FledglingId, CaseSource.Campaign, 0, "Fledgling", "Before any of it") { Act = 2 };
+
+    /// <summary>Act Two's story so far: a folder that is read, not played.</summary>
+    public static CaseEntry StoryTwo { get; } = new("act2.story", CaseSource.Story, 0, "The Story", "What is known so far") { Act = 2 };
+
+    /// <summary>An act's cases, in order, without its bonus or its story.</summary>
+    /// <param name="act">The act, from 1.</param>
+    public static IReadOnlyList<CaseEntry> CasesOf(int act) => act == 2 ? ActTwo : Campaign;
+
+    /// <summary>An act's story folder.</summary>
+    /// <param name="act">The act, from 1.</param>
+    public static CaseEntry StoryOf(int act) => act == 2 ? StoryTwo : Story;
+
+    /// <summary>True once a file has closed an act's last case at any clearance.</summary>
+    public static bool Finished(PersonnelFile file, int act) => file.BestOf(CasesOf(act)[^1].Id) != CaseLadder.Never;
+
+    /// <summary>The case, of either act, that is played in a level; null for a level that is no case's.</summary>
+    /// <param name="bay">The level's one-word name.</param>
+    public static CaseEntry? WithLevel(string? bay) =>
+        bay is null ? null : Campaign.FirstOrDefault(entry => entry.Level == bay) ?? ActTwo.FirstOrDefault(entry => entry.Level == bay);
+
+    private static CaseEntry Second(int number, string title, string place) =>
+        new("act2." + title.ToLowerInvariant(), CaseSource.Campaign, number, title, place) { Act = 2 };
+}

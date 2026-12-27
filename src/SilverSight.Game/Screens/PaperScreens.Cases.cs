@@ -24,6 +24,7 @@ public static partial class PaperScreens
         Paper.Desk(canvas);
         int left = Left(canvas);
         IReadOnlyList<CaseEntry> desk = flow.Desk;
+        DrawActTabs(canvas, flow, left);
         int first = Math.Clamp(flow.Picked - TabRows / 2, 0, Math.Max(0, desk.Count - TabRows));
         for (int i = first; i < Math.Min(desk.Count, first + TabRows); i++)
         {
@@ -83,7 +84,8 @@ public static partial class PaperScreens
         }
 
         Paper.Note(canvas, flow.Note, 216);
-        Paper.Keys(canvas, desk.Count > 0 && desk[flow.Picked].Source == CaseSource.Story ? "Enter: read   Esc: clearance" : "Enter: open   Tab: straight in   Esc: clearance");
+        Paper.Keys(canvas, desk.Count > 0 && desk[flow.Picked].Source == CaseSource.Story ? (flow.Acts > 1 ? "Enter: read   A D: acts   Esc: clearance" : "Enter: read   Esc: clearance")
+            : flow.Acts > 1 ? "Enter: open   Tab: go in   A D: acts   Esc: back" : "Enter: open   Tab: straight in   Esc: clearance");
     }
 
     private static int IndexOfCase(IReadOnlyList<CaseEntry> desk, string id)
@@ -122,7 +124,7 @@ public static partial class PaperScreens
         return true;
     }
 
-    private static string NumberOf(CaseEntry entry) => entry.Number > 0 ? $"{entry.Number:00}" : entry.Source == CaseSource.StandIn ? "--" : entry.Source == CaseSource.Story ? "::" : "++";
+    private static string NumberOf(CaseEntry entry) => entry.Number > 0 ? $"{entry.Number:00}" : entry.Bonus || entry.Source == CaseSource.StandIn ? "--" : entry.Source == CaseSource.Story ? "::" : "++";
 
     /// <summary>The picked folder: closed with its stamp and best time, open with its photograph, or sealed with a number only.</summary>
     /// <summary>What a sealed bonus folder says under its seal.</summary>
@@ -133,7 +135,7 @@ public static partial class PaperScreens
         CaseState state = Cases.StateOf(entry, flow.Clearance, flow.File);
         Paper.Folder(canvas, at, 10, 62, lit: true);
         int x = at.X + 12, y = at.Y + 12;
-        Paper.Type(canvas, entry.Number > 0 ? $"CASE {entry.Number:00}" : entry.Source == CaseSource.StandIn ? "BONUS" : "LOCAL", at.X + 16, at.Y - 5, Paper.Ink);
+        Paper.Type(canvas, entry.Number > 0 ? $"CASE {entry.Number:00}" : entry.Bonus || entry.Source == CaseSource.StandIn ? "BONUS" : "LOCAL", at.X + 16, at.Y - 5, Paper.Ink);
 
         // The clearance everything here is for, stamped in the corner.
         Paper.Stamp(canvas, ClearanceNames[flow.Clearance].ToUpperInvariant(), new Vector2(at.Right - 52, at.Y + 16), 0.06f, Paper.StampBlue);
@@ -149,7 +151,7 @@ public static partial class PaperScreens
             canvas.Ring(seal, 9f, 1.5f, new Color(86, 14, 14));
             canvas.Line(seal - new Vector2(0f, 12f), seal + new Vector2(0f, 12f), 1.5f, new Color(86, 14, 14));
             Paper.Type(canvas, "SEALED", at.Center.X - 18, at.Bottom - 24, Paper.Ink);
-            if (entry.Id == Cases.RigId)
+            if (entry.Bonus)
             {
                 // A bonus file says how its seal is broken; a case in the campaign is simply next in turn.
                 Paper.Type(canvas, BonusSealedLine, at.Center.X - BonusSealedLine.Length * 3, at.Bottom - 13, Paper.Ink);
@@ -257,6 +259,11 @@ public static partial class PaperScreens
         {
             Paper.Type(canvas, side.Heading, page.X + DossierLayout.TextLeft, page.Y + DossierLayout.Top);
             canvas.Rect(page.X + DossierLayout.TextLeft, page.Y + DossierLayout.Top + 10, page.Width - 2 * DossierLayout.TextLeft, 1, Paper.Faded);
+        }
+
+        if (side.Burnt)
+        {
+            BurntFoot(canvas, page);
         }
 
         if (side.Photo)

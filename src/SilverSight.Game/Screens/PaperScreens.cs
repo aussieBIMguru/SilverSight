@@ -209,7 +209,7 @@ public static partial class PaperScreens
         {
             bool picked = choosingCard && flow.Picked == slot;
             Rectangle card = new(left + 12 + slot * 100, picked ? 40 : 48, 96, 130);
-            DrawPersonnelCard(canvas, card, slot, flow.CardAt(slot, out bool damaged), damaged, picked);
+            DrawPersonnelCard(canvas, flow, card, slot, flow.CardAt(slot, out bool damaged), damaged, picked);
 
             // Just shredded: what is left of the card goes down in strips, each at its own pace.
             if (!shredding && flow.LastShredded == slot && flow.Clock < ShredSeconds)
@@ -330,7 +330,7 @@ public static partial class PaperScreens
         Paper.Keys(canvas, "W S: move   A D or Enter: change   Esc: back");
     }
 
-    private static void DrawPersonnelCard(HudCanvas canvas, Rectangle card, int slot, PersonnelFile? file, bool damaged, bool picked)
+    private static void DrawPersonnelCard(HudCanvas canvas, ScreenFlow flow, Rectangle card, int slot, PersonnelFile? file, bool damaged, bool picked)
     {
         Paper.Page(canvas, card, picked ? Paper.Card : new Color(206, 200, 182));
         int x = card.X + 6, y = card.Y + 6;
@@ -363,9 +363,7 @@ public static partial class PaperScreens
         Paper.Type(canvas, "SPARROW", x + 32, y + 4);
         Paper.Pencil(canvas, "active", x + 32, y + 16);
         y += 38;
-        int closed = CaseLadder.ClosedAt(Cases.CampaignBest(file), 0);
-        Paper.Type(canvas, "Cases closed", x, y, Paper.Faded);
-        Paper.Type(canvas, $"{closed} of {Cases.Campaign.Count}", x, y + Paper.LinePitch);
+        ClosedCounts(canvas, flow, file, 0, x, y);
         Paper.Type(canvas, "Field time", x, y + 24, Paper.Faded);
         Paper.Type(canvas, MissionReport.Clock(file.FieldSeconds), x, y + 24 + Paper.LinePitch);
         Paper.Type(canvas, "Clearance", x, y + 48, Paper.Faded);
@@ -407,7 +405,6 @@ public static partial class PaperScreens
         Paper.Desk(canvas);
         int left = Left(canvas);
         Paper.Type(canvas, $"FILE {flow.Slot + 1}: CLEARANCE", left + 8, 12, Paper.OnDesk);
-        int[] best = Cases.CampaignBest(flow.File);
         for (int clearance = 0; clearance < CaseLadder.Clearances; clearance++)
         {
             bool picked = flow.Picked == clearance;
@@ -430,8 +427,7 @@ public static partial class PaperScreens
                 y += Paper.LinePitch;
             }
 
-            Paper.Type(canvas, "Cases closed", x, pass.Bottom - 28, Paper.Faded);
-            Paper.Type(canvas, $"{CaseLadder.ClosedAt(best, clearance)} of {Cases.Campaign.Count}", x, pass.Bottom - 28 + Paper.LinePitch);
+            ClosedCounts(canvas, flow, flow.File, clearance, x, pass.Bottom - 28);
             if (picked)
             {
                 canvas.Rect(pass.X, pass.Bottom, pass.Width, 2, ClearanceBand[clearance]);

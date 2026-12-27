@@ -97,6 +97,9 @@ public static class CreditsReel
     /// <summary>The line under the name, at the very end.</summary>
     public const string LastLine = "SPARROW WILL BE BACK, TOKENS PERMITTING.";
 
+    /// <summary>What it says instead where there is an Act Two to play (Gavin, 27 Dec 2026).</summary>
+    public const string ActTwoLine = "ACT 2 UNLOCKED";
+
     /// <summary>The scenes, end to end.</summary>
     public static IReadOnlyList<ReelPart> Parts { get; } = Laid(
         (ReelScene.Mark, 4, [8f], []),

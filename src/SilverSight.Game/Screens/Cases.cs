@@ -28,6 +28,12 @@ public enum CaseSource
 /// <param name="Level">A designer level's name; or a campaign level's once it is built, else null.</param>
 public sealed record CaseEntry(string Id, CaseSource Source, int Number, string Title, string Place, string? Level = null)
 {
+    /// <summary>The act it belongs to, from 1.</summary>
+    public int Act { get; init; } = 1;
+
+    /// <summary>True for an act's bonus file, sealed until the act's last case is closed.</summary>
+    public bool Bonus => Id is Cases.RigId or Cases.FledglingId;
+
     /// <summary>True if there is a level to play.</summary>
     public bool Built => Source != CaseSource.Campaign || Level is not null;
 }
@@ -36,7 +42,7 @@ public sealed record CaseEntry(string Id, CaseSource Source, int Number, string 
 /// The cases there are (R14): the campaign's fourteen by the names in CAMPAIGN.md, built or not, so the desk
 /// already has the shape of the game; the rig as a stand-in; and designer levels that have a mission.
 /// </summary>
-public static class Cases
+public static partial class Cases
 {
     /// <summary>The rig's id in a save file: the platform as rebuilt to Gavin's map (23 Dec 2026).</summary>
     public const string RigId = "platform";
@@ -96,8 +102,14 @@ public static class Cases
     /// first rig is no longer on it; it is still a case (<see cref="OldRig"/>) and still a bay.
     /// </summary>
     /// <param name="custom">The designer's levels, or null to leave them out.</param>
-    public static List<CaseEntry> All(LevelFiles? custom)
+    /// <param name="act">The act, from 1. Designer levels lie with the first.</param>
+    public static List<CaseEntry> All(LevelFiles? custom, int act = 1)
     {
+        if (act == 2)
+        {
+            return [.. ActTwo, Fledgling, StoryTwo];
+        }
+
         List<CaseEntry> all = [.. Campaign, Rig, Story];
         foreach (string name in custom?.Names() ?? [])
         {
@@ -111,28 +123,30 @@ public static class Cases
     }
 
     /// <summary>For each campaign case in order, the hardest clearance a file has closed it at: what the ladder is worked out from.</summary>
-    public static int[] CampaignBest(PersonnelFile file) => [.. Campaign.Select(entry => file.BestOf(entry.Id))];
+    /// <param name="file">The file.</param>
+    /// <param name="act">The act, from 1.</param>
+    public static int[] CampaignBest(PersonnelFile file, int act = 1) => [.. CasesOf(act).Select(entry => file.BestOf(entry.Id))];
 
     /// <summary>
     /// Where a case stands at a clearance for a file. The campaign's cases follow the ladder. Designer
     /// levels are outside it: always open, and closed once finished at that clearance or a harder one.
     /// The rig is a bonus: sealed until the campaign has been finished, then as a designer level is.
     /// </summary>
-    public static CaseState StateOf(CaseEntry entry, int clearance, PersonnelFile file) => entry.Source == CaseSource.Campaign
-        ? CaseLadder.StateOf(CampaignBest(file), entry.Number - 1, clearance)
-        : entry.Id == RigId && !CampaignFinished(file) ? CaseState.Sealed
+    public static CaseState StateOf(CaseEntry entry, int clearance, PersonnelFile file) => entry.Source == CaseSource.Campaign && !entry.Bonus
+        ? CaseLadder.StateOf(CampaignBest(file, entry.Act), entry.Number - 1, clearance)
+        : entry.Bonus && !Finished(file, entry.Act) ? CaseState.Sealed
         : file.BestOf(entry.Id) >= clearance ? CaseState.Closed : CaseState.Open;
 
     /// <summary>
-    /// How far a file has got through the story: the clearance each of the fourteen is closed at, which
+    /// How far a file has got through an act's story: the clearance each of the fourteen is closed at, which
     /// hidden evidence is on file, and for a case closed without it, whether its level has it to find.
     /// </summary>
-    public static StoryProgress StoryProgressOf(PersonnelFile file, LevelFiles? custom)
+    public static StoryProgress StoryProgressOf(PersonnelFile file, LevelFiles? custom, int act = 1)
     {
         HashSet<int> found = [], placed = [];
-        foreach (CaseEntry entry in Campaign)
+        foreach (CaseEntry entry in CasesOf(act))
         {
-            if (file.BestOf(entry.Id) == CaseLadder.Never || StoryBook.EvidenceItem(entry.Number) is not string item)
+            if (file.BestOf(entry.Id) == CaseLadder.Never || StoryBook.EvidenceItem(act, entry.Number) is not string item)
             {
                 continue;
             }
@@ -148,53 +162,17 @@ public static class Cases
             }
         }
 
-        return new StoryProgress { Best = CampaignBest(file), Evidence = found, Placed = placed };
+        return new StoryProgress { Best = CampaignBest(file, act), Evidence = found, Placed = placed };
     }
 
     /// <summary>A case's briefing and objectives, if it has a level: the rig's from its builder, a designer level's from its file.</summary>
-    public static MissionDef? MissionOf(CaseEntry entry, LevelFiles? custom) => entry.Source switch
-    {
-        CaseSource.StandIn => (entry.Id == OldRigId ? OldRigLevel : RigLevel).Value.Mission,
-        CaseSource.Campaign when entry.Level == Barracks.Bay => BarracksLevel.Value.Mission,
-        CaseSource.Campaign when entry.Level == Train.Bay => TrainLevel.Value.Mission,
-        CaseSource.Campaign when entry.Level == Vienna.Bay => ViennaLevel.Value.Mission,
-        CaseSource.Campaign when entry.Level == Safehouse.Bay => SafehouseLevel.Value.Mission,
-        CaseSource.Campaign when entry.Level == Embassy.Bay => EmbassyLevel.Value.Mission,
-        CaseSource.Campaign when entry.Level == Archive.Bay => ArchiveLevel.Value.Mission,
-        CaseSource.Campaign when entry.Level == Jungle.Bay => JungleLevel.Value.Mission,
-        CaseSource.Campaign when entry.Level == Prison.Bay => PrisonLevel.Value.Mission,
-        CaseSource.Campaign when entry.Level == Summit.Bay => SummitLevel.Value.Mission,
-        CaseSource.Campaign when entry.Level == Caves.Bay => CavesLevel.Value.Mission,
-        CaseSource.Campaign when entry.Level == Shipyard.Bay => ShipyardLevel.Value.Mission,
-        CaseSource.Campaign when entry.Level == Tower.Bay => TowerLevel.Value.Mission,
-        CaseSource.Campaign when entry.Level == Workshop.Bay => WorkshopLevel.Value.Mission,
-        CaseSource.Campaign when entry.Level == Freighter.Bay => FreighterLevel.Value.Mission,
-        CaseSource.Campaign when entry.Level == Lair.Bay => LairLevel.Value.Mission,
-        CaseSource.Campaign when entry.Level == SilverSight.Sim.Levels.Countdown.Bay => CountdownLevel.Value.Mission,
-        CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []) is LevelDef level ? level.Mission : null,
-        _ => null,
-    };
+    public static MissionDef? MissionOf(CaseEntry entry, LevelFiles? custom) => LevelOf(entry, custom)?.Mission;
 
     /// <summary>A case's level, for the plan of the site in its dossier: the rig's from its builder, a designer level's from its file.</summary>
     public static LevelDef? LevelOf(CaseEntry entry, LevelFiles? custom) => entry.Source switch
     {
         CaseSource.StandIn => (entry.Id == OldRigId ? OldRigLevel : RigLevel).Value,
-        CaseSource.Campaign when entry.Level == Barracks.Bay => BarracksLevel.Value,
-        CaseSource.Campaign when entry.Level == Train.Bay => TrainLevel.Value,
-        CaseSource.Campaign when entry.Level == Vienna.Bay => ViennaLevel.Value,
-        CaseSource.Campaign when entry.Level == Safehouse.Bay => SafehouseLevel.Value,
-        CaseSource.Campaign when entry.Level == Embassy.Bay => EmbassyLevel.Value,
-        CaseSource.Campaign when entry.Level == Archive.Bay => ArchiveLevel.Value,
-        CaseSource.Campaign when entry.Level == Jungle.Bay => JungleLevel.Value,
-        CaseSource.Campaign when entry.Level == Prison.Bay => PrisonLevel.Value,
-        CaseSource.Campaign when entry.Level == Summit.Bay => SummitLevel.Value,
-        CaseSource.Campaign when entry.Level == Caves.Bay => CavesLevel.Value,
-        CaseSource.Campaign when entry.Level == Shipyard.Bay => ShipyardLevel.Value,
-        CaseSource.Campaign when entry.Level == Tower.Bay => TowerLevel.Value,
-        CaseSource.Campaign when entry.Level == Workshop.Bay => WorkshopLevel.Value,
-        CaseSource.Campaign when entry.Level == Freighter.Bay => FreighterLevel.Value,
-        CaseSource.Campaign when entry.Level == Lair.Bay => LairLevel.Value,
-        CaseSource.Campaign when entry.Level == SilverSight.Sim.Levels.Countdown.Bay => CountdownLevel.Value,
+        CaseSource.Campaign when entry.Level is string bay && Levels.TryGetValue(bay, out Lazy<LevelDef>? level) => level.Value,
         CaseSource.Custom when custom is not null && entry.Level is string name => custom.Load(name, []),
         _ => null,
     };
@@ -210,22 +188,27 @@ public static class Cases
         _ => null,
     };
 
-    private static readonly Lazy<LevelDef> BarracksLevel = new(() => Barracks.Build());
-    private static readonly Lazy<LevelDef> TrainLevel = new(() => Train.Build());
-    private static readonly Lazy<LevelDef> ViennaLevel = new(() => Vienna.Build());
-    private static readonly Lazy<LevelDef> SafehouseLevel = new(() => Safehouse.Build());
-    private static readonly Lazy<LevelDef> EmbassyLevel = new(() => Embassy.Build());
-    private static readonly Lazy<LevelDef> ArchiveLevel = new(() => Archive.Build());
-    private static readonly Lazy<LevelDef> JungleLevel = new(() => Jungle.Build());
-    private static readonly Lazy<LevelDef> PrisonLevel = new(() => Prison.Build());
-    private static readonly Lazy<LevelDef> SummitLevel = new(() => Summit.Build());
-    private static readonly Lazy<LevelDef> CavesLevel = new(() => Caves.Build());
-    private static readonly Lazy<LevelDef> ShipyardLevel = new(() => Shipyard.Build());
-    private static readonly Lazy<LevelDef> TowerLevel = new(() => Tower.Build());
-    private static readonly Lazy<LevelDef> WorkshopLevel = new(() => Workshop.Build());
-    private static readonly Lazy<LevelDef> FreighterLevel = new(() => Freighter.Build());
-    private static readonly Lazy<LevelDef> LairLevel = new(() => Lair.Build());
-    private static readonly Lazy<LevelDef> CountdownLevel = new(() => SilverSight.Sim.Levels.Countdown.Build());
+    /// <summary>Every campaign level there is, of either act, by its one-word name: built when first asked for.</summary>
+    private static readonly Dictionary<string, Lazy<LevelDef>> Levels = new()
+    {
+        [Barracks.Bay] = new(() => Barracks.Build()),
+        [Train.Bay] = new(() => Train.Build()),
+        [Vienna.Bay] = new(() => Vienna.Build()),
+        [Safehouse.Bay] = new(() => Safehouse.Build()),
+        [Embassy.Bay] = new(() => Embassy.Build()),
+        [Archive.Bay] = new(() => Archive.Build()),
+        [Shipyard.Bay] = new(() => Shipyard.Build()),
+        [Jungle.Bay] = new(() => Jungle.Build()),
+        [Prison.Bay] = new(() => Prison.Build()),
+        [Workshop.Bay] = new(() => Workshop.Build()),
+        [Summit.Bay] = new(() => Summit.Build()),
+        [Tower.Bay] = new(() => Tower.Build()),
+        [Freighter.Bay] = new(() => Freighter.Build()),
+        [Caves.Bay] = new(() => Caves.Build()),
+        [Lair.Bay] = new(() => Lair.Build()),
+        [SilverSight.Sim.Levels.Countdown.Bay] = new(() => SilverSight.Sim.Levels.Countdown.Build()),
+        [Siege.Bay] = new(() => Siege.Build()),
+    };
 
     private static readonly Lazy<LevelDef> RigLevel = new(() => PlatformRig.Build());
     private static readonly Lazy<LevelDef> OldRigLevel = new(() => HalcyonRig.Build(out _, RigGuards.All));

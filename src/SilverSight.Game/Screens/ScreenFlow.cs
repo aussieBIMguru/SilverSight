@@ -140,22 +140,22 @@ public sealed partial class ScreenFlow
     }
 
     private StoryLayout? _story;
-    private (PersonnelFile? File, StoryProgress? Pretend, int PageWidth) _storyFor;
+    private (PersonnelFile? File, StoryProgress? Pretend, int PageWidth, int Act) _storyFor;
     private StoryProgress? _storyPretend;
 
     /// <summary>How far the open file has got through the story; or, for a picture of the story dossier, how far it was asked to pretend.</summary>
-    public StoryProgress StoryProgress => _storyPretend ?? Cases.StoryProgressOf(File, _custom);
+    public StoryProgress StoryProgress => _storyPretend ?? Cases.StoryProgressOf(File, _custom, Act);
 
     /// <summary>Where every word of the story dossier goes for the open file: laid out afresh when the file or the picture's width changes.</summary>
     public StoryLayout Story
     {
         get
         {
-            (PersonnelFile?, StoryProgress?, int) wanted = (File, _storyPretend, DossierLayout.PageWidthFor(PaperWidth));
-            if (_story is null || !ReferenceEquals(wanted.Item1, _storyFor.File) || !ReferenceEquals(wanted.Item2, _storyFor.Pretend) || wanted.Item3 != _storyFor.PageWidth)
+            (PersonnelFile?, StoryProgress?, int, int) wanted = (File, _storyPretend, DossierLayout.PageWidthFor(PaperWidth), Act);
+            if (_story is null || !ReferenceEquals(wanted.Item1, _storyFor.File) || !ReferenceEquals(wanted.Item2, _storyFor.Pretend) || wanted.Item3 != _storyFor.PageWidth || wanted.Item4 != _storyFor.Act)
             {
                 _storyFor = wanted;
-                _story = new StoryLayout(StoryBook.Pages(StoryProgress), wanted.Item3);
+                _story = new StoryLayout(StoryBook.Pages(StoryProgress, Act), wanted.Item3);
             }
 
             return _story;
@@ -534,7 +534,12 @@ public sealed partial class ScreenFlow
     /// <param name="bay">A built campaign level's one-word name, to open its case instead of the stand-in's; null for the stand-in.</param>
     public bool JumpTo(string screen, string? bay = null)
     {
-        CaseEntry opened = Cases.Campaign.FirstOrDefault(entry => entry.Level is not null && entry.Level == bay) ?? Cases.Rig;
+        // "act2.cases", "act2.story@1e", "act2.dossier": the same screens in Act Two, whatever the file has closed.
+        _actTwoPretend = screen.StartsWith(ActTwoPrefix, StringComparison.OrdinalIgnoreCase);
+        screen = _actTwoPretend ? screen[ActTwoPrefix.Length..] : screen;
+        Act = _actTwoPretend ? 2 : 1;
+        CaseEntry opened = Cases.WithLevel(bay) ?? (_actTwoPretend ? Cases.ActTwo[0] : Cases.Rig);
+
         // "dossier2" and "dossier3" are the dossier's second and third spreads, and so on up to nine.
         int spread = 0;
         if (screen.StartsWith("dossier", StringComparison.OrdinalIgnoreCase) && screen.Length == 8 && screen[7] is >= '1' and <= '9')
@@ -560,7 +565,8 @@ public sealed partial class ScreenFlow
             File = _cabinet.Load(0, out _) ?? new PersonnelFile();
             Clearance = File.LastClearance;
             _storyPretend = mark >= 0 ? StoryProgress.Through(int.Parse(stage.TrimEnd('e')), withEvidence) : null;
-            OpenCases(Cases.Story);
+            OpenCases(Cases.StoryOf(Act));
+            Case = Cases.StoryOf(Act);
             Go(FlowScreen.Story);
             Spread = Math.Clamp(spread - 1, 0, Story.Spreads.Count - 1);
             return true;
@@ -744,6 +750,12 @@ public sealed partial class ScreenFlow
 
     private FlowRequest PressCases(FlowKey key)
     {
+        if (key is FlowKey.Left or FlowKey.Right)
+        {
+            TurnAct(key == FlowKey.Right ? 1 : -1);
+            return default;
+        }
+
         Move(key, _cases.Count);
         if (key == FlowKey.Back)
         {
@@ -768,7 +780,7 @@ public sealed partial class ScreenFlow
 
         if (Cases.StateOf(picked, Clearance, File) == CaseState.Sealed)
         {
-            _note = $"SEALED. CLOSE CASE {picked.Number - 1:00} AT THIS CLEARANCE FIRST.";
+            _note = picked.Bonus ? Cases.BonusSealedNote : $"SEALED. CLOSE CASE {picked.Number - 1:00} AT THIS CLEARANCE FIRST.";
             return default;
         }
 
@@ -828,13 +840,22 @@ public sealed partial class ScreenFlow
         switch (key)
         {
             // Once the last case is closed, Start plays the ending again (R36).
-            case FlowKey.Start when EndingEarned:
+            case FlowKey.Start when EndingEarned && Act == 1:
                 BeginEnding(Cases.Story, closed: false);
                 break;
 
             case FlowKey.Back:
             case FlowKey.Confirm when Spread >= count - 1:
-                OpenCases(Cases.Story);
+                OpenCases(Cases.StoryOf(Act));
+                break;
+
+            // Past either end lies the next act's folder, where there is one.
+            case FlowKey.Right when Spread >= count - 1:
+                TurnStory(1);
+                break;
+
+            case FlowKey.Left when Spread == 0:
+                TurnStory(-1);
                 break;
 
             case FlowKey.Confirm or FlowKey.Right when Spread < count - 1:
@@ -891,14 +912,12 @@ public sealed partial class ScreenFlow
     /// <summary>Opens the desk for the clearance chosen, on the case just left, or the newest there is to do.</summary>
     private void OpenCases(CaseEntry? left)
     {
-        _cases = Cases.All(_custom);
-        _offeredByCase.Clear();
+        Act = left?.Act ?? NewestAct();
+        LayOutTheDesk();
         int at = left is null ? -1 : _cases.FindIndex(entry => entry.Id == left.Id);
         if (at < 0)
         {
-            // The first case that is open and can be played; failing that, the newest open on the ladder.
-            at = _cases.FindIndex(entry => entry.Built && entry.Source != CaseSource.Story && Cases.StateOf(entry, Clearance, File) == CaseState.Open);
-            at = at >= 0 ? at : CaseLadder.NewestOpen(Cases.CampaignBest(File), Clearance);
+            at = NewestOpen();
         }
 
         Go(FlowScreen.Cases, at);
@@ -924,6 +943,7 @@ public sealed partial class ScreenFlow
         {
             // A picture's pretended progress does not outlive a visit to the drawer.
             _storyPretend = null;
+            _actTwoPretend = false;
             ReadTheCards();
         }
     }

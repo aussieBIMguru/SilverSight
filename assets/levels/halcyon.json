@@ -8256,6 +8256,8 @@
       "Torch": null,
       "Parties": [],
       "Breaches": [],
+      "Agent": "SPARROW",
+      "Burnt": false,
       "Fires": [],
       "Reception": null,
       "RadioAfter": null,

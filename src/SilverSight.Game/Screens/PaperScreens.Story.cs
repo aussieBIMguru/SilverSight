@@ -30,6 +30,8 @@ public static partial class PaperScreens
         ["marsh"] = new(new Color(168, 62, 36), new Color(42, 118, 116), new Color(42, 118, 116), Long: true),
         ["quill"] = new(new Color(70, 52, 40), new Color(226, 226, 218), new Color(60, 122, 78), Glasses: true),
         ["corvane"] = new(new Color(40, 38, 40), new Color(58, 56, 62), new Color(212, 210, 204), Hat: true),
+        // Nobody has settled how Eaglet looks but that the eyes are barred out: a first guess, for Gavin to check.
+        ["eaglet"] = new(new Color(92, 66, 44), new Color(52, 60, 72), new Color(206, 206, 200)),
         ["varrick"] = new(new Color(26, 24, 26), new Color(34, 34, 40), new Color(150, 36, 34)),
     };
 
@@ -83,7 +85,7 @@ public static partial class PaperScreens
         string mark = $"{at + 1}/{layout.Spreads.Count}";
         Paper.Pencil(canvas, mark, rightPage.Right - 6 - mark.Length * PixelFont.Advance, rightPage.Bottom - 12);
         // Once the last case is closed the ending can be seen again from here (R36).
-        string ending = flow.EndingEarned ? "   Tab: the ending" : string.Empty;
+        string ending = flow.EndingEarned && flow.Act == 1 ? "   Tab: the ending" : string.Empty;
         Paper.Keys(canvas, (at == layout.Spreads.Count - 1 ? "Enter: close   A D: pages   Esc: cases" : "Enter: next page   A D: pages   Esc: cases") + ending);
     }
 
@@ -215,6 +217,12 @@ public static partial class PaperScreens
         if (look.Moustache)
         {
             canvas.Rect(cx - 3, eyes + 6, 6, 2, look.Hair);
+        }
+
+        if (who == "eaglet")
+        {
+            // The bar over the eyes, as the Registry prints a man it will not name.
+            canvas.Rect(cx - headWidth / 2 - 2, eyes - 1, headWidth + 4, 4, new Color(14, 13, 13));
         }
 
         // Printed, not painted: washed a little towards grey.

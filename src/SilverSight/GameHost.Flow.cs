@@ -45,10 +45,11 @@ public sealed partial class GameHost
         {
             // --ending: what the player is pretended to have done, for a picture or to try a version out.
             EndingPretend = _options.Ending,
+            ShowsActTwo = _options.ActTwo || Cases.ActTwoReady,
         };
         if (_options.Screen is string screen && !_flow.JumpTo(screen, _options.Bay))
         {
-            Console.WriteLine($"There is no screen '{screen}': credits, spy, title, files, clearance, cases, dossier, story, death, report, ending, ending.escape, ending.office, ending.room, ending.credits or ending.skip.");
+            Console.WriteLine($"There is no screen '{screen}': credits, spy, title, files, clearance, cases, dossier, story, act2.cases, act2.dossier, act2.story, death, report, ending, ending.escape, ending.office, ending.room, ending.credits or ending.skip.");
         }
         else if (_options.NoIntro)
         {
@@ -286,7 +287,7 @@ public sealed partial class GameHost
         if (_flow is null || !_flowOwnsTheMission)
         {
             // Started straight into a bay, with no file open: there are no cases to go back to. The title.
-            _flow ??= new ScreenFlow(FileCabinet.Default(), LevelFiles.Default());
+            _flow ??= new ScreenFlow(FileCabinet.Default(), LevelFiles.Default()) { ShowsActTwo = _options.ActTwo || Cases.ActTwoReady };
             _flow.JumpTo("title");
         }
         else

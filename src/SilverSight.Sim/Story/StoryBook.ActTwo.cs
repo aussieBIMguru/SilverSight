@@ -1,0 +1,163 @@
+namespace SilverSight.Sim.Story;
+
+// Act Two's story folder (ACT2_STORY.md): a book of its own, with its own progress, so that no line of it
+// can be reached from the first act's. It opens knowing three things (Gavin, 27 Dec 2026): three years have
+// gone by, there is a word, and Sparrow is missing. The rest fills in from missions and evidence.
+//
+// Two rules hold for every word here. The agent is EAGLET until the epilogue, and nothing before it says
+// otherwise. And Hask may be evasive about Sparrow but never false: he "can't tell you".
+public static partial class StoryBook
+{
+    /// <summary>What Act Two's missions say, in order; null for one not written yet, whose tab stays locked.</summary>
+    private static readonly CaseWords?[] WrittenTwo =
+    [
+        new("SIEGE",
+            "The Registry was held for three hours by men with no badges. It was taken back from the roof down and left by the front door.",
+            "They were not robbing the place. They wanted one file, and they knew which floor. We have it.",
+            "They knew the house. I should like to know who taught them it. H.", false,
+            "Hask wanted Sparrow's file wiped first, before files that would hurt the Registry more.",
+            "Their floor plan of the Registry, correct as of three years ago. It is in M. Ellery's hand.",
+            "They found their way about very nicely. Somebody put the map down among the dead files. O.")
+        {
+            NotedAt = (0, "A voice on their radio, quiet and exact. He corrected his own captain's grammar."),
+        },
+        null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+    ];
+
+    private static readonly Lazy<IReadOnlyList<StorySheet>> AllSheetsTwo = new(() =>
+        [CoverTwo, Opening, EagletSheet, SparrowMissing, .. CaseSheets(WrittenTwo, "act2."), .. PeopleSheetsTwo(), Meridian]);
+
+    /// <summary>Every sheet of an act's folder, in the order they are filed.</summary>
+    /// <param name="act">The act, from 1.</param>
+    public static IReadOnlyList<StorySheet> SheetsOf(int act) => act == 2 ? AllSheetsTwo.Value : AllSheets.Value;
+
+    /// <summary>As <see cref="EvidenceItem(int)"/>, for a mission of any act.</summary>
+    /// <param name="act">The act, from 1.</param>
+    /// <param name="mission">The mission, from 1.</param>
+    public static string? EvidenceItem(int act, int mission) => act == 1 ? EvidenceItem(mission) : mission switch
+    {
+        1 => Levels.Siege.Plan,
+        _ => null,
+    };
+
+    private static StorySheet CoverTwo => new("act2.cover", StoryPageKind.Cover)
+    {
+        Headings = [Typed("THE STORY SO FAR")],
+        Texts =
+        [
+            Faded("Registry file. Not to leave the building."),
+            Typed("Kept by O. Marsh for the field agent EAGLET."),
+            Marsh("A new folder. The last one was full. O."),
+        ],
+    };
+
+    private static StorySheet Opening => new("act2.opening", StoryPageKind.Unknown)
+    {
+        Headings = [Typed("WHERE THINGS STAND")],
+        Texts =
+        [
+            Typed("It is three years since Varrick."),
+            Typed("The Registry has one word for the people who paid him: MERIDIAN. It has no second word."),
+            Typed("SPARROW is missing, and is feared taken by them."),
+            Typed("You are EAGLET, the agent who came after."),
+            Marsh("Read it while it's quiet. O.", new StoryGate(Until: 1)),
+        ],
+    };
+
+    private static StorySheet EagletSheet => new("eaglet", StoryPageKind.Sparrow)
+    {
+        Headings = [Typed("PERSONNEL: EAGLET")],
+        Portrait = "eaglet",
+        Texts =
+        [
+            Typed("Codename: EAGLET"),
+            Typed("Status: active"),
+            Bar("Name: withheld", Never),
+            Typed("Handler: E. Hask, Chief"),
+            Typed("Quick. Keen. Argues."),
+            Bar("Retook the Registry, alone", After(1)),
+        ],
+    };
+
+    private static StorySheet SparrowMissing => new("act2.sparrow", StoryPageKind.Sparrow)
+    {
+        Headings = [Typed("PERSONNEL: SPARROW")],
+        Portrait = "sparrow",
+        PortraitGate = Never,
+        Stamps = [Typed("MISSING")],
+        Texts =
+        [
+            Typed("Codename: SPARROW"),
+            Typed("Status: missing"),
+            Bar("Last known position", Never),
+            Hask("Don't ask me where. I can't tell you. H."),
+            Bar("File wiped at the Chief's order", new StoryGate(After: 1, Clearance: 1)),
+        ],
+    };
+
+    /// <summary>Who is who in Act Two: three colleagues with cards, and a tab for somebody only heard so far.</summary>
+    private static IEnumerable<StorySheet> PeopleSheetsTwo()
+    {
+        yield return new StorySheet("act2.hask", StoryPageKind.Person)
+        {
+            Headings = [Typed("E. HASK")],
+            Portrait = "hask",
+            Texts =
+            [
+                Typed("Chief of the Registry. Did not ask for the chair, and has not grown into it."),
+                Typed("Your voice on the radio."),
+                Typed("Held in his own office during the siege. Ran the rest of it from the roof.", After(1)),
+            ],
+        };
+
+        yield return new StorySheet("act2.marsh", StoryPageKind.Person)
+        {
+            Headings = [Typed("O. MARSH")],
+            Portrait = "marsh",
+            Texts =
+            [
+                Typed("Secretary to the Chief, on her own terms. They run to two pages."),
+                Typed("Held on the first floor during the siege. Has asked for the overtime.", After(1)),
+                Marsh("Still accurate. O."),
+            ],
+        };
+
+        yield return new StorySheet("act2.quill", StoryPageKind.Person)
+        {
+            Headings = [Typed("B. QUILL")],
+            Portrait = "quill",
+            Texts =
+            [
+                Typed("Equipment. Still cheerful, still brilliant, still not insured."),
+                Typed("Held below stairs during the siege. Has since moved out, and left no address.", After(1)),
+            ],
+        };
+
+        yield return new StorySheet("act2.voice", StoryPageKind.Person)
+        {
+            Gate = After(1),
+            LockedHeading = "SUBJECT A",
+            Headings = [Typed("THE VOICE")],
+            Portrait = "voice",
+            PortraitGate = Never,
+            Texts =
+            [
+                Typed("Heard on a captured radio during the siege. Gave the orders."),
+                Typed("Soft-spoken. Never hurried, never raised."),
+                Bar("Name", Never),
+            ],
+        };
+    }
+
+    private static StorySheet Meridian => new("act2.meridian", StoryPageKind.Unknown)
+    {
+        Headings = [Typed("THE MERIDIAN")],
+        Texts =
+        [
+            Typed("A word in other people's letters. No names, no address."),
+            Typed("Men in black, with no badges. They say little and never shout.", After(1)),
+            Typed("Scratched inside our own book lift: a circle, cut by one line.", After(1)),
+            Bar("Who they answer to", Never),
+        ],
+    };
+}
