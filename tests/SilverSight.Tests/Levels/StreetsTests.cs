@@ -77,6 +77,30 @@ public sealed class StreetsTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void EveryDeadEnd_HasADoorOnItsWall_AndSoHasEverywhereAnAgentComesFrom()
+    {
+        Level level = StreetsRun.Build();
+        LevelState state = new(level);
+        bool Inside(Vector2 at, float y) => level.FindRoom(new Vector3(at.X, y, at.Y), -1) >= 0;
+        foreach (Streets.DeadEnd end in Streets.DeadEnds)
+        {
+            Assert.Contains(level.Def.Props, piece => piece.Id == $"end.{end.Id}.1");
+            Assert.True(Inside(end.Before(0.5f), 1f), $"{end.Id} faces no open ground.");
+            Assert.False(Inside(end.Before(-0.15f), 1f), $"{end.Id} is not on a wall.");
+        }
+
+        // The places men arrive which are on the way through and not at the end of anything.
+        string[] onTheWay = ["in.street.mid", "in.arcade", "in.exit", "in.park.west", "in.lane.bend", "in.lane.end"];
+        foreach (string id in Streets.WaysInIds.Except(onTheWay))
+        {
+            PadDef pad = level.FindPad(id)!;
+            Vector3 eye = pad.Position + Vector3.UnitY * 1.5f;
+            Assert.True(Streets.DeadEnds.Any(end => end.Before(0.2f) is Vector2 at && Vector3.Distance(eye, new Vector3(at.X, 1.5f, at.Y)) < 9f
+                && level.HasLineOfSight(state, eye, new Vector3(at.X, 1.5f, at.Y), level.RoomIndex(pad.Room))), $"No door in sight of {id}.");
+        }
+    }
+
+    [Fact]
     public void NobodyInTheOpen_SeesMuchFurtherThanSeventyMetres()
     {
         // The round's own limit, for the frame rate and for fair shooting: measured eye to eye across every open place.

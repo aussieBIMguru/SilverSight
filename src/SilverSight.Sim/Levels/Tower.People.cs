@@ -1,4 +1,5 @@
 using System.Numerics;
+using SilverSight.Sim.Missions;
 using SilverSight.Sim.World;
 
 namespace SilverSight.Sim.Levels;
@@ -185,6 +186,9 @@ public static partial class Tower
 
         // A first guess: four minutes of care at the top, four of noise on the way down.
         TargetSeconds = 480f,
+
+        // Taking the money rings the alarm whatever you do, and the way down is a fight.
+        BadgesNotOffered = [BadgeKind.NeverSeen, BadgeKind.NoKills],
         Objectives =
         [
             new ObjectiveDef("money", ObjectiveKind.Collect, "Find where the money goes") { Targets = [MoneyTrail], Radio = "That's it. An island. Now get down those stairs." },

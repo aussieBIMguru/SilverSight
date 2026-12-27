@@ -192,7 +192,7 @@ The game is being released publicly (D-211, [R38](rounds/R38_RELEASE.md)). Third
 - EMBASSY: climbing a ladder or ivy is not itself a cover fault; women's small-talk lines have no voice; people don't turn to face you when they speak.
 - SAFEHOUSE: the men inside aren't scaled by clearance; heading down before the siege ends meets no late men; the hold itself is still mostly waiting.
 - VIENNA: no police beat enters the church; the seat gives the word even if the agent has fled; turned scenery isn't drawn inside a turned roofed room.
-- Badges: nobody has shown by play that each offered badge can be earned ("Never seen" in VIENNA, TRAIN and EMBASSY are the ones to try); the in-mission results panel doesn't show them; `PaperScreens.Cases.cs` is past 500 lines.
+- Badges: nobody has shown by play that each offered badge can be earned ("Never seen" in VIENNA, TRAIN and EMBASSY are the ones to try; the offers were gone through on paper on 28 Dec 2026, D-292); the in-mission results panel doesn't show them; `PaperScreens.Cases.cs` is past 500 lines.
 
 ## Left from ARCHIVE's play-test and THE STORY (24 Dec 2026)
 

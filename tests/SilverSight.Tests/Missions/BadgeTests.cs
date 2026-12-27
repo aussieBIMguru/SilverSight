@@ -219,13 +219,33 @@ public sealed class BadgeTests : IDisposable
         Assert.True(new FileCabinet(_folder).Load(0, out _)!.HasBadge(barracks.Id, BadgeKind.NeverSeen));
     }
 
-    public static TheoryData<string> BuiltLevels => [Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, Shipyard.Bay, Jungle.Bay, Summit.Bay, Prison.Bay, Tower.Bay, Caves.Bay, Workshop.Bay, Freighter.Bay, SilverSight.Sim.Levels.Countdown.Bay, Lair.Bay, PlatformRig.Bay];
+    public static TheoryData<string> BuiltLevels => [Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, Shipyard.Bay, Jungle.Bay, Summit.Bay, Prison.Bay, Tower.Bay, Caves.Bay, Workshop.Bay, Freighter.Bay, SilverSight.Sim.Levels.Countdown.Bay, Lair.Bay, PlatformRig.Bay, Siege.Bay, Streets.Bay];
+
+    /// <summary>
+    /// The set each mission was given when all of them were gone through (Gavin, 28 Dec 2026: "remove any
+    /// badges that arent suited"): s never seen, k no kills, a no alarm, h none harmed, t on time.
+    /// </summary>
+    [Theory]
+    [InlineData(Barracks.Bay, "skaht")]
+    [InlineData(Train.Bay, "skaht")]
+    [InlineData(Vienna.Bay, "skht")]
+    [InlineData(Embassy.Bay, "skaht")]
+    [InlineData(Archive.Bay, "sht")]
+    [InlineData(Tower.Bay, "ht")]
+    [InlineData(Siege.Bay, "ht")]
+    [InlineData(Streets.Bay, "ht")]
+    public void AMission_OffersTheBadgesThatSuitIt(string bay, string letters)
+    {
+        CaseEntry entry = Cases.WithLevel(bay)!;
+        IEnumerable<BadgeKind> wanted = letters.Select(letter => Badges.Plain["skaht".IndexOf(letter)]);
+        Assert.Equal([.. wanted, BadgeKind.SilverSight], Badges.OnOffer(Cases.LevelOf(entry, null)!));
+    }
 
     [Theory]
     [MemberData(nameof(BuiltLevels))]
     public void EveryBuiltCase_ShowsOnlyBadgesItsOwnDataAllows(string bay)
     {
-        CaseEntry entry = Cases.Campaign.FirstOrDefault(found => found.Level == bay) ?? Cases.Rig;
+        CaseEntry entry = Cases.Campaign.Concat(Cases.ActTwo).FirstOrDefault(found => found.Level == bay) ?? Cases.Rig;
         LevelDef level = Cases.LevelOf(entry, null)!;
         IReadOnlyList<BadgeKind> offered = Badges.OnOffer(level);
         MissionDef mission = level.Mission!;

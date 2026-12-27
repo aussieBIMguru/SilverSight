@@ -1,4 +1,5 @@
 using System.Numerics;
+using SilverSight.Sim.Missions;
 using SilverSight.Sim.World;
 
 namespace SilverSight.Sim.Levels;
@@ -156,6 +157,9 @@ public static partial class Archive
 
         // A guess: about eight minutes for someone who waits for rounds.
         TargetSeconds = 480f,
+
+        // Killing anybody fails the mission, so a badge for not doing it would be given away.
+        BadgesNotOffered = [BadgeKind.NoKills],
         Objectives =
         [
             new ObjectiveDef("drop", ObjectiveKind.Collect, "Collect the Nightcap and the Blinker from the tin on the roof") { Targets = [DropStun, DropJammer], From = "secret" },

@@ -1,4 +1,5 @@
 using System.Numerics;
+using SilverSight.Sim.Missions;
 using SilverSight.Sim.World;
 using static SilverSight.Sim.Levels.Archive;
 
@@ -90,6 +91,9 @@ public static partial class Siege
 
         // A first guess: eleven minutes for someone who fights the whole way and does not stop to look.
         TargetSeconds = 660f,
+
+        // A house taken back by force, with men coming through its windows at you.
+        BadgesNotOffered = [BadgeKind.NeverSeen, BadgeKind.NoKills],
         Torch = Torch,
         Senses = Senses,
         Fires = [new FireDef(PoolFire, FirstY) { DamagePerSecond = 16f }],

@@ -180,6 +180,10 @@ public static partial class Streets
 
         b.Prop("office.files", Office, new Vector3(21.8f, OfficeY, 104f), new Vector3(22.35f, OfficeY + 1.4f, 107.6f), "filing_cabinet", 1.4f);
 
+        // Two housings on the roof: what cover there is between the stair's head and the three men by the helicopter.
+        b.Prop("roof.housing.1", RoofNear, new Vector3(14.6f, RoofY, 101.2f), new Vector3(16.2f, RoofY + 1.15f, 102.8f), "boiler_grey", 1.2f);
+        b.Prop("roof.housing.2", RoofNear, new Vector3(14.6f, RoofY, 108.2f), new Vector3(16.2f, RoofY + 1.15f, 109.8f), "boiler_grey", 1.2f);
+
         // The helicopter, along the pad's west side with its nose to the north and its blades still.
         const float x0 = 6.2f, x1 = 7.9f, middle = (x0 + x1) / 2f, skid = RoofY + 0.45f, roof = RoofY + 2.05f;
         b.Scenery("helipad.mark", Helipad, new Vector3(4.4f, RoofY, 102.6f), new Vector3(10.4f, RoofY + Thin, 108.6f), "helipad_mark", 6f);

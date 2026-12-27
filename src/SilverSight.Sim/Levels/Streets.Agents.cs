@@ -27,14 +27,23 @@ public static partial class Streets
     /// <summary>How many men there are to send. Fewer than a whole run may need: the fallen are used again once out of sight.</summary>
     private const int PoolMen = 18;
 
+    /// <summary>The three who wait on the helipad, whatever the clearance (Gavin). Above <see cref="Posted"/>, which is made from it.</summary>
+    public static readonly string[] PadMen = ["post.pad.1", "post.pad.2", "post.pad.3"];
+
     /// <summary>
     /// The men who hold the last building and are there from the start, from the hall up to the roof (Gavin,
-    /// after playing it): half of them on Agent, all of them from Secret Agent.
+    /// after playing it): the first <see cref="PostedOnAgent"/> on Agent, all of them from Secret Agent.
     /// </summary>
-    public static readonly string[] Posted = ["post.hall.1", "post.office.1", "post.stair.2", "post.roof.1", "post.hall.2", "post.stair.1", "post.office.2", "post.roof.2"];
+    public static readonly string[] Posted = ["post.hall.1", "post.office.1", "post.stair.2", .. PadMen, "post.hall.2", "post.stair.1", "post.office.2"];
+
+    /// <summary>How many of <see cref="Posted"/> are there on Agent.</summary>
+    public const int PostedOnAgent = 6;
 
     /// <summary>How far off a shot or blast brings one of them, in metres: a floor or so, and never the van in the lane outside. A first guess.</summary>
     private const float PostedAnswerMetres = 12f;
+
+    /// <summary>The same for the three on the helipad: less than the drop to the office, so that they are still there when the player comes up. A first guess.</summary>
+    private const float PadAnswerMetres = 6f;
 
     private const string VanSeat = "van.2.seat";
 
@@ -54,6 +63,9 @@ public static partial class Streets
         ("in.exit", 104.8f, 103f, null), ("in.park.south", 94.6f, 177f, null), ("in.park.east", 124f, 162f, null), ("in.park.west", 60f, 164f, null),
         ("in.lane.north", 50f, 131f, null), ("in.lane.west", 3.7f, 149f, null), ("in.lane.court", 27.5f, 151f, null), ("in.lane.bend", 24f, 139.8f, null), ("in.lane.end", 13.6f, 132f, null),
     ];
+
+    /// <summary>The ids of those places.</summary>
+    public static IEnumerable<string> WaysInIds => WaysIn.Select(way => way.Id);
 
     private static void BuildAgents(City c)
     {
@@ -109,13 +121,14 @@ public static partial class Streets
         const float turn = FloorMetres / 2f;
         (string Room, float X, float Y, float Z, float Yaw)[] places =
         [
-            (Hall, 16.9f, 0f, 106.6f, FaceSouth), (Office, 15f, OfficeY, 106.8f, FaceWest), ("b.east.2.half", 19f, OfficeY + turn, 93.2f, FaceSouth), (RoofNear, 16.4f, RoofY, 107.6f, FaceNorth),
-            (Hall, 8f, 0f, 103f, FaceEast), ("b.west.1.half", 5f, FloorMetres + turn, 93.2f, FaceSouth), (Office, 20.6f, OfficeY, 110f, FaceWest), (Helipad, 11.4f, RoofY, 104f, FaceEast),
+            (Hall, 16.9f, 0f, 106.6f, FaceSouth), (Office, 15f, OfficeY, 106.8f, FaceWest), ("b.east.2.half", 19f, OfficeY + turn, 93.2f, FaceSouth),
+            (Helipad, 9.6f, RoofY, 101.6f, FaceEast), (Helipad, 9.8f, RoofY, 104.8f, FaceEast), (Helipad, 9.4f, RoofY, 108.8f, FaceEast),
+            (Hall, 8f, 0f, 103f, FaceEast), ("b.west.1.half", 5f, FloorMetres + turn, 93.2f, FaceSouth), (Office, 20.6f, OfficeY, 110f, FaceWest),
         ];
         for (int i = 0; i < Posted.Length; i++)
         {
             (string room, float x, float y, float z, float yaw) = places[i];
-            b.Guard(Posted[i], room, new Vector3(x, y, z), yaw, new GuardDef { From = i < Posted.Length / 2 ? "agent" : FromSecret, AnswersWithin = PostedAnswerMetres }, AgentOutfit);
+            b.Guard(Posted[i], room, new Vector3(x, y, z), yaw, new GuardDef { From = i < PostedOnAgent ? "agent" : FromSecret, AnswersWithin = room == Helipad ? PadAnswerMetres : PostedAnswerMetres }, AgentOutfit);
         }
     }
 

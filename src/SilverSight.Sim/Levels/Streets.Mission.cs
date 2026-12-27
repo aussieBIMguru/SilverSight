@@ -1,4 +1,5 @@
 using System.Numerics;
+using SilverSight.Sim.Missions;
 using SilverSight.Sim.World;
 
 namespace SilverSight.Sim.Levels;
@@ -80,6 +81,9 @@ public static partial class Streets
 
             // A first guess: eight minutes for someone who stops for the vans and does not stop to look.
             TargetSeconds = 480f,
+
+            // They know you from the first street and never stop coming: nobody does this unseen, or without a shot.
+            BadgesNotOffered = [BadgeKind.NeverSeen, BadgeKind.NoKills],
             Parties =
             [
                 new PartyDef(StairWave) { Box = [BuildingWest, 91f, 8.5f, 99.8f], Heights = [-0.5f, 1.6f] },

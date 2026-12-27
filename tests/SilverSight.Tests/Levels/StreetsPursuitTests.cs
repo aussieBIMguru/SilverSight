@@ -216,9 +216,9 @@ public sealed class StreetsPursuitTests(ITestOutputHelper output)
     }
 
     [Theory]
-    [InlineData("agent", 4)]
-    [InlineData("secret", 8)]
-    [InlineData("covert", 8)]
+    [InlineData("agent", 6)]
+    [InlineData("secret", 9)]
+    [InlineData("covert", 9)]
     public void TheBuilding_IsHeldFromTheStart_AndTheLastVanDoesNotEmptyIt(string clearance, int men)
     {
         // In the last lane, a few metres from the door, as the van there goes up.
@@ -231,6 +231,23 @@ public sealed class StreetsPursuitTests(ITestOutputHelper output)
         sim.Explode(new Vector3(12.4f, 1.1f, 125.6f), 6f, 220f);
         Run(sim, 20f);
         Assert.All(posted.Zip(before), pair => Assert.True(Vector3.Distance(pair.First.Position, pair.Second) < 1f, $"Drawn off to {pair.First.Position:0.0}."));
+    }
+
+    [Theory]
+    [InlineData("agent")]
+    [InlineData("secret")]
+    [InlineData("covert")]
+    public void ThreeMen_AreStillOnTheHelipad_AfterAFightInTheOffice(string clearance)
+    {
+        GameSim sim = At(12f, 106f, Difficulty.Find(clearance), y: Streets.OfficeY);
+        for (int i = 0; i < 15; i++)
+        {
+            sim.Guards.OnNoise(sim.Player.Position + Vector3.UnitY, sim.Player.Room, 45f, gunshot: true);
+            Run(sim, 1f);
+        }
+
+        int pad = sim.Level.RoomIndex(Streets.Helipad);
+        Assert.Equal(3, Streets.PadMen.Count(id => Body(sim, id) is { Absent: false, IsDown: false } body && body.Room == pad));
     }
 
     [Fact]

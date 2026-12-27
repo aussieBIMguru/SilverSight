@@ -52,7 +52,7 @@ public static partial class Streets
 
         // The roof: the stair comes out through a door in its head, and the pad is at the west end.
         RoomDef Open(RoomDef room) => room with { OpenSky = true, Ambient = Morning, Fog = new FogDef(Haze, 30f, 160f), LightCell = 2f, TextureMetres = 3f };
-        const float padEast = 13f;
+        const float padEast = 10.6f;
         b.Box(RoofNear, padEast, FrontNorth, BuildingEast, FrontSouth, RoofY, RoofY + Parapet, RoofLook, Open);
         b.Box(Helipad, BuildingWest, FrontNorth, padEast, FrontSouth, RoofY, RoofY + Parapet, RoofLook, Open);
         b.Link(RoofNear, Helipad);

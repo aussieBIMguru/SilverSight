@@ -128,6 +128,24 @@ The bot, 24 runs each, before → after:
 
 Covert has eight more men and the bot did no worse there, for reasons not looked into; the swing is within what 24 runs can show. The posted men were looked at in stills; the busier chase has not been watched moving.
 
+**28 Dec 2026, Gavin, second play:** "ok a few things, definitely better: any dead ends should end in a door of some sort so they dont look so odd. I understand their purpose as enemy spawn. Can we have a basic assessment of the missions so far to remove any badges that arent suited to them, e.g. never seen doesnt work in mission 1 or 2. Can we make it theres always 3 agents on the helipad waiting for you"
+
+- *Dead ends (design, small).* 28 shut doors and yard gates, one wherever a street, lane or passage stops, and one on the wall you see down each (`Streets.DeadEnds.cs`). None opens. Tested: each is on a wall and faces open ground, and every blind place an agent comes from has one in sight.
+- *Badges (design).* "Mission 1 or 2" was taken as Act Two's, SIEGE and STREETS. All eighteen missions and the bonus gone through, from their data and round files, not by playing them:
+
+| Mission | Taken away | Why |
+|---|---|---|
+| SIEGE, STREETS | Never seen, No kills | A house taken by force; a chase that starts whatever you do |
+| TOWER | Never seen, No kills | **A fault:** taking the money always rings the alarm, so Never seen, and with it SilverSight, could not be earned |
+| ARCHIVE | No kills | Killing anyone fails the mission, so it was given away |
+| The rest | Nothing | JUNGLE to SUMMIT, PRISON, WORKSHOP and CAVES to COUNTDOWN were trimmed as they were built; SAFEHOUSE by its siege. BARRACKS, TRAIN, VIENNA, EMBASSY, SHIPYARD and PLATFORM are quiet missions and keep theirs |
+
+- *Three on the helipad (design, small).* `Streets.PadMen`, on every clearance, by the helicopter from the start, and a fight in the office below does not draw them off (tested). The pad's edge, where the mission ends, moved in to the painted circle, so you have to get to them; two housings on the roof give cover. Posted men are now six on Agent, nine above.
+
+The bot after it, out of 24: Agent 17 (was 23), Secret Agent 5 (was 6), Covert 19 (was 15). All of Agent's losses are on the last stair and the roof. It takes no vest, uses no cover and throws nothing. Covert's rise is chance: its losses fell in the park and the exit street, where nothing on Covert had changed. Bench: held, in budget, 19,568 flat triangles of 20,000.
+
+Looked at in stills: the doors at fifteen dead ends, and the helipad.
+
 ## Result
 
 STREETS is built, from the Registry's door to the helicopter, on all three clearances, and is on the desk (`--bay streets`). Gavin has played it once; what he said and what was done are above.

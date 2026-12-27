@@ -70,6 +70,7 @@ public static partial class Streets
         BuildIndoors(city);
         BuildBuilding(city);
         BuildCrowd(city);
+        BuildDeadEnds(city);
         BuildCity(city);
         BuildDressing(city);
         BuildAgents(city);
@@ -143,15 +144,18 @@ public static partial class Streets
 
         private readonly List<(float X, float Z, float Width)> _ways = [];
 
+        /// <summary>Keeps a stretch of wall clear of shop fronts for a door that never opens.</summary>
+        public void Shut(bool alongX, float at, float face, float width) => _ways.Add(alongX ? (at, face, width) : (face, at, width));
+
         /// <summary>Whether a way through is cut in a stretch of a wall.</summary>
         public bool DoorBetween(bool alongX, float from, float to, float face) =>
             _ways.Exists(way => MathF.Abs((alongX ? way.Z : way.X) - face) < 0.6f && (alongX ? way.X : way.Z) + way.Width / 2f + 0.1f > from && (alongX ? way.X : way.Z) - way.Width / 2f - 0.1f < to);
 
         /// <summary>Something flat against a wall or the ground, only looked at: from and to along the wall, and near and far from it.</summary>
-        public void Flat(string id, bool alongX, float from, float to, float near, float far, float low, float high, string texture, float metres)
+        public void Flat(string id, bool alongX, float from, float to, float near, float far, float low, float high, string texture, float metres, string? indoors = null)
         {
             float a = MathF.Min(near, far), z = MathF.Max(near, far), middle = (from + to) / 2f, out1 = near + MathF.Sign(far - near) * 0.5f;
-            string room = alongX ? At(middle, out1) : At(out1, middle);
+            string room = indoors ?? (alongX ? At(middle, out1) : At(out1, middle));
             if (room.Length > 0)
             {
                 Builder.Scenery(id, room, alongX ? new Vector3(from, low, a) : new Vector3(a, low, from), alongX ? new Vector3(to, high, z) : new Vector3(z, high, to), texture, metres);

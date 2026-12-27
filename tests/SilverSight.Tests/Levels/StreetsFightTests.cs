@@ -73,7 +73,7 @@ public sealed class StreetsFightTests(ITestOutputHelper output)
             && Stage("the first stair", () => To(0f, (6.2f, 102f)) && To(first, (6.2f, 98.3f)))
             && Stage("the office", () => To(office, (6.2f, 102f)) && (bot.Hold(4f, () => false) | true) && To(office, (20.2f, 102f), (20.2f, 98.4f)))
             && Stage("the second stair", () => To(office * 1.5f, (20.2f, 98.4f)) && To(office * 2f, (20.2f, 103f)))
-            && Stage("the roof", () => To(office * 2f, (11f, 106f)));
+            && Stage("the roof", () => To(office * 2f, (9.6f, 106f)));
 
         // The mission ends as the pad is reached, a pace before the bot does.
         won = sim.Mission.Outcome == MissionOutcome.Complete;
