@@ -544,6 +544,12 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// </summary>
     public static Outfit PembertonLook { get; } = CoatMan with { Name = "pemberton", EmptySleeve = true };
 
+    /// <summary>One of the Meridian's shadow operatives (ACT2_STORY §2): black, a balaclava, gloves, and no badge.</summary>
+    public static Outfit Shadow { get; } = new("shadow", "face_balaclava", "balaclava", null, "shadow_smock", "cloth_black", "balaclava", "boot");
+
+    /// <summary>One of their elite: the same black under plates, with a helmet and its visor.</summary>
+    public static Outfit ShadowElite { get; } = Shadow with { Name = "shadow_elite", Hat = "helmet_visor", HatCloth = "gun_black", Chest = "shadow_plates" };
+
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
     [
@@ -559,6 +565,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         LairWorker, LairForeman, Steward, HouseGuard, Technician, TechnicianWoman, CorvaneLook,
         HouseGuardWoman,
         HaskLook, MeridianLook, PembertonLook,
+        Shadow, ShadowElite,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

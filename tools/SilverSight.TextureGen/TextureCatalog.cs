@@ -415,6 +415,20 @@ public static class TextureCatalog
         new("cufflink", Tiling.None, EndingPainters.Cufflink),
         new("face_grey", Tiling.None, PeoplePainters.FaceGrey),
         new("hair_grey", Tiling.Across, PeoplePainters.HairGrey),
+
+        // SIEGE (R41)
+        new("rubble", Tiling.Both, SiegePainters.Rubble),
+        new("door_barred", Tiling.None, SiegePainters.DoorBarred),
+        new("scorch", Tiling.None, SiegePainters.Scorch),
+        new("papers_loose", Tiling.Both, SiegePainters.PapersLoose),
+        new("paper_burnt", Tiling.None, SiegePainters.PaperBurnt),
+        new("monitors_dark", Tiling.Both, SiegePainters.MonitorsDark),
+        new("floor_plan", Tiling.None, SiegePainters.FloorPlan),
+        new("face_balaclava", Tiling.None, PeoplePainters.FaceBalaclava),
+        new("balaclava", Tiling.Both, PeoplePainters.Balaclava),
+        new("shadow_smock", Tiling.None, PeoplePainters.ShadowSmock),
+        new("shadow_plates", Tiling.None, PeoplePainters.ShadowPlates),
+        new("helmet_visor", Tiling.None, PeoplePainters.HelmetVisor),
     ];
 }
 

@@ -77,7 +77,7 @@ New: the balaclava head part, shadow operative and elite outfits, `door_barred`,
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | The shell shared with ARCHIVE; roof stair; blocks and welds | ARCHIVE's file unchanged; the route walks end to end; a test shuts each stage | |
+| P0 | The shell shared with ARCHIVE; roof stair; blocks and welds | ARCHIVE's file unchanged; the route walks end to end; a test shuts each stage | Done |
 | P1 | Hostage groups, freed upwards | Each group freed and gone; captor's clock tested | |
 | P2 | Operatives, elite, parties, the brake, the mission | A scripted player finishes on each clearance | |
 | P3 | Damage, light, theme, radio lines, dossier sheet | Five stills that say "our own building, under attack" | |
@@ -92,6 +92,8 @@ New: the balaclava head part, shadow operative and elite outfits, `door_barred`,
 - [ ] Seen on screen, or listed as not seen
 
 ## Progress log
+
+- **P0, 27 Dec 2026.** `Siege` starts from ARCHIVE's finished level and cuts it (`LevelCuts`), so ARCHIVE's own code only had constants opened up and its level is the same as before (tested). Added: the third flight and stair-head, the roof in four pieces, barred doors, welded hatches, falls of masonry, the braked hatch, seven breach windows. A fallen rank of cabinets sends you up the card index's first aisle and round under the windows. Twelve textures, two outfits. Tests: the whole route is walked, each of eight choke points shuts the way when closed, and the hatch stays shut until the brake is off. Twelve stills looked at: everything is where it should be, but above ground is **much too dark**; to be put right in P3 with the torch.
 
 ## Feedback
 

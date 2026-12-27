@@ -9,11 +9,11 @@ namespace SilverSight.Sim.Levels;
 public static partial class Archive
 {
     /// <summary>A box of furniture standing on a room's floor.</summary>
-    private static void Stand(LevelBuilder b, string room, float y, float x0, float z0, float x1, float z1, float height, string texture, float metres = 1f) =>
+    internal static void Stand(LevelBuilder b, string room, float y, float x0, float z0, float x1, float z1, float height, string texture, float metres = 1f) =>
         b.Prop(FormattableString.Invariant($"{room}.{texture}.{x0:0.##}.{z0:0.##}"), room, new Vector3(x0, y, z0), new Vector3(x1, y + height, z1), texture, metres);
 
     /// <summary>Something small set on top of a piece of furniture.</summary>
-    private static void On(LevelBuilder b, string room, float top, float x0, float z0, float x1, float z1, float height, string texture, float metres = 1f) =>
+    internal static void On(LevelBuilder b, string room, float top, float x0, float z0, float x1, float z1, float height, string texture, float metres = 1f) =>
         b.Prop(FormattableString.Invariant($"{room}.on.{texture}.{x0:0.##}.{z0:0.##}"), room, new Vector3(x0, top, z0), new Vector3(x1, top + height, z1), texture, metres);
 
     /// <summary>A desk with its chair on one side: 0.76 m high, the chair 0.45.</summary>
@@ -25,7 +25,7 @@ public static partial class Archive
     }
 
     /// <summary>Something flat hung on a wall: a board, a map, a window. Scenery, 4 cm proud of the wall.</summary>
-    private static void Hang(LevelBuilder b, string room, string texture, Vector3 min, Vector3 max, float metres) =>
+    internal static void Hang(LevelBuilder b, string room, string texture, Vector3 min, Vector3 max, float metres) =>
         b.Scenery(FormattableString.Invariant($"{room}.hung.{texture}.{min.X:0.##}.{min.Z:0.##}"), room, min, max, texture, metres);
 
     /// <summary>A dark window in the north wall, onto the street: every front room has two.</summary>
