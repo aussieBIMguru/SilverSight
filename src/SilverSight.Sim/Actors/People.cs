@@ -239,10 +239,12 @@ public sealed partial class People
     public void OnGunshot(Vector3 at)
     {
         _talkOver = true;
+        _shotAt = at;
+        float near = Crowd?.FrightMetres ?? ShotFrightMetres;
         for (int i = 0; i < _people.Length; i++)
         {
             Person person = _people[i];
-            if (Vector3.DistanceSquared(at, _figures.States[person.Figure].Position) < ShotFrightMetres * ShotFrightMetres)
+            if (Vector3.DistanceSquared(at, _figures.States[person.Figure].Position) < near * near)
             {
                 Frighten(person);
             }
@@ -327,7 +329,7 @@ public sealed partial class People
                         _guards.BreakCover();
                         Frighten(person);
                     }
-                    else if (player.GunUp && player.Alive && SeesGun(player, body))
+                    else if (player.GunUp && player.Alive && Crowd is null && SeesGun(player, body))
                     {
                         Frighten(person);
                     }
@@ -340,10 +342,16 @@ public sealed partial class People
 
                 case PersonState.Cowering when person.Fleeing:
                     // Running for somewhere safer. Once there, down on the floor like anyone else.
-                    Walk(person, body, FleeSpeed, stepSeconds, events);
+                    Walk(person, body, Crowd?.RunSpeed ?? FleeSpeed, stepSeconds, events);
                     if (person.Path.Done)
                     {
                         person.Fleeing = false;
+                        if (Crowd is not null)
+                        {
+                            person.State = PersonState.Safe;
+                            break;
+                        }
+
                         _figures.Play(person.Figure, Cower, 0.2f);
                     }
 
@@ -359,6 +367,14 @@ public sealed partial class People
                     else if (person == inReach && person.Before is PersonState.Following or PersonState.Leaving)
                     {
                         Prompt = new UsePrompt("CALM THEM", 0f, true);
+                    }
+
+                    if (person.FrightLeft <= 0f && Crowd is not null && person.Before == PersonState.Calm)
+                    {
+                        // Up and away; with nowhere to go they stay down.
+                        person.Fleeing = PlanWayOff(person);
+                        person.FrightLeft = Crowd.CrouchSeconds;
+                        break;
                     }
 
                     if (person.FrightLeft <= 0f || calmed)
@@ -396,7 +412,7 @@ public sealed partial class People
                     // lifted off, as far as the mission is concerned, while you go on.
                     Walk(person, body, person.Path.Done ? 0f : WalkSpeed, stepSeconds, events);
                     person.SafeSeconds += stepSeconds;
-                    if (person.SafeSeconds >= GoneAfterSeconds)
+                    if (Crowd is CrowdDef crowd && person.Def.Role == FigureRole.Civilian ? GoneFromTheStreet(person, body, crowd, player) : person.SafeSeconds >= GoneAfterSeconds)
                     {
                         body.Absent = true;
                     }
@@ -602,14 +618,14 @@ public sealed partial class People
             person.Speed = 0f;
             // Sat down they cower where they sit; in bed they lie still. Neither gets up and runs.
             bool sat = person.Def.Clip == "sit", inBed = person.Def.Clip == "asleep";
-            person.Fleeing = !sat && !inBed && person.Before == PersonState.Calm && PlanFlight(person);
+            person.Fleeing = !sat && !inBed && person.Before == PersonState.Calm && (Crowd is CrowdDef crowd ? !DropsFirst(crowd, person) && PlanWayOff(person) : PlanFlight(person));
             if (!person.Fleeing)
             {
                 _figures.Play(person.Figure, sat ? Poses.Find("sit_cower") : inBed ? Poses.Find("asleep") : Cower, 0.2f);
             }
         }
 
-        person.FrightLeft = FrightSeconds;
+        person.FrightLeft = Crowd is CrowdDef running ? (person.FrightLeft > 0f ? person.FrightLeft : running.CrouchSeconds) : FrightSeconds;
     }
 
     /// <summary>Whether a civilian can see the player's gun: near, in front of them or not, and with a clear line to it.</summary>

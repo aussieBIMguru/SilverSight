@@ -5,9 +5,9 @@ namespace SilverSight.Sim.Levels;
 
 /// <summary>
 /// STREETS (Act Two, mission 2; R42): out of the Registry's front door and across a waking city with the
-/// Meridian's agents behind, to a helicopter on a roof. The morning after SIEGE's storm: a low sun, wet
-/// roads. Six stages, one after another and no way round any: Registry Street, the arcade and the covered
-/// market, the tram square, the park, the back lanes, and the building with the helipad.
+/// Meridian's agents behind, to a helicopter on a roof. The morning after SIEGE's storm: grey,
+/// and still raining. Six stages, one after another and no way round any: Registry Street, the arcade and the covered
+/// market, the crossroads, the park, the back lanes, and the building with the helipad.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -17,8 +17,9 @@ namespace SilverSight.Sim.Levels;
 /// and stop: that is where the agents come from, out of sight.
 /// </para>
 /// <para>
-/// The open ground is in <c>Streets.Ground.cs</c>, what is under a roof in <c>Streets.Indoors.cs</c>, the
-/// last building in <c>Streets.Building.cs</c>. The city is invented: no real street, square or park is
+/// The streets run on a grid, as in any big British city; which one is never said (Gavin, 28 Dec 2026).
+/// The open ground is in <c>Streets.Ground.cs</c>, the houses over it in <c>Streets.City.cs</c>, what is under a roof in <c>Streets.Indoors.cs</c>, the
+/// last building in <c>Streets.Building.cs</c>. Every place is invented: no real street, square or park is
 /// copied. Every number is a first guess: nobody has played it.
 /// </para>
 /// </remarks>
@@ -30,8 +31,8 @@ public static partial class Streets
     /// <summary>The pad the mission starts at: outside the Registry's front door.</summary>
     public const string StartPad = "bay.streets";
 
-    /// <summary>The height the fronts are built to as walls, and the height they are drawn to above that.</summary>
-    public const float WallTop = 3.6f, RoofTop = 10.8f;
+    /// <summary>The height the fronts are built to as walls: one storey. What is above that is only looked at (Streets.City.cs).</summary>
+    public const float WallTop = 3.6f;
 
     /// <summary>The rooms under a roof along the way.</summary>
     public const string Arcade = "arcade", Chemist = "chemist", Market = "market", Hardware = "hardware", HardwareBack = "hardware.back",
@@ -42,17 +43,19 @@ public static partial class Streets
 
     private const float Wall = 0.3f;
 
-    private static readonly RoomLook StreetLook = new("facade_town", "asphalt", "asphalt");
-    private static readonly RoomLook YardLook = new("tenement", "asphalt", "asphalt");
-    private static readonly RoomLook SquareLook = new("facade_town", "cobbles_wet", "cobbles_wet");
+    private static readonly RoomLook StreetLook = new("housefront_base", "tarmac_wet", "tarmac_wet");
+    private static readonly RoomLook YardLook = new("tenement", "tarmac_wet", "tarmac_wet");
     private static readonly RoomLook ParkLook = new("hedge", "lawn", "lawn");
     private static readonly RoomLook LaneLook = new("tenement", "cobbles_wet", "cobbles_wet");
     private static readonly RoomLook Frame = new("wall_stone", "quay_concrete", "wall_stone");
 
-    /// <summary>Early sun in the open, and what gets in under a roof. First guesses.</summary>
-    public static readonly Vector3 Morning = new(0.66f, 0.57f, 0.46f), Indoors = new(0.34f, 0.31f, 0.28f);
+    /// <summary>
+    /// A heavy sky in the open, and what gets in under a roof. Overcast and still raining (Gavin, 28 Dec
+    /// 2026, of the first stills: "it looks too happy"). First guesses.
+    /// </summary>
+    public static readonly Vector3 Morning = new(0.50f, 0.53f, 0.58f), Indoors = new(0.34f, 0.32f, 0.30f);
 
-    private static readonly Vector3 Haze = new(0.86f, 0.70f, 0.50f);
+    private static readonly Vector3 Haze = new(0.42f, 0.45f, 0.49f);
     private static readonly Vector3 ShopLamp = new(0.95f, 0.85f, 0.65f);
 
     private static readonly DoorDef Wooden = new(DoorKind.Swing, "door_panel", OpenSeconds: 0.6f);
@@ -67,13 +70,18 @@ public static partial class Streets
         BuildIndoors(city);
         BuildBuilding(city);
         BuildCrowd(city);
+        BuildCity(city);
+        BuildMission(city);
 
         problems = [.. b.Problems, .. city.Trouble, .. city.Yards.SelectMany(yard => yard.Problems)];
         LevelDef built = b.Build();
         return built.Armed(soldiers: Weapons.Arsenal.Krieg.Id) with
         {
-            // The sun just up behind the houses, and more town under the horizon where nothing is drawn.
-            Sky = new SkyDef(new Vector3(0.36f, 0.50f, 0.70f), new Vector3(0.96f, 0.76f, 0.50f), -0.8f, "asphalt", built.Sky.SkyTexture),
+            // Low cloud, no sun in it, and more road under the horizon where nothing is drawn.
+            Sky = new SkyDef(new Vector3(0.27f, 0.30f, 0.34f), new Vector3(0.44f, 0.47f, 0.51f), -0.8f, "tarmac_wet", built.Sky.SkyTexture),
+
+            // Rain, and no lightning: the storm's rhythm is never reached.
+            Storm = new StormDef { FirstSeconds = Workshop.NoLightning, Rain = true, TellsOfShots = false },
         };
     }
 
@@ -127,6 +135,24 @@ public static partial class Streets
             if (a.Length > 0 && c.Length > 0)
             {
                 Builder.Doorway(a, c, new Vector2(x, z), width, height, Frame, door);
+                _ways.Add((x, z, width));
+            }
+        }
+
+        private readonly List<(float X, float Z, float Width)> _ways = [];
+
+        /// <summary>Whether a way through is cut in a stretch of a wall.</summary>
+        public bool DoorBetween(bool alongX, float from, float to, float face) =>
+            _ways.Exists(way => MathF.Abs((alongX ? way.Z : way.X) - face) < 0.6f && (alongX ? way.X : way.Z) + way.Width / 2f + 0.1f > from && (alongX ? way.X : way.Z) - way.Width / 2f - 0.1f < to);
+
+        /// <summary>Something flat against a wall or the ground, only looked at: from and to along the wall, and near and far from it.</summary>
+        public void Flat(string id, bool alongX, float from, float to, float near, float far, float low, float high, string texture, float metres)
+        {
+            float a = MathF.Min(near, far), z = MathF.Max(near, far), middle = (from + to) / 2f, out1 = near + MathF.Sign(far - near) * 0.5f;
+            string room = alongX ? At(middle, out1) : At(out1, middle);
+            if (room.Length > 0)
+            {
+                Builder.Scenery(id, room, alongX ? new Vector3(from, low, a) : new Vector3(a, low, from), alongX ? new Vector3(to, high, z) : new Vector3(z, high, to), texture, metres);
             }
         }
 

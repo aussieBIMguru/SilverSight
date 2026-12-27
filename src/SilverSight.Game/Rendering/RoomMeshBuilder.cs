@@ -136,7 +136,7 @@ public static class RoomMeshBuilder
     public static Dictionary<string, MeshBuilder> BuildScenery(Level level, Room room)
     {
         Dictionary<string, MeshBuilder> lit = new(StringComparer.OrdinalIgnoreCase);
-        float cell = MathF.Max(0.25f, room.Def.LightCell);
+        float cell = MathF.Max(0.25f, room.Def.SceneryCell > 0f ? room.Def.SceneryCell : room.Def.LightCell);
         foreach (int index in room.Props)
         {
             PropDef prop = level.Props[index].Def;

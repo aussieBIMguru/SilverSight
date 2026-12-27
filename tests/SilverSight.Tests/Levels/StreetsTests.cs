@@ -30,7 +30,7 @@ public sealed class StreetsTests(ITestOutputHelper output)
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void TheWholeWay_CanBeWalked_ByEitherWayRoundTheSquareAndTheLanes(bool throughTheShops)
+    public void TheWholeWay_CanBeWalked_ByEitherWayRoundTheCrossroadsAndTheLanes(bool throughTheShops)
     {
         GameSim sim = StreetsRun.NewSim();
         TowerTests.SendGuardsAway(sim);
@@ -51,7 +51,7 @@ public sealed class StreetsTests(ITestOutputHelper output)
         { "the arcade", Streets.Arcade, [Streets.Market, Streets.Helipad] },
         { "the market", Streets.Market, [Streets.Hardware, Streets.Helipad] },
         { "the delivery yard", "delivery", [Streets.Hardware, Streets.Helipad] },
-        { "the tram square", "square", [Streets.Cafe, Streets.Helipad] },
+        { "the crossroads", "square", [Streets.Cafe, Streets.Helipad] },
         { "the park", "park", [Streets.Cafe, Streets.Helipad] },
         { "the lanes", "lane", [Streets.Hall, Streets.Helipad] },
         { "the office", Streets.Office, [Streets.RoofNear, Streets.Helipad] },

@@ -69,7 +69,7 @@ The park: wet grass, plane trees, a green iron bandstand. Late-90s city morning:
 | # | Phase | Done when | Status |
 |---|---|---|---|
 | P0 | Streets and park as plain boxes with thirty figures; a plan drawn and shown to Gavin, without waiting for an answer | The frame is held, the park included | Done |
-| P1 | The crowd | It runs, hides and stays gone; tested | |
+| P1 | The crowd | It runs, hides and stays gone; tested | Done |
 | P2 | Pursuit, vans, shops, the building | A scripted player finishes on each clearance | |
 | P3 | Dressing, theme, lines, dossier | Five stills that say "city, rush hour" | |
 
@@ -86,8 +86,14 @@ The park: wet grass, plane trees, a green iron bandstand. Late-90s city morning:
 
 **P0, the ground (28 Dec 2026).** Five open places, each a yard of its own, joined only by doors and gates, so no stage can be got round (tested, stage by stage). Every place has side streets that turn a corner and stop, for the agents to come from. Thirty-one people out. The longest look in the open is under 72 m (tested). It walks from the Registry's door to the helipad by both ways round the square and the lanes. Bench, Release: the worst view averages 0.47 ms of a 16.7 ms frame, and every view is inside both triangle budgets. The plan is drawn by a test from the level itself: `artifacts/streets-plan.svg`. Stills of twelve views looked at: plain boxes.
 
+**The city (28 Dec 2026), from Gavin's feedback below.** `Streets.City.cs`: every block carries houses of three to seven storeys (two to four over the lanes and the yard), more city behind, fourteen towers of 12 to 22 storeys, and shops and pavements along the streets, with ten kinds of shop front. Overcast, raining, no lightning. The tram square is now a crossroads round a city block, with double-deckers. Cut as finely as a floor for its light, the city was 330,000 triangles a view; rooms can now say how coarsely their scenery is cut (`RoomDef.SceneryCell`), and the worst view is 17,232 flat triangles against a budget of 20,000. All of it is Release figures.
+
+**P1, the crowd (28 Dec 2026).** `CrowdDef` and `People.Crowd.cs`: on a shot or blast within 25 m people run to the nearest way off that is not past the shooting; one in five drops first and runs after 2.5 s. The street, market, crossroads and lanes are empty within 12 s and stay so; the park, 75 m across, within 18 s. That is slower than the "about 8 s" in the rules above: by 8 s at least half have gone, and the last are at the way off. The sight of a gun moves nobody. All tested.
+
 ## Feedback
 
 **28 Dec 2026, Gavin, on the first stills (P0's boxes):** "that cityscape is looking very very low density and height, it should feel like a streetscape and suburban landscape, towers and shop frontages etc. maybe we let it keep raining and makeit overcast, it looks too happy". So: **overcast, and still raining**, in place of the low sun he chose at the start (D-280); fronts of several storeys, towers behind them, shop fronts at street level (D-281). Done straight after P0, before the crowd.
+
+**28 Dec 2026, Gavin, later:** "having it on a city grid is ok too, dont need to do awkward viennan piazzas etc., assume we're setting this where the agency is, somewhere in the UK like london etc, maybe its undisclosed". The square became a crossroads on a grid, in a British city that is never named (D-282).
 
 ## Result

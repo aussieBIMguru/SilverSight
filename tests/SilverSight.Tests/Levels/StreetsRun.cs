@@ -15,14 +15,14 @@ internal static class StreetsRun
     /// <summary>Down the arcade, across the market and into the delivery yard, to its gate.</summary>
     public static readonly (float X, float Z)[] Market = [(49.4f, 21f), (49.4f, 42f), (51f, 46f), (52.4f, 50.6f), (52.4f, 55.6f), (64f, 56.2f), (64f, 58f), (68f, 58f), (86f, 60f), (86f, 66.6f)];
 
-    /// <summary>Across the tram square, in at the hardware shop's front and out of its back, to the park's gate.</summary>
-    public static readonly (float X, float Z)[] SquareByShop = [(86f, 71f), (76f, 80f), (76f, 95f), (87f, 100f), (87f, 104f), (87.4f, 112f), (85f, 112.4f), (85f, 115f), (95f, 118f), (100f, 118f), (102f, 122f)];
+    /// <summary>Across the crossroads, in at the hardware shop's front and out of its back, to the park's gate.</summary>
+    public static readonly (float X, float Z)[] SquareByShop = [(86f, 71f), (72f, 76f), (72f, 97f), (87f, 99f), (87f, 104f), (87.4f, 112f), (85f, 112.4f), (85f, 115f), (95f, 118f), (100f, 118f), (100.6f, 122f)];
 
-    /// <summary>The other way: straight across the square and round the van.</summary>
-    public static readonly (float X, float Z)[] SquareByStreet = [(86f, 71f), (93.6f, 79f), (93.6f, 99.4f), (102f, 104f), (105.3f, 107f), (105.3f, 114f), (102f, 122f)];
+    /// <summary>The other way: straight across it and round the van.</summary>
+    public static readonly (float X, float Z)[] SquareByStreet = [(86f, 71f), (98f, 76f), (98f, 97f), (102f, 104f), (105.3f, 107f), (105.3f, 114f), (100.6f, 122f)];
 
     /// <summary>Through the park by the bandstand to the keeper's gate.</summary>
-    public static readonly (float X, float Z)[] Park = [(102f, 127f), (102f, 134f), (91f, 141f), (90.4f, 150f), (80f, 152f), (72f, 160f), (58f, 159f)];
+    public static readonly (float X, float Z)[] Park = [(100.6f, 127f), (102f, 134f), (91f, 141f), (90.4f, 150f), (80f, 152f), (72f, 160f), (58f, 159f)];
 
     /// <summary>The lanes, all the way round.</summary>
     public static readonly (float X, float Z)[] Lanes = [(54f, 159.4f), (36f, 159.4f), (36f, 139.8f), (12.4f, 139.8f), (13.4f, 128f), (12.2f, 113f)];

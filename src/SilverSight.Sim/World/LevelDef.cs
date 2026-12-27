@@ -41,6 +41,13 @@ public sealed record RoomDef
     /// <summary>Ceiling height; under open sky, the height of the room's walls.</summary>
     public float CeilingY { get; init; } = 3f;
 
+    /// <summary>
+    /// The largest piece the scenery listed under this room is cut into for its light, in metres; 0 for the
+    /// same as <see cref="LightCell"/>. Large, for a city no lamp reaches (STREETS): cut as fine as a
+    /// floor, a street of houses is a third of a million triangles.
+    /// </summary>
+    public float SceneryCell { get; init; }
+
     /// <summary>No ceiling: the sky shows, and nothing stops a jump.</summary>
     public bool OpenSky { get; init; }
 

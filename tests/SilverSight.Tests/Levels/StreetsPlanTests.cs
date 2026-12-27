@@ -42,7 +42,7 @@ public sealed class StreetsPlanTests
         svg.AppendLine($"<polyline points=\"{string.Join(' ', way.Select(p => $"{F(X(p.X))},{F(Y(p.Z))}"))}\" fill=\"none\" stroke=\"#b03028\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/>");
         (string Name, float X, float Z)[] names =
         [
-            ("1 Registry Street", 8f, 2f), ("2 Arcade", 55f, 24f), ("Chemist", 55f, 30f), ("Market", 37f, 61f), ("Delivery yard, van 1", 70f, 47f), ("3 Tram square", 74f, 71f),
+            ("1 Registry Street", 8f, 2f), ("2 Arcade", 55f, 24f), ("Chemist", 55f, 30f), ("Market", 37f, 61f), ("Delivery yard, van 1", 70f, 47f), ("3 Crossroads", 78f, 88f),
             ("Hardware", 83f, 110f), ("Van 2", 99f, 109f), ("4 Park", 60f, 130f), ("5 Back lanes", 16f, 160f), ("Café", 40f, 153f), ("Van 3", 15f, 126f), ("6 Building, helipad", 0f, 98f),
         ];
         foreach ((string name, float x, float z) in names)

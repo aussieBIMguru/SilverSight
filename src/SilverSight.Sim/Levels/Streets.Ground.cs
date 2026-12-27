@@ -20,12 +20,16 @@ public static partial class Streets
     /// <summary>The market's delivery yard.</summary>
     private static readonly Block[] DeliveryBlocks = [new(66.3f, 44f, 74f, 51f)];
 
-    /// <summary>The tram square, a street out of it either side, the hardware shop, and the way south past the shop.</summary>
+    /// <summary>
+    /// The crossroads: four streets round one city block (Gavin, 28 Dec 2026: "having it on a city grid is
+    /// ok too, dont need to do awkward viennan piazzas"), a side street west and one east, the hardware
+    /// shop, and the way south past the shop.
+    /// </summary>
     private static readonly Block[] SquareBlocks =
     [
         new(46f, 68.3f, 50f, 124f), new(50f, 68.3f, 54f, 72f), new(54f, 68.3f, 62f, 80f), new(50f, 86f, 62f, 124f), new(62f, 106f, 82f, 124f),
         new(82f, 102f, 98f, 124f), new(106f, 100f, 116f, 124f), new(116f, 94f, 124f, 124f), new(124f, 104f, 128f, 124f), new(128f, 68.3f, 132f, 124f),
-        new(116f, 68.3f, 128f, 88f),
+        new(116f, 68.3f, 128f, 88f), new(106f, 68.3f, 116f, 84f), new(76f, 81f, 92f, 94f),
     ];
 
     /// <summary>The park, with a gate south and one east, each to a street that turns.</summary>
@@ -49,7 +53,7 @@ public static partial class Streets
         {
             Yard yard = new(c.Builder, id, x0, z0, x1, z1, 0f, WallTop, look, room => room with
             {
-                Ambient = Morning, Fog = new FogDef(Haze, 18f, 120f), LightCell = 2f, TextureMetres = metres,
+                Ambient = Morning, Fog = new FogDef(Haze, 18f, 120f), LightCell = 2f, SceneryCell = CityCell, TextureMetres = metres,
             })
             {
                 EdgeTexture = front, FenceTexture = "railing", FenceHeight = 1.1f,
@@ -63,21 +67,18 @@ public static partial class Streets
             return yard;
         }
 
-        Yard street = Open("street", 0f, -14f, 62f, 38f, StreetLook, StreetBlocks, "facade_town");
+        Yard street = Open("street", 0f, -14f, 62f, 38f, StreetLook, StreetBlocks, "housefront_base");
 
         // The side street is roped off: seen up, and not walked up.
         street.Fence("street.rope", 26f, 5f, 31f, 5f);
         street.Build();
         Open("delivery", 66.3f, 44f, 92f, 68f, YardLook, DeliveryBlocks, "tenement").Build();
 
-        // A ticket house stands askew in the middle of the square, so that no two sides of it line up.
-        Yard square = Open("square", 46f, 68.3f, 132f, 124f, SquareLook, SquareBlocks, "facade_town");
-        square.Angled("square.house", TicketHouse, 7f, 5f, 28f, "wall_stone");
-
-        // The trams are blocks too: what is behind one is not drawn.
-        for (int i = 0; i < Trams.Length; i++)
+        // The buses are blocks too: what is behind one is not drawn.
+        Yard square = Open("square", 46f, 68.3f, 132f, 124f, StreetLook, SquareBlocks, "housefront_base");
+        for (int i = 0; i < Buses.Length; i++)
         {
-            square.Solid($"square.tram.{i + 1}", Trams[i].X0, Trams[i].Z0, Trams[i].X1, Trams[i].Z1, "train_side");
+            square.Solid($"square.bus.{i + 1}", Buses[i].X0, Buses[i].Z0, Buses[i].X1, Buses[i].Z1, "bus_side");
         }
 
         square.Build();
@@ -89,22 +90,19 @@ public static partial class Streets
 
         // From the delivery yard to the square; from the square to the park; from the park to the lanes.
         c.Way(null, null, 86f, 68.15f, true, 2.4f, 2.8f, Iron);
-        c.Way(null, null, 102f, 124.15f, true, 4f, 3f);
+        c.Way(null, null, 100.6f, 124.15f, true, 4f, 3f);
         c.Way(null, null, 55.85f, 159f, false, 1.8f, 2.4f, Iron);
         BuildCover(c);
     }
 
-    /// <summary>The two trams standing in the square.</summary>
-    private static readonly Block[] Trams = [new(70f, 80f, 72.6f, 94f), new(95.4f, 80f, 98f, 94f)];
-
-    /// <summary>The middle of the ticket house in the tram square.</summary>
-    public static readonly Vector2 TicketHouse = new(84f, 88f);
+    /// <summary>The two buses standing at the kerb by the crossroads.</summary>
+    private static readonly Block[] Buses = [new(62f, 88f, 64.6f, 98f), new(103.4f, 70f, 106f, 80f)];
 
     /// <summary>What there is to get behind, as plain boxes.</summary>
     private static void BuildCover(City c)
     {
-        // Registry Street: a tram at its stop, the news stand, two parked cars.
-        c.Stand("street.tram", 32f, 9.2f, 44f, 11.8f, 3.1f, "train_side", 3f);
+        // Registry Street: a bus at its stop, the news stand, two parked cars.
+        c.Stand("street.bus", 33f, 6f, 43f, 8.6f, 3.6f, "bus_side", 3.6f);
         c.Stand("street.stand", 22f, 16f, 24.4f, 17.6f, 2.3f, "joinery");
         c.Stand("street.car.1", 11f, 15.8f, 15.2f, 17.6f, 1.35f, "car_paint");
         c.Stand("street.car.2", 55f, 7f, 59.2f, 8.8f, 1.35f, "car_paint");
@@ -112,12 +110,9 @@ public static partial class Streets
         c.Stand("delivery.crates", 76f, 62f, 78.4f, 64.4f, 1.3f, "crate_wood");
         c.Stand("delivery.bins", 90.4f, 56f, 91.8f, 59f, 1.3f, "crate_metal");
 
-        // The square: stalls, and low walls to sit on.
+        // The crossroads: two barrows.
         c.Near("square.stall.1", 78f, 74f, 3f, 1.6f, 1.2f, "crate_wood");
-        c.Near("square.stall.2", 90f, 76f, 3f, 1.6f, 1.2f, "crate_wood");
-        c.Near("square.wall.1", 88f, 97f, 4f, 0.8f, 0.9f, "wall_stone");
-        c.Near("square.wall.2", 74f, 99f, 5f, 0.8f, 0.9f, "wall_stone");
-        c.Near("square.wall.3", 106f, 82f, 0.8f, 4f, 0.9f, "wall_stone");
+        c.Near("square.stall.2", 74f, 101f, 3f, 1.6f, 1.2f, "crate_wood");
 
         // The park: hedges you can crouch behind, the bandstand's floor, the pond's kerb.
         (float X0, float Z0, float X1, float Z1)[] hedges =
