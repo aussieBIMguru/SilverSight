@@ -1,6 +1,6 @@
 # R42: STREETS
 
-*Written 27 Dec 2026 · Milestone M15, Act Two mission 2 ◆ · Unattended · Status: Play-test (built 28 Dec 2026) · After R41*
+*Written 27 Dec 2026 · Milestone M15, Act Two mission 2 ◆ · Unattended · Status: Closed (built, played and passed by Gavin, 28 Dec 2026) · After R41*
 
 ## Goal
 
@@ -146,9 +146,13 @@ The bot after it, out of 24: Agent 17 (was 23), Secret Agent 5 (was 6), Covert 1
 
 Looked at in stills: the doors at fifteen dead ends, and the helipad.
 
+**28 Dec 2026, Gavin, third play:** "fantastic that feels better, comfortably passed agent/secret with good amount of resistance and action, covert got me but felt about right. Close out and commit, we return to raid tomorrow"
+
+- Passed. **A mark for RAID and after:** this is what felt right to him, with the bot out 17 times in 24 on Agent (average), 5 on Secret Agent (good) and 19 on Covert (near-perfect). He passed Agent and Secret comfortably, so the bot is a poorer player than he is.
+
 ## Result
 
-STREETS is built, from the Registry's door to the helicopter, on all three clearances, and is on the desk (`--bay streets`). Gavin has played it once; what he said and what was done are above.
+STREETS is built, from the Registry's door to the helicopter, on all three clearances, and is on the desk (`--bay streets`). Gavin has played it three times and passed it; what he said and what was done are above.
 
 **Looked at in stills:** all six stages dressed, the vans, agents standing, a bystander down, the blood-red edge of being shot, the desk, all four spreads of the folder, the story pages.
 
