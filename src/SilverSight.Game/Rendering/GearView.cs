@@ -29,6 +29,9 @@ public sealed class GearView : IDisposable
     private readonly Texture2D _coat, _cap, _jacket;
     private readonly PickupView _pickups;
 
+    /// <summary>How far the eye is drawn from where the last step left it, while a parachute hangs over it (<see cref="JumpDef"/>); zero otherwise.</summary>
+    public N.Vector3 WithTheEye { get; set; }
+
     /// <summary>How bright the land going by a moving level is drawn: moonlight on snow.</summary>
     private static readonly Vector3 PassingLight = new(0.2f, 0.23f, 0.3f);
     private readonly int[] _laserRooms;
@@ -367,6 +370,12 @@ public sealed class GearView : IDisposable
 
             // Scenery the sim moves (a car on a line) is drawn where the sim has it now.
             middle += state.PropShift[prop];
+            if (WithTheEye != N.Vector3.Zero && level.Def.Mission?.Jump is JumpDef jump && box.Id.StartsWith(jump.Canopy, StringComparison.Ordinal))
+            {
+                // Overhead and moving with the player, it has to keep time with the eye, which is drawn between steps.
+                middle += WithTheEye;
+            }
+
             Vector3 light = LightSampler.At(level, state, middle with { Y = box.Max.Y + 0.05f }, N.Vector3.UnitY, room).ToXna();
             if (tiled is not null)
             {

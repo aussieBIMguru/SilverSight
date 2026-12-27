@@ -563,6 +563,13 @@ public sealed class LevelView : IDisposable
     /// </summary>
     public float SkyFlash { get; set; }
 
+    /// <inheritdoc cref="GearView.WithTheEye"/>
+    public N.Vector3 WithTheEye
+    {
+        get => _gear.WithTheEye;
+        set => _gear.WithTheEye = value;
+    }
+
     /// <summary>How much of the outdoor fog's colour a full flash replaces with the lightning's, 0 to 1. A first guess.</summary>
     public const float LightningFogAmount = 0.55f;
 

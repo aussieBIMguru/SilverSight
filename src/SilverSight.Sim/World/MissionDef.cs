@@ -480,6 +480,9 @@ public sealed record MissionDef(string Title)
     /// <summary>Beams a friend on the radio holds off for the player, or null (RAID's vault).</summary>
     public BeamsDef? Beams { get; init; }
 
+    /// <summary>The parachute jump the mission ends with, or null (RAID's roof).</summary>
+    public JumpDef? Jump { get; init; }
+
     /// <summary>A fight with one man that ends in a choice, or null (LAIR).</summary>
     public DuelDef? Duel { get; init; }
 

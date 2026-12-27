@@ -146,6 +146,7 @@ public static partial class Raid
                 WarnRadio = "I can't hold them. Three seconds!",
                 LostRadio = "I've lost the beams for good. Over, under, and wait your turn.",
             },
+            Jump = new JumpDef([Air, Avenue], CanopyPrefix, CanopyAt),
             PartiesPressFrom = PlansParty,
             Parties =
             [
@@ -173,7 +174,7 @@ public static partial class Raid
                 new ObjectiveDef("servers", ObjectiveKind.Use, "Sabotage the three servers") { Targets = Racks, From = FromSecret, Radio = "Three gone. How very quiet it is." },
                 new ObjectiveDef("files", ObjectiveKind.Collect, "Find their four files") { Targets = Files, From = FromCovert },
                 new ObjectiveDef("plans", ObjectiveKind.Collect, "Take their plans from the vault") { Targets = [Plans], Radio = "Eaglet, these are for tonight. The roof. I'll see to the east stair." },
-                new ObjectiveDef("out", ObjectiveKind.Escape, "Jump from the roof") { Targets = [Air] },
+                new ObjectiveDef("out", ObjectiveKind.Escape, "Jump from the roof") { Targets = [Air, Avenue] },
             ],
         };
     }

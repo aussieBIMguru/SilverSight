@@ -84,6 +84,30 @@ public sealed class PlayerBody
     }
 
     /// <summary>
+    /// Moves the body through the air by itself for one step, in place of <see cref="Step"/>: hanging from a
+    /// parachute (<see cref="JumpDef"/>). Nothing pushes back; it stops, and says so, only where there is
+    /// no room to go to.
+    /// </summary>
+    public bool Fly(Level level, Vector3 offset)
+    {
+        PreviousPosition = Position;
+        PreviousHeight = Height;
+        _previousStepOffset = _stepOffset;
+        Grounded = false;
+        OnLadder = false;
+        Velocity = Vector3.Zero;
+        int room = level.FindRoom(Position + offset + Vector3.UnitY * 0.1f, Room);
+        if (room < 0)
+        {
+            return false;
+        }
+
+        Position += offset;
+        Room = room;
+        return true;
+    }
+
+    /// <summary>
     /// Turns the view towards a facing and a tilt, by no more than <paramref name="mostRadians"/>: for a
     /// staged moment in which the player's hands are off the controls and they are turned to look at
     /// something (JUNGLE's last moment).

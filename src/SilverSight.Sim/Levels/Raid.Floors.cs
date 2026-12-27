@@ -197,8 +197,9 @@ public static partial class Raid
         // The window cleaners' stage: a caged platform over the edge with a gate to it, and nothing on its far side.
         b.Box(Stage, Width, 10.8f, Width + 1.4f, 13.2f, y, y + 2.3f, Steel, room => Open(room) with { OpenSky = false, RailTexture = "gate_mesh", RailHeight = Parapet });
         b.Link(RoofMain, Stage, new DoorDef(DoorKind.Slide, "gate_mesh", OpenSeconds: 0.7f, HoldSeconds: 0f, Locked: true), head: y + 2.2f);
-        b.Box(Air, Width + 1.4f, 4f, 58f, 20f, PodiumY, PodiumY, Top, Open);
+        b.Box(Air, Width + 1.4f, 0f, AvenueX0, Depth, PodiumY, PodiumY, Top, Open);
         b.Link(Stage, Air);
+        BuildAvenue(b);
         foreach ((float x, float z) in ((float, float)[])[(10f, 5f), (24f, 18f), (37f, 9f)])
         {
             b.Lamp($"roof.lamp.{x:0}", RoofMain, new Vector3(x, y + 2.8f, z), Sodium, 9f);

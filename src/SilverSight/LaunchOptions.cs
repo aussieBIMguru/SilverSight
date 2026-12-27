@@ -56,6 +56,9 @@ public sealed record LaunchOptions
     /// <summary>Guards neither sense, decide nor walk; they still react to being hit.</summary>
     public bool FreezeGuards { get; init; }
 
+    /// <summary>Walk forward for the whole of <c>--time</c>: into a lift, or over an edge (RAID's roof).</summary>
+    public bool Forward { get; init; }
+
     /// <summary>Most guards to leave in the level; −1 leaves them all, 0 gives an empty rig.</summary>
     public int MaxGuards { get; init; } = -1;
 
@@ -308,6 +311,10 @@ public sealed record LaunchOptions
 
                 case "--frighten":
                     options = options with { Frighten = true };
+                    break;
+
+                case "--forward":
+                    options = options with { Forward = true };
                     break;
 
                 case "--freeze-guards":

@@ -39,6 +39,11 @@ public sealed partial class GameSim
             {
                 Devices.Status[i].Opened = true;
                 Devices.Status[i].State = Gear.DeviceState.Off;
+                if (Level.Def.Devices[i].Holds is { Length: > 0 } held)
+                {
+                    Devices.Give(ItemKind.Quest, key: held);
+                }
+
                 return true;
             }
         }

@@ -287,6 +287,7 @@ public sealed partial class GamePresenter : IDisposable
         _level.WaterY = sim.TideY;
         _level.SkyFlash = SkyFlash(sim);
         _level.Whiteout = sim.WhiteoutStrength;
+        _level.WithTheEye = sim.Jumping && request.FirstPerson ? camera.Eye - sim.ViewEye : N.Vector3.Zero;
         _level.Draw(target, camera, request.Look, _lights, sim.Seconds, sim.Figures, _effects, fieldOfView, sim.Guards, sim.Devices, sim.Thrown, sim.Weapons);
         int triangles = _level.TriangleCount;
 
@@ -303,7 +304,7 @@ public sealed partial class GamePresenter : IDisposable
 
         _lines.Draw(_level.View, _level.Projection);
 
-        if (request.FirstPerson)
+        if (request.FirstPerson && !sim.Jumping)
         {
             // The gun takes the light where the player stands: the room's, plus any beam he is caught in.
             N.Vector3 light = LightSampler.ForCharacter(sim.Level, sim.State, camera.Eye, camera.Room, out N.Vector3 towards);

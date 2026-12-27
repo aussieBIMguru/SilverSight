@@ -178,6 +178,12 @@ public sealed partial class GameSim
     /// <param name="wound">False for harm that isn't a bullet or a blast (a test bay's Hurt button): no mark, no thud.</param>
     private void HurtPlayer(float damage, Vector3 towardsHarm, Vector3 point, bool wound = true)
     {
+        if (Jumping)
+        {
+            // Over the edge is away: a man shooting down from the parapet must not take that back.
+            return;
+        }
+
         bool wasUp = !PlayerDead;
         Vitals.Hurt(damage, towardsHarm, Player.Position, Events);
 

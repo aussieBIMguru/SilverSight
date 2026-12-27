@@ -207,6 +207,10 @@ public enum SimEventKind
     WindowCrashed,
     /// <summary>A man who came in by a window has hit the floor. Subject is his figure.</summary>
     BreachLanded,
+    /// <summary>The player has gone over the edge with a parachute (<c>JumpDef</c>; RAID's roof).</summary>
+    JumpBegan,
+    /// <summary>The parachute has opened.</summary>
+    CanopyOpened,
 }
 
 /// <summary>One event.</summary>

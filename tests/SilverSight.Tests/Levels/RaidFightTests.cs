@@ -132,6 +132,7 @@ public sealed class RaidFightTests(ITestOutputHelper output)
         if (won && difficulty == Difficulty.Find("agent"))
         {
             _ = new WalkerBot(sim).WalkTo(43f, 12f, seconds: 6f);
+            TowerTests.Run(sim, 10f, () => sim.Mission.Outcome != MissionOutcome.Playing);
             won = sim.Mission.Outcome == MissionOutcome.Complete;
         }
 

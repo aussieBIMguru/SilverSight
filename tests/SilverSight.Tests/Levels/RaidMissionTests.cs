@@ -138,6 +138,7 @@ public sealed class RaidMissionTests(ITestOutputHelper output)
         player.Walk(RaidRun.RoofToGate);
         TowerTests.Run(sim, 2f);
         new SilverSight.Tests.Support.WalkerBot(sim).WalkTo(43f, 12f, seconds: 6f);
+        TowerTests.Run(sim, 10f, () => sim.Mission.Outcome != MissionOutcome.Playing);
         for (int i = 0; i < sim.Mission.Objectives.Count; i++)
         {
             output.WriteLine($"{sim.Mission.Objectives[i].Id}: {sim.Mission.StateOf(i)}");
@@ -347,5 +348,69 @@ public sealed class RaidMissionTests(ITestOutputHelper output)
         Assert.True(sim.Player.Position.X < Raid.Width, "Through a gate that should be shut.");
         Assert.NotEmpty(sim.Messages);
         Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
+    }
+
+    /// <summary>On the stage with everything done but leaving, and over the edge.</summary>
+    private static GameSim OverTheEdge()
+    {
+        GameSim sim = At("agent", 40.7f, Raid.FloorY(Raid.Roof), 12f, -MathF.PI / 2f);
+        TowerTests.SendGuardsAway(sim);
+        Assert.True(sim.WorkForPicture(Raid.Controller) && sim.WorkForPicture(Raid.Safe));
+        TowerTests.Run(sim, 0.2f);
+        sim.Player.Place(sim.Level, new Vector3(40.7f, Raid.FloorY(Raid.Roof), 12f), -MathF.PI / 2f);
+        for (int i = 0; i < 300 && !sim.Jumping; i++)
+        {
+            sim.Step(PlayerCommand.Idle with { Move = new Vector2(0f, 1f) }, RaidRun.Step);
+        }
+
+        Assert.True(sim.Jumping, $"Still at {sim.Player.Position}.");
+        return sim;
+    }
+
+    [Fact]
+    public void TheJump_OpensTheCanopy_TurnsDownTheAvenue_AndOnlyThenIsItOver()
+    {
+        GameSim sim = OverTheEdge();
+        JumpDef jump = sim.Level.Def.Mission!.Jump!;
+        int canopy = Enumerable.Range(0, sim.Level.Props.Count).First(i => sim.Level.Props[i].Def.Id.StartsWith(jump.Canopy, StringComparison.Ordinal));
+        float start = sim.Player.Position.Y, lowest = start, health = sim.Vitals.Health;
+        Assert.True(sim.State.PropGone[canopy]);
+        while (sim.Mission.Outcome == MissionOutcome.Playing && sim.JumpSeconds < 20f)
+        {
+            Assert.Equal(sim.CanopyOpen, !sim.State.PropGone[canopy]);
+            sim.Step(PlayerCommand.Idle, RaidRun.Step);
+            lowest = MathF.Min(lowest, sim.Player.Position.Y);
+        }
+
+        output.WriteLine($"From {start:0} m to {sim.Player.Position} in {sim.JumpSeconds:0.0} s.");
+        Assert.Equal(MissionOutcome.Complete, sim.Mission.Outcome);
+        Assert.InRange(sim.JumpSeconds, jump.Seconds - 0.1f, jump.Seconds + 0.1f);
+        Assert.InRange(lowest, 3f, 15f);
+        Assert.InRange(sim.Player.Position.X, 52f, 68f);
+        Assert.True(sim.Player.Position.Z < -20f);
+        Assert.Equal(health, sim.Vitals.Health);
+        Assert.Contains(sim.Events, e => e.Kind == SimEventKind.CanopyOpened);
+
+        // What is still drawn behind the report must not drop out of the sky.
+        Vector3 hung = sim.Player.Position;
+        TowerTests.Run(sim, 1f);
+        Assert.Equal(hung, sim.Player.Position);
+    }
+
+    [Fact]
+    public void TheJump_CanBeCutShort_ButNotByWhatWasHeldGoingOver()
+    {
+        GameSim sim = OverTheEdge();
+        PlayerCommand fire = PlayerCommand.Idle with { Buttons = CommandButtons.Fire };
+        sim.Step(fire, RaidRun.Step);
+        for (int i = 0; i < 90; i++)
+        {
+            sim.Step(fire, RaidRun.Step);
+        }
+
+        Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
+        sim.Step(PlayerCommand.Idle, RaidRun.Step);
+        sim.Step(fire, RaidRun.Step);
+        Assert.Equal(MissionOutcome.Complete, sim.Mission.Outcome);
     }
 }

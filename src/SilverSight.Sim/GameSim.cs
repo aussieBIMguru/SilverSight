@@ -226,8 +226,8 @@ public sealed partial class GameSim
         int messagesBefore = Messages.Count;
 
         // Once the player is down nothing they press does anything; the world goes on without them.
-        // Nor in a mission's staged last moment (GameSim.Finale.cs).
-        PlayerCommand input = PlayerDead || FinaleHolds ? PlayerCommand.Idle : command;
+        // Nor in a mission's staged last moment (GameSim.Finale.cs), nor under a parachute (GameSim.Jump.cs).
+        PlayerCommand input = PlayerDead || FinaleHolds || Jumping ? PlayerCommand.Idle : command;
         DeadSeconds = PlayerDead ? DeadSeconds + stepSeconds : 0f;
         ShowInventory = input.IsHeld(CommandButtons.Inventory);
         StepBlasts(input, stepSeconds);
@@ -258,8 +258,18 @@ public sealed partial class GameSim
         PlayerCommand acted = SeatedCommand(Aim.Step(input, gunUp ? Weapons.Current?.Definition : null, stepSeconds));
         StepLean(input, stepSeconds);
         Player.SpeedScale = (1f + (Aim.Tuning.MoveScale - 1f) * Aim.Zoom) * WadeScale;
-        Player.Step(Level, State, acted, stepSeconds, Events);
-        StepFall();
+        if (Jumping)
+        {
+            StepJump(command.Buttons, stepSeconds);
+        }
+        else
+        {
+            Player.Step(Level, State, acted, stepSeconds, Events);
+            WatchTheEdge(command.Buttons);
+            StepFall();
+        }
+
+
         Vitals.Step(stepSeconds);
 
         switch (Weapons.Step(acted, stepSeconds))
@@ -454,7 +464,7 @@ public sealed partial class GameSim
         bool gunUp = Weapons.Phase is WeaponPhase.Ready or WeaponPhase.Firing or WeaponPhase.Changing && Weapons.Current?.Definition.Kind != WeaponKind.Tool;
         return new PlayerSeen(
             Player.Position, ViewEye, Player.Height, Player.Room, new Vector2(velocity.X, velocity.Z).Length(),
-            Player.Crouched, Player.Yaw, Aim.Direction(Player.Yaw, Player.Pitch), gunUp, !Vitals.IsDown, MathF.Abs(Lean) > 0.3f, Weapons.OpeningAGun);
+            Player.Crouched, Player.Yaw, Aim.Direction(Player.Yaw, Player.Pitch), gunUp, !Vitals.IsDown && !Jumping, MathF.Abs(Lean) > 0.3f, Weapons.OpeningAGun);
     }
 
     /// <summary>

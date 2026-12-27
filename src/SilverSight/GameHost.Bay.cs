@@ -175,7 +175,7 @@ public sealed partial class GameHost
 
         // Run the clock on, so a picture can catch a searchlight mid-sweep or a gun already raised.
         // Any buttons held are held through it: --hold fire --time 3 is three seconds after a shot.
-        PlayerCommand held = PlayerCommand.Idle with { Buttons = options.Hold };
+        PlayerCommand held = PlayerCommand.Idle with { Buttons = options.Hold, Move = options.Forward ? System.Numerics.Vector2.UnitY : System.Numerics.Vector2.Zero };
         int steps = (int)(runFor / stepSeconds);
         for (int i = 0; i < steps; i++)
         {

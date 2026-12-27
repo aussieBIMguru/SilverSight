@@ -572,6 +572,10 @@ public sealed partial class Mission
         {
             // Someone is half way through what they have to say, and is to have the last word.
         }
+        else if (atExit && othersDone && sim.Jumping && !sim.JumpOver)
+        {
+            // Still on the way down: over when the jump is.
+        }
         else if (atExit && othersDone)
         {
             Complete(sim, exit);

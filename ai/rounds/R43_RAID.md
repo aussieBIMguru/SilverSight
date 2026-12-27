@@ -92,7 +92,7 @@ The unknowns come first.
 | P0 | The lift, in plain boxes: control room, four cars, the two caged stops | A test rides it: never seen to jump, never out of the car early, always arrives | Done |
 | P1 | The whole building as boxes: dock, decks, 10 to 13, roof | One way up proved, stage by stage | Done |
 | P2 | The call, the vault's beams, objectives, people, parties, window ambush | A scripted player finishes on each clearance; fights measured | Done |
-| P3 | The jump and its scene | The edge can't be gone over before the plans are taken | |
+| P3 | The jump and its scene | The edge can't be gone over before the plans are taken | Done |
 | P4 | Dressing, theme, voices, dossier, desk | Five stills that aren't mistaken for TOWER | |
 | P5 | **Hostile review of RAID and of STREETS** (Gavin, 28 Dec): reviewers who did not build them, told to break them | Every finding is fixed with a test, or answered here with the reason it isn't | |
 
@@ -123,6 +123,8 @@ Seen on screen as bare boxes: the dock, the lower deck, lift control, stop 1 fro
 - **Fewer men than the first guesses,** mostly at the stops (5 on Secret Agent, 7 if warned), and vests and rifles either side of the lift, because nothing can be picked up from the cage.
 
 Seen on screen: the dock, both decks with torches, control, the car, floors 10 to 13, the roof. Not seen: the stops with the doors open and men in them. For P4: everything from 10 up is too dark.
+
+**P3, 28 Dec.** The jump is played in the level and not on a separate set (`JumpDef`, `GameSim.Jump.cs`): over the edge, 1.7 s of falling, the canopy, a swing round to the north and a glide down a lit avenue, 7.5 s in all. Fire, Use or Jump ends it after the first second, though not the press that was already down. Nothing can hurt you on the way, and no gun or HUD is drawn. `--at 40.7,50.4,12,270,0 --worked control.worm,vault.safe --forward --time 4` pictures any moment of it. Seen as stills; not seen moving.
 
 *Running the tests:* all of them take about a minute if the level tests are run from a Release build, in two parts, beside the rest in Debug, with `xUnit.MaxParallelThreads=4` each. The same tests, all of them.
 
