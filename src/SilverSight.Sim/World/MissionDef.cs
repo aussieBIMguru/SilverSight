@@ -215,7 +215,9 @@ public sealed record ObjectiveDef(string Id, ObjectiveKind Kind, string Text)
 
     /// <summary>
     /// For <see cref="AvoidRule.CivilianDeaths"/>: how many are allowed on each difficulty, easiest first.
-    /// A difficulty past the end of the list allows none.
+    /// A difficulty past the end of the list allows none. For <see cref="ObjectiveKind.Rescue"/> (SIEGE):
+    /// how many may die, easiest first, the last number standing for any harder; everyone else must be
+    /// safe, so that nobody alive is left behind.
     /// </summary>
     public int[] Allowed { get; init; } = [];
 
@@ -297,6 +299,16 @@ public sealed record MissionDef(string Title)
 
     /// <summary>Men on ropes who crash in through the windows as the player reaches a room (R40). Empty for none.</summary>
     public BreachDef[] Breaches { get; init; } = [];
+
+    /// <summary>Men waiting further on, warned or not by what the player has done by then (SIEGE's ground floor), or null.</summary>
+    public ReceptionDef? Reception { get; init; }
+
+    /// <summary>
+    /// The id of the objective that puts a friend on the radio, or null for one there from the start
+    /// (SIEGE: Hask, once he has reached the roof). Until it is done no radio line is said: a cue waits,
+    /// and what is done is only noted. Something <see cref="RadioCueDef.Seen"/> is not the radio.
+    /// </summary>
+    public string? RadioAfter { get; init; }
 
     /// <summary>Doors that are let go when an objective is done (SUMMIT's dome, shut until the dish is down). Empty for none.</summary>
     public UnlockDef[] Unlocks { get; init; } = [];

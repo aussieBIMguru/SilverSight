@@ -78,22 +78,24 @@ New: the balaclava head part, shadow operative and elite outfits, `door_barred`,
 | # | Phase | Done when | Status |
 |---|---|---|---|
 | P0 | The shell shared with ARCHIVE; roof stair; blocks and welds | ARCHIVE's file unchanged; the route walks end to end; a test shuts each stage | Done |
-| P1 | Hostage groups, freed upwards | Each group freed and gone; captor's clock tested | |
-| P2 | Operatives, elite, parties, the brake, the mission | A scripted player finishes on each clearance | |
+| P1 | Hostage groups, freed upwards | Each group freed and gone; captor's clock tested | Done |
+| P2 | Operatives, elite, parties, the brake, the mission | A scripted player finishes on each clearance | Done |
 | P3 | Damage, light, theme, radio lines, dossier sheet | Five stills that say "our own building, under attack" | |
 
 ## Done when
 
 - [ ] Every phase is done; 0 warnings; all tests pass
-- [ ] No way to the front door but the lift, and none to the lift but the cage, each held by a test
-- [ ] Every stage has somewhere to lay a trip bomb that somebody will walk into
-- [ ] Neither window ambush can be walked past, comes from behind, or lands on a hostage
-- [ ] The ground floor fight is tested both ways, and can be won on Covert without the surveillance
+- [x] No way to the front door but the lift, and none to the lift but the cage, each held by a test
+- [x] Every stage has somewhere to lay a trip bomb that somebody will walk into
+- [x] Neither window ambush can be walked past, comes from behind, or lands on a hostage
+- [x] The ground floor fight is tested both ways, and can be won on Covert without the surveillance
 - [ ] Seen on screen, or listed as not seen
 
 ## Progress log
 
 - **P0, 27 Dec 2026.** `Siege` starts from ARCHIVE's finished level and cuts it (`LevelCuts`), so ARCHIVE's own code only had constants opened up and its level is the same as before (tested). Added: the third flight and stair-head, the roof in four pieces, barred doors, welded hatches, falls of masonry, the braked hatch, seven breach windows. A fallen rank of cabinets sends you up the card index's first aisle and round under the windows. Twelve textures, two outfits. Tests: the whole route is walked, each of eight choke points shuts the way when closed, and the hatch stays shut until the brake is off. Twelve stills looked at: everything is where it should be, but above ground is **much too dark**; to be put right in P3 with the torch.
+- **P1, 27 Dec 2026.** Eight people held in four places, each with a name and a captor. Freed, they wait for their floor to clear and walk to the roof themselves (12 to 14 s from the first floor up); left a floor behind they count as safe. New rules, usable by any level: `HeldDef`, named deaths, one captor one clock, radio only after a named objective, `Rescue` that allows losses by clearance.
+- **P2, 27 Dec 2026.** 23 on duty on Secret Agent and up, 15 on Agent; seven by the windows (five on Agent); two parties; six on the ground floor in one of two ways. New rules: `Reception`, patient ambushes, a guard's own health, nerve and clearance, props that change when a machine is worked. Tested: the whole mission on each clearance; both ambushes on the way through, in view, and never on a hostage; the ground floor both ways; a trip bomb walked into on all seven stages. **Fought by a bot with no cover, bombs or grenades:** average on Agent out 7 times in 8; good on Secret Agent 2 in 8; near-perfect on Covert 5 in 6, with or without the surveillance. About three minutes a run, so a person should take ten or more. The first vest moved from Marsh's room up to Hask's: without it the good player died in the typing pool eight times in eight.
 
 ## Feedback
 

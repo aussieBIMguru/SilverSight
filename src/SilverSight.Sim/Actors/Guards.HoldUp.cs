@@ -31,7 +31,7 @@ public sealed partial class Guards
     {
         GuardState guard = _guards[index];
         FigureState body = _figures.States[guard.Figure];
-        if (guard.HasSpotted || guard.Notice >= 1f || !player.GunUp || !player.Alive || guard.Mind == GuardMind.RunForAlarm)
+        if (guard.Def.NeverYields || guard.HasSpotted || guard.Notice >= 1f || !player.GunUp || !player.Alive || guard.Mind == GuardMind.RunForAlarm)
         {
             guard.AimedAtFor = 0f;
             return false;

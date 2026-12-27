@@ -16,6 +16,9 @@ namespace SilverSight.Tests.Levels;
 internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed)
 {
     private const float Step = FighterBot.Step, PointMetres = 0.25f, ArriveMetres = 0.4f, StuckSeconds = 1.5f;
+    /// <summary>It lets go of Use this often, for things that want a fresh press; long enough to untie somebody (90 steps) in between.</summary>
+    private const int UseHoldSteps = 240;
+
     private readonly FighterBot _fighter = new(sim, skill, seed, weapon: 1);
     private readonly RoutePath _path = new();
     private long _steps;
@@ -111,19 +114,20 @@ internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed)
         return true;
     }
 
-    /// <summary>Goes to a place on the floor it is on, fighting on the way.</summary>
-    public bool GoTo(float x, float z, float seconds = 240f)
+    /// <summary>Goes to a place on the floor it is on, or at a height if one is given, fighting on the way.</summary>
+    public bool GoTo(float x, float z, float seconds = 240f, float? floorY = null)
     {
         Vector2 end = new(x, z);
         float left = seconds;
+        bool OnFloor() => floorY is not float y || MathF.Abs(sim.Player.Position.Y - y) < 0.5f;
         for (int plans = 0; plans < 40 && !Over && left > 0f; plans++)
         {
-            if (Vector2.Distance(Plan, end) < ArriveMetres)
+            if (Vector2.Distance(Plan, end) < ArriveMetres && OnFloor())
             {
                 return true;
             }
 
-            Vector3 target = new(x, sim.Player.Position.Y, z);
+            Vector3 target = new(x, floorY ?? sim.Player.Position.Y, z);
             int room = sim.Level.FindRoom(target + Vector3.UnitY * 0.5f, sim.Player.Room);
             if (room < 0 || sim.Player.Room < 0 || !sim.Guards.Planner.Plan(sim.Player.Position, sim.Player.Room, target, room, _path))
             {
@@ -182,7 +186,7 @@ internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed)
             }
         }
 
-        return !Over && Vector2.Distance(Plan, end) < ArriveMetres * 2f;
+        return !Over && Vector2.Distance(Plan, end) < ArriveMetres * 2f && OnFloor();
     }
 
     /// <summary>Faces a place at a height and holds Use until a thing is so, fighting if anybody shows.</summary>
@@ -199,7 +203,7 @@ internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed)
             float yaw = MathF.IEEERemainder(MathF.Atan2(-to.X, -to.Z) - sim.Player.Yaw, MathF.Tau);
             float pitch = MathF.Atan2(to.Y, MathF.Sqrt(to.X * to.X + to.Z * to.Z)) - sim.Player.Pitch;
             bool facing = MathF.Abs(yaw) < 0.05f && MathF.Abs(pitch) < 0.05f;
-            Tick(new PlayerCommand(Vector2.Zero, Math.Clamp(yaw, -0.2f, 0.2f), Math.Clamp(pitch, -0.2f, 0.2f), facing && _steps % 90 != 0 ? CommandButtons.Use : CommandButtons.None));
+            Tick(new PlayerCommand(Vector2.Zero, Math.Clamp(yaw, -0.2f, 0.2f), Math.Clamp(pitch, -0.2f, 0.2f), facing && _steps % UseHoldSteps != 0 ? CommandButtons.Use : CommandButtons.None));
         }
 
         return until();

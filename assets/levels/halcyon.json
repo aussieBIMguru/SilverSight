@@ -6352,6 +6352,7 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6365,6 +6366,7 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6378,6 +6380,7 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6391,6 +6394,7 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6404,6 +6408,7 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6417,6 +6422,7 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6430,6 +6436,7 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6443,6 +6450,7 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6456,6 +6464,7 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6469,6 +6478,7 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6482,6 +6492,7 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6495,6 +6506,7 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6508,6 +6520,7 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6521,6 +6534,7 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6543,11 +6557,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6570,11 +6588,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6597,11 +6619,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6624,11 +6650,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6651,11 +6681,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6678,11 +6712,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6708,11 +6746,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6735,11 +6777,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6762,11 +6808,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6789,11 +6839,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6816,11 +6870,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6843,11 +6901,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6870,11 +6932,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6900,11 +6966,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6929,11 +6999,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6959,11 +7033,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -6988,11 +7066,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -7018,11 +7100,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -7049,11 +7135,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -7081,11 +7171,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -7113,11 +7207,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -7142,11 +7240,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -7172,11 +7274,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -7202,11 +7308,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -7232,11 +7342,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -7261,11 +7375,15 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "NeverYields": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -7279,6 +7397,7 @@
         "Role": "Hostage",
         "Captor": "guard.mess",
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -7292,6 +7411,7 @@
         "Role": "Hostage",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       },
       {
@@ -7305,6 +7425,7 @@
         "Role": "Civilian",
         "Captor": null,
         "Follows": true,
+        "Held": null,
         "Round": []
       }
     ],
@@ -8135,6 +8256,8 @@
       "Torch": null,
       "Parties": [],
       "Breaches": [],
+      "Reception": null,
+      "RadioAfter": null,
       "Unlocks": [],
       "Restricted": [],
       "PassengerCover": false,

@@ -412,6 +412,34 @@ public sealed partial class Mission
         return false;
     }
 
+    /// <summary>Whether there is a friend on the radio yet (<see cref="MissionDef.RadioAfter"/>).</summary>
+    public bool RadioUp => Def?.RadioAfter is not string after || StateOf(after) == ObjectiveState.Done;
+
+    /// <summary>Why a rescue has failed: by name, where one of those it was about has died and has a name.</summary>
+    private string WhoIsDead(GameSim sim, int index)
+    {
+        Target[] targets = _targets[index];
+        for (int i = 0; i < targets.Length; i++)
+        {
+            if (targets[i].Type == TargetType.Figure && !sim.Figures.States[targets[i].Index].IsAlive && sim.People.NameOf(targets[i].Index) is string name)
+            {
+                return $": {name} IS DEAD";
+            }
+        }
+
+        // A rescue that names nobody is about everyone who is held.
+        for (int i = 0; targets.Length == 0 && i < sim.People.All.Count; i++)
+        {
+            int figure = sim.People.All[i].Figure;
+            if (!sim.Figures.States[figure].IsAlive && sim.People.NameOf(figure) is string name)
+            {
+                return $": {name} IS DEAD";
+            }
+        }
+
+        return ": THEY ARE DEAD";
+    }
+
     /// <summary>Records a verdict on an objective, and tells the player.</summary>
     private void Settle(GameSim sim, int index, ObjectiveState verdict)
     {
@@ -435,12 +463,12 @@ public sealed partial class Mission
             FailedBecause ??= objective.Text.ToUpperInvariant() + (_sealing ? ": SEALED OUT BY A DESTROYED READER" : _tooLate ? TooLateReason : objective.Kind switch
             {
                 ObjectiveKind.Use or ObjectiveKind.Open => ": IT WAS DESTROYED",
-                ObjectiveKind.Rescue or ObjectiveKind.Protect or ObjectiveKind.Capture => ": THEY ARE DEAD",
+                ObjectiveKind.Rescue or ObjectiveKind.Protect or ObjectiveKind.Capture => WhoIsDead(sim, index),
                 ObjectiveKind.Avoid => ": THE RULE WAS BROKEN",
                 _ => ": IT CANNOT BE DONE NOW",
             });
         }
-        else if (objective.Radio is not null)
+        else if (objective.Radio is not null && RadioUp)
         {
             sim.Messages.Add((Def?.Loudspeaker == true ? SpeakerPrefix : RadioPrefix) + objective.Radio.ToUpperInvariant());
         }

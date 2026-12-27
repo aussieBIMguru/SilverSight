@@ -47,7 +47,9 @@ public static partial class Siege
         BuildLift(b);
         BuildWindows(b);
         BuildLight(b, house);
-        BuildMission(b);
+        BuildDevices(b);
+        BuildPeople(b);
+        b.Mission = Mission();
 
         problems = b.Problems;
         return b.Build().Armed(soldiers: Weapons.Arsenal.Krieg.Id) with { Sky = house.Sky, NoFallDamage = house.NoFallDamage };

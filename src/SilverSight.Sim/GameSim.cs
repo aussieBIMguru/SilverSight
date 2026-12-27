@@ -77,8 +77,9 @@ public sealed partial class GameSim
 
         // Guards draw from their own stream, so a change to how they think never shifts where shots land.
         Guards = new Guards(level, State, Doors, Figures, new SimRandom(seed * 7919u + 17u), guardTuning);
+        Guards.LeaveOutBelow(Mission.RankOf(Difficulty.Name));
         Devices = new Devices(level, State, Doors, Guards);
-        Mission = new Mission(level, Difficulty);
+        Mission =new Mission(level, Difficulty);
         People = new People(level, State, Doors, Figures, Guards, Difficulty, Mission.SafeRooms(level), seed * 31u + 5u);
         if (!Difficulty.ArmourToFind)
         {
@@ -325,6 +326,7 @@ public sealed partial class GameSim
         StepBreaches();
         StepLockdown();
         StepUnlocks();
+        StepReception();
         StepChanges();
         StepTide(stepSeconds);
         StepStorm();

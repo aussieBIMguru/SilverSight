@@ -68,7 +68,8 @@ public static partial class Siege
     private static IEnumerable<PropDef> Kept(IEnumerable<PropDef> props) => props.Where(prop =>
         !(prop.Room == Typing && !prop.Scenery && prop.Min.X is > 1f and < 8.5f && prop.Max.Z < 4.2f)
         && !(prop.Room == Archive.Index && !prop.Scenery && prop.Min.X is > 16f and < 17f && prop.Max.Z < 3f)
-        && !(prop.Room is Typing or Archive.Index &&prop.Texture == "window_dark"));
+        && !(prop.Room == Watch && prop.Texture == "monitors")
+        && !(prop.Room is Typing or Archive.Index && prop.Texture == "window_dark"));
 
     /// <summary>
     /// The roof, cut round the stair's head, and the third flight of the main stair up to it. The roof's

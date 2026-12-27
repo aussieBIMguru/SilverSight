@@ -88,7 +88,7 @@ public sealed partial class Guards
             guard.FullMagazine = issued?.MagazineSize ?? (def.Guard.Kind == GuardKind.Officer ? PistolRounds : RifleRounds);
             guard.HeavyGun = issued?.Ammo == Weapons.AmmoKind.Magnum;
             figures.SetGun(i, guard.Gun);
-            figures.States[i].Health = Figures.FullHealth * Tuning.HealthScale;
+            figures.States[i].Health = Figures.FullHealth * Tuning.HealthScale * def.Guard.Health;
             guard.HabitIn = Tuning.HabitGapMin + (Tuning.HabitGapMax - Tuning.HabitGapMin) * random.NextFloat();
             guard.Magazine = guard.FullMagazine;
             guard.Grenades = def.Guard.Kind == GuardKind.Officer || def.Guard.Dummy ? 0 : Tuning.GrenadesEach;

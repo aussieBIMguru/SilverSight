@@ -23,6 +23,13 @@ public sealed record BreachDef(int Wave, BreachWay[] Ways)
     /// <summary>Seconds of boots on the brick and rope on the glass before the first of them swings; 0 for the clearance's own.</summary>
     public float WarnSeconds { get; init; }
 
+    /// <summary>
+    /// True for one that is never called off (SIEGE): it waits for as long as it takes for the player to
+    /// have the windows in view from the box, and for nobody the player is there to save to be in the room.
+    /// False gives up after <see cref="GameSim.BreachWaitSeconds"/>.
+    /// </summary>
+    public bool Patient { get; init; }
+
     /// <summary>Ids of more pads to land on, for when somebody is standing on a man's own.</summary>
     public string[] Spare { get; init; } = [];
 }

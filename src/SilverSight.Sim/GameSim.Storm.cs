@@ -117,7 +117,7 @@ public sealed partial class GameSim
             if (!body.IsDown && !body.Absent && Vector3.DistanceSquared(body.Position, at) <= metres * metres)
             {
                 ShotsHeard++;
-                if (Level.Def.Storm is not null)
+                if (Level.Def.Storm is { TellsOfShots: true })
                 {
                     Messages.Add(ShotHeardMessage);
                 }
@@ -153,7 +153,7 @@ public sealed partial class GameSim
             RadioCueDef cue = cues[i];
             bool inBox = cue.Box.Length == 4 && Player.Position.X >= cue.Box[0] && Player.Position.Z >= cue.Box[1] && Player.Position.X <= cue.Box[2] && Player.Position.Z <= cue.Box[3];
             bool now = cue.WhenDown is string who ? IsDown(who) : inBox || Array.IndexOf(cue.Rooms, room) >= 0;
-            if (!now || Seconds < cue.NotBefore)
+            if (!now || Seconds < cue.NotBefore || (!cue.Seen && !Mission.RadioUp))
             {
                 continue;
             }

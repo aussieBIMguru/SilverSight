@@ -48,7 +48,7 @@ public sealed partial class GameSim
 
             if (_changeBegan[i] < 0f)
             {
-                if (Mission.StateOf(change.After) != ObjectiveState.Done && !IsGone(change.WhenGone))
+                if (Mission.StateOf(change.After) != ObjectiveState.Done && !IsGone(change.WhenGone) && !DeviceWorked(change.WhenWorked))
                 {
                     continue;
                 }

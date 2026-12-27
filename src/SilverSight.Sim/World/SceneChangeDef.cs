@@ -26,6 +26,9 @@ public sealed record SceneChangeDef(string After)
     /// </summary>
     public string? WhenGone { get; init; }
 
+    /// <summary>The id of a device whose being worked brings the change as well, or null: for the same reason (SIEGE's surveillance, which anyone may restart).</summary>
+    public string? WhenWorked { get; init; }
+
     /// <summary>What the screen says as it happens; empty says nothing.</summary>
     public string Message { get; init; } = string.Empty;
 

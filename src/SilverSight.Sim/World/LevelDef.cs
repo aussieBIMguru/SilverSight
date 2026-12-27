@@ -366,6 +366,15 @@ public sealed record GuardDef(
 
     /// <summary>Set for a man in a nest: a marksman or a spotter, who watches a long way out from where he was put.</summary>
     public NestDef? Nest { get; init; }
+
+    /// <summary>The easiest clearance he is there on, by name (SIEGE): "agent" for all three, "secret", or "covert". On an easier one he is not in the level at all.</summary>
+    public string From { get; init; } = "agent";
+
+    /// <summary>What his health is multiplied by, on top of the clearance's own scale: plates and a visor (SIEGE's elite).</summary>
+    public float Health { get; init; } = 1f;
+
+    /// <summary>True for a man who never puts his hands up, however he is caught.</summary>
+    public bool NeverYields { get; init; }
 }
 
 /// <summary>
@@ -390,6 +399,9 @@ public sealed record FigureDef(
 
     /// <summary>For a hostage: true to follow the player once freed; false to run for the exit alone.</summary>
     public bool Follows { get; init; } = true;
+
+    /// <summary>For a hostage: their name on screen and how they go to safety while the player goes on (R41); null for the plain rules.</summary>
+    public HeldDef? Held { get; init; }
 
     /// <summary>
     /// For a civilian with somewhere to be: ids of pads they walk between in turn while nothing frightens

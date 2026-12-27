@@ -303,6 +303,13 @@ public sealed partial class Mission
         }
 
         int safe = sim.People.CountSafe(figures, out int dead, out int of);
+        if (objective.Allowed.Length > 0)
+        {
+            // Some may be lost, by clearance, but nobody left behind: done when everyone still alive is safe.
+            int allowed = objective.Allowed[Math.Min(_rank, objective.Allowed.Length - 1)];
+            return dead > allowed ? ObjectiveState.Failed : of > 0 && safe + dead >= of ? ObjectiveState.Done : ObjectiveState.Open;
+        }
+
         int needed = objective.Count > 0 ? Math.Min(objective.Count, of) : of;
         if (of - dead < needed)
         {

@@ -66,7 +66,20 @@ public sealed partial class GameSim
                 continue;
             }
 
-            if (WindowsInView(breach))
+            if (breach.Patient)
+            {
+                // It waits in the box for as long as it takes; out of the box it is as if it had never been.
+                if (breach.Box.Length > 0 && !PlayerWithin(breach.Box, breach.Heights))
+                {
+                    _breaches[i] = BreachWait.Idle;
+                }
+                else if (WindowsInView(breach) && !AnyoneToSaveInside(breach))
+                {
+                    _breaches[i] = BreachWait.Over;
+                    Spring(breach);
+                }
+            }
+            else if (WindowsInView(breach))
             {
                 _breaches[i] = BreachWait.Over;
                 Spring(breach);
@@ -78,6 +91,25 @@ public sealed partial class GameSim
                 BreachesCalledOff++;
             }
         }
+    }
+
+    /// <summary>Whether a hostage, held or freed, is in a room the men of a breach would land in.</summary>
+    private bool AnyoneToSaveInside(BreachDef breach)
+    {
+        foreach (BreachWay way in breach.Ways)
+        {
+            int room = Level.FindPad(way.Landing) is PadDef pad ? Level.FindRoom(pad.Position + Vector3.UnitY * 0.5f) : -1;
+            for (int p = 0; room >= 0 && p < People.All.Count; p++)
+            {
+                FigureState body = Figures.States[People.All[p].Figure];
+                if (People.All[p].Def.Role == FigureRole.Hostage && !body.IsDown && !body.Absent && body.Room == room)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Whether the player stands in a rectangle given as west, north, east, south, at a height within two if they are given.</summary>

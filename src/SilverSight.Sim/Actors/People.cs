@@ -63,6 +63,8 @@ public sealed class Person
     internal float Speed;
     internal float ReplanIn;
     internal bool Warned;
+    internal bool Threatened;
+    internal float AwayFor;
     internal bool Fleeing;
     internal int RoundAt;
     internal float RoundWait;
@@ -85,7 +87,7 @@ public sealed class Person
 /// starts, and are safe when they get there. A captor who has seen the player, with the player in the
 /// hostage's room, turns on his hostage and counts: a clock, never a coin toss. Civilians cower at a drawn gun or a shot.
 /// </summary>
-/// <remarks>How they walk is in <c>People.Walk.cs</c>.</remarks>
+/// <remarks>How they walk is in <c>People.Walk.cs</c>; those with names who go up by themselves, in <c>People.Held.cs</c>.</remarks>
 public sealed partial class People
 {
     /// <summary>Seconds of holding Use to free a hostage.</summary>
@@ -276,6 +278,11 @@ public sealed partial class People
             if (!body.IsAlive)
             {
                 HostagesDead += person.Def.Role == FigureRole.Hostage ? 1 : 0;
+                if (person.Def.Held is HeldDef lost)
+                {
+                    messages.Add($"{lost.Name} IS DEAD");
+                }
+
                 EndWarning(person);
                 person.State = PersonState.Dead;
                 body.GivesWay = false;
@@ -285,6 +292,16 @@ public sealed partial class People
             if (body.KnockedOut)
             {
                 EndWarning(person);
+                continue;
+            }
+
+            if (LeftToIt(person, body, player, stepSeconds))
+            {
+                // They have had the time to get there, and nobody is there to see that they had not.
+                person.State = PersonState.Safe;
+                person.Path.Clear();
+                body.Absent = true;
+                CountOneSafe(person, messages);
                 continue;
             }
 
@@ -358,7 +375,7 @@ public sealed partial class People
                     break;
 
                 case PersonState.Leaving:
-                    if (WayOutShut)
+                    if (WayOutShut || WaitsForClear(person))
                     {
                         // Nowhere to go yet: they stay where they were freed.
                         person.Path.Clear();
@@ -468,8 +485,12 @@ public sealed partial class People
         person.State = person.Def.Follows || !wayOut ? PersonState.Following : PersonState.Leaving;
         body.GivesWay = true;
         _figures.Play(person.Figure, Idle, 0.4f);
-        messages.Add(person.State == PersonState.Following ? "HOSTAGE FREED: THEY WILL FOLLOW YOU"
-            : WayOutShut ? "HOSTAGE FREED: THEY WILL WAIT UNTIL THE WAY OUT IS OPEN" : "HOSTAGE FREED: THEY ARE MAKING FOR THE WAY OUT");
+        messages.Add(FreedMessage(person));
+        if (person.Def.Held is { Says.Length: > 0 } speaks)
+        {
+            _guards.Spoken.Add(new SpokenLine(SpeakerOf(person.Figure), speaks.Says, body.Position + Vector3.UnitY * MouthHeight, Shout: false, Story: true));
+        }
+
         return true;
     }
 
@@ -512,12 +533,13 @@ public sealed partial class People
             bool inTheRoom = player.Alive && player.Room == body.Room && his.Room == body.Room;
             if (!person.Warned && inTheRoom && (captor.HasSpotted || _guards.AlarmOn))
             {
-                person.Warned = true;
+                WarnedForAll(person.Captor);
+                person.Threatened = true;
                 person.WarningLeft = _warningSeconds;
                 captor.TurnedOnHostage = true;
                 captor.HostageAt = body.Position;
                 _guards.Spoken.Add(new SpokenLine(person.Captor, HostageThreat[0], his.Position, Shout: true));
-                messages.Add("A HOSTAGE IS IN DANGER");
+                messages.Add(person.Def.Held is HeldDef held ? $"{held.Name} IS IN DANGER" : "A HOSTAGE IS IN DANGER");
             }
 
             return;
@@ -534,14 +556,20 @@ public sealed partial class People
         mission.NoteGuardHit(person.Figure, tick);
         events.Add(new SimEvent(SimEventKind.GuardFired, person.Captor, _guards.MuzzleOf(person.Captor), 60f, Vector3.Normalize(body.Position + Vector3.UnitY - _guards.MuzzleOf(person.Captor))));
         _figures.Hurt(person.Figure, 1000f, seconds, events);
-        messages.Add("A HOSTAGE HAS BEEN KILLED");
+        if (person.Def.Held is null)
+        {
+            // Someone with a name is said to be dead by it, whoever's doing it was (Step, above).
+            messages.Add("A HOSTAGE HAS BEEN KILLED");
+        }
     }
 
     private void EndWarning(Person person)
     {
         person.WarningLeft = 0f;
-        if (person.Captor >= 0)
+        if (person.Threatened)
         {
+            // Only the one he turned on lets him off: he may hold others too.
+            person.Threatened = false;
             _guards.All[person.Captor].TurnedOnHostage = false;
         }
     }
@@ -659,7 +687,6 @@ public sealed partial class People
             return;
         }
 
-        HostagesSafe++;
-        messages.Add($"HOSTAGE SAFE: {HostagesSafe} OF {Hostages}");
+        CountOneSafe(person, messages);
     }
 }

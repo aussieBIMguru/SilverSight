@@ -97,6 +97,12 @@ public sealed record StormDef
     /// </summary>
     public float LoudShotMetres { get; init; }
 
+    /// <summary>
+    /// True where hiding shots under the thunder is what the mission is about, so the screen says when one
+    /// is heard. False for a storm that is only weather (SIEGE, which is a fight from the first minute).
+    /// </summary>
+    public bool TellsOfShots { get; init; } = true;
+
     /// <summary>Seconds a flash lights the sky for: two strokes, the second fading.</summary>
     public float FlashSeconds { get; init; } = 0.6f;
 
