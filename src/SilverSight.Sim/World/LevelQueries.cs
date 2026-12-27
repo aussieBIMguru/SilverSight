@@ -170,7 +170,7 @@ public sealed partial class Level
         for (int hop = 0; hop < MaxRayRooms; hop++)
         {
             Room room = _rooms[roomIndex];
-            smoked |= state is not null && state.Smoke[roomIndex] > 0f;
+            smoked |= state is not null && state.SmokeHides(roomIndex);
 
             // Where the ray leaves the outline: the nearest edge it crosses heading outward.
             float exit = float.MaxValue;

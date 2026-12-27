@@ -1,6 +1,6 @@
 # R40: Act Two's armoury
 
-*Written 27 Dec 2026 · Milestone M14 · Unattended · Status: Play-test (built 27 Dec 2026, on Opus) · After R39*
+*Written 27 Dec 2026 · Milestone M14 · Unattended · Status: Closed (built and played 27 Dec 2026, on Opus) · After R39*
 
 ## Goal
 
@@ -112,6 +112,18 @@ Whether 0.9 s to switch is a choice or a nuisance; whether the beam can be seen 
 
 ## Feedback
 
+Gavin played the bay and heard the riffs, 27 Dec 2026.
+
+| His words | Kind | What was done |
+|---|---|---|
+| "i like the drive of hammer and the general notes of leap, if a bit too all over the shop" | Design | Two more riffs: *surge*, now in use, and *charge* (D-259). **Not heard** |
+| "The items and crash in work really well, new guns are great" | Passed | |
+| "Eaglet generally uses that pistol vs the old ones, sparrow uses older armaments" | Design | As planned; made a rule (D-256) |
+| "The smoke bomb was pretty intense, lasts too long, should moreso be a way to get through or out of a pickle for 5s or so maybe, if not 8s with gradual dissipation from 5-10s" | Tuning | `SmokeSeconds` 30 → 10, thinning over the last 5 (was 4); sight comes back with 2 s left; one sees 3.4 m in it (was 2.4) |
+| "Ideally guards stop and vaguely wander, currently they all sort of bunched together which was weird" | Bug | The bomb's hiss was a noise to go and look at, so all who heard it went to it. In smoke they now stop and wander apart (`Guards.Smoke.cs`, D-258) |
+| "Everything else looks good" | Passed | |
+| Act Two as a dossier tab beside Act One, room for a third, left and right between them | New | In R45's file (D-261) |
+
 ## Result
 
 Everything Part 1 needs is in `--bay armoury`: `dotnet run --project src/SilverSight -- --bay armoury`.
@@ -119,11 +131,13 @@ Everything Part 1 needs is in `--bay armoury`: `dotnet run --project src/SilverS
 - **Slots:** 1 the Crimson 8, 2 the suitcase, 3 trip bombs, 4 flashbangs, 5 stun grenades, 6 the smoke bomb. **V** fits or takes off the silencer, and opens or shuts the case.
 - **Where:** the corridor ahead of you is for trip bombs, the room past it for flash, stun and smoke. The room to the right has three windows and a button on its south wall: press it and turn round. Three men come each time, three times over.
 
-**Eaglet's riff.** `artifacts/eaglet/` has nine files, not in git; `dotnet run --project src/SilverSight -- --dump-riffs` writes them again. Each riff is played alone, with the band, and with Sparrow's (two bars each in turn, then both at once).
+**Eaglet's riff.** `artifacts/eaglet/` has three files for each, not in git; `dotnet run --project src/SilverSight -- --dump-riffs` writes them again. Each riff is played alone, with the band, and with Sparrow's (two bars each in turn, then both at once).
 
 | `EagletPick` | Name | Shape |
 |---|---|---|
-| 0, used until Gavin picks | leap | Jumps an octave off the beat, falls through the chord, and is into the second bar early |
+| 3, **in use** | surge | Hammer's rhythm, leap's notes: one jump to the octave, then down; a breath at the end of each bar |
+| 4 | charge | Surge without the breath |
+| 0 | leap | Jumps an octave off the beat, falls through the chord, and is into the second bar early |
 | 1 | hammer | Knocks on the root in threes and a two, a step higher each time |
 | 2 | dive | Misses the first beat, runs down, climbs back |
 

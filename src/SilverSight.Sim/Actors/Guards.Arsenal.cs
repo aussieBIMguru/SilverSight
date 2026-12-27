@@ -75,7 +75,7 @@ public sealed partial class Guards
         GuardState guard = _guards[index];
         Vector2 push = new(body.Position.X - from.X, body.Position.Z - from.Z);
         push = push.LengthSquared() > 1e-6f ? Vector2.Normalize(push) : Vector2.Zero;
-        bool unaware = !guard.HasSpotted || guard.Blind || guard.Mind == GuardMind.HandsUp;
+        bool unaware = !guard.HasSpotted || guard.Blind || guard.Lost || guard.Mind == GuardMind.HandsUp;
         if (!unaware)
         {
             NoteHurt(index, from);

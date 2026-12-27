@@ -190,7 +190,7 @@ public sealed class BurstTests
     }
 
     [Fact]
-    public void ASmokeBomb_GoesOffWhereItFirstLands_AndHidesTheRoomForThirtySeconds()
+    public void ASmokeBomb_GoesOffWhereItFirstLands_AndHidesTheRoomForEightSeconds_ThenIsGoneInTen()
     {
         Level level = Hall(b => b.Guard("g", "hall", new Vector3(5f, 0f, 5f), -90f, Soldier()));
         GameSim sim = With(Arsenal.SmokeBomb, level);
@@ -205,12 +205,68 @@ public sealed class BurstTests
         Assert.True(sim.Level.HasLineOfSight(sim.State, his, sim.Player.Eye, 0));
 
         sim.Guards.Frozen = false;
-        Run(sim, 3f);
+        Run(sim, 7.8f);
         Assert.False(sim.Guards.All[0].SeesPlayer);
+        Assert.False(sim.Level.HasClearSight(sim.State, his, sim.Player.Eye, 0));
 
-        Run(sim, GameSim.SmokeSeconds - 2.8f);
-        Assert.Equal(0f, sim.State.Smoke[0]);
+        // Thin enough to see through, and still there; then gone.
+        Run(sim, 0.4f);
+        Assert.True(sim.State.Smoke[0] > 0f);
         Assert.True(sim.Level.HasClearSight(sim.State, his, sim.Player.Eye, 0));
+        Run(sim, 2f);
+        Assert.Equal(0f, sim.State.Smoke[0]);
+    }
+
+    [Fact]
+    public void GuardsInSmoke_StopAndWanderAbout_AndDoNotGatherAtTheBomb()
+    {
+        for (uint seed = 1; seed <= 4; seed++)
+        {
+            float z = 1.5f + seed * 0.2f;
+            GameSim sim = With(Arsenal.SmokeBomb, Hall(b =>
+            {
+                for (int i = 0; i < 5; i++)
+                {
+                    b.Guard($"g{i}", "hall", new Vector3(4f + i * 2.4f, 0f, i % 2 == 0 ? z : 10f - z), 90f, Soldier());
+                }
+            }));
+            Vector3 bomb = Throw(sim);
+            Vector3[] from = [.. Enumerable.Range(0, 5).Select(i => Body(sim, i).Position)];
+            Run(sim, 0.2f);
+            Assert.All(sim.Guards.All, guard => Assert.True(guard.Lost));
+
+            float[] walked = new float[5];
+            float fastest = 0f;
+            for (float t = 0f; t < 7f; t += Step)
+            {
+                Vector3[] before = [.. Enumerable.Range(0, 5).Select(i => Body(sim, i).Position)];
+                sim.Step(PlayerCommand.Idle, Step);
+                for (int i = 0; i < 5; i++)
+                {
+                    float moved = PlanDistance(before[i], Body(sim, i).Position);
+                    walked[i] += moved;
+                    fastest = MathF.Max(fastest, moved / Step);
+                }
+            }
+
+            Assert.All(walked, metres => Assert.True(metres > 0.8f, $"seed {seed}: one stood still ({metres:0.0} m)."));
+            Assert.True(fastest < 1.5f, $"seed {seed}: somebody ran ({fastest:0.0} m/s).");
+            Assert.True(Enumerable.Range(0, 5).Count(i => PlanDistance(Body(sim, i).Position, bomb) < 2f) <= 2, $"seed {seed}: gathered at the bomb.");
+
+            // It lifts: they look about from where they are, and still don't gather.
+            Run(sim, 3f);
+            Assert.All(sim.Guards.All, guard => Assert.False(guard.Lost));
+            float closest = float.MaxValue;
+            for (int i = 0; i < 5; i++)
+            {
+                for (int k = i + 1; k < 5; k++)
+                {
+                    closest = MathF.Min(closest, PlanDistance(Body(sim, i).Position, Body(sim, k).Position));
+                }
+            }
+
+            Assert.True(closest > 0.9f, $"seed {seed}: {closest:0.0} m apart.");
+        }
     }
 
     [Fact]

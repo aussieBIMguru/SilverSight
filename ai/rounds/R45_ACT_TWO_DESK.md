@@ -10,6 +10,7 @@ SIEGE to COUNTER are played from the desk as Act Two's first four cases, with th
 
 | Question | Answer | By |
 |---|---|---|
+| How are the acts shown? | Act Two is a tab on the dossier to the right of Act One's, with room for an Act Three. Going left or right takes you between acts | Gavin, 27 Dec 2026 |
 | When does Act Two open? | Once Act One is beaten; the credits say "ACT 2 UNLOCKED" where they said tokens were pending | Gavin |
 | At which clearance? | COUNTDOWN closed at any; SIEGE is then open at all three | Claude, default |
 | How is it kept from the public until it's finished? | One constant, `Cases.ActTwoReady`, false in a release build; `--act-two` shows it. The credits' last line hangs on the same constant | Claude, default |
@@ -18,7 +19,7 @@ SIEGE to COUNTER are played from the desk as Act Two's first four cases, with th
 ## In scope
 
 - **Acts.** `Cases.ActTwo` beside `Cases.Campaign`: sixteen entries, four built and twelve sealed. `StateOf`, `CampaignBest` and `CampaignFinished` take an act. `MissionOf` and `LevelOf` each name every level in a switch: fold them into one table before adding sixteen more lines to both.
-- **The drawer.** ACT ONE and ACT TWO once COUNTDOWN is closed. The card shows a count for each.
+- **The tabs** (Gavin). ACT ONE and, once COUNTDOWN is closed, ACT TWO to its right; left and right go between them, and a third fits beside them without the row being laid out again. No tab says ACT THREE until there is one ◇. Left and right already turn an open dossier's pages, so the acts change on the list of cases, and at an open book's first and last page ◇. The card shows a count for each act.
 - **The story folder.** A second book for Act Two with its own `StoryProgress`: sixteen tabs, twelve locked. No line of it can be reached from Act One's folder.
 - **The bonus.** FLEDGLING's folder, sealed until BUNKER is closed.
 - **Dossiers** for the four in Act Two's hands (`ACT2_STORY.md` §3), each with a site photograph.

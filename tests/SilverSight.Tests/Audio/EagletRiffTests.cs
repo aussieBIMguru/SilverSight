@@ -17,8 +17,7 @@ public sealed class EagletRiffTests
     [Fact]
     public void EachCandidate_IsTwoBarsOfFour_InOrder_WithNoNoteOverAnother()
     {
-        Assert.Equal(3, Music.EagletCandidates.Count);
-        Assert.InRange(Music.EagletPick, 0, 2);
+        Assert.InRange(Music.EagletPick, 0, Music.EagletCandidates.Count - 1);
         Assert.Same(Music.EagletCandidates[Music.EagletPick].Notes, Music.EagletMotif);
         foreach (Music.EagletCandidate riff in Music.EagletCandidates)
         {
@@ -59,6 +58,18 @@ public sealed class EagletRiffTests
         // Its outline: up, down or level from each note to the next.
         Assert.Equal(all.Length, all.Select(riff => string.Join(',', riff.Skip(1).Select((note, i) => Math.Sign(note.Note - riff[i].Note)))).Distinct().Count());
         Assert.All(all.Skip(1), riff => Assert.True(riff.Count > Sparrows.Count, "Busier than Sparrow's: he is the restless one."));
+    }
+
+    [Fact]
+    public void TheOneInUse_KnocksLikeHammer_AndJumpsAboutLessThanLeap()
+    {
+        // Gavin: "the drive of hammer and the general notes of leap, if a bit too all over the shop".
+        static IReadOnlyList<(int Note, float At, float For)> Named(string name) => Music.EagletCandidates.Single(riff => riff.Name == name).Notes;
+        static int Repeats(IReadOnlyList<(int Note, float At, float For)> riff) => riff.Skip(1).Where((note, i) => note.Note == riff[i].Note).Count();
+        static double Step(IReadOnlyList<(int Note, float At, float For)> riff) => riff.Skip(1).Select((note, i) => Math.Abs(note.Note - riff[i].Note)).Average();
+        Assert.True(Repeats(Music.EagletMotif) >= Repeats(Named("hammer")));
+        Assert.True(Step(Music.EagletMotif) < Step(Named("leap")));
+        Assert.True(Music.EagletMotif.Select(note => note.Note).Distinct().Intersect(Named("leap").Select(note => note.Note)).Count() >= 6);
     }
 
     [Fact]

@@ -126,7 +126,7 @@ One new button changes the weapon in your hand: silencer on or off for the Crims
 |---|---|---|---|
 | **Trip bomb** (3) | SIEGE | Stick it on a wall or door frame; a beam crosses to the far side, up to 4 m. Any enemy sets it off, and so do you unless you **jump** it. Hold Use to take back one that hasn't gone off. Freed hostages step over it ◆ | `DeviceDef.Trip`, but placed anywhere |
 | **Stun grenade** (4) | STREETS | Everyone within 4.5 m with a clear line goes down, unhurt. A stunned bystander isn't a casualty ◇ | `TrapKind.Dazzle`, the grenade |
-| **Smoke bomb** (1) | RAID | Fills one room for 30 s. Nobody sees in, out or through | The Kettle's steam |
+| **Smoke bomb** (1) | RAID | Fills one room for about 8 s, thinning from 5 and gone by 10: a way through, or out of a corner ◆. Nobody sees in, out or through, and guards in it stop and wander | The Kettle's steam |
 | **Night vision goggles** | COUNTER | Green, grainy, and you see in the dark. Bright light and flashes white them out | New |
 | **Radar and scanner** | AIRPORT | Beeps faster as a courier gets nearer. Hold on a person to scan: right puts a small mark over them, wrong wastes a charge | New |
 
@@ -207,7 +207,7 @@ People, on top of [`LOOKS.md`](LOOKS.md) ◆ ("more guard and NPC/civilian looks
 
 ## 6. The desk and the save file
 
-- **The drawer opens on an act** once COUNTDOWN is closed: ACT ONE and ACT TWO, each with its own sixteen folders and bonus ◇.
+- **An act is a tab on the dossier** ◆: ACT TWO to the right of ACT ONE, with room for a third. Left and right go between them. It appears once COUNTDOWN is closed, with its own sixteen folders and bonus ◇.
 - **Its own ladder.** `CaseLadder` already works from any list. SIEGE is open at every clearance.
 - **Ids are `act2.siege` and so on**, never `case.17`: an id is kept in save files and never changes (D-185).
 - **FLEDGLING** is sealed until BUNKER is closed. PLATFORM stays as it is.

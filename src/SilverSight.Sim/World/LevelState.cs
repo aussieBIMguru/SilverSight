@@ -94,6 +94,12 @@ public sealed class LevelState
     /// </summary>
     public float[] Smoke { get; }
 
+    /// <summary>With this many seconds or fewer left, smoke is thin enough to be seen through. First guess.</summary>
+    public const float SmokeThinSeconds = 2f;
+
+    /// <summary>Whether a room's smoke still hides what is in it and beyond it. While it thins away at the end, it doesn't.</summary>
+    public bool SmokeHides(int room) => Smoke[room] > SmokeThinSeconds;
+
     /// <summary>
     /// For a level meant to be moving: how far the land has gone by so far, in metres, and how fast the
     /// level is going as a share of its full speed (1 until something brakes it).

@@ -6,12 +6,12 @@
 
 - **The game is complete:** sixteen missions, a bonus mission (PLATFORM), three difficulties, the ending and the credits. Gavin has played it through on Secret Agent and loved the credits. The radio, Varrick's loudspeakers and COUNTDOWN's timings are heard and passed ("all sounds good", 26 Dec 2026).
 - **[R39](rounds/R39_GUARD_SENSE.md) is done, and Gavin has passed it** ("that worked perfectly", 27 Dec 2026). Guards answer fire as a group, one man checks a body, and head shots stagger by clearance. LAIR is harder for the bots on Secret and Covert Agent.
-- **[R40](rounds/R40_ARMOURY_TWO.md), Act Two's armoury, is built and waiting for Gavin to play** (`--bay armoury`): the Crimson 8 and its silencer, the suitcase gun, trip bombs, flashbang, stun, smoke, the window ambush, and three candidates for Eaglet's riff. **Next is R41, SIEGE, and it wants the riff picked first** (`artifacts/eaglet/`, then `Music.EagletPick`).
-  - **Not heard:** every new sound and all three riffs. **Not seen on screen:** any of it moving (stills only), the new pickups lying in a level, 4:3.
+- **[R40](rounds/R40_ARMOURY_TWO.md), Act Two's armoury, is done and Gavin has played it** (`--bay armoury`; "The items and crash in work really well, new guns are great", 27 Dec 2026): the Crimson 8 and its silencer, the suitcase gun, trip bombs, flashbang, stun, smoke, the window ambush. His feedback is in: smoke is 10 seconds and thins from 5, and men caught in it stop and wander. **He hasn't seen that change yet, nor heard the riff written from his notes** (*surge*, in use; *charge* is the other; `artifacts/eaglet/`, `Music.EagletPick`).
+- **[R41](rounds/R41_SIEGE.md), SIEGE, is being built, unattended** (`--bay siege`). Its questions are settled in the file.
 - **[R38](rounds/R38_RELEASE.md) is done:** the public release. README, licences, installer, icon, issue templates. Version 1.0.0.
 - **The repository takes no pull requests;** ideas and bugs come in as issues (`CONTRIBUTING.md`).
 - **Act Two:** sixteen more missions and a bonus, planned on 27 Dec 2026. Only its armoury is built; no mission is. [`ACT2.md`](ACT2.md) is the brief, [`ACT2_STORY.md`](ACT2_STORY.md) the plot; R40 to R45 are written and in the table in [`KICKOFF.md`](KICKOFF.md). Nothing a player of Act One can reach has changed for it, but for one picture: steam now hides men as well as walls (D-250).
-- **State:** 0 warnings, 3057 tests pass and one measurement is skipped by design (two to three minutes in Debug with the duel's rows, `LairPlayTests.TheDuel_IsWonByWhoItShouldBe`, run as processes of their own). Work is committed on `develop`; Claude never pushes.
+- **State:** 0 warnings, 3059 tests pass and one measurement is skipped by design (two to three minutes in Debug with the duel's rows, `LairPlayTests.TheDuel_IsWonByWhoItShouldBe`, run as processes of their own). Work is committed on `develop`; Claude never pushes.
 
 ## The missions
 

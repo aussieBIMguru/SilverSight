@@ -2,11 +2,14 @@ using SilverSight.Engine.Audio;
 
 namespace SilverSight.Game.Audio;
 
-// Eaglet's riff (R40; ACT2_STORY §7): Act Two's answer to Music.Motif, on a driven guitar. Three candidates
+// Eaglet's riff (R40; ACT2_STORY §7): Act Two's answer to Music.Motif, on a driven guitar. Candidates
 // that differ in shape and not only in notes, for Gavin to pick from by ear; nobody has heard any of them.
 //   Leap    jumps an octave on the off beat, falls through the chord, and is into the A bar half a beat early.
 //   Hammer  hardly moves: two knocks on the root and a step, counted three, three and two, a step higher each time.
 //   Dive    misses the first beat, runs down, and climbs back by the C that turns to C sharp under it.
+// He heard them and wanted hammer's drive with leap's notes, less scattered, so there are two more:
+//   Surge   hammer's own rhythm, three, three and two, knocking; one leap to the octave and then only down, and it breathes on the last beat.
+//   Charge  the same without the breath: quavers from end to end.
 // Each is two bars of four over D minor and A, so that Sparrow's can answer it or be played on top of it, and
 // each is left hanging without its last two notes, which FLEDGLING needs. Ours; they quote nobody's music.
 public static partial class Music
@@ -29,8 +32,11 @@ public static partial class Music
     /// <param name="Notes">Each note, the beat it starts on, and how many beats it lasts: two bars of four.</param>
     public sealed record EagletCandidate(string Name, IReadOnlyList<(int Note, float At, float For)> Notes);
 
-    /// <summary>Which of <see cref="EagletCandidates"/> is Eaglet's, from 0. The first until Gavin has listened and picked.</summary>
-    public const int EagletPick = 0;
+    /// <summary>
+    /// Which of <see cref="EagletCandidates"/> is Eaglet's, from 0. Surge: Gavin liked "the drive of hammer
+    /// and the general notes of leap, if a bit too all over the shop", and said to go ahead with a blend.
+    /// </summary>
+    public const int EagletPick = 3;
 
     /// <summary>Beats a minute the candidates are played at, and beats in the pieces played by the band.</summary>
     public const float EagletTempo = 165f;
@@ -41,7 +47,7 @@ public static partial class Music
     /// <summary>Beats in a riff, his or Sparrow's: two bars of four.</summary>
     public const int RiffBeats = 8;
 
-    /// <summary>The three riffs to pick from.</summary>
+    /// <summary>The riffs to pick from: three to begin with, and two made from what Gavin said of them.</summary>
     public static IReadOnlyList<EagletCandidate> EagletCandidates { get; } =
     [
         new("leap",
@@ -58,6 +64,16 @@ public static partial class Music
         [
             (57, 0.5f, 0.25f), (55, 0.75f, 0.25f), (53, 1f, 0.5f), (50, 1.5f, 0.5f), (45, 2f, 1.5f), (48, 3.5f, 0.5f),
             (49, 4f, 1.5f), (52, 5.5f, 0.5f), (57, 6f, 1.5f), (61, 7.5f, 0.5f),
+        ]),
+        new("surge",
+        [
+            (50, 0f, 0.5f), (50, 0.5f, 0.5f), (62, 1f, 0.5f), (60, 1.5f, 0.5f), (60, 2f, 0.5f), (57, 2.5f, 0.5f), (55, 3f, 1f),
+            (57, 4f, 0.5f), (57, 4.5f, 0.5f), (61, 5f, 0.5f), (57, 5.5f, 0.5f), (57, 6f, 0.5f), (64, 6.5f, 0.5f), (61, 7f, 1f),
+        ]),
+        new("charge",
+        [
+            (50, 0f, 0.5f), (50, 0.5f, 0.5f), (62, 1f, 0.5f), (60, 1.5f, 0.5f), (57, 2f, 0.5f), (57, 2.5f, 0.5f), (53, 3f, 0.5f), (55, 3.5f, 0.5f),
+            (57, 4f, 0.5f), (57, 4.5f, 0.5f), (61, 5f, 0.5f), (57, 5.5f, 0.5f), (57, 6f, 0.5f), (64, 6.5f, 0.5f), (61, 7f, 0.5f), (57, 7.5f, 0.5f),
         ]),
     ];
 

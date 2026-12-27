@@ -514,13 +514,26 @@ public sealed class LevelView : IDisposable
     private Fog FogOf(int room) => Murky(_level.Rooms[room].Def.OpenSky ? Lit(_level.Rooms[room].Def.Fog.ToFog()) : _level.Rooms[room].Def.Fog.ToFog(), room);
 
     /// <summary>A room's fog with any steam in it, and any smoke in it or on the way to it.</summary>
-    private Fog Murky(Fog own, int room) => Filled(
-        Filled(own, SteamColour, SteamEnd, _state.Steam[room]), SmokeColour, SmokeEnd, MathF.Max(_state.Smoke[room], _portals.VeilOver(room)));
+    private Fog Murky(Fog own, int room) =>
+        Smoked(Filled(own, SteamColour, SteamEnd, _state.Steam[room]), MathF.Max(_state.Smoke[room], _portals.VeilOver(room)));
+
+    /// <summary>
+    /// A room's fog with a smoke bomb's smoke in it. It thins by how thick it is and not by how far one can
+    /// see, so that it lifts little by little: halfway through its going, one sees twice as far, not halfway to the horizon.
+    /// </summary>
+    private static Fog Smoked(Fog own, float secondsLeft)
+    {
+        float thick = Math.Clamp(secondsLeft / SilverSight.Sim.GameSim.SmokeFadeSeconds, 0f, 1f);
+        return thick <= 0f
+            ? own
+            : new Fog(Color.Lerp(own.Colour, SmokeColour, thick), MathHelper.Lerp(own.Start, 0.2f, thick), 1f / MathHelper.Lerp(1f / own.End, 1f / SmokeEnd, thick));
+    }
 
     /// <summary>A smoke bomb's smoke: darker than steam and closer still. First guesses.</summary>
     private static readonly Color SmokeColour = new(92, 94, 98);
 
-    private const float SmokeEnd = 2.4f;
+    // It was 2.4 m: "pretty intense" (Gavin, R40). A little more than arm's length on, so that you can feel your way.
+    private const float SmokeEnd = 3.4f;
 
     /// <summary>A room's fog with something let off in it, thinning over the last seconds of it.</summary>
     private static Fog Filled(Fog own, Color colour, float end, float secondsLeft)

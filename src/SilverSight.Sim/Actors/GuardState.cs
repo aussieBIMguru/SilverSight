@@ -226,6 +226,13 @@ public sealed class GuardState
     /// <summary>True while he can see nothing: he stands where he is, and anyone can walk up and put him down.</summary>
     public bool Blind => BlindLeft > 0f;
 
+    /// <summary>True while smoke has him groping about (Guards.Smoke.cs): like a blind man, anyone can walk up and put him down.</summary>
+    public bool Lost { get; internal set; }
+
+    // Where he is feeling his way to, and seconds left of going there or of standing still.
+    internal Vector3 LostTo;
+    internal float LostIn;
+
     /// <summary>How far he has got with coming in through a window (Guards.Breach.cs).</summary>
     public BreachStage Breach { get; internal set; }
 

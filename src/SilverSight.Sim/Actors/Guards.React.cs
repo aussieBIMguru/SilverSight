@@ -160,7 +160,7 @@ public sealed partial class Guards
         push = push.LengthSquared() > 1e-6f ? Vector2.Normalize(push) : Vector2.Zero;
         Vector2 forward = new(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw));
 
-        if (certain || !guard.HasSpotted || guard.Blind || guard.Mind == GuardMind.HandsUp)
+        if (certain || !guard.HasSpotted || guard.Blind || guard.Lost || guard.Mind == GuardMind.HandsUp)
         {
             _figures.KnockOut(figure, seconds, events);
 

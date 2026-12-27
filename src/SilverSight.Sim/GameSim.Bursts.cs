@@ -45,8 +45,15 @@ public sealed partial class GameSim
     /// <summary>How far guards hear a flashbang or a stun grenade go off, in metres.</summary>
     public const float BangNoiseMetres = 40f;
 
-    /// <summary>Seconds a smoke bomb's smoke hides a room.</summary>
-    public const float SmokeSeconds = 30f;
+    /// <summary>
+    /// Seconds until a smoke bomb's smoke is quite gone, and how many of them, at the end, it spends
+    /// thinning. Nobody sees through it until <see cref="LevelState.SmokeThinSeconds"/> are left. Gavin, R40:
+    /// "a way to get through or out of a pickle"; it was 30 and thinned over the last 4.
+    /// </summary>
+    public const float SmokeSeconds = 10f;
+
+    /// <inheritdoc cref="SmokeSeconds"/>
+    public const float SmokeFadeSeconds = 5f;
 
     /// <summary>How far guards hear a smoke bomb break, in metres.</summary>
     public const float SmokeNoiseMetres = 10f;

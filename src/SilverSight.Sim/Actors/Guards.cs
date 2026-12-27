@@ -224,6 +224,10 @@ public sealed partial class Guards
             {
                 StepBlind(i, stepSeconds, events);
             }
+            else if (!reacting && !Frozen && (guard.Lost || InSmoke(i)))
+            {
+                StepLost(i, stepSeconds);
+            }
             else if (!reacting && !Frozen && StepFlee(i, stepSeconds))
             {
                 // Running from a grenade: nothing else gets a thought until he is clear or out of time.
@@ -323,6 +327,7 @@ public sealed partial class Guards
         state.SeesPlayer = false;
         state.ReactionLeft = 0f;
         state.FleeLeft = state.BlindLeft = 0f;
+        state.Lost = false;
 
         // He is no longer one of the few out looking into a noise: the next shot needs someone free to answer it.
         if (state.Responding)

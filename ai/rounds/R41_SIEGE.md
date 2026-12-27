@@ -1,6 +1,6 @@
 # R41: SIEGE
 
-*Written 27 Dec 2026 · Milestone M15, Act Two mission 1 ◆ · Unattended · Status: Planned · After R40*
+*Written 27 Dec 2026 · Milestone M15, Act Two mission 1 ◆ · Unattended · Status: Building · After R40*
 
 ## Goal
 
@@ -22,6 +22,10 @@
 | Ordinary hostages lost | Two on Agent, one on Secret, none on Covert | Gavin |
 | How do they surprise you? | Men on ropes crash in through the windows, in groups (`ACT2.md` §3) | Gavin |
 | Who trips a trip bomb? | Enemies, and you unless you jump. Not freed hostages | Gavin |
+| What time is it? | Night, in a storm: full dark, rain on the roof, lightning through the windows. The first grey light only as you walk out of the front door, which hands over to STREETS | Gavin, 27 Dec 2026 |
+| Is the power on? | Cut above ground: red emergency lamps, moonlight, a small fire, and you have a torch. On below stairs | Gavin, 27 Dec 2026 |
+| How hard? | Like late Act One (TOWER, FREIGHTER) on each clearance; below LAIR and COUNTDOWN | Gavin, 27 Dec 2026 |
+| Which riff? | The blend of *hammer* and *leap* written from his R40 feedback. Go ahead before he has heard it; change it after if he doesn't like it | Gavin, 27 Dec 2026 |
 | Which clearance has what? | [`ACT2.md`](../ACT2.md) §2 | Claude, default |
 | What is "the vault room"? | The cage in the stacks. The Registry has no other | Claude, default |
 
@@ -31,7 +35,7 @@ ARCHIVE as built, by its own room names. **One route; every other door is jammed
 
 | Stage | Where | What is there | How the short cuts are shut |
 |---|---|---|---|
-| 0 | **Roof** | Put down by helicopter before dawn. Two operatives by the motor house | The lift's roof door is welded |
+| 0 | **Roof** | Put down by helicopter at night, in the storm. Two operatives by the motor house | The lift's roof door is welded |
 | 1 | **Second floor:** Chief's office, card index, reading room | Hask, held in his own office. Freed, he takes the radio and is your voice from here on. Two readers in the reading room. The corridor is blocked half way by fallen cabinets, so you go through the card index: **window ambush, three men**, as you reach its middle | Back stair door barred; the Chief's hatch welded |
 | 2 | **First floor:** typing pool, Marsh's room, Hask's old office | Marsh and two typists. **Wipe the files** at the terminal in Marsh's room. **Window ambush, four men,** in the typing pool, once its typists have gone up | The main stair down has fallen in at the landing; Hask's hatch welded |
 | 3 | **Back stair** | Its first-floor door is blown off. Down past the ground floor, whose door is jammed: you hear them behind it | |
@@ -65,7 +69,7 @@ Loadout: `krieg`, `crimson8` with its silencer not issued, `grenade` ×1, `trip_
 
 ## Looks and sound
 
-The Registry hurt: emergency red lamps on the stairs, plaster dust, scorch, papers over every floor, windows out on the street side, one small fire in the typing pool. First light on the roof and through the front door at the end. **Theme:** the first with Eaglet's riff at full tilt: driven guitar, about 165 beats a minute, the full band from the roof down. ARCHIVE is still in there, broken: its key, and its organ held on one chord. Sparrow's motif is not.
+The Registry hurt: emergency red lamps on the stairs, plaster dust, scorch, papers over every floor, windows out on the street side, one small fire in the typing pool. Rain and lightning on the roof and at the windows; first light only through the front door at the end. **Theme:** the first with Eaglet's riff at full tilt: driven guitar, about 165 beats a minute, the full band from the roof down. ARCHIVE is still in there, broken: its key, and its organ held on one chord. Sparrow's motif is not.
 
 New: the balaclava head part, shadow operative and elite outfits, `door_barred`, `rubble`, `scorch`, burnt-paper textures.
 

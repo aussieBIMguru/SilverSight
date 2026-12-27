@@ -500,8 +500,8 @@ public sealed partial class People
         }
 
         // Reeling from a bullet in the head he neither turns on them nor goes on counting (R39).
-        // Nor while a flash has blinded him (R40).
-        if (captor.Staggered || captor.Blind)
+        // Nor while a flash has blinded him or smoke has him lost (R40).
+        if (captor.Staggered || captor.Blind || captor.Lost)
         {
             return;
         }
