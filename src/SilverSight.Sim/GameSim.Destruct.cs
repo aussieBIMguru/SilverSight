@@ -46,7 +46,7 @@ public sealed partial class GameSim
         return false;
     }
 
-    private void StepDestruct(float stepSeconds)
+    private void StepDestruct()
     {
         if (Level.Def.Mission?.Destruct is not DestructDef def)
         {
@@ -121,22 +121,37 @@ public sealed partial class GameSim
             BurstsGone++;
             Explode(burst.At, burst.Radius, burst.Damage);
         }
+    }
 
-        _fireBiteIn -= stepSeconds;
-        if (_fireBiteIn > 0f)
+    /// <summary>Whatever is burning, from the start or since the place began to come apart: a bite of it for whoever stands in it.</summary>
+    private void StepFires(float stepSeconds)
+    {
+        if (Level.Def.Mission is not MissionDef mission || PlayerDead || Mission.Outcome != MissionOutcome.Playing)
         {
             return;
         }
 
-        foreach (FireDef fire in def.Fires)
+        _fireBiteIn -= stepSeconds;
+        if (_fireBiteIn <= 0f && !BurntBy(mission.Fires) && DestructRunning)
+        {
+            BurntBy(mission.Destruct?.Fires ?? []);
+        }
+    }
+
+    private bool BurntBy(FireDef[] fires)
+    {
+        Vector3 feet = Player.Position;
+        foreach (FireDef fire in fires)
         {
             if (fire.Holds(feet))
             {
                 _fireBiteIn = FireBiteSeconds;
                 FireBites++;
                 HurtPlayer(fire.DamagePerSecond * FireBiteSeconds, -Vector3.UnitY, feet, wound: false);
-                break;
+                return true;
             }
         }
+
+        return false;
     }
 }

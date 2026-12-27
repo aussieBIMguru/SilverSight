@@ -50,8 +50,48 @@ public static partial class Siege
         b.Item("siege.vest.2", Lobby, new Vector3(19.6f, BelowY, 19.3f), ItemKind.Armour);
     }
 
+    // Who says what over the radio, and when. Hask's lines about the file are all true, and none of them
+    // says whose it is or where he is (ACT2_STORY §3: he may be evasive, never false).
+    private static readonly RadioCueDef[] Cues =
+    [
+        new("A narrow passage, and one way along it") { Rooms = [SecondWest], Seen = true },
+        new("First floor. Marsh is past the typing pool. I'd mind those windows.") { Rooms = [FirstWest] },
+        new("Her terminal. One file goes first, before anything else in the place. Sparrow's.") { Rooms = [MarshRoom] },
+        new("My old office. Two of the typists went in there. Try not to hit the bookcase.") { Rooms = [FirstEast] },
+        new("That door's the ground floor. A good many of them behind it. Keep going down.") { Rooms = ["bs.g"] },
+        new("They've left themselves the lights. Quill will be in the duty room.") { Rooms = [BelowCorridor] },
+        new("This isn't our channel. It's theirs. Listen.") { Rooms = [Lobby] },
+        new("Fewer men, Captain, not less. You have fewer now than when you began that sentence.") { Rooms = [Lobby, "s.foot", TopEast], Voice = StroudVoice },
+        new("Behind that grille is the book lift. It's braked, from inside the cage.") { Rooms = [TopEast] },
+        new("There is one file in that cage which I should like. They may keep the house.") { Rooms = [FloorSouth, FloorNorth], Voice = StroudVoice },
+    ];
+
+    /// <summary>The name of the voice picked up on the captured radio (ACT2_STORY §2: Stroud, not named here).</summary>
+    public const string StroudVoice = "sr";
+
     private static MissionDef Mission() => new("Siege")
     {
+        Place = "The Registry",
+        When = "0320 hours. A storm",
+        NoOrder = true,
+        Briefing =
+        [
+            "The Registry stopped answering at twenty to midnight. Every line is cut, the front door is theirs, and eight of our own are still inside, Hask among them. There is nobody left to sign this.",
+            "They have not thought about the roof. You will be put down on it in the storm. Go down through the house, free whoever you find, and leave by the front door.",
+            "They have been in there three hours and have taken nothing. Find out what they are looking for before",
+        ],
+        Notes =
+        [
+            new DossierNote("quill", "In the locker by the helicopter, in case of a bad day: one Krieg, one pistol, one grenade, three trip bombs. The bombs make no exceptions. Do step over your own. Pemberton did not, and is now left-handed."),
+            new DossierNote("marsh", "If this has come out of its envelope then I am late home and cross about it. The torch is on the hook. Bring it back. O."),
+        ],
+
+        // A first guess: eleven minutes for someone who fights the whole way and does not stop to look.
+        TargetSeconds = 660f,
+        Torch = Torch,
+        Senses = Senses,
+        Fires = [new FireDef(PoolFire, FirstY) { DamagePerSecond = 16f }],
+        Cues = Cues,
         Loadout =
         [
             new LoadoutItem("krieg"), new LoadoutItem("crimson8") { FormLocked = true }, new LoadoutItem("grenade", 1), new LoadoutItem("trip_bomb", 3),

@@ -29,7 +29,7 @@ public sealed class SetPieceView : IDisposable
     private readonly Texture2D _plain, _dark;
     private readonly ClockBoardDef[] _boards;
     private readonly TurretDef[] _turrets;
-    private readonly FireDef[] _fires;
+    private readonly FireDef[] _burning, _fires;
     private readonly int[] _boardRooms, _turretRooms;
     private readonly BoardReading[] _readings;
     private readonly (float Yaw, float Pitch)[] _aims;
@@ -44,7 +44,8 @@ public sealed class SetPieceView : IDisposable
         _dark = textures.Get("gun_black");
         _boards = level.Def.Mission?.Boards ?? [];
         _turrets = level.Def.Mission?.Turrets ?? [];
-        _fires = level.Def.Mission?.Destruct?.Fires ?? [];
+        _burning = level.Def.Mission?.Fires ?? [];
+        _fires = [.. _burning, .. level.Def.Mission?.Destruct?.Fires ?? []];
         _boardRooms = [.. _boards.Select(board => level.RoomIndex(board.Room))];
         _turretRooms = [.. _turrets.Select(turret => level.RoomIndex(turret.Room))];
         _readings = new BoardReading[_boards.Length];
@@ -69,12 +70,9 @@ public sealed class SetPieceView : IDisposable
     /// <summary>One frame of what animates: flames off whatever floor is burning.</summary>
     public void Update(GameSim sim, EffectsView effects, float frameSeconds)
     {
-        if (!sim.DestructRunning)
-        {
-            return;
-        }
-
-        for (int i = 0; i < _fires.Length; i++)
+        // What burns from the start is first in the list; the rest waits for the place to come apart.
+        int alight = sim.DestructRunning ? _fires.Length : _burning.Length;
+        for (int i = 0; i < alight; i++)
         {
             float[] box = _fires[i].Box;
             if (box.Length != 4)

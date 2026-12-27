@@ -23,6 +23,9 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
     /// <summary>How far from the level it is made to a loop's loudness may be, as a share of it.</summary>
     private const double LevelMargin = 0.06;
 
+    /// <summary>How many of the score's themes are the first act's: they are listed first.</summary>
+    private const int ActOne = 17;
+
     /// <summary>The least share of beats with a drum on them: a loud mission calm, any mission tense, a stealth mission calm.</summary>
     private const float CalmDrumShare = 0.5f, TenseDrumShare = 0.75f, StealthDrumShare = 0.25f;
 
@@ -96,7 +99,7 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
     [Fact]
     public void EveryMission_HasATheme_AndTheScoreListsThemInTheCampaignsOrder()
     {
-        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown"];
+        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege"];
         Assert.Equal(campaign, score.Takes.Select(take => take.Theme.Level));
         foreach ((Music.ScoreTheme theme, _, _) in score.Takes)
         {
@@ -229,8 +232,14 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
         }
 
         // Every theme of the first act is Sparrow's, and has nothing of Eaglet's in it.
-        Assert.All(score.Takes, take => Assert.Equal(Music.RiffOwner.Sparrow, take.Theme.Whose));
-        Assert.All(score.Takes, take => Assert.False(Music.Carries(take.Theme.Melody, Music.RiffOwner.Eaglet), take.Theme.Level));
+        Assert.All(score.Takes.Take(ActOne), take => Assert.Equal(Music.RiffOwner.Sparrow, take.Theme.Whose));
+        Assert.All(score.Takes.Take(ActOne), take => Assert.False(Music.Carries(take.Theme.Melody, Music.RiffOwner.Eaglet), take.Theme.Level));
+
+        // SIEGE's is Eaglet's, in ARCHIVE's key, and Sparrow's motif is not in it.
+        Music.ScoreTheme siege = score.Takes.Single(take => take.Theme.Level == "siege").Theme;
+        Assert.Equal(Music.RiffOwner.Eaglet, siege.Whose);
+        Assert.False(Music.Carries(siege.Melody, Music.RiffOwner.Sparrow));
+        Assert.Equal(Music.ArchiveRiff[0], Music.SiegeRiff[0] % 12 - 7);
     }
 
     [Fact]

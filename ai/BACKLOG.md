@@ -254,6 +254,14 @@ Gavin's three notes from playing the whole game on Secret Agent were R39 and are
 - They say nothing new: no line for "hold here" or "with me".
 - `People.cs`, `LaunchOptions.cs`, `Figures.cs` and `WeaponDefinition.cs` are past 500 lines: split when next touched.
 
+## Left by R41 (27 Dec 2026)
+
+- **The surveillance on Covert** makes no difference a bot can show (25 in 48 either way). If restarting it doesn't feel worth it, make the men who are ready worse to meet, not the unwarned ones easier.
+- **The dossier's evidence** (`siege.plan`) can be picked up but isn't on the desk: R45, with `StoryBook.EvidenceItem`.
+- **Freed hostages** walk to the roof and are gone; nobody is seen waiting there.
+- **No dust falls** in the house after the attack, and rain isn't heard louder by a window.
+- **Two files past 500 lines** that this round added to: `World/MissionDef.cs` and `Audio/Voices.cs`.
+
 ## Left by R40 (27 Dec 2026)
 
 - Every new sound and all three of Eaglet's riffs are unheard.

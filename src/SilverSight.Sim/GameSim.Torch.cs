@@ -48,6 +48,9 @@ public sealed partial class GameSim
         return true;
     }
 
+    /// <summary>Said once, the first time a torch with a switch is lit: what the light costs.</summary>
+    public const string TorchSeenHint = "TORCH ON: THEY CAN SEE IT TOO";
+
     private void StepTorch(in PlayerCommand input)
     {
         if (Level.Def.Mission?.Torch is not TorchDef torch)
@@ -59,6 +62,12 @@ public sealed partial class GameSim
         {
             _torchSet = true;
             TorchOn = torch.StartsOn;
+            if (TorchOn && !torch.DousedCrouching)
+            {
+                // Lit before they touched it: they are told what it costs all the same.
+                _torchHintSaid = true;
+                Messages.Add(TorchSeenHint);
+            }
         }
 
         bool pressed = input.IsHeld(CommandButtons.Gadget) && (_previousTorch & CommandButtons.Gadget) == 0;
@@ -82,7 +91,7 @@ public sealed partial class GameSim
             {
                 // Said once: what the light costs.
                 _torchHintSaid = true;
-                Messages.Add("TORCH ON: THEY CAN SEE IT TOO");
+                Messages.Add(TorchSeenHint);
             }
         }
 

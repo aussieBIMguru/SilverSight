@@ -678,7 +678,9 @@ public sealed partial class SoundDirector : IDisposable
                     // In the voice of whoever is on this mission's radio; or, for a line there is no clip
                     // of in that voice, the Chief's, if she has said it (COUNTDOWN: her code, on Marsh's radio).
                     string words = message[Voices.RadioPrefix.Length..], usual = Voices.Name(Voices.RadioOf(sim.Level.Def.Mission), words);
-                    string said = _player.Has(usual) ? usual : Voices.Name(Voices.ChiefRadio, words);
+                    // Or, failing both, whoever else has been picked up on it (SIEGE).
+                    string chief = Voices.Name(Voices.ChiefRadio, words);
+                    string said = _player.Has(usual) ? usual : _player.Has(chief) ? chief : Voices.Name(Voices.StroudRadio, words);
                     _player.Play(said, 0.9f);
                     SpeechBegins(said, words.Length);
                 }

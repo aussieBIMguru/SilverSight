@@ -1,6 +1,6 @@
 # R41: SIEGE
 
-*Written 27 Dec 2026 · Milestone M15, Act Two mission 1 ◆ · Unattended · Status: Building · After R40*
+*Written 27 Dec 2026 · Milestone M15, Act Two mission 1 ◆ · Unattended · Status: Play-test · After R40*
 
 ## Goal
 
@@ -80,16 +80,16 @@ New: the balaclava head part, shadow operative and elite outfits, `door_barred`,
 | P0 | The shell shared with ARCHIVE; roof stair; blocks and welds | ARCHIVE's file unchanged; the route walks end to end; a test shuts each stage | Done |
 | P1 | Hostage groups, freed upwards | Each group freed and gone; captor's clock tested | Done |
 | P2 | Operatives, elite, parties, the brake, the mission | A scripted player finishes on each clearance | Done |
-| P3 | Damage, light, theme, radio lines, dossier sheet | Five stills that say "our own building, under attack" | |
+| P3 | Damage, light, theme, radio lines, dossier sheet | Five stills that say "our own building, under attack" | Done |
 
 ## Done when
 
-- [ ] Every phase is done; 0 warnings; all tests pass
+- [x] Every phase is done; 0 warnings; all tests pass
 - [x] No way to the front door but the lift, and none to the lift but the cage, each held by a test
 - [x] Every stage has somewhere to lay a trip bomb that somebody will walk into
 - [x] Neither window ambush can be walked past, comes from behind, or lands on a hostage
 - [x] The ground floor fight is tested both ways, and can be won on Covert without the surveillance
-- [ ] Seen on screen, or listed as not seen
+- [x] Seen on screen, or listed as not seen
 
 ## Progress log
 
@@ -97,6 +97,24 @@ New: the balaclava head part, shadow operative and elite outfits, `door_barred`,
 - **P1, 27 Dec 2026.** Eight people held in four places, each with a name and a captor. Freed, they wait for their floor to clear and walk to the roof themselves (12 to 14 s from the first floor up); left a floor behind they count as safe. New rules, usable by any level: `HeldDef`, named deaths, one captor one clock, radio only after a named objective, `Rescue` that allows losses by clearance.
 - **P2, 27 Dec 2026.** 23 on duty on Secret Agent and up, 15 on Agent; seven by the windows (five on Agent); two parties; six on the ground floor in one of two ways. New rules: `Reception`, patient ambushes, a guard's own health, nerve and clearance, props that change when a machine is worked. Tested: the whole mission on each clearance; both ambushes on the way through, in view, and never on a hostage; the ground floor both ways; a trip bomb walked into on all seven stages. **Fought by a bot with no cover, bombs or grenades:** average on Agent out 7 times in 8; good on Secret Agent 2 in 8; near-perfect on Covert 5 in 6, with or without the surveillance. About three minutes a run, so a person should take ten or more. The first vest moved from Marsh's room up to Hask's: without it the good player died in the typing pool eight times in eight.
 
+- **P3, 27 Dec 2026.** Light: red battery lamps, blue dark, moonlight at the windows, the torch, ARCHIVE's lamps below, grey light in the street. A storm that is only weather. Papers, scorch and plaster on every floor; the typing pool's stationery cupboard on fire. An operatives' plan of the house to find in the dead files, and a circle cut by a line scratched in the book lift. Ten radio cues, two of them in a voice nobody names. A dossier with no order in it. A theme with Eaglet's riff in ARCHIVE's key, its organ stuck on one chord. With the torch out the dark hides you; lit, it does not (D-270, D-271). A test found the fire burning inside the cupboard; it is now in front of it. Thirty-odd stills looked at; the five: the roof, the second-floor corridor, the typing pool, the hall, the cage.
+
 ## Feedback
 
 ## Result
+
+**`--bay siege` plays from the roof to the street on all three clearances**, by bots. Nobody has played it by hand.
+
+| Bot (no cover, bombs or grenades) | Out |
+|---|---|
+| Average, Agent | 47 in 48 |
+| Good, Secret Agent | 14 in 48 |
+| Near-perfect, Covert | 25 in 48; the same with the surveillance left off |
+
+So the surveillance makes no difference a bot can show on Covert. Whether it feels worth restarting is for Gavin to say.
+
+**Not seen on screen:** lightning lighting a room from its window (tested; the sky behind the glass was seen), the ambushes and the freed hostages in motion, the dossier. **Not heard:** the theme, the new clips, the storm.
+
+**Words Claude wrote,** for Gavin to go through: `Siege.Mission.cs` (cues, objectives' radio, briefing, notes) and `Siege.People.cs` (what the freed say).
+
+**First guesses:** every light, the storm's gaps, the torch, the fire's harm, the target time (11 minutes), who is on duty where.

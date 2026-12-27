@@ -338,7 +338,8 @@ public sealed partial class GameSim
         StepReckoning();
         StepTurrets(stepSeconds);
         StepSetPieces();
-        StepDestruct(stepSeconds);
+        StepDestruct();
+        StepFires(stepSeconds);
         StepTraps(stepSeconds);
         StepLeavers();
         StepOverhead();

@@ -73,8 +73,14 @@ public static class Voices
     /// </summary>
     public const string BaseVoice = "x";
 
+    /// <summary>
+    /// The man who does what the Meridian's table decides (ACT2_STORY §2), picked up on his own men's
+    /// channel: the first guard's speaker, slow and low. Soft-spoken, exact, never hurried.
+    /// </summary>
+    public const string StroudRadio = "sr";
+
     /// <summary>Whether a voice is heard over the radio, and its clips treated so.</summary>
-    public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief or VarrickVoice or MarshRadio or BaseVoice;
+    public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief or VarrickVoice or MarshRadio or BaseVoice or StroudRadio;
 
     /// <summary>
     /// Who speaks for each voice: a speech model, how fast he talks, and how his pitch is moved. Three
@@ -94,6 +100,7 @@ public static class Voices
         RadioChief => new VoiceCast("en_US-kristin-medium", 1.12f, 0.93f),
         CorvaneVoice => new VoiceCast("en_US-norman-medium", 1.12f, 0.95f),
         VarrickVoice => new VoiceCast("en_US-norman-medium", 0.96f, 0.94f),
+        StroudRadio => new VoiceCast("en_US-john-medium", 1.2f, 0.9f),
         MarshRadio => new VoiceCast("en_US-kristin-medium", 1.04f, 1f),
         BaseVoice => new VoiceCast("en_US-kristin-medium", 1.2f, 0.88f),
         _ => new VoiceCast("en_US-bryce-medium", 1.08f, 0.93f),
@@ -127,7 +134,8 @@ public static class Voices
     /// <param name="outfit">The name of its outfit.</param>
     /// <param name="speaker">The number its lines are spoken under: a guard's index, or below zero for anyone else.</param>
     public static string OfFigure(string id, string outfit, int speaker) =>
-        id == Archive.Marsh ? MarshVoice
+        id == Archive.Marsh || id == Siege.Marsh ? MarshVoice
+        : id == Siege.Hask ? HaskVoice
         : id == SilverSight.Sim.Levels.Countdown.Varrick ? VarrickVoice
         : id == Archive.TheChief || id == Summit.Ellery ? ChiefVoice
         : id == Lair.Corvane || id == Lair.CorvaneRiding ? CorvaneVoice
@@ -260,6 +268,8 @@ public static class Voices
             }
         }
         AddHandlerLines(lines, Workshop.Build());
+        AddHandlerLines(lines, Siege.Build());
+        AddHeld(lines, Siege.Build());
         AddSmallTalk(lines, Workshop.Build());
 
         // The ending (R36): every line any version of its three scenes can say.
@@ -373,12 +383,33 @@ public static class Voices
     {
         string voice = RadioOf(level.Mission);
         IEnumerable<string> said = (level.Mission?.Objectives ?? []).Select(objective => objective.Radio ?? string.Empty)
-            .Concat((level.Mission?.Cues ?? []).Where(cue => !cue.Seen).Select(cue => cue.Line));
+            .Concat((level.Mission?.Cues ?? []).Where(cue => !cue.Seen && cue.Voice is null).Select(cue => cue.Line))
+            .Append(level.Mission?.Reception?.UnwarnedRadio ?? string.Empty).Append(level.Mission?.Reception?.ReadyRadio ?? string.Empty);
         foreach (string text in said)
         {
             if (text.Length > 0 && !lines.Exists(line => line.Voice == voice && KeyOf(line.Text) == KeyOf(text)))
             {
                 lines.Add(new VoiceLine(voice, text, false));
+            }
+        }
+    }
+
+    /// <summary>What anybody held says on being freed, in their own voice; and what is picked up on the radio in somebody else's (<see cref="RadioCueDef.Voice"/>).</summary>
+    private static void AddHeld(List<VoiceLine> lines, LevelDef level)
+    {
+        for (int figure = 0; figure < level.Figures.Count; figure++)
+        {
+            if (level.Figures[figure] is { Held.Says: { Length: > 0 } said } who)
+            {
+                lines.Add(new VoiceLine(OfFigure(who.Id, who.Outfit, People.SpeakerOf(figure)), said, false));
+            }
+        }
+
+        foreach (RadioCueDef cue in level.Mission?.Cues ?? [])
+        {
+            if (cue.Voice is string voice)
+            {
+                lines.Add(new VoiceLine(voice, cue.Line, false));
             }
         }
     }

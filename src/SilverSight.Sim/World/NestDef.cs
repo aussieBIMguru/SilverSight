@@ -221,6 +221,12 @@ public sealed record RadioCueDef(string Line)
     /// </summary>
     public bool Seen { get; init; }
 
+    /// <summary>
+    /// The voice it is said in, where it is not the usual one on this mission's radio: somebody else's
+    /// words, picked up (SIEGE). Null for the usual. The name is one the game's voices know: the sim only carries it.
+    /// </summary>
+    public string? Voice { get; init; }
+
     /// <summary>The most letters of a <see cref="Seen"/> line: it is one line on the screen, not a wrapped subtitle.</summary>
     public const int SeenLetters = 60;
 }

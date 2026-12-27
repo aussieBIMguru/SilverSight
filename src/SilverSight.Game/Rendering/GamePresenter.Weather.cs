@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using SilverSight.Engine.Rendering;
 using SilverSight.Sim;
+using SilverSight.Sim.World;
 using N = System.Numerics;
 
 namespace SilverSight.Game.Rendering;
@@ -37,10 +38,60 @@ public sealed partial class GamePresenter
     /// <summary>A stroke of lightning: for a moment everything near is lit from overhead.</summary>
     private void Lightning(GameSim sim)
     {
-        if (!Calm)
+        if (Calm)
+        {
+            return;
+        }
+
+        if (sim.Player.Room < 0 || sim.Level.Rooms[sim.Player.Room].Def.OpenSky)
         {
             _lights.AddFlash(sim.Level, sim.State, sim.Player.Eye + N.Vector3.UnitY * 3f, LightningRadius);
         }
+        else if (WindowNear(sim.Level, sim.Player.Room, sim.Player.Eye) is N.Vector3 window)
+        {
+            _lights.AddFlash(sim.Level, sim.State, window, WindowFlashRadius);
+        }
+    }
+
+    /// <summary>How far into a building a flash of lightning reaches from the window it comes in by, in metres. A first guess.</summary>
+    public const float WindowFlashRadius = 16f;
+
+    /// <summary>
+    /// The nearest opening onto the open sky from a room or from one next to it, a little way in from it
+    /// so that what it lights is the inside; null where there is none (SIEGE: only a room with real windows flashes).
+    /// </summary>
+    public static N.Vector3? WindowNear(Level level, int room, N.Vector3 eye)
+    {
+        N.Vector3? best = null;
+        float nearest = float.MaxValue;
+        void Look(int from)
+        {
+            foreach (int index in level.Rooms[from].Portals)
+            {
+                Portal portal = level.Portals[index];
+                if (!level.Rooms[portal.Other(from)].Def.OpenSky)
+                {
+                    continue;
+                }
+
+                N.Vector2 middle = (portal.A + portal.B) / 2f, inside = N.Vector2.Normalize((level.Rooms[from].BoundsMin + level.Rooms[from].BoundsMax) / 2f - middle);
+                N.Vector3 at = new(middle.X + inside.X * 0.4f, (portal.Sill + portal.Head) / 2f, middle.Y + inside.Y * 0.4f);
+                float away = N.Vector3.DistanceSquared(at, eye);
+                if (away < nearest)
+                {
+                    nearest = away;
+                    best = at;
+                }
+            }
+        }
+
+        Look(room);
+        foreach (int index in level.Rooms[room].Portals)
+        {
+            Look(level.Portals[index].Other(room));
+        }
+
+        return best;
     }
 
     /// <summary>How brightly the sky may be lit with flashing turned down, 0 to 1.</summary>

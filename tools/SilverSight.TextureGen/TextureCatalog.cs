@@ -422,6 +422,7 @@ public static class TextureCatalog
         new("scorch", Tiling.None, SiegePainters.Scorch),
         new("papers_loose", Tiling.Both, SiegePainters.PapersLoose),
         new("paper_burnt", Tiling.None, SiegePainters.PaperBurnt),
+        new("symbol_scratched", Tiling.None, SiegePainters.SymbolScratched),
         new("monitors_dark", Tiling.Both, SiegePainters.MonitorsDark),
         new("floor_plan", Tiling.None, SiegePainters.FloorPlan),
         new("face_balaclava", Tiling.None, PeoplePainters.FaceBalaclava),

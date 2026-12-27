@@ -46,13 +46,14 @@ public static partial class Siege
         BuildBlocks(b);
         BuildLift(b);
         BuildWindows(b);
+        BuildDressing(b);
         BuildLight(b, house);
         BuildDevices(b);
         BuildPeople(b);
         b.Mission = Mission();
 
         problems = b.Problems;
-        return b.Build().Armed(soldiers: Weapons.Arsenal.Krieg.Id) with { Sky = house.Sky, NoFallDamage = house.NoFallDamage };
+        return b.Build().Armed(soldiers: Weapons.Arsenal.Krieg.Id) with { Sky = house.Sky, NoFallDamage = house.NoFallDamage, Storm = Storm };
     }
 
     /// <summary>Builds the level.</summary>

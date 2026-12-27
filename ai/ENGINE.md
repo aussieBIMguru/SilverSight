@@ -508,6 +508,9 @@ Every command and every tool has tests with no window. Two parts of the rig are 
 - **A staged end** (`MissionDef.Finale`, `GameSim.Finale.cs`): quiet, the guards give up, the controls go dead, a line, the end. With `FinaleDef.AlliesClose` the allies first walk up to the player, the clock waits for one to arrive in plain sight, and the player is turned to face him (`PlayerBody.TurnTowards`).
 - **A mission's own senses** (`MissionDef.Senses`): how far and wide its guards see, how loud a footstep is, where dark begins, and `NoticeTimeScale`, which stretches the seconds they take to notice anyone.
 
+- **Added for SIEGE** (R41): **hostages held in groups** (`HeldDef`, `People.Held.cs`: one captor, one clock, a line on being freed, then they wait for their floor to clear and walk to `MissionDef.SafeRooms`); `ObjectiveDef.Allowed`, how many a rescue may lose at each clearance; **a reception** (`ReceptionDef`): the men at the end posted one of two ways by whether a machine was worked; `BreachDef.Patient`; `GuardDef.From`, `.Health` and `.NeverYields`; `RadioAfter`, no radio until an objective is done; `RadioCueDef.Voice`, a line in somebody else's voice; `Fires`, floor that burns from the start; `SceneChangeDef.WhenWorked`; `StormDef.TellsOfShots`. A storm's flash comes in by the nearest real window (`GamePresenter.WindowNear`).
+- **A level cut from another's** (`LevelCuts`, `Siege.Shell.cs`): SIEGE starts from ARCHIVE's finished level and changes a copy. A test holds that ARCHIVE's own file stays the same.
+
 ### People who aren't guards
 
 A figure with a `Role` of civilian or hostage belongs to `Sim/Actors/People.cs`. They use the guards' rooms, portals, route planner and collider; they are stepped after devices and before guards.

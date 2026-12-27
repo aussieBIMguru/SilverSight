@@ -119,6 +119,18 @@ internal static class SiegePainters
         return canvas.Quantise(Join(Ramp(sheet, 3, 0.93f, 1.05f), [type, brown, black]));
     }
 
+    /// <summary>A circle cut by one line, scratched into paint with something sharp: thin, uneven, bright where the metal shows. Nothing beyond it.</summary>
+    public static Canvas SymbolScratched()
+    {
+        Rgba bright = C(0xA8A69C), dull = C(0x6E6C66);
+        return new Canvas(32, 32).Paint((x, y) =>
+        {
+            float dx = x - 15.5f, dy = y - 15.5f, wobble = (Noise.Hash(x / 3, y / 3, 4161) - 0.5f) * 1.2f;
+            bool ring = MathF.Abs(MathF.Sqrt(dx * dx + dy * dy) - 10.5f + wobble) < 0.8f, line = MathF.Abs(dx + dy * 0.35f + wobble * 0.6f) < 0.75f && MathF.Abs(dy) < 14.5f;
+            return !ring && !line ? Rgba.Clear : Noise.Hash(x, y, 4162) > 0.35f ? bright : dull;
+        }).Quantise([bright, dull]);
+    }
+
     /// <summary>The surveillance room's wall of screens with the power off them: the same rack, nine blank tubes. Tiles both ways.</summary>
     public static Canvas MonitorsDark()
     {

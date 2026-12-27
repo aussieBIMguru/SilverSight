@@ -104,13 +104,19 @@ public sealed class SiegeFightTests(ITestOutputHelper output)
     [Theory]
     [InlineData("agent", "average", 8, 4, true)]
     [InlineData("secret", "good", 8, 1, true)]
-    [InlineData("covert", "near-perfect", 6, 2, true)]
-    [InlineData("covert", "near-perfect", 6, 1, false)]
+    [InlineData("covert", "near-perfect", 18, 6, true)]
+    [InlineData("covert", "near-perfect", 18, 3, false)]
     public void TheWholeHouse_CanBeFoughtThrough(string clearance, string player, int runs, int atLeast, bool watch)
     {
         Level level = SiegeRun.Build();
         Difficulty difficulty = Difficulty.Find(clearance);
         BotSkill skill = BotSkill.All.Single(candidate => candidate.Name == player);
+        if (Environment.GetEnvironmentVariable("SILVERSIGHT_FIGHT_RUNS") is { Length: > 0 } more)
+        {
+            // Asked for more, to measure with: the share that is asked for stays the same.
+            (atLeast, runs) = (atLeast * int.Parse(more) / runs, int.Parse(more));
+        }
+
         Run[] done = new Run[runs];
 
         // Side by side, but not so many that the rest of the suite starves.

@@ -60,7 +60,7 @@ Planned 27 Dec 2026 ([`ACT2.md`](ACT2.md), [`ACT2_STORY.md`](ACT2_STORY.md)). Re
 | Round | What | Model | Before it starts |
 |---|---|---|---|
 | **[R40](rounds/R40_ARMOURY_TWO.md)** | The Crimson 8, the suitcase gun, the Special button, trip bombs, flashbang, stun, smoke; the window ambush; Eaglet's riff | Opus (Gavin, 27 Dec 2026) | Done 27 Dec 2026; played by Gavin. The riff in use (*surge*) was written from his notes and he hasn't heard it yet |
-| **[R41](rounds/R41_SIEGE.md)** | Act Two 1: SIEGE ◆. The Registry, roof to stacks and out | Opus (Gavin, 27 Dec 2026) | Building, unattended |
+| **[R41](rounds/R41_SIEGE.md)** | Act Two 1: SIEGE ◆. The Registry, roof to stacks and out | Opus (Gavin, 27 Dec 2026) | Built 27 Dec 2026, unattended; to be played by Gavin |
 | **[R42](rounds/R42_STREETS.md)** | Act Two 2: STREETS ◆. A run through the city to a helicopter | Fable | R41 |
 | **[R43](rounds/R43_RAID.md)** | Act Two 3: RAID ◆. Loading dock to vault to roof | Fable | R42 |
 | **[R44](rounds/R44_COUNTER.md)** | Act Two 4: COUNTER ◆. The council, in the dark | Fable | R43 |

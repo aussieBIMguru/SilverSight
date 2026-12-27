@@ -83,5 +83,8 @@ public static partial class Music
         new("caves", CavesCalm, CavesTense, CavesTempo / 3f, CavesBeats / 3, true, false, CavesRiff, CavesMelody, PerformCaves),
         new("lair", LairCalm, LairTense, LairTempo, LairBeats, false, true, LairRiff, LairMelody, PerformLair),
         new("countdown", CountdownCalm, CountdownTense, CountdownTempo, CountdownBeats, false, true, CountdownRiff, CountdownMelody, PerformCountdown),
+
+        // Act Two.
+        new("siege", SiegeCalm, SiegeTense, EagletTempo, SiegeBeats, false, false, SiegeRiff, SiegeMelody, PerformSiege) { Whose = RiffOwner.Eaglet },
     ]);
 }
