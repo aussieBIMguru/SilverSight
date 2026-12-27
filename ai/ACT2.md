@@ -49,7 +49,7 @@ Each column adds to the ones before it. The tasks are Gavin's; which clearance e
 |---|---|---|---|---|
 | 1 | SIEGE | Free Hask; reach the stacks; leave by the front door; lose no more than two hostages | Wipe the Registry's files; restart the surveillance system; lose no more than one | Take out the elite team in the vault; lose none |
 | 2 | STREETS | Reach the helipad; harm no more than two bystanders | Blow up the three comms vans | Harm no bystanders |
-| 3 | RAID | Take the plans from the vault; leave by the roof | Sabotage the network servers | Find the four extra intel files |
+| 3 | RAID | Take over the lifts; take the plans from the vault; leave by the roof | Copy the intel from a computer; sabotage the network servers | Reach lift control undetected; find the four extra intel files |
 | 4 | COUNTER | Collect the dead drop; free the council; save the Secretary-General | Cut the power; rescue the staff hostages | Clear the chamber without a hostage hurt or an alarm |
 | 5 | SUBWAY | Find Quill's base | Restore power to the signals | Never be seen by a patrol |
 | 6 | TRIAL | Finish the course inside the time | Hit every target; a shorter time | Beat Sparrow's time |
@@ -272,7 +272,7 @@ One mission a round, in order, as Act One settled into. **R39 comes first ◇:**
 | Special button | V, D-pad up |
 | Suitcase gun | From AIRPORT |
 | STREETS | The drafted route with a park added; the crowd runs at the first shot or blast |
-| RAID | The drafted route; out by parachute |
+| RAID | Gavin's flow of 28 Dec: dock, parking decks, lift control, two caged fights in the lift, floors 10 to 13, out by parachute |
 | COUNTER | The drafted route; a man seen to fall starts a fight on a clock, and fails it on Covert; the stand-off is won by putting out the light |
 | TRIAL | A time limit at every clearance |
 | MANSION | A burglar, at night |

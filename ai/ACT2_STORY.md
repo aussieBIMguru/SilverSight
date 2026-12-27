@@ -42,7 +42,7 @@ You come home and are given a name of your own: **Eagle**. ◆ He opens a file m
 
 **Odette Marsh.** His secretary now, on her own terms. First to see the pattern again.
 
-**Barnaby Quill.** His workshop is gone after SIEGE, so he goes to ground. ◆ Until SUBWAY his gadgets come by post with no return address. ◇
+**Barnaby Quill.** His workshop is gone after SIEGE, so he goes to ground. ◆ Until SUBWAY his gadgets come by post with no return address ◇, and he is on the radio only in RAID ◆.
 
 **Aurel Stroud, the right hand.** ◆ The man who does what the table decides. Soft-spoken, exact, never hurried; he corrects people's grammar while threatening them. Heard before he is seen: on a captured radio in SIEGE, over the loudspeakers in COUNTER, behind you in PLANE. He is seen only in BUNKER. ◆
 
@@ -83,8 +83,9 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 - **C** Hask stops using the radio a street before you find out why. **E** A van's logbook: every call the Registry has made since spring. **S** The maker's plate on the vans.
 - *Quill, by post:* "Stuns whoever it hits. Quite harmless. Pemberton says he remembers most of the weekend."
 
-**3. RAID.** ◆ One of the van logs gives an address. In by the loading dock, up six floors to a vault, out by the roof.
+**3. RAID.** ◆ One of the van logs gives an address. In by the loading dock, down to the lift controls, up in a lift Quill has to fight for, through three floors to a vault, out by the roof.
 - *Turn:* the plans are for the United Nations, and they are for tonight.
+- **Quill breaks cover** ◆, on a channel of his own, and won't say where he is. A rival hacker, never named or heard, traces him, and near the end he goes silent.
 - **C** The guest list for the emergency session is in the vault with one name already ticked. **E** A seating plan of the council chamber, one chair ringed in pencil. **S** Etched in the vault door's glass.
 
 **4. COUNTER.** ◆ A decoy in a delegate's chair. The council is taken; you slip out behind the curtain and take the building back in the dark.
@@ -94,7 +95,7 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 
 ### Part 2: The hunt
 
-**5. SUBWAY.** ◆ Quill went underground after SIEGE, and his parcels have stopped. Find him, between the trains.
+**5. SUBWAY.** ◆ Quill went underground after SIEGE. He was traced helping you in RAID, and has been silent since. Find him, between the trains.
 - *Turn:* he wasn't hiding from the Meridian. He was hiding from whoever gave them the plans of the house.
 
 **6. TRIAL.** ◆ Quill won't open his stores until you've proved you're up to it.
