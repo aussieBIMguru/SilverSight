@@ -84,13 +84,28 @@ public sealed partial class People
 
             _refugeTried[best] = true;
             int room = _level.RoomIndex(to.Room);
-            if (room >= 0 && _planner.Plan(body.Position, body.Room, to.Position, room, person.Path) && Length(person.Path, body.Position) < bestMetres * RoundaboutShare + RoundaboutMetres)
+            if (room >= 0 && _planner.Plan(body.Position, body.Room, to.Position, room, person.Path) && !Locked(person.Path) && Length(person.Path, body.Position) < bestMetres * RoundaboutShare + RoundaboutMetres)
             {
                 return true;
             }
         }
 
         person.Path.Clear();
+        return false;
+    }
+
+    /// <summary>Whether a door on a path is locked: nobody runs to a gate they cannot open.</summary>
+    private bool Locked(RoutePath path)
+    {
+        for (int i = 0; i < path.Count; i++)
+        {
+            int portal = path.Portal(i), door = portal >= 0 ? _level.Portals[portal].Door : -1;
+            if (door >= 0 && (_state.DoorLocked[door] || _state.DoorBarred[door]))
+            {
+                return true;
+            }
+        }
+
         return false;
     }
 

@@ -235,10 +235,14 @@ public sealed partial class People
     /// <summary>The person a figure is, or null if it is a guard or a practice target.</summary>
     public Person? PersonOf(int figure) => _personOfFigure[figure] >= 0 ? _people[_personOfFigure[figure]] : null;
 
+    /// <summary>How many shots and blasts there have been, anybody's.</summary>
+    public int ShotsHeard { get; private set; }
+
     /// <summary>A shot or a blast went off: anyone near enough takes fright.</summary>
     public void OnGunshot(Vector3 at)
     {
         _talkOver = true;
+        ShotsHeard++;
         _shotAt = at;
         float near = Crowd?.FrightMetres ?? ShotFrightMetres;
         for (int i = 0; i < _people.Length; i++)

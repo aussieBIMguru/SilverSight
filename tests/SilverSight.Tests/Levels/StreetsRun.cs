@@ -22,7 +22,7 @@ internal static class StreetsRun
     public static readonly (float X, float Z)[] SquareByStreet = [(86f, 71f), (98f, 76f), (98f, 97f), (102f, 104f), (105.3f, 107f), (105.3f, 114f), (100.6f, 122f)];
 
     /// <summary>Through the park by the bandstand to the keeper's gate.</summary>
-    public static readonly (float X, float Z)[] Park = [(100.6f, 127f), (102f, 134f), (91f, 141f), (90.4f, 150f), (80f, 152f), (72f, 160f), (58f, 159f)];
+    public static readonly (float X, float Z)[] Park = [(100.6f, 127f), (102f, 134f), (91f, 141f), (86f, 146f), (80f, 152f), (72f, 160f), (58f, 159f)];
 
     /// <summary>The lanes, all the way round.</summary>
     public static readonly (float X, float Z)[] Lanes = [(54f, 159.4f), (36f, 159.4f), (36f, 139.8f), (12.4f, 139.8f), (13.4f, 128f), (12.2f, 113f)];

@@ -13,13 +13,13 @@ namespace SilverSight.Tests.Levels;
 /// stops and deals with him (<see cref="FighterBot"/>). It stands in the open to shoot, which nobody
 /// should: a stretch it wins, a person wins.
 /// </summary>
-internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed)
+internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed, int weapon = 1)
 {
     private const float Step = FighterBot.Step, PointMetres = 0.25f, ArriveMetres = 0.4f, StuckSeconds = 1.5f;
     /// <summary>It lets go of Use this often, for things that want a fresh press; long enough to untie somebody (90 steps) in between.</summary>
     private const int UseHoldSteps = 240;
 
-    private readonly FighterBot _fighter = new(sim, skill, seed, weapon: 1);
+    private readonly FighterBot _fighter = new(sim, skill, seed, weapon);
     private readonly RoutePath _path = new();
     private long _steps;
 
@@ -64,9 +64,60 @@ internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed)
             }
         }
 
-        Tick(_fighter.Next());
+        PlayerCommand next = _fighter.Next();
+        if (MindsBystanders && SomebodyInTheWay())
+        {
+            HeldFireSeconds += Step;
+            next = next with { Buttons = next.Buttons & ~CommandButtons.Fire };
+        }
+
+        Tick(next);
         FightSeconds += Step;
         return true;
+    }
+
+    /// <summary>Whether it holds its fire while a bystander is near the line it is aiming along.</summary>
+    public bool MindsBystanders { get; init; }
+
+    /// <summary>Seconds it has held its fire for one.</summary>
+    public float HeldFireSeconds { get; private set; }
+
+    private bool SomebodyInTheWay()
+    {
+        const float clear = 0.9f, far = 60f;
+        Vector3 aim = sim.Aim.Direction(sim.Player.Yaw, sim.Player.Pitch);
+        foreach (Person person in sim.People.All)
+        {
+            FigureState body = sim.Figures.States[person.Figure];
+            Vector3 chest = body.Position + Vector3.UnitY * 1f, to = chest - sim.ViewEye;
+            float along = Vector3.Dot(to, aim);
+            if (!body.Absent && !body.IsDown && along > 0f && along < far && (to - aim * along).Length() < clear
+                && sim.Level.HasLineOfSight(sim.State, sim.ViewEye, chest, sim.Player.Room))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Takes out the detonator, fires it, and takes its gun back.</summary>
+    public bool Detonate()
+    {
+        int slot = sim.Weapons.SlotOf(SilverSight.Sim.Weapons.Arsenal.Detonator.Id);
+        for (int i = 0; i < 300 && !Over && sim.Devices.ChargesWaiting > 0; i++)
+        {
+            bool ready = sim.Weapons.CurrentIndex == slot && sim.Weapons.Phase == SilverSight.Sim.Weapons.WeaponPhase.Ready;
+            Tick(ready ? PlayerCommand.Idle with { Buttons = i % 2 == 0 ? CommandButtons.Fire : CommandButtons.None }
+                : sim.Weapons.CurrentIndex != slot && i % 30 == 0 ? PlayerCommand.Idle with { SelectWeapon = slot + 1 } : PlayerCommand.Idle);
+        }
+
+        for (int i = 0; i < 60 && !Over; i++)
+        {
+            Tick(i == 0 ? PlayerCommand.Idle with { SelectWeapon = weapon } : PlayerCommand.Idle);
+        }
+
+        return sim.Devices.ChargesWaiting == 0;
     }
 
     private float NearestInView()
@@ -76,7 +127,7 @@ internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed)
         {
             FigureState body = sim.Figures.States[guard.Figure];
             Vector3 chest = body.Position + Vector3.UnitY * 1.15f;
-            if (guard.Mind is not (GuardMind.Down or GuardMind.HandsUp or GuardMind.Reserve) && Vector3.Distance(chest, sim.ViewEye) < best
+            if (!guard.Tailing && guard.Mind is not (GuardMind.Down or GuardMind.HandsUp or GuardMind.Reserve) && Vector3.Distance(chest, sim.ViewEye) < best
                 && sim.Level.HasLineOfSight(sim.State, sim.ViewEye, chest, sim.Player.Room))
             {
                 best = Vector3.Distance(chest, sim.ViewEye);

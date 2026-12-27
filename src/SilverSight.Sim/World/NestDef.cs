@@ -211,6 +211,9 @@ public sealed record RadioCueDef(string Line)
     /// </summary>
     public string? Hides { get; init; }
 
+    /// <summary>True to say it when the player first harms a bystander (STREETS), wherever they are.</summary>
+    public bool WhenHarmed { get; init; }
+
     /// <summary>Seconds into the mission before which it is not said.</summary>
     public float NotBefore { get; init; }
 

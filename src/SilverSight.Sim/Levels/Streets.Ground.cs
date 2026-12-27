@@ -91,12 +91,12 @@ public static partial class Streets
         // From the delivery yard to the square; from the square to the park; from the park to the lanes.
         c.Way(null, null, 86f, 68.15f, true, 2.4f, 2.8f, Iron);
         c.Way(null, null, 100.6f, 124.15f, true, 4f, 3f);
-        c.Way(null, null, 55.85f, 159f, false, 1.8f, 2.4f, Iron);
+        c.Way(null, null, 55.85f, 159f, false, 1.8f, 2.4f, ParkGate);
         BuildCover(c);
     }
 
     /// <summary>The two buses standing at the kerb by the crossroads.</summary>
-    private static readonly Block[] Buses = [new(62f, 88f, 64.6f, 98f), new(103.4f, 70f, 106f, 80f)];
+    private static readonly Block[] Buses = [new(62f, 88f, 64.6f, 98f), new(92f, 83f, 94.6f, 93f)];
 
     /// <summary>What there is to get behind, as plain boxes.</summary>
     private static void BuildCover(City c)

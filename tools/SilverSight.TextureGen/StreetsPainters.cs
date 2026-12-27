@@ -232,6 +232,41 @@ internal static class StreetsPainters
         return new Canvas(32, 32).Paint((x, y) => Worn(red, x, y, 32, 8, 4271, 0.1f)).Quantise(Ramp(red, 4, 0.85f, 1.15f));
     }
 
+    /// <summary>The side of a plain grey van: ribs, a seam along the middle, a small maker's plate low down, dirt along the bottom. Tiles along.</summary>
+    public static Canvas VanSide()
+    {
+        Rgba grey = C(0x5E666C), seam = C(0x363C40), dirt = C(0x3E3A34), plate = C(0xA8A49A), mark = C(0x24282A);
+        Canvas canvas = new Canvas(S, S).Paint((x, y) => y > 55 && Noise.Cloud(x, y, S, 8, 4281) > 0.4f ? dirt : x % 16 == 0 ? seam : y == 30 ? seam : Worn(grey, x, y, S, 8, 4282, 0.07f).Scaled(x % 16 == 1 ? 1.2f : 1f));
+
+        // The plate: a circle cut by a line.
+        canvas.Rect(36, 44, 9, 8, plate).Disc(40.5f, 48f, 2.6f, mark).Disc(40.5f, 48f, 1.6f, plate).Rect(37, 47, 7, 1, mark);
+        return canvas.Quantise(Join(Ramp(grey, 4, 0.85f, 1.2f), [seam, dirt, plate, mark]));
+    }
+
+    /// <summary>A van's cab from any side: dark glass above, grey below, a lamp at each edge. Tiles along.</summary>
+    public static Canvas VanCab()
+    {
+        Rgba grey = C(0x5E666C), glass = C(0x20282E), shine = C(0x46525A), black = C(0x16181A), lamp = C(0xD0C8A0);
+        return new Canvas(S, S).Paint((x, y) => y < 4 ? grey : y < 28 ? (x < 4 || x >= 60 ? grey : (x + y) % 23 < 3 ? shine : glass) : y is > 40 and < 48 && (x is > 4 and < 13 || x is > 50 and < 59) ? lamp : y > 54 ? black : grey.Scaled(y == 28 ? 1.2f : 1f))
+            .Quantise([grey, grey.Scaled(1.2f), glass, shine, black, lamp]);
+    }
+
+    /// <summary>Brown seat cloth in ribs. Tiles.</summary>
+    public static Canvas VanSeat()
+    {
+        Rgba cloth = C(0x4A3A2C), rib = C(0x2C2219);
+        return new Canvas(S, S).Paint((x, y) => x % 8 == 0 ? rib : Worn(cloth, x, y, S, 8, 4290, 0.08f)).Quantise(Join(Ramp(cloth, 4, 0.85f, 1.15f), [rib]));
+    }
+
+    /// <summary>What is under a van: shadow, with a wheel at each side of the tile. Tiles along.</summary>
+    public static Canvas VanWheels()
+    {
+        Rgba dark = C(0x121416), tyre = C(0x24272A), hub = C(0x767C80);
+        Canvas canvas = new Canvas(S, S).Paint((_, _) => dark);
+        canvas.Disc(16f, 34f, 14f, tyre).Disc(16f, 34f, 6f, hub).Disc(48f, 34f, 14f, tyre).Disc(48f, 34f, 6f, hub);
+        return canvas.Quantise([dark, tyre, hub]);
+    }
+
     /// <summary>An awning in broad stripes, dull with rain.</summary>
     public static Canvas Awning(int colour)
     {

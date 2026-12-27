@@ -93,9 +93,9 @@ internal sealed class FighterBot
     /// <summary>True when every guard is down or has his hands up.</summary>
     public bool Won => sim.Guards.All.All(OutOfIt);
 
-    /// <summary>Not someone to fight: down, hands up, held in reserve, or one of the deaf dummies in the drill room.</summary>
+    /// <summary>Not someone to fight: down, hands up, held in reserve, following quietly as one of the crowd, or one of the deaf dummies in the drill room.</summary>
     private static bool OutOfIt(GuardState guard) =>
-        guard.Def.Dummy || guard.Mind is GuardMind.Down or GuardMind.HandsUp or GuardMind.Reserve;
+        guard.Def.Dummy || guard.Tailing || guard.Mind is GuardMind.Down or GuardMind.HandsUp or GuardMind.Reserve;
 
     /// <summary>Plays until the fight is won or lost, or time runs out. True for a win.</summary>
     public bool Fight(float atMostSeconds)

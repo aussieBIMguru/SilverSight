@@ -70,7 +70,7 @@ The park: wet grass, plane trees, a green iron bandstand. Late-90s city morning:
 |---|---|---|---|
 | P0 | Streets and park as plain boxes with thirty figures; a plan drawn and shown to Gavin, without waiting for an answer | The frame is held, the park included | Done |
 | P1 | The crowd | It runs, hides and stays gone; tested | Done |
-| P2 | Pursuit, vans, shops, the building | A scripted player finishes on each clearance | |
+| P2 | Pursuit, vans, shops, the building | A scripted player finishes on each clearance | Done |
 | P3 | Dressing, theme, lines, dossier | Five stills that say "city, rush hour" | |
 
 ## Done when
@@ -89,6 +89,18 @@ The park: wet grass, plane trees, a green iron bandstand. Late-90s city morning:
 **The city (28 Dec 2026), from Gavin's feedback below.** `Streets.City.cs`: every block carries houses of three to seven storeys (two to four over the lanes and the yard), more city behind, fourteen towers of 12 to 22 storeys, and shops and pavements along the streets, with ten kinds of shop front. Overcast, raining, no lightning. The tram square is now a crossroads round a city block, with double-deckers. Cut as finely as a floor for its light, the city was 330,000 triangles a view; rooms can now say how coarsely their scenery is cut (`RoomDef.SceneryCell`), and the worst view is 17,232 flat triangles against a budget of 20,000. All of it is Release figures.
 
 **P1, the crowd (28 Dec 2026).** `CrowdDef` and `People.Crowd.cs`: on a shot or blast within 25 m people run to the nearest way off that is not past the shooting; one in five drops first and runs after 2.5 s. The street, market, crossroads and lanes are empty within 12 s and stay so; the park, 75 m across, within 18 s. That is slower than the "about 8 s" in the rules above: by 8 s at least half have gone, and the last are at the way off. The sight of a gun moves nobody. All tested.
+
+**P2, the pursuit (28 Dec 2026).** `PursuitDef`, `GameSim.Pursuit.cs`, `Guards.Pursuit.cs`, `Streets.Agents.cs`. Two men follow at a walk with no guns out, 8 to 10 m behind, until you reach the arcade, shoot, or come within 3 m of one. Then pairs, a set number at each stage, four up at most. Every other pair, beginning with the first, comes from ahead if there is anywhere hidden ahead to come from. **Nobody is ever placed where the player could see them:** tested for 90 s at each of eight places, turning all the while; with nowhere hidden they wait. The fallen are used again once out of sight, so Covert never runs dry. A van blown up ends that stage's pairs. Three vans, the logbook on van 2's seat (lost with it), the padlocked keeper's gate, a vest at the chemist's, rounds in the hardware shop and the café, a pair on the first stair, one man on the second (two on Covert), and two through the office windows. Hask's lines are written and not yet voiced.
+
+How hard, out of 24 runs by the bot that fought SIEGE (it holds its fire when a bystander is in the way):
+
+| Player, clearance | STREETS | SIEGE, same day |
+|---|---|---|
+| Average, Agent | 24 | 23 |
+| Good, Secret Agent | 12 | 8 |
+| Near-perfect, Covert | 13 | 10 (R41 measured 25 in 48) |
+
+Before pairs could come from ahead it was 24, 15 and 17: the bot simply outran everybody. **On Agent it still mostly does:** six are sent and few ever catch it, so a person who runs will see little of the chase on that clearance. Runs take 90 to 150 s; the bot never stops to look. In 72 runs one bystander was hurt.
 
 ## Feedback
 

@@ -71,6 +71,7 @@ public static partial class Streets
         BuildBuilding(city);
         BuildCrowd(city);
         BuildCity(city);
+        BuildAgents(city);
         BuildMission(city);
 
         problems = [.. b.Problems, .. city.Trouble, .. city.Yards.SelectMany(yard => yard.Problems)];

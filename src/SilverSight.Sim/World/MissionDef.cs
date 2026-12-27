@@ -380,6 +380,9 @@ public sealed record MissionDef(string Title)
     /// <summary>Set for a street full of people who run at the first shot and do not come back; null for the plain rules.</summary>
     public CrowdDef? Crowd { get; init; }
 
+    /// <summary>Set for men who follow the player along a line of stages; null for none.</summary>
+    public PursuitDef? Pursuit { get; init; }
+
     /// <summary>What some of the people say to the player in passing, while nothing is wrong (<c>People.Talk.cs</c>).</summary>
     public SmallTalkDef[] SmallTalk { get; init; } = [];
 

@@ -34,11 +34,15 @@ public sealed class StreetsTests(ITestOutputHelper output)
     {
         GameSim sim = StreetsRun.NewSim();
         TowerTests.SendGuardsAway(sim);
+        sim.PursuitOff = true;
         TowerTests.Player player = new(sim);
         player.Walk(StreetsRun.Street);
         player.Walk(StreetsRun.Market);
         player.Walk(throughTheShops ? StreetsRun.SquareByShop : StreetsRun.SquareByStreet);
         player.Walk(StreetsRun.Park);
+        Assert.Contains(Streets.GateKey, sim.Devices.Keys);
+        player.Walk((57f, 157.9f));
+        player.UseAt(56.06f, 157.7f, 4f, () => sim.Devices.Status[TowerTests.Device(sim.Level, Streets.GateLock)].Opened);
         player.Walk(throughTheShops ? StreetsRun.LanesByCafe : StreetsRun.Lanes);
         player.Walk(StreetsRun.Building);
         Assert.Equal(Streets.Helipad, player.Room);

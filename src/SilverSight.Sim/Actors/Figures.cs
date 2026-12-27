@@ -247,6 +247,22 @@ public sealed partial class Figures
         state.Room = room;
     }
 
+    /// <summary>Makes a figure whole again, on its feet with its hat on and no mark on it: a man of a pursuit used a second time.</summary>
+    internal void Renew(int figure)
+    {
+        FigureState state = _states[figure];
+        state.Health = FullHealth;
+        state.KnockedOut = false;
+        state.DownAtSeconds = 0.0;
+        state.DownClip = null;
+        state.Settled = false;
+        state.HatOn = Outfit.Find(_level.Figures[figure].Def.Outfit).Hat is not null;
+        state.HatLoose = false;
+        state.Marks.Clear();
+        state.NextMark = 0;
+        SetArms(figure, null);
+    }
+
     /// <summary>Marks where a figure is now as where it was a step ago. Call before moving it.</summary>
     public void RememberPlace(int figure)
     {

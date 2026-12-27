@@ -275,6 +275,12 @@ public sealed class GuardState
 
     internal float StuckFor;
 
+    /// <summary>True while he follows the player on foot with his gun put away, as one of the crowd (Guards.Pursuit.cs).</summary>
+    public bool Tailing { get; internal set; }
+
+    // How far off he holds, and how fast he walks to do it.
+    internal float TailMetres, TailSpeed;
+
     // Closing in: aiming at the place, waiting for the others, and how much waiting he has left in him.
     internal float AimLeft;
     internal bool Pausing;

@@ -70,6 +70,11 @@ public sealed partial class GameSim
             ChangesUnderWay--;
             SetGone(change.Hides, gone: true);
             SetGone(change.Shows, gone: false);
+            foreach (string lost in change.Loses)
+            {
+                Devices.WithholdItem(lost);
+            }
+
             if (change.Message.Length > 0)
             {
                 Messages.Add(change.Message);
