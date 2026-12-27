@@ -5,9 +5,9 @@
 ## Now
 
 - **The game is complete:** sixteen missions, a bonus mission (PLATFORM), three difficulties, the ending and the credits. Gavin has played it through on Secret Agent and loved the credits. The radio, Varrick's loudspeakers and COUNTDOWN's timings are heard and passed ("all sounds good", 26 Dec 2026).
-- **[R38](rounds/R38_RELEASE.md) is the current round:** the public release. README, licences, installer, icon, issue templates. Version 1.0.0.
+- **[R39](rounds/R39_GUARD_SENSE.md) is the current round, building, unattended:** how guards react as a group, bodies, and head shots by clearance.
+- **[R38](rounds/R38_RELEASE.md) is done:** the public release. README, licences, installer, icon, issue templates. Version 1.0.0.
 - **The repository takes no pull requests;** ideas and bugs come in as issues (`CONTRIBUTING.md`).
-- **Next:** how guards react (alertness, head shots on men who know, bodies), from Gavin's notes in [`BACKLOG.md`](BACKLOG.md).
 - **After that, Act Two:** sixteen more missions and a bonus, planned on 27 Dec 2026 and not started. [`ACT2.md`](ACT2.md) is the brief, [`ACT2_STORY.md`](ACT2_STORY.md) the plot; R40 to R45 are written and in the table in [`KICKOFF.md`](KICKOFF.md). Nothing in the code has changed for it.
 - **State:** 0 warnings, 2969 tests pass and one measurement is skipped by design (about 4 minutes). Work is committed on `develop`; Claude never pushes.
 

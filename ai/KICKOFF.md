@@ -51,7 +51,7 @@ Change the number, the name and the model to match the table. If a limit stops i
 | **[R36](rounds/R36_FINALE.md)** | LAIR's ride and duel, COUNTDOWN's clock and escape, the ending, PLATFORM as a bonus | Fable, then Opus | Built and merged 26 Dec 2026; waiting for Gavin to play |
 | **[R37](rounds/R37_CREDITS.md)** | The closing credits: a 007-style reel cut to its own music | Opus | Built 26 Dec 2026; Gavin has watched it and loved it |
 | **[R38](rounds/R38_RELEASE.md)** | The public release: README, licences, installer, icon | Opus | Built 26 Dec 2026 |
-| R39 | How guards react (alertness, head shots, bodies), from Gavin's notes in [`BACKLOG.md`](BACKLOG.md) | Fable | Next. Before Act Two's levels, so they are balanced once |
+| **[R39](rounds/R39_GUARD_SENSE.md)** | How guards react (alertness, head shots, bodies), from Gavin's notes and answers | Opus | **Building**, started 27 Dec 2026, unattended. Before Act Two's levels, so they are balanced once |
 
 ### Act Two
 
