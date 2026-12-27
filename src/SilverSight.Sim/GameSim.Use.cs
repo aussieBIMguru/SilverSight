@@ -150,6 +150,10 @@ public sealed partial class GameSim
                 Messages.Add("AMMUNITION");
                 break;
 
+            case ButtonAction.Breach:
+                SpringNextBreach();
+                break;
+
             case ButtonAction.Alarm:
                 // The player can shut the alarm off at a button, but has no reason to raise it. A button that
                 // has been shot out does nothing for anyone.

@@ -64,6 +64,7 @@ Get-FileHash .\SilverSight-Setup-1.0.0.exe -Algorithm SHA256
 | Lean, while aiming | Q / E | Left stick |
 | Walk | Shift | Left stick click |
 | Holster | H | D-pad down |
+| Change the weapon in hand (for guns still to come) | V | D-pad up |
 | Wrist computer and pause | Esc | Start |
 
 Mouse and keyboard is the tested way to play; the gamepad has had no real play-testing. Keys can be changed in `bindings.json` beside the game.

@@ -226,6 +226,15 @@ public sealed class GuardState
     /// <summary>True while he can see nothing: he stands where he is, and anyone can walk up and put him down.</summary>
     public bool Blind => BlindLeft > 0f;
 
+    /// <summary>How far he has got with coming in through a window (Guards.Breach.cs).</summary>
+    public BreachStage Breach { get; internal set; }
+
+    /// <summary>His way in, while <see cref="Breach"/> says he is on it.</summary>
+    public BreachPath BreachPath { get; internal set; }
+
+    // Seconds left of the stage he is at, and how long it was; and how fast he is falling, if he was killed on the way.
+    internal float BreachIn, BreachFor, BreachFall;
+
     // Whether he was blind at the last step, so the moment it passes is noticed; and rounds he has yet to fire wild.
     internal bool WasBlind;
     internal int WildLeft;

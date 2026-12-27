@@ -376,7 +376,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "yard|door.yard.corridor",
@@ -387,7 +388,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "guardroom|door.yard.guardroom.b",
@@ -398,7 +400,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "guardroom|door.guardroom.corridor.a",
@@ -409,7 +412,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "vault|door.vault.corridor.a",
@@ -420,7 +424,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "corridor|door.guardroom.corridor.b",
@@ -431,7 +436,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "corridor|door.yard.corridor",
@@ -442,7 +448,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "corridor|door.vault.corridor.b",
@@ -453,7 +460,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.yard.guardroom.a|door.yard.guardroom.b",
@@ -474,7 +482,8 @@
           "Window": false,
           "ShutsOnAlarm": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.guardroom.corridor.a|door.guardroom.corridor.b",
@@ -495,7 +504,8 @@
           "Window": false,
           "ShutsOnAlarm": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.vault.corridor.a|door.vault.corridor.b",
@@ -516,7 +526,8 @@
           "Window": false,
           "ShutsOnAlarm": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       }
     ],
     "Props": [

@@ -1,6 +1,6 @@
 # R40: Act Two's armoury
 
-*Written 27 Dec 2026 · Milestone M14 · Unattended · Status: Building (started 27 Dec 2026, on Opus) · After R39*
+*Written 27 Dec 2026 · Milestone M14 · Unattended · Status: Play-test (built 27 Dec 2026, on Opus) · After R39*
 
 ## Goal
 
@@ -76,21 +76,21 @@ Men on ropes in the open and helicopters (QUARRY's round), night vision (R44), t
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | Two forms and the Special button; the Crimson 8 | Switches in the bay; magazine kept; tested | |
-| P1 | The suitcase and its cover | A guard ignores it shut and minds it open | |
-| P2 | Trip bombs | Laid, jumped, tripped by a guard, taken back | |
-| P3 | Flashbang, stun grenade, smoke | Each does what the table says to guards, civilians and the player | |
-| P4 | Models, clips, sounds, the bay | Stills looked at | |
-| P5 | Window ambush | Two, three and four men come through; shot on the rope, in the roll, and caught by a trip bomb, each tested; seen in stills at three moments of the entry | |
-| P6 | Eaglet's riff: three candidates as WAVs; the score knows whose riff a theme carries | Files written; Act One's loops are sample for sample as they were; listed as **not heard** until Gavin has | |
+| P0 | Two forms and the Special button; the Crimson 8 | Switches in the bay; magazine kept; tested | Done |
+| P1 | The suitcase and its cover | A guard ignores it shut and minds it open | Done |
+| P2 | Trip bombs | Laid, jumped, tripped by a guard, taken back | Done |
+| P3 | Flashbang, stun grenade, smoke | Each does what the table says to guards, civilians and the player | Done |
+| P4 | Models, clips, sounds, the bay | Stills looked at | Done; no sound heard |
+| P5 | Window ambush | Two, three and four men come through; shot on the rope, in the roll, and caught by a trip bomb, each tested; seen in stills at three moments of the entry | Done |
+| P6 | Eaglet's riff: three candidates as WAVs; the score knows whose riff a theme carries | Files written; Act One's loops are sample for sample as they were; listed as **not heard** until Gavin has | Done; **not heard** |
 
 ## Done when
 
-- [ ] Every phase is done
-- [ ] 0 warnings, all tests pass; Act One's levels and loadouts unchanged
-- [ ] A test for each row of the two tables, and for: switching mid-reload, switching with an empty magazine, jumping a beam at a run, a beam across a door that opens, smoke in a room with an open door
-- [ ] `bindings.json` from 1.0.0 still loads, with Special at its default
-- [ ] README's controls, HANDOVER, DECISIONS and BACKLOG are current
+- [x] Every phase is done
+- [x] 0 warnings, all tests pass; Act One's levels and loadouts unchanged
+- [x] A test for each row of the two tables, and for: switching mid-reload, switching with an empty magazine, jumping a beam at a run, a beam across a door that opens, smoke in a room with an open door
+- [x] `bindings.json` from 1.0.0 still loads, with Special at its default
+- [x] README's controls, HANDOVER, DECISIONS and BACKLOG are current
 
 ## To check by feel
 
@@ -104,7 +104,27 @@ Whether 0.9 s to switch is a choice or a nuisance; whether the beam can be seen 
   - Trip bombs: `GameSim.TripBombs.cs`. Flash, stun, smoke: `GameSim.Bursts.cs`; a blinded guard: `Guards.Blind.cs`. Smoke is `LevelState.Smoke`, and `Level.HasClearSight` is sight that smoke stops; everything that *looks* now asks it.
   - Tests: `TwoFormsTests`, `TripBombTests`, `BurstTests`, and a `bindings.json` from before Special. 3017 passed, 1 skipped.
   - The LAIR duel's forty-eight fights are now fought four at a time. Same seeds, and the same ends fight for fight.
+- **P5, the window ambush (27 Dec 2026).** `BreachDef`, `GameSim.Breach.cs`, `Guards.Breach.cs`, `BreachClips.cs`, `LevelBuilder.BreachWindow`. Glass to feet is 0.9 s, and half a second more before he can fire. `BreachTests`.
+- **P4, how it looks and sounds (27 Dec 2026).** `GunModels.ActTwo.cs`, `ArmouryView.cs` (bombs, beams, ropes), `EffectsView.Bursts.cs`, `Sounds.ActTwo.cs`, and `ArmouryBay.cs`. Stills were taken of all of it, with a new launch argument, `--tap`.
+  - Put right from the stills: guards stood out plainly in smoke, because people and things were fogged without it (D-250); a flash and flying glass were drawn in fire's colours; the suitcase sat too low; the bay was too dark.
+- **P6, Eaglet's riff (27 Dec 2026).** `Music.Eaglet.cs`, `ScoreTheme.Whose`, `--dump-riffs`. All 34 of Act One's loops were written to files before and after and are identical.
+- **At the close:** 0 warnings; 3057 passed, 1 skipped. The rig's and the example's level files were written again for two new fields, both at "none".
 
 ## Feedback
 
 ## Result
+
+Everything Part 1 needs is in `--bay armoury`: `dotnet run --project src/SilverSight -- --bay armoury`.
+
+- **Slots:** 1 the Crimson 8, 2 the suitcase, 3 trip bombs, 4 flashbangs, 5 stun grenades, 6 the smoke bomb. **V** fits or takes off the silencer, and opens or shuts the case.
+- **Where:** the corridor ahead of you is for trip bombs, the room past it for flash, stun and smoke. The room to the right has three windows and a button on its south wall: press it and turn round. Three men come each time, three times over.
+
+**Eaglet's riff.** `artifacts/eaglet/` has nine files, not in git; `dotnet run --project src/SilverSight -- --dump-riffs` writes them again. Each riff is played alone, with the band, and with Sparrow's (two bars each in turn, then both at once).
+
+| `EagletPick` | Name | Shape |
+|---|---|---|
+| 0, used until Gavin picks | leap | Jumps an octave off the beat, falls through the chord, and is into the second bar early |
+| 1 | hammer | Knocks on the root in threes and a two, a step higher each time |
+| 2 | dive | Misses the first beat, runs down, climbs back |
+
+**Not heard:** every new sound, and the riffs. **Not seen on screen:** any of it in motion (stills only), the pickups lying in a level, 4:3. **Not tried:** the gamepad's D-pad up.

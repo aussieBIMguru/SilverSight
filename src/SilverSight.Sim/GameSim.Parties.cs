@@ -59,9 +59,7 @@ public sealed partial class GameSim
             }
 
             PartyDef party = parties[i];
-            bool inBox = party.Box.Length == 4 && Player.Position.X >= party.Box[0] && Player.Position.Z >= party.Box[1] && Player.Position.X <= party.Box[2] && Player.Position.Z <= party.Box[3]
-                && (party.Heights.Length != 2 || (Player.Position.Y >= party.Heights[0] && Player.Position.Y <= party.Heights[1]))
-                && (!party.NeedsNotice || Guards.Hunting || Guards.AlarmOn);
+            bool inBox = PlayerWithin(party.Box, party.Heights) && (!party.NeedsNotice || Guards.Hunting || Guards.AlarmOn);
             bool after = false;
             if (party.After is string id && (party.AfterCount > 0 ? Mission.DevicesDealtWith(this, id) >= party.AfterCount : Mission.StateOf(id) == ObjectiveState.Done))
             {

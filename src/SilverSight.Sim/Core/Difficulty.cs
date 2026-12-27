@@ -58,6 +58,9 @@ public sealed record Difficulty
     /// <summary>Whether soldiers ever throw a grenade to move you out of cover (R9). Not on the easiest setting.</summary>
     public bool GuardsThrowGrenades { get; init; } = true;
 
+    /// <summary>Seconds of warning before men on ropes come in through a window (R40): half as long again on the easiest setting.</summary>
+    public float BreachWarnSeconds { get; init; } = 0.8f;
+
     /// <summary>For anyone: most players finish on the first or second try.</summary>
     public static Difficulty Agent { get; } = new()
     {
@@ -73,6 +76,7 @@ public sealed record Difficulty
         SenseRange = 0.8f,
         WaveSize = 2,
         WaveGapSeconds = 20f,
+        BreachWarnSeconds = 1.2f,
         StartArmour = 100f,
     };
 

@@ -322,6 +322,7 @@ public sealed partial class GameSim
         StepFinale(stepSeconds);
         StepAllies(stepSeconds);
         StepParties(stepSeconds);
+        StepBreaches();
         StepLockdown();
         StepUnlocks();
         StepChanges();
@@ -382,6 +383,7 @@ public sealed partial class GameSim
 
         MakeFootstepNoise(stepSeconds);
         Guards.Step(SeenPlayer(), stepSeconds, Seconds, Events);
+        ResolveBreaches();
         if (wasDisguised && !Guards.Disguised)
         {
             Messages.Add(Devices.HasUniform ? "THE UNIFORM IS NO USE NOW" : "THEY KNOW YOUR FACE NOW");

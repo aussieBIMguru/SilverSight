@@ -14,12 +14,15 @@ public static partial class Music
     /// <param name="StealthCalm">Whether the mission is played by stealth, so its calm loop is kept under the others.</param>
     /// <param name="Finale">Whether it is one of the last two, which are made the biggest.</param>
     /// <param name="Riff">Its riff as notes in the order they are played: no two themes have the same, in any key.</param>
-    /// <param name="Melody">Its tune as notes in the order they are played. The game's motif is somewhere in it.</param>
+    /// <param name="Melody">Its tune as notes in the order they are played. The riff <see cref="Whose"/> names is somewhere in it.</param>
     /// <param name="Perform">Renders it: whether tense, and the sample rate.</param>
     public sealed record ScoreTheme(
         string Level, string Calm, string Tense, float Tempo, int Beats, bool StealthCalm, bool Finale, IReadOnlyList<int> Riff, IReadOnlyList<int> Melody,
         Func<bool, int, ScoreTake> Perform)
     {
+        /// <summary>Whose riff its tune carries. The first act's are all Sparrow's.</summary>
+        public RiffOwner Whose { get; init; } = RiffOwner.Sparrow;
+
         /// <summary>The loudness its loop is made to, calm or tense: the root mean square of its samples.</summary>
         public float LevelOf(bool tense) => (tense ? ScoreTenseLevel : StealthCalm ? ScoreStealthLevel : ScoreCalmLevel) * (Finale ? ScoreFinaleBoost : 1f);
 

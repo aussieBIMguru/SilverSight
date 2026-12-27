@@ -186,9 +186,14 @@ public sealed partial class GameHost
                 sim.Messages.Clear();
             }
 
-            sim.Step(held, stepSeconds);
+            float at = i * stepSeconds;
+            bool tapping = at >= options.TapAt && at < options.TapAt + TapSeconds;
+            sim.Step(tapping ? held with { Buttons = held.Buttons | options.Tap } : held, stepSeconds);
         }
     }
+
+    /// <summary>How long a tapped button is down, in seconds.</summary>
+    private const float TapSeconds = 0.1f;
 
     /// <summary>How much of what happened before the first frame a picture of a mission part-way through still shows.</summary>
     private const float LastMomentSeconds = 0.25f;

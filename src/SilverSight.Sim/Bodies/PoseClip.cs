@@ -257,6 +257,14 @@ public static class Poses
             }
         }
 
+        for (int i = 0; i < BreachClips.All.Count; i++)
+        {
+            if (string.Equals(BreachClips.All[i].Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return BreachClips.All[i];
+            }
+        }
+
         for (int i = 0; i < ReactionClips.All.Count; i++)
         {
             if (string.Equals(ReactionClips.All[i].Name, name, StringComparison.OrdinalIgnoreCase))

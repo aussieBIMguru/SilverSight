@@ -53,9 +53,12 @@ public sealed partial class GamePresenter : IDisposable
         _lines = new LineBatch(device);
         _setPieces = new SetPieceView(device, sim.Level, textures);
         _level.SetPieces = _setPieces;
+        _armoury = new ArmouryView(device, textures);
+        _level.Armoury = _armoury;
     }
 
     private readonly SetPieceView _setPieces;
+    private readonly ArmouryView _armoury;
 
     /// <summary>The level view, for what was in view and how much was drawn.</summary>
     public LevelView Level => _level;
@@ -84,6 +87,14 @@ public sealed partial class GamePresenter : IDisposable
                 case SimEventKind.RockFell:
                     // A piece of roof landing throws up dust where it fell (R36).
                     _effects.AddDust(sim.Level, sim.State, simEvent.Position, ViewShake.LandingRadius);
+                    break;
+
+                case SimEventKind.BurstWentOff:
+                    _effects.AddBurst(sim.Level, sim.State, simEvent.Position, (BurstKind)simEvent.Detail, simEvent.Amount);
+                    break;
+
+                case SimEventKind.WindowCrashed:
+                    _effects.AddShards(sim.Level, sim.State, simEvent.Position, simEvent.Direction);
                     break;
 
                 case SimEventKind.PaneStarred:
@@ -267,6 +278,7 @@ public sealed partial class GamePresenter : IDisposable
         // Alarm beacons turn for the alarm, and for a place that is coming apart (DestructDef).
         _lights.AlarmOn = sim.State.AlarmOn || sim.DestructRunning;
         _setPieces.Read(sim);
+        _armoury.Read(sim, request.FirstPerson);
         _lights.Off = sim.State.MovingLightOff;
         _lights.Torches = sim.Guards;
         _lights.PlayerTorch = sim.TorchBeam(out SilverSight.Sim.World.LightBeam torch) ? torch : null;
@@ -314,5 +326,6 @@ public sealed partial class GamePresenter : IDisposable
         _effects.Dispose();
         _lines.Dispose();
         _setPieces.Dispose();
+        _armoury.Dispose();
     }
 }

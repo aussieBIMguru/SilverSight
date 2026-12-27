@@ -13,6 +13,11 @@ internal static class Program
             return DumpSounds(folder);
         }
 
+        if (options.DumpRiffsPath is string riffs)
+        {
+            return DumpRiffs(riffs);
+        }
+
         if (options.DumpLevelsPath is string levels)
         {
             return DumpLevels(levels);
@@ -189,6 +194,30 @@ internal static class Program
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             Console.Error.WriteLine($"Couldn't write the sounds: {error.Message}");
+            return 1;
+        }
+    }
+
+    /// <summary>Renders Eaglet's candidate riffs, three pieces each, to WAV files in a folder, without opening a window.</summary>
+    private static int DumpRiffs(string folder)
+    {
+        try
+        {
+            for (int i = 0; i < SilverSight.Game.Audio.Music.EagletCandidates.Count; i++)
+            {
+                SilverSight.Game.Audio.Music.EagletCandidate riff = SilverSight.Game.Audio.Music.EagletCandidates[i];
+                string name = Path.Combine(folder, $"{i + 1}_{riff.Name}");
+                SilverSight.Engine.Audio.Synth.SaveWav(name + "_alone.wav", SilverSight.Game.Audio.Music.RenderEagletAlone(riff));
+                SilverSight.Engine.Audio.Synth.SaveWav(name + "_band.wav", SilverSight.Game.Audio.Music.RenderEagletBand(riff).Loop);
+                SilverSight.Engine.Audio.Synth.SaveWav(name + "_with_sparrow.wav", SilverSight.Game.Audio.Music.RenderEagletWithSparrow(riff).Loop);
+            }
+
+            Console.WriteLine($"Wrote {SilverSight.Game.Audio.Music.EagletCandidates.Count} riffs to {Path.GetFullPath(folder)}");
+            return 0;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            Console.Error.WriteLine($"Couldn't write the riffs: {error.Message}");
             return 1;
         }
     }

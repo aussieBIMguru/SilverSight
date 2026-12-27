@@ -16,7 +16,7 @@ public sealed record GunModel(
 /// service pistol, assault rifle, scoped bolt rifle) without copying any real or fictional weapon. In a
 /// gun's own space the barrel points along −Z, +Y is up and the origin is where the hand grips.
 /// </summary>
-public static class GunModels
+public static partial class GunModels
 {
     private const string Steel = "gun_steel";
     private const string Black = "gun_black";
@@ -53,7 +53,7 @@ public static class GunModels
         "nightcap" => Nightcap(),
         "blinker" => Blinker(),
         "detonator" => Detonator(),
-        _ => Wren9(),
+        _ => BuildActTwo(weaponId) ?? Wren9(),
     };
 
     /// <summary>The pump shotgun: a fat barrel over a tube, a wooden slide under the left hand, a plain stock.</summary>

@@ -233,6 +233,16 @@ A normal guard has 100 health, so a pistol needs four body shots or one to the h
 - **Things to pick up are drawn by `PickupView`**, each as what it is: a weapon as its own model without the hand (`GunModels.BuildLoose`); a gun the player already carries as its kind of ammunition (`PickupView.ShownAsAmmo`); a vest; a shape for each gadget. They turn and bob. A level still leaves ammunition as a weapon "dead drop".
 - **Reach** (`Devices.CanTake`): 1.1 m on the floor, 1.7 m for a thing more than 0.2 m above the feet, and past the old 0.8 m only with a clear line from the hand to it.
 
+### As built (R40): Act Two's armoury
+
+Numbers are in `Arsenal.ActTwo.cs` and at the top of the files named; all are first guesses. `--bay armoury` has every one of them.
+
+- **Two forms, one slot** (`WeaponDefinition.OtherForm`, `PlayerWeapons.Forms.cs`): the Special button changes the slot's definition and keeps its magazine. 0.9 s, out of sight as it turns. A press while the hand is busy is remembered.
+- **Trip bombs** (`GameSim.TripBombs.cs`): the beam is measured each step, so an opening door lengthens it. It goes off where it is broken.
+- **Flash, stun, smoke** (`GameSim.Bursts.cs`, `Guards.Blind.cs`): one burst with a clear line to whoever it reaches. Smoke is seconds left for a room (`LevelState.Smoke`), and `Level.HasClearSight` is the sight that it stops. Guards, people and cameras ask that one.
+- **Smoke in the picture:** `PortalView.VeilOver(room)` is the smoke looked *through* to see a room, carried along by the same flood that finds what is drawn: the thinnest way in, the thickest smoke along it. `LevelView` fogs the room and everybody in it by the greater of that and its own.
+- **The window ambush** (`BreachDef`, `GameSim.Breach.cs`, `Guards.Breach.cs`): §11.
+
 ## 6. HUD
 
 - Drawn on a fixed low-res canvas over the scene, at full frame rate.
@@ -264,6 +274,7 @@ A normal guard has 100 health, so a pistol needs four body shots or one to the h
 - **Checked by numbers, not by ear.** Tests measure length, level and brightness, and that the guns keep that order. Whether they sound good is Gavin's to judge; `--dump-sounds` writes them as WAV files.
 - **Places** (R9, D-114): `RoomSound` in the sim says how much a room rings and what its floor is. Your footfalls are sim events; other people's are worked out from how far each figure moved. A room's echo is the shot replayed twice, later, duller and quieter. Wind, sea and hum are loops (`LoopSynth`) whose levels follow the room your head is in.
 - **The score** (R35): every level has a calm and an alarm loop of one tempo and length, listed in `Music.Score` and rendered in parallel at start-up (`Music.RenderScore`). All are played by one band (`Music.Band.cs`: kit, driven bass, rhythm and lead guitar) and mastered to named levels (`Music.Master`: calm, alarm, a quieter calm for stealth missions, a step up for the last two). The synth gained `SynthVoice.Highpass`, `Drive`, `Glide` and `VibratoDelay`, and `Synth.MixLoop`, which wraps a loop's tail round to its start; a voice that asks for none of them renders exactly as before. Tests hold loudness against PLATFORM's, drums on a share of beats, a band in every alarm loop, no two riffs alike, and a clean seam. **Nothing is tuned by ear.**
+- **Two riffs** (R40, `Music.Eaglet.cs`): `Music.Motif` is Sparrow's and `Music.EagletMotif` Eaglet's, picked from three by `Music.EagletPick`. `ScoreTheme.Whose` says which a theme carries, and a test finds it (`Music.Carries`). `--dump-riffs` writes the candidates as WAVs.
 - **The player's levels:** sounds whose names begin `music_` are levelled by the music setting, everything else by the sound setting (`SoundPlayer.MusicPrefix`).
 
 ## 7. Enemies
@@ -492,6 +503,7 @@ Every command and every tool has tests with no window. Two parts of the rig are 
 ### Rules a mission can ask for (R24 to 25 Dec 2026)
 
 - **Parties** (`MissionDef.Parties`, `GameSim.Parties.cs`): men of a wave who appear out of sight and come for the player, when the player stands in a box or an objective is done. `PartyDef.NeedsNotice` makes a box count only while somebody is after the player or the alarm rings, so a level can be crept past it (PRISON).
+- **A window ambush** (`MissionDef.Breaches`, R40): the reverse of a party. The men of a wave come through windows *when* the player is looking that way: a trigger, a pane and a landing for each, `Difficulty.BreachWarnSeconds` of ropes first. Behind the player it waits 4 s for the turn, then is called off to the next trigger with the same wave. `LevelBuilder.BreachWindow` makes a window that can be come through and not climbed out of. A man on his way in is on a fixed path (rope, swing, flight, roll, up) and is hit where he is drawn throughout.
 - **A steel-cased device** (`DeviceDef.Armoured`): neither a bullet nor a blast breaks it. For the reader on a gate that a fight happens in front of; every other reader still jams its door when shot, and fails what it seals.
 - **A staged end** (`MissionDef.Finale`, `GameSim.Finale.cs`): quiet, the guards give up, the controls go dead, a line, the end. With `FinaleDef.AlliesClose` the allies first walk up to the player, the clock waits for one to arrive in plain sight, and the player is turned to face him (`PlayerBody.TurnTowards`).
 - **A mission's own senses** (`MissionDef.Senses`): how far and wide its guards see, how loud a footstep is, where dark begins, and `NoticeTimeScale`, which stretches the seconds they take to notice anyone.

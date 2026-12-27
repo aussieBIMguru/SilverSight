@@ -3308,7 +3308,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.corridor.store.a|door.corridor.store.b",
@@ -3329,7 +3330,8 @@
           "Window": false,
           "ShutsOnAlarm": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.corridor.store.b|store",
@@ -3340,7 +3342,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "corridor|door.corridor.control",
@@ -3351,7 +3354,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.corridor.control|control",
@@ -3362,7 +3366,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "corridor|door.corridor.mess.a",
@@ -3373,7 +3378,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.corridor.mess.a|door.corridor.mess.b",
@@ -3394,7 +3400,8 @@
           "Window": false,
           "ShutsOnAlarm": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.corridor.mess.b|mess",
@@ -3405,7 +3412,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.1|stairs.2",
@@ -3416,7 +3424,8 @@
         "SillY": -0.2,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.2|stairs.3",
@@ -3427,7 +3436,8 @@
         "SillY": -0.4,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.3|stairs.4",
@@ -3438,7 +3448,8 @@
         "SillY": -0.6,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.4|stairs.5",
@@ -3449,7 +3460,8 @@
         "SillY": -0.8,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.5|stairs.6",
@@ -3460,7 +3472,8 @@
         "SillY": -1,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.6|stairs.7",
@@ -3471,7 +3484,8 @@
         "SillY": -1.2,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.7|stairs.8",
@@ -3482,7 +3496,8 @@
         "SillY": -1.4,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.8|stairs.9",
@@ -3493,7 +3508,8 @@
         "SillY": -1.6,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.9|stairs.10",
@@ -3504,7 +3520,8 @@
         "SillY": -1.8000001,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.10|stairs.11",
@@ -3515,7 +3532,8 @@
         "SillY": -2,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.11|stairs.12",
@@ -3526,7 +3544,8 @@
         "SillY": -2.2,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.12|stairs.13",
@@ -3537,7 +3556,8 @@
         "SillY": -2.4,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.13|stairs.14",
@@ -3548,7 +3568,8 @@
         "SillY": -2.6000001,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.14|stairs.15",
@@ -3559,7 +3580,8 @@
         "SillY": -2.8,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "corridor|door.corridor.stairs.top",
@@ -3570,7 +3592,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.corridor.stairs.top|stairs.top",
@@ -3581,7 +3604,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.top|stairs.1",
@@ -3592,7 +3616,8 @@
         "SillY": 0,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.15|stairs.bottom",
@@ -3603,7 +3628,8 @@
         "SillY": -3,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.bottom|door.stairs.bottom.pump.a",
@@ -3614,7 +3640,8 @@
         "SillY": -3.2,
         "HeadY": -1.2,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.stairs.bottom.pump.a|door.stairs.bottom.pump.b",
@@ -3635,7 +3662,8 @@
           "Window": false,
           "ShutsOnAlarm": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.stairs.bottom.pump.b|pump",
@@ -3646,7 +3674,8 @@
         "SillY": -3.2,
         "HeadY": -1.2,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.bottom|door.stairs.bottom.landing.a",
@@ -3657,7 +3686,8 @@
         "SillY": -3.2,
         "HeadY": -1.2,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.stairs.bottom.landing.a|door.stairs.bottom.landing.b",
@@ -3678,7 +3708,8 @@
           "Window": false,
           "ShutsOnAlarm": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.stairs.bottom.landing.b|landing",
@@ -3689,7 +3720,8 @@
         "SillY": -3.2,
         "HeadY": -1.2,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "corridor|door.corridor.move.hall.a",
@@ -3700,7 +3732,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.corridor.move.hall.a|door.corridor.move.hall.b",
@@ -3721,7 +3754,8 @@
           "Window": false,
           "ShutsOnAlarm": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.corridor.move.hall.b|move.hall",
@@ -3732,7 +3766,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.hall|move.ramp",
@@ -3743,7 +3778,8 @@
         "SillY": 0,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.ramp|move.gantry",
@@ -3754,7 +3790,8 @@
         "SillY": 1.5,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.steps.1|move.steps.2",
@@ -3765,7 +3802,8 @@
         "SillY": 0.5,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.steps.2|move.steps.3",
@@ -3776,7 +3814,8 @@
         "SillY": 0.75,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.steps.3|move.steps.4",
@@ -3787,7 +3826,8 @@
         "SillY": 1,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.steps.4|move.steps.5",
@@ -3798,7 +3838,8 @@
         "SillY": 1.25,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.steps.5|move.steps.6",
@@ -3809,7 +3850,8 @@
         "SillY": 1.5,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.hall|move.steps.1",
@@ -3820,7 +3862,8 @@
         "SillY": 0.25,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.steps.6|move.landing",
@@ -3831,7 +3874,8 @@
         "SillY": 1.5,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.landing|move.gantry",
@@ -3842,7 +3886,8 @@
         "SillY": 1.5,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.hall|move.shaft",
@@ -3853,7 +3898,8 @@
         "SillY": 0,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.shaft|move.gantry",
@@ -3864,7 +3910,8 @@
         "SillY": 1.5,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.hall|move.zig.1",
@@ -3875,7 +3922,8 @@
         "SillY": 0,
         "HeadY": 2.4,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.zig.1|move.zig.2",
@@ -3886,7 +3934,8 @@
         "SillY": 0,
         "HeadY": 2.4,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.zig.2|move.zig.3",
@@ -3897,7 +3946,8 @@
         "SillY": 0,
         "HeadY": 2.4,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.zig.3|move.zig.4",
@@ -3908,7 +3958,8 @@
         "SillY": 0,
         "HeadY": 2.4,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.zig.4|move.zig.5",
@@ -3919,7 +3970,8 @@
         "SillY": 0,
         "HeadY": 2.4,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.zig.5|move.hall",
@@ -3940,7 +3992,8 @@
           "Window": false,
           "ShutsOnAlarm": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.shaft|move.vent",
@@ -3951,7 +4004,8 @@
         "SillY": 0,
         "HeadY": 1.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.vent|move.zig.1",
@@ -3962,7 +4016,8 @@
         "SillY": 0,
         "HeadY": 1.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "corridor|door.corridor.deck.1.a",
@@ -3973,7 +4028,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.corridor.deck.1.a|door.corridor.deck.1.b",
@@ -3994,7 +4050,8 @@
           "Window": false,
           "ShutsOnAlarm": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.corridor.deck.1.b|deck.1",
@@ -4005,7 +4062,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.1|deck.2",
@@ -4016,7 +4074,8 @@
         "SillY": 0,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.1|deck.4",
@@ -4027,7 +4086,8 @@
         "SillY": 0,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.2|deck.5",
@@ -4038,7 +4098,8 @@
         "SillY": 0,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.4|deck.5",
@@ -4049,7 +4110,8 @@
         "SillY": 0,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.5|deck.6",
@@ -4060,7 +4122,8 @@
         "SillY": 0,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.2|deck.ramp",
@@ -4071,7 +4134,8 @@
         "SillY": 0,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.2|deck.pad.b",
@@ -4082,7 +4146,8 @@
         "SillY": 1.2,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.2|deck.pad.c",
@@ -4093,7 +4158,8 @@
         "SillY": 1.2,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.ramp|deck.pad.a",
@@ -4104,7 +4170,8 @@
         "SillY": 1.2,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.ramp|deck.pad.b",
@@ -4115,7 +4182,8 @@
         "SillY": 1.2,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.ramp|deck.pad.c",
@@ -4126,7 +4194,8 @@
         "SillY": 1.2,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.pad.a|deck.pad.b",
@@ -4137,7 +4206,8 @@
         "SillY": 1.2,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.pad.a|deck.pad.c",
@@ -4148,7 +4218,8 @@
         "SillY": 1.2,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.pad.c|deck.6",
@@ -4159,7 +4230,8 @@
         "SillY": 1.2,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.pad.a|deck.6",
@@ -4170,7 +4242,8 @@
         "SillY": 1.2,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "light.hall|door.light.hall.deck.4.a",
@@ -4181,7 +4254,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.light.hall.deck.4.a|door.light.hall.deck.4.b",
@@ -4202,7 +4276,8 @@
           "Window": false,
           "ShutsOnAlarm": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.light.hall.deck.4.b|deck.4",
@@ -4213,7 +4288,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "light.hall|door.light.hall.light.bright",
@@ -4224,7 +4300,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.light.hall.light.bright|light.bright",
@@ -4235,7 +4312,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "light.hall|door.light.hall.light.dark",
@@ -4246,7 +4324,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.light.hall.light.dark|light.dark",
@@ -4257,7 +4336,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "light.hall|door.light.hall.light.red.a",
@@ -4268,7 +4348,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.light.hall.light.red.a|door.light.hall.light.red.b",
@@ -4289,7 +4370,8 @@
           "Window": false,
           "ShutsOnAlarm": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.light.hall.light.red.b|light.red",
@@ -4300,7 +4382,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "light.bright|door.light.bright.range.a",
@@ -4311,7 +4394,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.light.bright.range.a|door.light.bright.range.b",
@@ -4332,7 +4416,8 @@
           "Window": false,
           "ShutsOnAlarm": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.light.bright.range.b|range",
@@ -4343,7 +4428,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "store|door.store.dummy.hall.a",
@@ -4354,7 +4440,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.store.dummy.hall.a|door.store.dummy.hall.b",
@@ -4375,7 +4462,8 @@
           "Window": false,
           "ShutsOnAlarm": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.store.dummy.hall.b|dummy.hall",
@@ -4386,7 +4474,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.hall|door.move.hall.barracks.a",
@@ -4397,7 +4486,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.move.hall.barracks.a|door.move.hall.barracks.b",
@@ -4418,7 +4508,8 @@
           "Window": false,
           "ShutsOnAlarm": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.move.hall.barracks.b|barracks",
@@ -4429,7 +4520,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.hall|door.move.hall.wing.lobby.a",
@@ -4440,7 +4532,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.move.hall.wing.lobby.a|door.move.hall.wing.lobby.b",
@@ -4461,7 +4554,8 @@
           "Window": false,
           "ShutsOnAlarm": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.move.hall.wing.lobby.b|wing.lobby",
@@ -4472,7 +4566,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "wing.lobby|door.wing.lobby.wing.office.a",
@@ -4483,7 +4578,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.lobby.wing.office.a|door.wing.lobby.wing.office.b",
@@ -4504,7 +4600,8 @@
           "Window": true,
           "ShutsOnAlarm": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.lobby.wing.office.b|wing.office",
@@ -4515,7 +4612,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "wing.office|door.wing.office.wing.vault.a",
@@ -4526,7 +4624,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.office.wing.vault.a|door.wing.office.wing.vault.b",
@@ -4547,7 +4646,8 @@
           "Window": true,
           "ShutsOnAlarm": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.office.wing.vault.b|wing.vault",
@@ -4558,7 +4658,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "wing.lobby|door.wing.lobby.wing.closet.a",
@@ -4569,7 +4670,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.lobby.wing.closet.a|door.wing.lobby.wing.closet.b",
@@ -4590,7 +4692,8 @@
           "Window": false,
           "ShutsOnAlarm": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.lobby.wing.closet.b|wing.closet",
@@ -4601,7 +4704,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "wing.office|door.wing.office.wing.lobby.a",
@@ -4612,7 +4716,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.office.wing.lobby.a|door.wing.office.wing.lobby.b",
@@ -4633,7 +4738,8 @@
           "Window": false,
           "ShutsOnAlarm": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.office.wing.lobby.b|wing.lobby",
@@ -4644,7 +4750,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "wing.lobby|door.wing.lobby.wing.plant.a",
@@ -4655,7 +4762,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.lobby.wing.plant.a|door.wing.lobby.wing.plant.b",
@@ -4676,7 +4784,8 @@
           "Window": false,
           "ShutsOnAlarm": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.lobby.wing.plant.b|wing.plant",
@@ -4687,7 +4796,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "wing.vault|door.wing.vault.wing.lasers.a",
@@ -4698,7 +4808,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.vault.wing.lasers.a|door.wing.vault.wing.lasers.b",
@@ -4719,7 +4830,8 @@
           "Window": false,
           "ShutsOnAlarm": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.vault.wing.lasers.b|wing.lasers",
@@ -4730,7 +4842,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       }
     ],
     "Props": [
@@ -8021,6 +8134,7 @@
       "SafeAfter": null,
       "Torch": null,
       "Parties": [],
+      "Breaches": [],
       "Unlocks": [],
       "Restricted": [],
       "PassengerCover": false,

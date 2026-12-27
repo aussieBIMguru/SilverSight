@@ -29,6 +29,33 @@ public sealed class PortalViewTests
     }
 
     [Fact]
+    public void Smoke_IsLookedThroughFromInsideIt_AndPastIt_ButNotFromItsFarSide()
+    {
+        Level level = TestLevels.TwoRooms();
+        LevelState state = new(level);
+        int west = level.RoomIndex("west"), between = level.RoomIndex("door.west.east"), east = level.RoomIndex("east");
+        Vector3 eye = new(-3f, 1.6f, 3f);
+        PortalView view = new();
+
+        // Stood in it: everything else is seen through it.
+        state.Smoke[west] = 20f;
+        view.Flood(level, state, eye, west, ViewProjection(eye, East));
+        Assert.Equal((0f, 20f, 20f), (view.VeilOver(west), view.VeilOver(between), view.VeilOver(east)));
+
+        // Between: only what is past it is veiled.
+        state.Smoke[west] = 0f;
+        state.Smoke[between] = 12f;
+        view.Flood(level, state, eye, west, ViewProjection(eye, East));
+        Assert.Equal((0f, 0f, 12f), (view.VeilOver(west), view.VeilOver(between), view.VeilOver(east)));
+
+        // At the far end: nothing on the way to it, and next time nothing is left over.
+        state.Smoke[between] = 0f;
+        state.Smoke[east] = 9f;
+        view.Flood(level, state, eye, west, ViewProjection(eye, East));
+        Assert.Equal((0f, 0f, 0f), (view.VeilOver(west), view.VeilOver(between), view.VeilOver(east)));
+    }
+
+    [Fact]
     public void LookingAway_ShowsOnlyTheRoomYouAreIn()
     {
         Level level = TestLevels.TwoRooms();

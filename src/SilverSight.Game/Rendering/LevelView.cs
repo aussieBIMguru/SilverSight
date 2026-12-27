@@ -49,6 +49,9 @@ public sealed class LevelView : IDisposable
     /// <summary>Boards that show a clock and guns on mounts (R36), drawn with the gear; null for none. The presenter's.</summary>
     public SetPieceView? SetPieces { get; set; }
 
+    /// <summary>Trip bombs and ropes (R40), if the presenter has given it one.</summary>
+    public ArmouryView? Armoury { get; set; }
+
     /// <summary>The height of a tide's water now; far below everything where there is none. Set before each draw.</summary>
     public float WaterY { get; set; } = float.MinValue;
 
@@ -281,7 +284,7 @@ public sealed class LevelView : IDisposable
         _portals.Flood(_level, _state, camera.Eye, camera.Room, view * projection);
 
         Fog eyeFog = camera.Room >= 0
-            ? _level.Rooms[camera.Room].Def.Fog.ToFog()
+            ? Murky(_level.Rooms[camera.Room].Def.Fog.ToFog(), camera.Room)
             : new Fog(_level.Def.Sky.Horizon.ToColour(), 20f, 120f);
         target.Begin(eyeFog.Colour);
         _world.SetCamera(View, Projection);
@@ -437,6 +440,7 @@ public sealed class LevelView : IDisposable
         }
 
         triangles += SetPieces?.Draw(_device, _world, _level, _state, _portals, RoomFog) ?? 0;
+        triangles += Armoury?.Draw(_device, _world, _level, _state, _portals, RoomFog, simSeconds) ?? 0;
 
         if (guards is not null)
         {
@@ -507,12 +511,11 @@ public sealed class LevelView : IDisposable
     public const float LeftBehindSeenMetres = 170f;
 
     /// <summary>A room's fog: its own, or steam if the kettle has been let off in it, thinning over its last seconds.</summary>
-    private Fog FogOf(int room)
-    {
-        Fog own = _level.Rooms[room].Def.OpenSky ? Lit(_level.Rooms[room].Def.Fog.ToFog()) : _level.Rooms[room].Def.Fog.ToFog();
-        own = Filled(own, SteamColour, SteamEnd, _state.Steam[room]);
-        return Filled(own, SmokeColour, SmokeEnd, _state.Smoke[room]);
-    }
+    private Fog FogOf(int room) => Murky(_level.Rooms[room].Def.OpenSky ? Lit(_level.Rooms[room].Def.Fog.ToFog()) : _level.Rooms[room].Def.Fog.ToFog(), room);
+
+    /// <summary>A room's fog with any steam in it, and any smoke in it or on the way to it.</summary>
+    private Fog Murky(Fog own, int room) => Filled(
+        Filled(own, SteamColour, SteamEnd, _state.Steam[room]), SmokeColour, SmokeEnd, MathF.Max(_state.Smoke[room], _portals.VeilOver(room)));
 
     /// <summary>A smoke bomb's smoke: darker than steam and closer still. First guesses.</summary>
     private static readonly Color SmokeColour = new(92, 94, 98);
@@ -559,8 +562,11 @@ public sealed class LevelView : IDisposable
     /// <summary>Where the outdoor fog starts and ends at the full of a whiteout, in metres. First guesses.</summary>
     public const float WhiteoutFogStart = 0.5f, WhiteoutFogEnd = 9f;
 
-    /// <summary>A room's fog as it is just now: out of doors, with the lightning and the whiteout in it.</summary>
-    private Fog RoomFog(int room) => _level.Rooms[room].Def.OpenSky ? Lit(_level.Rooms[room].Def.Fog.ToFog()) : _level.Rooms[room].Def.Fog.ToFog();
+    /// <summary>
+    /// A room's fog as it is just now, for the people and things in it: the same as its walls have. (Until
+    /// R40 it left out steam, and men stood plain to see in a room full of it.)
+    /// </summary>
+    private Fog RoomFog(int room) => FogOf(room);
 
     private Fog Lit(Fog fog)
     {

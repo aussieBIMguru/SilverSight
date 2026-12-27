@@ -176,11 +176,22 @@ public sealed partial class Guards
                     GoDown(i);
                 }
 
+                if (guard.Breach != BreachStage.None)
+                {
+                    FallFromBreach(i, stepSeconds);
+                }
+
                 continue;
             }
 
             if (guard.Posed || guard.Mind == GuardMind.Reserve)
             {
+                continue;
+            }
+
+            if (guard.Breach != BreachStage.None)
+            {
+                StepBreach(i, player, stepSeconds, events);
                 continue;
             }
 

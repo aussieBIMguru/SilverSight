@@ -180,6 +180,7 @@ PolyGunner imitates flat-shaded 16-bit polygons. This game is one generation lat
 | Crouch | Left Ctrl | B |
 | Jump | Space | A |
 | Holster weapon | H | D-pad down |
+| Special: the weapon's other form (Act Two) | V | D-pad up |
 | Strike (knock out) | F, middle mouse | Right stick click |
 | Lean (while aiming) | Q / E | Left stick |
 | Run | Always on; Shift walks | Stick distance |

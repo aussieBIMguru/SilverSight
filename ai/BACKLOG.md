@@ -254,6 +254,14 @@ Gavin's three notes from playing the whole game on Secret Agent were R39 and are
 - They say nothing new: no line for "hold here" or "with me".
 - `People.cs`, `LaunchOptions.cs`, `Figures.cs` and `WeaponDefinition.cs` are past 500 lines: split when next touched.
 
+## Left by R40 (27 Dec 2026)
+
+- Every new sound and all three of Eaglet's riffs are unheard.
+- A broken window comes back whole when the bay's button springs it again. In a mission a window is come through once.
+- No guard carries or drops the Crimson 8 yet, though one that did would feed the same slot.
+- The people in the bay stand about; none has a line to say about a flash, smoke or luggage.
+- `LaunchOptions.cs` is still past 500 lines (631) and was touched here without being split: its reading could go to a file of its own. So are `GearView.cs`, `SoundDirector.cs`, `LevelDef.cs`, `MissionDef.cs` and `LevelBuilder.cs`.
+
 ## Gavin's play of the four new levels (25 Dec 2026)
 
 He played all four: "actually decent and not too hard at all, if anything somewhat straightforward but I like them generally". Do not ease them. Everything he asked for from it was R35 and R36, and is done.

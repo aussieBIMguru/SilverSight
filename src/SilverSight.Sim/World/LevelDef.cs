@@ -175,6 +175,9 @@ public sealed record PortalDef
     /// through, and nobody walks through it. Each room draws it in its own rail texture, to its rail height.
     /// </summary>
     public bool Fence { get; init; }
+
+    /// <summary>With <see cref="Fence"/>: nothing is drawn there. For a window with its own pane of glass, which nobody climbs out of (R40).</summary>
+    public bool FenceUnseen { get; init; }
 }
 
 /// <summary>A box that blocks, can be stood on and stops rays. Axis-aligned for now.</summary>
@@ -408,6 +411,8 @@ public enum ButtonAction
     Ammo,
     /// <summary>An alarm button: a guard who reaches it raises the alarm; using it again shuts the alarm off.</summary>
     Alarm,
+    /// <summary>For a test bay: springs the level's next breach (<see cref="BreachDef"/>), with new glass in its windows.</summary>
+    Breach,
 }
 
 /// <summary>A button on a wall, worked with Use.</summary>

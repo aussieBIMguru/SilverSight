@@ -24,6 +24,17 @@ public sealed class LaunchOptionsTests
     }
 
     [Fact]
+    public void Tap_TakesButtonsAndAMoment_AndAWarningWithout()
+    {
+        LaunchOptions options = LaunchOptions.Parse(["--tap", "fire,aim@1.5"]);
+        Assert.Equal((SilverSight.Sim.Input.CommandButtons.Fire | SilverSight.Sim.Input.CommandButtons.Aim, 1.5f), (options.Tap, options.TapAt));
+        Assert.Empty(options.Warnings);
+
+        Assert.Single(LaunchOptions.Parse(["--tap", "fire"]).Warnings);
+        Assert.Equal(SilverSight.Sim.Input.CommandButtons.None, LaunchOptions.Parse([]).Tap);
+    }
+
+    [Fact]
     public void View_ReadsPositionAndDegrees_InAnyCulture()
     {
         LaunchOptions options = LaunchOptions.Parse(["--view", "0,1.6,-9.5,180,-10"]);

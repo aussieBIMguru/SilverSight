@@ -385,6 +385,7 @@ public sealed partial class SoundDirector : IDisposable
         ApplyStormEvents(sim);
         ApplyWorkshopEvents(sim);
         ApplyLairEvents(sim);
+        ApplyActTwoEvents(sim);
         foreach (SimEvent simEvent in sim.Events)
         {
             switch (simEvent.Kind)

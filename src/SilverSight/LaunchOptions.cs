@@ -86,6 +86,15 @@ public sealed record LaunchOptions
     /// <summary>Buttons held for the whole of a smoke run, <c>--time</c> included, to picture firing or aiming.</summary>
     public SilverSight.Sim.Input.CommandButtons Hold { get; init; }
 
+    /// <summary>
+    /// Buttons pressed and let go once, part-way through <c>--time</c> (<c>--tap fire@1.5</c>): to picture a
+    /// thing thrown or laid, which wants a fresh press with it already in the hand.
+    /// </summary>
+    public SilverSight.Sim.Input.CommandButtons Tap { get; init; }
+
+    /// <summary>When <see cref="Tap"/> is pressed, in seconds of <c>--time</c>.</summary>
+    public float TapAt { get; init; }
+
     /// <summary>Draw the HUD from made-up state instead of the game's, to see every part of it at once.</summary>
     public bool HudDemo { get; init; }
 
@@ -182,6 +191,9 @@ public sealed record LaunchOptions
 
     /// <summary>When set, write every sound as a WAV file into this folder and exit without opening a window.</summary>
     public string? DumpSoundsPath { get; init; }
+
+    /// <summary>Writes Eaglet's candidate riffs to this folder to be listened to, then exits (<c>--dump-riffs</c>).</summary>
+    public string? DumpRiffsPath { get; init; }
 
     /// <summary>Makes every spoken line's clip with the speech program at this path, then exits (<c>--make-voices</c>).</summary>
     public string? MakeVoicesWith { get; init; }
@@ -471,6 +483,10 @@ public sealed record LaunchOptions
 
                     break;
 
+                case "--dump-riffs":
+                    options = options with { DumpRiffsPath = HasValue(args, i) ? args[++i] : Path.Combine("artifacts", "eaglet") };
+                    break;
+
                 case "--dump-sounds":
                     options = options with { DumpSoundsPath = HasValue(args, i) ? args[++i] : "sounds" };
                     break;
@@ -497,6 +513,21 @@ public sealed record LaunchOptions
                     else
                     {
                         warnings.Add("--hold needs button names, e.g. --hold fire,aim");
+                    }
+
+                    break;
+
+                case "--tap":
+                    string[] tap = HasValue(args, i) ? args[i + 1].Split('@') : [];
+                    if (tap.Length == 2 && TryParseButtons(tap[0], out SilverSight.Sim.Input.CommandButtons tapped)
+                        && float.TryParse(tap[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float tapAt) && tapAt >= 0f)
+                    {
+                        options = options with { Tap = tapped, TapAt = tapAt };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--tap needs button names and a time, e.g. --tap fire@1.5");
                     }
 
                     break;

@@ -199,6 +199,12 @@ public enum SimEventKind
     TripBombArmed,
     /// <summary>The player took a trip bomb back.</summary>
     TripBombTaken,
+    /// <summary>A man has come down a rope outside a window. Subject is his figure; Amount the seconds until he swings.</summary>
+    RopeDown,
+    /// <summary>A man on a rope has come through the glass. Subject is his figure; Direction the way in.</summary>
+    WindowCrashed,
+    /// <summary>A man who came in by a window has hit the floor. Subject is his figure.</summary>
+    BreachLanded,
 }
 
 /// <summary>One event.</summary>

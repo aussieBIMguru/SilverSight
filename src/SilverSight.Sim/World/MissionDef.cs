@@ -295,6 +295,9 @@ public sealed record MissionDef(string Title)
     /// <summary>Men who come looking for the player as they get on (JUNGLE). Empty for none.</summary>
     public PartyDef[] Parties { get; init; } = [];
 
+    /// <summary>Men on ropes who crash in through the windows as the player reaches a room (R40). Empty for none.</summary>
+    public BreachDef[] Breaches { get; init; } = [];
+
     /// <summary>Doors that are let go when an objective is done (SUMMIT's dome, shut until the dish is down). Empty for none.</summary>
     public UnlockDef[] Unlocks { get; init; } = [];
 

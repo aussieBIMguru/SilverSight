@@ -68,6 +68,12 @@ public sealed record WeaponViewTuning
     /// <summary>How far a strike turns the gun inwards, in radians.</summary>
     public float StrikeTurn { get; init; } = 0.5f;
 
+    /// <summary>At the moment one form becomes the other (R40): how far towards the middle it has come, in metres, and how far round it has turned, in radians.</summary>
+    public float ChangeAcross { get; init; } = 0.05f;
+
+    /// <inheritdoc cref="ChangeAcross"/>
+    public float ChangeTurn { get; init; } = 0.8f;
+
     /// <summary>Seconds the flash at the muzzle shows.</summary>
     public float FlashSeconds { get; init; } = 0.05f;
 
@@ -108,7 +114,8 @@ public sealed class WeaponView : IDisposable
         _device = device;
         _tuning = tuning ?? WeaponViewTuning.Default;
         // Every weapon there is, not only those carried now: anything can be picked up later (R9).
-        foreach (WeaponDefinition weapon in Arsenal.Everything.Concat(Arsenal.Later).Append(Arsenal.LongacreQuiet).Concat(weapons.Slots.Select(slot => slot.Definition)))
+        foreach (WeaponDefinition weapon in Arsenal.Everything.Concat(Arsenal.Later).Append(Arsenal.LongacreQuiet)
+            .Concat(Arsenal.ActTwo).Append(Arsenal.Crimson8Quiet).Append(Arsenal.SuitcaseGun).Concat(weapons.Slots.Select(slot => slot.Definition)))
         {
             if (_guns.ContainsKey(weapon.Id))
             {
@@ -220,6 +227,14 @@ public sealed class WeaponView : IDisposable
             yaw += _tuning.StrikeTurn * swing;
         }
 
+        else if (weapons.Phase == WeaponPhase.Changing)
+        {
+            // A silencer going on or a case being opened: brought in to the middle and turned over in the hands.
+            float turned = 1f - up;
+            place.X -= _tuning.ChangeAcross * turned;
+            yaw += _tuning.ChangeTurn * turned;
+        }
+
         else if (weapons.Phase == WeaponPhase.Cooking)
         {
             // The pin is out: the hand comes up and back by the shoulder, further the longer it is held.
@@ -312,6 +327,9 @@ public sealed class WeaponView : IDisposable
         return amount * amount * (3f - 2f * amount);
     }
 
+    /// <summary>The share of a change of form at which the one becomes the other.</summary>
+    private const float ChangeTurns = PlayerWeapons.ChangeTurnsSeconds / PlayerWeapons.ChangeSeconds;
+
     /// <summary>
     /// How far up the gun is, 0 (out of view) to 1 (at rest), from what the weapon machine is doing.
     /// A reload drops it at the start and brings it back at the end, with the click in between.
@@ -329,6 +347,9 @@ public sealed class WeaponView : IDisposable
             WeaponPhase.Reloading => progress < reloadDipShare ? 1f - progress / reloadDipShare
                 : progress > 1f - reloadDipShare ? (progress - (1f - reloadDipShare)) / reloadDipShare
                 : 0f,
+
+            // A change of form (R40) dips it out of view just as the one becomes the other.
+            WeaponPhase.Changing => progress < ChangeTurns ? 1f - progress / ChangeTurns : (progress - ChangeTurns) / (1f - ChangeTurns),
             _ => 1f,
         };
 

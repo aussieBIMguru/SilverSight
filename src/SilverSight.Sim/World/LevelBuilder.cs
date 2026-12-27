@@ -403,6 +403,53 @@ public sealed class LevelBuilder
     public void Glass(string id, string room, Vector3 min, Vector3 max) =>
         _props.Add(new PropDef(id, room, min, max, "glass", 1f, Glass: true));
 
+    /// <summary>
+    /// Cuts a window that can be come in by (<see cref="BreachDef"/>) in the outside wall of a rectangular
+    /// room: an opening onto a sliver of open air, shut by a pane that breaks. Nobody climbs out of it. The
+    /// pane takes the id given; the sliver is <c>id.air</c>.
+    /// </summary>
+    /// <param name="id">The pane's id.</param>
+    /// <param name="room">The room.</param>
+    /// <param name="side">Which of its walls: <see cref="North"/>, <see cref="East"/>, <see cref="South"/> or <see cref="West"/>.</param>
+    /// <param name="from">Where the opening starts along that wall: an X for north and south, a Z for east and west.</param>
+    /// <param name="to">Where it ends.</param>
+    /// <param name="sill">Height of its sill, in the level's own heights.</param>
+    /// <param name="head">Height of its head.</param>
+    /// <param name="look">The look of the ledge outside.</param>
+    /// <param name="change">Optional tweak to the open air: its fog and light. It is under the sky already.</param>
+    public void BreachWindow(string id, string room, int side, float from, float to, float sill, float head, RoomLook look, Func<RoomDef, RoomDef>? change = null)
+    {
+        if (!_rooms.TryGetValue(room, out RoomDef? inside))
+        {
+            _problems.Add($"BreachWindow '{id}': room '{room}' doesn't exist yet.");
+            return;
+        }
+
+        const float Deep = 0.25f, GlassNear = 0.02f, GlassFar = 0.05f;
+        float west = inside.Outline.Min(p => p.X), east = inside.Outline.Max(p => p.X), north = inside.Outline.Min(p => p.Y), south = inside.Outline.Max(p => p.Y);
+        (float X0, float Z0, float X1, float Z1) Strip(float near, float far) => side switch
+        {
+            North => (from, north - far, to, north - near),
+            South => (from, south + near, to, south + far),
+            West => (west - far, from, west - near, to),
+            _ => (east + near, from, east + far, to),
+        };
+        (float X0, float Z0, float X1, float Z1) air = Strip(0f, Deep), glass = Strip(GlassNear, GlassFar);
+        string outside = Box($"{id}.air", air.X0, air.Z0, air.X1, air.Z1, sill, sill, look, def =>
+        {
+            RoomDef open = def with { OpenSky = true };
+            return change is null ? open : change(open);
+        });
+        int before = _portals.Count;
+        Link(room, outside, fence: true, head: head);
+        for (int i = before; i < _portals.Count; i++)
+        {
+            _portals[i] = _portals[i] with { FenceUnseen = true };
+        }
+
+        Glass(id, outside, new Vector3(glass.X0, sill, glass.Z0), new Vector3(glass.X1, head, glass.Z1));
+    }
+
     /// <summary>Adds a laser beam.</summary>
     public void Laser(LaserDef laser) => _lasers.Add(laser);
 

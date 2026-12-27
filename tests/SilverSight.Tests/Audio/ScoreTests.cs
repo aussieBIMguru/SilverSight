@@ -218,17 +218,19 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
     }
 
     [Fact]
-    public void TheGamesMotif_TurnsUpInEveryTheme_InItsOwnKey()
+    public void TheRightRiff_TurnsUpInEveryTheme_InItsOwnKey()
     {
         // The motif as steps from note to note: up a minor third, up a major third, down a tone, and down two minor thirds.
         int[] motif = [.. Music.Motif.Skip(1).Select((note, i) => note.Note - Music.Motif[i].Note)];
         Assert.Equal([3, 4, -2, -3, -3], motif);
         foreach ((Music.ScoreTheme theme, _, _) in score.Takes)
         {
-            int[] steps = [.. theme.Melody.Skip(1).Select((note, i) => note - theme.Melody[i])];
-            bool found = Enumerable.Range(0, Math.Max(0, steps.Length - motif.Length + 1)).Any(from => steps.AsSpan(from, motif.Length).SequenceEqual(motif));
-            Assert.True(found, $"{theme.Level}'s tune has not the motif in it.");
+            Assert.True(Music.Carries(theme.Melody, theme.Whose), $"{theme.Level}'s tune has not {theme.Whose}'s riff in it.");
         }
+
+        // Every theme of the first act is Sparrow's, and has nothing of Eaglet's in it.
+        Assert.All(score.Takes, take => Assert.Equal(Music.RiffOwner.Sparrow, take.Theme.Whose));
+        Assert.All(score.Takes, take => Assert.False(Music.Carries(take.Theme.Melody, Music.RiffOwner.Eaglet), take.Theme.Level));
     }
 
     [Fact]

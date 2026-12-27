@@ -53,6 +53,9 @@ public sealed partial class EffectsView
         public float From;
         public float To;
         public Color Light;
+
+        // Light with no heat in it (a flash, a splinter of glass): white, and it only fades.
+        public bool Cold;
     }
 
     private readonly Puff[] _fire = new Puff[MaxFire];
@@ -158,7 +161,7 @@ public sealed partial class EffectsView
 
             // White-hot, then orange, then a dull red as it goes out.
             float gone = puff.Age / puff.Life;
-            Color heat = gone < 0.25f
+            Color heat = puff.Cold ? puff.Light : gone < 0.25f
                 ? Color.Lerp(new Color(255, 250, 220), new Color(255, 190, 70), gone / 0.25f)
                 : Color.Lerp(new Color(255, 190, 70), new Color(120, 24, 8), (gone - 0.25f) / 0.75f);
             AddPuff(_fireMesh, puff, gone, right, up, heat * (1f - gone * gone));

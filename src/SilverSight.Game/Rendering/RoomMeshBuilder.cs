@@ -248,7 +248,7 @@ public static class RoomMeshBuilder
         foreach (EdgeOpening opening in edge.Openings)
         {
             Portal portal = level.Portals[opening.Portal];
-            if (portal.Def.Fence)
+            if (portal.Def is { Fence: true, FenceUnseen: false })
             {
                 // A fence across the opening: this room draws the side that faces it, the other room its own.
                 float fenceTop = MathF.Min(portal.Head, portal.Sill + railHeight);

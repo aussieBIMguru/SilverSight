@@ -1,15 +1,17 @@
 # SilverSight: Handover
 
-*Rewritten 26 Dec 2026 for the public release; R39 added 27 Dec. This page is where things stand now. History is in `ai/rounds/`; older versions of this page are in git.*
+*Rewritten 26 Dec 2026 for the public release; R39 and R40 added 27 Dec. This page is where things stand now. History is in `ai/rounds/`; older versions of this page are in git.*
 
 ## Now
 
 - **The game is complete:** sixteen missions, a bonus mission (PLATFORM), three difficulties, the ending and the credits. Gavin has played it through on Secret Agent and loved the credits. The radio, Varrick's loudspeakers and COUNTDOWN's timings are heard and passed ("all sounds good", 26 Dec 2026).
-- **[R39](rounds/R39_GUARD_SENSE.md) is done, and Gavin has passed it** ("that worked perfectly", 27 Dec 2026). [R40](rounds/R40_ARMOURY_TWO.md), Act Two's armoury, is **being built**: its progress log says how far. Guards answer fire as a group, one man checks a body, and head shots stagger by clearance. LAIR is harder for the bots on Secret and Covert Agent.
+- **[R39](rounds/R39_GUARD_SENSE.md) is done, and Gavin has passed it** ("that worked perfectly", 27 Dec 2026). Guards answer fire as a group, one man checks a body, and head shots stagger by clearance. LAIR is harder for the bots on Secret and Covert Agent.
+- **[R40](rounds/R40_ARMOURY_TWO.md), Act Two's armoury, is built and waiting for Gavin to play** (`--bay armoury`): the Crimson 8 and its silencer, the suitcase gun, trip bombs, flashbang, stun, smoke, the window ambush, and three candidates for Eaglet's riff. **Next is R41, SIEGE, and it wants the riff picked first** (`artifacts/eaglet/`, then `Music.EagletPick`).
+  - **Not heard:** every new sound and all three riffs. **Not seen on screen:** any of it moving (stills only), the new pickups lying in a level, 4:3.
 - **[R38](rounds/R38_RELEASE.md) is done:** the public release. README, licences, installer, icon, issue templates. Version 1.0.0.
 - **The repository takes no pull requests;** ideas and bugs come in as issues (`CONTRIBUTING.md`).
-- **After that, Act Two:** sixteen more missions and a bonus, planned on 27 Dec 2026 and not started. [`ACT2.md`](ACT2.md) is the brief, [`ACT2_STORY.md`](ACT2_STORY.md) the plot; R40 to R45 are written and in the table in [`KICKOFF.md`](KICKOFF.md). Nothing in the code has changed for it.
-- **State:** 0 warnings, 2985 tests pass and one measurement is skipped by design (about 4 minutes in Debug; under one in Release with the duel's rows, `LairPlayTests.TheDuel_IsWonByWhoItShouldBe`, run as processes of their own). Work is committed on `develop`; Claude never pushes.
+- **Act Two:** sixteen more missions and a bonus, planned on 27 Dec 2026. Only its armoury is built; no mission is. [`ACT2.md`](ACT2.md) is the brief, [`ACT2_STORY.md`](ACT2_STORY.md) the plot; R40 to R45 are written and in the table in [`KICKOFF.md`](KICKOFF.md). Nothing a player of Act One can reach has changed for it, but for one picture: steam now hides men as well as walls (D-250).
+- **State:** 0 warnings, 3057 tests pass and one measurement is skipped by design (two to three minutes in Debug with the duel's rows, `LairPlayTests.TheDuel_IsWonByWhoItShouldBe`, run as processes of their own). Work is committed on `develop`; Claude never pushes.
 
 ## The missions
 
@@ -44,7 +46,7 @@ PLATFORM, the bonus, is [R15](rounds/R15_PLATFORM.md): sealed until the last cas
 - **Nobody talks over anybody:** Varrick waits for the air to be clear (`GameSim.AirSeconds`, D-210). Radio static and his loudspeakers are added as clips load (`Game/Audio/VoiceEffects.cs`), so the clips themselves are clean.
 - **Whenever the sim is replaced, go through `GameHost.UseSim`**, which resets the presenter, HUD and sound.
 - A negative `SynthVoice.Sweep` would silence a whole sound; a test forbids them.
-- Rules any level can use: parties who come for the player (`MissionDef.Parties`, `PartyDef.NeedsNotice`), hostages who wait for the way out (`SafeAfter`), a loudspeaker (`TannoyDef`), `LevelDef.Blizzard` and `.Tide`, the player's torch (`MissionDef.Torch`), steel-cased readers (`DeviceDef.Armoured`), allies who close in at the end (`FinaleDef.AlliesClose`), `SensesDef.NoticeTimeScale`, a story subtitle (`SpokenLine.Story`), a moved prop (`LevelState.PropShift`).
+- Rules any level can use: parties who come for the player (`MissionDef.Parties`, `PartyDef.NeedsNotice`), men through the windows (`MissionDef.Breaches`), hostages who wait for the way out (`SafeAfter`), a loudspeaker (`TannoyDef`), `LevelDef.Blizzard` and `.Tide`, the player's torch (`MissionDef.Torch`), steel-cased readers (`DeviceDef.Armoured`), allies who close in at the end (`FinaleDef.AlliesClose`), `SensesDef.NoticeTimeScale`, a story subtitle (`SpokenLine.Story`), a moved prop (`LevelState.PropShift`).
 
 ## Making a release
 
@@ -103,13 +105,13 @@ How a sim step flows: blasts and fuses; a terminal or safe if one has the contro
 
 After `dotnet run --project src/SilverSight --`, or `.\dev.ps1 run --`. With none, the game opens on the front end.
 
-- `--bay <name>`: a mission by its word, or a test bay: `all`, `move`, `deck`, `light`, `range`, `hud`, `dummy`, `guards`, `ambush`, `devices`.
+- `--bay <name>`: a mission by its word, or a test bay: `all`, `move`, `deck`, `light`, `range`, `hud`, `dummy`, `guards`, `ambush`, `devices`, `armoury`.
 - `--difficulty agent|secret|covert`. `--night`. `--freeze-guards`. `--guards n`. `--clips a,b,c --clip-at 0.5`.
 - `--at x,y,z,yaw,pitch` (stand the player there), `--view x,y,z,yaw,pitch` (a free camera), `--worked id,id` (devices already done), `--time seconds`.
-- `--weapon n`. `--hold fire,aim`. `--auto-aim 0..1`, `--auto-aim-always`.
+- `--weapon n`. `--hold fire,aim`. `--tap fire@1.5` (pressed once, that far into `--time`). `--auto-aim 0..1`, `--auto-aim-always`.
 - `--hud-demo [terminal|safe|inventory|wrist|results]`. `--paused`. `--options`. `--wrist objectives|briefing|kit|status|menu`. `--debug` (development tools on the pause menu). `--map`. `--doors-open`. `--break id,id`. `--flash`. `--4x3`.
 - `--smoke [file.png]`: 30 frames, save the picture and `<file>_window.png`, exit.
-- `--bench [file.txt]`, `--bench-seconds n`. `--dump-sounds [folder]`. `--dump-levels [folder]`. `--make-voices <piper.exe>`.
+- `--bench [file.txt]`, `--bench-seconds n`. `--dump-sounds [folder]`. `--dump-riffs [folder]`. `--dump-levels [folder]`. `--make-voices <piper.exe>`.
 - `--no-intro` starts at the title. `--screen credits|spy|title|files|clearance|cases|dossier|death|report|ending.credits|ending.skip`. `--ending ellery,corvane,evidence` or `--ending none` plays the ending.
 - `--edit [name]`: the designer. `--level name`: play a designed level. For stills of the designer: `--pointer x1,y1,x2,y2`, `--tool name`, `--edit-play [back]`.
 

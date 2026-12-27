@@ -590,6 +590,18 @@ public sealed class GearView : IDisposable
                 continue;
             }
 
+            if (thing.Burst != SilverSight.Sim.Weapons.BurstKind.Blast)
+            {
+                // Act Two's (R40): a canister with a band to tell it by, or a pale ball. No red spark: that
+                // is the sign of something that kills.
+                bool ball = thing.Burst == SilverSight.Sim.Weapons.BurstKind.Smoke, flash = thing.Burst == SilverSight.Sim.Weapons.BurstKind.Flash;
+                Matrix spun = Matrix.CreateRotationX(tumble) * Matrix.CreateRotationY(heading) * Matrix.CreateTranslation(thing.Position.ToXna() + Vector3.Up * 0.04f);
+                triangles += Draw(device, world, _plain, (ball ? Matrix.CreateScale(0.11f) : Matrix.CreateScale(0.08f, 0.08f, 0.17f)) * spun, light * (ball ? 1.3f : flash ? 1.1f : 0.4f));
+                triangles += Draw(device, world, _plain, (ball ? Matrix.CreateScale(0.115f, 0.02f, 0.115f) : Matrix.CreateScale(0.084f, 0.084f, 0.035f)) * spun,
+                    ball ? light * 0.4f : flash ? new Vector3(1.6f, 1.7f, 1.9f) : new Vector3(1.6f, 1.2f, 0.3f));
+                continue;
+            }
+
             Matrix body = Matrix.CreateScale(0.1f, 0.12f, 0.1f) * Matrix.CreateRotationX(tumble) * Matrix.CreateRotationY(heading)
                 * Matrix.CreateTranslation(thing.Position.ToXna() + Vector3.Up * 0.04f);
             triangles += Draw(device, world, _plain, body, light * 0.45f);
