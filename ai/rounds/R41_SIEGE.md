@@ -1,6 +1,6 @@
 # R41: SIEGE
 
-*Written 27 Dec 2026 · Milestone M15, Act Two mission 1 ◆ · Unattended · Status: Play-test · After R40*
+*Written 27 Dec 2026 · Milestone M15, Act Two mission 1 ◆ · Unattended · Status: Closed · After R40*
 
 ## Goal
 
@@ -101,9 +101,11 @@ New: the balaclava head part, shadow operative and elite outfits, `door_barred`,
 
 ## Feedback
 
+- **Gavin, 27 Dec 2026, having played it:** "that was amazing. Poetry in motion, a perfect level". Nothing asked for.
+
 ## Result
 
-**`--bay siege` plays from the roof to the street on all three clearances**, by bots. Nobody has played it by hand.
+**`--bay siege` plays from the roof to the street on all three clearances**, by bots. Gavin has since played it and passed it.
 
 | Bot (no cover, bombs or grenades) | Out |
 |---|---|
