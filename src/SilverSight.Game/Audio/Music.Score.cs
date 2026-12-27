@@ -86,5 +86,6 @@ public static partial class Music
 
         // Act Two.
         new("siege", SiegeCalm, SiegeTense, EagletTempo, SiegeBeats, false, false, SiegeRiff, SiegeMelody, PerformSiege) { Whose = RiffOwner.Eaglet },
+        new("streets", StreetsCalm, StreetsTense, StreetsTempo, StreetsBeats, false, false, StreetsRiff, StreetsMelody, PerformStreets) { Whose = RiffOwner.Eaglet },
     ]);
 }

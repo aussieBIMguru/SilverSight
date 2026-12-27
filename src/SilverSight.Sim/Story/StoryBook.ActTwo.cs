@@ -21,7 +21,17 @@ public static partial class StoryBook
         {
             NotedAt = (0, "A voice on their radio, quiet and exact. He corrected his own captain's grammar."),
         },
-        null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+        new("STREETS",
+            "EAGLET left the Registry on foot at twenty to eight, was followed all the way, and left the city by air.",
+            "The grey vans were theirs. They have been listening to our own radio channel for months.",
+            "Hence my silence. I was slow to it. H.", false,
+            "Hask stopped using the radio one street before anybody found out why.",
+            "A van's logbook: every call the Registry has made since the spring, to the minute.",
+            "Somebody has been taking very good notes of us. One would keep them within reach of the wheel. O.")
+        {
+            NotedAt = (0, "The maker's plate on the vans: a circle, cut by one line."),
+        },
+        null, null, null, null, null, null, null, null, null, null, null, null, null, null,
     ];
 
     private static readonly Lazy<IReadOnlyList<StorySheet>> AllSheetsTwo = new(() =>
@@ -37,6 +47,7 @@ public static partial class StoryBook
     public static string? EvidenceItem(int act, int mission) => act == 1 ? EvidenceItem(mission) : mission switch
     {
         1 => Levels.Siege.Plan,
+        2 => Levels.Streets.Logbook,
         _ => null,
     };
 

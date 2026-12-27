@@ -82,7 +82,7 @@ public static partial class Streets
         }
 
         square.Build();
-        Open("park", 56f, 124.3f, 130f, 180f, ParkLook, ParkBlocks, "treeline").Build();
+        Open("park", 56f, 124.3f, 130f, 180f, ParkLook, ParkBlocks, "park_trees").Build();
         Open("lane", -2f, 112f, 55.7f, 168f, LaneLook, LaneBlocks, "tenement").Build();
 
         c.Pad(StartPad, 6f, 9f, -90f);
@@ -98,17 +98,29 @@ public static partial class Streets
     /// <summary>The two buses standing at the kerb by the crossroads.</summary>
     private static readonly Block[] Buses = [new(62f, 88f, 64.6f, 98f), new(92f, 83f, 94.6f, 93f)];
 
+    /// <summary>A car parked along the street: its body, and the glass and roof over the middle of it.</summary>
+    private static void Car(City c, string id, float x, float z)
+    {
+        const float length = 4.2f, wide = 1.8f, waist = 0.86f, top = 1.4f;
+        if (c.Stand(id, x, z, x + length, z + wide, waist, "car_side", waist) is { Length: > 0 } room)
+        {
+            c.Wheels(id, room, new Vector3(x, 0f, z), new Vector3(x + length, waist, z + wide), 0.62f, 0.45f);
+            c.Builder.Prop(id + ".cabin", room, new Vector3(x + 0.9f, waist, z + 0.12f), new Vector3(x + 3.4f, top, z + wide - 0.12f), "car_cabin", top - waist);
+        }
+    }
+
     /// <summary>What there is to get behind, as plain boxes.</summary>
     private static void BuildCover(City c)
     {
         // Registry Street: a bus at its stop, the news stand, two parked cars.
         c.Stand("street.bus", 33f, 6f, 43f, 8.6f, 3.6f, "bus_side", 3.6f);
-        c.Stand("street.stand", 22f, 16f, 24.4f, 17.6f, 2.3f, "joinery");
-        c.Stand("street.car.1", 11f, 15.8f, 15.2f, 17.6f, 1.35f, "car_paint");
-        c.Stand("street.car.2", 55f, 7f, 59.2f, 8.8f, 1.35f, "car_paint");
+        c.Stand("street.stand", 22f, 16f, 24.4f, 17.6f, 2.3f, "news_rack", 1.6f);
+        Car(c, "street.car.1", 11f, 15.8f);
+        Car(c, "street.car.2", 55f, 7f);
+        Car(c, "square.car.1", 108f, 86.4f);
 
         c.Stand("delivery.crates", 76f, 62f, 78.4f, 64.4f, 1.3f, "crate_wood");
-        c.Stand("delivery.bins", 90.4f, 56f, 91.8f, 59f, 1.3f, "crate_metal");
+        c.Stand("delivery.bins", 90.4f, 56f, 91.8f, 59f, 1.3f, "boiler_grey");
 
         // The crossroads: two barrows.
         c.Near("square.stall.1", 78f, 74f, 3f, 1.6f, 1.2f, "crate_wood");
@@ -127,8 +139,8 @@ public static partial class Streets
 
         c.Stand("park.bandstand", 83f, 143f, 89f, 149f, 0.3f, "wall_stone", 1.5f);
 
-        c.Stand("lane.bins.1", 44f, 157.1f, 46f, 158f, 1.3f, "crate_metal");
-        c.Stand("lane.bins.2", 34.1f, 146f, 35f, 148f, 1.3f, "crate_metal");
+        c.Stand("lane.bins.1", 44f, 157.1f, 46f, 158f, 1.3f, "boiler_grey");
+        c.Stand("lane.bins.2", 34.1f, 146f, 35f, 148f, 1.3f, "boiler_grey");
         c.Stand("lane.crates", 26f, 140.4f, 28f, 141.4f, 1.2f, "crate_wood");
     }
 }

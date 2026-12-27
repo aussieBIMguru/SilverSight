@@ -32,7 +32,7 @@ public static partial class Streets
     /// <summary>How deep the open cab is, in metres.</summary>
     private const float SeatDeep = 0.4f;
 
-    private const string AgentOutfit = "plainclothes", FromSecret = "secret";
+    private const string AgentOutfit = "long_coat", FromSecret = "secret";
 
     private static readonly DoorDef ParkGate = new(DoorKind.Swing, "door_metal", OpenSeconds: 0.7f, Locked: true);
 
@@ -125,7 +125,8 @@ public static partial class Streets
         float door = index == 1 ? SeatDeep : 0f;
         b.Barrier(id, room, new Vector3(alongX ? x0 + cab : x0, clear, alongX ? z0 : z0 + cab), new Vector3(x1, top, z1), "van_side", top - clear);
         b.Barrier(id + ".cab", room, new Vector3(x0 + door, clear, z0), new Vector3(alongX ? x0 + cab : x1, cabTop, alongX ? z1 : z0 + cab), "van_cab", cabTop - clear);
-        b.Prop(id + ".chassis", room, new Vector3(x0 + 0.12f + door, 0f, z0 + 0.12f), new Vector3(x1 - 0.12f, clear + 0.08f, z1 - 0.12f), "van_wheels", 2.4f);
+        b.Prop(id + ".chassis", room, new Vector3(x0 + 0.12f + door, 0f, z0 + 0.12f), new Vector3(x1 - 0.12f, clear + 0.08f, z1 - 0.12f), "van_under", 1f);
+        c.Wheels(id, room, new Vector3(x0 + door, 0f, z0), new Vector3(x1, clear, z1), 0.7f, 0.5f);
         Vector2 dish = alongX ? new Vector2(x1 - 1.4f, (z0 + z1) / 2f) : new Vector2((x0 + x1) / 2f, z1 - 1.4f);
         b.Staged(id + ".dish", room, new Vector3(dish.X - 0.55f, top, dish.Y - 0.55f), new Vector3(dish.X + 0.55f, top + 0.5f, dish.Y + 0.55f), "metal_panel", 1f);
 

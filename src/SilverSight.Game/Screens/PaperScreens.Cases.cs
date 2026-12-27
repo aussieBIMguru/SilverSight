@@ -301,7 +301,7 @@ public static partial class PaperScreens
 
         if (side.SignatureY >= 0)
         {
-            Signature(canvas, page.X + DossierLayout.TextLeft, page.Y + side.SignatureY);
+            Signature(canvas, flow.Mission, page.X + DossierLayout.TextLeft, page.Y + side.SignatureY);
         }
 
         foreach (DossierSlip slip in side.Slips)
@@ -341,13 +341,13 @@ public static partial class PaperScreens
         }
     }
 
-    /// <summary>Ellery's signature and her office, under an order. Returns the y below it.</summary>
-    private static int Signature(HudCanvas canvas, int x, int y)
+    /// <summary>Whoever signed it, and their office, under an order. Returns the y below it.</summary>
+    private static int Signature(HudCanvas canvas, MissionDef? mission, int x, int y)
     {
         Color blueBlack = new(34, 44, 92);
-        canvas.Typed("M. Ellery", x + 8, y, blueBlack, slanted: true);
+        canvas.Typed(mission?.SignedBy ?? MissionDef.Ellery, x + 8, y, blueBlack, slanted: true);
         canvas.Line(new Vector2(x + 4, y + 10), new Vector2(x + 66, y + 8), 1f, blueBlack);
-        Paper.Type(canvas, "Section Chief", x + 8, y + 13, Paper.Faded);
+        Paper.Type(canvas, mission?.SignedAs ?? MissionDef.ElleryOffice, x + 8, y + 13, Paper.Faded);
         return y + 22;
     }
 

@@ -441,6 +441,15 @@ public sealed record MissionDef(string Title)
     /// <summary>Who is on your radio, by name in lower case: "hask" as a rule, "ellery" when she takes it over herself (STORY, mission 7).</summary>
     public string Handler { get; init; } = "hask";
 
+    /// <summary>Who signs an order as a rule, and as what: the first act's, all of them.</summary>
+    public const string Ellery = "M. Ellery", ElleryOffice = "Section Chief";
+
+    /// <summary>Who signed this one, and as what. In Act Two it is Hask, who is Chief now (ACT2_STORY §2).</summary>
+    public string SignedBy { get; init; } = Ellery;
+
+    /// <inheritdoc cref="SignedBy"/>
+    public string SignedAs { get; init; } = ElleryOffice;
+
     /// <summary>What your handler says as you come to places, or as people go down: each once.</summary>
     public RadioCueDef[] Cues { get; init; } = [];
 

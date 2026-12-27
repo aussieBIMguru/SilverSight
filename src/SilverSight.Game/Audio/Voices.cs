@@ -270,6 +270,7 @@ public static class Voices
         AddHandlerLines(lines, Workshop.Build());
         AddHandlerLines(lines, Siege.Build());
         AddHeld(lines, Siege.Build());
+        AddHandlerLines(lines, Streets.Build());
         AddSmallTalk(lines, Workshop.Build());
 
         // The ending (R36): every line any version of its three scenes can say.

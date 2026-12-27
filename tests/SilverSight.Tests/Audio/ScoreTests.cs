@@ -99,7 +99,7 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
     [Fact]
     public void EveryMission_HasATheme_AndTheScoreListsThemInTheCampaignsOrder()
     {
-        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege"];
+        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets"];
         Assert.Equal(campaign, score.Takes.Select(take => take.Theme.Level));
         foreach ((Music.ScoreTheme theme, _, _) in score.Takes)
         {
@@ -240,6 +240,13 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
         Assert.Equal(Music.RiffOwner.Eaglet, siege.Whose);
         Assert.False(Music.Carries(siege.Melody, Music.RiffOwner.Sparrow));
         Assert.Equal(Music.ArchiveRiff[0], Music.SiegeRiff[0] % 12 - 7);
+
+        // STREETS' is his too, in another key and at another pace, with a hook of its own over it (Gavin: tracks were sounding alike).
+        Music.ScoreTheme streets = score.Takes.Single(take => take.Theme.Level == "streets").Theme;
+        Assert.Equal(Music.RiffOwner.Eaglet, streets.Whose);
+        Assert.False(Music.Carries(streets.Melody, Music.RiffOwner.Sparrow));
+        Assert.NotEqual(siege.Melody[0] % 12, streets.Melody[0] % 12);
+        Assert.False(Music.HasRiff(streets.Riff, Music.EagletMotif));
     }
 
     [Fact]

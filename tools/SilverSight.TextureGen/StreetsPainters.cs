@@ -7,7 +7,7 @@ namespace SilverSight.TextureGen;
 /// building, a row of shop fronts, its road and pavement in the rain, and its buses. Every name over a
 /// door says what the shop sells and nothing else. All original designs.
 /// </summary>
-internal static class StreetsPainters
+internal static partial class StreetsPainters
 {
     private const int S = 64;
 
@@ -258,13 +258,20 @@ internal static class StreetsPainters
         return new Canvas(S, S).Paint((x, y) => x % 8 == 0 ? rib : Worn(cloth, x, y, S, 8, 4290, 0.08f)).Quantise(Join(Ramp(cloth, 4, 0.85f, 1.15f), [rib]));
     }
 
-    /// <summary>What is under a van: shadow, with a wheel at each side of the tile. Tiles along.</summary>
-    public static Canvas VanWheels()
+    /// <summary>What is under a van, and what is left of one: black frame and dirt. Tiles.</summary>
+    public static Canvas VanUnder()
     {
-        Rgba dark = C(0x121416), tyre = C(0x24272A), hub = C(0x767C80);
-        Canvas canvas = new Canvas(S, S).Paint((_, _) => dark);
-        canvas.Disc(16f, 34f, 14f, tyre).Disc(16f, 34f, 6f, hub).Disc(48f, 34f, 14f, tyre).Disc(48f, 34f, 6f, hub);
-        return canvas.Quantise([dark, tyre, hub]);
+        Rgba dark = C(0x16181A);
+        return new Canvas(S, S).Paint((x, y) => Worn(dark, x, y, S, 8, 4291, 0.2f).Scaled(x % 32 < 3 ? 1.5f : 1f)).Quantise(Ramp(dark, 5, 0.7f, 1.6f));
+    }
+
+    /// <summary>One wheel, clear round it.</summary>
+    public static Canvas CarWheel()
+    {
+        Rgba tyre = C(0x18191A), wall = C(0x2A2C2E), hub = C(0x8A8E8C), hole = C(0x4A4E50);
+        Canvas canvas = new(S, S, Rgba.Clear);
+        canvas.Disc(31.5f, 31.5f, 31f, tyre).Disc(31.5f, 31.5f, 25f, wall).Disc(31.5f, 31.5f, 16f, hub).Disc(31.5f, 31.5f, 4f, hole);
+        return canvas.Quantise([tyre, wall, hub, hole]);
     }
 
     /// <summary>An awning in broad stripes, dull with rain.</summary>

@@ -39,7 +39,7 @@ Missions 5 on; the epilogue and second reel; changing the public README.
 | # | Phase | Done when | Status |
 |---|---|---|---|
 | P0 | Acts, ids, ladder, saves | A 1.0.0 save opens unchanged, with Act Two hidden and shown | Done, 27 Dec |
-| P1 | Drawer, folders, story book, dossiers | Seen in stills on a blank, a half-done and a finished save | Done for SIEGE, 27 Dec. The next three bring their own (below) |
+| P1 | Drawer, folders, story book, dossiers | Seen in stills on a blank, a half-done and a finished save | Done for SIEGE, 27 Dec, and STREETS, 28 Dec. The next three bring their own (below) |
 | P2 | The review and its fixes | `rounds/R45_<LEVEL>.md` for each | |
 
 ## Done when

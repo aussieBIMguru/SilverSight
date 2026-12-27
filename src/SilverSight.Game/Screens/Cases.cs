@@ -208,6 +208,7 @@ public static partial class Cases
         [Lair.Bay] = new(() => Lair.Build()),
         [SilverSight.Sim.Levels.Countdown.Bay] = new(() => SilverSight.Sim.Levels.Countdown.Build()),
         [Siege.Bay] = new(() => Siege.Build()),
+        [Streets.Bay] = new(() => Streets.Build()),
     };
 
     private static readonly Lazy<LevelDef> RigLevel = new(() => PlatformRig.Build());

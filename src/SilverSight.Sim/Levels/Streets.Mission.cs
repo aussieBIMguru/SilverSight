@@ -26,7 +26,8 @@ public static partial class Streets
     // before the logbook says why (ACT2_STORY, mission 2): evasive, and not one word of it false.
     private static readonly RadioCueDef[] Cues =
     [
-        new("The cars are watched. Walk, like anyone who is late. There's a helicopter on a roof, the far side of the park.") { Box = [-1f, -14f, 63f, 38.5f], NotBefore = 3f },
+        new("The cars are watched. Walk, like anyone who is late.") { Box = [-1f, -14f, 63f, 38.5f], NotBefore = 3f },
+        new("There's a helicopter on a roof, the far side of the park.") { Box = [-1f, -14f, 63f, 38.5f], NotBefore = 4f },
         new("Two men by the news stand have folded their papers") { Box = [27f, 6f, 40f, 18.2f], Seen = true },
         new("The street's roped off. Go through the arcade.") { Box = [44f, 6f, 62f, 18.2f] },
         new("That van is theirs. There are two more. You have three charges.") { Box = [66f, 51f, 92.5f, 67.8f] },
@@ -53,8 +54,21 @@ public static partial class Streets
         c.Builder.Mission = new MissionDef("Streets")
         {
             Agent = "EAGLET",
+            SignedBy = "E. Hask",
+            SignedAs = "Chief",
             Place = "The city",
             When = "0740 hours. Rain",
+            Briefing =
+            [
+                "The house is ours again, and no use to us. Everyone who came last night knows the way. You leave now, by the front door, with the file.",
+                "There is a helicopter on a roof beyond the park. The roads are watched, so you walk. The pavements are full of people going to work, and they are to get there.",
+                "Three grey vans have stood about the district since the spring. I should like there to be none.",
+            ],
+            Notes =
+            [
+                new DossierNote("quill", "By post, as I have moved. Four small round things. Stuns whoever it hits. Quite harmless. Pemberton says he remembers most of the weekend. Also three charges, which are not harmless. The detonator is the one with the trigger."),
+                new DossierNote("marsh", "Typed at the Station Hotel, whose ribbon is a disgrace. If the street is shut the arcade cuts the corner. The chemist keeps something behind the counter for us, and the hardware shop has a back door. Nobody will charge you. O."),
+            ],
             Loadout = [new LoadoutItem("crimson8") { FormLocked = true }, new LoadoutItem("krieg"), new LoadoutItem("stun_grenade", 4), new LoadoutItem("detonator")],
             StartHolstered = true,
             Crowd = new CrowdDef(),

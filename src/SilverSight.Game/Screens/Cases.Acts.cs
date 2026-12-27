@@ -30,7 +30,7 @@ public static partial class Cases
     public static IReadOnlyList<CaseEntry> ActTwo { get; } =
     [
         Second(1, "Siege", "Your own headquarters, taken, in a storm") with { Level = Siege.Bay },
-        Second(2, "Streets", "The city, on its way to work"),
+        Second(2, "Streets", "The city, on its way to work") with { Level = Streets.Bay },
         Second(3, "Raid", "An office block that isn't one"),
         Second(4, "Counter", "The council building, at night"),
         Second(5, "Subway", "Tunnels, and a station long shut"),

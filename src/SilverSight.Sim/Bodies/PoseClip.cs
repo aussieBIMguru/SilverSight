@@ -392,6 +392,24 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>A man in a long coat, bare-headed: someone's hired watcher, not in any uniform.</summary>
     public static Outfit Plainclothes { get; } = Sentry with { Name = "plainclothes", Hat = null, HatCloth = null, Face = "face_guard_b", Head = "hair_brown" };
 
+    /// <summary>One of the Meridian's own in the street (STREETS): a near-black coat to the knee, a white collar, a wire at his ear.</summary>
+    public static Outfit LongCoat { get; } = new("long_coat", "face_agent", "hair_dark", null, "coat_agent", "cloth_agent", "skin", "boot") { Skirt = SkirtLength.Knee, Legs = "cloth_agent" };
+
+    /// <summary>People on their way to work, all in colours: a man in a short pale mac, and one in a rust jacket. No man but an agent wears a long coat here.</summary>
+    public static Outfit CommuterMac { get; } = new("commuter_mac", "face_guard_a", "hair_dark", null, "coat_mac", "cloth_mac", "skin", "boot") { Legs = "cloth_grey" };
+
+    /// <inheritdoc cref="CommuterMac"/>
+    public static Outfit CommuterRust { get; } = CommuterMac with { Name = "commuter_rust", Face = "face_guard_b", Head = "hair_brown", Chest = "coat_rust", Cloth = "cloth_rust" };
+
+    /// <summary>The women among them: a blue coat, and a dark red one.</summary>
+    public static Outfit CommuterSky { get; } = CoatWoman with { Name = "commuter_sky", Chest = "coat_sky", Cloth = "cloth_sky" };
+
+    /// <inheritdoc cref="CommuterSky"/>
+    public static Outfit CommuterBerry { get; } = new("commuter_berry", "face_woman_a", "hair_dark", null, "coat_berry", "cloth_berry", "skin", "boot")
+    {
+        Build = BodyBuild.Woman, Skirt = SkirtLength.Knee, Legs = "cloth_grey", Hair = "hair_all_dark",
+    };
+
     public static Outfit Hired { get; } = Sentry with { Name = "hired", Hat = null, HatCloth = null, Face = "face_guard_b" };
 
     /// <summary>The one who gives the hired men their orders: the same overcoat, and a flat cap.</summary>
@@ -554,7 +572,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     public static IReadOnlyList<Outfit> All { get; } =
     [
         Guard, Officer, BareHeaded, Crew, CrewWoman, CoatWoman, CoatMan, EveningDress, Sentry, OfficerCoat, Soldier, Commandant, Clerk, Traveller, TravellerWoman,
-        Police, Plainclothes, Hired, HiredHat, Guest, GuestDark, EveningDressRed, Waiter, Security, Registry, RegistryWoman, MarshLook, ChiefLook,
+        Police, Plainclothes, LongCoat, CommuterMac, CommuterRust, CommuterSky, CommuterBerry, Hired, HiredHat, Guest, GuestDark, EveningDressRed, Waiter, Security, Registry, RegistryWoman, MarshLook, ChiefLook,
         JungleSoldier, JungleCrew, JungleOfficer, Commando,
         RainCape,
         TowerGuard, TowerResponse, Cleaner, CleanerWoman,

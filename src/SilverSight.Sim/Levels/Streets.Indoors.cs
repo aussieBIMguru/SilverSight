@@ -19,7 +19,7 @@ public static partial class Streets
     {
         LevelBuilder b = c.Builder;
         string Inside(string id, float x0, float z0, float x1, float z1, float top, RoomLook look, Vector3? light = null) =>
-            b.Box(id, x0, z0, x1, z1, 0f, top, look, room => room with { Ambient = light ?? Indoors, LightCell = 1.5f, TextureMetres = 2.4f });
+            b.Box(id, x0, z0, x1, z1, 0f, top, look, room => room with { Ambient = light ?? Indoors, LightCell = 1.5f, SceneryCell = StoreyMetres, TextureMetres = 2.4f });
 
         // The arcade: in off the street, a glass roof, shop fronts both sides, and out into the market.
         Inside(Arcade, 48f, 18.3f, 54f, 44f, ArcadeTop, ArcadeLook, new Vector3(0.5f, 0.45f, 0.38f));

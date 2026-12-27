@@ -283,6 +283,12 @@ Gavin's three notes from playing the whole game on Secret Agent were R39 and are
 - They say nothing new: no line for "hold here" or "with me".
 - `People.cs`, `LaunchOptions.cs`, `Figures.cs` and `WeaponDefinition.cs` are past 500 lines: split when next touched.
 
+## Left by R42 (28 Dec 2026)
+
+- **On Agent the chase hardly catches a player who runs** (a bot, 24 runs in 24). Wait for Gavin's play before changing it.
+- Not made: steam from a grating; newspapers the first two agents fold; hotel notepaper for the dossiers of missions 2 to 5, which use the ordinary folder.
+- The bench doesn't cover a chase: four agents and fallen bodies in the widest view may pass the 5,000 shapes budget.
+
 ## Left by R41 (27 Dec 2026)
 
 - **The surveillance on Covert** makes no difference a bot can show (25 in 48 either way). If restarting it doesn't feel worth it, make the men who are ready worse to meet, not the unwarned ones easier.

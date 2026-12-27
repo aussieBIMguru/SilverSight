@@ -1,6 +1,6 @@
 # SilverSight: Handover
 
-*Rewritten 26 Dec 2026 for the public release; R39 to R41 added 27 Dec. This page is where things stand now. History is in `ai/rounds/`; older versions of this page are in git.*
+*Rewritten 26 Dec 2026 for the public release; R39 to R41 added 27 Dec, R42 on 28 Dec. This page is where things stand now. History is in `ai/rounds/`; older versions of this page are in git.*
 
 ## Now
 
@@ -8,12 +8,12 @@
 - **[R39](rounds/R39_GUARD_SENSE.md) is done, and Gavin has passed it** ("that worked perfectly", 27 Dec 2026). Guards answer fire as a group, one man checks a body, and head shots stagger by clearance. LAIR is harder for the bots on Secret and Covert Agent.
 - **[R40](rounds/R40_ARMOURY_TWO.md), Act Two's armoury, is done and Gavin has played it** (`--bay armoury`; "The items and crash in work really well, new guns are great", 27 Dec 2026): the Crimson 8 and its silencer, the suitcase gun, trip bombs, flashbang, stun, smoke, the window ambush. His feedback is in: smoke is 10 seconds and thins from 5, and men caught in it stop and wander. **He hasn't seen that change yet, nor heard the riff written from his notes** (*surge*, in use; *charge* is the other; `artifacts/eaglet/`, `Music.EagletPick`).
 - **[R41](rounds/R41_SIEGE.md), SIEGE, Act Two's first mission, is done and Gavin has passed it** (`--bay siege`; "a perfect level", 27 Dec 2026). He gave no word on single parts, such as the theme, the 18 new voice clips, or the storm indoors. **Not seen by Claude:** the flash of lightning lighting a room, both window ambushes and the hostages' walk to the roof as moving pictures. Bots with no cover, bombs or grenades get out 47 times in 48 (average, Agent), 14 in 48 (good, Secret) and 25 in 48 (near-perfect, Covert).
-- **Act Two is on the desk** (the first part of [R45](rounds/R45_ACT_TWO_DESK.md), done early): a tab right of Act One's once COUNTDOWN is closed, left and right between them, SIEGE playable, fifteen sealed placeholders and a bonus, and a story folder of its own fed by missions and evidence. **Only a Debug build shows it** (`Cases.ActTwoReady`; `--act-two` shows it in any). Gavin hasn't seen it yet. R45's log lists what each new mission must add.
-- **[R42](rounds/R42_STREETS.md), STREETS, is building** (started 28 Dec 2026, unattended).
+- **Act Two is on the desk** (the first part of [R45](rounds/R45_ACT_TWO_DESK.md), done early): a tab right of Act One's once COUNTDOWN is closed, left and right between them, SIEGE and STREETS playable, fourteen sealed placeholders and a bonus, and a story folder of its own fed by missions and evidence. **Only a Debug build shows it** (`Cases.ActTwoReady`; `--act-two` shows it in any). Gavin hasn't seen it yet. R45's log lists what each new mission must add.
+- **[R42](rounds/R42_STREETS.md), STREETS, Act Two's second mission, is built and waits for Gavin's play** (`--bay streets`, or the desk). A wet, overcast British city; two men who follow, then a chase in pairs; three vans; a helicopter. Bots get out 24, 13 and 10 times in 24 (average on Agent, good on Secret, near-perfect on Covert), about as SIEGE. **Not seen:** the crowd running, the chase or a van going up as moving pictures. **Not heard:** the theme and Hask's six new clips. **Next is R43, RAID.**
 - **[R38](rounds/R38_RELEASE.md) is done:** the public release. README, licences, installer, icon, issue templates. Version 1.0.0.
 - **The repository takes no pull requests;** ideas and bugs come in as issues (`CONTRIBUTING.md`).
-- **Act Two:** sixteen more missions and a bonus, planned on 27 Dec 2026. Its armoury and its first mission are built. [`ACT2.md`](ACT2.md) is the brief, [`ACT2_STORY.md`](ACT2_STORY.md) the plot; R40 to R45 are written and in the table in [`KICKOFF.md`](KICKOFF.md). In a released copy nothing has changed for it but one picture: steam now hides men as well as walls (D-250).
-- **State:** 0 warnings, 3191 tests pass and one measurement is skipped by design (two to three minutes in Debug with the duel's rows, `LairPlayTests.TheDuel_IsWonByWhoItShouldBe`, run as processes of their own). Work is committed on `develop`; Claude never pushes.
+- **Act Two:** sixteen more missions and a bonus, planned on 27 Dec 2026. Its armoury and its first two missions are built. [`ACT2.md`](ACT2.md) is the brief, [`ACT2_STORY.md`](ACT2_STORY.md) the plot; R40 to R45 are written and in the table in [`KICKOFF.md`](KICKOFF.md). In a released copy nothing has changed for it but one picture: steam now hides men as well as walls (D-250).
+- **State:** 0 warnings, 3390 tests pass and one measurement is skipped by design (two to three minutes in Debug with the duel's rows, `LairPlayTests.TheDuel_IsWonByWhoItShouldBe`, run as processes of their own). Work is committed on `develop`; Claude never pushes.
 
 ## The missions
 

@@ -71,6 +71,7 @@ public static partial class Streets
         BuildBuilding(city);
         BuildCrowd(city);
         BuildCity(city);
+        BuildDressing(city);
         BuildAgents(city);
         BuildMission(city);
 
@@ -226,6 +227,20 @@ public static partial class Streets
             if (room.Length > 0)
             {
                 Builder.Scenery(id, room, new Vector3(x0, y0, z0), new Vector3(x1, y1, z1), texture, metres, yaw);
+            }
+        }
+
+        /// <summary>A pair of wheels to each long side of something that stands along X or along Z: flat discs, a hair off its sides.</summary>
+        public void Wheels(string id, string room, Vector3 min, Vector3 max, float across, float inset)
+        {
+            const float thick = 0.02f;
+            bool alongX = max.X - min.X > max.Z - min.Z;
+            for (int i = 0; i < 4; i++)
+            {
+                float at = alongX ? (i < 2 ? min.X + inset : max.X - inset - across) : i < 2 ? min.Z + inset : max.Z - inset - across;
+                float side = alongX ? (i % 2 == 0 ? min.Z - thick : max.Z) : i % 2 == 0 ? min.X - thick : max.X;
+                Vector3 low = alongX ? new Vector3(at, 0f, side) : new Vector3(side, 0f, at);
+                Builder.Scenery($"{id}.wheel.{i + 1}", room, low, low + (alongX ? new Vector3(across, across, thick) : new Vector3(thick, across, across)), "car_wheel", across);
             }
         }
 

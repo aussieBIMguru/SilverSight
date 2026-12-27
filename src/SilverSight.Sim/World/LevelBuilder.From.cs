@@ -46,6 +46,9 @@ public sealed partial class LevelBuilder
     /// <summary>Adds a prop as it stands: one brought over from another level.</summary>
     public void Add(PropDef prop) => _props.Add(prop);
 
+    /// <summary>What stands in a room so far: a copy, so that more may be added while going through it.</summary>
+    public IReadOnlyList<PropDef> PropsOf(string room) => [.. _props.Where(prop => prop.Room == room)];
+
     /// <summary>Adds a hostage with a name, who goes to safety by themselves once freed (<see cref="HeldDef"/>).</summary>
     public void Held(string id, string room, System.Numerics.Vector3 position, float yawDegrees, string outfit, string? captor, HeldDef held) =>
         _figures.Add(new FigureDef(id, room, position, yawDegrees, "held", outfit) { Role = FigureRole.Hostage, Captor = captor, Follows = false, Held = held });

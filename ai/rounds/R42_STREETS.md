@@ -1,6 +1,6 @@
 # R42: STREETS
 
-*Written 27 Dec 2026 · Milestone M15, Act Two mission 2 ◆ · Unattended · Status: Building, started 28 Dec 2026 · After R41*
+*Written 27 Dec 2026 · Milestone M15, Act Two mission 2 ◆ · Unattended · Status: Play-test (built 28 Dec 2026) · After R41*
 
 ## Goal
 
@@ -71,14 +71,14 @@ The park: wet grass, plane trees, a green iron bandstand. Late-90s city morning:
 | P0 | Streets and park as plain boxes with thirty figures; a plan drawn and shown to Gavin, without waiting for an answer | The frame is held, the park included | Done |
 | P1 | The crowd | It runs, hides and stays gone; tested | Done |
 | P2 | Pursuit, vans, shops, the building | A scripted player finishes on each clearance | Done |
-| P3 | Dressing, theme, lines, dossier | Five stills that say "city, rush hour" | |
+| P3 | Dressing, theme, lines, dossier | Five stills that say "city, rush hour" | Done |
 
 ## Done when
 
-- [ ] Every phase is done; 0 warnings; all tests pass
-- [ ] No agent ever appears in the player's sight; no stage can be skipped
-- [ ] A bot that harms nobody can finish on Covert
-- [ ] Seen on screen, or listed as not seen
+- [x] Every phase is done; 0 warnings; all tests pass
+- [x] No agent ever appears in the player's sight; no stage can be skipped
+- [x] A bot that harms nobody can finish on Covert
+- [x] Seen on screen, or listed as not seen
 
 **Default kept:** the shops cost nothing, and the shopkeeper hides.
 
@@ -102,6 +102,10 @@ How hard, out of 24 runs by the bot that fought SIEGE (it holds its fire when a 
 
 Before pairs could come from ahead it was 24, 15 and 17: the bot simply outran everybody. **On Agent it still mostly does:** six are sent and few ever catch it, so a person who runs will see little of the chase on that clearance. Runs take 90 to 150 s; the bot never stops to look. In 72 runs one bystander was hurt.
 
+**P3, the dressing (28 Dec 2026).** `Streets.Dressing.cs`: lamp posts, phone boxes, crossings, arcade shop fronts, stalls, café tables, plane trees, the bandstand and pond, a railway bridge, washing, parked cars, the lift, the helicopter. Agents are the only people in long black coats; commuters wear short macs and colours. Two bystanders went, to hold the triangle budget, so there are 29. **Theme** (`Music.Streets.cs`): the riff at half speed in E major with a walking bass and clean chops while nobody has seen you, and at full speed in E minor once they have; clear them and it calms. **On the desk:** Act Two's second case, with an order, two notes, a photograph, story pages and the van's logbook as evidence. Orders can now name who signed them (`MissionDef.SignedBy`): the first picture of this one had Ellery's name on it, and in Act Two it is Hask's. Hask's six lines are voiced; the opening one was too long for a clip and became two.
+
+Bench, Release: worst view 4,660 shapes of 5,000 and 19,028 flat triangles of 20,000; slowest mean 0.54 ms. The fights again, dressed, out of 24: Agent 24, Secret Agent 13, Covert 10 (SIEGE 23, 8, 10).
+
 ## Feedback
 
 **28 Dec 2026, Gavin, on the first stills (P0's boxes):** "that cityscape is looking very very low density and height, it should feel like a streetscape and suburban landscape, towers and shop frontages etc. maybe we let it keep raining and makeit overcast, it looks too happy". So: **overcast, and still raining**, in place of the low sun he chose at the start (D-280); fronts of several storeys, towers behind them, shop fronts at street level (D-281). Done straight after P0, before the crowd.
@@ -109,3 +113,17 @@ Before pairs could come from ahead it was 24, 15 and 17: the bot simply outran e
 **28 Dec 2026, Gavin, later:** "having it on a city grid is ok too, dont need to do awkward viennan piazzas etc., assume we're setting this where the agency is, somewhere in the UK like london etc, maybe its undisclosed". The square became a crossroads on a grid, in a British city that is never named (D-282).
 
 ## Result
+
+STREETS is built, from the Registry's door to the helicopter, on all three clearances, and is on the desk (`--bay streets`). Gavin has not played it.
+
+**Looked at in stills:** all six stages dressed, the vans, agents standing, a bystander down, the blood-red edge of being shot, the desk, all four spreads of the folder, the story pages.
+
+**Not seen on screen:** the crowd running, agents following or giving chase, a van going up, the window ambush here, the stun grenade among bystanders. All are tested, none watched. The bench measures views without a full chase, so four agents and several bodies in the widest view may go over the shapes budget.
+
+**Not heard:** the theme, and Hask's six clips.
+
+**Not made:** steam from a grating, papers that fold (the first two men just stand and then follow), and hotel notepaper for the folder. In the backlog.
+
+**Words Claude wrote, for Gavin to read:** the order, Quill's and Marsh's notes, Hask's radio lines (`Streets.Mission.cs`), the story pages (`StoryBook.ActTwo.cs`).
+
+**To judge by feel:** whether agents are told from commuters at a glance; whether the chase presses on Agent, where a bot that runs is hardly caught; whether Covert's endless pairs are tense or tiresome; whether the quiet first street is long enough.
