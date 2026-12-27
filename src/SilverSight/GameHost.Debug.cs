@@ -27,7 +27,7 @@ public sealed partial class GameHost
     /// <summary>Starts the measured run the command line asked for, with the free camera at its first view.</summary>
     private void StartBench()
     {
-        _bench = new BenchRun(BenchRun.RigViews, _options.BenchSeconds);
+        _bench = new BenchRun(BenchRun.ViewsOf(_options.Bay), _options.BenchSeconds);
         if (!_toggles.FlyCamera)
         {
             _toggles.ToggleFlyCamera();

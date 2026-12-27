@@ -68,7 +68,7 @@ The park: wet grass, plane trees, a green iron bandstand. Late-90s city morning:
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | Streets and park as plain boxes with thirty figures; a plan drawn and shown to Gavin, without waiting for an answer | The frame is held, the park included | |
+| P0 | Streets and park as plain boxes with thirty figures; a plan drawn and shown to Gavin, without waiting for an answer | The frame is held, the park included | Done |
 | P1 | The crowd | It runs, hides and stays gone; tested | |
 | P2 | Pursuit, vans, shops, the building | A scripted player finishes on each clearance | |
 | P3 | Dressing, theme, lines, dossier | Five stills that say "city, rush hour" | |
@@ -84,6 +84,10 @@ The park: wet grass, plane trees, a green iron bandstand. Late-90s city morning:
 
 ## Progress log
 
+**P0, the ground (28 Dec 2026).** Five open places, each a yard of its own, joined only by doors and gates, so no stage can be got round (tested, stage by stage). Every place has side streets that turn a corner and stop, for the agents to come from. Thirty-one people out. The longest look in the open is under 72 m (tested). It walks from the Registry's door to the helipad by both ways round the square and the lanes. Bench, Release: the worst view averages 0.47 ms of a 16.7 ms frame, and every view is inside both triangle budgets. The plan is drawn by a test from the level itself: `artifacts/streets-plan.svg`. Stills of twelve views looked at: plain boxes.
+
 ## Feedback
+
+**28 Dec 2026, Gavin, on the first stills (P0's boxes):** "that cityscape is looking very very low density and height, it should feel like a streetscape and suburban landscape, towers and shop frontages etc. maybe we let it keep raining and makeit overcast, it looks too happy". So: **overcast, and still raining**, in place of the low sun he chose at the start (D-280); fronts of several storeys, towers behind them, shop fronts at street level (D-281). Done straight after P0, before the crowd.
 
 ## Result

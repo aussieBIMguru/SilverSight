@@ -56,6 +56,27 @@ public sealed class BenchRun
         new("landing", new N.Vector3(12.5f, -1.6f, 8.2f), 60f, 0f),
     ];
 
+    /// <summary>
+    /// The views measured in STREETS (R42), the most open level there is with the most people in it: the
+    /// longest look there is in each of its places. Ask with <c>--bay streets</c>.
+    /// </summary>
+    public static IReadOnlyList<BenchView> StreetsViews { get; } =
+    [
+        new("street, from the start", new N.Vector3(5f, 1.7f, 12f), -90f, 0f),
+        new("street, back from its end", new N.Vector3(60f, 1.7f, 14f), 90f, 0f),
+        new("arcade, down to the market", new N.Vector3(51f, 1.7f, 20f), 180f, 0f),
+        new("market, corner to corner", new N.Vector3(37f, 1.7f, 45.4f), -120f, 0f),
+        new("square, from the yard's gate", new N.Vector3(86f, 1.7f, 70f), 165f, 0f),
+        new("square, from its south", new N.Vector3(102f, 1.7f, 108f), 25f, 0f),
+        new("park, from the north gate", new N.Vector3(102f, 1.7f, 126f), 130f, 0f),
+        new("park, corner to corner", new N.Vector3(58f, 1.7f, 126f), -130f, 0f),
+        new("lanes", new N.Vector3(47f, 1.7f, 139.6f), 90f, 0f),
+        new("roof", new N.Vector3(21f, 15.3f, 109f), 60f, -4f),
+    ];
+
+    /// <summary>The views to measure in a bay.</summary>
+    public static IReadOnlyList<BenchView> ViewsOf(string? bay) => bay == SilverSight.Sim.Levels.Streets.Bay ? StreetsViews : RigViews;
+
     private readonly IReadOnlyList<BenchView> _views;
     private readonly List<BenchFrame>[] _frames;
     private readonly double _secondsEach;

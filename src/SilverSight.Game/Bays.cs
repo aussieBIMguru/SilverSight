@@ -62,6 +62,7 @@ public static class Bays
             : bay == Freighter.Bay || Freighter.StageBays.Contains(bay) ? Freighter.Build(out builderProblems)
             : bay == Lair.Bay || Lair.StageBays.Contains(bay) ? Lair.Build(out builderProblems)
             : bay == Siege.Bay ? Siege.Build(out builderProblems)
+            : bay == Streets.Bay ? Streets.Build(out builderProblems)
             : bay == ArmouryBay.Bay ? ArmouryBay.Build(out builderProblems)
             : Ending.TryParse(bay, out EndingScene scene, out EndingFacts facts) ? Ending.Build(scene, facts, out builderProblems)
             : HalcyonRig.Build(time, out builderProblems, guards: GuardsFor(bay, maxGuards));

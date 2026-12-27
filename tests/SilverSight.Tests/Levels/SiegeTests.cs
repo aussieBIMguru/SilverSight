@@ -54,7 +54,7 @@ public sealed class SiegeTests(ITestOutputHelper output)
     }
 
     /// <summary>Every room that can be got to from a room on foot or by a ladder, with some rooms taken away.</summary>
-    private static HashSet<string> WalkedFrom(Level level, string start, Func<string, bool> gone)
+    internal static HashSet<string> WalkedFrom(Level level, string start, Func<string, bool> gone)
     {
         int first = Enumerable.Range(0, level.Rooms.Count).First(i => level.Rooms[i].Def.Id == start);
         HashSet<int> seen = [first];
