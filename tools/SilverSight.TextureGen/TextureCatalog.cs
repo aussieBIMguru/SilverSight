@@ -440,6 +440,8 @@ public static class TextureCatalog
         new("bay_line", Tiling.Both, RaidPainters.BayLine),
         new("server_rack", Tiling.Across, RaidPainters.ServerRack),
         new("guest_list", Tiling.None, RaidPainters.GuestList),
+        new("wall_clock", Tiling.None, RaidPainters.WallClock),
+        new("lockers", Tiling.Across, RaidPainters.Lockers),
 
         // STREETS (R42)
         new("housefront_brick", Tiling.Both, StreetsPainters.FrontBrick),

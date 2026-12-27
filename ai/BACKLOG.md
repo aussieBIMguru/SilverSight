@@ -287,7 +287,7 @@ Gavin's three notes from playing the whole game on Secret Agent were R39 and are
 
 - **SIEGE's Stroud** (voice "sr") is not treated as a voice on a radio when their clips load (`VoiceEffects.For`), as Quill's now is.
 - **Files past 500 lines:** `Missions/Mission.cs` (about 720) and `World/MissionDef.cs` (about 680) should be split by concern.
-- **RAID is not at STREETS' mark for difficulty** (D-315): wait for Gavin's play.
+- **RAID's dock is near the budget** for flat triangles (19,452 of 20,000): take something out before adding anything there.
 - **A blast that does the player's work for them:** a guard's grenade still breaks generators and other devices in reach, though no longer vans or gates (D-312).
 
 ## Left by R42 (28 Dec 2026)

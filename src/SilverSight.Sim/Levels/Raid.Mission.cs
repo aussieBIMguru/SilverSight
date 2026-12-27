@@ -19,8 +19,8 @@ public static partial class Raid
     /// <summary>Where along X each of them stands: worked from the end nearest the door.</summary>
     public static readonly float[] RackXs = [15.8f, 18.4f, 21.6f];
 
-    /// <summary>The four files, a file to a dead end, from the bottom: the dispatcher's office, the cable room, the projection booth, behind the range's targets.</summary>
-    public static readonly string[] Files = ["raid.file.1", "raid.file.2", "raid.file.3", "raid.file.4"];
+    /// <summary>The four files, called on screen by the last part of the id (DATA FILE #1). A file to a dead end, from the bottom: the dispatcher's office, the cable room, the projection booth, behind the range's targets.</summary>
+    public static readonly string[] Files = ["raid.data_file_#1", "raid.data_file_#2", "raid.data_file_#3", "raid.data_file_#4"];
 
     /// <summary>The hidden evidence: a seating plan with one chair ringed.</summary>
     public const string Seating = "raid.seating";
@@ -70,10 +70,9 @@ public static partial class Raid
         // Either side of the lift, where nothing can be picked up from inside the cage.
         b.Weapon("control.krieg", Control, new Vector3(23.4f, DeckTwoY, 6.6f), "krieg");
         b.Weapon("hall.krieg", LiftHall, new Vector3(18f, ten, 6.4f), "krieg");
-        b.Item("hall.vest", LiftHall, new Vector3(16.6f, ten, 4.4f), ItemKind.Armour);
+
+        // Armour before the lift and in the armoury, and none between: Gavin found three more overkill (28 Dec 2026).
         b.Item("control.vest", Control, new Vector3(24.6f, DeckTwoY, 6.6f), ItemKind.Armour);
-        b.Item("side.vest", TenEast, new Vector3(27.2f, ten, 1.4f), ItemKind.Armour);
-        b.Item("ante.vest", Room(Operations, "ante"), new Vector3(33.4f, eleven, 3f), ItemKind.Armour);
     }
 
     private static LiftDef TheLift() => new(Controller,

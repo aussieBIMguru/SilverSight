@@ -1,6 +1,6 @@
 # R43: RAID
 
-*Written 27 Dec 2026, rewritten 28 Dec 2026 to Gavin's new flow · Milestone M15, Act Two mission 3 ◆ · Unattended · Status: Play-test · After R42*
+*Written 27 Dec 2026, rewritten 28 Dec 2026 to Gavin's new flow · Milestone M15, Act Two mission 3 ◆ · Unattended · Status: Closed, played by Gavin · After R42*
 
 ## Goal
 
@@ -179,6 +179,19 @@ Seen as stills: the dock, racks, the lift's cases, the roof and city; the fire d
 
 ## Feedback
 
+**28 Dec 2026, Gavin, after playing it on Agent and Secret Agent:** "geneerally fine, but" the five points below, and "otherwise worked well".
+
+| In his words | Kind | Done |
+|---|---|---|
+| "The mission feels a bit ligjt on guards on upper floors on agent, secret was OK" | Tuning | Five men who stood there only from Secret Agent up are there on Agent too: one on ten, two on eleven, one on twelve, one on thirteen. 10 → 15 on floors ten to thirteen; Secret Agent keeps its 18 |
+| "the files are just called 2, 3 etc. Should be Intel, Data file #X or similar syntax" | Bug | DATA FILE #1 to #4; the copy from the computer is INTEL. A thing is called by the end of its id; a test now holds every level to a name with letters in it |
+| "The level itself felt a bit light on decorations vs others so far" | Tuning | Several rooms had nothing on their walls at all, both lift stops among them. Every room dressed (`Raid.Details.cs`): chairs, telephones, coats, lockers, maps, clocks, plants, places laid in the boardroom. Two new textures, `wall_clock` and `lockers`. Nothing solid was added at the lift stops |
+| "The laser puzzle was challenging, the low level lasers were hard to jump over, the others were OK" | Bug | A beam touched you when it passed up to 27 cm under your feet, so a running jump cleared a low one from a strip 70 cm long. Now what passes under your feet is cleared: 130 cm. The beams haven't moved. **It is so on every level** (D-319) |
+| "Too much body armor too close together. First and last one are OK but the ones in between were overkill I think" | Tuning | The three between are gone: the tenth floor's two and the eleventh's. Lift control and the armoury keep theirs (D-320) |
+
+- **Fights, the bot out of 24:** Agent 16 (it was 15), Secret Agent 10 (12), Covert 13 (11).
+- **Bench:** the dressing first put the dock at 25,800 flat triangles of a budget of 20,000. What is only looked at is now cut coarser for its light: 19,452 at most, and the dock is the one to watch.
+- Stills of every room dressed looked at. **Not seen:** anything moving.
 ## Result
 
 RAID is built from the loading dock to the parachute, on all three clearances, with its theme, voices, folder and place on the desk (`--bay raid`). It and STREETS have been through a hostile review, and what was found is dealt with above.

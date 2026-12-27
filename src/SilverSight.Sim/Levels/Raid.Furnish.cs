@@ -7,7 +7,7 @@ namespace SilverSight.Sim.Levels;
 public static partial class Raid
 {
     /// <summary>Puts things in one room: places are the world's own X and Z, heights above its floor.</summary>
-    private sealed class Fitter(LevelBuilder b, string room, float y)
+    private sealed partial class Fitter(LevelBuilder b, string room, float y)
     {
         /// <summary>The height of the room's floor.</summary>
         public float Y => y;
@@ -143,7 +143,7 @@ public static partial class Raid
     private static void FurnishEleven(LevelBuilder b)
     {
         float y = FloorY(Operations);
-        new Fitter(b, Room(Operations, "ante"), y).Thing("desk", 28f, 4.6f, 30.4f, 5.5f, 1.05f, "metal_panel", 1.2f);
+        new Fitter(b, Room(Operations, "ante"), y).Thing("desk", 28f, 4.6f, 30.4f, 5.5f, 1.05f, "joinery", 1.2f);
         Fitter ops = new(b, Ops, y);
         ops.Thing("table", 19f, 14.4f, 26f, 17f, 0.9f, "metal_panel", 1.4f).Show("table.map", 19.2f, 14.6f, 25.8f, 16.8f, 0.9f, 0.92f, "plans_map", 4f)
             .Thing("consoles.1", 16.4f, 19.8f, 22f, 20.6f, 1.1f, "console", 1.1f).Thing("consoles.2", 25f, 19.8f, 31f, 20.6f, 1.1f, "console", 1.1f)
@@ -159,7 +159,7 @@ public static partial class Raid
         servers.Thing("cooler", 23.8f, 1.2f, 24.8f, 4.2f, 1.7f, "engine", 1.6f);
 
         new Fitter(b, Room(Operations, "hall"), y).Thing("files.1", 7f, 13f, 10f, 13.6f, 1.5f, "filing_cabinet", 1.5f).Thing("files.2", 5.6f, 21f, 8.6f, 21.6f, 1.5f, "filing_cabinet", 1.5f);
-        new Fitter(b, Room(Operations, "back"), y).Thing("table", 9.6f, 3f, 12.4f, 4.2f, 0.78f, "metal_panel", 1.2f);
+        new Fitter(b, Room(Operations, "back"), y).Thing("table", 9.6f, 3f, 12.4f, 4.2f, 0.78f, "joinery", 1.2f);
         new Fitter(b, Cables, y).Thing("frame", 0.05f, 15f, 0.7f, 22f, 2.2f, "tape_drive", 1.4f);
         new Fitter(b, Booth, y).Thing("projector", 38f, 19.4f, 39f, 20.8f, 1.2f, "gun_black");
     }
@@ -167,7 +167,7 @@ public static partial class Raid
     private static void FurnishTwelve(LevelBuilder b)
     {
         float y = FloorY(VaultFloor);
-        new Fitter(b, Room(VaultFloor, "entry"), y).Thing("desk", 10.4f, 3.4f, 12.8f, 4.3f, 1.05f, "metal_panel", 1.2f);
+        new Fitter(b, Room(VaultFloor, "entry"), y).Thing("desk", 10.4f, 3.4f, 12.8f, 4.3f, 1.05f, "joinery", 1.2f);
         new Fitter(b, Armoury, y).Thing("rack.1", 11.4f, 10.6f, 12f, 16.6f, 2.1f, "toolboard", 2f).Thing("rack.2", 13.8f, 12f, 14.4f, 17.6f, 2.1f, "toolboard", 2f)
             .Thing("bench", 5.6f, 13.4f, 7.4f, 16.6f, 0.95f, "metal_panel", 1.2f).Thing("cases", 4f, 18f, 5.2f, 20.4f, 1.2f, "crate_metal", 1.2f);
         new Fitter(b, Range, y).Thing("targets", 0.05f, 15.6f, 2.3f, 15.7f, 2.1f, "target_board", 2.1f).Thing("rail", 0.9f, 20.4f, 2.7f, 20.8f, 1f, "wood_dark");

@@ -101,6 +101,7 @@ public static partial class Raid
         BuildCity(b);
         Furnish(b);
         Dress(b);
+        Detail(b);
         BuildDevices(b);
         BuildBeams(b);
         BuildPeople(b);
@@ -117,9 +118,12 @@ public static partial class Raid
     /// <summary>Builds the level.</summary>
     public static LevelDef Build() => Build(out _);
 
+    /// <summary>How finely what is only looked at is cut for its light: cut as fine as a floor, the dressing alone was 10,000 triangles (measured).</summary>
+    private const float SmallThings = 3f;
+
     private static Func<RoomDef, RoomDef> Lit(float ambient, string rail = "railing", float railHeight = 1f) => room => room with
     {
-        Ambient = new Vector3(ambient, ambient, ambient * 1.08f), TextureMetres = Ceiling, RailTexture = rail, RailHeight = railHeight,
+        Ambient = new Vector3(ambient, ambient, ambient * 1.08f), TextureMetres = Ceiling, RailTexture = rail, RailHeight = railHeight, SceneryCell = SmallThings,
     };
 
     private static RoomDef Open(RoomDef room) => room with

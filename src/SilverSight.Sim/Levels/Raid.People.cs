@@ -93,26 +93,27 @@ public static partial class Raid
         Waits(b, StopTwoWarned, 1, "s2.sw", two, 5.4f, 11.6f, FaceEast, Operative);
     }
 
+    // Agent has five more here than it was first played with: "a bit light on guards on upper floors on agent" (Gavin, 28 Dec 2026).
     private static void PeopleAbove(LevelBuilder b)
     {
         float ten = FloorY(Offices), eleven = FloorY(Operations), twelve = FloorY(VaultFloor), thirteen = FloorY(Directors), roof = FloorY(Roof);
         Man(b, "ten.1", OpenPlan, ten, (14f, 16.4f), FaceNorth, Suit, round: [(OpenPlan, 27f, 16.4f, FaceEast)]);
         Man(b, "ten.2", OpenPlan, ten, (34f, 17f), FaceWest, Suit);
         Man(b, "ten.3", Passage, ten, (10f, 3f), FaceSouth, Suit, FromSecret);
-        Man(b, "ten.4", TenEast, ten, (33f, 6f), FaceWest, Suit, FromSecret);
+        Man(b, "ten.4", TenEast, ten, (33f, 6f), FaceWest, Suit);
 
         Man(b, "eleven.1", Room(Operations, "ante"), eleven, (28f, 7.2f), FaceEast, Suit);
-        Man(b, "eleven.2", Ops, eleven, (22f, 12f), FaceEast, Suit, FromSecret, round:[(Ops, 33f, 18.6f, FaceWest)]);
+        Man(b, "eleven.2", Ops, eleven, (22f, 12f), FaceEast, Suit, round: [(Ops, 33f, 18.6f, FaceWest)]);
         Man(b, "eleven.3", Ops, eleven, (17.4f, 18.2f), FaceEast, Suit);
         Man(b, "eleven.4", Ops, eleven, (28.4f, 18.4f), FaceNorth, Suit, FromSecret);
         Man(b, "eleven.5", Room(Operations, "hall"), eleven, (10f, 16.4f), FaceSouth, Suit);
-        Man(b, "eleven.6", Room(Operations, "back"), eleven, (8f, 5.6f), FaceSouth, Suit, FromSecret);
+        Man(b, "eleven.6", Room(Operations, "back"), eleven, (8f, 5.6f), FaceSouth, Suit);
 
         Man(b, "twelve.1", Room(VaultFloor, "entry"), twelve, (12f, 6.4f), FaceWest, Suit);
         Man(b, "twelve.2", Armoury, twelve, (9.4f, 19f), FaceNorth, Suit);
         Man(b, "twelve.3", Armoury, twelve, (15f, 22.4f), FaceWest, Suit, FromSecret);
         Man(b, "twelve.4", VaultLobby, twelve, (18.6f, 12.4f), FaceSouth, Suit);
-        Man(b, "twelve.5", TwelveEast, twelve, (28f, 5.6f), FaceWest, Suit, FromSecret);
+        Man(b, "twelve.5", TwelveEast, twelve, (28f, 5.6f), FaceWest, Suit);
         for (int i = 0; i < 3; i++)
         {
             Waits(b, 1, i + 1, TwelveEast, twelve, 31f + i * 1.5f, 6f, FaceWest, Suit, i == 2 ? FromSecret : "agent");
@@ -128,7 +129,7 @@ public static partial class Raid
 
         Man(b, "thirteen.1", Ante, thirteen, (26f, 8f), FaceEast, Suit);
         Man(b, "thirteen.2", ThirteenWest, thirteen, (15f, 6.6f), FaceSouth, Suit);
-        Man(b, "thirteen.3", ThirteenWest, thirteen, (7f, 9f), FaceEast, Suit, FromSecret);
+        Man(b, "thirteen.3", ThirteenWest, thirteen, (7f, 9f), FaceEast, Suit);
         Man(b, "roof.1", RoofMain, roof, (24f, 12f), FaceWest, Suit, round: [(RoofMain, 24f, 20f, FaceWest)]);
         Man(b, "roof.2", RoofMain, roof, (34f, 6f), FaceWest, Suit);
     }

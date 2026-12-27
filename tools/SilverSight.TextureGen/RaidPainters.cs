@@ -168,4 +168,60 @@ internal static class RaidPainters
             }
         }
     }
+
+    /// <summary>An office clock, round and white, at twenty to two: when the mission is. The corners are holes.</summary>
+    public static Canvas WallClock()
+    {
+        const int size = 32;
+        const float middle = 15.5f, rim = 15f, face = 12.6f, hour = 6f, minute = 10f;
+        Rgba edge = C(0x2A2C30), dial = C(0xE4E0D0), ink = C(0x18181C);
+        Canvas canvas = new(size, size, Rgba.Clear);
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float far = MathF.Sqrt((x - middle) * (x - middle) + (y - middle) * (y - middle));
+                if (far <= rim)
+                {
+                    canvas[x, y] = far <= face ? dial : edge;
+                }
+            }
+        }
+
+        void Dot(float turn, float from, float to)
+        {
+            for (float at = from; at <= to; at += 0.5f)
+            {
+                canvas[(int)MathF.Round(middle + MathF.Sin(turn * MathF.Tau) * at), (int)MathF.Round(middle - MathF.Cos(turn * MathF.Tau) * at)] = ink;
+            }
+        }
+
+        for (int mark = 0; mark < 12; mark++)
+        {
+            Dot(mark / 12f, 11f, mark % 3 == 0 ? 12f : 11f);
+        }
+
+        Dot((1f + 40f / 60f) / 12f, 0f, hour);
+        Dot(40f / 60f, 0f, minute);
+        return canvas.Rect(15, 15, 2, 2, ink);
+    }
+
+    /// <summary>Two staff lockers, floor to head in one repeat: green steel doors with slots at the top, a handle and a card. Tiles across.</summary>
+    public static Canvas Lockers()
+    {
+        Rgba steel = C(0x4E6658), light = C(0x66806E), dark = C(0x22302A), handle = C(0xB0B4B0), card = C(0xD8D0B0);
+        Canvas canvas = new Canvas(S, S).Paint((_, _) => steel);
+        foreach (int x in (int[])[0, 32])
+        {
+            canvas.Rect(x, 0, 32, 1, dark).Rect(x, 62, 32, 2, dark).Rect(x, 0, 1, S, dark).Rect(x + 31, 0, 1, S, dark).Rect(x + 1, 1, 30, 1, light).Rect(x + 1, 1, 1, 61, light);
+            for (int slot = 0; slot < 4; slot++)
+            {
+                canvas.Rect(x + 9, 6 + slot * 3, 14, 1, dark);
+            }
+
+            canvas.Rect(x + 11, 21, 10, 5, card).Rect(x + 25, 30, 2, 7, handle).Rect(x + 25, 37, 2, 1, dark);
+        }
+
+        return canvas.Quantise([steel, light, dark, handle, card]);
+    }
 }
