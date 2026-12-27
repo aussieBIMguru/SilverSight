@@ -285,7 +285,6 @@ Gavin's three notes from playing the whole game on Secret Agent were R39 and are
 
 ## Left by R42 (28 Dec 2026)
 
-- **On Agent the chase hardly catches a player who runs** (a bot, 24 runs in 24). Wait for Gavin's play before changing it.
 - Not made: steam from a grating; newspapers the first two agents fold; hotel notepaper for the dossiers of missions 2 to 5, which use the ordinary folder.
 - The bench doesn't cover a chase: four agents and fallen bodies in the widest view may pass the 5,000 shapes budget.
 

@@ -27,6 +27,15 @@ public static partial class Streets
     /// <summary>How many men there are to send. Fewer than a whole run may need: the fallen are used again once out of sight.</summary>
     private const int PoolMen = 18;
 
+    /// <summary>
+    /// The men who hold the last building and are there from the start, from the hall up to the roof (Gavin,
+    /// after playing it): half of them on Agent, all of them from Secret Agent.
+    /// </summary>
+    public static readonly string[] Posted = ["post.hall.1", "post.office.1", "post.stair.2", "post.roof.1", "post.hall.2", "post.stair.1", "post.office.2", "post.roof.2"];
+
+    /// <summary>How far off a shot or blast brings one of them, in metres: a floor or so, and never the van in the lane outside. A first guess.</summary>
+    private const float PostedAnswerMetres = 12f;
+
     private const string VanSeat = "van.2.seat";
 
     /// <summary>How deep the open cab is, in metres.</summary>
@@ -82,6 +91,7 @@ public static partial class Streets
         Man("stair.4", UpperStairWave, "b.store.3", 13.8f, FloorMetres * 3f, 98.3f, FaceEast, from: "covert");
         Man("rope.1", WindowWave, Office, 5.6f, OfficeY, 104f, FaceEast);
         Man("rope.2", WindowWave, Office, 5.6f, OfficeY, 108f, FaceEast);
+        BuildPosted(b);
         for (int i = 0; i < 2; i++)
         {
             float z = 104f + i * 4f;
@@ -92,6 +102,21 @@ public static partial class Streets
 
         BuildVans(c);
         BuildSupplies(c);
+    }
+
+    private static void BuildPosted(LevelBuilder b)
+    {
+        const float turn = FloorMetres / 2f;
+        (string Room, float X, float Y, float Z, float Yaw)[] places =
+        [
+            (Hall, 16.9f, 0f, 106.6f, FaceSouth), (Office, 15f, OfficeY, 106.8f, FaceWest), ("b.east.2.half", 19f, OfficeY + turn, 93.2f, FaceSouth), (RoofNear, 16.4f, RoofY, 107.6f, FaceNorth),
+            (Hall, 8f, 0f, 103f, FaceEast), ("b.west.1.half", 5f, FloorMetres + turn, 93.2f, FaceSouth), (Office, 20.6f, OfficeY, 110f, FaceWest), (Helipad, 11.4f, RoofY, 104f, FaceEast),
+        ];
+        for (int i = 0; i < Posted.Length; i++)
+        {
+            (string room, float x, float y, float z, float yaw) = places[i];
+            b.Guard(Posted[i], room, new Vector3(x, y, z), yaw, new GuardDef { From = i < Posted.Length / 2 ? "agent" : FromSecret, AnswersWithin = PostedAnswerMetres }, AgentOutfit);
+        }
     }
 
     private static void BuildVans(City c)
@@ -153,20 +178,20 @@ public static partial class Streets
     }
 
     /// <summary>
-    /// The stages, and what each sends (first guesses). The street sends nobody of its own on Agent; the
-    /// building has its own three lots, and only on Covert does anybody come in after you.
+    /// The stages, and what each sends (Agent and Secret Agent raised after Gavin
+    /// found them dull). The building has its own men, and only on Covert does anybody come in after you.
     /// </summary>
     private static PursuitDef Pursuit() => new(
     [
         new("market", [24f, 18.25f, 92.5f, 68.2f], ["in.street.west", "in.street.mid", "in.street.east", "in.arcade", "in.market.west", "in.market.south", "in.bay"])
         {
-            Out = [86f, 68f], Men = [2, 4, 4], FirstSeconds = 6f, EndedBy = Vans[0],
+            Out = [86f, 68f], Men = [4, 6, 4], FirstSeconds = 6f, EndedBy = Vans[0],
         },
-        new("street", [-1f, -14f, 63f, 38.5f], ["in.street.west", "in.arcade"]) { Men = [0, 2, 2], FirstSeconds = 8f },
-        new("crossroads", [55.9f, 68.2f, 132.5f, 124.2f], ["in.yard", "in.square.west", "in.square.east", "in.square.south", "in.exit"]) { Out = [100.6f, 124f], Men = [4, 6, 6], FirstSeconds = 1.5f, EndedBy = Vans[1] },
-        new("park", [55.9f, 124.2f, 130.5f, 180.5f], ["in.exit", "in.park.south", "in.park.east"]) { Out = [56f, 159f], Men = [4, 6, 6], FirstSeconds = 1.5f },
+        new("street", [-1f, -14f, 63f, 38.5f], ["in.street.west", "in.arcade"]) { Men = [2, 4, 2], FirstSeconds = 8f },
+        new("crossroads", [55.9f, 68.2f, 132.5f, 124.2f], ["in.yard", "in.square.west", "in.square.east", "in.square.south", "in.exit"]) { Out = [100.6f, 124f], Men = [6, 8, 6], FirstSeconds = 1.5f, EndedBy = Vans[1] },
+        new("park", [55.9f, 124.2f, 130.5f, 180.5f], ["in.exit", "in.park.south", "in.park.east"]) { Out = [56f, 159f], Men = [6, 8, 6], FirstSeconds = 1.5f },
         new("building", [3f, 91f, 23f, 111.8f], ["in.lane.end", "in.lane.bend"]) { Men = [0, 0, 2], MostUp = [0, 0, 2], FirstSeconds = 20f, EverySeconds = [24f, 24f, 24f] },
-        new("lanes", [-2.5f, 111.8f, 55.9f, 168.5f], ["in.park.west", "in.lane.north", "in.lane.west", "in.lane.court", "in.lane.bend", "in.lane.end"]) { Out = [12.2f, 112f], Men = [2, 4, 4], FirstSeconds = 1.5f, EndedBy = Vans[2] },
+        new("lanes", [-2.5f, 111.8f, 55.9f, 168.5f], ["in.park.west", "in.lane.north", "in.lane.west", "in.lane.court", "in.lane.bend", "in.lane.end"]) { Out = [12.2f, 112f], Men = [4, 6, 4], FirstSeconds = 1.5f, EndedBy = Vans[2] },
     ])
     {
         Tails = Tails, TailsFrom = [28f, -14f, 62f, 18.2f], LooseRooms = [Arcade], LooseCall = "THE MEN BEHIND YOU ARE RUNNING",

@@ -382,6 +382,12 @@ public sealed record GuardDef(
 
     /// <summary>True for a man who never puts his hands up, however he is caught.</summary>
     public bool NeverYields { get; init; }
+
+    /// <summary>
+    /// For a man told to hold a building (STREETS): a shot, blast or shout further off than this many metres
+    /// is somebody else's business, and he stays where he is. 0 for no limit.
+    /// </summary>
+    public float AnswersWithin { get; init; }
 }
 
 /// <summary>

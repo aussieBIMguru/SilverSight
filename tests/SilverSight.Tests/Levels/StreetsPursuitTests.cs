@@ -142,8 +142,8 @@ public sealed class StreetsPursuitTests(ITestOutputHelper output)
     }
 
     [Theory]
-    [InlineData("agent", 4)]
-    [InlineData("secret", 6)]
+    [InlineData("agent", 6)]
+    [InlineData("secret", 8)]
     [InlineData("covert", -1)]
     public void AStage_HasASetNumber_ButOnCovertTheyNeverStop(string clearance, int men)
     {
@@ -215,6 +215,24 @@ public sealed class StreetsPursuitTests(ITestOutputHelper output)
         Assert.Equal(before, sim.PursuersSent);
     }
 
+    [Theory]
+    [InlineData("agent", 4)]
+    [InlineData("secret", 8)]
+    [InlineData("covert", 8)]
+    public void TheBuilding_IsHeldFromTheStart_AndTheLastVanDoesNotEmptyIt(string clearance, int men)
+    {
+        // In the last lane, a few metres from the door, as the van there goes up.
+        GameSim sim = At(13.4f, 119f, Difficulty.Find(clearance));
+        sim.PursuitOff = true;
+        FigureState[] posted = [.. sim.Guards.All.Where(guard => Streets.Posted.Contains(guard.Id)).Select(guard => sim.Figures.States[guard.Figure]).Where(body => !body.Absent)];
+        Assert.Equal(men, posted.Length);
+        Vector3[] before = [.. posted.Select(body => body.Position)];
+        Run(sim, 1f);
+        sim.Explode(new Vector3(12.4f, 1.1f, 125.6f), 6f, 220f);
+        Run(sim, 20f);
+        Assert.All(posted.Zip(before), pair => Assert.True(Vector3.Distance(pair.First.Position, pair.Second) < 1f, $"Drawn off to {pair.First.Position:0.0}."));
+    }
+
     [Fact]
     public void ClearingThem_BuysABreather()
     {
@@ -228,7 +246,7 @@ public sealed class StreetsPursuitTests(ITestOutputHelper output)
         Assert.Equal(2, Up(sim).Count);
         Up(sim).ForEach(guard => PutDown(sim, guard));
         int sent = sim.PursuersSent;
-        Run(sim, 7f);
+        Run(sim, 4.5f);
         Assert.Equal(sent, sim.PursuersSent);
     }
 

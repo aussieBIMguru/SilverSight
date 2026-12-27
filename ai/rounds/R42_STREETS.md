@@ -112,9 +112,25 @@ Bench, Release: worst view 4,660 shapes of 5,000 and 19,028 flat triangles of 20
 
 **28 Dec 2026, Gavin, later:** "having it on a city grid is ok too, dont need to do awkward viennan piazzas etc., assume we're setting this where the agency is, somewhere in the UK like london etc, maybe its undisclosed". The square became a crossroads on a grid, in a British city that is never named (D-282).
 
+**28 Dec 2026, Gavin, having played it:** "its a little bit too easy/dull on agent and secret, maybe a few more pursuit agents or something to spice it up somewhat, hrm. The level and layout itself is OK, maybe some more agents in the building at the end as you head up/through that dont have to spawn in. The window breakers are a nice touch though"
+
+- *Too easy and dull on Agent and Secret (tuning).* Men sent, Agent / Secret, old → new: street 0/2 → 2/4, market 2/4 → 4/6, crossroads 4/6 → 6/8, park 4/6 → 6/8, lanes 2/4 → 4/6. Up at once on Agent 2 → 4. Seconds between pairs 16/14 → 10/8. Breather 8/8 → 6/5. Covert's pursuit is as it was.
+- *More men in the building who don't spawn in (design, small).* Four on Agent, eight on Secret and Covert, there from the start: the hall, the stairs, the office, the roof and by the helicopter (`Streets.Posted`). `GuardDef.AnswersWithin` (12 m) keeps them there: without it the last van going up outside drew them all out to the lane, and a test holds that it does not.
+- *Layout OK; the window ambush a nice touch.* Left alone.
+
+The bot, 24 runs each, before → after:
+
+| Player, clearance | Out | Seconds fighting | Men put down |
+|---|---|---|---|
+| Average, Agent | 24 → 23 | 5 → 23 | 6 → 17 |
+| Good, Secret Agent | 13 → 6 | 17 → 22 | 11 → 20 |
+| Near-perfect, Covert | 10 → 15 | 30 → 36 | 21 → 28 |
+
+Covert has eight more men and the bot did no worse there, for reasons not looked into; the swing is within what 24 runs can show. The posted men were looked at in stills; the busier chase has not been watched moving.
+
 ## Result
 
-STREETS is built, from the Registry's door to the helicopter, on all three clearances, and is on the desk (`--bay streets`). Gavin has not played it.
+STREETS is built, from the Registry's door to the helicopter, on all three clearances, and is on the desk (`--bay streets`). Gavin has played it once; what he said and what was done are above.
 
 **Looked at in stills:** all six stages dressed, the vans, agents standing, a bystander down, the blood-red edge of being shot, the desk, all four spreads of the folder, the story pages.
 
@@ -126,4 +142,4 @@ STREETS is built, from the Registry's door to the helicopter, on all three clear
 
 **Words Claude wrote, for Gavin to read:** the order, Quill's and Marsh's notes, Hask's radio lines (`Streets.Mission.cs`), the story pages (`StoryBook.ActTwo.cs`).
 
-**To judge by feel:** whether agents are told from commuters at a glance; whether the chase presses on Agent, where a bot that runs is hardly caught; whether Covert's endless pairs are tense or tiresome; whether the quiet first street is long enough.
+**To judge by feel:** whether agents are told from commuters at a glance; whether the chase now presses on Agent and Secret; whether Covert's endless pairs are tense or tiresome; whether the quiet first street is long enough.

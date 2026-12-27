@@ -76,6 +76,12 @@ public sealed partial class Guards
         int count = 0;
         for (int i = 0; i < _guards.Length; i++)
         {
+            float within = _guards[i].Def.AnswersWithin;
+            if (within > 0f && Vector3.DistanceSquared(_figures.States[_guards[i].Figure].Position, heardAt) > within * within)
+            {
+                continue;
+            }
+
             if (i != except && Hears(i, heardAt, heardRoom, loudnessMetres, out float strength))
             {
                 heard[count] = i;

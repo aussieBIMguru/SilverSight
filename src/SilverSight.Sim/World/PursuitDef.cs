@@ -69,16 +69,16 @@ public sealed record PursuitStage(string Id, float[] Box, string[] Entries)
     public int[] Men { get; init; } = [2, 4, 4];
 
     /// <summary>The most who may be up at once on each clearance.</summary>
-    public int[] MostUp { get; init; } = [2, 4, 4];
+    public int[] MostUp { get; init; } = [4, 4, 4];
 
     /// <summary>Seconds after the player comes to it before the first pair.</summary>
     public float FirstSeconds { get; init; } = 3f;
 
     /// <summary>Seconds between one pair and the next on each clearance.</summary>
-    public float[] EverySeconds { get; init; } = [16f, 14f, 7f];
+    public float[] EverySeconds { get; init; } = [10f, 8f, 7f];
 
     /// <summary>Seconds of quiet, at the least, once everyone who came is down, on each clearance.</summary>
-    public float[] BreatherSeconds { get; init; } = [8f, 8f, 5f];
+    public float[] BreatherSeconds { get; init; } = [6f, 5f, 5f];
 
     /// <summary>The id of a prop: once it is gone nobody more is sent here. Null for none.</summary>
     public string? EndedBy { get; init; }

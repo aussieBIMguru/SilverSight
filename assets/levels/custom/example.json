@@ -651,7 +651,8 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
-          "NeverYields": false
+          "NeverYields": false,
+          "AnswersWithin": 0
         },
         "Role": "None",
         "Captor": null,
