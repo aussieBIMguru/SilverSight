@@ -1,6 +1,6 @@
 # R43: RAID
 
-*Written 27 Dec 2026, rewritten 28 Dec 2026 to Gavin's new flow · Milestone M15, Act Two mission 3 ◆ · Unattended · Status: Building · After R42*
+*Written 27 Dec 2026, rewritten 28 Dec 2026 to Gavin's new flow · Milestone M15, Act Two mission 3 ◆ · Unattended · Status: Play-test · After R42*
 
 ## Goal
 
@@ -67,7 +67,7 @@ Reuses TOWER's alternating stairs and parties, ARCHIVE's `Recorder` for the rack
 
 ## People
 
-First guesses, Secret Agent: dock 4, decks 6, stops 7 and 7 (four more each if warned), floors 10 to 13: 4, 7, 5, 4, roof 3; four through the glass. Meridian agents in grey suits above; operatives without balaclavas below. Technicians, unarmed, on 11: civilians.
+First guesses, Secret Agent: dock 4, decks 6, stops 7 and 7 (four more each if warned), floors 10 to 13: 4, 7, 5, 4, roof 3; four through the glass. Meridian agents in grey suits above; shadow operatives below (balaclavas, D-318). Technicians, unarmed, on 11: civilians.
 
 **The mark for difficulty** is STREETS as passed: the bot out 17 times in 24 on Agent (average), 5 on Secret Agent (good), 19 on Covert (near-perfect).
 
@@ -94,18 +94,18 @@ The unknowns come first.
 | P2 | The call, the vault's beams, objectives, people, parties, window ambush | A scripted player finishes on each clearance; fights measured | Done |
 | P3 | The jump and its scene | The edge can't be gone over before the plans are taken | Done |
 | P4 | Dressing, theme, voices, dossier, desk | Five stills that aren't mistaken for TOWER | Done |
-| P5 | **Hostile review of RAID and of STREETS** (Gavin, 28 Dec): reviewers who did not build them, told to break them | Every finding is fixed with a test, or answered here with the reason it isn't | |
+| P5 | **Hostile review of RAID and of STREETS** (Gavin, 28 Dec): reviewers who did not build them, told to break them | Every finding is fixed with a test, or answered here with the reason it isn't | Done |
 
 ## Done when
 
-- [ ] Every phase is done; 0 warnings; all tests pass
-- [ ] Lift control can be reached by a bot without a call getting out
-- [ ] Each file, and the computer, is in a room nothing else needs you to enter
-- [ ] The beams can be crossed back unaided without touching one
-- [ ] The edge can't be gone over before the plans are taken
-- [ ] Seen on screen, or listed as not seen
-- [ ] RAID and STREETS have both had a hostile review, and what it found is dealt with
-- [ ] Ready for Gavin to play
+- [x] Every phase is done; 0 warnings; all tests pass
+- [x] Lift control can be reached by a bot without a call getting out
+- [x] Each file, and the computer, is in a room nothing else needs you to enter
+- [x] The beams can be crossed back unaided without touching one
+- [x] The edge can't be gone over before the plans are taken
+- [x] Seen on screen, or listed as not seen
+- [x] RAID and STREETS have both had a hostile review, and what it found is dealt with
+- [x] Ready for Gavin to play
 
 ## Progress log
 
@@ -136,8 +136,57 @@ Seen on screen: the dock, both decks with torches, control, the car, floors 10 t
 
 Seen on screen as stills: the yard, dock, both decks, car, first stop with its doors open and men firing through the gate, the second stop's room, 10 to 13, the men who come through the boardroom windows (once in), the roof, the avenue, the folder. **Not seen:** the second stop with men in it, the windows breaking, anything moving.
 
+**P5, 28 Dec: the hostile reviews.** Two reviewers who had built neither level were told to break them. Every finding was checked against the code first. Tests: `RaidReviewTests`, `RaidSneakTests`, `StreetsReviewTests`.
+
+*RAID, eighteen findings:*
+
+| # | Found | Done |
+|---|---|---|
+| 1, 2 | **Blocker.** Pressing Use on the lift's open doors shut them for good, ending the mission; at a stop it shut the fight out | Nobody works those doors by hand, and they are held open while it waits |
+| 3 | Crouching behind the trolley made both stops harmless | The cover can be shot away, and men come to the gate to look (D-313) |
+| 4 | On Covert a call that gets out loses the mission early, and it plays on | The game's rule, kept; the reason is now said. **For Gavin** (D-316) |
+| 5 | "Undetected" was only proven by shooting every man at his radio | Rounds redrawn; a bot that never fires does it 10 times in 12 (D-314) |
+| 6, 7, 8 | Quill talked about the beams for ever and from any floor, over the turn in the vault, and after being taken | D-317 |
+| 9 | Not at STREETS' mark for difficulty | Fewer men at the stops; still not at it (D-315) |
+| 10, 11 | Two messages hid better ones: "over the edge" in the vault, and why Covert failed | First removed; second says "the call got out" |
+| 12, 13, 14 | Bullet marks, bodies and smoke vanished between cars; so could a man beside you | They go up with you; the lift won't leave with a man on his feet aboard |
+| 15 | A tripped beam rang the alarm for ever | It stops after 45 s |
+| 16 | Balaclavas where the plan said none | The plan was wrong (D-318) |
+| 17, 18 | The dock's first view nearly black; server consoles floating, and four racks for "three servers" | A lamp by the way in; stands; three racks |
+
+*STREETS, eleven findings:*
+
+| Found | Done |
+|---|---|
+| An agent's grenade that hurt a bystander counted as yours, and could blow up a van | D-312 |
+| At the helipad with vans still standing, nothing was said | It says what is left |
+| "Harm no more than two" only counted deaths | Counts people hurt (D-311) |
+| A van's place for a charge, and the hint about its logbook, stayed after it had gone | Both go with it, with a word if the book was lost |
+| The padlock hint came to somebody holding the key; "walk" and "two men" after the shooting had begun | Said only while they are true |
+| The men on the pad ignored gunfire on their own roof | They answer it, and still not the office below |
+| The fire door was cut through a painted window; the chemist sold books | A stone surround; bottles and boxes |
+| Story lines were replaced before they could be read | The gap goes by the length of the line, on every mission |
+| Tests did not say who did the harm or why a run failed | They do |
+
+- **My own fault, caught by a test:** the first fix for the beams brought them back while you stood in the vault's doorway.
+- **Bench:** the city was cut as fine as a lit floor, 108,000 flat triangles against a budget of 20,000. Now 16,320 at most, inside both budgets; the worst p99 frame is 1.1 ms of 16.7.
+- **Fights, the bot out of 24:** RAID 15 (Agent), 12 (Secret Agent), 11 (Covert, which now starts by sneaking in; of the 19 who got in, one died in the lift). STREETS 17, 5, 18: it was 17, 5, 19.
+- **3530 tests: 3529 pass, one is skipped by design;** 0 warnings.
+
+Seen as stills: the dock, racks, the lift's cases, the roof and city; the fire door and the chemist. **Not seen:** men at the gate looking in, cases bursting, marks carried between cars.
+
 *Running the tests:* all of them take about a minute if the level tests are run from a Release build, in two parts, beside the rest in Debug, with `xUnit.MaxParallelThreads=4` each. The same tests, all of them.
 
 ## Feedback
 
 ## Result
+
+RAID is built from the loading dock to the parachute, on all three clearances, with its theme, voices, folder and place on the desk (`--bay raid`). It and STREETS have been through a hostile review, and what was found is dealt with above.
+
+**Not seen on screen:** the second stop with men in it, the boardroom windows breaking, the cases in the lift being shot away, anything moving. **Not heard:** the theme, 31 new voice clips, the lift and the jump.
+
+**Words Claude wrote:** the briefing, both notes, all of Quill's and Hask's lines (`Raid.Mission.cs`), and the three things the men say into their radios.
+
+**To judge by feel:** the two stops in the lift (30 s each, and cover that wears out); whether the decks can be sneaked by a person; the beams on the way back; how hard it is, Covert above all; the jump.
+
+**For Gavin to say:** on Covert, should a call that gets out end the mission there and then, or play on as now (D-316)?

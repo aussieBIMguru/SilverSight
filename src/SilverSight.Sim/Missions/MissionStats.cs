@@ -35,7 +35,7 @@ public sealed class MissionStats
     /// <summary>Times the alarm was raised.</summary>
     public int Alarms { get; internal set; }
 
-    /// <summary>Civilians and hostages the player hurt or killed.</summary>
+    /// <summary>Civilians and hostages the player hurt or killed: people, not hits.</summary>
     public int CiviliansHarmed { get; internal set; }
 
     /// <summary>Civilians and hostages the player killed. A guard's bullet is not counted here.</summary>

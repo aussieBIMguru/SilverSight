@@ -189,7 +189,7 @@ public static partial class Raid
     }
 
     // Up here a whole city's windows light the place: the street has only its own lamps.
-    private static RoomDef RoofRoom(RoomDef room) => Open(room) with { RailHeight = Parapet, Ambient = NightAir * RoofGlow };
+    private static RoomDef RoofRoom(RoomDef room) => Open(room) with { RailHeight = Parapet, Ambient = NightAir * RoofGlow, SceneryCell = 16f };
 
     private static void BuildRoof(LevelBuilder b)
     {

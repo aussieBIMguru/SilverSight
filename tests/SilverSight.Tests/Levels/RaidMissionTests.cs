@@ -220,8 +220,8 @@ public sealed class RaidMissionTests(ITestOutputHelper output)
     [Theory]
     [InlineData("agent", false, 2)]
     [InlineData("agent", true, 3)]
-    [InlineData("covert", false, 3)]
-    [InlineData("covert", true, 5)]
+    [InlineData("covert", false, 2)]
+    [InlineData("covert", true, 3)]
     public void AtTheStops_ThereAreMoreMen_IfTheCallGotOut(string clearance, bool called, int expected)
     {
         GameSim sim = called ? Seen(clearance) : At(clearance, 15f, Raid.DeckTwoY, 4f);

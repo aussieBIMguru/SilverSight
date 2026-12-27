@@ -81,14 +81,14 @@ public static partial class Raid
         new LiftStop(Cars[0], LiftDoor, CarHeights[0]),
         new LiftStop(Cars[1], LiftDoor, CarHeights[1])
         {
-            HoldSeconds = StopSeconds, Rally = "rally.1", OpenMessage = "THE DOORS ARE BEING FORCED",
+            HoldSeconds = StopSeconds, Rally = "rally.1", Gate = "gate.1", OpenMessage = "THE DOORS ARE BEING FORCED",
             WarningRadio = "Somebody's fighting me for it. The doors are going to open. Get down!",
             LeavingRadio = "I have it back. Stay where you are. Doors closing.",
             Waves = [new LiftWave(0f, StopOneThere, CaughtOut: true), new LiftWave(3f, StopOneWarned, OnlyIfWarned: true), new LiftWave(8f, StopOneFirst), new LiftWave(17f, StopOneSecond)],
         },
         new LiftStop(Cars[2], LiftDoor, CarHeights[2])
         {
-            HoldSeconds = StopSeconds, Rally = "rally.2", OpenMessage = "THE DOORS ARE BEING FORCED",
+            HoldSeconds = StopSeconds, Rally = "rally.2", Gate = "gate.2", OpenMessage = "THE DOORS ARE BEING FORCED",
             WarningRadio = "They're in again, and they're good. Same trick. Get down!",
             LeavingRadio = "Got them out. Hold on.",
             Waves = [new LiftWave(0f, StopTwoThere, CaughtOut: true), new LiftWave(3f, StopTwoWarned, OnlyIfWarned: true), new LiftWave(6f, StopTwoFirst), new LiftWave(15f, StopTwoSecond)],
@@ -107,8 +107,8 @@ public static partial class Raid
         new("That's the room. My worm goes in the lever frame on the far wall.") { Rooms = [Control] },
         new("Anyone who sees you will call upstairs. Stop them first.") { Rooms = [Dock], Seen = true },
         new("East stair. Cross the office, and mind the glass.") { Rooms = [LiftHall] },
-        new("They've traced me. There's a van in the lane. Do give Pemberton my") { Rooms = [Ante] },
-        new("The radio has gone dead") { Rooms = [Board], Seen = true },
+        new("They've traced me. There's a van in the lane. Do give Pemberton my") { Rooms = [Ante], LosesRadio = true },
+        new("The radio has gone dead") { Rooms = [Board], Seen = true, LosesRadio = true },
         new("Tonight? They might have had the manners to give us a week.") { Rooms = [RoofMain], Voice = HaskVoice },
     ];
 
@@ -149,6 +149,8 @@ public static partial class Raid
             },
             Jump = new JumpDef([Air, Avenue], CanopyPrefix, CanopyAt),
             FullMusicFrom = "plans",
+            RadioTakesTurns = true,
+            AlarmSeconds = 45f,
             PartiesPressFrom = PlansParty,
             Parties =
             [
@@ -165,7 +167,7 @@ public static partial class Raid
             Unlocks =
             [
                 new UnlockDef("plans", VaultStairDoor, FloorY(VaultFloor)) { Message = "THE EAST STAIR IS OPEN" },
-                new UnlockDef("plans", StageGate, roof) { WhenOnlyLeavingIsLeft = true, Opens = true, Message = "OVER THE EDGE" },
+                new UnlockDef("plans", StageGate, roof) { WhenOnlyLeavingIsLeft = true, Opens = true },
             ],
             Cues = Cues,
             Objectives =

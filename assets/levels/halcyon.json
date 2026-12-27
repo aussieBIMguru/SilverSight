@@ -6663,7 +6663,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -6695,7 +6696,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -6727,7 +6729,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -6759,7 +6762,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -6791,7 +6795,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -6823,7 +6828,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -6858,7 +6864,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -6890,7 +6897,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -6922,7 +6930,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -6954,7 +6963,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -6986,7 +6996,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -7018,7 +7029,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -7050,7 +7062,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -7085,7 +7098,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -7119,7 +7133,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -7154,7 +7169,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -7188,7 +7204,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -7223,7 +7240,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -7259,7 +7277,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -7296,7 +7315,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -7333,7 +7353,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -7367,7 +7388,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -7402,7 +7424,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -7437,7 +7460,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -7472,7 +7496,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -7506,7 +7531,8 @@
           "From": "agent",
           "Health": 1,
           "NeverYields": false,
-          "AnswersWithin": 0
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
@@ -8433,6 +8459,8 @@
       "Falls": [],
       "PartiesPressFrom": 0,
       "FullMusicFrom": null,
+      "AlarmSeconds": 0,
+      "RadioTakesTurns": false,
       "NearestSafeRoom": false,
       "Boards": [],
       "Turrets": [],

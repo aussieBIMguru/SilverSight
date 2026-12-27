@@ -24,6 +24,9 @@ public sealed record LiftStop(string Car, Vector2 Door, float Y)
     /// <summary>The id of a pad the men make for, in front of the doors; null for none.</summary>
     public string? Rally { get; init; }
 
+    /// <summary>The id of a pad close up to the gate, where men come to look in if nobody can see the player; null for none.</summary>
+    public string? Gate { get; init; }
+
     /// <summary>What is said over the radio before the doors open here, before they shut again, and what the screen says as they open. Empty for nothing.</summary>
     public string WarningRadio { get; init; } = string.Empty;
 
@@ -60,4 +63,7 @@ public sealed record LiftDef(string Device, LiftStop[] Stops)
 
     /// <summary>Seconds between sending a stop's men on again, if they have lost interest.</summary>
     public float PressSeconds { get; init; } = 4f;
+
+    /// <summary>Seconds without any of them seeing the player before somebody comes to the gate to look: keeping down is a rest and not a way through.</summary>
+    public float LookInSeconds { get; init; } = 5f;
 }

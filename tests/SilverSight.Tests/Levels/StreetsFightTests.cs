@@ -19,7 +19,7 @@ namespace SilverSight.Tests.Levels;
 public sealed class StreetsFightTests(ITestOutputHelper output)
 {
     /// <summary>One run.</summary>
-    private sealed record Run(bool Won, string Where, string Log, float Seconds, int Harmed);
+    private sealed record Run(bool Won, string Where, string Log, float Seconds, int Harmed, string Why);
 
     private static Run FightThrough(Level level, Difficulty difficulty, BotSkill skill, uint seed, bool vans)
     {
@@ -83,7 +83,8 @@ public sealed class StreetsFightTests(ITestOutputHelper output)
         }
 
         log.Add($"  {sim.Mission.Outcome}{(sim.Mission.FailedBecause is string why ? ", " + why : string.Empty)}; shots {sim.Mission.Stats.Shots}, hits {sim.Mission.Stats.Hits}; {bot.FightSeconds:0} s with somebody in view, {bot.HeldFireSeconds:0} of them holding fire");
-        return new Run(won, where, string.Join(Environment.NewLine, log), (float)sim.Seconds, sim.Mission.Stats.CiviliansHarmed);
+        return new Run(won, where, string.Join(Environment.NewLine, log), (float)sim.Seconds, sim.Mission.Stats.CiviliansHarmed,
+            sim.PlayerDead ? "died in " + where : sim.Mission.FailedBecause is string failed ? "failed, " + failed : "stopped in " + where);
     }
 
     /// <summary>How something worked on stands.</summary>
@@ -116,7 +117,7 @@ public sealed class StreetsFightTests(ITestOutputHelper output)
 
         int won = done.Count(run => run.Won);
         output.WriteLine($"{clearance}/{player}: out {won} times in {runs}.");
-        Assert.True(won >= atLeast, $"On {clearance} a player who is {player} got out {won} times in {runs}; {atLeast} were asked.");
+        Assert.True(won >= atLeast, $"On {clearance} a player who is {player} got out {won} times in {runs}; {atLeast} were asked. {string.Join("; ", done.Where(run => !run.Won).GroupBy(run => run.Why).Select(why => $"{why.Count()} {why.Key}"))}");
         Assert.True(clearance != "covert" || done.Any(run => run.Won && run.Harmed == 0), "Nobody finished on Covert with every bystander unharmed.");
     }
 }

@@ -111,14 +111,16 @@ public sealed partial class GameSim
         }
 
         PursuitLoose = true;
+        bool anyUp = false;
         PursuitStageAt = StageOfPlayer(pursuit);
         _nextPairIn = pursuit.Stages[PursuitStageAt].FirstSeconds;
         foreach (int tail in _tails)
         {
+            anyUp |= !Guards.BodyOf(tail).IsDown;
             Guards.StopTailing(tail, Player.Position, Player.Room);
         }
 
-        if (pursuit.LooseCall.Length > 0)
+        if (anyUp && pursuit.LooseCall.Length > 0)
         {
             Messages.Add(pursuit.LooseCall);
         }

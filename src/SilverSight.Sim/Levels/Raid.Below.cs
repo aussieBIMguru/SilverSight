@@ -40,6 +40,7 @@ public static partial class Raid
         b.Box(Dock, 0f, PodiumZ0, Width, PodiumZ1, 0f, 5f, Concrete, Lit(0.2f));
         b.Doorway(Yard, Dock, new Vector2(6f, PodiumZ1 + Wall / 2f), 4f, 2.2f, Frame);
         Lamps(b, Dock, [6f, 20f, 34f], [13f, 27f], 4.8f, Sodium, 12f);
+        b.Lamp("dock.way", Dock, new Vector3(6f, 4.8f, 30.2f), Sodium, 9f);
         b.Box(Dispatch, 0f, 0f, 7f, 8f, 0f, Ceiling, Office, Lit(0.24f));
         b.Doorway(Dock, Dispatch, new Vector2(3.5f, 8.15f), 1.2f, 2.2f, Frame, OfficeDoor);
         Lamps(b, Dispatch, [3.5f], [4f], 2.9f, Strip, 7f);

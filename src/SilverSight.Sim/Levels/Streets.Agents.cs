@@ -128,7 +128,7 @@ public static partial class Streets
         for (int i = 0; i < Posted.Length; i++)
         {
             (string room, float x, float y, float z, float yaw) = places[i];
-            b.Guard(Posted[i], room, new Vector3(x, y, z), yaw, new GuardDef { From = i < PostedOnAgent ? "agent" : FromSecret, AnswersWithin = room == Helipad ? PadAnswerMetres : PostedAnswerMetres }, AgentOutfit);
+            b.Guard(Posted[i], room, new Vector3(x, y, z), yaw, new GuardDef { From = i < PostedOnAgent ? "agent" : FromSecret, AnswersWithin = room == Helipad ? PadAnswerMetres : PostedAnswerMetres, AnswersOwnFloor = room == Helipad }, AgentOutfit);
         }
     }
 

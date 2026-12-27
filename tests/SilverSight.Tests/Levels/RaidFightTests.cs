@@ -107,11 +107,18 @@ public sealed class RaidFightTests(ITestOutputHelper output)
             return Opened(Raid.Safe);
         });
 
+        // On Covert a call that gets out has lost the mission, so there is one way to begin: unseen, and then the fight.
+        bool sneaks = difficulty == Difficulty.CovertAgent;
+        if (sneaks && !Stage("the decks, unseen", () => RaidSneakTests.SneakIn(sim) is null))
+        {
+            return new Run(false, where, string.Join(Environment.NewLine, log), (float)sim.Seconds, sim.CallIsOut);
+        }
+
         bool won =
-            Stage("the dock", () => To(0f, (6f, 38f), (6f, 29.4f), (32f, 11f)) && bot.GoTo(43.3f, 30.3f, floorY: Raid.DeckOneY))
+            (sneaks || (Stage("the dock", () => To(0f, (6f, 38f), (6f, 29.4f), (32f, 11f)) && bot.GoTo(43.3f, 30.3f, floorY: Raid.DeckOneY))
             && Stage("the upper deck", () => To(Raid.DeckOneY, (34f, 30.3f), (12f, 30.3f), (8f, 11f)) && bot.GoTo(-3.3f, 30.3f, floorY: Raid.DeckTwoY))
             && Stage("the lower deck", () => To(Raid.DeckTwoY, (4f, 30.3f), (12f, 30.3f), (31.6f, 27.7f), (31.6f, 11f), (28.6f, 6f)))
-            && Stage("lift control", () => Work(Raid.Controller, Raid.DeckTwoY, (15f, 4f), (14.06f, 4f), 12f, () => Opened(Raid.Controller)))
+            && Stage("lift control", () => Work(Raid.Controller, Raid.DeckTwoY, (15f, 4f), (14.06f, 4f), 12f, () => Opened(Raid.Controller)))))
             && Stage("the car", () => bot.Hold(20f, () => sim.Lift == LiftStage.Boarding) && To(Raid.DeckTwoY, (24.4f, 6.4f), (23.2f, 6.4f), (20.4f, 1.5f)) && To(Raid.DeckTwoY, (20.4f, -1.5f)))
             && Stage("the lift", Ride)
             && Stage("ten", () => To(ten, (20.4f, 2f), (18f, 6.2f), (16.9f, 4.4f), (20f, 7f), (20f, 11f), (33f, 11f), (33f, 7f), (35f, 3f)) && bot.GoTo(37.3f, 4f, floorY: eleven))
@@ -140,67 +147,6 @@ public sealed class RaidFightTests(ITestOutputHelper output)
         return new Run(won, where, string.Join(Environment.NewLine, log), (float)sim.Seconds, sim.CallIsOut);
     }
 
-    private static int Index(Level level, string figure) => Enumerable.Range(0, level.Def.Figures.Count).First(i => level.Def.Figures[i].Id == figure);
-
-    /// <summary>
-    /// Gavin's Covert goal "must be possible": down to the lift controls with everybody live on the hardest
-    /// clearance, the silenced pistol in hand, and no call out by the time the worm is in.
-    /// </summary>
-    [Fact]
-    public void OnCovert_LiftControl_CanBeReached_BeforeAnyCallGetsOut()
-    {
-        const int runs = 12, atLeast = 4;
-        Level level = RaidRun.Build();
-        BotSkill skill = BotSkill.All.Single(candidate => candidate.Name == "near-perfect");
-        string[] done = new string[runs];
-        Parallel.For(0, runs, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i =>
-        {
-            GameSim sim = Bays.NewSim(level, Raid.Bay, Difficulty.Find("covert"), seed: (uint)i * 31u + 36u);
-            List<string> calls = [];
-            int caller = -1;
-            void Watch()
-            {
-                if (sim.Caller != caller && sim.Caller >= 0)
-                {
-                    FigureState him = sim.Figures.States[sim.Guards.All[sim.Caller].Figure];
-                    calls.Add($"{level.Def.Figures[sim.Guards.All[sim.Caller].Figure].Id} at {System.Numerics.Vector3.Distance(him.Position, sim.Player.Position):0} m, {sim.Seconds:0.0} s");
-                }
-
-                if (sim.CallIsOut && calls.Count > 0 && !calls[^1].StartsWith("OUT", StringComparison.Ordinal))
-                {
-                    calls.Add($"OUT {sim.Seconds:0.0} s");
-                }
-
-                caller = sim.Caller;
-            }
-
-            LairFighter bot = new(sim, skill, (uint)i + 1u, weapon: 1) { AfterStep = Watch, Gait = CommandButtons.Walk | CommandButtons.Reload, FightsWhen = () => sim.Caller >= 0 };
-            bool To(float y, params (float X, float Z)[] places) => places.All(place => bot.GoTo(place.X, place.Z, floorY: y));
-            int worm = TowerTests.Device(level, Raid.Controller);
-
-            // At the foot of a ramp, out of sight: waits until neither round is near the south side, which is the way across. If he is seen after all, waiting is over.
-            bool Away(params string[] ids)
-            {
-                int[] figures = [.. ids.Select(id => Index(level, id))];
-                _ = bot.Hold(60f, () => sim.Caller >= 0 || figures.All(figure => sim.Figures.States[figure].IsDown || sim.Figures.States[figure].Position.Z < 19f));
-                return true;
-            }
-
-            _ = To(0f, (6f, 38f), (6f, 31.5f), (34f, 31.5f), (38f, 28f), (38f, 14f)) && bot.GoTo(43.3f, 30.3f, floorY: Raid.DeckOneY)
-                && Away("p1.1", "p1.2") && To(Raid.DeckOneY, (34f, 30.3f), (12f, 30.3f), (8f, 11f)) && bot.GoTo(-3.3f, 30.3f, floorY: Raid.DeckTwoY)
-                && Away("p2.1", "p2.2") && To(Raid.DeckTwoY, (4f, 30.3f), (12f, 30.3f), (31.6f, 27.7f), (31.6f, 11f), (28.6f, 6f), (15f, 4f))
-                && bot.Use(14.06f, 4f, 1.2f, 12f, () => sim.Devices.Status[worm].Opened);
-            lock (done)
-            {
-                output.WriteLine($"#{i + 1}: {calls.Count} calls begun: {string.Join("; ", calls)}");
-            }
-
-            done[i] = sim.PlayerDead ? "dead" : sim.CallIsOut ? "called in" : sim.Mission.StateOf("undetected") == ObjectiveState.Done ? "undetected" : "stuck";
-        });
-        output.WriteLine(string.Join(", ", done));
-        Assert.True(done.Count(end => end == "undetected") >= atLeast, string.Join(", ", done));
-    }
-
     /// <summary>Sets the safe's numbers, if nobody interrupts.</summary>
     private static void Dial(GameSim sim)
     {
@@ -218,9 +164,9 @@ public sealed class RaidFightTests(ITestOutputHelper output)
     }
 
     [Theory]
-    [InlineData("agent", "average", 8, 4)]
-    [InlineData("secret", "good", 8, 2)]
-    [InlineData("covert", "near-perfect", 8, 3)]
+    [InlineData("agent", "average", 16, 7)]
+    [InlineData("secret", "good", 12, 4)]
+    [InlineData("covert", "near-perfect", 12, 4)]
     public void TheWholeWay_CanBeFoughtThrough(string clearance, string player, int runs, int atLeast)
     {
         Level level = RaidRun.Build();

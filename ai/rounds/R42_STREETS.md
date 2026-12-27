@@ -165,3 +165,5 @@ STREETS is built, from the Registry's door to the helicopter, on all three clear
 **Words Claude wrote, for Gavin to read:** the order, Quill's and Marsh's notes, Hask's radio lines (`Streets.Mission.cs`), the story pages (`StoryBook.ActTwo.cs`).
 
 **To judge by feel:** whether agents are told from commuters at a glance; whether the chase now presses on Agent and Secret; whether Covert's endless pairs are tense or tiresome; whether the quiet first street is long enough.
+
+**After it was passed (R43, 28 Dec 2026):** a hostile review found eleven faults, all fixed: what they were is in [R43](R43_RAID.md), P5. The one that changes play: hurting a third bystander now fails the mission, not only killing one (D-311). The bots get out as often as before (17, 5, 18 in 24).

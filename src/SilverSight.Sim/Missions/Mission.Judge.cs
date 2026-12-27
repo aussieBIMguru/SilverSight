@@ -121,6 +121,7 @@ public sealed partial class Mission
                     AvoidRule.HarmCivilian => _ruleHarm,
                     AvoidRule.Challenged => _ruleChallenged,
                     AvoidRule.CivilianDeaths => Stats.CiviliansKilled > (_rank < objective.Allowed.Length ? objective.Allowed[_rank] : 0),
+                    AvoidRule.CiviliansHurt => Stats.CiviliansHarmed > (_rank < objective.Allowed.Length ? objective.Allowed[_rank] : 0),
                     AvoidRule.GuardDeaths => Stats.Kills - Stats.CiviliansKilled - _exceptedKills > (_rank < objective.Allowed.Length ? objective.Allowed[_rank] : 0),
 
                     // Never broken: while you are followed the way out simply does not count (see Leave).

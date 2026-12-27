@@ -352,10 +352,10 @@ public sealed class HudDirector
     }
 
     /// <summary>The least a line of the story stays up, the seconds before reading starts, the letters read in a second, and the most it stays. First guesses.</summary>
-    public const float StoryLeastSeconds = 3.5f, StoryLeadSeconds = 1.5f, StoryLettersPerSecond = 14f, StoryMostSeconds = 12f;
+    public const float StoryLeastSeconds = GameSim.ReadLeastSeconds, StoryLeadSeconds = GameSim.ReadLeadSeconds, StoryLettersPerSecond = GameSim.ReadLettersPerSecond, StoryMostSeconds = GameSim.ReadMostSeconds;
 
     /// <summary>Seconds a line of the story stays on screen: longer the more there is to read.</summary>
-    public static float StorySeconds(int letters) => Math.Clamp(StoryLeadSeconds + letters / StoryLettersPerSecond, StoryLeastSeconds, StoryMostSeconds);
+    public static float StorySeconds(int letters) => GameSim.ReadingSeconds(letters);
 
     /// <summary>Shows a line of the story as a subtitle: it replaces whatever was there and no guard's talk replaces it.</summary>
     private void ShowStory(string text)

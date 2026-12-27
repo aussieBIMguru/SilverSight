@@ -26,8 +26,11 @@ public static partial class Raid
     /// </summary>
     public const float SillDeep = 0.04f;
 
-    /// <summary>How far across the car its trolley of cases reaches, and how high: over the head of somebody crouched, under the gun of somebody standing.</summary>
-    public const float TrolleyX1 = 19.8f, TrolleyTop = 1.1f;
+    /// <summary>How far across the car its trolley of cases reaches, and how high: it hides somebody crouched from the room, but not from a man who comes up to the gate and looks over it.</summary>
+    public const float TrolleyX1 = 19.8f, TrolleyTop = 0.95f, TrolleyBed = 0.35f;
+
+    /// <summary>How many bullets each of the cases on it takes before it bursts. A first guess.</summary>
+    public const int CaseShots = 5;
 
     /// <summary>A point in plan on the doors: the same for every car.</summary>
     public static readonly Vector2 LiftDoor = new((DoorX0 + DoorX1) / 2f, -SillDeep);
@@ -62,9 +65,13 @@ public static partial class Raid
         b.Link(car, sill, LiftDoors);
         b.Link(sill, onto, fence: caged);
 
-        // A goods trolley of steel cases on the west side, waist high: something to duck behind. The panels
-        // beside the doors are no shelter from a man well off to one side (measured, R43).
-        b.Prop(car + ".trolley", car, new Vector3(CarX0 + 0.05f, y, -1f), new Vector3(TrolleyX1, y + TrolleyTop, -0.5f), "crate_metal", TrolleyTop);
+        // A goods trolley on the west side with two wooden cases on it, waist high: something to duck behind,
+        // until it has been shot away. The panels beside the doors are no shelter from a man well off to one side
+        // (measured, R43), and steel ones made every second of the ride safe (the hostile review).
+        const float west = CarX0 + 0.05f, middle = (west + TrolleyX1) / 2f;
+        b.Prop(car + ".trolley", car, new Vector3(west, y, -1f), new Vector3(TrolleyX1, y + TrolleyBed, -0.5f), "crate_metal", TrolleyTop);
+        b.Crate(car + ".case.1", car, new Vector3(west, y + TrolleyBed, -1f), new Vector3(middle - 0.01f, y + TrolleyTop, -0.5f), shots: CaseShots);
+        b.Crate(car + ".case.2", car, new Vector3(middle + 0.01f, y + TrolleyBed, -1f), new Vector3(TrolleyX1, y + TrolleyTop, -0.5f), shots: CaseShots);
 
         // Not to be shot out: a dark car would be followed by a lit one.
         b.Lamp(car + ".lamp", car, new Vector3((CarX0 + CarX1) / 2f, y + CarHigh - 0.1f, (CarZ0 - SillDeep) / 2f), Strip, 5f, breakable: false);
@@ -83,6 +90,7 @@ public static partial class Raid
         b.Doorway(Bunks, "s1.wash", new Vector2(16f, 12.15f), 1.4f, 2.2f, Frame, OfficeDoor);
         Lamps(b, Bunks, [14f, 20f, 26f], [6f], top - 0.1f, Strip * 1.4f, 9f);
         b.Pad("rally.1", Bunks, new Vector3(20f, y, 6f), 0f);
+        b.Pad("gate.1", Bunks, new Vector3(20.4f, y, 0.7f), 0f);
     }
 
     /// <summary>Stop 2, on the seventh floor: stores, with two ways in on either side.</summary>
@@ -100,5 +108,6 @@ public static partial class Raid
 
         Lamps(b, Shelves, [13f, 20f, 27f], [6.5f], top - 0.1f, Sodium * 1.5f, 9f);
         b.Pad("rally.2", Shelves, new Vector3(20f, y, 6.5f), 0f);
+        b.Pad("gate.2", Shelves, new Vector3(20.4f, y, 0.7f), 0f);
     }
 }

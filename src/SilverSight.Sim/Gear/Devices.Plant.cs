@@ -10,7 +10,11 @@ namespace SilverSight.Sim.Gear;
 /// <param name="Room">The room that is in.</param>
 /// <param name="Radius">How far it reaches, in metres.</param>
 /// <param name="Damage">What it does at its centre; it falls away to nothing at the radius.</param>
-public readonly record struct Blast(Vector3 Position, int Room, float Radius, float Damage);
+public readonly record struct Blast(Vector3 Position, int Room, float Radius, float Damage)
+{
+    /// <summary>True when a guard threw what went off: whoever it hurts is his doing, and nothing a mission wants blown up goes by it.</summary>
+    public bool ByGuard { get; init; }
+}
 
 // Planting (R8): bugs, trackers, the data copier and charges go on marked spots. Being seen at it gives you
 // away. Charges go off on a fuse or on the detonator; generators die to a blast and take their circuit with them.
@@ -48,6 +52,18 @@ public sealed partial class Devices
             }
 
             return waiting;
+        }
+    }
+
+    /// <summary>A device is of no more use, by id: what it was fixed to has gone.</summary>
+    internal void Ruin(string id)
+    {
+        for (int i = 0; i < _status.Length; i++)
+        {
+            if (_level.Def.Devices[i].Id == id)
+            {
+                _status[i].State = DeviceState.Broken;
+            }
         }
     }
 

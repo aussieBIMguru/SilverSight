@@ -58,6 +58,9 @@ public sealed partial class Guards
         return going;
     }
 
+    /// <summary>How far above or below a man a noise may be and still be on his own floor, in metres: less than a storey.</summary>
+    private const float OwnFloorMetres = 2.6f;
+
     /// <summary>
     /// Something loud is heard: a shot, or a guard's shout. Everyone who hears it is alert from now on. Those
     /// who heard it best, up to the few who may go at once, go to look; the rest turn towards it.
@@ -76,8 +79,11 @@ public sealed partial class Guards
         int count = 0;
         for (int i = 0; i < _guards.Length; i++)
         {
-            float within = _guards[i].Def.AnswersWithin;
-            if (within > 0f && Vector3.DistanceSquared(_figures.States[_guards[i].Figure].Position, heardAt) > within * within)
+            GuardDef def = _guards[i].Def;
+            float within = def.AnswersWithin;
+            Vector3 stands = _figures.States[_guards[i].Figure].Position;
+            bool ownFloor = def.AnswersOwnFloor && MathF.Abs(stands.Y - heardAt.Y) < OwnFloorMetres;
+            if (within > 0f && !ownFloor && Vector3.DistanceSquared(stands, heardAt) > within * within)
             {
                 continue;
             }

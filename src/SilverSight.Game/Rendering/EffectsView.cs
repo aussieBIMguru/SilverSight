@@ -78,6 +78,18 @@ public sealed partial class EffectsView : IDisposable
         _marks[(int)kind].AddQuad(a, b, c, d, light);
     }
 
+    /// <summary>Moves the marks in a room up with whoever is in it: a lift that is a car to each stop (RAID).</summary>
+    public void CarryMarks(Room room, float up)
+    {
+        const float skin = 0.2f;
+        float[] xs = [.. room.Def.Outline.Select(point => point.X)], zs = [.. room.Def.Outline.Select(point => point.Y)];
+        BoundingBox box = new(new Vector3(xs.Min() - skin, room.Def.FloorY - skin, zs.Min() - skin), new Vector3(xs.Max() + skin, room.Def.CeilingY + skin, zs.Max() + skin));
+        foreach (DynamicMesh pool in _marks)
+        {
+            pool.Shift(box, Vector3.UnitY * up);
+        }
+    }
+
     /// <summary>How wide the scorch an explosion leaves is, as a share of its radius.</summary>
     public const float ScorchShare = 0.22f;
 

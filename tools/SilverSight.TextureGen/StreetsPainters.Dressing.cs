@@ -111,6 +111,34 @@ internal static partial class StreetsPainters
         }).Quantise([.. goods, shelf, back]);
     }
 
+    /// <summary>A chemist's shelves: brown and green bottles with necks and labels, and white boxes with a cross, with room between them. Tiles.</summary>
+    public static Canvas ShelfMedicine()
+    {
+        Rgba brown = C(0x6A3E1E), green = C(0x3E6A50), label = C(0xD0CCB8), box = C(0xBCC0BC), cross = C(0x2E8A50), stopper = C(0x9A948A), shelf = C(0xA8A89C), back = C(0x3A4440);
+        Canvas canvas = new Canvas(S, S).Paint((_, _) => back);
+        for (int row = 0; row < 2; row++)
+        {
+            int foot = row * 32 + 28;
+            canvas.Rect(0, foot, S, 4, shelf);
+            for (int place = 0; place < 4; place++)
+            {
+                int x = place * 16 + 2;
+                if (Noise.Hash(place, row, 4331) < 0.4f)
+                {
+                    canvas.Rect(x, foot - 11, 12, 11, box).Rect(x + 5, foot - 9, 2, 7, cross).Rect(x + 3, foot - 6, 6, 2, cross);
+                    continue;
+                }
+
+                // Two bottles side by side, one taller.
+                Rgba glass = Noise.Hash(place, row, 4332) < 0.6f ? brown : green;
+                canvas.Rect(x, foot - 14, 6, 14, glass).Rect(x + 2, foot - 19, 2, 5, glass).Rect(x + 1, foot - 21, 4, 2, stopper).Rect(x, foot - 9, 6, 5, label);
+                canvas.Rect(x + 7, foot - 9, 5, 9, glass).Rect(x + 8, foot - 12, 3, 3, stopper).Rect(x + 7, foot - 6, 5, 3, label);
+            }
+        }
+
+        return canvas.Quantise([brown, green, label, box, cross, stopper, shelf, back]);
+    }
+
     /// <summary>A crossing's stripes over the wet road. Tiles along.</summary>
     public static Canvas Zebra()
     {

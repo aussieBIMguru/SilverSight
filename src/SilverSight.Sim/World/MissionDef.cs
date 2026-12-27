@@ -58,6 +58,8 @@ public enum AvoidRule
     /// your own kills count: what a guard's bullet does is his doing.
     /// </summary>
     CivilianDeaths,
+    /// <summary>You may hurt no more civilians than the difficulty allows (<see cref="ObjectiveDef.Allowed"/>): people, whether they live or not. Stunned is not hurt.</summary>
+    CiviliansHurt,
     /// <summary>No floor of a place under siege may be lost: an attacker left standing at its heart (<see cref="SiegeDef.Floors"/>).</summary>
     LoseGround,
 
@@ -502,6 +504,15 @@ public sealed record MissionDef(string Title)
 
     /// <summary>The id of the objective whose doing sets the theme going at the full for the rest of the mission; null for none.</summary>
     public string? FullMusicFrom { get; init; }
+
+    /// <summary>Seconds an alarm rings before it stops by itself, for a place with no switch to stop it at; 0 for never.</summary>
+    public float AlarmSeconds { get; init; }
+
+    /// <summary>
+    /// True where the radio says one thing at a time: a line that comes while another is being said waits
+    /// for it (RAID, where the lift, the beams, the cues and the objectives all have something to say).
+    /// </summary>
+    public bool RadioTakesTurns { get; init; }
 
     /// <summary>
     /// True where a freed hostage who goes alone makes for whichever of <see cref="SafeRooms"/> is the

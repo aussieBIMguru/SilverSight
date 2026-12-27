@@ -27,14 +27,14 @@ public static partial class Streets
     // before the logbook says why (ACT2_STORY, mission 2): evasive, and not one word of it false.
     private static readonly RadioCueDef[] Cues =
     [
-        new("The cars are watched. Walk, like anyone who is late.") { Box = [-1f, -14f, 63f, 38.5f], NotBefore = 3f },
+        new("The cars are watched. Walk, like anyone who is late.") { Box = [-1f, -14f, 63f, 38.5f], NotBefore = 3f, WhileQuiet = true },
         new("There's a helicopter on a roof, the far side of the park.") { Box = [-1f, -14f, 63f, 38.5f], NotBefore = 4f },
-        new("Two men by the news stand have folded their papers") { Box = [27f, 6f, 40f, 18.2f], Seen = true },
+        new("Two men by the news stand have folded their papers") { Box = [27f, 6f, 40f, 18.2f], Seen = true, WhileQuiet = true },
         new("The street's roped off. Go through the arcade.") { Box = [44f, 6f, 62f, 18.2f] },
         new("That van is theirs. There are two more. You have three charges.") { Box = [66f, 51f, 92.5f, 67.8f] },
         new("I shall be quiet from here. Keep going. You know where.") { Box = [84f, 63.5f, 92.5f, 71.5f] },
-        new("There is a logbook on the seat of that van") { Box = [96f, 98f, 106f, 109.4f], Seen = true },
-        new("Padlocked. The keeper's key hangs in the bandstand") { Box = [55.9f, 154f, 63f, 164f], Seen = true },
+        new("There is a logbook on the seat of that van") { Box = [96f, 98f, 106f, 109.4f], Seen = true, UnlessTaken = Logbook },
+        new("Padlocked. The keeper's key hangs in the bandstand") { Box = [55.9f, 154f, 63f, 164f], Seen = true, UnlessTaken = GateKey },
         new(HarmLine) { WhenHarmed = true },
     ];
 
@@ -96,11 +96,11 @@ public static partial class Streets
                     Box = [BuildingWest, FrontNorth, BuildingEast, FrontSouth], Heights = [OfficeY - 0.5f, OfficeY + 1.5f], Patient = true,
                 },
             ],
-            Changes = [.. Vans.Select(van => new SceneChangeDef("vans") { WhenGone = van, Hides = van == Vans[1] ? [van + ".cab", van + ".dish", VanSeat] : [van + ".cab", van + ".dish"], Loses = van == Vans[1] ? [Logbook] : [] })],
+            Changes = [.. Vans.Select(van => new SceneChangeDef("vans") { WhenGone = van, Hides = van == Vans[1] ? [van + ".cab", van + ".dish", VanSeat] : [van + ".cab", van + ".dish"], Loses = van == Vans[1] ? [Logbook] : [], Ruins = [VanCharges[Array.IndexOf(Vans, van)]], LosesMessage = "WHATEVER WAS ON THE SEAT WENT WITH IT" })],
             Objectives =
             [
                 new ObjectiveDef("vans", ObjectiveKind.Destroy, "Blow up the three comms vans") { Targets = Vans, From = FromSecret },
-                new ObjectiveDef("bystanders", ObjectiveKind.Avoid, "Harm no more than two bystanders") { Rule = AvoidRule.CivilianDeaths, Allowed = [2, 2, 2] },
+                new ObjectiveDef("bystanders", ObjectiveKind.Avoid, "Harm no more than two bystanders") { Rule = AvoidRule.CiviliansHurt, Allowed = [2, 2, 2] },
                 new ObjectiveDef("nobody", ObjectiveKind.Avoid, "Harm no bystanders") { Rule = AvoidRule.HarmCivilian, From = "covert" },
                 new ObjectiveDef("helipad", ObjectiveKind.Escape, "Reach the helipad") { Targets = [Helipad] },
             ],

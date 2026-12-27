@@ -70,8 +70,8 @@ public static partial class Streets
         }
 
         // The chemist's and the hardware shop's walls.
-        b.Prop("chemist.shelves", Chemist, new Vector3(60.6f, 0f, 28.4f), new Vector3(60.98f, 2.2f, 33.4f), "shelf_goods", 1.6f);
-        b.Prop("chemist.shelves.2", Chemist, new Vector3(55.2f, 0f, 28.02f), new Vector3(58f, 2.2f, 28.4f), "shelf_goods", 1.6f);
+        b.Prop("chemist.shelves", Chemist, new Vector3(60.6f, 0f, 28.4f), new Vector3(60.98f, 2.2f, 33.4f), "shelf_medicine", 1.6f);
+        b.Prop("chemist.shelves.2", Chemist, new Vector3(55.2f, 0f, 28.02f), new Vector3(58f, 2.2f, 28.4f), "shelf_medicine", 1.6f);
         b.Scenery("hardware.tools", Hardware, new Vector3(82.42f, 0.9f, 104f), new Vector3(82.48f, 2.5f, 106.6f), "toolboard", 1.6f);
         b.Scenery("hardware.tools.2", Hardware, new Vector3(97.52f, 0.9f, 104f), new Vector3(97.58f, 2.5f, 110.4f), "toolboard", 1.6f);
         b.Prop("back.crates.1", HardwareBack, new Vector3(90f, 0f, 114.2f), new Vector3(91.4f, 1.2f, 115.6f), "crate_wood", 1.2f);

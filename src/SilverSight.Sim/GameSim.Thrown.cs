@@ -196,7 +196,7 @@ public sealed partial class GameSim
                 if (thing.Fuse <= 0f)
                 {
                     _thrown.RemoveAt(i);
-                    GoOff(thing.Burst, thing.Position, thing.Room);
+                    GoOff(thing.Burst, thing.Position, thing.Room, thing.ByGuard);
                     continue;
                 }
             }

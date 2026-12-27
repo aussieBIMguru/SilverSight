@@ -150,10 +150,13 @@ public static partial class Raid
             .Thing("consoles.3", 30f, 13.6f, 30.8f, 17.4f, 1.1f, "console", 1.1f).Thing("consoles.4", 15f, 13.4f, 15.8f, 16.6f, 1.1f, "console", 1.1f)
             .Show("wall.map", 15f, Depth - 0.04f, 33f, Depth, 0.8f, 2.8f, "ship_chart", 6f).Show("wall.screens", FX1 - 0.04f, 10f, FX1, 16f, 1f, 2.6f, "monitors", 1.6f);
         Fitter servers = new(b, Servers, y);
-        foreach ((string name, float x) in (ReadOnlySpan<(string, float)>)[("rack.1", 15.4f), ("rack.2", 18f), ("rack.3", 21.2f), ("rack.4", 23.8f)])
+        foreach ((string name, float x) in (ReadOnlySpan<(string, float)>)[("rack.1", 15.4f), ("rack.2", 18f), ("rack.3", 21.2f)])
         {
-            servers.Thing(name, x, 1.2f, x + 0.8f, 6.6f, 2.1f, "server_rack", 2.1f);
+            // Each with its console on a stand at the end nearest the door: three racks, three to ruin.
+            servers.Thing(name, x, 1.2f, x + 0.8f, 6.6f, 2.1f, "server_rack", 2.1f).Thing(name + ".stand", x + 0.1f, 6.6f, x + 0.7f, 6.86f, 0.95f, "metal_panel", 1.2f);
         }
+
+        servers.Thing("cooler", 23.8f, 1.2f, 24.8f, 4.2f, 1.7f, "engine", 1.6f);
 
         new Fitter(b, Room(Operations, "hall"), y).Thing("files.1", 7f, 13f, 10f, 13.6f, 1.5f, "filing_cabinet", 1.5f).Thing("files.2", 5.6f, 21f, 8.6f, 21.6f, 1.5f, "filing_cabinet", 1.5f);
         new Fitter(b, Room(Operations, "back"), y).Thing("table", 9.6f, 3f, 12.4f, 4.2f, 0.78f, "metal_panel", 1.2f);

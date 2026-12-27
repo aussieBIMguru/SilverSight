@@ -24,6 +24,33 @@ public sealed partial class GameSim
     /// <inheritdoc cref="AirLeadSeconds"/>
     public static float AirSeconds(int letters) => AirLeadSeconds + letters / AirLettersPerSecond;
 
+    private Queue<string>? _radioWaiting;
+
+    /// <summary>Where the radio takes turns (<see cref="MissionDef.RadioTakesTurns"/>), keeps back what this step put on it until the air is clear, and lets the next one go when it is.</summary>
+    /// <param name="from">How many messages there were when the step began.</param>
+    private void TakeTurnsOnTheAir(int from)
+    {
+        if (Level.Def.Mission is not { RadioTakesTurns: true })
+        {
+            return;
+        }
+
+        _radioWaiting ??= new Queue<string>();
+        for (int i = from; i < Messages.Count; i++)
+        {
+            if (Messages[i].StartsWith(Mission.RadioPrefix, StringComparison.Ordinal))
+            {
+                _radioWaiting.Enqueue(Messages[i]);
+                Messages.RemoveAt(i--);
+            }
+        }
+
+        if (_radioWaiting.Count > 0 && Seconds >= _airClearAt)
+        {
+            Messages.Add(_radioWaiting.Dequeue());
+        }
+    }
+
     /// <summary>
     /// Notes what this step put on the radio or in the base's own voice, so that the man on the
     /// loudspeakers lets it finish. (Gavin, 26 Dec 2026: the radio and Varrick talked over each other.)

@@ -67,11 +67,11 @@ public sealed partial class GameSim
     public float WhiteOut => MathF.Min(1f, _whiteLeft / WhiteFadeSeconds);
 
     /// <summary>Something thrown goes off, by its kind.</summary>
-    private void GoOff(BurstKind kind, Vector3 at, int room)
+    private void GoOff(BurstKind kind, Vector3 at, int room, bool byGuard = false)
     {
         if (kind == BurstKind.Blast)
         {
-            Explode(new Blast(at + Vector3.UnitY * 0.1f, room, GrenadeRadius, Arsenal.Grenade.Damage));
+            Explode(new Blast(at + Vector3.UnitY * 0.1f, room, GrenadeRadius, Arsenal.Grenade.Damage) { ByGuard = byGuard });
             return;
         }
 

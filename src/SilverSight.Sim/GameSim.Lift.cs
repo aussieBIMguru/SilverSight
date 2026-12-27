@@ -32,8 +32,8 @@ public sealed partial class GameSim
     private int[]? _liftCars, _liftDoors;
     private bool[]? _liftSent;
     private Vector3 _liftRally;
-    private float _liftPressIn;
-    private bool _liftCarried, _liftWarned, _liftToldForgotten;
+    private float _liftPressIn, _liftUnseen;
+    private bool _liftCarried, _liftWarned, _liftToldForgotten, _liftToldAboard;
 
     /// <summary>What the mission's lift is doing. Always <see cref="LiftStage.Waiting"/> where there is none.</summary>
     public LiftStage Lift { get; private set; }
@@ -85,7 +85,8 @@ public sealed partial class GameSim
                 break;
 
             case LiftStage.Boarding:
-                // The clock runs only while the player stands in the car.
+                // Open for as long as it waits, whatever shut them; and the clock runs only while the player stands in the car.
+                WorkLiftDoor(LiftStop, open: true);
                 if (Player.Room != _liftCars![LiftStop] || Doors.Phase(_liftDoors![LiftStop]) != DoorPhase.Open)
                 {
                     LiftSeconds = 0f;
@@ -96,6 +97,16 @@ public sealed partial class GameSim
                     _liftToldForgotten = true;
                     LiftSeconds = lift.BoardSeconds - LiftForgottenSeconds;
                     Messages.Add("SOMETHING YOU WERE SENT FOR IS STILL DOWN HERE");
+                }
+                else if (LiftSeconds >= lift.BoardSeconds && SomebodyAboard())
+                {
+                    // Not with one of them in it: he would be gone from beside the player as the doors shut.
+                    LiftSeconds = lift.BoardSeconds;
+                    if (!_liftToldAboard)
+                    {
+                        _liftToldAboard = true;
+                        Messages.Add("NOT WITH SOMEBODY ELSE ABOARD");
+                    }
                 }
                 else if (LiftSeconds >= lift.BoardSeconds)
                 {
@@ -156,7 +167,9 @@ public sealed partial class GameSim
         if (!_liftCarried && LiftSeconds >= lift.TravelSeconds / 2f)
         {
             _liftCarried = true;
-            Player.Carry(Level, Vector3.UnitY * (next.Y - lift.Stops[LiftStop].Y));
+            float up = next.Y - lift.Stops[LiftStop].Y;
+            Player.Carry(Level, Vector3.UnitY * up);
+            CarryWhatLiesInTheCar(up);
         }
 
         if (!_liftWarned && LiftSeconds >= lift.TravelSeconds - lift.WarnSeconds)
@@ -174,6 +187,7 @@ public sealed partial class GameSim
         bool last = LiftStop == lift.Stops.Length - 1;
         Array.Clear(_liftSent!);
         _liftPressIn = lift.PressSeconds;
+        _liftUnseen = 0f;
         _liftRally = next.Rally is string pad && Level.FindPad(pad) is PadDef rally ? rally.Position : Player.Position;
         SetLift(last ? LiftStage.Arrived : LiftStage.Stopped);
         Events.Add(new SimEvent(SimEventKind.LiftMoved, LiftStop, Player.Position, 0f));
@@ -218,6 +232,14 @@ public sealed partial class GameSim
             Guards.PressOn(lowest, _liftRally, room);
         }
 
+        // Nobody has had a sight of the player for a while: two of them come up to the gate and look in over whatever is in the way.
+        _liftUnseen = Guards.AnyoneSeesThePlayer ? 0f : _liftUnseen + stepSeconds;
+        if (_liftUnseen >= lift.LookInSeconds && stop.Gate is string gate && Level.FindPad(gate) is PadDef before)
+        {
+            _liftUnseen = 0f;
+            Guards.ComeUpTo(lowest, before.Position, Level.FindRoom(before.Position + Vector3.UnitY * 0.1f), LiftLookers);
+        }
+
         if (!_liftWarned && LiftSeconds >= stop.HoldSeconds - lift.WarnSeconds)
         {
             _liftWarned = true;
@@ -245,6 +267,51 @@ public sealed partial class GameSim
                 body.Absent = true;
             }
         }
+    }
+
+    /// <summary>How many come up to the gate at once to look in. A first guess.</summary>
+    public const int LiftLookers = 2;
+
+    /// <summary>Whether one of them is in the car with the player, and not lying in it.</summary>
+    private bool SomebodyAboard()
+    {
+        for (int g = 0; g < Guards.All.Count; g++)
+        {
+            FigureState body = Figures.States[Guards.All[g].Figure];
+            if (!body.IsDown && !body.Absent && body.Room == _liftCars![LiftStop])
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>What was in the car the player has just been moved out of is in the one they are in now: who lies there, the smoke, and (by the event) the marks on its walls.</summary>
+    private void CarryWhatLiesInTheCar(float up)
+    {
+        int from = _liftCars![LiftStop], to = _liftCars[LiftStop + 1];
+        State.Smoke[to] = MathF.Max(State.Smoke[to], State.Smoke[from]);
+        State.Smoke[from] = 0f;
+
+        // The cars are furnished alike, in the same order: what has been shot at in one has been in the next.
+        IReadOnlyList<int> had = Level.Rooms[from].Props, has = Level.Rooms[to].Props;
+        for (int i = 0; i < had.Count && i < has.Count; i++)
+        {
+            State.PropGone[has[i]] = State.PropGone[had[i]];
+            State.PropHits[has[i]] = State.PropHits[had[i]];
+        }
+
+        foreach (FigureState body in Figures.States)
+        {
+            if (body.IsDown && !body.Absent && body.Room == from)
+            {
+                body.Position += Vector3.UnitY * up;
+                body.Room = to;
+            }
+        }
+
+        Events.Add(new SimEvent(SimEventKind.LiftCarried, from, Player.Position, up));
     }
 
     /// <summary>Opens or shuts a stop's doors, if they are not doing it already.</summary>

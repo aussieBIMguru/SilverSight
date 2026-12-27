@@ -89,6 +89,14 @@ public sealed partial class GameSim
             return false;
         }
 
+        // The lift's doors are not worked by hand, open or shut: shut on oneself they never opened again (the hostile review of RAID).
+        if (_liftDoors is not null && Array.IndexOf(_liftDoors, door) >= 0)
+        {
+            Messages.Add(Lift == LiftStage.Waiting ? "LOCKED" : "THE LIFT WORKS ITS OWN DOORS");
+            Events.Add(new SimEvent(SimEventKind.Refused, door, eye));
+            return true;
+        }
+
         // A shutter on its motor is not stopped by a hand: once it is going up it goes up (PRISON).
         if (Doors.Phase(door) is DoorPhase.Opening or DoorPhase.Open && Level.Portals[Level.Doors[door]].Def.Door is { OpenSeconds: > SlowDoorSeconds })
         {

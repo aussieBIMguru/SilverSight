@@ -283,6 +283,13 @@ Gavin's three notes from playing the whole game on Secret Agent were R39 and are
 - They say nothing new: no line for "hold here" or "with me".
 - `People.cs`, `LaunchOptions.cs`, `Figures.cs` and `WeaponDefinition.cs` are past 500 lines: split when next touched.
 
+## Left by R43 (28 Dec 2026)
+
+- **SIEGE's Stroud** (voice "sr") is not treated as a voice on a radio when their clips load (`VoiceEffects.For`), as Quill's now is.
+- **Files past 500 lines:** `Missions/Mission.cs` (about 720) and `World/MissionDef.cs` (about 680) should be split by concern.
+- **RAID is not at STREETS' mark for difficulty** (D-315): wait for Gavin's play.
+- **A blast that does the player's work for them:** a guard's grenade still breaks generators and other devices in reach, though no longer vans or gates (D-312).
+
 ## Left by R42 (28 Dec 2026)
 
 - Not made: steam from a grating; newspapers the first two agents fold; hotel notepaper for the dossiers of missions 2 to 5, which use the ordinary folder.

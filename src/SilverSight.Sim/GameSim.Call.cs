@@ -9,8 +9,8 @@ public sealed partial class GameSim
 {
     private bool[]? _callRooms, _beamRooms;
     private int[]? _beams;
-    private int _callsBegun, _beamPast = -1;
-    private float _beamSeconds;
+    private int _callsBegun, _beamPast = -1, _beamRounds;
+    private float _beamSeconds, _beamsLeftFor, _alarmSeconds;
     private bool _beamsBegun, _beamsWarned, _beamsEverOff, _beenPast;
 
     /// <summary>True once a call has got out from below. It stays out.</summary>
@@ -103,6 +103,16 @@ public sealed partial class GameSim
             }
         }
 
+        // Only while somebody is there to cross them: gone off elsewhere, the player hears no more of it until they are back.
+        _beamsLeftFor = _beenPast || (Player.Room >= 0 && _beamRooms![Player.Room]) ? 0f : _beamsLeftFor + stepSeconds;
+        if (_beamsLeftFor > BeamsLeftSeconds)
+        {
+            _beamsLeftFor = 0f;
+            _beamsBegun = false;
+            HoldBeams(off: false);
+            return;
+        }
+
         _beamSeconds += stepSeconds;
         if (!BeamsHeldOff)
         {
@@ -114,8 +124,9 @@ public sealed partial class GameSim
             else if (_beamSeconds >= (_beamsEverOff ? beams.OnSeconds : beams.FirstSeconds))
             {
                 HoldBeams(off: true);
-                SayOverRadio(_beamsEverOff ? beams.AgainRadio : beams.OffRadio);
+                SayOverRadio(!_beamsEverOff ? beams.OffRadio : _beamRounds < BeamRoundsSaid ? beams.AgainRadio : string.Empty);
                 _beamsEverOff = true;
+                _beamRounds++;
                 _beamsWarned = false;
             }
 
@@ -126,12 +137,28 @@ public sealed partial class GameSim
         if (!_beamsWarned && !_beenPast && _beamSeconds >= beams.OffSeconds - beams.WarnSeconds)
         {
             _beamsWarned = true;
-            SayOverRadio(beams.WarnRadio);
+            SayOverRadio(_beamRounds <= BeamRoundsSaid ? beams.WarnRadio : string.Empty);
         }
 
         if (_beamSeconds >= beams.OffSeconds)
         {
             HoldBeams(off: false);
+        }
+    }
+
+    /// <summary>Seconds out of the rooms before the beams until the player counts as gone: longer than it takes to go through a doorway. A first guess.</summary>
+    public const float BeamsLeftSeconds = 3f;
+
+    /// <summary>How many times over the radio talks the player through the beams; after that they are only seen to go and come. A first guess.</summary>
+    public const int BeamRoundsSaid = 2;
+
+    /// <summary>An alarm nobody can shut off gives up by itself after a while (<see cref="MissionDef.AlarmSeconds"/>).</summary>
+    private void StepAlarmRunsOut(float stepSeconds)
+    {
+        _alarmSeconds = Guards.AlarmOn ? _alarmSeconds + stepSeconds : 0f;
+        if (Level.Def.Mission is { AlarmSeconds: > 0f } mission && _alarmSeconds >= mission.AlarmSeconds)
+        {
+            Guards.StopAlarm(Events);
         }
     }
 

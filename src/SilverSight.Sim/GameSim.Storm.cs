@@ -153,13 +153,18 @@ public sealed partial class GameSim
             RadioCueDef cue = cues[i];
             bool inBox = cue.Box.Length == 4 && Player.Position.X >= cue.Box[0] && Player.Position.Z >= cue.Box[1] && Player.Position.X <= cue.Box[2] && Player.Position.Z <= cue.Box[3];
             bool now = cue.WhenHarmed ? Mission.Stats.CiviliansHarmed > 0 : cue.WhenDown is string who ? IsDown(who) : inBox || Array.IndexOf(cue.Rooms, room) >= 0;
-            if (!now || Seconds < cue.NotBefore || (!cue.Seen && !Mission.RadioUp))
+            if (!now || Seconds < cue.NotBefore || (!cue.Seen && !Mission.RadioUp && cue.Voice is null))
             {
                 continue;
             }
 
             _cueSaid[i] = true;
-            if (cue.Unless is string dealtWith && IsDown(dealtWith))
+            if (cue.LosesRadio)
+            {
+                Mission.LoseTheRadio();
+            }
+
+            if ((cue.Unless is string dealtWith && IsDown(dealtWith)) || (cue.UnlessTaken is string taken && IsTaken(taken)) || (cue.WhileQuiet && PursuitLoose))
             {
                 continue;
             }
@@ -181,9 +186,29 @@ public sealed partial class GameSim
             Messages.Add(cue.Seen ? cue.Line.ToUpperInvariant() : Mission.RadioPrefix + cue.Line.ToUpperInvariant());
 
             // One at a time, with a breath between: two said together would talk over each other.
-            _cueQuietUntil = Seconds + CueGapSeconds;
+            _cueQuietUntil = Seconds + (cue.Seen ? CueGapSeconds : MathF.Max(CueGapSeconds, ReadingSeconds(cue.Line.Length)));
             return;
         }
+    }
+
+    /// <summary>The least a line of the story stays up, the seconds before reading starts, the letters read in a second, and the most it stays. First guesses.</summary>
+    public const float ReadLeastSeconds = 3.5f, ReadLeadSeconds = 1.5f, ReadLettersPerSecond = 14f, ReadMostSeconds = 12f;
+
+    /// <summary>Seconds a line of the story takes to read: how long it stays on the screen, and how long before another may take its place.</summary>
+    public static float ReadingSeconds(int letters) => Math.Clamp(ReadLeadSeconds + letters / ReadLettersPerSecond, ReadLeastSeconds, ReadMostSeconds);
+
+    /// <summary>Whether an item, by id, is no longer lying where the level put it: taken, or lost.</summary>
+    private bool IsTaken(string id)
+    {
+        for (int i = 0; i < Level.Def.Items.Count; i++)
+        {
+            if (Level.Def.Items[i].Id == id)
+            {
+                return Devices.ItemTaken[i];
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Whether a figure, by id, is down or not there at all.</summary>

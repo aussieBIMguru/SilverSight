@@ -32,6 +32,12 @@ public sealed record SceneChangeDef(string After)
     /// <summary>Ids of items that are lost with it if they have not been taken: a logbook on the seat of a van.</summary>
     public string[] Loses { get; init; } = [];
 
+    /// <summary>Ids of devices that are no more use after it: the place for a charge on a van that has gone.</summary>
+    public string[] Ruins { get; init; } = [];
+
+    /// <summary>What the screen says if anything was lost so; empty says nothing.</summary>
+    public string LosesMessage { get; init; } = string.Empty;
+
     /// <summary>What the screen says as it happens; empty says nothing.</summary>
     public string Message { get; init; } = string.Empty;
 

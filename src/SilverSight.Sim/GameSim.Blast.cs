@@ -148,6 +148,12 @@ public sealed partial class GameSim
             FigureState figure = Figures.States[i];
             if (!figure.IsDown && !figure.Absent && Felt(blast, figure.Position + Vector3.UnitY, out float felt))
             {
+                if (blast.ByGuard)
+                {
+                    // As with his bullets: whoever it hurts, the player did not do it.
+                    Mission.NoteGuardHit(i, Tick);
+                }
+
                 bool died = Figures.Hurt(i, blast.Damage * felt, Seconds, Events);
                 Guards.OnBlast(i, blast.Position, died, Events);
             }
@@ -171,6 +177,12 @@ public sealed partial class GameSim
                 continue;
             }
 
+            if (blast.ByGuard && prop.Breaks >= LevelBuilder.BarrierShots)
+            {
+                // What only a blast shifts is there for the player to shift: a van he has a charge for, a gate.
+                continue;
+            }
+
             State.PropGone[i] = true;
             if (prop.Breaks > 0)
             {
@@ -182,7 +194,7 @@ public sealed partial class GameSim
             }
             else
             {
-                _chain.Add((new Blast(middle, Level.Props[i].Room, DrumRadius, DrumDamage), ChainSeconds));
+                _chain.Add((new Blast(middle, Level.Props[i].Room, DrumRadius, DrumDamage) { ByGuard = blast.ByGuard }, ChainSeconds));
             }
         }
 

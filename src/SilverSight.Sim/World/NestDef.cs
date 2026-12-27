@@ -205,6 +205,15 @@ public sealed record RadioCueDef(string Line)
     /// <summary>The id of a figure who must still be up for a room's line to be said, or null: no warning of a man already dealt with.</summary>
     public string? Unless { get; init; }
 
+    /// <summary>The id of an item that must still be lying there for the line to be said, or null: no word of a key already in the pocket, or a book gone up with its van.</summary>
+    public string? UnlessTaken { get; init; }
+
+    /// <summary>True for the last that is heard of whoever is on the radio: after it only a cue with a <see cref="Voice"/> of its own is said.</summary>
+    public bool LosesRadio { get; init; }
+
+    /// <summary>True for a line that is only right while the pursuit has not broken loose (<see cref="PursuitDef"/>): how to walk, who is folding a newspaper.</summary>
+    public bool WhileQuiet { get; init; }
+
     /// <summary>
     /// The id of a figure who is gone from the level from this moment, or null: someone glimpsed a long
     /// way off, who is not there when you arrive. With this, <see cref="Line"/> may be empty.

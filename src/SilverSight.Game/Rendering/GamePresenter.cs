@@ -93,6 +93,10 @@ public sealed partial class GamePresenter : IDisposable
                     _effects.AddBurst(sim.Level, sim.State, simEvent.Position, (BurstKind)simEvent.Detail, simEvent.Amount);
                     break;
 
+                case SimEventKind.LiftCarried:
+                    _effects.CarryMarks(sim.Level.Rooms[simEvent.Subject], simEvent.Amount);
+                    break;
+
                 case SimEventKind.WindowCrashed:
                     _effects.AddShards(sim.Level, sim.State, simEvent.Position, simEvent.Direction);
                     break;

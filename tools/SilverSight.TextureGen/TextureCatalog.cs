@@ -459,6 +459,7 @@ public static class TextureCatalog
         new("phone_box", Tiling.None, StreetsPainters.PhoneBox),
         new("produce", Tiling.Both, StreetsPainters.Produce),
         new("shelf_goods", Tiling.Both, StreetsPainters.ShelfGoods),
+        new("shelf_medicine", Tiling.Both, StreetsPainters.ShelfMedicine),
         new("zebra", Tiling.Across, StreetsPainters.Zebra),
         new("helipad_mark", Tiling.None, StreetsPainters.HelipadMark),
         new("heli_side", Tiling.Across, StreetsPainters.HeliSide),

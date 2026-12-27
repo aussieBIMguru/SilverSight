@@ -337,6 +337,7 @@ public sealed partial class GameSim
         StepBreaches();
         StepLockdown();
         StepUnlocks();
+        StepAlarmRunsOut(stepSeconds);
         StepReception();
         StepChanges();
         StepTide(stepSeconds);
@@ -425,6 +426,7 @@ public sealed partial class GameSim
 
         // Last, so it judges the step as it ended: what was done, who went down, what is left.
         Mission.Step(this, stepSeconds);
+        TakeTurnsOnTheAir(messagesBefore);
         NoteTheAir(messagesBefore);
     }
 

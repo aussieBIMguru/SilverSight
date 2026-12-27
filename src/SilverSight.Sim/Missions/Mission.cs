@@ -50,6 +50,7 @@ public sealed partial class Mission
     private readonly float[] _health;
     private readonly bool[] _knockedOut;
     private readonly long[] _guardHitTick, _stunnedTick;
+    private readonly bool[] _harmed;
     private readonly bool[] _counts;
     private readonly bool[] _innocent;
     private readonly bool[] _excepted;
@@ -58,6 +59,7 @@ public sealed partial class Mission
     // True from the start, so a mission that begins at its own way out (a boat you come back to) says
     // nothing about it until you have been away and come back.
     private bool _wasAtExit = true;
+    private bool? _beganAtExit;
     private bool _ruleKill, _ruleTouch, _ruleHarm, _ruleAlarm, _ruleSeen, _ruleChallenged;
     private readonly int _rank;
 
@@ -95,6 +97,7 @@ public sealed partial class Mission
         _knockedOut = new bool[figures];
         _guardHitTick = new long[figures];
         _stunnedTick = new long[figures];
+        _harmed = new bool[figures];
         _counts = new bool[figures];
         _innocent = new bool[figures];
         _excepted = new bool[figures];
@@ -446,7 +449,12 @@ public sealed partial class Mission
     }
 
     /// <summary>Whether there is a friend on the radio yet (<see cref="MissionDef.RadioAfter"/>).</summary>
-    public bool RadioUp => Def?.RadioAfter is not string after || StateOf(after) == ObjectiveState.Done;
+    public bool RadioUp => !_radioGone && (Def?.RadioAfter is not string after || StateOf(after) == ObjectiveState.Done);
+
+    private bool _radioGone;
+
+    /// <summary>Whoever was on the radio has gone from it for good: nothing more is said in their voice.</summary>
+    internal void LoseTheRadio() => _radioGone = true;
 
     /// <summary>Why a rescue has failed: by name, where one of those it was about has died and has a name.</summary>
     private string WhoIsDead(GameSim sim, int index)
@@ -489,7 +497,9 @@ public sealed partial class Mission
         // A rule that lifts is not something done, so it is only spoken of if the handler has a line for it.
         if (!done)
         {
-            sim.Messages.Add("FAILED: " + objective.Text.ToUpperInvariant());
+            // The screen keeps the last thing said to it, so where there is a better reason than the rule's own words it is in the same line.
+            bool calledIn = objective.Rule == AvoidRule.CalledIn && objective.Kind == ObjectiveKind.Avoid;
+            sim.Messages.Add(calledIn ? "FAILED: THE CALL GOT OUT" : "FAILED: " + objective.Text.ToUpperInvariant());
 
             // The first failure is the reason the mission cannot be completed: kept, so it can be shown
             // for as long as the player goes on.
@@ -497,7 +507,7 @@ public sealed partial class Mission
             {
                 ObjectiveKind.Use or ObjectiveKind.Open => ": IT WAS DESTROYED",
                 ObjectiveKind.Rescue or ObjectiveKind.Protect or ObjectiveKind.Capture => WhoIsDead(sim, index),
-                ObjectiveKind.Avoid => ": THE RULE WAS BROKEN",
+                ObjectiveKind.Avoid => calledIn ? ": THE CALL GOT OUT" : ": THE RULE WAS BROKEN",
                 _ => ": IT CANNOT BE DONE NOW",
             });
         }
@@ -540,6 +550,8 @@ public sealed partial class Mission
         // rules has nothing to do, and never ends.
         bool atExit = hasExit ? exit >= 0 && InOneOf(sim, _targets[exit]) : anythingToDo;
 
+        _beganAtExit ??= atExit;
+
         // "Arrive with nobody following": while anyone has you in sight or is looking for you, being at
         // the way out is not arriving. Lose them and it counts.
         bool followed = false;
@@ -580,10 +592,11 @@ public sealed partial class Mission
         {
             Complete(sim, exit);
         }
-        else if (atExit && hasExit && !_wasAtExit && (!CanBeCompleted || AnythingDone()))
+        else if (atExit && hasExit && !_wasAtExit && (!CanBeCompleted || _beganAtExit == false || AnythingDone()))
         {
-            // Said only once something has been done: where the way out is also where you came in
-            // (BARRACKS' trees), stepping back to it in the first minute is not trying to leave.
+            // Where the way out is also where you came in (BARRACKS' trees), stepping back to it in the first
+            // minute is not trying to leave: there it is said only once something has been done. Anywhere else
+            // coming to it is, and silence reads as a fault (the hostile review of STREETS).
             sim.Messages.Add(NotYet() ?? $"NOT YET: {RemainingBeforeLeaving} STILL TO DO");
         }
 
@@ -672,8 +685,9 @@ public sealed partial class Mission
 
                 if (_innocent[i] && (hurt || (figure.KnockedOut && !_knockedOut[i] && _stunnedTick[i] != sim.Tick)))
                 {
-                    Stats.CiviliansHarmed++;
-                    _ruleHarm = true;
+                    // People, not hits: one man hit three times is one man.
+                    Stats.CiviliansHarmed += _harmed[i] ? 0 : 1;
+                    _harmed[i] = _ruleHarm = true;
                 }
 
                 if (_innocent[i] && hurt && figure.Health <= 0f)

@@ -60,6 +60,59 @@ public sealed partial class Guards
         }
     }
 
+    /// <summary>Whether any guard on his feet has the player in sight at this moment.</summary>
+    public bool AnyoneSeesThePlayer
+    {
+        get
+        {
+            for (int i = 0; i < _guards.Length; i++)
+            {
+                if (_guards[i].SeesPlayer && _guards[i].Mind != GuardMind.Reserve && !_figures.States[_guards[i].Figure].IsDown)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// The nearest few men of some waves come right up to a place, whatever they were about: to look over
+    /// or behind the thing somebody is hiding behind.
+    /// </summary>
+    /// <param name="firstWave">The lowest <see cref="GuardDef.Wave"/> number that may come.</param>
+    /// <param name="place">Where to.</param>
+    /// <param name="room">The room that is in.</param>
+    /// <param name="most">How many.</param>
+    public void ComeUpTo(int firstWave, Vector3 place, int room, int most)
+    {
+        float beyond = -1f;
+        for (int sent = 0; sent < most; sent++)
+        {
+            int best = -1;
+            float nearest = float.MaxValue;
+            for (int i = 0; i < _guards.Length; i++)
+            {
+                FigureState body = _figures.States[_guards[i].Figure];
+                float away = Vector3.DistanceSquared(body.Position, place);
+                if (_guards[i].Wave >= firstWave && !body.IsDown && !body.Absent && _guards[i].Mind is not (GuardMind.Reserve or GuardMind.Down or GuardMind.HandsUp) && !_guards[i].Asleep
+                    && away > beyond && away < nearest)
+                {
+                    (best, nearest) = (i, away);
+                }
+            }
+
+            if (best < 0)
+            {
+                return;
+            }
+
+            beyond = nearest;
+            Hunt(best, place, room);
+        }
+    }
+
     /// <summary>
     /// The men left behind take their places: every guard waiting in reserve for a wave appears where the
     /// level put him and stands there, ready, but only one whose place the player cannot see and is not

@@ -64,12 +64,14 @@ public static partial class Raid
         Man(b, "dock.3", Dock, 0f, (33.4f, 11f), FaceNorth, Operative);
         Man(b, "dock.4", Dock, 0f, (28f, 25f), FaceWest, Operative, FromCovert);
 
-        // Each deck: two who walk half the ring each with a torch. Far enough apart to be dealt with, or walked round, one at a time.
-        Man(b, "p1.1", Deck(1, "e"), DeckOneY, (32f, 26f), FaceNorth, Operative, torch: true, round: [(Deck(1, "e"), 32f, 12f, FaceEast)]);
-        Man(b, "p1.2", Deck(1, "w"), DeckOneY, (8f, 14f), FaceSouth, Operative, torch: true, round: [(Deck(1, "w"), 8f, 27f, FaceEast), (Deck(1, "s"), 20f, 30f, FaceEast)]);
-        Man(b, "p2.1", Deck(2, "w"), DeckTwoY, (8f, 26f), FaceNorth, Operative, torch: true, round: [(Deck(2, "w"), 8f, 13f, FaceEast), (Deck(2, "n"), 20f, 14.6f, FaceEast)]);
-        Man(b, "p2.2", Deck(2, "e"), DeckTwoY, (32f, 14f), FaceSouth, Operative, torch: true, round: [(Deck(2, "e"), 32f, 28f, FaceWest), (Deck(2, "s"), 20f, 30f, FaceWest)]);
-        Man(b, "p2.3", Deck(2, "e"), DeckTwoY, (27f, 10f), FaceEast, Operative, FromSecret);
+        // Each deck: two who walk part of the ring each with a torch. Whichever way they are going, one side of it
+        // is behind them for a while: on the upper deck he goes off along the north side and leaves the south, on the
+        // lower the other way about. A patient player passes both without a shot (RaidSneakTests).
+        Man(b, "p1.1", Deck(1, "e"), DeckOneY, (32f, 19.5f), FaceNorth, Operative, torch: true, round: [(Deck(1, "e"), 32f, 11.6f, FaceNorth)]);
+        Man(b, "p1.2", Deck(1, "w"), DeckOneY, (8f, 27f), FaceSouth, Operative, torch: true, round: [(Deck(1, "w"), 8f, 13f, FaceNorth), (Deck(1, "e"), 28.6f, 14.2f, FaceEast)]);
+        Man(b, "p2.1", Deck(2, "w"), DeckTwoY, (8f, 13f), FaceNorth, Operative, torch: true, round: [(Deck(2, "w"), 8f, 27f, FaceSouth), (Deck(2, "e"), 28.6f, 30f, FaceEast)]);
+        Man(b, "p2.2", Deck(2, "e"), DeckTwoY, (32f, 17f), FaceEast, Operative, torch: true, round: [(Deck(2, "e"), 32f, 27f, FaceSouth)]);
+        Man(b, "p2.3", Deck(2, "e"), DeckTwoY, (34f, 11f), FaceEast, Operative, FromSecret);
         Man(b, "control.1", Control, DeckTwoY, (20f, 5.4f), FaceSouth, Operative);
     }
 
@@ -78,21 +80,17 @@ public static partial class Raid
         float one = FloorY(StopOne), two = FloorY(StopTwo);
         Waits(b, StopOneThere, 1, Bunks, one, 16.6f, 8.6f, FaceSouth, Operative);
         Waits(b, StopOneThere, 2, Bunks, one, 22.4f, 7.4f, FaceEast, Operative);
-        Waits(b, StopOneThere, 3, Bunks, one, 25.6f, 8.8f, FaceWest, Operative, FromSecret);
         Waits(b, StopOneFirst, 1, "s1.west", one, 7f, 4f, FaceEast, Operative);
         Waits(b, StopOneFirst, 2, "s1.east", one, 33f, 4f, FaceWest, Operative, FromSecret);
         Waits(b, StopOneSecond, 1, "s1.wash", one, 23f, 15f, FaceNorth, Operative);
         Waits(b, StopOneWarned, 1, "s1.east", one, 33f, 9.6f, FaceWest, Operative);
-        Waits(b, StopOneWarned, 2, "s1.west", one, 7f, 9.6f, FaceEast, Operative, FromSecret);
 
         Waits(b, StopTwoThere, 1, Shelves, two, 13.6f, 7.4f, FaceEast, Operative);
         Waits(b, StopTwoThere, 2, Shelves, two, 23.6f, 11.4f, FaceSouth, Operative);
         Waits(b, StopTwoFirst, 1, "s2.nw", two, 6f, 2f, FaceEast, Operative);
         Waits(b, StopTwoFirst, 2, "s2.se", two, 34f, 9f, FaceWest, Operative);
         Waits(b, StopTwoSecond, 1, "s2.sw", two, 6f, 9f, FaceEast, Operative);
-        Waits(b, StopTwoSecond, 2, "s2.ne", two, 33f, 3.4f, FaceWest, Operative, FromSecret);
         Waits(b, StopTwoWarned, 1, "s2.sw", two, 5.4f, 11.6f, FaceEast, Operative);
-        Waits(b, StopTwoWarned, 2, "s2.ne", two, 35f, 5f, FaceWest, Operative, FromSecret);
     }
 
     private static void PeopleAbove(LevelBuilder b)

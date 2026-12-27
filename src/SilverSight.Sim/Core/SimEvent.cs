@@ -181,6 +181,8 @@ public enum SimEventKind
     RideMoved,
     /// <summary>A lift (LiftDef) has set off from a stop, or has got to one. Subject is the stop; Amount is 1 for setting off and 0 for arriving.</summary>
     LiftMoved,
+    /// <summary>The player, and all that lies in the lift's car with them, has been moved to the next car (LiftDef). Subject is the room they were in; Amount how far up, in metres.</summary>
+    LiftCarried,
     /// <summary>A place has begun to come apart (<c>DestructDef</c>, R36; COUNTDOWN's way out): its alarm starts.</summary>
     DestructBegan,
     /// <summary>The whole place shudders (<c>DestructDef</c>): felt and heard wherever the player is. Amount is how hard, 0 to 1.</summary>

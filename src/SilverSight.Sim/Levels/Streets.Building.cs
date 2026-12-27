@@ -33,7 +33,13 @@ public static partial class Streets
 
         b.Box(Hall, BuildingWest, FrontNorth, BuildingEast, FrontSouth, 0f, RoomTop, StairLook, Lit);
         b.Box(Office, BuildingWest, FrontNorth, BuildingEast, FrontSouth, OfficeY, OfficeY + RoomTop, OfficeLook, Lit);
-        c.Way(Hall, null, 12.2f, 111.85f, true, 1.3f, 2.2f, Iron);
+        const float doorAt = 12.2f, doorHalf = 0.65f, doorHigh = 2.2f, jamb = 0.6f, lintel = 1f, streetFace = 112f, proud = 0.05f;
+        c.Way(Hall, null, doorAt, 111.85f, true, doorHalf * 2f, doorHigh, Iron);
+
+        // It is cut through a window painted on the wall: a stone surround covers what is left of it.
+        c.Flat("firedoor.frame.w", true, doorAt - doorHalf - jamb, doorAt - doorHalf, streetFace, streetFace + proud, 0f, doorHigh, "wall_stone", 1.2f, null);
+        c.Flat("firedoor.frame.e", true, doorAt + doorHalf, doorAt + doorHalf + jamb, streetFace, streetFace + proud, 0f, doorHigh, "wall_stone", 1.2f, null);
+        c.Flat("firedoor.frame.top", true, doorAt - doorHalf - jamb, doorAt + doorHalf + jamb, streetFace, streetFace + proud, doorHigh, doorHigh + lintel, "wall_stone", 1.2f, null);
 
         Stair(b, "west", BuildingWest, 0, 2, Lit);
         Stair(b, "east", BuildingEast - StairAcross, 2, 4, Lit);

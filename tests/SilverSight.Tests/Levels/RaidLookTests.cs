@@ -78,4 +78,9 @@ public sealed class RaidLookTests
         Level level = RaidRun.Build();
         Assert.All(BenchRun.RaidViews, view => Assert.True(level.FindRoom(new Vector3(view.Eye.X, view.Eye.Y, view.Eye.Z), -1) >= 0, view.Name));
     }
+
+    /// <summary>The bench found the city cut as fine as a lit floor: five times the budget of flat triangles, for walls no lamp reaches.</summary>
+    [Fact]
+    public void TheCityFromTheRoof_IsNotCutFineForLampsThatNeverReachIt() =>
+        Assert.True(RaidRun.Build().Def.Rooms.Single(room => room.Id == Raid.RoofMain).SceneryCell >= 12f);
 }

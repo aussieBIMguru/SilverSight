@@ -49,6 +49,26 @@ public sealed class DynamicMesh : IDisposable
         _changed = true;
     }
 
+    /// <summary>Moves every quad whose first corner is inside a box.</summary>
+    public void Shift(BoundingBox within, Vector3 by)
+    {
+        for (int quad = 0; quad < Count; quad++)
+        {
+            int at = quad * VerticesPerQuad;
+            if (within.Contains(_vertices[at].Position) == ContainmentType.Disjoint)
+            {
+                continue;
+            }
+
+            for (int i = at; i < at + VerticesPerQuad; i++)
+            {
+                _vertices[i].Position += by;
+            }
+
+            _changed = true;
+        }
+    }
+
     /// <summary>Empties the pool, for a mesh that is made afresh every frame: smoke, which always faces the eye.</summary>
     public void Clear()
     {

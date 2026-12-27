@@ -388,6 +388,9 @@ public sealed record GuardDef(
     /// is somebody else's business, and he stays where he is. 0 for no limit.
     /// </summary>
     public float AnswersWithin { get; init; }
+
+    /// <summary>True for one of those who still answers anything on his own floor as anyone would, however far along it: the limit is for the floors below.</summary>
+    public bool AnswersOwnFloor { get; init; }
 }
 
 /// <summary>
