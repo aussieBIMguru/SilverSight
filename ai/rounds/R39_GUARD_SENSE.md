@@ -1,6 +1,6 @@
 # R39: Guards with some group sense
 
-*Started 27 Dec 2026 · Milestone M14 · Unattended · Status: Play-test*
+*Started 27 Dec 2026 · Milestone M14 · Unattended · Status: Closed*
 
 ## Goal
 
@@ -99,6 +99,8 @@ Stills: the second stagger waved its rifle at the ceiling, and both held a fist 
 5. **LAIR on Secret Agent:** harder, or unfair?
 
 ## Feedback
+
+**27 Dec 2026, Gavin:** "that worked perfectly". Nothing to change. He didn't go through the sheet point by point.
 
 ## Result
 

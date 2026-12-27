@@ -5,8 +5,7 @@
 ## Now
 
 - **The game is complete:** sixteen missions, a bonus mission (PLATFORM), three difficulties, the ending and the credits. Gavin has played it through on Secret Agent and loved the credits. The radio, Varrick's loudspeakers and COUNTDOWN's timings are heard and passed ("all sounds good", 26 Dec 2026).
-- **[R39](rounds/R39_GUARD_SENSE.md) is built and waits for Gavin to play it** (the sheet is in the round file): guards answer fire as a group, one man checks a body, and head shots stagger by clearance. Every number is a first guess. LAIR is harder for the bots on Secret and Covert Agent.
-- **Not seen on screen from R39:** any of it in motion, and the few who close in stopping short together. Stills of the stagger and of guards with guns up have been looked at.
+- **[R39](rounds/R39_GUARD_SENSE.md) is done, and Gavin has passed it** ("that worked perfectly", 27 Dec 2026). [R40](rounds/R40_ARMOURY_TWO.md) is next. Guards answer fire as a group, one man checks a body, and head shots stagger by clearance. LAIR is harder for the bots on Secret and Covert Agent.
 - **[R38](rounds/R38_RELEASE.md) is done:** the public release. README, licences, installer, icon, issue templates. Version 1.0.0.
 - **The repository takes no pull requests;** ideas and bugs come in as issues (`CONTRIBUTING.md`).
 - **After that, Act Two:** sixteen more missions and a bonus, planned on 27 Dec 2026 and not started. [`ACT2.md`](ACT2.md) is the brief, [`ACT2_STORY.md`](ACT2_STORY.md) the plot; R40 to R45 are written and in the table in [`KICKOFF.md`](KICKOFF.md). Nothing in the code has changed for it.
