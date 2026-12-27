@@ -36,7 +36,7 @@ public static partial class Raid
         /// <summary>A desk with something on it.</summary>
         public Fitter Desk(string name, float x, float z, float width, string on = "monitors", float depth = 0.9f)
         {
-            Thing(name, x, z, x + width, z + depth, 0.78f, "wood_dark", 1.2f);
+            Thing(name, x, z, x + width, z + depth, 0.78f, "joinery", 1.2f);
             return Show(name + ".on", x + width * 0.3f, z + 0.2f, x + width * 0.7f, z + depth - 0.2f, 0.78f, on == "paper" ? 0.82f : 1.2f, on, 0.6f);
         }
 
@@ -135,7 +135,7 @@ public static partial class Raid
             open.Desk($"desk.n{x:0}", x, 13.4f, 2.6f).Thing($"screen.n{x:0}", x - 0.2f, 14.3f, x + 2.8f, 14.4f, 1.35f, "carpet_grey", 1.4f).Desk($"desk.s{x:0}", x, 18.4f, 2.6f).Thing($"screen.s{x:0}", x - 0.2f, 19.3f, x + 2.8f, 19.4f, 1.35f, "carpet_grey", 1.4f);
         }
 
-        open.Thing("files", 26f, 9.35f, 30.6f, 9.95f, 1.5f, "filing_cabinet", 1.5f);
+        open.Thing("files", 26f, 9.35f, 30.6f, 9.95f, 1.5f, "filing_cabinet", 1.5f).Thing("shelves", 2f, FrontZ0 + 0.02f, 6f, FrontZ0 + 0.42f, 2.1f, "box_files", 2.1f);
         new Fitter(b, Records, y).Desk("desk", 0.8f, 4f, 2.4f, "console").Thing("files", 2.6f, 0.05f, 7.4f, 0.65f, 1.5f, "filing_cabinet", 1.5f).Show("map", 2f, BackZ1 - 0.04f, 6f, BackZ1, 1f, 2.6f, "plans_map", 4f);
         new Fitter(b, TenEast, y).Thing("table", 28.4f, 3.2f, 31.6f, 4.8f, 0.78f, "wood_dark", 1.4f).Thing("copier", 26.5f, 7.4f, 27.4f, 8.6f, 1.2f, "metal_panel");
     }
@@ -152,7 +152,7 @@ public static partial class Raid
         Fitter servers = new(b, Servers, y);
         foreach ((string name, float x) in (ReadOnlySpan<(string, float)>)[("rack.1", 15.4f), ("rack.2", 18f), ("rack.3", 21.2f), ("rack.4", 23.8f)])
         {
-            servers.Thing(name, x, 1.2f, x + 0.8f, 6.6f, 2.1f, "tape_drive", 1.4f);
+            servers.Thing(name, x, 1.2f, x + 0.8f, 6.6f, 2.1f, "server_rack", 2.1f);
         }
 
         new Fitter(b, Room(Operations, "hall"), y).Thing("files.1", 7f, 13f, 10f, 13.6f, 1.5f, "filing_cabinet", 1.5f).Thing("files.2", 5.6f, 21f, 8.6f, 21.6f, 1.5f, "filing_cabinet", 1.5f);
@@ -195,6 +195,10 @@ public static partial class Raid
         Fitter roof = new(b, RoofMain, FloorY(Roof));
         roof.Thing("plant.1", 10f, 3f, 13f, 6f, 2.1f, "metal_panel", 1.6f).Thing("plant.2", 17f, 15.4f, 20f, 18.4f, 2.1f, "metal_panel", 1.6f).Thing("plant.3", 26f, 5f, 29f, 8f, 1.9f, "vent_grille", 1.6f)
             .Thing("plant.4", 30f, 16f, 33f, 19f, 2.4f, "metal_panel", 1.6f).Thing("duct", 21f, 8.4f, 21.9f, 10.8f, 0.9f, "vent_grille", 1f);
+        foreach ((float x, float z) in RoofLamps)
+        {
+            roof.Thing($"post.{x:0}", x - 0.06f, z - 0.06f, x + 0.06f, z + 0.06f, 2.75f, "gun_steel", 1f).Show($"head.{x:0}", x - 0.35f, z - 0.16f, x + 0.35f, z + 0.16f, 2.75f, 2.88f, "gun_black", 1f);
+        }
     }
 
     /// <summary>Where along X the vault's beams cross the passage: over, under, one that rides up and down, two that take turns, and over again.</summary>

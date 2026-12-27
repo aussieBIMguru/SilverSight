@@ -31,7 +31,17 @@ public static partial class StoryBook
         {
             NotedAt = (0, "The maker's plate on the vans: a circle, cut by one line."),
         },
-        null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+        new("RAID",
+            "An insurance office with a vault. EAGLET went in under it, went up through it, and left by the roof.",
+            "They mean to take the United Nations. The plans were for that same night.",
+            "Quill broke cover to work the lifts, and was traced. His channel is dead. H.", false,
+            "A guest list in the vault, for the emergency session. One name was already ticked.",
+            "A seating plan of the council chamber, with one chair ringed in pencil.",
+            "Where they pored over their maps there was a plan of some chairs. One was spoken for. O.")
+        {
+            NotedAt = (0, "Etched in the glass by the vault: a circle, cut by one line."),
+        },
+        null, null, null, null, null, null, null, null, null, null, null, null, null,
     ];
 
     private static readonly Lazy<IReadOnlyList<StorySheet>> AllSheetsTwo = new(() =>
@@ -48,6 +58,7 @@ public static partial class StoryBook
     {
         1 => Levels.Siege.Plan,
         2 => Levels.Streets.Logbook,
+        3 => Levels.Raid.Seating,
         _ => null,
     };
 
@@ -141,6 +152,7 @@ public static partial class StoryBook
             [
                 Typed("Equipment. Still cheerful, still brilliant, still not insured."),
                 Typed("Held below stairs during the siege. Has since moved out, and left no address.", After(1)),
+                Typed("On the air for one night. Not heard since.", After(3)),
             ],
         };
 

@@ -31,8 +31,8 @@ public static partial class Raid
     /// <summary>Seconds the lift stands at each caged stop: Gavin's "about 30s a floor".</summary>
     public const float StopSeconds = 30f;
 
-    /// <summary>The voices on the radio: Quill, on a channel of their own, and Hask once Quill has gone quiet.</summary>
-    public const string QuillVoice = "quill", HaskVoice = "hask";
+    /// <summary>The voices on the radio: Quill, on a channel of their own; and, once that has gone quiet, the handler there has always been.</summary>
+    public const string QuillVoice = "quill", HaskVoice = "radio";
 
     private static void BuildDevices(LevelBuilder b)
     {
@@ -73,6 +73,7 @@ public static partial class Raid
         b.Item("hall.vest", LiftHall, new Vector3(16.6f, ten, 4.4f), ItemKind.Armour);
         b.Item("control.vest", Control, new Vector3(24.6f, DeckTwoY, 6.6f), ItemKind.Armour);
         b.Item("side.vest", TenEast, new Vector3(27.2f, ten, 1.4f), ItemKind.Armour);
+        b.Item("ante.vest", Room(Operations, "ante"), new Vector3(33.4f, eleven, 3f), ItemKind.Armour);
     }
 
     private static LiftDef TheLift() => new(Controller,
@@ -125,7 +126,7 @@ public static partial class Raid
             Briefing =
             [
                 "They sell insurance at that address, and nobody has ever claimed. It is where the Meridian does its planning. I want whatever is in the vault on the twelfth floor.",
-                "You go in by the loading dock, under the building. The lifts are worked from the bottom. Somebody who had better not be named has made you something for that, and will be on the radio.",
+                "Go in by the loading dock. The lifts are worked from the bottom. Somebody who had better not be named has made you something for that, and will be on the radio.",
                 "Nobody can fetch you from the street afterwards. You will be leaving by the roof.",
             ],
             Notes =
@@ -147,6 +148,7 @@ public static partial class Raid
                 LostRadio = "I've lost the beams for good. Over, under, and wait your turn.",
             },
             Jump = new JumpDef([Air, Avenue], CanopyPrefix, CanopyAt),
+            FullMusicFrom = "plans",
             PartiesPressFrom = PlansParty,
             Parties =
             [

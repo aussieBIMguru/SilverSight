@@ -500,6 +500,9 @@ public sealed record MissionDef(string Title)
     /// </summary>
     public int PartiesPressFrom { get; init; }
 
+    /// <summary>The id of the objective whose doing sets the theme going at the full for the rest of the mission; null for none.</summary>
+    public string? FullMusicFrom { get; init; }
+
     /// <summary>
     /// True where a freed hostage who goes alone makes for whichever of <see cref="SafeRooms"/> is the
     /// least walk away, not the first in the list there is a way to: a level with a way out in each

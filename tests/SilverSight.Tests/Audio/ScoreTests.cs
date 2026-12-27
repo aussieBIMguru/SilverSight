@@ -99,7 +99,7 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
     [Fact]
     public void EveryMission_HasATheme_AndTheScoreListsThemInTheCampaignsOrder()
     {
-        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets"];
+        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid"];
         Assert.Equal(campaign, score.Takes.Select(take => take.Theme.Level));
         foreach ((Music.ScoreTheme theme, _, _) in score.Takes)
         {
@@ -247,6 +247,15 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
         Assert.False(Music.Carries(streets.Melody, Music.RiffOwner.Sparrow));
         Assert.NotEqual(siege.Melody[0] % 12, streets.Melody[0] % 12);
         Assert.False(Music.HasRiff(streets.Riff, Music.EagletMotif));
+
+        // RAID's again: a third key, much the slowest of the three, and a drum on every beat even while it is calm.
+        (Music.ScoreTheme raid, Music.ScoreTake raidCalm, _) = score.Takes.Single(take => take.Theme.Level == "raid");
+        Assert.Equal(Music.RiffOwner.Eaglet, raid.Whose);
+        Assert.False(Music.Carries(raid.Melody, Music.RiffOwner.Sparrow));
+        Assert.Equal(3, ((int[])[siege.Melody[0] % 12, streets.Melody[0] % 12, raid.Melody[0] % 12]).Distinct().Count());
+        Assert.False(Music.HasRiff(raid.Riff, Music.EagletMotif));
+        Assert.True(raid.Tempo < siege.Tempo - 30f && raid.Tempo < streets.Tempo - 30f);
+        Assert.Equal(1f, raidCalm.DrumBeatShare);
     }
 
     [Fact]

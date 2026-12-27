@@ -32,7 +32,7 @@ public static class VoiceEffects
     /// <param name="rate">Its samples a second.</param>
     public static short[] For(string name, short[] clip, int rate) =>
         IsIn(name, Voices.VarrickVoice) ? OverLoudspeakers(clip, rate)
-        : IsIn(name, Voices.Radio) || IsIn(name, Voices.RadioChief) || IsIn(name, Voices.ChiefRadio) || IsIn(name, Voices.MarshRadio) ? OverRadio(clip, rate)
+        : IsIn(name, Voices.Radio) || IsIn(name, Voices.RadioChief) || IsIn(name, Voices.ChiefRadio) || IsIn(name, Voices.MarshRadio) || IsIn(name, Voices.QuillRadio) ? OverRadio(clip, rate)
         : clip;
 
     private static bool IsIn(string name, string voice) => name.StartsWith($"say_{voice}_", StringComparison.OrdinalIgnoreCase);

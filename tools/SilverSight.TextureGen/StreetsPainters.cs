@@ -11,8 +11,8 @@ internal static partial class StreetsPainters
 {
     private const int S = 64;
 
-    // Capitals three pixels wide and five high, for the boards over the shops.
-    private static readonly Dictionary<char, string[]> Letters = new()
+    /// <summary>Capitals three pixels wide and five high, for the boards over the shops and any other sign.</summary>
+    internal static readonly Dictionary<char, string[]> Letters = new()
     {
         ['A'] = ["###", "#.#", "###", "#.#", "#.#"], ['B'] = ["##.", "#.#", "##.", "#.#", "##."], ['C'] = ["###", "#..", "#..", "#..", "###"],
         ['D'] = ["##.", "#.#", "#.#", "#.#", "##."], ['E'] = ["###", "#..", "##.", "#..", "###"], ['F'] = ["###", "#..", "##.", "#..", "#.."],

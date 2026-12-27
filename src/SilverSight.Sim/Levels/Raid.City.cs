@@ -34,8 +34,8 @@ public static partial class Raid
                 float arm = x < 60f ? 1f : -1f;
                 string id = $"avenue.lamp.{++count}";
                 b.Scenery(id + ".post", Avenue, new Vector3(x - 0.08f, 0f, z - 0.08f), new Vector3(x + 0.08f, 8f, z + 0.08f), "gun_black", 1f);
-                b.Scenery(id + ".head", Avenue, new Vector3(x + arm - 0.7f, 8f, z - 0.25f), new Vector3(x + arm + 0.7f, 8.25f, z + 0.25f), "lamp_glow", 1f);
-                b.Lamp(id, Avenue, new Vector3(x + arm, 7.2f, z), Sodium * 2.4f, 16f, breakable: false);
+                b.Scenery(id + ".head", Avenue, new Vector3(x + arm - 1f, 8f, z - 0.25f), new Vector3(x + arm + 1f, 8.25f, z + 0.25f), "lamp_glow", 1f);
+                b.BareLamp(id, Avenue, new Vector3(x + arm, 7.2f, z), Sodium * 2.4f, 16f);
             }
         }
 
@@ -44,6 +44,7 @@ public static partial class Raid
         {
             string id = $"avenue.car.{++count}";
             string lamps = north ? "tail_glow" : "lamp_white_glow";
+            b.Scenery(id + ".under", Avenue, new Vector3(x - 0.8f, 0f, z - 1.7f), new Vector3(x + 0.8f, 0.3f, z + 1.7f), "gun_black", 1f);
             b.Scenery(id, Avenue, new Vector3(x - 0.9f, 0.3f, z - 2.1f), new Vector3(x + 0.9f, 0.95f, z + 2.1f), "car_paint", 2f);
             b.Scenery(id + ".cabin", Avenue, new Vector3(x - 0.75f, 0.95f, z - 1f), new Vector3(x + 0.75f, 1.45f, z + 1.1f), "car_glass", 2f);
             foreach (float side in (float[])[-0.62f, 0.62f])
@@ -75,8 +76,8 @@ public static partial class Raid
 
     private static void BuildCity(LevelBuilder b)
     {
-        // The podium's own roof, seen from above.
-        b.Scenery("city.podium", RoofMain, new Vector3(-RampOut, PodiumY - 0.4f, Depth + 0.4f), new Vector3(Width + RampOut, PodiumY, PodiumZ1), "roof_felt", 6f);
+        // The podium's own roof, seen from above, down to the dock's ceiling.
+        b.Scenery("city.podium", RoofMain, new Vector3(-RampOut, 5f, Depth + 0.4f), new Vector3(Width + RampOut, PodiumY, PodiumZ1), "roof_felt", 6f);
 
         // Every other lot has something on it that goes past the thirteenth floor, so that there are walls of lit windows on a level with you.
         (float X, float Z, float W, float D, float H, string Skin)[] lots =

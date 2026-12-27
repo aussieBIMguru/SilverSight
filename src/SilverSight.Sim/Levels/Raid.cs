@@ -66,7 +66,7 @@ public static partial class Raid
     private static readonly RoomLook Steel = new("metal_panel", "gantry_grate", "metal_panel");
     private static readonly RoomLook Panelled = new("wall_panelled", "carpet_red", "ceiling_plaster");
     private static readonly RoomLook Top = new("concrete_wall", "roof_felt", "concrete_wall");
-    private static readonly RoomLook Car = new("metal_panel", "floor_tiles", "ceiling_panels");
+    private static readonly RoomLook Car = new("lift_panel", "deck_plate", "ceiling_panels");
     private static readonly RoomLook Frame = new("door_frame", "concrete_floor", "door_frame");
 
     private static readonly DoorDef FireDoor = new(DoorKind.Swing, "door_metal", OpenSeconds: 0.6f);
@@ -100,6 +100,7 @@ public static partial class Raid
         BuildRoof(b);
         BuildCity(b);
         Furnish(b);
+        Dress(b);
         BuildDevices(b);
         BuildBeams(b);
         BuildPeople(b);

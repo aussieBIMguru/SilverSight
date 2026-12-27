@@ -35,8 +35,55 @@ public static partial class Sounds
     /// <summary>His boots and his shoulder on the floor.</summary>
     public const string BootsLand = "boots_land";
 
+    /// <summary>A lift taking up its load, and setting it down: a brake let go and a cable tightening; a clunk, a sag and a bell.</summary>
+    public const string LiftStarts = "lift_starts";
+
+    /// <inheritdoc cref="LiftStarts"/>
+    public const string LiftStops = "lift_stops";
+
+    /// <summary>Going over the edge of a roof: the wind coming up past you. And a parachute filling: a crack of cloth, and the lines taking your weight.</summary>
+    public const string OverTheEdge = "over_the_edge";
+
+    /// <inheritdoc cref="OverTheEdge"/>
+    public const string CanopyFills = "canopy_fills";
+
     private static readonly SfxPreset[] ActTwo =
     [
+        new SfxPreset(LiftStarts,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1700f, Volume = 0.7f, Attack = 0.001f, Decay = 0.05f, Sustain = 0f, Hold = 0f, Release = 0.03f, Lowpass = 900f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 74f, Sweep = 0.7f, Volume = 0.8f, Attack = 0.002f, Decay = 0.16f, Sustain = 0f, Hold = 0f, Release = 0.08f },
+            new SynthVoice { Wave = Waveform.Saw, Frequency = 58f, Sweep = 1.6f, Volume = 0.3f, Delay = 0.12f, Attack = 0.25f, Decay = 0.2f, Sustain = 0.7f, Hold = 0.4f, Release = 0.5f, Lowpass = 420f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 2600f, Volume = 0.14f, Delay = 0.2f, Attack = 0.2f, Decay = 0.3f, Sustain = 0.3f, Hold = 0.2f, Release = 0.3f, Lowpass = 1500f },
+        ])
+        { Volume = 0.9f },
+
+        new SfxPreset(LiftStops,
+        [
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 68f, Sweep = 0.6f, Volume = 0.9f, Attack = 0.002f, Decay = 0.18f, Sustain = 0f, Hold = 0f, Release = 0.08f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 2000f, Volume = 0.6f, Attack = 0.001f, Decay = 0.06f, Sustain = 0f, Hold = 0f, Release = 0.04f, Lowpass = 1100f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1500f, Volume = 0.35f, Delay = 0.2f, Attack = 0.004f, Decay = 0.08f, Sustain = 0f, Hold = 0f, Release = 0.05f, Lowpass = 700f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 1318f, Volume = 0.3f, Delay = 0.3f, Attack = 0.002f, Decay = 0.5f, Sustain = 0f, Hold = 0f, Release = 0.2f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 2637f, Volume = 0.1f, Delay = 0.3f, Attack = 0.002f, Decay = 0.3f, Sustain = 0f, Hold = 0f, Release = 0.1f },
+        ])
+        { Volume = 0.9f },
+
+        new SfxPreset(OverTheEdge,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 3800f, Volume = 0.8f, Attack = 0.5f, Decay = 0.3f, Sustain = 0.9f, Hold = 0.8f, Release = 0.25f, Lowpass = 1900f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 900f, Volume = 0.6f, Attack = 0.7f, Decay = 0.2f, Sustain = 0.9f, Hold = 0.6f, Release = 0.3f, Lowpass = 420f },
+        ])
+        { Volume = 0.9f },
+
+        new SfxPreset(CanopyFills,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 6000f, Volume = 1f, Attack = 0.001f, Decay = 0.05f, Sustain = 0.1f, Hold = 0.02f, Release = 0.1f, Lowpass = 3000f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 90f, Sweep = 0.6f, Volume = 1f, Attack = 0.004f, Decay = 0.2f, Sustain = 0f, Hold = 0f, Release = 0.1f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1800f, Volume = 0.5f, Delay = 0.14f, Attack = 0.03f, Decay = 0.2f, Sustain = 0.2f, Hold = 0.2f, Release = 0.6f, Lowpass = 900f },
+            new SynthVoice { Wave = Waveform.Triangle, Frequency = 210f, Sweep = 0.8f, Volume = 0.2f, Delay = 0.2f, Attack = 0.02f, Decay = 0.2f, Sustain = 0f, Hold = 0f, Release = 0.1f },
+        ])
+        { Volume = 1.4f, TailSeconds = 0.4f, TailAmount = 0.3f },
+
         // The Crimson 8: sharper than the small pistol, with a longer bark for its longer barrel and an
         // old gun's loose clatter behind it.
         new SfxPreset(GunShot("crimson8"),

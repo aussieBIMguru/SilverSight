@@ -51,6 +51,19 @@ public sealed partial class SoundDirector
                     Placed(sim, Sounds.WindowCrash, simEvent.Position, WindowCrashMetres);
                     break;
 
+                case SimEventKind.LiftMoved:
+                    // Setting off, or arriving.
+                    _player.Play(simEvent.Amount > 0f ? Sounds.LiftStarts : Sounds.LiftStops, 0.9f);
+                    break;
+
+                case SimEventKind.JumpBegan:
+                    _player.Play(Sounds.OverTheEdge);
+                    break;
+
+                case SimEventKind.CanopyOpened:
+                    _player.Play(Sounds.CanopyFills);
+                    break;
+
                 case SimEventKind.BreachLanded:
                     Placed(sim, Sounds.BootsLand, simEvent.Position, SmallSoundMetres);
                     break;

@@ -34,6 +34,9 @@ public static partial class Raid
 
     private const float CarHigh = 2.4f, DoorHigh = 2.2f;
 
+    /// <summary>The folding gate that keeps you in: seen and shot through.</summary>
+    private const string Lattice = "lift_lattice";
+
     private static void BuildLift(LevelBuilder b)
     {
         BuildStopOne(b);
@@ -52,7 +55,7 @@ public static partial class Raid
         float y = CarHeights[stop];
         RoomDef Alike(RoomDef room) => room with
         {
-            Ambient = new Vector3(0.3f, 0.3f, 0.29f), TextureMetres = CarHigh, RailTexture = "gate_mesh", RailHeight = DoorHigh,
+            Ambient = new Vector3(0.3f, 0.3f, 0.29f), TextureMetres = CarHigh, RailTexture = Lattice, RailHeight = DoorHigh,
         };
         string car = b.Box(Cars[stop], CarX0, CarZ0, CarX1, -SillDeep, y, y + CarHigh, Car, Alike);
         string sill = b.Box(Cars[stop] + ".sill", DoorX0, -SillDeep, DoorX1, 0f, y, y + DoorHigh, Frame, Alike);
@@ -71,14 +74,14 @@ public static partial class Raid
     private static void BuildStopOne(LevelBuilder b)
     {
         float y = FloorY(StopOne), top = y + Ceiling;
-        b.Box(Bunks, 10f, 0f, 30f, 12f, y, top, Barrack, Lit(0.26f, "gate_mesh", DoorHigh));
+        b.Box(Bunks, 10f, 0f, 30f, 12f, y, top, Barrack, Lit(0.3f, Lattice, DoorHigh));
         b.Box("s1.west", 5f, 0f, 9.7f, 12f, y, top, Barrack, Lit(0.2f));
         b.Box("s1.east", 30.3f, 0f, 35f, 12f, y, top, Barrack, Lit(0.2f));
         b.Box("s1.wash", 14f, 12.3f, 26f, 17f, y, top, Stores, Lit(0.24f));
         b.Doorway(Bunks, "s1.west", new Vector2(9.85f, 7.5f), 1.4f, 2.2f, Frame, OfficeDoor);
         b.Doorway(Bunks, "s1.east", new Vector2(30.15f, 7.5f), 1.4f, 2.2f, Frame, OfficeDoor);
         b.Doorway(Bunks, "s1.wash", new Vector2(16f, 12.15f), 1.4f, 2.2f, Frame, OfficeDoor);
-        Lamps(b, Bunks, [14f, 20f, 26f], [6f], top - 0.1f, Strip, 8f);
+        Lamps(b, Bunks, [14f, 20f, 26f], [6f], top - 0.1f, Strip * 1.4f, 9f);
         b.Pad("rally.1", Bunks, new Vector3(20f, y, 6f), 0f);
     }
 
@@ -86,7 +89,7 @@ public static partial class Raid
     private static void BuildStopTwo(LevelBuilder b)
     {
         float y = FloorY(StopTwo), top = y + Ceiling;
-        b.Box(Shelves, 9f, 0f, 31f, 13f, y, top, Stores, Lit(0.2f, "gate_mesh", DoorHigh));
+        b.Box(Shelves, 9f, 0f, 31f, 13f, y, top, Stores, Lit(0.26f, Lattice, DoorHigh));
         foreach ((string side, float x0, float x1, float doorX) in ((string, float, float, float)[])[("w", 4f, 8.7f, 8.85f), ("e", 31.3f, 36f, 31.15f)])
         {
             b.Box($"s2.n{side}", x0, 0f, x1, 6.3f, y, top, Stores, Lit(0.18f));
@@ -95,7 +98,7 @@ public static partial class Raid
             b.Doorway(Shelves, $"s2.s{side}", new Vector2(doorX, 11f), 1.4f, 2.2f, Frame, FireDoor);
         }
 
-        Lamps(b, Shelves, [13f, 20f, 27f], [6.5f], top - 0.1f, Sodium, 8f);
+        Lamps(b, Shelves, [13f, 20f, 27f], [6.5f], top - 0.1f, Sodium * 1.5f, 9f);
         b.Pad("rally.2", Shelves, new Vector3(20f, y, 6.5f), 0f);
     }
 }

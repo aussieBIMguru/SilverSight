@@ -1,5 +1,6 @@
 using System.Numerics;
 using SilverSight.Game;
+using SilverSight.Game.Audio;
 using SilverSight.Sim;
 using SilverSight.Sim.Actors;
 using SilverSight.Sim.Core;
@@ -74,8 +75,16 @@ public sealed class RaidMissionTests(ITestOutputHelper output)
         RaidLiftTests.Worm(sim);
         TowerTests.Run(sim, 8f, () => sim.Lift == LiftStage.Boarding);
         player.Walk(RaidRun.ControlToCar);
+
+        // The theme lets go in the lift, holds back again on the tenth floor, and lets go for good at the safe.
+        Assert.False(SoundDirector.WideOpen(sim));
+        TowerTests.Run(sim, 60f, () => sim.Lift == LiftStage.Moving);
+        Assert.True(SoundDirector.WideOpen(sim));
+        TowerTests.Run(sim, 60f, () => sim.Lift == LiftStage.Stopped);
+        Assert.True(SoundDirector.WideOpen(sim));
         TowerTests.Run(sim, 180f, () => sim.Lift == LiftStage.Arrived);
         TowerTests.Run(sim, 2f);
+        Assert.False(SoundDirector.WideOpen(sim));
         if (secret)
         {
             player.Walk((20f, 4f), (20f, 11f), (11f, 11f), (11f, 4.5f), (6f, 4.5f), (6f, 5.9f), (2f, 5.9f));
@@ -131,6 +140,7 @@ public sealed class RaidMissionTests(ITestOutputHelper output)
         CrackTheSafe(sim, player);
         Assert.Contains(Raid.Plans, sim.Devices.Quest);
         player.Walk(RaidRun.FromTheSafe);
+        Assert.True(SoundDirector.WideOpen(sim));
         player.Walk((39.1f, 4f));
         player.Walk(RaidRun.UpEast);
         player.Walk(RaidRun.Thirteen);

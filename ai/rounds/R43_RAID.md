@@ -93,7 +93,7 @@ The unknowns come first.
 | P1 | The whole building as boxes: dock, decks, 10 to 13, roof | One way up proved, stage by stage | Done |
 | P2 | The call, the vault's beams, objectives, people, parties, window ambush | A scripted player finishes on each clearance; fights measured | Done |
 | P3 | The jump and its scene | The edge can't be gone over before the plans are taken | Done |
-| P4 | Dressing, theme, voices, dossier, desk | Five stills that aren't mistaken for TOWER | |
+| P4 | Dressing, theme, voices, dossier, desk | Five stills that aren't mistaken for TOWER | Done |
 | P5 | **Hostile review of RAID and of STREETS** (Gavin, 28 Dec): reviewers who did not build them, told to break them | Every finding is fixed with a test, or answered here with the reason it isn't | |
 
 ## Done when
@@ -125,6 +125,16 @@ Seen on screen as bare boxes: the dock, the lower deck, lift control, stop 1 fro
 Seen on screen: the dock, both decks with torches, control, the car, floors 10 to 13, the roof. Not seen: the stops with the doors open and men in them. For P4: everything from 10 up is too dark.
 
 **P3, 28 Dec.** The jump is played in the level and not on a separate set (`JumpDef`, `GameSim.Jump.cs`): over the edge, 1.7 s of falling, the canopy, a swing round to the north and a glide down a lit avenue, 7.5 s in all. Fire, Use or Jump ends it after the first second, though not the press that was already down. Nothing can hurt you on the way, and no gun or HUD is drawn. `--at 40.7,50.4,12,270,0 --worked control.worm,vault.safe --forward --time 4` pictures any moment of it. Seen as stills; not seen moving.
+
+**P4, 28 Dec.** Lit, dressed, and given its theme, voices, sounds, folder, photograph and place on Act Two's desk.
+
+- **Looks:** eight new textures (the folding gate, the lift's panels, the firm's sign, deck numbers, bay lines, server racks, the guest list). Floors 10 to 13 and the roof are much brighter. The clue (a guest list with one name ticked) lies on the vault's table; the Meridian's mark is etched in the glass beside the way to it.
+- **Theme:** `Music.Raid.cs`, B minor at 126, a five-note cell in sixteenths over a kick on every beat. At the full in the lift, held again on 10, and full for good once the plans are taken (`MissionDef.FullMusicFrom`). **Measured, not heard.**
+- **Voices:** 31 new clips. Quill on the radio has the voice from WORKSHOP; the last word on the roof is Hask's. **Not heard.**
+- **Floating things:** RAID is now held to the test for them, which found the avenue's cars had no wheels and its lamps did not reach their posts. Both fixed.
+- **Fights, the bot out of 24:** Agent 13, Secret Agent 11, Covert 9 (14, 10, 11 before the lights went up). Agent had dropped to 11, so one man on 11 is not there on Agent and there is a vest at the head of the first stair. The decks went back to nearly dark: lit, lift control was reached unheard 3 times in 12 and not 5.
+
+Seen on screen as stills: the yard, dock, both decks, car, first stop with its doors open and men firing through the gate, the second stop's room, 10 to 13, the men who come through the boardroom windows (once in), the roof, the avenue, the folder. **Not seen:** the second stop with men in it, the windows breaking, anything moving.
 
 *Running the tests:* all of them take about a minute if the level tests are run from a Release build, in two parts, beside the rest in Debug, with `xUnit.MaxParallelThreads=4` each. The same tests, all of them.
 

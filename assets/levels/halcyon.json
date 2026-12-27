@@ -8432,6 +8432,7 @@
       "Bypass": null,
       "Falls": [],
       "PartiesPressFrom": 0,
+      "FullMusicFrom": null,
       "NearestSafeRoom": false,
       "Boards": [],
       "Turrets": [],

@@ -36,6 +36,15 @@ public static partial class Raid
     /// <inheritdoc cref="BoardWindows"/>
     public const float BoardWindowWide = 2f;
 
+    /// <summary>How much brighter the lamps above are than those below: people work here. A first guess.</summary>
+    private const float UpstairsLight = 1.6f;
+
+    /// <summary>How much brighter the open air is on the roof than in the yard. A first guess.</summary>
+    private const float RoofGlow = 1.9f;
+
+    /// <summary>Where the roof's lamps stand.</summary>
+    private static readonly (float X, float Z)[] RoofLamps = [(9f, 7.6f), (24f, 20f), (37f, 9f)];
+
     private static void BuildFloors(LevelBuilder b)
     {
         BuildTen(b);
@@ -46,12 +55,12 @@ public static partial class Raid
     }
 
     /// <summary>One room of a numbered floor, with its lamps.</summary>
-    private static string Part(LevelBuilder b, int floor, string id, float x0, float z0, float x1, float z1, RoomLook look, Vector3 light, float ambient = 0.22f)
+    private static string Part(LevelBuilder b, int floor, string id, float x0, float z0, float x1, float z1, RoomLook look, Vector3 light, float ambient = 0.32f)
     {
         float y = FloorY(floor);
         b.Box(id, x0, z0, x1, z1, y, y + Ceiling, look, Lit(ambient, "glass_wall", Head - Sill));
         int across = Math.Max(1, (int)((x1 - x0) / 7f)), deep = Math.Max(1, (int)((z1 - z0) / 7f));
-        Lamps(b, id, [.. Enumerable.Range(0, across).Select(i => x0 + (i + 0.5f) * (x1 - x0) / across)], [.. Enumerable.Range(0, deep).Select(i => z0 + (i + 0.5f) * (z1 - z0) / deep)], y + Ceiling - 0.1f, light, 7.5f);
+        Lamps(b, id, [.. Enumerable.Range(0, across).Select(i => x0 + (i + 0.5f) * (x1 - x0) / across)], [.. Enumerable.Range(0, deep).Select(i => z0 + (i + 0.5f) * (z1 - z0) / deep)], y + Ceiling - 0.1f, light * UpstairsLight, 9f);
         return id;
     }
 
@@ -65,7 +74,7 @@ public static partial class Raid
     private static void BuildTen(LevelBuilder b)
     {
         Part(b, Offices, LiftHall, 14f, 0f, 26f, BackZ1, Office, Strip);
-        Part(b, Offices, OpenPlan, 0f, FrontZ0, FX1, Depth, Office, Strip, 0.18f);
+        Part(b, Offices, OpenPlan, 0f, FrontZ0, FX1, Depth, Office, Strip, 0.28f);
         Part(b, Offices, Passage, 8.3f, 0f, 13.7f, BackZ1, Office, Strip);
         Part(b, Offices, Records, 0f, 0f, 8f, BackZ1, Office, Warm);
         Part(b, Offices, TenEast, 26.3f, 0f, FX1, BackZ1, Office, Strip);
@@ -84,12 +93,12 @@ public static partial class Raid
     private static void BuildEleven(LevelBuilder b)
     {
         string ante = Part(b, Operations, Room(Operations, "ante"), 26.3f, 0f, FX1, BackZ1, WarRoom, Strip);
-        Part(b, Operations, Ops, 12.3f, FrontZ0, FX1, Depth, WarRoom, WarLight, 0.16f);
-        Part(b, Operations, Servers, 14f, 0f, 26f, BackZ1, Steel, WarLight, 0.18f);
+        Part(b, Operations, Ops, 12.3f, FrontZ0, FX1, Depth, WarRoom, WarLight, 0.24f);
+        Part(b, Operations, Servers, 14f, 0f, 26f, BackZ1, Steel, WarLight, 0.24f);
         string hall = Part(b, Operations, Room(Operations, "hall"), AX0, FrontZ0, 12f, Depth, WarRoom, Strip);
         string back = Part(b, Operations, Room(Operations, "back"), AX0, 0f, 13.7f, BackZ1, WarRoom, Strip);
         Part(b, Operations, Cables, 0f, WellZ1 + Wall, WestX1, Depth, Works, Sodium);
-        Part(b, Operations, Booth, EastX0, WellZ1 + Wall, Width, Depth, Office, Warm, 0.14f);
+        Part(b, Operations, Booth, EastX0, WellZ1 + Wall, Width, Depth, Office, Warm, 0.2f);
         Well(b, Operations, west: false, ante);
         Well(b, Operations, west: true, back);
         b.Doorway(ante, Ops, new Vector2(31f, 9.15f), 1.8f, 2.2f, Frame, FireDoor);
@@ -105,11 +114,11 @@ public static partial class Raid
     private static void BuildTwelve(LevelBuilder b)
     {
         string entry = Part(b, VaultFloor, Room(VaultFloor, "entry"), AX0, 0f, 13.7f, BackZ1, WarRoom, Strip);
-        Part(b, VaultFloor, Armoury, AX0, FrontZ0, 16f, Depth, Steel, Strip, 0.18f);
+        Part(b, VaultFloor, Armoury, AX0, FrontZ0, 16f, Depth, Steel, Strip, 0.28f);
         Part(b, VaultFloor, Range, 0f, WellZ1 + Wall, WestX1, Depth, Concrete, Strip);
         Part(b, VaultFloor, VaultLobby, 16.3f, FrontZ0, 22f, Depth, WarRoom, Strip);
-        Part(b, VaultFloor, Beams, BeamsX0, BeamsZ0, BeamsX1, BeamsZ1, Steel, WarLight, 0.12f);
-        Part(b, VaultFloor, Vault, 31.3f, 11f, FX1, 22f, Steel, Warm, 0.16f);
+        Part(b, VaultFloor, Beams, BeamsX0, BeamsZ0, BeamsX1, BeamsZ1, Steel, WarLight, 0.17f);
+        Part(b, VaultFloor, Vault, 31.3f, 11f, FX1, 22f, Steel, Warm, 0.24f);
         Part(b, VaultFloor, TwelveEast, 14f, 0f, FX1, BackZ1, WarRoom, Strip);
         Well(b, VaultFloor, west: true, entry);
         Well(b, VaultFloor, west: false, TwelveEast, FireDoor with { Locked = true });
@@ -127,7 +136,7 @@ public static partial class Raid
         const float boardZ0 = 12.3f;
         float y = FloorY(Directors);
         Part(b, Directors, Ante, 22.3f, 0f, FX1, 12f, Panelled, Warm);
-        Part(b, Directors, Board, 10.3f, boardZ0, 30f, Depth, Panelled, Warm, 0.18f);
+        Part(b, Directors, Board, 10.3f, boardZ0, 30f, Depth, Panelled, Warm, 0.28f);
         Part(b, Directors, ThirteenWest, AX0, 0f, 22f, 12f, Panelled, Warm);
         Well(b, Directors, west: false, Ante);
         Well(b, Directors, west: true, ThirteenWest);
@@ -179,7 +188,8 @@ public static partial class Raid
         }
     }
 
-    private static RoomDef RoofRoom(RoomDef room) => Open(room) with { RailHeight = Parapet };
+    // Up here a whole city's windows light the place: the street has only its own lamps.
+    private static RoomDef RoofRoom(RoomDef room) => Open(room) with { RailHeight = Parapet, Ambient = NightAir * RoofGlow };
 
     private static void BuildRoof(LevelBuilder b)
     {
@@ -200,9 +210,9 @@ public static partial class Raid
         b.Box(Air, Width + 1.4f, 0f, AvenueX0, Depth, PodiumY, PodiumY, Top, Open);
         b.Link(Stage, Air);
         BuildAvenue(b);
-        foreach ((float x, float z) in ((float, float)[])[(10f, 5f), (24f, 18f), (37f, 9f)])
+        foreach ((float x, float z) in RoofLamps)
         {
-            b.Lamp($"roof.lamp.{x:0}", RoofMain, new Vector3(x, y + 2.8f, z), Sodium, 9f);
+            b.Lamp($"roof.lamp.{x:0}", RoofMain, new Vector3(x, y + 2.7f, z), Sodium * 3.2f, 14f);
         }
     }
 

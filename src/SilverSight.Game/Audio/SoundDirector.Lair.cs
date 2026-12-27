@@ -67,7 +67,7 @@ public static partial class Sounds
 public sealed partial class SoundDirector
 {
     /// <summary>How far lava is heard, how far a works car, and how loud each is at its nearest. First guesses.</summary>
-    public const float LavaMetres = 14f, RailCarMetres = 46f, LavaVolume = 0.5f, RailCarVolume = 0.8f, RideVolume = 0.5f;
+    public const float LavaMetres = 14f, RailCarMetres = 46f, LavaVolume = 0.5f, RailCarVolume = 0.8f, RideVolume = 0.5f, LiftVolume = 0.35f;
 
     /// <summary>How far a works car's horn carries: the whole of a stretch, so that nobody on the line has not heard it.</summary>
     public const float HornMetres = 130f, BrakesMetres = 40f;
@@ -137,7 +137,9 @@ public sealed partial class SoundDirector
         float lava = sim.Level.Def.DeadlyFloors is null || sim.Ride != RideStage.Waiting ? 0f : Nearness(LavaDistance(sim.Level, sim.Player.Position), LavaMetres) * LavaVolume;
         bool carMoving = sim.RailCarPresent && sim.RailCarStop < 0;
         float car = carMoving ? Nearness(MathF.Abs(sim.RailCarX - sim.Player.Position.X), RailCarMetres) * RailCarVolume : 0f;
-        float ride = sim.Ride == RideStage.Riding ? sim.State.Speed * RideVolume : 0f;
+
+        // A lift under way runs on the same motor, not so loud.
+        float ride = sim.Ride == RideStage.Riding ? sim.State.Speed * RideVolume : sim.Lift == LiftStage.Moving ? LiftVolume : 0f;
         _lava += (lava - _lava) * ease;
         _railCar += (car - _railCar) * ease;
         _ride += (ride - _ride) * ease;

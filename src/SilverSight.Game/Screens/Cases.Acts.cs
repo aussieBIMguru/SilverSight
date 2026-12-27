@@ -31,7 +31,7 @@ public static partial class Cases
     [
         Second(1, "Siege", "Your own headquarters, taken, in a storm") with { Level = Siege.Bay },
         Second(2, "Streets", "The city, on its way to work") with { Level = Streets.Bay },
-        Second(3, "Raid", "An office block that isn't one"),
+        Second(3, "Raid", "An office block that isn't one") with { Level = Raid.Bay },
         Second(4, "Counter", "The council building, at night"),
         Second(5, "Subway", "Tunnels, and a station long shut"),
         Second(6, "Trial", "Quill's own obstacle course"),

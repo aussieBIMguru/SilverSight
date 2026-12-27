@@ -64,7 +64,7 @@ public sealed class ActTwoDeskTests : IDisposable
     }
 
     [Fact]
-    public void ActTwo_IsSixteenFoldersABonusAndAStory_WithNamesForIds_AndOnlyTheFirstTwoBuilt()
+    public void ActTwo_IsSixteenFoldersABonusAndAStory_WithNamesForIds_AndOnlyTheFirstThreeBuilt()
     {
         Assert.Equal(Enumerable.Range(1, 16), Cases.ActTwo.Select(entry => entry.Number));
         Assert.Equal(18, Cases.All(null, 2).Count);
@@ -73,11 +73,12 @@ public sealed class ActTwoDeskTests : IDisposable
         Assert.All(Cases.All(null, 2), entry => Assert.Equal(2, entry.Act));
         Assert.All(Cases.All(null, 2), entry => Assert.StartsWith("act2.", entry.Id));
         Assert.All(Cases.ActTwo, entry => Assert.DoesNotContain(entry.Id["act2.".Length..], char.IsDigit));
-        Assert.Equal(["act2.siege", "act2.streets"], Cases.ActTwo.Where(entry => entry.Built).Select(entry => entry.Id));
+        Assert.Equal(["act2.siege", "act2.streets", "act2.raid"], Cases.ActTwo.Where(entry => entry.Built).Select(entry => entry.Id));
         Assert.Equal(StoryProgress.Missions, Cases.ActTwo.Count);
         Assert.Equal(Siege.Bay, Cases.BayOf(Cases.ActTwo[0]));
         Assert.Equal(Cases.ActTwo[0], Cases.WithLevel(Siege.Bay));
         Assert.Equal(Cases.ActTwo[1], Cases.WithLevel(Streets.Bay));
+        Assert.Equal(Cases.ActTwo[2], Cases.WithLevel(Raid.Bay));
     }
 
     [Fact]
@@ -178,9 +179,15 @@ public sealed class ActTwoDeskTests : IDisposable
         Assert.Contains(2, flow.StoryProgress.Placed);
         Assert.Contains(StoryBook.Pages(flow.StoryProgress, 2), page => page.Mission == 2 && page.Lines.Any(line => line.Text.Contains("logbook", StringComparison.Ordinal)));
         flow.Press(FlowKey.Confirm);
+        Pick(flow, Cases.ActTwo[2]);
+        Assert.Equal(new FlowRequest(FlowAction.StartMission, Cases.ActTwo[2], "secret"), flow.Press(FlowKey.Start));
+        flow.Completed(700f, ["TIME            11:40"], found: [Raid.Seating]);
+        Assert.Contains(3, flow.StoryProgress.Placed);
+        Assert.Contains(StoryBook.Pages(flow.StoryProgress, 2), page => page.Mission == 3 && page.Lines.Any(line => line.Text.Contains("ringed", StringComparison.Ordinal)));
+        flow.Press(FlowKey.Confirm);
 
         // The next is a placeholder.
-        Pick(flow, Cases.ActTwo[2]);
+        Pick(flow, Cases.ActTwo[3]);
         Assert.Equal(default, flow.Press(FlowKey.Confirm));
         Assert.Equal(FlowScreen.Cases, flow.Screen);
         Assert.Contains("ISN'T BUILT", flow.Note, StringComparison.Ordinal);
@@ -190,7 +197,7 @@ public sealed class ActTwoDeskTests : IDisposable
         flow.Press(FlowKey.Start);
         flow.Completed(480f, ["TIME            8:00"], found: [Siege.Plan]);
         PersonnelFile onDisk = new FileCabinet(_folder).Load(0, out _)!;
-        Assert.Equal([1, 2], Cases.StoryProgressOf(onDisk, null, 2).Evidence);
+        Assert.Equal([1, 2, 3], Cases.StoryProgressOf(onDisk, null, 2).Evidence);
         Assert.Contains(StoryBook.Pages(flow.StoryProgress, 2), page => page.Mission == 1 && page.Lines.Any(line => line.Text.Contains("M. Ellery's hand", StringComparison.Ordinal)));
         Assert.Empty(Cases.StoryProgressOf(onDisk, null).Evidence);
     }
@@ -254,7 +261,7 @@ public sealed class ActTwoDeskTests : IDisposable
     [InlineData(320)]
     public void EveryWordOfTheJournal_LiesOnItsPage(int width)
     {
-        foreach (int missions in (int[])[0, 1, 16])
+        foreach (int missions in (int[])[0, 1, 2, 3, 16])
         {
             foreach (bool evidence in (bool[])[false, true])
             {
@@ -306,6 +313,24 @@ public sealed class ActTwoDeskTests : IDisposable
         Assert.DoesNotContain("our channel", all, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotMatch("(?i)\\beagle\\b", all);
         Assert.True(File.Exists(Path.Combine(RepoPaths.Root, "assets", TextureFiles.PhotosFolder, Streets.Bay + ".png")));
+    }
+
+    [Fact]
+    public void RaidsFolder_HasItsOrdersItsNotesAndItsPhotograph_AndNamesNeitherQuillNorWhatIsInTheVault()
+    {
+        MissionDef mission = Cases.MissionOf(Cases.ActTwo[2], null)!;
+        Assert.Equal(("EAGLET", false, "E. Hask"), (mission.Agent, mission.Burnt, mission.SignedBy));
+        Assert.InRange(mission.Briefing.Sum(paragraph => paragraph.Length), 100, 420);
+        Assert.Equal(["quill", "marsh"], mission.Notes.Select(note => note.From));
+        Assert.All(mission.Notes, note => Assert.True(note.Text.Length <= 360));
+
+        // Quill is in hiding, so no order says who is on the radio; and what the plans are for, and when, is the turn.
+        string orders = string.Join(" ", mission.Briefing), all = string.Join(" ", [orders, .. mission.Notes.Select(note => note.Text)]);
+        Assert.DoesNotContain("Quill", orders, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("United Nations", all, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("tonight", all, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotMatch("(?i)\\beagle\\b", all);
+        Assert.True(File.Exists(Path.Combine(RepoPaths.Root, "assets", TextureFiles.PhotosFolder, Raid.Bay + ".png")));
     }
 
     [Fact]

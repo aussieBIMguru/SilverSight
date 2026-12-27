@@ -156,6 +156,14 @@ public sealed partial class SoundDirector : IDisposable
     }
 
     /// <summary>
+    /// Whether the theme is played at the full whoever knows of you: in a lift that is being fought over, and
+    /// from the objective a mission names (<see cref="MissionDef.FullMusicFrom"/>) to its end. Pure.
+    /// </summary>
+    public static bool WideOpen(GameSim sim) =>
+        sim.Lift is LiftStage.Moving or LiftStage.Stopped
+        || (sim.Level.Def.Mission?.FullMusicFrom is string from && sim.Mission.StateOf(from) == SilverSight.Sim.Missions.ObjectiveState.Done);
+
+    /// <summary>
     /// Asks for the level's theme, or for none. Asked for, it starts with the next moment of play: calm,
     /// both versions in step, one of them silent. Asked for none, it stops at once.
     /// </summary>
@@ -199,7 +207,7 @@ public sealed partial class SoundDirector : IDisposable
 
         if (_levelMusic)
         {
-            bool hunted = !sim.PlayerDead && Hunted(sim, _alarmOn);
+            bool hunted = !sim.PlayerDead && (Hunted(sim, _alarmOn) || WideOpen(sim));
             // Under siege the theme never settles all the way back: each wave that has come leaves it fuller.
             float least = sim.Level.Def.Siege is { WaveSeconds.Length: > 0 } siege && !sim.SiegeOver
                 ? SiegeTension * sim.SiegeWavesOut / siege.WaveSeconds.Length
@@ -675,12 +683,8 @@ public sealed partial class SoundDirector : IDisposable
                 _player.Play(Sounds.RadioClick, 0.8f);
                 if (SpokenWords)
                 {
-                    // In the voice of whoever is on this mission's radio; or, for a line there is no clip
-                    // of in that voice, the Chief's, if she has said it (COUNTDOWN: her code, on Marsh's radio).
-                    string words = message[Voices.RadioPrefix.Length..], usual = Voices.Name(Voices.RadioOf(sim.Level.Def.Mission), words);
-                    // Or, failing both, whoever else has been picked up on it (SIEGE).
-                    string chief = Voices.Name(Voices.ChiefRadio, words);
-                    string said = _player.Has(usual) ? usual : _player.Has(chief) ? chief : Voices.Name(Voices.StroudRadio, words);
+                    // In the voice of whoever is on this mission's radio, or of whoever else has said it.
+                    string words = message[Voices.RadioPrefix.Length..], said = Voices.RadioClip(sim.Level.Def.Mission, words, _player.Has);
                     _player.Play(said, 0.9f);
                     SpeechBegins(said, words.Length);
                 }

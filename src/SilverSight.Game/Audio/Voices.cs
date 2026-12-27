@@ -79,8 +79,28 @@ public static class Voices
     /// </summary>
     public const string StroudRadio = "sr";
 
+    /// <summary>Quill on the radio (RAID): the voice Quill has had since WORKSHOP, the fourth guard's, treated as the radio's is.</summary>
+    public const string QuillRadio = Raid.QuillVoice;
+
+    /// <summary>
+    /// Whose clip of a radio line is played when the mission's own voice has none, in the order they are
+    /// tried: the Chief (COUNTDOWN: her code, on Marsh's radio), somebody picked up on the channel (SIEGE), and
+    /// the usual handler on somebody else's mission (RAID).
+    /// </summary>
+    private static readonly string[] OtherRadios = [ChiefRadio, StroudRadio, Radio];
+
+    /// <summary>The name of the clip a radio line is said with: in the voice of whoever is on the mission's radio, or of whoever else has said it.</summary>
+    /// <param name="mission">The mission.</param>
+    /// <param name="words">The line.</param>
+    /// <param name="has">Whether there is a clip of a name.</param>
+    public static string RadioClip(MissionDef? mission, string words, Func<string, bool> has)
+    {
+        string usual = Name(RadioOf(mission), words);
+        return has(usual) ? usual : OtherRadios.Select(voice => Name(voice, words)).FirstOrDefault(has) ?? usual;
+    }
+
     /// <summary>Whether a voice is heard over the radio, and its clips treated so.</summary>
-    public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief or VarrickVoice or MarshRadio or BaseVoice or StroudRadio;
+    public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief or VarrickVoice or MarshRadio or BaseVoice or StroudRadio or QuillRadio;
 
     /// <summary>
     /// Who speaks for each voice: a speech model, how fast he talks, and how his pitch is moved. Three
@@ -92,7 +112,7 @@ public static class Voices
         "a" => new VoiceCast("en_US-john-medium", 1f, 1f),
         "b" => new VoiceCast("en_US-norman-medium", 1.02f, 1f),
         "c" => new VoiceCast("en_US-bryce-medium", 0.97f, 1f),
-        "d" => new VoiceCast("en_US-john-medium", 0.95f, 1.1f),
+        "d" or QuillRadio => new VoiceCast("en_US-john-medium", 0.95f, 1.1f),
         Woman => new VoiceCast("en_US-kristin-medium", 0.98f, 1.04f),
         MarshVoice => new VoiceCast("en_US-kristin-medium", 1.04f, 1f),
         ChiefVoice => new VoiceCast("en_US-kristin-medium", 1.12f, 0.93f),
@@ -271,6 +291,9 @@ public static class Voices
         AddHandlerLines(lines, Siege.Build());
         AddHeld(lines, Siege.Build());
         AddHandlerLines(lines, Streets.Build());
+        AddHandlerLines(lines, Raid.Build());
+        AddHeld(lines, Raid.Build());
+        AddLiftBeamsAndCall(lines, Raid.Build());
         AddSmallTalk(lines, Workshop.Build());
 
         // The ending (R36): every line any version of its three scenes can say.
@@ -392,6 +415,22 @@ public static class Voices
             {
                 lines.Add(new VoiceLine(voice, text, false));
             }
+        }
+    }
+
+    /// <summary>
+    /// What whoever is on the radio says of a lift they are working and of beams they are holding off, and
+    /// what a man making a call says into his, in every man's voice.
+    /// </summary>
+    private static void AddLiftBeamsAndCall(List<VoiceLine> lines, LevelDef level)
+    {
+        MissionDef? mission = level.Mission;
+        IEnumerable<string> said = (mission?.Lift?.Stops ?? []).SelectMany(stop => (string[])[stop.WarningRadio, stop.LeavingRadio]);
+        said = mission?.Beams is BeamsDef beams ? said.Concat([beams.OffRadio, beams.AgainRadio, beams.WarnRadio, beams.LostRadio]) : said;
+        lines.AddRange(said.Where(text => text.Length > 0).Distinct().Select(text => new VoiceLine(RadioOf(mission), text, false)));
+        foreach (string voice in Guards)
+        {
+            lines.AddRange((mission?.Call?.Lines ?? []).Select(text => new VoiceLine(voice, text, false)));
         }
     }
 

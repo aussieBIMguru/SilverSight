@@ -431,6 +431,16 @@ public static class TextureCatalog
         new("shadow_plates", Tiling.None, PeoplePainters.ShadowPlates),
         new("helmet_visor", Tiling.None, PeoplePainters.HelmetVisor),
 
+        // RAID (R43)
+        new("lift_lattice", Tiling.Both, RaidPainters.LiftLattice),
+        new("lift_panel", Tiling.Across, RaidPainters.LiftPanel),
+        new("sign_harrow", Tiling.None, RaidPainters.SignHarrow),
+        new("deck_p1", Tiling.None, () => RaidPainters.DeckName(1)),
+        new("deck_p2", Tiling.None, () => RaidPainters.DeckName(2)),
+        new("bay_line", Tiling.Both, RaidPainters.BayLine),
+        new("server_rack", Tiling.Across, RaidPainters.ServerRack),
+        new("guest_list", Tiling.None, RaidPainters.GuestList),
+
         // STREETS (R42)
         new("housefront_brick", Tiling.Both, StreetsPainters.FrontBrick),
         new("housefront_stone", Tiling.Both, StreetsPainters.FrontStone),

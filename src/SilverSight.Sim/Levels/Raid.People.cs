@@ -104,7 +104,7 @@ public static partial class Raid
         Man(b, "ten.4", TenEast, ten, (33f, 6f), FaceWest, Suit, FromSecret);
 
         Man(b, "eleven.1", Room(Operations, "ante"), eleven, (28f, 7.2f), FaceEast, Suit);
-        Man(b, "eleven.2", Ops, eleven, (22f, 12f), FaceEast, Suit, round: [(Ops, 33f, 18.6f, FaceWest)]);
+        Man(b, "eleven.2", Ops, eleven, (22f, 12f), FaceEast, Suit, FromSecret, round:[(Ops, 33f, 18.6f, FaceWest)]);
         Man(b, "eleven.3", Ops, eleven, (17.4f, 18.2f), FaceEast, Suit);
         Man(b, "eleven.4", Ops, eleven, (28.4f, 18.4f), FaceNorth, Suit, FromSecret);
         Man(b, "eleven.5", Room(Operations, "hall"), eleven, (10f, 16.4f), FaceSouth, Suit);

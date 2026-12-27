@@ -34,8 +34,8 @@ public static partial class Raid
         Vector3 start = new(34f, 0f, 43.5f);
         b.Pad(HalcyonRig.StartPad, Yard, start, 60f);
         b.Pad(StartPad, Yard, start, 60f);
-        b.Lamp("yard.lamp1", Yard, new Vector3(8f, 4.2f, 33.2f), Sodium, 10f);
-        b.Lamp("yard.lamp2", Yard, new Vector3(28f, 4.2f, 33.2f), Sodium, 10f);
+        b.Lamp("yard.lamp1", Yard, new Vector3(8f, 4.2f, 32.95f), Sodium, 10f);
+        b.Lamp("yard.lamp2", Yard, new Vector3(28f, 4.2f, 32.95f), Sodium, 10f);
 
         b.Box(Dock, 0f, PodiumZ0, Width, PodiumZ1, 0f, 5f, Concrete, Lit(0.2f));
         b.Doorway(Yard, Dock, new Vector2(6f, PodiumZ1 + Wall / 2f), 4f, 2.2f, Frame);
@@ -73,9 +73,9 @@ public static partial class Raid
         }
 
         // Few lamps and far apart: the torches are seen coming, and there is dark to stand in between.
-        Lamps(b, west, [7f], [13f, 28f], top - 0.1f, Sodium, 8f);
-        Lamps(b, east, [33f], [13f, 28f], top - 0.1f, Sodium, 8f);
-        Lamps(b, south, [20f], [27.5f], top - 0.1f, Sodium, 7f);
+        Lamps(b, west, [7f], [13f, 28f], top - 0.1f, Sodium * 1.15f, 8f);
+        Lamps(b, east, [33f], [13f, 28f], top - 0.1f, Sodium * 1.15f, 8f);
+        Lamps(b, south, [20f], [27.5f], top - 0.1f, Sodium * 1.15f, 7f);
     }
 
     /// <summary>
