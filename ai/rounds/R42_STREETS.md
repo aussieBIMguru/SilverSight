@@ -1,0 +1,84 @@
+# R42: STREETS
+
+*Written 27 Dec 2026 · Milestone M15, Act Two mission 2 ◆ · Unattended · Status: Planned · After R41*
+
+## Goal
+
+`--bay streets` is playable: a run through a waking city with Meridian agents behind you, three vans to blow up, and a helicopter on a roof at the end.
+
+## Settled questions
+
+| Question | Answer | By |
+|---|---|---|
+| Shape | A street network with twists and turns, generally linear | Gavin |
+| People | Innocent bystanders about; Meridian agents in pursuit | Gavin |
+| Shops | A few minor ones you can go into for supplies | Gavin |
+| Side objectives | Few civilian casualties; charge and detonate three Meridian comms vans | Gavin |
+| End | A helipad on a nearby building, helicopter waiting | Gavin |
+| Gadget | Stun grenade, knocks out without killing | Gavin |
+| Assets | City and Vienna types where they suit | Gavin |
+| Route? | The drafted one, made longer with a park | Gavin |
+| What makes the crowd run? | The first shot or blast, not the sight of a gun | Gavin |
+| When? | Straight after SIEGE: out of the Registry's door at about eight in the morning | Claude, default |
+| Which city? | The Registry's own, never named | Claude, default |
+
+## The way through
+
+Agreed with Gavin in words, 27 Dec 2026; he has not seen a map. About 330 m of route, six stages, each ending at something that must be got past.
+
+| Stage | Place | What happens | What ends it |
+|---|---|---|---|
+| 1 | **Registry Street** | Quiet. Commuters, a tram stop, a news stand. Two men in long coats fold their papers | A side street is roped off: through the arcade |
+| 2 | **The arcade and market** | Covered, crowded. First pursuit from behind. **Shop: a chemist** (armour). **Van 1** in the delivery yard | The yard gate, opened from the van's side |
+| 3 | **Tram square** | The widest place: trams and stalls for cover, agents from two streets. **Shop: a hardware store** (ammunition, a way through its back). **Van 2** across the exit | Through the hardware store, or round the van |
+| 4 | **The park** | Railings, hedges, a bandstand, a pond, a duck-feeder who takes no notice until he has to. Open ground after streets: hedges hide you crouched (VIENNA's hedges), agents come in by both far gates | The keeper's gate, padlocked: its key is in the bandstand, or shoot the lock |
+| 5 | **Back lanes** | Tight, two storeys, bins, washing. The place for a stun grenade. **Shop: a café** whose kitchen skips one corner. **Van 3** under a railway bridge | A fire door |
+| 6 | **The building** | A lift that is out, a stair of four short floors with a pair coming down it; on the third landing **a window ambush, two men**, off ropes from the roof; then the roof | The helicopter |
+
+- **Vans are on the route,** so blowing them up costs time and noise and not a detour. Each takes a charge (`DeviceKind.PlantSpot`) and the detonator. Clear the bystanders first: a blast harms whoever is in it, and it is yours.
+- **Blowing up a van helps:** no more parties are called to that stage.
+
+## Rules it needs
+
+| Rule | What |
+|---|---|
+| **A crowd that runs** | On a shot or a blast, bystanders within 25 m run to the nearest way off (`FleeTo`), others crouch. A street empties within about 8 s and stays empty. 24 to 30 in the level, about ten in sight |
+| **Pursuers along a line** | Agents enter from a street you have left, or a side street ahead, always out of sight. Two at a time, four alive at most. Stand still for 20 s and a pair arrives |
+| **Telling them apart** | Agents wear long coats and earpieces, walk against the crowd, and never run until they've seen you. Must be readable at 20 m at 426×240. If it isn't, change the coat, not the numbers |
+| **Harm** | A bystander killed or shot by you counts. Stunned doesn't. Shot by an agent doesn't. The limit is 2, 2 and 0, and the first one brings Hask's sharp word |
+
+**Risk: drawing cost.** An open street with thirty figures at twenty draw calls each. Turn the streets, and break the park with hedges and trees, so no line of sight is longer than about 70 m, and measure with `.\dev.ps1 bench` in P0, before any dressing.
+
+## Mission
+
+Loadout: `crimson8` (no silencer yet), `krieg` with what SIEGE would leave, `stun_grenade` ×4, three charges and the detonator. Objectives in [`ACT2.md`](../ACT2.md) §2. No alarm: the police stay out of it.
+
+**Hidden evidence:** the logbook, on the seat of van 2. Taken before you blow it up, or lost.
+
+## Looks and sound
+
+The park: wet grass, plane trees, a green iron bandstand. Late-90s city morning: low sun down the streets, wet road, steam from a grating, shop signs of our own invention, a tram. Shop fronts, tram, tarmac, kerbs, awnings, phone boxes, helipad paint and a helicopter are new. **Theme:** Eaglet's riff on the run: a breakbeat, a walking double bass and a clean, choppy guitar in a major key while nobody has seen you; the same riff driven and faster, in the minor, once they have.
+
+## Phases
+
+| # | Phase | Done when | Status |
+|---|---|---|---|
+| P0 | Streets and park as plain boxes with thirty figures; a plan drawn and shown to Gavin, without waiting for an answer | The frame is held, the park included | |
+| P1 | The crowd | It runs, hides and stays gone; tested | |
+| P2 | Pursuit, vans, shops, the building | A scripted player finishes on each clearance | |
+| P3 | Dressing, theme, lines, dossier | Five stills that say "city, rush hour" | |
+
+## Done when
+
+- [ ] Every phase is done; 0 warnings; all tests pass
+- [ ] No agent ever appears in the player's sight; no stage can be skipped
+- [ ] A bot that harms nobody can finish on Covert
+- [ ] Seen on screen, or listed as not seen
+
+**Default kept:** the shops cost nothing, and the shopkeeper hides.
+
+## Progress log
+
+## Feedback
+
+## Result

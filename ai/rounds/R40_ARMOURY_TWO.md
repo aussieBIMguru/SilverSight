@@ -1,0 +1,103 @@
+# R40: Act Two's armoury
+
+*Written 27 Dec 2026 · Milestone M14 · Unattended · Status: Planned · After R39*
+
+## Goal
+
+In a test bay, Gavin can carry the Crimson 8 and take its silencer on and off with one button, open a suitcase into a gun, and throw or lay every new thing Part 1 needs. He can also hear Eaglet's riff, which every level after this is written round. No missions.
+
+## Settled questions
+
+| Question | Answer | By |
+|---|---|---|
+| What replaces the pistols? | The Crimson 8, a broom-handled military pistol, silenced or not on one gun | Gavin |
+| How is it switched? | A new button, on the weapon in hand | Gavin |
+| Can the Krieg do it? | No | Gavin |
+| Suitcase gun | Starts as a suitcase and passes guards; opens to an SMG between a pistol and an SMG in rate; the same button shuts it | Gavin |
+| Flashbang | Blinds guards and people for about 8 s, knocks nobody out; look away or your own screen whites out | Gavin |
+| Trip bomb | Three; laid across corridors; you can jump them; unexploded ones can be picked up | Gavin |
+| Stun grenade | Knocks out whoever it hits, not lethal | Gavin |
+| Smoke bomb | Fills one room | Gavin |
+| Which button? | V; D-pad up on the pad | Gavin |
+| Who sets off a trip bomb? | Enemies, and you unless you jump it | Gavin |
+| Window ambush | Rappelling enemies crash and somersault in through the side of a building, with a glass crash, often in groups, sprung when you come to a room | Gavin |
+| Eaglet's music | His own riff, unlike Sparrow's: higher octane, more guitar, faster (`ACT2_STORY.md` §7) | Gavin |
+| Are the Wren and Halden removed? | No. Act Two doesn't issue them; Act One and RETREAT still do | Claude, default |
+
+## In scope
+
+Numbers are first guesses, in `WeaponDefinition` or named beside the code that uses them.
+
+**Two forms, one slot.** `WeaponDefinition.OtherForm` names another weapon's id. `CommandButtons.Special = 1 << 16`. `PlayerWeapons` gets a changing phase of 0.9 s that can't fire, strike or be skipped by swapping; the slot's definition changes and its magazine is kept. A guard's dropped copy of either form tops up the same slot.
+
+| Id | Name | Ammo | Magazine | Damage | Shots a second | Heard | Other form |
+|---|---|---|---|---|---|---|---|
+| `crimson8` | CRIMSON 8 | Pistol | 10 | 28 | 4.2 | 24 to 32 m | `crimson8_s` |
+| `crimson8_s` | CRIMSON 8, SILENCED | Pistol | 10 | 22 | 4.2 | 5 to 7 m, no flash | `crimson8` |
+| `suitcase` | SUITCASE | | | | | | `suitcase_gun` |
+| `suitcase_gun` | SUITCASE GUN | Machine | 20 | 18 | 8 | 30 to 45 m | `suitcase` |
+
+- The shut suitcase is `WeaponKind.Tool`. It counts as empty hands for every cover rule, as ARCHIVE's telephone and pager do. It can strike. It has no reload.
+- Opening it in anyone's sight is a new `DisguiseFault`. A mission can issue the Crimson 8 with its Special locked (SIEGE: no silencer yet).
+
+**Thrown and laid.**
+
+| Id | Count | Does |
+|---|---|---|
+| `flashbang` | 2 | 1.8 s fuse. Anyone within 10 m with a clear line is blind for 8 s: guards stop shooting at what they can't see, stagger, and may fire wild at the last place they knew. The player's white-out is up to 3 s, less with distance and with the angle turned away; none through a wall |
+| `stun_grenade` | 4 | 2 s fuse. Everyone within 4.5 m with a clear line is knocked out. Shares WORKSHOP's `Dazzle` code |
+| `smoke_bomb` | 1 | Bursts where it lands and fills the room it is in, and only that one, for 30 s. Shares the Kettle's steam. No sight through it either way |
+| `trip_bomb` | 3 | Aim at a wall or frame within 1.6 m: a faint beam is shown to the far side (4 m at most) at 0.35 m up. Fire to lay it. Arms in 2 s. Blast 4 m, 200 |
+
+- The trip bomb's beam: enemies always trip it; the player trips it with feet below it, so a jump (0.62 m) clears it with room; freed hostages and civilians don't. Hold Use for 0.7 s to take one back, before or after it arms.
+- A trip bomb is refused with a reason ("NO WALL TO REACH") and never lost to a misplaced click.
+- Guards don't see trip bombs, on any clearance, in this round.
+
+**Views.** Models for each in the hand and as a pickup; the suitcase opening; the beam; smoke by room; the white-out; blind and stunned clips for guards; sounds for all of it. The silencer going on is seen.
+
+**Window ambush** (`ACT2.md` §3 has the rule and its numbers). `BreachDef`, beside `PartyDef`: a wave, a trigger (box and heights, or `After`), the windows it uses, a landing pad for each, a warning time.
+
+- **A window that can be come through** is new: an opening onto a sliver of outdoor room, as TOWER's are, but closed by a breakable pane (`PropDef.Glass`) instead of a rail. `LevelBuilder.BreachWindow` makes one. The player can't climb out of it.
+- **It is the reverse of a party.** `StepParties` holds men back while their place is in view. A breach goes *when* its trigger is reached and the windows are ahead of or beside the player (within about 100° of the view); if they are behind, it waits for the turn, 4 s at most, then is called off to the next trigger.
+- **States:** on the rope, through the glass, rolling, up. He is hittable in all of them, his hit blocks following the drawn body, and a kill in the air falls into the room. A landing pad with somebody on it is moved to the next free one.
+- **Clips:** `rope_wait`, `rope_swing`, `breach_roll`. **Sounds:** boots on brick, rope on glass, the crash, boots landing. Shards fly and lie; they hurt nobody.
+- The crash is a noise guards hear, at 40 m. First guess.
+- The bay gets a room with three windows and a button that springs it, so it can be watched again and again.
+
+**Eaglet's riff.** `Music.EagletMotif`, two bars of four over D minor and A, so that it can answer `Music.Motif` or lie on top of it. Claude can't hear, so write **three candidates** that differ in shape and not only in notes, and render each to a WAV in `artifacts/eaglet/`: alone on guitar, with the full band at about 165 beats a minute, and played with Sparrow's. The first is used until Gavin picks; one constant changes it. `ScoreTheme` gains which riff it carries (Sparrow's, Eaglet's or both), and the test that looks for the motif in every tune looks for the right one. Act One's sixteen are unchanged.
+
+**The bay.** `--bay armoury`: a corridor to lay bombs in, a room to fill with smoke, six guards, two civilians and a man who minds about luggage.
+
+## Out of scope
+
+Men on ropes in the open and helicopters (QUARRY's round), night vision (R44), the radar (AIRPORT's round), any mission, guards who carry flashbangs.
+
+## Phases
+
+| # | Phase | Done when | Status |
+|---|---|---|---|
+| P0 | Two forms and the Special button; the Crimson 8 | Switches in the bay; magazine kept; tested | |
+| P1 | The suitcase and its cover | A guard ignores it shut and minds it open | |
+| P2 | Trip bombs | Laid, jumped, tripped by a guard, taken back | |
+| P3 | Flashbang, stun grenade, smoke | Each does what the table says to guards, civilians and the player | |
+| P4 | Models, clips, sounds, the bay | Stills looked at | |
+| P5 | Window ambush | Two, three and four men come through; shot on the rope, in the roll, and caught by a trip bomb, each tested; seen in stills at three moments of the entry | |
+| P6 | Eaglet's riff: three candidates as WAVs; the score knows whose riff a theme carries | Files written; Act One's loops are sample for sample as they were; listed as **not heard** until Gavin has | |
+
+## Done when
+
+- [ ] Every phase is done
+- [ ] 0 warnings, all tests pass; Act One's levels and loadouts unchanged
+- [ ] A test for each row of the two tables, and for: switching mid-reload, switching with an empty magazine, jumping a beam at a run, a beam across a door that opens, smoke in a room with an open door
+- [ ] `bindings.json` from 1.0.0 still loads, with Special at its default
+- [ ] README's controls, HANDOVER, DECISIONS and BACKLOG are current
+
+## To check by feel
+
+Whether 0.9 s to switch is a choice or a nuisance; whether the beam can be seen without shouting; whether 3 s of white is too long; whether the Crimson 8 sounds unlike the Wren; whether the window crash makes you jump, and whether 0.8 s of warning is fair or gives it away. **And which of the three riffs is Eaglet's**, best answered before R41's theme is written.
+
+## Progress log
+
+## Feedback
+
+## Result

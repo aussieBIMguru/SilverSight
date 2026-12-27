@@ -4,6 +4,8 @@
 
 **◆** marks Gavin's own missions. Everything else is a suggestion and can change. All names are placeholders.
 
+> **This file is Act One.** Act Two's missions and objectives are in [`ACT2.md`](ACT2.md) §2. Difficulty and unlocking below hold for both, except that Act Two has a ladder of its own.
+
 ## Story
 
 The plot, cast, dossier writing, clues, choices and ending are in [`STORY.md`](STORY.md). This file holds what each mission asks of the player.

@@ -1,0 +1,218 @@
+# SilverSight: Act Two, the story
+
+*Version 0.3 · 27 Dec 2026 · **The whole of Act Two's plot, twists included.** The outline is Gavin's (27 Dec 2026). What each mission asks of the player, and what has to be built, is in [`ACT2.md`](ACT2.md). Act One's plot is [`STORY.md`](STORY.md).*
+
+**◆** marks what Gavin gave. **◇** marks Claude's suggestion to fill a join: a default, not agreed. All new names are placeholders.
+
+## 1. The story in one page
+
+A few years after Varrick's missile. The Registry has a word, *Meridian*, and nothing else. **Sparrow is missing**, and is feared taken by them. ◆
+
+You are **Eaglet**, the agent who came after. The Meridian stops waiting: its shadow operatives storm the Registry itself. ◆ You take the building back from the roof down, run through the city with what they came for, and then take the war to them: their operations base, their attack on the United Nations, their relay in a quarry, the mansion where they meet.
+
+Under the mansion you fight a masked assassin, who turns out to be **Sparrow**. Hask tells you Sparrow has defected. ◆ He is lying, and he hates it: Sparrow is the Registry's own double agent, and only the very top knows.
+
+You follow a courier onto a cargo plane that belongs to the Meridian, and are taken. Then the story turns back a few years and you play Sparrow, on the island where the Meridian came recruiting. ◆ Back in the present, a warped voice on the radio opens your cell door.
+
+What the Meridian has been building is a shelter for itself and a plague for everyone else. ◆ You cross the ice to its bunker, make the plague harmless, turn the missiles from their targets, and Sparrow makes a choice in front of you. The right-hand man dies, the bunker goes, and only the man at the head of the table is left.
+
+You come home and are given a name of your own: **Eagle**. ◆ He opens a file marked ENDGAME. ◆
+
+### What was really going on
+
+| Question | Answer | |
+|---|---|---|
+| **When is it?** | The late 1990s, about three years after Act One. RETREAT is set between the two, a few months after COUNTDOWN | ◆ |
+| **Where has Sparrow been?** | Inside the Meridian, since the island. Operation SHADOW SPARROW: let them recruit you | ◆ |
+| **Who knows?** | Hask, now Chief, and nobody else at home. Marsh has guessed | ◆, Marsh ◇ |
+| **Why does Hask tell you Sparrow defected?** | You met Sparrow and lived. If you behaved like someone who knew, the Meridian would see it | ◆ |
+| **Why storm the Registry?** | For its file on the Meridian: three years of Hask's work, and Ellery's written statement if she lived. In that file is one line that could expose Sparrow | ◇ |
+| **Why the United Nations?** | The hostages are the noise. While the world watches the council chamber they copy one thing: every government's plan for where to go and whom to save if a disease gets loose. It is a list of targets, and of rivals for shelter | attack ◆, reason ◇ |
+| **What are the couriers carrying?** | Three sealed cold cases. You catch two | ◇ |
+| **What is the master plan?** | Release an engineered plague, wait it out underground, and own what is left | ◆ |
+| **Who leads them?** | The grey-haired man from the Embassy. In public he is a statesman the world trusts. **He was in the council chamber in COUNTER, and you rescued him** | ◆ |
+
+## 2. People
+
+**Eaglet, later Eagle (you).** ◆ Quick, keen, less dry than Sparrow and more easily annoyed. Gavin writes *he*. Never seen: gloved hands, and a dossier photograph with a black bar. **The callsign is Eaglet on every page, radio line and subtitle until the epilogue.** "Eagle" appears nowhere before that.
+
+**Sparrow.** Seen for the first time, and never properly: a mask in UNDERWORKS, a warped voice in CELLS and BASE, a hood and goggles in BUNKER. Still written without "he" or "she", so whoever played Act One keeps their own. Never unmasked, not even once home. ◆
+
+**Edmund Hask, Chief.** Still in the chair he hates. He is your voice on the radio, and he is now the one who keeps something from an agent for that agent's good. It is what Ellery did, and he knows it.
+
+**Odette Marsh.** His secretary now, on her own terms. First to see the pattern again.
+
+**Barnaby Quill.** His workshop is gone after SIEGE, so he goes to ground. ◆ Until SUBWAY his gadgets come by post with no return address. ◇
+
+**Aurel Stroud, the right hand.** ◆ The man who does what the table decides. Soft-spoken, exact, never hurried; he corrects people's grammar while threatening them. Heard before he is seen: on a captured radio in SIEGE, over the loudspeakers in COUNTER, behind you in PLANE. He is seen only in BUNKER. ◆
+
+**The grey-haired man.** The head of the Meridian. ◆ Never named. Calm, kindly, sounds like somebody's favourite uncle.
+
+**The shadow operatives.** Black, balaclavas, no badges. They speak little and never shout.
+
+## 3. How it's told
+
+As Act One: the dossier, the radio, short scenes, things lying about. What changes:
+
+| Missions | What the folder is like |
+|---|---|
+| **1** | No folder. A half-burnt sheet and Hask's voice |
+| **2 to 5** | Carbon copies on whatever paper came to hand. Hask signs; Marsh types on hotel notepaper; Quill's slips arrive in odd envelopes |
+| **6 to 11** | A new field file, run from Quill's tunnels. After UNDERWORKS, Sparrow's page is stamped DEFECTED, in ink Hask pressed too hard |
+| **12** | Sparrow's old Act One folder, opened again: "A few years ago" |
+| **13 to 14** | No folder. Lines scratched on a cell wall, then scraps in Sparrow's hand |
+| **15 to 16** | One sheet from Hask with everything on it, and an apology in pencil |
+
+**Hidden evidence and the symbol** carry on: one of each a mission. All sixteen pieces change the last scene (§5).
+
+**Hask's lie must be fair.** On a second play, everything he says about Sparrow from SIEGE to PLANE is true if read closely. He never says "I don't know where Sparrow is". He says "I can't tell you".
+
+## 4. The missions
+
+*Turn:* what changes. **C** the fair clue. **E** the hidden evidence. **S** the Meridian's symbol. For 5 to 16 only the turn is fixed; the rest is settled when that round starts. Quoted lines are samples to set the voices.
+
+### Part 1: The war comes home
+
+**1. SIEGE.** ◆ The Registry, held by shadow operatives. In by the roof, down through every floor to the stacks, up the book lift and out of the front door.
+- *Turn:* they are not robbing the place, they are looking for one file, and they knew which floor. You take it with you. ◇
+- **C** Hask orders the Sparrow file wiped first, before anything that would hurt the Registry more. **E** An operative's floor plan of the building, correct as of Act One and drawn in Ellery's hand. **S** Scratched inside the grille of the book lift.
+- *Marsh, freed:* "You're not the one I was expecting. Never mind. You'll do."
+
+**2. STREETS.** ◆ Out of the front door into the morning, with the whole city going to work and Meridian agents behind you. A helicopter is waiting on a roof.
+- *Turn:* the vans are listening to the Registry's own radio channel. They have been for months. ◇
+- **C** Hask stops using the radio a street before you find out why. **E** A van's logbook: every call the Registry has made since spring. **S** The maker's plate on the vans.
+- *Quill, by post:* "Stuns whoever it hits. Quite harmless. Pemberton says he remembers most of the weekend."
+
+**3. RAID.** ◆ One of the van logs gives an address. In by the loading dock, up six floors to a vault, out by the roof.
+- *Turn:* the plans are for the United Nations, and they are for tonight.
+- **C** The guest list for the emergency session is in the vault with one name already ticked. **E** A seating plan of the council chamber, one chair ringed in pencil. **S** Etched in the vault door's glass.
+
+**4. COUNTER.** ◆ A decoy in a delegate's chair. The council is taken; you slip out behind the curtain and take the building back in the dark.
+- *Turn:* the hostage-takers were never going to be paid. Someone was in the records room the whole time. ◇
+- **C** One of the men you rescue isn't frightened. He thanks you by wishing you a good evening, as a guest did at the Embassy. **E** The records room's sign-out sheet. **S** On that man's cufflink. ◆ Nothing on screen points him out.
+- *Stroud, on the loudspeakers:* "'Whom', Secretary-General. To *whom* are they listening."
+
+### Part 2: The hunt
+
+**5. SUBWAY.** ◆ Quill went underground after SIEGE, and his parcels have stopped. Find him, between the trains.
+- *Turn:* he wasn't hiding from the Meridian. He was hiding from whoever gave them the plans of the house.
+
+**6. TRIAL.** ◆ Quill won't open his stores until you've proved you're up to it.
+- *Turn:* he is timing you in earnest, and you can fail. ◆ The best time on the board is Sparrow's.
+- *Quill:* "It's perfectly safe if you're quick. I should be quick."
+
+**7. QUARRY.** ◆ A relay at the bottom of an open quarry. Down, in, and out again with men above you.
+- *Turn:* with the relay's bearings, three lines cross on one house.
+
+**8. MANSION.** ◆ Where they meet. You break in at night, as a burglar would. ◆ The long table is here, laid for eight.
+- *Turn:* place cards with titles and no names. One chair is lower than the others and still warm: Sparrow's. ◇
+
+**9. UNDERWORKS.** ◆ Caves and a base under the house. The Meridian's assassin is Sparrow. Take them alive.
+- *Turn:* it's Sparrow, fighting you and missing. They get away, and Hask says the word: defected.
+- **C** Every shot Sparrow fires at you lands where you have just been. Beaten, Sparrow says only, "You drop your left shoulder." ◇
+- *Hask:* "You saw what you saw. Write it down as you saw it."
+
+**10. AIRPORT.** ◆ Find three couriers in a crowd before their flights. Two are taken. One runs, and you follow him into the hold of a plane.
+
+**11. PLANE.** ◆ The ramp shuts with you aboard. Up through the holds to the flight deck, and somebody behind you: "Ah, the beauty of autopilot. Turn around. Slowly."
+- *Turn:* you lose. The mission is won and you are taken.
+
+### Part 3: The other side
+
+**12. RETREAT.** ◆ *A few years ago.* You are Sparrow, on a beach, on leave. The Registry rings: the Meridian is coming, and you are to let them have you, but it has to look real.
+- *Turn:* on the last headland a man thanks you for the exercise and mentions the snipers. "You agree to our terms? Fantastic. Welcome to the Meridian, Sparrow."
+- His back is to the sun. Whoever has COUNTER's evidence sees his face, and knows it: the man from the council. ◆
+
+**13. CELLS.** ◆ The Meridian's prison. A warped voice says it's Sparrow and your door opens.
+- *Turn:* the whole truth about SHADOW SPARROW, and why Hask lied. Sparrow can't come with you.
+- *Sparrow:* "You held your fire at the end, down there. I noticed. So I'm holding a door."
+
+**14. BASE.** ◆ Take the intelligence Sparrow left, break what you can, get to the surface.
+- *Turn:* Sparrow reads the last page at the same time as you: it is a plague, and there is already a date.
+
+**15. SURFACE.** ◆ The Arctic. The base you have left is behind you; across the ravines is the bunker. Three relays hold its doors shut.
+- *Turn:* aircraft are landing, not leaving. They are going in to stay. ◇
+
+**16. BUNKER.** ◆ Down through the shelter to master control. Hold it while the device works. Make the plague inert. The missiles fly anyway, so turn each one away. Then Stroud, with a squad, and Sparrow with a gun on you.
+- *Stroud:* "Ah, our Sparrow. A fitting end for the agency's new plaything, don't you agree?"
+- Sparrow aims at you, turns, and drops the squad. Only Stroud is left. "We should have known better than to think we could turn you. You're on the losing side, you know. The Meridian's grip is absolute." He has already bitten down on something, and is gone before anyone can reach him. *(Kept off the picture: he turns away.)*
+- The self-destruct starts. You run, and Sparrow runs with you. ◆
+
+### Bonus
+
+**FLEDGLING.** ◆ Years earlier: Eaglet's first training, a stealth course in the jungle. Steal the pretend intelligence, don't be seen, knock out who you must, and hit some targets on the way.
+- *Turn:* the folder at the end has one sheet in it. "If you can read this you were seen at the second hut. Go round again. H." ◇
+
+## 5. The ending
+
+1. **The way out.** Viral fumes venting over the ice, then the bunker going up, seen from a helicopter. ◆
+2. **The office.** ◆ Hask, Marsh, Quill, and **Sparrow, home**: at the window, back to us, coat still on. ◆ Hask has had the DEFECTED stamp on the file crossed out in pencil. ◇ A commendation nobody is allowed to keep. He strikes one letter off the name on your card: **EAGLET** becomes **EAGLE**.
+3. **The table.** ◆ Fewer people than last time; the man at the head is still there. He strikes out Sparrow's file as he did Varrick's, though Sparrow is alive: written off, not dead. He sighs, and takes out another: **ENDGAME**.
+
+| You did | What changes ◇ |
+|---|---|
+| **Found all 16 pieces of evidence** | He opens ENDGAME, and the first page is a photograph from COUNTER: him, being led to safety, by you |
+| **Found fewer** | The file stays shut |
+
+**Then the credits** (§6), and Act Two ends on the same title card as Act One.
+
+## 6. The credits ◆
+
+A second reel, built as the first was ([`rounds/R37_CREDITS.md`](rounds/R37_CREDITS.md)): one timeline for picture and music, credits that get sillier. **The music plays between the two riffs** (§7) ◆: they trade scenes, then lines, then bars, and only at "The mark again" are they played together ◇. Themes: eagles, sparrows, double-crossing, and the Meridian's mark in time with the music.
+
+| Scene | What it shows |
+|---|---|
+| Mark | The circle and its line, ticking like a clock |
+| Two birds | An eagle's shadow over a sparrow; the sparrow casts the bigger one |
+| Cards | Playing cards that change sides as they turn |
+| The table | Chairs emptying, one a beat |
+| Trains, streets | Credits on platform signs and shop fronts |
+| Suitcase | Opens on each beat: papers, then a sandwich, then the gun |
+| Fumes | The first colour: a sick green |
+| Ice | The Arctic bunker, and it going up |
+| The mark again | Both riffs at once. "PRETTY MUCH EVERYTHING BY" once more |
+| The name | The same last picture as the first reel, with a line in the same spirit: "EAGLE WILL BE BACK, TOKENS PENDING." |
+
+**Act One's own last line** ("SPARROW WILL BE BACK, TOKENS PERMITTING.") becomes **"ACT 2 UNLOCKED"**. ◆ Change it when Act Two ships and not before.
+
+## 7. Music: two riffs ◆
+
+**Eaglet has his own riff, and it isn't Sparrow's.** Where you play as him the music is higher octane: more guitar, faster, built round that riff. Where Sparrow is involved the score plays between the two. Where you play as Sparrow, Sparrow's comes back as the lead.
+
+| | Sparrow | Eaglet |
+|---|---|---|
+| **The riff** | Act One's motif (`Music.Motif`): two bars, climbs D minor and falls through A | New. Two bars, played on a driven guitar |
+| **Feel** | A waltz gone wrong; cool, a step back | Forward, restless, pushes ahead of the beat ◇ |
+| **Carried by** | Horn, vibraphone, plucked strings | Rhythm guitar first, then lead guitar over it |
+| **Pace** | As written in Act One | Mostly 150 to 180 beats a minute; hunted, always the full band ◇ |
+
+**The two must fit together** ◇: Eaglet's is also two bars of four and sits over the same chords (D minor, A), so one can answer the other or be played on top of it. That is what makes the shared missions and the credits possible, so test it when the riff is written, not later.
+
+| Mission | Whose riff | How ◇ |
+|---|---|---|
+| 1 to 8, 10, 11 | **Eaglet's** | Each mission still has its own hook, key and colour. His riff is the tune |
+| 9 UNDERWORKS | **Both** | Sparrow's is there from the first cave, slow and bent: a fair clue before the mask means anything. In the fight they trade bars |
+| 12 RETREAT | **Sparrow's** | Sun-warmed on a clean guitar, then Act One's drive once they land. No trace of Eaglet's |
+| 13 CELLS | **Both** | Sparrow's alone while the voice opens doors; Eaglet's comes in when you are armed |
+| 14 BASE | **Both** | Eaglet's on guitar, Sparrow's answering over the radio's static |
+| 15 SURFACE | **Eaglet's** | At its hardest: nobody is helping |
+| 16 BUNKER | **Both** | Eaglet's down to the stand-off; Sparrow's alone, thin, while the gun is on you; both in full from the moment Sparrow turns |
+| FLEDGLING | **Eaglet's** | Unfinished: he hasn't earned the last two notes until the course is done |
+| Epilogue | **Both**, then the Meridian's four notes | |
+| Credits | **Both** | §6 |
+
+- **Quiet missions stay quiet while calm** (COUNTER, MANSION, AIRPORT until the chase, CELLS until you're armed, FLEDGLING): his riff on a muted string, low. The guitars arrive when you are seen. ◇
+- **The Meridian's four piano notes** carry over unchanged.
+- **Two themes on one riff can still sound the same,** which Gavin has warned about before. The riff is shared; the hook, key, pace and lead instrument may not be.
+- Our own tunes, and no echo of any film, game or band.
+
+## 8. Voices: additions
+
+Everything in `STORY.md` §6 stands. As well:
+
+- **Hask** may be evasive, never false (§3).
+- **Stroud** never raises his voice and never swears. One correction of somebody's grammar a mission, at most.
+- **Sparrow** on the radio is short and practical. No warmth until BUNKER.
+- **Eaglet** talks a little more than Sparrow did, and Marsh still wins.
+- **The plague is a threat, not a subject.** Nobody explains what it is, how it was made or how it works. On screen it is steel canisters and a word.
+- **The United Nations** is named because Gavin named it. Its emblem is not used: draw one of our own.

@@ -234,7 +234,16 @@ Each level's round file has the table of what was done ("Feedback"). What was no
 
 ## More bonus missions (Gavin, 25 Dec 2026): for later
 
-"We might also have one for beating all missions on secret, and one for covert as well later", as the best console spy shooters of the period rewarded each difficulty. PLATFORM is the first, for finishing the game at all (D-199). The three sketched in `proposals/FINALE_OPTIONS.md` (BRIDGE, RANGE, MERIDIAN) are the candidates. `Cases.StateOf` is where a bonus file's seal is decided.
+"We might also have one for beating all missions on secret, and one for covert as well later", as the best console spy shooters of the period rewarded each difficulty. PLATFORM is the first, for finishing the game at all (D-199). The three sketched in `proposals/FINALE_OPTIONS.md` (BRIDGE, RANGE, MERIDIAN) are the candidates; since Act Two was planned, TRIAL covers most of RANGE and MANSION most of MERIDIAN, which leaves BRIDGE. `Cases.StateOf` is where a bonus file's seal is decided.
+
+## Act Two (27 Dec 2026)
+
+Planned in `ACT2.md`; its open questions are in §8 there. Kept here so they aren't lost:
+
+- Act One's last credits line changes from "SPARROW WILL BE BACK, TOKENS PERMITTING." to "ACT 2 UNLOCKED" (Gavin). Only when Act Two ships (R45's constant).
+- BUNKER has no checkpoint (Gavin, 27 Dec 2026). If playing it says otherwise, COUNTDOWN's escape wants the same rule ("Left by R36").
+- Guards who throw flashbangs, and guards who spot a trip bomb on Covert: not in R40.
+- A third act, ENDGAME, is what Act Two's last scene sets up. Nothing planned.
 
 ## Gavin's play of the whole game on Secret Agent (25 Dec 2026, after R35): for a later round
 

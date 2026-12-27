@@ -12,6 +12,8 @@ These are the documents SilverSight was designed and built from, kept as they we
 | [`DESIGNER.md`](DESIGNER.md) | **How to use the level designer** (no spoilers) |
 | [`STORY.md`](STORY.md) | Plot, cast, clues and endings |
 | [`CAMPAIGN.md`](CAMPAIGN.md) | Objectives, difficulty and unlocking |
+| [`ACT2.md`](ACT2.md) | **Act Two**, being planned: missions, weapons, what has to be built |
+| [`ACT2_STORY.md`](ACT2_STORY.md) | Act Two's plot, cast and ending |
 | [`LOOKS.md`](LOOKS.md) | Who appears where, and what they wear |
 | [`KICKOFF.md`](KICKOFF.md) | The list of rounds |
 | [`DECISIONS.md`](DECISIONS.md) | Every judgement call, and who made it |

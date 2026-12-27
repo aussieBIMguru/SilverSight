@@ -2,6 +2,8 @@
 
 *Version 0.5 · 25 Dec 2026 · **The whole plot, twists included.** Agreed with Gavin through five sets of questions, and since: Tower and Caves (24 Dec), Workshop and Freighter (25 Dec). Objectives, difficulty and unlocking are in [`CAMPAIGN.md`](CAMPAIGN.md).*
 
+> **This is Act One's plot.** Act Two carries on from §5's last scene, where the file slid across the table is marked SPARROW: [`ACT2_STORY.md`](ACT2_STORY.md). The voices in §6 hold for both.
+
 ## 1. The story in one page
 
 It's the mid-1990s. The cold war is over and nobody has told the people who made money from it.

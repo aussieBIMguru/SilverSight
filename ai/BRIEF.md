@@ -1,8 +1,10 @@
 # SilverSight: Project Brief
 
-*Version 0.12 · 26 Dec 2026 · Owner: Gavin Nicholls*
+*Version 0.13 · 27 Dec 2026 · Owner: Gavin Nicholls*
 
 > **This is the plan the game was started from, not a description of what was built.** Since then the campaign grew from twelve missions to sixteen (§14 and §17 list the first twelve; [`CAMPAIGN.md`](CAMPAIGN.md) has them all), Varrick's fight became something else (D-180 on), and the game is released publicly (D-211). Where they differ, [`HANDOVER.md`](HANDOVER.md) and [`DECISIONS.md`](DECISIONS.md) are right.
+
+> **Act Two** (27 Dec 2026): another sixteen missions and a bonus, planned in [`ACT2.md`](ACT2.md) and [`ACT2_STORY.md`](ACT2_STORY.md). This brief still holds for how the game feels, looks and is built. The "acts" in §14 and §17 are the three parts of Act One.
 
 ## 1. Vision
 
@@ -467,6 +469,18 @@ Work happens in **rounds**. The rules are in [`CLAUDE.md`](../CLAUDE.md), and on
 | **M13** | Finish | Balance across the campaign, the bonus mission and sliders, and an installer. Released publicly (D-211). |
 
 M10 to M12 are several rounds each, about one mission per round.
+
+### Stage 3: Act Two
+
+| # | Milestone | Done when |
+|---|---|---|
+| **M14** | Armoury | Guards react better (R39); the Crimson 8, the suitcase gun and the new thrown things feel right in a test bay |
+| **M15** | Part 1 | SIEGE, STREETS, RAID, COUNTER, played, reviewed and on the desk behind a switch |
+| **M16** | Part 2 | SUBWAY to PLANE |
+| **M17** | Part 3 and the bonus | RETREAT to BUNKER, FLEDGLING |
+| **M18** | Finish | Epilogue, second credits, balance, version 2.0.0 |
+
+Detail in [`ACT2.md`](ACT2.md) §7.
 
 M4 and M5 are the gate. If fighting a handful of guards on the rig isn't fun, we fix that before building any game on top.
 

@@ -51,11 +51,27 @@ Change the number, the name and the model to match the table. If a limit stops i
 | **[R36](rounds/R36_FINALE.md)** | LAIR's ride and duel, COUNTDOWN's clock and escape, the ending, PLATFORM as a bonus | Fable, then Opus | Built and merged 26 Dec 2026; waiting for Gavin to play |
 | **[R37](rounds/R37_CREDITS.md)** | The closing credits: a 007-style reel cut to its own music | Opus | Built 26 Dec 2026; Gavin has watched it and loved it |
 | **[R38](rounds/R38_RELEASE.md)** | The public release: README, licences, installer, icon | Opus | Built 26 Dec 2026 |
-| R39 on | How guards react (alertness, head shots, bodies); then the finish | | |
+| R39 | How guards react (alertness, head shots, bodies), from Gavin's notes in [`BACKLOG.md`](BACKLOG.md) | Fable | Next. Before Act Two's levels, so they are balanced once |
+
+### Act Two
+
+Planned 27 Dec 2026 ([`ACT2.md`](ACT2.md), [`ACT2_STORY.md`](ACT2_STORY.md)). Read both before any of these. Gavin settled the open questions for R40 to R44 the same day, so they can run unattended.
+
+| Round | What | Model | Before it starts |
+|---|---|---|---|
+| **[R40](rounds/R40_ARMOURY_TWO.md)** | The Crimson 8, the suitcase gun, the Special button, trip bombs, flashbang, stun, smoke; the window ambush; Eaglet's riff | Fable | R39. **Gavin picks the riff by ear before R41 writes its theme** |
+| **[R41](rounds/R41_SIEGE.md)** | Act Two 1: SIEGE ◆. The Registry, roof to stacks and out | Fable | R40 |
+| **[R42](rounds/R42_STREETS.md)** | Act Two 2: STREETS ◆. A run through the city to a helicopter | Fable | R41 |
+| **[R43](rounds/R43_RAID.md)** | Act Two 3: RAID ◆. Loading dock to vault to roof | Fable | R42 |
+| **[R44](rounds/R44_COUNTER.md)** | Act Two 4: COUNTER ◆. The council, in the dark | Fable | R43 |
+| **[R45](rounds/R45_ACT_TWO_DESK.md)** | Act Two on the desk behind a switch; the first four reviewed | Opus | Gavin has played the four |
+| R46 to R52 | SUBWAY, TRIAL, QUARRY, MANSION, UNDERWORKS, AIRPORT, PLANE | Fable | One at a time, each from Gavin's answers to "To settle" in `ACT2.md` §2 |
+| R53 to R57 | RETREAT, CELLS, BASE, SURFACE, BUNKER | Fable | The same |
+| R58 on | FLEDGLING, the epilogue, the second credits, balance, release 2.0.0 | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
 
-R29 on aren't written yet, on purpose. Every level has a one-word code name (D-134). Before starting any round, check `ai/` for files another session has added (`workflows/ROUND_START.md`, step 0).
+R46 on aren't written yet, on purpose. Every level has a one-word code name (D-134). Before starting any round, check `ai/` for files another session has added (`workflows/ROUND_START.md`, step 0).
 
 ## Rules for every round
 

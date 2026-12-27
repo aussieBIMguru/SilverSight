@@ -1,0 +1,273 @@
+# SilverSight: Act Two, the brief
+
+*Version 0.4 · 27 Dec 2026 · Owner: Gavin Nicholls · Sixteen missions and a bonus one. **Spoilers.***
+
+What Act Two is, what each mission asks for, and what has to be built. The plot is [`ACT2_STORY.md`](ACT2_STORY.md). Everything not mentioned here works as Act One does ([`BRIEF.md`](BRIEF.md), [`CAMPAIGN.md`](CAMPAIGN.md), [`ENGINE.md`](ENGINE.md)).
+
+**◆** is Gavin's (27 Dec 2026). **◇** is Claude's default, which he can overrule. **Every number is a first guess.**
+
+**"Act One"** is the finished sixteen-mission game. Older documents call its three stretches "Act 1", "Act 2" and "Act 3"; read those as parts of Act One. Act Two's own stretches are called **parts**.
+
+## 1. In short
+
+- You play **Eaglet**, who becomes Eagle in the epilogue ◆. RETREAT is played as Sparrow ◆.
+- It opens once COUNTDOWN is closed at any clearance ◇. Same three clearances, its own ladder.
+- **Missions 1 to 4 are briefed to build** (R41 to R44). **5 to 16 and the bonus are drafts**, to be grown one at a time ◆.
+- It is released whole, as version 2.0.0 ◆. Until then its missions run by `--bay` only, so `develop` can still ship fixes to Act One.
+
+## 2. The missions
+
+| # | Mission | Place | Kit it starts from | Gadget |
+|---|---|---|---|---|
+| | **Part 1: The war comes home** | | | |
+| 1 | **SIEGE** ◆ | The Registry under attack, before dawn | ARCHIVE, the same building | Trip bombs |
+| 2 | **STREETS** ◆ | City streets in the morning rush | VIENNA; mostly new | Stun grenades |
+| 3 | **RAID** ◆ | A Meridian operations base in an office block | TOWER | Smoke bomb |
+| 4 | **COUNTER** ◆ | UN headquarters, inside, at night | EMBASSY, TOWER; new hall | Night vision goggles |
+| | **Part 2: The hunt** | | | |
+| 5 | **SUBWAY** ◆ | Underground tunnels and a shut station | COUNTDOWN's trench, LAIR's rail | |
+| 6 | **TRIAL** ◆ | Quill's obstacle and gun run | WORKSHOP, the range | |
+| 7 | **QUARRY** ◆ | An open quarry, relay at the bottom | CAVES' rock, SHIPYARD's steel | |
+| 8 | **MANSION** ◆ | The Meridian's meeting house | EMBASSY | |
+| 9 | **UNDERWORKS** ◆ | Caves and a base beneath it | CAVES, LAIR | |
+| 10 | **AIRPORT** ◆ | A terminal, then behind the scenes | New hall; SHIPYARD, TOWER | Radar and scanner |
+| 11 | **PLANE** ◆ | A cargo plane in flight | TRAIN, FREIGHTER | |
+| | **Part 3: The other side** | | | |
+| 12 | **RETREAT** ◆ | A tropical island, a few years ago | CAVES' beach by day, JUNGLE | |
+| 13 | **CELLS** ◆ | The Meridian's prison | PRISON | |
+| 14 | **BASE** ◆ | The base over it | LAIR, COUNTDOWN | |
+| 15 | **SURFACE** ◆ | Arctic ravines in a storm | SUMMIT, JUNGLE's shape | |
+| 16 | **BUNKER** ◆ | A sleek modern shelter, down to master control | COUNTDOWN's stack; new look | |
+| | **Bonus** | | | |
+| | **FLEDGLING** ◆ (name ◇) | A jungle training course, years earlier | JUNGLE | |
+
+### Objectives
+
+Each column adds to the ones before it. The tasks are Gavin's; which clearance each falls on is ◇ throughout.
+
+| # | Mission | Agent | + Secret Agent | + Covert Agent |
+|---|---|---|---|---|
+| 1 | SIEGE | Free Hask; reach the stacks; leave by the front door; lose no more than two hostages | Wipe the Registry's files; restart the surveillance system; lose no more than one | Take out the elite team in the vault; lose none |
+| 2 | STREETS | Reach the helipad; harm no more than two bystanders | Blow up the three comms vans | Harm no bystanders |
+| 3 | RAID | Take the plans from the vault; leave by the roof | Sabotage the network servers | Find the four extra intel files |
+| 4 | COUNTER | Collect the dead drop; free the council; save the Secretary-General | Cut the power; rescue the staff hostages | Clear the chamber without a hostage hurt or an alarm |
+| 5 | SUBWAY | Find Quill's base | Restore power to the signals | Never be seen by a patrol |
+| 6 | TRIAL | Finish the course inside the time | Hit every target; a shorter time | Beat Sparrow's time |
+| 7 | QUARRY | Reach the relay and copy its bearings; get out | Destroy the relay | Bring down a helicopter |
+| 8 | MANSION | Photograph the long table; open the way below | Collect three pieces of intel | Never be challenged upstairs |
+| 9 | UNDERWORKS | Beat the assassin without killing them; get out | Sabotage two systems | Collect all the intel |
+| 10 | AIRPORT | Tag the three couriers; board the plane | Harm no travellers | Tag nobody by mistake |
+| 11 | PLANE | Reach the flight deck | Search the cold cases | No shot through the hull |
+| 12 | RETREAT | Collect the dead drop; reach the headland | Signal the Registry before they land | Drop the beach party unseen |
+| 13 | CELLS | Get out of the cell block; recover your gear | Free the other prisoners | No alarm before you're armed |
+| 14 | BASE | Collect Sparrow's intel; reach the surface | Sabotage the base's systems; disable security | Leave nothing that points to Sparrow |
+| 15 | SURFACE | Disable the three relays; enter the bunker | Destroy the helicopters' fuel | No alarm at the last relay |
+| 16 | BUNKER | Protect the device; neutralise the weapons; turn the missiles; escape | Wipe the shelter's register | Save every city: no missile lands |
+| ★ | FLEDGLING | Steal the pretend intel; finish undetected (caught twice at most) | Hit every target; caught once at most | Never seen, and nobody knocked out |
+
+**Taking Sparrow alive** (9) can't be failed by accident: Sparrow withdraws at a third of their health, whatever hits them ◇.
+
+### Missions 1 to 4
+
+The full briefs are the round files: [SIEGE](rounds/R41_SIEGE.md), [STREETS](rounds/R42_STREETS.md), [RAID](rounds/R43_RAID.md), [COUNTER](rounds/R44_COUNTER.md).
+
+### Drafts for 5 to 16
+
+Gavin's words set each one. "To settle" is what to ask him before its round file is written, with a layout.
+
+| # | How it plays | To settle |
+|---|---|---|
+| 5 SUBWAY | Tunnels with trains on a clock: a rumble and a light, then get into a nook or be hit. Meridian patrols between trains, a shut station, then Quill's door | Live rail as well as trains? Does Quill's base get attacked at the end? |
+| 6 TRIAL | One room after another against a clock: jumps, crawls, pop-up targets, a few "don't shoot" ones, each new Act Two gadget once. No live enemies. Short. **A time limit at every clearance, and running out fails it** ◆ | Does a good time open anything? |
+| 7 QUARRY | Down the benches of the quarry by ramps and ladders, in at the bottom, then the same way up with men roping down and firing from above | Is the helicopter something you can shoot down? |
+| 8 MANSION | **A burglary at night** ◆: over the wall, dogs or patrols in the grounds, a dark house with people asleep and awake in it; a study, the long table, a way down behind something | How you get in; who is awake |
+| 9 UNDERWORKS | Caves, Sparrow's fight in the middle, caves again. Sparrow ducks, takes pot-shots and leaves small windows | How many rounds; what the arena is |
+| 10 AIRPORT | Weapons in the suitcase. Read the crowd with the radar's beep, spend a scan to tag. Three right and the Registry moves in; one runs, and it becomes a chase through baggage to the ramp | Scans: 10, 8 and 6 by clearance |
+| 11 PLANE | Ramp shuts. Three holds, up a ladder, the upper deck, the flight-deck door. Radio breaks up and dies. Ends on the voice behind you | Can a shot through the hull hurt you? |
+| 12 RETREAT | Title card: "A few years ago". A phone call, a dead drop in the villa, then beach, palms and rocks to the headland. Sparrow's own guns: the Wren and the Halden | How much is a holiday before it's a fight? |
+| 13 CELLS | Quiet out of the cell block with Sparrow opening doors, then armed and loud. PRISON's shape, a colder look | Which doors Sparrow opens and which are yours |
+| 14 BASE | Up through the works to the ice. Sparrow talks you through it and understands the plan as you do | One continuous climb, or a hub with three jobs? |
+| 15 SURFACE | Ravines, whiteouts, patrols, men roping in; a relay at each stage; the bunker door | Longer than SUMMIT? A vehicle to hide behind? |
+| 16 BUNKER | Down the stack; hold master control at three doors while a device works; make the canisters inert; back up to turn each missile; the stand-off; a run out against a self-destruct clock | Missiles: three or five? |
+
+**16 is the longest mission in the game and has no checkpoint** ◆: die in the escape and you start again. So the escape must be hard to lose by surprise: a generous clock on Agent, nothing that kills without a warning, and the whole mission kept near fifteen minutes. The bot's runs in R57 measure both.
+
+**Two courses, told apart ◇:** TRIAL is loud, indoors and against the clock. FLEDGLING is silent, outdoors and against being seen.
+
+**FLEDGLING** ◆: a jungle course in stages: a wire crawl, huts, a river, a watchtower. Instructors with paint guns walk it; the strike knocks them out and nothing may kill. Boards to shoot at with a practice pistol. The pretend intel is in the last hut, and you carry it back out. Being caught walks you back to the last flag (ARCHIVE's `EscortDef`). Opens when BUNKER is closed.
+
+## 3. Weapons and gadgets
+
+### New guns
+
+| Weapon | Role | What it is |
+|---|---|---|
+| **Crimson 8** ◆ | Your pistol, in place of the Wren and the Halden | A classic broom-handled military pistol: the magazine ahead of the trigger, a thin barrel, a round wooden grip. 10 rounds, 28 a round, loaded from a charger clip. Loud as the Wren, or silenced: 22 a round, heard 5 m |
+| **Suitcase gun** ◆ | A machine pistol nobody notices | **Shut:** a suitcase, and to any guard or cover you are carrying luggage. **Open:** an SMG at 8 rounds a second (the Wren does 5, the Krieg 12), 20 rounds, 18 a round |
+| **Flashbang** ◆ | Thrown | Blinds, doesn't knock out. Guards for 8 s. You too: the screen goes white unless you look away, up to 3 s by distance and angle |
+
+The Krieg, Kolt-Varga, Harrow, Longacre, Opus Magnum and grenades stay ◆. The Krieg can't be fitted with a silencer in the field ◆; `krieg_s` stays a separate gun.
+
+**The gun Gavin named as the Crimson 8's model isn't written here,** because it is another game's weapon and the repository allows none. Build it from the description above.
+
+### The Special button ◆
+
+One new button changes the weapon in your hand: silencer on or off for the Crimson 8, open or shut for the suitcase.
+
+- **V** on the keyboard, **D-pad up** on the pad ◆.
+- It takes a moment (0.9 s) and can't fire during it. Rounds in the magazine carry over.
+- One rule for both: a weapon may name its **other form**. It is one slot on the wheel, not two.
+- **Opening the suitcase where someone can see breaks any cover.** Shutting it again doesn't mend it.
+- The HUD's gun name says which form it is in.
+
+### Gadgets by mission ◆
+
+| Gadget | Mission | How it works | Starts from |
+|---|---|---|---|
+| **Trip bomb** (3) | SIEGE | Stick it on a wall or door frame; a beam crosses to the far side, up to 4 m. Any enemy sets it off, and so do you unless you **jump** it. Hold Use to take back one that hasn't gone off. Freed hostages step over it ◆ | `DeviceDef.Trip`, but placed anywhere |
+| **Stun grenade** (4) | STREETS | Everyone within 4.5 m with a clear line goes down, unhurt. A stunned bystander isn't a casualty ◇ | `TrapKind.Dazzle`, the grenade |
+| **Smoke bomb** (1) | RAID | Fills one room for 30 s. Nobody sees in, out or through | The Kettle's steam |
+| **Night vision goggles** | COUNTER | Green, grainy, and you see in the dark. Bright light and flashes white them out | New |
+| **Radar and scanner** | AIRPORT | Beeps faster as a courier gets nearer. Hold on a person to scan: right puts a small mark over them, wrong wastes a charge | New |
+
+Flashbangs are first found in RAID's armoury and issued from QUARRY on ◇. The suitcase gun is first issued in AIRPORT ◆.
+
+### Window ambush ◆
+
+In loud missions inside buildings, men on ropes **crash in through the windows**: a burst of glass, a somersault, up and shooting. Usually a group, usually as you come into a room.
+
+| Part | How it works ◇ |
+|---|---|
+| **Trigger** | You reach a marked part of a room, or finish something. Once each |
+| **Warning** | 0.8 s (1.2 s on Agent): boots on the wall, a rope slapping the pane, a shadow across it. Then the glass goes |
+| **Entry** | Two to four, 0.25 s apart, one to a window. About 0.9 s from glass to feet, then half a second before the first can fire. **They can be shot on the rope and in mid-roll** |
+| **Fairness** | Always through windows you are facing or that are beside you, never behind. Nobody lands on you or on a hostage |
+| **Clever play** | A trip bomb across the landing catches them. Shoot the panes out first and they swing in without the crash, and you see them coming |
+| **How often** | Once or twice a mission, never twice the same way. It is a surprise only while it is rare |
+| **Where** | SIEGE, STREETS' last building, RAID. Later: AIRPORT's back rooms, MANSION if the alarm is up. Not underground, and not in COUNTER, where the quiet is the point |
+
+The crash is one of the game's big sounds: its own recipe, louder than a pane shot out.
+
+## 4. What has to be built
+
+Ordered by when it is first needed. "Has" is what Act One already built.
+
+| System | First used | Has | New |
+|---|---|---|---|
+| Weapon with two forms, Special button | R40 | A silenced gun is a separate weapon | One slot, two definitions, shared magazine |
+| Placed trip bombs | R40 | Trip charges at fixed spots | Free placement, a beam to jump, picking up |
+| Eaglet's riff | R40 | `Music.Motif`, the band, `Music.Score` | A second motif; each theme says which it carries. **A test now insists that every theme holds Sparrow's:** it has to ask for the right one instead |
+| Stun, flash, smoke | R40 | Dazzle, steam | Thrown versions; a blinded guard; the white screen |
+| Hostages freed as you go down a building | SIEGE | Held, freed, `SafeAfter` | Several groups, each with its own captors |
+| A crowd that runs from gunfire | STREETS | Cowering, `FleeTo` | Running clear, thinning out, coming back |
+| Pursuit along a line | STREETS | Parties, VIENNA's police | Agents who enter behind you and from side streets |
+| Shops with supplies | STREETS | Doors, pickups | Nothing but the places |
+| Lights cut for a whole building | COUNTER | Breakers, lamps that go out | Guards in the dark who can't see you; baked light dropping cleanly |
+| Night vision | COUNTER | | A shader mode and its white-out |
+| A hostage held at gunpoint | COUNTER | The captor's clock | A stand-off: a person as a shield, a lamp to shoot out, a moment in the dark |
+| Leaving by parachute | RAID | The ending's scripted camera | A jump off the edge and a short scene |
+| Trains you must avoid | SUBWAY | LAIR's works car kills on the rail | Two lines, a warning, nooks |
+| Timed course and pop-up targets | TRIAL | Range figures, clocks | Boards that turn, a scored time |
+| Window ambush | R40, then SIEGE | Parties; panes that break | Men on ropes, a window that can be come through, the somersault. **Two things work the other way today:** a party waits until you are *not* looking, and TOWER's windows are rails painted as glass that nothing breaks |
+| Helicopters, men on ropes outdoors | QUARRY | The window ambush's ropes, movers | A long drop in the open; can be shot on it |
+| A fight that must not kill | UNDERWORKS | Corvane's duel in rounds | An enemy who withdraws |
+| Reading a crowd | AIRPORT | Civilians, small talk | The radar, the tag, a false tag |
+| Shots through a hull | PLANE | Glass that breaks | A pull towards the hole. Cut it if it fights back |
+| Playing as someone else | RETREAT | | Hands, voice, dossier and loadout by mission |
+| Doors opened for you | CELLS | Unlocks on an objective | On a voice line |
+| Turning missiles | BUNKER | Launch terminals that buy time | A count for each missile |
+| Two acts on the desk | R45 | `Cases`, `CaseLadder`, saves | §6 |
+| A second reel and epilogue | R58 on | `CreditsReel`, `Ending` | Content |
+
+**Biggest risks:** the crowd and the drawing cost of STREETS (large, open, many people); the dark in COUNTER (baked light has never been dropped across a whole building); BUNKER's length.
+
+**The engine can't open a hole in a floor.** No skylight drops and no holes blown downward: every way down is a stair, a ladder or a ramp.
+
+## 5. Looks
+
+People, on top of [`LOOKS.md`](LOOKS.md) ◆ ("more guard and NPC/civilian looks"):
+
+| Look | Where | Notes |
+|---|---|---|
+| **Shadow operative**, two builds | 1, 3, 4, 13 on | Black, **balaclava** (new head part), chest rig. Leader has a red armband |
+| **Elite operative** | 1, 4, 16 | The same with a visor and plates; takes half as much again |
+| **Meridian agent** | 2, 3, 10 | Long coat or grey suit, earpiece. Must read as *not* a commuter at 20 m |
+| **City people**, eight or more | 2, 10 | Commuters, shopkeepers, a courier, a tourist, parents. Both bodies, more faces and coats |
+| **Delegates and staff** | 4 | Suits, sashes, headsets; interpreters; the Secretary-General |
+| **UN guards** | 4 | Light blue shirt. On your side; hostages |
+| **Track worker** | 5 | Orange vest; some aren't |
+| **House staff** | 8 | Black and white, better cut than EMBASSY's |
+| **Aircrew, ground crew, travellers** | 10, 11 | |
+| **Arctic troops** | 14 to 16 | White hood, dark goggles, not SUMMIT's smock |
+| **Bunker staff** | 16 | White and pale grey, a sleek collar |
+| **Instructors** | Bonus | Khaki, whistle, paint gun |
+| **Stroud, Sparrow (masked; hooded), Eaglet's hands** | as the story | Eaglet's gloves differ from Sparrow's |
+
+**New texture and shape sets:** city streets and shop fronts (2), a council chamber (4), tiled station and tunnel (5), quarry rock and plant (7), airport hall and signs (10), aircraft interior (11), sunlit beach (12), ice (15), and the bunker's clean white and glass (16). SIEGE needs damage over what exists: scorch, plaster dust, broken glass, red emergency lamps.
+
+## 6. The desk and the save file
+
+- **The drawer opens on an act** once COUNTDOWN is closed: ACT ONE and ACT TWO, each with its own sixteen folders and bonus ◇.
+- **Its own ladder.** `CaseLadder` already works from any list. SIEGE is open at every clearance.
+- **Ids are `act2.siege` and so on**, never `case.17`: an id is kept in save files and never changes (D-185).
+- **FLEDGLING** is sealed until BUNKER is closed. PLATFORM stays as it is.
+- **The story folder:** `StoryProgress.Missions` is a constant 16 and every gate is a mission number, so a second act needs an act in the gate or a second book. Settle in R45; a second book is the default ◇.
+- **Act One's saves must open unchanged.** Test it with a file from 1.0.0.
+
+## 7. Rounds and milestones
+
+| Milestone | Rounds | Done when |
+|---|---|---|
+| **M14** Armoury | R39 guards (already planned), R40 | The new guns and thrown things feel right in a test bay; Gavin has heard Eaglet's riff |
+| **M15** Part 1 | R41 to R44, R45 | SIEGE, STREETS, RAID and COUNTER played by Gavin, reviewed, and on the desk behind a switch |
+| **M16** Part 2 | R46 to R52 | SUBWAY to PLANE |
+| **M17** Part 3 and the bonus | R53 to R57, then FLEDGLING | RETREAT to BUNKER, FLEDGLING |
+| **M18** Finish | after | Epilogue, credits, balance over the act, Act One's last line changed, version 2.0.0 |
+
+One mission a round, in order, as Act One settled into. **R39 comes first ◇:** it changes how every guard behaves, and levels balanced before it would need balancing twice.
+
+**Lessons to carry in**, from Gavin's play of Act One:
+
+- One way through. Every stage ends at something that must be done there, and a test proves it can't be skipped.
+- It must read as its place in five stills, without being told.
+- About forty on duty is plenty. Parties come in pairs.
+- Readers on gates that a fight happens at are steel-cased (`Armoured`).
+- Anything that fails the mission says why.
+- Briefings are high-level. Route hints are on-screen lines where you need them.
+- Every level has its own theme, and not another reading of the same riff. Eaglet's riff leads where you play him, Sparrow's where you play Sparrow, both where they meet ◆ (`ACT2_STORY.md` §7).
+- He is asked for a layout before a level is built.
+
+## 8. Settled, and still open
+
+**Settled with Gavin, 27 Dec 2026** (24 staged questions; D-225 to D-229):
+
+| Question | Answer |
+|---|---|
+| Is the grey-haired man one of COUNTER's hostages? | Yes, and nothing points him out |
+| When is Act Two set? | Three years after Act One |
+| Is Sparrow unmasked? | Never |
+| What becomes of Sparrow? | Comes home, and is in the office scene |
+| The right hand | Aurel Stroud, heard early, seen only in BUNKER |
+| SIEGE: Hask, once freed | Goes to the roof and runs the radio |
+| SIEGE: does the surveillance matter? | Yes. Restarted, you surprise the last of them; not, they are waiting |
+| SIEGE: hostages lost | Two, one and none by clearance. Hask, Marsh or Quill always fails it |
+| Who trips a trip bomb? | Enemies, and you unless you jump |
+| Special button | V, D-pad up |
+| Suitcase gun | From AIRPORT |
+| STREETS | The drafted route with a park added; the crowd runs at the first shot or blast |
+| RAID | The drafted route; out by parachute |
+| COUNTER | The drafted route; a man seen to fall starts a fight on a clock, and fails it on Covert; the stand-off is won by putting out the light |
+| TRIAL | A time limit at every clearance |
+| MANSION | A burglar, at night |
+| BUNKER | No checkpoint |
+| Release | Whole, as 2.0.0 |
+| Window ambush | Men on ropes crash in through the glass and somersault, in groups, as an ambush when you reach a room |
+| Music | Eaglet has his own riff: faster, more guitar. Both riffs where Sparrow is involved, Sparrow's alone in RETREAT, and the credits play between them |
+
+**Still open.** None blocks R40 to R45; defaults are used unless Gavin says otherwise.
+
+| # | Question | Default |
+|---|---|---|
+| 1 | Do Act One's choices (Ellery, Corvane) show in Act Two? | Ellery alive: it's her statement they came for in SIEGE. Corvane spared: one postcard. Nothing that affects play |
+| 2 | The bonus mission's one-word name | FLEDGLING |
+| 3 | Missions 5 to 16 | The "To settle" column in §2, asked before each round |
