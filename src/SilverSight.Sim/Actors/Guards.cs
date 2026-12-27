@@ -39,7 +39,8 @@ public readonly record struct SpokenLine(int Guard, string Text, Vector3 Positio
 /// <c>Guards.React.cs</c>; eyes in <c>Guards.Sense.cs</c> and ears in <c>Guards.Hear.cs</c>; calm decisions in
 /// <c>Guards.Think.cs</c>, the ladder from curious to searching in <c>Guards.Alert.cs</c>, bodies and the alarm
 /// in <c>Guards.Alarm.cs</c>, hold-ups in <c>Guards.HoldUp.cs</c>, the fight in <c>Guards.Fight.cs</c>,
-/// grenades and the knife in <c>Guards.Arsenal.cs</c>, and what they find broken in <c>Guards.Traces.cs</c>.
+/// grenades and the knife in <c>Guards.Arsenal.cs</c>, what they find broken in <c>Guards.Traces.cs</c>, and
+/// how they answer fire as a group in <c>Guards.Group.cs</c>.
 /// </remarks>
 public sealed partial class Guards
 {
@@ -113,6 +114,7 @@ public sealed partial class Guards
         }
 
         Restrict(level.Def.Mission?.Restricted ?? []);
+        _bodyKnown = new bool[level.Figures.Count];
         _looseGuns = new LooseGun[_guards.Length + 4];
         SetUpThinking();
     }
@@ -153,6 +155,7 @@ public sealed partial class Guards
         NoteFault(player);
         GiveWayToThoseHeTrusts();
         StepWaves(stepSeconds, events);
+        StepGroup(stepSeconds);
         _steps++;
         for (int i = 0; i < _guards.Length; i++)
         {
@@ -201,6 +204,8 @@ public sealed partial class Guards
 
             guard.MindSeconds += stepSeconds;
             guard.SinceReaction += stepSeconds;
+            guard.UnderFireLeft = MathF.Max(0f, guard.UnderFireLeft - stepSeconds);
+            guard.UnderFireFor += stepSeconds;
             bool reacting = StepReaction(i, stepSeconds);
             if (!reacting && !Frozen && StepFlee(i, stepSeconds))
             {
@@ -303,7 +308,13 @@ public sealed partial class Guards
         state.FleeLeft = 0f;
 
         // He is no longer one of the few out looking into a noise: the next shot needs someone free to answer it.
-        state.Responding = false;
+        if (state.Responding)
+        {
+            state.Responding = false;
+            NoteResponderDown();
+        }
+
+        state.ClosingIn = false;
         StopFiring(state);
         _figures.SetArms(state.Figure, null);
         EndChat(guard);

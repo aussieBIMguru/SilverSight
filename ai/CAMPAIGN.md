@@ -42,7 +42,8 @@ Missions 15 and 16 split Gavin's single volcano mission, so each boss gets a fin
 | **Guard reaction** | 1.2 s | 0.7 s | 0.35 s |
 | **Guard accuracy** | × 0.6 | × 1 | × 1.2 |
 | **Damage to you** | × 0.6 | × 1 | × 1.3 |
-| **Guard health** | × 0.8 | × 1 | × 1.25; a head shot still kills |
+| **Guard health** | × 0.8 | × 1 | × 1.25 |
+| **Head shot on a guard who knows he is under attack** ◆ | Kills | Half the time staggers him, then kills | Staggers him, then kills |
 | **Hearing and sight** | Short | Normal | Long |
 | **Guards** | Fewer | Normal | A few more, better placed |
 | **Body armour** | Two vests | One | None |

@@ -245,13 +245,14 @@ Planned in `ACT2.md`; its open questions are in §8 there. Kept here so they are
 - Guards who throw flashbangs, and guards who spot a trip bomb on Covert: not in R40.
 - A third act, ENDGAME, is what Act Two's last scene sets up. Nothing planned.
 
-## Gavin's play of the whole game on Secret Agent (25 Dec 2026, after R35): for a later round
+## Guards as a group: left over from R39 (27 Dec 2026)
 
-He said "we may later on review" these. They let him "cheese them quite hard".
+Gavin's three notes from playing the whole game on Secret Agent were R39 and are built.
 
-- **How guard alertness works**, as a whole.
-- **Head shots on a guard who knows he is under attack:** perhaps not a kill in one. (A man who has not noticed you still goes down to one.)
-- **Finding a body they have just seen shot:** guards should look towards where the shot came from, not crowd round the body and call it in at once.
+- **LAIR is harder** for the bots on Secret and Covert Agent (the round file has the table). No men were moved. If it feels unfair, `GuardTuning.NextTeamSeconds` is the first number to try, then fewer men.
+- Guards who hold don't look for cover or step out of a doorway; they stand where the shot found them.
+- They say nothing new: no line for "hold here" or "with me".
+- `People.cs`, `LaunchOptions.cs`, `Figures.cs` and `WeaponDefinition.cs` are past 500 lines: split when next touched.
 
 ## Gavin's play of the four new levels (25 Dec 2026)
 

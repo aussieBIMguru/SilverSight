@@ -27,8 +27,15 @@ public sealed record Difficulty
     /// </summary>
     public required float BlastToYou { get; init; }
 
-    /// <summary>What a guard's health is multiplied by. A head shot still kills on any setting.</summary>
+    /// <summary>What a guard's health is multiplied by.</summary>
     public required float GuardHealth { get; init; }
+
+    /// <summary>
+    /// The chance that a bullet in the head of a guard who knows he is under attack only staggers him, once
+    /// (Gavin, 27 Dec 2026): never on Agent, half the time on Secret Agent, always on Covert Agent. A man who
+    /// hasn't noticed dies of it on any setting, and a big gun always kills.
+    /// </summary>
+    public required float HeadStaggerChance { get; init; }
 
     /// <summary>What the time a guard takes to notice you is multiplied by: over 1 is duller senses.</summary>
     public required float NoticeTime { get; init; }
@@ -61,6 +68,7 @@ public sealed record Difficulty
         DamageToYou = 0.6f,
         BlastToYou = 0.3f,
         GuardHealth = 0.8f,
+        HeadStaggerChance = 0f,
         NoticeTime = 1.7f,
         SenseRange = 0.8f,
         WaveSize = 2,
@@ -77,6 +85,7 @@ public sealed record Difficulty
         DamageToYou = 1f,
         BlastToYou = 0.45f,
         GuardHealth = 1f,
+        HeadStaggerChance = 0.5f,
         NoticeTime = 1f,
         SenseRange = 1f,
         WaveSize = 3,
@@ -94,6 +103,7 @@ public sealed record Difficulty
         DamageToYou = 1.3f,
         BlastToYou = 0.7f,
         GuardHealth = 1.25f,
+        HeadStaggerChance = 1f,
         NoticeTime = 0.5f,
         SenseRange = 1.2f,
         WaveSize = 3,

@@ -83,7 +83,7 @@ public sealed record LaunchOptions
     /// <summary>The gun to have in hand at the first frame, 1 to 9; 0 leaves the first.</summary>
     public int Weapon { get; init; }
 
-    /// <summary>Buttons held for the whole of a smoke run, to picture firing or aiming.</summary>
+    /// <summary>Buttons held for the whole of a smoke run, <c>--time</c> included, to picture firing or aiming.</summary>
     public SilverSight.Sim.Input.CommandButtons Hold { get; init; }
 
     /// <summary>Draw the HUD from made-up state instead of the game's, to see every part of it at once.</summary>

@@ -268,7 +268,7 @@ public sealed partial class Guards
         WakeSleepersNear(position, room, loudnessMetres);
 
         // Everyone who hears it is alert from now on. The nearest few who aren't already busy go and look.
-        SendToLook(position, room, loudnessMetres, position, room, except: -1);
+        SendToLook(position, room, loudnessMetres, position, room, except: -1, Cause.Shot);
     }
 
     /// <summary>Whether a guard on his feet, who can sense, hears a noise; and how well.</summary>
@@ -292,49 +292,5 @@ public sealed partial class Guards
 
         strength = SoundPaths.Heard(_level, _state, position, room, loudnessMetres, ear, body.Room).Strength;
         return strength > 0f;
-    }
-
-    /// <summary>
-    /// A man goes down in front of other guards. Any who saw it and can see who did it have spotted them;
-    /// any who saw only the fall go to look.
-    /// </summary>
-    private void WitnessFall(int victim, Vector3 shotFrom, int shotFromRoom)
-    {
-        FigureState fallen = _figures.States[_guards[victim].Figure];
-        Vector3 chest = fallen.Position + Vector3.UnitY;
-        for (int i = 0; i < _guards.Length; i++)
-        {
-            GuardState guard = _guards[i];
-            FigureState body = _figures.States[guard.Figure];
-            if (i == victim || guard.Def.Dummy || body.IsDown || guard.Posed || guard.Mind is GuardMind.HandsUp or GuardMind.Reserve)
-            {
-                continue;
-            }
-
-            Vector3 eye = body.Position + Vector3.UnitY * Tuning.EyeHeight;
-            Vector3 to = chest - eye;
-            Vector2 flat = new(to.X, to.Z);
-            Vector2 forward = new(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw));
-            bool inView = flat.LengthSquared() < 0.25f
-                || Vector2.Dot(Vector2.Normalize(flat), forward) >= MathF.Cos(Tuning.EdgeDegrees * MathF.PI / 180f);
-            if (to.Length() > Tuning.SightMetres || !inView || !_level.HasLineOfSight(_state, eye, chest, body.Room))
-            {
-                continue;
-            }
-
-            guard.Alert = true;
-            guard.BodiesSeen[_guards[victim].Figure] = true;
-            if (guard.SeesPlayer)
-            {
-                guard.Notice = 1f;
-            }
-            else if (!guard.HasSpotted)
-            {
-                guard.Notice = MathF.Max(guard.Notice, Suspicious);
-                guard.Interest = shotFromRoom >= 0 ? shotFrom : fallen.Position;
-                guard.InterestRoom = shotFromRoom >= 0 ? shotFromRoom : fallen.Room;
-                guard.Searches = true;
-            }
-        }
     }
 }

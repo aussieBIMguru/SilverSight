@@ -1,15 +1,16 @@
 # SilverSight: Handover
 
-*Rewritten 26 Dec 2026 for the public release. This page is where things stand now. History is in `ai/rounds/`; older versions of this page are in git.*
+*Rewritten 26 Dec 2026 for the public release; R39 added 27 Dec. This page is where things stand now. History is in `ai/rounds/`; older versions of this page are in git.*
 
 ## Now
 
 - **The game is complete:** sixteen missions, a bonus mission (PLATFORM), three difficulties, the ending and the credits. Gavin has played it through on Secret Agent and loved the credits. The radio, Varrick's loudspeakers and COUNTDOWN's timings are heard and passed ("all sounds good", 26 Dec 2026).
-- **[R39](rounds/R39_GUARD_SENSE.md) is the current round, building, unattended:** how guards react as a group, bodies, and head shots by clearance.
+- **[R39](rounds/R39_GUARD_SENSE.md) is built and waits for Gavin to play it** (the sheet is in the round file): guards answer fire as a group, one man checks a body, and head shots stagger by clearance. Every number is a first guess. LAIR is harder for the bots on Secret and Covert Agent.
+- **Not seen on screen from R39:** any of it in motion, and the few who close in stopping short together. Stills of the stagger and of guards with guns up have been looked at.
 - **[R38](rounds/R38_RELEASE.md) is done:** the public release. README, licences, installer, icon, issue templates. Version 1.0.0.
 - **The repository takes no pull requests;** ideas and bugs come in as issues (`CONTRIBUTING.md`).
 - **After that, Act Two:** sixteen more missions and a bonus, planned on 27 Dec 2026 and not started. [`ACT2.md`](ACT2.md) is the brief, [`ACT2_STORY.md`](ACT2_STORY.md) the plot; R40 to R45 are written and in the table in [`KICKOFF.md`](KICKOFF.md). Nothing in the code has changed for it.
-- **State:** 0 warnings, 2969 tests pass and one measurement is skipped by design (about 4 minutes). Work is committed on `develop`; Claude never pushes.
+- **State:** 0 warnings, 2985 tests pass and one measurement is skipped by design (about 4 minutes in Debug; under one in Release with the duel's rows, `LairPlayTests.TheDuel_IsWonByWhoItShouldBe`, run as processes of their own). Work is committed on `develop`; Claude never pushes.
 
 ## The missions
 
@@ -56,11 +57,11 @@ Copy the PNG from `assets/textures/generated` to `assets/textures/custom` with t
 
 ## Tune by feel
 
-Guards: `Sim/Actors/GuardTuning.cs`. Hostages and civilians: top of `Sim/Actors/People.cs`. Safe, planting, blasts and beams: tops of `Sim/Gear/Devices.Screens.cs`, `.Plant.cs`, `.Lasers.cs` and `Sim/GameSim.Blast.cs`. Movement: `Sim/Player/PlayerTuning.cs`. Look: `Game/Input/LookTuning.cs`. Field of view: `AimTuning.HipFieldOfViewDegrees`. Bodies: `Sim/Bodies/Skeleton.cs`, `Game/Rendering/PartShapes.cs`. Distant texture sharpness: `MipBias` in `World.fx`. Radio and loudspeaker: top of `Game/Audio/VoiceEffects.cs`.
+Guards: `Sim/Actors/GuardTuning.cs`, and `.Group.cs` for how they act together (`NextTeamSeconds` changes difficulty most). Head-shot staggers: `Core/Difficulty.cs`. Hostages and civilians: top of `Sim/Actors/People.cs`. Safe, planting, blasts and beams: tops of `Sim/Gear/Devices.Screens.cs`, `.Plant.cs`, `.Lasers.cs` and `Sim/GameSim.Blast.cs`. Movement: `Sim/Player/PlayerTuning.cs`. Look: `Game/Input/LookTuning.cs`. Field of view: `AimTuning.HipFieldOfViewDegrees`. Bodies: `Sim/Bodies/Skeleton.cs`, `Game/Rendering/PartShapes.cs`. Distant texture sharpness: `MipBias` in `World.fx`. Radio and loudspeaker: top of `Game/Audio/VoiceEffects.cs`.
 
 ## Known issues
 
-- Guards walk round props but not round people; they see through each other; a search is a few random rooms.
+- Guards walk round props but not round people; they see through each other; a search is a few random rooms, though no two men take the same one. Men who hold stand where the shot found them, in the open or not.
 - A stray round on a card reader or key lock jams its door for good, unless the reader is steel-cased.
 - Guards' bullets stop at glass and wooden doors; yours go through (D-112). Rails don't stop bullets.
 - Recoil is drawn but doesn't move your aim (D-76). Every gunshot has the same tail whatever room it is fired in.

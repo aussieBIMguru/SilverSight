@@ -140,7 +140,8 @@ public sealed class FigureState
 /// <param name="Zone">The zone struck.</param>
 /// <param name="Damage">Damage done.</param>
 /// <param name="WentDown">Whether this shot took its last health.</param>
-public readonly record struct FigureHit(int Figure, HitZone Zone, float Damage, bool WentDown);
+/// <param name="Staggered">Whether it was a bullet in the head that only staggered him (R39).</param>
+public readonly record struct FigureHit(int Figure, HitZone Zone, float Damage, bool WentDown, bool Staggered = false);
 
 /// <summary>
 /// The level's posed characters as things in the sim: where their parts are at any moment, what a ray
@@ -339,9 +340,13 @@ public sealed partial class Figures
     /// Whether this round kills outright if it lands on the head: true for any single bullet, at any range
     /// and from any gun; false for one pellet of a shotgun's nine, which does four times its damage instead.
     /// </param>
+    /// <param name="headStaggers">
+    /// True to let a man survive this round in the head, reeling: it costs him what it would have done to his
+    /// chest. If even that would kill him, it kills. Who is let off is <see cref="Guards.HeadShotStaggers"/>'s to say.
+    /// </param>
     public FigureHit ApplyHit(
         int figure, in BodyHit hit, float damage, Vector3 shotDirection, Vector3 worldPoint, double seconds, List<SimEvent>? events,
-        bool headKills = true)
+        bool headKills = true, bool headStaggers = false)
     {
         FigureState state = _states[figure];
         HitZone zone = HitZones.ZoneOf(hit.Part);
@@ -371,8 +376,14 @@ public sealed partial class Figures
 
         // A bullet in the head kills: any gun, any range, however tough the difficulty has made him
         // (Gavin, play-test of R9; CAMPAIGN: "a head shot still kills"). A single shotgun pellet does so only
-        // if four times its damage would kill an ordinary guard.
-        if (zone == HitZone.Head && damage > 0f && !state.HeadProof && (headKills || dealt >= FullHealth))
+        // if four times its damage would kill an ordinary guard. On the harder settings a man who knew it was
+        // coming may be let off the first (Gavin, 27 Dec 2026).
+        bool staggered = headStaggers && zone == HitZone.Head && wasUp && damage > 0f && damage < state.Health;
+        if (staggered)
+        {
+            dealt = damage;
+        }
+        else if (zone == HitZone.Head && damage > 0f && !state.HeadProof && (headKills || dealt >= FullHealth))
         {
             dealt = MathF.Max(dealt, state.Health);
         }
@@ -386,7 +397,7 @@ public sealed partial class Figures
             events?.Add(new SimEvent(SimEventKind.FigureDown, figure, worldPoint));
         }
 
-        return new FigureHit(figure, zone, dealt, wentDown);
+        return new FigureHit(figure, zone, dealt, wentDown, staggered);
     }
 
     /// <summary>

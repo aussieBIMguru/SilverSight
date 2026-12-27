@@ -108,6 +108,12 @@ public sealed record WeaponDefinition
     /// <summary>Spread while precision aiming, as a share of the hip spread.</summary>
     public float AimSpreadScale { get; init; } = 0.3f;
 
+    /// <summary>
+    /// A big gun: one round to the head always kills, whatever the difficulty and whether or not he knows
+    /// you are there (Gavin, 27 Dec 2026). With any other a man who knows may only stagger the first time.
+    /// </summary>
+    public bool HeadAlwaysKills { get; init; }
+
     /// <summary>Metres within which a shot does full damage.</summary>
     public float FullDamageRange { get; init; } = 15f;
 
@@ -207,6 +213,7 @@ public static partial class Arsenal
         StartingReserve = 120,
         ShotsPerSecond = 10f,
         Damage = 20f,
+        HeadAlwaysKills = true,
         ReloadSeconds = 2f,
         ReloadClickSeconds = 1.2f,
         RaiseSeconds = 0.4f,
@@ -236,6 +243,7 @@ public static partial class Arsenal
         StartingReserve = 20,
         ShotsPerSecond = 0.8f,
         Damage = 100f,
+        HeadAlwaysKills = true,
         ReloadSeconds = 2.6f,
         ReloadClickSeconds = 1.7f,
         RaiseSeconds = 0.5f,

@@ -1,6 +1,6 @@
 # R39: Guards with some group sense
 
-*Started 27 Dec 2026 · Milestone M14 · Unattended · Status: Building*
+*Started 27 Dec 2026 · Milestone M14 · Unattended · Status: Play-test*
 
 ## Goal
 
@@ -48,25 +48,60 @@ Asked 27 Dec 2026, from his notes of 25 Dec (`BACKLOG.md`).
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | Knowing they are under fire | Tests: a friend hit, a fall behind him, a near miss with a silenced gun; and a strike or a far-off silenced shot still tells nobody | |
-| P1 | Bodies | One checks; the rest search different places; the shout points at the body | |
-| P2 | Cover and close in | Tests: the team arrives together and stops short; the rest hold and then go back; every state still has a way out | |
-| P3 | Head shots and the stagger | A test for each clearance and each gun; no alarm from a staggered man | |
-| P4 | Balance and pictures | The whole suite; the fight bots before and after; stills of cover and the stagger looked at | |
-| P5 | Wrap-up | `ROUND_END.md` | |
+| P0 | Knowing they are under fire | Tests: a friend hit, a fall behind him, a near miss with a silenced gun; and a strike or a far-off silenced shot still tells nobody | Done |
+| P1 | Bodies | One checks; the rest search different places; the shout points at the body | Done |
+| P2 | Cover and close in | Tests: the team arrives together and stops short; the rest hold and then go back; every state still has a way out | Done |
+| P3 | Head shots and the stagger | A test for each clearance and each gun; no alarm from a staggered man | Done |
+| P4 | Balance and pictures | The whole suite; the fight bots before and after; stills of cover and the stagger looked at | Done |
+| P5 | Wrap-up | `ROUND_END.md` | Done |
 
 ## Done when
 
-- [ ] Every phase is done
-- [ ] 0 warnings, all tests pass
-- [ ] Seen on screen, or listed in the handover as not seen
-- [ ] HANDOVER, DECISIONS and BACKLOG are current
-- [ ] ENGINE and BRIEF match what guards now do
+- [x] Every phase is done
+- [x] 0 warnings, all tests pass
+- [x] Seen on screen, or listed in the handover as not seen
+- [x] HANDOVER, DECISIONS and BACKLOG are current
+- [x] ENGINE and BRIEF match what guards now do
 
 ## Progress log
 
 **27 Dec 2026, start.** Baseline on `develop`: 0 warnings, 2969 tests pass, 1 skipped by design. Act Two's planning documents were waiting in the working tree and were committed first.
 
+**27 Dec 2026, P0 to P3.** Written and committed together, not phase by phase: they share one dispatcher. The first full run showed the men who held staying there for ever once those who went were dead, so the next few now follow (D-236).
+
+**27 Dec 2026, P4.** Measured with bots, the same seeds before and after:
+
+| | Before | After |
+|---|---:|---:|
+| LAIR to the car, Covert, near-perfect | 26 of 28 | 19 of 28 |
+| LAIR to the car, Secret, good | 9 of 14 | 6 of 14 |
+| Whole rig, loud, Covert, near-perfect | 42 of 48 | 42 of 48 |
+| Whole rig, loud, Covert, good | 13 of 48 | 6 of 48 |
+| Whole rig, loud, Secret, good | 44 of 48 | 43 of 48 |
+| ... of those, without the alarm ringing | 34 | 21 |
+| Whole rig, loud, Secret, average | 16 of 48 | 26 of 48 |
+| Ambush, Secret, average | 47 % | 32 % |
+| Ambush, Secret, good | 97 % | 98 % |
+| Ambush, Covert, near-perfect | 94 % | 94 % |
+
+On LAIR nearly all of the difference on Covert was the stagger and the next few coming at 3 s, so that became 8 s. The stagger is Gavin's and stays. The bots don't double tap on purpose, so a person should do better than they do.
+
+Two tests drew lines the old guards also broke on other seeds, and were refitted (D-238).
+
+Stills: the second stagger waved its rifle at the ceiling, and both held a fist beside the head; both put right. `--hold` now also holds through `--time`, so a picture can be taken seconds after a shot: `--bay guards --at 15.2,0,9.2,180,0 --view 14.8,3.6,-9.4,-130,-14 --hold fire --time 5`.
+
+## Play-test sheet
+
+1. **Shoot one man of a group from out of sight** (`--bay guards`, then PRISON or LAIR). Do the rest know at once? Do two or three come together, and stop short?
+2. **The same with the silenced pistol.** A near miss should be noticed. A clean kill nobody saw should not.
+3. **Leave a body on a patrol route.** One man should kneel; the next should look about.
+4. **Head shots on Secret and Covert** once the fight is on. Is a second long enough to double tap? Does it read as a stagger?
+5. **LAIR on Secret Agent:** harder, or unfair?
+
 ## Feedback
 
 ## Result
+
+Guards answer fire as a group. Those who hear it, see a friend hit or have a round pass their head know it; up to three close in together and stop short, and the rest hold with guns up. If those three die, the next few come. One man checks a body. Head shots on a man who knows stagger by clearance, except from the big guns. No men were added or moved.
+
+2986 tests, one of them the measurement skipped by design. **Not seen:** any of it in motion, and the team stopping short together (tests only). Nothing new to hear.

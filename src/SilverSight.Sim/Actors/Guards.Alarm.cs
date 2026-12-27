@@ -157,7 +157,11 @@ public sealed partial class Guards
         guard.CheckLeft = Tuning.CheckBodySeconds;
         SetMind(index, GuardMind.CheckBody);
         Say(index, Pick(GuardLines.Body), shout: true);
-        RaiseOthers(index);
+
+        // It is the body he is shouting about, whatever he had on his mind before.
+        guard.Interest = _figures.States[guard.FoundBody].Position;
+        guard.InterestRoom = _figures.States[guard.FoundBody].Room;
+        RaiseOthers(index, Cause.Body);
         if (!GoTo(index, _figures.States[guard.FoundBody].Position, Tuning.RunSpeed))
         {
             AfterTheBody(index);

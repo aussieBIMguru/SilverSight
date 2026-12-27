@@ -46,9 +46,10 @@ internal static class GuardWorld
     /// Unless a test passes its own numbers, these guards don't shoot: they are R5's guards, for tests of
     /// what a guard notices and decides. The fight has its own tests.
     /// </remarks>
-    public static GameSim Start(Level level, Vector3 player, float yawDegrees = 90f, bool gunAway = true, GuardTuning? tuning = null, uint seed = 1)
+    public static GameSim Start(Level level, Vector3 player, float yawDegrees = 90f, bool gunAway = true, GuardTuning? tuning = null, uint seed = 1,
+        SilverSight.Sim.Core.Difficulty? difficulty = null)
     {
-        GameSim sim = new(level, player, yawDegrees * MathF.PI / 180f, seed: seed, guardTuning: tuning ?? Quiet);
+        GameSim sim = new(level, player, yawDegrees * MathF.PI / 180f, seed: seed, guardTuning: tuning ?? Quiet, difficulty: difficulty);
         sim.Guards.Frozen = true;
         sim.Devices.Paused = true;
         if (gunAway)

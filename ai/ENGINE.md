@@ -194,7 +194,7 @@ A normal guard has 100 health, so a pistol needs four body shots or one to the h
 ### As built (R4)
 
 - **A shot** is one ray from the eye through the crosshair, tilted by a random point inside the spread cone from the sim's own seeded generator. It is cast against the world and against every figure near its line; the nearest hit wins.
-- **Hit zones** are the bones' blocks, placed by the pose that draws them: torso and pelvis ×1, limbs ×0.5. A single bullet in the head kills, whatever the gun, range or difficulty; a shotgun pellet there does ×4 (D-116). The hat is a zone of its own that takes no damage and comes off.
+- **Hit zones** are the bones' blocks, placed by the pose that draws them: torso and pelvis ×1, limbs ×0.5. A single bullet in the head kills, at any range; a shotgun pellet there does ×4 (D-116). Since R39 there is one exception: a guard who knows he is under attack may be staggered instead (§7). The hat is a zone of its own that takes no damage and comes off.
 - **Precision aim:** hold to zoom and slow to 40% speed. Look moves a crosshair over the middle 62% of the screen; pushing past that turns the view. The view applies look the sim hasn't taken in yet to the crosshair, so it never lags. The wheel changes zoom on a gun with two.
 - **Look is slowed by the zoom** (D-82), by the ratio of what the two views take in. Without that, one count of the mouse moves a scoped picture several low-res pixels and aiming feels locked to a grid. A scoped gun has no free crosshair: look turns the view.
 - **The strike** (D-81) is one more state of the same machine: any gun, 0.5 s, connecting at 0.16 s. It knocks out whoever is within 1.5 m and roughly ahead with nothing between: down for good, alive. From M4 that applies to a guard who is unaware or has surrendered; one who is fighting is only hurt.
@@ -274,7 +274,7 @@ Built in layers, each usable before the next exists:
 2. **Reactions:** flinch, clutch, stagger, fall, by zone. Tested on a dummy that never fights back.
 3. **Movement:** routes through portals, opening doors, not getting stuck on each other.
 4. **Senses:** sight and hearing.
-5. **Decisions:** patrol, investigate, search, run for the alarm, surrender to a gun up close, fight. In a fight: stand, kneel, sidestep, roll, advance. No cover or team tactics.
+5. **Decisions:** patrol, investigate, search, run for the alarm, surrender to a gun up close, fight. In a fight: stand, kneel, sidestep, roll, advance. No cover points or flanking; a group closes in and holds (R39).
 6. **Shooting back:** more accurate the closer you are, using the same weapons and rules as you.
 
 Layers 1 to 5 except fighting are round R5; fighting and shooting back are R6. Their files hold the numbers.
@@ -293,11 +293,23 @@ First-guess chance to hit, each shot, on Secret Agent:
 - **Routes** (`World/Routes`): the shortest chain of portals this body fits through (tall enough, a step up at most, no real drop), then corners of props inside each room. Doors are opened from 1.7 m and waited for. Feet rest on the highest floor under the body within a step, or a flight of steps can never be started.
 - **Not jamming:** guards give way to each other by halves with a push to the right; one who gets nowhere for 1.2 s plans again and ignores people for 1.5 s. The player always gives way to anyone standing.
 - **Sight** (D-94): a notice meter from the round's table. One ray a step, round head, chest and legs. Light on the player's chest, moving lights included, scales range and time smoothly.
-- **Hearing** uses `SoundPaths`, the same routes as the player's ears. Footsteps four times a second; a burst is one noise. Of those who hear a shot or a shout, the nearest three not already out go to it.
+- **Hearing** uses `SoundPaths`, the same routes as the player's ears. Footsteps four times a second; a burst is one noise. Of those who hear a shot or a shout, the nearest three go to it (how, and what the others do: R39 below).
 - **Decisions:** post, patrol, chat, curious, investigate, search, spotted, check a body, run for the alarm, hands up, fetch the gun, down. `GuardMindTests` has a test for each arrow and one that every state leads back to his post.
 - **What he says** is text (`GuardLines`) with a wordless synth murmur for a voice; the HUD shows a line only if it would carry to the player's ears.
 - **The alarm** is a flag in `LevelState`, so beacons (`MovingLightDef.OnAlarm`) and anything later can read it.
 - **Debug:** F9 adds each guard's cone, notice bar, path and interest to the room lines, coloured by what he is doing. `--freeze-guards`, `--guards n`, `--clips a,b --clip-at 0.5`.
+
+### As built (R39): guards as a group
+
+Every number is in `GuardTuning.Group.cs`, and all are first guesses.
+
+- **Under fire** (`GuardState.UnderFire`, 20 s from the last cause): he heard a shot, he or a man he can see or within 5 m was hit, or a round passed or landed within 1.5 m of his head. The last two work with a silenced gun. A round that goes into a lit lamp doesn't count, and nor does a strike or a knife.
+- **Every cause goes through one dispatcher** (`Guards.Dispatch`, in `.Hear`). The nearest three (`MaxResponders`) go; the rest **hold** (`GuardMind.Cover`): stopped, gun up, facing it. Once it has been quiet, a man with a round searches two places and one with a post goes back to it.
+- **Closing in** (`Guards.CloseIn`): the man in front waits for the others (3 m apart at most, 8 s at most), they stop about 6 m short with the place in sight, aim for 2.5 s, then the first walks up to it and the others search rooms nobody else is in.
+- **The next few** come 8 s after the last of those who went is down. This is the number that most changes how hard a level is.
+- **Bodies:** the first man to find one kneels and shouts, once for each body. Anyone who comes on it later, or on any body in the next 60 s, or while under fire, searches round about instead. The shout sends men to the body.
+- **Head shots** (`Guards.HeadShotStaggers`, `Difficulty.HeadStaggerChance` 0, 0.5, 1): a guard who has spotted you, or has been under fire for 0.3 s, is staggered for 1.1 s by the first: body-shot damage, and he does nothing meanwhile, the alarm and a captor's count included. The next kills. `WeaponDefinition.HeadAlwaysKills` (Kolt-Varga, Longacre, Opus Magnum) skips all this, and so do guards' and allies' own rounds.
+- **Left out:** men of a siege or a party, who come straight for you; the duellist; colleagues who catch and don't shoot.
 
 ### As built (R6): fighting and shooting back
 

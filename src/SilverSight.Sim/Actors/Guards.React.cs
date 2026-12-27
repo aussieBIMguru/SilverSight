@@ -17,6 +17,9 @@ public sealed partial class Guards
     /// <summary>Height on the torso, from its joint, below which a hit counts as the stomach.</summary>
     private const float StomachBelow = 0.2f;
 
+    /// <summary>How heavy a reaction a bullet in the head that didn't kill is: nothing interrupts it.</summary>
+    internal const int StaggerWeight = 4;
+
     private readonly PoseClip[] _falls = new PoseClip[8];
     private int _lastFall = -1;
 
@@ -70,7 +73,7 @@ public sealed partial class Guards
             DropGun(index, push, nearby: true, events);
             if (!byGuard)
             {
-                WitnessFall(index, shotFrom, _level.FindRoom(shotFrom, body.Room));
+                RouseNear(index, shotFrom, fell: true, victimAnswers: false);
             }
 
             return;
@@ -88,8 +91,13 @@ public sealed partial class Guards
         else
         {
             NoteHurt(index, shotFrom);
+            PutUnderFire(guard, guard.Interest, guard.InterestRoom);
+            RouseNear(index, shotFrom, fell: false, victimAnswers: !hit.Staggered);
         }
-        ReactionKind kind = hit.Zone == HitZone.Hat ? ReactionKind.HatOff
+
+        guard.HeadStaggered |= hit.Staggered;
+        ReactionKind kind = hit.Staggered ? ReactionKind.HeadStagger
+            : hit.Zone == HitZone.Hat ? ReactionKind.HatOff
             : big ? ReactionKind.BigHit
             : part switch
             {
@@ -250,6 +258,12 @@ public sealed partial class Guards
         guard.ReactionLeft -= stepSeconds;
         if (guard.ReactionLeft <= 0f)
         {
+            if (guard.ReactionWeight >= StaggerWeight)
+            {
+                // His head clears: the gun comes up again.
+                CarryGunFor(index);
+            }
+
             guard.ReactionWeight = 0;
             _figures.Play(guard.Figure, guard.Stance ?? Idle, 0.3f);
         }
@@ -270,14 +284,16 @@ public sealed partial class Guards
         GuardState guard = _guards[index];
         int weight = kind switch
         {
+            ReactionKind.HeadStagger => StaggerWeight,
             ReactionKind.BigHit => 3,
             ReactionKind.Stomach or ReactionKind.Leg => 2,
             _ => 1,
         };
 
         bool interrupts = guard.ReactionLeft > 0f && weight > guard.ReactionWeight;
-        if (!interrupts && guard.SinceReaction < Tuning.ReactionLockSeconds)
+        if (weight < StaggerWeight && !interrupts && (guard.Staggered || guard.SinceReaction < Tuning.ReactionLockSeconds))
         {
+            // Nothing lighter cuts a stagger short: it is the time you have to fire again.
             return false;
         }
 
@@ -298,6 +314,12 @@ public sealed partial class Guards
         guard.ReactionWeight = weight;
         guard.SinceReaction = 0f;
         _figures.Play(guard.Figure, versions[version], 0.07f);
+        if (weight >= StaggerWeight)
+        {
+            // Both hands are free to go to his head.
+            _figures.SetArms(guard.Figure, null);
+        }
+
         events.Add(new SimEvent(SimEventKind.FigureFlinched, guard.Figure, _figures.States[guard.Figure].Position, Detail: (int)kind));
         return true;
     }

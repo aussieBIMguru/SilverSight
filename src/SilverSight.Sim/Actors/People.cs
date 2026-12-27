@@ -494,6 +494,12 @@ public sealed partial class People
             return;
         }
 
+        // Reeling from a bullet in the head he neither turns on them nor goes on counting (R39).
+        if (captor.Staggered)
+        {
+            return;
+        }
+
         if (person.WarningLeft <= 0f)
         {
             // Only once: a captor who has shouted and been stopped doesn't start again.

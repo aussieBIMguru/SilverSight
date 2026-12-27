@@ -68,9 +68,9 @@ public sealed partial class Guards
     /// <param name="lookAt">Where those who go should go: for a shout, where the shouter is looking.</param>
     /// <param name="lookRoom">The room that is in.</param>
     /// <param name="except">A guard who doesn't count as hearing it (the one who shouted), or −1.</param>
-    private void SendToLook(Vector3 heardAt, int heardRoom, float loudnessMetres, Vector3 lookAt, int lookRoom, int except)
+    /// <param name="cause">What it was.</param>
+    private void SendToLook(Vector3 heardAt, int heardRoom, float loudnessMetres, Vector3 lookAt, int lookRoom, int except, Cause cause)
     {
-        int going = CountResponding();
         Span<int> heard = stackalloc int[_guards.Length];
         Span<float> how = stackalloc float[_guards.Length];
         int count = 0;
@@ -82,6 +82,30 @@ public sealed partial class Guards
                 how[count++] = strength;
             }
         }
+
+        Dispatch(heard, how, count, lookAt, lookRoom, cause);
+    }
+
+    /// <summary>
+    /// Decides what each of those who know something is wrong does about it: up to the few who may go at once
+    /// go, together, and the rest hold. While any of those who went for a shot are still up nobody follows
+    /// them, or they would come in one at a time; a man who has seen the player always calls the numbers up.
+    /// </summary>
+    /// <param name="heard">The guards who know. Used up.</param>
+    /// <param name="how">How well each knows it: the best go.</param>
+    /// <param name="count">How many of them there are.</param>
+    /// <param name="lookAt">Where those who go should go.</param>
+    /// <param name="lookRoom">The room that is in.</param>
+    /// <param name="cause">Why.</param>
+    private void Dispatch(Span<int> heard, Span<float> how, int count, Vector3 lookAt, int lookRoom, Cause cause)
+    {
+        int going = CountResponding();
+        if (going == 0)
+        {
+            _teamAge = 0f;
+        }
+
+        bool mayJoin = cause != Cause.Shot || _teamAge < Tuning.TeamFormSeconds;
 
         // Strongest first; ties go to the earlier guard, so a run repeats exactly.
         while (count > 0)
@@ -98,31 +122,65 @@ public sealed partial class Guards
             int index = heard[best];
             heard[best] = heard[count - 1];
             how[best] = how[--count];
-            HearShot(index, lookAt, lookRoom, respond: going < Tuning.MaxResponders, ref going);
+            HearShot(index, lookAt, lookRoom, respond: mayJoin && going < Tuning.MaxResponders, cause, ref going);
         }
     }
 
-    /// <summary>What one guard does on hearing a shot: go and look, or turn towards it and stay alert where he is.</summary>
-    private void HearShot(int index, Vector3 position, int room, bool respond, ref int going)
+    /// <summary>What one guard does on hearing a shot or a shout: go and look with the others, or hold where he is.</summary>
+    private void HearShot(int index, Vector3 position, int room, bool respond, Cause cause, ref int going)
     {
         GuardState guard = _guards[index];
         guard.Alert = true;
-        if (guard.HasSpotted || guard.Mind is GuardMind.HandsUp or GuardMind.CheckBody or GuardMind.RunForAlarm or GuardMind.FetchGun or GuardMind.Down)
+        if (cause != Cause.Body && guard.Mind is not (GuardMind.HandsUp or GuardMind.Down))
+        {
+            PutUnderFire(guard, position, room);
+        }
+
+        // Being shot at gets a man up off his knees beside a body; anything else can wait for him.
+        bool answersFire = cause != Cause.Body && ActsWithOthers(guard);
+        if (guard.HasSpotted || guard.Mind is GuardMind.HandsUp or GuardMind.RunForAlarm or GuardMind.FetchGun or GuardMind.Down
+            || (guard.Mind == GuardMind.CheckBody && !answersFire))
         {
             return;
         }
 
-        EndChat(index);
-        if (guard.Responding)
+        if (guard.Staggered)
         {
-            // Already on his way to an earlier shot: the newest one is where he goes.
+            // He is in no state to go anywhere: he will come to it when his head clears.
             guard.Interest = position;
             guard.InterestRoom = room;
             return;
         }
 
+        EndChat(index);
+        if (answersFire)
+        {
+            guard.FoundBody = -1;
+        }
+
+        if (guard.Responding)
+        {
+            // Already on his way to an earlier shot: the newest one is where he goes. If he had got as far
+            // as searching and this one is from somewhere else, he sets off again.
+            bool elsewhere = Vector3.Distance(guard.Interest, position) > NewPlaceMetres;
+            guard.Interest = position;
+            guard.InterestRoom = room;
+            if (answersFire && guard.Mind != GuardMind.Investigate && (guard.Mind != GuardMind.Search || elsewhere))
+            {
+                CloseIn(index, null);
+            }
+
+            return;
+        }
+
         if (!respond)
         {
+            if (answersFire && StopsToHold(guard.Mind))
+            {
+                TakeCover(index);
+                return;
+            }
+
             if (guard.Mind is GuardMind.Post or GuardMind.Chat)
             {
                 SetMind(index, GuardMind.Post);
@@ -139,20 +197,45 @@ public sealed partial class Guards
         guard.Interest = position;
         guard.InterestRoom = room;
         guard.Notice = MathF.Max(guard.Notice, Suspicious);
-        StartInvestigate(index, going == 1 ? Pick(GuardLines.Gunfire) : null);
+        guard.TeamPlace = going - 1;
+        if (cause == Cause.Body)
+        {
+            // One man has the body in hand. The others look for whoever did it, each in a different place.
+            SearchRoundAbout(index, Tuning.SearchPlaces, room);
+            return;
+        }
+
+        string? line = going == 1 ? Pick(GuardLines.Gunfire) : null;
+        if (answersFire)
+        {
+            CloseIn(index, line);
+        }
+        else
+        {
+            StartInvestigate(index, line);
+        }
+    }
+
+    /// <summary>Sets off for where a shot came from as one of those going together (Guards.Group.cs).</summary>
+    private void CloseIn(int index, string? line)
+    {
+        GuardState guard = _guards[index];
+        StartInvestigate(index, line);
+        guard.ClosingIn = true;
+        guard.WaitLeft = Tuning.TeamWaitSeconds;
     }
 
     /// <summary>
     /// A shout carries. Guards who hear it are alert, and the nearest few who aren't busy come to where the
-    /// shouter is looking.
+    /// shouter is looking; or, for a body, search round it.
     /// </summary>
-    private void RaiseOthers(int shouter)
+    private void RaiseOthers(int shouter, Cause cause)
     {
         GuardState caller = _guards[shouter];
         FigureState body = _figures.States[caller.Figure];
         SendToLook(
             body.Position + Vector3.UnitY * Tuning.EyeHeight, body.Room, Tuning.ShoutMetres,
-            caller.Interest, caller.InterestRoom >= 0 ? caller.InterestRoom : body.Room, except: shouter);
+            caller.Interest, caller.InterestRoom >= 0 ? caller.InterestRoom : body.Room, except: shouter, cause);
     }
 
     /// <summary>A lamp has gone out. Guards near it look that way, and the nearest comes to check.</summary>

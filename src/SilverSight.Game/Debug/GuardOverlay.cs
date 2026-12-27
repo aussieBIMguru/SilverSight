@@ -26,6 +26,7 @@ public static class GuardOverlay
         GuardMind.Post or GuardMind.Patrol or GuardMind.Chat => new Color(90, 220, 110),
         GuardMind.Curious => new Color(240, 230, 90),
         GuardMind.Investigate or GuardMind.Search => new Color(250, 160, 50),
+        GuardMind.Cover => new Color(255, 110, 50),
         GuardMind.Spotted => new Color(255, 60, 50),
         GuardMind.CheckBody or GuardMind.RunForAlarm or GuardMind.FetchGun => new Color(230, 90, 230),
         GuardMind.HandsUp => new Color(90, 200, 255),

@@ -188,7 +188,9 @@ public sealed partial class GameSim
             {
                 Vector3 point = origin + direction * bodyHit.Distance;
                 float roundDamage = gun.DamageAt(travelled + bodyHit.Distance) * keeps;
-                FigureHit result = Figures.ApplyHit(figure, bodyHit, roundDamage, direction, point, Seconds, Events, headKills: gun.Pellets <= 1);
+                bool staggers = HitZones.ZoneOf(bodyHit.Part) == HitZone.Head && Guards.HeadShotStaggers(figure, gun);
+                FigureHit result = Figures.ApplyHit(figure, bodyHit, roundDamage, direction, point, Seconds, Events, headKills: gun.Pellets <= 1, headStaggers: staggers);
+                Guards.OnRoundPassed(origin, point, figure);
                 NoteShotHit(figure, result, bodyHit, direction, roundDamage);
                 Events.Add(new SimEvent(SimEventKind.BulletHit, figure, point, travelled + bodyHit.Distance, -direction, (int)SurfaceKind.Flesh));
                 return travelled + bodyHit.Distance;
@@ -200,7 +202,14 @@ public sealed partial class GameSim
             }
 
             // A shot that strikes a lamp's fitting puts it out; one on an alarm button breaks it.
+            // Whoever it lands beside knows he is being shot at, unless it was a lamp it took: guards have
+            // their own way of answering a light going out, and shooting out lights is how you hide.
             float through = PassesThrough(worldHit);
+            if (NearestLitLamp(worldHit.Point, LampHitRadius) < 0)
+            {
+                Guards.OnRoundPassed(origin, worldHit.Point, struck: -1);
+            }
+
             StrikeWorld(worldHit);
             if (through <= 0f)
             {

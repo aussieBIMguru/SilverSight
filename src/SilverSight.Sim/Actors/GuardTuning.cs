@@ -4,7 +4,8 @@ namespace SilverSight.Sim.Actors;
 /// Every number that sets how guards move, notice and react. All first guesses for the middle difficulty
 /// until played (R5); the round file's design tables are where they came from.
 /// </summary>
-public sealed record GuardTuning
+/// <remarks>How they behave as a group under fire is in <c>GuardTuning.Group.cs</c>.</remarks>
+public sealed partial record GuardTuning
 {
     /// <summary>The setting used unless a caller passes its own.</summary>
     public static GuardTuning Default { get; } = new();
@@ -470,5 +471,6 @@ public sealed record GuardTuning
         WaveSize = difficulty.WaveSize,
         WaveGapSeconds = difficulty.WaveGapSeconds,
         GrenadeChance = difficulty.GuardsThrowGrenades ? GrenadeChance : 0f,
+        HeadStaggerChance = difficulty.HeadStaggerChance,
     };
 }

@@ -78,6 +78,8 @@ public sealed partial class Guards
             guard.Alert = false;
             guard.Searches = false;
             guard.Responding = false;
+            guard.ClosingIn = false;
+            guard.UnderFireLeft = 0f;
             guard.Warned = false;
             guard.WarnLeft = 0f;
             guard.UnseenSeconds = 999f;

@@ -91,6 +91,7 @@ public static partial class Arsenal
         StartingReserve = 24,
         ShotsPerSecond = 1.8f,
         Damage = 62f,
+        HeadAlwaysKills = true,
         ReloadSeconds = 2.4f,
         ReloadClickSeconds = 1.6f,
         RaiseSeconds = 0.34f,

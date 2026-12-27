@@ -108,7 +108,7 @@ public sealed partial class Guards
         {
             GuardMind.HandsUp => GuardClips.HandsUpArms,
             _ when !guard.Armed => null,
-            GuardMind.Spotted => GuardClips.AimArms,
+            GuardMind.Spotted or GuardMind.Cover => GuardClips.AimArms,
             GuardMind.Investigate or GuardMind.Search => GuardClips.HalfRaisedArms,
             GuardMind.CheckBody or GuardMind.RunForAlarm or GuardMind.FetchGun => null,
             _ => guard.Alert || guard.Wary ? GuardClips.ReadyArms : null,
@@ -162,7 +162,7 @@ public sealed partial class Guards
             }
             else if (guard.FoundBody >= 0 && !busy && guard.Mind != GuardMind.CheckBody)
             {
-                StartCheckBody(index);
+                ComeOnBody(index);
             }
         }
 
@@ -186,7 +186,10 @@ public sealed partial class Guards
                 ThinkCurious(index);
                 break;
             case GuardMind.Investigate:
-                ThinkInvestigate(index);
+                ThinkInvestigate(index, stepSeconds);
+                break;
+            case GuardMind.Cover:
+                ThinkCover(index);
                 break;
             case GuardMind.Search:
                 ThinkSearch(index, stepSeconds);

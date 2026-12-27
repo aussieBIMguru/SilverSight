@@ -94,7 +94,7 @@ public sealed partial class Guards
                     continue;
                 }
 
-                if (guard.SeesPlayer || guard.HasSpotted || guard.Mind is GuardMind.Investigate or GuardMind.Search or GuardMind.Spotted or GuardMind.Curious)
+                if (guard.SeesPlayer || guard.HasSpotted || guard.Mind is GuardMind.Investigate or GuardMind.Search or GuardMind.Spotted or GuardMind.Curious or GuardMind.Cover)
                 {
                     return true;
                 }

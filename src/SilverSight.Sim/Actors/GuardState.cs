@@ -33,6 +33,8 @@ public enum GuardMind
     FetchGun,
     /// <summary>Dead or knocked out. Never thinks again.</summary>
     Down,
+    /// <summary>Under fire while others go to look: holding where he is, gun up, facing where the shot came from.</summary>
+    Cover,
 }
 
 /// <summary>What a guard in a fight is doing between bursts. No cover, no flanking (BRIEF §8).</summary>
@@ -191,6 +193,33 @@ public sealed class GuardState
     /// <summary>True when what he is looking into deserves a proper search, not one glance round.</summary>
     public bool Searches { get; internal set; }
 
+    /// <summary>True for a while after a shot that concerned him: he knows somebody is shooting at them (R39).</summary>
+    public bool UnderFire => UnderFireLeft > 0f;
+
+    /// <summary>Seconds left of that, and seconds since it began.</summary>
+    public float UnderFireLeft { get; internal set; }
+
+    /// <inheritdoc cref="UnderFireLeft"/>
+    public float UnderFireFor { get; internal set; }
+
+    /// <summary>Where the last shot that concerned him came from.</summary>
+    public Vector3 ThreatAt { get; internal set; }
+
+    /// <summary>The room that place is in.</summary>
+    public int ThreatRoom { get; internal set; } = -1;
+
+    /// <summary>True while he is one of those going, together, to where a shot came from.</summary>
+    public bool ClosingIn { get; internal set; }
+
+    /// <summary>His place among them: the first stops nearest and looks at the spot itself.</summary>
+    public int TeamPlace { get; internal set; }
+
+    /// <summary>True once a bullet in the head has staggered him: the next kills.</summary>
+    public bool HeadStaggered { get; internal set; }
+
+    /// <summary>True while he reels from it: he does nothing at all.</summary>
+    public bool Staggered => ReactionLeft > 0f && ReactionWeight >= Guards.StaggerWeight;
+
     /// <summary>What he is doing in a fight just now.</summary>
     public FightMove Move { get; internal set; }
 
@@ -219,6 +248,11 @@ public sealed class GuardState
     public string LastLine { get; internal set; } = string.Empty;
 
     internal float StuckFor;
+
+    // Closing in: aiming at the place, waiting for the others, and how much waiting he has left in him.
+    internal float AimLeft;
+    internal bool Pausing;
+    internal float WaitLeft;
 
     // Where an ally of the player's is, and until when he holds his gun on it (Guards.Allies.cs).
     internal Vector3 AllyAt;
