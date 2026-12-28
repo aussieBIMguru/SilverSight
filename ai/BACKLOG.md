@@ -287,8 +287,8 @@ Gavin's three notes from playing the whole game on Secret Agent were R39 and are
 
 - **For Gavin to judge in play:** whether Covert Agent is now fair (D-343), the seized hostage, and Dray's lines.
 - The route is about 86 s of plain running. The foyer and the east passage aren't used until the way out.
-- Stroud's lines are captioned "RADIO:". Dray has no clips for a guard's ordinary shouts, so he may be silent in the fight.
-- Looks: the pantry shelves read as a bookcase; the panel, the breaker and the copier share one small console.
+- Dray has no clips for a guard's ordinary shouts, so he may be silent in the fight.
+- Looks: the panel, the breaker and the copier share one small console.
 - The basement cameras in the plan were left out.
 - Beams and tracers may not be green through the goggles (P0's note): check in play.
 - The bench sometimes sits at 32 frames a second for the later views with almost no work in them: find out whether that is the window being in the background.

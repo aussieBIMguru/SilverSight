@@ -68,6 +68,7 @@ public static partial class Chambers
         BuildStairs(b);
         FurnishHall(b);
         DressHall(b);
+        DressTonight(b);
         DressGround(b);
         DressBelow(b);
         DressAbove(b);

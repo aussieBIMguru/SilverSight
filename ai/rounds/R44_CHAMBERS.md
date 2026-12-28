@@ -1,6 +1,6 @@
 # R44: CHAMBERS
 
-*Written 27 Dec 2026 as COUNTER; renamed and rewritten 28 Dec 2026 from Gavin's own flow · Milestone M15, Act Two mission 4 ◆ · Unattended · Status: Play-test · After R43*
+*Written 27 Dec 2026 as COUNTER; renamed and rewritten 28 Dec 2026 from Gavin's own flow · Milestone M15, Act Two mission 4 ◆ · Unattended · Status: Closed, played by Gavin 28 Dec 2026 · After R43*
 
 ## Goal
 
@@ -165,6 +165,10 @@ After his photograph: a gold wall with a round emblem, slatted timber walls lean
 - **Stroud breaks in on the radio** when the wings are clear (D-348). Dray doesn't talk across it.
 - **The first guard starts inside the dock** (D-349): nobody is in sight of the start for the first minute, on any clearance.
 - Tests: `ChambersPlaytestTests`.
+- **Decorations, from a hostile review of the dressing** (`Chambers.Tonight.cs`): about sixty things that say what tonight has been. Sandbags under the foyer's windows, the broadcasters' cable to the camera, dropped papers and cases, pigeonholes, the hired men's beds and cards, a sheet and a lamp for the hostages' photographs, the marksmen's mats, crates packed in the records room. Nothing solid stands on a route.
+- **Props that read as the wrong thing**, put right: a missile's blueprint for a map, stores that looked like bookshelves, desk lamps like gold bars, plates with LAIR's badge on them, ranges, cabinets, an exit sign cut off.
+- **The fights are as they were:** 48 goes each with and without the new things gave 27 and 30 (Agent), 20 and 21 (Secret Agent), 37 and 36 (Covert Agent). Sixteen goes was too few to be steady, so the first two test rows now take 32.
+- 3700 tests, one skipped by design; 0 warnings. Looked at as stills. **Not heard:** the new lines.
 
 ## Result
 

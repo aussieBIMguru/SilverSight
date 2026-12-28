@@ -26,7 +26,7 @@ public static partial class Chambers
         Solid(b, Street, "lorry.cab", y, -61.5f, 27f, -59.3f, 28.8f, 0.7f, 2.3f, "van_cab", 2.2f);
         foreach ((float x, float z) in (ReadOnlySpan<(float, float)>)[(-61.4f, 28f), (-59.7f, 28f), (-61.4f, 33f), (-59.7f, 33f)])
         {
-            Show(b, Street, $"lorry.wheel.{x:0.0}.{z:0}", y, x, z - 0.4f, x + 0.3f, z + 0.4f, 0f, 0.8f, "rubber_tyre");
+            Show(b, Street, $"lorry.wheel.{x:0.0}.{z:0}", y, x, z - 0.4f, x + 0.3f, z + 0.4f, 0f, 0.8f, "car_wheel", 0.8f);
         }
 
         b.Crate("dock.crate.1", Dock, new Vector3(-49.6f, y, 27f), new Vector3(-48.2f, y + 1.3f, 28.4f));
@@ -35,7 +35,7 @@ public static partial class Chambers
         Solid(b, Dock, "sacks", y, -44.2f, 40.7f, -42.4f, 41.8f, 0f, 0.8f, "sandbags", 1.2f);
 
         // The kitchens: ranges and their hoods down one wall, a steel table with its pans, and shelves of stores.
-        Solid(b, Kitchen, "ranges", y, -41f, 33f, -40.3f, 41f, 0f, 0.92f, "gun_steel", 1.2f);
+        Solid(b, Kitchen, "ranges", y, -41f, 33f, -40.3f, 41f, 0f, 0.92f, "range_front", 0.92f);
         Show(b, Kitchen, "hood", y, -41f, 33f, -40f, 41f, 2.2f, 2.8f, "metal_panel", 1.4f);
         Solid(b, Kitchen, "table", y, -38.2f, 32f, -37.2f, 37f, 0f, 0.9f, "metal_panel", 1.2f);
         for (int i = 0; i < 5; i++)
@@ -44,8 +44,8 @@ public static partial class Chambers
             Show(b, Kitchen, $"pot.{i}", y, -40.85f, 33.6f + i * 1.5f, -40.45f, 34f + i * 1.5f, 0.92f, 1.2f, "gun_black");
         }
 
-        Solid(b, Kitchen, "stores", y, -34.5f, 37.6f, -34.1f, 41.6f, 0f, 2.1f, "shelf_goods", 1.6f);
-        Solid(b, Pantry, "shelves", y, -33.4f, 27.6f, -30f, 27.95f, 0f, 2.2f, "shelf_goods", 1.6f);
+        Solid(b, Kitchen, "stores", y, -34.5f, 37.6f, -34.1f, 41.6f, 0f, 2.1f, "produce", 0.7f);
+        Solid(b, Pantry, "shelves", y, -33.4f, 27.6f, -30f, 27.95f, 0f, 2.1f, "produce", 0.7f);
         Show(b, WestPassage, "stair.sign", y, -27f, 19f, -26.3f, 19.05f, 2.4f, 3.1f, "sign_stair_down", 0.7f);
         Show(b, ServiceTop, "notices", y, -31.6f, 16f, -30f, 16.05f, 1.2f, 2.2f, "notice_board", 1.6f);
 
@@ -105,7 +105,7 @@ public static partial class Chambers
 
         // The crisis room: a table with a map of the world's troubles under a wall of screens, desks either side of it, the time in four cities.
         Solid(b, CrisisRoom, "table", y, -2.6f, 16.2f, 2.6f, 19.4f, 0f, 0.86f, "wood_dark", 2f);
-        Show(b, CrisisRoom, "map", y, -2.4f, 16.4f, 2.4f, 19.2f, 0.86f, 0.88f, "plans_map", 4.8f);
+        Show(b, CrisisRoom, "map", y, -2.4f, 16.4f, 2.4f, 19.2f, 0.86f, 0.88f, "ship_chart", 2.8f);
         Show(b, CrisisRoom, "wall", y, -6.4f, 10f, 6.4f, 10.28f, 0.7f, 3.1f, "gun_black");
         foreach (int side in (int[])[-1, 1])
         {
@@ -128,18 +128,21 @@ public static partial class Chambers
             }
         }
 
-        Show(b, CrisisRoom, "world", y, -10f, 17f, -9.95f, 23f, 0.9f, 2.9f, "plans_map", 6f);
+        // The sea they came by, the building with the hall ringed, and what the duty officer had pinned up.
+        Show(b, CrisisRoom, "chart", y, -10f, 17f, -9.95f, 18.9f, 0.95f, 2.85f, "ship_chart", 1.9f);
+        Show(b, CrisisRoom, "plan", y, -10f, 19.05f, -9.95f, 20.95f, 0.95f, 2.85f, "floor_plan", 1.9f);
+        Show(b, CrisisRoom, "notices", y, -10f, 21.1f, -9.95f, 23f, 0.95f, 2.85f, "notice_board", 1.9f);
         for (int i = 0; i < 4; i++)
         {
             Show(b, CrisisRoom, $"clock.{i}", y, 2.4f + i * 1.3f, 25.95f, 3.1f + i * 1.3f, 26f, 2.1f, 2.8f, "wall_clock", 0.7f);
         }
 
-        Solid(b, CrisisRoom, "files", y, 9.5f, 18f, 10f, 23f, 0f, 1.4f, "filing_cabinet", 0.7f);
+        Solid(b, CrisisRoom, "files", y, 9.5f, 18f, 10f, 23f, 0f, 1.4f, "filing_cabinet", 1.4f);
 
         // Their stores: what is wanted lies along the counter.
         Solid(b, Supplies, "counter", y, -18f, 11.4f, -16.5f, 16.6f, 0f, 0.86f, "metal_panel", 1.5f);
         Show(b, Supplies, "board", y, -18f, 11.6f, -17.95f, 16.4f, 1.3f, 2.7f, "toolboard", 1.4f);
-        Solid(b, Supplies, "rack.1", y, -15.6f, 10f, -11.6f, 10.45f, 0f, 2.2f, "shelf_goods", 1.6f);
+        Solid(b, Supplies, "rack.1", y, -15.6f, 10f, -11.6f, 10.45f, 0f, 2.2f, "crate_stencil", 0.73f);
         Solid(b, Supplies, "rack.2", y, -17.6f, 17.5f, -14.2f, 18f, 0f, 2.2f, "lockers", 1.8f);
         b.Crate("supplies.crate", Supplies, new Vector3(-11.8f, y, 16.6f), new Vector3(-10.7f, y + 1f, 17.7f));
 
@@ -154,15 +157,15 @@ public static partial class Chambers
 
         // Three offices.
         Desk(StaffOne, "1", -20.2f, 22.4f);
-        Solid(b, StaffOne, "files", y, -19.05f, 18.8f, -18.6f, 21.2f, 0f, 1.4f, "filing_cabinet", 0.7f);
+        Solid(b, StaffOne, "files", y, -19.05f, 18.8f, -18.6f, 21.2f, 0f, 1.4f, "filing_cabinet", 1.4f);
         Solid(b, StaffOne, "books", y, -25.4f, 18.4f, -22.4f, 18.75f, 0f, 2.1f, "bookshelf", 1.8f);
         Desk(StaffTwo, "1", 0.4f, 35f);
         Desk(StaffTwo, "2", -7.6f, 35f);
-        Solid(b, StaffTwo, "files", y, 1.55f, 31.2f, 2f, 33.8f, 0f, 1.4f, "filing_cabinet", 0.7f);
+        Solid(b, StaffTwo, "files", y, 1.55f, 31.2f, 2f, 33.8f, 0f, 1.4f, "filing_cabinet", 1.4f);
         Solid(b, Mess, "table", y, 14.9f, 34.3f, 17.6f, 35.3f, 0f, 0.76f, "wood_dark", 2f);
         for (int i = 0; i < 3; i++)
         {
-            Show(b, Mess, $"plate.{i}", y, 15.2f + i * 0.85f, 34.6f, 15.5f + i * 0.85f, 34.9f, 0.76f, 0.78f, "dinner_plate", 0.3f);
+            Show(b, Mess, $"plate.{i}", y, 15.2f + i * 0.85f, 34.6f, 15.5f + i * 0.85f, 34.9f, 0.76f, 0.78f, "place_setting", 0.3f);
         }
 
         Show(b, Mess, "bench.1", y, 15f, 33.7f, 17.5f, 34f, 0f, 0.44f, "wood_dark", 2f);
@@ -178,12 +181,13 @@ public static partial class Chambers
         Solid(b, South, "lockers", y, 4f, 41f, 8f, 41.4f, 0f, 1.9f, "lockers", 1.8f);
         Solid(b, CrossEast, "trolley", y, 22.6f, 29.6f, 24.4f, 30.3f, 0f, 0.9f, "metal_panel");
         Show(b, CrossWest, "notices", y, -15.6f, 30.35f, -14f, 30.4f, 1.1f, 2.1f, "notice_board", 1.6f);
-        Show(b, StairFoot, "exit", y, 30.1f, 27.95f, 31.1f, 28f, 2.2f, 2.6f, "sign_exit", 1f);
+        Show(b, StairFoot, "exit", y, 30.3f, 27.95f, 30.9f, 28f, 2.1f, 2.7f, "sign_exit", 0.6f);
 
         void Desk(string room, string id, float x, float z)
         {
             Solid(b, room, $"desk.{id}", y, x, z, x + 0.9f, z + 1.7f, 0f, 0.78f, "wood_dark", 2f);
-            Show(b, room, $"desk.{id}.lamp", y, x + 0.1f, z + 0.15f, x + 0.35f, z + 0.4f, 0.78f, 1.15f, "brass");
+            Show(b, room, $"desk.{id}.lamp", y, x + 0.2f, z + 0.25f, x + 0.24f, z + 0.29f, 0.78f, 1.05f, "gun_black");
+            Show(b, room, $"desk.{id}.shade", y, x + 0.12f, z + 0.12f, x + 0.32f, z + 0.42f, 1.05f, 1.17f, "cloth_green");
             Show(b, room, $"desk.{id}.papers", y, x + 0.3f, z + 0.7f, x + 0.65f, z + 1.15f, 0.78f, 0.8f, "papers_loose", 0.45f);
             Show(b, room, $"desk.{id}.files", y, x + 0.25f, z + 1.25f, x + 0.6f, z + 1.6f, 0.78f, 1.05f, "box_files", 0.4f);
         }
@@ -213,10 +217,10 @@ public static partial class Chambers
         Solid(b, DelegatesLounge, "bottles", y, 32.4f, 41.65f, 37f, 42f, 0f, 2.3f, "wine_rack", 1.6f);
 
         // Along the back gallery, seats and pictures of nowhere in particular.
-        foreach ((float x, string picture) in (ReadOnlySpan<(float, string)>)[(-18f, "painting_landscape"), (-9f, "painting_still"), (8f, "painting_landscape"), (17f, "painting_portrait")])
+        foreach ((float x, string picture) in (ReadOnlySpan<(float, string)>)[(-18f, "painting_landscape"), (-9f, "painting_still"), (8f, "painting_landscape"), (17f, "picture")])
         {
             Solid(b, BackGallery, $"bench.{x:0}", y, x - 1f, 41.45f, x + 1f, 42f, 0f, 0.44f, "cloth_teal");
-            Show(b, BackGallery, $"picture.{x:0}", y, x - 0.7f, 41.95f, x + 0.7f, 42f, 1.4f, 2.5f, picture, 1.4f);
+            Show(b, BackGallery, $"picture.{x:0}", y, x - 0.7f, 41.95f, x + 0.7f, 42f, 1.1f, 2.5f, picture, 1.4f);
         }
 
         // The wings: two rows of seats down each, broken in the middle, whose backs hide someone crouching.
@@ -246,8 +250,8 @@ public static partial class Chambers
         Show(b, Booth, "reels", y, 9.94f, 34.6f, 10f, 36.4f, 0.9f, 2.4f, "tape_drive", 1.5f);
 
         // The records room: cabinets round the walls, a stack across it, and the machine at the far end.
-        Solid(b, Records, "files.w", y, -8f, 42.8f, -7.5f, 49.6f, 0f, 1.4f, "filing_cabinet", 0.7f);
-        Solid(b, Records, "files.e", y, 3.5f, 46f, 4f, 49.6f, 0f, 1.4f, "filing_cabinet", 0.7f);
+        Solid(b, Records, "files.w", y, -8f, 42.8f, -7.5f, 49.6f, 0f, 1.4f, "filing_cabinet", 1.4f);
+        Solid(b, Records, "files.e", y, 3.5f, 46f, 4f, 49.6f, 0f, 1.4f, "filing_cabinet", 1.4f);
         Solid(b, Records, "stack", y, -0.2f, 45.6f, 0.4f, 49f, 0f, 2.2f, "box_files", 1f);
         Solid(b, Records, "desk", y, 1.8f, 43.2f, 3.2f, 44.8f, 0f, 0.84f, "wood_dark", 2f);
         Solid(b, Records, "copier", y, -2.9f, 49f, -1.1f, 49.8f, 0f, 0.92f, "metal_panel", 1.8f);
