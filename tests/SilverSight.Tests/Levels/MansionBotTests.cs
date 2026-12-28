@@ -39,9 +39,9 @@ public sealed class MansionBotTests(ITestOutputHelper output)
         "the gardens" => new(new Vector3(22f, 0f, 78f),
             [(10f, 76.5f, 0f), (0f, 72f, 0f), (-4f, 63f, 0f), (-4f, 59.5f, -Mansion.CanalDeep), (-4f, 55f, 0f), (-8f, 47f, 0f), (0f, 38f, 0f), (5.9f, 36f, 0f)], []),
         "the attic and upstairs" => new(new Vector3(6.5f, Mansion.AtticY, 30.6f),
-            [(8f, 23f, Mansion.AtticY), (25f, 14f, Mansion.AtticY), (26f, 9f, Mansion.AtticY), (21.4f, 1.2f, Mansion.AtticY), (13.5f, 2f, Mansion.UpperY), (13.5f, 3.6f, Mansion.UpperY), (13.5f, 6.2f, Mansion.UpperY), (10.6f, 6.2f, Mansion.UpperY), (9f, 7f, Mansion.UpperY), (9f, 9.2f, Mansion.UpperY), (10.7f, 9.3f, Mansion.UpperY), (8f, 10f, Mansion.UpperY), (5.8f, 10f, Mansion.UpperY), (3.4f, 11.2f, Mansion.UpperY), (3.4f, 13f, Mansion.UpperY),
+            [(8f, 23f, Mansion.AtticY), (25f, 14f, Mansion.AtticY), (26f, 9f, Mansion.AtticY), (21.4f, 1.2f, Mansion.AtticY), (13.5f, 2f, Mansion.UpperY), (13.5f, 3.6f, Mansion.UpperY), (13.5f, 6.2f, Mansion.UpperY), (10.6f, 6.2f, Mansion.UpperY), (1.2f, 5.7f, Mansion.UpperY), (9f, 7f, Mansion.UpperY), (9f, 9.2f, Mansion.UpperY), (8f, 10f, Mansion.UpperY), (5.8f, 10f, Mansion.UpperY), (3.4f, 11.2f, Mansion.UpperY), (3.4f, 13f, Mansion.UpperY),
              (6f, 18f, Mansion.UpperY), (6f, 19.4f, Mansion.UpperY), (6.4f, 21f, Mansion.UpperY), (7f, 24f, Mansion.UpperY), (9f, 26.4f, Mansion.UpperY), (9f, 28f, Mansion.UpperY), (9.6f, 30.4f, Mansion.UpperY), (13f, 30.2f, Mansion.UpperY), (20f, 29.4f, Mansion.UpperY),
-             (25.2f, 28.8f, Mansion.UpperY), (27.4f, 28.8f, Mansion.UpperY), (31.2f, 28.8f, Mansion.UpperY), (33.4f, 28.6f, Mansion.UpperY), (34.8f, 24f, Mansion.UpperY), (36f, 23f, Mansion.UpperY), (36f, 21.2f, Mansion.UpperY), (36f, 18.2f, Mansion.UpperY), (34f, 17f, Mansion.UpperY),
+             (25.2f, 28.8f, Mansion.UpperY), (27.4f, 28.8f, Mansion.UpperY), (31.2f, 28.8f, Mansion.UpperY), (33.4f, 28.6f, Mansion.UpperY), (34.8f, 24f, Mansion.UpperY), (36f, 23f, Mansion.UpperY), (36f, 21.2f, Mansion.UpperY), (36f, 18.2f, Mansion.UpperY), (42.7f, 13.7f, Mansion.UpperY), (34f, 17f, Mansion.UpperY),
              (30.4f, 17f, Mansion.UpperY), (30f, 11f, Mansion.UpperY), (30.8f, 10f, Mansion.UpperY), (34f, 10f, Mansion.UpperY), (41.9f, 4f, Mansion.UpperY)], []),
         "down to the pantry" => new(new Vector3(34f, Mansion.UpperY, 10f),
             [(30f, 10f, Mansion.UpperY), (30f, 24f, Mansion.UpperY), (22f, 23.6f, Mansion.UpperY), (22f, 15f, 0f), (25.6f, 13.4f, 0f), (30f, 9.5f, 0f), (33.6f, 9.5f, 0f), (41f, 9.8f, 0f), (41f, 12.6f, 0f), (34f, 13f, 0f), (34f, 17.4f, 0f), (35f, 18.8f, 0f), (35f, 20.8f, 0f),
@@ -82,6 +82,12 @@ public sealed class MansionBotTests(ITestOutputHelper output)
 
             sim.Guards.Frozen = frozen;
             sim.Devices.Paused = false;
+        }
+
+        if (stretch.Start == PantryStart)
+        {
+            // Got upstairs, from beside a bed.
+            sim.Devices.Give(ItemKind.Card, CardLevel.Amber);
         }
 
         sim.Player.Place(sim.Level, stretch.Start, 0f);
@@ -127,6 +133,10 @@ public sealed class MansionBotTests(ITestOutputHelper output)
             && sim.Level.HasLineOfSight(sim.State, body.Position + Vector3.UnitY * 1.62f, sim.Player.Eye, body.Room);
     });
 
+    /// <summary>Whether a silenced shot here would wake somebody: nobody who means to go unnoticed fires one.</summary>
+    private static bool BesideASleeper(GameSim sim) => sim.People.All.Any(person => person.Def.Clip == "asleep" && sim.Figures.States[person.Figure] is FigureState body
+        && body.Room == sim.Player.Room && Vector3.Distance(body.Position, sim.Player.Position) < new SleepersDef([]).QuietShotMetres);
+
     private static string Where(GameSim sim) => $"at {sim.Player.Position:0.0} in {(sim.Player.Room < 0 ? "nowhere" : sim.Level.Rooms[sim.Player.Room].Def.Id)}";
 
     private static string NoticedBy(GameSim sim) => string.Join(" and ", sim.Guards.All.Where(guard => guard.HasSpotted && !sim.Figures.States[guard.Figure].IsDown).Take(2).Select(guard => sim.Level.Figures[guard.Figure].Def.Id));
@@ -160,7 +170,7 @@ public sealed class MansionBotTests(ITestOutputHelper output)
             bool Noticed() => sim.Guards.AlarmOn || sim.Guards.All.Any(guard => guard.HasSpotted && !sim.Figures.States[guard.Figure].IsDown);
             LairFighter bot = new(sim, BotSkill.NearPerfect with { Strafes = false }, (uint)n + 1u, 1)
             {
-                PullsTheTrigger = true, FightsWhen = n % 2 == 0 ? null : static () => false, Always = CommandButtons.Crouch, Stop = Noticed,
+                PullsTheTrigger = true, FightsWhen = n % 2 == 0 ? () => !BesideASleeper(sim) : static () => false, Always = CommandButtons.Crouch, Stop = Noticed,
             };
             ends[n] = "through";
             foreach ((float x, float z, float y) in stretch.Way)
@@ -181,6 +191,59 @@ public sealed class MansionBotTests(ITestOutputHelper output)
         output.WriteLine($"{name}, {clearance}:\n{string.Join("\n", ends.GroupBy(end => end).OrderByDescending(group => group.Count()).Select(group => $"  {group.Count()} {group.Key}"))}");
         int through = ends.Count(end => end == "through");
         Assert.True(through >= atLeast, $"{name} on {clearance} was crossed unnoticed {through} times in {tries}; {atLeast} were asked.");
+    }
+
+    /// <summary>"scent you out a bit more readily, forcing you to use biscuits": most who creep over the gardens are smelt, whoever is smelt and stays put is run down, hedges or no, and a biscuit apiece is the end of it.</summary>
+    [Fact]
+    public void TheDogs_FindWhoeverCrossesTheGardens()
+    {
+        const int runs = 12;
+        Stretch stretch = Find("the gardens");
+        (bool Smelt, bool Found, bool Fed, bool Wet)[] ends = new (bool, bool, bool, bool)[runs];
+        Parallel.For(0, runs, new ParallelOptions { MaxDegreeOfParallelism = 4 }, n =>
+        {
+            GameSim sim = Begin(Difficulty.SecretAgent, stretch, (uint)(n + 1) * 17u);
+            bool Smelt() => sim.Dogs.Any(dog => dog.Mood == DogMood.Tracking);
+            LairFighter bot = new(sim, BotSkill.NearPerfect with { Strafes = false }, (uint)n + 1u, 1) { FightsWhen = static () => false, Always = CommandButtons.Crouch, Stop = Smelt };
+            foreach ((float x, float z, float y) in stretch.Way)
+            {
+                if (!bot.GoTo(x, z, floorY: y))
+                {
+                    break;
+                }
+            }
+
+            ends[n].Smelt = Smelt();
+            for (int i = 0; i < 60 * 8 && !ends[n].Found && !sim.PlayerDead; i++)
+            {
+                Idle(sim, Step / 2f, CommandButtons.Crouch);
+                ends[n].Found |= sim.Dogs.Any(dog => dog.HasFound);
+                Assert.DoesNotContain(sim.Dogs, dog => dog.Position.Z is > 58.1f and < 60.9f);
+            }
+
+            // Standing in the canal is as good as a biscuit.
+            ends[n].Wet = !ends[n].Found && sim.Level.Rooms[sim.Player.Room].Def.Id == Mansion.Canal;
+
+            if (ends[n].Found && !sim.PlayerDead)
+            {
+                int dog = Enumerable.Range(0, sim.Dogs.Count).First(i => sim.Dogs[i].HasFound), slot = sim.Weapons.SlotOf("biscuit");
+                Idle(sim, 0.1f, CommandButtons.Crouch);
+                sim.Step(PlayerCommand.Idle with { SelectWeapon = slot + 1 }, Step);
+                for (int i = 0; i < 60 * 4 && !ends[n].Fed; i++)
+                {
+                    Vector3 to = sim.Dogs[dog].Position - sim.ViewEye;
+                    bool ready = sim.Weapons.CurrentIndex == slot && sim.Weapons.Phase == SilverSight.Sim.Weapons.WeaponPhase.Ready;
+                    sim.Step(new PlayerCommand(Vector2.Zero, MathF.IEEERemainder(MathF.Atan2(-to.X, -to.Z) - sim.Player.Yaw, MathF.Tau), MathF.Atan2(to.Y, new Vector2(to.X, to.Z).Length()) - sim.Player.Pitch, ready && i % 90 == 60 ? CommandButtons.Fire : CommandButtons.None), Step);
+                    ends[n].Fed = sim.Dogs[dog].Mood is DogMood.Fetching or DogMood.Eating;
+                }
+            }
+        });
+
+        int smelt = ends.Count(end => end.Smelt && !end.Wet), found = ends.Count(end => end.Found), fed = ends.Count(end => end.Fed);
+        output.WriteLine($"of {runs}: smelt {smelt}, run down {found}, fed {fed}");
+        Assert.True(smelt >= runs / 2, $"smelt {smelt} of {runs}");
+        Assert.True(found >= smelt - 1, $"run down {found} of the {smelt} smelt");
+        Assert.True(fed >= found - 1, $"fed {fed} of the {found} run down");
     }
 
     /// <summary>A marksman left alive watches the gardens, and only finds whoever is lit or right under him: they can be crossed crouched and in the dark.</summary>

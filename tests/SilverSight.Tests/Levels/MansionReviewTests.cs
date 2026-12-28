@@ -225,7 +225,7 @@ public sealed class MansionReviewTests
             {
                 Vector3 at = dog.Position;
                 Assert.DoesNotContain(hedges, hedge => at.X > hedge.Min.X && at.X < hedge.Max.X && at.Z > hedge.Min.Z && at.Z < hedge.Max.Z);
-                Assert.True(Vector3.Distance(at, sim.Figures.States[sim.Guards.All[dog.Handler].Figure].Position) < 4.5f, $"left behind at {at}");
+                Assert.True(Vector3.Distance(at, sim.Figures.States[sim.Guards.All[dog.Handler].Figure].Position) < GameSim.ScoutMetres + 6f, $"left behind at {at}");
             }
         }
     }

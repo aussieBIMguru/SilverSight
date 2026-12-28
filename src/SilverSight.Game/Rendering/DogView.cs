@@ -9,8 +9,8 @@ using N = System.Numerics;
 namespace SilverSight.Game.Rendering;
 
 /// <summary>
-/// Draws the dogs (<see cref="DogDef"/>; MANSION, R49) from where the sim says each is and what it is about: trotting at
-/// heel, nose down on a trail, busy with a biscuit, or off at a run with nobody to hold it. And the lead, while somebody holds it.
+/// Draws the dogs (<see cref="DogDef"/>; MANSION, R49) from where the sim says each is and what it is about: out ahead
+/// of its handler, nose down on a trail, barking at whoever it has found, busy with a biscuit, or off for good.
 /// </summary>
 public sealed class DogView : IDisposable
 {
@@ -20,7 +20,7 @@ public sealed class DogView : IDisposable
     /// <summary>How far its head hangs, in radians, nose up being positive: at heel, on a trail, and at a biscuit.</summary>
     public const float HeadAtHeel = -0.1f, HeadOnTrail = -0.95f, HeadEating = -1.25f;
 
-    private const float LegMetres = 0.36f, LeadThick = 0.014f, HandMetres = 0.95f;
+    private const float LegMetres = 0.36f;
 
     private const string Tan = "dog_tan", Saddle = "dog_black", Collar = "cloth_red", Dark = "gun_black";
 
@@ -28,8 +28,8 @@ public sealed class DogView : IDisposable
 
     private struct Now
     {
-        public bool There, Held;
-        public Vector3 At, Hand;
+        public bool There, Found;
+        public Vector3 At;
         public float Yaw, Speed, Mood;
         public DogMood Doing;
         public int Room;
@@ -38,7 +38,6 @@ public sealed class DogView : IDisposable
     private readonly Now[] _now;
     private readonly float[] _stride;
     private readonly Part[] _body, _head, _leg, _tail;
-    private readonly Part _lead;
     private double _drawnAt;
 
     /// <summary>Builds the one dog. A level with none draws nothing.</summary>
@@ -60,7 +59,6 @@ public sealed class DogView : IDisposable
         ];
         _leg = [Box(Tan, -0.045f, -LegMetres, -0.05f, 0.045f, 0.06f, 0.05f), Box(Tan, -0.045f, -LegMetres, -0.1f, 0.045f, -LegMetres + 0.06f, 0.05f)];
         _tail = [Box(Saddle, -0.035f, -0.04f, 0f, 0.035f, 0.035f, 0.38f)];
-        _lead = Box(Dark, -0.5f, -0.5f, -0.5f, 0.5f, 0.5f, 0.5f);
     }
 
     /// <summary>Takes from the sim where each is. Called before every redraw.</summary>
@@ -75,10 +73,9 @@ public sealed class DogView : IDisposable
             }
 
             SilverSight.Sim.Actors.FigureState man = sim.Figures.States[sim.Guards.All[dog.Handler].Figure];
-            N.Vector3 hand = man.Position + new N.Vector3(MathF.Cos(man.Yaw) * 0.28f, HandMetres, -MathF.Sin(man.Yaw) * 0.28f);
             _now[i] = new Now
             {
-                There = !man.Absent, Held = dog.Mood != DogMood.Leaving && !man.IsDown && N.Vector3.Distance(dog.Position, man.Position) < GameSim.LeadMetres + 0.8f, At = dog.Position.ToXna(), Hand = hand.ToXna(), Yaw = dog.Yaw, Speed = dog.Speed, Mood = dog.MoodSeconds, Doing = dog.Mood,
+                There = !man.Absent, Found = dog.HasFound, At = dog.Position.ToXna(), Yaw = dog.Yaw, Speed = dog.Speed, Mood = dog.MoodSeconds, Doing = dog.Mood,
                 Room = sim.Level.FindRoom(dog.Position + N.Vector3.UnitY * 0.4f, man.Room),
             };
         }
@@ -102,16 +99,7 @@ public sealed class DogView : IDisposable
             world.SetFog(fogOf(now.Room));
             world.SetFacingLight(Vector3.Normalize(new Vector3(0.3f, 1f, 0.2f)), 0.6f);
             Vector3 light = LightSampler.At(level, state, new N.Vector3(now.At.X, now.At.Y + 0.5f, now.At.Z), N.Vector3.Zero, now.Room).ToXna();
-            triangles += DrawDog(device, world, now, _stride[i], light, (float)simSeconds, out Vector3 collar);
-            if (now.Held)
-            {
-                // The lead: a line from the collar to the hand.
-                Vector3 along = now.Hand - collar;
-                float far = MathF.Max(0.05f, along.Length()), flat = MathF.Sqrt(along.X * along.X + along.Z * along.Z);
-                Matrix line = Matrix.CreateScale(LeadThick, LeadThick, far) * Matrix.CreateRotationX(MathF.Atan2(along.Y, flat)) * Matrix.CreateRotationY(MathF.Atan2(-along.X, -along.Z))
-                    * Matrix.CreateTranslation(collar + along / 2f);
-                triangles += Draw(device, world, _lead, line, light);
-            }
+            triangles += DrawDog(device, world, now, _stride[i], light, (float)simSeconds);
         }
 
         world.SetFacingLight(Vector3.Up, 0f);
@@ -120,7 +108,7 @@ public sealed class DogView : IDisposable
         return triangles;
     }
 
-    private int DrawDog(GraphicsDevice device, WorldEffect world, in Now now, float stride, Vector3 light, float seconds, out Vector3 collar)
+    private int DrawDog(GraphicsDevice device, WorldEffect world, in Now now, float stride, Vector3 light, float seconds)
     {
         Matrix placed = Matrix.CreateRotationY(now.Yaw) * Matrix.CreateTranslation(now.At);
         bool eats = now.Doing == DogMood.Eating && now.Speed < 0.2f;
@@ -130,14 +118,13 @@ public sealed class DogView : IDisposable
         int triangles = Draw(device, world, _body, body, light);
 
         float nod = eats ? 0.09f * MathF.Sin(seconds * 9f) : now.Doing == DogMood.Tracking ? 0.07f * MathF.Sin(seconds * 6f) : 0f;
-        float pitch = (eats ? HeadEating : now.Doing == DogMood.Tracking ? HeadOnTrail : HeadAtHeel) + nod;
+        float pitch = (eats ? HeadEating : now.Found ? HeadAtHeel + 0.25f : now.Doing == DogMood.Tracking ? HeadOnTrail : HeadAtHeel) + nod;
         Matrix head = Matrix.CreateRotationX(pitch) * Matrix.CreateTranslation(0f, 0.55f, -0.37f) * body;
         triangles += Draw(device, world, _head, head, light);
-        collar = Vector3.Transform(new Vector3(0f, 0.06f, 0.05f), head);
 
         // It wags for a biscuit.
         float wag = eats ? 0.7f * MathF.Sin(seconds * 16f) : 0.16f * MathF.Sin(seconds * 5f);
-        Matrix tail = Matrix.CreateRotationX(now.Doing == DogMood.AtHeel ? 0.75f : -0.2f) * Matrix.CreateRotationY(wag) * Matrix.CreateTranslation(0f, 0.57f, 0.35f) * body;
+        Matrix tail = Matrix.CreateRotationX(now.Doing == DogMood.Scouting ? 0.75f : -0.2f) * Matrix.CreateRotationY(wag) * Matrix.CreateTranslation(0f, 0.57f, 0.35f) * body;
         triangles += Draw(device, world, _tail, tail, light);
 
         for (int leg = 0; leg < 4; leg++)
@@ -177,7 +164,7 @@ public sealed class DogView : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
-        foreach (Part part in (Part[])[.. _body, .. _head, .. _leg, .. _tail, _lead])
+        foreach (Part part in (Part[])[.. _body, .. _head, .. _leg, .. _tail])
         {
             part.Mesh.Dispose();
         }

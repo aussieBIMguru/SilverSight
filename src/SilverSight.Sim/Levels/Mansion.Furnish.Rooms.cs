@@ -9,11 +9,11 @@ public static partial class Mansion
     private static void FurnishUpstairs(LevelBuilder b)
     {
         // The west side: a bedroom, its bathroom and dressing room, the next bedroom, a sitting room, and where the trunks go.
-        new Fitter(b, BedNorth).Bed(0.2f, 3f, 2.3f, 4.6f, true, "cloth_blue").LampTable(0.4f, 2.5f).LampTable(0.4f, 5.1f).Rug(2.6f, 2.4f, 6f, 5.4f).Wardrobe(5.6f, 0.05f, 7.8f, 0.65f).Dresser(Side.North, 9.8f).Window(Side.North, 3.6f, "cloth_blue")
+        new Fitter(b, BedNorth).Bed(0.2f, 3f, 2.3f, 4.6f, true, "cloth_blue").LampTable(0.4f, 2.5f).LampTable(0.4f, 5.1f, true).Solid(0.15f, 5.35f, 0.65f, 5.95f, 0.62f, "wood_polished", 0.8f).Rug(2.6f, 2.4f, 6f, 5.4f).Wardrobe(5.6f, 0.05f, 7.8f, 0.65f).Dresser(Side.North, 9.8f).Window(Side.North, 3.6f, "cloth_blue")
             .Solid(2.45f, 3.3f, 2.95f, 4.3f, 0.5f, "luggage", 0.8f).Chair(10.9f, 2.4f, Side.East, "cloth_blue").Hang(Side.East, 3.4f, 1.3f, 1.1f, 2.4f, "painting_landscape").Hang(Side.West, 3.8f, 1.2f, 1.5f, 2.5f, "painting_still").Window(Side.West, 6.6f, "cloth_blue");
         new Fitter(b, BathWest).Bath(0.05f, 9.2f, false).Basin(Side.South, 5.4f).Lavatory(Side.North, 5.6f).Window(Side.West, 11.2f, "cloth_white").Show(4.6f, 8.34f, 4.9f, 8.44f, 1f, 1.6f, "cloth_white", 0.6f).Show(1f, 9.4f, 1.9f, 10.8f, 0f, 0.02f, "cloth_white", 0.9f);
 
-        // Whoever dresses here has left his coat over the chest, with his card for the security room beside it.
+        // Whoever dresses here has left his coat over the chest.
         new Fitter(b, Dressing).Wardrobe(7.4f, 11.4f, 9.4f, 11.97f).Wardrobe(9.5f, 11.4f, 11.5f, 11.97f).Dresser(Side.North, 10.9f).Chair(7.7f, 8.75f, Side.North, "coat_mac").Show(10.35f, 8.4f, 10.7f, 8.75f, 0.87f, 0.95f, "coat_mac", 0.6f).Rug(8f, 9.2f, 10.8f, 10.9f);
         new Fitter(b, BedWest).Bed(0.2f, 14f, 2.3f, 15.6f, true, "cloth_green").LampTable(0.4f, 13.5f).LampTable(0.4f, 16.1f).Rug(2.6f, 13.4f, 6f, 16.4f).Wardrobe(8f, 19.35f, 10.4f, 19.97f).Dresser(Side.North, 8.4f).Chair(10.9f, 13.2f, Side.East, "cloth_green")
             .Window(Side.West, 18f, "cloth_green").Hang(Side.West, 14.8f, 1.2f, 1.5f, 2.5f, "painting_landscape").Hang(Side.South, 3f, 1.4f, 1.1f, 2.5f, "painting_portrait").Solid(1f, 19.2f, 2.4f, 19.9f, 0.5f, "luggage", 0.8f);
@@ -32,7 +32,7 @@ public static partial class Mansion
         new Fitter(b, MaidCloset).Solid(26.35f, 0.4f, 26.9f, 3.4f, 2f, "shelf_goods", 1.6f).Solid(31.3f, 0.3f, 31.95f, 1.6f, 0.9f, "metal_panel", 0.9f).Show(31.5f, 2.4f, 31.6f, 2.5f, 0f, 1.5f, "joinery", 0.5f).Show(31.3f, 2.9f, 31.7f, 3.3f, 0f, 0.35f, "gun_steel", 0.4f);
 
         // The east: the guest room and its bathroom, and the linen.
-        new Fitter(b, Guest).Bed(41.6f, 15f, 43.8f, 16.6f, false, "cloth_berry").LampTable(43.6f, 14.4f, true).LampTable(43.6f, 17.2f).Rug(38.2f, 14.2f, 41.4f, 17.4f).Solid(35.6f, 12.35f, 37.4f, 12.95f, 0.78f, "wood_polished", 1.2f).Chair(36.5f, 13.3f, Side.South, "cloth_berry").Wardrobe(39f, 18.35f, 41.2f, 18.97f)
+        new Fitter(b, Guest).Bed(41.6f, 15f, 43.8f, 16.6f, false, "cloth_berry").LampTable(43.6f, 14.4f, true).Solid(43.35f, 13.55f, 43.85f, 14.15f, 0.62f, "wood_polished", 0.8f).LampTable(43.6f, 17.2f).Rug(38.2f, 14.2f, 41.4f, 17.4f).Solid(35.6f, 12.35f, 37.4f, 12.95f, 0.78f, "wood_polished", 1.2f).Chair(36.5f, 13.3f, Side.South, "cloth_berry").Wardrobe(39f, 18.35f, 41.2f, 18.97f)
             .Dresser(Side.North, 40.2f).Hang(Side.North, 36.5f, 1.2f, 1.2f, 2.4f, "painting_landscape").Hang(Side.East, 15.8f, 1.2f, 1.5f, 2.5f, "painting_still").Solid(41.1f, 15.3f, 41.5f, 16.3f, 0.5f, "luggage", 0.8f);
         new Fitter(b, GuestBath).Bath(32.35f, 19.6f, false).Lavatory(Side.North, 38.2f).Basin(Side.East, 21f).Show(33.3f, 19.9f, 34.1f, 21.2f, 0f, 0.02f, "cloth_white", 0.9f);
         new Fitter(b, Linen).Solid(36f, 25f, 36.6f, 30f, 2f, "shelf_goods", 2f).Solid(40f, 23f, 40.6f, 28f, 2f, "shelf_goods", 2f).Solid(33f, 30.2f, 34.6f, 31.6f, 0.9f, "cloth_white", 1f).Solid(42.8f, 30f, 43.8f, 31.4f, 1.9f, "boiler_grey", 1.4f).Show(38f, 22.34f, 39.6f, 22.4f, 0.6f, 1.9f, "cloth_white", 1f);

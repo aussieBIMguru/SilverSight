@@ -4,14 +4,14 @@ using SilverSight.Sim.World;
 namespace SilverSight.Sim.Levels;
 
 // Who is at the house tonight: marksmen over the gardens, men with torches and two with dogs in them, a night watch
-// indoors, two guests asleep, and the Meridian's own people underneath. Every number of them is a first guess.
+// indoors, three guests asleep, and the Meridian's own people underneath. Every number of them is a first guess.
 public static partial class Mansion
 {
     /// <summary>The marksmen: four on every clearance, a fifth from Secret Agent and a sixth on Covert.</summary>
     public static IReadOnlyList<string> Snipers { get; } = ["sniper.roof.w", "sniper.roof.e", "sniper.balcony", "sniper.leads", "sniper.folly", "sniper.hide"];
 
     /// <summary>The guests asleep upstairs.</summary>
-    public static IReadOnlyList<string> Sleepers { get; } = ["guest.north", "guest.east"];
+    public static IReadOnlyList<string> Sleepers { get; } = ["guest.north", "guest.east", "guest.west"];
 
     /// <summary>The cameras over the upper landing, and the box in the security room that feeds them.</summary>
     public static IReadOnlyList<string> Cameras { get; } = ["cam.landing.n", "cam.landing.s", "cam.landing.e"];
@@ -55,16 +55,17 @@ public static partial class Mansion
         Man(b, "torch.e", GardenNorthEast, (40f, 54f), FaceSouth, "agent", Outdoors, true, (GardenNorthEast, 50f, 42f, FaceWest));
         Man(b, "torch.t", TerraceEast, (38f, 36f), FaceSouth, "agent", Outdoors, true, (TerraceWest, 14f, 36.4f, FaceSouth));
 
-        // The attic and the upper floor: a smoker at the far end, one who walks the landing with a card for the security room on him, one at the screens, and more behind the doors.
+        // The attic and the upper floor: a smoker at the far end, one with his back to the sitting-room door and his hands to the fire, one who walks the landing, one at the screens, and more behind the doors.
         Man(b, "upper.walk", UpperNorth, (22f, 6.2f), FaceSouth, "agent", House, true, (UpperWest, 14f, 15f, FaceEast), (UpperSouth, 22f, 24f, FaceNorth), (UpperEast, 30f, 15f, FaceWest));
         Man(b, "security.watch", Security, (38f, 1.9f), FaceNorth, "agent", House, false);
         Man(b, "upper.second", UpperSouth, (18f, 24f), FaceWest, FromSecret, House, true, (Master, 21.6f, 29f, FaceSouth));
         Man(b, "security.second", Security, (40.4f, 9f), FaceWest, FromSecret, House, false);
-        Man(b, "sitting.watch", Sitting, (7f, 24.6f), FaceSouth, FromSecret, House, true, (BedWest, 7f, 17.6f, FaceSouth));
+        Man(b, "sitting.watch", Sitting, (2.5f, 23.6f), FaceWest, FromSecret, House, false);
         Man(b, "attic.second", AtticNorth, (30.4f, 5.4f), FaceEast, FromCovert, House, true, (AtticNorth, 24.6f, 10.6f, FaceSouth));
         Man(b, "attic.smoker", Attic, (37f, 26f), FaceEast, "agent", House, true, (Attic, 30f, 14.4f, FaceNorth));
         b.Asleep(Sleepers[0], BedNorth, new Vector3(1.2f, UpperY + 0.55f, 3.8f), FaceWest, "coat_man");
         b.Asleep(Sleepers[1], Guest, new Vector3(42.8f, UpperY + 0.55f, 15.8f), FaceEast, "coat_woman");
+        b.Asleep(Sleepers[2], BedWest, new Vector3(1.2f, UpperY + 0.55f, 14.8f), FaceWest, "coat_woman");
 
         // The ground floor. They have shoes the floor knows.
         Man(b, "ground.walk", RingSouth, (18f, 23.8f), FaceEast, "agent", House, true, (RingEast, 30f, 15f, FaceWest), (RingNorth, 22f, 6.4f, FaceSouth), (RingWest, 14f, 14f, FaceEast));
@@ -112,11 +113,8 @@ public static partial class Mansion
             b.Pad(route[^1], round[i].Room, On(b, round[i].Room, round[i].X, round[i].Z), round[i].Yaw);
         }
 
-        b.Guard(id, room, On(b, room, at.X, at.Z), yaw, new GuardDef(id == "butler" ? GuardKind.Officer : GuardKind.Soldier, [.. route], Carries: CardOn(id)) { From = from, Torch = torch }, outfit);
+        b.Guard(id, room, On(b, room, at.X, at.Z), yaw, new GuardDef(id == "butler" ? GuardKind.Officer : GuardKind.Soldier, [.. route]) { From = from, Torch = torch }, outfit);
     }
-
-    /// <summary>Who has a card on him: the man on the landing the security room's, and the butler his own, which opens the study.</summary>
-    private static CardLevel CardOn(string id) => id switch { "upper.walk" => CardLevel.Blue, "butler" => CardLevel.Amber, _ => CardLevel.None };
 
     private static Vector3 On(LevelBuilder b, string room, float x, float z) => new(x, b.RoomOf(room)?.FloorY ?? 0f, z);
 }

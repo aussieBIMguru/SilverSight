@@ -14,6 +14,9 @@ public sealed record HackDef(HackStep[] Steps, string Gives)
     /// <summary>How near the first step's switch the player must come for it to begin, in metres.</summary>
     public float BeginsWithin { get; init; } = 3.5f;
 
+    /// <summary>True for it to begin only in the room the first switch is in: nearness goes through walls and floors, and a joke doesn't (MANSION's bust was remarked on from the bedroom over it).</summary>
+    public bool OnlyInItsRoom { get; init; }
+
     /// <summary>Seconds the switches are dead after a wrong one. A first guess.</summary>
     public float DeadSeconds { get; init; } = 4f;
 

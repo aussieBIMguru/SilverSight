@@ -16,7 +16,7 @@ public sealed class DogTests
     private static readonly PlayerCommand Ahead = new(new Vector2(0f, 1f), 0f, 0f, CommandButtons.None);
 
     /// <summary>A lawn 60 m by 20 with a stream across it at x 40 to 43, and a short-sighted handler with a dog who walks from x 8 to x 15.</summary>
-    private static GameSim Lawn(Vector3 player, float yaw = -90f, bool gunAway = true)
+    private static GameSim Lawn(Vector3 player, float yaw = -90f, bool gunAway = true, bool two = false)
     {
         LevelBuilder b = new("lawn");
         b.Box("lawn", 0f, 0f, 40f, 20f, 0f, 4f, Look, r => r with { Ambient = Dark, OpenSky = true });
@@ -27,7 +27,12 @@ public sealed class DogTests
         b.Pad("west", "lawn", new Vector3(8f, 0f, 10f), 90f);
         b.Pad("east", "lawn", new Vector3(15f, 0f, 10f), 90f);
         b.Guard("handler", "lawn", new Vector3(8f, 0f, 10f), 90f, Soldier("west", "east"));
-        LevelDef def = b.Build() with { Dogs = [new DogDef("rex", "handler") { Ground = ["lawn", "far"] }] };
+        if (two)
+        {
+            b.Guard("second", "lawn", new Vector3(8f, 0f, 14f), 90f, Soldier());
+        }
+
+        LevelDef def = b.Build() with { Dogs = [new DogDef("rex", "handler") { Ground = ["lawn", "far"] }, .. two ? (DogDef[])[new DogDef("queenie", "second") { Ground = ["lawn", "far"] }] : []] };
         Assert.Empty(b.Problems);
         GameSim sim = new(Level.Build(def), player, yaw * MathF.PI / 180f, guardTuning: Quiet with { SightMetres = 2f }, loadout: [Arsenal.Krieg, Arsenal.Biscuit, Arsenal.Grenade]);
         if (gunAway)
@@ -45,81 +50,126 @@ public sealed class DogTests
         sim.Step(new PlayerCommand(Vector2.Zero, yaw, MathF.Asin(to.Y) - sim.Player.Pitch, CommandButtons.None), Step);
     }
 
+    /// <summary>Throws a biscuit at a place, once it is in the hand.</summary>
+    private static void Throw(GameSim sim, Vector3 at)
+    {
+        int slot = sim.Weapons.SlotOf(Arsenal.Biscuit.Id);
+        for (int i = 0; i < 90 && !(sim.Weapons.CurrentIndex == slot && sim.Weapons.Phase == WeaponPhase.Ready); i++)
+        {
+            sim.Step(i == 0 ? PlayerCommand.Idle with { SelectWeapon = slot + 1 } : PlayerCommand.Idle, Step);
+        }
+
+        TurnTo(sim, at);
+        sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Fire }, Step);
+        sim.Step(PlayerCommand.Idle, Step);
+    }
+
+    /// <summary>"scent you out a bit more readily ... they hone right in on you if they catch you": along the trail, up to the player, and there it stands and barks until its handler comes.</summary>
     [Fact]
-    public void ItComesOnTheTrail_Barks_AndBringsItsHandlerAfterThePlayer()
+    public void ItRunsThePlayerDown_StandsOff_AndItsBarkingBringsItsHandler()
     {
         GameSim sim = Lawn(new Vector3(18f, 0f, 10f));
         Run(sim, 2.5f, Ahead);
         float went = sim.Player.Position.X;
         Assert.True(went > 24f, $"only got to {went}");
-        RunUntil(sim, () => sim.Dogs[0].Mood == DogMood.Tracking, 25f);
-        Assert.True(sim.Dogs[0].Mood == DogMood.Tracking, $"{sim.Dogs[0].Mood}, handler {sim.Guards.All[0].Mind} spotted {sim.Guards.All[0].HasSpotted}: {string.Join(";", sim.Messages)}");
+        Assert.True(RunUntil(sim, () => sim.Dogs[0].Mood == DogMood.Tracking, 15f) > 0f, "it never had the scent");
         Assert.Contains(sim.Events, e => e.Kind == SimEventKind.DogBarked);
         Assert.Contains("A DOG HAS YOUR SCENT", sim.Messages);
-        Assert.True(RunUntil(sim, () => Body(sim, 0).Position.X > went - 5f, 15f) > 0f, "its handler never came");
-        Assert.True(Vector3.Distance(sim.Dogs[0].Position, Body(sim, 0).Position) < GameSim.LeadMetres + 1f, "off its lead");
+        Assert.True(RunUntil(sim, () => sim.Dogs[0].HasFound, 8f) > 0f, "it never came");
+        Assert.Contains("THE DOG HAS FOUND YOU", sim.Messages);
+        for (int i = 0; i < 120; i++)
+        {
+            Run(sim, Step);
+            Assert.True(PlanDistance(sim.Dogs[0].Position, sim.Player.Position) > 1f, "it is on top of the player");
+        }
+
+        Assert.True(RunUntil(sim, () => PlanDistance(Body(sim, 0).Position, sim.Player.Position) < 6f, 20f) > 0f, "its handler never came");
     }
 
+    /// <summary>"Maybe dogs run ahead of their owners to scout ahead".</summary>
     [Fact]
-    public void NobodyWalkedThere_AndItStaysAtHeel()
+    public void WithNobodyThere_ItScoutsAhead_AndSaysNothing()
     {
-        GameSim sim = Lawn(new Vector3(30f, 0f, 10f));
-        Run(sim, 10f);
-        Assert.Equal(DogMood.AtHeel, sim.Dogs[0].Mood);
+        GameSim sim = Lawn(new Vector3(38f, 0f, 1f));
+        float ahead = 0f;
+        for (int i = 0; i < 60 * 12; i++)
+        {
+            Run(sim, Step);
+            Assert.Equal(DogMood.Scouting, sim.Dogs[0].Mood);
+            ahead = MathF.Max(ahead, PlanDistance(sim.Dogs[0].Position, Body(sim, 0).Position));
+        }
+
+        Assert.InRange(ahead, 3f, GameSim.ScoutMetres + 3f);
         Assert.DoesNotContain(sim.Events, e => e.Kind == SimEventKind.DogBarked);
+    }
+
+    /// <summary>It winds somebody who has not moved at all, from further than it smells a footprint.</summary>
+    [Fact]
+    public void ItWindsSomebodyNearby_WhoHasLeftNoTrail()
+    {
+        GameSim sim = Lawn(new Vector3(26f, 0f, 10f));
+        Assert.True(RunUntil(sim, () => sim.Dogs[0].Mood == DogMood.Tracking, 20f) > 0f, "it never knew");
+        Assert.True(PlanDistance(sim.Dogs[0].Position, sim.Player.Position) > GameSim.SniffMetres, "it had to come right up");
     }
 
     [Fact]
     public void WaterEndsTheTrail()
     {
         GameSim sim = Lawn(new Vector3(18f, 0f, 10f));
-        Assert.True(RunUntil(sim, () => sim.Player.Position.X > 50f, 30f, Ahead) > 0f);
+        Assert.True(RunUntil(sim, () => sim.Player.Position.X > 57f, 30f, Ahead) > 0f);
         RunUntil(sim, () => sim.Dogs[0].Mood == DogMood.Tracking, 25f);
-        Assert.True(sim.Dogs[0].Mood == DogMood.Tracking, $"{sim.Dogs[0].Mood}, handler {sim.Guards.All[0].Mind} spotted {sim.Guards.All[0].HasSpotted}: {string.Join(";", sim.Messages)}");
-        Assert.True(RunUntil(sim, () => sim.Dogs[0].Mood == DogMood.AtHeel, 40f) > 0f, "it never lost it");
+        Assert.True(sim.Messages.Contains("A DOG HAS YOUR SCENT"), $"{sim.Dogs[0].Mood}: {string.Join(";", sim.Messages)}");
+        Assert.True(RunUntil(sim, () => sim.Dogs[0].Mood == DogMood.Scouting, 40f) > 0f, "it never lost it");
         Assert.Contains("THE DOG HAS LOST YOU", sim.Messages);
         Assert.True(sim.Dogs[0].Position.X < 43f, "it crossed the water");
         Run(sim, 5f);
-        Assert.Equal(DogMood.AtHeel, sim.Dogs[0].Mood);
+        Assert.Equal(DogMood.Scouting, sim.Dogs[0].Mood);
     }
 
+    /// <summary>"If you throw a biscuit theyll hunt that out first as well ... they become checked out": off the trail, over to the biscuit, and then no use to anybody.</summary>
     [Fact]
-    public void ABiscuitStopsIt_AndItForgets()
+    public void ABiscuitComesFirst_EvenOnTheTrail_AndThenItIsOutOfIt()
     {
         GameSim sim = Lawn(new Vector3(18f, 0f, 10f), gunAway: false);
         Run(sim, 2.5f, Ahead);
-        RunUntil(sim, () => sim.Dogs[0].Mood == DogMood.Tracking && Vector3.Distance(sim.Dogs[0].Position, sim.Player.Position) < 8f, 30f);
-        Assert.Equal(DogMood.Tracking, sim.Dogs[0].Mood);
-        sim.Step(PlayerCommand.Idle with { SelectWeapon = sim.Weapons.SlotOf(Arsenal.Biscuit.Id) + 1 }, Step);
-        Run(sim, 0.8f);
-        TurnTo(sim, sim.Dogs[0].Position + Vector3.UnitY * 0.4f);
-        sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Fire }, Step);
-        Assert.True(RunUntil(sim, () => sim.Dogs[0].Mood == DogMood.Eating, 4f) > 0f, "it was not tempted");
+        Assert.True(RunUntil(sim, () => sim.Dogs[0].Mood == DogMood.Tracking, 15f) > 0f);
+        Vector3 away = sim.Player.Position + new Vector3(-4f, 0f, -6f);
+        Throw(sim, away);
+        Assert.True(RunUntil(sim, () => sim.Dogs[0].Mood == DogMood.Fetching, 4f) > 0f, "it was not tempted");
+        Assert.Single(sim.Thrown);
+        Vector3 biscuit = sim.Thrown[0].Position;
+        Assert.True(RunUntil(sim, () => sim.Dogs[0].Mood == DogMood.Eating, 6f) > 0f, "it never got there");
+        Assert.True(PlanDistance(sim.Dogs[0].Position, biscuit) < 1f, "it ate it from across the lawn");
+        Run(sim, Step * 2f);
+        Assert.Empty(sim.Thrown);
         Assert.Contains("GOOD DOG", sim.Messages);
         Assert.Equal(Arsenal.Biscuit.MagazineSize - 1, sim.Weapons.Slots[sim.Weapons.SlotOf(Arsenal.Biscuit.Id)].Magazine);
-        Assert.Empty(sim.Thrown);
-        Run(sim, GameSim.BiscuitSeconds + 1f);
-        Assert.Equal(DogMood.AtHeel, sim.Dogs[0].Mood);
-    }
 
-    /// <summary>He used to walk on while it ate, and the lead reached seven metres.</summary>
-    [Fact]
-    public void ItsHandlerWaits_WhileItEats()
-    {
-        GameSim sim = Lawn(new Vector3(18f, 0f, 14f), yaw: 90f, gunAway: false);
-        sim.Step(PlayerCommand.Idle with { SelectWeapon = sim.Weapons.SlotOf(Arsenal.Biscuit.Id) + 1 }, Step);
-        Run(sim, 0.8f);
-        RunUntil(sim, () => Body(sim, 0).Position.X > 11f, 20f);
-        TurnTo(sim, sim.Dogs[0].Position + Vector3.UnitY * 0.4f);
-        sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Fire }, Step);
-        Assert.True(RunUntil(sim, () => sim.Dogs[0].Mood == DogMood.Eating, 4f) > 0f, "it was not tempted");
-        for (int i = 0; i < 60 * 11; i++)
+        // The player walks about under its nose, and it is all one to it, until long after.
+        for (int i = 0; i < 60 * (int)(GameSim.BiscuitSeconds + GameSim.FullSeconds - 2f); i++)
         {
-            Run(sim, Step);
-            Assert.True(PlanDistance(sim.Dogs[0].Position, Body(sim, 0).Position) < GameSim.LeadMetres + 0.3f, $"the lead is {PlanDistance(sim.Dogs[0].Position, Body(sim, 0).Position):0.0} m after {i / 60f:0.0} s");
+            Run(sim, Step, PlayerCommand.Idle with { Move = new Vector2(0f, i / 60 % 2 == 0 ? 0.4f : -0.4f) });
+            Assert.True(sim.Dogs[0].Mood is DogMood.Eating or DogMood.Scouting, $"{sim.Dogs[0].Mood} after {i / 60f:0.0} s");
         }
     }
 
+    /// <summary>"one per dog so two cant hone in on one biscuit": the nearest has it, and the other wants one of its own.</summary>
+    [Fact]
+    public void OneBiscuit_IsOneDogs_AndTheOtherWantsItsOwn()
+    {
+        GameSim sim = Lawn(new Vector3(18f, 0f, 12f), yaw: 90f, gunAway: false, two: true);
+        Assert.True(RunUntil(sim, () => sim.Dogs.All(dog => dog.Mood == DogMood.Tracking), 15f) > 0f, "they never had the scent");
+        Throw(sim, new Vector3(13f, 0f, 12f));
+        Assert.True(RunUntil(sim, () => sim.Dogs.Any(dog => dog.Mood == DogMood.Fetching), 4f) > 0f, "neither was tempted");
+        for (int i = 0; i < 180; i++)
+        {
+            Run(sim, Step);
+            Assert.Equal(1, sim.Dogs.Count(dog => dog.Mood is DogMood.Fetching or DogMood.Eating));
+        }
+
+        Throw(sim, new Vector3(14f, 0f, 14f));
+        Assert.True(RunUntil(sim, () => sim.Dogs.All(dog => dog.Mood is DogMood.Fetching or DogMood.Eating), 5f) > 0f, "the second had none");
+    }
     [Fact]
     public void NothingHurtsOne_TheTriggerWillNotWorkOnIt_AndItRunsOffWhenItsHandlerIsDown()
     {

@@ -1,12 +1,13 @@
 namespace SilverSight.Sim.World;
 
 /// <summary>
-/// A dog on a lead with a guard (MANSION; Gavin, 28 Dec 2026: "guards with torches patrolling and dogs mighty be an
-/// interesting mechanic, like they hunt you down? i dont like the idea of hurting animals though"). It finds where the
-/// player has walked, follows it with its handler behind, and barks. It never bites, and nothing in the game can hurt it.
+/// A guard's dog (MANSION; Gavin, 28 Dec 2026: "guards with torches patrolling and dogs mighty be an
+/// interesting mechanic, like they hunt you down? i dont like the idea of hurting animals though"). It runs
+/// ahead of its handler, finds where the player is or has walked, runs them down and barks until somebody comes. A biscuit
+/// is the way out of it. It never bites, and nothing in the game can hurt it.
 /// </summary>
 /// <param name="Id">Its name.</param>
-/// <param name="Handler">The id of the guard who has the other end of the lead.</param>
+/// <param name="Handler">The id of the guard whose dog it is.</param>
 public sealed record DogDef(string Id, string Handler)
 {
     /// <summary>Ids of the rooms that hold a scent: the grounds, and not the house.</summary>

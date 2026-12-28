@@ -245,6 +245,8 @@ public enum SimEventKind
     LockTone,
     /// <summary>A dog on the player's trail barks (<c>DogDef</c>). Subject is which; Position its mouth.</summary>
     DogBarked,
+    /// <summary>Somebody asleep has stirred. Subject is the figure; Position where; Amount 1 if they have woken.</summary>
+    SleeperStirred,
     /// <summary>A dog has found a biscuit. Subject is which; Position where.</summary>
     DogFed,
 }

@@ -65,6 +65,7 @@ public sealed class Person
     internal PersonState Before;
     internal float FrightLeft;
     internal bool Unafraid;
+    internal bool Awake;
     internal float Speed;
     internal float ReplanIn;
     internal bool Warned;
@@ -145,7 +146,7 @@ public sealed partial class People
     public const float OffSeatMetres = 0.75f;
 
     /// <summary>How someone with nothing to fear holds themselves: standing, or sat down if the level sat them.</summary>
-    private static PoseClip RestOf(Person person) => person.Def.Clip is "sit" or "asleep" ? Poses.Find(person.Def.Clip) : Idle;
+    private static PoseClip RestOf(Person person) => person.Awake ? Cower : person.Def.Clip is "sit" or "asleep" ? Poses.Find(person.Def.Clip) : Idle;
 
     private readonly Level _level;
     private readonly LevelState _state;
@@ -622,6 +623,16 @@ public sealed partial class People
         }
     }
 
+    /// <summary>Somebody asleep has been woken: they sit up in bed with their hands over their head, and stay so.</summary>
+    public void Wake(int figure)
+    {
+        if (PersonOf(figure) is Person person)
+        {
+            person.Awake = true;
+            Frighten(person);
+        }
+    }
+
     /// <summary>Drops someone to the floor with their hands over their head. A held hostage is already as low as they can get.</summary>
     private void Frighten(Person person)
     {
@@ -643,7 +654,7 @@ public sealed partial class People
             person.Fleeing = !sat && !inBed && person.Before == PersonState.Calm && (Crowd is CrowdDef crowd ? !DropsFirst(crowd, person) && PlanWayOff(person) : PlanFlight(person));
             if (!person.Fleeing)
             {
-                _figures.Play(person.Figure, sat ? Poses.Find("sit_cower") : inBed ? Poses.Find("asleep") : Cower, 0.2f);
+                _figures.Play(person.Figure, sat ? Poses.Find("sit_cower") : inBed && !person.Awake ? Poses.Find("asleep") : Cower, 0.2f);
             }
         }
 

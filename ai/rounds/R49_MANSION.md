@@ -118,10 +118,29 @@ UNDERWORKS itself. Biting, or hurting, any animal. Swimming.
 
 **P5 (29 Dec 2026).** All of the above. Bots, 12 runs a stretch, fighting (Agent, Secret, Covert): the gardens 12, 12, 12; the attic and upstairs 12, 11, 12; down to the pantry 9, 11, 12; round to the study 9, 11, 12; underneath 12, 10, 12. Unseen: 3 to 8 in 12 on Agent and Secret, 6 to 9 in 24 on Covert. The rifles: 10, 12, 12. The park drew 25,000 flat triangles with the new front, over the budget of 20,000, because every fitting in the house was drawn with it; a room can now keep its fittings to itself (`RoomDef.SceneryInside`), and it draws 12,200. 4259 tests pass, one is skipped by design.
 
+**Gavin's second play, 29 Dec 2026:**
+
+- "radios a bit too helpful/chatty on this one, if he can cool it a bit on basics like finding a keycard etc."
+- "maybe just keycards in bedrooms and you have to sneak toa void waking them in their rooms specifically"
+- "dogs are OK but should scent you out a bit more readily, forcing you to use biscuits to distract them. If you throw a biscuit theyll hunt that out first as well, one per dog so two cant hone in on one biscuit,m they become checked out. Maybe dogs run ahead of their owners to scout ahead so you can biscuit decoy thme if needed, but they hone right in on you if they catch you and dont biscuit them before"
+- "the bust line triggered on 1F, we need it to happe in that specific room not before then as its a comic gag"
+
+| Point | Sort | What was done |
+|---|---|---|
+| Radio too helpful | Tuning | Eight of Hask's lines cut: the rifle left alive, dogs and water, where the switch is, whose card, the cameras, the stairs, the butler's pass, the way round to the study. What is left upstairs is that people are asleep and that the floor is wired. The briefing's notes now carry the two things worth knowing beforehand: passes are kept by the bed, and dogs lose a scent over water. Quill's biscuit line now says "One each. They don't share." |
+| Cards in bedrooms, sleepers | Design | Blue by the bed in the north-west bedroom, amber by the bed in the guest room, each under a lit lamp; nobody carries one now, and the dressing room and pantry have none. A third sleeper in the west bedroom. Running in the room wakes one in 0.7 s, walking within 5 m of the bed in 2.2 s, crouching never, short of climbing on the bed. A silenced shot within 7 m wakes them too. They stir first ("SOMEBODY STIRS"), and settle in 8 s if left alone; awake, they set off the alarm, or bring two men once it is cut (`SleepersDef`) |
+| Dogs scent more readily | Tuning | Footprints smelt from 6 → 8 m and for 60 → 75 s, and the player in person from 14 m |
+| Dogs run ahead | Design | Off the lead, up to 9 m ahead of the handler at 3.6 m/s |
+| They hone in | Design | A bark and 1.2 s to get a biscuit out, then 6.6 m/s (you run at 5.8). It stands off at 1.7 m and barks every 1.6 s while its handler comes. It never bites |
+| One biscuit, one dog | Design | The nearest dog claims it, runs to it even off your trail, eats for 45 s (12 before) and smells nothing for 45 s more. The other wants its own. Still three biscuits for two dogs |
+| The bust, heard upstairs | Bug | It went by distance alone, through the floor. Now only in the study (`HackDef.OnlyInItsRoom`); the test fails without it |
+
+**P6 (29 Dec 2026).** All of the above, with tests in `DogTests`, `MansionHouseTests` and `MansionBotTests`. Dogs also keep out of the water now unless there is a biscuit in it. The man in the sitting room stands at the fire with his back to you (he used to walk into the west bedroom, which has somebody asleep in it now). Bots, 12 runs a stretch, fighting (Agent, Secret, Covert): the gardens 12, 11, 12; the attic and upstairs, now by way of both beds, 12, 9, 10; down to the pantry 6, 11, 12; round to the study 11, 10, 12; underneath 12, 11, 12; the rifles 10, 12, 12. Unseen: 3 to 8 in 12 on Agent and Secret, 5 to 8 in 24 on Covert. Creeping over the gardens, every one of 12 was smelt; three got into the canal and were lost, nine were run down, and a biscuit called the dog off all nine. Every view is inside both budgets, 3.4 ms at worst for p99. 4270 tests pass, one is skipped by design.
+
 ## Result
 
-Playable from the rise to the way below: `.\dev.ps1 run --bay mansion`. Built, reviewed, played once by Gavin and reworked to his points. **He has not seen the rework.**
+Playable from the rise to the way below: `.\dev.ps1 run --bay mansion`. Built, reviewed, played twice by Gavin and reworked to his points each time. **He has not seen the second rework.**
 
-**Seen by Claude, as stills:** the front and roof, the gardens and the trees, most rooms on every floor, a gate, a card reader, the lit floor, the voice's first line. **Not seen:** the cloakroom, the gun room (but for a wall), the maid's closet and the upper washroom; the lit floor going out; a dog bolting; the bookcase opening; men through the study's windows; anything moving. **Not heard:** the theme, any voice, the bark.
+**Seen by Claude, as stills:** the front and roof, the gardens and the trees, most rooms on every floor, a gate, a card reader, the lit floor, the voice's first line, the three bedrooms with their sleepers and both cards. A dog running up, and standing off from, a player. **Not seen:** a dog at a biscuit; a sleeper waking; the cloakroom, the gun room (but for a wall), the maid's closet and the upper washroom; the lit floor going out; a dog bolting; the bookcase opening; men through the study's windows; anything moving. **Not heard:** the theme, any voice, the bark, a sleeper stirring.
 
 **Short of what was asked:** no bot has played it in one run from start to end.

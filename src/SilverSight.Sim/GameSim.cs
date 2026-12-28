@@ -343,6 +343,7 @@ public sealed partial class GameSim
         StepLock(stepSeconds);
         StepMouths(stepSeconds);
         StepDogs(stepSeconds);
+        StepSleepers(stepSeconds);
         StepPressure();
         StepDrops();
         StepLockdown();

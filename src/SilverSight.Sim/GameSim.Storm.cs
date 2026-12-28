@@ -110,6 +110,7 @@ public sealed partial class GameSim
     /// </summary>
     private void NoteShotHeard(Vector3 at, float metres)
     {
+        _shotCarried = MathF.Max(_shotCarried, metres);
         if (metres > GiveAwayAboveMetres)
         {
             ShotGiveAwayLeft = ShotGiveAwaySeconds;

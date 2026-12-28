@@ -48,7 +48,8 @@ public sealed partial class GameSim
         }
 
         if (!_hackBegun && hack.Steps.Length > 0 && ButtonIndex(hack.Steps[0].Switch) is >= 0 and int first
-            && Vector3.Distance(Player.Eye, Level.Def.Buttons[first].Position) <= hack.BeginsWithin)
+            && Vector3.Distance(Player.Eye, Level.Def.Buttons[first].Position) <= hack.BeginsWithin
+            && (!hack.OnlyInItsRoom || (Player.Room >= 0 && Level.Rooms[Player.Room].Def.Id == Level.Def.Buttons[first].Room)))
         {
             _hackBegun = true;
             BeginStep(hack);

@@ -151,6 +151,7 @@ public static partial class Mansion
 
         b.Lamp("security.lamp", Security, new Vector3(38f, UpperCeiling - 0.2f, 6f), Cool, 9f);
         b.BareLamp("bed.1.moon", BedNorth, new Vector3(1.5f, UpperY + 2.6f, 5f), Moon, 9f);
+        b.BareLamp("bed.1.lamp", BedNorth, new Vector3(0.8f, UpperY + 1.2f, 5.2f), Warm, 6f, breakable: true);
         b.BareLamp("bed.2.moon", BedWest, new Vector3(1.5f, UpperY + 2.6f, 17f), Moon, 9f);
         b.BareLamp("bath.w.moon", BathWest, new Vector3(1.2f, UpperY + 2.6f, 11f), Moon * 1.2f, 7f);
         b.Lamp("dressing.lamp", Dressing, new Vector3(9.4f, UpperCeiling - 0.2f, 10f), Warm, 5f);

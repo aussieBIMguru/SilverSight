@@ -60,8 +60,8 @@ public sealed class MansionHouseTests
 
     /// <summary>Each of the two doors wants its own card, and the card lying in the house for it is one the player can pick up.</summary>
     [Theory]
-    [InlineData("security.reader", "card.dressing", 31f, Mansion.UpperY, 11f)]
-    [InlineData("study.reader", "card.pantry", 7f, 0f, 13.4f)]
+    [InlineData("security.reader", Mansion.SecurityCard, 31f, Mansion.UpperY, 11f)]
+    [InlineData("study.reader", Mansion.StudyCard, 7f, 0f, 13.4f)]
     public void ADoorWithAReader_OpensToItsCard_AndNotWithout(string reader, string card, float x, float y, float z)
     {
         Vector3 feet = new(x, y, z);
@@ -71,10 +71,16 @@ public sealed class MansionHouseTests
         Vector3 lies = sim.Level.Def.Items.Single(item => item.Id == card).Position;
         foreach (Vector2 beside in (Vector2[])[new(0.9f, 0f), new(-0.9f, 0f), new(0f, 0.9f), new(0f, -0.9f)])
         {
-            sim.Player.Place(sim.Level, new Vector3(lies.X + beside.X, y, lies.Z + beside.Y), 0f);
+            Vector3 stands = new(lies.X + beside.X, Mansion.UpperY, lies.Z + beside.Y);
+            if (Built.FindRoom(stands + Vector3.UnitY, -1) < 0)
+            {
+                continue;
+            }
+
+            sim.Player.Place(sim.Level, stands, 0f);
             for (int i = 0; i < 30; i++)
             {
-                sim.Step(Towards(sim, lies, i > 5 ? CommandButtons.Use : CommandButtons.None) with { Move = new Vector2(0f, 0.6f) }, Step);
+                sim.Step(Towards(sim, lies, CommandButtons.Crouch | (i > 5 ? CommandButtons.Use : CommandButtons.None)) with { Move = new Vector2(0f, 0.6f) }, Step);
             }
         }
 
@@ -82,14 +88,111 @@ public sealed class MansionHouseTests
         Assert.True(Swipe(sim, reader, feet), $"holding {sim.Devices.Card}, it stayed shut");
     }
 
-    /// <summary>The second way to each card: the man who carries one, on every clearance.</summary>
+    /// <summary>"maybe just keycards in bedrooms": each lies in reach of somebody asleep, and nobody on his feet has one.</summary>
     [Fact]
-    public void SomebodyWhoIsAlwaysThere_CarriesEachCard()
+    public void EveryCard_LiesByASleeper_AndNobodyCarriesOne()
     {
-        Assert.Equal(CardLevel.Blue, Built.Def.Figures.Single(figure => figure.Id == "upper.walk").Guard!.Carries);
-        Assert.Equal(CardLevel.Amber, Built.Def.Figures.Single(figure => figure.Id == "butler").Guard!.Carries);
+        ItemDef[] cards = [.. Built.Def.Items.Where(item => item.Kind == ItemKind.Card)];
+        Assert.Equal([Mansion.SecurityCard, Mansion.StudyCard], cards.Select(card => card.Id));
+        Assert.All(cards, card => Assert.Contains(Built.Def.Figures, figure => figure.Clip == "asleep" && figure.Room == card.Room && Vector3.Distance(figure.Position, card.Position) < 2.5f));
+        Assert.DoesNotContain(Built.Def.Figures, figure => figure.Guard is { Carries: not CardLevel.None });
+    }
+
+    /// <summary>To the card and away again on crouched feet, and the sleeper never stirs. At a walk they wake, and at a run sooner; and the house hears of it.</summary>
+    [Theory]
+    [InlineData(Mansion.SecurityCard, 0, 9f, 5.6f)]
+    [InlineData(Mansion.StudyCard, 1, 35f, 13.9f)]
+    public void ACardByABed_IsTakenCrouched_AndWalkingWakesTheSleeper(string card, int sleeper, float fromX, float fromZ)
+    {
+        (float Most, bool Took, double At) Try(CommandButtons gait)
+        {
+            GameSim sim = Begin();
+            Vector3 lies = sim.Level.Def.Items.Single(item => item.Id == card).Position;
+            sim.Player.Place(sim.Level, new Vector3(fromX, Mansion.UpperY, fromZ), 0f);
+            Run(sim, 0.5f, gait);
+            double from = sim.Seconds;
+            float most = 0f;
+            bool Took() => sim.Devices.Card != CardLevel.None;
+            for (int i = 0; i < 60 * 12 && !sim.Guards.AlarmOn; i++)
+            {
+                // There, and then about beside the bed for as long as it takes.
+                float left = Vector2.Distance(new Vector2(sim.Player.Position.X, sim.Player.Position.Z), new Vector2(lies.X, lies.Z));
+                Vector2 move = !Took() && left > 0.8f ? new Vector2(0f, 1f) : Took() ? new Vector2(0f, i / 45 % 2 == 0 ? -1f : 1f) : Vector2.Zero;
+                sim.Step(Towards(sim, lies, gait | (left < 1.3f && i % 2 == 0 ? CommandButtons.Use : CommandButtons.None)) with { Move = move }, Step);
+                most = MathF.Max(most, sim.WakingOf(sleeper));
+            }
+
+            Assert.Equal(most >= 1f, sim.Guards.AlarmOn);
+            Assert.Equal(most >= 1f, sim.Messages.Contains(GameSim.WokeMessage));
+            return (most, Took(), sim.Seconds - from);
+        }
+
+        (float most, bool took, _) = Try(CommandButtons.Crouch);
+        Assert.True(took, "it was never in reach");
+        Assert.True(most < 0.4f, $"stirred: {most}");
+        (float walked, _, double walking) = Try(CommandButtons.Walk);
+        Assert.True(walked >= 1f, $"walking only got to {walked}");
+        (float ran, _, double running) = Try(CommandButtons.None);
+        Assert.True(ran >= 1f && running < walking, $"running: {ran} after {running}");
+    }
+
+    /// <summary>There is a warning before a sleeper wakes, and time to stop; and somebody who has stopped is forgotten.</summary>
+    [Fact]
+    public void ASleeperStirsFirst_AndSettles()
+    {
         GameSim sim = Begin();
-        Assert.All(new[] { "upper.walk", "butler" }, id => Assert.False(sim.Figures.States[sim.Guards.All.Single(guard => guard.Id == id).Figure].Absent));
+        sim.Player.Place(sim.Level, new Vector3(4f, Mansion.UpperY, 5.6f), MathF.PI / 2f);
+        for (int i = 0; i < 600 && !sim.Messages.Contains(GameSim.StirsMessage); i++)
+        {
+            sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Walk, Move = new Vector2(0f, i / 30 % 2 == 0 ? 1f : -1f) }, Step);
+        }
+
+        Assert.Contains(GameSim.StirsMessage, sim.Messages);
+        Assert.InRange(sim.WakingOf(0), 0.1f, 0.6f);
+        Run(sim, new SleepersDef([]).SettleSeconds);
+        Assert.Equal(0f, sim.WakingOf(0));
+        Assert.False(sim.Guards.AlarmOn);
+    }
+
+    /// <summary>A silenced shot on the landing wakes nobody in a bedroom; nor one from the far end of the room; one near the bed does.</summary>
+    [Theory]
+    [InlineData(14f, 9f, false)]
+    [InlineData(5f, 5.6f, true)]
+    [InlineData(11f, 6.2f, false)]
+    public void ASilencedShot_WakesOnlyWhoIsNearIt(float x, float z, bool wakes)
+    {
+        GameSim sim = Begin();
+        sim.Player.Place(sim.Level, new Vector3(x, Mansion.UpperY, z), MathF.PI);
+        sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Special }, Step);
+        for (int i = 0; i < 240; i++)
+        {
+            sim.Step(PlayerCommand.Idle with { Buttons = i == 200 ? CommandButtons.Fire : CommandButtons.None }, Step);
+        }
+
+        Assert.True(sim.Weapons.LastShotNoiseMetres is > 0f and <= 15f, $"not silenced: {sim.Weapons.LastShotNoiseMetres}");
+        Assert.Contains(sim.Events, e => e.Kind == SimEventKind.ShotFired);
+        Assert.Equal(wakes, sim.WakingOf(0) >= 1f);
+    }
+
+    /// <summary>"the bust line triggered on 1F, we need it to happen in that specific room": it is a joke about what is in front of you.</summary>
+    [Theory]
+    [InlineData(Mansion.BedNorth, 1.6f, Mansion.UpperY, 7.2f, false)]
+    [InlineData(Mansion.Morning, 2f, 0f, 13f, false)]
+    [InlineData(Mansion.Study, 3f, 0f, 7f, true)]
+    public void TheBustIsRemarkedOn_OnlyInTheStudy(string room, float x, float y, float z, bool said)
+    {
+        GameSim sim = Begin();
+        sim.Player.Place(sim.Level, new Vector3(x, y, z), 0f);
+        Assert.Equal(room, Built.Rooms[sim.Player.Room].Def.Id);
+        bool heard = false;
+        for (int i = 0; i < 60 * 20; i++)
+        {
+            sim.Messages.Clear();
+            sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Crouch }, Step);
+            heard |= sim.Messages.Any(line => line.Contains("BUST", StringComparison.OrdinalIgnoreCase));
+        }
+
+        Assert.Equal(said, heard);
     }
 
     /// <summary>"forced to route through it more intentionally by barred doors": no card the player can hold opens an iron gate, from either side.</summary>

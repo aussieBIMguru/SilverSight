@@ -338,6 +338,9 @@ public sealed record MissionDef(string Title)
     /// <summary>Floors that ring the alarm until an objective is done (MANSION), or null for none.</summary>
     public PressureDef? Pressure { get; init; }
 
+    /// <summary>People asleep who may be woken (MANSION), or null for none.</summary>
+    public SleepersDef? Sleepers { get; init; }
+
     /// <summary>Men who come down ropes from overhead (R46). Empty for none.</summary>
     public DropDef[] Drops { get; init; } = [];
 
