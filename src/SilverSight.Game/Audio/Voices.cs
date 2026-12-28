@@ -309,6 +309,8 @@ public static class Voices
         AddCourse(lines, Trial.Build());
         AddHandlerLines(lines, Quarry.Build());
         AddHeld(lines, Quarry.Build());
+        AddHandlerLines(lines, Mansion.Build());
+        AddHeld(lines, Mansion.Build());
         AddSmallTalk(lines, Workshop.Build());
 
         // The ending (R36): every line any version of its three scenes can say.

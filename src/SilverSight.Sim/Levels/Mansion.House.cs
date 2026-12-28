@@ -45,9 +45,9 @@ public static partial class Mansion
     private static readonly FogDef Indoors = new(new Vector3(0.02f, 0.02f, 0.03f), 16f, 80f);
 
     /// <summary>The house asleep: dark, with moonlight enough to see a doorway by. The lamps left on do the rest.</summary>
-    private static RoomDef Sleeping(RoomDef room) => room with { Ambient = new Vector3(0.13f, 0.135f, 0.175f), Fog = Indoors, TextureMetres = 3.2f };
+    private static RoomDef Sleeping(RoomDef room) => room with { Ambient = new Vector3(0.19f, 0.195f, 0.24f), Fog = Indoors, TextureMetres = 3.2f };
 
-    private static RoomDef Working(RoomDef room) => room with { Ambient = new Vector3(0.16f, 0.165f, 0.18f), Fog = Indoors, Hum = 0.25f };
+    private static RoomDef Working(RoomDef room) => room with { Ambient = new Vector3(0.22f, 0.225f, 0.24f), Fog = Indoors, Hum = 0.25f };
 
     private static void BuildHouse(LevelBuilder b)
     {

@@ -81,7 +81,17 @@ public static partial class StoryBook
         {
             NotedAt = (0, "Chalked on the rock at the foot of the mast: a circle, cut by one line."),
         },
-        null, null, null, null, null, null, null, null, null,
+        new("MANSION",
+            "EAGLET went into the house by the attic, came down through it in the dark, and found a stair behind a bookcase. There are eight places at the table underneath.",
+            "In the study were reports on this Registry, from somebody inside it, writing from a long way off. They are not signed. There is a small drawing at the foot of each: a bird's footprint.",
+            "I have the reports. I have said I will look into them, and I will. H.", false,
+            "No dogs were harmed. Mr Pemberton asked twice. One of them has put on weight.",
+            "A card from the long table. It has a title on it, and no name. It was at the lowest chair, and the chair was still warm.",
+            "The cards at that table say more than the people would. Look at the lowest chair. O.")
+        {
+            NotedAt = (0, "Cut into the middle of the long table: a circle, cut by one line."),
+        },
+        null, null, null, null, null, null, null, null,
     ];
 
     private static readonly Lazy<IReadOnlyList<StorySheet>> AllSheetsTwo = new(() =>
@@ -103,6 +113,7 @@ public static partial class StoryBook
         5 => Levels.Subway.BenchDrawing,
         6 => Levels.Trial.Ledger,
         7 => Levels.Quarry.Deed,
+        8 => Levels.Mansion.PlaceCard,
         _ => null,
     };
 

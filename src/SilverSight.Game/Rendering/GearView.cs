@@ -618,6 +618,14 @@ public sealed class GearView : IDisposable
                 continue;
             }
 
+            if (thing.Biscuit)
+            {
+                // Over life size, like the cricket, so it can be seen where it fell.
+                triangles += Draw(device, world, _plain, Matrix.CreateScale(0.17f, 0.04f, 0.11f) * Matrix.CreateRotationX(tumble) * Matrix.CreateRotationY(thing.Resting ? thing.Position.X * 3f : heading)
+                    * Matrix.CreateTranslation(thing.Position.ToXna() + Vector3.Up * 0.03f), light * new Vector3(1.2f, 0.85f, 0.45f));
+                continue;
+            }
+
             if (thing.Kind == SilverSight.Sim.Weapons.WeaponKind.Tool)
             {
                 // The cricket: a tin body the size of a matchbox, drawn over life size so it can be found

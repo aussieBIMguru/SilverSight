@@ -68,22 +68,25 @@ public static partial class Mansion
     /// <summary>Under the night sky, with enough of a moon to walk by.</summary>
     private static RoomDef Night(RoomDef room) => room with
     {
-        OpenSky = true, Ambient = NightTuning.Default.OutdoorAmbient * 3.4f, LightCell = 3f, TextureMetres = 3f,
+        OpenSky = true, Ambient = NightTuning.Default.OutdoorAmbient * 4.6f, LightCell = 3f, TextureMetres = 3f,
         Fog = new FogDef(NightTuning.Default.Horizon, 30f, 150f),
     };
+
+    /// <summary>In the wood outside the wall, which stays darker than the gardens: marksmen look for what is lit, and nobody up here is until they fire.</summary>
+    private static RoomDef Wooded(RoomDef room) => Night(room) with { Ambient = NightTuning.Default.OutdoorAmbient * 3.4f };
 
     private static void BuildGrounds(LevelBuilder b)
     {
         const float hedge = 3f, west = -12f, east = 56f;
 
         // The rise outside the wall, and the bank down from it to the gate.
-        b.Box(Rise, 4f, 92f, 40f, 104f, RiseY, RiseY + 7f, Woods, Night);
+        b.Box(Rise, 4f, 92f, 40f, 104f, RiseY, RiseY + 7f, Woods, Wooded);
         const int pieces = 6;
         const float deep = 12f / pieces, slope = RiseY / 12f;
         for (int i = 0; i < pieces; i++)
         {
             float z = 80f + deep * i;
-            b.Box($"{Slope}.{i + 1}", 16f, z, 28f, z + deep, slope * deep * i, RiseY + 7f, Woods, room => Night(room) with { FloorGradient = new Vector2(0f, slope) });
+            b.Box($"{Slope}.{i + 1}", 16f, z, 28f, z + deep, slope * deep * i, RiseY + 7f, Woods, room => Wooded(room) with { FloorGradient = new Vector2(0f, slope) });
         }
 
         // Either side of the path the ground falls away under the trees: looked and shot over, and never walked on.

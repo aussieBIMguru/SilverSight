@@ -150,9 +150,22 @@ public sealed class BenchRun
         new("floor, looking up and out", new N.Vector3(110f, 1.7f, 80f), 55f, 14f),
     ];
 
+    /// <summary>The views measured in MANSION (R49): the whole house from the rise, back over the gardens, and each floor along its longest line.</summary>
+    public static IReadOnlyList<BenchView> MansionViews { get; } =
+    [
+        new("rise, over everything", new N.Vector3(22f, 7.7f, 93f), 0f, -6f),
+        new("rise, from the west end", new N.Vector3(6f, 7.7f, 93f), -20f, -6f),
+        new("gardens, from the balcony", new N.Vector3(22f, 5.7f, 33.2f), 180f, -6f),
+        new("gardens, from the attic window", new N.Vector3(6.5f, 9.3f, 32.6f), 200f, -12f),
+        new("foyer, from the landing", new N.Vector3(14f, 5.7f, 23.6f), -45f, -14f),
+        new("foyer, from the front", new N.Vector3(22f, 1.7f, 5f), 180f, 6f),
+        new("below, along the spine", new N.Vector3(15.5f, -2.3f, 30.6f), 0f, 0f),
+        new("below, the long table", new N.Vector3(35.6f, -2.3f, 30.6f), 60f, -6f),
+    ];
+
     /// <summary>The views to measure in a bay.</summary>
     public static IReadOnlyList<BenchView> ViewsOf(string? bay) =>
-        bay == SilverSight.Sim.Levels.Streets.Bay ? StreetsViews : bay == SilverSight.Sim.Levels.Raid.Bay ? RaidViews : bay == SilverSight.Sim.Levels.BlackoutBay.Bay ? BlackoutViews : bay == SilverSight.Sim.Levels.Chambers.Bay ? ChambersViews : bay == SilverSight.Sim.Levels.Subway.Bay ? SubwayViews : bay == SilverSight.Sim.Levels.Trial.Bay ? TrialViews : bay == SilverSight.Sim.Levels.Quarry.Bay ? QuarryViews : RigViews;
+        bay == SilverSight.Sim.Levels.Streets.Bay ? StreetsViews : bay == SilverSight.Sim.Levels.Raid.Bay ? RaidViews : bay == SilverSight.Sim.Levels.BlackoutBay.Bay ? BlackoutViews : bay == SilverSight.Sim.Levels.Chambers.Bay ? ChambersViews : bay == SilverSight.Sim.Levels.Subway.Bay ? SubwayViews : bay == SilverSight.Sim.Levels.Trial.Bay ? TrialViews : bay == SilverSight.Sim.Levels.Quarry.Bay ? QuarryViews : bay == SilverSight.Sim.Levels.Mansion.Bay ? MansionViews : RigViews;
 
     private readonly IReadOnlyList<BenchView> _views;
     private readonly List<BenchFrame>[] _frames;

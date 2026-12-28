@@ -60,16 +60,18 @@ public static partial class Mansion
 
     private static RadioCueDef[] Cues =>
     [
-        Hask("That's the house. There are rifles on the roof and round it. Take them from here, before you go near the lawn.") with { Rooms = [Rise], NotBefore = 2.5f },
+        Hask("That's the house. There are rifles on it, and round it. Take them from up here.") with { Rooms = [Rise], NotBefore = 2.5f },
         Quill("They have dogs, poor loves. Three biscuits in your pocket. Throw one, and it will forget you ever met.") with { Rooms = [Rise], NotBefore = 14f },
         Hask("Dogs can't follow you through water. There's a canal across the middle.") with { Rooms = [GardenSouth, GardenSouthWest, GardenSouthEast] },
-        Hask("The arbour, on the left of the house. Up the trellis, then the ivy. The attic window won't be locked.") with { Rooms = [GardenNorthWest, GardenNorth, GardenNorthEast] },
+        Hask("The arbour, left of the house. Up the trellis, then the ivy, and in at the attic.") with { Rooms = [GardenNorthWest, GardenNorth, GardenNorthEast] },
         Hask("Quietly. There are people asleep under you, and not all of them are paid to be there.") with { Rooms = [Attic] },
-        Hask("The floors downstairs are wired. Their men have the right shoes, and you haven't. The switch is in the security room, on the east side.") with { Rooms = [AtticFoot, UpperNorth], UnlessDone = "alarms" },
+        Hask("The floors downstairs are wired. Their men have the right shoes, and you haven't.") with { Rooms = [AtticFoot, UpperNorth], UnlessDone = "alarms" },
+        Hask("The switch is in the security room, on the east side.") with { Rooms = [AtticFoot, UpperNorth], UnlessDone = "alarms" },
         Hask("Not the stairs. Not until that floor is off.") with { Rooms = [UpperSouth], UnlessDone = "alarms" },
-        Hask("The study is on the west side, by the front. Whatever they keep upstairs of the rest, it will be in there.") with { WhenDone = "alarms", AfterSeconds = 5f },
+        Hask("The study is on the west side, by the front. Start there.") with { WhenDone = "alarms", AfterSeconds = 5f },
         // He is a beat too quick about it, and nobody says a name.
-        Hask("Reports. From somebody in our own building, a long way off, going by the postmarks. I'll look into it. Put it in your coat and don't read any more.") with { WhenTaken = InsiderFile },
+        Hask("Reports, from somebody in our own building. A long way off, by the postmarks.") with { WhenTaken = InsiderFile },
+        Hask("I'll look into it. Put it in your coat, and don't read any more.") with { WhenTaken = InsiderFile },
         Quill("There's a stair behind there. I do hope there are cobwebs.") with { WhenDone = "way", AfterSeconds = 2f },
         Hask("This isn't a cellar. Somebody has been busy.") with { Rooms = [Crates, Spine] },
         Hask("Eight places. Get all of it, and get the cards.") with { Rooms = [TableRoom], UnlessDone = "table" },
@@ -81,7 +83,7 @@ public static partial class Mansion
     ];
 
     private const string SnipersDown = "That's all the rifles. Down the path, and mind the torches.", AlarmsOff = "That's the floor off, and the bells with it.",
-        TableTaken = "Titles, and no names. And one chair lower than the rest. I wonder who sits there.";
+        TableTaken = "Titles, and no names. And one chair lower than the rest.";
 
     private static RadioCueDef Hask(string line) => new(line) { Caption = "HASK" };
 

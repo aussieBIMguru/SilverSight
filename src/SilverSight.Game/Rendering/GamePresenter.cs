@@ -59,12 +59,15 @@ public sealed partial class GamePresenter : IDisposable
         _level.Trains = _trains;
         _helicopters = new HelicopterView(device, sim.Level, textures);
         _level.Helicopters = _helicopters;
+        _dogs = new DogView(device, sim.Level, textures);
+        _level.Dogs = _dogs;
     }
 
     private readonly SetPieceView _setPieces;
     private readonly ArmouryView _armoury;
     private readonly TrainView _trains;
     private readonly HelicopterView _helicopters;
+    private readonly DogView _dogs;
 
     /// <summary>The level view, for what was in view and how much was drawn.</summary>
     public LevelView Level => _level;
@@ -342,6 +345,7 @@ public sealed partial class GamePresenter : IDisposable
         _armoury.Read(sim, request.FirstPerson);
         _trains.Read(sim);
         _helicopters.Read(sim);
+        _dogs.Read(sim);
         _lights.Headlamps = sim.Headlamps;
         _lights.Off = sim.State.MovingLightOff;
         _lights.Torches = sim.Guards;
@@ -396,6 +400,7 @@ public sealed partial class GamePresenter : IDisposable
         _armoury.Dispose();
         _trains.Dispose();
         _helicopters.Dispose();
+        _dogs.Dispose();
         _feed?.Dispose();
     }
 }

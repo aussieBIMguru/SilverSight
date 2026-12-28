@@ -146,7 +146,7 @@ public sealed partial class GameSim
                 {
                     FigureState man = Figures.States[Guards.All[g].Figure];
                     _dogs[i].Handler = g;
-                    _dogs[i].Position = man.Position;
+                    _dogs[i].Position = AtHeel(man);
                     _dogs[i].Yaw = man.Yaw;
                 }
             }
@@ -185,11 +185,14 @@ public sealed partial class GameSim
 
     private bool CanSmell(long number) => number >= 0 && number < _scentCount && _scentCount - number <= ScentKept && Seconds - Print(number).Laid <= ScentSeconds;
 
+    /// <summary>A dog's place beside its handler, on his right.</summary>
+    private static Vector3 AtHeel(FigureState man) => man.Position + new Vector3(MathF.Cos(man.Yaw), 0f, -MathF.Sin(man.Yaw)) * 0.8f;
+
     /// <summary>One dog's mind for this step. Returns where it wants to be.</summary>
     private Vector3 Think(int index, DogState dog)
     {
         FigureState man = Figures.States[Guards.All[dog.Handler].Figure];
-        Vector3 heel = man.Position + new Vector3(MathF.Cos(man.Yaw), 0f, -MathF.Sin(man.Yaw)) * 0.8f;
+        Vector3 heel = AtHeel(man);
         if (!Guards.HoldsLead(dog.Handler))
         {
             SetMood(dog, DogMood.Minding);

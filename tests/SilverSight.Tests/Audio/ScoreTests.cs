@@ -99,7 +99,7 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
     [Fact]
     public void EveryMission_HasATheme_AndTheScoreListsThemInTheCampaignsOrder()
     {
-        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial", "quarry"];
+        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial", "quarry", "mansion"];
         Assert.Equal(campaign, score.Takes.Select(take => take.Theme.Level));
         foreach ((Music.ScoreTheme theme, _, _) in score.Takes)
         {
@@ -107,7 +107,7 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
         }
 
         // The stealth missions, as the round settled them, and the two made biggest.
-        Assert.Equal(["train", "embassy", "archive", "prison", "tower", "caves", "chambers"], score.Takes.Where(take => take.Theme.StealthCalm).Select(take => take.Theme.Level));
+        Assert.Equal(["train", "embassy", "archive", "prison", "tower", "caves", "chambers", "mansion"], score.Takes.Where(take => take.Theme.StealthCalm).Select(take => take.Theme.Level));
         Assert.Equal(["lair", "countdown"], score.Takes.Where(take => take.Theme.Finale).Select(take => take.Theme.Level));
     }
 
@@ -290,6 +290,14 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
         Assert.DoesNotContain(quarry.Melody[0] % 12, (int[])[siege.Melody[0] % 12, streets.Melody[0] % 12, raid.Melody[0] % 12, chambers.Melody[0] % 12, subway.Melody[0] % 12, trial.Melody[0] % 12]);
         Assert.False(Music.HasRiff(quarry.Riff, Music.EagletMotif));
         Assert.True(quarry.Tempo > chambers.Tempo && quarry.Tempo < trial.Tempo);
+
+        // MANSION's is his in an eighth key, and the slowest of them.
+        (Music.ScoreTheme mansion, _, _) = score.Takes.Single(take => take.Theme.Level == "mansion");
+        Assert.Equal(Music.RiffOwner.Eaglet, mansion.Whose);
+        Assert.False(Music.Carries(mansion.Melody, Music.RiffOwner.Sparrow));
+        Assert.DoesNotContain(mansion.Melody[0] % 12, (int[])[siege.Melody[0] % 12, streets.Melody[0] % 12, raid.Melody[0] % 12, chambers.Melody[0] % 12, subway.Melody[0] % 12, trial.Melody[0] % 12, quarry.Melody[0] % 12]);
+        Assert.False(Music.HasRiff(mansion.Riff, Music.EagletMotif));
+        Assert.True(mansion.Tempo < chambers.Tempo);
     }
 
     [Fact]

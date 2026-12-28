@@ -18,6 +18,7 @@ public static partial class GunModels
         "smoke_bomb" => SmokeBomb(),
         "trip_bomb" => TripBomb(),
         "anvil" => Anvil(),
+        "biscuit" => Biscuit(),
         _ => null,
     };
 
@@ -141,6 +142,22 @@ public static partial class GunModels
         kit.Box(Black, x, y + 0.19f, z, 0.022f, 0.014f, 0.14f, pitch);
         kit.Box(Black, x, y + 0.17f, z - 0.065f, 0.02f, 0.034f, 0.012f, pitch);
         kit.Box(Black, x, y + 0.17f, z + 0.065f, 0.02f, 0.034f, 0.012f, pitch);
+    }
+
+    /// <summary>A dog biscuit: a flat bar with a knob at each corner, held up between finger and thumb (R49).</summary>
+    private static GunModel Biscuit()
+    {
+        Kit kit = new();
+        const string Baked = "biscuit";
+        kit.Box(Baked, 0f, 0.04f, -0.03f, 0.1f, 0.036f, 0.016f);
+        foreach (float x in new[] { -0.052f, 0.052f })
+        {
+            kit.Box(Baked, x, 0.058f, -0.03f, 0.034f, 0.03f, 0.0165f);
+            kit.Box(Baked, x, 0.022f, -0.03f, 0.034f, 0.03f, 0.0165f);
+        }
+
+        Palm(kit);
+        return kit.Finish(new Vector3(0f, 0.04f, -0.08f), new Vector3(0.15f, -0.14f, -0.32f), twoHanded: false);
     }
 
     /// <summary>A canister with a lever, a ring and a coloured band: bright and pierced for the flashbang, black for the stun grenade.</summary>
