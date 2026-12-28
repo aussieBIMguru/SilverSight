@@ -103,7 +103,7 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 
 **6. TRIAL.** ◆ Quill has been reading the Meridian's papers for us on the move. He will come back when he knows he is in hands as safe as Sparrow's. Three tests: a range, a net of beams, and Pemberton. ◆
 - *Turn:* on the way to the fourth the Meridian take him and Pemberton, and he decides he would rather be alive. You save both, with his own guns, and he comes home with you. ◆
-- **Pemberton is met here:** seen, never heard. ◆ Harming him ends the mission.
+- **Pemberton is met here:** seen, never heard. ◆ He speaks for the first time in the epilogue of the campaign, and not before (D-371). ◆ Harming him ends the mission.
 - **E** Quill's visitors' book: Sparrow, eleven times, for tea. ◇
 - *Quill:* "Pemberton is mine to test with, not yours." ◆
 

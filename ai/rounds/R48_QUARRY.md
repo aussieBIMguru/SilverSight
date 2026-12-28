@@ -1,6 +1,6 @@
 # R48: QUARRY
 
-*Written 28 Dec 2026 · Milestone M16, Act Two mission 7 ◆ · Attended or unattended: to be asked · Status: Planned · After R47*
+*Written 28 Dec 2026 · Milestone M16, Act Two mission 7 ◆ · Unattended · Status: Building · After R47*
 
 ## Goal
 
@@ -14,12 +14,13 @@
 | Light and weather | Late sun and dust: low orange sun, long shadows | Gavin, 28 Dec 2026 |
 | The way down | Quiet: sentries, with diggers and conveyor belts for cover. Copying the bearings sets off the alarm, and the climb out is the fight | Gavin, 28 Dec 2026 |
 | The way out | On foot to the rim, and a pickup there | Gavin, 28 Dec 2026 |
+| How is it run? | Unattended to the end, with the hostile reviews | Gavin, 28 Dec 2026 |
 | The radio | "quill and your handler are on the radio at various times depending on the context of whats going on, pemberton guides the hack/relay etc." | Gavin, 28 Dec 2026 |
 
 ## Defaults unless Gavin says otherwise ◇
 
 - **Who says what:** Hask, as the handler, has the mission: the way in, the sentries, the alarm, the helicopters, the pickup. Quill has the things: the launcher, the relay. Each line is captioned with its speaker's name.
-- **Pemberton guides the hack without a word** (D-362, seen and never heard): he taps on the microphone, and Quill says what he means, not always correctly. To be confirmed by Gavin.
+- **Pemberton guides the hack without a word** (D-362, seen and never heard): he taps on the microphone, and Quill says what he means, not always correctly. Gavin, 28 Dec 2026: he "only speaks in the epilogue of the campaign" (D-371).
 - **Shape:** four benches, each about 6 m below the last, joined by a haul road that winds down and by ladders and a conveyor that cut the corner. The relay is in a fenced compound on the quarry floor.
 - **Objectives:** reach the relay and copy its bearings, then get out (all); destroy the relay (Secret); bring down a helicopter (Covert).
 - **Caught on the way down:** the alarm brings the fight early; nothing fails.
