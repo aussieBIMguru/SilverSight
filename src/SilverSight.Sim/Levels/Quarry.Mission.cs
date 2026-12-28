@@ -9,31 +9,44 @@ public static partial class Quarry
 {
     private static readonly HackDef Hack = new(
         [
-            new HackStep("That tapping is Pemberton. He says: the green one.", Green),
-            new HackStep("All that tapping, and he means blue.", Blue),
-            new HackStep("One tap. Red. Fairly sure.", Red),
+            new HackStep("Four taps. That's the green one. Or he'd like his tea. No: green.", Green) { Taps = 4 },
+            new HackStep("Red! No. He's shaking his head. Blue. He was very clear, apparently.", Blue) { Taps = 9 },
+            new HackStep("One tap, and he's pointing at my tie. It's red.", Red) { Taps = 1 },
+            new HackStep("He says: green again.", Green) { Taps = 26 },
         ],
         Unlocked)
     {
         Wrong = ["Pemberton has his head in his hands. Give it a moment, then the colour I said.", "Not that one. He's tapping rather hard now."],
-        Finished = "It's open! He's taking a bow. Copy the bearings.",
+        Finished = "It's open! He's taking a bow. He's knocked the lamp over. Copy the bearings.",
         AlarmAfter = "bearings",
+        AlarmWhenSpottedFor = 12f,
+        AlarmSends = 3,
     };
 
     private static readonly RadioCueDef[] Cues =
     [
-        new("The relay is at the bottom. Keep your distance, and the dust will hide you.") { Rooms = ["rim.s"], NotBefore = 2.5f },
-        new("The road goes right round the pit. So do they. Keep to the rock.") { Rooms = ["high.s.west", "high.w"], UnlessDone = "bearings" },
-        new("Half way. There's a blasting store on the west side, if you want something with a bang in it.") { Rooms = ["middle.n.east", "middle.e"], UnlessDone = "bearings" },
-        Quill("Oh, an Anvil! Two rockets, and they're slow. Aim where it's going to be.") with { WhenDone = "launcher" },
-        new("That's the relay. Quill has somebody with him who knows it.") { Rooms = ["floor", "floor.n"], UnlessDone = "bearings" },
-        new("Helicopters. Two of them. There are ladders on the east side. Get up to the rim.") { WhenDone = "bearings", AfterSeconds = 6f, CutsIn = true },
-        Quill("If you happen to have an Anvil about you, now would be the time.") with { WhenDone = "bearings", AfterSeconds = 14f },
-        new("The truck is on the west rim. It isn't waiting for anybody else.") { Rooms = ["high.s.west", "high.s.east", "high.w", "high.n", "high.e"], OnlyAfter = "bearings" },
+        Hask("The relay is at the bottom. Keep your distance, and the dust will hide you.") with { Rooms = ["rim.s"], NotBefore = 2.5f },
+        Hask("The road goes right round the pit. So do they. Keep to the rock.") with { Rooms = ["high.s.west"], UnlessDone = "bearings" },
+        Hask("There's a blasting store below you. Down the ladder, if you want something with a bang in it.") with { Rooms = ["high.w"], UnlessDone = "bearings", UnlessTaken = Launcher },
+        Quill("Oh, an Anvil! Two rockets, and they're slow. Aim where it's going to be.") with { WhenTaken = Launcher },
+        Hask("That's the relay. Quill has somebody with him who knows it.") with { Rooms = ["floor", "floor.n"], UnlessDone = "bearings" },
+        Hask("That woke everybody. East ladders to the middle bench, then round to the west.") with { WhenDone = "bearings", AfterSeconds = 4f, CutsIn = true },
+        Hask("I can hear something. Tell me that's you.") with { WhenHelicopter = FirstHeli, CutsIn = true },
+        Quill("If you happen to have an Anvil about you, now would be the time.") with { WhileHelicopter = true },
+        Hask("There's another one. Of course there is.") with { WhenHelicopter = SecondHeli, CutsIn = true },
+        Hask("The truck is above you, on the west rim. Ladder on the west side.") with { Rooms = ["high.w", "high.n", "high.s.west"], OnlyAfter = "bearings" },
+        Hask("Headlamps. That's your lift. Run.") with { Rooms = ["rim.w.north", "rim.w.south"], OnlyAfter = "bearings", CutsIn = true },
 
-        // Never said from here: the hack says them when they are due. Listed for Quill's voice and name.
+        // Never said from here: the hack and the objectives say them when they are due. Listed for whose voice and name they have.
         .. Hack.Lines.Select(Quill),
+        .. ((string[])[ThirdLine, RelayOff, FeltThat]).Select(Hask),
     ];
+
+    private const string Launcher = "store.anvil";
+
+    private const string ThirdLine = "That's the third line. All three cross on one house. Now get out of there.", RelayOff = "That's the relay off the air.", FeltThat = "I felt that from here. Up you come.";
+
+    private static RadioCueDef Hask(string line) => new(line) { Caption = "HASK" };
 
     private static RadioCueDef Quill(string line) => new(line) { Voice = Raid.QuillVoice, Caption = "QUILL" };
 
@@ -64,11 +77,11 @@ public static partial class Quarry
         Cues = Cues,
         Objectives =
         [
-            new ObjectiveDef("bearings", ObjectiveKind.Use, "Copy the relay's bearings") { Targets = [Copy], Radio = "That's the third line. All three cross on one house. Now get out of there." },
+            new ObjectiveDef("bearings", ObjectiveKind.Use, "Copy the relay's bearings") { Targets = [Copy], Radio = ThirdLine },
             new ObjectiveDef("launcher", ObjectiveKind.Collect, "Find something heavy") { Targets = ["store.anvil"], From = FromCovert },
-            new ObjectiveDef("relay", ObjectiveKind.Destroy, "Destroy the relay") { Targets = [Power], From = FromSecret, Radio = "That's the relay off the air." },
-            new ObjectiveDef("helicopter", ObjectiveKind.Destroy, "Bring down a helicopter") { Targets = [FirstHeli, SecondHeli], From = FromCovert, Radio = "I felt that from here. Up you come." },
-            new ObjectiveDef("out", ObjectiveKind.Escape, "Get to the truck on the west rim") { Targets = ["rim.w"], After = "bearings" },
+            new ObjectiveDef("relay", ObjectiveKind.Destroy, "Destroy the relay") { Targets = [Power], From = FromSecret, Radio = RelayOff },
+            new ObjectiveDef("helicopter", ObjectiveKind.Destroy, "Bring down a helicopter") { Targets = [FirstHeli, SecondHeli], From = FromCovert, Radio = FeltThat },
+            new ObjectiveDef("out", ObjectiveKind.Escape, "Get to the truck on the west rim") { Targets = [Yard], After = "bearings" },
         ],
     };
 }

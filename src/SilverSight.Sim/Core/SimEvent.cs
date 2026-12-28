@@ -239,6 +239,8 @@ public enum SimEventKind
     BoardUp,
     /// <summary>A painted board has been knocked down by a shot in the head. Subject is which.</summary>
     BoardDown,
+    /// <summary>Somebody at the other end of the radio taps on the microphone (<c>HackStep.Taps</c>).</summary>
+    RadioTap,
 }
 
 /// <summary>One event.</summary>

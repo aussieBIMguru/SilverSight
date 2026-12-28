@@ -3,6 +3,7 @@ using SilverSight.Sim.Actors;
 using SilverSight.Sim.Bodies;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Gear;
+using SilverSight.Sim.Missions;
 using SilverSight.Sim.Weapons;
 using SilverSight.Sim.World;
 
@@ -24,6 +25,64 @@ public sealed partial class GameSim
     /// <summary>How many rockets have been fired, for tests.</summary>
     public int RocketsFired { get; private set; }
 
+    /// <summary>What the screen says of an objective that wanted a rocket when there is none.</summary>
+    public const string NoRocketsLeft = "NO ROCKETS LEFT";
+
+    private bool OutOfRockets
+    {
+        get
+        {
+            if (RocketsFired == 0)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < _thrown.Count; i++)
+            {
+                if (_thrown[i].Kind == WeaponKind.Rocket)
+                {
+                    return false;
+                }
+            }
+
+            int slot = Weapons.SlotOf(Arsenal.Launcher.Id);
+            return slot < 0 || Weapons.Slots[slot].Magazine + Weapons.Slots[slot].Reserve == 0;
+        }
+    }
+
+    /// <summary>Whether there is a helicopter to shoot at that nobody has yet, and something to shoot it with, or may be.</summary>
+    private bool HelicopterWorthARocket
+    {
+        get
+        {
+            bool flying = false;
+            for (int h = 0; h < Level.Def.Helicopters.Count; h++)
+            {
+                flying |= HelicopterDoing(h) is HelicopterStage.Coming or HelicopterStage.Hovering;
+            }
+
+            return flying && HelicoptersDowned == 0 && !OutOfRockets;
+        }
+    }
+
+    /// <summary>With the last rocket spent and no helicopter down, whatever asked for one has failed, and is said to have.</summary>
+    private void StepRocketsLeft()
+    {
+        if (Level.Def.Helicopters.Count == 0 || HelicoptersDowned > 0 || !OutOfRockets)
+        {
+            return;
+        }
+
+        ObjectiveDef[] objectives = Level.Def.Mission?.Objectives ?? [];
+        for (int i = 0; i < objectives.Length; i++)
+        {
+            if (objectives[i].Kind == ObjectiveKind.Destroy && objectives[i].Targets.Length > 0 && HelicopterIndex(objectives[i].Targets[0]) >= 0)
+            {
+                Mission.FailByClock(this, objectives[i].Id, NoRocketsLeft);
+            }
+        }
+    }
+
     /// <summary>The rocket leaves the tube, down the middle of the view.</summary>
     private void LaunchRocket(WeaponDefinition launcher, Vector3 aim)
     {
@@ -37,13 +96,15 @@ public sealed partial class GameSim
     {
         Vector3 move = rocket.Velocity * stepSeconds;
         float length = move.Length();
-        if (length < 1e-6f || rocket.Room < 0)
+        if (length < 1e-6f)
         {
             return true;
         }
 
         Vector3 direction = move / length;
-        bool world = Level.RayCast(State, rocket.Position, direction, length + 0.05f, rocket.Room, out RayHit hit);
+        // Out past the edge of the land there is nothing to hit but a helicopter.
+        RayHit hit = default;
+        bool world = rocket.Room >= 0 && Level.RayCast(State, rocket.Position, direction, length + 0.05f, rocket.Room, out hit);
         float reach = world ? hit.Distance : length;
         if (Figures.RayCast(rocket.Position, direction, reach, Seconds, out _, out BodyHit body))
         {

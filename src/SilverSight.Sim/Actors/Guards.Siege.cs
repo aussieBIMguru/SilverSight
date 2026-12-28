@@ -329,6 +329,32 @@ public sealed partial class Guards
     /// <summary>How far apart in height two things may be and still be on the same floor, in metres.</summary>
     public const float SameFloorMetres = 1.6f;
 
+    /// <summary>Sends so many of the men still up and not already busy, nearest first, to look for the player at a place.</summary>
+    public void SendNearest(int men, Vector3 towards, int room)
+    {
+        for (int sent = 0; sent < men; sent++)
+        {
+            int nearest = -1;
+            float best = float.MaxValue;
+            for (int i = 0; i < _guards.Length; i++)
+            {
+                GuardState guard = _guards[i];
+                float away = Vector3.DistanceSquared(_figures.States[guard.Figure].Position, towards);
+                if (guard.Mind is GuardMind.Post or GuardMind.Patrol && !guard.Senseless && !guard.HasSpotted && !_figures.States[guard.Figure].IsDown && away < best)
+                {
+                    (nearest, best) = (i, away);
+                }
+            }
+
+            if (nearest < 0)
+            {
+                return;
+            }
+
+            Hunt(nearest, towards, room);
+        }
+    }
+
     /// <summary>Sends one man running to a place to look for the player there.</summary>
     public void Hunt(int index, Vector3 towards, int room)
     {

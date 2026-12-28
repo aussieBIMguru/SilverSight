@@ -11,7 +11,7 @@ public static partial class Quarry
     /// <summary>The men in the first helicopter and in the second.</summary>
     public const int FirstLot = 3, SecondLot = 4;
 
-    private const string FromSecret = "secret", FromCovert = "covert", Sentry = "tunnel_patrol";
+    private const string FromSecret = "secret", FromCovert = "covert", Sentry = "quarry_guard";
 
     private static void BuildPeople(LevelBuilder b)
     {
@@ -37,7 +37,7 @@ public static partial class Quarry
         // The floor, round the relay.
         Man(b, "floor.1", "floor", (72f, 58f), FaceEast, ("floor", 72f, 78f, FaceWest));
         Man(b, "floor.2", "floor", (101f, 62f), FaceNorth, ("floor", 104f, 78f, FaceSouth));
-        Man(b, "floor.3", "floor", (82f, 79f), FaceEast, FromSecret, ("floor", 106f, 79f, FaceNorth));
+        Man(b, "floor.3", "floor", (82f, 81f), FaceEast, FromSecret, ("floor", 97f, 78f, FaceNorth));
 
         // Three to a helicopter; four in the first from Secret Agent up. (Five and four on Covert was 1 climb in 12.)
         for (int i = 0; i < 4; i++)

@@ -20,6 +20,9 @@ public sealed record HelicopterDef(string Id, string Props, string Body)
     /// <summary>Seconds after <see cref="After"/> is done.</summary>
     public float AfterSeconds { get; init; }
 
+    /// <summary>True for one that comes for the alarm too, if that goes off before <see cref="After"/> is done.</summary>
+    public bool OnAlarm { get; init; }
+
     /// <summary>The id of another that must have left or fallen first; null for none.</summary>
     public string? Follows { get; init; }
 

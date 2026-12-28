@@ -30,7 +30,7 @@ public sealed class QuarryFightTests(ITestOutputHelper output)
         ("the third ramp", [(98f, 25f), (63f, 25f)]),
         ("the high bench", [(63f, 16f), (36f, 14f), (13f, 20f), (13f, 104f), (24f, 110f), (56f, 111f), (57f, 117f)]),
         ("the last ramp", [(62f, 117f), (97f, 117f)]),
-        ("the rim", [(97f, 125f), (74f, 126f), (44f, 126f), (12f, 125f), (7f, 116f)]),
+        ("the rim", [(97f, 125f), (74f, 126f), (44f, 126f), (12f, 125f), (8f, 116f), (8f, 67f)]),
     ];
 
     private sealed record Run(bool Won, string Where, string Log, float Took);

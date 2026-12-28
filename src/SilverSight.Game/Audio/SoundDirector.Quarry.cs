@@ -14,6 +14,9 @@ public static partial class Sounds
     /// <summary>One that has been hit, on its way down: a howl, falling.</summary>
     public const string RotorFails = "rotor_fails";
 
+    /// <summary>One knuckle on a microphone: Mr Pemberton, being clear.</summary>
+    public const string RadioTap = "radio_tap";
+
     /// <summary>The loop. A first guess, like every sound until it has been heard.</summary>
     public static IReadOnlyList<LoopPreset> QuarryLoops { get; } =
     [
@@ -31,6 +34,13 @@ public static partial class Sounds
             new SynthVoice { Wave = Waveform.Noise, Frequency = 2600f, Sweep = 0.5f, Volume = 0.7f, Delay = 0.04f, Attack = 0.02f, Decay = 0.3f, Sustain = 0.4f, Hold = 0.25f, Release = 0.6f, Lowpass = 1700f },
         ])
         { TailSeconds = 0.6f, TailAmount = 0.4f, Volume = 1.8f },
+
+        new SfxPreset(RadioTap,
+        [
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 420f, Sweep = 0.7f, Volume = 0.8f, Attack = 0.001f, Decay = 0.05f, Sustain = 0f, Hold = 0f, Release = 0.03f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 3000f, Volume = 0.6f, Attack = 0.001f, Decay = 0.02f, Sustain = 0f, Hold = 0f, Release = 0.02f, Lowpass = 2600f },
+        ])
+        { Volume = 0.9f },
 
         new SfxPreset(RotorFails,
         [
@@ -65,6 +75,11 @@ public sealed partial class SoundDirector
     {
         foreach (SimEvent simEvent in sim.Events)
         {
+            if (simEvent.Kind == SimEventKind.RadioTap)
+            {
+                _player.Play(Sounds.RadioTap, 0.8f);
+            }
+
             if (simEvent.Kind == SimEventKind.Helicopter && simEvent.Detail == (int)HelicopterStage.Falling)
             {
                 Placed(sim, Sounds.RotorFails, simEvent.Position, RotorFailsMetres);

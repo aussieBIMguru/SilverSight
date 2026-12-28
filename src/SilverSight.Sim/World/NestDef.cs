@@ -232,6 +232,15 @@ public sealed record RadioCueDef(string Line)
     /// <summary>The id of an objective: said once it is done, wherever the player is. Null for none.</summary>
     public string? WhenDone { get; init; }
 
+    /// <summary>The id of an item: said once it has been taken. Null for none.</summary>
+    public string? WhenTaken { get; init; }
+
+    /// <summary>The id of a helicopter: said when it is first on its way. Null for none.</summary>
+    public string? WhenHelicopter { get; init; }
+
+    /// <summary>True to say it while a helicopter is on its way in or hanging there, none has been brought down, and there is a rocket left or none has been fired.</summary>
+    public bool WhileHelicopter { get; init; }
+
     /// <summary>With <see cref="WhenDone"/>: seconds after it was first seen done before the line is said (SUBWAY's man behind his eleven locks).</summary>
     public float AfterSeconds { get; init; }
 

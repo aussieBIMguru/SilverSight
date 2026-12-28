@@ -59,12 +59,12 @@ public sealed class QuarryTests
 
     private static void Copy(GameSim sim)
     {
-        foreach (string id in (string[])[Quarry.Green, Quarry.Blue, Quarry.Red])
+        foreach (string id in (string[])[Quarry.Green, Quarry.Blue, Quarry.Red, Quarry.Green])
         {
             Throw(sim, id);
         }
 
-        Assert.Equal(3, sim.HackStepsDone);
+        Assert.Equal(4, sim.HackStepsDone);
         sim.Player.Place(sim.Level, new Vector3(94.6f, 0f, AtTheRelay.Z), MathF.PI);
         Run(sim, 0.1f);
         Run(sim, 5.5f, CommandButtons.Use);
@@ -88,10 +88,125 @@ public sealed class QuarryTests
     }
 
     [Fact]
+    public void AfterAWrongSwitch_TheColourIsSaidAgain_AndASecondPressOfARightOneIsNoMistake()
+    {
+        GameSim sim = At(AtTheRelay);
+        Run(sim, 1f);
+        Throw(sim, Quarry.Green);
+        Throw(sim, Quarry.Green);
+        Assert.True(sim.HackOn);
+        Assert.Equal(1, sim.HackStepsDone);
+        Throw(sim, Quarry.Red);
+        Assert.False(sim.HackOn);
+        Assert.Contains(Run(sim, 9f), line => line.Contains("BLUE. HE WAS VERY CLEAR"));
+    }
+
+    [Fact]
+    public void PembertonTapsAtLength_BeforeHeIsPutIntoWords()
+    {
+        GameSim sim = At(AtTheRelay);
+        int taps = 0;
+        for (float t = 0f; t < 3f; t += Step)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+            taps += sim.Events.Count(happened => happened.Kind == SimEventKind.RadioTap);
+            sim.Events.Clear();
+        }
+
+        Assert.Equal(4, taps);
+    }
+
+    [Fact]
+    public void TheMissionEndsAtTheTruck_NotAtTheFarEndOfTheRim()
+    {
+        GameSim sim = At(AtTheRelay, clearance: "agent");
+        Run(sim, 1f);
+        Copy(sim);
+        sim.Player.Place(sim.Level, new Vector3(8f, Quarry.RimY, 115f), 0f);
+        Run(sim, 0.5f);
+        Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
+        sim.Player.Place(sim.Level, new Vector3(8f, Quarry.RimY, 62f), 0f);
+        Run(sim, 0.5f);
+        Assert.Equal(MissionOutcome.Complete, sim.Mission.Outcome);
+    }
+
+    [Fact]
+    public void TheAlarmBringsTheNearestThree_AndLeavesTheRestAtTheirPosts()
+    {
+        GameSim sim = At(new Vector3(155f, Quarry.RimY, 20f), alone: false);
+        Run(sim, 0.5f);
+        sim.Guards.RaiseAlarmAt(AtTheRelay, sim.Level.RoomIndex("floor"), []);
+        sim.Guards.SendNearest(3, AtTheRelay, sim.Level.RoomIndex("floor"));
+        Assert.Equal(3, sim.Guards.All.Count(guard => guard.Mind == GuardMind.Investigate));
+        Assert.Contains(sim.Guards.All, guard => guard.Mind is GuardMind.Post or GuardMind.Patrol);
+    }
+
+    [Fact]
+    public void CaughtOnTheWayDown_TheAlarmAndTheFirstHelicopterComeEarly_AndNothingFails()
+    {
+        GameSim sim = At(new Vector3(94f, 0f, 56f), clearance: "agent", alone: false);
+        for (float t = 0f; t < 60f && sim.HelicopterDoing(0) == HelicopterStage.Waiting; t += Step)
+        {
+            sim.Vitals.Heal(100f);
+            Run(sim, Step / 2f);
+        }
+
+        Assert.True(sim.Guards.AlarmOn);
+        Assert.Equal(HelicopterStage.Coming, sim.HelicopterDoing(0));
+        Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("bearings"));
+        Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
+    }
+
+    [Fact]
+    public void WithBothRocketsGone_TheHelicopterObjectiveSaysSo_AndFails()
+    {
+        GameSim sim = At(new Vector3(24.2f, Quarry.MiddleY, 63f));
+        Run(sim, 1.5f);
+        sim.Player.Place(sim.Level, new Vector3(28f, Quarry.MiddleY, 40f), 0f);
+        sim.Step(PlayerCommand.Idle with { SelectWeapon = sim.Weapons.SlotOf("anvil") + 1 }, Step);
+        Run(sim, 2f);
+        for (float t = 0f; t < 25f && sim.RocketsFired < 2; t += 0.1f)
+        {
+            Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("helicopter"));
+            Run(sim, 0.05f, CommandButtons.Fire);
+            Run(sim, 0.05f);
+        }
+
+        Assert.Equal(2, sim.RocketsFired);
+        Run(sim, 5f);
+        Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("helicopter"));
+        Assert.Contains(GameSim.NoRocketsLeft, sim.Mission.FailedBecause);
+    }
+
+    [Theory]
+    [InlineData("agent")]
+    [InlineData("covert")]
+    public void TakingTheLauncher_IsRemarkedOnAtEveryClearance_AndTheStoreIsNotOfferedAfter(string clearance)
+    {
+        GameSim sim = At(new Vector3(24.2f, Quarry.MiddleY, 63f), clearance: clearance);
+        List<string> said = Run(sim, 12f);
+        Assert.Contains(said, line => line.Contains("OH, AN ANVIL"));
+        sim.Player.Place(sim.Level, new Vector3(13f, Quarry.HighY, 60f), 0f);
+        Assert.DoesNotContain(Run(sim, 12f), line => line.Contains("BLASTING STORE") || line.Contains("BANG IN IT"));
+    }
+
+    [Fact]
+    public void TheConveyorCanBeWalkedUp()
+    {
+        GameSim sim = At(new Vector3(98f, 0f, 79.2f), -90f);
+        for (float t = 0f; t < 12f && sim.Player.Position.Y < Quarry.LowY - 0.05f; t += Step)
+        {
+            sim.Step(new PlayerCommand(new Vector2(0f, 1f), 0f, 0f, CommandButtons.None), Step);
+        }
+
+        Assert.InRange(sim.Player.Position.Y, Quarry.LowY - 0.05f, Quarry.LowY + 0.1f);
+    }
+
+    [Fact]
     public void PembertonTaps_AndTheSwitchesGoInTheOrderHeGives()
     {
         GameSim sim = At(AtTheRelay);
-        Assert.Contains(Run(sim, 1f), line => line.Contains("THE GREEN ONE"));
+        Assert.Contains(Run(sim, 9f), line => line.Contains("THE GREEN ONE"));
         Assert.True(sim.HackOn);
 
         // A wrong one costs a little time and nothing else.
@@ -189,6 +304,7 @@ public sealed class QuarryTests
         Run(sim, 6f);
         Assert.Equal(1, sim.HelicoptersDowned);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("helicopter"));
+        Assert.DoesNotContain(Run(sim, 12f), line => line.Contains("IF YOU HAPPEN TO HAVE AN ANVIL"));
         Assert.Equal(HelicopterStage.Down, sim.HelicopterDoing(0));
         Assert.False(sim.PlayerDead);
     }
@@ -197,6 +313,7 @@ public sealed class QuarryTests
     [InlineData(113.4f, 64.35f, -90f, 0f, 6f)]
     [InlineData(125.4f, 70.35f, -90f, 6f, 12f)]
     [InlineData(22.6f, 78.35f, 90f, 12f, 18f)]
+    [InlineData(10.6f, 88.35f, 90f, 18f, 24f)]
     public void EveryLadder_GoesUpABench(float x, float z, float yaw, float foot, float head)
     {
         GameSim sim = At(new Vector3(x, foot, z), yaw);

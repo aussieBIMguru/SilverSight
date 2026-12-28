@@ -181,7 +181,7 @@ public sealed partial class GameSim
 
     private bool HelicopterCalled(int index, HelicopterDef def)
     {
-        if (PlayerDead || Guards.Frozen || FinaleBegun || Mission.StateOf(def.After) != ObjectiveState.Done)
+        if (PlayerDead || Guards.Frozen || FinaleBegun || (Mission.StateOf(def.After) != ObjectiveState.Done && !(def.OnAlarm && Guards.AlarmOn)))
         {
             return false;
         }

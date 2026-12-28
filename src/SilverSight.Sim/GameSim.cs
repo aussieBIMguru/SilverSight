@@ -338,6 +338,7 @@ public sealed partial class GameSim
         StepPursuit(stepSeconds);
         StepBreaches();
         StepHelicopters(stepSeconds);
+        StepRocketsLeft();
         StepDrops();
         StepLockdown();
         StepUnlocks();
@@ -350,7 +351,7 @@ public sealed partial class GameSim
         StepBlizzard();
         StepNests(stepSeconds);
         StepCourse(stepSeconds);
-        StepHack();
+        StepHack(stepSeconds);
         StepRadioCues();
         StepClocks(stepSeconds);
         StepTannoy();

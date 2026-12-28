@@ -216,9 +216,12 @@ internal static class SubwaySigns
     }
 
     /// <summary>The front of a track worker's orange vest worn over a black uniform: what the search party has put on.</summary>
-    public static Canvas VestOrange()
+    public static Canvas VestOrange() => Vest(0xD8641C);
+
+    /// <summary>The same in another colour.</summary>
+    public static Canvas Vest(int colour)
     {
-        Rgba vest = C(0xD8641C), fold = vest.Scaled(0.7f), black = C(0x202226), band = C(0xD8D8C0), belt = C(0x101114), brass = C(0x8A8A84);
+        Rgba vest = C(colour), fold = vest.Scaled(0.7f), black = C(0x202226), band = C(0xD8D8C0), belt = C(0x101114), brass = C(0x8A8A84);
         Canvas canvas = new Canvas(S, S).Paint((x, y) =>
         {
             // Open down the front and cut away at the neck, with the uniform showing between.

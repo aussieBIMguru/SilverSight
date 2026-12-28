@@ -33,14 +33,29 @@ internal static class QuarryPainters
     }
 
     /// <summary>Packed dust and chippings, paler where wheels have run.</summary>
-    public static Canvas Ground()
+    /// <param name="light">How brightly it lies: 1 in the sun, less in a shadow.</param>
+    public static Canvas Ground(float light)
     {
-        Rgba dust = C(0x9C8462), dark = C(0x7A6648), chip = C(0xB8A27C);
+        Rgba dust = C(0x9C8462).Scaled(light), dark = C(0x7A6648).Scaled(light), chip = C(0xB8A27C).Scaled(light);
         return new Canvas(S, S).Paint((x, y) =>
         {
             float grain = Noise.Grain(x, y, S, 4811), patch = Noise.Cloud(x, y, S, 16, 4812);
             return grain > 0.93f ? chip : grain < 0.07f ? dark : dust.Scaled(0.88f + 0.24f * patch);
         }).Quantise(Join(Ramp(dust, 5, 0.86f, 1.12f), [dark, chip]));
+    }
+
+    /// <summary>A window with nothing to be seen through it: near black, with the evening across one corner.</summary>
+    public static Canvas DarkGlass()
+    {
+        Rgba glass = C(0x1C2028), sheen = C(0x6A5038), frame = C(0x0C0C0E);
+        return new Canvas(S, S).Paint((x, y) => x < 2 || y < 2 || x > 61 || y > 61 ? frame : (x + y) % 64 is > 40 and < 50 ? sheen : glass).Quantise([glass, sheen, frame]);
+    }
+
+    /// <summary>A painted plate, bright enough to be named over a radio.</summary>
+    public static Canvas SwitchPlate(int colour)
+    {
+        Rgba paint = C(colour), edge = paint.Scaled(0.6f);
+        return new Canvas(S, S).Paint((x, y) => x < 3 || y < 3 || x > 60 || y > 60 ? edge : paint).Quantise([paint, edge]);
     }
 
     /// <summary>The side of something heavy and yellow: pressed ribs, chipped paint, and dust thrown up from below.</summary>

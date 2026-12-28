@@ -61,7 +61,11 @@ public static partial class GunModels
     private static GunModel Anvil()
     {
         Kit kit = new();
-        kit.Box(Tin, 0f, 0.05f, -0.1f, 0.095f, 0.095f, 0.78f);
+        // Two crossed boxes, so that it reads as round, in army green with a warning band.
+        const string green = "cloth_olive";
+        kit.Box(green, 0f, 0.05f, -0.1f, 0.1f, 0.07f, 0.78f);
+        kit.Box(green, 0f, 0.05f, -0.1f, 0.07f, 0.1f, 0.78f);
+        kit.Box("hazard_stripes", 0f, 0.05f, -0.36f, 0.104f, 0.104f, 0.03f);
         kit.Box(Black, 0f, 0.05f, -0.47f, 0.112f, 0.112f, 0.05f);
         kit.Box(Black, 0f, 0.05f, 0.27f, 0.12f, 0.12f, 0.06f);
         kit.Box(Steel, 0f, 0.05f, -0.52f, 0.06f, 0.06f, 0.07f);

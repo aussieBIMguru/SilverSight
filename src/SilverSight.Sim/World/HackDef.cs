@@ -17,6 +17,9 @@ public sealed record HackDef(HackStep[] Steps, string Gives)
     /// <summary>Seconds the switches are dead after a wrong one. A first guess.</summary>
     public float DeadSeconds { get; init; } = 4f;
 
+    /// <summary>Seconds from one tap on the microphone to the next.</summary>
+    public const float TapSeconds = 0.14f;
+
     /// <summary>What is said after a wrong switch, one after another and then the last again.</summary>
     public string[] Wrong { get; init; } = [];
 
@@ -26,6 +29,12 @@ public sealed record HackDef(HackStep[] Steps, string Gives)
     /// <summary>The id of an objective that sets the alarm off when it is done, or null.</summary>
     public string? AlarmAfter { get; init; }
 
+    /// <summary>Seconds somebody must be onto the player before the alarm goes off early, in all; 0 for never. Caught on the way in, the fight comes sooner.</summary>
+    public float AlarmWhenSpottedFor { get; init; }
+
+    /// <summary>How many of the nearest men still up go to where the alarm was raised. The rest keep their posts, on edge.</summary>
+    public int AlarmSends { get; init; }
+
     /// <summary>Every line of it, for the clips.</summary>
     public IEnumerable<string> Lines => Steps.Select(step => step.Line).Concat(Wrong).Append(Finished).Where(line => line.Length > 0);
 }
@@ -33,4 +42,8 @@ public sealed record HackDef(HackStep[] Steps, string Gives)
 /// <summary>One step of a <see cref="HackDef"/>.</summary>
 /// <param name="Line">What is said.</param>
 /// <param name="Switch">The id of the right button.</param>
-public sealed record HackStep(string Line, string Switch);
+public sealed record HackStep(string Line, string Switch)
+{
+    /// <summary>How many times somebody taps on the microphone before the line is said (<see cref="HackDef.TapSeconds"/> apart).</summary>
+    public int Taps { get; init; }
+}

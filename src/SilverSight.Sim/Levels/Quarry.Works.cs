@@ -23,6 +23,12 @@ public static partial class Quarry
     /// <summary>The front of the relay's cabin, which faces north, and its two ends.</summary>
     public const float CabinFront = 70f, CabinWest = 88f, CabinEast = 97f;
 
+    /// <summary>The ground round the lorry on the west rim, and how far along the rim it runs.</summary>
+    public const string Yard = "rim.yard";
+
+    /// <inheritdoc cref="Yard"/>
+    public const float YardNorth = 54f, YardSouth = 69f;
+
     /// <summary>The helicopters, by id.</summary>
     public const string FirstHeli = "heli.1", SecondHeli = "heli.2";
 
@@ -32,13 +38,15 @@ public static partial class Quarry
         b.Ladder("ladder.low", "floor", new Vector2(LandX - FloorIn, 64f), new Vector2(LandX - FloorIn, 64.7f), FloorY, LowY, "ladder");
         b.Ladder("ladder.middle", "low.e", new Vector2(LandX - LowIn, 70f), new Vector2(LandX - LowIn, 70.7f), LowY, MiddleY, "ladder");
         b.Ladder("ladder.store", "middle.w", new Vector2(MiddleIn, 78f), new Vector2(MiddleIn, 78.7f), MiddleY, HighY, "ladder");
+        b.Ladder("ladder.home", "high.w", new Vector2(HighIn, 88f), new Vector2(HighIn, 88.7f), HighY, RimY, "ladder");
 
         BuildCover(b);
+        BuildDressing(b);
         BuildConveyor(b);
         BuildStore(b);
         BuildRelay(b);
         Helicopter(b, FirstHeli, "floor", new Vector3(102f, 21f, 57f));
-        Helicopter(b, SecondHeli, "high.s.east", new Vector3(114f, 34f, 113f));
+        Helicopter(b, SecondHeli, "high.s.west", new Vector3(30f, 34f, 113f));
 
         // The truck home, on the west rim.
         BuildTruck(b);
@@ -48,20 +56,25 @@ public static partial class Quarry
     private static void BuildTruck(LevelBuilder b)
     {
         const float x0 = 2.4f, x1 = 4.8f, back = 57.6f, bed = 62f, bonnet = 63.6f, nose = 64.8f;
-        b.Prop("truck.bed", "rim.w", new Vector3(x0, RimY + 0.75f, back), new Vector3(x1, RimY + 1.35f, bed), "cloth_olive", 1f);
-        b.Prop("truck.canvas", "rim.w", new Vector3(x0 + 0.06f, RimY + 1.35f, back + 0.1f), new Vector3(x1 - 0.06f, RimY + 2.9f, bed - 0.1f), "cloth_khaki", 1f);
-        b.Prop("truck.cab", "rim.w", new Vector3(x0 + 0.1f, RimY + 0.6f, bed), new Vector3(x1 - 0.1f, RimY + 2.45f, bonnet), "cloth_olive", 1f);
-        b.Prop("truck.nose", "rim.w", new Vector3(x0 + 0.3f, RimY + 0.6f, bonnet), new Vector3(x1 - 0.3f, RimY + 1.55f, nose), "cloth_olive", 1f);
-        b.Scenery("truck.screen", "rim.w", new Vector3(x0 + 0.25f, RimY + 1.65f, bonnet), new Vector3(x1 - 0.25f, RimY + 2.3f, bonnet + 0.03f), "car_glass");
-        b.Scenery("truck.window", "rim.w", new Vector3(x1 - 0.1f, RimY + 1.65f, bed + 0.35f), new Vector3(x1 - 0.07f, RimY + 2.3f, bonnet - 0.2f), "car_glass");
-        foreach (float z in (float[])[58.5f, 60f, 63.4f])
+        b.Prop("truck.bed", Yard, new Vector3(x0, RimY + 0.75f, back), new Vector3(x1, RimY + 1.35f, bed), "cloth_olive", 1f);
+        b.Prop("truck.canvas", Yard, new Vector3(x0 + 0.06f, RimY + 1.35f, back + 0.1f), new Vector3(x1 - 0.06f, RimY + 2.9f, bed - 0.1f), "cloth_khaki", 1f);
+        b.Prop("truck.cab", Yard, new Vector3(x0 + 0.1f, RimY + 0.6f, bed), new Vector3(x1 - 0.1f, RimY + 2.45f, bonnet), "cloth_olive", 1f);
+        b.Prop("truck.nose", Yard, new Vector3(x0 + 0.3f, RimY + 0.6f, bonnet), new Vector3(x1 - 0.3f, RimY + 1.55f, nose), "cloth_olive", 1f);
+        b.Scenery("truck.screen", Yard, new Vector3(x0 + 0.25f, RimY + 1.65f, bonnet), new Vector3(x1 - 0.25f, RimY + 2.3f, bonnet + 0.03f), DarkGlass);
+        b.Scenery("truck.window", Yard, new Vector3(x1 - 0.1f, RimY + 1.65f, bed + 0.35f), new Vector3(x1 - 0.07f, RimY + 2.3f, bonnet - 0.2f), DarkGlass);
+        foreach (float z in (float[])[58.4f, 59.5f, 63.3f])
         {
-            b.Prop($"truck.wheels.{z:0}", "rim.w", new Vector3(x0 + 0.05f, RimY, z), new Vector3(x1 + 0.04f, RimY + 0.95f, z + 0.95f), "rubber_tyre", 0.95f);
+            foreach (float x in (float[])[x0 + 0.02f, x1 - 0.4f])
+            {
+                b.Prop($"truck.wheel.{z:0}.{x:0}", Yard, new Vector3(x, RimY, z), new Vector3(x + 0.42f, RimY + 1f, z + 1f), "car_wheel", 1f);
+            }
         }
+
+        ShadowOf(b, "truck", Yard, x1, 61.2f, 7f, 2.9f);
 
         foreach (float x in (float[])[x0 + 0.4f, x1 - 0.7f])
         {
-            b.Scenery($"truck.lamp.{x:0}", "rim.w", new Vector3(x, RimY + 1f, nose), new Vector3(x + 0.3f, RimY + 1.3f, nose + 0.04f), "lamp_glow");
+            b.Scenery($"truck.lamp.{x:0}", Yard, new Vector3(x, RimY + 1f, nose), new Vector3(x + 0.3f, RimY + 1.3f, nose + 0.04f), "lamp_glow");
         }
     }
 
@@ -71,9 +84,9 @@ public static partial class Quarry
         (string Room, float X, float Z, float Wide, float Deep, float High, string Texture)[] cover =
         [
             ("rim.s", 40f, 122.4f, 5f, 2.4f, 2f, "crate_metal"), ("rim.s", 70f, 122f, 3f, 3f, 1.6f, "rockfall"),
-            ("high.s.west", 48f, 113f, 6f, 2.6f, 2.4f, "crate_metal"), ("high.s.west", 32f, 116.6f, 3f, 3f, 1.5f, "rockfall"),
+            ("high.s.west", 48f, 113f, 6f, 2.6f, 2.4f, "digger"), ("high.s.west", 32f, 116.6f, 3f, 3f, 1.5f, "rockfall"),
             ("high.w", 18.4f, 100f, 3f, 3f, 1.7f, "rockfall"), ("high.w", 15.4f, 82f, 2.6f, 6f, 2.4f, "crate_metal"), ("high.w", 18.6f, 60f, 3f, 5f, 1.4f, "sandbags"), ("high.w", 14f, 36f, 3f, 3f, 1.8f, "rockfall"),
-            ("high.n", 30f, 17f, 6f, 2.6f, 2.4f, "crate_metal"), ("high.n", 42f, 19f, 3f, 2.4f, 1.4f, "rockfall"), ("high.n", 78f, 13.4f, 3f, 3f, 1.6f, "rockfall"), ("high.n", 112f, 17f, 6f, 2.6f, 2.4f, "crate_metal"),
+            ("high.n", 30f, 17f, 6f, 2.6f, 2.4f, "crate_metal"), ("high.n", 42f, 19f, 3f, 2.4f, 1.4f, "rockfall"), ("high.n", 78f, 13.4f, 3f, 3f, 1.6f, "rockfall"), ("high.n", 112f, 17f, 6f, 2.6f, 2.4f, "digger"),
             ("middle.n.east", 106f, 31f, 3f, 2.4f, 1.6f, "rockfall"), ("middle.n.east", 122f, 26f, 2.6f, 3f, 2f, "crate_wood"),
             ("middle.e", 134.6f, 56f, 3f, 3f, 1.7f, "rockfall"), ("middle.e", 130f, 70f, 2.6f, 6f, 2.4f, "crate_metal"), ("middle.e", 135f, 92f, 3f, 3f, 1.6f, "rockfall"),
             ("middle.s", 112f, 101f, 6f, 2.6f, 2.4f, "crate_metal"), ("middle.s", 84f, 104f, 3f, 2.4f, 1.5f, "rockfall"), ("middle.w", 26f, 88f, 3f, 3f, 1.6f, "rockfall"),
@@ -90,36 +103,45 @@ public static partial class Quarry
                 continue;
             }
 
-            b.Prop($"cover.{i + 1}", room, new Vector3(x - wide / 2f, y, z - deep / 2f), new Vector3(x + wide / 2f, y + high, z + deep / 2f), texture, 2f);
+            if (texture == "digger")
+            {
+                Digger(b, $"cover.{i + 1}", room, x, z);
+                continue;
+            }
+
+            if (texture == "rockfall")
+            {
+                Rock3(b, $"cover.{i + 1}", room, x, z, wide, deep, high);
+                continue;
+            }
+
+            ShadowOf(b, $"cover.{i + 1}", room, x + wide / 2f, z, deep, high);
+            b.Prop($"cover.{i + 1}", room, new Vector3(x - wide / 2f, y, z - deep / 2f), new Vector3(x + wide / 2f, y + high, z + deep / 2f), texture, texture == "sandbags" ? 1f : 2f);
         }
     }
 
-    /// <summary>A dump truck stood where it was left on the last day: tyres as high as your chest, a yellow tray over them, and a cab at its west or north end.</summary>
-    private static void DumpTruck(LevelBuilder b, string id, string room, float x, float y, float z, float wide, float deep)
-    {
-        const float tyres = 1.05f, cab = 1.5f, inset = 0.12f;
-        bool along = wide > deep;
-        Vector3 low = new(x - wide / 2f, y, z - deep / 2f), high = new(x + wide / 2f, y, z + deep / 2f), nose = along ? new Vector3(cab, 0f, 0f) : new Vector3(0f, 0f, cab);
-        b.Prop(id, room, low + new Vector3(inset, 0f, inset), high + new Vector3(-inset, tyres, -inset), "rubber_tyre", 1.05f);
-        b.Prop($"{id}.tray", room, low + nose + Vector3.UnitY * tyres, high + Vector3.UnitY * 2.5f, "plant_yellow", 2f);
-        b.Prop($"{id}.cab", room, low + Vector3.UnitY * tyres, (along ? high with { X = low.X + cab - 0.15f } : high with { Z = low.Z + cab - 0.15f }) + Vector3.UnitY * 2.75f, "plant_yellow", 2f);
-        b.Scenery($"{id}.glass", room, low + new Vector3(0.14f, 1.9f, 0.14f) - (along ? new Vector3(0.17f, 0f, 0f) : new Vector3(0f, 0f, 0.17f)), (along ? high with { X = low.X + 0.1f, Z = high.Z - 0.14f } : high with { Z = low.Z + 0.1f, X = high.X - 0.14f }) + Vector3.UnitY * 2.55f, "car_glass");
-    }
-
-    /// <summary>A conveyor from the floor up to the low bench's edge, on legs, stopped.</summary>
+    /// <summary>A conveyor from the floor up to the low bench's edge, stopped: each length is a step the player can walk up, the first of them from the ground.</summary>
     private static void BuildConveyor(LevelBuilder b)
     {
-        const int pieces = 12;
-        const float west = 99f, z0 = 74.6f, z1 = 75.8f;
+        const int pieces = 17;
+        const float west = 99f, z0 = 78.6f, z1 = 79.8f, along = (LandX - FloorIn - west) / pieces, rise = LowY / pieces, belt = 0.6f, rail = 0.22f;
         for (int i = 0; i < pieces; i++)
         {
-            float x = west + i * 1.2f, y = 0.7f + i * 0.5f;
-            b.Prop($"conveyor.{i + 1}", "floor", new Vector3(x, y, z0), new Vector3(x + 1.25f, y + 0.35f, z1), i % 4 == 3 ? "plant_yellow" : "gun_black", 1f);
-            if (i % 3 == 0)
+            float x = west + i * along, top = (i + 1) * rise, foot = MathF.Max(0f, top - belt);
+            b.Prop($"conveyor.{i + 1}", "floor", new Vector3(x, foot, z0), new Vector3(x + along, top, z1), "gun_black", 1f);
+            foreach (float side in (float[])[z0 - 0.1f, z1])
             {
-                b.Prop($"conveyor.leg.{i + 1}", "floor", new Vector3(x + 0.5f, 0f, z0 + 0.45f), new Vector3(x + 0.65f, y, z0 + 0.75f), "gun_steel");
+                b.Scenery($"conveyor.rail.{i + 1}.{side:0}", "floor", new Vector3(x, foot, side), new Vector3(x + along, top + rail, side + 0.1f), Yellow, 2f);
+            }
+
+            if (i % 3 == 2)
+            {
+                b.Prop($"conveyor.leg.n.{i + 1}", "floor", new Vector3(x + 0.3f, 0f, z0), new Vector3(x + 0.5f, foot, z0 + 0.2f), "gun_steel");
+                b.Prop($"conveyor.leg.s.{i + 1}", "floor", new Vector3(x + 0.3f, 0f, z1 - 0.2f), new Vector3(x + 0.5f, foot, z1), "gun_steel");
             }
         }
+
+        Shade(b, "conveyor", "floor", west, z0, LandX, z1, 0.03f);
     }
 
     /// <summary>The blasting store: three walls and a roof against the rock, open to the north, with the launcher and a charge in it.</summary>
@@ -156,9 +178,10 @@ public static partial class Quarry
         }
 
         float front = CabinFront - 0.06f;
-        b.Button(Red, "floor", new Vector3(89.4f, 1.35f, front), ButtonAction.Switch, "cloth_red", "THROW THE RED SWITCH");
-        b.Button(Green, "floor", new Vector3(90.8f, 1.35f, front), ButtonAction.Switch, "cloth_green", "THROW THE GREEN SWITCH");
-        b.Button(Blue, "floor", new Vector3(92.2f, 1.35f, front), ButtonAction.Switch, "cloth_blue", "THROW THE BLUE SWITCH");
+        BuildRelayYard(b);
+        b.Button(Red, "floor", new Vector3(89.4f, 1.35f, front), ButtonAction.Switch, "switch_red", "THROW THE RED SWITCH");
+        b.Button(Green, "floor", new Vector3(90.8f, 1.35f, front), ButtonAction.Switch, "switch_green", "THROW THE GREEN SWITCH");
+        b.Button(Blue, "floor", new Vector3(92.2f, 1.35f, front), ButtonAction.Switch, "switch_blue", "THROW THE BLUE SWITCH");
         b.Device(new DeviceDef
         {
             Id = Copy, Room = "floor", Position = new Vector3(94.6f, 1.3f, front), Kind = DeviceKind.Recorder, UseSeconds = 5f, Needed = true, Armoured = true,
@@ -166,6 +189,39 @@ public static partial class Quarry
         });
         b.Device(new DeviceDef { Id = Power, Room = "floor", Position = new Vector3(98f, 0.6f, 72f), Kind = DeviceKind.Generator });
         b.Device(new DeviceDef { Id = ChargeSpot, Room = "floor", Position = new Vector3(97.06f, 1.1f, 71.4f), Kind = DeviceKind.PlantSpot, Plant = ItemKind.Charge, FuseSeconds = 10f });
+    }
+
+    /// <summary>The relay's fence, its dish, the board its switches are on, and the cable from its generator.</summary>
+    private static void BuildRelayYard(LevelBuilder b)
+    {
+        b.Scenery("relay.board", "floor", new Vector3(88.8f, 0.8f, CabinFront - 0.03f), new Vector3(95.4f, 2.5f, CabinFront), "gun_black", 2f);
+        foreach ((string colour, float x) in ((string, float)[])[("red", 89.4f), ("green", 90.8f), ("blue", 92.2f)])
+        {
+            b.Scenery($"relay.plate.{colour}", "floor", new Vector3(x - 0.34f, 1.72f, CabinFront - 0.07f), new Vector3(x + 0.34f, 2.2f, CabinFront - 0.03f), $"switch_{colour}", 1f);
+        }
+
+        b.Scenery("relay.sign", "floor", new Vector3(91.4f, 2.62f, CabinFront - 0.05f), new Vector3(93.4f, 3.4f, CabinFront), "sign_relay_glow", 2f);
+        b.Scenery("relay.dish", "floor", new Vector3(90.4f, 15f, 70.3f), new Vector3(94.4f, 18.4f, 70.6f), "dome_white", 3.4f, 12f);
+        b.Scenery("relay.cable", "floor", new Vector3(CabinEast, 0f, 72.9f), new Vector3(98.4f, 0.1f, 73f), "gun_black", 1f);
+        b.Scenery("relay.power.sign", "floor", new Vector3(CabinEast, 1.5f, 72.2f), new Vector3(CabinEast + 0.04f, 2.3f, 73f), "sign_danger", 0.8f);
+
+        // Posts and two rails, open in the middle of the north side and at the generator's end.
+        (float X0, float Z0, float X1, float Z1)[] runs = [(85.5f, 65f, 90.5f, 65f), (97.5f, 65f, 101f, 65f), (85.5f, 65f, 85.5f, 76.6f), (85.5f, 76.6f, 101f, 76.6f), (101f, 65f, 101f, 69.4f)];
+        for (int i = 0; i < runs.Length; i++)
+        {
+            (float x0, float z0, float x1, float z1) = runs[i];
+            foreach (float up in (float[])[0.55f, 1.05f])
+            {
+                b.Prop($"relay.rail.{i + 1}.{up:0.00}", "floor", new Vector3(x0 - 0.04f, up, z0 - 0.04f), new Vector3(x1 + 0.04f, up + 0.09f, z1 + 0.04f), "hazard_stripes", 1f);
+            }
+
+            int posts = Math.Max(1, (int)(MathF.Max(x1 - x0, z1 - z0) / 2.5f));
+            for (int p = 0; p <= posts; p++)
+            {
+                float share = p / (float)posts, x = x0 + (x1 - x0) * share, z = z0 + (z1 - z0) * share;
+                b.Scenery($"relay.post.{i + 1}.{p + 1}", "floor", new Vector3(x - 0.06f, 0f, z - 0.06f), new Vector3(x + 0.06f, 1.3f, z + 0.06f), "gun_steel");
+            }
+        }
     }
 
     /// <summary>A helicopter where it hovers, nose to the north, and its wreck on the floor's empty west end.</summary>
@@ -179,7 +235,7 @@ public static partial class Quarry
             b.Scenery($"{id}.{part}", room, at + new Vector3(x0, y0, z0), at + new Vector3(x1, y1, z1), texture, 1.6f, yaw);
 
         Part("body", -1.1f, 0f, -2.4f, 1.1f, 2.1f, 2.4f, "heli_side");
-        Part("nose", -0.95f, 0.1f, -3.8f, 0.95f, 1.6f, -2.4f, "car_glass");
+        Part("nose", -0.95f, 0.1f, -3.8f, 0.95f, 1.6f, -2.4f, DarkGlass);
         Part("boom", -0.2f, 1.2f, 2.4f, 0.2f, 1.7f, 7.4f, "gun_black");
         Part("fin", -0.06f, 1.2f, 6.8f, 0.06f, 3.1f, 7.6f, "gun_black");
         Part("mast", -0.14f, 2.1f, -0.2f, 0.14f, 2.6f, 0.2f, "gun_steel");
@@ -202,19 +258,19 @@ public static partial class Quarry
     [
         new(FirstHeli, FirstHeli + ".", FirstHeli + ".body")
         {
-            After = "bearings", AfterSeconds = 7f, From = new Vector3(70f, 26f, -90f), Away = new Vector3(-90f, 30f, -60f), CrashAt = CrashOf(FirstHeli), Wreck = $"wreck.{FirstHeli}.", Message = "A HELICOPTER, FROM THE NORTH",
+            After = "bearings", AfterSeconds = 7f, OnAlarm = true, From = new Vector3(70f, 26f, -90f), Away = new Vector3(-90f, 30f, -60f), CrashAt = CrashOf(FirstHeli), Wreck = $"wreck.{FirstHeli}.", Message = "A HELICOPTER, FROM THE NORTH",
         },
         new(SecondHeli, SecondHeli + ".", SecondHeli + ".body")
         {
             // Not before the player is on the high bench or the rim, by whichever way: nobody should miss it.
-            After = "bearings", AfterSeconds = 20f, Follows = FirstHeli, Boxes = [[0f, 0f, LandX, MiddleIn], [0f, 0f, MiddleIn, LandZ], [LandX - MiddleIn, 0f, LandX, LandZ], [0f, LandZ - MiddleIn, LandX, LandZ]], From = new Vector3(80f, 26f, 70f), Away = new Vector3(-60f, 34f, 90f), CrashAt = CrashOf(SecondHeli), FallSeconds = 3f, Wreck = $"wreck.{SecondHeli}.", Message = "ANOTHER ONE, OVER THE HIGH BENCH",
+            After = "bearings", AfterSeconds = 20f, Follows = FirstHeli, Boxes = [[0f, 0f, LandX, MiddleIn], [0f, 0f, MiddleIn, LandZ], [LandX - MiddleIn, 0f, LandX, LandZ], [0f, LandZ - MiddleIn, LandX, LandZ]], From = new Vector3(-90f, 20f, -40f), Away = new Vector3(80f, 34f, 70f), CrashAt = CrashOf(SecondHeli), FallSeconds = 3f, Wreck = $"wreck.{SecondHeli}.", Message = "ANOTHER ONE, OUT OF THE SUN",
         },
     ];
 
     private static DropDef[] Drops(LevelBuilder b)
     {
         b.Pad("lot.1.land", "floor", new Vector3(102f, FloorY, 57f), FaceSouth);
-        b.Pad("lot.2.land", "high.s.east", new Vector3(114f, HighY, 113f), FaceWest);
+        b.Pad("lot.2.land", "high.s.west", new Vector3(30f, HighY, 113f), FaceNorth);
         return
         [
             new DropDef(FirstLot, Ropes(FirstHeli, "lot.1.land", 21f)) { Helicopter = FirstHeli, WarnSeconds = 1.2f },

@@ -283,6 +283,15 @@ Gavin's three notes from playing the whole game on Secret Agent were R39 and are
 - They say nothing new: no line for "hold here" or "with me".
 - `People.cs`, `LaunchOptions.cs`, `Figures.cs` and `WeaponDefinition.cs` are past 500 lines: split when next touched.
 
+## Left by R48 (28 Dec 2026)
+
+- **For Gavin to judge in play:** whether 22 m of sight in the dust is right, and whether men picked off from beyond it should run for cover or come looking. Now they mostly do neither for a quiet gun.
+- Quill talks the player through the relay even if its generator has already been blown up.
+- The ramps' open sides are banked in steps, and look like saw teeth from below. The launcher is small on its bench.
+- The high bench is 188 shapes over the drawing budget with everybody alive on Covert Agent.
+- No comment on a helicopter brought down on Agent or Secret Agent.
+- One still in about sixty came out wholly black and was right when taken again; perhaps the same unexplained fault as the smoke run that hangs.
+
 ## Left by R47 (28 Dec 2026)
 
 - **For Gavin to judge in play:** the rescue's clock (120, 100, 85 s), how long each target stays up, and whether Covert Agent's one mistake is fair in Pemberton's room.

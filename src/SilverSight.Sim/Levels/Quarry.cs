@@ -88,7 +88,7 @@ public static partial class Quarry
 
         // The sun is low in the west: what faces it glows, and what has its back to it is dark.
         EdgeTextures = ["quarry_rock", "quarry_rock_lit", "quarry_rock", "quarry_rock_shade"],
-        TextureMetres = 4f,
+        TextureMetres = 7f,
     };
 
     /// <summary>
@@ -107,7 +107,18 @@ public static partial class Quarry
     {
         float x0 = outer, x1 = LandX - outer, z0 = outer, z1 = LandZ - outer, top = RimY + EdgeHigh;
         float wide = inner - outer;
-        rooms.Add(b.Box($"{id}.w", x0, z0 + wide, x0 + wide, z1 - wide, y, top, Rock, Open));
+        if (outer > 0f)
+        {
+            rooms.Add(b.Box($"{id}.w", x0, z0 + wide, x0 + wide, z1 - wide, y, top, Rock, Open));
+        }
+        else
+        {
+            // The rim's west side in three: where the lorry stands is a place of its own, for that is where you are going.
+            rooms.Add(b.Box($"{id}.w.north", x0, z0 + wide, x0 + wide, YardNorth, y, top, Rock, Open));
+            rooms.Add(b.Box(Yard, x0, YardNorth, x0 + wide, YardSouth, y, top, Rock, Open));
+            rooms.Add(b.Box($"{id}.w.south", x0, YardSouth, x0 + wide, z1 - wide, y, top, Rock, Open));
+        }
+
         rooms.Add(b.Box($"{id}.e", x1 - wide, z0 + wide, x1, z1 - wide, y, top, Rock, Open));
         Side(b, rooms, $"{id}.n", x0, z0, x1, z0 + wide, y, roadOnSouth == false, outerIsNorth: true);
         Side(b, rooms, $"{id}.s", x0, z1 - wide, x1, z1, y, roadOnSouth == true, outerIsNorth: false);
