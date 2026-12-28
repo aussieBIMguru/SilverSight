@@ -1,0 +1,61 @@
+# R48: QUARRY
+
+*Written 28 Dec 2026 · Milestone M16, Act Two mission 7 ◆ · Attended or unattended: to be asked · Status: Planned · After R47*
+
+## Goal
+
+`--bay quarry` is playable: down an open quarry unseen, the relay's bearings at the bottom, and a fight back up it with men roping down from helicopters.
+
+## Settled questions
+
+| Question | Answer | By |
+|---|---|---|
+| Can the helicopters be shot down? | Yes, but only with something heavy found in the quarry. Bringing one down is the Covert objective | Gavin, 28 Dec 2026 |
+| Light and weather | Late sun and dust: low orange sun, long shadows | Gavin, 28 Dec 2026 |
+| The way down | Quiet: sentries, with diggers and conveyor belts for cover. Copying the bearings sets off the alarm, and the climb out is the fight | Gavin, 28 Dec 2026 |
+| The way out | On foot to the rim, and a pickup there | Gavin, 28 Dec 2026 |
+
+## Defaults unless Gavin says otherwise ◇
+
+- **On the radio:** Quill, back with the agency since TRIAL.
+- **Shape:** four benches, each about 6 m below the last, joined by a haul road that winds down and by ladders and a conveyor that cut the corner. The relay is in a fenced compound on the quarry floor.
+- **Objectives:** reach the relay and copy its bearings, then get out (all); destroy the relay (Secret); bring down a helicopter (Covert).
+- **Caught on the way down:** the alarm brings the fight early; nothing fails.
+- **The heavy weapon:** a shoulder launcher of our own making, with two rounds, in the blasting store halfway up. On Agent and Secret it is there to be used too.
+- **Helicopters:** two on the way up, the second only once the first has gone. Rifle fire drives neither off. One shot down falls on empty ground, never on the way out.
+- **Flashbangs** are issued from here on, as ACT2 section 3 has it.
+- **The turn:** with these bearings, three lines cross on one house. That leads to MANSION.
+
+## Out of scope
+
+Driving anything. Flying anything.
+
+## Phases
+
+| # | Phase | Done when | Status |
+|---|---|---|---|
+| P0 | **The unknowns first:** helicopters that come in, hover, drop men and leave; the launcher; one shot down. And one big open pit measured against the drawing budget | Each has a test; a bare pit is inside the budget in every view | |
+| P1 | The quarry: benches, road, ladders, conveyor, compound; sentries on the way down; objectives | A bot gets down unseen, and copies the bearings, at each clearance | |
+| P2 | The way up: the alarm, the drops, the pickup | Bots get out at each clearance; every objective can be met and failed | |
+| P3 | Sun, dust, rock and plant; theme; voices; the desk | Stills looked at | |
+| P4 | Two hostile reviews by agents that didn't build it: faults, then look, feel and fun. Write-up | Findings dealt with | |
+
+## Risks
+
+- **Drawing cost.** The whole pit can be seen from the rim. RAID's dock is already near the triangle budget, and this is larger. It is measured before anything is built on it.
+- **Height.** Guards, sight and routes have to work across open drops between benches.
+- **Fairness.** Men landing from above must never land behind the player with no warning.
+
+## Done when
+
+- [ ] Every phase is done; 0 warnings; all tests pass
+- [ ] Bots get down unseen, and back out, on every clearance
+- [ ] A helicopter can be brought down, and can be left alone
+- [ ] Every line has a clip that is found
+- [ ] Seen on screen, or listed as not seen
+
+## Progress log
+
+## Feedback
+
+## Result

@@ -27,7 +27,7 @@ What Act Two is, what each mission asks for, and what has to be built. The plot 
 | | **Part 2: The hunt** | | | |
 | 5 | **SUBWAY** ◆ | Underground tunnels and a shut station | COUNTDOWN's trench, LAIR's rail | [R46](rounds/R46_SUBWAY.md) |
 | 6 | **TRIAL** ◆ | Quill's three tests, and a rescue | WORKSHOP, the range | [R47](rounds/R47_TRIAL.md) |
-| 7 | **QUARRY** ◆ | An open quarry, relay at the bottom | CAVES' rock, SHIPYARD's steel | |
+| 7 | **QUARRY** ◆ | An open quarry, relay at the bottom | CAVES' rock, SHIPYARD's steel | [R48](rounds/R48_QUARRY.md) |
 | 8 | **MANSION** ◆ | The Meridian's meeting house | EMBASSY | |
 | 9 | **UNDERWORKS** ◆ | Caves and a base beneath it | CAVES, LAIR | |
 | 10 | **AIRPORT** ◆ | A terminal, then behind the scenes | New hall; SHIPYARD, TOWER | Radar and scanner |
@@ -79,7 +79,7 @@ Gavin's words set each one. "To settle" is what to ask him before its round file
 |---|---|---|
 | 5 SUBWAY | Tunnels with trains on a clock: a rumble and a light, then get into a nook or be hit. Meridian patrols between trains, a shut station, then Quill's door | Settled, and built: [R46](rounds/R46_SUBWAY.md) |
 | 6 TRIAL | Three tests, each begun again until it is passed: pop-up targets, a net of beams, and Pemberton with a camera. Then the Meridian take Quill, and it is back through all three against a clock | Settled, and built: [R47](rounds/R47_TRIAL.md) |
-| 7 QUARRY | Down the benches of the quarry by ramps and ladders, in at the bottom, then the same way up with men roping down and firing from above | Is the helicopter something you can shoot down? |
+| 7 QUARRY | Down the benches of the quarry by ramps and ladders, in at the bottom, then the same way up with men roping down and firing from above | Settled: [R48](rounds/R48_QUARRY.md). Yes, with something heavy found there |
 | 8 MANSION | **A burglary at night** ◆: over the wall, dogs or patrols in the grounds, a dark house with people asleep and awake in it; a study, the long table, a way down behind something | How you get in; who is awake |
 | 9 UNDERWORKS | Caves, Sparrow's fight in the middle, caves again. Sparrow ducks, takes pot-shots and leaves small windows | How many rounds; what the arena is |
 | 10 AIRPORT | Weapons in the suitcase. Read the crowd with the radar's beep, spend a scan to tag. Three right and the Registry moves in; one runs, and it becomes a chase through baggage to the ramp | Scans: 10, 8 and 6 by clearance |
