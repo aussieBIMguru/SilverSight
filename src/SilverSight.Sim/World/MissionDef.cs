@@ -244,6 +244,9 @@ public sealed record ObjectiveDef(string Id, ObjectiveKind Kind, string Text)
     /// </summary>
     public string[] NeedsAlive { get; init; } = [];
 
+    /// <summary>For <see cref="ObjectiveKind.Eliminate"/>: true where a man knocked out is as good as dead, because what matters is that he is not standing there.</summary>
+    public bool DownWillDo { get; init; }
+
     /// <summary>A line from your handler when this is done, or when this rule lifts; null for none.</summary>
     public string? Radio { get; init; }
 
@@ -301,6 +304,9 @@ public sealed record MissionDef(string Title)
 
     /// <summary>A television camera and the screens it is shown on, live (CHAMBERS); null for none.</summary>
     public LiveFeedDef? Feed { get; init; }
+
+    /// <summary>A hall held on television, and the one way to break it (CHAMBERS); null for none.</summary>
+    public StandoffDef? Standoff { get; init; }
 
     /// <summary>Night vision goggles, on the Gadget button (CHAMBERS); null for none.</summary>
     public GogglesDef? Goggles { get; init; }

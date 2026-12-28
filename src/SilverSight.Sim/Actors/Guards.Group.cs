@@ -64,7 +64,7 @@ public sealed partial class Guards
         }
 
         GuardState guard = _guards[index];
-        if (guard.HeadStaggered || guard.Def.Dummy || guard.Posed || guard.Mind == GuardMind.HandsUp || !KnowsOfAttack(index))
+        if (guard.HeadStaggered || guard.Senseless || guard.Posed || guard.Mind == GuardMind.HandsUp || !KnowsOfAttack(index))
         {
             return false;
         }
@@ -171,7 +171,7 @@ public sealed partial class Guards
         Span<int> roused = stackalloc int[_guards.Length];
         Span<float> how = stackalloc float[_guards.Length];
         int count = 0;
-        if (victimAnswers && !_guards[victim].HasSpotted && !_guards[victim].Def.Dummy && ActsWithOthers(_guards[victim]))
+        if (victimAnswers && !_guards[victim].HasSpotted && !_guards[victim].Senseless && ActsWithOthers(_guards[victim]))
         {
             roused[count] = victim;
             how[count++] = float.MaxValue;
@@ -287,7 +287,7 @@ public sealed partial class Guards
     private bool CanBeRoused(GuardState guard)
     {
         FigureState body = _figures.States[guard.Figure];
-        return !guard.Def.Dummy && !guard.Posed && !body.IsDown && !body.Absent
+        return !guard.Senseless && !guard.Posed && !body.IsDown && !body.Absent
             && guard.Mind is not (GuardMind.HandsUp or GuardMind.Reserve or GuardMind.Down);
     }
 

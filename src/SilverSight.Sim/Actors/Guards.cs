@@ -196,7 +196,7 @@ public sealed partial class Guards
                 // What he heard since his last look counts before the look: a noise that made him
                 // suspicious used to be calmed away again by the sight of a passenger in the same step.
                 bool roused = !StaysSeated(guard);
-                if (!roused && !Frozen && !guard.Def.Dummy && !Unsuspecting)
+                if (!roused && !Frozen && !guard.Senseless && !Unsuspecting)
                 {
                     Sense(i, player, stepSeconds, seconds);
                 }
@@ -243,7 +243,7 @@ public sealed partial class Guards
             else if (!reacting && !Frozen)
             {
                 // A dummy walks his route and reacts to hits, but sees and hears nothing.
-                if (!guard.Def.Dummy && !Unsuspecting)
+                if (!guard.Senseless && !Unsuspecting)
                 {
                     Sense(i, player, stepSeconds, seconds);
                 }

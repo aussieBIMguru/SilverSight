@@ -104,10 +104,11 @@ public sealed partial class Guards
 
         // In the dark he sees less far; under the open sky at night, not as much less.
         bool outdoors = player.Room >= 0 && _level.Rooms[player.Room].Def.OpenSky;
-        float rangeScale = 1f + ((outdoors ? Tuning.OutdoorDarkScale : Tuning.DarkScale) - 1f) * _playerDark;
+        float dark = guard.NightEyes ? 0f : _playerDark;
+        float rangeScale = 1f + ((outdoors ? Tuning.OutdoorDarkScale : Tuning.DarkScale) - 1f) * dark;
         float timeScale = 0f;
         // With the power cut there is next to nothing to see by, unless something is shining on them.
-        bool powerCut = player.Room >= 0 && _state.AmbientShare[player.Room] < 1f && _playerDark > 0.5f;
+        bool powerCut = player.Room >= 0 && _state.AmbientShare[player.Room] < 1f && dark > 0.5f;
         float cap = powerCut ? MathF.Min(SightCapMetres, Tuning.PowerCutSightMetres) : SightCapMetres;
         float torchScale = PlayerTorchSeenScale > 0f ? PlayerTorchSeenScale : 1f;
         if (player.Alive && distance < MathF.Min(cap, Tuning.SightMetres * Tuning.SenseRangeScale * rangeScale * torchScale) && distance > 0.01f)
@@ -286,7 +287,7 @@ public sealed partial class Guards
         strength = 0f;
         GuardState guard = _guards[index];
         FigureState body = _figures.States[guard.Figure];
-        if (guard.Def.Dummy || body.IsDown || guard.Posed || guard.Mind == GuardMind.Reserve)
+        if (guard.Senseless || body.IsDown || guard.Posed || guard.Mind == GuardMind.Reserve)
         {
             return false;
         }

@@ -52,7 +52,7 @@ public sealed partial class Guards
             FigureState body = _figures.States[guard.Figure];
             bool free = guard.Mind is GuardMind.Post or GuardMind.Patrol or GuardMind.Chat or GuardMind.Curious;
             float distance = Vector3.DistanceSquared(body.Position, position);
-            if (free && !guard.Def.Dummy && !guard.Posed && !body.IsDown && !Frozen && distance < best)
+            if (free && !guard.Senseless && !guard.Posed && !body.IsDown && !Frozen && distance < best)
             {
                 best = distance;
                 nearest = i;

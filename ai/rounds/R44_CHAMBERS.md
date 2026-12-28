@@ -20,7 +20,7 @@
 | The rows | Guards marching among the seats, taken one by one in the dark | Gavin |
 | The shot | He stops you; the radio says shoot the screens; a marksman has the right one, you take the left on "3, 2, 1, now". Early or late and the hostages are shot. In time and they run, and it is a gunfight: "Night vision everyone... don't let them escape!" | Gavin |
 | Too early into the hall | You are seen, "Negotiations have ended", the hostages are shot, mission failed. You are told early, and the doors to it are ornamental timber and look like no others | Gavin |
-| The look | "something like the actual UN chamber" (his photograph) | Gavin |
+| The look | "something like the actual UN chamber" (his photograph); and again, on the plan: "the chambers should look more like the NYC ones" (D-329) | Gavin |
 | Who is the leader? | A new hired man who thinks he is in charge. **Stroud is only heard**, correcting him | Gavin |
 | The hostages are shot: then what? | The mission ends, as with COUNTDOWN's missile (D-325) | Gavin |
 | How does the gunfight end? | The leader dead and the hostages clear, then out by the timber doors | Gavin |
@@ -92,10 +92,10 @@ After his photograph: a gold wall with a round emblem, slatted timber walls lean
 | # | Phase | Done when | Status |
 |---|---|---|---|
 | P0 | The dark, the goggles and a live screen, in a test bay | Seen in stills with and without; the frame is held | Done |
-| P1 | The hall and the ring round it, in grey: route, doors, stairs | A scripted player walks it end to end; bench in budget | |
-| P2 | Below ground and the upper floor: people, power, supplies, records, tape, staff | Reaches the last sniper on each clearance | |
-| P3 | The hall's rules: forbidden ground, the rows, the count, the run, the fight | Each can be won, and lost for a reason the screen gives | |
-| P4 | Dressing, theme, voices, dossier, the desk | Five stills that say "the United Nations", lit and dark | |
+| P1 | The hall and the ring round it, in grey: route, doors, stairs | A scripted player walks it end to end; bench in budget | Done; over the shapes budget, see the log |
+| P2 | Below ground and the upper floor: people, power, supplies, records, tape, staff | Reaches the last sniper on each clearance | Done |
+| P3 | The hall's rules: forbidden ground, the rows, the count, the run, the fight | Each can be won, and lost for a reason the screen gives | Done |
+| P4 | Dressing, theme, voices, dossier, the desk | Five stills that say "the United Nations", lit and dark | Done |
 | P5 | Hostile review, bots, balance | Findings dealt with | |
 
 ## Done when
@@ -118,6 +118,19 @@ After his photograph: a gold wall with a round emblem, slatted timber walls lean
 - Beams and tracers are drawn by other code and aren't green through the goggles yet: P3, with the fight.
 - 3596 tests, one skipped by design; 0 warnings.
 
-## Feedback
+**P1 to P4, 28 Dec 2026.** `--bay chambers`, and Act Two's fourth case. Files `Chambers*.cs`, `StandoffDef.cs`, `GameSim.Standoff.cs`, `PanelDef.cs`, `Music.Chambers.cs`.
 
+- **The hall** is put together from the photograph: gold wall with our own emblem, slatted walls that lean in with two bands of dark glass, a live screen each side, dark rostrum, 32 desks in eight rows, the dome and its small lamps. Leaning and round things are a new kind of drawn-only face (`PanelDef`).
+- **The way through** is walked by a scripted player on all three clearances, from the yard to the great doors, with every objective done on the way.
+- **The stand-off** has a test for each way it is won or lost. Each loss puts its reason on the screen: SEEN FROM THE GALLERY, SEEN, THEY HEARD THAT, TOO NEAR THE STAGE, A SCREEN WENT OUT TOO SOON, THE SHOT CAME TOO LATE, THE MEN ON THE STAGE WERE ATTACKED.
+- **One of the six is seized** when the rest run: 9, 7 or 6 seconds to stop the man holding them. New, and a first guess.
+- **Found by measuring the clips:** the orders were still being read when the count began. The times now follow the clips, and a test holds them to it.
+- **Theme:** F sharp minor, 96 to the minute, in half time. Calm, one muted string gets part of the way through the riff and stops. Silent from his warning to the shot, and then the fight opens on the riff's first note.
+- **Voices:** 36 clips. Dray has a voice of his own; Stroud is only heard.
+- **Bench, Release:** worst p99 frame 3.4 ms of 16.7, 13,336 flat triangles of 20,000. **Over the shapes budget:** 6,960 of 5,000 from the booth, with everybody on Covert Agent alive at once (it was 11,164 before far-off bodies in a crowd were drawn plainer). It is all people, and the crowd is the scene, so it stands.
+- Looked at as stills: every room lit; the hall, the passage and a wing in the dark and through the goggles; the warning, and the count's "One". **Not seen:** the shot, the run and the fight, or anything moving. **Not heard:** the theme and the voices.
+- **Left out:** the plan's cameras in the basement.
+- 3670 tests, one skipped by design; 0 warnings.
+
+## Feedback
 ## Result

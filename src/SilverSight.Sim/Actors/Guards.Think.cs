@@ -135,7 +135,7 @@ public sealed partial class Guards
         guard.ReplanIn -= stepSeconds;
 
         // A dummy only walks his route.
-        if (guard.Def.Dummy)
+        if (guard.Senseless)
         {
             ThinkCalm(index, stepSeconds);
             return;
@@ -274,7 +274,7 @@ public sealed partial class Guards
             return;
         }
 
-        if (!guard.Def.Dummy)
+        if (!guard.Senseless)
         {
             if (TryStartChat(index))
             {

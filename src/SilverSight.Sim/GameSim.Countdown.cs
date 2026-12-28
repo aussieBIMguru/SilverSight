@@ -42,6 +42,12 @@ public sealed partial class GameSim
                 return clock;
             }
 
+            // Then a hall held on television: who has seen the player, or who has been seized (GameSim.Standoff.cs).
+            if (StandoffShown is Countdown standoff)
+            {
+                return standoff;
+            }
+
             // Then someone being stood over by the men who came for them (GameSim.Snatch.cs).
             if (SnatchShown is Countdown taken)
             {

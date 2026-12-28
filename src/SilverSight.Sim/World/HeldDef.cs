@@ -5,7 +5,7 @@ namespace SilverSight.Sim.World;
 /// while the player goes on (SIEGE, R41): what the screen calls them, and when they set off. Every number
 /// is a first guess.
 /// </summary>
-/// <param name="Name">What the screen calls them when they are freed, safe or dead: "HASK", "A READER".</param>
+/// <param name="Name">What the screen calls them when they are freed, safe or dead: "HASK", "A READER". Empty for one of a number, whom nothing is to pick out.</param>
 public sealed record HeldDef(string Name)
 {
     /// <summary>
@@ -23,6 +23,9 @@ public sealed record HeldDef(string Name)
 
     /// <inheritdoc cref="AwayMetres"/>
     public float AwaySeconds { get; init; } = 5f;
+
+    /// <summary>True for somebody who is safe the moment they are untied and stays where they are: they bolt the door behind the player (CHAMBERS).</summary>
+    public bool Stays { get; init; }
 
     /// <summary>What they say as they are untied; empty for nothing.</summary>
     public string Says { get; init; } = string.Empty;

@@ -27,4 +27,11 @@ public sealed record LiveFeedDef(Vector3 Lens, string Subject)
 /// <param name="Centre">The middle of its face.</param>
 /// <param name="Faces">Which way its face looks, in plan (X, Z): a unit vector out from the wall it is on.</param>
 /// <param name="Width">How wide it is, in metres. Its height follows, at sixteen to nine.</param>
-public sealed record LiveScreenDef(string Id, string Room, Vector3 Centre, Vector2 Faces, float Width);
+public sealed record LiveScreenDef(string Id, string Room, Vector3 Centre, Vector2 Faces, float Width)
+{
+    /// <summary>The id of the pane of glass over its face, or null: with that shot out, the screen is dead.</summary>
+    public string? Pane { get; init; }
+
+    /// <summary>The id of the power cut (<see cref="PowerCutDef"/>) that puts it out, or null if it has a supply of its own.</summary>
+    public string? DiesWith { get; init; }
+}

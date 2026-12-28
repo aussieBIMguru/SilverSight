@@ -181,7 +181,7 @@ public sealed partial class SoundDirector : IDisposable
         }
     }
 
-    private bool _wantLevelMusic = true;
+    private bool _wantLevelMusic = true, _heldBreath;
 
     // The pair of loops playing: the level's own theme, chosen when its music starts.
     private (string Calm, string Tense) _theme = (Music.LevelCalm, Music.LevelTense);
@@ -216,7 +216,17 @@ public sealed partial class SoundDirector : IDisposable
 
             // A mission's staged last moment is played in silence: the shooting has stopped, and so has the band.
             // It stands back, as the place's own loops do, while a line of the story is spoken (SoundDirector.Speech.cs).
-            float heard = MusicOn && !sim.FinaleBegun ? MusicDuckFor(_duck) : 0f;
+            // So is a stand-off, from the moment he stops you until the shot; and then it comes in from its first note.
+            bool holding = sim.Standoff is StandoffStage.Stopped or StandoffStage.Counting or StandoffStage.Lost;
+            if (_heldBreath && sim.Standoff == StandoffStage.Broken)
+            {
+                _tension = 1f;
+                _player.Restart(_theme.Calm, 0f);
+                _player.Restart(_theme.Tense, TenseVolume);
+            }
+
+            _heldBreath = holding;
+            float heard = MusicOn && !sim.FinaleBegun && !holding ? MusicDuckFor(_duck) : 0f;
             _player.SetLoop(_theme.Calm, heard * (1f - _tension) * LevelVolume, keepRunning: true);
             _player.SetLoop(_theme.Tense, heard * _tension * TenseVolume, keepRunning: true);
         }

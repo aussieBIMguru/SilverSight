@@ -153,7 +153,9 @@ public sealed partial class Mission
                 return sim.DuelBeaten ? ObjectiveState.Done : ObjectiveState.Open;
 
             case ObjectiveKind.Eliminate:
-                return All(sim, index, targets, latch: true, static (sim, target) => !sim.Figures.States[target.Index].IsAlive);
+                return objective.DownWillDo
+                    ? All(sim, index, targets, latch: true, static (sim, target) => sim.Figures.States[target.Index].IsDown)
+                    : All(sim, index, targets, latch: true, static (sim, target) => !sim.Figures.States[target.Index].IsAlive);
 
             case ObjectiveKind.Capture:
                 for (int i = 0; i < targets.Length; i++)

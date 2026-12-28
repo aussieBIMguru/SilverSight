@@ -108,6 +108,7 @@ public sealed partial class GameSim
         if (metres > GiveAwayAboveMetres)
         {
             ShotGiveAwayLeft = ShotGiveAwaySeconds;
+            NoteLoudShot();
         }
 
         IReadOnlyList<GuardState> guards = Guards.All;

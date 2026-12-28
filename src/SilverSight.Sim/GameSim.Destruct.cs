@@ -30,7 +30,7 @@ public sealed partial class GameSim
     /// <summary>How many times a burning floor has hurt the player so far.</summary>
     public int FireBites { get; private set; }
 
-    /// <summary>For a picture of a mission part-way through: a device is as someone who had dealt with it would leave it. False if there is none of that name.</summary>
+    /// <summary>For a picture of a mission part-way through: a device is as someone who had dealt with it would leave it, a thing that is wanted is in the player's pocket, and a guard is gone. False if there is nothing of that name.</summary>
     public bool WorkForPicture(string device)
     {
         for (int i = 0; i < Level.Def.Devices.Count; i++)
@@ -46,6 +46,18 @@ public sealed partial class GameSim
 
                 return true;
             }
+        }
+
+        if (Level.Def.Items.Any(item => item.Id == device && item.Kind == ItemKind.Quest))
+        {
+            Devices.Give(ItemKind.Quest, key: device);
+            return true;
+        }
+
+        if (FigureIndex(device) is >= 0 and int figure && Level.Figures[figure].Def.Guard is not null)
+        {
+            (Figures.States[figure].Absent, Figures.States[figure].Health, Figures.States[figure].Position) = (true, 0f, new System.Numerics.Vector3(0f, -100f, 0f));
+            return true;
         }
 
         return false;

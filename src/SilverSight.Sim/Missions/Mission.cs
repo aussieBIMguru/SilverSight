@@ -91,6 +91,11 @@ public sealed partial class Mission
 
             _states[i] = _after[i] >= 0 ? ObjectiveState.Waiting : ObjectiveState.Open;
             _targets[i] = Resolve(level, objective, _problems);
+            if (objective.Kind == ObjectiveKind.Eliminate)
+            {
+                // A man who is only there on a harder clearance is nobody's to deal with on this one.
+                _targets[i] = [.. _targets[i].Where(target => level.Figures[target.Index].Def.Guard is not GuardDef guard || RankOf(guard.From) <= rank)];
+            }
             _needsAlive[i] = NeededAlive(level, objective, _problems);
         }
 
@@ -655,7 +660,7 @@ public sealed partial class Mission
             IReadOnlyList<GuardState> guards = sim.Guards.All;
             for (int i = 0; i < guards.Count; i++)
             {
-                if (guards[i].HasSpotted && !guards[i].Def.Dummy)
+                if (guards[i].HasSpotted && !guards[i].Senseless)
                 {
                     Stats.Seen = _ruleSeen = true;
                     break;

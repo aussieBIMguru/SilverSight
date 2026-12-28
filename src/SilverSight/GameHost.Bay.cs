@@ -167,7 +167,8 @@ public sealed partial class GameHost
                 Console.WriteLine($"There is no device '{id}' to work.");
             }
 
-            for (int i = 0; i < 6; i++)
+            // Nobody is to see anything between one guard's going and the next's.
+            for (int i = 0; i < 6 && !IsGuard(sim, id); i++)
             {
                 sim.Step(PlayerCommand.Idle, stepSeconds);
             }
@@ -191,6 +192,8 @@ public sealed partial class GameHost
             sim.Step(tapping ? held with { Buttons = held.Buttons | options.Tap } : held, stepSeconds);
         }
     }
+
+    private static bool IsGuard(GameSim sim, string id) => sim.Guards.All.Any(guard => guard.Id == id);
 
     /// <summary>How long a tapped button is down, in seconds.</summary>
     private const float TapSeconds = 0.1f;

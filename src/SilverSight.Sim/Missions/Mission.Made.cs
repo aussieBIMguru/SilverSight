@@ -60,7 +60,7 @@ public sealed partial class Mission
 
         for (int i = 0; i < guards.Count; i++)
         {
-            bool spotted = guards[i].HasSpotted && !guards[i].Def.Dummy;
+            bool spotted = guards[i].HasSpotted && !guards[i].Senseless;
             if (spotted && !_hadSpotted[i])
             {
                 int room = sim.Figures.States[guards[i].Figure].Room;

@@ -80,6 +80,14 @@ public static class RoomMeshBuilder
             builder.MaxCellMetres = 0f;
         }
 
+        foreach (PanelDef panel in level.Def.Panels)
+        {
+            if (level.RoomIndex(panel.Room) == room.Index)
+            {
+                AddPanel(meshes, level, state, panel, cell);
+            }
+        }
+
         foreach (int index in room.Ladders)
         {
             Ladder ladder = level.Ladders[index];
@@ -152,6 +160,58 @@ public static class RoomMeshBuilder
         }
 
         return lit;
+    }
+
+    /// <summary>
+    /// One free-standing face: measured along two axes of its own plane, one level and one up the slope, and cut
+    /// into cells by them, so that a leaning wall's boards stand upright on it and its light has shape.
+    /// </summary>
+    private static void AddPanel(RoomMeshes meshes, Level level, LevelState? state, PanelDef panel, float cell)
+    {
+        if (panel.Corners.Length < 3)
+        {
+            return;
+        }
+
+        N.Vector3 origin = panel.Corners[0], middle = N.Vector3.Zero;
+        N.Vector3 normal = N.Vector3.Normalize(N.Vector3.Cross(panel.Corners[1] - origin, panel.Corners[2] - origin));
+        normal = N.Vector3.Dot(normal, panel.Facing) < 0f ? -normal : normal;
+        N.Vector3 level1 = MathF.Abs(normal.Y) > 0.999f ? N.Vector3.UnitX : N.Vector3.Normalize(N.Vector3.Cross(N.Vector3.UnitY, normal));
+        N.Vector3 upward = N.Vector3.Cross(normal, level1);
+        foreach (N.Vector3 corner in panel.Corners)
+        {
+            middle += corner / panel.Corners.Length;
+        }
+
+        // Texture runs from the world's own origin, so that panels side by side in one plane share their boards.
+        N.Vector2 Flat(N.Vector3 p) => new(N.Vector3.Dot(p, level1), N.Vector3.Dot(p, upward));
+        N.Vector2 at = Flat(origin), centre = Flat(middle);
+        Vector3 World(N.Vector2 p) => (origin + level1 * (p.X - at.X) + upward * (p.Y - at.Y)).ToXna();
+        Vector2 Uv(N.Vector2 p) => panel.Centred
+            ? new Vector2((p.X - centre.X) / panel.TextureMetres + 0.5f, 0.5f - (p.Y - centre.Y) / panel.TextureMetres)
+            : new Vector2(p.X / panel.TextureMetres, -p.Y / panel.TextureMetres);
+        List<N.Vector2> shape = [.. panel.Corners.Select(Flat)];
+        List<float> across = GridCuts(shape.Min(p => p.X), shape.Max(p => p.X), cell), up = GridCuts(shape.Min(p => p.Y), shape.Max(p => p.Y), cell);
+        if (panel.GlowsWith is not string glows)
+        {
+            AddSplit(For(meshes.Lit, panel.Texture), shape, across, up, World, Uv, normal.ToXna());
+            return;
+        }
+
+        int lamp = -1;
+        for (int i = 0; i < level.Lamps.Count; i++)
+        {
+            lamp = level.Lamps[i].Def.Id == glows ? i : lamp;
+        }
+
+        MeshBuilder unlit = For(meshes.Unlit, panel.Texture);
+        Color colour = lamp >= 0 && (state is null || state.LampLit[lamp]) ? level.Lamps[lamp].Def.Colour.ToColour() : DeadLamp;
+        for (int i = 1; i + 1 < shape.Count; i++)
+        {
+            Vector3 a = World(shape[0]), b = World(shape[i]), c = World(shape[i + 1]);
+            bool front = Vector3.Dot(Vector3.Cross(b - a, c - a), normal.ToXna()) >= 0f;
+            unlit.AddTriangle(a, front ? b : c, front ? c : b, Uv(shape[0]), Uv(shape[front ? i : i + 1]), Uv(shape[front ? i + 1 : i]), colour);
+        }
     }
 
     private static void AddFloorAndCeiling(RoomMeshes meshes, Room room, float cell)

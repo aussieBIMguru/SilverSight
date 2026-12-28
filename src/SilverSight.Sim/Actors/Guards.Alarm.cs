@@ -364,7 +364,7 @@ public sealed partial class Guards
         for (int i = 0; i < _guards.Length; i++)
         {
             GuardState guard = _guards[i];
-            if (!guard.Def.Dummy && guard.Mind is not (GuardMind.Down or GuardMind.Reserve))
+            if (!guard.Senseless && guard.Mind is not (GuardMind.Down or GuardMind.Reserve))
             {
                 guard.Alert = true;
                 CarryGunFor(i);

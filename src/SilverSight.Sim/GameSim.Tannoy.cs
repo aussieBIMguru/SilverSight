@@ -36,6 +36,12 @@ public sealed partial class GameSim
         }
 
         _radioWaiting ??= new Queue<string>();
+        if (Standoff is StandoffStage.Stopped or StandoffStage.Counting)
+        {
+            // A count waits for nobody, and nothing that was waiting is worth saying over it.
+            _radioWaiting.Clear();
+            return;
+        }
         for (int i = from; i < Messages.Count; i++)
         {
             if (Messages[i].StartsWith(Mission.RadioPrefix, StringComparison.Ordinal))

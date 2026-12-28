@@ -62,7 +62,17 @@ public sealed class GuardState
         Id = def.Id;
         Def = def.Guard!;
         Mind = GuardMind.Post;
+        Performing = def.Guard!.Performs;
     }
+
+    /// <summary>True while he is part of a show and sees nothing but it (<see cref="GuardDef.Performs"/>).</summary>
+    public bool Performing { get; internal set; }
+
+    /// <summary>True for a man who only walks his round and falls when he is hit: a dummy, or one who is performing.</summary>
+    public bool Senseless => Def.Dummy || Performing;
+
+    /// <summary>True once he has night vision of his own down: the dark hides nobody from him.</summary>
+    public bool NightEyes { get; internal set; }
 
     /// <summary>The figure that is his body.</summary>
     public int Figure { get; }

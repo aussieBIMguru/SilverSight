@@ -41,7 +41,17 @@ public static partial class StoryBook
         {
             NotedAt = (0, "Etched in the glass by the vault: a circle, cut by one line."),
         },
-        null, null, null, null, null, null, null, null, null, null, null, null, null,
+        new("CHAMBERS",
+            "The United Nations was held for one evening. EAGLET put its lights out from below, and those on their knees ran for it in the dark.",
+            "The man on the rostrum was hired. While the world watched him, somebody upstairs was copying papers.",
+            "Every country's plans for an epidemic. I do not like it that they were worth all this. H.", false,
+            "One of those set free wished EAGLET a good evening, as if he were leaving a party.",
+            "The records room's sign-out sheet. The epidemic plans were asked for a week ago, in a neat hand nobody there knows.",
+            "Whoever was at the files upstairs had signed for them first. How very polite. It will be on the desk. O.")
+        {
+            NotedAt = (0, "A mark on a cufflink, seen for a moment as they ran: a circle, cut by one line."),
+        },
+        null, null, null, null, null, null, null, null, null, null, null, null,
     ];
 
     private static readonly Lazy<IReadOnlyList<StorySheet>> AllSheetsTwo = new(() =>
@@ -59,6 +69,7 @@ public static partial class StoryBook
         1 => Levels.Siege.Plan,
         2 => Levels.Streets.Logbook,
         3 => Levels.Raid.Seating,
+        4 => Levels.Chambers.SignOut,
         _ => null,
     };
 

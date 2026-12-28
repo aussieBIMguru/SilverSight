@@ -64,7 +64,7 @@ public sealed class ActTwoDeskTests : IDisposable
     }
 
     [Fact]
-    public void ActTwo_IsSixteenFoldersABonusAndAStory_WithNamesForIds_AndOnlyTheFirstThreeBuilt()
+    public void ActTwo_IsSixteenFoldersABonusAndAStory_WithNamesForIds_AndOnlyTheFirstFourBuilt()
     {
         Assert.Equal(Enumerable.Range(1, 16), Cases.ActTwo.Select(entry => entry.Number));
         Assert.Equal(18, Cases.All(null, 2).Count);
@@ -73,12 +73,13 @@ public sealed class ActTwoDeskTests : IDisposable
         Assert.All(Cases.All(null, 2), entry => Assert.Equal(2, entry.Act));
         Assert.All(Cases.All(null, 2), entry => Assert.StartsWith("act2.", entry.Id));
         Assert.All(Cases.ActTwo, entry => Assert.DoesNotContain(entry.Id["act2.".Length..], char.IsDigit));
-        Assert.Equal(["act2.siege", "act2.streets", "act2.raid"], Cases.ActTwo.Where(entry => entry.Built).Select(entry => entry.Id));
+        Assert.Equal(["act2.siege", "act2.streets", "act2.raid", "act2.chambers"], Cases.ActTwo.Where(entry => entry.Built).Select(entry => entry.Id));
         Assert.Equal(StoryProgress.Missions, Cases.ActTwo.Count);
         Assert.Equal(Siege.Bay, Cases.BayOf(Cases.ActTwo[0]));
         Assert.Equal(Cases.ActTwo[0], Cases.WithLevel(Siege.Bay));
         Assert.Equal(Cases.ActTwo[1], Cases.WithLevel(Streets.Bay));
         Assert.Equal(Cases.ActTwo[2], Cases.WithLevel(Raid.Bay));
+        Assert.Equal(Cases.ActTwo[3], Cases.WithLevel(Chambers.Bay));
     }
 
     [Fact]
@@ -186,8 +187,15 @@ public sealed class ActTwoDeskTests : IDisposable
         Assert.Contains(StoryBook.Pages(flow.StoryProgress, 2), page => page.Mission == 3 && page.Lines.Any(line => line.Text.Contains("ringed", StringComparison.Ordinal)));
         flow.Press(FlowKey.Confirm);
 
-        // The next is a placeholder.
         Pick(flow, Cases.ActTwo[3]);
+        Assert.Equal(new FlowRequest(FlowAction.StartMission, Cases.ActTwo[3], "secret"), flow.Press(FlowKey.Start));
+        flow.Completed(800f, ["TIME            13:20"], found: [Chambers.SignOut]);
+        Assert.Contains(4, flow.StoryProgress.Placed);
+        Assert.Contains(StoryBook.Pages(flow.StoryProgress, 2), page => page.Mission == 4 && page.Lines.Any(line => line.Text.Contains("sign-out sheet", StringComparison.Ordinal)));
+        flow.Press(FlowKey.Confirm);
+
+        // The next is a placeholder.
+        Pick(flow, Cases.ActTwo[4]);
         Assert.Equal(default, flow.Press(FlowKey.Confirm));
         Assert.Equal(FlowScreen.Cases, flow.Screen);
         Assert.Contains("ISN'T BUILT", flow.Note, StringComparison.Ordinal);
@@ -197,7 +205,7 @@ public sealed class ActTwoDeskTests : IDisposable
         flow.Press(FlowKey.Start);
         flow.Completed(480f, ["TIME            8:00"], found: [Siege.Plan]);
         PersonnelFile onDisk = new FileCabinet(_folder).Load(0, out _)!;
-        Assert.Equal([1, 2, 3], Cases.StoryProgressOf(onDisk, null, 2).Evidence);
+        Assert.Equal([1, 2, 3, 4], Cases.StoryProgressOf(onDisk, null, 2).Evidence);
         Assert.Contains(StoryBook.Pages(flow.StoryProgress, 2), page => page.Mission == 1 && page.Lines.Any(line => line.Text.Contains("M. Ellery's hand", StringComparison.Ordinal)));
         Assert.Empty(Cases.StoryProgressOf(onDisk, null).Evidence);
     }

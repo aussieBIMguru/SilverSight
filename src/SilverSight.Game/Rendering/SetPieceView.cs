@@ -29,7 +29,8 @@ public sealed class SetPieceView : IDisposable
     private readonly Texture2D _plain, _dark;
     private readonly Mesh _screen;
     private readonly LiveScreenDef[] _screens;
-    private readonly int[] _screenRooms;
+    private readonly int[] _screenRooms, _panes;
+    private readonly bool[] _unpowered;
     private readonly ClockBoardDef[] _boards;
     private readonly TurretDef[] _turrets;
     private readonly FireDef[] _burning, _fires;
@@ -46,6 +47,8 @@ public sealed class SetPieceView : IDisposable
         _screen = ScreenFace(device);
         _screens = level.Def.Mission?.Feed?.Screens ?? [];
         _screenRooms = [.. _screens.Select(screen => level.RoomIndex(screen.Room))];
+        _panes = [.. _screens.Select(screen => Enumerable.Range(0, level.Props.Count).Where(i => level.Props[i].Def.Id == screen.Pane).DefaultIfEmpty(-1).First())];
+        _unpowered = new bool[_screens.Length];
         _plain = textures.Get("gun_steel");
         _dark = textures.Get("gun_black");
         _boards = level.Def.Mission?.Boards ?? [];
@@ -87,14 +90,15 @@ public sealed class SetPieceView : IDisposable
         return new Mesh(device, [a, b, c, a, c, d]);
     }
 
-    private int DrawScreen(GraphicsDevice device, WorldEffect world, LiveScreenDef screen)
+    private int DrawScreen(GraphicsDevice device, WorldEffect world, LiveScreenDef screen, bool dead)
     {
+        Texture2D? feed = dead ? null : Feed;
         float height = screen.Width * 9f / 16f;
         Matrix placed = Matrix.CreateRotationY(MathF.Atan2(screen.Faces.X, screen.Faces.Y)) * Matrix.CreateTranslation(screen.Centre.ToXna());
         int triangles = Draw(device, world, _dark, Matrix.CreateScale(screen.Width + 0.16f, height + 0.16f, 0.06f) * placed, new Vector3(0.3f));
         world.SetWorld(Matrix.CreateScale(screen.Width, height, 1f) * Matrix.CreateTranslation(0f, 0f, 0.04f) * placed);
-        world.SetTexture(Feed ?? _dark);
-        world.SetTint(new Vector3(Feed is null ? 0.2f : ScreenGlow));
+        world.SetTexture(feed ?? _dark);
+        world.SetTint(new Vector3(feed is null ? 0.2f : ScreenGlow));
         world.Draw(device, _screen);
         return triangles + _screen.TriangleCount;
     }
@@ -102,6 +106,11 @@ public sealed class SetPieceView : IDisposable
     /// <summary>Takes from the sim what each board reads and where each gun points. Called before every redraw.</summary>
     public void Read(GameSim sim)
     {
+        for (int i = 0; i < _screens.Length; i++)
+        {
+            _unpowered[i] = _screens[i].DiesWith is string cut && sim.PowerIsOff(cut);
+        }
+
         for (int i = 0; i < _boards.Length; i++)
         {
             _readings[i] = sim.BoardShows(i);
@@ -161,7 +170,7 @@ public sealed class SetPieceView : IDisposable
             if (_screenRooms[i] >= 0 && inView.IsVisible(_screenRooms[i]))
             {
                 world.SetFog(fogOf(_screenRooms[i]));
-                triangles += DrawScreen(device, world, _screens[i]);
+                triangles += DrawScreen(device, world, _screens[i], _unpowered[i] || (_panes[i] >= 0 && state.PropGone[_panes[i]]));
             }
         }
 

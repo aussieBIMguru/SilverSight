@@ -23,7 +23,7 @@ public sealed partial class Guards
         // alive for it. Stood up first, a man killed by the same shot fell back through his seat.
         Wake(index);
         GuardState guard = _guards[index];
-        if (guard.Def.Dummy)
+        if (guard.Senseless)
         {
             return;
         }
@@ -261,7 +261,7 @@ public sealed partial class Guards
             FigureState body = _figures.States[guard.Figure];
             float distance = Vector3.Distance(body.Position, position);
             bool calm = guard.Mind is GuardMind.Post or GuardMind.Patrol or GuardMind.Chat or GuardMind.Curious;
-            if (guard.Def.Dummy || body.IsDown || guard.Posed || Frozen || !calm || distance > LampNoticedWithin
+            if (guard.Senseless || body.IsDown || guard.Posed || Frozen || !calm || distance > LampNoticedWithin
                 || !_level.HasClearSight(_state, body.Position + Vector3.UnitY * Tuning.EyeHeight, position - Vector3.UnitY * 0.3f, body.Room))
             {
                 continue;

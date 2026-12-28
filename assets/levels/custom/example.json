@@ -571,6 +571,7 @@
         "Passing": false
       }
     ],
+    "Panels": [],
     "Pads": [
       {
         "Id": "start",
@@ -648,6 +649,7 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
+          "Performs": false,
           "Nest": null,
           "From": "agent",
           "Health": 1,

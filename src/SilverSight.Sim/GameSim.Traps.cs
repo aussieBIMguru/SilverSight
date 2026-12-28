@@ -102,7 +102,7 @@ public sealed partial class GameSim
     {
         GuardState state = Guards.All[guard];
         FigureState body = Figures.States[state.Figure];
-        return state.Mind is not (GuardMind.Reserve or GuardMind.Down) && !body.IsDown && !body.Absent && !state.Def.Dummy;
+        return state.Mind is not (GuardMind.Reserve or GuardMind.Down) && !body.IsDown && !body.Absent && !state.Senseless;
     }
 
     private bool AnyoneIn(TrapDef trap)

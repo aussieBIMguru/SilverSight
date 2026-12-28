@@ -60,6 +60,7 @@ public sealed class Person
     /// <summary>What they were doing before they took fright, to go back to.</summary>
     internal PersonState Before;
     internal float FrightLeft;
+    internal bool Unafraid;
     internal float Speed;
     internal float ReplanIn;
     internal bool Warned;
@@ -284,7 +285,7 @@ public sealed partial class People
             if (!body.IsAlive)
             {
                 HostagesDead += person.Def.Role == FigureRole.Hostage ? 1 : 0;
-                if (person.Def.Held is HeldDef lost)
+                if (person.Def.Held is { Name.Length: > 0 } lost)
                 {
                     messages.Add($"{lost.Name} IS DEAD");
                 }
@@ -416,6 +417,11 @@ public sealed partial class People
                     // lifted off, as far as the mission is concerned, while you go on.
                     Walk(person, body, person.Path.Done ? 0f : WalkSpeed, stepSeconds, events);
                     person.SafeSeconds += stepSeconds;
+                    if (person.Def.Held is { Stays: true })
+                    {
+                        break;
+                    }
+
                     if (Crowd is CrowdDef crowd && person.Def.Role == FigureRole.Civilian ? GoneFromTheStreet(person, body, crowd, player) : person.SafeSeconds >= GoneAfterSeconds)
                     {
                         body.Absent = true;
@@ -502,10 +508,18 @@ public sealed partial class People
         _doneUntilReleased = true;
         EndWarning(person);
         bool wayOut = _exitRooms.Length > 0;
-        person.State = person.Def.Follows || !wayOut ? PersonState.Following : PersonState.Leaving;
+        person.State = person.Def.Held is { Stays: true } ? PersonState.Safe : person.Def.Follows || !wayOut ? PersonState.Following : PersonState.Leaving;
         body.GivesWay = true;
         _figures.Play(person.Figure, Idle, 0.4f);
-        messages.Add(FreedMessage(person));
+        if (person.State == PersonState.Safe)
+        {
+            CountOneSafe(person, messages);
+        }
+        else
+        {
+            messages.Add(FreedMessage(person));
+        }
+
         if (person.Def.Held is { Says.Length: > 0 } speaks)
         {
             _guards.Spoken.Add(new SpokenLine(SpeakerOf(person.Figure), speaks.Says, body.Position + Vector3.UnitY * MouthHeight, Shout: false, Story: true));
@@ -559,7 +573,7 @@ public sealed partial class People
                 captor.TurnedOnHostage = true;
                 captor.HostageAt = body.Position;
                 _guards.Spoken.Add(new SpokenLine(person.Captor, HostageThreat[0], his.Position, Shout: true));
-                messages.Add(person.Def.Held is HeldDef held ? $"{held.Name} IS IN DANGER" : "A HOSTAGE IS IN DANGER");
+                messages.Add(person.Def.Held is { Name.Length: > 0 } held ? $"{held.Name} IS IN DANGER" : "A HOSTAGE IS IN DANGER");
             }
 
             return;
@@ -576,7 +590,7 @@ public sealed partial class People
         mission.NoteGuardHit(person.Figure, tick);
         events.Add(new SimEvent(SimEventKind.GuardFired, person.Captor, _guards.MuzzleOf(person.Captor), 60f, Vector3.Normalize(body.Position + Vector3.UnitY - _guards.MuzzleOf(person.Captor))));
         _figures.Hurt(person.Figure, 1000f, seconds, events);
-        if (person.Def.Held is null)
+        if (person.Def.Held is not { Name.Length: > 0 })
         {
             // Someone with a name is said to be dead by it, whoever's doing it was (Step, above).
             messages.Add("A HOSTAGE HAS BEEN KILLED");
@@ -607,7 +621,7 @@ public sealed partial class People
     /// <summary>Drops someone to the floor with their hands over their head. A held hostage is already as low as they can get.</summary>
     private void Frighten(Person person)
     {
-        if (person.State is PersonState.Held or PersonState.Safe or PersonState.Dead or PersonState.Ally || _figures.States[person.Figure].IsDown)
+        if (person.Unafraid || person.State is PersonState.Held or PersonState.Safe or PersonState.Dead or PersonState.Ally || _figures.States[person.Figure].IsDown)
         {
             return;
         }

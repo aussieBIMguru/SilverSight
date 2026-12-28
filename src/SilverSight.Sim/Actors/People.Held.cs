@@ -8,7 +8,7 @@ namespace SilverSight.Sim.Actors;
 public sealed partial class People
 {
     /// <summary>What the screen calls someone who is held: their name, or null where the level gives none.</summary>
-    public string? NameOf(int figure) => _level.Figures[figure].Def.Held?.Name;
+    public string? NameOf(int figure) => _level.Figures[figure].Def.Held is { Name.Length: > 0 } held ? held.Name : null;
 
     /// <summary>
     /// Whether someone freed is still waiting for their floor and those above it to be clear. A man who has
@@ -61,15 +61,28 @@ public sealed partial class People
     private void CountOneSafe(Person person, List<string> messages)
     {
         HostagesSafe++;
-        messages.Add(person.Def.Held is HeldDef held
-            ? $"{held.Name} IS SAFE: {HostagesSafe} OF {Hostages}"
-            : $"HOSTAGE SAFE: {HostagesSafe} OF {Hostages}");
+        if (person.Def.Held is { Stays: true } stays)
+        {
+            messages.Add($"{stays.Name} IS SAFE");
+            return;
+        }
+
+        // Of those who have somewhere to run to: the ones who bolt their own door are nobody's count but the objective's.
+        int safe = 0, of = 0;
+        for (int i = 0; i < _people.Length; i++)
+        {
+            bool counts = _people[i].Def.Role == FigureRole.Hostage && _people[i].Def.Held is not { Stays: true };
+            of += counts ? 1 : 0;
+            safe += counts && _people[i].State == PersonState.Safe ? 1 : 0;
+        }
+
+        messages.Add(person.Def.Held is { Name.Length: > 0 } held ? $"{held.Name} IS SAFE: {safe} OF {of}" : $"HOSTAGE SAFE: {safe} OF {of}");
     }
 
     /// <summary>What the screen says as someone is freed.</summary>
     private string FreedMessage(Person person)
     {
-        string who = person.Def.Held?.Name ?? "HOSTAGE";
+        string who = NameOf(person.Figure) ?? "HOSTAGE";
         return person.State == PersonState.Following ? $"{who} FREED: THEY WILL FOLLOW YOU"
             : WayOutShut ? $"{who} FREED: THEY WILL WAIT UNTIL THE WAY OUT IS OPEN"
             : WaitsForClear(person) ? $"{who} FREED: CLEAR THE FLOOR AND THEY WILL GO UP"

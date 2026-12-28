@@ -440,7 +440,7 @@ public sealed class LevelView : IDisposable
         _world.SetFog(eyeFog);
         triangles += effects.DrawMarks(_device, _world);
 
-        triangles += _figures.Draw(_device, _world, _level, _state, _portals, lights, simSeconds, figures);
+        triangles += _figures.Draw(_device, _world, _level, _state, _portals, lights, simSeconds, figures, camera.Eye);
 
         // Guns lying on the floor, each lit by the floor it lies on.
         if (guards is not null)

@@ -232,7 +232,7 @@ public sealed partial class Guards
         {
             GuardState guard = _guards[i];
             FigureState body = _figures.States[guard.Figure];
-            if (guard.Mind is GuardMind.Reserve or GuardMind.Down || body.IsDown || body.Absent || guard.Def.Dummy)
+            if (guard.Mind is GuardMind.Reserve or GuardMind.Down || body.IsDown || body.Absent || guard.Senseless)
             {
                 continue;
             }
@@ -262,7 +262,7 @@ public sealed partial class Guards
         {
             GuardState guard = _guards[i];
             FigureState body = _figures.States[guard.Figure];
-            if (guard.Mind is GuardMind.Reserve or GuardMind.Down || body.IsDown || body.Absent || guard.Def.Dummy)
+            if (guard.Mind is GuardMind.Reserve or GuardMind.Down || body.IsDown || body.Absent || guard.Senseless)
             {
                 continue;
             }
@@ -308,6 +308,22 @@ public sealed partial class Guards
         }
 
         return closest;
+    }
+
+    /// <summary>A man on show stops performing: his night vision is down, he knows where the player is, and he comes for them.</summary>
+    public void EndPerformance(int index, Vector3 towards, int room)
+    {
+        if (index < 0 || !_guards[index].Performing)
+        {
+            return;
+        }
+
+        GuardState guard = _guards[index];
+        (guard.Performing, guard.NightEyes) = (false, true);
+        if (!_figures.States[guard.Figure].IsDown)
+        {
+            Hunt(index, towards, room);
+        }
     }
 
     /// <summary>How far apart in height two things may be and still be on the same floor, in metres.</summary>

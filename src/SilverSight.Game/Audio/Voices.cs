@@ -82,6 +82,9 @@ public static class Voices
     /// <summary>Quill on the radio (RAID): the voice Quill has had since WORKSHOP, the fourth guard's, treated as the radio's is.</summary>
     public const string QuillRadio = Raid.QuillVoice;
 
+    /// <summary>Lucan Dray (CHAMBERS), who has the hall's loudspeakers and is pleased with them: the third guard's speaker, high and unhurried, treated as the radio's is.</summary>
+    public const string DrayVoice = "dy";
+
     /// <summary>
     /// Whose clip of a radio line is played when the mission's own voice has none, in the order they are
     /// tried: the Chief (COUNTDOWN: her code, on Marsh's radio), somebody picked up on the channel (SIEGE), and
@@ -100,7 +103,7 @@ public static class Voices
     }
 
     /// <summary>Whether a voice is heard over the radio, and its clips treated so.</summary>
-    public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief or VarrickVoice or MarshRadio or BaseVoice or StroudRadio or QuillRadio;
+    public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief or VarrickVoice or MarshRadio or BaseVoice or StroudRadio or QuillRadio or DrayVoice;
 
     /// <summary>
     /// Who speaks for each voice: a speech model, how fast he talks, and how his pitch is moved. Three
@@ -122,6 +125,7 @@ public static class Voices
         VarrickVoice => new VoiceCast("en_US-norman-medium", 0.96f, 0.94f),
         StroudRadio => new VoiceCast("en_US-john-medium", 1.2f, 0.9f),
         MarshRadio => new VoiceCast("en_US-kristin-medium", 1.04f, 1f),
+        DrayVoice => new VoiceCast("en_US-bryce-medium", 1.12f, 1.09f),
         BaseVoice => new VoiceCast("en_US-kristin-medium", 1.2f, 0.88f),
         _ => new VoiceCast("en_US-bryce-medium", 1.08f, 0.93f),
     };
@@ -158,6 +162,7 @@ public static class Voices
         : id == Siege.Hask ? HaskVoice
         : id == SilverSight.Sim.Levels.Countdown.Varrick ? VarrickVoice
         : id == Archive.TheChief || id == Summit.Ellery ? ChiefVoice
+        : id == Chambers.Leader ? DrayVoice
         : id == Lair.Corvane || id == Lair.CorvaneRiding ? CorvaneVoice
         : SilverSight.Sim.Bodies.Outfit.Find(outfit).Build == SilverSight.Sim.Bodies.BodyBuild.Woman ? Woman
         : OfGuard(speaker);
@@ -294,6 +299,10 @@ public static class Voices
         AddHandlerLines(lines, Raid.Build());
         AddHeld(lines, Raid.Build());
         AddLiftBeamsAndCall(lines, Raid.Build());
+        AddHandlerLines(lines, Chambers.Build());
+        AddHeld(lines, Chambers.Build());
+        AddLoudspeaker(lines, Chambers.Build());
+        AddStandoff(lines, Chambers.Build());
         AddSmallTalk(lines, Workshop.Build());
 
         // The ending (R36): every line any version of its three scenes can say.
@@ -433,6 +442,19 @@ public static class Voices
         {
             lines.AddRange((mission?.Call?.Lines ?? []).Select(text => new VoiceLine(voice, text, false)));
         }
+    }
+
+    /// <summary>What is said in a stand-off (<see cref="StandoffDef"/>): on the radio, and by the leader over the hall's loudspeakers.</summary>
+    private static void AddStandoff(List<VoiceLine> lines, LevelDef level)
+    {
+        if (level.Mission?.Standoff is not StandoffDef standoff)
+        {
+            return;
+        }
+
+        string[] radio = [standoff.OrdersLine, standoff.RowsLine, .. standoff.CountLines], his = [standoff.WarningLine, standoff.EndedLine, standoff.DarkLine];
+        lines.AddRange(radio.Where(text => text.Length > 0).Select(text => new VoiceLine(RadioOf(level.Mission), text, false)));
+        lines.AddRange(his.Where(text => text.Length > 0).Select(text => new VoiceLine(OfFigure(standoff.Leader, string.Empty, 0), text, false)));
     }
 
     /// <summary>What anybody held says on being freed, in their own voice; and what is picked up on the radio in somebody else's (<see cref="RadioCueDef.Voice"/>).</summary>

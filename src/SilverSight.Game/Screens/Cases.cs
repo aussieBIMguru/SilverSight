@@ -210,6 +210,7 @@ public static partial class Cases
         [Siege.Bay] = new(() => Siege.Build()),
         [Streets.Bay] = new(() => Streets.Build()),
         [Raid.Bay] = new(() => Raid.Build()),
+        [Chambers.Bay] = new(() => Chambers.Build()),
     };
 
     private static readonly Lazy<LevelDef> RigLevel = new(() => PlatformRig.Build());

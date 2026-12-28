@@ -359,6 +359,7 @@ public sealed partial class GameSim
         StepOverhead();
         StepHazardsAndRides(input, stepSeconds);
         StepSnatch(stepSeconds);
+        StepStandoff(stepSeconds);
         StepMovers(stepSeconds);
 
         // A weapon left in the level comes to hand; a uniform is on from the moment it is taken.

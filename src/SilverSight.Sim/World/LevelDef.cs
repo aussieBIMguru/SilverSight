@@ -371,6 +371,12 @@ public sealed record GuardDef(
     /// </summary>
     public bool Torch { get; init; }
 
+    /// <summary>
+    /// True for a man on show (CHAMBERS' stage): he walks his round and minds nothing else until the sim ends the
+    /// show (<see cref="StandoffDef"/>), and from then on he is a guard like any other, with night vision on.
+    /// </summary>
+    public bool Performs { get; init; }
+
     /// <summary>Set for a man in a nest: a marksman or a spotter, who watches a long way out from where he was put.</summary>
     public NestDef? Nest { get; init; }
 
@@ -544,6 +550,9 @@ public sealed record LevelDef
 
     /// <summary>Props.</summary>
     public IReadOnlyList<PropDef> Props { get; init; } = [];
+
+    /// <summary>Flat faces at any angle, only looked at (<see cref="PanelDef"/>).</summary>
+    public IReadOnlyList<PanelDef> Panels { get; init; } = [];
 
     /// <summary>Pads.</summary>
     public IReadOnlyList<PadDef> Pads { get; init; } = [];

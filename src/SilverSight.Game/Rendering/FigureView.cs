@@ -56,7 +56,13 @@ public sealed class FigureView : IDisposable
     private const float PeakLength = 0.075f;
     private const float PeakThickness = 0.018f;
 
-    private readonly Dictionary<string, List<(BodyPart Part, Texture2D Texture, Mesh Mesh)>> _outfits = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>In a crowd of this many or more, whoever stands further off than <see cref="PlainMetres"/> is drawn with square corners and no nose: there, they are a few pixels wide (CHAMBERS, R44).</summary>
+    public const int CrowdOf = 16;
+
+    /// <inheritdoc cref="CrowdOf"/>
+    public const float PlainMetres = 16f;
+
+    private readonly Dictionary<string, List<(BodyPart Part, Texture2D Texture, Mesh Mesh)>> _outfits = new(StringComparer.OrdinalIgnoreCase), _plain = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Half the width of a hit mark on a body, in metres. Small: a mark, not a wound (D-24).</summary>
     public const float MarkHalfSize = 0.035f;
 
@@ -100,6 +106,7 @@ public sealed class FigureView : IDisposable
             if (!_outfits.ContainsKey(outfit.Name))
             {
                 _outfits[outfit.Name] = BuildOutfit(device, outfit.Skeleton, outfit, textures);
+                _plain[outfit.Name] = BuildOutfit(device, outfit.Skeleton, outfit, textures, plain: true);
             }
         }
     }
@@ -121,12 +128,18 @@ public sealed class FigureView : IDisposable
     /// <param name="lights">Moving lights and flashes.</param>
     /// <param name="simSeconds">Sim time: it sets each figure's pose and where moving lights point.</param>
     /// <param name="figures">The figures' state in the sim: pose, hat, hit marks.</param>
+    /// <param name="eye">Where it is seen from: in a crowd, those far from it are drawn plainer.</param>
     public int Draw(
         GraphicsDevice device, WorldEffect world, Level level, LevelState state, PortalView inView,
-        DynamicLights lights, double simSeconds, Figures figures)
+        DynamicLights lights, double simSeconds, Figures figures, N.Vector3 eye)
     {
         Span<ShaderLight> reaching = stackalloc ShaderLight[WorldEffect.MaxLights];
-        int triangles = 0;
+        int triangles = 0, shown = 0;
+        for (int i = 0; i < level.Figures.Count; i++)
+        {
+            shown += !figures.States[i].Absent && inView.IsVisible(figures.States[i].Room) ? 1 : 0;
+        }
+
         for (int i = 0; i < level.Figures.Count; i++)
         {
             Figure figure = level.Figures[i];
@@ -168,7 +181,8 @@ public sealed class FigureView : IDisposable
             world.SetTint(_light[i].ToXna());
             world.SetFacingLight(_towardsLight[i].ToXna(), 1f);
 
-            foreach ((BodyPart part, Texture2D texture, Mesh mesh) in _outfits[Outfit.Find(figure.Def.Outfit).Name])
+            bool plain = shown >= CrowdOf && N.Vector3.DistanceSquared(figureState.Position, eye) > PlainMetres * PlainMetres;
+            foreach ((BodyPart part, Texture2D texture, Mesh mesh) in (plain ? _plain : _outfits)[Outfit.Find(figure.Def.Outfit).Name])
             {
                 Matrix placed = _parts[(int)part].ToXna();
                 if (part == BodyPart.Hat && !figureState.HatOn)
@@ -345,7 +359,7 @@ public sealed class FigureView : IDisposable
             }
         }
 
-        foreach (List<(BodyPart Part, Texture2D Texture, Mesh Mesh)> parts in _outfits.Values)
+        foreach (List<(BodyPart Part, Texture2D Texture, Mesh Mesh)> parts in _outfits.Values.Concat(_plain.Values))
         {
             foreach ((_, _, Mesh mesh) in parts)
             {
@@ -358,11 +372,15 @@ public sealed class FigureView : IDisposable
     /// Builds an outfit's blocks as plain triangles, grouped by part and texture. Separate from the upload so
     /// it can be tested without a graphics device.
     /// </summary>
-    public static List<(BodyPart Part, string Texture, MeshBuilder Builder)> BuildParts(Skeleton skeleton, Outfit outfit)
+    /// <param name="skeleton">Its bones.</param>
+    /// <param name="outfit">What it wears.</param>
+    /// <param name="plain">True for the far version: every part four-sided, and no nose.</param>
+    public static List<(BodyPart Part, string Texture, MeshBuilder Builder)> BuildParts(Skeleton skeleton, Outfit outfit, bool plain = false)
     {
         List<(BodyPart, string, MeshBuilder)> parts = [];
-        foreach (Bone bone in skeleton.Bones)
+        foreach (Bone shaped in skeleton.Bones)
         {
+            Bone bone = plain ? shaped with { Rounded = false } : shaped;
             Vector3 min = bone.BoxMin.ToXna(), max = bone.BoxMax.ToXna();
 
             // An empty sleeve (R36): nothing below the left elbow.
@@ -381,9 +399,12 @@ public sealed class FigureView : IDisposable
                     PartShapes.Add(bone, face, hair);
                     parts.Add((bone.Part, outfit.Face, face));
                     parts.Add((bone.Part, outfit.Head, hair));
-                    parts.Add((bone.Part, outfit.Skin, new MeshBuilder().AddBox(
-                        new Vector3(-NoseHalfWidth, NoseBottom, min.Z * NoseAtDepth - NoseLength),
-                        new Vector3(NoseHalfWidth, NoseTop, min.Z * NoseAtDepth), Color.White, ClothMetres)));
+                    if (!plain)
+                    {
+                        parts.Add((bone.Part, outfit.Skin, new MeshBuilder().AddBox(
+                            new Vector3(-NoseHalfWidth, NoseBottom, min.Z * NoseAtDepth - NoseLength),
+                            new Vector3(NoseHalfWidth, NoseTop, min.Z * NoseAtDepth), Color.White, ClothMetres)));
+                    }
 
                     // Long hair is a shaped piece on the back of the head: a knot high up, or a bob that
                     // hangs to the jaw and wraps the sides. It stays within a few centimetres of the
@@ -479,10 +500,10 @@ public sealed class FigureView : IDisposable
         return parts;
     }
 
-    private static List<(BodyPart, Texture2D, Mesh)> BuildOutfit(GraphicsDevice device, Skeleton skeleton, Outfit outfit, TextureSet textures)
+    private static List<(BodyPart, Texture2D, Mesh)> BuildOutfit(GraphicsDevice device, Skeleton skeleton, Outfit outfit, TextureSet textures, bool plain = false)
     {
         List<(BodyPart, Texture2D, Mesh)> built = [];
-        foreach ((BodyPart part, string texture, MeshBuilder builder) in BuildParts(skeleton, outfit))
+        foreach ((BodyPart part, string texture, MeshBuilder builder) in BuildParts(skeleton, outfit, plain))
         {
             built.Add((part, textures.Get(texture), builder.Upload(device)));
         }

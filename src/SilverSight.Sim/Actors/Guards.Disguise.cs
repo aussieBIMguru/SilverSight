@@ -153,7 +153,7 @@ public sealed partial class Guards
             for (int i = 0; i < _guards.Length; i++)
             {
                 GuardState guard = _guards[i];
-                if (!guard.Def.Dummy && guard.Mind is not (GuardMind.Down or GuardMind.Reserve) && (guard.HasSpotted || (guard.SeesPlayer && guard.Notice >= Suspicious)))
+                if (!guard.Senseless && guard.Mind is not (GuardMind.Down or GuardMind.Reserve) && (guard.HasSpotted || (guard.SeesPlayer && guard.Notice >= Suspicious)))
                 {
                     return true;
                 }
@@ -263,7 +263,7 @@ public sealed partial class Guards
         // door" to his own safe never came through the door when it rang.)
         Vector3? towards = AlarmOn && _alarmRaisedRoom >= 0 ? _alarmRaisedAt : cause;
         int towardsRoom = AlarmOn && _alarmRaisedRoom >= 0 ? _alarmRaisedRoom : causeRoom;
-        if (towards is Vector3 there && towardsRoom >= 0 && !guard.Def.Dummy)
+        if (towards is Vector3 there && towardsRoom >= 0 && !guard.Senseless)
         {
             guard.Searches = true;
             guard.Interest = there;

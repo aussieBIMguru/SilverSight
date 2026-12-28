@@ -113,7 +113,7 @@ public sealed partial class Guards
         {
             GuardState guard = _guards[i];
             FigureState body = _figures.States[guard.Figure];
-            if (body.IsDown || guard.Def.Dummy || guard.Posed || guard.Mind is GuardMind.Reserve or GuardMind.HandsUp
+            if (body.IsDown || guard.Senseless || guard.Posed || guard.Mind is GuardMind.Reserve or GuardMind.HandsUp
                 || Vector3.Distance(body.Position, position) > GrenadeScareMetres
                 || guard.Blind || !_level.HasClearSight(_state, EyeOf(i), position + Vector3.UnitY * 0.15f, body.Room))
             {

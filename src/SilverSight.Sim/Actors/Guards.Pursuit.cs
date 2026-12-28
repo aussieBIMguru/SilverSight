@@ -185,7 +185,7 @@ public sealed partial class Guards
         _figures.States[figure].Health = Figures.FullHealth * Tuning.HealthScale * kind.Health;
         guard.HabitIn = Tuning.HabitGapMin + (Tuning.HabitGapMax - Tuning.HabitGapMin) * _random.NextFloat();
         guard.Magazine = guard.FullMagazine;
-        guard.Grenades = kind.Kind == GuardKind.Officer || kind.Dummy ? 0 : Tuning.GrenadesEach;
+        guard.Grenades = kind.Kind == GuardKind.Officer || kind.Dummy || kind.Performs ? 0 : Tuning.GrenadesEach;
         guard.BodiesSeen = new bool[_level.Figures.Count];
         guard.Wave = kind.Wave;
         return guard;

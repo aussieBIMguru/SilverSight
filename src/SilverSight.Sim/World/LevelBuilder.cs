@@ -31,6 +31,7 @@ public sealed partial class LevelBuilder
     private readonly List<string> _roomOrder = [];
     private readonly List<PortalDef> _portals = [];
     private readonly List<PropDef> _props = [];
+    private readonly List<PanelDef> _panels = [];
     private readonly List<PadDef> _pads = [];
     private readonly List<LadderDef> _ladders = [];
     private readonly List<SeatDef> _seats = [];
@@ -322,6 +323,9 @@ public sealed partial class LevelBuilder
     public void Scenery(string id, string room, Vector3 min, Vector3 max, string texture, float textureMetres = 1f) =>
         _props.Add(new PropDef(id, room, min, max, texture, textureMetres, Scenery: true));
 
+    /// <summary>Adds a flat face at any angle, only looked at.</summary>
+    public void Panel(PanelDef panel) => _panels.Add(panel);
+
     /// <summary>Adds a pad.</summary>
     public void Pad(string id, string room, Vector3 position, float yawDegrees) =>
         _pads.Add(new PadDef(id, room, position, yawDegrees));
@@ -505,6 +509,7 @@ public sealed partial class LevelBuilder
         Rooms = [.. _roomOrder.Select(id => _rooms[id])],
         Portals = [.. _portals],
         Props = [.. _props],
+        Panels = [.. _panels],
         Pads = [.. _pads],
         Ladders = [.. _ladders],
         Seats = [.. _seats],
