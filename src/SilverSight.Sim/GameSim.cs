@@ -360,6 +360,8 @@ public sealed partial class GameSim
         StepOverhead();
         StepHazardsAndRides(input, stepSeconds);
         StepTrains();
+        StepGlare(stepSeconds);
+        StepWires();
         Guards.Headlamps = Headlamps;
         StepSnatch(stepSeconds);
         StepStandoff(stepSeconds);

@@ -145,13 +145,47 @@ internal static class SubwaySigns
         return canvas.Quantise(Join(Ramp(steel, 5, 0.75f, 1.15f), [dark, arrow]));
     }
 
-    /// <summary>A tile grey with the dust of fifty years, and somebody's hand clean in the middle of it: what gives the loose panel away.</summary>
+    /// <summary>A few tiles grey with the dust of fifty years, and somebody's hand wiped clean across them: what gives the loose panel away.</summary>
     public static Canvas Handprint()
     {
-        Rgba clean = C(0xF0F4EC), dust = C(0x4E483E);
-        Canvas canvas = new Canvas(32, 32).Paint((x, y) => Worn(dust, x, y, 32, 8, 4624, 0.16f));
+        Rgba clean = C(0xE4E8E0), dust = C(0x8C8E84), grout = C(0x66685F);
+        Canvas canvas = new Canvas(32, 32).Paint((x, y) => y % 16 == 0 || (x + y / 16 * 8) % 16 == 0 ? grout : Worn(dust, x, y, 32, 8, 4624, 0.12f));
         canvas.Disc(16f, 20f, 6f, clean).Rect(10, 7, 2, 11, clean).Rect(13, 4, 2, 13, clean).Rect(16, 3, 2, 13, clean).Rect(19, 5, 2, 12, clean).Rect(22, 14, 3, 6, clean).Rect(21, 18, 3, 4, clean);
-        return canvas.Quantise(Join(Ramp(dust, 4, 0.8f, 1.2f), [clean]));
+        return canvas.Quantise(Join(Ramp(dust, 4, 0.8f, 1.2f), [clean, grout]));
+    }
+
+    /// <summary>A poster for a band on Sundays: a horn, and notes coming out of it.</summary>
+    public static Canvas PosterBand()
+    {
+        Rgba ground = C(0x2E4A5A), brass = C(0xD0A040), dark = C(0x8A6420), note = C(0xDCD2B4);
+        Canvas canvas = new Canvas(S, S).Paint((x, y) => Aged(ground, x, y));
+        canvas.Rect(12, 32, 24, 3, brass).Rect(12, 40, 24, 3, brass).Rect(10, 33, 3, 9, brass).Rect(20, 28, 2, 6, dark).Rect(25, 28, 2, 6, dark).Rect(30, 28, 2, 6, dark);
+        for (int i = 0; i < 12; i++)
+        {
+            canvas.Rect(36 + i, 33 - i, 1, 2 + i * 2, i > 9 ? dark : brass);
+        }
+
+        foreach ((int x, int y) in (ReadOnlySpan<(int, int)>)[(16, 16), (27, 11), (39, 14)])
+        {
+            canvas.Rect(x, y, 1, 8, note).Rect(x - 3, y + 7, 4, 3, note).Rect(x, y, 4, 2, note);
+        }
+
+        return Framed(canvas, "BRASS ON SUNDAY", [ground, brass, dark, note]);
+    }
+
+    /// <summary>A poster about umbrellas left on trains: one, open, on nobody's arm.</summary>
+    public static Canvas PosterUmbrella()
+    {
+        Rgba ground = C(0x6E7A4A), cloth = C(0x22262E), rib = C(0x4A505C), wood = C(0x9A6A38), rain = C(0xA8B080);
+        Canvas canvas = new Canvas(S, S).Paint((x, y) => Aged((x * 3 + y * 5) % 37 < 2 ? rain : ground, x, y));
+        for (int y = 0; y < 16; y++)
+        {
+            int half = (int)MathF.Sqrt(400f - (20 - y) * (20 - y)) + 2;
+            canvas.Rect(32 - half, 12 + y, half * 2, 1, cloth);
+        }
+
+        canvas.Rect(31, 9, 2, 38, wood).Rect(26, 46, 7, 2, wood).Rect(26, 43, 2, 4, wood).Rect(20, 16, 1, 12, rib).Rect(43, 16, 1, 12, rib);
+        return Framed(canvas, "LOST SOMETHING", [ground, cloth, rib, wood, rain]);
     }
 
     /// <summary>The brass plate of a doorbell, with its button.</summary>

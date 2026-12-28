@@ -29,6 +29,34 @@ public static partial class Subway
         Show(b, room, id + ".legs", y, x + 0.1f, z + 0.06f, x + length - 0.1f, z + 0.44f, 0f, 0.36f, "gun_black");
     }
 
+    /// <summary>A table on four legs: a top to be seen under, not a block.</summary>
+    private static void Table(LevelBuilder b, string room, string id, float y, float x0, float z0, float x1, float z1, float high = 0.8f, string texture = "wood_polished")
+    {
+        Solid(b, room, id, y, x0, z0, x1, z1, high - 0.07f, high, texture, 1.4f);
+        int leg = 0;
+        foreach (float x in (float[])[x0 + 0.06f, x1 - 0.14f])
+        {
+            foreach (float z in (float[])[z0 + 0.06f, z1 - 0.14f])
+            {
+                Show(b, room, $"{id}.leg.{leg++}", y, x, z, x + 0.08f, z + 0.08f, 0f, high - 0.07f, texture, 0.8f);
+            }
+        }
+    }
+
+    /// <summary>A wall of sandbags: small bags, and a top course that isn't quite straight.</summary>
+    private static void Sacks(LevelBuilder b, string room, string id, float y, float x0, float z0, float x1, float z1, float high)
+    {
+        Solid(b, room, id, y, x0, z0, x1, z1, 0f, high, "sandbags", 0.7f);
+        bool alongX = x1 - x0 > z1 - z0;
+        float length = alongX ? x1 - x0 : z1 - z0;
+        int bags = (int)(length / 0.62f);
+        for (int i = 0; i < bags; i++)
+        {
+            float from = i * length / bags + 0.05f, to = (i + 1) * length / bags - 0.05f, up = 0.1f + i % 3 * 0.035f;
+            Show(b, room, $"{id}.bag.{i}", y, alongX ? x0 + from : x0 + 0.08f, alongX ? z0 + 0.08f : z0 + from, alongX ? x0 + to : x1 - 0.08f, alongX ? z1 - 0.08f : z0 + to, high, high + up, "sandbags", 0.7f);
+        }
+    }
+
     /// <summary>A dark hole in a ceiling with its grille hanging, where a rope comes down.</summary>
     private static void Vent(LevelBuilder b, string room, float x, float z, float top, float half = 0.62f)
     {
@@ -52,6 +80,14 @@ public static partial class Subway
         Show(b, Street, "ladder", hall, -3.96f, 24f, -3.8f, 24.8f, 0f, 8.4f, "ladder", 0.8f);
         Show(b, Street, "grille", hall, -3.4f, 22f, 1.4f, 27f, 8.3f, 8.38f, "grating", 1f);
         Show(b, Street, "litter.1", hall, -0.6f, 26.4f, 0.2f, 27f, 0f, 0.02f, "papers_loose");
+        // What is in front of anybody who has just come down: the way in, its name over it, and that it is shut.
+        Show(b, Street, "name", hall, 1.92f, 24.6f, 1.98f, 27.4f, 2.65f, 3.35f, "sign_first", 2.8f);
+        Show(b, Street, "notice", hall, 1.94f, 23.7f, 1.98f, 24.7f, 1.2f, 2.2f, "notice_shut", 1f);
+        Show(b, Street, "poster", hall, 1.95f, 21.9f, 1.98f, 23.5f, 1f, 2.6f, "poster_umbrella", 1.6f);
+        Show(b, Street, "leaves.1", hall, -2.6f, 24.2f, -0.8f, 25.8f, 0f, 0.015f, "leaves_plane", 1.4f);
+        Show(b, Street, "leaves.2", hall, 0f, 27f, 1.2f, 27.9f, 0f, 0.015f, "leaves_plane", 1.4f);
+        Show(b, Street, "puddle", hall, -1.4f, 22.6f, 0.4f, 24f, 0f, 0.01f, "puddle", 1.8f);
+        Show(b, Street, "pipe", hall, 1.8f, 27.7f, 1.95f, 27.85f, 0f, 8.3f, "iron_green", 1f);
         Solid(b, Street, "bins", hall, 0.2f, 21.1f, 1.8f, 22f, 0f, 0.95f, "iron_green");
 
         // The ticket hall: a row of windows long boarded, gates standing open, posters nobody has changed.
@@ -80,12 +116,11 @@ public static partial class Subway
         // A row of telephone boxes at the head of the escalators, which hides whoever is on them from the far end.
         for (int i = 0; i < 6; i++)
         {
-            Solid(b, TicketHall, $"telephone.{i}", hall, 22f, 18.2f + i * 1.1f, 23f, 19.2f + i * 1.1f, 0f, 2.3f, "iron_green", 2.3f);
-            Show(b, TicketHall, $"telephone.{i}.pane", hall, 21.97f, 18.35f + i * 1.1f, 22f, 19.05f + i * 1.1f, 0.8f, 2.05f, "window_dark", 1.2f);
+            Solid(b, TicketHall, $"telephone.{i}", hall, 22f, 18.2f + i * 1.1f, 23f, 19.2f + i * 1.1f, 0f, 2.3f, "phone_box", 2.3f);
         }
 
         Solid(b, TicketHall, "stall", hall, 24.6f, 30.6f, 27f, 32f, 0f, 2.2f, "shop_shut", 2.2f);
-        Posters(b, TicketHall, hall, 18.03f, true, [4.6f, 22.4f, 25f]);
+        Posters(b, TicketHall, hall, 18.03f, true, [4.6f, 23.6f, 25.3f]);
         Show(b, TicketHall, "map", hall, 2.42f, 20.6f, 2.46f, 22.6f, 0.8f, 2.8f, "subway_map", 2f);
 
         // The escalators' sides: brushed steel, a black handrail, and lamps gone out between.
@@ -113,19 +148,20 @@ public static partial class Subway
         Solid(b, First, "kiosk", y, 11.4f, 5.4f, 13.4f, 8f, 0f, 2.4f, "shop_shut", 2.4f);
         Solid(b, First, "chocolate", y, 23.4f, 7.3f, 24.3f, 8f, 0f, 1.9f, "ticket_machine", 1.9f);
         Edge(b, First, "edge", 2f, 38f, 0f, true);
-        Posters(b, First, y, 7.97f, false, [5f, 16f, 28.6f, 33f]);
+        Posters(b, First, y, 7.97f, false, [5f, 15.1f, 28.6f, 33f], 2);
+        Show(b, First, "staff", y, 37.94f, 2f, 37.98f, 3.4f, 1.1f, 2.5f, "notice_staff", 1.4f);
         AcrossTheRails(b, NorthFirst, NorthZ0 + 0.02f, true, 4f, 38f, "sign_first", [13f, 26f]);
         Show(b, Landing, "map", y, 15.02f, 9f, 15.06f, 10.4f, 1f, 2.4f, "subway_map", 1.4f);
     }
 
     /// <summary>Old posters in frames along a wall that runs along X.</summary>
-    private static void Posters(LevelBuilder b, string room, float y, float z, bool facesSouth, float[] xs)
+    private static void Posters(LevelBuilder b, string room, float y, float z, bool facesSouth, float[] xs, int first = 0)
     {
-        string[] pictures = ["poster_seaside", "poster_tea", "poster_zoo"];
+        string[] pictures = ["poster_seaside", "poster_tea", "poster_zoo", "poster_band", "poster_umbrella"];
         for (int i = 0; i < xs.Length; i++)
         {
             float z0 = facesSouth ? z : z - 0.03f, x = xs[i];
-            Show(b, room, FormattableString.Invariant($"poster.{x:0}"), y, x, z0, x + 1.6f, z0 + 0.03f, 1f, 2.6f, pictures[i % pictures.Length], 1.6f);
+            Show(b, room, FormattableString.Invariant($"poster.{x:0}"), y, x, z0, x + 1.6f, z0 + 0.03f, 1f, 2.6f, pictures[(first + i) % pictures.Length], 1.6f);
         }
     }
 
@@ -172,6 +208,9 @@ public static partial class Subway
         }
     }
 
+    // What comes up on the cabin's board with the signals.
+    private static readonly string[] BoardLit = [.. Enumerable.Range(0, 8).Select(i => $"cabin.board.lit.{i}")];
+
     private static void DressJunction(LevelBuilder b)
     {
         const float y = PlatformY;
@@ -192,11 +231,22 @@ public static partial class Subway
         Solid(b, JunctionNorth, "trolley", y, 109.4f, 4.7f, 111.4f, 5.8f, 0.12f, 1.15f, "luggage", 1f);
         Solid(b, JunctionSouth, "crates", y, 108f, 14f, 110f, 15.2f, 0f, 1.2f, "crate_stencil", 1.2f);
         Solid(b, JunctionSouth, "cabinet", y, 113f, 14f, 114.6f, 14.6f, 0f, 1.9f, "iron_green", 1.9f);
-        Posters(b, JunctionNorth, y, 5.97f, false, [89f, 104.6f, 118f]);
-        Posters(b, JunctionSouth, y, 14.03f, true, [89f, 93f, 105.4f]);
+        Posters(b, JunctionNorth, y, 5.97f, false, [89f, 104.6f, 118f], 1);
+        Posters(b, JunctionSouth, y, 14.03f, true, [89f, 91.4f, 105.4f], 3);
+        Show(b, JunctionSouth, "staff", y, 121.94f, 16.2f, 121.98f, 17.6f, 1.1f, 2.5f, "notice_staff", 1.4f);
+
+        // The south side is the older one: a brown band along its wall, and a clock that stopped with the trains that stopped here.
+        Show(b, JunctionSouth, "band.w", y, 84f, 14.01f, 98.6f, 14.04f, 2.75f, 3.05f, "wood_dark", 1.2f);
+        Show(b, JunctionSouth, "band.e", y, 107.2f, 14.01f, 122f, 14.04f, 2.75f, 3.05f, "wood_dark", 1.2f);
+        Show(b, JunctionSouth, "clock", y, 110.8f, 14.02f, 111.8f, 14.1f, 3.2f, 4.2f, "wall_clock", 1f);
 
         // The mess: a table with a hand of cards on it, lockers, a stove, and a bench for whoever has been told to sit.
-        Solid(b, MessRoom, "table", y, 91.6f, 9.4f, 94f, 10.8f, 0f, 0.78f, "wood_dark", 1.6f);
+        Table(b, MessRoom, "table", y, 91.6f, 9.4f, 94f, 10.8f, 0.78f);
+        for (int i = 0; i < 3; i++)
+        {
+            Show(b, MessRoom, $"mug.{i}", y, 91.9f + i * 0.8f, 9.55f + i % 2 * 0.9f, 92f + i * 0.8f, 9.65f + i % 2 * 0.9f, 0.78f, 0.9f, i == 1 ? "cloth_red" : "cloth_white");
+        }
+
         Show(b, MessRoom, "table.cards", y, 92.4f, 9.8f, 93f, 10.3f, 0.78f, 0.8f, "papers_loose", 0.6f);
         Solid(b, MessRoom, "lockers", y, 88f, 10.6f, 88.5f, 13.4f, 0f, 1.95f, "lockers", 1.95f);
         Solid(b, MessRoom, "stove", y, 96.4f, 6.5f, 97.5f, 7.4f, 0f, 0.92f, "range_front", 0.92f);
@@ -204,7 +254,7 @@ public static partial class Subway
         Bench(b, MessRoom, "bench", y, 92.5f, 12.9f);
 
         // The room with the map: theirs is spread on the table, and the railway's own hangs on the wall behind it.
-        Solid(b, MapRoom, "table", y, 101.6f, 8.8f, 104.4f, 10.2f, 0f, 0.86f, "wood_dark", 1.8f);
+        Table(b, MapRoom, "table", y, 101.6f, 8.8f, 104.4f, 10.2f, 0.86f);
         Show(b, MapRoom, "table.map", y, 101.8f, 8.9f, 104.2f, 10.1f, 0.86f, 0.87f, "plans_map", 1.4f);
         Show(b, MapRoom, "wall.map", y, 102f, 6.42f, 103.8f, 6.46f, 0.9f, 2.7f, "subway_map", 1.8f);
         Solid(b, MapRoom, "cabinet", y, 98f, 6.4f, 98.6f, 8.6f, 0f, 1.4f, "filing_cabinet", 1.4f);
@@ -212,9 +262,28 @@ public static partial class Subway
         Show(b, MapRoom, "desk.radio", y, 106.9f, 12.2f, 107.6f, 12.9f, 0.78f, 1.1f, "tape_drive", 0.7f);
 
         // The cabin: a long frame of levers under each window, and a board of the lines with its lamps out.
-        Solid(b, SignalCabin, "frame", CabinY, 101f, 6.5f, 106f, 7.1f, 0f, 0.95f, "lever_frame", 1f);
+        Solid(b, SignalCabin, "frame", CabinY, 101f, 6.5f, 106f, 7.1f, 0f, 0.5f, "iron_green", 1f);
+        for (int i = 0; i < 14; i++)
+        {
+            // Real levers, a few of them pulled, with a bright handle to each.
+            float x = 101.2f + i * 0.34f, z = i % 5 == 2 ? 6.95f : 6.7f;
+            Show(b, SignalCabin, $"lever.{i}", CabinY, x, z, x + 0.05f, z + 0.05f, 0.5f, 1.02f, "gun_steel");
+            Show(b, SignalCabin, $"lever.{i}.grip", CabinY, x - 0.01f, z - 0.01f, x + 0.06f, z + 0.06f, 1.02f, 1.2f, i % 4 == 1 ? "cloth_red" : i % 4 == 3 ? "cloth_sky" : "cloth_white");
+        }
+
         Show(b, SignalCabin, "switch", CabinY, 98f, 9.4f, 98.05f, 10.6f, 0.8f, 2f, "lift_panel", 1.2f);
         Solid(b, SignalCabin, "desk", CabinY, 98.1f, 12.6f, 100f, 13.5f, 0f, 0.78f, "wood_polished", 1.4f);
-        Show(b, SignalCabin, "board", CabinY, 98.2f, 13.55f, 99.1f, 13.59f, 1.2f, 2f, "monitors_dark", 1f);
+
+        // The board of the lines over the switch, dead until the switch is thrown.
+        b.Staged("cabin.board.dark", SignalCabin, new Vector3(98.02f, CabinY + 1.95f, 8.6f), new Vector3(98.05f, CabinY + 2.65f, 11.4f), "monitors_dark", 0.7f);
+        b.Staged(BoardLit[0], SignalCabin, new Vector3(98.02f, CabinY + 1.95f, 8.6f), new Vector3(98.05f, CabinY + 2.65f, 11.4f), "monitors", 0.7f);
+        for (int i = 1; i < BoardLit.Length; i++)
+        {
+            // The two lines, and a lamp on them for each stop.
+            float up = CabinY + (i % 2 == 0 ? 2.42f : 2.12f), z = 8.6f + i * 0.34f;
+            b.Staged(BoardLit[i], SignalCabin, new Vector3(98.05f, up, z), new Vector3(98.08f, up + 0.1f, z + 0.2f), i % 3 == 0 ? "lamp_red_glow" : "lamp_green_glow", 0.2f);
+        }
+
+        b.Staged("cabin.switch.lit", SignalCabin, new Vector3(98.05f, CabinY + 1.6f, 9.8f), new Vector3(98.09f, CabinY + 1.8f, 10.2f), "lamp_green_glow", 0.2f);
     }
 }

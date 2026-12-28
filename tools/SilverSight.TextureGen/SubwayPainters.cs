@@ -40,10 +40,15 @@ internal static class SubwayPainters
     {
         Rgba light = C(0xF2E6B8), frame = C(0x2A2C30), head = C(0x4A4438), pole = C(0xC8B888);
         Canvas canvas = new Canvas(S, 32).Paint((x, y) => x % 16 is 0 or 15 || y is < 3 or > 28 ? frame : light.Scaled(0.86f + 0.14f * (1f - y / 32f)));
-        foreach (int x in (ReadOnlySpan<int>)[5, 41, 57])
+        foreach (int x in (ReadOnlySpan<int>)[7, 40, 55])
         {
-            canvas.Disc(x + 0.5f, 19f, 3.2f, head).Rect(x - 4, 23, 9, 6, head);
+            // A round head on a neck, and shoulders that slope away from it, from the seat back up.
+            canvas.Rect(x - 1, 11, 3, 1, head).Rect(x - 2, 12, 5, 5, head).Rect(x - 1, 17, 3, 2, head);
+            canvas.Rect(x - 3, 19, 7, 1, head).Rect(x - 4, 20, 9, 1, head).Rect(x - 5, 21, 11, 8, head);
         }
+
+        // One of them has a newspaper up.
+        canvas.Rect(35, 18, 11, 8, pole).Rect(40, 18, 1, 8, frame).Rect(36, 20, 3, 1, frame).Rect(42, 20, 3, 1, frame).Rect(42, 22, 3, 1, frame);
 
         canvas.Rect(24, 3, 1, 26, pole);
         return canvas.Quantise(Join(Ramp(light, 4, 0.84f, 1f), [frame, head, pole]));

@@ -36,6 +36,7 @@ public sealed class Person
         Figure = figure;
         Def = def;
         Captor = captor;
+        Unafraid = def.Steady;
         State = def.Role == FigureRole.Hostage ? PersonState.Held : def.Role == FigureRole.Ally ? PersonState.Ally : PersonState.Calm;
     }
 

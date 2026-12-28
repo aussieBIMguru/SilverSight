@@ -2,6 +2,7 @@ using System.Numerics;
 using SilverSight.Sim;
 using SilverSight.Sim.Actors;
 using SilverSight.Sim.Core;
+using SilverSight.Sim.Gear;
 using SilverSight.Sim.Input;
 using SilverSight.Sim.Levels;
 using SilverSight.Sim.Missions;
@@ -120,20 +121,38 @@ public sealed class SubwayLinesTests(ITestOutputHelper output)
     [Fact]
     public void AtTheDoor_TheyComeFromBehindAndAbove_AndQuillTalksAllTheWay()
     {
-        GameSim sim = SubwayRun.NewSimAt("covert", new Vector3(181.1f, 0f, 49.2f));
+        GameSim sim = SubwayRun.NewSimAt("agent", new Vector3(205.9f, 0f, 32.1f));
         ChambersRun.Clear(sim, id => id.StartsWith("behind", StringComparison.Ordinal) || id.StartsWith("above", StringComparison.Ordinal));
+        sim.Devices.HandOver(Subway.SearchMap, sim.Player.Position, sim.Events, sim.Messages);
+        new TowerTests.Player(sim).UseAt(206.2f, 32.95f, 4f, () => sim.Devices.Status[TowerTests.Device(sim.Level, Subway.Tiles)].Opened);
+        sim.Player.Place(sim.Level, new Vector3(181.1f, 0f, 49.2f), 90f * MathF.PI / 180f);
         new TowerTests.Player(sim).UseAt(180.06f, 48.4f, 2f, () => sim.Devices.Status[TowerTests.Device(sim.Level, Subway.Bell)].Opened);
-        for (float t = 0f; t < Subway.LocksSeconds + Subway.InnerSeconds + 1f; t += SubwayRun.Step)
+        for (float t = 0f; t < Subway.LocksSeconds + 0.4f; t += SubwayRun.Step)
         {
             sim.Vitals.Heal(100f);
             sim.Step(PlayerCommand.Idle, SubwayRun.Step);
         }
 
-        output.WriteLine(string.Join(Environment.NewLine, sim.Messages));
         Assert.False(sim.PlayerDead);
         Assert.Equal(2, sim.DropsBegun);
         Assert.Equal(2, sim.PartiesOut);
-        Assert.Equal(3, sim.DoorsLetGo + 1);
+        Assert.Equal(2, sim.DoorsLetGo);
+
+        // In: the outer door is shut on whoever is after them, and beaten on, and only then does the inner one open.
+        int outer = Devices.DoorNear(sim.Level, Subway.QuillDoor, Subway.PlatformY);
+        sim.Player.Place(sim.Level, new Vector3(176f, 0f, 50f), 90f * MathF.PI / 180f);
+        bool pounded = false;
+        for (float t = 0f; t < Subway.InnerSeconds + 1.5f; t += SubwayRun.Step)
+        {
+            sim.Vitals.Heal(100f);
+            sim.Step(PlayerCommand.Idle, SubwayRun.Step);
+            pounded |= sim.Events.Any(happened => happened.Kind == SimEventKind.DoorPounded);
+        }
+
+        output.WriteLine(string.Join(Environment.NewLine, sim.Messages));
+        Assert.True(sim.State.DoorLocked[outer], "The outer door wasn't locked.");
+        Assert.True(pounded, "Nobody beat on it.");
+        Assert.Equal(3, sim.DoorsLetGo);
         Assert.All((string[])["ELEVEN LOCKS", "THAT'S THREE", "MIND THE VENTS", "PEMBERTON", "WIPE YOUR FEET", "PLANS OF THE HOUSE"], words => Assert.Contains(sim.Messages, line => line.Contains(words, StringComparison.Ordinal)));
     }
 }

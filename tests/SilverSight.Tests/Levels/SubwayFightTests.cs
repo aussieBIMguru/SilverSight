@@ -111,7 +111,7 @@ public sealed class SubwayFightTests(ITestOutputHelper output)
             && Stage("the shelter", () => To((205f, 34.6f), (205f, 44.4f), (208.4f, 54.8f), (200.4f, 50f), (190f, 50.2f)))
             && Stage("the bell", () => Works(Subway.Bell, (181.1f, 49.2f), (180.06f, 48.4f), 1f))
             && Stage("the locks", () => To((183.2f, 55.8f)) && bot.Hold(Subway.LocksSeconds + 10f, () => sim.DoorsLetGo >= 2))
-            && Stage("in to Quill", () => To((181f, 50f), (177f, 50f)) && bot.Hold(20f, () => sim.DoorsLetGo >= 3) && To((171f, 50f)));
+            && Stage("in to Quill", () => To((181f, 50f), (177f, 50f)) && bot.Hold(20f, () => sim.DoorsLetGo >= 3) && To((171f, 50f), (165.2f, 50f)));
         // Finished, and not only alive at the end; on Covert, all but staying unseen, which nobody who shoots like this does.
         won = difficulty.Name == Difficulty.CovertAgent.Name ? won && level.Def.Mission!.Objectives.All(o => o.Id == "unseen" || sim.Mission.StateOf(o.Id) != ObjectiveState.Failed) && sim.Mission.StateOf("signals") == ObjectiveState.Done : sim.Mission.Outcome == MissionOutcome.Complete;
         log.Add($"  {sim.Mission.Outcome}; shots {sim.Mission.Stats.Shots}, hits {sim.Mission.Stats.Hits}; {before + bot.FightSeconds:0} s with somebody in view; workers {sim.Mission.StateOf("workers")}");

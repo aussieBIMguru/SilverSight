@@ -33,7 +33,7 @@ internal static class SubwayRun
 
     public static readonly (float X, float Z)[] TilesToBell = [(205f, 32.2f), (205f, 34.6f), (205f, 44.4f), (202.6f, 45.4f), (200.4f, 50f), (195f, 50f), (190f, 50.2f), (187f, 51.8f), (181.1f, 49.2f)];
 
-    public static readonly (float X, float Z)[] BellToQuill = [(181f, 50f), (177f, 50f), (172f, 50f)];
+    public static readonly (float X, float Z)[] BellToQuill = [(181f, 50f), (177f, 50f), (172f, 50f), (165.2f, 50f)];
 
     public static Level Build() => Bays.BuildRig(Subway.Bay, RigTime.Night, -1, []);
 

@@ -1,4 +1,6 @@
 using System.Numerics;
+using SilverSight.Sim.Actors;
+using SilverSight.Sim.Core;
 using SilverSight.Sim.Gear;
 using SilverSight.Sim.Missions;
 using SilverSight.Sim.World;
@@ -12,6 +14,13 @@ public sealed partial class GameSim
     private float[]? _unlockDue;
     private int[]? _waveDoor;
     private bool _atHeldDoor;
+    private double[]? _shutAt;
+
+    /// <summary>How far inside the player must be before a door is shut behind them, in metres; and, once it is, how often it is beaten on, in seconds, and how many times. First guesses.</summary>
+    public const float ShutClearMetres = 1.3f, PoundEverySeconds = 1.3f;
+
+    /// <inheritdoc cref="ShutClearMetres"/>
+    public const int PoundTimes = 6;
 
     /// <summary>How near a door that waits for everything else the player must come to be told what is left, in metres. A first guess.</summary>
     public const float TriedMetres = 2f;
@@ -39,6 +48,49 @@ public sealed partial class GameSim
         }
     }
 
+    private bool PlayerIn(string room) => Player.Room >= 0 && Level.Rooms[Player.Room].Def.Id == room;
+
+    /// <summary>Shuts a door that has let go behind the player, locks it, and lets whoever was after them beat on it.</summary>
+    private void ShutBehind(int index, UnlockDef unlock, string room, int count)
+    {
+        int door = Devices.DoorNear(Level, unlock.Door, unlock.Y);
+        if (door < 0)
+        {
+            return;
+        }
+
+        _shutAt ??= new double[count];
+        if (_shutAt[index] > 0.0)
+        {
+            double since = Seconds - _shutAt[index], before = since - 1.0 / 60.0;
+            if (since < PoundEverySeconds * (PoundTimes + 1) && (int)(since / PoundEverySeconds) != (int)(before / PoundEverySeconds) && Guards.All.Any(guard => guard.HasSpotted && guard.Mind != GuardMind.Down))
+            {
+                Events.Add(new SimEvent(SimEventKind.DoorPounded, door, new Vector3(unlock.Door.X, unlock.Y + 1.3f, unlock.Door.Y)));
+            }
+
+            return;
+        }
+
+        bool well = PlayerIn(room) && Vector2.Distance(new Vector2(Player.Position.X, Player.Position.Z), unlock.Door) > ShutClearMetres;
+        if (!well || Mission.RemainingBeforeLeaving > 0)
+        {
+            return;
+        }
+
+        // Barred as it starts to shut and not when it has: a lock is nothing to guards, who open locked doors, and the men
+        // after the player kept opening it again as it shut. Now only somebody stood in the doorway itself holds it up.
+        State.DoorLocked[door] = true;
+        State.DoorBarred[door] = true;
+        if (Doors.Phase(door) == DoorPhase.Open)
+        {
+            Doors.Use(door, Events);
+        }
+        else if (Doors.Phase(door) == DoorPhase.Closed)
+        {
+            _shutAt[index] = Seconds;
+        }
+    }
+
     private void StepUnlocks()
     {
         UnlockDef[] unlocks = Level.Def.Mission?.Unlocks ?? [];
@@ -60,6 +112,11 @@ public sealed partial class GameSim
                     Guards.CallOut(unlock.Wave);
                 }
 
+                if (unlock.ShutsBehind is string behind)
+                {
+                    ShutBehind(i, unlock, behind, unlocks.Length);
+                }
+
                 continue;
             }
 
@@ -78,6 +135,11 @@ public sealed partial class GameSim
             }
 
             if (Mission.StateOf(unlock.After) != ObjectiveState.Done)
+            {
+                continue;
+            }
+
+            if (unlock.WhenIn is string inside && _unlockDue?[i] is null or 0f && !PlayerIn(inside))
             {
                 continue;
             }

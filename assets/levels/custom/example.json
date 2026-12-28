@@ -661,7 +661,8 @@
         "Captor": null,
         "Follows": true,
         "Held": null,
-        "Round": []
+        "Round": [],
+        "Steady": false
       }
     ],
     "Buttons": [],
@@ -790,6 +791,7 @@
     "RailCar": null,
     "Trains": [],
     "LiveRails": [],
+    "Wires": [],
     "DeadlyFloors": null,
     "Snatch": null,
     "Movers": [],

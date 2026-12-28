@@ -116,10 +116,11 @@ public static partial class Subway
             }
 
             b.Scenery($"{id}.paint.top", bed, new Vector3(x - NookWide / 2f - paint, BedY + NookHigh, wall + (north ? 0f : 0.05f)), new Vector3(x + NookWide / 2f + paint, BedY + NookHigh + paint, wall + (north ? 0.02f : 0.07f)), "cloth_white");
-            Vector3 min = new(x + 1.2f, BedY + 1.8f, wall), max = new(x + 1.44f, BedY + 2.04f, wall + 0.07f);
+            // A bar of light across the top of it, as wide as a man's reach, so that it says its colour from a long way off.
+            Vector3 min = new(x - 0.6f, BedY + NookHigh + paint + 0.06f, north ? wall : wall - 0.22f), max = new(x + 0.6f, BedY + NookHigh + paint + 0.24f, north ? wall + 0.29f : wall + 0.07f);
             b.Staged(id + ".red", bed, min, max, "lamp_red_glow", 0.24f);
             b.Staged(id + ".green", bed, min, max, "lamp_green_glow", 0.24f);
-            b.Scenery(id + ".case", bed, min - new Vector3(0.05f, 0.05f, north ? 0f : -0.05f), max + new Vector3(0.05f, 0.05f, north ? -0.05f : 0f), "gun_black");
+            b.Scenery(id + ".case", bed, new Vector3(min.X - 0.03f, max.Y, min.Z), new Vector3(max.X + 0.03f, max.Y + 0.05f, max.Z), "gun_black");
             lamps.Add(new TrainSignalDef(x, id + ".red", id + ".green"));
         }
 
@@ -172,10 +173,10 @@ public static partial class Subway
         b.Lamp("run.lamp.1", NorthRun, new Vector3(61f, TunnelTop - 0.05f, -1.8f), Sodium, 9f);
     }
 
-    /// <summary>The live rail, in lengths, with a gap wherever there is somewhere to go across it.</summary>
+    /// <summary>The live rail, in lengths, with a gap wherever there is somewhere to go across it: but for the siding's first way, which has to be jumped.</summary>
     private static LiveRailDef[] BuildLiveRail(LevelBuilder b)
     {
-        (float X0, float X1)[] lengths = [(79f, 88.7f), (91.3f, 100.7f), (103.3f, 112.7f), (115.3f, 135f), (138f, 150f), (153f, 159.6f), (164.6f, 185.6f), (188.4f, 209.4f)];
+        (float X0, float X1)[] lengths = [(79f, 88.7f), (91.3f, 100.7f), (103.3f, 112.7f), (115.3f, 150f), (153f, 159.6f), (164.6f, 185.6f), (188.4f, 209.4f)];
         List<LiveRailDef> rails = [];
         foreach ((float x0, float x1) in lengths)
         {

@@ -29,6 +29,15 @@ public sealed record UnlockDef(string After, Vector2 Door, float Y)
     /// <summary>Seconds after the objective is done before the door lets go: for something that has first to arrive (FREIGHTER's boat, going down its falls).</summary>
     public float AfterSeconds { get; init; }
 
+    /// <summary>The id of a room the player must have come into before the wait of <see cref="AfterSeconds"/> begins, or null: an inner door that waits for the outer one (SUBWAY).</summary>
+    public string? WhenIn { get; init; }
+
+    /// <summary>
+    /// The id of the room behind the door, if it is to be shut and locked again once the player is well inside, or null.
+    /// It stays open while anything is still to do on this side of it, so that nobody is shut in with the job half done.
+    /// </summary>
+    public string? ShutsBehind { get; init; }
+
     /// <summary>What the screen's count calls the wait of <see cref="AfterSeconds"/>, in capitals; empty shows no count.</summary>
     public string Label { get; init; } = string.Empty;
 

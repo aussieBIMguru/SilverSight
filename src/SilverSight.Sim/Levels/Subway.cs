@@ -44,6 +44,7 @@ public static partial class Subway
     private static readonly RoomLook Staff = new("wall_office", "floor_planks", "ceiling_panels");
     private static readonly RoomLook Cabin = new("wall_panelled", "floor_planks", "ceiling_panels");
     private static readonly RoomLook Old = new("arch_brick", "floor_marble", "arch_vault");
+    private static readonly RoomLook Home = new("arch_brick", "floor_planks", "arch_vault");
     private static readonly RoomLook Shelter = new("arch_brick", "concrete_floor", "arch_vault");
 
     private static readonly DoorDef Plain = new(DoorKind.Swing, "door_panel", OpenSeconds: 0.5f);
@@ -52,7 +53,7 @@ public static partial class Subway
     /// <summary>A door that is no door to look at: a panel of the same tiles as the wall round it.</summary>
     private static readonly DoorDef HiddenDoor = new(DoorKind.Swing, "wall_tiles", OpenSeconds: 1.1f) { Locked = true };
 
-    private static readonly Vector3 Strip = new(1.25f, 1.32f, 1.2f), Warm = new(1.5f, 1.2f, 0.8f), Sodium = new(1.4f, 0.84f, 0.4f), Moon = new(0.8f, 0.95f, 1.35f);
+    private static readonly Vector3 Strip = new(0.9f, 0.95f, 0.86f), Warm = new(1.5f, 1.2f, 0.8f), Sodium = new(1.4f, 0.84f, 0.4f), Moon = new(0.8f, 0.95f, 1.35f);
 
     /// <summary>Builds the level. Any trouble the builder had is in <paramref name="problems"/>.</summary>
     public static LevelDef Build(out IReadOnlyList<string> problems)
@@ -73,7 +74,7 @@ public static partial class Subway
         BuildPeople(b);
         b.Mission = Mission();
         problems = b.Problems;
-        return b.Build().Armed(soldiers: "krieg") with { Trains = lines, LiveRails = rails };
+        return b.Build().Armed(soldiers: "krieg") with { Trains = lines, LiveRails = rails, Wires = Tins };
     }
 
     /// <summary>Builds the level.</summary>

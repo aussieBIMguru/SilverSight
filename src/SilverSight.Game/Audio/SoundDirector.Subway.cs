@@ -25,6 +25,12 @@ public static partial class Sounds
     /// <summary>A man sliding down a rope: cloth and gloves, falling in pitch as he brakes.</summary>
     public const string RopeSlide = "rope_slide";
 
+    /// <summary>Three tins on a wire, knocked together.</summary>
+    public const string TinsRattle = "tins_rattle";
+
+    /// <summary>A fist on the far side of a thick door.</summary>
+    public const string DoorPound = "door_pound";
+
     /// <summary>The loop. A first guess, like every sound until it has been heard.</summary>
     public static IReadOnlyList<LoopPreset> SubwayLoops { get; } =
     [
@@ -65,6 +71,24 @@ public static partial class Sounds
             new SynthVoice { Wave = Waveform.Noise, Frequency = 5200f, Sweep = 0.55f, Volume = 0.6f, Attack = 0.05f, Decay = 0.2f, Sustain = 0.7f, Hold = 0.45f, Release = 0.2f, Lowpass = 3000f },
         ])
         { Volume = 0.7f },
+
+        new SfxPreset(TinsRattle,
+        [
+            // Four light knocks, none quite like another.
+            new SynthVoice { Wave = Waveform.Triangle, Frequency = 1480f, Volume = 0.4f, Attack = 0.0005f, Decay = 0.07f, Sustain = 0f, Hold = 0f, Release = 0.04f },
+            new SynthVoice { Wave = Waveform.Square, Duty = 0.3f, Frequency = 1130f, Volume = 0.22f, Delay = 0.07f, Attack = 0.0005f, Decay = 0.09f, Sustain = 0f, Hold = 0f, Release = 0.04f, Lowpass = 4200f },
+            new SynthVoice { Wave = Waveform.Triangle, Frequency = 1710f, Volume = 0.34f, Delay = 0.16f, Attack = 0.0005f, Decay = 0.06f, Sustain = 0f, Hold = 0f, Release = 0.04f },
+            new SynthVoice { Wave = Waveform.Triangle, Frequency = 1260f, Volume = 0.26f, Delay = 0.27f, Attack = 0.0005f, Decay = 0.1f, Sustain = 0f, Hold = 0f, Release = 0.05f },
+        ])
+        { Volume = 0.7f, TailSeconds = 0.5f, TailAmount = 0.25f },
+
+        new SfxPreset(DoorPound,
+        [
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 92f, Sweep = 0.7f, Volume = 0.9f, Attack = 0.001f, Decay = 0.16f, Sustain = 0f, Hold = 0f, Release = 0.06f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 900f, Volume = 0.4f, Attack = 0.001f, Decay = 0.05f, Sustain = 0f, Hold = 0f, Release = 0.03f, Lowpass = 700f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 84f, Sweep = 0.7f, Volume = 0.8f, Delay = 0.24f, Attack = 0.001f, Decay = 0.18f, Sustain = 0f, Hold = 0f, Release = 0.06f },
+        ])
+        { Volume = 1f, TailSeconds = 0.4f, TailAmount = 0.25f },
     ];
 }
 
@@ -74,7 +98,7 @@ public sealed partial class SoundDirector
     public const float SubwayHeardMetres = 170f, SubwayVolume = 1f, SubwayHornMetres = 260f;
 
     /// <summary>How far a grille coming off, and a man on a rope, are heard, in metres.</summary>
-    public const float GrilleMetres = 45f, SlideMetres = 18f;
+    public const float GrilleMetres = 45f, SlideMetres = 18f, TinsMetres = 40f, PoundMetres = 30f;
 
     /// <summary>Off the line's own rooms and those beside them, a train is only a rumble in the walls: this much of itself.</summary>
     public const float TrainThroughWalls = 0.35f;
@@ -110,6 +134,14 @@ public sealed partial class SoundDirector
 
                 case SimEventKind.DropWarning:
                     Placed(sim, Sounds.GrilleClang, simEvent.Position, GrilleMetres);
+                    break;
+
+                case SimEventKind.TinsRattled:
+                    Placed(sim, Sounds.TinsRattle, simEvent.Position, TinsMetres);
+                    break;
+
+                case SimEventKind.DoorPounded:
+                    Placed(sim, Sounds.DoorPound, simEvent.Position, PoundMetres);
                     break;
 
                 case SimEventKind.RopeSlide:

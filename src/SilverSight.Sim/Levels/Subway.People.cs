@@ -55,10 +55,10 @@ public static partial class Subway
         Man(b, "hall.1", TicketHall, HallY, (24.8f, 23.6f), FaceSouth, Plainly with { ChatsWith = "hall.2", Gun = Pistol });
         Man(b, "hall.2", TicketHall, HallY, (24.8f, 25.2f), FaceNorth, Plainly with { ChatsWith = "hall.1", Gun = Pistol });
 
-        // Down the rope: one sets off along the platform towards the escalators, the other out along the line.
-        b.Pad("vent.land", First, new Vector3(VentX, PlatformY, 4.2f), FaceWest);
-        Rope("vent.1", First, 36.6f, 6.8f, VentPatrol, "agent", true, (First, 27f, PlatformY, 6.6f, FaceWest), (First, 6f, PlatformY, 6.6f, FaceEast));
-        Rope("vent.2", First, 36.6f, 5.4f, VentPatrol, "agent", true, (First, 36f, PlatformY, 1.4f, FaceEast), (NorthRun, 58f, BedY, -1.8f, FaceEast));
+        // Down the rope, with their backs to the escalators: one goes off out along the line, the next comes back along the platform.
+        b.Pad("vent.land", First, new Vector3(VentX, PlatformY, 4.2f), FaceEast);
+        Rope("vent.1", First, 36.6f, 6.8f, VentPatrol, "agent", true, (First, 36f, PlatformY, 1.4f, FaceEast), (NorthRun, 58f, BedY, -1.8f, FaceEast));
+        Rope("vent.2", First, 36.6f, 5.4f, VentPatrol, "agent", true, (First, 27f, PlatformY, 6.6f, FaceWest), (First, 6f, PlatformY, 6.6f, FaceEast));
         Man(b, "first.1", First, PlatformY, (4.4f, 5.6f), FaceEast, WithTorch with { From = FromSecret }, (First, 13f, PlatformY, 6.8f, FaceWest));
 
         Man(b, "run.1", NorthRun, BedY, (76f, -1.8f), FaceWest, WithTorch, (NorthRun, 62f, BedY, -1.8f, FaceEast));
@@ -118,7 +118,7 @@ public static partial class Subway
             Hidden(b, $"above.2.{i + 1}", DoorHall, 195f, 52.6f + i * 1.3f, VentsSecond, i < 1 ? "agent" : i < 2 ? FromSecret : FromCovert);
         }
 
-        b.Seated(Quill, Den, new Vector3(163.4f, PlatformY, 50f), FaceEast, "quill");
+        b.Host(Quill, Den, new Vector3(163.2f, PlatformY, 50f), FaceEast, "quill");
     }
 
     private static void Hidden(LevelBuilder b, string id, string room, float x, float z, int wave, string from) =>
@@ -131,5 +131,5 @@ public static partial class Subway
     public static readonly Vector2 ShaftNorth = new(193f, 16f), ShaftSouth = new(176f, 30.4f);
 
     /// <inheritdoc cref="VentX"/>
-    public static readonly Vector2[] DoorVents = [new(186f, 45.6f), new(191f, 54.4f)];
+    public static readonly Vector2[] DoorVents = [new(187f, 45.2f), new(185.2f, 54.6f)];
 }

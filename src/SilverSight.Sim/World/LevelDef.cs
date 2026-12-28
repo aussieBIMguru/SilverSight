@@ -430,6 +430,9 @@ public sealed record FigureDef(
     /// them, standing a while at each. A waiter between the kitchen and the buffet. Empty stays put.
     /// </summary>
     public string[] Round { get; init; } = [];
+
+    /// <summary>True for a bystander whom neither guns nor shots frighten: they go on standing as they were (Quill, R46).</summary>
+    public bool Steady { get; init; }
 }
 
 /// <summary>What a wall button does when used. Stand-ins for the test bays until devices arrive (M5).</summary>
@@ -629,6 +632,9 @@ public sealed record LevelDef
 
     /// <summary>Rails that give a shock (SUBWAY). Empty for none.</summary>
     public IReadOnlyList<LiveRailDef> LiveRails { get; init; } = [];
+
+    /// <summary>Wires with tins on them, which rattle when somebody walks through (SUBWAY). Empty for none.</summary>
+    public IReadOnlyList<WireDef> Wires { get; init; } = [];
 
     /// <summary>Floors that kill whoever stands on them; null for none.</summary>
     public DeadlyFloorDef? DeadlyFloors { get; init; }

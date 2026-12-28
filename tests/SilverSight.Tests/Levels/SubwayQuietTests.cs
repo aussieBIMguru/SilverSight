@@ -4,6 +4,7 @@ using SilverSight.Game;
 using SilverSight.Sim;
 using SilverSight.Sim.Actors;
 using SilverSight.Sim.Core;
+using SilverSight.Sim.Gear;
 using SilverSight.Sim.Input;
 using SilverSight.Sim.Levels;
 using SilverSight.Sim.Missions;
@@ -169,6 +170,55 @@ public sealed class SubwayQuietTests(ITestOutputHelper output)
             ChambersRun.Run(south, 5f);
             Assert.Equal(said, south.Messages.Any(line => line.Contains("SIGNALS ARE STILL DARK", StringComparison.Ordinal)));
         }
+    }
+
+    [Fact]
+    public void TheOuterDoor_StaysOpen_WhileTheSignalsAreStillDark()
+    {
+        GameSim sim = SubwayRun.NewSimAt("secret", new Vector3(181.1f, 0f, 49.2f));
+        ChambersRun.Clear(sim, _ => false);
+        new TowerTests.Player(sim).UseAt(180.06f, 48.4f, 2f, () => sim.Devices.Status[TowerTests.Device(sim.Level, Subway.Bell)].Opened);
+        ChambersRun.Run(sim, Subway.LocksSeconds + 2f);
+        sim.Player.Place(sim.Level, new Vector3(176f, 0f, 50f), 0f);
+        ChambersRun.Run(sim, Subway.InnerSeconds + 2f);
+        Assert.False(sim.State.DoorLocked[Devices.DoorNear(sim.Level, Subway.QuillDoor, Subway.PlatformY)]);
+    }
+
+    [Fact]
+    public void Quill_IsAfraidOfNobody()
+    {
+        GameSim sim = SubwayRun.NewSimAt("agent", new Vector3(168f, 0f, 50f), 90f * MathF.PI / 180f);
+        ChambersRun.Run(sim, 2f);
+        Assert.Equal(PersonState.Calm, sim.People.All.Single(person => person.Def.Id == Subway.Quill).State);
+    }
+
+    [Theory]
+    [InlineData(true, 90f, true)]
+    [InlineData(false, 90f, false)]
+    [InlineData(true, 180f, false)]
+    public void ATrain_WhitesOutTheGoggles_ForWhoeverLooksAtIt(bool goggles, float yaw, bool white)
+    {
+        GameSim sim = SubwayRun.NewSimAt("agent", new Vector3(28f, 0f, 0.8f), yaw * MathF.PI / 180f);
+        ChambersRun.Clear(sim, _ => false);
+        sim.Step(PlayerCommand.Idle with { Buttons = goggles ? CommandButtons.Gadget : CommandButtons.None }, SubwayRun.Step);
+        float most = 0f;
+        ChambersRun.Run(sim, 20f, () =>
+        {
+            most = MathF.Max(most, sim.WhiteOut);
+            return false;
+        });
+        Assert.Equal(white, most > 0.5f);
+    }
+
+    [Fact]
+    public void TheTins_RattleForWhoeverWalksThroughThem()
+    {
+        GameSim sim = SubwayRun.NewSimAt("agent", new Vector3(205f, 0f, 34.4f), MathF.PI);
+        ChambersRun.Clear(sim, _ => false);
+        ChambersRun.Run(sim, 2f);
+        Assert.Equal(0, sim.Rattles);
+        new TowerTests.Player(sim).Walk((205f, 41.6f));
+        Assert.InRange(sim.Rattles, 1, 3);
     }
 
     [Fact]

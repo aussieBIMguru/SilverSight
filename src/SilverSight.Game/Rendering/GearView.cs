@@ -376,7 +376,9 @@ public sealed class GearView : IDisposable
                 middle += WithTheEye;
             }
 
-            Vector3 light = LightSampler.At(level, state, middle with { Y = box.Max.Y + 0.05f }, N.Vector3.UnitY, room).ToXna();
+            // A thing in a texture named as a glow shows at its own brightness, as such scenery does in a room's own mesh.
+            Vector3 light = box.Scenery && box.Texture.EndsWith(RoomMeshBuilder.GlowSuffix, StringComparison.OrdinalIgnoreCase) ? new Vector3(LooseGlow)
+                : LightSampler.At(level, state, middle with { Y = box.Max.Y + 0.05f }, N.Vector3.UnitY, room).ToXna();
             if (tiled is not null)
             {
                 world.SetWorld(Matrix.CreateRotationY(box.YawDegrees * MathF.PI / 180f) * Matrix.CreateTranslation(middle.ToXna()));
@@ -661,6 +663,9 @@ public sealed class GearView : IDisposable
 
     /// <inheritdoc cref="LaserCoreMetres"/>
     public const float LaserGlowMetres = 0.09f;
+
+    /// <summary>How bright a loose thing that glows is drawn, in the dark or out of it. A first guess.</summary>
+    public const float LooseGlow = 1.6f;
 
     /// <summary>How many beams a set trap that makes beams shows.</summary>
     public const int TrapBeams = 3;

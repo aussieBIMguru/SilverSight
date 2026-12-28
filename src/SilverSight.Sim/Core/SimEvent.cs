@@ -225,6 +225,10 @@ public enum SimEventKind
     DropWarning,
     /// <summary>A man has started down a rope. Subject is his figure; Position where it hangs from.</summary>
     RopeSlide,
+    /// <summary>Somebody has walked into a wire with tins on it. Subject is the wire; Position where.</summary>
+    TinsRattled,
+    /// <summary>Somebody beats on a door that has been shut on them (<c>UnlockDef.ShutsBehind</c>). Subject is the door; Position where.</summary>
+    DoorPounded,
 }
 
 /// <summary>One event.</summary>

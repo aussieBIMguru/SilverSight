@@ -21,9 +21,10 @@ public static partial class Subway
 
     /// <summary>
     /// How long Quill's eleven locks take, from the bell to the door opening, in seconds (Gavin: "a short fight,
-    /// about 45 s"); and how long after that the inner door lets go, once what has to be said has been.
+    /// about 45 s"); and how long the inner door takes after
+    /// the player is in, which is as long as what is said through it.
     /// </summary>
-    public const float LocksSeconds = 45f, InnerSeconds = 13f;
+    public const float LocksSeconds = 45f, InnerSeconds = 7f;
 
     private static void BuildDevices(LevelBuilder b)
     {
@@ -53,7 +54,7 @@ public static partial class Subway
         new("They have the staff rooms. Somebody in there is marking a map.") { Rooms = [JunctionNorth], UnlessTaken = SearchMap },
         new("The signals are still dark. The cabin is up the ladder, by the map.") { Rooms = [JunctionSouth], UnlessDone = "signals" },
         new("Live rail on this line, down the far side. Jump it, or go round.") { Rooms = [JunctionSouth] },
-        new("They run faster here. There's a siding halfway, out of their road.") { Rooms = [SouthRun] },
+        new("They run faster here. There's a siding halfway. They can't reach you there.") { Rooms = [SouthRun] },
         new("Shut for fifty years, and on no map. Look for hollow tiles, at the far end.") { Rooms = [LostNorth, LostSouth], UnlessDone = "tiles" },
         new("Is that kettle warm? Then we have the right tunnel.") { Rooms = [Bunks], UnlessDone = "bell" },
         new("A wall with a doorbell. That's Quill. Ring it, and get behind something.") { Rooms = [DoorHall], UnlessDone = "bell" },
@@ -62,7 +63,7 @@ public static partial class Subway
         Door("Six. Is somebody shooting? Do tell them I'm out.", 21f),
         Door("Nine. Pemberton, hold the lamp still.", 32f),
         Door("In, in, in! Wipe your feet.", LocksSeconds + 0.2f),
-        Door("I wasn't hiding from them, you know. I was hiding from whoever gave them the plans of the house.", LocksSeconds + 4.6f),
+        new("I wasn't hiding from them, you know. I was hiding from whoever gave them the plans of the house.") { Rooms = [Lobby], Voice = Raid.QuillVoice, Caption = "QUILL", CutsIn = true },
     ];
 
     /// <summary>Quill, through a wall: so long after the bell.</summary>
@@ -109,10 +110,11 @@ public static partial class Subway
         Unlocks =
         [
             new UnlockDef("tiles", TileDoor, PlatformY) { Opens = true },
-            new UnlockDef("bell", QuillDoor, PlatformY) { AfterSeconds = LocksSeconds, Opens = true, Label = "LOCKS", Message = "THE DOOR IS OPEN" },
-            new UnlockDef("bell", InnerDoor, PlatformY) { AfterSeconds = LocksSeconds + InnerSeconds, Opens = true },
+            new UnlockDef("bell", QuillDoor, PlatformY) { AfterSeconds = LocksSeconds, Opens = true, Label = "LOCKS", Message = "THE DOOR IS OPEN", ShutsBehind = Lobby },
+            new UnlockDef("bell", InnerDoor, PlatformY) { AfterSeconds = InnerSeconds, WhenIn = Lobby, Opens = true },
         ],
         Cues = Cues,
+        Changes = [new SceneChangeDef("signals") { Hides = ["cabin.board.dark"], Shows = [.. BoardLit, "cabin.switch.lit"], WhenWorked = Signals }],
         Objectives =
         [
             new ObjectiveDef("map", ObjectiveKind.Collect, "Find out where they have searched") { Targets = [SearchMap], Radio = "All crossed off but one, and it isn't on the map. South line. Go east." },
