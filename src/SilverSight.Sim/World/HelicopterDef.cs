@@ -1,0 +1,70 @@
+using System.Numerics;
+
+namespace SilverSight.Sim.World;
+
+/// <summary>
+/// A helicopter that brings men (QUARRY, R48; Gavin: "helicopter drops later on e.g. in quarry"). Every prop
+/// whose id starts with <see cref="Props"/> is part of it, put by the level where it hovers. It isn't there
+/// until it is called; then it flies in from <see cref="From"/>, hangs in the air while the men of its drop
+/// (<see cref="DropDef.Helicopter"/>) go down their ropes, and flies off by <see cref="Away"/>. Rounds do
+/// nothing to it. A rocket brings it down, at <see cref="CrashAt"/>. Every number is a first guess until played.
+/// </summary>
+/// <param name="Id">Its name, for drops and objectives.</param>
+/// <param name="Props">The start of the ids of the props it is made of.</param>
+/// <param name="Body">The id of the prop that a rocket has to strike.</param>
+public sealed record HelicopterDef(string Id, string Props, string Body)
+{
+    /// <summary>The id of the objective that calls it when done.</summary>
+    public required string After { get; init; }
+
+    /// <summary>Seconds after <see cref="After"/> is done.</summary>
+    public float AfterSeconds { get; init; }
+
+    /// <summary>The id of another that must have left or fallen first; null for none.</summary>
+    public string? Follows { get; init; }
+
+    /// <summary>A rectangle in plan, as west, north, east, south, that the player must have entered as well. Empty for none.</summary>
+    public float[] Box { get; init; } = [];
+
+    /// <summary>How far from its hover it starts, in metres: out of sight.</summary>
+    public Vector3 From { get; init; }
+
+    /// <summary>How far from its hover it goes when it leaves.</summary>
+    public Vector3 Away { get; init; }
+
+    /// <summary>Seconds it takes to come in, and to leave.</summary>
+    public float FlySeconds { get; init; } = 6f;
+
+    /// <summary>The least time it hangs there, in seconds. It never leaves with a man still on a rope.</summary>
+    public float HoverSeconds { get; init; } = 9f;
+
+    /// <summary>Where its body comes down if it is hit, in the level: ground nobody has to cross.</summary>
+    public Vector3 CrashAt { get; init; }
+
+    /// <summary>Seconds it takes to fall.</summary>
+    public float FallSeconds { get; init; } = 2.2f;
+
+    /// <summary>The start of the ids of the props that are its wreck: not there until it has fallen. Empty for none.</summary>
+    public string Wreck { get; init; } = string.Empty;
+
+    /// <summary>What the screen says as it comes in; empty for nothing.</summary>
+    public string Message { get; init; } = string.Empty;
+
+    /// <summary>Whether a prop is part of it, or of its wreck.</summary>
+    public bool Has(string propId) =>
+        propId.StartsWith(Props, StringComparison.Ordinal) || (Wreck.Length > 0 && propId.StartsWith(Wreck, StringComparison.Ordinal));
+
+    /// <summary>Whether any of a level's helicopters has a prop: such a prop is drawn each frame, not built into its room.</summary>
+    public static bool Any(LevelDef level, string propId)
+    {
+        foreach (HelicopterDef helicopter in level.Helicopters)
+        {
+            if (helicopter.Has(propId))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}

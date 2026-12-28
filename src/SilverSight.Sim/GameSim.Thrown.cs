@@ -178,6 +178,18 @@ public sealed partial class GameSim
         for (int i = _thrown.Count - 1; i >= 0; i--)
         {
             ThrownThing thing = _thrown[i] with { Age = _thrown[i].Age + stepSeconds };
+            if (thing.Kind == WeaponKind.Rocket)
+            {
+                bool spent = StepRocket(ref thing, stepSeconds);
+                _thrown[i] = thing;
+                if (spent)
+                {
+                    _thrown.RemoveAt(i);
+                }
+
+                continue;
+            }
+
             if (!thing.Resting)
             {
                 thing = Fly(thing, stepSeconds);

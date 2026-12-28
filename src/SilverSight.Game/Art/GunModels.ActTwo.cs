@@ -17,6 +17,7 @@ public static partial class GunModels
         "stun_grenade" => Canister(Black, Tin, holes: false),
         "smoke_bomb" => SmokeBomb(),
         "trip_bomb" => TripBomb(),
+        "anvil" => Anvil(),
         _ => null,
     };
 
@@ -54,6 +55,22 @@ public static partial class GunModels
 
         kit.GripHand();
         return kit.Finish(new Vector3(0f, 0.036f, muzzle), new Vector3(0.13f, -0.12f, -0.3f), twoHanded: false);
+    }
+
+    /// <summary>The Anvil: a fat tube over the shoulder with a flared back, the rocket's nose in its mouth, and a grip under it.</summary>
+    private static GunModel Anvil()
+    {
+        Kit kit = new();
+        kit.Box(Tin, 0f, 0.05f, -0.1f, 0.095f, 0.095f, 0.78f);
+        kit.Box(Black, 0f, 0.05f, -0.47f, 0.112f, 0.112f, 0.05f);
+        kit.Box(Black, 0f, 0.05f, 0.27f, 0.12f, 0.12f, 0.06f);
+        kit.Box(Steel, 0f, 0.05f, -0.52f, 0.06f, 0.06f, 0.07f);
+        kit.Box(Steel, 0f, 0.05f, -0.57f, 0.03f, 0.03f, 0.05f);
+        kit.Box(Black, -0.06f, 0.105f, -0.2f, 0.03f, 0.05f, 0.1f);
+        kit.Box(Black, 0f, -0.045f, -0.02f, 0.03f, 0.1f, 0.036f, pitch: -14f);
+        kit.Box(Black, 0f, -0.04f, -0.28f, 0.03f, 0.09f, 0.036f);
+        kit.GripHand();
+        return kit.Finish(new Vector3(0f, 0.05f, -0.6f), new Vector3(0.17f, -0.13f, -0.34f), twoHanded: true);
     }
 
     /// <summary>The suitcase as anybody carries one: hanging from the hand, seen from above at the edge of the view.</summary>

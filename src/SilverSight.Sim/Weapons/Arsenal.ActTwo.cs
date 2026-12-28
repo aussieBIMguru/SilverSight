@@ -166,6 +166,33 @@ public static partial class Arsenal
         FlashRadius = 0f,
     };
 
+    /// <summary>
+    /// The Anvil: a shoulder launcher left in QUARRY's blasting store (R48; Gavin: helicopters fall "only
+    /// with something heavy you find in the quarry"). One rocket in the tube and one to follow, slow enough
+    /// to be watched. It is found, never issued. Every number is a first guess.
+    /// </summary>
+    public static WeaponDefinition Launcher { get; } = new()
+    {
+        Id = "anvil",
+        Name = "ANVIL LAUNCHER",
+        Rocket = true,
+        Ammo = AmmoKind.Rocket,
+        MagazineSize = 1,
+        StartingReserve = 1,
+        ShotsPerSecond = 1f,
+        ThrowSpeed = 32f,
+        Damage = 260f,
+        ReloadSeconds = 2.6f,
+        ReloadClickSeconds = 1.8f,
+        RaiseSeconds = 0.6f,
+        LowerSeconds = 0.4f,
+        NoiseMetres = 60f,
+        MaxNoiseMetres = 60f,
+        AimFieldOfViewDegrees = 40f,
+        KickDegrees = 5f,
+        FlashRadius = 9f,
+    };
+
     private static IReadOnlyList<WeaponDefinition>? _actTwo;
 
     /// <summary>What Act Two adds, in the order the armoury bay gives it. A weapon with two forms is here once, as it is issued.</summary>
@@ -190,6 +217,7 @@ public static partial class Arsenal
         "stun_grenade" => StunGrenade,
         "smoke_bomb" => SmokeBomb,
         "trip_bomb" => TripBomb,
+        "anvil" => Launcher,
         _ => null,
     };
 }

@@ -19,6 +19,8 @@ public enum AmmoKind
     Rifle,
     /// <summary>Shotgun shells: the Harrow.</summary>
     Shell,
+    /// <summary>Rockets: the Anvil.</summary>
+    Rocket,
 }
 
 // The guns added after the first seven (R35). They are defined apart from the first file's lists, which
@@ -125,6 +127,7 @@ public static partial class Arsenal
         AmmoKind.Magnum => 6,
         AmmoKind.Rifle => 5,
         AmmoKind.Shell => 5,
+        AmmoKind.Rocket => 1,
         _ => 0,
     };
 
@@ -136,6 +139,7 @@ public static partial class Arsenal
         AmmoKind.Magnum => "MAGNUM ROUNDS",
         AmmoKind.Rifle => "RIFLE ROUNDS",
         AmmoKind.Shell => "SHELLS",
+        AmmoKind.Rocket => "ROCKETS",
         _ => string.Empty,
     };
 }

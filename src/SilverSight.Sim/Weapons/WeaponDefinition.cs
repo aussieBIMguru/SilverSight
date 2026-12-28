@@ -25,6 +25,8 @@ public enum WeaponKind
     /// many uses it has in it; it stays in the hand when empty, to be filled again.
     /// </summary>
     Tool,
+    /// <summary>Not a weapon in the hand but what a launcher sends (<see cref="WeaponDefinition.Rocket"/>), on its way.</summary>
+    Rocket,
 }
 
 /// <summary>What a thrown thing with a fuse does when it goes off.</summary>
@@ -51,6 +53,9 @@ public sealed record WeaponDefinition
 
     /// <summary>What it is loaded with. Guns of one kind share one store of rounds; None keeps its own.</summary>
     public AmmoKind Ammo { get; init; }
+
+    /// <summary>True for a launcher: its round is a rocket that flies at <see cref="ThrowSpeed"/> and bursts on what it meets (R48).</summary>
+    public bool Rocket { get; init; }
 
     /// <summary>Projectiles in each shot: one for a rifle, several for a shotgun. Each does <see cref="Damage"/>.</summary>
     public int Pellets { get; init; } = 1;

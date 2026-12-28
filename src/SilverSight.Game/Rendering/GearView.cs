@@ -63,7 +63,7 @@ public sealed class GearView : IDisposable
             {
                 _drums.Add(i);
             }
-            else if (prop.Breaks > 0 || PropShape.Turned(prop) || prop.Passing || MoverDef.Any(level.Def, prop.Id))
+            else if (prop.Breaks > 0 || PropShape.Turned(prop) || prop.Passing || MoverDef.Any(level.Def, prop.Id) || HelicopterDef.Any(level.Def, prop.Id))
             {
                 // A crate that can burst, or a box set at an angle: not baked into its room, which only
                 // knows boxes that stay and stand square.
@@ -596,6 +596,17 @@ public sealed class GearView : IDisposable
                 Matrix placed = Matrix.CreateScale(0.02f, 0.035f, 0.28f) * Matrix.CreateRotationX(tumble)
                     * Matrix.CreateRotationY(thing.Resting ? thing.Position.X * 3f : heading) * Matrix.CreateTranslation(thing.Position.ToXna());
                 triangles += Draw(device, world, _plain, placed, light * 1.4f);
+                continue;
+            }
+
+            if (thing.Kind == SilverSight.Sim.Weapons.WeaponKind.Rocket)
+            {
+                // A stick of steel with a flame behind it that never holds still.
+                float climb = MathF.Atan2(thing.Velocity.Y, new N.Vector2(thing.Velocity.X, thing.Velocity.Z).Length());
+                Matrix along = Matrix.CreateRotationX(climb) * Matrix.CreateRotationY(heading) * Matrix.CreateTranslation(thing.Position.ToXna());
+                float flicker = 0.7f + 0.3f * MathF.Sin(thing.Age * 90f);
+                triangles += Draw(device, world, _plain, Matrix.CreateScale(0.09f, 0.09f, 0.5f) * along, light * 0.6f);
+                triangles += Draw(device, world, _plain, Matrix.CreateScale(0.2f * flicker, 0.2f * flicker, 0.7f * flicker) * Matrix.CreateTranslation(0f, 0f, 0.55f) * along, new Vector3(2.6f, 1.5f, 0.5f));
                 continue;
             }
 

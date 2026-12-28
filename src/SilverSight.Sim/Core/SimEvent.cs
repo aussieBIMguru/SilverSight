@@ -223,6 +223,8 @@ public enum SimEventKind
     LiveRailShock,
     /// <summary>Men are about to come down a rope (<c>DropDef</c>): a clang overhead and falling grit. Position is where it hangs from; Amount the seconds until the first of them.</summary>
     DropWarning,
+    /// <summary>A helicopter goes on to what it does next (<c>HelicopterDef</c>). Subject is its place in the level's list; Position where it is; Detail the <c>HelicopterStage</c>.</summary>
+    Helicopter,
     /// <summary>A man has started down a rope. Subject is his figure; Position where it hangs from.</summary>
     RopeSlide,
     /// <summary>Somebody has walked into a wire with tins on it. Subject is the wire; Position where.</summary>

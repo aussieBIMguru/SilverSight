@@ -62,6 +62,12 @@ public sealed partial class GameSim
             return true;
         }
 
+        if (drop.Helicopter is string helicopter)
+        {
+            int by = HelicopterIndex(helicopter);
+            return by >= 0 && HelicopterDoing(by) == HelicopterStage.Hovering;
+        }
+
         if (drop.After is not string id || Mission.StateOf(id) != ObjectiveState.Done)
         {
             return false;
@@ -81,7 +87,7 @@ public sealed partial class GameSim
         {
             if (Level.FindPad(line.Landing) is PadDef pad)
             {
-                _ropesOut.Add(new RopeOut(line, pad.Position, line.From is string from ? PropIndex(from) : -1, Seconds + warn - RopesFirstSeconds));
+                _ropesOut.Add(new RopeOut(line, pad.Position, line.From is string from ? PropIndex(from) : -1, Seconds + warn - RopesFirstSeconds, drop.Helicopter is string by ? HelicopterIndex(by) : -1));
             }
         }
 
@@ -151,7 +157,7 @@ public sealed partial class GameSim
         {
             RopeOut rope = _ropesOut[i];
             Foot(rope, out Vector3 top, out float floorY, out int room);
-            if (Seconds >= rope.FallsAt)
+            if (Seconds >= rope.FallsAt && !rope.Cut)
             {
                 // It pays out at the speed of anything dropped, and hangs there from then on.
                 float fallen = 0.5f * ThrownGravity * (float)((Seconds - rope.FallsAt) * (Seconds - rope.FallsAt)) + 1f;
@@ -168,6 +174,32 @@ public sealed partial class GameSim
         }
     }
 
+    /// <summary>Whether a rope hangs from a helicopter.</summary>
+    private bool HangsFrom(int rope, int helicopter) => rope >= 0 && rope < _ropesOut.Count && _ropesOut[rope].Helicopter == helicopter;
+
+    /// <summary>Whether any man of a helicopter's is still up in it or on his way down.</summary>
+    private bool MenOnRopesOf(int helicopter)
+    {
+        for (int g = 0; g < Guards.All.Count; g++)
+        {
+            if (Guards.All[g].Drop is DropStage.Above or DropStage.Sliding && HangsFrom(Guards.All[g].DropLine, helicopter))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>A helicopter's ropes are gone, though a man falling from one still falls.</summary>
+    private void CutRopesOf(int helicopter)
+    {
+        foreach (RopeOut rope in _ropesOut)
+        {
+            rope.Cut |= rope.Helicopter == helicopter;
+        }
+    }
+
     private void ReportFallsFromRopes()
     {
         foreach (Vector3 at in Guards.FellFromRope)
@@ -179,7 +211,7 @@ public sealed partial class GameSim
     }
 
     /// <summary>A rope that has been let down, or is about to be.</summary>
-    private sealed class RopeOut(DropLine line, Vector3 pad, int prop, double fallsAt)
+    private sealed class RopeOut(DropLine line, Vector3 pad, int prop, double fallsAt, int helicopter)
     {
         public DropLine Line { get; } = line;
 
@@ -188,6 +220,12 @@ public sealed partial class GameSim
         public int Prop { get; } = prop;
 
         public double FallsAt { get; } = fallsAt;
+
+        /// <summary>The helicopter it hangs from, or -1.</summary>
+        public int Helicopter { get; } = helicopter;
+
+        /// <summary>True once it no longer hangs there.</summary>
+        public bool Cut { get; set; }
 
         public int Room { get; set; } = -1;
     }

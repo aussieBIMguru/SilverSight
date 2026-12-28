@@ -26,6 +26,9 @@ public sealed record DropDef(int Wave, DropLine[] Lines)
     /// <summary>The id of an objective: it begins once that is done. Null for none.</summary>
     public string? After { get; init; }
 
+    /// <summary>The id of a helicopter (<see cref="HelicopterDef"/>): it begins as that one comes to its hover, and its ropes are cut as it goes. Null for none.</summary>
+    public string? Helicopter { get; init; }
+
     /// <summary>Seconds after <see cref="After"/> is done.</summary>
     public float AfterSeconds { get; init; }
 

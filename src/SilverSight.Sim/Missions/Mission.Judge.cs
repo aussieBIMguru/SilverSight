@@ -20,6 +20,7 @@ public sealed partial class Mission
         Button,
         Prop,
         Figure,
+        Helicopter,
     }
 
     /// <summary>One thing an objective is about: what it is, where it is in its list, and its name.</summary>
@@ -92,6 +93,9 @@ public sealed partial class Mission
                     TargetType.Button => sim.Guards.IsAlarmButtonBroken(target.Index),
                     _ => false,
                 });
+
+            case ObjectiveKind.Destroy when targets.Length > 0 && targets[0].Type == TargetType.Helicopter:
+                return JudgeHelicopters(sim, targets);
 
             case ObjectiveKind.Destroy:
                 return All(sim, index, targets, latch: true, static (sim, target) => target.Type == TargetType.Prop
@@ -230,6 +234,24 @@ public sealed partial class Mission
         return sim.Devices.Keys.Contains(name);
     }
 
+    /// <summary>Any one of the helicopters named will do. Once the last of them has flown off, none can.</summary>
+    private static ObjectiveState JudgeHelicopters(GameSim sim, Target[] targets)
+    {
+        bool chance = false;
+        for (int i = 0; i < targets.Length; i++)
+        {
+            HelicopterStage stage = sim.HelicopterDoing(targets[i].Index);
+            if (stage is HelicopterStage.Falling or HelicopterStage.Down)
+            {
+                return ObjectiveState.Done;
+            }
+
+            chance |= stage != HelicopterStage.Left;
+        }
+
+        return chance ? ObjectiveState.Open : ObjectiveState.Failed;
+    }
+
     /// <summary>True when the player stands in one of an objective's rooms.</summary>
     private static bool InOneOf(GameSim sim, Target[] rooms)
     {
@@ -264,6 +286,7 @@ public sealed partial class Mission
                     ?? In(def.Lasers, id, laser => laser.Id, TargetType.Laser)
                     ?? In(def.Buttons, id, button => button.Id, TargetType.Button),
                 ObjectiveKind.Destroy => In(def.Devices, id, device => device.Id, TargetType.Device)
+                    ?? In(def.Helicopters, id, helicopter => helicopter.Id, TargetType.Helicopter)
                     ?? In(level.Props, id, prop => prop.Def.Id, TargetType.Prop),
                 ObjectiveKind.Avoid => null,
                 ObjectiveKind.Station => (def.Mission?.Course?.Stations ?? []).Any(station => station.Id == id) ? new Target(TargetType.Carried, -1, id) : null,

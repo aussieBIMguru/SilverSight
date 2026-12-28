@@ -134,6 +134,14 @@ public sealed partial class GameSim
             Flash(eye + aim * 0.6f, gun.FlashRadius);
         }
 
+        if (gun.Rocket)
+        {
+            Events.Add(new SimEvent(SimEventKind.ShotFired, -1, eye, Weapons.LastShotNoiseMetres, aim, Weapons.CurrentIndex));
+            Mission.Stats.NoteShot(false);
+            LaunchRocket(gun, aim);
+            return;
+        }
+
         _shotHitCount = 0;
         int pellets = Math.Max(1, gun.Pellets);
         for (int pellet = 0; pellet < pellets; pellet++)

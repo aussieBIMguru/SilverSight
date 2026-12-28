@@ -66,7 +66,7 @@ public static class RoomMeshBuilder
         foreach (int index in room.Props)
         {
             PropDef prop = level.Props[index].Def;
-            if (prop.Glass || prop.Explosive || prop.Scenery || prop.Breaks > 0 || PropShape.Turned(prop) || MoverDef.Any(level.Def, prop.Id))
+            if (prop.Glass || prop.Explosive || prop.Scenery || prop.Breaks > 0 || PropShape.Turned(prop) || MoverDef.Any(level.Def, prop.Id) || HelicopterDef.Any(level.Def, prop.Id))
             {
                 // A pane is see-through and can be broken, and a fuel drum can go up: both are drawn each
                 // frame by the gear view, not baked. Scenery is seen from many rooms, and has a mesh of its
@@ -148,7 +148,7 @@ public static class RoomMeshBuilder
         foreach (int index in room.Props)
         {
             PropDef prop = level.Props[index].Def;
-            if (prop.Scenery && prop.Breaks == 0 && !prop.Glass && !prop.Explosive && !PropShape.Turned(prop) && !prop.Passing && !MoverDef.Any(level.Def, prop.Id))
+            if (prop.Scenery && prop.Breaks == 0 && !prop.Glass && !prop.Explosive && !PropShape.Turned(prop) && !prop.Passing && !MoverDef.Any(level.Def, prop.Id) && !HelicopterDef.Any(level.Def, prop.Id))
             {
                 // (Not one that can go, LevelBuilder.Staged: the gear view draws those one by one. Baked in
                 // here as well they were drawn twice, and FREIGHTER's boat still hung there once lowered.)
