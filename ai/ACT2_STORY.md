@@ -98,6 +98,8 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 
 **5. SUBWAY.** ◆ Quill went underground after SIEGE. He was traced helping you in RAID, and has been silent since. Find him, between the trains.
 - *Turn:* he wasn't hiding from the Meridian. He was hiding from whoever gave them the plans of the house.
+- **E** A drawing of Quill's own bench, in the search party's hands. ◇
+- *Quill, through the door:* "One moment! There are eleven locks."
 
 **6. TRIAL.** ◆ Quill won't open his stores until you've proved you're up to it.
 - *Turn:* he is timing you in earnest, and you can fail. ◆ The best time on the board is Sparrow's.

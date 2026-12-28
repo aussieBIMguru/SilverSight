@@ -25,7 +25,7 @@ What Act Two is, what each mission asks for, and what has to be built. The plot 
 | 3 | **RAID** ◆ | A Meridian operations base in an office block | TOWER | Smoke bomb |
 | 4 | **CHAMBERS** ◆ | UN headquarters, inside, at night | EMBASSY, TOWER; new hall | Night vision goggles |
 | | **Part 2: The hunt** | | | |
-| 5 | **SUBWAY** ◆ | Underground tunnels and a shut station | COUNTDOWN's trench, LAIR's rail | |
+| 5 | **SUBWAY** ◆ | Underground tunnels and a shut station | COUNTDOWN's trench, LAIR's rail | [R46](rounds/R46_SUBWAY.md) |
 | 6 | **TRIAL** ◆ | Quill's obstacle and gun run | WORKSHOP, the range | |
 | 7 | **QUARRY** ◆ | An open quarry, relay at the bottom | CAVES' rock, SHIPYARD's steel | |
 | 8 | **MANSION** ◆ | The Meridian's meeting house | EMBASSY | |
@@ -51,7 +51,7 @@ Each column adds to the ones before it. The tasks are Gavin's; which clearance e
 | 2 | STREETS | Reach the helipad; harm no more than two bystanders | Blow up the three comms vans | Harm no bystanders |
 | 3 | RAID | Take over the lifts; take the plans from the vault; leave by the roof | Copy the intel from a computer; sabotage the network servers | Reach lift control undetected; find the four extra intel files |
 | 4 | CHAMBERS | Find the goggles and the rifle; cut the power; take out the snipers; free the hostages; stop their leader | Free the staff; stop the records being copied | Take the broadcasters' tape; no alarm before the screens go; lose no hostage |
-| 5 | SUBWAY | Find Quill's base | Restore power to the signals | Never be seen by a patrol |
+| 5 | SUBWAY | Find where they have searched, the way behind the tiles, and Quill's door; harm no track worker | Restore power to the signals | Never be seen by a patrol |
 | 6 | TRIAL | Finish the course inside the time | Hit every target; a shorter time | Beat Sparrow's time |
 | 7 | QUARRY | Reach the relay and copy its bearings; get out | Destroy the relay | Bring down a helicopter |
 | 8 | MANSION | Photograph the long table; open the way below | Collect three pieces of intel | Never be challenged upstairs |
@@ -77,7 +77,7 @@ Gavin's words set each one. "To settle" is what to ask him before its round file
 
 | # | How it plays | To settle |
 |---|---|---|
-| 5 SUBWAY | Tunnels with trains on a clock: a rumble and a light, then get into a nook or be hit. Meridian patrols between trains, a shut station, then Quill's door | Live rail as well as trains? Does Quill's base get attacked at the end? |
+| 5 SUBWAY | Tunnels with trains on a clock: a rumble and a light, then get into a nook or be hit. Meridian patrols between trains, a shut station, then Quill's door | Settled, and built: [R46](rounds/R46_SUBWAY.md) |
 | 6 TRIAL | One room after another against a clock: jumps, crawls, pop-up targets, a few "don't shoot" ones, each new Act Two gadget once. No live enemies. Short. **A time limit at every clearance, and running out fails it** ◆ | Does a good time open anything? |
 | 7 QUARRY | Down the benches of the quarry by ramps and ladders, in at the bottom, then the same way up with men roping down and firing from above | Is the helicopter something you can shoot down? |
 | 8 MANSION | **A burglary at night** ◆: over the wall, dogs or patrols in the grounds, a dark house with people asleep and awake in it; a study, the long table, a way down behind something | How you get in; who is awake |

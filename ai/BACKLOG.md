@@ -283,6 +283,14 @@ Gavin's three notes from playing the whole game on Secret Agent were R39 and are
 - They say nothing new: no line for "hold here" or "with me".
 - `People.cs`, `LaunchOptions.cs`, `Figures.cs` and `WeaponDefinition.cs` are past 500 lines: split when next touched.
 
+## Left by R46 (28 Dec 2026)
+
+- **Idea worth asking Gavin about:** a lever in the signal cabin that holds a train at red, or sends one early at men on the line.
+- Cut a strip light at the door as each lot comes down the vents. A second way to flank in the door hall. Guards tapping tiles as they search.
+- **On screen:** the radio's text can overlap MISSION FAILED; A TRAIN IS COMING could sit better; subtitles could do with a dark band behind them.
+- Torches burn out pale tiles: cap their brightness on light walls.
+- `GameSim.cs` is 527 lines: split by concern.
+
 ## Left by R44 (28 Dec 2026)
 
 - **For Gavin to judge in play:** whether Covert Agent is now fair (D-343), the seized hostage, and Dray's lines.

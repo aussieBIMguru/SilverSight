@@ -1,6 +1,6 @@
 # R46: SUBWAY
 
-*Written 28 Dec 2026 · Milestone M16, Act Two mission 5 ◆ · Unattended · Status: Building · After R44; R45's review comes later (D-350)*
+*Written 28 Dec 2026 · Milestone M16, Act Two mission 5 ◆ · Unattended · Status: **Play-test** · After R44; R45's review comes later (D-350)*
 
 ## Goal
 
@@ -75,17 +75,17 @@ Everything runs west to east. Two lines side by side, trains one way on each. **
 | P2 | People, objectives, the signals, the lost station | Every objective can be done and failed for a stated reason | **Done** |
 | P3 | Quill's tunnels, the door, the end | The mission can be finished on every clearance | **Done** |
 | P4 | Dressing, theme, voices, dossier, the desk | Five stills that say what it is without being told | **Done** |
-| P5 | Hostile review, bots, balance. The review covers look, feel and fun as well as faults (Gavin, 28 Dec) | Findings dealt with | |
+| P5 | Hostile review, bots, balance. The review covers look, feel and fun as well as faults (Gavin, 28 Dec) | Findings dealt with | **Done**; what was left is in the backlog |
 
 ## Done when
 
-- [ ] Every phase is done; 0 warnings; all tests pass
-- [ ] From any point on either line, a player who moves at the first warning reaches a nook
-- [ ] No guard is struck by a train on their ordinary rounds
-- [ ] LAIR's works car behaves exactly as it did
-- [ ] A man on a rope can be shot, lands where he should, and never lands on the player, on another man or in front of a train; window ambushes behave exactly as they did
-- [ ] A bot finishes on every clearance
-- [ ] Seen on screen, or listed as not seen
+- [x] Every phase is done; 0 warnings; all tests pass
+- [x] From any point on either line, a player who moves at the first warning reaches a nook (tested from every two metres)
+- [x] No guard is struck by a train on their ordinary rounds
+- [x] LAIR's works car behaves exactly as it did
+- [x] A man on a rope can be shot, lands where he should, and never lands on the player, on another man or in front of a train; window ambushes behave exactly as they did
+- [x] A bot finishes on every clearance
+- [x] Seen on screen, or listed as not seen
 
 ## Progress log
 
@@ -104,10 +104,34 @@ Everything runs west to east. Two lines side by side, trains one way on each. **
 - **Nobody is struck on their rounds** in four simulated minutes on Agent and Covert. From every two metres of both lines, a player who sets off a second after the warning is clear in time.
 - **Quill talks through his door** as the locks are undone, over a count on screen. `UnlockDef.Label` shows the count and `RadioCueDef.AfterSeconds` times the lines.
 - **The search party** wear orange vests and sleeves over black. The three real track workers wear yellow hats and carry nothing.
-- **Fought through** by a bot that never hides: 8 of 16 on Agent, 9 of 16 on Secret, 4 of 12 on Covert, in about three minutes. The first room's men carry pistols, after rifles there killed an average player one time in three.
+- **Fought through** by a bot that never hides. The counts first written here (8, 9 and 4) were wrong: the test counted runs that hadn't finished. See P5. The first room's men carry pistols, after rifles there killed an average player one time in three.
 - **Theme:** C minor at 142, with wheels over rail joints under everything. Nobody has heard it.
 - **Seen on screen:** every room, trains coming and passing, the first rope drop, Quill. **Not seen:** the fight at the door in motion.
+
+**P5, two hostile reviews (28 Dec 2026)**, by agents that hadn't built it.
+
+- **Faults: 13 found, 12 fixed.** Among them: radio lines that had stopped being true were still said; harming Quill counted as harming a track worker; guards rolled in front of trains; the fight test passed runs that never finished. Left: `GameSim.cs` is 527 lines.
+- **Look, feel and fun: 6.5 out of 10, and about 8 with its first five points done,** which they are. Best: standing in a nook as the lit windows go by. Worst: from the door to the end.
+  - *The end:* Quill now stands in a home, with a red rug, two lamps and too many clocks. Once you are in and nothing else is left to do, the outer door shuts, is barred and is beaten on for the seven seconds the inner one takes. After 20 s they break through.
+  - *Trains:* headlamps white out the goggles; the passengers have round heads and one has a newspaper.
+  - *Signals:* a glowing bar over every nook, and the cabin's board lights up when they work.
+  - *Places:* tins on string that rattle, a handprint in the dust, sandbags, new posters and notices, phone boxes.
+- **Found by the new test:** the men after you kept opening Quill's door as it shut, since guards open locked doors. It is barred now.
+- **Fought through:** 11 of 16 on Agent, 10 of 16 on Secret, 4 of 12 on Covert, finishing every time it counts. **Crossed unseen on Covert,** by stretch, out of 24: ticket hall 12, first platform 11, north line 8, junction 15, south platform 5, south line 9, lost station 5.
+- **Bench:** every view inside 60 a second and both budgets. The heaviest is the lost station: 3,744 shapes, 6,170 flat triangles.
+- **Tests:** 3,849 run, 3,848 pass, 1 skipped by design.
+
+## Words Claude wrote, for Gavin to change
+
+- *Hask, on the radio:* "Quill has gone to ground under you. The Meridian think so too. Get there first." · "White paint means a nook. When you feel the wind, be in one." · "They have the staff rooms. Somebody in there is marking a map." · "They run faster here. There's a siding halfway. They can't reach you there." · "Shut for fifty years, and on no map. Look for hollow tiles, at the far end." · "Is that kettle warm? Then we have the right tunnel." · "A wall with a doorbell. That's Quill. Ring it, and get behind something."
+- *Quill, through the door:* "One moment! There are eleven locks." · "That's three. Mind the vents, they come straight down." · "Six. Is somebody shooting? Do tell them I'm out." · "Nine. Pemberton, hold the lamp still." · "In, in, in! Wipe your feet." · "I wasn't hiding from them, you know. I was hiding from whoever gave them the plans of the house."
+- The briefing, the kit note, the notices on the walls and the dossier page: `Subway.Mission.cs`, `StoryBook.ActTwo.cs`.
+- **Hidden evidence:** a drawing of Quill's own bench, on the search party's table in the lost station.
 
 ## Feedback
 
 ## Result
+
+SUBWAY can be played from start to finish on all three clearances: `--bay subway`, or the fifth case on Act Two's desk in a Debug build. Men on ropes from overhead work from anything, moving or not, so QUARRY can use them. A scripted player does every objective, and a bot fights the whole way; no one bot does both.
+
+**Seen in stills:** every room, trains, the first rope drop, the goggles whited out, the signals, the start of the fight at the door. **Not seen by Claude:** the rest of that fight, the door shutting and being beaten on, or a man shot on a rope. **Not heard:** the theme, the voices, any of the new sounds.
