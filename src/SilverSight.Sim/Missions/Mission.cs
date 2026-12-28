@@ -709,7 +709,8 @@ public sealed partial class Mission
                     _ruleTouch = true;
                 }
 
-                if (_innocent[i] && (hurt || (figure.KnockedOut && !_knockedOut[i] && _stunnedTick[i] != sim.Tick)))
+                // Somebody woken by the player, and put back to sleep before they can fetch anyone, has not been hurt.
+                if (_innocent[i] && (hurt || (figure.KnockedOut && !_knockedOut[i] && _stunnedTick[i] != sim.Tick && !sim.People.HasWoken(i))))
                 {
                     // People, not hits: one man hit three times is one man.
                     Stats.CiviliansHarmed += _harmed[i] ? 0 : 1;

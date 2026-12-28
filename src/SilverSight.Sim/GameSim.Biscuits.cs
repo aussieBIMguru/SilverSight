@@ -32,7 +32,7 @@ public sealed partial class GameSim
             }
 
             float far = Vector3.Distance(dog.Position, thing.Position);
-            if (dog.Mood is DogMood.Scouting or DogMood.Tracking && dog.Handler >= 0 && !Guards.Frozen && far <= best
+            if (dog.Mood is DogMood.Scouting or DogMood.Tracking or DogMood.Calling && dog.Handler >= 0 && !Guards.Frozen && far <= best
                 && (far <= BiscuitUnseenMetres || Level.HasLineOfSight(State, thing.Position + Vector3.UnitY * 0.3f, dog.Position + Vector3.UnitY * DogMiddle, thing.Room)))
             {
                 nearest = i;

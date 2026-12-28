@@ -170,6 +170,37 @@ public sealed class DogTests
         Throw(sim, new Vector3(14f, 0f, 14f));
         Assert.True(RunUntil(sim, () => sim.Dogs.All(dog => dog.Mood is DogMood.Fetching or DogMood.Eating), 5f) > 0f, "the second had none");
     }
+    /// <summary>"if you snipe a dogs walker when theyre together ... they also bark and alert other guards".</summary>
+    [Fact]
+    public void WithItsHandlerDown_ItCallsTheOthersToHim()
+    {
+        GameSim sim = Lawn(new Vector3(38f, 0f, 1f), two: true);
+        Run(sim, 1f);
+        Vector3 fell = Body(sim, 0).Position;
+        sim.Guards.OnSlashed(sim.Guards.All[0].Figure, sim.Player.Position, 500f, sim.Seconds, sim.Events, 500f);
+        Assert.True(Body(sim, 0).IsDown);
+        Run(sim, 0.2f);
+        Assert.Equal(DogMood.Calling, sim.Dogs[0].Mood);
+        Assert.Contains(sim.Events, e => e.Kind == SimEventKind.DogBarked && e.Subject == 0);
+        Assert.True(sim.Guards.All[1].Alert, $"nobody listened: {sim.Guards.All[1].Mind}");
+        Assert.True(RunUntil(sim, () => PlanDistance(Body(sim, 1).Position, fell) < 3f, 8f) > 0f, "nobody came");
+        Assert.True(RunUntil(sim, () => sim.Dogs[0].Mood == DogMood.Leaving, GameSim.CallsSeconds + 1f) > 0f, "it never stopped");
+    }
+
+    /// <summary>A dog with a biscuit has other things on its mind, whoever falls over.</summary>
+    [Fact]
+    public void ADogWithABiscuit_CallsNobody()
+    {
+        GameSim sim = Lawn(new Vector3(18f, 0f, 10f), yaw: 90f, gunAway: false);
+        Throw(sim, new Vector3(13f, 0f, 10f));
+        Assert.True(RunUntil(sim, () => sim.Dogs[0].Mood == DogMood.Eating, 8f) > 0f, "it was not tempted");
+        Clear(sim);
+        sim.Guards.OnSlashed(sim.Guards.All[0].Figure, sim.Player.Position, 500f, sim.Seconds, sim.Events, 500f);
+        Run(sim, 10f);
+        Assert.Equal(DogMood.Eating, sim.Dogs[0].Mood);
+        Assert.DoesNotContain(sim.Events, e => e.Kind == SimEventKind.DogBarked);
+    }
+
     [Fact]
     public void NothingHurtsOne_TheTriggerWillNotWorkOnIt_AndItRunsOffWhenItsHandlerIsDown()
     {
@@ -189,10 +220,10 @@ public sealed class DogTests
         Assert.DoesNotContain(sim.Events, e => e.Kind == SimEventKind.ShotFired);
         Assert.Contains("NOT THE DOG", sim.Messages);
 
-        // Its handler is another matter: with him down it barks once, and is off away from the player and gone.
+        // Its handler is another matter: with him down it calls for a while, and then it is off away from the player and gone.
         Clear(sim);
         sim.AddGrenade(Body(sim, 0).Position + Vector3.UnitY * 0.3f, Vector3.Zero, 0.1f, byGuard: false);
-        Assert.True(RunUntil(sim, () => sim.Dogs[0].Mood == DogMood.Leaving, 3f) > 0f, "it stayed");
+        Assert.True(RunUntil(sim, () => sim.Dogs[0].Mood == DogMood.Leaving, GameSim.CallsSeconds + 3f) > 0f, "it stayed");
         Assert.True(Body(sim, 0).IsDown);
         Assert.Contains(sim.Events, e => e.Kind == SimEventKind.DogBarked);
         float near = PlanDistance(sim.Dogs[0].Position, sim.Player.Position);

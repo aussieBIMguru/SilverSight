@@ -167,6 +167,13 @@ public sealed class MansionBotTests(ITestOutputHelper output)
             GameSim sim = Begin(Difficulty.Find(clearance), stretch, (uint)(n + 1) * 17u);
             sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Special }, Step);
             Idle(sim, 2.5f + n % 20, CommandButtons.Crouch);
+            if (n % 2 == 0)
+            {
+                // Whoever fires silenced rounds has put one through the camera by the guest room (MansionHouseTests shows that it can be done).
+                Vector3 lens = sim.Level.Def.Devices.Single(device => device.Id == Mansion.Cameras[2]).Position;
+                sim.Devices.OnBulletPassed(lens - Vector3.UnitZ, lens + Vector3.UnitZ, sim.Events, sim.Messages);
+            }
+
             bool Noticed() => sim.Guards.AlarmOn || sim.Guards.All.Any(guard => guard.HasSpotted && !sim.Figures.States[guard.Figure].IsDown);
             LairFighter bot = new(sim, BotSkill.NearPerfect with { Strafes = false }, (uint)n + 1u, 1)
             {

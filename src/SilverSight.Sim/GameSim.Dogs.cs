@@ -7,56 +7,6 @@ using SilverSight.Sim.World;
 
 namespace SilverSight.Sim;
 
-/// <summary>What a dog is about.</summary>
-public enum DogMood
-{
-    /// <summary>Off the lead and running ahead of its handler, nose down, to see what is there.</summary>
-    Scouting,
-    /// <summary>On the player's trail, and then on the player: it stands off and barks until somebody comes.</summary>
-    Tracking,
-    /// <summary>On its way to a biscuit that is its own, whatever it was at before.</summary>
-    Fetching,
-    /// <summary>Busy with the biscuit. Nothing else is of any interest.</summary>
-    Eating,
-    /// <summary>Its handler is down: it is off, and will not be back.</summary>
-    Leaving,
-}
-/// <summary>What changes about one dog. There is no health here on purpose: nothing hurts one.</summary>
-public sealed class DogState
-{
-    /// <summary>Where its feet are.</summary>
-    public Vector3 Position { get; internal set; }
-
-    /// <summary>Which way it faces, in radians; 0 faces -Z.</summary>
-    public float Yaw { get; internal set; }
-
-    /// <summary>How fast it is going, in metres a second.</summary>
-    public float Speed { get; internal set; }
-
-    /// <summary>What it is about.</summary>
-    public DogMood Mood { get; internal set; }
-
-    /// <summary>Seconds it has been about it.</summary>
-    public float MoodSeconds { get; internal set; }
-
-    /// <summary>The guard whose dog it is, by his place in <see cref="Guards.All"/>; -1 for a dog that is not here, or has gone.</summary>
-    public int Handler { get; internal set; }
-
-    /// <summary>Whether it has run the player down, and is holding them where they are with its noise.</summary>
-    public bool HasFound { get; internal set; }
-
-    /// <summary>The next footprint it is making for, and the unbroken stretch of trail that one belongs to.</summary>
-    internal long Next, Leg;
-
-    /// <summary>Footprints older than this one are nothing to it: it has lost that trail.</summary>
-    internal long Forgets;
-
-    internal float VoiceIn, PullIn, PlanIn, NoseIn, Stuck;
-    internal int Called, Room = -1;
-    internal Vector3 Biscuit, Bolts;
-    internal readonly BodyCollider Solid = new();
-    internal readonly RoutePath Path = new();
-}
 // Dogs that track (DogDef; MANSION, R49), and the biscuit that stops one. They run ahead of their handlers. The player leaves
 // footprints on ground that holds a scent; a dog that comes on them, or winds the player, runs them down and barks until
 // somebody comes. Water, or a biscuit, ends it: one biscuit, one dog. A dog is not a figure: no round, blast or blow ever asks where one is, except the trigger, which will not work on it.
@@ -82,8 +32,12 @@ public sealed partial class GameSim
 
     /// <summary>Seconds between barks on a trail, and at somebody it has found, and how near the player a bark sends somebody to look.</summary>
     public const float BarkEverySeconds = 4f, FoundBarkSeconds = 1.6f, BarkBringsWithin = 22f;
+
     /// <summary>How far a dog with nobody holding it runs before it is gone, in metres, and the most seconds it takes about it.</summary>
     public const float BoltMetres = 30f, BoltSeconds = 9f;
+
+    /// <summary>How near its handler a dog must be when he goes down to stay and call, in metres; how long it calls, in seconds; and how far off a man comes to it from. First guesses.</summary>
+    public const float CallsWithinMetres = 14f, CallsSeconds = 9f, CallCarriesMetres = 45f;
 
     /// <summary>The most men one chase brings by barking.</summary>
     public const int BarkBringsMost = 3;
@@ -221,6 +175,33 @@ public sealed partial class GameSim
         FigureState man = Figures.States[handler.Figure];
         if (dog.Mood == DogMood.Leaving || !Guards.HasHisDog(dog.Handler))
         {
+            // One with a biscuit has not noticed yet.
+            if (dog.Mood is DogMood.Fetching || (dog.Mood == DogMood.Eating && dog.MoodSeconds < BiscuitSeconds))
+            {
+                return SeesToBiscuit(index, dog);
+            }
+
+            if (dog.Mood is DogMood.Scouting or DogMood.Tracking && Vector3.Distance(dog.Position, man.Position) < CallsWithinMetres)
+            {
+                SetMood(dog, DogMood.Calling);
+                dog.HasFound = false;
+                dog.Called = 0;
+                dog.VoiceIn = 0f;
+                Messages.Add("THE DOG IS CALLING FOR HELP");
+            }
+
+            if (dog.Mood == DogMood.Calling && dog.MoodSeconds < CallsSeconds)
+            {
+                if (dog.VoiceIn <= 0f)
+                {
+                    dog.VoiceIn = FoundBarkSeconds;
+                    Events.Add(new SimEvent(SimEventKind.DogBarked, index, dog.Position + Vector3.UnitY * DogMiddle));
+                    dog.Called += dog.Called < BarkBringsMost && Guards.ComeToDog(man.Position, man.Room, CallCarriesMetres) ? 1 : 0;
+                }
+
+                return AtHeel(man);
+            }
+
             if (dog.Mood != DogMood.Leaving)
             {
                 // One bark, and off the other way from whoever did that.
@@ -233,6 +214,25 @@ public sealed partial class GameSim
             return dog.Bolts;
         }
 
+        if (dog.Mood == DogMood.Fetching || (dog.Mood == DogMood.Eating && dog.MoodSeconds < BiscuitSeconds))
+        {
+            return SeesToBiscuit(index, dog);
+        }
+
+        if (dog.Mood == DogMood.Eating)
+        {
+            // What it was following before has gone clean out of its head.
+            dog.Forgets = _scentCount;
+            dog.NoseIn = FullSeconds;
+            SetMood(dog, DogMood.Scouting);
+        }
+
+        return dog.Mood == DogMood.Scouting && !ComesOnTrail(index, dog) ? AheadOf(index, handler, man) : Follow(index, dog);
+    }
+
+    /// <summary>Off to the biscuit that is its own, and busy with it once it is there. Returns where it wants to be.</summary>
+    private Vector3 SeesToBiscuit(int index, DogState dog)
+    {
         if (dog.Mood == DogMood.Fetching)
         {
             if (Vector2.Distance(new Vector2(dog.Position.X, dog.Position.Z), new Vector2(dog.Biscuit.X, dog.Biscuit.Z)) < 0.6f || dog.MoodSeconds > FetchMostSeconds)
@@ -246,20 +246,7 @@ public sealed partial class GameSim
             return dog.Biscuit;
         }
 
-        if (dog.Mood == DogMood.Eating)
-        {
-            if (dog.MoodSeconds < BiscuitSeconds)
-            {
-                return dog.Position;
-            }
-
-            // What it was following before has gone clean out of its head.
-            dog.Forgets = _scentCount;
-            dog.NoseIn = FullSeconds;
-            SetMood(dog, DogMood.Scouting);
-        }
-
-        return dog.Mood == DogMood.Scouting && !ComesOnTrail(index, dog) ? AheadOf(index, handler, man) : Follow(index, dog);
+        return dog.Position;
     }
 
     /// <summary>Where a dog scouts: along the way its handler is going, from side to side of it; and round about him while he stands.</summary>

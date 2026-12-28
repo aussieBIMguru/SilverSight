@@ -35,6 +35,33 @@ public sealed partial class Guards
         GoTo(index, point, speed);
     }
 
+    /// <summary>
+    /// A dog is calling over a man who is down: the nearest who is free, and within earshot, comes at a run and looks about him there.
+    /// Marksmen stay where they are, and whoever is indoors stays there. False if nobody can.
+    /// </summary>
+    public bool ComeToDog(Vector3 position, int room, float within)
+    {
+        int nearest = -1;
+        float best = within * within;
+        for (int i = 0; i < _guards.Length; i++)
+        {
+            float away = Vector3.DistanceSquared(_figures.States[_guards[i].Figure].Position, position);
+            if (MayFollowDog(i) && _guards[i].Mind is GuardMind.Post or GuardMind.Patrol or GuardMind.Chat or GuardMind.Curious && _guards[i].Def.Nest is null && HasHisDog(i) && _figures.States[_guards[i].Figure].Room is >= 0 and int stands && _level.Rooms[stands].Def.OpenSky && away < best)
+            {
+                (nearest, best) = (i, away);
+            }
+        }
+
+        if (nearest < 0)
+        {
+            return false;
+        }
+
+        EndChat(nearest);
+        Hunt(nearest, position, room);
+        return true;
+    }
+
     /// <summary>The dog has lost it: he has one look round where the trail ends, and goes back to his round.</summary>
     public void DogLostIt(int index)
     {

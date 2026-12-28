@@ -174,6 +174,27 @@ public sealed class MansionReviewTests
         }
     }
 
+    /// <summary>"that way you cant jjust easily snipe cheese the ggardens": a handler shot from the rise is not the end of it. His dog has men running to him, and the gardens on edge; but nobody comes up the rise.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void AHandlerShotFromTheRise_HasHisDogCallTheOthers(int dog)
+    {
+        GameSim sim = Begin(Difficulty.Agent, frozen: false);
+        FigureState man = sim.Figures.States[sim.Guards.All[sim.Dogs[dog].Handler].Figure];
+        sim.Guards.OnSlashed(sim.Guards.All[sim.Dogs[dog].Handler].Figure, OnTheRise, 500f, sim.Seconds, sim.Events, 500f);
+        int most = 0;
+        for (int i = 0; i < 60 * 30; i++)
+        {
+            sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Crouch }, Step);
+            most = Math.Max(most, sim.Guards.All.Count(guard => sim.Figures.States[guard.Figure] is { IsDown: false } body && Vector3.Distance(body.Position, man.Position) < 6f));
+            Assert.DoesNotContain(sim.Guards.All, guard => sim.Figures.States[guard.Figure].Position.Z > 81f);
+        }
+
+        Assert.True(most >= 1, "nobody came");
+        Assert.True(sim.Guards.All.Count(guard => guard.Alert) >= 2, "nobody was the wiser");
+    }
+
     /// <summary>Two men used to appear 2.5 m from whoever stood in the vestibule.</summary>
     [Fact]
     public void NoWaveStepsOutOfNothing_BesideThePlayer()

@@ -137,10 +137,27 @@ UNDERWORKS itself. Biting, or hurting, any animal. Swimming.
 
 **P6 (29 Dec 2026).** All of the above, with tests in `DogTests`, `MansionHouseTests` and `MansionBotTests`. Dogs also keep out of the water now unless there is a biscuit in it. The man in the sitting room stands at the fire with his back to you (he used to walk into the west bedroom, which has somebody asleep in it now). Bots, 12 runs a stretch, fighting (Agent, Secret, Covert): the gardens 12, 11, 12; the attic and upstairs, now by way of both beds, 12, 9, 10; down to the pantry 6, 11, 12; round to the study 11, 10, 12; underneath 12, 11, 12; the rifles 10, 12, 12. Unseen: 3 to 8 in 12 on Agent and Secret, 5 to 8 in 24 on Covert. Creeping over the gardens, every one of 12 was smelt; three got into the canal and were lost, nine were run down, and a biscuit called the dog off all nine. Every view is inside both budgets, 3.4 ms at worst for p99. 4270 tests pass, one is skipped by design.
 
+**Gavin's third play, 29 Dec 2026:**
+
+- "sleeping people face the wrong way around, they should get out of bed and run to the entry as well, and once theyre out of their room they set off an alarm."
+- "The mission felt ever so slightly too easy on agent/secret especially once in the mansion, maybe a few extra guards needed"
+- "maybe add a patrol of 2x guards in the greenhouse area"
+- "maybe if you snipe a dogs walker when theyre together or take them down they also bark and alert other guards, that way you cant jjust easily snipe cheese the ggardens."
+
+| Point | Sort | What was done |
+|---|---|---|
+| Sleepers the wrong way round | Bug | Heads are on the pillows now; a test holds them there |
+| Up, out, and then the alarm | Design | Woken, a guest sits up, stands (1.4 s) and runs for the front door at 3.6 m/s. The alarm goes when they are out of their own room, not before: about 4 s in all. A blow on the way stops them, and does not count as hurting a guest; a bullet still does |
+| Slightly too easy on Agent and Secret Agent | Tuning | Agent, in the house: a new man in the hall, and the second man in the security room, the one at the sitting-room fire and the one in the servants' hall now come from Agent (from Secret Agent before). Below: the spine and quarters men likewise. Secret Agent: a new man in the linen room and a second walker on the ground floor, and a second man in the quarters (from Covert before) |
+| Two in the greenhouse | New | Two together round the benches, one with a torch, on every clearance. The morning room's man now stays in the morning room |
+| A dog whose handler is taken down | Design | If it is within 14 m of him it goes to him and barks for 9 s, and up to three men who are outdoors within 45 m come running, on the alert. Then it bolts, as before. A dog with a biscuit doesn't notice. Men come to the body, not to the rise |
+
+**P7 (29 Dec 2026).** All of the above (`People.Wake.cs`, `GameSim.Sleepers.cs`). Bots, 12 runs a stretch, fighting (Agent, Secret, Covert): the gardens 12, 8, 12; the attic and upstairs 11, 8, 10; down to the pantry 10, 10, 12; round to the study 9, 9, 8; underneath 10, 12, 12; the rifles 10, 12, 12. Unseen: 2 to 6 in 12 on Agent and Secret, 4 to 9 in 24 on Covert. The quiet bots that shoot are now given the camera by the guest room as already broken, and none of them fires beside a sleeper. Every view is inside both budgets, 2.6 ms at worst for p99. 4279 tests pass, one is skipped by design.
+
 ## Result
 
-Playable from the rise to the way below: `.\dev.ps1 run --bay mansion`. Built, reviewed, played twice by Gavin and reworked to his points each time. **He has not seen the second rework.**
+Playable from the rise to the way below: `.\dev.ps1 run --bay mansion`. Built, reviewed, played three times by Gavin and reworked to his points each time. **He has not seen the third rework.**
 
-**Seen by Claude, as stills:** the front and roof, the gardens and the trees, most rooms on every floor, a gate, a card reader, the lit floor, the voice's first line, the three bedrooms with their sleepers and both cards. A dog running up, and standing off from, a player. **Not seen:** a dog at a biscuit; a sleeper waking; the cloakroom, the gun room (but for a wall), the maid's closet and the upper washroom; the lit floor going out; a dog bolting; the bookcase opening; men through the study's windows; anything moving. **Not heard:** the theme, any voice, the bark, a sleeper stirring.
+**Seen by Claude, as stills:** the front and roof, the gardens and the trees, most rooms on every floor, a gate, a card reader, the lit floor, the voice's first line, the three bedrooms with their sleepers and both cards. A dog running up, and standing off from, a player. **Not seen:** a dog at a biscuit, or calling over its handler; a guest getting up and running; the greenhouse pair walking; the cloakroom, the gun room (but for a wall), the maid's closet and the upper washroom; the lit floor going out; a dog bolting; the bookcase opening; men through the study's windows; anything moving. **Not heard:** the theme, any voice, the bark, a sleeper stirring.
 
 **Short of what was asked:** no bot has played it in one run from start to end.

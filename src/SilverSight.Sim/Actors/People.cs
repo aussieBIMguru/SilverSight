@@ -66,6 +66,10 @@ public sealed class Person
     internal float FrightLeft;
     internal bool Unafraid;
     internal bool Awake;
+    internal float Rising, LayYaw, StandsYaw;
+    internal Vector3 LayAt, StandsAt;
+    internal PadDef[] RunsTo = [];
+    internal int Leg;
     internal float Speed;
     internal float ReplanIn;
     internal bool Warned;
@@ -351,12 +355,17 @@ public sealed partial class People
                     break;
 
                 case PersonState.Cowering when person.Fleeing:
+                    if (StepRising(person, body, stepSeconds))
+                    {
+                        break;
+                    }
+
                     // Running for somewhere safer. Once there, down on the floor like anyone else.
                     Walk(person, body, Crowd?.RunSpeed ?? FleeSpeed, stepSeconds, events);
-                    if (person.Path.Done)
+                    if (person.Path.Done && !NextLeg(person, body))
                     {
                         person.Fleeing = false;
-                        if (Crowd is not null)
+                        if (Crowd is not null || person.Awake)
                         {
                             person.State = PersonState.Safe;
                             break;
@@ -623,16 +632,6 @@ public sealed partial class People
         }
     }
 
-    /// <summary>Somebody asleep has been woken: they sit up in bed with their hands over their head, and stay so.</summary>
-    public void Wake(int figure)
-    {
-        if (PersonOf(figure) is Person person)
-        {
-            person.Awake = true;
-            Frighten(person);
-        }
-    }
-
     /// <summary>Drops someone to the floor with their hands over their head. A held hostage is already as low as they can get.</summary>
     private void Frighten(Person person)
     {
@@ -654,7 +653,7 @@ public sealed partial class People
             person.Fleeing = !sat && !inBed && person.Before == PersonState.Calm && (Crowd is CrowdDef crowd ? !DropsFirst(crowd, person) && PlanWayOff(person) : PlanFlight(person));
             if (!person.Fleeing)
             {
-                _figures.Play(person.Figure, sat ? Poses.Find("sit_cower") : inBed && !person.Awake ? Poses.Find("asleep") : Cower, 0.2f);
+                _figures.Play(person.Figure, sat ? Poses.Find("sit_cower") : inBed ? Poses.Find("asleep") : Cower, 0.2f);
             }
         }
 

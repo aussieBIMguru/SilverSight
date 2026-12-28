@@ -137,7 +137,7 @@ public static partial class Mansion
         RadioTakesTurns = true,
         AlarmSeconds = 60f,
         Pressure = new PressureDef(Wired, "alarms") { Lamps = [.. FloorLamps.Select(lamp => lamp.Id)], Bells = ["alarm.upper", "alarm.ground", .. Cameras] },
-        Sleepers = new SleepersDef([.. Sleepers]),
+        Sleepers = new SleepersDef(Beds) { RunsTo = [StairHead, FrontDoor] },
         Changes = [new SceneChangeDef("alarms") { Hides = LayLiveFloor(b) }],
         Breaches =
         [

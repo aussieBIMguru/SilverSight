@@ -98,7 +98,7 @@ public sealed class MansionHouseTests
         Assert.DoesNotContain(Built.Def.Figures, figure => figure.Guard is { Carries: not CardLevel.None });
     }
 
-    /// <summary>To the card and away again on crouched feet, and the sleeper never stirs. At a walk they wake, and at a run sooner; and the house hears of it.</summary>
+    /// <summary>To the card and away again on crouched feet, and the sleeper never stirs. At a walk they wake, and at a run sooner.</summary>
     [Theory]
     [InlineData(Mansion.SecurityCard, 0, 9f, 5.6f)]
     [InlineData(Mansion.StudyCard, 1, 35f, 13.9f)]
@@ -113,7 +113,7 @@ public sealed class MansionHouseTests
             double from = sim.Seconds;
             float most = 0f;
             bool Took() => sim.Devices.Card != CardLevel.None;
-            for (int i = 0; i < 60 * 12 && !sim.Guards.AlarmOn; i++)
+            for (int i = 0; i < 60 * 12 && most < 1f; i++)
             {
                 // There, and then about beside the bed for as long as it takes.
                 float left = Vector2.Distance(new Vector2(sim.Player.Position.X, sim.Player.Position.Z), new Vector2(lies.X, lies.Z));
@@ -122,7 +122,6 @@ public sealed class MansionHouseTests
                 most = MathF.Max(most, sim.WakingOf(sleeper));
             }
 
-            Assert.Equal(most >= 1f, sim.Guards.AlarmOn);
             Assert.Equal(most >= 1f, sim.Messages.Contains(GameSim.WokeMessage));
             return (most, Took(), sim.Seconds - from);
         }
@@ -134,6 +133,82 @@ public sealed class MansionHouseTests
         Assert.True(walked >= 1f, $"walking only got to {walked}");
         (float ran, _, double running) = Try(CommandButtons.None);
         Assert.True(ran >= 1f && running < walking, $"running: {ran} after {running}");
+    }
+
+    /// <summary>"sleeping people face the wrong way around": heads on the pillow, feet at the foot.</summary>
+    [Fact]
+    public void Sleepers_LieWithTheirHeadsOnThePillow()
+    {
+        GameSim sim = Begin();
+        foreach (string id in Mansion.Sleepers)
+        {
+            int figure = LairRun.Figure(sim.Level, id);
+            Matrix4x4[] parts = new Matrix4x4[Enum.GetValues<SilverSight.Sim.Bodies.BodyPart>().Length];
+            sim.Figures.PlaceParts(figure, sim.Seconds, parts);
+            Vector3 head = parts[(int)SilverSight.Sim.Bodies.BodyPart.Head].Translation;
+            Assert.True(Built.Props.Any(prop => prop.Def.Texture == "cloth_white" && prop.Def.Max.Y - prop.Def.Min.Y is > 0.1f and < 0.2f && MathF.Abs(prop.Def.Min.Y - Mansion.UpperY - 0.55f) < 0.01f
+                && prop.Def.Min.X - 0.1f <= head.X && prop.Def.Max.X + 0.1f >= head.X && prop.Def.Min.Z <= head.Z && prop.Def.Max.Z >= head.Z), $"{id}'s head is at {head}");
+        }
+    }
+
+    /// <summary>"they should get out of bed and run to the entry as well, and once theyre out of their room they set off an alarm": and not a moment before.</summary>
+    [Theory]
+    [InlineData(0, 6f, 5.6f)]
+    [InlineData(1, 38f, 16.4f)]
+    [InlineData(2, 6f, 17.4f)]
+    public void AWokenSleeper_GetsUp_RunsOut_AndOnlyThenRaisesTheAlarm(int sleeper, float x, float z)
+    {
+        GameSim sim = Begin();
+        FigureState body = sim.Figures.States[LairRun.Figure(sim.Level, Mansion.Sleepers[sleeper])];
+        int bedroom = body.Room;
+        WakeBy(sim, sleeper, x, z);
+        double woke = sim.Seconds;
+        while (body.Room == bedroom && sim.Seconds - woke < 15.0)
+        {
+            Assert.False(sim.Guards.AlarmOn, "it rang while they were still in the room");
+            sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Crouch }, Step);
+        }
+
+        Assert.InRange(sim.Seconds - woke, 2.0, 8.0);
+        Run(sim, 0.2f);
+        Assert.True(sim.Guards.AlarmOn);
+        Assert.Equal(Mansion.UpperY, body.Position.Y, 1);
+        for (int i = 0; i < 60 * 40 && Built.Rooms[body.Room].Def.Id != Mansion.Vestibule; i++)
+        {
+            sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Crouch }, Step);
+        }
+
+        Assert.Equal(Mansion.Vestibule, Built.Rooms[body.Room].Def.Id);
+    }
+
+    /// <summary>A blow before they are out of the door stops them, and nobody has been hurt; a bullet is another matter.</summary>
+    [Fact]
+    public void AWokenSleeper_CanBePutBackToSleep()
+    {
+        GameSim sim = Begin();
+        int figure = LairRun.Figure(sim.Level, Mansion.Sleepers[0]);
+        WakeBy(sim, 0, 6f, 5.6f);
+        Run(sim, 2f, CommandButtons.Crouch);
+        Assert.True(sim.Guards.OnStruck(figure, sim.Player.Position, sim.Seconds, sim.Events));
+        Run(sim, 10f, CommandButtons.Crouch);
+        Assert.False(sim.Guards.AlarmOn);
+        Assert.NotEqual(ObjectiveState.Failed, sim.Mission.StateOf("guests"));
+
+        sim = Begin();
+        sim.Guards.OnStruck(figure, sim.Player.Position, sim.Seconds, sim.Events);
+        Run(sim, 0.1f);
+        Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("guests"));
+    }
+
+    private static void WakeBy(GameSim sim, int sleeper, float x, float z)
+    {
+        sim.Player.Place(sim.Level, new Vector3(x, Mansion.UpperY, z), 0f);
+        for (int i = 0; i < 600 && sim.WakingOf(sleeper) < 1f; i++)
+        {
+            sim.Step(PlayerCommand.Idle with { Move = new Vector2(0f, i / 12 % 2 == 0 ? 1f : -1f) }, Step);
+        }
+
+        Assert.Equal(1f, sim.WakingOf(sleeper));
     }
 
     /// <summary>There is a warning before a sleeper wakes, and time to stop; and somebody who has stopped is forgotten.</summary>

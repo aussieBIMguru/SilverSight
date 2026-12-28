@@ -75,7 +75,7 @@ public sealed class DogView : IDisposable
             SilverSight.Sim.Actors.FigureState man = sim.Figures.States[sim.Guards.All[dog.Handler].Figure];
             _now[i] = new Now
             {
-                There = !man.Absent, Found = dog.HasFound, At = dog.Position.ToXna(), Yaw = dog.Yaw, Speed = dog.Speed, Mood = dog.MoodSeconds, Doing = dog.Mood,
+                There = !man.Absent, Found = dog.HasFound || dog.Mood == DogMood.Calling, At = dog.Position.ToXna(), Yaw = dog.Yaw, Speed = dog.Speed, Mood = dog.MoodSeconds, Doing = dog.Mood,
                 Room = sim.Level.FindRoom(dog.Position + N.Vector3.UnitY * 0.4f, man.Room),
             };
         }
