@@ -28,6 +28,8 @@ public enum MissionOutcome
     Complete,
     /// <summary>The player is dead.</summary>
     Dead,
+    /// <summary>Lost for good with the player alive: what it was all about has happened (<see cref="ClockDef.EndsAfterSeconds"/>).</summary>
+    Failed,
 }
 
 /// <summary>

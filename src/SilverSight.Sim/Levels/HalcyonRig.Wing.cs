@@ -110,7 +110,7 @@ public static partial class HalcyonRig
     }
 
     /// <summary>The ids of the laser corridor's six beams.</summary>
-    private static readonly string[] WingLasers = ["wing.laser.1", "wing.laser.2", "wing.laser.3", "wing.laser.4", "wing.laser.5", "wing.laser.6"];
+    private static readonly string[] WingLasers = ["wing.laser.1", "wing.laser.2", "wing.laser.3", "wing.laser.4"];
 
     /// <summary>
     /// The wing's second half (R8): a generator room with fuel drums and a spot for a charge; a terminal in
@@ -169,18 +169,16 @@ public static partial class HalcyonRig
             Id = WingLasers[n - 1], Room = corridor, From = new Vector3(x, height, north), To = new Vector3(x, height, south),
         };
 
-        // Part one: step over, duck under, step over. Nothing moves.
-        // The spacing (1.2 m) leaves room to stand up, or get down, between one beam and the next.
-        b.Laser(Across(1, -15.3f, 0.3f));
-        b.Laser(Across(2, -16.5f, 1.5f));
-        b.Laser(Across(3, -17.7f, 0.3f));
+        // Part one: duck under. Nothing moves, and nothing in here is at your feet (Gavin, 28 Dec 2026).
+        // The spacing (1.8 m) leaves room to stand up, or get down, between one beam and the next.
+        b.Laser(Across(1, -15.6f, 1.5f));
 
-        // Part two: one beam that rides up and down. Under it when it is high, or over it when it is low.
-        b.Laser(Across(4, -18.9f, 0.3f) with { Pattern = LaserPattern.Sweep, Travel = new Vector3(0f, 1.4f, 0f), PeriodSeconds = 5f });
+        // Part two: one beam that rides up and down. Under it when it is high.
+        b.Laser(Across(2, -17.4f, 0.8f) with { Pattern = LaserPattern.Sweep, Travel = new Vector3(0f, 1f, 0f), PeriodSeconds = 5f });
 
         // Part three: two that take turns, a stride apart, each flickering before it comes on.
-        b.Laser(Across(5, -20f, 1f) with { Pattern = LaserPattern.Switch, PeriodSeconds = 3.2f, OnShare = 0.5f });
-        b.Laser(Across(6, -21.2f, 1f) with { Pattern = LaserPattern.Switch, PeriodSeconds = 3.2f, OnShare = 0.5f, Phase = 0.5f });
+        b.Laser(Across(3, -19.2f, 1f) with { Pattern = LaserPattern.Switch, PeriodSeconds = 3.2f, OnShare = 0.5f });
+        b.Laser(Across(4, -21f, 1f) with { Pattern = LaserPattern.Switch, PeriodSeconds = 3.2f, OnShare = 0.5f, Phase = 0.5f });
 
         b.Device(new DeviceDef
         {

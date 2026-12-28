@@ -367,7 +367,7 @@ Every device has a **state**, an optional **need** (a key item or gadget), a **u
 | **Tracker** | Plant on a vehicle or crate | As above. |
 | **Camera** | Jam (30 s), shoot, or switch off | Shooting is loud unless silenced, and a dead camera brings a guard. Jamming brings nobody. |
 | **Microphones** | Move slowly, or cut the wire | They hear footsteps and gunshots. |
-| **Laser beam** | Duck, step over, time it, or cut power | Always visible, brighter through dust. One beam, or a **grid**: a group of beams that hold still, sweep, or switch between patterns. Patterns are data, run on the sim clock, and give a warning before they change. Touching one fires its link, usually an alarm. |
+| **Laser beam** | Duck, time it, or cut power. No level has one at foot level (D-323) | Always visible, brighter through dust. One beam, or a **grid**: a group of beams that hold still, sweep, or switch between patterns. Patterns are data, run on the sim clock, and give a warning before they change. Touching one fires its link, usually an alarm. |
 | **Spotlight** | Shoot the lamp, cut power, or take out the operator | Being caught in one alerts every guard who can see you. |
 | **Charge** | Plant on a marked spot | Timer or remote. Planted ones can be found and disarmed on Covert Agent. |
 | **Alarm button, alarm box** | Use to stop, shoot to break | A broken box can't be used by them either. |

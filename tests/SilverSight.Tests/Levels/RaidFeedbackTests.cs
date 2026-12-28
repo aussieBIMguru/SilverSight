@@ -11,22 +11,28 @@ namespace SilverSight.Tests.Levels;
 /// <summary>What Gavin found playing RAID (28 Dec 2026), each point with what keeps it fixed.</summary>
 public sealed class RaidFeedbackTests
 {
-    /// <summary>"Can we just lose foot level laser beams, theyre too hard to get right in first person. The others are fine, maybe spced out a bit more".</summary>
-    [Fact]
-    public void NoBeamComesDownToYourFeet_AndThereIsRoomToStandBetweenThem()
+    /// <summary>
+    /// "Can we just lose foot level laser beams, theyre too hard to get right in first person", and then "foot
+    /// level beams should be out generally": no level has a beam lying low, at any moment, or two so close
+    /// that there is nowhere to stand between. ARCHIVE's stand upright: they are walked between.
+    /// </summary>
+    [Theory]
+    [InlineData("all")]
+    [MemberData(nameof(SilverSight.Tests.World.FloatingThingsTests.Bays), MemberType = typeof(SilverSight.Tests.World.FloatingThingsTests))]
+    public void NoBeamComesDownToYourFeet_AndThereIsRoomToStandBetweenThem(string bay)
     {
-        LevelDef level = Raid.Build();
-        float floor = Raid.FloorY(Raid.VaultFloor);
-        Assert.Equal(Raid.BeamXs.Length, level.Lasers.Count);
-        foreach (LaserDef beam in level.Lasers)
+        LevelDef level = Bays.BuildRig(bay, RigTime.Night, -1, []).Def;
+        LaserDef[] lying = [.. level.Lasers.Where(beam => MathF.Abs(beam.From.Y - beam.To.Y) < 1f)];
+        foreach (LaserDef beam in lying)
         {
-            float lowest = Enumerable.Range(0, 200).Min(i => Devices.BeamAt(beam, i * 0.05).From.Y) - floor;
+            float lowest = Enumerable.Range(0, 200).Min(i => Devices.BeamAt(beam, i * 0.05).From.Y) - level.Rooms.Single(room => room.Id == beam.Room).FloorY;
             Assert.True(lowest > Devices.StepOverMetres + 0.2f, $"{beam.Id} comes down to {lowest:0.00} m.");
+            Assert.All(lying.Where(other => other != beam && other.Room == beam.Room), other =>
+                Assert.True(Vector3.Distance(beam.From with { Y = 0f }, other.From with { Y = 0f }) >= 1.65f, $"{beam.Id} and {other.Id} are too close."));
         }
 
-        Assert.All(Raid.BeamXs.Zip(Raid.BeamXs.Skip(1)), pair => Assert.True(pair.Second - pair.First >= 1.7f));
+        Assert.Equal(bay switch { "all" or Raid.Bay or PlatformRig.Bay => 4, Tower.Bay => 2, _ => 0 }, lying.Length);
     }
-
     /// <summary>"Make the rappel ropes stop at the roof": wherever men come in by a window from a roof the player stands on, the rope is fixed under that roof's own edge.</summary>
     [Theory]
     [InlineData("raid")]

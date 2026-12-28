@@ -9,6 +9,21 @@ public sealed partial class Mission
     /// <summary>The clearance's rank: the easiest is 0.</summary>
     public int Rank => _rank;
 
+    /// <summary>What ended the mission with the player alive, in capitals: "THE MISSILE HAS GONE". Null unless <see cref="Outcome"/> is <see cref="MissionOutcome.Failed"/>.</summary>
+    public string? EndedBy { get; private set; }
+
+    /// <summary>
+    /// Ends the mission as failed with the player alive. Nearly every failure is played on from; this is for
+    /// one that leaves nothing to play for (Gavin, 28 Dec 2026, of COUNTDOWN's missile).
+    /// </summary>
+    internal void EndFailed(string why)
+    {
+        if (Outcome == MissionOutcome.Playing)
+        {
+            (Outcome, EndedBy) = (MissionOutcome.Failed, why);
+        }
+    }
+
     /// <summary>
     /// A clock has run out: the objective it was against has failed, whatever kind it is, unless it was
     /// already done or is not in play at this clearance. The reason kept for the screen is the clock's.

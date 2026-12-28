@@ -365,6 +365,7 @@ public static class Voices
         if (level.Mission?.Tannoy is TannoyDef tannoy)
         {
             Add(tannoy.Who, tannoy.Sets.SelectMany(set => set.Lines));
+            Add(tannoy.Who, (level.Mission?.Clocks ?? []).Select(clock => clock.Taunt).Where(taunt => taunt.Length > 0));
         }
 
         if (level.Mission?.Reckoning is ReckoningDef reckoning)

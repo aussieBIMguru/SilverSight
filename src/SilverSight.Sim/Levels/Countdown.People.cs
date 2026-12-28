@@ -159,6 +159,16 @@ public static partial class Countdown
     public const float MissileRiseSeconds = 6f, MissileRisePull = 2.4f;
 
     /// <summary>
+    /// What Varrick says as the missile goes, and how long after the count ran out the mission is over: the
+    /// missile is out of the silo by then and he has finished. (Gavin, 28 Dec 2026: "if the countdown lands
+    /// you get a taunt as it launches and fail the mission after".) A first guess.
+    /// </summary>
+    public const string LaunchTaunt = "There she goes, Sparrow! Do wave. By morning every government on earth will be my customer.";
+
+    /// <inheritdoc cref="LaunchTaunt"/>
+    public const float LaunchFailSeconds = 9.5f;
+
+    /// <summary>
     /// What the silo's men wear: Varrick's own people, as LAIR's are (the same base, one lift down), so
     /// the house guard's teal and a foreman's suit for whoever leads a deck. Until R34's merge they wore
     /// CAVES' grey, because LAIR's outfits were being made in another session.
@@ -308,7 +318,7 @@ public static partial class Countdown
                 {
                     StartSeconds = StartSeconds, Stops = "stop", Fails = "stop", Why = MissileGone, Adds = [.. adds], Gone = [.. missile],
                     MostSeconds = MostSeconds, StopMessage = "THE COUNT HAS STOPPED", WarnAt = [60f, 30f, 10f], WarnSay = LaunchWarnSay,
-                    RiseSeconds = MissileRiseSeconds, RisePull = MissileRisePull,
+                    RiseSeconds = MissileRiseSeconds, RisePull = MissileRisePull, Taunt = LaunchTaunt, EndsAfterSeconds = LaunchFailSeconds,
                 },
 
                 // The base's own destruction, from Varrick's end to the boat: every clearance, and it

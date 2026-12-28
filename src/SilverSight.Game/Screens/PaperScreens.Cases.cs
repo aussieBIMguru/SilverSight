@@ -572,7 +572,7 @@ public static partial class PaperScreens
         Rectangle form = new(canvas.Width / 2 - 124, 10, 248, 206);
         Paper.Page(canvas, form, Paper.Sheet);
         int x = form.X + 12, y = form.Y + 10;
-        Paper.Type(canvas, "CASUALTY FORM", x, y);
+        Paper.Type(canvas, flow.FailedAlive ? "FAILURE REPORT" : "CASUALTY FORM", x, y);
         Paper.Type(canvas, "Registry form 7", form.Right - 104, y, Paper.Faded);
         canvas.Rect(x, y + 11, form.Width - 24, 1, Paper.Ink);
 
@@ -599,7 +599,7 @@ public static partial class PaperScreens
         }
 
         Paper.Clip(canvas, photo.X + 30, photo.Y - 5);
-        Paper.Stamp(canvas, "LOST IN THE FIELD", new Vector2(form.X + 92, form.Y + 122), -0.09f, Paper.StampRed, scale: 1);
+        Paper.Stamp(canvas, flow.FailedAlive ? "MISSION FAILED" : "LOST IN THE FIELD", new Vector2(form.X + 92, form.Y + 122), -0.09f, Paper.StampRed, scale: 1);
 
         // Three ways on, the first picked.
         string[] choices = ["Re-open the case", "Return to cases", "Quit to title"];

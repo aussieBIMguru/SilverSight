@@ -343,13 +343,13 @@ public static partial class Tower
         FurnishVaultSecurity(b, s);
     }
 
-    /// <summary>Where the strongroom's three beams cross it, west to east, in metres along X: between its door and its safe.</summary>
-    public static IReadOnlyList<float> VaultBeamX { get; } = [32.6f, 33.8f, 34.9f];
+    /// <summary>Where the strongroom's two beams cross it, west to east, in metres along X: between its door and its safe.</summary>
+    public static IReadOnlyList<float> VaultBeamX { get; } = [32.9f, 34.6f];
 
     /// <summary>
     /// The strongroom's security (Gavin, 25 Dec 2026: "Maybe implement a device as we hadnt had any for a
-    /// while"; he chose "security on the strongroom"). Three beams from the front of the room to the back,
-    /// between the door and the safe: one to step over, one to duck, one that rides up and down. A camera
+    /// while"; he chose "security on the strongroom"). Two beams from the front of the room to the back,
+    /// between the door and the safe: one to duck, and one that rides up and down. A camera
     /// in the back corner that sees the safe and the door. Either is the alarm, which brings the armed
     /// response up before the safe is open. A terminal in the guard room switches all of it off; the
     /// camera can be shot out from the door; the beams can be got past by hand. Every number is a first guess.
@@ -363,9 +363,8 @@ public static partial class Tower
             Id = VaultBeams[index], Room = vault, From = new Vector3(VaultBeamX[index], s.Y + height, Front), To = new Vector3(VaultBeamX[index], s.Y + height, Back),
         };
 
-        b.Laser(Across(0, 0.3f));
-        b.Laser(Across(1, 1.5f));
-        b.Laser(Across(2, 0.3f) with { Pattern = LaserPattern.Sweep, Travel = new Vector3(0f, 1.4f, 0f), PeriodSeconds = 5f });
+        b.Laser(Across(0, 1.5f));
+        b.Laser(Across(1, 0.8f) with { Pattern = LaserPattern.Sweep, Travel = new Vector3(0f, 1f, 0f), PeriodSeconds = 5f });
 
         // The beams' posts at the back wall, so there is something they come out of.
         for (int i = 0; i < VaultBeamX.Count; i++)

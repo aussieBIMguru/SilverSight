@@ -60,8 +60,8 @@ public static partial class PlatformRig
     private static readonly DoorDef Blast = new(DoorKind.Slide, "door_blast", OpenSeconds: 1.1f);
     private static readonly DoorDef Secure = new(DoorKind.Slide, "door_metal") { Locked = true, Window = true, HoldSeconds = 6f };
 
-    /// <summary>The six beams across the vault.</summary>
-    private static readonly string[] Lasers = ["vault.laser.1", "vault.laser.2", "vault.laser.3", "vault.laser.4", "vault.laser.5", "vault.laser.6"];
+    /// <summary>The four beams across the vault.</summary>
+    private static readonly string[] Lasers = ["vault.laser.1", "vault.laser.2", "vault.laser.3", "vault.laser.4"];
 
     /// <summary>Builds the level. It is always night here. Any trouble the builder had is in <paramref name="problems"/>.</summary>
     public static LevelDef Build(out IReadOnlyList<string> problems)
@@ -385,19 +385,17 @@ public static partial class PlatformRig
         b.Item("vault.code", terminal, new Vector3(-18.3f, 0f, -5f), ItemKind.Code);
         b.Prop("west.post.desk", post, new Vector3(-31.6f, 0f, -8.5f), new Vector3(-29.6f, 0.9f, -7.8f), "console");
 
-        // The vault: dark, six beams across it from wall to wall, and the safe in the far wall.
+        // The vault: dark, four beams across it from wall to wall, and the safe in the far wall.
         LaserDef Across(int n, float z, float height) => new()
         {
             Id = Lasers[n - 1], Room = vault, From = new Vector3(-31.85f, height, z), To = new Vector3(-24.95f, height, z),
         };
 
-        // Step over, duck under, step over; one that rides up and down; two that take turns.
-        b.Laser(Across(1, -2.6f, 0.3f));
-        b.Laser(Across(2, -1.4f, 1.5f));
-        b.Laser(Across(3, -0.2f, 0.3f));
-        b.Laser(Across(4, 1.2f, 0.3f) with { Pattern = LaserPattern.Sweep, Travel = new Vector3(0f, 1.4f, 0f), PeriodSeconds = 5f });
-        b.Laser(Across(5, 2.6f, 1f) with { Pattern = LaserPattern.Switch, PeriodSeconds = 3.2f, OnShare = 0.5f });
-        b.Laser(Across(6, 3.8f, 1f) with { Pattern = LaserPattern.Switch, PeriodSeconds = 3.2f, OnShare = 0.5f, Phase = 0.5f });
+        // Duck under; one that rides up and down; two that take turns. None at your feet (Gavin, 28 Dec 2026).
+        b.Laser(Across(1, -2.2f, 1.5f));
+        b.Laser(Across(2, -0.3f, 0.8f) with { Pattern = LaserPattern.Sweep, Travel = new Vector3(0f, 1f, 0f), PeriodSeconds = 5f });
+        b.Laser(Across(3, 1.6f, 1f) with { Pattern = LaserPattern.Switch, PeriodSeconds = 3.2f, OnShare = 0.5f });
+        b.Laser(Across(4, 3.5f, 1f) with { Pattern = LaserPattern.Switch, PeriodSeconds = 3.2f, OnShare = 0.5f, Phase = 0.5f });
         b.Device(new DeviceDef
         {
             Id = "vault.safe", Room = vault, Position = new Vector3(-28.4f, 1.2f, 6.97f), Kind = DeviceKind.Safe,

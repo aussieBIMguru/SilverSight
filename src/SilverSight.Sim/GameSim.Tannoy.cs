@@ -95,7 +95,7 @@ public sealed partial class GameSim
 
     private void StepTannoy()
     {
-        if (Level.Def.Mission?.Tannoy is not TannoyDef def || PlayerDead || Mission.Outcome != MissionOutcome.Playing)
+        if (Level.Def.Mission?.Tannoy is not TannoyDef def || PlayerDead || Mission.Outcome != MissionOutcome.Playing || TauntHush())
         {
             return;
         }

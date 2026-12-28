@@ -63,6 +63,28 @@ public sealed partial class GameSim
         }
     }
 
+    // When the mission ends for a clock that has run out, and what it says of why.
+    private double _failsAt = double.MaxValue;
+    private string _failsFor = string.Empty;
+
+    /// <summary>Seconds before a clock with a <see cref="ClockDef.Taunt"/> runs out from which the loudspeakers' man holds his tongue: longer than any line of his. A first guess.</summary>
+    public const float TauntHushSeconds = 10f;
+
+    /// <summary>Whether the man on the loudspeakers is saving his breath for a clock about to run out, or has had his last word on one that did.</summary>
+    private bool TauntHush()
+    {
+        ClockDef[] clocks = Level.Def.Mission?.Clocks ?? [];
+        for (int i = 0; _clockPhase is not null && i < clocks.Length; i++)
+        {
+            if (clocks[i].Taunt.Length > 0 && (_clockPhase[i] == ClockPhase.RanOut || (_clockPhase[i] == ClockPhase.Running && _clockLeft![i] < TauntHushSeconds)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private int ClockIndex(string id)
     {
         ClockDef[] clocks = Level.Def.Mission?.Clocks ?? [];
@@ -82,6 +104,12 @@ public sealed partial class GameSim
         ClockDef[] clocks = Level.Def.Mission?.Clocks ?? [];
         if (clocks.Length == 0 || PlayerDead || Mission.Outcome != MissionOutcome.Playing)
         {
+            return;
+        }
+
+        if (Seconds >= _failsAt)
+        {
+            Mission.EndFailed(_failsFor);
             return;
         }
 
@@ -237,6 +265,16 @@ public sealed partial class GameSim
 
             Events.Add(new SimEvent(SimEventKind.ClockRanOut, i, Player.Position));
             Mission.FailByClock(this, clock.Fails, clock.Why);
+            if (clock.Taunt.Length > 0 && Level.Def.Mission?.Tannoy is TannoyDef tannoy && FigureIndex(tannoy.Who) is >= 0 and int who && Figures.States[who].IsAlive)
+            {
+                TannoyLast = clock.Taunt;
+                SayOverSpeakers(who, clock.Taunt);
+            }
+
+            if (clock.EndsAfterSeconds > 0f)
+            {
+                (_failsAt, _failsFor) = (Seconds + clock.EndsAfterSeconds, clock.Why);
+            }
             if (clock.Kills)
             {
                 // The place goes up with whoever is still in it (R36). R31 let the player walk on so

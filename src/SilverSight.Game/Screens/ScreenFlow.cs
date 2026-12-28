@@ -506,6 +506,7 @@ public sealed partial class ScreenFlow
     /// <param name="of">Objectives there were.</param>
     public void Died(string cause, float seconds, int done, int of)
     {
+        FailedAlive = false;
         _cause = cause;
         _fieldSeconds = seconds;
         _objectives = (done, of);
@@ -513,6 +514,20 @@ public sealed partial class ScreenFlow
         Save();
         Go(FlowScreen.Casualty);
     }
+
+    /// <summary>The mission ended with the player alive and nothing left to play for (<see cref="MissionOutcome.Failed"/>): the same form, saying so.</summary>
+    /// <param name="cause">What happened: THE MISSILE HAS GONE.</param>
+    /// <param name="seconds">Time in the field this attempt.</param>
+    /// <param name="done">Objectives done.</param>
+    /// <param name="of">Objectives there were.</param>
+    public void Failed(string cause, float seconds, int done, int of)
+    {
+        Died(cause, seconds, done, of);
+        FailedAlive = true;
+    }
+
+    /// <summary>On the casualty screen: true when nobody died, and the form is a failed mission's.</summary>
+    public bool FailedAlive { get; private set; }
 
     /// <summary>The mission was given up from the pause menu: back to the desk, the folder stamped, nothing lost.</summary>
     public void Abandon(float seconds)
@@ -578,12 +593,13 @@ public sealed partial class ScreenFlow
             return true;
         }
 
-        if (!Enum.TryParse(screen, ignoreCase: true, out FlowScreen wanted) && !string.Equals(screen, "death", StringComparison.OrdinalIgnoreCase))
+        if (!Enum.TryParse(screen, ignoreCase: true, out FlowScreen wanted) && screen.ToLowerInvariant() is not ("death" or "failed"))
         {
             return false;
         }
 
-        if (string.Equals(screen, "death", StringComparison.OrdinalIgnoreCase))
+        FailedAlive = string.Equals(screen, "failed", StringComparison.OrdinalIgnoreCase);
+        if (FailedAlive || string.Equals(screen, "death", StringComparison.OrdinalIgnoreCase))
         {
             wanted = FlowScreen.Casualty;
         }
@@ -615,7 +631,7 @@ public sealed partial class ScreenFlow
             }
             _picked = wanted == FlowScreen.Cases ? _picked : 0;
             _clock = wanted == FlowScreen.Casualty ? DeathFormSeconds : 0f;
-            _cause = "GUNFIRE";
+            _cause = FailedAlive ? "THE MISSILE HAS GONE" : "GUNFIRE";
             _objectives = (1, _mission?.Objectives.Length ?? 0);
         }
 

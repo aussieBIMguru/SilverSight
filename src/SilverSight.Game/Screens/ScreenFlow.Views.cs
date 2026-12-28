@@ -50,7 +50,7 @@ public sealed partial class ScreenFlow
         FlowScreen.Dossier => DossierView(),
         FlowScreen.Story => StoryView(),
         FlowScreen.Casualty => new FlowView(
-            Screen, "CASUALTY FORM",
+            Screen, FailedAlive ? "FAILURE REPORT" : "CASUALTY FORM",
             [
                 WristComputer.Pair("CASE", (Case?.Title ?? string.Empty).ToUpperInvariant()),
                 WristComputer.Pair("CLEARANCE", ClearanceNames[Clearance]),
@@ -60,7 +60,7 @@ public sealed partial class ScreenFlow
                 string.Empty,
                 "RE-OPEN THE CASE", "RETURN TO CASES", "QUIT TO TITLE",
             ],
-            6 + _picked, "LOST IN THE FIELD", "ENTER: CHOOSE"),
+            6 + _picked, FailedAlive ? "MISSION FAILED" : "LOST IN THE FIELD", "ENTER: CHOOSE"),
         FlowScreen.Report => new FlowView(Screen, "AFTER-ACTION REPORT", _report, -1, "CLOSED", "ANY KEY: BACK TO THE CASES"),
         FlowScreen.Settings => new FlowView(
             Screen, "SETTINGS", [.. Settings.Lines.Select(line => WristComputer.Pair(line.Name.ToUpperInvariant(), line.Value)), "BACK"], _picked, _note, ListKeys),

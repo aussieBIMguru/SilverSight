@@ -42,8 +42,8 @@ public sealed partial class EditorState
         }
     }
 
-    /// <summary>How far above the floor a new beam is strung, in metres: shin height, to be stepped over or crawled under.</summary>
-    public const float BeamHeight = 0.5f;
+    /// <summary>How far above the floor a new beam is strung, in metres: low enough to have to duck, and clear of the feet.</summary>
+    public const float BeamHeight = 1.4f;
 
     /// <summary>Puts down one of whatever the tool in hand makes, on the floor of the room under the point.</summary>
     private void PutDown(N.Vector2 point)

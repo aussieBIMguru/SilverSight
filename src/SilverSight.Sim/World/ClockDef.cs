@@ -70,6 +70,18 @@ public sealed record ClockDef(string Id, string Label)
     public bool Kills { get; init; }
 
     /// <summary>
+    /// What whoever is on the loudspeakers (<see cref="TannoyDef"/>) says the moment it runs out, over
+    /// everything: his last word. He says nothing in the seconds before it, nor after. Empty for none.
+    /// </summary>
+    public string Taunt { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Seconds after it runs out at which the mission ends as failed, the player alive: time to see it and
+    /// to hear <see cref="Taunt"/>. 0 lets the player play on, as after any other failure.
+    /// </summary>
+    public float EndsAfterSeconds { get; init; }
+
+    /// <summary>
     /// What the place's own voice says over its loudspeakers as the clock starts, and at each of
     /// <see cref="WarnAt"/>, with <c>{0}</c> where the time goes ("Launch in {0}."): the time is put in
     /// from the clock itself (<see cref="ClockWords"/>), so what is said can never disagree with what is

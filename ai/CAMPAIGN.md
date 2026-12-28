@@ -111,7 +111,7 @@ Each mission teaches or stretches one or two devices, so they never all arrive a
 
 A long, dark vault corridor filled with red beams, in three stretches. The music drops to a heartbeat bass and the hum of the emitters.
 
-1. **Still beams.** Learn to duck, step over and weave.
+1. **Still beams.** Learn to duck and weave. None at foot level (Gavin, 28 Dec 2026).
 2. **Sweeping beams.** Walls of light move up and down the corridor on a steady beat. Read the rhythm, use the alcoves.
 3. **The changing grid.** The pattern switches every few seconds, with a click and a flicker as warning.
 

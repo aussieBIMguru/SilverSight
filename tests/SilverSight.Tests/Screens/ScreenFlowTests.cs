@@ -460,6 +460,22 @@ public sealed class ScreenFlowTests : IDisposable
     }
 
     [Fact]
+    public void AMissionLostWithThePlayerAlive_GetsTheSameForm_SayingSo_AndADeathAfterItIsADeathAgain()
+    {
+        ScreenFlow flow = AtTheCases();
+        IntoTheMission(flow);
+        flow.Failed("THE MISSILE HAS GONE", 300f, 2, 5);
+        flow.Advance(2f);
+        FlowView form = flow.View();
+        Assert.Equal(("FAILURE REPORT", "MISSION FAILED"), (form.Title, form.Note));
+        Assert.Contains("CAUSE           THE MISSILE HAS GONE", form.Lines);
+        Assert.Equal(FlowAction.StartMission, flow.Press(FlowKey.Confirm).Action);
+
+        flow.Died("GUNFIRE", 5f, 0, 5);
+        Assert.Equal("CASUALTY FORM", flow.View().Title);
+    }
+
+    [Fact]
     public void LeftAlone_TheCasualtyFormComesUpByItself_AndItsOtherTwoLinesGoToTheDeskAndTheTitle()
     {
         ScreenFlow flow = AtTheCases();
@@ -645,6 +661,7 @@ public sealed class ScreenFlowTests : IDisposable
     [InlineData("cases", FlowScreen.Cases)]
     [InlineData("dossier", FlowScreen.Dossier)]
     [InlineData("death", FlowScreen.Casualty)]
+    [InlineData("failed", FlowScreen.Casualty)]
     [InlineData("report", FlowScreen.Report)]
     public void AnyScreen_CanBeJumpedToForAPicture_AndUsesOnlyLettersTheFontHas(string name, FlowScreen screen)
     {

@@ -127,13 +127,13 @@ public sealed class TowerPlayTests(ITestOutputHelper output)
     [Theory]
     [InlineData("agent")]
     [InlineData("covert")]
-    public void TheStrongroom_HasThreeBeamsAndACamera_EitherIsTheAlarm_AndTheGuardRoomsTerminalSwitchesBothOff(string clearance)
+    public void TheStrongroom_HasTwoBeamsAndACamera_EitherIsTheAlarm_AndTheGuardRoomsTerminalSwitchesBothOff(string clearance)
     {
         // Gavin, 25 Dec 2026: "Maybe implement a device as we hadnt had any for a while"; he chose
         // "security on the strongroom".
         Level level = TowerTests.Build();
         string vault = Tower.Room(Tower.Records, "c");
-        Assert.Equal(3, level.Def.Lasers.Count);
+        Assert.Equal(2, level.Def.Lasers.Count);
         Assert.All(level.Def.Lasers, beam => Assert.Equal(vault, beam.Room));
         DeviceDef camera = level.Def.Devices[TowerTests.Device(level, Tower.VaultCamera)], terminal = level.Def.Devices[TowerTests.Device(level, Tower.VaultTerminal)];
         Assert.Equal(vault, camera.Room);

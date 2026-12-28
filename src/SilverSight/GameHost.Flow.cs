@@ -49,7 +49,7 @@ public sealed partial class GameHost
         };
         if (_options.Screen is string screen && !_flow.JumpTo(screen, _options.Bay))
         {
-            Console.WriteLine($"There is no screen '{screen}': credits, spy, title, files, clearance, cases, dossier, story, act2.cases, act2.dossier, act2.story, death, report, ending, ending.escape, ending.office, ending.room, ending.credits or ending.skip.");
+            Console.WriteLine($"There is no screen '{screen}': credits, spy, title, files, clearance, cases, dossier, story, act2.cases, act2.dossier, act2.story, death, failed, report, ending, ending.escape, ending.office, ending.room, ending.credits or ending.skip.");
         }
         else if (_options.NoIntro)
         {
@@ -255,12 +255,18 @@ public sealed partial class GameHost
             _flow.Completed(mission.Stats.Seconds, MissionReport.Lines(_sim), Badges.Earned(_sim.Level.Def, mission), [.. _sim.Devices.Quest], StoryChoices.Made(_sim));
             StartTheWipe("CASE CLOSED", Paper.StampRed);
         }
-        else if (_flow.Screen == FlowScreen.Mission && _sim.PlayerDead)
+        else if (_flow.Screen == FlowScreen.Mission && (_sim.PlayerDead || mission.Outcome == MissionOutcome.Failed))
         {
             int done = 0;
             for (int i = 0; i < mission.Objectives.Count; i++)
             {
                 done += mission.StateOf(i) == ObjectiveState.Done ? 1 : 0;
+            }
+
+            if (!_sim.PlayerDead)
+            {
+                _flow.Failed(mission.EndedBy ?? "FAILED", mission.Stats.Seconds, done, mission.Objectives.Count);
+                return;
             }
 
             string cause = _sim.Seconds - _lastBlastAt < BlastBlameSeconds ? "BLAST" : "GUNFIRE";

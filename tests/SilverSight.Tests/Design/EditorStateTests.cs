@@ -328,7 +328,7 @@ public sealed class EditorStateTests
     {
         EditorState editor = TwoRoomsDrawn();
 
-        // A beam across the first room, at shin height.
+        // A beam across the first room, at head height.
         editor.Use(EditorTool.Beam);
         Drag(editor, 0f, 2f, 4f, 2f);
         LaserDef beam = Assert.Single(editor.Document.Level.Lasers);

@@ -350,7 +350,7 @@ public sealed class BlastAndLaserTests
     public void ACarefulWalker_GetsThroughTheRigsLaserCorridor_WithoutTouchingABeam()
     {
         Level level = Level.Build(HalcyonRig.Build(out _, RigGuards.None));
-        Assert.Equal(6, level.Def.Lasers.Count);
+        Assert.Equal(4, level.Def.Lasers.Count);
 
         // Just inside the corridor's door, facing west down it.
         GameSim sim = new(level, new Vector3(-14.8f, 0f, 7.1f), MathF.PI / 2f, guardTuning: Quiet);

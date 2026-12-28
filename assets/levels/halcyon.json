@@ -7828,9 +7828,7 @@
           "wing.laser.1",
           "wing.laser.2",
           "wing.laser.3",
-          "wing.laser.4",
-          "wing.laser.5",
-          "wing.laser.6"
+          "wing.laser.4"
         ],
         "YawDegrees": 0,
         "SweepDegrees": 80,
@@ -7893,9 +7891,7 @@
           "wing.laser.1",
           "wing.laser.2",
           "wing.laser.3",
-          "wing.laser.4",
-          "wing.laser.5",
-          "wing.laser.6"
+          "wing.laser.4"
         ],
         "YawDegrees": 0,
         "SweepDegrees": 80,
@@ -8178,8 +8174,8 @@
       {
         "Id": "wing.laser.1",
         "Room": "wing.lasers",
-        "From": [-15.3, 0.3, 5.65],
-        "To": [-15.3, 0.3, 8.55],
+        "From": [-15.6, 1.5, 5.65],
+        "To": [-15.6, 1.5, 8.55],
         "Pattern": "Hold",
         "Travel": [0, 0, 0],
         "PeriodSeconds": 4,
@@ -8190,11 +8186,11 @@
       {
         "Id": "wing.laser.2",
         "Room": "wing.lasers",
-        "From": [-16.5, 1.5, 5.65],
-        "To": [-16.5, 1.5, 8.55],
-        "Pattern": "Hold",
-        "Travel": [0, 0, 0],
-        "PeriodSeconds": 4,
+        "From": [-17.4, 0.8, 5.65],
+        "To": [-17.4, 0.8, 8.55],
+        "Pattern": "Sweep",
+        "Travel": [0, 1, 0],
+        "PeriodSeconds": 5,
         "OnShare": 0.5,
         "Phase": 0,
         "WarnSeconds": 0.6
@@ -8202,32 +8198,8 @@
       {
         "Id": "wing.laser.3",
         "Room": "wing.lasers",
-        "From": [-17.7, 0.3, 5.65],
-        "To": [-17.7, 0.3, 8.55],
-        "Pattern": "Hold",
-        "Travel": [0, 0, 0],
-        "PeriodSeconds": 4,
-        "OnShare": 0.5,
-        "Phase": 0,
-        "WarnSeconds": 0.6
-      },
-      {
-        "Id": "wing.laser.4",
-        "Room": "wing.lasers",
-        "From": [-18.9, 0.3, 5.65],
-        "To": [-18.9, 0.3, 8.55],
-        "Pattern": "Sweep",
-        "Travel": [0, 1.4, 0],
-        "PeriodSeconds": 5,
-        "OnShare": 0.5,
-        "Phase": 0,
-        "WarnSeconds": 0.6
-      },
-      {
-        "Id": "wing.laser.5",
-        "Room": "wing.lasers",
-        "From": [-20, 1, 5.65],
-        "To": [-20, 1, 8.55],
+        "From": [-19.2, 1, 5.65],
+        "To": [-19.2, 1, 8.55],
         "Pattern": "Switch",
         "Travel": [0, 0, 0],
         "PeriodSeconds": 3.2,
@@ -8236,10 +8208,10 @@
         "WarnSeconds": 0.6
       },
       {
-        "Id": "wing.laser.6",
+        "Id": "wing.laser.4",
         "Room": "wing.lasers",
-        "From": [-21.2, 1, 5.65],
-        "To": [-21.2, 1, 8.55],
+        "From": [-21, 1, 5.65],
+        "To": [-21, 1, 8.55],
         "Pattern": "Switch",
         "Travel": [0, 0, 0],
         "PeriodSeconds": 3.2,

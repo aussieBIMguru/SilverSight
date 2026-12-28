@@ -199,9 +199,18 @@ Seen as stills: the dock, racks, the lift's cases, the roof and city; the fire d
 | "Can we just lose foot level laser beams, theyre too hard to get right in first person. The others are fine, maybe spced out a bit more ideally" | Design change | The two at 30 cm are gone. The one that rides up and down came down to 30 cm too: now it stops at 80, and is ducked when it is high. Four beams, 1.8 m apart, where there were six about 1.25 m apart. The radio said "Over, under, and wait your turn": now "Duck, and wait your turn", with a new clip (D-322) |
 | "can you make the rappel ropes stop at the roof from above vs dangling above, like theyre fixed off the side" | Bug | Every rope was drawn 9 m up whatever the building. Now each hangs from a steel arm on the outside wall, 20 cm under the roof's edge (`BreachDef.RopesFrom`; under the roof itself on SIEGE, which has only a railing). SIEGE and STREETS had the same fault and the same fix |
 
-- **Left alone:** TOWER's strongroom and PLATFORM have beams at foot level too. Gavin's word was about RAID; asked.
+- **TOWER and PLATFORM** had beams at foot level too. Asked, Gavin said "foot level beams should be out generally": TOWER's strongroom now has two beams, PLATFORM's vault and the test rig's corridor four each, all to duck or wait for, and the designer strings new ones higher (D-323).
 - **Fights, the bot out of 24:** 15 (Agent), 9 (Secret Agent), 15 (Covert). Secret Agent's test now plays 24 and asks for 7; it played 12 and asked for 4, and got 3 by the luck of which 12.
 - Looked at as stills: the beams, RAID's ropes from the roof, STREETS' and SIEGE's from theirs. **Not seen:** the men coming down them, as moving pictures. **Not heard:** the new line.
+
+**28 Dec 2026, Gavin, on what a failure does:**
+
+| In his words | Kind | Done |
+|---|---|---|
+| "generally you keep playing if you fail" | Decision | RAID on Covert stays as it is: the call gets out, the screen says so, you play on (D-324) |
+| "on countdown if the countdown lands you get a taunt as it launches and fail the mission after" | Design change | As the missile climbs Varrick says "There she goes, Sparrow! Do wave. By morning every government on earth will be my customer." 9.5 s after zero the mission ends, on the casualty form headed FAILURE REPORT and stamped MISSION FAILED. He used to go on with his ordinary lines, and so did the mission (D-325; `ClockDef.Taunt`, `EndsAfterSeconds`) |
+
+- Looked at as stills: TOWER's and PLATFORM's beams, the form. **Not seen:** COUNTDOWN's last seconds as moving pictures. **Not heard:** the taunt (5.8 s).
 ## Result
 
 RAID is built from the loading dock to the parachute, on all three clearances, with its theme, voices, folder and place on the desk (`--bay raid`). It and STREETS have been through a hostile review, and what was found is dealt with above.
@@ -212,4 +221,4 @@ RAID is built from the loading dock to the parachute, on all three clearances, w
 
 **To judge by feel:** the two stops in the lift (30 s each, and cover that wears out); whether the decks can be sneaked by a person; the beams on the way back; how hard it is, Covert above all; the jump.
 
-**For Gavin to say:** on Covert, should a call that gets out end the mission there and then, or play on as now (D-316)?
+**Settled since:** on Covert, a call that gets out is played on from, as now (D-316, D-324).
