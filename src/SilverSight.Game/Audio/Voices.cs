@@ -305,6 +305,8 @@ public static class Voices
         AddStandoff(lines, Chambers.Build());
         AddHandlerLines(lines, Subway.Build());
         AddHeld(lines, Subway.Build());
+        AddHandlerLines(lines, Trial.Build());
+        AddCourse(lines, Trial.Build());
         AddSmallTalk(lines, Workshop.Build());
 
         // The ending (R36): every line any version of its three scenes can say.
@@ -445,6 +447,10 @@ public static class Voices
             lines.AddRange((mission?.Call?.Lines ?? []).Select(text => new VoiceLine(voice, text, false)));
         }
     }
+
+    /// <summary>What whoever set a string of tests says of each of them (<see cref="CourseDef"/>), on the radio.</summary>
+    private static void AddCourse(List<VoiceLine> lines, LevelDef level) =>
+        lines.AddRange((level.Mission?.Course?.Lines ?? []).Select(text => new VoiceLine(RadioOf(level.Mission), text, false)));
 
     /// <summary>What is said in a stand-off (<see cref="StandoffDef"/>): on the radio, and by the leader over the hall's loudspeakers.</summary>
     private static void AddStandoff(List<VoiceLine> lines, LevelDef level)

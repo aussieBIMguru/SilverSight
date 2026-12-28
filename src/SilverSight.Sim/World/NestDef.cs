@@ -223,6 +223,9 @@ public sealed record RadioCueDef(string Line)
     /// </summary>
     public string? Hides { get; init; }
 
+    /// <summary>The id of an objective that must be done before the line can be said at all, or null: something true only on the way back (TRIAL).</summary>
+    public string? OnlyAfter { get; init; }
+
     /// <summary>The id of an objective: said once it is done, wherever the player is. Null for none.</summary>
     public string? WhenDone { get; init; }
 

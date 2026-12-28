@@ -33,6 +33,8 @@ public sealed class LevelState
         MovingLightOff = new bool[level.MovingLights.Count];
         PropShift = new System.Numerics.Vector3[level.Props.Count];
         PropLift = new float[level.Props.Count];
+        PropTilt = new float[level.Props.Count];
+        PropHingeY = new float[level.Props.Count];
 
         // What a mission has come down later (FallDef) is not there until it does.
         foreach (FallDef fall in level.Def.Mission?.Falls ?? [])
@@ -65,6 +67,15 @@ public sealed class LevelState
     /// load (<see cref="MoverDef"/>) use it too: three sessions each added this, and it is one.
     /// </summary>
     public System.Numerics.Vector3[] PropShift { get; }
+
+    /// <summary>
+    /// How far each prop is swung over about a line east to west at <see cref="PropHingeY"/>, in radians: a painted
+    /// board lying back (TRIAL). Only drawn, and only for a prop drawn by itself.
+    /// </summary>
+    public float[] PropTilt { get; }
+
+    /// <summary>The height each prop swings about, where <see cref="PropTilt"/> is set.</summary>
+    public float[] PropHingeY { get; }
 
     /// <summary>Whether each door is locked: Use does nothing to a locked door.</summary>
     public bool[] DoorLocked { get; }

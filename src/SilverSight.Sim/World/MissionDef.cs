@@ -33,6 +33,8 @@ public enum ObjectiveKind
     Finale,
     /// <summary>Done when the mission's duel is won (<see cref="DuelDef"/>): its man is beaten, whatever is done with him then. Its target is him.</summary>
     Duel,
+    /// <summary>Done when the mission's test of that name is passed (<see cref="StationDef"/>). Its target is the test.</summary>
+    Station,
 }
 
 /// <summary>What an <see cref="ObjectiveKind.Avoid"/> objective forbids.</summary>
@@ -509,6 +511,9 @@ public sealed record MissionDef(string Title)
 
     /// <summary>Something carried that opens a card's door without the card, or null (LAIR's Tie Clip).</summary>
     public BypassDef? Bypass { get; init; }
+
+    /// <summary>A run of tests the player is set, and the rescue back through them, or null (TRIAL).</summary>
+    public CourseDef? Course { get; init; }
 
     /// <summary>Things that come down as the player passes (<see cref="FallDef"/>; COUNTDOWN's flame trench). Empty for none.</summary>
     public FallDef[] Falls { get; init; } = [];

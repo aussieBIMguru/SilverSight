@@ -188,6 +188,14 @@ public sealed partial class Guards
         guard.Grenades = kind.Kind == GuardKind.Officer || kind.Dummy || kind.Performs ? 0 : Tuning.GrenadesEach;
         guard.BodiesSeen = new bool[_level.Figures.Count];
         guard.Wave = kind.Wave;
+        if (kind.Watcher)
+        {
+            _figures.SetGun(figure, null);
+            guard.Armed = false;
+            guard.Grenades = 0;
+            guard.Performing = true;
+        }
+
         return guard;
     }
 }

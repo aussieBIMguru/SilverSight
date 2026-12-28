@@ -99,7 +99,7 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
     [Fact]
     public void EveryMission_HasATheme_AndTheScoreListsThemInTheCampaignsOrder()
     {
-        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway"];
+        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial"];
         Assert.Equal(campaign, score.Takes.Select(take => take.Theme.Level));
         foreach ((Music.ScoreTheme theme, _, _) in score.Takes)
         {
@@ -273,6 +273,15 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
         Assert.False(Music.HasRiff(subway.Riff, Music.EagletMotif));
         Assert.True(subway.Tempo > raid.Tempo && subway.Tempo < siege.Tempo);
         Assert.Equal(1f, subwayCalm.DrumBeatShare);
+
+        // TRIAL's is his in a sixth key, at a pace of its own between CHAMBERS' and RAID's, with a clock and a drum on every beat.
+        (Music.ScoreTheme trial, Music.ScoreTake trialCalm, _) = score.Takes.Single(take => take.Theme.Level == "trial");
+        Assert.Equal(Music.RiffOwner.Eaglet, trial.Whose);
+        Assert.False(Music.Carries(trial.Melody, Music.RiffOwner.Sparrow));
+        Assert.DoesNotContain(trial.Melody[0] % 12, (int[])[siege.Melody[0] % 12, streets.Melody[0] % 12, raid.Melody[0] % 12, chambers.Melody[0] % 12, subway.Melody[0] % 12]);
+        Assert.False(Music.HasRiff(trial.Riff, Music.EagletMotif));
+        Assert.True(trial.Tempo > chambers.Tempo && trial.Tempo < raid.Tempo);
+        Assert.Equal(1f, trialCalm.DrumBeatShare);
     }
 
     [Fact]

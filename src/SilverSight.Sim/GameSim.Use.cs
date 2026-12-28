@@ -158,6 +158,14 @@ public sealed partial class GameSim
                 Messages.Add("AMMUNITION");
                 break;
 
+            case ButtonAction.Beams:
+                PressBeams();
+                break;
+
+            case ButtonAction.Guns:
+                PressGuns();
+                break;
+
             case ButtonAction.Breach:
                 SpringNextBreach();
                 break;

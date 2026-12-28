@@ -105,6 +105,9 @@ public readonly record struct HudState
     /// <inheritdoc cref="Waiting"/>
     public float WaitingSeconds { get; init; }
 
+    /// <summary>A count kept at the top of the view, in capitals (TRIAL's targets), or null.</summary>
+    public string? Tally { get; init; }
+
     /// <summary>True while the player's uniform still fools the guards: said at the lower left, with how near one is to seeing through it.</summary>
     public bool Disguised { get; init; }
 
@@ -510,6 +513,7 @@ public sealed class HudDirector
             MissionFailedWhy = sim.Mission.Def is not null && !sim.PlayerDead ? sim.Mission.FailedBecause : null,
             Waiting = sim.PlayerDead ? null : sim.Waiting?.Label,
             WaitingSeconds = sim.Waiting?.Seconds ?? 0f,
+            Tally = sim.PlayerDead ? null : sim.RoundShown,
             Disguised = sim.Guards.Disguised && !sim.PlayerDead,
             Passenger = !gear.HasUniform && sim.Level.Def.Mission?.PassengerCover == true,
             Seated = sim.PlayerSeated,

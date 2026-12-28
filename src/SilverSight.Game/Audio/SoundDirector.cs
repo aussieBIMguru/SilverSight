@@ -650,6 +650,23 @@ public sealed partial class SoundDirector : IDisposable
                     _player.Play(Sounds.SafeSet);
                     break;
 
+                case SimEventKind.StationPassed:
+                    _player.Play(Sounds.SafeSet);
+                    break;
+
+                case SimEventKind.StationFailed:
+                    _player.Play(Sounds.Refused, 0.9f, pitch: -0.5f);
+                    break;
+
+                case SimEventKind.BoardUp:
+                    Placed(sim, Sounds.DoorStop, simEvent.Position, ImpactMetres);
+                    break;
+
+                case SimEventKind.BoardDown:
+                    // A bell on every board: it is his range, and he likes to be told.
+                    Placed(sim, Sounds.SafeSet, simEvent.Position, ExplosionMetres);
+                    break;
+
                 case SimEventKind.LaserTripped:
                     _player.Play(Sounds.LaserTrip);
                     break;

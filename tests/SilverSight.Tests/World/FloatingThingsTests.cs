@@ -15,7 +15,7 @@ namespace SilverSight.Tests.World;
 public sealed class FloatingThingsTests(ITestOutputHelper output)
 {
     /// <summary>Every level that is built, by its bay.</summary>
-    public static TheoryData<string> Bays => [PlatformRig.Bay, Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, Shipyard.Bay, Jungle.Bay, Caves.Bay, Summit.Bay, Prison.Bay, Tower.Bay, Workshop.Bay, Freighter.Bay, SilverSight.Sim.Levels.Countdown.Bay, Lair.Bay, Siege.Bay, Streets.Bay, Raid.Bay, Chambers.Bay, Subway.Bay];
+    public static TheoryData<string> Bays => [PlatformRig.Bay, Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, Shipyard.Bay, Jungle.Bay, Caves.Bay, Summit.Bay, Prison.Bay, Tower.Bay, Workshop.Bay, Freighter.Bay, SilverSight.Sim.Levels.Countdown.Bay, Lair.Bay, Siege.Bay, Streets.Bay, Raid.Bay, Chambers.Bay, Subway.Bay, Trial.Bay];
 
     [Theory]
     [MemberData(nameof(Bays))]

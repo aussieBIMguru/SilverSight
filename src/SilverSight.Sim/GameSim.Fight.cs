@@ -168,7 +168,7 @@ public sealed partial class GameSim
         }
 
         // A pane of glass stops the first bullet and is gone: nothing to stop the next, or a body.
-        if (hit.Kind == RayHitKind.Prop && Level.Props[hit.Index].Def.Glass)
+        if (hit.Kind == RayHitKind.Prop && Level.Props[hit.Index].Def is { Glass: true, OneWay: false })
         {
             State.PropGone[hit.Index] = true;
             Events.Add(new SimEvent(SimEventKind.GlassBroken, hit.Index, hit.Point, Direction: hit.Normal));

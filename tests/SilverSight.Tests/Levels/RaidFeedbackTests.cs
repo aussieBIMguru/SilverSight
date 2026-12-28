@@ -31,7 +31,7 @@ public sealed class RaidFeedbackTests
                 Assert.True(Vector3.Distance(beam.From with { Y = 0f }, other.From with { Y = 0f }) >= 1.65f, $"{beam.Id} and {other.Id} are too close."));
         }
 
-        Assert.Equal(bay switch { "all" or Raid.Bay or PlatformRig.Bay => 4, Tower.Bay => 2, _ => 0 }, lying.Length);
+        Assert.Equal(bay switch { "all" or Raid.Bay or PlatformRig.Bay => 4, Trial.Bay => 5, Tower.Bay => 2, _ => 0 }, lying.Length);
     }
     /// <summary>"Make the rappel ropes stop at the roof": wherever men come in by a window from a roof the player stands on, the rope is fixed under that roof's own edge.</summary>
     [Theory]

@@ -152,6 +152,9 @@ public sealed partial class Mission
             case ObjectiveKind.Duel:
                 return sim.DuelBeaten ? ObjectiveState.Done : ObjectiveState.Open;
 
+            case ObjectiveKind.Station:
+                return All(sim, index, targets, latch: true, static (sim, target) => sim.StationOf(target.Name) == StationStage.Passed);
+
             case ObjectiveKind.Eliminate:
                 return objective.DownWillDo
                     ? All(sim, index, targets, latch: true, static (sim, target) => sim.Figures.States[target.Index].IsDown)
@@ -263,6 +266,7 @@ public sealed partial class Mission
                 ObjectiveKind.Destroy => In(def.Devices, id, device => device.Id, TargetType.Device)
                     ?? In(level.Props, id, prop => prop.Def.Id, TargetType.Prop),
                 ObjectiveKind.Avoid => null,
+                ObjectiveKind.Station => (def.Mission?.Course?.Stations ?? []).Any(station => station.Id == id) ? new Target(TargetType.Carried, -1, id) : null,
                 _ => In(level.Figures, id, figure => figure.Def.Id, TargetType.Figure),
             };
             if (target is Target known)

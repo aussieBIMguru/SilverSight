@@ -212,7 +212,7 @@ Every version is a win. The peace is real, and temporary.
 
 - **One joke per page, at most.** If a page is frightening, no joke.
 - **Marsh** is suggestive and never crude. She's always in control, she jabs at Sparrow's vanity rather than anyone's body, and Sparrow's replies lose. Nothing beyond what a mid-90s teatime spy film would allow.
-- **Quill** never says a thing is dangerous. He says what happened to Pemberton. We never meet Pemberton, until a one-armed man waves in the final office scene.
+- **Quill** never says a thing is dangerous. He says what happened to Pemberton. We never meet Pemberton in Act One, until a one-armed man waves in the final office scene. In Act Two he is met in TRIAL, seen and never heard (D-362).
 - **Hask** shows he cares by complaining.
 - **Ellery** is never sinister before Mission 8. On a second play, everything she says should mean two things, and some of it should sound like someone asking for help.
 - **Corvane** is never rude. **Varrick** is never quiet.

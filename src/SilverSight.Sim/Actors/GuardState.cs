@@ -68,6 +68,9 @@ public sealed class GuardState
     /// <summary>True while he is part of a show and sees nothing but it (<see cref="GuardDef.Performs"/>).</summary>
     public bool Performing { get; internal set; }
 
+    /// <summary>True once a man who only watches (<see cref="GuardDef.Watcher"/>) has been sure of the player.</summary>
+    public bool SawPlayer { get; internal set; }
+
     /// <summary>True for a man who only walks his round and falls when he is hit: a dummy, or one who is performing.</summary>
     public bool Senseless => Def.Dummy || Performing;
 

@@ -554,7 +554,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "prop.2",
@@ -568,7 +570,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       }
     ],
     "Panels": [],
@@ -653,6 +657,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false

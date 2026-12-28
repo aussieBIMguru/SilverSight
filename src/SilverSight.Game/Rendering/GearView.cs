@@ -389,6 +389,15 @@ public sealed class GearView : IDisposable
                 continue;
             }
 
+            if (state.PropTilt[prop] != 0f)
+            {
+                // Swung over about its foot: a painted board on its way up or down.
+                N.Vector3 foot = middle with { Y = state.PropHingeY[prop] };
+                triangles += Draw(device, world, texture, Matrix.CreateScale((box.Max - box.Min).ToXna()) * Matrix.CreateTranslation((middle - foot).ToXna())
+                    * Matrix.CreateRotationX(state.PropTilt[prop]) * Matrix.CreateTranslation(foot.ToXna()), light);
+                continue;
+            }
+
             triangles += Box(device, world, texture, middle, (box.Max - box.Min).ToXna(), box.YawDegrees * MathF.PI / 180f, light);
         }
 

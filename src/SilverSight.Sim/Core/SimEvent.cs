@@ -229,6 +229,14 @@ public enum SimEventKind
     TinsRattled,
     /// <summary>Somebody beats on a door that has been shut on them (<c>UnlockDef.ShutsBehind</c>). Subject is the door; Position where.</summary>
     DoorPounded,
+    /// <summary>One of a course's tests (<c>StationDef</c>) has been passed. Subject is which.</summary>
+    StationPassed,
+    /// <summary>One of a course's tests has been failed. Subject is which.</summary>
+    StationFailed,
+    /// <summary>A painted board has swung up (<c>BoardDef</c>). Subject is which; Position its head.</summary>
+    BoardUp,
+    /// <summary>A painted board has been knocked down by a shot in the head. Subject is which.</summary>
+    BoardDown,
 }
 
 /// <summary>One event.</summary>

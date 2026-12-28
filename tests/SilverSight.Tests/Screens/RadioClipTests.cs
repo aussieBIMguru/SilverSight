@@ -19,6 +19,7 @@ public sealed class RadioClipTests
         bool OnDisk(string clip) => File.Exists(Path.Combine(folder, clip + ".wav"));
         List<string> silent = [];
         int heard = 0;
+        Assert.True(Cases.ActTwo.Select(entry => Cases.MissionOf(entry, null)?.Course?.Lines.Count() ?? 0).Max() >= 20, "TRIAL's lines are not being looked at.");
         foreach (CaseEntry entry in Cases.Campaign.Concat(Cases.ActTwo))
         {
             if (Cases.MissionOf(entry, null) is not MissionDef mission)
@@ -28,7 +29,8 @@ public sealed class RadioClipTests
 
             IEnumerable<(string Line, string? Voice)> cues = mission.Cues.Where(cue => !cue.Seen && cue.Line.Length > 0).Select(cue => (cue.Line, cue.Voice));
             IEnumerable<(string Line, string? Voice)> done = mission.Objectives.Where(objective => !string.IsNullOrEmpty(objective.Radio)).Select(objective => (objective.Radio!, (string?)null));
-            foreach ((string line, string? voice) in cues.Concat(done))
+            IEnumerable<(string Line, string? Voice)> course = (mission.Course?.Lines ?? []).Select(line => (line, (string?)null));
+            foreach ((string line, string? voice) in cues.Concat(done).Concat(course))
             {
                 string clip = Voices.RadioClip(mission, line.ToUpperInvariant(), OnDisk);
                 bool right = OnDisk(clip) && (voice is null || clip == Voices.Name(voice, line));

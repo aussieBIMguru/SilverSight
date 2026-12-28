@@ -113,7 +113,7 @@ public sealed partial class Guards
     private void Spot(int index)
     {
         GuardState guard = _guards[index];
-        if (WarnsFirst(index))
+        if (OnlyTells(index) || WarnsFirst(index))
         {
             return;
         }

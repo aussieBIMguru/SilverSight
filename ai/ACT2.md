@@ -26,7 +26,7 @@ What Act Two is, what each mission asks for, and what has to be built. The plot 
 | 4 | **CHAMBERS** ◆ | UN headquarters, inside, at night | EMBASSY, TOWER; new hall | Night vision goggles |
 | | **Part 2: The hunt** | | | |
 | 5 | **SUBWAY** ◆ | Underground tunnels and a shut station | COUNTDOWN's trench, LAIR's rail | [R46](rounds/R46_SUBWAY.md) |
-| 6 | **TRIAL** ◆ | Quill's obstacle and gun run | WORKSHOP, the range | |
+| 6 | **TRIAL** ◆ | Quill's three tests, and a rescue | WORKSHOP, the range | [R47](rounds/R47_TRIAL.md) |
 | 7 | **QUARRY** ◆ | An open quarry, relay at the bottom | CAVES' rock, SHIPYARD's steel | |
 | 8 | **MANSION** ◆ | The Meridian's meeting house | EMBASSY | |
 | 9 | **UNDERWORKS** ◆ | Caves and a base beneath it | CAVES, LAIR | |
@@ -52,7 +52,7 @@ Each column adds to the ones before it. The tasks are Gavin's; which clearance e
 | 3 | RAID | Take over the lifts; take the plans from the vault; leave by the roof | Copy the intel from a computer; sabotage the network servers | Reach lift control undetected; find the four extra intel files |
 | 4 | CHAMBERS | Find the goggles and the rifle; cut the power; take out the snipers; free the hostages; stop their leader | Free the staff; stop the records being copied | Take the broadcasters' tape; no alarm before the screens go; lose no hostage |
 | 5 | SUBWAY | Find where they have searched, the way behind the tiles, and Quill's door; harm no track worker | Restore power to the signals | Never be seen by a patrol |
-| 6 | TRIAL | Finish the course inside the time | Hit every target; a shorter time | Beat Sparrow's time |
+| 6 | TRIAL | Pass the range, the beams and Pemberton's room; save Quill and Pemberton in time; never harm Pemberton | One more target; less time | One more again; the whole of it without one mistake |
 | 7 | QUARRY | Reach the relay and copy its bearings; get out | Destroy the relay | Bring down a helicopter |
 | 8 | MANSION | Photograph the long table; open the way below | Collect three pieces of intel | Never be challenged upstairs |
 | 9 | UNDERWORKS | Beat the assassin without killing them; get out | Sabotage two systems | Collect all the intel |
@@ -78,7 +78,7 @@ Gavin's words set each one. "To settle" is what to ask him before its round file
 | # | How it plays | To settle |
 |---|---|---|
 | 5 SUBWAY | Tunnels with trains on a clock: a rumble and a light, then get into a nook or be hit. Meridian patrols between trains, a shut station, then Quill's door | Settled, and built: [R46](rounds/R46_SUBWAY.md) |
-| 6 TRIAL | One room after another against a clock: jumps, crawls, pop-up targets, a few "don't shoot" ones, each new Act Two gadget once. No live enemies. Short. **A time limit at every clearance, and running out fails it** ◆ | Does a good time open anything? |
+| 6 TRIAL | Three tests, each begun again until it is passed: pop-up targets, a net of beams, and Pemberton with a camera. Then the Meridian take Quill, and it is back through all three against a clock | Settled, and built: [R47](rounds/R47_TRIAL.md) |
 | 7 QUARRY | Down the benches of the quarry by ramps and ladders, in at the bottom, then the same way up with men roping down and firing from above | Is the helicopter something you can shoot down? |
 | 8 MANSION | **A burglary at night** ◆: over the wall, dogs or patrols in the grounds, a dark house with people asleep and awake in it; a study, the long table, a way down behind something | How you get in; who is awake |
 | 9 UNDERWORKS | Caves, Sparrow's fight in the middle, caves again. Sparrow ducks, takes pot-shots and leaves small windows | How many rounds; what the arena is |
@@ -92,7 +92,7 @@ Gavin's words set each one. "To settle" is what to ask him before its round file
 
 **16 is the longest mission in the game and has no checkpoint** ◆: die in the escape and you start again. So the escape must be hard to lose by surprise: a generous clock on Agent, nothing that kills without a warning, and the whole mission kept near fifteen minutes. The bot's runs in R57 measure both.
 
-**Two courses, told apart ◇:** TRIAL is loud, indoors and against the clock. FLEDGLING is silent, outdoors and against being seen.
+**Two courses, told apart ◇:** TRIAL is indoors, a joke, and ends in a fight against the clock. FLEDGLING is silent, outdoors and against being seen.
 
 **FLEDGLING** ◆: a jungle course in stages: a wire crawl, huts, a river, a watchtower. Instructors with paint guns walk it; the strike knocks them out and nothing may kill. Boards to shoot at with a practice pistol. The pretend intel is in the last hut, and you carry it back out. Being caught walks you back to the last flag (ARCHIVE's `EscortDef`). Opens when BUNKER is closed.
 
@@ -183,7 +183,7 @@ Ordered by when it is first needed. "Has" is what Act One already built.
 | A hostage held at gunpoint | CHAMBERS | The captor's clock | A count of three and one shot at a screen; hostages who run; live pictures on the screens |
 | Leaving by parachute | RAID | The ending's scripted camera | A jump off the edge and a short scene |
 | Trains you must avoid | SUBWAY | LAIR's works car kills on the rail | Two lines, a warning, nooks |
-| Timed course and pop-up targets | TRIAL | Range figures, clocks | Boards that turn, a scored time |
+| A course of tests and pop-up targets | TRIAL (built, R47); FLEDGLING may use it | Range figures, clocks | `CourseDef`, painted boards |
 | Window ambush | R40, then SIEGE | Parties; panes that break | Men on ropes, a window that can be come through, the somersault. **Two things work the other way today:** a party waits until you are *not* looking, and TOWER's windows are rails painted as glass that nothing breaks |
 | Men down ropes from above | SUBWAY, then QUARRY | The window ambush's ropes | A long straight drop from a vent or a moving point; can be shot on it (Gavin, 28 Dec 2026) |
 | Helicopters that bring them | QUARRY | STREETS' helicopter, movers; SUBWAY's rope drop | Coming in, hovering, leaving |
@@ -275,11 +275,11 @@ One mission a round, in order, as Act One settled into. **R39 comes first ◇:**
 | STREETS | The drafted route with a park added; the crowd runs at the first shot or blast |
 | RAID | Gavin's flow of 28 Dec: dock, parking decks, lift control, two caged fights in the lift, floors 10 to 13, out by parachute |
 | CHAMBERS | Gavin's own route of 28 Dec 2026 (R44): in by the back, the power from below, the snipers, the rows, and one shot at a screen on a count. A man who sees you starts a clock, a short one on Covert |
-| TRIAL | A time limit at every clearance |
+| TRIAL | Gavin's brief of 28 Dec 2026 (R47): only the rescue has a time limit; Sparrow's time is one to beat |
 | MANSION | A burglar, at night |
 | BUNKER | No checkpoint |
 | Release | Whole, as 2.0.0 |
-| Drone guns | In BASE and BUNKER. Aim at you and hit you when you're visible and near; a few shots blow one up |
+| Drone guns | First met on our side, in TRIAL (D-363). As enemies in BASE and BUNKER. Aim at you and hit you when you're visible and near; a few shots blow one up |
 | Window ambush | Men on ropes crash in through the glass and somersault, in groups, as an ambush when you reach a room |
 | Music | Eaglet has his own riff: faster, more guitar. Both riffs where Sparrow is involved, Sparrow's alone in RETREAT, and the credits play between them |
 

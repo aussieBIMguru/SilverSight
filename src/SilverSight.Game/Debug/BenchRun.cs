@@ -125,9 +125,22 @@ public sealed class BenchRun
         new("door hall", new N.Vector3(196f, 1.7f, 56f), 60f, 0f),
     ];
 
+    /// <summary>The views measured in TRIAL (R47): the range from its counter and from behind the boards, the beams end to end, and Quill's office through the glass.</summary>
+    public static IReadOnlyList<BenchView> TrialViews { get; } =
+    [
+        new("hall, from the start", new N.Vector3(5f, 1.7f, 7.4f), 0f, 0f),
+        new("range, from the counter", new N.Vector3(8f, 1.7f, -2.4f), 0f, 0f),
+        new("range, from the far end", new N.Vector3(9f, 1.7f, -26.6f), 180f, 0f),
+        new("beams, end to end", new N.Vector3(12f, 1.7f, -31.4f), -90f, 0f),
+        new("beams, from the button", new N.Vector3(37.4f, 1.7f, -33.4f), 80f, 0f),
+        new("parlour, from the way in", new N.Vector3(41.4f, 1.7f, -27.4f), 150f, 0f),
+        new("office, through the glass", new N.Vector3(13.6f, 1.7f, 3f), -90f, 0f),
+        new("office, from inside", new N.Vector3(16.4f, 1.7f, 6.8f), -110f, 0f),
+    ];
+
     /// <summary>The views to measure in a bay.</summary>
     public static IReadOnlyList<BenchView> ViewsOf(string? bay) =>
-        bay == SilverSight.Sim.Levels.Streets.Bay ? StreetsViews : bay == SilverSight.Sim.Levels.Raid.Bay ? RaidViews : bay == SilverSight.Sim.Levels.BlackoutBay.Bay ? BlackoutViews : bay == SilverSight.Sim.Levels.Chambers.Bay ? ChambersViews : bay == SilverSight.Sim.Levels.Subway.Bay ? SubwayViews : RigViews;
+        bay == SilverSight.Sim.Levels.Streets.Bay ? StreetsViews : bay == SilverSight.Sim.Levels.Raid.Bay ? RaidViews : bay == SilverSight.Sim.Levels.BlackoutBay.Bay ? BlackoutViews : bay == SilverSight.Sim.Levels.Chambers.Bay ? ChambersViews : bay == SilverSight.Sim.Levels.Subway.Bay ? SubwayViews : bay == SilverSight.Sim.Levels.Trial.Bay ? TrialViews : RigViews;
 
     private readonly IReadOnlyList<BenchView> _views;
     private readonly List<BenchFrame>[] _frames;

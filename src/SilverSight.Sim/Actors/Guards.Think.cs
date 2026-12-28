@@ -120,6 +120,11 @@ public sealed partial class Guards
     private void Say(int index, string text, bool shout)
     {
         GuardState guard = _guards[index];
+        if (guard.Def.Watcher)
+        {
+            return;
+        }
+
         guard.LastLine = text;
         Spoken.Add(new SpokenLine(index, text, EyeOf(index), shout));
     }

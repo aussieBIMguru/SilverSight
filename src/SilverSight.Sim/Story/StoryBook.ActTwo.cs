@@ -61,7 +61,17 @@ public static partial class StoryBook
         {
             NotedAt = (0, "Scratched in the plaster behind their generator: a circle, cut by one line."),
         },
-        null, null, null, null, null, null, null, null, null, null, null,
+        new("TRIAL",
+            "Quill set EAGLET three tests under the city: a range, a net of beams, and Mr Pemberton. There was to have been a fourth.",
+            "The Meridian came for Quill in the middle of it. He was held in his own office, behind his own mirror, and saved with his own guns.",
+            "He is home. He has asked for his old bench, a new kettle, and a chair for Mr Pemberton. H.", false,
+            "Quill has marked the paper. It says: careful, quick, kind to Pemberton. Sparrow's said two of those.",
+            "Quill's visitors' book. Sparrow signed it eleven times, and always wrote the same thing under Purpose of Visit: tea.",
+            "He keeps a book for guests, though he has no guests. One would look near the beams, where people wait. O.")
+        {
+            NotedAt = (0, "Painted on every one of Quill's targets, for something to aim at: a circle, cut by one line."),
+        },
+        null, null, null, null, null, null, null, null, null, null,
     ];
 
     private static readonly Lazy<IReadOnlyList<StorySheet>> AllSheetsTwo = new(() =>
@@ -81,6 +91,7 @@ public static partial class StoryBook
         3 => Levels.Raid.Seating,
         4 => Levels.Chambers.SignOut,
         5 => Levels.Subway.BenchDrawing,
+        6 => Levels.Trial.Ledger,
         _ => null,
     };
 
@@ -175,7 +186,8 @@ public static partial class StoryBook
                 Typed("Equipment. Still cheerful, still brilliant, still not insured."),
                 Typed("Held below stairs during the siege. Has since moved out, and left no address.", After(1)),
                 Typed("On the air for one night. Not heard since.", new StoryGate(After: 3, Until: 5)),
-                Typed("Found under the city, behind eleven locks. Says he will come out when he knows who drew the plans.", After(5)),
+                Typed("Found under the city, behind eleven locks. Says he will come out when he knows who drew the plans.", new StoryGate(After: 5, Until: 6)),
+                Typed("Came home with EAGLET, and brought Mr Pemberton. Still means to know who drew the plans.", After(6)),
             ],
         };
 

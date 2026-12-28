@@ -177,7 +177,7 @@ public sealed partial class GameSim
         {
             PropDef prop = Level.Props[i].Def;
             Vector3 middle = (prop.Min + prop.Max) / 2f;
-            if (State.PropGone[i] || !(prop.Glass || prop.Explosive || prop.Breaks > 0) || !ReachesThing(blast, middle))
+            if (State.PropGone[i] || prop.OneWay || !(prop.Glass || prop.Explosive || prop.Breaks > 0) || !ReachesThing(blast, middle))
             {
                 continue;
             }

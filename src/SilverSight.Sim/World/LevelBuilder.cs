@@ -446,12 +446,24 @@ public sealed partial class LevelBuilder
         });
         int before = _portals.Count;
         Link(room, outside, fence: true, head: head);
-        for (int i = before; i < _portals.Count; i++)
+        HideFences(before);
+        Glass(id, outside, new Vector3(glass.X0, sill, glass.Z0), new Vector3(glass.X1, head, glass.Z1));
+    }
+
+    /// <summary>Joins two rooms by an opening that is looked and shot through and not walked through, with nothing drawn across it: a counter, a window.</summary>
+    public void Hatch(string roomA, string roomB, float head)
+    {
+        int before = _portals.Count;
+        Link(roomA, roomB, fence: true, head: head);
+        HideFences(before);
+    }
+
+    private void HideFences(int from)
+    {
+        for (int i = from; i < _portals.Count; i++)
         {
             _portals[i] = _portals[i] with { FenceUnseen = true };
         }
-
-        Glass(id, outside, new Vector3(glass.X0, sill, glass.Z0), new Vector3(glass.X1, head, glass.Z1));
     }
 
     /// <summary>Adds a laser beam.</summary>

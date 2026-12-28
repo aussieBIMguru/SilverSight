@@ -358,6 +358,9 @@ public sealed partial class Mission
     /// <summary>A guard's round struck this figure this step: if it dies of it, that isn't the player's doing.</summary>
     internal void NoteGuardHit(int figure, long tick) => _guardHitTick[figure] = tick;
 
+    /// <summary>Whether a guard's round struck this figure at a step.</summary>
+    internal bool GuardHitNow(int figure, long tick) => _guardHitTick[figure] == tick;
+
     /// <summary>A stun grenade put this bystander to sleep this step: that harms nobody (ACT2 §3).</summary>
     internal void NoteStunned(int figure, long tick) => _stunnedTick[figure] = tick;
 

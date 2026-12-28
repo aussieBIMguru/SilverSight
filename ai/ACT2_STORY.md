@@ -58,7 +58,7 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 |---|---|
 | **1** | No folder. A half-burnt sheet and Hask's voice |
 | **2 to 5** | Carbon copies on whatever paper came to hand. Hask signs; Marsh types on hotel notepaper; Quill's slips arrive in odd envelopes |
-| **6 to 11** | A new field file, run from Quill's tunnels. After UNDERWORKS, Sparrow's page is stamped DEFECTED, in ink Hask pressed too hard |
+| **6 to 11** | A new field file, run from wherever the agency is parked that week; Quill is back with it after TRIAL ◆. After UNDERWORKS, Sparrow's page is stamped DEFECTED, in ink Hask pressed too hard |
 | **12** | Sparrow's old Act One folder, opened again: "A few years ago" |
 | **13 to 14** | No folder. Lines scratched on a cell wall, then scraps in Sparrow's hand |
 | **15 to 16** | One sheet from Hask with everything on it, and an apology in pencil |
@@ -101,9 +101,11 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 - **E** A drawing of Quill's own bench, in the search party's hands. ◇
 - *Quill, through the door:* "One moment! There are eleven locks."
 
-**6. TRIAL.** ◆ Quill won't open his stores until you've proved you're up to it.
-- *Turn:* he is timing you in earnest, and you can fail. ◆ The best time on the board is Sparrow's.
-- *Quill:* "It's perfectly safe if you're quick. I should be quick."
+**6. TRIAL.** ◆ Quill has been reading the Meridian's papers for us on the move. He will come back when he knows he is in hands as safe as Sparrow's. Three tests: a range, a net of beams, and Pemberton. ◆
+- *Turn:* on the way to the fourth the Meridian take him and Pemberton, and he decides he would rather be alive. You save both, with his own guns, and he comes home with you. ◆
+- **Pemberton is met here:** seen, never heard. ◆ Harming him ends the mission.
+- **E** Quill's visitors' book: Sparrow, eleven times, for tea. ◇
+- *Quill:* "Pemberton is mine to test with, not yours." ◆
 
 **7. QUARRY.** ◆ A relay at the bottom of an open quarry. Down, in, and out again with men above you.
 - *Turn:* with the relay's bearings, three lines cross on one house.

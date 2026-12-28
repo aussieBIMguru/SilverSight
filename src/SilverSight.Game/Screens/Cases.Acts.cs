@@ -34,7 +34,7 @@ public static partial class Cases
         Second(3, "Raid", "An office block that isn't one") with { Level = Raid.Bay },
         Second(4, "Chambers", "The council building, at night") with { Level = Chambers.Bay },
         Second(5, "Subway", "Tunnels, and a station long shut") with { Level = Subway.Bay },
-        Second(6, "Trial", "Quill's own obstacle course"),
+        Second(6, "Trial", "Quill's own obstacle course") with { Level = Trial.Bay },
         Second(7, "Quarry", "An open quarry, with something at the bottom"),
         Second(8, "Mansion", "A country house, after dark"),
         Second(9, "Underworks", "What lies beneath it"),

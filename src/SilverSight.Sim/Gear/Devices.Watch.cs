@@ -30,6 +30,9 @@ public sealed partial class Devices
     private static readonly float[] SeenHeights = [0.92f, 0.6f, 0.22f];
     private long _steps;
 
+    /// <summary>How many times a camera has been sure of the player where that rings no alarm.</summary>
+    public int CameraCatches { get; private set; }
+
     /// <summary>True at any step when the player stands in a working spotlight's beam.</summary>
     public bool InSpotlight { get; private set; }
 
@@ -115,6 +118,13 @@ public sealed partial class Devices
             }
 
             status.Seen = MathF.Min(1f, status.Seen + stepSeconds / CameraSeconds * share);
+            if (status.Seen >= 1f && Hushed)
+            {
+                status.Seen = 0f;
+                CameraCatches++;
+                continue;
+            }
+
             if (status.Seen >= 1f && !_guards.AlarmOn)
             {
                 _guards.NotePlayerSeenAt(player.Feet, player.Room);

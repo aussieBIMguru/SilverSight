@@ -165,6 +165,14 @@ public sealed partial class HudRenderer
             canvas.Text(_text, x, Margin, (late ? HitColour : Ink) * beat);
         }
 
+        if (state.Tally is not null && state.Waiting is null && state.Screen == HudScreen.None)
+        {
+            _text.Clear().Append(state.Tally);
+            int x = (canvas.Width - _text.Length * PixelFont.Advance) / 2;
+            canvas.Text(_text, x + 1, Margin + 1, Shadow);
+            canvas.Text(_text, x, Margin, Ink);
+        }
+
         if (state.Message is not null && state.MessageAlpha > 0f)
         {
             _text.Clear().Append(state.Message);

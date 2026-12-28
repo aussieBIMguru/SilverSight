@@ -217,7 +217,17 @@ public sealed record PortalDef
 /// </param>
 public sealed record PropDef(
     string Id, string Room, Vector3 Min, Vector3 Max, string Texture, float TextureMetres = 1f, bool Glass = false,
-    bool Explosive = false, bool Scenery = false, int Breaks = 0, float YawDegrees = 0f, bool Passing = false);
+    bool Explosive = false, bool Scenery = false, int Breaks = 0, float YawDegrees = 0f, bool Passing = false)
+{
+    /// <summary>
+    /// True for glass that is glass to the player only (TRIAL): it is drawn as glass, nobody in the level sees
+    /// through it, and neither a round nor a blast gets through or breaks it.
+    /// </summary>
+    public bool OneWay { get; init; }
+
+    /// <summary>True for scenery the sim turns about its foot (a range's boards): no ray meets it where the level put it, as whatever turns it looks for hits where it is.</summary>
+    public bool Swung { get; init; }
+}
 
 /// <summary>
 /// How the land goes by a level that stands still and is meant to be moving. Passing scenery and the ground
@@ -386,6 +396,13 @@ public sealed record GuardDef(
     /// <summary>What his health is multiplied by, on top of the clearance's own scale: plates and a visor (SIEGE's elite).</summary>
     public float Health { get; init; } = 1f;
 
+    /// <summary>
+    /// True for a man who only watches (TRIAL's Pemberton): unarmed and without a word, he walks his round and goes to
+    /// see what a noise was, and seeing the player is told to whoever set the test (<see cref="WatchedDef"/>) and to
+    /// nobody else. He looks for them only while the test is on.
+    /// </summary>
+    public bool Watcher { get; init; }
+
     /// <summary>True for a man who never puts his hands up, however he is caught.</summary>
     public bool NeverYields { get; init; }
 
@@ -448,6 +465,10 @@ public enum ButtonAction
     Ammo,
     /// <summary>An alarm button: a guard who reaches it raises the alarm; using it again shuts the alarm off.</summary>
     Alarm,
+    /// <summary>Turns a course's beams on the men in them (<see cref="CourseRescueDef"/>).</summary>
+    Beams,
+    /// <summary>Switches on a course's mounted guns (<see cref="GunneryDef"/>).</summary>
+    Guns,
     /// <summary>For a test bay: springs the level's next breach (<see cref="BreachDef"/>), with new glass in its windows.</summary>
     Breach,
 }

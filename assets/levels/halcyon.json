@@ -4961,7 +4961,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "corridor.sign.stairs",
@@ -4975,7 +4977,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "control.window",
@@ -4989,7 +4993,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "store.crate.1",
@@ -5003,7 +5009,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "store.crate.2",
@@ -5017,7 +5025,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "store.crate.3",
@@ -5031,7 +5041,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "store.crate.4",
@@ -5045,7 +5057,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "store.crate.5",
@@ -5059,7 +5073,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "control.desk.1",
@@ -5073,7 +5089,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "control.desk.2",
@@ -5087,7 +5105,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "mess.table.1",
@@ -5101,7 +5121,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "mess.table.2",
@@ -5115,7 +5137,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "pump.tank.1",
@@ -5129,7 +5153,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "pump.tank.2",
@@ -5143,7 +5169,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "landing.launch",
@@ -5157,7 +5185,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "landing.launch.cabin",
@@ -5171,7 +5201,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "landing.crate.1",
@@ -5185,7 +5217,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "landing.crate.2",
@@ -5199,7 +5233,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "landing.drum",
@@ -5213,7 +5249,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "move.box.step",
@@ -5227,7 +5265,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "move.box.jump",
@@ -5241,7 +5281,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "move.box.high",
@@ -5255,7 +5297,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "move.gap.near",
@@ -5269,7 +5313,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "move.gap.far",
@@ -5283,7 +5329,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "deck.container",
@@ -5297,7 +5345,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "deck.crate.1",
@@ -5311,7 +5361,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "deck.crate.2",
@@ -5325,7 +5377,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "deck.crate.3",
@@ -5339,7 +5393,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "deck.pipes",
@@ -5353,7 +5409,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "deck.drum.1",
@@ -5367,7 +5425,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "deck.drum.2",
@@ -5381,7 +5441,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "deck.screen",
@@ -5395,7 +5457,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "deck.ramp.paint",
@@ -5409,7 +5473,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "light.pillar",
@@ -5423,7 +5489,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "light.crate",
@@ -5437,7 +5505,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "light.drum",
@@ -5451,7 +5521,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "deck.mast",
@@ -5465,7 +5537,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "range.bench",
@@ -5479,7 +5553,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "range.board.3",
@@ -5493,7 +5569,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "range.board.8",
@@ -5507,7 +5585,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "range.board.15",
@@ -5521,7 +5601,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "range.board.30",
@@ -5535,7 +5617,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "range.panel.concrete_wall",
@@ -5549,7 +5633,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "range.panel.hull_plate",
@@ -5563,7 +5649,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "range.panel.crate_wood",
@@ -5577,7 +5665,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "range.panel.glass",
@@ -5591,7 +5681,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "dummy.crate",
@@ -5605,7 +5697,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "wing.lobby.crate",
@@ -5619,7 +5713,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "wing.office.desk",
@@ -5633,7 +5729,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "wing.office.screen",
@@ -5647,7 +5745,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "wing.vault.crate",
@@ -5661,7 +5761,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "wing.generator.body",
@@ -5675,7 +5777,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "wing.drum.1",
@@ -5689,7 +5793,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       },
       {
         "Id": "wing.drum.2",
@@ -5703,7 +5809,9 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false
       }
     ],
     "Panels": [],
@@ -6678,6 +6786,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -6713,6 +6822,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -6748,6 +6858,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -6783,6 +6894,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -6818,6 +6930,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -6853,6 +6966,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -6891,6 +7005,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -6926,6 +7041,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -6961,6 +7077,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -6996,6 +7113,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7031,6 +7149,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7066,6 +7185,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7101,6 +7221,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7139,6 +7260,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7176,6 +7298,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7214,6 +7337,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7251,6 +7375,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7289,6 +7414,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7328,6 +7454,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7368,6 +7495,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7408,6 +7536,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7445,6 +7574,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7483,6 +7613,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7521,6 +7652,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7559,6 +7691,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7596,6 +7729,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -8549,6 +8683,7 @@
       "Jump": null,
       "Duel": null,
       "Bypass": null,
+      "Course": null,
       "Falls": [],
       "PartiesPressFrom": 0,
       "FullMusicFrom": null,

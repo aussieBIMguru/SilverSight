@@ -154,7 +154,8 @@ public sealed partial class GameSim
         }
 
         // Everyone hit reacts once, to the whole of what hit them: nine pellets are one heavy blow.
-        Mission.Stats.NoteShot(_shotHitCount > 0);
+        Mission.Stats.NoteShot(_shotHitCount > 0 || _boardHit);
+        _boardHit = false;
         for (int i = 0; i < _shotHitCount; i++)
         {
             (int figure, FigureHit result, BodyHit body, Vector3 direction, float damage) = _shotHits[i];
@@ -182,6 +183,12 @@ public sealed partial class GameSim
             if (struck && Level.Def.RoundsLeave && !Level.HasLineOfSight(State, origin, origin + direction * MathF.Max(0f, bodyHit.Distance - 0.4f), room))
             {
                 struck = false;
+            }
+
+            float board = struck ? bodyHit.Distance : reach;
+            if (_boardProps.Length > 0 && StrikeBoard(origin, direction, ref board))
+            {
+                return travelled + board;
             }
 
             if (struck)
@@ -232,7 +239,7 @@ public sealed partial class GameSim
     /// </summary>
     private float PassesThrough(in RayHit hit) => hit.Kind switch
     {
-        RayHitKind.Prop when Level.Props[hit.Index].Def.Glass && !State.PropGone[hit.Index] => GlassKeeps,
+        RayHitKind.Prop when Level.Props[hit.Index].Def is { Glass: true, OneWay: false } && !State.PropGone[hit.Index] => GlassKeeps,
         RayHitKind.Door when Surfaces.FromTexture(Level.TextureAt(hit)) == SurfaceKind.Wood => ThinDoorKeeps,
         _ => 0f,
     };

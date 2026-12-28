@@ -26,6 +26,12 @@ public sealed partial class Devices
     /// <summary>How near the middle of your body a beam must pass to touch you, in metres.</summary>
     public const float TouchRadius = 0.27f;
 
+    /// <summary>True while nothing here rings an alarm: a beam touched or a camera's sight of the player is only counted (<see cref="CourseDef"/>).</summary>
+    internal bool Hushed { get; set; }
+
+    /// <summary>True while the beams let the player by.</summary>
+    internal bool BeamsSpareThePlayer { get; set; }
+
     private readonly bool[] _laserOff;
     private readonly bool[] _laserDead;
     private readonly int[] _laserRooms;
@@ -112,7 +118,7 @@ public sealed partial class Devices
     private void WatchLasers(in PlayerSeen player, float stepSeconds, double seconds, List<SimEvent> events)
     {
         _tripQuiet = MathF.Max(0f, _tripQuiet - stepSeconds);
-        if (Paused || !player.Alive || _tripQuiet > 0f)
+        if (Paused || !player.Alive || _tripQuiet > 0f || BeamsSpareThePlayer)
         {
             return;
         }
@@ -131,6 +137,11 @@ public sealed partial class Devices
                 LaserTrips++;
                 _tripQuiet = TripQuietSeconds;
                 events.Add(new SimEvent(SimEventKind.LaserTripped, i, player.Feet));
+                if (Hushed)
+                {
+                    return;
+                }
+
                 _guards.NotePlayerSeenAt(player.Feet, player.Room);
                 _guards.RaiseAlarmAt(player.Feet, player.Room, events);
                 return;

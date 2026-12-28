@@ -347,6 +347,7 @@ public sealed partial class GameSim
         StepStorm();
         StepBlizzard();
         StepNests(stepSeconds);
+        StepCourse(stepSeconds);
         StepRadioCues();
         StepClocks(stepSeconds);
         StepTannoy();

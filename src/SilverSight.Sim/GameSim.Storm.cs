@@ -159,6 +159,11 @@ public sealed partial class GameSim
                 }
             }
 
+            if (cue.OnlyAfter is string first && Mission.StateOf(first) != ObjectiveState.Done)
+            {
+                continue;
+            }
+
             if (Seconds < _cueQuietUntil && !cue.CutsIn)
             {
                 continue;
