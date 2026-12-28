@@ -361,8 +361,8 @@ public sealed partial class LevelBuilder
         _figures.Add(new FigureDef(id, room, position, yawDegrees, "idle", outfit ?? (guard.Kind == GuardKind.Officer ? "officer" : "guard"), guard));
 
     /// <summary>Adds a wall button.</summary>
-    public void Button(string id, string room, Vector3 position, ButtonAction action, string texture) =>
-        _buttons.Add(new ButtonDef(id, room, position, action, texture));
+    public void Button(string id, string room, Vector3 position, ButtonAction action, string texture, string prompt = "") =>
+        _buttons.Add(new ButtonDef(id, room, position, action, texture) { Prompt = prompt });
 
     /// <summary>Adds a device: a reader, a lock, a camera, a microphone or a breaker box.</summary>
     public void Device(DeviceDef device) => _devices.Add(device);

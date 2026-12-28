@@ -314,6 +314,7 @@ public sealed partial class GameSim
         if (People.PersonOf(figure) is Person person && person.Def.Role != FigureRole.Civilian)
         {
             People.Daze(figure, FlashBlindSeconds);
+            NoteBlow(figure);
             return;
         }
 

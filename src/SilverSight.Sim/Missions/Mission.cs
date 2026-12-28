@@ -372,7 +372,8 @@ public sealed partial class Mission
             return;
         }
 
-        Stats.Seconds += stepSeconds;
+        // The time is the time it took, not the time it took to be thanked.
+        Stats.Seconds += sim.CourseClosing ? 0f : stepSeconds;
         Count(sim);
         if (sim.PlayerDead)
         {

@@ -372,7 +372,7 @@ public sealed class HudDirector
             }
         }
 
-        return message;
+        return mission?.RadioCaption is string always && message.StartsWith(prefix, StringComparison.Ordinal) ? $"{always}: {message[prefix.Length..]}" : message;
     }
 
     /// <summary>Shows a line of the story as a subtitle: it replaces whatever was there and no guard's talk replaces it.</summary>
@@ -457,7 +457,7 @@ public sealed class HudDirector
         Devices gear = sim.Devices;
         UsePrompt prompt = gear.Prompt.Text.Length > 0 ? gear.Prompt : sim.People.Prompt.Text.Length > 0 ? sim.People.Prompt
             : sim.AmbushPrompt.Text.Length > 0 ? sim.AmbushPrompt
-            : sim.TripPrompt.Text.Length > 0 ? sim.TripPrompt : sim.SitPrompt;
+            : sim.TripPrompt.Text.Length > 0 ? sim.TripPrompt : sim.SitPrompt.Text.Length > 0 ? sim.SitPrompt : sim.ButtonPrompt;
         HudScreen screen = sim.PlayerDead ? HudScreen.None
             : gear.Mode == ScreenMode.Terminal ? HudScreen.Terminal
             : gear.Mode == ScreenMode.Safe ? HudScreen.Safe

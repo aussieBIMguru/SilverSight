@@ -1,6 +1,6 @@
 # R47: TRIAL
 
-*Written 28 Dec 2026 · Milestone M16, Act Two mission 6 ◆ · Unattended · Status: Building · After R46*
+*Written 28 Dec 2026 · Milestone M16, Act Two mission 6 ◆ · Unattended · Status: Play-test · After R46*
 
 ## Goal
 
@@ -47,17 +47,17 @@ Quill has been translating Meridian papers on the move since SIEGE and RAID. We 
 |---|---|---|---|
 | P0 | The rules: stations that start, fail, reset and pass; pop-up targets; the grid's mat; Pemberton's eyes; the beams turned on the enemy | Each has a test | Done |
 | P1 | The rooms and the way through, people, objectives, the rescue | A scripted player finishes on every clearance, and each way to fail is tested | Done |
-| P2 | Dressing, easter eggs, Pemberton's look, theme, voices, the desk | Stills looked at | |
-| P3 | Two hostile reviews by agents that didn't build it; balance; write-up | Findings dealt with | |
+| P2 | Dressing, easter eggs, Pemberton's look, theme, voices, the desk | Stills looked at | Done |
+| P3 | Two hostile reviews by agents that didn't build it; balance; write-up | Findings dealt with | Done |
 
 ## Done when
 
-- [ ] Every phase is done; 0 warnings; all tests pass
-- [ ] A bot finishes on every clearance
-- [ ] Failing each trial resets it on Agent and Secret Agent, and ends the mission on Covert Agent
-- [ ] Hurting Pemberton ends the mission on every clearance
-- [ ] Every line has a clip that is found
-- [ ] Seen on screen, or listed as not seen
+- [x] Every phase is done; 0 warnings; all tests pass
+- [ ] A bot finishes on every clearance (each part does; never the whole in one go)
+- [x] Failing each trial resets it on Agent and Secret Agent, and ends the mission on Covert Agent
+- [x] Hurting Pemberton ends the mission on every clearance
+- [x] Every line has a clip that is found
+- [x] Seen on screen, or listed as not seen
 
 ## Progress log
 
@@ -65,7 +65,18 @@ Quill has been translating Meridian papers on the move since SIEGE and RAID. We 
 - **P1, the place.** `Trial*.cs`: eleven rooms in a ring, so that the last test is back beside the start. Tests: each trial passed, failed and begun again at each clearance; Pemberton and Quill hurt; the clock run out; both buttons; the Pemberton room done with what is on the tray.
 - **Found by the bots:** switching the guns on also woke a captor who is only there on a harder clearance, and he stood there unseen (fixed, with a test). The red button was in the grid, where the men saw you before you got to it; it is outside the door now. The parlour couldn't be crossed fairly: it has an aisle of bookcases, a long dresser and a folding screen now.
 - **Bots, rescue only:** saved 12 times in 12 at each clearance (average on Agent, good on Secret, near-perfect on Covert).
+- **P2, dressing.** Eleven clocks, the coats, the board of times, the X-ray, the wedding, lost property, a spare plywood man; lit signs over both buttons and by the camera; Pemberton's coat scorched and patched. Theme `trial` (118 bpm, a music box). Quill's lines voiced.
+- **P3, two hostile reviews** by agents who didn't build it (28 Dec 2026), 26 findings; `TrialReviewTests` holds the ones that can be tested.
+  - *Faults, all eleven fixed:* shut in beyond Pemberton's door after failing in it; a captor's stray round blamed on the player (guards' rounds now spare the two of them, D-367); a blow at Quill or Pemberton cost nothing; the player could be killed after winning; Quill's last words cut off on Covert and at the end; the wrong objective failed; the camera's catch put down to Pemberton; two seconds free of the beams after failing; the last board left standing; the camera could be shot out.
+  - *Look and feel, nearly all done:* the red button explained too late; the green one invisible (sign, prompt, more light); notices and pictures cropped or unreadable; "RADIO:" for a man Eaglet knows; Pemberton too like Quill; targets small and dim; the first target up before Quill had finished; nothing made of the board of times; the way out of the hall. Their best idea is in: **Pemberton waves** when he sees you, and again when he is freed.
+  - *Not done:* the bookcase inside the parlour's door still fills the view. A gap in it would let Pemberton see whoever came in, so it has a notice instead.
 
 ## Feedback
 
 ## Result
+
+Built 28 Dec 2026, unattended, and ready for Gavin to play: `--bay trial`, or the desk. To begin at the rescue: `--bay trial --worked range,beams,parlour,last`.
+
+Bots doing the rescue alone get through 12, 11 and 11 times in 12 (average on Agent, good on Secret, near-perfect on Covert), mostly in 50 to 65 s of the 120, 100 and 85 they have. No bot plays the mission from start to finish in one go: each test and the rescue are proved apart.
+
+**Not seen on screen:** anything moving; the beams putting a man down; the wave; Quill's closing lines. **Not heard by Claude:** the theme and the voices.

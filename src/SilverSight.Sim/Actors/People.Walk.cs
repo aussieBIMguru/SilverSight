@@ -163,7 +163,7 @@ public sealed partial class People
         float walked = Vector2.Distance(plan, from) / stepSeconds;
         if (walked < 0.2f)
         {
-            _figures.Play(person.Figure, Idle, 0.25f, restart: false);
+            _figures.Play(person.Figure, person.Standing ?? Idle, 0.25f, restart: false);
             return;
         }
 

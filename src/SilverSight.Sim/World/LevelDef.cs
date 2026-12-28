@@ -479,7 +479,11 @@ public enum ButtonAction
 /// <param name="Position">Where its middle is.</param>
 /// <param name="Action">What it does.</param>
 /// <param name="Texture">Texture name for its face.</param>
-public sealed record ButtonDef(string Id, string Room, Vector3 Position, ButtonAction Action, string Texture);
+public sealed record ButtonDef(string Id, string Room, Vector3 Position, ButtonAction Action, string Texture)
+{
+    /// <summary>What the screen says it would do, in capitals, while it would do something; empty says nothing.</summary>
+    public string Prompt { get; init; } = string.Empty;
+}
 
 /// <summary>How a moving light moves.</summary>
 public enum MovingLightKind

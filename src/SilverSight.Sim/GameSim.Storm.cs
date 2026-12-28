@@ -159,6 +159,11 @@ public sealed partial class GameSim
                 }
             }
 
+            if (cue.InTime is bool wanted && wanted != (Mission.Stats.Seconds <= Level.Def.Mission!.TargetSeconds))
+            {
+                continue;
+            }
+
             if (cue.OnlyAfter is string first && Mission.StateOf(first) != ObjectiveState.Done)
             {
                 continue;

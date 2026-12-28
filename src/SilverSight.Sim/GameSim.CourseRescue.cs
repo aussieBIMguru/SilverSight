@@ -12,7 +12,8 @@ namespace SilverSight.Sim;
 // the player by and put a man down, and boards that come up among real men.
 public sealed partial class GameSim
 {
-    private bool _rescueOn;
+    private const float WavesAfterSeconds = 0.8f;
+    private bool _rescueOn, _waved;
     private double _rescueWonAt = -1.0;
     private float _beamsFor, _beamsRest, _boardIn;
     private int _boardTurn;
@@ -27,7 +28,7 @@ public sealed partial class GameSim
     public int BeamedMen { get; private set; }
 
     /// <summary>Whether the last word of the rescue is still being said.</summary>
-    private bool CourseClosing => Level.Def.Mission?.Course?.Rescue is { ClosingSeconds: > 0f } rescue
+    internal bool CourseClosing => Level.Def.Mission?.Course?.Rescue is { ClosingSeconds: > 0f } rescue
         && Mission.StateOf(rescue.Until) == ObjectiveState.Done && (_rescueWonAt < 0.0 || Seconds < _rescueWonAt + rescue.ClosingSeconds);
 
     private void StepCourseRescue(CourseDef course, float stepSeconds)
@@ -45,6 +46,20 @@ public sealed partial class GameSim
         if (_rescueWonAt < 0.0 && Mission.StateOf(rescue.Until) == ObjectiveState.Done)
         {
             _rescueWonAt = Seconds;
+        }
+
+        // Once they have got their hands back.
+        if (_rescueWonAt >= 0.0 && !_waved && Seconds >= _rescueWonAt + WavesAfterSeconds)
+        {
+            _waved = true;
+            if (rescue.Waves is string glad && FigureIndex(glad) is >= 0 and int waving && Figures.States[waving] is { IsDown: false })
+            {
+                Figures.Play(waving, EndingClips.Wave, 0.3f);
+                if (People.PersonOf(waving) is Person person)
+                {
+                    person.Standing = EndingClips.Wave;
+                }
+            }
         }
 
         _beamsRest = MathF.Max(0f, _beamsRest - stepSeconds);

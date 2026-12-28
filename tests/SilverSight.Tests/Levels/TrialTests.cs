@@ -151,7 +151,7 @@ public sealed class TrialTests(ITestOutputHelper output)
         Assert.Equal(1, sim.StationFailures);
         Assert.False(sim.Guards.AlarmOn);
         Assert.Equal(ends, sim.CourseLost);
-        ChambersRun.Run(sim, 7f);
+        ChambersRun.Run(sim, 16f);
         Assert.Equal(ends ? MissionOutcome.Failed : MissionOutcome.Playing, sim.Mission.Outcome);
         if (!ends)
         {
@@ -229,7 +229,7 @@ public sealed class TrialTests(ITestOutputHelper output)
         ChambersRun.Run(sim, 1f);
         Assert.True(sim.CourseLost);
         Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
-        ChambersRun.Run(sim, 6f);
+        ChambersRun.Run(sim, 17f);
         Assert.Equal(MissionOutcome.Failed, sim.Mission.Outcome);
         output.WriteLine(sim.Mission.FailedBecause ?? "no reason given");
     }

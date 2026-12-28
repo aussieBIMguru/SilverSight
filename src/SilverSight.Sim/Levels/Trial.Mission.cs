@@ -19,13 +19,16 @@ public static partial class Trial
     private static readonly RadioCueDef[] Cues =
     [
         new("Ah, there you are. I'll come back when I know I'm in safe hands. Sparrow's were. Let's have a look at yours.") { Rooms = [Hall], NotBefore = 1.5f, UnlessDone = RangeTest },
-        new("Save me! There are men in my office. They've got me, and they've got Pemberton!") { WhenDone = "last", AfterSeconds = 1.5f, CutsIn = true },
-        new("Forget the last test. I had one planned, and I find I'd much rather be alive. Back the way you came, quick as you like!") { WhenDone = "last", AfterSeconds = 8f },
-        new("The beams know you now. Press the red button before you go in, and they'll only mind the company.") { Rooms = [Tray], OnlyAfter = "last", UnlessDone = "save" },
+        new("Save me! There are men in my office. They've got me, and they've got Pemberton!") { WhenDone = "last", AfterSeconds = 1.5f, CutsIn = true, UnlessDone = "save" },
+        new("Forget the last test. I find I'd much rather be alive. Back the way you came!") { WhenDone = "last", AfterSeconds = 7f, CutsIn = true, UnlessDone = "save" },
+        new("The red button! The beams know you now. They'll only mind the company.") { CutsIn = true, Rooms = [Tray], OnlyAfter = "last", UnlessDone = "save" },
         new("My plywood is still going up and down. Shoot the ones that shoot back.") { Rooms = [Mat, Lane], OnlyAfter = "last", UnlessDone = "save" },
-        new("They're looking right at you, and all they see is a mirror. Press the green button.") { Rooms = [Gallery], UnlessDone = "save" },
-        new("Well! You've proved yourself in the lab as well as the field. Pemberton is applauding, as best he can.") { WhenDone = "save", AfterSeconds = 0.6f, CutsIn = true },
-        new("I'm coming with you. Back to the agency, wherever it's parked this week, and we'll bring the fight to the Meridian.") { WhenDone = "save", AfterSeconds = 8.4f },
+        new("The door marked private. Just this once, it means you.") { CutsIn = true, Rooms = [Hall], OnlyAfter = "last", UnlessDone = "save" },
+        new("They're looking right at you, and all they see is a mirror. Press the green button.") { CutsIn = true, Rooms = [Gallery], UnlessDone = "save" },
+        new("Well! You've proved yourself in the lab as well as the field. Pemberton is waving, as best he can.") { WhenDone = "save", AfterSeconds = 0.6f, CutsIn = true },
+        new("Quicker than Sparrow! I shall have to dust a different name.") { WhenDone = "save", AfterSeconds = 6f, InTime = true },
+        new("Sparrow was quicker. Sparrow was not, however, asked to save my life.") { WhenDone = "save", AfterSeconds = 6f, InTime = false },
+        new("I'm coming with you. Back to the agency, and we'll bring the fight to the Meridian.") { WhenDone = "save", AfterSeconds = 9f },
     ];
 
     private static MissionDef Mission() => new("Trial")
@@ -50,6 +53,7 @@ public static partial class Trial
         TargetSeconds = SparrowsSeconds,
         RadioVoice = Raid.QuillVoice,
         RadioTakesTurns = true,
+        RadioCaption = "QUILL",
         FullMusicFrom = "last",
         BadgesNotOffered = [BadgeKind.NeverSeen, BadgeKind.NoKills],
         Course = Course(),
@@ -61,7 +65,7 @@ public static partial class Trial
                 StartSeconds = RescueSeconds, After = "last", AfterSeconds = 4f, Stops = "save", Fails = "save", Why = "THEY HAVE TAKEN QUILL", WarnAt = [60f, 30f, 10f], EndsAfterSeconds = 4f,
             },
         ],
-        PowerCuts = [new PowerCutDef("trial") { After = "last", AmbientShare = 0.8f, Rooms = [Hall, Line, Lane, Mat, Grid, Tray, Parlour, Passage], Keeps = ["lane.lamp2", "lane.lamp4", "lane.lamp6", "line.lamp2", "parlour.lamp2", "parlour.lamp3", "mat.lamp1", "grid.lamp2", "tray.lamp1", "hall.lamp2", "passage.lamp1"], Message = "THE LIGHTS HAVE GONE" }],
+        PowerCuts = [new PowerCutDef("trial") { After = "last", AmbientShare = 0.8f, Rooms = [Hall, Line, Lane, Mat, Grid, Tray, Parlour, Passage], Keeps = ["lane.lamp2", "lane.lamp4", "lane.lamp6", "line.lamp2", "parlour.lamp2", "parlour.lamp3", "mat.lamp1", "grid.lamp1", "grid.lamp2", "tray.lamp1", "hall.lamp2", "passage.lamp1"], Message = "THE LIGHTS HAVE GONE" }],
         Unlocks = [new UnlockDef("last", GalleryDoor, 0f)],
         Cues = Cues,
         Objectives =
@@ -71,7 +75,7 @@ public static partial class Trial
             new ObjectiveDef(ParlourTest, ObjectiveKind.Station, "Get past Pemberton without being seen") { Targets = [ParlourTest], After = GridTest },
             new ObjectiveDef("last", ObjectiveKind.Reach, "Go to the last test") { Targets = [Last], After = ParlourTest },
             new ObjectiveDef("save", ObjectiveKind.Rescue, "Save Quill and Pemberton") { Targets = [QuillHeld, PembertonHeld], After = "last" },
-            new ObjectiveDef("pemberton", ObjectiveKind.Avoid, "Don't harm Pemberton. That's Quill's job") { Rule = AvoidRule.HarmCivilian },
+            new ObjectiveDef("pemberton", ObjectiveKind.Avoid, "Don't harm Pemberton. That's Quill's job") { Rule = AvoidRule.HarmCivilian, Except = [QuillHeld] },
         ],
     };
 }

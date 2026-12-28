@@ -87,7 +87,7 @@ public sealed partial class GameSim
                 continue;
             }
 
-            if (hitFigure && StandoffSpares(figure))
+            if (hitFigure && (StandoffSpares(figure) || CourseSpares(figure)))
             {
                 continue;
             }
@@ -187,8 +187,9 @@ public sealed partial class GameSim
     /// <param name="cause">What to call it if it kills (<see cref="DeathCauses"/>).</param>
     private void HurtPlayer(float damage, Vector3 towardsHarm, Vector3 point, bool wound = true, string cause = DeathCauses.Gunfire)
     {
-        if (Jumping)
+        if (Jumping || CourseClosing)
         {
+            // It is won, and only the last word is still being said (TRIAL).
             // Over the edge is away: a man shooting down from the parapet must not take that back.
             return;
         }

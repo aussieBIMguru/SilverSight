@@ -283,6 +283,13 @@ Gavin's three notes from playing the whole game on Secret Agent were R39 and are
 - They say nothing new: no line for "hold here" or "with me".
 - `People.cs`, `LaunchOptions.cs`, `Figures.cs` and `WeaponDefinition.cs` are past 500 lines: split when next touched.
 
+## Left by R47 (28 Dec 2026)
+
+- **For Gavin to judge in play:** the rescue's clock (120, 100, 85 s), how long each target stays up, and whether Covert Agent's one mistake is fair in Pemberton's room.
+- The bookcase inside the parlour's door fills the view as you come in.
+- The board in the hall never shows Eaglet's own time; only Quill speaks of it.
+- No bot plays TRIAL from start to finish in one go.
+
 ## Left by R46 (28 Dec 2026)
 
 - **Idea worth asking Gavin about:** a lever in the signal cabin that holds a train at red, or sends one early at men on the line.

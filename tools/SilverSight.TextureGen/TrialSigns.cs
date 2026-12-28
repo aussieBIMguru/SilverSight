@@ -136,11 +136,57 @@ internal static class TrialSigns
         return canvas.Quantise([frame, mount, grey, dark, white, skin, smoke]);
     }
 
+    /// <summary>A lit sign: one word in tubes on black, in the top of the texture, since it hangs wider than it is high.</summary>
+    /// <param name="word">Up to six letters.</param>
+    /// <param name="colour">The colour of the tubes.</param>
+    public static Canvas LitSign(string word, int colour)
+    {
+        Rgba black = C(0x100E0C), edge = C(0x4A443A), lit = C(colour);
+        Canvas canvas = new(S, S, black);
+        canvas.Rect(0, 0, S, 1, edge).Rect(0, 24, S, 1, edge).Rect(0, 0, 1, 25, edge).Rect(S - 1, 0, 1, 25, edge);
+        RaidPainters.Word(canvas, word, (S - word.Length * 8 + 2) / 2, 7, 2, lit);
+        return canvas.Quantise([black, edge, lit]);
+    }
+
+    /// <summary>Pemberton's coat: white once, scorched at the shoulder and the hem, with a patch that nobody matched.</summary>
+    public static Canvas SingedCoat() => Singe(PeoplePainters.CoatWhite(), patched: true);
+
+    /// <summary>The same cloth for his sleeves and skirts.</summary>
+    public static Canvas SingedCloth() => Singe(PeoplePainters.ClothWhite(), patched: false);
+
+    private static Canvas Singe(Canvas coat, bool patched)
+    {
+        Rgba soot = C(0x3A2A20), scorch = C(0x8A6238), patch = C(0xB04A34), stitch = C(0xE8D890);
+        int wide = coat.Width, high = coat.Height;
+        for (int y = 0; y < high; y++)
+        {
+            for (int x = 0; x < wide; x++)
+            {
+                // Burnt from the hem up and from one shoulder down, ragged at the edge.
+                float ragged = Noise.Hash(x / 2, y / 2, 4711) * high * 0.16f;
+                float hem = y - high * 0.86f + ragged, shoulder = high * 0.26f - (x + y) + ragged;
+                float burnt = MathF.Max(hem, patched ? shoulder : -1f);
+                if (burnt > 0f)
+                {
+                    coat[x, y] = burnt > high * 0.09f ? soot : scorch;
+                }
+            }
+        }
+
+        if (patched)
+        {
+            int px = wide * 5 / 8, py = high / 2, size = wide / 5;
+            coat.Rect(px - 1, py - 1, size + 2, size + 2, stitch).Rect(px, py, size, size, patch);
+        }
+
+        return coat;
+    }
+
     /// <summary>A big round button in a steel box, the sort that does something.</summary>
     /// <param name="colour">Its colour.</param>
     public static Canvas BigButton(int colour)
     {
-        Rgba steel = C(0x6A7074), light = steel.Scaled(1.4f), dark = steel.Scaled(0.45f), cap = C(colour), shine = cap.Scaled(1.5f), under = cap.Scaled(0.55f);
+        Rgba steel = C(0x6A7074), light = steel.Scaled(1.4f), dark = steel.Scaled(0.45f), cap = C(colour), shine = cap.Scaled(1.9f), under = cap.Scaled(0.55f);
         Canvas canvas = new Canvas(32, 32, steel).Panel(0, 0, 32, 32, steel, light, dark);
         canvas.Disc(16f, 16f, 11.5f, dark).Disc(16f, 16f, 10f, under).Disc(16f, 15f, 9f, cap).Disc(13f, 11f, 2.2f, shine);
         return canvas.Quantise([steel, light, dark, cap, shine, under]);

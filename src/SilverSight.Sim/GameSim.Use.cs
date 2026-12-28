@@ -50,33 +50,7 @@ public sealed partial class GameSim
     {
         PlayerTuning tuning = Player.Tuning;
         Vector3 eye = Player.Eye;
-        Vector3 forward = Spectator.Forward(Player.Yaw, 0f);
-
-        int button = -1;
-        float nearest = tuning.UseReach;
-        for (int i = 0; i < Level.Def.Buttons.Count; i++)
-        {
-            Vector3 to = Level.Def.Buttons[i].Position - eye;
-            float distance = to.Length();
-            Vector3 flat = new(to.X, 0f, to.Z);
-            bool ahead = flat.LengthSquared() < 0.01f || Vector3.Dot(Vector3.Normalize(flat), forward) >= tuning.UseConeCosine;
-
-            // An alarm button with no alarm ringing has nothing for the player to do: it must not take
-            // the press from the door beside it. (TRAIN's first door forward had one in its doorway
-            // and would not open: second review, 24 Dec 2026.)
-            if (Level.Def.Buttons[i].Action == ButtonAction.Alarm && !Guards.AlarmOn && !Guards.IsAlarmButtonBroken(i))
-            {
-                continue;
-            }
-
-            if (distance < nearest && ahead
-                && Level.HasLineOfSight(State, eye, Level.Def.Buttons[i].Position - Vector3.Normalize(to) * ButtonSightStopsShort, Player.Room))
-            {
-                nearest = distance;
-                button = i;
-            }
-        }
-
+        int button = ButtonAhead();
         if (button >= 0)
         {
             PressButton(button);
@@ -116,6 +90,45 @@ public sealed partial class GameSim
         }
 
         return true;
+    }
+
+    /// <summary>What Use would do at the button ahead, where it says so (<see cref="ButtonDef.Prompt"/>) and would do it now.</summary>
+    public Gear.UsePrompt ButtonPrompt => CourseRescueOn && ButtonAhead() is >= 0 and int button && Level.Def.Buttons[button] is { Prompt.Length: > 0 } def
+        && (def.Action == ButtonAction.Beams ? _beamsFor <= 0f && _beamsRest <= 0f : def.Action != ButtonAction.Guns || !_gunsOn)
+            ? new Gear.UsePrompt(def.Prompt, 0f, true) : Gear.UsePrompt.None;
+
+    /// <summary>The nearest button within reach and ahead of the player, or -1.</summary>
+    private int ButtonAhead()
+    {
+        PlayerTuning tuning = Player.Tuning;
+        Vector3 eye = Player.Eye;
+        Vector3 forward = Spectator.Forward(Player.Yaw, 0f);
+        int button = -1;
+        float nearest = tuning.UseReach;
+        for (int i = 0; i < Level.Def.Buttons.Count; i++)
+        {
+            Vector3 to = Level.Def.Buttons[i].Position - eye;
+            float distance = to.Length();
+            Vector3 flat = new(to.X, 0f, to.Z);
+            bool ahead = flat.LengthSquared() < 0.01f || Vector3.Dot(Vector3.Normalize(flat), forward) >= tuning.UseConeCosine;
+
+            // An alarm button with no alarm ringing has nothing for the player to do: it must not take
+            // the press from the door beside it. (TRAIN's first door forward had one in its doorway
+            // and would not open: second review, 24 Dec 2026.)
+            if (Level.Def.Buttons[i].Action == ButtonAction.Alarm && !Guards.AlarmOn && !Guards.IsAlarmButtonBroken(i))
+            {
+                continue;
+            }
+
+            if (distance < nearest && ahead
+                && Level.HasLineOfSight(State, eye, Level.Def.Buttons[i].Position - Vector3.Normalize(to) * ButtonSightStopsShort, Player.Room))
+            {
+                nearest = distance;
+                button = i;
+            }
+        }
+
+        return button;
     }
 
     /// <summary>A door that takes longer than this to open is a motor's, not a hand's: Use does not turn it back, in seconds.</summary>

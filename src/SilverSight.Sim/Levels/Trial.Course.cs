@@ -37,7 +37,7 @@ public static partial class Trial
         {
             (float x, float z, _) = BoardPlaces[i];
             Board($"board.{i}.body", new Vector3(x - 0.3f, 0.02f, z - 0.025f), new Vector3(x + 0.3f, 1.4f, z + 0.025f), $"board_body_{i % 2 + 1}", 1.4f);
-            Board($"board.{i}.head", new Vector3(x - 0.17f, 1.4f, z - 0.03f), new Vector3(x + 0.17f, 1.8f, z + 0.03f), $"board_face_{i % 4 + 1}", 0.4f);
+            Board($"board.{i}.head", new Vector3(x - 0.25f, 1.4f, z - 0.03f), new Vector3(x + 0.25f, 1.9f, z + 0.03f), $"board_face_{i % 4 + 1}", 0.5f);
         }
 
         void Board(string id, Vector3 min, Vector3 max, string texture, float metres) =>
@@ -89,15 +89,15 @@ public static partial class Trial
 
     private static void BuildGear(LevelBuilder b)
     {
-        b.Weapon("tray.cricket", Tray, new Vector3(40.2f, 0.92f, -34.4f), Weapons.Arsenal.Cricket.Id);
-        b.Weapon("tray.blinker", Tray, new Vector3(41.4f, 0.92f, -34.4f), Weapons.Arsenal.Blinker.Id);
-        b.Device(new DeviceDef { Id = Camera, Room = Parlour, Position = new Vector3(36f, Top - 0.35f, -10.25f), Kind = DeviceKind.Camera, YawDegrees = FaceNorth, SweepDegrees = 50f, RangeMetres = 11f, ConeDegrees = 46f, PeriodSeconds = 8f });
-        b.Button(BeamButton, Tray, new Vector3(38.46f, 1.25f, -33f), ButtonAction.Beams, "button_red");
-        b.Button(GunButton, Gallery, new Vector3(14.94f, 1.25f, 5.86f), ButtonAction.Guns, "button_green");
+        b.Weapon("tray.cricket", Tray, new Vector3(40.2f, 0.89f, -34.4f), Weapons.Arsenal.Cricket.Id);
+        b.Weapon("tray.blinker", Tray, new Vector3(41.4f, 0.89f, -34.4f), Weapons.Arsenal.Blinker.Id);
+        b.Device(new DeviceDef { Id = Camera, Room = Parlour, Position = new Vector3(36f, Top - 0.35f, -10.25f), Kind = DeviceKind.Camera, YawDegrees = FaceNorth, SweepDegrees = 50f, RangeMetres = 11f, ConeDegrees = 46f, PeriodSeconds = 8f, Armoured = true });
+        b.Button(BeamButton, Tray, new Vector3(38.46f, 1.25f, -33f), ButtonAction.Beams, "button_red", "TURN THE BEAMS ON THEM");
+        b.Button(GunButton, Gallery, new Vector3(14.94f, 1.25f, 5.86f), ButtonAction.Guns, "button_green", "WAKE THE GUNS");
         b.Item("last.vest", Last, new Vector3(37.2f, 0f, 8.2f), ItemKind.Armour);
         b.Item("mat.vest", Mat, new Vector3(5f, 0f, -33.4f), ItemKind.Armour);
-        b.Weapon("last.krieg", Last, new Vector3(34.9f, 0.82f, 8.3f), "krieg");
-        b.Item(Ledger, Mat, new Vector3(12.9f, 0.9f, -33.6f), ItemKind.Quest);
+        b.Weapon("last.krieg", Last, new Vector3(34.42f, 0.82f, 8.3f), "krieg");
+        b.Item(Ledger, Mat, new Vector3(4.4f, 0.05f, -28.9f), ItemKind.Quest);
     }
 
     private static CourseDef Course() => new(
@@ -105,12 +105,13 @@ public static partial class Trial
         new RangeDef(RangeTest, Line, RangeGate, Boards, BoardOrder)
         {
             Room = Lane,
+            FirstSeconds = 9.5f,
             Begins = "Let's begin with a bit of target practice. Eyes on the prize. The prize is their heads, so do be brutal.",
             Fails =
             [
                 "Butterfingers, or trigger fingers? Neither is good enough. Again.",
                 "Pemberton scored better, and he was making the tea. Again.",
-                "They're plywood, Eaglet. They can't dodge. Again.",
+                "They're plywood, Eaglet. Only two of them can dodge. Again.",
             ],
             FailsForGood = "Butterfingers. Sparrow never needed a second go, so I never built one. Good night, Eaglet.",
             Why = "TOO FEW TARGETS HIT",
@@ -126,7 +127,7 @@ public static partial class Trial
                 "I borrowed that beam from a bank. They were careless too. Back to the mat.",
                 "Pemberton would like to know if you did that on purpose. Back to the mat.",
             ],
-            FailsForGood = "Broken. A real one rings a bell, and nobody asks you to try again. Good night, Eaglet.",
+            FailsForGood = "Broken. A real one rings a bell, and nobody asks you to try again. Mind the step on your way out.",
             Why = "A BEAM WAS BROKEN",
             Passes = "Not a single beam broken. I shall have to make it harder. On we go!",
             Again = "THE BEAMS ARE BACK ON",
@@ -140,25 +141,31 @@ public static partial class Trial
                 "He says he saw you again. He's keeping a tally on his sleeve. The empty one. Again, please.",
                 "Pemberton waved that time. You might have waved back. Again, please.",
             ],
-            CameraFails = "That was the camera, not Pemberton. He's thrilled. Again, please.",
-            FailsForGood = "Pemberton assures me he saw you, and I've only his word and yours. I'm taking his. Good night, Eaglet.",
+            CameraFails =
+            [
+                "That was the camera, not Pemberton. He's thrilled. Again, please.",
+                "The camera again. It never blinks. That was rather the point of the Blinker.",
+            ],
+            CameraFailsForGood = "That was the camera. It has no sense of humour, and today neither have I. Off you go, Eaglet.",
+            FailsForGood = "Pemberton assures me he saw you, and I've only his word and yours. I'm taking his. He's very upset for you.",
             Why = "YOU WERE SEEN",
-            Passes = "So gadgets come as naturally to the Eaglet as to the Sparrow. There are many more where those came from. Most of them work.",
+            Passes = "Gadgets come as naturally to the Eaglet as to the Sparrow. There are many more. Most of them work.",
             Again = "PEMBERTON HAS HIS EYES SHUT UNTIL YOU GO IN",
         },
     ])
     {
         Hosts =
         [
-            new CourseHostDef([Pemberton, PembertonHeld], "Pemberton is mine to test with, not yours. I can't trust you, Eaglet. Sorry.", "YOU HARMED PEMBERTON"),
-            new CourseHostDef([QuillHeld], "Ow. That was me, Eaglet. I can't trust you. Also, ow.", "YOU HARMED QUILL"),
+            new CourseHostDef([Pemberton, PembertonHeld], "Pemberton is mine to test with, not yours. I can't trust you, Eaglet. Sorry.", "YOU HARMED PEMBERTON") { Breaks = "pemberton" },
+            new CourseHostDef([QuillHeld], "Ow. That was me, Eaglet. I can't trust you. Also, ow.", "YOU HARMED QUILL") { Breaks = "save" },
         ],
         Rescue = new CourseRescueDef("last", "save")
         {
             Leave = [Pemberton],
             Come = [QuillHeld, PembertonHeld],
             Posts = [Intruders],
-            ClosingSeconds = 17f,
+            ClosingSeconds = 24f,
+            Waves = PembertonHeld,
             Guns = new GunneryDef(Office, Gallery, OfficeDoor, [QuillHeld, PembertonHeld])
             {
                 OnLine = "Those are my guns. Look at a man, and they'll do the rest. Do not look at Pemberton!",

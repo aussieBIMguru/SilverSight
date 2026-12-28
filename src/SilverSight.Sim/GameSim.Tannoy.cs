@@ -62,8 +62,8 @@ public sealed partial class GameSim
             _radioWaiting.Dequeue();
         }
 
-        // Somebody breaking in doesn't wait for the other to finish.
-        if (_radioWaiting.Count > 0 && Seconds >= (_radioWaiting.Peek() == _cutsIn ? _cutInAt : _airClearAt))
+        // Somebody breaking in doesn't wait for the other to finish, and nor does whatever is ahead of them in the queue.
+        if (_radioWaiting.Count > 0 && Seconds >= (_cutsIn is not null && _radioWaiting.Contains(_cutsIn) ? _cutInAt : _airClearAt))
         {
             Messages.Add(_radioWaiting.Dequeue());
         }

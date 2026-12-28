@@ -67,6 +67,12 @@ public sealed partial class GameSim
             SetUpCourse(course);
         }
 
+        // A board on its way down goes on down, whatever has become of the test.
+        if (_range is not null && (!_rescueOn || CourseLost) && StationOf(_range.Id) != StationStage.Running)
+        {
+            MoveBoards(stepSeconds);
+        }
+
         if (CourseLost)
         {
             if (Seconds >= _courseEndsAt)
@@ -158,11 +164,18 @@ public sealed partial class GameSim
 
                 break;
 
+            // The gate shuts on whoever fails, but politely: they may have been in it, and must be able to come back.
+            case StationStage.Failed when BeyondOf(station) is string beyond && GateOf(station) is >= 0 and int gate && State.DoorLocked[gate] == PlayerIn(beyond):
+                HoldGate(station, locked: !PlayerIn(beyond));
+                break;
+
             case StationStage.Running:
                 RunStation(course, index, station, stepSeconds);
                 break;
         }
     }
+
+    private static string? BeyondOf(StationDef station) => station is GridDef grid ? grid.Beyond : (station as WatchedDef)?.Beyond;
 
     private void BeginStation(StationDef station, bool again)
     {
@@ -173,6 +186,7 @@ public sealed partial class GameSim
                 break;
             case GridDef grid:
                 HoldBeams(grid.Lasers, off: false);
+                Devices.WatchBeamsAfresh();
                 HoldGate(station, locked: false);
                 break;
             case WatchedDef watched:
@@ -199,7 +213,7 @@ public sealed partial class GameSim
                 }
                 else if (result == RoundResult.TooFew)
                 {
-                    FailStation(course, index, station);
+                    FailStation(course, index, station, station.Fails, station.FailsForGood);
                 }
 
                 break;
@@ -207,7 +221,7 @@ public sealed partial class GameSim
             case GridDef grid when Devices.LaserTrips != _tripsSeen:
                 HoldBeams(grid.Lasers, off: true);
                 HoldGate(station, locked: true);
-                FailStation(course, index, station);
+                FailStation(course, index, station, station.Fails, station.FailsForGood);
                 break;
 
             case GridDef grid when PlayerIn(grid.Beyond):
@@ -218,8 +232,9 @@ public sealed partial class GameSim
             case WatchedDef watched when Guards.WatcherSaw(watched.Watcher) || Devices.CameraCatches != _catchesSeen:
                 bool camera = !Guards.WatcherSaw(watched.Watcher);
                 Guards.SetWatching(watched.Watcher, false);
+                Guards.Wave(watched.Watcher, watched.WavesFor);
                 HoldGate(station, locked: true);
-                FailStation(course, index, station, camera ? watched.CameraFails : string.Empty);
+                FailStation(course, index, station, camera ? watched.CameraFails : station.Fails, camera ? watched.CameraFailsForGood : station.FailsForGood);
                 break;
 
             case WatchedDef watched when PlayerIn(watched.Beyond):
@@ -241,26 +256,20 @@ public sealed partial class GameSim
         }
     }
 
-    private void FailStation(CourseDef course, int index, StationDef station, string instead = "")
+    private void FailStation(CourseDef course, int index, StationDef station, string[] lines, string lastWord)
     {
         _stations![index] = StationStage.Failed;
         StationFailures++;
         Events.Add(new SimEvent(SimEventKind.StationFailed, index, Player.Position));
         if (CourseStrict(course))
         {
-            EndCourse(course, station.FailsForGood, station.Why);
+            EndCourse(course, lastWord, station.Why);
             return;
         }
 
-        if (instead.Length > 0)
+        if (lines.Length > 0)
         {
-            SayOnTheAir(instead);
-            return;
-        }
-
-        if (station.Fails.Length > 0)
-        {
-            SayOnTheAir(station.Fails[Math.Min(_stationFails![index], station.Fails.Length - 1)]);
+            SayOnTheAir(lines[Math.Min(_stationFails![index], lines.Length - 1)]);
         }
 
         _stationFails![index]++;
@@ -269,7 +278,8 @@ public sealed partial class GameSim
     /// <summary>The mission is lost; it ends when the last word on it has been heard.</summary>
     private void EndCourse(CourseDef course, string line, string why)
     {
-        (_courseEndsAt, _courseEndsFor) = (Seconds + course.EndsAfterSeconds, why);
+        // Counted from when it starts: whoever is speaking is let finish their sentence.
+        (_courseEndsAt, _courseEndsFor) = (Math.Max(Seconds, _cutInAt) + course.EndsAfterSeconds, why);
         SayOnTheAir(line);
     }
 
@@ -284,11 +294,49 @@ public sealed partial class GameSim
                 FigureState body = Figures.States[figure];
                 bool hurt = body.Health < _hostHealth![h][i] || body.KnockedOut;
                 _hostHealth[h][i] = body.Health;
-                if (hurt && !body.Absent && !Mission.GuardHitNow(figure, Tick))
+                if (!hurt || body.Absent)
                 {
-                    EndCourse(course, course.Hosts[h].Line, course.Hosts[h].Why);
+                    continue;
+                }
+
+                // The guards' rounds land after this in a step, so theirs is the step before's.
+                if (!Mission.GuardHitNow(figure, Tick) && !Mission.GuardHitNow(figure, Tick - 1))
+                {
+                    EndForHarming(course, course.Hosts[h]);
                     return;
                 }
+            }
+        }
+    }
+
+    /// <summary>Whether a guard's round is let pass somebody the player answers for: nobody should lose for where a captor was pointing.</summary>
+    private bool CourseSpares(int figure)
+    {
+        for (int h = 0; h < (_hostFigures?.Length ?? 0); h++)
+        {
+            if (Array.IndexOf(_hostFigures![h], figure) >= 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void EndForHarming(CourseDef course, CourseHostDef host)
+    {
+        EndCourse(course, host.Line, host.Why);
+        Mission.FailByClock(this, host.Breaks, host.Why);
+    }
+
+    /// <summary>A blow that does no harm to anybody else is still harm to somebody the player was told not to touch.</summary>
+    private void NoteBlow(int figure)
+    {
+        for (int h = 0; !CourseLost && h < (_hostFigures?.Length ?? 0); h++)
+        {
+            if (Array.IndexOf(_hostFigures![h], figure) >= 0 && Level.Def.Mission?.Course is CourseDef course)
+            {
+                EndForHarming(course, course.Hosts[h]);
             }
         }
     }

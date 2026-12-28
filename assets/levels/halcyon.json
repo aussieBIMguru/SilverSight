@@ -7793,49 +7793,56 @@
         "Room": "range",
         "Position": [21.97, 1.3, 14.2],
         "Action": "Hurt",
-        "Texture": "button_hurt"
+        "Texture": "button_hurt",
+        "Prompt": ""
       },
       {
         "Id": "range.button.heal",
         "Room": "range",
         "Position": [21.97, 1.3, 15.2],
         "Action": "Heal",
-        "Texture": "button_heal"
+        "Texture": "button_heal",
+        "Prompt": ""
       },
       {
         "Id": "range.button.armour",
         "Room": "range",
         "Position": [21.97, 1.3, 16.2],
         "Action": "Armour",
-        "Texture": "button_armour"
+        "Texture": "button_armour",
+        "Prompt": ""
       },
       {
         "Id": "range.button.ammo",
         "Room": "range",
         "Position": [21.97, 1.3, 17.2],
         "Action": "Ammo",
-        "Texture": "button_ammo"
+        "Texture": "button_ammo",
+        "Prompt": ""
       },
       {
         "Id": "alarm.corridor",
         "Room": "corridor",
         "Position": [13.97, 1.3, -0.2],
         "Action": "Alarm",
-        "Texture": "button_hurt"
+        "Texture": "button_hurt",
+        "Prompt": ""
       },
       {
         "Id": "alarm.deck",
         "Room": "deck.4",
         "Position": [14.33, 1.3, 3.4],
         "Action": "Alarm",
-        "Texture": "button_hurt"
+        "Texture": "button_hurt",
+        "Prompt": ""
       },
       {
         "Id": "wing.alarm",
         "Room": "wing.lobby",
         "Position": [-0.63, 1.3, 7.6],
         "Action": "Alarm",
-        "Texture": "button_hurt"
+        "Texture": "button_hurt",
+        "Prompt": ""
       }
     ],
     "Devices": [
@@ -8689,6 +8696,7 @@
       "FullMusicFrom": null,
       "AlarmSeconds": 0,
       "RadioTakesTurns": false,
+      "RadioCaption": null,
       "NearestSafeRoom": false,
       "Boards": [],
       "Turrets": [],

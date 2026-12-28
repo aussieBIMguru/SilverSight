@@ -27,6 +27,20 @@ public sealed partial class Guards
         ReturnToPost(index);
     }
 
+    /// <summary>He stops where he is and waves, with the arm he has.</summary>
+    internal void Wave(string id, float seconds)
+    {
+        int index = Array.FindIndex(_guards, guard => guard.Id == id);
+        if (index < 0 || _figures.States[_guards[index].Figure].IsDown || _figures.States[_guards[index].Figure].Absent)
+        {
+            return;
+        }
+
+        Halt(index);
+        (_guards[index].ReactionLeft, _guards[index].ReactionWeight) = (seconds, 0);
+        _figures.Play(_guards[index].Figure, EndingClips.Wave, 0.2f);
+    }
+
     /// <summary>Takes a guard out of the level for good, by his id. Somebody who isn't one is passed over.</summary>
     internal void SetAside(string id)
     {

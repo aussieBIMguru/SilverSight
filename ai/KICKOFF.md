@@ -66,7 +66,7 @@ Planned 27 Dec 2026 ([`ACT2.md`](ACT2.md), [`ACT2_STORY.md`](ACT2_STORY.md)). Re
 | **[R44](rounds/R44_CHAMBERS.md)** | Act Two 4: CHAMBERS ◆. The council, in the dark | Fable | Done 28 Dec 2026; played and passed by Gavin |
 | **[R45](rounds/R45_ACT_TWO_DESK.md)** | Act Two on the desk behind a switch (**done for the first four**); the first four reviewed together | Opus | The review is still to do; Gavin went on to SUBWAY first (D-350) |
 | **[R46](rounds/R46_SUBWAY.md)** | Act Two 5: SUBWAY ◆. Between the trains to Quill's door | Opus | Built 28 Dec 2026, reviewed twice; played and passed by Gavin |
-| **[R47](rounds/R47_TRIAL.md)** | Act Two 6: TRIAL ◆. Quill's three tests, then a rescue back through them | Opus | Gavin's own brief of 28 Dec 2026 |
+| **[R47](rounds/R47_TRIAL.md)** | Act Two 6: TRIAL ◆. Quill's three tests, then a rescue back through them | Opus | Built 28 Dec 2026 to Gavin's own brief, reviewed twice; to be played |
 | R48 to R52 | QUARRY, MANSION, UNDERWORKS, AIRPORT, PLANE | Fable | One at a time, each from Gavin's answers to "To settle" in `ACT2.md` §2 |
 | R53 to R57 | RETREAT, CELLS, BASE, SURFACE, BUNKER | Fable | The same |
 | R58 on | FLEDGLING, the epilogue, the second credits, balance, release 2.0.0 | | |

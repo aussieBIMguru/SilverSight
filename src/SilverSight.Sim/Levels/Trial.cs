@@ -70,14 +70,14 @@ public static partial class Trial
     {
         b.Box(Hall, 0f, 0f, 10f, 8f, 0f, Top, Home, Lit(0.3f));
         b.Box(Line, 0f, -4.8f, 16f, -0.4f, 0f, RangeTop, Tiled, Lit(0.3f));
-        b.Box(Lane, 0f, -28f, 16f, -5.2f, 0f, RangeTop, Shelter, Lit(0.26f));
+        b.Box(Lane, 0f, -28f, 16f, -5.2f, 0f, RangeTop, Shelter, Lit(0.36f));
         b.Box(Mat, 4f, -34.4f, 14f, -28.4f, 0f, Top, Shelter, Lit(0.28f));
-        b.Box(Grid, 14.4f, -35.4f, 38f, -28.4f, 0f, Top, Tiled, Lit(0.16f));
+        b.Box(Grid, 14.4f, -35.4f, 38f, -28.4f, 0f, Top, Tiled, Lit(0.2f));
         b.Box(Tray, 38.4f, -35.4f, 44.4f, -28.4f, 0f, Top, Home, Lit(0.3f));
         b.Box(Parlour, 30f, -28f, 48f, -10f, 0f, Top, Papered, Lit(0.3f));
         b.Box(Passage, 34f, -9.6f, 38f, 4f, 0f, Top, Shelter, Lit(0.26f));
         b.Box(Last, 34f, 4f, 38f, 9f, 0f, Top, Shelter, Lit(0.26f));
-        b.Box(Gallery, 10.4f, 0f, 15f, 8f, 0f, Top, Dark, Lit(0.05f));
+        b.Box(Gallery, 10.4f, 0f, 15f, 8f, 0f, Top, Dark, Lit(0.11f));
         b.Box(Office, 15.4f, 0f, 24f, 8f, 0f, Top, Dark, Lit(0.32f));
 
         b.Doorway(Hall, Line, new Vector2(5f, -0.2f), 1.3f, 2.2f, Shelter, Plain);
@@ -110,6 +110,7 @@ public static partial class Trial
         Lamps(b, Last, [36f], [7f], Top - 0.1f, Warm, 5f);
         Lamps(b, Office, [18f, 22f], [4f], Top - 0.1f, Warm, 7f);
         b.Lamp("gallery.lamp1", Gallery, new Vector3(13.6f, Top - 0.1f, 6.6f), new Vector3(0.95f, 0.8f, 0.55f), 3.4f);
+        b.Lamp("parlour.lamp.aisle", Parlour, new Vector3(46.4f, Top - 0.1f, -25.4f), Warm, 5f);
         b.Pad(StartPad, Hall, new Vector3(5f, 0f, 7.2f), FaceNorth);
     }
 

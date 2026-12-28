@@ -17,15 +17,15 @@ public sealed record CourseDef(StationDef[] Stations)
     /// <summary>People the player may not hurt at any clearance, whichever figure of them is there at the time.</summary>
     public CourseHostDef[] Hosts { get; init; } = [];
 
-    /// <summary>Seconds from the last word on a failure being said to the mission ending: long enough to hear it.</summary>
-    public float EndsAfterSeconds { get; init; } = 6f;
+    /// <summary>Seconds from the last word on a failure beginning to be said to the mission ending: long enough to hear it.</summary>
+    public float EndsAfterSeconds { get; init; } = 8f;
 
     /// <summary>What happens to the course once the tests are over, or null.</summary>
     public CourseRescueDef? Rescue { get; init; }
 
     /// <summary>Everything that can be said of it, once each: for whoever records the lines, and whoever checks they were.</summary>
     public IEnumerable<string> Lines =>
-        Stations.SelectMany(station => (string[])[station.Begins, .. station.Fails, (station as WatchedDef)?.CameraFails ?? string.Empty, station.FailsForGood, station.Passes])
+        Stations.SelectMany(station => (string[])[station.Begins, .. station.Fails, .. (station as WatchedDef)?.CameraFails ?? [], (station as WatchedDef)?.CameraFailsForGood ?? string.Empty, station.FailsForGood, station.Passes])
             .Concat(Hosts.Select(host => host.Line))
             .Concat(Rescue?.Guns is GunneryDef guns ? [guns.OnLine, guns.SpareLine, guns.ClearLine] : [])
             .Where(line => line.Length > 0).Distinct();
@@ -35,7 +35,11 @@ public sealed record CourseDef(StationDef[] Stations)
 /// <param name="Figures">Ids of the figures that are them.</param>
 /// <param name="Line">What is said over the radio when they are.</param>
 /// <param name="Why">Why the mission ended, in capitals.</param>
-public sealed record CourseHostDef(string[] Figures, string Line, string Why);
+public sealed record CourseHostDef(string[] Figures, string Line, string Why)
+{
+    /// <summary>Id of the objective that has failed when the player hurts them.</summary>
+    public string Breaks { get; init; } = string.Empty;
+}
 
 /// <summary>One test: where it starts, what is said, and the door it holds shut.</summary>
 /// <param name="Id">Stable name: an objective of kind <see cref="ObjectiveKind.Station"/> targets it.</param>
@@ -111,8 +115,14 @@ public sealed record GridDef(string Id, string Start, Vector2 Gate, string Beyon
 /// <param name="Watcher">Id of the man: a guard with <see cref="GuardDef.Watcher"/>.</param>
 public sealed record WatchedDef(string Id, string Start, Vector2 Gate, string Beyond, string Watcher) : StationDef(Id, Start, Gate)
 {
-    /// <summary>What is said when it was a camera that saw them and not the man; empty for the same as for him.</summary>
-    public string CameraFails { get; init; } = string.Empty;
+    /// <summary>What is said when it was a camera that saw them and not the man, in turn; empty for the same as for him.</summary>
+    public string[] CameraFails { get; init; } = [];
+
+    /// <summary>The same where that ends the mission.</summary>
+    public string CameraFailsForGood { get; init; } = string.Empty;
+
+    /// <summary>Seconds the man waves for when he has seen the player.</summary>
+    public float WavesFor { get; init; } = 2.6f;
 }
 
 /// <summary>
@@ -161,6 +171,9 @@ public sealed record CourseRescueDef(string After, string Until)
 
     /// <summary>Seconds between one board coming up among the men and the next.</summary>
     public float BoardEverySeconds { get; init; } = 1.7f;
+
+    /// <summary>Id of the figure who waves once it is over, or null.</summary>
+    public string? Waves { get; init; }
 
     /// <summary>The place's own guns, for the player to use at the last, or null.</summary>
     public GunneryDef? Guns { get; init; }

@@ -563,7 +563,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// Pemberton, who tested Quill's equipment (STORY §6: "a one-armed man waves in the final office
     /// scene"): a workshop coat, and an empty left sleeve.
     /// </summary>
-    public static Outfit PembertonLook { get; } = CoatMan with { Name = "pemberton", EmptySleeve = true };
+    public static Outfit PembertonLook { get; } = CoatMan with { Name = "pemberton", EmptySleeve = true, Chest = "coat_singed", Cloth = "cloth_singed" };
 
     /// <summary>One of the Meridian's shadow operatives (ACT2_STORY §2): black, a balaclava, gloves, and no badge.</summary>
     public static Outfit Shadow { get; } = new("shadow", "face_balaclava", "balaclava", null, "shadow_smock", "cloth_black", "balaclava", "boot");

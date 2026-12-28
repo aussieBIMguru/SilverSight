@@ -538,6 +538,9 @@ public sealed record MissionDef(string Title)
     /// </summary>
     public bool RadioTakesTurns { get; init; }
 
+    /// <summary>Who the subtitles say is on the radio, in capitals, where the player knows them; null for "RADIO".</summary>
+    public string? RadioCaption { get; init; }
+
     /// <summary>
     /// True where a freed hostage who goes alone makes for whichever of <see cref="SafeRooms"/> is the
     /// least walk away, not the first in the list there is a way to: a level with a way out in each

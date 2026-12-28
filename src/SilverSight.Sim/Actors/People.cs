@@ -40,6 +40,9 @@ public sealed class Person
         State = def.Role == FigureRole.Hostage ? PersonState.Held : def.Role == FigureRole.Ally ? PersonState.Ally : PersonState.Calm;
     }
 
+    /// <summary>What they do on their feet with nowhere to go, if not simply stand there.</summary>
+    internal PoseClip? Standing { get; set; }
+
     /// <summary>Which figure they are.</summary>
     public int Figure { get; }
 
