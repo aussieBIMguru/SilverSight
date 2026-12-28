@@ -181,6 +181,21 @@ public sealed class WristComputerTests
         Assert.DoesNotContain(rough, line => line.EndsWith('.'));
     }
 
+    [Fact]
+    public void TheReport_FitsItsForm_WithTheHitsAsFigures()
+    {
+        // Gavin, 28 Dec 2026: the hits, in words, ran off the paper. The form has 224 pixels between its margins.
+        const int form = 224;
+        GameSim sim = World();
+        Run(sim, 900f);
+        List<string> lines = MissionReport.Lines(sim);
+        Assert.Single(lines, line => line.StartsWith(MissionReport.HitsLabel, StringComparison.Ordinal));
+        Assert.All(lines.Where(line => !line.StartsWith(MissionReport.HitsLabel, StringComparison.Ordinal)), line => Assert.True(SilverSight.Engine.Rendering.HudCanvas.TextWidth(line.Length) <= form, line));
+        Assert.True(SilverSight.Game.Screens.PaperScreens.ReportValueAt + SilverSight.Game.Screens.HitFigures.Width(new(999, 999, 999)) <= form);
+        int figures = lines.TakeWhile(line => line.Length > 0).Count() - 1 + SilverSight.Game.Screens.HitFigures.Rows;
+        Assert.True(figures <= SilverSight.Game.Screens.PaperScreens.ReportFigureRows, $"{figures} rows.");
+    }
+
     [Theory]
     [InlineData(HudScreen.Wrist)]
     [InlineData(HudScreen.Results)]

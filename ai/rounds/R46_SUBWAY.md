@@ -136,6 +136,8 @@ Everything runs west to east. Two lines side by side, trains one way on each. **
 
 - **"lost in field if hit by train says gunfire, it should say Train"** (28 Dec). Fixed. The form only knew blast and gunfire, so every other death was called gunfire. The sim now names what killed you (`DeathCauses`): train, works car, lava, fire, fall, drowning, crushed, gantry, blast or gunfire.
 
+- **"the body/head/arm shots overflow the report, maybe we pictogram them?"** (28 Dec). Done, on every mission's report: three small men with the part that was hit in red and the count beside each (`HitFigures`). A test holds the report to the width of its form.
+
 ## Result
 
 SUBWAY can be played from start to finish on all three clearances: `--bay subway`, or the fifth case on Act Two's desk in a Debug build. Men on ropes from overhead work from anything, moving or not, so QUARRY can use them. A scripted player does every objective, and a bot fights the whole way; no one bot does both.

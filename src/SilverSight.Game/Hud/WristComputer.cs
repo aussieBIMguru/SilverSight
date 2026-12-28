@@ -280,6 +280,9 @@ public sealed class WristComputer
 /// <summary>The results page (BRIEF §10): what the player did, as lines.</summary>
 public static class MissionReport
 {
+    /// <summary>What the line of hits begins with: the after-action form draws that one as figures.</summary>
+    public const string HitsLabel = "HITS";
+
     /// <summary>A time as minutes and seconds.</summary>
     public static string Clock(float seconds)
     {
@@ -308,7 +311,7 @@ public static class MissionReport
             WristComputer.Pair("TIME", Clock(stats.Seconds) + (target > 0f ? $"   TO BEAT {Clock(target)}" : string.Empty)),
             WristComputer.Pair("SHOTS", $"{stats.Shots}"),
             WristComputer.Pair("ACCURACY", stats.Shots == 0 ? "NO SHOT FIRED" : $"{MathF.Round(stats.Accuracy * 100f):0}%"),
-            WristComputer.Pair("HITS", $"HEAD {stats.HeadHits}  BODY {stats.BodyHits}  LIMB {stats.LimbHits}"),
+            WristComputer.Pair(HitsLabel, $"HEAD {stats.HeadHits}  BODY {stats.BodyHits}  LIMB {stats.LimbHits}"),
             WristComputer.Pair("KILLS", $"{stats.Kills}"),
             WristComputer.Pair("KNOCKED OUT", $"{stats.KnockOuts}"),
             WristComputer.Pair("ALARMS", $"{stats.Alarms}"),

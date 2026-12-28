@@ -293,6 +293,9 @@ public sealed partial class ScreenFlow
     /// <summary>The after-action report's lines.</summary>
     public IReadOnlyList<string> Report => _report;
 
+    /// <summary>Where the run's shots landed, drawn on the report in place of its line of hits.</summary>
+    public HitCount? Hits { get; private set; }
+
     /// <summary>For the casualty form: what did it, the time in the field, and objectives done out of how many.</summary>
     public (string Cause, float Seconds, int Done, int Of) Casualty => (_cause, _fieldSeconds, _objectives.Done, _objectives.Of);
 
@@ -477,9 +480,11 @@ public sealed partial class ScreenFlow
     /// <param name="earned">The badges the run earned (<see cref="Badges.Earned"/>); null for none.</param>
     /// <param name="found">The quest items held at the end, by the level's names for them; null for none. Kept for the story dossier.</param>
     /// <param name="choices">The story's choices this run made, by name (<see cref="StoryChoices.Made"/>); null for none. The latest run's stand.</param>
+    /// <param name="hits">Where its shots landed; null to leave them in the report's own words.</param>
     public void Completed(float seconds, IReadOnlyList<string> report, IReadOnlyList<BadgeKind>? earned = null, IReadOnlyList<string>? found = null,
-        IReadOnlyList<(string Name, bool Made)>? choices = null)
+        IReadOnlyList<(string Name, bool Made)>? choices = null, HitCount? hits = null)
     {
+        Hits = hits;
         _earnedNow = earned ?? [];
         _newBadges = [];
         if (Case is CaseEntry closed)
@@ -620,7 +625,8 @@ public sealed partial class ScreenFlow
             Case = opened;
             _mission = Cases.MissionOf(opened, _custom);
             Site = Cases.LevelOf(opened, _custom);
-            _report = _report.Count > 0 ? _report : ["Time            7:42", "Shots           31", "Accuracy        58%", "Kills           4", "Knocked out     3", "Alarms          1"];
+            Hits ??= new HitCount(12, 34, 105);
+            _report = _report.Count > 0 ? _report : ["DIFFICULTY      COVERT AGENT", "TIME            17:42   TO BEAT 10:00", "SHOTS           231", "ACCURACY        65%", Hud.MissionReport.HitsLabel, "KILLS           24", "KNOCKED OUT     3", "ALARMS          1", "HOSTAGES SAFE   2 OF 3"];
             Screen = wanted;
             Spread = wanted == FlowScreen.Dossier ? Math.Min(spread, SpreadCount - 1) : 0;
             if (wanted == FlowScreen.Report && _earnedNow.Count == 0 && _offered.Count > 1)

@@ -623,6 +623,29 @@ public static partial class PaperScreens
     /// <summary>The most rows of figures an after-action report with badges under them has room for.</summary>
     public const int ReportFigureRows = 10;
 
+    /// <summary>Where a line's value starts, in pixels from its label.</summary>
+    public const int ReportValueAt = 16 * PixelFont.Advance;
+
+    // The report's lines, with its hits drawn as figures: they take two rows.
+    private static void Figures(HudCanvas canvas, ScreenFlow flow, int lines, int rows, int x, int y)
+    {
+        for (int i = 0; i < lines && i < flow.Report.Count && rows > 0; i++)
+        {
+            if (flow.Hits is HitCount hits && flow.Report[i].StartsWith(MissionReport.HitsLabel, StringComparison.Ordinal))
+            {
+                Paper.Type(canvas, MissionReport.HitsLabel, x, y + (HitFigures.FigureHeight - PixelFont.GlyphHeight) / 2);
+                HitFigures.Draw(canvas, hits, x + ReportValueAt, y);
+                y += HitFigures.Rows * Paper.LinePitch;
+                rows -= HitFigures.Rows;
+                continue;
+            }
+
+            Paper.Type(canvas, flow.Report[i], x, y);
+            y += Paper.LinePitch;
+            rows--;
+        }
+    }
+
     /// <summary>The after-action report: the mission loop's figures on the same form, the badges the run earned, and the stamp.</summary>
     private static void DrawReport(HudCanvas canvas, ScreenFlow flow)
     {
@@ -637,7 +660,7 @@ public static partial class PaperScreens
         IReadOnlyList<BadgeKind> offered = flow.BadgesOnOffer;
         if (offered.Count == 0 || flow.Case is null)
         {
-            Paper.Block(canvas, flow.Report, x, y + 36, (form.Height - 70) / Paper.LinePitch);
+            Figures(canvas, flow, flow.Report.Count, (form.Height - 70) / Paper.LinePitch, x, y + 36);
             Paper.Stamp(canvas, "CLOSED", new Vector2(form.Right - 78, form.Bottom - 42), -0.14f, Paper.StampRed, scale: 3);
             Paper.Keys(canvas, "Any key: back to the cases");
             return;
@@ -651,8 +674,8 @@ public static partial class PaperScreens
             figures++;
         }
 
-        Paper.Block(canvas, flow.Report, x, y + 36, Math.Min(figures, ReportFigureRows));
-        Paper.Stamp(canvas, "CLOSED", new Vector2(form.Right - 64, form.Y + 110), -0.14f, Paper.StampRed, scale: 2);
+        Figures(canvas, flow, figures, ReportFigureRows, x, y + 36);
+        Paper.Stamp(canvas, "CLOSED", new Vector2(form.Right - 54, form.Y + 121), -0.14f, Paper.StampRed, scale: 2);
         int badgesAt = form.Y + 46 + ReportFigureRows * Paper.LinePitch + 6;
         Paper.Type(canvas, "COMMENDATIONS", x, badgesAt);
         canvas.Rect(x, badgesAt + 10, form.Width - 24, 1, Paper.Faded);
