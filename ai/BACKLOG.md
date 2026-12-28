@@ -386,3 +386,4 @@ Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
 
 - No bot plays MANSION in one run from the rise to the way below; it is proven in five stretches.
 - `RoomDef.SceneryInside` would save drawing on other levels with furnished rooms and open sky (STREETS, SAFEHOUSE); only MANSION uses it.
+- **Files well past 500 lines** that this round touched: `SoundDirector.cs` (880), `LevelDef.cs` (798), `GearView.cs` (753), `Mission.cs` (749), `People.cs` (740), `MissionDef.cs` (729), `Voices.cs` (658), `LevelView.cs` (645). Split by concern when next touched.

@@ -1,6 +1,6 @@
 # R49: MANSION
 
-*Started 28 Dec 2026 · Milestone M16, Act Two mission 8 ◆ · Unattended · Status: Built, reviewed, his first feedback in; waiting for his next play · After R48*
+*Started 28 Dec 2026 · Milestone M16, Act Two mission 8 ◆ · Unattended · Status: Closed · After R48*
 
 ## Goal
 
@@ -156,7 +156,9 @@ UNDERWORKS itself. Biting, or hurting, any animal. Swimming.
 
 ## Result
 
-Playable from the rise to the way below: `.\dev.ps1 run --bay mansion`. Built, reviewed, played three times by Gavin and reworked to his points each time. **He has not seen the third rework.**
+Playable from the rise to the way below: `.\dev.ps1 run --bay mansion`. Built, reviewed, played by Gavin and reworked to his points three times.
+
+**Passed by Gavin, 29 Dec 2026,** after the third rework: "mansion round good to close out/commit, the fixes worked well". He gave no word on single parts, such as the theme or the voices.
 
 **Seen by Claude, as stills:** the front and roof, the gardens and the trees, most rooms on every floor, a gate, a card reader, the lit floor, the voice's first line, the three bedrooms with their sleepers and both cards. A dog running up, and standing off from, a player. **Not seen:** a dog at a biscuit, or calling over its handler; a guest getting up and running; the greenhouse pair walking; the cloakroom, the gun room (but for a wall), the maid's closet and the upper washroom; the lit floor going out; a dog bolting; the bookcase opening; men through the study's windows; anything moving. **Not heard:** the theme, any voice, the bark, a sleeper stirring.
 
