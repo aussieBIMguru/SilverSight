@@ -68,6 +68,7 @@ public static class Bays
             : bay == Subway.Bay ? Subway.Build(out builderProblems)
             : bay == Trial.Bay ? Trial.Build(out builderProblems)
             : bay == Quarry.Bay ? Quarry.Build(out builderProblems)
+            : bay == Mansion.Bay ? Mansion.Build(out builderProblems)
             : bay == ArmouryBay.Bay ? ArmouryBay.Build(out builderProblems)
             : bay == TracksBay.Bay ? TracksBay.Build(out builderProblems)
             : bay == BlackoutBay.Bay ? BlackoutBay.Build(out builderProblems)
