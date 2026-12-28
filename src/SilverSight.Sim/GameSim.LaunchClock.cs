@@ -281,7 +281,7 @@ public sealed partial class GameSim
                 // that the reason stayed on screen; here the reason is the last thing the screen says.
                 // Killed first and blown up after: the blast alone would do it without a word said.
                 ClockDeaths++;
-                KillPlayer(clock.Why, System.Numerics.Vector3.UnitY);
+                KillPlayer(clock.Why, System.Numerics.Vector3.UnitY, DeathCauses.Blast);
                 Explode(Player.Position + System.Numerics.Vector3.UnitY * 0.6f, ClockBlastMetres, CertainDeath);
             }
         }

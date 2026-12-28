@@ -176,12 +176,16 @@ public sealed partial class GameSim
         }
     }
 
+    /// <summary>What killed the player, for the form (<see cref="DeathCauses"/>); empty while they live.</summary>
+    public string CauseOfDeath { get; private set; } = string.Empty;
+
     /// <summary>The player is hit. Armour first, then health; at nothing, they are down.</summary>
     /// <param name="damage">How much.</param>
     /// <param name="towardsHarm">Unit direction from the player to what hurt them.</param>
     /// <param name="point">Where it struck.</param>
     /// <param name="wound">False for harm that isn't a bullet or a blast (a test bay's Hurt button): no mark, no thud.</param>
-    private void HurtPlayer(float damage, Vector3 towardsHarm, Vector3 point, bool wound = true)
+    /// <param name="cause">What to call it if it kills (<see cref="DeathCauses"/>).</param>
+    private void HurtPlayer(float damage, Vector3 towardsHarm, Vector3 point, bool wound = true, string cause = DeathCauses.Gunfire)
     {
         if (Jumping)
         {
@@ -208,6 +212,7 @@ public sealed partial class GameSim
 
         if (wasUp && PlayerDead)
         {
+            CauseOfDeath = cause;
             Events.Add(new SimEvent(SimEventKind.PlayerDied, -1, Player.Position, Direction: towardsHarm));
             Messages.Add("YOU ARE DOWN");
         }

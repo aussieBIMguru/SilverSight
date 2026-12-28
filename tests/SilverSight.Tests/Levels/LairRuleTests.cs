@@ -61,6 +61,7 @@ public sealed class LairRuleTests(ITestOutputHelper output)
         Assert.True(sim.PlayerDead, $"Stepped off the slab and lived, at {sim.Player.Position} in {run.Room}.");
         Assert.Equal(1, sim.DeadlyFloorDeaths);
         Assert.Contains(Lair.LavaDeath, sim.Messages);
+        Assert.Equal(DeathCauses.Lava, sim.CauseOfDeath);
         Assert.Equal(MissionOutcome.Dead, sim.Mission.Outcome);
 
         // It is no respecter of persons: one of theirs dropped in it dies too, and it is nobody's kill.
@@ -130,6 +131,7 @@ public sealed class LairRuleTests(ITestOutputHelper output)
         Assert.Equal(1, sim.RailCarStruck);
         Assert.Contains(Lair.CarComing, sim.Messages);
         Assert.Contains(Lair.CarStruck, sim.Messages);
+        Assert.Equal(DeathCauses.WorksCar, sim.CauseOfDeath);
         Assert.True(sim.Messages.IndexOf(Lair.CarComing) < sim.Messages.IndexOf(Lair.CarStruck));
         double reaches = Lair.CarFirstSeconds + (37f - car.FromX - car.Length / 2f) / car.Speed;
         Assert.InRange(sim.Seconds, reaches - 0.3, reaches + 0.3);

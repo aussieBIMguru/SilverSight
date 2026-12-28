@@ -180,7 +180,7 @@ public sealed partial class GameSim
         if (!PlayerDead && OnLine(line, Player.Room) && Reaches(Player.Position, Player.Tuning.Radius, Player.Height))
         {
             TrainStruck++;
-            KillPlayer(def.StruckMessage, new Vector3(-def.Way, 0f, 0f));
+            KillPlayer(def.StruckMessage, new Vector3(-def.Way, 0f, 0f), DeathCauses.Train);
         }
 
         for (int i = 0; i < Figures.States.Count; i++)

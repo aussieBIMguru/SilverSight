@@ -185,6 +185,23 @@ public sealed class SubwayQuietTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void KilledByATrain_TheFormSaysTrain_AndByABlast_Blast()
+    {
+        // Gavin, 28 Dec 2026: "lost in field if hit by train says gunfire, it should say Train".
+        GameSim sim = SubwayRun.NewSimAt("agent", new Vector3(48f, -0.38f, -2f));
+        ChambersRun.Clear(sim, _ => false);
+        Assert.Equal(string.Empty, sim.CauseOfDeath);
+        ChambersRun.Run(sim, 60f, () => sim.PlayerDead);
+        Assert.True(sim.PlayerDead);
+        Assert.Equal("TRAIN", sim.CauseOfDeath);
+
+        GameSim other = SubwayRun.NewSimAt("agent", new Vector3(168f, 0f, 50f));
+        other.Explode(other.Player.Position + Vector3.UnitY, 6f, 100000f);
+        Assert.True(other.PlayerDead);
+        Assert.Equal(DeathCauses.Blast, other.CauseOfDeath);
+    }
+
+    [Fact]
     public void Quill_IsAfraidOfNobody()
     {
         GameSim sim = SubwayRun.NewSimAt("agent", new Vector3(168f, 0f, 50f), 90f * MathF.PI / 180f);

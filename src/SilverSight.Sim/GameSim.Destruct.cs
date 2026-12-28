@@ -164,7 +164,7 @@ public sealed partial class GameSim
             {
                 _fireBiteIn = FireBiteSeconds;
                 FireBites++;
-                HurtPlayer(fire.DamagePerSecond * FireBiteSeconds, -Vector3.UnitY, feet, wound: false);
+                HurtPlayer(fire.DamagePerSecond * FireBiteSeconds, -Vector3.UnitY, feet, wound: false, DeathCauses.Fire);
                 return true;
             }
         }

@@ -239,7 +239,7 @@ public sealed partial class GameSim
                 _barWarned = -1;
                 if (top > passing.BarClearY)
                 {
-                    HurtPlayer(passing.BarDamage, -Vector3.UnitX, new Vector3(Player.Position.X, passing.BarClearY, Player.Position.Z));
+                    HurtPlayer(passing.BarDamage, -Vector3.UnitX, new Vector3(Player.Position.X, passing.BarClearY, Player.Position.Z), cause: DeathCauses.Gantry);
                     Messages.Add("STRUCK BY A GANTRY");
                 }
             }

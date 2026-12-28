@@ -17,14 +17,9 @@ namespace SilverSight;
 // missions it starts and how each ends, and the designer opened from its drawer.
 public sealed partial class GameHost
 {
-    /// <summary>A blast this recently before dying is what the casualty form blames. Seconds.</summary>
-    private const double BlastBlameSeconds = 0.6;
-
     private ScreenFlow? _flow;
     private bool _flowOwnsTheMission;
     private bool _designerFromTheMenu;
-    private int _explosionsSeen;
-    private double _lastBlastAt = double.MinValue;
 
     /// <summary>True while a screen of the front end has the picture: the sim stands still and the mouse is free.</summary>
     private bool FlowHasThePicture => _flow is { HasThePicture: true } && !_options.Edit;
@@ -228,8 +223,6 @@ public sealed partial class GameHost
         RestartBay();
         _paused = false;
         _flowOwnsTheMission = true;
-        _explosionsSeen = _sim.Explosions;
-        _lastBlastAt = double.MinValue;
     }
 
     /// <summary>
@@ -241,12 +234,6 @@ public sealed partial class GameHost
         if (_flow is null || !_flowOwnsTheMission)
         {
             return;
-        }
-
-        if (_sim.Explosions != _explosionsSeen)
-        {
-            _explosionsSeen = _sim.Explosions;
-            _lastBlastAt = _sim.Seconds;
         }
 
         Mission mission = _sim.Mission;
@@ -269,8 +256,7 @@ public sealed partial class GameHost
                 return;
             }
 
-            string cause = _sim.Seconds - _lastBlastAt < BlastBlameSeconds ? "BLAST" : "GUNFIRE";
-            _flow.Died(cause, mission.Stats.Seconds, done, mission.Objectives.Count);
+            _flow.Died(_sim.CauseOfDeath, mission.Stats.Seconds, done, mission.Objectives.Count);
         }
         else if (_flow.Screen == FlowScreen.Casualty && !_flow.FormIsUp && FlowKeyPressed() is FlowKey key)
         {

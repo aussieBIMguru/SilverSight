@@ -35,7 +35,7 @@ public sealed partial class GameSim
         }
 
         LastHardDropMetres = drop;
-        HurtPlayer((drop - Player.Tuning.SafeDropMetres) * Player.Tuning.FallDamagePerMetre, -Vector3.UnitY, Player.Position, wound: false);
+        HurtPlayer((drop - Player.Tuning.SafeDropMetres) * Player.Tuning.FallDamagePerMetre, -Vector3.UnitY, Player.Position, wound: false, DeathCauses.Fall);
         Messages.Add("A HARD FALL");
     }
 }

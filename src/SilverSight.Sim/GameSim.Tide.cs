@@ -80,7 +80,7 @@ public sealed partial class GameSim
         if (_drownIn <= 0f)
         {
             _drownIn = DrownEverySeconds;
-            HurtPlayer(tide.DrownPerSecond * DrownEverySeconds, Vector3.UnitY, Player.Eye, wound: false);
+            HurtPlayer(tide.DrownPerSecond * DrownEverySeconds, Vector3.UnitY, Player.Eye, wound: false, DeathCauses.Drowning);
         }
     }
 

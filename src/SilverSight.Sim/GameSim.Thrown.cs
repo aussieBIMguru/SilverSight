@@ -116,7 +116,7 @@ public sealed partial class GameSim
             Explode(new Blast(from, Level.FindRoom(from, Player.Room), GrenadeRadius, grenade.Damage));
             if (!PlayerDead)
             {
-                HurtPlayer(InTheHandDamage, aim, from);
+                HurtPlayer(InTheHandDamage, aim, from, cause: DeathCauses.Blast);
             }
 
             return;

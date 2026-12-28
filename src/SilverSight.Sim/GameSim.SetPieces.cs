@@ -69,7 +69,7 @@ public sealed partial class GameSim
                 if (feet.X > min.X - Player.Tuning.Radius && feet.X < max.X + Player.Tuning.Radius && feet.Z > min.Y - Player.Tuning.Radius && feet.Z < max.Y + Player.Tuning.Radius
                     && feet.Y < prop.Max.Y + lift)
                 {
-                    HurtPlayer(move.Damage, Vector3.UnitY, feet + Vector3.UnitY * Player.Height, wound: false);
+                    HurtPlayer(move.Damage, Vector3.UnitY, feet + Vector3.UnitY * Player.Height, wound: false, DeathCauses.Crushed);
                 }
             }
 
