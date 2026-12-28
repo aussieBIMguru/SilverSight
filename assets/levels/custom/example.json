@@ -793,7 +793,8 @@
         "Kind": "Card",
         "Card": "Blue",
         "Weapon": null,
-        "CarriedBy": null
+        "CarriedBy": null,
+        "OnEveryClearance": false
       }
     ],
     "Lasers": [],

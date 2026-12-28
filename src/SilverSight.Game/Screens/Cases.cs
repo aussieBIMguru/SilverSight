@@ -215,6 +215,7 @@ public static partial class Cases
         [Trial.Bay] = new(() => Trial.Build()),
         [Quarry.Bay] = new(() => Quarry.Build()),
         [Mansion.Bay] = new(() => Mansion.Build()),
+        [Underworks.Bay] = new(() => Underworks.Build()),
     };
 
     private static readonly Lazy<LevelDef> RigLevel = new(() => PlatformRig.Build());

@@ -67,6 +67,40 @@ internal static class UnderworksPainters
         }).Quantise(Join(Ramp(pale, 4, 0.82f, 1.08f), Ramp(low, 4, 0.82f, 1.1f), [line, joint]));
     }
 
+    /// <summary>
+    /// The caves' wall: pale limestone in long level beds that sag and swell, dark in the partings, water-stained in streaks.
+    /// Pale on purpose: men in black hang in front of it, and on the first act's basalt nobody could see them. Tiles both ways.
+    /// </summary>
+    public static Canvas Limestone()
+    {
+        Rgba stone = C(0x8E8878), pale = C(0xA8A28E), shade = C(0x6A665C), parting = C(0x3E3C38), stain = C(0x7C6648);
+        return new Canvas(S, S).Paint((x, y) =>
+        {
+            // Four beds to a repeat, their edges moved up and down by a cloud as wide as the tile; a joint here and there down through one.
+            float sag = (Noise.Cloud(x, y, S, 32, 5021) - 0.5f) * 16f + (Noise.Cloud(x, y, S, 8, 5022) - 0.5f) * 5f;
+            float bed = ((y + sag) % 16f + 16f) % 16f;
+            if (bed < 1.4f || MathF.Abs(Noise.Cloud(x, y, S, 16, 5023) - 0.36f) < 0.009f)
+            {
+                return parting;
+            }
+
+            float face = Noise.Cloud(x, y, S, 8, 5024) * 0.6f + Noise.Cloud(x, y, S, 4, 5025) * 0.4f;
+            bool run = Noise.Stretched(x, y, S, 4, 32, 5026) > 0.76f;
+            return bed < 3.6f ? pale : bed > 13.4f || face < 0.38f ? shade : run ? stain : face > 0.62f ? pale : stone;
+        }).Quantise([stone, pale, shade, parting, stain]);
+    }
+
+    /// <summary>The caves' floor: the same stone, trodden, with grit in the hollows. Tiles both ways.</summary>
+    public static Canvas LimestoneFloor()
+    {
+        Rgba stone = C(0x7A7466), pale = C(0x8E8876), grit = C(0x5E5A50), hollow = C(0x4A4842);
+        return new Canvas(S, S).Paint((x, y) =>
+        {
+            float low = Noise.Cloud(x, y, S, 16, 5031), grain = Noise.Cloud(x, y, S, 4, 5032);
+            return low < 0.3f ? (grain > 0.55f ? grit : hollow) : low < 0.42f ? grit : grain > 0.66f ? pale : grain < 0.3f ? grit : stone;
+        }).Quantise([stone, pale, grit, hollow]);
+    }
+
     /// <summary>A shelter's floor: grey sheet laid in two shades of square. Tiles both ways.</summary>
     public static Canvas ShelterFloor()
     {
@@ -75,14 +109,19 @@ internal static class UnderworksPainters
             .Quantise(Join(Ramp(one, 4, 0.85f, 1.12f), Ramp(two, 3, 0.85f, 1.1f), [joint]));
     }
 
-    /// <summary>The Meridian's mark as they paint it for themselves: a dark blue circle cut by one line, on white enamel.</summary>
+    /// <summary>
+    /// The Meridian's mark as they paint it for themselves: a thin circle cut from top to bottom by one leaning line, as it
+    /// is scratched everywhere else, in brass on near-black. Never a level bar across a ring: that is somebody else's sign.
+    /// </summary>
     public static Canvas Symbol()
     {
-        Rgba white = C(0xE4E6E0), mark = C(0x1C2A5A), edge = C(0x9AA09C);
-        Canvas canvas = new(S, S, white);
-        canvas.Rect(0, 0, S, 1, edge).Rect(0, S - 1, S, 1, edge).Rect(0, 0, 1, S, edge).Rect(S - 1, 0, 1, S, edge);
-        canvas.Disc(32f, 32f, 19f, mark).Disc(32f, 32f, 14.5f, white).Rect(7, 29, 50, 5, mark);
-        return canvas.Quantise([white, mark, edge]);
+        Rgba ground = C(0x1E2624), mark = C(0xC8A45A), edge = C(0x58604C);
+        return new Canvas(S, S).Paint((x, y) =>
+        {
+            float dx = x - 31.5f, dy = y - 31.5f, away = MathF.Sqrt(dx * dx + dy * dy);
+            bool ring = away is > 18.5f and < 21.5f, line = MathF.Abs(dy) < 26f && MathF.Abs(dx + dy * 0.24f) < 1.6f;
+            return ring || line ? mark : x is 0 or S - 1 || y is 0 or S - 1 ? edge : ground;
+        }).Quantise([ground, mark, edge]);
     }
 
     /// <summary>Green leaves in rows under a lamp, for the growing room: what grows on a rack. Tiles along.</summary>

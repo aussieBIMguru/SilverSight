@@ -53,9 +53,9 @@ AIRPORT and PLANE themselves. Any checkpoint. Unmasking Sparrow.
 | # | Phase | Done when | Status |
 |---|---|---|---|
 | P0 | **The unknowns first:** men who hang over a drop, fire, and fall screaming when hit; Sparrow's fight (pulled shots, helpers on ropes, no yielding); the bag that comes off | Each has a test | Done |
-| P1 | The ground, walkable from the stair to the ladder | A walk; inside the drawing budget | |
-| P2 | People, objectives, radio | Bots do every stretch at each clearance; every objective met | |
-| P3 | Dressing, light, themes, voices, the desk | Stills looked at | |
+| P1 | The ground, walkable from the stair to the ladder | A walk; inside the drawing budget | Done |
+| P2 | People, objectives, radio | Bots do every stretch at each clearance; every objective met | Done |
+| P3 | Dressing, light, themes, voices, the desk | Stills looked at | Done |
 | P4 | Hostile review, fixes, write-up | Findings dealt with | |
 
 ## Risks
@@ -75,6 +75,13 @@ AIRPORT and PLANE themselves. Any checkpoint. Unmasking Sparrow.
 ## Progress log
 
 - **P0, 29 Dec 2026.** Done, and each with a test: men who stop part way down a rope and fire, one to a rope, who fall screaming when killed (`Guards.Hang`, `HangTests`); a radio line for the first of them (`RadioCueDef.WhenFallen`); Sparrow's duel (`Guards.DuelPull`, `DuelPullTests`): a scene first in which nothing counts, shots at where you were 0.45 s ago, helpers down ropes, withdrawing after three rounds; a bag over the head that comes off with the ropes (`HeldDef.UntilFreedWears`); Sparrow's mask and coat; a warped voice, in a room and on the radio (`VoiceEffects.Warped`). A bug found on the way: any duel won would have told the ending that Corvane was spared; now only one whose loser can be. The Act Two documents say the couriers are the hijackers. 4,329 pass. **Not seen:** the pose on the rope, the fall, the mask, the bag. **Not heard:** the scream, the voice.
+- **P1 to P3, 29 Dec 2026.** The level from the stair to the wood, its people, radio, objectives, furniture, two themes, 30 voice clips, the desk entry, story pages, photograph, and Sparrow's page stamped DEFECTED once it is closed.
+  - **How it was balanced:** bots fight each of five stretches and the duel on every clearance, and must win the share the tests ask for. No bot has fought the whole level in one go, so nothing measures how hard that is.
+  - **Music:** the caves have both riffs, Sparrow's at half pace on a bent string. The fight has a theme of its own (`Music.DuelThemeOf`): calm while they talk, at the full from its first note when the shooting starts.
+  - **Found by looking:** the first act's cave rock is nearly black, so no lamp could light it and neither Sparrow nor the men on ropes could be seen. The caves now have a pale limestone of their own.
+  - **Found on the way:** Quill's line about the airport would have been said in Hask's voice, as the objective had no voice of its own (`Voices.SpokenBy`). One man for the ropes stood outside his room and was silently left out; `UnderworksTests` now looks at the built level's problems too.
+  - 4,387 pass, 1 not run by design. Drawing: worst view 3,276 shape and 7,738 flat triangles, inside the budget.
+  - **Seen, in stills:** most rooms, the scene, Sparrow's mask, a man on a rope, one falling, the way out, the wood. **Not seen:** the bag coming off, the secret door opening, the level in motion. **Not heard:** any of it, music, voices and scream alike; only measured.
 
 ## Feedback
 

@@ -136,7 +136,11 @@ public sealed record LaserDef
 /// for a thing that lies where the level put it.
 /// </param>
 public sealed record ItemDef(
-    string Id, string Room, Vector3 Position, ItemKind Kind, CardLevel Card = CardLevel.None, string? Weapon = null, string? CarriedBy = null);
+    string Id, string Room, Vector3 Position, ItemKind Kind, CardLevel Card = CardLevel.None, string? Weapon = null, string? CarriedBy = null)
+{
+    /// <summary>True for a vest that is there on every clearance, the hardest too: the one before a fight at the end of a level with no way back to it (UNDERWORKS).</summary>
+    public bool OnEveryClearance { get; init; }
+}
 
 /// <summary>The kinds of device: things you use, break, jam or switch (ENGINE §8).</summary>
 public enum DeviceKind

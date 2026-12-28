@@ -163,9 +163,22 @@ public sealed class BenchRun
         new("below, the long table", new N.Vector3(35.6f, -2.3f, 30.6f), 60f, -6f),
     ];
 
+    /// <summary>The views measured in UNDERWORKS (R50): the caverns end to end, with their chasms in view, and the longest look through the rooms.</summary>
+    public static IReadOnlyList<BenchView> UnderworksViews { get; } =
+    [
+        new("first cavern, from the entry", new N.Vector3(27f, -2.3f, 3f), -90f, 2f),
+        new("first cavern, from the shelf", new N.Vector3(42f, 0f, -8f), -150f, -8f),
+        new("growing room", new N.Vector3(61.4f, -2.4f, 28.6f), -75f, -5f),
+        new("ravine, across", new N.Vector3(79f, -2.3f, 27f), -90f, 0f),
+        new("pumps, from the slope", new N.Vector3(146f, -6.3f, 54f), 165f, 3f),
+        new("great cavern, across", new N.Vector3(183f, -6.3f, 64f), -90f, 3f),
+        new("great cavern, from the ledge", new N.Vector3(215f, -3.4f, 43f), 110f, -15f),
+        new("arena, across", new N.Vector3(279f, -6.3f, 66f), -90f, 3f),
+    ];
+
     /// <summary>The views to measure in a bay.</summary>
     public static IReadOnlyList<BenchView> ViewsOf(string? bay) =>
-        bay == SilverSight.Sim.Levels.Streets.Bay ? StreetsViews : bay == SilverSight.Sim.Levels.Raid.Bay ? RaidViews : bay == SilverSight.Sim.Levels.BlackoutBay.Bay ? BlackoutViews : bay == SilverSight.Sim.Levels.Chambers.Bay ? ChambersViews : bay == SilverSight.Sim.Levels.Subway.Bay ? SubwayViews : bay == SilverSight.Sim.Levels.Trial.Bay ? TrialViews : bay == SilverSight.Sim.Levels.Quarry.Bay ? QuarryViews : bay == SilverSight.Sim.Levels.Mansion.Bay ? MansionViews : RigViews;
+        bay == SilverSight.Sim.Levels.Streets.Bay ? StreetsViews : bay == SilverSight.Sim.Levels.Raid.Bay ? RaidViews : bay == SilverSight.Sim.Levels.BlackoutBay.Bay ? BlackoutViews : bay == SilverSight.Sim.Levels.Chambers.Bay ? ChambersViews : bay == SilverSight.Sim.Levels.Subway.Bay ? SubwayViews : bay == SilverSight.Sim.Levels.Trial.Bay ? TrialViews : bay == SilverSight.Sim.Levels.Quarry.Bay ? QuarryViews : bay == SilverSight.Sim.Levels.Mansion.Bay ? MansionViews : bay == SilverSight.Sim.Levels.Underworks.Bay ? UnderworksViews : RigViews;
 
     private readonly IReadOnlyList<BenchView> _views;
     private readonly List<BenchFrame>[] _frames;

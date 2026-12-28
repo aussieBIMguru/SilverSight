@@ -53,6 +53,12 @@ public sealed partial class LevelBuilder
     public void Held(string id, string room, System.Numerics.Vector3 position, float yawDegrees, string outfit, string? captor, HeldDef held) =>
         _figures.Add(new FigureDef(id, room, position, yawDegrees, "held", outfit) { Role = FigureRole.Hostage, Captor = captor, Follows = false, Held = held });
 
+    /// <summary>Everywhere somebody stands, is sent, or fetches something from, so far: what nothing grown by rule is to be grown over.</summary>
+    public IReadOnlyList<System.Numerics.Vector3> Standing => [.. _figures.Select(figure => figure.Position), .. _pads.Select(pad => pad.Position), .. _items.Select(item => item.Position), .. _devices.Select(device => device.Position)];
+
+    /// <summary>Adds something to pick up as it stands.</summary>
+    public void Add(ItemDef item) => _items.Add(item);
+
     /// <summary>Adds a lamp as it stands.</summary>
     public void Add(LampDef lamp) => _lamps.Add(lamp);
 }

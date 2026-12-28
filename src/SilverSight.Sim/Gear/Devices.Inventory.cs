@@ -155,7 +155,7 @@ public sealed partial class Devices
     {
         for (int i = 0; i < _itemTaken.Length; i++)
         {
-            _itemTaken[i] |= _level.Def.Items[i].Kind == kind;
+            _itemTaken[i] |= _level.Def.Items[i].Kind == kind && !_level.Def.Items[i].OnEveryClearance;
         }
     }
 

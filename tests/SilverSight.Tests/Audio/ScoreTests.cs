@@ -99,7 +99,7 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
     [Fact]
     public void EveryMission_HasATheme_AndTheScoreListsThemInTheCampaignsOrder()
     {
-        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial", "quarry", "mansion"];
+        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial", "quarry", "mansion", "underworks", Music.SparrowDuelName];
         Assert.Equal(campaign, score.Takes.Select(take => take.Theme.Level));
         foreach ((Music.ScoreTheme theme, _, _) in score.Takes)
         {
@@ -298,6 +298,15 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
         Assert.DoesNotContain(mansion.Melody[0] % 12, (int[])[siege.Melody[0] % 12, streets.Melody[0] % 12, raid.Melody[0] % 12, chambers.Melody[0] % 12, subway.Melody[0] % 12, trial.Melody[0] % 12, quarry.Melody[0] % 12]);
         Assert.False(Music.HasRiff(mansion.Riff, Music.EagletMotif));
         Assert.True(mansion.Tempo < chambers.Tempo);
+
+        // UNDERWORKS has both riffs, in a ninth key; and the fight at its end has both, and is the quickest of the act's.
+        (Music.ScoreTheme caves, _, _) = score.Takes.Single(take => take.Theme.Level == "underworks");
+        (Music.ScoreTheme duel, _, _) = score.Takes.Single(take => take.Theme.Level == Music.SparrowDuelName);
+        Assert.Equal((Music.RiffOwner.Both, Music.RiffOwner.Both), (caves.Whose, duel.Whose));
+        Assert.DoesNotContain(caves.Melody[0] % 12, (int[])[siege.Melody[0] % 12, streets.Melody[0] % 12, raid.Melody[0] % 12, chambers.Melody[0] % 12, subway.Melody[0] % 12, trial.Melody[0] % 12, quarry.Melody[0] % 12, mansion.Melody[0] % 12]);
+        Assert.All(score.Takes.Skip(ActOne).Where(take => take.Theme != duel), take => Assert.True(take.Theme.Tempo < duel.Tempo, take.Theme.Level));
+        Assert.Equal((Music.SparrowDuelCalm, Music.SparrowDuelTense), Music.DuelThemeOf("underworks"));
+        Assert.Null(Music.DuelThemeOf("lair"));
     }
 
     [Fact]

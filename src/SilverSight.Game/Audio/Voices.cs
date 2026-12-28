@@ -101,9 +101,16 @@ public static class Voices
     /// <param name="has">Whether there is a clip of a name.</param>
     public static string RadioClip(MissionDef? mission, string words, Func<string, bool> has)
     {
-        string usual = Name(RadioOf(mission), words);
+        string usual = Name(SpokenBy(mission, words) ?? RadioOf(mission), words);
         return has(usual) ? usual : OtherRadios.Select(voice => Name(voice, words)).FirstOrDefault(has) ?? usual;
     }
+
+    /// <summary>
+    /// Whose voice a mission's own list of what is said gives a line to, or null where it is whoever is on the radio. An
+    /// objective's line has no voice of its own: UNDERWORKS' is Quill's, and would have been said by Hask.
+    /// </summary>
+    private static string? SpokenBy(MissionDef? mission, string words) =>
+        mission?.Cues.FirstOrDefault(cue => cue.Voice is not null && !cue.Seen && KeyOf(cue.Line) == KeyOf(words))?.Voice;
 
     /// <summary>Whether a voice is heard over the radio, and its clips treated so.</summary>
     public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief or VarrickVoice or MarshRadio or BaseVoice or StroudRadio or QuillRadio or DrayVoice or SparrowRadio;
@@ -316,6 +323,9 @@ public static class Voices
         AddHeld(lines, Quarry.Build());
         AddHandlerLines(lines, Mansion.Build());
         AddHeld(lines, Mansion.Build());
+        AddHandlerLines(lines, Underworks.Build());
+        AddHeld(lines, Underworks.Build());
+        AddRideAndDuel(lines, Underworks.Build());
         AddSmallTalk(lines, Workshop.Build());
 
         // The ending (R36): every line any version of its three scenes can say.
@@ -429,7 +439,7 @@ public static class Voices
     private static void AddHandlerLines(List<VoiceLine> lines, LevelDef level)
     {
         string voice = RadioOf(level.Mission);
-        IEnumerable<string> said = (level.Mission?.Objectives ?? []).Select(objective => objective.Radio ?? string.Empty)
+        IEnumerable<string> said = (level.Mission?.Objectives ?? []).Select(objective => objective.Radio ?? string.Empty).Where(text => SpokenBy(level.Mission, text) is null)
             .Concat((level.Mission?.Cues ?? []).Where(cue => !cue.Seen && cue.Voice is null).Select(cue => cue.Line))
             .Append(level.Mission?.Reception?.UnwarnedRadio ?? string.Empty).Append(level.Mission?.Reception?.ReadyRadio ?? string.Empty);
         foreach (string text in said)

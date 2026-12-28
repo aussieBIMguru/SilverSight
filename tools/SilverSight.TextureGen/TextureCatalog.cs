@@ -592,6 +592,8 @@ public static class TextureCatalog
         new("coat_sparrow", Tiling.None, UnderworksPainters.Coat),
         new("cloth_slate", Tiling.Both, UnderworksPainters.Slate),
         new("sack_hood", Tiling.None, UnderworksPainters.Sack),
+        new("limestone", Tiling.Both, UnderworksPainters.Limestone),
+        new("limestone_floor", Tiling.Both, UnderworksPainters.LimestoneFloor),
         new("shelter_wall", Tiling.None, UnderworksPainters.ShelterWall),
         new("shelter_floor", Tiling.Both, UnderworksPainters.ShelterFloor),
         new("symbol_meridian", Tiling.None, UnderworksPainters.Symbol),

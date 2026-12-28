@@ -165,7 +165,12 @@ public sealed partial class SoundDirector : IDisposable
     /// </summary>
     public static bool WideOpen(GameSim sim) =>
         sim.Lift is LiftStage.Moving or LiftStage.Stopped
+        || (sim.DuelBegun && !sim.DuelBeaten && Music.DuelThemeOf(sim.Level.Def.Id) is not null)
         || (sim.Level.Def.Mission?.FullMusicFrom is string from && sim.Mission.StateOf(from) == SilverSight.Sim.Missions.ObjectiveState.Done);
+
+    /// <summary>The pair of loops that should be playing: the level's own, or its duel's from the moment its scene begins to the end. Pure.</summary>
+    public static (string Calm, string Tense) ThemeNow(GameSim sim) =>
+        (sim.DuelScene || sim.DuelBegun) && Music.DuelThemeOf(sim.Level.Def.Id) is (string, string) duel ? duel : Music.ThemeOf(sim.Level.Def.Id);
 
     /// <summary>
     /// Asks for the level's theme, or for none. Asked for, it starts with the next moment of play: calm,
@@ -185,7 +190,7 @@ public sealed partial class SoundDirector : IDisposable
         }
     }
 
-    private bool _wantLevelMusic = true, _heldBreath;
+    private bool _wantLevelMusic = true, _heldBreath, _duelling;
 
     // The pair of loops playing: the level's own theme, chosen when its music starts.
     private (string Calm, string Tense) _theme = (Music.LevelCalm, Music.LevelTense);
@@ -204,9 +209,27 @@ public sealed partial class SoundDirector : IDisposable
         {
             _levelMusic = true;
             _tension = 0f;
-            _theme = Music.ThemeOf(sim.Level.Def.Id);
+            _theme = ThemeNow(sim);
+            _duelling = sim.DuelBegun;
             _player.Restart(_theme.Calm, LevelVolume);
             _player.Restart(_theme.Tense, 0f);
+        }
+
+        // A duel with a theme of its own: calm from the first word of its scene, and at the full from its first note with the first shot.
+        if (_levelMusic && Music.DuelThemeOf(sim.Level.Def.Id) is not null)
+        {
+            (string Calm, string Tense) wanted = ThemeNow(sim);
+            if (wanted != _theme || (sim.DuelBegun && !_duelling))
+            {
+                _player.Stop(_theme.Calm);
+                _player.Stop(_theme.Tense);
+                _theme = wanted;
+                _tension = sim.DuelBegun && !sim.DuelBeaten ? 1f : 0f;
+                _player.Restart(_theme.Calm, 0f);
+                _player.Restart(_theme.Tense, 0f);
+            }
+
+            _duelling = sim.DuelBegun;
         }
 
         if (_levelMusic)
