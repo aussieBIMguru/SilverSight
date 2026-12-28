@@ -192,6 +192,16 @@ Seen as stills: the dock, racks, the lift's cases, the roof and city; the fire d
 - **Fights, the bot out of 24:** Agent 16 (it was 15), Secret Agent 10 (12), Covert 13 (11).
 - **Bench:** the dressing first put the dock at 25,800 flat triangles of a budget of 20,000. What is only looked at is now cut coarser for its light: 19,452 at most, and the dock is the one to watch.
 - Stills of every room dressed looked at. **Not seen:** anything moving.
+**28 Dec 2026, Gavin, after the five:** "great, better." And two more:
+
+| In his words | Kind | Done |
+|---|---|---|
+| "Can we just lose foot level laser beams, theyre too hard to get right in first person. The others are fine, maybe spced out a bit more ideally" | Design change | The two at 30 cm are gone. The one that rides up and down came down to 30 cm too: now it stops at 80, and is ducked when it is high. Four beams, 1.8 m apart, where there were six about 1.25 m apart. The radio said "Over, under, and wait your turn": now "Duck, and wait your turn", with a new clip (D-322) |
+| "can you make the rappel ropes stop at the roof from above vs dangling above, like theyre fixed off the side" | Bug | Every rope was drawn 9 m up whatever the building. Now each hangs from a steel arm on the outside wall, 20 cm under the roof's edge (`BreachDef.RopesFrom`; under the roof itself on SIEGE, which has only a railing). SIEGE and STREETS had the same fault and the same fix |
+
+- **Left alone:** TOWER's strongroom and PLATFORM have beams at foot level too. Gavin's word was about RAID; asked.
+- **Fights, the bot out of 24:** 15 (Agent), 9 (Secret Agent), 15 (Covert). Secret Agent's test now plays 24 and asks for 7; it played 12 and asked for 4, and got 3 by the luck of which 12.
+- Looked at as stills: the beams, RAID's ropes from the roof, STREETS' and SIEGE's from theirs. **Not seen:** the men coming down them, as moving pictures. **Not heard:** the new line.
 ## Result
 
 RAID is built from the loading dock to the parachute, on all three clearances, with its theme, voices, folder and place on the desk (`--bay raid`). It and STREETS have been through a hostile review, and what was found is dealt with above.

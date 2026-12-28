@@ -23,17 +23,20 @@ public sealed class ArmouryView : IDisposable
     /// <summary>How far below a man's boots his rope goes on, in metres.</summary>
     private const float RopeBelowMetres = 3f;
 
+    /// <summary>How thick the arm is that a rope hangs from, in metres.</summary>
+    private const float ArmMetres = 0.09f;
+
     /// <summary>How often the lamp of one that is not yet live blinks, in seconds.</summary>
     private const double ArmBlinkSeconds = 0.25;
 
     private static readonly Vector3 LiveCore = new(1.5f, 0.35f, 0.2f), LiveGlow = new(0.22f, 0.03f, 0.02f);
     private static readonly Vector3 PlannedCore = new(0.35f, 0.9f, 1.1f);
-    private static readonly Vector3 LampLive = new(2.4f, 0.3f, 0.2f), LampArming = new(2f, 1.5f, 0.3f), RopeTint = new(0.5f, 0.42f, 0.3f);
+    private static readonly Vector3 LampLive = new(2.4f, 0.3f, 0.2f), LampArming = new(2f, 1.5f, 0.3f), RopeTint = new(0.5f, 0.42f, 0.3f), ArmTint = new(0.7f, 0.7f, 0.75f);
 
     private readonly Mesh _box;
     private readonly Texture2D _steel, _dark, _rope;
     private readonly List<TripBombState> _bombs = new(8);
-    private readonly List<N.Vector3> _ropes = new(8);
+    private readonly List<BreachRope> _ropes = new(8);
     private TripBombState? _planned;
 
     /// <summary>Builds its one box.</summary>
@@ -77,9 +80,15 @@ public sealed class ArmouryView : IDisposable
         world.SetFacingLight(Vector3.Up, 0f);
         for (int i = 0; i < _ropes.Count; i++)
         {
-            Vector3 top = _ropes[i].ToXna();
-            float length = GameSim.RopeAboveMetres + RopeBelowMetres;
+            Vector3 top = _ropes[i].Top.ToXna();
+            float length = top.Y - _ropes[i].Boots.Y + RopeBelowMetres;
             triangles += Draw(device, world, _rope, Matrix.CreateScale(RopeMetres, length, RopeMetres) * Matrix.CreateTranslation(top - Vector3.Up * (length / 2f)), RopeTint);
+            if (_ropes[i].FixedAt is N.Vector3 wall)
+            {
+                // The steel arm on the side of the building that holds it clear of the wall.
+                Vector3 along = top - wall.ToXna();
+                triangles += Draw(device, world, _dark, Matrix.CreateScale(MathF.Abs(along.X) + ArmMetres, ArmMetres, MathF.Abs(along.Z) + ArmMetres) * Matrix.CreateTranslation(wall.ToXna() + along / 2f), ArmTint);
+            }
         }
 
         for (int i = 0; i < _bombs.Count; i++)

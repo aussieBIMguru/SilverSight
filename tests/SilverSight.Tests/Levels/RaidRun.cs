@@ -46,8 +46,8 @@ internal static class RaidRun
     public static readonly (float X, float Z)[] RoofToGate = [(8f, 12.6f), (39f, 12f)];
 
     /// <summary>
-    /// Back out over the live beams from the vault's doorway, a beam at a time: walks over the low ones,
-    /// waits for the ones that move or switch, crouches under the high one. False if it was stopped.
+    /// Back out over the live beams from the vault's doorway, a beam at a time:
+    /// waits for the ones that switch, and crouches under the one that rides and the high one. False if it was stopped.
     /// </summary>
     public static bool CrossBack(GameSim sim)
     {
@@ -83,34 +83,33 @@ internal static class RaidRun
             return true;
         }
 
-        if (!Go(xs[5] - 0.6f))
-        {
-            return false;
-        }
-
-        Wait(() => Beam(4).On, () => !Beam(4).On);
-        if (!Go(xs[4] - 0.6f))
+        if (!Go(xs[3] + 0.8f))
         {
             return false;
         }
 
         Wait(() => Beam(3).On, () => !Beam(3).On);
-        if (!Go(xs[3] - 0.6f))
+        if (!Go(xs[3] - 0.7f))
         {
             return false;
         }
 
-        // The one that rides is walked over at the bottom of its travel, as the low ones are.
-        Wait(() => Height(2) > 1f, () => Height(2) < Devices.StepOverMetres);
-        if (!Go(xs[2] - 0.5f) || !Crouch() || !Go(xs[1] - 0.6f, CommandButtons.Crouch))
+        Wait(() => Beam(2).On, () => !Beam(2).On);
+        if (!Go(xs[2] - 0.7f) || !Crouch())
+        {
+            return false;
+        }
+
+        // The one that rides is ducked under on its way up, and the high one after it without standing.
+        Wait(() => Height(1) < 1f, () => Height(1) > 1.35f);
+        if (!Go(xs[0] - 0.6f, CommandButtons.Crouch))
         {
             return false;
         }
 
         TowerTests.Run(sim, 0.7f);
-        return Go(xs[0] - 0.6f);
+        return true;
     }
-
     public static Level Build() => Bays.BuildRig(Raid.Bay, RigTime.Night, -1, []);
 
     public static GameSim NewSim(Difficulty? difficulty = null) => Bays.NewSim(Build(), Raid.Bay, difficulty ?? Difficulty.SecretAgent);

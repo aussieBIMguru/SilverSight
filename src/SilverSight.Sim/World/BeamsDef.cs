@@ -4,7 +4,7 @@ namespace SilverSight.Sim.World;
 /// Laser beams a friend on the radio can switch off, but not for long (RAID's vault). From the moment the
 /// player first stands in <see cref="Rooms"/> they go off for a while and come back, over and over, with a
 /// warning each time; once the player has been in <see cref="Past"/> they come back for good, and the way
-/// out is made without help. So they must be beams that can be stepped over, ducked and waited for.
+/// out is made without help. So they must be beams that can be ducked and waited for.
 /// </summary>
 /// <param name="Lasers">Ids of the beams (<see cref="LaserDef.Id"/>).</param>
 /// <param name="Rooms">Ids of the rooms before them.</param>

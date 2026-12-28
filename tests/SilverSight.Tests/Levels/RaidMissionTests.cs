@@ -299,8 +299,8 @@ public sealed class RaidMissionTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Back out with nobody holding them: over, a wait, over, a run between the two that take turns, under,
-    /// over (<see cref="RaidRun.CrossBack"/>): a person who takes their time touches nothing.
+    /// Back out with nobody holding them: a wait at each of the two that take turns, then down and under the last two
+    /// (<see cref="RaidRun.CrossBack"/>): a person who takes their time touches nothing.
     /// </summary>
     [Fact]
     public void WithTheBeamsOnForGood_TheWayBack_CanBeCrossedWithoutTouchingOne()

@@ -144,7 +144,7 @@ public static partial class Raid
                 OffRadio = "Beams. One moment. There, they're off. Walk, don't run.",
                 AgainRadio = "Off again. Go now.",
                 WarnRadio = "I can't hold them. Three seconds!",
-                LostRadio = "I've lost the beams for good. Over, under, and wait your turn.",
+                LostRadio = "I've lost the beams for good. Duck, and wait your turn.",
             },
             Jump = new JumpDef([Air, Avenue], CanopyPrefix, CanopyAt),
             FullMusicFrom = "plans",
@@ -160,7 +160,7 @@ public static partial class Raid
             [
                 new BreachDef(WindowParty, [.. Enumerable.Range(1, BoardWindows.Length).Select(i => new BreachWay($"pane.board.{i}", $"land.board.{i}"))])
                 {
-                    Box = [10.3f, 12.3f, 30f, Depth], Heights = [thirteen - 0.5f, thirteen + 1.5f], Patient = true,
+                    Box = [10.3f, 12.3f, 30f, Depth], Heights = [thirteen - 0.5f, thirteen + 1.5f], Patient = true, RopesFrom = roof + Parapet,
                 },
             ],
             Unlocks =

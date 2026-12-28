@@ -108,8 +108,8 @@ public static partial class Siege
         Breaches =
         [
             // Under the windows in the card index, which there is no way on but through; and anywhere in the typing pool.
-            new BreachDef(IndexWave, Ways("index", IndexWindows.Length)) { Box = [10f, 0f, 19.7f, 5.5f], Heights = [SecondY - 0.5f, SecondY + 1.5f], Patient = true },
-            new BreachDef(TypingWave, Ways("typing", TypingWindows.Length)) { Box = [0f, 4.5f, 9.7f, 11f], Heights = [FirstY - 0.5f, FirstY + 1.5f], Patient = true },
+            new BreachDef(IndexWave, Ways("index", IndexWindows.Length)) { Box = [10f, 0f, 19.7f, 5.5f], Heights = [SecondY - 0.5f, SecondY + 1.5f], Patient = true, RopesFrom = Archive.RoofY },
+            new BreachDef(TypingWave, Ways("typing", TypingWindows.Length)) { Box = [0f, 4.5f, 9.7f, 11f], Heights = [FirstY - 0.5f, FirstY + 1.5f], Patient = true, RopesFrom = Archive.RoofY },
         ],
         Parties =
         [

@@ -165,7 +165,7 @@ public sealed class RaidFightTests(ITestOutputHelper output)
 
     [Theory]
     [InlineData("agent", "average", 16, 7)]
-    [InlineData("secret", "good", 12, 4)]
+    [InlineData("secret", "good", 24, 7)]
     [InlineData("covert", "near-perfect", 12, 4)]
     public void TheWholeWay_CanBeFoughtThrough(string clearance, string player, int runs, int atLeast)
     {

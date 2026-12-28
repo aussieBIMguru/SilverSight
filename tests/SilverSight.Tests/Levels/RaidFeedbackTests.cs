@@ -3,45 +3,68 @@ using SilverSight.Game;
 using SilverSight.Sim;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Gear;
-using SilverSight.Sim.Input;
 using SilverSight.Sim.Levels;
 using SilverSight.Sim.World;
-using Xunit.Abstractions;
 
 namespace SilverSight.Tests.Levels;
 
 /// <summary>What Gavin found playing RAID (28 Dec 2026), each point with what keeps it fixed.</summary>
-public sealed class RaidFeedbackTests(ITestOutputHelper output)
+public sealed class RaidFeedbackTests
 {
-    /// <summary>Runs back from the vault at the last beam, a low one, and jumps so far before it. True if it was cleared.</summary>
-    private static bool JumpsTheLowBeam(float before)
+    /// <summary>"Can we just lose foot level laser beams, theyre too hard to get right in first person. The others are fine, maybe spced out a bit more".</summary>
+    [Fact]
+    public void NoBeamComesDownToYourFeet_AndThereIsRoomToStandBetweenThem()
     {
-        const float z = 16.25f;
-        float beam = Raid.BeamXs[^1];
-        GameSim sim = Bays.NewSimAt(RaidRun.Build(), Raid.Bay, Difficulty.Find("agent"), new Vector3(33f, Raid.FloorY(Raid.VaultFloor), z), MathF.PI / 2f);
-        TowerTests.SendGuardsAway(sim);
-        for (int i = 0; i < 240 && sim.Player.Position.X > beam - 0.5f; i++)
+        LevelDef level = Raid.Build();
+        float floor = Raid.FloorY(Raid.VaultFloor);
+        Assert.Equal(Raid.BeamXs.Length, level.Lasers.Count);
+        foreach (LaserDef beam in level.Lasers)
         {
-            CommandButtons jump = sim.Player.Position.X <= beam + before ? CommandButtons.Jump : CommandButtons.None;
-            sim.Step(PlayerCommand.Idle with { Move = new Vector2(0f, 1f), Buttons = jump }, RaidRun.Step);
+            float lowest = Enumerable.Range(0, 200).Min(i => Devices.BeamAt(beam, i * 0.05).From.Y) - floor;
+            Assert.True(lowest > Devices.StepOverMetres + 0.2f, $"{beam.Id} comes down to {lowest:0.00} m.");
         }
 
-        Assert.True(sim.Player.Position.X <= beam - 0.5f, "Never got there.");
-        return sim.Devices.LaserTrips == 0;
+        Assert.All(Raid.BeamXs.Zip(Raid.BeamXs.Skip(1)), pair => Assert.True(pair.Second - pair.First >= 1.7f));
     }
 
-    /// <summary>"The low level lasers were hard to jump over": a beam touched you when it passed well under your feet, so a running jump all but never cleared one.</summary>
-    [Fact]
-    public void ALowBeam_CanBeJumpedAtARun_WithoutTimingItToTheStep()
+    /// <summary>"Make the rappel ropes stop at the roof": wherever men come in by a window from a roof the player stands on, the rope is fixed under that roof's own edge.</summary>
+    [Theory]
+    [InlineData("raid")]
+    [InlineData("siege")]
+    [InlineData("streets")]
+    public void RopesStopAtTheEdgeOfTheRoofAboveTheWindow(string bay)
     {
-        float[] clear = [.. Enumerable.Range(4, 24).Select(i => i * 0.1f).Where(JumpsTheLowBeam)];
-        output.WriteLine($"Clears it from {clear.Length} of 24 places: {string.Join(", ", clear.Select(at => at.ToString("0.0")))} m before.");
-        Assert.True(clear.Length >= 12, $"Only from {clear.Length} places in 24, 10 cm apart.");
+        Level level = Bays.BuildRig(bay, RigTime.Night, -1, []);
+        foreach (BreachDef breach in level.Def.Mission!.Breaches)
+        {
+            foreach (BreachWay way in breach.Ways)
+            {
+                PropDef pane = level.Props.Single(prop => prop.Def.Id == way.Pane).Def;
+                PadDef pad = level.FindPad(way.Landing)!;
+                Vector3 glass = (pane.Min + pane.Max) / 2f, inward = Vector3.Normalize((pad.Position - glass) with { Y = 0f });
+                float edge = Assert.NotNull(breach.RopesFrom);
+                int roof = level.FindRoom((glass + inward * 0.5f) with { Y = bay == "siege" ? edge + 0.5f : edge - 0.6f });
+                Assert.True(roof >= 0 && level.Def.Rooms[roof].OpenSky, $"{way.Pane}: no roof over it at {edge:0.0} m.");
+                
+                // SIEGE's roof has a railing, which holds nothing up: there it is the roof itself.
+                Assert.Equal(bay == "siege" ? level.Def.Rooms[roof].FloorY : level.Def.Rooms[roof].CeilingY, edge, 0.02f);
+            }
+        }
     }
 
     [Fact]
-    public void ABeamYouRunInto_StillTouchesYou() => Assert.False(JumpsTheLowBeam(-10f));
-
+    public void ARopeIsFixedToTheWall_AndNothingOfItShowsOverTheEdge()
+    {
+        GameSim sim = Bays.NewSimAt(RaidRun.Build(), Raid.Bay, Difficulty.Find("agent"), new Vector3(20f, Raid.FloorY(Raid.Directors), 14.5f), MathF.PI);
+        TowerTests.Run(sim, 4f, () => sim.Ropes.Count > 0);
+        Assert.NotEmpty(sim.Ropes);
+        float edge = Raid.FloorY(Raid.Roof) + Raid.Parapet;
+        Assert.All(sim.Ropes, rope =>
+        {
+            Assert.InRange(rope.Top.Y, edge - 0.5f, edge - 0.1f);
+            Assert.InRange(rope.FixedAt!.Value.Z, Raid.Depth + 0.05f, Raid.Depth + 0.2f);
+        });
+    }
     /// <summary>"The files are just called 2, 3 etc.": a thing is called by the last part of its id, so in no level may that be a bare number.</summary>
     [Theory]
     [MemberData(nameof(SilverSight.Tests.World.FloatingThingsTests.Bays), MemberType = typeof(SilverSight.Tests.World.FloatingThingsTests))]

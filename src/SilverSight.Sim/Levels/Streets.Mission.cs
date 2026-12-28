@@ -93,7 +93,7 @@ public static partial class Streets
             [
                 new BreachDef(WindowWave, [new BreachWay("pane.office.1", "land.office.1"), new BreachWay("pane.office.2", "land.office.2")])
                 {
-                    Box = [BuildingWest, FrontNorth, BuildingEast, FrontSouth], Heights = [OfficeY - 0.5f, OfficeY + 1.5f], Patient = true,
+                    Box = [BuildingWest, FrontNorth, BuildingEast, FrontSouth], Heights = [OfficeY - 0.5f, OfficeY + 1.5f], Patient = true, RopesFrom = RoofY + Parapet,
                 },
             ],
             Changes = [.. Vans.Select(van => new SceneChangeDef("vans") { WhenGone = van, Hides = van == Vans[1] ? [van + ".cab", van + ".dish", VanSeat] : [van + ".cab", van + ".dish"], Loses = van == Vans[1] ? [Logbook] : [], Ruins = [VanCharges[Array.IndexOf(Vans, van)]], LosesMessage = "WHATEVER WAS ON THE SEAT WENT WITH IT" })],

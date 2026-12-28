@@ -30,6 +30,10 @@ public sealed record BreachDef(int Wave, BreachWay[] Ways)
     /// </summary>
     public bool Patient { get; init; }
 
+    /// <summary>The height of the edge of the roof their ropes are fixed to, in the level's own heights: a rope stops there. The
+    /// top of a solid parapet, but the roof itself where there is only a railing. Null where the roof can't be seen, and they go up out of sight.</summary>
+    public float? RopesFrom { get; init; }
+
     /// <summary>Ids of more pads to land on, for when somebody is standing on a man's own.</summary>
     public string[] Spare { get; init; } = [];
 }

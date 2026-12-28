@@ -40,8 +40,8 @@ public sealed partial class GameSim
     /// <inheritdoc cref="BreachesSprung"/>
     public int BreachesCalledOff { get; private set; }
 
-    /// <summary>Where the ropes hang that men have come in by: their upper ends, for the view to go on drawing them.</summary>
-    public List<Vector3> Ropes { get; } = new(8);
+    /// <summary>The ropes men have come in by, for the view to go on drawing them.</summary>
+    public List<BreachRope> Ropes { get; } = new(8);
 
     private void StepBreaches()
     {
@@ -177,7 +177,9 @@ public sealed partial class GameSim
             }
 
             Guards.BeginBreach(g, path, warn + BreachGapSeconds * sent, Events);
-            Ropes.Add(path.Hang + Vector3.UnitY * RopeAboveMetres);
+            Ropes.Add(breach.RopesFrom is float edge
+                ? new BreachRope(path.Hang with { Y = edge - RopeUnderEdgeMetres }, path.Hang, (path.Hang + new Vector3(-MathF.Sin(path.Yaw), 0f, -MathF.Cos(path.Yaw)) * RopeArmMetres) with { Y = edge - RopeUnderEdgeMetres })
+                : new BreachRope(path.Hang + Vector3.UnitY * RopeAboveMetres, path.Hang, null));
             sent++;
         }
 
@@ -185,7 +187,13 @@ public sealed partial class GameSim
         return sent;
     }
 
-    /// <summary>How far above a man's feet his rope goes up out of sight, in metres.</summary>
+    /// <summary>How long the arm is that holds a rope out from the wall, in metres: it stops at the outside face, or its end shows through on the roof.</summary>
+    private const float RopeArmMetres = HangOutMetres - 0.05f;
+
+    /// <summary>How far below the top of the roof's edge a rope is fixed, in metres: to the side of the building, with nothing showing over it.</summary>
+    public const float RopeUnderEdgeMetres = 0.2f;
+
+    /// <summary>How far above a man's feet his rope goes up out of sight where no roof is given, in metres.</summary>
     public const float RopeAboveMetres = 9f;
 
     /// <summary>Works out the way in by a window: which way is in comes from the side of the glass its landing pad is.</summary>
@@ -326,3 +334,9 @@ public sealed partial class GameSim
         return -1;
     }
 }
+
+/// <summary>A rope a man has come in by.</summary>
+/// <param name="Top">Its upper end.</param>
+/// <param name="Boots">Where his feet were as he hung on it.</param>
+/// <param name="FixedAt">Where the arm that holds it out from the wall is fixed; null if its top is out of sight.</param>
+public readonly record struct BreachRope(Vector3 Top, Vector3 Boots, Vector3? FixedAt);

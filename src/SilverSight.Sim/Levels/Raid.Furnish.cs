@@ -204,8 +204,11 @@ public static partial class Raid
         }
     }
 
-    /// <summary>Where along X the vault's beams cross the passage: over, under, one that rides up and down, two that take turns, and over again.</summary>
-    public static readonly float[] BeamXs = [23.5f, 24.7f, 25.9f, 27.2f, 28.5f, 29.8f];
+    /// <summary>
+    /// Where along X the vault's beams cross the passage: one to duck, one that rides up and down, and two that take
+    /// turns. None at your feet: "theyre too hard to get right in first person" (Gavin, 28 Dec 2026), who also asked for more room between them.
+    /// </summary>
+    public static readonly float[] BeamXs = [24f, 25.8f, 27.6f, 29.4f];
 
     /// <summary>The ids of the vault's beams.</summary>
     public static readonly string[] BeamIds = [.. BeamXs.Select((_, i) => $"vault.beam.{i + 1}")];
@@ -214,11 +217,9 @@ public static partial class Raid
     {
         float y = FloorY(VaultFloor);
         LaserDef Across(int n, float height) => new() { Id = BeamIds[n], Room = Beams, From = new Vector3(BeamXs[n], y + height, BeamsZ0 + 0.05f), To = new Vector3(BeamXs[n], y + height, BeamsZ1 - 0.05f) };
-        b.Laser(Across(0, 0.3f));
-        b.Laser(Across(1, 1.5f));
-        b.Laser(Across(2, 0.3f) with { Pattern = LaserPattern.Sweep, Travel = new Vector3(0f, 1.4f, 0f), PeriodSeconds = 5f });
-        b.Laser(Across(3, 1f) with { Pattern = LaserPattern.Switch, PeriodSeconds = 3.4f });
-        b.Laser(Across(4, 1f) with { Pattern = LaserPattern.Switch, PeriodSeconds = 3.4f, Phase = 0.5f });
-        b.Laser(Across(5, 0.3f));
+        b.Laser(Across(0, 1.5f));
+        b.Laser(Across(1, 0.8f) with { Pattern = LaserPattern.Sweep, Travel = new Vector3(0f, 1f, 0f), PeriodSeconds = 5f });
+        b.Laser(Across(2, 1f) with { Pattern = LaserPattern.Switch, PeriodSeconds = 3.4f });
+        b.Laser(Across(3, 1f) with { Pattern = LaserPattern.Switch, PeriodSeconds = 3.4f, Phase = 0.5f });
     }
 }
