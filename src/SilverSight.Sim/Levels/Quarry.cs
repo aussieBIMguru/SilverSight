@@ -40,13 +40,16 @@ public static partial class Quarry
     /// <summary>How high the rock stands round the outside of the land.</summary>
     private const float EdgeHigh = 5f;
 
-    private static readonly RoomLook Rock = new("cave_rock", "gravel", "cave_rock");
+    private static readonly RoomLook Rock = new("quarry_rock", "quarry_ground", "quarry_rock");
 
     /// <summary>The last hour of sun: warm, and still bright. A first guess.</summary>
     public static readonly Vector3 Sun = new(0.62f, 0.49f, 0.34f);
 
     /// <summary>The dust everything fades into, which is the horizon's own colour.</summary>
     private static readonly Vector3 Dust = new(0.78f, 0.55f, 0.33f), Zenith = new(0.3f, 0.37f, 0.52f);
+
+    /// <summary>How far anybody can make you out through the dust, in metres. A first guess: it makes the way down a matter of keeping your distance.</summary>
+    public const float DustSight = 22f;
 
     /// <summary>Builds the level. Any trouble the builder had is in <paramref name="problems"/>.</summary>
     public static LevelDef Build(out IReadOnlyList<string> problems)
@@ -65,9 +68,12 @@ public static partial class Quarry
         JoinAll(b, rooms);
 
         b.Pad(StartPad, "rim.s", new Vector3(20f, RimY, LandZ - 5f), -90f);
+        BuildWorks(b);
+        BuildPeople(b);
+        b.Mission = Mission(b);
         problems = b.Problems;
         LevelDef built = b.Build();
-        return built with { Sky = new SkyDef(Zenith, Dust, -2f, "gravel", built.Sky.SkyTexture) };
+        return built with { Helicopters = Helicopters, HazeMetres = DustSight, Sky = new SkyDef(Zenith, Dust, -2f, "quarry_ground", built.Sky.SkyTexture) };
     }
 
     /// <summary>Builds the level.</summary>
@@ -77,8 +83,11 @@ public static partial class Quarry
     {
         OpenSky = true,
         Ambient = Sun,
-        Fog = new FogDef(Dust, 30f, 190f),
+        Fog = new FogDef(Dust, 18f, 150f),
         LightCell = 4f,
+
+        // The sun is low in the west: what faces it glows, and what has its back to it is dark.
+        EdgeTextures = ["quarry_rock", "quarry_rock_lit", "quarry_rock", "quarry_rock_shade"],
         TextureMetres = 4f,
     };
 

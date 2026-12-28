@@ -24,6 +24,9 @@ public sealed partial class GameSim
         ? (float)Math.Max(0.0, blizzard.NextStart(Seconds) - Seconds)
         : 0f;
 
+    /// <summary>How far a guard sees at best with no whiteout on: as far as the level's haze allows.</summary>
+    private float ClearAirSight => Level.Def.HazeMetres > 0f ? Level.Def.HazeMetres : float.MaxValue;
+
     /// <summary>Reports the wind rising and each whiteout as it closes in, and holds everyone's sight down while one lasts.</summary>
     private void StepBlizzard()
     {
@@ -33,7 +36,7 @@ public sealed partial class GameSim
         }
 
         bool white = blizzard.WhiteAt(Seconds);
-        Guards.SightCapMetres = white ? blizzard.SightMetres : float.MaxValue;
+        Guards.SightCapMetres = white ? blizzard.SightMetres : ClearAirSight;
         if (white)
         {
             double start = blizzard.LastStart(Seconds);

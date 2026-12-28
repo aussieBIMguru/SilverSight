@@ -9,6 +9,8 @@ public sealed partial class GameSim
 {
     private float _fallFromY = float.NaN;
 
+    private int _placedBefore;
+
     /// <summary>The length of the last drop that hurt, in metres; 0 if none has. For tests and the report.</summary>
     public float LastHardDropMetres { get; private set; }
 
@@ -16,9 +18,11 @@ public sealed partial class GameSim
     private void StepFall()
     {
         float y = Player.Position.Y;
-        if (float.IsNaN(_fallFromY))
+        // Stood somewhere lower by the level is not a fall.
+        if (float.IsNaN(_fallFromY) || Player.TimesPlaced != _placedBefore)
         {
             _fallFromY = y;
+            _placedBefore = Player.TimesPlaced;
         }
 
         if (!Player.Grounded && !Player.OnLadder)

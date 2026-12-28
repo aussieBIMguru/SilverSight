@@ -307,6 +307,8 @@ public static class Voices
         AddHeld(lines, Subway.Build());
         AddHandlerLines(lines, Trial.Build());
         AddCourse(lines, Trial.Build());
+        AddHandlerLines(lines, Quarry.Build());
+        AddHeld(lines, Quarry.Build());
         AddSmallTalk(lines, Workshop.Build());
 
         // The ending (R36): every line any version of its three scenes can say.

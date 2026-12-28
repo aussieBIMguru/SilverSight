@@ -323,6 +323,9 @@ public sealed record MissionDef(string Title)
     /// <summary>Men on ropes who crash in through the windows as the player reaches a room (R40). Empty for none.</summary>
     public BreachDef[] Breaches { get; init; } = [];
 
+    /// <summary>Switches thrown as somebody on the radio says (QUARRY); null for none.</summary>
+    public HackDef? Hack { get; init; }
+
     /// <summary>Men who come down ropes from overhead (R46). Empty for none.</summary>
     public DropDef[] Drops { get; init; } = [];
 

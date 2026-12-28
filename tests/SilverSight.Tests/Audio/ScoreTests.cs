@@ -99,7 +99,7 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
     [Fact]
     public void EveryMission_HasATheme_AndTheScoreListsThemInTheCampaignsOrder()
     {
-        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial"];
+        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial", "quarry"];
         Assert.Equal(campaign, score.Takes.Select(take => take.Theme.Level));
         foreach ((Music.ScoreTheme theme, _, _) in score.Takes)
         {
@@ -282,6 +282,14 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
         Assert.False(Music.HasRiff(trial.Riff, Music.EagletMotif));
         Assert.True(trial.Tempo > chambers.Tempo && trial.Tempo < raid.Tempo);
         Assert.Equal(1f, trialCalm.DrumBeatShare);
+
+        // QUARRY's is his in a seventh key, slower than TRIAL's.
+        (Music.ScoreTheme quarry, _, _) = score.Takes.Single(take => take.Theme.Level == "quarry");
+        Assert.Equal(Music.RiffOwner.Eaglet, quarry.Whose);
+        Assert.False(Music.Carries(quarry.Melody, Music.RiffOwner.Sparrow));
+        Assert.DoesNotContain(quarry.Melody[0] % 12, (int[])[siege.Melody[0] % 12, streets.Melody[0] % 12, raid.Melody[0] % 12, chambers.Melody[0] % 12, subway.Melody[0] % 12, trial.Melody[0] % 12]);
+        Assert.False(Music.HasRiff(quarry.Riff, Music.EagletMotif));
+        Assert.True(quarry.Tempo > chambers.Tempo && quarry.Tempo < trial.Tempo);
     }
 
     [Fact]

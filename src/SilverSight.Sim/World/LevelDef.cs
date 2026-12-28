@@ -467,6 +467,8 @@ public enum ButtonAction
     Alarm,
     /// <summary>Turns a course's beams on the men in them (<see cref="CourseRescueDef"/>).</summary>
     Beams,
+    /// <summary>One of the switches of a hack (<see cref="HackDef"/>).</summary>
+    Switch,
     /// <summary>Switches on a course's mounted guns (<see cref="GunneryDef"/>).</summary>
     Guns,
     /// <summary>For a test bay: springs the level's next breach (<see cref="BreachDef"/>), with new glass in its windows.</summary>
@@ -628,6 +630,9 @@ public sealed record LevelDef
 
     /// <summary>True for a level where a long drop does no harm, whatever <see cref="Player.PlayerTuning.SafeDropMetres"/> says.</summary>
     public bool NoFallDamage { get; init; }
+
+    /// <summary>The furthest any guard can make somebody out through what hangs in the air, in metres, whatever his eyes are good for (QUARRY's dust); 0 for clear air.</summary>
+    public float HazeMetres { get; init; }
 
     /// <summary>The attack a level is held against, wave by wave; null for a level nobody storms.</summary>
     public SiegeDef? Siege { get; init; }

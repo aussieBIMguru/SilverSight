@@ -559,6 +559,11 @@ public static class TextureCatalog
         new("shop_shoes", Tiling.None, () => StreetsPainters.Shop("SHOES", 0x5A3428, 0xE8D8B8, StreetsPainters.Goods.Rounds, 4307)),
         new("shop_tv", Tiling.None, () => StreetsPainters.Shop("TV HIRE", 0x2E3E5A, 0xE8E8E8, StreetsPainters.Goods.Screens, 4308)),
         new("shop_flowers", Tiling.None, () => StreetsPainters.Shop("FLOWERS", 0x3E6A4A, 0xF4D8D8, StreetsPainters.Goods.Rounds, 4309)),
+        new("quarry_rock", Tiling.Both, () => QuarryPainters.CutRock(0x86694A, 4801)),
+        new("quarry_rock_lit", Tiling.Both, () => QuarryPainters.CutRock(0xC49A62, 4801)),
+        new("quarry_rock_shade", Tiling.Both, () => QuarryPainters.CutRock(0x5A4A40, 4801)),
+        new("quarry_ground", Tiling.Both, QuarryPainters.Ground),
+        new("plant_yellow", Tiling.Both, QuarryPainters.PlantYellow),
         new("shop_hats", Tiling.None, () => StreetsPainters.Shop("HATS", 0x4A3A5C, 0xE8D898, StreetsPainters.Goods.Dummies, 4310)),
     ];
 }

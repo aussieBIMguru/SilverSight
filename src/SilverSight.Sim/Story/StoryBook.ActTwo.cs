@@ -71,7 +71,17 @@ public static partial class StoryBook
         {
             NotedAt = (0, "Painted on every one of Quill's targets, for something to aim at: a circle, cut by one line."),
         },
-        null, null, null, null, null, null, null, null, null, null,
+        new("QUARRY",
+            "EAGLET went down an open quarry in the evening sun, copied what the relay at the bottom was pointed at, and came back up with helicopters overhead.",
+            "It made the third line on the map. All three cross on one house, in its own park, with the gates shut.",
+            "A house. All this time I had been picturing an office. H.", false,
+            "Mr Pemberton worked out the relay by tapping. Quill put it into words, and was right nearly every time.",
+            "The quarry's deed of sale. The buyer gave no name, only an address: a country house.",
+            "Whoever bought it kept the blasting store stocked. People leave their papers where they feel safe. O.")
+        {
+            NotedAt = (0, "Chalked on the rock at the foot of the mast: a circle, cut by one line."),
+        },
+        null, null, null, null, null, null, null, null, null,
     ];
 
     private static readonly Lazy<IReadOnlyList<StorySheet>> AllSheetsTwo = new(() =>
@@ -92,6 +102,7 @@ public static partial class StoryBook
         4 => Levels.Chambers.SignOut,
         5 => Levels.Subway.BenchDrawing,
         6 => Levels.Trial.Ledger,
+        7 => Levels.Quarry.Deed,
         _ => null,
     };
 

@@ -23,8 +23,8 @@ public sealed record HelicopterDef(string Id, string Props, string Body)
     /// <summary>The id of another that must have left or fallen first; null for none.</summary>
     public string? Follows { get; init; }
 
-    /// <summary>A rectangle in plan, as west, north, east, south, that the player must have entered as well. Empty for none.</summary>
-    public float[] Box { get; init; } = [];
+    /// <summary>Rectangles in plan, each as west, north, east, south: the player must have entered one of them as well. Empty for none.</summary>
+    public float[][] Boxes { get; init; } = [];
 
     /// <summary>How far from its hover it starts, in metres: out of sight.</summary>
     public Vector3 From { get; init; }

@@ -93,7 +93,7 @@ public sealed partial class GameSim
     }
 
     /// <summary>What Use would do at the button ahead, where it says so (<see cref="ButtonDef.Prompt"/>) and would do it now.</summary>
-    public Gear.UsePrompt ButtonPrompt => CourseRescueOn && ButtonAhead() is >= 0 and int button && Level.Def.Buttons[button] is { Prompt.Length: > 0 } def
+    public Gear.UsePrompt ButtonPrompt => (CourseRescueOn || HackOn) && ButtonAhead() is >= 0 and int button && Level.Def.Buttons[button] is { Prompt.Length: > 0 } def
         && (def.Action == ButtonAction.Beams ? _beamsFor <= 0f && _beamsRest <= 0f : def.Action != ButtonAction.Guns || !_gunsOn)
             ? new Gear.UsePrompt(def.Prompt, 0f, true) : Gear.UsePrompt.None;
 
@@ -173,6 +173,10 @@ public sealed partial class GameSim
 
             case ButtonAction.Beams:
                 PressBeams();
+                break;
+
+            case ButtonAction.Switch:
+                ThrowSwitch(index);
                 break;
 
             case ButtonAction.Guns:

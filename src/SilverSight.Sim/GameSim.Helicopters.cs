@@ -188,7 +188,12 @@ public sealed partial class GameSim
 
         // The clock starts when the objective is first seen done.
         _heliDue![index] = _heliDue[index] > 0.0 ? _heliDue[index] : Seconds + def.AfterSeconds + 1e-3;
-        _heliBoxed![index] |= def.Box.Length == 0 || PlayerWithin(def.Box, []);
+        _heliBoxed![index] |= def.Boxes.Length == 0;
+        foreach (float[] box in def.Boxes)
+        {
+            _heliBoxed[index] |= PlayerWithin(box, []);
+        }
+
         return Seconds >= _heliDue[index] && _heliBoxed[index] && (def.Follows is null || HelicopterGone(def.Follows));
     }
 

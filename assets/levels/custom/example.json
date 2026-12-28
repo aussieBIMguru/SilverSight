@@ -786,6 +786,7 @@
     "Mission": null,
     "Passing": null,
     "NoFallDamage": false,
+    "HazeMetres": 0,
     "Siege": null,
     "Storm": null,
     "Blizzard": null,

@@ -43,12 +43,16 @@ public sealed class PlayerBody
         Position = PreviousPosition = position;
     }
 
+    /// <summary>How often the body has been stood somewhere else (<see cref="Place"/>): the way between is no fall.</summary>
+    public int TimesPlaced { get; private set; }
+
     /// <summary>
     /// Stands the body somewhere else, still and on its feet: being walked back to a desk. Not a way of
     /// moving about; nothing in between is crossed.
     /// </summary>
     public void Place(Level level, Vector3 position, float yaw)
     {
+        TimesPlaced++;
         Yaw = yaw;
         Pitch = 0f;
         Velocity = Vector3.Zero;

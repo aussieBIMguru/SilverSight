@@ -62,6 +62,9 @@ public sealed class FigureView : IDisposable
     /// <inheritdoc cref="CrowdOf"/>
     public const float PlainMetres = 16f;
 
+    /// <summary>Beyond this anybody is drawn so, crowd or none: across a quarry he is four pixels wide (QUARRY, R48).</summary>
+    public const float FarMetres = 40f;
+
     private readonly Dictionary<string, List<(BodyPart Part, Texture2D Texture, Mesh Mesh)>> _outfits = new(StringComparer.OrdinalIgnoreCase), _plain = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Half the width of a hit mark on a body, in metres. Small: a mark, not a wound (D-24).</summary>
     public const float MarkHalfSize = 0.035f;
@@ -188,7 +191,8 @@ public sealed class FigureView : IDisposable
             world.SetTint(_light[i].ToXna());
             world.SetFacingLight(_towardsLight[i].ToXna(), 1f);
 
-            bool plain = shown >= CrowdOf && N.Vector3.DistanceSquared(figureState.Position, eye) > PlainMetres * PlainMetres * magnified * magnified;
+            float plainFrom = (shown >= CrowdOf ? PlainMetres : FarMetres) * magnified;
+            bool plain = N.Vector3.DistanceSquared(figureState.Position, eye) > plainFrom * plainFrom;
             foreach ((BodyPart part, Texture2D texture, Mesh mesh) in (plain ? _plain : _outfits)[Outfit.Find(figure.Def.Outfit).Name])
             {
                 Matrix placed = _parts[(int)part].ToXna();
