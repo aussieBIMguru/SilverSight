@@ -32,8 +32,8 @@ public static partial class Quarry
     public const float RoadWide = 6f, RampLong = 34f, LandingLong = 7f;
 
     /// <summary>
-    /// How many lengths a ramp is cut into. Each has a bank along its open side, level with its own higher
-    /// end: ground that slopes along an open side leaves a gap under it that can be seen through.
+    /// How many lengths a ramp is cut into, for the light and the routes. Its open side is a bank that follows the slope
+    /// (RoomMeshBuilder.AddEdge); until 28 Dec 2026 each length had a level bank, and the edge looked like a saw.
     /// </summary>
     private const int RampPieces = 10;
 
@@ -179,7 +179,7 @@ public static partial class Quarry
             {
                 if (Touch(b.RoomOf(rooms[i])!, b.RoomOf(rooms[j])!))
                 {
-                    b.Link(rooms[i], rooms[j]);
+                    b.Link(rooms[i], rooms[j], sloping: true);
                 }
             }
         }

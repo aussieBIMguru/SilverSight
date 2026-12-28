@@ -63,12 +63,30 @@ internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed, int we
     /// </summary>
     public float EngageMetres { get; init; } = skill.AimErrorDegrees > 3f ? 11f : skill.AimErrorDegrees > 1f ? 18f : 45f;
 
+    /// <summary>What to do about something that is not a guard and has to be fought (QUARRY's helicopters): a command, or null to carry on.</summary>
+    public Func<PlayerCommand?>? AlsoFights { get; init; }
+
     /// <summary>One step spent on whoever is in view and near enough to be worth it. False if nobody is.</summary>
     private bool Fight()
     {
         if (!_fighter.SeesSomeone || NearestInView() > EngageMetres || FightsWhen?.Invoke() == false)
         {
-            return false;
+            // Nobody on the ground: whatever else the mission has that shoots.
+            if (AlsoFights?.Invoke() is not PlayerCommand other)
+            {
+                return false;
+            }
+
+            Tick(other);
+            FightSeconds += Step;
+            return true;
+        }
+
+        // A launcher is not for men.
+        if (sim.Weapons.Current is { Definition.Rocket: true })
+        {
+            Tick(PlayerCommand.Idle with { SelectWeapon = weapon });
+            return true;
         }
 
         // Dry: the next gun. (The rifle, then the shotgun, then the pistol.)
@@ -77,7 +95,7 @@ internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed, int we
             for (int slot = 0; slot < sim.Weapons.Slots.Count; slot++)
             {
                 int index = (slot + 2) % sim.Weapons.Slots.Count;
-                if (sim.Weapons.Slots[index] is { Definition.Kind: SilverSight.Sim.Weapons.WeaponKind.Gun } gun && gun.Magazine + gun.Reserve > 0)
+                if (sim.Weapons.Slots[index] is { Definition: { Kind: SilverSight.Sim.Weapons.WeaponKind.Gun, Rocket: false } } gun && gun.Magazine + gun.Reserve > 0)
                 {
                     Tick(PlayerCommand.Idle with { SelectWeapon = index + 1 });
                     return true;

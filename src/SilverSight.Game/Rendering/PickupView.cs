@@ -72,7 +72,7 @@ public sealed class PickupView : IDisposable
     [
         .. Arsenal.Everything.Select(weapon => weapon.Id), .. Arsenal.Later.Select(weapon => weapon.Id), Arsenal.LongacreQuiet.Id,
         Arsenal.Kettle.Id, Arsenal.Camera.Id, Arsenal.Cricket.Id, Arsenal.Nightcap.Id, Arsenal.Blinker.Id, Arsenal.Detonator.Id,
-        .. Arsenal.ActTwo.Select(weapon => weapon.Id), Arsenal.Crimson8Quiet.Id, Arsenal.SuitcaseGun.Id,
+        .. Arsenal.ActTwo.Select(weapon => weapon.Id), Arsenal.Crimson8Quiet.Id, Arsenal.SuitcaseGun.Id, Arsenal.Launcher.Id,
     ];
 
     /// <summary>
@@ -294,6 +294,17 @@ public sealed class PickupView : IDisposable
                 {
                     Part(_brass, -0.1f + i * 0.05f, 0f, 0f, 0.036f, 0.2f, 0.036f, White);
                     Part(_brass, -0.1f + i * 0.05f, 0.13f, 0f, 0.024f, 0.07f, 0.024f, Copper);
+                }
+
+                break;
+            case AmmoKind.Rocket:
+                // Two rockets side by side: olive, with dark noses and fins.
+                foreach (float x in (float[])[-0.07f, 0.07f])
+                {
+                    Part(_steel, x, 0f, 0.02f, 0.075f, 0.075f, 0.36f, Army);
+                    Part(_black, x, 0f, -0.21f, 0.045f, 0.045f, 0.12f, White);
+                    Part(_steel, x, 0f, 0.2f, 0.13f, 0.012f, 0.07f, Dark);
+                    Part(_steel, x, 0f, 0.2f, 0.012f, 0.13f, 0.07f, Dark);
                 }
 
                 break;

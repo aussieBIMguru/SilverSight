@@ -352,7 +352,10 @@ public sealed partial class Level
         List<EdgeOpening> openings = room.Edges[edgeIndex].Openings;
         foreach (EdgeOpening other in openings)
         {
-            if (opening.T0 < other.T1 - OnEdgeTolerance && other.T0 < opening.T1 - OnEdgeTolerance)
+            // One over the other is no overlap: a tunnel's mouth in a rock face, and the open air above the face (QUARRY).
+            PortalDef mine = _portals[opening.Portal].Def, theirs = _portals[other.Portal].Def;
+            bool stacked = mine.SillY >= theirs.HeadY - OnEdgeTolerance || theirs.SillY >= mine.HeadY - OnEdgeTolerance;
+            if (!stacked && opening.T0 < other.T1 - OnEdgeTolerance && other.T0 < opening.T1 - OnEdgeTolerance)
             {
                 _problems.Add($"Portal '{portalId}' overlaps another portal on the same edge of room '{room.Def.Id}'.");
             }

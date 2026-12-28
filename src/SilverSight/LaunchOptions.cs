@@ -56,6 +56,9 @@ public sealed record LaunchOptions
     /// <summary>Guards neither sense, decide nor walk; they still react to being hit.</summary>
     public bool FreezeGuards { get; init; }
 
+    /// <summary>The player is made whole after every step of <c>--time</c>, so that a fight can be looked at.</summary>
+    public bool Unhurt { get; init; }
+
     /// <summary>Walk forward for the whole of <c>--time</c>: into a lift, or over an edge (RAID's roof).</summary>
     public bool Forward { get; init; }
 
@@ -315,6 +318,10 @@ public sealed record LaunchOptions
 
                 case "--forward":
                     options = options with { Forward = true };
+                    break;
+
+                case "--unhurt":
+                    options = options with { Unhurt = true };
                     break;
 
                 case "--freeze-guards":

@@ -58,19 +58,51 @@ internal static class QuarryPainters
         return new Canvas(S, S).Paint((x, y) => x < 3 || y < 3 || x > 60 || y > 60 ? edge : paint).Quantise([paint, edge]);
     }
 
-    /// <summary>The side of something heavy and yellow: pressed ribs, chipped paint, and dust thrown up from below.</summary>
-    public static Canvas PlantYellow()
+    /// <summary>
+    /// Painted plate: one colour, a little faded in patches and scuffed here and there, and nothing in it that a side of
+    /// any size would cut through (until 28 Dec 2026 it had ribs and a band of dust, which fell anywhere).
+    /// </summary>
+    public static Canvas Painted(int colour, int seed)
     {
-        Rgba paint = C(0xC8922A), rib = C(0x94681C), rust = C(0x6A3E22), dust = C(0x9C8462);
+        Rgba paint = C(colour), scuff = paint.Scaled(0.62f);
         return new Canvas(S, S).Paint((x, y) =>
         {
-            float worn = Noise.Cloud(x, y, S, 8, 4821), grain = Noise.Grain(x, y, S, 4822);
-            if (y > 46 && grain < (y - 46) / 20f)
+            float worn = Noise.Cloud(x, y, S, 16, seed), grain = Noise.Grain(x, y, S, seed + 1);
+            return worn > 0.7f && grain > 0.86f ? scuff : paint.Scaled(0.93f + 0.14f * worn);
+        }).Quantise(Join(Ramp(paint, 4, 0.9f, 1.08f), [scuff]));
+    }
+
+    /// <summary>A helicopter's skin: two dull greens in soft patches, with the lines where its plates meet.</summary>
+    public static Canvas HeliSkin()
+    {
+        Rgba green = C(0x4A5444), dark = C(0x363E36), line = C(0x262C28), pale = C(0x5E6A58);
+        return new Canvas(S, S).Paint((x, y) =>
+        {
+            if (x % 32 == 0 || y % 32 == 0)
             {
-                return dust;
+                return line;
             }
 
-            return worn > 0.78f ? rust : x % 16 < 2 || y < 3 ? rib : x % 16 == 2 ? paint.Scaled(1.18f) : paint.Scaled(0.92f + 0.14f * worn);
-        }).Quantise(Join(Ramp(paint, 4, 0.86f, 1.18f), [rib, rust, dust]));
+            return (x % 32 == 2 || y % 32 == 2) && (x + y) % 6 == 0 ? pale : Noise.Cloud(x, y, S, 32, 4831) > 0.55f ? dark : green;
+        }).Quantise([green, dark, line, pale]);
+    }
+
+    /// <summary>Rubber: near black, with the blocks of a tread across it.</summary>
+    public static Canvas TyreWall()
+    {
+        Rgba rubber = C(0x24221F), gap = C(0x141312), dust = C(0x4A4136);
+        return new Canvas(S, S).Paint((x, y) => y % 16 < 3 ? gap : Noise.Grain(x, y, S, 4841) > 0.9f ? dust : rubber).Quantise([rubber, gap, dust]);
+    }
+
+    /// <summary>The middle of a wheel: a dished steel disc with eight bolts round its hub.</summary>
+    public static Canvas WheelHub()
+    {
+        Rgba rim = C(0x6A6458), dish = C(0x4C473E), hub = C(0x7E786A), bolt = C(0x25221E);
+        return new Canvas(S, S).Paint((x, y) =>
+        {
+            float dx = x - 31.5f, dy = y - 31.5f, r = MathF.Sqrt(dx * dx + dy * dy), turn = MathF.Atan2(dy, dx) / MathF.Tau * 8f;
+            float off = MathF.Abs(turn - MathF.Round(turn));
+            return r > 26f ? rim : r is > 13f and < 19f && off < 0.17f ? bolt : r < 10f ? hub : dish;
+        }).Quantise([rim, dish, hub, bolt]);
     }
 }

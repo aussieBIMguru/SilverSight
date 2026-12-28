@@ -78,7 +78,8 @@ public sealed partial class GameSim
             {
                 return (cue.UnlessDone is string done && Mission.StateOf(done) != ObjectiveState.Open) || (cue.UnlessTaken is string taken && IsTaken(taken))
                     || (cue.WhileHelicopter && !HelicopterWorthARocket)
-                    || (cue.WhenHelicopter is string craft && HelicopterIndex(craft) is >= 0 and int flight && HelicopterDoing(flight) is not (HelicopterStage.Coming or HelicopterStage.Hovering));
+                    || (cue.WhenHelicopterFights is string fights && HelicopterIndex(fights) is >= 0 and int fighting && HelicopterDoing(fighting) != HelicopterStage.Attacking)
+            || (cue.WhenHelicopter is string craft && HelicopterIndex(craft) is >= 0 and int flight && HelicopterDoing(flight) is not (HelicopterStage.Coming or HelicopterStage.Hovering or HelicopterStage.Attacking));
             }
         }
 

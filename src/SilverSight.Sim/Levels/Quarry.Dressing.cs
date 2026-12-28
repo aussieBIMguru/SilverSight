@@ -101,12 +101,6 @@ public static partial class Quarry
             b.Scenery($"flag.{i + 1}", "high.e", new Vector3(141.05f, HighY + 1.1f, z), new Vector3(141.6f, HighY + 1.48f, z + 0.03f), "cloth_red", 1f);
         }
 
-        // The head of the ladder to the blasting store: two posts and a warning, so it is seen from the road.
-        foreach (float z in (float[])[77.5f, 79f])
-        {
-            b.Scenery($"store.post.{z:0}", "high.w", new Vector3(MiddleIn - 0.35f, HighY, z), new Vector3(MiddleIn - 0.23f, HighY + 1.7f, z + 0.12f), "hazard_stripes", 1f);
-        }
-
         b.Scenery("store.warning", "high.w", new Vector3(MiddleIn - 0.4f, HighY + 1.1f, 79.2f), new Vector3(MiddleIn - 0.36f, HighY + 1.9f, 80f), "sign_danger", 0.8f);
 
         // The middle bench: drums by the store, and what it is, in words.
@@ -137,31 +131,6 @@ public static partial class Quarry
         b.Prop($"{id}.top", room, new Vector3(x - wide * 0.4f, y + high * 0.72f, z - deep * 0.32f), new Vector3(x + wide * 0.26f, y + high, z + deep * 0.4f), LitRock, 3.1f);
         b.Scenery($"{id}.lump", room, new Vector3(x + wide * 0.24f, y, z + deep * 0.2f), new Vector3(x + wide * 0.24f + 1.1f, y + high * 0.45f, z + deep * 0.2f + 1f), LitRock, 2.7f, 33f);
         ShadowOf(b, id, room, x + wide / 2f, z, deep, high);
-    }
-
-    /// <summary>A dump truck stood where it was left on the last day: four great wheels, a chassis, a tray with its lip over the cab, and the cab at its west or north end.</summary>
-    private static void DumpTruck(LevelBuilder b, string id, string room, float x, float y, float z, float wide, float deep)
-    {
-        const float wheel = 1.3f, tyre = 0.55f, cab = 1.5f;
-        bool along = wide > deep;
-        float length = along ? wide : deep, width = along ? deep : wide;
-
-        // Written nose to the west; turned a quarter for one that points north.
-        Vector3 At(float forward, float up, float across) => along ? new Vector3(x - length / 2f + forward, y + up, z - width / 2f + across) : new Vector3(x - width / 2f + across, y + up, z - length / 2f + forward);
-        b.Prop(id, room, At(0.3f, 0.3f, tyre - 0.1f), At(length - 0.2f, 1.35f, width - tyre + 0.1f), "gun_black", 2f);
-        foreach (float axle in (float[])[0.35f, length - wheel - 0.5f])
-        {
-            foreach (float side in (float[])[0f, width - tyre])
-            {
-                b.Prop($"{id}.wheel.{axle:0}.{side:0}", room, At(axle, 0f, side), At(axle + wheel, wheel, side + tyre), "car_wheel", wheel);
-            }
-        }
-
-        b.Prop($"{id}.tray", room, At(cab + 0.1f, 1.35f, 0.05f), At(length, 2.55f, width - 0.05f), Yellow, 2f);
-        b.Prop($"{id}.cab", room, At(0.1f, 1.35f, 0.3f), At(cab, 2.45f, width - 0.3f), Yellow, 2f);
-        b.Scenery($"{id}.lip", room, At(0f, 2.55f, 0.05f), At(length, 2.75f, width - 0.05f), Yellow, 2f);
-        b.Scenery($"{id}.glass", room, At(0.06f, 1.75f, 0.45f), At(0.1f, 2.35f, width - 0.45f), DarkGlass, 1f);
-        ShadowOf(b, id, room, x + wide / 2f, z, deep, 2.6f);
     }
 
     /// <summary>A digger on its tracks, its arm out to the east and its bucket on the ground.</summary>

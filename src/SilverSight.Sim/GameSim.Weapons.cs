@@ -193,6 +193,12 @@ public sealed partial class GameSim
                 struck = false;
             }
 
+            float craft = struck ? bodyHit.Distance : reach;
+            if (StrikeHelicopter(origin, direction, gun.DamageAt(travelled + craft) * keeps, ref craft))
+            {
+                return travelled + craft;
+            }
+
             float board = struck ? bodyHit.Distance : reach;
             if (_boardProps.Length > 0 && StrikeBoard(origin, direction, ref board))
             {

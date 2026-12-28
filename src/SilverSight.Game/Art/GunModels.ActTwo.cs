@@ -57,26 +57,50 @@ public static partial class GunModels
         return kit.Finish(new Vector3(0f, 0.036f, muzzle), new Vector3(0.13f, -0.12f, -0.3f), twoHanded: false);
     }
 
-    /// <summary>The Anvil: a fat tube over the shoulder with a flared back, the rocket's nose in its mouth, and a grip under it.</summary>
+    /// <summary>
+    /// The Anvil, up on the right shoulder: a round tube as long as an arm that runs back past the ear and out of view, a
+    /// flared muzzle with the rocket's nose in it, the sight in its bracket on the near side with a window to look through,
+    /// and both hands on it.
+    /// </summary>
     private static GunModel Anvil()
     {
+        const string green = "paint_olive";
+        const float x = 0.02f, y = 0.05f;
         Kit kit = new();
-        // Two crossed boxes, so that it reads as round, in army green with a warning band.
-        const string green = "cloth_olive";
-        kit.Box(green, 0f, 0.05f, -0.1f, 0.1f, 0.07f, 0.78f);
-        kit.Box(green, 0f, 0.05f, -0.1f, 0.07f, 0.1f, 0.78f);
-        kit.Box("hazard_stripes", 0f, 0.05f, -0.36f, 0.104f, 0.104f, 0.03f);
-        kit.Box(Black, 0f, 0.05f, -0.47f, 0.112f, 0.112f, 0.05f);
-        kit.Box(Black, 0f, 0.05f, 0.27f, 0.12f, 0.12f, 0.06f);
-        kit.Box(Steel, 0f, 0.05f, -0.52f, 0.06f, 0.06f, 0.07f);
-        kit.Box(Steel, 0f, 0.05f, -0.57f, 0.03f, 0.03f, 0.05f);
-        kit.Box(Black, -0.06f, 0.105f, -0.2f, 0.03f, 0.05f, 0.1f);
-        kit.Box(Black, 0f, -0.045f, -0.02f, 0.03f, 0.1f, 0.036f, pitch: -14f);
-        kit.Box(Black, 0f, -0.04f, -0.28f, 0.03f, 0.09f, 0.036f);
-        kit.GripHand();
-        return kit.Finish(new Vector3(0f, 0.05f, -0.6f), new Vector3(0.17f, -0.13f, -0.34f), twoHanded: true);
-    }
+        kit.Tube(green, x, y, -0.62f, 0.34f, 0.066f);
+        kit.Tube(Black, x, y, -0.7f, -0.6f, 0.08f);
+        kit.Tube(Black, x, y, 0.3f, 0.4f, 0.086f);
+        kit.Tube("hazard_stripes", x, y, -0.545f, -0.52f, 0.069f);
+        kit.Tube(Steel, x, y, -0.36f, -0.335f, 0.071f);
+        kit.Tube(Steel, x, y, -0.02f, 0.005f, 0.071f);
+        kit.Tube(Steel, x, y, -0.78f, -0.7f, 0.04f);
+        kit.Tube(Bright, x, y, -0.82f, -0.78f, 0.02f);
 
+        // The sight: a box on a bracket, and a frame that stands up from it with nothing in it.
+        kit.Box(Black, x - 0.085f, y + 0.045f, -0.2f, 0.05f, 0.055f, 0.13f);
+        kit.Box(Steel, x - 0.065f, y + 0.012f, -0.2f, 0.05f, 0.02f, 0.05f);
+        kit.Box("hud_green_glow", x - 0.085f, y + 0.05f, -0.134f, 0.034f, 0.034f, 0.004f);
+        foreach (float side in new[] { -0.034f, 0.034f })
+        {
+            kit.Box(Black, x - 0.085f + side, y + 0.112f, -0.24f, 0.007f, 0.08f, 0.01f);
+        }
+
+        kit.Box(Black, x - 0.085f, y + 0.152f, -0.24f, 0.075f, 0.007f, 0.01f);
+        kit.Box(Black, x - 0.085f, y + 0.112f, -0.24f, 0.003f, 0.08f, 0.004f);
+
+        // The trigger grip under the middle, the fore grip ahead of it, and the pad that sits on the shoulder.
+        kit.Box(Black, x, y - 0.115f, -0.09f, 0.032f, 0.11f, 0.04f, pitch: -12f);
+        kit.Box(Black, x, y - 0.072f, -0.14f, 0.02f, 0.02f, 0.07f);
+        kit.Box(Black, x, y - 0.115f, -0.4f, 0.032f, 0.11f, 0.036f);
+        kit.Box(Leather, x, y - 0.075f, 0.12f, 0.1f, 0.03f, 0.18f);
+
+        // The right hand round the trigger grip and its arm; the left, further out, and its arm across below.
+        kit.Box(Skin, x + 0.002f, y - 0.12f, -0.092f, 0.056f, 0.075f, 0.066f, pitch: -12f);
+        kit.Box(Sleeve, x + 0.05f, y - 0.215f, 0.07f, 0.085f, 0.085f, 0.34f, pitch: -32f, yaw: -10f);
+        kit.Box(Skin, x - 0.002f, y - 0.12f, -0.402f, 0.058f, 0.078f, 0.066f);
+        kit.ForeArm(x - 0.1f, y - 0.215f, -0.22f);
+        return kit.Finish(new Vector3(x, y, -0.84f), new Vector3(0.17f, -0.13f, -0.3f), twoHanded: true);
+    }
     /// <summary>The suitcase as anybody carries one: hanging from the hand, seen from above at the edge of the view.</summary>
     private static GunModel Suitcase()
     {

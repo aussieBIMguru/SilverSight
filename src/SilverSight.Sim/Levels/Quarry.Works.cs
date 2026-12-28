@@ -30,54 +30,57 @@ public static partial class Quarry
     public const float YardNorth = 54f, YardSouth = 69f;
 
     /// <summary>The helicopters, by id.</summary>
-    public const string FirstHeli = "heli.1", SecondHeli = "heli.2";
+    public const string FirstHeli = "heli.1", SecondHeli = "heli.2", ThirdHeli = "heli.3";
 
     private static void BuildWorks(LevelBuilder b)
     {
         // Ladders: a quick way up the east side from the floor, and one by the blasting store.
-        b.Ladder("ladder.low", "floor", new Vector2(LandX - FloorIn, 64f), new Vector2(LandX - FloorIn, 64.7f), FloorY, LowY, "ladder");
-        b.Ladder("ladder.middle", "low.e", new Vector2(LandX - LowIn, 70f), new Vector2(LandX - LowIn, 70.7f), LowY, MiddleY, "ladder");
-        b.Ladder("ladder.store", "middle.w", new Vector2(MiddleIn, 78f), new Vector2(MiddleIn, 78.7f), MiddleY, HighY, "ladder");
-        b.Ladder("ladder.home", "high.w", new Vector2(HighIn, 88f), new Vector2(HighIn, 88.7f), HighY, RimY, "ladder");
-
+        Ladder(b, "ladder.low", "floor", "low.e", LandX - FloorIn, 64f, FloorY, LowY);
+        Ladder(b, "ladder.middle", "low.e", "middle.e", LandX - LowIn, 70f, LowY, MiddleY);
+        Ladder(b, "ladder.store", "middle.w", "high.w", MiddleIn, 78f, MiddleY, HighY);
+        Ladder(b, "ladder.home", "high.w", "rim.w.south", HighIn, 88f, HighY, RimY);
         BuildCover(b);
         BuildDressing(b);
         BuildConveyor(b);
         BuildStore(b);
+        BuildWorkings(b);
+        b.Item("road.vest", "low.s.west", new Vector3(47f, LowY, 88f), ItemKind.Armour);
+        b.Weapon("floor.rifle", "floor", new Vector3(91f, FloorY, 49.6f), "kolt_varga_74");
+        b.Weapon("road.rifle", "low.s.west", new Vector3(46f, LowY, 87.2f), "kolt_varga_74");
+        b.Weapon("middle.rifle", "middle.e", new Vector3(132f, MiddleY, 65.2f), "kolt_varga_74");
+        BuildMouths(b);
         BuildRelay(b);
         Helicopter(b, FirstHeli, "floor", new Vector3(102f, 21f, 57f));
-        Helicopter(b, SecondHeli, "high.s.west", new Vector3(30f, 34f, 113f));
+        Helicopter(b, SecondHeli, "middle.e", new Vector3(131f, 29f, 48f));
+        Helicopter(b, ThirdHeli, "high.s.west", new Vector3(30f, 34f, 113f));
 
         // The truck home, on the west rim.
         BuildTruck(b);
     }
 
-    /// <summary>An army lorry with a canvas back, nose to the south and ready to go.</summary>
-    private static void BuildTruck(LevelBuilder b)
+    /// <summary>
+    /// A ladder up a bench's east or west wall, and its head on the step above: its rails carried on over the edge, two
+    /// striped posts and a striped sill, all alike, so that from above you can see where to climb down (Gavin, 28 Dec 2026).
+    /// </summary>
+    private static void Ladder(LevelBuilder b, string id, string lower, string upper, float x, float z, float foot, float head)
     {
-        const float x0 = 2.4f, x1 = 4.8f, back = 57.6f, bed = 62f, bonnet = 63.6f, nose = 64.8f;
-        b.Prop("truck.bed", Yard, new Vector3(x0, RimY + 0.75f, back), new Vector3(x1, RimY + 1.35f, bed), "cloth_olive", 1f);
-        b.Prop("truck.canvas", Yard, new Vector3(x0 + 0.06f, RimY + 1.35f, back + 0.1f), new Vector3(x1 - 0.06f, RimY + 2.9f, bed - 0.1f), "cloth_khaki", 1f);
-        b.Prop("truck.cab", Yard, new Vector3(x0 + 0.1f, RimY + 0.6f, bed), new Vector3(x1 - 0.1f, RimY + 2.45f, bonnet), "cloth_olive", 1f);
-        b.Prop("truck.nose", Yard, new Vector3(x0 + 0.3f, RimY + 0.6f, bonnet), new Vector3(x1 - 0.3f, RimY + 1.55f, nose), "cloth_olive", 1f);
-        b.Scenery("truck.screen", Yard, new Vector3(x0 + 0.25f, RimY + 1.65f, bonnet), new Vector3(x1 - 0.25f, RimY + 2.3f, bonnet + 0.03f), DarkGlass);
-        b.Scenery("truck.window", Yard, new Vector3(x1 - 0.1f, RimY + 1.65f, bed + 0.35f), new Vector3(x1 - 0.07f, RimY + 2.3f, bonnet - 0.2f), DarkGlass);
-        foreach (float z in (float[])[58.4f, 59.5f, 63.3f])
+        const float wide = 0.7f, post = 0.12f;
+        b.Ladder(id, lower, new Vector2(x, z), new Vector2(x, z + wide), foot, head, "ladder");
+
+        // Which way the upper step lies from the edge.
+        float back = b.RoomOf(upper)!.Outline.Average(corner => corner.X) > x ? 1f : -1f;
+        void Head(string part, float from, float y0, float z0, float to, float y1, float z1, string texture) =>
+            b.Scenery($"{id}.{part}", upper, new Vector3(MathF.Min(x + back * from, x + back * to), head + y0, z0), new Vector3(MathF.Max(x + back * from, x + back * to), head + y1, z1), texture, 1f);
+
+        foreach ((string side, float at) in ((string, float)[])[("n", z - post - 0.06f), ("s", z + wide + 0.06f)])
         {
-            foreach (float x in (float[])[x0 + 0.02f, x1 - 0.4f])
-            {
-                b.Prop($"truck.wheel.{z:0}.{x:0}", Yard, new Vector3(x, RimY, z), new Vector3(x + 0.42f, RimY + 1f, z + 1f), "car_wheel", 1f);
-            }
+            Head($"post.{side}", 0.02f, 0f, at, 0.02f + post, 1.7f, at + post, "hazard_stripes");
+            Head($"rail.{side}", 0.1f, 1.02f, at + 0.03f, 1f, 1.09f, at + 0.09f, "gun_steel");
+            Head($"rail.{side}.foot", 0.94f, 0f, at + 0.03f, 1f, 1.09f, at + 0.09f, "gun_steel");
         }
 
-        ShadowOf(b, "truck", Yard, x1, 61.2f, 7f, 2.9f);
-
-        foreach (float x in (float[])[x0 + 0.4f, x1 - 0.7f])
-        {
-            b.Scenery($"truck.lamp.{x:0}", Yard, new Vector3(x, RimY + 1f, nose), new Vector3(x + 0.3f, RimY + 1.3f, nose + 0.04f), "lamp_glow");
-        }
+        Head("sill", 0f, 0f, z - 0.06f, 0.4f, 0.05f, z + wide + 0.06f, "hazard_stripes");
     }
-
     /// <summary>Rock and plant, so that no bench can be seen from end to end and none has to be crossed in the open.</summary>
     private static void BuildCover(LevelBuilder b)
     {
@@ -144,7 +147,7 @@ public static partial class Quarry
         Shade(b, "conveyor", "floor", west, z0, LandX, z1, 0.03f);
     }
 
-    /// <summary>The blasting store: three walls and a roof against the rock, open to the north, with the launcher and a charge in it.</summary>
+    /// <summary>The blasting store: three walls and a roof against the rock, open to the north, with the launcher in it.</summary>
     private static void BuildStore(LevelBuilder b)
     {
         const float x0 = MiddleIn + 0.4f, x1 = MiddleIn + 5.4f, z0 = 60f, z1 = 65f, thick = 0.25f, high = 2.8f;
@@ -154,7 +157,6 @@ public static partial class Quarry
         b.Scenery("store.roof", "middle.w", new Vector3(x0 - 0.2f, MiddleY + high, z0 - 0.4f), new Vector3(x1 + 0.2f, MiddleY + high + 0.12f, z1 + 0.2f), "hull_plate", 2f);
         b.Prop("store.bench", "middle.w", new Vector3(x0 + 0.6f, MiddleY, z1 - 1.05f), new Vector3(x1 - 0.6f, MiddleY + 0.85f, z1 - thick - 0.05f), "crate_wood", 1f);
         b.Weapon("store.anvil", "middle.w", new Vector3(24.2f, MiddleY + 0.9f, z1 - 0.7f), "anvil");
-        b.Item("store.charge", "middle.w", new Vector3(26.2f, MiddleY + 0.9f, z1 - 0.7f), ItemKind.Charge);
         b.Item(Deed, "middle.w", new Vector3(25.2f, MiddleY + 0.9f, z1 - 0.7f), ItemKind.Quest);
         b.Item("store.vest", "middle.w", new Vector3(23.6f, MiddleY, z0 + 1f), ItemKind.Armour);
         b.Item("low.vest", "low.e", new Vector3(116f, LowY, 80f), ItemKind.Armour);
@@ -187,7 +189,7 @@ public static partial class Quarry
             Id = Copy, Room = "floor", Position = new Vector3(94.6f, 1.3f, front), Kind = DeviceKind.Recorder, UseSeconds = 5f, Needed = true, Armoured = true,
             Says = new DeviceWords("COPY THE BEARINGS", "COPIED", "YOU HAVE THE BEARINGS"), Wants = Unlocked, WantsPrompt = "THREE SWITCHES FIRST",
         });
-        b.Device(new DeviceDef { Id = Power, Room = "floor", Position = new Vector3(98f, 0.6f, 72f), Kind = DeviceKind.Generator });
+        b.Device(new DeviceDef { Id = Power, Room = "floor", Position = new Vector3(98f, 0.6f, 72f), Kind = DeviceKind.Generator, BlastOnly = true });
         b.Device(new DeviceDef { Id = ChargeSpot, Room = "floor", Position = new Vector3(97.06f, 1.1f, 71.4f), Kind = DeviceKind.PlantSpot, Plant = ItemKind.Charge, FuseSeconds = 10f });
     }
 
@@ -224,57 +226,55 @@ public static partial class Quarry
         }
     }
 
-    /// <summary>A helicopter where it hovers, nose to the north, and its wreck on the floor's empty west end.</summary>
-    /// <param name="b">The level being written.</param>
-    /// <param name="id">Its name.</param>
-    /// <param name="room">The ground it hangs over.</param>
-    /// <param name="at">The middle of its underside.</param>
-    private static void Helicopter(LevelBuilder b, string id, string room, Vector3 at)
-    {
-        void Part(string part, float x0, float y0, float z0, float x1, float y1, float z1, string texture, float yaw = 0f) =>
-            b.Scenery($"{id}.{part}", room, at + new Vector3(x0, y0, z0), at + new Vector3(x1, y1, z1), texture, 1.6f, yaw);
-
-        Part("body", -1.1f, 0f, -2.4f, 1.1f, 2.1f, 2.4f, "heli_side");
-        Part("nose", -0.95f, 0.1f, -3.8f, 0.95f, 1.6f, -2.4f, DarkGlass);
-        Part("boom", -0.2f, 1.2f, 2.4f, 0.2f, 1.7f, 7.4f, "gun_black");
-        Part("fin", -0.06f, 1.2f, 6.8f, 0.06f, 3.1f, 7.6f, "gun_black");
-        Part("mast", -0.14f, 2.1f, -0.2f, 0.14f, 2.6f, 0.2f, "gun_steel");
-        Part("blade.1", -5.4f, 2.6f, -0.18f, 5.4f, 2.65f, 0.18f, "gun_black", 28f);
-        Part("blade.2", -5.4f, 2.6f, -0.18f, 5.4f, 2.65f, 0.18f, "gun_black", -62f);
-        foreach (float side in (float[])[-1f, 1f])
-        {
-            Part(side < 0f ? "skid.w" : "skid.e", side - 0.05f, -0.55f, -2f, side + 0.05f, -0.45f, 2f, "gun_steel");
-        }
-
-        Vector3 wreck = CrashOf(id);
-        b.Scenery($"wreck.{id}.body", "floor", wreck + new Vector3(-1.3f, 0f, -2.4f), wreck + new Vector3(1.3f, 1.5f, 2.4f), "gun_black", 1.6f, 24f);
-        b.Scenery($"wreck.{id}.boom", "floor", wreck + new Vector3(1.6f, 0f, 1f), wreck + new Vector3(2.1f, 0.5f, 5.4f), "gun_black", 1.6f, -40f);
-    }
+    /// <summary>
+    /// A helicopter where it hovers: one box, which is what its ropes hang from and a rocket strikes. What it looks like is
+    /// the game's own model (HelicopterView), nose to the north where it hangs.
+    /// </summary>
+    private static void Helicopter(LevelBuilder b, string id, string room, Vector3 at) =>
+        b.Scenery($"{id}.body", room, at + new Vector3(-1.1f, 0f, -2.4f), at + new Vector3(1.1f, 2.1f, 2.4f), "gun_black", 1.6f);
 
     /// <summary>Where each comes down: the floor's west end, away from the relay and the way out.</summary>
-    private static Vector3 CrashOf(string id) => new(id == FirstHeli ? 53f : 66f, FloorY, id == FirstHeli ? 78f : 71f);
+    private static Vector3 CrashOf(string id) => id == FirstHeli ? new Vector3(53f, FloorY, 78f) : id == SecondHeli ? new Vector3(66f, FloorY, 71f) : new Vector3(56f, FloorY, 60f);
 
+    /// <summary>
+    /// Three (Gavin, 28 Dec 2026), one after another: each brings its men, then stays and fights until it is brought down, its
+    /// pilot is shot, or it has nobody left for its gun.
+    /// </summary>
     private static readonly HelicopterDef[] Helicopters =
     [
         new(FirstHeli, FirstHeli + ".", FirstHeli + ".body")
         {
-            After = "bearings", AfterSeconds = 7f, OnAlarm = true, From = new Vector3(70f, 26f, -90f), Away = new Vector3(-90f, 30f, -60f), CrashAt = CrashOf(FirstHeli), Wreck = $"wreck.{FirstHeli}.", Message = "A HELICOPTER, FROM THE NORTH",
+            After = "bearings", AfterSeconds = 7f, From = new Vector3(70f, 26f, -90f), Away = new Vector3(-90f, 30f, -60f),
+            CrashAt = CrashOf(FirstHeli), Message = "A HELICOPTER, FROM THE NORTH", Gunners = DoorGunners, Round = Middle,
         },
         new(SecondHeli, SecondHeli + ".", SecondHeli + ".body")
         {
-            // Not before the player is on the high bench or the rim, by whichever way: nobody should miss it.
-            After = "bearings", AfterSeconds = 20f, Follows = FirstHeli, Boxes = [[0f, 0f, LandX, MiddleIn], [0f, 0f, MiddleIn, LandZ], [LandX - MiddleIn, 0f, LandX, LandZ], [0f, LandZ - MiddleIn, LandX, LandZ]], From = new Vector3(-90f, 20f, -40f), Away = new Vector3(80f, 34f, 70f), CrashAt = CrashOf(SecondHeli), FallSeconds = 3f, Wreck = $"wreck.{SecondHeli}.", Message = "ANOTHER ONE, OUT OF THE SUN",
+            // Not before the player is on the middle bench or higher.
+            After = "bearings", AfterSeconds = 20f, Follows = FirstHeli, Boxes = [[0f, 0f, LandX, LowIn], [0f, 0f, LowIn, LandZ], [LandX - LowIn, 0f, LandX, LandZ], [0f, LandZ - LowIn, LandX, LandZ]],
+            From = new Vector3(90f, 24f, -50f), Away = new Vector3(90f, 30f, 60f), CrashAt = CrashOf(SecondHeli), Message = "ANOTHER ONE, FROM THE EAST", Gunners = DoorGunners, Round = Middle,
+        },
+        new(ThirdHeli, ThirdHeli + ".", ThirdHeli + ".body")
+        {
+            // Not before the player is on the high bench or the rim, by whichever way.
+            After = "bearings", AfterSeconds = 20f, Follows = SecondHeli, Boxes = [[0f, 0f, LandX, MiddleIn], [0f, 0f, MiddleIn, LandZ], [LandX - MiddleIn, 0f, LandX, LandZ], [0f, LandZ - MiddleIn, LandX, LandZ]],
+            From = new Vector3(-90f, 20f, -40f), Away = new Vector3(80f, 34f, 70f), CrashAt = CrashOf(ThirdHeli), Message = "A THIRD, OUT OF THE SUN", Gunners = DoorGunners, Round = Middle,
         },
     ];
 
+    /// <summary>How many men each has for its gun, and the middle of the pit, which they fight over. A first guess.</summary>
+    private const int DoorGunners = 3;
+
+    private static readonly Vector3 Middle = new(LandX / 2f, 0f, LandZ / 2f);
     private static DropDef[] Drops(LevelBuilder b)
     {
         b.Pad("lot.1.land", "floor", new Vector3(102f, FloorY, 57f), FaceSouth);
-        b.Pad("lot.2.land", "high.s.west", new Vector3(30f, HighY, 113f), FaceNorth);
+        b.Pad("lot.2.land", "middle.e", new Vector3(131f, MiddleY, 48f), FaceSouth);
+        b.Pad("lot.3.land", "high.s.west", new Vector3(30f, HighY, 113f), FaceNorth);
         return
         [
             new DropDef(FirstLot, Ropes(FirstHeli, "lot.1.land", 21f)) { Helicopter = FirstHeli, WarnSeconds = 1.2f },
-            new DropDef(SecondLot, Ropes(SecondHeli, "lot.2.land", 34f)) { Helicopter = SecondHeli, WarnSeconds = 1.2f },
+            new DropDef(SecondLot, Ropes(SecondHeli, "lot.2.land", 29f)) { Helicopter = SecondHeli, WarnSeconds = 1.2f },
+            new DropDef(ThirdLot, Ropes(ThirdHeli, "lot.3.land", 34f)) { Helicopter = ThirdHeli, WarnSeconds = 1.2f },
         ];
 
         static DropLine[] Ropes(string id, string pad, float y) =>

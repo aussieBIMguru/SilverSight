@@ -41,6 +41,15 @@ public sealed record HelicopterDef(string Id, string Props, string Body)
     /// <summary>The least time it hangs there, in seconds. It never leaves with a man still on a rope.</summary>
     public float HoverSeconds { get; init; } = 9f;
 
+    /// <summary>
+    /// How many men there are for the gun in its door: with any, it stays once its men are down and fights, until it is brought
+    /// down or nobody is left to fire. 0 for one that only brings men and goes.
+    /// </summary>
+    public int Gunners { get; init; }
+
+    /// <summary>The middle of the open ground it fights over, in the level: it hangs between there and the player.</summary>
+    public Vector3 Round { get; init; }
+
     /// <summary>Where its body comes down if it is hit, in the level: ground nobody has to cross.</summary>
     public Vector3 CrashAt { get; init; }
 

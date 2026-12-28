@@ -70,21 +70,37 @@ public sealed class ArmouryBayTests
     {
         HashSet<string> painted = [.. TextureCatalog.All.Select(spec => spec.Name)];
         int first = GunModels.Build(Arsenal.Wren9.Id).Parts.Sum(part => part.Builder.TriangleCount);
-        foreach (WeaponDefinition weapon in Arsenal.ActTwo.Append(Arsenal.Crimson8Quiet).Append(Arsenal.SuitcaseGun))
+        foreach (WeaponDefinition weapon in Arsenal.ActTwo.Append(Arsenal.Crimson8Quiet).Append(Arsenal.SuitcaseGun).Append(Arsenal.Launcher))
         {
             GunModel model = GunModels.Build(weapon.Id);
             int triangles = model.Parts.Sum(part => part.Builder.TriangleCount);
             Assert.NotEqual(first, triangles);
-            Assert.InRange(triangles, 60, 320);
+            Assert.InRange(triangles, 60, weapon.Rocket ? 600 : 320);
             Assert.All(model.Parts, part => Assert.Contains(part.Texture, painted));
             Assert.Contains(weapon.Id, PickupView.ModelIds);
-            if (weapon.Kind == WeaponKind.Gun)
+            if (weapon is { Kind: WeaponKind.Gun, Rocket: false })
             {
                 Assert.Contains(Sounds.All, preset => preset.Name == Sounds.GunShot(weapon.Id));
             }
         }
 
         Assert.True(GunModels.Build("crimson8_s").Muzzle.Z < GunModels.Build("crimson8").Muzzle.Z - 0.1f, "the silencer shows");
+    }
+
+    /// <summary>QUARRY's launcher lay in its store as a pistol, and was carried without being seen (Gavin, 28 Dec 2026).</summary>
+    [Fact]
+    public void EveryWeaponToBeFoundInALevel_IsDrawnAsItself_LyingThereAndInTheHand()
+    {
+        HashSet<string> inHand = [.. WeaponView.Drawn.Select(weapon => weapon.Id)];
+        string[] bays = [Barracks.Bay, Caves.Bay, Siege.Bay, Streets.Bay, Raid.Bay, Chambers.Bay, Subway.Bay, Trial.Bay, Quarry.Bay];
+        foreach (string bay in bays)
+        {
+            foreach (string id in Bays.BuildRig(bay, RigTime.Day, -1, []).Def.Items.Select(item => item.Weapon).OfType<string>().Distinct())
+            {
+                Assert.True(PickupView.ModelIds.Contains(id), $"{bay}: {id} lies there as something else.");
+                Assert.True(inHand.Contains(id), $"{bay}: {id} is not seen in the hand.");
+            }
+        }
     }
 
     [Fact]

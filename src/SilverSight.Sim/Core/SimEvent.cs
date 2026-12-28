@@ -241,6 +241,8 @@ public enum SimEventKind
     BoardDown,
     /// <summary>Somebody at the other end of the radio taps on the microphone (<c>HackStep.Taps</c>).</summary>
     RadioTap,
+    /// <summary>The launcher's sight has a helicopter in it. Subject is which; Amount how far it is locked on, 0 to 1.</summary>
+    LockTone,
 }
 
 /// <summary>One event.</summary>

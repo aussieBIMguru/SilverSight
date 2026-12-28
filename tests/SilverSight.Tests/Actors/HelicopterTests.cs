@@ -18,7 +18,7 @@ public sealed class HelicopterTests
     private const float HoverY = 12f;
 
     /// <summary>Open ground, 80 m by 40, a helicopter that hovers over its middle, and one objective: to bring it down.</summary>
-    private static Level Field(int men = 2)
+    private static Level Field(int men = 2, int gunners = 0)
     {
         LevelBuilder b = new("heli-field");
         b.Box("start", 0f, 0f, 10f, 40f, 0f, 4f, Look, r => r with { Ambient = Lit, OpenSky = true });
@@ -49,7 +49,7 @@ public sealed class HelicopterTests
                 new HelicopterDef("one", "heli.", "heli.body")
                 {
                     After = "go", AfterSeconds = 1f, From = new Vector3(0f, 25f, -90f), Away = new Vector3(0f, 25f, 90f),
-                    FlySeconds = 4f, HoverSeconds = 3f, CrashAt = new Vector3(60f, 0f, 36f), Wreck = "wreck.",
+                    FlySeconds = 4f, HoverSeconds = 3f, CrashAt = new Vector3(60f, 0f, 36f), Wreck = "wreck.", Gunners = gunners, Round = new Vector3(40f, 0f, 20f),
                 },
             ],
         };
@@ -57,9 +57,9 @@ public sealed class HelicopterTests
         return Level.Build(def);
     }
 
-    private static GameSim Begun(int men = 2)
+    private static GameSim Begun(int men = 2, int gunners = 0)
     {
-        GameSim sim = new(Field(men), new Vector3(16f, 0f, 20f), -90f * MathF.PI / 180f, loadout: [Arsenal.Launcher], guardTuning: Quiet);
+        GameSim sim = new(Field(men, gunners), new Vector3(16f, 0f, 20f), -90f * MathF.PI / 180f, loadout: [Arsenal.Launcher, Arsenal.Krieg], guardTuning: Quiet);
         Run(sim, 1f);
         return sim;
     }
@@ -123,6 +123,132 @@ public sealed class HelicopterTests
         Assert.False(Gone(sim, "wreck.body"));
     }
 
+    /// <summary>A field with nobody on the ropes and one that has come round to fight.</summary>
+    private static GameSim Fighting(int gunners = 2)
+    {
+        GameSim sim = Begun(men: 0, gunners: gunners);
+        RunUntil(sim, () => sim.HelicopterDoing(0) == HelicopterStage.Attacking, 20f);
+        Assert.Equal(HelicopterStage.Attacking, sim.HelicopterDoing(0));
+        for (float t = 0f; t < 8f; t += Step)
+        {
+            sim.Vitals.Heal(100f);
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        return sim;
+    }
+
+    private static PlayerCommand Towards(GameSim sim, Vector3 at, CommandButtons hold)
+    {
+        Vector3 to = Vector3.Normalize(at - sim.ViewEye), aim = sim.Aim.Direction(sim.Player.Yaw, sim.Player.Pitch);
+        return new PlayerCommand(Vector2.Zero, Math.Clamp(MathF.IEEERemainder(MathF.Atan2(-to.X, -to.Z) - MathF.Atan2(-aim.X, -aim.Z), MathF.Tau), -0.3f, 0.3f), Math.Clamp(MathF.Asin(to.Y) - MathF.Asin(aim.Y), -0.3f, 0.3f), hold);
+    }
+
+    /// <summary>Fires the rifle at a part of it until something is so.</summary>
+    private static void ShootAt(GameSim sim, Vector3 part, Func<bool> until)
+    {
+        sim.Step(PlayerCommand.Idle with { SelectWeapon = 2 }, Step);
+        for (float t = 0f; t < 15f && !until(); t += Step)
+        {
+            sim.Vitals.Heal(100f);
+            sim.Step(Towards(sim, sim.HelicopterPoint(0, part), (int)(t * 60f) % 12 < 2 ? CommandButtons.Fire : CommandButtons.None), Step);
+        }
+    }
+
+    [Fact]
+    public void WithGunners_ItStaysSideOn_NearThePlayer_AndHurtsThem()
+    {
+        GameSim sim = Fighting();
+        Vector3 to = Vector3.Normalize((sim.Player.Position - sim.HelicopterAt(0)) with { Y = 0f });
+        Vector3 door = Vector3.Normalize((sim.HelicopterPoint(0, -Vector3.UnitX) - sim.HelicopterAt(0)) with { Y = 0f });
+        Assert.True(Vector3.Dot(to, door) > 0.85f, $"Its door faces {door}, and the player is towards {to}.");
+        Assert.InRange(Vector2.Distance(new(sim.HelicopterAt(0).X, sim.HelicopterAt(0).Z), new(sim.Player.Position.X, sim.Player.Position.Z)), 12f, 30f);
+        Assert.True(sim.CrewOf(0)!.Shots >= GameSim.DoorGunBurst);
+        float before = sim.Vitals.Health;
+        RunUntil(sim, () => sim.Vitals.Health < before - 1f, 25f);
+        Assert.True(sim.Vitals.Health < before - 1f);
+    }
+
+    [Fact]
+    public void ThePilotShot_BringsItDown()
+    {
+        GameSim sim = Fighting();
+        ShootAt(sim, GameSim.PilotSeat, () => sim.HelicopterDoing(0) == HelicopterStage.Falling);
+        Assert.False(sim.CrewOf(0)!.PilotUp);
+        Assert.Equal(1, sim.HelicoptersDowned);
+        Run(sim, 0.1f);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("down"));
+    }
+
+    [Fact]
+    public void TheGunnerShot_StopsItsGun_UntilAnotherTakesIt_AndWithNobodyLeftItGoes()
+    {
+        GameSim sim = Fighting(gunners: 2);
+        ShootAt(sim, GameSim.GunnerPlace, () => !sim.CrewOf(0)!.GunnerUp);
+        Assert.False(sim.CrewOf(0)!.GunnerUp);
+        Assert.Equal(HelicopterStage.Attacking, sim.HelicopterDoing(0));
+        int shots = sim.CrewOf(0)!.Shots;
+        Run(sim, GameSim.GunnerReliefSeconds - 1f);
+        Assert.Equal(shots, sim.CrewOf(0)!.Shots);
+        RunUntil(sim, () => sim.CrewOf(0)!.GunnerUp, 3f);
+        Assert.True(sim.CrewOf(0)!.GunnerUp);
+        ShootAt(sim, GameSim.GunnerPlace, () => !sim.CrewOf(0)!.GunnerUp);
+        Assert.InRange(RunUntil(sim, () => sim.HelicopterDoing(0) == HelicopterStage.Leaving, 2f), 0f, 1.9f);
+    }
+
+    [Fact]
+    public void ABulletInTheHull_DoesNothing()
+    {
+        GameSim sim = Fighting();
+        ShootAt(sim, new Vector3(0f, 0.5f, 2f), static () => false);
+        Assert.Equal(HelicopterStage.Attacking, sim.HelicopterDoing(0));
+        Assert.True(sim.CrewOf(0)!.PilotUp && sim.CrewOf(0)!.GunnerUp);
+    }
+
+    [Theory]
+    [InlineData(3.5f, true)]
+    [InlineData(7f, false)]
+    public void CloseTo_ItsNoseInTheSightWillDo_ButNotTheSkyAheadOfIt(float ahead, bool locks)
+    {
+        GameSim sim = Fighting();
+        sim.Step(PlayerCommand.Idle with { SelectWeapon = 1 }, Step);
+        Run(sim, 1.2f);
+        for (float t = 0f; t < GameSim.LockSeconds + 1.2f; t += Step)
+        {
+            sim.Vitals.Heal(100f);
+            sim.Step(Towards(sim, sim.HelicopterPoint(0, new Vector3(0f, 0f, -ahead)), CommandButtons.Aim), Step);
+        }
+
+        Assert.Equal(locks, sim.Locked);
+    }
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void HeldInTheSightLongEnough_TheRocketFollowsIt_AndNotOtherwise(bool holds)
+    {
+        GameSim sim = Fighting();
+        sim.Step(PlayerCommand.Idle with { SelectWeapon = 1 }, Step);
+        Run(sim, 1.2f);
+        float wanted = holds ? GameSim.LockSeconds + 1.2f : 0.5f;
+        for (float t = 0f; t < wanted; t += Step)
+        {
+            sim.Vitals.Heal(100f);
+            sim.Step(Towards(sim, sim.HelicopterAt(0), CommandButtons.Aim), Step);
+        }
+
+        Assert.Equal(holds, sim.Locked);
+
+        // Then loosed well off to one side of it: only a rocket that follows gets there.
+        for (int i = 0; i < 6; i++)
+        {
+            sim.Step(new PlayerCommand(Vector2.Zero, 0.12f, 0f, CommandButtons.Aim), Step);
+        }
+
+        sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Aim | CommandButtons.Fire }, Step);
+        Assert.Equal(1, sim.RocketsFired);
+        RunUntil(sim, () => sim.HelicopterDoing(0) == HelicopterStage.Falling, 6f);
+        Assert.Equal(holds ? 1 : 0, sim.HelicoptersDowned);
+    }
     [Fact]
     public void ARocketThatMisses_FliesOutOfTheLevel_AndOneAtAWallGoesOffThere()
     {

@@ -42,6 +42,18 @@ public readonly record struct HudState
     /// <summary>Whether the view is through a scope: the rest of the screen is masked.</summary>
     public bool Scope { get; init; }
 
+    /// <summary>Whether that scope is a launcher's: a window with a bracket that closes on what it has hold of.</summary>
+    public bool LauncherSight { get; init; }
+
+    /// <summary>How far it is locked on, 0 to 1; where what it has hold of is, as tangents; and how far off, in metres.</summary>
+    public float LockShare { get; init; }
+
+    /// <inheritdoc cref="LockShare"/>
+    public N.Vector2 LockTangents { get; init; }
+
+    /// <inheritdoc cref="LockShare"/>
+    public float LockMetres { get; init; }
+
     /// <summary>Health, 0 to 1.</summary>
     public float Health { get; init; }
 
@@ -479,6 +491,7 @@ public sealed class HudDirector
         }
 
         WeaponSlot? slot = sim.Weapons.Phase == WeaponPhase.Holstered ? null : sim.Weapons.Current;
+        N.Vector3 held = sim.LockOn >= 0 ? sim.HelicopterAt(sim.LockOn) - sim.ViewEye : N.Vector3.Zero;
         bool moving = new N.Vector2(sim.Player.Velocity.X, sim.Player.Velocity.Z).Length() > 1f;
         return new HudState
         {
@@ -492,6 +505,10 @@ public sealed class HudDirector
             FieldOfViewDegrees = sim.Aim.FieldOfViewDegrees,
             SpreadDegrees = sim.Weapons.SpreadDegrees(moving, sim.Aim.Aiming),
             Scope = scoped,
+            LauncherSight = slot is { Definition.Rocket: true },
+            LockShare = sim.Locked ? 1f : sim.LockOn >= 0 ? MathF.Min(sim.LockShare, 0.99f) : 0f,
+            LockTangents = TangentsOf(held, sim.Player.Yaw, sim.Player.Pitch),
+            LockMetres = held.Length(),
             Health = sim.Vitals.Health / PlayerVitals.MaxHealth,
             Armour = sim.Vitals.Armour / PlayerVitals.MaxArmour,
             // Dead: the dials stay up, empty, and the picture fades slowly; the way back is any key.
@@ -531,6 +548,14 @@ public sealed class HudDirector
             DialStage = gear.DialStage,
             DialNumbers = active?.Combination.Length ?? 0,
         };
+    }
+
+    /// <summary>Where something is in the view, as tangents off its centre: X right and Y up. Zero for something behind.</summary>
+    public static N.Vector2 TangentsOf(N.Vector3 to, float yaw, float pitch)
+    {
+        N.Vector3 forward = Spectator.Forward(yaw, pitch), right = Spectator.Right(yaw), up = N.Vector3.Cross(right, forward);
+        float ahead = N.Vector3.Dot(to, forward);
+        return ahead > 0.1f ? new N.Vector2(N.Vector3.Dot(to, right), N.Vector3.Dot(to, up)) / ahead : N.Vector2.Zero;
     }
 
     // The lines of the panel showing, kept between frames and rebuilt only when what they list changes.

@@ -570,7 +570,12 @@ public static class TextureCatalog
         new("switch_blue", Tiling.Both, () => QuarryPainters.SwitchPlate(0x4088F0)),
         new("vest_yellow", Tiling.None, () => SubwaySigns.Vest(0xF0D020)),
         new("sign_relay_glow", Tiling.None, () => TrialSigns.LitSign("RELAY", 0xFFB040)),
-        new("plant_yellow", Tiling.Both, QuarryPainters.PlantYellow),
+        new("plant_yellow", Tiling.Both, () => QuarryPainters.Painted(0xC8922A, 4821)),
+        new("paint_olive", Tiling.Both, () => QuarryPainters.Painted(0x4E5636, 4823)),
+        new("heli_skin", Tiling.Both, QuarryPainters.HeliSkin),
+        new("tyre_wall", Tiling.Both, QuarryPainters.TyreWall),
+        new("wheel_hub", Tiling.None, QuarryPainters.WheelHub),
+        new("hud_green_glow", Tiling.Both, () => QuarryPainters.SwitchPlate(0x48D060)),
         new("shop_hats", Tiling.None, () => StreetsPainters.Shop("HATS", 0x4A3A5C, 0xE8D898, StreetsPainters.Goods.Dummies, 4310)),
     ];
 }

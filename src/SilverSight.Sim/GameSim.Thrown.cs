@@ -21,7 +21,11 @@ namespace SilverSight.Sim;
 /// <param name="Burst">For a grenade: what it does when it goes off.</param>
 public readonly record struct ThrownThing(
     WeaponKind Kind, Vector3 Position, Vector3 Velocity, int Room, float Fuse, bool Resting, bool ByGuard, float Age, bool Warned,
-    BurstKind Burst = BurstKind.Blast);
+    BurstKind Burst = BurstKind.Blast)
+{
+    /// <summary>For a rocket that was locked on: the helicopter it follows, by its place in the level's list. -1 for one that flies straight.</summary>
+    public int Homes { get; init; } = -1;
+}
 
 // Thrown things (R9): the knife and grenades fly as small bodies under gravity, by the same rays as
 // everything else. A knife sticks where it lands and can be picked up again; a grenade bounces, rolls to a

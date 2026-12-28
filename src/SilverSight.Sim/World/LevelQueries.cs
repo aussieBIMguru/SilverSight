@@ -232,6 +232,14 @@ public sealed partial class Level
                 Portal portal = _portals[opening.Portal];
                 if (point.Y < portal.Sill || point.Y > portal.Head)
                 {
+                    // There may be another above it or below.
+                    continue;
+                }
+
+                // Ground beyond that slopes along the opening stands higher than its sill in places: that much of it is a bank.
+                Room onward = _rooms[portal.Other(roomIndex)];
+                if (onward.Def.FloorGradient != Vector2.Zero && point.Y < onward.FloorAt(new Vector2(point.X, point.Z)) - RayEpsilon)
+                {
                     break;
                 }
 

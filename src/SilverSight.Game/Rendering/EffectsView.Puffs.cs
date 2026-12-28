@@ -121,6 +121,18 @@ public sealed partial class EffectsView
         }
     }
 
+    /// <summary>One puff of a trail, and a lick of flame in it if it burns.</summary>
+    public void AddSmoke(N.Vector3 position, float wide, float seconds, Color colour, bool burning)
+    {
+        _smoke[_nextSmoke] = new Puff { Position = position, Velocity = Scatter() * 0.35f + N.Vector3.UnitY * SmokeRise, Life = seconds * (0.7f + 0.3f * Chance()), From = wide * 0.35f, To = wide, Light = colour };
+        _nextSmoke = (_nextSmoke + 1) % MaxSmoke;
+        if (burning)
+        {
+            _fire[_nextFire] = new Puff { Position = position, Velocity = Scatter() * 0.6f + N.Vector3.UnitY, Life = FireSeconds * 0.8f, From = wide * 0.3f, To = wide * 0.5f, Light = Color.White };
+            _nextFire = (_nextFire + 1) % MaxFire;
+        }
+    }
+
     /// <summary>
     /// Draws the fire and the smoke, facing the eye. Fire is added to what is behind it; smoke covers it,
     /// thinner as it ages. Neither writes depth. Returns the triangles drawn.

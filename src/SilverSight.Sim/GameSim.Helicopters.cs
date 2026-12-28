@@ -15,6 +15,8 @@ public enum HelicopterStage
     Coming,
     /// <summary>Hanging in the air while its men go down.</summary>
     Hovering,
+    /// <summary>Its men are down: it hangs side on to the player, and the man at its door fires.</summary>
+    Attacking,
     /// <summary>Flying off.</summary>
     Leaving,
     /// <summary>Hit, and on its way to the ground.</summary>
@@ -45,6 +47,7 @@ public sealed partial class GameSim
     private Vector3[]? _heliShift, _heliHitAt;
     private int[][]? _heliProps, _heliWreck;
     private int[]? _heliBody;
+    private HelicopterCrew[]? _heliCrew;
 
     /// <summary>How many helicopters have been brought down.</summary>
     public int HelicoptersDowned { get; private set; }
@@ -77,9 +80,11 @@ public sealed partial class GameSim
         _heliProps = new int[count][];
         _heliWreck = new int[count][];
         _heliBody = new int[count];
+        _heliCrew = new HelicopterCrew[count];
         for (int h = 0; h < count; h++)
         {
             List<int> parts = [], wreck = [];
+            _heliCrew[h] = new HelicopterCrew { GunnersLeft = all[h].Gunners };
             _heliBody[h] = PropIndex(all[h].Body);
             _heliShift[h] = all[h].From;
             for (int p = 0; p < Level.Props.Count; p++)
@@ -148,9 +153,13 @@ public sealed partial class GameSim
                     {
                         CutRopesOf(h);
                         _heliHitAt![h] = _heliShift[h];
-                        Turn(h, HelicopterStage.Leaving);
+                        Turn(h, def.Gunners > 0 ? HelicopterStage.Attacking : HelicopterStage.Leaving);
                     }
 
+                    break;
+
+                case HelicopterStage.Attacking:
+                    StepAttack(h, def, stepSeconds);
                     break;
 
                 case HelicopterStage.Leaving:
@@ -171,6 +180,7 @@ public sealed partial class GameSim
 
             if (_heliStage[h] is not (HelicopterStage.Waiting or HelicopterStage.Left or HelicopterStage.Down))
             {
+                LeanHelicopter(h, stepSeconds);
                 foreach (int prop in _heliProps![h])
                 {
                     State.PropShift[prop] = _heliShift![h];
@@ -231,14 +241,15 @@ public sealed partial class GameSim
         int struck = -1;
         for (int h = 0; _heliStage is not null && h < _heliStage.Length; h++)
         {
-            if (_heliBody![h] < 0 || _heliStage[h] is not (HelicopterStage.Coming or HelicopterStage.Hovering or HelicopterStage.Leaving))
+            if (_heliBody![h] < 0 || _heliStage[h] is not (HelicopterStage.Coming or HelicopterStage.Hovering or HelicopterStage.Attacking or HelicopterStage.Leaving))
             {
                 continue;
             }
 
             PropDef body = Level.Props[_heliBody[h]].Def;
-            Vector3 margin = new(HelicopterHitMargin);
-            if (Crosses(from, direction, body.Min + _heliShift![h] - margin, body.Max + _heliShift[h] + margin, distance, out float at))
+            Vector3 margin = new(HelicopterHitMargin), half = (body.Max - body.Min) / 2f;
+            ToHelicopter(h, from, direction, out Vector3 near, out Vector3 along);
+            if (Crosses(near, along, -half - margin, half + margin, distance, out float at))
             {
                 (struck, distance) = (h, at);
             }
@@ -297,7 +308,8 @@ public sealed partial class GameSim
         // It keeps going the way the ground is, and gathers speed.
         PropDef body = Level.Props[_heliBody![index]].Def;
         Vector3 to = def.CrashAt - new Vector3((body.Min.X + body.Max.X) / 2f, body.Min.Y, (body.Min.Z + body.Max.Z) / 2f);
-        float t = MathF.Min(1f, _heliClock![index] / MathF.Max(0.1f, def.FallSeconds));
+        // Further to fall takes longer.
+        float t = MathF.Min(1f, _heliClock![index] / MathF.Max(MathF.Max(0.1f, def.FallSeconds), Vector3.Distance(_heliHitAt![index], to) / FallMetresPerSecond));
         Vector3 plan = Vector3.Lerp(_heliHitAt![index], to, t);
         _heliShift![index] = plan with { Y = _heliHitAt[index].Y + (to.Y - _heliHitAt[index].Y) * t * t };
         if (t < 1f)

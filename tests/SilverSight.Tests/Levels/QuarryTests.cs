@@ -122,6 +122,7 @@ public sealed class QuarryTests
         GameSim sim = At(AtTheRelay, clearance: "agent");
         Run(sim, 1f);
         Copy(sim);
+        sim.Explode(new Vector3(98f, 0.6f, 72f), 3f, 500f);
         sim.Player.Place(sim.Level, new Vector3(8f, Quarry.RimY, 115f), 0f);
         Run(sim, 0.5f);
         Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
@@ -142,42 +143,48 @@ public sealed class QuarryTests
     }
 
     [Fact]
-    public void CaughtOnTheWayDown_TheAlarmAndTheFirstHelicopterComeEarly_AndNothingFails()
+    public void CaughtOnTheWayDown_MenComeOutOfTheTunnels_NoHelicopterDoes_AndNothingFails()
     {
         GameSim sim = At(new Vector3(94f, 0f, 56f), clearance: "agent", alone: false);
-        for (float t = 0f; t < 60f && sim.HelicopterDoing(0) == HelicopterStage.Waiting; t += Step)
+        for (float t = 0f; t < 60f && sim.MouthMenSent == 0; t += Step)
         {
             sim.Vitals.Heal(100f);
             Run(sim, Step / 2f);
         }
 
         Assert.True(sim.Guards.AlarmOn);
-        Assert.Equal(HelicopterStage.Coming, sim.HelicopterDoing(0));
+        Assert.True(sim.MouthMenSent > 0);
+        for (int i = 0; i < 200; i++)
+        {
+            sim.Vitals.Heal(100f);
+            Run(sim, 0.1f);
+        }
+
+        Assert.Equal(HelicopterStage.Waiting, sim.HelicopterDoing(0));
         Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("bearings"));
         Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
     }
 
     [Fact]
-    public void WithBothRocketsGone_TheHelicopterObjectiveSaysSo_AndFails()
+    public void ThereAreFiveRockets_AndWithThemGoneAHelicopterCanStillBeBroughtDown()
     {
         GameSim sim = At(new Vector3(24.2f, Quarry.MiddleY, 63f));
         Run(sim, 1.5f);
+        SilverSight.Sim.Weapons.WeaponSlot anvil = sim.Weapons.Slots[sim.Weapons.SlotOf("anvil")];
+        Assert.Equal(5, anvil.Magazine + anvil.Reserve);
         sim.Player.Place(sim.Level, new Vector3(28f, Quarry.MiddleY, 40f), 0f);
         sim.Step(PlayerCommand.Idle with { SelectWeapon = sim.Weapons.SlotOf("anvil") + 1 }, Step);
         Run(sim, 2f);
-        for (float t = 0f; t < 25f && sim.RocketsFired < 2; t += 0.1f)
+        for (float t = 0f; t < 40f && sim.RocketsFired < 5; t += 0.1f)
         {
-            Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("helicopter"));
             Run(sim, 0.05f, CommandButtons.Fire);
             Run(sim, 0.05f);
         }
 
-        Assert.Equal(2, sim.RocketsFired);
+        Assert.Equal(5, sim.RocketsFired);
         Run(sim, 5f);
-        Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("helicopter"));
-        Assert.Contains(GameSim.NoRocketsLeft, sim.Mission.FailedBecause);
+        Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("helicopter"));
     }
-
     [Theory]
     [InlineData("agent")]
     [InlineData("covert")]
@@ -233,38 +240,187 @@ public sealed class QuarryTests
     }
 
     [Fact]
-    public void TheBearingsBringBothHelicopters_OneAfterTheOther_AndEveryManLands()
+    public void TheBearingsBringThreeHelicopters_OneAfterTheOther_EveryManLands_AndEachStaysToFight()
     {
         GameSim sim = At(AtTheRelay);
         Run(sim, 1f);
         Copy(sim);
 
-        // Out of the way, where nobody comes down.
-        sim.Player.Place(sim.Level, new Vector3(155f, Quarry.RimY, 20f), 0f);
-        bool together = false;
-        for (float t = 0f; t < 90f && sim.HelicopterDoing(1) != HelicopterStage.Left; t += Step)
+        // On the high bench, where all three will come.
+        sim.Player.Place(sim.Level, new Vector3(144f, Quarry.HighY, 30f), 0f);
+        for (int craft = 0; craft < 3; craft++)
         {
-            sim.Vitals.Heal(100f);
-            Run(sim, Step / 2f);
-            together |= Flying(sim, 0) && Flying(sim, 1);
+            for (float t = 0f; t < 60f && sim.HelicopterDoing(craft) != HelicopterStage.Attacking; t += Step)
+            {
+                sim.Vitals.Heal(100f);
+                Run(sim, Step / 2f);
+                Assert.All(Enumerable.Range(craft + 1, 2 - craft), later => Assert.Equal(HelicopterStage.Waiting, sim.HelicopterDoing(later)));
+            }
+
+            Assert.Equal(HelicopterStage.Attacking, sim.HelicopterDoing(craft));
+
+            // It is there for good: it is still there half a minute on, and has been firing.
+            for (float t = 0f; t < 30f; t += Step)
+            {
+                sim.Vitals.Heal(100f);
+                Run(sim, Step / 2f);
+            }
+
+            Assert.Equal(HelicopterStage.Attacking, sim.HelicopterDoing(craft));
+            Assert.True(sim.CrewOf(craft)!.Shots > 20, $"Helicopter {craft + 1} fired {sim.CrewOf(craft)!.Shots} rounds in half a minute.");
+            ShootThePilotOf(sim, craft);
+            Assert.Equal(craft + 1, sim.HelicoptersDowned);
         }
 
-        Assert.False(together);
-        Assert.Equal(HelicopterStage.Left, sim.HelicopterDoing(0));
-        Assert.Equal(HelicopterStage.Left, sim.HelicopterDoing(1));
-        Assert.All(sim.Guards.All.Where(guard => guard.Wave > 0), guard =>
+        Assert.All(sim.Guards.All.Where(guard => guard.Wave is >= Quarry.FirstLot and <= Quarry.ThirdLot), guard =>
         {
             Assert.False(sim.Figures.States[guard.Figure].Absent);
             Assert.Equal(DropStage.None, guard.Drop);
         });
-        Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("helicopter"));
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("helicopter"));
     }
 
+    /// <summary>Points the player's own gun at the pilot, and keeps firing until it falls.</summary>
+    private static void ShootThePilotOf(GameSim sim, int craft)
+    {
+        sim.Step(PlayerCommand.Idle with { SelectWeapon = sim.Weapons.SlotOf("krieg") + 1 }, Step);
+        for (float t = 0f; t < 30f && sim.HelicopterDoing(craft) == HelicopterStage.Attacking; t += Step)
+        {
+            sim.Vitals.Heal(100f);
+            Vector3 to = Vector3.Normalize(sim.HelicopterPoint(craft, GameSim.PilotSeat) - sim.ViewEye);
+            float yaw = MathF.IEEERemainder(MathF.Atan2(-to.X, -to.Z) - sim.Player.Yaw, MathF.Tau);
+            sim.Step(new PlayerCommand(Vector2.Zero, yaw, MathF.Asin(to.Y) - sim.Player.Pitch, (int)(t * 60f) % 12 < 2 ? CommandButtons.Fire : CommandButtons.None), Step);
+        }
+
+        Assert.Equal(HelicopterStage.Falling, sim.HelicopterDoing(craft));
+    }
+
+    [Fact]
+    public void TheMouthsSendMenWhileTheAlarmIsOn_OneAtATime_AndOnlyWhereYouAre()
+    {
+        GameSim sim = At(new Vector3(134f, Quarry.MiddleY, 90f));
+        Run(sim, 20f);
+        Assert.Equal(0, sim.MouthMenSent);
+        sim.Guards.RaiseAlarmAt(sim.Player.Position, sim.Player.Room, []);
+        List<int> sent = [];
+        for (float t = 0f; t < 25f; t += Step)
+        {
+            sim.Vitals.Heal(100f);
+            int before = sim.MouthMenSent;
+            Run(sim, Step / 2f);
+            Assert.InRange(sim.MouthMenSent - before, 0, 1);
+        }
+
+        Assert.InRange(sim.MouthMenSent, 2, GameSim.MostOutOfMouths);
+        int[] out1 = [.. sim.Guards.All.Where(guard => guard.Wave >= Quarry.FirstMouth && guard.Mind != GuardMind.Reserve).Select(guard => guard.Wave)];
+        Assert.All(out1, wave => Assert.InRange(MathF.Abs(sim.Level.Def.Mission!.Mouths.Single(mouth => mouth.Wave == wave).At.Y - Quarry.MiddleY), 0f, 7f));
+    }
+
+    [Fact]
+    public void TheOldWorkingsCanBeWalkedRightThrough_AndTheChargesAreInThem()
+    {
+        GameSim sim = At(new Vector3(25f, Quarry.MiddleY, 45.5f), 90f);
+        foreach ((float x, float z) in ((float, float)[])[(19f, 45.5f), (14.6f, 45.5f), (14.2f, 52f), (13.5f, 70f), (12f, 74.4f), (12.2f, 77.4f), (13.9f, 78.1f), (12.2f, 77f), (12.4f, 73.2f), (18.6f, 72.6f), (18.8f, 75.6f), (28.4f, 75.4f), (28.4f, 67.4f), (37f, 67.4f)])
+        {
+            WalkTo(sim, x, z);
+        }
+
+        Assert.InRange(sim.Player.Position.Y, Quarry.LowY - 0.05f, Quarry.LowY + 0.05f);
+        Assert.Equal(1, sim.Devices.Charges);
+        Assert.False(sim.PlayerDead);
+    }
+
+    [Fact]
+    public void OverATunnelsMouth_TheEdgeOfTheBenchIsStillAnEdge_AndItsWallAWall()
+    {
+        // On the high bench over the way in: off the edge you go, and land on the step below.
+        GameSim sim = At(new Vector3(20f, Quarry.HighY, 45.5f), -90f);
+        WalkTo(sim, 24f, 45.5f);
+        Run(sim, 1.5f);
+        Assert.InRange(sim.Player.Position.Y, Quarry.MiddleY - 0.05f, Quarry.MiddleY + 0.05f);
+
+        // And beside the mouth there is rock.
+        GameSim beside = At(new Vector3(24f, Quarry.MiddleY, 49.5f), 90f);
+        for (float t = 0f; t < 3f; t += Step)
+        {
+            beside.Step(new PlayerCommand(new Vector2(0f, 1f), 0f, 0f, CommandButtons.None), Step);
+        }
+
+        Assert.True(beside.Player.Position.X > Quarry.MiddleIn, $"Walked into the rock at {beside.Player.Position}.");
+    }
+
+    private static void WalkTo(GameSim sim, float x, float z)
+    {
+        for (float t = 0f; t < 20f; t += Step)
+        {
+            Vector2 to = new(x - sim.Player.Position.X, z - sim.Player.Position.Z);
+            if (to.Length() < 0.3f)
+            {
+                return;
+            }
+
+            sim.Step(new PlayerCommand(new Vector2(0f, 1f), MathF.IEEERemainder(MathF.Atan2(-to.X, -to.Y) - sim.Player.Yaw, MathF.Tau), 0f, CommandButtons.None), Step);
+        }
+
+        Assert.Fail($"Stuck at {sim.Player.Position} on the way to ({x}, {z}).");
+    }
+
+    [Fact]
+    public void WhileItIsStillLettingItsMenDown_TheLauncherCanAlreadyLockOnToIt()
+    {
+        GameSim sim = At(new Vector3(24.2f, Quarry.MiddleY, 63f));
+        Run(sim, 1.5f);
+        sim.Player.Place(sim.Level, AtTheRelay, MathF.PI);
+        Copy(sim);
+        sim.Player.Place(sim.Level, new Vector3(98f, 0f, 68f), 0f);
+        for (float t = 0f; t < 30f && sim.HelicopterDoing(0) != HelicopterStage.Hovering; t += Step)
+        {
+            sim.Vitals.Heal(100f);
+            Run(sim, Step / 2f);
+        }
+
+        sim.Step(PlayerCommand.Idle with { SelectWeapon = sim.Weapons.SlotOf("anvil") + 1 }, Step);
+        for (float t = 0f; t < 4f && !sim.Locked; t += Step)
+        {
+            sim.Vitals.Heal(100f);
+            Vector3 to = Vector3.Normalize(sim.HelicopterAt(0) - sim.ViewEye), aim = sim.Aim.Direction(sim.Player.Yaw, sim.Player.Pitch);
+            sim.Step(new PlayerCommand(Vector2.Zero, MathF.IEEERemainder(MathF.Atan2(-to.X, -to.Z) - MathF.Atan2(-aim.X, -aim.Z), MathF.Tau), MathF.Asin(to.Y) - MathF.Asin(aim.Y), CommandButtons.Aim), Step);
+        }
+
+        Vector3 way = sim.HelicopterAt(0) - sim.ViewEye;
+        bool blocked = sim.Level.RayCast(sim.State, sim.ViewEye, Vector3.Normalize(way), way.Length(), sim.Player.Room, out RayHit hit);
+        Assert.True(sim.Locked, $"{sim.HelicopterDoing(0)} {way.Length():0.0} m off, blocked {blocked} at {hit.Distance:0.0} {hit.Kind}, aiming {sim.Aim.Aiming}, {sim.Weapons.Phase}, share {sim.LockShare:0.00}");
+    }
+    [Fact]
+    public void ABulletDoesNothingToTheRelaysGenerator_ItWantsACharge()
+    {
+        GameSim sim = At(new Vector3(98f, 0f, 68f), clearance: "agent");
+        Run(sim, 1f);
+        for (float t = 0f; t < 3f; t += Step)
+        {
+            Vector3 to = Vector3.Normalize(new Vector3(98f, 0.6f, 72f) - sim.ViewEye);
+            sim.Step(new PlayerCommand(Vector2.Zero, MathF.IEEERemainder(MathF.Atan2(-to.X, -to.Z) - sim.Player.Yaw, MathF.Tau), MathF.Asin(to.Y) - sim.Player.Pitch, (int)(t * 60f) % 14 < 2 ? CommandButtons.Fire : CommandButtons.None), Step);
+        }
+
+        Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("relay"));
+    }
+
+    [Fact]
+    public void TheRelayBlownFirst_CanStillHaveItsBearingsCopied()
+    {
+        GameSim sim = At(AtTheRelay);
+        Run(sim, 1f);
+        sim.Explode(new Vector3(98f, 0.6f, 72f), 3f, 500f);
+        Run(sim, 0.2f);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("relay"));
+        sim.Vitals.Heal(100f);
+        Copy(sim);
+    }
     [Theory]
     [InlineData("agent")]
     [InlineData("secret")]
     [InlineData("covert")]
-    public void TheTruckIsNoUseBeforeTheBearings_AndEndsItAfter(string clearance)
+    public void TheTruckIsNoUseBeforeTheBearings_NorWithTheRelayStillStanding(string clearance)
     {
         Vector3 truck = new(7f, Quarry.RimY, 60f);
         GameSim early = At(truck, clearance: clearance);
@@ -277,8 +433,8 @@ public sealed class QuarryTests
         sim.Player.Place(sim.Level, truck, 0f);
         Run(sim, 0.5f);
 
-        // What the clearance asks for besides is still to do on the higher two.
-        Assert.Equal(clearance == "agent" ? MissionOutcome.Complete : MissionOutcome.Playing, sim.Mission.Outcome);
+        // With the relay still standing: that is asked for at every clearance now.
+        Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
     }
 
     [Fact]
@@ -295,15 +451,23 @@ public sealed class QuarryTests
         sim.Step(PlayerCommand.Idle with { SelectWeapon = slot + 1 }, Step);
         for (float t = 0f; t < 30f && sim.HelicopterDoing(0) != HelicopterStage.Hovering; t += Step)
         {
+            sim.Vitals.Heal(100f);
             Run(sim, Step / 2f);
         }
 
         Vector3 to = Vector3.Normalize(sim.HelicopterAt(0) - sim.Player.Eye);
         sim.Step(new PlayerCommand(Vector2.Zero, MathF.IEEERemainder(MathF.Atan2(-to.X, -to.Z) - sim.Player.Yaw, MathF.Tau), MathF.Asin(to.Y) - sim.Player.Pitch, CommandButtons.None), Step);
         Run(sim, 0.05f, CommandButtons.Fire);
-        Run(sim, 6f);
+        for (int i = 0; i < 90; i++)
+        {
+            sim.Vitals.Heal(100f);
+            Run(sim, 0.1f);
+        }
+
         Assert.Equal(1, sim.HelicoptersDowned);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("helicopter"));
+        sim.Vitals.Heal(100f);
+        sim.Guards.Frozen = true;
         Assert.DoesNotContain(Run(sim, 12f), line => line.Contains("IF YOU HAPPEN TO HAVE AN ANVIL"));
         Assert.Equal(HelicopterStage.Down, sim.HelicopterDoing(0));
         Assert.False(sim.PlayerDead);

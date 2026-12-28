@@ -53,7 +53,11 @@ public sealed partial class HudRenderer
     /// <summary>Draws everything the state asks for. Call between the canvas's Begin and End.</summary>
     public void Draw(HudCanvas canvas, in HudState state)
     {
-        if (state.Scope)
+        if (state.Scope && state.LauncherSight)
+        {
+            DrawLauncherSight(canvas, state);
+        }
+        else if (state.Scope)
         {
             DrawScope(canvas);
         }

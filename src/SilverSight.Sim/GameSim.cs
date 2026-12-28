@@ -338,7 +338,8 @@ public sealed partial class GameSim
         StepPursuit(stepSeconds);
         StepBreaches();
         StepHelicopters(stepSeconds);
-        StepRocketsLeft();
+        StepLock(stepSeconds);
+        StepMouths(stepSeconds);
         StepDrops();
         StepLockdown();
         StepUnlocks();

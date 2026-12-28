@@ -57,11 +57,14 @@ public sealed partial class GamePresenter : IDisposable
         _level.Armoury = _armoury;
         _trains = new TrainView(device, sim.Level, textures);
         _level.Trains = _trains;
+        _helicopters = new HelicopterView(device, sim.Level, textures);
+        _level.Helicopters = _helicopters;
     }
 
     private readonly SetPieceView _setPieces;
     private readonly ArmouryView _armoury;
     private readonly TrainView _trains;
+    private readonly HelicopterView _helicopters;
 
     /// <summary>The level view, for what was in view and how much was drawn.</summary>
     public LevelView Level => _level;
@@ -202,6 +205,43 @@ public sealed partial class GamePresenter : IDisposable
     /// <summary>How wide the grit falls from a shaft men are coming down, in metres.</summary>
     public const float DropGritMetres = 0.9f;
 
+    /// <summary>Seconds between one puff of a trail and the next.</summary>
+    private const float TrailSeconds = 0.05f;
+
+    private float _trail;
+
+    /// <summary>What a rocket leaves behind it, and a helicopter that has been hit or lies burning.</summary>
+    private void Smoke(GameSim sim, float frameSeconds)
+    {
+        _trail += frameSeconds;
+        if (_trail < TrailSeconds)
+        {
+            return;
+        }
+
+        _trail = 0f;
+        foreach (ThrownThing thing in sim.Thrown)
+        {
+            if (thing.Kind == SilverSight.Sim.Weapons.WeaponKind.Rocket)
+            {
+                _effects.AddSmoke(thing.Position - thing.Velocity * 0.03f, 0.7f, 1.1f, new Color(176, 170, 160), burning: false);
+            }
+        }
+
+        for (int i = 0; i < sim.Level.Def.Helicopters.Count; i++)
+        {
+            HelicopterStage stage = sim.HelicopterDoing(i);
+            if (stage == HelicopterStage.Falling)
+            {
+                _effects.AddSmoke(sim.HelicopterPoint(i, new N.Vector3(0f, 1.1f, 1.6f)), 2.6f, 2f, new Color(44, 40, 38), burning: true);
+            }
+            else if (stage == HelicopterStage.Down && sim.Level.Def.Helicopters[i].Gunners > 0 && (int)(sim.Seconds * 4.0) != (int)((sim.Seconds - TrailSeconds) * 4.0))
+            {
+                _effects.AddSmoke(sim.Level.Def.Helicopters[i].CrashAt + N.Vector3.UnitY * 1.4f, 2.4f, 3.4f, new Color(40, 36, 34), burning: true);
+            }
+        }
+    }
+
     /// <summary>How far a guard's muzzle flash lights, in metres.</summary>
     public const float GuardFlashRadius = 5f;
 
@@ -211,6 +251,7 @@ public sealed partial class GamePresenter : IDisposable
         _sinceRedraw += frameSeconds;
         _lights.Update(frameSeconds);
         _effects.Update(frameSeconds);
+        Smoke(sim, frameSeconds);
         _weapon.Update(sim, frameSeconds, _turnRate);
         _shake.Jolt(TrainView.ShakeAt(sim, sim.Player.Eye));
         _shake.Update(frameSeconds);
@@ -300,6 +341,7 @@ public sealed partial class GamePresenter : IDisposable
         _setPieces.Read(sim);
         _armoury.Read(sim, request.FirstPerson);
         _trains.Read(sim);
+        _helicopters.Read(sim);
         _lights.Headlamps = sim.Headlamps;
         _lights.Off = sim.State.MovingLightOff;
         _lights.Torches = sim.Guards;
@@ -353,6 +395,7 @@ public sealed partial class GamePresenter : IDisposable
         _setPieces.Dispose();
         _armoury.Dispose();
         _trains.Dispose();
+        _helicopters.Dispose();
         _feed?.Dispose();
     }
 }

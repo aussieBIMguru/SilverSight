@@ -310,6 +310,9 @@ public sealed record DeviceDef
     /// </summary>
     public bool Armoured { get; init; }
 
+    /// <summary>True for a thing no bullet breaks but a blast does: the generator a charge was brought for (QUARRY).</summary>
+    public bool BlastOnly { get; init; }
+
     /// <summary>
     /// For a key lock: true for a padlock or a bolt on the outside of a door, which a round or a blast
     /// knocks off, and then the door is free. Without it a broken lock seals its door for good. (LAIR's

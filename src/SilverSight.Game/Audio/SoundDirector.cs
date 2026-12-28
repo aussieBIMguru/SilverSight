@@ -571,6 +571,12 @@ public sealed partial class SoundDirector : IDisposable
                 case SimEventKind.GuardFired:
                     // The same guns as yours, heard from where he stands.
                     // Whatever is in his hand; a shot with nobody's hand on it (a nest, an ambush) is a rifle's.
+                    if (simEvent.Subject < 0 && simEvent.Detail == GameSim.DoorGunShot)
+                    {
+                        Placed(sim, Sounds.DoorGun, simEvent.Position, GuardGunMetres);
+                        break;
+                    }
+
                     string theirs = simEvent.Subject >= 0 && sim.Figures.States[simEvent.Subject].Gun is string held
                         ? held
                         : simEvent.Detail == 1 ? "kolt_varga_74" : "wren9";

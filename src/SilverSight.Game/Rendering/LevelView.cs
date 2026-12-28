@@ -55,6 +55,9 @@ public sealed class LevelView : IDisposable
     /// <summary>Trains on their lines (R46); null for none.</summary>
     public TrainView? Trains { get; set; }
 
+    /// <summary>Helicopters that fight (R48); null for none.</summary>
+    public HelicopterView? Helicopters { get; set; }
+
     /// <summary>How far down the player's goggles are, 0 to 1. Set before each draw.</summary>
     public float NightVision { get; set; }
 
@@ -473,6 +476,7 @@ public sealed class LevelView : IDisposable
 
         triangles += SetPieces?.Draw(_device, _world, _level, _state, _portals, RoomFog) ?? 0;
         triangles += Armoury?.Draw(_device, _world, _level, _state, _portals, RoomFog, simSeconds) ?? 0;
+        triangles += Helicopters?.Draw(_device, _world, _level, _portals, eyeFog, camera.Eye, simSeconds) ?? 0;
         triangles += Trains?.Draw(_device, _world, _level, _state, _portals, RoomFog, camera.Eye) ?? 0;
 
         if (guards is not null)

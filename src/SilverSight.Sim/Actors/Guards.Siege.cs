@@ -16,10 +16,11 @@ public sealed partial class Guards
     /// <param name="towards">Where they run to.</param>
     /// <param name="room">The room that is in.</param>
     /// <param name="events">Where to report it.</param>
-    public int SendWave(int wave, Vector3 towards, int room, List<SimEvent> events)
+    /// <param name="most">How many may go at once: all of them unless told.</param>
+    public int SendWave(int wave, Vector3 towards, int room, List<SimEvent> events, int most = int.MaxValue)
     {
         int sent = 0;
-        for (int i = 0; i < _guards.Length; i++)
+        for (int i = 0; i < _guards.Length && sent < most; i++)
         {
             GuardState guard = _guards[i];
             if (guard.Wave != wave || guard.Mind != GuardMind.Reserve || _figures.States[guard.Figure].IsDown)

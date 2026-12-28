@@ -114,8 +114,7 @@ public sealed class WeaponView : IDisposable
         _device = device;
         _tuning = tuning ?? WeaponViewTuning.Default;
         // Every weapon there is, not only those carried now: anything can be picked up later (R9).
-        foreach (WeaponDefinition weapon in Arsenal.Everything.Concat(Arsenal.Later).Append(Arsenal.LongacreQuiet)
-            .Concat(Arsenal.ActTwo).Append(Arsenal.Crimson8Quiet).Append(Arsenal.SuitcaseGun).Concat(weapons.Slots.Select(slot => slot.Definition)))
+        foreach (WeaponDefinition weapon in Drawn.Concat(weapons.Slots.Select(slot => slot.Definition)))
         {
             if (_guns.ContainsKey(weapon.Id))
             {
@@ -139,6 +138,14 @@ public sealed class WeaponView : IDisposable
         _flash = flash.Upload(device);
         _flashTexture = textures.Get(FlashTexture);
     }
+
+    /// <summary>
+    /// Every weapon that has a model in the hand from the start, issued or not. One found in a level and missing from here is
+    /// carried but never seen: QUARRY's launcher was, until Gavin asked where its look had gone (28 Dec 2026).
+    /// </summary>
+    public static IReadOnlyList<WeaponDefinition> Drawn { get; } =
+        [.. Arsenal.Everything, .. Arsenal.Later, Arsenal.LongacreQuiet, .. Arsenal.ActTwo, Arsenal.Crimson8Quiet, Arsenal.SuitcaseGun, Arsenal.Launcher,
+            Arsenal.Kettle, Arsenal.Camera, Arsenal.Cricket, Arsenal.Nightcap, Arsenal.Blinker, Arsenal.Detonator];
 
     /// <summary>How far the camera is tipped up by the last shot's kick, in radians. Dies away quickly.</summary>
     public float CameraKickRadians { get; private set; }

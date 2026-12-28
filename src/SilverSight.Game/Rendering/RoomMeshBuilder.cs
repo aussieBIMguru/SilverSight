@@ -276,19 +276,15 @@ public static class RoomMeshBuilder
             return new Vector2(N.Vector2.Dot(plan, right) / metres, (floorY - p.Y) / metres);
         }
 
-        void Piece(MeshBuilder builder, float t0, float t1, float low0, float low1, float high, bool bothSides)
+        void Piece(MeshBuilder builder, float t0, float t1, float low0, float low1, float high0, float high1)
         {
-            if (t1 - t0 < MergeCuts || (high - low0 < MergeCuts && high - low1 < MergeCuts))
+            if (t1 - t0 < MergeCuts || (high0 - low0 < MergeCuts && high1 - low1 < MergeCuts))
             {
                 return;
             }
 
-            List<N.Vector2> shape = [new(t0, low0), new(t1, low1), new(t1, MathF.Max(high, low1)), new(t0, MathF.Max(high, low0))];
+            List<N.Vector2> shape = [new(t0, low0), new(t1, low1), new(t1, MathF.Max(high1, low1)), new(t0, MathF.Max(high0, low0))];
             AddSplit(builder, shape, along, up, World, Uv, inward);
-            if (bothSides)
-            {
-                AddSplit(builder, shape, along, up, World, Uv, -inward);
-            }
         }
 
         if (edge.Kind == EdgeKind.Rail && edge.Openings.Count == 0)
@@ -304,7 +300,8 @@ public static class RoomMeshBuilder
         }
 
         MeshBuilder wall = For(meshes.Lit, edge.Texture);
-        float from = 0f;
+        List<float> stops = [0f, edge.Length];
+        List<Portal> over = [];
         foreach (EdgeOpening opening in edge.Openings)
         {
             Portal portal = level.Portals[opening.Portal];
@@ -317,17 +314,42 @@ public static class RoomMeshBuilder
                 AddSplit(For(meshes.Lit, room.Def.RailTexture), wire, along, up, World, WireUv, inward);
             }
 
-            Piece(wall, from, opening.T0, FloorAlong(from), FloorAlong(opening.T0), top, bothSides: false);
-            Piece(wall, opening.T0, opening.T1, FloorAlong(opening.T0), FloorAlong(opening.T1), MathF.Min(portal.Sill, top), bothSides: false);
-            if (portal.Head < top)
-            {
-                Piece(wall, opening.T0, opening.T1, portal.Head, portal.Head, top, bothSides: false);
-            }
-
-            from = opening.T1;
+            stops.Add(opening.T0);
+            stops.Add(opening.T1);
         }
 
-        Piece(wall, from, edge.Length, FloorAlong(from), FloorAlong(edge.Length), top, bothSides: false);
+        // The wall, a strip at a time between the sides of openings. One opening may stand over another (a tunnel's mouth,
+        // and the open air above the rock it is in), so each strip is what is left between them from the floor up.
+        SortAndMerge(stops);
+        for (int i = 0; i + 1 < stops.Count; i++)
+        {
+            (float t0, float t1) = (stops[i], stops[i + 1]);
+            float middle = (t0 + t1) / 2f, low0 = FloorAlong(t0), low1 = FloorAlong(t1);
+            over.Clear();
+            foreach (EdgeOpening opening in edge.Openings)
+            {
+                if (middle > opening.T0 && middle < opening.T1)
+                {
+                    over.Add(level.Portals[opening.Portal]);
+                }
+            }
+
+            over.Sort(static (x, y) => x.Sill.CompareTo(y.Sill));
+            foreach (Portal portal in over)
+            {
+                // Up to its sill, or to the ground beyond where that slopes along the opening and stands higher: the bank of a ramp.
+                float sill = MathF.Min(portal.Sill, top);
+                Room beyond = level.Rooms[portal.Other(room.Index)];
+                bool slopes = beyond.Def.FloorGradient != N.Vector2.Zero;
+                Piece(wall, t0, t1, low0, low1, slopes ? MathF.Max(sill, beyond.FloorAt(edge.A + edge.Direction * t0)) : sill, slopes ? MathF.Max(sill, beyond.FloorAt(edge.A + edge.Direction * t1)) : sill);
+                low0 = low1 = portal.Head;
+            }
+
+            if (over.Count == 0 || low0 < top)
+            {
+                Piece(wall, t0, t1, low0, low1, top, top);
+            }
+        }
     }
 
     /// <summary>

@@ -41,7 +41,7 @@ public sealed partial class Devices
         for (int i = 0; i < _status.Length; i++)
         {
             DeviceDef def = _level.Def.Devices[i];
-            if (_status[i].State == DeviceState.Broken || def.Armoured || !BulletBreaks(def.Kind)
+            if (_status[i].State == DeviceState.Broken || def.Armoured || def.BlastOnly || !BulletBreaks(def.Kind)
                 || Vector3.DistanceSquared(def.Position, point) > HitRadius * HitRadius)
             {
                 continue;
