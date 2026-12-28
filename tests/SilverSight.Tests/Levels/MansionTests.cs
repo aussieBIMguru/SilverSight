@@ -1,6 +1,11 @@
 using System.Numerics;
+using SilverSight.Game;
+using SilverSight.Sim;
 using SilverSight.Sim.Actors;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Input;
 using SilverSight.Sim.Levels;
+using SilverSight.Sim.Missions;
 using SilverSight.Sim.World;
 
 namespace SilverSight.Tests.Levels;
@@ -70,5 +75,110 @@ public sealed class MansionTests
         int rise = World.RoomIndex(Mansion.Rise);
         bool seen = Enumerable.Range(0, 33).Any(i => World.HasLineOfSight(state, new Vector3(6f + i, Mansion.RiseY + 1.7f, 93f), head, rise));
         Assert.True(seen, $"{post} can't be seen from anywhere along the front of the rise");
+    }
+
+    private const float Step = 1f / 60f;
+
+    private static readonly Level Rigged = Bays.BuildRig(Mansion.Bay, RigTime.Day, -1, []);
+
+    private static GameSim Begin(Difficulty difficulty, bool frozen = true)
+    {
+        GameSim sim = Bays.NewSim(Rigged, Mansion.Bay, difficulty, seed: 7u);
+        sim.Guards.Frozen = frozen;
+        sim.Devices.Paused = frozen;
+        sim.Step(PlayerCommand.Idle, Step);
+        return sim;
+    }
+
+    private static void Run(GameSim sim, float seconds, CommandButtons hold = CommandButtons.None)
+    {
+        for (int i = 0; i < seconds * 60f; i++)
+        {
+            sim.Step(PlayerCommand.Idle with { Buttons = hold }, Step);
+        }
+    }
+
+    /// <summary>Stands the player somewhere, looking at something, and has them hold Use on it.</summary>
+    private static void UseAt(GameSim sim, Vector3 feet, Vector3 thing, float seconds)
+    {
+        Vector3 to = thing - (feet + Vector3.UnitY * 1.7f);
+        sim.Player.Place(sim.Level, feet, MathF.Atan2(-to.X, -to.Z));
+        Run(sim, 0.2f);
+        Run(sim, seconds, CommandButtons.Use);
+        Run(sim, 0.2f);
+    }
+
+    private static void StandAt(GameSim sim, float x, float y, float z)
+    {
+        sim.Player.Place(sim.Level, new Vector3(x, y, z), 0f);
+        Run(sim, 0.4f);
+    }
+
+    [Fact]
+    public void TheMissionNamesNothingThatIsNotThere() => Assert.Empty(Begin(Difficulty.CovertAgent).Mission.Problems);
+
+    /// <summary>All of it, from the rise to the way below, with nobody moving: that no objective is out of reach, on any clearance.</summary>
+    [Theory]
+    [InlineData("agent")]
+    [InlineData("secret")]
+    [InlineData("covert")]
+    public void EverythingCanBeDone(string clearance)
+    {
+        GameSim sim = Begin(Difficulty.All.Single(difficulty => difficulty.Name == clearance));
+        foreach (string sniper in Mansion.Snipers)
+        {
+            int figure = Enumerable.Range(0, sim.Level.Figures.Count).Single(i => sim.Level.Figures[i].Def.Id == sniper);
+            sim.Guards.OnSlashed(figure, sim.Player.Position, 500f, sim.Seconds, sim.Events, 500f);
+        }
+
+        Run(sim, 0.2f);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("snipers"));
+        StandAt(sim, 6.5f, Mansion.AtticY, 29f);
+        UseAt(sim, new Vector3(41.9f, Mansion.UpperY, 4f), new Vector3(43.08f, Mansion.UpperY + 1.3f, 4f), Mansion.AlarmsSeconds + 0.5f);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("alarms"));
+        StandAt(sim, 14.2f, Mansion.UpperY, 26.9f);
+        StandAt(sim, 39.6f, 0f, 23f);
+        StandAt(sim, 6.6f, 0f, 7.2f);
+        Assert.False(sim.Guards.AlarmOn);
+        UseAt(sim, new Vector3(1.6f, 0f, 7.1f), new Vector3(0.5f, 1.47f, 7.1f), 0.2f);
+        Run(sim, 4f);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("way"));
+        StandAt(sim, 25.9f, Mansion.BaseY, 9.2f);
+        UseAt(sim, new Vector3(29.8f, Mansion.BaseY, 29.8f), new Vector3(29.8f, Mansion.BaseY + 0.86f, 28.2f), Mansion.PhotographSeconds + 0.5f);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("table"));
+        StandAt(sim, 41f, Mansion.BaseY, 27.5f);
+        Assert.True(sim.Mission.Outcome == MissionOutcome.Complete, string.Join("; ", sim.Mission.Objectives.Select(objective => $"{objective.Id} {sim.Mission.StateOf(objective.Id)}")));
+    }
+
+    [Fact]
+    public void TheGroundFloorRingsUntilTheAlarmsAreOff_AndTheUpperDoesNot()
+    {
+        GameSim sim = Begin(Difficulty.Agent);
+        StandAt(sim, 14f, Mansion.UpperY, 15f);
+        Assert.False(sim.Guards.AlarmOn);
+        StandAt(sim, 14f, 0f, 15f);
+        Assert.True(sim.Guards.AlarmOn);
+    }
+
+    [Fact]
+    public void TheMarksmenDoNotFindYouOnTheRise_BeforeYouHaveFired()
+    {
+        GameSim sim = Begin(Difficulty.CovertAgent, frozen: false);
+        Run(sim, 25f);
+        Assert.False(sim.PlayerDead);
+        Assert.False(sim.Guards.AlarmOn);
+        Assert.DoesNotContain(sim.Guards.All, guard => guard.HasSpotted);
+        Assert.Equal(sim.Vitals.Health, Begin(Difficulty.CovertAgent).Vitals.Health);
+    }
+
+    [Theory]
+    [InlineData("agent", 4, 1)]
+    [InlineData("secret", 5, 2)]
+    [InlineData("covert", 6, 2)]
+    public void MoreOfThemOnHarderClearances(string clearance, int marksmen, int dogs)
+    {
+        GameSim sim = Begin(Difficulty.All.Single(difficulty => difficulty.Name == clearance), frozen: false);
+        Assert.Equal(marksmen, sim.Guards.All.Count(guard => guard.Def.Nest is not null && !sim.Figures.States[guard.Figure].Absent));
+        Assert.Equal(dogs, sim.Dogs.Count(dog => dog.Handler >= 0 && !sim.Figures.States[sim.Guards.All[dog.Handler].Figure].Absent));
     }
 }

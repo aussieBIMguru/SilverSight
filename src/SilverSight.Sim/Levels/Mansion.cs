@@ -48,12 +48,16 @@ public static partial class Mansion
         JoinOutside(b);
         Furnish(b);
         Dress(b);
+        BuildDevices(b);
+        BuildPeople(b);
+        b.Mission = Mission(b);
 
         problems = b.Problems;
         NightTuning night = NightTuning.Default;
         LevelDef built = b.Build();
         return built.Armed(soldiers: Weapons.Arsenal.Krieg.Id) with
         {
+            Dogs = Kennel,
             Sky = new SkyDef(night.Zenith, night.Horizon, BaseY - 6f, "gravel", built.Sky.SkyTexture),
         };
     }

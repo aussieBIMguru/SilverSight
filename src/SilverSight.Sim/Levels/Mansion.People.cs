@@ -1,0 +1,91 @@
+using System.Numerics;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim.Levels;
+
+// Who is at the house tonight: marksmen over the gardens, men with torches and two with dogs in them, a night watch
+// indoors, two guests asleep, and the Meridian's own people underneath. Every number of them is a first guess.
+public static partial class Mansion
+{
+    /// <summary>The marksmen: four on every clearance, a fifth from Secret Agent and a sixth on Covert.</summary>
+    public static IReadOnlyList<string> Snipers { get; } = ["sniper.roof.w", "sniper.roof.e", "sniper.balcony", "sniper.leads", "sniper.folly", "sniper.hide"];
+
+    /// <summary>The guests asleep upstairs.</summary>
+    public static IReadOnlyList<string> Sleepers { get; } = ["guest.north", "guest.east"];
+
+    /// <summary>The cameras over the upper landing, and the box in the security room that feeds them.</summary>
+    public static IReadOnlyList<string> Cameras { get; } = ["cam.landing.n", "cam.landing.s"];
+
+    private const string FromSecret = "secret", FromCovert = "covert", Outdoors = "guard", House = "security", Below = "guard";
+    private const float FaceNorth = 0f, FaceWest = 90f, FaceSouth = 180f, FaceEast = -90f;
+
+    /// <summary>The two dogs. The second is out from Secret Agent up, with the man who has it.</summary>
+    private static DogDef[] Kennel => [new DogDef("bruno", "handler.1") { Ground = ScentGround }, new DogDef("duchess", "handler.2") { Ground = ScentGround }];
+
+    private static void BuildPeople(LevelBuilder b)
+    {
+        (string Room, float X, float Z, string From)[] posts =
+        [
+            (RoofWest, 2f, 31.2f, "agent"), (RoofEast, 40f, 31.2f, "agent"), (Balcony, 24.6f, 33f, "agent"), (Leads, 9.6f, 34.2f, "agent"), (Folly, 51f, 37.2f, FromSecret), (Hide, -8f, 34.2f, FromCovert),
+        ];
+        for (int i = 0; i < posts.Length; i++)
+        {
+            (string room, float x, float z, string from) = posts[i];
+            b.Guard(Snipers[i], room, On(b, room, x, z), FaceSouth, new GuardDef(Dummy: true) { Nest = new NestDef(NestKind.Sniper) { DarkAbove = 0.45f }, From = from }, Outdoors);
+        }
+
+        // The gardens. The first dog goes round the north side, where the arbour is; the second has the south.
+        Man(b, "handler.1", GardenNorth, (17f, 47f), FaceWest, "agent", Outdoors, true, (GardenNorthWest, 0f, 53f, FaceSouth), (GardenNorthWest, 6f, 38f, FaceEast), (GardenNorth, 28f, 41f, FaceSouth));
+        Man(b, "handler.2", GardenSouth, (28f, 70f), FaceWest, FromSecret, Outdoors, true, (GardenSouthWest, 6f, 72f, FaceNorth), (GardenSouthWest, 6f, 63.4f, FaceEast), (GardenSouthEast, 42f, 63.4f, FaceSouth));
+        Man(b, "torch.s", GardenSouth, (17f, 63.4f), FaceSouth, "agent", Outdoors, true, (GardenSouth, 28f, 63.4f, FaceSouth));
+        Man(b, "torch.e", GardenNorthEast, (40f, 54f), FaceSouth, "agent", Outdoors, true, (GardenNorthEast, 50f, 42f, FaceWest));
+        Man(b, "torch.t", TerraceEast, (38f, 36f), FaceSouth, "agent", Outdoors, true, (TerraceWest, 14f, 36.4f, FaceSouth));
+
+        // The upper floor: one who walks right round the landing, one at the screens, and another walker from Secret Agent.
+        Man(b, "upper.walk", UpperNorth, (22f, 6.2f), FaceSouth, "agent", House, true, (UpperWest, 14f, 15f, FaceEast), (UpperSouth, 22f, 24f, FaceNorth), (UpperEast, 30f, 15f, FaceWest));
+        Man(b, "security.watch", Security, (38f, 1.9f), FaceNorth, "agent", House, false);
+        Man(b, "upper.second", UpperSouth, (28f, 24f), FaceWest, FromSecret, House, true, (Master, 22f, 29f, FaceSouth));
+        Man(b, "attic.smoker", Attic, (33f, 28f), FaceWest, FromCovert, House, true, (Attic, 28f, 14f, FaceNorth));
+        b.Asleep(Sleepers[0], BedNorth, new Vector3(1.2f, UpperY + 0.55f, 3.8f), FaceWest, "coat_man");
+        b.Asleep(Sleepers[1], Guest, new Vector3(42.8f, UpperY + 0.55f, 15.8f), FaceEast, "coat_woman");
+
+        // The ground floor. They have shoes the floor knows.
+        Man(b, "ground.walk", RingSouth, (18f, 23.8f), FaceEast, "agent", House, true, (RingEast, 30f, 15f, FaceWest), (RingNorth, 22f, 6.4f, FaceSouth), (RingWest, 14f, 15f, FaceEast));
+        Man(b, "gallery.watch", Gallery, (41f, 13f), FaceWest, "agent", House, true, (Gallery, 41f, 3f, FaceWest));
+        Man(b, "kitchen.cook", Kitchen, (41.6f, 22f), FaceEast, "agent", House, false);
+        Man(b, "morning.watch", Morning, (9f, 14f), FaceWest, FromSecret, House, true, (Greenhouse, 10.6f, 24.4f, FaceSouth));
+
+        // Underneath.
+        Man(b, "cellar.watch", Cellar, (11.6f, 12f), FaceSouth, "agent", Below, false, (Cellar, 11.6f, 20.6f, FaceWest));
+        Man(b, "crates.watch", Crates, (8f, 24.4f), FaceEast, "agent", Below, false, (Crates, 5.4f, 29.6f, FaceNorth));
+        Man(b, "spine.watch", Spine, (15.5f, 6f), FaceSouth, FromSecret, Below, false, (Spine, 15.5f, 27f, FaceNorth));
+        Man(b, "ops.1", Operations, (22f, 6f), FaceNorth, "agent", Below, false);
+        Man(b, "ops.2", Operations, (27.4f, 9f), FaceWest, "agent", Below, false, (Quarters, 34f, 9f, FaceSouth));
+        Man(b, "stores.1", Stores, (24.6f, 20f), FaceNorth, "agent", Below, false, (Stores, 24.6f, 15.6f, FaceSouth));
+        Man(b, "quarters.1", Quarters, (36.6f, 10.8f), FaceSouth, FromSecret, Below, false);
+        Man(b, "table.1", TableRoom, (34.8f, 27.5f), FaceWest, "agent", Below, false);
+
+        // Who comes when the alarm goes: two from the front door, and two more from the linen room above.
+        for (int i = 0; i < 2; i++)
+        {
+            b.Guard($"alarm.first.{i + 1}", Vestibule, new Vector3(19.4f + i * 5f, 0f, 1.2f), FaceSouth, new GuardDef(Wave: 1, Hidden: true), House);
+            b.Guard($"alarm.second.{i + 1}", Linen, new Vector3(42.4f, UpperY, 25f + i * 3f), FaceWest, new GuardDef(Wave: 2, Hidden: true) { From = FromSecret }, House);
+        }
+    }
+
+    /// <summary>A man at a place, walking on to others and round again if he has any.</summary>
+    private static void Man(LevelBuilder b, string id, string room, (float X, float Z) at, float yaw, string from, string outfit, bool torch, params (string Room, float X, float Z, float Yaw)[] round)
+    {
+        List<string> route = [$"post.{id}.0"];
+        b.Pad(route[0], room, On(b, room, at.X, at.Z), yaw);
+        for (int i = 0; i < round.Length; i++)
+        {
+            route.Add($"post.{id}.{i + 1}");
+            b.Pad(route[^1], round[i].Room, On(b, round[i].Room, round[i].X, round[i].Z), round[i].Yaw);
+        }
+
+        b.Guard(id, room, On(b, room, at.X, at.Z), yaw, new GuardDef(Route: [.. route]) { From = from, Torch = torch }, outfit);
+    }
+
+    private static Vector3 On(LevelBuilder b, string room, float x, float z) => new(x, b.RoomOf(room)?.FloorY ?? 0f, z);
+}
