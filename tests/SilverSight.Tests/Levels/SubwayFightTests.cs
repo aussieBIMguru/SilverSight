@@ -86,6 +86,14 @@ public sealed class SubwayFightTests(ITestOutputHelper output)
             return true;
         }
 
+        // Up the ladder, the lamps on, and down again by the way it came.
+        bool Cabin()
+        {
+            _ = To((105.4f, 10.4f), (106.6f, 9.2f), (109.4f, 9.2f), (109.6f, 10.8f));
+            bool up = new WalkerBot(sim).WalkTo(106.8f, 10.8f, seconds: 12f) && Works(Subway.Signals, (99.2f, 10f), (98.06f, 10f), 4f);
+            return up && bot.GoTo(107f, 10.8f) && new WalkerBot(sim).WalkTo(109.6f, 10.8f, seconds: 8f) && bot.GoTo(109.4f, 9.2f, floorY: Subway.PlatformY) && To((106.6f, 9.2f), (105f, 10.8f), (103f, 10.75f));
+        }
+
         bool won = Stage("the ticket hall", () => bot.GoTo(4.4f, 25.6f, floorY: Subway.HallY) && bot.GoTo(18f, 25f, floorY: Subway.HallY))
             && Stage("the escalators", () => bot.GoTo(18f, 9.6f, floorY: Subway.PlatformY) && To((16.4f, 9.6f)))
             && Stage("the platform", () =>
@@ -95,6 +103,7 @@ public sealed class SubwayFightTests(ITestOutputHelper output)
             })
             && Stage("the north line", () => Taken() && Gap(0, 36f, 50f, 6f) && To((36.4f, 1f)) && Along(0, (48f, -4.3f), (54f, 0.7f), (60f, -4.3f), (66f, 0.7f), (72f, -4.3f), (86f, 1.2f)))
             && Stage("the junction", () => To((92f, 4.6f), (92f, 7.8f), (96.4f, 10f), (103f, 10.75f)) && sim.Mission.StateOf("map") == ObjectiveState.Done)
+            && (level.Def.Mission!.Objectives.Single(o => o.Id == "signals").From is not string from || Mission.RankOf(difficulty.Name) < Mission.RankOf(from) || Stage("the cabin", Cabin))
             && Stage("the south platform", () => Taken() && To((98.9f, 11.8f), (99.4f, 15.6f), (120.8f, 17f)))
             && Stage("the south line", () => Gap(1, 121f, 133f, 5f) && To((120.8f, 19.2f)) && Along(1, (131f, 19.3f), (141f, 19.3f), (151f, 19.3f), (163f, 24.4f)))
             && Stage("the lost station", () => To((182f, 27.6f), (195.6f, 29.4f), (205.9f, 31.6f)))
@@ -103,7 +112,8 @@ public sealed class SubwayFightTests(ITestOutputHelper output)
             && Stage("the bell", () => Works(Subway.Bell, (181.1f, 49.2f), (180.06f, 48.4f), 1f))
             && Stage("the locks", () => To((183.2f, 55.8f)) && bot.Hold(Subway.LocksSeconds + 10f, () => sim.DoorsLetGo >= 2))
             && Stage("in to Quill", () => To((181f, 50f), (177f, 50f)) && bot.Hold(20f, () => sim.DoorsLetGo >= 3) && To((171f, 50f)));
-        won |= sim.Mission.Outcome == MissionOutcome.Complete;
+        // Finished, and not only alive at the end; on Covert, all but staying unseen, which nobody who shoots like this does.
+        won = difficulty.Name == Difficulty.CovertAgent.Name ? won && level.Def.Mission!.Objectives.All(o => o.Id == "unseen" || sim.Mission.StateOf(o.Id) != ObjectiveState.Failed) && sim.Mission.StateOf("signals") == ObjectiveState.Done : sim.Mission.Outcome == MissionOutcome.Complete;
         log.Add($"  {sim.Mission.Outcome}; shots {sim.Mission.Stats.Shots}, hits {sim.Mission.Stats.Hits}; {before + bot.FightSeconds:0} s with somebody in view; workers {sim.Mission.StateOf("workers")}");
         return new Run(won, where, string.Join(Environment.NewLine, log), (float)sim.Seconds, sim.TrainStruck);
     }

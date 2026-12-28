@@ -77,6 +77,13 @@ public static partial class Subway
         Bench(b, TicketHall, "bench.1", hall, 5.5f, 30.4f);
         Solid(b, TicketHall, "machine.1", hall, 9.6f, 18f, 10.6f, 18.6f, 0f, 1.9f, "ticket_machine", 1.9f);
         Solid(b, TicketHall, "machine.2", hall, 10.9f, 18f, 11.9f, 18.6f, 0f, 1.9f, "ticket_machine", 1.9f);
+        // A row of telephone boxes at the head of the escalators, which hides whoever is on them from the far end.
+        for (int i = 0; i < 6; i++)
+        {
+            Solid(b, TicketHall, $"telephone.{i}", hall, 22f, 18.2f + i * 1.1f, 23f, 19.2f + i * 1.1f, 0f, 2.3f, "iron_green", 2.3f);
+            Show(b, TicketHall, $"telephone.{i}.pane", hall, 21.97f, 18.35f + i * 1.1f, 22f, 19.05f + i * 1.1f, 0.8f, 2.05f, "window_dark", 1.2f);
+        }
+
         Solid(b, TicketHall, "stall", hall, 24.6f, 30.6f, 27f, 32f, 0f, 2.2f, "shop_shut", 2.2f);
         Posters(b, TicketHall, hall, 18.03f, true, [4.6f, 22.4f, 25f]);
         Show(b, TicketHall, "map", hall, 2.42f, 20.6f, 2.46f, 22.6f, 0.8f, 2.8f, "subway_map", 2f);

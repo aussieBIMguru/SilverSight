@@ -56,11 +56,31 @@ public sealed partial class GameSim
             }
         }
 
+        // What has stopped being true while it waited is not said at all.
+        while (_radioWaiting.Count > 0 && NoLongerTrue(_radioWaiting.Peek()))
+        {
+            _radioWaiting.Dequeue();
+        }
+
         // Somebody breaking in doesn't wait for the other to finish.
         if (_radioWaiting.Count > 0 && Seconds >= (_radioWaiting.Peek() == _cutsIn ? _cutInAt : _airClearAt))
         {
             Messages.Add(_radioWaiting.Dequeue());
         }
+    }
+
+    /// <summary>Whether a line waiting its turn is a cue that would no longer be given: what it asks for has been done or taken since.</summary>
+    private bool NoLongerTrue(string waiting)
+    {
+        foreach (RadioCueDef cue in Level.Def.Mission?.Cues ?? [])
+        {
+            if (waiting.AsSpan(Mission.RadioPrefix.Length).Equals(cue.Line, StringComparison.OrdinalIgnoreCase))
+            {
+                return (cue.UnlessDone is string done && Mission.StateOf(done) != ObjectiveState.Open) || (cue.UnlessTaken is string taken && IsTaken(taken));
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

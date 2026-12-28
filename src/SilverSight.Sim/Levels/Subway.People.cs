@@ -49,10 +49,11 @@ public static partial class Subway
 
     private static void PeopleAtTheFirst(LevelBuilder b)
     {
-        // Two talking at the head of the escalators, well across the hall, before either has seen anybody.
-        Man(b, "hall.1", TicketHall, HallY, (23.4f, 21f), FaceEast, Plainly with { ChatsWith = "hall.2", Gun = Pistol });
-        Man(b, "hall.2", TicketHall, HallY, (25f, 21f), FaceWest, Plainly with { ChatsWith = "hall.1", Gun = Pistol });
-        Man(b, "hall.3", TicketHall, HallY, (18f, 29.4f), FaceEast, WithTorch with { From = FromCovert, Gun = Pistol }, (TicketHall, 25.6f, HallY, 29.4f, FaceWest));
+        // The search party looks for hollow walls, and so has its back to a good many rooms. Between them there is a
+        // way past every one of them, crouched, for whoever takes the time (the quiet run in SubwayQuietTests).
+        // Two talking beyond the escalators, side on to the door across the hall.
+        Man(b, "hall.1", TicketHall, HallY, (24.8f, 23.6f), FaceSouth, Plainly with { ChatsWith = "hall.2", Gun = Pistol });
+        Man(b, "hall.2", TicketHall, HallY, (24.8f, 25.2f), FaceNorth, Plainly with { ChatsWith = "hall.1", Gun = Pistol });
 
         // Down the rope: one sets off along the platform towards the escalators, the other out along the line.
         b.Pad("vent.land", First, new Vector3(VentX, PlatformY, 4.2f), FaceWest);
@@ -70,30 +71,28 @@ public static partial class Subway
     private static void PeopleAtTheJunction(LevelBuilder b)
     {
         Man(b, "north.1", JunctionNorth, PlatformY, (87f, 3f), FaceEast, WithTorch, (JunctionNorth, 106f, PlatformY, 3f, FaceWest));
-        Man(b, "north.2", JunctionNorth, PlatformY, (116f, 2.2f), FaceNorth, Plainly);
-        Man(b, "mess.1", MessRoom, PlatformY, (95.6f, 11.8f), FaceWest, Plainly with { Gun = Pistol });
-        Man(b, "mess.2", MessRoom, PlatformY, (90f, 8.2f), FaceSouth, Plainly with { From = FromCovert, Gun = Pistol });
-        Man(b, "maps.1", MapRoom, PlatformY, (104.4f, 11.6f), FaceNorth, new GuardDef(GuardKind.Officer));
+        Man(b, "north.2", JunctionNorth, PlatformY, (116f, 4.8f), FaceEast, Plainly);
+        Man(b, "mess.1", MessRoom, PlatformY, (89.2f, 12f), FaceWest, Plainly with { Gun = Pistol });
+        Man(b, "maps.1", MapRoom, PlatformY, (106f, 12.6f), FaceEast, new GuardDef(GuardKind.Officer));
         Man(b, "cabin.1", SignalCabin, CabinY, (102f, 11.6f), FaceSouth, Plainly);
         Man(b, "south.1", JunctionSouth, PlatformY, (88f, 17f), FaceEast, WithTorch, (JunctionSouth, 112f, PlatformY, 17f, FaceWest));
-        Man(b, "south.2", JunctionSouth, PlatformY, (119f, 15.4f), FaceSouth, Plainly);
+        Man(b, "south.2", JunctionSouth, PlatformY, (113.8f, 15.4f), FaceNorth, Plainly);
         b.Seated(Workers[1], MessRoom, new Vector3(93.4f, PlatformY, 12.75f), FaceNorth, "crew");
     }
 
     private static void PeopleAtTheLost(LevelBuilder b)
     {
         Man(b, "siding.1", Siding, BedY, (153.6f, 24.7f), FaceWest, WithTorch, (Siding, 138f, BedY, 24.7f, FaceEast));
-        Man(b, "siding.2", Siding, BedY, (136f, 27.2f), FaceNorth, Plainly with { From = FromSecret });
+        Man(b, "siding.2", Siding, BedY, (135.4f, 27.2f), FaceEast, Plainly with { From = FromSecret });
         b.Seated(Workers[2], Siding, new Vector3(154.9f, BedY, 27.6f), FaceWest, "crew");
 
-        Man(b, "lost.1", LostNorth, PlatformY, (170f, 14f), FaceEast, WithTorch, (LostNorth, 189f, PlatformY, 14f, FaceWest));
-        Man(b, "lost.2", LostNorth, PlatformY, (199f, 11f), FaceSouth, Plainly, (LostNorth, 206f, PlatformY, 17f, FaceSouth));
-        Man(b, "lost.3", LostNorth, PlatformY, (180f, 10.4f), FaceSouth, Plainly with { From = FromSecret });
-        Man(b, "lost.4", LostSouth, PlatformY, (184.6f, 29.8f), FaceEast, new GuardDef(GuardKind.Officer));
-        Man(b, "lost.5", LostSouth, PlatformY, (172f, 26.4f), FaceEast, WithTorch, (LostSouth, 194f, PlatformY, 26.4f, FaceWest));
-        Man(b, "lost.6", LostSouth, PlatformY, (201.4f, 28f), FaceNorth, Plainly);
-        Man(b, "lost.7", LostSouth, PlatformY, (188f, 31.4f), FaceNorth, Plainly with { From = FromSecret });
-        Man(b, "lost.8", LostSouth, PlatformY, (207.4f, 26.4f), FaceWest, Plainly with { From = FromCovert });
+        Man(b, "lost.1", LostNorth, PlatformY, (170f, 10f), FaceEast, WithTorch, (LostNorth, 187f, PlatformY, 10f, FaceWest));
+        Man(b, "lost.2", LostNorth, PlatformY, (199f, 9.4f), FaceNorth, Plainly);
+        Man(b, "lost.3", LostNorth, PlatformY, (181.8f, 9f), FaceNorth, Plainly with { From = FromSecret });
+        Man(b, "lost.4", LostSouth, PlatformY, (187.6f, 29.8f), FaceSouth, new GuardDef(GuardKind.Officer));
+        Man(b, "lost.5", LostSouth, PlatformY, (174f, 29.2f), FaceWest, WithTorch, (LostSouth, 183f, PlatformY, 29.2f, FaceSouth));
+        Man(b, "lost.6", LostSouth, PlatformY, (197.8f, 31.9f), FaceSouth, Plainly);
+        Man(b, "lost.7", LostSouth, PlatformY, (186.2f, 29.8f), FaceSouth, Plainly with { From = FromSecret });
 
         b.Pad("shaft.land.n", LostNorth, new Vector3(ShaftNorth.X, PlatformY, ShaftNorth.Y), FaceSouth);
         b.Pad("shaft.land.s", LostSouth, new Vector3(ShaftSouth.X, PlatformY, ShaftSouth.Y), FaceNorth);

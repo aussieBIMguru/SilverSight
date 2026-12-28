@@ -111,7 +111,7 @@ public sealed class SubwayLinesTests(ITestOutputHelper output)
         output.WriteLine($"{sim.Mission.StateOf("workers")} {sim.Mission.Outcome} harmed {sim.Mission.Stats.CiviliansHarmed}");
         Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("workers"));
 
-        GameSim seen = SubwayRun.NewSimAt("covert", new Vector3(20f, Subway.HallY, 21f), -90f * MathF.PI / 180f);
+        GameSim seen = SubwayRun.NewSimAt("covert", new Vector3(24.8f, Subway.HallY, 20.6f), 180f * MathF.PI / 180f);
         ChambersRun.Run(seen, 6f, () => seen.Mission.StateOf("unseen") == ObjectiveState.Failed || seen.PlayerDead);
         Assert.Equal(ObjectiveState.Failed, seen.Mission.StateOf("unseen"));
         Assert.Equal(ObjectiveState.Open, seen.Mission.StateOf("map"));

@@ -33,11 +33,17 @@ internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed, int we
 
     private Vector2 Plan => new(sim.Player.Position.X, sim.Player.Position.Z);
 
-    private bool Over => sim.PlayerDead || sim.Mission.Outcome is not SilverSight.Sim.Missions.MissionOutcome.Playing;
+    /// <summary>Held on every step, in a fight or out of one: Crouch, for somebody who never stands up.</summary>
+    public CommandButtons Always { get; init; }
+
+    /// <summary>If given, it gives up as soon as this is so.</summary>
+    public Func<bool>? Stop { get; init; }
+
+    private bool Over => Stop?.Invoke() == true || sim.PlayerDead || sim.Mission.Outcome is not SilverSight.Sim.Missions.MissionOutcome.Playing;
 
     private void Tick(in PlayerCommand command)
     {
-        sim.Step(command, Step);
+        sim.Step(command with { Buttons = command.Buttons | Always }, Step);
         _steps++;
         AfterStep?.Invoke();
     }

@@ -28,6 +28,7 @@ public sealed class TrainView : IDisposable
     private readonly TrainDef[] _lines;
     private readonly TrainNow[] _now;
     private readonly int[][] _rooms;
+    private readonly float[] _ends;
     private readonly Mesh[] _bodies, _windows, _fronts;
     private readonly Mesh _box;
     private readonly Texture2D _side, _glow, _front, _plain;
@@ -38,6 +39,8 @@ public sealed class TrainView : IDisposable
         _lines = [.. level.Def.Trains];
         _now = new TrainNow[_lines.Length];
         _rooms = [.. _lines.Select(line => line.Rooms.Select(level.RoomIndex).Where(room => room >= 0).ToArray())];
+        // The end each train comes in by.
+        _ends = [.. _lines.Select((line, i) => _rooms[i].Length == 0 ? 0f : line.Way > 0 ? _rooms[i].Min(room => level.Rooms[room].BoundsMin.X) : _rooms[i].Max(room => level.Rooms[room].BoundsMax.X))];
         _box = new MeshBuilder().AddBox(new Vector3(-0.5f), new Vector3(0.5f), Color.White, 1f).Upload(device);
         _side = textures.Get("subway_car");
         _glow = textures.Get("subway_windows_glow");
@@ -105,7 +108,12 @@ public sealed class TrainView : IDisposable
         int triangles = 0;
         for (int i = 0; i < _lines.Length; i++)
         {
-            int seen = _now[i].Present ? Array.FindIndex(_rooms[i], inView.IsVisible) : -1;
+            int seen = -1;
+            for (int room = 0; _now[i].Present && seen < 0 && room < _rooms[i].Length; room++)
+            {
+                seen = inView.IsVisible(_rooms[i][room]) ? room : -1;
+            }
+
             if (seen < 0)
             {
                 continue;
@@ -125,7 +133,7 @@ public sealed class TrainView : IDisposable
 
             // Its face and headlamps, and two red lamps behind.
             float nose = _now[i].NoseX, tail = nose - line.Way * line.Length;
-            Matrix seenFrom = ThroughTheEnd(level, _rooms[i], line, nose, eye);
+            Matrix seenFrom = ThroughTheEnd(_ends[i], line, nose, eye);
             triangles += Draw(device, world, _fronts[i], _front, Matrix.CreateTranslation(nose, line.FloorY, z) * seenFrom, new Vector3(0.34f));
             triangles += Draw(device, world, _fronts[i], _front, Matrix.CreateTranslation(tail, line.FloorY, z), new Vector3(0.4f));
 
@@ -146,9 +154,8 @@ public sealed class TrainView : IDisposable
     // A tunnel is drawn only as far as the level goes, but it is not the end of the tunnel: a train still beyond
     // it is seen coming. Its face is brought nearer along the lines of sight until it stands inside the end wall,
     // and made that much smaller, so that it looks just as it would from where it is.
-    private static Matrix ThroughTheEnd(Level level, int[] rooms, TrainDef line, float nose, N.Vector3 eye)
+    private static Matrix ThroughTheEnd(float end, TrainDef line, float nose, N.Vector3 eye)
     {
-        float end = rooms.Aggregate(line.Way > 0 ? float.MaxValue : float.MinValue, (so, room) => line.Way > 0 ? MathF.Min(so, level.Rooms[room].BoundsMin.X) : MathF.Max(so, level.Rooms[room].BoundsMax.X));
         float inside = end + line.Way * 0.3f;
         bool beyond = (nose - inside) * line.Way < 0f && (eye.X - inside) * line.Way > 0.5f;
         return beyond ? Matrix.CreateTranslation(-eye.ToXna()) * Matrix.CreateScale((inside - eye.X) / (nose - eye.X)) * Matrix.CreateTranslation(eye.ToXna()) : Matrix.Identity;

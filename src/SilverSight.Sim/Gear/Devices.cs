@@ -624,7 +624,11 @@ public sealed partial class Devices
 
             case DeviceKind.Recorder:
                 status.Opened = true;
-                messages.Add(def.Says?.Message ?? "THE TAPES ARE WIPED: TONIGHT WAS NEVER RECORDED");
+                if (def.Says is not { Message.Length: 0 })
+                {
+                    messages.Add(def.Says?.Message ?? "THE TAPES ARE WIPED: TONIGHT WAS NEVER RECORDED");
+                }
+
                 break;
 
             case DeviceKind.Brake:

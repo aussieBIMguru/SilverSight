@@ -111,6 +111,27 @@ public sealed partial class Guards
         return def.SecondsUntil(x, _now, Figures.BodyRadius) <= def.DueSeconds || def.SecondsUntil(x, _now - TrainAfterSeconds, Figures.BodyRadius) <= 0f;
     }
 
+    /// <summary>Whether a roll would carry him on to a line, or further along one, with a train due: once he is over, he can't change his mind.</summary>
+    private bool TrainDueOver(FigureState body, Vector2 by)
+    {
+        if (_level.Def.Trains.Count == 0)
+        {
+            return false;
+        }
+
+        for (float share = 0.5f; share <= 1f; share += 0.5f)
+        {
+            Vector3 at = body.Position + new Vector3(by.X, 0f, by.Y) * share;
+            int line = LineAt(at, _level.FindRoom(at + Vector3.UnitY * 0.5f, body.Room));
+            if (line >= 0 && TrainDueAt(line, at.X))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>
     /// If he is on a line with a train due, he drops everything and makes for the refuge he can reach
     /// soonest. Returns true if that is what he is doing this step.

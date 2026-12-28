@@ -347,7 +347,7 @@ public sealed partial class Guards
             weight[(int)FightMove.Sidestep] = 0f;
         }
 
-        if (room < Tuning.RollMetres + Figures.BodyRadius)
+        if (room < Tuning.RollMetres + Figures.BodyRadius || TrainDueOver(body, side * Tuning.RollMetres))
         {
             weight[(int)FightMove.Roll] = 0f;
         }

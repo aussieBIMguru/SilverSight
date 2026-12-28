@@ -228,7 +228,8 @@ public sealed record ObjectiveDef(string Id, ObjectiveKind Kind, string Text)
 
     /// <summary>
     /// For <see cref="AvoidRule.GuardDeaths"/>: ids of figures whose deaths this rule does not count,
-    /// though they are set against you: a hired watcher among police.
+    /// though they are set against you: a hired watcher among police. For <see cref="AvoidRule.HarmCivilian"/>:
+    /// ids of bystanders the rule isn't about.
     /// </summary>
     public string[] Except { get; init; } = [];
 

@@ -56,6 +56,7 @@ public sealed partial class Mission
     private readonly bool[] _counts;
     private readonly bool[] _innocent;
     private readonly bool[] _excepted;
+    private readonly bool[] _unruled;
     private int _exceptedKills;
     private bool _alarmWasOn;
     // True from the start, so a mission that begins at its own way out (a boat you come back to) says
@@ -108,12 +109,14 @@ public sealed partial class Mission
         _counts = new bool[figures];
         _innocent = new bool[figures];
         _excepted = new bool[figures];
+        _unruled = new bool[figures];
         for (int i = 0; i < figures; i++)
         {
             FigureDef figure = level.Figures[i].Def;
             foreach (ObjectiveDef objective in level.Def.Mission?.Objectives ?? [])
             {
                 _excepted[i] |= objective.Rule == AvoidRule.GuardDeaths && Array.IndexOf(objective.Except, figure.Id) >= 0;
+                _unruled[i] |= objective.Rule == AvoidRule.HarmCivilian && Array.IndexOf(objective.Except, figure.Id) >= 0;
             }
 
             _health[i] = Figures.FullHealth;
@@ -694,7 +697,8 @@ public sealed partial class Mission
                 {
                     // People, not hits: one man hit three times is one man.
                     Stats.CiviliansHarmed += _harmed[i] ? 0 : 1;
-                    _harmed[i] = _ruleHarm = true;
+                    _harmed[i] = true;
+                    _ruleHarm |= !_unruled[i];
                 }
 
                 if (_innocent[i] && hurt && figure.Health <= 0f)

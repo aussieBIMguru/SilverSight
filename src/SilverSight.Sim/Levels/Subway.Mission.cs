@@ -47,18 +47,19 @@ public static partial class Subway
 
     private static readonly RadioCueDef[] Cues =
     [
-        new("Quill has gone to ground under you. The Meridian think so too. Get there first.") { Rooms = [Street], NotBefore = 2.5f },
+        new("Quill has gone to ground under you. The Meridian think so too. Get there first.") { Rooms = [Street, TicketHall], NotBefore = 2.5f },
         new("Trains still run through. Let one go by, then off the far end of the platform.") { Rooms = [First] },
         new("White paint means a nook. When you feel the wind, be in one.") { Rooms = [NorthRun] },
         new("They have the staff rooms. Somebody in there is marking a map.") { Rooms = [JunctionNorth], UnlessTaken = SearchMap },
+        new("The signals are still dark. The cabin is up the ladder, by the map.") { Rooms = [JunctionSouth], UnlessDone = "signals" },
         new("Live rail on this line, down the far side. Jump it, or go round.") { Rooms = [JunctionSouth] },
         new("They run faster here. There's a siding halfway, out of their road.") { Rooms = [SouthRun] },
         new("Shut for fifty years, and on no map. Look for hollow tiles, at the far end.") { Rooms = [LostNorth, LostSouth], UnlessDone = "tiles" },
-        new("Is that kettle warm? Then we have the right tunnel.") { Rooms = [Bunks] },
+        new("Is that kettle warm? Then we have the right tunnel.") { Rooms = [Bunks], UnlessDone = "bell" },
         new("A wall with a doorbell. That's Quill. Ring it, and get behind something.") { Rooms = [DoorHall], UnlessDone = "bell" },
         Door("One moment! There are eleven locks.", 0.5f),
-        Door("That's three. Is somebody shooting? Do tell them I'm out.", 11f),
-        Door("Six. Mind the vents, they come straight down.", 21f),
+        Door("That's three. Mind the vents, they come straight down.", 11f),
+        Door("Six. Is somebody shooting? Do tell them I'm out.", 21f),
         Door("Nine. Pemberton, hold the lamp still.", 32f),
         Door("In, in, in! Wipe your feet.", LocksSeconds + 0.2f),
         Door("I wasn't hiding from them, you know. I was hiding from whoever gave them the plans of the house.", LocksSeconds + 4.6f),
@@ -119,7 +120,7 @@ public static partial class Subway
             new ObjectiveDef("tiles", ObjectiveKind.Use, "Find the way out of the lost station") { Targets = [Tiles], Radio = "Fifty years of dust, and one clean handprint. Go on." },
             new ObjectiveDef("bell", ObjectiveKind.Use, "Find Quill's door") { Targets = [Bell] },
             new ObjectiveDef("unseen", ObjectiveKind.Avoid, "Never be seen by a patrol") { Rule = AvoidRule.Seen, Until = "bell", From = FromCovert },
-            new ObjectiveDef("workers", ObjectiveKind.Avoid, "Harm none of the track workers") { Rule = AvoidRule.HarmCivilian },
+            new ObjectiveDef("workers", ObjectiveKind.Avoid, "Harm none of the track workers") { Rule = AvoidRule.HarmCivilian, Except = [Quill] },
             new ObjectiveDef("in", ObjectiveKind.Escape, "Get in to Quill") { Targets = [Den], After = "bell" },
         ],
     };

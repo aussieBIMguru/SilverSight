@@ -53,6 +53,12 @@ public static partial class Subway
         }
 
         // And off the rails altogether, for whoever is nearer to that than to a nook.
+        // Every few metres along a platform: up on to it is two strides, and along the rails to a nook may be twenty.
+        Along(northRefuges, "first.edge", First, 1.2f, 5f, 10.6f, 18f, 28f);
+        Along(northRefuges, "junction.edge.n", JunctionNorth, 1.2f, 93f, 102.6f, 112f, 119f);
+        Along(southRefuges, "junction.edge.s", JunctionSouth, 18.8f, 86f, 93f, 102.6f, 112f);
+        Along(southRefuges, "lost.edge.n", LostNorth, 18.8f, 172.6f, 179f, 187f, 192f, 199f);
+        Along(southRefuges, "lost.edge.s", LostSouth, 24.8f, 172.6f, 179f, 187f, 191f, 199f);
         Aside(northRefuges, "first.aside", First, 36.8f, 1.2f);
         Aside(northRefuges, "junction.aside.n", JunctionNorth, 85.2f, 1.2f);
         Aside(southRefuges, "junction.aside.s", JunctionSouth, 120.8f, 18.8f);
@@ -115,6 +121,14 @@ public static partial class Subway
             b.Staged(id + ".green", bed, min, max, "lamp_green_glow", 0.24f);
             b.Scenery(id + ".case", bed, min - new Vector3(0.05f, 0.05f, north ? 0f : -0.05f), max + new Vector3(0.05f, 0.05f, north ? -0.05f : 0f), "gun_black");
             lamps.Add(new TrainSignalDef(x, id + ".red", id + ".green"));
+        }
+
+        void Along(List<string> refuges, string id, string room, float z, params float[] xs)
+        {
+            foreach (float x in xs)
+            {
+                Aside(refuges, FormattableString.Invariant($"{id}.{x:0}"), room, x, z);
+            }
         }
 
         void Aside(List<string> refuges, string id, string room, float x, float z)
