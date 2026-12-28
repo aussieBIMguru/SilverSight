@@ -63,11 +63,11 @@ public sealed record StandoffDef(string[] Hall, string[] Around, string Leader)
     /// <summary>The thing the player is given when their screen goes out in time, for an objective to be about.</summary>
     public string Token { get; init; } = "standoff.broken";
 
-    /// <summary>Seconds from the word to the last moment the player's shot still counts, by clearance.</summary>
-    public float[] ShotSeconds { get; init; } = [3f, 2f, 1.2f];
+    /// <summary>Seconds from the word to the last moment the player's shot still counts, by clearance. On Covert Agent a miss leaves just time for a second round from the Longacre.</summary>
+    public float[] ShotSeconds { get; init; } = [3f, 2f, 1.6f];
 
-    /// <summary>Seconds a man who has seen the player takes before the stage hears of it, by clearance: long enough to stop him, or on Covert Agent no time at all.</summary>
-    public float[] SeenSeconds { get; init; } = [7f, 4f, 0f];
+    /// <summary>Seconds a man who has seen the player takes before the stage hears of it, by clearance: long enough to stop him, if only just on Covert Agent.</summary>
+    public float[] SeenSeconds { get; init; } = [7f, 4f, 2f];
 
     /// <summary>Seconds the seized hostage has, by clearance.</summary>
     public float[] SeizedSeconds { get; init; } = [14f, 10f, 9f];

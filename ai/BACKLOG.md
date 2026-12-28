@@ -285,8 +285,7 @@ Gavin's three notes from playing the whole game on Secret Agent were R39 and are
 
 ## Left by R44 (28 Dec 2026)
 
-- **For Gavin to judge:** the men in the rows can be shot from the wings with the silenced rifle, before going down (left in, as a reward for looking); the shot's window on Covert Agent is 1.2 s and the rifle takes 1.25 s between shots, so a miss there is final; being seen in the rows on Covert Agent ends it at once.
-- A mistake in the hall costs the whole mission: there are no checkpoints, and his warning and the orders are about 22 s of waiting each time.
+- **For Gavin to judge in play:** whether Covert Agent is now fair (D-343), the seized hostage, and Dray's lines.
 - The route is about 86 s of plain running. The foyer and the east passage aren't used until the way out.
 - Stroud's lines are captioned "RADIO:". Dray has no clips for a guard's ordinary shouts, so he may be silent in the fight.
 - Looks: the pantry shelves read as a bookcase; the panel, the breaker and the copier share one small console.

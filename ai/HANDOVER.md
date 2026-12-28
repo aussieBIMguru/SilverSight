@@ -15,7 +15,7 @@
 - **[R38](rounds/R38_RELEASE.md) is done:** the public release. README, licences, installer, icon, issue templates. Version 1.0.0.
 - **The repository takes no pull requests;** ideas and bugs come in as issues (`CONTRIBUTING.md`).
 - **Act Two:** sixteen more missions and a bonus, planned on 27 Dec 2026. Its armoury and its first four missions are built. [`ACT2.md`](ACT2.md) is the brief, [`ACT2_STORY.md`](ACT2_STORY.md) the plot; R40 to R45 are written and in the table in [`KICKOFF.md`](KICKOFF.md). In a released copy nothing has changed for it but one picture: steam now hides men as well as walls (D-250).
-- **State:** 0 warnings, 3691 tests pass and one measurement is skipped by design (about 80 s run in three parts at once). Work is committed on `develop`; Claude never pushes.
+- **State:** 0 warnings, 3692 tests pass and one measurement is skipped by design (about 80 s run in three parts at once). Work is committed on `develop`; Claude never pushes.
 
 ## The missions
 

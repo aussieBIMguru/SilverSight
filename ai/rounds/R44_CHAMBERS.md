@@ -58,8 +58,8 @@ North is the stage. The hall takes the middle of the map on two levels; everythi
 | **Night vision** | G, 0.5 s to pull down. Green, grain, the dark lifted; screens, torches and muzzle flashes bloom. A flashbang whites it out for 2 s. No battery. Never drawn over the HUD |
 | **Live pictures** | The two screens show the leader through the cameraman's lens as he is now: a second, small drawing of the scene. It goes dead with the screen |
 | **Forbidden ground** | The hall, by its floor and its timber doors, until the snipers are down. Its doors say so before you touch them: the prompt is NOT YET: SNIPERS ON THE HALL. Opened all the same, he has 1.5 s of line, and it is over |
-| **Seen in the rows** | A clock before they turn on the hostages: 7 s on Agent, 4 s on Secret Agent. All who saw you down in that time and it goes on. On Covert Agent it is over at once |
-| **The count** | He stops you at the front rows, whoever you are aiming at. Three beats of a second, then NOW, spoken and on screen. The left screen must go from 0.25 s before it to 3 s after (2 on Secret Agent, 1.2 on Covert Agent). The marksman takes the right one on the beat. Shooting the leader or a guard before it is early |
+| **Seen in the rows** | A clock before they turn on the hostages: 7 s on Agent, 4 s on Secret Agent, 2 s on Covert Agent (it was over at once until D-343). All who saw you down in that time and it goes on |
+| **The count** | He stops you at the front rows, whoever you are aiming at. Three beats of a second, then NOW, spoken and on screen. The left screen must go from 0.25 s before it to 3 s after (2 on Secret Agent, 1.6 on Covert Agent). The marksman takes the right one on the beat. Shooting the leader or a guard before it is early |
 | **Their goggles** | From then on they see you in the dark as well as you see them |
 
 ## Mission
@@ -155,6 +155,9 @@ After his photograph: a gold wall with a round emblem, slatted timber walls lean
 - 3670 tests, one skipped by design; 0 warnings.
 
 ## Feedback
+
+**28 Dec 2026, before playing.** Gavin's answers to the questions left for them: sniping the rows stays, no checkpoints, the leader's name stays. Covert Agent is "a bit" too harsh: the shot's window is now 1.6 s and there are 2 s to stop a man who has seen you (D-343). Still to come from play: the seized hostage ("I suspect yes") and Dray's lines.
+
 
 ## Result
 

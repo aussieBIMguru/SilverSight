@@ -47,7 +47,8 @@ public sealed class ChambersHallTests(ITestOutputHelper output)
     [InlineData("covert", 0.8f, true)]
     [InlineData("agent", 3.4f, false)]
     [InlineData("secret", 2.4f, false)]
-    [InlineData("covert", 1.6f, false)]
+    [InlineData("covert", 1.45f, true)]
+    [InlineData("covert", 2f, false)]
     [InlineData("covert", -0.6f, false)]
     [InlineData("agent", -1.5f, false)]
     public void TheShot_CountsFromTheWord_AndForSoLong(string clearance, float after, bool inTime)
@@ -123,7 +124,7 @@ public sealed class ChambersHallTests(ITestOutputHelper output)
     [Theory]
     [InlineData("agent", 7f)]
     [InlineData("secret", 4f)]
-    [InlineData("covert", 0f)]
+    [InlineData("covert", 2f)]
     public void SeenInTheRows_ThereIsThisLong_ToStopHim(string clearance, float seconds)
     {
         GameSim Seen()

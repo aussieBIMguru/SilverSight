@@ -348,3 +348,7 @@ Judgement calls, newest at the bottom. To change one, add a new row and mark the
 | D-340 | 28 Dec 2026 | R44 | What does a blow do to somebody the player came to free, on any level? | Dazes them for a moment. It never knocks them out | Out cold they were neither safe nor lost, and the mission couldn't end | Claude, default |
 | D-341 | 28 Dec 2026 | R44 | Shapes in the hall, measured again after the review | Up to 7,902 of 5,000, over D-335's 6,960, and it still stands: 5.6 ms of a 16.7 ms frame at worst | As D-335 | Claude, default |
 | D-342 | 28 Dec 2026 | R44 | How long is a hostage held on Covert Agent? | 9 seconds, not D-334's 7 | Seven was too short to find the man in the dark. A first guess still | Claude, default |
+| D-343 | 28 Dec 2026 | R44 | Is CHAMBERS too harsh on Covert Agent? | "a bit". The screen's window is 1.6 s, not 1.2, so a miss leaves just time for a second round; a man who sees the player takes 2 s to say so, where it was over at once | Gavin's answer; the two numbers are Claude's first guesses | Gavin |
+| D-344 | 28 Dec 2026 | R44 | May the men in the rows be shot from the wings? | Yes | A reward for looking | Gavin |
+| D-345 | 28 Dec 2026 | R44 | Checkpoints in CHAMBERS? | None: a mistake in the hall costs the mission | "yes, no checkpoints" | Gavin |
+| D-346 | 28 Dec 2026 | R44 | Lucan Dray's name (D-330) | It stays. His lines are still to be judged in play | Gavin's answer | Gavin |

@@ -273,7 +273,7 @@ One mission a round, in order, as Act One settled into. **R39 comes first ◇:**
 | Suitcase gun | From AIRPORT |
 | STREETS | The drafted route with a park added; the crowd runs at the first shot or blast |
 | RAID | Gavin's flow of 28 Dec: dock, parking decks, lift control, two caged fights in the lift, floors 10 to 13, out by parachute |
-| CHAMBERS | Gavin's own route of 28 Dec 2026 (R44): in by the back, the power from below, the snipers, the rows, and one shot at a screen on a count. A man seen to fall starts a clock, and fails it on Covert |
+| CHAMBERS | Gavin's own route of 28 Dec 2026 (R44): in by the back, the power from below, the snipers, the rows, and one shot at a screen on a count. A man who sees you starts a clock, a short one on Covert |
 | TRIAL | A time limit at every clearance |
 | MANSION | A burglar, at night |
 | BUNKER | No checkpoint |
