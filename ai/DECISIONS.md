@@ -387,3 +387,5 @@ Judgement calls, newest at the bottom. To change one, add a new row and mark the
 | D-379 | 28 Dec 2026 | R48 | All five rockets spent? | Nothing fails (supersedes D-374): the pilot can still be shot | There is another way now | Claude |
 | D-380 | 28 Dec 2026 | R48 | Caught on the way down? | Men from the tunnels; no helicopter before the bearings are copied | One that stays to fight, met on the rim with a rifle, ended 12 runs in 12 on Agent | Claude |
 | D-381 | 28 Dec 2026 | R48 | Does the door gun hit harder on the higher clearances? | No, the same on all three | The men on the ground already do | Claude |
+| D-382 | 28 Dec 2026 | R49 | Dogs? | They track and bark, never bite, and nothing can hurt one | Gavin likes being hunted and not hurting animals | Gavin |
+| D-383 | 28 Dec 2026 | R49 | Where is the long table? | In MANSION's basement; the insider file, which hints at Sparrow without the name, is in the study above | The two clues build on each other | Gavin |
