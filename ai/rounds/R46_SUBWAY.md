@@ -1,6 +1,6 @@
 # R46: SUBWAY
 
-*Written 28 Dec 2026 · Milestone M16, Act Two mission 5 ◆ · Unattended · Status: **Play-test** · After R44; R45's review comes later (D-350)*
+*Written 28 Dec 2026 · Milestone M16, Act Two mission 5 ◆ · Unattended · Status: **Passed by Gavin**; one sound fix for him to hear · After R44; R45's review comes later (D-350)*
 
 ## Goal
 
@@ -129,6 +129,10 @@ Everything runs west to east. Two lines side by side, trains one way on each. **
 - **Hidden evidence:** a drawing of Quill's own bench, on the search party's table in the lost station.
 
 ## Feedback
+
+**28 Dec 2026, Gavin's first play:** "great, that feels about right", but "i couldnt hear a few of the lines near the end from the good guys just subtitles".
+
+- **Fixed.** All six of Quill's lines through the door were silent. The clips were there, but on a mission whose radio is somebody else's the game looks through a list of other voices, and his wasn't in it (`Voices.OtherRadios`). `RadioClipTests` now holds every radio line of every mission in both acts to a clip that exists; before the fix it named those six and no others. **Not heard by Claude.**
 
 ## Result
 
