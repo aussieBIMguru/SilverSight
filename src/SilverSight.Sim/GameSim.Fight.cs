@@ -87,6 +87,11 @@ public sealed partial class GameSim
                 continue;
             }
 
+            if (hitFigure && StandoffSpares(figure))
+            {
+                continue;
+            }
+
             if (hitFigure && SnatchSpares(figure))
             {
                 // The one they came to take: a round of theirs that finds him is no accident they are let have.

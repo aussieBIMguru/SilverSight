@@ -53,8 +53,7 @@ public sealed class ChambersLookTests(ITestOutputHelper output)
         Assert.All(mission.Tannoy!.Sets.SelectMany(set => set.Lines), line => Assert.True(OnDisk(Voices.Name(Voices.DrayVoice, line)), line));
         Assert.All(mission.Cues.Select(cue => cue.Line).Concat(mission.Objectives.Select(objective => objective.Radio).OfType<string>()),
             line => Assert.True(OnDisk(Voices.RadioClip(mission, line.ToUpperInvariant(), OnDisk)), line));
-        RadioCueDef his = Assert.Single(mission.Cues, cue => cue.Voice is not null);
-        Assert.Equal(Voices.StroudRadio, his.Voice);
+        Assert.Equal([Voices.DrayVoice, Voices.StroudRadio], mission.Cues.Where(cue => cue.Voice is not null).Select(cue => cue.Voice!));
         Assert.DoesNotContain(Def.Figures, figure => figure.Id.Contains("stroud", StringComparison.OrdinalIgnoreCase));
         Assert.Contains("Good evening.", Def.Figures.Select(figure => figure.Held?.Says));
     }

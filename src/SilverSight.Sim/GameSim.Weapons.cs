@@ -282,7 +282,7 @@ public sealed partial class GameSim
                 }
                 else
                 {
-                    Guards.OnStruck(figure, Player.Position, Seconds, Events);
+                    Strike(figure, certain: false);
                 }
 
                 Events.Add(new SimEvent(SimEventKind.MeleeHit, figure, point, slash ? 1f : 0f, Detail: (int)SurfaceKind.Flesh));
@@ -296,5 +296,20 @@ public sealed partial class GameSim
             SurfaceKind surface = Surfaces.FromTexture(Level.TextureAt(hit));
             Events.Add(new SimEvent(SimEventKind.MeleeHit, -1, hit.Point, slash ? 1f : 0f, hit.Normal, (int)surface));
         }
+    }
+
+    /// <summary>
+    /// A blow or the stun device on somebody. Whoever the player has come for only goes to the floor for a moment:
+    /// out cold they could never be brought away, and the mission could be neither won nor lost (hostile review, R44).
+    /// </summary>
+    private void Strike(int figure, bool certain)
+    {
+        if (People.PersonOf(figure) is Person person && person.Def.Role != FigureRole.Civilian)
+        {
+            People.Daze(figure, FlashBlindSeconds);
+            return;
+        }
+
+        Guards.OnStruck(figure, Player.Position, Seconds, Events, certain);
     }
 }

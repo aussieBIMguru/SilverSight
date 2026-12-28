@@ -46,6 +46,7 @@ public static partial class Chambers
 
         Solid(b, Kitchen, "stores", y, -34.5f, 37.6f, -34.1f, 41.6f, 0f, 2.1f, "shelf_goods", 1.6f);
         Solid(b, Pantry, "shelves", y, -33.4f, 27.6f, -30f, 27.95f, 0f, 2.2f, "shelf_goods", 1.6f);
+        Show(b, WestPassage, "stair.sign", y, -27f, 19f, -26.3f, 19.05f, 2.4f, 3.1f, "sign_stair_down", 0.7f);
         Show(b, ServiceTop, "notices", y, -31.6f, 16f, -30f, 16.05f, 1.2f, 2.2f, "notice_board", 1.6f);
 
         // Every nation's flag down both passages and across the foyer, and somewhere for their delegates to sit.
@@ -87,9 +88,15 @@ public static partial class Chambers
         b.Scenery(id + ".pole", room, new Vector3(x - 0.02f, 0f, z - 0.02f), new Vector3(x + 0.02f, 2.75f, z + 0.02f), "brass", 1f);
         b.Scenery(id + ".foot", room, new Vector3(x - 0.17f, 0f, z - 0.17f), new Vector3(x + 0.17f, 0.08f, z + 0.17f), "wood_dark", 1f);
 
-        // Hanging in folds: two narrow lengths, one a little proud of the other.
-        b.Scenery(id + ".cloth", room, new Vector3(x - 0.16f, 1.25f, z - 0.1f), new Vector3(x + 0.1f, 2.65f, z + 0.1f), cloth, 1f);
-        b.Scenery(id + ".fold", room, new Vector3(x - 0.1f, 1.1f, z - 0.15f), new Vector3(x + 0.15f, 2.6f, z + 0.05f), second, 1f);
+        // Hung out from its pole towards whoever is walking by, in two bands, thin enough to read as cloth.
+        bool foyer = room == Foyer;
+        float outX = foyer ? 0f : x < 0f ? -0.62f : 0.62f, outZ = foyer ? -0.62f : 0f;
+        const float thin = 0.018f;
+        void Band(string name, float low, float high, string of) => b.Scenery(id + name, room,
+            new Vector3(MathF.Min(x, x + outX) - (foyer ? thin : 0f), low, MathF.Min(z, z + outZ) - (foyer ? 0f : thin)),
+            new Vector3(MathF.Max(x, x + outX) + (foyer ? thin : 0f), high, MathF.Max(z, z + outZ) + (foyer ? 0f : thin)), of, 1f);
+        Band(".cloth", 2.15f, 2.65f, cloth);
+        Band(".fold", 1.65f, 2.15f, second);
     }
 
     private static void DressBelow(LevelBuilder b)
@@ -244,6 +251,9 @@ public static partial class Chambers
         Solid(b, Records, "stack", y, -0.2f, 45.6f, 0.4f, 49f, 0f, 2.2f, "box_files", 1f);
         Solid(b, Records, "desk", y, 1.8f, 43.2f, 3.2f, 44.8f, 0f, 0.84f, "wood_dark", 2f);
         Solid(b, Records, "copier", y, -2.9f, 49f, -1.1f, 49.8f, 0f, 0.92f, "metal_panel", 1.8f);
+        Show(b, Records, "copier.glass", y, -2.7f, 49.1f, -1.9f, 49.7f, 0.92f, 0.94f, "monitors", 0.8f);
+        Show(b, Records, "copier.lid", y, -2.72f, 49.68f, -1.88f, 49.76f, 0.94f, 1.5f, "wall_office", 1f);
+        Show(b, Records, "copier.tray", y, -1.1f, 49.1f, -0.75f, 49.7f, 0.62f, 0.68f, "gun_black", 1f);
         Show(b, Records, "copies", y, -1f, 48.9f, -0.5f, 49.4f, 0f, 0.5f, "papers_loose", 0.5f);
         Show(b, Records, "open", y, -7.45f, 45f, -7f, 45.6f, 0.75f, 1f, "box_files", 0.5f);
     }

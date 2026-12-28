@@ -27,6 +27,8 @@ public sealed class PickupView : IDisposable
     private static readonly Vector3 Dark = new(0.5f);
     private static readonly Vector3 Red = new(1.9f, 0.3f, 0.25f);
     private static readonly Vector3 Green = new(0.4f, 1.8f, 0.5f);
+    private static readonly Vector3 Army = new(0.42f, 0.55f, 0.24f);
+    private static readonly Vector3 Lens = new(0.3f, 2.6f, 0.4f);
     private static readonly Vector3 Olive = new(0.75f, 0.9f, 0.5f);
     private static readonly Vector3 Copper = new(1.6f, 0.8f, 0.45f);
     private static readonly Vector3 Putty = new(1.5f, 1.35f, 1f);
@@ -88,7 +90,7 @@ public sealed class PickupView : IDisposable
     /// <param name="world">The world shader, with camera, look and fog set.</param>
     /// <param name="kind">What it is.</param>
     /// <param name="card">For a keycard, its level: its colour.</param>
-    /// <param name="weaponId">For a weapon, which.</param>
+    /// <param name="weaponId">For a weapon, which; for something a mission is about, its id, since a few have a look of their own.</param>
     /// <param name="lies">Where it lies: the floor, or the top of what it is on.</param>
     /// <param name="spin">How far it has turned, in radians.</param>
     /// <param name="carried">The player's guns, to tell a gun worth taking from one worth only its rounds; null draws the gun.</param>
@@ -181,6 +183,28 @@ public sealed class PickupView : IDisposable
             case ItemKind.Code:
                 // A slip of paper.
                 Part(_paper, 0f, 0f, 0f, 0.18f, 0.24f, 0.012f, White);
+                break;
+            case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("night_vision_goggles", StringComparison.Ordinal):
+                // Two fat olive tubes with green eyes on a black mount, and the strap that goes round behind.
+                Part(_black, 0f, 0.03f, 0f, 0.44f, 0.17f, 0.12f, Dark);
+                foreach (float x in (ReadOnlySpan<float>)[-0.11f, 0.11f])
+                {
+                    Part(_tan, x, 0f, -0.15f, 0.15f, 0.15f, 0.2f, Army);
+                    Part(_black, x, 0f, -0.255f, 0.17f, 0.17f, 0.03f, Dark);
+                    Part(_silver, x, 0f, -0.274f, 0.115f, 0.115f, 0.012f, Lens);
+                    Part(_tan, x * 1.9f, 0.04f, 0.17f, 0.022f, 0.07f, 0.26f, Army);
+                }
+
+                Part(_tan, 0f, 0.04f, 0.3f, 0.44f, 0.07f, 0.022f, Army);
+                break;
+            case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("broadcast_tape", StringComparison.Ordinal):
+                // A reel of wide tape between two bright flanges.
+                Part(_black, 0f, 0f, 0f, 0.27f, 0.27f, 0.05f, White);
+                Part(_silver, 0f, 0f, 0.032f, 0.34f, 0.11f, 0.01f, White);
+                Part(_silver, 0f, 0f, 0.032f, 0.11f, 0.34f, 0.01f, White);
+                Part(_silver, 0f, 0f, -0.032f, 0.34f, 0.11f, 0.01f, White);
+                Part(_silver, 0f, 0f, -0.032f, 0.11f, 0.34f, 0.01f, White);
+                Part(_silver, 0f, 0f, 0f, 0.08f, 0.08f, 0.075f, Red);
                 break;
             default:
                 // Something a mission is about: a buff folder with papers showing and a red band across it.

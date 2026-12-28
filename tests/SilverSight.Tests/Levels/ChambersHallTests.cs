@@ -77,7 +77,9 @@ public sealed class ChambersHallTests(ITestOutputHelper output)
     {
         GameSim sim = Bays.NewSimAt(ChambersRun.Build(), Chambers.Bay, Difficulty.Find(clearance), new Vector3(0f, 0f, z), 0f);
         ChambersRun.Clear(sim, id => !Chambers.Snipers.Contains(id) && !Chambers.RowMen.Contains(id));
-        sim.SetPower("building", on: false);
+
+        // By the breaker, so that the torch party really sets out: cut any other way they never came, and this proved nothing.
+        sim.WorkForPicture(Chambers.Breaker);
         for (int i = 0; i < 16 * 60 && sim.Standoff != StandoffStage.Lost; i++)
         {
             ChambersRun.Run(sim, ChambersRun.Step);
@@ -199,6 +201,7 @@ public sealed class ChambersHallTests(ITestOutputHelper output)
     {
         GameSim sim = AtTheLine("secret");
         new SilverSight.Tests.Support.WalkerBot(sim).WalkTo(0f, 10f, seconds: 4f);
+        ChambersRun.Run(sim, 1.6f);
         LostFor(sim, "TOO NEAR THE STAGE");
     }
 
@@ -214,7 +217,7 @@ public sealed class ChambersHallTests(ITestOutputHelper output)
 
     [Theory]
     [InlineData("agent", 14f)]
-    [InlineData("covert", 7f)]
+    [InlineData("covert", 9f)]
     public void OneOfThemIsSeized_AndDiesUnlessHeIsStopped(string clearance, float seconds)
     {
         GameSim Broken()

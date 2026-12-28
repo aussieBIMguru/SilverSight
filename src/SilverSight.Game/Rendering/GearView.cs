@@ -428,7 +428,7 @@ public sealed class GearView : IDisposable
                 continue;
             }
 
-            triangles += _pickups.Draw(device, world, item.Kind, item.Card, item.Weapon, lies, spin, carried);
+            triangles += _pickups.Draw(device, world, item.Kind, item.Card, item.Kind == ItemKind.Quest ? item.Id : item.Weapon, lies, spin, carried);
         }
 
         foreach ((CardLevel card, N.Vector3 position) in gear.LooseCards)

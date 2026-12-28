@@ -287,6 +287,12 @@ public sealed record DeviceDef
     /// </summary>
     public DeviceWords? Says { get; init; }
 
+    /// <summary>For a recorder: the id of a quest item that must be in the player's pocket before it can be worked, or null; and what the prompt says until then.</summary>
+    public string? Wants { get; init; }
+
+    /// <inheritdoc cref="Wants"/>
+    public string WantsPrompt { get; init; } = string.Empty;
+
     /// <summary>
     /// True when a mission needs this thing whole. Destroying it is said at once, on screen and as an event,
     /// so an objective that depended on it can fail on the spot rather than leave you locked out.

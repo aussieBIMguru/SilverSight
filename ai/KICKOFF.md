@@ -63,7 +63,7 @@ Planned 27 Dec 2026 ([`ACT2.md`](ACT2.md), [`ACT2_STORY.md`](ACT2_STORY.md)). Re
 | **[R41](rounds/R41_SIEGE.md)** | Act Two 1: SIEGE ◆. The Registry, roof to stacks and out | Opus (Gavin, 27 Dec 2026) | Done 27 Dec 2026; played and passed by Gavin |
 | **[R42](rounds/R42_STREETS.md)** | Act Two 2: STREETS ◆. A run through the city to a helicopter | Opus | Done 28 Dec 2026; played and passed by Gavin |
 | **[R43](rounds/R43_RAID.md)** | Act Two 3: RAID ◆. Loading dock, lift control, the lift, vault, roof | Opus | Done 28 Dec 2026; played by Gavin, his five points dealt with |
-| **[R44](rounds/R44_CHAMBERS.md)** | Act Two 4: CHAMBERS ◆. The council, in the dark | Fable | R43 |
+| **[R44](rounds/R44_CHAMBERS.md)** | Act Two 4: CHAMBERS ◆. The council, in the dark | Fable | Built and reviewed 28 Dec 2026; waits for Gavin to play it |
 | **[R45](rounds/R45_ACT_TWO_DESK.md)** | Act Two on the desk behind a switch (**done for SIEGE, 27 Dec**); the first four reviewed | Opus | Gavin has played the four |
 | R46 to R52 | SUBWAY, TRIAL, QUARRY, MANSION, UNDERWORKS, AIRPORT, PLANE | Fable | One at a time, each from Gavin's answers to "To settle" in `ACT2.md` §2 |
 | R53 to R57 | RETREAT, CELLS, BASE, SURFACE, BUNKER | Fable | The same |

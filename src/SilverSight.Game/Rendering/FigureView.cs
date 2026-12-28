@@ -129,9 +129,10 @@ public sealed class FigureView : IDisposable
     /// <param name="simSeconds">Sim time: it sets each figure's pose and where moving lights point.</param>
     /// <param name="figures">The figures' state in the sim: pose, hat, hit marks.</param>
     /// <param name="eye">Where it is seen from: in a crowd, those far from it are drawn plainer.</param>
+    /// <param name="magnified">How many times larger a sight makes everything: far off is measured by how it looks, not by the tape.</param>
     public int Draw(
         GraphicsDevice device, WorldEffect world, Level level, LevelState state, PortalView inView,
-        DynamicLights lights, double simSeconds, Figures figures, N.Vector3 eye)
+        DynamicLights lights, double simSeconds, Figures figures, N.Vector3 eye, float magnified = 1f)
     {
         Span<ShaderLight> reaching = stackalloc ShaderLight[WorldEffect.MaxLights];
         int triangles = 0, shown = 0;
@@ -181,7 +182,7 @@ public sealed class FigureView : IDisposable
             world.SetTint(_light[i].ToXna());
             world.SetFacingLight(_towardsLight[i].ToXna(), 1f);
 
-            bool plain = shown >= CrowdOf && N.Vector3.DistanceSquared(figureState.Position, eye) > PlainMetres * PlainMetres;
+            bool plain = shown >= CrowdOf && N.Vector3.DistanceSquared(figureState.Position, eye) > PlainMetres * PlainMetres * magnified * magnified;
             foreach ((BodyPart part, Texture2D texture, Mesh mesh) in (plain ? _plain : _outfits)[Outfit.Find(figure.Def.Outfit).Name])
             {
                 Matrix placed = _parts[(int)part].ToXna();

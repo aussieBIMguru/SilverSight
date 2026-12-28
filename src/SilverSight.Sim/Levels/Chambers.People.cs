@@ -101,7 +101,7 @@ public static partial class Chambers
 
         Man(b, "keeper.1", StaffOne, BaseY, (-21f, 20f), FaceWest);
         Man(b, "keeper.2", StaffTwo, BaseY, (-0.6f, 33f), FaceWest);
-        Captive(Staff[0], StaffOne, (-24.4f, 20f), FaceEast, "commuter_sky", "keeper.1", "MISS LINDQVIST", "There were four of us. They took the other upstairs, to work the copying machine.");
+        Captive(Staff[0], StaffOne, (-24.4f, 20f), FaceEast, "commuter_sky", "keeper.1", "MISS LINDQVIST", "They wanted somebody upstairs, to work the copying machine. We none of us would.");
         Captive(Staff[1], StaffOne, (-24.4f, 22f), FaceEast, "steward", "keeper.1", "MR OKORO", "Go on. I'll bolt it after you.");
         Captive(Staff[2], StaffTwo, (-6f, 33f), FaceEast, "traveller_woman", "keeper.2", "MISS ABARA", "They keep saying it's nearly time for the photographs. What photographs?");
 
@@ -127,13 +127,16 @@ public static partial class Chambers
 
     private static void PeopleInTheHall(LevelBuilder b)
     {
-        // In the rows: down the aisles and across the front. What is made for the noise elsewhere in the building is not their affair.
+        // In the rows: down the aisles, and along between one row of desks and the next.
+        static float BetweenRows(int row) => FirstRow + row * RowPitch + 1.86f;
+
+        // What is made for the noise elsewhere in the building is not their affair.
         Row(0, (0f, 15.4f), FaceSouth, "agent", (0f, 30.6f, FaceNorth));
-        Row(1, (-9f, 30f), FaceNorth, "agent", (-9f, 16f, FaceSouth));
-        Row(2, (9f, 16f), FaceSouth, "agent", (9f, 30f, FaceNorth));
+        Row(1, (-15f, BetweenRows(3)), FaceEast, "agent", (-2f, BetweenRows(3), FaceWest));
+        Row(2, (15f, BetweenRows(6)), FaceWest, "agent", (2f, BetweenRows(6), FaceEast));
         Row(3, (17.2f, 28f), FaceNorth, "agent", (17.2f, 18f, FaceSouth));
-        Row(4, (-17.2f, 19f), FaceSouth, FromSecret, (-17.2f, 29f, FaceNorth));
-        Row(5, (-7f, 33f), FaceEast, FromCovert, (7f, 33f, FaceWest));
+        Row(4, (-15f, BetweenRows(1)), FaceEast, FromSecret, (15f, BetweenRows(1), FaceWest));
+        Row(5, (-7f, 33f), FaceNorth, FromCovert, (7f, 33f, FaceNorth));
 
         // On the stage. The leader walks up and down before the people kneeling, and talks.
         Man(b, Leader, Stage, StageY, (-3f, 4.6f), FaceSouth, new GuardDef(GuardKind.Officer) { Performs = true, Health = 2f, NeverYields = true }, "long_coat", (Stage, 3f, 4.6f, FaceSouth));

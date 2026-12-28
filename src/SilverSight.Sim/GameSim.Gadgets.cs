@@ -181,7 +181,7 @@ public sealed partial class GameSim
         }
 
         Events.Add(new SimEvent(SimEventKind.StunBuzz, best, Figures.StrikePoint(best)));
-        Guards.OnStruck(best, Player.Position, Seconds, Events, certain: true);
+        Strike(best, certain: true);
         Guards.OnNoise(eye, eyeRoom, Arsenal.Nightcap.NoiseMetres, gunshot: false, LandNoiseSeconds);
         Messages.Add($"NIGHTCAP: READY AGAIN IN {Arsenal.Nightcap.RechargeSeconds:0} SECONDS");
     }

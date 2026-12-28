@@ -30,9 +30,9 @@ public sealed partial class GameSim
 
     private StandoffIds? _standoff;
     private double _standoffAt;
-    private float _seenFor = -1f, _watchedFor, _seizedLeft;
-    private int _counted, _shotDown, _explosionsBefore;
-    private bool _loudShot, _toldOfRows, _ordersGiven, _marksmanFired, _eyesDown;
+    private float _seenFor = -1f, _watchedFor, _tooNearFor, _seizedLeft;
+    private int _counted, _shotDown;
+    private bool _loudShot, _loudBlast, _toldOfRows, _ordersGiven, _marksmanFired, _eyesDown;
 
     /// <summary>How the mission's stand-off stands.</summary>
     public StandoffStage Standoff { get; private set; }
@@ -78,11 +78,36 @@ public sealed partial class GameSim
         int Prop(string id) => Enumerable.Range(0, Level.Props.Count).Where(i => Level.Props[i].Def.Id == id).DefaultIfEmpty(-1).First();
         int Lamp(string id) => Enumerable.Range(0, Level.Lamps.Count).Where(i => Level.Lamps[i].Def.Id == id).DefaultIfEmpty(-1).First();
         bool[] Rooms(string[] ids) => [.. Enumerable.Range(0, Level.Rooms.Count).Select(i => ids.Contains(Level.Rooms[i].Def.Id))];
+        bool[] hall = Rooms(def.Hall), around = Rooms(def.Around);
+
+        // A doorway into the hall is a short passage of its own: a shot in it is heard as well as one a step further on.
+        for (int d = 0; d < Level.Doors.Count; d++)
+        {
+            Portal door = Level.Portals[Level.Doors[d]];
+            if (hall[door.RoomA] || hall[door.RoomB] || EndsIn(door, hall))
+            {
+                around[door.RoomA] = around[door.RoomB] = true;
+            }
+        }
+
         return new StandoffIds(FigureIndex(def.Leader), Of(def.Watchers), Of(def.Rows), Of(def.Others), Of(def.Captors), Of(def.Hostages), Of(def.Bystanders),
-            def.Seized is string seized ? FigureIndex(seized) : -1, Prop(def.PlayersScreen), Prop(def.MarksmansScreen), Lamp(def.PlayersLamp), Lamp(def.MarksmansLamp), Rooms(def.Hall), Rooms(def.Around));
+            def.Seized is string seized ? FigureIndex(seized) : -1, Prop(def.PlayersScreen), Prop(def.MarksmansScreen), Lamp(def.PlayersLamp), Lamp(def.MarksmansLamp), hall, around);
     }
 
     private void NoteLoudShot() => _loudShot = true;
+
+    /// <summary>An explosion of the player's making, and the room it was in: as loud as any shot, wherever the player is by then.</summary>
+    private void NoteLoudBlast(int room) => _loudBlast |= _standoff is StandoffIds ids && room >= 0 && (ids.Hall[room] || ids.Around[room]);
+
+    /// <summary>
+    /// While the hall holds, a round or a grenade of their own that finds the men on the stage or the people kneeling
+    /// there does nothing: the player was losing the mission by other men's bad shooting (hostile review, R44).
+    /// </summary>
+    private bool StandoffSpares(int figure) => _standoff is StandoffIds ids && Standoff is StandoffStage.Quiet or StandoffStage.Stopped or StandoffStage.Counting
+        && (Array.IndexOf(ids.Captors, figure) >= 0 || Array.IndexOf(ids.Hostages, figure) >= 0 || Array.IndexOf(ids.Bystanders, figure) >= 0);
+
+    /// <summary>Whether men sent after the player should stop short of the hall: they would not start a gunfight in front of the cameras.</summary>
+    private bool HallHoldsThemOff => Standoff is StandoffStage.Quiet or StandoffStage.Stopped or StandoffStage.Counting && Player.Room >= 0 && _standoff!.Hall[Player.Room];
 
     private bool Inside(float[] box) => box.Length == 4 && Player.Position.X >= box[0] && Player.Position.X <= box[2] && Player.Position.Z >= box[1] && Player.Position.Z <= box[3];
 
@@ -100,8 +125,8 @@ public sealed partial class GameSim
         }
 
         StandoffIds ids = _standoff;
-        bool loud = _loudShot || Explosions > _explosionsBefore;
-        (_loudShot, _explosionsBefore) = (false, Explosions);
+        bool loud = _loudShot, blast = _loudBlast;
+        (_loudShot, _loudBlast) = (false, false);
         if (Mission.Outcome != MissionOutcome.Playing || PlayerDead)
         {
             return;
@@ -117,7 +142,7 @@ public sealed partial class GameSim
                 return;
         }
 
-        if (WhyItIsLost(def, ids, loud, stepSeconds) is string why)
+        if (WhyItIsLost(def, ids, loud, blast, stepSeconds) is string why)
         {
             LoseTheHall(def, ids, why);
             return;
@@ -125,7 +150,7 @@ public sealed partial class GameSim
 
         switch (Standoff)
         {
-            case StandoffStage.Quiet when Player.Room >= 0 && ids.Hall[Player.Room] && Inside(def.Line):
+            case StandoffStage.Quiet when Player.Room >= 0 && ids.Hall[Player.Room] && (Inside(def.Line) || Inside(def.TooNear)):
                 if (AnyUp(ids.Rows))
                 {
                     if (!_toldOfRows && def.RowsLine.Length > 0)
@@ -134,6 +159,12 @@ public sealed partial class GameSim
                         OnTheRadio(def.RowsLine);
                     }
 
+                    break;
+                }
+
+                // He is heard out: not over the radio, nor with somebody still shooting at the player. But nobody gets past him.
+                if (_tooNearFor <= 0f && (Seconds < _airClearAt || Guards.AnyoneSeesThePlayer))
+                {
                     break;
                 }
 
@@ -184,7 +215,9 @@ public sealed partial class GameSim
     }
 
     // A door has a short passage of its own on each side of it: it is a way in if either end of that is the hall.
-    private bool IsWayIn(Portal door, StandoffIds ids)
+    private bool IsWayIn(Portal door, StandoffIds ids) => EndsIn(door, ids.Hall);
+
+    private bool EndsIn(Portal door, bool[] hall)
     {
         for (int end = 0; end < 2; end++)
         {
@@ -192,7 +225,7 @@ public sealed partial class GameSim
             for (int i = 0; i < portals.Count && portals.Count <= 2; i++)
             {
                 Portal next = Level.Portals[portals[i]];
-                if (ids.Hall[next.RoomA] || ids.Hall[next.RoomB])
+                if (hall[next.RoomA] || hall[next.RoomB])
                 {
                     return true;
                 }
@@ -245,7 +278,7 @@ public sealed partial class GameSim
     }
 
     /// <summary>Everything that ends it before the shot. Null while it holds.</summary>
-    private string? WhyItIsLost(StandoffDef def, StandoffIds ids, bool loud, float stepSeconds)
+    private string? WhyItIsLost(StandoffDef def, StandoffIds ids, bool loud, bool blast, float stepSeconds)
     {
         int room = Player.Room;
         bool inHall = room >= 0 && ids.Hall[room], near = inHall || (room >= 0 && ids.Around[room]);
@@ -273,12 +306,14 @@ public sealed partial class GameSim
             return "A SCREEN WENT OUT TOO SOON";
         }
 
-        if (loud && near && !shotDue)
+        if ((blast || (loud && near)) && !shotDue)
         {
             return "THEY HEARD THAT";
         }
 
-        if (inHall && Inside(def.TooNear) && !mine)
+        // A step too many is taken back by anyone who heard him say so; it is those who come on who mean it.
+        _tooNearFor = inHall && Inside(def.TooNear) && !mine ? _tooNearFor + stepSeconds : 0f;
+        if (_tooNearFor > def.TooNearSeconds)
         {
             return "TOO NEAR THE STAGE";
         }
@@ -303,7 +338,10 @@ public sealed partial class GameSim
         if (_seenFor < 0f)
         {
             _seenFor = def.SeenSeconds[ByRank(def.SeenSeconds.Length)];
-            Messages.Add("SEEN! STOP HIM BEFORE HE WARNS THE STAGE");
+            if (_seenFor > 0f)
+            {
+                Messages.Add("SEEN! STOP HIM BEFORE HE WARNS THE STAGE");
+            }
         }
 
         _seenFor = MathF.Max(0f, _seenFor - stepSeconds);
@@ -435,7 +473,7 @@ public sealed partial class GameSim
             _holder = captor;
             GuardState him = Guards.All[Guards.GuardOf(captor)];
             (him.TurnedOnHostage, him.HostageAt) = (true, Figures.States[ids.Seized].Position);
-            Messages.Add("HE HAS HOLD OF ONE OF THEM");
+            Messages.Add(Figures.States[ids.Seized].Position.X < Player.Position.X ? "HE HAS HOLD OF ONE OF THEM: ON THE LEFT" : "HE HAS HOLD OF ONE OF THEM: ON THE RIGHT");
         }
 
         bool held = People.PersonOf(ids.Seized) is { State: PersonState.Held };

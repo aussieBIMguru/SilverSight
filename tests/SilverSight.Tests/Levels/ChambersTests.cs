@@ -108,6 +108,7 @@ public sealed class ChambersTests(ITestOutputHelper output)
         ChambersRun.Drop(sim, [.. sim.Guards.All.Select(guard => guard.Id).Where(id => Chambers.RowMen.Contains(id))]);
         player.Walk(ChambersRun.WestWingToHall);
         player.Walk((-9f, 32f), (-9f, 16f), (-9f, 14.6f));
+        ChambersRun.Run(sim, 12f, () => sim.Standoff == StandoffStage.Stopped);
         Assert.Equal(StandoffStage.Stopped, sim.Standoff);
         Vector3 screen = ChambersRun.ScreenMiddle(sim, Chambers.LeftScreen);
         ChambersRun.ShootAt(sim, screen, () => sim.UntilTheWord <= 0f, () => sim.Standoff is StandoffStage.Broken or StandoffStage.Lost);

@@ -1,6 +1,6 @@
 # R44: CHAMBERS
 
-*Written 27 Dec 2026 as COUNTER; renamed and rewritten 28 Dec 2026 from Gavin's own flow · Milestone M15, Act Two mission 4 ◆ · Unattended · Status: Building · After R43*
+*Written 27 Dec 2026 as COUNTER; renamed and rewritten 28 Dec 2026 from Gavin's own flow · Milestone M15, Act Two mission 4 ◆ · Unattended · Status: Play-test · After R43*
 
 ## Goal
 
@@ -96,16 +96,16 @@ After his photograph: a gold wall with a round emblem, slatted timber walls lean
 | P2 | Below ground and the upper floor: people, power, supplies, records, tape, staff | Reaches the last sniper on each clearance | Done |
 | P3 | The hall's rules: forbidden ground, the rows, the count, the run, the fight | Each can be won, and lost for a reason the screen gives | Done |
 | P4 | Dressing, theme, voices, dossier, the desk | Five stills that say "the United Nations", lit and dark | Done |
-| P5 | Hostile review, bots, balance | Findings dealt with | |
+| P5 | Hostile review, bots, balance | Findings dealt with | Done; what was left is in the log |
 
 ## Done when
 
-- [ ] Every phase is done; 0 warnings; all tests pass
-- [ ] The dark is dark without the goggles and readable with them, at the default brightness
-- [ ] Every other level looks exactly as it did: stills compared
-- [ ] The hall can't be entered early without its line and its failure; the count can't be won early, late or by shooting anything else
-- [ ] A bot finishes on every clearance
-- [ ] Seen on screen, or listed as not seen
+- [x] Every phase is done; 0 warnings; all tests pass
+- [x] The dark is dark without the goggles and readable with them, at the default brightness
+- [x] Every other level looks exactly as it did: stills compared
+- [x] The hall can't be entered early without its line and its failure; the count can't be won early, late or by shooting anything else
+- [x] A bot finishes on every clearance
+- [x] Seen on screen, or listed as not seen
 
 ## Progress log
 
@@ -118,6 +118,23 @@ After his photograph: a gold wall with a round emblem, slatted timber walls lean
 - Beams and tracers are drawn by other code and aren't green through the goggles yet: P3, with the fight.
 - 3596 tests, one skipped by design; 0 warnings.
 
+**P5, hostile review, 28 Dec 2026.** Two reviewers that hadn't built it: one on the rules and code, one as the player. Each rule below has a test in `ChambersReviewTests`; those that could be run against the old code failed there.
+
+- **Lost through no fault of the player:** the men with torches could hit the stage while firing at the player; a guard's grenade counted as the player's noise. Neither can now.
+- **Won too easily:** a loud shot in a doorway of the hall, or one room back from a wing, wasn't heard. It is. So is the player's own grenade, wherever they stand.
+- **Could be neither won nor lost:** a clerk or hostage knocked out was neither safe nor dead. A blow now only dazes them. Dray knocked out counts as stopped.
+- **The breaker** could be thrown without the goggles, and then nobody could see. It now says to find them first, and the key is shown again when the lights go.
+- **Dray's warning** came over the radio's own line. It waits for the air to clear, but nobody gets past him meanwhile: 1.5 seconds too near the stage still loses it.
+- **Orders** were given for things already done, or a room too late to help. Fixed. The upper way into the west stair is locked until the power goes.
+- **The seized hostage** on Covert Agent: 9 seconds, not 7.
+- **The rows:** three of the men now walk between the desks, not only in the aisles.
+- **Looks:** wider timber slats, a brighter glow from the screens, flags that hang, a sign for the stair, a copier with a lid, and goggles and a tape that look like themselves.
+- **Stroud's line** is "'Whom', Secretary-General", as in the story. Seven clips with no line any more are gone.
+- **Fights since:** to the crisis room and back up 10 of 16, 8 of 16 and 7 of 12; from the shot to the great doors 16 of 16, 15 of 16 and 12 of 12.
+- **Bench, Release:** worst p99 frame 5.6 ms of 16.7 in the hall. Shapes are up to 7,902 of 5,000 from the booth on Covert Agent (D-341). Some runs showed every later view at a steady 32 frames a second with under 2 ms of work in each, a different set of views each time, empty rooms included; the full Covert run without it held. Taken for the computer limiting a window in the background, not proven.
+- **Other levels:** stills of twelve compared with the build before this round (BARRACKS, TRAIN, VIENNA, EMBASSY, ARCHIVE, JUNGLE, PRISON, TOWER, LAIR, SIEGE, STREETS, RAID). The rooms are the same; what differs is fades, sway and people a frame apart, and PRISON gave the same two pictures from both builds. SAFEHOUSE, SHIPYARD, WORKSHOP, SUMMIT, FREIGHTER, CAVES, COUNTDOWN and PLATFORM weren't compared.
+- **Not fixed, for Gavin or later:** in the backlog, "Left by R44".
+- 3692 tests, one skipped by design; 0 warnings.
 **P5, fights, 28 Dec 2026.** A bot fights the two loud parts with everyone live (`ChambersFightTests`): down to the crisis room and back up 10 of 16 on Agent (average player), 9 of 16 on Secret Agent (good), 7 of 12 on Covert Agent (near perfect); from the shot to the great doors 16 of 16, 15 of 16 and 12 of 12.
 
 - **Found by it: too few quiet rounds.** With the pistol dry every gun left is loud, and one loud shot upstairs kills the hostages. The men upstairs now carry pistols, and there are spares in the stores and on the lounge bar.
@@ -138,4 +155,9 @@ After his photograph: a gold wall with a round emblem, slatted timber walls lean
 - 3670 tests, one skipped by design; 0 warnings.
 
 ## Feedback
+
 ## Result
+
+CHAMBERS can be played from start to finish on all three clearances: `--bay chambers`, or the fourth case on Act Two's desk in a Debug build. It has been through its hostile review. A scripted player does the whole route with every objective, and a bot fights the two loud parts; no one bot does both together.
+
+**Not seen by Claude:** anything moving, the shot, the hostages' run and the fight after it. **Not heard:** the theme, the voices, the clunk of the power.

@@ -79,8 +79,8 @@ public static partial class Chambers
         }
 
         b.BareLamp("stage.gold", Stage, new Vector3(0f, 8.5f, 4.6f), new Vector3(1.1f, 0.9f, 0.55f), 13f);
-        b.BareLamp(LeftGlow, Stage, new Vector3(-6.6f, 6.4f, 4.6f), new Vector3(0.9f, 1.15f, 1.7f), 13f);
-        b.BareLamp(RightGlow, Stage, new Vector3(6.6f, 6.4f, 4.6f), new Vector3(0.9f, 1.15f, 1.7f), 13f);
+        b.BareLamp(LeftGlow, Stage, new Vector3(-6.6f, 6.4f, 4.6f), new Vector3(1.35f, 1.75f, 2.5f), 15f);
+        b.BareLamp(RightGlow, Stage, new Vector3(6.6f, 6.4f, 4.6f), new Vector3(1.35f, 1.75f, 2.5f), 15f);
         BuildFrontWall(b);
         BuildSideWalls(b);
         BuildDome(b);
@@ -99,7 +99,7 @@ public static partial class Chambers
             const float foot = 3f, lean = 1.1f;
             string name = side < 0 ? "w" : "e";
             Vector3 innerTop = new(side * 3.6f, top, lean), innerFoot = new(side * 4.5f, foot, 0.14f), outerTop = new(side * (HalfAt(lean) - 0.12f), top, lean), outerFoot = new(side * NarrowHalf, foot, 0.14f);
-            b.Panel(new PanelDef($"front.{name}", Stage, [innerTop, innerFoot, outerFoot, outerTop], out1, "slat_timber", 1.6f));
+            b.Panel(new PanelDef($"front.{name}", Stage, [innerTop, innerFoot, outerFoot, outerTop], out1, "slat_timber", 3.2f));
             b.Panel(new PanelDef($"front.{name}.edge", Stage, [new(side * 3.6f, top, 0.07f), new(side * 4.5f, foot, 0.07f), innerFoot, innerTop], new Vector3(-side, 0f, 0f), "maple_pale", 2f));
             b.Panel(new PanelDef($"front.{name}.under", Stage, [new(side * 4.5f, foot, 0.05f), new(side * NarrowHalf, foot, 0.05f), outerFoot, innerFoot], -Vector3.UnitY, "maple_pale", 2f));
         }
@@ -119,22 +119,22 @@ public static partial class Chambers
             b.Panel(new PanelDef($"fin.{name}", Hall, [new(side * 16.1f, top, WideFrom), new(side * 18.3f, 0f, WideFrom), new(side * 18.98f, 0f, WideFrom), new(side * 18.98f, top, WideFrom)], facing, "maple_pale", 2f));
 
             // Beyond it, slats over the gallery's opening.
-            b.Panel(new PanelDef($"over.{name}", Hall, [new(side * 18.96f, top, WideFrom), new(side * 18.96f, 10f, WideFrom), new(side * 18.96f, 10f, HallSouth), new(side * 18.96f, top, HallSouth)], new Vector3(-side, 0f, 0f), "slat_timber", 1.6f));
+            b.Panel(new PanelDef($"over.{name}", Hall, [new(side * 18.96f, top, WideFrom), new(side * 18.96f, 10f, WideFrom), new(side * 18.96f, 10f, HallSouth), new(side * 18.96f, top, HallSouth)], new Vector3(-side, 0f, 0f), "slat_timber", 3.2f));
         }
 
         // Slats over the side doors too, up to where those over the wings begin.
         foreach (int side in (int[])[-1, 1])
         {
             float x = side * 18.96f;
-            b.Panel(new PanelDef($"end.{(side < 0 ? "w" : "e")}", Hall, [new(x, 10f, WingSouth), new(x, UpperY, WingSouth), new(x, UpperY, HallSouth), new(x, 10f, HallSouth)], new Vector3(-side, 0f, 0f), "slat_timber", 1.6f));
+            b.Panel(new PanelDef($"end.{(side < 0 ? "w" : "e")}", Hall, [new(x, 10f, WingSouth), new(x, UpperY, WingSouth), new(x, UpperY, HallSouth), new(x, 10f, HallSouth)], new Vector3(-side, 0f, 0f), "slat_timber", 3.2f));
         }
 
         // The back wall over and either side of the broadcasters' window.
-        b.Panel(new PanelDef("back.over", Hall, [new(-18.96f, 12.3f, 33.96f), new(-18.96f, UpperY + 2.6f, 33.96f), new(18.96f, UpperY + 2.6f, 33.96f), new(18.96f, 12.3f, 33.96f)], -Vector3.UnitZ, "slat_timber", 1.6f));
+        b.Panel(new PanelDef("back.over", Hall, [new(-18.96f, 12.3f, 33.96f), new(-18.96f, UpperY + 2.6f, 33.96f), new(18.96f, UpperY + 2.6f, 33.96f), new(18.96f, 12.3f, 33.96f)], -Vector3.UnitZ, "slat_timber", 3.2f));
         foreach (int side in (int[])[-1, 1])
         {
             float near = side < 0 ? BoothX0 : BoothX1;
-            b.Panel(new PanelDef($"back.{(side < 0 ? "w" : "e")}", Hall, [new(near, UpperY + 2.6f, 33.96f), new(near, UpperY, 33.96f), new(side * 18.96f, UpperY, 33.96f), new(side * 18.96f, UpperY + 2.6f, 33.96f)], -Vector3.UnitZ, "slat_timber", 1.6f));
+            b.Panel(new PanelDef($"back.{(side < 0 ? "w" : "e")}", Hall, [new(near, UpperY + 2.6f, 33.96f), new(near, UpperY, 33.96f), new(side * 18.96f, UpperY, 33.96f), new(side * 18.96f, UpperY + 2.6f, 33.96f)], -Vector3.UnitZ, "slat_timber", 3.2f));
         }
     }
 
@@ -155,7 +155,7 @@ public static partial class Chambers
         Vector3 facing = new(inward.X, 0f, inward.Y);
         PanelDef Face(string name, float low, float high, float proud, string texture, float metres) =>
             new($"{id}.{name}", room, [At(z0, high, proud), At(z0, low, proud), At(z1, low, proud), At(z1, high, proud)], facing, texture, metres);
-        b.Panel(Face("slats", foot, top, 0f, "slat_timber", 1.6f));
+        b.Panel(Face("slats", foot, top, 0f, "slat_timber", 3.2f));
         b.Panel(Face("glass.1", 3.6f, 4.8f, 0.05f, "booth_glass", 1.2f));
         b.Panel(Face("glass.2", 5.9f, 7.1f, 0.05f, "booth_glass", 1.2f));
         Vector3 Low(float z) => new(side * HalfAt(z) + inward.X * 0.02f, foot, z);

@@ -84,6 +84,11 @@ public sealed partial class GameSim
         if (!on && def.Message.Length > 0)
         {
             Messages.Add(def.Message);
+            if (HasGoggles && !GogglesOn)
+            {
+                // Told when they were picked up, with the lights on; it is now that it is wanted.
+                Messages.Add(Level.Def.Mission!.Goggles!.Hint);
+            }
         }
 
         return true;

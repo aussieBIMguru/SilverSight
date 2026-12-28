@@ -436,6 +436,7 @@ public static class TextureCatalog
         new("lift_panel", Tiling.Across, RaidPainters.LiftPanel),
         new("sign_harrow", Tiling.None, RaidPainters.SignHarrow),
         new("slat_timber", Tiling.Both, ChambersPainters.SlatTimber),
+        new("sign_stair_down", Tiling.None, ChambersPainters.SignStairDown),
         new("gold_leaf", Tiling.Both, ChambersPainters.GoldLeaf),
         new("emblem_council", Tiling.None, ChambersPainters.EmblemCouncil),
         new("door_ornate", Tiling.None, ChambersPainters.DoorOrnate),

@@ -130,6 +130,11 @@ public sealed partial class GameSim
     private void Explode(in Blast blast, float noiseMetres = BlastNoiseMetres)
     {
         Explosions++;
+        if (!blast.ByGuard)
+        {
+            NoteLoudBlast(blast.Room);
+        }
+
         Events.Add(new SimEvent(SimEventKind.Explosion, -1, blast.Position, blast.Radius));
         Flash(blast.Position + Vector3.UnitY * 0.5f, blast.Radius * 2f);
         Guards.OnNoise(blast.Position, blast.Room, noiseMetres, gunshot: true);
@@ -146,7 +151,7 @@ public sealed partial class GameSim
         for (int i = 0; i < Figures.States.Count; i++)
         {
             FigureState figure = Figures.States[i];
-            if (!figure.IsDown && !figure.Absent && Felt(blast, figure.Position + Vector3.UnitY, out float felt))
+            if (!figure.IsDown && !figure.Absent && !(blast.ByGuard && StandoffSpares(i)) && Felt(blast, figure.Position + Vector3.UnitY, out float felt))
             {
                 if (blast.ByGuard)
                 {

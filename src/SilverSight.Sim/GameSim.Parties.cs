@@ -108,7 +108,7 @@ public sealed partial class GameSim
 
         // Men of a party who have lost the player, or never found them, are sent on to where they are now.
         _partyPressIn -= stepSeconds;
-        if (PartiesOut > 0 && _partyPressIn <= 0f)
+        if (PartiesOut > 0 && _partyPressIn <= 0f && !HallHoldsThemOff)
         {
             _partyPressIn = PartyPressSeconds;
             Guards.PressOn(mission.PartiesPressFrom > 0 ? mission.PartiesPressFrom : SiegeDef.FirstWave, Player.Position, Player.Room);

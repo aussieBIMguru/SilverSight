@@ -42,6 +42,9 @@ public sealed record StandoffDef(string[] Hall, string[] Around, string Leader)
     /// <summary>A rectangle in plan too near the stage: set foot in it before the shot and it is all over.</summary>
     public float[] TooNear { get; init; } = [];
 
+    /// <summary>Seconds the player may be in it: a step over the line while he is saying so is not an answer to him.</summary>
+    public float TooNearSeconds { get; init; } = 1.5f;
+
     /// <summary>The id of the prop that is the player's screen, and of the marksman's.</summary>
     public string PlayersScreen { get; init; } = string.Empty;
 
@@ -67,7 +70,7 @@ public sealed record StandoffDef(string[] Hall, string[] Around, string Leader)
     public float[] SeenSeconds { get; init; } = [7f, 4f, 0f];
 
     /// <summary>Seconds the seized hostage has, by clearance.</summary>
-    public float[] SeizedSeconds { get; init; } = [14f, 10f, 7f];
+    public float[] SeizedSeconds { get; init; } = [14f, 10f, 9f];
 
     /// <summary>Seconds the player may be in the hall with a watcher still up before he has them.</summary>
     public float WatchedSeconds { get; init; } = 1.5f;

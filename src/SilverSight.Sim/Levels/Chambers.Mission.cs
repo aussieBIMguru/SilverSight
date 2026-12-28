@@ -28,13 +28,16 @@ public static partial class Chambers
     /// <summary>The voice that corrects him.</summary>
     public const string StroudVoice = "sr";
 
+    /// <summary>The leader's own voice, as his loudspeakers give it.</summary>
+    public const string DrayRadio = "dy";
+
     /// <summary>Seconds of holding Use on the crisis room's panel, the breaker and the copying machine. First guesses.</summary>
     public const float PanelSeconds = 6f, BreakerSeconds = 2f, CopierSeconds = 3f;
 
     private static void BuildDevices(LevelBuilder b)
     {
         Works(Panel, CrossMiddle, new Vector3(1.6f, BaseY + 1.4f, 26.46f), PanelSeconds, "HACK THE DOOR PANEL", "OPEN", "THE CRISIS ROOM IS OPEN");
-        Works(Breaker, SwitchRoom, new Vector3(17.94f, BaseY + 1.4f, 14f), BreakerSeconds, "PULL THE MAIN BREAKER", "OFF", "THE MAIN BREAKER IS OUT");
+        Works(Breaker, SwitchRoom, new Vector3(17.94f, BaseY + 1.4f, 14f), BreakerSeconds, "PULL THE MAIN BREAKER", "OFF", "THE MAIN BREAKER IS OUT", Goggles);
         Works(Copier, Records, new Vector3(-2f, UpperY + 1f, 49.2f), CopierSeconds, "STOP THE COPYING MACHINE", "STOPPED", "THE COPYING HAS STOPPED");
         b.Item(Goggles, Supplies, new Vector3(-17f, BaseY + 0.92f, 12.4f), ItemKind.Quest);
         b.Weapon(Rifle, Supplies, new Vector3(-17f, BaseY + 0.92f, 14f), "longacre_s");
@@ -53,15 +56,15 @@ public static partial class Chambers
             b.Glass(id, Stage, new Vector3(x - ScreenWide / 2f, ScreenY - ScreenWide * 9f / 32f, ScreenZ + 0.08f), new Vector3(x + ScreenWide / 2f, ScreenY + ScreenWide * 9f / 32f, ScreenZ + 0.12f));
         }
 
-        void Works(string id, string room, Vector3 at, float seconds, string prompt, string state, string done) => b.Device(new DeviceDef
+        void Works(string id, string room, Vector3 at, float seconds, string prompt, string state, string done, string? wants = null) => b.Device(new DeviceDef
         {
-            Id = id, Room = room, Position = at, Kind = DeviceKind.Recorder, UseSeconds = seconds, Needed = true, Armoured = true, Says = new DeviceWords(prompt, state, done),
+            Id = id, Room = room, Position = at, Kind = DeviceKind.Recorder, UseSeconds = seconds, Needed = true, Armoured = true, Says = new DeviceWords(prompt, state, done), Wants = wants, WantsPrompt = wants is null ? string.Empty : "FIND THE GOGGLES FIRST",
         });
     }
 
     private const float ScreenX = 7.3f, ScreenY = 7.9f, ScreenZ = 0.95f, ScreenWide = 5f;
 
-    private static StandoffDef TheHall() => new([Hall, Stage], [WestWing, EastWing, Booth], Leader)
+    private static StandoffDef TheHall() => new([Hall, Stage], [WestWing, EastWing, WestEntry, EastEntry], Leader)
     {
         Watchers = Snipers,
         Rows = RowMen,
@@ -89,14 +92,16 @@ public static partial class Chambers
 
     private static readonly RadioCueDef[] Cues =
     [
-        new("Through the kitchens, and down. Keep out of the hall. They have rifles in the gallery.") { Rooms = [Street], NotBefore = 2.5f },
+        new("Through the kitchens, left up the passage, and down. Keep out of the hall: they have rifles over it.") { Rooms = [Street], NotBefore = 2.5f },
         new("Those carved doors are the hall. Leave them be until I say.") { Rooms = [WestPassage] },
         new("The crisis room is in the middle. The panel by its door will take you a few seconds.") { Rooms = [CrossWest] },
         new("Their stores are on the left, and the building's switches on the right.") { Rooms = [CrisisRoom] },
         new("A copying machine, in the middle of all this. Somebody came for those files.") { Rooms = [Records] },
-        new("A rifle in each wing, watching the floor. Quietly. The stage can hear you.") { Rooms = [WestWing, EastWing] },
-        new("Take the men in the rows first. Keep down, and keep it quiet.") { Rooms = [Hall], NotBefore = 60f },
-        new("'Whom', Secretary-General. To whom are they listening. Mister Dray, do get on.") { Rooms = [BackGallery], Voice = StroudVoice },
+        new("Rifles in both wings, watching the floor. Quietly now. The stage can hear you.") { Rooms = [BackGallery, WestEntry, EastEntry], UnlessDone = "snipers" },
+        new("Take the men in the rows first. Keep down, and keep it quiet.") { Rooms = [Hall], NotBefore = 60f, UnlessDone = "rows" },
+        // He says it, and is put right, on the stair up: heard together or the second of them means nothing.
+        new("The Secretary-General would like to know who they are listening to.") { Rooms = [EastLanding], Voice = DrayRadio },
+        new("'Whom', Secretary-General. To whom are they listening. Mister Dray, do get on.") { Rooms = [EastLanding, StairTop, DelegatesLounge], Voice = StroudVoice },
     ];
 
     private static MissionDef Mission() => new("Chambers")
@@ -142,6 +147,7 @@ public static partial class Chambers
         [
             new UnlockDef("crisis", CrisisDoor, BaseY) { Opens = true },
             new UnlockDef("power", StairDoor, BaseY) { Message = "THE ELECTRIC LOCKS HAVE LET GO" },
+            new UnlockDef("power", WestTopDoor, UpperY),
             new UnlockDef("power", FoyerDoorWest, GroundY),
             new UnlockDef("power", FoyerDoorEast, GroundY),
         ],
@@ -153,7 +159,7 @@ public static partial class Chambers
                 new TannoySet(
                 [
                     "People of the world. My name is Lucan Dray, and I have your attention.",
-                    "Look into the lens, Secretary-General. Who are they listening to now?",
+                    "Look into the lens, Secretary-General. Tell them how patient I have been.",
                     "I asked a simple question an hour ago. I am still waiting for a simple answer.",
                     "One hundred and fifty countries, and not one of them has thought to telephone.",
                 ]),
@@ -175,12 +181,12 @@ public static partial class Chambers
             new ObjectiveDef("records", ObjectiveKind.Use, "Stop the records being copied") { Targets = [Copier], From = FromSecret, Radio = "Every country's plans for an epidemic. Why would anybody want those?" },
             new ObjectiveDef("tape", ObjectiveKind.Collect, "Take the broadcasters' tape") { Targets = [Tape], From = FromCovert },
             new ObjectiveDef("snipers", ObjectiveKind.Eliminate, "Take out the snipers over the hall") { Targets = Snipers, After = "power", DownWillDo = true, Radio = "The galleries are ours. Down by the west stair, and in by the carved doors." },
-            new ObjectiveDef("rows", ObjectiveKind.Eliminate, "Clear the men from the rows") { Targets = RowMen, After = "snipers", DownWillDo = true, Radio = "That's the last of them. Go down to the front, and let him see you." },
+            new ObjectiveDef("rows", ObjectiveKind.Eliminate, "Clear the men from the rows") { Targets = RowMen, After = "snipers", DownWillDo = true, Radio = "That's the last of them. Down to the front." },
             new ObjectiveDef("shot", ObjectiveKind.Collect, "Shoot out the left-hand screen on the count") { Targets = [Shot], After = "rows", Radio = "Good shot. They're running!" },
             new ObjectiveDef("alarm", ObjectiveKind.Avoid, "Raise no alarm before the screens go") { Rule = AvoidRule.Alarm, Until = "shot", From = FromCovert },
             new ObjectiveDef("hostages", ObjectiveKind.Rescue, "Free the hostages") { Targets = Hostages, Allowed = [2, 1, 0], Radio = "They're out. All that can be." },
-            new ObjectiveDef("leader", ObjectiveKind.Eliminate, "Stop Lucan Dray") { Targets = [Leader], After = "shot" },
-            new ObjectiveDef("out", ObjectiveKind.Escape, "Leave by the great doors") { Targets = [Foyer, WestPassage, EastPassage] },
+            new ObjectiveDef("leader", ObjectiveKind.Eliminate, "Stop Lucan Dray") { Targets = [Leader], After = "shot", DownWillDo = true },
+            new ObjectiveDef("out", ObjectiveKind.Escape, "Leave by the great doors") { Targets = [Foyer], After = "shot" },
         ],
     };
 }

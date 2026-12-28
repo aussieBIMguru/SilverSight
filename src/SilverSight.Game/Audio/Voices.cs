@@ -90,7 +90,7 @@ public static class Voices
     /// tried: the Chief (COUNTDOWN: her code, on Marsh's radio), somebody picked up on the channel (SIEGE), and
     /// the usual handler on somebody else's mission (RAID).
     /// </summary>
-    private static readonly string[] OtherRadios = [ChiefRadio, StroudRadio, Radio];
+    private static readonly string[] OtherRadios = [ChiefRadio, StroudRadio, DrayVoice, Radio];
 
     /// <summary>The name of the clip a radio line is said with: in the voice of whoever is on the mission's radio, or of whoever else has said it.</summary>
     /// <param name="mission">The mission.</param>

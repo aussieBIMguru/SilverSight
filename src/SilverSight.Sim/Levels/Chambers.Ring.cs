@@ -103,6 +103,9 @@ public static partial class Chambers
         Lamps(b, StairFoot, [30.6f], [26f], up, Strip, 6f);
     }
 
+    /// <summary>Where the door at the head of the west stair is.</summary>
+    public static readonly Vector2 WestTopDoor = new(-27.2f, 40f);
+
     private static void BuildUpper(LevelBuilder b)
     {
         b.Box(StairTop, BlockX0, 24f, BlockX1, 28f, UpperY, UpperTop, Service, Lit(0.26f));
@@ -126,8 +129,8 @@ public static partial class Chambers
         b.Doorway(BackGallery, Booth, new Vector2(6f, 37.8f), 1.2f, 2.3f, Gallery, Plain);
         b.Doorway(BackGallery, Records, new Vector2(-2f, 42.2f), 1.2f, 2.3f, Gallery, Plain);
 
-        // No handle on the stair's side: it is the way down to the hall's doors, not a way up from the kitchens.
-        b.Doorway(BackGallery, WestTop, new Vector2(-27.2f, 40f), 1.4f, 2.3f, Gallery, Steel with { OneWay = true });
+        // Held shut by the building's power until it goes: not a way up from the kitchens, but one there and back after that.
+        b.Doorway(BackGallery, WestTop, WestTopDoor, 1.4f, 2.3f, Gallery, Held);
 
         Lamps(b, StairTop, [30.6f], [26f], UpperTop - 0.05f, Strip, 6f);
         Lamps(b, DelegatesLounge, [31f, 38f], [32f, 38.4f], UpperTop - 0.05f, Warm, 8f);

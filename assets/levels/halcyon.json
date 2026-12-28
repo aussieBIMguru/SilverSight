@@ -7687,6 +7687,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false
@@ -7716,6 +7718,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false
@@ -7745,6 +7749,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false
@@ -7777,6 +7783,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false
@@ -7806,6 +7814,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false
@@ -7835,6 +7845,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false
@@ -7872,6 +7884,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
         "Needed": true,
         "Armoured": false,
         "ShotOpens": false
@@ -7901,6 +7915,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false
@@ -7971,6 +7987,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false
@@ -8000,6 +8018,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false
@@ -8029,6 +8049,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false
@@ -8058,6 +8080,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false
@@ -8091,6 +8115,8 @@
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false

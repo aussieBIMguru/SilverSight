@@ -283,6 +283,16 @@ Gavin's three notes from playing the whole game on Secret Agent were R39 and are
 - They say nothing new: no line for "hold here" or "with me".
 - `People.cs`, `LaunchOptions.cs`, `Figures.cs` and `WeaponDefinition.cs` are past 500 lines: split when next touched.
 
+## Left by R44 (28 Dec 2026)
+
+- **For Gavin to judge:** the men in the rows can be shot from the wings with the silenced rifle, before going down (left in, as a reward for looking); the shot's window on Covert Agent is 1.2 s and the rifle takes 1.25 s between shots, so a miss there is final; being seen in the rows on Covert Agent ends it at once.
+- A mistake in the hall costs the whole mission: there are no checkpoints, and his warning and the orders are about 22 s of waiting each time.
+- The route is about 86 s of plain running. The foyer and the east passage aren't used until the way out.
+- Stroud's lines are captioned "RADIO:". Dray has no clips for a guard's ordinary shouts, so he may be silent in the fight.
+- Looks: the pantry shelves read as a bookcase; the panel, the breaker and the copier share one small console.
+- The basement cameras in the plan were left out.
+- Beams and tracers may not be green through the goggles (P0's note): check in play.
+- The bench sometimes sits at 32 frames a second for the later views with almost no work in them: find out whether that is the window being in the background.
 ## Left by R43 (28 Dec 2026)
 
 - **SIEGE's Stroud** (voice "sr") is not treated as a voice on a radio when their clips load (`VoiceEffects.For`), as Quill's now is.
