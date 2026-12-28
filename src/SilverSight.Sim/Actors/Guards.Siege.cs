@@ -330,7 +330,7 @@ public sealed partial class Guards
     public const float SameFloorMetres = 1.6f;
 
     /// <summary>Sends one man running to a place to look for the player there.</summary>
-    private void Hunt(int index, Vector3 towards, int room)
+    public void Hunt(int index, Vector3 towards, int room)
     {
         GuardState guard = _guards[index];
         guard.Alert = true;

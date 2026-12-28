@@ -55,10 +55,13 @@ public sealed partial class GamePresenter : IDisposable
         _level.SetPieces = _setPieces;
         _armoury = new ArmouryView(device, textures);
         _level.Armoury = _armoury;
+        _trains = new TrainView(device, sim.Level, textures);
+        _level.Trains = _trains;
     }
 
     private readonly SetPieceView _setPieces;
     private readonly ArmouryView _armoury;
+    private readonly TrainView _trains;
 
     /// <summary>The level view, for what was in view and how much was drawn.</summary>
     public LevelView Level => _level;
@@ -87,6 +90,11 @@ public sealed partial class GamePresenter : IDisposable
                 case SimEventKind.RockFell:
                     // A piece of roof landing throws up dust where it fell (R36).
                     _effects.AddDust(sim.Level, sim.State, simEvent.Position, ViewShake.LandingRadius);
+                    break;
+
+                case SimEventKind.DropWarning:
+                    // Grit out of the shaft men are about to come down (R46).
+                    _effects.AddDust(sim.Level, sim.State, simEvent.Position - N.Vector3.UnitY * 0.4f, DropGritMetres);
                     break;
 
                 case SimEventKind.BurstWentOff:
@@ -191,6 +199,9 @@ public sealed partial class GamePresenter : IDisposable
         return (tracer.Position + right * BarrelFromEye.X + up * BarrelFromEye.Y + direction * ahead, to);
     }
 
+    /// <summary>How wide the grit falls from a shaft men are coming down, in metres.</summary>
+    public const float DropGritMetres = 0.9f;
+
     /// <summary>How far a guard's muzzle flash lights, in metres.</summary>
     public const float GuardFlashRadius = 5f;
 
@@ -201,6 +212,7 @@ public sealed partial class GamePresenter : IDisposable
         _lights.Update(frameSeconds);
         _effects.Update(frameSeconds);
         _weapon.Update(sim, frameSeconds, _turnRate);
+        _shake.Jolt(TrainView.ShakeAt(sim, sim.Player.Eye));
         _shake.Update(frameSeconds);
         _setPieces.Update(sim, _effects, frameSeconds);
     }
@@ -287,6 +299,8 @@ public sealed partial class GamePresenter : IDisposable
         _lights.AlarmOn = sim.State.AlarmOn || sim.DestructRunning;
         _setPieces.Read(sim);
         _armoury.Read(sim, request.FirstPerson);
+        _trains.Read(sim);
+        _lights.Headlamps = sim.Headlamps;
         _lights.Off = sim.State.MovingLightOff;
         _lights.Torches = sim.Guards;
         _lights.PlayerTorch = sim.TorchBeam(out SilverSight.Sim.World.LightBeam torch) ? torch : null;
@@ -338,6 +352,7 @@ public sealed partial class GamePresenter : IDisposable
         _lines.Dispose();
         _setPieces.Dispose();
         _armoury.Dispose();
+        _trains.Dispose();
         _feed?.Dispose();
     }
 }

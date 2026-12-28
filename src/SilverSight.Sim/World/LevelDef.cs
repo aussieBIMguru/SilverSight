@@ -624,6 +624,12 @@ public sealed record LevelDef
     /// <summary>A car that runs a line through the level on a clock and kills whoever is in its way; null for none.</summary>
     public RailCarDef? RailCar { get; init; }
 
+    /// <summary>Lines that trains run on without stopping (SUBWAY). Empty for none.</summary>
+    public IReadOnlyList<TrainDef> Trains { get; init; } = [];
+
+    /// <summary>Rails that give a shock (SUBWAY). Empty for none.</summary>
+    public IReadOnlyList<LiveRailDef> LiveRails { get; init; } = [];
+
     /// <summary>Floors that kill whoever stands on them; null for none.</summary>
     public DeadlyFloorDef? DeadlyFloors { get; init; }
 

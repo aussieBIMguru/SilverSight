@@ -52,6 +52,7 @@ public sealed partial class Level
         {
             RayHitKind.Floor => room.Def.Look.Floor,
             RayHitKind.Ceiling => room.Def.Look.Ceiling,
+            RayHitKind.Train => "train_side",
             RayHitKind.Prop => _props[hit.Index].Def.Texture,
             RayHitKind.Door => _portals[_doors[hit.Index]].Def.Door!.Texture,
             _ => hit.Index >= 0 && hit.Index < room.Edges.Length ? room.Edges[hit.Index].Texture : room.Def.Look.Wall,

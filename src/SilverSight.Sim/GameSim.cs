@@ -336,6 +336,7 @@ public sealed partial class GameSim
         StepParties(stepSeconds);
         StepPursuit(stepSeconds);
         StepBreaches();
+        StepDrops();
         StepLockdown();
         StepUnlocks();
         StepAlarmRunsOut(stepSeconds);
@@ -358,6 +359,8 @@ public sealed partial class GameSim
         StepLeavers();
         StepOverhead();
         StepHazardsAndRides(input, stepSeconds);
+        StepTrains();
+        Guards.Headlamps = Headlamps;
         StepSnatch(stepSeconds);
         StepStandoff(stepSeconds);
         StepMovers(stepSeconds);
@@ -402,6 +405,7 @@ public sealed partial class GameSim
         MakeFootstepNoise(stepSeconds);
         Guards.Step(SeenPlayer(), stepSeconds, Seconds, Events);
         ResolveBreaches();
+        ReportFallsFromRopes();
         if (wasDisguised && !Guards.Disguised)
         {
             Messages.Add(Devices.HasUniform ? "THE UNIFORM IS NO USE NOW" : "THEY KNOW YOUR FACE NOW");

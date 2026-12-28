@@ -15,6 +15,8 @@ public enum RayHitKind
     Door,
     /// <summary>A prop.</summary>
     Prop,
+    /// <summary>A train on its way through.</summary>
+    Train,
 }
 
 /// <summary>The first thing a ray met.</summary>
@@ -167,6 +169,11 @@ public sealed partial class Level
         Vector2 direction2 = new(direction.X, direction.Z);
         float entered = 0f;
 
+        // A train on its way through stops eyes and bullets. Baked light is worked out once, with none there.
+        float train = state is { Trains.Count: > 0 } && !light ? NearestTrain(state, origin, direction) : float.MaxValue;
+        bool stopped = train < maxDistance;
+        maxDistance = stopped ? train : maxDistance;
+
         for (int hop = 0; hop < MaxRayRooms; hop++)
         {
             Room room = _rooms[roomIndex];
@@ -200,6 +207,12 @@ public sealed partial class Level
 
             if (exitEdge < 0 || exit > maxDistance)
             {
+                if (stopped && exitEdge >= 0)
+                {
+                    hit = new RayHit(RayHitKind.Train, maxDistance, origin + direction * maxDistance, new Vector3(0f, 0f, direction.Z > 0f ? -1f : 1f), roomIndex, -1);
+                    return true;
+                }
+
                 return false;
             }
 
@@ -260,6 +273,41 @@ public sealed partial class Level
 
         left = true;
         return false;
+    }
+
+    /// <summary>How far along a ray the first train on its way through is; the largest number if it meets none. One it starts inside is passed over.</summary>
+    private static float NearestTrain(LevelState state, Vector3 origin, Vector3 direction)
+    {
+        float nearest = float.MaxValue;
+        for (int i = 0; i < state.Trains.Count; i++)
+        {
+            (Vector3 min, Vector3 max) = state.Trains[i];
+            float enter = float.MinValue, leave = float.MaxValue;
+            for (int axis = 0; axis < 3; axis++)
+            {
+                float o = origin[axis], d = direction[axis];
+                if (MathF.Abs(d) < 1e-7f)
+                {
+                    if (o < min[axis] || o > max[axis])
+                    {
+                        enter = float.MaxValue;
+                    }
+
+                    continue;
+                }
+
+                float a = (min[axis] - o) / d, b = (max[axis] - o) / d;
+                enter = MathF.Max(enter, MathF.Min(a, b));
+                leave = MathF.Min(leave, MathF.Max(a, b));
+            }
+
+            if (enter >= 0f && enter <= leave && enter < nearest)
+            {
+                nearest = enter;
+            }
+        }
+
+        return nearest;
     }
 
     /// <summary>

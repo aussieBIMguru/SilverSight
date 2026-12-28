@@ -217,6 +217,14 @@ public enum SimEventKind
     PowerSwitched,
     /// <summary>The player's goggles pulled down (Amount 1) or pushed up (0).</summary>
     GogglesSwitched,
+    /// <summary>A train has come on to its line (<c>TrainDef</c>), still some way off. Subject is the line; Direction.X the way it is going.</summary>
+    TrainComing,
+    /// <summary>The player has touched a live rail. Subject is the rail; Position where.</summary>
+    LiveRailShock,
+    /// <summary>Men are about to come down a rope (<c>DropDef</c>): a clang overhead and falling grit. Position is where it hangs from; Amount the seconds until the first of them.</summary>
+    DropWarning,
+    /// <summary>A man has started down a rope. Subject is his figure; Position where it hangs from.</summary>
+    RopeSlide,
 }
 
 /// <summary>One event.</summary>

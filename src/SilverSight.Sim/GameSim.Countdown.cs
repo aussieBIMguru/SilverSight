@@ -63,6 +63,12 @@ public sealed partial class GameSim
                 (least, label) = (car.Seconds, car.Label);
             }
 
+            // A train, to somebody stood on its line (GameSim.Trains.cs).
+            if (TrainDue is Countdown train && train.Seconds < least)
+            {
+                (least, label) = (train.Seconds, train.Label);
+            }
+
             for (int door = 0; door < Level.Doors.Count; door++)
             {
                 if (Doors.Phase(door) == DoorPhase.Opening && Level.Portals[Level.Doors[door]].Def.Door is { OpenSeconds: > SlowDoorSeconds } slow)

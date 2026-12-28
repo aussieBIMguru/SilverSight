@@ -252,6 +252,22 @@ public sealed class GuardState
     // Seconds left of the stage he is at, and how long it was; and how fast he is falling, if he was killed on the way.
     internal float BreachIn, BreachFor, BreachFall;
 
+    /// <summary>How far he has got with coming down a rope from overhead (Guards.Drop.cs).</summary>
+    public DropStage Drop { get; internal set; }
+
+    // His rope among those that are out; where it hangs from, the floor under it and its room; whether anybody is stood there.
+    internal int DropLine;
+    internal System.Numerics.Vector3 DropTop;
+    internal float DropFloorY, DropIn, DropHeld, DropFall;
+    internal int DropRoom;
+    internal bool DropTaken, DropHunts;
+
+    /// <summary>True while he is getting out of a train's way (Guards.Trains.cs).</summary>
+    public bool SteppingAside { get; internal set; }
+
+    // The refuge he is making for.
+    internal System.Numerics.Vector3 AsideTo;
+
     // Whether he was blind at the last step, so the moment it passes is noticed; and rounds he has yet to fire wild.
     internal bool WasBlind;
     internal int WildLeft;

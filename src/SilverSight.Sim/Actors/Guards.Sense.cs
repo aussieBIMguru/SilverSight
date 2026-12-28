@@ -71,7 +71,7 @@ public sealed partial class Guards
         Vector3 chest = player.Feet + Vector3.UnitY * (player.Height * SightHeights[1]);
         Vector3 light = LightSampler.ForCharacter(_level, _state, chest, player.Room, out _)
             + MovingLights.LightAt(_level, seconds, chest, player.Room, _state)
-            + TorchLightOn(chest, player.Room);
+            + TorchLightOn(chest, player.Room) + HeadlampLightOn(chest, player.Room);
         float brightness = (light.X + light.Y + light.Z) / 3f;
         float lit = Math.Clamp((brightness - Tuning.DarkBelow) / (Tuning.LitAbove - Tuning.DarkBelow), 0f, 1f);
         _playerDark = 1f - lit;

@@ -357,3 +357,5 @@ Judgement calls, newest at the bottom. To change one, add a new row and mark the
 | D-349 | 28 Dec 2026 | R44 | The first guard | Starts inside the dock. Nobody comes into sight of where the player begins | "put him out of view to begin with so we can breathe" | Gavin |
 | D-350 | 28 Dec 2026 | R46 | What comes after CHAMBERS? | SUBWAY. R45's review of the first four together stays on the list, not done | "Moving on to subway" | Gavin |
 | D-351 | 28 Dec 2026 | R46 | Where is the rope drop from above made? | In SUBWAY, from sewer vents and shafts, as a rule any level can use; QUARRY's helicopters use it later. The rope hangs from a point that may move | Gavin's idea; the moving point is so that it needn't be made twice | Gavin; the moving point Claude's |
+| D-352 | 28 Dec 2026 | R46 | SUBWAY's shape | Three stations with short tunnels between them, not long tunnel runs; a live rail on the south line that hurts; a short fight at Quill's door | Gavin's answers | Gavin |
+| D-353 | 28 Dec 2026 | R46 | Light in SUBWAY | The goggles again, on G. The Meridian's men have torches where they need them | "Night vision but bad guys have torches when needed" | Gavin |

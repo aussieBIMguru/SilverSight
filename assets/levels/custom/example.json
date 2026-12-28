@@ -785,6 +785,8 @@
     "Traps": [],
     "Overhead": null,
     "RailCar": null,
+    "Trains": [],
+    "LiveRails": [],
     "DeadlyFloors": null,
     "Snatch": null,
     "Movers": [],

@@ -52,6 +52,9 @@ public sealed class LevelView : IDisposable
     /// <summary>Trip bombs and ropes (R40), if the presenter has given it one.</summary>
     public ArmouryView? Armoury { get; set; }
 
+    /// <summary>Trains on their lines (R46); null for none.</summary>
+    public TrainView? Trains { get; set; }
+
     /// <summary>How far down the player's goggles are, 0 to 1. Set before each draw.</summary>
     public float NightVision { get; set; }
 
@@ -470,6 +473,7 @@ public sealed class LevelView : IDisposable
 
         triangles += SetPieces?.Draw(_device, _world, _level, _state, _portals, RoomFog) ?? 0;
         triangles += Armoury?.Draw(_device, _world, _level, _state, _portals, RoomFog, simSeconds) ?? 0;
+        triangles += Trains?.Draw(_device, _world, _level, _state, _portals, RoomFog, camera.Eye) ?? 0;
 
         if (guards is not null)
         {

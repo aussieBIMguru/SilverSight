@@ -37,6 +37,7 @@ public sealed class ArmouryView : IDisposable
     private readonly Texture2D _steel, _dark, _rope;
     private readonly List<TripBombState> _bombs = new(8);
     private readonly List<BreachRope> _ropes = new(8);
+    private readonly List<DropRope> _drops = new(8);
     private TripBombState? _planned;
 
     /// <summary>Builds its one box.</summary>
@@ -65,13 +66,19 @@ public sealed class ArmouryView : IDisposable
             _ropes.Add(sim.Ropes[i]);
         }
 
+        _drops.Clear();
+        for (int i = 0; i < sim.DropRopes.Count; i++)
+        {
+            _drops.Add(sim.DropRopes[i]);
+        }
+
         _planned = planning && sim.TripPreview(out TripBombState place) ? place : null;
     }
 
     /// <summary>Draws them. Returns the triangles drawn.</summary>
     public int Draw(GraphicsDevice device, WorldEffect world, Level level, LevelState state, PortalView inView, Func<int, Fog> fogOf, double simSeconds)
     {
-        if (_bombs.Count + _ropes.Count == 0 && _planned is null)
+        if (_bombs.Count + _ropes.Count + _drops.Count == 0 && _planned is null)
         {
             return 0;
         }
@@ -89,6 +96,13 @@ public sealed class ArmouryView : IDisposable
                 Vector3 along = top - wall.ToXna();
                 triangles += Draw(device, world, _dark, Matrix.CreateScale(MathF.Abs(along.X) + ArmMetres, ArmMetres, MathF.Abs(along.Z) + ArmMetres) * Matrix.CreateTranslation(wall.ToXna() + along / 2f), ArmTint);
             }
+        }
+
+        // Ropes from overhead: each as long as it has been let down (R46).
+        for (int i = 0; i < _drops.Count; i++)
+        {
+            float length = _drops[i].Top.Y - _drops[i].BottomY;
+            triangles += Draw(device, world, _rope, Matrix.CreateScale(RopeMetres, length, RopeMetres) * Matrix.CreateTranslation(_drops[i].Top.ToXna() - Vector3.Up * (length / 2f)), RopeTint);
         }
 
         for (int i = 0; i < _bombs.Count; i++)

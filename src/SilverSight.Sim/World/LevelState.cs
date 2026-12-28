@@ -114,6 +114,12 @@ public sealed class LevelState
     /// <summary>How far behind the rooms that were left behind have fallen, in metres: they are drawn there until they are out of sight.</summary>
     public float LeftBehindMetres { get; set; }
 
+    /// <summary>
+    /// The box each train on its line fills now (<see cref="TrainDef"/>): nobody sees or shoots through one. The
+    /// sim fills it each step.
+    /// </summary>
+    public List<(System.Numerics.Vector3 Min, System.Numerics.Vector3 Max)> Trains { get; } = new(4);
+
     /// <summary>Whether each moving light is dark: its lamp shot out, or its power cut.</summary>
     public bool[] MovingLightOff { get; }
 

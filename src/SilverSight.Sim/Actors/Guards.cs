@@ -169,6 +169,11 @@ public sealed partial class Guards
                     FallFromBreach(i, stepSeconds);
                 }
 
+                if (guard.Drop != DropStage.None)
+                {
+                    FallFromDrop(i, stepSeconds);
+                }
+
                 continue;
             }
 
@@ -180,6 +185,12 @@ public sealed partial class Guards
             if (guard.Breach != BreachStage.None)
             {
                 StepBreach(i, player, stepSeconds, events);
+                continue;
+            }
+
+            if (guard.Drop != DropStage.None)
+            {
+                StepDrop(i, player, stepSeconds, events);
                 continue;
             }
 
@@ -227,6 +238,10 @@ public sealed partial class Guards
             {
                 // Running from a grenade: nothing else gets a thought until he is clear or out of time.
             }
+            else if (!reacting && !Frozen && StepsAside(i))
+            {
+                // A train is due and he is on its line: out of the way first (Guards.Trains.cs).
+            }
             else if (!reacting && !Frozen && guard.TurnedOnHostage)
             {
                 // He has turned on his hostage and is counting (BRIEF §9): he stands, faces them, and does
@@ -256,7 +271,7 @@ public sealed partial class Guards
             }
 
             // No walking while a reaction plays, or while he is down on one knee.
-            Move(i, player, reacting || Frozen || guard.KneeLeft > 0f ? 0f : guard.WishSpeed, stepSeconds, events);
+            Move(i, player, reacting || Frozen || guard.KneeLeft > 0f || WaitsForTrain(i) ? 0f : guard.WishSpeed, stepSeconds, events);
         }
     }
 
