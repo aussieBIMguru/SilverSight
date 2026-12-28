@@ -232,6 +232,7 @@ public sealed partial class GameSim
         ShowInventory = input.IsHeld(CommandButtons.Inventory);
         StepBlasts(input, stepSeconds);
         StepTorch(input);
+        StepGoggles(input, stepSeconds);
 
         // At a terminal or a safe the controls go to it, and the body stands still. Whatever is still held
         // on getting up counts for nothing until it has been let go.
@@ -340,6 +341,7 @@ public sealed partial class GameSim
         StepAlarmRunsOut(stepSeconds);
         StepReception();
         StepChanges();
+        StepPower();
         StepTide(stepSeconds);
         StepStorm();
         StepBlizzard();

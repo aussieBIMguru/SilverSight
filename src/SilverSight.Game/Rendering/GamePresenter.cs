@@ -114,6 +114,10 @@ public sealed partial class GamePresenter : IDisposable
                     _level.NoteLampBroken(simEvent.Subject);
                     break;
 
+                case SimEventKind.PowerSwitched:
+                    _level.NotePowerSwitched();
+                    break;
+
                 case SimEventKind.Flash:
                     _lights.AddFlash(sim.Level, sim.State, simEvent.Position, simEvent.Amount);
                     break;
@@ -291,6 +295,7 @@ public sealed partial class GamePresenter : IDisposable
         _level.WaterY = sim.TideY;
         _level.SkyFlash = SkyFlash(sim);
         _level.Whiteout = sim.WhiteoutStrength;
+        _level.NightVision = request.FirstPerson ? sim.GogglesDown : 0f;
         _level.WithTheEye = sim.Jumping && request.FirstPerson ? camera.Eye - sim.ViewEye : N.Vector3.Zero;
         _level.Draw(target, camera, request.Look, _lights, sim.Seconds, sim.Figures, _effects, fieldOfView, sim.Guards, sim.Devices, sim.Thrown, sim.Weapons);
         int triangles = _level.TriangleCount;

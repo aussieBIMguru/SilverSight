@@ -106,8 +106,11 @@ public sealed partial class Guards
         bool outdoors = player.Room >= 0 && _level.Rooms[player.Room].Def.OpenSky;
         float rangeScale = 1f + ((outdoors ? Tuning.OutdoorDarkScale : Tuning.DarkScale) - 1f) * _playerDark;
         float timeScale = 0f;
+        // With the power cut there is next to nothing to see by, unless something is shining on them.
+        bool powerCut = player.Room >= 0 && _state.AmbientShare[player.Room] < 1f && _playerDark > 0.5f;
+        float cap = powerCut ? MathF.Min(SightCapMetres, Tuning.PowerCutSightMetres) : SightCapMetres;
         float torchScale = PlayerTorchSeenScale > 0f ? PlayerTorchSeenScale : 1f;
-        if (player.Alive && distance < MathF.Min(SightCapMetres, Tuning.SightMetres * Tuning.SenseRangeScale * rangeScale * torchScale) && distance > 0.01f)
+        if (player.Alive && distance < MathF.Min(cap, Tuning.SightMetres * Tuning.SenseRangeScale * rangeScale * torchScale) && distance > 0.01f)
         {
             // Where you are in his view: clear, at the edge, or out of it.
             Vector2 forward = new(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw));

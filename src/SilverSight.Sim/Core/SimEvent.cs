@@ -213,6 +213,10 @@ public enum SimEventKind
     JumpBegan,
     /// <summary>The parachute has opened.</summary>
     CanopyOpened,
+    /// <summary>A building's power went off, or came back: Subject is which cut, Amount 1 for on and 0 for off.</summary>
+    PowerSwitched,
+    /// <summary>The player's goggles pulled down (Amount 1) or pushed up (0).</summary>
+    GogglesSwitched,
 }
 
 /// <summary>One event.</summary>

@@ -52,6 +52,9 @@ public sealed class LevelView : IDisposable
     /// <summary>Trip bombs and ropes (R40), if the presenter has given it one.</summary>
     public ArmouryView? Armoury { get; set; }
 
+    /// <summary>How far down the player's goggles are, 0 to 1. Set before each draw.</summary>
+    public float NightVision { get; set; }
+
     /// <summary>The height of a tide's water now; far below everything where there is none. Set before each draw.</summary>
     public float WaterY { get; set; } = float.MinValue;
 
@@ -215,6 +218,24 @@ public sealed class LevelView : IDisposable
     }
 
     /// <summary>
+    /// A whole building's power has gone or come back: every room's light is out of date. Those in view are
+    /// baked at once and the rest a few a frame (<see cref="RoomsAFrame"/>), so that forty rooms at a blow
+    /// don't hold the picture up.
+    /// </summary>
+    public void NotePowerSwitched()
+    {
+        _stale = new bool[_level.Rooms.Count];
+        Array.Fill(_stale, true);
+        _anyStale = _spread = true;
+    }
+
+    // True while a power cut's rooms are being baked a few a frame.
+    private bool _spread;
+
+    /// <summary>Rooms out of view baked again in one frame after a power cut.</summary>
+    public const int RoomsAFrame = 2;
+
+    /// <summary>
     /// Re-bakes each room noted by <see cref="NoteLampBroken"/> once, and the doors. Returns how many rooms
     /// it baked.
     /// </summary>
@@ -228,9 +249,15 @@ public sealed class LevelView : IDisposable
         // Bodies on the floor keep the light they had; a lamp going out is when that has to be taken again.
         _figures.ForgetLight();
         int baked = 0;
+        int unseen = 0;
+        bool left = false;
         for (int i = 0; i < _stale.Length; i++)
         {
-            if (_stale[i])
+            if (_stale[i] && _spread && !_portals.IsVisible(i) && ++unseen > RoomsAFrame)
+            {
+                left = true;
+            }
+            else if (_stale[i])
             {
                 _stale[i] = false;
                 RebuildRoom(i);
@@ -243,7 +270,7 @@ public sealed class LevelView : IDisposable
             door.Relight(_level, _state);
         }
 
-        _anyStale = false;
+        _anyStale = _spread = left;
         return baked;
     }
 
@@ -289,6 +316,7 @@ public sealed class LevelView : IDisposable
         target.Begin(eyeFog.Colour);
         _world.SetCamera(View, Projection);
         _world.SetLook(look);
+        _world.SetNightVision(NightVision, (float)(simSeconds * 7.3 % 1.0));
         _world.SetWorld(Matrix.Identity);
         _world.SetTint(Vector3.One);
 

@@ -30,7 +30,7 @@ You come home and are given a name of your own: **Eagle**. ◆ He opens a file m
 | **Why the United Nations?** | The hostages are the noise. While the world watches the council chamber they copy one thing: every government's plan for where to go and whom to save if a disease gets loose. It is a list of targets, and of rivals for shelter | attack ◆, reason ◇ |
 | **What are the couriers carrying?** | Three sealed cold cases. You catch two | ◇ |
 | **What is the master plan?** | Release an engineered plague, wait it out underground, and own what is left | ◆ |
-| **Who leads them?** | The grey-haired man from the Embassy. In public he is a statesman the world trusts. **He was in the council chamber in COUNTER, and you rescued him** | ◆ |
+| **Who leads them?** | The grey-haired man from the Embassy. In public he is a statesman the world trusts. **He was in the council chamber in CHAMBERS, and you rescued him** | ◆ |
 
 ## 2. People
 
@@ -44,7 +44,7 @@ You come home and are given a name of your own: **Eagle**. ◆ He opens a file m
 
 **Barnaby Quill.** His workshop is gone after SIEGE, so he goes to ground. ◆ Until SUBWAY his gadgets come by post with no return address ◇, and he is on the radio only in RAID ◆.
 
-**Aurel Stroud, the right hand.** ◆ The man who does what the table decides. Soft-spoken, exact, never hurried; he corrects people's grammar while threatening them. Heard before he is seen: on a captured radio in SIEGE, over the loudspeakers in COUNTER, behind you in PLANE. He is seen only in BUNKER. ◆
+**Aurel Stroud, the right hand.** ◆ The man who does what the table decides. Soft-spoken, exact, never hurried; he corrects people's grammar while threatening them. Heard before he is seen: on a captured radio in SIEGE, over the loudspeakers in CHAMBERS, behind you in PLANE. He is seen only in BUNKER. ◆
 
 **The grey-haired man.** The head of the Meridian. ◆ Never named. Calm, kindly, sounds like somebody's favourite uncle.
 
@@ -88,7 +88,7 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 - **Quill breaks cover** ◆, on a channel of his own, and won't say where he is. A rival hacker, never named or heard, traces him, and near the end he goes silent.
 - **C** The guest list for the emergency session is in the vault with one name already ticked. **E** A seating plan of the council chamber, one chair ringed in pencil. **S** Etched in the vault door's glass.
 
-**4. COUNTER.** ◆ A decoy in a delegate's chair. The council is taken; you slip out behind the curtain and take the building back in the dark.
+**4. CHAMBERS.** ◆ The United Nations is held, and its leader is on television. In by the back, the power out from below, and the building taken back in the dark until one shot frees the hall. The man on the rostrum is hired, and thinks he is in charge.
 - *Turn:* the hostage-takers were never going to be paid. Someone was in the records room the whole time. ◇
 - **C** One of the men you rescue isn't frightened. He thanks you by wishing you a good evening, as a guest did at the Embassy. **E** The records room's sign-out sheet. **S** On that man's cufflink. ◆ Nothing on screen points him out.
 - *Stroud, on the loudspeakers:* "'Whom', Secretary-General. To *whom* are they listening."
@@ -122,7 +122,7 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 
 **12. RETREAT.** ◆ *A few years ago.* You are Sparrow, on a beach, on leave. The Registry rings: the Meridian is coming, and you are to let them have you, but it has to look real.
 - *Turn:* on the last headland a man thanks you for the exercise and mentions the snipers. "You agree to our terms? Fantastic. Welcome to the Meridian, Sparrow."
-- His back is to the sun. Whoever has COUNTER's evidence sees his face, and knows it: the man from the council. ◆
+- His back is to the sun. Whoever has CHAMBERS' evidence sees his face, and knows it: the man from the council. ◆
 
 **13. CELLS.** ◆ The Meridian's prison. A warped voice says it's Sparrow and your door opens.
 - *Turn:* the whole truth about SHADOW SPARROW, and why Hask lied. Sparrow can't come with you.
@@ -152,7 +152,7 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 
 | You did | What changes ◇ |
 |---|---|
-| **Found all 16 pieces of evidence** | He opens ENDGAME, and the first page is a photograph from COUNTER: him, being led to safety, by you |
+| **Found all 16 pieces of evidence** | He opens ENDGAME, and the first page is a photograph from CHAMBERS: him, being led to safety, by you |
 | **Found fewer** | The file stays shut |
 
 **Then the credits** (§6), and Act Two ends on the same title card as Act One.
@@ -202,7 +202,7 @@ A second reel, built as the first was ([`rounds/R37_CREDITS.md`](rounds/R37_CRED
 | Epilogue | **Both**, then the Meridian's four notes | |
 | Credits | **Both** | §6 |
 
-- **Quiet missions stay quiet while calm** (COUNTER, MANSION, AIRPORT until the chase, CELLS until you're armed, FLEDGLING): his riff on a muted string, low. The guitars arrive when you are seen. ◇
+- **Quiet missions stay quiet while calm** (CHAMBERS, MANSION, AIRPORT until the chase, CELLS until you're armed, FLEDGLING): his riff on a muted string, low. The guitars arrive when you are seen. ◇
 - **The Meridian's four piano notes** carry over unchanged.
 - **Two themes on one riff can still sound the same,** which Gavin has warned about before. The riff is shared; the hook, key, pace and lead instrument may not be.
 - Our own tunes, and no echo of any film, game or band.

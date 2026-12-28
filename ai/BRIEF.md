@@ -477,7 +477,7 @@ M10 to M12 are several rounds each, about one mission per round.
 | # | Milestone | Done when |
 |---|---|---|
 | **M14** | Armoury | Guards react better (R39); the Crimson 8, the suitcase gun and the new thrown things feel right in a test bay |
-| **M15** | Part 1 | SIEGE, STREETS, RAID, COUNTER, played, reviewed and on the desk behind a switch |
+| **M15** | Part 1 | SIEGE, STREETS, RAID, CHAMBERS, played, reviewed and on the desk behind a switch |
 | **M16** | Part 2 | SUBWAY to PLANE |
 | **M17** | Part 3 and the bonus | RETREAT to BUNKER, FLEDGLING |
 | **M18** | Finish | Epilogue, second credits, balance, version 2.0.0 |

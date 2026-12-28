@@ -65,6 +65,7 @@ public static class Bays
             : bay == Streets.Bay ? Streets.Build(out builderProblems)
             : bay == Raid.Bay ? Raid.Build(out builderProblems)
             : bay == ArmouryBay.Bay ? ArmouryBay.Build(out builderProblems)
+            : bay == BlackoutBay.Bay ? BlackoutBay.Build(out builderProblems)
             : Ending.TryParse(bay, out EndingScene scene, out EndingFacts facts) ? Ending.Build(scene, facts, out builderProblems)
             : HalcyonRig.Build(time, out builderProblems, guards: GuardsFor(bay, maxGuards));
         if (maxGuards >= 0)

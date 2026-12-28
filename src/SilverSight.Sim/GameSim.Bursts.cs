@@ -201,7 +201,7 @@ public sealed partial class GameSim
     {
         if (!PlayerDead)
         {
-            _whiteLeft = MathF.Max(_whiteLeft, seconds);
+            _whiteLeft = MathF.Max(_whiteLeft, seconds * (GogglesDown > 0.5f ? GogglesFlashScale : 1f));
         }
     }
 

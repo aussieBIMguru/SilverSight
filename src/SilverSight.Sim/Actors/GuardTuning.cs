@@ -62,6 +62,9 @@ public sealed partial record GuardTuning
     /// <summary>Beyond this he never notices you, in metres (lit, standing).</summary>
     public float SightMetres { get; init; } = 30f;
 
+    /// <summary>How far a guard makes anyone out in a building with its power cut, in metres, unless some light is on them. A first guess (R44).</summary>
+    public float PowerCutSightMetres { get; init; } = 6f;
+
     /// <summary>Distances and the seconds his notice takes to fill at each, lit and standing. Read as one curve.</summary>
     public float[] NoticeAtMetres { get; init; } = [3f, 8f, 15f, 25f, 30f];
 

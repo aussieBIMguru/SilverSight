@@ -62,6 +62,8 @@ public sealed class WorldEffect
     private readonly EffectParameter _lightColoursParameter;
     private readonly EffectParameter _facingLight;
     private readonly EffectParameter _facingAmount;
+    private readonly EffectParameter _nightVision;
+    private readonly EffectParameter _nightGrain;
     private readonly Vector4[] _lightPositions = new Vector4[MaxLights];
     private readonly Vector4[] _lightDirections = new Vector4[MaxLights];
     private readonly Vector4[] _lightColours = new Vector4[MaxLights];
@@ -94,6 +96,8 @@ public sealed class WorldEffect
         _lightColoursParameter = Parameter("LightColours");
         _facingLight = Parameter("FacingLight");
         _facingAmount = Parameter("FacingAmount");
+        _nightVision = Parameter("NightVision");
+        _nightGrain = Parameter("NightGrain");
         _lightsOn = true;
         SetLights([]);
         SetWorld(Matrix.Identity);
@@ -122,6 +126,15 @@ public sealed class WorldEffect
         _threePoint.SetValue(look.ThreePointFilter ? 1f : 0f);
         _fogEnabled.SetValue(look.FogEnabled ? 1f : 0f);
         _dither.SetValue(look.Dither ? 1f : 0f);
+    }
+
+    /// <summary>Night vision goggles over everything drawn from now on.</summary>
+    /// <param name="amount">0 for none, 1 for right down over the eyes.</param>
+    /// <param name="grain">A number from 0 to 1 that changes with every redraw, for the grain.</param>
+    public void SetNightVision(float amount, float grain)
+    {
+        _nightVision.SetValue(amount);
+        _nightGrain.SetValue(grain);
     }
 
     /// <summary>Sets the surface texture; its size feeds the three-point filter.</summary>

@@ -471,6 +471,15 @@ public sealed partial class SoundDirector : IDisposable
                     _player.Play(Sounds.Button, TorchClickVolume, pitch: simEvent.Amount > 0f ? 0.3f : 0.1f);
                     break;
 
+                case SimEventKind.GogglesSwitched:
+                    _player.Play(Sounds.Button, TorchClickVolume, pitch: simEvent.Amount > 0f ? 0.6f : 0.4f);
+                    break;
+
+                case SimEventKind.PowerSwitched:
+                    // The whole place letting go, or taking hold again.
+                    _player.Play(Sounds.DoorStop, 0.8f, pitch: simEvent.Amount > 0f ? -0.2f : -0.6f);
+                    break;
+
                 case SimEventKind.LampBroken:
                     Placed(sim, Sounds.LampBreak, simEvent.Position, SmallSoundMetres);
                     break;

@@ -1,0 +1,114 @@
+# R44: CHAMBERS
+
+*Written 27 Dec 2026 as COUNTER; renamed and rewritten 28 Dec 2026 from Gavin's own flow · Milestone M15, Act Two mission 4 ◆ · Unattended · Status: Building · After R43*
+
+## Goal
+
+`--bay chambers` is playable: into the United Nations in New York by the back during a hostage crisis, the building put out from below, its snipers and guards taken in the dark with night vision, and the hostages freed on one shot at the right second.
+
+## Settled questions
+
+| Question | Answer | By |
+|---|---|---|
+| Name | CHAMBERS, "as its set in and around a mock of the UN in New York during a hostage crisis" | Gavin |
+| Shape | The hall is in the middle of the map. You go round, under and over it, and into it last | Gavin |
+| Start | In by the back. **The decoy in a delegate's chair is dropped** | Gavin |
+| Below ground | A crisis room and its back area: the power, and a supplies room with the goggles and a silenced Longacre. Hack a way in; quiet in, "somewhat loud on the way back out" | Gavin |
+| Goggles | On the gadget button (G) for the whole mission | Gavin |
+| Upper levels | Snipers on either wing of the hall's upper seating, taken with the lights out | Gavin |
+| The hall | The leader marches up and down before a camera crew, hostages kneeling. A screen either side of the gold wall keeps them lit and shows him live | Gavin |
+| The rows | Guards marching among the seats, taken one by one in the dark | Gavin |
+| The shot | He stops you; the radio says shoot the screens; a marksman has the right one, you take the left on "3, 2, 1, now". Early or late and the hostages are shot. In time and they run, and it is a gunfight: "Night vision everyone... don't let them escape!" | Gavin |
+| Too early into the hall | You are seen, "Negotiations have ended", the hostages are shot, mission failed. You are told early, and the doors to it are ornamental timber and look like no others | Gavin |
+| The look | "something like the actual UN chamber" (his photograph) | Gavin |
+| Who is the leader? | A new hired man who thinks he is in charge. **Stroud is only heard**, correcting him | Gavin |
+| The hostages are shot: then what? | The mission ends, as with COUNTDOWN's missile (D-325) | Gavin |
+| How does the gunfight end? | The leader dead and the hostages clear, then out by the timber doors | Gavin |
+| Extra jobs, now that the power is everyone's | Free the staff; stop the records theft; no alarm and no hostage hurt; take the television tape | Gavin |
+| Which clearance has which? | Secret Agent: staff, records. Covert Agent: tape, no alarm and nobody hurt | Claude, default |
+| Is the grey-haired man still there? | Yes: one of those kneeling, and nothing points him out (D-225) | Gavin, 27 Dec |
+| The Secretary-General | Kneels with the rest. No separate stand-off: the screens are the stand-off now | Claude, default |
+| The emblem | Our own on the gold wall, never the UN's | Claude, default |
+| Opening the crisis room | Hold Use at its door panel for 6 s while a patrol goes by. G is the goggles' button, so nothing else may use it here | Claude, default |
+
+## The way through
+
+North is the stage. The hall takes the middle of the map on two levels; everything else is a ring round it and a floor under it.
+
+| Stage | Place | What happens | What ends it |
+|---|---|---|---|
+| 1 | **Loading bay and kitchens**, south-west, ground | In past a catering lorry. Hask: keep out of the hall. The first pair of timber doors is in sight at the end of the passage | The service stair, down |
+| 2 | **Back corridors**, basement | Lit. Patrols, cameras, two groups of **staff** in offices off the way | The crisis room's panel, hacked |
+| 3 | **The crisis room** | Maps, telephones, a wall of dead monitors, one showing the leader live. **The supplies room** behind it: goggles, `longacre_s`, `crimson8`, one suit of armour | Both picked up |
+| 4 | **Switch room**, at the back of it | **The power.** The whole building goes, but for the stage's screens on the broadcasters' own supply. Goggles on | The breaker |
+| 5 | **Back up, dark** | Men with torches come to see what has happened. A fight here costs nothing on Agent and Secret Agent | The public stair |
+| 6 | **Delegates' lounge and upper corridor** | The **records room** and its copier (the turn); the **broadcast booth** and its tape | The door to the west wing |
+| 7 | **West and east wings** | Balcony seating above the hall. The snipers watch the floor, not each other. A corridor behind the back wall joins the two | The last sniper |
+| 8 | **The hall** | In from the back. Men walk the rows, half blind; you see them. Crouched, the desks hide you | Every man in the rows down, then the front rows |
+| 9 | **The shot** | "That's close enough. Any closer and the world loses that little more stability, and Meridian's grasp tightens around the world." The radio, the count, the screen | The left screen, in time |
+| 10 | **The dark** | Hostages run for the side doors. The leader and his men put goggles on and come for you | The leader down, the hostages clear; out through the timber doors at the back |
+
+**Snipers:** one a wing on Agent, two on Secret and Covert Agent. **Men in the rows:** 4, 5, 6. **On the stage:** the leader, the camera crew (two hired men, unarmed, who lie down) and 3, 4, 5 more. First guesses.
+
+## Rules it needs
+
+| Rule | What |
+|---|---|
+| **Power cut** | One call in the sim puts out every lamp of the rooms it names and drops their own light with it, and can put it all back. A breaker, an objective or a script can each make it (`BACKLOG.md`: Act Three wants it). Guards without a torch then see 6 m |
+| **Night vision** | G, 0.5 s to pull down. Green, grain, the dark lifted; screens, torches and muzzle flashes bloom. A flashbang whites it out for 2 s. No battery. Never drawn over the HUD |
+| **Live pictures** | The two screens show the leader through the cameraman's lens as he is now: a second, small drawing of the scene. It goes dead with the screen |
+| **Forbidden ground** | The hall, by its floor and its timber doors, until the snipers are down. Its doors say so before you touch them: the prompt is NOT YET: SNIPERS ON THE HALL. Opened all the same, he has 1.5 s of line, and it is over |
+| **Seen in the rows** | A clock before they turn on the hostages: 7 s on Agent, 4 s on Secret Agent. All who saw you down in that time and it goes on. On Covert Agent it is over at once |
+| **The count** | He stops you at the front rows, whoever you are aiming at. Three beats of a second, then NOW, spoken and on screen. The left screen must go from 0.25 s before it to 3 s after (2 on Secret Agent, 1.2 on Covert Agent). The marksman takes the right one on the beat. Shooting the leader or a guard before it is early |
+| **Their goggles** | From then on they see you in the dark as well as you see them |
+
+## Mission
+
+| Agent | + Secret Agent | + Covert Agent |
+|---|---|---|
+| Find the goggles and the rifle; cut the power; take out the snipers; free the hostages; stop their leader; leave by the great doors | Free the staff; stop the records being copied | Take the broadcasters' tape; no alarm before the screens go; lose no hostage |
+
+Below Covert Agent up to two hostages may be lost in the run (one on Secret Agent).
+
+- **Turn:** the hostages are the noise. Somebody is upstairs copying every state's plan for a plague (`ACT2_STORY.md` §1).
+- **C** One of those kneeling is not frightened. Freed, he says "Good evening". **E** The records room's sign-out sheet. **S** His cufflink.
+- **Stroud**, on the loudspeakers: "'Whom', Secretary-General. To *whom* are they listening."
+- **The leader** needs a name and about eight lines: grand, pleased with his own voice, sure he will be paid. Claude's to draft, Gavin's to change.
+
+## Looks and sound
+
+After his photograph: a gold wall with a round emblem, slatted timber walls leaning in on either side with dark booth windows in them, a screen each side of the gold, a green-black stone rostrum on steps, rows of long pale desks with green tops and grey and blue chairs, a dome ringed with small lamps. **Timber doors** carved and double, brass-handled, used nowhere else in the level. After the power goes: black, and the stage lit blue by the screens.
+
+**Theme:** almost nothing while calm. A held string note, a pulse, Eaglet's riff a few notes at a time on one muted string. It stops dead for the count, and the riff comes back whole on the shot.
+
+## Risks, first
+
+1. The dark: baked light has never dropped across a building in one go. The rooms are baked again when lamps go, so the cost of forty at once is the question.
+2. The hall: one room some 40 m across with hundreds of seats, against 20,000 flat triangles and 5,000 shapes in view. Desks as long boxes, chairs as rows; the live picture draws part of it a second time.
+3. Forty things that can end the mission. Each says why.
+
+## Phases
+
+| # | Phase | Done when | Status |
+|---|---|---|---|
+| P0 | The dark, the goggles and a live screen, in a test bay | Seen in stills with and without; the frame is held | |
+| P1 | The hall and the ring round it, in grey: route, doors, stairs | A scripted player walks it end to end; bench in budget | |
+| P2 | Below ground and the upper floor: people, power, supplies, records, tape, staff | Reaches the last sniper on each clearance | |
+| P3 | The hall's rules: forbidden ground, the rows, the count, the run, the fight | Each can be won, and lost for a reason the screen gives | |
+| P4 | Dressing, theme, voices, dossier, the desk | Five stills that say "the United Nations", lit and dark | |
+| P5 | Hostile review, bots, balance | Findings dealt with | |
+
+## Done when
+
+- [ ] Every phase is done; 0 warnings; all tests pass
+- [ ] The dark is dark without the goggles and readable with them, at the default brightness
+- [ ] Every other level looks exactly as it did: stills compared
+- [ ] The hall can't be entered early without its line and its failure; the count can't be won early, late or by shooting anything else
+- [ ] A bot finishes on every clearance
+- [ ] Seen on screen, or listed as not seen
+
+## Progress log
+
+## Feedback
+
+## Result

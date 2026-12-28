@@ -1,10 +1,10 @@
 # R45: Act Two on the desk, and Part 1 reviewed
 
-*Written 27 Dec 2026 · Milestone M15 · Status: **P0 and P1 done early for SIEGE, with Gavin (27 Dec 2026)**; P2, the review, waits until Gavin has played STREETS to COUNTER*
+*Written 27 Dec 2026 · Milestone M15 · Status: **P0 and P1 done early for SIEGE, with Gavin (27 Dec 2026)**; P2, the review, waits until Gavin has played STREETS to CHAMBERS*
 
 ## Goal
 
-SIEGE to COUNTER are played from the desk as Act Two's first four cases, with their own dossiers and story pages, and each has been picked apart by a reviewer that didn't build it. Players of 1.0.0 see nothing yet.
+SIEGE to CHAMBERS are played from the desk as Act Two's first four cases, with their own dossiers and story pages, and each has been picked apart by a reviewer that didn't build it. Players of 1.0.0 see nothing yet.
 
 ## Settled questions
 

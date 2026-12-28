@@ -23,7 +23,7 @@ What Act Two is, what each mission asks for, and what has to be built. The plot 
 | 1 | **SIEGE** ◆ | The Registry under attack, before dawn | ARCHIVE, the same building | Trip bombs |
 | 2 | **STREETS** ◆ | City streets in the morning rush | VIENNA; mostly new | Stun grenades |
 | 3 | **RAID** ◆ | A Meridian operations base in an office block | TOWER | Smoke bomb |
-| 4 | **COUNTER** ◆ | UN headquarters, inside, at night | EMBASSY, TOWER; new hall | Night vision goggles |
+| 4 | **CHAMBERS** ◆ | UN headquarters, inside, at night | EMBASSY, TOWER; new hall | Night vision goggles |
 | | **Part 2: The hunt** | | | |
 | 5 | **SUBWAY** ◆ | Underground tunnels and a shut station | COUNTDOWN's trench, LAIR's rail | |
 | 6 | **TRIAL** ◆ | Quill's obstacle and gun run | WORKSHOP, the range | |
@@ -50,7 +50,7 @@ Each column adds to the ones before it. The tasks are Gavin's; which clearance e
 | 1 | SIEGE | Free Hask; reach the stacks; leave by the front door; lose no more than two hostages | Wipe the Registry's files; restart the surveillance system; lose no more than one | Take out the elite team in the vault; lose none |
 | 2 | STREETS | Reach the helipad; harm no more than two bystanders | Blow up the three comms vans | Harm no bystanders |
 | 3 | RAID | Take over the lifts; take the plans from the vault; leave by the roof | Copy the intel from a computer; sabotage the network servers | Reach lift control undetected; find the four extra intel files |
-| 4 | COUNTER | Collect the dead drop; free the council; save the Secretary-General | Cut the power; rescue the staff hostages | Clear the chamber without a hostage hurt or an alarm |
+| 4 | CHAMBERS | Find the goggles and the rifle; cut the power; take out the snipers; free the hostages; stop their leader | Free the staff; stop the records being copied | Take the broadcasters' tape; no alarm before the screens go; lose no hostage |
 | 5 | SUBWAY | Find Quill's base | Restore power to the signals | Never be seen by a patrol |
 | 6 | TRIAL | Finish the course inside the time | Hit every target; a shorter time | Beat Sparrow's time |
 | 7 | QUARRY | Reach the relay and copy its bearings; get out | Destroy the relay | Bring down a helicopter |
@@ -69,7 +69,7 @@ Each column adds to the ones before it. The tasks are Gavin's; which clearance e
 
 ### Missions 1 to 4
 
-The full briefs are the round files: [SIEGE](rounds/R41_SIEGE.md), [STREETS](rounds/R42_STREETS.md), [RAID](rounds/R43_RAID.md), [COUNTER](rounds/R44_COUNTER.md).
+The full briefs are the round files: [SIEGE](rounds/R41_SIEGE.md), [STREETS](rounds/R42_STREETS.md), [RAID](rounds/R43_RAID.md), [CHAMBERS](rounds/R44_CHAMBERS.md).
 
 ### Drafts for 5 to 16
 
@@ -127,7 +127,7 @@ One new button changes the weapon in your hand: silencer on or off for the Crims
 | **Trip bomb** (3) | SIEGE | Stick it on a wall or door frame; a beam crosses to the far side, up to 4 m. Any enemy sets it off, and so do you unless you **jump** it. Hold Use to take back one that hasn't gone off. Freed hostages step over it ◆ | `DeviceDef.Trip`, but placed anywhere |
 | **Stun grenade** (4) | STREETS | Everyone within 4.5 m with a clear line goes down, unhurt. A stunned bystander isn't a casualty ◇ | `TrapKind.Dazzle`, the grenade |
 | **Smoke bomb** (1) | RAID | Fills one room for about 8 s, thinning from 5 and gone by 10: a way through, or out of a corner ◆. Nobody sees in, out or through, and guards in it stop and wander | The Kettle's steam |
-| **Night vision goggles** | COUNTER | Green, grainy, and you see in the dark. Bright light and flashes white them out | New |
+| **Night vision goggles** | CHAMBERS | Green, grainy, and you see in the dark. Bright light and flashes white them out | New |
 | **Radar and scanner** | AIRPORT | Beeps faster as a courier gets nearer. Hold on a person to scan: right puts a small mark over them, wrong wastes a charge | New |
 
 Flashbangs are first found in RAID's armoury and issued from QUARRY on ◇. The suitcase gun is first issued in AIRPORT ◆.
@@ -144,7 +144,7 @@ In loud missions inside buildings, men on ropes **crash in through the windows**
 | **Fairness** | Always through windows you are facing or that are beside you, never behind. Nobody lands on you or on a hostage |
 | **Clever play** | A trip bomb across the landing catches them. Shoot the panes out first and they swing in without the crash, and you see them coming |
 | **How often** | Once or twice a mission, never twice the same way. It is a surprise only while it is rare |
-| **Where** | SIEGE, STREETS' last building, RAID. Later: AIRPORT's back rooms, MANSION if the alarm is up. Not underground, and not in COUNTER, where the quiet is the point |
+| **Where** | SIEGE, STREETS' last building, RAID. Later: AIRPORT's back rooms, MANSION if the alarm is up. Not underground, and not in CHAMBERS, where the quiet is the point |
 
 The crash is one of the game's big sounds: its own recipe, louder than a pane shot out.
 
@@ -178,9 +178,9 @@ Ordered by when it is first needed. "Has" is what Act One already built.
 | A crowd that runs from gunfire | STREETS | Cowering, `FleeTo` | Running clear, thinning out, coming back |
 | Pursuit along a line | STREETS | Parties, VIENNA's police | Agents who enter behind you and from side streets |
 | Shops with supplies | STREETS | Doors, pickups | Nothing but the places |
-| Lights cut for a whole building | COUNTER | Breakers, lamps that go out | Guards in the dark who can't see you; baked light dropping cleanly |
-| Night vision | COUNTER | | A shader mode and its white-out |
-| A hostage held at gunpoint | COUNTER | The captor's clock | A stand-off: a person as a shield, a lamp to shoot out, a moment in the dark |
+| Lights cut for a whole building | CHAMBERS | Breakers, lamps that go out | Guards in the dark who can't see you; baked light dropping cleanly |
+| Night vision | CHAMBERS | | A shader mode and its white-out |
+| A hostage held at gunpoint | CHAMBERS | The captor's clock | A count of three and one shot at a screen; hostages who run; live pictures on the screens |
 | Leaving by parachute | RAID | The ending's scripted camera | A jump off the edge and a short scene |
 | Trains you must avoid | SUBWAY | LAIR's works car kills on the rail | Two lines, a warning, nooks |
 | Timed course and pop-up targets | TRIAL | Range figures, clocks | Boards that turn, a scored time |
@@ -196,7 +196,7 @@ Ordered by when it is first needed. "Has" is what Act One already built.
 | Two acts on the desk | R45 | `Cases`, `CaseLadder`, saves | §6 |
 | A second reel and epilogue | R58 on | `CreditsReel`, `Ending` | Content |
 
-**Biggest risks:** the crowd and the drawing cost of STREETS (large, open, many people); the dark in COUNTER (baked light has never been dropped across a whole building); BUNKER's length.
+**Biggest risks:** the crowd and the drawing cost of STREETS (large, open, many people); the dark in CHAMBERS (baked light has never been dropped across a whole building); BUNKER's length.
 
 **The engine can't open a hole in a floor.** No skylight drops and no holes blown downward: every way down is a stair, a ladder or a ramp.
 
@@ -236,7 +236,7 @@ People, on top of [`LOOKS.md`](LOOKS.md) ◆ ("more guard and NPC/civilian looks
 | Milestone | Rounds | Done when |
 |---|---|---|
 | **M14** Armoury | R39 guards (already planned), R40 | The new guns and thrown things feel right in a test bay; Gavin has heard Eaglet's riff |
-| **M15** Part 1 | R41 to R44, R45 | SIEGE, STREETS, RAID and COUNTER played by Gavin, reviewed, and on the desk behind a switch |
+| **M15** Part 1 | R41 to R44, R45 | SIEGE, STREETS, RAID and CHAMBERS played by Gavin, reviewed, and on the desk behind a switch |
 | **M16** Part 2 | R46 to R52 | SUBWAY to PLANE |
 | **M17** Part 3 and the bonus | R53 to R57, then FLEDGLING | RETREAT to BUNKER, FLEDGLING |
 | **M18** Finish | after | Epilogue, credits, balance over the act, Act One's last line changed, version 2.0.0 |
@@ -260,7 +260,7 @@ One mission a round, in order, as Act One settled into. **R39 comes first ◇:**
 
 | Question | Answer |
 |---|---|
-| Is the grey-haired man one of COUNTER's hostages? | Yes, and nothing points him out |
+| Is the grey-haired man one of CHAMBERS' hostages? | Yes, and nothing points him out |
 | When is Act Two set? | Three years after Act One |
 | Is Sparrow unmasked? | Never |
 | What becomes of Sparrow? | Comes home, and is in the office scene |
@@ -273,7 +273,7 @@ One mission a round, in order, as Act One settled into. **R39 comes first ◇:**
 | Suitcase gun | From AIRPORT |
 | STREETS | The drafted route with a park added; the crowd runs at the first shot or blast |
 | RAID | Gavin's flow of 28 Dec: dock, parking decks, lift control, two caged fights in the lift, floors 10 to 13, out by parachute |
-| COUNTER | The drafted route; a man seen to fall starts a fight on a clock, and fails it on Covert; the stand-off is won by putting out the light |
+| CHAMBERS | Gavin's own route of 28 Dec 2026 (R44): in by the back, the power from below, the snipers, the rows, and one shot at a screen on a count. A man seen to fall starts a clock, and fails it on Covert |
 | TRIAL | A time limit at every clearance |
 | MANSION | A burglar, at night |
 | BUNKER | No checkpoint |

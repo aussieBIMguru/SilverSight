@@ -26,6 +26,8 @@ public sealed class LevelState
         PropGone = new bool[level.Props.Count];
         PropHits = new int[level.Props.Count];
         RoomGone = new bool[level.Rooms.Count];
+        AmbientShare = new float[level.Rooms.Count];
+        Array.Fill(AmbientShare, 1f);
         Steam = new float[level.Rooms.Count];
         Smoke = new float[level.Rooms.Count];
         MovingLightOff = new bool[level.MovingLights.Count];
@@ -117,6 +119,12 @@ public sealed class LevelState
 
     /// <summary>How far each door is open: 0 shut, 1 fully open.</summary>
     public float[] DoorOpen { get; }
+
+    /// <summary>
+    /// How much of its own light (<see cref="RoomDef.Ambient"/>) each room has: 1 as it was built, a few
+    /// hundredths with the building's power cut (<see cref="PowerCutDef"/>).
+    /// </summary>
+    public float[] AmbientShare { get; }
 
     /// <summary>Whether each lamp still works.</summary>
     public bool[] LampLit { get; }

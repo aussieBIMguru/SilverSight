@@ -272,7 +272,7 @@ Nothing is agreed beyond Gavin's lines, and nothing is to be built. Spoilers for
 - **The finale** breaks the pattern once: one mission that switches between them and ends with both in the room with the grey-haired man.
 - **The question of the act** isn't who he is, which a sharp player knows by then, but how two agents of an office that only keeps records bring down a man the world trusts.
 
-Already in the engine to start from: JUNGLE's allies, breakers and lamps, cameras and their recorder, doors unlocked by an objective. COUNTER (R44) adds a whole building going dark. Build that so a script or a radio call can trigger it, not only a breaker.
+Already in the engine to start from: JUNGLE's allies, breakers and lamps, cameras and their recorder, doors unlocked by an objective. CHAMBERS (R44) adds a whole building going dark. Build that so a script or a radio call can trigger it, not only a breaker.
 
 ## Guards as a group: left over from R39 (27 Dec 2026)
 

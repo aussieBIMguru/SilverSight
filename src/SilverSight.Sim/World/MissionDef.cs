@@ -296,6 +296,12 @@ public sealed record MissionDef(string Title)
     /// </summary>
     public string? SafeAfter { get; init; }
 
+    /// <summary>Whole buildings' lights that can be cut (CHAMBERS). Empty for none.</summary>
+    public PowerCutDef[] PowerCuts { get; init; } = [];
+
+    /// <summary>Night vision goggles, on the Gadget button (CHAMBERS); null for none.</summary>
+    public GogglesDef? Goggles { get; init; }
+
     /// <summary>A torch the player carries and switches with the Gadget button (CAVES); null for none.</summary>
     public TorchDef? Torch { get; init; }
 

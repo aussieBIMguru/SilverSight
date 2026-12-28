@@ -4,6 +4,7 @@
 // - Up to four moving or flashing lights per mesh, per pixel, on top of the baked light.
 // - Mipmaps chosen per pixel, so distant floors don't shimmer; texels with no alpha are holes.
 // - Smooth fog by distance from the eye.
+// - Night vision goggles: the dark lifted, green, with grain; anything bright burns out (R44).
 // - 15-bit colour with a 4x4 ordered dither, done per low-res pixel.
 // Switches are floats (0 or 1) so one technique covers every combination.
 
@@ -44,6 +45,10 @@ float MipLevels = 1;
 float MipBias = -0.5;
 float ThreePointFilter;
 float DitherEnabled;
+
+// Goggles: 0 off, 1 over the eyes; and a number that changes every redraw, for their grain.
+float NightVision = 0;
+float NightGrain = 0;
 
 Texture2D SurfaceTexture;
 sampler2D TextureSampler = sampler_state
@@ -130,6 +135,27 @@ float3 Quantise15Bit(float3 colour, float2 pixel)
     return floor(colour * 31.0 + threshold) / 31.0;
 }
 
+// A different number from 0 to 1 for every pixel and redraw.
+float Noise(float2 pixel)
+{
+    return frac(sin(dot(pixel + NightGrain * 61.7, float2(12.9898, 78.233))) * 43758.5453);
+}
+
+// What the goggles show: how bright a thing is and nothing of its colour, whatever little light there is
+// made more of, a light of their own that falls off from the eye, and white where it is too much.
+float3 ThroughGoggles(float3 surface, float3 light, float3 normal, float3 viewPosition, float2 pixel)
+{
+    float distance = length(viewPosition);
+    float facing = saturate(dot(normal, -viewPosition / max(distance, 0.001)));
+    float own = 0.5 * (0.45 + 0.55 * facing) * saturate(1.15 - distance / 46.0);
+    // A body stands out from the furniture: warm things show. Not the gun in hand, which is nearer than this.
+    own += 0.9 * FacingAmount * saturate((distance - 1.2) * 2.0) * saturate(1.3 - distance / 60.0);
+    float grey = dot(surface * (light * 1.7 + own), float3(0.35, 0.5, 0.15));
+    grey *= 0.86 + 0.28 * Noise(floor(pixel));
+    grey += 0.012;
+    return float3(0.16, 1.0, 0.30) * grey * 1.35 + saturate(grey - 0.55) * float3(1.0, 0.5, 1.0);
+}
+
 float4 MainPS(VertexOut input) : SV_TARGET
 {
     float lod = MipLevel(input.TexCoord);
@@ -170,6 +196,11 @@ float4 MainPS(VertexOut input) : SV_TARGET
     float distance = length(input.ViewPosition);
     float fog = saturate((distance - FogStart) / max(FogEnd - FogStart, 0.001)) * FogEnabled;
     colour = lerp(colour, FogColour, fog);
+
+    if (NightVision > 0.0)
+    {
+        colour = lerp(colour, ThroughGoggles(texColour.rgb, light, normal, input.ViewPosition, input.Position.xy), NightVision);
+    }
 
     if (DitherEnabled > 0.5)
     {
