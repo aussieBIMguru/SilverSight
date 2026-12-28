@@ -185,7 +185,8 @@ Ordered by when it is first needed. "Has" is what Act One already built.
 | Trains you must avoid | SUBWAY | LAIR's works car kills on the rail | Two lines, a warning, nooks |
 | Timed course and pop-up targets | TRIAL | Range figures, clocks | Boards that turn, a scored time |
 | Window ambush | R40, then SIEGE | Parties; panes that break | Men on ropes, a window that can be come through, the somersault. **Two things work the other way today:** a party waits until you are *not* looking, and TOWER's windows are rails painted as glass that nothing breaks |
-| Helicopters, men on ropes outdoors | QUARRY | The window ambush's ropes, movers | A long drop in the open; can be shot on it |
+| Men down ropes from above | SUBWAY, then QUARRY | The window ambush's ropes | A long straight drop from a vent or a moving point; can be shot on it (Gavin, 28 Dec 2026) |
+| Helicopters that bring them | QUARRY | STREETS' helicopter, movers; SUBWAY's rope drop | Coming in, hovering, leaving |
 | A fight that must not kill | UNDERWORKS | Corvane's duel in rounds | An enemy who withdraws |
 | Reading a crowd | AIRPORT | Civilians, small talk | The radar, the tag, a false tag |
 | Shots through a hull | PLANE | Glass that breaks | A pull towards the hole. Cut it if it fights back |

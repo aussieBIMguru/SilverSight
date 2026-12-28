@@ -170,6 +170,8 @@ After his photograph: a gold wall with a round emblem, slatted timber walls lean
 - **The fights are as they were:** 48 goes each with and without the new things gave 27 and 30 (Agent), 20 and 21 (Secret Agent), 37 and 36 (Covert Agent). Sixteen goes was too few to be steady, so the first two test rows now take 32.
 - 3700 tests, one skipped by design; 0 warnings. Looked at as stills. **Not heard:** the new lines.
 
+**28 Dec 2026, after those changes.** "All works perfectly, can close the round." Passed.
+
 ## Result
 
 CHAMBERS can be played from start to finish on all three clearances: `--bay chambers`, or the fourth case on Act Two's desk in a Debug build. It has been through its hostile review. A scripted player does the whole route with every objective, and a bot fights the two loud parts; no one bot does both together.

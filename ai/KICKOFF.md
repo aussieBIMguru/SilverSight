@@ -63,15 +63,16 @@ Planned 27 Dec 2026 ([`ACT2.md`](ACT2.md), [`ACT2_STORY.md`](ACT2_STORY.md)). Re
 | **[R41](rounds/R41_SIEGE.md)** | Act Two 1: SIEGE ◆. The Registry, roof to stacks and out | Opus (Gavin, 27 Dec 2026) | Done 27 Dec 2026; played and passed by Gavin |
 | **[R42](rounds/R42_STREETS.md)** | Act Two 2: STREETS ◆. A run through the city to a helicopter | Opus | Done 28 Dec 2026; played and passed by Gavin |
 | **[R43](rounds/R43_RAID.md)** | Act Two 3: RAID ◆. Loading dock, lift control, the lift, vault, roof | Opus | Done 28 Dec 2026; played by Gavin, his five points dealt with |
-| **[R44](rounds/R44_CHAMBERS.md)** | Act Two 4: CHAMBERS ◆. The council, in the dark | Fable | Done 28 Dec 2026; played by Gavin, his points dealt with |
-| **[R45](rounds/R45_ACT_TWO_DESK.md)** | Act Two on the desk behind a switch (**done for SIEGE, 27 Dec**); the first four reviewed | Opus | Gavin has played the four |
-| R46 to R52 | SUBWAY, TRIAL, QUARRY, MANSION, UNDERWORKS, AIRPORT, PLANE | Fable | One at a time, each from Gavin's answers to "To settle" in `ACT2.md` §2 |
+| **[R44](rounds/R44_CHAMBERS.md)** | Act Two 4: CHAMBERS ◆. The council, in the dark | Fable | Done 28 Dec 2026; played and passed by Gavin |
+| **[R45](rounds/R45_ACT_TWO_DESK.md)** | Act Two on the desk behind a switch (**done for the first four**); the first four reviewed together | Opus | The review is still to do; Gavin went on to SUBWAY first (D-350) |
+| **[R46](rounds/R46_SUBWAY.md)** | Act Two 5: SUBWAY ◆. Between the trains to Quill's door | | Planned 28 Dec 2026; **waiting for Gavin's answers on the layout** |
+| R47 to R52 | TRIAL, QUARRY, MANSION, UNDERWORKS, AIRPORT, PLANE | Fable | One at a time, each from Gavin's answers to "To settle" in `ACT2.md` §2 |
 | R53 to R57 | RETREAT, CELLS, BASE, SURFACE, BUNKER | Fable | The same |
 | R58 on | FLEDGLING, the epilogue, the second credits, balance, release 2.0.0 | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
 
-R46 on aren't written yet, on purpose. Every level has a one-word code name (D-134). Before starting any round, check `ai/` for files another session has added (`workflows/ROUND_START.md`, step 0).
+R47 on aren't written yet, on purpose. Every level has a one-word code name (D-134). Before starting any round, check `ai/` for files another session has added (`workflows/ROUND_START.md`, step 0).
 
 ## Rules for every round
 
