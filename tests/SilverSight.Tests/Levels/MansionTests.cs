@@ -131,11 +131,14 @@ public sealed class MansionTests
             sim.Guards.OnSlashed(figure, sim.Player.Position, 500f, sim.Seconds, sim.Events, 500f);
         }
 
+        bool Red() => Enumerable.Range(0, sim.Level.Lamps.Count).Any(i => sim.Level.Lamps[i].Def.Id.StartsWith("warn.", StringComparison.Ordinal) && sim.State.LampLit[i]);
+        Assert.True(Red());
         Run(sim, 0.2f);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("snipers"));
         StandAt(sim, 6.5f, Mansion.AtticY, 29f);
         UseAt(sim, new Vector3(41.9f, Mansion.UpperY, 4f), new Vector3(43.08f, Mansion.UpperY + 1.3f, 4f), Mansion.AlarmsSeconds + 0.5f);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("alarms"));
+        Assert.False(Red());
         StandAt(sim, 14.2f, Mansion.UpperY, 26.9f);
         StandAt(sim, 39.6f, 0f, 23f);
         StandAt(sim, 6.6f, 0f, 7.2f);

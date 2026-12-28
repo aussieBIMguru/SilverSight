@@ -118,8 +118,8 @@ public static partial class Mansion
     {
         // Moonlight through windows, and the few lamps left on: a man walking his round goes from one to the next.
         b.BareLamp("foyer.moon", Foyer, new Vector3(22f, 6.4f, 9f), Moon, 13f);
-        b.Lamp("foyer.lamp", FoyerEast, new Vector3(26f, 2.6f, 19f), Low, 6f);
-        b.Lamp("foyer.lamp.w", FoyerWest, new Vector3(18f, 2.6f, 19f), Low, 6f);
+        b.Lamp("foyer.lamp", FoyerEast, new Vector3(26f, UpperCeiling - 0.2f, 19f), Low, 9f);
+        b.Lamp("foyer.lamp.w", FoyerWest, new Vector3(18f, UpperCeiling - 0.2f, 19f), Low, 9f);
         foreach ((string id, string low, string high, float x, float z) in ((string, string, string, float, float)[])
         [
             ("nw", RingNorth, UpperNorth, 14f, 6.2f), ("se", RingSouth, UpperSouth, 30f, 23.8f), ("sw", RingSouth, UpperSouth, 14f, 23.8f), ("e", RingEast, UpperEast, 30f, 12f),
@@ -127,6 +127,11 @@ public static partial class Mansion
         {
             b.Lamp($"ring.{id}.g", low, new Vector3(x, Ceiling - 0.2f, z), Low, 6.5f);
             b.Lamp($"ring.{id}.u", high, new Vector3(x, UpperCeiling - 0.2f, z), Low, 6.5f);
+        }
+
+        foreach ((string id, string room, Vector3 at) in FloorLamps)
+        {
+            b.Lamp(id, room, at, Red, 4.5f, breakable: false);
         }
 
         b.Lamp("vestibule.lamp", Vestibule, new Vector3(22f, Ceiling - 0.2f, 2f), Low, 5f);
@@ -150,6 +155,13 @@ public static partial class Mansion
         b.BareLamp("attic.moon", Attic, new Vector3(6.5f, AtticY + 1.6f, 30.6f), Moon * 1.5f, 10f);
         b.Lamp("attic.lamp.s", Attic, new Vector3(27f, AtticCeiling - 0.2f, 18f), Low, 9f);
     }
+
+    /// <summary>The red lamps that say the ground floor is live: at the head of the stair, and by every way on from the foot of it.</summary>
+    private static readonly (string Id, string Room, Vector3 At)[] FloorLamps =
+    [
+        ("warn.landing", UpperSouth, new Vector3(22f, UpperCeiling - 0.2f, 23.4f)), ("warn.n", RingNorth, new Vector3(22f, Ceiling - 0.2f, 7.2f)), ("warn.w", RingWest, new Vector3(14f, Ceiling - 0.2f, 10f)),
+        ("warn.sw", RingSouth, new Vector3(18f, Ceiling - 0.2f, 24.6f)), ("warn.e", RingEast, new Vector3(30f, Ceiling - 0.2f, 19f)), ("warn.salon", Salon, new Vector3(15f, Ceiling - 0.2f, 30.6f)),
+    ];
 
     private static void LightBasement(LevelBuilder b)
     {

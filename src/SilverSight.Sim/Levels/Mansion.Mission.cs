@@ -66,7 +66,7 @@ public static partial class Mansion
         Hask("The arbour, left of the house. Up the trellis, then the ivy, and in at the attic.") with { Rooms = [GardenNorthWest, GardenNorth, GardenNorthEast] },
         Hask("Quietly. There are people asleep under you, and not all of them are paid to be there.") with { Rooms = [Attic] },
         Hask("The floors downstairs are wired. Their men have the right shoes, and you haven't.") with { Rooms = [AtticFoot, UpperNorth], UnlessDone = "alarms" },
-        Hask("The switch is in the security room, on the east side.") with { Rooms = [AtticFoot, UpperNorth], UnlessDone = "alarms" },
+        Hask("The switch is in the security room, on the east side. Wait for the red lamps to go out.") with { Rooms = [AtticFoot, UpperNorth], UnlessDone = "alarms" },
         Hask("Not the stairs. Not until that floor is off.") with { Rooms = [UpperSouth], UnlessDone = "alarms" },
         Hask("The study is on the west side, by the front. Start there.") with { WhenDone = "alarms", AfterSeconds = 5f },
         // He is a beat too quick about it, and nobody says a name.
@@ -116,7 +116,7 @@ public static partial class Mansion
         Senses = new SensesDef { SightMetres = NightSightMetres },
         RadioTakesTurns = true,
         AlarmSeconds = 60f,
-        Pressure = new PressureDef(Wired, "alarms"),
+        Pressure = new PressureDef(Wired, "alarms") { Lamps = [.. FloorLamps.Select(lamp => lamp.Id)] },
         Hack = new HackDef([new HackStep(Cliche, Bust)], WayOpen) { BeginsWithin = 3f },
         Unlocks = [new UnlockDef("way", Bookcase, GroundY) { Opens = true, Message = "THE BOOKCASE MOVES" }],
         Cues = Cues,

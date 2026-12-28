@@ -23,4 +23,7 @@ public sealed record PressureDef(string[] Rooms, string Until)
 {
     /// <summary>What the screen says as one is trodden on.</summary>
     public string Message { get; init; } = "PRESSURE FLOOR";
+
+    /// <summary>Ids of the lamps that say the floors are live. They go out when it is shut off.</summary>
+    public string[] Lamps { get; init; } = [];
 }

@@ -46,7 +46,7 @@ UNDERWORKS itself. Biting, or hurting, any animal. Swimming.
 | P0 | **The unknowns first:** a dog that follows a trail, barks, loses it and is never harmed; a floor that rings when trodden on until shut off; a bookcase that opens to a switch in a bust | Each has a test | Done |
 | P1 | The ground: rise, gardens, greenhouse, house on four levels, basement, all walkable | A walk from start to end; inside the drawing budget | Done, budget still to measure |
 | P2 | People, objectives, radio, sniping | Bots do every stretch at each clearance; every objective met and failed | Done |
-| P3 | Dressing, textures, light, theme, voices, the desk | Stills looked at | |
+| P3 | Dressing, textures, light, theme, voices, the desk | Stills looked at | Done |
 | P4 | Hostile review, fixes, write-up | Findings dealt with | |
 
 ## Risks
@@ -70,6 +70,8 @@ UNDERWORKS itself. Biting, or hurting, any animal. Swimming.
 **P1 (28 Dec 2026).** The ground: a rise outside the wall, six gardens either side of a canal, a terrace, the leads over the greenhouse; the house on a ring round a two-storey foyer, with an attic; ten rooms underneath, behind the study's bookcase. Furnished and lit. 19 tests: every stretch walks, and each marksman's place can be seen from the rise (two could not, and were moved). Stills looked at. Not yet drawn: dogs.
 
 **P2 (28 Dec 2026).** Twenty-six people, two dogs, two cameras, ten objectives, the radio. Bots (`MansionBotTests`): the rifles from the rise on each clearance; four stretches fought on each clearance, 12 runs apiece; the same four crouched and silenced on Covert, 24 runs apiece, at least 4 asked. The bots moved things: the gate opened on two torches' faces (a hedge inside it), the attic's smoker looked at the window, a camera shut the only quiet way to the security room, and three men below looked straight at the doors. Guards see 24 m at night, not 30. All first guesses.
+
+**P3 (28 Dec 2026).** The dogs have a body, a walk, a sit, a lead, a bark and a whine; biscuits can be held and thrown. The theme is Eaglet's riff in an eighth key at 88, over a clock (nobody has heard it). Seventeen radio lines have clips. The desk entry, the story page and the hidden evidence (the place card) are in. Red lamps say the ground floor is live, and go out with it. The gardens and house were made brighter; the wood was not, because a lit wood gave the player away to the marksmen before a shot. Bench: every view under 3.2 ms at p99 and inside both budgets.
 
 ## Feedback
 
