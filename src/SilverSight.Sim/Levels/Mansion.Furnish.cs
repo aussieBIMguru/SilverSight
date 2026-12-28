@@ -90,6 +90,10 @@ public static partial class Mansion
         b.Prop("guest.table", Guest, new Vector3(42.4f, UpperY, 13.2f), new Vector3(43.2f, UpperY + 0.7f, 14f), "wood_polished", 0.8f);
         b.Prop("guest.desk", Guest, new Vector3(36f, UpperY, 12.4f), new Vector3(38f, UpperY + 0.8f, 13.1f), "wood_polished", 1.2f);
 
+        // On the landing: something to get down behind on each side of it.
+        b.Prop("landing.chest.n", UpperNorth, new Vector3(21f, UpperY, 4.55f), new Vector3(22.8f, UpperY + 1.2f, 5.25f), "wood_polished", 1.2f);
+        b.Prop("landing.chest.e", UpperEast, new Vector3(31.25f, UpperY, 13f), new Vector3(31.95f, UpperY + 1.2f, 14.8f), "wood_polished", 1.2f);
+
         // The store and the linen room: shelves in rows, to go round.
         b.Prop("store.shelf.1", UpperStore, new Vector3(3f, UpperY, 23f), new Vector3(3.6f, UpperY + 2f, 28f), "shelf_goods", 2f);
         b.Prop("store.shelf.2", UpperStore, new Vector3(7f, UpperY, 25f), new Vector3(7.6f, UpperY + 2f, 30f), "shelf_goods", 2f);

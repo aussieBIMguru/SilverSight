@@ -16,6 +16,9 @@ public static partial class Mansion
     /// <summary>The cameras over the upper landing, and the box in the security room that feeds them.</summary>
     public static IReadOnlyList<string> Cameras { get; } = ["cam.landing.n", "cam.landing.s"];
 
+    /// <summary>How far anybody at the house sees by night, in metres: not from the canal to the attic's window. A first guess.</summary>
+    public const float NightSightMetres = 24f;
+
     private const string FromSecret = "secret", FromCovert = "covert", Outdoors = "guard", House = "security", Below = "guard";
     private const float FaceNorth = 0f, FaceWest = 90f, FaceSouth = 180f, FaceEast = -90f;
 
@@ -36,8 +39,8 @@ public static partial class Mansion
 
         // The gardens. The first dog goes round the north side, where the arbour is; the second has the south.
         Man(b, "handler.1", GardenNorth, (17f, 47f), FaceWest, "agent", Outdoors, true, (GardenNorthWest, 0f, 53f, FaceSouth), (GardenNorthWest, 6f, 38f, FaceEast), (GardenNorth, 28f, 41f, FaceSouth));
-        Man(b, "handler.2", GardenSouth, (28f, 70f), FaceWest, FromSecret, Outdoors, true, (GardenSouthWest, 6f, 72f, FaceNorth), (GardenSouthWest, 6f, 63.4f, FaceEast), (GardenSouthEast, 42f, 63.4f, FaceSouth));
-        Man(b, "torch.s", GardenSouth, (17f, 63.4f), FaceSouth, "agent", Outdoors, true, (GardenSouth, 28f, 63.4f, FaceSouth));
+        Man(b, "handler.2", GardenSouthEast, (42f, 68f), FaceNorth, FromSecret, Outdoors, true, (GardenSouthEast, 42f, 63.4f, FaceNorth), (GardenSouthWest, 6f, 63.4f, FaceNorth), (GardenSouthWest, 6f, 72f, FaceWest));
+        Man(b, "torch.s", GardenSouth, (17f, 63.4f), FaceNorth, "agent", Outdoors, true, (GardenSouth, 28f, 63.4f, FaceSouth));
         Man(b, "torch.e", GardenNorthEast, (40f, 54f), FaceSouth, "agent", Outdoors, true, (GardenNorthEast, 50f, 42f, FaceWest));
         Man(b, "torch.t", TerraceEast, (38f, 36f), FaceSouth, "agent", Outdoors, true, (TerraceWest, 14f, 36.4f, FaceSouth));
 
@@ -45,7 +48,7 @@ public static partial class Mansion
         Man(b, "upper.walk", UpperNorth, (22f, 6.2f), FaceSouth, "agent", House, true, (UpperWest, 14f, 15f, FaceEast), (UpperSouth, 22f, 24f, FaceNorth), (UpperEast, 30f, 15f, FaceWest));
         Man(b, "security.watch", Security, (38f, 1.9f), FaceNorth, "agent", House, false);
         Man(b, "upper.second", UpperSouth, (28f, 24f), FaceWest, FromSecret, House, true, (Master, 22f, 29f, FaceSouth));
-        Man(b, "attic.smoker", Attic, (33f, 28f), FaceWest, FromCovert, House, true, (Attic, 28f, 14f, FaceNorth));
+        Man(b, "attic.smoker", Attic, (37f, 26f), FaceEast, FromCovert, House, true, (Attic, 30f, 14.4f, FaceNorth));
         b.Asleep(Sleepers[0], BedNorth, new Vector3(1.2f, UpperY + 0.55f, 3.8f), FaceWest, "coat_man");
         b.Asleep(Sleepers[1], Guest, new Vector3(42.8f, UpperY + 0.55f, 15.8f), FaceEast, "coat_woman");
 
@@ -56,14 +59,14 @@ public static partial class Mansion
         Man(b, "morning.watch", Morning, (9f, 14f), FaceWest, FromSecret, House, true, (Greenhouse, 10.6f, 24.4f, FaceSouth));
 
         // Underneath.
-        Man(b, "cellar.watch", Cellar, (11.6f, 12f), FaceSouth, "agent", Below, false, (Cellar, 11.6f, 20.6f, FaceWest));
+        Man(b, "cellar.watch", Cellar, (11.6f, 20.8f), FaceSouth, "agent", Below, false, (Cellar, 2f, 20.8f, FaceSouth));
         Man(b, "crates.watch", Crates, (8f, 24.4f), FaceEast, "agent", Below, false, (Crates, 5.4f, 29.6f, FaceNorth));
-        Man(b, "spine.watch", Spine, (15.5f, 6f), FaceSouth, FromSecret, Below, false, (Spine, 15.5f, 27f, FaceNorth));
+        Man(b, "spine.watch", Spine, (15.5f, 6f), FaceNorth, FromSecret, Below, false, (Spine, 15.5f, 30f, FaceSouth));
         Man(b, "ops.1", Operations, (22f, 6f), FaceNorth, "agent", Below, false);
         Man(b, "ops.2", Operations, (27.4f, 9f), FaceWest, "agent", Below, false, (Quarters, 34f, 9f, FaceSouth));
-        Man(b, "stores.1", Stores, (24.6f, 20f), FaceNorth, "agent", Below, false, (Stores, 24.6f, 15.6f, FaceSouth));
+        Man(b, "stores.1", Stores, (30f, 19.4f), FaceEast, "agent", Below, false, (Stores, 24.6f, 15.2f, FaceNorth));
         Man(b, "quarters.1", Quarters, (36.6f, 10.8f), FaceSouth, FromSecret, Below, false);
-        Man(b, "table.1", TableRoom, (34.8f, 27.5f), FaceWest, "agent", Below, false);
+        Man(b, "table.1", TableRoom, (35.6f, 30.4f), FaceEast, "agent", Below, false, (TableRoom, 20f, 30.4f, FaceSouth));
 
         // Who comes when the alarm goes: two from the front door, and two more from the linen room above.
         for (int i = 0; i < 2; i++)

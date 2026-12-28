@@ -34,7 +34,7 @@ public static partial class Mansion
             Says = new DeviceWords("SHUT OFF THE ALARMS", "OFF", "THE ALARMS AND THE FLOOR ARE OFF"),
         });
         b.Device(new DeviceDef { Id = CameraBox, Room = Security, Position = new Vector3(43.08f, UpperY + 1.3f, 8f), Kind = DeviceKind.BreakerBox, Links = [.. Cameras] });
-        b.Device(new DeviceDef { Id = Cameras[0], Room = UpperNorth, Position = new Vector3(31.8f, UpperY + 2.8f, 4.7f), Kind = DeviceKind.Camera, YawDegrees = 100f, SweepDegrees = 40f, RangeMetres = 12f });
+        b.Device(new DeviceDef { Id = Cameras[0], Room = UpperWest, Position = new Vector3(12.3f, UpperY + 2.8f, 8.3f), Kind = DeviceKind.Camera, YawDegrees = 200f, SweepDegrees = 40f, RangeMetres = 12f });
         b.Device(new DeviceDef { Id = Cameras[1], Room = UpperSouth, Position = new Vector3(12.2f, UpperY + 2.8f, 25.3f), Kind = DeviceKind.Camera, YawDegrees = -80f, SweepDegrees = 40f, RangeMetres = 12f });
         b.Button("alarm.upper", UpperEast, new Vector3(31.97f, UpperY + 1.3f, 20f), ButtonAction.Alarm, "button_hurt");
         b.Button("alarm.ground", RingEast, new Vector3(31.97f, 1.3f, 17f), ButtonAction.Alarm, "button_hurt");
@@ -111,6 +111,7 @@ public static partial class Mansion
         Loadout = [new LoadoutItem("crimson8"), new LoadoutItem("longacre_s"), new LoadoutItem("biscuit"), new LoadoutItem("camera")],
         Kit = [ItemKind.Camera],
         TargetSeconds = 900f,
+        Senses = new SensesDef { SightMetres = NightSightMetres },
         RadioTakesTurns = true,
         AlarmSeconds = 60f,
         Pressure = new PressureDef(Wired, "alarms"),

@@ -72,6 +72,9 @@ public static partial class Mansion
         b.Prop("wall.far.w", GardenSouthWest, new Vector3(-12f, 0f, 79.6f), new Vector3(12f, 2.8f, 80f), "wall_stone", 2.4f);
         b.Prop("wall.far.e", GardenSouthEast, new Vector3(32f, 0f, 79.6f), new Vector3(56f, 2.8f, 80f), "wall_stone", 2.4f);
 
+        // Just inside the gate: something to get behind before anything else.
+        Hedge(GardenSouth, 19f, 76.4f, 25f, 77.4f);
+
         // South of the water: two rows of hedges with the path between them.
         Hedge(GardenSouth, 14f, 73f, 19.5f, 74.2f);
         Hedge(GardenSouth, 24.5f, 73f, 30f, 74.2f);
