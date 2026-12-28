@@ -26,4 +26,7 @@ public sealed record PressureDef(string[] Rooms, string Until)
 
     /// <summary>Ids of the lamps that say the floors are live. They go out when it is shut off.</summary>
     public string[] Lamps { get; init; } = [];
+
+    /// <summary>Ids of the alarm buttons and cameras that go dead with it, for good. An alarm that is ringing stops.</summary>
+    public string[] Bells { get; init; } = [];
 }

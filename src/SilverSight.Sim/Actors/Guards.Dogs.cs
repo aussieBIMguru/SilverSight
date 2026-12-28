@@ -35,6 +35,20 @@ public sealed partial class Guards
         GoTo(index, point, speed);
     }
 
+    /// <summary>The dog has stopped to eat: he comes up to it and stands there until it has done.</summary>
+    public void WaitForDog(int index, Vector3 point, int room, float speed)
+    {
+        Vector3 mine = BodyOf(index).Position;
+        FollowDog(index, point, room, speed);
+        if (Vector2.Distance(new Vector2(point.X, point.Z), new Vector2(mine.X, mine.Z)) < WaitsWithinMetres)
+        {
+            Halt(index);
+            Face(index, point);
+        }
+    }
+
+    private const float WaitsWithinMetres = 1.6f;
+
     /// <summary>The dog has lost it: he has one look round where the trail ends, and goes back to his round.</summary>
     public void DogLostIt(int index)
     {

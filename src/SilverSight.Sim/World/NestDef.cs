@@ -42,6 +42,12 @@ public sealed record NestDef(NestKind Kind)
     /// </summary>
     public float DarkAbove { get; init; } = 0.55f;
 
+    /// <summary>
+    /// Seconds a marksman looks for whoever just missed him, or hit him and left him standing: for that long he finds them
+    /// whatever the light and whichever way he was faced, however quiet the gun. 0 for one who doesn't notice (SHIPYARD's).
+    /// </summary>
+    public float WokenSeconds { get; init; }
+
     /// <summary>A marksman's seconds of aim, glint showing and beam on you, before he fires.</summary>
     public float AimSeconds { get; init; } = 1.5f;
 

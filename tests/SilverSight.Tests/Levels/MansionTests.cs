@@ -182,6 +182,6 @@ public sealed class MansionTests
     {
         GameSim sim = Begin(Difficulty.All.Single(difficulty => difficulty.Name == clearance), frozen: false);
         Assert.Equal(marksmen, sim.Guards.All.Count(guard => guard.Def.Nest is not null && !sim.Figures.States[guard.Figure].Absent));
-        Assert.Equal(dogs, sim.Dogs.Count(dog => dog.Handler >= 0 && !sim.Figures.States[sim.Guards.All[dog.Handler].Figure].Absent));
+        Assert.Equal(dogs, sim.Dogs.Count(dog => dog.Handler >= 0));
     }
 }

@@ -55,7 +55,7 @@ public sealed partial class GameSim
         for (int i = 0; i < breaches.Length; i++)
         {
             BreachDef breach = breaches[i];
-            if (_breaches[i] == BreachWait.Idle && (PlayerWithin(breach.Box, breach.Heights) || (breach.After is string id && Mission.StateOf(id) == ObjectiveState.Done)))
+            if (_breaches[i] == BreachWait.Idle && (!breach.OnceAlarmed || Guards.NextWave > 0) && (PlayerWithin(breach.Box, breach.Heights) || (breach.After is string id && Mission.StateOf(id) == ObjectiveState.Done)))
             {
                 _breaches[i] = BreachWait.Waiting;
                 _breachSince[i] = Seconds;

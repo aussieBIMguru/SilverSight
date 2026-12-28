@@ -47,7 +47,7 @@ UNDERWORKS itself. Biting, or hurting, any animal. Swimming.
 | P1 | The ground: rise, gardens, greenhouse, house on four levels, basement, all walkable | A walk from start to end; inside the drawing budget | Done, budget still to measure |
 | P2 | People, objectives, radio, sniping | Bots do every stretch at each clearance; every objective met and failed | Done |
 | P3 | Dressing, textures, light, theme, voices, the desk | Stills looked at | Done |
-| P4 | Hostile review, fixes, write-up | Findings dealt with | |
+| P4 | Hostile review, fixes, write-up | Findings dealt with | Done |
 
 ## Risks
 
@@ -73,6 +73,24 @@ UNDERWORKS itself. Biting, or hurting, any animal. Swimming.
 
 **P3 (28 Dec 2026).** The dogs have a body, a walk, a sit, a lead, a bark and a whine; biscuits can be held and thrown. The theme is Eaglet's riff in an eighth key at 88, over a clock (nobody has heard it). Seventeen radio lines have clips. The desk entry, the story page and the hidden evidence (the place card) are in. Red lamps say the ground floor is live, and go out with it. The gardens and house were made brighter; the wood was not, because a lit wood gave the player away to the marksmen before a shot. Bench: every view under 3.2 ms at p99 and inside both budgets.
 
+**P4 (29 Dec 2026).** Reviewed by an agent told to break it: 12 findings and some small ones. The worst was the arbour's roof, which stopped every climb and put the player through the greenhouse wall; no test had climbed it. All dealt with, each with a test that was seen to fail with its fix undone (`MansionReviewTests`, `DogTests`): no dog without its handler; shutting the alarms off stops a ringing one and deadens the house's buttons and cameras; the upstairs rule goes by where the player is, and counts cameras; a silenced shot from over 35 m is not placed; a miss or a wound makes a marksman look, aim for 2.4 s and fire for 38; no wave steps out beside the player; men come through the study's windows if the alarm has rung; a handler waits while his dog eats; dogs go round hedges; a man in the sights can be shot with his dog behind him; guests may not be hurt on any clearance. The gardens now count as dark where they look dark (SHIPYARD's numbers). Bots: quiet play is now run on all three clearances. The rifle comes along into the house after all, and the snipers must be dealt with: a default changed, not a fault.
+
 ## Feedback
+
+**Gavin's first play, 29 Dec 2026** (the build before the review's fixes):
+
+- "the mansion needs to appear ore stately from outside with an articulated roof"
+- "climbing the arbor bugs out and you fall into the greenhouse partway up"
+- "there arent guards in the attic, which i guess is ok?"
+- "there is only one dog and it doesnt seem to make much of a difference overall. Its whine sounds weird. Maybe it just runs off if its owner is dispatched"
+- "the manor itself felt a bit underdecorated, some sparse bedrooms and no bathrooms etc"
+- "too much body armor again"
+- "the underground area looked quite barren and concretey, should feel more like a base of operations"
+- "maybe the ground floor glows red in tiles sutbley to show its alarmed during that state?"
+- "maybe theres security cameras to take out as well with shots on the way to the security room"
+- "felt like not much in the way of enemies once youre in, and rooms quite dead end in nature, maybe they interconnect a bit more, or youre forced to route through it more intentionally by barred doors"
+- "maybe a keycard or two to deal with in getting through the mansion"
+- "If possible also files should go in logical places. On study desks, next to cupboards etc. not just randomly plonked about, add proper kitchen and butlers zone etc. as well as washrooms adjoined or between bedrooms etc."
+- "it should be a somewhat believable manor"
 
 ## Result

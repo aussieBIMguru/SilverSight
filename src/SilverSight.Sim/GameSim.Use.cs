@@ -115,7 +115,7 @@ public sealed partial class GameSim
             // An alarm button with no alarm ringing has nothing for the player to do: it must not take
             // the press from the door beside it. (TRAIN's first door forward had one in its doorway
             // and would not open: second review, 24 Dec 2026.)
-            if (Level.Def.Buttons[i].Action == ButtonAction.Alarm && !Guards.AlarmOn && !Guards.IsAlarmButtonBroken(i))
+            if (Level.Def.Buttons[i].Action == ButtonAction.Alarm && !Guards.AlarmOn && !Guards.IsAlarmButtonDead(i))
             {
                 continue;
             }
@@ -190,9 +190,9 @@ public sealed partial class GameSim
             case ButtonAction.Alarm:
                 // The player can shut the alarm off at a button, but has no reason to raise it. A button that
                 // has been shot out does nothing for anyone.
-                if (Guards.IsAlarmButtonBroken(index))
+                if (Guards.IsAlarmButtonDead(index))
                 {
-                    Messages.Add("BROKEN");
+                    Messages.Add(Guards.IsAlarmButtonBroken(index) ? "BROKEN" : "DEAD");
                 }
                 else if (Guards.AlarmOn)
                 {

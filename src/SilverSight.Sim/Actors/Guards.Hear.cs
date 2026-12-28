@@ -36,7 +36,7 @@ public sealed partial class Guards
         }
 
         FigureState body = _figures.States[guard.Figure];
-        int room = _level.FindRoom(from, body.Room);
+        int room = Unplaced(from, body.Position) ? -1 : _level.FindRoom(from, body.Room);
         guard.Notice = MathF.Max(guard.Notice, Suspicious);
         guard.Interest = room >= 0 ? from : body.Position;
         guard.InterestRoom = room >= 0 ? room : body.Room;

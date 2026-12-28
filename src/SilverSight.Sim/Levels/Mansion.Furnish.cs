@@ -41,13 +41,17 @@ public static partial class Mansion
         // The study: a desk with the lamp on it, books on every wall, and by one stretch of them a bust.
         b.Prop("study.desk", Study, new Vector3(4.6f, 0f, 5.6f), new Vector3(7f, 0.85f, 6.8f), "wood_polished", 1.4f);
         b.Prop("study.lamp.shade", Study, new Vector3(5.65f, 0.85f, 6.05f), new Vector3(5.95f, 1.2f, 6.35f), "lamp_green_glow", 0.4f);
-        b.Prop("study.books.n", Study, new Vector3(0.5f, 0f, 0.05f), new Vector3(11.2f, 2.4f, 0.45f), "bookshelf", 1.2f);
+        foreach ((int n, float x0, float x1) in ((int, float, float)[])[(1, 0.5f, 2.2f), (2, 4.2f, 6.4f), (3, 8.4f, 11.2f)])
+        {
+            b.Prop($"study.books.n{n}", Study, new Vector3(x0, 0f, 0.05f), new Vector3(x1, 2.4f, 0.45f), "bookshelf", 1.2f);
+        }
+
         b.Prop("study.books.w1", Study, new Vector3(0.05f, 0f, 0.6f), new Vector3(0.45f, 2.4f, 4.3f), "bookshelf", 1.2f);
         b.Prop("study.books.w2", Study, new Vector3(0.05f, 0f, 7.9f), new Vector3(0.45f, 2.4f, 11.6f), "bookshelf", 1.2f);
         b.Prop("study.plinth", Study, new Vector3(0.1f, 0f, 6.85f), new Vector3(0.6f, 1.15f, 7.35f), "marble_dark", 0.8f);
         b.Scenery("study.bust.neck", Study, new Vector3(0.27f, 1.15f, 7.02f), new Vector3(0.43f, 1.32f, 7.18f), "marble_wall", 0.5f);
         b.Scenery("study.bust.head", Study, new Vector3(0.22f, 1.32f, 6.96f), new Vector3(0.48f, 1.62f, 7.24f), "marble_wall", 0.5f);
-        b.Prop("study.sofa", Study, new Vector3(8.2f, 0f, 2.6f), new Vector3(9.2f, 0.8f, 5f), "cloth_green", 1f);
+        b.Prop("study.sofa", Study, new Vector3(9.4f, 0f, 2.6f), new Vector3(10.4f, 0.8f, 5f), "cloth_green", 1f);
 
         // The morning room, the greenhouse's benches, the gallery's walls and the kitchen.
         b.Prop("morning.sofa", Morning, new Vector3(4f, 0f, 15f), new Vector3(7f, 0.8f, 16f), "cloth_red", 1f);

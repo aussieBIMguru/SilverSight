@@ -33,6 +33,28 @@ public sealed partial class Guards
         return slot >= 0 && _buttonBroken[slot];
     }
 
+    /// <summary>Buttons whose wire has been cut somewhere else, as a bit each: whole to look at, and they ring nothing.</summary>
+    private long _buttonsCut;
+
+    private bool ButtonWorks(int slot) => !_buttonBroken[slot] && (_buttonsCut & (1L << slot)) == 0;
+
+    /// <summary>Whether pressing an alarm button would do nothing: shot out, or its wire cut. The index is the button's in the level.</summary>
+    public bool IsAlarmButtonDead(int button)
+    {
+        int slot = Array.IndexOf(_alarmButtons, button);
+        return slot >= 0 && !ButtonWorks(slot);
+    }
+
+    /// <summary>Cuts an alarm button's wire: nobody can ring from it again. The index is the button's in the level.</summary>
+    public void CutAlarmButton(int button)
+    {
+        int slot = Array.IndexOf(_alarmButtons, button);
+        _buttonsCut |= slot >= 0 ? 1L << slot : 0L;
+    }
+
+    /// <summary>Set by the sim: the place the next wave would step out of is in front of the player's eyes, so it waits.</summary>
+    internal bool HoldWave { get; set; }
+
     /// <summary>How many bullets an alarm button has taken. The index is the button's in the level.</summary>
     public int AlarmButtonHits(int button)
     {
@@ -79,6 +101,9 @@ public sealed partial class Guards
         return false;
     }
 
+    /// <summary>The longest a wave waits for the player to look or move away, in seconds. A first guess.</summary>
+    private const float WaveHeldMostSeconds = 12f;
+
     /// <summary>Counts down to the next wave while the alarm rings, and sends it.</summary>
     private void StepWaves(float stepSeconds, List<SimEvent> events)
     {
@@ -88,7 +113,7 @@ public sealed partial class Guards
         }
 
         _waveIn -= stepSeconds;
-        if (_waveIn > 0f)
+        if (_waveIn > 0f || (HoldWave && _waveIn > -WaveHeldMostSeconds))
         {
             return;
         }
@@ -240,7 +265,11 @@ public sealed partial class Guards
         {
             // Nearest first, by the straight line; the first he can find a way to is the one.
             Span<bool> tried = stackalloc bool[_alarmStands.Length];
-            _buttonBroken.CopyTo(tried);
+            for (int i = 0; i < tried.Length; i++)
+            {
+                tried[i] = !ButtonWorks(i);
+            }
+
             for (int n = 0; n < _alarmStands.Length && guard.AlarmButton < 0; n++)
             {
                 int nearest = -1;
@@ -299,7 +328,7 @@ public sealed partial class Guards
                     return;
                 }
             }
-            else if (!_buttonBroken[guard.AlarmButton])
+            else if (ButtonWorks(guard.AlarmButton))
             {
                 // A button shot out while he was on his way is no use to him.
                 RaiseAlarm(_alarmButtons[guard.AlarmButton], events);
@@ -393,7 +422,7 @@ public sealed partial class Guards
         for (int i = 0; i < _alarmStands.Length; i++)
         {
             float away = Vector3.Distance(_alarmStands[i], from);
-            if (!_buttonBroken[i] && away < distance)
+            if (ButtonWorks(i) && away < distance)
             {
                 distance = away;
                 nearest = i;

@@ -1,4 +1,5 @@
 using SilverSight.Sim.Actors;
+using SilverSight.Sim.Core;
 using SilverSight.Sim.World;
 
 namespace SilverSight.Sim.Missions;
@@ -10,7 +11,7 @@ namespace SilverSight.Sim.Missions;
 // because of him, it is those others who break it.
 public sealed partial class Mission
 {
-    private bool _ruleMade;
+    private bool _ruleMade, _madeWherePlayerIs;
     private bool[] _toldNobodyFrom = [];
     private bool[] _hadSpotted = [];
 
@@ -29,6 +30,7 @@ public sealed partial class Mission
                 _toldNobodyFrom = new bool[level.Rooms.Count];
             }
 
+            _madeWherePlayerIs |= objective.WherePlayerIs;
             foreach (string id in objective.ExceptRooms)
             {
                 int room = level.RoomIndex(id);
@@ -58,12 +60,17 @@ public sealed partial class Mission
             _hadSpotted = new bool[guards.Count];
         }
 
+        for (int i = 0; _madeWherePlayerIs && i < sim.Events.Count; i++)
+        {
+            _ruleMade |= sim.Events[i].Kind == SimEventKind.CameraAlarm && (sim.Player.Room < 0 || !_toldNobodyFrom[sim.Player.Room]);
+        }
+
         for (int i = 0; i < guards.Count; i++)
         {
             bool spotted = guards[i].HasSpotted && !guards[i].Senseless;
             if (spotted && !_hadSpotted[i])
             {
-                int room = sim.Figures.States[guards[i].Figure].Room;
+                int room = _madeWherePlayerIs ? sim.Player.Room : sim.Figures.States[guards[i].Figure].Room;
                 _ruleMade |= room < 0 || !_toldNobodyFrom[room];
             }
 

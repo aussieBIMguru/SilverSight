@@ -17,7 +17,7 @@ public readonly record struct NestSight(int Figure, Vector3 Eye, Vector3 Target,
 // everyone, and only what is lit, near, or has just given itself away with an unhidden shot.
 public sealed partial class GameSim
 {
-    private float[]? _nestAim, _nestWait;
+    private float[]? _nestAim, _nestWait, _nestWoken;
     private bool[]? _nestOut;
 
     /// <summary>The marksmen aiming at the player at this step. Empty when none is.</summary>
@@ -38,6 +38,7 @@ public sealed partial class GameSim
 
         _nestAim ??= new float[guards.Count];
         _nestWait ??= new float[guards.Count];
+        _nestWoken ??= new float[guards.Count];
         _nestOut ??= new bool[guards.Count];
         Vector3 chest = Player.Position + Vector3.UnitY * (Player.Height * 0.6f);
         for (int i = 0; i < guards.Count; i++)
@@ -68,6 +69,7 @@ public sealed partial class GameSim
             }
 
             _nestWait[i] = MathF.Max(0f, _nestWait[i] - stepSeconds);
+            _nestWoken[i] = MathF.Max(0f, _nestWoken[i] - stepSeconds);
             Vector3 eye = body.Position + Vector3.UnitY * Guards.Tuning.EyeHeight;
             if (nest.Kind == NestKind.Spotter)
             {
@@ -75,7 +77,7 @@ public sealed partial class GameSim
                 continue;
             }
 
-            bool seen = NestSees(guards[i].Figure, nest, eye, chest, body.Room);
+            bool seen = NestSees(guards[i].Figure, nest, eye, chest, body.Room, _nestWoken[i] > 0f);
             if (!seen || _nestWait[i] > 0f)
             {
                 _nestAim[i] = MathF.Max(0f, _nestAim[i] - stepSeconds * nest.LoseAimRate);
@@ -105,16 +107,44 @@ public sealed partial class GameSim
         }
     }
 
+    /// <summary>One of the player's rounds has flown from one point to another: marksmen it passed close by, or struck, start looking for whoever fired it.</summary>
+    private void RoundNearNests(Vector3 from, Vector3 to, int struck)
+    {
+        if (_nestWoken is null)
+        {
+            return;
+        }
+
+        Vector3 flight = to - from;
+        float lengthSquared = MathF.Max(flight.LengthSquared(), 1e-6f);
+        for (int i = 0; i < _nestWoken.Length; i++)
+        {
+            GuardState guard = Guards.All[i];
+            if (guard.Def.Nest is not { Kind: NestKind.Sniper, WokenSeconds: > 0f } nest)
+            {
+                continue;
+            }
+
+            Vector3 eye = Figures.States[guard.Figure].Position + Vector3.UnitY * Guards.Tuning.EyeHeight;
+            Vector3 nearest = from + flight * Math.Clamp(Vector3.Dot(eye - from, flight) / lengthSquared, 0f, 1f);
+            if (guard.Figure == struck || Vector3.Distance(nearest, eye) <= Guards.Tuning.NearMissMetres)
+            {
+                _nestWoken[i] = nest.WokenSeconds;
+            }
+        }
+    }
+
     /// <summary>
     /// Whether a man in a nest can see the player: inside his range and his arc, with a clear line, and
     /// either near, lit, held by a spotlight, or just given away by an unhidden shot.
     /// </summary>
-    private bool NestSees(int figure, NestDef nest, Vector3 eye, Vector3 chest, int room)
+    private bool NestSees(int figure, NestDef nest, Vector3 eye, Vector3 chest, int room, bool woken)
     {
         Vector3 to = chest - eye;
         float metres = to.Length();
         // A loud shot in the open turns every nest that can see its flash, however far and wherever faced.
-        bool givenAway = ShotGiveAwayLeft > 0f;
+        // So does a round past one's ear.
+        bool givenAway = ShotGiveAwayLeft > 0f || woken;
         if (metres > Guards.SightCapMetres)
         {
             // A whiteout: his scope shows him snow.
@@ -133,7 +163,7 @@ public sealed partial class GameSim
             return false;
         }
 
-        bool shows = metres <= nest.NearMetres || Guards.PlayerDarkness < nest.DarkAbove || Devices.InSpotlight || ShotGiveAwayLeft > 0f;
+        bool shows = metres <= nest.NearMetres || Guards.PlayerDarkness < nest.DarkAbove || Devices.InSpotlight || givenAway;
         return shows && (Level.HasLineOfSight(State, eye, chest, room) || Level.HasLineOfSight(State, eye, ViewEye, room));
     }
 

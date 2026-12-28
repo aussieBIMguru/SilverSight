@@ -133,6 +133,11 @@ public sealed partial class Guards
         }
     }
 
+    /// <summary>Set by the sim as the player fires: a silenced round from further off than this, in metres, is not placed. 0 where every shot is.</summary>
+    internal float UnplacedBeyond { get; set; }
+
+    private bool Unplaced(Vector3 from, Vector3 at) => UnplacedBeyond > 0f && Vector3.DistanceSquared(from, at) > UnplacedBeyond * UnplacedBeyond;
+
     /// <summary>He knows he is being shot at, and from where.</summary>
     private void PutUnderFire(GuardState guard, Vector3 from, int room)
     {
@@ -164,7 +169,7 @@ public sealed partial class Guards
 
         int figure = _guards[victim].Figure;
         FigureState hit = _figures.States[figure];
-        int room = _level.FindRoom(shotFrom, hit.Room);
+        int room = Unplaced(shotFrom, hit.Position) ? -1 : _level.FindRoom(shotFrom, hit.Room);
         Vector3 lookAt = room >= 0 ? shotFrom : hit.Position;
         int lookRoom = room >= 0 ? room : hit.Room;
         Vector3 chest = hit.Position + Vector3.UnitY;
@@ -278,9 +283,15 @@ public sealed partial class Guards
             return;
         }
 
-        int first = _figures.States[_guards[roused[0]].Figure].Room;
-        int room = _level.FindRoom(from, first);
-        Dispatch(roused, how, count, from, room >= 0 ? room : first, Cause.Shot);
+        FigureState nearestTo = _figures.States[_guards[roused[0]].Figure];
+        if (Unplaced(from, nearestTo.Position))
+        {
+            Dispatch(roused, how, count, nearestTo.Position, nearestTo.Room, Cause.Shot);
+            return;
+        }
+
+        int room = _level.FindRoom(from, nearestTo.Room);
+        Dispatch(roused, how, count, from, room >= 0 ? room : nearestTo.Room, Cause.Shot);
     }
 
     /// <summary>On his feet, awake, and able to take notice.</summary>

@@ -115,6 +115,33 @@ public sealed partial class GameSim
         }
     }
 
+    /// <summary>How near the player a man of an alarm's wave would have to step out of nothing to be noticed whichever way they look, in metres.</summary>
+    private const float WaveNearMetres = 9f;
+
+    /// <summary>Whether the next wave the alarm brings would step out of thin air beside the player or before their eyes.</summary>
+    private bool WaveWouldBeSeen()
+    {
+        if (!Guards.AlarmOn || Guards.NextWave is 0 or > 2)
+        {
+            return false;
+        }
+
+        for (int g = 0; g < Guards.All.Count; g++)
+        {
+            GuardState guard = Guards.All[g];
+            if (guard.Wave == Guards.NextWave && guard.Mind == GuardMind.Reserve)
+            {
+                Vector3 chest = Figures.States[guard.Figure].Position + Vector3.UnitY * 1.2f;
+                if (Vector3.Distance(chest, ViewEye) < WaveNearMetres && Level.HasLineOfSight(State, ViewEye, chest, Player.Room))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return PartyInView(Guards.NextWave);
+    }
+
     /// <summary>Whether the player is looking, from near and with a clear line, at where any man of a waiting wave would appear.</summary>
     private bool PartyInView(int wave)
     {

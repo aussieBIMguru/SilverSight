@@ -20,6 +20,9 @@ public sealed record BreachDef(int Wave, BreachWay[] Ways)
     /// <summary>The id of an objective: it is sprung once that is done. Null for none.</summary>
     public string? After { get; init; }
 
+    /// <summary>True for men who come only if the alarm has rung, at any time (MANSION): a quiet player never meets them.</summary>
+    public bool OnceAlarmed { get; init; }
+
     /// <summary>Seconds of boots on the brick and rope on the glass before the first of them swings; 0 for the clearance's own.</summary>
     public float WarnSeconds { get; init; }
 

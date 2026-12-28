@@ -105,6 +105,8 @@ public sealed partial class GameSim
         int eyeRoom = Level.FindRoom(eye, Player.Room);
         bool moving = new Vector2(Player.Velocity.X, Player.Velocity.Z).Length() > SpeedCountsAsMoving || !Player.Grounded;
 
+        Guards.UnplacedBeyond = Weapons.LastShotNoiseMetres <= QuietShotNoiseMetres ? _quietShotMetres : 0f;
+
         // Spread: tilt the aim by a random point in a disc whose radius is the tangent of the spread angle.
         // The bloom is what there was before this shot: its own belongs to the next one.
         Vector3 aim = AutoAimed(eye, Aim.Direction(Player.Yaw, Player.Pitch), eyeRoom);
@@ -172,6 +174,11 @@ public sealed partial class GameSim
         }
     }
 
+    /// <summary>A shot heard no further than this, in metres, is a silenced one.</summary>
+    private const float QuietShotNoiseMetres = 12f;
+
+    private readonly float _quietShotMetres;
+
     /// <summary>
     /// One round's flight. It stops at the first body or solid thing, except that a pane of glass (which it
     /// breaks) and a thin wooden door let it through, weaker. Returns how far it flew, in metres: the gun's
@@ -212,11 +219,13 @@ public sealed partial class GameSim
                 bool staggers = HitZones.ZoneOf(bodyHit.Part) == HitZone.Head && Guards.HeadShotStaggers(figure, gun);
                 FigureHit result = Figures.ApplyHit(figure, bodyHit, roundDamage, direction, point, Seconds, Events, headKills: gun.Pellets <= 1, headStaggers: staggers);
                 Guards.OnRoundPassed(origin, point, figure);
+                RoundNearNests(origin, point, figure);
                 NoteShotHit(figure, result, bodyHit, direction, roundDamage);
                 Events.Add(new SimEvent(SimEventKind.BulletHit, figure, point, travelled + bodyHit.Distance, -direction, (int)SurfaceKind.Flesh));
                 return travelled + bodyHit.Distance;
             }
 
+            RoundNearNests(origin, origin + direction * reach, struck: -1);
             if (!hitWorld)
             {
                 return ShotRange;

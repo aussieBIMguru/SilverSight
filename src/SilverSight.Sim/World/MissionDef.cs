@@ -242,6 +242,12 @@ public sealed record ObjectiveDef(string Id, ObjectiveKind Kind, string Text)
     public string[] ExceptRooms { get; init; } = [];
 
     /// <summary>
+    /// For <see cref="AvoidRule.Made"/>: true where those rooms are ones the player may be seen in, whoever sees them and from
+    /// wherever (MANSION, which asks it of one floor), and a camera that raises the alarm counts as somebody.
+    /// </summary>
+    public bool WherePlayerIs { get; init; }
+
+    /// <summary>
     /// Ids of figures who must be alive for this to be done: someone to speak to, someone to be given
     /// something by. If one dies before it is done, it has failed.
     /// </summary>
@@ -680,6 +686,12 @@ public sealed record SensesDef
 
     /// <summary>Multiplies how far the player's footsteps carry: below 1 is quieter.</summary>
     public float StepNoiseScale { get; init; } = 1f;
+
+    /// <summary>
+    /// From further off than this, in metres, a silenced round tells nobody where it came from: they look round the man it
+    /// hit (MANSION, whose marksmen are taken from a wood). 0 for the usual, where whoever sees him hit knows.
+    /// </summary>
+    public float QuietShotMetres { get; init; }
 
     /// <summary>
     /// The brightness under which someone counts as in the dark, and over which as lit; 0 for the usual

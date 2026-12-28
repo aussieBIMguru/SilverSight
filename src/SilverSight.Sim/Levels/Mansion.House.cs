@@ -24,6 +24,9 @@ public static partial class Mansion
     /// <summary>Every room of the ground floor whose boards are wired.</summary>
     public static string[] Wired => [Foyer, FoyerWest, FoyerEast, Vestibule, Study, Morning, Greenhouse, Gallery, Kitchen, Salon, RingNorth, RingSouth, RingWest, RingEast];
 
+    /// <summary>Where each of the study's windows starts along its north wall.</summary>
+    private static readonly float[] StudyWindows = [2.4f, 6.6f];
+
     private const float Ceiling = 3.6f, UpperCeiling = 7.2f, AtticCeiling = 10.2f, BaseCeiling = -0.6f;
 
     private static readonly RoomLook Marble = new("wall_panelled", "floor_marble", "ceiling_plaster");
@@ -62,6 +65,12 @@ public static partial class Mansion
         b.Link(Foyer, FoyerWest);
         b.Link(Foyer, FoyerEast);
         b.Link(Foyer, stair[0]);
+        foreach (string step in stair)
+        {
+            // Open on both sides, with a rail: the stair stands in the hall and not in a shaft.
+            b.Link(step, FoyerWest, fence: true);
+            b.Link(step, FoyerEast, fence: true);
+        }
 
         // The ring round it on each floor: arches below, and a rail to look over above.
         (string Id, float X0, float Z0, float X1, float Z1)[] ring = [("ring.n", 12f, 4.5f, 32f, 8f), ("ring.s", 12f, 22f, 32f, 25.5f), ("ring.w", 12f, 8f, 16f, 22f), ("ring.e", 28f, 8f, 32f, 22f)];
@@ -107,6 +116,12 @@ public static partial class Mansion
         b.Doorway(Gallery, Kitchen, new Vector2(40f, 16.15f), 1.2f, 2.2f, Frame, Panel);
         b.Doorway(RingSouth, Salon, new Vector2(22f, 25.65f), 2f, 2.4f, Frame);
         b.Doorway(Salon, TerraceWest, new Vector2(15f, 31.85f), 1.8f, 2.4f, Frame, Shut with { Texture = "door_french" });
+
+        // The study's north windows. Men come in by them if the house has been woken.
+        for (int i = 0; i < StudyWindows.Length; i++)
+        {
+            b.BreachWindow($"pane.study.{i + 1}", Study, LevelBuilder.North, StudyWindows[i], StudyWindows[i] + 1.6f, 0.9f, 2.8f, Lawn, Night);
+        }
 
         // Round it upstairs.
         Upper(BedNorth, 0f, 0f, 11.7f, 10f, Papered);

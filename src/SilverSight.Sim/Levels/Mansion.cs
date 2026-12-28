@@ -36,7 +36,7 @@ public static partial class Mansion
     private static readonly RoomLook Woods = new("treeline", "undergrowth", "treeline");
     private static readonly RoomLook Flags = new("wall_stone", "floor_marble", "wall_stone");
     private static readonly RoomLook Lead = new("wall_stone", "roof_felt", "wall_stone");
-    private static readonly RoomLook Water = new("wall_stone", "cave_water", "wall_stone");
+    private static readonly RoomLook Water = new("cave_rock", "cave_water", "cave_rock");
 
     /// <summary>Builds the level. Any trouble the builder had is in <paramref name="problems"/>.</summary>
     public static LevelDef Build(out IReadOnlyList<string> problems)
@@ -145,12 +145,12 @@ public static partial class Mansion
 
         foreach (string ground in (string[])[Rise, GardenSouthWest])
         {
-            b.Link(BankWest, ground, fence: true);
+            b.Hatch(BankWest, ground, RiseY + 7f);
         }
 
         foreach (string ground in (string[])[Rise, GardenSouthEast])
         {
-            b.Link(BankEast, ground, fence: true);
+            b.Hatch(BankEast, ground, RiseY + 7f);
         }
 
         // Up the arbour's trellis to the leads, and from there up the ivy to the attic's window.

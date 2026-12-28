@@ -78,7 +78,7 @@ public sealed class DogView : IDisposable
             N.Vector3 hand = man.Position + new N.Vector3(MathF.Cos(man.Yaw) * 0.28f, HandMetres, -MathF.Sin(man.Yaw) * 0.28f);
             _now[i] = new Now
             {
-                There = !man.Absent, Held = !man.IsDown, At = dog.Position.ToXna(), Hand = hand.ToXna(), Yaw = dog.Yaw, Speed = dog.Speed, Mood = dog.MoodSeconds, Doing = dog.Mood,
+                There = !man.Absent, Held = !man.IsDown && N.Vector3.Distance(dog.Position, man.Position) < GameSim.LeadMetres + 0.8f, At = dog.Position.ToXna(), Hand = hand.ToXna(), Yaw = dog.Yaw, Speed = dog.Speed, Mood = dog.MoodSeconds, Doing = dog.Mood,
                 Room = sim.Level.FindRoom(dog.Position + N.Vector3.UnitY * 0.4f, man.Room),
             };
         }

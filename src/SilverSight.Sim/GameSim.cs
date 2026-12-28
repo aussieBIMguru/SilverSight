@@ -63,6 +63,7 @@ public sealed partial class GameSim
                 LitAbove = senses.LitAbove > 0f ? senses.LitAbove : guardTuning.LitAbove,
             };
         }
+        _quietShotMetres = level.Def.Mission?.Senses?.QuietShotMetres ?? 0f;
         Level = level;
         State = new LevelState(level);
         Doors = new Doors(level, State);
@@ -414,6 +415,7 @@ public sealed partial class GameSim
         }
 
         MakeFootstepNoise(stepSeconds);
+        Guards.HoldWave = WaveWouldBeSeen();
         Guards.Step(SeenPlayer(), stepSeconds, Seconds, Events);
         ResolveBreaches();
         ReportFallsFromRopes();

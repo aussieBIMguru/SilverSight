@@ -32,6 +32,7 @@ public sealed class PickupView : IDisposable
     private static readonly Vector3 Olive = new(0.75f, 0.9f, 0.5f);
     private static readonly Vector3 Copper = new(1.6f, 0.8f, 0.45f);
     private static readonly Vector3 Putty = new(1.5f, 1.35f, 1f);
+    private static readonly Vector3 Slate = new(0.7f, 0.75f, 0.85f);
     private static readonly Vector3 Manila = new(1.5f, 1.3f, 0.85f);
 
     private readonly Mesh _box;
@@ -205,6 +206,29 @@ public sealed class PickupView : IDisposable
                 Part(_silver, 0f, 0f, -0.032f, 0.34f, 0.11f, 0.01f, White);
                 Part(_silver, 0f, 0f, -0.032f, 0.11f, 0.34f, 0.01f, White);
                 Part(_silver, 0f, 0f, 0f, 0.08f, 0.08f, 0.075f, Red);
+                break;
+            case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("insider_file", StringComparison.Ordinal):
+                // A plain grey file with a slip on it, signed with a small bird's footprint: three toes forward and one back.
+                Part(_silver, 0f, 0f, 0f, 0.27f, 0.34f, 0.03f, Slate);
+                Part(_paper, 0.012f, 0.012f, 0f, 0.25f, 0.33f, 0.014f, White);
+                foreach (float side in (ReadOnlySpan<float>)[-1f, 1f])
+                {
+                    Part(_paper, 0f, -0.02f, side * 0.017f, 0.17f, 0.2f, 0.004f, White);
+                    Part(_black, 0f, 0.015f, side * 0.02f, 0.014f, 0.09f, 0.004f, Dark);
+                    Part(_black, 0f, -0.06f, side * 0.02f, 0.014f, 0.06f, 0.004f, Dark);
+                    foreach (float toe in (ReadOnlySpan<float>)[-1f, 1f])
+                    {
+                        Part(_black, toe * 0.018f, -0.01f, side * 0.02f, 0.016f, 0.03f, 0.004f, Dark);
+                        Part(_black, toe * 0.036f, 0.012f, side * 0.02f, 0.016f, 0.03f, 0.004f, Dark);
+                    }
+                }
+
+                break;
+            case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("place_card", StringComparison.Ordinal):
+                // A small white card with a black edge and a line of writing.
+                Part(_black, 0f, 0f, 0f, 0.2f, 0.12f, 0.006f, Dark);
+                Part(_paper, 0f, 0f, 0f, 0.18f, 0.1f, 0.012f, White);
+                Part(_black, 0f, 0f, 0f, 0.1f, 0.012f, 0.016f, Dark);
                 break;
             default:
                 // Something a mission is about: a buff folder with papers showing and a red band across it.

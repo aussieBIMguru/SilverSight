@@ -50,6 +50,15 @@ public sealed class DogState
     internal float VoiceIn, PullIn;
     internal int Called;
     internal Vector3 Biscuit;
+
+    /// <summary>Seconds it has been further from its handler than its lead allows.</summary>
+    internal float LeftBehind;
+
+    internal readonly BodyCollider Solid = new();
+
+    /// <summary>Where its handler has lately walked, half a metre apart: the way round whatever has come between them.</summary>
+    internal readonly Vector3[] Steps = new Vector3[16];
+    internal long StepCount;
 }
 
 // Dogs that track (DogDef; MANSION, R49), and the biscuit that stops one. The player leaves footprints on ground that holds
@@ -80,6 +89,11 @@ public sealed partial class GameSim
 
     /// <summary>How near the line of aim a dog must be for the trigger not to work, in metres.</summary>
     public const float DogClearMetres = 0.7f;
+
+    /// <summary>Seconds a dog is shut off from its handler by a hedge before it goes through it.</summary>
+    private const float SlipsThroughAfter = 1.5f;
+
+    private static readonly BodyShape DogShape = new(0.28f, 0.65f, 0.4f);
 
     private const int ScentKept = 96;
     private const float ReachesPrint = 1.8f, PullEverySeconds = 0.5f, DogMiddle = 0.45f;
@@ -142,9 +156,10 @@ public sealed partial class GameSim
             _dogs[i] = new DogState { Handler = -1 };
             for (int g = 0; g < Guards.All.Count; g++)
             {
-                if (Guards.All[g].Id == defs[i].Handler)
+                // A man who is not out tonight has no dog out either.
+                FigureState man = Figures.States[Guards.All[g].Figure];
+                if (Guards.All[g].Id == defs[i].Handler && !man.Absent)
                 {
-                    FigureState man = Figures.States[Guards.All[g].Figure];
                     _dogs[i].Handler = g;
                     _dogs[i].Position = AtHeel(man);
                     _dogs[i].Yaw = man.Yaw;
@@ -214,7 +229,15 @@ public sealed partial class GameSim
         {
             if (dog.MoodSeconds < BiscuitSeconds)
             {
-                return dog.Biscuit;
+                // He comes as far as the lead makes him and waits for it. A man with the player to chase lets go of the lead.
+                bool held = Guards.MayFollowDog(dog.Handler);
+                if (held && dog.PullIn <= 0f)
+                {
+                    dog.PullIn = PullEverySeconds;
+                    Guards.WaitForDog(dog.Handler, dog.Biscuit, Level.FindRoom(dog.Biscuit + Vector3.UnitY * 0.4f, man.Room), TrackSpeed);
+                }
+
+                return held ? OnTheLead(man, dog.Biscuit) : dog.Biscuit;
             }
 
             // What it was following before has gone clean out of its head.
@@ -294,6 +317,11 @@ public sealed partial class GameSim
         }
 
         // As far ahead of him, along the trail, as the lead lets it go.
+        return OnTheLead(man, to);
+    }
+
+    private static Vector3 OnTheLead(FigureState man, Vector3 to)
+    {
         Vector3 ahead = to - man.Position;
         float far = ahead.Length();
         return far <= LeadMetres ? to : man.Position + ahead * (LeadMetres / far);
@@ -308,8 +336,37 @@ public sealed partial class GameSim
         }
     }
 
+    /// <summary>The way back to a handler who has gone round a hedge: the newest of his footsteps that can be seen from here.</summary>
+    private Vector3 WayRound(DogState dog, FigureState man, Vector3 wants)
+    {
+        Vector3 up = Vector3.UnitY * DogMiddle;
+        int kept = dog.Steps.Length;
+        if (dog.StepCount == 0 || Vector3.DistanceSquared(dog.Steps[(dog.StepCount - 1) % kept], man.Position) > 0.25f)
+        {
+            dog.Steps[dog.StepCount++ % kept] = man.Position;
+        }
+
+        if (dog.Mood == DogMood.Eating || Level.HasLineOfSight(State, man.Position + up, dog.Position + up, man.Room))
+        {
+            return wants;
+        }
+
+        for (long n = dog.StepCount - 1; n >= Math.Max(0, dog.StepCount - kept); n--)
+        {
+            Vector3 step = dog.Steps[n % kept];
+            if (Level.HasLineOfSight(State, step + up, dog.Position + up, man.Room))
+            {
+                return step;
+            }
+        }
+
+        return wants;
+    }
+
     private void MoveDog(DogState dog, Vector3 wants, float stepSeconds)
     {
+        FigureState man = Guards.BodyOf(dog.Handler);
+        wants = WayRound(dog, man, wants);
         Vector2 at = new(dog.Position.X, dog.Position.Z), way = new Vector2(wants.X, wants.Z) - at;
         float far = way.Length();
         dog.Speed = 0f;
@@ -322,8 +379,21 @@ public sealed partial class GameSim
             dog.Yaw += Math.Clamp(turn, -8f * stepSeconds, 8f * stepSeconds);
         }
 
-        int room = Level.FindRoom(new Vector3(at.X, wants.Y + 0.4f, at.Y), Guards.BodyOf(dog.Handler).Room);
-        dog.Position = new Vector3(at.X, room >= 0 ? Level.Rooms[room].FloorAt(at) : wants.Y, at.Y);
+        // Round hedges, not through them. One shut off from its handler all the same slips through after him, sooner than be left.
+        float feet = dog.Position.Y;
+        int from = Level.FindRoom(dog.Position + Vector3.UnitY * 0.4f, man.Room);
+        BodyCollider solid = dog.Solid;
+        solid.Gather(Level, State, at, feet, DogShape, from, DogShape.Radius + 0.2f);
+        dog.LeftBehind = Vector3.Distance(dog.Position, man.Position) > LeadMetres * 1.5f && dog.Mood != DogMood.Eating ? dog.LeftBehind + stepSeconds : 0f;
+        if (dog.LeftBehind < SlipsThroughAfter)
+        {
+            Vector2 going = Vector2.Zero;
+            at = solid.PushOut(Level, at, feet, DogShape, ref going);
+        }
+
+        int room = Level.FindRoom(new Vector3(at.X, wants.Y + 0.4f, at.Y), man.Room);
+        float floor = room >= 0 ? Level.Rooms[room].FloorAt(at) : wants.Y;
+        dog.Position = new Vector3(at.X, solid.SupportHeight(Level, at, MathF.Max(feet, floor), DogShape, floor), at.Y);
     }
 
     /// <summary>A biscuit has come to rest. The nearest dog that can smell it goes to it; returns true when it is eaten and gone.</summary>
@@ -390,11 +460,14 @@ public sealed partial class GameSim
     public bool AimsAtDog()
     {
         Vector3 eye = ViewEye, aim = Aim.Direction(Player.Yaw, Player.Pitch);
+
+        // A man squarely in the sights is what is being aimed at, with his dog beside him or behind.
+        float man = Figures.RayCast(eye, aim, ShotRange, Seconds, out int _, out Bodies.BodyHit hit) ? hit.Distance : float.MaxValue;
         foreach (DogState dog in _dogs)
         {
             Vector3 middle = dog.Position + Vector3.UnitY * DogMiddle, to = middle - eye;
             float along = Vector3.Dot(to, aim);
-            if (dog.Handler >= 0 && along > 0f && Vector3.DistanceSquared(eye + aim * along, middle) < DogClearMetres * DogClearMetres
+            if (dog.Handler >= 0 && along > 0f && along < man - DogNearerMetres && Vector3.DistanceSquared(eye + aim * along, middle) < DogClearMetres * DogClearMetres
                 && Level.HasLineOfSight(State, eye, middle, Player.Room))
             {
                 return true;
@@ -403,6 +476,9 @@ public sealed partial class GameSim
 
         return false;
     }
+
+    /// <summary>How much nearer than a man in the sights a dog must be to stop the shot, in metres.</summary>
+    private const float DogNearerMetres = 0.3f;
 
     /// <summary>The player's feet on a floor that is wired (<see cref="PressureDef"/>).</summary>
     private void StepPressure()
@@ -418,6 +494,18 @@ public sealed partial class GameSim
             for (int i = 0; i < Level.Lamps.Count; i++)
             {
                 State.LampLit[i] &= Array.IndexOf(wired.Lamps, Level.Lamps[i].Def.Id) < 0;
+            }
+
+            // The bells are on the same switch, and what rings them.
+            Guards.StopAlarm(Events);
+            foreach (string id in wired.Bells)
+            {
+                if (ButtonIndex(id) is >= 0 and int button)
+                {
+                    Guards.CutAlarmButton(button);
+                }
+
+                Devices.CutForGood(id);
             }
         }
 

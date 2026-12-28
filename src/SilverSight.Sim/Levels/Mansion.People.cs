@@ -19,6 +19,14 @@ public static partial class Mansion
     /// <summary>How far anybody at the house sees by night, in metres: not from the canal to the attic's window. A first guess.</summary>
     public const float NightSightMetres = 24f;
 
+    /// <summary>How bright somebody has to be to be seen as lit, and how dim to be in the dark: the gardens are drawn brighter than a night is, so that the player can see them. SHIPYARD's numbers.</summary>
+    public const float SeenDarkBelow = 0.36f, SeenLitAbove = 0.61f;
+
+    /// <summary>How long a marksman here aims before he fires, and what it does: time to fire first, or to get down. First guesses.</summary>
+    public const float MarksmanAimSeconds = 2.4f, MarksmanDamage = 38f;
+
+    private static readonly string[] StudyLandings = ["land.study.1", "land.study.2"];
+
     private const string FromSecret = "secret", FromCovert = "covert", Outdoors = "guard", House = "security", Below = "guard";
     private const float FaceNorth = 0f, FaceWest = 90f, FaceSouth = 180f, FaceEast = -90f;
 
@@ -34,7 +42,7 @@ public static partial class Mansion
         for (int i = 0; i < posts.Length; i++)
         {
             (string room, float x, float z, string from) = posts[i];
-            b.Guard(Snipers[i], room, On(b, room, x, z), FaceSouth, new GuardDef(Dummy: true) { Nest = new NestDef(NestKind.Sniper) { DarkAbove = 0.45f }, From = from }, Outdoors);
+            b.Guard(Snipers[i], room, On(b, room, x, z), FaceSouth, new GuardDef(Dummy: true) { Nest = new NestDef(NestKind.Sniper) { DarkAbove = 0.4f, WokenSeconds = 6f, AimSeconds = MarksmanAimSeconds, Damage = MarksmanDamage }, From = from }, Outdoors);
         }
 
         // The gardens. The first dog goes round the north side, where the arbour is; the second has the south.
@@ -68,11 +76,13 @@ public static partial class Mansion
         Man(b, "quarters.1", Quarters, (36.6f, 10.8f), FaceSouth, FromSecret, Below, false);
         Man(b, "table.1", TableRoom, (35.6f, 30.4f), FaceEast, "agent", Below, false, (TableRoom, 20f, 30.4f, FaceSouth));
 
-        // Who comes when the alarm goes: two from the front door, and two more from the linen room above.
+        // Who comes when the alarm goes: two from the front door, two more from the linen room above, and two by the study's windows once the player is in there.
         for (int i = 0; i < 2; i++)
         {
             b.Guard($"alarm.first.{i + 1}", Vestibule, new Vector3(19.4f + i * 5f, 0f, 1.2f), FaceSouth, new GuardDef(Wave: 1, Hidden: true), House);
             b.Guard($"alarm.second.{i + 1}", Linen, new Vector3(42.4f, UpperY, 25f + i * 3f), FaceWest, new GuardDef(Wave: 2, Hidden: true) { From = FromSecret }, House);
+            b.Pad(StudyLandings[i], Study, new Vector3(StudyWindows[i] + 0.8f, 0f, 2.4f), FaceSouth);
+            b.Guard($"window.{i + 1}", Study, new Vector3(StudyWindows[i] + 0.8f, 0f, 2.4f), FaceSouth, new GuardDef(Wave: SiegeDef.FirstWave, Hidden: true), House);
         }
     }
 

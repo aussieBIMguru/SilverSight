@@ -54,8 +54,20 @@ public static partial class Mansion
             b.Prop($"arbour.post.{x:0}", GardenNorthWest, new Vector3(x, 0f, 36.6f), new Vector3(x + 0.16f, 2.6f, 36.76f), "wood_dark", 1f);
         }
 
-        b.Scenery("arbour.roof", GardenNorthWest, new Vector3(4.5f, 2.6f, 35.1f), new Vector3(7.1f, 2.72f, 36.9f), "vine", 1.2f);
+        // It stops short of the trellis, or whoever climbs meets it with their head.
+        b.Scenery("arbour.roof", GardenNorthWest, new Vector3(4.5f, 2.6f, 36.1f), new Vector3(7.1f, 2.72f, 36.9f), "vine", 1.2f);
         b.Scenery("folly.tower", GardenNorthEast, new Vector3(49f, 0f, 37.7f), new Vector3(53f, 5f, 37.98f), "wall_stone", 2.4f);
+        // Stone posts at the corners of each roof a marksman has, so that its low walls end in something.
+        foreach ((string id, string room, float x, float front, float y) in ((string, string, float, float, float)[])
+            [("rw.1", RoofWest, 0f, 32f, RoofY), ("rw.2", RoofWest, 4f, 32f, RoofY), ("re.1", RoofEast, 38f, 32f, RoofY), ("re.2", RoofEast, 42f, 32f, RoofY), ("f.1", Folly, 49f, 38f, 5f), ("f.2", Folly, 53f, 38f, 5f)])
+        {
+            b.Scenery($"front.pier.{id}", room, new Vector3(x - 0.3f, y - 0.05f, front - 0.5f), new Vector3(x + 0.3f, y + (room == Folly ? 3.15f : 2.15f), front + 0.05f), "wall_stone", 1.2f);
+        }
+
+        // The hide is up in a tree, not in the air: leaves over it and under it.
+        b.Scenery("hide.leaves.top", GardenNorthWest, new Vector3(-10.8f, 6.6f, 34.4f), new Vector3(-5.2f, 9.2f, 35.6f), "foliage", 2.2f);
+        b.Scenery("hide.leaves.w", GardenNorthWest, new Vector3(-11.4f, 3.2f, 34.6f), new Vector3(-9.6f, 7f, 35.5f), "foliage", 2.2f);
+        b.Scenery("hide.leaves.e", GardenNorthWest, new Vector3(-6.4f, 3.4f, 34.6f), new Vector3(-4.8f, 7f, 35.5f), "foliage", 2.2f);
         b.Scenery("hide.trunk", GardenNorthWest, new Vector3(-8.6f, 0f, 34.6f), new Vector3(-7.4f, 4f, 34.98f), "bark", 1.4f);
     }
 
@@ -65,6 +77,10 @@ public static partial class Mansion
         int count = 0;
         void Hedge(string room, float x0, float z0, float x1, float z1, float high = 1.6f) =>
             b.Prop($"hedge.{++count}", room, new Vector3(x0, 0f, z0), new Vector3(x1, high, z1), "hedge", 1.6f);
+
+        // Fallen trunks along the front of the rise, where the ground drops away.
+        b.Prop("rise.log.w", Rise, new Vector3(4f, RiseY, 92.05f), new Vector3(15.9f, RiseY + 0.45f, 92.5f), "bark", 1.4f);
+        b.Prop("rise.log.e", Rise, new Vector3(28.1f, RiseY, 92.05f), new Vector3(40f, RiseY + 0.45f, 92.5f), "bark", 1.4f);
 
         // The wall the gate is in, either side of the path.
         b.Prop("wall.w", GardenSouth, new Vector3(12f, 0f, 79.6f), new Vector3(18.6f, 2.8f, 80f), "wall_stone", 2.4f);
@@ -156,10 +172,12 @@ public static partial class Mansion
         b.Lamp("attic.lamp.s", Attic, new Vector3(27f, AtticCeiling - 0.2f, 18f), Low, 9f);
     }
 
-    /// <summary>The red lamps that say the ground floor is live: at the head of the stair, and by every way on from the foot of it.</summary>
+    /// <summary>The red lamps that say the ground floor is live: at the head of the stair, round the foot of it, and in every room with a door.</summary>
     private static readonly (string Id, string Room, Vector3 At)[] FloorLamps =
     [
         ("warn.landing", UpperSouth, new Vector3(22f, UpperCeiling - 0.2f, 23.4f)), ("warn.n", RingNorth, new Vector3(22f, Ceiling - 0.2f, 7.2f)), ("warn.w", RingWest, new Vector3(14f, Ceiling - 0.2f, 10f)),
+        ("warn.vestibule", Vestibule, new Vector3(20f, Ceiling - 0.2f, 3f)), ("warn.study", Study, new Vector3(10.6f, Ceiling - 0.2f, 10f)), ("warn.morning", Morning, new Vector3(10.6f, Ceiling - 0.2f, 17f)),
+        ("warn.greenhouse", Greenhouse, new Vector3(10.6f, Ceiling - 0.2f, 24f)), ("warn.gallery", Gallery, new Vector3(33.6f, Ceiling - 0.2f, 12f)), ("warn.kitchen", Kitchen, new Vector3(33.6f, Ceiling - 0.2f, 20f)),
         ("warn.sw", RingSouth, new Vector3(18f, Ceiling - 0.2f, 24.6f)), ("warn.e", RingEast, new Vector3(30f, Ceiling - 0.2f, 19f)), ("warn.salon", Salon, new Vector3(15f, Ceiling - 0.2f, 30.6f)),
     ];
 

@@ -157,6 +157,20 @@ public sealed partial class Devices
     /// <summary>Seconds until a breaker that restores itself comes back on; 0 if it is on, or stays off.</summary>
     public float RestoreLeft(int device) => device >= 0 && device < _status.Length ? MathF.Max(0f, _status[device].RestoreLeft) : 0f;
 
+    /// <summary>Takes a device off its power for good: a camera whose alarm has been shut off at the board.</summary>
+    public void CutForGood(string id)
+    {
+        for (int i = 0; i < _status.Length; i++)
+        {
+            if (_level.Def.Devices[i].Id == id && _status[i].State != DeviceState.Broken)
+            {
+                _status[i].State = DeviceState.Off;
+                _status[i].Cut = true;
+                _status[i].Seen = 0f;
+            }
+        }
+    }
+
     /// <summary>
     /// A breaker box switches what it is linked to. Cutting the power leaves a dark camera or spotlight for a
     /// guard to wonder at; things that are broken, or whose wire was cut by hand, stay as they are.

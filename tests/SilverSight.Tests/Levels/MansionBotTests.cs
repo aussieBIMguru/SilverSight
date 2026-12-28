@@ -23,10 +23,11 @@ public sealed class MansionBotTests(ITestOutputHelper output)
     /// <summary>The same with nobody at the rifles: for whoever has dealt with them, and without the stir that dealing with them here and now would make.</summary>
     private static readonly Level NoRifles = WithoutRifles();
 
-    private static Level WithoutRifles()
+    private static Level WithoutRifles(string? onlyHim = null)
     {
+        // With one named, he is the only man there: anybody else's torch would light the player for him.
         LevelDef def = Built.Def;
-        return Level.Build(def with { Figures = [.. def.Figures.Where(figure => figure.Guard?.Nest is null)] });
+        return Level.Build(def with { Figures = [.. def.Figures.Where(figure => onlyHim is null ? figure.Guard?.Nest is null : figure.Guard is null || figure.Id == onlyHim)] });
     }
 
     private sealed record Stretch(Vector3 Start, (float X, float Z, float Y)[] Way, string[] Done);
@@ -43,9 +44,9 @@ public sealed class MansionBotTests(ITestOutputHelper output)
             [(-1.9f, 14.5f, Mansion.BaseY), (1.6f, 14.2f, Mansion.BaseY), (8.6f, 14.2f, Mansion.BaseY), (11f, 14.2f, Mansion.BaseY), (12.9f, 18f, Mansion.BaseY), (15.5f, 18f, Mansion.BaseY), (19f, 18.5f, Mansion.BaseY), (19f, 21.8f, Mansion.BaseY), (23.6f, 22f, Mansion.BaseY), (24f, 24.6f, Mansion.BaseY), (35.6f, 25.4f, Mansion.BaseY), (36f, 27.5f, Mansion.BaseY)], ["alarms"]),
     };
 
-    private static GameSim Begin(Difficulty difficulty, Stretch stretch, uint seed)
+    private static GameSim Begin(Difficulty difficulty, Stretch stretch, uint seed, Level? level = null)
     {
-        GameSim sim = Bays.NewSim(NoRifles, Mansion.Bay, difficulty, seed: seed);
+        GameSim sim = Bays.NewSim(level ?? NoRifles, Mansion.Bay, difficulty, seed: seed);
         Idle(sim, 0.5f, CommandButtons.None);
 
         // Whoever is past the security room has dealt with the alarms.
@@ -96,18 +97,25 @@ public sealed class MansionBotTests(ITestOutputHelper output)
 
     /// <summary>Crouched and silenced; half the time it shoots whoever it sees, and half it leaves everybody be. It waits for a back to turn.</summary>
     [Theory]
-    [InlineData("the gardens")]
-    [InlineData("the attic and upstairs")]
-    [InlineData("down to the study")]
-    [InlineData("underneath")]
-    public void EveryStretch_CanBeDoneUnnoticed_OnCovert(string name)
+    [InlineData("the gardens", "agent", 12, 2)]
+    [InlineData("the attic and upstairs", "agent", 12, 2)]
+    [InlineData("down to the study", "agent", 12, 2)]
+    [InlineData("underneath", "agent", 12, 2)]
+    [InlineData("the gardens", "secret", 12, 2)]
+    [InlineData("the attic and upstairs", "secret", 12, 2)]
+    [InlineData("down to the study", "secret", 12, 2)]
+    [InlineData("underneath", "secret", 12, 2)]
+    [InlineData("the gardens", "covert", 24, 4)]
+    [InlineData("the attic and upstairs", "covert", 24, 4)]
+    [InlineData("down to the study", "covert", 24, 4)]
+    [InlineData("underneath", "covert", 24, 4)]
+    public void EveryStretch_CanBeDoneUnnoticed(string name, string clearance, int tries, int atLeast)
     {
-        const int tries = 24, atLeast = 4;
         Stretch stretch = Find(name);
         string[] ends = new string[tries];
         Parallel.For(0, tries, new ParallelOptions { MaxDegreeOfParallelism = 4 }, n =>
         {
-            GameSim sim = Begin(Difficulty.CovertAgent, stretch, (uint)(n + 1) * 17u);
+            GameSim sim = Begin(Difficulty.Find(clearance), stretch, (uint)(n + 1) * 17u);
             sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Special }, Step);
             Idle(sim, 2.5f + n % 20, CommandButtons.Crouch);
             bool Noticed() => sim.Guards.AlarmOn || sim.Guards.All.Any(guard => guard.HasSpotted && !sim.Figures.States[guard.Figure].IsDown);
@@ -131,9 +139,32 @@ public sealed class MansionBotTests(ITestOutputHelper output)
             }
         });
 
-        output.WriteLine($"{name}:\n{string.Join("\n", ends.GroupBy(end => end).OrderByDescending(group => group.Count()).Select(group => $"  {group.Count()} {group.Key}"))}");
+        output.WriteLine($"{name}, {clearance}:\n{string.Join("\n", ends.GroupBy(end => end).OrderByDescending(group => group.Count()).Select(group => $"  {group.Count()} {group.Key}"))}");
         int through = ends.Count(end => end == "through");
-        Assert.True(through >= atLeast, $"{name} was crossed unnoticed {through} times in {tries}; {atLeast} were asked.");
+        Assert.True(through >= atLeast, $"{name} on {clearance} was crossed unnoticed {through} times in {tries}; {atLeast} were asked.");
+    }
+
+    /// <summary>A marksman left alive watches the gardens, and only finds whoever is lit or right under him: they can be crossed crouched and in the dark.</summary>
+    [Theory]
+    [InlineData("agent")]
+    [InlineData("secret")]
+    [InlineData("covert")]
+    public void OneRifleLeftAlive_DoesNotShutTheGardens(string clearance)
+    {
+        Stretch stretch = Find("the gardens");
+        string[] rifles = [.. Mansion.Snipers.Take(clearance == "agent" ? 4 : clearance == "secret" ? 5 : 6)];
+        string[] ends = new string[rifles.Length];
+        Parallel.For(0, rifles.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 }, n =>
+        {
+            GameSim sim = Begin(Difficulty.Find(clearance), stretch, (uint)n + 5u, WithoutRifles(rifles[n]));
+            sim.Guards.Frozen = false;
+            LairFighter bot = new(sim, BotSkill.NearPerfect with { Strafes = false }, (uint)n + 1u, 1) { FightsWhen = static () => false, Always = CommandButtons.Crouch };
+            bool through = stretch.Way.All(place => bot.GoTo(place.X, place.Z, floorY: place.Y));
+            ends[n] = $"{(through ? "THROUGH" : sim.PlayerDead ? "dead" : "stuck")} past {rifles[n]}, {Where(sim)}, {sim.Vitals.Health:0}+{sim.Vitals.Armour:0}";
+        });
+
+        output.WriteLine($"one left, {clearance}:\n  {string.Join("\n  ", ends)}");
+        Assert.All(ends, end => Assert.StartsWith("THROUGH", end));
     }
 
     /// <summary>Upright, unsilenced, and shooting whoever shows: what is left when it has gone wrong.</summary>

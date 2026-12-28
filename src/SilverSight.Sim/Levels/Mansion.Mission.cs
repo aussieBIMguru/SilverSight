@@ -31,7 +31,7 @@ public static partial class Mansion
         b.Device(new DeviceDef
         {
             Id = Alarms, Room = Security, Position = new Vector3(43.08f, UpperY + 1.3f, 4f), Kind = DeviceKind.Recorder, UseSeconds = AlarmsSeconds, Needed = true, Armoured = true,
-            Says = new DeviceWords("SHUT OFF THE ALARMS", "OFF", "THE ALARMS AND THE FLOOR ARE OFF"),
+            Says = new DeviceWords("SHUT OFF THE ALARMS", "OFF", "THE HOUSE'S ALARMS AND FLOOR ARE OFF"),
         });
         b.Device(new DeviceDef { Id = CameraBox, Room = Security, Position = new Vector3(43.08f, UpperY + 1.3f, 8f), Kind = DeviceKind.BreakerBox, Links = [.. Cameras] });
         b.Device(new DeviceDef { Id = Cameras[0], Room = UpperWest, Position = new Vector3(12.3f, UpperY + 2.8f, 8.3f), Kind = DeviceKind.Camera, YawDegrees = 200f, SweepDegrees = 40f, RangeMetres = 12f });
@@ -62,13 +62,14 @@ public static partial class Mansion
     [
         Hask("That's the house. There are rifles on it, and round it. Take them from up here.") with { Rooms = [Rise], NotBefore = 2.5f },
         Quill("They have dogs, poor loves. Three biscuits in your pocket. Throw one, and it will forget you ever met.") with { Rooms = [Rise], NotBefore = 14f },
+        Hask("There's still a rifle up there. Stay out of the lamplight, or see to it.") with { Rooms = [GardenSouth, GardenSouthWest, GardenSouthEast], UnlessDone = "snipers" },
         Hask("Dogs can't follow you through water. There's a canal across the middle.") with { Rooms = [GardenSouth, GardenSouthWest, GardenSouthEast] },
         Hask("The arbour, left of the house. Up the trellis, then the ivy, and in at the attic.") with { Rooms = [GardenNorthWest, GardenNorth, GardenNorthEast] },
         Hask("Quietly. There are people asleep under you, and not all of them are paid to be there.") with { Rooms = [Attic] },
         Hask("The floors downstairs are wired. Their men have the right shoes, and you haven't.") with { Rooms = [AtticFoot, UpperNorth], UnlessDone = "alarms" },
         Hask("The switch is in the security room, on the east side. Wait for the red lamps to go out.") with { Rooms = [AtticFoot, UpperNorth], UnlessDone = "alarms" },
         Hask("Not the stairs. Not until that floor is off.") with { Rooms = [UpperSouth], UnlessDone = "alarms" },
-        Hask("The study is on the west side, by the front. Start there.") with { WhenDone = "alarms", AfterSeconds = 5f },
+        Hask("The study is on the west side, by the front. Start there.") with { WhenDone = "alarms", AfterSeconds = 5f, UnlessDone = "way" },
         // He is a beat too quick about it, and nobody says a name.
         Hask("Reports, from somebody in our own building. A long way off, by the postmarks.") with { WhenTaken = InsiderFile },
         Hask("I'll look into it. Put it in your coat, and don't read any more.") with { WhenTaken = InsiderFile },
@@ -76,6 +77,8 @@ public static partial class Mansion
         Hask("This isn't a cellar. Somebody has been busy.") with { Rooms = [Crates, Spine] },
         Hask("Eight places. Get all of it, and get the cards.") with { Rooms = [TableRoom], UnlessDone = "table" },
         Hask("It goes down. It would. All right. Further in.") with { Rooms = [WayBelow] },
+
+        new RadioCueDef("THE SEAT IS STILL WARM") { Rooms = [TableRoom], WhenTaken = PlaceCard, Seen = true },
 
         // Said by the bust and the objectives when they are due. Listed for whose voice and name they have.
         Quill(Cliche),
@@ -113,11 +116,15 @@ public static partial class Mansion
         Loadout = [new LoadoutItem("crimson8"), new LoadoutItem("longacre_s"), new LoadoutItem("biscuit"), new LoadoutItem("camera")],
         Kit = [ItemKind.Camera],
         TargetSeconds = 900f,
-        Senses = new SensesDef { SightMetres = NightSightMetres },
+        Senses = new SensesDef { SightMetres = NightSightMetres, QuietShotMetres = 35f, DarkBelow = SeenDarkBelow, LitAbove = SeenLitAbove },
         RadioTakesTurns = true,
         AlarmSeconds = 60f,
-        Pressure = new PressureDef(Wired, "alarms") { Lamps = [.. FloorLamps.Select(lamp => lamp.Id)] },
-        Hack = new HackDef([new HackStep(Cliche, Bust)], WayOpen) { BeginsWithin = 3f },
+        Pressure = new PressureDef(Wired, "alarms") { Lamps = [.. FloorLamps.Select(lamp => lamp.Id)], Bells = ["alarm.upper", "alarm.ground", .. Cameras] },
+        Breaches =
+        [
+            new BreachDef(SiegeDef.FirstWave, [new BreachWay("pane.study.1", StudyLandings[0]), new BreachWay("pane.study.2", StudyLandings[1])]) { Box = [1f, 1f, 9.5f, 11f], Heights = [-0.5f, 1.5f], OnceAlarmed = true },
+        ],
+        Hack = new HackDef([new HackStep(Cliche, Bust)], WayOpen) { BeginsWithin = 6.5f },
         Unlocks = [new UnlockDef("way", Bookcase, GroundY) { Opens = true, Message = "THE BOOKCASE MOVES" }],
         Cues = Cues,
         Objectives =
@@ -125,12 +132,12 @@ public static partial class Mansion
             new ObjectiveDef("snipers", ObjectiveKind.Eliminate, "Take out the snipers") { Targets = [.. Snipers], DownWillDo = true, Radio = SnipersDown },
             new ObjectiveDef("in", ObjectiveKind.Reach, "Get in at the attic window") { Targets = [Attic] },
             new ObjectiveDef("alarms", ObjectiveKind.Use, "Shut off the alarms") { Targets = [Alarms], Radio = AlarmsOff },
-            new ObjectiveDef("insider", ObjectiveKind.Collect, "Take what the study is hiding") { Targets = [InsiderFile] },
+            new ObjectiveDef("insider", ObjectiveKind.Collect, "Take the file from the study") { Targets = [InsiderFile] },
             new ObjectiveDef("way", ObjectiveKind.Collect, "Find the way below") { Targets = [WayOpen] },
             new ObjectiveDef("table", ObjectiveKind.Use, "Photograph the long table") { Targets = [TableSpot], Radio = TableTaken },
             new ObjectiveDef("intel", ObjectiveKind.Collect, "Collect three pieces of intelligence") { Targets = [.. Intel], From = FromSecret },
-            new ObjectiveDef("guests", ObjectiveKind.Avoid, "Hurt none of the guests") { Rule = AvoidRule.HarmCivilian, From = FromSecret },
-            new ObjectiveDef("unseen", ObjectiveKind.Avoid, "Never be seen upstairs") { Rule = AvoidRule.Made, ExceptRooms = NotUpstairs(b), From = FromCovert },
+            new ObjectiveDef("guests", ObjectiveKind.Avoid, "Hurt none of the guests") { Rule = AvoidRule.HarmCivilian },
+            new ObjectiveDef("unseen", ObjectiveKind.Avoid, "Never be seen upstairs") { Rule = AvoidRule.Made, ExceptRooms = NotUpstairs(b), WherePlayerIs = true, From = FromCovert },
             new ObjectiveDef("out", ObjectiveKind.Escape, "Go down") { Targets = [WayBelow] },
         ],
     };

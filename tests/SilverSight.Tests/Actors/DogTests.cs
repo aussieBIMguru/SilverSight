@@ -102,6 +102,24 @@ public sealed class DogTests
         Assert.Equal(DogMood.AtHeel, sim.Dogs[0].Mood);
     }
 
+    /// <summary>He used to walk on while it ate, and the lead reached seven metres.</summary>
+    [Fact]
+    public void ItsHandlerWaits_WhileItEats()
+    {
+        GameSim sim = Lawn(new Vector3(18f, 0f, 14f), yaw: 90f, gunAway: false);
+        sim.Step(PlayerCommand.Idle with { SelectWeapon = sim.Weapons.SlotOf(Arsenal.Biscuit.Id) + 1 }, Step);
+        Run(sim, 0.8f);
+        RunUntil(sim, () => Body(sim, 0).Position.X > 11f, 20f);
+        TurnTo(sim, sim.Dogs[0].Position + Vector3.UnitY * 0.4f);
+        sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Fire }, Step);
+        Assert.True(RunUntil(sim, () => sim.Dogs[0].Mood == DogMood.Eating, 4f) > 0f, "it was not tempted");
+        for (int i = 0; i < 60 * 11; i++)
+        {
+            Run(sim, Step);
+            Assert.True(PlanDistance(sim.Dogs[0].Position, Body(sim, 0).Position) < GameSim.LeadMetres + 0.3f, $"the lead is {PlanDistance(sim.Dogs[0].Position, Body(sim, 0).Position):0.0} m after {i / 60f:0.0} s");
+        }
+    }
+
     [Fact]
     public void NothingHurtsOne_TheTriggerWillNotWorkOnIt_AndItMindsAManWhoIsDown()
     {
