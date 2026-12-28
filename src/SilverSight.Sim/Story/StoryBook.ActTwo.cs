@@ -51,7 +51,17 @@ public static partial class StoryBook
         {
             NotedAt = (0, "A mark on a cufflink, seen for a moment as they ran: a circle, cut by one line."),
         },
-        null, null, null, null, null, null, null, null, null, null, null, null,
+        new("SUBWAY",
+            "EAGLET went down into a shut station, walked two running lines between the trains, and rang a doorbell.",
+            "Quill was never hiding from the Meridian. He was hiding from whoever gave them the plans of the house.",
+            "He means one of us, or somebody who was. I had hoped not to write that down. H.", false,
+            "Quill asked, before the kettle was on, who else had been told where EAGLET was going.",
+            "A drawing of Quill's workbench, to scale. Whoever made it had stood in front of it.",
+            "They had a table set up between the trains, and a picture on it of somebody else's. O.")
+        {
+            NotedAt = (0, "Scratched in the plaster behind their generator: a circle, cut by one line."),
+        },
+        null, null, null, null, null, null, null, null, null, null, null,
     ];
 
     private static readonly Lazy<IReadOnlyList<StorySheet>> AllSheetsTwo = new(() =>
@@ -70,6 +80,7 @@ public static partial class StoryBook
         2 => Levels.Streets.Logbook,
         3 => Levels.Raid.Seating,
         4 => Levels.Chambers.SignOut,
+        5 => Levels.Subway.BenchDrawing,
         _ => null,
     };
 
@@ -163,7 +174,8 @@ public static partial class StoryBook
             [
                 Typed("Equipment. Still cheerful, still brilliant, still not insured."),
                 Typed("Held below stairs during the siege. Has since moved out, and left no address.", After(1)),
-                Typed("On the air for one night. Not heard since.", After(3)),
+                Typed("On the air for one night. Not heard since.", new StoryGate(After: 3, Until: 5)),
+                Typed("Found under the city, behind eleven locks. Says he will come out when he knows who drew the plans.", After(5)),
             ],
         };
 

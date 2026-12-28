@@ -97,6 +97,7 @@ public static partial class Music
         : levelId.StartsWith("streets", StringComparison.OrdinalIgnoreCase) ? (StreetsCalm, StreetsTense)
         : levelId.StartsWith("raid", StringComparison.OrdinalIgnoreCase) ? (RaidCalm, RaidTense)
         : levelId.StartsWith("chambers", StringComparison.OrdinalIgnoreCase) ? (ChambersCalm, ChambersTense)
+        : levelId.StartsWith("subway", StringComparison.OrdinalIgnoreCase) ? (SubwayCalm, SubwayTense)
         : levelId.StartsWith("tower", StringComparison.OrdinalIgnoreCase) ? (TowerCalm, TowerTense)
         : levelId.StartsWith("prison", StringComparison.OrdinalIgnoreCase) ? (PrisonCalm, PrisonTense)
         : levelId.StartsWith("caves", StringComparison.OrdinalIgnoreCase) ? (CavesCalm, CavesTense)

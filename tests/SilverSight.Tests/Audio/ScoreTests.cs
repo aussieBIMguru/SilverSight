@@ -99,7 +99,7 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
     [Fact]
     public void EveryMission_HasATheme_AndTheScoreListsThemInTheCampaignsOrder()
     {
-        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers"];
+        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway"];
         Assert.Equal(campaign, score.Takes.Select(take => take.Theme.Level));
         foreach ((Music.ScoreTheme theme, _, _) in score.Takes)
         {
@@ -264,6 +264,15 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
         Assert.Equal(4, ((int[])[siege.Melody[0] % 12, streets.Melody[0] % 12, raid.Melody[0] % 12, chambers.Melody[0] % 12]).Distinct().Count());
         Assert.False(Music.HasRiff(chambers.Riff, Music.EagletMotif));
         Assert.True(chambers.Tempo < raid.Tempo - 20f);
+
+        // SUBWAY's is his in a fifth key, quicker than the two before it, with a drum on every beat even while it is calm.
+        (Music.ScoreTheme subway, Music.ScoreTake subwayCalm, _) = score.Takes.Single(take => take.Theme.Level == "subway");
+        Assert.Equal(Music.RiffOwner.Eaglet, subway.Whose);
+        Assert.False(Music.Carries(subway.Melody, Music.RiffOwner.Sparrow));
+        Assert.DoesNotContain(subway.Melody[0] % 12, (int[])[siege.Melody[0] % 12, streets.Melody[0] % 12, raid.Melody[0] % 12, chambers.Melody[0] % 12]);
+        Assert.False(Music.HasRiff(subway.Riff, Music.EagletMotif));
+        Assert.True(subway.Tempo > raid.Tempo && subway.Tempo < siege.Tempo);
+        Assert.Equal(1f, subwayCalm.DrumBeatShare);
     }
 
     [Fact]

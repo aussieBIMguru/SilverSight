@@ -154,6 +154,12 @@ public sealed class FigureView : IDisposable
                 continue;
             }
 
+            // Indoors, whoever is past the end of the fog can't be told from it (SUBWAY's lines run 130 m).
+            if (!carried && !level.Rooms[room].Def.OpenSky && N.Vector3.Distance(eye, figureState.Position) > FogAt(level, room).End + ChestHeight)
+            {
+                continue;
+            }
+
             Matrix carriedBy = carried ? Matrix.CreateTranslation(state.LeftBehindMetres, 0f, 0f) : Matrix.Identity;
 
             // A body that has settled on the floor keeps the light it had: it lies there all mission, so it

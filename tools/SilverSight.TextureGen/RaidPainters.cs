@@ -151,7 +151,7 @@ internal static class RaidPainters
     }
 
     /// <summary>Writes a word in the shop signs' letters, each pixel of them <paramref name="size"/> pixels across.</summary>
-    private static void Word(Canvas canvas, string word, int left, int top, int size, Rgba ink)
+    internal static void Word(Canvas canvas, string word, int left, int top, int size, Rgba ink)
     {
         for (int i = 0; i < word.Length; i++)
         {

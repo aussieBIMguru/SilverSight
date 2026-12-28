@@ -19,6 +19,26 @@ public sealed partial class GameSim
     /// <summary>How many of the mission's held doors have let go so far.</summary>
     public int DoorsLetGo { get; private set; }
 
+    /// <summary>The shortest wait for a door that has been set going and is counted on screen (<see cref="UnlockDef.Label"/>), or null.</summary>
+    private Countdown? UnlockShown
+    {
+        get
+        {
+            UnlockDef[] unlocks = Level.Def.Mission?.Unlocks ?? [];
+            Countdown? least = null;
+            for (int i = 0; _unlockDue is not null && _unlocked is not null && i < unlocks.Length; i++)
+            {
+                float left = _unlockDue[i] - (float)Seconds;
+                if (unlocks[i].Label.Length > 0 && !_unlocked[i] && _unlockDue[i] > 0f && left > 0f && (least is not Countdown sooner || left < sooner.Seconds))
+                {
+                    least = new Countdown(unlocks[i].Label, left);
+                }
+            }
+
+            return least;
+        }
+    }
+
     private void StepUnlocks()
     {
         UnlockDef[] unlocks = Level.Def.Mission?.Unlocks ?? [];

@@ -110,9 +110,24 @@ public sealed class BenchRun
         new("crisis room", new N.Vector3(0f, -2.8f, 25f), 0f, 0f),
     ];
 
+    /// <summary>The views measured in SUBWAY (R46): the longest look down each platform, along each line, and across the hall at Quill's door.</summary>
+    public static IReadOnlyList<BenchView> SubwayViews { get; } =
+    [
+        new("ticket hall, from the street door", new N.Vector3(3f, 6.2f, 30f), -65f, 0f),
+        new("first platform, end to end", new N.Vector3(3f, 1.7f, 4f), -90f, 0f),
+        new("north line, end to end", new N.Vector3(3f, 1.2f, -1.8f), -90f, 0f),
+        new("junction, north platform", new N.Vector3(85f, 1.7f, 5f), -85f, 0f),
+        new("junction, south platform", new N.Vector3(121f, 1.7f, 15f), 85f, 0f),
+        new("signal cabin, over the south platform", new N.Vector3(103f, 5.3f, 12f), 180f, -20f),
+        new("south line, end to end", new N.Vector3(212f, 1.2f, 21.8f), 90f, 0f),
+        new("lost station, corner to corner", new N.Vector3(165f, 1.7f, 9f), -108f, 3f),
+        new("lost station, from the camp", new N.Vector3(209f, 1.7f, 32f), 70f, 3f),
+        new("door hall", new N.Vector3(196f, 1.7f, 56f), 60f, 0f),
+    ];
+
     /// <summary>The views to measure in a bay.</summary>
     public static IReadOnlyList<BenchView> ViewsOf(string? bay) =>
-        bay == SilverSight.Sim.Levels.Streets.Bay ? StreetsViews : bay == SilverSight.Sim.Levels.Raid.Bay ? RaidViews : bay == SilverSight.Sim.Levels.BlackoutBay.Bay ? BlackoutViews : bay == SilverSight.Sim.Levels.Chambers.Bay ? ChambersViews : RigViews;
+        bay == SilverSight.Sim.Levels.Streets.Bay ? StreetsViews : bay == SilverSight.Sim.Levels.Raid.Bay ? RaidViews : bay == SilverSight.Sim.Levels.BlackoutBay.Bay ? BlackoutViews : bay == SilverSight.Sim.Levels.Chambers.Bay ? ChambersViews : bay == SilverSight.Sim.Levels.Subway.Bay ? SubwayViews : RigViews;
 
     private readonly IReadOnlyList<BenchView> _views;
     private readonly List<BenchFrame>[] _frames;

@@ -293,6 +293,9 @@ public sealed record DeviceDef
     /// <inheritdoc cref="Wants"/>
     public string WantsPrompt { get; init; } = string.Empty;
 
+    /// <summary>True for a thing the level draws for itself, where the usual box on the wall would be wrong: a doorbell, a loose panel of tiles.</summary>
+    public bool Bare { get; init; }
+
     /// <summary>
     /// True when a mission needs this thing whole. Destroying it is said at once, on screen and as an event,
     /// so an objective that depended on it can fail on the spot rather than leave you locked out.

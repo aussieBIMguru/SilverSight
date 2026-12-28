@@ -57,6 +57,12 @@ public sealed partial class GameSim
             float least = float.MaxValue;
             string label = string.Empty;
 
+            // A door somebody is opening from the far side, lock by lock (GameSim.Unlocks.cs).
+            if (UnlockShown is Countdown locks)
+            {
+                (least, label) = (locks.Seconds, locks.Label);
+            }
+
             // A car on a line that is about to reach the player (GameSim.Hazards.cs).
             if (RailCarDue is Countdown car)
             {

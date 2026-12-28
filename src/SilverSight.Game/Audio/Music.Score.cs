@@ -89,5 +89,6 @@ public static partial class Music
         new("streets", StreetsCalm, StreetsTense, StreetsTempo, StreetsBeats, false, false, StreetsRiff, StreetsMelody, PerformStreets) { Whose = RiffOwner.Eaglet },
         new("raid", RaidCalm, RaidTense, RaidTempo, RaidBeats, false, false, RaidRiff, RaidMelody, PerformRaid) { Whose = RiffOwner.Eaglet },
         new("chambers", ChambersCalm, ChambersTense, ChambersTempo, ChambersBeats, true, false, ChambersRiff, ChambersMelody, PerformChambers) { Whose = RiffOwner.Eaglet },
+        new("subway", SubwayCalm, SubwayTense, SubwayTempo, SubwayBeats, false, false, SubwayRiff, SubwayMelody, PerformSubway) { Whose = RiffOwner.Eaglet },
     ]);
 }

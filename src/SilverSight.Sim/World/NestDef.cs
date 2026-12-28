@@ -226,6 +226,9 @@ public sealed record RadioCueDef(string Line)
     /// <summary>The id of an objective: said once it is done, wherever the player is. Null for none.</summary>
     public string? WhenDone { get; init; }
 
+    /// <summary>With <see cref="WhenDone"/>: seconds after it was first seen done before the line is said (SUBWAY's man behind his eleven locks).</summary>
+    public float AfterSeconds { get; init; }
+
     /// <summary>True for somebody who breaks in on the line before it, and doesn't wait for the end of it. For a mission whose radio takes turns.</summary>
     public bool CutsIn { get; init; }
 

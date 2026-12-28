@@ -71,10 +71,10 @@ Everything runs west to east. Two lines side by side, trains one way on each. **
 | # | Phase | Done when | Status |
 |---|---|---|---|
 | P0 | Two lines, long trains, warnings, nooks, live rail and guards who mind them, in a test bay. The rope drop in the same bay, from a vent at 5 m and from a moving point at 15 m | Tests above pass; seen in stills; frame held | **Done**; frame measured with the level in P1 |
-| P1 | The way through in grey | A scripted player walks it on every clearance, never struck; bench in budget | |
-| P2 | People, objectives, the signals, the lost station | Every objective can be done and failed for a stated reason | |
-| P3 | Quill's tunnels, the door, the end | The mission can be finished on every clearance | |
-| P4 | Dressing, theme, voices, dossier, the desk | Five stills that say what it is without being told | |
+| P1 | The way through in grey | A scripted player walks it on every clearance, never struck; bench in budget | **Done** |
+| P2 | People, objectives, the signals, the lost station | Every objective can be done and failed for a stated reason | **Done** |
+| P3 | Quill's tunnels, the door, the end | The mission can be finished on every clearance | **Done** |
+| P4 | Dressing, theme, voices, dossier, the desk | Five stills that say what it is without being told | **Done** |
 | P5 | Hostile review, bots, balance. The review covers look, feel and fun as well as faults (Gavin, 28 Dec) | Findings dealt with | |
 
 ## Done when
@@ -96,6 +96,17 @@ Everything runs west to east. Two lines side by side, trains one way on each. **
 - **Ropes from overhead** (`DropDef`, `GameSim.Drops.cs`, `Guards.Drop.cs`). Clang and grit, rope, men. Tested from 4, 8 and 15 m and from something moving at 2 m/s. They stop short of anyone under them, for a second and a half at most, and fall if shot. The window ambush is untouched.
 - **Live rail** (`LiveRailDef`). 35 damage a touch, once a second, armour no help, always leaves 5.
 - Every number is a first guess. The sounds haven't been heard by anyone.
+
+**P1 to P4, the mission (28 Dec 2026).** `--bay subway`: Lantern Row, Cutlers Cross and Orchard End, and Quill's shelter off the last.
+
+- **The way through** is as the table above, with staff rooms and a signal cabin between the junction's platforms where a footbridge was planned (D-354). A scripted player does every objective on every clearance.
+- **The platform's edge was a trap.** At half a metre the test of running from a train found people meeting it as a wall. It is 0.38 m now: anyone can step off the line onto a platform (D-355).
+- **Nobody is struck on their rounds** in four simulated minutes on Agent and Covert. From every two metres of both lines, a player who sets off a second after the warning is clear in time.
+- **Quill talks through his door** as the locks are undone, over a count on screen. `UnlockDef.Label` shows the count and `RadioCueDef.AfterSeconds` times the lines.
+- **The search party** wear orange vests and sleeves over black. The three real track workers wear yellow hats and carry nothing.
+- **Fought through** by a bot that never hides: 8 of 16 on Agent, 9 of 16 on Secret, 4 of 12 on Covert, in about three minutes. The first room's men carry pistols, after rifles there killed an average player one time in three.
+- **Theme:** C minor at 142, with wheels over rail joints under everything. Nobody has heard it.
+- **Seen on screen:** every room, trains coming and passing, the first rope drop, Quill. **Not seen:** the fight at the door in motion.
 
 ## Feedback
 

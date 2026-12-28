@@ -494,6 +494,9 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         Name = "contractor_woman", Build = BodyBuild.Woman, Face = "face_woman_a", Hair = "hair_all_dark",
     };
 
+    /// <summary>One of the Meridian's search party in the tunnels: a track worker's vest over his own black (SUBWAY).</summary>
+    public static Outfit TunnelPatrol { get; } = Contractor with { Name = "tunnel_patrol", Chest = "vest_orange", Cloth = "cloth_orange", Legs = "cloth_black", HatCloth = "cloth_black" };
+
     /// <summary>Whoever has a floor's card: the same black, bare-headed.</summary>
     public static Outfit ContractorChief { get; } = Contractor with { Name = "contractor_chief", Hat = null, Face = "face_guard_b", Head = "hair_brown" };
 
@@ -576,7 +579,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         JungleSoldier, JungleCrew, JungleOfficer, Commando,
         RainCape,
         TowerGuard, TowerResponse, Cleaner, CleanerWoman,
-        Contractor, ContractorWoman, ContractorChief, Prisoner,
+        Contractor, ContractorWoman, ContractorChief, Prisoner, TunnelPatrol,
         SnowSmock,
         Garrison, GarrisonOfficer,
         QuillLook,

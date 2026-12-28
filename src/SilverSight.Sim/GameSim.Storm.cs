@@ -13,6 +13,7 @@ public sealed partial class GameSim
 {
     private double _stormSeenTo = -1.0;
     private bool[]? _cueSaid;
+    private double[]? _cueDue;
 
     /// <summary>True while thunder is rolling: a shot fired now is lost in it.</summary>
     public bool Thunder => Level.Def.Storm is StormDef storm && storm.ThunderAt(Seconds);
@@ -147,6 +148,17 @@ public sealed partial class GameSim
             }
 
             RadioCueDef cue = cues[i];
+            if (cue.AfterSeconds > 0f && cue.WhenDone is string waitsOn)
+            {
+                // Counted from the step its objective was first seen done, whoever else is on the air.
+                _cueDue ??= new double[cues.Length];
+                _cueDue[i] = _cueDue[i] == 0.0 && Mission.StateOf(waitsOn) == ObjectiveState.Done ? Seconds + cue.AfterSeconds : _cueDue[i];
+                if (_cueDue[i] == 0.0 || Seconds < _cueDue[i])
+                {
+                    continue;
+                }
+            }
+
             if (Seconds < _cueQuietUntil && !cue.CutsIn)
             {
                 continue;

@@ -149,12 +149,12 @@ public sealed class GearView : IDisposable
         for (int i = 0; i < level.Def.Devices.Count; i++)
         {
             int room = _deviceRooms[i];
-            if (room < 0 || !inView.IsVisible(room))
+            DeviceDef def = level.Def.Devices[i];
+            if (def.Bare || room < 0 || !inView.IsVisible(room))
             {
                 continue;
             }
 
-            DeviceDef def = level.Def.Devices[i];
             DeviceStatus status = gear.Status[i];
             world.SetFog(FogAt(level, room));
             Vector3 light = LightSampler.At(level, state, def.Position, N.Vector3.Zero, room).ToXna() + new Vector3(0.12f);

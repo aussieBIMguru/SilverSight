@@ -7689,6 +7689,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false
@@ -7720,6 +7721,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false
@@ -7751,6 +7753,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false
@@ -7785,6 +7788,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false
@@ -7816,6 +7820,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false
@@ -7847,6 +7852,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false
@@ -7886,6 +7892,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "Bare": false,
         "Needed": true,
         "Armoured": false,
         "ShotOpens": false
@@ -7917,6 +7924,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false
@@ -7989,6 +7997,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false
@@ -8020,6 +8029,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false
@@ -8051,6 +8061,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false
@@ -8082,6 +8093,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false
@@ -8117,6 +8129,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
         "ShotOpens": false

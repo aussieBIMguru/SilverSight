@@ -303,6 +303,8 @@ public static class Voices
         AddHeld(lines, Chambers.Build());
         AddLoudspeaker(lines, Chambers.Build());
         AddStandoff(lines, Chambers.Build());
+        AddHandlerLines(lines, Subway.Build());
+        AddHeld(lines, Subway.Build());
         AddSmallTalk(lines, Workshop.Build());
 
         // The ending (R36): every line any version of its three scenes can say.
