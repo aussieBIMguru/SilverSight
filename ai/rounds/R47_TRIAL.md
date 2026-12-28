@@ -1,6 +1,6 @@
 # R47: TRIAL
 
-*Written 28 Dec 2026 · Milestone M16, Act Two mission 6 ◆ · Unattended · Status: Play-test · After R46*
+*Written 28 Dec 2026 · Milestone M16, Act Two mission 6 ◆ · Unattended · Status: Closed · After R46*
 
 ## Goal
 
@@ -72,6 +72,8 @@ Quill has been translating Meridian papers on the move since SIEGE and RAID. We 
   - *Not done:* the bookcase inside the parlour's door still fills the view. A gap in it would let Pemberton see whoever came in, so it has a notice instead.
 
 ## Feedback
+
+- Gavin, after playing it: "ok that mission was friggin hilarious, loved it". Passed. He gave no word on single parts: the clock, the targets, Covert, the theme or the voices.
 
 ## Result
 
