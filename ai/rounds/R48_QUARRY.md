@@ -1,6 +1,6 @@
 # R48: QUARRY
 
-*Written 28 Dec 2026 · Milestone M16, Act Two mission 7 ◆ · Unattended · Status: Play-test · After R47*
+*Written 28 Dec 2026 · Milestone M16, Act Two mission 7 ◆ · Unattended · Status: Closed · After R47*
 
 ## Goal
 
@@ -112,4 +112,6 @@ His words, each with what was done. "OK the bones are generally fine for this on
 
 ## Result
 
-Playable: `--bay quarry`, or the desk; `--bay quarry --worked bearings` begins with the bearings copied. Down an open quarry in the last of the sun, a relay worked by Pemberton's tapping, and a fight back up under two helicopters to a lorry on the rim. Reusable: `HelicopterDef`, the Anvil, `HackDef`, `LevelDef.HazeMetres`.
+Playable: `--bay quarry`, or the desk; `--bay quarry --worked bearings` begins with the bearings copied. Down an open quarry in the last of the sun, a relay worked by Pemberton's tapping, brought down with charges from the old workings, and a fight back up under three helicopters that stay, with men coming out of the tunnels, to a lorry on the rim. Reusable: `HelicopterDef`, the Anvil and its lock, `MouthDef`, `HackDef`, `LevelDef.HazeMetres`.
+
+**Passed by Gavin, 28 Dec 2026,** on the report of the changes: "hell yeah, thats what im talking about. Approved". He gave no word on single parts, such as the failing engine's sound.
