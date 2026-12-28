@@ -1,6 +1,6 @@
 # R49: MANSION
 
-*Started 28 Dec 2026 · Milestone M16, Act Two mission 8 ◆ · Unattended · Status: Building · After R48*
+*Started 28 Dec 2026 · Milestone M16, Act Two mission 8 ◆ · Unattended · Status: Built, reviewed, his first feedback in; waiting for his next play · After R48*
 
 ## Goal
 
@@ -19,14 +19,14 @@
 
 | Question | Answer | By |
 |---|---|---|
-| Dogs | They track and bark, on a lead with a handler. They follow your trail and bring the guards. They never bite and can't be hurt: the sight won't fire on one. With its handler down a dog sits by him and whines. Crossing water, or a biscuit from Quill, loses it | Gavin, 28 Dec 2026 |
+| Dogs | They track and bark, on a lead with a handler. They follow your trail and bring the guards. They never bite and can't be hurt: the sight won't fire on one. With its handler down a dog runs off (29 Dec 2026; it used to sit and whine). Crossing water, or a biscuit from Quill, loses it | Gavin, 28 Dec 2026 |
 | Way in | The trellis, a bit of roof, the attic window; then down through every level | Gavin, 28 Dec 2026 |
 | The long table | In the basement, near the end. The insider file is upstairs of it, in the study | Gavin, 28 Dec 2026 |
 | How is it run? | Unattended to the end, with a hostile review | Gavin, 28 Dec 2026 |
 
 ## Defaults unless Gavin says otherwise ◇
 
-- **The snipers:** seen from a wooded rise outside the wall, with a silenced rifle that stays there. Four on Agent, five on Secret, six on Covert, on roofs, a balcony and the greenhouse. A shot missed makes them look; one left alive can be passed, but he watches the gardens.
+- **The snipers:** seen from a wooded rise outside the wall, with a silenced rifle that comes along. Four on Agent, five on Secret, six on Covert, on roofs, a balcony and the greenhouse. A shot missed makes them look, and all of them must be dealt with (D-384).
 - **The pressure floor:** the ground floor's rings the alarm until the security room is dealt with. It is seen for what it is: a red lamp at every door and a line from Hask before the stairs. Nothing at foot level is a beam (D-323).
 - **The alarm** never ends the mission. It wakes the house, and men come through the windows.
 - **Sleepers** in two bedrooms, who are not guards and must not be hurt.
@@ -57,11 +57,11 @@ UNDERWORKS itself. Biting, or hurting, any animal. Swimming.
 
 ## Done when
 
-- [ ] Every phase is done; 0 warnings; all tests pass
-- [ ] It can be done from start to end on each clearance, quietly and loudly
-- [ ] No dog can be hurt by anything
-- [ ] Every line has a clip that is found
-- [ ] Seen on screen, or listed as not seen
+- [x] Every phase is done; 0 warnings; all tests pass
+- [ ] It can be done from start to end on each clearance, quietly and loudly (bots do it in five stretches, never in one run)
+- [x] No dog can be hurt by anything
+- [x] Every line has a clip that is found
+- [x] Seen on screen, or listed as not seen
 
 ## Progress log
 
@@ -92,5 +92,36 @@ UNDERWORKS itself. Biting, or hurting, any animal. Swimming.
 - "maybe a keycard or two to deal with in getting through the mansion"
 - "If possible also files should go in logical places. On study desks, next to cupboards etc. not just randomly plonked about, add proper kitchen and butlers zone etc. as well as washrooms adjoined or between bedrooms etc."
 - "it should be a somewhat believable manor"
+- "also lose the big walls in the lobby, grand staircase and balistrades, pillars below picking up the balcony underneath"
+- "chandeleir as well"
+- "im unsure if it suits but maybe we have the unknown voice (staraus) comment when we get to them main dining room that theres a little bird poking around where it's not wanted, maybe he grammar corrects and cuts off the handler at the time, and that he's sending one of their best to deal with me shortly if we proceed any further into their headquarters. Too late to turn back, but not too late to give yourself up"
+- "make sure those tree textues look decent and not trees just randomly stacked"
+
+| Point | Sort | What was done |
+|---|---|---|
+| Stately, articulated roof | Design | A stone front in even bays with sills, hoods, cornice and portico; a slate mansard with a clock gable, dormers and chimneys (`Mansion.Front.cs`) |
+| The arbour | Bug | Already fixed when he wrote (the review found it too); climbed by a test |
+| Attic guards | Tuning | One on every clearance, a second on Covert |
+| Dogs | Tuning, bug | Both out on every clearance (one on Agent before). Scent found from 3.5 → 6 m, good for 45 → 60 s, followed at 2.4 → 2.8 m/s; a bark carries 14 → 22 m and brings 2 → 3 men. The whine is gone: with its handler down a dog barks once and bolts |
+| Bare, no bathrooms | Design | Every room furnished again; three bathrooms, a dressing room, a sitting room, a washroom, a maid's closet, a cloakroom, a gun room, a dining room |
+| Kitchen, butler's zone | Design | Kitchen, butler's pantry and servants' hall down the east side |
+| Files in logical places | Design | Guest list on the butler's desk, order on the storeman's, minutes on the master's; a test holds every paper and card to a piece of furniture |
+| Body armour | Tuning | Two vests → one, in the men's quarters below |
+| Barren basement | Design | White and teal walls, a signals room, operations with a wall map and plotting table, stores, bunks and a mess, pipes and racks |
+| Floor glowing red | New | The joints of the wired tiles glow faintly in every room downstairs, and go out with the alarms |
+| Cameras to shoot | New, bug | A third one on the landing. A round now breaks a camera it flies through: it used to break only when the round landed beside it, on every level |
+| More enemies, routes, barred doors | Design | Eight more people in the house and four below, by clearance, and some of the others now out on Agent too. Bedrooms run one into the next through their bathrooms. Iron gates on the study, the greenhouse and the landing never open to you |
+| Keycards | New | Blue for the security room (the man on the landing, or the dressing room); amber for the study (the butler, or his pantry) |
+| The lobby | Design | Walls out; a grand stair with a runner, balustrades, pillars under the landing, a chandelier |
+| The voice | Story | At the long table Stroud cuts Hask off over "them who", then warns you (D-390). Subtitled VOICE, as in CHAMBERS |
+| Trees | Bug | The wood's walls were one row of firs tiled upwards. Now dark trunks with a single row of tops behind; the sixth marksman's hide is in a tree with a trunk, boughs and a crown |
+
+**P5 (29 Dec 2026).** All of the above. Bots, 12 runs a stretch, fighting (Agent, Secret, Covert): the gardens 12, 12, 12; the attic and upstairs 12, 11, 12; down to the pantry 9, 11, 12; round to the study 9, 11, 12; underneath 12, 10, 12. Unseen: 3 to 8 in 12 on Agent and Secret, 6 to 9 in 24 on Covert. The rifles: 10, 12, 12. The park drew 25,000 flat triangles with the new front, over the budget of 20,000, because every fitting in the house was drawn with it; a room can now keep its fittings to itself (`RoomDef.SceneryInside`), and it draws 12,200. 4259 tests pass, one is skipped by design.
 
 ## Result
+
+Playable from the rise to the way below: `.\dev.ps1 run --bay mansion`. Built, reviewed, played once by Gavin and reworked to his points. **He has not seen the rework.**
+
+**Seen by Claude, as stills:** the front and roof, the gardens and the trees, most rooms on every floor, a gate, a card reader, the lit floor, the voice's first line. **Not seen:** the cloakroom, the gun room (but for a wall), the maid's closet and the upper washroom; the lit floor going out; a dog bolting; the bookcase opening; men through the study's windows; anything moving. **Not heard:** the theme, any voice, the bark.
+
+**Short of what was asked:** no bot has played it in one run from start to end.
