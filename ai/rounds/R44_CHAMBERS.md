@@ -118,12 +118,17 @@ After his photograph: a gold wall with a round emblem, slatted timber walls lean
 - Beams and tracers are drawn by other code and aren't green through the goggles yet: P3, with the fight.
 - 3596 tests, one skipped by design; 0 warnings.
 
+**P5, fights, 28 Dec 2026.** A bot fights the two loud parts with everyone live (`ChambersFightTests`): down to the crisis room and back up 10 of 16 on Agent (average player), 9 of 16 on Secret Agent (good), 7 of 12 on Covert Agent (near perfect); from the shot to the great doors 16 of 16, 15 of 16 and 12 of 12.
+
+- **Found by it: too few quiet rounds.** With the pistol dry every gun left is loud, and one loud shot upstairs kills the hostages. The men upstairs now carry pistols, and there are spares in the stores and on the lounge bar.
+- **Found by it: the seized hostage was hardly ever saved** (3 of 32 on Agent and Secret Agent). The clock is now 14, 10 or 7 seconds, and it is 14 of 32.
+
 **P1 to P4, 28 Dec 2026.** `--bay chambers`, and Act Two's fourth case. Files `Chambers*.cs`, `StandoffDef.cs`, `GameSim.Standoff.cs`, `PanelDef.cs`, `Music.Chambers.cs`.
 
 - **The hall** is put together from the photograph: gold wall with our own emblem, slatted walls that lean in with two bands of dark glass, a live screen each side, dark rostrum, 32 desks in eight rows, the dome and its small lamps. Leaning and round things are a new kind of drawn-only face (`PanelDef`).
 - **The way through** is walked by a scripted player on all three clearances, from the yard to the great doors, with every objective done on the way.
 - **The stand-off** has a test for each way it is won or lost. Each loss puts its reason on the screen: SEEN FROM THE GALLERY, SEEN, THEY HEARD THAT, TOO NEAR THE STAGE, A SCREEN WENT OUT TOO SOON, THE SHOT CAME TOO LATE, THE MEN ON THE STAGE WERE ATTACKED.
-- **One of the six is seized** when the rest run: 9, 7 or 6 seconds to stop the man holding them. New, and a first guess.
+- **One of the six is seized** when the rest run: 14, 10 or 7 seconds to stop the man holding them. New, and a first guess.
 - **Found by measuring the clips:** the orders were still being read when the count began. The times now follow the clips, and a test holds them to it.
 - **Theme:** F sharp minor, 96 to the minute, in half time. Calm, one muted string gets part of the way through the riff and stops. Silent from his warning to the shot, and then the fight opens on the riff's first note.
 - **Voices:** 36 clips. Dray has a voice of his own; Stroud is only heard.

@@ -213,8 +213,8 @@ public sealed class ChambersHallTests(ITestOutputHelper output)
     }
 
     [Theory]
-    [InlineData("agent", 9f)]
-    [InlineData("covert", 6f)]
+    [InlineData("agent", 14f)]
+    [InlineData("covert", 7f)]
     public void OneOfThemIsSeized_AndDiesUnlessHeIsStopped(string clearance, float seconds)
     {
         GameSim Broken()

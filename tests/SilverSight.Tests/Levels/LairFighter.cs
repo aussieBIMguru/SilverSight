@@ -19,7 +19,12 @@ internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed, int we
     /// <summary>It lets go of Use this often, for things that want a fresh press; long enough to untie somebody (90 steps) in between.</summary>
     private const int UseHoldSteps = 240;
 
-    private readonly FighterBot _fighter = new(sim, skill, seed, weapon);
+    /// <summary>Steps between one pull of the trigger and the next with a gun that wants one a round: four a second, an easy pace.</summary>
+    private const int TriggerSteps = 15;
+
+    private FighterBot? _made;
+
+    private FighterBot _fighter => _made ??= new(sim, skill, seed, weapon) { LeavesAlone = LeavesAlone };
     private readonly RoutePath _path = new();
     private long _steps;
 
@@ -81,10 +86,21 @@ internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed, int we
             next = next with { Buttons = next.Buttons & ~CommandButtons.Fire };
         }
 
+        if (PullsTheTrigger && _steps % TriggerSteps != 0 && sim.Weapons.Current is { Definition.Mode: not SilverSight.Sim.Weapons.FireMode.Automatic })
+        {
+            next = next with { Buttons = next.Buttons & ~CommandButtons.Fire };
+        }
+
         Tick(next);
         FightSeconds += Step;
         return true;
     }
+
+    /// <summary>Whether it lets go of the trigger between rounds, as a pistol wants. The older missions' numbers were measured without.</summary>
+    public bool PullsTheTrigger { get; init; }
+
+    /// <summary>Anybody it is not to shoot at yet, whatever they do.</summary>
+    public Func<GuardState, bool>? LeavesAlone { get; init; }
 
     /// <summary>Whether it holds its fire while a bystander is near the line it is aiming along.</summary>
     public bool MindsBystanders { get; init; }
@@ -137,7 +153,7 @@ internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed, int we
         {
             FigureState body = sim.Figures.States[guard.Figure];
             Vector3 chest = body.Position + Vector3.UnitY * 1.15f;
-            if (!guard.Tailing && guard.Mind is not (GuardMind.Down or GuardMind.HandsUp or GuardMind.Reserve) && Vector3.Distance(chest, sim.ViewEye) < best
+            if (!guard.Tailing && LeavesAlone?.Invoke(guard) != true && guard.Mind is not (GuardMind.Down or GuardMind.HandsUp or GuardMind.Reserve) && Vector3.Distance(chest, sim.ViewEye) < best
                 && sim.Level.HasLineOfSight(sim.State, sim.ViewEye, chest, sim.Player.Room))
             {
                 best = Vector3.Distance(chest, sim.ViewEye);

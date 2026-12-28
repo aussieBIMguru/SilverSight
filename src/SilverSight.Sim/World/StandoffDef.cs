@@ -67,7 +67,7 @@ public sealed record StandoffDef(string[] Hall, string[] Around, string Leader)
     public float[] SeenSeconds { get; init; } = [7f, 4f, 0f];
 
     /// <summary>Seconds the seized hostage has, by clearance.</summary>
-    public float[] SeizedSeconds { get; init; } = [9f, 7f, 6f];
+    public float[] SeizedSeconds { get; init; } = [14f, 10f, 7f];
 
     /// <summary>Seconds the player may be in the hall with a watcher still up before he has them.</summary>
     public float WatchedSeconds { get; init; } = 1.5f;

@@ -29,7 +29,7 @@ public static partial class Chambers
     /// <summary>The camera crew, hired for the evening and sorry they came.</summary>
     public static readonly string[] CameraCrew = ["crew.camera", "crew.sound"];
 
-    private const string HiredMan = "contractor", HiredWoman = "contractor_woman", FromSecret = "secret", FromCovert = "covert";
+    private const string Pistol = "crimson8", HiredMan = "contractor", HiredWoman = "contractor_woman", FromSecret = "secret", FromCovert = "covert";
 
     /// <summary>A man at a place, walking on to others and back if he has any.</summary>
     private static void Man(LevelBuilder b, string id, string room, float y, (float X, float Z) at, float yaw, GuardDef guard, string outfit, params (string Room, float X, float Z, float Yaw)[] round)
@@ -111,12 +111,13 @@ public static partial class Chambers
 
     private static void PeopleAbove(LevelBuilder b)
     {
-        Man(b, "lounge.1", DelegatesLounge, UpperY, (31f, 33f), FaceSouth, new GuardDef { Torch = true }, HiredMan, (DelegatesLounge, 39f, 39f, FaceWest));
-        Man(b, "lounge.2", DelegatesLounge, UpperY, (39f, 31f), FaceWest, FromSecret);
-        Man(b, "gallery.1", BackGallery, UpperY, (18f, 40f), FaceWest, new GuardDef { Torch = true }, HiredMan, (BackGallery, 7f, 40f, FaceEast));
-        Man(b, "gallery.2", BackGallery, UpperY, (-9f, 40f), FaceWest, new GuardDef(), HiredWoman, (BackGallery, -22f, 40f, FaceEast));
-        Man(b, "records.1", Records, UpperY, (-5.6f, 47f), FaceNorth);
-        Man(b, "booth.1", Booth, UpperY, (4.4f, 35.4f), FaceNorth);
+        // They carry pistols up here, so that whoever has to be quiet from now on can stay in rounds.
+        Man(b, "lounge.1", DelegatesLounge, UpperY, (31f, 33f), FaceSouth, new GuardDef { Torch = true, Gun = Pistol }, HiredMan, (DelegatesLounge, 39f, 39f, FaceWest));
+        Man(b, "lounge.2", DelegatesLounge, UpperY, (39f, 31f), FaceWest, new GuardDef { From = FromSecret, Gun = Pistol }, HiredMan);
+        Man(b, "gallery.1", BackGallery, UpperY, (18f, 40f), FaceWest, new GuardDef { Torch = true, Gun = Pistol }, HiredMan, (BackGallery, 7f, 40f, FaceEast));
+        Man(b, "gallery.2", BackGallery, UpperY, (-9f, 40f), FaceWest, new GuardDef { Gun = Pistol }, HiredWoman, (BackGallery, -22f, 40f, FaceEast));
+        Man(b, "records.1", Records, UpperY, (-5.6f, 47f), FaceNorth, new GuardDef { Gun = Pistol }, HiredMan);
+        Man(b, "booth.1", Booth, UpperY, (4.4f, 35.4f), FaceNorth, new GuardDef { Gun = Pistol }, HiredMan);
         (float X, float Z, float Yaw, string Room)[] posts = [(-20f, 24f, FaceEast, WestWing), (20f, 28f, FaceWest, EastWing), (-20f, 18.4f, FaceEast, WestWing), (20f, 20f, FaceWest, EastWing)];
         for (int i = 0; i < Snipers.Length; i++)
         {

@@ -84,6 +84,9 @@ internal sealed class FighterBot
     private bool _armed;
     private readonly int _weapon;
 
+    /// <summary>Anybody it is not to shoot at yet, whatever they do.</summary>
+    public Func<GuardState, bool>? LeavesAlone { get; init; }
+
     /// <summary>True when a guard who could fight is in plain sight at this moment.</summary>
     public bool SeesSomeone => NearestVisible() >= 0;
 
@@ -216,7 +219,7 @@ internal sealed class FighterBot
         {
             GuardState guard = sim.Guards.All[i];
             FigureState body = sim.Figures.States[guard.Figure];
-            if (OutOfIt(guard))
+            if (OutOfIt(guard) || LeavesAlone?.Invoke(guard) == true)
             {
                 continue;
             }

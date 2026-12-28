@@ -39,6 +39,8 @@ public static partial class Chambers
         b.Item(Goggles, Supplies, new Vector3(-17f, BaseY + 0.92f, 12.4f), ItemKind.Quest);
         b.Weapon(Rifle, Supplies, new Vector3(-17f, BaseY + 0.92f, 14f), "longacre_s");
         b.Weapon("supplies.crimson", Supplies, new Vector3(-17f, BaseY + 0.92f, 15.6f), "crimson8_s");
+        b.Weapon("supplies.crimson.2", Supplies, new Vector3(-17f, BaseY + 0.92f, 16.4f), "crimson8_s");
+        b.Weapon("lounge.crimson", DelegatesLounge, new Vector3(34f, UpperY + 1.12f, 40.5f), Pistol);
         b.Item("supplies.vest", Supplies, new Vector3(-13f, BaseY, 17f), ItemKind.Armour);
         b.Item(Tape, Booth, new Vector3(8.8f, UpperY + 0.9f, 34.8f), ItemKind.Quest);
         b.Item(SignOut, Records, new Vector3(2.4f, UpperY + 0.9f, 44f), ItemKind.Quest);
