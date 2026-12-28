@@ -258,6 +258,7 @@ public sealed partial class GameSim
         }
 
         PlayerCommand acted = SeatedCommand(Aim.Step(input, gunUp ? Weapons.Current?.Definition : null, stepSeconds));
+        acted = SparesDogs(acted);
         StepLean(input, stepSeconds);
         Player.SpeedScale = (1f + (Aim.Tuning.MoveScale - 1f) * Aim.Zoom) * WadeScale;
         if (Jumping)
@@ -340,6 +341,8 @@ public sealed partial class GameSim
         StepHelicopters(stepSeconds);
         StepLock(stepSeconds);
         StepMouths(stepSeconds);
+        StepDogs(stepSeconds);
+        StepPressure();
         StepDrops();
         StepLockdown();
         StepUnlocks();

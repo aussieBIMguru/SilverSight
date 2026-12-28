@@ -329,6 +329,9 @@ public sealed record MissionDef(string Title)
     /// <summary>Tunnels that men come out of while the alarm is on (QUARRY). Empty for none.</summary>
     public MouthDef[] Mouths { get; init; } = [];
 
+    /// <summary>Floors that ring the alarm until an objective is done (MANSION), or null for none.</summary>
+    public PressureDef? Pressure { get; init; }
+
     /// <summary>Men who come down ropes from overhead (R46). Empty for none.</summary>
     public DropDef[] Drops { get; init; } = [];
 

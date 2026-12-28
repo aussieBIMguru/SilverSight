@@ -660,6 +660,9 @@ public sealed record LevelDef
     /// <summary>Helicopters that bring men (QUARRY). Empty for none.</summary>
     public IReadOnlyList<HelicopterDef> Helicopters { get; init; } = [];
 
+    /// <summary>Dogs on a lead with a guard, who track (MANSION). Empty for none.</summary>
+    public IReadOnlyList<DogDef> Dogs { get; init; } = [];
+
     /// <summary>Lines that trains run on without stopping (SUBWAY). Empty for none.</summary>
     public IReadOnlyList<TrainDef> Trains { get; init; } = [];
 

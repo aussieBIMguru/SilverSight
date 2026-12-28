@@ -243,6 +243,12 @@ public enum SimEventKind
     RadioTap,
     /// <summary>The launcher's sight has a helicopter in it. Subject is which; Amount how far it is locked on, 0 to 1.</summary>
     LockTone,
+    /// <summary>A dog on the player's trail barks (<c>DogDef</c>). Subject is which; Position its mouth.</summary>
+    DogBarked,
+    /// <summary>A dog whines beside its handler, who is down. Subject is which.</summary>
+    DogWhined,
+    /// <summary>A dog has found a biscuit. Subject is which; Position where.</summary>
+    DogFed,
 }
 
 /// <summary>One event.</summary>

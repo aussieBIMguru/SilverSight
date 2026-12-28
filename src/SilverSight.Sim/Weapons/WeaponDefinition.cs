@@ -515,6 +515,12 @@ public static partial class Arsenal
         FlashRadius = 0f,
     };
 
+    /// <summary>
+    /// Quill's dog biscuits (MANSION): thrown with the trigger. A dog that smells one forgets whatever it was following.
+    /// Not one of <see cref="Everything"/>.
+    /// </summary>
+    public static WeaponDefinition Biscuit { get; } = Cricket with { Id = "biscuit", Name = "DOG BISCUITS", MagazineSize = 3, StartingMagazine = 3 };
+
     /// <summary>The core four, in the order the number keys pick them.</summary>
     public static IReadOnlyList<WeaponDefinition> CoreFour { get; } = [Wren9, HaldenS, KoltVarga74, Longacre];
 
@@ -534,7 +540,7 @@ public static partial class Arsenal
         }
 
         return id == Kettle.Id ? Kettle : id == Camera.Id ? Camera : id == Cricket.Id ? Cricket : id == Nightcap.Id ? Nightcap : id == Blinker.Id ? Blinker
-            : id == LongacreQuiet.Id ? LongacreQuiet : id == Detonator.Id ? Detonator
+            : id == LongacreQuiet.Id ? LongacreQuiet : id == Detonator.Id ? Detonator : id == Biscuit.Id ? Biscuit
             : id == Krieg.Id ? Krieg : id == KriegQuiet.Id ? KriegQuiet : id == OpusMagnum.Id ? OpusMagnum : FindActTwo(id);
     }
 

@@ -25,6 +25,9 @@ public readonly record struct ThrownThing(
 {
     /// <summary>For a rocket that was locked on: the helicopter it follows, by its place in the level's list. -1 for one that flies straight.</summary>
     public int Homes { get; init; } = -1;
+
+    /// <summary>True for a biscuit thrown for a dog.</summary>
+    public bool Biscuit { get; init; }
 }
 
 // Thrown things (R9): the knife and grenades fly as small bodies under gravity, by the same rays as
@@ -219,7 +222,7 @@ public sealed partial class GameSim
             else if (thing.Kind == WeaponKind.Tool)
             {
                 // The cricket: it starts up where it stops, and can be taken back later.
-                if (StepLureThing(thing))
+                if (thing.Biscuit ? StepBiscuit(thing) : StepLureThing(thing))
                 {
                     _thrown.RemoveAt(i);
                     continue;

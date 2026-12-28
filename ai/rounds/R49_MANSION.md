@@ -43,7 +43,7 @@ UNDERWORKS itself. Biting, or hurting, any animal. Swimming.
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | **The unknowns first:** a dog that follows a trail, barks, loses it and is never harmed; a floor that rings when trodden on until shut off; a bookcase that opens to a switch in a bust | Each has a test | |
+| P0 | **The unknowns first:** a dog that follows a trail, barks, loses it and is never harmed; a floor that rings when trodden on until shut off; a bookcase that opens to a switch in a bust | Each has a test | Done |
 | P1 | The ground: rise, gardens, greenhouse, house on four levels, basement, all walkable | A walk from start to end; inside the drawing budget | |
 | P2 | People, objectives, radio, sniping | Bots do every stretch at each clearance; every objective met and failed | |
 | P3 | Dressing, textures, light, theme, voices, the desk | Stills looked at | |
@@ -64,6 +64,8 @@ UNDERWORKS itself. Biting, or hurting, any animal. Swimming.
 - [ ] Seen on screen, or listed as not seen
 
 ## Progress log
+
+**P0 (28 Dec 2026).** `DogDef` and `GameSim.Dogs.cs`: footprints every metre, good for 45 s; a dog that comes on them pulls its handler along at 2.4 m/s and barks, and a bark near the player brings up to two more men. Water or a biscuit ends it. It has no health, rounds and blasts never ask where it is, and the trigger will not work on it. `PressureDef`: wired floors until an objective is done; furniture is not floor. The bookcase is a locked sliding door, an `UnlockDef` and a one-step `HackDef`: no new code. Seven tests. No picture or sound of a dog yet.
 
 ## Feedback
 
