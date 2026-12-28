@@ -20,10 +20,12 @@ public static class TurnedBoxes
     /// </summary>
     public const float FitUpToRepeats = 2f;
 
-    /// <summary>Whether a prop drawn loose is tiled at its own metres: turned, standing still, not breakable, and big.</summary>
+    /// <summary>Whether a prop drawn loose is tiled at its own metres: turned, standing still, not breakable, and big; or a big sheet of light.</summary>
     public static bool Tiled(PropDef prop)
     {
-        if (!PropShape.Turned(prop) || prop.Breaks > 0 || prop.Passing || prop.Glass || prop.Explosive || prop.TextureMetres <= 0f)
+        // A sheet of light laid over a floor (MANSION's wired one) is staged so that it can go, and is tiled all the same.
+        bool sheet = prop.Scenery && prop.Breaks > 0 && prop.Texture.EndsWith(RoomMeshBuilder.GlowSuffix, StringComparison.OrdinalIgnoreCase);
+        if ((!sheet && (!PropShape.Turned(prop) || prop.Breaks > 0)) || prop.Passing || prop.Glass || prop.Explosive || prop.TextureMetres <= 0f)
         {
             return false;
         }

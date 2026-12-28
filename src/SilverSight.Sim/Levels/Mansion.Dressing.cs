@@ -11,41 +11,16 @@ public static partial class Mansion
     private static void Dress(LevelBuilder b)
     {
         BuildFront(b);
+        BuildRoof(b);
+        BuildGardenSide(b);
         BuildGardens(b);
         LightHouse(b);
         LightBasement(b);
     }
 
-    /// <summary>The garden front above the terrace: stone between the openings, windows, a cornice and chimneys. Thin slabs in the thickness of the wall.</summary>
-    private static void BuildFront(LevelBuilder b)
+    /// <summary>What stands against the garden front low down: the greenhouse's glass, the arbour, the folly's tower and the hide's tree. The rest of it is in <c>Mansion.Front.cs</c>.</summary>
+    private static void BuildGardenSide(LevelBuilder b)
     {
-        const float z0 = 31.72f, z1 = 31.98f, top = 10.3f, eaves = 3f;
-        void Face(string id, string room, float x0, float x1, float y0, float y1, float back = z0, float front = z1) =>
-            b.Scenery("front." + id, room, new Vector3(x0, y0, back), new Vector3(x1, y1, front), "wall_stone", 2.4f);
-
-        Face("w", TerraceWest, 12f, 18f, eaves, top);
-        Face("e", TerraceEast, 26f, 44.3f, eaves, top);
-        Face("under", Terrace, 18f, 26f, eaves, UpperY, 33.32f, 33.58f);
-        Face("over", Balcony, 18f, 26f, UpperY + 3f, top);
-        Face("leads.w", Leads, 0f, 5f, LeadsY + 3f, top);
-        Face("leads.e", Leads, 8f, 12f, LeadsY + 3f, top);
-        Face("window", Leads, 5f, 8f, AtticY + 2.5f, top);
-        b.Scenery("front.cornice", TerraceEast, new Vector3(-0.3f, top, 31.5f), new Vector3(44.3f, RoofY - 0.02f, 32.02f), "ceiling_plaster", 2f);
-        for (int i = 0; i < 3; i++)
-        {
-            float x = 9f + i * 12f;
-            b.Scenery($"front.chimney.{i + 1}", TerraceEast, new Vector3(x, RoofY - 0.1f, 20f), new Vector3(x + 1.4f, RoofY + 2.4f, 21f), "wall_stone", 1.5f);
-        }
-
-        // Windows: most of them dark, and a few where somebody is still up.
-        (float X, float Y, bool Lit)[] windows = [(14.2f, UpperY + 0.8f, false), (28f, UpperY + 0.8f, true), (33.4f, UpperY + 0.8f, false), (37.4f, UpperY + 0.8f, false), (41.2f, UpperY + 0.8f, false), (28.4f, 0.9f, false), (34f, 0.9f, true), (39f, 0.9f, true)];
-        for (int i = 0; i < windows.Length; i++)
-        {
-            (float x, float y, bool lit) = windows[i];
-            string room = x < 18f ? TerraceWest : TerraceEast;
-            b.Scenery($"front.window.{i + 1}", room, new Vector3(x, y, 31.99f), new Vector3(x + 1.3f, y + 1.7f, 32.03f), lit ? "window_lit" : "window_dark", 1.7f);
-        }
-
         // The greenhouse under the leads: glass between white bars, with the arbour's trellis up the middle of it.
         b.Scenery("front.glass.w", GardenNorthWest, new Vector3(0f, 0f, 35.01f), new Vector3(5.2f, LeadsY, 35.05f), "glass_wall", 2.1f);
         b.Scenery("front.glass.e", GardenNorthWest, new Vector3(6.6f, 0f, 35.01f), new Vector3(12f, LeadsY, 35.05f), "glass_wall", 2.1f);
@@ -64,11 +39,19 @@ public static partial class Mansion
             b.Scenery($"front.pier.{id}", room, new Vector3(x - 0.3f, y - 0.05f, front - 0.5f), new Vector3(x + 0.3f, y + (room == Folly ? 3.15f : 2.15f), front + 0.05f), "wall_stone", 1.2f);
         }
 
-        // The hide is up in a tree, not in the air: leaves over it and under it.
-        b.Scenery("hide.leaves.top", GardenNorthWest, new Vector3(-10.8f, 6.6f, 34.4f), new Vector3(-5.2f, 9.2f, 35.6f), "foliage", 2.2f);
-        b.Scenery("hide.leaves.w", GardenNorthWest, new Vector3(-11.4f, 3.2f, 34.6f), new Vector3(-9.6f, 7f, 35.5f), "foliage", 2.2f);
-        b.Scenery("hide.leaves.e", GardenNorthWest, new Vector3(-6.4f, 3.4f, 34.6f), new Vector3(-4.8f, 7f, 35.5f), "foliage", 2.2f);
-        b.Scenery("hide.trunk", GardenNorthWest, new Vector3(-8.6f, 0f, 34.6f), new Vector3(-7.4f, 4f, 34.98f), "bark", 1.4f);
+        // The hide is up in a tree, not in the air: a trunk to the ground, boughs out under the boards, and a crown of leaves in
+        // shelves, each smaller than the one below and turned against it.
+        const float treeX = -8f, treeZ = 32.6f;
+        b.Scenery("hide.trunk", GardenNorthWest, new Vector3(treeX - 0.55f, 0f, treeZ - 0.55f), new Vector3(treeX + 0.55f, 3.9f, treeZ + 0.55f), "bark", 1.1f);
+        b.Scenery("hide.root", GardenNorthWest, new Vector3(treeX - 0.85f, 0f, treeZ - 0.85f), new Vector3(treeX + 0.85f, 0.7f, treeZ + 0.85f), "bark", 1.1f, 45f);
+        b.Scenery("hide.bough.1", GardenNorthWest, new Vector3(treeX - 2.9f, 3.5f, treeZ - 0.2f), new Vector3(treeX + 2.9f, 3.9f, treeZ + 0.2f), "bark", 1.1f, 24f);
+        b.Scenery("hide.bough.2", GardenNorthWest, new Vector3(treeX - 2.9f, 3.45f, treeZ - 0.2f), new Vector3(treeX + 2.9f, 3.85f, treeZ + 0.2f), "bark", 1.1f, -38f);
+        (float Spread, float Low, float Thick)[] crown = [(4f, 7.1f, 1.1f), (3.5f, 7.9f, 1.3f), (2.6f, 8.9f, 1.4f), (1.5f, 10f, 1.3f)];
+        for (int i = 0; i < crown.Length; i++)
+        {
+            (float spread, float low, float thick) = crown[i];
+            b.Scenery($"hide.crown.{i + 1}", GardenNorthWest, new Vector3(treeX - spread, low, treeZ - spread), new Vector3(treeX + spread, low + thick, treeZ + spread), "jungle_leaves", 2.4f, 14f + i * 37f);
+        }
     }
 
     /// <summary>The gardens: clipped hedges to go from one to the next behind, beds, a statue, and lanterns with the dark between them.</summary>
@@ -133,9 +116,11 @@ public static partial class Mansion
     private static void LightHouse(LevelBuilder b)
     {
         // Moonlight through windows, and the few lamps left on: a man walking his round goes from one to the next.
-        b.BareLamp("foyer.moon", Foyer, new Vector3(22f, 6.4f, 9f), Moon, 13f);
-        b.Lamp("foyer.lamp", FoyerEast, new Vector3(26f, UpperCeiling - 0.2f, 19f), Low, 9f);
-        b.Lamp("foyer.lamp.w", FoyerWest, new Vector3(18f, UpperCeiling - 0.2f, 19f), Low, 9f);
+        b.BareLamp("foyer.chandelier", Foyer, Chandelier, Warm, 12f, breakable: true);
+        b.Lamp("foyer.stair.low", "stair.6", new Vector3(22f, UpperCeiling - 0.2f, 17.6f), Low, 8f);
+        b.Lamp("foyer.stair.high", "stair.16", new Vector3(22f, UpperCeiling - 0.2f, 20.6f), Low, 7f);
+        b.BareLamp("foyer.newel.w", Foyer, new Vector3(19.75f, 1.85f, 15.6f), Low, 5f, breakable: true);
+        b.BareLamp("foyer.newel.e", Foyer, new Vector3(24.25f, 1.85f, 15.6f), Low, 5f, breakable: true);
         foreach ((string id, string low, string high, float x, float z) in ((string, string, string, float, float)[])
         [
             ("nw", RingNorth, UpperNorth, 14f, 6.2f), ("se", RingSouth, UpperSouth, 30f, 23.8f), ("sw", RingSouth, UpperSouth, 14f, 23.8f), ("e", RingEast, UpperEast, 30f, 12f),
@@ -154,17 +139,30 @@ public static partial class Mansion
         b.BareLamp("study.lamp", Study, new Vector3(5.8f, 1.35f, 6.2f), Warm, 7.5f, breakable: true);
         b.BareLamp("morning.moon", Morning, new Vector3(2f, 2.9f, 17f), Moon, 9f);
         b.BareLamp("greenhouse.moon", Greenhouse, new Vector3(6f, 3.2f, 29f), Moon * 1.6f, 12f);
-        b.Lamp("gallery.lamp.1", Gallery, new Vector3(38f, Ceiling - 0.2f, 4f), Low, 7f);
-        b.Lamp("gallery.lamp.2", Gallery, new Vector3(38f, Ceiling - 0.2f, 12f), Low, 7f);
-        b.Lamp("kitchen.lamp", Kitchen, new Vector3(38f, Ceiling - 0.2f, 23f), Cool, 8f);
+        b.Lamp("gallery.lamp.1", Gallery, new Vector3(35.5f, Ceiling - 0.2f, 4f), Low, 7f);
+        b.Lamp("gallery.lamp.2", Gallery, new Vector3(41f, Ceiling - 0.2f, 7f), Low, 7f);
+        b.Lamp("dining.lamp", Dining, new Vector3(38.6f, Ceiling - 0.2f, 15.4f), Low, 7f);
+        b.Lamp("pantry.lamp", Pantry, new Vector3(34.6f, Ceiling - 0.2f, 22f), Warm, 5.5f);
+        b.Lamp("servants.lamp", Servants, new Vector3(34.8f, Ceiling - 0.2f, 28.4f), Low, 6f);
+        b.Lamp("kitchen.lamp", Kitchen, new Vector3(40.5f, Ceiling - 0.2f, 25f), Cool, 7.5f);
+        b.Lamp("cloakroom.lamp", Cloakroom, new Vector3(14.8f, Ceiling - 0.2f, 2f), Low, 5f);
+        b.Lamp("gunroom.lamp", GunRoom, new Vector3(29f, Ceiling - 0.2f, 2f), Low, 5f);
         b.BareLamp("salon.moon", Salon, new Vector3(22f, 2.9f, 30.8f), Moon, 11f);
 
         b.Lamp("security.lamp", Security, new Vector3(38f, UpperCeiling - 0.2f, 6f), Cool, 9f);
         b.BareLamp("bed.1.moon", BedNorth, new Vector3(1.5f, UpperY + 2.6f, 5f), Moon, 9f);
-        b.BareLamp("bed.2.moon", BedWest, new Vector3(1.5f, UpperY + 2.6f, 15f), Moon, 9f);
-        b.Lamp("store.lamp", UpperStore, new Vector3(6f, UpperCeiling - 0.2f, 25f), Low, 7f);
-        b.BareLamp("master.lamp", Master, new Vector3(30.6f, UpperY + 1.3f, 30.6f), Warm, 7f, breakable: true);
-        b.BareLamp("guest.lamp", Guest, new Vector3(42.8f, UpperY + 1.2f, 13.6f), Warm, 7f, breakable: true);
+        b.BareLamp("bed.2.moon", BedWest, new Vector3(1.5f, UpperY + 2.6f, 17f), Moon, 9f);
+        b.BareLamp("bath.w.moon", BathWest, new Vector3(1.2f, UpperY + 2.6f, 11f), Moon * 1.2f, 7f);
+        b.Lamp("dressing.lamp", Dressing, new Vector3(9.4f, UpperCeiling - 0.2f, 10f), Warm, 5f);
+        b.Lamp("sitting.lamp", Sitting, new Vector3(6f, UpperCeiling - 0.2f, 23.6f), Low, 7f);
+        b.Lamp("store.lamp", UpperStore, new Vector3(5f, UpperCeiling - 0.2f, 29.5f), Low, 6f);
+        b.BareLamp("master.lamp", Master, new Vector3(12.8f, UpperY + 1.3f, 28.9f), Warm, 6.5f, breakable: true);
+        b.BareLamp("master.desk", Master, new Vector3(16.6f, UpperY + 1.25f, 30.8f), Warm, 5f, breakable: true);
+        b.BareLamp("bath.m.moon", MasterBath, new Vector3(30.6f, UpperY + 2.6f, 31f), Moon * 1.3f, 8f);
+        b.BareLamp("guest.lamp", Guest, new Vector3(43.2f, UpperY + 1.2f, 14.3f), Warm, 7f, breakable: true);
+        b.Lamp("bath.e.lamp", GuestBath, new Vector3(35.6f, UpperCeiling - 0.2f, 20.6f), Low, 5f);
+        b.Lamp("wash.lamp", UpperWash, new Vector3(23.4f, UpperCeiling - 0.2f, 2.4f), Low, 5f);
+        b.Lamp("maid.lamp", MaidCloset, new Vector3(29f, UpperCeiling - 0.2f, 2.2f), Low, 4.5f);
         b.Lamp("linen.lamp", Linen, new Vector3(38f, UpperCeiling - 0.2f, 27f), Low, 7f);
         b.Lamp("attic.foot.lamp", AtticFoot, new Vector3(13.5f, UpperCeiling - 0.2f, 2.4f), Low, 6f);
         b.Lamp("attic.lamp.n", AtticNorth, new Vector3(26f, AtticCeiling - 0.2f, 6f), Low, 8f);
@@ -172,12 +170,31 @@ public static partial class Mansion
         b.Lamp("attic.lamp.s", Attic, new Vector3(27f, AtticCeiling - 0.2f, 18f), Low, 9f);
     }
 
+    /// <summary>Where the chandelier hangs in the foyer.</summary>
+    private static readonly Vector3 Chandelier = new(22f, 5.4f, 12f);
+
+    /// <summary>The joints of the wired tiles, faintly alight in every room downstairs until the floor is off (Gavin, 29 Dec 2026: "maybe the ground floor glows red in tiles sutbley").</summary>
+    private static string[] LayLiveFloor(LevelBuilder b)
+    {
+        List<string> sheets = [];
+        foreach (string id in Wired)
+        {
+            RoomDef room = b.RoomOf(id)!;
+            Vector2 low = room.Outline[0], high = room.Outline[2];
+            sheets.Add("live." + id);
+            b.Staged(sheets[^1], id, new Vector3(low.X, room.FloorY + 0.004f, low.Y), new Vector3(high.X, room.FloorY + 0.01f, high.Y), "floor_live_glow", 2f);
+        }
+
+        return [.. sheets];
+    }
+
     /// <summary>The red lamps that say the ground floor is live: at the head of the stair, round the foot of it, and in every room with a door.</summary>
     private static readonly (string Id, string Room, Vector3 At)[] FloorLamps =
     [
         ("warn.landing", UpperSouth, new Vector3(22f, UpperCeiling - 0.2f, 23.4f)), ("warn.n", RingNorth, new Vector3(22f, Ceiling - 0.2f, 7.2f)), ("warn.w", RingWest, new Vector3(14f, Ceiling - 0.2f, 10f)),
         ("warn.vestibule", Vestibule, new Vector3(20f, Ceiling - 0.2f, 3f)), ("warn.study", Study, new Vector3(10.6f, Ceiling - 0.2f, 10f)), ("warn.morning", Morning, new Vector3(10.6f, Ceiling - 0.2f, 17f)),
-        ("warn.greenhouse", Greenhouse, new Vector3(10.6f, Ceiling - 0.2f, 24f)), ("warn.gallery", Gallery, new Vector3(33.6f, Ceiling - 0.2f, 12f)), ("warn.kitchen", Kitchen, new Vector3(33.6f, Ceiling - 0.2f, 20f)),
+        ("warn.greenhouse", Greenhouse, new Vector3(10.6f, Ceiling - 0.2f, 24f)), ("warn.gallery", Gallery, new Vector3(33.6f, Ceiling - 0.2f, 9.5f)), ("warn.dining", Dining, new Vector3(33.6f, Ceiling - 0.2f, 14f)),
+        ("warn.pantry", Pantry, new Vector3(35f, Ceiling - 0.2f, 20.6f)), ("warn.kitchen", Kitchen, new Vector3(38.8f, Ceiling - 0.2f, 28.5f)), ("warn.servants", Servants, new Vector3(33.3f, Ceiling - 0.2f, 29f)),
         ("warn.sw", RingSouth, new Vector3(18f, Ceiling - 0.2f, 24.6f)), ("warn.e", RingEast, new Vector3(30f, Ceiling - 0.2f, 19f)), ("warn.salon", Salon, new Vector3(15f, Ceiling - 0.2f, 30.6f)),
     ];
 
@@ -191,9 +208,12 @@ public static partial class Mansion
         b.Lamp("b.lamp.spine.1", Spine, new Vector3(15.5f, BaseCeiling - 0.2f, 8f), Cool, 7f);
         b.Lamp("b.lamp.spine.2", Spine, new Vector3(15.5f, BaseCeiling - 0.2f, 18f), Cool, 7f);
         b.Lamp("b.lamp.spine.3", Spine, new Vector3(15.5f, BaseCeiling - 0.2f, 28f), Red, 6f);
-        b.Lamp("b.lamp.ops", Operations, new Vector3(24f, BaseCeiling - 0.2f, 9f), Cool, 9f);
+        b.Lamp("b.lamp.ops", Operations, new Vector3(21f, BaseCeiling - 0.2f, 9f), Cool, 9f);
+        b.Lamp("b.lamp.ops.2", Operations, new Vector3(27.4f, BaseCeiling - 0.2f, 9f), Cool, 9f);
         b.Lamp("b.lamp.stores", Stores, new Vector3(24f, BaseCeiling - 0.2f, 18.5f), Cool, 9f);
-        b.Lamp("b.lamp.quarters", Quarters, new Vector3(37.5f, BaseCeiling - 0.2f, 13f), Cool, 11f);
+        b.Lamp("b.lamp.quarters", Quarters, new Vector3(35.4f, BaseCeiling - 0.2f, 15.6f), Cool, 10f);
+        b.Lamp("b.lamp.bunks", Quarters, new Vector3(41f, BaseCeiling - 0.2f, 9f), Low, 8f);
+        b.Lamp("b.lamp.signals", Signals, new Vector3(6f, BaseCeiling - 0.2f, 6.8f), Cool, 9f);
         b.Lamp("b.lamp.table", TableRoom, new Vector3(27f, BaseCeiling - 0.7f, 27.5f), Warm, 8.5f);
         b.Lamp("b.lamp.way", WayBelow, new Vector3(41f, BaseCeiling - 0.3f, 27.5f), Red, 7f);
     }

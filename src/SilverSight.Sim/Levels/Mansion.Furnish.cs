@@ -3,7 +3,8 @@ using SilverSight.Sim.World;
 
 namespace SilverSight.Sim.Levels;
 
-// What is in the rooms: enough in each to say what it is and to hide behind.
+// What is in the rooms downstairs: the hall, the family's side to the west, and the gallery, dining room and servants' side to
+// the east (Gavin, 29 Dec 2026: "add proper kitchen and butlers zone", "it should be a somewhat believable manor").
 public static partial class Mansion
 {
     /// <summary>The bust by the study's bookcase, whose head is a switch.</summary>
@@ -14,163 +15,171 @@ public static partial class Mansion
 
     private static void Furnish(LevelBuilder b)
     {
-        FurnishGround(b);
+        FurnishHall(b);
+        FurnishStudy(b);
+        FurnishWest(b);
+        FurnishEast(b);
+        FurnishService(b);
         FurnishUpstairs(b);
         FurnishBasement(b);
     }
 
-    private static void Bed(LevelBuilder b, string id, string room, float x0, float z0, float x1, float z1, float headX)
+    /// <summary>The hall: pillars under the landing, the stair with its runner and newel posts, and the chandelier.</summary>
+    private static void FurnishHall(LevelBuilder b)
     {
-        b.Prop(id, room, new Vector3(x0, UpperY, z0), new Vector3(x1, UpperY + 0.55f, z1), "blanket", 1.2f);
-        b.Prop(id + ".head", room, new Vector3(headX - 0.06f, UpperY, z0 - 0.05f), new Vector3(headX + 0.06f, UpperY + 1.2f, z1 + 0.05f), "wood_dark", 1.2f);
-        float inwards = headX < (x0 + x1) / 2f ? 0.1f : -0.55f;
-        b.Scenery(id + ".pillow", room, new Vector3(headX + inwards, UpperY + 0.55f, z0 + 0.25f), new Vector3(headX + inwards + 0.45f, UpperY + 0.68f, z1 - 0.25f), "cloth_white", 0.8f);
+        Fitter hall = new(b, Foyer), west = new(b, FoyerWest), east = new(b, FoyerEast);
+        void Pillar(Fitter room, float x, float z) =>
+            room.Solid(x - 0.26f, z - 0.26f, x + 0.26f, z + 0.26f, 0.32f, "marble_dark", 1f).Solid(x - 0.18f, z - 0.18f, x + 0.18f, z + 0.18f, 3.3f, "marble_wall", 1.6f, 0.32f)
+                .Show(x - 0.28f, z - 0.28f, x + 0.28f, z + 0.28f, 3.3f, Ceiling, "marble_wall", 0.8f);
+
+        foreach (float z in (float[])[8.3f, 11.9f, 15.4f])
+        {
+            Pillar(hall, 16.3f, z);
+            Pillar(hall, 27.7f, z);
+        }
+
+        Pillar(hall, 19.8f, 8.3f);
+        Pillar(hall, 24.2f, 8.3f);
+        foreach (float z in (float[])[18.6f, 21.7f])
+        {
+            Pillar(west, 16.3f, z);
+            Pillar(east, 27.7f, z);
+        }
+
+        // The stair: a red runner up marble steps, and a post with a lamp either side of the foot.
+        for (int i = 0; i < 20; i++)
+        {
+            float z = 16f + i * 0.3f, y = (i + 1) * 0.2f;
+            b.Scenery($"stair.runner.{i + 1}", $"stair.{i + 1}", new Vector3(20.8f, y - 0.19f, z - 0.012f), new Vector3(23.2f, y + 0.015f, z + 0.3f), "carpet_red", 1.2f);
+        }
+
+        foreach (float x in (float[])[19.75f, 24.25f])
+        {
+            hall.Solid(x - 0.2f, 15.5f, x + 0.2f, 15.9f, 1.25f, "marble_dark", 0.8f).Show(x - 0.04f, 15.66f, x + 0.04f, 15.74f, 1.25f, 1.6f, "brass", 0.4f).Show(x - 0.15f, 15.55f, x + 0.15f, 15.85f, 1.6f, 1.9f, "lamp_glow", 0.4f);
+        }
+
+        // The chandelier: a chain, two rings of arms with a light at the end of each, and glass hung under them.
+        Vector3 at = Chandelier;
+        hall.Show(at.X - 0.03f, at.Z - 0.03f, at.X + 0.03f, at.Z + 0.03f, at.Y + 0.5f, UpperCeiling, "brass", 0.4f).Show(at.X - 0.1f, at.Z - 0.1f, at.X + 0.1f, at.Z + 0.1f, at.Y - 0.35f, at.Y + 0.5f, "brass", 0.5f)
+            .Show(at.X - 0.22f, at.Z - 0.22f, at.X + 0.22f, at.Z + 0.22f, at.Y - 0.7f, at.Y - 0.35f, "crystal", 0.5f);
+        foreach ((float reach, float y) in ((float, float)[])[(1.1f, at.Y - 0.1f), (0.65f, at.Y + 0.3f)])
+        {
+            hall.Show(at.X - reach, at.Z - 0.03f, at.X + reach, at.Z + 0.03f, y - 0.03f, y + 0.03f, "brass", 0.4f).Show(at.X - 0.03f, at.Z - reach, at.X + 0.03f, at.Z + reach, y - 0.03f, y + 0.03f, "brass", 0.4f);
+            foreach ((float dx, float dz) in ((float, float)[])[(reach, 0f), (-reach, 0f), (0f, reach), (0f, -reach)])
+            {
+                hall.Show(at.X + dx - 0.07f, at.Z + dz - 0.07f, at.X + dx + 0.07f, at.Z + dz + 0.07f, y, y + 0.26f, "lamp_glow", 0.3f).Show(at.X + dx - 0.06f, at.Z + dz - 0.06f, at.X + dx + 0.06f, at.Z + dz + 0.06f, y - 0.24f, y - 0.03f, "crystal", 0.3f);
+            }
+        }
+
+        hall.Rug(19.4f, 9.6f, 24.6f, 14.8f).Solid(21.2f, 11.2f, 22.8f, 12.8f, 0.8f, "wood_polished", 1.2f).Solid(21.7f, 11.7f, 22.3f, 12.3f, 1.5f, "foliage", 0.8f, 0.8f);
+        west.Plant(16.7f, 20.2f);
+        east.Plant(27.3f, 20.2f);
+
+        new Fitter(b, Vestibule).Solid(20.8f, 0.02f, 23.2f, 0.12f, 2.8f, "door_ornate", 2.8f).Rug(20.6f, 0.5f, 23.4f, 3f, "carpet_red").Hang(Side.West, 1.4f, 0.9f, 1.2f, 1.9f, "hat_on_hook").Solid(25.4f, 2.6f, 25.8f, 3.2f, 0.6f, "brass", 0.5f)
+            .Window(Side.North, 19.5f).Window(Side.North, 24.6f);
+        new Fitter(b, RingNorth).Solid(24.4f, 4.55f, 26.4f, 5.1f, 0.85f, "wood_polished", 1f).Hang(Side.North, 25.4f, 1.3f, 1.3f, 2.4f, "painting_landscape").Hang(Side.North, 19.3f, 1.2f, 1.2f, 2.5f, "painting_portrait").Plant(12.6f, 5.1f);
+        new Fitter(b, RingSouth).Solid(25f, 24.9f, 27f, 25.45f, 0.85f, "wood_polished", 1f).Hang(Side.South, 26f, 1.3f, 1.3f, 2.4f, "painting_still").Hang(Side.South, 17.4f, 1.3f, 1.2f, 2.4f, "painting_landscape").Plant(31.4f, 24.8f);
+        new Fitter(b, RingWest).Hang(Side.West, 13.6f, 1.4f, 1.1f, 2.5f, "painting_portrait").Sofa(12.1f, 15f, 12.9f, 17.2f, Side.West, "cloth_red").Hang(Side.West, 19.6f, 1.4f, 1.1f, 2.5f, "painting_landscape");
+        new Fitter(b, RingEast).Sofa(31.1f, 18f, 31.9f, 20.2f, Side.East, "cloth_red").Hang(Side.East, 19.1f, 1.4f, 1.1f, 2.5f, "painting_still");
+
+        new Fitter(b, Cloakroom).Lavatory(Side.West, 0.9f).Basin(Side.West, 2.3f).Hang(Side.East, 1.2f, 0.9f, 1.1f, 1.8f, "hat_on_hook").Hang(Side.East, 2.3f, 0.9f, 1.1f, 1.8f, "hat_on_hook").Solid(17.2f, 0.7f, 17.68f, 2.8f, 0.45f, "joinery", 1f)
+            .Show(15.6f, 0.04f, 16.6f, 0.5f, 0f, 0.5f, "boot", 0.5f);
+        new Fitter(b, GunRoom).Solid(31.4f, 0.6f, 31.97f, 3.6f, 2.1f, "shadow_plates", 1.5f).Hang(Side.North, 28f, 1.8f, 1.1f, 2.1f, "toolboard", 1f).Solid(27f, 0.06f, 29f, 0.7f, 0.85f, "joinery", 1.2f).Hang(Side.West, 2.1f, 1.1f, 1.2f, 2.2f, "painting_landscape")
+            .Show(27.3f, 0.2f, 27.9f, 0.5f, 0.85f, 1.05f, "cargo_case", 0.6f);
     }
 
-    private static void FurnishGround(LevelBuilder b)
+    /// <summary>The study: a desk with the lamp and its papers on it, books on every wall, and by one stretch of them a bust.</summary>
+    private static void FurnishStudy(LevelBuilder b)
     {
-        // The foyer: the round table everybody walks past, and two suits of armour that are only marble.
-        b.Prop("foyer.table", Foyer, new Vector3(21.2f, 0f, 11.2f), new Vector3(22.8f, 0.8f, 12.8f), "wood_polished", 1.2f);
-        b.Prop("foyer.flowers", Foyer, new Vector3(21.7f, 0.8f, 11.7f), new Vector3(22.3f, 1.5f, 12.3f), "foliage", 0.8f);
-        b.Prop("foyer.plinth.w", Foyer, new Vector3(16.3f, 0f, 14.6f), new Vector3(17f, 1.9f, 15.3f), "marble_dark", 1f);
-        b.Prop("foyer.plinth.e", Foyer, new Vector3(27f, 0f, 14.6f), new Vector3(27.7f, 1.9f, 15.3f), "marble_dark", 1f);
-        b.Prop("vestibule.door", Vestibule, new Vector3(20.8f, 0f, 0.02f), new Vector3(23.2f, 2.8f, 0.12f), "door_ornate", 2.8f);
-        b.Prop("ring.table.n", RingNorth, new Vector3(28f, 0f, 4.55f), new Vector3(30f, 0.85f, 5.1f), "wood_polished", 1f);
-        b.Prop("ring.table.s", RingSouth, new Vector3(25f, 0f, 24.9f), new Vector3(27f, 0.85f, 25.45f), "wood_polished", 1f);
-
-        // The study: a desk with the lamp on it, books on every wall, and by one stretch of them a bust.
-        b.Prop("study.desk", Study, new Vector3(4.6f, 0f, 5.6f), new Vector3(7f, 0.85f, 6.8f), "wood_polished", 1.4f);
-        b.Prop("study.lamp.shade", Study, new Vector3(5.65f, 0.85f, 6.05f), new Vector3(5.95f, 1.2f, 6.35f), "lamp_green_glow", 0.4f);
-        foreach ((int n, float x0, float x1) in ((int, float, float)[])[(1, 0.5f, 2.2f), (2, 4.2f, 6.4f), (3, 8.4f, 11.2f)])
+        Fitter study = new Fitter(b, Study).Solid(4.6f, 5.6f, 7f, 6.8f, 0.85f, "wood_polished", 1.4f).Show(5.65f, 6.05f, 5.95f, 6.35f, 0.85f, 1.2f, "lamp_green_glow", 0.4f).Rug(3.2f, 4.4f, 8.4f, 9f).Chair(5.8f, 5.1f, Side.North, "cloth_green")
+            .Show(4.8f, 5.8f, 5.3f, 6.1f, 0.85f, 0.95f, "gun_black", 0.4f).Show(5f, 6.35f, 5.5f, 6.7f, 0.85f, 0.87f, "papers_loose", 0.5f);
+        foreach ((float x0, float x1) in ((float, float)[])[(0.5f, 2.2f), (4.2f, 6.4f), (8.4f, 11.2f)])
         {
-            b.Prop($"study.books.n{n}", Study, new Vector3(x0, 0f, 0.05f), new Vector3(x1, 2.4f, 0.45f), "bookshelf", 1.2f);
+            study.Solid(x0, 0.05f, x1, 0.45f, 2.4f, "bookshelf", 1.2f);
         }
 
-        b.Prop("study.books.w1", Study, new Vector3(0.05f, 0f, 0.6f), new Vector3(0.45f, 2.4f, 4.3f), "bookshelf", 1.2f);
-        b.Prop("study.books.w2", Study, new Vector3(0.05f, 0f, 7.9f), new Vector3(0.45f, 2.4f, 11.6f), "bookshelf", 1.2f);
-        b.Prop("study.plinth", Study, new Vector3(0.1f, 0f, 6.85f), new Vector3(0.6f, 1.15f, 7.35f), "marble_dark", 0.8f);
-        b.Scenery("study.bust.neck", Study, new Vector3(0.27f, 1.15f, 7.02f), new Vector3(0.43f, 1.32f, 7.18f), "marble_wall", 0.5f);
-        b.Scenery("study.bust.head", Study, new Vector3(0.22f, 1.32f, 6.96f), new Vector3(0.48f, 1.62f, 7.24f), "marble_wall", 0.5f);
-        b.Prop("study.sofa", Study, new Vector3(9.4f, 0f, 2.6f), new Vector3(10.4f, 0.8f, 5f), "cloth_green", 1f);
+        study.Solid(0.05f, 0.6f, 0.45f, 4.3f, 2.4f, "bookshelf", 1.2f).Solid(0.05f, 7.9f, 0.45f, 11.6f, 2.4f, "bookshelf", 1.2f).Solid(0.1f, 6.85f, 0.6f, 7.35f, 1.15f, "marble_dark", 0.8f)
+            .Show(0.27f, 7.02f, 0.43f, 7.18f, 1.15f, 1.32f, "marble_wall", 0.5f).Show(0.22f, 6.96f, 0.48f, 7.24f, 1.32f, 1.62f, "marble_wall", 0.5f)
+            .Sofa(10.6f, 2.6f, 11.5f, 5f, Side.East, "cloth_green").Hang(Side.East, 3.8f, 1.6f, 1.2f, 2.5f, "ship_chart").Solid(8.2f, 11.45f, 10.6f, 11.95f, 1.3f, "card_index", 1.2f).Hang(Side.South, 9.4f, 1.2f, 1.6f, 2.8f, "painting_portrait")
+            .Solid(1.6f, 11.5f, 4f, 11.95f, 2.4f, "bookshelf", 1.2f).Solid(9.8f, 6.6f, 10.4f, 7.2f, 0.7f, "joinery", 0.8f).Show(9.85f, 6.65f, 10.35f, 7.15f, 0.7f, 1.2f, "ship_chart", 0.8f);
+    }
 
-        // The morning room, the greenhouse's benches, the gallery's walls and the kitchen.
-        b.Prop("morning.sofa", Morning, new Vector3(4f, 0f, 15f), new Vector3(7f, 0.8f, 16f), "cloth_red", 1f);
-        b.Prop("morning.table", Morning, new Vector3(4.6f, 0f, 17f), new Vector3(6.4f, 0.45f, 18f), "wood_polished", 1f);
-        b.Prop("morning.piano", Morning, new Vector3(0.6f, 0f, 18.6f), new Vector3(2.2f, 1.1f, 20.8f), "cloth_black", 1f);
+    /// <summary>The family's side: the greenhouse, the morning room, and the salon along the garden front.</summary>
+    private static void FurnishWest(LevelBuilder b)
+    {
+        new Fitter(b, Morning).Fire(Side.West, 15.5f, "painting_landscape").Sofa(4f, 14f, 6.4f, 14.9f, Side.North, "cloth_red").Sofa(4f, 17.6f, 6.4f, 18.5f, Side.South, "cloth_red").Solid(4.6f, 15.8f, 5.9f, 16.7f, 0.42f, "wood_polished", 1f).Rug(3f, 13.8f, 7.6f, 18.4f)
+            .Solid(9.2f, 21.2f, 11.2f, 21.95f, 0.78f, "wood_polished", 1.2f).Chair(10.2f, 20.7f, Side.North).Hang(Side.South, 10.2f, 1.2f, 1.2f, 2.3f, "painting_portrait").Solid(0.05f, 18.6f, 0.45f, 21.4f, 2.3f, "bookshelf", 1.2f)
+            .Hang(Side.East, 14.6f, 1.4f, 1.2f, 2.5f, "painting_still").Hang(Side.East, 18.4f, 1.4f, 1.2f, 2.5f, "painting_landscape").Wardrobe(9f, 12.33f, 11.4f, 12.85f, 1f).Plant(1f, 13f);
+
+        Fitter glass = new(b, Greenhouse);
         for (int i = 0; i < 3; i++)
         {
-            float x = 1.4f + i * 3.4f;
-            b.Prop($"greenhouse.bench.{i + 1}", Greenhouse, new Vector3(x, 0f, 26.4f), new Vector3(x + 1.1f, 0.85f, 33f), "wood_dark", 1f);
-            b.Scenery($"greenhouse.plants.{i + 1}", Greenhouse, new Vector3(x + 0.05f, 0.85f, 26.5f), new Vector3(x + 1.05f, 1.7f, 32.9f), i == 1 ? "fern" : "foliage", 1f);
+            float x = 1f + i * 3f;
+            glass.Solid(x, 25.6f, x + 1.1f, 32.6f, 0.85f, "joinery", 1f).Show(x + 0.05f, 25.7f, x + 1.05f, 32.5f, 0.85f, 1.7f, i == 1 ? "fern" : "foliage", 1f);
         }
 
+        glass.Solid(9.6f, 33.6f, 11.4f, 34.4f, 0.8f, "joinery", 1f).Show(9.8f, 33.7f, 11.2f, 34.3f, 0.8f, 1.05f, "drum", 0.4f).Plant(0.6f, 23f).Plant(9f, 23f).Plant(3f, 34.1f).Solid(10.9f, 25.6f, 11.6f, 26.4f, 0.9f, "drum", 0.8f);
+
+        new Fitter(b, Salon).Fire(Side.South, 22f, "painting_landscape").Sofa(18f, 27.2f, 19f, 29.8f, Side.West, "cloth_red").Sofa(25f, 27.2f, 26f, 29.8f, Side.East, "cloth_red").Rug(19.4f, 26.8f, 24.6f, 30.6f).Solid(21.2f, 28f, 22.8f, 29f, 0.42f, "wood_polished", 1f)
+            .Solid(28.2f, 29.7f, 30.6f, 31.2f, 1f, "cloth_black", 1.2f).Show(28.4f, 29.5f, 30.4f, 29.7f, 0.7f, 0.78f, "cloth_white", 0.4f).Chair(29.4f, 28.9f, Side.North, "cloth_black").Window(Side.South, 18.6f).Window(Side.South, 25.6f)
+            .Hang(Side.North, 15.6f, 1.6f, 1.1f, 2.6f, "painting_portrait").Hang(Side.North, 28.4f, 1.6f, 1.1f, 2.6f, "painting_still").Plant(12.6f, 31f).Solid(13f, 25.85f, 14.4f, 26.35f, 0.9f, "wood_polished", 1f);
+    }
+
+    /// <summary>The gallery and the dining room.</summary>
+    private static void FurnishEast(LevelBuilder b)
+    {
         string[] paintings = ["painting_landscape", "painting_portrait", "painting_still"];
-        for (int i = 0; i < 6; i++)
+        Fitter gallery = new Fitter(b, Gallery).Solid(37.8f, 2.4f, 38.2f, 6.8f, 2.6f, "wall_damask", 2f).Solid(35f, 5.4f, 35.6f, 7.2f, 0.45f, "cloth_red", 1f).Solid(40.6f, 5f, 41.2f, 6.8f, 0.45f, "cloth_red", 1f);
+        for (int i = 0; i < 4; i++)
         {
-            float z = 1.6f + i * 2.3f;
-            b.Scenery($"gallery.picture.{i + 1}", Gallery, new Vector3(43.93f, 1f, z), new Vector3(43.98f, 2.4f, z + 1.4f), paintings[i % 3], 1.4f);
+            gallery.Hang(Side.East, 1.6f + i * 2.4f, 1.5f, 1f, 2.5f, paintings[i % 3]).Hang(Side.North, 34f + i * 2.7f, 1.3f, 1.1f, 2.4f, paintings[(i + 1) % 3]);
         }
 
-        b.Prop("gallery.wall", Gallery, new Vector3(37.8f, 0f, 3f), new Vector3(38.2f, 2.6f, 7.4f), "wall_damask", 2f);
-        b.Scenery("gallery.wall.picture", Gallery, new Vector3(37.74f, 1f, 4.4f), new Vector3(37.79f, 2.3f, 6f), "painting_portrait", 1.4f);
-        b.Prop("gallery.bench", Gallery, new Vector3(37.2f, 0f, 10f), new Vector3(38.8f, 0.45f, 10.6f), "cloth_red", 1f);
-        b.Prop("kitchen.range", Kitchen, new Vector3(43.1f, 0f, 18f), new Vector3(43.9f, 0.95f, 24f), "range_front", 0.95f);
-        b.Prop("kitchen.table", Kitchen, new Vector3(36.8f, 0f, 21f), new Vector3(39.2f, 0.9f, 26f), "wood_polished", 1.4f);
-        b.Prop("salon.sofa.w", Salon, new Vector3(18f, 0f, 27.4f), new Vector3(19f, 0.8f, 30f), "cloth_red", 1f);
-        b.Prop("salon.sofa.e", Salon, new Vector3(25f, 0f, 27.4f), new Vector3(26f, 0.8f, 30f), "cloth_red", 1f);
-        b.Scenery("salon.rug", Salon, new Vector3(19.4f, 0f, 27f), new Vector3(24.6f, 0.02f, 30.6f), "rug", 2f);
+        for (int i = 0; i < 2; i++)
+        {
+            float z = 3.6f + i * 2f;
+            gallery.Show(37.74f, z - 0.65f, 37.79f, z + 0.65f, 1f, 2.3f, paintings[i], 1.3f).Show(38.21f, z - 0.65f, 38.26f, z + 0.65f, 1f, 2.3f, paintings[2 - i], 1.3f);
+
+            // Marble heads on plinths, none of which does anything.
+            float x = 33.4f + i * 9.6f;
+            gallery.Solid(x - 0.25f, 0.5f, x + 0.25f, 1f, 1.15f, "marble_dark", 0.8f).Show(x - 0.13f, 0.62f, x + 0.13f, 0.9f, 1.15f, 1.6f, "marble_wall", 0.5f);
+        }
+
+        // Laid for twelve, by people who expect to be waited on.
+        Fitter dining = new Fitter(b, Dining).Solid(35.4f, 14.7f, 41.8f, 16.1f, 0.76f, "wood_polished", 1.4f).Rug(34.4f, 13.4f, 42.6f, 17.4f, "carpet_red").Fire(Side.East, 15.4f, "painting_portrait")
+            .Solid(37.4f, 18.95f, 40.6f, 19.47f, 0.95f, "wood_polished", 1.2f).Show(37.8f, 19.1f, 40.2f, 19.4f, 0.95f, 1.15f, "gun_silver", 0.4f).Hang(Side.South, 39f, 1.8f, 1.4f, 2.8f, "painting_still").Hang(Side.North, 36.5f, 1.8f, 1.2f, 2.6f, "painting_landscape")
+            .Show(38.4f, 15.2f, 38.8f, 15.6f, 0.76f, 1.15f, "brass", 0.4f);
+        for (int i = 0; i < 5; i++)
+        {
+            float x = 36.2f + i * 1.2f;
+            dining.Chair(x, 14.3f, Side.North).Chair(x, 16.5f, Side.South).Show(x - 0.2f, 14.75f, x + 0.2f, 15.1f, 0.76f, 0.775f, "place_setting", 0.4f).Show(x - 0.2f, 15.7f, x + 0.2f, 16.05f, 0.76f, 0.775f, "place_setting", 0.4f);
+        }
+
+        dining.Chair(35f, 15.4f, Side.West).Chair(42.2f, 15.4f, Side.East);
     }
 
-    private static void FurnishUpstairs(LevelBuilder b)
+    /// <summary>The servants' side: the butler's pantry with the keys, the kitchen, and the hall where they eat.</summary>
+    private static void FurnishService(LevelBuilder b)
     {
-        Bed(b, "bed.1", BedNorth, 0.2f, 3f, 2.3f, 4.6f, 0.12f);
-        Bed(b, "bed.2", BedWest, 0.2f, 14f, 2.3f, 15.6f, 0.12f);
-        Bed(b, "bed.master", Master, 27.4f, 26f, 29.4f, 28.2f, 27.32f);
-        Bed(b, "bed.guest", Guest, 41.6f, 15f, 43.8f, 16.6f, 43.88f);
-        b.Prop("bed.1.wardrobe", BedNorth, new Vector3(6f, UpperY, 0.1f), new Vector3(8f, UpperY + 2.1f, 0.8f), "wood_dark", 1.4f);
-        b.Prop("bed.2.wardrobe", BedWest, new Vector3(6f, UpperY, 19.2f), new Vector3(8f, UpperY + 2.1f, 19.9f), "wood_dark", 1.4f);
-        b.Prop("master.dresser", Master, new Vector3(13f, UpperY, 25.9f), new Vector3(15.4f, UpperY + 0.9f, 26.5f), "wood_polished", 1.2f);
-        b.Prop("master.table", Master, new Vector3(30.2f, UpperY, 30.2f), new Vector3(31f, UpperY + 0.7f, 31f), "wood_polished", 0.8f);
-        b.Prop("guest.table", Guest, new Vector3(42.4f, UpperY, 13.2f), new Vector3(43.2f, UpperY + 0.7f, 14f), "wood_polished", 0.8f);
-        b.Prop("guest.desk", Guest, new Vector3(36f, UpperY, 12.4f), new Vector3(38f, UpperY + 0.8f, 13.1f), "wood_polished", 1.2f);
+        // The butler's desk is under the board with the keys on it. The list of who is staying is on the desk, and his pass.
+        new Fitter(b, Pantry).Solid(32.33f, 21f, 33.05f, 22.9f, 0.8f, "joinery", 1.2f).Hang(Side.West, 21.95f, 1.5f, 1.15f, 2.1f, "key_board", 0.95f).Chair(33.45f, 23.1f, Side.South, "cloth_green").Show(32.4f, 22.55f, 32.65f, 22.8f, 0.8f, 1.1f, "lamp_green_glow", 0.4f)
+            .Wardrobe(36f, 23.95f, 37.45f, 24.47f, 2.2f, "china_cupboard").Solid(32.33f, 23.5f, 32.95f, 24.45f, 1.9f, "wine_rack", 1.2f).Solid(36.9f, 19.85f, 37.47f, 21.6f, 0.9f, "metal_panel", 0.9f).Hang(Side.East, 20.7f, 1.6f, 1.4f, 2.2f, "china_cupboard", 1.2f, 0.2f)
+            .Hang(Side.North, 33.3f, 0.6f, 1.8f, 2.4f, "wall_clock", 0.6f);
 
-        // On the landing: something to get down behind on each side of it.
-        b.Prop("landing.chest.n", UpperNorth, new Vector3(21f, UpperY, 4.55f), new Vector3(22.8f, UpperY + 1.2f, 5.25f), "wood_polished", 1.2f);
-        b.Prop("landing.chest.e", UpperEast, new Vector3(31.25f, UpperY, 13f), new Vector3(31.95f, UpperY + 1.2f, 14.8f), "wood_polished", 1.2f);
+        new Fitter(b, Servants).Solid(34.3f, 26.6f, 35.4f, 30.4f, 0.76f, "joinery", 1.4f).Solid(33.5f, 26.7f, 33.85f, 28f, 0.45f, "joinery", 1f).Solid(35.8f, 26.7f, 36.15f, 28f, 0.45f, "joinery", 1f).Solid(35.8f, 29.2f, 36.15f, 30.3f, 0.45f, "joinery", 1f)
+            .Show(34.5f, 27f, 34.9f, 27.4f, 0.76f, 0.775f, "dinner_plate", 0.4f).Show(34.8f, 28.6f, 35.2f, 29f, 0.76f, 0.775f, "dinner_plate", 0.4f).Hang(Side.North, 36.4f, 1.8f, 1.7f, 2.2f, "brass_bell", 0.45f).Hang(Side.South, 33.6f, 0.9f, 1.1f, 1.8f, "hat_on_hook").Hang(Side.South, 34.8f, 0.9f, 1.1f, 1.8f, "hat_on_hook")
+            .Wardrobe(35.8f, 31.15f, 37.4f, 31.67f, 1.9f, "china_cupboard").Hang(Side.West, 26f, 0.6f, 1.8f, 2.4f, "wall_clock", 0.6f);
 
-        // The store and the linen room: shelves in rows, to go round.
-        b.Prop("store.shelf.1", UpperStore, new Vector3(3f, UpperY, 23f), new Vector3(3.6f, UpperY + 2f, 28f), "shelf_goods", 2f);
-        b.Prop("store.shelf.2", UpperStore, new Vector3(7f, UpperY, 25f), new Vector3(7.6f, UpperY + 2f, 30f), "shelf_goods", 2f);
-        b.Prop("linen.shelf.1", Linen, new Vector3(36f, UpperY, 25f), new Vector3(36.6f, UpperY + 2f, 30f), "shelf_goods", 2f);
-        b.Prop("linen.shelf.2", Linen, new Vector3(40f, UpperY, 23f), new Vector3(40.6f, UpperY + 2f, 28f), "shelf_goods", 2f);
-
-        // The security room: a wall of screens, a desk before them, and the racks the alarms run on.
-        b.Prop("security.screens", Security, new Vector3(35f, UpperY + 0.8f, 0.05f), new Vector3(41f, UpperY + 2.4f, 0.4f), "monitors", 1.6f);
-        b.Prop("security.desk", Security, new Vector3(35f, UpperY, 0.05f), new Vector3(41f, UpperY + 0.8f, 1f), "console", 0.8f);
-        b.Prop("security.rack.1", Security, new Vector3(43.1f, UpperY, 3f), new Vector3(43.9f, UpperY + 2f, 5f), "server_rack", 2f);
-        b.Prop("security.rack.2", Security, new Vector3(43.1f, UpperY, 7f), new Vector3(43.9f, UpperY + 2f, 9f), "server_rack", 2f);
-        b.Prop("security.table", Security, new Vector3(36.4f, UpperY, 6f), new Vector3(38.4f, UpperY + 0.75f, 7.2f), "bench_clutter", 1f);
-
-        // The attic: what three generations could not throw away.
-        (float X, float Z, float Wide, float Deep, float High, string Texture)[] things =
-            [(4f, 26f, 1.6f, 1f, 0.9f, "luggage"), (10f, 28f, 1f, 1.8f, 1.6f, "wood_dark"), (12f, 20f, 2f, 1f, 1.2f, "crate_wood"), (19f, 26f, 1f, 2f, 1.7f, "cloth_white"), (24f, 21f, 1.6f, 1f, 1.1f, "luggage"), (31f, 24f, 1f, 2.4f, 1.8f, "cloth_white"), (38f, 18f, 2f, 1f, 1f, "crate_wood")];
-        for (int i = 0; i < things.Length; i++)
+        Fitter kitchen = new Fitter(b, Kitchen).Solid(43.1f, 21.8f, 43.95f, 27f, 0.95f, "range_front", 0.95f).Show(43.4f, 21.8f, 43.96f, 27f, 2.1f, 2.6f, "gun_steel", 1f).Solid(39.8f, 22.4f, 41.2f, 27.2f, 0.9f, "joinery", 1.4f)
+            .Solid(39f, 31.05f, 42.2f, 31.67f, 0.9f, "metal_panel", 0.9f).Hang(Side.South, 40.6f, 1.2f, 1.2f, 2.3f, "sash_window", 1.2f).Solid(39.4f, 19.83f, 42.4f, 20.35f, 2.2f, "china_cupboard", 1.2f).Solid(43.05f, 28.2f, 43.95f, 29.8f, 2f, "cloth_white", 1.4f)
+            .Show(43.02f, 28.9f, 43.05f, 29.1f, 1f, 1.3f, "gun_steel", 0.4f).Solid(43.1f, 20f, 43.95f, 21.4f, 1.8f, "shelf_goods", 1.2f).Solid(37.85f, 24.6f, 38.3f, 27f, 2f, "shelf_goods", 1.2f).Solid(42.9f, 30.4f, 43.9f, 31.4f, 0.8f, "crate_wood", 0.9f);
+        for (int i = 0; i < 4; i++)
         {
-            (float x, float z, float wide, float deep, float high, string texture) = things[i];
-            b.Prop($"attic.thing.{i + 1}", Attic, new Vector3(x, AtticY, z), new Vector3(x + wide, AtticY + high, z + deep), texture, 1.2f);
+            // Pans on a rail over the table, and what tomorrow's lunch is to be.
+            float z = 23f + i * 1.1f;
+            kitchen.Show(40.3f, z, 40.7f, z + 0.35f, 2.2f, 2.45f, "brass", 0.4f).Show(40f + i % 2 * 0.6f, z, 40.4f + i % 2 * 0.6f, z + 0.35f, 0.9f, 1.05f, i % 2 == 0 ? "produce" : "drum", 0.4f);
         }
 
-        b.Prop("attic.tank", AtticNorth, new Vector3(29f, AtticY, 1f), new Vector3(31.4f, AtticY + 1.5f, 3.4f), "boiler_grey", 1.5f);
-    }
-
-    private static void FurnishBasement(LevelBuilder b)
-    {
-        for (int i = 0; i < 3; i++)
-        {
-            float z = 12.2f + i * 3f;
-            b.Prop($"b.rack.{i + 1}", Cellar, new Vector3(3f, BaseY, z), new Vector3(9.6f, BaseY + 1.9f, z + 0.6f), "wine_rack", 1.6f);
-        }
-
-        (float X, float Z, float High)[] crates = [(1.4f, 24f, 1.2f), (3f, 28.4f, 1.8f), (6.6f, 25.6f, 1.2f), (9.4f, 29f, 1.2f), (10.4f, 24f, 1.8f)];
-        for (int i = 0; i < crates.Length; i++)
-        {
-            (float x, float z, float high) = crates[i];
-            b.Prop($"b.crate.{i + 1}", Crates, new Vector3(x, BaseY, z), new Vector3(x + 1.6f, BaseY + high, z + 1.4f), "crate_stencil", 1.4f);
-        }
-
-        // Operations: a map table, and consoles along the north wall.
-        b.Prop("b.ops.consoles", Operations, new Vector3(19f, BaseY, 4.1f), new Vector3(29f, BaseY + 1.1f, 4.9f), "console", 1.1f);
-        b.Prop("b.ops.screens", Operations, new Vector3(20f, BaseY + 1.3f, 4.02f), new Vector3(28f, BaseY + 2.7f, 4.12f), "monitors", 1.4f);
-        b.Prop("b.ops.table", Operations, new Vector3(22.4f, BaseY, 8.2f), new Vector3(25.6f, BaseY + 0.9f, 10.2f), "plans_map", 2f);
-        b.Prop("b.ops.tapes", Operations, new Vector3(30f, BaseY, 11f), new Vector3(30.9f, BaseY + 2f, 13.6f), "tape_drive", 1.4f);
-        b.Prop("b.stores.1", Stores, new Vector3(20f, BaseY, 16f), new Vector3(20.8f, BaseY + 2f, 21f), "shelf_goods", 2f);
-        b.Prop("b.stores.2", Stores, new Vector3(27f, BaseY, 15.6f), new Vector3(29f, BaseY + 1.3f, 17f), "crate_metal", 1.3f);
-        b.Prop("b.quarters.bunks", Quarters, new Vector3(41.8f, BaseY, 6f), new Vector3(43.8f, BaseY + 1.8f, 12f), "blanket", 1.4f);
-        b.Prop("b.quarters.table", Quarters, new Vector3(35.6f, BaseY, 12f), new Vector3(38f, BaseY + 0.8f, 13.4f), "wood_dark", 1f);
-        b.Prop("b.quarters.lockers", Quarters, new Vector3(35f, BaseY, 22.3f), new Vector3(41f, BaseY + 1.9f, 22.9f), "lockers", 1.9f);
-
-        // The long table, laid for eight: three chairs a side and one at each end, one of them lower than the rest.
-        b.Prop("b.table", TableRoom, new Vector3(23.4f, BaseY, 26.7f), new Vector3(30.6f, BaseY + 0.78f, 28.3f), "wood_polished", 1.6f);
-        List<(float X, float Z)> places = [(22.8f, 27.5f), (31.2f, 27.5f)];
-        for (int i = 0; i < 3; i++)
-        {
-            places.Add((25.5f + i * 1.75f, 25.8f));
-            places.Add((25.5f + i * 1.75f, LowChair.Z));
-        }
-
-        for (int i = 0; i < places.Count; i++)
-        {
-            (float x, float z) = places[i];
-            float back = i == 3 ? 0.72f : 1.15f, seat = i == 3 ? 0.32f : 0.48f;
-            b.Prop($"b.chair.{i + 1}", TableRoom, new Vector3(x - 0.26f, BaseY, z - 0.26f), new Vector3(x + 0.26f, BaseY + seat, z + 0.26f), "cloth_black", 0.6f);
-            (Vector3 min, Vector3 max) = i < 2
-                ? (new Vector3(i == 0 ? x - 0.3f : x + 0.22f, BaseY, z - 0.26f), new Vector3(i == 0 ? x - 0.22f : x + 0.3f, BaseY + back, z + 0.26f))
-                : (new Vector3(x - 0.26f, BaseY, z < 27f ? z - 0.3f : z + 0.22f), new Vector3(x + 0.26f, BaseY + back, z < 27f ? z - 0.22f : z + 0.3f));
-            b.Prop($"b.chair.{i + 1}.back", TableRoom, min, max, "cloth_black", 0.6f);
-            Vector2 card = Vector2.Clamp(new Vector2(x, z), new Vector2(23.8f, 27.1f), new Vector2(30.2f, 27.9f));
-            b.Scenery($"b.place.{i + 1}", TableRoom, new Vector3(card.X - 0.2f, BaseY + 0.78f, card.Y - 0.2f), new Vector3(card.X + 0.2f, BaseY + 0.8f, card.Y + 0.2f), "place_setting", 0.4f);
-        }
-
-        b.Prop("b.table.sideboard", TableRoom, new Vector3(33f, BaseY, 23.4f), new Vector3(36f, BaseY + 1f, 24f), "wood_polished", 1.2f);
+        kitchen.Show(40.48f, 22.8f, 40.52f, 26.9f, 2.45f, 2.5f, "gun_steel", 0.5f);
     }
 }

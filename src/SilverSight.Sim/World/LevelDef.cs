@@ -48,6 +48,12 @@ public sealed record RoomDef
     /// </summary>
     public float SceneryCell { get; init; }
 
+    /// <summary>
+    /// True where the scenery listed under this room is its own fittings, all inside its walls: it is drawn only with the room. Otherwise
+    /// scenery is drawn whenever the sky is in view, wherever it is listed (MANSION: its park paid for every picture in the house).
+    /// </summary>
+    public bool SceneryInside { get; init; }
+
     /// <summary>No ceiling: the sky shows, and nothing stops a jump.</summary>
     public bool OpenSky { get; init; }
 

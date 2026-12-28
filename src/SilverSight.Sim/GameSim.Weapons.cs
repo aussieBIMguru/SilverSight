@@ -220,12 +220,14 @@ public sealed partial class GameSim
                 FigureHit result = Figures.ApplyHit(figure, bodyHit, roundDamage, direction, point, Seconds, Events, headKills: gun.Pellets <= 1, headStaggers: staggers);
                 Guards.OnRoundPassed(origin, point, figure);
                 RoundNearNests(origin, point, figure);
+                Devices.OnBulletPassed(origin, point, Events, Messages);
                 NoteShotHit(figure, result, bodyHit, direction, roundDamage);
                 Events.Add(new SimEvent(SimEventKind.BulletHit, figure, point, travelled + bodyHit.Distance, -direction, (int)SurfaceKind.Flesh));
                 return travelled + bodyHit.Distance;
             }
 
             RoundNearNests(origin, origin + direction * reach, struck: -1);
+            Devices.OnBulletPassed(origin, origin + direction * reach, Events, Messages);
             if (!hitWorld)
             {
                 return ShotRange;

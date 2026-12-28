@@ -381,3 +381,8 @@ Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
 - **LAIR:** the whole stretch comes to the first shot; the works car kills some of the garrison; a strafing player can fall into the lava; the tubes' roof is stepped; Corvane says "on the sideboard" of a letter on a small table; Quill's note does not mention vests or padlocks; the duel is lenient for a good player who arrives fresh.
 - **COUNTDOWN:** the count on the walls is a still picture (03:59, while Agent starts at 3:00); no men seen on other gantries (needs an opening through a floor); the missile leaves without flame; falling roof has no dust; a grenade over a rail lies in the air; the three 14 s waits at gates want playing.
 - **Engine:** a railed room edge with an opening is drawn as a wall; one stretch of a room's side holds only one opening (no window over a door).
+
+## From R49 (MANSION)
+
+- No bot plays MANSION in one run from the rise to the way below; it is proven in five stretches.
+- `RoomDef.SceneryInside` would save drawing on other levels with furnished rooms and open sky (STREETS, SAFEHOUSE); only MANSION uses it.

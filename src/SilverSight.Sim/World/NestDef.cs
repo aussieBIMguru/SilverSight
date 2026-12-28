@@ -256,6 +256,12 @@ public sealed record RadioCueDef(string Line)
     /// <summary>True for somebody who breaks in on the line before it, and doesn't wait for the end of it. For a mission whose radio takes turns.</summary>
     public bool CutsIn { get; init; }
 
+    /// <summary>
+    /// Above 0 for somebody who breaks in on the very line listed before this one: that many seconds after it began, and not at all if it
+    /// was never said. MANSION's correction means nothing without the slip it corrects. Give it <see cref="CutsIn"/> as well.
+    /// </summary>
+    public float IntoLineBefore { get; init; }
+
     /// <summary>Who the subtitle says is speaking, in capitals, where it is not the player's own radio; null for "RADIO".</summary>
     public string? Caption { get; init; }
 

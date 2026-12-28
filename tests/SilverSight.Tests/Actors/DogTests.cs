@@ -121,7 +121,7 @@ public sealed class DogTests
     }
 
     [Fact]
-    public void NothingHurtsOne_TheTriggerWillNotWorkOnIt_AndItMindsAManWhoIsDown()
+    public void NothingHurtsOne_TheTriggerWillNotWorkOnIt_AndItRunsOffWhenItsHandlerIsDown()
     {
         GameSim sim = Lawn(new Vector3(14f, 0f, 10f), yaw: 90f, gunAway: false);
         sim.Guards.Frozen = true;
@@ -139,13 +139,17 @@ public sealed class DogTests
         Assert.DoesNotContain(sim.Events, e => e.Kind == SimEventKind.ShotFired);
         Assert.Contains("NOT THE DOG", sim.Messages);
 
-        // Its handler is another matter: and a blast at its feet leaves it where it was, sitting by him.
+        // Its handler is another matter: with him down it barks once, and is off away from the player and gone.
+        Clear(sim);
         sim.AddGrenade(Body(sim, 0).Position + Vector3.UnitY * 0.3f, Vector3.Zero, 0.1f, byGuard: false);
-        Run(sim, 8f);
+        Assert.True(RunUntil(sim, () => sim.Dogs[0].Mood == DogMood.Leaving, 3f) > 0f, "it stayed");
         Assert.True(Body(sim, 0).IsDown);
-        Assert.Equal(DogMood.Minding, sim.Dogs[0].Mood);
-        Assert.Contains(sim.Events, e => e.Kind == SimEventKind.DogWhined);
-        Assert.True(PlanDistance(sim.Dogs[0].Position, Body(sim, 0).Position) < 1.5f);
+        Assert.Contains(sim.Events, e => e.Kind == SimEventKind.DogBarked);
+        float near = PlanDistance(sim.Dogs[0].Position, sim.Player.Position);
+        Run(sim, 1f);
+        Assert.True(sim.Dogs[0].Handler < 0 || PlanDistance(sim.Dogs[0].Position, sim.Player.Position) > near + 2f, "it never ran");
+        Run(sim, GameSim.BoltSeconds);
+        Assert.True(sim.Dogs[0].Handler < 0, "it is still here");
     }
 
     /// <summary>A study with a wired floor, a table to stand on, a switch in a bust, and a bookcase that is a door.</summary>

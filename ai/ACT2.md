@@ -28,7 +28,7 @@ What Act Two is, what each mission asks for, and what has to be built. The plot 
 | 5 | **SUBWAY** ◆ | Underground tunnels and a shut station | COUNTDOWN's trench, LAIR's rail | [R46](rounds/R46_SUBWAY.md) |
 | 6 | **TRIAL** ◆ | Quill's three tests, and a rescue | WORKSHOP, the range | [R47](rounds/R47_TRIAL.md) |
 | 7 | **QUARRY** ◆ | An open quarry, relay at the bottom | CAVES' rock, SHIPYARD's steel | [R48](rounds/R48_QUARRY.md) |
-| 8 | **MANSION** ◆ | The Meridian's meeting house | EMBASSY | |
+| 8 | **MANSION** ◆ | The Meridian's meeting house | EMBASSY | [R49](rounds/R49_MANSION.md) |
 | 9 | **UNDERWORKS** ◆ | Caves and a base beneath it | CAVES, LAIR | |
 | 10 | **AIRPORT** ◆ | A terminal, then behind the scenes | New hall; SHIPYARD, TOWER | Radar and scanner |
 | 11 | **PLANE** ◆ | A cargo plane in flight | TRAIN, FREIGHTER | |

@@ -44,7 +44,7 @@ You come home and are given a name of your own: **Eagle**. ◆ He opens a file m
 
 **Barnaby Quill.** His workshop is gone after SIEGE, so he goes to ground. ◆ Until SUBWAY his gadgets come by post with no return address ◇, and he is on the radio only in RAID ◆.
 
-**Aurel Stroud, the right hand.** ◆ The man who does what the table decides. Soft-spoken, exact, never hurried; he corrects people's grammar while threatening them. Heard before he is seen: on a captured radio in SIEGE, over the loudspeakers in CHAMBERS, behind you in PLANE. He is seen only in BUNKER. ◆
+**Aurel Stroud, the right hand.** ◆ The man who does what the table decides. Soft-spoken, exact, never hurried; he corrects people's grammar while threatening them. Heard before he is seen: on a captured radio in SIEGE, over the loudspeakers in CHAMBERS, on your own radio in MANSION, behind you in PLANE. He is seen only in BUNKER. ◆
 
 **The grey-haired man.** The head of the Meridian. ◆ Never named. Calm, kindly, sounds like somebody's favourite uncle.
 
@@ -112,6 +112,7 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 
 **8. MANSION.** ◆ Where they meet. You break in at night, as a burglar would. ◆ The long table is here, laid for eight.
 - *Turn:* place cards with titles and no names. One chair is lower than the others and still warm: Sparrow's. ◇
+- *Stroud, breaking in on Hask at the table:* "'They' who sent, surely. There is a little bird poking about in our house, where it isn't wanted. Come any further, and I shall send one of our very best to deal with you. It is too late to turn back. It is not too late to give yourself up." (Gavin, 29 Dec 2026)
 
 **9. UNDERWORKS.** ◆ Caves and a base under the house. The Meridian's assassin is Sparrow. Take them alive.
 - *Turn:* it's Sparrow, fighting you and missing. They get away, and Hask says the word: defected.

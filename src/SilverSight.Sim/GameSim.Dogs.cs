@@ -16,8 +16,8 @@ public enum DogMood
     Tracking,
     /// <summary>Busy with a biscuit.</summary>
     Eating,
-    /// <summary>Its handler is down: it sits by him.</summary>
-    Minding,
+    /// <summary>Its handler is down: it is off, and will not be back.</summary>
+    Leaving,
 }
 
 /// <summary>What changes about one dog. There is no health here on purpose: nothing hurts one.</summary>
@@ -38,7 +38,7 @@ public sealed class DogState
     /// <summary>Seconds it has been about it.</summary>
     public float MoodSeconds { get; internal set; }
 
-    /// <summary>The guard who has its lead, by his place in <see cref="Guards.All"/>.</summary>
+    /// <summary>The guard who has its lead, by his place in <see cref="Guards.All"/>; -1 for a dog that is not here, or has gone.</summary>
     public int Handler { get; internal set; }
 
     /// <summary>The next footprint it is making for, and the unbroken stretch of trail that one belongs to.</summary>
@@ -49,7 +49,7 @@ public sealed class DogState
 
     internal float VoiceIn, PullIn;
     internal int Called;
-    internal Vector3 Biscuit;
+    internal Vector3 Biscuit, Bolts;
 
     /// <summary>Seconds it has been further from its handler than its lead allows.</summary>
     internal float LeftBehind;
@@ -67,22 +67,25 @@ public sealed class DogState
 public sealed partial class GameSim
 {
     /// <summary>Metres between the footprints the player leaves, and how many seconds one can be smelt for. First guesses.</summary>
-    public const float ScentEveryMetres = 1f, ScentSeconds = 45f;
+    public const float ScentEveryMetres = 1f, ScentSeconds = 60f;
 
     /// <summary>How near a footprint must be for a dog to come on it, in metres.</summary>
-    public const float SniffMetres = 3.5f;
+    public const float SniffMetres = 6f;
 
     /// <summary>How long the lead is, and how fast a dog on a trail pulls its handler: quicker than a crouch, slower than a walk.</summary>
-    public const float LeadMetres = 2f, TrackSpeed = 2.4f;
+    public const float LeadMetres = 2f, TrackSpeed = 2.8f;
 
     /// <summary>How fast a dog can go to keep its place on the lead, in metres a second.</summary>
     public const float DogSpeed = 5.5f;
 
-    /// <summary>Seconds between barks on a trail and between whines beside a man who is down; and how near the player a bark sends somebody to look.</summary>
-    public const float BarkEverySeconds = 4f, WhineEverySeconds = 5f, BarkBringsWithin = 14f;
+    /// <summary>Seconds between barks on a trail, and how near the player a bark sends somebody to look.</summary>
+    public const float BarkEverySeconds = 4f, BarkBringsWithin = 22f;
+
+    /// <summary>How far a dog with nobody holding it runs before it is gone, in metres, and the most seconds it takes about it.</summary>
+    public const float BoltMetres = 30f, BoltSeconds = 9f;
 
     /// <summary>The most men one chase brings by barking.</summary>
-    public const int BarkBringsMost = 2;
+    public const int BarkBringsMost = 3;
 
     /// <summary>How far off a dog smells a biscuit, in metres, and how many seconds one lasts it.</summary>
     public const float BiscuitMetres = 9f, BiscuitSeconds = 12f;
@@ -135,6 +138,10 @@ public sealed partial class GameSim
                 dog.PullIn -= stepSeconds;
                 Vector3 wants = Think(i, dog);
                 MoveDog(dog, wants, stepSeconds);
+                if (dog.Mood == DogMood.Leaving && (dog.MoodSeconds > BoltSeconds || Vector3.Distance(dog.Position, dog.Bolts) < 1.5f))
+                {
+                    dog.Handler = -1;
+                }
             }
         }
     }
@@ -208,21 +215,18 @@ public sealed partial class GameSim
     {
         FigureState man = Figures.States[Guards.All[dog.Handler].Figure];
         Vector3 heel = AtHeel(man);
-        if (!Guards.HoldsLead(dog.Handler))
+        if (dog.Mood == DogMood.Leaving || !Guards.HoldsLead(dog.Handler))
         {
-            SetMood(dog, DogMood.Minding);
-            if (dog.VoiceIn <= 0f)
+            if (dog.Mood != DogMood.Leaving)
             {
-                dog.VoiceIn = WhineEverySeconds;
-                Events.Add(new SimEvent(SimEventKind.DogWhined, index, dog.Position));
+                // One bark, and off the other way from whoever did that.
+                SetMood(dog, DogMood.Leaving);
+                Events.Add(new SimEvent(SimEventKind.DogBarked, index, dog.Position + Vector3.UnitY * DogMiddle));
+                Vector3 away = (dog.Position - Player.Position) with { Y = 0f };
+                dog.Bolts = dog.Position + (away.LengthSquared() > 0.01f ? Vector3.Normalize(away) : Vector3.UnitZ) * BoltMetres;
             }
 
-            return heel;
-        }
-
-        if (dog.Mood == DogMood.Minding)
-        {
-            SetMood(dog, DogMood.AtHeel);
+            return dog.Bolts;
         }
 
         if (dog.Mood == DogMood.Eating)
@@ -346,7 +350,7 @@ public sealed partial class GameSim
             dog.Steps[dog.StepCount++ % kept] = man.Position;
         }
 
-        if (dog.Mood == DogMood.Eating || Level.HasLineOfSight(State, man.Position + up, dog.Position + up, man.Room))
+        if (dog.Mood is DogMood.Eating or DogMood.Leaving || Level.HasLineOfSight(State, man.Position + up, dog.Position + up, man.Room))
         {
             return wants;
         }
@@ -384,7 +388,7 @@ public sealed partial class GameSim
         int from = Level.FindRoom(dog.Position + Vector3.UnitY * 0.4f, man.Room);
         BodyCollider solid = dog.Solid;
         solid.Gather(Level, State, at, feet, DogShape, from, DogShape.Radius + 0.2f);
-        dog.LeftBehind = Vector3.Distance(dog.Position, man.Position) > LeadMetres * 1.5f && dog.Mood != DogMood.Eating ? dog.LeftBehind + stepSeconds : 0f;
+        dog.LeftBehind = Vector3.Distance(dog.Position, man.Position) > LeadMetres * 1.5f && dog.Mood is not (DogMood.Eating or DogMood.Leaving) ? dog.LeftBehind + stepSeconds : 0f;
         if (dog.LeftBehind < SlipsThroughAfter)
         {
             Vector2 going = Vector2.Zero;
@@ -392,6 +396,13 @@ public sealed partial class GameSim
         }
 
         int room = Level.FindRoom(new Vector3(at.X, wants.Y + 0.4f, at.Y), man.Room);
+        if (room < 0 && dog.Mood == DogMood.Leaving)
+        {
+            // The edge of the park. It is through the fence and away.
+            dog.Handler = -1;
+            return;
+        }
+
         float floor = room >= 0 ? Level.Rooms[room].FloorAt(at) : wants.Y;
         dog.Position = new Vector3(at.X, solid.SupportHeight(Level, at, MathF.Max(feet, floor), DogShape, floor), at.Y);
     }

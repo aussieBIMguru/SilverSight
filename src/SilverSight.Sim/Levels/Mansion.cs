@@ -33,7 +33,7 @@ public static partial class Mansion
     public static string[] ScentGround => [GardenNorthWest, GardenNorth, GardenNorthEast, GardenSouthWest, GardenSouth, GardenSouthEast, TerraceWest, Terrace, TerraceEast];
 
     private static readonly RoomLook Lawn = new("hedge", "lawn", "hedge");
-    private static readonly RoomLook Woods = new("treeline", "undergrowth", "treeline");
+    private static readonly RoomLook Woods = new("wood_dark", "undergrowth", "wood_dark");
     private static readonly RoomLook Flags = new("wall_stone", "floor_marble", "wall_stone");
     private static readonly RoomLook Lead = new("wall_stone", "roof_felt", "wall_stone");
     private static readonly RoomLook Water = new("cave_rock", "cave_water", "cave_rock");
@@ -58,7 +58,7 @@ public static partial class Mansion
         return built.Armed(soldiers: Weapons.Arsenal.Krieg.Id) with
         {
             Dogs = Kennel,
-            Sky = new SkyDef(night.Zenith, night.Horizon, BaseY - 6f, "gravel", built.Sky.SkyTexture),
+            Sky = new SkyDef(night.Zenith, night.Horizon, BaseY - 6f, "undergrowth", built.Sky.SkyTexture),
         };
     }
 
@@ -68,7 +68,7 @@ public static partial class Mansion
     /// <summary>Under the night sky, with enough of a moon to walk by.</summary>
     private static RoomDef Night(RoomDef room) => room with
     {
-        OpenSky = true, Ambient = NightTuning.Default.OutdoorAmbient * 4.6f, LightCell = 3f, TextureMetres = 3f,
+        OpenSky = true, Ambient = NightTuning.Default.OutdoorAmbient * 4.6f, LightCell = 3f, SceneryCell = 8f, TextureMetres = 3f,
         Fog = new FogDef(NightTuning.Default.Horizon, 30f, 150f),
     };
 
@@ -92,6 +92,19 @@ public static partial class Mansion
         // Either side of the path the ground falls away under the trees: looked and shot over, and never walked on.
         b.Box(BankWest, west, 80f, 16f, 92f, 0f, RiseY + 7f, Woods, Night);
         b.Box(BankEast, 28f, 80f, east, 92f, 0f, RiseY + 7f, Woods, Night);
+
+        // The tops of the firs: one row of them behind the dark of the wood on every side, on boards one tile high, so that no
+        // tree stands on another (Gavin, 29 Dec 2026: "not trees just randomly stacked").
+        const float treesFoot = RiseY + 2f, treesTop = RiseY + 13f, thick = 0.2f, off = 0.4f;
+        void Firs(string id, string room, float x0, float z0, float x1, float z1) =>
+            b.Scenery("firs." + id, room, new Vector3(x0, treesFoot, z0), new Vector3(x1, treesTop, z1), "treeline", treesTop - treesFoot);
+        Firs("south", Rise, 4f - off, 104f + off, 40f + off, 104f + off + thick);
+        Firs("rise.w", Rise, 4f - off - thick, 92f + off, 4f - off, 104f + off);
+        Firs("rise.e", Rise, 40f + off, 92f + off, 40f + off + thick, 104f + off);
+        Firs("bank.w", BankWest, west - off, 92f + off, 4f - off, 92f + off + thick);
+        Firs("bank.e", BankEast, 40f + off, 92f + off, east + off, 92f + off + thick);
+        Firs("end.w", BankWest, west - off - thick, 80f, west - off, 92f + off);
+        Firs("end.e", BankEast, east + off, 80f, east + off + thick, 92f + off);
 
         // The gardens in six, three either side of the canal that lies across them.
         b.Box(GardenSouthWest, west, 61f, 12f, 80f, 0f, hedge, Lawn, Night);

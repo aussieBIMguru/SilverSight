@@ -139,14 +139,14 @@ public sealed class MansionTests
         UseAt(sim, new Vector3(41.9f, Mansion.UpperY, 4f), new Vector3(43.08f, Mansion.UpperY + 1.3f, 4f), Mansion.AlarmsSeconds + 0.5f);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("alarms"));
         Assert.False(Red());
-        StandAt(sim, 14.2f, Mansion.UpperY, 26.9f);
-        StandAt(sim, 39.6f, 0f, 23f);
+        StandAt(sim, 17.6f, Mansion.UpperY, 30.8f);
+        StandAt(sim, 33.3f, 0f, 21.4f);
         StandAt(sim, 6.6f, 0f, 7.2f);
         Assert.False(sim.Guards.AlarmOn);
         UseAt(sim, new Vector3(1.6f, 0f, 7.1f), new Vector3(0.5f, 1.47f, 7.1f), 0.2f);
         Run(sim, 4f);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("way"));
-        StandAt(sim, 25.9f, Mansion.BaseY, 9.2f);
+        StandAt(sim, 18.5f, Mansion.BaseY, 15.7f);
         UseAt(sim, new Vector3(29.8f, Mansion.BaseY, 29.8f), new Vector3(29.8f, Mansion.BaseY + 0.86f, 28.2f), Mansion.PhotographSeconds + 0.5f);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("table"));
         StandAt(sim, 41f, Mansion.BaseY, 27.5f);
@@ -175,7 +175,7 @@ public sealed class MansionTests
     }
 
     [Theory]
-    [InlineData("agent", 4, 1)]
+    [InlineData("agent", 4, 2)]
     [InlineData("secret", 5, 2)]
     [InlineData("covert", 6, 2)]
     public void MoreOfThemOnHarderClearances(string clearance, int marksmen, int dogs)

@@ -10,7 +10,7 @@ namespace SilverSight.Game.Rendering;
 
 /// <summary>
 /// Draws the dogs (<see cref="DogDef"/>; MANSION, R49) from where the sim says each is and what it is about: trotting at
-/// heel, nose down on a trail, busy with a biscuit, or sitting by a handler who is down. And the lead, while somebody holds it.
+/// heel, nose down on a trail, busy with a biscuit, or off at a run with nobody to hold it. And the lead, while somebody holds it.
 /// </summary>
 public sealed class DogView : IDisposable
 {
@@ -20,7 +20,7 @@ public sealed class DogView : IDisposable
     /// <summary>How far its head hangs, in radians, nose up being positive: at heel, on a trail, and at a biscuit.</summary>
     public const float HeadAtHeel = -0.1f, HeadOnTrail = -0.95f, HeadEating = -1.25f;
 
-    private const float LegMetres = 0.36f, SitRadians = 0.6f, LeadThick = 0.014f, HandMetres = 0.95f;
+    private const float LegMetres = 0.36f, LeadThick = 0.014f, HandMetres = 0.95f;
 
     private const string Tan = "dog_tan", Saddle = "dog_black", Collar = "cloth_red", Dark = "gun_black";
 
@@ -78,7 +78,7 @@ public sealed class DogView : IDisposable
             N.Vector3 hand = man.Position + new N.Vector3(MathF.Cos(man.Yaw) * 0.28f, HandMetres, -MathF.Sin(man.Yaw) * 0.28f);
             _now[i] = new Now
             {
-                There = !man.Absent, Held = !man.IsDown && N.Vector3.Distance(dog.Position, man.Position) < GameSim.LeadMetres + 0.8f, At = dog.Position.ToXna(), Hand = hand.ToXna(), Yaw = dog.Yaw, Speed = dog.Speed, Mood = dog.MoodSeconds, Doing = dog.Mood,
+                There = !man.Absent, Held = dog.Mood != DogMood.Leaving && !man.IsDown && N.Vector3.Distance(dog.Position, man.Position) < GameSim.LeadMetres + 0.8f, At = dog.Position.ToXna(), Hand = hand.ToXna(), Yaw = dog.Yaw, Speed = dog.Speed, Mood = dog.MoodSeconds, Doing = dog.Mood,
                 Room = sim.Level.FindRoom(dog.Position + N.Vector3.UnitY * 0.4f, man.Room),
             };
         }
@@ -123,43 +123,30 @@ public sealed class DogView : IDisposable
     private int DrawDog(GraphicsDevice device, WorldEffect world, in Now now, float stride, Vector3 light, float seconds, out Vector3 collar)
     {
         Matrix placed = Matrix.CreateRotationY(now.Yaw) * Matrix.CreateTranslation(now.At);
-        bool sits = now.Doing == DogMood.Minding && now.Speed < 0.2f, eats = now.Doing == DogMood.Eating && now.Speed < 0.2f;
+        bool eats = now.Doing == DogMood.Eating && now.Speed < 0.2f;
         float swing = StrideRadians * MathHelper.Clamp(now.Speed / 2f, 0f, 1f);
 
-        // Sitting, it is tipped up about its hips, which are near the ground.
-        Matrix body = (sits ? Matrix.CreateTranslation(0f, -0.4f, -0.3f) * Matrix.CreateRotationX(SitRadians) * Matrix.CreateTranslation(0f, 0.18f, 0.24f) : Matrix.Identity) * placed;
+        Matrix body = placed;
         int triangles = Draw(device, world, _body, body, light);
 
         float nod = eats ? 0.09f * MathF.Sin(seconds * 9f) : now.Doing == DogMood.Tracking ? 0.07f * MathF.Sin(seconds * 6f) : 0f;
-        float pitch = (eats ? HeadEating : now.Doing == DogMood.Tracking ? HeadOnTrail : sits ? -SitRadians - 0.15f : HeadAtHeel) + nod;
+        float pitch = (eats ? HeadEating : now.Doing == DogMood.Tracking ? HeadOnTrail : HeadAtHeel) + nod;
         Matrix head = Matrix.CreateRotationX(pitch) * Matrix.CreateTranslation(0f, 0.55f, -0.37f) * body;
         triangles += Draw(device, world, _head, head, light);
         collar = Vector3.Transform(new Vector3(0f, 0.06f, 0.05f), head);
 
-        // It wags for a biscuit, and hangs its tail beside a man who is down.
+        // It wags for a biscuit.
         float wag = eats ? 0.7f * MathF.Sin(seconds * 16f) : 0.16f * MathF.Sin(seconds * 5f);
-        Matrix tail = Matrix.CreateRotationX(sits ? SitRadians + 0.1f : now.Doing == DogMood.AtHeel ? 0.75f : -0.2f) * Matrix.CreateRotationY(sits ? 0f : wag) * Matrix.CreateTranslation(0f, 0.57f, 0.35f) * body;
+        Matrix tail = Matrix.CreateRotationX(now.Doing == DogMood.AtHeel ? 0.75f : -0.2f) * Matrix.CreateRotationY(wag) * Matrix.CreateTranslation(0f, 0.57f, 0.35f) * body;
         triangles += Draw(device, world, _tail, tail, light);
 
         for (int leg = 0; leg < 4; leg++)
         {
             float x = leg % 2 == 0 ? -0.085f : 0.085f;
             bool front = leg < 2;
-            Matrix limb;
-            if (sits)
-            {
-                // Front legs straight to the ground from wherever the chest has gone; back legs folded forward along it.
-                Vector3 shoulder = Vector3.Transform(new Vector3(x, 0.4f, -0.32f), body);
-                limb = front
-                    ? Matrix.CreateScale(1f, (shoulder.Y - now.At.Y) / LegMetres, 1f) * Matrix.CreateRotationY(now.Yaw) * Matrix.CreateTranslation(shoulder)
-                    : Matrix.CreateRotationX(1.45f) * Matrix.CreateTranslation(x * 1.5f, 0.07f, 0.28f) * placed;
-            }
-            else
-            {
-                // A trot: each front leg goes with the back leg across from it.
-                float phase = stride + (leg is 0 or 3 ? 0f : MathHelper.Pi);
-                limb = Matrix.CreateRotationX(MathF.Sin(phase) * swing) * Matrix.CreateTranslation(x, LegMetres, front ? -0.32f : 0.28f) * placed;
-            }
+            // A trot: each front leg goes with the back leg across from it.
+            float phase = stride + (leg is 0 or 3 ? 0f : MathHelper.Pi);
+            Matrix limb = Matrix.CreateRotationX(MathF.Sin(phase) * swing) * Matrix.CreateTranslation(x, LegMetres, front ? -0.32f : 0.28f) * placed;
 
             triangles += Draw(device, world, _leg, limb, light * 0.92f);
         }

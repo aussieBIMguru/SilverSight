@@ -395,7 +395,7 @@ public sealed class LevelView : IDisposable
             {
                 // Scenery that belonged to a carriage left behind went with it; what has been drawn
                 // with its own room this time is not drawn twice.
-                if (_state.RoomGone[room] || _sceneryDrawn[room])
+                if (_state.RoomGone[room] || _sceneryDrawn[room] || _level.Rooms[room].Def.SceneryInside)
                 {
                     continue;
                 }

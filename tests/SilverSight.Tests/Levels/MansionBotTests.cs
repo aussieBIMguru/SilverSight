@@ -32,14 +32,23 @@ public sealed class MansionBotTests(ITestOutputHelper output)
 
     private sealed record Stretch(Vector3 Start, (float X, float Z, float Y)[] Way, string[] Done);
 
+    private static readonly Vector3 PantryStart = new(35f, 0f, 21f);
+
     private static Stretch Find(string name) => name switch
     {
         "the gardens" => new(new Vector3(22f, 0f, 78f),
             [(10f, 76.5f, 0f), (0f, 72f, 0f), (-4f, 63f, 0f), (-4f, 59.5f, -Mansion.CanalDeep), (-4f, 55f, 0f), (-8f, 47f, 0f), (0f, 38f, 0f), (5.9f, 36f, 0f)], []),
         "the attic and upstairs" => new(new Vector3(6.5f, Mansion.AtticY, 30.6f),
-            [(8f, 23f, Mansion.AtticY), (25f, 14f, Mansion.AtticY), (26f, 9f, Mansion.AtticY), (21.4f, 1.2f, Mansion.AtticY), (13.5f, 2f, Mansion.UpperY), (13.5f, 3.6f, Mansion.UpperY), (13.5f, 6f, Mansion.UpperY), (19.8f, 5.4f, Mansion.UpperY), (24f, 5.4f, Mansion.UpperY), (30f, 6.4f, Mansion.UpperY), (30f, 10f, Mansion.UpperY), (34f, 10f, Mansion.UpperY), (41.9f, 4f, Mansion.UpperY)], []),
-        "down to the study" => new(new Vector3(34f, Mansion.UpperY, 10f),
-            [(30f, 10f, Mansion.UpperY), (30f, 24f, Mansion.UpperY), (22f, 23.6f, Mansion.UpperY), (22f, 14f, 0f), (17f, 6.2f, 0f), (14f, 10f, 0f), (10f, 10f, 0f), (2f, 8.6f, 0f)], ["alarms"]),
+            [(8f, 23f, Mansion.AtticY), (25f, 14f, Mansion.AtticY), (26f, 9f, Mansion.AtticY), (21.4f, 1.2f, Mansion.AtticY), (13.5f, 2f, Mansion.UpperY), (13.5f, 3.6f, Mansion.UpperY), (13.5f, 6.2f, Mansion.UpperY), (10.6f, 6.2f, Mansion.UpperY), (9f, 7f, Mansion.UpperY), (9f, 9.2f, Mansion.UpperY), (10.7f, 9.3f, Mansion.UpperY), (8f, 10f, Mansion.UpperY), (5.8f, 10f, Mansion.UpperY), (3.4f, 11.2f, Mansion.UpperY), (3.4f, 13f, Mansion.UpperY),
+             (6f, 18f, Mansion.UpperY), (6f, 19.4f, Mansion.UpperY), (6.4f, 21f, Mansion.UpperY), (7f, 24f, Mansion.UpperY), (9f, 26.4f, Mansion.UpperY), (9f, 28f, Mansion.UpperY), (9.6f, 30.4f, Mansion.UpperY), (13f, 30.2f, Mansion.UpperY), (20f, 29.4f, Mansion.UpperY),
+             (25.2f, 28.8f, Mansion.UpperY), (27.4f, 28.8f, Mansion.UpperY), (31.2f, 28.8f, Mansion.UpperY), (33.4f, 28.6f, Mansion.UpperY), (34.8f, 24f, Mansion.UpperY), (36f, 23f, Mansion.UpperY), (36f, 21.2f, Mansion.UpperY), (36f, 18.2f, Mansion.UpperY), (34f, 17f, Mansion.UpperY),
+             (30.4f, 17f, Mansion.UpperY), (30f, 11f, Mansion.UpperY), (30.8f, 10f, Mansion.UpperY), (34f, 10f, Mansion.UpperY), (41.9f, 4f, Mansion.UpperY)], []),
+        "down to the pantry" => new(new Vector3(34f, Mansion.UpperY, 10f),
+            [(30f, 10f, Mansion.UpperY), (30f, 24f, Mansion.UpperY), (22f, 23.6f, Mansion.UpperY), (22f, 15f, 0f), (25.6f, 13.4f, 0f), (30f, 9.5f, 0f), (33.6f, 9.5f, 0f), (41f, 9.8f, 0f), (41f, 12.6f, 0f), (34f, 13f, 0f), (34f, 17.4f, 0f), (35f, 18.8f, 0f), (35f, 20.8f, 0f),
+             (33.7f, 21.8f, 0f)], ["alarms"]),
+        "round to the study" => new(PantryStart,
+            [(33.7f, 21.8f, 0f), (34.5f, 23.8f, 0f), (34.4f, 25.6f, 0f), (32.95f, 26.4f, 0f), (33f, 29f, 0f), (31.4f, 28.6f, 0f), (27.2f, 26.6f, 0f), (17f, 26.6f, 0f), (13f, 28.5f, 0f), (10.7f, 28.5f, 0f), (10.4f, 25f, 0f), (6f, 23.8f, 0f), (6.4f, 21.2f, 0f),
+             (8f, 19f, 0f), (8f, 13.8f, 0f), (6.2f, 13.2f, 0f), (6f, 11f, 0f), (2f, 8.6f, 0f)], ["alarms"]),
         _ => new(new Vector3(-2f, 0f, 5.5f),
             [(-1.9f, 14.5f, Mansion.BaseY), (1.6f, 14.2f, Mansion.BaseY), (8.6f, 14.2f, Mansion.BaseY), (11f, 14.2f, Mansion.BaseY), (12.9f, 18f, Mansion.BaseY), (15.5f, 18f, Mansion.BaseY), (19f, 18.5f, Mansion.BaseY), (19f, 21.8f, Mansion.BaseY), (23.6f, 22f, Mansion.BaseY), (24f, 24.6f, Mansion.BaseY), (35.6f, 25.4f, Mansion.BaseY), (36f, 27.5f, Mansion.BaseY)], ["alarms"]),
     };
@@ -49,7 +58,8 @@ public sealed class MansionBotTests(ITestOutputHelper output)
         GameSim sim = Bays.NewSim(level ?? NoRifles, Mansion.Bay, difficulty, seed: seed);
         Idle(sim, 0.5f, CommandButtons.None);
 
-        // Whoever is past the security room has dealt with the alarms.
+        // Whoever is past the security room has dealt with the alarms, and with the men who sat over them; and whoever stands in the
+        // pantry with the study still to come has dealt with the butler, whose it is.
         if (stretch.Done.Contains("alarms"))
         {
             bool frozen = sim.Guards.Frozen;
@@ -65,6 +75,11 @@ public sealed class MansionBotTests(ITestOutputHelper output)
             }
 
             Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("alarms"));
+            foreach (string id in (string[])["security.watch", "security.second", .. stretch.Start.X == PantryStart.X ? (string[])["butler"] : []])
+            {
+                sim.Guards.OnSlashed(LairRun.Figure(sim.Level, id), sim.Player.Position, 500f, sim.Seconds, sim.Events, 500f);
+            }
+
             sim.Guards.Frozen = frozen;
             sim.Devices.Paused = false;
         }
@@ -80,6 +95,27 @@ public sealed class MansionBotTests(ITestOutputHelper output)
         {
             sim.Step(PlayerCommand.Idle with { Buttons = hold }, Step);
         }
+    }
+
+    /// <summary>Goes to the next place, and there puts its card to any reader within reach.</summary>
+    private static bool Reach(GameSim sim, LairFighter bot, (float X, float Z, float Y) place)
+    {
+        if (!bot.GoTo(place.X, place.Z, floorY: place.Y))
+        {
+            return false;
+        }
+
+        for (int i = 0; i < sim.Level.Def.Devices.Count; i++)
+        {
+            DeviceDef reader = sim.Level.Def.Devices[i];
+            int door = sim.Devices.Status[i].Door;
+            if (reader.Kind == DeviceKind.CardReader && door >= 0 && sim.State.DoorLocked[door] && Vector3.Distance(reader.Position, new Vector3(place.X, place.Y + 1.3f, place.Z)) < 1.6f)
+            {
+                return bot.Use(reader.Position.X, reader.Position.Z, reader.Position.Y - place.Y, 8f, () => !sim.State.DoorLocked[door]);
+            }
+        }
+
+        return true;
     }
 
     private static bool Faced(GameSim sim) => sim.Guards.All.Any(guard =>
@@ -99,15 +135,18 @@ public sealed class MansionBotTests(ITestOutputHelper output)
     [Theory]
     [InlineData("the gardens", "agent", 12, 2)]
     [InlineData("the attic and upstairs", "agent", 12, 2)]
-    [InlineData("down to the study", "agent", 12, 2)]
+    [InlineData("down to the pantry", "agent", 12, 2)]
+    [InlineData("round to the study", "agent", 12, 2)]
     [InlineData("underneath", "agent", 12, 2)]
     [InlineData("the gardens", "secret", 12, 2)]
     [InlineData("the attic and upstairs", "secret", 12, 2)]
-    [InlineData("down to the study", "secret", 12, 2)]
+    [InlineData("down to the pantry", "secret", 12, 2)]
+    [InlineData("round to the study", "secret", 12, 2)]
     [InlineData("underneath", "secret", 12, 2)]
     [InlineData("the gardens", "covert", 24, 4)]
     [InlineData("the attic and upstairs", "covert", 24, 4)]
-    [InlineData("down to the study", "covert", 24, 4)]
+    [InlineData("down to the pantry", "covert", 24, 4)]
+    [InlineData("round to the study", "covert", 24, 4)]
     [InlineData("underneath", "covert", 24, 4)]
     public void EveryStretch_CanBeDoneUnnoticed(string name, string clearance, int tries, int atLeast)
     {
@@ -131,7 +170,7 @@ public sealed class MansionBotTests(ITestOutputHelper output)
                     Idle(sim, Step / 2f, CommandButtons.Crouch);
                 }
 
-                if (!bot.GoTo(x, z, floorY: y))
+                if (!Reach(sim, bot, (x, z, y)))
                 {
                     ends[n] = $"({x}, {z}) {(sim.PlayerDead ? "dead" : Noticed() ? $"alarm {sim.Guards.AlarmOn}, noticed by {NoticedBy(sim)}" : "stuck")} {Where(sim)}";
                     break;
@@ -175,9 +214,12 @@ public sealed class MansionBotTests(ITestOutputHelper output)
     [InlineData("the attic and upstairs", "agent", "average", 5)]
     [InlineData("the attic and upstairs", "secret", "good", 5)]
     [InlineData("the attic and upstairs", "covert", "near-perfect", 3)]
-    [InlineData("down to the study", "agent", "average", 5)]
-    [InlineData("down to the study", "secret", "good", 5)]
-    [InlineData("down to the study", "covert", "near-perfect", 3)]
+    [InlineData("down to the pantry", "agent", "average", 5)]
+    [InlineData("round to the study", "agent", "average", 5)]
+    [InlineData("down to the pantry", "secret", "good", 5)]
+    [InlineData("round to the study", "secret", "good", 5)]
+    [InlineData("down to the pantry", "covert", "near-perfect", 3)]
+    [InlineData("round to the study", "covert", "near-perfect", 3)]
     [InlineData("underneath", "agent", "average", 5)]
     [InlineData("underneath", "secret", "good", 5)]
     [InlineData("underneath", "covert", "near-perfect", 3)]
@@ -192,7 +234,7 @@ public sealed class MansionBotTests(ITestOutputHelper output)
             GameSim sim = Begin(Difficulty.Find(clearance), stretch, (uint)n + 1u);
             double from = sim.Seconds;
             LairFighter bot = new(sim, skill, (uint)n + 1u, 1) { PullsTheTrigger = true, EngageMetres = skill.AimErrorDegrees > 3f ? 11f : 20f };
-            bool through = stretch.Way.All(place => bot.GoTo(place.X, place.Z, floorY: place.Y));
+            bool through = stretch.Way.All(place => Reach(sim, bot, place));
             ends[n] = $"{(through ? "THROUGH" : sim.PlayerDead ? "dead" : "stuck")} {Where(sim)} after {sim.Seconds - from:0} s, {sim.Vitals.Health:0}+{sim.Vitals.Armour:0}, down {sim.Guards.All.Count(guard => sim.Figures.States[guard.Figure].IsDown)}, alarm {sim.Guards.AlarmOn}";
         });
 

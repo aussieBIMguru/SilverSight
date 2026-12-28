@@ -36,6 +36,11 @@ public static partial class Mansion
         b.Device(new DeviceDef { Id = CameraBox, Room = Security, Position = new Vector3(43.08f, UpperY + 1.3f, 8f), Kind = DeviceKind.BreakerBox, Links = [.. Cameras] });
         b.Device(new DeviceDef { Id = Cameras[0], Room = UpperWest, Position = new Vector3(12.3f, UpperY + 2.8f, 8.3f), Kind = DeviceKind.Camera, YawDegrees = 200f, SweepDegrees = 40f, RangeMetres = 12f });
         b.Device(new DeviceDef { Id = Cameras[1], Room = UpperSouth, Position = new Vector3(12.2f, UpperY + 2.8f, 25.3f), Kind = DeviceKind.Camera, YawDegrees = -80f, SweepDegrees = 40f, RangeMetres = 12f });
+        b.Device(new DeviceDef { Id = Cameras[2], Room = UpperEast, Position = new Vector3(31.7f, UpperY + 2.8f, 21.7f), Kind = DeviceKind.Camera, YawDegrees = 50f, SweepDegrees = 90f, RangeMetres = 12f });
+        b.Device(new DeviceDef { Id = "security.reader", Room = UpperEast, Position = new Vector3(31.97f, UpperY + 1.3f, 11f), Kind = DeviceKind.CardReader, Card = CardLevel.Blue, Door = SecurityDoor, Needed = true, Armoured = true });
+        b.Device(new DeviceDef { Id = "study.reader", Room = Morning, Position = new Vector3(7f, 1.3f, 12.33f), Kind = DeviceKind.CardReader, Card = CardLevel.Amber, Door = StudyDoor, Needed = true, Armoured = true });
+        b.Item("card.dressing", Dressing, new Vector3(11.2f, UpperY + 0.88f, 8.6f), ItemKind.Card, CardLevel.Blue);
+        b.Item("card.pantry", Pantry, new Vector3(32.9f, 0.81f, 22.2f), ItemKind.Card, CardLevel.Amber);
         b.Button("alarm.upper", UpperEast, new Vector3(31.97f, UpperY + 1.3f, 20f), ButtonAction.Alarm, "button_hurt");
         b.Button("alarm.ground", RingEast, new Vector3(31.97f, 1.3f, 17f), ButtonAction.Alarm, "button_hurt");
         b.Button("alarm.below", Spine, new Vector3(16.97f, BaseY + 1.3f, 14.2f), ButtonAction.Alarm, "button_hurt");
@@ -50,11 +55,11 @@ public static partial class Mansion
 
         b.Item(InsiderFile, Study, new Vector3(6.6f, 0.86f, 6.5f), ItemKind.Quest);
         b.Item(PlaceCard, TableRoom, new Vector3(LowChair.X, BaseY + 0.33f, LowChair.Z), ItemKind.Quest);
-        b.Item(Intel[0], Master, new Vector3(14.2f, UpperY + 0.91f, 26.3f), ItemKind.Quest);
-        b.Item(Intel[1], Kitchen, new Vector3(38.9f, 0.91f, 23f), ItemKind.Quest);
-        b.Item(Intel[2], Operations, new Vector3(25.3f, BaseY + 0.91f, 9.2f), ItemKind.Quest);
-        b.Item("store.vest", UpperStore, new Vector3(1f, UpperY, 30.6f), ItemKind.Armour);
-        b.Item("crates.vest", Crates, new Vector3(12.8f, BaseY, 30.8f), ItemKind.Armour);
+        // Each where whoever uses it would keep it: the guests on the butler's desk, an order on the storeman's, the minutes on the master's.
+        b.Item(Intel[0], Pantry, new Vector3(32.9f, 0.81f, 21.4f), ItemKind.Quest);
+        b.Item(Intel[1], Stores, new Vector3(18.05f, BaseY + 0.79f, 15.7f), ItemKind.Quest);
+        b.Item(Intel[2], Master, new Vector3(17.5f, UpperY + 0.81f, 31.15f), ItemKind.Quest);
+        b.Item("quarters.vest", Quarters, new Vector3(41.4f, BaseY, 21.9f), ItemKind.Armour);
         b.Weapon("stores.krieg", Stores, new Vector3(20.4f, BaseY, 22f), Weapons.Arsenal.Krieg.Id);
     }
 
@@ -68,14 +73,24 @@ public static partial class Mansion
         Hask("Quietly. There are people asleep under you, and not all of them are paid to be there.") with { Rooms = [Attic] },
         Hask("The floors downstairs are wired. Their men have the right shoes, and you haven't.") with { Rooms = [AtticFoot, UpperNorth], UnlessDone = "alarms" },
         Hask("The switch is in the security room, on the east side. Wait for the red lamps to go out.") with { Rooms = [AtticFoot, UpperNorth], UnlessDone = "alarms" },
+        Hask("That room takes a card. The man on the landing has one, or try the dressing room.") with { Rooms = [UpperNorth], UnlessDone = "alarms" },
+        Hask("Cameras on the landing. A quiet shot will see to one, or go round by the bedrooms.") with { Rooms = [UpperNorth, UpperWest], UnlessDone = "alarms" },
         Hask("Not the stairs. Not until that floor is off.") with { Rooms = [UpperSouth], UnlessDone = "alarms" },
-        Hask("The study is on the west side, by the front. Start there.") with { WhenDone = "alarms", AfterSeconds = 5f, UnlessDone = "way" },
+        Hask("The study's barred. The butler has a pass, and a spare in his pantry, past the dining room.") with { WhenDone = "alarms", AfterSeconds = 5f, UnlessDone = "way" },
+        Hask("Then round by the salon and the greenhouse. The study is through the morning room.") with { Rooms = [Pantry], UnlessDone = "way" },
         // He is a beat too quick about it, and nobody says a name.
         Hask("Reports, from somebody in our own building. A long way off, by the postmarks.") with { WhenTaken = InsiderFile },
         Hask("I'll look into it. Put it in your coat, and don't read any more.") with { WhenTaken = InsiderFile },
         Quill("There's a stair behind there. I do hope there are cobwebs.") with { WhenDone = "way", AfterSeconds = 2f },
         Hask("This isn't a cellar. Somebody has been busy.") with { Rooms = [Crates, Spine] },
-        Hask("Eight places. Get all of it, and get the cards.") with { Rooms = [TableRoom], UnlessDone = "table" },
+        // Stroud, on our own channel as he was in CHAMBERS: he mends the handler's grammar half way through a sentence, and has heard
+        // enough of the bird in his house (Gavin, 29 Dec 2026). Who he would send is the next mission's business.
+        Hask("Eight places. Get all of it, and get the cards. It's them who sent") with { Rooms = [TableRoom], UnlessDone = "table" },
+        Voice("'They' who sent, surely.") with { Rooms = [TableRoom], CutsIn = true, IntoLineBefore = SlipSeconds },
+        Voice("There is a little bird poking about in our house, where it isn't wanted.") with { Rooms = [TableRoom] },
+        Voice("Come any further, and I shall send one of our very best to deal with you.") with { Rooms = [TableRoom] },
+        Voice("It is too late to turn back. It is not too late to give yourself up.") with { Rooms = [TableRoom] },
+        Hask("He's on our channel. Don't answer him. Photograph that table.") with { Rooms = [TableRoom], UnlessDone = "table" },
         Hask("It goes down. It would. All right. Further in.") with { Rooms = [WayBelow] },
 
         new RadioCueDef("THE SEAT IS STILL WARM") { Rooms = [TableRoom], WhenTaken = PlaceCard, Seen = true },
@@ -89,6 +104,11 @@ public static partial class Mansion
         TableTaken = "Titles, and no names. And one chair lower than the rest.";
 
     private static RadioCueDef Hask(string line) => new(line) { Caption = "HASK" };
+
+    /// <summary>Seconds into the handler's slip at which it is corrected: as its last word ends.</summary>
+    private const float SlipSeconds = 6.1f;
+
+    private static RadioCueDef Voice(string line) => new(line) { Voice = Chambers.StroudVoice, Caption = "VOICE" };
 
     private static RadioCueDef Quill(string line) => new(line) { Voice = Raid.QuillVoice, Caption = "QUILL" };
 
@@ -120,6 +140,7 @@ public static partial class Mansion
         RadioTakesTurns = true,
         AlarmSeconds = 60f,
         Pressure = new PressureDef(Wired, "alarms") { Lamps = [.. FloorLamps.Select(lamp => lamp.Id)], Bells = ["alarm.upper", "alarm.ground", .. Cameras] },
+        Changes = [new SceneChangeDef("alarms") { Hides = LayLiveFloor(b) }],
         Breaches =
         [
             new BreachDef(SiegeDef.FirstWave, [new BreachWay("pane.study.1", StudyLandings[0]), new BreachWay("pane.study.2", StudyLandings[1])]) { Box = [1f, 1f, 9.5f, 11f], Heights = [-0.5f, 1.5f], OnceAlarmed = true },

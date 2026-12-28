@@ -15,6 +15,10 @@ public sealed partial class GameSim
     private bool[]? _cueSaid;
     private double[]? _cueDue;
 
+    /// <summary>The cue said last and when it began, for whoever breaks in on it (<see cref="RadioCueDef.IntoLineBefore"/>).</summary>
+    private int _cueLast = -1;
+    private double _cueLastAt;
+
     /// <summary>True while thunder is rolling: a shot fired now is lost in it.</summary>
     public bool Thunder => Level.Def.Storm is StormDef storm && storm.ThunderAt(Seconds);
 
@@ -159,6 +163,11 @@ public sealed partial class GameSim
                 }
             }
 
+            if (cue.IntoLineBefore > 0f && (i == 0 || i - 1 != _cueLast || Seconds < _cueLastAt + cue.IntoLineBefore))
+            {
+                continue;
+            }
+
             if (cue.InTime is bool wanted && wanted != (Mission.Stats.Seconds <= Level.Def.Mission!.TargetSeconds))
             {
                 continue;
@@ -208,6 +217,9 @@ public sealed partial class GameSim
             // Something noticed is put on screen as it stands; anything else is said over the radio.
             _cutsIn = cue.CutsIn ? Mission.RadioPrefix + cue.Line.ToUpperInvariant() : _cutsIn;
             Messages.Add(cue.Seen ? cue.Line.ToUpperInvariant() : Mission.RadioPrefix + cue.Line.ToUpperInvariant());
+
+            _cueLast = i;
+            _cueLastAt = Seconds;
 
             // One at a time, with a breath between: two said together would talk over each other.
             _cueQuietUntil = Seconds + (cue.Seen ? CueGapSeconds : MathF.Max(CueGapSeconds, ReadingSeconds(cue.Line.Length)));
