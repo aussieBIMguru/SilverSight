@@ -53,7 +53,7 @@ Each column adds to the ones before it. The tasks are Gavin's; which clearance e
 | 4 | CHAMBERS | Find the goggles and the rifle; cut the power; take out the snipers; free the hostages; stop their leader | Free the staff; stop the records being copied | Take the broadcasters' tape; no alarm before the screens go; lose no hostage |
 | 5 | SUBWAY | Find where they have searched, the way behind the tiles, and Quill's door; harm no track worker | Restore power to the signals | Never be seen by a patrol |
 | 6 | TRIAL | Pass the range, the beams and Pemberton's room; save Quill and Pemberton in time; never harm Pemberton | One more target; less time | One more again; the whole of it without one mistake |
-| 7 | QUARRY | Reach the relay and copy its bearings; get out | Destroy the relay | Bring down a helicopter |
+| 7 | QUARRY | Reach the relay and copy its bearings; destroy it with charges from the old workings (Gavin, 28 Dec 2026); get out | | Bring down a helicopter |
 | 8 | MANSION | Photograph the long table; open the way below | Collect three pieces of intel | Never be challenged upstairs |
 | 9 | UNDERWORKS | Beat the assassin without killing them; get out | Sabotage two systems | Collect all the intel |
 | 10 | AIRPORT | Tag the three couriers; board the plane | Harm no travellers | Tag nobody by mistake |
@@ -79,7 +79,7 @@ Gavin's words set each one. "To settle" is what to ask him before its round file
 |---|---|---|
 | 5 SUBWAY | Tunnels with trains on a clock: a rumble and a light, then get into a nook or be hit. Meridian patrols between trains, a shut station, then Quill's door | Settled, and built: [R46](rounds/R46_SUBWAY.md) |
 | 6 TRIAL | Three tests, each begun again until it is passed: pop-up targets, a net of beams, and Pemberton with a camera. Then the Meridian take Quill, and it is back through all three against a clock | Settled, and built: [R47](rounds/R47_TRIAL.md) |
-| 7 QUARRY | Down the benches of the quarry by ramps and ladders, in at the bottom, then the same way up with men roping down and firing from above | Settled, and built: [R48](rounds/R48_QUARRY.md). Yes, with something heavy found there |
+| 7 QUARRY | Down the benches of the quarry by ramps and ladders, in at the bottom, then the same way up with men roping down and firing from above. Tunnels under the west side hold the charges, and others send men | Settled, and built: [R48](rounds/R48_QUARRY.md). Yes, with something heavy found there |
 | 8 MANSION | **A burglary at night** ◆: over the wall, dogs or patrols in the grounds, a dark house with people asleep and awake in it; a study, the long table, a way down behind something | How you get in; who is awake |
 | 9 UNDERWORKS | Caves, Sparrow's fight in the middle, caves again. Sparrow ducks, takes pot-shots and leaves small windows | How many rounds; what the arena is |
 | 10 AIRPORT | Weapons in the suitcase. Read the crowd with the radar's beep, spend a scan to tag. Three right and the Registry moves in; one runs, and it becomes a chase through baggage to the ramp | Scans: 10, 8 and 6 by clearance |

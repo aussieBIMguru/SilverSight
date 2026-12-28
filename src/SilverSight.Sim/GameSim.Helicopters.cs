@@ -247,9 +247,9 @@ public sealed partial class GameSim
             }
 
             PropDef body = Level.Props[_heliBody[h]].Def;
-            Vector3 margin = new(HelicopterHitMargin), half = (body.Max - body.Min) / 2f;
+            Vector3 half = (body.Max - body.Min) / 2f;
             ToHelicopter(h, from, direction, out Vector3 near, out Vector3 along);
-            if (Crosses(near, along, -half - margin, half + margin, distance, out float at))
+            if (HullMet(near, along, half, Level.Def.Helicopters[h].Gunners > 0, HelicopterHitMargin, distance, out float at))
             {
                 (struck, distance) = (h, at);
             }

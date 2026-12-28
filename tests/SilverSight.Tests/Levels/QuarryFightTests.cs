@@ -72,7 +72,7 @@ public sealed class QuarryFightTests(ITestOutputHelper output)
         }
 
         // And the relay is down, which the truck asks for (28 Dec 2026).
-        sim.Explode(new Vector3(98f, 0.6f, 72f), 3f, 500f);
+        sim.Explode(new Vector3(98f, 0.6f, 72f), 3f, 500f, planted: true);
         sim.Vitals.Heal(100f);
         sim.Guards.Frozen = false;
         return Go(sim, skill, seed, Up);
@@ -102,7 +102,9 @@ public sealed class QuarryFightTests(ITestOutputHelper output)
         }
 
         bool any = slot >= 0 && sim.Weapons.Slots[slot].Magazine + sim.Weapons.Slots[slot].Reserve > 0;
-        if (target < 0 || !any)
+        // Ten seconds of trying with nothing to show for it: walk on for five.
+        bool wasted = step % 900 >= 600 && !sim.Locked;
+        if (target < 0 || !any || wasted)
         {
             return holding ? PlayerCommand.Idle with { SelectWeapon = krieg + 1 } : null;
         }

@@ -147,20 +147,20 @@ public static partial class Quarry
             b.Link(id, id + ".back");
             Frame(b, id, bench, y, mouth, MouthsAt[i].At);
 
-            // Two men behind each. (Three, and one every nine seconds, was no climb in 36.)
+            // One man behind each, and a second from Secret Agent up. (Three, and one every nine seconds, was no climb in 36.)
             bool along = round[2] - round[0] > round[3] - round[1];
             for (int man = 0; man < 2; man++)
             {
                 float share = (man + 1f) / 3f;
                 Vector3 at = along ? new Vector3(round[0] + (round[2] - round[0]) * (0.25f + share * 0.75f), y, (round[1] + round[3]) / 2f) : new Vector3((round[0] + round[2]) / 2f, y, round[1] + (round[3] - round[1]) * (0.25f + share * 0.75f));
-                Behind(b, $"{id}.{man + 1}", id + ".back", at, FirstMouth + i, "agent");
+                Behind(b, $"{id}.{man + 1}", id + ".back", at, FirstMouth + i, man == 0 ? "agent" : FromSecret);
             }
         }
 
         // And the old workings' own way out, once you have been through it.
         for (int man = 0; man < 2; man++)
         {
-            Behind(b, $"mouth.workings.{man + 1}", "workings.bend", new Vector3(28.5f, LowY, 72.6f + man * 1.5f), FirstMouth + MouthsAt.Length, "agent");
+            Behind(b, $"mouth.workings.{man + 1}", "workings.bend", new Vector3(28.5f, LowY, 72.6f + man * 1.5f), FirstMouth + MouthsAt.Length, man == 0 ? "agent" : FromSecret);
         }
     }
 

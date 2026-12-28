@@ -110,6 +110,12 @@ public sealed partial class GameSim
             (LockOn, LockShare, Locked) = (held, 0f, false);
         }
 
+        // One that is falling is nothing to follow any more.
+        if (LockOn >= 0 && !HelicopterFlying(LockOn))
+        {
+            (LockOn, LockShare, Locked) = (-1, 0f, false);
+        }
+
         // Lost, it lets go a little faster than it took hold.
         LockShare = Math.Clamp(LockShare + (held >= 0 ? stepSeconds : -1.5f * stepSeconds) / LockSeconds, 0f, 1f);
         LockOn = LockShare > 0f ? LockOn : -1;

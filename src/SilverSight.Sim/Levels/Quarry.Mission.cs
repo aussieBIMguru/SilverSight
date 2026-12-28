@@ -26,14 +26,14 @@ public static partial class Quarry
     private static readonly RadioCueDef[] Cues =
     [
         Hask("The relay is at the bottom. Keep your distance, and the dust will hide you.") with { Rooms = ["rim.s"], NotBefore = 2.5f },
-        Hask("The relay has to come down. They keep their charges in the old workings, under the west side.") with { Rooms = ["rim.s"], NotBefore = 14f, UnlessTaken = Charges },
+        Hask("The relay has to come down. They keep their charges in the old workings, under the west side.") with { Rooms = ["rim.s", "rim.w.south", "high.s.west", "high.w"], NotBefore = 5f, UnlessTaken = Charges },
         Hask("The road goes right round the pit. So do they. Keep to the rock.") with { Rooms = ["high.s.west"], UnlessDone = "bearings" },
         Hask("There's a blasting store below you. Down the ladder, if you want something with a bang in it.") with { Rooms = ["high.w"], UnlessDone = "bearings", UnlessTaken = Launcher },
         Quill("Oh, an Anvil! Five rockets. Hold the sight on something until it sings, and it will do the rest.") with { WhenTaken = Launcher },
-        Hask("That's the way in, by the danger board. It comes out lower down.") with { Rooms = ["middle.w"], UnlessTaken = Charges },
+        Hask("The old workings, by the danger board. That's where the charges are.") with { Rooms = ["middle.w"], UnlessTaken = Charges },
         Quill("Charges. Splendid. One on the side of the cabin, then be somewhere else.") with { WhenTaken = Charges },
         Hask("That's the relay. Quill has somebody with him who knows it.") with { Rooms = ["floor", "floor.n"], UnlessDone = "bearings" },
-        Hask("That woke everybody. East ladders to the middle bench, then round to the west.") with { WhenDone = "bearings", AfterSeconds = 4f, CutsIn = true },
+        Hask("That woke everybody. Now bring that relay down.") with { WhenDone = "bearings", AfterSeconds = 4f, UnlessDone = "relay", CutsIn = true },
         Hask("I can hear something. Tell me that's you.") with { WhenHelicopter = FirstHeli, CutsIn = true },
         Quill("If you happen to have an Anvil about you, now would be the time.") with { WhileHelicopter = true },
         Hask("It's staying. Shoot the man at the gun, or the one flying it.") with { WhenHelicopterFights = FirstHeli, CutsIn = true },
@@ -51,7 +51,7 @@ public static partial class Quarry
 
     private const string Launcher = "store.anvil";
 
-    private const string ThirdLine = "That's the third line. All three cross on one house. Now get out of there.", RelayOff = "That's the relay off the air.", FeltThat = "I felt that from here. Up you come.";
+    private const string ThirdLine = "That's the third line. All three cross on one house.", RelayOff = "That's the relay off the air.", FeltThat = "I felt that from here. Up you come.";
 
     private static RadioCueDef Hask(string line) => new(line) { Caption = "HASK" };
 

@@ -310,8 +310,8 @@ public sealed record DeviceDef
     /// </summary>
     public bool Armoured { get; init; }
 
-    /// <summary>True for a thing no bullet breaks but a blast does: the generator a charge was brought for (QUARRY).</summary>
-    public bool BlastOnly { get; init; }
+    /// <summary>True for a thing only a charge the player plants will break, no bullet, rocket or grenade: the generator the charges are fetched for (QUARRY).</summary>
+    public bool ChargeOnly { get; init; }
 
     /// <summary>
     /// For a key lock: true for a padlock or a bolt on the outside of a door, which a round or a blast

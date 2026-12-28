@@ -60,7 +60,7 @@ public sealed partial class GameSim
     public const int DoorGunBurst = 9;
 
     /// <summary>What one of its rounds does before the clearance's share, how wide they scatter as a tangent, and how far behind a moving player its aim trails, in seconds.</summary>
-    public const float DoorGunDamage = 4f, DoorGunSpread = 0.045f, DoorGunLagSeconds = 0.35f;
+    public const float DoorGunDamage = 3f, DoorGunSpread = 0.045f, DoorGunLagSeconds = 0.35f;
 
     /// <summary>What a shot's event says in its Detail when it came from a helicopter's door.</summary>
     public const int DoorGunShot = 2;
@@ -109,6 +109,7 @@ public sealed partial class GameSim
         crew.Away = middle.Length() > 12f ? Vector3.Normalize(middle) : crew.Away;
         Vector3 off = Vector3.Transform(crew.Away, Quaternion.CreateFromAxisAngle(Vector3.UnitY, 0.6f * MathF.Sin(crew.Orbit * 0.28f)));
         Vector3 want = feet + off * AttackMetres;
+        want = Beside(def, want, 1f);
         want.Y = MathF.Max(feet.Y + AttackAbove, GroundUnder(want) + AttackClearance);
         Vector3 pull = (want - HelicopterAt(index)) * 0.8f;
         pull = pull.Length() > AttackSpeed ? Vector3.Normalize(pull) * AttackSpeed : pull;
@@ -116,10 +117,18 @@ public sealed partial class GameSim
         float most = AttackPull * stepSeconds;
         crew.Velocity += change.Length() > most ? Vector3.Normalize(change) * most : change;
         _heliShift![index] += crew.Velocity * stepSeconds;
+        Vector3 now = HelicopterAt(index);
+        _heliShift[index] += Beside(def, now, 0f) - now;
 
         if (!crew.GunnerUp)
         {
             crew.ReliefIn -= stepSeconds;
+            if (crew.GunnersLeft <= 0 && LastChance(def))
+            {
+                // Somebody else picks the gun up: a mission that wants one brought down is never left without one.
+                crew.GunnersLeft = 1;
+            }
+
             if (crew.GunnersLeft <= 0)
             {
                 // Nobody left to fire: it has no business here.
@@ -135,6 +144,47 @@ public sealed partial class GameSim
         }
 
         StepDoorGun(index, crew, stepSeconds);
+    }
+
+    /// <summary>Whether an objective still open wants one brought down, and every other it could be has gone.</summary>
+    private bool LastChance(HelicopterDef def)
+    {
+        foreach (ObjectiveDef objective in Level.Def.Mission?.Objectives ?? [])
+        {
+            if (objective.Kind != ObjectiveKind.Destroy || !objective.Targets.Contains(def.Id) || Missions.Mission.RankOf(objective.From) > Missions.Mission.RankOf(Difficulty.Name) || Mission.StateOf(objective.Id) != Missions.ObjectiveState.Open)
+            {
+                continue;
+            }
+
+            bool another = false;
+            for (int h = 0; h < Level.Def.Helicopters.Count; h++)
+            {
+                another |= Level.Def.Helicopters[h].Id != def.Id && objective.Targets.Contains(Level.Def.Helicopters[h].Id) && HelicopterDoing(h) != HelicopterStage.Left;
+            }
+
+            return !another;
+        }
+
+        return false;
+    }
+
+    /// <summary>A place, or the nearest to it that is clear of what stands up in the open (<see cref="HelicopterDef.Clear"/>).</summary>
+    private static Vector3 Beside(HelicopterDef def, Vector3 at, float more)
+    {
+        if (def.Clear is not Vector3 mast)
+        {
+            return at;
+        }
+
+        Vector2 off = new(at.X - mast.X, at.Z - mast.Z);
+        float metres = off.Length(), least = mast.Y + more;
+        if (metres >= least)
+        {
+            return at;
+        }
+
+        off = metres > 0.01f ? off / metres * least : new Vector2(least, 0f);
+        return new Vector3(mast.X + off.X, at.Y, mast.Z + off.Y);
     }
 
     private void StepDoorGun(int index, HelicopterCrew crew, float stepSeconds)
@@ -270,7 +320,7 @@ public sealed partial class GameSim
     }
 
     /// <summary>What a round of the player's does to a helicopter in its way: it rings off the hull, or finds the pilot or the man at the door. True if it stopped there.</summary>
-    private bool StrikeHelicopter(Vector3 from, Vector3 direction, float damage, ref float reach)
+    internal bool StrikeHelicopter(Vector3 from, Vector3 direction, float damage, ref float reach)
     {
         for (int h = 0; _heliCrew is not null && h < _heliCrew.Length; h++)
         {
@@ -284,10 +334,12 @@ public sealed partial class GameSim
             Vector3 half = (body.Max - body.Min) / 2f;
             ToHelicopter(h, from, direction, out Vector3 near, out Vector3 along);
 
-            // The two men first: the glass and the open door stop nothing.
+            // The two men first, from the side they can be seen from: the open door and window on the left, or the glass ahead.
+            // From below, behind or the far side there is a hull in the way.
             bool manned = Level.Def.Helicopters[h].Gunners > 0;
-            bool pilot = manned && Meets(near, along, PilotSeat, PilotRadius, reach, out float toPilot);
-            bool gunner = manned && crew.GunnerUp && Meets(near, along, GunnerPlace, GunnerRadius, reach, out float toGunner);
+            bool side = along.X > SeenFrom, ahead = along.Z > SeenFrom && near.Z < PilotSeat.Z;
+            bool pilot = manned && (side || ahead) && Meets(near, along, PilotSeat, PilotRadius, reach, out float toPilot);
+            bool gunner = manned && side && crew.GunnerUp && Meets(near, along, GunnerPlace, GunnerRadius, reach, out float toGunner);
             toPilot = pilot ? Vector3.Dot(PilotSeat - near, along) : reach;
             toGunner = gunner ? Vector3.Dot(GunnerPlace - near, along) : reach;
             if (pilot || gunner)
@@ -314,7 +366,7 @@ public sealed partial class GameSim
                 return true;
             }
 
-            if (Crosses(near, along, -half, half, reach, out float hull))
+            if (HullMet(near, along, half, manned, 0f, reach, out float hull))
             {
                 reach = hull;
                 Events.Add(new SimEvent(SimEventKind.BulletHit, -1, from + direction * hull, hull, -direction, (int)SurfaceKind.Metal));
@@ -323,6 +375,29 @@ public sealed partial class GameSim
         }
 
         return false;
+    }
+
+    /// <summary>How squarely a line must come at the door, or the nose, to find the man there: about 27 degrees off the hull.</summary>
+    private const float SeenFrom = 0.45f;
+
+    /// <summary>The nose and the tail of the one HelicopterView draws, from the middle of its body: its box is only the part between.</summary>
+    private static readonly (Vector3 Min, Vector3 Max)[] Ends = [(new(-0.8f, -1f, -4.9f), new(0.8f, 0.7f, -2.4f)), (new(-0.6f, -0.5f, 2.4f), new(0.6f, 1.1f, 5.6f)), (new(-0.3f, 0.2f, 5.6f), new(0.3f, 2.4f, 8.1f))];
+
+    /// <summary>Whether a line, in the helicopter's own terms, meets any of its hull, and how far along.</summary>
+    private static bool HullMet(Vector3 near, Vector3 along, Vector3 half, bool drawn, float margin, float within, out float at)
+    {
+        Vector3 more = new(margin);
+        bool met = Crosses(near, along, -half - more, half + more, within, out at);
+        at = met ? at : within;
+        for (int i = 0; drawn && i < Ends.Length; i++)
+        {
+            if (Crosses(near, along, Ends[i].Min - more, Ends[i].Max + more, at, out float end))
+            {
+                (met, at) = (true, end);
+            }
+        }
+
+        return met;
     }
 
     /// <summary>What the screen says when the pilot is shot.</summary>

@@ -122,7 +122,7 @@ public sealed class QuarryTests
         GameSim sim = At(AtTheRelay, clearance: "agent");
         Run(sim, 1f);
         Copy(sim);
-        sim.Explode(new Vector3(98f, 0.6f, 72f), 3f, 500f);
+        sim.Explode(new Vector3(98f, 0.6f, 72f), 3f, 500f, planted: true);
         sim.Player.Place(sim.Level, new Vector3(8f, Quarry.RimY, 115f), 0f);
         Run(sim, 0.5f);
         Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
@@ -311,7 +311,8 @@ public sealed class QuarryTests
             Assert.InRange(sim.MouthMenSent - before, 0, 1);
         }
 
-        Assert.InRange(sim.MouthMenSent, 2, GameSim.MostOutOfMouths);
+        // Any more than that and somebody has been left behind.
+        Assert.InRange(sim.MouthMenSent, 2, GameSim.MostOutOfMouths + 1);
         int[] out1 = [.. sim.Guards.All.Where(guard => guard.Wave >= Quarry.FirstMouth && guard.Mind != GuardMind.Reserve).Select(guard => guard.Wave)];
         Assert.All(out1, wave => Assert.InRange(MathF.Abs(sim.Level.Def.Mission!.Mouths.Single(mouth => mouth.Wave == wave).At.Y - Quarry.MiddleY), 0f, 7f));
     }
@@ -406,11 +407,140 @@ public sealed class QuarryTests
     }
 
     [Fact]
+    public void ARocketOrAGrenadeDoesNothingToItEither_SoTheTunnelsCannotBeSkipped()
+    {
+        GameSim sim = At(new Vector3(60f, 0f, 55f));
+        Run(sim, 0.5f);
+        sim.Explode(new Vector3(98f, 0.6f, 71f), 5f, 500f);
+        Run(sim, 0.2f);
+        Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("relay"));
+    }
+
+    [Theory]
+    [InlineData("agent")]
+    [InlineData("secret")]
+    [InlineData("covert")]
+    public void FromTheMagazineToTheTruck_TheWholeMissionCanBeWon(string clearance)
+    {
+        GameSim sim = At(new Vector3(24.2f, Quarry.MiddleY, 63f), clearance: clearance);
+        Run(sim, 1f);
+        sim.Player.Place(sim.Level, new Vector3(13.9f, Quarry.LowY, 77.4f), 0f);
+        WalkTo(sim, 13.9f, 78f);
+        Run(sim, 0.5f);
+        Assert.Equal(1, sim.Devices.Charges);
+        Copy(sim);
+        sim.Guards.Frozen = true;
+        Plant(sim);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("relay"));
+        sim.Guards.Frozen = false;
+        if (clearance == "covert")
+        {
+            sim.Player.Place(sim.Level, new Vector3(110f, 0f, 60f), 0f);
+            for (float t = 0f; t < 60f && sim.HelicopterDoing(0) != HelicopterStage.Attacking; t += Step)
+            {
+                sim.Vitals.Heal(100f);
+                Run(sim, Step / 2f);
+            }
+
+            for (int i = 0; i < 80; i++)
+            {
+                sim.Vitals.Heal(100f);
+                Run(sim, 0.1f);
+            }
+
+            ShootThePilotOf(sim, 0);
+        }
+
+        sim.Vitals.Heal(100f);
+        sim.Player.Place(sim.Level, new Vector3(7f, Quarry.RimY, 60f), 0f);
+        Run(sim, 1f);
+        Assert.Equal(MissionOutcome.Complete, sim.Mission.Outcome);
+    }
+
+    /// <summary>Takes hold of the relay's charge spot, plants, and stands well back until it has gone off.</summary>
+    private static void Plant(GameSim sim)
+    {
+        sim.Player.Place(sim.Level, new Vector3(98.1f, 0f, 70.9f), 65f * MathF.PI / 180f + MathF.PI / 2f);
+        for (float t = 0f; t < 8f && sim.Devices.ChargesWaiting == 0; t += Step)
+        {
+            sim.Vitals.Heal(100f);
+            Vector3 to = new Vector3(97.06f, 1.1f, 71.4f) - sim.Player.Eye;
+            sim.Step(new PlayerCommand(Vector2.Zero, MathF.IEEERemainder(MathF.Atan2(-to.X, -to.Z) - sim.Player.Yaw, MathF.Tau), MathF.Atan2(to.Y, new Vector2(to.X, to.Z).Length()) - sim.Player.Pitch, t < 0.2f ? CommandButtons.None : CommandButtons.Use), Step);
+        }
+
+        sim.Player.Place(sim.Level, new Vector3(60f, 0f, 55f), 0f);
+        for (int i = 0; i < 120; i++)
+        {
+            sim.Vitals.Heal(100f);
+            Run(sim, 0.1f);
+        }
+    }
+
+    [Fact]
+    public void TheHelicopters_FightOverTheMiddleOfThePit() =>
+        Assert.All(Build().Def.Helicopters, craft => Assert.Equal(new Vector3(80f, 0f, 65f), craft.Round));
+
+    [Fact]
+    public void AsItFights_ItKeepsClearOfTheMast()
+    {
+        GameSim sim = At(AtTheRelay);
+        Run(sim, 1f);
+        Copy(sim);
+        sim.Player.Place(sim.Level, new Vector3(113f, 0f, 64f), 0f);
+        float nearest = float.MaxValue;
+        for (float t = 0f; t < 70f; t += Step)
+        {
+            sim.Vitals.Heal(100f);
+            Run(sim, Step / 2f);
+            if (sim.HelicopterDoing(0) == HelicopterStage.Attacking)
+            {
+                nearest = MathF.Min(nearest, Vector2.Distance(new(sim.HelicopterAt(0).X, sim.HelicopterAt(0).Z), new(92.4f, 72f)));
+            }
+        }
+
+        Assert.InRange(nearest, 7.9f, 60f);
+    }
+
+    [Fact]
+    public void MenLeftBehind_DoNotKeepTheOtherTunnelsQuiet()
+    {
+        GameSim sim = At(new Vector3(85.5f, 0f, 74f));
+        Run(sim, 0.5f);
+        sim.Guards.RaiseAlarmAt(sim.Player.Position, sim.Player.Room, []);
+        for (float t = 0f; t < 50f && sim.MouthMenSent < 2; t += Step)
+        {
+            sim.Vitals.Heal(100f);
+            Run(sim, Step / 2f);
+        }
+
+        Assert.Equal(2, sim.MouthMenSent);
+
+        // Up on the high bench, with both still on their feet below.
+        sim.Player.Place(sim.Level, new Vector3(45f, Quarry.HighY, 20f), 0f);
+        for (float t = 0f; t < 12f && sim.MouthMenSent < 3; t += Step)
+        {
+            sim.Vitals.Heal(100f);
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.True(sim.MouthMenSent >= 3);
+    }
+
+    [Theory]
+    [InlineData(10f, 88f, Quarry.RimY)]
+    [InlineData(22f, 78f, Quarry.MiddleY)]
+    public void TheLaddersOnTheWestSide_ArePassedUnderSomebodysEye(float x, float z, float y)
+    {
+        GameSim sim = At(new Vector3(60f, 0f, 55f), clearance: "agent", alone: false);
+        Assert.Contains(sim.Guards.All, guard => guard.Wave == 0 && Vector3.Distance(sim.Figures.States[guard.Figure].Position, new Vector3(x, y, z)) < 12f);
+    }
+
+    [Fact]
     public void TheRelayBlownFirst_CanStillHaveItsBearingsCopied()
     {
         GameSim sim = At(AtTheRelay);
         Run(sim, 1f);
-        sim.Explode(new Vector3(98f, 0.6f, 72f), 3f, 500f);
+        sim.Explode(new Vector3(98f, 0.6f, 72f), 3f, 500f, planted: true);
         Run(sim, 0.2f);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("relay"));
         sim.Vitals.Heal(100f);

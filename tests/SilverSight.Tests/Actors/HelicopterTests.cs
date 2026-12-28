@@ -181,7 +181,7 @@ public sealed class HelicopterTests
     }
 
     [Fact]
-    public void TheGunnerShot_StopsItsGun_UntilAnotherTakesIt_AndWithNobodyLeftItGoes()
+    public void TheGunnerShot_StopsItsGun_UntilAnotherTakesIt_AndTheLastOneWantedNeverGoes()
     {
         GameSim sim = Fighting(gunners: 2);
         ShootAt(sim, GameSim.GunnerPlace, () => !sim.CrewOf(0)!.GunnerUp);
@@ -193,7 +193,33 @@ public sealed class HelicopterTests
         RunUntil(sim, () => sim.CrewOf(0)!.GunnerUp, 3f);
         Assert.True(sim.CrewOf(0)!.GunnerUp);
         ShootAt(sim, GameSim.GunnerPlace, () => !sim.CrewOf(0)!.GunnerUp);
-        Assert.InRange(RunUntil(sim, () => sim.HelicopterDoing(0) == HelicopterStage.Leaving, 2f), 0f, 1.9f);
+
+        // Its last man: but the mission wants one brought down, and this is the only one there is.
+        Run(sim, 2f);
+        Assert.Equal(HelicopterStage.Attacking, sim.HelicopterDoing(0));
+        RunUntil(sim, () => sim.CrewOf(0)!.GunnerUp, GameSim.GunnerReliefSeconds + 1f);
+        Assert.True(sim.CrewOf(0)!.GunnerUp);
+        Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("down"));
+    }
+
+    [Theory]
+    [InlineData(1f, 0f, 0f, false)]
+    [InlineData(-1f, 0f, 0f, true)]
+    [InlineData(0f, -1f, 0f, false)]
+    [InlineData(0f, 0f, 1f, false)]
+    public void ThePilotIsShotThroughHisWindow_NotThroughTheHull(float x, float y, float z, bool hurt)
+    {
+        // From eight metres off on that side of it, straight at him.
+        GameSim sim = Fighting();
+        Vector3 seat = sim.HelicopterPoint(0, GameSim.PilotSeat), from = sim.HelicopterPoint(0, GameSim.PilotSeat + new Vector3(x, y, z) * 8f);
+        float reach = 20f;
+        for (int i = 0; i < 2; i++)
+        {
+            Assert.True(sim.StrikeHelicopter(from, Vector3.Normalize(seat - from), 60f, ref reach));
+            reach = 20f;
+        }
+
+        Assert.Equal(hurt, sim.HelicopterDoing(0) == HelicopterStage.Falling);
     }
 
     [Fact]

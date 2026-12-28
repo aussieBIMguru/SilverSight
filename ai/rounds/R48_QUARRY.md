@@ -72,6 +72,44 @@ Driving anything. Flying anything.
 
 ## Feedback
 
+### Gavin, 28 Dec 2026, first play
+
+His words, each with what was done. "OK the bones are generally fine for this one but it needs some work".
+
+| # | He said | Kind | What was done |
+|---|---|---|---|
+| 1 | "its quite easy if you stealth down as you dont get many guards coming at you on the way down" | Tuning | Ten more men, seven of them on every clearance: some walk up the road towards you, two watch the ladders on the west side, which were the short way past everybody. Down unspotted on Covert: 7 to 12 of 24 a stretch (it was 10 to 12) |
+| 2 | "Maybe some tunnels in the quarry you have to navigate for the charges to take down the relay?" | Design | The old workings: in from the middle bench by the danger board, a fork, a slope, a magazine with the charges, a dead end with a vest, out on the low bench. Destroying the relay is asked for on every clearance now, and only a planted charge does it |
+| 3 | "Some tunnel entries that emit guards during the alarm/escape phase at regular points when youre in range of them?" | Design | Six mouths up the way out, and the workings' own. While the alarm is on and you are within 30 m, one man at a time, never from a mouth you are looking at |
+| 4 | "The helicopters are a bit boxy, should be more like harriers" | Design | A model of its own: jet's nose, shoulder intakes, swept drooping wings, swept tail, under a rotor |
+| 5 | "can we have them come over our way after dropping people and side face us with crew firing on us until we drop them. We can take out the pilot alternatively" | Design | They do. The pilot brings it down; the gunner is replaced twice, after 9 s, and with nobody left it goes |
+| 6 | "The noise they make when going down is very dinky/doinky, needs to be more machine like, a rotor sputter and machine failure type noise" | Bug | The old sound was one wavering note. Now a bang, blades slowing out of true, an engine that catches and misses, grinding metal |
+| 7 | "The trucks look a bit odd as a texture, can they be 3D'd up a bit or are we pushign it on face count already? If not juts clean them up a bit as their textures get a bit wacky" | Design | Both: round wheels, sloped cabs, trays and bonnets, a load of stone, a hooped canvas; and plain paint in place of the ribbed picture that was cut anywhere |
+| 8 | "The rocket launcher needs an actual over the shoulder weapon look like our guns do, and a sighted aiming system with a lock on that homes the missile if we focus on it long enough" | Bug and design | Once picked up it was not drawn at all. Now a tube on the shoulder; its own sight; 1.4 s on a helicopter locks, and the rocket follows |
+| 9 | "The ladders need the indicator at the top from the other side like one or two have that shows it from behind so we know where to climb down" | Design | All four: striped posts, handrails and a striped sill |
+| 10 | "The sloped pieces jag with a square edge in stages vs being diagonally cut off vertically to align with the ramp edge" | Bug | Walls beside sloping ground are cut to the slope, on every level |
+| 11 | "Maybe 5 rockets for 3 helicopters vs 2?" | Tuning | Five, and three |
+| 12 | "oh and the launcher before pickup looks like a pistol not a launcher" | Bug | Drawn as itself. The test for it found TRIAL's cricket was never seen in the hand either: fixed |
+
+**Numbers, old to new** (all first guesses until played): rockets 2 to 5; rocket speed 32 to 36 m/s; helicopters 2 to 3; men on ropes 3 and 3 (4 and 3 above Agent) to 3, 2 and 3. The door gun: nine rounds of 3, then 3.6 s of rest, the same on every clearance. Tunnel men: one to a mouth on Agent and two above, 30 s apart, two at most near you at once.
+
+**What measuring changed.** The first try had the door gun at 6 a round, three men to a mouth every 9 s, and the first helicopter called by an alarm on the way down: no climb in 36. Being caught early now brings the tunnels' men and no helicopter (D-380). Three vests and three rifles lie along the way up, since nothing there gave ammunition.
+
+**The bots were changed too**, so the numbers before and after are not quite like for like: they use the launcher on helicopters, change guns properly when one is dry (they had been swapping between an empty rifle and the launcher until shot), and nobody stops to duel beyond 26 m.
+**A third hostile review** (28 Dec 2026), by an agent that didn't build it: thirteen findings, all fixed, each rule with a test. The worst:
+
+- On Covert, driving all three helicopters off by their gunners left the mission unwinnable. The last one a mission needs now stays.
+- The radio said "get out" with the relay still standing. It now says to bring it down, where the charges are, and only then the way out.
+- One rocket from the store broke the relay, so the tunnels could be skipped.
+- The ladders on the west side passed most of the new men. Two watch them now.
+- Two tunnel men left behind kept every other tunnel quiet.
+- The pilot could be shot through the hull, and half the hull could not be hit.
+- Checking the last, its fight was found to be over the corner of the map and not the pit: a constant used before it was set.
+
+**Final numbers.** Suite: 4,118 of 4,119 passed, one skipped. Up the road, 12 runs each: Agent 7 (11 without the launcher), Secret 5, Covert 8. Down it fighting: 11, 7, 12.
+
+**Seen in stills:** the helicopters flying, fighting, falling and as wrecks; the launcher lying, in the hand, its sight locked; the trucks, the ladder heads, the ramps, the workings, two mouths. **Not seen:** anything moving, a man coming out of a mouth, the third helicopter, the end at the lorry. **Not heard:** anything: the failing engine, the lock tone, the door gun, nine new lines.
+
 ## Result
 
 Playable: `--bay quarry`, or the desk; `--bay quarry --worked bearings` begins with the bearings copied. Down an open quarry in the last of the sun, a relay worked by Pemberton's tapping, and a fight back up under two helicopters to a lorry on the rim. Reusable: `HelicopterDef`, the Anvil, `HackDef`, `LevelDef.HazeMetres`.

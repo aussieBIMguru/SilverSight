@@ -20,8 +20,8 @@ public sealed record MouthDef(string Id, int Wave, Vector3 At)
     public float RangeHeight { get; init; } = 7f;
 
     /// <summary>Seconds in range before the first man, and between one and the next.</summary>
-    public float FirstSeconds { get; init; } = 1.5f;
+    public float FirstSeconds { get; init; } = 4f;
 
     /// <inheritdoc cref="FirstSeconds"/>
-    public float EverySeconds { get; init; } = 20f;
+    public float EverySeconds { get; init; } = 30f;
 }

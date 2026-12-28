@@ -287,8 +287,7 @@ Gavin's three notes from playing the whole game on Secret Agent were R39 and are
 
 - **For Gavin to judge in play:** whether 22 m of sight in the dust is right, and whether men picked off from beyond it should run for cover or come looking. Now they mostly do neither for a quiet gun.
 - Quill talks the player through the relay even if its generator has already been blown up.
-- The ramps' open sides are banked in steps, and look like saw teeth from below. The launcher is small on its bench.
-- The high bench is 188 shapes over the drawing budget with everybody alive on Covert Agent.
+- With everybody alive on Covert Agent every view is over the shapes budget: 7,688 of 5,000 from the rim, some 370 for each man in sight. Frames are far inside theirs (p99 3 ms of 16.7). A plainer figure still, beyond 70 m, would bring it back.
 - No comment on a helicopter brought down on Agent or Secret Agent.
 - One still in about sixty came out wholly black and was right when taken again; perhaps the same unexplained fault as the smoke run that hangs.
 

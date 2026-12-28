@@ -7,11 +7,14 @@ namespace SilverSight.Sim;
 // Men who come out of tunnels while the alarm is on (MouthDef; QUARRY).
 public sealed partial class GameSim
 {
-    /// <summary>The most men out of tunnel mouths on their feet at once. A first guess.</summary>
+    /// <summary>The most men out of tunnel mouths on their feet at once, near the player. A first guess.</summary>
     public const int MostOutOfMouths = 2;
 
     /// <summary>Seconds between any man out of a tunnel and the next, wherever he comes from.</summary>
     public const float MouthGapSeconds = 1.6f;
+
+    /// <summary>One further off than this, in metres, or this far above or below, has been left behind and no longer counts.</summary>
+    public const float LeftBehindMetres = 35f, LeftBehindHeight = 5f;
 
     private float[]? _mouthIn;
     private float _mouthGap;
@@ -81,13 +84,16 @@ public sealed partial class GameSim
         return Level.HasLineOfSight(State, ViewEye, chest, Player.Room);
     }
 
+    private bool LeftBehind(Vector3 at) =>
+        MathF.Abs(at.Y - Player.Position.Y) > LeftBehindHeight || Vector2.Distance(new(at.X, at.Z), new(Player.Position.X, Player.Position.Z)) > LeftBehindMetres;
+
     private int OutOfMouths(MouthDef[] mouths)
     {
         int up = 0;
         for (int g = 0; g < Guards.All.Count; g++)
         {
             GuardState guard = Guards.All[g];
-            if (guard.Mind is GuardMind.Reserve or GuardMind.Down or GuardMind.HandsUp || Figures.States[guard.Figure].IsDown)
+            if (guard.Mind is GuardMind.Reserve or GuardMind.Down or GuardMind.HandsUp || Figures.States[guard.Figure].IsDown || LeftBehind(Figures.States[guard.Figure].Position))
             {
                 continue;
             }

@@ -81,12 +81,12 @@ public sealed partial class GameSim
     public int Explosions { get; private set; }
 
     /// <summary>Sets off an explosion here and now.</summary>
-    public void Explode(Vector3 position, float radius, float damage)
+    public void Explode(Vector3 position, float radius, float damage, bool planted = false)
     {
         int room = Level.FindRoom(position + Vector3.UnitY * 0.1f, Player.Room);
         if (room >= 0)
         {
-            Explode(new Blast(position, room, radius, damage));
+            Explode(new Blast(position, room, radius, damage) { Planted = planted });
         }
     }
 
@@ -206,7 +206,7 @@ public sealed partial class GameSim
         SetOffTripBombs(blast);
         for (int i = 0; i < Level.Def.Devices.Count; i++)
         {
-            if (Devices.BlastBreaks(Level.Def.Devices[i].Kind) && ReachesThing(blast, Level.Def.Devices[i].Position))
+            if (Devices.BlastBreaks(Level.Def.Devices[i].Kind) && (blast.Planted || !Level.Def.Devices[i].ChargeOnly) && ReachesThing(blast, Level.Def.Devices[i].Position))
             {
                 Devices.OnBlast(i, Events, Messages);
             }

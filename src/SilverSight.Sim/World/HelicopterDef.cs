@@ -50,6 +50,9 @@ public sealed record HelicopterDef(string Id, string Props, string Body)
     /// <summary>The middle of the open ground it fights over, in the level: it hangs between there and the player.</summary>
     public Vector3 Round { get; init; }
 
+    /// <summary>Something tall it keeps away from as it fights, such as a mast: X and Z where it stands, Y how many metres to keep. Null for nothing.</summary>
+    public Vector3? Clear { get; init; }
+
     /// <summary>Where its body comes down if it is hit, in the level: ground nobody has to cross.</summary>
     public Vector3 CrashAt { get; init; }
 

@@ -7876,7 +7876,7 @@
         "Bare": false,
         "Needed": false,
         "Armoured": false,
-        "BlastOnly": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -7909,7 +7909,7 @@
         "Bare": false,
         "Needed": false,
         "Armoured": false,
-        "BlastOnly": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -7942,7 +7942,7 @@
         "Bare": false,
         "Needed": false,
         "Armoured": false,
-        "BlastOnly": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -7978,7 +7978,7 @@
         "Bare": false,
         "Needed": false,
         "Armoured": false,
-        "BlastOnly": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -8011,7 +8011,7 @@
         "Bare": false,
         "Needed": false,
         "Armoured": false,
-        "BlastOnly": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -8044,7 +8044,7 @@
         "Bare": false,
         "Needed": false,
         "Armoured": false,
-        "BlastOnly": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -8085,7 +8085,7 @@
         "Bare": false,
         "Needed": true,
         "Armoured": false,
-        "BlastOnly": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -8118,7 +8118,7 @@
         "Bare": false,
         "Needed": false,
         "Armoured": false,
-        "BlastOnly": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -8192,7 +8192,7 @@
         "Bare": false,
         "Needed": false,
         "Armoured": false,
-        "BlastOnly": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -8225,7 +8225,7 @@
         "Bare": false,
         "Needed": false,
         "Armoured": false,
-        "BlastOnly": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -8258,7 +8258,7 @@
         "Bare": false,
         "Needed": false,
         "Armoured": false,
-        "BlastOnly": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -8291,7 +8291,7 @@
         "Bare": false,
         "Needed": false,
         "Armoured": false,
-        "BlastOnly": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -8328,7 +8328,7 @@
         "Bare": false,
         "Needed": false,
         "Armoured": false,
-        "BlastOnly": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       }
     ],

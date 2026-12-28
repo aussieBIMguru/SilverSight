@@ -47,7 +47,7 @@ public sealed partial class HudRenderer
         int line = h - lip - PixelFont.LineHeight - 4;
         if (state.LockShare <= 0f)
         {
-            Say(canvas, state.Magazine > 0 ? "HOLD IT IN THE RING" : "RELOADING", cx, line, SightInk * 0.8f);
+            Say(canvas, state.Magazine > 0 ? "HOLD IT IN THE RING" : state.Reserve > 0 ? "RELOADING" : "NO ROCKETS LEFT", cx, line, SightInk * 0.8f);
             return;
         }
 

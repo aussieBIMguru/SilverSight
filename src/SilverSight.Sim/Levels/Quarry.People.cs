@@ -22,6 +22,10 @@ public static partial class Quarry
         // One who comes up the road to meet you (more of them on the way down: Gavin, 28 Dec 2026).
         Man(b, "rim.3", "high.s.west", (54f, 110f), FaceEast, ("high.s", 74f, 110f, FaceEast));
 
+        // By the ladders on the west side, which are the short way: one over the first, one at the foot of the second.
+        Man(b, "home.1", "rim.w.south", (6.5f, 84f), FaceSouth, ("rim.w.south", 6.5f, 98f, FaceSouth));
+        Man(b, "home.2", "middle.w", (28f, 84f), FaceNorth, ("middle.w", 28f, 74f, FaceNorth));
+
         // The high bench, west about to the north.
         Man(b, "high.1", "high.s.west", (24f, 113f), FaceNorth, ("high.w", 17f, 92f, FaceNorth));
         Man(b, "high.2", "high.w", (13f, 48f), FaceSouth, ("high.w", 13f, 72f, FaceSouth));

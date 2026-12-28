@@ -44,6 +44,7 @@ public static partial class Quarry
         BuildConveyor(b);
         BuildStore(b);
         BuildWorkings(b);
+        b.Item("west.vest", "high.w", new Vector3(13f, HighY, 33f), ItemKind.Armour);
         b.Item("road.vest", "low.s.west", new Vector3(47f, LowY, 88f), ItemKind.Armour);
         b.Weapon("floor.rifle", "floor", new Vector3(91f, FloorY, 49.6f), "kolt_varga_74");
         b.Weapon("road.rifle", "low.s.west", new Vector3(46f, LowY, 87.2f), "kolt_varga_74");
@@ -155,9 +156,9 @@ public static partial class Quarry
         b.Prop("store.west", "middle.w", new Vector3(x0, MiddleY, z0), new Vector3(x0 + thick, MiddleY + high, z1 - thick), "timber_wall", 2f);
         b.Prop("store.east", "middle.w", new Vector3(x1 - thick, MiddleY, z0), new Vector3(x1, MiddleY + high, z1 - thick), "timber_wall", 2f);
         b.Scenery("store.roof", "middle.w", new Vector3(x0 - 0.2f, MiddleY + high, z0 - 0.4f), new Vector3(x1 + 0.2f, MiddleY + high + 0.12f, z1 + 0.2f), "hull_plate", 2f);
-        b.Prop("store.bench", "middle.w", new Vector3(x0 + 0.6f, MiddleY, z1 - 1.05f), new Vector3(x1 - 0.6f, MiddleY + 0.85f, z1 - thick - 0.05f), "crate_wood", 1f);
-        b.Weapon("store.anvil", "middle.w", new Vector3(24.2f, MiddleY + 0.9f, z1 - 0.7f), "anvil");
-        b.Item(Deed, "middle.w", new Vector3(25.2f, MiddleY + 0.9f, z1 - 0.7f), ItemKind.Quest);
+        b.Prop("store.bench", "middle.w", new Vector3(x0 + 0.6f, MiddleY, z1 - 1.6f), new Vector3(x1 - 0.6f, MiddleY + 0.85f, z1 - 0.85f), "crate_wood", 1f);
+        b.Weapon("store.anvil", "middle.w", new Vector3(24.2f, MiddleY + 0.9f, z1 - 1.22f), "anvil");
+        b.Item(Deed, "middle.w", new Vector3(25.2f, MiddleY + 0.9f, z1 - 1.22f), ItemKind.Quest);
         b.Item("store.vest", "middle.w", new Vector3(23.6f, MiddleY, z0 + 1f), ItemKind.Armour);
         b.Item("low.vest", "low.e", new Vector3(116f, LowY, 80f), ItemKind.Armour);
         b.Item("high.vest", "high.n", new Vector3(63f, HighY, 17f), ItemKind.Armour);
@@ -189,7 +190,7 @@ public static partial class Quarry
             Id = Copy, Room = "floor", Position = new Vector3(94.6f, 1.3f, front), Kind = DeviceKind.Recorder, UseSeconds = 5f, Needed = true, Armoured = true,
             Says = new DeviceWords("COPY THE BEARINGS", "COPIED", "YOU HAVE THE BEARINGS"), Wants = Unlocked, WantsPrompt = "THREE SWITCHES FIRST",
         });
-        b.Device(new DeviceDef { Id = Power, Room = "floor", Position = new Vector3(98f, 0.6f, 72f), Kind = DeviceKind.Generator, BlastOnly = true });
+        b.Device(new DeviceDef { Id = Power, Room = "floor", Position = new Vector3(98f, 0.6f, 72f), Kind = DeviceKind.Generator, ChargeOnly = true });
         b.Device(new DeviceDef { Id = ChargeSpot, Room = "floor", Position = new Vector3(97.06f, 1.1f, 71.4f), Kind = DeviceKind.PlantSpot, Plant = ItemKind.Charge, FuseSeconds = 10f });
     }
 
@@ -245,26 +246,30 @@ public static partial class Quarry
         new(FirstHeli, FirstHeli + ".", FirstHeli + ".body")
         {
             After = "bearings", AfterSeconds = 7f, From = new Vector3(70f, 26f, -90f), Away = new Vector3(-90f, 30f, -60f),
-            CrashAt = CrashOf(FirstHeli), Message = "A HELICOPTER, FROM THE NORTH", Gunners = DoorGunners, Round = Middle,
+            CrashAt = CrashOf(FirstHeli), Message = "A HELICOPTER, FROM THE NORTH", Gunners = DoorGunners, Round = Middle, Clear = Mast,
         },
         new(SecondHeli, SecondHeli + ".", SecondHeli + ".body")
         {
             // Not before the player is on the middle bench or higher.
             After = "bearings", AfterSeconds = 20f, Follows = FirstHeli, Boxes = [[0f, 0f, LandX, LowIn], [0f, 0f, LowIn, LandZ], [LandX - LowIn, 0f, LandX, LandZ], [0f, LandZ - LowIn, LandX, LandZ]],
-            From = new Vector3(90f, 24f, -50f), Away = new Vector3(90f, 30f, 60f), CrashAt = CrashOf(SecondHeli), Message = "ANOTHER ONE, FROM THE EAST", Gunners = DoorGunners, Round = Middle,
+            From = new Vector3(90f, 24f, -50f), Away = new Vector3(90f, 30f, 60f), CrashAt = CrashOf(SecondHeli), Message = "ANOTHER ONE, FROM THE EAST", Gunners = DoorGunners, Round = Middle, Clear = Mast,
         },
         new(ThirdHeli, ThirdHeli + ".", ThirdHeli + ".body")
         {
             // Not before the player is on the high bench or the rim, by whichever way.
             After = "bearings", AfterSeconds = 20f, Follows = SecondHeli, Boxes = [[0f, 0f, LandX, MiddleIn], [0f, 0f, MiddleIn, LandZ], [LandX - MiddleIn, 0f, LandX, LandZ], [0f, LandZ - MiddleIn, LandX, LandZ]],
-            From = new Vector3(-90f, 20f, -40f), Away = new Vector3(80f, 34f, 70f), CrashAt = CrashOf(ThirdHeli), Message = "A THIRD, OUT OF THE SUN", Gunners = DoorGunners, Round = Middle,
+            From = new Vector3(-90f, 20f, -40f), Away = new Vector3(80f, 34f, 70f), CrashAt = CrashOf(ThirdHeli), Message = "A THIRD, OUT OF THE SUN", Gunners = DoorGunners, Round = Middle, Clear = Mast,
         },
     ];
 
     /// <summary>How many men each has for its gun, and the middle of the pit, which they fight over. A first guess.</summary>
     private const int DoorGunners = 3;
 
-    private static readonly Vector3 Middle = new(LandX / 2f, 0f, LandZ / 2f);
+    // Properties and not fields: the list above is made before any field written below it, and would find it empty.
+    private static Vector3 Middle => new(LandX / 2f, 0f, LandZ / 2f);
+
+    /// <summary>The relay's mast, and how far a rotor has to keep from it.</summary>
+    private static Vector3 Mast => new(92.4f, 8f, 72f);
     private static DropDef[] Drops(LevelBuilder b)
     {
         b.Pad("lot.1.land", "floor", new Vector3(102f, FloorY, 57f), FaceSouth);
