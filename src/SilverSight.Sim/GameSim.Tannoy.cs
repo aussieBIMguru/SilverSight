@@ -24,7 +24,12 @@ public sealed partial class GameSim
     /// <inheritdoc cref="AirLeadSeconds"/>
     public static float AirSeconds(int letters) => AirLeadSeconds + letters / AirLettersPerSecond;
 
+    /// <summary>How fast a line on the radio is taken to be read by somebody waiting to cut in on it, in letters a second: about what the clips are, so that they start on its last words. A first guess.</summary>
+    public const float CutInLettersPerSecond = 13f;
+
     private Queue<string>? _radioWaiting;
+    private string? _cutsIn;
+    private double _cutInAt;
 
     /// <summary>Where the radio takes turns (<see cref="MissionDef.RadioTakesTurns"/>), keeps back what this step put on it until the air is clear, and lets the next one go when it is.</summary>
     /// <param name="from">How many messages there were when the step began.</param>
@@ -51,7 +56,8 @@ public sealed partial class GameSim
             }
         }
 
-        if (_radioWaiting.Count > 0 && Seconds >= _airClearAt)
+        // Somebody breaking in doesn't wait for the other to finish.
+        if (_radioWaiting.Count > 0 && Seconds >= (_radioWaiting.Peek() == _cutsIn ? _cutInAt : _airClearAt))
         {
             Messages.Add(_radioWaiting.Dequeue());
         }
@@ -71,7 +77,10 @@ public sealed partial class GameSim
                 : message.StartsWith(Mission.SpeakerPrefix, StringComparison.Ordinal) ? Mission.SpeakerPrefix.Length : 0;
             if (prefix > 0)
             {
-                _airClearAt = Math.Max(_airClearAt, Seconds + AirSeconds(message.Length - prefix));
+                // A line that has cut another short begins the wait again from itself.
+                double clear = Seconds + AirSeconds(message.Length - prefix);
+                _airClearAt = message == _cutsIn ? clear : Math.Max(_airClearAt, clear);
+                _cutInAt = Seconds + (message.Length - prefix) / CutInLettersPerSecond;
             }
         }
     }
@@ -96,12 +105,47 @@ public sealed partial class GameSim
     }
 
     /// <summary>Says a line of the story in a figure's voice, at the player's ear.</summary>
-    private void SayOverSpeakers(int figure, string text) =>
+    private void SayOverSpeakers(int figure, string text)
+    {
         Guards.Spoken.Add(new SpokenLine(People.SpeakerOf(figure), text, Player.Eye, Shout: false, Story: true));
+        if (Level.Def.Mission is { RadioTakesTurns: true })
+        {
+            // The radio hears him out (Gavin, 28 Dec 2026: "ideally the radio would wait for lucan's lines").
+            _airClearAt = Math.Max(_airClearAt, Seconds + AirSeconds(text.Length));
+        }
+    }
+
+    /// <summary>Whether an exchange that began with an objective done (<see cref="RadioCueDef.WhenDone"/>) has lines still to come: nobody talks across the middle of it.</summary>
+    private bool ExchangeOnTheAir()
+    {
+        RadioCueDef[] cues = Level.Def.Mission?.Cues ?? [];
+        for (int i = 0; i < cues.Length; i++)
+        {
+            if (cues[i].WhenDone is not string done || Mission.StateOf(done) != ObjectiveState.Done)
+            {
+                continue;
+            }
+
+            if (_cueSaid is null || !_cueSaid[i])
+            {
+                return true;
+            }
+
+            foreach (string waiting in _radioWaiting ?? [])
+            {
+                if (waiting.AsSpan(Mission.RadioPrefix.Length).Equals(cues[i].Line, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
 
     private void StepTannoy()
     {
-        if (Level.Def.Mission?.Tannoy is not TannoyDef def || PlayerDead || Mission.Outcome != MissionOutcome.Playing || TauntHush())
+        if (Level.Def.Mission?.Tannoy is not TannoyDef def || PlayerDead || Mission.Outcome != MissionOutcome.Playing || Standoff == StandoffStage.Lost || TauntHush())
         {
             return;
         }
@@ -138,7 +182,7 @@ public sealed partial class GameSim
         }
 
         TannoySet lines = def.Sets[set];
-        if (Seconds < _tannoyNext || Seconds < _airClearAt || lines.Lines.Length == 0 || (_tannoyLine >= lines.Lines.Length && !lines.Loop))
+        if (Seconds < _tannoyNext || Seconds < _airClearAt || lines.Lines.Length == 0 || (_tannoyLine >= lines.Lines.Length && !lines.Loop) || ExchangeOnTheAir())
         {
             return;
         }

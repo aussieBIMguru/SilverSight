@@ -223,6 +223,15 @@ public sealed record RadioCueDef(string Line)
     /// </summary>
     public string? Hides { get; init; }
 
+    /// <summary>The id of an objective: said once it is done, wherever the player is. Null for none.</summary>
+    public string? WhenDone { get; init; }
+
+    /// <summary>True for somebody who breaks in on the line before it, and doesn't wait for the end of it. For a mission whose radio takes turns.</summary>
+    public bool CutsIn { get; init; }
+
+    /// <summary>Who the subtitle says is speaking, in capitals, where it is not the player's own radio; null for "RADIO".</summary>
+    public string? Caption { get; init; }
+
     /// <summary>True to say it when the player first harms a bystander (STREETS), wherever they are.</summary>
     public bool WhenHarmed { get; init; }
 

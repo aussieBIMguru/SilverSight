@@ -352,3 +352,6 @@ Judgement calls, newest at the bottom. To change one, add a new row and mark the
 | D-344 | 28 Dec 2026 | R44 | May the men in the rows be shot from the wings? | Yes | A reward for looking | Gavin |
 | D-345 | 28 Dec 2026 | R44 | Checkpoints in CHAMBERS? | None: a mistake in the hall costs the mission | "yes, no checkpoints" | Gavin |
 | D-346 | 28 Dec 2026 | R44 | Lucan Dray's name (D-330) | It stays. His lines are still to be judged in play | Gavin's answer | Gavin |
+| D-347 | 28 Dec 2026 | R44 | Radio or Dray first in CHAMBERS? | The radio waits for him to finish, and so does what is queued behind it. Only the count waits for nobody | "ideally the radio would wait for lucan's lines generally so we get story in there" | Gavin |
+| D-348 | 28 Dec 2026 | R44 | Who breaks in on the radio once the wings are clear? | Stroud: he corrects our side's grammar, says they have been listening for months, and invites the player down to negotiate. Our side changes channel, or he would hear the count | Gavin's idea; the grammar is Stroud's habit. It makes two corrections in this mission, where ACT2_STORY says one at most | Gavin; the words Claude's |
+| D-349 | 28 Dec 2026 | R44 | The first guard | Starts inside the dock. Nobody comes into sight of where the player begins | "put him out of view to begin with so we can breathe" | Gavin |

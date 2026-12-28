@@ -313,7 +313,7 @@ public sealed class HudDirector
             if (message.StartsWith(SilverSight.Sim.Missions.Mission.RadioPrefix, StringComparison.Ordinal)
                 || message.StartsWith(SilverSight.Sim.Missions.Mission.SpeakerPrefix, StringComparison.Ordinal))
             {
-                ShowStory(message);
+                ShowStory(Captioned(sim.Level.Def.Mission, message));
                 continue;
             }
 
@@ -356,6 +356,21 @@ public sealed class HudDirector
 
     /// <summary>Seconds a line of the story stays on screen: longer the more there is to read.</summary>
     public static float StorySeconds(int letters) => GameSim.ReadingSeconds(letters);
+
+    /// <summary>A radio line as its subtitle: with the name of whoever is speaking, where it isn't the player's own radio (<see cref="RadioCueDef.Caption"/>).</summary>
+    public static string Captioned(MissionDef? mission, string message)
+    {
+        const string prefix = SilverSight.Sim.Missions.Mission.RadioPrefix;
+        foreach (RadioCueDef cue in mission?.Cues ?? [])
+        {
+            if (cue.Caption is string who && message.StartsWith(prefix, StringComparison.Ordinal) && message.AsSpan(prefix.Length).Equals(cue.Line, StringComparison.OrdinalIgnoreCase))
+            {
+                return $"{who}: {message[prefix.Length..]}";
+            }
+        }
+
+        return message;
+    }
 
     /// <summary>Shows a line of the story as a subtitle: it replaces whatever was there and no guard's talk replaces it.</summary>
     private void ShowStory(string text)

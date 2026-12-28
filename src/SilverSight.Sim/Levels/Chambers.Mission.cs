@@ -100,8 +100,12 @@ public static partial class Chambers
         new("Rifles in both wings, watching the floor. Quietly now. The stage can hear you.") { Rooms = [BackGallery, WestEntry, EastEntry], UnlessDone = "snipers" },
         new("Take the men in the rows first. Keep down, and keep it quiet.") { Rooms = [Hall], NotBefore = 60f, UnlessDone = "rows" },
         // He says it, and is put right, on the stair up: heard together or the second of them means nothing.
-        new("The Secretary-General would like to know who they are listening to.") { Rooms = [EastLanding], Voice = DrayRadio },
-        new("'Whom', Secretary-General. To whom are they listening. Mister Dray, do get on.") { Rooms = [EastLanding, StairTop, DelegatesLounge], Voice = StroudVoice },
+        new("The Secretary-General would like to know who they are listening to.") { Rooms = [EastLanding], Voice = DrayRadio, Caption = "DRAY" },
+        new("'Whom', Secretary-General. To whom are they listening. Mister Dray, do get on.") { Rooms = [EastLanding, StairTop, DelegatesLounge], Voice = StroudVoice, Caption = "VOICE" },
+        // The wings are clear, and he breaks in on the player's own radio (Gavin, 28 Dec 2026). They change channel, or he would hear the count.
+        new("'You and I', surely. We have been listening for months.") { WhenDone = "snipers", Voice = StroudVoice, Caption = "VOICE", CutsIn = true },
+        new("Enough fooling around. Come and face us directly, so that we may negotiate terms.") { WhenDone = "snipers", Voice = StroudVoice, Caption = "VOICE" },
+        new("Off this channel. Use the spare. Down by the west stair, and in by the carved doors.") { WhenDone = "snipers" },
     ];
 
     private static MissionDef Mission() => new("Chambers")
@@ -153,7 +157,7 @@ public static partial class Chambers
         ],
         Tannoy = new TannoyDef(Leader)
         {
-            FirstSeconds = 16f, EverySeconds = 34f, Until = "rows",
+            FirstSeconds = 16f, EverySeconds = 26f, Until = "rows",
             Sets =
             [
                 new TannoySet(
@@ -180,7 +184,7 @@ public static partial class Chambers
             new ObjectiveDef("power", ObjectiveKind.Use, "Cut the power") { Targets = [Breaker], Radio = "Dark as a pocket. The east stair is open. All the way up." },
             new ObjectiveDef("records", ObjectiveKind.Use, "Stop the records being copied") { Targets = [Copier], From = FromSecret, Radio = "Every country's plans for an epidemic. Why would anybody want those?" },
             new ObjectiveDef("tape", ObjectiveKind.Collect, "Take the broadcasters' tape") { Targets = [Tape], From = FromCovert },
-            new ObjectiveDef("snipers", ObjectiveKind.Eliminate, "Take out the snipers over the hall") { Targets = Snipers, After = "power", DownWillDo = true, Radio = "The galleries are ours. Down by the west stair, and in by the carved doors." },
+            new ObjectiveDef("snipers", ObjectiveKind.Eliminate, "Take out the snipers over the hall") { Targets = Snipers, After = "power", DownWillDo = true, Radio = "The galleries are ours. Now, you and me are going down by the west" },
             new ObjectiveDef("rows", ObjectiveKind.Eliminate, "Clear the men from the rows") { Targets = RowMen, After = "snipers", DownWillDo = true, Radio = "That's the last of them. Down to the front." },
             new ObjectiveDef("shot", ObjectiveKind.Collect, "Shoot out the left-hand screen on the count") { Targets = [Shot], After = "rows", Radio = "Good shot. They're running!" },
             new ObjectiveDef("alarm", ObjectiveKind.Avoid, "Raise no alarm before the screens go") { Rule = AvoidRule.Alarm, Until = "shot", From = FromCovert },

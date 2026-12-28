@@ -137,11 +137,6 @@ public sealed partial class GameSim
             return;
         }
 
-        if (Seconds < _cueQuietUntil)
-        {
-            return;
-        }
-
         _cueSaid ??= new bool[cues.Length];
         string room = Player.Room >= 0 ? Level.Rooms[Player.Room].Def.Id : string.Empty;
         for (int i = 0; i < cues.Length; i++)
@@ -152,8 +147,13 @@ public sealed partial class GameSim
             }
 
             RadioCueDef cue = cues[i];
+            if (Seconds < _cueQuietUntil && !cue.CutsIn)
+            {
+                continue;
+            }
+
             bool inBox = cue.Box.Length == 4 && Player.Position.X >= cue.Box[0] && Player.Position.Z >= cue.Box[1] && Player.Position.X <= cue.Box[2] && Player.Position.Z <= cue.Box[3];
-            bool now = cue.WhenHarmed ? Mission.Stats.CiviliansHarmed > 0 : cue.WhenDown is string who ? IsDown(who) : inBox || Array.IndexOf(cue.Rooms, room) >= 0;
+            bool now = cue.WhenHarmed ? Mission.Stats.CiviliansHarmed > 0 : cue.WhenDone is string finished ? Mission.StateOf(finished) == ObjectiveState.Done : cue.WhenDown is string who ? IsDown(who) : inBox || Array.IndexOf(cue.Rooms, room) >= 0;
             if (!now || Seconds < cue.NotBefore || (!cue.Seen && !Mission.RadioUp && cue.Voice is null))
             {
                 continue;
@@ -184,6 +184,7 @@ public sealed partial class GameSim
             }
 
             // Something noticed is put on screen as it stands; anything else is said over the radio.
+            _cutsIn = cue.CutsIn ? Mission.RadioPrefix + cue.Line.ToUpperInvariant() : _cutsIn;
             Messages.Add(cue.Seen ? cue.Line.ToUpperInvariant() : Mission.RadioPrefix + cue.Line.ToUpperInvariant());
 
             // One at a time, with a breath between: two said together would talk over each other.

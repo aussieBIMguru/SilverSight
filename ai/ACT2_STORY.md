@@ -92,6 +92,7 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 - *Turn:* the hostage-takers were never going to be paid. Someone was in the records room the whole time. ◇
 - **C** One of the men you rescue isn't frightened. He thanks you by wishing you a good evening, as a guest did at the Embassy. **E** The records room's sign-out sheet. **S** On that man's cufflink. ◆ Nothing on screen points him out.
 - *Stroud, on the loudspeakers:* "'Whom', Secretary-General. To *whom* are they listening."
+- *Stroud, breaking in on our own radio once the wings are clear:* "'You and I', surely. We have been listening for months. Enough fooling around. Come and face us directly, so that we may negotiate terms." We change channel. (Gavin, 28 Dec 2026)
 
 ### Part 2: The hunt
 
@@ -212,7 +213,7 @@ A second reel, built as the first was ([`rounds/R37_CREDITS.md`](rounds/R37_CRED
 Everything in `STORY.md` §6 stands. As well:
 
 - **Hask** may be evasive, never false (§3).
-- **Stroud** never raises his voice and never swears. One correction of somebody's grammar a mission, at most.
+- **Stroud** never raises his voice and never swears. One correction of somebody's grammar a mission, at most (CHAMBERS has two, at Gavin's asking).
 - **Sparrow** on the radio is short and practical. No warmth until BUNKER.
 - **Eaglet** talks a little more than Sparrow did, and Marsh still wins.
 - **The plague is a threat, not a subject.** Nobody explains what it is, how it was made or how it works. On screen it is steel canisters and a word.

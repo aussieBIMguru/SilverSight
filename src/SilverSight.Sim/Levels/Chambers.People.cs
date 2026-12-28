@@ -65,7 +65,8 @@ public static partial class Chambers
 
     private static void PeopleOnTheGround(LevelBuilder b)
     {
-        Man(b, "yard.1", Street, GroundY, (-53f, 33f), FaceNorth, "agent", (Street, -53f, 40f, FaceWest));
+        // Inside, and never in sight of where the player begins: a moment to breathe first (Gavin, 28 Dec 2026).
+        Man(b, "yard.1", Dock, GroundY, (-44.4f, 35f), FaceEast, "agent", (Dock, -48.4f, 38f, FaceWest));
         Man(b, "dock.1", Dock, GroundY, (-46f, 29f), FaceSouth, FromSecret);
         Man(b, "kitchen.1", Kitchen, GroundY, (-36f, 39.6f), FaceNorth, "agent", (Kitchen, -39.6f, 28f, FaceSouth));
         Man(b, "west.1", WestPassage, GroundY, (-23f, 36f), FaceNorth, "agent", (WestPassage, -23f, 14f, FaceSouth));

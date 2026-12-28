@@ -159,6 +159,13 @@ After his photograph: a gold wall with a round emblem, slatted timber walls lean
 **28 Dec 2026, before playing.** Gavin's answers to the questions left for them: sniping the rows stays, no checkpoints, the leader's name stays. Covert Agent is "a bit" too harsh: the shot's window is now 1.6 s and there are 2 s to stop a man who has seen you (D-343). Still to come from play: the seized hostage ("I suspect yes") and Dray's lines.
 
 
+**28 Dec 2026, played.** "Great, that was fun and captures the tension of the scenario"; guards, routing and layout "about right", "well done".
+
+- **The radio waits for Dray's lines** (D-347), and he speaks every 26 s, not 34. Once the hall is lost he stops his patter.
+- **Stroud breaks in on the radio** when the wings are clear (D-348). Dray doesn't talk across it.
+- **The first guard starts inside the dock** (D-349): nobody is in sight of the start for the first minute, on any clearance.
+- Tests: `ChambersPlaytestTests`.
+
 ## Result
 
 CHAMBERS can be played from start to finish on all three clearances: `--bay chambers`, or the fourth case on Act Two's desk in a Debug build. It has been through its hostile review. A scripted player does the whole route with every objective, and a bot fights the two loud parts; no one bot does both together.

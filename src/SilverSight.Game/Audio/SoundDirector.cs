@@ -704,7 +704,16 @@ public sealed partial class SoundDirector : IDisposable
                 {
                     // In the voice of whoever is on this mission's radio, or of whoever else has said it.
                     string words = message[Voices.RadioPrefix.Length..], said = Voices.RadioClip(sim.Level.Def.Mission, words, _player.Has);
-                    _player.Play(said, 0.9f);
+                    if (sim.Level.Def.Mission is { RadioTakesTurns: true })
+                    {
+                        // So that somebody breaking in really does cut it off.
+                        _player.PlaySpeech(said, 0.9f);
+                    }
+                    else
+                    {
+                        _player.Play(said, 0.9f);
+                    }
+
                     SpeechBegins(said, words.Length);
                 }
             }

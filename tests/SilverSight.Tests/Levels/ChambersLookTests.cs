@@ -53,9 +53,30 @@ public sealed class ChambersLookTests(ITestOutputHelper output)
         Assert.All(mission.Tannoy!.Sets.SelectMany(set => set.Lines), line => Assert.True(OnDisk(Voices.Name(Voices.DrayVoice, line)), line));
         Assert.All(mission.Cues.Select(cue => cue.Line).Concat(mission.Objectives.Select(objective => objective.Radio).OfType<string>()),
             line => Assert.True(OnDisk(Voices.RadioClip(mission, line.ToUpperInvariant(), OnDisk)), line));
-        Assert.Equal([Voices.DrayVoice, Voices.StroudRadio], mission.Cues.Where(cue => cue.Voice is not null).Select(cue => cue.Voice!));
+        Assert.Equal([Voices.DrayVoice, Voices.StroudRadio, Voices.StroudRadio, Voices.StroudRadio], mission.Cues.Where(cue => cue.Voice is not null).Select(cue => cue.Voice!));
         Assert.DoesNotContain(Def.Figures, figure => figure.Id.Contains("stroud", StringComparison.OrdinalIgnoreCase));
         Assert.Contains("Good evening.", Def.Figures.Select(figure => figure.Held?.Says));
+    }
+
+    [Fact]
+    public void EveryClip_IsOverInTheTimeTheAirIsKeptForIt_ButTheOneBrokenInOn()
+    {
+        MissionDef mission = Def.Mission!;
+        string folder = Voices.FindFolder()!;
+        bool OnDisk(string name) => File.Exists(Path.Combine(folder, name + ".wav"));
+        foreach (string line in mission.Tannoy!.Sets.SelectMany(set => set.Lines))
+        {
+            Assert.True(Seconds(Voices.Name(Voices.DrayVoice, line)) <= GameSim.AirSeconds(line.Length), line);
+        }
+
+        foreach (string line in mission.Cues.Select(cue => cue.Line).Concat(mission.Objectives.Select(objective => objective.Radio).OfType<string>()))
+        {
+            Assert.True(Seconds(Voices.RadioClip(mission, line.ToUpperInvariant(), OnDisk)) <= GameSim.AirSeconds(line.Length), line);
+        }
+
+        // He starts on its last words, and not after them.
+        string cut = mission.Objectives.Single(objective => objective.Id == "snipers").Radio!;
+        Assert.InRange(Seconds(Voices.RadioClip(mission, cut.ToUpperInvariant(), OnDisk)) - cut.Length / GameSim.CutInLettersPerSecond, 0.2f, 1.5f);
     }
 
     [Fact]
