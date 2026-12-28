@@ -47,7 +47,7 @@ public sealed partial class Guards
         float roundDamage, List<SimEvent> events, bool byGuard = false)
     {
         int index = GuardOf(figure);
-        if (index < 0)
+        if (index < 0 || InTheScene(index))
         {
             return;
         }
@@ -119,13 +119,19 @@ public sealed partial class Guards
         }
 
         guard.Knock += push * (big ? Tuning.BigKnockMetres : Tuning.KnockMetres);
+        if (guard.Drop == DropStage.Hanging)
+        {
+            // He is not on his legs, and his gun is on its strap: a hit only holds his fire (Guards.Hang.cs).
+            return;
+        }
+
         if (kind == ReactionKind.Leg)
         {
             guard.KneeLeft = Tuning.KneeSeconds;
             guard.Limping = true;
             guard.Stance = leftLeg ? ReactionClips.KneeLeft : ReactionClips.KneeRight;
         }
-        else if (kind == ReactionKind.GunArm && guard.Armed && _random.NextFloat() < Tuning.DropGunChance)
+        else if (kind == ReactionKind.GunArm && guard.Armed && !NeverPutDown(index) && _random.NextFloat() < Tuning.DropGunChance)
         {
             DropGun(index, push, nearby: false, events);
         }
@@ -151,7 +157,7 @@ public sealed partial class Guards
 
         GuardState guard = _guards[index];
         FigureState body = _figures.States[figure];
-        if (body.IsDown)
+        if (body.IsDown || NeverPutDown(index))
         {
             return false;
         }
@@ -199,7 +205,7 @@ public sealed partial class Guards
     public void OnBlast(int figure, Vector3 from, bool died, List<SimEvent> events)
     {
         int index = GuardOf(figure);
-        if (index < 0)
+        if (index < 0 || InTheScene(index))
         {
             return;
         }
@@ -310,10 +316,11 @@ public sealed partial class Guards
         // A guard hit in the middle of a burst stops firing.
         StopFiring(guard);
         guard.LastReaction = (int)kind * 2 + version;
-        guard.ReactionLeft = versions[version].Length;
+        PoseClip clip = guard.Drop == DropStage.Hanging ? BreachClips.RopeHit : versions[version];
+        guard.ReactionLeft = clip.Length;
         guard.ReactionWeight = weight;
         guard.SinceReaction = 0f;
-        _figures.Play(guard.Figure, versions[version], 0.07f);
+        _figures.Play(guard.Figure, clip, 0.07f);
         if (weight >= StaggerWeight)
         {
             // Both hands are free to go to his head.

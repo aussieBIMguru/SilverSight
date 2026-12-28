@@ -587,6 +587,18 @@ public static class TextureCatalog
         new("wheel_hub", Tiling.None, QuarryPainters.WheelHub),
         new("hud_green_glow", Tiling.Both, () => QuarryPainters.SwitchPlate(0x48D060)),
         new("shop_hats", Tiling.None, () => StreetsPainters.Shop("HATS", 0x4A3A5C, 0xE8D898, StreetsPainters.Goods.Dummies, 4310)),
+        new("mask_sparrow", Tiling.None, UnderworksPainters.Mask),
+        new("mask_plain", Tiling.None, UnderworksPainters.MaskPlain),
+        new("coat_sparrow", Tiling.None, UnderworksPainters.Coat),
+        new("cloth_slate", Tiling.Both, UnderworksPainters.Slate),
+        new("sack_hood", Tiling.None, UnderworksPainters.Sack),
+        new("shelter_wall", Tiling.None, UnderworksPainters.ShelterWall),
+        new("shelter_floor", Tiling.Both, UnderworksPainters.ShelterFloor),
+        new("symbol_meridian", Tiling.None, UnderworksPainters.Symbol),
+        new("seedlings", Tiling.None, UnderworksPainters.Seedlings),
+        new("poster_haven", Tiling.None, UnderworksPainters.PosterHaven),
+        new("plans_airport", Tiling.None, UnderworksPainters.PlansAirport),
+        new("relay_front", Tiling.None, UnderworksPainters.Relay),
     ];
 }
 

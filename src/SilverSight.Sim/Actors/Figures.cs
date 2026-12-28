@@ -17,6 +17,9 @@ public sealed class FigureState
     /// <summary>Most hit marks kept on one figure; older ones are replaced.</summary>
     public const int MaxMarks = 8;
 
+    /// <summary>The outfit it is seen in just now in place of the one the level gave it, or null (<see cref="HeldDef.UntilFreedWears"/>).</summary>
+    public string? Wears { get; internal set; }
+
     /// <summary>Health; a normal guard has 100.</summary>
     public float Health { get; internal set; } = Figures.FullHealth;
 

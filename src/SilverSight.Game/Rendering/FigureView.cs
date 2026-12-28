@@ -105,12 +105,21 @@ public sealed class FigureView : IDisposable
 
         foreach (Figure figure in level.Figures)
         {
-            Outfit outfit = Outfit.Find(figure.Def.Outfit);
-            if (!_outfits.ContainsKey(outfit.Name))
+            BuildFor(device, figure.Def.Outfit, textures);
+            if (figure.Def.Held?.UntilFreedWears is string first)
             {
-                _outfits[outfit.Name] = BuildOutfit(device, outfit.Skeleton, outfit, textures);
-                _plain[outfit.Name] = BuildOutfit(device, outfit.Skeleton, outfit, textures, plain: true);
+                BuildFor(device, first, textures);
             }
+        }
+    }
+
+    private void BuildFor(GraphicsDevice device, string name, TextureSet textures)
+    {
+        Outfit outfit = Outfit.Find(name);
+        if (!_outfits.ContainsKey(outfit.Name))
+        {
+            _outfits[outfit.Name] = BuildOutfit(device, outfit.Skeleton, outfit, textures);
+            _plain[outfit.Name] = BuildOutfit(device, outfit.Skeleton, outfit, textures, plain: true);
         }
     }
 
@@ -193,7 +202,7 @@ public sealed class FigureView : IDisposable
 
             float plainFrom = (shown >= CrowdOf ? PlainMetres : FarMetres) * magnified;
             bool plain = N.Vector3.DistanceSquared(figureState.Position, eye) > plainFrom * plainFrom;
-            foreach ((BodyPart part, Texture2D texture, Mesh mesh) in (plain ? _plain : _outfits)[Outfit.Find(figure.Def.Outfit).Name])
+            foreach ((BodyPart part, Texture2D texture, Mesh mesh) in (plain ? _plain : _outfits)[Outfit.Find(figureState.Wears ?? figure.Def.Outfit).Name])
             {
                 Matrix placed = _parts[(int)part].ToXna();
                 if (part == BodyPart.Hat && !figureState.HatOn)
@@ -412,7 +421,7 @@ public sealed class FigureView : IDisposable
                     parts.Add((bone.Part, outfit.Head, hair));
                     if (!plain)
                     {
-                        parts.Add((bone.Part, outfit.Skin, new MeshBuilder().AddBox(
+                        parts.Add((bone.Part, outfit.Nose ?? outfit.Skin, new MeshBuilder().AddBox(
                             new Vector3(-NoseHalfWidth, NoseBottom, min.Z * NoseAtDepth - NoseLength),
                             new Vector3(NoseHalfWidth, NoseTop, min.Z * NoseAtDepth), Color.White, ClothMetres)));
                     }

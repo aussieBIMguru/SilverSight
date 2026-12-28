@@ -62,4 +62,12 @@ public sealed record DropLine(string Landing, float TopY)
 
     /// <inheritdoc cref="From"/>
     public Vector3 Offset { get; init; }
+
+    /// <summary>
+    /// The height a man stops at and hangs, firing, and never comes down from: for a rope over a drop
+    /// (UNDERWORKS; Gavin, 29 Dec 2026: "rapel partway down hovering over over drops and shooting at us on the
+    /// rapel vs leaving it"). Killed there he falls to the pad's floor, screaming. One man hangs on such a rope at a
+    /// time; the next waits above until it is free. Null for a rope that goes all the way down.
+    /// </summary>
+    public float? HangsAtY { get; init; }
 }

@@ -61,19 +61,24 @@ public sealed partial class GameSim
         DuelStage = DuelStage.Helpers;
         _duelClock = _duelDownFor = 0f;
         Guards.SetDuelRound(Guards.DuellistFull * (duel.Rounds.Length - DuelRound) / duel.Rounds.Length);
-        if (!Guards.DuellistAway)
+        DuelRoundDef def = duel.Rounds[round];
+        if (def.Waves.Length == 0)
+        {
+            // A round with nobody else in it at any clearance: he is out at once.
+            BringDuellistOut(duel);
+        }
+        else if (!Guards.DuellistAway)
         {
             Guards.WithdrawDuellist();
         }
 
         int rank = Mission.RankOf(Difficulty.Name);
-        DuelRoundDef def = duel.Rounds[round];
         foreach (DuelWaveDef wave in def.Waves)
         {
             if (Mission.RankOf(wave.From) <= rank)
             {
                 _duelWaves = [.. _duelWaves, wave.Wave];
-                Guards.SendWave(wave.Wave, Player.Position, Player.Room, Events);
+                SendDuelWave(wave.Wave);
             }
         }
 
@@ -81,6 +86,21 @@ public sealed partial class GameSim
         {
             Messages.Add(def.Message);
         }
+    }
+
+    /// <summary>A wave of helpers comes in: down ropes, if the mission has a drop for that wave (R50), or else by the doors.</summary>
+    private void SendDuelWave(int wave)
+    {
+        foreach (DropDef drop in Level.Def.Mission?.Drops ?? [])
+        {
+            if (drop.Wave == wave)
+            {
+                Drop(drop);
+                return;
+            }
+        }
+
+        Guards.SendWave(wave, Player.Position, Player.Room, Events);
     }
 
     /// <summary>One step of a duel in rounds, while its man is unbeaten.</summary>

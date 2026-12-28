@@ -229,6 +229,29 @@ public sealed record DuelDef(string Who)
 
     /// <inheritdoc cref="OutMessage"/>
     public string RoundLostMessage { get; init; } = string.Empty;
+
+    /// <summary>
+    /// With no ride: seconds between the player first standing in one of <see cref="Rooms"/> and the fight
+    /// (UNDERWORKS). For that long the man, who was nowhere until then, walks to <see cref="EntersBy"/> and other people
+    /// talk; nothing done to him counts. 0 for a man who is there from the start.
+    /// </summary>
+    public float SceneSeconds { get; init; }
+
+    /// <summary>
+    /// True for somebody who is not trying to hit (UNDERWORKS; Gavin, 29 Dec 2026: "very rarely actually hits you and
+    /// seems to be pulling his shots"): each shot not aimed true (<see cref="HitScale"/>) goes where the player has just
+    /// been, <see cref="BehindSeconds"/> ago, and never through where they are.
+    /// </summary>
+    public bool PullsShots { get; init; }
+
+    /// <inheritdoc cref="PullsShots"/>
+    public float BehindSeconds { get; init; } = 0.45f;
+
+    /// <summary>
+    /// True for somebody who does not yield when beaten, but withdraws for good, alive and still armed: nothing puts
+    /// them down, there is no choice to make, and their helpers fight on. <see cref="BeatenLine"/> is said as they go.
+    /// </summary>
+    public bool Withdraws { get; init; }
 }
 
 /// <summary>

@@ -27,6 +27,12 @@ public sealed record HeldDef(string Name)
     /// <summary>True for somebody who is safe the moment they are untied and stays where they are: they bolt the door behind the player (CHAMBERS).</summary>
     public bool Stays { get; init; }
 
+    /// <summary>
+    /// The outfit they are seen in until they are untied, on the same build as their own, or null: a bag over the
+    /// head that comes off with the ropes (UNDERWORKS).
+    /// </summary>
+    public string? UntilFreedWears { get; init; }
+
     /// <summary>What they say as they are untied; empty for nothing.</summary>
     public string Says { get; init; } = string.Empty;
 }

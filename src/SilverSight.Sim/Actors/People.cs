@@ -209,6 +209,7 @@ public sealed partial class People
             // Struck where they sit or lie, they stay there: slumped in the seat, or as they lay. Between
             // two seats there is no floor a body's length long to fall on.
             figures.States[i].DownClip = def.Clip == "sit" ? Poses.Find("sit_slump") : def.Clip == "asleep" ? Poses.Find("asleep") : null;
+            figures.States[i].Wears = def.Held?.UntilFreedWears;
             Hostages += def.Role == FigureRole.Hostage ? 1 : 0;
             if (def.Role == FigureRole.Ally)
             {
@@ -524,6 +525,7 @@ public sealed partial class People
         bool wayOut = _exitRooms.Length > 0;
         person.State = person.Def.Held is { Stays: true } ? PersonState.Safe : person.Def.Follows || !wayOut ? PersonState.Following : PersonState.Leaving;
         body.GivesWay = true;
+        body.Wears = null;
         _figures.Play(person.Figure, Idle, 0.4f);
         if (person.State == PersonState.Safe)
         {

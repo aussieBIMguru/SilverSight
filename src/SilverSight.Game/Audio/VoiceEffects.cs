@@ -23,6 +23,9 @@ public static class VoiceEffects
     /// <summary>Seconds the loudspeakers go on sounding after the last word.</summary>
     public const float SpeakerTailSeconds = 0.5f;
 
+    /// <summary>The two pitches a warped voice is heard at, beside the speaker's own; the window they are cut with; and the buzz through them: how fast, and how deep.</summary>
+    public const float WarpLow = 0.76f, WarpHigh = 1.2f, WarpWindowSeconds = 0.05f, WarpHertz = 34f, WarpBuzz = 0.22f;
+
     /// <summary>The silo's walls: how long after a word each comes back, and how loud beside it.</summary>
     private static readonly (float Seconds, float Share)[] Walls = [(0.095f, 0.32f), (0.19f, 0.18f), (0.33f, 0.09f)];
 
@@ -32,6 +35,8 @@ public static class VoiceEffects
     /// <param name="rate">Its samples a second.</param>
     public static short[] For(string name, short[] clip, int rate) =>
         IsIn(name, Voices.VarrickVoice) ? OverLoudspeakers(clip, rate)
+        : IsIn(name, Voices.SparrowVoice) ? Warped(clip, rate)
+        : IsIn(name, Voices.SparrowRadio) ? OverRadio(Warped(clip, rate), rate)
         : IsIn(name, Voices.Radio) || IsIn(name, Voices.RadioChief) || IsIn(name, Voices.ChiefRadio) || IsIn(name, Voices.MarshRadio) || IsIn(name, Voices.QuillRadio) ? OverRadio(clip, rate)
         : clip;
 
@@ -61,6 +66,50 @@ public static class VoiceEffects
         }
 
         return Finished(mix, rate);
+    }
+
+    /// <summary>
+    /// A clip through a machine that hides whose it is (UNDERWORKS; Gavin, 29 Dec 2026: "a warped voice"): the words at
+    /// two pitches at once, one well under the speaker's own and one over it, with a slow buzz through both. As long and
+    /// as loud as it was, so the words can still be made out.
+    /// </summary>
+    public static short[] Warped(short[] clip, int rate)
+    {
+        float[] mix = new float[clip.Length];
+        double squares = 0;
+        for (int i = 0; i < clip.Length; i++)
+        {
+            float buzz = 1f - WarpBuzz + WarpBuzz * MathF.Sin(MathF.Tau * WarpHertz * i / rate);
+            mix[i] = (Shifted(clip, i, WarpLow, rate) * 0.68f + Shifted(clip, i, WarpHigh, rate) * 0.32f) * buzz;
+            squares += mix[i] * mix[i];
+        }
+
+        float gain = Loudness(clip) / MathF.Max(1e-6f, MathF.Sqrt((float)(squares / Math.Max(1, clip.Length))));
+        for (int i = 0; i < mix.Length; i++)
+        {
+            mix[i] *= gain;
+        }
+
+        return Finished(mix, rate);
+    }
+
+    /// <summary>One sample of a clip at another pitch and its own pace: two short windows sliding over the words, one fading in as the other fades out.</summary>
+    private static float Shifted(short[] clip, int at, float pitch, int rate)
+    {
+        float window = WarpWindowSeconds * rate, turn = at * (1f - pitch) / window, sum = 0f;
+        for (int half = 0; half < 2; half++)
+        {
+            float phase = turn + half * 0.5f;
+            phase -= MathF.Floor(phase);
+            float from = at - phase * window;
+            int whole = (int)MathF.Floor(from);
+            if (whole >= 0 && whole + 1 < clip.Length)
+            {
+                sum += (clip[whole] + (clip[whole + 1] - clip[whole]) * (from - whole)) / 32768f * (0.5f - 0.5f * MathF.Cos(MathF.Tau * phase));
+            }
+        }
+
+        return sum;
     }
 
     /// <summary>A clip over loudspeakers in a big hard place: a little driven, coming back off the walls, and not as loud.</summary>

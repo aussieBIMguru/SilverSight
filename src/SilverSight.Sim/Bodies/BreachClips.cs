@@ -33,8 +33,32 @@ public static class BreachClips
         (0.46f, Tucked(-340f, -0.45f)),
         (0.6f, Poses.Kneel)) { Eased = false };
 
+    /// <summary>Arms of a man who has stopped on a rope to fire: the left still on it above his head, the right out with the gun (R50).</summary>
+    public static Pose RopeAimArms { get; } = new Pose()
+        .Turn(BodyPart.UpperArmLeft, pitch: 158f, roll: 6f).Turn(BodyPart.LowerArmLeft, pitch: 24f)
+        .Turn(BodyPart.UpperArmRight, pitch: 84f, roll: -8f).Turn(BodyPart.LowerArmRight, pitch: 4f);
+
+    /// <summary>Hit while he hangs there: he doubles up round the rope, and straightens.</summary>
+    public static PoseClip RopeHit { get; } = new(
+        "rope_hit", 0.55f, loops: false,
+        (0f, OnRope(0f)),
+        (0.12f, OnRope(-26f).Turn(BodyPart.Torso, pitch: -44f).Turn(BodyPart.Head, pitch: -34f)
+            .Turn(BodyPart.UpperLegLeft, pitch: 96f).Turn(BodyPart.LowerLegLeft, pitch: -88f)),
+        (0.55f, OnRope(0f)));
+
+    /// <summary>Falling a long way: on his back in the air, arms and legs going (R50).</summary>
+    public static PoseClip LongFall { get; } = new("long_fall", 0.5f, loops: true, (0f, InTheAir()), (0.25f, InTheAir().Mirrored()));
+
     /// <summary>Every clip here.</summary>
-    public static IReadOnlyList<PoseClip> All { get; } = [RopeWait, RopeSwing, Roll];
+    public static IReadOnlyList<PoseClip> All { get; } = [RopeWait, RopeSwing, Roll, RopeHit, LongFall];
+
+    private static Pose InTheAir() => new Pose()
+        .Turn(BodyPart.Pelvis, pitch: 58f)
+        .Turn(BodyPart.Torso, pitch: 10f).Turn(BodyPart.Head, pitch: 16f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 128f, roll: -34f).Turn(BodyPart.LowerArmLeft, pitch: 30f)
+        .Turn(BodyPart.UpperArmRight, pitch: 62f, roll: 44f).Turn(BodyPart.LowerArmRight, pitch: 52f)
+        .Turn(BodyPart.UpperLegLeft, pitch: 70f, roll: -10f).Turn(BodyPart.LowerLegLeft, pitch: -70f)
+        .Turn(BodyPart.UpperLegRight, pitch: 26f, roll: 10f).Turn(BodyPart.LowerLegRight, pitch: -30f);
 
     private static Pose OnRope(float sway) => new Pose()
         .Hips(z: 0.1f)

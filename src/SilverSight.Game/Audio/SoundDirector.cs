@@ -64,6 +64,7 @@ public sealed partial class SoundDirector : IDisposable
         LoadSubway();
         LoadQuarry();
         LoadMansion();
+        LoadUnderworks();
 
         // Music is not a short effect: it is loaded beside them, not among them.
         _player.Load(Music.TitleChord, Synth.Render(Music.TitlePreset));
@@ -412,6 +413,7 @@ public sealed partial class SoundDirector : IDisposable
         ApplySubwayEvents(sim);
         ApplyQuarryEvents(sim);
         ApplyMansionEvents(sim);
+        ApplyUnderworksEvents(sim);
         foreach (SimEvent simEvent in sim.Events)
         {
             switch (simEvent.Kind)

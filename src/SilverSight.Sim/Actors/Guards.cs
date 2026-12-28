@@ -171,7 +171,7 @@ public sealed partial class Guards
 
                 if (guard.Drop != DropStage.None)
                 {
-                    FallFromDrop(i, stepSeconds);
+                    FallFromDrop(i, stepSeconds, events);
                 }
 
                 continue;

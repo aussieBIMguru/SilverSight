@@ -98,7 +98,7 @@ public sealed partial class Figures
             state.Pose.Overlay(state.Arms, state.ArmsWeight, ArmParts);
         }
 
-        // On the floor with the fall played out: never posed again.
-        state.Settled = state.IsDown && amount >= 1f && state.ClipTime >= clip.Length;
+        // On the floor with the fall played out: never posed again. (Not so for a man still in the air.)
+        state.Settled = state.IsDown && amount >= 1f && state.ClipTime >= clip.Length && !ReferenceEquals(clip, BreachClips.LongFall);
     }
 }

@@ -26,7 +26,7 @@ public sealed class HeldTests
     {
         Level level = TwoHalls(new DoorDef(DoorKind.Slide, "door_metal"), b =>
         {
-            HeldDef Named(string name) => new(name) { ClearFromY = 0f, AwayMetres = awayMetres, Says = name == "ALMA" ? "At last." : string.Empty };
+            HeldDef Named(string name) => new(name) { ClearFromY = 0f, AwayMetres = awayMetres, Says = name == "ALMA" ? "At last." : string.Empty, UntilFreedWears = name == "ALMA" ? "prisoner_hooded" : null };
             b.Prop("step", "west", new Vector3(3.8f, 0f, 3.2f), new Vector3(4.5f, 0.4f, 3.9f), "wood_dark");
             b.Guard("captor", "west", new Vector3(5f, 0f, 3f), 90f, new GuardDef());
             b.Held("alma", "west", new Vector3(3f, 0f, 3f), -90f, "crew_woman", "captor", Named("ALMA"));
@@ -65,6 +65,25 @@ public sealed class HeldTests
         Run(sim, People.FreeSeconds + 0.1f, HoldUse);
         sim.Step(PlayerCommand.Idle, Step);
         Assert.Equal(PersonState.Leaving, Who(sim, "alma").State);
+    }
+
+    [Fact]
+    public void ABagOverTheHead_ComesOffWithTheRopes_AndNotBefore()
+    {
+        GameSim sim = World(another: true);
+        FigureState alma = sim.Figures.States[FigureNamed(sim, "alma")];
+        Assert.Equal("prisoner_hooded", alma.Wears);
+        Assert.Null(sim.Figures.States[FigureNamed(sim, "bert")].Wears);
+        Kill(sim, "captor");
+        Run(sim, People.FreeSeconds * 0.6f, HoldUse);
+        Assert.Equal("prisoner_hooded", alma.Wears);
+        FreeAlma(sim);
+        Assert.Null(alma.Wears);
+
+        // It covers all of the head, and is worn on the same bones as what is under it.
+        Outfit hood = Outfit.Find("prisoner_hooded");
+        Assert.All((string?[])[hood.Face, hood.Head, hood.Nose], cloth => Assert.Equal("sack_hood", cloth));
+        Assert.Same(Outfit.Prisoner.Skeleton, hood.Skeleton);
     }
 
     [Fact]

@@ -15,6 +15,8 @@ public enum DropStage
     Sliding,
     /// <summary>On the floor, letting go of it.</summary>
     Down,
+    /// <summary>Stopped part of the way, over a drop, and fighting from there: he comes no further (Guards.Hang.cs).</summary>
+    Hanging,
 }
 
 // Men who come down ropes from overhead (R46; DropDef). GameSim.Drops.cs says when, and each step where
@@ -51,11 +53,11 @@ public sealed partial class Guards
         guard.DropFall = 0f;
     }
 
-    /// <summary>Tells a man on a rope where it hangs from now, where its foot is, and whether anybody is stood there.</summary>
-    internal void SetRope(int index, Vector3 top, float floorY, int room, bool taken)
+    /// <summary>Tells a man on a rope where it hangs from now, where its foot is, whether anybody is stood there, and the height he hangs at if he is not to come all the way.</summary>
+    internal void SetRope(int index, Vector3 top, float floorY, int room, bool taken, float? hangY = null)
     {
         GuardState guard = _guards[index];
-        (guard.DropTop, guard.DropFloorY, guard.DropRoom, guard.DropTaken) = (top, floorY, room, taken);
+        (guard.DropTop, guard.DropFloorY, guard.DropRoom, guard.DropTaken, guard.DropHangY) = (top, floorY, room, taken, hangY);
     }
 
     /// <summary>One step of a man on his way down.</summary>
@@ -70,6 +72,11 @@ public sealed partial class Guards
         {
             case DropStage.Above:
                 guard.DropIn -= stepSeconds;
+                if (RopeTaken(index))
+                {
+                    guard.DropIn = MathF.Max(guard.DropIn, NextOnRopeSeconds);
+                }
+
                 if (guard.DropIn <= 0f)
                 {
                     guard.Drop = DropStage.Sliding;
@@ -85,17 +92,22 @@ public sealed partial class Guards
 
             case DropStage.Sliding:
                 // Fast, then braking so that he touches down on his feet. Somebody underneath stops him short.
-                float left = body.Position.Y - guard.DropFloorY;
+                float foot = guard.DropHangY ?? guard.DropFloorY;
+                float left = body.Position.Y - foot;
                 float speed = MathF.Min(SlideSpeed, MathF.Sqrt(SlideTouchSpeed * SlideTouchSpeed + 2f * SlideBraking * MathF.Max(0f, left)));
                 float next = left - speed * stepSeconds;
-                if (guard.DropTaken && next <= SlideHoldMetres && guard.DropHeld < SlideHoldSeconds)
+                if (guard.DropTaken && guard.DropHangY is null && next <= SlideHoldMetres && guard.DropHeld < SlideHoldSeconds)
                 {
                     guard.DropHeld += stepSeconds;
                     next = MathF.Min(left, SlideHoldMetres);
                 }
 
-                Hang(guard, guard.DropFloorY + MathF.Max(0f, next));
-                if (next <= 0f)
+                Hang(guard, foot + MathF.Max(0f, next));
+                if (next <= 0f && guard.DropHangY is not null)
+                {
+                    BeginHanging(index);
+                }
+                else if (next <= 0f)
                 {
                     guard.Drop = DropStage.Down;
                     guard.DropIn = DropDownSeconds;
@@ -104,6 +116,10 @@ public sealed partial class Guards
                     events.Add(new SimEvent(SimEventKind.BreachLanded, guard.Figure, body.Position));
                 }
 
+                break;
+
+            case DropStage.Hanging:
+                StepHanging(index, player, stepSeconds, events);
                 break;
 
             default:
@@ -128,11 +144,23 @@ public sealed partial class Guards
     }
 
     /// <summary>One step of a man killed or put down on the rope: he falls to its foot.</summary>
-    private void FallFromDrop(int index, float stepSeconds)
+    private void FallFromDrop(int index, float stepSeconds, List<SimEvent> events)
     {
         GuardState guard = _guards[index];
         FigureState body = _figures.States[guard.Figure];
         guard.Knock = default;
+        if (guard.DropHangY is not null && guard.Drop is DropStage.Sliding or DropStage.Hanging)
+        {
+            // Over a drop: a long way down, and at the bottom of it he is gone (Guards.Hang.cs).
+            if (StepLongFall(guard, body, stepSeconds, events))
+            {
+                guard.Drop = DropStage.None;
+                body.Absent = true;
+            }
+
+            return;
+        }
+
         guard.DropFall += DeadFallGravity * stepSeconds;
         float y = body.Position.Y - guard.DropFall * stepSeconds;
         if (guard.Drop != DropStage.Sliding || y <= guard.DropFloorY)
@@ -145,7 +173,8 @@ public sealed partial class Guards
             }
         }
 
-        _figures.Place(guard.Figure, body.Position with { Y = y }, body.Yaw, body.Room);    }
+        _figures.Place(guard.Figure, body.Position with { Y = y }, body.Yaw, body.Room);
+    }
 
     /// <summary>Where men killed on a rope have struck the floor since the sim last emptied this list.</summary>
     internal List<Vector3> FellFromRope { get; } = new(4);

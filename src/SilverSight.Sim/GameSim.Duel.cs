@@ -20,6 +20,7 @@ public sealed partial class GameSim
     private Vector3? _duelExit;
     private bool _duelPlaced;
     private float _duelLowered;
+    private double _duelSceneEnds;
 
     /// <summary>True once the mission's duel has begun.</summary>
     public bool DuelBegun { get; private set; }
@@ -91,7 +92,15 @@ public sealed partial class GameSim
                 return;
             }
 
+            if (duel.SceneSeconds > 0f && !InDuelRooms())
+            {
+                // Not there until the player is: they step out of the shadows.
+                return;
+            }
+
             _duelPlaced = true;
+            _duelSceneEnds = Seconds + duel.SceneSeconds;
+            Guards.SetDuelManner(duel.PullsShots, duel.BehindSeconds, duel.Withdraws);
             Guards.PlaceDuellist(_duelGuard, duel.HealthScale);
             if (duel.EntersBy is string by && Level.FindPad(by) is PadDef to)
             {
@@ -102,8 +111,8 @@ public sealed partial class GameSim
         FigureState body = Guards.BodyOf(_duelGuard);
         if (!DuelBegun)
         {
-            bool inside = Player.Room >= 0 && _duelRooms![Player.Room];
-            if (PlayerDead || !(inside || Guards.DuellistHurt))
+            bool begins = duel.SceneSeconds > 0f ? Seconds >= _duelSceneEnds : InDuelRooms() || Guards.DuellistHurt;
+            if (PlayerDead || !begins)
             {
                 return;
             }
@@ -127,6 +136,14 @@ public sealed partial class GameSim
             {
                 DuelBeaten = true;
                 DuelStage = DuelStage.None;
+                if (duel.Withdraws)
+                {
+                    // Gone, and not finished with: nothing to decide, and nobody lays down his gun (Guards.DuelPull.cs).
+                    Guards.RetireDuellist();
+                    SayInDuel(duel.BeatenLine);
+                    return;
+                }
+
                 Guards.YieldDuel(Events);
                 foreach (int wave in _duelWaves)
                 {
@@ -143,7 +160,7 @@ public sealed partial class GameSim
             return;
         }
 
-        if (DuelLetGo || body.IsDown || PlayerDead)
+        if (duel.Withdraws || DuelLetGo || body.IsDown || PlayerDead)
         {
             return;
         }
@@ -164,6 +181,11 @@ public sealed partial class GameSim
             }
         }
     }
+
+    /// <summary>True from the moment a duel's man is there to be seen until the fight begins, where there is a scene first (<see cref="DuelDef.SceneSeconds"/>).</summary>
+    public bool DuelScene => _duelPlaced && !DuelBegun && Level.Def.Mission?.Duel is { SceneSeconds: > 0f };
+
+    private bool InDuelRooms() => Player.Room >= 0 && _duelRooms![Player.Room];
 
     private void SayInDuel(string line)
     {

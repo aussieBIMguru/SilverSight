@@ -249,6 +249,8 @@ public enum SimEventKind
     SleeperStirred,
     /// <summary>A dog has found a biscuit. Subject is which; Position where.</summary>
     DogFed,
+    /// <summary>A man killed on a rope over a drop falls, screaming (<c>DropLine.HangsAtY</c>). Subject is his figure; Position where from; Amount the seconds until he is at the bottom.</summary>
+    FallScream,
 }
 
 /// <summary>One event.</summary>

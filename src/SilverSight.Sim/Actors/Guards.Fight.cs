@@ -107,16 +107,7 @@ public sealed partial class Guards
         GuardState guard = _guards[index];
         FigureState body = _figures.States[guard.Figure];
         guard.Notice = 1f;
-        if (guard.ReloadLeft > 0f)
-        {
-            guard.ReloadLeft -= stepSeconds;
-            if (guard.ReloadLeft <= 0f)
-            {
-                guard.Magazine = guard.FullMagazine;
-                events.Add(new SimEvent(SimEventKind.GuardReloaded, guard.Figure, body.Position));
-            }
-        }
-
+        StepReload(guard, stepSeconds, events);
         if (!player.Alive)
         {
             // Nothing left to shoot at.
@@ -173,6 +164,30 @@ public sealed partial class Guards
             return;
         }
 
+        FireInBursts(index, player, distance, stepSeconds, events);
+    }
+
+    /// <summary>Whatever he is loading: a magazine, in its own time.</summary>
+    private void StepReload(GuardState guard, float stepSeconds, List<SimEvent> events)
+    {
+        if (guard.ReloadLeft <= 0f)
+        {
+            return;
+        }
+
+        guard.ReloadLeft -= stepSeconds;
+        if (guard.ReloadLeft <= 0f)
+        {
+            guard.Magazine = guard.FullMagazine;
+            events.Add(new SimEvent(SimEventKind.GuardReloaded, guard.Figure, _figures.States[guard.Figure].Position));
+        }
+    }
+
+    /// <summary>One step of firing at a player he can see: he waits his turn, fires a burst, and passes the turn on.</summary>
+    private void FireInBursts(int index, in PlayerSeen player, float distance, float stepSeconds, List<SimEvent> events)
+    {
+        GuardState guard = _guards[index];
+        FigureState body = _figures.States[guard.Figure];
         if (guard.BurstLeft == 0)
         {
             guard.PauseLeft -= stepSeconds;
@@ -260,7 +275,11 @@ public sealed partial class Guards
         Vector3 target = part == 0 ? player.Eye - Vector3.UnitY * 0.08f : player.Feet + Vector3.UnitY * (player.Height * SightHeights[part]);
         Vector3 muzzle = MuzzleOf(index);
         Vector3 aim = Vector3.Normalize(target - muzzle);
-        if (!hit)
+        if (!hit && index == _duellist && _duelTrail.Length > 0)
+        {
+            aim = PulledAim(muzzle, target, player.Feet);
+        }
+        else if (!hit)
         {
             // Past you on one side or the other, and a little high or low.
             Vector3 side = Vector3.Normalize(Vector3.Cross(aim, Vector3.UnitY));

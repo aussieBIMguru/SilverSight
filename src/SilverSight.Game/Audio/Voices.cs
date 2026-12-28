@@ -85,12 +85,15 @@ public static class Voices
     /// <summary>Lucan Dray (CHAMBERS), who has the hall's loudspeakers and is pleased with them: the third guard's speaker, high and unhurried, treated as the radio's is.</summary>
     public const string DrayVoice = "dy";
 
+    /// <summary>Sparrow (UNDERWORKS), in a room and over the radio: a voice put through something, so that it is nobody's (<see cref="VoiceEffects.Warped"/>).</summary>
+    public const string SparrowVoice = "sp", SparrowRadio = "spr";
+
     /// <summary>
     /// Whose clip of a radio line is played when the mission's own voice has none, in the order they are
     /// tried: the Chief (COUNTDOWN: her code, on Marsh's radio), somebody picked up on the channel (SIEGE), and
     /// the usual handler on somebody else's mission (RAID).
     /// </summary>
-    private static readonly string[] OtherRadios = [ChiefRadio, StroudRadio, DrayVoice, QuillRadio, Radio];
+    private static readonly string[] OtherRadios = [ChiefRadio, StroudRadio, DrayVoice, QuillRadio, SparrowRadio, Radio];
 
     /// <summary>The name of the clip a radio line is said with: in the voice of whoever is on the mission's radio, or of whoever else has said it.</summary>
     /// <param name="mission">The mission.</param>
@@ -103,7 +106,7 @@ public static class Voices
     }
 
     /// <summary>Whether a voice is heard over the radio, and its clips treated so.</summary>
-    public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief or VarrickVoice or MarshRadio or BaseVoice or StroudRadio or QuillRadio or DrayVoice;
+    public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief or VarrickVoice or MarshRadio or BaseVoice or StroudRadio or QuillRadio or DrayVoice or SparrowRadio;
 
     /// <summary>
     /// Who speaks for each voice: a speech model, how fast he talks, and how his pitch is moved. Three
@@ -127,6 +130,7 @@ public static class Voices
         MarshRadio => new VoiceCast("en_US-kristin-medium", 1.04f, 1f),
         DrayVoice => new VoiceCast("en_US-bryce-medium", 1.12f, 1.09f),
         BaseVoice => new VoiceCast("en_US-kristin-medium", 1.2f, 0.88f),
+        SparrowVoice or SparrowRadio => new VoiceCast("en_US-norman-medium", 1.06f, 1.08f),
         _ => new VoiceCast("en_US-bryce-medium", 1.08f, 0.93f),
     };
 
@@ -163,6 +167,7 @@ public static class Voices
         : id == SilverSight.Sim.Levels.Countdown.Varrick ? VarrickVoice
         : id == Archive.TheChief || id == Summit.Ellery ? ChiefVoice
         : id == Chambers.Leader ? DrayVoice
+        : outfit == SilverSight.Sim.Bodies.Outfit.SparrowMasked.Name ? SparrowVoice
         : id == Lair.Corvane || id == Lair.CorvaneRiding ? CorvaneVoice
         : SilverSight.Sim.Bodies.Outfit.Find(outfit).Build == SilverSight.Sim.Bodies.BodyBuild.Woman ? Woman
         : OfGuard(speaker);

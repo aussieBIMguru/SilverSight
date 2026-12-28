@@ -287,7 +287,7 @@ public sealed class BreachTests
     [Fact]
     public void ItsClips_AreFoundByName()
     {
-        Assert.Equal(["rope_wait", "rope_swing", "breach_roll"], BreachClips.All.Select(clip => clip.Name));
+        Assert.Equal(["rope_wait", "rope_swing", "breach_roll", "rope_hit", "long_fall"], BreachClips.All.Select(clip => clip.Name));
         Assert.All(BreachClips.All, clip => Assert.Same(clip, Poses.Find(clip.Name)));
         Assert.Same(ReactionClips.Blinded, Poses.Find("blinded"));
     }

@@ -250,6 +250,9 @@ public sealed record RadioCueDef(string Line)
     /// <summary>True to say it while a helicopter is on its way in or hanging there, none has been brought down, and there is a rocket left or none has been fired.</summary>
     public bool WhileHelicopter { get; init; }
 
+    /// <summary>True to say it once a man has fallen from a rope over a drop (<see cref="DropLine.HangsAtY"/>), <see cref="AfterSeconds"/> after the first of them (UNDERWORKS).</summary>
+    public bool WhenFallen { get; init; }
+
     /// <summary>With <see cref="WhenDone"/>: seconds after it was first seen done before the line is said (SUBWAY's man behind his eleven locks).</summary>
     public float AfterSeconds { get; init; }
 

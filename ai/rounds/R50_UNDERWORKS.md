@@ -1,0 +1,81 @@
+# R50: UNDERWORKS
+
+*Started 29 Dec 2026 · Milestone M16, Act Two mission 9 ◆ · Unattended · Status: Building · After R49*
+
+## Goal
+
+`--bay underworks` is playable: a loud run through caves and an unfinished shelter under the mansion, men on ropes over ravines, three prisoners, the server with the airport plans, and Sparrow.
+
+## Gavin's brief, 29 Dec 2026, in his words
+
+- "It's a hybrid of a cavern network as well as bunker system, which indicates during the mission that Meridian is financing and devleoping shelter systems as a plot point"
+- "We fight our way through various networks, rooms and caverns - the mission is generally action based from almost the get go as the Straus announces our presence to the forces there once we get in, and to 'give our special guest the reception they deserve'."
+- "At the finale, we discover the plans for the airport attack where they plan to hijack and steal a commercial airliner mid flight, obtained via hacking a sever, Quill remarks on what was found with a mixture of horror and disgust, 'Eaglet, this is bad. Very bad. Their next target is an airport.', mix in subtle Quillisms."
+- "In larger cavern spaces we have special ops balaclavan clad enemies rapel down, and sometimes rapel partway down hovering over over drops and shooting at us on the rapel vs leaving it. When we kill them, they instead fall from the rapels, screaming the full way down until they fade out. The first time after a few seconds, Quill remarks 'Well that was rather dramatic. Surely they could just rapel over solid ground.'"
+- "At the end, a warped voice comes over our radios, warning us we shall proceed no further, and in the next room we're met with an arena type environment with pieces of cover and a ravine between. From the shadows, Sparrow steps forward, and a riff plays that suits his own theme as well as ours for the boss battle. Our handler remarks on the phone 'Wait... that's... Sparrow! Why would he be...'. He's cut off by Strauss, '... working for Meridia? You really should pay your agents better these days, it wasn't even a challenge to show your best the light. Sparrow, dispatch of this nuisance.' A warped voice, Sparrow, 'Sorry kid, it's just business.'.The riff/themek icks in at high action/octane, Sparrow jumps to cover and the battle begins"
+- "Sparrow comes out of cover and moves between varous pieces, shooting at you once or twice. He very rarely atually hits you and seems to be pulling his shots, but there are various other ads that spawn and rapel down on his side that do try to hit you during the fight in waves when you get a shot on Sparrow, and he goes between cover."
+- "He goes three rounds or so before a secret door opens to the right, that takes you up a corridor to light at the end of the tunnel from abiove with a ladder. Sparrow remarks when it opens 'Stop him, he's getting away!'. Quill remarks by radio 'Erm... I didn't do that, nor did Pemberton, he assures me. Something odd is going on here...'. The handler via radio remarks 'Eaglet get out of there, we need you in he field now more than ever if Sparrow's one of them.'. The door has slid open by now."
+- "As we're going down the corridor, we get the dropping your shoulder when you shoot line from Sparrow."
+- "It should feel a bit longer than previous missions, and fairly linear. It's similar in nature to Lair."
+- "Secret bonus objectives: Disable communication relays, disrupts Meridian somewhat"
+- "Covert bonus objectives: Rescue all prisoners. Throughout the mission there are three prisoners, two are hostages the third is in a torture lab and appears notably shaken, he has a bag over his head before you rescue him and then it comes off ater. They run back towards the house entry of the level to escape"
+
+## Settled questions
+
+| Question | Answer | By |
+|---|---|---|
+| Name | UNDERWORKS | Gavin, 29 Dec 2026 |
+| The plan on the server, and missions 10 and 11 | The couriers tagged in AIRPORT are the hijackers, carrying the cold cases aboard; PLANE is the airliner they take | Gavin, 29 Dec 2026 |
+| Layout | Caves and finished shelter alternate, one way through, about a third longer than MANSION | Gavin, 29 Dec 2026 |
+| Dying at Sparrow | "replay but you get a vest and some ammo before the fight. It's meant to be a bit hard of a level, no checkpoints as per usual" | Gavin, 29 Dec 2026 |
+| How is it run? | Unattended to the end, with a hostile review | Gavin, 29 Dec 2026 |
+
+## Defaults unless Gavin says otherwise ◇
+
+- **"Straus"** is Aurel Stroud, in the voice he has had since CHAMBERS.
+- **Sparrow is written without he or she** (Act One lets the player be either), so Hask says "Why would Sparrow be...". Sparrow never dies and is never unmasked.
+- **The secret door:** nobody says who opened it. The fair clues are the missing shots and the shoulder line.
+- **Prisoners** (Covert only): freed, they run back to the way in on their own and are safe there. The third is in the lab with a bag over the head. Shaken; nothing worse is shown.
+- **Relays** (Secret and up): shot or smashed, one in each half of the level.
+- **Hidden evidence** and the Meridian's mark, as in every mission.
+- **Music:** both riffs. Sparrow's slow and bent from the first cave; in the fight a theme of its own, fast, the two trading bars.
+
+## Layout
+
+House stair → **entry post** (Stroud's welcome) → first cavern, ropes → **shelter rooms**: bunks, stores, a growing room → ravine and bridge, men hanging on ropes → **cells and the lab** → pump and generator caves → the great cavern → **server room** → ready room (a vest and ammunition) → Sparrow's arena → hidden corridor → ladder to the light.
+
+## Out of scope
+
+AIRPORT and PLANE themselves. Any checkpoint. Unmasking Sparrow.
+
+## Phases
+
+| # | Phase | Done when | Status |
+|---|---|---|---|
+| P0 | **The unknowns first:** men who hang over a drop, fire, and fall screaming when hit; Sparrow's fight (pulled shots, helpers on ropes, no yielding); the bag that comes off | Each has a test | Done |
+| P1 | The ground, walkable from the stair to the ladder | A walk; inside the drawing budget | |
+| P2 | People, objectives, radio | Bots do every stretch at each clearance; every objective met | |
+| P3 | Dressing, light, themes, voices, the desk | Stills looked at | |
+| P4 | Hostile review, fixes, write-up | Findings dealt with | |
+
+## Risks
+
+- **Sparrow must feel dangerous while missing.** The helpers carry the threat.
+- **Men over a drop** stand on nothing: nothing that walks, searches or answers an alarm may ever move them.
+- **Length.** One death near the end costs the whole level; ammunition and armour must be fair on the way.
+
+## Done when
+
+- [ ] Every phase is done; 0 warnings; all tests pass
+- [ ] It can be done from start to end on each clearance
+- [ ] Sparrow can't be killed by anything, and the fight can't stall
+- [ ] Every line has a clip that is found
+- [ ] Seen on screen, or listed as not seen
+
+## Progress log
+
+- **P0, 29 Dec 2026.** Done, and each with a test: men who stop part way down a rope and fire, one to a rope, who fall screaming when killed (`Guards.Hang`, `HangTests`); a radio line for the first of them (`RadioCueDef.WhenFallen`); Sparrow's duel (`Guards.DuelPull`, `DuelPullTests`): a scene first in which nothing counts, shots at where you were 0.45 s ago, helpers down ropes, withdrawing after three rounds; a bag over the head that comes off with the ropes (`HeldDef.UntilFreedWears`); Sparrow's mask and coat; a warped voice, in a room and on the radio (`VoiceEffects.Warped`). A bug found on the way: any duel won would have told the ending that Corvane was spared; now only one whose loser can be. The Act Two documents say the couriers are the hijackers. 4,329 pass. **Not seen:** the pose on the rope, the fall, the mask, the bag. **Not heard:** the scream, the voice.
+
+## Feedback
+
+## Result

@@ -108,6 +108,7 @@ public sealed partial class Guards
         {
             GuardMind.HandsUp => GuardClips.HandsUpArms,
             _ when !guard.Armed => null,
+            _ when guard.Drop == DropStage.Hanging => BreachClips.RopeAimArms,
             GuardMind.Spotted or GuardMind.Cover => GuardClips.AimArms,
             GuardMind.Investigate or GuardMind.Search => GuardClips.HalfRaisedArms,
             GuardMind.CheckBody or GuardMind.RunForAlarm or GuardMind.FetchGun => null,

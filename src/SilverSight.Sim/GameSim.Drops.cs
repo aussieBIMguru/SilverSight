@@ -24,6 +24,11 @@ public sealed partial class GameSim
     /// <summary>How far a rope's end hangs off the floor, in metres.</summary>
     private const float RopeEndMetres = 0.15f;
 
+    /// <summary>How far a rope trails below the feet of a man who hangs on it over a drop, in metres.</summary>
+    private const float RopeBelowMetres = 2.6f;
+
+    private double _firstFallAt;
+
     private bool[]? _dropBegun;
     private double[]? _dropDue;
     private readonly List<RopeOut> _ropesOut = new(8);
@@ -161,14 +166,15 @@ public sealed partial class GameSim
             {
                 // It pays out at the speed of anything dropped, and hangs there from then on.
                 float fallen = 0.5f * ThrownGravity * (float)((Seconds - rope.FallsAt) * (Seconds - rope.FallsAt)) + 1f;
-                DropRopes.Add(new DropRope(top, MathF.Max(floorY + RopeEndMetres, top.Y - fallen)));
+                float end = rope.Line.HangsAtY is float hangs ? hangs - RopeBelowMetres : floorY + RopeEndMetres;
+                DropRopes.Add(new DropRope(top, MathF.Max(end, top.Y - fallen)));
             }
 
             for (int g = 0; g < Guards.All.Count; g++)
             {
                 if (Guards.All[g].Drop != DropStage.None && Guards.All[g].DropLine == i)
                 {
-                    Guards.SetRope(g, top, floorY, room, !LandingFree(top with { Y = floorY }, g));
+                    Guards.SetRope(g, top, floorY, room, !LandingFree(top with { Y = floorY }, g), rope.Line.HangsAtY);
                 }
             }
         }
@@ -208,7 +214,11 @@ public sealed partial class GameSim
         }
 
         Guards.FellFromRope.Clear();
+        _firstFallAt = _firstFallAt == 0.0 && Guards.LongFalls > 0 ? Seconds : _firstFallAt;
     }
+
+    /// <summary>Whether the first man to fall from a rope over a drop did so at least this long ago (<see cref="RadioCueDef.WhenFallen"/>).</summary>
+    private bool FellBefore(float seconds) => _firstFallAt > 0.0 && Seconds >= _firstFallAt + seconds;
 
     /// <summary>A rope that has been let down, or is about to be.</summary>
     private sealed class RopeOut(DropLine line, Vector3 pad, int prop, double fallsAt, int helicopter)

@@ -301,6 +301,9 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>The arms, when they aren't sleeved in the cloth: bare, for an evening dress. Null for the cloth.</summary>
     public string? Arms { get; init; }
 
+    /// <summary>What covers the nose, when it isn't the skin of the hands: a mask's own stuff, a bag. Null for the skin.</summary>
+    public string? Nose { get; init; }
+
     /// <summary>The crown of the hat, when it isn't the cloth: a hard hat's shell. Null for the cloth.</summary>
     public string? HatCloth { get; init; }
 
@@ -574,9 +577,22 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>One of their elite: the same black under plates, with a helmet and its visor.</summary>
     public static Outfit ShadowElite { get; } = Shadow with { Name = "shadow_elite", Hat = "helmet_visor", HatCloth = "gun_black", Chest = "shadow_plates" };
 
+    /// <summary>
+    /// Sparrow, as the Meridian dresses them (UNDERWORKS; ACT2_STORY §2: "a mask"): a plain grey face with one dark
+    /// visor across it, a slate coat to mid-thigh over black, and grey gloves. Nothing says who is under it, not even he or she.
+    /// </summary>
+    public static Outfit SparrowMasked { get; } = new("sparrow_masked", "mask_sparrow", "balaclava", null, "coat_sparrow", "cloth_slate", "cloth_grey", "boot")
+    {
+        Nose = "mask_plain", Legs = "cloth_black",
+    };
+
+    /// <summary>Somebody held, with a bag over the head (UNDERWORKS's lab).</summary>
+    public static Outfit PrisonerHooded { get; } = Prisoner with { Name = "prisoner_hooded", Face = "sack_hood", Head = "sack_hood", Nose = "sack_hood" };
+
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
     [
+        SparrowMasked, PrisonerHooded,
         Guard, Officer, BareHeaded, Crew, CrewWoman, CoatWoman, CoatMan, EveningDress, Sentry, OfficerCoat, Soldier, Commandant, Clerk, Traveller, TravellerWoman,
         Police, Plainclothes, LongCoat, CommuterMac, CommuterRust, CommuterSky, CommuterBerry, Hired, HiredHat, Guest, GuestDark, EveningDressRed, Waiter, Security, Registry, RegistryWoman, MarshLook, ChiefLook,
         JungleSoldier, JungleCrew, JungleOfficer, Commando,

@@ -18,8 +18,9 @@ public static class StoryChoices
     public static List<(string Name, bool Made)> Made(GameSim sim)
     {
         List<(string Name, bool Made)> made = [];
-        if (sim.Level.Def.Mission?.Duel is not null)
+        if (sim.Level.Def.Mission?.Duel is { Withdraws: false })
         {
+            // (A duellist who withdraws is nobody the player could have let go: UNDERWORKS has no choice to keep.)
             made.Add((CorvaneSpared, sim.DuelSpared));
         }
 

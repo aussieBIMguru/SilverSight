@@ -52,6 +52,45 @@ public sealed class VoiceEffectsTests
     }
 
     [Fact]
+    public void Sparrow_IsSomebodyElsesVoice_AsLongAndAsLoudAsItWas_AndWithStaticOnTheRadio()
+    {
+        // One steady note: it is heard at two others, and hardly at all where it was.
+        short[] note = new short[Rate];
+        for (int i = 0; i < note.Length; i++)
+        {
+            note[i] = (short)(9000 * Math.Sin(Math.Tau * 200 * i / Rate));
+        }
+
+        short[] heard = VoiceEffects.For("say_sp_x", note, Rate);
+        double At(double hertz)
+        {
+            // The strongest it is anywhere near a pitch: the windows smear it a little.
+            double most = 0;
+            for (double h = hertz - 12; h <= hertz + 12; h += 2)
+            {
+                double c = 0, s = 0;
+                for (int i = 0; i < heard.Length; i++)
+                {
+                    c += heard[i] * Math.Cos(Math.Tau * h * i / Rate);
+                    s += heard[i] * Math.Sin(Math.Tau * h * i / Rate);
+                }
+
+                most = Math.Max(most, Math.Sqrt(c * c + s * s));
+            }
+
+            return most;
+        }
+
+        Assert.Equal(note.Length, heard.Length);
+        Assert.InRange(Loud(heard, 0, heard.Length), Loud(note, 0, note.Length) * 0.9, Loud(note, 0, note.Length) * 1.1);
+        Assert.True(At(200 * VoiceEffects.WarpLow) > At(200) * 2, $"{At(200 * VoiceEffects.WarpLow)} beside {At(200)}");
+        Assert.True(At(200 * VoiceEffects.WarpHigh) > At(200));
+        Assert.True(VoiceEffects.For("say_spr_x", note, Rate).Length > note.Length);
+        Assert.True(Voices.IsRadio(Voices.SparrowRadio) && !Voices.IsRadio(Voices.SparrowVoice));
+        Assert.Equal(Voices.SparrowVoice, Voices.OfFigure("anybody", "sparrow_masked", 0));
+    }
+
+    [Fact]
     public void EveryoneElse_IsLeftAsTheyWere()
     {
         short[] clip = Clip("say_a_");

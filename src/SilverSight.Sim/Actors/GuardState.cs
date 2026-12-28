@@ -265,6 +265,9 @@ public sealed class GuardState
     internal int DropRoom;
     internal bool DropTaken, DropHunts;
 
+    // The height he hangs at, on a rope that he does not leave; null on any other.
+    internal float? DropHangY;
+
     /// <summary>True while he is getting out of a train's way (Guards.Trains.cs).</summary>
     public bool SteppingAside { get; internal set; }
 
