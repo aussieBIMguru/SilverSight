@@ -164,7 +164,7 @@ public sealed partial class GameHost
         {
             if (!sim.WorkForPicture(id))
             {
-                Console.WriteLine($"There is no device '{id}' to work.");
+                Console.WriteLine($"There is no device, test or objective '{id}' to work.");
             }
 
             // Nobody is to see anything between one guard's going and the next's.

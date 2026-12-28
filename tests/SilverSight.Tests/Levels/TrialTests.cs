@@ -304,13 +304,31 @@ public sealed class TrialTests(ITestOutputHelper output)
         Assert.DoesNotContain(sim.Guards.All, guard => sim.Figures.States[guard.Figure].Absent && guard.Mind is not (GuardMind.Down or GuardMind.Reserve));
         Assert.False(sim.CourseLost);
         ChambersRun.Run(sim, 1f);
-        player.Walk((12.8f, 6.8f), (16.4f, 6.8f), (21.2f, 6f), (21.6f, 4f));
+        player.Walk((12.8f, 6.8f), (16.4f, 6.8f), (16.8f, 3.2f), (19.6f, 3.1f));
         output.WriteLine($"Prompt '{sim.Devices.Prompt.Text}', save {sim.Mission.StateOf("save")}");
-        player.UseAt(22.6f, 3f, 3f, () => sim.People.IsOut(ChambersRun.Figure(sim, Trial.QuillHeld)));
-        player.UseAt(22.6f, 5f, 3f, () => Done(sim, "save"));
+        Vector3 quill = sim.Figures.States[ChambersRun.Figure(sim, Trial.QuillHeld)].Position, pemberton = sim.Figures.States[ChambersRun.Figure(sim, Trial.PembertonHeld)].Position;
+        player.UseAt(quill.X, quill.Z, 3f, () => sim.People.IsOut(ChambersRun.Figure(sim, Trial.QuillHeld)));
+        player.UseAt(pemberton.X, pemberton.Z, 3f, () => Done(sim, "save"));
         ChambersRun.Run(sim, 10f);
         Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
         ChambersRun.Run(sim, 8f);
         output.WriteLine(string.Join(", ", sim.Mission.Objectives.Select(objective => $"{objective.Id} {sim.Mission.StateOf(objective.Id)}")));
+    }
+
+    [Fact]
+    public void APictureCanBeginAtTheRescue_AndPembertonMindsHisOwnBusinessUntilHisTest()
+    {
+        GameSim sim = TrialRun.NewSimAt("secret", 11.4f, 3f);
+        ChambersRun.Run(sim, 0.1f);
+        Assert.True(sim.Guards.All.Single(guard => guard.Id == Trial.Pemberton).Performing);
+        foreach (string id in (string[])[Trial.RangeTest, Trial.GridTest, Trial.ParlourTest, "last"])
+        {
+            Assert.True(sim.WorkForPicture(id), id);
+        }
+
+        Assert.False(sim.WorkForPicture("nothing.of.the.name"));
+        ChambersRun.Run(sim, 0.2f);
+        Assert.True(sim.CourseRescueOn);
+        Assert.Equal(StationStage.Passed, sim.StationOf(Trial.GridTest));
     }
 }

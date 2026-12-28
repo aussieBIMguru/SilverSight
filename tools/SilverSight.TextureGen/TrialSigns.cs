@@ -7,19 +7,19 @@ internal static class TrialSigns
 {
     private const int S = 64;
 
-    /// <summary>The board in the hall: a name and a time in chalk, and room for another under it.</summary>
+    /// <summary>The board in the hall: a name and a time in chalk, and room for another under it. All in the top half: the board is twice as wide as it is high.</summary>
     public static Canvas TimeBoard()
     {
         Rgba slate = C(0x1E2A26), smear = C(0x2A3833), chalk = C(0xDCDCD0), pale = C(0x8A948C);
         Canvas canvas = new Canvas(S, S).Paint((x, y) => Noise.Hash(x / 6, y / 3, 4701) > 0.75f ? smear : slate);
-        RaidPainters.Word(canvas, "BEST TIME", 14, 14, 1, pale);
-        RaidPainters.Word(canvas, "SPARROW", 6, 23, 1, chalk);
-        RaidPainters.Word(canvas, "4:30", 42, 23, 1, chalk);
-        canvas.Rect(6, 30, 52, 1, pale);
-        RaidPainters.Word(canvas, "EAGLET", 6, 35, 1, chalk);
-        RaidPainters.Word(canvas, "?", 48, 35, 1, chalk);
-        RaidPainters.Word(canvas, "PEMBERTON", 6, 44, 1, pale);
-        RaidPainters.Word(canvas, "FELL", 45, 44, 1, pale);
+        RaidPainters.Word(canvas, "BEST TIME", 14, 2, 1, pale);
+        RaidPainters.Word(canvas, "SPARROW", 6, 9, 1, chalk);
+        RaidPainters.Word(canvas, "4:30", 42, 9, 1, chalk);
+        canvas.Rect(6, 16, 52, 1, pale);
+        RaidPainters.Word(canvas, "EAGLET", 6, 19, 1, chalk);
+        RaidPainters.Word(canvas, "?", 48, 19, 1, chalk);
+        RaidPainters.Word(canvas, "PEMBERTON", 6, 28, 1, pale);
+        RaidPainters.Word(canvas, "FELL", 45, 28, 1, pale);
         return canvas.Quantise([slate, smear, chalk, pale]);
     }
 
@@ -29,7 +29,7 @@ internal static class TrialSigns
     public static Canvas BoardBody(int coat, bool medals)
     {
         Rgba cloth = C(coat), dark = cloth.Scaled(0.6f), light = cloth.Scaled(1.35f), ply = C(0xB08A58), belt = C(0x181410), brass = C(0xD0A848), shirt = C(0xD8D4C4);
-        Canvas canvas = new Canvas(S, S).Paint((x, y) => Noise.Hash(x / 2, y / 5, 4702) > 0.93f ? ply : cloth);
+        Canvas canvas = new Canvas(S, S).Paint((x, y) => Noise.Hash(x / 2, y / 5, 4702) > 0.985f ? ply : cloth);
         for (int at = 0; at < S; at += 32)
         {
             for (int y = 0; y < 16; y++)

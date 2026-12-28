@@ -15,8 +15,9 @@ public static partial class Trial
         b.Pad("pemberton.1", Parlour, new Vector3(38.6f, 0f, -17.4f), FaceNorth);
         b.Pad("pemberton.2", Parlour, new Vector3(34.6f, 0f, -14.2f), FaceNorth);
         b.Guard(Pemberton, Parlour, new Vector3(38.6f, 0f, -17.4f), FaceNorth, new GuardDef(Route: ["pemberton.1", "pemberton.2"]) { Watcher = true, NeverYields = true }, "pemberton");
-        b.Held(QuillHeld, Office, new Vector3(22.6f, 0f, 3f), FaceWest, "quill", null, new HeldDef("QUILL") { Stays = true });
-        b.Held(PembertonHeld, Office, new Vector3(22.6f, 0f, 5f), FaceWest, "pemberton", null, new HeldDef("PEMBERTON") { Stays = true });
+        // In the middle of the mirror, with nobody and nothing between them and it.
+        b.Held(QuillHeld, Office, new Vector3(20.8f, 0f, 2.4f), FaceWest, "quill", null, new HeldDef("QUILL") { Stays = true });
+        b.Held(PembertonHeld, Office, new Vector3(20.8f, 0f, 3.8f), FaceWest, "pemberton", null, new HeldDef("PEMBERTON") { Stays = true });
 
         Post("parlour.1", Parlour, 37f, -13f, FaceSouth, "agent");
         Post("parlour.2", Parlour, 44.4f, -20f, FaceWest, "agent");
@@ -37,10 +38,10 @@ public static partial class Trial
         Post("hall.2", Hall, 2f, 6f, FaceEast, FromSecret);
 
         // With Quill, and with no eyes for the mirror on the wall until something shoots out of the ceiling.
-        Captor("office.1", 19.6f, 2f, FaceEast, "agent");
-        Captor("office.2", 20.6f, 6.4f, FaceNorth, "agent");
-        Captor("office.3", 17.4f, 4.4f, FaceEast, "agent");
-        Captor("office.4", 18f, 6.8f, FaceEast, FromSecret);
+        Captor("office.1", 19.4f, 0.9f, FaceEast, "agent");
+        Captor("office.2", 21f, 5.5f, FaceNorth, "agent");
+        Captor("office.3", 18.4f, 5f, FaceEast, "agent");
+        Captor("office.4", 22.8f, 1f, FaceWest, FromSecret);
 
         void Post(string id, string room, float x, float z, float yaw, string from) =>
             b.Guard(id, room, new Vector3(x, 0f, z), yaw, new GuardDef(Wave: Intruders, Hidden: true) { From = from }, Man);

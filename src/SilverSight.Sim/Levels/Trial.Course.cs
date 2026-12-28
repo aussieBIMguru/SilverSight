@@ -133,7 +133,7 @@ public static partial class Trial
         },
         new WatchedDef(ParlourTest, Tray, ParlourGate, Passage, Pemberton)
         {
-            Begins = "On the tray, a Cricket and a Blinker. One to throw, one for the camera. Get past Pemberton. Gently! He's on his last arm.",
+            Begins = "A Cricket to throw, a Blinker for the camera. Now get past Pemberton. Gently! He's on his last arm.",
             Fails =
             [
                 "Pemberton assures me he saw you, so on his word, try again, please.",

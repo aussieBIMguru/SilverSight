@@ -469,6 +469,18 @@ public sealed partial class Mission
     /// <summary>Whoever was on the radio has gone from it for good: nothing more is said in their voice.</summary>
     internal void LoseTheRadio() => _radioGone = true;
 
+    /// <summary>For a picture of a mission part-way through: an objective is done. False if there is none of that name.</summary>
+    internal bool FinishForPicture(string id)
+    {
+        int index = IndexOf(id);
+        if (index >= 0)
+        {
+            _states[index] = ObjectiveState.Done;
+        }
+
+        return index >= 0;
+    }
+
     /// <summary>Why a rescue has failed: by name, where one of those it was about has died and has a name.</summary>
     private string WhoIsDead(GameSim sim, int index)
     {

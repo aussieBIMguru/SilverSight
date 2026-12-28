@@ -109,7 +109,7 @@ public static partial class Trial
         Lamps(b, Passage, [36f], [-6f, 1f], Top - 0.1f, Warm, 6f);
         Lamps(b, Last, [36f], [7f], Top - 0.1f, Warm, 5f);
         Lamps(b, Office, [18f, 22f], [4f], Top - 0.1f, Warm, 7f);
-        b.Lamp("gallery.lamp1", Gallery, new Vector3(12.6f, Top - 0.1f, 6.8f), new Vector3(0.5f, 0.42f, 0.3f), 4f);
+        b.Lamp("gallery.lamp1", Gallery, new Vector3(13.6f, Top - 0.1f, 6.6f), new Vector3(0.95f, 0.8f, 0.55f), 3.4f);
         b.Pad(StartPad, Hall, new Vector3(5f, 0f, 7.2f), FaceNorth);
     }
 

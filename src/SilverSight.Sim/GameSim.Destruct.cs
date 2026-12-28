@@ -30,7 +30,7 @@ public sealed partial class GameSim
     /// <summary>How many times a burning floor has hurt the player so far.</summary>
     public int FireBites { get; private set; }
 
-    /// <summary>For a picture of a mission part-way through: a device is as someone who had dealt with it would leave it, a thing that is wanted is in the player's pocket, and a guard is gone. False if there is nothing of that name.</summary>
+    /// <summary>For a picture of a mission part-way through: a device is as someone who had dealt with it would leave it, a thing that is wanted is in the player's pocket, a guard is gone, and a test or an objective is behind the player. False if there is nothing of that name.</summary>
     public bool WorkForPicture(string device)
     {
         for (int i = 0; i < Level.Def.Devices.Count; i++)
@@ -60,7 +60,7 @@ public sealed partial class GameSim
             return true;
         }
 
-        return false;
+        return FinishStationForPicture(device) | Mission.FinishForPicture(device);
     }
 
     private void StepDestruct()

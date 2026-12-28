@@ -103,7 +103,29 @@ public sealed partial class GameSim
         foreach (StationDef station in course.Stations)
         {
             HoldGate(station, locked: station is RangeDef);
+            if (station is WatchedDef watched)
+            {
+                Guards.SetWatching(watched.Watcher, false);
+            }
         }
+    }
+
+    /// <summary>For a picture of a course part-way through: a test is passed, with nothing said about it.</summary>
+    private bool FinishStationForPicture(string id)
+    {
+        if (Level.Def.Mission?.Course is not CourseDef course || Array.FindIndex(course.Stations, station => station.Id == id) is not (>= 0 and int index))
+        {
+            return false;
+        }
+
+        if (_stations is null)
+        {
+            SetUpCourse(course);
+        }
+
+        _stations![index] = StationStage.Passed;
+        HoldGate(course.Stations[index], locked: false);
+        return true;
     }
 
     private void SetAbsent(string id, bool absent)

@@ -61,7 +61,7 @@ public static partial class Trial
                 StartSeconds = RescueSeconds, After = "last", AfterSeconds = 4f, Stops = "save", Fails = "save", Why = "THEY HAVE TAKEN QUILL", WarnAt = [60f, 30f, 10f], EndsAfterSeconds = 4f,
             },
         ],
-        PowerCuts = [new PowerCutDef("trial") { After = "last", AmbientShare = 0.45f, Rooms = [Hall, Line, Lane, Mat, Grid, Tray, Parlour, Passage], Keeps = ["lane.lamp3", "lane.lamp4", "parlour.lamp3", "mat.lamp1", "hall.lamp2", "passage.lamp1"], Message = "THE LIGHTS HAVE GONE" }],
+        PowerCuts = [new PowerCutDef("trial") { After = "last", AmbientShare = 0.8f, Rooms = [Hall, Line, Lane, Mat, Grid, Tray, Parlour, Passage], Keeps = ["lane.lamp2", "lane.lamp4", "lane.lamp6", "line.lamp2", "parlour.lamp2", "parlour.lamp3", "mat.lamp1", "grid.lamp2", "tray.lamp1", "hall.lamp2", "passage.lamp1"], Message = "THE LIGHTS HAVE GONE" }],
         Unlocks = [new UnlockDef("last", GalleryDoor, 0f)],
         Cues = Cues,
         Objectives =

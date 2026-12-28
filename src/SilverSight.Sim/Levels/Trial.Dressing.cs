@@ -79,7 +79,7 @@ public static partial class Trial
     {
         Show(b, Mat, "mat", 11.2f, -32.8f, 13.8f, -30f, 0f, 0.015f, "rug", 1.4f);
         Show(b, Mat, "notice", 13.95f, -29.6f, 13.99f, -28.6f, 1.1f, 2.1f, "notice_beams", 1f);
-        Solid(b, Mat, "table", 12.2f, -34.2f, 13.6f, -33.2f, 0f, 0.85f, "wood_dark", 1.2f);
+        Solid(b, Mat, "table", 12.2f, -34.2f, 13.6f, -33.2f, 0f, 0.85f, "joinery", 1.2f);
         Solid(b, Mat, "cabinet", 4.1f, -32f, 4.7f, -29.4f, 0f, 1.8f, "lockers", 1.8f);
         for (int i = 0; i < 4; i++)
         {
@@ -99,7 +99,7 @@ public static partial class Trial
         Show(b, Tray, "button.plate", 38.41f, -33.35f, 38.45f, -32.65f, 0.9f, 1.6f, "hazard_stripes", 0.7f);
 
         // The tray, on a table, with two shapes marked out for what lies on it; and things that did not go well.
-        Solid(b, Tray, "table", 39.4f, -35.2f, 42.6f, -33.9f, 0f, 0.85f, "wood_dark", 1.4f);
+        Solid(b, Tray, "table", 39.4f, -35.2f, 42.6f, -33.9f, 0f, 0.85f, "joinery", 1.4f);
         Show(b, Tray, "tray", 39.7f, -34.8f, 42f, -34f, 0.85f, 0.88f, "gun_silver");
         Show(b, Tray, "notice", 43.0f, -35.38f, 44f, -35.34f, 1.1f, 2.1f, "notice_tray", 1f);
         Show(b, Tray, "xray", 44.34f, -33.6f, 44.38f, -32.2f, 1f, 2.4f, "trial_xray", 1.4f);
@@ -119,10 +119,15 @@ public static partial class Trial
         Solid(b, Parlour, "books.3", 44.6f, -23.4f, 45.1f, -20.2f, 0f, 2.2f, "bookshelf", 1.1f);
         Solid(b, Parlour, "books.4", 44.6f, -18.8f, 45.1f, -14.8f, 0f, 2.2f, "bookshelf", 1.1f);
         Solid(b, Parlour, "sofa", 40.4f, -21.8f, 43f, -20.8f, 0f, 1.15f, "carpet_red", 1.4f);
-        Solid(b, Parlour, "piano", 35.4f, -22.4f, 37.2f, -21.6f, 0f, 1.3f, "wood_dark", 1.2f);
+        Solid(b, Parlour, "piano", 35.4f, -22.4f, 37.2f, -21.6f, 0f, 1.3f, "joinery", 1.2f);
         Show(b, Parlour, "piano.keys", 35.5f, -21.6f, 37.1f, -21.35f, 0.72f, 0.78f, "cloth_white");
         Solid(b, Parlour, "dresser", 40.6f, -13.9f, 44.6f, -13.2f, 0f, 1.5f, "shelf_goods", 1.5f);
-        Solid(b, Parlour, "screen", 36f, -12.3f, 40.2f, -12.18f, 0f, 1.95f, "cloth_teal", 0.85f);
+        for (int i = 0; i < 6; i++)
+        {
+            float x = 36f + i * 0.7f, z = -12.3f + i % 2 * 0.1f;
+            Solid(b, Parlour, $"screen.{i}", x, z, x + 0.7f, z + 0.08f, 0f, 1.95f, i % 2 == 0 ? "cloth_teal" : "carpet_red", 1.4f);
+            Show(b, Parlour, $"screen.rail.{i}", x, z - 0.02f, x + 0.7f, z + 0.1f, 1.95f, 2f, "wood_polished", 1f);
+        }
         Solid(b, Parlour, "chair", 31.6f, -14.8f, 32.8f, -13.6f, 0f, 1.15f, "cloth_green", 1.2f);
         Show(b, Parlour, "rug", 36.4f, -20.4f, 41f, -15f, 0f, 0.012f, "carpet_red", 2f);
         Solid(b, Parlour, "stove", 47f, -23f, 47.9f, -22f, 0f, 0.9f, "range_front", 0.92f);
@@ -135,7 +140,7 @@ public static partial class Trial
         // The passage, and a door that is only the picture of one.
         Show(b, Passage, "arrow", 34.01f, -4f, 34.05f, -3f, 1.1f, 2.1f, "notice_last", 1f);
         Solid(b, Last, "door", 35.1f, 8.88f, 36.9f, 8.99f, 0f, 2.4f, "trial_door", 2.4f);
-        Solid(b, Last, "table", 34.2f, 7.8f, 35f, 8.8f, 0f, 0.75f, "wood_dark", 1f);
+        Solid(b, Last, "table", 34.2f, 7.8f, 35f, 8.8f, 0f, 0.75f, "joinery", 1f);
     }
 
     private static void DressOffice(LevelBuilder b)
@@ -147,9 +152,9 @@ public static partial class Trial
         Show(b, Gallery, "button.plate", 14.95f, 5.6f, 14.99f, 6.12f, 0.95f, 1.55f, "hazard_stripes", 0.6f);
         Show(b, Gallery, "notice", 10.41f, 2f, 10.45f, 3f, 1.1f, 2.1f, "notice_mirror", 1f);
 
-        Solid(b, Office, "desk", 18.6f, 3.2f, 20f, 5f, 0f, 0.85f, "desk_green", 1.4f);
-        Show(b, Office, "desk.radio", 19.4f, 3.4f, 19.9f, 4f, 0.85f, 1.2f, "tape_drive", 0.6f);
-        Show(b, Office, "desk.papers", 18.8f, 4.2f, 19.3f, 4.8f, 0.85f, 0.87f, "papers_loose", 0.6f);
+        Solid(b, Office, "desk", 18.6f, 6.2f, 20f, 7.8f, 0f, 0.85f, "desk_green", 1.4f);
+        Show(b, Office, "desk.radio", 19.4f, 6.4f, 19.9f, 7f, 0.85f, 1.2f, "tape_drive", 0.6f);
+        Show(b, Office, "desk.papers", 18.8f, 7.1f, 19.3f, 7.7f, 0.85f, 0.87f, "papers_loose", 0.6f);
         Solid(b, Office, "cabinet", 23.3f, 1.4f, 23.95f, 2.2f, 0f, 1.4f, "filing_cabinet", 1.4f);
         Show(b, Office, "maps", 17f, 0.01f, 21f, 0.05f, 0.9f, 2.4f, "blueprint", 1.5f);
         Show(b, Office, "monitors", 17f, 7.95f, 20f, 7.99f, 1f, 2.4f, "monitors", 1.5f);

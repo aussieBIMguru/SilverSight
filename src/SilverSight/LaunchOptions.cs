@@ -48,7 +48,7 @@ public sealed record LaunchOptions
     public ViewPlacement? At { get; init; }
 
     /// <summary>
-    /// Devices already dealt with, by id and in order (<c>--worked id,id</c>), before <c>--time</c> is run:
+    /// Devices, tests and objectives already dealt with, by id and in order (<c>--worked id,id</c>), before <c>--time</c> is run:
     /// for a picture of a mission part-way through, which no launch could reach before.
     /// </summary>
     public IReadOnlyList<string> Worked { get; init; } = [];
@@ -578,7 +578,7 @@ public sealed record LaunchOptions
                     }
                     else
                     {
-                        warnings.Add("--worked needs device ids, e.g. --worked terminal.3,terminal.2");
+                        warnings.Add("--worked needs the ids of devices, tests or objectives, e.g. --worked terminal.3,terminal.2");
                     }
 
                     break;

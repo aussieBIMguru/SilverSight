@@ -71,8 +71,8 @@ public sealed class TrialFightTests(ITestOutputHelper output)
             && Stage("the counter", () => To((14.4f, -3f), (5f, -2f)))
             && Stage("the hall", () => To((5f, 2f), (8.6f, 5f)))
             && Stage("the glass", () => To((12.6f, 5.6f), (13.8f, 5.8f)) && Office())
-            && Stage("the office", () => To((12.8f, 6.8f), (16.6f, 6.8f), (21.8f, 4f)) && bot.Use(22.6f, 3f, 1.2f, 3f, () => sim.People.IsOut(ChambersRun.Figure(sim, Trial.QuillHeld)))
-                && bot.Use(22.6f, 5f, 1.2f, 3f, () => sim.Mission.StateOf("save") == ObjectiveState.Done));
+            && Stage("the office", () => To((12.8f, 6.8f), (16.8f, 6.8f), (16.8f, 3.2f), (19.6f, 3.1f)) && bot.Use(20.8f, 2.4f, 1.2f, 3f, () => sim.People.IsOut(ChambersRun.Figure(sim, Trial.QuillHeld)))
+                && bot.Use(20.8f, 3.8f, 1.2f, 3f, () => sim.Mission.StateOf("save") == ObjectiveState.Done));
         log.Add($"  {sim.Mission.Outcome} {sim.Mission.FailedBecause}");
         return new Run(won && sim.Mission.Outcome != MissionOutcome.Failed, where, string.Join(Environment.NewLine, log), (float)(sim.Seconds - from));
     }
