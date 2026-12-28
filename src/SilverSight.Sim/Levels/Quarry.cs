@@ -31,6 +31,12 @@ public static partial class Quarry
     /// <summary>How wide the haul road is, how long each ramp of it, and how long the landing at its head.</summary>
     public const float RoadWide = 6f, RampLong = 34f, LandingLong = 7f;
 
+    /// <summary>
+    /// How many lengths a ramp is cut into. Each has a bank along its open side, level with its own higher
+    /// end: ground that slopes along an open side leaves a gap under it that can be seen through.
+    /// </summary>
+    private const int RampPieces = 10;
+
     /// <summary>How high the rock stands round the outside of the land.</summary>
     private const float EdgeHigh = 5f;
 
@@ -119,7 +125,7 @@ public static partial class Quarry
         float head = outerIsNorth ? middle - long2 : middle + long2 - LandingLong;
         float from = outerIsNorth ? head + LandingLong : middle - long2, slope = (outerIsNorth ? -Step : Step) / RampLong;
         rooms.Add(b.Box($"{id}.landing", head, r0, head + LandingLong, r1, y + Step, top, Rock, Open));
-        rooms.Add(b.Box($"{id}.ramp", from, r0, from + RampLong, r1, outerIsNorth ? y + Step : y, top, Rock, room => Open(room) with { FloorGradient = new Vector2(slope, 0f) }));
+        Ramp(b, rooms, $"{id}.ramp", from, r0, outerIsNorth ? y + Step : y, slope);
     }
 
     /// <summary>The road's last length, off the lowest bench: along the floor's north side, down towards the east.</summary>
@@ -130,8 +136,18 @@ public static partial class Quarry
         b.Change("floor", room => room with { Outline = [new(x0, z0 + RoadWide), new(x1, z0 + RoadWide), new(x1, LandZ - FloorIn), new(x0, LandZ - FloorIn)] });
         float top = RimY + EdgeHigh;
         rooms.Add(b.Box("floor.landing", x0, z0, x0 + LandingLong, z0 + RoadWide, LowY, top, Rock, Open));
-        rooms.Add(b.Box("floor.ramp", x0 + LandingLong, z0, foot, z0 + RoadWide, LowY, top, Rock, room => Open(room) with { FloorGradient = new Vector2(-Step / RampLong, 0f) }));
+        Ramp(b, rooms, "floor.ramp", x0 + LandingLong, z0, LowY, -Step / RampLong);
         rooms.Add(b.Box("floor.n", foot, z0, x1, z0 + RoadWide, FloorY, top, Rock, Open));
+    }
+
+    /// <summary>One ramp, in its lengths from west to east.</summary>
+    private static void Ramp(LevelBuilder b, List<string> rooms, string id, float west, float north, float westY, float slope)
+    {
+        const float piece = RampLong / RampPieces;
+        for (int i = 0; i < RampPieces; i++)
+        {
+            rooms.Add(b.Box($"{id}.{i + 1}", west + piece * i, north, west + piece * (i + 1), north + RoadWide, westY + slope * piece * i, RimY + EdgeHigh, Rock, room => Open(room) with { FloorGradient = new Vector2(slope, 0f) }));
+        }
     }
 
     /// <summary>Joins every two pieces of ground that touch.</summary>
@@ -143,7 +159,7 @@ public static partial class Quarry
             {
                 if (Touch(b.RoomOf(rooms[i])!, b.RoomOf(rooms[j])!))
                 {
-                    b.Link(rooms[i], rooms[j], sloping: true);
+                    b.Link(rooms[i], rooms[j]);
                 }
             }
         }

@@ -37,7 +37,7 @@ Driving anything. Flying anything.
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | **The unknowns first:** helicopters that come in, hover, drop men and leave; the launcher; one shot down. And one big open pit measured against the drawing budget | Each has a test; a bare pit is inside the budget in every view | |
+| P0 | **The unknowns first:** helicopters that come in, hover, drop men and leave; the launcher; one shot down. And one big open pit measured against the drawing budget | Each has a test; a bare pit is inside the budget in every view | Done |
 | P1 | The quarry: benches, road, ladders, conveyor, compound; sentries on the way down; objectives | A bot gets down unseen, and copies the bearings, at each clearance | |
 | P2 | The way up: the alarm, the drops, the pickup | Bots get out at each clearance; every objective can be met and failed | |
 | P3 | Sun, dust, rock and plant; theme; voices; the desk | Stills looked at | |
@@ -58,6 +58,8 @@ Driving anything. Flying anything.
 - [ ] Seen on screen, or listed as not seen
 
 ## Progress log
+
+- **P0, the unknowns** (28 Dec 2026). `HelicopterDef`: called by an objective, flies in, hangs there until its men are down, leaves; a rocket brings it down with whoever is on its ropes, and an objective can ask for that. The Anvil launcher: a slow rocket that bursts on what it meets. `HelicopterTests` holds both. The bare pit (160 by 130 m, four steps of 6 m) draws 5,602 flat triangles from its worst view, of 20,000; its p99 is under 1 ms. A sloped piece of ground open along its side leaves a gap under it, so the ramps are cut into lengths with a bank. The last whole suite, before the pit was added: 3,989 of 3,992 passed, one skipped, two failing only because the saved example levels were out of step; those were made again and pass. **Not seen:** a helicopter or a rocket on screen. **Not heard:** the rotor, the launcher.
 
 ## Feedback
 
