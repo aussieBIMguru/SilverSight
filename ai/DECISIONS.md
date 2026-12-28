@@ -375,3 +375,4 @@ Judgement calls, newest at the bottom. To change one, add a new row and mark the
 | D-367 | 28 Dec 2026 | R47 | Can Quill or Pemberton be shot by their captors? | No: guards' rounds pass them by. Anything the player does to them still ends it | One stray round could lose the mission through no fault of the player's; CHAMBERS spares its stage the same way | Claude |
 | D-368 | 28 Dec 2026 | R47 | Can the camera in Pemberton's room be shot out? | No | It is a test of the gadgets, and one round made the Blinker needless | Claude |
 | D-369 | 28 Dec 2026 | R48 | QUARRY's shape | Late sun and dust; quiet on the way down; copying the bearings raises the alarm; a fight on foot back to the rim; helicopters fall only to something heavy found there | Gavin's answers | Gavin |
+| D-370 | 28 Dec 2026 | R48 | Who is on the radio in QUARRY? | The handler and Quill by turns, as the moment asks; Pemberton guides the work on the relay | Gavin's message | Gavin |
