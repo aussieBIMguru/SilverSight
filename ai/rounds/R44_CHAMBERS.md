@@ -91,7 +91,7 @@ After his photograph: a gold wall with a round emblem, slatted timber walls lean
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | The dark, the goggles and a live screen, in a test bay | Seen in stills with and without; the frame is held | |
+| P0 | The dark, the goggles and a live screen, in a test bay | Seen in stills with and without; the frame is held | Done |
 | P1 | The hall and the ring round it, in grey: route, doors, stairs | A scripted player walks it end to end; bench in budget | |
 | P2 | Below ground and the upper floor: people, power, supplies, records, tape, staff | Reaches the last sniper on each clearance | |
 | P3 | The hall's rules: forbidden ground, the rows, the count, the run, the fight | Each can be won, and lost for a reason the screen gives | |
@@ -108,6 +108,15 @@ After his photograph: a gold wall with a round emblem, slatted timber walls lean
 - [ ] Seen on screen, or listed as not seen
 
 ## Progress log
+
+**P0, 28 Dec 2026.** `--bay blackout`: a switch room, a passage of eighteen offices, and a hall with a stage. Cut the power at the breaker, press G.
+
+- **The dark:** every lamp and the rooms' own light go in one moment, but for lamps on a supply of their own, and come back. Broken lamps stay broken. All 49 rooms baked at once took 31 ms, so only those in view are done at once and the rest two a frame: 13 ms at worst in a Debug build. Guards see 6 m in it, unless there is light on you.
+- **The goggles:** the first try showed the room well and the men badly. Bodies now glow, and the furniture doesn't. A lit room burns out through them; a flashbang lasts 1.6 times as long.
+- **The screens:** the man on the stage, live, on both, through a camera that follows him. Worst p99 frame 0.7 ms of 16.7.
+- Looked at as stills, lit, dark and through the goggles. **Not seen:** any of it moving. **Not heard:** the clunk of the power and the click of the goggles, which borrow two sounds the game has.
+- Beams and tracers are drawn by other code and aren't green through the goggles yet: P3, with the fight.
+- 3596 tests, one skipped by design; 0 warnings.
 
 ## Feedback
 

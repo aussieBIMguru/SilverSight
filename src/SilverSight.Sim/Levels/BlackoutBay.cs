@@ -20,11 +20,12 @@ public static class BlackoutBay
     /// <summary>Offices along each side of the passage.</summary>
     public const int OfficesASide = 9;
 
+    private const float HallNorth = -(OfficesASide * (OfficeSize + Wall)) - 24f;
     private const float Top = 3f, HallTop = 9f, OfficeSize = 4f, Wall = 0.2f;
     private static readonly RoomLook Office = new("wall_office", "carpet_grey", "ceiling_panels");
     private static readonly RoomLook Plant = new("concrete_wall", "concrete_floor", "concrete_wall");
     private static readonly RoomLook Panelled = new("wall_panelled", "carpet_grey", "ceiling_plaster");
-    private static readonly Vector3 Warm = new(0.95f, 0.9f, 0.78f), StageBlue = new(0.5f, 0.68f, 1f), Grey = new(0.42f, 0.42f, 0.44f);
+    private static readonly Vector3 Warm = new(0.95f, 0.9f, 0.78f), StageBlue = new(1.7f, 2.1f, 2.8f), Grey = new(0.42f, 0.42f, 0.44f);
     private static readonly DoorDef Swing = new(DoorKind.Swing, "door_wood", OpenSeconds: 0.6f);
 
     /// <summary>Builds the bay. Any trouble the builder had is in <paramref name="problems"/>.</summary>
@@ -58,6 +59,10 @@ public static class BlackoutBay
         b.Mission = new MissionDef("BLACKOUT")
         {
             Goggles = new GogglesDef(),
+            Feed = new LiveFeedDef(new Vector3(1.5f, 1.6f, HallNorth + 10f), "guard.stage")
+            {
+                Screens = [new LiveScreenDef("screen.w", Hall, new Vector3(-6.5f, 4.4f, HallNorth + 0.1f), Vector2.UnitY, 5f), new LiveScreenDef("screen.e", Hall, new Vector3(9.5f, 4.4f, HallNorth + 0.1f), Vector2.UnitY, 5f)],
+            },
             PowerCuts = [new PowerCutDef(Cut) { Breaker = Breaker, Keeps = ["lamp.stage.w", "lamp.stage.e"], Message = "THE LIGHTS ARE OUT" }],
             Loadout = [new LoadoutItem("longacre_s"), new LoadoutItem("crimson8"), new LoadoutItem("flashbang", 4)],
         };
@@ -74,8 +79,8 @@ public static class BlackoutBay
         string hall = b.Box(Hall, west, z1, east, z2, 0f, HallTop, Panelled, Lit);
         b.Doorway(hall, passage, new Vector2(1.5f, southZ - Wall / 2f), 1.8f, 2.3f, Panelled, Swing);
         b.Prop("stage", hall, new Vector3(-5f, 0f, z1), new Vector3(8f, 0.9f, z1 + 4f), "wood_dark");
-        b.Lamp("lamp.stage.w", hall, new Vector3(-3f, 4.2f, z1 + 2.4f), StageBlue, 8f);
-        b.Lamp("lamp.stage.e", hall, new Vector3(6f, 4.2f, z1 + 2.4f), StageBlue, 8f);
+        b.Lamp("lamp.stage.w", hall, new Vector3(-3f, 4.2f, z1 + 4.6f), StageBlue, 9f);
+        b.Lamp("lamp.stage.e", hall, new Vector3(6f, 4.2f, z1 + 4.6f), StageBlue, 9f);
         for (int lamp = 0; lamp < 6; lamp++)
         {
             b.Lamp($"lamp.hall.{lamp}", hall, new Vector3(-8.5f + lamp % 3 * 10f, HallTop - 0.05f, z1 + 8f + lamp / 3 * 9f), Warm, 13f);

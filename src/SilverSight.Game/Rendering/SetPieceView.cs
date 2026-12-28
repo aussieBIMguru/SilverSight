@@ -27,6 +27,9 @@ public sealed class SetPieceView : IDisposable
 
     private readonly Mesh _box;
     private readonly Texture2D _plain, _dark;
+    private readonly Mesh _screen;
+    private readonly LiveScreenDef[] _screens;
+    private readonly int[] _screenRooms;
     private readonly ClockBoardDef[] _boards;
     private readonly TurretDef[] _turrets;
     private readonly FireDef[] _burning, _fires;
@@ -40,6 +43,9 @@ public sealed class SetPieceView : IDisposable
     public SetPieceView(GraphicsDevice device, Level level, TextureSet textures)
     {
         _box = new MeshBuilder().AddBox(new Vector3(-0.5f), new Vector3(0.5f), Color.White, 1f).Upload(device);
+        _screen = ScreenFace(device);
+        _screens = level.Def.Mission?.Feed?.Screens ?? [];
+        _screenRooms = [.. _screens.Select(screen => level.RoomIndex(screen.Room))];
         _plain = textures.Get("gun_steel");
         _dark = textures.Get("gun_black");
         _boards = level.Def.Mission?.Boards ?? [];
@@ -51,6 +57,46 @@ public sealed class SetPieceView : IDisposable
         _readings = new BoardReading[_boards.Length];
         _aims = new (float, float)[_turrets.Length];
         _flameDue = new float[_fires.Length];
+    }
+
+    /// <summary>What the live screens show (<see cref="LiveFeedDef"/>); null and they are dark, as they are in their own picture.</summary>
+    public Texture2D? Feed { get; set; }
+
+    /// <summary>How brightly a screen shows its picture: it is the light in a dark hall. A first guess.</summary>
+    public const float ScreenGlow = 1.7f;
+
+    /// <summary>Whether any live screen hangs in a room in view.</summary>
+    public bool ScreenInView(PortalView inView)
+    {
+        for (int i = 0; i < _screenRooms.Length; i++)
+        {
+            if (_screenRooms[i] >= 0 && inView.IsVisible(_screenRooms[i]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // One face a metre square looking along +Z, with the whole of its picture on it once.
+    private static Mesh ScreenFace(GraphicsDevice device)
+    {
+        static VertexPositionColorTexture At(float x, float y) => new(new Vector3(x, y, 0f), Color.White, new Vector2(x + 0.5f, 0.5f - y));
+        VertexPositionColorTexture a = At(-0.5f, 0.5f), b = At(-0.5f, -0.5f), c = At(0.5f, -0.5f), d = At(0.5f, 0.5f);
+        return new Mesh(device, [a, b, c, a, c, d]);
+    }
+
+    private int DrawScreen(GraphicsDevice device, WorldEffect world, LiveScreenDef screen)
+    {
+        float height = screen.Width * 9f / 16f;
+        Matrix placed = Matrix.CreateRotationY(MathF.Atan2(screen.Faces.X, screen.Faces.Y)) * Matrix.CreateTranslation(screen.Centre.ToXna());
+        int triangles = Draw(device, world, _dark, Matrix.CreateScale(screen.Width + 0.16f, height + 0.16f, 0.06f) * placed, new Vector3(0.3f));
+        world.SetWorld(Matrix.CreateScale(screen.Width, height, 1f) * Matrix.CreateTranslation(0f, 0f, 0.04f) * placed);
+        world.SetTexture(Feed ?? _dark);
+        world.SetTint(new Vector3(Feed is null ? 0.2f : ScreenGlow));
+        world.Draw(device, _screen);
+        return triangles + _screen.TriangleCount;
     }
 
     /// <summary>Takes from the sim what each board reads and where each gun points. Called before every redraw.</summary>
@@ -94,7 +140,7 @@ public sealed class SetPieceView : IDisposable
     public int Draw(GraphicsDevice device, WorldEffect world, Level level, LevelState state, PortalView inView, Func<int, Fog> fogOf)
     {
         int triangles = 0;
-        if (_boards.Length + _turrets.Length == 0)
+        if (_boards.Length + _turrets.Length + _screens.Length == 0)
         {
             return 0;
         }
@@ -107,6 +153,15 @@ public sealed class SetPieceView : IDisposable
             {
                 world.SetFog(fogOf(room));
                 triangles += DrawBoard(device, world, _boards[i], _readings[i]);
+            }
+        }
+
+        for (int i = 0; i < _screens.Length; i++)
+        {
+            if (_screenRooms[i] >= 0 && inView.IsVisible(_screenRooms[i]))
+            {
+                world.SetFog(fogOf(_screenRooms[i]));
+                triangles += DrawScreen(device, world, _screens[i]);
             }
         }
 
@@ -184,5 +239,9 @@ public sealed class SetPieceView : IDisposable
     }
 
     /// <inheritdoc />
-    public void Dispose() => _box.Dispose();
+    public void Dispose()
+    {
+        _box.Dispose();
+        _screen.Dispose();
+    }
 }

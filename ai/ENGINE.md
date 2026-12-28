@@ -104,6 +104,9 @@ Rooms and portals suit buildings; outdoors needs care (BRIEF §14's biggest risk
 | Layer | What it does |
 |---|---|
 | **Baked light** | Each room's lamps are spread over wall, floor and prop vertices at load, with a shadow ray to each lamp. Stored as vertex colour. |
+| **Power cut** | `PowerCutDef` (R44): every lamp in the rooms it names goes out, but for those on a supply of their own, and the rooms' own light drops to a share of itself (`LevelState.AmbientShare`). `GameSim.SetPower` is the one call; a breaker or an objective makes it. The rooms in view are baked again at once and the rest two a frame: 49 at a blow took 31 ms. Guards then see 6 m, unless there is light on you |
+| **Night vision** | `GogglesDef`: done in the world shader, from the same surface and light, so it shows what the dark hides. Bodies get light of their own. Zero leaves every pixel as it was |
+| **Live screens** | `LiveFeedDef`: the level drawn a second time at 144 x 81 from a television camera, once in four redraws, and only while a screen of it is in view |
 | **Portal spill** | The shadow ray walks through portals, so a bright corridor leaks into a dark room through an open doorway. A portal that holds a door passes no baked light: a shut door with light under it would look wrong, and re-baking as it swings would pop. |
 | **Lamps can break** | The sim marks the lamp dead and raises an event; the view re-bakes that room and the rooms its light reached. Darker rooms help you hide. |
 | **Character light** | One colour and one direction sampled from the same function at the chest, eased as they move. |

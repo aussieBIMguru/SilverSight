@@ -88,9 +88,17 @@ public sealed class BenchRun
         new("over the avenue", new N.Vector3(60f, 40f, 10f), 0f, -20f),
     ];
 
+    /// <summary>The views measured in the blackout bay (R44): the hall with its two live screens, which draw it a second time, and the passage.</summary>
+    public static IReadOnlyList<BenchView> BlackoutViews { get; } =
+    [
+        new("hall and live screens, from its back", new N.Vector3(1.5f, 1.7f, -39f), 0f, 4f),
+        new("hall and live screens, close to", new N.Vector3(1.5f, 1.7f, -46f), 0f, 8f),
+        new("passage, end to end", new N.Vector3(1.5f, 1.7f, -1f), 0f, 0f),
+    ];
+
     /// <summary>The views to measure in a bay.</summary>
     public static IReadOnlyList<BenchView> ViewsOf(string? bay) =>
-        bay == SilverSight.Sim.Levels.Streets.Bay ? StreetsViews : bay == SilverSight.Sim.Levels.Raid.Bay ? RaidViews : RigViews;
+        bay == SilverSight.Sim.Levels.Streets.Bay ? StreetsViews : bay == SilverSight.Sim.Levels.Raid.Bay ? RaidViews : bay == SilverSight.Sim.Levels.BlackoutBay.Bay ? BlackoutViews : RigViews;
 
     private readonly IReadOnlyList<BenchView> _views;
     private readonly List<BenchFrame>[] _frames;

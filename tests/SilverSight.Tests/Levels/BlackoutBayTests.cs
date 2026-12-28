@@ -101,6 +101,25 @@ public sealed class BlackoutBayTests
     }
 
     [Fact]
+    public void TheTelevisionCamera_IsKeptOnItsSubject_WhereverHeIs()
+    {
+        Level level = Build();
+        GameSim sim = Bays.NewSim(level, BlackoutBay.Bay, Difficulty.Agent);
+        LiveFeedDef feed = level.Def.Mission!.Feed!;
+        int man = Enumerable.Range(0, level.Figures.Count).Single(i => level.Figures[i].Def.Id == feed.Subject);
+        foreach (float aside in new[] { 0f, 3f, -3f })
+        {
+            sim.Figures.States[man].Position = level.Figures[man].Def.Position + new Vector3(aside, 0f, 0f);
+            Assert.True(SilverSight.Game.Rendering.GamePresenter.FeedPose(sim, feed, out SilverSight.Game.Rendering.CameraPose pose));
+            Vector3 aimed = SilverSight.Sim.Player.Spectator.Forward(pose.Yaw, pose.Pitch);
+            Vector3 chest = sim.Figures.States[man].Position + Vector3.UnitY * feed.AimHeight;
+            Assert.True(Vector3.Dot(aimed, Vector3.Normalize(chest - feed.Lens)) > 0.9999f, $"Off him with him {aside} m aside.");
+        }
+
+        Assert.False(SilverSight.Game.Rendering.GamePresenter.FeedPose(sim, feed with { Subject = "nobody" }, out _));
+    }
+
+    [Fact]
     public void TheGogglesComeDownAndGoUpOnTheGadgetButton_OncePerPress_AndAreSaidOnce()
     {
         GameSim sim = Bays.NewSim(Build(), BlackoutBay.Bay, Difficulty.Agent);

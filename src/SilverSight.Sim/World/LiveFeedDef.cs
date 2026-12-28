@@ -1,0 +1,30 @@
+using System.Numerics;
+
+namespace SilverSight.Sim.World;
+
+/// <summary>
+/// A television camera and the screens that show what it sees, as it happens (CHAMBERS, R44; Gavin: "it
+/// shows the live feed behind as well on it playing"). The picture is the level itself, drawn a second
+/// time from the camera. Only looked at: it stops nobody and no bullet.
+/// </summary>
+/// <param name="Lens">Where the camera's lens is: inside a room.</param>
+/// <param name="Subject">The id of the figure it is kept on. It turns with them as they walk.</param>
+public sealed record LiveFeedDef(Vector3 Lens, string Subject)
+{
+    /// <summary>The screens it is shown on.</summary>
+    public LiveScreenDef[] Screens { get; init; } = [];
+
+    /// <summary>How much it takes in from top to bottom, in degrees: head and shoulders to a whole stage. A first guess.</summary>
+    public float ViewDegrees { get; init; } = 34f;
+
+    /// <summary>How far above their feet it is aimed, in metres.</summary>
+    public float AimHeight { get; init; } = 1.35f;
+}
+
+/// <summary>One screen of a <see cref="LiveFeedDef"/>.</summary>
+/// <param name="Id">Stable name.</param>
+/// <param name="Room">The id of the room it hangs in.</param>
+/// <param name="Centre">The middle of its face.</param>
+/// <param name="Faces">Which way its face looks, in plan (X, Z): a unit vector out from the wall it is on.</param>
+/// <param name="Width">How wide it is, in metres. Its height follows, at sixteen to nine.</param>
+public sealed record LiveScreenDef(string Id, string Room, Vector3 Centre, Vector2 Faces, float Width);

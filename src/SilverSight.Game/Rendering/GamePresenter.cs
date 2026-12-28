@@ -296,6 +296,7 @@ public sealed partial class GamePresenter : IDisposable
         _level.SkyFlash = SkyFlash(sim);
         _level.Whiteout = sim.WhiteoutStrength;
         _level.NightVision = request.FirstPerson ? sim.GogglesDown : 0f;
+        DrawFeed(sim, request.Look);
         _level.WithTheEye = sim.Jumping && request.FirstPerson ? camera.Eye - sim.ViewEye : N.Vector3.Zero;
         _level.Draw(target, camera, request.Look, _lights, sim.Seconds, sim.Figures, _effects, fieldOfView, sim.Guards, sim.Devices, sim.Thrown, sim.Weapons);
         int triangles = _level.TriangleCount;
@@ -337,5 +338,6 @@ public sealed partial class GamePresenter : IDisposable
         _lines.Dispose();
         _setPieces.Dispose();
         _armoury.Dispose();
+        _feed?.Dispose();
     }
 }

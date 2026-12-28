@@ -299,6 +299,9 @@ public sealed record MissionDef(string Title)
     /// <summary>Whole buildings' lights that can be cut (CHAMBERS). Empty for none.</summary>
     public PowerCutDef[] PowerCuts { get; init; } = [];
 
+    /// <summary>A television camera and the screens it is shown on, live (CHAMBERS); null for none.</summary>
+    public LiveFeedDef? Feed { get; init; }
+
     /// <summary>Night vision goggles, on the Gadget button (CHAMBERS); null for none.</summary>
     public GogglesDef? Goggles { get; init; }
 
