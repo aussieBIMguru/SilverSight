@@ -153,7 +153,7 @@ public sealed partial class GameSim
             }
 
             RadioCueDef cue = cues[i];
-            if (cue.AfterSeconds > 0f && cue.WhenDone is string waitsOn)
+            if (cue.AfterSeconds > 0f && (cue.WhenDone ?? cue.OnlyAfter) is string waitsOn)
             {
                 // Counted from the step its objective was first seen done, whoever else is on the air.
                 _cueDue ??= new double[cues.Length];

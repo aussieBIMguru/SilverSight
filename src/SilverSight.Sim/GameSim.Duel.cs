@@ -111,6 +111,8 @@ public sealed partial class GameSim
         FigureState body = Guards.BodyOf(_duelGuard);
         if (!DuelBegun)
         {
+            // Whoever is speaking as the player walks in is heard out, and the scene is as long after it as ever.
+            _duelSceneEnds = SceneWaitsForTheAir() ? Seconds + duel.SceneSeconds : _duelSceneEnds;
             bool begins = duel.SceneSeconds > 0f ? Seconds >= _duelSceneEnds : InDuelRooms() || Guards.DuellistHurt;
             if (PlayerDead || !begins)
             {

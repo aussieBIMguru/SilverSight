@@ -123,7 +123,7 @@ public sealed class UnderworksPlayTests
         BeatSparrow(sim);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("sparrow"));
         Assert.False(sim.Figures.States[Figure(sim, Underworks.Sparrow)].IsDown);
-        Run(sim, 3.5f);
+        Run(sim, Underworks.DoorSeconds + Underworks.SecretSlideSeconds + 0.5f);
         Assert.False(sim.State.DoorLocked[DoorAt(Underworks.SecretDoor)]);
         sim.Guards.Frozen = true;
         WalkerBot walker = new(sim);

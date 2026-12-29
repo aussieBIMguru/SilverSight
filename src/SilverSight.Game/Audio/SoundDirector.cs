@@ -142,6 +142,12 @@ public sealed partial class SoundDirector : IDisposable
     /// </summary>
     public static bool Hunted(GameSim sim, bool alarm)
     {
+        // People are talking, and the theme comes in at the full when they stop: nobody left alive in the rooms before may bring it in early (UNDERWORKS).
+        if (sim.DuelScene)
+        {
+            return false;
+        }
+
         if (alarm)
         {
             return true;

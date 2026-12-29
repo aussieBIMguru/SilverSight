@@ -72,9 +72,15 @@ public sealed partial class GameSim
         }
 
         // A shutter on its motor is not stopped by a hand: once it is going up it goes up (PRISON).
-        if (Doors.Phase(door) is DoorPhase.Opening or DoorPhase.Open && Level.Portals[Level.Doors[door]].Def.Door is { OpenSeconds: > SlowDoorSeconds })
+        if (Doors.Phase(door) is DoorPhase.Opening or DoorPhase.Open && Level.Portals[Level.Doors[door]].Def.Door is { OpenSeconds: > SlowDoorSeconds } slow)
         {
-            Messages.Add(Doors.Phase(door) == DoorPhase.Open ? "IT IS UP" : "IT IS RISING");
+            Messages.Add((Doors.Phase(door) == DoorPhase.Open, slow.Kind == DoorKind.Lift) switch
+            {
+                (true, true) => "IT IS UP",
+                (false, true) => "IT IS RISING",
+                (true, false) => "IT IS OPEN",
+                _ => "IT IS OPENING",
+            });
             return true;
         }
 

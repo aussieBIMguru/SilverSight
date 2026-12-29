@@ -11,7 +11,7 @@ namespace SilverSight.Game.Audio;
 // Sparrow's own. The two riffs at each other's throats, a phrase each, and at last both at once.
 //   Hook:  a run down in threes against the four, which nothing else in the score does.
 //   Riffs: Eaglet's as it was written, in D; Sparrow's answers it, in D as well, up on the lead.
-//   Pace:  190, the quickest there is, forty bars, a kick on every beat and no rest anywhere.
+//   Pace:  190, forty bars, a kick on every beat and no rest anywhere.
 // Ours; they quote nobody's music. Not heard yet.
 public static partial class Music
 {

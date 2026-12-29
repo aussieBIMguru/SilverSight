@@ -72,6 +72,14 @@ internal sealed class UnderworksWholeRun
 
     private bool Open(Vector2 door) => !_sim.State.DoorLocked[Devices.DoorNear(_sim.Level, door)];
 
+    /// <summary>Stands and looks out until a door is far enough open to go through.</summary>
+    private bool WaitFor(Vector2 door, float most)
+    {
+        bool Through() => _sim.State.DoorOpen[Devices.DoorNear(_sim.Level, door)] >= DoorRules.BlocksBodiesBelow;
+        _bot.Hold(most + 2f, Through);
+        return !_sim.PlayerDead && Through();
+    }
+
     private bool All()
     {
         // By way of the vest at the post.
@@ -132,7 +140,7 @@ internal sealed class UnderworksWholeRun
 
         _bot.Hold(Underworks.ReadyDoorSeconds + 3f, () => Open(Underworks.ReadyDoor));
         Next("the ready room");
-        return Go((266f, 66f), (270.5f, 66f), (272.6f, 62f), (274.4f, 62f), (276f, 62f), (276f, 66f)) && Sparrow() && Out();
+        return Go((266f, 66f), (270.5f, 66f), (272.6f, 62f), (274.4f, 62f), (276f, 62f), (276f, 66f)) && WaitFor(Underworks.ArenaDoor, Underworks.ArenaDoorSeconds) && Sparrow() && Out();
     }
 
     /// <summary>The key off whoever has it, the lock, and the prisoner behind it.</summary>
@@ -166,7 +174,11 @@ internal sealed class UnderworksWholeRun
             return false;
         }
 
-        _bot.Hold(5f, () => Open(Underworks.SecretDoor));
+        if (!WaitFor(Underworks.SecretDoor, Underworks.DoorSeconds + Underworks.SecretSlideSeconds))
+        {
+            return false;
+        }
+
         WalkerBot walker = new(_sim);
         walker.WalkTo(288f, 90f, seconds: 10f);
         walker.WalkTo(288f, 105f, seconds: 10f);

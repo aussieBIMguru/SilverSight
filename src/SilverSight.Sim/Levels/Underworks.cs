@@ -47,14 +47,14 @@ public static partial class Underworks
 
     private static readonly DoorDef Steel = new(DoorKind.Slide, "door_metal", 0.6f, 0f);
 
-    /// <summary>In the caves: enough to see the shape of a place by, and the work lamps do the rest.</summary>
+    /// <summary>In the caves: barely enough to see the shape of a place by, and the work lamps stand in pools of their own (Gavin, 29 Dec 2026: "somewhat moody").</summary>
     private static RoomDef InRock(RoomDef room) => room with
     {
-        Ambient = new Vector3(0.34f, 0.36f, 0.42f), Fog = new FogDef(new Vector3(0.03f, 0.036f, 0.046f), 16f, 85f), TextureMetres = 4f, LightCell = 2f, Echo = 0.85f,
+        Ambient = new Vector3(0.21f, 0.23f, 0.29f), Fog = new FogDef(new Vector3(0.018f, 0.022f, 0.03f), 12f, 75f), TextureMetres = 4f, LightCell = 2f, Echo = 0.85f,
     };
 
     /// <summary>In a chasm: black before its walls are half way down.</summary>
-    private static RoomDef Deep(RoomDef room) => InRock(room) with { Ambient = new Vector3(0.34f, 0.38f, 0.48f), Fog = new FogDef(new Vector3(0.012f, 0.015f, 0.022f), 8f, 60f), LightCell = 6f, TextureMetres = 5f };
+    private static RoomDef Deep(RoomDef room) => InRock(room) with { Ambient = new Vector3(0.2f, 0.24f, 0.33f), Fog = new FogDef(new Vector3(0.012f, 0.015f, 0.022f), 8f, 60f), LightCell = 6f, TextureMetres = 5f };
 
     /// <summary>In the finished rooms: lit like an office, and as cheerful.</summary>
     private static RoomDef InShelter(RoomDef room) => room with

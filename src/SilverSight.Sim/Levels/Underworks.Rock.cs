@@ -11,7 +11,7 @@ public static partial class Underworks
     /// <summary>How near a doorway, and how near anywhere somebody stands, rock may be grown, in metres.</summary>
     private const float ClearOfDoors = 2f, ClearOfPeople = 1.6f;
 
-    private static readonly Vector3 WorkLight = new(1.5f, 1.15f, 0.72f), StripLight = new(0.92f, 0.98f, 0.94f), GrowLight = new(1.15f, 0.55f, 1.05f), Warning = new(1.15f, 0.22f, 0.12f), Morning = new(1.3f, 1.1f, 0.85f), DeepGlow = new(0.2f, 0.34f, 0.52f);
+    private static readonly Vector3 WorkLight = new(1.5f, 1.05f, 0.58f), FloodLight = new(1.05f, 1.15f, 1.3f), StripLight = new(0.92f, 0.98f, 0.94f), GrowLight = new(1.15f, 0.55f, 1.05f), Warning = new(1.15f, 0.22f, 0.12f), Morning = new(1.3f, 1.1f, 0.85f), DeepGlow = new(0.2f, 0.34f, 0.52f);
 
     /// <summary>Which wall of a room a run of rock is along.</summary>
     private enum Wall
@@ -215,6 +215,11 @@ public static partial class Underworks
             b.Prop($"arena.block.{i + 1}.cap", ArenaFar, new Vector3(x - 0.06f, LowerY + SparrowBlockHigh, z - 0.06f), new Vector3(x + SparrowBlockDeep + 0.06f, LowerY + SparrowBlockHigh + 0.12f, z + SparrowBlockWide + 0.06f), "hazard_stripes", 0.8f);
         }
 
+        // Lips of rock round the door nobody admits to, of the kind there is all along the wall: its edges are lost among them.
+        b.Prop("arena.secret.w", ArenaNear, new Vector3(286.1f, LowerY, 85.55f), new Vector3(287.04f, LowerY + 3.5f, 86f), Stone, 3f);
+        b.Prop("arena.secret.e", ArenaNear, new Vector3(288.96f, LowerY, 85.6f), new Vector3(289.8f, LowerY + 4.2f, 86f), Stone, 3f);
+        b.Prop("arena.secret.top", ArenaNear, new Vector3(287.04f, LowerY + 2.56f, 85.7f), new Vector3(288.96f, LowerY + 3.3f, 86f), Stone, 3f);
+
         // A wall of rock across most of each alcove: in at the far end, and out of sight.
         b.Prop("arena.alcove.n", AlcoveNorth, new Vector3(314f, LowerY, 51.4f), new Vector3(321.6f, LowerY + 4f, 52f), Stone, 3f);
         b.Prop("arena.alcove.s", AlcoveSouth, new Vector3(314f, LowerY, 86f), new Vector3(321.6f, LowerY + 4f, 86.6f), Stone, 3f);
@@ -225,13 +230,14 @@ public static partial class Underworks
     }
 
     /// <summary>A lamp on a stand, of the kind left where people are still building.</summary>
-    private static void WorkLamp(LevelBuilder b, string room, float x, float z, float reach = 17f, float bright = 2.2f)
+    private static void WorkLamp(LevelBuilder b, string room, float x, float z, float reach = 12.5f, float bright = 2f)
     {
         float y = b.RoomOf(room)!.FloorY;
         string id = $"{room}.lamp.{x:0}.{z:0}";
         b.Prop($"{id}.foot", room, new Vector3(x - 0.3f, y, z - 0.3f), new Vector3(x + 0.3f, y + 0.08f, z + 0.3f), "metal_panel", 0.6f);
         b.Prop($"{id}.post", room, new Vector3(x - 0.04f, y + 0.08f, z - 0.04f), new Vector3(x + 0.04f, y + 2.1f, z + 0.04f), "metal_panel", 0.4f);
-        b.Prop($"{id}.head", room, new Vector3(x - 0.24f, y + 2.1f, z - 0.24f), new Vector3(x + 0.24f, y + 2.4f, z + 0.24f), "lamp_white_glow", 0.5f);
+        // Scenery, as a thing in a glowing texture is only drawn alight as that: the head used to look switched off.
+        b.Scenery($"{id}.head", room, new Vector3(x - 0.24f, y + 2.1f, z - 0.24f), new Vector3(x + 0.24f, y + 2.4f, z + 0.24f), "lamp_white_glow", 0.5f);
         b.BareLamp(id, room, new Vector3(x, y + 2.75f, z), WorkLight * bright, reach);
     }
 
@@ -247,6 +253,9 @@ public static partial class Underworks
         {
             WorkLamp(b, room, x, z);
         }
+
+        // And a small one by the way on out of the great cavern, which was in the dark between two others.
+        WorkLamp(b, GreatFar, 222.9f, 63.6f, reach: 8f, bright: 1.7f);
 
         // Something a long way down in every chasm, so that it is a drop and not a black floor; and a little up under the roofs.
         foreach ((string room, float x, float z, float y, float reach) in ((string, float, float, float, float)[])
@@ -270,12 +279,13 @@ public static partial class Underworks
         }
 
         // The arena is lit from its roof, floodlights that somebody turned on for it.
-        foreach ((string room, float x, float z) in ((string, float, float)[])[(ArenaNear, 287f, 61f), (ArenaNear, 287f, 76f), (ArenaFar, 309f, 61f), (ArenaFar, 309f, 76f)])
+        // The far side is the brighter of the two, and its back wall with it: whoever is over there has to be seen.
+        foreach ((string room, float x, float z, float bright, float reach) in ((string, float, float, float, float)[])[(ArenaNear, 287f, 61f, 1.9f, 17f), (ArenaNear, 287f, 76f, 1.9f, 17f), (ArenaFar, 311f, 61f, 2.7f, 23f), (ArenaFar, 311f, 76f, 2.7f, 23f)])
         {
             float roof = b.RoomOf(room)!.CeilingY;
-            b.Prop($"{room}.flood.{z:0}", room, new Vector3(x - 0.8f, roof - 4.2f, z - 0.3f), new Vector3(x + 0.8f, roof - 4f, z + 0.3f), "lamp_white_glow", 1f);
+            b.Scenery($"{room}.flood.{z:0}", room, new Vector3(x - 0.8f, roof - 4.2f, z - 0.3f), new Vector3(x + 0.8f, roof - 4f, z + 0.3f), "lamp_white_glow", 1f);
             b.Prop($"{room}.flood.{z:0}.arm", room, new Vector3(x - 0.05f, roof - 4f, z - 0.05f), new Vector3(x + 0.05f, roof, z + 0.05f), "metal_panel", 0.5f);
-            b.BareLamp($"{room}.flood.{z:0}.light", room, new Vector3(x, roof - 5f, z), WorkLight * 2.6f, 24f);
+            b.BareLamp($"{room}.flood.{z:0}.light", room, new Vector3(x, roof - 5f, z), FloodLight * bright, reach);
         }
 
         // Daylight, down the shaft.

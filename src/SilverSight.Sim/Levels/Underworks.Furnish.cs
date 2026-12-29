@@ -139,7 +139,7 @@ public static partial class Underworks
         new Fitter(b, HallSouth).Strips(StripLight, 7f, (58.3f, 17f), (58.3f, 23f), (58.3f, 29f)).Solid(56.35f, 17f, 56.8f, 20.6f, 0.45f, "slat_timber", 1f).Hang(Wall.West, 18.8f, 1.3f, 1f, 2.4f, "poster_haven")
             .Hang(Wall.South, 58.3f, 1.2f, 1.2f, 2.3f, "floor_plan").Solid(59.8f, 21.6f, 60.28f, 24.6f, 1.9f, "lockers", 1.9f).Show(56.35f, 14f, 56.6f, 32.9f, 2.75f, 3f, "pipes", 1f);
 
-        Fitter bunks = new Fitter(b, Bunks).Strips(StripLight * 0.8f, 7.5f, (64f, 7.5f), (70f, 7.5f)).Desk(72.9f, 3.1f, 73.9f, 4.4f, "papers_loose").Chair(72.4f, 3.7f, Wall.West).Hang(Wall.East, 7.4f, 1.3f, 1f, 2.4f, "poster_haven")
+        Fitter bunks = new Fitter(b, Bunks).Strips(StripLight * 0.8f, 7.5f, (64f, 7.5f), (70f, 7.5f)).Desk(72.9f, 3.1f, 73.9f, 4.4f, "papers_loose").Chair(72.4f, 3.7f, Wall.West).Hang(Wall.East, 10f, 1.3f, 1f, 2.4f, "poster_haven")
             .Solid(73.5f, 5.4f, 73.98f, 8.4f, 1.9f, "lockers", 1.9f);
         foreach (float x in (float[])[61.2f, 63.1f, 65f, 68.2f, 70.1f])
         {
@@ -171,7 +171,7 @@ public static partial class Underworks
         new Fitter(b, GuardRoom).Strips(StripLight, 7.5f, (126.5f, 31.6f)).Desk(121.6f, 34f, 123.6f, 34.9f, "papers_loose").Desk(127.2f, 33.9f, 129.8f, 34.8f).Show(127.6f, 34.4f, 129.4f, 34.75f, 0.8f, 1.4f, "monitors", 1.1f).Chair(128.4f, 33.4f, Wall.North)
             .Solid(131.5f, 28.8f, 131.98f, 32.2f, 1.9f, "lockers", 1.9f).Hang(Wall.West, 31.6f, 1.2f, 1.1f, 2.1f, "key_board");
 
-        // The white room. One chair, one lamp, a steel table and a drain: nothing is shown being used.
+        // The white room. One lamp over whoever is kept there, a steel table, a drain, and a chair by the wall for somebody to watch from: nothing is shown being used.
         new Fitter(b, Lab).Strips(StripLight * 1.2f, 8f, (141.6f, 24f), (145f, 28.6f)).Show(LabSeat.X - 0.7f, LabSeat.Z - 0.4f, LabSeat.X + 0.1f, LabSeat.Z + 0.4f, 3.05f, 3.2f, "lamp_white_glow", 0.8f)
             .Solid(143.2f, 19.6f, 145.6f, 20.6f, 0.86f, "metal_panel", 1.2f).Show(143.5f, 19.8f, 145.3f, 20.4f, 0.86f, 0.88f, "bench_clutter", 1f).Solid(140f, 17.62f, 144.4f, 18.1f, 2f, "shelf_medicine", 1f)
             .Show(146.8f, 21.2f, 147.6f, 22f, 0.005f, 0.02f, "vent_grille", 0.8f).Hang(Wall.North, 146.4f, 1f, 1.2f, 2f, "trial_xray").Solid(151f, 25f, 151.95f, 28.4f, 1f, "metal_panel", 1f).Solid(150.9f, 18f, 151.6f, 18.8f, 1.5f, "monitors_dark", 1.5f).Chair(148.4f, 28.8f, Wall.South);
@@ -223,8 +223,17 @@ public static partial class Underworks
             planning.Chair(x, 62.8f, Wall.North).Chair(x, 67f, Wall.South);
         }
 
-        // The racks. The one the plans are on is the one with every light lit.
-        new Fitter(b, Servers).Strips(StripLight * new Vector3(0.8f, 0.95f, 1.1f), 8f, (254f, 60f), (260f, 66f), (265.6f, 60f), (265.6f, 71f), (254f, 72f)).Racks(255.4f, 64f, 73f).Racks(258.4f, 57.4f, 62.4f).Racks(258.4f, 69f, 73f).Racks(262.05f, 57.4f, 62.4f)
+        // The racks. The one the plans are on is the one with every light lit, in rows along the side it is worked from.
+        Fitter servers = new(b, Servers);
+        foreach (float up in (float[])[0.4f, 0.75f, 1.55f, 1.9f])
+        {
+            for (float z = 64.6f; z < 67.4f; z += 0.35f)
+            {
+                servers.Show(262f, z, 262.03f, z + 0.16f, up, up + 0.05f, "lamp_green_glow", 0.4f);
+            }
+        }
+
+        servers.Strips(StripLight * new Vector3(0.8f, 0.95f, 1.1f), 8f, (254f, 60f), (260f, 66f), (265.6f, 60f), (265.6f, 71f), (254f, 72f)).Racks(255.4f, 64f, 73f).Racks(258.4f, 57.4f, 62.4f).Racks(258.4f, 69f, 73f).Racks(262.05f, 57.4f, 62.4f)
             .Racks(262.05f, 64.4f, 67.6f).Racks(262.05f, 69.6f, 73f).Solid(266.9f, 57f, 267.95f, 63f, 0.78f, "metal_panel", 1f).Show(267.4f, 57.4f, 267.9f, 62.6f, 0.78f, 1.4f, "monitors", 1.1f);
         b.BareLamp("server.glow", Servers, ServerAt + new Vector3(-0.8f, 0.4f, 0f), new Vector3(0.3f, 1.2f, 0.6f), 3.6f);
         new Fitter(b, ServersBack).Strips(StripLight * 0.6f, 6f, (260f, 79f)).Crate(256.4f, 80.6f, 1.1f, 5f).Crate(262.6f, 80.4f, 1.2f, -8f);

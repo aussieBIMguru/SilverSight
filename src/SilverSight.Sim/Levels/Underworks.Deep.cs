@@ -95,7 +95,7 @@ public static partial class Underworks
         b.Box(ArenaFar, 304f, 52f, 324f, 86f, y, roof, Rock, InRock);
         b.Box(AlcoveNorth, 314f, 46f, 324f, 52f, y, y + 4f, Rock, InRock);
         b.Box(AlcoveSouth, 314f, 86f, 324f, 92f, y, y + 4f, Rock, InRock);
-        b.Doorway(Ready, ArenaNear, ArenaDoor, 2f, 2.6f, Frame, Steel);
+        b.Doorway(Ready, ArenaNear, ArenaDoor, 2f, 2.6f, Frame, Steel with { Locked = true });
         b.Link(ArenaNear, ArenaPit);
         b.Link(ArenaPit, ArenaFar);
         b.Link(ArenaFar, AlcoveNorth);
@@ -118,7 +118,7 @@ public static partial class Underworks
         b.Link(last, Shaft, sloping: true);
         b.Link(Shaft, Light);
         b.Ladder("out", Shaft, new Vector2(287.4f, 122f), new Vector2(288.6f, 122f), ShaftY, LightY, "ladder");
-        b.Doorway(ArenaNear, Hidden, SecretDoor, 2f, 2.6f, Frame, new DoorDef(DoorKind.Slide, Stone, 2.4f, 0f, Locked: true));
+        b.Doorway(ArenaNear, Hidden, SecretDoor, 2f, 2.6f, Rock, new DoorDef(DoorKind.Slide, Stone, SecretSlideSeconds, 0f, Locked: true));
     }
 
     /// <summary>Up in the wood beyond the mansion's wall, with the sun coming up.</summary>

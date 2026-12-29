@@ -99,7 +99,7 @@ public static partial class StoryBook
             "A list of four hundred names, a bed to each. Every one has paid. None of them has been told what for.",
             "They have made up the beds already. Somebody will have a list of who sleeps where, and will keep it by the beds. O.")
         {
-            NotedAt = (0, "On the wall of every room they have finished: a circle, cut by one line."),
+            NotedAt = (0, "Painted on the walls down there, a yard across: a circle, cut by one line."),
         },
         null, null, null, null, null, null, null,
     ];
