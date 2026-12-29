@@ -835,6 +835,7 @@ public sealed partial class SoundDirector : IDisposable
         _walked = [];
         _lastCopy = 0f;
         _lastTerminal = _lastSelected = -1;
+        HushRetreat();
 
         // A new place: its theme from the top, calm.
         LevelMusic(false);

@@ -388,7 +388,7 @@ Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
 - **Leaving the computer late** (all four lots already come) still means a second minute with nobody in it. It is only a wait, and nothing is gained by it; spare men would fix it.
 - **The capture's music, and the engines, go on under the report** until it is left, as every level's theme does. To judge by ear.
 - **How hard the quiet hold is for a person** isn't known: only a planner that sees ahead has crossed it.
-- **RETREAT or CELLS must put Eaglet's page right:** it says "missing in action" from PLANE on.
+- **CELLS must put Eaglet's page right:** it says "missing in action" from PLANE on. Through RETREAT, which is Sparrow's and years before, that is still true.
 
 ## From R51 (AIRPORT)
 

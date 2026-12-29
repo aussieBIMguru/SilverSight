@@ -33,7 +33,7 @@ What Act Two is, what each mission asks for, and what has to be built. The plot 
 | 10 | **AIRPORT** ◆ | A terminal, then behind the scenes | New hall; SHIPYARD, TOWER | Radar and scanner. [R51](rounds/R51_AIRPORT.md) |
 | 11 | **PLANE** ◆ | The Meridian's own large cargo plane, in flight (Gavin, 29 Dec 2026, in AIRPORT's brief; for a day it was the airliner) | TRAIN, FREIGHTER | |
 | | **Part 3: The other side** | | | |
-| 12 | **RETREAT** ◆ | A tropical island, a few years ago | CAVES' beach by day, JUNGLE | |
+| 12 | **RETREAT** ◆ | A tropical island, a few years ago | JUNGLE's plants, CAVES' yard | Coconut. [R53](rounds/R53_RETREAT.md) |
 | 13 | **CELLS** ◆ | The Meridian's prison | PRISON | |
 | 14 | **BASE** ◆ | The base over it | LAIR, COUNTDOWN | |
 | 15 | **SURFACE** ◆ | Arctic ravines in a storm | SUMMIT, JUNGLE's shape | |
@@ -58,7 +58,7 @@ Each column adds to the ones before it. The tasks are Gavin's; which clearance e
 | 9 | UNDERWORKS | Copy the plans off the server; beat the assassin; get out | Disable both communication relays | Rescue all three prisoners (all Gavin, 29 Dec 2026) |
 | 10 | AIRPORT | Get the case through customs; tag the three couriers, who are the hijackers; draw no weapon in public; harm no traveller or staff; board the plane | Tag the couriers' three marked bags | Tag nobody by mistake (all Gavin, 29 Dec 2026) |
 | 11 | PLANE | Three junction boxes, a photograph of the cold cases, the side door, the flight deck | The hold unseen | The files in the cabin at the tail |
-| 12 | RETREAT | Collect the dead drop; reach the headland | Signal the Registry before they land | Drop the beach party unseen |
+| 12 | RETREAT | The wireless and the chair; arm yourself at the cabin; reach the safe house; free the three who keep it; the long room | Blow up their two landing boats | Bring down the mast that jams the radio (all Gavin, 29 Dec 2026) |
 | 13 | CELLS | Get out of the cell block; recover your gear | Free the other prisoners | No alarm before you're armed |
 | 14 | BASE | Collect Sparrow's intel; reach the surface | Sabotage the base's systems; disable security | Leave nothing that points to Sparrow |
 | 15 | SURFACE | Disable the three relays; enter the bunker | Destroy the helicopters' fuel | No alarm at the last relay |
@@ -84,7 +84,7 @@ Gavin's words set each one. "To settle" is what to ask him before its round file
 | 9 UNDERWORKS | Loud from the second room: caves and finished shelter by turns, men on ropes over ravines, the server, then Sparrow across a chasm for three rounds and out by a door nobody admits to opening | Settled: [R50](rounds/R50_UNDERWORKS.md) |
 | 10 AIRPORT | The gun is in the suitcase, and the suitcase has to go through customs while Quill has their scanner blind. Read the crowd with the radar's beep and scan a face to tag it. Two go quietly; the third shoots his way out, and it becomes a chase through baggage to a cargo plane already moving | Settled: [R51](rounds/R51_AIRPORT.md). No count of scans: a wrong one raises suspicion |
 | 11 PLANE | Built ([R52](rounds/R52_PLANE.md)) to Gavin's own brief of 29 Dec 2026. Quietly through the hold, three junction boxes and a photograph; a minute in a lavish cabin at the tail (Covert); three bays of seats; Quill lets go of the side door; nobody on the flight deck but the voice behind you | Settled: shots do nothing to the hull, and a grenade loses the plane |
-| 12 RETREAT | Title card: "A few years ago". A phone call, a dead drop in the villa, then beach, palms and rocks to the headland. Sparrow's own guns: the Wren and the Halden | How much is a holiday before it's a fight? |
+| 12 RETREAT | Built ([R53](rounds/R53_RETREAT.md)) to Gavin's own brief of 29 Dec 2026. A deck chair and a wireless; the run home unarmed; Sparrow's Wren and two of Quill's coconuts; falls, a rope bridge, caves; three helicopters that put men down and go; the house behind the water; an offer at gunpoint | Settled: the holiday lasts until the music breaks up |
 | 13 CELLS | Quiet out of the cell block with Sparrow opening doors, then armed and loud. PRISON's shape, a colder look | Which doors Sparrow opens and which are yours |
 | 14 BASE | Up through the works to the ice. **Drone guns** ◆ guard the ways up until security is disabled; the first is met alone, in a long corridor with cover. ◇ Sparrow talks you through it and understands the plan as you do | One continuous climb, or a hub with three jobs? |
 | 15 SURFACE | Ravines, whiteouts, patrols, men roping in; a relay at each stage; the bunker door | Longer than SUMMIT? A vehicle to hide behind? |
@@ -191,7 +191,7 @@ Ordered by when it is first needed. "Has" is what Act One already built.
 | Men who hang over a drop | UNDERWORKS (built, R50) | SUBWAY's rope drop | Stopping part way and firing; the long fall and the scream |
 | Reading a crowd | AIRPORT | Civilians, small talk | The radar, the tag, a false tag |
 | A side door that pulls people out | PLANE | Built in R52 (`BlowoutDef`) | Took the place of shots through a hull, which Gavin ruled out |
-| Playing as someone else | RETREAT | | Hands, voice, dossier and loadout by mission |
+| Playing as someone else | RETREAT | Built in R53: `MissionDef.Agent`, Sparrow's hands and riff | Hands, dossier and loadout by mission; Sparrow says nothing |
 | Drone guns | BASE | `TurretDef` (COUNTDOWN's booth guns): turns, watches you, fires at a figure it is ordered to | Firing at **you** by its own sight; being shot out; a tripod; switching off; whose side it is on. Today it never fires at the player and can't be broken, so COUNTDOWN's stay as they are by default |
 | Doors opened for you | CELLS | Unlocks on an objective | On a voice line |
 | Turning missiles | BUNKER | Launch terminals that buy time | A count for each missile |

@@ -35,6 +35,9 @@ public sealed record MoverDef(string Props, float Seconds)
     /// <summary>True if the props are gone when the move ends: a crate that bursts where it lands.</summary>
     public bool GoneAfter { get; init; }
 
+    /// <summary>With <see cref="GoneAfter"/>, true for something that is only out of sight, and doesn't burst: a boat gone round a point.</summary>
+    public bool Quietly { get; init; }
+
     /// <summary>The ids of figures who are not in the level until the move ends: whoever came in the car.</summary>
     public string[] Brings { get; init; } = [];
 

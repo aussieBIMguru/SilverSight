@@ -158,7 +158,7 @@ public static partial class Retreat
         s.Show("chair.back", x + 0.3f, z - 0.35f, x + 0.42f, z + 0.35f, 0.35f, 1.1f, "awning_green", 0.7f);
         s.Show("chair.rail.north", x - 0.65f, z - 0.42f, x + 0.5f, z - 0.35f, 0f, 0.45f, "wood_polished", 1f);
         s.Show("chair.rail.south", x - 0.65f, z + 0.35f, x + 0.5f, z + 0.42f, 0f, 0.45f, "wood_polished", 1f);
-        b.Seat(new SeatDef(DeckChair, room, s.On(x, z), 90f) { Gives = TheCall, GivesSeconds = HolidaySeconds, GivesMessage = "THE MUSIC BREAKS UP" });
+        b.Seat(new SeatDef(DeckChair, room, s.On(x, z), 90f) { Gives = TheCall, GivesSeconds = HolidaySeconds, GivesAfter = "wireless", GivesMessage = "THE MUSIC BREAKS UP" });
 
         // The wireless, on a crate within reach.
         s.Must("wireless.crate", x - 0.4f, z + 1.5f, x + 0.3f, z + 2.2f, 0.6f, "crate_wood", 0.7f);

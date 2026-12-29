@@ -50,8 +50,8 @@ public static partial class Sounds
 
 public sealed partial class SoundDirector
 {
-    /// <summary>How far a wireless and falling water are heard, in metres, and how loud each is at its nearest. First guesses.</summary>
-    public const float WirelessMetres = 34f, WirelessVolume = 0.6f, WaterfallMetres = 46f, WaterfallVolume = 0.5f;
+    /// <summary>How far a wireless is heard, in metres; how loud it and falling water are at their nearest; and how much of a fall is left through a shut door. First guesses.</summary>
+    public const float WirelessMetres = 34f, WirelessVolume = 0.6f, WaterfallVolume = 0.5f, MuffledShare = 0.35f;
 
     private float _wireless, _waterfall;
     private bool _wirelessWasOn;
@@ -76,13 +76,19 @@ public sealed partial class SoundDirector
     public static bool WirelessPlaying(GameSim sim) =>
         sim.Level.Def.Mission?.Wireless is WirelessDef wireless && sim.Mission.StateOf(wireless.From) == ObjectiveState.Done && sim.Mission.StateOf(wireless.Until) != ObjectiveState.Done;
 
-    /// <summary>How loud falling water is to the player, 0 to 1: the nearest of the level's spray. Pure.</summary>
+    /// <summary>How loud falling water is to the player, 0 to 1: the loudest of the level's falls, by the way its sound has to come to them. Pure.</summary>
     public static float WaterfallNear(GameSim sim)
     {
         float most = 0f;
-        foreach (MistDef mist in sim.Level.Def.Mists)
+        IReadOnlyList<MistDef> mists = sim.Level.Def.Mists;
+        for (int i = 0; i < mists.Count; i++)
         {
-            most = MathF.Max(most, Nearness(N.Vector3.Distance(sim.Player.Position, mist.Position), WaterfallMetres));
+            MistDef mist = mists[i];
+            if (mist.HeardMetres > 0f && N.Vector3.Distance(sim.Player.Eye, mist.Position) < mist.HeardMetres)
+            {
+                SoundPlacement heard = Place(sim.Level, sim.State, mist.Position, mist.HeardMetres, sim.Player.Eye, sim.Level.FindRoom(sim.Player.Eye, sim.Player.Room), sim.Player.Yaw);
+                most = MathF.Max(most, heard.Muffled ? heard.Volume * MuffledShare : heard.Volume);
+            }
         }
 
         return most;
@@ -113,7 +119,9 @@ public sealed partial class SoundDirector
 
         _wirelessWasOn = on;
         _wireless += ((on ? Nearness(N.Vector3.Distance(sim.Player.Position, set), WirelessMetres) : 0f) - _wireless) * ease;
-        _player.SetLoop(Music.RetreatWireless, _wireless * WirelessVolume * _duck);
+
+        // It is the mission's music while it plays, so whoever has turned the music off doesn't get it either.
+        _player.SetLoop(Music.RetreatWireless, MusicOn ? _wireless * WirelessVolume * _duck : 0f);
         _waterfall += (WaterfallNear(sim) - _waterfall) * ease;
         _player.SetLoop(Sounds.Waterfall, _waterfall * WaterfallVolume * _duck);
     }

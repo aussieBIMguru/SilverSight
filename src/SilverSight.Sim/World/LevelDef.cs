@@ -303,6 +303,9 @@ public sealed record SeatDef(string Id, string Room, Vector3 Position, float Yaw
     /// <summary>Seconds sat here before <see cref="Gives"/> is handed over. A first guess.</summary>
     public float GivesSeconds { get; init; } = 2.5f;
 
+    /// <summary>The id of an objective that has to be done before those seconds begin to count, or null: nobody breaks in on music that isn't playing (RETREAT).</summary>
+    public string? GivesAfter { get; init; }
+
     /// <summary>What the screen says as it is handed over; empty for the plain words.</summary>
     public string GivesMessage { get; init; } = string.Empty;
 }

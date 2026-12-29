@@ -129,9 +129,10 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 
 ### Part 3: The other side
 
-**12. RETREAT.** ◆ *A few years ago.* You are Sparrow, on a beach, on leave. The Registry rings: the Meridian is coming, and you are to let them have you, but it has to look real.
-- *Turn:* on the last headland a man thanks you for the exercise and mentions the snipers. "You agree to our terms? Fantastic. Welcome to the Meridian, Sparrow."
-- His back is to the sun. Whoever has CHAMBERS' evidence sees his face, and knows it: the man from the council. ◆
+**12. RETREAT.** ◆ *A few years ago.* You are Sparrow, on a beach, on leave. Hask breaks in on the wireless: the Meridian is coming. Back to the cabin with nothing in your hands, arm yourself, and across the island to the house the Registry keeps behind a waterfall. They are there first, and hold the people who keep it. (Gavin's brief, 29 Dec 2026, in [R53](rounds/R53_RETREAT.md); it replaces the call that told you to be caught.)
+- *Turn:* Stroud, masked, with six guns on you, offers you work. Hask, in your ear alone: say yes. "Operation Shadow Sparrow begins now. I shall be the only one who knows." You shake his hand. ◆
+- Behind Stroud stands a second masked man, grey-haired, who says only "Good evening", as one of the hostages in CHAMBERS did. Nobody says who either of them is. ◆
+- **E** The house's log: its last entry isn't in the keeper's hand. **S** On the second man's cufflink. In the folder Hask has cut a page out, and says he can't tell you what was on it. ◇
 
 **13. CELLS.** ◆ The Meridian's prison. A warped voice says it's Sparrow and your door opens.
 - *Turn:* the whole truth about SHADOW SPARROW, and why Hask lied. Sparrow can't come with you.
@@ -202,7 +203,7 @@ A second reel, built as the first was ([`rounds/R37_CREDITS.md`](rounds/R37_CRED
 |---|---|---|
 | 1 to 8, 10, 11 | **Eaglet's** | Each mission still has its own hook, key and colour. His riff is the tune |
 | 9 UNDERWORKS | **Both** | Sparrow's is there from the first cave, slow and bent: a fair clue before the mask means anything. In the fight they trade bars |
-| 12 RETREAT | **Sparrow's** | Sun-warmed on a clean guitar, then Act One's drive once they land. No trace of Eaglet's |
+| 12 RETREAT | **Sparrow's** | Sun-warmed on a clean guitar, then Act One's drive from the moment the call ends. A dance band on the wireless in between, and the riff at a quarter of its pace under the offer. No trace of Eaglet's |
 | 13 CELLS | **Both** | Sparrow's alone while the voice opens doors; Eaglet's comes in when you are armed |
 | 14 BASE | **Both** | Eaglet's on guitar, Sparrow's answering over the radio's static |
 | 15 SURFACE | **Eaglet's** | At its hardest: nobody is helping |

@@ -68,7 +68,9 @@ public sealed class SeenCueTests
         {
             Assert.InRange(cue.Line.Length, 1, RadioCueDef.SeenLetters);
             Assert.DoesNotContain(cue.Line, c => c is '"' or ';');
-            Assert.True(cue.Rooms.Length > 0 || cue.Box.Length == 4, $"'{cue.Line}' is noticed nowhere.");
+            // On coming somewhere, or on picking something up that the level has.
+            bool held = cue.WhenTaken is string taken && level.Items.Any(item => item.Id == taken);
+            Assert.True(cue.Rooms.Length > 0 || cue.Box.Length == 4 || held, $"'{cue.Line}' is noticed nowhere.");
             Assert.All(cue.Rooms, room => Assert.True(rooms.Contains(room), $"'{cue.Line}' is noticed in '{room}', which {entry.Title} does not have."));
         }
     }

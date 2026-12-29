@@ -22,6 +22,9 @@ public sealed partial class GameSim
     /// <summary>Where a line spoken by one of the cast comes from: this far above their feet.</summary>
     private const float CastMouth = 1.6f;
 
+    /// <summary>How fast one of the cast turns to keep facing the player, in radians a second; seconds to go from standing to walking, and back; and how far behind the player's shoulder a voice that is never seen is. First guesses.</summary>
+    private const float CastTurnSpeed = 5f, CastStepOffBlend = 0.2f, CastStopBlend = 0.25f, UnseenVoiceMetres = 1.2f;
+
     private int[]? _castFigures;
     private bool[]? _castThere;
     private int[]? _armProps;
@@ -87,8 +90,14 @@ public sealed partial class GameSim
             }
         }
 
-        // Whatever was in the air as the player came in lands on nobody.
+        // Whatever was in the air as the player came in lands on nobody, and a pin already pulled is put back: what is in the
+        // hand is put away now, or it would be let go of when the controls go.
         _thrown.Clear();
+        if (Weapons.Phase == Sim.Weapons.WeaponPhase.Cooking)
+        {
+            Weapons.StartHolstered();
+        }
+
         Devices.LeaveScreen();
         for (int i = 0; i < _castFigures.Length; i++)
         {
@@ -120,7 +129,7 @@ public sealed partial class GameSim
             {
                 // A gun stays on the player all the way; anybody else looks where they are going.
                 Vector2 next = at + to / left * MathF.Min(left, CastWalkSpeed * stepSeconds);
-                Figures.Play(figure, GuardClips.Walk.Clip, 0.2f, restart: false);
+                Figures.Play(figure, GuardClips.Walk.Clip, CastStepOffBlend, restart: false);
                 Figures.SetClipRate(figure, CastWalkSpeed / GuardClips.Walk.StrideMetres * GuardClips.Walk.Clip.Length);
                 yaw = one.Gun is null ? MathF.Atan2(-to.X, -to.Y) : yaw;
                 Figures.Place(figure, new Vector3(next.X, body.Position.Y, next.Y), yaw, Level.FindRoom(new Vector3(next.X, body.Position.Y + 0.5f, next.Y), body.Room));
@@ -130,10 +139,10 @@ public sealed partial class GameSim
             if (!_castThere[i])
             {
                 _castThere[i] = true;
-                Figures.Play(figure, Poses.Find("idle"), 0.25f);
+                Figures.Play(figure, Poses.Find("idle"), CastStopBlend);
             }
 
-            float turn = MathF.IEEERemainder(yaw - body.Yaw, MathF.Tau), most = 5f * stepSeconds;
+            float turn = MathF.IEEERemainder(yaw - body.Yaw, MathF.Tau), most = CastTurnSpeed * stepSeconds;
             Figures.Place(figure, body.Position, body.Yaw + Math.Clamp(turn, -most, most), body.Room);
         }
     }
@@ -159,7 +168,7 @@ public sealed partial class GameSim
 
         // A voice that is never seen comes from just behind the player's shoulder, wherever they are looking.
         bool seen = figure >= 0 && !Figures.States[figure].Absent;
-        Vector3 from = seen ? Figures.States[figure].Position + Vector3.UnitY * CastMouth : Player.Eye - Player.Forward with { Y = 0f } * 1.2f;
+        Vector3 from = seen ? Figures.States[figure].Position + Vector3.UnitY * CastMouth : Player.Eye - Player.Forward with { Y = 0f } * UnseenVoiceMetres;
         Guards.Spoken.Add(new SpokenLine(People.SpeakerOf(figure), line.Text, from, Shout: false, Story: true));
     }
 

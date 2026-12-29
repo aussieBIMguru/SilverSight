@@ -187,6 +187,13 @@ public sealed class RetreatSystemsTests
         Assert.Equal(0, sim.DropsBegun);
         Vector3 start = sim.Player.Position;
         Assert.DoesNotContain(sim.Guards.All, guard => !sim.Figures.States[guard.Figure].Absent && Vector3.Distance(sim.Figures.States[guard.Figure].Position, start) < 30f);
+
+        // Nor is anybody to be seen by from anywhere a holiday goes: down through the palms, by the chair, or at the gate.
+        foreach ((float x, float z) in ((float, float)[])[(59f, 48f), (52f, 54f), (44f, 57f), (36f, 52f), (30f, 47f), (22f, 45f), (14.4f, 45.9f), (Retreat.BackGate.X - 1.5f, Retreat.BackGate.Y)])
+        {
+            sim.Player.Place(sim.Level, new Vector3(x, x < 30f ? Retreat.SandY : Retreat.ShelfY, z), 0f);
+            Run(sim, 4f, each: () => Assert.All(sim.Guards.All, guard => Assert.False(guard.HasSpotted, $"seen at {x}, {z}")));
+        }
     }
 
     /// <summary>One of the staff dead, and the last door stays shut and says why.</summary>

@@ -144,6 +144,11 @@ public sealed partial class GameSim
                 {
                     PropDef def = Level.Props[prop].Def;
                     State.PropGone[prop] = true;
+                    if (mover.Quietly)
+                    {
+                        continue;
+                    }
+
                     Explode(new Blast((def.Min + def.Max) / 2f + shift, Level.Props[prop].Room, CrateRadius, CrateDamage), CrateNoiseMetres);
                 }
             }

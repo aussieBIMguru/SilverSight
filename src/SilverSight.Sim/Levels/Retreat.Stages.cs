@@ -242,12 +242,15 @@ public static partial class Retreat
         b.Lamp("behind.lamp", s.At(364.4f, 44f, "behind.lamp"), new Vector3(364.4f, ValleyY + 3.3f, 44f), WarmLamp, 7f);
     }
 
-    /// <summary>The spray under the falls.</summary>
+    /// <summary>How far off the first two falls are heard, and the great one, in metres. First guesses.</summary>
+    private const float FallHeard = 34f, GreatFallHeard = 50f;
+
+    /// <summary>The spray under the falls. The great one is heard from one of its two.</summary>
     private static MistDef[] Spray { get; } =
     [
-        new MistDef(new Vector3(116.5f, ShelfY + 0.1f, 15.4f)) { Wide = 7f, Rise = 3f, Puffs = 9, Seconds = 3.4f, Drift = new Vector2(0f, 1.1f), Colour = new Vector3(1f, 0.95f, 0.85f) },
-        new MistDef(new Vector3(198.5f, RavineY + 0.3f, 23f)) { Wide = 7f, Rise = 5f, Puffs = 8, Seconds = 4f, Drift = new Vector2(0f, 1.6f), Colour = new Vector3(1f, 0.95f, 0.85f) },
-        new MistDef(new Vector3(353.6f, ValleyY + 0.1f, 40f)) { Wide = 8f, Rise = 5f, Puffs = 11, Seconds = 3.6f, Drift = new Vector2(-1.6f, -0.4f), Colour = new Vector3(1f, 0.9f, 0.76f) },
+        new MistDef(new Vector3(116.5f, ShelfY + 0.1f, 15.4f)) { HeardMetres = FallHeard, Wide = 7f, Rise = 3f, Puffs = 9, Seconds = 3.4f, Drift = new Vector2(0f, 1.1f), Colour = new Vector3(1f, 0.95f, 0.85f) },
+        new MistDef(new Vector3(198.5f, RavineY + 0.3f, 23f)) { HeardMetres = FallHeard, Wide = 7f, Rise = 5f, Puffs = 8, Seconds = 4f, Drift = new Vector2(0f, 1.6f), Colour = new Vector3(1f, 0.95f, 0.85f) },
+        new MistDef(new Vector3(353.6f, ValleyY + 0.1f, 40f)) { HeardMetres = GreatFallHeard, Wide = 8f, Rise = 5f, Puffs = 11, Seconds = 3.6f, Drift = new Vector2(-1.6f, -0.4f), Colour = new Vector3(1f, 0.9f, 0.76f) },
         new MistDef(new Vector3(353.6f, ValleyY + 0.1f, 48f)) { Wide = 8f, Rise = 5f, Puffs = 11, Seconds = 3.6f, Drift = new Vector2(-1.6f, 0.4f), Colour = new Vector3(1f, 0.9f, 0.76f) },
     ];
 
@@ -291,7 +294,7 @@ public static partial class Retreat
         new MoverDef(Boats[1], 30f) { From = new Vector3(-210f, 0f, 150f), After = "sit" },
 
         // The same two as you see them from the chair: up over the horizon, across in front of you and away round the point.
-        .. Enumerable.Range(0, Passing.Length).Select(i => new MoverDef($"sea.boat.{i + 1}", 24f + i * 3f) { From = new Vector3(-250f, 0f, -125f - i * 12f), After = "sit", HiddenBefore = true, GoneAfter = true }),
+        .. Enumerable.Range(0, Passing.Length).Select(i => new MoverDef($"sea.boat.{i + 1}", 24f + i * 3f) { From = new Vector3(-250f, 0f, -125f - i * 12f), After = "sit", HiddenBefore = true, GoneAfter = true, Quietly = true }),
     ];
 
     /// <summary>Where the two boats seen from the chair go out of sight, round the south point.</summary>

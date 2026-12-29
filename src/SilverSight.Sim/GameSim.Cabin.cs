@@ -38,6 +38,7 @@ public sealed partial class GameSim
     private int _strayedTimes;
     private int _takenLine;
     private int _takenSpeaker = -1;
+    private bool _takenReady;
 
     /// <summary>Where the side door has got to.</summary>
     public BlowoutStage Blowout { get; private set; }
@@ -333,8 +334,9 @@ public sealed partial class GameSim
             return;
         }
 
-        if (_takenSpeaker < 0)
+        if (!_takenReady)
         {
+            _takenReady = true;
             for (int i = 0; i < Level.Figures.Count; i++)
             {
                 _takenSpeaker = Level.Figures[i].Def.Id == def.Speaker ? i : _takenSpeaker;
