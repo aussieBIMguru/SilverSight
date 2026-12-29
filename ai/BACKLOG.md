@@ -382,6 +382,12 @@ Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
 - **COUNTDOWN:** the count on the walls is a still picture (03:59, while Agent starts at 3:00); no men seen on other gantries (needs an opening through a floor); the missile leaves without flame; falling roof has no dust; a grenade over a rail lies in the air; the three 14 s waits at gates want playing.
 - **Engine:** a railed room edge with an opening is drawn as a wall; one stretch of a room's side holds only one opening (no window over a door).
 
+## From R50 (UNDERWORKS)
+
+- **The target time** (18 minutes) is a guess: bots that never stop to look finish in four to five.
+- **The prisoner in the lab runs the moment the bag is off,** so the face is only seen from the door's side. A second's pause first would show it.
+- `LairDuelBot` now picks up guns the level has placed, and goes for the nearest it can walk to. LAIR's rows still pass with it.
+
 ## From R49 (MANSION)
 
 - No bot plays MANSION in one run from the rise to the way below; it is proven in five stretches.

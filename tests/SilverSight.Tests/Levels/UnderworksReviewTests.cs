@@ -115,7 +115,7 @@ public sealed class UnderworksReviewTests
     {
         GameSim sim = Begin("agent", frozen: false);
         ClearTheWay(sim);
-        foreach (Vector3 stop in (Vector3[])[new(17f, 0f, 3f), new(72f, 0f, 9.4f), new(126.5f, 0f, 26f), new(166f, Lower, 66f), new(262f, Lower, 66f), new(272f, Lower, 64f)])
+        foreach (Vector3 stop in (Vector3[])[new(17f, Underworks.UpperY, 3f), new(72f, Underworks.UpperY, 9.4f), new(126.5f, Underworks.UpperY, 26f), new(166f, Lower, 66f), new(262f, Lower, 66f), new(272f, Lower, 64f)])
         {
             sim.Player.Place(sim.Level, stop, FacingEast);
             Run(sim, 0.4f);
@@ -174,6 +174,95 @@ public sealed class UnderworksReviewTests
                 Assert.False(overlaps, $"wave {drop.Wave} is sent for from {bridge.Id}, x {x0} to {x1}");
             }
         }
+    }
+
+    /// <summary>Everything there is to throw, and a blade, from the first moment of the scene to the end: Sparrow is never down, never dead, and the fight is still won in its three rounds.</summary>
+    [Fact]
+    public void NothingPutsSparrowDown()
+    {
+        GameSim sim = Begin("agent", frozen: false);
+        ClearTheWay(sim);
+        sim.Player.Place(sim.Level, new Vector3(288.6f, Lower, 66f), FacingEast);
+        int figure = LairRun.Figure(sim.Level, Underworks.Sparrow);
+        LairDuelBot bot = new(sim, BotSkill.NearPerfect, 5u, LairRun.Guard(sim, Underworks.Sparrow));
+        for (int i = 0; i < 60 * 200 && !sim.DuelBeaten; i++)
+        {
+            sim.Step(sim.DuelBegun ? bot.Next() : PlayerCommand.Idle, Step);
+            sim.Vitals.Heal(100f);
+            FigureState body = sim.Figures.States[figure];
+            if (i % 90 == 30 && !body.Absent)
+            {
+                sim.Explode(body.Position + Vector3.UnitX, 6f, 400f);
+                Hit(sim, Underworks.Sparrow, body.Position - Vector3.UnitX, 500f, 500f);
+                sim.Guards.OnStruck(figure, body.Position - Vector3.UnitX, sim.Seconds, sim.Events, certain: true);
+            }
+
+            Assert.False(body.IsDown, $"down at {sim.Seconds:0.0} s, in round {sim.DuelRound}, scene {sim.DuelScene}");
+            Assert.True(body.IsAlive);
+        }
+
+        Assert.True(sim.DuelBeaten, $"not over after {sim.Seconds:0} s, in round {sim.DuelRound}");
+    }
+
+    /// <summary>Out of the arena again in the middle of the scene, or of the fight, and back: it still goes on to its end.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void LeavingTheArenaBreaksNothing(bool inTheFight)
+    {
+        GameSim sim = Begin("agent", frozen: false);
+        ClearTheWay(sim);
+        sim.Player.Place(sim.Level, new Vector3(288.6f, Lower, 66f), FacingEast);
+        Run(sim, inTheFight ? Underworks.SceneSeconds + 6f : 5f);
+        Assert.Equal(inTheFight, sim.DuelBegun);
+        sim.Player.Place(sim.Level, new Vector3(272f, Lower, 68f), FacingEast);
+        for (int i = 0; i < 60 * 30; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+            sim.Vitals.Heal(100f);
+        }
+
+        sim.Player.Place(sim.Level, new Vector3(288.6f, Lower, 66f), FacingEast);
+        LairDuelBot bot = new(sim, BotSkill.NearPerfect, 5u, LairRun.Guard(sim, Underworks.Sparrow));
+        for (int i = 0; i < 60 * 200 && !sim.DuelBeaten; i++)
+        {
+            sim.Step(sim.DuelBegun ? bot.Next() : PlayerCommand.Idle, Step);
+            sim.Vitals.Heal(100f);
+        }
+
+        Assert.True(sim.DuelBeaten, $"not over after {sim.Seconds:0} s, in round {sim.DuelRound}");
+    }
+
+    /// <summary>A grenade does for the relays as well as a hand does; and the server, its reader and the plans live through one.</summary>
+    [Fact]
+    public void ABlastDoesForTheRelays_AndNotForThePlans()
+    {
+        GameSim sim = Begin("secret", frozen: true);
+        foreach (string id in (string[])[.. Underworks.Relays, "server.reader", Underworks.Server])
+        {
+            DeviceDef def = Built.Def.Devices.Single(device => device.Id == id);
+            RoomDef room = Built.Def.Rooms.Single(room => room.Id == def.Room);
+            Vector3 middle = new(room.Outline.Average(corner => corner.X), def.Position.Y, room.Outline.Average(corner => corner.Y));
+            sim.Explode(def.Position + Vector3.Normalize(middle - def.Position) * 0.8f, 6f, 300f);
+            Run(sim, 0.2f);
+            bool works = sim.Devices.Status[LairRun.Device(Built, id)].State == DeviceState.Working;
+            Assert.Equal(!Underworks.Relays.Contains(id), works);
+        }
+
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("relays"));
+        Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("plans"));
+    }
+
+    /// <summary>A prisoner killed fails that objective, and the screen says so. The mission plays on, as after nearly every failure.</summary>
+    [Fact]
+    public void KillingAPrisonerFailsTheObjective_AndSaysSo()
+    {
+        GameSim sim = Begin("covert", frozen: true);
+        sim.Messages.Clear();
+        sim.Figures.Hurt(LairRun.Figure(sim.Level, Underworks.Prisoners[2]), 1000f, sim.Seconds, sim.Events);
+        Run(sim, 0.5f);
+        Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("prisoners"));
+        Assert.Contains(sim.Messages, line => line.Contains("FREE ALL THREE PRISONERS", StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>The guns on our side of the arena can be walked to and are taken, and are worth something to whoever has the same already.</summary>

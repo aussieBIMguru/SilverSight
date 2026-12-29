@@ -94,6 +94,8 @@ AIRPORT and PLANE themselves. Any checkpoint. Unmasking Sparrow.
   | Ropes came down while you were still on the open bridge | They wait for the rock |
   | You could run dry on Sparrow, with no way to win or lose | Two guns on your side, which come back |
 
+  Tried since, and sound: grenades, a knife and blows on Sparrow from the scene on; leaving the arena in the scene or the fight; a grenade at the relays, the reader and the server; a prisoner killed. **Now seen, in stills:** the bag on and off, the secret door shut and open, a spare gun.
+
   The whole level in one life is now a test (`UnderworksWholeTests`): last measured at 8 in 16 on Agent (average), 4 in 16 on Secret (good), 10 in 12 on Covert (near-perfect).
 
 ## Feedback
