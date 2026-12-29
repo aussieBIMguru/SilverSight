@@ -18,6 +18,15 @@
 - "You press E and hold to shake Strauss' hand (hes in balaclava and suit so you can't see he's the same guy from the UN hostage meeting yet). 'Excellent, welcome to Meridian, Sparrow. We have much to show you.'"
 - "Feel free to make my dialog better, and can even slip in a gadget from Quill with a line or two if you like."
 
+Said while it was being built:
+
+- "maybe having some helicopters drop off people then fly off could add to th edramaticism along the way given we have systems for that, with guards rapelling onto the beach/forest path ahead"
+- "great going afk glhf, unattended then hostile review"
+- "maybe a generalside objective to save agency staff at the main base who are hostage to meridian by the time you get there as well?"
+
+What these became: three helicopters, which put men down and go (the beach behind you, the track ahead, the stream); and three
+of the house's staff held in it, to be freed on every clearance before the last door.
+
 ## What it changes in the plot
 
 - **Hask no longer rings with the plan.** ACT2_STORY had him say at the start that they were coming and that Sparrow was to be taken. Now nobody knows until the end, and the order is given with the guns already up. Better: the fight is a real one.

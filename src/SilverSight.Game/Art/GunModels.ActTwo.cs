@@ -16,6 +16,7 @@ public static partial class GunModels
         "flashbang" => Canister(Steel, Bright, holes: true),
         "stun_grenade" => Canister(Black, Tin, holes: false),
         "smoke_bomb" => SmokeBomb(),
+        "coconut" => Coconut(),
         "trip_bomb" => TripBomb(),
         "anvil" => Anvil(),
         "biscuit" => Biscuit(),
@@ -223,6 +224,21 @@ public static partial class GunModels
         kit.Box(Tin, 0f, 0.074f, -0.02f, 0.02f, 0.02f, 0.02f);
         Palm(kit);
         return kit.Finish(new Vector3(0f, 0.04f, -0.08f), new Vector3(0.15f, -0.13f, -0.3f), twoHanded: false);
+    }
+
+    /// <summary>Quill's coconut: a husk that fills the hand, with three eyes at one end, one of which is a push-button.</summary>
+    private static GunModel Coconut()
+    {
+        Kit kit = new();
+        kit.Box("bark", 0f, 0.035f, -0.02f, 0.1f, 0.066f, 0.066f);
+        kit.Box("bark", 0f, 0.035f, -0.02f, 0.066f, 0.1f, 0.066f);
+        kit.Box("bark", 0f, 0.035f, -0.02f, 0.066f, 0.066f, 0.1f);
+        kit.Box("bark", 0f, 0.035f, -0.02f, 0.086f, 0.086f, 0.086f);
+        kit.Box(Black, -0.012f, 0.084f, -0.012f, 0.012f, 0.006f, 0.012f);
+        kit.Box(Black, 0.012f, 0.084f, -0.012f, 0.012f, 0.006f, 0.012f);
+        kit.Box("button_red", 0f, 0.086f, -0.032f, 0.014f, 0.01f, 0.014f);
+        Palm(kit);
+        return kit.Finish(new Vector3(0f, 0.04f, -0.08f), new Vector3(0.15f, -0.14f, -0.32f), twoHanded: false);
     }
 
     /// <summary>The trip bomb, plate towards the wall: a grey box with a lens to one side, a lamp and two studs.</summary>

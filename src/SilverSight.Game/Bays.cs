@@ -72,6 +72,7 @@ public static class Bays
             : bay == Underworks.Bay ? Underworks.Build(out builderProblems)
             : bay == Airport.Bay ? Airport.Build(out builderProblems)
             : bay is Plane.Bay or Plane.GrenadeBay ? Plane.Build(out builderProblems, bay == Plane.GrenadeBay)
+            : bay == Retreat.Bay ? Retreat.Build(out builderProblems)
             : bay == ArmouryBay.Bay ? ArmouryBay.Build(out builderProblems)
             : bay == TracksBay.Bay ? TracksBay.Build(out builderProblems)
             : bay == BlackoutBay.Bay ? BlackoutBay.Build(out builderProblems)

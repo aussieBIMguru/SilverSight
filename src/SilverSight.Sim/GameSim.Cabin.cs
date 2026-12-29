@@ -340,11 +340,13 @@ public sealed partial class GameSim
                 _takenSpeaker = Level.Figures[i].Def.Id == def.Speaker ? i : _takenSpeaker;
             }
 
-            // Heard, never seen.
+            // Heard, never seen; or, where there is a cast, not seen yet.
             if (_takenSpeaker >= 0)
             {
                 Figures.States[_takenSpeaker].Absent = true;
             }
+
+            HideCast(def);
         }
 
         if (!TakenBegun)
@@ -356,9 +358,11 @@ public sealed partial class GameSim
 
             TakenBegun = true;
             Events.Add(new SimEvent(SimEventKind.TakenBegan, -1, Player.Position));
+            BringOnCast(def);
         }
 
         TakenSeconds += stepSeconds;
+        StepCast(def, stepSeconds);
 
         // Eyes front from the moment they are in: whoever is behind them is never seen.
         TurnPlayerTo(def.LooksAt, TakenTurnDegreesPerSecond, stepSeconds);
@@ -384,12 +388,9 @@ public sealed partial class GameSim
 
         while (_takenLine < def.Lines.Length && TakenSeconds >= def.Lines[_takenLine].At)
         {
-            // From just behind the player's shoulder, wherever they are looking.
-            Vector3 behind = Player.Eye - Player.Forward with { Y = 0f } * 1.2f;
-            Guards.Spoken.Add(new SpokenLine(People.SpeakerOf(_takenSpeaker), def.Lines[_takenLine].Text, behind, Shout: false, Story: true));
-            _takenLine++;
+            SayTaken(def, def.Lines[_takenLine++]);
         }
 
-        TakenOver = TakenSeconds >= def.EndSeconds;
+        TakenOver = def.Offer is OfferDef offer ? StepOffer(def, offer, stepSeconds) : TakenSeconds >= def.EndSeconds;
     }
 }

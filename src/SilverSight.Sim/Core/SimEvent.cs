@@ -267,6 +267,8 @@ public enum SimEventKind
     TakenBegan,
     /// <summary>Somebody is behind the player, and nothing they press does anything now.</summary>
     TakenHeld,
+    /// <summary>The player has shaken a hand held out to them (<c>OfferDef</c>). Subject is the figure whose it is.</summary>
+    HandShaken,
 }
 
 /// <summary>One event.</summary>

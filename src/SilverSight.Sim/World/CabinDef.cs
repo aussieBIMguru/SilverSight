@@ -126,9 +126,25 @@ public sealed record TakenDef(string Room, string Speaker, TakenLine[] Lines)
 
     /// <summary>Seconds in the room until it is over.</summary>
     public float EndSeconds { get; init; } = 22f;
+
+    /// <summary>
+    /// Those who step out as it begins (RETREAT), and are seen: the speaker may be one. Empty for nobody, and a speaker who is
+    /// only ever a voice. Everyone else still on their feet in the level is gone from it then: this is all there is now.
+    /// </summary>
+    public TakenCast[] Cast { get; init; } = [];
+
+    /// <summary>What the player is offered, and has to shake on before it is over; null for a mission that ends after <see cref="EndSeconds"/>.</summary>
+    public OfferDef? Offer { get; init; }
 }
 
 /// <summary>Something said to a player who has been taken.</summary>
 /// <param name="At">Seconds from coming in.</param>
 /// <param name="Text">The words.</param>
-public sealed record TakenLine(float At, string Text);
+public sealed record TakenLine(float At, string Text)
+{
+    /// <summary>The id of the figure who says it, or null for the one who speaks as a rule (<see cref="TakenDef.Speaker"/>).</summary>
+    public string? Who { get; init; }
+
+    /// <summary>True for something said in the player's ear, over the radio, that nobody else in the room can hear.</summary>
+    public bool InEar { get; init; }
+}

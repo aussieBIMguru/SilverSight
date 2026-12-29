@@ -106,7 +106,7 @@ public static partial class Arsenal
     };
 
     // Made when first asked for: this file's fields are set before the grenade's, which is in another.
-    private static WeaponDefinition? _flashbang, _stunGrenade, _smokeBomb;
+    private static WeaponDefinition? _flashbang, _stunGrenade, _smokeBomb, _coconut;
 
     /// <summary>The flashbang: thrown like the grenade on a short fuse. It hurts nobody and blinds everybody, whoever threw it included.</summary>
     public static WeaponDefinition Flashbang => _flashbang ??= Grenade with
@@ -130,6 +130,15 @@ public static partial class Arsenal
         StartingMagazine = 4,
         FuseSeconds = 2f,
         Damage = 0f,
+    };
+
+    /// <summary>Quill's coconut (RETREAT): a stun grenade in a shell. Two come in the parcel, one to a hand.</summary>
+    public static WeaponDefinition Coconut => _coconut ??= StunGrenade with
+    {
+        Id = "coconut",
+        Name = "COCONUT",
+        MagazineSize = 4,
+        StartingMagazine = 1,
     };
 
     /// <summary>The smoke bomb: it breaks where it lands and fills that room, and only that room.</summary>
@@ -220,7 +229,7 @@ public static partial class Arsenal
     private static IReadOnlyList<WeaponDefinition>? _actTwo;
 
     /// <summary>What Act Two adds, in the order the armoury bay gives it. A weapon with two forms is here once, as it is issued.</summary>
-    public static IReadOnlyList<WeaponDefinition> ActTwo => _actTwo ??= [Crimson8, Suitcase, TripBomb, Flashbang, StunGrenade, SmokeBomb];
+    public static IReadOnlyList<WeaponDefinition> ActTwo => _actTwo ??= [Crimson8, Suitcase, TripBomb, Flashbang, StunGrenade, SmokeBomb, Coconut];
 
     /// <summary>
     /// A weapon in the number a mission issues. Act One's thrown things hold no more than they were issued
@@ -239,6 +248,7 @@ public static partial class Arsenal
         "suitcase_gun" => SuitcaseGun,
         "flashbang" => Flashbang,
         "stun_grenade" => StunGrenade,
+        "coconut" => Coconut,
         "smoke_bomb" => SmokeBomb,
         "trip_bomb" => TripBomb,
         "anvil" => Launcher,

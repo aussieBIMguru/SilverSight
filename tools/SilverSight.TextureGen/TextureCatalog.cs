@@ -651,6 +651,8 @@ public static class TextureCatalog
         new("locker_row", Tiling.Both, PlanePainters.Lockers),
         new("fire_point", Tiling.None, PlanePainters.FirePoint),
         new("cold_case", Tiling.None, PlanePainters.ColdCase),
+        new("beach_sand", Tiling.Both, IslandPainters.Sand),
+        new("wireless", Tiling.None, IslandPainters.Wireless),
         new("canister", Tiling.None, PlanePainters.Canister),
         new("galley_front", Tiling.Both, PlanePainters.Galley),
         new("cockpit_shell", Tiling.Both, PlanePainters.CockpitShell),

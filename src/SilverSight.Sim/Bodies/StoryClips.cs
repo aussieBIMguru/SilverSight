@@ -45,8 +45,17 @@ public static class StoryClips
     /// <summary>The line has gone dead.</summary>
     public static PoseClip TelephoneDead { get; } = PoseClip.Held("telephone_dead", LineDead);
 
+    // Upright, the right hand held out level to whoever is in front of him.
+    private static readonly Pose HandOut = new Pose()
+        .Turn(BodyPart.Torso, pitch: -5f, yaw: 6f).Turn(BodyPart.Head, pitch: 3f, yaw: -6f)
+        .Turn(BodyPart.UpperArmLeft, roll: -5f).Turn(BodyPart.LowerArmLeft, pitch: 8f)
+        .Turn(BodyPart.UpperArmRight, pitch: 42f, roll: -6f).Turn(BodyPart.LowerArmRight, pitch: 34f);
+
+    /// <summary>A hand held out to be shaken (RETREAT).</summary>
+    public static PoseClip OfferHand { get; } = PoseClip.Held("offer_hand", HandOut);
+
     /// <summary>Every clip here.</summary>
-    public static IReadOnlyList<PoseClip> All { get; } = [Microphone, Telephone, TelephoneDead];
+    public static IReadOnlyList<PoseClip> All { get; } = [Microphone, Telephone, TelephoneDead, OfferHand];
 
     /// <summary>The clip with a name, or null if there is none here.</summary>
     public static PoseClip? Find(string name)

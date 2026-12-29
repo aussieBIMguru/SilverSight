@@ -574,6 +574,18 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>One of the Meridian's shadow operatives (ACT2_STORY §2): black, a balaclava, gloves, and no badge.</summary>
     public static Outfit Shadow { get; } = new("shadow", "face_balaclava", "balaclava", null, "shadow_smock", "cloth_black", "balaclava", "boot");
 
+    /// <summary>One of the Meridian's hired men come ashore (RETREAT): the black of the field crew, under a hat for the sun.</summary>
+    public static Outfit ShoreParty { get; } = Contractor with { Name = "meridian_shore", Hat = "hat_bush", HatCloth = "cloth_black" };
+
+    /// <summary>
+    /// The two who are waiting in the long room (RETREAT; Gavin: "hes in balaclava and suit so you can't see he's the same guy
+    /// from the UN hostage meeting yet"): the suits you have met them in, and no face to either.
+    /// </summary>
+    public static Outfit SuitMasked { get; } = Guest with { Name = "suit_masked", Face = "face_balaclava", Head = "balaclava", Nose = "balaclava" };
+
+    /// <inheritdoc cref="SuitMasked"/>
+    public static Outfit SuitMaskedGrey { get; } = MeridianLook with { Name = "suit_masked_grey", Face = "face_balaclava", Head = "balaclava", Nose = "balaclava" };
+
     /// <summary>One of their elite: the same black under plates, with a helmet and its visor.</summary>
     public static Outfit ShadowElite { get; } = Shadow with { Name = "shadow_elite", Hat = "helmet_visor", HatCloth = "gun_black", Chest = "shadow_plates" };
 
@@ -626,7 +638,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         LairWorker, LairForeman, Steward, HouseGuard, Technician, TechnicianWoman, CorvaneLook,
         HouseGuardWoman,
         HaskLook, MeridianLook, PembertonLook,
-        Shadow, ShadowElite,
+        Shadow, ShadowElite, ShoreParty, SuitMasked, SuitMaskedGrey,
         AirportSecurity, CustomsOfficer, CustomsWoman, DeskMan, DeskWoman, BaggageHandler, GroundAgent,
     ];
 

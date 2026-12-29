@@ -75,7 +75,7 @@ public static class ArmouryBay
             Loadout =
             [
                 new LoadoutItem("crimson8"), new LoadoutItem("suitcase"), new LoadoutItem("trip_bomb", 6), new LoadoutItem("flashbang", 4),
-                new LoadoutItem("stun_grenade", 6), new LoadoutItem("smoke_bomb", 2),
+                new LoadoutItem("stun_grenade", 6), new LoadoutItem("smoke_bomb", 2), new LoadoutItem("coconut", 4),
             ],
             Breaches = [.. Enumerable.Range(0, Times).Select(time => new BreachDef(SiegeDef.FirstWave + time, Ways) { Spare = ["land.spare.1", "land.spare.2"] })],
         };

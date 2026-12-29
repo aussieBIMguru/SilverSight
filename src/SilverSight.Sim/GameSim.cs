@@ -242,6 +242,7 @@ public sealed partial class GameSim
         // Nor in a mission's staged last moment (GameSim.Finale.cs), nor under a parachute (GameSim.Jump.cs).
         // Nor once they are aboard a plane (GameSim.Boarding.cs).
         // From coming in to be taken, they are walked to where they are to stand (GameSim.Cabin.cs).
+        NoteUse(command);
         PlayerCommand input = PlayerDead || FinaleHolds || Jumping || Boarded ? PlayerCommand.Idle : TakenBegun ? WalkedIn() : command;
         DeadSeconds = PlayerDead ? DeadSeconds + stepSeconds : 0f;
         ShowInventory = input.IsHeld(CommandButtons.Inventory);
