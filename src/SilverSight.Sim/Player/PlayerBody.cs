@@ -92,7 +92,10 @@ public sealed class PlayerBody
     /// parachute (<see cref="JumpDef"/>). Nothing pushes back; it stops, and says so, only where there is
     /// no room to go to.
     /// </summary>
-    public bool Fly(Level level, Vector3 offset)
+    /// <param name="level">The level.</param>
+    /// <param name="offset">How far to go this step.</param>
+    /// <param name="belowFloor">How far under a floor the feet may be and still count as in its room: for somebody sat on a machine, whose eyes are lower than a standing body's (ESCAPE).</param>
+    public bool Fly(Level level, Vector3 offset, float belowFloor = Level.BelowFloorTolerance)
     {
         PreviousPosition = Position;
         PreviousHeight = Height;
@@ -100,7 +103,7 @@ public sealed class PlayerBody
         Grounded = false;
         OnLadder = false;
         Velocity = Vector3.Zero;
-        int room = level.FindRoom(Position + offset + Vector3.UnitY * 0.1f, Room);
+        int room = level.FindRoom(Position + offset + Vector3.UnitY * 0.1f, Room, belowFloor);
         if (room < 0)
         {
             return false;

@@ -112,22 +112,36 @@ public sealed partial class GamePresenter
         return Calm ? (strength > 0f ? CalmSkyFlash : 0f) : strength;
     }
 
+    /// <summary>How big the red spot on a marked man is, as a share of how far off he is. A first guess.</summary>
+    private const float MarkSpot = 0.008f;
+
+    /// <summary>A small star, the same size on the screen however far off it is.</summary>
+    private void AddStar(N.Vector3 eye, N.Vector3 where, float share, Color colour)
+    {
+        float size = MathF.Max(0.05f, N.Vector3.Distance(eye, where) * share);
+        Vector3 at = where.ToXna();
+        _lines.Add(at - Vector3.UnitY * size, at + Vector3.UnitY * size, colour);
+        _lines.Add(at - Vector3.UnitX * size, at + Vector3.UnitX * size, colour);
+        _lines.Add(at - Vector3.UnitZ * size, at + Vector3.UnitZ * size, colour);
+    }
+
     /// <summary>Adds the rain and any marksman's line of sight to the lines drawn in the scene.</summary>
     private void AddWeather(GameSim sim, in CameraPose camera)
     {
         N.Vector3 eye = camera.Eye;
         foreach (NestSight sight in sim.NestSights)
         {
-            // The line: from his scope to where it rests on you, dim at first and bright as he is about to fire.
+            // From his scope to where it rests on you, dim at first and bright as he is about to fire; and the glint of the scope.
             Color line = Color.Lerp(SightDim, SightBright, sight.Aim);
             _lines.Add(sight.Eye.ToXna(), sight.Target.ToXna(), line);
+            AddStar(eye, sight.Eye, 0.006f + 0.006f * sight.Aim, Glint);
+        }
 
-            // The glint: a small star at the scope, the same size on the screen however far off it is.
-            float size = MathF.Max(0.05f, N.Vector3.Distance(eye, sight.Eye) * (0.006f + 0.006f * sight.Aim));
-            Vector3 at = sight.Eye.ToXna();
-            _lines.Add(at - Vector3.UnitY * size, at + Vector3.UnitY * size, Glint);
-            _lines.Add(at - Vector3.UnitX * size, at + Vector3.UnitX * size, Glint);
-            _lines.Add(at - Vector3.UnitZ * size, at + Vector3.UnitZ * size, Glint);
+        if (sim.OverwatchSight is NestSight marked)
+        {
+            // A friend's: bright from the first, with a red spot on whoever it is for (ESCAPE).
+            _lines.Add(marked.Eye.ToXna(), marked.Target.ToXna(), SightBright);
+            AddStar(eye, marked.Target, MarkSpot, SightBright);
         }
 
         if (camera.Room < 0 || !sim.Level.Rooms[camera.Room].Def.OpenSky)

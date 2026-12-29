@@ -152,7 +152,7 @@ public sealed partial class GameSim
         for (int i = 0; i < Figures.States.Count; i++)
         {
             FigureState figure = Figures.States[i];
-            if (!figure.IsDown && !figure.Absent && !(blast.ByGuard && StandoffSpares(i)) && Felt(blast, figure.Position + Vector3.UnitY, out float felt))
+            if (!figure.IsDown && !figure.Absent && !(blast.ByGuard && (StandoffSpares(i) || JailbreakSpares(i))) && Felt(blast, figure.Position + Vector3.UnitY, out float felt))
             {
                 if (blast.ByGuard)
                 {

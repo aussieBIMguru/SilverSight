@@ -348,6 +348,7 @@ public sealed partial class GameSim
 
         StepSteamAndCouplings(input, stepSeconds);
         deviceTookUse |= StepScreening(usePressed && !deviceTookUse, stepSeconds);
+        deviceTookUse |= StepRideOut(usePressed && !deviceTookUse, stepSeconds);
         StepHunt(input.IsHeld(CommandButtons.Fire), stepSeconds);
         bool ambushTookUse = StepAmbush(usePressed && !deviceTookUse, stepSeconds);
         StepSiege(stepSeconds);
@@ -368,6 +369,10 @@ public sealed partial class GameSim
         StepDrops();
         StepLockdown();
         StepUnlocks();
+
+        // After the locks, so that whoever is let go looks for a way out through a door that is already open.
+        StepJailbreak();
+        StepOverwatch();
         StepAlarmRunsOut(stepSeconds);
         StepReception();
         StepChanges();

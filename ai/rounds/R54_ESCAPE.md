@@ -96,7 +96,7 @@ Mission 14. Driving the snowmobile yourself. A chase on it. Any checkpoint.
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | **The unknowns first:** the quiet and the box under the door; every cell opening on a count; a crowd let loose; Sparrow's laser and shots; the ride out | Each has a test | |
+| P0 | **The unknowns first:** the quiet and the box under the door; every cell opening on a count; a crowd let loose; Sparrow's laser and shots; the ride out | Each has a test | Done |
 | P1 | The ground, walkable from the cell to the shed | A walk; inside the drawing budget | |
 | P2 | People, objectives, radio | Bots finish at each clearance; every objective met | |
 | P3 | Dressing, light, the theme, voices, the desk | Stills looked at | |
@@ -122,6 +122,15 @@ Mission 14. Driving the snowmobile yourself. A chase on it. Any checkpoint.
 - [ ] HANDOVER, DECISIONS, BACKLOG, ACT2 and ACT2_STORY are current
 
 ## Progress log
+
+- **30 Dec 2026, P0 done, and P1's ground laid with it.** Each unknown has a test in `EscapeSystemsTests`:
+  - *The quiet and the box:* a mover may start at a time (`MoverDef.AtSeconds`) and may bring devices with it (`BringsDevices`), which are neither seen nor worked until it arrives. The box comes in at 18 s. Nothing is on the radio until the earpiece is in.
+  - *Every cell at once:* nine doors on one objective and one wait, and `JailbreakDef` for what goes with them. It runs after the locks in the step, because people look for a way out only through doors that are open.
+  - *The crowd:* they go for the two jailers, then out by the kitchen yard. Neither jailer goes on the player's record. A guard's round or grenade does nothing to a prisoner.
+  - *Sparrow's rifle:* `OverwatchDef`. One man at a time, as you come within 15 m; stand still and nobody comes. A man you get to first is left alone.
+  - *Riding out:* `RideOutDef`. Refused with what is left to do, then a scene from the seat which ends the mission. Sitting lower than the floor counted as being in no room, so `PlayerBody.Fly` can now be told how far under a floor is still in it.
+  - An open `Board` objective no longer counts among what is still to do before leaving. AIRPORT's tests still pass.
+  - Every number is a first guess. **Nothing has been seen on screen yet,** and the snowmobile has no model of its own.
 
 ## Feedback
 

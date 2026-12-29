@@ -71,12 +71,24 @@ public sealed partial class GameSim
                 }
             }
 
+            SetDevicesHere(mover, here: false);
             _moverProps[m] = [.. props];
             _moverBrings[m] = [.. brings];
             _moverTrap[m] = -1;
             for (int t = 0; t < Level.Def.Traps.Count; t++)
             {
                 _moverTrap[m] = Level.Def.Traps[t].Id == mover.Trap ? t : _moverTrap[m];
+            }
+        }
+    }
+
+    private void SetDevicesHere(MoverDef mover, bool here)
+    {
+        for (int i = 0; mover.BringsDevices.Length > 0 && i < Level.Def.Devices.Count; i++)
+        {
+            if (Array.IndexOf(mover.BringsDevices, Level.Def.Devices[i].Id) >= 0)
+            {
+                Devices.Status[i].NotHereYet = !here;
             }
         }
     }
@@ -106,7 +118,7 @@ public sealed partial class GameSim
 
             if (clock < 0f)
             {
-                bool go = (mover.After is string after && Mission.StateOf(after) == ObjectiveState.Done) || (_moverTrap![m] >= 0 && IsTrapSprung(_moverTrap[m]));
+                bool go = (mover.AtSeconds > 0f && Seconds >= mover.AtSeconds) || (mover.After is string after && Mission.StateOf(after) == ObjectiveState.Done) || (_moverTrap![m] >= 0 && IsTrapSprung(_moverTrap[m]));
                 if (!go || (_moverWait![m] += stepSeconds) < mover.AfterSeconds)
                 {
                     continue;
@@ -134,6 +146,7 @@ public sealed partial class GameSim
 
             // There. Whoever came with it steps out; what was to burst, bursts.
             MoversArrived++;
+            SetDevicesHere(mover, here: true);
             foreach (int figure in _moverBrings![m])
             {
                 Figures.States[figure].Absent = false;

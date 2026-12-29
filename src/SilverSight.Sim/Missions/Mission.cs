@@ -311,7 +311,7 @@ public sealed partial class Mission
             int left = 0;
             for (int i = 0; i < _states.Length; i++)
             {
-                left += _states[i] == ObjectiveState.Open && !IsKept(_objectives[i].Kind) && _objectives[i].Kind is not (ObjectiveKind.Escape or ObjectiveKind.Taken) ? 1 : 0;
+                left += _states[i] == ObjectiveState.Open && !IsKept(_objectives[i].Kind) && !IsLeaving(_objectives[i].Kind) ? 1 : 0;
             }
 
             return left;
@@ -323,7 +323,7 @@ public sealed partial class Mission
     {
         for (int i = 0; i < _states.Length; i++)
         {
-            if (_states[i] == ObjectiveState.Open && !IsKept(_objectives[i].Kind) && _objectives[i].Kind is not (ObjectiveKind.Escape or ObjectiveKind.Taken))
+            if (_states[i] == ObjectiveState.Open && !IsKept(_objectives[i].Kind) && !IsLeaving(_objectives[i].Kind))
             {
                 return _objectives[i].Text;
             }
@@ -354,6 +354,9 @@ public sealed partial class Mission
 
     /// <summary>Rules and people to protect are kept, not done: they stay open until something settles them.</summary>
     public static bool IsKept(ObjectiveKind kind) => kind is ObjectiveKind.Avoid or ObjectiveKind.Protect;
+
+    /// <summary>Whether doing this is what ends the mission: it is never among what is still to do before leaving.</summary>
+    private static bool IsLeaving(ObjectiveKind kind) => kind is ObjectiveKind.Escape or ObjectiveKind.Taken or ObjectiveKind.Board;
 
     /// <summary>A guard's round struck this figure this step: if it dies of it, that isn't the player's doing.</summary>
     internal void NoteGuardHit(int figure, long tick) => _guardHitTick[figure] = tick;

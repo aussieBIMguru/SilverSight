@@ -87,7 +87,7 @@ public sealed partial class GameSim
                 continue;
             }
 
-            if (hitFigure && (StandoffSpares(figure) || CourseSpares(figure)))
+            if (hitFigure && (StandoffSpares(figure) || CourseSpares(figure) || JailbreakSpares(figure)))
             {
                 continue;
             }

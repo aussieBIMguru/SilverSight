@@ -8881,6 +8881,9 @@
       "Stay": null,
       "Taken": null,
       "Wireless": null,
+      "Jailbreak": null,
+      "Overwatch": null,
+      "RideOut": null,
       "EndStamp": null,
       "Bypass": null,
       "Course": null,
@@ -8917,6 +8920,7 @@
     "Snatch": null,
     "Movers": [],
     "Speedboats": [],
+    "Snowmobiles": [],
     "SoldierGun": "kolt_varga_74",
     "OfficerGun": "wren9"
   }

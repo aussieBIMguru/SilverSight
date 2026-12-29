@@ -51,6 +51,17 @@ public sealed partial class People
         }
     }
 
+    /// <summary>Somebody who was being told where to go is their own again: what frightens anyone frightens them.</summary>
+    public void LetGo(int figure)
+    {
+        if (PersonOf(figure) is { State: PersonState.Told } person)
+        {
+            person.State = PersonState.Calm;
+            person.FrightLeft = 0f;
+            person.Path.Clear();
+        }
+    }
+
     /// <summary>How somebody holds themselves while they stand; null for simply standing.</summary>
     public void Pose(int figure, PoseClip? clip)
     {

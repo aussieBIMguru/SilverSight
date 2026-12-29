@@ -1,0 +1,134 @@
+using System.Numerics;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim.Levels;
+
+// Who is in the castle: two jailers, those they keep, the men who come at you along the walls, and the garrison from the keep down.
+// Every number is a first guess.
+public static partial class Escape
+{
+    private const float FaceNorth = 0f, FaceWest = 90f, FaceSouth = 180f, FaceEast = -90f;
+
+    private const string FromSecret = "secret", FromCovert = "covert", Coat = "sentry", Kept = "prisoner";
+
+    /// <summary>The two who walk the block, and are pulled down when it opens. The first has the gun you begin with.</summary>
+    public static IReadOnlyList<string> Jailers { get; } = ["jailer.1", "jailer.2"];
+
+    /// <summary>Those kept in the other cells: a cell, and who is in it.</summary>
+    public static IReadOnlyList<string> Prisoners { get; } = [.. Enumerable.Range(0, 7).SelectMany(cell => cell % 2 == 0 ? (string[])[$"kept.{cell + 1}a", $"kept.{cell + 1}b"] : [$"kept.{cell + 1}a"])];
+
+    /// <summary>The waves: who comes at you on each of the three walls, who follows you into the hall, and who comes to the shed.</summary>
+    private const int NorthParty = SiegeDef.FirstWave, EastParty = NorthParty + 1, SouthParty = NorthParty + 2, HallParty = NorthParty + 3, ShedParty = NorthParty + 4;
+
+    /// <summary>The men on the walls, in the order they are looked at: two on the first, three on the second, two on the last.</summary>
+    public static IReadOnlyList<string> Marks { get; } = ["wall.1", "wall.2", "wall.3", "wall.4", "wall.5", "wall.6", "wall.7"];
+
+    /// <summary>How far off a noise can be for the garrison to leave where it stands, in metres: the whole castle is not in one room.</summary>
+    private const float Hears = 24f;
+
+    private static void Man(LevelBuilder b, string id, string room, float x, float z, float yaw, GuardDef? guard = null, params (float X, float Z, float Yaw)[] round)
+    {
+        float y = b.RoomOf(room)?.FloorY ?? 0f;
+        GuardDef def = guard ?? new GuardDef();
+        def = def.Wave == 0 && !def.Performs ? def with { AnswersWithin = Hears } : def;
+        if (round.Length > 0)
+        {
+            List<string> route = [$"{id}.0"];
+            b.Pad($"{id}.0", room, new Vector3(x, y, z), yaw);
+            for (int i = 0; i < round.Length; i++)
+            {
+                b.Pad($"{id}.{i + 1}", room, new Vector3(round[i].X, y, round[i].Z), round[i].Yaw);
+                route.Add($"{id}.{i + 1}");
+            }
+
+            def = def with { Route = [.. route] };
+        }
+
+        b.Guard(id, room, new Vector3(x, y, z), yaw, def, Coat);
+    }
+
+    private static void BuildPeople(LevelBuilder b)
+    {
+        // The jailers, up and down past every door. They mind nothing until the doors go, and then it is too late.
+        GuardDef jailer = new() { Performs = true, Gun = "wren9" };
+        Man(b, Jailers[0], Block, 12f, 11.4f, FaceWest, jailer, (2.4f, 11.4f, FaceEast));
+        Man(b, Jailers[1], Block, 27f, 12.8f, FaceWest, jailer, (6f, 12.8f, FaceEast));
+
+        // Everybody else's cells: two in one and one in the next.
+        for (int i = 0; i < OtherCells.Count; i++)
+        {
+            RoomDef cell = b.RoomOf(OtherCells[i])!;
+            float x = cell.Outline.Min(point => point.X), z = cell.Outline.Min(point => point.Y);
+            b.Person($"kept.{i + 1}a", OtherCells[i], new Vector3(x + 1.6f, CellY, z + 2.4f), i < 3 ? FaceSouth : FaceNorth, Kept, FigureRole.Civilian);
+            if (i % 2 == 0)
+            {
+                b.Person($"kept.{i + 1}b", OtherCells[i], new Vector3(x + 3.4f, CellY, z + 1.8f), i < 3 ? 150f : 20f, Kept, FigureRole.Civilian);
+            }
+        }
+
+        // Where they all run: out through the wash house and across the kitchen yard, while you go up.
+        b.Pad(CrowdGoes[0], KitchenYard, new Vector3(33f, CellY, -7f), FaceNorth);
+        b.Pad(CrowdGoes[1], KitchenYard, new Vector3(37.4f, CellY, -7f), FaceNorth);
+
+        // On the walls: nowhere until you are on each, and then coming at you out of the turret ahead, or the keep's door.
+        GuardDef Comes(int wave) => new(Wave: wave, Hidden: true) { NeverYields = true };
+        Man(b, Marks[0], TurretNorth, 95f, 4.8f, FaceWest, Comes(NorthParty));
+        Man(b, Marks[1], TurretNorth, 95f, 10.2f, FaceWest, Comes(NorthParty));
+        Man(b, Marks[2], TurretSouth, 95.2f, 53.6f, FaceNorth, Comes(EastParty));
+        Man(b, Marks[3], TurretSouth, 100f, 53.6f, FaceNorth, Comes(EastParty));
+        Man(b, Marks[4], TurretSouth, 100f, 58.4f, FaceNorth, Comes(EastParty));
+        Man(b, Marks[5], GuardRoom, 51.6f, 52f, FaceEast, Comes(SouthParty));
+        Man(b, Marks[6], GuardRoom, 50f, 51.4f, FaceEast, Comes(SouthParty));
+
+        BuildGarrison(b);
+    }
+
+    /// <summary>The pads the prisoners run for.</summary>
+    public static IReadOnlyList<string> CrowdGoes { get; } = ["crowd.1", "crowd.2"];
+
+    private static void BuildGarrison(LevelBuilder b)
+    {
+        GuardDef officer = new(GuardKind.Officer), secret = new() { From = FromSecret }, covert = new() { From = FromCovert };
+
+        // The keep's upper floor.
+        Man(b, "guardroom.1", GuardRoom, 45f, 58f, FaceEast);
+        Man(b, "gallery.1", Gallery, 39f, 48f, FaceSouth);
+        Man(b, "gallery.2", Gallery, 41f, 37f, FaceSouth);
+        Man(b, "gallery.3", Gallery, 38.4f, 30f, FaceSouth, secret);
+
+        // The great hall.
+        Man(b, "hall.1", Hall, 24f, 33f, FaceEast);
+        Man(b, "hall.2", Hall, 21f, 25f, FaceEast);
+        Man(b, "hall.3", Hall, 13f, 37f, FaceEast);
+        Man(b, "hall.4", Hall, 11f, 28f, FaceEast, secret);
+        Man(b, "hall.5", Hall, 24f, 43f, FaceNorth, covert);
+        Man(b, "hall.officer", Hall, 12f, 42f, FaceEast, officer);
+        Man(b, "hall.late.1", Gallery, 39f, 58f, FaceNorth, new GuardDef(Wave: HallParty, Hidden: true));
+        Man(b, "hall.late.2", Gallery, 41f, 58.6f, FaceNorth, new GuardDef(Wave: HallParty, Hidden: true) { From = FromSecret });
+
+        Man(b, "maps.1", MapRoom, 10f, 54.6f, FaceNorth);
+
+        // The chapel.
+        Man(b, "chapel.1", Chapel, -4f, 45f, FaceEast);
+        Man(b, "chapel.2", Chapel, -9f, 55.4f, FaceEast);
+        Man(b, "chapel.3", Chapel, -16f, 47f, FaceEast);
+        Man(b, "chapel.4", Chapel, -17.6f, 55f, FaceEast, covert);
+
+        // The quarters, and the store beyond them.
+        Man(b, "passage.1", Passage, -12.2f, 68f, FaceNorth, secret);
+        Man(b, "bunks.1", Bunks, -2f, 62f, FaceWest);
+        Man(b, "bunks.2", Bunks, 2.4f, 68.6f, FaceWest);
+        Man(b, "drying.1", Drying, 11.6f, 67f, FaceWest);
+        Man(b, "store.1", StoreWay, 18.4f, 64.2f, FaceWest, covert);
+        Man(b, "store.2", Store, 25.6f, 62f, FaceWest, covert);
+
+        // The shed, and those who come in behind you.
+        Man(b, "shed.1", Shed, 2f, 80f, FaceEast);
+        Man(b, "shed.2", Shed, -3f, 90f, FaceEast);
+        Man(b, "shed.3", Shed, -13f, 83f, FaceEast);
+        Man(b, "shed.4", Shed, 11f, 94.6f, FaceNorth, secret);
+        Man(b, "shed.officer", Shed, -12.6f, 90f, FaceEast, officer);
+        Man(b, "shed.late.1", Drying, 6f, 61.4f, FaceSouth, new GuardDef(Wave: ShedParty, Hidden: true));
+        Man(b, "shed.late.2", Drying, 8f, 61.4f, FaceSouth, new GuardDef(Wave: ShedParty, Hidden: true) { From = FromCovert });
+    }
+}

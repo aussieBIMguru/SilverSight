@@ -58,6 +58,9 @@ public sealed class DeviceStatus
     /// <summary>For a gadget's spot: true where the difficulty has no use for it (<c>DeviceDef.From</c>).</summary>
     public bool LeftOut { get; internal set; }
 
+    /// <summary>True for something that has not been brought into the level yet (<c>MoverDef.BringsDevices</c>): nobody sees it or works it.</summary>
+    public bool NotHereYet { get; internal set; }
+
     internal float BeepIn;
     internal float QuietFor;
 

@@ -39,7 +39,7 @@ public enum ObjectiveKind
     Screened,
     /// <summary>Done when every target has been scanned and known: people wanted, or their marked bags (<see cref="HuntDef"/>).</summary>
     Tag,
-    /// <summary>Done when the player is aboard the plane and it is away (<see cref="BoardingDef"/>). It ends the mission.</summary>
+    /// <summary>Done when the player is aboard the plane and it is away (<see cref="BoardingDef"/>), or has ridden out (<see cref="RideOutDef"/>). It ends the mission.</summary>
     Board,
     /// <summary>Done when the player has been taken (<see cref="TakenDef"/>). It ends the mission, as completed.</summary>
     Taken,
@@ -561,6 +561,15 @@ public sealed record MissionDef(string Title)
 
     /// <summary>A wireless that is the mission's music for a while (RETREAT). Null for none.</summary>
     public WirelessDef? Wireless { get; init; }
+
+    /// <summary>Every cell let go at once (ESCAPE). Null for none.</summary>
+    public JailbreakDef? Jailbreak { get; init; }
+
+    /// <summary>A friend with a rifle who clears the way (ESCAPE). Null for none.</summary>
+    public OverwatchDef? Overwatch { get; init; }
+
+    /// <summary>A machine the player rides out on, from their own eyes, at the end (ESCAPE). Null for none.</summary>
+    public RideOutDef? RideOut { get; init; }
 
     /// <summary>What is stamped across the last view, and heads the report, when the mission is completed. Null for the usual words.</summary>
     public string? EndStamp { get; init; }

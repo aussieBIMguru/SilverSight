@@ -693,6 +693,9 @@ public sealed record LevelDef
     /// <summary>Props that are speedboats (<see cref="SpeedboatDef"/>). Empty for none.</summary>
     public IReadOnlyList<SpeedboatDef> Speedboats { get; init; } = [];
 
+    /// <summary>Props that are snowmobiles (<see cref="SnowmobileDef"/>). Empty for none.</summary>
+    public IReadOnlyList<SnowmobileDef> Snowmobiles { get; init; } = [];
+
     /// <summary>
     /// The id of the gun this level's soldiers carry, and its officers: the rifle and the small pistol
     /// unless a level says otherwise (R35: the Krieg indoors and in town, the Opus Magnum for the officers

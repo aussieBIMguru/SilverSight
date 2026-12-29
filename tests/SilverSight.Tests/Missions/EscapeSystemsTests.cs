@@ -1,0 +1,279 @@
+using System.Numerics;
+using SilverSight.Game;
+using SilverSight.Sim;
+using SilverSight.Sim.Actors;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Gear;
+using SilverSight.Sim.Input;
+using SilverSight.Sim.Levels;
+using SilverSight.Sim.Missions;
+using SilverSight.Sim.World;
+using Xunit.Abstractions;
+
+namespace SilverSight.Tests.Missions;
+
+/// <summary>What is new in ESCAPE (R54), a rule at a time: a quiet start, a box under a door, every cell at once, a friend's rifle, and riding out.</summary>
+public sealed class EscapeSystemsTests(ITestOutputHelper output)
+{
+    private const float Step = 1f / 60f;
+
+    private static readonly PlayerCommand Use = PlayerCommand.Idle with { Buttons = CommandButtons.Use };
+
+    private static int Index(GameSim sim, string id) => Enumerable.Range(0, sim.Level.Figures.Count).Single(i => sim.Level.Figures[i].Def.Id == id);
+
+    private static FigureState Who(GameSim sim, string id) => sim.Figures.States[Index(sim, id)];
+
+    private static GameSim Start(Difficulty? difficulty = null) => Bays.NewSim(Level.Build(Escape.Build()), Escape.Bay, difficulty ?? Difficulty.Agent);
+
+    private static void Run(GameSim sim, float seconds, PlayerCommand? command = null, Func<bool>? until = null, Action? each = null)
+    {
+        for (int i = 0; i < seconds * 60f && until?.Invoke() != true; i++)
+        {
+            sim.Step(command ?? PlayerCommand.Idle, Step);
+            each?.Invoke();
+        }
+    }
+
+    /// <summary>Stood over the box, looking down at it.</summary>
+    private static void StandAtTheBox(GameSim sim)
+    {
+        sim.Player.Place(sim.Level, new Vector3(3.5f, Escape.CellY, 7.6f), MathF.PI);
+        Run(sim, 0.05f);
+    }
+
+    private static GameSim WithTheEarpieceIn(Difficulty? difficulty = null)
+    {
+        GameSim sim = Start(difficulty);
+        StandAtTheBox(sim);
+        Run(sim, Escape.QuietSeconds + 3f, until: () => sim.MoversArrived > 0);
+        Run(sim, 3f, Use, () => sim.Mission.StateOf("earpiece") == ObjectiveState.Done);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("earpiece"));
+        return sim;
+    }
+
+    private static GameSim WithTheDoorsOpen(Difficulty? difficulty = null)
+    {
+        GameSim sim = WithTheEarpieceIn(difficulty);
+        Run(sim, Escape.DoorsSeconds + 1f, until: () => sim.CellsOpen);
+        Assert.True(sim.CellsOpen);
+        return sim;
+    }
+
+    /// <summary>Gavin: "For about the first 15-20 seconds of the mission nothing happens, a guard or two go past ... No radio or agency available to us".</summary>
+    [Fact]
+    public void ForAWhile_NothingHappens_AndThenABoxComesUnderTheDoor()
+    {
+        GameSim sim = Start();
+        StandAtTheBox(sim);
+        int passed = 0;
+        bool[] near = new bool[2];
+        Run(sim, 15f, Use, each: () =>
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                bool now = MathF.Abs(Who(sim, Escape.Jailers[i]).Position.X - Escape.CellDoor.X) < 1f;
+                passed += now && !near[i] ? 1 : 0;
+                near[i] = now;
+            }
+
+            Assert.Empty(sim.Devices.Prompt.Text);
+        });
+        Assert.True(passed >= 1, "nobody went past the door");
+        Assert.DoesNotContain(sim.Messages, line => line.StartsWith(Mission.RadioPrefix, StringComparison.Ordinal));
+        Assert.Equal(0, sim.MoversArrived);
+        Assert.False(sim.Guards.AlarmOn);
+
+        Run(sim, 10f, until: () => sim.MoversArrived > 0);
+        Assert.InRange(sim.Seconds, 15.0, 21.0);
+        Run(sim, 0.1f);
+        Assert.Equal("PUT IN THE EARPIECE", sim.Devices.Prompt.Text);
+    }
+
+    /// <summary>The first word is Sparrow's, and it is not said until there is an ear for it.</summary>
+    [Fact]
+    public void TheEarpiece_StartsTheRadio()
+    {
+        GameSim sim = Start();
+        StandAtTheBox(sim);
+        Run(sim, 40f);
+        Assert.DoesNotContain(sim.Messages, line => line.StartsWith(Mission.RadioPrefix, StringComparison.Ordinal));
+
+        sim = WithTheEarpieceIn();
+        List<string> said = [];
+        double began = sim.Seconds, counted = 0.0;
+        Run(sim, Escape.DoorsSeconds, each: () =>
+        {
+            string[] now = [.. sim.Messages.Where(line => line.StartsWith(Mission.RadioPrefix, StringComparison.Ordinal))];
+            counted = now.Any(line => line.Contains("FIVE.", StringComparison.Ordinal)) ? sim.Seconds - began : counted;
+            said.AddRange(now);
+            sim.Messages.Clear();
+        });
+        Assert.InRange(counted, Escape.CountSeconds - 0.1, Escape.CountSeconds + 0.3);
+        said.ForEach(output.WriteLine);
+        Assert.Equal(4, said.Count);
+        Assert.Contains("IT'S SPARROW", said[0], StringComparison.Ordinal);
+        Assert.Contains("FIVE. FOUR.", said[3], StringComparison.Ordinal);
+    }
+
+    /// <summary>Gavin: "opening our cell and all cells for that matter via an override ... Alarms go off the entire time".</summary>
+    [Fact]
+    public void EveryDoor_OpensAtOnce_AndTheAlarmNeverStops()
+    {
+        GameSim sim = WithTheEarpieceIn();
+        int[] doors = [.. Escape.CellDoors.Select(at => Devices.DoorNear(sim.Level, at, Escape.CellY))];
+        Assert.Equal(9, doors.Distinct().Count(door => door >= 0));
+        Run(sim, Escape.DoorsSeconds - 0.5f);
+        Assert.All(doors, door => Assert.True(sim.State.DoorOpen[door] < 0.01f));
+        Assert.False(sim.Guards.AlarmOn);
+        Run(sim, 2.5f);
+        Assert.All(doors, door => Assert.True(sim.State.DoorOpen[door] > 0.9f, $"door {door} did not open"));
+        Assert.True(sim.Guards.AlarmOn);
+        Run(sim, 180f, until: () => sim.PlayerDead);
+        Assert.False(sim.PlayerDead);
+        Assert.True(sim.Guards.AlarmOn);
+    }
+
+    /// <summary>The jailers are pulled down by those they kept, which is where your first gun comes from and is not on your record; and the rest get out, whoever is in the way.</summary>
+    [Fact]
+    public void TheCrowd_PullsTheJailersDown_AndIsGone()
+    {
+        GameSim sim = WithTheDoorsOpen();
+        Run(sim, 5f);
+        Assert.All(Escape.Jailers, id => Assert.True(Who(sim, id).IsDown, id));
+        Assert.Equal(0, sim.Mission.Stats.Kills);
+        Assert.Equal(0, sim.Mission.Stats.KnockOuts);
+        Assert.False(sim.PlayerDead);
+        Assert.Equal(SilverSight.Sim.Player.PlayerVitals.MaxHealth, sim.Vitals.Health);
+
+        Run(sim, 35f);
+        string[] left = [.. Escape.Prisoners.Where(id => !Who(sim, id).Absent)];
+        foreach (string id in left)
+        {
+            output.WriteLine($"{id} {sim.People.PersonOf(Index(sim, id))?.State} at {Who(sim, id).Position}");
+        }
+
+        Assert.All(Escape.Prisoners, id => Assert.False(Who(sim, id).IsDown, id));
+        Assert.True(left.Length <= 1, $"{left.Length} are still about");
+    }
+
+    /// <summary>Out on the first of the walls, with the crowd gone, running east.</summary>
+    private static GameSim OnTheWall(Difficulty? difficulty = null)
+    {
+        GameSim sim = WithTheDoorsOpen(difficulty);
+        Run(sim, 6f);
+        sim.Player.Place(sim.Level, new Vector3(54.5f, Escape.WallY, 7.2f), -MathF.PI / 2f);
+        return sim;
+    }
+
+    /// <summary>Gavin: "a laser sight fixes on each in succession when we're close enough to each and Sparrow announces point marks on them as he takes them out".</summary>
+    [Fact]
+    public void Sparrow_MarksOneAtATime_AsYouComeOn_AndTheyAreNotYours()
+    {
+        GameSim sim = OnTheWall();
+
+        // Stood still, nobody is marked, and nobody comes.
+        Run(sim, 8f);
+        Assert.Equal(0, sim.MarksShot);
+        Assert.Equal(-1, sim.MarkedFigure);
+
+        List<int> marked = [];
+        int most = 0;
+        Run(sim, 30f, PlayerCommand.Idle with { Move = new Vector2(0f, 1f) }, () => sim.MarksShot == 2 || sim.PlayerDead, () =>
+        {
+            foreach (SimEvent one in sim.Events.Where(one => one.Kind == SimEventKind.Marked))
+            {
+                marked.Add(one.Subject);
+                output.WriteLine($"{sim.Seconds:0.0} marked {sim.Level.Figures[one.Subject].Def.Id}, {Vector3.Distance(one.Position, sim.Player.Eye):0.0} m off");
+            }
+
+            sim.Events.Clear();
+            most = Math.Max(most, sim.OverwatchSight is null ? 0 : 1);
+        });
+        Assert.False(sim.PlayerDead);
+        Assert.Equal(2, sim.MarksShot);
+        Assert.Equal(1, most);
+        Assert.Equal([Index(sim, Escape.Marks[0]), Index(sim, Escape.Marks[1])], marked.Order());
+        Assert.True(Who(sim, Escape.Marks[0]).IsDown && Who(sim, Escape.Marks[1]).IsDown);
+        Run(sim, 0.5f);
+        Assert.Equal(0, sim.Mission.Stats.Kills);
+        Assert.Contains(sim.Messages, line => line == Mission.RadioPrefix + "MARK.");
+    }
+
+    /// <summary>Whoever the player gets to first is not shot again.</summary>
+    [Fact]
+    public void AMarkWhoIsDownAlready_IsLetBe()
+    {
+        GameSim sim = OnTheWall();
+        Run(sim, 30f, PlayerCommand.Idle with { Move = new Vector2(0f, 1f) }, () => sim.MarkedFigure >= 0);
+        int figure = sim.MarkedFigure;
+        Assert.True(figure >= 0);
+        sim.Figures.Hurt(figure, 1000f, sim.Seconds, sim.Events);
+        Run(sim, 0.1f);
+        Assert.NotEqual(figure, sim.MarkedFigure);
+        Assert.Equal(0, sim.MarksShot);
+    }
+
+    /// <summary>At the machine with everything done but the ride, or with one thing left.</summary>
+    private static GameSim AtTheMachine(bool withTheKey = true)
+    {
+        GameSim sim = WithTheDoorsOpen();
+        Run(sim, 6f);
+        foreach (GuardState guard in sim.Guards.All)
+        {
+            sim.Figures.Hurt(guard.Figure, 1000f, sim.Seconds, sim.Events);
+        }
+
+        void Go(string room, Vector3 at, float yaw)
+        {
+            sim.Player.Place(sim.Level, at, yaw);
+            Run(sim, 0.4f);
+            Assert.Equal(room, sim.Level.Rooms[sim.Player.Room].Def.Id);
+        }
+
+        Go(Escape.GuardRoom, new Vector3(48f, Escape.WallY, 55f), 0f);
+        Go(Escape.MapRoom, new Vector3(14f, Escape.CellY, 53f), 0f);
+        if (withTheKey)
+        {
+            Go(Escape.Drying, new Vector3(12.4f, Escape.ChapelY, 61f), 0f);
+        }
+
+        Go(Escape.Chapel, new Vector3(-19f, Escape.ChapelY, 50f), MathF.PI / 2f);
+        Run(sim, 5f, Use, () => sim.Mission.StateOf("override") == ObjectiveState.Done);
+        Go(Escape.Shed, new Vector3(-8f, Escape.ShedY, 84.6f), MathF.PI);
+        return sim;
+    }
+
+    [Fact]
+    public void NobodyRidesOut_WithSomethingLeftToDo()
+    {
+        GameSim sim = AtTheMachine(withTheKey: false);
+        Assert.Equal("NOT YET", sim.RidePrompt.Text);
+        Run(sim, 0.1f, Use);
+        Assert.False(sim.Riding);
+        Assert.Contains("NOT YET: FIND THE KEY TO A SNOWMOBILE", sim.Messages);
+    }
+
+    /// <summary>Gavin: "finishing the mission from the perspective of us driving out into the blizzard/night as Sparrow tells us to keep his double agency a secret".</summary>
+    [Fact]
+    public void RidingOut_IsSeenFromTheSeat_AndEndsTheMission()
+    {
+        GameSim sim = AtTheMachine();
+        Assert.Equal("RIDE OUT", sim.RidePrompt.Text);
+        Run(sim, 6f);
+        Run(sim, 0.1f, Use);
+        Assert.True(sim.Riding);
+        Vector3 last = sim.Player.Position;
+        List<string> said = [];
+        Run(sim, 30f, PlayerCommand.Idle with { Move = new Vector2(1f, -1f), LookYaw = 0.2f }, () => sim.Mission.Outcome != MissionOutcome.Playing, () =>
+        {
+            Assert.True(Vector3.Distance(sim.Player.Position, last) < 0.5f, $"jumped from {last} to {sim.Player.Position}");
+            last = sim.Player.Position;
+            said.AddRange(sim.Messages);
+            sim.Messages.Clear();
+        });
+        Assert.Equal(MissionOutcome.Complete, sim.Mission.Outcome);
+        Assert.True(sim.Player.Position.X < -100f, $"only got to {sim.Player.Position}");
+        Assert.Contains(said, line => line.Contains("A SECRET BETWEEN SPIES, UNTIL THE TIME IS RIGHT.", StringComparison.Ordinal));
+        Assert.True(sim.Player.Forward.X < -0.7f, $"looking {sim.Player.Forward}");
+    }
+}

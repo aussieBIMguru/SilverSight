@@ -340,7 +340,7 @@ public sealed partial class Devices
             float reach = def.Kind == DeviceKind.Camera ? JammerReachMetres : ReachMetres;
             Vector3 to = def.Position - player.Eye;
             float distance = to.Length();
-            if (_status[i].State == DeviceState.Broken || distance > reach || distance >= MathF.Max(nearest, nearestIdle))
+            if (_status[i].State == DeviceState.Broken || _status[i].NotHereYet || distance > reach || distance >= MathF.Max(nearest, nearestIdle))
             {
                 continue;
             }

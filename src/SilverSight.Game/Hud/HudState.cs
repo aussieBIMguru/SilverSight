@@ -484,7 +484,7 @@ public sealed class HudDirector
         Devices gear = sim.Devices;
         UsePrompt prompt = sim.OfferPrompt.Text.Length > 0 ? sim.OfferPrompt : gear.Prompt.Text.Length > 0 ? gear.Prompt
             : sim.TrayPrompt.Text.Length > 0 ? sim.TrayPrompt : sim.ScanPrompt.Text.Length > 0 ? sim.ScanPrompt : sim.People.Prompt.Text.Length > 0 ? sim.People.Prompt
-            : sim.AmbushPrompt.Text.Length > 0 ? sim.AmbushPrompt
+            : sim.AmbushPrompt.Text.Length > 0 ? sim.AmbushPrompt : sim.RidePrompt.Text.Length > 0 ? sim.RidePrompt
             : sim.TripPrompt.Text.Length > 0 ? sim.TripPrompt : sim.SitPrompt.Text.Length > 0 ? sim.SitPrompt : sim.ButtonPrompt;
         HudScreen screen = sim.PlayerDead ? HudScreen.None
             : gear.Mode == ScreenMode.Terminal ? HudScreen.Terminal

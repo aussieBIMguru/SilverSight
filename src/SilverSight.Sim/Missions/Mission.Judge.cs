@@ -189,7 +189,7 @@ public sealed partial class Mission
                 return All(sim, index, targets, latch: true, static (sim, target) => sim.IsTagged(target.Name));
 
             case ObjectiveKind.Board:
-                return sim.BoardingOver ? ObjectiveState.Done : ObjectiveState.Open;
+                return sim.BoardingOver || sim.RideOver ? ObjectiveState.Done : ObjectiveState.Open;
 
             case ObjectiveKind.Taken:
                 return sim.TakenOver ? ObjectiveState.Done : ObjectiveState.Open;

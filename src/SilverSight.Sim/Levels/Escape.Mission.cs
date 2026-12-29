@@ -1,0 +1,144 @@
+using System.Numerics;
+using SilverSight.Sim.Missions;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim.Levels;
+
+// What there is to do, what is worked to do it, and what is said about it. Nobody says anything until the earpiece is in, and from then
+// on it is only ever Sparrow.
+public static partial class Escape
+{
+    /// <summary>What comes under the door, and what is in it.</summary>
+    public const string Box = "parcel", Earpiece = "parcel.earpiece";
+
+    /// <summary>What there is to find: the plans, the key, your own things, and the hidden evidence.</summary>
+    public const string Plans = "escape.haven_plans", SledKey = "escape.snowmobile_key", OwnGear = "escape.your_own_gear", Register = "escape.prison_register";
+
+    /// <summary>What lifts the garage doors.</summary>
+    public const string Override = "garage.override";
+
+    /// <summary>How long nothing happens, and how long the box takes to come in, in seconds (Gavin, 29 Dec 2026: "For about the first 15-20 seconds of the mission nothing happens").</summary>
+    public const float QuietSeconds = 18f, ParcelSeconds = 1.1f;
+
+    /// <summary>Seconds from the earpiece going in to the count, and to every door opening as the count ends. To be set by the clips.</summary>
+    public const float CountSeconds = 18.4f, DoorsSeconds = 23.4f;
+
+    /// <summary>Where Sparrow is: a tower across the yard, from which all three walls can be seen. Never found, and never asked about.</summary>
+    public static readonly Vector3 Rifle = new(128f, 25f, 32f);
+
+    /// <summary>Where the box stops, in the cell.</summary>
+    private static readonly Vector3 ParcelAt = new(3.5f, CellY, 8.5f);
+
+    /// <summary>How well they shoot here, against the usual. A first guess, to be set by bots.</summary>
+    public const float GuardsAimScale = 0.5f;
+
+    private static MoverDef Parcel => new(Box, ParcelSeconds) { From = new Vector3(0f, 0f, 1.9f), AtSeconds = QuietSeconds, BringsDevices = [Earpiece] };
+
+    private static void BuildThings(LevelBuilder b)
+    {
+        b.Scenery(Box + ".tin", Cell, ParcelAt + new Vector3(-0.17f, 0f, -0.12f), ParcelAt + new Vector3(0.17f, 0.1f, 0.12f), "crate_metal", 0.5f);
+        b.Device(new DeviceDef
+        {
+            Id = Earpiece, Room = Cell, Position = ParcelAt + Vector3.UnitY * 0.45f, Kind = DeviceKind.Recorder, UseSeconds = 0.9f, Bare = true, Armoured = true, Needed = true,
+            Says = new DeviceWords("PUT IN THE EARPIECE", "EMPTY", "THERE IS SOMEBODY THERE"),
+        });
+        b.Device(new DeviceDef
+        {
+            Id = Override, Room = Chapel, Position = new Vector3(-19.9f, ChapelY + 1.2f, 50f), Kind = DeviceKind.Recorder, UseSeconds = 3f, Armoured = true, Needed = true,
+            Says = new DeviceWords("OVERRIDE THE GARAGE DOORS", "OVERRIDDEN", "THE GARAGE DOORS ARE OPENING"),
+        });
+        b.Item(Plans, MapRoom, new Vector3(14f, CellY + 0.9f, 53f), ItemKind.Quest);
+        b.Item(SledKey, Drying, new Vector3(12.5f, ChapelY + 0.9f, 61f), ItemKind.Quest);
+        b.Item(OwnGear, Store, new Vector3(27.2f, ChapelY + 0.9f, 67f), ItemKind.Quest);
+        b.Item(Register, GuardRoom, new Vector3(44f, WallY + 0.8f, 51f), ItemKind.Quest);
+
+        // The one vest, about half way.
+        b.Item("bunks.vest", Bunks, new Vector3(3f, ChapelY, 61f), ItemKind.Armour);
+
+        // Something better than a jailer's pistol, once Sparrow has left you to it.
+        b.Weapon("guardroom.krieg", GuardRoom, new Vector3(51.8f, WallY + 0.8f, 59f), "krieg");
+        b.Weapon("store.crimson", Store, new Vector3(27.2f, ChapelY + 0.8f, 60.4f), "crimson8");
+    }
+
+    /// <summary>Sparrow, through something that makes it nobody's voice.</summary>
+    private static RadioCueDef Sparrow(string line) => new(line) { Voice = Underworks.SparrowRadio, Caption = "SPARROW" };
+
+    /// <summary>What is said before there is a name to put to it.</summary>
+    private static RadioCueDef Unknown(string line) => Sparrow(line) with { Caption = "UNKNOWN" };
+
+    private static readonly string[] MarkLines = ["Mark.", "And the next.", "Mark.", "Behind that one. Mark.", "And again.", "At the door. Mark.", "Last one."];
+
+    private const string PlansTaken = "Take those. It's where they run the whole thing from. Somebody at home will want the address.", DoorsUp = "That's the doors. Now the keys, and don't be long about it.",
+        SledsDone = "Good. Nobody follows a fire very far.", NobodyKnows = "They think I'm one of theirs. Leave it that way, even at home.", Secret = "A secret between spies, until the time is right.";
+
+    private static RadioCueDef[] Cues =>
+    [
+        // Each breaks in as the last one's words end: the doors go on the count, so it can't be left to wait its turn.
+        Unknown("Don't talk. They can hear you, and I can't. It's Sparrow.") with { WhenDone = "earpiece", AfterSeconds = 1f, CutsIn = true },
+        Sparrow("You held your fire, under the mansion. I noticed. So I'm holding a door.") with { WhenDone = "earpiece", AfterSeconds = 6f, CutsIn = true },
+        Sparrow("All of them, in fact. When they open, go left, and don't stop for anybody.") with { WhenDone = "earpiece", AfterSeconds = 12.2f, CutsIn = true },
+        Sparrow("Five. Four. Three. Two. One.") with { WhenDone = "earpiece", AfterSeconds = CountSeconds, CutsIn = true },
+        Sparrow("Through the wash house and up the stair. It comes out on the wall.") with { Rooms = [Wash] },
+        Sparrow("I can see you. Keep moving, and I'll clear the way.") with { Rooms = [WallNorth] },
+        Sparrow("That's as far as I can see. You take it from here.") with { Rooms = [GuardRoom] },
+        Sparrow("There's a shed at the bottom with snowmobiles in it. The doors work from their control room. The keys are where the guards sleep.") with { Rooms = [GuardRoom, Gallery], AfterSeconds = 4f },
+
+        // Said by code, or by the objectives as they are done. Listed for whose voice and name they have.
+        .. ((string[])[.. MarkLines, PlansTaken, DoorsUp, SledsDone, NobodyKnows, Secret]).Distinct().Select(Sparrow),
+    ];
+
+    private static MissionDef Mission() => new("Escape")
+    {
+        Place = "Nowhere you were told of",
+        When = "Present day. 0210 hours",
+        Agent = "EAGLET",
+        Briefing =
+        [
+            "There is no order for this. Nobody at the Registry knows where you are, and neither do you.",
+        ],
+        NoOrder = true,
+        StartsUnarmed = true,
+        TargetSeconds = 780f,
+        SafeRooms = [Cell],
+        RadioAfter = "earpiece",
+        RadioTakesTurns = true,
+        FullMusicFrom = "earpiece",
+        Senses = new SensesDef { DarkBelow = 0.05f, LitAbove = 0.12f, AimScale = GuardsAimScale },
+
+        // Bells from the moment the doors go, and a garrison between you and the way out.
+        BadgesNotOffered = [BadgeKind.NeverSeen, BadgeKind.NoKills, BadgeKind.NoAlarm],
+        Crowd = new CrowdDef { FrightMetres = 60f },
+        FleeTo = [.. CrowdGoes],
+        Jailbreak = new JailbreakDef("earpiece", DoorsSeconds)
+        {
+            SetUpon = [new SetUponDef(Jailers[0], ["kept.4a", "kept.1a", "kept.1b"]), new SetUponDef(Jailers[1], ["kept.3a", "kept.3b", "kept.7a"])],
+        },
+        Overwatch = new OverwatchDef(Rifle, [.. Marks.Select((who, i) => new MarkDef(who, MarkLines[i]))]),
+        RideOut = new RideOutDef(OwnSled, WayOut) { Lines = [new RideLine(5f, NobodyKnows), new RideLine(10.5f, Secret)] },
+        Parties =
+        [
+            new PartyDef(NorthParty) { Box = [60f, 5f, 93.3f, 9.4f], Heights = [WallY - 1f, WallY + 1f] },
+            new PartyDef(EastParty) { Box = [95f, 16f, 100f, 51.8f], Heights = [WallY - 1f, WallY + 1f] },
+            new PartyDef(SouthParty) { Box = [53.3f, 54f, 88f, 58f], Heights = [WallY - 1f, WallY + 1f] },
+            new PartyDef(HallParty) { Box = [8f, 22f, 22f, 46f], Call = "MORE OF THEM, DOWN THE STAIR" },
+            new PartyDef(ShedParty) { Box = [-16f, 80f, 0f, 97f], Heights = [ShedY - 1f, ShedY + 1f], Call = "MORE OF THEM, BEHIND YOU" },
+        ],
+        Unlocks =
+        [
+            .. CellDoors.Select(door => new UnlockDef("earpiece", door, CellY) { AfterSeconds = DoorsSeconds, Opens = true }),
+            new UnlockDef("override", GarageDoor, ShedY) { Opens = true },
+        ],
+        Cues = Cues,
+        Objectives =
+        [
+            new ObjectiveDef("earpiece", ObjectiveKind.Use, "Find a way out of the cell") { Targets = [Earpiece] },
+            new ObjectiveDef("walls", ObjectiveKind.Reach, "Get across the walls") { Targets = [GuardRoom], After = "earpiece" },
+            new ObjectiveDef("plans", ObjectiveKind.Collect, "Take their plans from the map room") { Targets = [Plans], After = "walls", Radio = PlansTaken },
+            new ObjectiveDef("override", ObjectiveKind.Use, "Override the garage doors") { Targets = [Override], After = "walls", Radio = DoorsUp },
+            new ObjectiveDef("keys", ObjectiveKind.Collect, "Find the key to a snowmobile") { Targets = [SledKey], After = "walls" },
+            new ObjectiveDef("sleds", ObjectiveKind.Destroy, "Wreck the other three snowmobiles") { Targets = [.. OtherSleds], From = FromSecret, After = "walls", Radio = SledsDone },
+            new ObjectiveDef("gear", ObjectiveKind.Collect, "Get your own gear back from their store") { Targets = [OwnGear], From = FromCovert, After = "walls" },
+            new ObjectiveDef("ride", ObjectiveKind.Board, "Ride out") { After = "walls" },
+        ],
+    };
+}

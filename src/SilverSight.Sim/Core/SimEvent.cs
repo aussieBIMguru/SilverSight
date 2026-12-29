@@ -269,6 +269,12 @@ public enum SimEventKind
     TakenHeld,
     /// <summary>The player has shaken a hand held out to them (<c>OfferDef</c>). Subject is the figure whose it is.</summary>
     HandShaken,
+    /// <summary>A friend's red light has settled on somebody (<c>OverwatchDef</c>). Subject is the figure; Position where.</summary>
+    Marked,
+    /// <summary>That friend has fired. Subject is the figure shot; Position the rifle; Amount the metres; Direction the way.</summary>
+    MarkShot,
+    /// <summary>The player has got on the machine they leave by (<c>RideOutDef</c>). Subject is its prop; Position its middle.</summary>
+    RideBegan,
 }
 
 /// <summary>One event.</summary>

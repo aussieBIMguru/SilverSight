@@ -26,6 +26,12 @@ public sealed record MoverDef(string Props, float Seconds)
     /// <summary>Seconds after that, or after its trap is sprung, before it starts: whoever is warned of it hears the warning first (RETREAT).</summary>
     public float AfterSeconds { get; init; }
 
+    /// <summary>Seconds into the mission at which it starts by itself, whatever has been done; 0 for never (ESCAPE: a box under a door, once you have had time to wonder).</summary>
+    public float AtSeconds { get; init; }
+
+    /// <summary>The ids of devices that are no use, and not to be seen, until the move ends: what is in the box.</summary>
+    public string[] BringsDevices { get; init; } = [];
+
     /// <summary>True for something that keeps the one speed from end to end: a boat going past, which isn't stopping.</summary>
     public bool Steady { get; init; }
 
