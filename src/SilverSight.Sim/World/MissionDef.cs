@@ -118,6 +118,9 @@ public enum AvoidRule
 
     /// <summary>Nobody may be scanned who was not wanted (<see cref="HuntDef"/>).</summary>
     WrongFace,
+
+    /// <summary>No tank may be broken (<see cref="TanksDef"/>).</summary>
+    Tanks,
 }
 
 /// <summary>
@@ -324,6 +327,9 @@ public sealed record MissionDef(string Title)
 
     /// <summary>Whole buildings' lights that can be cut (CHAMBERS). Empty for none.</summary>
     public PowerCutDef[] PowerCuts { get; init; } = [];
+
+    /// <summary>Alarms that ring of themselves as objectives are done (FORTRESS). Empty for none.</summary>
+    public BellDef[] Bells { get; init; } = [];
 
     /// <summary>A television camera and the screens it is shown on, live (CHAMBERS); null for none.</summary>
     public LiveFeedDef? Feed { get; init; }
@@ -624,6 +630,18 @@ public sealed record MissionDef(string Title)
 
     /// <summary>Guns on mounts that turn to a target and fire when given an order (<see cref="TurretDef"/>, R36). Empty for none.</summary>
     public TurretDef[] Turrets { get; init; } = [];
+
+    /// <summary>Guns that work themselves, hidden behind panels (<see cref="DroneGunDef"/>, R55). Empty for none.</summary>
+    public DroneGunDef[] DroneGuns { get; init; } = [];
+
+    /// <summary>Tanks that must not be broken (<see cref="TanksDef"/>, R55); or null.</summary>
+    public TanksDef? Tanks { get; init; }
+
+    /// <summary>Men who keep coming from one moment to another (<see cref="ReinforcementsDef"/>, R55). Empty for none.</summary>
+    public ReinforcementsDef[] Reinforcements { get; init; } = [];
+
+    /// <summary>Doors the player's allies blow in (<see cref="StormDoorsDef"/>, R55); or null.</summary>
+    public StormDoorsDef? StormDoors { get; init; }
 
     /// <summary>Somebody's end, staged, once an objective is done (<see cref="ReckoningDef"/>, R36); or null.</summary>
     public ReckoningDef? Reckoning { get; init; }

@@ -577,7 +577,12 @@ public sealed class LevelView : IDisposable
 
     /// <summary>A room's fog with any steam in it, and any smoke in it or on the way to it.</summary>
     private Fog Murky(Fog own, int room) =>
-        Smoked(Filled(own, SteamColour, SteamEnd, _state.Steam[room]), MathF.Max(_state.Smoke[room], _portals.VeilOver(room)));
+        Smoked(Filled(Filled(own, SteamColour, SteamEnd, _state.Steam[room]), GasColour, GasEnd, _state.Gas[room] * SteamClearSeconds), MathF.Max(_state.Smoke[room], _portals.VeilOver(room)));
+
+    /// <summary>What comes out of a broken tank (FORTRESS): green, and close. First guesses.</summary>
+    private static readonly Color GasColour = new(70, 168, 62);
+
+    private const float GasEnd = 3f;
 
     /// <summary>
     /// A room's fog with a smoke bomb's smoke in it. It thins by how thick it is and not by how far one can

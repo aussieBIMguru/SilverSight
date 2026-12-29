@@ -357,7 +357,9 @@ public sealed partial class GameSim
         StepFinale(stepSeconds);
         StepCabin(stepSeconds);
         StepAllies(stepSeconds);
+        StepStormDoors(stepSeconds);
         StepParties(stepSeconds);
+        StepReinforcements(stepSeconds);
         StepPursuit(stepSeconds);
         StepBreaches();
         StepHelicopters(stepSeconds);
@@ -388,6 +390,8 @@ public sealed partial class GameSim
         StepTannoy();
         StepReckoning();
         StepTurrets(stepSeconds);
+        StepDroneGuns(stepSeconds);
+        StepTanks(stepSeconds);
         StepSetPieces();
         StepDestruct();
         StepFires(stepSeconds);

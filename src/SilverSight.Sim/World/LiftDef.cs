@@ -58,6 +58,15 @@ public sealed record LiftDef(string Device, LiftStop[] Stops)
     /// <summary>Seconds from one stop to the next, with the doors shut.</summary>
     public float TravelSeconds { get; init; } = 9f;
 
+    /// <summary>
+    /// The id of the objective after which it will take the player back the way it came, all the way and once (FORTRESS, R55); null for one that
+    /// only goes one way. It waits open at its last stop until then, and goes when the player is standing in it.
+    /// </summary>
+    public string? ReturnsAfter { get; init; }
+
+    /// <summary>What the screen says to a player who stands in it at the last stop before it will go back; empty for nothing.</summary>
+    public string NotYetMessage { get; init; } = string.Empty;
+
     /// <summary>Seconds of warning before the doors open, and before they shut.</summary>
     public float WarnSeconds { get; init; } = 4f;
 

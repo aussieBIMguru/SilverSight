@@ -135,6 +135,50 @@ public sealed partial class GameSim
                 _afterCut[i] = true;
                 SetPower(cut.Id, on: false);
             }
+
+            if (cut.Emergency is EmergencyDef emergency && !EmergencyLit && PowerIsOff(cut.Id) && ObjectiveDoneFor(emergency.After, emergency.AfterSeconds))
+            {
+                LightEmergency(i, emergency);
+            }
+        }
+
+        BellDef[] bells = Level.Def.Mission?.Bells ?? [];
+        _bellRang ??= new bool[bells.Length];
+        for (int i = 0; i < bells.Length; i++)
+        {
+            if (!_bellRang[i] && ObjectiveDoneFor(bells[i].After, bells[i].AfterSeconds))
+            {
+                _bellRang[i] = true;
+                Guards.RaiseAlarmAt(Player.Position, Player.Room, Events);
+            }
+        }
+    }
+
+    private bool[]? _bellRang;
+
+    /// <summary>True once the emergency lighting is up (<see cref="EmergencyDef"/>).</summary>
+    public bool EmergencyLit { get; private set; }
+
+    private void LightEmergency(int cut, EmergencyDef emergency)
+    {
+        EmergencyLit = true;
+        for (int lamp = 0; lamp < Level.Lamps.Count; lamp++)
+        {
+            State.LampLit[lamp] |= Array.IndexOf(emergency.Lamps, Level.Lamps[lamp].Def.Id) >= 0;
+        }
+
+        for (int room = 0; room < Level.Rooms.Count; room++)
+        {
+            if (Array.IndexOf(emergency.Rooms, Level.Rooms[room].Def.Id) >= 0)
+            {
+                State.AmbientShare[room] = emergency.AmbientShare;
+            }
+        }
+
+        Events.Add(new SimEvent(SimEventKind.PowerSwitched, cut, Player.Position, 1f));
+        if (emergency.Message.Length > 0)
+        {
+            Messages.Add(emergency.Message);
         }
     }
 

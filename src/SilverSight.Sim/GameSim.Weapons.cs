@@ -90,6 +90,19 @@ public sealed partial class GameSim
             }
         }
 
+        // A drone gun that is out and not a friend is helped onto as a man is.
+        for (int i = 0; i < DroneGuns.Count; i++)
+        {
+            Vector3 to = DroneGunAt(i) - eye;
+            float distance = to.Length();
+            if (DroneGuns[i] is { Friend: false, Stage: not (DroneGunStage.Hidden or DroneGunStage.Broken) } && distance is > 0.5f and < AutoAimMetres
+                && Vector3.Dot(to / distance, aim) > best && Level.HasClearSight(State, eye, DroneGunAt(i), eyeRoom))
+            {
+                best = Vector3.Dot(to / distance, aim);
+                chosen = to / distance;
+            }
+        }
+
         return chosen;
     }
 
@@ -212,6 +225,13 @@ public sealed partial class GameSim
                 return travelled + board;
             }
 
+            float drone = struck ? bodyHit.Distance : reach;
+            if (StrikeDroneGun(origin, direction, gun.DamageAt(travelled + drone) * keeps, ref drone))
+            {
+                _boardHit = true;
+                return travelled + drone;
+            }
+
             if (struck)
             {
                 Vector3 point = origin + direction * bodyHit.Distance;
@@ -243,6 +263,11 @@ public sealed partial class GameSim
             }
 
             StrikeWorld(worldHit);
+            if (worldHit.Kind == RayHitKind.Prop && IsTank(worldHit.Index))
+            {
+                BreakTank(worldHit.Index);
+            }
+
             if (through <= 0f)
             {
                 return travelled + worldHit.Distance;

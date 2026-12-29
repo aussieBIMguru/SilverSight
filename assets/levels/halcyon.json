@@ -6891,6 +6891,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -6928,6 +6929,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -6965,6 +6967,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7002,6 +7005,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7039,6 +7043,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7076,6 +7081,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7116,6 +7122,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7153,6 +7160,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7190,6 +7198,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7227,6 +7236,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7264,6 +7274,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7301,6 +7312,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7338,6 +7350,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7378,6 +7391,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7417,6 +7431,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7457,6 +7472,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7496,6 +7512,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7536,6 +7553,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7577,6 +7595,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7619,6 +7638,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7661,6 +7681,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7700,6 +7721,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7740,6 +7762,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7780,6 +7803,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7820,6 +7844,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -7859,6 +7884,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },
@@ -8844,6 +8870,7 @@
       "SafeRooms": [],
       "SafeAfter": null,
       "PowerCuts": [],
+      "Bells": [],
       "Feed": null,
       "Standoff": null,
       "Goggles": null,
@@ -8924,6 +8951,10 @@
       "NearestSafeRoom": false,
       "Boards": [],
       "Turrets": [],
+      "DroneGuns": [],
+      "Tanks": null,
+      "Reinforcements": [],
+      "StormDoors": null,
       "Reckoning": null,
       "Destruct": null
     },

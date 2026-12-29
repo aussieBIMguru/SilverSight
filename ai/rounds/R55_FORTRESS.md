@@ -95,7 +95,7 @@ SURFACE and the last mission. A squad you command. Any checkpoint.
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | **The unknowns first:** drone guns (hidden, spin-up, burst, reload, broken, changing sides); tanks, gas and shields; reinforcements at intervals; the breach | Each has a test | |
+| P0 | **The unknowns first:** drone guns (hidden, spin-up, burst, reload, broken, changing sides); tanks, gas and shields; reinforcements at intervals; the breach | Each has a test | Done |
 | P1 | The ground, walkable from the boat to the main lab and back | A walk; inside the drawing budget | |
 | P2 | People, objectives, radio | Bots finish at each clearance; every objective met | |
 | P3 | Dressing, light, the screen, the theme, voices, the desk | Stills looked at | |
@@ -124,6 +124,7 @@ SURFACE and the last mission. A squad you command. Any checkpoint.
 ## Progress log
 
 - **30 Dec 2026.** Planned from Gavin's brief and four answers.
+- **P0, 30 Dec 2026.** Built and tested, each rule in a small level of its own: drone guns (`DroneGunDef`), tanks and gas (`TanksDef`), men who keep coming (`ReinforcementsDef`), doors blown in by a team (`StormDoorsDef`), a lift that comes back (`LiftDef.ReturnsAfter`), emergency lights (`EmergencyDef`), an alarm nobody presses (`BellDef`), men with night vision (`GuardDef.NightEyes`). Found by the lift's test: going down in a lift counted as a fall, and killed. The whole suite passes. **Not seen on screen or heard yet:** the drone gun, its sounds, the gas. The suite takes 4½ minutes in Release against 20 in Debug, with the same answers, so this round runs it in Release.
 
 ## Feedback
 

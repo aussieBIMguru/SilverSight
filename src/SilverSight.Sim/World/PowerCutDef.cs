@@ -26,7 +26,33 @@ public sealed record PowerCutDef(string Id)
 
     /// <summary>What the screen says as it goes; empty says nothing.</summary>
     public string Message { get; init; } = string.Empty;
+
+    /// <summary>Emergency lighting that comes on some way into it (FORTRESS, R55); null for none.</summary>
+    public EmergencyDef? Emergency { get; init; }
 }
+
+/// <summary>Lamps on a supply of their own, dark until an objective is done with the power off: a house's emergency lighting.</summary>
+/// <param name="After">The id of the objective.</param>
+/// <param name="Lamps">Ids of the lamps: dark from the start of the level until then.</param>
+public sealed record EmergencyDef(string After, string[] Lamps)
+{
+    /// <summary>Ids of the rooms that are less dark for it.</summary>
+    public string[] Rooms { get; init; } = [];
+
+    /// <summary>What there then is of those rooms' own light, 0 to 1. A first guess.</summary>
+    public float AmbientShare { get; init; } = 0.4f;
+
+    /// <summary>Seconds after the objective.</summary>
+    public float AfterSeconds { get; init; } = 1.5f;
+
+    /// <summary>What the screen says; empty says nothing.</summary>
+    public string Message { get; init; } = string.Empty;
+}
+
+/// <summary>An alarm nobody presses: it rings of itself once an objective is done (FORTRESS, R55).</summary>
+/// <param name="After">The id of the objective.</param>
+/// <param name="AfterSeconds">Seconds after it.</param>
+public sealed record BellDef(string After, float AfterSeconds = 0f);
 
 /// <summary>
 /// Night vision goggles (CHAMBERS, R44): the Gadget button pulls them down and pushes them up. Through

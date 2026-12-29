@@ -152,6 +152,7 @@ public sealed partial class Mission
                     AvoidRule.CalledIn => sim.CallIsOut,
                     AvoidRule.Public => sim.PublicBroken,
                     AvoidRule.WrongFace => sim.WrongFaces > 0,
+                    AvoidRule.Tanks => sim.TankBroken,
 
                     // Never broken here: its clock fails it (Mission.Clock.cs).
                     AvoidRule.OutOfTime => false,

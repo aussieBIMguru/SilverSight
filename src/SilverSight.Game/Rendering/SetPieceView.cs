@@ -60,7 +60,10 @@ public sealed class SetPieceView : IDisposable
         _readings = new BoardReading[_boards.Length];
         _aims = new (float, float)[_turrets.Length];
         _flameDue = new float[_fires.Length];
+        _droneGuns = new DroneGunView(device, level, textures);
     }
+
+    private readonly DroneGunView _droneGuns;
 
     /// <summary>What the live screens show (<see cref="LiveFeedDef"/>); null and they are dark, as they are in their own picture.</summary>
     public Texture2D? Feed { get; set; }
@@ -106,6 +109,7 @@ public sealed class SetPieceView : IDisposable
     /// <summary>Takes from the sim what each board reads and where each gun points. Called before every redraw.</summary>
     public void Read(GameSim sim)
     {
+        _droneGuns.Read(sim);
         for (int i = 0; i < _screens.Length; i++)
         {
             _unpowered[i] = _screens[i].DiesWith is string cut && sim.PowerIsOff(cut);
@@ -125,6 +129,8 @@ public sealed class SetPieceView : IDisposable
     /// <summary>One frame of what animates: flames off whatever floor is burning.</summary>
     public void Update(GameSim sim, EffectsView effects, float frameSeconds)
     {
+        _droneGuns.Update(frameSeconds);
+
         // What burns from the start is first in the list; the rest waits for the place to come apart.
         int alight = sim.DestructRunning ? _fires.Length : _burning.Length;
         for (int i = 0; i < alight; i++)
@@ -148,10 +154,10 @@ public sealed class SetPieceView : IDisposable
     /// <summary>Draws the boards and guns in the rooms in view. Returns the triangles drawn.</summary>
     public int Draw(GraphicsDevice device, WorldEffect world, Level level, LevelState state, PortalView inView, Func<int, Fog> fogOf)
     {
-        int triangles = 0;
+        int triangles = _droneGuns.Draw(device, world, level, state, inView, fogOf);
         if (_boards.Length + _turrets.Length + _screens.Length == 0)
         {
-            return 0;
+            return triangles;
         }
 
         world.SetFacingLight(Vector3.Up, 0f);
@@ -252,5 +258,6 @@ public sealed class SetPieceView : IDisposable
     {
         _box.Dispose();
         _screen.Dispose();
+        _droneGuns.Dispose();
     }
 }

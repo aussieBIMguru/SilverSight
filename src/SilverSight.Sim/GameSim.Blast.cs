@@ -174,11 +174,13 @@ public sealed partial class GameSim
             }
         }
 
+        BlastTanks(blast);
+        BlastDroneGuns(blast);
         for (int i = 0; i < Level.Props.Count; i++)
         {
             PropDef prop = Level.Props[i].Def;
             Vector3 middle = (prop.Min + prop.Max) / 2f;
-            if (State.PropGone[i] || prop.OneWay || !(prop.Glass || prop.Explosive || prop.Breaks > 0) || !ReachesThing(blast, middle))
+            if (State.PropGone[i] || IsTank(i) || prop.OneWay || !(prop.Glass || prop.Explosive || prop.Breaks > 0) || !ReachesThing(blast, middle))
             {
                 continue;
             }

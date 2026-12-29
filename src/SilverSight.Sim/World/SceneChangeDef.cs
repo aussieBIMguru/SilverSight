@@ -56,6 +56,9 @@ public sealed record SceneChangeDef(string After)
     /// <inheritdoc cref="Moves"/>
     public float TravelSeconds { get; init; }
 
+    /// <summary>Seconds after the objective is done before it begins (FORTRESS: shields that go up when somebody says so). What <see cref="WhenGone"/> and <see cref="WhenWorked"/> bring about never waits.</summary>
+    public float AfterSeconds { get; init; }
+
     /// <summary>How far along its travel something is, 0 to 1, a time after it set out: eased at both ends, as a winch starts and stops.</summary>
     public float TravelShare(float seconds)
     {

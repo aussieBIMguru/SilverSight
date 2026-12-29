@@ -671,6 +671,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
         },

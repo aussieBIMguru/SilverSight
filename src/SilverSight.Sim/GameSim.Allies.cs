@@ -84,6 +84,12 @@ public sealed partial class GameSim
             }
         }
 
+        if (Level.Def.Mission.StormDoors is not null)
+        {
+            // Doors to be blown: they stand to them until then, and go in the moment they are down, whoever is with them.
+            _allyWanted = DoorsStormed ? Math.Max(_allyWanted, Math.Min(1, _allyLineCentres.Length - 1)) : 0;
+        }
+
         if (_allyLine < _allyWanted && Seconds >= _allyMoveAt)
         {
             _allyLine++;

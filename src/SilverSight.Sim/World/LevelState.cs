@@ -15,6 +15,15 @@ public sealed class LevelState
         LampLit = new bool[level.Lamps.Count];
         Array.Fill(LampLit, true);
 
+        // Emergency lighting is there to be seen, and dark until it is wanted.
+        foreach (PowerCutDef cut in level.Def.Mission?.PowerCuts ?? [])
+        {
+            for (int i = 0; i < LampLit.Length && cut.Emergency is not null; i++)
+            {
+                LampLit[i] &= Array.IndexOf(cut.Emergency.Lamps, level.Lamps[i].Def.Id) < 0;
+            }
+        }
+
         DoorLocked = new bool[level.Doors.Count];
         for (int i = 0; i < DoorLocked.Length; i++)
         {
@@ -30,6 +39,7 @@ public sealed class LevelState
         Array.Fill(AmbientShare, 1f);
         Steam = new float[level.Rooms.Count];
         Smoke = new float[level.Rooms.Count];
+        Gas = new float[level.Rooms.Count];
         MovingLightOff = new bool[level.MovingLights.Count];
         PropShift = new System.Numerics.Vector3[level.Props.Count];
         PropLift = new float[level.Props.Count];
@@ -106,6 +116,9 @@ public sealed class LevelState
     /// thick enough that nobody sees through it from the far side: see <see cref="Level.HasClearSight"/>.
     /// </summary>
     public float[] Smoke { get; }
+
+    /// <summary>How full each room is of what was in a broken tank (<see cref="TanksDef"/>), 0 to 1. Only looked at: it kills by the clock.</summary>
+    public float[] Gas { get; }
 
     /// <summary>With this many seconds or fewer left, smoke is thin enough to be seen through. First guess.</summary>
     public const float SmokeThinSeconds = 2f;

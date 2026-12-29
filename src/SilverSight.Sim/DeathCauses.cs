@@ -23,4 +23,10 @@ public static class DeathCauses
 
     /// <summary>Something heavy coming down, and a gantry over a moving train.</summary>
     public const string Crushed = "CRUSHED", Gantry = "GANTRY";
+
+    /// <summary>A gun that works itself.</summary>
+    public const string DroneGun = "DRONE GUN";
+
+    /// <summary>What was in a tank the player broke (Gavin's words).</summary>
+    public const string TanksCompromised = "TANKS COMPROMISED";
 }

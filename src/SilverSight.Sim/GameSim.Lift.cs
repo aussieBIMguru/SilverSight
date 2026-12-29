@@ -127,8 +127,58 @@ public sealed partial class GameSim
             case LiftStage.Stopped:
                 StepLiftStopped(lift, stop, stepSeconds);
                 break;
+
+            case LiftStage.Arrived:
+                StepLiftReturn(lift);
+                break;
         }
     }
+
+    /// <summary>True once the lift has set off back the way it came (<see cref="LiftDef.ReturnsAfter"/>).</summary>
+    public bool LiftReturning { get; private set; }
+
+    /// <summary>The stop it goes to next.</summary>
+    private int NextLiftStop => LiftStop + (LiftReturning ? -1 : 1);
+
+    /// <summary>At its last stop, one that goes back does so once it may and the player is in it: they step in, and are not shut in with anybody.</summary>
+    private void StepLiftReturn(LiftDef lift)
+    {
+        bool aboard = Player.Room == _liftCars![LiftStop];
+        if (lift.ReturnsAfter is not string after || LiftReturning)
+        {
+            return;
+        }
+
+        if (!aboard)
+        {
+            _liftLeft = true;
+            LiftSeconds = 0f;
+        }
+        else if (_liftLeft && Mission.StateOf(after) != Missions.ObjectiveState.Done)
+        {
+            // Said once each time they come back to it with the job not done; not as they first arrive.
+            _liftLeft = false;
+            if (lift.NotYetMessage.Length > 0)
+            {
+                Messages.Add(lift.NotYetMessage);
+            }
+        }
+        else if (Mission.StateOf(after) == Missions.ObjectiveState.Done && !_liftToldForgotten && Mission.WantsSomethingBelow(this, lift.Stops[0].Y - Guards.SameFloorMetres))
+        {
+            // It does not come down again: said once, with time to step out.
+            _liftToldForgotten = true;
+            LiftSeconds = lift.BoardSeconds - LiftForgottenSeconds;
+            Messages.Add("SOMETHING YOU WERE SENT FOR IS STILL DOWN HERE");
+        }
+        else if (Mission.StateOf(after) == Missions.ObjectiveState.Done && LiftSeconds >= lift.BoardSeconds && !SomebodyAboard())
+        {
+            LiftReturning = true;
+            WorkLiftDoor(LiftStop, open: false);
+            SetLift(LiftStage.Shutting);
+        }
+    }
+
+    private bool _liftLeft;
 
     private void SetLift(LiftStage stage)
     {
@@ -144,7 +194,8 @@ public sealed partial class GameSim
         if (Player.Room != _liftCars![LiftStop])
         {
             WorkLiftDoor(LiftStop, open: true);
-            SetLift(LiftStage.Boarding);
+            SetLift(LiftReturning ? LiftStage.Arrived : LiftStage.Boarding);
+            LiftReturning = false;
         }
         else if (Doors.Phase(door) == DoorPhase.Open)
         {
@@ -163,12 +214,17 @@ public sealed partial class GameSim
     /// <summary>Half way through, the player is moved to the next car; at the end its doors open.</summary>
     private void StepLiftMoving(LiftDef lift)
     {
-        LiftStop next = lift.Stops[LiftStop + 1];
+        LiftStop next = lift.Stops[NextLiftStop];
         if (!_liftCarried && LiftSeconds >= lift.TravelSeconds / 2f)
         {
             _liftCarried = true;
             float up = next.Y - lift.Stops[LiftStop].Y;
-            Player.Carry(Level, Vector3.UnitY * up);
+            if (Player.Carry(Level, Vector3.UnitY * up))
+            {
+                // Carried down is not a fall: what one is measured from goes with them.
+                _fallFromY += up;
+            }
+
             CarryWhatLiesInTheCar(up);
         }
 
@@ -183,8 +239,8 @@ public sealed partial class GameSim
             return;
         }
 
-        LiftStop++;
-        bool last = LiftStop == lift.Stops.Length - 1;
+        LiftStop = NextLiftStop;
+        bool last = LiftStop == (LiftReturning ? 0 : lift.Stops.Length - 1);
         Array.Clear(_liftSent!);
         _liftPressIn = lift.PressSeconds;
         _liftUnseen = 0f;
@@ -256,7 +312,8 @@ public sealed partial class GameSim
     /// <summary>Everybody up to and on the floor just left is out of the mission: nothing they do could reach the player.</summary>
     private void LeaveTheFloorBelow()
     {
-        float above = Level.Def.Mission!.Lift!.Stops[LiftStop + 1].Y - Guards.SameFloorMetres;
+        // Going down, nothing is left below; what is above waits, for a lift that comes back.
+        float above = Level.Def.Mission!.Lift!.Stops[NextLiftStop].Y - Guards.SameFloorMetres;
         LeftBelowY = above;
         for (int g = 0; g < Guards.All.Count; g++)
         {
@@ -290,7 +347,7 @@ public sealed partial class GameSim
     /// <summary>What was in the car the player has just been moved out of is in the one they are in now: who lies there, the smoke, and (by the event) the marks on its walls.</summary>
     private void CarryWhatLiesInTheCar(float up)
     {
-        int from = _liftCars![LiftStop], to = _liftCars[LiftStop + 1];
+        int from = _liftCars![LiftStop], to = _liftCars[NextLiftStop];
         State.Smoke[to] = MathF.Max(State.Smoke[to], State.Smoke[from]);
         State.Smoke[from] = 0f;
 

@@ -63,6 +63,7 @@ public sealed class GuardState
         Def = def.Guard!;
         Mind = GuardMind.Post;
         Performing = def.Guard!.Performs;
+        NightEyes = def.Guard!.NightEyes;
     }
 
     /// <summary>True while he is part of a show and sees nothing but it (<see cref="GuardDef.Performs"/>).</summary>

@@ -275,6 +275,16 @@ public enum SimEventKind
     MarkShot,
     /// <summary>The player has got on the machine they leave by (<c>RideOutDef</c>). Subject is its prop; Position its middle.</summary>
     RideBegan,
+    /// <summary>A drone gun's panel has begun to slide (<c>DroneGunDef</c>). Subject is which; Position the gun; Amount the seconds until it is out.</summary>
+    DroneGunComesOut,
+    /// <summary>A drone gun's barrels have begun to spin up. Subject is which; Position the gun; Amount the seconds until its first round.</summary>
+    DroneGunSpins,
+    /// <summary>A drone gun has stopped to reload. Subject is which; Position the gun; Amount the seconds it takes.</summary>
+    DroneGunReloads,
+    /// <summary>A drone gun has been shot to pieces. Subject is which; Position the gun.</summary>
+    DroneGunBroken,
+    /// <summary>A friend has taken a drone gun over. Subject is which; Position the gun.</summary>
+    DroneGunJoined,
 }
 
 /// <summary>One event.</summary>
