@@ -254,8 +254,9 @@ internal sealed class RetreatWholeRun
             return false;
         }
 
-        // One charge too few is the player's own affair: there is another beside the generator.
-        return (!_mast || (Fight((269.4f, 40f), (269.4f, 38.4f), (274f, 39.9f)) && Blow(-1, Retreat.MastCharge, (272f, 54f)))) && Fight((281f, 51f));
+        // Up the path to the mast and back: one charge too few is the player's own affair, and there is another up there.
+        return (!_mast || (Fight((278.5f, 46f), (278.5f, 29f), (271f, 28f), (270.5f, 21f), (274.4f, 14f), (276.9f, 12f), (273f, 13.2f)) && Blow(-1, Retreat.MastCharge, (271f, 27.6f))
+            && Fight((278.5f, 29f), (278.5f, 46f)))) && Fight((281f, 51f));
     }
 
     private bool TheStream()
@@ -288,13 +289,19 @@ internal sealed class RetreatWholeRun
             }
         }
 
-        return _bot.Hold(3f, () => Done("staff")) && Fight((371.6f, 36f), (371.6f, 44f), (375f, 44f));
+        if (!_bot.Hold(3f, () => Done("staff")) || !Fight((371.6f, 36f), (371.6f, 44f), (375f, 44f)))
+        {
+            return false;
+        }
+
+        Next("the rooms");
+        return Fight((378.4f, 44f), (381f, 45.4f), (386.6f, 48.5f), (388.4f, 48.5f), (391f, 48.7f), (394.4f, 49.6f), (400f, 49f), (400f, 45f), (401.8f, 42.6f), (401.8f, 38f), (402.3f, 36f), (404.7f, 36f), (406.5f, 39f), (407f, 44f));
     }
 
     private bool TheOffer()
     {
         Next("the long room");
-        if (!Go((378.6f, 44f)) && !Sim.TakenBegun)
+        if (!Go((411.6f, 44f)) && !Sim.TakenBegun)
         {
             return false;
         }
@@ -325,9 +332,14 @@ public sealed class RetreatWholeTests(ITestOutputHelper output)
         Assert.True(end.StartsWith("won", StringComparison.Ordinal), end);
 
         // Gavin's scene, in his order.
-        int infamous = run.Said.FindIndex(line => line.StartsWith("The infamous Sparrow", StringComparison.Ordinal)), pressure = run.Said.FindIndex(line => line.Contains("snipers", StringComparison.Ordinal));
+        int infamous = run.Said.FindIndex(line => line.StartsWith("The infamous Sparrow", StringComparison.Ordinal)), pressure = run.Said.FindIndex(line => line.Contains("pressure", StringComparison.Ordinal));
         int welcome = run.Said.FindIndex(line => line.StartsWith("Excellent. Welcome to the Meridian, Sparrow", StringComparison.Ordinal));
         Assert.True(infamous >= 0 && infamous < pressure && pressure < welcome, $"{infamous}, {pressure}, {welcome}");
+
+        // Played, he wanted the greeting where they are held up, that line last, and nothing about snipers indoors (29 Dec 2026).
+        Assert.Equal("Good evening.", run.Said[infamous - 1]);
+        Assert.Equal("We have so much to show you.", run.Said[^1]);
+        Assert.DoesNotContain(run.Said, line => line.Contains("sniper", StringComparison.OrdinalIgnoreCase));
         Assert.Contains(run.Shown, line => line.Contains("OPERATION SHADOW SPARROW", StringComparison.Ordinal));
         Assert.Contains("SHADOW SPARROW", run.Shown);
     }

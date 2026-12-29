@@ -81,12 +81,59 @@ public sealed class RetreatTests
         Assert.True(cut.Count == 0, "no way " + string.Join("; ", cut));
     }
 
-    /// <summary>The gun room, the back gate and the long room are shut until there is a reason.</summary>
+    /// <summary>Gavin, 29 Dec 2026: "put the comms mast a bit off the beaten track in a branch to the main route". Not in sight of the way across the ledge, and a walk from it.</summary>
+    [Fact]
+    public void TheMast_IsUpAPathOfItsOwn()
+    {
+        Vector3 foot = Def.Devices.Single(device => device.Id == Retreat.MastCharge).Position;
+        foreach ((float x, float z) in ((float, float)[])[(263f, 52f), (270f, 52f), (281f, 51f)])
+        {
+            Assert.True(Vector2.Distance(new Vector2(x, z), new Vector2(foot.X, foot.Z)) > 30f);
+            Vector3 eye = new(x, Retreat.LedgeY + 1.6f, z);
+            int room = World.FindRoom(eye, -1);
+            Assert.True(room >= 0);
+            Assert.False(World.HasLineOfSight(new LevelState(World), eye, foot + Vector3.UnitZ * 0.5f, room), $"seen from {x}, {z}");
+        }
+    }
+
+    /// <summary>Gavin, 29 Dec 2026: "a small gauntlet of rooms before the meridian room". Three with somebody in them on every clearance, then one with nobody.</summary>
+    [Theory]
+    [InlineData("agent")]
+    [InlineData("covert")]
+    public void ThereAreRoomsBeforeTheLongRoom_AndTheLastIsEmpty(string clearance)
+    {
+        GameSim sim = Bays.NewSim(World, Retreat.Bay, Difficulty.Find(clearance));
+        int In(string room) => sim.Guards.All.Count(guard => World.Figures[guard.Figure].Def.Room == room && !sim.Figures.States[guard.Figure].Absent);
+        Assert.All((string[])[Retreat.Mess, Retreat.Bunks, Retreat.Plant], room => Assert.InRange(In(room), 2, 3));
+        Assert.Equal(0, In(Retreat.Anteroom));
+    }
+
+    /// <summary>A rock had grown against the side of the neck between the stream and the last path, and a bot that came back for a gun was caught behind it.</summary>
+    [Fact]
+    public void NothingStands_InTheNeckAfterTheStream()
+    {
+        PropDef? there = Def.Props.FirstOrDefault(prop => !prop.Scenery && prop.Max.X > 318f && prop.Min.X < 325.6f && prop.Max.Z > 44.8f && prop.Min.Z < 47.6f);
+        Assert.True(there is null, there?.Id);
+    }
+
+    /// <summary>Gavin, 29 Dec 2026: "the washing outside the shack hangs on nothing". A line, and a post that reaches it at each end.</summary>
+    [Fact]
+    public void TheWashing_HangsOnALine_BetweenTwoPosts()
+    {
+        PropDef line = Def.Props.Single(prop => prop.Id == "yard.line");
+        foreach ((string post, float x) in ((string, float)[])[("yard.post.west", line.Min.X), ("yard.post.east", line.Max.X)])
+        {
+            PropDef stands = Def.Props.Single(prop => prop.Id == post);
+            Assert.True(stands.Min.X <= x && stands.Max.X >= x && stands.Max.Y >= line.Max.Y && stands.Min.Z <= line.Min.Z && stands.Max.Z >= line.Max.Z, post);
+        }
+    }
+
+    /// <summary>The gun room, the back gate and the way on through the house are shut until there is a reason.</summary>
     [Fact]
     public void TheCupboard_TheGate_AndTheLongRoom_AreShut()
     {
         GameSim sim = Bays.NewSim(World, Retreat.Bay, Difficulty.Find("agent"));
-        foreach ((Vector2 at, float y) in ((Vector2, float)[])[(Retreat.GunDoor, Retreat.ShelfY), (Retreat.BackGate, Retreat.ShelfY), (Retreat.HallDoor, Retreat.ValleyY)])
+        foreach ((Vector2 at, float y) in ((Vector2, float)[])[(Retreat.GunDoor, Retreat.ShelfY), (Retreat.BackGate, Retreat.ShelfY), (Retreat.MessDoor, Retreat.ValleyY)])
         {
             int door = SilverSight.Sim.Gear.Devices.DoorNear(World, at, y);
             Assert.True(door >= 0 && sim.State.DoorLocked[door], $"the door at {at}");

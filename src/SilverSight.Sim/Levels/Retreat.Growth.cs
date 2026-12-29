@@ -23,7 +23,7 @@ public static partial class Retreat
         [(104f, 29f), (107f, 22f)],
         [(150f, 40f), (152f, 62f), (155f, 82f)],
         [(163f, 46f), (163f, 64f), (167f, 82.6f)],
-        [(270f, 52f), (272f, 41f)],
+        [(270f, 52f), (278.5f, 46f), (278.5f, 29f), (271f, 28f), (270.5f, 21f), (273f, 14f)],
     ];
 
     private static float FromTheWay(float x, float z)
@@ -127,7 +127,9 @@ public static partial class Retreat
                     Vector2 face = open + way * 0.07f;
                     bool alongX = MathF.Abs(way.Y) > MathF.Abs(way.X);
                     Vector3 half = alongX ? new Vector3(1.9f, 0f, 0.02f) : new Vector3(0.02f, 0f, 1.9f);
-                    s.Builder.Scenery(id + ".liana", away, new Vector3(face.X, top - 3.8f, face.Y) - half, new Vector3(face.X, top, face.Y) + half, "liana", 3.8f);
+
+                    // A hair short of one repeat: all of it, and the leaf along the picture's top came round again as a thin line along the bottom.
+                    s.Builder.Scenery(id + ".liana", away, new Vector3(face.X, top - 3.7f, face.Y) - half, new Vector3(face.X, top, face.Y) + half, "liana", 3.8f);
                 }
             }
         }

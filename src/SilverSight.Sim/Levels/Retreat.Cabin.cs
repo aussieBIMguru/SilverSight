@@ -137,7 +137,11 @@ public static partial class Retreat
         s.Must("yard.butt", 76.6f, 36.4f, 77.4f, 37.2f, 1.1f, "wood_dark");
         s.Must("yard.boat", 66f, 54f, 70f, 55.4f, 0.6f, "boat_hull", 2f, 14f);
         s.Keep(68f, 54.7f, 3f);
-        s.Show("yard.line", 74f, 56f, 80f, 56.04f, 1.9f, 1.93f, "rope_rail");
+        // The line is a line, and has a post at each end: it had a railing's picture on it, which is mostly holes, and no posts (Gavin, 29 Dec 2026).
+        s.Must("yard.post.west", 73.92f, 55.94f, 74.08f, 56.1f, 2.05f, "wood_dark");
+        s.Must("yard.post.east", 79.92f, 55.94f, 80.08f, 56.1f, 2.05f, "wood_dark");
+        s.Keep(77f, 56f, 3.6f);
+        s.Show("yard.line", 74f, 56f, 80f, 56.04f, 1.88f, 1.93f, "jacket_white");
         s.Show("yard.towel", 75f, 56f, 76.2f, 56.04f, 1f, 1.9f, "awning_red", 1.2f);
         s.Show("yard.shirt", 77.4f, 56f, 78.3f, 56.04f, 1.1f, 1.9f, "cloth_sky");
     }

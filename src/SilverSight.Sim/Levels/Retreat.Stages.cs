@@ -37,10 +37,19 @@ public static partial class Retreat
     /// <inheritdoc cref="BridgeZ0"/>
     public const string Bridge = "ravine.span";
 
+    /// <summary>How far under the sea's face the box that stands for a speedboat begins, and how high it is.</summary>
+    private const float HullSunk = 0.58f, HullHigh = 1.7f;
+
     /// <summary>How high over the ground a helicopter hangs, in metres.</summary>
     private const float HoverHigh = 13f;
 
-    private static readonly Vector2 BoatOne = new(155f, 85.4f), BoatTwo = new(167f, 86f), MastAt = new(274f, 38f);
+    private static readonly Vector2 BoatOne = new(155f, 85.4f), BoatTwo = new(167f, 86f), MastAt = new(273f, 11f);
+
+    /// <summary>
+    /// Seconds from the call to the first of them, in the air and on the water: long enough for Hask to have said that they are coming.
+    /// (Gavin, 29 Dec 2026: "we need a slight delay with meridian arriving vs hask announcing theyre incoming, its all a bit sudden".) First guesses.
+    /// </summary>
+    public const float FlightWaits = 9f, BoatsWait = 7.5f;
 
     private static void BuildStages(Site s)
     {
@@ -62,12 +71,13 @@ public static partial class Retreat
         s.Must("track.stump", 89.6f, 48.2f, 91f, 49.6f, 1.2f, "bark", 1f, 20f);
         s.Keep(90.6f, 45f, 4.6f);
 
-        // In the ferns: a stone somebody carved, and flowers somebody still leaves.
-        s.Must("ferns.stone.foot", 294f, 26.6f, 296f, 27.8f, 0.5f, "limestone", 1.2f);
-        s.Show("ferns.stone", 294.5f, 26.7f, 295.5f, 27.3f, 0.5f, 2.3f, "cave_rock", 1.1f);
-        s.Show("ferns.stone.cap", 294.2f, 26.6f, 295.8f, 27.5f, 2.3f, 2.6f, "limestone", 1.2f);
-        s.Show("ferns.flowers", 294.3f, 27.35f, 295.7f, 27.75f, 0.5f, 0.85f, "shop_flowers", 0.8f);
-        s.Keep(295f, 28f, 3f);
+        // In the ferns: what is left of somebody's wall, half down and grown over. (A carved stone stood here with a shop's window of flowers on it.)
+        s.Must("ferns.wall.high", 292.6f, 27.6f, 294.4f, 28.3f, 1.5f, "wall_stone", 1.4f);
+        s.Must("ferns.wall.low", 294.4f, 27.6f, 296f, 28.3f, 0.8f, "wall_stone", 1.4f);
+        s.Must("ferns.wall.fallen", 296f, 28.9f, 297f, 29.6f, 0.45f, "wall_stone", 1f, 24f);
+        s.Show("ferns.wall.leaf", 292.5f, 27.5f, 293.8f, 28.4f, 1.25f, 1.75f, "undergrowth", 1.2f);
+        s.Show("ferns.wall.creeper", 294.9f, 28.31f, 296.05f, 28.36f, 0f, 0.85f, "ivy", 1.2f);
+        s.Keep(295f, 28.4f, 3f);
 
         // On the slope: what a helicopter let go of too high up.
         s.Must("slope.load", 286f, 45.4f, 287.6f, 46.8f, 1.2f, "crate_stencil", 1.2f, 18f);
@@ -78,6 +88,9 @@ public static partial class Retreat
         s.Must("lastpath.canoe", 319.4f, 54.8f, 322.6f, 55.7f, 0.55f, "wood_polished", 1.4f);
         s.Show("lastpath.canoe.well", 319.8f, 55f, 322.2f, 55.5f, 0.55f, 0.57f, "wood_dark", 1f);
         s.Keep(321f, 55f, 2.4f);
+
+        // The neck between the stream and the last path: a rock grew against the side of it, and made a pocket to be caught in.
+        s.Keep(323.6f, 46.6f, 2.8f);
     }
 
     /// <summary>Their camp in the first glade: an awning, a table with the charges on it, boxes, a fire nobody has lit.</summary>
@@ -103,29 +116,25 @@ public static partial class Retreat
         b.Item(LandingOrder, s.At(105.7f, 20f, LandingOrder), s.On(105.7f, 19.2f, 0.84f), ItemKind.Quest);
     }
 
-    /// <summary>The cove: two boats with their ramps down on the sand, what came off them, and rocks to fight from.</summary>
+    /// <summary>The cove: two speedboats run up on the sand, what came off them, and rocks to fight from.</summary>
     private static void BuildCove(Site s)
     {
         LevelBuilder b = s.Builder;
         for (int i = 0; i < Boats.Count; i++)
         {
             Vector2 at = i == 0 ? BoatOne : BoatTwo;
-            string room = s.Yard.Holding(at.X - 1.5f, at.Y - 2.8f, at.X + 1.5f, at.Y + 2.8f);
+            string room = s.Yard.Holding(at.X - 1.5f, at.Y - 3f, at.X + 1.5f, at.Y + 3f);
             if (room.Length == 0)
             {
                 s.Trouble.Add($"The boat '{Boats[i]}' is not on one piece of ground.");
                 continue;
             }
 
-            b.Barrier(Boats[i], room, new Vector3(at.X - 1.4f, SeaBedY - 0.2f, at.Y - 2.6f), new Vector3(at.X + 1.4f, SeaBedY + 1.5f, at.Y + 2.6f), "hull_plate", 2.4f);
-
-            // The wheel and its shield, and the ramp down on the sand: gone with the hull (filed with it).
-            b.Scenery(Boats[i] + ".wheel", s.Away(at.X, at.Y), new Vector3(at.X - 0.7f, SeaBedY + 1.5f, at.Y + 1f), new Vector3(at.X + 0.7f, SeaBedY + 2.5f, at.Y + 1.7f), "gun_black", 1f);
-            b.Scenery(Boats[i] + ".mark", s.Away(at.X, at.Y), new Vector3(at.X - 1.43f, SeaBedY + 0.6f, at.Y - 0.5f), new Vector3(at.X - 1.41f, SeaBedY + 1.4f, at.Y + 0.3f), "symbol_meridian", 0.8f);
-            b.Scenery(Boats[i] + ".ramp", s.Away(at.X, at.Y), new Vector3(at.X - 1.2f, SeaBedY + 0.35f, at.Y - 4.2f), new Vector3(at.X + 1.2f, SeaBedY + 0.45f, at.Y - 2.6f), "grating", 1.2f);
+            // The one box: what is seen is SpeedboatView's model of it, bow to the sand. The charge goes on the bow.
+            b.Barrier(Boats[i], room, new Vector3(at.X - 1.2f, SeaY - HullSunk, at.Y - 2.9f), new Vector3(at.X + 1.2f, SeaY - HullSunk + HullHigh, at.Y + 2.9f), "hull_plate", 2.4f);
             b.Device(new DeviceDef
             {
-                Id = BoatCharges[i], Room = room, Position = new Vector3(at.X, SeaBedY + 1.1f, at.Y - 2.64f), Kind = DeviceKind.PlantSpot, Plant = ItemKind.Charge, FuseSeconds = FuseSeconds, Armoured = true,
+                Id = BoatCharges[i], Room = room, Position = new Vector3(at.X, SeaBedY + 1.2f, at.Y - 3.17f), Kind = DeviceKind.PlantSpot, Plant = ItemKind.Charge, FuseSeconds = FuseSeconds, Armoured = true,
             });
             s.Keep(at.X, at.Y - 2f, 5f);
         }
@@ -205,7 +214,7 @@ public static partial class Retreat
         s.Keep(205f, 41f, 4f);
     }
 
-    /// <summary>The mast on the ledge: a foot for the charge, the lattice over it, and a red lamp.</summary>
+    /// <summary>The mast, on a hill of its own up a path to the left of the way (Gavin: "a bit off the beaten track in a branch to the main route"): a foot for the charge, the lattice over it, and a red lamp.</summary>
     private static void BuildMast(Site s)
     {
         LevelBuilder b = s.Builder;
@@ -225,9 +234,19 @@ public static partial class Retreat
 
         b.Device(new DeviceDef { Id = MastCharge, Room = room, Position = new Vector3(MastAt.X, LedgeY + 0.8f, MastAt.Y + 0.84f), Kind = DeviceKind.PlantSpot, Plant = ItemKind.Charge, FuseSeconds = FuseSeconds, Armoured = true });
         s.Keep(MastAt.X, MastAt.Y, 5f);
-        s.Must("ledge.generator", 268f, 34f, 270f, 35.4f, 1.2f, "engine", 1.6f);
-        s.Must("ledge.box", 267.4f, 37f, 268.5f, 38.1f, 1f, "crate_stencil", 1.1f);
-        b.Item(Charges[3], s.At(269.4f, 38f, Charges[3]), s.On(269.4f, 38f, 0.05f), ItemKind.Charge);
+        s.Must("ledge.generator", 266.4f, 8.4f, 268.4f, 9.8f, 1.2f, "engine", 1.6f);
+        s.Show("ledge.cable", 268.4f, 9.4f, 272.2f, 9.5f, 0f, 0.03f, "rubber_tyre");
+
+        // The way up shows from the ledge: their boxes at the foot of it, and a cable somebody has run up the side of the path.
+        s.Must("ledge.foot.box", 273.4f, 41f, 274.6f, 42.2f, 1.1f, "crate_stencil", 1.1f, 10f);
+        s.Show("ledge.foot.drum", 274.9f, 41.4f, 275.6f, 42.1f, 0f, 0.8f, "rubber_tyre", 0.8f);
+        s.Show("ledge.foot.cable.1", 276.4f, 27.4f, 276.5f, 41.8f, 0f, 0.03f, "rubber_tyre");
+        s.Show("ledge.foot.cable.2", 272.4f, 27.4f, 276.5f, 27.5f, 0f, 0.03f, "rubber_tyre");
+        s.Show("ledge.foot.cable.3", 272.4f, 12f, 272.5f, 27.5f, 0f, 0.03f, "rubber_tyre");
+        s.Must("ledge.box", 277.6f, 9f, 278.7f, 10.1f, 1f, "crate_stencil", 1.1f);
+        s.Must("ledge.box.2", 275.4f, 15.4f, 276.7f, 16.5f, 1.1f, "crate_stencil", 1.1f, 14f);
+        s.Stand("ledge.rock", 268.4f, 15.6f, 270.4f, 17f, 1.2f, "rock_wet", 1.5f);
+        b.Item(Charges[3], s.At(277f, 11.4f, Charges[3]), s.On(277f, 11.4f, 0.05f), ItemKind.Charge);
     }
 
     /// <summary>The first fall, into its pool; and the great one, in three curtains, with the way in behind the middle of it.</summary>
@@ -310,8 +329,8 @@ public static partial class Retreat
     /// </summary>
     private static HelicopterDef[] Helicopters { get; } =
     [
-        // Already nearly there as the music breaks up: at its old seven seconds and six more, whoever ran when called was home before a man was down.
-        Flight(OverBeach) with { After = "sit", FlySeconds = 3.2f, From = new Vector3(-90f, 14f, -50f), Away = new Vector3(-150f, 30f, -20f), CrashAt = new Vector3(4f, SeaBedY, 24f) },
+        // It comes fast once it does come: at its first seven seconds and six more, whoever ran when called was home before a man was down.
+        Flight(OverBeach) with { After = "sit", AfterSeconds = FlightWaits, FlySeconds = 3.2f, From = new Vector3(-90f, 14f, -50f), Away = new Vector3(-150f, 30f, -20f), CrashAt = new Vector3(4f, SeaBedY, 24f) },
         Flight(OverTrack) with { After = "armed", AfterSeconds = 5f, From = new Vector3(40f, 22f, -130f), Away = new Vector3(150f, 34f, -40f), CrashAt = new Vector3(98f, ShelfY, 30f) },
         Flight(OverStream) with { After = "armed", Boxes = [[284f, 0f, 304f, LandZ]], From = new Vector3(60f, 24f, 130f), Away = new Vector3(-60f, 34f, 150f), CrashAt = new Vector3(322f, ValleyY, 26f) },
     ];
@@ -328,25 +347,27 @@ public static partial class Retreat
     /// <summary>The boats, coming in from the horizon as the call is made: seen from the chair, and on the sand by the time you are. Only the picture moves.</summary>
     private static MoverDef[] Landing =>
     [
-        new MoverDef(Boats[0], 26f) { From = new Vector3(-190f, 0f, 130f), After = "sit" },
-        new MoverDef(Boats[1], 30f) { From = new Vector3(-210f, 0f, 150f), After = "sit" },
+        new MoverDef(Boats[0], 18f) { From = new Vector3(-190f, 0f, 130f), After = "sit", AfterSeconds = BoatsWait },
+        new MoverDef(Boats[1], 20f) { From = new Vector3(-210f, 0f, 150f), After = "sit", AfterSeconds = BoatsWait },
 
-        // The same two as you see them from the chair: up over the horizon, across in front of you and away round the point.
-        .. Enumerable.Range(0, Passing.Length).Select(i => new MoverDef($"sea.boat.{i + 1}", 24f + i * 3f) { From = new Vector3(-115f, 0f, -115f - i * 6f), After = "sit", HiddenBefore = true, GoneAfter = true, Quietly = true }),
+        // The same two as you see them from the chair: out from behind the rocks on your right, across in front of you flat out, one in the other's wake, and away round the point.
+        .. Enumerable.Range(0, Passing.Length).Select(i => new MoverDef(PassingBoat(i), 11f) { From = new Vector3(-79f, 0f, -210f), After = "sit", AfterSeconds = BoatsWait, Steady = true, HiddenBefore = true, GoneAfter = true, Quietly = true }),
     ];
 
+    /// <summary>What is a speedboat: the two in the cove, and the same two going by.</summary>
+    private static SpeedboatDef[] Speedboats => [.. Boats.Select(boat => new SpeedboatDef(boat, 0f)), .. Enumerable.Range(0, Passing.Length).Select(i => new SpeedboatDef(PassingBoat(i), 0f))];
+
+    private static string PassingBoat(int index) => $"sea.boat.{index + 1}";
+
     /// <summary>Where the two boats seen from the chair go out of sight, round the south point.</summary>
-    private static readonly Vector2[] Passing = [new(20f, 125f), new(12f, 136f)];
+    private static readonly Vector2[] Passing = [new(4f, 115f), new(-0.4f, 99f)];
 
     private static void BuildPassingBoats(Site s)
     {
         for (int i = 0; i < Passing.Length; i++)
         {
             (float x, float z) = (Passing[i].X, Passing[i].Y);
-            string away = s.Away(170f, 88f);
-            s.Builder.Scenery($"sea.boat.{i + 1}.hull", away, new Vector3(x - 3.4f, SeaY - 0.3f, z - 1.5f), new Vector3(x + 3.4f, SeaY + 1.5f, z + 1.5f), "hull_plate", 2.4f, -28f);
-            s.Builder.Scenery($"sea.boat.{i + 1}.wheel", away, new Vector3(x - 1.8f, SeaY + 1.5f, z - 0.8f), new Vector3(x - 0.6f, SeaY + 2.7f, z + 0.8f), "gun_black", 1f, -28f);
-            s.Builder.Scenery($"sea.boat.{i + 1}.wake", away, new Vector3(x - 9f, SeaY + 0.03f, z - 1.8f), new Vector3(x - 2.4f, SeaY + 0.06f, z + 1.8f), "river_foam", 3f, -28f);
+            s.Builder.Scenery(PassingBoat(i), s.Away(170f, 88f), new Vector3(x - 1.2f, SeaY - HullSunk, z - 2.9f), new Vector3(x + 1.2f, SeaY - HullSunk + HullHigh, z + 2.9f), "hull_plate", 2.4f);
         }
     }
 }

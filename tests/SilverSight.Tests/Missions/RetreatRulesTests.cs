@@ -104,7 +104,8 @@ public sealed class RetreatRulesTests
 
     /// <summary>
     /// The chase: with the first man down thirteen seconds after the call, whoever got up when told was home before anybody saw them.
-    /// The order is the second thing said, and by the end of it they are being shot at, and live.
+    /// The order is the second thing said; whoever hears it out and runs is shot at on the way, and lives. (They used to be seen if they left two seconds into it. Since
+    /// 29 Dec 2026 nobody comes until Hask is most of the way through it, so leaving sooner gets them home first, and that is what it is worth.)
     /// </summary>
     [Theory]
     [InlineData("agent")]
@@ -116,6 +117,7 @@ public sealed class RetreatRulesTests
         Assert.True(sim.WorkForPicture("wireless") && sim.WorkForPicture("sit"));
         double told = -1.0;
         bool seen = false;
+        float order = ClipSeconds(Voices.Radio, Retreat.CallTwo);
         (float X, float Z)[] home = [(18f, 40f), (28f, 34f), (36f, 30f), (44f, 34f), (51f, 38f), (58f, 40f), (62.6f, 44f)];
         int leg = 0;
         for (int i = 0; i < 60 * 40 && leg < home.Length && !sim.PlayerDead; i++)
@@ -127,9 +129,9 @@ public sealed class RetreatRulesTests
                 continue;
             }
 
-            // Up and off two seconds into the order.
+            // Up and off as the order ends.
             float off = MathF.IEEERemainder(MathF.Atan2(-to.X, -to.Y) - sim.Player.Yaw, MathF.Tau);
-            bool runs = told >= 0.0 && sim.Seconds > told + 2.0;
+            bool runs = told >= 0.0 && sim.Seconds > told + order;
             sim.Step(runs ? PlayerCommand.Idle with { Move = MathF.Abs(off) < 0.5f ? Vector2.UnitY : Vector2.Zero, LookYaw = Math.Clamp(off, -0.2f, 0.2f) } : PlayerCommand.Idle, Step);
             told = told < 0.0 && sim.Messages.Any(message => message.EndsWith(Retreat.CallTwo, StringComparison.OrdinalIgnoreCase)) ? sim.Seconds : told;
             seen |= sim.Guards.All.Any(guard => guard.HasSpotted);
@@ -193,6 +195,52 @@ public sealed class RetreatRulesTests
         Assert.All(Enumerable.Range(0, Built.Props.Count).Where(i => Built.Props[i].Id.StartsWith("sea.boat.", StringComparison.Ordinal)), prop => Assert.True(sim.State.PropGone[prop]));
     }
 
+    /// <summary>
+    /// Gavin, 29 Dec 2026: "can they be more like speed boats", and "a slight delay with meridian arriving vs hask announcing theyre incoming". The box that
+    /// stands for one is never drawn; it goes the way it points, at a speedboat's speed; is heard while it does; and nothing comes until Hask has begun to say so.
+    /// </summary>
+    [Fact]
+    public void TheSpeedboats_ComeAfterTheWarning_BowFirst_AndFast()
+    {
+        Assert.Equal(4, Built.Speedboats.Count);
+        Assert.All(Built.Speedboats, boat => Assert.True(SpeedboatDef.Hides(Built, boat.Hull) && Built.Props.Any(prop => prop.Id == boat.Hull), boat.Hull));
+
+        GameSim sim = NewSim();
+        sim.Player.Place(sim.Level, new Vector3(Retreat.Chair.X + 1.3f, Retreat.SandY, Retreat.Chair.Y), MathF.PI / 2f);
+        Assert.True(sim.WorkForPicture("wireless") && sim.WorkForPicture("sit"));
+        double told = -1.0, boats = -1.0, flight = -1.0;
+        float fastest = 0f, loudest = 0f;
+        int passing = Built.Speedboats.ToList().FindIndex(boat => boat.Hull.StartsWith("sea.", StringComparison.Ordinal));
+        Vector3 last = default;
+        for (int i = 0; i < 60 * 30; i++)
+        {
+            sim.Vitals.Heal(100f);
+            sim.Step(PlayerCommand.Idle, Step);
+            told = told < 0.0 && sim.Messages.Any(message => message.EndsWith(Retreat.CallTwo, StringComparison.OrdinalIgnoreCase)) ? sim.Seconds : told;
+            flight = flight < 0.0 && sim.HelicopterDoing(0) != HelicopterStage.Waiting ? sim.Seconds : flight;
+            sim.Messages.Clear();
+            if (sim.SpeedboatAt(passing, out Vector3 at, out float yaw, out bool underWay) && underWay)
+            {
+                boats = boats < 0.0 ? sim.Seconds : boats;
+                Vector3 moved = at - last;
+                if (last != default && moved.Length() > 0.01f)
+                {
+                    fastest = MathF.Max(fastest, moved.Length() / Step);
+                    Assert.True(Vector3.Dot(Vector3.Normalize(moved), new Vector3(-MathF.Sin(yaw), 0f, -MathF.Cos(yaw))) > 0.99f, "it is not going the way it points");
+                }
+
+                last = at;
+                loudest = MathF.Max(loudest, SoundDirector.OutboardsNear(sim));
+            }
+        }
+
+        Assert.True(told > 0.0 && flight > told + 3.0 && boats > told + 2.0, $"told at {told:0.0}, the helicopter at {flight:0.0}, the boats at {boats:0.0}");
+        Assert.InRange(fastest, 14f, 25f);
+        Assert.True(loudest > 0.2f, $"{loudest}");
+        Assert.False(sim.SpeedboatAt(passing, out _, out _, out _));
+        Assert.Equal(0f, SoundDirector.OutboardsNear(sim));
+    }
+
     /// <summary>Coming in with the pin out: it is put away, and not let go of among them as the controls are taken.</summary>
     [Fact]
     public void APinAlreadyPulled_IsNotLetGoOf_InTheLongRoom()
@@ -244,26 +292,25 @@ public sealed class RetreatRulesTests
         {
             for (int i = 0; i < lines.Length; i++)
             {
-                if (lines[i].Seen)
-                {
-                    continue;
-                }
-
                 float over = lines[i].At + ClipSeconds(VoiceOf(lines[i]), lines[i].Text) + (lines[i].InEar ? VoiceEffects.StaticInSeconds + VoiceEffects.StaticOutSeconds : 0f), next = i + 1 < lines.Length ? lines[i + 1].At : end;
                 Assert.True(over <= next + 0.05f, $"'{lines[i].Text}' is over at {over:0.0}, and the next is at {next:0.0}");
                 Assert.True(next - over < 2.5f, $"{next - over:0.0} seconds of nothing after '{lines[i].Text}'");
             }
         }
 
-        InTurn(taken.Lines, offer.AskAt);
-        InTurn(offer.Then, offer.EndSeconds);
+        // What is only seen takes up no air.
+        InTurn([.. taken.Lines.Where(line => !line.Seen)], offer.AskAt);
+        InTurn([.. offer.Then.Where(line => !line.Seen)], offer.EndSeconds);
     }
 
-    /// <summary>The one clue is only seen: nobody says it, and it is on the screen after he has spoken.</summary>
+    /// <summary>The one clue is only seen: nobody says it, and it is on the screen after he has spoken, and once he is standing where it can be seen.</summary>
     [Fact]
     public void TheCufflink_IsSeenAndNotSaid()
     {
-        TakenLine clue = Assert.Single(Built.Mission!.Taken!.Offer!.Then, line => line.Seen);
+        TakenDef scene = Built.Mission!.Taken!;
+        TakenLine clue = Assert.Single(scene.Lines, line => line.Seen);
+        Assert.True(clue.At > scene.Lines.Single(line => line.Who == Retreat.Behind).At);
+        Assert.True(scene.Lines.Where(line => line.At > clue.At).Min(line => line.At) - clue.At >= 2f, "there is no quiet to read it in");
         Assert.Contains("CUFFLINK", clue.Text, StringComparison.Ordinal);
         Assert.DoesNotContain(Voices.AllLines(), line => line.Text == clue.Text);
 

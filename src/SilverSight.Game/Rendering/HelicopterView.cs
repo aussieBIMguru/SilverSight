@@ -37,7 +37,7 @@ public sealed class HelicopterView : IDisposable
     public HelicopterView(GraphicsDevice device, Level level, TextureSet textures)
     {
         _now = new Now[level.Def.Helicopters.Count];
-        Part[] Made(Model model) => [.. model.Builders.Select(pair => new Part(textures.Get(pair.Key), pair.Value.Upload(device)))];
+        Part[] Made(VehicleModel model) => [.. model.Builders.Select(pair => new Part(textures.Get(pair.Key), pair.Value.Upload(device)))];
         _body = Made(Body());
         _gunner = Made(Gunner());
         _pilot = Made(Pilot());
@@ -152,38 +152,6 @@ public sealed class HelicopterView : IDisposable
 
     private const string Skin = "heli_skin", Glass = "glass_dark", Dark = "gun_black", Steel = "gun_steel";
 
-    private sealed class Model
-    {
-        public Dictionary<string, MeshBuilder> Builders { get; } = [];
-
-        public MeshBuilder In(string texture)
-        {
-            if (!Builders.TryGetValue(texture, out MeshBuilder? builder))
-            {
-                Builders[texture] = builder = new MeshBuilder();
-            }
-
-            return builder;
-        }
-
-        public void Box(string texture, float x0, float y0, float z0, float x1, float y1, float z1) => In(texture).AddBox(new Vector3(x0, y0, z0), new Vector3(x1, y1, z1), Color.White, 1.2f);
-
-        /// <summary>A flat piece seen from both sides, given as four corners in order.</summary>
-        public void Sheet(string texture, Vector3 a, Vector3 b, Vector3 c, Vector3 d) =>
-            In(texture).AddQuad(a, b, c, d, Color.White, 1.6f).AddQuad(d, c, b, a, Color.White, 1.6f);
-
-        /// <summary>A wing: a thin wedge from its root to its tip, thick in the middle and sharp at both edges.</summary>
-        public void Wing(string texture, Vector3 rootFront, Vector3 rootBack, Vector3 tipFront, Vector3 tipBack, Vector3 up, float thick)
-        {
-            Vector3 root = (rootFront + rootBack) / 2f, tip = (tipFront + tipBack) / 2f;
-            foreach (float side in (float[])[1f, -1f])
-            {
-                Vector3 lift = up * (side * thick / 2f), high = root + lift, far = tip + lift * 0.4f;
-                In(texture).AddQuadFacing(rootFront, high, far, tipFront, Color.White, up * side, 1.6f).AddQuadFacing(high, rootBack, tipBack, far, Color.White, up * side, 1.6f);
-            }
-        }
-    }
-
     /// <summary>A slice across the body: how far along, half its width, its underside and its top.</summary>
     private readonly record struct Slice(float Z, float Wide, float Low, float High)
     {
@@ -210,9 +178,9 @@ public sealed class HelicopterView : IDisposable
 
     private static bool OpenSide(int slice, int side) => side == 1 && slice is 2 or 4 && side == 1;
 
-    private static Model Body()
+    private static VehicleModel Body()
     {
-        Model model = new();
+        VehicleModel model = new();
         for (int slice = 0; slice + 1 < Hull.Length; slice++)
         {
             Slice front = Hull[slice], back = Hull[slice + 1];
@@ -267,9 +235,9 @@ public sealed class HelicopterView : IDisposable
     }
 
     /// <summary>The man at the door: helmet, vest, arms out to a gun with its barrel well clear of the hull.</summary>
-    private static Model Gunner()
+    private static VehicleModel Gunner()
     {
-        Model model = new();
+        VehicleModel model = new();
         float y = GameSim.GunnerPlace.Y, z = GameSim.GunnerPlace.Z;
         model.Box("cloth_khaki", -0.94f, -0.76f, z - 0.2f, -0.6f, y - 0.2f, z + 0.2f);
         model.Box("cloth_khaki", -1.06f, y - 0.24f, z - 0.27f, -0.66f, y + 0.34f, z + 0.27f);
@@ -283,9 +251,9 @@ public sealed class HelicopterView : IDisposable
     }
 
     /// <summary>The pilot, at the window ahead of the door.</summary>
-    private static Model Pilot()
+    private static VehicleModel Pilot()
     {
-        Model model = new();
+        VehicleModel model = new();
         (float x, float y, float z) = (GameSim.PilotSeat.X, GameSim.PilotSeat.Y, GameSim.PilotSeat.Z);
         model.Box("cloth_khaki", x - 0.22f, y - 0.62f, z - 0.24f, x + 0.22f, y + 0.02f, z + 0.24f);
         model.Box("skin", x - 0.14f, y + 0.02f, z - 0.17f, x + 0.14f, y + 0.24f, z + 0.12f);
@@ -294,10 +262,10 @@ public sealed class HelicopterView : IDisposable
     }
 
     /// <summary>Four blades and a hub, flat, about its own middle.</summary>
-    private static Model Rotor()
+    private static VehicleModel Rotor()
     {
         const float reach = 5.6f, half = 0.16f;
-        Model model = new();
+        VehicleModel model = new();
         model.Box(Steel, -0.24f, -0.06f, -0.24f, 0.24f, 0.08f, 0.24f);
         model.Sheet(Dark, new(-reach, 0.03f, -half), new(-reach, 0f, half), new(reach, 0f, half), new(reach, 0.03f, -half));
         model.Sheet(Dark, new(-half, 0.05f, reach), new(half, 0.02f, reach), new(half, 0.02f, -reach), new(-half, 0.05f, -reach));

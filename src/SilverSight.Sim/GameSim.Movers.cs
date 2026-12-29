@@ -10,7 +10,7 @@ namespace SilverSight.Sim;
 // props is drawn (LevelState.PropShift); whoever came with it is not in the level until it stops.
 public sealed partial class GameSim
 {
-    private float[]? _moverClock;
+    private float[]? _moverClock, _moverWait;
     private int[][]? _moverProps, _moverBrings;
     private int[]? _moverTrap;
 
@@ -42,6 +42,7 @@ public sealed partial class GameSim
     {
         IReadOnlyList<MoverDef> movers = Level.Def.Movers;
         _moverClock = new float[movers.Count];
+        _moverWait = new float[movers.Count];
         _moverProps = new int[movers.Count][];
         _moverBrings = new int[movers.Count][];
         _moverTrap = new int[movers.Count];
@@ -106,7 +107,7 @@ public sealed partial class GameSim
             if (clock < 0f)
             {
                 bool go = (mover.After is string after && Mission.StateOf(after) == ObjectiveState.Done) || (_moverTrap![m] >= 0 && IsTrapSprung(_moverTrap[m]));
-                if (!go)
+                if (!go || (_moverWait![m] += stepSeconds) < mover.AfterSeconds)
                 {
                     continue;
                 }

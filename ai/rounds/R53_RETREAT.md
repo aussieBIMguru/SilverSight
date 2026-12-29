@@ -1,6 +1,6 @@
 # R53: RETREAT
 
-*Written 29 Dec 2026 · Milestone M17, Act Two mission 12 ◆ · Unattended · Status: Built, waiting for Gavin to play it · After R52*
+*Written 29 Dec 2026 · Milestone M17, Act Two mission 12 ◆ · Unattended · Status: Played by Gavin, his points done, waiting for him to see them · After R52*
 
 ## Goal
 
@@ -55,7 +55,7 @@ of the house's staff held in it, to be freed on every clearance before the last 
 
 ## Layout
 
-Cabin (parcel, locked gun case) → path down through the palms → **beach**: deck chair, radio, the sea → boats on the horizon → back up through the palms by another way, with men behind → **cabin**: pistol, vest → jungle track, a fallen trunk, first waterfall → ravine and rope bridge → **caves**, with daylight through the roof → second jungle stretch, a stream → pool and the great waterfall → behind it, the **safe house**: signals room, stores, and the hall where they are waiting.
+Cabin (parcel, locked gun case) → path down through the palms → **beach**: deck chair, radio, the sea → boats on the horizon → back up through the palms by another way, with men behind → **cabin**: pistol, vest → jungle track, a fallen trunk, first waterfall → ravine and rope bridge → **caves**, with daylight through the roof → second jungle stretch, a stream → pool and the great waterfall → behind it, the **safe house**: signals room, stores, then (since he played it) a mess, bunks, a plant room and an empty anteroom, and the hall where they are waiting. The mast is up a path of its own, north of the ledge after the caves.
 
 ## The words, first draft ◇
 
@@ -137,18 +137,38 @@ All on 29 Dec 2026.
 
 ## Feedback
 
+Gavin, 29 Dec 2026, having played it: "heck yeah, pretty solid overall" and "otherwise, pretty solid, nice work".
+
+| In his words | Kind | What was done |
+|---|---|---|
+| "the boats are a bit lame, cna they be more like speed boats" | Design | A model of their own (`SpeedboatDef`, `SpeedboatView`): white, low and pointed, a raked screen, two outboards. Under way the bow is up, three men hold on and there is a wake. They come out from behind the rocks on the right, cross close in front of the chair at 20 m/s (they took 24 and 27 seconds over a longer way) and go round the point. An engine to hear, which there wasn't. The two in the cove are the same boats, and the charge goes on the bow |
+| "the palm trees are almost good but have a weird seam line at the edge of the frond face, a small tall artifact strand" | Bug | A frond is a box 4 cm thick, and the whole picture of the crown was fitted to its thin sides too: a tall strand at each edge. A cut-out that thin now has two faces and no edges (`TurnedBoxes.Sheet`). It was the same on every fern, and in JUNGLE. Lianas had a stray line along the bottom for a like reason |
+| "theres a grave marker partway in with a box called flowers on it, what's that all about?" | Bug | A landmark from the play review, "a carved stone with flowers": the flowers were a picture of a flower shop's window, sign and all. Gone. A piece of old wall, half down and grown over, stands there instead, and is cover |
+| "can we add a small gauntlet of rooms before the meridian room maybe, currently its a bit jarring going right from hostages to the confrontation" | Design | A mess, a bunk room and the plant room, two men in each and a third in some on the harder clearances; then a carpeted room with nobody in it, and the long room's door (D-474) |
+| "maybe lets lose the if it helps theres snipers line, given we're indoors it loses relevancy and impact" | Tuning | Gone. If you make him wait he says "I can wait. I am not sure that they can.", which was about snipers too |
+| "the good evening finishing line lands awkwardly, not sure if we just remove it or move it earlier when we first get held up by them instead and end on the much to show you line" | Tuning | It is the first thing said, as they step out. "We have so much to show you" is the last. The line about the cufflink is on the screen before the proposition, with two seconds to itself (D-475) |
+| "the washing outside the shack hangs on nothing" | Bug | The line had a railing's picture on it, mostly holes. It is a line, with a post at each end |
+| "also maybe put the comms mast a bit off the beaten track in a branch to the main route, the boats on main route ascurrent is fine" | Design | On a hill of its own up a winding path north of the ledge, with boxes and a cable at the foot of it, and Hask says which way. Out of sight of the main way (D-476) |
+| "oh also we need a slight delay with meridian arriving vs hask announcing theyre incoming, its all a bit sudden" | Tuning | Hask begins the warning about 5 seconds into the call. The helicopter used to start in as the call began, and be overhead at 3.2 s. Now: boats at 7.5 s, helicopter at 9 s and overhead at 12, just after he has finished. Whoever runs before he has finished gets home unseen; whoever hears him out is chased (D-477) |
+
 ## Result
 
-Built unattended in a day, reviewed twice, not yet played by Gavin.
+Built unattended in a day, reviewed twice, played by Gavin, and changed to his nine points. He hasn't played those changes.
 
-| Bots with no cover, 32 runs | Won |
-|---|---|
-| Agent, average | 21 |
-| Secret Agent, average / good | 0 / 23 |
-| Covert Agent, good / near-perfect | 0 / 30 |
+| Bots with no cover, 32 runs | As he played it | With the new rooms |
+|---|---|---|
+| Agent, average | 21 | 21 |
+| Secret Agent, good | 23 | 20 |
+| Covert Agent, near-perfect | 30 | 30 |
 
-**Not seen by Claude:** anything moving: the helicopters and the men on their ropes, the chase, the boats going up, the walk to the mark, the shake itself.
-**Not heard:** any of it: both themes, the wireless, the waterfalls, the voice clips.
+An average bot on Secret Agent won none in 32, before and after; that and a good one on Covert (none, before) were not measured again at the very end.
+
+The whole suite found a bot caught behind a rock in the neck after the stream, and the runs above one on a bunk. The neck is kept clear and the bunks are too high to step on to; no bot was caught in the runs above, after both.
+
+Frame times after his points: every view inside budget, worst p99 4.2 ms of 16.7; up to 9,436 shape triangles in the views measured, against 5,000 (D-468 stands). All 4,846 tests pass.
+
+**Not seen by Claude:** anything moving: the boats going by, the helicopters and the men on their ropes, the chase, the boats going up, the walk to the mark, the shake itself.
+**Not heard:** any of it: both themes, the wireless, the waterfalls, the outboards, the voice clips.
 **Not tried:** a laptop.
 
 **For Gavin to veto:** Quill's coconuts; "a few years ago"; the line on the screen about the cufflink; the story folder, where Hask has cut a page out and nothing says Shadow Sparrow; Stroud's lines as shortened.

@@ -17,10 +17,14 @@ public static partial class Sounds
     /// <summary>Water coming down a long way. A loop.</summary>
     public const string Waterfall = "loop_waterfall";
 
+    /// <summary>Two big outboards flat out, and the hull slapping. A loop.</summary>
+    public const string Outboards = "loop_outboards";
+
     /// <summary>The loop. A first guess, like every sound until it has been heard.</summary>
     public static IReadOnlyList<LoopPreset> RetreatLoops { get; } =
     [
         new LoopPreset(Waterfall, 4f) { Tones = [(47f, 0.12f)], Noise = 1f, NoiseLowpass = 3400f, Swells = 5, SwellDepth = 0.14f, Volume = 0.8f },
+        new LoopPreset(Outboards, 3f) { Tones = [(112f, 0.42f), (117f, 0.3f), (224f, 0.2f), (336f, 0.12f), (452f, 0.06f)], Noise = 0.5f, NoiseLowpass = 1500f, Swells = 5, SwellDepth = 0.35f, Volume = 0.8f },
     ];
 
     /// <summary>Everything else.</summary>
@@ -53,7 +57,10 @@ public sealed partial class SoundDirector
     /// <summary>How far a wireless is heard, in metres; how loud it and falling water are at their nearest; and how much of a fall is left through a shut door. First guesses.</summary>
     public const float WirelessMetres = 34f, WirelessVolume = 0.6f, WaterfallVolume = 0.5f, MuffledShare = 0.35f;
 
-    private float _wireless, _waterfall;
+    /// <summary>How far a speedboat under way is heard, in metres, and how loud at its nearest. First guesses.</summary>
+    public const float OutboardMetres = 120f, OutboardVolume = 0.75f;
+
+    private float _wireless, _waterfall, _outboards;
     private bool _wirelessWasOn;
 
     private void LoadRetreat()
@@ -94,6 +101,21 @@ public sealed partial class SoundDirector
         return most;
     }
 
+    /// <summary>How loud the nearest speedboat under way is to the player, 0 to 1. Over open water: nothing is in the way of it. Pure.</summary>
+    public static float OutboardsNear(GameSim sim)
+    {
+        float most = 0f;
+        for (int i = 0; i < sim.Level.Def.Speedboats.Count; i++)
+        {
+            if (sim.SpeedboatAt(i, out N.Vector3 at, out _, out bool underWay) && underWay)
+            {
+                most = MathF.Max(most, Nearness(N.Vector3.Distance(sim.Player.Eye, at), OutboardMetres));
+            }
+        }
+
+        return most;
+    }
+
     private void ApplyRetreatEvents(GameSim sim)
     {
         foreach (SimEvent simEvent in sim.Events)
@@ -124,11 +146,14 @@ public sealed partial class SoundDirector
         _player.SetLoop(Music.RetreatWireless, MusicOn ? _wireless * WirelessVolume * _duck : 0f);
         _waterfall += (WaterfallNear(sim) - _waterfall) * ease;
         _player.SetLoop(Sounds.Waterfall, _waterfall * WaterfallVolume * _duck);
+        _outboards += (OutboardsNear(sim) - _outboards) * ease;
+        _player.SetLoop(Sounds.Outboards, _outboards * OutboardVolume * _duck);
     }
 
     private void HushRetreat()
     {
-        _wireless = _waterfall = 0f;
+        _wireless = _waterfall = _outboards = 0f;
+        _player.SetLoop(Sounds.Outboards, 0f);
         _wirelessWasOn = false;
         _player.SetLoop(Music.RetreatWireless, 0f);
         _player.SetLoop(Sounds.Waterfall, 0f);

@@ -30,7 +30,7 @@ public static partial class Retreat
     public const string StartPad = "bay.retreat";
 
     /// <summary>The size of the land.</summary>
-    public const float LandX = 406f, LandZ = 92f;
+    public const float LandX = 439f, LandZ = 92f;
 
     /// <summary>The heights of the ground: the sea's bed, the sand, the cabin's shelf, the ravine's rims, the low caves, the ledge, and the last valley.</summary>
     public const float SeaBedY = -0.5f, SandY = 0.6f, ShelfY = 4f, RimY = 4.6f, DeepY = 2.8f, LedgeY = 5f, ValleyY = 2f;
@@ -104,8 +104,13 @@ public static partial class Retreat
         new("cave.pool", 244f, 42f, 258f, 56f, Footing.Cave, 6f),
         new("cave.out", 258f, 48f, 264f, 56f, Footing.Cave, 4f),
 
-        // 6. The ledge with their mast on it, and down into the last of the forest, with the stream across it.
-        new("ledge", 264f, 30f, 282f, 62f, Footing.Litter),
+        // 6. The ledge, with a path winding up from it to the hill their mast is on; and down into the last of the forest, with the stream across it.
+        new("ledge", 264f, 44f, 282f, 62f, Footing.Litter),
+        new("mastpath.foot", 272f, 39f, 281f, 44f, Footing.Track),
+        new("mastpath.1", 276f, 30f, 281f, 39f, Footing.Track),
+        new("mastpath.2", 268f, 26f, 281f, 30f, Footing.Track),
+        new("mastpath.3", 268f, 20f, 273f, 26f, Footing.Track),
+        new("masthill", 264f, 5f, 282f, 20f, Footing.Litter),
         new("down", 282f, 44f, 298f, 58f, Footing.Track),
         new("ferns", 292f, 26f, 298f, 44f, Footing.Litter),
         new("ford", 308f, 22f, 312f, 46f, Footing.Water),
@@ -192,6 +197,7 @@ public static partial class Retreat
             Mists = Spray,
             Helicopters = Helicopters,
             Movers = Landing,
+            Speedboats = Speedboats,
         };
     }
 
@@ -333,7 +339,7 @@ public static partial class Retreat
     /// <summary>What the level's builders share: the level, its ground, the list of trouble, and where nothing is to grow.</summary>
     private sealed class Site(LevelBuilder builder, Yard yard, List<string> trouble)
     {
-        private static readonly (float X, float Z)[] FarOff = [(8f, 20f), (8f, 64f), (62f, 31f), (106f, 36f), (160f, 40f), (170f, 88f), (268f, 34f), (336f, 26f), (336f, 58f)];
+        private static readonly (float X, float Z)[] FarOff = [(8f, 20f), (8f, 64f), (62f, 31f), (106f, 36f), (160f, 40f), (170f, 88f), (268f, 56f), (336f, 26f), (336f, 58f)];
 
         public LevelBuilder Builder { get; } = builder;
 

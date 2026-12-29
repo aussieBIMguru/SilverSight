@@ -690,6 +690,9 @@ public sealed record LevelDef
     /// <summary>Things that move once: a car that drives up, a load that falls (<see cref="MoverDef"/>). Empty for none.</summary>
     public IReadOnlyList<MoverDef> Movers { get; init; } = [];
 
+    /// <summary>Props that are speedboats (<see cref="SpeedboatDef"/>). Empty for none.</summary>
+    public IReadOnlyList<SpeedboatDef> Speedboats { get; init; } = [];
+
     /// <summary>
     /// The id of the gun this level's soldiers carry, and its officers: the rifle and the small pistol
     /// unless a level says otherwise (R35: the Krieg indoors and in town, the Opus Magnum for the officers

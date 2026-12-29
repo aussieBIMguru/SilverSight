@@ -68,9 +68,9 @@ public sealed class GearView : IDisposable
             {
                 _drums.Add(i);
             }
-            else if (HelicopterView.Hides(level.Def, prop.Id))
+            else if (HelicopterView.Hides(level.Def, prop.Id) || SpeedboatDef.Hides(level.Def, prop.Id))
             {
-                // Drawn as what it is (HelicopterView).
+                // Drawn as what it is (HelicopterView, SpeedboatView).
                 continue;
             }
             else if (prop.Breaks > 0 || PropShape.Turned(prop) || prop.Passing || MoverDef.Any(level.Def, prop.Id) || HelicopterDef.Any(level.Def, prop.Id))
@@ -79,7 +79,10 @@ public sealed class GearView : IDisposable
                 // knows boxes that stay and stand square.
                 // A big one has a mesh of its own, tiled at its metres: stretched from the unit box, a
                 // block of houses wore one storey's windows across its whole front (TurnedBoxes).
-                _loose.Add((i, textures.Get(prop.Texture), TurnedBoxes.Tiled(prop) ? TurnedBoxes.Build(prop).Upload(device) : null));
+                // And a thin one with holes in its picture (a palm's fronds) has no edges. Only a cut-out is made
+                // with the one level (MipChain); a solid panel keeps its edges, which look like what they are.
+                Texture2D texture = textures.Get(prop.Texture);
+                _loose.Add((i, texture, TurnedBoxes.Tiled(prop) || (TurnedBoxes.Sheet(prop) && texture.LevelCount == 1) ? TurnedBoxes.Build(prop).Upload(device) : null));
             }
         }
 

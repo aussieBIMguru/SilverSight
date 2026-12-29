@@ -213,10 +213,10 @@ public sealed class RetreatSystemsTests
         Assert.Contains(sim.Messages, line => line.Contains("FAILED", StringComparison.Ordinal));
 
         sim.Messages.Clear();
-        sim.Player.Place(sim.Level, new Vector3(Retreat.HallDoor.X - 0.9f, Retreat.ValleyY, Retreat.HallDoor.Y), -MathF.PI / 2f);
+        sim.Player.Place(sim.Level, new Vector3(Retreat.MessDoor.X - 0.9f, Retreat.ValleyY, Retreat.MessDoor.Y), -MathF.PI / 2f);
         Run(sim, 0.2f);
         Run(sim, 0.2f, Shake);
-        Assert.True(sim.State.DoorLocked[SilverSight.Sim.Gear.Devices.DoorNear(sim.Level, Retreat.HallDoor, Retreat.ValleyY)]);
+        Assert.True(sim.State.DoorLocked[SilverSight.Sim.Gear.Devices.DoorNear(sim.Level, Retreat.MessDoor, Retreat.ValleyY)]);
         Assert.Contains("THE MISSION HAS FAILED", sim.Messages);
     }
 

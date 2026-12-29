@@ -199,7 +199,9 @@ public sealed class BenchRun
         new("ravine, over the bridge", new N.Vector3(188f, 6.3f, 43f), -90f, 0f),
         new("cave, across the water", new N.Vector3(246f, 4.6f, 44f), -140f, 0f),
         new("great fall, from the path", new N.Vector3(334f, 3.7f, 44f), -90f, 6f),
-        new("long room, from its door", new N.Vector3(379f, 3.7f, 44f), -90f, 0f),
+        new("mess, from its door", new N.Vector3(377.8f, 3.7f, 44f), -90f, 0f),
+        new("plant, from its door", new N.Vector3(400f, 3.7f, 45f), 30f, 0f),
+        new("long room, from its door", new N.Vector3(412f, 3.7f, 44f), -90f, 0f),
     ];
 
     /// <summary>The views measured in PLANE (R52): the hold end to end, and the three bays from behind, with every seat and everybody in them.</summary>

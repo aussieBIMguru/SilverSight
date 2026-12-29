@@ -128,4 +128,26 @@ public sealed class HouseFrontTests(ITestOutputHelper output)
         // A crate that bursts keeps the unit box whatever its size.
         Assert.False(TurnedBoxes.Tiled(block with { Breaks = 2 }));
     }
+
+    /// <summary>
+    /// Gavin, 29 Dec 2026, of RETREAT's palms: "a weird seam line at the edge of the frond face, a small tall artifact strand". The whole crown was
+    /// squeezed on to the 4 cm at each end of the plane it is painted on. Every frond and fern in both forests is two faces and no edges.
+    /// </summary>
+    [Fact]
+    public void AFrond_HasTwoFaces_AndNoEdges()
+    {
+        PropDef[] fronds = [.. new[] { Retreat.Build(), Jungle.Build() }.SelectMany(level => level.Props).Where(prop => prop.Texture is "palm_frond" or "fern" && PropShape.Turned(prop))];
+        Assert.True(fronds.Length > 100, $"{fronds.Length}");
+        Assert.All(fronds, frond =>
+        {
+            Assert.True(TurnedBoxes.Sheet(frond), frond.Id);
+            MeshBuilder mesh = TurnedBoxes.Build(frond);
+            Assert.Equal(4, mesh.TriangleCount);
+        });
+
+        // Something with a thickness to see keeps all six.
+        PropDef crate = new("crate", "yard", Vector3.Zero, Vector3.One, "crate_wood", 1f, YawDegrees: 20f);
+        Assert.False(TurnedBoxes.Sheet(crate));
+        Assert.False(TurnedBoxes.Sheet(crate with { Max = new Vector3(0.05f, 2f, 0.05f) }), "a pole is not a sheet");
+    }
 }

@@ -19,9 +19,9 @@ public static partial class Retreat
     /// <summary>His men in the long room, and where each stops.</summary>
     private static readonly (string Id, string Room, float X, float Z, float MarkX, float MarkZ, float At)[] Ring =
     [
-        ("offer.north.1", BayNorth, 384.8f, 30.6f, 384.8f, 40.2f, 0.2f), ("offer.north.2", BayNorth, 387.2f, 30f, 387.2f, 40.8f, 0.5f),
-        ("offer.south.1", BaySouth, 384.8f, 57.4f, 384.8f, 47.8f, 0.3f), ("offer.south.2", BaySouth, 387.2f, 58f, 387.2f, 47.2f, 0.6f),
-        ("offer.back.1", BackRoom, 397f, 43.1f, 389.4f, 42f, 0.8f), ("offer.back.2", BackRoom, 397f, 44.9f, 389.4f, 46.2f, 0.9f),
+        ("offer.north.1", BayNorth, 417.8f, 30.6f, 417.8f, 40.2f, 0.2f), ("offer.north.2", BayNorth, 420.2f, 30f, 420.2f, 40.8f, 0.5f),
+        ("offer.south.1", BaySouth, 417.8f, 57.4f, 417.8f, 47.8f, 0.3f), ("offer.south.2", BaySouth, 420.2f, 58f, 420.2f, 47.2f, 0.6f),
+        ("offer.back.1", BackRoom, 430f, 43.1f, 422.4f, 42f, 0.8f), ("offer.back.2", BackRoom, 430f, 44.9f, 422.4f, 46.2f, 0.9f),
     ];
 
     private static void BuildPeople(Site s)
@@ -60,8 +60,8 @@ public static partial class Retreat
         Man(s, "cave.5", (226f, 25f), South, FromSecret);
         Man(s, "cave.6", (255.6f, 50f), West, FromCovert);
 
-        // The ledge, round the mast.
-        Man(s, "ledge.1", (272f, 43f), South);
+        // The ledge, at the foot of the path to the mast.
+        Man(s, "ledge.1", (273f, 48f), South);
         Man(s, "ledge.2", (279f, 55f), West, "agent", (279f, 48f, West));
         Man(s, "ledge.3", (267f, 58f), North, FromSecret);
 
@@ -80,7 +80,25 @@ public static partial class Retreat
 
         BuildHeld(s.Builder);
         BuildOffer(s.Builder);
+
+        // Listed last, because a man's voice goes by his place in the list, and the staff's are recorded. First, round the mast.
+        Man(s, "mast.1", (270.4f, 18.6f), South);
+        Man(s, "mast.2", (279.4f, 13f), West, FromSecret);
+
+        // Then the rooms before the long room (Gavin: "a small gauntlet of rooms before the meridian room"): they are sitting about in somebody else's house.
+        InHouse(s.Builder, "mess.1", Mess, 386f, 40.4f, West);
+        InHouse(s.Builder, "mess.2", Mess, 385.4f, 47f, West);
+        InHouse(s.Builder, "mess.3", Mess, 381.6f, 39.8f, South, FromSecret);
+        InHouse(s.Builder, "bunks.1", Bunks, 398.2f, 55.6f, West);
+        InHouse(s.Builder, "bunks.2", Bunks, 402f, 52.4f, West);
+        InHouse(s.Builder, "bunks.3", Bunks, 391.4f, 56f, North, FromCovert);
+        InHouse(s.Builder, "plant.1", Plant, 397.6f, 35.4f, East);
+        InHouse(s.Builder, "plant.2", Plant, 392f, 39.6f, East);
+        InHouse(s.Builder, "plant.3", Plant, 402f, 34.4f, South, FromSecret);
     }
+
+    private static void InHouse(LevelBuilder b, string id, string room, float x, float z, float yaw, string from = "agent") =>
+        b.Guard(id, room, new Vector3(x, HouseY, z), yaw, new GuardDef { From = from }, Shore);
 
     /// <summary>The house's three, and the two men left with them (Gavin: "save agency staff at the main base who are hostage to meridian by the time you get there").</summary>
     private static void BuildHeld(LevelBuilder b)
@@ -101,8 +119,8 @@ public static partial class Retreat
             b.Figure(id, room, new Vector3(x, HouseY, z), West, "idle", Shore);
         }
 
-        b.Figure(Talker, BackRoom, new Vector3(398.4f, HouseY, 43.9f), West, "idle", "suit_masked");
-        b.Figure(Behind, BackRoom, new Vector3(400f, HouseY, 44.6f), West, "idle", "suit_masked_grey");
+        b.Figure(Talker, BackRoom, new Vector3(431.4f, HouseY, 43.9f), West, "idle", "suit_masked");
+        b.Figure(Behind, BackRoom, new Vector3(433f, HouseY, 44.6f), West, "idle", "suit_masked_grey");
     }
 
     /// <summary>Who steps out, and where to. The man who talks stops an arm's length and a half away.</summary>

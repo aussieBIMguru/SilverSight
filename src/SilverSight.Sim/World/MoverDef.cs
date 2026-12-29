@@ -23,6 +23,12 @@ public sealed record MoverDef(string Props, float Seconds)
     /// <summary>The id of the objective that starts it when done, or null.</summary>
     public string? After { get; init; }
 
+    /// <summary>Seconds after that, or after its trap is sprung, before it starts: whoever is warned of it hears the warning first (RETREAT).</summary>
+    public float AfterSeconds { get; init; }
+
+    /// <summary>True for something that keeps the one speed from end to end: a boat going past, which isn't stopping.</summary>
+    public bool Steady { get; init; }
+
     /// <summary>The id of the trap that starts it when sprung, or null.</summary>
     public string? Trap { get; init; }
 
@@ -65,6 +71,6 @@ public sealed record MoverDef(string Props, float Seconds)
     public float Along(float t)
     {
         t = Math.Clamp(t, 0f, 1f);
-        return Falls ? t * t : 1f - (1f - t) * (1f - t);
+        return Steady ? t : Falls ? t * t : 1f - (1f - t) * (1f - t);
     }
 }

@@ -47,10 +47,11 @@ public static partial class Retreat
         Quill("Those parcels on their table are charges. I should take them. Somebody will only leave them lying about.") with { Box = [102f, 14f, 114f, 30f], UnlessTaken = Charges[0], UnlessDone = "boats" },
         Hask("That cove is how they came in. I'd be happier if it weren't how they left.") with { Box = [146f, 28f, 176f, 60f], UnlessDone = "boats" },
         Quill("It's a perfectly good bridge. I wouldn't jump on it.") with { Box = [186f, 26f, RavineX0, 60f] },
-        Hask("You're... very faint. They have something up there that is sitting on us.") with { Box = [264f, 30f, 282f, 62f], UnlessDone = "mast" },
+        Hask("You're... faint. Up the path on your left. Something there is sitting on us.") with { Box = [264f, 44f, 282f, 62f], UnlessDone = "mast" },
         Hask("And there's the third. They do like you.") with { WhenHelicopter = OverStream },
         Hask("Behind the water. There's a steel door. They'll be glad to see you.") with { Box = [332f, 22f, BehindX, 62f] },
         Hask("Nobody answered that door. Go gently.") with { Rooms = [Lobby] },
+        Hask("They have made themselves at home. Do see them out.") with { Rooms = [Mess] },
         Seen("THE HOUSE LOG. THE LAST ENTRY IS NOT IN THE KEEPER'S HAND") with { WhenTaken = HouseLog },
         Seen("AN ORDER TO LAND. IT WAS WRITTEN BEFORE YOU PACKED") with { WhenTaken = LandingOrder },
 
@@ -65,16 +66,19 @@ public static partial class Retreat
     /// </summary>
     private static TakenLine[] Proposition =>
     [
-        new(3.2f, "The infamous Sparrow. Do put that down."),
-        new(7.6f, "You have been a considerable nuisance to us, and we have enjoyed watching it."),
-        new(13.7f, "I have a proposition. Work for us."),
-        new(17.8f, "Your agency's days are numbered. We reach deeper, and wider, than it could ever fathom."),
-        new(26f, "I appreciate that there is a certain... pressure... upon your decision."),
-        new(31.3f, "If it helps, there are also snipers."),
-        new(35.6f, InYourEar[0]) { InEar = true },
-        new(40.3f, InYourEar[1]) { InEar = true },
-        new(47.5f, InYourEar[2]) { InEar = true },
-        new(50.2f, "Do we have a deal?"),
+        // The first thing said, out of the dark, by the one who says nothing else.
+        new(2.2f, "Good evening.") { Who = Behind },
+        new(4f, "The infamous Sparrow. Do put that down."),
+        new(8.3f, "You have been a considerable nuisance to us, and we have enjoyed watching it."),
+        new(14.1f, "ON THE OTHER MAN'S CUFFLINK: A CIRCLE, CUT BY ONE LINE") { Seen = true },
+        // Two seconds with nothing said, to read that in: it would stay up under his next words, but nobody would look down.
+        new(16.3f, "I have a proposition. Work for us."),
+        new(20.1f, "Your agency's days are numbered. We reach deeper, and wider, than it could ever fathom."),
+        new(28.2f, "I appreciate that there is a certain... pressure... upon your decision."),
+        new(33.8f, InYourEar[0]) { InEar = true },
+        new(38.8f, InYourEar[1]) { InEar = true },
+        new(46.2f, InYourEar[2]) { InEar = true },
+        new(49.1f, "Do we have a deal?"),
     ];
 
     private static TakenDef Offered => new(Hall, Talker, Proposition)
@@ -84,20 +88,18 @@ public static partial class Retreat
         LooksAt = new Vector3(Stand.X + 1.6f, HouseY + 1.34f, Stand.Y),
         HoldsSeconds = 2.6f,
         Cast = Cast,
-        Offer = new OfferDef(Talker, 52f)
+        Offer = new OfferDef(Talker, 50.9f)
         {
             Prompt = "HOLD TO SHAKE HIS HAND",
-            Waiting = "I can wait. I am told the snipers can't.",
+            Waiting = "I can wait. I am not sure that they can.",
             Arm = OwnArm,
             ArmFrom = new Vector3(-0.25f, -0.55f, 0.1f),
             Then =
             [
                 new(1.4f, "Excellent. Welcome to the Meridian, Sparrow."),
                 new(7f, "We have so much to show you."),
-                new(10.2f, "Good evening.") { Who = Behind },
-                new(11.8f, "ON HIS CUFFLINK: A CIRCLE, CUT BY ONE LINE") { Seen = true },
             ],
-            EndSeconds = 14.5f,
+            EndSeconds = 10.4f,
         },
     };
 
@@ -136,7 +138,7 @@ public static partial class Retreat
         [
             new UnlockDef("sit", GunDoor, ShelfY),
             new UnlockDef("armed", BackGate, ShelfY) { Message = "THE BACK GATE IS OPEN" },
-            new UnlockDef("house", HallDoor, HouseY) { WhenOnlyLeavingIsLeft = true },
+            new UnlockDef("house", MessDoor, HouseY) { WhenOnlyLeavingIsLeft = true },
         ],
         Objectives =
         [

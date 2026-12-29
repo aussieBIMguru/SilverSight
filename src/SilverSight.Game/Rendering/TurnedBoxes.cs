@@ -42,10 +42,42 @@ public static class TurnedBoxes
     public static Vector2 RepeatMetres(PropDef prop, float faceWidth, float faceHeight) =>
         PropShape.Turned(prop) && !Tiled(prop) ? new Vector2(faceWidth, faceHeight) : new Vector2(prop.TextureMetres);
 
-    /// <summary>The box about its own middle, unturned, tiled at its metres: turned and placed when it is drawn.</summary>
+    /// <summary>A turned box thinner than this, in metres, and thinner than a share of its other sides, is a sheet: a palm's fronds, a fern.</summary>
+    public const float SheetMetres = 0.06f, SheetShare = 0.125f;
+
+    private const float SheetInset = 1f / 256f;
+
+    /// <summary>
+    /// Whether a prop drawn loose is a sheet, and so has two faces and no edges. Fitted to every face, a palm's whole crown was squeezed
+    /// on to the 4 cm at each end of it too: a tall thin strand standing on nothing (Gavin, 29 Dec 2026: "a weird seam line at the edge
+    /// of the frond face").
+    /// </summary>
+    public static bool Sheet(PropDef prop)
+    {
+        if (!PropShape.Turned(prop) || Tiled(prop) || prop.Breaks > 0 || prop.Passing || prop.Glass || prop.Explosive)
+        {
+            return false;
+        }
+
+        System.Numerics.Vector3 size = prop.Max - prop.Min;
+        float thin = MathF.Min(size.X, MathF.Min(size.Y, size.Z)), most = MathF.Max(size.X, MathF.Max(size.Y, size.Z)), middle = size.X + size.Y + size.Z - thin - most;
+        return thin <= SheetMetres && thin <= middle * SheetShare;
+    }
+
+    /// <summary>The box about its own middle, unturned: tiled at its metres, or the two broad faces of a sheet. Turned and placed when it is drawn.</summary>
     public static MeshBuilder Build(PropDef prop)
     {
         Vector3 half = (prop.Max - prop.Min).ToXna() / 2f;
+        if (Sheet(prop))
+        {
+            (BoxSide one, BoxSide other) = half.X <= half.Y && half.X <= half.Z ? (BoxSide.Left, BoxSide.Right) : half.Z <= half.Y ? (BoxSide.Front, BoxSide.Back) : (BoxSide.Top, BoxSide.Bottom);
+
+
+            // A hair inside the picture, so that neither edge shows a line of the other.
+            Vector2 first = new(SheetInset), last = new(1f - SheetInset);
+            return new MeshBuilder().AddBoxFace(-half, half, one, first, last).AddBoxFace(-half, half, other, first, last);
+        }
+
         return new MeshBuilder().AddBox(-half, half, Color.White, prop.TextureMetres);
     }
 }
