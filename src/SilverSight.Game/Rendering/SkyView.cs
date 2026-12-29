@@ -27,8 +27,8 @@ public sealed class SkyView : IDisposable
     /// <summary>How much of the sky's own colour a full flash replaces with <see cref="LightningColour"/>, 0 to 1.</summary>
     public const float LightningSkyAmount = 0.8f;
 
-    /// <summary>The colour a blizzard's whiteout turns the sky and everything far off. A first guess.</summary>
-    public static readonly Color WhiteoutColour = new(188, 194, 204);
+    /// <summary>The colour a blizzard's whiteout turns the sky and everything far off: the level's own (<see cref="Sim.World.BlizzardDef.White"/>).</summary>
+    public Color WhiteoutColour { get; init; }
 
     // Degrees above the horizon of each ring of the dome, and how far towards the zenith colour it is.
     private static readonly (float Elevation, float Blend)[] Rings =

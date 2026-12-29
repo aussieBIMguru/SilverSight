@@ -64,7 +64,7 @@ public static partial class Escape
     };
 
     /// <summary>Under the sky, in the blizzard.</summary>
-    private static RoomDef Outside(RoomDef room) => room with { OpenSky = true, Ambient = Night, Fog = new FogDef(SnowAir, 9f, 62f), LightCell = 2f, SceneryCell = 6f, TextureMetres = 3f };
+    private static RoomDef Outside(RoomDef room) => room with { OpenSky = true, Ambient = Night, Fog = new FogDef(SnowAir, 6f, 48f), LightCell = 2f, SceneryCell = 6f, TextureMetres = 3f };
 
     /// <summary>Builds the level. Any trouble the builder had is in <paramref name="problems"/>.</summary>
     public static LevelDef Build(out IReadOnlyList<string> problems)
@@ -85,9 +85,13 @@ public static partial class Escape
         {
             Sky = new SkyDef(new Vector3(0.05f, 0.06f, 0.1f), SnowAir, CloudY, "snow", built.Sky.SkyTexture),
 
-
-            // It closes in, and never so far that a man on the wall ahead, or the light on him, is lost.
-            Blizzard = new BlizzardDef { Flakes = 4f, Wind = 2.4f, SightMetres = 13f, WhiteSeconds = 5f, WarnsIndoors = false },
+            // It closes in as you come out onto the wall, and never so far that a man ahead, or the light on him, is lost. At night it is
+            // the dark that closes in, blue and thick, and not the grey of SUMMIT's day.
+            Blizzard = new BlizzardDef
+            {
+                Flakes = 7f, Wind = 3f, SightMetres = 13f, WhiteSeconds = 5f, WarnsIndoors = false, CountedFrom = [WallNorth], FirstSeconds = 5f, GapsSeconds = [14f, 16f, 13f],
+                White = new Vector3(0.23f, 0.27f, 0.35f),
+            },
             Movers = [Parcel],
             Snowmobiles = Snowmobiles,
         };

@@ -216,29 +216,54 @@ public sealed partial class GamePresenter
     /// Snow as it is seen from indoors: a box of it beyond each opening from this room onto the open sky, blown across it. The walls hide
     /// whatever isn't seen through the opening (ESCAPE; Gavin, 29 Dec 2026: "we see snow out our window in the dark").
     /// </summary>
-    private void AddSnowOutside(GameSim sim, int room)
+    /// <remarks>A door through a thick wall is a small room of its own, so it is looked through to the sky beyond it: the garage stood open on bare blue.</remarks>
+    private void AddSnowOutside(GameSim sim, int room, int cameBy = -1, int doorways = 0)
     {
         Level level = sim.Level;
         foreach (int index in level.Rooms[room].Portals)
         {
             Portal portal = level.Portals[index];
-            if (!level.Rooms[portal.Other(room)].Def.OpenSky)
+            int beyond = portal.Other(room);
+            if (index == cameBy)
             {
                 continue;
             }
 
-            N.Vector2 along = portal.B - portal.A, middle = (portal.A + portal.B) / 2f, inside = (level.Rooms[room].BoundsMin + level.Rooms[room].BoundsMax) / 2f - middle;
-            float width = along.Length() + OutsideWide * 2f;
-            along = N.Vector2.Normalize(along);
-            N.Vector2 outward = new(along.Y, -along.X);
-            outward = N.Vector2.Dot(outward, inside) > 0f ? -outward : outward;
-            float fallen = (float)(sim.Seconds * SnowFall % RainHeight), blown = (float)(sim.Seconds * SnowBlow % width), top = (portal.Sill + portal.Head) / 2f + RainHeight / 2f;
-            for (int i = 0; i < OutsideFlakes; i++)
+            if (level.Rooms[beyond].Def.OpenSky)
             {
-                float side = Wrap(Hash(i, 7) * width + blown, width) - width / 2f, y = top - Wrap(Hash(i, 9) * RainHeight + fallen, RainHeight);
-                N.Vector2 at = middle + along * side + outward * (0.7f + Hash(i, 8) * OutsideDeep);
-                _lines.Add(new Vector3(at.X, y, at.Y), new Vector3(at.X + along.X * 0.06f, y - 0.05f, at.Y + along.Y * 0.06f), SnowColour);
+                AddSnowBeyond(sim, room, portal);
+                continue;
             }
+
+            N.Vector2 size = level.Rooms[beyond].BoundsMax - level.Rooms[beyond].BoundsMin;
+            if (doorways < DoorwayRooms && MathF.Min(size.X, size.Y) <= DoorwayDeep)
+            {
+                AddSnowOutside(sim, beyond, index, doorways + 1);
+            }
+        }
+    }
+
+    /// <summary>How many small rooms a way through a wall can be: one either side of the door in it.</summary>
+    private const int DoorwayRooms = 2;
+
+    /// <summary>The deepest a room can be and still be no more than the way through a wall, in metres.</summary>
+    private const float DoorwayDeep = 1f;
+
+    /// <summary>The box of snow beyond one opening of a room onto the sky.</summary>
+    private void AddSnowBeyond(GameSim sim, int room, Portal portal)
+    {
+        Room within = sim.Level.Rooms[room];
+        N.Vector2 along = portal.B - portal.A, middle = (portal.A + portal.B) / 2f, inside = (within.BoundsMin + within.BoundsMax) / 2f - middle;
+        float width = along.Length() + OutsideWide * 2f;
+        along = N.Vector2.Normalize(along);
+        N.Vector2 outward = new(along.Y, -along.X);
+        outward = N.Vector2.Dot(outward, inside) > 0f ? -outward : outward;
+        float fallen = (float)(sim.Seconds * SnowFall % RainHeight), blown = (float)(sim.Seconds * SnowBlow % width), top = (portal.Sill + portal.Head) / 2f + RainHeight / 2f;
+        for (int i = 0; i < OutsideFlakes; i++)
+        {
+            float side = Wrap(Hash(i, 7) * width + blown, width) - width / 2f, y = top - Wrap(Hash(i, 9) * RainHeight + fallen, RainHeight);
+            N.Vector2 at = middle + along * side + outward * (0.7f + Hash(i, 8) * OutsideDeep);
+            _lines.Add(new Vector3(at.X, y, at.Y), new Vector3(at.X + along.X * 0.06f, y - 0.05f, at.Y + along.Y * 0.06f), SnowColour);
         }
     }
 

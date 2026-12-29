@@ -255,6 +255,12 @@ public static partial class PaperScreens
     /// <summary>One page of the dossier, as the layout placed it: heading, photograph, lines, signature, notes; and on the last page, the stamp's box.</summary>
     private static void DrawSide(HudCanvas canvas, ScreenFlow flow, CaseEntry entry, DossierSide side, Rectangle page, Texture2D? scene)
     {
+        if (side.Stone)
+        {
+            StonePage(canvas, side, page);
+            return;
+        }
+
         if (side.Heading.Length > 0)
         {
             Paper.Type(canvas, side.Heading, page.X + DossierLayout.TextLeft, page.Y + DossierLayout.Top);

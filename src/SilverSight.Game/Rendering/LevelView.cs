@@ -87,7 +87,7 @@ public sealed class LevelView : IDisposable
         _textures = textures;
         _level = level;
         _state = state;
-        _sky = new SkyView(device, level.Def.Sky, textures);
+        _sky = new SkyView(device, level.Def.Sky, textures) { WhiteoutColour = new Color((level.Def.Blizzard?.White ?? N.Vector3.One).ToXna()) };
         _figures = new FigureView(device, level, textures);
         _gear = new GearView(device, level, textures);
         _water = new WaterView(device, level, state, textures);
@@ -651,9 +651,9 @@ public sealed class LevelView : IDisposable
     private Fog RoomFog(int room) => FogOf(room);
 
     /// <summary>A fog with this much of a whiteout in it.</summary>
-    private static Fog Whitened(Fog fog, float white) => white <= 0f
+    private Fog Whitened(Fog fog, float white) => white <= 0f
         ? fog
-        : new Fog(Color.Lerp(fog.Colour, SkyView.WhiteoutColour, white), MathHelper.Lerp(fog.Start, WhiteoutFogStart, white), MathHelper.Lerp(fog.End, WhiteoutFogEnd, white));
+        : new Fog(Color.Lerp(fog.Colour, _sky.WhiteoutColour, white), MathHelper.Lerp(fog.Start, WhiteoutFogStart, white), MathHelper.Lerp(fog.End, WhiteoutFogEnd, white));
 
     private Fog Lit(Fog fog)
     {

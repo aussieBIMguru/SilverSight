@@ -35,6 +35,10 @@ public sealed class PickupView : IDisposable
     private static readonly Vector3 Slate = new(0.7f, 0.75f, 0.85f);
     private static readonly Vector3 Manila = new(1.5f, 1.3f, 0.85f);
 
+    private static readonly Vector3 Yellow = new(1.9f, 1.45f, 0.2f);
+    private static readonly Vector3 Blueprint = new(0.35f, 0.65f, 1.5f);
+    private static readonly Vector3 Leather = new(0.75f, 0.42f, 0.26f);
+
     private readonly Mesh _box;
     private readonly Texture2D _steel, _black, _silver, _tan, _brass, _paper;
     private readonly Dictionary<string, List<(Texture2D Texture, Mesh Mesh)>> _guns = new(StringComparer.Ordinal);
@@ -229,6 +233,43 @@ public sealed class PickupView : IDisposable
                 Part(_black, 0f, 0f, 0f, 0.2f, 0.12f, 0.006f, Dark);
                 Part(_paper, 0f, 0f, 0f, 0.18f, 0.1f, 0.012f, White);
                 Part(_black, 0f, 0f, 0f, 0.1f, 0.012f, 0.016f, Dark);
+                break;
+            case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("snowmobile_key", StringComparison.Ordinal):
+                // A steel key on a ring, and a fat yellow tag the colour of the machine it is for.
+                Part(_silver, -0.1f, 0.06f, 0f, 0.12f, 0.1f, 0.03f, White);
+                Part(_silver, 0.06f, 0.06f, 0f, 0.22f, 0.035f, 0.025f, White);
+                Part(_silver, 0.11f, 0.025f, 0f, 0.03f, 0.05f, 0.025f, White);
+                Part(_silver, 0.15f, 0.03f, 0f, 0.025f, 0.04f, 0.025f, White);
+                Part(_steel, -0.13f, -0.01f, 0f, 0.014f, 0.07f, 0.014f, White);
+                Part(_silver, -0.13f, -0.11f, 0f, 0.13f, 0.16f, 0.03f, Yellow);
+                break;
+            case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("your_own_gear", StringComparison.Ordinal):
+                // A canvas bag, strapped twice round, with a handle.
+                Part(_steel, 0f, 0f, 0f, 0.46f, 0.22f, 0.22f, Olive);
+                Part(_steel, 0f, 0.12f, 0f, 0.4f, 0.03f, 0.16f, Olive);
+                foreach (float x in (ReadOnlySpan<float>)[-0.13f, 0.13f])
+                {
+                    Part(_tan, x, 0.005f, 0f, 0.035f, 0.245f, 0.235f, Putty);
+                    Part(_black, x, 0.18f, 0f, 0.02f, 0.09f, 0.02f, White);
+                }
+
+                Part(_black, 0f, 0.225f, 0f, 0.28f, 0.02f, 0.03f, White);
+                break;
+            case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("haven_plans", StringComparison.Ordinal):
+                // Two sheets of blueprint rolled up together, white at the ends, with a band round them.
+                Part(_silver, 0f, 0.035f, 0f, 0.44f, 0.08f, 0.08f, Blueprint);
+                Part(_silver, 0.03f, -0.04f, 0.02f, 0.4f, 0.075f, 0.075f, Blueprint);
+                Part(_paper, 0f, 0.035f, 0f, 0.45f, 0.05f, 0.05f, White);
+                Part(_paper, 0.03f, -0.04f, 0.02f, 0.41f, 0.045f, 0.045f, White);
+                Part(_silver, 0f, 0f, 0.01f, 0.03f, 0.18f, 0.12f, Red);
+                break;
+            case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("prison_register", StringComparison.Ordinal):
+                // A thick ledger, brown boards on a block of pages, and a ribbon hanging out of it.
+                Part(_tan, 0f, 0f, 0.045f, 0.28f, 0.36f, 0.016f, Leather);
+                Part(_tan, 0f, 0f, -0.045f, 0.28f, 0.36f, 0.016f, Leather);
+                Part(_tan, -0.135f, 0f, 0f, 0.02f, 0.36f, 0.1f, Leather);
+                Part(_paper, 0.005f, 0f, 0f, 0.255f, 0.335f, 0.08f, White);
+                Part(_silver, 0.06f, -0.2f, 0f, 0.02f, 0.1f, 0.008f, Red);
                 break;
             default:
                 // Something a mission is about: a buff folder with papers showing and a red band across it.

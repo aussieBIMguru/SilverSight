@@ -37,6 +37,51 @@ public static partial class PaperScreens
     }
 
     /// <summary>
+    /// ESCAPE's first page: no paper, but the wall of the cell, with the words scratched in it pale over a dark edge, and the days
+    /// counted off along the foot of it.
+    /// </summary>
+    private static void StonePage(HudCanvas canvas, DossierSide side, Rectangle page)
+    {
+        const int course = 34, block = 58, days = 9;
+        Color joint = new(44, 44, 50), pale = new(206, 206, 198), edge = new(36, 36, 42);
+        canvas.Rect(page.X, page.Y, page.Width, page.Height, new Color(88, 88, 96));
+        for (int row = 0; row * course < page.Height; row++)
+        {
+            int y = page.Y + row * course, high = Math.Min(course, page.Bottom - y);
+            for (int x = page.X - row % 2 * block / 2; x < page.Right; x += block)
+            {
+                // Each stone a little lighter or darker than the next, and the same every time.
+                int left = Math.Max(x, page.X), wide = Math.Min(x + block, page.Right) - left;
+                canvas.Rect(left, y, wide, high, (row * 7 + (x - page.X) / 29) % 3 == 0 ? Color.White * 0.05f : Color.Black * 0.06f);
+                canvas.Rect(left, y, 1, high, joint);
+            }
+
+            canvas.Rect(page.X, y, page.Width, 1, joint);
+        }
+
+        void Scratch(string text, int x, int y)
+        {
+            canvas.Typed(text, x + 1, y + 1, edge);
+            canvas.Typed(text, x, y, pale);
+        }
+
+        Scratch(side.Heading, page.X + DossierLayout.TextLeft, page.Y + DossierLayout.Top);
+        foreach (DossierLine line in side.Lines)
+        {
+            Scratch(line.Text, page.X + line.X, page.Y + line.Y);
+        }
+
+        // Four strokes and one across them.
+        for (int day = 0; day < days; day++)
+        {
+            int x = page.X + 12 + day / 5 * 32 + day % 5 * 5, y = page.Bottom - 30;
+            (Vector2 from, Vector2 to) = day % 5 == 4 ? (new Vector2(x - 22, y + 11), new Vector2(x - 1, y + 3)) : (new Vector2(x, y), new Vector2(x + 1, y + 14));
+            canvas.Line(from + Vector2.One, to + Vector2.One, 1f, edge);
+            canvas.Line(from, to, 1f, pale);
+        }
+    }
+
+    /// <summary>
     /// The burnt foot of a sheet: a ragged edge, char along it and brown above that, and the folder showing
     /// where the paper is gone. It climbs towards the outer corner. The words stop above it (<see cref="DossierLayout.BurntFoot"/>).
     /// </summary>

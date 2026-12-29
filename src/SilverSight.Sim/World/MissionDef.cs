@@ -364,6 +364,9 @@ public sealed record MissionDef(string Title)
     /// <summary>True where the only orders are a sheet somebody pulled out of a fire (SIEGE): its foot is burnt away, and the words stop above it.</summary>
     public bool Burnt { get; init; }
 
+    /// <summary>True where there is no paper at all, only what the player scratched on a wall (ESCAPE): the first page of the dossier is that wall.</summary>
+    public bool Scratched { get; init; }
+
     /// <summary>Patches of floor that burn from the start (SIEGE's typing pool). Empty for none. A place that is coming apart has its own (<see cref="DestructDef.Fires"/>).</summary>
     public FireDef[] Fires { get; init; } = [];
 

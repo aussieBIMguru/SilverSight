@@ -20,6 +20,9 @@ public static partial class Escape
     /// <summary>How long nothing happens, and how long the box takes to come in, in seconds (Gavin, 29 Dec 2026: "For about the first 15-20 seconds of the mission nothing happens").</summary>
     public const float QuietSeconds = 18f, ParcelSeconds = 1.1f;
 
+    /// <summary>How long the box lies there before the screen says so, in seconds, for whoever is looking the other way. A first guess.</summary>
+    public const float UnseenSeconds = 4f;
+
     /// <summary>Seconds from the earpiece going in to the count, and to every door opening as the count ends. Set by the clips, and held to them by a test.</summary>
     public const float CountSeconds = 17f, DoorsSeconds = 20.9f;
 
@@ -39,7 +42,7 @@ public static partial class Escape
 
     private static void BuildThings(LevelBuilder b)
     {
-        b.Scenery(Box + ".tin", Cell, ParcelAt + new Vector3(-0.17f, 0f, -0.12f), ParcelAt + new Vector3(0.17f, 0.1f, 0.12f), "crate_metal", 0.5f);
+        b.Scenery(Box + ".tin", Cell, ParcelAt + new Vector3(-0.17f, 0f, -0.12f), ParcelAt + new Vector3(0.17f, 0.1f, 0.12f), "gun_silver", 0.5f);
         b.Device(new DeviceDef
         {
             Id = Earpiece, Room = Cell, Position = ParcelAt + Vector3.UnitY * 0.45f, Kind = DeviceKind.Recorder, UseSeconds = 0.9f, Bare = true, Armoured = true, Needed = true,
@@ -52,11 +55,11 @@ public static partial class Escape
         });
         // Each lies toward the edge of its table that is come to, well within reach.
         b.Item(Plans, MapRoom, new Vector3(14f, CellY + 0.9f, 52.6f), ItemKind.Quest);
-        b.Item(SledKey, Drying, new Vector3(12.2f, ChapelY + 0.9f, 60.7f), ItemKind.Quest);
+        b.Item(SledKey, Drying, new Vector3(12.2f, ChapelY + 0.9f, 60.3f), ItemKind.Quest);
         b.Item(OwnGear, Store, new Vector3(26.9f, ChapelY + 0.9f, 67f), ItemKind.Quest);
         b.Item(Register, GuardRoom, new Vector3(44.3f, WallY + 0.8f, 51f), ItemKind.Quest);
 
-        // The one vest, about half way.
+        // The one vest, before the last of the fighting.
         b.Item("bunks.vest", Bunks, new Vector3(3f, ChapelY, 61f), ItemKind.Armour);
 
         // Something better than a jailer's pistol, once Sparrow has left you to it.
@@ -88,6 +91,9 @@ public static partial class Escape
 
     private static RadioCueDef[] Cues =>
     [
+        // For whoever was at the window, or asleep.
+        Seen("SOMETHING HAS COME UNDER THE DOOR") with { Rooms = [Cell], NotBefore = QuietSeconds + ParcelSeconds + UnseenSeconds, UnlessDone = "earpiece" },
+
         // Each breaks in as the last one's words end: the doors go on the count, so it can't be left to wait its turn.
         Unknown("Don't talk. They can hear you, and I can't. It's Sparrow.") with { WhenDone = "earpiece", AfterSeconds = 1f, CutsIn = true },
         Sparrow("You held your fire, under the mansion. I noticed. So I'm holding a door.") with { WhenDone = "earpiece", AfterSeconds = 6f, CutsIn = true },
@@ -106,14 +112,17 @@ public static partial class Escape
 
     private static MissionDef Mission() => new("Escape")
     {
-        Place = "Nowhere you were told of",
+        Place = "A Meridian site, whereabouts unknown",
         When = "Present day. 0210 hours",
         Agent = "EAGLET",
         Briefing =
         [
-            "There is no order for this. Nobody at the Registry knows where you are, and neither do you.",
+            "There is no order for this. Nobody at home knows where I am, and neither do I.",
+            "Snow. Stone. Meridian's badge on every coat.",
+            "Two of them walk the corridor. They never look down.",
         ],
         NoOrder = true,
+        Scratched = true,
         StartsUnarmed = true,
         TargetSeconds = 780f,
         SafeRooms = [Cell],

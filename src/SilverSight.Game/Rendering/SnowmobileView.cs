@@ -121,7 +121,7 @@ public sealed class SnowmobileView : IDisposable
         foreach (float side in (float[])[-1f, 1f])
         {
             Vector3 S(float x, float y, float z) => new(side * x, y, z);
-            model.Sheet(Glass, S(0f, 1.12f, -0.36f), S(0f, 0.84f, -0.6f), S(0.33f, 0.74f, -0.42f), S(0.27f, 1.04f, -0.24f));
+            model.Skin(Glass, S(0f, 1.12f, -0.36f), S(0f, 0.84f, -0.6f), S(0.33f, 0.74f, -0.42f), S(0.27f, 1.04f, -0.24f));
             model.Box(Steel, MathF.Min(0f, side * 0.36f), 0.94f, -0.12f, MathF.Max(0f, side * 0.36f), 0.975f, -0.08f);
             model.Box(Dark, MathF.Min(side * 0.24f, side * 0.4f), 0.925f, -0.135f, MathF.Max(side * 0.24f, side * 0.4f), 0.99f, -0.065f);
             model.Box(Lamp, side * 0.17f - 0.08f, 0.44f, -1.2f, side * 0.17f + 0.08f, 0.53f, -1.13f);
@@ -162,8 +162,8 @@ public sealed class SnowmobileView : IDisposable
             foreach (float side in (float[])[-1f, 1f])
             {
                 Vector3 At(float x, float y, float z) => new(side * x, y, z);
-                model.In(Paint).AddQuadFacing(At(front.Shoulder, front.ShoulderY, front.Z), At(front.Low, front.Bottom, front.Z), At(back.Low, back.Bottom, back.Z), At(back.Shoulder, back.ShoulderY, back.Z), Color.White, new Vector3(side, 0.1f, 0f), 1f);
-                model.In(Paint).AddQuadFacing(At(0f, front.Ridge, front.Z), At(front.Shoulder, front.ShoulderY, front.Z), At(back.Shoulder, back.ShoulderY, back.Z), At(0f, back.Ridge, back.Z), Color.White, new Vector3(side * 0.4f, 1f, 0f), 1f);
+                model.Skin(Paint, At(front.Shoulder, front.ShoulderY, front.Z), At(front.Low, front.Bottom, front.Z), At(back.Low, back.Bottom, back.Z), At(back.Shoulder, back.ShoulderY, back.Z));
+                model.Skin(Paint, At(0f, front.Ridge, front.Z), At(front.Shoulder, front.ShoulderY, front.Z), At(back.Shoulder, back.ShoulderY, back.Z), At(0f, back.Ridge, back.Z));
             }
         }
 

@@ -122,7 +122,7 @@ public static partial class Escape
             .Hang(LevelBuilder.East, 7.4f, 0.7f, 1.1f, 1.6f, "symbol_scratched").Glow(3.5f, 2f, 5.9f, new Vector3(0.3f, 0.38f, 0.55f), 4.5f)
 
             // What the corridor's lamps send under the door, which is where the box comes in.
-            .Glow(3.5f, 0.35f, 9.3f, new Vector3(0.95f, 0.66f, 0.34f), 2.4f);
+            .Glow(3.5f, 0.4f, 9.2f, new Vector3(2f, 1.4f, 0.74f), 3f);
         foreach (string id in OtherCells)
         {
             RoomDef cell = b.RoomOf(id)!;
@@ -138,7 +138,9 @@ public static partial class Escape
             .Solid(38.8f, 5.05f, 39.9f, 6.9f, 1f, "cloth_white", 1f);
         new Fitter(b, KitchenYard).Solid(30.35f, -3f, 31.4f, 2f, 1.3f, "wagon_wood", 1f).Solid(38.4f, -1f, 39.9f, 1f, 1.1f, "crate_wood", 1f).Glow(35f, 2.9f, 3.9f, OldLamp, 8f).Hang(LevelBuilder.South, 35f, 0.4f, 2.75f, 3f, "lamp_glow")
             .Hang(LevelBuilder.North, 35f, 4f, 0f, 3.4f, "gate_timber", 2f);
-        new Fitter(b, Linen).Lamp(OldLamp, 7f, (43.6f, 9.5f)).Solid(40.8f, 6.02f, 46.4f, 6.6f, 2.2f, "shelf_goods", 1.8f).Solid(40.8f, 12.4f, 46.4f, 12.98f, 2.2f, "shelf_goods", 1.8f);
+        Fitter linen = new Fitter(b, Linen).Lamp(OldLamp, 7f, (43.6f, 9.5f));
+        LinenShelf(linen, 40.8f, 46.4f, 6.02f, 6.6f, facesSouth: true);
+        LinenShelf(linen, 40.8f, 46.4f, 12.4f, 12.98f, facesSouth: false);
         new Fitter(b, StairFoot).Glow(48.3f, 2.4f, 6.5f, OldLamp, 6f).Hang(LevelBuilder.North, 48.3f, 0.24f, 2.2f, 2.5f, "lamp_glow");
         new Fitter(b, StairTurn).Glow(49.4f, 2.4f, 14f, OldLamp, 7f).Hang(LevelBuilder.South, 49.4f, 0.24f, 2.2f, 2.5f, "lamp_glow");
         new Fitter(b, StairTop).Glow(51f, 2.4f, 5.5f, OldLamp, 6f).Hang(LevelBuilder.North, 51f, 0.24f, 2.2f, 2.5f, "lamp_glow").Beacon(52.4f, 2.7f, 8.4f);
@@ -152,6 +154,27 @@ public static partial class Escape
         new Fitter(b, WallSouth).Glow(92.4f, 3.1f, 56f, OldLamp, 9f).Hang(LevelBuilder.East, 56f, 0.26f, 3f, 3.35f, "lamp_glow").Glow(54.3f, 2.8f, 56f, OldLamp, 11f).Hang(LevelBuilder.West, 56f, 0.26f, 2.7f, 3.05f, "lamp_glow");
         new Fitter(b, TurretNorth).Brazier(100.2f, 5f).Beacon(97.6f, 3.6f, 7.4f).Solid(100f, 8.6f, 101.5f, 9.9f, 1f, "crate_wood", 1f);
         new Fitter(b, TurretSouth).Brazier(95.2f, 58.8f).Beacon(97.6f, 3.6f, 56f).Solid(100.4f, 55.4f, 101.5f, 56.6f, 1.1f, "crate_wood", 1.1f);
+    }
+
+    /// <summary>What a linen shelf is stacked with, along each of its boards.</summary>
+    private static readonly string[] Folded = ["cloth_white", "blanket", "cloth_white", "cloth_grey"];
+
+    /// <summary>A long shelf of folded sheets and blankets against a wall, facing north or south.</summary>
+    private static void LinenShelf(Fitter room, float x0, float x1, float z0, float z1, bool facesSouth)
+    {
+        const float board = 0.55f, deep = 0.12f;
+        room.Solid(x0, facesSouth ? z0 : z0 + deep, x1, facesSouth ? z1 - deep : z1, 2.2f, "oak_beams", 1.4f);
+        float front = facesSouth ? z1 - deep : z0;
+        for (int shelf = 0; shelf < 4; shelf++)
+        {
+            float up = 0.06f + shelf * board;
+            room.Show(x0, front, x1, front + deep, up - 0.05f, up, "oak_beams", 1.4f);
+            for (int pile = 0; x0 + 0.1f + pile * 0.7f + 0.55f < x1; pile++)
+            {
+                float x = x0 + 0.1f + pile * 0.7f;
+                room.Show(x, front + 0.01f, x + 0.55f, front + deep - 0.01f, up, up + 0.26f + (pile * 3 + shelf) % 3 * 0.07f, Folded[(pile + shelf * 3) % Folded.Length], 0.6f);
+            }
+        }
     }
 
     private static void FurnishKeep(LevelBuilder b)
@@ -186,7 +209,11 @@ public static partial class Escape
         hall.Table(13.6f, 33.2f, 22.4f, 34.7f, "place_setting").Solid(14f, 32.3f, 22f, 32.7f, 0.46f, "oak_beams").Solid(14f, 35.2f, 22f, 35.6f, 0.46f, "oak_beams").Show(8f, 32.2f, 8.7f, 36.6f, 0f, 3.2f, "wall_stone", 1.6f)
             .Show(8.7f, 33f, 8.75f, 36f, 0f, 1.5f, "flame_glow", 1.5f).Glow(10f, 1.4f, 34.4f, FireLight, 13f).Hang(LevelBuilder.West, 34.4f, 2.2f, 4.2f, 6.4f, "symbol_meridian").Hang(LevelBuilder.South, 21f, 1.6f, 3f, 6.6f, "flag_house", 3f).Hang(LevelBuilder.South, 26f, 1.6f, 3f, 6.6f, "flag_house", 3f)
             .Hang(LevelBuilder.North, 15f, 2.6f, 2.4f, 6.4f, "church_window", 3.8f).Hang(LevelBuilder.North, 23f, 2.6f, 2.4f, 6.4f, "church_window", 3.8f).Crate(27f, 35.6f, 1.2f).Crate(27.2f, 37f, 1.2f, 12f).Crate(27.1f, 36.2f, 0.8f, 20f, 1.2f).Solid(23.6f, 23.2f, 25.6f, 24.2f, 1.1f, "cargo_case", 1.1f)
-            .Glow(18f, 5.6f, 28f, OldLamp, 11f).Glow(18f, 5.6f, 40f, OldLamp, 11f).Glow(27.4f, 4.4f, 30f, OldLamp, 9f).Show(17.2f, 27.9f, 18.8f, 28.1f, 5.8f, 6f, "lamp_glow", 0.8f).Show(17.2f, 39.9f, 18.8f, 40.1f, 5.8f, 6f, "lamp_glow", 0.8f).Beacon(16f, 4.6f, 34f);
+            .Glow(18f, 5.6f, 28f, OldLamp, 11f).Glow(18f, 5.6f, 40f, OldLamp, 11f).Glow(27.4f, 4.4f, 30f, OldLamp, 9f).Show(17.2f, 27.9f, 18.8f, 28.1f, 5.8f, 6f, "lamp_glow", 0.8f).Show(17.2f, 39.9f, 18.8f, 40.1f, 5.8f, 6f, "lamp_glow", 0.8f).Beacon(16f, 4.6f, 34f)
+
+            // Along the north side: the night through the coloured glass, a sideboard under it, and their colours between.
+            .Glow(15f, 3.2f, 24.2f, new Vector3(0.5f, 0.62f, 0.95f), 8f).Glow(23f, 3.2f, 24.2f, new Vector3(0.5f, 0.62f, 0.95f), 8f).Hang(LevelBuilder.North, 19f, 1.6f, 3f, 6.6f, "flag_house", 3f).Hang(LevelBuilder.North, 27.4f, 1.6f, 3f, 6.6f, "flag_house", 3f)
+            .Hang(LevelBuilder.North, 10.6f, 1.6f, 3f, 6.6f, "flag_house", 3f).Solid(17.2f, 22.02f, 20.8f, 22.6f, 1f, "wood_polished", 1f).Show(17.6f, 22.1f, 20.4f, 22.5f, 1f, 1.02f, "place_setting", 1f).Solid(9f, 22.02f, 12.2f, 22.5f, 0.46f, "oak_beams");
 
         // The map room, and what it is all for in the middle of it.
         new Fitter(b, MapRoom).Table(12.2f, 52f, 15.8f, 54f, "blueprint", 0.86f).Hang(LevelBuilder.South, 14f, 4f, 0.9f, 2.9f, "plans_map", 4f).Hang(LevelBuilder.East, 52f, 3f, 1f, 2.6f, "map_routes", 3f).Solid(16.6f, 46.35f, 19.9f, 46.9f, 2.2f, "bookshelf", 1.6f).Solid(8.05f, 53f, 8.6f, 56.6f, 2.2f, "filing_cabinet", 1.4f)
@@ -229,10 +256,10 @@ public static partial class Escape
             .Solid(12.2f, 68.6f, 12.98f, 69.6f, 1.1f, "gun_black", 1f).Show(12.18f, 68.8f, 12.2f, 69.4f, 0.3f, 0.7f, "flame_glow", 0.6f).Glow(11.6f, 0.7f, 69f, FireLight, 7f).Lamp(OldLamp, 7f, (8.4f, 65.4f)).Beacon(6f, 2.8f, 68f);
         new Fitter(b, StoreWay).Lamp(OldLamp, 6f, (16.6f, 64.2f));
         new Fitter(b, Store).Lamp(ColdLamp, 8f, (24f, 64f)).Table(26.4f, 66.2f, 27.95f, 67.9f, "cloth_khaki", 0.84f).Table(26.4f, 59.7f, 27.95f, 61f, "cloth_khaki", 0.76f).Solid(21f, 59.02f, 25.6f, 59.6f, 2.2f, "shelf_lost", 1.8f).Solid(21f, 68.4f, 25.6f, 68.98f, 2.2f, "shelf_lost", 1.8f)
-            .Hang(LevelBuilder.East, 64f, 1.6f, 1.2f, 2.1f, "sign_lost_property", 1.6f);
+            .Hang(LevelBuilder.East, 64f, 1.4f, 1.1f, 2.1f, "duty_board");
 
         // The shed.
         new Fitter(b, Shed).Lamp(ColdLamp, 11f, (-10f, 86f), (0f, 82f), (0f, 92f), (9f, 86f)).Beacon(-4f, 4.6f, 86f).Beacon(8f, 4.6f, 80f).Solid(-6f, 96.2f, 3f, 96.98f, 0.9f, "oak_beams", 1.2f).Hang(LevelBuilder.South, -1.5f, 5f, 1.1f, 2.6f, "toolboard", 1.5f)
-            .Crate(0.6f, 85f, 1.3f).Crate(0.9f, 86.6f, 1.1f, 15f).Solid(9.4f, 82.2f, 11f, 83.6f, 1.3f, "cargo_case", 1.3f).Solid(-4.4f, 82.4f, -2.8f, 83.6f, 1.2f, "crate_metal", 1.2f).Solid(12.6f, 86f, 13.98f, 90f, 2f, "shelf_goods", 1.8f).Hang(LevelBuilder.West, 91.4f, 1.2f, 1.2f, 1.9f, "sign_danger");
+            .Crate(0.6f, 85f, 1.3f).Crate(0.9f, 86.6f, 1.1f, 15f).Solid(9.4f, 82.2f, 11f, 83.6f, 1.3f, "cargo_case", 1.3f).Solid(-4.4f, 82.4f, -2.8f, 83.6f, 1.2f, "crate_metal", 1.2f).Solid(12.6f, 86f, 13.98f, 90f, 1.9f, "lockers", 1.9f).Hang(LevelBuilder.West, 91.4f, 1.2f, 1.2f, 1.9f, "sign_danger");
     }
 }

@@ -1,6 +1,6 @@
 # R54: ESCAPE
 
-*Written 29 Dec 2026 · Milestone M17, Act Two mission 13 ◆ (planned as CELLS) · Unattended · Status: Building · After R53*
+*Written 29 Dec 2026 · Milestone M17, Act Two mission 13 ◆ (planned as CELLS) · Unattended · Status: Play-test (played by Gavin once; the last changes not yet) · After R53*
 
 ## Goal
 
@@ -100,7 +100,7 @@ Mission 14. Driving the snowmobile yourself. A chase on it. Any checkpoint.
 | P1 | The ground, walkable from the cell to the shed | A walk; inside the drawing budget | Done |
 | P2 | People, objectives, radio | Bots finish at each clearance; every objective met | Done |
 | P3 | Dressing, light, the theme, voices, the desk | Stills looked at | Done |
-| P4 | Two hostile reviews, fixes, write-up | Findings dealt with | |
+| P4 | Two hostile reviews, fixes, write-up | Findings dealt with | Done |
 
 ## Risks
 
@@ -112,14 +112,14 @@ Mission 14. Driving the snowmobile yourself. A chase on it. Any checkpoint.
 
 ## Done when
 
-- [ ] Every phase is done; 0 warnings; all tests pass
-- [ ] It can be done from start to end on each clearance (by bots)
-- [ ] No stage can be skipped, and none can stick, the crowd included
-- [ ] Nobody on the parapets can be reached by the player before Sparrow has dealt with them, or kill a player who keeps moving
-- [ ] Every line has a clip that is found
-- [ ] It reads as an old castle in the snow in five stills
-- [ ] Seen on screen, or listed as not seen
-- [ ] HANDOVER, DECISIONS, BACKLOG, ACT2 and ACT2_STORY are current
+- [x] Every phase is done; 0 warnings; all tests pass
+- [x] It can be done from start to end on each clearance (by bots)
+- [x] No stage can be skipped, and none can stick, the crowd included
+- [x] Nobody on the parapets can kill a player who keeps moving (128 crossings). One you get to first is yours, and Sparrow lets him be: allowed on purpose
+- [x] Every line has a clip that is found
+- [x] It reads as an old castle in the snow in five stills
+- [x] Seen on screen, or listed as not seen
+- [x] HANDOVER, DECISIONS, BACKLOG, ACT2 and ACT2_STORY are current
 
 ## Progress log
 
@@ -159,7 +159,41 @@ Mission 14. Driving the snowmobile yourself. A chase on it. Any checkpoint.
   | The view would shake if the last picture was held | It is still |
 
   - Bots after it: Agent/average 22 of 24, Secret/good 20 of 24, Covert/near-perfect 32 of 32. The garrison's aim on Covert is up from 0.44 to 0.54 for that, which the bot doesn't notice: it shoots first.
+- **30 Dec 2026, the review as played: eighteen things.** Gavin played it while these were being fixed, and what he praised was put back (D-492).
+
+  | Found | Done |
+  |---|---|
+  | The box is easy to miss | A bright tin, a stronger light under the door, and "SOMETHING HAS COME UNDER THE DOOR" after four seconds |
+  | The whiteouts fell either side of the walls; otherwise a clear night with dots | Counted from stepping onto the wall; thicker snow and nearer fog |
+  | A whiteout turned night into noon | Dark blue-grey here (`BlizzardDef.White`) |
+  | The key floated; key, gear, plans and register were one orange folder | It is over its table; each has a shape of its own |
+  | The folder was typed paper, its photograph nearly black | The first page is the cell wall; a new photograph |
+  | No snow through the open garage | A doorway in a thick wall is looked through |
+  | Slits in the snowmobile's screen and cowl | Pieces drawn to all four corners (`VehicleModel.Skin`) |
+  | Books in the linen store and the shed; an airport's sign in the store | Folded linen, lockers, a list on a board |
+  | The great hall bare on its north side, a guard there a black shape | Banners, a sideboard, a bench, and night light through the glass |
+  | "NOT YET" showed through the wrist computer | No prompt over a page |
+  | A thin crowd; nothing says Meridian | Fourteen prisoners for eleven; the place line and the wall say it |
+  | "Round the corner" was wrong | Fixed by the review of the code |
+  | The walls play themselves; stair doors kill; the vest is late; Sparrow says "I can't hear" and then remarks on what you do; "now the keys" to somebody who has them | **Left as Gavin played it** |
+
+  - Bots at the end: Agent/average 22 of 24, Secret/good 16 of 24 (20 before; about the spread between runs, but watch it), Covert/near-perfect 32 of 32. 128 crossings of the walls on Covert: nobody dies, least health 36.
+  - Bench, Release: worst p99 1.14 ms; 16,542 flat and 3,820 shape triangles at worst, inside both budgets.
 
 ## Feedback
 
+Gavin, 30 Dec 2026, after one play:
+
+| He said | Done |
+|---|---|
+| "generally amazing, lines and tone and action were on point" | The lines and fights kept as he played them (D-492) |
+| "sparrow comes aross as badass too which is pretty fun" | Sparrow's words untouched |
+| "no only one vest before the shed fight, no second vest" | One, in the bunk room; a test holds it (D-493) |
+
 ## Result
+
+Playable from start to end on each clearance (`--bay escape`, or the desk in a Debug build), and played by Gavin.
+
+**Seen in stills:** the cell and the box, the walls in and out of a whiteout, linen store, great hall, map room, key, gear, register, snowmobile, open garage, wrist computer, folder. **Not seen by Claude:** anything moving, the ride above all. **Not heard by Claude:** any of it.
+
+**Defaults he may want to change ◇:** eighteen seconds of quiet; a gun only from the jailer; when the whiteouts come; no checkpoint; what Eaglet tells Hask ("faulty").

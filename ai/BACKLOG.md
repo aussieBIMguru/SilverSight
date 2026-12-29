@@ -382,6 +382,14 @@ Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
 - **COUNTDOWN:** the count on the walls is a still picture (03:59, while Agent starts at 3:00); no men seen on other gantries (needs an opening through a floor); the missile leaves without flame; falling roof has no dust; a grenade over a rail lies in the air; the three 14 s waits at gates want playing.
 - **Engine:** a railed room edge with an opening is drawn as a wall; one stretch of a room's side holds only one opening (no window over a door).
 
+## From R54 (ESCAPE)
+
+- **For Gavin to say:** a guard pressed up against you hits even with a shot meant to miss, everywhere but on ESCAPE's walls (D-490). Making those miss too would be fairer, and a little easier in every finished mission.
+- Raised by the as-played review and left, since Gavin liked it as it is (D-492): the walls ask only that you keep going; most bots that die do it in the shed; Sparrow can say "now the keys" to somebody who has them.
+- On Secret and Covert Agent nothing is said if you have no way left to wreck the snowmobiles.
+- The planes and other vehicles still take the last corner of a flat piece from the other three (`VehicleModel.Sheet`), which can leave slits. `Skin` doesn't; the snowmobile uses it.
+- Men who follow late come through rooms already cleared. The screen warns of them.
+
 ## From R53 (RETREAT)
 
 - **To judge by play:** the pause before they come, and whether the run home still frightens; the mess, bunks and plant room, and how many men are in them; the outboards, by ear; whether 51 seconds held at gunpoint before the hand is too long.

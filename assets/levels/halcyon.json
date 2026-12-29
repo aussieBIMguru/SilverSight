@@ -8857,6 +8857,7 @@
       "Drops": [],
       "Agent": "SPARROW",
       "Burnt": false,
+      "Scratched": false,
       "Fires": [],
       "Reception": null,
       "RadioAfter": null,

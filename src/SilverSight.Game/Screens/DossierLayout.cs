@@ -91,6 +91,9 @@ public sealed class DossierSide(DossierSideKind kind, string heading)
     /// <summary>True for a sheet pulled out of a fire: its foot is burnt away.</summary>
     public bool Burnt { get; init; }
 
+    /// <summary>True for a page that is a stone wall with the words scratched in it.</summary>
+    public bool Stone { get; init; }
+
     /// <summary>The top of the section chief's signature, or −1 where she has not signed.</summary>
     public int SignatureY { get; set; } = -1;
 }
@@ -216,7 +219,7 @@ public sealed class DossierLayout
             while (sides.Count <= side)
             {
                 int index = sides.Count;
-                sides.Add(new DossierSide(DossierSideKind.Orders, index % 2 == 1 ? string.Empty : index == 0 ? (mission?.NoOrder == true ? NoOrderHeading : "FIELD ORDER") : "FIELD ORDER, continued") { Photo = index == 1, Burnt = index == 0 && mission?.Burnt == true });
+                sides.Add(new DossierSide(DossierSideKind.Orders, index % 2 == 1 ? string.Empty : index == 0 ? (mission?.Scratched == true ? ScratchedHeading : mission?.NoOrder == true ? NoOrderHeading : "FIELD ORDER") : "FIELD ORDER, continued") { Photo = index == 1, Burnt = index == 0 && mission?.Burnt == true, Stone = index == 0 && mission?.Scratched == true });
             }
 
             return sides[side];
@@ -261,7 +264,7 @@ public sealed class DossierLayout
 
         Side(1);
         bool any = false;
-        if ((mission?.Briefing.Length ?? 0) > 0)
+        if ((mission?.Briefing.Length ?? 0) > 0 && mission?.Scratched != true)
         {
             // Where things stand, before anyone has their say (Gavin, 25 Dec 2026: "an overview of where
             // the mission is at currently, then sections from each guide from there").
@@ -504,7 +507,7 @@ public sealed class DossierLayout
     };
 
     /// <summary>What heads the first page of a mission nobody ordered, and its equipment list's one row.</summary>
-    public const string NoOrderHeading = "NO ORDER ON FILE", NothingIssued = "NOTHING";
+    public const string NoOrderHeading = "NO ORDER ON FILE", ScratchedHeading = "ON THE CELL WALL", NothingIssued = "NOTHING";
 
     /// <summary>
     /// What a mission signs out to you: its weapons with how many, then its gadgets. A mission that issues

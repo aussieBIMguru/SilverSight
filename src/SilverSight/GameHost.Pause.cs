@@ -137,6 +137,8 @@ public sealed partial class GameHost
     /// <summary>What the HUD shows while paused or at the results: the game's own state with a page laid over it.</summary>
     private HudState OverTheGame(HudState under)
     {
+        // What Use would do is for hands that are free: it showed through the page.
+        under = under with { Prompt = null };
         if (_paused)
         {
             return under with

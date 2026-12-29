@@ -1,4 +1,5 @@
 using System.Numerics;
+using SilverSight.Game;
 using SilverSight.Game.Rendering;
 using SilverSight.Sim;
 using SilverSight.Sim.Actors;
@@ -134,6 +135,50 @@ public sealed class EscapeReviewTests
         Assert.Equal(guns, sim.Weapons.Slots.Count);
         Assert.Equal(rounds, sim.Weapons.Slots.Sum(slot => slot.Magazine + slot.Reserve));
         Assert.DoesNotContain(sim.Messages, line => line.Contains("PICKED UP", StringComparison.Ordinal));
+    }
+
+    /// <summary>The box came in behind whoever was at the window, and nothing said so.</summary>
+    [Fact]
+    public void ABoxNobodyHasTouched_IsPointedOut_AndOneInHandIsNot()
+    {
+        const string Words = "SOMETHING HAS COME UNDER THE DOOR";
+        GameSim sim = Bays.NewSim(Level.Build(Escape.Build()), Escape.Bay, Difficulty.Agent);
+        Run(sim, Escape.QuietSeconds + Escape.ParcelSeconds);
+        Assert.DoesNotContain(Words, sim.Messages);
+        Run(sim, Escape.UnseenSeconds + 1f);
+        Assert.Single(sim.Messages, Words);
+
+        sim = Bays.NewSim(Level.Build(Escape.Build()), Escape.Bay, Difficulty.Agent);
+        sim.Player.Place(sim.Level, new Vector3(3.5f, Escape.CellY, 7.6f), MathF.PI);
+        Run(sim, 30f, until: () => sim.MoversArrived > 0);
+        Run(sim, 2f, Use);
+        Run(sim, 20f);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("earpiece"));
+        Assert.DoesNotContain(Words, sim.Messages);
+    }
+
+    /// <summary>The whiteouts ran by the level's clock and fell between two crossings. They start from the wall, whenever that is come to, and there is one before it is crossed.</summary>
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(47f)]
+    public void TheWhiteout_ClosesIn_AsYouComeOutOnTheWall(float dawdling)
+    {
+        GameSim sim = EscapeSystemsTests.OnTheWall();
+        sim.Player.Place(sim.Level, new Vector3(4.6f, Escape.CellY, 7.6f), 0f);
+        Run(sim, dawdling);
+        Assert.Equal(0f, sim.WhiteoutStrength);
+        sim.Player.Place(sim.Level, new Vector3(54.5f, Escape.WallY, 7.2f), -MathF.PI / 2f);
+        double began = sim.Seconds;
+        Run(sim, 20f, until: () => sim.Whiteout);
+        Assert.InRange(sim.Seconds - began, 3.0, 7.0);
+    }
+
+    /// <summary>Gavin, 30 Dec 2026: "only one vest before the shed fight, no second vest".</summary>
+    [Fact]
+    public void ThereIsOneVest_AndItIsBeforeTheShed()
+    {
+        ItemDef vest = Assert.Single(Escape.Build().Items, item => item.Kind == ItemKind.Armour);
+        Assert.Equal(Escape.Bunks, vest.Room);
     }
 
     /// <summary>The words went with the men and not with the order they were marked in, so "the last of them" was said with more to come.</summary>

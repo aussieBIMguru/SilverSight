@@ -110,7 +110,14 @@ public sealed class DossierLayoutTests
 
         // The briefing's shape (R35): where things stand first, then a headed section from each person
         // who has written in it, and nobody's section without its heading.
-        if (mission.Briefing.Length > 0)
+        // Words scratched on a wall have no headings, and only the first page is the wall (ESCAPE).
+        Assert.Equal(mission.Scratched ? 1 : 0, layout.Spreads.Sum(spread => (spread.Left.Stone ? 1 : 0) + (spread.Right.Stone ? 1 : 0)));
+        if (mission.Scratched)
+        {
+            Assert.True(layout.Spreads[0].Left.Stone);
+            Assert.Empty(headings);
+        }
+        else if (mission.Briefing.Length > 0)
         {
             Assert.Equal(DossierLayout.SituationHeading, headings[0]);
             Assert.Equal(DossierLayout.SituationHeading, layout.Spreads[0].Left.Lines[0].Text);

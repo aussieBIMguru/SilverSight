@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace SilverSight.Sim.World;
 
 /// <summary>
@@ -38,6 +40,15 @@ public sealed record BlizzardDef
 
     /// <summary>Whether the first warning is put into words for somebody indoors too; if not, it waits for the first one they are out in.</summary>
     public bool WarnsIndoors { get; init; } = true;
+
+    /// <summary>
+    /// Ids of rooms: the rhythm is counted from the first time the player stands in any of them, and not from the start of the level, so
+    /// that a stretch meant to be crossed in a whiteout is crossed in one whoever takes how long to reach it (ESCAPE's walls). Empty for the start.
+    /// </summary>
+    public string[] CountedFrom { get; init; } = [];
+
+    /// <summary>The colour a whiteout turns the sky and everything far off: snow by day, unless the level says otherwise.</summary>
+    public Vector3 White { get; init; } = new(0.737f, 0.761f, 0.8f);
 
     /// <summary>True where snow is falling the whole time.</summary>
     public bool Snow { get; init; } = true;

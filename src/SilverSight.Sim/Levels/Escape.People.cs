@@ -15,7 +15,7 @@ public static partial class Escape
     public static IReadOnlyList<string> Jailers { get; } = ["jailer.1", "jailer.2"];
 
     /// <summary>Those kept in the other cells: a cell, and who is in it.</summary>
-    public static IReadOnlyList<string> Prisoners { get; } = [.. Enumerable.Range(0, 7).SelectMany(cell => cell % 2 == 0 ? (string[])[$"kept.{cell + 1}a", $"kept.{cell + 1}b"] : [$"kept.{cell + 1}a"])];
+    public static IReadOnlyList<string> Prisoners { get; } = [.. Enumerable.Range(1, 7).SelectMany(cell => (string[])[$"kept.{cell}a", $"kept.{cell}b"])];
 
     /// <summary>The waves: who comes at you on each of the three walls, who follows you into the hall, who comes to the shed, and who meets you in the guard room.</summary>
     private const int NorthParty = SiegeDef.FirstWave, EastParty = NorthParty + 1, SouthParty = NorthParty + 2, HallParty = NorthParty + 3, ShedParty = NorthParty + 4, KeepParty = NorthParty + 5;
@@ -54,16 +54,13 @@ public static partial class Escape
         Man(b, Jailers[0], Block, 12f, 11.4f, FaceWest, jailer, (2.4f, 11.4f, FaceEast));
         Man(b, Jailers[1], Block, 27f, 12.8f, FaceWest, jailer, (6f, 12.8f, FaceEast));
 
-        // Everybody else's cells: two in one and one in the next.
+        // Everybody else's cells: two in each.
         for (int i = 0; i < OtherCells.Count; i++)
         {
             RoomDef cell = b.RoomOf(OtherCells[i])!;
             float x = cell.Outline.Min(point => point.X), z = cell.Outline.Min(point => point.Y);
             b.Person($"kept.{i + 1}a", OtherCells[i], new Vector3(x + 1.6f, CellY, z + 2.4f), i < 3 ? FaceSouth : FaceNorth, Kept, FigureRole.Civilian);
-            if (i % 2 == 0)
-            {
-                b.Person($"kept.{i + 1}b", OtherCells[i], new Vector3(x + 3.4f, CellY, z + 1.8f), i < 3 ? 150f : 20f, Kept, FigureRole.Civilian);
-            }
+            b.Person($"kept.{i + 1}b", OtherCells[i], new Vector3(x + 3.4f, CellY, z + 1.8f), i < 3 ? 150f : 20f, Kept, FigureRole.Civilian);
         }
 
         // Where they all run: out through the wash house and across the kitchen yard, while you go up.

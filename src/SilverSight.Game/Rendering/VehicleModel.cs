@@ -27,6 +27,18 @@ internal sealed class VehicleModel
     public void Sheet(string texture, Vector3 a, Vector3 b, Vector3 c, Vector3 d) =>
         In(texture).AddQuad(a, b, c, d, Color.White, 1.6f).AddQuad(d, c, b, a, Color.White, 1.6f);
 
+    /// <summary>
+    /// A flat piece of any four corners, in order, seen from both sides. <see cref="Sheet"/> takes its last corner from the other three, which
+    /// leaves a slit beside a piece that is narrower at one end than the other.
+    /// </summary>
+    public void Skin(string texture, Vector3 a, Vector3 b, Vector3 c, Vector3 d, float metres = 1f)
+    {
+        Vector3 u = Vector3.Normalize(d - a), v = Vector3.Normalize(b - a);
+        Vector2 Uv(Vector3 p) => new(Vector3.Dot(p - a, u) / metres, Vector3.Dot(p - a, v) / metres);
+        In(texture).AddTriangle(a, b, c, Uv(a), Uv(b), Uv(c), Color.White).AddTriangle(a, c, d, Uv(a), Uv(c), Uv(d), Color.White)
+            .AddTriangle(c, b, a, Uv(c), Uv(b), Uv(a), Color.White).AddTriangle(d, c, a, Uv(d), Uv(c), Uv(a), Color.White);
+    }
+
     /// <summary>A wing: a thin wedge from its root to its tip, thick in the middle and sharp at both edges.</summary>
     public void Wing(string texture, Vector3 rootFront, Vector3 rootBack, Vector3 tipFront, Vector3 tipBack, Vector3 up, float thick)
     {
