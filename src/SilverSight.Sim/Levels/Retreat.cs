@@ -148,7 +148,16 @@ public static partial class Retreat
     {
         LevelBuilder b = new(Bay);
         List<string> trouble = [];
-        Yard yard = new(b, "ground", 0f, 0f, LandX, LandZ, SeaBedY, SeaBedY + WallHigh, Earth, Laid) { EdgeTexture = "jungle_wall" };
+        Yard yard = new(b, "ground", 0f, 0f, LandX, LandZ, SeaBedY, SeaBedY + WallHigh, Earth, Laid) { EdgeTexture = "jungle_wall", FenceTexture = "rope_rail", FenceHeight = 1.1f };
+
+        // Cut where the water is, so that a stream is a stream and not the whole glade it runs through.
+        foreach (Open water in Opens.Where(open => open.Kind == Footing.Water))
+        {
+            yard.SplitAlongX(water.X0);
+            yard.SplitAlongX(water.X1);
+        }
+
+        yard.SplitAlongZ(20f);
 
         // Up from the sea to the cabin, down to the cove, up to the bridge, down through the caves and up out of them, and down again.
         yard.RiseAlongX(4f, 12f, SandY - SeaBedY);

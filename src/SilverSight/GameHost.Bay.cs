@@ -189,7 +189,8 @@ public sealed partial class GameHost
 
             float at = i * stepSeconds;
             bool tapping = at >= options.TapAt && at < options.TapAt + TapSeconds;
-            sim.Step(tapping ? held with { Buttons = held.Buttons | options.Tap } : held, stepSeconds);
+            PlayerCommand now = at >= options.HoldFrom ? held : held with { Buttons = CommandButtons.None };
+            sim.Step(tapping ? now with { Buttons = now.Buttons | options.Tap } : now, stepSeconds);
             if (options.Unhurt)
             {
                 sim.Vitals.Heal(100f);

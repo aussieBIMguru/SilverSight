@@ -97,5 +97,6 @@ public static partial class Music
         new(SparrowDuelName, SparrowDuelCalm, SparrowDuelTense, SparrowDuelTempo, SparrowDuelBeats, false, false, SparrowDuelRiff, SparrowDuelMelody, PerformSparrowDuel) { Whose = RiffOwner.Both },
         new("airport", AirportCalm, AirportTense, AirportTempo, AirportBeats, false, false, AirportRiff, AirportMelody, PerformAirport) { Whose = RiffOwner.Eaglet },
         new("plane", PlaneCalm, PlaneTense, PlaneTempo, PlaneBeats, false, false, PlaneRiff, PlaneMelody, PerformPlane) { Whose = RiffOwner.Eaglet },
+        new("retreat", RetreatCalm, RetreatTense, RetreatTempo, RetreatBeats, false, false, RetreatRiff, RetreatMelody, PerformRetreat) { Whose = RiffOwner.Sparrow },
     ]);
 }

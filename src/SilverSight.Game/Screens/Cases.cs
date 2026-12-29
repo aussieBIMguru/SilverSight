@@ -218,6 +218,7 @@ public static partial class Cases
         [Underworks.Bay] = new(() => Underworks.Build()),
         [Airport.Bay] = new(() => Airport.Build()),
         [Plane.Bay] = new(() => Plane.Build()),
+        [Retreat.Bay] = new(() => Retreat.Build()),
     };
 
     private static readonly Lazy<LevelDef> RigLevel = new(() => PlatformRig.Build());

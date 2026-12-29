@@ -121,7 +121,17 @@ public static partial class StoryBook
         {
             NotedAt = (0, "On a steel bottle, packed in white: a circle, cut by one line."),
         },
-        null, null, null, null, null,
+        new("RETREAT",
+            "This one is three years old. SPARROW was on leave, on an island, in a deck chair. The Meridian came by helicopter and by sea, and SPARROW crossed the island to our house there and let the staff out.",
+            "They were waiting in the long room. They made an offer. There were guns, and it was accepted.",
+            "There is a page gone from this folder. I took it out myself. I can't tell you what was on it. H.", false,
+            "The page was cut out with scissors, very straight. They are Hask's scissors, and he has put them back.",
+            "The house's visitors' log. The last entry is in green ink, in a very neat hand, and reads: a party of eight, expected.",
+            "The house kept a log by its radios. One would look at who had written in it last. O.")
+        {
+            NotedAt = (0, "On the cufflink of a man who said only two words: a circle, cut by one line."),
+        },
+        null, null, null, null,
     ];
 
     private static readonly Lazy<IReadOnlyList<StorySheet>> AllSheetsTwo = new(() =>
@@ -147,6 +157,7 @@ public static partial class StoryBook
         9 => Levels.Underworks.BedList,
         10 => Levels.Airport.Tickets,
         11 => Levels.Plane.PassengerList,
+        12 => Levels.Retreat.HouseLog,
         _ => null,
     };
 

@@ -35,6 +35,18 @@ public sealed class LaunchOptionsTests
     }
 
     [Fact]
+    public void Hold_TakesButtons_AndAMomentToStartIfGivenOne()
+    {
+        LaunchOptions options = LaunchOptions.Parse(["--hold", "use@54.2"]);
+        Assert.Equal((SilverSight.Sim.Input.CommandButtons.Use, 54.2f), (options.Hold, options.HoldFrom));
+        Assert.Empty(options.Warnings);
+        options = LaunchOptions.Parse(["--hold", "fire,aim"]);
+        Assert.Equal((SilverSight.Sim.Input.CommandButtons.Fire | SilverSight.Sim.Input.CommandButtons.Aim, 0f), (options.Hold, options.HoldFrom));
+        Assert.Single(LaunchOptions.Parse(["--hold", "use@soon"]).Warnings);
+        Assert.Equal(SilverSight.Sim.Input.CommandButtons.None, LaunchOptions.Parse(["--hold", "use@-1"]).Hold);
+    }
+
+    [Fact]
     public void View_ReadsPositionAndDegrees_InAnyCulture()
     {
         LaunchOptions options = LaunchOptions.Parse(["--view", "0,1.6,-9.5,180,-10"]);

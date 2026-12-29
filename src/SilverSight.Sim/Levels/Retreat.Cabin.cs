@@ -30,7 +30,7 @@ public static partial class Retreat
 
     private const float CabinX0 = 64f, CabinZ0 = 38f, CabinX1 = 76f, CabinZ1 = 50f, Wall = 0.3f, CabinHigh = 2.8f;
 
-    private static readonly RoomLook Boards = new("cabin_board", "floor_planks", "timber_wall");
+    private static readonly RoomLook Boards = new("beach_boards", "floor_planks", "timber_wall");
 
     private static void BlockCabin(Yard yard) => yard.Solid("cabin", CabinX0 - Wall, CabinZ0 - Wall, CabinX1 + Wall, CabinZ1 + Wall, "timber_wall");
 
@@ -52,14 +52,15 @@ public static partial class Retreat
 
         b.Pad(StartPad, Living, new Vector3(69f, y, 44f), 90f);
         b.Pad(HalcyonRig.StartPad, Living, new Vector3(69f, y, 44f), 90f);
-        Furnish(b, y, top);
+        Furnish(s, y, top);
         Porch(s, y);
         BuildGate(s);
         BuildBeach(s);
     }
 
-    private static void Furnish(LevelBuilder b, float y, float top)
+    private static void Furnish(Site s, float y, float top)
     {
+        LevelBuilder b = s.Builder;
         // Where you live: a table with the breakfast things, a stove, books, a chair, somebody's picture of the sea.
         b.Prop("living.table", Living, new Vector3(66f, y, 39.4f), new Vector3(68f, y + 0.75f, 40.8f), "wood_polished");
         b.Scenery("living.plate", Living, new Vector3(66.4f, y + 0.75f, 39.8f), new Vector3(66.8f, y + 0.78f, 40.2f), "dinner_plate", 0.4f);
@@ -76,7 +77,8 @@ public static partial class Retreat
         foreach (float z in (float[])[40.6f, 47.6f])
         {
             // Windows, seen by what comes through them.
-            b.Scenery($"living.window.{z}", Living, new Vector3(64.01f, y + 1f, z - 0.55f), new Vector3(64.05f, y + 2f, z + 0.55f), "window_day_glow", 1.1f);
+            b.Scenery($"living.window.{z}", Living, new Vector3(64.01f, y + 1f, z - 0.55f), new Vector3(64.05f, y + 2f, z + 0.55f), "window_sea_glow", 1.1f);
+            b.Scenery($"cabin.window.{z}", s.Away(66f, 44f), new Vector3(CabinX0 - Wall - 0.05f, y + 1f, z - 0.55f), new Vector3(CabinX0 - Wall - 0.01f, y + 2f, z + 0.55f), "window_shutters", 1.1f);
             b.BareLamp($"living.day.{z}", Living, new Vector3(64.8f, y + 1.6f, z), DayShaft * 0.8f, 7f);
         }
 
@@ -86,7 +88,7 @@ public static partial class Retreat
         b.BareLamp("sleeping.lamp", Sleeping, new Vector3(74f, y + 1.9f, 40.6f), WarmLamp * 0.7f, 5f);
 
         // What Quill has locked: a rack, a bench, a parcel.
-        b.Prop("gunroom.bench", GunRoom, new Vector3(75.1f, y, 44f), new Vector3(75.95f, y + 0.85f, 48.6f), "wood_dark", 1.2f);
+        b.Prop("gunroom.bench", GunRoom, new Vector3(75.1f, y, 44f), new Vector3(75.95f, y + 0.85f, 48.6f), "wood_polished", 1.2f);
         b.Scenery("gunroom.board", GunRoom, new Vector3(75.93f, y + 1.1f, 44.4f), new Vector3(75.97f, y + 2.1f, 46.4f), "toolboard", 2f);
         b.Prop("gunroom.locker", GunRoom, new Vector3(72.6f, y, 49.4f), new Vector3(74.4f, y + 1.9f, 49.95f), "lockers", 1.8f);
         b.Scenery("gunroom.parcel", GunRoom, new Vector3(75.3f, y + 0.85f, 47.2f), new Vector3(75.8f, y + 0.92f, 48.2f), "paper", 0.6f);
@@ -138,6 +140,9 @@ public static partial class Retreat
         s.Keep(BackGate.X, BackGate.Y, 4f);
         s.Show("gate.sign", 83.9f, 44f, 83.96f, 44.8f, 1.2f, 1.7f, "notice_private", 0.8f);
     }
+
+    /// <summary>Where the wireless is heard from: on its crate, beside the chair.</summary>
+    public static Vector3 WirelessAt => new(Chair.X - 0.05f, SandY + 0.8f, Chair.Y + 1.85f);
 
     /// <summary>The chair, the wireless and what else you need.</summary>
     private static void BuildBeach(Site s)

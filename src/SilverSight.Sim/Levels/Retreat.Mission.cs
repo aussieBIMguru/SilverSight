@@ -24,10 +24,12 @@ public static partial class Retreat
 
     /// <summary>The call: Gavin's words, a little turned.</summary>
     public const string CallOne = "Sparrow... can you hear me? I am sorry. I did promise you a fortnight.",
-        CallTwo = "The Meridian is inbound. Boats, and at least one helicopter, and they are coming to you. Get back to the cabin, arm yourself, and be ready.";
+        CallTwo = "The Meridian is inbound. Boats, and at least one helicopter, and they are coming to you.",
+        CallThree = "Get back to the cabin, arm yourself, and be ready to defend it.";
 
-    /// <summary>What Hask says in your ear, with six guns on you: Gavin's idea of the whole of Act Two, in four breaths.</summary>
-    public const string InYourEar = "Say yes, Sparrow. We trained for this one. Operation Shadow Sparrow begins now. I shall be the only one who knows. See you on the other side.";
+    /// <summary>What Hask says in your ear, with six guns on you: Gavin's idea of the whole of Act Two, a breath at a time.</summary>
+    public static IReadOnlyList<string> InYourEar { get; } =
+        ["Say yes, Sparrow. We trained for this one.", "Operation Shadow Sparrow begins now. I shall be the only one who knows.", "See you on the other side."];
 
     private static RadioCueDef[] Cues =>
     [
@@ -36,9 +38,11 @@ public static partial class Retreat
         new RadioCueDef("Lighthouse Bank, Mercy, North Mercy. South-west, four or five. Fair. Good.") { WhenDone = "wireless", AfterSeconds = 3f, Voice = ForecastVoice, Caption = "WIRELESS" },
         Hask(CallOne) with { WhenDone = "sit", CutsIn = true },
         Hask(CallTwo) with { OnlyAfter = "sit", Box = [-10f, -10f, LandX, LandZ + 10f], AfterSeconds = 1f },
+        Hask(CallThree) with { OnlyAfter = "sit", Box = [-10f, -10f, LandX, LandZ + 10f], AfterSeconds = 2f, UnlessDone = "armed" },
         Quill("I've let the cupboard go. And the back gate. Do run.") with { OnlyAfter = "sit", Box = [30f, 0f, 84f, LandZ], UnlessDone = "armed" },
-        Quill("There's a parcel. Two coconuts. Please don't open them. Throw them, and look the other way. Pemberton would like a postcard.") with { Rooms = [GunRoom] },
-        Hask("We keep a house on the far side, behind the big waterfall. Get to it, and I can get you off.") with { WhenDone = "armed", AfterSeconds = 2f },
+        Quill("There's a parcel. Two coconuts. Please don't open them.") with { Rooms = [GunRoom] },
+        Quill("You throw them, and look the other way. Pemberton would like a postcard.") with { Rooms = [GunRoom], AfterSeconds = 1f },
+        Hask("We keep a house behind the big waterfall. Get to it, and I can get you off.") with { WhenDone = "armed", AfterSeconds = 2f },
         Hask("That's another helicopter. In front of you, this time.") with { WhenHelicopter = OverTrack },
         Quill("Those grey boxes on their table are charges. I should take them. Somebody will only leave them lying about.") with { Rooms = [], Box = [102f, 14f, 114f, 30f], UnlessTaken = Charges[0] },
         Hask("That cove is how they came in. I'd be happier if it weren't how they left.") with { Box = [146f, 28f, 176f, 60f], UnlessDone = "boats" },
@@ -51,7 +55,7 @@ public static partial class Retreat
         Seen("AN ORDER TO LAND. IT WAS WRITTEN BEFORE YOU PACKED") with { WhenTaken = LandingOrder },
 
         // Said by the objectives as they are done. Listed for whose voice and name they have.
-        Hask(BoatsDone), Hask(MastDone), Hask(StaffDone), Hask(InYourEar),
+        Hask(BoatsDone), Hask(MastDone), Hask(StaffDone), .. InYourEar.Select(Hask),
     ];
 
     private const string BoatsDone = "Both of them. That will be a long swim.", MastDone = "Oh, that's better. I can hear myself think.", StaffDone = "All three? Thank you, Sparrow. Tell them to bolt the door.";
@@ -63,29 +67,39 @@ public static partial class Retreat
     private static TakenLine[] Proposition =>
     [
         new(3.2f, "The infamous Sparrow. Do put that down."),
-        new(9f, "You have been a considerable nuisance to us, and we have enjoyed watching it."),
-        new(15.5f, "I have a proposition. Work for us. Your agency's days are numbered. We reach deeper, and wider, than it could ever fathom."),
-        new(25.5f, "The people you have just let out may go home. Call it a gesture."),
-        new(31f, "I appreciate that there is a certain... pressure... upon your decision. If it helps, there are also snipers."),
-        new(40f, InYourEar) { InEar = true },
-        new(51.5f, "Do we have a deal?"),
+        new(7.6f, "You have been a considerable nuisance to us, and we have enjoyed watching it."),
+        new(13.7f, "I have a proposition. Work for us."),
+        new(17.8f, "Your agency's days are numbered. We reach deeper, and wider, than it could ever fathom."),
+        new(26f, "The people you have just let out may go home. Call it a gesture."),
+        new(31.6f, "I appreciate that there is a certain... pressure... upon your decision."),
+        new(36.9f, "If it helps, there are also snipers."),
+        new(41.2f, InYourEar[0]) { InEar = true },
+        new(45.9f, InYourEar[1]) { InEar = true },
+        new(53.1f, InYourEar[2]) { InEar = true },
+        new(55.8f, "Do we have a deal?"),
     ];
 
     private static TakenDef Offered => new(Hall, Talker, Proposition)
     {
         Door = HallDoor,
         Stand = Stand,
-        LooksAt = new Vector3(Stand.X + 1.6f, HouseY + 1.5f, Stand.Y),
+        LooksAt = new Vector3(Stand.X + 1.6f, HouseY + 1.34f, Stand.Y),
         HoldsSeconds = 2.6f,
         Cast = Cast,
-        Offer = new OfferDef(Talker, 53.5f)
+        Offer = new OfferDef(Talker, 57.6f)
         {
             Prompt = "HOLD TO SHAKE HIS HAND",
             Waiting = "I can wait. I am told the snipers can't.",
             Arm = OwnArm,
             ArmFrom = new Vector3(-0.25f, -0.55f, 0.1f),
-            Then = [new(1.4f, "Excellent. Welcome to the Meridian, Sparrow. We have so much to show you."), new(8f, "Good evening.") { Who = Behind }],
-            EndSeconds = 11f,
+            Then =
+            [
+                new(1.4f, "Excellent. Welcome to the Meridian, Sparrow."),
+                new(7f, "We have so much to show you."),
+                new(10.2f, "Good evening.") { Who = Behind },
+                new(11.8f, "ON HIS CUFFLINK: A CIRCLE, CUT BY ONE LINE") { Seen = true },
+            ],
+            EndSeconds = 14.5f,
         },
     };
 
@@ -117,6 +131,7 @@ public static partial class Retreat
         BadgesNotOffered = [BadgeKind.NeverSeen, BadgeKind.NoKills, BadgeKind.NoAlarm],
         Drops = Drops,
         Taken = Offered,
+        Wireless = new WirelessDef("wireless", "sit", WirelessAt),
         Cues = Cues,
         Unlocks =
         [

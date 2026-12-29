@@ -153,7 +153,7 @@ public sealed class RetreatSystemsTests
         bool onTheAir = false;
         Run(sim, 60f, each: () =>
         {
-            Assert.DoesNotContain(sim.Guards.Spoken, line => line.Text == Retreat.InYourEar);
+            Assert.DoesNotContain(sim.Guards.Spoken, line => Retreat.InYourEar.Contains(line.Text));
             onTheAir |= sim.Messages.Any(line => line.Contains("SHADOW SPARROW", StringComparison.Ordinal));
             sim.Guards.Spoken.Clear();
         });

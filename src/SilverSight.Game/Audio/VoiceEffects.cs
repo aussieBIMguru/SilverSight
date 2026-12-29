@@ -38,9 +38,9 @@ public static class VoiceEffects
     /// <summary>Seconds of a failing signal that come through at a time, at least and at most; how long it is gone for between them; and how much of the words is left while it is.</summary>
     public const float CarriesLeast = 0.45f, CarriesMost = 1.15f, GoneLeast = 0.05f, GoneMost = 0.15f, GoneShare = 0.12f;
 
-    private static readonly HashSet<string> Broken = [.. SilverSight.Sim.Levels.Plane.BrokenLines.Select(Voices.KeyOf)];
+    private static readonly HashSet<string> Broken = [.. SilverSight.Sim.Levels.Plane.BrokenLines.Append(SilverSight.Sim.Levels.Retreat.CallOne).Select(Voices.KeyOf)];
 
-    /// <summary>Whether a clip is one that comes through a failing signal (PLANE): it is known by its words, whoever says them.</summary>
+    /// <summary>Whether a clip is one that comes through a failing signal (PLANE, and the first words of RETREAT's call): it is known by its words, whoever says them.</summary>
     private static bool IsBroken(string name)
     {
         int words = name.StartsWith("say_", StringComparison.Ordinal) ? name.IndexOf('_', 4) + 1 : 0;
@@ -84,7 +84,7 @@ public static class VoiceEffects
         IsIn(name, Voices.VarrickVoice) ? OverLoudspeakers(clip, rate)
         : IsIn(name, Voices.SparrowVoice) ? Warped(clip, rate)
         : IsIn(name, Voices.SparrowRadio) ? OverRadio(Warped(clip, rate), rate)
-        : IsIn(name, Voices.Radio) || IsIn(name, Voices.RadioChief) || IsIn(name, Voices.ChiefRadio) || IsIn(name, Voices.MarshRadio) || IsIn(name, Voices.QuillRadio) ? OverRadio(clip, rate)
+        : IsIn(name, Voices.Radio) || IsIn(name, Voices.RadioChief) || IsIn(name, Voices.ChiefRadio) || IsIn(name, Voices.MarshRadio) || IsIn(name, Voices.QuillRadio) || IsIn(name, Voices.WirelessVoice) ? OverRadio(clip, rate)
         : clip;
 
     private static bool IsIn(string name, string voice) => name.StartsWith($"say_{voice}_", StringComparison.OrdinalIgnoreCase);

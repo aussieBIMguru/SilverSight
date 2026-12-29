@@ -559,6 +559,9 @@ public sealed record MissionDef(string Title)
     /// <summary>For a mission that ends with the player taken (PLANE). Null for none.</summary>
     public TakenDef? Taken { get; init; }
 
+    /// <summary>A wireless that is the mission's music for a while (RETREAT). Null for none.</summary>
+    public WirelessDef? Wireless { get; init; }
+
     /// <summary>What is stamped across the last view, and heads the report, when the mission is completed. Null for the usual words.</summary>
     public string? EndStamp { get; init; }
 

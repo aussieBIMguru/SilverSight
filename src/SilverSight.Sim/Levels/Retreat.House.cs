@@ -34,7 +34,7 @@ public static partial class Retreat
         b.Box(Lobby, 367.2f, 38f, 376f, 50f, HouseY, HouseTop, Kept, Indoors);
         b.Box(Signals, 367.2f, 51f, 376f, 60f, HouseY, HouseTop, Kept, Indoors);
         b.Box(Stores, 367.2f, 28f, 376f, 37f, HouseY, HouseTop, Bare, Indoors);
-        b.Box(Hall, 377f, 34f, 395f, 54f, HouseY, HallTop, Long, Indoors);
+        b.Box(Hall, 377f, 34f, 395f, 54f, HouseY, HallTop, Long, room => Indoors(room) with { Ambient = new Vector3(0.4f, 0.37f, 0.32f) });
         b.Box(BayNorth, 380f, 26f, 392f, 33f, HouseY, HouseTop, Bare, Unlit);
         b.Box(BaySouth, 380f, 55f, 392f, 62f, HouseY, HouseTop, Bare, Unlit);
         b.Box(BackRoom, 396f, 39f, 403f, 49f, HouseY, HouseTop, Bare, Unlit);
@@ -91,7 +91,7 @@ public static partial class Retreat
         b.Scenery("hall.map", Hall, new Vector3(394.92f, y + 1.1f, 36f), new Vector3(394.96f, y + 2.9f, 39.6f), "shipping_board", 3.6f);
         b.Scenery("hall.picture", Hall, new Vector3(394.92f, y + 1.2f, 49f), new Vector3(394.96f, y + 2.5f, 51f), "painting_landscape", 2f);
         b.Scenery("hall.rug", Hall, new Vector3(380.4f, y + 0.005f, 41f), new Vector3(388.4f, y + 0.02f, 47f), "rug", 3f);
-        b.Lamp("hall.lamp.near", Hall, new Vector3(383.6f, HallTop - 0.1f, 44f), WarmLamp * 1.3f, 9f, breakable: false);
+        b.Lamp("hall.lamp.near", Hall, new Vector3(383.6f, HallTop - 0.1f, 44f), WarmLamp * 2f, 11f, breakable: false);
         b.Lamp("hall.lamp.far", Hall, new Vector3(390f, HallTop - 0.1f, 44f), WarmLamp, 9f, breakable: false);
     }
 
@@ -101,7 +101,7 @@ public static partial class Retreat
     /// </summary>
     private static void BuildArm(LevelBuilder b)
     {
-        float y = HouseY + 1.16f, z = Stand.Y + 0.14f, x = Stand.X;
+        float y = HouseY + 1.17f, z = Stand.Y + 0.06f, x = Stand.X;
         b.Staged(OwnArm + "sleeve", Hall, new Vector3(x + 0.12f, y - 0.07f, z - 0.065f), new Vector3(x + 0.32f, y + 0.07f, z + 0.065f), "cloth_sky", 0.4f);
         b.Staged(OwnArm + "forearm", Hall, new Vector3(x + 0.32f, y - 0.045f, z - 0.045f), new Vector3(x + 0.62f, y + 0.045f, z + 0.045f), "skin", 0.4f);
         b.Staged(OwnArm + "hand", Hall, new Vector3(x + 0.62f, y - 0.05f, z - 0.04f), new Vector3(x + 0.78f, y + 0.05f, z + 0.03f), "skin", 0.4f);

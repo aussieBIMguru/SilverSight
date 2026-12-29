@@ -140,9 +140,15 @@ public sealed partial class GameSim
 
     private static float YawTo(Vector3 from, Vector3 to) => MathF.Atan2(-(to.X - from.X), -(to.Z - from.Z));
 
-    /// <summary>Says a line: out of the mouth of whoever says it, or in the player's ear.</summary>
+    /// <summary>Says a line: out of the mouth of whoever says it, or in the player's ear; or only shows it.</summary>
     private void SayTaken(TakenDef def, TakenLine line)
     {
+        if (line.Seen)
+        {
+            Messages.Add(line.Text);
+            return;
+        }
+
         if (line.InEar)
         {
             SayOnTheAir(line.Text);

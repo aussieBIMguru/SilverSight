@@ -46,6 +46,7 @@ public static partial class Retreat
     {
         BuildCamp(s);
         BuildCove(s);
+        BuildPassingBoats(s);
         BuildRavine(s);
         BuildMast(s);
         BuildFalls(s);
@@ -288,5 +289,23 @@ public static partial class Retreat
     [
         new MoverDef(Boats[0], 26f) { From = new Vector3(-190f, 0f, 130f), After = "sit" },
         new MoverDef(Boats[1], 30f) { From = new Vector3(-210f, 0f, 150f), After = "sit" },
+
+        // The same two as you see them from the chair: up over the horizon, across in front of you and away round the point.
+        .. Enumerable.Range(0, Passing.Length).Select(i => new MoverDef($"sea.boat.{i + 1}", 24f + i * 3f) { From = new Vector3(-250f, 0f, -125f - i * 12f), After = "sit", HiddenBefore = true, GoneAfter = true }),
     ];
+
+    /// <summary>Where the two boats seen from the chair go out of sight, round the south point.</summary>
+    private static readonly Vector2[] Passing = [new(20f, 125f), new(12f, 136f)];
+
+    private static void BuildPassingBoats(Site s)
+    {
+        for (int i = 0; i < Passing.Length; i++)
+        {
+            (float x, float z) = (Passing[i].X, Passing[i].Y);
+            string away = s.Away(170f, 88f);
+            s.Builder.Scenery($"sea.boat.{i + 1}.hull", away, new Vector3(x - 3.4f, SeaY - 0.3f, z - 1.5f), new Vector3(x + 3.4f, SeaY + 1.5f, z + 1.5f), "hull_plate", 2.4f, -28f);
+            s.Builder.Scenery($"sea.boat.{i + 1}.wheel", away, new Vector3(x - 1.8f, SeaY + 1.5f, z - 0.8f), new Vector3(x - 0.6f, SeaY + 2.7f, z + 0.8f), "gun_black", 1f, -28f);
+            s.Builder.Scenery($"sea.boat.{i + 1}.wake", away, new Vector3(x - 9f, SeaY + 0.03f, z - 1.8f), new Vector3(x - 2.4f, SeaY + 0.06f, z + 1.8f), "river_foam", 3f, -28f);
+        }
+    }
 }

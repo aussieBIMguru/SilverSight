@@ -109,8 +109,9 @@ public static partial class Retreat
     private static TakenCast[] Cast =>
     [
         .. Ring.Select(one => new TakenCast(one.Id, new Vector2(one.MarkX, one.MarkZ)) { At = one.At, Gun = "kolt_varga_74" }),
-        new TakenCast(Talker, new Vector2(Stand.X + 1.45f, Stand.Y + 0.1f)) { At = 1.2f },
-        new TakenCast(Behind, new Vector2(Stand.X + 3.6f, Stand.Y + 1f)) { At = 1.9f },
+        // To the right of where you look, so that his right hand is in front of you, and the other to the left of him, in full view.
+        new TakenCast(Talker, new Vector2(Stand.X + 1.45f, Stand.Y + 0.36f)) { At = 1.2f },
+        new TakenCast(Behind, new Vector2(Stand.X + 3.6f, Stand.Y - 0.8f)) { At = 1.9f },
     ];
 
     /// <summary>The men of one helicopter: nowhere at all until they are on the ropes.</summary>

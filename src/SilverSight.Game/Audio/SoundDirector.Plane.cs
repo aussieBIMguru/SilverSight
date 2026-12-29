@@ -102,13 +102,19 @@ public sealed partial class SoundDirector
         _taken = Math.Clamp(_taken + (wanted ? 1f : -3f) * frameSeconds / TakenFadeSeconds, 0f, 1f);
 
         // Under what is being said, and not out of the way of it: it is what the words are heard against.
-        _player.SetLoop(Music.PlaneTaken, _taken * TakenVolume);
+        string theme = TakenThemeOf(sim);
+        _player.SetLoop(Music.PlaneTaken, theme == Music.PlaneTaken ? _taken * TakenVolume : 0f);
+        _player.SetLoop(Music.RetreatTaken, theme == Music.RetreatTaken ? _taken * TakenVolume : 0f);
     }
+
+    /// <summary>Which music a capture has: Sparrow's where the player is made an offer (RETREAT), and Eaglet's otherwise. Pure.</summary>
+    public static string TakenThemeOf(GameSim sim) => sim.Level.Def.Mission?.Taken?.Offer is null ? Music.PlaneTaken : Music.RetreatTaken;
 
     private void HushPlane()
     {
         _cabinWind = _taken = 0f;
         _player.SetLoop(Sounds.CabinWind, 0f);
         _player.SetLoop(Music.PlaneTaken, 0f);
+        _player.SetLoop(Music.RetreatTaken, 0f);
     }
 }

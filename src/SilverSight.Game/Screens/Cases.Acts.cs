@@ -40,7 +40,7 @@ public static partial class Cases
         Second(9, "Underworks", "What lies beneath it") with { Level = Underworks.Bay },
         Second(10, "Airport", "Departures") with { Level = Airport.Bay },
         Second(11, "Plane", "In flight") with { Level = Plane.Bay },
-        Second(12, "Retreat", "An island, a few years ago"),
+        Second(12, "Retreat", "An island, a few years ago") with { Level = Retreat.Bay },
         Second(13, "Cells", "Nowhere you were told of"),
         Second(14, "Base", "Up from below"),
         Second(15, "Surface", "Ice, in a storm"),

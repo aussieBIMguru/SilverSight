@@ -99,7 +99,7 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
     [Fact]
     public void EveryMission_HasATheme_AndTheScoreListsThemInTheCampaignsOrder()
     {
-        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial", "quarry", "mansion", "underworks", Music.SparrowDuelName, "airport", "plane"];
+        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial", "quarry", "mansion", "underworks", Music.SparrowDuelName, "airport", "plane", "retreat"];
         Assert.Equal(campaign, score.Takes.Select(take => take.Theme.Level));
         foreach ((Music.ScoreTheme theme, _, _) in score.Takes)
         {
@@ -328,6 +328,14 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
         Assert.Equal(1f, planeCalm.DrumBeatShare);
         Assert.True(Music.PlaneTakenTempo < plane.Tempo / 2f);
         Assert.InRange(Level(Music.RenderPlaneTaken()), Music.ScoreStealthLevel * (1 - LevelMargin), Music.ScoreStealthLevel * (1 + LevelMargin));
+
+        // RETREAT's is Sparrow's again, and nobody else's: ACT2_STORY says no trace of Eaglet's. A key and a pace of its own, like the rest.
+        (Music.ScoreTheme retreat, _, _) = score.Takes.Single(take => take.Theme.Level == "retreat");
+        Assert.Equal(Music.RiffOwner.Sparrow, retreat.Whose);
+        Assert.False(Music.HasRiff(retreat.Melody, Music.EagletMotif));
+        Assert.DoesNotContain(retreat.Tempo, score.Takes.Where(take => take.Theme != retreat).Select(take => take.Theme.Tempo));
+        Assert.False(Music.HasRiff(retreat.Riff, Music.Motif));
+        Assert.All((short[][])[Music.RenderRetreatTaken(), Music.RenderRetreatWireless()], loop => Assert.InRange(Level(loop), Music.ScoreStealthLevel * (1 - LevelMargin), Music.ScoreStealthLevel * (1 + LevelMargin)));
     }
 
     [Fact]

@@ -51,7 +51,7 @@ public sealed class HelicopterView : IDisposable
     {
         foreach (HelicopterDef helicopter in level.Helicopters)
         {
-            if (helicopter.Gunners > 0 && propId == helicopter.Body)
+            if (propId == helicopter.Body)
             {
                 return true;
             }
@@ -67,7 +67,7 @@ public sealed class HelicopterView : IDisposable
         {
             HelicopterCrew? crew = sim.CrewOf(i);
             _now[i] = crew is null ? default : new Now(sim.HelicopterDoing(i), sim.HelicopterAt(i).ToXna(), Quaternion.CreateFromYawPitchRoll(crew.Yaw, crew.Pitch, crew.Roll),
-                crew.PilotUp, crew.GunnerUp, sim.Level.Def.Helicopters[i].CrashAt.ToXna());
+                crew.PilotUp, crew.GunnerUp && sim.Level.Def.Helicopters[i].Gunners > 0, sim.Level.Def.Helicopters[i].CrashAt.ToXna());
         }
     }
 
@@ -79,7 +79,7 @@ public sealed class HelicopterView : IDisposable
         {
             Now now = _now[i];
             bool down = now.Stage == HelicopterStage.Down;
-            if (now.Stage is HelicopterStage.Waiting or HelicopterStage.Left || level.Def.Helicopters[i].Gunners == 0 || Vector3.Distance(now.At, eye.ToXna()) > SeenMetres)
+            if (now.Stage is HelicopterStage.Waiting or HelicopterStage.Left || Vector3.Distance(now.At, eye.ToXna()) > SeenMetres)
             {
                 continue;
             }

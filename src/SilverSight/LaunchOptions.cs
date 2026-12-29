@@ -92,6 +92,9 @@ public sealed record LaunchOptions
     /// <summary>Buttons held for the whole of a smoke run, <c>--time</c> included, to picture firing or aiming.</summary>
     public SilverSight.Sim.Input.CommandButtons Hold { get; init; }
 
+    /// <summary>When they start to be held, in seconds of <c>--time</c> (<c>--hold use@54</c>): 0 for from the start.</summary>
+    public float HoldFrom { get; init; }
+
     /// <summary>
     /// Buttons pressed and let go once, part-way through <c>--time</c> (<c>--tap fire@1.5</c>): to picture a
     /// thing thrown or laid, which wants a fresh press with it already in the hand.
@@ -213,7 +216,7 @@ public sealed record LaunchOptions
     /// <summary>
     /// Reads the arguments: <c>--smoke [file.png]</c>, <c>--bay name</c>, <c>--view x,y,z,yaw,pitch</c>
     /// (degrees), <c>--4x3</c>, <c>--map</c>, <c>--doors-open</c>, <c>--break lampId,lampId</c>,
-    /// <c>--flash</c>, <c>--time seconds</c>, <c>--weapon n</c>, <c>--hold fire,aim</c> and
+    /// <c>--flash</c>, <c>--time seconds</c>, <c>--weapon n</c>, <c>--hold fire,aim</c> (or <c>--hold use@3</c>, from then on) and
     /// <c>--hud-demo</c>. Unknown arguments are ignored; malformed ones are skipped with a warning.
     /// </summary>
     public static LaunchOptions Parse(IReadOnlyList<string> args)
@@ -526,14 +529,17 @@ public sealed record LaunchOptions
                     break;
 
                 case "--hold":
-                    if (HasValue(args, i) && TryParseButtons(args[i + 1], out SilverSight.Sim.Input.CommandButtons buttons))
+                    string[] hold = HasValue(args, i) ? args[i + 1].Split('@') : [];
+                    float holdFrom = 0f;
+                    if (hold.Length is 1 or 2 && TryParseButtons(hold[0], out SilverSight.Sim.Input.CommandButtons buttons)
+                        && (hold.Length == 1 || (float.TryParse(hold[1], NumberStyles.Float, CultureInfo.InvariantCulture, out holdFrom) && holdFrom >= 0f)))
                     {
-                        options = options with { Hold = buttons };
+                        options = options with { Hold = buttons, HoldFrom = holdFrom };
                         i++;
                     }
                     else
                     {
-                        warnings.Add("--hold needs button names, e.g. --hold fire,aim");
+                        warnings.Add("--hold needs button names, e.g. --hold fire,aim or --hold use@3");
                     }
 
                     break;

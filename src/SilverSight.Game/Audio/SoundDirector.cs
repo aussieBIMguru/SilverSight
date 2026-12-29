@@ -67,6 +67,7 @@ public sealed partial class SoundDirector : IDisposable
         LoadUnderworks();
         LoadAirport();
         LoadPlane();
+        LoadRetreat();
 
         // Music is not a short effect: it is loaded beside them, not among them.
         _player.Load(Music.TitleChord, Synth.Render(Music.TitlePreset));
@@ -261,7 +262,7 @@ public sealed partial class SoundDirector : IDisposable
             }
 
             _heldBreath = holding;
-            float heard = MusicOn && !sim.FinaleBegun && !TakenMusic(sim) && !holding ? MusicDuckFor(_duck) : 0f;
+            float heard = MusicOn && !sim.FinaleBegun && !TakenMusic(sim) && !WirelessPlaying(sim) && !holding ? MusicDuckFor(_duck) : 0f;
             _player.SetLoop(_theme.Calm, heard * (1f - _tension) * LevelVolume, keepRunning: true);
             _player.SetLoop(_theme.Tense, heard * _tension * TenseVolume, keepRunning: true);
         }
@@ -404,6 +405,7 @@ public sealed partial class SoundDirector : IDisposable
         HushQuarry();
         HushAirport();
         HushPlane();
+        HushRetreat();
         HushSpeech();
     }
 
@@ -449,6 +451,7 @@ public sealed partial class SoundDirector : IDisposable
         ApplyUnderworksEvents(sim);
         ApplyAirportEvents(sim);
         ApplyPlaneEvents(sim);
+        ApplyRetreatEvents(sim);
         foreach (SimEvent simEvent in sim.Events)
         {
             switch (simEvent.Kind)
@@ -855,6 +858,7 @@ public sealed partial class SoundDirector : IDisposable
         UpdateQuarry(sim, frameSeconds);
         UpdateAirport(sim, frameSeconds);
         UpdatePlane(sim, frameSeconds);
+        UpdateRetreat(sim, frameSeconds);
         UpdateMusicAndGear(sim, frameSeconds);
         UpdateDestruct(sim, frameSeconds);
         if (!_alarmOn)

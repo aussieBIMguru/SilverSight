@@ -147,4 +147,7 @@ public sealed record TakenLine(float At, string Text)
 
     /// <summary>True for something said in the player's ear, over the radio, that nobody else in the room can hear.</summary>
     public bool InEar { get; init; }
+
+    /// <summary>True for something nobody says: what the player sees, put on the screen.</summary>
+    public bool Seen { get; init; }
 }

@@ -189,6 +189,19 @@ public sealed class BenchRun
         new("runway, down it", new N.Vector3(227f, -3.3f, 74f), 180f, 2f),
     ];
 
+    /// <summary>The views measured in RETREAT (R53): the most trees at once, both ways over the ravine, the caves' water, the great fall and the long room.</summary>
+    public static IReadOnlyList<BenchView> RetreatViews { get; } =
+    [
+        new("beach, back to the palms", new N.Vector3(6f, 2.3f, 42f), -90f, 0f),
+        new("palms, up to the cabin", new N.Vector3(34f, 3.8f, 44f), -90f, 2f),
+        new("glade, to the first fall", new N.Vector3(112f, 5.7f, 38f), -20f, 0f),
+        new("cove, out to sea", new N.Vector3(160f, 5f, 34f), 180f, -4f),
+        new("ravine, over the bridge", new N.Vector3(188f, 6.3f, 43f), -90f, 0f),
+        new("cave, across the water", new N.Vector3(246f, 4.6f, 44f), -140f, 0f),
+        new("great fall, from the path", new N.Vector3(334f, 3.7f, 44f), -90f, 6f),
+        new("long room, from its door", new N.Vector3(379f, 3.7f, 44f), -90f, 0f),
+    ];
+
     /// <summary>The views measured in PLANE (R52): the hold end to end, and the three bays from behind, with every seat and everybody in them.</summary>
     public static IReadOnlyList<BenchView> PlaneViews { get; } =
     [
@@ -204,7 +217,7 @@ public sealed class BenchRun
 
     /// <summary>The views to measure in a bay.</summary>
     public static IReadOnlyList<BenchView> ViewsOf(string? bay) =>
-        bay == SilverSight.Sim.Levels.Streets.Bay ? StreetsViews : bay == SilverSight.Sim.Levels.Raid.Bay ? RaidViews : bay == SilverSight.Sim.Levels.BlackoutBay.Bay ? BlackoutViews : bay == SilverSight.Sim.Levels.Chambers.Bay ? ChambersViews : bay == SilverSight.Sim.Levels.Subway.Bay ? SubwayViews : bay == SilverSight.Sim.Levels.Trial.Bay ? TrialViews : bay == SilverSight.Sim.Levels.Quarry.Bay ? QuarryViews : bay == SilverSight.Sim.Levels.Mansion.Bay ? MansionViews : bay == SilverSight.Sim.Levels.Underworks.Bay ? UnderworksViews : bay == SilverSight.Sim.Levels.Airport.Bay ? AirportViews : bay == SilverSight.Sim.Levels.Plane.Bay ? PlaneViews : RigViews;
+        bay == SilverSight.Sim.Levels.Streets.Bay ? StreetsViews : bay == SilverSight.Sim.Levels.Raid.Bay ? RaidViews : bay == SilverSight.Sim.Levels.BlackoutBay.Bay ? BlackoutViews : bay == SilverSight.Sim.Levels.Chambers.Bay ? ChambersViews : bay == SilverSight.Sim.Levels.Subway.Bay ? SubwayViews : bay == SilverSight.Sim.Levels.Trial.Bay ? TrialViews : bay == SilverSight.Sim.Levels.Quarry.Bay ? QuarryViews : bay == SilverSight.Sim.Levels.Mansion.Bay ? MansionViews : bay == SilverSight.Sim.Levels.Underworks.Bay ? UnderworksViews : bay == SilverSight.Sim.Levels.Airport.Bay ? AirportViews : bay == SilverSight.Sim.Levels.Plane.Bay ? PlaneViews : bay == SilverSight.Sim.Levels.Retreat.Bay ? RetreatViews : RigViews;
 
     private readonly IReadOnlyList<BenchView> _views;
     private readonly List<BenchFrame>[] _frames;
