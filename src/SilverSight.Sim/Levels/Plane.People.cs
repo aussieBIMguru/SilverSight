@@ -99,7 +99,7 @@ public static partial class Plane
         AtRow(b, Holders[6], BayThree, FreightRows[2] + dug, 0.8f, FromSecret);
         AtRow(b, Holders[7], BayThree, FreightRows[2] + dug, -0.8f, FromCovert);
 
-        // Those who come for whoever is at the computer: one to each door every time, and more of them at the last.
+        // Those who come for whoever is at the computer: one to each door every time.
         for (int wave = 0; wave < CabinWaves; wave++)
         {
             foreach ((string side, float z) in ((string, float)[])[("port", -3.4f), ("starboard", 3.4f)])

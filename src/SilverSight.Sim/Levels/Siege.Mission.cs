@@ -85,7 +85,7 @@ public static partial class Siege
         ],
         Notes =
         [
-            new DossierNote("quill", "In the locker by the helicopter, in case of a bad day: one Krieg, one pistol, one grenade, three trip bombs. The bombs make no exceptions. Do step over your own. Pemberton did not, and is now left-handed."),
+            new DossierNote("quill", "In the locker by the helicopter, in case of a bad day: one Krieg, one pistol, three grenades, three trip bombs. The bombs make no exceptions. Do step over your own. Pemberton did not, and is now left-handed."),
             new DossierNote("marsh", "If this has come out of its envelope then I am late home and cross about it. The torch is on the hook. Bring it back. O."),
         ],
 

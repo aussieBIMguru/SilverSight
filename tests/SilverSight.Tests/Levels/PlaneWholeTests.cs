@@ -345,7 +345,7 @@ public sealed class PlaneWholeTests(ITestOutputHelper output)
     [Theory]
     [InlineData("agent", "average", 24, 12)]
     [InlineData("secret", "good", 24, 10)]
-    [InlineData("covert", "near-perfect", 16, 7)]
+    [InlineData("covert", "near-perfect", 32, 14)]
     public void TheWholeWay_CanBeFoughtInOneLife(string clearance, string player, int runs, int atLeast)
     {
         string[] ends = new string[runs];

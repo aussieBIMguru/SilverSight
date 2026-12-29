@@ -220,6 +220,9 @@ public sealed record RadioCueDef(string Line)
     /// <summary>True for the last that is heard of whoever is on the radio: after it only a cue with a <see cref="Voice"/> of its own is said.</summary>
     public bool LosesRadio { get; init; }
 
+    /// <summary>True for a line that is not said while there is anything left to do but be taken (<see cref="TakenDef"/>). It waits: come back with the rest done and it is said then.</summary>
+    public bool WhenOnlyTheEndIsLeft { get; init; }
+
     /// <summary>True for a line that is only right while the pursuit has not broken loose (<see cref="PursuitDef"/>): how to walk, who is folding a newspaper.</summary>
     public bool WhileQuiet { get; init; }
 

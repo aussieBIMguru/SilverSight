@@ -287,6 +287,9 @@ public sealed record DeviceDef
     /// </summary>
     public float CopySeconds { get; init; }
 
+    /// <summary>For a gadget's spot: the lowest difficulty it is there to be worked on, by id. Below that it is only a thing in a room, and offers nothing.</summary>
+    public string From { get; init; } = "agent";
+
     /// <summary>
     /// For a charge's spot: true for a trip charge. Once set it waits, and goes off when anyone hostile
     /// comes near it (or on the detonator, if you would rather choose the moment).

@@ -323,8 +323,15 @@ public sealed partial class Guards
             return false;
         }
 
-        _guards[nearest].Notice = 1f;
         (_guards[nearest].Interest, _guards[nearest].InterestRoom) = (player.Feet, player.Room);
+        if (!_guards[nearest].HasSpotted)
+        {
+            // This is what is heard, and not what he would have shouted at anybody else.
+            int before = Spoken.Count;
+            Spot(nearest);
+            Spoken.RemoveRange(before, Spoken.Count - before);
+        }
+
         Say(nearest, Pick(GuardLines.PinPulled), shout: true);
         return true;
     }

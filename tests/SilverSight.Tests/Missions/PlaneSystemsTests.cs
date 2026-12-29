@@ -16,17 +16,17 @@ namespace SilverSight.Tests.Missions;
 /// <summary>What is new in PLANE (R52), a rule at a time: men behind seats, the side door, a grenade in an aeroplane, a copy to stay with, and being taken.</summary>
 public sealed class PlaneSystemsTests(ITestOutputHelper output)
 {
-    private const float Step = 1f / 60f;
+    internal const float Step = 1f / 60f;
 
     private static readonly Level Built = Bays.BuildRig(Plane.Bay, RigTime.Day, -1, []), WithGrenade = Bays.BuildRig(Plane.GrenadeBay, RigTime.Day, -1, []);
 
-    private static GameSim NewSim(string clearance = "agent", uint seed = 7u, bool grenade = false) =>
+    internal static GameSim NewSim(string clearance = "agent", uint seed = 7u, bool grenade = false) =>
         Bays.NewSim(grenade ? WithGrenade : Built, grenade ? Plane.GrenadeBay : Plane.Bay, Difficulty.Find(clearance), seed: seed);
 
-    private static void Put(GameSim sim, float x, float z, float yaw = -90f, float y = Plane.UpperY) => sim.Player.Place(sim.Level, new Vector3(x, y, z), yaw * MathF.PI / 180f);
+    internal static void Put(GameSim sim, float x, float z, float yaw = -90f, float y = Plane.UpperY) => sim.Player.Place(sim.Level, new Vector3(x, y, z), yaw * MathF.PI / 180f);
 
     /// <summary>Lets time go by. With <paramref name="heals"/> the player is mended every step, and so is there to be fought for as long as it takes.</summary>
-    private static void Wait(GameSim sim, float seconds, Action? each = null, bool heals = false)
+    internal static void Wait(GameSim sim, float seconds, Action? each = null, bool heals = false)
     {
         for (int i = 0; i < seconds * 60f; i++)
         {
@@ -51,7 +51,7 @@ public sealed class PlaneSystemsTests(ITestOutputHelper output)
     private static int Guard(GameSim sim, string id) => sim.Guards.All.ToList().FindIndex(guard => guard.Id == id);
 
     /// <summary>Does what there is to do up to and including the panel, without playing it.</summary>
-    private static void HackTheDoor(GameSim sim)
+    internal static void HackTheDoor(GameSim sim)
     {
         sim.Guards.Frozen = true;
         foreach ((string id, float x, float z, float yaw) in ((string, float, float, float)[])[(Plane.Boxes[0], 26.7f, 3.4f, 180f), (Plane.Boxes[1], 46.7f, -3.4f, 0f), (Plane.Boxes[2], 55f, -2.6f, -90f), (Plane.CaseSpot, 37.3f, -2.5f, 0f)])
@@ -69,7 +69,7 @@ public sealed class PlaneSystemsTests(ITestOutputHelper output)
     }
 
     /// <summary>Looks at a thing from where the player stands and holds Use until it is worked, as a person does.</summary>
-    private static void Work(GameSim sim, string device)
+    internal static void Work(GameSim sim, string device)
     {
         int index = sim.Level.Def.Devices.ToList().FindIndex(one => one.Id == device);
         DeviceStatus status = sim.Devices.Status[index];
@@ -233,6 +233,7 @@ public sealed class PlaneSystemsTests(ITestOutputHelper output)
     [Theory]
     [InlineData(110.9f, 2.1f, true)]
     [InlineData(121f, -2.1f, true)]
+    [InlineData(119.4f, 3.5f, false)]
     [InlineData(109.3f, 0f, false)]
     [InlineData(110.95f, -3.4f, false)]
     public void TheSideDoor_TakesWhoeverIsLoose(float x, float z, bool goes)

@@ -228,7 +228,7 @@ public static partial class Arsenal
     /// </summary>
     public static WeaponDefinition Issued(WeaponDefinition weapon, int count) =>
         count <= 0 || weapon.Kind == WeaponKind.Gun || weapon.Ammo != AmmoKind.None ? weapon
-        : FindActTwo(weapon.Id) is null ? weapon with { MagazineSize = count, StartingMagazine = Math.Min(weapon.StartingMagazine, count) }
+        : FindActTwo(weapon.Id) is null ? weapon with { MagazineSize = count, StartingMagazine = count }
         : weapon with { StartingMagazine = count, MagazineSize = Math.Max(count, weapon.MagazineSize) };
 
     private static WeaponDefinition? FindActTwo(string id) => id switch

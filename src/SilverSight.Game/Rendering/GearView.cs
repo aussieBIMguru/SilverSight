@@ -227,7 +227,7 @@ public sealed class GearView : IDisposable
                 {
                     // An outline of a mark while empty, blinking slowly so it can be found; the gadget itself once planted.
                     Vector3 colour = PlantColour(def.Plant);
-                    if (status.State == DeviceState.Broken)
+                    if (status.State == DeviceState.Broken || status.LeftOut)
                     {
                         break;
                     }

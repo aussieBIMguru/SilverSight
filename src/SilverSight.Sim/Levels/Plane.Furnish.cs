@@ -16,11 +16,11 @@ public static partial class Plane
             .Show(1.6f, -2.6f, 7.4f, -2.2f, 0.42f, 0.5f, "cloth_red", 0.8f).Show(1.6f, 2.2f, 7.4f, 2.6f, 0.42f, 0.5f, "cloth_red", 0.8f).Show(1.6f, -2.6f, 7.4f, -2.56f, 0.5f, 1.3f, "cloth_red", 0.8f).Show(1.6f, 2.56f, 7.4f, 2.6f, 0.5f, 1.3f, "cloth_red", 0.8f)
             .Solid(5.6f, -1.5f, 7.6f, -0.3f, 1.1f, "cargo_case", 1.4f).Solid(3f, 0.7f, 4.4f, 1.9f, 0.9f, "crate_stencil", 1.1f);
 
-        // The rear hold: five lots of freight and a jeep's worth of drums, with lanes between them.
+        // The rear hold: five lots of freight, with lanes between them.
         new Fitter(b, HoldAft).Pallet(11.5f, -3f, 14f, -0.6f, 1.9f, "cargo_case", true).Pallet(11.5f, 1f, 14f, 3.2f, 1.9f, "crate_stencil", true)
             .Pallet(16.1f, -4.3f, 19f, -2.2f, 2.1f, "crate_metal").Pallet(16.1f, -0.6f, 19.4f, 1.5f, 1.8f, "cargo_case", true).Pallet(17f, 3f, 19.5f, 4.3f, 1.5f, "crate_stencil")
             .Solid(21.7f, -2.7f, 22.8f, -1.5f, 1.2f, "cargo_case", 1.2f).Solid(21.9f, 1f, 22.9f, 2f, 1.1f, "crate_metal", 1f)
-            .Show(9.2f, -0.04f, 23.8f, 0.04f, 0f, 0.015f, "metal_panel", 1f).Hang(Wall.East, -3.2f, 1.6f, 0.9f, 2.1f, "notice_private", 1.6f).Hang(Wall.North, 14.8f, 1.2f, 1.2f, 2.4f, "symbol_meridian")
+            .Show(9.2f, -0.04f, 23.8f, 0.04f, 0f, 0.015f, "metal_panel", 1f).Hang(Wall.East, -3.2f, 1.6f, 0.9f, 2.1f, "notice_no_entry", 1.6f).Hang(Wall.North, 14.8f, 1.2f, 1.2f, 2.4f, "symbol_meridian")
             .Hang(Wall.North, 21f, 3f, 0.42f, 0.5f, "cloth_red", 0.8f, 0.4f).Hang(Wall.South, 11.4f, 3f, 0.42f, 0.5f, "cloth_red", 0.8f, 0.4f)
             .Hang(Wall.North, 16.5f, 14.6f, 2.75f, 3f, "pipes", 1f, 0.2f).Hang(Wall.South, 16.5f, 14.6f, 2.75f, 3f, "pipes", 1f, 0.2f);
 
@@ -45,7 +45,7 @@ public static partial class Plane
             // Something to be behind while you look into the case that is open.
             .Solid(38.6f, -1.95f, 39.5f, -0.5f, 1.55f, "crate_metal", 1f).Solid(35.75f, -2.9f, 36.35f, -0.9f, 1.55f, "crate_stencil", 1f).Hang(Wall.North, 36.6f, 14f, 2.75f, 3f, "pipes", 1f, 0.2f).Hang(Wall.South, 36.6f, 14f, 2.75f, 3f, "pipes", 1f, 0.2f);
         ColdCases(fore);
-        new Fitter(b, StairFoot).Hang(Wall.South, 46.4f, 2f, 0f, 2f, "locker_row", 2f, 0.4f).Hang(Wall.North, 46.6f, 1.2f, 1f, 1.8f, "fire_point", 1.2f, 0.1f).Hang(Wall.East, 1.5f, 0.6f, 1f, 1.6f, "notice_wires", 0.6f).Show(48.96f, 2.6f, 49f, 3.8f, 2.16f, 2.36f, "lamp_red_glow", 0.8f);
+        new Fitter(b, StairFoot).Hang(Wall.South, 46.4f, 2f, 0f, 2f, "locker_row", 2f, 0.4f).Hang(Wall.North, 46.6f, 1.2f, 1f, 1.8f, "fire_point", 1.2f, 0.1f).Hang(Wall.East, 1.5f, 0.6f, 1f, 1.6f, "notice_no_entry", 0.6f).Show(48.96f, 2.6f, 49f, 3.8f, 2.16f, 2.36f, "lamp_red_glow", 0.8f);
     }
 
     /// <summary>Two racks of boxes with lights on along one wall, and a loom of wire over them.</summary>
@@ -110,11 +110,11 @@ public static partial class Plane
             pass.Hang(inner, 38.6f, 1.6f, 1f, 2f, "painting_landscape", 1.6f).Hang(inner, 46f, 1.4f, 1f, 2f, "map_routes", 1.4f);
         }
 
-        // Where his men sleep: six bunks, two high, and a table with a game left on it.
+        // Where his men sleep: four bunks, two high, and a table with a game left on it.
         Fitter bunks = new(b, Bunks);
         foreach (float z in (float[])[-1.7f, 0.9f])
         {
-            bunks.Solid(28.05f, z, 30.05f, z + 0.85f, 0.5f, "cloth_olive", 0.8f).Show(28.05f, z, 30.05f, z + 0.85f, 1.35f, 1.5f, "cloth_olive", 0.8f).Show(28.05f, z, 28.12f, z + 0.85f, 0.5f, 1.9f, "metal_panel").Show(29.98f, z, 30.05f, z + 0.85f, 0.5f, 1.9f, "metal_panel").Show(28.15f, z + 0.1f, 28.5f, z + 0.75f, 0.5f, 0.6f, "cloth_white", 0.5f);
+            bunks.Solid(28.05f, z, 30.05f, z + 0.85f, 0.5f, "cloth_olive", 0.8f).Show(28.13f, z + 0.02f, 29.97f, z + 0.83f, 1.35f, 1.5f, "cloth_olive", 0.8f).Show(28.05f, z, 28.12f, z + 0.85f, 0.5f, 1.9f, "metal_panel").Show(29.98f, z, 30.05f, z + 0.85f, 0.5f, 1.9f, "metal_panel").Show(28.15f, z + 0.1f, 28.5f, z + 0.75f, 0.5f, 0.6f, "cloth_white", 0.5f);
         }
 
         bunks.Hang(Wall.North, 30f, 2.6f, 0f, 2f, "locker_row", 2f, 0.4f).Hang(Wall.South, 30f, 2.6f, 0f, 2f, "locker_row", 2f, 0.4f).Solid(32.2f, -0.9f, 33.2f, 0.1f, 0.74f, "wood_polished", 0.9f).Show(32.5f, -0.6f, 32.9f, -0.2f, 0.74f, 0.76f, "cloth_white", 0.3f);
@@ -143,10 +143,10 @@ public static partial class Plane
             .Hang(Wall.West, -1.75f, 1.6f, 0f, 2.2f, "bookshelf", 1.1f, 0.35f).Hang(Wall.West, 0f, 1.7f, 1f, 2.25f, "map_routes", 1.7f, 0.06f).Solid(36.02f, 1.5f, 37.4f, 2.66f, 0.9f, "wood_polished", 0.9f)
             .Hang(Wall.North, 39.6f, 1.3f, 0.95f, 2.1f, "painting_portrait", 1.3f, 0.07f).Hang(Wall.South, 39.6f, 1.6f, 1f, 2.1f, "painting_still", 1.6f, 0.07f).Hang(Wall.North, 45f, 1.8f, 1f, 2.1f, "painting_landscape", 1.8f, 0.07f).Hang(Wall.East, 0f, 1.3f, 0.8f, 2.1f, "symbol_meridian", 1.3f, 0.06f)
 
-            // To sit and be given a drink: a sofa, two low chairs, a table and a decanter; a coat stand and a globe.
+            // To sit and be given a drink: a sofa, two low chairs, a table and a decanter; and a globe.
             .Solid(47f, -1.1f, 47.95f, 1.1f, 0.46f, "seat_red", 0.9f).Show(47.7f, -1.1f, 47.95f, 1.1f, 0.46f, 0.95f, "seat_red", 0.9f).Solid(45f, -0.45f, 45.9f, 0.45f, 0.42f, "wood_polished", 0.8f).Show(45.3f, -0.1f, 45.48f, 0.08f, 0.42f, 0.7f, "glass_amber", 0.3f)
             .Show(36.2f, 1.62f, 36.3f, 1.72f, 0.9f, 1.2f, "glass_amber", 0.3f).Show(36.42f, 1.66f, 36.54f, 1.78f, 0.9f, 1.14f, "cloth_green", 0.3f).Show(36.22f, 1.9f, 36.32f, 2f, 0.9f, 1.24f, "glass_amber", 0.3f)
-            .Solid(46.2f, -2.66f, 47.6f, -1.85f, 0.78f, "wood_polished", 0.9f).Solid(46.9f, 1.9f, 47.6f, 2.6f, 0.75f, "wood_polished", 0.7f).Show(47.02f, 2.02f, 47.48f, 2.48f, 0.78f, 1.24f, "globe", 0.46f)
+            .Solid(46.2f, -2.66f, 47.6f, -1.85f, 0.78f, "wood_polished", 0.9f).Solid(46.9f, 1.9f, 47.6f, 2.6f, 0.75f, "wood_polished", 0.7f).Show(47.02f, 2.02f, 47.48f, 2.48f, 0.75f, 1.21f, "globe", 0.46f)
             .Show(40.6f, -1.5f, 44.8f, 1.5f, 0f, 0.012f, "rug", 3f);
     }
 

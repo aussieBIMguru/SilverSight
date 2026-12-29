@@ -91,6 +91,7 @@ public sealed partial class GameSim
         }
 
         Devices = new Devices(level, State, Doors, Guards);
+        Devices.LeaveOutBelow(Mission.RankOf(Difficulty.Name));
         Mission =new Mission(level, Difficulty);
         People = new People(level, State, Doors, Figures, Guards, Difficulty, Mission.SafeRooms(level), seed * 31u + 5u);
         if (!Difficulty.ArmourToFind)

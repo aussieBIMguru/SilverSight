@@ -55,6 +55,9 @@ public sealed class DeviceStatus
     /// <summary>For a planted copier: true when it has finished and waits to be collected.</summary>
     public bool Ready { get; internal set; }
 
+    /// <summary>For a gadget's spot: true where the difficulty has no use for it (<c>DeviceDef.From</c>).</summary>
+    public bool LeftOut { get; internal set; }
+
     internal float BeepIn;
     internal float QuietFor;
 

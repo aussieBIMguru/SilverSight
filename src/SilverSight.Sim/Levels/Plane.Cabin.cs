@@ -22,15 +22,15 @@ public static partial class Plane
     /// <summary>The freight the last of them are behind: where the aft face of each lot is.</summary>
     private static readonly float[] FreightRows = [118f, 120.9f, 123.3f];
 
-    /// <summary>Everywhere in the third bay with nothing to hold on to: the two aisles, and the space across from the door as far as the freight.</summary>
+    /// <summary>Everywhere in the third bay with nothing to hold on to: the two aisles, the space across from the door as far as the freight, and the bare floor past the last of it. Tight in behind the freight is as good as between the seats.</summary>
     private static readonly float[][] OpenFloor =
     [
-        [106.8f, -Aisle - AisleHalf, 126f, -Aisle + AisleHalf], [106.8f, Aisle - AisleHalf, 126f, Aisle + AisleHalf], [113f, -Half, 126f, Half],
+        [106.8f, -Aisle - AisleHalf, 126f, -Aisle + AisleHalf], [106.8f, Aisle - AisleHalf, 126f, Aisle + AisleHalf], [113f, -Half, 118f, Half], [125f, -Half, 126f, Half],
     ];
 
     private static void FurnishBays(LevelBuilder b, List<CoverPostDef> posts)
     {
-        // The first: rows of three, four and three in tired blue, as they came with it.
+        // The first: rows of three, five and three in tired blue, as they came with it.
         Fitter one = new(b, BayOne, "seats");
         foreach (float x in RowsOne)
         {

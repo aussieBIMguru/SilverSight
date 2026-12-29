@@ -663,7 +663,7 @@ public static class TextureCatalog
         new("terminal_glow", Tiling.None, PlanePainters.Terminal),
         new("lamp_blue_glow", Tiling.None, PlanePainters.BlueLamp),
         new("cloud_sea", Tiling.Both, PlanePainters.CloudSea),
-        new("notice_side_door", Tiling.None, () => SubwaySigns.Notice("SIDE DOOR", "HOLD ON", "TO A SEAT")),
+        new("notice_side_door", Tiling.None, () => SubwaySigns.Notice("SIDE DOOR", "KEEP BACK", "OF THIS WALL")),
         new("notice_no_entry", Tiling.None, () => SubwaySigns.Notice("PRIVATE", "NO ENTRY")),
         new("notice_clear", Tiling.None, () => SubwaySigns.Notice("KEEP THIS", "PASSAGE", "CLEAR")),
     ];

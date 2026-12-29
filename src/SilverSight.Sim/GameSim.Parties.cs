@@ -69,7 +69,13 @@ public sealed partial class GameSim
             }
 
             // Or so long after something was planted. It may have been taken off again by then: they come all the same.
-            if (party.AfterPlanting is string spot && (_partyDue[i] > 0.0 || Devices.IsPlanted(spot)))
+            // Where the copy has to be stayed with they come by how far it has got: nobody is sent while the player is out of the
+            // room, and what is still to come waits for the minute that began again.
+            if (party.AfterPlanting is string stayed && mission.Stay is StayDef stay && stay.Device == stayed)
+            {
+                after = CopyRunFor(stay) >= party.AfterSeconds;
+            }
+            else if (party.AfterPlanting is string spot && (_partyDue[i] > 0.0 || Devices.IsPlanted(spot)))
             {
                 _partyDue[i] = _partyDue[i] > 0.0 ? _partyDue[i] : Seconds + party.AfterSeconds + 1e-3;
                 after = Seconds >= _partyDue[i];

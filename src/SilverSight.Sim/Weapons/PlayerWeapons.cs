@@ -47,11 +47,17 @@ public sealed partial class PlayerWeapons
         Phase = _slots.Count > 0 ? WeaponPhase.Raising : WeaponPhase.Holstered;
     }
 
-    /// <summary>Puts the first weapon away before the first step: for a mission that starts among people.</summary>
+    /// <summary>
+    /// Puts whatever is in hand away at once: for a mission that starts among people, and for a scene that takes the controls.
+    /// Whatever was asked for a moment before is forgotten, or the gun would come up again by itself.
+    /// </summary>
     public void StartHolstered()
     {
         Phase = WeaponPhase.Holstered;
         PhaseSeconds = 0f;
+        _target = NoTarget;
+        _triggerRemembered = false;
+        _changeAsked = false;
     }
 
     /// <summary>The guns carried, in number-key order.</summary>

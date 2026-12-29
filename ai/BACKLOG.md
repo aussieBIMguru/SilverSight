@@ -382,6 +382,14 @@ Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
 - **COUNTDOWN:** the count on the walls is a still picture (03:59, while Agent starts at 3:00); no men seen on other gantries (needs an opening through a floor); the missile leaves without flame; falling roof has no dust; a grenade over a rail lies in the air; the three 14 s waits at gates want playing.
 - **Engine:** a railed room edge with an opening is drawn as a wall; one stretch of a room's side holds only one opening (no window over a door).
 
+## From R52 (PLANE)
+
+- **The three bays are over the triangle budget** (7,656 shapes against 5,000; D-451). Try it on a laptop; if it is slow, draw the far rows of seats as one box each.
+- **Leaving the computer late** (all four lots already come) still means a second minute with nobody in it. It is only a wait, and nothing is gained by it; spare men would fix it.
+- **The capture's music, and the engines, go on under the report** until it is left, as every level's theme does. To judge by ear.
+- **How hard the quiet hold is for a person** isn't known: only a planner that sees ahead has crossed it.
+- **RETREAT or CELLS must put Eaglet's page right:** it says "missing in action" from PLANE on.
+
 ## From R51 (AIRPORT)
 
 - **The halls are over the shapes budget** (D-428). They hold their frame time here; the bench has never been run on a laptop.

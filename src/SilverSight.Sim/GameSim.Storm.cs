@@ -174,7 +174,7 @@ public sealed partial class GameSim
                 continue;
             }
 
-            if (cue.OnlyAfter is string first && Mission.StateOf(first) != ObjectiveState.Done)
+            if ((cue.OnlyAfter is string first && Mission.StateOf(first) != ObjectiveState.Done) || (cue.WhenOnlyTheEndIsLeft && !Mission.OnlyLeft(ObjectiveKind.Taken)))
             {
                 continue;
             }

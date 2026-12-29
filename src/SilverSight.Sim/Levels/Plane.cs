@@ -85,15 +85,22 @@ public static partial class Plane
         LevelDef built = b.Build();
         return built.Armed(soldiers: Weapons.Arsenal.Krieg.Id) with
         {
-            Sky = new SkyDef(new Vector3(0.015f, 0.03f, 0.1f), new Vector3(0.62f, 0.36f, 0.3f), CloudY - 0.1f, "cloud_sea", built.Sky.SkyTexture),
+            Sky = new SkyDef(new Vector3(0.015f, 0.03f, 0.1f), new Vector3(0.62f, 0.36f, 0.3f), CloudY + 0.3f, "cloud_sea", built.Sky.SkyTexture)
+            {
+                // Just over the ground of the rooms outside, and going by: near enough under the nose to be seen from the flight deck.
+                SeaFlow = new Vector2(-CloudSpeed, 0f),
+
+                // Lit from in front, pale and warm: any darker and it is a sea.
+                SeaTint = new Vector3(1.75f, 1.5f, 1.4f),
+            },
         };
     }
 
     /// <summary>Builds the level as it is without the grenade.</summary>
     public static LevelDef Build() => Build(out _);
 
-    /// <summary>How far under the plane the cloud is.</summary>
-    private const float CloudY = -70f;
+    /// <summary>How far under the plane the cloud is, in metres, and how fast it goes by, in metres a second. First guesses: skimming it, so that there is something to see out of the front.</summary>
+    private const float CloudY = -7f, CloudSpeed = 32f;
 
     private static void BuildBelow(LevelBuilder b)
     {

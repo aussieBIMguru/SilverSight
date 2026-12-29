@@ -85,6 +85,12 @@ public sealed partial class Guards
         if (guard.Mind == GuardMind.Spotted)
         {
             StopFiring(guard);
+
+            // Nor is he behind anything: should he fight again it is from where he then is.
+            if (index < _covers.Length)
+            {
+                _covers[index] = default;
+            }
         }
 
         guard.Mind = mind;

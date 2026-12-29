@@ -131,7 +131,12 @@ public sealed partial class Devices
                 : (string.Empty, 0f, UseAnswer.Nothing);
         }
 
-        // Kept behind something still shut: there is nothing here to work on yet.
+        // Kept behind something still shut, or for a harder clearance: there is nothing here to work on.
+        if (status.LeftOut)
+        {
+            return (string.Empty, 0f, UseAnswer.Nothing);
+        }
+
         if (def.Behind is not null && !IsOpened(def.Behind))
         {
             return (string.Empty, 0f, UseAnswer.Nothing);
@@ -228,7 +233,7 @@ public sealed partial class Devices
             Vector3 to = def.Position - player.Eye;
             float distance = to.Length();
             Vector3 flat = new(to.X, 0f, to.Z);
-            if (def.Kind != DeviceKind.PlantSpot || def.Plant != ItemKind.Camera || _status[i].Planted || distance >= nearest
+            if (def.Kind != DeviceKind.PlantSpot || def.Plant != ItemKind.Camera || _status[i].Planted || _status[i].LeftOut || distance >= nearest
                 || (def.Behind is not null && !IsOpened(def.Behind))
                 || (flat.LengthSquared() > 0.01f && Vector3.Dot(Vector3.Normalize(flat), forward) < UseConeCosine)
                 || !_level.HasLineOfSight(_state, player.Eye, def.Position - Vector3.Normalize(to) * SightStopsShort, player.Room))

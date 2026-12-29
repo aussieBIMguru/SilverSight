@@ -26,7 +26,7 @@ public static partial class Plane
     private const float SpareGunSeconds = 30f;
 
     /// <summary>How well they shoot here, against the usual: one vest, and a great many of them down a long straight room. By bots, not yet played.</summary>
-    public const float GuardsAimScale = 0.27f, HardestAimScale = 0.36f;
+    public const float GuardsAimScale = 0.27f, HardestAimScale = 0.33f;
 
     private static void BuildThings(LevelBuilder b)
     {
@@ -41,7 +41,7 @@ public static partial class Plane
         }
 
         b.Device(new DeviceDef { Id = CaseSpot, Room = HoldFore, Position = CanisterAt, Kind = DeviceKind.PlantSpot, Plant = ItemKind.Camera, Holds = CasePhoto, Needed = true, Armoured = true, UseSeconds = PhotographSeconds });
-        b.Device(new DeviceDef { Id = Computer, Room = Cabin, Position = ComputerAt, Kind = DeviceKind.PlantSpot, Plant = ItemKind.Copier, Holds = Files, CopySeconds = CopySeconds, Needed = true, Armoured = true });
+        b.Device(new DeviceDef { Id = Computer, Room = Cabin, Position = ComputerAt, Kind = DeviceKind.PlantSpot, Plant = ItemKind.Copier, Holds = Files, CopySeconds = CopySeconds, Needed = true, Armoured = true, From = FromCovert });
         b.Device(new DeviceDef
         {
             Id = DoorPanel, Room = Service, Position = PanelAt, Kind = DeviceKind.Recorder, UseSeconds = PanelSeconds, Needed = true, Armoured = true, Bare = true,
@@ -60,8 +60,8 @@ public static partial class Plane
         b.Add(new ItemDef("cabin.krieg", Cabin, new Vector3(46.8f, UpperY + 0.8f, -2.2f), ItemKind.Weapon, Weapon: "krieg") { BackAfterSeconds = SpareGunSeconds });
     }
 
-    /// <summary>The canister that can be seen into its case, the computer on the big desk, and the panel between the second bay and the third.</summary>
-    public static readonly Vector3 CanisterAt = new(37.3f, 1.05f, -3.1f), ComputerAt = new(38.5f, UpperY + 1f, 0f), PanelAt = new(104.4f, UpperY + 1.3f, 0.52f);
+    /// <summary>Beside the canister that can be seen in its case, and not in front of the mark on it; the computer on the big desk; and the panel between the second bay and the third.</summary>
+    public static readonly Vector3 CanisterAt = new(37.66f, 1f, -3.34f), ComputerAt = new(38.5f, UpperY + 1f, 0f), PanelAt = new(104.4f, UpperY + 1.3f, 0.52f);
 
     private static RadioCueDef Hask(string line) => new(line) { Caption = "HASK" };
 
@@ -76,7 +76,7 @@ public static partial class Plane
         "That's done it. I have the stair. I can't promise... you'll hear me at the top of it.",
         "A computer... in the cabin at the tail. I should like everything on it.",
         "There's a panel there... for the side door. Let me in, and hold on to something.",
-        "I have the side door. Get out of that aisle, and hold on!",
+        "I have the side door. Stay behind that wall, or get in between the seats!",
         "The flight deck, Eaglet. Take the plane. We are... losing you. We",
         StayLine, StayAgainLine, FilesDone,
     ];
@@ -92,12 +92,12 @@ public static partial class Plane
         [
             Hask(BrokenLines[0]) with { Rooms = [Ramp], NotBefore = 1.5f },
             Quill(BrokenLines[1]) with { Rooms = [HoldAft], UnlessDone = "boxes" },
-            Hask(BrokenLines[2]) with { Rooms = [StairFoot], UnlessDone = "canister" },
+            Hask(BrokenLines[2]) with { Rooms = [HoldFore], UnlessDone = "canister" },
             Quill(BrokenLines[3]) with { WhenDone = "boxes", CutsIn = true },
-            Hask(BrokenLines[4]) with { Rooms = [Landing], UnlessDone = "files" },
+            Hask(BrokenLines[4]) with { Rooms = [Landing], OnlyAfter = "up", UnlessDone = "files" },
             Quill(BrokenLines[5]) with { Rooms = [Service], UnlessDone = "door" },
             Quill(BrokenLines[6]) with { WhenDone = "door", CutsIn = true },
-            Hask(BrokenLines[7]) with { Rooms = [Vestibule], OnlyAfter = "door", LosesRadio = true },
+            Hask(BrokenLines[7]) with { Rooms = [Vestibule], WhenOnlyTheEndIsLeft = true, LosesRadio = true },
             new RadioCueDef("STEEL, COLD, AND NOTHING WRITTEN ON IT BUT THEIR MARK") { Rooms = [HoldFore], WhenTaken = CasePhoto, Seen = true },
             new RadioCueDef("A PASSENGER LIST. THERE IS ONE NAME ON IT: YOURS") { Rooms = [Cabin], WhenTaken = PassengerList, Seen = true },
 
@@ -111,7 +111,9 @@ public static partial class Plane
     {
         Posts = posts,
         Holders = [.. Holders],
-        HoldersWakeIn = [BayThree],
+
+        // From the service bay too: the fire comes first, and the panel is the answer to it (Gavin: "laying down heavy fire, so we hack").
+        HoldersWakeIn = [Service, BayThree],
         ShoutsAtPin = true,
         LostToBlast = "YOU BLEW UP THE PLANE YOU WERE IN",
         Blowout = new BlowoutDef("door", BayThree, SideDoor)

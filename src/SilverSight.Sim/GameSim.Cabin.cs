@@ -292,6 +292,21 @@ public sealed partial class GameSim
         }
     }
 
+    /// <summary>Seconds a copy that has to be stayed with has run this time; −1 with none running, or nobody with it.</summary>
+    private float CopyRunFor(StayDef stay)
+    {
+        for (int i = 0; i < Level.Def.Devices.Count; i++)
+        {
+            if (Level.Def.Devices[i].Id == stay.Device)
+            {
+                DeviceStatus status = Devices.Status[i];
+                return status.Planted && !status.Ready && _strayedFor <= 0f ? Level.Def.Devices[i].CopySeconds - status.Timer : -1f;
+            }
+        }
+
+        return -1f;
+    }
+
     private void StepTaken(float stepSeconds)
     {
         if (Level.Def.Mission?.Taken is not TakenDef def || TakenOver || PlayerDead)

@@ -1,6 +1,6 @@
 # R52: PLANE
 
-*Started 29 Dec 2026 · Milestone M16, Act Two mission 11 ◆ · Unattended · Status: Building · After R51*
+*Started 29 Dec 2026 · Milestone M16, Act Two mission 11 ◆ · Unattended · Status: Play-test · After R51*
 
 ## Goal
 
@@ -47,7 +47,7 @@ Said while it was being built:
 ## Layout
 
 Nose to the east. Lower deck: ramp → rear hold (with its relay room) → forward hold with the cold cases (with its relay room) → stairwell and avionics.
-Upper deck: bunks at the tail → **office**, with a passage each side → landing → crew passage → **bay 1**, rows of eight → galley (vest) → **bay 2**, armchairs → service bay (panel) → **bay 3**, half stripped for freight, side door → vestibule → **flight deck**.
+Upper deck: bunks at the tail → **office**, with a passage each side → landing → crew passage → **bay 1**, eight rows of eleven seats → galley (vest) → **bay 2**, armchairs → service bay (panel) → **bay 3**, half stripped for freight, side door → vestibule → **flight deck**.
 
 ## Out of scope
 
@@ -57,11 +57,11 @@ RETREAT and CELLS. Flying the plane. Shots through the hull (they do nothing, an
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | **The unknowns first:** men who fight from behind seats; the side door and its pull; staying with a download; a grenade in a plane; being taken; the grenade kept from AIRPORT | Each has a test | |
-| P1 | The ground, walkable from the ramp to the flight deck | A walk; inside the drawing budget | |
-| P2 | People, objectives, radio | Bots finish at each clearance; every objective met | |
-| P3 | Dressing, light, both themes, voices, the desk | Stills looked at | |
-| P4 | Hostile review, fixes, write-up | Findings dealt with | |
+| P0 | **The unknowns first:** men who fight from behind seats; the side door and its pull; staying with a download; a grenade in a plane; being taken; the grenade kept from AIRPORT | Each has a test | Done |
+| P1 | The ground, walkable from the ramp to the flight deck | A walk; inside the drawing budget | Done, but over the shapes budget (D-451) |
+| P2 | People, objectives, radio | Bots finish at each clearance; every objective met | Done |
+| P3 | Dressing, light, both themes, voices, the desk | Stills looked at | Done; nothing heard |
+| P4 | Hostile review, fixes, write-up | Findings dealt with | Done |
 
 ## Risks
 
@@ -72,12 +72,12 @@ RETREAT and CELLS. Flying the plane. Shots through the hull (they do nothing, an
 
 ## Done when
 
-- [ ] Every phase is done; 0 warnings; all tests pass
-- [ ] It can be done from start to end on each clearance (by bots)
-- [ ] The hold can be crossed unseen
-- [ ] No stage can be skipped, and none can stick
-- [ ] Every line has a clip that is found
-- [ ] Seen on screen, or listed as not seen
+- [x] Every phase is done; 0 warnings; all tests pass (4,754, one skipped by design)
+- [x] It can be done from start to end on each clearance (by bots)
+- [x] The hold can be crossed unseen (by a planner; not yet by a person)
+- [x] No stage can be skipped, and none can stick (tests, and a reviewer told to try)
+- [x] Every line has a clip that is found
+- [x] Seen on screen, or listed as not seen
 
 ## Progress log
 
@@ -89,7 +89,36 @@ RETREAT and CELLS. Flying the plane. Shots through the hull (they do nothing, an
   - **Seen, as stills:** every room, men behind the seats of all three bays, the side door shut, open and shut again with men in the air, the flight deck, all three last lines, MISSING IN ACTION on the results and on the report.
   - **Changed for it:** the hold was so dark that its men could not be made out against the freight; bottles now stand where the evidence hint says they do.
   - **Drawing:** worst p99 1.13 ms. The three bays are over the shapes budget (D-451).
+- **P4, 29 Dec 2026.** Two hostile reviews, one of the rules and one of the level as played: 22 findings, two of them the same fault. No soft lock and no crash. Each fix has a test in `PlaneReviewTests` unless it is only to be looked at.
+
+| Found | Done |
+|---|---|
+| Walk out of the cabin and the assault is used up; the second minute is empty (both reviews) | Each lot comes by how far the copy has run, and none while you are away (D-453). All four already spent still means a quiet minute: backlog |
+| The panel could be worked before the heavy fire was met | They open up from the service bay on (D-454); Covert's aim eased for it (D-457) |
+| Quill and the notice sent somebody safe at the panel into the aisle | Both say to stay behind the wall |
+| The computer took a copier on Agent and Secret, for nothing | Only on Covert (D-456) |
+| Hask's line about the files was usually lost on Covert | Waits for you to be up |
+| Hask's last line, and the end of the radio, came with work still to do | Waits until only the flight deck is left |
+| He asked for the photograph after the cold cases were behind you | Asked in the forward hold |
+| A man disarmed behind a seat later ducked in the open | Out of cover as soon as he does anything else |
+| A gun asked for just before the voice came up again | Forgotten. AIRPORT's boarding uses the same, so it is fixed there too |
+| Whoever shouted about the pin then wondered who was there | He has seen you |
+| LAIR and SUMMIT listed four grenades and gave three; SIEGE's note said one | What is listed is given, everywhere (D-452) |
+| Quill's private notices hung in the plane | "Private, no entry" |
+| The case file put the mark on the lids, and called an open case sealed | Both put right |
+| The photograph's marker hid the mark on the bottle | Beside it |
+| The flight deck's window was a flat pink panel | Cloud close below, going by, and a horizon |
+| Freight gave no hold when the door went | Tight in behind it does (D-455) |
+| Upper bunks flickered; the globe floated; six comments were wrong | Put right |
+| The capture's music goes on under the report | Kept: every level's theme does |
+
+  - **Bots after it:** 22 of 24 (average, Agent), 13 of 24 (good, Secret), 19 of 32 (near-perfect, Covert). The hold unseen 7 of 8 and 8 of 8.
+  - **Seen, as stills:** the new window, the men going out over the cloud, the notices, the marker, the bunks.
+  - **Not seen by Claude:** anything moving: men ducking and coming up, the pull, the copy counting down with men at both doors, the wipe with its stamp.
+  - **Not heard:** any of it: both themes, 20 voice clips, the broken-up radio, the engines, the side door.
 
 ## Feedback
 
 ## Result
+
+Built and reviewed; waiting for Gavin to play it. `--bay plane`, or the desk in a Debug build. `--bay plane.grenade` has AIRPORT's grenade aboard.

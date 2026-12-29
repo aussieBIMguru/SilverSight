@@ -172,6 +172,15 @@ public sealed partial class Devices
         }
     }
 
+    /// <summary>Leaves out every gadget's spot that is only there on a harder difficulty (<see cref="DeviceDef.From"/>).</summary>
+    public void LeaveOutBelow(int rank)
+    {
+        for (int i = 0; i < _status.Length; i++)
+        {
+            _status[i].LeftOut = Missions.Mission.RankOf(_level.Def.Devices[i].From) > rank;
+        }
+    }
+
     /// <summary>What an item is called on screen.</summary>
     public static string NameOf(ItemKind kind, CardLevel card) =>
         kind == ItemKind.Card ? CardNames[(int)card] : ItemNames[(int)kind];
