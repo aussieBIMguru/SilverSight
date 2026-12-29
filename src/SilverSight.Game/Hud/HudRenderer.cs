@@ -197,7 +197,7 @@ public sealed partial class HudRenderer
             _text.Clear().Append(state.Prompt);
             int width = _text.Length * PixelFont.Advance;
             int x = (canvas.Width - width) / 2;
-            int y = canvas.Height * PromptAtPercent / 100;
+            int y = canvas.Height * (state.PromptLow ? PromptLowPercent : PromptAtPercent) / 100;
             Color ink = state.PromptPossible ? Ink : Ink * 0.55f;
             canvas.Text(_text, x + 1, y + 1, Shadow);
             canvas.Text(_text, x, y, ink);
@@ -267,6 +267,9 @@ public sealed partial class HudRenderer
 
     /// <summary>How far down the view the Use prompt sits, as a percentage of its height, and how thick its bar is.</summary>
     public const int PromptAtPercent = 62;
+
+    /// <summary>The same for a prompt kept low (<see cref="HudState.PromptLow"/>). A first guess.</summary>
+    public const int PromptLowPercent = 78;
 
     /// <inheritdoc cref="PromptAtPercent"/>
     public const int PromptBarPixels = 3;

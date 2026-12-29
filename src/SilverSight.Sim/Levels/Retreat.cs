@@ -134,11 +134,14 @@ public static partial class Retreat
     /// <summary>The light on a late afternoon: warm, and plenty of it. A first guess.</summary>
     public static readonly Vector3 Afternoon = new(0.78f, 0.7f, 0.56f);
 
+    /// <summary>And past the caves, when the sun has got lower: redder, and less of it. A first guess.</summary>
+    public static readonly Vector3 Evening = new(0.74f, 0.55f, 0.42f);
+
     /// <summary>In the caves: what comes in from outside. Never black: it is a brief way through, not CAVES again.</summary>
-    public static readonly Vector3 Dim = new(0.2f, 0.22f, 0.22f);
+    public static readonly Vector3 Dim = new(0.31f, 0.34f, 0.34f);
 
     private static readonly Vector3 Zenith = new(0.16f, 0.34f, 0.62f), Horizon = new(0.93f, 0.72f, 0.48f);
-    private static readonly Vector3 Haze = new(0.82f, 0.68f, 0.5f), CaveHaze = new(0.05f, 0.06f, 0.06f);
+    private static readonly Vector3 Haze = new(0.82f, 0.68f, 0.5f), EveningHaze = new(0.84f, 0.57f, 0.4f), CaveHaze = new(0.05f, 0.06f, 0.06f);
     private static readonly Vector3 WarmLamp = new(1.3f, 0.95f, 0.55f), DayShaft = new(1.5f, 1.25f, 0.85f);
 
     private static readonly DoorDef Wooden = new(DoorKind.Swing, "door_wood", OpenSeconds: 0.6f);
@@ -264,10 +267,10 @@ public static partial class Retreat
             _ => "jungle_floor",
         };
         Vector2 flow = place.Kind == Footing.Water ? place.Name == "greatpool" ? new Vector2(-0.5f, 0f) : new Vector2(0f, 0.6f) : Vector2.Zero;
-        bool rock = middle.X is > 186f and < 264f or > 332f;
+        bool rock = middle.X is > 186f and < 264f or > 332f, evening = middle.X > 264f;
         return room with
         {
-            Look = new RoomLook(rock ? "rock_wet" : "jungle_wall", floor, floor), Ambient = Afternoon, Fog = new FogDef(Haze, 40f, 300f), LightCell = 2.5f, TextureMetres = 4f, FloorFlow = flow,
+            Look = new RoomLook(rock ? "rock_wet" : "jungle_wall", floor, floor), Ambient = evening ? Evening : Afternoon, Fog = new FogDef(evening ? EveningHaze : Haze, 40f, 300f), LightCell = 2.5f, TextureMetres = 4f, FloorFlow = flow,
         };
     }
 

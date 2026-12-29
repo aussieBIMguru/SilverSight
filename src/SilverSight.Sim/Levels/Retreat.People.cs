@@ -26,11 +26,11 @@ public static partial class Retreat
 
     private static void BuildPeople(Site s)
     {
-        // On the ropes. Three behind you on the beach, with nothing in your hands; they are the ones who chase you home.
-        Lot(s, BeachLot, OverBeach, BeachDrop, 3, 3);
-        // Two in front of you with a pistol in your hand, and a third from Secret Agent; by the stream you have had a rifle a while.
-        Lot(s, TrackLot, OverTrack, TrackDrop, 2, 3);
-        Lot(s, StreamLot, OverStream, StreamDrop, 3, 3, 4);
+        // On the ropes. Two behind you on the beach, with nothing in your hands; they are the ones who chase you home.
+        Lot(s, BeachLot, OverBeach, BeachDrop, 2, 2, 2);
+        // Two in front of you with a pistol in your hand, and a third on Covert Agent; by the stream you have had a rifle a while.
+        Lot(s, TrackLot, OverTrack, TrackDrop, 2, 2, 3);
+        Lot(s, StreamLot, OverStream, StreamDrop, 2, 3, 4);
 
         // The track and the glade.
         Man(s, "track.1", (99f, 30f), South, "agent", (98f, 26f, North));
@@ -89,7 +89,7 @@ public static partial class Retreat
         // He is to the left of the door and they are to the right: nobody should have to shoot past the cook.
         b.Guard("house.2", Stores, new Vector3(374.2f, HouseY, 32.6f), West, new GuardDef(), Shore);
         b.Held(Staff[0], Stores, new Vector3(368.9f, HouseY, 34.6f), East,"registry", "house.2", new HeldDef("THE KEEPER") { Stays = true, Says = "Thank you. They were here before the tide. They were waiting for you." });
-        b.Held(Staff[1], Stores, new Vector3(368.8f, HouseY, 32.8f), East,"registry_woman", null, new HeldDef("THE SIGNALLER") { Stays = true, Says = "They broke every set but one. I think they wanted him to hear it." });
+        b.Held(Staff[1], Stores, new Vector3(368.8f, HouseY, 32.8f), East,"registry_woman", null, new HeldDef("THE SIGNALLER") { Stays = true, Says = "They broke every set but one. I think they wanted Hask to hear it." });
         b.Held(Staff[2], Stores, new Vector3(368.9f, HouseY, 31f), East,"clerk", null, new HeldDef("THE COOK") { Stays = true, Says = "We'll bolt this after you. There's a man in there with very clean shoes." });
     }
 

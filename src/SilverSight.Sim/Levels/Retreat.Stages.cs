@@ -51,6 +51,33 @@ public static partial class Retreat
         BuildMast(s);
         BuildFalls(s);
         BuildFlights(s);
+        BuildLandmarks(s);
+    }
+
+    /// <summary>One thing to know each stretch of the forest by, which was otherwise the same hedge five times over; the first two are cover inside the gate as well.</summary>
+    private static void BuildLandmarks(Site s)
+    {
+        // A trunk down across half the track, and the stump it came off.
+        s.Must("track.trunk", 90.2f, 41f, 91.2f, 44.6f, 1.15f, "bark", 1f);
+        s.Must("track.stump", 89.6f, 48.2f, 91f, 49.6f, 1.2f, "bark", 1f, 20f);
+        s.Keep(90.6f, 45f, 4.6f);
+
+        // In the ferns: a stone somebody carved, and flowers somebody still leaves.
+        s.Must("ferns.stone.foot", 294f, 26.6f, 296f, 27.8f, 0.5f, "limestone", 1.2f);
+        s.Show("ferns.stone", 294.5f, 26.7f, 295.5f, 27.3f, 0.5f, 2.3f, "cave_rock", 1.1f);
+        s.Show("ferns.stone.cap", 294.2f, 26.6f, 295.8f, 27.5f, 2.3f, 2.6f, "limestone", 1.2f);
+        s.Show("ferns.flowers", 294.3f, 27.35f, 295.7f, 27.75f, 0.5f, 0.85f, "shop_flowers", 0.8f);
+        s.Keep(295f, 28f, 3f);
+
+        // On the slope: what a helicopter let go of too high up.
+        s.Must("slope.load", 286f, 45.4f, 287.6f, 46.8f, 1.2f, "crate_stencil", 1.2f, 18f);
+        s.Show("slope.canopy", 284.6f, 44.6f, 288.8f, 47.4f, 1.2f, 1.3f, "camo_net", 2.4f, 18f);
+        s.Keep(286.8f, 46f, 3f);
+
+        // By the last path: a canoe, a long way from the sea.
+        s.Must("lastpath.canoe", 319.4f, 54.8f, 322.6f, 55.7f, 0.55f, "wood_polished", 1.4f);
+        s.Show("lastpath.canoe.well", 319.8f, 55f, 322.2f, 55.5f, 0.55f, 0.57f, "wood_dark", 1f);
+        s.Keep(321f, 55f, 2.4f);
     }
 
     /// <summary>Their camp in the first glade: an awning, a table with the charges on it, boxes, a fire nobody has lit.</summary>
@@ -211,6 +238,13 @@ public static partial class Retreat
         string far = s.Away(117f, 15f);
         b.Scenery("fall.first", far, new Vector3(113f, glade - 0.1f, 14.04f), new Vector3(120f, glade + WallHigh + 0.1f, 14.12f), "waterfall", 3f);
         b.Scenery("fall.first.lip", far, new Vector3(113f, glade + WallHigh, 9f), new Vector3(120f, glade + WallHigh + 0.12f, 14.12f), "waterfall", 3f);
+
+        // The rock it comes down: it used to pour out of the leaves.
+        b.Scenery("fall.first.face", far, new Vector3(109.8f, glade - 0.1f, 13.8f), new Vector3(123.4f, glade + WallHigh, 14.02f), "rock_wet", 3.4f);
+        b.Scenery("fall.first.side.west", far, new Vector3(109.4f, glade - 0.1f, 13.6f), new Vector3(113.1f, glade + WallHigh + 0.9f, 14.45f), "rock_wet", 3f);
+        b.Scenery("fall.first.side.east", far, new Vector3(119.9f, glade - 0.1f, 13.6f), new Vector3(123.8f, glade + WallHigh + 1.4f, 14.4f), "rock_wet", 3f);
+        b.Scenery("fall.first.top.west", far, new Vector3(109f, glade + WallHigh - 0.2f, 9f), new Vector3(113.1f, glade + WallHigh + 0.9f, 13.7f), "rock_wet", 3f);
+        b.Scenery("fall.first.top.east", far, new Vector3(119.9f, glade + WallHigh - 0.2f, 9f), new Vector3(124.2f, glade + WallHigh + 1.4f, 13.7f), "rock_wet", 3f);
         s.Show("fall.first.foam", 111.5f, 14.2f, 121.5f, 17f, 0.03f, 0.05f, "river_foam", 3f);
         s.Stand("fall.first.rock.1", 111f, 15f, 112.8f, 16.8f, 1.5f, "rock_wet", 1.6f);
         s.Stand("fall.first.rock.2", 120.6f, 15.4f, 122.6f, 17f, 1.1f, "rock_wet", 1.6f);
@@ -234,8 +268,11 @@ public static partial class Retreat
         // Down the wall of the cave's chamber, and daylight through the roofs.
         b.BareLamp("cave.shaft.hall", s.At(226f, 40f, "cave.shaft"), new Vector3(226f, RimY + 5.6f, 40f), DayShaft * 1.5f, 15f);
         b.BareLamp("cave.shaft.mouth", s.At(214f, 42f, "cave.shaft"), new Vector3(213.6f, RimY + 2.4f, 42f), DayShaft, 10f);
-        b.BareLamp("cave.shaft.bend", s.At(238f, 33f, "cave.shaft"), new Vector3(238f, 6f, 33f), new Vector3(0.4f, 0.75f, 0.7f), 8f);
-        b.BareLamp("cave.shaft.low", s.At(241f, 46f, "cave.shaft"), new Vector3(241f, DeepY + 2.2f, 46f), new Vector3(0.4f, 0.75f, 0.7f), 9f);
+        b.BareLamp("cave.shaft.bend", s.At(238f, 33f, "cave.shaft"), new Vector3(238f, 6f, 33f), new Vector3(0.6f, 1.05f, 1f), 8f);
+        b.BareLamp("cave.shaft.low", s.At(241f, 49f, "cave.shaft"), new Vector3(241f, DeepY + 2.2f, 49f), new Vector3(0.7f, 1.25f, 1.15f), 10f);
+
+        // Behind the man in the north of the hall: in black against black he was a smudge that fired.
+        b.BareLamp("cave.shaft.north", s.At(226f, 23f, "cave.shaft"), new Vector3(226f, RimY + 2.8f, 22.8f), DayShaft * 1.1f, 9f);
         b.BareLamp("cave.shaft.pool", s.At(252f, 52f, "cave.shaft"), new Vector3(252f, DeepY + 5f, 53f), DayShaft * 1.4f, 14f);
         b.BareLamp("cave.shaft.out", s.At(262f, 52f, "cave.shaft"), new Vector3(262.6f, LedgeY + 1.6f, 52f), DayShaft, 9f);
         b.BareLamp("behind.light", s.At(358f, 44f, "behind.light"), new Vector3(357.4f, ValleyY + 2f, 44f), new Vector3(0.9f, 1.05f, 1.1f), 8f);
@@ -273,7 +310,8 @@ public static partial class Retreat
     /// </summary>
     private static HelicopterDef[] Helicopters { get; } =
     [
-        Flight(OverBeach) with { After = "sit", AfterSeconds = 7f, From = new Vector3(-140f, 16f, -60f), Away = new Vector3(-150f, 30f, -20f), CrashAt = new Vector3(4f, SeaBedY, 24f) },
+        // Already nearly there as the music breaks up: at its old seven seconds and six more, whoever ran when called was home before a man was down.
+        Flight(OverBeach) with { After = "sit", FlySeconds = 3.2f, From = new Vector3(-90f, 14f, -50f), Away = new Vector3(-150f, 30f, -20f), CrashAt = new Vector3(4f, SeaBedY, 24f) },
         Flight(OverTrack) with { After = "armed", AfterSeconds = 5f, From = new Vector3(40f, 22f, -130f), Away = new Vector3(150f, 34f, -40f), CrashAt = new Vector3(98f, ShelfY, 30f) },
         Flight(OverStream) with { After = "armed", Boxes = [[284f, 0f, 304f, LandZ]], From = new Vector3(60f, 24f, 130f), Away = new Vector3(-60f, 34f, 150f), CrashAt = new Vector3(322f, ValleyY, 26f) },
     ];
@@ -294,7 +332,7 @@ public static partial class Retreat
         new MoverDef(Boats[1], 30f) { From = new Vector3(-210f, 0f, 150f), After = "sit" },
 
         // The same two as you see them from the chair: up over the horizon, across in front of you and away round the point.
-        .. Enumerable.Range(0, Passing.Length).Select(i => new MoverDef($"sea.boat.{i + 1}", 24f + i * 3f) { From = new Vector3(-250f, 0f, -125f - i * 12f), After = "sit", HiddenBefore = true, GoneAfter = true, Quietly = true }),
+        .. Enumerable.Range(0, Passing.Length).Select(i => new MoverDef($"sea.boat.{i + 1}", 24f + i * 3f) { From = new Vector3(-115f, 0f, -115f - i * 6f), After = "sit", HiddenBefore = true, GoneAfter = true, Quietly = true }),
     ];
 
     /// <summary>Where the two boats seen from the chair go out of sight, round the south point.</summary>

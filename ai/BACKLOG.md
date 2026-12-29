@@ -382,6 +382,16 @@ Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
 - **COUNTDOWN:** the count on the walls is a still picture (03:59, while Agent starts at 3:00); no men seen on other gantries (needs an opening through a floor); the missile leaves without flame; falling roof has no dust; a grenade over a rail lies in the air; the three 14 s waits at gates want playing.
 - **Engine:** a railed room edge with an opening is drawn as a wall; one stretch of a room's side holds only one opening (no window over a door).
 
+## From R53 (RETREAT)
+
+- **To judge by play:** whether the holiday is the right length (14 seconds in the chair); whether the run home frightens; whether 52 seconds held at gunpoint before the hand is too long; every number of men.
+- Covert Agent is all or nothing for the bots, as elsewhere: near-perfect wins 30 in 32, good none in 32. There is no vest on Covert.
+- Somebody who runs in the first second of the call is home before they are seen, except on Covert Agent.
+- The long room has nothing moving in it once everybody is on their mark. A guard who walks round behind you, or a red dot on your chest, would help.
+- The sky doesn't change as the light does (D-472). A level has one sky.
+- The palms cost about two and a half times the triangle budget (D-468); try it on a laptop.
+- The beach, the ravine and the great fall are distinct; the forest between has one landmark in each stretch and could have more.
+
 ## From R52 (PLANE)
 
 - **The three bays are over the triangle budget** (7,656 shapes against 5,000; D-451). Try it on a laptop; if it is slow, draw the far rows of seats as one box each.

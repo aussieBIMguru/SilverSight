@@ -65,11 +65,60 @@ public sealed partial class GameSim
             _radioWaiting.Dequeue();
         }
 
+        if (_sayWaiting is { Count: > 0 })
+        {
+            // Whoever is in the room goes first.
+            return;
+        }
+
         // Somebody breaking in doesn't wait for the other to finish, and nor does whatever is ahead of them in the queue.
         if (_radioWaiting.Count > 0 && Seconds >= (_cutsIn is not null && _radioWaiting.Contains(_cutsIn) ? _cutInAt : _airClearAt))
         {
             _sceneOnAir |= DuelScene;
             Messages.Add(_radioWaiting.Dequeue());
+        }
+    }
+
+    /// <summary>The breath between one who has been let go and the next to speak, in seconds. A first guess.</summary>
+    private const float SayLeadSeconds = 0.3f;
+
+    private Queue<SpokenLine>? _sayWaiting;
+
+    /// <summary>
+    /// Where a mission says so (<see cref="MissionDef.FreedTakeTurns"/>), the people who are let go take turns as the radio does: each waits for the air, and the radio waits for them. Freed
+    /// a second apart, RETREAT's three thanked the player all at once, with Hask on top. Dropped once the player is taken.
+    /// </summary>
+    /// <param name="from">How many lines there were before the people had their step.</param>
+    private void TakeTurnsToSpeak(int from)
+    {
+        if (Level.Def.Mission is not { RadioTakesTurns: true, FreedTakeTurns: true })
+        {
+            return;
+        }
+
+        for (int i = from; i < Guards.Spoken.Count; i++)
+        {
+            if (Guards.Spoken[i].Story)
+            {
+                (_sayWaiting ??= new Queue<SpokenLine>()).Enqueue(Guards.Spoken[i]);
+                Guards.Spoken.RemoveAt(i--);
+            }
+        }
+
+        if (_sayWaiting is not { Count: > 0 })
+        {
+            return;
+        }
+
+        if (TakenBegun)
+        {
+            _sayWaiting.Clear();
+        }
+        else if (Seconds >= _airClearAt)
+        {
+            SpokenLine next = _sayWaiting.Dequeue();
+            Guards.Spoken.Add(next);
+            _airClearAt = Seconds + SayLeadSeconds + next.Text.Length / CutInLettersPerSecond;
         }
     }
 

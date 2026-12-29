@@ -428,7 +428,9 @@ public sealed partial class GameSim
         }
 
         // Then people: a hostage is freed by the same hold, unless a device already has it.
+        int spokenBefore = Guards.Spoken.Count;
         bool personTookUse = People.Step(SeenPlayer(), input.IsHeld(CommandButtons.Use) && !deviceTookUse, stepSeconds, Seconds, Tick, Mission, Events, Messages);
+        TakeTurnsToSpeak(spokenBefore);
         bool bombTookUse = StepTakeTripBomb(input.IsHeld(CommandButtons.Use), !deviceTookUse && !personTookUse && !ambushTookUse, stepSeconds);
         bool sitTookUse = StepSitting(usePressed && !deviceTookUse && !personTookUse && !ambushTookUse && !bombTookUse && Devices.Prompt.Text.Length == 0, stepSeconds);
         if (usePressed && !deviceTookUse && !personTookUse && !ambushTookUse && !bombTookUse && !sitTookUse && !UseWhatIsAhead() && UseAlsoReloads && Devices.Prompt.Text.Length == 0)

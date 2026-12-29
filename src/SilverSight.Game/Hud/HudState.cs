@@ -84,6 +84,9 @@ public readonly record struct HudState
     /// <summary>How far through a job that takes time the prompt's device is, 0 to 1; 0 shows no bar.</summary>
     public float PromptProgress { get; init; }
 
+    /// <summary>True to draw the prompt lower, clear of what is going on in the middle of the view: two hands meeting (RETREAT).</summary>
+    public bool PromptLow { get; init; }
+
     /// <summary>False when the prompt names something you lack: drawn dimmer.</summary>
     public bool PromptPossible { get; init; }
 
@@ -532,6 +535,7 @@ public sealed class HudDirector
             // A device's prompt if there is one; if not, a hostage's.
             Prompt = sim.PlayerDead || prompt.Text.Length == 0 ? null : prompt.Text,
             PromptProgress = prompt.Progress,
+            PromptLow = sim.OfferPrompt.Text.Length > 0,
             PromptPossible = prompt.Possible,
             Subtitle = _subtitleLeft > 0f ? _subtitle : null,
             SubtitleAlpha = MathF.Min(1f, _subtitleLeft / 0.5f),

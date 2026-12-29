@@ -11,7 +11,7 @@ public static partial class Retreat
     /// How well they shoot, against the usual: a pistol, one vest, and a great many of them. The hardest clearance has no vest to
     /// miss and its own number. By bots, not yet played.
     /// </summary>
-    public const float GuardsAimScale = 0.34f, HardestAimScale = 0.3f;
+    public const float GuardsAimScale = 0.3f, HardestAimScale = 0.26f;
 
     private static RadioCueDef Hask(string line) => new(line) { Caption = "HASK" };
 
@@ -22,10 +22,10 @@ public static partial class Retreat
     /// <summary>The voice of the wireless itself, and what it reads: weather, for places that are not on any chart.</summary>
     public const string ForecastVoice = "wireless";
 
-    /// <summary>The call: Gavin's words, a little turned.</summary>
-    public const string CallOne = "Sparrow... can you hear me? I am sorry. I did promise you a fortnight.",
-        CallTwo = "The Meridian is inbound. Boats, and at least one helicopter, and they are coming to you.",
-        CallThree = "Get back to the cabin, arm yourself, and be ready to defend it.";
+    /// <summary>The call: Gavin's words, a little turned. What to do comes second and not last: they are on the beach by the third.</summary>
+    public const string CallOne = "Sparrow... can you hear me? I am so sorry.",
+        CallTwo = "The Meridian is inbound. Get back to the cabin, and arm yourself.",
+        CallThree = "Be ready to defend it. I did promise you a fortnight.";
 
     /// <summary>What Hask says in your ear, with six guns on you: Gavin's idea of the whole of Act Two, a breath at a time.</summary>
     public static IReadOnlyList<string> InYourEar { get; } =
@@ -35,7 +35,7 @@ public static partial class Retreat
     [
         Seen("A few years ago") with { Rooms = [Living], NotBefore = 1f },
         Seen("LOCKED. QUILL SAID A FORTNIGHT, AND HE MEANT IT") with { Box = [71f, 45f, 72.2f, 48f], UnlessDone = "sit" },
-        new RadioCueDef("Lighthouse Bank, Mercy, North Mercy. South-west, four or five. Fair. Good.") { WhenDone = "wireless", AfterSeconds = 3f, Voice = ForecastVoice, Caption = "WIRELESS" },
+        new RadioCueDef("Lighthouse Bank, Mercy, North Mercy. South-west, four or five. Fair. Good.") { WhenDone = "wireless", AfterSeconds = 3f, UnlessDone = "sit", Voice = ForecastVoice, Caption = "WIRELESS" },
         Hask(CallOne) with { WhenDone = "sit", CutsIn = true },
         Hask(CallTwo) with { OnlyAfter = "sit", Box = [-10f, -10f, LandX, LandZ + 10f], AfterSeconds = 1f },
         Hask(CallThree) with { OnlyAfter = "sit", Box = [-10f, -10f, LandX, LandZ + 10f], AfterSeconds = 2f, UnlessDone = "armed" },
@@ -44,7 +44,7 @@ public static partial class Retreat
         Quill("You throw them, and look the other way. Pemberton would like a postcard.") with { Rooms = [GunRoom], AfterSeconds = 1f },
         Hask("We keep a house behind the big waterfall. Get to it, and I can get you off.") with { WhenDone = "armed", AfterSeconds = 2f },
         Hask("That's another helicopter. In front of you, this time.") with { WhenHelicopter = OverTrack },
-        Quill("Those grey boxes on their table are charges. I should take them. Somebody will only leave them lying about.") with { Rooms = [], Box = [102f, 14f, 114f, 30f], UnlessTaken = Charges[0] },
+        Quill("Those parcels on their table are charges. I should take them. Somebody will only leave them lying about.") with { Box = [102f, 14f, 114f, 30f], UnlessTaken = Charges[0], UnlessDone = "boats" },
         Hask("That cove is how they came in. I'd be happier if it weren't how they left.") with { Box = [146f, 28f, 176f, 60f], UnlessDone = "boats" },
         Quill("It's a perfectly good bridge. I wouldn't jump on it.") with { Box = [186f, 26f, RavineX0, 60f] },
         Hask("You're... very faint. They have something up there that is sitting on us.") with { Box = [264f, 30f, 282f, 62f], UnlessDone = "mast" },
@@ -61,8 +61,7 @@ public static partial class Retreat
     private const string BoatsDone = "Both of them. That will be a long swim.", MastDone = "Oh, that's better. I can hear myself think.", StaffDone = "All three? Thank you, Sparrow. Tell them to bolt the door.";
 
     /// <summary>
-    /// What is said in the long room. Gavin's scene and his words, tightened; times from your coming in. He says who is watching
-    /// before he says what he wants, and the people you have just let out are the first thing he gives you.
+    /// What is said in the long room. Gavin's scene and his words, tightened; times from your coming in, from how long the clips are.
     /// </summary>
     private static TakenLine[] Proposition =>
     [
@@ -70,13 +69,12 @@ public static partial class Retreat
         new(7.6f, "You have been a considerable nuisance to us, and we have enjoyed watching it."),
         new(13.7f, "I have a proposition. Work for us."),
         new(17.8f, "Your agency's days are numbered. We reach deeper, and wider, than it could ever fathom."),
-        new(26f, "The people you have just let out may go home. Call it a gesture."),
-        new(31.6f, "I appreciate that there is a certain... pressure... upon your decision."),
-        new(36.9f, "If it helps, there are also snipers."),
-        new(41.2f, InYourEar[0]) { InEar = true },
-        new(45.9f, InYourEar[1]) { InEar = true },
-        new(53.1f, InYourEar[2]) { InEar = true },
-        new(55.8f, "Do we have a deal?"),
+        new(26f, "I appreciate that there is a certain... pressure... upon your decision."),
+        new(31.3f, "If it helps, there are also snipers."),
+        new(35.6f, InYourEar[0]) { InEar = true },
+        new(40.3f, InYourEar[1]) { InEar = true },
+        new(47.5f, InYourEar[2]) { InEar = true },
+        new(50.2f, "Do we have a deal?"),
     ];
 
     private static TakenDef Offered => new(Hall, Talker, Proposition)
@@ -86,7 +84,7 @@ public static partial class Retreat
         LooksAt = new Vector3(Stand.X + 1.6f, HouseY + 1.34f, Stand.Y),
         HoldsSeconds = 2.6f,
         Cast = Cast,
-        Offer = new OfferDef(Talker, 57.6f)
+        Offer = new OfferDef(Talker, 52f)
         {
             Prompt = "HOLD TO SHAKE HIS HAND",
             Waiting = "I can wait. I am told the snipers can't.",
@@ -113,7 +111,7 @@ public static partial class Retreat
         Briefing =
         [
             "This is not an order. It is a fortnight's leave, and it is overdue. There is a cabin, a beach, and a wireless that picks up a dance band if the wind is right.",
-            "Sit down, Sparrow. Look at the sea. Nobody knows where you are but me.",
+            "Sit down, Sparrow. Look at the sea. Nobody knows where you are but us.",
         ],
         Notes =
         [
@@ -123,6 +121,7 @@ public static partial class Retreat
         StartsUnarmed = true,
         TargetSeconds = 900f,
         RadioTakesTurns = true,
+        FreedTakeTurns = true,
         FullMusicFrom = "sit",
         EndStamp = "SHADOW SPARROW",
         Senses = new SensesDef { AimScale = GuardsAimScale, HardestAimScale = HardestAimScale },

@@ -62,9 +62,12 @@ internal sealed class RetreatWholeRun
     public static RetreatWholeRun AtTheLastDoor(string clearance = "agent")
     {
         RetreatWholeRun run = new(clearance, "near-perfect", 1u, frozen: true);
-        Assert.True(run.TheHoliday() && run.TheWayBack() && run.TheTrack() && run.TheCove() && run.TheCaves() && run.TheStream() && run.TheHouse(), "did not get to the last door: " + run.State());
+        Assert.True(run.ToTheLastDoor(), "did not get to the last door: " + run.State());
         return run;
     }
+
+    /// <summary>Plays it as far as the door of the long room.</summary>
+    public bool ToTheLastDoor() => TheHoliday() && TheWayBack() && TheTrack() && TheCove() && TheCaves() && TheStream() && TheHouse();
 
     /// <summary>The same up to the clearing, armed.</summary>
     public static RetreatWholeRun Armed(string clearance, bool frozen = true)

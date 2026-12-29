@@ -8889,6 +8889,7 @@
       "FullMusicFrom": null,
       "AlarmSeconds": 0,
       "RadioTakesTurns": false,
+      "FreedTakeTurns": false,
       "RadioCaption": null,
       "NearestSafeRoom": false,
       "Boards": [],

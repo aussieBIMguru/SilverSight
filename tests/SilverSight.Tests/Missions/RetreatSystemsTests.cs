@@ -162,9 +162,9 @@ public sealed class RetreatSystemsTests
 
     /// <summary>Gavin: "having some helicopters drop off people then fly off". The first behind you as the call ends, the second in front of you once you are armed.</summary>
     [Theory]
-    [InlineData("agent", 3, 2)]
-    [InlineData("secret", 3, 3)]
-    [InlineData("covert", 3, 3)]
+    [InlineData("agent", 2, 2)]
+    [InlineData("secret", 2, 2)]
+    [InlineData("covert", 2, 3)]
     public void TheHelicopters_PutMenDown_AndGo(string clearance, int onTheBeach, int onTheTrack)
     {
         GameSim sim = RetreatWholeRun.Armed(clearance, frozen: false).Sim;

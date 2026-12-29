@@ -102,6 +102,81 @@ public sealed class RetreatRulesTests
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("sit"));
     }
 
+    /// <summary>
+    /// The chase: with the first man down thirteen seconds after the call, whoever got up when told was home before anybody saw them.
+    /// The order is the second thing said, and by the end of it they are being shot at, and live.
+    /// </summary>
+    [Theory]
+    [InlineData("agent")]
+    [InlineData("covert")]
+    public void WhoeverRunsWhenTold_IsChased_AndGetsHome(string clearance)
+    {
+        GameSim sim = Bays.NewSim(RetreatWholeRun.Built, Retreat.Bay, Difficulty.Find(clearance), seed: 3u);
+        sim.Player.Place(sim.Level, new Vector3(Retreat.Chair.X + 1.3f, Retreat.SandY, Retreat.Chair.Y), MathF.PI / 2f);
+        Assert.True(sim.WorkForPicture("wireless") && sim.WorkForPicture("sit"));
+        double told = -1.0;
+        bool seen = false;
+        (float X, float Z)[] home = [(18f, 40f), (28f, 34f), (36f, 30f), (44f, 34f), (51f, 38f), (58f, 40f), (62.6f, 44f)];
+        int leg = 0;
+        for (int i = 0; i < 60 * 40 && leg < home.Length && !sim.PlayerDead; i++)
+        {
+            Vector2 to = new(home[leg].X - sim.Player.Position.X, home[leg].Z - sim.Player.Position.Z);
+            if (to.Length() < 0.5f)
+            {
+                leg++;
+                continue;
+            }
+
+            // Up and off two seconds into the order.
+            float off = MathF.IEEERemainder(MathF.Atan2(-to.X, -to.Y) - sim.Player.Yaw, MathF.Tau);
+            bool runs = told >= 0.0 && sim.Seconds > told + 2.0;
+            sim.Step(runs ? PlayerCommand.Idle with { Move = MathF.Abs(off) < 0.5f ? Vector2.UnitY : Vector2.Zero, LookYaw = Math.Clamp(off, -0.2f, 0.2f) } : PlayerCommand.Idle, Step);
+            told = told < 0.0 && sim.Messages.Any(message => message.EndsWith(Retreat.CallTwo, StringComparison.OrdinalIgnoreCase)) ? sim.Seconds : told;
+            seen |= sim.Guards.All.Any(guard => guard.HasSpotted);
+            sim.Messages.Clear();
+        }
+
+        Assert.InRange(told, 0.0, 8.0);
+        Assert.True(seen, "nobody saw them go");
+        Assert.True(leg == home.Length && !sim.PlayerDead, $"leg {leg}, {sim.CauseOfDeath}");
+    }
+
+    /// <summary>The three who are let go take turns, and Hask waits for them: they used to say it all at once.</summary>
+    [Fact]
+    public void WhoIsLetGo_SpeaksInTurn_AndHaskAfterThem()
+    {
+        List<(double At, string Text)> said = [];
+        RetreatWholeRun run = new("agent", "near-perfect", 1u, frozen: true);
+        run.Watch = () =>
+        {
+            said.AddRange(run.Sim.Guards.Spoken.Where(line => line.Story).Select(line => (run.Sim.Seconds, line.Text)));
+            said.AddRange(run.Sim.Messages.Where(message => message.Contains("ALL THREE?", StringComparison.OrdinalIgnoreCase)).Select(message => (run.Sim.Seconds, message)));
+        };
+        Assert.True(run.ToTheLastDoor(), "did not get there");
+        for (int i = 0; i < 60 * 25; i++)
+        {
+            run.Sim.Step(PlayerCommand.Idle, Step);
+            run.Watch();
+            run.Sim.Messages.Clear();
+            run.Sim.Guards.Spoken.Clear();
+        }
+
+        Assert.Equal(Retreat.Staff.Count + 1, said.Count);
+        Assert.Contains("clean shoes", said[^2].Text, StringComparison.Ordinal);
+        Assert.StartsWith("RADIO", said[^1].Text, StringComparison.Ordinal);
+        Assert.All(said.Zip(said.Skip(1)), pair => Assert.True(pair.Second.At - pair.First.At > 3.5, $"{pair.First.Text} / {pair.Second.Text}"));
+    }
+
+    /// <summary>The cabin's thatch covers all of the block its rooms are cut in: plank stood up through the middle of it.</summary>
+    [Fact]
+    public void TheCabinsRoof_CoversIt()
+    {
+        PropDef[] thatch = [.. Built.Props.Where(prop => prop.Id.StartsWith("cabin.roof.", StringComparison.Ordinal)).OrderBy(prop => prop.Min.Y)];
+        Assert.True(thatch[^1].Max.Y > Retreat.ShelfY + Retreat.WallHigh);
+        Assert.All(thatch.Where(tier => tier.Min.Y < Retreat.ShelfY + Retreat.WallHigh - 0.01f), tier => Assert.True(tier.Min.X < 63.7f && tier.Min.Z < 37.7f && tier.Max.X > 76.3f && tier.Max.Z > 50.3f, tier.Id));
+        Assert.All(thatch.Zip(thatch.Skip(1)), pair => Assert.True(pair.Second.Min.Y <= pair.First.Max.Y + 0.001f, pair.Second.Id));
+    }
+
     /// <summary>The boats that pass the chair go round the point. They used to burst there, as WORKSHOP's crate does.</summary>
     [Fact]
     public void TheBoatsThatPass_GoOutOfSight_AndNothingMore()

@@ -594,6 +594,9 @@ public sealed record MissionDef(string Title)
     /// </summary>
     public bool RadioTakesTurns { get; init; }
 
+    /// <summary>With <see cref="RadioTakesTurns"/>, true where the people who are let go wait for each other to finish as well, and the radio for them (RETREAT).</summary>
+    public bool FreedTakeTurns { get; init; }
+
     /// <summary>Who the subtitles say is on the radio, in capitals, where the player knows them; null for "RADIO".</summary>
     public string? RadioCaption { get; init; }
 

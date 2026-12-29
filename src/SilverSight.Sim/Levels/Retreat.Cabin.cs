@@ -107,12 +107,27 @@ public static partial class Retreat
         s.Show("porch.boards", 61f, 38f, 63.7f, 50f, 0.01f, 0.06f, "floor_planks", 1.4f);
         foreach (float z in (float[])[38.4f, 42f, 46f, 49.6f])
         {
-            b.Scenery($"porch.post.{z}", away, new Vector3(61.1f, y, z - 0.08f), new Vector3(61.26f, y + 2.7f, z + 0.08f), "wood_dark");
+            b.Scenery($"porch.post.{z}", away, new Vector3(61.1f, y, z - 0.08f), new Vector3(61.26f, y + 2.7f, z + 0.08f), "wood_polished");
         }
 
-        b.Scenery("cabin.roof.low", away, new Vector3(60.6f, y + 2.7f, 37f), new Vector3(77.4f, y + 3f, 51f), "thatch", 2f);
-        b.Scenery("cabin.roof.middle", away, new Vector3(62.6f, y + 3f, 38.6f), new Vector3(76f, y + 3.9f, 49.4f), "thatch", 2f);
-        b.Scenery("cabin.roof.top", away, new Vector3(65f, y + 3.9f, 40.6f), new Vector3(74.4f, y + 4.8f, 47.4f), "thatch", 2f);
+        foreach ((float x, float z) in ((float, float)[])[(61f, 36.6f), (61f, 51.4f), (77.6f, 36.6f), (77.6f, 51.4f), (77.6f, 44f), (66f, 51.6f), (73.6f, 51.6f), (66f, 36.4f), (73.6f, 36.4f)])
+        {
+            // No tree up through the eaves.
+            s.Keep(x, z, 2.6f);
+        }
+
+        // A steep roof, wide enough at every step to cover the block the rooms are cut in, which goes up as far as the forest does.
+        (float X0, float Z0, float X1, float Z1, float Low, float High)[] thatch =
+        [
+            (60.5f, 36.2f, 78.2f, 51.8f, 2.7f, 3.4f), (61.4f, 36.6f, 77.7f, 51.4f, 3.4f, 4.4f), (62.3f, 37f, 77.2f, 51f, 4.4f, 5.6f), (63.1f, 37.4f, 76.7f, 50.6f, 5.6f, WallHigh + 0.1f),
+            (65f, 39f, 75f, 49f, WallHigh + 0.1f, WallHigh + 1f), (67f, 41f, 73f, 47f, WallHigh + 1f, WallHigh + 1.7f),
+        ];
+        for (int i = 0; i < thatch.Length; i++)
+        {
+            (float x0, float z0, float x1, float z1, float low, float high) = thatch[i];
+            b.Scenery($"cabin.roof.{i + 1}", away, new Vector3(x0, y + low, z0), new Vector3(x1, y + high, z1), "thatch", 2f);
+        }
+
         b.Scenery("porch.hammock", away, new Vector3(61.1f, y + 0.75f, 46.2f), new Vector3(61.9f, y + 0.95f, 49.4f), "rope_rail", 0.8f);
         s.Keep(62f, 44f, 5f);
         s.Keep(70f, 52f, 3f);

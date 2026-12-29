@@ -1,6 +1,6 @@
 # R53: RETREAT
 
-*Written 29 Dec 2026 · Milestone M17, Act Two mission 12 ◆ · Unattended · Status: Building · After R52*
+*Written 29 Dec 2026 · Milestone M17, Act Two mission 12 ◆ · Unattended · Status: Built, waiting for Gavin to play it · After R52*
 
 ## Goal
 
@@ -49,7 +49,7 @@ of the house's staff held in it, to be freed on every clearance before the last 
 - **The pistol is the Wren,** Act One's own.
 - **One vest,** at the cabin, and no more.
 - **The handshake can't be refused.** Wait, and he waits, and says one line more. Nothing else can be done.
-- **Late afternoon at the start,** and the sun is going down by the waterfall.
+- **Late afternoon at the start,** and the light reddens past the caves (the sky itself stays as it was, D-472).
 - **"A few years ago"** on the title card. Sparrow's old folder, Sparrow's hands, Sparrow's riff: on a clean guitar while it is a holiday, then Act One's drive.
 - Hidden evidence and the Meridian's mark, one of each.
 
@@ -58,6 +58,8 @@ of the house's staff held in it, to be freed on every clearance before the last 
 Cabin (parcel, locked gun case) → path down through the palms → **beach**: deck chair, radio, the sea → boats on the horizon → back up through the palms by another way, with men behind → **cabin**: pistol, vest → jungle track, a fallen trunk, first waterfall → ravine and rope bridge → **caves**, with daylight through the roof → second jungle stretch, a stream → pool and the great waterfall → behind it, the **safe house**: signals room, stores, and the hall where they are waiting.
 
 ## The words, first draft ◇
+
+*What is said now is in `Levels/Retreat.Mission.cs`; some of this was shortened or moved as it was built and reviewed.*
 
 **The wireless, on the beach.** A dance band, and the shipping forecast for somewhere cold. Then static.
 
@@ -85,11 +87,11 @@ CELLS. A checkpoint. Swimming.
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | **The unknowns first:** the chair and the wireless that turns into Hask; a chase with empty hands; the scene at gunpoint and the handshake; playing as Sparrow in Act Two | Each has a test | |
-| P1 | The ground, walkable from the cabin to the hall | A walk; inside the drawing budget | |
-| P2 | People, objectives, radio | Bots finish at each clearance; every objective met | |
-| P3 | Dressing, light, the theme in its two halves, voices, the desk | Stills looked at | |
-| P4 | Hostile review, fixes, write-up | Findings dealt with | |
+| P0 | **The unknowns first:** the chair and the wireless that turns into Hask; a chase with empty hands; the scene at gunpoint and the handshake; playing as Sparrow in Act Two | Each has a test | Done |
+| P1 | The ground, walkable from the cabin to the hall | A walk; inside the drawing budget | Done, but over the triangle budget (D-468) |
+| P2 | People, objectives, radio | Bots finish at each clearance; every objective met | Done |
+| P3 | Dressing, light, the theme in its two halves, voices, the desk | Stills looked at | Done; nothing heard |
+| P4 | Hostile review, fixes, write-up | Findings dealt with | Done |
 
 ## Risks
 
@@ -100,15 +102,53 @@ CELLS. A checkpoint. Swimming.
 
 ## Done when
 
-- [ ] Every phase is done; 0 warnings; all tests pass
-- [ ] It can be done from start to end on each clearance (by bots)
-- [ ] The run to the cabin can be survived with nothing in your hands
-- [ ] No stage can be skipped, and none can stick
-- [ ] Every line has a clip that is found
-- [ ] Seen on screen, or listed as not seen
+- [x] Every phase is done; 0 warnings; all tests pass
+- [x] It can be done from start to end on each clearance (by bots)
+- [x] The run to the cabin can be survived with nothing in your hands
+- [x] No stage can be skipped, and none can stick
+- [x] Every line has a clip that is found
+- [x] Seen on screen, or listed as not seen
 
 ## Progress log
+
+All on 29 Dec 2026.
+
+- **P0 to P2** (`b56bd17`, `5f9a698`): a chair that hands you a call (`SeatDef.Gives`), the wireless, the offer (`OfferDef`, `TakenCast`: a scene at gunpoint with people who walk to their marks and a hand to shake), helicopters that bring men and go, the staff to free, the ground, the men, the objectives.
+- **P3** (`b20a691`): the two halves of the theme, the wireless and the tense piece, waterfalls, voices, the cufflink, the desk, the story page, `--hold use@3` for stills.
+- **P4, review of the code** (`6ffdc38`): fourteen findings, all dealt with. The four a player would have met: sitting before the wireless was on skipped the holiday; the passing boats burst; JUNGLE had gained a waterfall's sound over most of it; a coconut with its pin out went off in the middle of the offer.
+- **P4, review as played:** seventeen findings.
+
+| Found | Done |
+|---|---|
+| No chase for whoever ran when called; whoever listened was shot for it | Men down at 7 s, not 17; two, not three; the order is Hask's second line. Waiting 13 s unarmed, 0 of 15 die on each clearance |
+| The first fight was the hardest | A trunk and a stump inside the gate, a man fewer on Secret, aim a little worse throughout |
+| The cabin was a plank box with its roof inside it | A steep thatch over all of it |
+| Sitting first; the forecast could follow the call | Fixed with the code review; the forecast is dropped once the call has come |
+| Three staff and Hask all at once | They take turns, and he waits (D-470) |
+| "Those grey boxes" are amber; the line on Agent led nowhere | "Parcels", and only where there are boats to blow up |
+| Caves too dark for men in black | Half as bright again, and a light behind the worst two |
+| Over a minute held in the last scene | One line cut (D-473) |
+| The forest is one room repeated; no fallen trunk | A trunk, a carved stone with flowers, a dropped load, a canoe |
+| The first fall poured out of a hedge | Rock behind it and to each side |
+| The prompt covered the handshake | Drawn lower |
+| The sun never went down | Light and haze redden past the caves (D-472) |
+| The boats were specks from the chair | Their path is much closer |
+| "They wanted him to hear it" could mean Sparrow; "nobody knows but me" was untrue | "Hask"; "but us" |
 
 ## Feedback
 
 ## Result
+
+Built unattended in a day, reviewed twice, not yet played by Gavin.
+
+| Bots with no cover, 32 runs | Won |
+|---|---|
+| Agent, average | 21 |
+| Secret Agent, average / good | 0 / 23 |
+| Covert Agent, good / near-perfect | 0 / 30 |
+
+**Not seen by Claude:** anything moving: the helicopters and the men on their ropes, the chase, the boats going up, the walk to the mark, the shake itself.
+**Not heard:** any of it: both themes, the wireless, the waterfalls, the voice clips.
+**Not tried:** a laptop.
+
+**For Gavin to veto:** Quill's coconuts; "a few years ago"; the line on the screen about the cufflink; the story folder, where Hask has cut a page out and nothing says Shadow Sparrow; Stroud's lines as shortened.
