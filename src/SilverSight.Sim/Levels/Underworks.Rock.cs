@@ -11,7 +11,7 @@ public static partial class Underworks
     /// <summary>How near a doorway, and how near anywhere somebody stands, rock may be grown, in metres.</summary>
     private const float ClearOfDoors = 2f, ClearOfPeople = 1.6f;
 
-    private static readonly Vector3 WorkLight = new(1.5f, 1.05f, 0.58f), FloodLight = new(1.05f, 1.15f, 1.3f), StripLight = new(0.92f, 0.98f, 0.94f), GrowLight = new(1.15f, 0.55f, 1.05f), Warning = new(1.15f, 0.22f, 0.12f), Morning = new(1.3f, 1.1f, 0.85f), DeepGlow = new(0.2f, 0.34f, 0.52f);
+    private static readonly Vector3 WorkLight = new(1.5f, 1.05f, 0.58f), FloodLight = new(1.05f, 1.15f, 1.3f), StripLight = new(0.76f, 0.86f, 0.84f), GrowLight = new(1.15f, 0.55f, 1.05f), Warning = new(1.15f, 0.22f, 0.12f), Moon = new(0.34f, 0.4f, 0.58f), DeepGlow = new(0.2f, 0.34f, 0.52f);
 
     /// <summary>Which wall of a room a run of rock is along.</summary>
     private enum Wall
@@ -74,6 +74,7 @@ public static partial class Underworks
         }
 
         Hanging(b, Clear);
+        RopeHoles(b);
         Boulders(b);
         LightCaves(b);
     }
@@ -230,7 +231,7 @@ public static partial class Underworks
     }
 
     /// <summary>A lamp on a stand, of the kind left where people are still building.</summary>
-    private static void WorkLamp(LevelBuilder b, string room, float x, float z, float reach = 12.5f, float bright = 2f)
+    private static void WorkLamp(LevelBuilder b, string room, float x, float z, float reach = 10.5f, float bright = 1.75f)
     {
         float y = b.RoomOf(room)!.FloorY;
         string id = $"{room}.lamp.{x:0}.{z:0}";
@@ -264,7 +265,7 @@ public static partial class Underworks
             ("ravine.n", 92f, 15f, UpperY + 5f, 17f), ("ravine.s", 103f, 39f, UpperY + 5f, 17f), ("great.pit.n", 203f, 50f, LowerY + 7f, 19f), ("great.pit.s", 205f, 84f, LowerY + 7f, 19f),
         ])
         {
-            b.BareLamp($"{room}.glow.{y:0}.{x:0}.{z:0}", room, new Vector3(x, y, z), DeepGlow * 2.6f, reach);
+            b.BareLamp($"{room}.glow.{y:0}.{x:0}.{z:0}", room, new Vector3(x, y, z), DeepGlow * 2f, reach);
         }
 
         // Low passages, a lamp to each on the roof.
@@ -275,12 +276,12 @@ public static partial class Underworks
         ])
         {
             bool shadows = room is AlcoveNorth or AlcoveSouth;
-            b.Lamp($"{room}.lamp", room, new Vector3(x, b.RoomOf(room)!.FloorY + up - 0.12f, z), shadows ? Warning : WorkLight, shadows ? 6f : 9f);
+            b.Lamp($"{room}.lamp", room, new Vector3(x, b.RoomOf(room)!.FloorY + up - 0.12f, z), shadows ? Warning : WorkLight, shadows ? 6f : 7f);
         }
 
         // The arena is lit from its roof, floodlights that somebody turned on for it.
         // The far side is the brighter of the two, and its back wall with it: whoever is over there has to be seen.
-        foreach ((string room, float x, float z, float bright, float reach) in ((string, float, float, float, float)[])[(ArenaNear, 287f, 61f, 1.9f, 17f), (ArenaNear, 287f, 76f, 1.9f, 17f), (ArenaFar, 311f, 61f, 2.7f, 23f), (ArenaFar, 311f, 76f, 2.7f, 23f)])
+        foreach ((string room, float x, float z, float bright, float reach) in ((string, float, float, float, float)[])[(ArenaNear, 287f, 61f, 1.4f, 15f), (ArenaNear, 287f, 76f, 1.4f, 15f), (ArenaFar, 311f, 61f, 2.3f, 21f), (ArenaFar, 311f, 76f, 2.3f, 21f)])
         {
             float roof = b.RoomOf(room)!.CeilingY;
             b.Scenery($"{room}.flood.{z:0}", room, new Vector3(x - 0.8f, roof - 4.2f, z - 0.3f), new Vector3(x + 0.8f, roof - 4f, z + 0.3f), "lamp_white_glow", 1f);
@@ -288,7 +289,33 @@ public static partial class Underworks
             b.BareLamp($"{room}.flood.{z:0}.light", room, new Vector3(x, roof - 5f, z), FloodLight * bright, reach);
         }
 
-        // Daylight, down the shaft.
-        b.BareLamp("shaft.sun", Shaft, new Vector3(288f, LightY + 1.6f, 121f), Morning * 1.6f, 13f);
+        // The moon, down the shaft: cold, and still the brightest thing at that end of the passage.
+        b.BareLamp("shaft.moon", Shaft, new Vector3(288f, LightY + 1.6f, 121f), Moon * 2.4f, 13f);
+        b.BareLamp("wood.moon", Light, new Vector3(288f, LightY + 2.8f, 126f), Moon, 10f);
+    }
+
+    /// <summary>
+    /// Holes in the roofs over every rope, black all the way up, with a broken edge of rock round each: somewhere for whoever
+    /// comes down to have come from (Gavin, 29 Dec 2026).
+    /// </summary>
+    private static void RopeHoles(LevelBuilder b)
+    {
+        const float half = 0.85f, lip = 0.4f;
+        (string Room, float X, float Z)[] ropes =
+        [
+            (FirstEast, 45.5f, 3.5f), (FirstEast, 50.5f, 9.5f), ("ravine.n", 95f, 14.6f), ("ravine.s", 91f, 38f), ("ravine.n", 106f, 16f), ("ravine.s", 104f, 39f), ("great.pit.n", 199f, 51f), ("great.pit.s", 197f, 82f),
+            ("great.pit.n", 211f, 53f), ("great.pit.s", 211f, 82f), (GreatFar, 219.4f, 66f), (GreatFar, 219.4f, 80f), (ArenaFar, 305.3f, 60.6f), (ArenaFar, 305.3f, 75f), (ArenaFar, 305.4f, 68f),
+        ];
+        for (int i = 0; i < ropes.Length; i++)
+        {
+            (string room, float x, float z) = ropes[i];
+            float roof = b.RoomOf(room)!.CeilingY;
+            b.Scenery($"rope.hole.{i}", room, new Vector3(x - half, roof - 0.05f, z - half), new Vector3(x + half, roof - 0.01f, z + half), "silo_void", 2f);
+            float Hangs(int side) => roof - 0.45f - Chance(i, side + 800) * 0.6f;
+            b.Prop($"rope.hole.{i}.n", room, new Vector3(x - half - lip, Hangs(0), z - half - lip), new Vector3(x + half, roof, z - half), Stone, 2f);
+            b.Prop($"rope.hole.{i}.s", room, new Vector3(x - half, Hangs(1), z + half), new Vector3(x + half + lip, roof, z + half + lip), Stone, 2f);
+            b.Prop($"rope.hole.{i}.w", room, new Vector3(x - half - lip, Hangs(2), z - half), new Vector3(x - half, roof, z + half + lip), Stone, 2f);
+            b.Prop($"rope.hole.{i}.e", room, new Vector3(x + half, Hangs(3), z - half - lip), new Vector3(x + half + lip, roof, z + half), Stone, 2f);
+        }
     }
 }

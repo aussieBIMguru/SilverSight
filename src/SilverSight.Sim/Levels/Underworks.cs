@@ -19,7 +19,7 @@ public static partial class Underworks
     /// <summary>The bay name, and the pad the mission starts at.</summary>
     public const string Bay = "underworks", StartPad = "bay.underworks";
 
-    /// <summary>The heights: the stair's head, the two halves, the corridor's end, daylight, and the bottom of every chasm.</summary>
+    /// <summary>The heights: the stair's head, the two halves, the corridor's end, the wood outside, and the bottom of every chasm.</summary>
     public const float StairY = 0f, UpperY = -4f, LowerY = -8f, ShaftY = -4f, LightY = 4.4f, AbyssY = -56f;
 
     /// <summary>Ids of the first half, in the order they are come to.</summary>
@@ -47,19 +47,19 @@ public static partial class Underworks
 
     private static readonly DoorDef Steel = new(DoorKind.Slide, "door_metal", 0.6f, 0f);
 
-    /// <summary>In the caves: barely enough to see the shape of a place by, and the work lamps stand in pools of their own (Gavin, 29 Dec 2026: "somewhat moody").</summary>
+    /// <summary>In the caves: barely enough to see the shape of a place by, and the work lamps stand in pools of their own (Gavin, 29 Dec 2026: "somewhat moody", and after that "still quite bright").</summary>
     private static RoomDef InRock(RoomDef room) => room with
     {
-        Ambient = new Vector3(0.21f, 0.23f, 0.29f), Fog = new FogDef(new Vector3(0.018f, 0.022f, 0.03f), 12f, 75f), TextureMetres = 4f, LightCell = 2f, Echo = 0.85f,
+        Ambient = new Vector3(0.155f, 0.17f, 0.22f), Fog = new FogDef(new Vector3(0.018f, 0.022f, 0.03f), 12f, 75f), TextureMetres = 4f, LightCell = 2f, Echo = 0.85f,
     };
 
     /// <summary>In a chasm: black before its walls are half way down.</summary>
-    private static RoomDef Deep(RoomDef room) => InRock(room) with { Ambient = new Vector3(0.2f, 0.24f, 0.33f), Fog = new FogDef(new Vector3(0.012f, 0.015f, 0.022f), 8f, 60f), LightCell = 6f, TextureMetres = 5f };
+    private static RoomDef Deep(RoomDef room) => InRock(room) with { Ambient = new Vector3(0.11f, 0.135f, 0.2f), Fog = new FogDef(new Vector3(0.012f, 0.015f, 0.022f), 8f, 60f), LightCell = 6f, TextureMetres = 5f };
 
-    /// <summary>In the finished rooms: lit like an office, and as cheerful.</summary>
+    /// <summary>In the finished rooms: a tube of light here and there, and dim corners between them.</summary>
     private static RoomDef InShelter(RoomDef room) => room with
     {
-        Ambient = new Vector3(0.3f, 0.32f, 0.3f), Fog = new FogDef(new Vector3(0.05f, 0.06f, 0.06f), 14f, 60f), TextureMetres = 3.4f, LightCell = 1.5f, Hum = 0.35f,
+        Ambient = new Vector3(0.16f, 0.18f, 0.175f), Fog = new FogDef(new Vector3(0.05f, 0.06f, 0.06f), 14f, 60f), TextureMetres = 3.4f, LightCell = 1.5f, Hum = 0.35f,
     };
 
     /// <summary>Builds the level. Any trouble the builder had is in <paramref name="problems"/>.</summary>
@@ -77,8 +77,10 @@ public static partial class Underworks
 
         problems = b.Problems;
         LevelDef built = b.Build();
+        NightTuning night = NightTuning.Default;
         return built.Armed(soldiers: Weapons.Arsenal.Krieg.Id) with
         {
+            Sky = new SkyDef(night.Zenith, night.Horizon, LightY - 0.4f, "undergrowth", built.Sky.SkyTexture),
             DeadlyFloors = new DeadlyFloorDef([.. Chasms]) { Message = "IT WAS A LONG WAY DOWN" },
         };
     }

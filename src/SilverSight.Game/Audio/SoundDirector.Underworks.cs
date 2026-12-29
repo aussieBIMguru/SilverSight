@@ -10,7 +10,7 @@ public static partial class Sounds
     /// <summary>A man falling off a rope into the dark: a long cry that drops in pitch and dies away, never landing (Gavin, 29 Dec 2026: "screaming the full way down until they fade out").</summary>
     public const string FallScream = "fall_scream";
 
-    /// <summary>The scream. A first guess, like every sound until it has been heard.</summary>
+    /// <summary>The scream. Heard by Gavin on 29 Dec 2026: "a bit too loud but about right otherwise", so its volume came down from 0.9.</summary>
     public static IReadOnlyList<SfxPreset> Underworks { get; } =
     [
         new SfxPreset(FallScream,
@@ -20,7 +20,7 @@ public static partial class Sounds
             new SynthVoice { Wave = Waveform.Square, Duty = 0.28f, Frequency = 524f, Sweep = 0.715f, Volume = 0.3f, Attack = 0.06f, Decay = 2.4f, Sustain = 0.1f, Hold = 0.1f, Release = 0.6f, VibratoRate = 6.2f, VibratoDepth = 0.7f, Lowpass = 2300f, Highpass = 500f },
             new SynthVoice { Wave = Waveform.Noise, Frequency = 2600f, Volume = 0.16f, Attack = 0.05f, Decay = 1.8f, Sustain = 0.08f, Hold = 0.1f, Release = 0.6f, Lowpass = 2200f },
         ])
-        { Volume = 0.9f, TailSeconds = 1.6f, TailAmount = 0.45f },
+        { Volume = 0.55f, TailSeconds = 1.6f, TailAmount = 0.45f },
     ];
 }
 

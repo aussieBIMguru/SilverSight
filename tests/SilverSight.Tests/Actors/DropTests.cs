@@ -118,6 +118,20 @@ public sealed class DropTests
         Assert.Equal(1, sim.DropsBegun);
     }
 
+    /// <summary>A clearance with fewer men than there are ropes lets down fewer ropes: some hung there with nobody on them (Gavin, 29 Dec 2026).</summary>
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(2, 2)]
+    [InlineData(5, 3)]
+    public void NoRopeComesDownThatNobodyIsComingDown(int men, int ropes)
+    {
+        GameSim sim = Sprung(Shaft(men, ropes: 3, top: 6f));
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.Equal(ropes, sim.Events.Count(e => e.Kind == SimEventKind.DropWarning));
+        Run(sim, 4f);
+        Assert.Equal(ropes, sim.DropRopes.Count);
+    }
+
     [Fact]
     public void WithThePlayerStoodUnderHim_HeStopsShort_AndNeverStopsForGood()
     {

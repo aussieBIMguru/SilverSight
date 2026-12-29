@@ -114,10 +114,9 @@ public sealed class UnderworksPlayTests
         Run(sim, Underworks.ReadyDoorSeconds);
         Assert.False(sim.State.DoorLocked[DoorAt(Underworks.ReadyDoor)]);
 
-        // A vest before Sparrow, on every clearance (Gavin, 29 Dec 2026), and it is the only one there is on the hardest.
-        float before = sim.Vitals.Armour;
-        StandAt(sim, 272.6f, Lower, 62f);
-        Assert.True(sim.Vitals.Armour > before, "no vest in the last room");
+        // A gun before Sparrow, and no vest: there is one in the whole level, about half way (Gavin, 29 Dec 2026).
+        ItemDef vest = Assert.Single(sim.Level.Def.Items, item => item.Kind == ItemKind.Armour);
+        Assert.Equal(Underworks.GuardRoom, vest.Room);
         StandAt(sim, 274.4f, Lower, 62f);
 
         BeatSparrow(sim);
@@ -135,6 +134,24 @@ public sealed class UnderworksPlayTests
 
         Run(sim, 1f);
         Assert.True(sim.Mission.Outcome == MissionOutcome.Complete, string.Join("; ", sim.Mission.Objectives.Select(objective => $"{objective.Id} {sim.Mission.StateOf(objective.Id)}")));
+    }
+
+    /// <summary>The guards' aim makes up for the vests taken out, where there were vests; every rope has a hole in the roof over it; and it is night outside.</summary>
+    [Fact]
+    public void WhatGavinAskedForAfterHisFirstPlay()
+    {
+        Assert.Equal(Difficulty.Find("secret").Accuracy * Underworks.GuardsAimScale, Begin("secret").Guards.Tuning.AccuracyScale, 4);
+        Assert.Equal(Difficulty.Find("covert").Accuracy, Begin("covert").Guards.Tuning.AccuracyScale, 4);
+
+        PropDef[] holes = [.. Built.Def.Props.Where(prop => prop.Texture == "silo_void")];
+        foreach (DropLine line in Built.Def.Mission!.Drops.SelectMany(drop => drop.Lines))
+        {
+            Vector3 foot = Built.FindPad(line.Landing)!.Position;
+            Assert.Contains(holes, hole => foot.X > hole.Min.X && foot.X < hole.Max.X && foot.Z > hole.Min.Z && foot.Z < hole.Max.Z && MathF.Abs(hole.Min.Y - line.TopY) < 0.3f);
+        }
+
+        RoomDef wood = Built.Def.Rooms.Single(room => room.Id == Underworks.Light);
+        Assert.True(wood.OpenSky && wood.Ambient.Length() < 1f && Built.Def.Sky.Horizon.Length() < 0.2f);
     }
 
     private static int DoorAt(Vector2 at) => Devices.DoorNear(Built, at);

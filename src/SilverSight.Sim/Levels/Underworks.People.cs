@@ -68,12 +68,13 @@ public static partial class Underworks
         GuardDef officer = new(GuardKind.Officer), pistol = new() { Gun = "wren9" };
         const string agent = "agent";
 
+        // Agent has nearly all the men Secret Agent has (Gavin, 29 Dec 2026: "quite light on enemies, secret about right"): fewer by one at the ravine, one over the plans and two of Sparrow's.
         // The post at the foot of the stair is empty: they were all sent for as you came down. Two come back in.
         Squad(b, "welcome", "first.nook", 33f, 17f, Welcome, agent, agent);
 
         // The first cavern.
         Man(b, "first.1", FirstWest, 36.5f, 9f, FaceWest);
-        Man(b, "first.2", FirstEast, 47f, 13f, FaceWest, new GuardDef() { From = FromSecret });
+        Man(b, "first.2", FirstEast, 47f, 13f, FaceWest);
         Man(b, "first.3", FirstEast, 52.4f, 0.5f, FaceWest, new GuardDef() { From = FromCovert });
         Man(b, "shelf.1", FirstShelf, 46f, -7f, FaceWest);
         Squad(b, "rope.first", "first.nook", 32f, 15.6f, FirstRopes, agent, agent, FromCovert);
@@ -87,7 +88,7 @@ public static partial class Underworks
         Man(b, "stores.1", Stores, 64f, 18f, FaceNorth);
         Man(b, "relay.1", RelayRoom, 53f, 27.4f, FaceEast, pistol);
         Man(b, "growing.1", Growing, 69f, 30.6f, FaceWest);
-        Man(b, "growing.2", Growing, 75.4f, 24f, FaceSouth, new GuardDef() { From = FromSecret });
+        Man(b, "growing.2", Growing, 75.4f, 24f, FaceSouth);
 
         // The ravine: two on the far side, and ropes with nothing under them, which come down once there is the pier's rock to get behind.
         Man(b, "pier.1", BridgePier, 99.4f, 29.6f, FaceWest, new GuardDef() { From = FromCovert });
@@ -112,13 +113,13 @@ public static partial class Underworks
         Man(b, "pumps.1", Pumps, 134.4f, 69.6f, FaceNorth);
         Man(b, "pumps.2", Pumps, 152.6f, 69f, FaceNorth);
         Man(b, "generators.1", Generators, 170f, 60.6f, FaceWest);
-        Man(b, "generators.2", Generators, 160.4f, 75f, FaceNorth, new GuardDef() { From = FromSecret });
+        Man(b, "generators.2", Generators, 160.4f, 75f, FaceNorth);
         Squad(b, "party.pumps", PumpHole, 124f, 62.4f, PumpParty, agent, agent, FromCovert);
 
         // The great cavern.
         Man(b, "great.1", GreatNear, 189.4f, 57f, FaceWest);
         Man(b, "great.2", GreatIsland, 206f, 72.6f, FaceWest);
-        Man(b, "great.3", GreatFar, 218.4f, 61f, FaceWest, new GuardDef() { From = FromSecret });
+        Man(b, "great.3", GreatFar, 218.4f, 61f, FaceWest);
         Man(b, "great.ledge.1", GreatLedge, 203f, 42.8f, FaceSouth, new GuardDef() { From = FromCovert });
         Man(b, "great.ledge.2", GreatLedge, 211f, 42.8f, FaceSouth, new GuardDef() { From = FromCovert });
         Man(b, CardHolder, GreatFar, 221.6f, 76f, FaceWest, officer with { Carries = CardLevel.Amber, Health = EliteHealth }, Elite);

@@ -61,6 +61,7 @@ public sealed partial class GameSim
                 RunStepMetres = guardTuning.RunStepMetres * senses.StepNoiseScale,
                 DarkBelow = senses.DarkBelow > 0f ? senses.DarkBelow : guardTuning.DarkBelow,
                 LitAbove = senses.LitAbove > 0f ? senses.LitAbove : guardTuning.LitAbove,
+                AccuracyScale = guardTuning.AccuracyScale * (Difficulty.ArmourToFind ? senses.AimScale : 1f),
             };
         }
         _quietShotMetres = level.Def.Mission?.Senses?.QuietShotMetres ?? 0f;

@@ -42,8 +42,8 @@ internal static class UnderworksBots
         Difficulty difficulty = Difficulty.Find(clearance);
         GameSim sim = new(Built, stretch.Start, stretch.Yaw, seed: seed * 97u + 3u, loadout: Bays.LoadoutOf(Built, difficulty), difficulty: difficulty);
 
-        // There is a vest in the stores, before the ravine, and one among the generators, before the great cavern.
-        sim.Vitals.AddArmour(difficulty.ArmourToFind && (name is "the ravine and the cells" or "the great cavern") ? PlayerVitals.MaxArmour : 0f);
+        // The one vest there is comes after the ravine, and before the pumps.
+        sim.Vitals.AddArmour(difficulty.ArmourToFind && name is "the pumps" ? PlayerVitals.MaxArmour : 0f);
 
         // It minds its feet: one that keeps moving from side to side goes off the first bridge it fights on.
         LairFighter bot = new(sim, skill with { Strafes = false }, seed, 2) { PullsTheTrigger = true };
@@ -96,7 +96,7 @@ public sealed class UnderworksCovertStretchTests(ITestOutputHelper output)
     public void EveryStretch_CanBeFoughtOnCovert(string name, int fights, int atLeast) => UnderworksBots.Check(output, name, "covert", "near-perfect", fights, atLeast);
 }
 
-/// <summary>Sparrow, fought by bots who stand still in the open with one vest on.</summary>
+/// <summary>Sparrow, fought by bots who stand still in the open with no vest on.</summary>
 public sealed class UnderworksDuelTests(ITestOutputHelper output)
 {
     [Theory]
@@ -112,14 +112,13 @@ public sealed class UnderworksDuelTests(ITestOutputHelper output)
         Parallel.For(0, fights, new ParallelOptions { MaxDegreeOfParallelism = 4 }, n =>
         {
             Difficulty difficulty = Difficulty.Find(clearance);
-            // By way of the table in the ready room, for the vest and the rifle left there on every clearance.
+            // By way of the table in the ready room, for the rifle left there on every clearance.
             GameSim sim = new(UnderworksBots.Built, new Vector3(274.4f, Underworks.LowerY, 62f), -MathF.PI / 2f, seed: (uint)n * 97u + 3u, loadout: Bays.LoadoutOf(UnderworksBots.Built, difficulty), difficulty: difficulty);
             for (int i = 0; i < 30; i++)
             {
                 sim.Step(PlayerCommand.Idle, 1f / 60f);
             }
 
-            sim.Vitals.AddArmour(PlayerVitals.MaxArmour);
             sim.Player.Place(sim.Level, new Vector3(292.4f, Underworks.LowerY, 67.4f), -MathF.PI / 2f);
             int figure = LairRun.Figure(sim.Level, Underworks.Sparrow), shots = 0, aimed = 0;
             LairDuelBot bot = new(sim, skill with { Strafes = false }, (uint)n + 1u, LairRun.Guard(sim, Underworks.Sparrow));

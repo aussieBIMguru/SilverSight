@@ -122,6 +122,7 @@ public static partial class Underworks
         FurnishMachines(b);
         FurnishLower(b);
         FurnishWorks(b);
+        FurnishBigRooms(b);
         FurnishOutside(b);
     }
 
@@ -278,7 +279,7 @@ public static partial class Underworks
             .Solid(271f, 68.4f, 275f, 68.9f, 0.45f, "slat_timber", 1f).Hang(Wall.East, 69.4f, 1.6f, 0.9f, 2.5f, "symbol_meridian");
     }
 
-    /// <summary>Where the ladder comes up: a wood beyond the mansion's wall, with the sun behind the trees.</summary>
+    /// <summary>Where the ladder comes up: a wood beyond the mansion's wall, at night.</summary>
     private static void FurnishOutside(LevelBuilder b)
     {
         new Fitter(b, Shaft).Show(285.62f, 121.9f, 287f, 121.96f, 0f, 8f, "ivy", 1.4f);

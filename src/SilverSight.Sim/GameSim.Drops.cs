@@ -87,10 +87,16 @@ public sealed partial class GameSim
     private int Drop(DropDef drop)
     {
         float warn = drop.WarnSeconds > 0f ? drop.WarnSeconds : Difficulty.BreachWarnSeconds;
-        int first = _ropesOut.Count, sent = 0;
+        int first = _ropesOut.Count, sent = 0, waiting = 0;
+        for (int g = 0; g < Guards.All.Count; g++)
+        {
+            waiting += Waits(g, drop.Wave) ? 1 : 0;
+        }
+
+        // No more ropes than there are men to come down them: a lower clearance has fewer.
         foreach (DropLine line in drop.Lines)
         {
-            if (Level.FindPad(line.Landing) is PadDef pad)
+            if (_ropesOut.Count - first < waiting && Level.FindPad(line.Landing) is PadDef pad)
             {
                 _ropesOut.Add(new RopeOut(line, pad.Position, line.From is string from ? PropIndex(from) : -1, Seconds + warn - RopesFirstSeconds, drop.Helicopter is string by ? HelicopterIndex(by) : -1));
             }
@@ -99,8 +105,7 @@ public sealed partial class GameSim
         int ropes = _ropesOut.Count - first;
         for (int g = 0; ropes > 0 && g < Guards.All.Count; g++)
         {
-            GuardState guard = Guards.All[g];
-            if (guard.Wave != drop.Wave || guard.Mind != GuardMind.Reserve || Figures.States[guard.Figure].IsDown)
+            if (!Waits(g, drop.Wave))
             {
                 continue;
             }
@@ -130,6 +135,9 @@ public sealed partial class GameSim
         DropsBegun++;
         return sent;
     }
+
+    /// <summary>Whether a man is one of a wave's, and still to be sent.</summary>
+    private bool Waits(int guard, int wave) => Guards.All[guard].Wave == wave && Guards.All[guard].Mind == GuardMind.Reserve && !Figures.States[Guards.All[guard].Figure].IsDown;
 
     /// <summary>Where a rope hangs from now, and the floor under it.</summary>
     private void Foot(RopeOut rope, out Vector3 top, out float floorY, out int room)

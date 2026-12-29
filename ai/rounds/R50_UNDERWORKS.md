@@ -42,7 +42,7 @@
 
 ## Layout
 
-House stair → **entry post** (Stroud's welcome) → first cavern, ropes → **shelter rooms**: bunks, stores, a growing room → ravine and bridge, men hanging on ropes → **cells and the lab** → pump and generator caves → the great cavern → **server room** → ready room (a vest and ammunition) → Sparrow's arena → hidden corridor → ladder to the light.
+House stair → **entry post** (Stroud's welcome) → first cavern, ropes → **shelter rooms**: bunks, stores, a growing room → ravine and bridge, men hanging on ropes → **cells and the lab** → pump and generator caves → the great cavern → **server room** → ready room (guns) → Sparrow's arena → hidden corridor → ladder to the light.
 
 ## Out of scope
 
@@ -120,10 +120,25 @@ AIRPORT and PLANE themselves. Any checkpoint. Unmasking Sparrow.
 
 ## Feedback
 
+**Gavin's first play, 29 Dec 2026** (the build before the dressing above):
+
+| He said | Kind | What was done |
+|---|---|---|
+| "Still quite bright vs moody in what i played" | Tuning | The caves' own light 0.21 → 0.155, the chasms' 0.20 → 0.11, the finished rooms' 0.30 → 0.16; work lamps reach 12.5 → 10.5 m and strips, floodlights and passages are lower. Guards still see as if it were lit (`TheGloomHidesNobody`) |
+| "Some larger rooms a bit sparse, e.g. the torture room" | Design | `Underworks.BigRooms.cs`: the lab has a second couch behind a screen, a trolley, a drip, tape machines, a watcher's desk and a dark window; the planning room has desks and an airliner's cabin marked out in tape and chairs; more in the pumps, generators, ravine and ready room |
+| "Agent felt quite light on enemies, secret about right" | Tuning | Four of Secret's men are on Agent too |
+| "Sometimes rapel ropes drop but noone goes down them" | Bug | Every rope on the list came down however few men there were: four for two men in the great cavern on Agent. Now one for each man at most, in every level (`NoRopeComesDownThatNobodyIsComingDown`, seen to fail first) |
+| "May be worth having gaps/black areas in ceiling where rapels can come down from" | Design | A black hole with a broken rock edge over each of the 15 ropes |
+| "The scream sound is a bit too loud but about right otherwise" | Tuning | Volume 0.9 → 0.55 |
+| "Too much body armor [...] leave the one about halfway, lose the rest for this level" | Design | Five vests → one, in the guards' room by the cells; the one before Sparrow went too (D-416). The guards' aim is × 0.43 on Agent and Secret to make up for it (D-417) |
+| "Its night when you leave not day" | Design | The wood has MANSION's night sky, and the moon comes down the shaft |
+
+**The balance, by 48 whole runs each, before and after:** Secret 16 → 19, Agent 21 → 16; Covert 10 → 12 of 12. Sixteen runs were too few to go by, so the test now does 48. **Not heard:** the scream at its new volume. **Not seen:** any of it moving.
+
 ## Result
 
-Built unattended and reviewed three times (rules and bots; place, story and sound; dressing). `--bay underworks`, or the desk in a Debug build. 4,410 tests pass and one measurement is not run, by design; inside the drawing budget (worst views 2,772 shape and 7,910 flat triangles). Bots that never take cover finish it in one life 7 times in 16 (average, Agent), 4 in 16 (good, Secret) and 9 in 12 (near-perfect, Covert).
+Built unattended and reviewed three times (rules and bots; place, story and sound; dressing). `--bay underworks`, or the desk in a Debug build. Then played once by Gavin, and changed as he asked. 4,414 tests pass and one measurement is not run, by design; inside the drawing budget (worst views 2,772 shape and 8,186 flat triangles). Bots that never take cover finish it in one life 16 times in 48 (average, Agent), 19 in 48 (good, Secret) and 12 in 12 (near-perfect, Covert).
 
 - **Seen, in stills:** every room; the scene; Sparrow; a man on a rope and one falling; the bag on and off; the door in the rock shut and open.
 - **Not seen on screen:** anything moving.
-- **Not heard:** both themes, the 29 clips, the warped voice, the scream.
+- **Not heard by Claude:** both themes, the 29 clips, the warped voice, the scream. Gavin has heard the scream.

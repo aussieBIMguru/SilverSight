@@ -45,7 +45,10 @@ public static partial class Underworks
     public const float SpareGunSeconds = 25f;
 
     /// <summary>The light under which somebody down here is hidden, and over which they are plain to see: both under what the darkest cave has.</summary>
-    public const float SeenDarkBelow = 0.05f, SeenLitAbove = 0.18f;
+    public const float SeenDarkBelow = 0.02f, SeenLitAbove = 0.09f;
+
+    /// <summary>How well they shoot here, against the usual: it makes up for the four vests that were taken out, so that Secret Agent stays as hard as Gavin found it. By bots, not yet played.</summary>
+    public const float GuardsAimScale = 0.43f;
 
     /// <summary>What the fight is made of: how many guards Sparrow is worth, and how seldom one of Sparrow's shots is meant to land. First guesses.</summary>
     public const float SparrowHealthScale = 1.3f, SparrowHitScale = 0.05f, SparrowOutAfterSeconds = 9f;
@@ -61,15 +64,13 @@ public static partial class Underworks
         b.Device(new DeviceDef { Id = Server, Room = Servers, Position = ServerAt, Kind = DeviceKind.PlantSpot, Plant = ItemKind.Copier, Holds = Plans, Needed = true, Armoured = true });
 
         b.Item(BedList, Bunks, new Vector3(73.4f, UpperY + 0.84f, 3.7f), ItemKind.Quest);
-        b.Item("entry.vest", Entry, new Vector3(19.4f, UpperY, 4.4f), ItemKind.Armour);
-        b.Item("stores.vest", Stores, new Vector3(62f, UpperY, 13.4f), ItemKind.Armour);
+
+        // The only vest there is, about half way: there were five, and that was too many (Gavin, 29 Dec 2026).
         b.Item("guardroom.vest", GuardRoom, new Vector3(131f, UpperY, 34.2f), ItemKind.Armour);
-        b.Item("generators.vest", Generators, new Vector3(172.8f, LowerY, 76.6f), ItemKind.Armour);
         b.Weapon("guardroom.rifle", GuardRoom, new Vector3(122.4f, UpperY + 0.8f, 34.4f), "kolt_varga_74");
         b.Weapon("lobby.krieg", Lobby, new Vector3(225.4f, LowerY, 73.2f), "krieg");
 
-        // Before Sparrow, as there is no going back to anything: a vest, on every clearance, and more than enough to shoot (Gavin, 29 Dec 2026).
-        b.Add(new ItemDef("ready.vest", Ready, new Vector3(272.6f, LowerY + 0.95f, 60.9f), ItemKind.Armour) { OnEveryClearance = true });
+        // Before Sparrow, as there is no going back to anything: more than enough to shoot (Gavin, 29 Dec 2026).
         b.Weapon("ready.rifle", Ready, new Vector3(274.4f, LowerY + 0.95f, 60.9f), "kolt_varga_74");
         b.Weapon("ready.krieg", Ready, new Vector3(276f, LowerY + 0.95f, 60.9f), "krieg");
 
@@ -150,7 +151,7 @@ public static partial class Underworks
         SafeRooms = [Landing],
 
         // The gloom is for the eye: down here they know you are coming, and the dark between two lamps hides nobody from them.
-        Senses = new SensesDef { DarkBelow = SeenDarkBelow, LitAbove = SeenLitAbove },
+        Senses = new SensesDef { DarkBelow = SeenDarkBelow, LitAbove = SeenLitAbove, AimScale = GuardsAimScale },
         RadioTakesTurns = true,
 
         // They were told you were coming before you were through the first door.

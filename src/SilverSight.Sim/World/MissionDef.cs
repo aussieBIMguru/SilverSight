@@ -669,6 +669,12 @@ public sealed record HandoverDef(string Who, string Line)
 /// </summary>
 public sealed record SensesDef
 {
+    /// <summary>
+    /// What their chance to hit is multiplied by on clearances where there is armour to find, for a level with less of it lying
+    /// about than it was balanced for (UNDERWORKS). The hardest clearance has none to miss, and is left as it is.
+    /// </summary>
+    public float AimScale { get; init; } = 1f;
+
     /// <summary>How far they see, in metres; 0 for the usual.</summary>
     public float SightMetres { get; init; }
 

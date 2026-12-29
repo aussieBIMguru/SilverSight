@@ -101,7 +101,7 @@ public static partial class Underworks
         b.Link(ArenaFar, AlcoveNorth);
         b.Link(ArenaFar, AlcoveSouth);
 
-        // Behind the south wall: a passage up to a shaft, a ladder, and the first daylight there has been.
+        // Behind the south wall: a passage up to a shaft, a ladder, and the moon at the top of it.
         const float tall = 3.2f;
         b.Box(Hidden, 286.4f, 86.3f, 289.6f, 94f, y, y + tall, Poured, InRock);
         string last = Hidden;
@@ -113,17 +113,17 @@ public static partial class Underworks
             last = piece;
         }
 
-        b.Box(Shaft, 285.6f, 118f, 290.4f, 122f, ShaftY, LightY + 3f, Poured, room => InRock(room) with { Ambient = new Vector3(0.5f, 0.52f, 0.5f) });
-        b.Box(Light, 283f, 122f, 293f, 131f, LightY, LightY + 3f, new RoomLook("hedge", "lawn", "hedge"), Dawn);
+        b.Box(Shaft, 285.6f, 118f, 290.4f, 122f, ShaftY, LightY + 3f, Poured, room => InRock(room) with { Ambient = new Vector3(0.16f, 0.19f, 0.27f) });
+        b.Box(Light, 283f, 122f, 293f, 131f, LightY, LightY + 3f, new RoomLook("hedge", "lawn", "hedge"), AtNight);
         b.Link(last, Shaft, sloping: true);
         b.Link(Shaft, Light);
         b.Ladder("out", Shaft, new Vector2(287.4f, 122f), new Vector2(288.6f, 122f), ShaftY, LightY, "ladder");
         b.Doorway(ArenaNear, Hidden, SecretDoor, 2f, 2.6f, Rock, new DoorDef(DoorKind.Slide, Stone, SecretSlideSeconds, 0f, Locked: true));
     }
 
-    /// <summary>Up in the wood beyond the mansion's wall, with the sun coming up.</summary>
-    private static RoomDef Dawn(RoomDef room) => room with
+    /// <summary>Up in the wood beyond the mansion's wall, on the same night as the dinner (Gavin, 29 Dec 2026): the mansion's own dark.</summary>
+    private static RoomDef AtNight(RoomDef room) => room with
     {
-        OpenSky = true, Ambient = new Vector3(0.95f, 0.86f, 0.72f), Fog = new FogDef(new Vector3(0.86f, 0.76f, 0.62f), 20f, 90f), TextureMetres = 3f, LightCell = 3f,
+        OpenSky = true, Ambient = NightTuning.Default.OutdoorAmbient * 4.6f, Fog = new FogDef(NightTuning.Default.Horizon, 20f, 90f), TextureMetres = 3f, LightCell = 3f,
     };
 }

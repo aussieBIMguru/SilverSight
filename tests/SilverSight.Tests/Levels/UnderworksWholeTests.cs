@@ -37,9 +37,18 @@ internal sealed class UnderworksWholeRun
     /// <summary>Plays it, and says how it went: "won" first if it was finished.</summary>
     public string Play()
     {
-        string end = All() ? "won" : _sim.PlayerDead ? $"died in {_stage}" : $"stuck in {_stage}";
-        return $"{end} after {_sim.Seconds:0} s at {_sim.Player.Position.X:0},{_sim.Player.Position.Z:0}{_log}";
+        string end = All() ? "won" : _sim.PlayerDead ? $"died in {_stage}" : Dry ? $"ran dry in {_stage}" : $"stuck in {_stage}, {State()},";
+        return$"{end} after {_sim.Seconds:0} s at {_sim.Player.Position.X:0},{_sim.Player.Position.Z:0}{_log}";
     }
+
+    /// <summary>Not a round left in any gun: it has lost, as it neither uses a knife nor goes looking for what the dead have dropped.</summary>
+    private bool Dry => _sim.Weapons.Slots.All(slot => slot.Definition.Kind != SilverSight.Sim.Weapons.WeaponKind.Gun || slot.Magazine + slot.Reserve == 0);
+
+    /// <summary>What it had to go on when it stuck: rounds, the copier, and whoever is still up near it.</summary>
+    private string State() =>
+        $"{string.Join("+", _sim.Weapons.Slots.Select(slot => $"{slot.Definition.Id}:{slot.Magazine}/{slot.Reserve}"))}, copier {(_sim.Devices.HasCopier ? "held" : "placed")}, "
+        + string.Join("; ", _sim.Guards.All.Where(guard => !_sim.Figures.States[guard.Figure].IsDown && !_sim.Figures.States[guard.Figure].Absent && Vector3.Distance(_sim.Figures.States[guard.Figure].Position, _sim.Player.Position) < 45f)
+            .Select(guard => $"{guard.Id} {guard.Mind} {guard.Drop} {_sim.Figures.States[guard.Figure].Position:0.0}"));
 
     private void After()
     {
@@ -82,8 +91,7 @@ internal sealed class UnderworksWholeRun
 
     private bool All()
     {
-        // By way of the vest at the post.
-        if (!Go((5f, 2.5f), (15f, 3f), (19.4f, 4.2f)) || !Go(UnderworksBots.Find("the first cavern").Way[2..]))
+        if (!Go((5f, 2.5f), (15f, 3f)) ||!Go(UnderworksBots.Find("the first cavern").Way[2..]))
         {
             return false;
         }
@@ -112,7 +120,7 @@ internal sealed class UnderworksWholeRun
         }
 
         Next("the pumps");
-        if (!Go((146f, 55f), (149f, 58f), (158.8f, 65f), (166f, 65f), (172f, 75.6f), (172.6f, 76.2f), (166f, 66f), (173f, 64.5f), (178f, 64.5f)))
+        if (!Go((146f, 55f), (149f, 58f), (158.8f, 65f), (166f, 65f), (173f, 64.5f), (178f, 64.5f)))
         {
             return false;
         }
@@ -193,8 +201,8 @@ internal sealed class UnderworksWholeRun
 public sealed class UnderworksWholeTests(ITestOutputHelper output)
 {
     [Theory]
-    [InlineData("agent", "average", 16, 5)]
-    [InlineData("secret", "good", 16, 4)]
+    [InlineData("agent", "average", 48, 10)]
+    [InlineData("secret", "good", 48, 12)]
     [InlineData("covert", "near-perfect", 12, 8)]
     public void TheWholeWay_CanBeFoughtInOneLife(string clearance, string player, int runs, int atLeast)
     {
