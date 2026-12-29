@@ -95,10 +95,12 @@ public sealed class PlayerBody
     /// <param name="level">The level.</param>
     /// <param name="offset">How far to go this step.</param>
     /// <param name="belowFloor">How far under a floor the feet may be and still count as in its room: for somebody sat on a machine, whose eyes are lower than a standing body's (ESCAPE).</param>
-    public bool Fly(Level level, Vector3 offset, float belowFloor = Level.BelowFloorTolerance)
+    /// <param name="straighten">How much nearer to standing height somebody who was crouched comes this step, in metres.</param>
+    public bool Fly(Level level, Vector3 offset, float belowFloor = Level.BelowFloorTolerance, float straighten = 0f)
     {
         PreviousPosition = Position;
         PreviousHeight = Height;
+        Height = MathF.Min(_tuning.StandHeight, Height + straighten);
         _previousStepOffset = _stepOffset;
         Grounded = false;
         OnLadder = false;

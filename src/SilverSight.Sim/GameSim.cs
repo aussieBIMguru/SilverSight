@@ -481,11 +481,11 @@ public sealed partial class GameSim
 
     /// <summary>
     /// Walking over a gun on the floor takes it: its magazine as ammunition if the player already carries
-    /// one like it, the gun itself if not.
+    /// one like it, the gun itself if not. Nobody aboard anything leans out for one.
     /// </summary>
     private void PickUpGuns()
     {
-        if (Guards.TakeGunNear(Player.Position, out string gunId) && Arsenal.Find(gunId) is WeaponDefinition found)
+        if (!Boarded && Guards.TakeGunNear(Player.Position, out string gunId) && Arsenal.Find(gunId) is WeaponDefinition found)
         {
             TakeWeapon(found);
         }

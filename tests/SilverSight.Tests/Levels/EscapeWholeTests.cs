@@ -60,9 +60,21 @@ internal sealed class EscapeWholeRun
     public string Play()
     {
         string end = TheCell() && TheBlock() && TheWalls() && TheKeep() && TheHall() && TheChapel() && TheQuarters() && TheShed() ? "won"
-            : Sim.PlayerDead ? $"died in {_stage} ({Sim.CauseOfDeath})" : Sim.Mission.Outcome == MissionOutcome.Failed ? $"failed in {_stage}: {Sim.Mission.EndedBy}" : $"stuck in {_stage}, {State()},";
+            : Sim.PlayerDead ? $"died {(OnTheWalls ? "OUT ON THE WALLS" : "in")} {_stage} ({Sim.CauseOfDeath}; near by {StillUp()})" : Sim.Mission.Outcome == MissionOutcome.Failed ? $"failed in {_stage}: {Sim.Mission.EndedBy}" : $"stuck in {_stage}, {State()},";
         return $"{end} after {Sim.Seconds:0} s at {Sim.Player.Position.X:0.0},{Sim.Player.Position.Z:0.0}{_log}";
     }
+
+    /// <summary>Plays only as far as the keep's door and through it. Empty if they got there; otherwise what happened.</summary>
+    public string PlayToTheKeep() => TheCell() && TheBlock() && TheWalls() && Go(Escape.WallY, (51.4f, 56f)) ? string.Empty
+        : OnTheWalls || !Sim.PlayerDead ? $"{(Sim.PlayerDead ? "died" : "stuck")} in {_stage} at {Sim.Player.Position.X:0.0},{Sim.Player.Position.Z:0.0}; near by {StillUp()}" : string.Empty;
+
+    /// <summary>Which guards are on their feet within 25 m, and the room each is in: who did it.</summary>
+    private string StillUp() => string.Join(", ", Sim.Guards.All.Select(guard => (guard.Figure, Body: Sim.Figures.States[guard.Figure]))
+        .Where(one => !one.Body.IsDown && !one.Body.Absent && one.Body.Room >= 0 && Vector3.Distance(one.Body.Position, Sim.Player.Position) < 25f)
+        .Select(one => $"{Built.Figures[one.Figure].Def.Id} in {Built.Rooms[one.Body.Room].Def.Id}"));
+
+    /// <summary>Whether they are out on the walls now, by the room they are in and not by what they were on their way to.</summary>
+    private bool OnTheWalls => Sim.Player.Room >= 0 && Built.Rooms[Sim.Player.Room].Def.Id is string room && (room.StartsWith("wall", StringComparison.Ordinal) || room.StartsWith("turret", StringComparison.Ordinal));
 
     private string State() =>
         $"{string.Join("; ", Sim.Mission.Objectives.Select(objective => $"{objective.Id} {Sim.Mission.StateOf(objective.Id)}"))}, {string.Join("+", Sim.Weapons.Slots.Select(slot => $"{slot.Definition.Id}:{slot.Magazine}/{slot.Reserve}"))}";
@@ -334,6 +346,22 @@ public sealed class EscapeWholeTests(ITestOutputHelper output)
         Assert.Contains(run.Shown, line => line.Contains("A SECRET BETWEEN SPIES, UNTIL THE TIME IS RIGHT.", StringComparison.Ordinal));
     }
 
+    /// <summary>The walls alone, on the hardest clearance and many times over: one death in thirty got past the whole runs (30 Dec 2026).</summary>
+    [Fact]
+    public void WhoeverKeepsMoving_GetsAcrossTheWalls()
+    {
+        const int Runs = 128;
+        (string Fell, float Least)[] ends = new (string, float)[Runs];
+        Parallel.For(0, Runs, new ParallelOptions { MaxDegreeOfParallelism = 4 }, n =>
+        {
+            EscapeWholeRun run = new("covert", "near-perfect", (uint)n + 1000u);
+            ends[n] = (run.PlayToTheKeep(), run.LeastOnTheWalls);
+        });
+        string all = $"least health {ends.Min(end => end.Least):0}, average {ends.Average(end => end.Least):0}\n{string.Join("\n", ends.Where(end => end.Fell.Length > 0).Select(end => end.Fell))}";
+        output.WriteLine(all);
+        Assert.True(ends.All(end => end.Fell.Length == 0), all);
+    }
+
     [Theory]
     [InlineData("agent", "average", 24, 12)]
     [InlineData("secret", "good", 24, 10)]
@@ -353,8 +381,8 @@ public sealed class EscapeWholeTests(ITestOutputHelper output)
         output.WriteLine(all);
         Assert.DoesNotContain(ends, end => end.StartsWith("stuck", StringComparison.Ordinal));
 
-        // Whoever keeps moving gets across: that stretch is Sparrow's.
-        Assert.DoesNotContain(ends, end => end.StartsWith("died in the walls", StringComparison.Ordinal));
+        // Whoever keeps moving gets across: that stretch is Sparrow's. The keep's door is still on the last of them.
+        Assert.DoesNotContain(ends, end => end.StartsWith("died OUT ON THE WALLS", StringComparison.Ordinal));
         Assert.True(won >= atLeast, all);
     }
 }

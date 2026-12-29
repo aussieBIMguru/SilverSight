@@ -76,7 +76,7 @@ public sealed partial class GameSim
             }
 
             float at = 0f;
-            bool hitPlayer = !PlayerDead && RayHitsPlayer(shot.Origin, shot.Direction, reach, out at);
+            bool hitPlayer = !PlayerDead && !shot.Wide && RayHitsPlayer(shot.Origin, shot.Direction, reach, out at);
 
             // Its streak ends where the round did: on the player, on whoever stepped into it, or on the wall.
             float flew = hitPlayer ? at : hitFigure || hitWorld ? reach : GuardShotRange;

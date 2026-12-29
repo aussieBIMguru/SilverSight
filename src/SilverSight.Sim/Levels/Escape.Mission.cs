@@ -33,7 +33,7 @@ public static partial class Escape
     /// How well they shoot here, against the usual, with one vest in the place; the hardest clearance has none and its own number. The
     /// men on the walls, firing into the blizzard at somebody who has been told to keep moving, hit less again. By bots, not yet played.
     /// </summary>
-    public const float GuardsAimScale = 0.42f, HardestAimScale = 0.44f, WallAim = 0.13f;
+    public const float GuardsAimScale = 0.42f, HardestAimScale = 0.54f, WallAim = 0.13f;
 
     private static MoverDef Parcel => new(Box, ParcelSeconds) { From = new Vector3(0f, 0f, 1.9f), AtSeconds = QuietSeconds, BringsDevices = [Earpiece] };
 
@@ -73,11 +73,14 @@ public static partial class Escape
     /// <summary>What is said before there is a name to put to it.</summary>
     private static RadioCueDef Unknown(string line) => Sparrow(line) with { Caption = "UNKNOWN" };
 
-    /// <summary>A word for each man on the walls. Whole sentences: the speech program babbles for seconds over one or two words on their own.</summary>
+    /// <summary>
+    /// A word for each mark on the walls, in the order they are made. None names a man or a place, since who is next depends on the player.
+    /// Whole sentences: the speech program babbles for seconds over one or two words on their own.
+    /// </summary>
     private static readonly string[] MarkLines =
     [
-        "There's a mark on the first one.", "And a mark on the next.", "I've marked one round the corner.", "There's a mark on the one behind.",
-        "Another mark, so keep going.", "I've marked the one at the door.", "That's a mark on the last of them.",
+        "There's a mark on the first one.", "And a mark on the next.", "I've put a mark on another one.", "That one is marked as well.",
+        "Another mark, so keep going.", "I've marked one more for you.", "That's a mark on the last of them.",
     ];
 
     private const string PlansTaken = "Take those. It's where they run the whole thing from. Somebody at home will want the address.", DoorsUp = "That's the doors. Now the keys, and don't be long about it.",
@@ -126,13 +129,14 @@ public static partial class Escape
         {
             SetUpon = [new SetUponDef(Jailers[0], ["kept.4a", "kept.1a", "kept.1b"]), new SetUponDef(Jailers[1], ["kept.3a", "kept.3b", "kept.7a"])],
         },
-        Overwatch = new OverwatchDef(Rifle, [.. Marks.Select((who, i) => new MarkDef(who, MarkLines[i]))]),
+        Overwatch = new OverwatchDef(Rifle, [.. Marks]) { Lines = MarkLines },
         RideOut = new RideOutDef(OwnSled, WayOut) { Lines = [new RideLine(5f, NobodyKnows), new RideLine(10.5f, Secret)] },
         Parties =
         [
             new PartyDef(NorthParty) { Box = [60f, 5f, 93.3f, 9.4f], Heights = [WallY - 1f, WallY + 1f] },
             new PartyDef(EastParty) { Box = [95f, 16f, 100f, 51.8f], Heights = [WallY - 1f, WallY + 1f] },
             new PartyDef(SouthParty) { Box = [53.3f, 54f, 88f, 58f], Heights = [WallY - 1f, WallY + 1f] },
+            new PartyDef(KeepParty) { Box = [43f, 50f, 53f, 60f], Heights = [WallY - 1f, WallY + 1f] },
             new PartyDef(HallParty) { Box = [8f, 22f, 22f, 46f], Call = "MORE OF THEM, DOWN THE STAIR" },
             new PartyDef(ShedParty) { Box = [-16f, 80f, 0f, 97f], Heights = [ShedY - 1f, ShedY + 1f], Call = "MORE OF THEM, BEHIND YOU" },
         ],

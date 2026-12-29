@@ -35,9 +35,15 @@ public sealed record SetUponDef(string Guard, string[] By);
 /// One man at a time: the light settles on him, the friend says so, and he is shot. It can't miss, and it waits for the player to come on.
 /// </summary>
 /// <param name="From">Where the rifle is. It may be anywhere: nothing between it and a mark is asked about.</param>
-/// <param name="Marks">Those to be shot, in the order they are looked at.</param>
-public sealed record OverwatchDef(Vector3 From, MarkDef[] Marks)
+/// <param name="Marks">The ids of those to be shot, in the order they are looked at.</param>
+public sealed record OverwatchDef(Vector3 From, string[] Marks)
 {
+    /// <summary>
+    /// What the friend says as the light settles: the first for whoever is marked first, and so on, since who that is depends on how the
+    /// player goes. The last is kept for the last of them. Empty for nothing said.
+    /// </summary>
+    public string[] Lines { get; init; } = [];
+
     /// <summary>Seconds the light rests on a man before the shot, and from one shot to the next light. First guesses.</summary>
     public float SettleSeconds { get; init; } = 1.3f;
 
@@ -47,11 +53,6 @@ public sealed record OverwatchDef(Vector3 From, MarkDef[] Marks)
     /// <summary>How near the player must have come to a man for it to be his turn, in metres in plan, where he doesn't say otherwise. A first guess.</summary>
     public float NearMetres { get; init; } = 15f;
 }
-
-/// <summary>One man the friend with the rifle deals with.</summary>
-/// <param name="Who">His id.</param>
-/// <param name="Line">What the friend says as the light settles on him; empty for nothing.</param>
-public sealed record MarkDef(string Who, string Line = "");
 
 /// <summary>
 /// The way out driven from the player's own eyes (ESCAPE; Gavin, 29 Dec 2026: "finishing the mission from the perspective of us driving

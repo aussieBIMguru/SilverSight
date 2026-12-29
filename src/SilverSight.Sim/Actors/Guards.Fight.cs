@@ -14,7 +14,8 @@ namespace SilverSight.Sim.Actors;
 /// <param name="Direction">The way it goes.</param>
 /// <param name="Damage">What it does to the player, after difficulty.</param>
 /// <param name="GunId">The gun.</param>
-public readonly record struct GuardShot(int Guard, Vector3 Origin, Vector3 Direction, float Damage, string GunId);
+/// <param name="Wide">Whether it is sure to miss the player, however near: see <see cref="GuardDef.Aim"/>.</param>
+public readonly record struct GuardShot(int Guard, Vector3 Origin, Vector3 Direction, float Damage, string GunId, bool Wide = false);
 
 // The fight (R6): what a guard who has spotted you does when he can shoot. Classic with better senses:
 // stand, kneel, sidestep, roll, advance. No cover and no flanking.
@@ -299,7 +300,9 @@ public sealed partial class Guards
 
         // A magnum's round is heavier. Not a duellist's: what his rounds do is the duel's own number.
         damage *= guard.HeavyGun && index != _duellist ? Tuning.MagnumDamageScale : 1f;
-        Shots.Add(new GuardShot(index, muzzle, aim, damage, guard.Gun));
+        // Pressed up against you his muzzle is past your side, and a shot aimed to miss hits all the same. Not from one whose aim is
+        // poorer than the rest: on ESCAPE's walls that killed people who were doing as they were told.
+        Shots.Add(new GuardShot(index, muzzle, aim, damage, guard.Gun, Wide: !hit && guard.Def.Aim < 1f));
         events.Add(new SimEvent(SimEventKind.GuardFired, guard.Figure, muzzle, hit ? 1f : 0f, aim, officer ? 0 : 1));
     }
 

@@ -18,6 +18,7 @@ public sealed partial class GameSim
     private const float MarkDamage = 1000f;
 
     private int[]? _markFigures;
+    private int _marksCalled;
     private double _markFrom, _markNextAt;
 
     /// <summary>The man the light is on, as a figure, or −1.</summary>
@@ -51,7 +52,7 @@ public sealed partial class GameSim
             return;
         }
 
-        _markFigures ??= [.. def.Marks.Select(mark => FigureIndex(mark.Who))];
+        _markFigures ??= [.. def.Marks.Select(FigureIndex)];
         if (MarkedFigure >= 0)
         {
             if (Figures.States[MarkedFigure].IsDown)
@@ -92,13 +93,26 @@ public sealed partial class GameSim
             MarkedFigure = figure;
             _markFrom = Seconds;
             Events.Add(new SimEvent(SimEventKind.Marked, figure, MarkChest(figure)));
-            if (def.Marks[i].Line.Length > 0)
+            if (def.Lines.Length > 0)
             {
-                SayNow(def.Marks[i].Line);
+                SayNow(def.Lines[MarksLeft() <= 1 ? ^1 : Math.Min(_marksCalled, Math.Max(0, def.Lines.Length - 2))]);
             }
 
+            _marksCalled++;
             return;
         }
+    }
+
+    /// <summary>How many of them are still on their feet, whether they have come out yet or not.</summary>
+    private int MarksLeft()
+    {
+        int left = 0;
+        foreach (int figure in _markFigures!)
+        {
+            left += figure >= 0 && !Figures.States[figure].IsDown ? 1 : 0;
+        }
+
+        return left;
     }
 
     /// <summary>Says something over the radio at once, over whatever is being said on it.</summary>

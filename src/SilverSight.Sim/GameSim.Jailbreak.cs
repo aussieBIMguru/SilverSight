@@ -19,7 +19,7 @@ public sealed partial class GameSim
     /// <summary>True from the step the cells are let go.</summary>
     public bool CellsOpen { get; private set; }
 
-    /// <summary>Whether a guard's round is let pass a prisoner: they run across everybody's fire, and none of them is shot for it.</summary>
+    /// <summary>Whether a guard's round does a prisoner no harm: they run across everybody's fire, and none of them is shot for it. It stops there all the same.</summary>
     private bool JailbreakSpares(int figure) => Level.Def.Mission?.Jailbreak is not null && Guards.GuardOf(figure) < 0;
 
     private void StepJailbreak()

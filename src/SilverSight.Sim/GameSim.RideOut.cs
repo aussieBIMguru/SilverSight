@@ -1,4 +1,5 @@
 using System.Numerics;
+using SilverSight.Sim.Actors;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Gear;
 using SilverSight.Sim.World;
@@ -20,6 +21,12 @@ public sealed partial class GameSim
 
     /// <summary>Where the view tilts as they go, in radians. A first guess.</summary>
     private const float RidePitch = -0.06f;
+
+    /// <summary>How fast somebody who was crouched straightens up to sit on it, in metres a second. A first guess.</summary>
+    private const float StraightensSpeed = 1.5f;
+
+    /// <summary>How near its middle somebody must be to be knocked down by it, in metres, and how fast it must be going, in metres a second. First guesses.</summary>
+    private const float RunsDownMetres = 1.3f, RunsDownSpeed = 1.5f;
 
     /// <summary>How many short pieces each stretch of the way is measured in.</summary>
     private const int RidePieces = 24;
@@ -79,8 +86,15 @@ public sealed partial class GameSim
     private bool StepRideOut(bool usePressed, float stepSeconds)
     {
         RidePrompt = UsePrompt.None;
-        if (Level.Def.Mission?.RideOut is not RideOutDef def || RideOver)
+        if (Level.Def.Mission?.RideOut is not RideOutDef def)
         {
+            return false;
+        }
+
+        if (RideOver)
+        {
+            // Stopped where it is, so that the view between one step and the next is still too.
+            Player.Fly(Level, Vector3.Zero, belowFloor: SatLowerMetres * 2f);
             return false;
         }
 
@@ -125,11 +139,58 @@ public sealed partial class GameSim
         _rideFrom = Player.Position;
         _rideYaw = SledYaw(hull);
         MeasureWay(def);
+        OpenTheWay();
         Devices.LeaveScreen();
         Weapons.StartHolstered();
         RidePrompt = UsePrompt.None;
         Events.Add(new SimEvent(SimEventKind.RideBegan, hull, middle));
         return true;
+    }
+
+    /// <summary>Whether the way passes within a metre and a half of a point in plan.</summary>
+    private bool OnTheWay(Vector2 at)
+    {
+        foreach (Vector3 point in _wayLine)
+        {
+            if (Vector2.DistanceSquared(new Vector2(point.X, point.Z), at) < 1.5f * 1.5f)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>A door on the way that the mission has opened, and somebody has shut again since, goes up once more.</summary>
+    private void OpenTheWay()
+    {
+        UnlockDef[] unlocks = Level.Def.Mission?.Unlocks ?? [];
+        for (int i = 0; i < unlocks.Length; i++)
+        {
+            int door = unlocks[i].Opens && _unlocked?[i] == true ? Devices.DoorNear(Level, unlocks[i].Door, unlocks[i].Y) : -1;
+            if (door >= 0 && OnTheWay(unlocks[i].Door) && Doors.Phase(door) is DoorPhase.Closed or DoorPhase.Closing)
+            {
+                Doors.Use(door, Events);
+            }
+        }
+    }
+
+    /// <summary>Whoever stands in the machine's way is knocked down by it. It is on nobody's record, like the rest of the scene.</summary>
+    private void RunDown(Vector3 at)
+    {
+        if (_rideSpeed < RunsDownSpeed)
+        {
+            return;
+        }
+
+        foreach (GuardState guard in Guards.All)
+        {
+            FigureState body = Figures.States[guard.Figure];
+            if (!body.IsDown && !body.Absent && Vector3.DistanceSquared(body.Position, at) < RunsDownMetres * RunsDownMetres)
+            {
+                KillFigure(guard.Figure);
+            }
+        }
     }
 
     private float SledYaw(int prop)
@@ -198,7 +259,8 @@ public sealed partial class GameSim
 
         Vector3 seat = at + new Vector3(MathF.Sin(_rideYaw), 0f, MathF.Cos(_rideYaw)) * SatBackMetres - Vector3.UnitY * SatLowerMetres;
         float on = Smooth(Math.Clamp(RidingSeconds / def.MountSeconds, 0f, 1f));
-        Player.Fly(Level, Vector3.Lerp(_rideFrom, seat, on) - Player.Position, belowFloor: SatLowerMetres * 2f);
+        Player.Fly(Level, Vector3.Lerp(_rideFrom, seat, on) - Player.Position, belowFloor: SatLowerMetres * 2f, straighten: StraightensSpeed * stepSeconds);
+        RunDown(at);
         Player.TurnTowards(_rideYaw, RidePitch, RideTurnRadians * stepSeconds);
         LightTheWay();
 

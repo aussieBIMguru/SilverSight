@@ -133,7 +133,7 @@ Mission 14. Driving the snowmobile yourself. A chase on it. Any checkpoint.
   - Every number is a first guess. **Nothing has been seen on screen yet,** and the snowmobile has no model of its own.
 - **30 Dec 2026, P1 and P2 done, and most of P3's dressing.** The castle is lit and furnished (`Escape.Furnish.cs`, `Escape.Outside.cs`), the snowmobiles have their own model, whole and wrecked, and the garrison has alpine coats and hats. Seen in stills.
   - *Whole runs by bots* (`EscapeWholeTests`), wins in one life: Agent/average 20 of 24, Secret/good 14 of 24, Covert/near-perfect 28 of 32. Every objective can be met on each clearance. A bot takes about three to four minutes.
-  - *The walls:* a player who keeps moving was shot dead there on the two harder clearances. Those seven men now have an aim of their own (`GuardDef.Aim`), and nobody who keeps moving has died there in 80 runs.
+  - *The walls:* a player who keeps moving was shot dead there on the two harder clearances. Those seven men now have an aim of their own (`GuardDef.Aim`), and nobody who keeps moving has died there in 80 runs. *(Not so: see the review of the code, below. The test went by what the bot was on its way to, not by where it was.)*
   - *Found in the first pictures, and fixed with a test each:* a player riding out could still be shot; and the whiteout was announced to somebody locked in a cell. SUMMIT keeps its warning as it was (`BlizzardDef.WarnsIndoors`).
   - `wood_dark` is a pine wood at night and not dark timber: the castle's oak is a new texture, `oak_beams`.
   - The full suite: 4,900 tests, none failed, one not run by design.
@@ -143,6 +143,22 @@ Mission 14. Driving the snowmobile yourself. A chase on it. Any checkpoint.
   - *Seen:* the laser and the shot, a wrecked snowmobile, the open garage, the register, the mark.
   - *Bench, Release:* the walls and the road drew 31,000 flat triangles of 20,000 until the scenery was cut coarser for its light (`SceneryCell`). Now inside both budgets, 15,342 flat and 3,692 shape at worst; worst p99 0.81 ms of 16.7.
   - **Not heard by anybody:** the theme, the horn, the crowd, the engine, the rifle, the box, and every new voice line.
+- **30 Dec 2026, the review of the code: ten things, all fixed,** each with a test (`EscapeReviewTests` unless said).
+
+  | Found | Done |
+  |---|---|
+  | The garage door could be shut again by hand, and the ride went out through it | A door on the way that the mission opened goes up again as you get on |
+  | Got on while crouched, the whole ride was seen from inside the machine | You sit up |
+  | The machine shook against the view at speed, by up to 0.23 m | It is drawn in time with the eye |
+  | The guard room's man came out on the last wall and killed there | He comes in by the far door once you are in the room |
+  | One of the men on the walls, pressed up against you, hit with the shots he was meant to miss with | His misses miss at any distance (`GuardShot.Wide`). `EscapeWholeTests` now crosses the walls 128 times on Covert: nobody dies, least health 36 |
+  | "The last of them" could be said with more to come | The words go by the order of marking and not by the man; three lines reworded, none names a place |
+  | From one turret the other was clear through a whiteout | A room seen across open sky is seen through its weather (`PortalView.SeenAcrossOpenSky`; `EscapeSystemsTests`) |
+  | Guns were picked up from the seat | Not once aboard |
+  | The ride went through anybody left in the way | They are knocked down, on nobody's record |
+  | The view would shake if the last picture was held | It is still |
+
+  - Bots after it: Agent/average 22 of 24, Secret/good 20 of 24, Covert/near-perfect 32 of 32. The garrison's aim on Covert is up from 0.44 to 0.54 for that, which the bot doesn't notice: it shoots first.
 
 ## Feedback
 

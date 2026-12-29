@@ -366,6 +366,7 @@ public sealed partial class GamePresenter : IDisposable
         _level.NightVision = request.FirstPerson ? sim.GogglesDown : 0f;
         DrawFeed(sim, request.Look);
         _level.WithTheEye = (sim.Jumping || sim.Boarded) && request.FirstPerson ? camera.Eye - sim.ViewEye : N.Vector3.Zero;
+        _snowmobiles.WithTheEye = _level.WithTheEye;
         _level.Draw(target, camera, request.Look, _lights, sim.Seconds, sim.Figures, _effects, fieldOfView, sim.Guards, sim.Devices, sim.Thrown, sim.Weapons);
         int triangles = _level.TriangleCount;
 

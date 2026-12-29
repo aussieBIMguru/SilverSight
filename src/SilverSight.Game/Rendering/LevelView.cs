@@ -325,7 +325,6 @@ public sealed class LevelView : IDisposable
         Projection = projection.ToXna();
 
         _portals.Flood(_level, _state, camera.Eye, camera.Room, view * projection);
-        _eyeRoom = camera.Room;
 
         Fog eyeFog = camera.Room >= 0
             ? Murky(_level.Rooms[camera.Room].Def.Fog.ToFog(), camera.Room)
@@ -566,18 +565,15 @@ public sealed class LevelView : IDisposable
     private Fog FogOf(int room)
     {
         Fog own = _level.Rooms[room].Def.Fog.ToFog();
-        return Murky(_level.Rooms[room].Def.OpenSky ? Lit(own) : Whitened(own, WhiteTo(_level, _eyeRoom, room, Whiteout)), room);
+        return Murky(_level.Rooms[room].Def.OpenSky ? Lit(own) : Whitened(own, WhiteTo(_level, _portals, room, Whiteout)), room);
     }
 
-    /// <summary>The room the picture is seen from, as an index, or −1.</summary>
-    private int _eyeRoom = -1;
-
     /// <summary>
-    /// How much of a whiteout lies between the eye and a room: all of it to any room out of doors, and all of it to an indoor one seen from out
-    /// there. A lit doorway stood out clear through ESCAPE's until this was so. From indoors, the rooms round you have none. Pure.
+    /// How much of a whiteout lies between the eye and a room: all of it to any room out of doors, and all of it to an indoor one seen from or
+    /// across there. A lit doorway stood out clear through ESCAPE's until this was so. From indoors, the rooms round you have none. Pure.
     /// </summary>
-    public static float WhiteTo(Level level, int eyeRoom, int room, float whiteout) =>
-        level.Rooms[room].Def.OpenSky || (eyeRoom >= 0 && level.Rooms[eyeRoom].Def.OpenSky) ? whiteout : 0f;
+    public static float WhiteTo(Level level, PortalView inView, int room, float whiteout) =>
+        level.Rooms[room].Def.OpenSky || inView.SeenAcrossOpenSky(room) ? whiteout : 0f;
 
     /// <summary>A room's fog with any steam in it, and any smoke in it or on the way to it.</summary>
     private Fog Murky(Fog own, int room) =>

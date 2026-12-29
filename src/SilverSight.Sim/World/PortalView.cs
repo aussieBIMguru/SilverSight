@@ -49,6 +49,7 @@ public sealed class PortalView
     private bool[] _seen = [];
     private bool[] _queued = [];
     private float[] _veils = [];
+    private bool[] _outside = [];
 
     /// <summary>Rooms in view, nearest first, after <see cref="Flood"/>.</summary>
     public IReadOnlyList<int> Visible => _visible;
@@ -68,6 +69,9 @@ public sealed class PortalView
     /// </summary>
     public float VeilOver(int room) => room >= 0 && room < _veils.Length ? _veils[room] : 0f;
 
+    /// <summary>True if a room is in view only across a room under open sky, the eye's own among them: whatever the weather is doing out there lies between.</summary>
+    public bool SeenAcrossOpenSky(int room) => room >= 0 && room < _outside.Length && _outside[room];
+
     /// <summary>Finds the rooms in view.</summary>
     /// <param name="level">The level.</param>
     /// <param name="state">Door positions: a shut door hides what is behind it. Null treats doors as open.</param>
@@ -83,8 +87,10 @@ public sealed class PortalView
             _queued = new bool[count];
             _windows = new ScreenRect[count];
             _veils = new float[count];
+            _outside = new bool[count];
         }
 
+        Array.Clear(_outside);
         Array.Clear(_veils);
         Array.Clear(_seen);
         Array.Clear(_queued);
@@ -138,6 +144,7 @@ public sealed class PortalView
             _queued[roomIndex] = false;
             ScreenRect window = _windows[roomIndex];
             float veil = MathF.Max(_veils[roomIndex], state?.Smoke[roomIndex] ?? 0f);
+            bool outside = _outside[roomIndex] || level.Rooms[roomIndex].Def.OpenSky;
 
             foreach (int portalIndex in level.Rooms[roomIndex].Portals)
             {
@@ -166,13 +173,13 @@ public sealed class PortalView
                     continue;
                 }
 
-                if (_seen[next] && _windows[next].Contains(through) && _veils[next] <= veil)
+                if (_seen[next] && _windows[next].Contains(through) && _veils[next] <= veil && (outside || !_outside[next]))
                 {
                     continue;
                 }
 
-                // New, or seen through a wider window or thinner smoke than before: look again from there.
-                Add(level, next, through, veil);
+                // New, or seen through a wider window or thinner smoke than before, or all under a roof: look again from there.
+                Add(level, next, through, veil, outside);
                 if (!_queued[next])
                 {
                     _queue.Enqueue(next);
@@ -182,8 +189,9 @@ public sealed class PortalView
         }
     }
 
-    private void Add(Level level, int room, ScreenRect window, float veil = 0f)
+    private void Add(Level level, int room, ScreenRect window, float veil = 0f, bool outside = false)
     {
+        _outside[room] = _seen[room] ? _outside[room] && outside : outside;
         _veils[room] = _seen[room] ? MathF.Min(_veils[room], veil) : veil;
         if (_seen[room])
         {

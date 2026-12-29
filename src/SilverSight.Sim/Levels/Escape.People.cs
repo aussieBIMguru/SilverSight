@@ -17,8 +17,8 @@ public static partial class Escape
     /// <summary>Those kept in the other cells: a cell, and who is in it.</summary>
     public static IReadOnlyList<string> Prisoners { get; } = [.. Enumerable.Range(0, 7).SelectMany(cell => cell % 2 == 0 ? (string[])[$"kept.{cell + 1}a", $"kept.{cell + 1}b"] : [$"kept.{cell + 1}a"])];
 
-    /// <summary>The waves: who comes at you on each of the three walls, who follows you into the hall, and who comes to the shed.</summary>
-    private const int NorthParty = SiegeDef.FirstWave, EastParty = NorthParty + 1, SouthParty = NorthParty + 2, HallParty = NorthParty + 3, ShedParty = NorthParty + 4;
+    /// <summary>The waves: who comes at you on each of the three walls, who follows you into the hall, who comes to the shed, and who meets you in the guard room.</summary>
+    private const int NorthParty = SiegeDef.FirstWave, EastParty = NorthParty + 1, SouthParty = NorthParty + 2, HallParty = NorthParty + 3, ShedParty = NorthParty + 4, KeepParty = NorthParty + 5;
 
     /// <summary>The men on the walls, in the order they are looked at: two on the first, three on the second, two on the last.</summary>
     public static IReadOnlyList<string> Marks { get; } = ["wall.1", "wall.2", "wall.3", "wall.4", "wall.5", "wall.6", "wall.7"];
@@ -90,8 +90,9 @@ public static partial class Escape
     {
         GuardDef officer = new(GuardKind.Officer), secret = new() { From = FromSecret }, covert = new() { From = FromCovert };
 
-        // The keep's upper floor.
-        Man(b, "guardroom.1", GuardRoom, 45f, 58f, FaceEast);
+        // The keep's upper floor. The first of them comes in at the far door once you are in: stood in the guard room, he went out onto the
+        // last wall at the noise, where nobody else shoots straight, and killed there (30 Dec 2026).
+        Man(b, "guardroom.1", Gallery, 40.6f, 53.6f, FaceSouth, new GuardDef(Wave: KeepParty, Hidden: true));
         Man(b, "gallery.1", Gallery, 39f, 48f, FaceSouth);
         Man(b, "gallery.2", Gallery, 41f, 37f, FaceSouth);
         Man(b, "gallery.3", Gallery, 38.4f, 30f, FaceSouth, secret);

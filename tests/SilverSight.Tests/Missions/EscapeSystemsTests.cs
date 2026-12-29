@@ -210,7 +210,7 @@ public sealed class EscapeSystemsTests(ITestOutputHelper output)
     }
 
     /// <summary>Out on the first of the walls, with the crowd gone, running east.</summary>
-    private static GameSim OnTheWall(Difficulty? difficulty = null)
+    internal static GameSim OnTheWall(Difficulty? difficulty = null)
     {
         GameSim sim = WithTheDoorsOpen(difficulty);
         Run(sim, 6f);
@@ -267,12 +267,17 @@ public sealed class EscapeSystemsTests(ITestOutputHelper output)
     }
 
     /// <summary>At the machine with everything done but the ride, or with one thing left.</summary>
-    private static GameSim AtTheMachine(bool withTheKey = true)
+    internal static GameSim AtTheMachine(bool withTheKey = true, string spare = "")
     {
         GameSim sim = WithTheDoorsOpen();
         Run(sim, 6f);
         foreach (GuardState guard in sim.Guards.All)
         {
+            if (sim.Level.Figures[guard.Figure].Def.Id == spare)
+            {
+                continue;
+            }
+
             sim.Figures.Hurt(guard.Figure, 1000f, sim.Seconds, sim.Events);
         }
 
@@ -361,11 +366,23 @@ public sealed class EscapeSystemsTests(ITestOutputHelper output)
     public void AWhiteout_LiesBetweenTheWall_AndTheRoomAtTheEndOfIt()
     {
         Level level = Level.Build(Escape.Build());
-        int wall = level.RoomIndex(Escape.WallNorth), turret = level.RoomIndex(Escape.TurretNorth), cell = level.RoomIndex(Escape.Cell), block = level.RoomIndex(Escape.Block);
-        Assert.Equal(1f, SilverSight.Game.Rendering.LevelView.WhiteTo(level, wall, turret, 1f));
-        Assert.Equal(1f, SilverSight.Game.Rendering.LevelView.WhiteTo(level, turret, wall, 1f));
-        Assert.Equal(0f, SilverSight.Game.Rendering.LevelView.WhiteTo(level, cell, block, 1f));
-        Assert.Equal(0f, SilverSight.Game.Rendering.LevelView.WhiteTo(level, -1, block, 1f));
+        float White(Vector3 eye, Vector3 towards, string from, string to)
+        {
+            PortalView view = new();
+            view.Flood(level, null, eye, level.RoomIndex(from), Matrix4x4.CreateLookAt(eye, towards, Vector3.UnitY) * Matrix4x4.CreatePerspectiveFieldOfView(1.2f, 1.7f, 0.05f, 400f));
+            Assert.True(view.IsVisible(level.RoomIndex(to)), $"{to} is not in view from {from}");
+            return SilverSight.Game.Rendering.LevelView.WhiteTo(level, view, level.RoomIndex(to), 1f);
+        }
+
+        Vector3 wall = new(70f, Escape.WallY + 1.6f, 7.2f), north = new(97.6f, Escape.WallY + 1.6f, 9f), south = new(97.6f, Escape.WallY + 1.6f, 54f);
+        Assert.Equal(1f, White(wall, wall + Vector3.UnitX, Escape.WallNorth, Escape.TurretNorth));
+        Assert.Equal(1f, White(north, south, Escape.TurretNorth, Escape.WallEast));
+
+        // Both under a roof, with the whole of the open wall between (the review of 30 Dec 2026).
+        Assert.Equal(1f, White(north, south, Escape.TurretNorth, Escape.TurretSouth));
+        Assert.Equal(0f, White(north, south, Escape.TurretNorth, Escape.TurretNorth));
+        Vector3 cell = new(3.5f, Escape.CellY + 1.6f, 7f);
+        Assert.Equal(0f, White(cell, cell + Vector3.UnitZ, Escape.Cell, Escape.Block));
     }
 
     /// <summary>The others burn one at a time, and never take yours with them.</summary>

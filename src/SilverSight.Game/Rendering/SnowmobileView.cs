@@ -38,6 +38,15 @@ public sealed class SnowmobileView : IDisposable
         _wreck = Made(Wreck());
     }
 
+    /// <summary>How far the eye is drawn from where the last step left it, for the machine being ridden; see <see cref="GearView.WithTheEye"/>.</summary>
+    public N.Vector3 WithTheEye { get; set; }
+
+    /// <summary>
+    /// Where a machine is drawn. One under way keeps time with the eye of whoever is on it, which is drawn between steps: without that it
+    /// shook against the view by up to a step's travel, 0.23 m at full speed. Pure.
+    /// </summary>
+    public static N.Vector3 DrawnAt(N.Vector3 foot, bool underWay, N.Vector3 withTheEye) => underWay ? foot + withTheEye : foot;
+
     /// <summary>Takes from the sim where each is. Called before every redraw.</summary>
     public void Read(GameSim sim)
     {
@@ -55,6 +64,7 @@ public sealed class SnowmobileView : IDisposable
         for (int i = 0; i < _now.Length; i++)
         {
             Now now = _now[i];
+            now = now with { At = DrawnAt(now.At, now.UnderWay, WithTheEye) };
             N.Vector3 middle = now.At + N.Vector3.UnitY * 0.6f;
             int room = N.Vector3.Distance(middle, eye) < SeenMetres ? level.FindRoom(middle) : -1;
             if (room < 0 || !inView.IsVisible(room))
