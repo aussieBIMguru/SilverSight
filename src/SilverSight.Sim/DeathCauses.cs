@@ -9,6 +9,9 @@ public static class DeathCauses
     /// <summary>A grenade, a bomb, a barrel, or the place itself going up.</summary>
     public const string Blast = "BLAST";
 
+    /// <summary>The aeroplane they were in, brought down by a grenade (Gavin's words).</summary>
+    public const string PlaneExplosion = "PLANE EXPLOSION";
+
     /// <summary>A train on its line, and the works car on LAIR's rail.</summary>
     public const string Train = "TRAIN", WorksCar = "WORKS CAR";
 

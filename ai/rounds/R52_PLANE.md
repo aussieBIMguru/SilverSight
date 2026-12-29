@@ -119,6 +119,16 @@ RETREAT and CELLS. Flying the plane. Shots through the hull (they do nothing, an
 
 ## Feedback
 
+**First play, 29 Dec 2026: "almost perfect".**
+
+| He said | Kind | Done |
+|---|---|---|
+| "force perspective to the front when you come in cockpit, person needs to be behind us" | Design | From the moment you are in, the controls are gone: you are walked to between the seats and turned to the window, and stay so (`TakenDef.Stand`, `LooksAt`). The voice is always from behind (D-458) |
+| "make cockpit controls look a bit cleaner/neater" | Design | One busy picture was on everything. Now plain grey, with a six-dial panel for each pilot, the engines' dials between them, four levers and a block of switches overhead, all in line. The control columns are lower, clear of the dials |
+| "when the grenade goes off, it needs to cause a chain reaction blast first then we die. Death cause is Plane explosion" | Design | Seven more blasts fore and aft, closing in, quicker and quicker; the last is where you stand, 2.2 s after the first. Nothing else can kill you meanwhile. The form says PLANE EXPLOSION (D-459, `GameSim.PlaneLost.cs`) |
+
+Seen as stills: the flight deck from five places, and the chain at nine moments. Not seen moving, and not heard: the turn to the front, and the chain's sound. The form with its new cause was not looked at.
+
 ## Result
 
-Built and reviewed; waiting for Gavin to play it. `--bay plane`, or the desk in a Debug build. `--bay plane.grenade` has AIRPORT's grenade aboard.
+Built, reviewed and played once ("almost perfect"); his three points are in, for him to see. `--bay plane`, or the desk in a Debug build. `--bay plane.grenade` has AIRPORT's grenade aboard.

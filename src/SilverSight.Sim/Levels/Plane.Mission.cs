@@ -161,7 +161,7 @@ public static partial class Plane
         BadgesNotOffered = [BadgeKind.NeverSeen, BadgeKind.NoKills],
         Cabin = Aboard(posts),
         Stay = new StayDef(Computer, Cabin) { Radio = [StayLine, StayAgainLine] },
-        Taken = new TakenDef(FlightDeck, VoiceBehind, [.. LastWords]) { Door = DeckDoor, HoldsSeconds = LastWords[0].At, EndSeconds = 23f },
+        Taken = new TakenDef(FlightDeck, VoiceBehind, [.. LastWords]) { Door = DeckDoor, Stand = new Vector2(132.4f, 0f), LooksAt = new Vector3(134.9f, UpperY + 1.3f, 0f), HoldsSeconds = LastWords[0].At, EndSeconds = 23f },
         Parties = [.. CabinWaveSeconds.Select((seconds, wave) => new PartyDef(CabinFirst + wave) { AfterPlanting = Computer, AfterSeconds = seconds, Call = wave == 0 ? "BOTH DOORS" : string.Empty })],
         Unlocks =
         [

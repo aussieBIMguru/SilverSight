@@ -187,6 +187,12 @@ public sealed partial class GameSim
     /// <param name="cause">What to call it if it kills (<see cref="DeathCauses"/>).</param>
     private void HurtPlayer(float damage, Vector3 towardsHarm, Vector3 point, bool wound = true, string cause = DeathCauses.Gunfire)
     {
+        if (LosingThePlane && cause != DeathCauses.PlaneExplosion)
+        {
+            // The plane is what kills them, and only once it has all gone up.
+            return;
+        }
+
         if (Jumping || CourseClosing)
         {
             // It is won, and only the last word is still being said (TRIAL).

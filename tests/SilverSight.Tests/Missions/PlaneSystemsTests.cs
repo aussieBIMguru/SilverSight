@@ -293,6 +293,69 @@ public sealed class PlaneSystemsTests(ITestOutputHelper output)
         Assert.Contains("YOU BLEW UP THE PLANE YOU WERE IN", sim.Messages);
     }
 
+    /// <summary>Gavin: "when the grenade goes off, it needs to cause a chain reaction blast first then we die. Death cause is Plane explosion".</summary>
+    [Theory]
+    [InlineData(64f, 72f)]
+    [InlineData(64f, 65f)]
+    [InlineData(132.4f, 100f)]
+    public void ABlast_SetsOffAChain_AndOnlyTheLastOfItKills(float standing, float blast)
+    {
+        GameSim sim = NewSim(grenade: true);
+        Put(sim, standing, 0f);
+        sim.Step(PlayerCommand.Idle, Step);
+        int before = sim.Explosions;
+        sim.Explode(new Vector3(blast, Plane.UpperY + 1f, 0f), 6f, 200f);
+        Assert.True(sim.LosingThePlane);
+        float health = sim.Vitals.Health, lasted = 0f;
+        int seen = 0;
+        while (!sim.PlayerDead && lasted < 10f)
+        {
+            seen = sim.Explosions - before;
+            Assert.Equal(health, sim.Vitals.Health);
+            sim.Step(PlayerCommand.Idle, Step);
+            lasted += Step;
+        }
+
+        output.WriteLine($"{seen} blasts, dead after {lasted:0.00} s of {sim.CauseOfDeath}");
+        Assert.True(seen >= 8, $"only {seen} before the end");
+        Assert.Equal(GameSim.PlaneLostSeconds, lasted, 0.1f);
+        Assert.Equal("PLANE EXPLOSION", sim.CauseOfDeath);
+        Assert.Single(sim.Messages, line => line == "YOU BLEW UP THE PLANE YOU WERE IN");
+    }
+
+    /// <summary>Gavin: "force perspective to the front when you come in cockpit, person needs to be behind us". Whatever is pressed, from the doorway on.</summary>
+    [Theory]
+    [InlineData(130.7f, 0f, -90f)]
+    [InlineData(130.7f, 0.3f, 90f)]
+    [InlineData(131.4f, -1.4f, 180f)]
+    public void ComingIn_YouFaceTheFront_AndTheVoiceIsBehindYou(float x, float z, float yaw)
+    {
+        GameSim sim = NewSim();
+        HackTheDoor(sim);
+        Wait(sim, 11f);
+        Put(sim, x, z, yaw);
+        Vector3? from = null;
+        for (int i = 0; i < 60 * 14; i++)
+        {
+            sim.Step(PlayerCommand.Idle with { Move = new Vector2(0f, -1f), LookYaw = 0.1f, LookPitch = 0.05f, Buttons = CommandButtons.Fire }, Step);
+            if (sim.TakenSeconds > 1.5f)
+            {
+                Assert.True(sim.Player.Forward.X > 0.95f, $"facing {sim.Player.Forward} at {sim.TakenSeconds:0.0} s");
+            }
+
+            foreach (SpokenLine line in sim.Guards.Spoken.Where(line => line.Story))
+            {
+                from ??= line.Position;
+                Assert.True(line.Position.X < sim.Player.Position.X - 1f);
+            }
+
+            sim.Guards.Spoken.Clear();
+        }
+
+        Assert.NotNull(from);
+        Assert.InRange(Vector2.Distance(new Vector2(sim.Player.Position.X, sim.Player.Position.Z), new Vector2(132.4f, 0f)), 0f, 0.25f);
+    }
+
     /// <summary>Gavin: "leaving the room resets that countdown and Quill saying he needs us to stay close to the computer".</summary>
     [Fact]
     public void TheCopyStartsAgain_IfYouLeaveTheRoom()

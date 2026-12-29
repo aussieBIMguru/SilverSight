@@ -2,6 +2,7 @@ using System.Numerics;
 using SilverSight.Sim.Actors;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Gear;
+using SilverSight.Sim.Input;
 using SilverSight.Sim.Missions;
 using SilverSight.Sim.World;
 
@@ -64,6 +65,7 @@ public sealed partial class GameSim
 
     private void StepCabin(float stepSeconds)
     {
+        StepLosingThePlane(stepSeconds);
         StepStay(stepSeconds);
         StepTaken(stepSeconds);
         if (Level.Def.Mission?.Cabin is { Holders.Length: > 0 } dugIn)
@@ -83,15 +85,6 @@ public sealed partial class GameSim
         if (Level.Def.Mission?.Cabin is { ShoutsAtPin: true } cabin)
         {
             Guards.ShoutAtPin(SeenPlayer(), cabin.ShoutMetres);
-        }
-    }
-
-    /// <summary>Something has gone off: in the air that is the end of it, however far away it was.</summary>
-    private void LoseThePlane()
-    {
-        if (Level.Def.Mission?.Cabin?.LostToBlast is { Length: > 0 } why && !PlayerDead)
-        {
-            KillPlayer(why, Vector3.UnitY, DeathCauses.Blast);
         }
     }
 
@@ -307,6 +300,32 @@ public sealed partial class GameSim
         return -1f;
     }
 
+    /// <summary>How fast the view is brought round to the front, in degrees a second. A first guess.</summary>
+    private const float TakenTurnDegreesPerSecond = 220f;
+
+    /// <summary>How hard they walk to where they are to stand (1 is a run), and how near is there, in metres. First guesses.</summary>
+    private const float TakenWalk = 0.5f, TakenThereMetres = 0.12f;
+
+    /// <summary>What the body does once the player has come in to be taken, in place of what they press: walks to the spot, and stands.</summary>
+    private PlayerCommand WalkedIn()
+    {
+        if (Taken || Level.Def.Mission?.Taken is not TakenDef def)
+        {
+            return PlayerCommand.Idle;
+        }
+
+        Vector2 to = def.Stand - new Vector2(Player.Position.X, Player.Position.Z);
+        if (to.Length() < TakenThereMetres)
+        {
+            return PlayerCommand.Idle;
+        }
+
+        // Turned from the world's directions to the player's own: right, and ahead.
+        to = Vector2.Normalize(to) * TakenWalk;
+        (float sin, float cos) = MathF.SinCos(Player.Yaw);
+        return PlayerCommand.Idle with { Move = new Vector2(to.X * cos - to.Y * sin, -to.X * sin - to.Y * cos) };
+    }
+
     private void StepTaken(float stepSeconds)
     {
         if (Level.Def.Mission?.Taken is not TakenDef def || TakenOver || PlayerDead)
@@ -340,6 +359,9 @@ public sealed partial class GameSim
         }
 
         TakenSeconds += stepSeconds;
+
+        // Eyes front from the moment they are in: whoever is behind them is never seen.
+        TurnPlayerTo(def.LooksAt, TakenTurnDegreesPerSecond, stepSeconds);
 
         // Shut as soon as the player is out of the doorway, and not to be opened again.
         int door = Gear.Devices.DoorNear(Level, def.Door, Player.Position.Y);

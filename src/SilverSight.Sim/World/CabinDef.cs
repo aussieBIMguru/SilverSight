@@ -104,7 +104,8 @@ public sealed record StayDef(string Device, string Room)
 
 /// <summary>
 /// A mission that ends with the player taken (PLANE). They come into a room when there is nothing else left to do, and find
-/// nobody. A few seconds later somebody speaks behind them, and nothing they press does anything. It counts as completed.
+/// nobody. From there nothing they press does anything: they are walked in, facing the front, and a few seconds later somebody
+/// speaks behind them. It counts as completed.
 /// </summary>
 /// <param name="Room">The room.</param>
 /// <param name="Speaker">The id of the figure who speaks. Never seen: they are not there to be drawn, hit or walked into.</param>
@@ -114,7 +115,13 @@ public sealed record TakenDef(string Room, string Speaker, TakenLine[] Lines)
     /// <summary>The way in, as a point in plan: shut behind the player as they are spoken to.</summary>
     public Vector2 Door { get; init; }
 
-    /// <summary>Seconds in the room before the controls are gone: at the first word.</summary>
+    /// <summary>Where they are walked to as they come in, as a point in plan, and what they are turned to look at: away from whoever speaks.</summary>
+    public Vector2 Stand { get; init; }
+
+    /// <inheritdoc cref="Stand"/>
+    public Vector3 LooksAt { get; init; }
+
+    /// <summary>Seconds in the room before the gun goes down: at the first word.</summary>
     public float HoldsSeconds { get; init; } = 4.5f;
 
     /// <summary>Seconds in the room until it is over.</summary>

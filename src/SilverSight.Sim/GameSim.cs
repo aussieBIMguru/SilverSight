@@ -241,7 +241,8 @@ public sealed partial class GameSim
         // Once the player is down nothing they press does anything; the world goes on without them.
         // Nor in a mission's staged last moment (GameSim.Finale.cs), nor under a parachute (GameSim.Jump.cs).
         // Nor once they are aboard a plane (GameSim.Boarding.cs).
-        PlayerCommand input = PlayerDead || FinaleHolds || Jumping || Boarded || Taken ? PlayerCommand.Idle : command;
+        // From coming in to be taken, they are walked to where they are to stand (GameSim.Cabin.cs).
+        PlayerCommand input = PlayerDead || FinaleHolds || Jumping || Boarded ? PlayerCommand.Idle : TakenBegun ? WalkedIn() : command;
         DeadSeconds = PlayerDead ? DeadSeconds + stepSeconds : 0f;
         ShowInventory = input.IsHeld(CommandButtons.Inventory);
         StepBlasts(input, stepSeconds);

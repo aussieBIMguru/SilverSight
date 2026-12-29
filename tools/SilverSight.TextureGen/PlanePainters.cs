@@ -209,39 +209,107 @@ internal static class PlanePainters
         return canvas.Quantise([steel, gap, light, red, vent]);
     }
 
-    /// <summary>The flight deck's instruments: rows of round dials and lit figures on black, and an artificial horizon.</summary>
-    public static Canvas Cockpit()
+    private static readonly Rgba DeckFace = C(0x262B30), DeckEdge = C(0x3E464C), DeckRim = C(0x6A7278), DeckDial = C(0x0A0E10), DeckWhite = C(0xDCDCC8), DeckGreen = C(0x58D888), DeckAmber = C(0xE8A83C);
+
+    /// <summary>What the flight deck's instruments are set into: plain grey sheet, a seam round it, a screw to each corner.</summary>
+    public static Canvas CockpitShell()
     {
-        Rgba face = C(0x1C2024), rim = C(0x5A6268), dial = C(0x0C1012), white = C(0xDCDCC8), green = C(0x58D888), amber = C(0xE8A83C), sky = C(0x3A78A8), earth = C(0x8A5A34);
-        Canvas canvas = new(S, S, face);
-        for (int row = 0; row < 3; row++)
+        Rgba sheet = C(0x3C4248), seam = C(0x2A2F34), light = C(0x4A5158);
+        Canvas canvas = new Canvas(S, S).Paint((x, y) => x == 0 || y == 0 ? seam : x == 1 || y == 1 ? light : sheet);
+        foreach ((int x, int y) in ((int, int)[])[(5, 5), (57, 5), (5, 57), (57, 57)])
         {
-            for (int column = 0; column < 4; column++)
+            canvas.Rect(x, y, 2, 2, seam);
+        }
+
+        return canvas.Quantise([sheet, seam, light]);
+    }
+
+    /// <summary>One pilot's panel: six instruments in two rows of three, the horizon at the top in the middle, and a row of lamps under them.</summary>
+    public static Canvas CockpitFlight()
+    {
+        Rgba sky = C(0x3A78A8), earth = C(0x8A5A34);
+        Canvas canvas = DeckPanel();
+        for (int i = 0; i < 6; i++)
+        {
+            int x = 12 + i % 3 * 20, y = 15 + i / 3 * 22;
+            Instrument(canvas, x, y, 9, i switch { 0 => 2, 2 => 1, 3 => 0, 4 => 0, _ => 2 });
+            if (i == 1)
             {
-                float x = 8f + column * 16f, y = 9f + row * 18f;
-                canvas.Disc(x, y, 7f, rim).Disc(x, y, 6f, dial);
-                if (row == 1 && column == 1)
-                {
-                    canvas.Rect((int)x - 4, (int)y - 4, 9, 5, sky).Rect((int)x - 4, (int)y + 1, 9, 4, earth).Rect((int)x - 4, (int)y, 9, 1, white);
-                    continue;
-                }
-
-                float turn = Noise.Hash(column, row, 5230) * MathF.Tau;
-                for (int step = 0; step < 5; step++)
-                {
-                    canvas.Rect((int)(x + MathF.Cos(turn) * step), (int)(y + MathF.Sin(turn) * step), 1, 1, step > 3 ? amber : white);
-                }
-
-                canvas.Rect((int)x - 4, (int)y, 1, 1, green).Rect((int)x + 4, (int)y, 1, 1, green).Rect((int)x, (int)y - 5, 1, 1, green);
+                canvas.Disc(x, y, 8f, sky).Change((px, py, was) => py > y && was == sky ? earth : was).Rect(x - 7, y, 14, 1, DeckWhite).Rect(x - 1, y - 1, 2, 2, DeckAmber);
             }
         }
 
-        for (int i = 0; i < 10; i++)
+        return Lamps(canvas, 55, 5).Quantise([DeckFace, DeckEdge, DeckRim, DeckDial, DeckWhite, DeckGreen, DeckAmber, sky, earth]);
+    }
+
+    /// <summary>The engines' panel: a column of three dials to each of four engines, every needle at the same mark, as they should be.</summary>
+    public static Canvas CockpitEngines()
+    {
+        Canvas canvas = DeckPanel();
+        for (int i = 0; i < 12; i++)
         {
-            canvas.Rect(3 + i * 6, 58, 4, 2, Noise.Hash(i, 0, 5231) > 0.7f ? amber : green);
+            Instrument(canvas, 11 + i % 4 * 14, 12 + i / 4 * 15, 6, 1);
         }
 
-        return canvas.Quantise([face, rim, dial, white, green, amber, sky, earth]);
+        return Lamps(canvas, 55, 4).Quantise([DeckFace, DeckEdge, DeckRim, DeckDial, DeckWhite, DeckGreen, DeckAmber]);
+    }
+
+    /// <summary>The top of the pedestal: four levers side by side in their slots, all set alike.</summary>
+    public static Canvas CockpitLevers()
+    {
+        Canvas canvas = DeckPanel();
+        for (int i = 0; i < 4; i++)
+        {
+            // Drawn on its side: on the top of a box the picture's width runs fore and aft.
+            int y = 11 + i * 12;
+            canvas.Rect(8, y + 1, 48, 4, DeckDial).Rect(34, y - 1, 7, 8, DeckRim).Rect(39, y - 1, 2, 8, DeckWhite);
+        }
+
+        return canvas.Quantise([DeckFace, DeckEdge, DeckRim, DeckDial, DeckWhite]);
+    }
+
+    /// <summary>The switches overhead: rows of six, all thrown the same way, a green lamp over each and a line between the rows.</summary>
+    public static Canvas CockpitSwitches()
+    {
+        Canvas canvas = DeckPanel();
+        for (int i = 0; i < 24; i++)
+        {
+            // On its side, as the levers are.
+            int x = 6 + i / 6 * 14, y = 9 + i % 6 * 9;
+            canvas.Rect(x, y, 2, 2, DeckGreen).Rect(x + 4, y - 1, 6, 4, DeckDial).Rect(x + 4, y, 3, 2, DeckWhite);
+        }
+
+        for (int row = 1; row < 4; row++)
+        {
+            canvas.Rect(3 + row * 14, 5, 1, 54, DeckEdge);
+        }
+
+        return canvas.Quantise([DeckFace, DeckEdge, DeckDial, DeckWhite, DeckGreen]);
+    }
+
+    /// <summary>A dark panel with a paler edge, for instruments to go on.</summary>
+    private static Canvas DeckPanel() => new Canvas(S, S).Paint((x, y) => x < 2 || y < 2 || x > 61 || y > 61 ? DeckEdge : DeckFace);
+
+    /// <summary>One round instrument, with a white needle a number of eighths of a turn round from straight up.</summary>
+    private static void Instrument(Canvas canvas, int x, int y, int radius, int eighths)
+    {
+        canvas.Disc(x, y, radius, DeckRim).Disc(x, y, radius - 1f, DeckDial);
+        (float sin, float cos) = MathF.SinCos(eighths * MathF.PI / 4f);
+        for (int step = 0; step < radius - 2; step++)
+        {
+            canvas.Rect((int)MathF.Round(x + sin * step), (int)MathF.Round(y - cos * step), 1, 1, DeckWhite);
+        }
+    }
+
+    /// <summary>A row of green lamps, evenly spaced across the panel.</summary>
+    private static Canvas Lamps(Canvas canvas, int y, int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            canvas.Rect((int)(S * (i + 0.5f) / count) - 2, y, 4, 2, DeckGreen);
+        }
+
+        return canvas;
     }
 
     /// <summary>The panel that works the doors: a plan of the aeroplane, a lamp to each door, and three levers under it.</summary>

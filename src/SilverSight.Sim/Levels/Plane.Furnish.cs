@@ -154,12 +154,21 @@ public static partial class Plane
     private static void FurnishDeck(LevelBuilder b)
     {
         Fitter deck = new(b, FlightDeck);
-        deck.Solid(134.9f, -2.3f, 135.95f, 2.3f, 0.95f, "cockpit_panel_glow", 1.2f).Solid(134.2f, -0.35f, 134.9f, 0.35f, 0.8f, "cockpit_panel_glow", 0.8f).Show(133f, -2.3f, 135.9f, 2.3f, 2.3f, 2.5f, "cockpit_panel_glow", 1.2f)
+
+        // Plain grey, with the instruments set into it: one panel to each pilot, the engines' between them, levers under that, switches overhead.
+        deck.Solid(134.9f, -2.3f, 135.95f, 2.3f, 1.03f, "cockpit_shell", 1f).Show(134.76f, -2.3f, 134.9f, 2.3f, 1.0f, 1.06f, "gun_black", 0.6f).Show(134.87f, -0.38f, 134.9f, 0.38f, 0.23f, 0.99f, "cockpit_engines_glow", 0.76f)
+            .Solid(134.2f, -0.35f, 134.87f, 0.35f, 0.6f, "cockpit_shell", 0.7f).Show(134.24f, -0.3f, 134.84f, 0.3f, 0.6f, 0.62f, "cockpit_levers_glow", 0.6f)
+            .Show(133f, -2.3f, 135.9f, 2.3f, 2.3f, 2.5f, "cockpit_shell", 1f).Show(133.6f, -0.6f, 134.8f, 0.6f, 2.27f, 2.3f, "cockpit_switches_glow", 1.2f)
             .Hang(Wall.North, 132f, 2.4f, 0f, 2f, "avionics", 1f, 0.4f).Hang(Wall.South, 132f, 2.4f, 0.8f, 2f, "avionics", 1f, 0.3f);
         foreach (float z in (float[])[-1.15f, 1.15f])
         {
+            deck.Show(134.87f, z - 0.38f, 134.9f, z + 0.38f, 0.23f, 0.99f, "cockpit_flight_glow", 0.76f);
             deck.Solid(133.3f, z - 0.34f, 133.95f, z + 0.34f, 0.5f, "seat_blue", 0.7f).Show(133.2f, z - 0.34f, 133.34f, z + 0.34f, 0.5f, 1.3f, "seat_blue", 0.7f)
-                .Show(134.55f, z - 0.05f, 134.65f, z + 0.05f, 0.4f, 0.95f, "gun_black", 0.3f).Show(134.52f, z - 0.24f, 134.62f, z + 0.24f, 0.95f, 1.08f, "gun_black", 0.4f);
+
+
+                // The wheel is low and slim: it must not hide the horizon behind it.
+                .Show(134.57f, z - 0.03f, 134.63f, z + 0.03f, 0f, 0.5f, "gun_steel", 0.3f).Show(134.55f, z - 0.17f, 134.61f, z + 0.17f, 0.46f, 0.51f, "gun_black", 0.4f)
+                .Show(134.55f, z - 0.2f, 134.61f, z - 0.15f, 0.46f, 0.62f, "gun_black", 0.4f).Show(134.55f, z + 0.15f, 134.61f, z + 0.2f, 0.46f, 0.62f, "gun_black", 0.4f);
         }
     }
 
