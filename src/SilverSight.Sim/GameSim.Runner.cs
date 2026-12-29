@@ -18,7 +18,10 @@ public sealed partial class GameSim
     /// <summary>How near one of his places he has to be to have come to it, in metres.</summary>
     public const float RunnerArrivesMetres = 0.7f;
 
-    private int _runner = -1, _runnerStop = -1, _runnerShots;
+    /// <summary>How far past a door he is when he slams it, in metres.</summary>
+    public const float RunnerPastDoorMetres = 0.9f;
+
+    private int _runner = -1, _runnerStop = -1, _runnerShutFor = -1, _runnerShots;
     private bool _runnerWaits, _runnerDrawn, _runnerHitSaid, _runnerForPlane;
     private double _runnerSince, _runnerLimit;
     private bool[]? _runnerDoorShut;
@@ -138,6 +141,12 @@ public sealed partial class GameSim
 
         if (!_runnerWaits)
         {
+            // He slams it as he goes through, not from the far end of the room: somebody close behind would be past it by then.
+            if (stop.Shuts && stop.Opens is Vector2 way && Vector2.Distance(Flat(body.Position), Flat(pad.Position)) < Vector2.Distance(way, Flat(pad.Position)) - RunnerPastDoorMetres)
+            {
+                ShutBehindRunner(stop, pad);
+            }
+
             bool there = Vector3.Distance(body.Position, pad.Position) < RunnerArrivesMetres;
             if (!there && Seconds < _runnerLimit)
             {
@@ -187,20 +196,24 @@ public sealed partial class GameSim
         }
     }
 
+    private static Vector2 Flat(Vector3 at) => new(at.X, at.Z);
+
     /// <summary>The door he came by, shut and barred behind him: but not on a player who is already through it.</summary>
     private void ShutBehindRunner(RunnerStopDef stop, PadDef pad)
     {
-        if (!stop.Shuts || stop.Opens is not Vector2 at || Devices.DoorNear(Level, at, stop.DoorY) is not (>= 0 and int door))
+        // Once: it may have been let go again before he has got to where he is going.
+        if (!stop.Shuts || _runnerShutFor == _runnerStop || stop.Opens is not Vector2 at || Devices.DoorNear(Level, at, stop.DoorY) is not (>= 0 and int door))
         {
             return;
         }
 
-        Vector2 player = new(Player.Position.X, Player.Position.Z), his = new(pad.Position.X, pad.Position.Z);
+        Vector2 player = Flat(Player.Position), his = Flat(pad.Position);
         if (Vector2.Distance(player, his) < Vector2.Distance(at, his) + 1.5f)
         {
             return;
         }
 
+        _runnerShutFor = _runnerStop;
         State.DoorLocked[door] = State.DoorBarred[door] = true;
         if (Doors.Phase(door) is DoorPhase.Open or DoorPhase.Opening)
         {
@@ -209,6 +222,32 @@ public sealed partial class GameSim
 
         _runnerDoorShut![_runnerStop] = true;
         _runnerDoorDue![_runnerStop] = Seconds + stop.ShutSeconds;
+        string said = StillToDo(stop) ? stop.ShutUntilRadio : stop.ShutRadio;
+        if (said.Length > 0)
+        {
+            Messages.Add(Mission.RadioPrefix + said.ToUpperInvariant());
+        }
+    }
+
+    /// <summary>Whether what a shut door waits for is one of the mission's at this clearance, and not done yet.</summary>
+    private bool StillToDo(RunnerStopDef stop) => stop.ShutUntil is string id && Mission.Has(id) && Mission.StateOf(id) != ObjectiveState.Done;
+
+    /// <summary>Whether anything a door of his waits for is still to be done, on whichever side of that door the player is.</summary>
+    private bool RunnerLeavesUndone
+    {
+        get
+        {
+            RunnerStopDef[] stops = Hunt?.Runner?.Stops ?? [];
+            for (int i = 0; i < stops.Length; i++)
+            {
+                if (stops[i].Shuts && StillToDo(stops[i]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
     }
 
     private void StepRunnerDoors(RunnerDef runner)
@@ -221,9 +260,7 @@ public sealed partial class GameSim
                 continue;
             }
 
-            // Not one of the mission's at this clearance: only the wait counts.
-            bool waits = stop.ShutUntil is string id && Mission.Has(id) && Mission.StateOf(id) != ObjectiveState.Done;
-            if (Seconds < _runnerDoorDue![i] || waits)
+            if (Seconds < _runnerDoorDue![i] || StillToDo(stop))
             {
                 continue;
             }

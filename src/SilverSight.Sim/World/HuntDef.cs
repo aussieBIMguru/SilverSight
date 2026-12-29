@@ -17,6 +17,12 @@ public sealed record HuntDef(string Tool, WantedDef[] Wanted)
     /// <summary>Ids of props that can be scanned as faces can: the couriers' marked bags.</summary>
     public string[] Bags { get; init; } = [];
 
+    /// <summary>The id of an objective that must be done before any face can be scanned, or null; and what the screen says until then.</summary>
+    public string? After { get; init; }
+
+    /// <inheritdoc cref="After"/>
+    public string NotYet { get; init; } = "NOT YET";
+
     /// <summary>How far off the radar feels metal, in metres.</summary>
     public float RadarMetres { get; init; } = 26f;
 
@@ -102,6 +108,12 @@ public sealed record RunnerStopDef(string Pad, params string[] Until)
 
     /// <inheritdoc cref="Shuts"/>
     public string? ShutUntil { get; init; }
+
+    /// <summary>What is said over the radio as it shuts: where only the wait counts, and while <see cref="ShutUntil"/> is still to do. Empty for nothing.</summary>
+    public string ShutRadio { get; init; } = string.Empty;
+
+    /// <inheritdoc cref="ShutRadio"/>
+    public string ShutUntilRadio { get; init; } = string.Empty;
 
     /// <summary>What the screen says when it lets go.</summary>
     public string OpenMessage { get; init; } = string.Empty;

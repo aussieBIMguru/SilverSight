@@ -253,6 +253,9 @@ public sealed record RadioCueDef(string Line)
     /// <summary>True to say it once a man has fallen from a rope over a drop (<see cref="DropLine.HangsAtY"/>), <see cref="AfterSeconds"/> after the first of them (UNDERWORKS).</summary>
     public bool WhenFallen { get; init; }
 
+    /// <summary>True to say it once the plane has begun to roll (<see cref="BoardingDef"/>), which is when it was first seen (AIRPORT).</summary>
+    public bool WhenPlaneRolls { get; init; }
+
     /// <summary>
     /// With <see cref="WhenDone"/>: seconds after it was first seen done before the line is said (SUBWAY's man behind his eleven
     /// locks). With <see cref="OnlyAfter"/>: the soonest it may be said after that, wherever it is said (UNDERWORKS' corridor).

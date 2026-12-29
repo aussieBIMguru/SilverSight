@@ -381,7 +381,7 @@ public sealed class AirportSystemsTests
             Objectives = undone
                 ? [new ObjectiveDef("item", ObjectiveKind.Reach, "Back to the shed") { Targets = ["shed"], After = "board" }, new ObjectiveDef("board", ObjectiveKind.Board, "Board it")]
                 : [new ObjectiveDef("board", ObjectiveKind.Board, "Board it")],
-            Boarding = new BoardingDef(["field"], "plane.", "ramp.", new Vector3(20f, 0f, 35f), new Vector3(20f, 1.6f, 40f)) { GoneMetres = 60f },
+            Boarding = new BoardingDef(["field"], "plane.", "ramp.", new Vector3(20f, 0f, 35f), new Vector3(20f, 1.6f, 40f)) { GoneSeconds = [24f] },
         };
         return new GameSim(TestLevels.Built(b), new Vector3(5f, 0f, 5f), MathF.PI, loadout: [Arsenal.Scanner], guardTuning: Quiet);
     }

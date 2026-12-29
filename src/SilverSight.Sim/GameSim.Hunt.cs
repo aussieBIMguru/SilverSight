@@ -135,6 +135,13 @@ public sealed partial class GameSim
         _wantedStage = new WantedStage[hunt.Wanted.Length];
         _wantedSince = new double[hunt.Wanted.Length];
         _wantedReplied = new bool[hunt.Wanted.Length];
+
+        // One who had been frightened by a glimpse of a gun would crouch or run for good, and could never be scanned.
+        foreach (Person person in People.All)
+        {
+            person.Unafraid |= Array.IndexOf(_wanted, person.Figure) >= 0;
+        }
+
         SetUpRadar(hunt);
     }
 
@@ -144,6 +151,12 @@ public sealed partial class GameSim
         if (Mission.Stats.CiviliansHarmed > 0)
         {
             FrightenThePublic(hunt, "YOU HURT SOMEBODY");
+            return;
+        }
+
+        // He has a pistol out himself: whoever goes for their own in the second before he fires has done the right thing.
+        if (_runnerDrawn)
+        {
             return;
         }
 

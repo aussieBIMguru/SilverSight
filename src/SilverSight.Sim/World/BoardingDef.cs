@@ -4,14 +4,14 @@ namespace SilverSight.Sim.World;
 
 /// <summary>
 /// A plane that is already moving, to be got aboard by its ramp (AIRPORT; Gavin, 29 Dec 2026). It heads south, its ramp to the
-/// north, and gathers speed from the moment the player comes out onto the field. Reaching the ramp ends the player's part: they
+/// north, from the moment the player is out on the field and has seen it. Reaching the ramp ends the player's part: they
 /// are taken up it and turned to look back while the ground falls away and the ramp comes up. Miss it and the mission is over.
 /// </summary>
 /// <remarks>
 /// Rooms can't move, so the plane is only looked at: scenery drawn shifted (<see cref="LevelState.PropShift"/>), its ramp swung on
 /// its hinge (<see cref="LevelState.PropTilt"/>). Every number is a first guess until played.
 /// </remarks>
-/// <param name="Rooms">Ids of rooms: it starts to move when the player first stands in one.</param>
+/// <param name="Rooms">Ids of rooms: it starts to move once the player stands in one and looks its way, or soon after if they never do.</param>
 /// <param name="Plane">What the ids of the props it is made of start with.</param>
 /// <param name="Ramp">What the ids of the ramp's props start with. They are laid flat at the hold's height, running north from the hinge.</param>
 /// <param name="Foot">The middle of the ramp's foot on the ground, before the plane has moved.</param>
@@ -24,14 +24,14 @@ public sealed record BoardingDef(string[] Rooms, string Plane, string Ramp, Vect
     /// </summary>
     public float BuiltAbove { get; init; } = 30f;
 
-    /// <summary>How fast it goes when it starts, in metres a second, by clearance, easiest first; and how much faster it gets each second.</summary>
-    public float[] Speed { get; init; } = [2f, 2.1f, 2.2f];
+    /// <summary>
+    /// How fast it taxis, in metres a second, by clearance, easiest first. It keeps to that: one that gathered speed could be out of
+    /// reach with forty seconds still showing, and nobody who had stopped to shoot could know it.
+    /// </summary>
+    public float[] Speed { get; init; } = [2f, 2.2f, 2.4f];
 
-    /// <inheritdoc cref="Speed"/>
-    public float[] Quickens { get; init; } = [0.05f, 0.07f, 0.09f];
-
-    /// <summary>How far it goes before it is gone for good, in metres.</summary>
-    public float GoneMetres { get; init; } = 170f;
+    /// <summary>Seconds from when it starts until it opens up and is gone, by clearance: what the screen counts down, and the last moment to be at the ramp.</summary>
+    public float[] GoneSeconds { get; init; } = [48f, 42f, 38f];
 
     /// <summary>How near the ramp's foot counts as aboard: metres either side of its middle, and metres along.</summary>
     public float ReachAcross { get; init; } = 2.2f;
@@ -71,6 +71,9 @@ public sealed record BoardingDef(string[] Rooms, string Plane, string Ramp, Vect
 
     /// <summary>What the count at the top of the screen is called, and why the mission ended if it runs out.</summary>
     public string Label { get; init; } = "TAKE-OFF";
+
+    /// <summary>What the screen says to somebody who has come out with something still to do behind them: the plane stays where it is until they have been back.</summary>
+    public string NotYet { get; init; } = "NOT YET: SOMETHING IS LEFT TO DO INSIDE";
 
     /// <inheritdoc cref="Label"/>
     public string MissedWhy { get; init; } = "THE PLANE WENT WITHOUT YOU";

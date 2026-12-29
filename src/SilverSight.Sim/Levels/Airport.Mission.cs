@@ -67,24 +67,28 @@ public static partial class Airport
     private static RadioCueDef[] Cues =>
     [
         Hask("You are a passenger this morning, Eaglet, and a dull one. Nothing comes out of that case.") with { Rooms = [Forecourt], NotBefore = 1f },
-        Quill("It has to go through their scanner, which knows a gun when it sees one. I can blind the thing, but only for a few seconds at a time.") with { Rooms = [CheckIn, CustomsNear], UnlessDone = "case" },
-        Quill("There is the belt. Watch my count, and put the case in the tray while the scanner is blind.") with { Rooms = [CustomsNear], UnlessDone = "case" },
+        Quill("It has to go through their machine, which knows a gun when it sees one. I can blind the thing, but only for a few seconds at a time.") with { Rooms = [CheckIn, CustomsNear], UnlessDone = "case" },
+        Quill("There is the belt. Watch my count, and put the case in the tray when it says now.") with { Rooms = [CustomsNear], UnlessDone = "case" },
         Quill("As far as that machine knows, you are carrying four shirts and a book about otters.") with { WhenDone = "case", AfterSeconds = 3f },
         // Said wherever the player has got to by the time there is room for them: without the second nobody knows what the beeps mean.
         Hask("There are three armed couriers in that crowd. Find them, and customs will do the rest.") with { Rooms = Waiting, OnlyAfter = "case", UnlessDone = "couriers" },
         Quill("The scanner hears metal. Quicker is nearer, higher is straight ahead. Security sets it off too, so mind whose face you scan.") with { Rooms = Waiting, OnlyAfter = "case", UnlessDone = "couriers" },
-        Hask("So much for quietly. After him! You may open that case now.") with { WhenDone = "public", CutsIn = true },
+        Hask("The last of them is the one by the staff door. Stay near him.") with { WhenDone = "couriers" },
+        new RadioCueDef("V OPENS THE CASE, AND SHUTS IT") { Rooms = [.. Waiting, Lobby], OnlyAfter = "public", Seen = true, CutsIn = true },
+        Hask("So much for quietly. After him, through the staff door! You may open that case now.") with { WhenDone = "public", CutsIn = true },
         Quill("Somebody appears to have handed in a pistol of yours. I can't imagine who.") with { Rooms = [LostProperty], UnlessTaken = LostPistol },
         Hask("They aren't all baggage handlers. Watch for the ones who aren't frightened.") with { Rooms = [BagsWest] },
-        Quill("He has barred the door behind him. I can shift it, but see to anything you have left undone.") with { Rooms = [BagsEast] },
-        // Gavin's own line, in two: a clip over eight seconds is one nobody hears the end of.
-        Hask("That doesn't appear to be a commercial airline, Eaglet.") with { Rooms = [Apron], CutsIn = true },
-        Hask("I guess we foiled their plans for now... board that plane!") with { Rooms = [Apron, Runway] },
+        // Gavin's own line, in two: a clip over eight seconds is one nobody hears the end of. Said when it has been seen.
+        Hask("That doesn't appear to be a commercial airline, Eaglet.") with { WhenPlaneRolls = true, CutsIn = true },
+        Hask("I guess we foiled their plans for now... board that plane!") with { WhenPlaneRolls = true },
         new RadioCueDef("FORTY TICKETS, FOR A FLIGHT THAT ISN'T ON THE BOARD") { Rooms = [Office], WhenTaken = Tickets, Seen = true },
 
-        // Said by the objectives when they are done, and by the runner's coat. Listed for whose voice and name they have.
-        Hask(BagsTagged), Hask(PlatesLine),
+        // Said by the objectives when they are done, by the runner's coat and by the door he slams. Listed for whose voice and name they have.
+        Hask(BagsTagged), Hask(PlatesLine), Quill(BarredLine), Quill(BarredForBagsLine),
     ];
+
+    private const string BarredLine = "He has barred the door behind him. Give me a moment and I shall have it open.",
+        BarredForBagsLine = "He has barred the door behind him. I can shift it once their three bags are tagged. Your scanner will find them.";
 
     private const string PlatesLine = "He has plates under that coat. Save your rounds, and keep up with him.";
 
@@ -98,6 +102,8 @@ public static partial class Airport
         Metal = SecurityStaff,
         Security = SecurityStaff,
         Bags = [.. Bags],
+        After = "case",
+        NotYet = "NOT YET: CUSTOMS FIRST",
         CaughtLine = "You there. Put that down, and come with me.",
         Runner = new RunnerDef("wren9",
             [
@@ -107,7 +113,7 @@ public static partial class Airport
                 new RunnerStopDef("run.back", BackEast),
                 new RunnerStopDef("run.bags", BagsWest),
                 new RunnerStopDef("run.far", BagsEast),
-                new RunnerStopDef("run.bay", Loading) { Opens = BayDoor, DoorY = FieldY, Shuts = true, ShutSeconds = BayDoorSeconds, ShutUntil = "bags", OpenMessage = "THE DOOR TO THE BAY IS OPEN" },
+                new RunnerStopDef("run.bay", Loading) { Opens = BayDoor, DoorY = FieldY, Shuts = true, ShutSeconds = BayDoorSeconds, ShutUntil = "bags", ShutRadio = BarredLine, ShutUntilRadio = BarredForBagsLine, OpenMessage = "THE DOOR TO THE BAY IS OPEN" },
                 new RunnerStopDef("run.apron", Apron),
             ])
         {
@@ -131,13 +137,13 @@ public static partial class Airport
         SignedAs = "Chief",
         Briefing =
         [
-            "The plans you brought out are for an airport, this morning, before it is light. Three of their couriers will be in departures with everybody else.",
+            "The plans you brought out are for an airliner, to be taken in the air with everybody in it. Three of their couriers are in departures this morning, waiting like anybody else.",
             "It is full of people who only want to go on holiday. No weapon is to be seen, and nobody is to be frightened. Find the three, and customs will take them somewhere quiet.",
-            "I don't know what they are waiting for. I should like to, before it leaves.",
+            "I don't know which flight they are waiting for. I should like to, before it leaves.",
         ],
         Notes =
         [
-            new DossierNote("quill", "One suitcase, which you have met, and one scanner, which you have not. It finds metal and it knows faces. Point it at somebody and hold the trigger. Kindly don't point the other one at anybody."),
+            new DossierNote("quill", "One suitcase, which is not entirely a suitcase, and one scanner, which finds metal and knows faces. Point the scanner at somebody and hold the trigger. Kindly don't point the other one at anybody."),
             new DossierNote("marsh", "Your ticket is in the pocket, for somewhere warm. You won't be using it. Three bags are checked in under names that don't exist. O."),
         ],
         Loadout = [new LoadoutItem("suitcase"), new LoadoutItem("scanner")],

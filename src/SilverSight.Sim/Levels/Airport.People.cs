@@ -67,8 +67,9 @@ public static partial class Airport
         Stands(b, "security.7", CheckIn, 27.6f, 22.6f, FaceWest, SecurityOutfit);
         Stands(b, "security.8", CustomsFar, 42.6f, 22.6f, FaceWest, SecurityOutfit);
         Stands(b, "security.9", LoungeSouth, 102f, 41f, FaceNorth, SecurityOutfit);
-        Stands(b, Couriers[0], LoungeNorth, 112f, 11f, FaceNorth, "traveller");
-        Stands(b, Couriers[1], ShopHats, 72.6f, 49.2f, FaceEast, "commuter_berry");
+        // Turned to the room, as a face is what is scanned: with their backs to it there was one square metre to do it from.
+        Stands(b, Couriers[0], LoungeNorth, 112f, 11f, FaceSouth, "traveller");
+        Stands(b, Couriers[1], ShopHats, 72.6f, 49.2f, FaceNorth, "commuter_berry");
         Stands(b, Couriers[2], HallEast, 97f, 40.4f, FaceWest, "commuter_mac");
         BuildCrowd(b);
 

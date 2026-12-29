@@ -36,6 +36,11 @@ internal sealed class AirportWholeRun
 
     public GameSim Sim { get; }
 
+    /// <summary>Whether it stops at the edge of the field to shoot back before it runs, and for how long at most.</summary>
+    public bool FightsOnTheField { get; init; }
+
+    private const float FieldFightSeconds = 6f;
+
     /// <summary>Everything said out loud, and everything put on the screen, in order.</summary>
     public List<string> Said { get; } = [];
 
@@ -235,6 +240,12 @@ internal sealed class AirportWholeRun
         if (!legs.WalkTo(207f, 50f, seconds: 10f))
         {
             return false;
+        }
+
+        if (FightsOnTheField)
+        {
+            int[] last = [.. Enumerable.Range(0, Built.Figures.Count).Where(figure => Built.Figures[figure].Def.Id.StartsWith("apron.", StringComparison.Ordinal))];
+            _bot.Hold(FieldFightSeconds, () => last.All(figure => Sim.Figures.States[figure] is { IsDown: true } or { Absent: true }));
         }
 
         // Out on the field it does what a person would, and runs.

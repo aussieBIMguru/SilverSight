@@ -103,7 +103,7 @@ public static partial class StoryBook
         },
         new("AIRPORT",
             "EAGLET went through customs with a suitcase nobody could see into, and found three couriers in a crowd. Two went quietly. The third ran, and EAGLET ran after him, down through the baggage and up the ramp of his plane.",
-            "They never meant to buy a ticket. The plane was theirs, it was on no board, and it had begun to roll.",
+            "No airliner was taken that day. The plane he ran for was their own: it was on no board, and it had begun to roll.",
             "Eaglet is aboard. I am told the ramp shut. I have asked to be told more. H.", false,
             "Customs have written to thank the Registry. They have also asked how the scanner came to be broken.",
             "Forty tickets, bought in one morning for a flight that doesn't exist. Every seat is in the same row.",

@@ -8,6 +8,9 @@ namespace SilverSight.Sim;
 /// <param name="Seconds">How long is left.</param>
 public readonly record struct Countdown(string Label, float Seconds)
 {
+    /// <summary>True for a chance that is open now, false for one being waited for, and null for time running out, which is what most counts are.</summary>
+    public bool? Chance { get; init; }
+
     /// <summary>The whole seconds every display shows for it: the screen's count, a board on a wall, a voice.</summary>
     public int Whole => WholeOf(Seconds);
 

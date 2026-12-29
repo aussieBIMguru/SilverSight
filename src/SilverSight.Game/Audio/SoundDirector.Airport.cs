@@ -162,12 +162,16 @@ public sealed partial class SoundDirector
         }
     }
 
-    /// <summary>How loud the plane is to somebody, 0 to 1: nothing before it rolls, and everything aboard it.</summary>
+    /// <summary>How far four engines ticking over are heard, in metres, and how loud they are at their nearest, against rolling. First guesses.</summary>
+    public const float PlaneIdleMetres = 110f, PlaneIdle = 0.5f;
+
+    /// <summary>How loud the plane is to somebody, 0 to 1: ticking over once the chase is on, which is what says where he is going; and everything aboard it.</summary>
     public static float PlaneNearness(GameSim sim)
     {
         if (!sim.PlaneRolling)
         {
-            return 0f;
+            float idle = sim.RunnerLoose && sim.Level.Def.Mission?.Boarding is not null ? Nearness(N.Vector3.Distance(sim.Player.Position, sim.RampFootNow), PlaneIdleMetres) : 0f;
+            return idle * idle * PlaneIdle;
         }
 
         float near = sim.Boarded ? 1f : Nearness(N.Vector3.Distance(sim.Player.Position, sim.RampFootNow), PlaneHeardMetres);

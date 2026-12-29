@@ -2,6 +2,7 @@ using System.Numerics;
 using SilverSight.Sim.Actors;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Gear;
+using SilverSight.Sim.Missions;
 using SilverSight.Sim.Player;
 using SilverSight.Sim.Weapons;
 using SilverSight.Sim.World;
@@ -17,6 +18,9 @@ public sealed partial class GameSim
 
     /// <summary>How squarely the player must face the metal for the higher note, and a face to scan it, as cosines.</summary>
     public const float RadarFacingCosine = 0.94f, ScanConeCosine = 0.985f;
+
+    /// <summary>How far round towards the front of somebody the player must be to scan their face, as a cosine: just behind a true profile still counts. A first guess.</summary>
+    public const float ScanFaceCosine = -0.1f;
 
     private int[] _metal = [], _bags = [];
     private bool[] _bagKnown = [], _faceSeen = [];
@@ -67,7 +71,7 @@ public sealed partial class GameSim
         List<int> bags = [];
         for (int i = 0; i < Level.Props.Count; i++)
         {
-            if (Array.IndexOf(hunt.Bags, Level.Props[i].Def.Id) >= 0)
+            if (Array.IndexOf(hunt.Bags, Level.Props[i].Def.Id) >= 0 && IsAskedFor(Level.Props[i].Def.Id))
             {
                 bags.Add(i);
             }
@@ -76,6 +80,20 @@ public sealed partial class GameSim
         _bags = [.. bags];
         _bagKnown = new bool[_bags.Length];
         _faceSeen = new bool[Level.Figures.Count];
+    }
+
+    /// <summary>Whether something is to be tagged at this clearance: a bag nobody asks for is only a bag.</summary>
+    private bool IsAskedFor(string id)
+    {
+        foreach (ObjectiveDef objective in Level.Def.Mission!.Objectives)
+        {
+            if (objective.Kind == ObjectiveKind.Tag && Mission.Has(objective.Id) && Array.IndexOf(objective.Targets, id) >= 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void StepRadar(HuntDef hunt, bool triggerHeld, float stepSeconds)
@@ -192,6 +210,14 @@ public sealed partial class GameSim
         return best;
     }
 
+    /// <summary>Whether the player is on the side of somebody that their face is on, a profile included.</summary>
+    private bool FaceIsTowards(int figure)
+    {
+        FigureState body = Figures.States[figure];
+        Vector2 to = new(ViewEye.X - body.Position.X, ViewEye.Z - body.Position.Z);
+        return Vector2.Dot(to, new Vector2(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw))) >= ScanFaceCosine * to.Length();
+    }
+
     private void Scan(HuntDef hunt, bool triggerHeld, float stepSeconds)
     {
         int target = ScanTarget(hunt), bag = target - Level.Figures.Count;
@@ -211,6 +237,22 @@ public sealed partial class GameSim
         if (known || (bag < 0 && _faceSeen[target]))
         {
             ScanPrompt = new UsePrompt(known ? "TAGGED" : "NOT ON THE LIST", 0f, false);
+            return;
+        }
+
+        // Nobody has been told yet who is who, and a wrong face costs.
+        if (bag < 0 && hunt.After is string first && Mission.StateOf(first) != ObjectiveState.Done)
+        {
+            _scanFor = 0f;
+            ScanPrompt = new UsePrompt(hunt.NotYet, 0f, false);
+            return;
+        }
+
+        // A face, and not the back of a head.
+        if (bag < 0 && !FaceIsTowards(target))
+        {
+            _scanFor = 0f;
+            ScanPrompt = new UsePrompt("IT NEEDS TO SEE THEIR FACE", 0f, false);
             return;
         }
 

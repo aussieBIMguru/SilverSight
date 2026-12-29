@@ -168,10 +168,11 @@ public sealed partial class HudRenderer
             _text.Clear().Append(state.Waiting).Append(' ').Append(whole / 60).Append(':').Append((char)('0' + whole % 60 / 10)).Append((char)('0' + whole % 10));
             int width = _text.Length * PixelFont.Advance;
             int x = (canvas.Width - width) / 2;
-            bool late = whole <= WaitingLateSeconds;
+            // A chance is green while it is open and plain until then: red is for time running out.
+            bool late = whole <= WaitingLateSeconds && state.WaitingChance is null;
             float beat = late && !state.Calm ? 0.7f + 0.3f * MathF.Sin(state.Seconds * 8f) : 1f;
             canvas.Text(_text, x + 1, Margin + 1, Shadow);
-            canvas.Text(_text, x, Margin, (late ? HitColour : Ink) * beat);
+            canvas.Text(_text, x, Margin, (late ? HitColour : state.WaitingChance == true ? GoColour : Ink) * beat);
         }
 
         if (state.Tally is not null && state.Waiting is null && state.Screen == HudScreen.None)
@@ -221,7 +222,7 @@ public sealed partial class HudRenderer
                 at = WrapNext(_whole, WrapEnd(_whole, at, most));
             }
 
-            int y = canvas.Height - Margin - PixelFont.GlyphHeight - SubtitleRisePixels - (rows - 1) * PixelFont.LineHeight;
+            int y = canvas.Height - Margin - PixelFont.GlyphHeight - SubtitleRise(state) - (rows - 1) * PixelFont.LineHeight;
             Color ink = (state.SubtitleShout ? ShoutInk : SpeechInk) * state.SubtitleAlpha;
             for (int at = 0; at < _whole.Length; y += PixelFont.LineHeight)
             {
@@ -276,6 +277,11 @@ public sealed partial class HudRenderer
     /// <summary>How far above the message line a subtitle sits, in low-res pixels.</summary>
     public const int SubtitleRisePixels = 26;
 
+    /// <summary>How far above the message line a subtitle sits just now: over whatever is written at the lower left, why the mission failed or what the player passes as.</summary>
+    public static int SubtitleRise(in HudState state) =>
+        state.MissionFailed ? 4 * PixelFont.LineHeight + 4 : state.Disguised ? 3 * PixelFont.LineHeight + 4 : SubtitleRisePixels;
+
+    private static readonly Color GoColour = new(110, 220, 120);
     private static readonly Color SpeechInk = new(206, 214, 170);
     private static readonly Color ShoutInk = new(255, 214, 120);
 

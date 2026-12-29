@@ -22,7 +22,7 @@ public static partial class Airport
 
     private static BoardingDef Boarding() => new([Apron, Runway], PlaneProps, RampProps, new Vector3(PlaneX, FieldY, HingeZ - 5.55f), new Vector3(PlaneX, FieldY + HoldHigh, HingeZ))
     {
-        RampDegrees = RampDegrees,
+        RampDegrees = RampDegrees, NotYet = "NOT YET: TAG THEIR THREE BAGS IN BAGGAGE",
     };
 
     private static void BuildPlane(LevelBuilder b)

@@ -120,8 +120,8 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 - *Hask:* "You saw what you saw. Write it down as you saw it."
 - **Nobody says who opened the hidden door.** Quill didn't, "nor did Pemberton, he assures me" ◆. The fair clues are the missing shots and the shoulder.
 
-**10. AIRPORT.** ◆ Find three couriers in a crowd before their flights. They are the hijack team, carrying the cold cases aboard an airliner full of people. Customs take two away quietly. The third shoots the men who come for him and runs, through the back of the airport and out to a runway, where a large cargo plane is already moving with its ramp down. You go up it after him (Gavin, 29 Dec 2026).
-- *Quill:* "That doesn't appear to be a commercial airline, Eaglet. I guess we foiled their plans for now... board that plane!" ◆
+**10. AIRPORT.** ◆ Find three couriers in a crowd before their flights. They are the hijack team, carrying the cold cases aboard an airliner full of people. Customs take two away quietly. The third shoots the men who come for him and runs, through the back of the airport and out to a runway, where a large cargo plane, the Meridian's own and their way out, is already moving with its ramp down. You go up it after him (Gavin, 29 Dec 2026).
+- *Hask:* "That doesn't appear to be a commercial airline, Eaglet. I guess we foiled their plans for now... board that plane!" ◆
 - *Turn:* the airliner was never the only way out. Theirs was waiting.
 
 **11. PLANE.** ◆ The Meridian's cargo plane. The ramp shuts with you aboard. Up through it and the cabin to the flight deck, and somebody behind you: "Ah, the beauty of autopilot. Turn around. Slowly."

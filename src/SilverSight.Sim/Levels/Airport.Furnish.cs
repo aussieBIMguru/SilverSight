@@ -125,7 +125,14 @@ public static partial class Airport
             .Hang(Wall.North, 15f, 7.2f, 2.75f, 3.35f, "sign_airport_glow", 2.4f, 0.1f)
             .Solid(3f, 44.4f, 7.2f, 46.2f, 0.95f, "car_side", 4.2f, 0.25f).Solid(4f, 44.6f, 6.4f, 46f, 1.5f, "car_glass", 2.4f, 0.95f).Show(3.4f, 44.35f, 4f, 46.25f, 0f, 0.6f, "tyre", 0.6f).Show(6.2f, 44.35f, 6.8f, 46.25f, 0f, 0.6f, "tyre", 0.6f)
             .Solid(23f, 44.4f, 27.4f, 46.2f, 0.95f, "car_side", 4.2f, 0.25f).Solid(24f, 44.6f, 26.4f, 46f, 1.5f, "car_glass", 2.4f, 0.95f).Show(23.4f, 44.35f, 24f, 46.25f, 0f, 0.6f, "tyre", 0.6f).Show(26.4f, 44.35f, 27f, 46.25f, 0f, 0.6f, "tyre", 0.6f)
-            .Bin(12f, 41f).Bin(18.2f, 41f);
+            .Bin(12f, 41f).Bin(18.2f, 41f)
+            .Column(10.4f, 41.4f, 0.22f, "concrete_wall").Column(19.6f, 41.4f, 0.22f, "concrete_wall")
+            .Show(4.8f, 44.9f, 5.6f, 45.1f, 1.5f, 1.7f, "sign_taxi_glow", 0.8f).Show(24.8f, 44.9f, 25.6f, 45.1f, 1.5f, 1.7f, "sign_taxi_glow", 0.8f)
+            .Show(7.2f, 44.55f, 7.23f, 44.85f, 0.55f, 0.75f, "lamp_white_glow", 0.3f).Show(7.2f, 45.75f, 7.23f, 46.05f, 0.55f, 0.75f, "lamp_white_glow", 0.3f).Show(22.97f, 44.55f, 23f, 44.85f, 0.55f, 0.75f, "lamp_red_glow", 0.3f).Show(22.97f, 45.75f, 23f, 46.05f, 0.55f, 0.75f, "lamp_red_glow", 0.3f)
+
+            // The road goes under the building at both ends, behind a barrier; the car park opposite has its lights on.
+            .Hang(Wall.West, 45.4f, 6.4f, 0f, 2.9f, "gun_black", 2f).Hang(Wall.East, 45.4f, 6.4f, 0f, 2.9f, "gun_black", 2f)
+            .Show(0.1f, 42.4f, 0.25f, 48.4f, 0.8f, 1f, "hazard_stripes", 0.8f).Show(29.75f, 42.4f, 29.9f, 48.4f, 0.8f, 1f, "hazard_stripes", 0.8f).Hang(Wall.South, 15f, 27f, 0.5f, 3.2f, "terminal_night_glow", 2.7f);
 
         // The hall with the tickets.
         Fitter desks = At(CheckIn);
@@ -136,7 +143,7 @@ public static partial class Airport
                 .Show(x + 3.25f, 15.6f, x + 4.25f, 17.4f, 0f, 0.35f, "belt_rubber", 1f).Sign(x + 1.6f, 17f, 2.4f, 2.7f, "sign_checkin_glow");
         }
 
-        desks.Show(0.4f, 14.05f, 29.6f, 14.1f, 0f, 1f, "metal_panel", 2f).Hang(Wall.North, 15f, 6.4f, 3.4f, 5.6f, "board_flights_glow", 2.4f, 0.1f)
+        desks.Show(0.4f, 14.05f, 29.6f, 14.1f, 0f, 1f, "metal_panel", 2f).Hang(Wall.North, 15f, 6.6f, 3.7f, 5.9f, "board_flights_glow", 2.2f, 0.1f)
             .Column(8f, 28f).Column(22f, 28f).Seats(4.5f, 11.5f, 36.6f, true).Seats(18.6f, 25.6f, 36.6f, true)
             .Solid(0.76f, 24.6f, 1.24f, 31.4f, 0.45f, "cloth_slate", 0.6f).Solid(0.62f, 24.6f, 0.76f, 31.4f, 0.92f, "cloth_slate", 0.6f, 0.45f)
             .Sign(26f, 25.4f, 3.2f, 2.9f, "sign_customs_glow", alongX: false).Hang(Wall.East, 25.4f, 3.6f, 3f, 3.9f, "sign_customs_glow", 3.6f)
@@ -153,19 +160,25 @@ public static partial class Airport
         // Customs. The belt runs through the machine in the wall, too low to crawl through and too full to try.
         const string steel = "metal_panel";
         At(CustomsNear).Solid(36.2f, 27.2f, 40f, 28.4f, BeltHigh - 0.02f, steel, 1f).Show(36.2f, 27.35f, 40f, 28.25f, BeltHigh - 0.02f, BeltHigh, "belt_rubber", 1f)
-            .Solid(38.7f, 27f, 40f, 28.6f, 1.95f, "crate_metal", 1.6f, 1.45f).Solid(38.7f, 27f, 40f, 27.2f, 1.45f, steel, 1f).Solid(38.7f, 28.4f, 40f, 28.6f, 1.45f, steel, 1f)
+            .Solid(38.7f, 27f, 40f, 28.6f, 1.95f, steel, 1.6f, 1.45f).Solid(38.7f, 27f, 40f, 27.2f, 1.45f, steel, 1f).Solid(38.7f, 28.4f, 40f, 28.6f, 1.45f, steel, 1f)
             .Show(38.66f, 27.2f, 38.7f, 28.4f, 1.06f, 1.45f, "cloth_black", 0.6f).Solid(35.4f, 30.8f, 38.6f, 31.6f, 0.9f, "marble_dark", 1.4f).Show(37f, 31f, 37.7f, 31.5f, 0.9f, 1.4f, "trial_xray", 0.7f)
             .Hang(Wall.East, 21.4f, 1.8f, 1.1f, 2.9f, "notice_customs").Hang(Wall.North, 35f, 1.8f, 1.1f, 2.9f, "notice_customs").Sign(36.6f, 25.4f, 2.8f, 2.75f, "sign_departures_glow", alongX: false)
             .Hang(Wall.South, 34f, 1.4f, 1f, 2.4f, "poster_umbrella").Plant(31f, 18.8f).Plant(31f, 33.2f)
             .Show(33f, 23.6f, 39.4f, 23.64f, 0.86f, 0.92f, "cloth_red", 0.5f).Show(33f, 23.59f, 33.06f, 23.65f, 0f, 1f, "brass", 0.3f).Show(36.2f, 23.59f, 36.26f, 23.65f, 0f, 1f, "brass", 0.3f).Show(39.4f, 23.59f, 39.46f, 23.65f, 0f, 1f, "brass", 0.3f);
-        At("customs.belt").Solid(40f, 27f, 40.8f, 28.6f, BeltHigh, steel, 1f).Solid(40f, 27f, 40.8f, 28.6f, 2f, "crate_metal", 1.6f, 1.45f);
+
+        // The arch, stood out from the wall so that it looks like one; trays waiting at the head of the belt, and where to stand to use them.
+        At(CustomsNear).Solid(39.2f, 24.35f, 39.8f, 24.65f, 2.3f, steel, 1.2f).Solid(39.2f, 26.15f, 39.8f, 26.45f, 2.3f, steel, 1.2f).Show(39.2f, 24.35f, 39.8f, 26.45f, 2.3f, 2.62f, "gun_steel", 1.2f)
+            .Show(39.15f, 25.1f, 39.2f, 25.7f, 2.38f, 2.54f, "lamp_green_glow", 0.6f).Show(36.24f, 27.45f, 36.8f, 28.15f, BeltHigh, BeltHigh + 0.05f, steel).Show(36.27f, 27.48f, 36.77f, 28.12f, BeltHigh + 0.06f, BeltHigh + 0.11f, steel).Show(36.24f, 27.45f, 36.8f, 28.15f, BeltHigh + 0.12f, BeltHigh + 0.17f, steel)
+            .Show(34.9f, 27.2f, 36.1f, 28.4f, 0f, 0.012f, "hazard_stripes", 0.6f);
+        At("customs.belt").Solid(40f, 27f, 40.8f, 28.6f, BeltHigh, steel, 1f).Solid(40f, 27f, 40.8f, 28.6f, 2f, steel, 1.6f, 1.45f);
         At(CustomsFar).Solid(40.8f, 27.2f, 45.6f, 28.4f, BeltHigh - 0.02f, steel, 1f).Show(40.8f, 27.35f, 45.6f, 28.25f, BeltHigh - 0.02f, BeltHigh, "belt_rubber", 1f)
-            .Solid(40.8f, 27f, 42f, 28.6f, 1.95f, "crate_metal", 1.6f, 1.45f).Solid(40.8f, 27f, 42f, 27.2f, 1.45f, steel, 1f).Solid(40.8f, 28.4f, 42f, 28.6f, 1.45f, steel, 1f).Show(42f, 27.2f, 42.04f, 28.4f, 1.06f, 1.45f, "cloth_black", 0.6f)
-            .Solid(45.6f, 30.4f, 49.4f, 31.2f, 0.95f, "marble_dark", 1.4f).Hang(Wall.East, 26f, 2.8f, 2.7f, 3.4f, "sign_departures_glow", 2.8f).Hang(Wall.South, 48.4f, 1.2f, 1.1f, 2.3f, "notice_private")
+            .Solid(40.8f, 27f, 42f, 28.6f, 1.95f, steel, 1.6f, 1.45f).Solid(40.8f, 27f, 42f, 27.2f, 1.45f, steel, 1f).Solid(40.8f, 28.4f, 42f, 28.6f, 1.45f, steel, 1f).Show(42f, 27.2f, 42.04f, 28.4f, 1.06f, 1.45f, "cloth_black", 0.6f)
+            .Solid(45.6f, 30.4f, 49.4f, 31.2f, 0.95f, "marble_dark", 1.4f).Hang(Wall.East, 26f, 2.8f, 2.7f, 3.4f, "sign_departures_glow", 2.8f).Hang(Wall.South, 48.4f, 1.2f, 1.1f, 2.3f, "notice_no_entry")
             .Hang(Wall.North, 46f, 1.6f, 1f, 2.6f, "poster_seaside").Solid(43f, 18.4f, 48f, 18.9f, 0.45f, "cloth_slate", 0.6f).Bin(49.4f, 19f);
 
         // Where the couriers are taken: four chairs and a clock.
-        At(CustomsOffice).Table(44f, 41.6f, 0.6f, "desk_green").Chair(42.6f, 41.6f).Chair(48.6f, 36f).Chair(48.6f, 37f).Chair(48.6f, 38f).Hang(Wall.West, 37f, 0.7f, 1.7f, 2.4f, "wall_clock").Hang(Wall.South, 47f, 2f, 0f, 2f, "filing_cabinet", 1f, 0.5f);
+        At(CustomsOffice).Hang(Wall.East, 40.6f, 1.6f, 1f, 2.6f, "notice_customs").Hang(Wall.West, 40f, 2f, 1.2f, 2.4f, "notice_board").Show(43.7f, 41.4f, 44.2f, 41.8f, 0.74f, 1.1f, "monitors_dark", 0.5f).Hang(Wall.North, 42.6f, 2.4f, 0f, 2.2f, "box_files", 1.4f, 0.4f).Bags(0f, (49.2f, 42.4f, 1))
+            .Table(44f, 41.6f, 0.6f, "desk_green").Chair(42.6f, 41.6f).Chair(48.6f, 36f).Chair(48.6f, 37f).Chair(48.6f, 38f).Hang(Wall.West, 37f, 0.7f, 1.7f, 2.4f, "wall_clock").Hang(Wall.South, 47f, 2f, 0f, 2f, "filing_cabinet", 1f, 0.5f);
 
         FurnishHall(b);
         FurnishShops(b);
@@ -181,16 +194,30 @@ public static partial class Airport
             hall.Seats(x0, x1, 13f, true).Seats(x0, x1, 14f, false).Bin(x0 - 0.7f, 13.5f);
         }
 
+        // A banner down each column, a colour to each half.
+        foreach ((Fitter hall, float x, string cloth) in ((Fitter, float, string)[])[(west, 57f, "cloth_teal"), (west, 69f, "cloth_teal"), (east, 81f, "cloth_berry"), (east, 93f, "cloth_berry")])
+        {
+            foreach (float z in (float[])[21f, 36f])
+            {
+                hall.Show(x - 0.34f, z - 0.5f, x + 0.34f, z + 0.5f, 3f, 5.8f, cloth, 1.4f);
+            }
+        }
+
         west.Column(57f, 21f).Column(69f, 21f).Column(57f, 36f).Column(69f, 36f)
             .Solid(60f, 28.4f, 64f, 29.2f, 1.05f, "marble_dark", 1.6f).Show(59.95f, 28.35f, 64.05f, 29.25f, 1.05f, 1.1f, "wood_polished", 1f).Show(60.6f, 28.6f, 61.1f, 29f, 1.1f, 1.45f, "monitors_dark", 0.5f)
             .Sign(62f, 28.8f, 3.2f, 3f, "sign_information_glow").Sign(74f, 32f, 4f, 3.5f, "sign_lounges_glow", alongX: false)
-            .Show(71.2f, 26f, 75f, 26.2f, 3.9f, 6.3f, "board_flights_glow", 2.4f).Show(71f, 25.96f, 75f, 26.24f, 6.3f, 7f, "metal_panel", 1f)
+            .Show(70.2f, 26f, 75f, 26.2f, 3.9f, 6.3f, "board_flights_glow", 2.4f).Show(70f, 25.96f, 75f, 26.24f, 6.3f, 7f, "metal_panel", 1f)
+            .Solid(50.5f, 16.4f, 51.5f, 17.8f, 0.95f, "gate_mesh", 0.95f).Solid(50.5f, 18.1f, 51.5f, 19.5f, 0.95f, "gate_mesh", 0.95f)
             .Hang(Wall.West, 38f, 1.8f, 1f, 2.8f, "poster_haven").Hang(Wall.West, 14f, 1.8f, 1f, 2.8f, "poster_zoo").Hang(Wall.West, 26f, 2.4f, 3.1f, 3.7f, "sign_customs_glow", 2.4f)
             .Hang(Wall.South, 57.5f, 3.6f, 2.85f, 3.75f, "sign_books_glow", 3.6f, 0.08f).Hang(Wall.South, 69.5f, 3.6f, 2.85f, 3.75f, "sign_hats_glow", 3.6f, 0.08f)
             .Plant(51.2f, 22.4f).Plant(51.2f, 29.6f).Plant(63.6f, 43f).Plant(51.2f, 42.8f).Solid(66f, 40.4f, 68f, 41.4f, 1.5f, "news_rack", 1.5f)
             .Bags(0f, (59.6f, 11.9f, 0), (55.6f, 12.1f, 2), (66.6f, 15.2f, 1), (71.2f, 30.2f, 3), (63.2f, 27.2f, 0));
         east.Column(81f, 21f).Column(93f, 21f).Column(81f, 36f).Column(93f, 36f)
-            .Show(75f, 26f, 78.8f, 26.2f, 3.9f, 6.3f, "board_flights_glow", 2.4f).Show(75f, 25.96f, 79f, 26.24f, 6.3f, 7f, "metal_panel", 1f)
+            .Show(75f, 26f, 77.4f, 26.2f, 3.9f, 6.3f, "board_flights_glow", 2.4f).Show(75f, 25.96f, 77.6f, 26.24f, 6.3f, 7f, "metal_panel", 1f)
+
+            // A stall for people who have forgotten something.
+            .Solid(88f, 37f, 90.4f, 38.4f, 1.05f, "wood_polished", 1.2f).Show(88f, 37.1f, 90.4f, 38.3f, 1.05f, 1.45f, "news_rack", 1.2f).Show(87.8f, 36.8f, 90.6f, 38.6f, 2.4f, 2.8f, "cloth_red", 0.8f)
+            .Show(88f, 37f, 88.08f, 37.08f, 1.05f, 2.4f, "brass", 0.3f).Show(90.32f, 37f, 90.4f, 37.08f, 1.05f, 2.4f, "brass", 0.3f).Show(88f, 38.32f, 88.08f, 38.4f, 1.05f, 2.4f, "brass", 0.3f).Show(90.32f, 38.32f, 90.4f, 38.4f, 1.05f, 2.4f, "brass", 0.3f)
             .Hang(Wall.East, 17f, 3.6f, 3.2f, 4.1f, "sign_lounges_glow", 3.6f).Hang(Wall.East, 35f, 3.6f, 3.2f, 4.1f, "sign_lounges_glow", 3.6f)
             .Hang(Wall.South, 94f, 2.4f, 2.45f, 3.05f, "sign_staff_only", 2.4f).Hang(Wall.South, 97.2f, 1.2f, 1.1f, 2.3f, "notice_staff").Hang(Wall.East, 26f, 1f, 2.4f, 3.4f, "wall_clock").Hang(Wall.East, 10f, 1.6f, 1f, 2.6f, "poster_tea")
             .Hang(Wall.South, 91.2f, 0.9f, 0.6f, 2f, "phone_box", 1.4f, 0.25f).Hang(Wall.South, 89.9f, 0.9f, 0.6f, 2f, "phone_box", 1.4f, 0.25f)
@@ -204,7 +231,7 @@ public static partial class Airport
             .Solid(52.4f, 49.8f, 56f, 50.5f, 1f, "marble_dark", 1.4f).Solid(56.6f, 47.6f, 59.6f, 48.4f, 1.3f, "news_rack", 1.3f).Hang(Wall.West, 47f, 3f, 0.4f, 2.2f, "news_rack", 1.6f, 0.3f);
         new Fitter(b, ShopHats).Hang(Wall.South, 71f, 6.3f, 0.2f, 2.3f, "shelf_hats", 2.1f, 0.4f).Hang(Wall.East, 47f, 4.2f, 0.2f, 2.3f, "shelf_hats", 2.1f, 0.35f).Solid(64.4f, 49.8f, 68f, 50.5f, 1f, "marble_dark", 1.4f)
             .Table(69.4f, 48.9f, 0.6f).Show(69.1f, 48.6f, 69.7f, 49.2f, 0.74f, 1.02f, "hat_bush", 0.6f).Hang(Wall.West, 47f, 1f, 0.5f, 2.2f, "window_pane", 1.8f).Plant(74.2f, 52.2f);
-        new Fitter(b, Cafe).Solid(79f, 50.2f, 88f, 50.9f, 1.1f, "wood_polished", 1.4f).Show(79f, 50.15f, 88f, 50.95f, 1.1f, 1.15f, "marble_wall", 1.4f).Hang(Wall.South, 84f, 7f, 1f, 2.4f, "shelf_goods", 1.8f, 0.3f)
+        new Fitter(b, Cafe).Solid(79f, 50.2f, 88f, 50.9f, 1.1f, "wood_polished", 1.4f).Show(79f, 50.15f, 88f, 50.95f, 1.1f, 1.15f, "marble_wall", 1.4f).Hang(Wall.South, 84f, 7f, 1f, 2.4f, "shelf_bar", 1.4f, 0.3f).Table(82.4f, 48f).Chair(81.45f, 48f).Chair(83.35f, 48f).Plant(76.6f, 52.4f)
             .Show(80f, 50.3f, 81f, 50.8f, 1.15f, 1.55f, "brass", 0.6f).Show(84.4f, 50.3f, 86f, 50.8f, 1.15f, 1.35f, "produce", 0.8f)
             .Table(78.4f, 47.5f).Chair(78.4f, 46.55f).Chair(78.4f, 48.45f).Table(86.4f, 47.5f).Chair(86.4f, 46.55f).Chair(86.4f, 48.45f).Hang(Wall.West, 48f, 1.6f, 1f, 2.6f, "poster_tea").Hang(Wall.East, 48f, 1.6f, 1f, 2.6f, "painting_still");
     }
@@ -212,10 +239,11 @@ public static partial class Airport
     private static void FurnishLounges(LevelBuilder b)
     {
         new Fitter(b, LoungeNorth).Seats(103.4f, 110.8f, 14f, true, "cloth_teal").Seats(103.4f, 110.8f, 19.6f, true, "cloth_teal").Table(107f, 16.8f, 0.5f)
-            .Solid(112.6f, 20.4f, 115.4f, 21.2f, 1.05f, "marble_dark", 1.4f).Hang(Wall.East, 21.4f, 5f, 1.6f, 3f, "board_flights_glow", 1.4f, 0.1f).Hang(Wall.South, 107f, 2.4f, 0.9f, 2.7f, "painting_landscape").Hang(Wall.East, 14f, 1.6f, 1f, 2.6f, "poster_umbrella")
+            .Solid(112.6f, 20.4f, 115.4f, 21.2f, 1.05f, "marble_dark", 1.4f).Hang(Wall.East, 21.4f, 4.2f, 1.6f, 3f, "board_flights_glow", 1.4f, 0.1f).Hang(Wall.East, 17.2f, 1.6f, 0f, 2.3f, "door_metal", 2.3f, 0.06f).Hang(Wall.East, 17.2f, 2f, 2.45f, 2.95f, "sign_gate_one_glow", 2f).Hang(Wall.South, 107f, 2.4f, 0.9f, 2.7f, "painting_landscape").Hang(Wall.East, 14f, 1.6f, 1f, 2.6f, "poster_umbrella")
             .Plant(101f, 24.2f).Plant(115.2f, 24.2f).Plant(115.2f, 9.9f).Bags(0f, (105.6f, 13.1f, 2), (108.2f, 18.6f, 0));
         new Fitter(b, LoungeSouth).Seats(103.4f, 112f, 31f, true, "cloth_berry").Seats(103.4f, 110f, 36.6f, true, "cloth_berry").Table(107f, 33.8f, 0.5f).Solid(114.4f, 30f, 115.4f, 38f, 1.1f, "wood_polished", 1.4f)
-            .Hang(Wall.East, 34f, 7f, 1.3f, 2.7f, "wine_rack", 1.4f, 0.3f).Hang(Wall.South, 106f, 2.4f, 0.9f, 2.7f, "painting_landscape").Hang(Wall.North, 107f, 2.8f, 1.2f, 2.8f, "board_flights_glow", 1.6f, 0.1f)
+            .Hang(Wall.East, 34f, 7f, 1.3f, 2.7f, "wine_rack", 1.4f, 0.3f).Hang(Wall.South, 106f, 2.4f, 0.9f, 2.7f, "painting_landscape").Hang(Wall.North, 107f, 3.2f, 1.2f, 2.8f, "board_flights_glow", 1.6f, 0.1f).Hang(Wall.South, 112f, 1.6f, 0f, 2.3f, "door_metal", 2.3f, 0.06f).Hang(Wall.South, 112f, 2f, 2.45f, 2.95f, "sign_gate_two_glow", 2f)
+            .Sign(114.2f, 34f, 2f, 2.6f, "sign_bar_glow", alongX: false).Chair(113.7f, 31.4f).Chair(113.7f, 32.8f).Chair(113.7f, 35.2f).Chair(113.7f, 36.6f)
             .Plant(101f, 27.9f).Plant(115.2f, 42.2f).Bags(0f, (106.8f, 30.1f, 1), (105.6f, 35.8f, 3));
     }
 }

@@ -17,12 +17,16 @@ public sealed partial class GameSim
     /// <summary>How far past level the ramp swings to shut the hold, in degrees.</summary>
     public const float RampShutDegrees = 62f;
 
+    /// <summary>How squarely the player must look at the plane for it to start, as a cosine, and the seconds outside after which it goes anyway. First guesses.</summary>
+    public const float SeenCosine = 0.8f, UnseenSeconds = 8f;
+
+    private float _planeUnseen;
     private int[]? _planeProps, _rampProps;
     private int[] _planeRooms = [];
     private float _planeAt, _planeSpeed, _planeUp, _planeRise, _planeClock = -1f;
     private double _missedAt = double.PositiveInfinity;
     private Vector3 _boardedFrom;
-    private bool _planeLifted, _planeShut;
+    private bool _planeLifted, _planeShut, _undoneSaid;
     private float _rampDegrees;
 
     /// <summary>True once the plane has started to move.</summary>
@@ -59,10 +63,7 @@ public sealed partial class GameSim
                 return null;
             }
 
-            // The time to cover what is left, gathering speed: from s = vt + at²/2.
-            float left = MathF.Max(0f, def.GoneMetres - _planeAt), quickens = Of(def.Quickens);
-            float seconds = quickens > 1e-4f ? (MathF.Sqrt(_planeSpeed * _planeSpeed + 2f * quickens * left) - _planeSpeed) / quickens : left / MathF.Max(0.1f, _planeSpeed);
-            return new Countdown(def.Label, seconds);
+            return new Countdown(def.Label, MathF.Max(0f, Of(def.GoneSeconds) - _planeClock));
         }
     }
 
@@ -92,6 +93,25 @@ public sealed partial class GameSim
                 return;
             }
 
+            // Somebody quick enough to be through the door before he slammed it has left something behind: no ending is played over that.
+            if (RunnerLeavesUndone)
+            {
+                if (!_undoneSaid)
+                {
+                    _undoneSaid = true;
+                    Messages.Add(def.NotYet);
+                }
+
+                return;
+            }
+
+            // It waits to be looked at: a clock that starts behind the player's back is spent looking for what it is about.
+            _planeUnseen += stepSeconds;
+            if (_planeUnseen < UnseenSeconds && !PlaneInView(def))
+            {
+                return;
+            }
+
             _planeClock = 0f;
             _planeSpeed = Of(def.Speed);
             Events.Add(new SimEvent(SimEventKind.PlaneMoved, -1, RampFootNow, Detail: 0));
@@ -103,7 +123,7 @@ public sealed partial class GameSim
         }
 
         _planeClock += stepSeconds;
-        _planeSpeed = Boarded ? MathF.Min(def.TakeOffSpeed, _planeSpeed + def.TakeOffQuickens * stepSeconds) : _planeSpeed + Of(def.Quickens) * (PlaneMissed ? 20f : 1f) * stepSeconds;
+        _planeSpeed = Boarded || PlaneMissed ? MathF.Min(def.TakeOffSpeed, _planeSpeed + def.TakeOffQuickens * stepSeconds) : _planeSpeed;
         _planeAt += _planeSpeed * stepSeconds;
         if (Boarded)
         {
@@ -113,7 +133,7 @@ public sealed partial class GameSim
         {
             Vector3 foot = RampFootNow;
             bool atRamp = MathF.Abs(Player.Position.X - foot.X) <= def.ReachAcross && Player.Position.Z >= foot.Z - def.ReachAlong
-                && Player.Position.Z <= def.Hinge.Z + _planeAt + 1f && MathF.Abs(Player.Position.Y - foot.Y) < 1.5f;
+                && Player.Position.Z <= def.Hinge.Z + _planeAt - 1f && MathF.Abs(Player.Position.Y - foot.Y) < 1.5f;
             if (atRamp)
             {
                 Boarded = true;
@@ -122,7 +142,7 @@ public sealed partial class GameSim
                 Weapons.StartHolstered();
                 Events.Add(new SimEvent(SimEventKind.PlaneMoved, -1, foot, Detail: 1));
             }
-            else if (_planeAt >= def.GoneMetres)
+            else if (_planeClock >= Of(def.GoneSeconds))
             {
                 PlaneMissed = true;
                 _missedAt = Seconds + 4.0;
@@ -141,6 +161,14 @@ public sealed partial class GameSim
         {
             Mission.EndFailed(def.MissedWhy);
         }
+    }
+
+    /// <summary>Whether the player is looking at the back of the plane, with nothing between.</summary>
+    private bool PlaneInView(BoardingDef def)
+    {
+        Vector3 to = def.Hinge - Player.Eye;
+        Vector2 way = new(to.X, to.Z), facing = new(-MathF.Sin(Player.Yaw), -MathF.Cos(Player.Yaw));
+        return Vector2.Dot(way, facing) >= SeenCosine * way.Length() && Level.HasLineOfSight(State, Player.Eye, RampFootNow + Vector3.UnitY * 1.5f, Player.Room);
     }
 
     private void FlyAway(BoardingDef def, float stepSeconds)

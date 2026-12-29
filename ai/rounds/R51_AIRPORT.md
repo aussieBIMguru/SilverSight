@@ -1,6 +1,6 @@
 # R51: AIRPORT
 
-*Started 29 Dec 2026 · Milestone M16, Act Two mission 10 ◆ · Unattended · Status: Building · After R50*
+*Started 29 Dec 2026 · Milestone M16, Act Two mission 10 ◆ · Unattended · Status: Built, not yet played · After R50*
 
 ## Goal
 
@@ -59,7 +59,7 @@ PLANE itself. Any checkpoint. Flying the plane.
 | P1 | The ground, walkable from the forecourt to the runway | A walk; inside the drawing budget | Done; over the shapes budget (D-428) |
 | P2 | People, objectives, radio | Bots finish at each clearance; every objective met | Done |
 | P3 | Dressing, light, themes, voices, the desk | Stills looked at | Done; nothing seen moving, nothing heard |
-| P4 | Hostile review, fixes, write-up | Findings dealt with | |
+| P4 | Hostile review, fixes, write-up | Findings dealt with | Done |
 
 ## Risks
 
@@ -70,11 +70,11 @@ PLANE itself. Any checkpoint. Flying the plane.
 
 ## Done when
 
-- [ ] Every phase is done; 0 warnings; all tests pass
-- [ ] It can be done from start to end on each clearance
-- [ ] No stage can be skipped, and none can stick
-- [ ] Every line has a clip that is found
-- [ ] Seen on screen, or listed as not seen
+- [x] Every phase is done; 0 warnings; all tests pass (4,588, and one measurement skipped by design)
+- [x] It can be done from start to end on each clearance (by bots)
+- [x] No stage can be skipped, and none can stick
+- [x] Every line has a clip that is found
+- [x] Seen on screen, or listed as not seen
 
 ## Progress log
 
@@ -87,6 +87,32 @@ PLANE itself. Any checkpoint. Flying the plane.
   - **Tests:** 4,540 pass and one measurement is skipped by design; the culling came after that run, and all 77 rendering tests pass with it.
   - **Not seen:** an arrest, the crowd running, the chase, boarding and the ramp closing, the suitcase gun being fired. **Not heard:** any of it: theme, voices, beeps, engines.
 
+- **P4, 29 Dec 2026.** Two hostile reviews, one of the place and one of the rules. What they found:
+
+| Found | Done |
+|---|---|
+| The plane was out of reach long before its count ended; on Covert nobody who stopped to shoot ever caught it | One speed, and the count is the last moment (D-434). Of 72 bots that stop to fight first, none misses it |
+| Its clock and its line began before it had been seen | Starts when looked at, or after 8 s (D-435). Green lamps lead to it, and its engines are heard before that |
+| Opening the case as the courier drew failed the mission | The rules lift when he draws (D-436) |
+| Sprinting outran the barred door, and the whole ending played over the untagged bags | He slams it as he passes; the plane waits (D-437) |
+| Quill said the door would open when it was waiting for the bags | A line for each case |
+| A courier who had glimpsed the case could never be scanned; the back of a head was a match; scanning in check-in spoiled Covert | D-438. Two of the three now face the room |
+| Agent was offered bags nobody had asked for | Only where the objective has them |
+| The last view of the airport had no airport in it | The buildings have an outside (`Airport.Outside.cs`) |
+| Customs was a small grey door, and its count read like a deadline | An arch, trays, a mark on the floor; the count in white and green (D-439) |
+| Nothing said how to open the case, or that the last courier was by the staff door | A line on screen, and one from Hask |
+| Signs pointed the wrong way; flight boards were cut in half; Quill's joke notices hung on the airport's walls; the café had bookshelves | All repainted or rehung |
+| The road, halls, lounges and offices were bare or alike | Taxis, a road under the building, banners, a stall, trolleys, gates, a bar, stools, bags |
+| Captions covered the reason for failing | They sit higher while anything is written there, on every level |
+| The briefing, the ending and the story file disagreed about the plane | D-440 |
+
+  - **Kept on purpose:** two HAVEN posters, as UNDERWORKS' shelter would advertise here; standing in the plane's road and being taken aboard from there (backlog).
+  - **Bots now:** 21 of 24, 11 of 24 and 9 of 12 in one life; stopping to fight on the field, 20, 12 and 13 of 24.
+  - **Seen:** stills of every changed room, the customs count at WAIT, the scanner refusing before customs, and the airport from the runway at five distances. **Not seen:** PUT IT IN NOW in green, and still nothing moving: the arrests, the crowd running, the chase, boarding, the ramp closing, the suitcase gun being fired. **Not heard:** any of it.
+  - **Drawing:** worst p99 2.5 ms; the same five views over the shapes budget (D-428).
+
 ## Feedback
 
 ## Result
+
+Built and reviewed. Waiting for Gavin to play it.

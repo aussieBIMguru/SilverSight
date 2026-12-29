@@ -117,6 +117,9 @@ public readonly record struct HudState
     /// <inheritdoc cref="Waiting"/>
     public float WaitingSeconds { get; init; }
 
+    /// <summary>True for a chance that is open now, false for one still to come, null for time running out (<see cref="SilverSight.Sim.Countdown.Chance"/>).</summary>
+    public bool? WaitingChance { get; init; }
+
     /// <summary>A count kept at the top of the view, in capitals (TRIAL's targets), or null.</summary>
     public string? Tally { get; init; }
 
@@ -540,6 +543,7 @@ public sealed class HudDirector
             MissionFailedWhy = sim.Mission.Def is not null && !sim.PlayerDead ? sim.Mission.FailedBecause : null,
             Waiting = sim.PlayerDead ? null : sim.Waiting?.Label,
             WaitingSeconds = sim.Waiting?.Seconds ?? 0f,
+            WaitingChance = sim.Waiting?.Chance,
             Tally = sim.PlayerDead ? null : sim.RoundShown,
             Disguised = sim.Guards.Disguised && !sim.PlayerDead,
             Passenger = !gear.HasUniform && sim.Level.Def.Mission?.PassengerCover == true,

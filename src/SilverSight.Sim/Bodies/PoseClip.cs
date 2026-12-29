@@ -593,7 +593,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     public static Outfit AirportSecurity { get; } = Registry with { Name = "airport_security", Face = "face_guard_a", Head = "hair_dark" };
 
     /// <summary>Customs, in white shirts and black caps, and the woman at the end of the belt.</summary>
-    public static Outfit CustomsOfficer { get; } = Waiter with { Name = "customs_officer", Hat = "cap_black", Face = "face_guard_b", Head = "hair_brown" };
+    public static Outfit CustomsOfficer { get; } = Waiter with { Name = "customs_officer", Hat = "cap_black", HatCloth = "cloth_black", Face = "face_guard_b", Head = "hair_brown" };
 
     /// <inheritdoc cref="CustomsOfficer"/>
     public static Outfit CustomsWoman { get; } = CustomsOfficer with { Name = "customs_woman", Build = BodyBuild.Woman, Face = "face_woman_b", Hair = "hair_all_brown" };

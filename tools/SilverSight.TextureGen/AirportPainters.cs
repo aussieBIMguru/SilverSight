@@ -7,9 +7,12 @@ internal static class AirportPainters
 {
     private const int S = 64;
 
+    /// <summary>A sign's arrow for the way straight on: up.</summary>
+    public const int Ahead = 2;
+
     /// <summary>A lit sign: black letters on yellow, or yellow on black, with an arrow if there is somewhere to go. The top 16 rows, four times over.</summary>
     /// <param name="word">What it says, in capitals: 13 letters at most with an arrow, 15 without.</param>
-    /// <param name="arrow">−1 for an arrow to the left of the word, 1 to the right, 0 for none.</param>
+    /// <param name="arrow">−1 for an arrow to the left of the word, 1 to the right, <see cref="Ahead"/> for straight on, 0 for none.</param>
     /// <param name="dark">True for yellow on black.</param>
     public static Canvas Sign(string word, int arrow, bool dark)
     {
@@ -20,7 +23,16 @@ internal static class AirportPainters
         {
             canvas.Rect(0, top, S, 1, edge).Rect(0, top + 15, S, 1, edge);
             RaidPainters.Word(canvas, word, text, top + 5, 1, ink);
-            if (arrow != 0)
+            if (arrow == Ahead)
+            {
+                int middle = left + wide - 4;
+                canvas.Rect(middle, top + 4, 1, 8, ink);
+                for (int i = 0; i < 3; i++)
+                {
+                    canvas.Rect(middle - i, top + 4 + i, 1 + i * 2, 1, ink);
+                }
+            }
+            else if (arrow != 0)
             {
                 int at = arrow < 0 ? left : left + wide - 7;
                 canvas.Rect(at, top + 7, 7, 1, ink);
@@ -73,7 +85,42 @@ internal static class AirportPainters
             canvas.Rect(55, y, 2, 3, pale).Rect(60, y + 1, 2, 2, Noise.Hash(row, 9, 5105) > 0.6f ? red : green);
         }
 
-        return canvas.Quantise([board, rule, pale, amber, green, red]);
+        // A frame, as a wide board is several of these side by side.
+        Rgba frame = C(0x5A5E64);
+        canvas.Rect(0, 0, S, 1, frame).Rect(0, S - 1, S, 1, frame).Rect(0, 0, 1, S, frame).Rect(S - 1, 0, 1, S, frame);
+        return canvas.Quantise([board, rule, pale, amber, green, red, frame]);
+    }
+
+    /// <summary>Behind a café's bar: a menu in chalk, a row of bottles, and two of cups.</summary>
+    public static Canvas BarShelf()
+    {
+        Rgba wall = C(0x6C4A34), board = C(0xB08A5C), slate = C(0x20282A), chalk = C(0xD8D8CC), cup = C(0xE8E2D0), shade = C(0xB4AC98);
+        Rgba[] glass = [C(0x3C6844), C(0x8A5A24), C(0x9CB4B4), C(0x7C2C2C)];
+        Canvas canvas = new(S, S, wall);
+        canvas.Rect(3, 3, 26, 27, board).Rect(4, 4, 24, 25, slate);
+        for (int line = 0; line < 6; line++)
+        {
+            canvas.Rect(6, 7 + line * 4, 9 + (int)(Noise.Hash(line, 1, 5180) * 6f), 1, chalk).Rect(23, 7 + line * 4, 3, 1, chalk);
+        }
+
+        for (int bottle = 0; bottle < 6; bottle++)
+        {
+            int x = 33 + bottle * 5;
+            canvas.Rect(x, 17, 3, 12, glass[(bottle * 3) % glass.Length]).Rect(x + 1, 12, 1, 5, glass[(bottle * 3) % glass.Length]).Rect(x, 21, 3, 3, chalk);
+        }
+
+        canvas.Rect(31, 29, 33, 2, board);
+        for (int row = 0; row < 2; row++)
+        {
+            int floor = 45 + row * 16;
+            canvas.Rect(0, floor, S, 2, board);
+            for (int at = 0; at < 8; at++)
+            {
+                canvas.Rect(1 + at * 8, floor - 5, 5, 5, cup).Rect(6 + at * 8, floor - 4, 1, 3, cup).Rect(1 + at * 8, floor - 1, 5, 1, shade);
+            }
+        }
+
+        return canvas.Quantise(Join(glass, [wall, board, slate, chalk, cup, shade]));
     }
 
     /// <summary>A belt: black rubber, ribbed across, scuffed down its middle.</summary>
@@ -171,7 +218,7 @@ internal static class AirportPainters
                 return x % 32 == 0 ? joint : band;
             }
 
-            return x % 32 == 0 || y == 0 || y == 63 ? joint : x % 32 == 1 || y == 1 ? light : y > 52 && Noise.Cloud(x, y, S, 8, 5150) > 0.6f ? scuff : pale;
+            return x % 32 == 0 || y == 0 || y == 63 ? joint : x % 32 == 1 || y == 1 ? light : y > 57 && Noise.Stretched(x, y, S, 12, 2, 5150) > 0.72f ? scuff : pale;
         }).Quantise([pale, joint, light, band, scuff]);
     }
 

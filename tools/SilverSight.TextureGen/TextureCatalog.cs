@@ -601,10 +601,10 @@ public static class TextureCatalog
         new("poster_haven", Tiling.None, UnderworksPainters.PosterHaven),
         new("plans_airport", Tiling.None, UnderworksPainters.PlansAirport),
         new("relay_front", Tiling.None, UnderworksPainters.Relay),
-        new("sign_departures_glow", Tiling.None, () => AirportPainters.Sign("DEPARTURES", 1, dark: false)),
-        new("sign_customs_glow", Tiling.None, () => AirportPainters.Sign("CUSTOMS", 1, dark: false)),
+        new("sign_departures_glow", Tiling.None, () => AirportPainters.Sign("DEPARTURES", AirportPainters.Ahead, dark: false)),
+        new("sign_customs_glow", Tiling.None, () => AirportPainters.Sign("CUSTOMS", AirportPainters.Ahead, dark: false)),
         new("sign_checkin_glow", Tiling.None, () => AirportPainters.Sign("CHECK IN", 0, dark: false)),
-        new("sign_lounges_glow", Tiling.None, () => AirportPainters.Sign("LOUNGES", 1, dark: false)),
+        new("sign_lounges_glow", Tiling.None, () => AirportPainters.Sign("LOUNGES", AirportPainters.Ahead, dark: false)),
         new("sign_information_glow", Tiling.None, () => AirportPainters.Sign("INFORMATION", 0, dark: false)),
         new("sign_airport_glow", Tiling.None, () => AirportPainters.Sign("AIRPORT", 0, dark: true)),
         new("sign_staff_only", Tiling.None, () => AirportPainters.Sign("STAFF ONLY", 0, dark: true)),
@@ -629,6 +629,14 @@ public static class TextureCatalog
         new("shelf_lost", Tiling.None, AirportPainters.LostShelf),
         new("shelf_hats", Tiling.None, AirportPainters.HatShelf),
         new("tarmac", Tiling.Both, AirportPainters.Tarmac),
+        new("sign_baggage_ahead", Tiling.None, () => AirportPainters.Sign("BAGGAGE", AirportPainters.Ahead, dark: true)),
+        new("sign_gate_one_glow", Tiling.None, () => AirportPainters.Sign("GATE 1", 0, dark: false)),
+        new("sign_gate_two_glow", Tiling.None, () => AirportPainters.Sign("GATE 2", 0, dark: false)),
+        new("sign_bar_glow", Tiling.None, () => AirportPainters.Sign("BAR", 0, dark: true)),
+        new("sign_taxi_glow", Tiling.None, () => AirportPainters.Sign("TAXI", 0, dark: false)),
+        new("shelf_bar", Tiling.None, AirportPainters.BarShelf),
+        new("notice_no_entry", Tiling.None, () => SubwaySigns.Notice("PRIVATE", "NO ENTRY")),
+        new("notice_clear", Tiling.None, () => SubwaySigns.Notice("KEEP THIS", "PASSAGE", "CLEAR")),
     ];
 }
 

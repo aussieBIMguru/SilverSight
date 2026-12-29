@@ -30,7 +30,7 @@ public sealed partial class GameSim
     public const float TrayReach = 2f, TrayConeCosine = 0.4f;
 
     /// <summary>What the count is called while the scanner is blind, and while it is not.</summary>
-    public const string BlindLabel = "SCANNER BLIND", SeesLabel = "SCANNER BLIND IN";
+    public const string BlindLabel = "PUT IT IN NOW", SeesLabel = "WAIT";
 
     private int[]? _trayProps;
     private double _screeningFrom = -1.0;
@@ -67,7 +67,7 @@ public sealed partial class GameSim
         }
     }
 
-    private Countdown? ScreeningShown => ScannerCount is (bool blind, float left) ? new Countdown(blind ? BlindLabel : SeesLabel, left) : null;
+    private Countdown? ScreeningShown => ScannerCount is (bool blind, float left) ? new Countdown(blind ? BlindLabel : SeesLabel, left) { Chance = blind } : null;
 
     /// <summary>One step of customs. Returns true if a press of Use was spent on the belt.</summary>
     private bool StepScreening(bool usePressed, float stepSeconds)

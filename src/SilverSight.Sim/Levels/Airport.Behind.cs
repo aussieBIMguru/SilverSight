@@ -21,12 +21,12 @@ public static partial class Airport
     {
         // Where the paint stops: lockers, a rota, a mop.
         new Fitter(b, Lobby).Hang(Wall.West, 49f, 5.6f, 0f, 1.9f, "lockers", 1.9f, 0.5f).Hang(Wall.South, 95f, 1.6f, 1.1f, 2.3f, "notice_board").Hang(Wall.North, 91.4f, 1.2f, 1.1f, 2.3f, "notice_staff")
-            .Solid(91.4f, 48f, 91.9f, 51f, 0.45f, "slat_timber", 0.8f).Hang(Wall.East, 51.4f, 2.2f, 2.35f, 2.9f, "sign_baggage", 2.2f).Bin(97.4f, 52.4f);
+            .Solid(91.4f, 48f, 91.9f, 51f, 0.45f, "slat_timber", 0.8f).Hang(Wall.East, 48f, 2.2f, 2.4f, 2.95f, "sign_baggage_ahead", 2.2f).Bin(97.4f, 52.4f);
         new Fitter(b, BackWest).Hang(Wall.North, 104f, 9f, 2.6f, 2.9f, "pipes", 1f, 0.2f).Hang(Wall.South, 102f, 2f, 2.4f, 2.9f, "sign_canteen", 2f).Hang(Wall.North, 107f, 1.6f, 1f, 2.2f, "notice_board")
             .Solid(109.4f, 46.2f, 110.8f, 47.6f, 1.3f, "crate_wood", 1.3f).Bags(0f, (108.6f, 49.5f, 1), (109.6f, 49.4f, 2)).Hang(Wall.North, 100.6f, 1.4f, 1f, 2.3f, "floor_plan");
 
         // The canteen: breakfast, left where it was. Somebody who doesn't work here has scratched a ring on the wall.
-        new Fitter(b, Canteen).Solid(105.4f, 58.8f, 110.9f, 59.5f, 1.05f, "metal_panel", 1.4f).Show(105.6f, 58.9f, 107f, 59.4f, 1.05f, 1.3f, "produce", 0.8f).Hang(Wall.South, 108.6f, 4f, 1.2f, 2.4f, "shelf_goods", 1.6f, 0.25f)
+        new Fitter(b, Canteen).Solid(105.4f, 58.8f, 110.9f, 59.5f, 1.05f, "metal_panel", 1.4f).Show(105.6f, 58.9f, 107f, 59.4f, 1.05f, 1.3f, "produce", 0.8f).Hang(Wall.South, 108.6f, 3.6f, 1.2f, 2.4f, "shelf_bar", 1.2f, 0.25f)
             .Table(105f, 53.2f, 0.5f, "maple_pale").Chair(104.1f, 53.2f).Chair(105.9f, 53.2f).Table(105f, 56.2f, 0.5f, "maple_pale").Chair(104.1f, 56.2f).Chair(105.9f, 56.2f).Table(101f, 57.4f, 0.5f, "maple_pale").Chair(101f, 58.3f)
             .Show(104.8f, 53f, 105.2f, 53.4f, 0.74f, 0.77f, "dinner_plate", 0.4f).Show(104.8f, 56f, 105.2f, 56.4f, 0.74f, 0.77f, "dinner_plate", 0.4f)
             .Hang(Wall.West, 54f, 1.6f, 1f, 2.6f, "poster_tea").Hang(Wall.West, 58.6f, 0.7f, 1.3f, 2f, "symbol_scratched").Hang(Wall.East, 52.6f, 1.7f, 0f, 1.9f, "ticket_machine", 1.9f, 0.6f).Hang(Wall.North, 107f, 0.7f, 1.8f, 2.5f, "wall_clock");
@@ -34,15 +34,15 @@ public static partial class Airport
         // Everything anybody ever left here, and one thing nobody did.
         new Fitter(b, LostProperty).Hang(Wall.South, 118.6f, 12.5f, 0f, 2.5f, "shelf_lost", 2.5f, 0.6f).Hang(Wall.East, 56.6f, 6f, 0f, 2.4f, "box_files", 1.4f, 0.5f).Hang(Wall.West, 53.4f, 2.6f, 1.6f, 2.25f, "sign_lost_property", 2.6f)
             .Solid(119f, 54.4f, 119.8f, 58.6f, 2.1f, "shelf_lost", 2.1f).Solid(117.7f, 51f, 119.6f, 52f, 0.9f, "maple_pale", 1f).Show(118.1f, 51.2f, 119.1f, 51.8f, 0.9f, 0.96f, "cloth_black", 0.8f).Show(118.1f, 51.2f, 119.1f, 51.24f, 0.96f, 1.5f, "cargo_case", 0.8f)
-            .Bags(0f, (112.2f, 51.4f, 0), (113f, 51.2f, 1), (113.8f, 51.5f, 2), (112.4f, 52.2f, 3), (124.8f, 59.4f, 2), (120.6f, 54.8f, 1)).Bags(0.9f, (117.95f, 51.5f, 1))
-            .Show(115f, 51f, 115.5f, 51.5f, 0f, 1.5f, "hat_on_hook", 1.5f).Hang(Wall.North, 116f, 1.4f, 1f, 2.4f, "notice_lost").Hang(Wall.North, 120.8f, 1f, 1.2f, 2.2f, "notice_shelf");
-        new Fitter(b, BackEast).Hang(Wall.South, 117f, 9f, 2.6f, 2.9f, "pipes", 1f, 0.2f).Hang(Wall.North, 126f, 2.6f, 2.2f, 2.85f, "sign_baggage", 2.6f).Hang(Wall.North, 117.6f, 1.4f, 1f, 2.3f, "notice_wires").Hang(Wall.South, 127.4f, 2f, 0f, 1.9f, "lockers", 1.9f, 0.45f)
+            .Bags(0f, (112.2f, 51.4f, 0), (113f, 51.2f, 1), (113.8f, 51.5f, 2), (112.4f, 52.2f, 3), (124.8f, 59.4f, 2), (120.6f, 54.8f, 1), (116.6f, 51.4f, 1))
+            .Show(115f, 51f, 115.5f, 51.5f, 0f, 1.5f, "hat_on_hook", 1.5f).Hang(Wall.North, 116f, 1.4f, 1f, 2.4f, "notice_lost").Hang(Wall.North, 120.8f, 1f, 1.2f, 2.2f, "notice_staff");
+        new Fitter(b, BackEast).Hang(Wall.South, 117f, 9f, 2.6f, 2.9f, "pipes", 1f, 0.2f).Hang(Wall.North, 126f, 2.6f, 2.2f, 2.85f, "sign_baggage", 2.6f).Hang(Wall.North, 117.6f, 1.4f, 1f, 2.3f, "notice_clear").Hang(Wall.South, 127.4f, 2f, 0f, 1.9f, "lockers", 1.9f, 0.45f)
             .Solid(112f, 48.4f, 113.6f, 49.8f, 1.2f, "crate_wood", 1.2f);
 
         // The office of whoever sold forty tickets to nobody.
         new Fitter(b, Office).Solid(126.4f, 36.6f, 128.7f, 38f, 0.78f, "desk_green", 1f).Hang(Wall.North, 121f, 5f, 0f, 2f, "filing_cabinet", 1f, 0.5f).Hang(Wall.West, 40.6f, 5f, 0.2f, 2.3f, "box_files", 1.4f, 0.4f)
             .Solid(121.4f, 38.6f, 123.8f, 39.8f, 0.78f, "desk_green", 1f).Show(122f, 38.8f, 122.6f, 39.4f, 0.78f, 1.2f, "monitors", 0.6f).Hang(Wall.East, 41.6f, 2.8f, 0.9f, 2.4f, "plans_airport", 2.8f).Hang(Wall.South, 126.4f, 2f, 1f, 2.4f, "shipping_board")
-            .Chair(127.4f, 38.9f).Hang(Wall.South, 118.4f, 1f, 1f, 2.2f, "notice_private").Plant(116.9f, 45f);
+            .Chair(127.4f, 38.9f).Hang(Wall.South, 118.4f, 1f, 1f, 2.2f, "notice_no_entry").Plant(116.9f, 45f);
 
         FurnishBags(b);
     }
@@ -60,15 +60,16 @@ public static partial class Airport
             .Column(172f, 45.4f, 0.4f, "concrete_wall").Column(172f, 51.6f, 0.4f, "concrete_wall").Solid(164.6f, 45f, 166.4f, 46.2f, 1.25f, "crate_metal", 1.25f).Solid(176f, 46f, 177.8f, 47.4f, 1.25f, "crate_metal", 1.25f)
             .Solid(162f, 57.4f, 164.8f, 60.2f, 2f, "gate_mesh", 1.4f).Solid(175.4f, 59.6f, 178.6f, 62.4f, 1.8f, "crate_stencil", 1.8f).Solid(168f, 62f, 170.6f, 65f, 2.2f, "crate_metal", 1.4f)
             .Show(160f, 47.4f, 184f, 47.52f, 0f, 0.01f, "quay_paint", 1f).Show(160f, 52.4f, 184f, 52.52f, 0f, 0.01f, "quay_paint", 1f)
-            .Hang(Wall.North, 178f, 2.6f, 0f, 2f, "console", 2f, 0.6f).Hang(Wall.North, 165f, 1.6f, 1.1f, 2.7f, "notice_customs").Hang(Wall.South, 172f, 20f, 4.4f, 5f, "pipes", 1.4f, 0.3f).Hang(Wall.East, 50f, 5f, 3f, 3.5f, "hazard_stripes", 1f).Hang(Wall.East, 58f, 3f, 1f, 2.6f, "shipping_board");
+            .Hang(Wall.North, 178f, 2.6f, 0f, 2f, "console", 2f, 0.6f).Hang(Wall.North, 165f, 1.6f, 1.1f, 2.7f, "notice_customs").Hang(Wall.South, 172f, 20f, 4.4f, 5f, "pipes", 1.4f, 0.3f).Hang(Wall.East, 50f, 5f, 3f, 3.5f, "hazard_stripes", 1f).Hang(Wall.East, 58f, 3f, 1f, 2.6f, "shipping_board").Show(183.8f, 49.8f, 184f, 50.2f, 3.6f, 3.9f, "lamp_red_glow", 0.4f);
 
-        new Fitter(b, Sorting).Hang(Wall.West, 71f, 7.2f, 0f, 2.4f, "shelf_lost", 2.4f, 0.6f).Solid(149.6f, 72f, 152f, 73.4f, 0.8f, "crate_wood", 1f).Hang(Wall.South, 153f, 5f, 0f, 2.2f, "gate_mesh", 1.4f, 0.4f)
+        new Fitter(b, Sorting).Hang(Wall.North, 145f, 2f, 1f, 2.4f, "notice_customs").Solid(155f, 74f, 156.6f, 75.6f, 1.25f, "crate_metal", 1.25f).Bags(1.25f, (155.7f, 74.8f, 3)).Hang(Wall.North, 154f, 1.4f, 1.1f, 2.5f, "wall_clock").Hang(Wall.West, 71f, 7.2f, 0f, 2.4f, "shelf_lost", 2.4f, 0.6f).Solid(149.6f, 72f, 152f, 73.4f, 0.8f, "crate_wood", 1f).Hang(Wall.South, 153f, 5f, 0f, 2.2f, "gate_mesh", 1.4f, 0.4f)
             .Bags(0f, (146f, 75.8f, 0), (147f, 76f, 2), (148.8f, 75.6f, 1), (146.4f, 74.6f, 3), (149f, 74.4f, 0), (155.6f, 68f, 2), (155.8f, 69.2f, 1)).Bags(0.8f, (150.6f, 72.7f, 3)).Hang(Wall.East, 73f, 2f, 1f, 2.4f, "shipping_board");
-        new Fitter(b, Hold).Hang(Wall.West, 32f, 5f, 0f, 2.2f, "gate_mesh", 1.4f, 0.4f).Hang(Wall.North, 170f, 7f, 0f, 2f, "box_files", 1.4f, 0.5f).Solid(169f, 30.4f, 171.4f, 31.6f, 0.8f, "desk_green", 1f).Show(169.4f, 30.6f, 170.2f, 31.2f, 0.8f, 1.3f, "trial_xray", 0.8f)
+        new Fitter(b, Hold).Bags(0f, (165.4f, 34.8f, 0), (166.2f, 34.6f, 2), (165.2f, 27f, 3)).Hang(Wall.South, 173.4f, 2.4f, 0f, 1.9f, "lockers", 1.9f, 0.45f).Hang(Wall.West, 32f, 5f, 0f, 2.2f, "gate_mesh", 1.4f, 0.4f).Hang(Wall.North, 170f, 7f, 0f, 2f, "box_files", 1.4f, 0.5f).Solid(169f, 30.4f, 171.4f, 31.6f, 0.8f, "desk_green", 1f).Show(169.4f, 30.6f, 170.2f, 31.2f, 0.8f, 1.3f, "trial_xray", 0.8f)
             .Solid(174.6f, 27f, 175.8f, 28f, 1f, "crate_wood", 1f).Hang(Wall.East, 31f, 1.6f, 1f, 2.6f, "notice_customs");
 
         // The bay: two lorries, and what came off them.
-        new Fitter(b, Loading).Solid(186f, 39f, 192.4f, 41.4f, 2.7f, "van_boards", 2.4f, 0.5f).Show(186.8f, 38.95f, 187.7f, 41.45f, 0f, 0.9f, "tyre", 0.9f).Show(190.6f, 38.95f, 191.5f, 41.45f, 0f, 0.9f, "tyre", 0.9f)
+        new Fitter(b, Loading).Solid(192.5f, 39.1f, 194.1f, 41.3f, 1.4f, "car_side", 2.2f, 0.4f).Solid(192.5f, 39.2f, 193.9f, 41.2f, 2.3f, "car_glass", 2f, 1.4f).Show(192.9f, 38.98f, 193.7f, 41.42f, 0f, 0.8f, "tyre", 0.8f)
+            .Solid(186f, 39f, 192.4f, 41.4f, 2.7f, "van_boards", 2.4f, 0.5f).Show(186.8f, 38.95f, 187.7f, 41.45f, 0f, 0.9f, "tyre", 0.9f).Show(190.6f, 38.95f, 191.5f, 41.45f, 0f, 0.9f, "tyre", 0.9f)
             .Solid(189.6f, 45f, 191.4f, 46.8f, 1.25f, "crate_metal", 1.25f).Solid(195.4f, 53f, 197.2f, 54.6f, 1.25f, "crate_metal", 1.25f).Solid(197f, 44f, 199.6f, 46f, 1.8f, "crate_stencil", 1.8f).Solid(188.6f, 53f, 190.4f, 54.4f, 1.25f, "crate_wood", 1.25f).Solid(200.6f, 58.6f, 203f, 61f, 2.2f, "crate_metal", 1.4f)
             .Show(184.3f, 47.5f, 204f, 47.62f, 0f, 0.01f, "quay_paint", 1f).Show(184.3f, 52.4f, 204f, 52.52f, 0f, 0.01f, "quay_paint", 1f).Hang(Wall.South, 194f, 6f, 0f, 1.9f, "lockers", 1.9f, 0.5f).Hang(Wall.East, 50f, 6f, 4.6f, 5.1f, "hazard_stripes", 1f).Hang(Wall.North, 198f, 3f, 1f, 2.6f, "shipping_board");
     }
@@ -107,6 +108,19 @@ public static partial class Airport
         {
             apron.Solid(x - 0.16f, z - 0.16f, x + 0.16f, z + 0.16f, 11f, "metal_panel", 1f).Show(x - 0.9f, z - 0.3f, x + 0.9f, z + 0.3f, 11f, 11.5f, "lamp_white_glow", 1.8f);
         }
+
+        // Green lamps set in the ground, from the bay to the runway: the way to go, for somebody with no time to look for it.
+        for (float x = 207f; x < 226f; x += 3f)
+        {
+            apron.Show(x - 0.12f, 49.9f, x + 0.12f, 50.1f, 0f, 0.14f, "lamp_green_glow", 0.3f);
+        }
+
+        for (float z = 52f; z < 73f; z += 3f)
+        {
+            apron.Show(226.8f, z - 0.12f, 227f, z + 0.12f, 0f, 0.14f, "lamp_green_glow", 0.3f);
+        }
+
+        BuildShell(apron);
 
         // The runway: its number, its threshold, a dash every thirty metres and a lamp each side every twenty.
         Fitter runway = new(b, Runway, "sky");

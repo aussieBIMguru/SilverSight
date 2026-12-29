@@ -382,6 +382,14 @@ Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
 - **COUNTDOWN:** the count on the walls is a still picture (03:59, while Agent starts at 3:00); no men seen on other gantries (needs an opening through a floor); the missile leaves without flame; falling roof has no dust; a grenade over a rail lies in the air; the three 14 s waits at gates want playing.
 - **Engine:** a railed room edge with an opening is drawn as a wall; one stretch of a room's side holds only one opening (no window over a door).
 
+## From R51 (AIRPORT)
+
+- **The halls are over the shapes budget** (D-428). They hold their frame time here; the bench has never been run on a laptop.
+- **The terminal is lost to the far plane at 400 m,** about when the ramp starts to come up. It reads as fading away; a few lamps drawn past that would show the airport for longer.
+- **Somebody who stands in the plane's road** is taken aboard when the ramp reaches them, from under it. It takes trying.
+- **The target time** (13 minutes) is a guess: bots that never look about finish in three to four.
+- **The notices about wires, shelves and privacy are Quill's own jokes** and hang in other levels too, where they may not belong either.
+
 ## From R50 (UNDERWORKS)
 
 - **The target time** (18 minutes) is a guess: bots that never stop to look finish in four to five.

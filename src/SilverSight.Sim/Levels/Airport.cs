@@ -48,25 +48,25 @@ public static partial class Airport
     /// <summary>In the public halls: lit for people who have been up all night.</summary>
     private static RoomDef InPublic(RoomDef room) => room with
     {
-        Ambient = new Vector3(0.55f, 0.55f, 0.53f), Fog = new FogDef(new Vector3(0.34f, 0.36f, 0.39f), 45f, 190f), TextureMetres = 3f, LightCell = 2.5f, Echo = 0.55f, Hum = 0.2f,
+        Ambient = new Vector3(0.55f, 0.55f, 0.53f), Fog = new FogDef(new Vector3(0.34f, 0.36f, 0.39f), 45f, 190f), TextureMetres = 3f, LightCell = 2.5f, Echo = 0.55f, Hum = 0.2f, SceneryInside = true,
     };
 
     /// <summary>In the staff's passages: fewer tubes, and older ones.</summary>
     private static RoomDef InBack(RoomDef room) => room with
     {
-        Ambient = new Vector3(0.35f, 0.38f, 0.36f), Fog = new FogDef(new Vector3(0.08f, 0.09f, 0.09f), 20f, 80f), TextureMetres = 2.4f, LightCell = 1.5f, Hum = 0.35f,
+        Ambient = new Vector3(0.35f, 0.38f, 0.36f), Fog = new FogDef(new Vector3(0.08f, 0.09f, 0.09f), 20f, 80f), TextureMetres = 2.4f, LightCell = 1.5f, Hum = 0.35f, SceneryInside = true,
     };
 
     /// <summary>Under the terminal: pools of light over the belts, and the dark between them.</summary>
     private static RoomDef InWorks(RoomDef room) => room with
     {
-        Ambient = new Vector3(0.31f, 0.32f, 0.34f), Fog = new FogDef(new Vector3(0.05f, 0.06f, 0.075f), 22f, 100f), TextureMetres = 3.4f, LightCell = 2f, Echo = 0.7f, Hum = 0.5f,
+        Ambient = new Vector3(0.31f, 0.32f, 0.34f), Fog = new FogDef(new Vector3(0.05f, 0.06f, 0.075f), 22f, 100f), TextureMetres = 3.4f, LightCell = 2f, Echo = 0.7f, Hum = 0.5f, SceneryInside = true,
     };
 
     /// <summary>On the field, before sunrise.</summary>
     private static RoomDef Outside(RoomDef room) => room with
     {
-        OpenSky = true, Ambient = new Vector3(0.36f, 0.39f, 0.5f), Fog = new FogDef(new Vector3(0.17f, 0.17f, 0.25f), 70f, 390f), TextureMetres = 6f, LightCell = 6f,
+        OpenSky = true, Ambient = new Vector3(0.36f, 0.39f, 0.5f), Fog = new FogDef(new Vector3(0.17f, 0.17f, 0.25f), 70f, 560f), TextureMetres = 6f, LightCell = 6f,
     };
 
     /// <summary>Builds the level. Any trouble the builder had is in <paramref name="problems"/>.</summary>
@@ -122,9 +122,9 @@ public static partial class Airport
     private static void BuildPublic(LevelBuilder b)
     {
         // The road outside, and the hall where the tickets are.
-        b.Box(Forecourt, 0f, 40f, 30f, 49f, 0f, 3.4f, Field, room => Outside(room) with { LightCell = 3f });
+        b.Box(Forecourt, 0f, 40f, 30f, 49f, 0f, 3.4f, Field with { Wall = "metal_panel" }, room => Outside(room) with { LightCell = 3f });
         b.Box(CheckIn, 0f, 14f, 30f, 39.7f, 0f, 6f, Public, InPublic);
-        b.Doorway(Forecourt, CheckIn, new Vector2(15f, 39.85f), 3f, 2.6f, Frame, Glazed with { StartsOpen = true });
+        b.Doorway(Forecourt, CheckIn, new Vector2(15f, 39.85f), 3f, 2.6f, Frame);
         Glazing(b, "front.w", CheckIn, Forecourt, 1f, 39.7f, 12f, 40f, 4f, InPublic);
         Glazing(b, "front.e", CheckIn, Forecourt, 18f, 39.7f, 29f, 40f, 4f, InPublic);
         b.Pad(StartPad, Forecourt, new Vector3(15f, 0f, 46.6f), 0f);
