@@ -41,8 +41,8 @@ public static partial class Cases
         Second(10, "Airport", "Departures") with { Level = Airport.Bay },
         Second(11, "Plane", "In flight") with { Level = Plane.Bay },
         Second(12, "Retreat", "An island, a few years ago") with { Level = Retreat.Bay },
-        Second(13, "Cells", "Nowhere you were told of"),
-        Second(14, "Base", "Up from below"),
+        Second(13, "Escape", "Nowhere you were told of") with { Level = Escape.Bay },
+        Second(14, "Base", "The address on the plans"),
         Second(15, "Surface", "Ice, in a storm"),
         Second(16, "Bunker", "The last door"),
     ];

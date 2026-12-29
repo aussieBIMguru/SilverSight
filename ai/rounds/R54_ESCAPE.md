@@ -97,9 +97,9 @@ Mission 14. Driving the snowmobile yourself. A chase on it. Any checkpoint.
 | # | Phase | Done when | Status |
 |---|---|---|---|
 | P0 | **The unknowns first:** the quiet and the box under the door; every cell opening on a count; a crowd let loose; Sparrow's laser and shots; the ride out | Each has a test | Done |
-| P1 | The ground, walkable from the cell to the shed | A walk; inside the drawing budget | Done, the budget still to be measured |
+| P1 | The ground, walkable from the cell to the shed | A walk; inside the drawing budget | Done |
 | P2 | People, objectives, radio | Bots finish at each clearance; every objective met | Done |
-| P3 | Dressing, light, the theme, voices, the desk | Stills looked at | |
+| P3 | Dressing, light, the theme, voices, the desk | Stills looked at | Done |
 | P4 | Two hostile reviews, fixes, write-up | Findings dealt with | |
 
 ## Risks
@@ -137,6 +137,12 @@ Mission 14. Driving the snowmobile yourself. A chase on it. Any checkpoint.
   - *Found in the first pictures, and fixed with a test each:* a player riding out could still be shot; and the whiteout was announced to somebody locked in a cell. SUMMIT keeps its warning as it was (`BlizzardDef.WarnsIndoors`).
   - `wood_dark` is a pine wood at night and not dark timber: the castle's oak is a new texture, `oak_beams`.
   - The full suite: 4,900 tests, none failed, one not run by design.
+- **30 Dec 2026, P3 done.** The theme, the sounds (`SoundDirector.Escape.cs`), 20 voice clips, the desk folder, the story page, Eaglet's page and the photograph.
+  - *Voices:* the speech program babbled over sentences of a word or two ("Mark." was 4.3 s). Reworded, and a test now holds every clip here to the length of its words, and the doors to the end of the count. About ten older clips have the same fault: in the backlog.
+  - *Seen and fixed:* a lit doorway stood out clear through the whiteout (now fogged from outside, in every level with one); dark slivers beside the turret doors; a flame and a half in the great hall.
+  - *Seen:* the laser and the shot, a wrecked snowmobile, the open garage, the register, the mark.
+  - *Bench, Release:* the walls and the road drew 31,000 flat triangles of 20,000 until the scenery was cut coarser for its light (`SceneryCell`). Now inside both budgets, 15,342 flat and 3,692 shape at worst; worst p99 0.81 ms of 16.7.
+  - **Not heard by anybody:** the theme, the horn, the crowd, the engine, the rifle, the box, and every new voice line.
 
 ## Feedback
 

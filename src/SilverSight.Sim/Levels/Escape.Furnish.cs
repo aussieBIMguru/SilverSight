@@ -184,7 +184,7 @@ public static partial class Escape
         }
 
         hall.Table(13.6f, 33.2f, 22.4f, 34.7f, "place_setting").Solid(14f, 32.3f, 22f, 32.7f, 0.46f, "oak_beams").Solid(14f, 35.2f, 22f, 35.6f, 0.46f, "oak_beams").Show(8f, 32.2f, 8.7f, 36.6f, 0f, 3.2f, "wall_stone", 1.6f)
-            .Show(8.7f, 32.9f, 8.75f, 35.9f, 0.1f, 1.9f, "flame_glow", 2f).Glow(10f, 1.4f, 34.4f, FireLight, 13f).Hang(LevelBuilder.West, 34.4f, 2.2f, 4.2f, 6.4f, "symbol_meridian").Hang(LevelBuilder.South, 21f, 1.6f, 3f, 6.6f, "flag_house", 3f).Hang(LevelBuilder.South, 26f, 1.6f, 3f, 6.6f, "flag_house", 3f)
+            .Show(8.7f, 33f, 8.75f, 36f, 0f, 1.5f, "flame_glow", 1.5f).Glow(10f, 1.4f, 34.4f, FireLight, 13f).Hang(LevelBuilder.West, 34.4f, 2.2f, 4.2f, 6.4f, "symbol_meridian").Hang(LevelBuilder.South, 21f, 1.6f, 3f, 6.6f, "flag_house", 3f).Hang(LevelBuilder.South, 26f, 1.6f, 3f, 6.6f, "flag_house", 3f)
             .Hang(LevelBuilder.North, 15f, 2.6f, 2.4f, 6.4f, "church_window", 3.8f).Hang(LevelBuilder.North, 23f, 2.6f, 2.4f, 6.4f, "church_window", 3.8f).Crate(27f, 35.6f, 1.2f).Crate(27.2f, 37f, 1.2f, 12f).Crate(27.1f, 36.2f, 0.8f, 20f, 1.2f).Solid(23.6f, 23.2f, 25.6f, 24.2f, 1.1f, "cargo_case", 1.1f)
             .Glow(18f, 5.6f, 28f, OldLamp, 11f).Glow(18f, 5.6f, 40f, OldLamp, 11f).Glow(27.4f, 4.4f, 30f, OldLamp, 9f).Show(17.2f, 27.9f, 18.8f, 28.1f, 5.8f, 6f, "lamp_glow", 0.8f).Show(17.2f, 39.9f, 18.8f, 40.1f, 5.8f, 6f, "lamp_glow", 0.8f).Beacon(16f, 4.6f, 34f);
 

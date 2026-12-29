@@ -99,7 +99,7 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
     [Fact]
     public void EveryMission_HasATheme_AndTheScoreListsThemInTheCampaignsOrder()
     {
-        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial", "quarry", "mansion", "underworks", Music.SparrowDuelName, "airport", "plane", "retreat"];
+        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial", "quarry", "mansion", "underworks", Music.SparrowDuelName, "airport", "plane", "retreat", "escape"];
         Assert.Equal(campaign, score.Takes.Select(take => take.Theme.Level));
         foreach ((Music.ScoreTheme theme, _, _) in score.Takes)
         {
@@ -335,6 +335,13 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
         Assert.False(Music.HasRiff(retreat.Melody, Music.EagletMotif));
         Assert.DoesNotContain(retreat.Tempo, score.Takes.Where(take => take.Theme != retreat).Select(take => take.Theme.Tempo));
         Assert.False(Music.HasRiff(retreat.Riff, Music.Motif));
+
+        // ESCAPE's is both of theirs, at a pace no other theme has, and its hook is neither's riff.
+        (Music.ScoreTheme escape, Music.ScoreTake escapeCalm, _) = score.Takes.Single(take => take.Theme.Level == "escape");
+        Assert.Equal(Music.RiffOwner.Both, escape.Whose);
+        Assert.DoesNotContain(escape.Tempo, score.Takes.Where(take => take.Theme != escape).Select(take => take.Theme.Tempo));
+        Assert.False(Music.HasRiff(escape.Riff, Music.Motif) || Music.HasRiff(escape.Riff, Music.EagletMotif));
+        Assert.Equal(1f, escapeCalm.DrumBeatShare);
         Assert.All((short[][])[Music.RenderRetreatTaken(), Music.RenderRetreatWireless()], loop => Assert.InRange(Level(loop), Music.ScoreStealthLevel * (1 - LevelMargin), Music.ScoreStealthLevel * (1 + LevelMargin)));
     }
 

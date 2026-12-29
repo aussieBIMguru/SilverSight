@@ -64,7 +64,7 @@ public sealed class ActTwoDeskTests : IDisposable
     }
 
     [Fact]
-    public void ActTwo_IsSixteenFoldersABonusAndAStory_WithNamesForIds_AndOnlyTheFirstTwelveBuilt()
+    public void ActTwo_IsSixteenFoldersABonusAndAStory_WithNamesForIds_AndOnlyTheFirstThirteenBuilt()
     {
         Assert.Equal(Enumerable.Range(1, 16), Cases.ActTwo.Select(entry => entry.Number));
         Assert.Equal(18, Cases.All(null, 2).Count);
@@ -73,7 +73,7 @@ public sealed class ActTwoDeskTests : IDisposable
         Assert.All(Cases.All(null, 2), entry => Assert.Equal(2, entry.Act));
         Assert.All(Cases.All(null, 2), entry => Assert.StartsWith("act2.", entry.Id));
         Assert.All(Cases.ActTwo, entry => Assert.DoesNotContain(entry.Id["act2.".Length..], char.IsDigit));
-        Assert.Equal(["act2.siege", "act2.streets", "act2.raid", "act2.chambers", "act2.subway", "act2.trial", "act2.quarry", "act2.mansion", "act2.underworks", "act2.airport", "act2.plane", "act2.retreat"], Cases.ActTwo.Where(entry => entry.Built).Select(entry => entry.Id));
+        Assert.Equal(["act2.siege", "act2.streets", "act2.raid", "act2.chambers", "act2.subway", "act2.trial", "act2.quarry", "act2.mansion", "act2.underworks", "act2.airport", "act2.plane", "act2.retreat", "act2.escape"],Cases.ActTwo.Where(entry => entry.Built).Select(entry => entry.Id));
         Assert.Equal(StoryProgress.Missions, Cases.ActTwo.Count);
         Assert.Equal(Siege.Bay, Cases.BayOf(Cases.ActTwo[0]));
         Assert.Equal(Cases.ActTwo[0], Cases.WithLevel(Siege.Bay));
@@ -88,6 +88,7 @@ public sealed class ActTwoDeskTests : IDisposable
         Assert.Equal(Cases.ActTwo[9], Cases.WithLevel(Airport.Bay));
         Assert.Equal(Cases.ActTwo[10], Cases.WithLevel(Plane.Bay));
         Assert.Equal(Cases.ActTwo[11], Cases.WithLevel(Retreat.Bay));
+        Assert.Equal(Cases.ActTwo[12], Cases.WithLevel(Escape.Bay));
     }
 
     [Fact]
@@ -269,8 +270,20 @@ public sealed class ActTwoDeskTests : IDisposable
         Assert.DoesNotContain("Shadow", old, StringComparison.OrdinalIgnoreCase);
         flow.Press(FlowKey.Confirm);
 
-        // The next is a placeholder.
+        // ESCAPE brings Eaglet home. It says nothing of who opened the doors: Sparrow asked for that to be kept, and the file keeps it.
         Pick(flow, Cases.ActTwo[12]);
+        Assert.Equal(new FlowRequest(FlowAction.StartMission, Cases.ActTwo[12], "secret"), flow.Press(FlowKey.Start));
+        flow.Completed(700f, ["TIME            11:40"], found: [Escape.Register]);
+        Assert.Contains(13, flow.StoryProgress.Placed);
+        string castle = string.Join(" ", StoryBook.Pages(flow.StoryProgress, 2).Where(page => page.Mission == 13).SelectMany(page => page.Lines).Select(line => line.Text));
+        Assert.Contains("under Departures", castle, StringComparison.Ordinal);
+        Assert.DoesNotContain("Sparrow", castle, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Status: active. Escaped", Eaglet(), StringComparison.Ordinal);
+        Assert.DoesNotContain("missing in action", Eaglet(), StringComparison.Ordinal);
+        flow.Press(FlowKey.Confirm);
+
+        // The next is a placeholder.
+        Pick(flow, Cases.ActTwo[13]);
         Assert.Equal(default, flow.Press(FlowKey.Confirm));
         Assert.Equal(FlowScreen.Cases, flow.Screen);
         Assert.Contains("ISN'T BUILT", flow.Note, StringComparison.Ordinal);
@@ -280,7 +293,7 @@ public sealed class ActTwoDeskTests : IDisposable
         flow.Press(FlowKey.Start);
         flow.Completed(480f, ["TIME            8:00"], found: [Siege.Plan]);
         PersonnelFile onDisk = new FileCabinet(_folder).Load(0, out _)!;
-        Assert.Equal([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], Cases.StoryProgressOf(onDisk, null, 2).Evidence);
+        Assert.Equal([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], Cases.StoryProgressOf(onDisk, null, 2).Evidence);
         Assert.Contains(StoryBook.Pages(flow.StoryProgress, 2), page => page.Mission == 1 && page.Lines.Any(line => line.Text.Contains("M. Ellery's hand", StringComparison.Ordinal)));
         Assert.Empty(Cases.StoryProgressOf(onDisk, null).Evidence);
     }

@@ -98,5 +98,6 @@ public static partial class Music
         new("airport", AirportCalm, AirportTense, AirportTempo, AirportBeats, false, false, AirportRiff, AirportMelody, PerformAirport) { Whose = RiffOwner.Eaglet },
         new("plane", PlaneCalm, PlaneTense, PlaneTempo, PlaneBeats, false, false, PlaneRiff, PlaneMelody, PerformPlane) { Whose = RiffOwner.Eaglet },
         new("retreat", RetreatCalm, RetreatTense, RetreatTempo, RetreatBeats, false, false, RetreatRiff, RetreatMelody, PerformRetreat) { Whose = RiffOwner.Sparrow },
+        new("escape", EscapeCalm, EscapeTense, EscapeTempo, EscapeBeats, false, false, EscapeRiff, EscapeMelody, PerformEscape) { Whose = RiffOwner.Both },
     ]);
 }

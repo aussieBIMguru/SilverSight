@@ -68,6 +68,7 @@ public sealed partial class SoundDirector : IDisposable
         LoadAirport();
         LoadPlane();
         LoadRetreat();
+        LoadEscape();
 
         // Music is not a short effect: it is loaded beside them, not among them.
         _player.Load(Music.TitleChord, Synth.Render(Music.TitlePreset));
@@ -174,6 +175,7 @@ public sealed partial class SoundDirector : IDisposable
     /// </summary>
     public static bool WideOpen(GameSim sim) =>
         sim.Lift is LiftStage.Moving or LiftStage.Stopped
+        || sim.CellsOpen
         || (sim.DuelBegun && !sim.DuelBeaten && Music.DuelThemeOf(sim.Level.Def.Id) is not null)
         || (sim.Level.Def.Mission?.FullMusicFrom is string from && sim.Mission.StateOf(from) == SilverSight.Sim.Missions.ObjectiveState.Done);
 
@@ -253,8 +255,9 @@ public sealed partial class SoundDirector : IDisposable
             // A mission's staged last moment is played in silence: the shooting has stopped, and so has the band.
             // It stands back, as the place's own loops do, while a line of the story is spoken (SoundDirector.Speech.cs).
             // So is a stand-off, from the moment he stops you until the shot; and then it comes in from its first note.
-            bool holding = sim.Standoff is StandoffStage.Stopped or StandoffStage.Counting or StandoffStage.Lost;
-            if (_heldBreath && sim.Standoff == StandoffStage.Broken)
+            // And so is a cell, until it opens.
+            bool locked = BeforeTheBreakout(sim), holding = locked || sim.Standoff is StandoffStage.Stopped or StandoffStage.Counting or StandoffStage.Lost;
+            if (_heldBreath && !holding && (sim.Standoff == StandoffStage.Broken || sim.CellsOpen))
             {
                 _tension = 1f;
                 _player.Restart(_theme.Calm, 0f);
@@ -406,6 +409,7 @@ public sealed partial class SoundDirector : IDisposable
         HushAirport();
         HushPlane();
         HushRetreat();
+        HushEscape();
         HushSpeech();
     }
 
@@ -452,6 +456,7 @@ public sealed partial class SoundDirector : IDisposable
         ApplyAirportEvents(sim);
         ApplyPlaneEvents(sim);
         ApplyRetreatEvents(sim);
+        ApplyEscapeEvents(sim);
         foreach (SimEvent simEvent in sim.Events)
         {
             switch (simEvent.Kind)
@@ -836,6 +841,7 @@ public sealed partial class SoundDirector : IDisposable
         _lastCopy = 0f;
         _lastTerminal = _lastSelected = -1;
         HushRetreat();
+        HushEscape();
 
         // A new place: its theme from the top, calm.
         LevelMusic(false);
@@ -860,6 +866,7 @@ public sealed partial class SoundDirector : IDisposable
         UpdateAirport(sim, frameSeconds);
         UpdatePlane(sim, frameSeconds);
         UpdateRetreat(sim, frameSeconds);
+        UpdateEscape(sim, frameSeconds);
         UpdateMusicAndGear(sim, frameSeconds);
         UpdateDestruct(sim, frameSeconds);
         if (!_alarmOn)

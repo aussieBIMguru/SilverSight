@@ -64,7 +64,7 @@ public static partial class Escape
     };
 
     /// <summary>Under the sky, in the blizzard.</summary>
-    private static RoomDef Outside(RoomDef room) => room with { OpenSky = true, Ambient = Night, Fog = new FogDef(SnowAir, 9f, 62f), LightCell = 2f, TextureMetres = 3f };
+    private static RoomDef Outside(RoomDef room) => room with { OpenSky = true, Ambient = Night, Fog = new FogDef(SnowAir, 9f, 62f), LightCell = 2f, SceneryCell = 6f, TextureMetres = 3f };
 
     /// <summary>Builds the level. Any trouble the builder had is in <paramref name="problems"/>.</summary>
     public static LevelDef Build(out IReadOnlyList<string> problems)

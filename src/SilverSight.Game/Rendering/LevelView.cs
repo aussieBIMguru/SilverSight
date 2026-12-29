@@ -325,6 +325,7 @@ public sealed class LevelView : IDisposable
         Projection = projection.ToXna();
 
         _portals.Flood(_level, _state, camera.Eye, camera.Room, view * projection);
+        _eyeRoom = camera.Room;
 
         Fog eyeFog = camera.Room >= 0
             ? Murky(_level.Rooms[camera.Room].Def.Fog.ToFog(), camera.Room)
@@ -562,7 +563,21 @@ public sealed class LevelView : IDisposable
     public const float LeftBehindSeenMetres = 170f;
 
     /// <summary>A room's fog: its own, or steam if the kettle has been let off in it, thinning over its last seconds.</summary>
-    private Fog FogOf(int room) => Murky(_level.Rooms[room].Def.OpenSky ? Lit(_level.Rooms[room].Def.Fog.ToFog()) : _level.Rooms[room].Def.Fog.ToFog(), room);
+    private Fog FogOf(int room)
+    {
+        Fog own = _level.Rooms[room].Def.Fog.ToFog();
+        return Murky(_level.Rooms[room].Def.OpenSky ? Lit(own) : Whitened(own, WhiteTo(_level, _eyeRoom, room, Whiteout)), room);
+    }
+
+    /// <summary>The room the picture is seen from, as an index, or −1.</summary>
+    private int _eyeRoom = -1;
+
+    /// <summary>
+    /// How much of a whiteout lies between the eye and a room: all of it to any room out of doors, and all of it to an indoor one seen from out
+    /// there. A lit doorway stood out clear through ESCAPE's until this was so. From indoors, the rooms round you have none. Pure.
+    /// </summary>
+    public static float WhiteTo(Level level, int eyeRoom, int room, float whiteout) =>
+        level.Rooms[room].Def.OpenSky || (eyeRoom >= 0 && level.Rooms[eyeRoom].Def.OpenSky) ? whiteout : 0f;
 
     /// <summary>A room's fog with any steam in it, and any smoke in it or on the way to it.</summary>
     private Fog Murky(Fog own, int room) =>
@@ -639,15 +654,14 @@ public sealed class LevelView : IDisposable
     /// </summary>
     private Fog RoomFog(int room) => FogOf(room);
 
+    /// <summary>A fog with this much of a whiteout in it.</summary>
+    private static Fog Whitened(Fog fog, float white) => white <= 0f
+        ? fog
+        : new Fog(Color.Lerp(fog.Colour, SkyView.WhiteoutColour, white), MathHelper.Lerp(fog.Start, WhiteoutFogStart, white), MathHelper.Lerp(fog.End, WhiteoutFogEnd, white));
+
     private Fog Lit(Fog fog)
     {
-        if (Whiteout > 0f)
-        {
-            fog = new Fog(
-                Color.Lerp(fog.Colour, SkyView.WhiteoutColour, Whiteout),
-                MathHelper.Lerp(fog.Start, WhiteoutFogStart, Whiteout), MathHelper.Lerp(fog.End, WhiteoutFogEnd, Whiteout));
-        }
-
+        fog = Whitened(fog, Whiteout);
         return SkyFlash <= 0f
             ? fog
             : new Fog(Color.Lerp(fog.Colour, SkyView.LightningColour, SkyFlash * LightningFogAmount), fog.Start, fog.End);

@@ -60,6 +60,16 @@ public sealed partial class GameSim
             return true;
         }
 
+        // Something that can be wrecked, such as a snowmobile, goes up.
+        for (int i = 0; i < Level.Props.Count; i++)
+        {
+            if (Level.Props[i].Def is { Explosive: true } prop && prop.Id == device)
+            {
+                Explode((prop.Min + prop.Max) / 2f, 1.5f, 500f);
+                return true;
+            }
+        }
+
         return FinishStationForPicture(device) | Mission.FinishForPicture(device);
     }
 

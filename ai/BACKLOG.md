@@ -4,7 +4,7 @@ Anything not in the current round. Starting a round picks from here; closing one
 
 ## Bugs
 
-None yet.
+- **Older voice clips that babble** (found by measuring in R54, not heard). The speech program goes on for seconds after a sentence of one or two words. Far too long for their words: `say_b_get_back` 4.1 s, `say_b_down` 3.5, `say_b_eh` 3.1, `say_b_easy_don_t_shoot` 4.5, `say_b_get_back_all_of_you` 4.2, `say_b_you_there_stop` 3.2, `say_d_eh` 1.7, `say_b_steady_i_m_not_moving` 3.7, `say_b_gunfire` 2.2, `say_b_man_down` 2.1. Listen to them; to redo one, delete it and run `--make-voices`. Better: have the tool make several takes and keep one that is as long as its words.
 
 ## Feedback to act on
 

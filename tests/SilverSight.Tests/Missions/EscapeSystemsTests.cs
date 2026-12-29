@@ -1,5 +1,6 @@
 using System.Numerics;
 using SilverSight.Game;
+using SilverSight.Game.Audio;
 using SilverSight.Sim;
 using SilverSight.Sim.Actors;
 using SilverSight.Sim.Core;
@@ -104,7 +105,7 @@ public sealed class EscapeSystemsTests(ITestOutputHelper output)
         Run(sim, Escape.DoorsSeconds, each: () =>
         {
             string[] now = [.. sim.Messages.Where(line => line.StartsWith(Mission.RadioPrefix, StringComparison.Ordinal))];
-            counted = now.Any(line => line.Contains("FIVE.", StringComparison.Ordinal)) ? sim.Seconds - began : counted;
+            counted = now.Any(line => line.Contains("FIVE,", StringComparison.Ordinal)) ? sim.Seconds - began : counted;
             said.AddRange(now);
             sim.Messages.Clear();
         });
@@ -112,7 +113,7 @@ public sealed class EscapeSystemsTests(ITestOutputHelper output)
         said.ForEach(output.WriteLine);
         Assert.Equal(4, said.Count);
         Assert.Contains("IT'S SPARROW", said[0], StringComparison.Ordinal);
-        Assert.Contains("FIVE. FOUR.", said[3], StringComparison.Ordinal);
+        Assert.Contains("FIVE, FOUR,", said[3], StringComparison.Ordinal);
     }
 
     /// <summary>Gavin: "opening our cell and all cells for that matter via an override ... Alarms go off the entire time".</summary>
@@ -131,6 +132,58 @@ public sealed class EscapeSystemsTests(ITestOutputHelper output)
         Run(sim, 180f, until: () => sim.PlayerDead);
         Assert.False(sim.PlayerDead);
         Assert.True(sim.Guards.AlarmOn);
+    }
+
+    /// <summary>How long a line's clip is, in seconds.</summary>
+    private static float ClipSeconds(string line)
+    {
+        string file = Path.Combine(RepoPaths.Root, "assets", "voices", Voices.Name(Voices.SparrowRadio, line) + ".wav");
+        Assert.True(SilverSight.Engine.Audio.WavFile.TryRead(file, out short[] samples, out int rate, out string why), $"{line}: {why}");
+        return samples.Length / (float)rate;
+    }
+
+    /// <summary>
+    /// The speech program babbles over a sentence of a word or two: "Mark." came out as four seconds of noises (30 Dec 2026). No clip here is
+    /// longer than its words could take; and what is said before the doors go is never cut off by the next thing said, and ends as they open.
+    /// </summary>
+    [Fact]
+    public void EveryClip_IsAsLongAsItsWords_AndTheCountEndsAsTheDoorsOpen()
+    {
+        RadioCueDef[] spoken = [.. Escape.Build().Mission!.Cues.Where(cue => !cue.Seen)];
+        foreach (RadioCueDef cue in spoken)
+        {
+            float seconds = ClipSeconds(cue.Line);
+            output.WriteLine($"{seconds:0.00} s  {cue.Line}");
+            Assert.InRange(seconds, 0.03f * cue.Line.Length, 1.4f + 0.11f * cue.Line.Length);
+        }
+
+        const float Static = VoiceEffects.StaticInSeconds + VoiceEffects.StaticOutSeconds;
+        RadioCueDef[] before = [.. spoken.Where(cue => cue.WhenDone == "earpiece")];
+        for (int i = 0; i + 1 < before.Length; i++)
+        {
+            float over = before[i].AfterSeconds + ClipSeconds(before[i].Line) + Static;
+            Assert.True(over <= before[i + 1].AfterSeconds, $"'{before[i].Line}' ends at {over:0.0} s and the next begins at {before[i + 1].AfterSeconds:0.0}");
+        }
+
+        Assert.InRange(Escape.DoorsSeconds - (Escape.CountSeconds + ClipSeconds(before[^1].Line)), -0.2f, 0.4f);
+    }
+
+    /// <summary>Gavin: "nothing happens", and then "the action music kicks in": not a note before the doors go, and all of it from then to the end.</summary>
+    [Fact]
+    public void TheBand_WaitsForTheDoors_AndSoDoesTheCrowd()
+    {
+        GameSim sim = WithTheEarpieceIn();
+        Assert.True(SoundDirector.BeforeTheBreakout(sim));
+        Assert.False(SoundDirector.WideOpen(sim));
+        Assert.Equal(0f, SoundDirector.CrowdNear(sim));
+        Run(sim, Escape.DoorsSeconds + 1f, until: () => sim.CellsOpen);
+        Assert.False(SoundDirector.BeforeTheBreakout(sim));
+        Assert.True(SoundDirector.WideOpen(sim));
+        Run(sim, 2f);
+        Assert.True(SoundDirector.CrowdNear(sim) > 0.4f);
+
+        // Any other mission has its music from the start.
+        Assert.False(SoundDirector.BeforeTheBreakout(Bays.NewSim(Level.Build(Prison.Build()), Prison.Bay, Difficulty.Agent)));
     }
 
     /// <summary>The jailers are pulled down by those they kept, which is where your first gun comes from and is not on your record; and the rest get out, whoever is in the way.</summary>
@@ -196,7 +249,7 @@ public sealed class EscapeSystemsTests(ITestOutputHelper output)
         Assert.True(Who(sim, Escape.Marks[0]).IsDown && Who(sim, Escape.Marks[1]).IsDown);
         Run(sim, 0.5f);
         Assert.Equal(0, sim.Mission.Stats.Kills);
-        Assert.Contains(sim.Messages, line => line == Mission.RadioPrefix + "MARK.");
+        Assert.Contains(sim.Messages, line => line == Mission.RadioPrefix + "THERE'S A MARK ON THE FIRST ONE.");
     }
 
     /// <summary>Whoever the player gets to first is not shot again.</summary>
@@ -301,6 +354,18 @@ public sealed class EscapeSystemsTests(ITestOutputHelper output)
         sim.Player.Place(sim.Level, new Vector3(54.5f, Escape.WallY, 7.2f), -MathF.PI / 2f);
         Run(sim, 70f);
         Assert.Single(sim.Messages, line => line == GameSim.WhiteoutComing);
+    }
+
+    /// <summary>A lit doorway was seen clear through the whiteout from the far end of the wall (30 Dec 2026). What is seen from out in it is seen through it.</summary>
+    [Fact]
+    public void AWhiteout_LiesBetweenTheWall_AndTheRoomAtTheEndOfIt()
+    {
+        Level level = Level.Build(Escape.Build());
+        int wall = level.RoomIndex(Escape.WallNorth), turret = level.RoomIndex(Escape.TurretNorth), cell = level.RoomIndex(Escape.Cell), block = level.RoomIndex(Escape.Block);
+        Assert.Equal(1f, SilverSight.Game.Rendering.LevelView.WhiteTo(level, wall, turret, 1f));
+        Assert.Equal(1f, SilverSight.Game.Rendering.LevelView.WhiteTo(level, turret, wall, 1f));
+        Assert.Equal(0f, SilverSight.Game.Rendering.LevelView.WhiteTo(level, cell, block, 1f));
+        Assert.Equal(0f, SilverSight.Game.Rendering.LevelView.WhiteTo(level, -1, block, 1f));
     }
 
     /// <summary>The others burn one at a time, and never take yours with them.</summary>

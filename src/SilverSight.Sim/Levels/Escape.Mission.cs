@@ -20,8 +20,8 @@ public static partial class Escape
     /// <summary>How long nothing happens, and how long the box takes to come in, in seconds (Gavin, 29 Dec 2026: "For about the first 15-20 seconds of the mission nothing happens").</summary>
     public const float QuietSeconds = 18f, ParcelSeconds = 1.1f;
 
-    /// <summary>Seconds from the earpiece going in to the count, and to every door opening as the count ends. To be set by the clips.</summary>
-    public const float CountSeconds = 18.4f, DoorsSeconds = 23.4f;
+    /// <summary>Seconds from the earpiece going in to the count, and to every door opening as the count ends. Set by the clips, and held to them by a test.</summary>
+    public const float CountSeconds = 17f, DoorsSeconds = 20.9f;
 
     /// <summary>Where Sparrow is: a tower across the yard, from which all three walls can be seen. Never found, and never asked about.</summary>
     public static readonly Vector3 Rifle = new(128f, 25f, 32f);
@@ -67,25 +67,35 @@ public static partial class Escape
     /// <summary>Sparrow, through something that makes it nobody's voice.</summary>
     private static RadioCueDef Sparrow(string line) => new(line) { Voice = Underworks.SparrowRadio, Caption = "SPARROW" };
 
+    /// <summary>What you see for yourself: words on the screen, and nobody's voice.</summary>
+    private static RadioCueDef Seen(string line) => new(line) { Seen = true };
+
     /// <summary>What is said before there is a name to put to it.</summary>
     private static RadioCueDef Unknown(string line) => Sparrow(line) with { Caption = "UNKNOWN" };
 
-    private static readonly string[] MarkLines = ["Mark.", "And the next.", "Mark.", "Behind that one. Mark.", "And again.", "At the door. Mark.", "Last one."];
+    /// <summary>A word for each man on the walls. Whole sentences: the speech program babbles for seconds over one or two words on their own.</summary>
+    private static readonly string[] MarkLines =
+    [
+        "There's a mark on the first one.", "And a mark on the next.", "I've marked one round the corner.", "There's a mark on the one behind.",
+        "Another mark, so keep going.", "I've marked the one at the door.", "That's a mark on the last of them.",
+    ];
 
     private const string PlansTaken = "Take those. It's where they run the whole thing from. Somebody at home will want the address.", DoorsUp = "That's the doors. Now the keys, and don't be long about it.",
-        SledsDone = "Good. Nobody follows a fire very far.", NobodyKnows = "They think I'm one of theirs. Leave it that way, even at home.", Secret = "A secret between spies, until the time is right.";
+        SledsDone = "Good, nobody follows a fire very far.", NobodyKnows = "They think I'm one of theirs. Leave it that way, even at home.", Secret = "A secret between spies, until the time is right.";
 
     private static RadioCueDef[] Cues =>
     [
         // Each breaks in as the last one's words end: the doors go on the count, so it can't be left to wait its turn.
         Unknown("Don't talk. They can hear you, and I can't. It's Sparrow.") with { WhenDone = "earpiece", AfterSeconds = 1f, CutsIn = true },
         Sparrow("You held your fire, under the mansion. I noticed. So I'm holding a door.") with { WhenDone = "earpiece", AfterSeconds = 6f, CutsIn = true },
-        Sparrow("All of them, in fact. When they open, go left, and don't stop for anybody.") with { WhenDone = "earpiece", AfterSeconds = 12.2f, CutsIn = true },
-        Sparrow("Five. Four. Three. Two. One.") with { WhenDone = "earpiece", AfterSeconds = CountSeconds, CutsIn = true },
+        Sparrow("All of them, in fact. When they open, go left, and don't stop for anybody.") with { WhenDone = "earpiece", AfterSeconds = 11.4f, CutsIn = true },
+        Sparrow("Five, four, three, two, one.") with { WhenDone = "earpiece", AfterSeconds = CountSeconds, CutsIn = true },
         Sparrow("Through the wash house and up the stair. It comes out on the wall.") with { Rooms = [Wash] },
         Sparrow("I can see you. Keep moving, and I'll clear the way.") with { Rooms = [WallNorth] },
         Sparrow("That's as far as I can see. You take it from here.") with { Rooms = [GuardRoom] },
         Sparrow("There's a shed at the bottom with snowmobiles in it. The doors work from their control room. The keys are where the guards sleep.") with { Rooms = [GuardRoom, Gallery], AfterSeconds = 4f },
+
+        Seen("THE REGISTER. YOU ARE UNDER DEPARTURES, FOR TOMORROW") with { WhenTaken = Register },
 
         // Said by code, or by the objectives as they are done. Listed for whose voice and name they have.
         .. ((string[])[.. MarkLines, PlansTaken, DoorsUp, SledsDone, NobodyKnows, Secret]).Distinct().Select(Sparrow),
@@ -106,7 +116,6 @@ public static partial class Escape
         SafeRooms = [Cell],
         RadioAfter = "earpiece",
         RadioTakesTurns = true,
-        FullMusicFrom = "earpiece",
         Senses = new SensesDef { DarkBelow = 0.05f, LitAbove = 0.12f, AimScale = GuardsAimScale, HardestAimScale = HardestAimScale },
 
         // Bells from the moment the doors go, and a garrison between you and the way out.

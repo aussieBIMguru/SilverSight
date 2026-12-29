@@ -30,7 +30,8 @@ public static partial class Escape
             Block(walk, x0 - thick, outer - (north ? thick : 0f), x1 + thick, outer + (north ? -0.02f : thick), foot, top, "wall_ashlar");
             Block(walk, x0 - thick, inner - (north ? 0f : thick) + (north ? 0.02f : 0f), 95.7f, inner + (north ? thick : -0.02f), foot, top, "wall_ashlar");
             Block(walk, 99.5f, inner - (north ? 0f : thick) + (north ? 0.02f : 0f), x1 + thick, inner + (north ? thick : -0.02f), foot, top, "wall_ashlar");
-            (float from, float to) = north ? (5.3f, 9.1f) : (54.1f, 57.9f);
+            // A hair inside the sides of the walk, or the dark behind shows down either edge of it.
+            (float from, float to) = north ? (5.42f, 8.98f) : (54.22f, 57.78f);
             Block(walk, x0 - thick, z0 - thick, x0 - 0.02f, from, foot, top, "wall_ashlar");
             Block(walk, x0 - thick, to, x0 - 0.02f, z1 + thick, foot, top, "wall_ashlar");
             Block(walk, x0 - 0.5f, z0 - 0.5f, x1 + 0.5f, z1 + 0.5f, top, top + 2.6f, "wall_ashlar");

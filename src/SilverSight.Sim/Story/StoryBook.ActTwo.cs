@@ -131,7 +131,17 @@ public static partial class StoryBook
         {
             NotedAt = (0, "On the cufflink of a man who said only two words: a circle, cut by one line."),
         },
-        null, null, null, null,
+        new("ESCAPE",
+            "EAGLET was held in a castle in the Alps, and left it in one night, in a blizzard, with every cell in the place standing open.",
+            "On the way down EAGLET took a set of plans. They have an address on them: the place the haven is run from. We are going there, and not one at a time.",
+            "I asked who opened the doors. EAGLET says the lock was faulty. I have written down faulty. H.", false,
+            "There is a snowmobile in the Registry's yard. It has been signed for as evidence, and Quill has been told not to touch it.",
+            "The castle's register of prisoners. EAGLET is in it twice: once under Arrivals, and once, for the next morning, under Departures.",
+            "A place that keeps people keeps a list of them. One would look in the first warm room, on the desk nobody sits at. O.")
+        {
+            NotedAt = (0, "Over the fire in the great hall, where somebody's arms used to be: a circle, cut by one line."),
+        },
+        null, null, null,
     ];
 
     private static readonly Lazy<IReadOnlyList<StorySheet>> AllSheetsTwo = new(() =>
@@ -158,6 +168,7 @@ public static partial class StoryBook
         10 => Levels.Airport.Tickets,
         11 => Levels.Plane.PassengerList,
         12 => Levels.Retreat.HouseLog,
+        13 => Levels.Escape.Register,
         _ => null,
     };
 
@@ -194,7 +205,8 @@ public static partial class StoryBook
         [
             Typed("Codename: EAGLET"),
             Typed("Status: active", new StoryGate(Until: 11)),
-            Typed("Status: missing in action", After(11)),
+            Typed("Status: missing in action", new StoryGate(After: 11, Until: 13)),
+            Typed("Status: active. Escaped", After(13)),
             Bar("Name: withheld", Never),
             Typed("Handler: E. Hask, Chief"),
             Typed("Quick. Keen. Argues."),
