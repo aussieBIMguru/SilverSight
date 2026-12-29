@@ -71,8 +71,9 @@ Planned 27 Dec 2026 ([`ACT2.md`](ACT2.md), [`ACT2_STORY.md`](ACT2_STORY.md)). Re
 | **[R49](rounds/R49_MANSION.md)** | Act Two 8: MANSION ◆. Snipers, gardens, down through the house | Opus | Built, reviewed, reworked to three lots of his feedback, and passed by Gavin (29 Dec 2026) |
 | **[R50](rounds/R50_UNDERWORKS.md)** | Act Two 9: UNDERWORKS ◆. Caves, a shelter, and Sparrow | Opus | Built 29 Dec 2026 to Gavin's own brief, reviewed, and played twice ("awesome"); the timed copy he then asked for is in, not yet played |
 | **[R51](rounds/R51_AIRPORT.md)** | Act Two 10: AIRPORT ◆. Customs, a crowd, and a plane that won't wait | Opus | Built 29 Dec 2026 to Gavin's own brief, reviewed twice and played ("near perfect"); his three points are in, not yet played |
-| **[R52](rounds/R52_PLANE.md)** | Act Two 11: PLANE ◆. Through the hold unseen, three bays of seats, a side door, and nobody flying it | Opus | Built 29 Dec 2026 to Gavin's own brief, reviewed twice and played ("almost perfect"); his points done, not yet seen by him |
-| R53 to R57 | RETREAT, CELLS, BASE, SURFACE, BUNKER | Fable | From Gavin's answers to "To settle" in `ACT2.md` §2 |
+| **[R52](rounds/R52_PLANE.md)** | Act Two 11: PLANE ◆. Through the hold unseen, three bays of seats, a side door, and nobody flying it | Opus | Built 29 Dec 2026 to Gavin's own brief, reviewed twice, and passed by him ("great yes thats done") |
+| **[R53](rounds/R53_RETREAT.md)** | Act Two 12: RETREAT ◆. A holiday as Sparrow, cut short, and a handshake | Opus | Written 29 Dec 2026 to Gavin's own brief |
+| R54 to R57 | CELLS, BASE, SURFACE, BUNKER | Fable | From Gavin's answers to "To settle" in `ACT2.md` §2 |
 | R58 on | FLEDGLING, the epilogue, the second credits, balance, release 2.0.0 | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.

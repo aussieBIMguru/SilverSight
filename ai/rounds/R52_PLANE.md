@@ -1,6 +1,6 @@
 # R52: PLANE
 
-*Started 29 Dec 2026 · Milestone M16, Act Two mission 11 ◆ · Unattended · Status: Play-test · After R51*
+*Started 29 Dec 2026 · Milestone M16, Act Two mission 11 ◆ · Unattended · Status: Closed · After R51*
 
 ## Goal
 
@@ -131,4 +131,4 @@ Seen as stills: the flight deck from five places, and the chain at nine moments.
 
 ## Result
 
-Built, reviewed and played once ("almost perfect"); his three points are in, for him to see. `--bay plane`, or the desk in a Debug build. `--bay plane.grenade` has AIRPORT's grenade aboard.
+Built, reviewed, played, and passed by Gavin once his three points were in ("great yes thats done", 29 Dec 2026). `--bay plane`, or the desk in a Debug build. `--bay plane.grenade` has AIRPORT's grenade aboard.
