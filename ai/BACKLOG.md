@@ -384,7 +384,6 @@ Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
 
 ## From R54 (ESCAPE)
 
-- **For Gavin to say:** a guard pressed up against you hits even with a shot meant to miss, everywhere but on ESCAPE's walls (D-490). Making those miss too would be fairer, and a little easier in every finished mission.
 - Raised by the as-played review and left, since Gavin liked it as it is (D-492): the walls ask only that you keep going; most bots that die do it in the shed; Sparrow can say "now the keys" to somebody who has them.
 - On Secret and Covert Agent nothing is said if you have no way left to wreck the snowmobiles.
 - The planes and other vehicles still take the last corner of a flat piece from the other three (`VehicleModel.Sheet`), which can leave slits. `Skin` doesn't; the snowmobile uses it.

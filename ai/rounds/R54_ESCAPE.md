@@ -1,6 +1,6 @@
 # R54: ESCAPE
 
-*Written 29 Dec 2026 · Milestone M17, Act Two mission 13 ◆ (planned as CELLS) · Unattended · Status: Play-test (played by Gavin once; the last changes not yet) · After R53*
+*Written 29 Dec 2026 · Milestone M17, Act Two mission 13 ◆ (planned as CELLS) · Unattended · Status: Closed ("it all works well", Gavin, 30 Dec 2026) · After R53*
 
 ## Goal
 
