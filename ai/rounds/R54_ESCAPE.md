@@ -1,0 +1,128 @@
+# R54: ESCAPE
+
+*Written 29 Dec 2026 · Milestone M17, Act Two mission 13 ◆ (planned as CELLS) · Unattended · Status: Building · After R53*
+
+## Goal
+
+`--bay escape` is playable: a cell with nothing happening in it, a voice, every door open at once, a run along a castle's parapets in a blizzard with somebody else's rifle clearing the way, a fight down through the castle, and out into the night on a snowmobile.
+
+## Gavin's brief, 29 Dec 2026, in his words
+
+- "I'm unsure if there's a better name for the mission, e.g. ESCAPE, given we had TRIAL which isn't necessarily a location"
+- "We begin as unarmed and back as Eaglet, noted as present day, unknown Meridian site. For about the first 15-20 seconds of the mission nothing happens, a guard or two go past, and we see snow out our window in the dark. No radio or agency available to us"
+- "An unknown figure slips a box of equipment under the door, which includes a radio earpiece that oncew e put in announces itself as Sparrow helping us, still with a distorted voice. He's our ears for the rest of this mission, and helps us escape. He notes the holding fire/hoding door analogy"
+- "He begins by announcing with a countdown when he's opening our cell and all cells for that matter via an override, so we'll be going through a crowd of prisoners that will be somewhat chaotic, and tells us the route we need to follow. Alarms go off the entire time, and the action music kicks in"
+- "We get taken along an itnernal route that eventually takes us out across a parapet, we're in an old castle in the Swiss alps at night, it's blizzarding down. As guards make their approach to us, a laser sight fixes on each in succession when we're close enough to each and Sparrow announces point marks on them as he takes them out and that we need to keep pressing along the parapets."
+- "We get back inside, and Sparrow tells us to take it from here, and we have a push throuhg various corridors, rooms and standoffs with Meridian guards in alpine coats and hats, given we're in a cold setting. Sparrow informs us they have a shed with snowmobiles we can use to make the getaway, but we need to override the garage doors via their control centre and find the keys to the vehicle in the guards quarters. We navigate these down and get to the vehicle and make our escape, finishing the mission from the perspective of us driving out into the blizzard/night as Sparrow tells us to keep his double agency a secret, 'A secret between spies, until the time is right.'"
+- "During our navigation through the escape, we come across plans and a location of the primary base of intelligence for Meridian's haven operation, alluded to in the underworks. This sets our next target for the following mission that we target in all out assault via the agency"
+
+## What it changes in the plot
+
+- **CELLS is now ESCAPE,** an old castle in the Swiss Alps and not a cell block under a base.
+- **BASE becomes an assault.** Mission 14 was a climb out from below. It is now the agency's own attack on the place these plans name. It keeps BASE's drone guns and the discovery of the plague.
+- **The truth about SHADOW SPARROW is not explained here.** The player saw it happen in RETREAT. Sparrow only asks for it to be kept.
+
+## Settled questions
+
+| Question | Answer | By |
+|---|---|---|
+| The name | ESCAPE | Gavin, 29 Dec 2026 |
+| Secret Agent | Wreck the other snowmobiles, so that nobody can follow | Gavin, 29 Dec 2026 |
+| Covert Agent | Also get your own confiscated gear back from a guarded store off the main route | Gavin, 29 Dec 2026 |
+| Mission 14 | The assault replaces BASE; SURFACE and BUNKER follow as planned | Gavin, 29 Dec 2026 |
+| How is it run? | Unattended to the end, then two reviews, one of the code and one as played | Gavin, 29 Dec 2026 |
+
+## Defaults unless Gavin says otherwise ◇
+
+- **The box holds an earpiece and nothing to fight with.** Your first gun comes from a guard the prisoners pull down as the cells open.
+- **Sparrow's shots can't miss and can't be spoiled.** Each man on the parapets is marked, named and dropped as you come near. Stand still and nobody is marked: it is your going forward that brings them out.
+- **The prisoners are nobody's objective.** They run, shout and are gone. None can be hurt by the guards; harming one yourself is counted, as it is anywhere.
+- **The haven plans are an objective on every clearance,** on the main route, so mission 14 always has its reason.
+- **One vest, about halfway,** in the guards' quarters. None after it.
+- **The alarm never stops** once the cells are open, so there are no alarm panels and nothing asks you to be quiet.
+- **No checkpoint.**
+- **Sparrow is never "he" or "she"** in the game's own words (`ACT2_STORY.md` §2), though Gavin writes "he".
+- Hidden evidence and the Meridian's mark, one of each.
+- Eaglet's page in the story folder stops saying "missing in action" once this is closed (from the backlog).
+
+## Layout
+
+Going down as you go on, from the top of the castle to its yard.
+
+1. **The cell.** A slit window with snow going by in the dark, a cot, a bucket, a door with a grille, and the passage outside it that the guards walk.
+2. **The cell block.** Old stone, eight cells, prisoners in most. One way on: the far door.
+3. **The inside route.** The wash house, a store, a winding stair up.
+4. **The parapets.** Three stretches of wall walk with a turret between each, a drop on both sides, the blizzard, the lit windows of the keep, and Sparrow somewhere across the yard.
+5. **The keep.** A guard room, a long gallery, the great hall with the first proper fight in it, and the map room, where the haven plans are.
+6. **The control centre.** New machines in an old chapel. The override for the garage doors.
+7. **The guards' quarters.** Bunks, a drying room full of coats, the key board. **Covert:** the property store is down a passage off this.
+8. **The snowmobile shed.** Four machines, one of them yours. **Secret:** wreck the other three. The big door is up if the override is done.
+9. **Out.** The drive, from your own eyes, into the snow.
+
+## Objectives
+
+| Agent | + Secret Agent | + Covert Agent |
+|---|---|---|
+| Put the earpiece in · Get across the parapets · Take the haven plans · Override the garage doors · Find the keys · Ride out | Wreck the other three snowmobiles | Recover your own gear |
+
+## The words, first draft ◇
+
+**Sparrow, warped, once the earpiece is in:** "Don't talk. They can hear you, and I can't. It's Sparrow."
+"You held your fire, under the mansion. I noticed. So I'm holding a door."
+"All of them, in fact. When they open, go left, and don't stop for anybody."
+"Five. Four. Three. Two. One."
+
+**On the inside route:** "Through the wash house and up the stair. It comes out on the wall."
+
+**On the parapets:** "I can see you. Keep moving, and I'll clear the way." Then, for each man: "Mark." · "And the next." · "Behind the turret. Mark." · "Last one."
+
+**Back inside:** "That's as far as I can see. You take it from here."
+"There's a shed at the bottom with snowmobiles in it. The doors work from their control room. The keys are where the guards sleep."
+
+**At the plans:** "Take those. It's where they run the whole thing from. Somebody at home will want the address."
+
+**Riding out:** "They think I'm one of theirs. Leave it that way, even at home."
+**"A secret between spies, until the time is right."**
+
+## In scope
+
+The mission, its theme, voices, desk entry, story page and photograph. The changes to `ACT2.md` and `ACT2_STORY.md` above.
+
+## Out of scope
+
+Mission 14. Driving the snowmobile yourself. A chase on it. Any checkpoint.
+
+## Phases
+
+| # | Phase | Done when | Status |
+|---|---|---|---|
+| P0 | **The unknowns first:** the quiet and the box under the door; every cell opening on a count; a crowd let loose; Sparrow's laser and shots; the ride out | Each has a test | |
+| P1 | The ground, walkable from the cell to the shed | A walk; inside the drawing budget | |
+| P2 | People, objectives, radio | Bots finish at each clearance; every objective met | |
+| P3 | Dressing, light, the theme, voices, the desk | Stills looked at | |
+| P4 | Two hostile reviews, fixes, write-up | Findings dealt with | |
+
+## Risks
+
+- **It must not be PRISON again.** That was concrete and quiet. This is old stone, loud, and mostly out of doors or in rooms with fires in them.
+- **Twenty seconds of nothing** has to feel meant, and not like a fault.
+- **A crowd in a narrow block** can jam a doorway, or the player in it.
+- **The parapets play themselves** if the marks come too easily. The going has to be the tension: wind, drops, and men who are nearly on you.
+- **Snow and stone at night** can come out as grey on grey.
+
+## Done when
+
+- [ ] Every phase is done; 0 warnings; all tests pass
+- [ ] It can be done from start to end on each clearance (by bots)
+- [ ] No stage can be skipped, and none can stick, the crowd included
+- [ ] Nobody on the parapets can be reached by the player before Sparrow has dealt with them, or kill a player who keeps moving
+- [ ] Every line has a clip that is found
+- [ ] It reads as an old castle in the snow in five stills
+- [ ] Seen on screen, or listed as not seen
+- [ ] HANDOVER, DECISIONS, BACKLOG, ACT2 and ACT2_STORY are current
+
+## Progress log
+
+## Feedback
+
+## Result

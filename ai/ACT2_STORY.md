@@ -36,7 +36,7 @@ You come home and are given a name of your own: **Eagle**. ◆ He opens a file m
 
 **Eaglet, later Eagle (you).** ◆ Quick, keen, less dry than Sparrow and more easily annoyed. Gavin writes *he*. Never seen: gloved hands, and a dossier photograph with a black bar. **The callsign is Eaglet on every page, radio line and subtitle until the epilogue.** "Eagle" appears nowhere before that.
 
-**Sparrow.** Seen for the first time, and never properly: a mask in UNDERWORKS, a warped voice in CELLS and BASE, a hood and goggles in BUNKER. Still written without "he" or "she", so whoever played Act One keeps their own. Never unmasked, not even once home. ◆
+**Sparrow.** Seen for the first time, and never properly: a mask in UNDERWORKS, a warped voice in ESCAPE, a hood and goggles in BUNKER. Still written without "he" or "she", so whoever played Act One keeps their own. Never unmasked, not even once home. ◆
 
 **Edmund Hask, Chief.** Still in the chair he hates. He is your voice on the radio, and he is now the one who keeps something from an agent for that agent's good. It is what Ellery did, and he knows it.
 
@@ -60,7 +60,8 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 | **2 to 5** | Carbon copies on whatever paper came to hand. Hask signs; Marsh types on hotel notepaper; Quill's slips arrive in odd envelopes |
 | **6 to 11** | A new field file, run from wherever the agency is parked that week; Quill is back with it after TRIAL ◆. After UNDERWORKS, Sparrow's page is stamped DEFECTED, in ink Hask pressed too hard |
 | **12** | Sparrow's old Act One folder, opened again: "A few years ago" |
-| **13 to 14** | No folder. Lines scratched on a cell wall, then scraps in Sparrow's hand |
+| **13** | No folder. Lines scratched on a cell wall |
+| **14** | To settle with its brief: Eaglet is home again, so there can be one |
 | **15 to 16** | One sheet from Hask with everything on it, and an apology in pencil |
 
 **Hidden evidence and the symbol** carry on: one of each a mission. All sixteen pieces change the last scene (§5).
@@ -134,12 +135,13 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 - Behind Stroud stands a second masked man, grey-haired, who says only "Good evening", as one of the hostages in CHAMBERS did. Nobody says who either of them is. ◆
 - **E** The house's log: its last entry isn't in the keeper's hand. **S** On the second man's cufflink. In the folder Hask has cut a page out, and says he can't tell you what was on it. ◇
 
-**13. CELLS.** ◆ The Meridian's prison. A warped voice says it's Sparrow and your door opens.
-- *Turn:* the whole truth about SHADOW SPARROW, and why Hask lied. Sparrow can't come with you.
-- *Sparrow:* "You held your fire at the end, down there. I noticed. So I'm holding a door."
+**13. ESCAPE.** ◆ *Present day, an unknown Meridian site:* an old castle in the Swiss Alps, at night, in a blizzard. Nothing happens for a while. Then a box comes under the door with an earpiece in it, and a warped voice says it's Sparrow and opens every cell at once. Along the parapets with Sparrow's rifle clearing the way, down through the castle alone, and out on a snowmobile. (Gavin's brief, 29 Dec 2026, in [R54](rounds/R54_ESCAPE.md); it replaces CELLS.)
+- *Turn:* on the way down you find plans, and the location of the place the haven is run from: the shelters under the mansion were only part of it. That is the next target. ◆
+- *Sparrow:* "You held your fire, under the mansion. I noticed. So I'm holding a door."
+- *Sparrow, last of all:* "A secret between spies, until the time is right." ◆ So Eaglet knows from here on and may not say so, and nobody spells out SHADOW SPARROW: the player saw it in RETREAT.
 
-**14. BASE.** ◆ Take the intelligence Sparrow left, break what you can, get to the surface.
-- *Turn:* Sparrow reads the last page at the same time as you: it is a plague, and there is already a date.
+**14. BASE.** ◆ The agency attacks the place those plans name, in strength (Gavin, 29 Dec 2026). It was a climb out from under the prison; the drone guns and the discovery stay.
+- *Turn:* the last page: it is a plague, and there is already a date.
 
 **15. SURFACE.** ◆ The Arctic. The base you have left is behind you; across the ravines is the bunker. Three relays hold its doors shut.
 - *Turn:* aircraft are landing, not leaving. They are going in to stay. ◇
@@ -204,15 +206,15 @@ A second reel, built as the first was ([`rounds/R37_CREDITS.md`](rounds/R37_CRED
 | 1 to 8, 10, 11 | **Eaglet's** | Each mission still has its own hook, key and colour. His riff is the tune |
 | 9 UNDERWORKS | **Both** | Sparrow's is there from the first cave, slow and bent: a fair clue before the mask means anything. In the fight they trade bars |
 | 12 RETREAT | **Sparrow's** | Sun-warmed on a clean guitar, then Act One's drive from the moment the call ends. A dance band on the wireless in between, and the riff at a quarter of its pace under the offer. No trace of Eaglet's |
-| 13 CELLS | **Both** | Sparrow's alone while the voice opens doors; Eaglet's comes in when you are armed |
-| 14 BASE | **Both** | Eaglet's on guitar, Sparrow's answering over the radio's static |
+| 13 ESCAPE | **Both** | Nothing but wind until the cells open; then the full band at once ◆, Eaglet's riff with Sparrow's answering it |
+| 14 BASE | **Eaglet's**, or both | To settle with its brief |
 | 15 SURFACE | **Eaglet's** | At its hardest: nobody is helping |
 | 16 BUNKER | **Both** | Eaglet's down to the stand-off; Sparrow's alone, thin, while the gun is on you; both in full from the moment Sparrow turns |
 | FLEDGLING | **Eaglet's** | Unfinished: he hasn't earned the last two notes until the course is done |
 | Epilogue | **Both**, then the Meridian's four notes | |
 | Credits | **Both** | §6 |
 
-- **Quiet missions stay quiet while calm** (CHAMBERS, MANSION, AIRPORT until the chase, CELLS until you're armed, FLEDGLING): his riff on a muted string, low. The guitars arrive when you are seen. ◇
+- **Quiet missions stay quiet while calm** (CHAMBERS, MANSION, AIRPORT until the chase, FLEDGLING): his riff on a muted string, low. The guitars arrive when you are seen. ◇
 - **The Meridian's four piano notes** carry over unchanged.
 - **Two themes on one riff can still sound the same,** which Gavin has warned about before. The riff is shared; the hook, key, pace and lead instrument may not be.
 - Our own tunes, and no echo of any film, game or band.
