@@ -139,18 +139,30 @@ internal static class AirportPainters
         return canvas.Quantise([face, ridge, light, metal, dark]);
     }
 
-    /// <summary>One of the three: a black bag with a red tag on it as wide as a hand, and a ring on the tag with a line through it.</summary>
-    public static Canvas MarkedCase()
+    /// <summary>An airline's tag on a bag: white card, a bar code and a line of print. On theirs there is a small red ring too, with a line through it.</summary>
+    public static Canvas BagTag(bool theirs)
     {
-        Canvas canvas = Case(0x34363A);
-        Rgba red = C(0xD02C20), white = C(0xE8E4D8);
-        canvas.Rect(8, 6, 48, 20, red).Rect(8, 40, 48, 18, red);
-        foreach (float y in (float[])[16f, 49f])
+        Rgba card = C(0xDCDAD0), edge = C(0xA8A69C), ink = C(0x2A2C30), red = C(0xA83228);
+        Canvas canvas = new Canvas(S, S).Paint((x, y) => x < 2 || y < 2 || x > 61 || y > 61 ? edge : card);
+        for (int bar = 0; bar < 16; bar++)
         {
-            canvas.Disc(32f, y, 7f, white).Disc(32f, y, 4.5f, red).Rect(20, (int)y, 24, 2, white);
+            canvas.Rect(7 + bar * 3, 42, Noise.Hash(bar, 2, 5190) > 0.5f ? 2 : 1, 15, ink);
         }
 
-        return canvas;
+        canvas.Rect(7, 8, 18, 4, ink);
+        if (!theirs)
+        {
+            canvas.Rect(7, 18, 34, 3, edge).Rect(7, 26, 26, 3, edge);
+            return canvas.Quantise([card, edge, ink]);
+        }
+
+        canvas.Disc(43f, 22f, 13f, red).Disc(43f, 22f, 9f, card);
+        for (int y = 5; y < 40; y++)
+        {
+            canvas.Rect(46 - (y - 5) / 5, y, 3, 1, red);
+        }
+
+        return canvas.Quantise([card, edge, ink, red]);
     }
 
     /// <summary>The plane's skin: flat grey paint over panels, a rivet line round each, streaked back from the seams.</summary>

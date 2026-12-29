@@ -51,7 +51,7 @@ public sealed partial class GameHost
     {
         GameSim sim = _options.At is ViewPlacement at
             ? Bays.NewSimAt(_level, _options.Bay, Difficulty.Find(_options.Difficulty), at.Position, Microsoft.Xna.Framework.MathHelper.ToRadians(at.YawDegrees))
-            : Bays.NewSim(_level, _options.Bay, Difficulty.Find(_options.Difficulty));
+            : Bays.NewSim(_level, _options.Bay, Difficulty.Find(_options.Difficulty), Bays.SeedFor(_level, repeatable: _options.SmokePath is not null || _options.BenchPath is not null));
         ApplyStartOptions(sim, _options);
         return sim;
     }

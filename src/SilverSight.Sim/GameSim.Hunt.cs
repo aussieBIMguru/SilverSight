@@ -119,6 +119,7 @@ public sealed partial class GameSim
             _publicEndsAt = Seconds + hunt.EndsAfterSeconds;
         }
 
+        StepLast(hunt);
         for (int i = 0; i < hunt.Wanted.Length && !PublicBroken; i++)
         {
             StepWanted(hunt, i);
@@ -129,7 +130,7 @@ public sealed partial class GameSim
 
     private void SetUpHunt(HuntDef hunt)
     {
-        _wanted = [.. hunt.Wanted.Select(wanted => FigureIndex(wanted.Who))];
+        _wanted = PickWanted(hunt);
         _officers = [.. hunt.Wanted.Select(wanted => wanted.Officers.Select(FigureIndex).Where(figure => figure >= 0).ToArray())];
         _security = [.. hunt.Security.Select(FigureIndex).Where(figure => figure >= 0)];
         _wantedStage = new WantedStage[hunt.Wanted.Length];
@@ -322,7 +323,7 @@ public sealed partial class GameSim
                 if (!_wantedReplied[index] && since >= ReplySeconds)
                 {
                     _wantedReplied[index] = true;
-                    Say(wanted.Who, wanted.Reply);
+                    Say(Level.Figures[figure].Def.Id, wanted.Reply);
                 }
 
                 if (since < LeaveSeconds)

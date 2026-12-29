@@ -151,7 +151,7 @@ public sealed class AirportSystemsTests
                 ])
             {
                 Metal = ["guard1", "guard2", "guard3", "guard4"],
-                Bags = bag ? ["bag.1"] : [],
+                Bags = bag ? [new WantedBagDef("bag.1")] : [],
                 Security = ["guard1", "guard2", "guard3", "guard4"],
                 CaughtLine = "You. Over here.",
                 Runner = runs ? new RunnerDef("wren9", [new RunnerStopDef("near", "back") { Opens = new Vector2(40.15f, 6f), Shuts = bag, ShutSeconds = 6f, ShutUntil = "bag" }, new RunnerStopDef("far")])

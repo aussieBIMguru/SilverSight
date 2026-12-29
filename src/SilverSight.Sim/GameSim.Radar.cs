@@ -22,7 +22,8 @@ public sealed partial class GameSim
     /// <summary>How far round towards the front of somebody the player must be to scan their face, as a cosine: just behind a true profile still counts. A first guess.</summary>
     public const float ScanFaceCosine = -0.1f;
 
-    private int[] _metal = [], _bags = [];
+    // The bags that can be scanned, and which of the mission's each is: −1 for somebody else's.
+    private int[] _metal = [], _bags = [], _bagOf = [];
     private bool[] _bagKnown = [], _faceSeen = [];
     private float _beepIn, _scanFor;
     private int _scanOf = -1;
@@ -54,9 +55,9 @@ public sealed partial class GameSim
             }
         }
 
-        for (int i = 0; i < _bags.Length; i++)
+        for (int i = 0; Hunt is HuntDef asked && i < _bags.Length; i++)
         {
-            if (Level.Props[_bags[i]].Def.Id == id)
+            if (_bagOf[i] >= 0 && asked.Bags[_bagOf[i]].Id == id)
             {
                 return _bagKnown[i];
             }
@@ -68,17 +69,7 @@ public sealed partial class GameSim
     private void SetUpRadar(HuntDef hunt)
     {
         _metal = [.. hunt.Metal.Select(FigureIndex).Where(figure => figure >= 0)];
-        List<int> bags = [];
-        for (int i = 0; i < Level.Props.Count; i++)
-        {
-            if (Array.IndexOf(hunt.Bags, Level.Props[i].Def.Id) >= 0 && IsAskedFor(Level.Props[i].Def.Id))
-            {
-                bags.Add(i);
-            }
-        }
-
-        _bags = [.. bags];
-        _bagKnown = new bool[_bags.Length];
+        PickBags(hunt);
         _faceSeen = new bool[Level.Figures.Count];
     }
 
@@ -147,7 +138,7 @@ public sealed partial class GameSim
 
         for (int i = 0; i < _bags.Length; i++)
         {
-            if (!_bagKnown[i])
+            if (!_bagKnown[i] && _bagOf[i] >= 0)
             {
                 PropDef bag = Level.Props[_bags[i]].Def;
                 Feel(((bag.Min + bag.Max) / 2f) with { Y = bag.Min.Y });
@@ -236,7 +227,7 @@ public sealed partial class GameSim
         bool known = bag >= 0 ? _bagKnown[bag] : wanted >= 0 && _wantedStage[wanted] != WantedStage.About;
         if (known || (bag < 0 && _faceSeen[target]))
         {
-            ScanPrompt = new UsePrompt(known ? "TAGGED" : "NOT ON THE LIST", 0f, false);
+            ScanPrompt = new UsePrompt(bag >= 0 && _bagOf[bag] < 0 ? "NOT ONE OF THEIRS" : known ? "TAGGED" : "NOT ON THE LIST", 0f, false);
             return;
         }
 
@@ -273,11 +264,12 @@ public sealed partial class GameSim
         _scanSpent = true;
         _scanFor = 0f;
         Vector3 at = bag >= 0 ? (Level.Props[_bags[bag]].Def.Min + Level.Props[_bags[bag]].Def.Max) / 2f : Figures.StrikePoint(target);
-        Events.Add(new SimEvent(SimEventKind.FaceScanned, bag >= 0 ? -1 : target, at, bag >= 0 || wanted >= 0 ? 1f : 0f));
+        Events.Add(new SimEvent(SimEventKind.FaceScanned, bag >= 0 ? -1 : target, at, (bag >= 0 ? _bagOf[bag] >= 0 : wanted >= 0) ? 1f : 0f));
         if (bag >= 0)
         {
+            // A wrong bag costs nothing: nobody is watching, and there are enough people shooting.
             _bagKnown[bag] = true;
-            Messages.Add($"BAG TAGGED: {_bagKnown.Count(tagged => tagged)} OF {_bags.Length}");
+            Messages.Add(_bagOf[bag] < 0 ? "NOT ONE OF THEIRS" : $"BAG TAGGED: {hunt.Bags.Count(each => IsTagged(each.Id))} OF {hunt.Bags.Length}");
             return;
         }
 

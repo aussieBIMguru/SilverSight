@@ -70,7 +70,7 @@ Planned 27 Dec 2026 ([`ACT2.md`](ACT2.md), [`ACT2_STORY.md`](ACT2_STORY.md)). Re
 | **[R48](rounds/R48_QUARRY.md)** | Act Two 7: QUARRY ◆. Down unseen, the relay, and back up under helicopters | Opus | Built 28 Dec 2026, reviewed three times; played, changed to his feedback and passed by Gavin |
 | **[R49](rounds/R49_MANSION.md)** | Act Two 8: MANSION ◆. Snipers, gardens, down through the house | Opus | Built, reviewed, reworked to three lots of his feedback, and passed by Gavin (29 Dec 2026) |
 | **[R50](rounds/R50_UNDERWORKS.md)** | Act Two 9: UNDERWORKS ◆. Caves, a shelter, and Sparrow | Opus | Built 29 Dec 2026 to Gavin's own brief, reviewed, and played twice ("awesome"); the timed copy he then asked for is in, not yet played |
-| **[R51](rounds/R51_AIRPORT.md)** | Act Two 10: AIRPORT ◆. Customs, a crowd, and a plane that won't wait | Opus | Built 29 Dec 2026 to Gavin's own brief and reviewed twice; not yet played |
+| **[R51](rounds/R51_AIRPORT.md)** | Act Two 10: AIRPORT ◆. Customs, a crowd, and a plane that won't wait | Opus | Built 29 Dec 2026 to Gavin's own brief, reviewed twice and played ("near perfect"); his three points are in, not yet played |
 | R52 | PLANE | Fable | From Gavin's answers to "To settle" in `ACT2.md` §2 |
 | R53 to R57 | RETREAT, CELLS, BASE, SURFACE, BUNKER | Fable | The same |
 | R58 on | FLEDGLING, the epilogue, the second credits, balance, release 2.0.0 | | |

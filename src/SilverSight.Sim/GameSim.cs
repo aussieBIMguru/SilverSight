@@ -76,6 +76,7 @@ public sealed partial class GameSim
         }
         Figures = new Figures(level);
         _random = new SimRandom(seed);
+        _pick = new SimRandom(seed * 2246822519u + 3266489917u);
 
         // Guards draw from their own stream, so a change to how they think never shifts where shots land.
         Guards = new Guards(level, State, Doors, Figures, new SimRandom(seed * 7919u + 17u), guardTuning);

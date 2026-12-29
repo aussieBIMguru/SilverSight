@@ -71,15 +71,17 @@ public sealed class AirportTests
         HuntDef hunt = Def.Mission!.Hunt!;
         foreach (WantedDef wanted in hunt.Wanted)
         {
-            FigureDef who = Of(wanted.Who);
-            foreach (string officer in wanted.Officers)
+            foreach (FigureDef who in wanted.Candidates.Select(Of))
             {
-                Check($"{officer} to {wanted.Who}", Of(officer).Position, Of(officer).Room, who.Position, who.Room);
-            }
+                foreach (string officer in wanted.Officers)
+                {
+                    Check($"{officer} to {who.Id}", Of(officer).Position, Of(officer).Room, who.Position, who.Room);
+                }
 
-            if (World.FindPad(wanted.LeaveBy) is PadDef away)
-            {
-                Check($"{wanted.Who} away", who.Position, who.Room, away.Position, away.Room);
+                if (World.FindPad(wanted.LeaveBy) is PadDef away)
+                {
+                    Check($"{who.Id} away", who.Position, who.Room, away.Position, away.Room);
+                }
             }
         }
 
@@ -90,8 +92,13 @@ public sealed class AirportTests
             Check($"{one.Id} to the road", one.Position, one.Room, road.Position, road.Room);
         }
 
-        FigureDef runner = Of(hunt.Wanted[^1].Who);
-        (Vector3 at, string room) = (runner.Position, runner.Room);
+        PadDef first = World.FindPad(hunt.Runner!.Stops[0].Pad)!;
+        foreach (FigureDef runner in hunt.Wanted[^1].Candidates.Select(Of))
+        {
+            Check($"{runner.Id} to {first.Id}", runner.Position, runner.Room, first.Position, first.Room);
+        }
+
+        (Vector3 at, string room) = (first.Position, first.Room);
         foreach (RunnerStopDef stop in hunt.Runner!.Stops)
         {
             PadDef pad = World.FindPad(stop.Pad)!;

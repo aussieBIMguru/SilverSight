@@ -100,15 +100,18 @@ public static partial class Airport
         /// <summary>A stool or plain chair to sit on.</summary>
         public Fitter Chair(float x, float z, string cloth = "cloth_red") => Solid(x - 0.23f, z - 0.23f, x + 0.23f, z + 0.23f, 0.45f, cloth, 0.6f);
 
+        /// <summary>Half the width and depth of a kind of bag, how tall it is, and what it looks like.</summary>
+        public static (float W, float D, float H, string Texture) BagOf(int kind) => kind switch
+        {
+            0 => (0.34f, 0.22f, 0.48f, "luggage_blue"), 1 => (0.3f, 0.24f, 0.4f, "luggage"), 2 => (0.36f, 0.2f, 0.56f, "luggage_grey"), _ => (0.3f, 0.26f, 0.44f, "luggage_green"),
+        };
+
         /// <summary>Bags in a heap, or on a belt.</summary>
         public Fitter Bags(float from, params (float X, float Z, int Kind)[] at)
         {
             foreach ((float x, float z, int kind) in at)
             {
-                (float w, float d, float h, string texture) = kind switch
-                {
-                    0 => (0.34f, 0.22f, 0.48f, "luggage_blue"), 1 => (0.3f, 0.24f, 0.4f, "luggage"), 2 => (0.36f, 0.2f, 0.56f, "luggage_grey"), _ => (0.3f, 0.26f, 0.44f, "luggage_green"),
-                };
+                (float w, float d, float h, string texture) = BagOf(kind);
                 Solid(x - w, z - d, x + w, z + d, from + h, texture, w * 2f, from);
             }
 

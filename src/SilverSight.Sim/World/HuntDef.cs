@@ -14,8 +14,17 @@ public sealed record HuntDef(string Tool, WantedDef[] Wanted)
     /// <summary>Ids of figures who also have metal on them and are not wanted: security, and anybody else the radar is to be fooled by.</summary>
     public string[] Metal { get; init; } = [];
 
-    /// <summary>Ids of props that can be scanned as faces can: the couriers' marked bags.</summary>
-    public string[] Bags { get; init; } = [];
+    /// <summary>Bags that can be scanned as faces can: the couriers' marked ones, each lost among others.</summary>
+    public WantedBagDef[] Bags { get; init; } = [];
+
+    /// <summary>
+    /// True if whoever runs is not in the level until the rest are known (Gavin, 29 Dec 2026: "the third only appears once youve
+    /// got the first 2"). They come in where the player isn't looking.
+    /// </summary>
+    public bool LastComesLast { get; init; }
+
+    /// <summary>What the radio says as they come in. Empty for nothing.</summary>
+    public string LastRadio { get; init; } = string.Empty;
 
     /// <summary>The id of an objective that must be done before any face can be scanned, or null; and what the screen says until then.</summary>
     public string? After { get; init; }
@@ -58,14 +67,40 @@ public sealed record HuntDef(string Tool, WantedDef[] Wanted)
 }
 
 /// <summary>Somebody wanted, and the two who come for them.</summary>
-/// <param name="Who">The figure's id.</param>
+/// <param name="Who">What the mission calls them, and the figure's id where there is no choice of figures.</param>
 /// <param name="Officers">Ids of the staff who come.</param>
 /// <param name="Line">What the first of them says.</param>
 /// <param name="Reply">What is said back; empty for nothing.</param>
 public sealed record WantedDef(string Who, string[] Officers, string Line, string Reply)
 {
+    /// <summary>
+    /// Ids of the figures it may be: one is picked by the sim's seed each time the level starts, so that place, clothes and face
+    /// are never known beforehand. The rest are what they look like. Empty for always <see cref="Who"/>.
+    /// </summary>
+    public string[] Among { get; init; } = [];
+
+    /// <summary>Every figure it may be.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string[] Candidates => Among.Length > 0 ? Among : [Who];
+
     /// <summary>The pad they all leave by, and are gone at.</summary>
     public string LeaveBy { get; init; } = string.Empty;
+}
+
+/// <summary>
+/// A marked bag. It is one of several props, picked by the sim's seed. Props called the same with <see cref="Mark"/> after it are
+/// the mark, shown on that one only; those with <see cref="Plain"/> after it are what the others have in its place.
+/// </summary>
+/// <param name="Id">What the mission calls it.</param>
+/// <param name="Among">Ids of the props it may be; none for the prop called <paramref name="Id"/>.</param>
+public sealed record WantedBagDef(string Id, params string[] Among)
+{
+    /// <summary>What comes after a bag's id in the ids of its mark, and of what it has if it is not the one.</summary>
+    public const string Mark = ".mark", Plain = ".tag";
+
+    /// <summary>Every prop it may be.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string[] Candidates => Among.Length > 0 ? Among : [Id];
 }
 
 /// <summary>

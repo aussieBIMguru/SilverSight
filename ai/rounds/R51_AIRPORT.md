@@ -1,6 +1,6 @@
 # R51: AIRPORT
 
-*Started 29 Dec 2026 · Milestone M16, Act Two mission 10 ◆ · Unattended · Status: Built, not yet played · After R50*
+*Started 29 Dec 2026 · Milestone M16, Act Two mission 10 ◆ · Unattended · Status: Built and played; his three points are in, not yet played · After R50*
 
 ## Goal
 
@@ -113,6 +113,20 @@ PLANE itself. Any checkpoint. Flying the plane.
 
 ## Feedback
 
+**Gavin's first play, 29 Dec 2026:** "fantastic, near perfect", and "otherwise perfect" but for these:
+
+| He said | Kind | What was done |
+|---|---|---|
+| "Can we somewhat randomize the two scan targets [...] like theyre in random lcations each time vs same ones, samne appearances etc." | Design | Each is one of six people standing about in the halls, shops and lounges, picked afresh at every start, never two in one room (D-441) |
+| "the third only appears once youve got the first 2" | Design | One of four men, at one of four places, comes in where the player isn't looking once two are scanned. Hask says he is in (D-442) |
+| "can we also somewhat randomize the three baggage items to scan and not have them so obviously meridian, maybe a subtle logo on them or a tag on thembut not the whole bag" | Design | One of six ordinary bags in each of three rooms. All of them have a white airline tag; theirs has a small red ring on it (D-443) |
+| "maybe a quip from quill that you can alternate your syuitcase into agun as well if needed, but doing so in civilian mode would be rather stupid" | New idea, asked for now | "That case opens into a gun, if need be. In civilian mode that would be rather stupid. You'd be grounded for life." Said in the second hall, a shop or a lounge |
+
+- **Found on the way:** the game started every level with the same random seed each time, so none of this would have shown. AIRPORT now gets a new one (D-444). The man at the information desk could not be got in front of, so he is not one of the six.
+- **Tests:** `AirportPickTests`. In 80 seeds every one of the twelve people and eighteen bags is picked, and the same seed picks the same; 24 bots with different couriers find and scan all three with no wrong face.
+- **Bots now:** 20 of 24, 12 of 24 and 6 of 12 in one life (21, 11 and 9 before); stopping to fight on the field, 19, 9 and 9 of 24 (20, 12 and 13). Secret and Covert may be a little harder, as the bags take more looking for. The guards' aim is as he played it.
+- **Seen:** stills of seventeen of the eighteen bags, two of the marked ones among them, and of the four passengers who were moved or turned. **Not seen:** the third courier coming in, or him at any of his new places. **Not heard:** the ten new clips.
+
 ## Result
 
-Built and reviewed. Waiting for Gavin to play it.
+Built, reviewed and played. His three points are in and waiting for him to play them.

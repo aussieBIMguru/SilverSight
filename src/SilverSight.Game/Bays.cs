@@ -115,6 +115,15 @@ public static class Bays
     }
 
     /// <summary>
+    /// The seed to play a level with: a new one each time where who is wanted is drawn anew (AIRPORT), and the usual one for every
+    /// other, which have been played and passed as they are.
+    /// </summary>
+    /// <param name="level">The level.</param>
+    /// <param name="repeatable">True for a picture or a bench, which always get the usual one so that two can be compared.</param>
+    public static uint SeedFor(Level level, bool repeatable) =>
+        repeatable || level.Def.Mission?.Hunt is null ? 1u : (uint)Random.Shared.Next(1, int.MaxValue);
+
+    /// <summary>
     /// A fresh sim with the player standing somewhere other than the bay's start: for swapping day and
     /// night where you stand. The same difficulty, weapons and armour as the bay gives.
     /// </summary>

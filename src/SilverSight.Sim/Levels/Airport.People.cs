@@ -13,6 +13,16 @@ public static partial class Airport
     /// <summary>The three marked bags in baggage.</summary>
     public static IReadOnlyList<string> Bags { get; } = ["bag.1", "bag.2", "bag.3"];
 
+    /// <summary>
+    /// Who the first two may be, a different one each time (Gavin, 29 Dec 2026): men for the first, who is called sir, and women for
+    /// the second. All of them stand about in the public rooms past customs, with their faces to the room.
+    /// </summary>
+    private static readonly string[] FirstAmong = [Couriers[0], "hall.board.1", "hall.phone", "books.reads", "north.stands", "south.stands"],
+        SecondAmong = [Couriers[1], "hats.looks", "hall.board.2", "hall.window", "north.other", "south.other"];
+
+    /// <summary>Who the third may be. None of them is there until the first two are known.</summary>
+    private static readonly string[] ThirdAmong = [Couriers[2], "late.2", "late.3", "late.4"];
+
     /// <summary>Who takes the tray, and who says goodbye.</summary>
     public const string TrayOfficer = "customs.tray", Greeter = "customs.desk";
 
@@ -71,6 +81,9 @@ public static partial class Airport
         Stands(b, Couriers[0], LoungeNorth, 112f, 11f, FaceSouth, "traveller");
         Stands(b, Couriers[1], ShopHats, 72.6f, 49.2f, FaceNorth, "commuter_berry");
         Stands(b, Couriers[2], HallEast, 97f, 40.4f, FaceWest, "commuter_mac");
+        Stands(b, ThirdAmong[1], HallEast, 86.4f, 35.6f, FaceWest, "guest_dark");
+        Stands(b, ThirdAmong[2], LoungeSouth, 104f, 33.6f, FaceWest, "commuter_rust");
+        Stands(b, ThirdAmong[3], HallWest, 60f, 41.4f, FaceNorth, "traveller");
         BuildCrowd(b);
 
         // Those who run go out the way they came in, and the men downstairs go where the lorries do.
@@ -120,8 +133,8 @@ public static partial class Airport
         Stands(b, "hall.board.2", HallEast, 76.6f, 29.8f, FaceNorth, "commuter_sky");
         Stands(b, "hall.info", HallWest, 62f, 30f, FaceNorth, "desk_woman");
         Stands(b, "hall.asks", HallWest, 62.4f, 27.4f, FaceSouth, "commuter_mac");
-        Stands(b, "hall.window", HallEast, 86.8f, 9.4f, FaceNorth, "commuter_berry");
-        Stands(b, "hall.phone", HallEast, 91.8f, 42.6f, FaceSouth, "guest");
+        Stands(b, "hall.window", HallEast, 86.8f, 9.4f, FaceSouth, "commuter_berry");
+        Stands(b, "hall.phone", HallEast, 91.8f, 42.6f, FaceWest, "guest");
         Strolls(b, "hall.stroll.1", HallWest, "guest_dark", (54.6f, 39f, FaceEast), (72.6f, 39.6f, FaceNorth), (66f, 24f, FaceWest));
         Strolls(b, "hall.stroll.2", HallEast, "traveller_woman", (79f, 38f, FaceSouth), (96f, 24f, FaceEast), (84f, 18.6f, FaceNorth));
         Strolls(b, "hall.cleaner", HallEast, "cleaner", (89f, 22f, FaceWest), (77.6f, 21f, FaceWest), (95f, 33f, FaceSouth));
@@ -129,7 +142,7 @@ public static partial class Airport
         Stands(b, "books.clerk", ShopBooks, 54f, 51.6f, FaceNorth, "desk_man");
         Stands(b, "books.reads", ShopBooks, 60.6f, 48.8f, FaceEast, "commuter_mac");
         Stands(b, "hats.clerk", ShopHats, 66f, 51.6f, FaceNorth, "desk_woman");
-        Stands(b, "hats.looks", ShopHats, 69.4f, 47.4f, FaceSouth, "commuter_sky");
+        Stands(b, "hats.looks", ShopHats, 71.2f, 46.4f, FaceSouth, "commuter_sky");
         Stands(b, "cafe.clerk", Cafe, 82f, 51.8f, FaceNorth, "waiter");
         Sits(b, "cafe.1", Cafe, 78.4f, 46.55f, FaceSouth, "traveller");
         Sits(b, "cafe.2", Cafe, 78.4f, 48.45f, FaceNorth, "traveller_woman");
@@ -139,7 +152,7 @@ public static partial class Airport
         Sits(b, "north.2", LoungeNorth, 109.4f, 14f, FaceNorth, "guest");
         Sits(b, "north.3", LoungeNorth, 107f, 19.6f, FaceNorth, "traveller");
         Stands(b, "north.stands", LoungeNorth, 103.6f, 22.6f, FaceNorth, "commuter_rust");
-        Stands(b, "north.other", LoungeNorth, 104.2f, 10.4f, FaceNorth, "commuter_sky");
+        Stands(b, "north.other", LoungeNorth, 104.2f, 10.4f, FaceEast, "commuter_sky");
         Sits(b, "south.1", LoungeSouth, 106f, 31f, FaceNorth, "guest_dark");
         Sits(b, "south.2", LoungeSouth, 110.6f, 31f, FaceNorth, "traveller_woman");
         Sits(b, "south.3", LoungeSouth, 104.8f, 36.6f, FaceNorth, "traveller");

@@ -55,14 +55,18 @@ internal sealed class AirportWholeRun
     }
 
     /// <summary>Everybody who is no guard and has been hurt, and where they are.</summary>
-    private string Hurt() => string.Join(", ", Sim.People.All.Where(person => Sim.Figures.States[person.Figure] is { Absent: false } body && (body.IsDown || body.Marks.Count > 0))
+    private string Hurt() => string.Join(", ", Sim.People.All.Where(person => Sim.Figures.States[person.Figure] is { } body && (body.IsDown || body.Marks.Count > 0 || body.Health < Figures.FullHealth))
         .Select(person => $"{person.Def.Id} {person.State} {Sim.Figures.States[person.Figure].Position:0.0}"));
 
     private string State() =>
         $"{string.Join("; ", Sim.Mission.Objectives.Select(objective => $"{objective.Id} {Sim.Mission.StateOf(objective.Id)}"))}, runner stop {Sim.RunnerStop}, wanted {Sim.WantedNow(0)}/{Sim.WantedNow(1)}/{Sim.WantedNow(2)}, {string.Join("+", Sim.Weapons.Slots.Select(slot => $"{slot.Definition.Id}:{slot.Magazine}/{slot.Reserve}"))}";
 
+    /// <summary>Called after every step, for a test that watches.</summary>
+    public Action? EachStep { get; set; }
+
     private void After()
     {
+        EachStep?.Invoke();
         Said.AddRange(Sim.Guards.Spoken.Select(line => line.Text));
         Shown.AddRange(Sim.Messages);
         Sim.Events.Clear();
@@ -123,18 +127,41 @@ internal sealed class AirportWholeRun
 
     private bool Courier(int which)
     {
-        int figure = LairRun.Figure(Built, Airport.Couriers[which]);
-        return ScanUntil(() => Sim.Figures.States[figure].Position + Vector3.UnitY * 1.58f, () => Sim.IsTagged(Airport.Couriers[which]));
+        // The last of them is not there at all to begin with.
+        _bot.Hold(20f, () => Sim.WantedFigure(which) >= 0);
+        int figure = Sim.WantedFigure(which);
+        return figure >= 0 && AirportFinder.StandBefore(Sim, figure, Sim.Player.Position, Sim.Player.Room) is Vector3 at && Go((at.X, at.Z)) && ScanUntil(() => Sim.Figures.States[figure].Position + Vector3.UnitY * 1.58f, () => Sim.IsTagged(Airport.Couriers[which]));
     }
 
     private bool Bag(int which)
     {
-        PropDef bag = Built.Def.Props.Single(prop => prop.Id == Airport.Bags[which]);
-        return !_secret || (Take("scanner") && ScanUntil(() => ((bag.Min + bag.Max) / 2f) with { Y = bag.Max.Y }, () => Sim.IsTagged(bag.Id)) && Take(Sim.Weapons.Slots[0].Definition.Id));
+        if (!_secret)
+        {
+            return true;
+        }
+
+        int prop = Sim.WantedBag(Airport.Bags[which]);
+        PropDef bag = Built.Props[prop].Def;
+        return AirportFinder.StandByBag(Sim, prop, Sim.Player.Position, Sim.Player.Room) is Vector3 at && Go((at.X, at.Z)) && Take("scanner")
+            && ScanUntil(() => ((bag.Min + bag.Max) / 2f) with { Y = bag.Max.Y }, () => Sim.IsTagged(Airport.Bags[which])) && Take(Sim.Weapons.Slots[0].Definition.Id);
     }
 
     /// <summary>Plays it as far as the last of them breaking loose.</summary>
     public bool Arrests() => Quietly();
+
+    /// <summary>Seconds it stands about in the second hall before it looks for anybody: a bot knows who they are and is done in half a minute, and a person is not.</summary>
+    public float LooksRoundSeconds { get; init; }
+
+    private bool LooksRound()
+    {
+        if (LooksRoundSeconds > 0f && !Go((78f, 32f)))
+        {
+            return false;
+        }
+
+        _bot.Hold(LooksRoundSeconds, () => false);
+        return true;
+    }
 
     private bool Quietly()
     {
@@ -161,17 +188,13 @@ internal sealed class AirportWholeRun
 
         _bot.Hold(2f, () => false);
         Next("departures");
-        if (!Take("scanner") || !Go((48.6f, 26f), (52.4f, 26f), (66f, 32f), (69.5f, 42.6f), (70f, 47f)) || !Courier(1))
+        if (!Take("scanner") || !Go((48.6f, 26f), (52.4f, 26f), (66f, 32f)) || !LooksRound() || !Courier(1) || !Courier(0) || !Courier(2))
         {
             return false;
         }
 
-        if (!Go((69.5f, 42.6f), (78f, 32f), (98f, 17f), (102f, 17f), (111.8f, 17f), (112.4f, 13f)) || !Courier(0))
-        {
-            return false;
-        }
-
-        if (!Go((111.8f, 17f), (102f, 17f), (97f, 24f), (96.4f, 36f)) || !Courier(2))
+        // By the staff door, which he is going to run for: a person who had been told to stay near him.
+        if (!Go((94f, 41f)))
         {
             return false;
         }

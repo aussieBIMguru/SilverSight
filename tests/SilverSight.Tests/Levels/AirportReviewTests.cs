@@ -19,8 +19,6 @@ public sealed class AirportReviewTests(ITestOutputHelper output)
 {
     private const float Step = 1f / 60f;
 
-    private static readonly Vector3[] ScannedFrom = [new(112.4f, 0f, 13.5f), new(70f, 0f, 47f), new(96.4f, 0f, 36.5f)];
-
     private static GameSim NewSim(string clearance = "agent")
     {
         GameSim sim = Bays.NewSim(AirportWholeRun.Built, Airport.Bay, Difficulty.Find(clearance), seed: 9u);
@@ -43,15 +41,32 @@ public sealed class AirportReviewTests(ITestOutputHelper output)
     }
 
     /// <summary>Holds the scanner on somebody's face for as long as a scan takes.</summary>
-    private static void Scan(GameSim sim, string who, Vector3 from)
+    private static void Scan(GameSim sim, string who, Vector3 from) => ScanFigure(sim, LairRun.Figure(sim.Level, who), from);
+
+    private static void ScanFigure(GameSim sim, int figure, Vector3 from)
     {
-        int figure = LairRun.Figure(sim.Level, who);
         sim.Player.Place(sim.Level, from, 0f);
-        for (int i = 0; i < 150 && !sim.IsTagged(who); i++)
+        for (int i = 0; i < 150 && (i < 6 || !sim.ScanPrompt.Text.StartsWith("TAGGED", StringComparison.Ordinal)); i++)
         {
             Vector3 to = Vector3.Normalize(sim.Figures.States[figure].Position + Vector3.UnitY * 1.58f - sim.ViewEye);
             sim.Step(new PlayerCommand(Vector2.Zero, MathF.IEEERemainder(MathF.Atan2(-to.X, -to.Z) - sim.Player.Yaw, MathF.Tau), MathF.Asin(to.Y) - sim.Player.Pitch, i > 5 ? CommandButtons.Fire : CommandButtons.None), Step);
         }
+    }
+
+    /// <summary>Scans one of the couriers, whoever it is this time, from in front of them. The last is waited for.</summary>
+    private static void ScanCourier(GameSim sim, int which)
+    {
+        for (int i = 0; i < 60 * 15 && sim.WantedFigure(which) < 0; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        int figure = sim.WantedFigure(which);
+        Assert.True(figure >= 0, $"courier {which} never came");
+        Vector3? from = AirportFinder.StandBefore(sim, figure, sim.Player.Position, sim.Player.Room);
+        Assert.NotNull(from);
+        ScanFigure(sim, figure, from.Value);
+        Assert.True(sim.IsTagged(Airport.Couriers[which]), sim.Level.Figures[figure].Def.Id);
     }
 
     /// <summary>The case through customs, as the level's own rules have it.</summary>
@@ -98,15 +113,14 @@ public sealed class AirportReviewTests(ITestOutputHelper output)
     public void EveryCourierShowsTheirFaceToTheRoom_AndTheBackOfAHeadIsNoFace()
     {
         GameSim sim = PastCustoms();
-        FigureState body = sim.Figures.States[LairRun.Figure(sim.Level, Airport.Couriers[1])];
+        FigureState body = sim.Figures.States[sim.WantedFigure(1)];
         Vector3 behind = body.Position + new Vector3(MathF.Sin(body.Yaw), 0f, MathF.Cos(body.Yaw)) * 1.5f;
-        Scan(sim, Airport.Couriers[1], behind);
+        ScanFigure(sim, sim.WantedFigure(1), behind);
         Assert.False(sim.IsTagged(Airport.Couriers[1]));
         Assert.Contains("FACE", sim.ScanPrompt.Text, StringComparison.Ordinal);
         for (int i = 0; i < 3; i++)
         {
-            Scan(sim, Airport.Couriers[i], ScannedFrom[i]);
-            Assert.True(sim.IsTagged(Airport.Couriers[i]), Airport.Couriers[i]);
+            ScanCourier(sim, i);
         }
     }
 
@@ -115,9 +129,9 @@ public sealed class AirportReviewTests(ITestOutputHelper output)
     {
         GameSim sim = NewSim();
         Idle(sim, 0.1f);
-        foreach (string courier in Airport.Couriers)
+        foreach (int courier in (int[])[sim.WantedFigure(0), sim.WantedFigure(1), .. sim.Level.Def.Mission!.Hunt!.Wanted[2].Candidates.Select(id => LairRun.Figure(sim.Level, id))])
         {
-            Person person = sim.People.PersonOf(LairRun.Figure(sim.Level, courier))!;
+            Person person = sim.People.PersonOf(courier)!;
             sim.People.Panic(sim.Figures.States[person.Figure].Position);
             Assert.Equal(PersonState.Calm, person.State);
         }
@@ -153,7 +167,7 @@ public sealed class AirportReviewTests(ITestOutputHelper output)
         GameSim sim = PastCustoms();
         foreach (int which in (int[])[1, 0, 2])
         {
-            Scan(sim, Airport.Couriers[which], ScannedFrom[which]);
+            ScanCourier(sim, which);
         }
 
         Take(sim, "suitcase");
@@ -252,10 +266,13 @@ public sealed class AirportReviewTests(ITestOutputHelper output)
         if (clearance != "agent")
         {
             Take(sim, "scanner");
-            foreach ((string id, float x, float z) in ((string, float, float)[])[(Airport.Bags[0], 152f, 43.4f), (Airport.Bags[1], 146f, 72.6f), (Airport.Bags[2], 176.6f, 52.2f)])
+            foreach (string id in Airport.Bags)
             {
-                PropDef bag = sim.Level.Def.Props.Single(prop => prop.Id == id);
-                sim.Player.Place(sim.Level, new Vector3(x, Airport.FieldY, z), 0f);
+                int prop = sim.WantedBag(id);
+                PropDef bag = sim.Level.Props[prop].Def;
+                Vector3? beside = AirportFinder.StandByBag(sim, prop, new Vector3(150f, Airport.FieldY, 48f), sim.Level.RoomIndex(Airport.BagsWest));
+                Assert.NotNull(beside);
+                sim.Player.Place(sim.Level, beside.Value, 0f);
                 for (int i = 0; i < 200 && !sim.IsTagged(id); i++)
                 {
                     Vector3 to = Vector3.Normalize(((bag.Min + bag.Max) / 2f) with { Y = bag.Max.Y } - sim.ViewEye);

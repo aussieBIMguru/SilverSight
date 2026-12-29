@@ -51,19 +51,19 @@ public static partial class Airport
     private static void FurnishBags(LevelBuilder b)
     {
         Fitter west = new(b, BagsWest), east = new(b, BagsEast);
-        Belt(Belt(west, 139.6f, 157.6f, 41.6f), 140f, 149.6f, 54.6f).Bags(BeltsHigh, (141.4f, 41.6f, 0), (143.6f, 41.5f, 1), (146.8f, 41.7f, 2), (149.4f, 41.6f, 3), (155f, 41.6f, 1), (141.6f, 54.6f, 2), (145.2f, 54.5f, 0), (147.4f, 54.7f, 1));
-        Belt(west, 153f, 159f, 54.6f).Bags(BeltsHigh, (154.4f, 54.6f, 3), (157.2f, 54.6f, 0)).Column(148f, 45f, 0.4f, "concrete_wall").Column(148f, 52f, 0.4f, "concrete_wall").Column(159f, 45f, 0.4f, "concrete_wall").Column(159f, 52f, 0.4f, "concrete_wall")
+        Belt(Belt(west, 139.6f, 157.6f, 41.6f), 140f, 149.6f, 54.6f).Bags(BeltsHigh, (141.4f, 41.6f, 0), (146.8f, 41.7f, 2), (141.6f, 54.6f, 2), (147.4f, 54.7f, 1));
+        Belt(west, 153f, 159f, 54.6f).Bags(BeltsHigh, (154.4f, 54.6f, 3)).Column(148f, 45f, 0.4f, "concrete_wall").Column(148f, 52f, 0.4f, "concrete_wall").Column(159f, 45f, 0.4f, "concrete_wall").Column(159f, 52f, 0.4f, "concrete_wall")
             .Solid(141f, 44.2f, 142.6f, 45.4f, 1.25f, "crate_metal", 1.25f).Solid(152.6f, 51f, 154.4f, 52.4f, 1.25f, "crate_metal", 1.25f).Solid(143f, 62.6f, 145.4f, 64.6f, 1.8f, "crate_stencil", 1.8f).Solid(137f, 62.6f, 139.4f, 65.4f, 2.2f, "crate_metal", 1.4f)
             .Show(136f, 45.8f, 160f, 45.92f, 0f, 0.01f, "quay_paint", 1f).Show(136f, 50.6f, 160f, 50.72f, 0f, 0.01f, "quay_paint", 1f)
             .Hang(Wall.North, 143f, 3f, 1f, 2.6f, "shipping_board").Hang(Wall.North, 150f, 16f, 4.4f, 5f, "pipes", 1.4f, 0.3f).Hang(Wall.South, 153.4f, 2f, 0f, 2f, "console", 2f, 0.6f).Hang(Wall.West, 58f, 6f, 0f, 1.9f, "lockers", 1.9f, 0.5f).Hang(Wall.West, 40f, 2f, 1.2f, 2.6f, "notice_board");
-        Belt(Belt(east, 163f, 178f, 42f), 164f, 180f, 54f).Bags(BeltsHigh, (164.6f, 42f, 2), (167.6f, 42.1f, 0), (171.8f, 41.9f, 3), (175.4f, 42f, 1), (165.8f, 54f, 1), (169f, 53.9f, 3), (172.8f, 54.1f, 2), (179f, 54f, 0))
+        Belt(Belt(east, 163f, 178f, 42f), 164f, 180f, 54f).Bags(BeltsHigh, (164.6f, 42f, 2), (169f, 53.9f, 3), (179f, 54f, 0))
             .Column(172f, 45.4f, 0.4f, "concrete_wall").Column(172f, 51.6f, 0.4f, "concrete_wall").Solid(164.6f, 45f, 166.4f, 46.2f, 1.25f, "crate_metal", 1.25f).Solid(176f, 46f, 177.8f, 47.4f, 1.25f, "crate_metal", 1.25f)
             .Solid(162f, 57.4f, 164.8f, 60.2f, 2f, "gate_mesh", 1.4f).Solid(175.4f, 59.6f, 178.6f, 62.4f, 1.8f, "crate_stencil", 1.8f).Solid(168f, 62f, 170.6f, 65f, 2.2f, "crate_metal", 1.4f)
             .Show(160f, 47.4f, 184f, 47.52f, 0f, 0.01f, "quay_paint", 1f).Show(160f, 52.4f, 184f, 52.52f, 0f, 0.01f, "quay_paint", 1f)
             .Hang(Wall.North, 178f, 2.6f, 0f, 2f, "console", 2f, 0.6f).Hang(Wall.North, 165f, 1.6f, 1.1f, 2.7f, "notice_customs").Hang(Wall.South, 172f, 20f, 4.4f, 5f, "pipes", 1.4f, 0.3f).Hang(Wall.East, 50f, 5f, 3f, 3.5f, "hazard_stripes", 1f).Hang(Wall.East, 58f, 3f, 1f, 2.6f, "shipping_board").Show(183.8f, 49.8f, 184f, 50.2f, 3.6f, 3.9f, "lamp_red_glow", 0.4f);
 
         new Fitter(b, Sorting).Hang(Wall.North, 145f, 2f, 1f, 2.4f, "notice_customs").Solid(155f, 74f, 156.6f, 75.6f, 1.25f, "crate_metal", 1.25f).Bags(1.25f, (155.7f, 74.8f, 3)).Hang(Wall.North, 154f, 1.4f, 1.1f, 2.5f, "wall_clock").Hang(Wall.West, 71f, 7.2f, 0f, 2.4f, "shelf_lost", 2.4f, 0.6f).Solid(149.6f, 72f, 152f, 73.4f, 0.8f, "crate_wood", 1f).Hang(Wall.South, 153f, 5f, 0f, 2.2f, "gate_mesh", 1.4f, 0.4f)
-            .Bags(0f, (146f, 75.8f, 0), (147f, 76f, 2), (148.8f, 75.6f, 1), (146.4f, 74.6f, 3), (149f, 74.4f, 0), (155.6f, 68f, 2), (155.8f, 69.2f, 1)).Bags(0.8f, (150.6f, 72.7f, 3)).Hang(Wall.East, 73f, 2f, 1f, 2.4f, "shipping_board");
+            .Bags(0f, (146f, 75.8f, 0), (147f, 76f, 2), (148.8f, 75.6f, 1)).Hang(Wall.East, 73f, 2f, 1f, 2.4f, "shipping_board");
         new Fitter(b, Hold).Bags(0f, (165.4f, 34.8f, 0), (166.2f, 34.6f, 2), (165.2f, 27f, 3)).Hang(Wall.South, 173.4f, 2.4f, 0f, 1.9f, "lockers", 1.9f, 0.45f).Hang(Wall.West, 32f, 5f, 0f, 2.2f, "gate_mesh", 1.4f, 0.4f).Hang(Wall.North, 170f, 7f, 0f, 2f, "box_files", 1.4f, 0.5f).Solid(169f, 30.4f, 171.4f, 31.6f, 0.8f, "desk_green", 1f).Show(169.4f, 30.6f, 170.2f, 31.2f, 0.8f, 1.3f, "trial_xray", 0.8f)
             .Solid(174.6f, 27f, 175.8f, 28f, 1f, "crate_wood", 1f).Hang(Wall.East, 31f, 1.6f, 1f, 2.6f, "notice_customs");
 

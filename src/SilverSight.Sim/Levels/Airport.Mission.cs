@@ -46,14 +46,48 @@ public static partial class Airport
         b.Item("hold.vest",Hold, new Vector3(174.6f, FieldY, 33.6f), ItemKind.Armour);
         b.Item(Tickets, Office, new Vector3(127.5f, 0.8f, 37.4f), ItemKind.Quest);
 
-        // The three bags, each with a red tag that no airline uses.
-        (string Id, string Room, float X, float Y, float Z)[] bags =
-        [
-            (Bags[0], BagsWest, 152f, FieldY + BeltsHigh, 41.6f), (Bags[1], Sorting, 147.6f, FieldY, 74.6f), (Bags[2], BagsEast, 176.6f, FieldY + BeltsHigh, 54f),
-        ];
-        foreach ((string id, string room, float x, float y, float z) in bags)
+        BuildMarkedBags(b);
+    }
+
+    /// <summary>Half the width of the tag on a bag, in metres.</summary>
+    private const float TagHalf = 0.075f;
+
+    /// <summary>
+    /// The bags one of which is theirs, a set to each room: ordinary colours, each with an airline's white tag. On the one that is
+    /// picked the tag has a small ring on it with a line through (Gavin, 29 Dec 2026: "maybe a subtle logo on them or a tag").
+    /// </summary>
+    private static readonly (string Room, (float X, float From, float Z, int Kind)[] At)[] BagPlaces =
+    [
+        (BagsWest, [(152f, BeltsHigh, 41.6f, 0), (143.6f, BeltsHigh, 41.5f, 1), (149.4f, BeltsHigh, 41.6f, 3), (155f, BeltsHigh, 41.6f, 1), (145.2f, BeltsHigh, 54.5f, 0), (157.2f, BeltsHigh, 54.6f, 2)]),
+        (Sorting, [(147.6f, 0f, 74.6f, 0), (146.4f, 0f, 74.6f, 3), (149f, 0f, 74.4f, 1), (155.6f, 0f, 68f, 2), (155.8f, 0f, 69.2f, 1), (150.6f, 0.8f, 72.7f, 3)]),
+        (BagsEast, [(176.6f, BeltsHigh, 54f, 0), (167.6f, BeltsHigh, 42.1f, 0), (171.8f, BeltsHigh, 41.9f, 3), (175.4f, BeltsHigh, 42f, 1), (165.8f, BeltsHigh, 54f, 1), (172.8f, BeltsHigh, 54.1f, 2)]),
+    ];
+
+    /// <summary>The id of one of the bags that may be a marked one: the first goes by the mission's own name for it.</summary>
+    private static string BagId(int bag, int place) => place == 0 ? Bags[bag] : $"{Bags[bag]}.{place + 1}";
+
+    private static WantedBagDef[] MarkedBags() =>
+        [.. BagPlaces.Select((places, bag) => new WantedBagDef(Bags[bag], [.. places.At.Select((_, place) => BagId(bag, place))]))];
+
+    private static void BuildMarkedBags(LevelBuilder b)
+    {
+        for (int bag = 0; bag < BagPlaces.Length; bag++)
         {
-            b.Prop(id, room, new Vector3(x - 0.36f, y, z - 0.24f), new Vector3(x + 0.36f, y + 0.5f, z + 0.24f), "luggage_marked", 0.72f);
+            (string room, (float X, float From, float Z, int Kind)[] at) = BagPlaces[bag];
+            for (int place = 0; place < at.Length; place++)
+            {
+                (float x, float from, float z, int kind) = at[place];
+                (float w, float d, float h, string texture) = Fitter.BagOf(kind);
+                string id = BagId(bag, place);
+                float bottom = FieldY + from, top = bottom + h, west = x + 0.08f, east = west + TagHalf * 2f;
+                b.Prop(id, room, new Vector3(x - w, bottom, z - d), new Vector3(x + w, top, z + d), texture, w * 2f);
+                foreach ((string which, string tag) in ((string, string)[])[(WantedBagDef.Plain, "luggage_tag"), (WantedBagDef.Mark, "luggage_tag_marked")])
+                {
+                    // Lying by the handle, and hanging down both sides.
+                    b.Staged(id + which + ".top", room, new Vector3(west, top, z - TagHalf), new Vector3(east, top + 0.008f, z + TagHalf), tag, TagHalf * 2f);
+                    b.Staged(id + which + ".sides", room, new Vector3(west, top - 0.04f - TagHalf * 2f, z - d - 0.008f), new Vector3(east, top - 0.04f, z + d + 0.008f), tag, TagHalf * 2f);
+                }
+            }
         }
     }
 
@@ -71,9 +105,11 @@ public static partial class Airport
         Quill("There is the belt. Watch my count, and put the case in the tray when it says now.") with { Rooms = [CustomsNear], UnlessDone = "case" },
         Quill("As far as that machine knows, you are carrying four shirts and a book about otters.") with { WhenDone = "case", AfterSeconds = 3f },
         // Said wherever the player has got to by the time there is room for them: without the second nobody knows what the beeps mean.
-        Hask("There are three armed couriers in that crowd. Find them, and customs will do the rest.") with { Rooms = Waiting, OnlyAfter = "case", UnlessDone = "couriers" },
+        Hask("Two of the three are in that crowd, and armed. Find them. Customs will do the rest.") with { Rooms = Waiting, OnlyAfter = "case", UnlessDone = "couriers" },
         Quill("The scanner hears metal. Quicker is nearer, higher is straight ahead. Security sets it off too, so mind whose face you scan.") with { Rooms = Waiting, OnlyAfter = "case", UnlessDone = "couriers" },
-        Hask("The last of them is the one by the staff door. Stay near him.") with { WhenDone = "couriers" },
+        // Gavin's own idea for a line. Said once they are past the first hall, with the two above it out of the way.
+        Quill("That case opens into a gun, if need be. In civilian mode that would be rather stupid. You'd be grounded for life.") with { Rooms = [HallEast, ShopBooks, ShopHats, Cafe, LoungeNorth, LoungeSouth], OnlyAfter = "case", UnlessDone = "couriers" },
+        Hask("That's the last of them. Security will have a word. Stay near him.") with { WhenDone = "couriers" },
         new RadioCueDef("V OPENS THE CASE, AND SHUTS IT") { Rooms = [.. Waiting, Lobby], OnlyAfter = "public", Seen = true, CutsIn = true },
         Hask("So much for quietly. After him, through the staff door! You may open that case now.") with { WhenDone = "public", CutsIn = true },
         Quill("Somebody appears to have handed in a pistol of yours. I can't imagine who.") with { Rooms = [LostProperty], UnlessTaken = LostPistol },
@@ -84,8 +120,10 @@ public static partial class Airport
         new RadioCueDef("FORTY TICKETS, FOR A FLIGHT THAT ISN'T ON THE BOARD") { Rooms = [Office], WhenTaken = Tickets, Seen = true },
 
         // Said by the objectives when they are done, by the runner's coat and by the door he slams. Listed for whose voice and name they have.
-        Hask(BagsTagged), Hask(PlatesLine), Quill(BarredLine), Quill(BarredForBagsLine),
+        Hask(BagsTagged), Hask(ThirdLine), Hask(PlatesLine), Quill(BarredLine), Quill(BarredForBagsLine),
     ];
+
+    private const string ThirdLine = "There's the third, late as ever. Try the halls, or the lounge by the staff door.";
 
     private const string BarredLine = "He has barred the door behind him. Give me a moment and I shall have it open.",
         BarredForBagsLine = "He has barred the door behind him. I can shift it once their three bags are tagged. Your scanner will find them.";
@@ -94,14 +132,16 @@ public static partial class Airport
 
     private static HuntDef Hunting() => new("scanner",
         [
-            new WantedDef(Couriers[0], ["security.1", "security.2"], "Sir, can you come with us please...", "I guess...") { LeaveBy = "taken.away" },
-            new WantedDef(Couriers[1], ["customs.3", "customs.4"], "We're going to need to check your bags out the back, madam.", "If you insist...") { LeaveBy = "taken.away" },
-            new WantedDef(Couriers[2], ["security.5", "security.6"], "Excuse me, sir. A word about your ticket.", string.Empty),
+            new WantedDef(Couriers[0], ["security.1", "security.2"], "Sir, can you come with us please...", "I guess...") { Among = FirstAmong, LeaveBy = "taken.away" },
+            new WantedDef(Couriers[1], ["customs.3", "customs.4"], "We're going to need to check your bags out the back, madam.", "If you insist...") { Among = SecondAmong, LeaveBy = "taken.away" },
+            new WantedDef(Couriers[2], ["security.5", "security.6"], "Excuse me, sir. A word about your ticket.", string.Empty) { Among = ThirdAmong },
         ])
     {
         Metal = SecurityStaff,
         Security = SecurityStaff,
-        Bags = [.. Bags],
+        Bags = MarkedBags(),
+        LastComesLast = true,
+        LastRadio = ThirdLine,
         After = "case",
         NotYet = "NOT YET: CUSTOMS FIRST",
         CaughtLine = "You there. Put that down, and come with me.",
@@ -137,7 +177,7 @@ public static partial class Airport
         SignedAs = "Chief",
         Briefing =
         [
-            "The plans you brought out are for an airliner, to be taken in the air with everybody in it. Three of their couriers are in departures this morning, waiting like anybody else.",
+            "The plans you brought out are for an airliner, to be taken in the air with everybody in it. Three of their couriers fly this morning. Two are in departures already, waiting like anybody else, and the third is always late.",
             "It is full of people who only want to go on holiday. No weapon is to be seen, and nobody is to be frightened. Find the three, and customs will take them somewhere quiet.",
             "I don't know which flight they are waiting for. I should like to, before it leaves.",
         ],

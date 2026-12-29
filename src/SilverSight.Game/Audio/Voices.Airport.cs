@@ -41,10 +41,17 @@ public static partial class Voices
             foreach (WantedDef wanted in hunt.Wanted)
             {
                 Add(wanted.Officers.Length > 0 ? wanted.Officers[0] : string.Empty, false, wanted.Line);
-                Add(wanted.Who, false, wanted.Reply);
+                foreach (string who in wanted.Candidates)
+                {
+                    Add(who, false, wanted.Reply);
+                }
             }
 
-            Add(hunt.Wanted[^1].Who, true, hunt.Runner?.Shout ?? string.Empty);
+            foreach (string who in hunt.Wanted[^1].Candidates)
+            {
+                Add(who, true, hunt.Runner?.Shout ?? string.Empty);
+            }
+
             foreach (string guard in hunt.Security)
             {
                 Add(guard, false, hunt.CaughtLine);
