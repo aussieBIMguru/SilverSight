@@ -35,9 +35,9 @@ What Act Two is, what each mission asks for, and what has to be built. The plot 
 | | **Part 3: The other side** | | | |
 | 12 | **RETREAT** ◆ | A tropical island, a few years ago | JUNGLE's plants, CAVES' yard | Coconut. [R53](rounds/R53_RETREAT.md) |
 | 13 | **ESCAPE** ◆ (planned as CELLS) | An old castle in the Swiss Alps, at night, in a blizzard | PRISON's cells, SUMMIT's snow | [R54](rounds/R54_ESCAPE.md) |
-| 14 | **BASE** ◆ (name to settle) | The haven's intelligence base, attacked by the agency (Gavin, 29 Dec 2026) | LAIR, COUNTDOWN | |
+| 14 | **FORTRESS** ◆ (planned as BASE) | A walled villa on a private Italian island, at night, and the laboratory under it | MANSION, CHAMBERS' dark; new look below | Night vision. [R55](rounds/R55_FORTRESS.md) |
 | 15 | **SURFACE** ◆ | Arctic ravines in a storm | SUMMIT, JUNGLE's shape | |
-| 16 | **BUNKER** ◆ | A sleek modern shelter, down to master control | COUNTDOWN's stack; new look | |
+| 16 | **BUNKER** ◆ (likely to be called **HAVEN**: Gavin, 30 Dec 2026) | A sleek modern shelter, down to master control | COUNTDOWN's stack; new look | |
 | | **Bonus** | | | |
 | | **FLEDGLING** ◆ (name ◇) | A jungle training course, years earlier | JUNGLE | |
 
@@ -60,7 +60,7 @@ Each column adds to the ones before it. The tasks are Gavin's; which clearance e
 | 11 | PLANE | Three junction boxes, a photograph of the cold cases, the side door, the flight deck | The hold unseen | The files in the cabin at the tail |
 | 12 | RETREAT | The wireless and the chair; arm yourself at the cabin; reach the safe house; free the three who keep it; the long room | Blow up their two landing boats | Bring down the mast that jams the radio (all Gavin, 29 Dec 2026) |
 | 13 | ESCAPE | The earpiece; the parapets; take the haven plans; override the garage doors; find the keys; ride out | Wreck the other snowmobiles | Recover your own gear (all Gavin, 29 Dec 2026) |
-| 14 | BASE | To settle again: it is an assault now, and no longer a climb out. Was: collect Sparrow's intel; reach the surface | Was: sabotage the base's systems; disable security | Was: leave nothing that points to Sparrow |
+| 14 | FORTRESS | Cut the power; clear the way for the assault team; find the way down; hack the main lab; keep the tanks whole; get back to the boat | Take a sealed sample | Free the test prisoners (all Gavin, 30 Dec 2026) |
 | 15 | SURFACE | Disable the three relays; enter the bunker | Destroy the helicopters' fuel | No alarm at the last relay |
 | 16 | BUNKER | Protect the device; neutralise the weapons; turn the missiles; escape | Wipe the shelter's register | Save every city: no missile lands |
 | ★ | FLEDGLING | Steal the pretend intel; finish undetected (caught twice at most) | Hit every target; caught once at most | Never seen, and nobody knocked out |
@@ -86,7 +86,7 @@ Gavin's words set each one. "To settle" is what to ask him before its round file
 | 11 PLANE | Built ([R52](rounds/R52_PLANE.md)) to Gavin's own brief of 29 Dec 2026. Quietly through the hold, three junction boxes and a photograph; a minute in a lavish cabin at the tail (Covert); three bays of seats; Quill lets go of the side door; nobody on the flight deck but the voice behind you | Settled: shots do nothing to the hull, and a grenade loses the plane |
 | 12 RETREAT | Built ([R53](rounds/R53_RETREAT.md)) to Gavin's own brief of 29 Dec 2026. A deck chair and a wireless; the run home unarmed; Sparrow's Wren and two of Quill's coconuts; falls, a rope bridge, caves; three helicopters that put men down and go; the house behind the water and the rooms in it; an offer at gunpoint | Settled: the holiday lasts until the music breaks up |
 | 13 ESCAPE | Built ([R54](rounds/R54_ESCAPE.md)) to Gavin's own brief of 29 Dec 2026. Nothing for a while, then a box under the door and a voice; every cell open at once; the parapets, with Sparrow's rifle clearing them; down through the castle for the plans, the override and the keys; out on a snowmobile | Settled |
-| 14 BASE | **An all-out assault by the agency** ◆ on the place ESCAPE's plans name (Gavin, 29 Dec 2026). **Drone guns** ◆ guard the ways until security is disabled; the first is met alone, in a long corridor with cover ◇. The plague is found out here | The name; who attacks beside you; is Sparrow on the radio, or Hask? |
+| 14 FORTRESS | To Gavin's own brief of 30 Dec 2026 ([R55](rounds/R55_FORTRESS.md)). Up the terraces past guards and hidden **drone guns** ◆, the power cut, an assault team through the front doors, a hidden lift, a laboratory of glowing tanks that must not be hit, and back out to the boat with the drone guns on our side | Settled. Hask and Quill are on the radio |
 | 15 SURFACE | Ravines, whiteouts, patrols, men roping in; a relay at each stage; the bunker door | Longer than SUMMIT? A vehicle to hide behind? |
 | 16 BUNKER | Down the stack, past **drone guns** ◆ in groups, each with a panel ◇; hold master control at three doors while a device works; make the canisters inert; back up to turn each missile; the stand-off; a run out against a self-destruct clock | Missiles: three or five? |
 
@@ -150,16 +150,17 @@ The crash is one of the game's big sounds: its own recipe, louder than a pane sh
 
 ### Drone guns ◆
 
-An automatic gun on a ceiling mount or a floor tripod. If you are near enough and it can see you, it turns, aims and hits you. **A few shots blow it up.** First met in BASE, thick on the ground in BUNKER.
+An automatic gun on a ceiling mount or a floor tripod. If you are near enough and it can see you, it turns, aims and hits you. **A few shots blow it up.** First met in FORTRESS, thick on the ground in BUNKER.
 
 | Part | How it works ◇ |
 |---|---|
 | **Sees** | 18 m, with a clear line, inside its arc (120° unless the level says otherwise). At rest it sweeps slowly, with a hum you can hear round a corner |
-| **Fires** | Whirrs and locks on for 0.6 s (0.9 s on Agent, 0.4 s on Covert), then 8 rounds a second at 6 each. It turns at 80° a second, so it can be outrun close to |
-| **Breaks** | 75 health: three from the Crimson 8, four silenced. It goes up with a small bang that hurts anyone within 1.5 m, and is heard |
+| **Fires** | Its barrels spin up for about 0.5 s, then it fires for up to about 3 s, or until it can't see you, and reloads for about 1 s: that is when to lean out and shoot it ◆ (Gavin, 30 Dec 2026). 8 rounds a second at 6 each. It turns at 80° a second, so it can be outrun close to |
+| **Hides** | Behind sliding wall panels and under floors, until you are near ◆ |
+| **Breaks** | About five shots ◆: 135 health at 28 each from the Crimson 8. It goes up with a small bang that hurts anyone within 1.5 m, and is heard |
 | **Can't be fooled by** | The dark, a flashbang, a stun grenade, the suitcase |
 | **Can be fooled by** | Smoke, staying out of its arc, going under its line |
-| **Switched off** | BASE's "disable security" shuts down every gun in the base. BUNKER's come in groups, each with a panel |
+| **Switched off** | FORTRESS's can't be; on the way out Quill turns the ones still hidden on the guards ◆. BUNKER's come in groups, each with a panel |
 | **Fairness** | You always see or hear one before it can see you. Never two covering the same doorway below Covert |
 
 Meridian men walk past them freely. In Act Three they can be turned on their owners ([`BACKLOG.md`](BACKLOG.md)), so keep whose side one is on as data.
@@ -192,7 +193,7 @@ Ordered by when it is first needed. "Has" is what Act One already built.
 | Reading a crowd | AIRPORT | Civilians, small talk | The radar, the tag, a false tag |
 | A side door that pulls people out | PLANE | Built in R52 (`BlowoutDef`) | Took the place of shots through a hull, which Gavin ruled out |
 | Playing as someone else | RETREAT | Built in R53: `MissionDef.Agent`, Sparrow's hands and riff | Hands, dossier and loadout by mission; Sparrow says nothing |
-| Drone guns | BASE | `TurretDef` (COUNTDOWN's booth guns): turns, watches you, fires at a figure it is ordered to | Firing at **you** by its own sight; being shot out; a tripod; switching off; whose side it is on. Today it never fires at the player and can't be broken, so COUNTDOWN's stay as they are by default |
+| Drone guns | FORTRESS | `TurretDef` (COUNTDOWN's booth guns): turns, watches you, fires at a figure it is ordered to | Firing at **you** by its own sight; being shot out; a tripod; switching off; whose side it is on. Today it never fires at the player and can't be broken, so COUNTDOWN's stay as they are by default |
 | Doors opened for you | ESCAPE | Unlocks on an objective | Every cell at once, on a count |
 | Somebody else's rifle | ESCAPE | SHIPYARD's nests, allies' shots | A laser that marks each man as you come near him, then the shot |
 | Riding out | ESCAPE | AIRPORT's boarding, RAID's jump | A snowmobile, from your own eyes |
@@ -282,7 +283,7 @@ One mission a round, in order, as Act One settled into. **R39 comes first ◇:**
 | MANSION | A burglar, at night |
 | BUNKER | No checkpoint |
 | Release | Whole, as 2.0.0 |
-| Drone guns | First met on our side, in TRIAL (D-363). As enemies in BASE and BUNKER. Aim at you and hit you when you're visible and near; a few shots blow one up |
+| Drone guns | First met on our side, in TRIAL (D-363). As enemies in FORTRESS and BUNKER. Aim at you and hit you when you're visible and near; a few shots blow one up |
 | Window ambush | Men on ropes crash in through the glass and somersault, in groups, as an ambush when you reach a room |
 | Music | Eaglet has his own riff: faster, more guitar. Both riffs where Sparrow is involved, Sparrow's alone in RETREAT, and the credits play between them |
 

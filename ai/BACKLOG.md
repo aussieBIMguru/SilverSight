@@ -265,7 +265,7 @@ Nothing is agreed beyond Gavin's lines, and nothing is to be built. Spoilers for
   - *Racket:* he starts a fight at the front, and your route empties towards it.
   - *Window:* he comes in through the glass himself (Act Two's window ambush, on your side for once). Once in the act.
 - **The contrast is the point.** Sparrow's help takes things away (light, cameras, locks) and nobody knows. Eagle's adds things (bullets, smoke, noise) and everybody does. So Sparrow's missions ask *when* to break the quiet, and Eagle's ask *what* to switch off first.
-- **Drone guns** are met first as plain enemies, in Act Two's BASE and BUNKER (Gavin; `ACT2.md` §3), so that hacking one means something.
+- **Drone guns** are met first as plain enemies, in Act Two's FORTRESS and BUNKER (Gavin; `ACT2.md` §3), so that hacking one means something.
 - **The other way round.** One mission has you as Sparrow on the roof, covering Eagle through the windows.
 - **Two rules.** The partner never finishes an objective for you, and can't die by accident.
 - **Music.** The other one's riff comes in just before the help lands.

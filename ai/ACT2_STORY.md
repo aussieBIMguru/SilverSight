@@ -140,13 +140,15 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 - *Sparrow:* "You held your fire, under the mansion. I noticed. So I'm holding a door."
 - *Sparrow, last of all:* "A secret between spies, until the time is right." ◆ So Eaglet knows from here on and may not say so, and nobody spells out SHADOW SPARROW: the player saw it in RETREAT.
 
-**14. BASE.** ◆ The agency attacks the place those plans name, in strength (Gavin, 29 Dec 2026). It was a climb out from under the prison; the drone guns and the discovery stay.
-- *Turn:* the last page: it is a plague, and there is already a date.
+**14. FORTRESS.** ◆ The agency attacks the place those plans name, in strength: a villa of sandstone and marble on a private Italian island, with a laboratory under it. (Gavin's brief, 30 Dec 2026, in [R55](rounds/R55_FORTRESS.md); it replaces BASE.)
+- *Turn:* it is a plague. A screen shows it carried between labs, let into a room of prisoners, and loaded on a plane. It goes tomorrow to **Haven**, their main base, in the Arctic Circle. ◆
+- The tanks' shields had been left down, as if for show: they knew we would find it. ◆ The place can't be destroyed, only shut in, so teams are sent to contain it. ◆
+- *Stroud, on the radio:* "Clever little bird, but we're one step ahead of you as always." ◆
 
 **15. SURFACE.** ◆ The Arctic. The base you have left is behind you; across the ravines is the bunker. Three relays hold its doors shut.
 - *Turn:* aircraft are landing, not leaving. They are going in to stay. ◇
 
-**16. BUNKER.** ◆ Down through the shelter to master control. Hold it while the device works. Make the plague inert. The missiles fly anyway, so turn each one away. Then Stroud, with a squad, and Sparrow with a gun on you.
+**16. BUNKER** (likely to be called **HAVEN**: Gavin, 30 Dec 2026). ◆ Down through the shelter to master control. Hold it while the device works. Make the plague inert. The missiles fly anyway, so turn each one away. Then Stroud, with a squad, and Sparrow with a gun on you.
 - *Stroud:* "Ah, our Sparrow. A fitting end for the agency's new plaything, don't you agree?"
 - Sparrow aims at you, turns, and drops the squad. Only Stroud is left. "We should have known better than to think we could turn you. You're on the losing side, you know. The Meridian's grip is absolute." He has already bitten down on something, and is gone before anyone can reach him. *(Kept off the picture: he turns away.)*
 - The self-destruct starts. You run, and Sparrow runs with you. ◆
@@ -207,7 +209,7 @@ A second reel, built as the first was ([`rounds/R37_CREDITS.md`](rounds/R37_CRED
 | 9 UNDERWORKS | **Both** | Sparrow's is there from the first cave, slow and bent: a fair clue before the mask means anything. In the fight they trade bars |
 | 12 RETREAT | **Sparrow's** | Sun-warmed on a clean guitar, then Act One's drive from the moment the call ends. A dance band on the wireless in between, and the riff at a quarter of its pace under the offer. No trace of Eaglet's |
 | 13 ESCAPE | **Both** | Nothing but wind until the cells open; then the full band at once ◆, Eaglet's riff with Sparrow's answering it |
-| 14 BASE | **Eaglet's**, or both | To settle with its brief |
+| 14 FORTRESS | **Eaglet's** | Low and held back up the terraces, full once the doors are blown, thin and cold in the laboratory, and at its fullest on the way back to the boat |
 | 15 SURFACE | **Eaglet's** | At its hardest: nobody is helping |
 | 16 BUNKER | **Both** | Eaglet's down to the stand-off; Sparrow's alone, thin, while the gun is on you; both in full from the moment Sparrow turns |
 | FLEDGLING | **Eaglet's** | Unfinished: he hasn't earned the last two notes until the course is done |

@@ -74,7 +74,8 @@ Planned 27 Dec 2026 ([`ACT2.md`](ACT2.md), [`ACT2_STORY.md`](ACT2_STORY.md)). Re
 | **[R52](rounds/R52_PLANE.md)** | Act Two 11: PLANE ◆. Through the hold unseen, three bays of seats, a side door, and nobody flying it | Opus | Built 29 Dec 2026 to Gavin's own brief, reviewed twice, and passed by him ("great yes thats done") |
 | **[R53](rounds/R53_RETREAT.md)** | Act Two 12: RETREAT ◆. A holiday as Sparrow, cut short, and a handshake | Opus | Built 29 Dec 2026 to Gavin's own brief, unattended, and reviewed twice; played by him, his nine points done, those not yet played |
 | **[R54](rounds/R54_ESCAPE.md)** | Act Two 13: ESCAPE ◆ (planned as CELLS). A cell, a voice, a castle in the snow, a snowmobile | Opus | Built 30 Dec 2026 to Gavin's own brief, unattended, and reviewed twice; played by him ("generally amazing") |
-| R55 to R57 | BASE (now the agency's assault), SURFACE, BUNKER | Fable | From Gavin's answers to "To settle" in `ACT2.md` §2 |
+| **[R55](rounds/R55_FORTRESS.md)** | Act Two 14: FORTRESS ◆ (planned as BASE). Terraces and drone guns, a villa in the dark, a laboratory, and back to the boat | Opus | **Building**, started 30 Dec 2026 on Gavin's own brief, unattended |
+| R56 to R57 | SURFACE, BUNKER (likely to be called HAVEN) | Fable | From Gavin's answers to "To settle" in `ACT2.md` §2 |
 | R58 on | FLEDGLING, the epilogue, the second credits, balance, release 2.0.0 | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
