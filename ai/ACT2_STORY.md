@@ -124,7 +124,7 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 - *Hask:* "That doesn't appear to be a commercial airline, Eaglet. I guess we foiled their plans for now... board that plane!" ◆
 - *Turn:* the airliner was never the only way out. Theirs was waiting.
 
-**11. PLANE.** ◆ The Meridian's cargo plane. The ramp shuts with you aboard. Up through it and the cabin to the flight deck, and somebody behind you: "Ah, the beauty of autopilot. Turn around. Slowly."
+**11. PLANE.** ◆ The Meridian's cargo plane. The ramp shuts with you aboard. Up through it and the cabin to the flight deck, with nobody in it, and somebody behind you: "Hands where I can see them. Ah, the beauty of autopilot. You're going somewhere the agency will never find you, little bird." (Gavin's words, 29 Dec 2026.) His cabin is at the tail, and in it a passenger list, typed the day before, with one name on it: EAGLET.
 - *Turn:* you lose. The mission is won and you are taken.
 
 ### Part 3: The other side

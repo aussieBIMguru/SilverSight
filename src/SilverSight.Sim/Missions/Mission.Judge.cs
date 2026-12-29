@@ -29,6 +29,21 @@ public sealed partial class Mission
     // Jobs once done stay done: a copier collected again doesn't un-plant it. One bit per target.
     private readonly ulong[] _latched;
 
+    /// <summary>Whether anybody the rule counts has made the player out.</summary>
+    private static bool SeenByAnyBut(GameSim sim, string[] except)
+    {
+        IReadOnlyList<GuardState> guards = sim.Guards.All;
+        for (int i = 0; i < guards.Count; i++)
+        {
+            if (guards[i].HasSpotted && !guards[i].Senseless && Array.IndexOf(except, sim.Level.Figures[guards[i].Figure].Def.Id) < 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Where an open objective stands now.</summary>
     private ObjectiveState Judge(GameSim sim, int index)
     {
@@ -120,7 +135,7 @@ public sealed partial class Mission
                 bool broken = objective.Rule switch
                 {
                     AvoidRule.Alarm => _ruleAlarm,
-                    AvoidRule.Seen => _ruleSeen,
+                    AvoidRule.Seen => objective.Except.Length == 0 ? _ruleSeen : SeenByAnyBut(sim, objective.Except),
                     AvoidRule.Kill => _ruleKill,
                     AvoidRule.HarmCivilian => _ruleHarm,
                     AvoidRule.Challenged => _ruleChallenged,
@@ -175,6 +190,9 @@ public sealed partial class Mission
 
             case ObjectiveKind.Board:
                 return sim.BoardingOver ? ObjectiveState.Done : ObjectiveState.Open;
+
+            case ObjectiveKind.Taken:
+                return sim.TakenOver ? ObjectiveState.Done : ObjectiveState.Open;
 
             case ObjectiveKind.Eliminate:
                 return objective.DownWillDo
@@ -292,7 +310,7 @@ public sealed partial class Mission
         {
             Target? target = objective.Kind switch
             {
-                ObjectiveKind.Reach or ObjectiveKind.Escape => level.RoomIndex(id) is >= 0 and int room ? new Target(TargetType.Room, room, id) : (Target?)null,
+                ObjectiveKind.Reach or ObjectiveKind.Escape or ObjectiveKind.Taken => level.RoomIndex(id) is >= 0 and int room ? new Target(TargetType.Room, room, id) : (Target?)null,
 
                 // Anything not lying about in the level is something handed over later: always a fair target.
                 ObjectiveKind.Collect => In(def.Items, id, item => item.Id, TargetType.Item) ?? new Target(TargetType.Carried, -1, id),

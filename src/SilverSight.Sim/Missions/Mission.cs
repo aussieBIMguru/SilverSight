@@ -311,7 +311,7 @@ public sealed partial class Mission
             int left = 0;
             for (int i = 0; i < _states.Length; i++)
             {
-                left += _states[i] == ObjectiveState.Open && !IsKept(_objectives[i].Kind) && _objectives[i].Kind != ObjectiveKind.Escape ? 1 : 0;
+                left += _states[i] == ObjectiveState.Open && !IsKept(_objectives[i].Kind) && _objectives[i].Kind is not (ObjectiveKind.Escape or ObjectiveKind.Taken) ? 1 : 0;
             }
 
             return left;
@@ -323,7 +323,7 @@ public sealed partial class Mission
     {
         for (int i = 0; i < _states.Length; i++)
         {
-            if (_states[i] == ObjectiveState.Open && !IsKept(_objectives[i].Kind) && _objectives[i].Kind != ObjectiveKind.Escape)
+            if (_states[i] == ObjectiveState.Open && !IsKept(_objectives[i].Kind) && _objectives[i].Kind is not (ObjectiveKind.Escape or ObjectiveKind.Taken))
             {
                 return _objectives[i].Text;
             }
@@ -656,7 +656,7 @@ public sealed partial class Mission
 
         Outcome = MissionOutcome.Complete;
         sim.Events.Add(new SimEvent(SimEventKind.MissionComplete, -1, sim.Player.Position));
-        sim.Messages.Add("MISSION COMPLETE");
+        sim.Messages.Add(sim.Level.Def.Mission?.EndStamp ?? "MISSION COMPLETE");
     }
 
     /// <summary>Counts what happened this step, and notes which rules it broke.</summary>

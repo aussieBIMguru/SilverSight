@@ -43,6 +43,9 @@ public static class GuardLines
     /// <summary>On seeing a grenade land near him.</summary>
     public static readonly string[] GrenadeSeen = ["Grenade!", "Get back!", "Down!"];
 
+    /// <summary>On seeing the pin of a grenade come out in an aeroplane (PLANE; the words are Gavin's).</summary>
+    public static readonly string[] PinPulled = ["What the hell are you doing? You'll kill us all!"];
+
     /// <summary>Before throwing one of his own.</summary>
     public static readonly string[] GrenadeOut = ["Grenade out!", "Flush him out!", "Fire in the hole!"];
 

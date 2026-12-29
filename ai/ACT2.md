@@ -57,7 +57,7 @@ Each column adds to the ones before it. The tasks are Gavin's; which clearance e
 | 8 | MANSION | Shut off the alarms; take the insider file; open the way below; photograph the long table | Collect three pieces of intel | Never be challenged upstairs |
 | 9 | UNDERWORKS | Copy the plans off the server; beat the assassin; get out | Disable both communication relays | Rescue all three prisoners (all Gavin, 29 Dec 2026) |
 | 10 | AIRPORT | Get the case through customs; tag the three couriers, who are the hijackers; draw no weapon in public; harm no traveller or staff; board the plane | Tag the couriers' three marked bags | Tag nobody by mistake (all Gavin, 29 Dec 2026) |
-| 11 | PLANE | Reach the flight deck | Search the cold cases | No shot through the hull |
+| 11 | PLANE | Three junction boxes, a photograph of the cold cases, the side door, the flight deck | The hold unseen | The files in the cabin at the tail |
 | 12 | RETREAT | Collect the dead drop; reach the headland | Signal the Registry before they land | Drop the beach party unseen |
 | 13 | CELLS | Get out of the cell block; recover your gear | Free the other prisoners | No alarm before you're armed |
 | 14 | BASE | Collect Sparrow's intel; reach the surface | Sabotage the base's systems; disable security | Leave nothing that points to Sparrow |
@@ -83,7 +83,7 @@ Gavin's words set each one. "To settle" is what to ask him before its round file
 | 8 MANSION | **A burglary at night** ◆: over the wall, dogs or patrols in the grounds, a dark house with people asleep and awake in it; a study, the long table, a way down behind something | Settled, and built: [R49](rounds/R49_MANSION.md). Snipers first, dogs that only track, the attic window |
 | 9 UNDERWORKS | Loud from the second room: caves and finished shelter by turns, men on ropes over ravines, the server, then Sparrow across a chasm for three rounds and out by a door nobody admits to opening | Settled: [R50](rounds/R50_UNDERWORKS.md) |
 | 10 AIRPORT | The gun is in the suitcase, and the suitcase has to go through customs while Quill has their scanner blind. Read the crowd with the radar's beep and scan a face to tag it. Two go quietly; the third shoots his way out, and it becomes a chase through baggage to a cargo plane already moving | Settled: [R51](rounds/R51_AIRPORT.md). No count of scans: a wrong one raises suspicion |
-| 11 PLANE | The Meridian's cargo plane, with a cold case in its hold. The ramp has shut. Holds, up a ladder, the cabin, the flight-deck door. Radio breaks up and dies. Ends on the voice behind you | Can a shot through the hull hurt you? |
+| 11 PLANE | Built ([R52](rounds/R52_PLANE.md)) to Gavin's own brief of 29 Dec 2026. Quietly through the hold, three junction boxes and a photograph; a minute in a lavish cabin at the tail (Covert); three bays of seats; Quill lets go of the side door; nobody on the flight deck but the voice behind you | Settled: shots do nothing to the hull, and a grenade loses the plane |
 | 12 RETREAT | Title card: "A few years ago". A phone call, a dead drop in the villa, then beach, palms and rocks to the headland. Sparrow's own guns: the Wren and the Halden | How much is a holiday before it's a fight? |
 | 13 CELLS | Quiet out of the cell block with Sparrow opening doors, then armed and loud. PRISON's shape, a colder look | Which doors Sparrow opens and which are yours |
 | 14 BASE | Up through the works to the ice. **Drone guns** ◆ guard the ways up until security is disabled; the first is met alone, in a long corridor with cover. ◇ Sparrow talks you through it and understands the plan as you do | One continuous climb, or a hub with three jobs? |
@@ -190,7 +190,7 @@ Ordered by when it is first needed. "Has" is what Act One already built.
 | A fight that must not kill | UNDERWORKS (built, R50) | Corvane's duel in rounds | A scene first; shots pulled to where you have just been; helpers down ropes; an enemy who withdraws |
 | Men who hang over a drop | UNDERWORKS (built, R50) | SUBWAY's rope drop | Stopping part way and firing; the long fall and the scream |
 | Reading a crowd | AIRPORT | Civilians, small talk | The radar, the tag, a false tag |
-| Shots through a hull | PLANE | Glass that breaks | A pull towards the hole. Cut it if it fights back |
+| A side door that pulls people out | PLANE | Built in R52 (`BlowoutDef`) | Took the place of shots through a hull, which Gavin ruled out |
 | Playing as someone else | RETREAT | | Hands, voice, dossier and loadout by mission |
 | Drone guns | BASE | `TurretDef` (COUNTDOWN's booth guns): turns, watches you, fires at a figure it is ordered to | Firing at **you** by its own sight; being shot out; a tripod; switching off; whose side it is on. Today it never fires at the player and can't be broken, so COUNTDOWN's stay as they are by default |
 | Doors opened for you | CELLS | Unlocks on an objective | On a voice line |

@@ -10,8 +10,8 @@ public static partial class Airport
     /// <summary>The hidden evidence: a day's tickets, every one of them for a flight that is not on the board.</summary>
     public const string Tickets = "airport.tickets";
 
-    /// <summary>The pistol in lost property.</summary>
-    public const string LostPistol = "lost.crimson";
+    /// <summary>The pistol in lost property, and the grenade in the case with it.</summary>
+    public const string LostPistol = "lost.crimson", LostGrenade = "lost.grenade";
 
     /// <summary>Where the tray goes on the belt, and comes off it.</summary>
     public static readonly Vector3 TrayAt = new(37.2f, BeltHigh, 27.8f), TrayEnd = new(44.8f, BeltHigh, 27.8f);
@@ -38,6 +38,9 @@ public static partial class Airport
         b.Staged("tray.scanner", CustomsNear, new Vector3(37.12f, BeltHigh + 0.2f, 27.75f), new Vector3(37.2f, BeltHigh + 0.23f, 27.9f), "gun_black", 0.3f);
 
         b.Weapon(LostPistol, LostProperty, new Vector3(118.6f, 0.98f, 51.5f), "crimson8");
+
+        // And one grenade in the same case (Gavin, 29 Dec 2026). Whoever still has it at the end has it in PLANE.
+        b.Add(new ItemDef(LostGrenade, LostProperty, new Vector3(118.3f, 0.98f, 51.62f), ItemKind.Weapon, Weapon: "grenade") { Count = 1 });
 
         // Theirs, left outside the canteen and by the belts: a case holds eighty rounds, and somebody who wastes them has to be able to go on.
         b.Add(new ItemDef("back.krieg", BackWest, new Vector3(100.2f, 0f, 48f), ItemKind.Weapon, Weapon: "krieg") { BackAfterSeconds = SpareGunSeconds });

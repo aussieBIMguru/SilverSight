@@ -33,7 +33,54 @@ public static class VoiceEffects
     /// <param name="name">The clip's name (<see cref="Voices.Name"/>), which says whose voice it is.</param>
     /// <param name="clip">Its samples.</param>
     /// <param name="rate">Its samples a second.</param>
-    public static short[] For(string name, short[] clip, int rate) =>
+    public static short[] For(string name, short[] clip, int rate) => IsBroken(name) ? BreakingUp(Heard(name, clip, rate), rate) : Heard(name, clip, rate);
+
+    /// <summary>Seconds of a failing signal that come through at a time, at least and at most; how long it is gone for between them; and how much of the words is left while it is.</summary>
+    public const float CarriesLeast = 0.45f, CarriesMost = 1.15f, GoneLeast = 0.05f, GoneMost = 0.15f, GoneShare = 0.12f;
+
+    private static readonly HashSet<string> Broken = [.. SilverSight.Sim.Levels.Plane.BrokenLines.Select(Voices.KeyOf)];
+
+    /// <summary>Whether a clip is one that comes through a failing signal (PLANE): it is known by its words, whoever says them.</summary>
+    private static bool IsBroken(string name)
+    {
+        int words = name.StartsWith("say_", StringComparison.Ordinal) ? name.IndexOf('_', 4) + 1 : 0;
+        return words > 0 && Broken.Contains(name[words..]);
+    }
+
+    /// <summary>
+    /// A clip whose signal comes and goes (PLANE; Gavin, 29 Dec 2026: "radio cuts in and out"): short bites out of it, with
+    /// noise in them. Short enough that no word is lost whole, and the same every time. As long as it was.
+    /// </summary>
+    public static short[] BreakingUp(short[] clip, int rate)
+    {
+        float[] mix = new float[clip.Length];
+        float loud = Loudness(clip);
+        uint noise = 0x2C9277B5;
+        float Next()
+        {
+            noise = noise * 1664525u + 1013904223u;
+            return (noise >> 8) / 16777216f;
+        }
+
+        int at = 0;
+        bool carries = true;
+        while (at < clip.Length)
+        {
+            float seconds = carries ? CarriesLeast + (CarriesMost - CarriesLeast) * Next() : GoneLeast + (GoneMost - GoneLeast) * Next();
+            int until = Math.Min(clip.Length, at + Math.Max(1, (int)(seconds * rate)));
+            for (; at < until; at++)
+            {
+                float sample = clip[at] / 32768f;
+                mix[at] = carries ? sample : sample * GoneShare + (Next() * 2f - 1f) * loud * StaticShare;
+            }
+
+            carries = !carries;
+        }
+
+        return Finished(mix, rate);
+    }
+
+    private static short[] Heard(string name, short[] clip, int rate) =>
         IsIn(name, Voices.VarrickVoice) ? OverLoudspeakers(clip, rate)
         : IsIn(name, Voices.SparrowVoice) ? Warped(clip, rate)
         : IsIn(name, Voices.SparrowRadio) ? OverRadio(Warped(clip, rate), rate)

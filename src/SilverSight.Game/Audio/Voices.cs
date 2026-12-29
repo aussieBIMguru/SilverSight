@@ -79,6 +79,9 @@ public static partial class Voices
     /// </summary>
     public const string StroudRadio = "sr";
 
+    /// <summary>The same man in the room with you (PLANE): his voice with nothing between.</summary>
+    public const string StroudVoice = "st";
+
     /// <summary>Quill on the radio (RAID): the voice Quill has had since WORKSHOP, the fourth guard's, treated as the radio's is.</summary>
     public const string QuillRadio = Raid.QuillVoice;
 
@@ -133,7 +136,7 @@ public static partial class Voices
         RadioChief => new VoiceCast("en_US-kristin-medium", 1.12f, 0.93f),
         CorvaneVoice => new VoiceCast("en_US-norman-medium", 1.12f, 0.95f),
         VarrickVoice => new VoiceCast("en_US-norman-medium", 0.96f, 0.94f),
-        StroudRadio => new VoiceCast("en_US-john-medium", 1.2f, 0.9f),
+        StroudRadio or StroudVoice => new VoiceCast("en_US-john-medium", 1.2f, 0.9f),
         MarshRadio => new VoiceCast("en_US-kristin-medium", 1.04f, 1f),
         DrayVoice => new VoiceCast("en_US-bryce-medium", 1.12f, 1.09f),
         BaseVoice => new VoiceCast("en_US-kristin-medium", 1.2f, 0.88f),
@@ -174,6 +177,7 @@ public static partial class Voices
         : id == SilverSight.Sim.Levels.Countdown.Varrick ? VarrickVoice
         : id == Archive.TheChief || id == Summit.Ellery ? ChiefVoice
         : id == Chambers.Leader ? DrayVoice
+        : id == Plane.VoiceBehind ? StroudVoice
         : outfit == SilverSight.Sim.Bodies.Outfit.SparrowMasked.Name ? SparrowVoice
         : id == Lair.Corvane || id == Lair.CorvaneRiding ? CorvaneVoice
         : SilverSight.Sim.Bodies.Outfit.Find(outfit).Build == SilverSight.Sim.Bodies.BodyBuild.Woman ? Woman
@@ -231,7 +235,7 @@ public static partial class Voices
             (GuardLines.Curious, false), (GuardLines.Suspicious, false), (GuardLines.Trespass, false), (GuardLines.Spotted, true), (GuardLines.Lost, false),
             (GuardLines.NothingHere, false), (GuardLines.Nothing, false), (GuardLines.Body, true), (GuardLines.HandsUp, false),
             (GuardLines.WatchIt, true), (GuardLines.Gunfire, true), (GuardLines.GrenadeSeen, true), (GuardLines.GrenadeOut, true),
-            (People.HostageThreat, true),
+            (People.HostageThreat, true), (GuardLines.PinPulled, true),
         ];
         foreach (string voice in Guards)
         {
@@ -330,6 +334,9 @@ public static partial class Voices
         AddHeld(lines, Airport.Build());
         AddCustomsAndHunt(lines, Airport.Build());
         AddSmallTalk(lines, Airport.Build());
+        AddHandlerLines(lines, Plane.Build(out _, grenade: true));
+        AddHeld(lines, Plane.Build(out _, grenade: true));
+        lines.AddRange(Plane.LastWords.Select(line => new VoiceLine(StroudVoice, line.Text, false)));
         AddSmallTalk(lines, Workshop.Build());
 
         // The ending (R36): every line any version of its three scenes can say.

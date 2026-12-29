@@ -147,7 +147,7 @@ public sealed partial class GameHost
             };
         }
 
-        return under with { Screen = HudScreen.Results, ScreenLines = _results ??= MissionReport.Lines(_sim), ScreenTitle = "MISSION COMPLETE" };
+        return under with { Screen = HudScreen.Results, ScreenLines = _results ??= MissionReport.Lines(_sim), ScreenTitle = _sim.Level.Def.Mission?.EndStamp ?? "MISSION COMPLETE" };
     }
 
     private void Apply(PauseChoice choice)

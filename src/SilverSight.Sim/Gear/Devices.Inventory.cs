@@ -77,7 +77,11 @@ public sealed partial class Devices
     public IReadOnlyList<(CardLevel Card, Vector3 Position)> LooseCards => _looseCards;
 
     /// <summary>Gives the player an item directly: for tests, and for bays that start you equipped.</summary>
-    public void Give(ItemKind kind, CardLevel card = CardLevel.None, string? key = null)
+    /// <param name="kind">What it is.</param>
+    /// <param name="card">For a keycard, its level.</param>
+    /// <param name="key">For a key, a quest item or a weapon, its id.</param>
+    /// <param name="count">For a weapon that is thrown, how many; 0 for the usual.</param>
+    public void Give(ItemKind kind, CardLevel card = CardLevel.None, string? key = null, int count = 0)
     {
         switch (kind)
         {
@@ -133,7 +137,7 @@ public sealed partial class Devices
                 break;
             case ItemKind.Weapon when key is not null:
                 // Not carried here: the sim hands it to the player's guns.
-                WeaponsFound.Enqueue(key);
+                WeaponsFound.Enqueue((key, count));
                 break;
         }
     }
@@ -144,8 +148,8 @@ public sealed partial class Devices
     /// <summary>Whether the player has put on a uniform. Whether it still fools anyone is the guards' to say.</summary>
     public bool HasUniform { get; private set; }
 
-    /// <summary>Ids of weapons picked up from the level and not yet handed to the player's guns: the sim empties it.</summary>
-    public Queue<string> WeaponsFound { get; } = new();
+    /// <summary>Ids of weapons picked up from the level and not yet handed to the player's guns, and how many of each (0 for the usual): the sim empties it.</summary>
+    public Queue<(string Id, int Count)> WeaponsFound { get; } = new();
 
     /// <summary>How many vests of armour have been picked up. The sim puts each on as it is taken.</summary>
     public int ArmourTaken { get; private set; }
@@ -326,7 +330,7 @@ public sealed partial class Devices
 
             _itemTaken[i] = true;
             _itemBackAt[i] = item.BackAfterSeconds > 0f ? seconds + item.BackAfterSeconds : 0.0;
-            Give(item.Kind, item.Card, item.Kind == ItemKind.Weapon ? item.Weapon : item.Id);
+            Give(item.Kind, item.Card, item.Kind == ItemKind.Weapon ? item.Weapon : item.Id, item.Count);
             events.Add(new SimEvent(SimEventKind.ItemPickedUp, i, _itemAt[i], Detail: (int)item.Kind));
             messages.Add(TakenMessage(item));
         }

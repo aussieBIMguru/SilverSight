@@ -141,6 +141,9 @@ public sealed record ItemDef(
     /// <summary>True for a vest that is there on every clearance, the hardest too: the one before a fight at the end of a level with no way back to it (UNDERWORKS).</summary>
     public bool OnEveryClearance { get; init; }
 
+    /// <summary>For a weapon that is thrown: how many lie there; 0 for the usual handful.</summary>
+    public int Count { get; init; }
+
     /// <summary>
     /// Seconds after it is taken until there is another in its place, once the player is out of reach of it; 0 for never.
     /// For guns by a fight that has to be won and can't be left: without one, somebody who had missed too often had nothing left to win it with.

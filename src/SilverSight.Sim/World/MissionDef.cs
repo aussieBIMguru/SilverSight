@@ -41,6 +41,8 @@ public enum ObjectiveKind
     Tag,
     /// <summary>Done when the player is aboard the plane and it is away (<see cref="BoardingDef"/>). It ends the mission.</summary>
     Board,
+    /// <summary>Done when the player has been taken (<see cref="TakenDef"/>). It ends the mission, as completed.</summary>
+    Taken,
 }
 
 /// <summary>What an <see cref="ObjectiveKind.Avoid"/> objective forbids.</summary>
@@ -243,7 +245,7 @@ public sealed record ObjectiveDef(string Id, ObjectiveKind Kind, string Text)
     /// <summary>
     /// For <see cref="AvoidRule.GuardDeaths"/>: ids of figures whose deaths this rule does not count,
     /// though they are set against you: a hired watcher among police. For <see cref="AvoidRule.HarmCivilian"/>:
-    /// ids of bystanders the rule isn't about.
+    /// ids of bystanders the rule isn't about. For <see cref="AvoidRule.Seen"/>: ids of guards who may see you, being past what it asks.
     /// </summary>
     public string[] Except { get; init; } = [];
 
@@ -547,6 +549,18 @@ public sealed record MissionDef(string Title)
 
     /// <summary>A moving plane to get aboard at the end (AIRPORT); null for none.</summary>
     public BoardingDef? Boarding { get; init; }
+
+    /// <summary>For a fight in an aeroplane in the air: the seats, the side door, and what a grenade does (PLANE). Null for none.</summary>
+    public CabinDef? Cabin { get; init; }
+
+    /// <summary>A copy the player has to stay with (PLANE). Null for none.</summary>
+    public StayDef? Stay { get; init; }
+
+    /// <summary>For a mission that ends with the player taken (PLANE). Null for none.</summary>
+    public TakenDef? Taken { get; init; }
+
+    /// <summary>What is stamped across the last view, and heads the report, when the mission is completed. Null for the usual words.</summary>
+    public string? EndStamp { get; init; }
 
     /// <summary>Something carried that opens a card's door without the card, or null (LAIR's Tie Clip).</summary>
     public BypassDef? Bypass { get; init; }

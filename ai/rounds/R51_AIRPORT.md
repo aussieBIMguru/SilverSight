@@ -130,3 +130,5 @@ PLANE itself. Any checkpoint. Flying the plane.
 ## Result
 
 Built, reviewed and played. His three points are in and waiting for him to play them.
+
+**Changed in R52:** one grenade lies beside the Crimson 8 in lost property. If it isn't thrown, it is still in the pocket in PLANE (D-445).

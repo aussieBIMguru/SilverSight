@@ -261,6 +261,12 @@ public enum SimEventKind
     CrowdPanicked,
     /// <summary>The plane has started to move, been reached, left the ground, and shut its ramp (<c>BoardingDef</c>). Detail 0 to 3; Position the ramp's foot.</summary>
     PlaneMoved,
+    /// <summary>A side door has been let go, has opened, and has shut again (<c>BlowoutDef</c>). Detail 1 to 3; Position the hole.</summary>
+    SideDoor,
+    /// <summary>The player has come to where they are taken (<c>TakenDef</c>).</summary>
+    TakenBegan,
+    /// <summary>Somebody is behind the player, and nothing they press does anything now.</summary>
+    TakenHeld,
 }
 
 /// <summary>One event.</summary>

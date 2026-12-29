@@ -100,7 +100,7 @@ public static partial class Siege
         Cues = Cues,
         Loadout =
         [
-            new LoadoutItem("krieg"), new LoadoutItem("crimson8") { FormLocked = true }, new LoadoutItem("grenade", 1), new LoadoutItem("trip_bomb", 3),
+            new LoadoutItem("krieg"), new LoadoutItem("crimson8") { FormLocked = true }, new LoadoutItem("grenade", 3), new LoadoutItem("trip_bomb", 3),
         ],
         SafeRooms = RoofRooms,
         RadioAfter = "hask",

@@ -111,7 +111,17 @@ public static partial class StoryBook
         {
             NotedAt = (0, "On the tail of the plane, as big as a door: a circle, cut by one line."),
         },
-        null, null, null, null, null, null,
+        new("PLANE",
+            "EAGLET worked forward from the hold to the flight deck, through three bays of men in black, while Quill worked the doors. The side one opened for a few seconds, and there were fewer of them after it.",
+            "In the hold were three cold cases, sealed, with no writing on them. One had its lid off. There is a photograph. Nobody here can say what it is of.",
+            "The last we heard was the flight deck door. Then nothing. I am still listening. H.", false,
+            "The plane landed nowhere. We have rung everybody who owns a runway, and Quill has rung them twice.",
+            "The plane's passenger list. It was typed the day before, and it has one name on it: EAGLET.",
+            "Somebody travels in great comfort at the tail of that aeroplane. One would look among the bottles. O.")
+        {
+            NotedAt = (0, "On the lid of every cold case: a circle, cut by one line."),
+        },
+        null, null, null, null, null,
     ];
 
     private static readonly Lazy<IReadOnlyList<StorySheet>> AllSheetsTwo = new(() =>
@@ -136,6 +146,7 @@ public static partial class StoryBook
         8 => Levels.Mansion.PlaceCard,
         9 => Levels.Underworks.BedList,
         10 => Levels.Airport.Tickets,
+        11 => Levels.Plane.PassengerList,
         _ => null,
     };
 
@@ -171,7 +182,8 @@ public static partial class StoryBook
         Texts =
         [
             Typed("Codename: EAGLET"),
-            Typed("Status: active"),
+            Typed("Status: active", new StoryGate(Until: 11)),
+            Typed("Status: missing in action", After(11)),
             Bar("Name: withheld", Never),
             Typed("Handler: E. Hask, Chief"),
             Typed("Quick. Keen. Argues."),

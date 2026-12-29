@@ -646,6 +646,13 @@ public static partial class PaperScreens
         }
     }
 
+    // Closed; or, where the mission ends some other way (PLANE), what it says of that, small enough to go on the form.
+    private static void ReportStamp(HudCanvas canvas, ScreenFlow flow, Vector2 at, int scale)
+    {
+        string? end = flow.Case is CaseEntry entry ? Cases.MissionOf(entry, null)?.EndStamp : null;
+        Paper.Stamp(canvas, end ?? "CLOSED", end is null ? at : at with { X = MathF.Min(at.X, canvas.Width / 2f + 62f) }, -0.14f, Paper.StampRed, end is null ? scale : 1);
+    }
+
     /// <summary>The after-action report: the mission loop's figures on the same form, the badges the run earned, and the stamp.</summary>
     private static void DrawReport(HudCanvas canvas, ScreenFlow flow)
     {
@@ -661,7 +668,7 @@ public static partial class PaperScreens
         if (offered.Count == 0 || flow.Case is null)
         {
             Figures(canvas, flow, flow.Report.Count, (form.Height - 70) / Paper.LinePitch, x, y + 36);
-            Paper.Stamp(canvas, "CLOSED", new Vector2(form.Right - 78, form.Bottom - 42), -0.14f, Paper.StampRed, scale: 3);
+            ReportStamp(canvas, flow, new Vector2(form.Right - 78, form.Bottom - 42), scale: 3);
             Paper.Keys(canvas, "Any key: back to the cases");
             return;
         }
@@ -675,7 +682,7 @@ public static partial class PaperScreens
         }
 
         Figures(canvas, flow, figures, ReportFigureRows, x, y + 36);
-        Paper.Stamp(canvas, "CLOSED", new Vector2(form.Right - 54, form.Y + 121), -0.14f, Paper.StampRed, scale: 2);
+        ReportStamp(canvas, flow, new Vector2(form.Right - 54, form.Y + 121), scale: 2);
         int badgesAt = form.Y + 46 + ReportFigureRows * Paper.LinePitch + 6;
         Paper.Type(canvas, "COMMENDATIONS", x, badgesAt);
         canvas.Rect(x, badgesAt + 10, form.Width - 24, 1, Paper.Faded);

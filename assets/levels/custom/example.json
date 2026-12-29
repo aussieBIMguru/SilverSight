@@ -798,6 +798,7 @@
         "Weapon": null,
         "CarriedBy": null,
         "OnEveryClearance": false,
+        "Count": 0,
         "BackAfterSeconds": 0
       }
     ],

@@ -8457,6 +8457,7 @@
         "Weapon": null,
         "CarriedBy": null,
         "OnEveryClearance": false,
+        "Count": 0,
         "BackAfterSeconds": 0
       },
       {
@@ -8468,6 +8469,7 @@
         "Weapon": null,
         "CarriedBy": null,
         "OnEveryClearance": false,
+        "Count": 0,
         "BackAfterSeconds": 0
       },
       {
@@ -8479,6 +8481,7 @@
         "Weapon": null,
         "CarriedBy": null,
         "OnEveryClearance": false,
+        "Count": 0,
         "BackAfterSeconds": 0
       },
       {
@@ -8490,6 +8493,7 @@
         "Weapon": null,
         "CarriedBy": null,
         "OnEveryClearance": false,
+        "Count": 0,
         "BackAfterSeconds": 0
       },
       {
@@ -8501,6 +8505,7 @@
         "Weapon": null,
         "CarriedBy": null,
         "OnEveryClearance": false,
+        "Count": 0,
         "BackAfterSeconds": 0
       },
       {
@@ -8512,6 +8517,7 @@
         "Weapon": null,
         "CarriedBy": null,
         "OnEveryClearance": false,
+        "Count": 0,
         "BackAfterSeconds": 0
       },
       {
@@ -8523,6 +8529,7 @@
         "Weapon": null,
         "CarriedBy": null,
         "OnEveryClearance": false,
+        "Count": 0,
         "BackAfterSeconds": 0
       },
       {
@@ -8534,6 +8541,7 @@
         "Weapon": null,
         "CarriedBy": null,
         "OnEveryClearance": false,
+        "Count": 0,
         "BackAfterSeconds": 0
       },
       {
@@ -8545,6 +8553,7 @@
         "Weapon": null,
         "CarriedBy": null,
         "OnEveryClearance": false,
+        "Count": 0,
         "BackAfterSeconds": 0
       },
       {
@@ -8556,6 +8565,7 @@
         "Weapon": null,
         "CarriedBy": null,
         "OnEveryClearance": false,
+        "Count": 0,
         "BackAfterSeconds": 0
       },
       {
@@ -8567,6 +8577,7 @@
         "Weapon": null,
         "CarriedBy": null,
         "OnEveryClearance": false,
+        "Count": 0,
         "BackAfterSeconds": 0
       }
     ],
@@ -8853,6 +8864,10 @@
       "Screening": null,
       "Hunt": null,
       "Boarding": null,
+      "Cabin": null,
+      "Stay": null,
+      "Taken": null,
+      "EndStamp": null,
       "Bypass": null,
       "Course": null,
       "Falls": [],

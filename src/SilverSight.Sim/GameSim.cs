@@ -82,6 +82,14 @@ public sealed partial class GameSim
         Guards = new Guards(level, State, Doors, Figures, new SimRandom(seed * 7919u + 17u), guardTuning);
         Guards.LeaveOutBelow(Mission.RankOf(Difficulty.Name));
         Guards.SightCapMetres = ClearAirSight;
+        if (level.Def.Mission?.Cabin is CabinDef cabin)
+        {
+            Guards.SetCover(cabin.Posts, cabin.Holders);
+
+            // Nobody who lives here throws one of those.
+            Guards.HoldGrenades = true;
+        }
+
         Devices = new Devices(level, State, Doors, Guards);
         Mission =new Mission(level, Difficulty);
         People = new People(level, State, Doors, Figures, Guards, Difficulty, Mission.SafeRooms(level), seed * 31u + 5u);
@@ -232,7 +240,7 @@ public sealed partial class GameSim
         // Once the player is down nothing they press does anything; the world goes on without them.
         // Nor in a mission's staged last moment (GameSim.Finale.cs), nor under a parachute (GameSim.Jump.cs).
         // Nor once they are aboard a plane (GameSim.Boarding.cs).
-        PlayerCommand input = PlayerDead || FinaleHolds || Jumping || Boarded ? PlayerCommand.Idle : command;
+        PlayerCommand input = PlayerDead || FinaleHolds || Jumping || Boarded || Taken ? PlayerCommand.Idle : command;
         DeadSeconds = PlayerDead ? DeadSeconds + stepSeconds : 0f;
         ShowInventory = input.IsHeld(CommandButtons.Inventory);
         StepBlasts(input, stepSeconds);
@@ -309,6 +317,7 @@ public sealed partial class GameSim
                 break;
             case WeaponSignal.GrenadePinPulled:
                 Events.Add(new SimEvent(SimEventKind.GrenadePin, -1, Player.Eye));
+                NotePin();
                 break;
             case WeaponSignal.GrenadeThrown:
                 ThrowGrenade();
@@ -342,6 +351,7 @@ public sealed partial class GameSim
         StepLure(stepSeconds);
         StepHandovers();
         StepFinale(stepSeconds);
+        StepCabin(stepSeconds);
         StepAllies(stepSeconds);
         StepParties(stepSeconds);
         StepPursuit(stepSeconds);
@@ -388,9 +398,10 @@ public sealed partial class GameSim
         // A weapon left in the level comes to hand; a uniform is on from the moment it is taken.
         while (Devices.WeaponsFound.Count > 0)
         {
-            if (Arsenal.Find(Devices.WeaponsFound.Dequeue()) is WeaponDefinition left)
+            (string id, int count) = Devices.WeaponsFound.Dequeue();
+            if (Arsenal.Find(id) is WeaponDefinition left)
             {
-                TakeWeapon(left);
+                TakeWeapon(count > 0 ? left with { StartingMagazine = count } : left);
             }
         }
 

@@ -13,21 +13,21 @@ public sealed partial class Mission
     public bool Has(string objective) => IndexOf(objective) >= 0;
 
     /// <summary>True when nothing has failed and all that is left to do is to get aboard (<see cref="ObjectiveKind.Board"/>).</summary>
-    public bool OnlyBoardingLeft
-    {
-        get
-        {
-            for (int i = 0; i < _states.Length; i++)
-            {
-                bool toDo = _states[i] is ObjectiveState.Open or ObjectiveState.Waiting && !IsKept(_objectives[i].Kind) && _objectives[i].Kind != ObjectiveKind.Board;
-                if (toDo || _states[i] == ObjectiveState.Failed)
-                {
-                    return false;
-                }
-            }
+    public bool OnlyBoardingLeft => OnlyLeft(ObjectiveKind.Board);
 
-            return true;
+    /// <summary>True when nothing has failed and all that is left to do is of one kind: the one that ends the mission.</summary>
+    public bool OnlyLeft(ObjectiveKind last)
+    {
+        for (int i = 0; i < _states.Length; i++)
+        {
+            bool toDo = _states[i] is ObjectiveState.Open or ObjectiveState.Waiting && !IsKept(_objectives[i].Kind) && _objectives[i].Kind != last;
+            if (toDo || _states[i] == ObjectiveState.Failed)
+            {
+                return false;
+            }
         }
+
+        return true;
     }
 
     /// <summary>What ended the mission with the player alive, in capitals: "THE MISSILE HAS GONE". Null unless <see cref="Outcome"/> is <see cref="MissionOutcome.Failed"/>.</summary>

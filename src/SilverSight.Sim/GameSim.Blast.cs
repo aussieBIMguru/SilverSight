@@ -137,6 +137,7 @@ public sealed partial class GameSim
 
         Events.Add(new SimEvent(SimEventKind.Explosion, -1, blast.Position, blast.Radius));
         Flash(blast.Position + Vector3.UnitY * 0.5f, blast.Radius * 2f);
+        LoseThePlane();
         Guards.OnNoise(blast.Position, blast.Room, noiseMetres, gunshot: true);
         Devices.OnNoise(blast.Position, blast.Room, noiseMetres);
         People.OnGunshot(blast.Position);

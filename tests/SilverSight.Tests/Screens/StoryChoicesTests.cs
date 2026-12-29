@@ -3,6 +3,7 @@ using SilverSight.Game.Screens;
 using SilverSight.Sim;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Levels;
+using SilverSight.Sim.Weapons;
 using SilverSight.Sim.World;
 
 namespace SilverSight.Tests.Screens;
@@ -53,6 +54,41 @@ public sealed class StoryChoicesTests
 
         // Every other case is played in its own bay whatever was chosen.
         Assert.All(Cases.Campaign.Where(entry => entry != Last), entry => Assert.Null(StoryChoices.BayFor(entry, file)));
+    }
+
+    /// <summary>Gavin: "have the pistol drop in airport also give you just one grenade. If you finished airport without using it, you still have it in plane, if not you dont".</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AirportsGrenade_IsStillThereInPlane_IfItWasNotThrown(bool kept)
+    {
+        CaseEntry airport = Cases.WithLevel(Airport.Bay)!, plane = Cases.WithLevel(SilverSight.Sim.Levels.Plane.Bay)!;
+        PersonnelFile file = new PersonnelFile().WithClosed(airport.Id, 1, 300f).WithChoice(airport.Id, StoryChoices.GrenadeKept, kept);
+        string bay = StoryChoices.BayFor(plane, file) ?? Cases.BayOf(plane)!;
+        GameSim sim = Bays.NewSim(Bays.BuildRig(bay, RigTime.Day, -1, []), bay, Difficulty.Find("secret"));
+        int slot = sim.Weapons.SlotOf("grenade");
+        Assert.Equal(kept ? 1 : 0, slot < 0 ? 0 : sim.Weapons.Slots[slot].Magazine + sim.Weapons.Slots[slot].Reserve);
+
+        // Whoever has never played AIRPORT has none.
+        Assert.Null(StoryChoices.BayFor(plane, new PersonnelFile()));
+
+        // And AIRPORT says which it was.
+        GameSim before = Bays.NewSim(Bays.BuildRig(Airport.Bay, RigTime.Day, -1, []), Airport.Bay, Difficulty.Find("secret"));
+        if (kept)
+        {
+            // Out of the case it lies in, in lost property. One, and not the three a grenade usually comes as.
+            System.Numerics.Vector3 lies = before.Level.Def.Items.Single(item => item.Id == Airport.LostGrenade).Position;
+            before.Player.Place(before.Level, lies with { Y = 0f, Z = lies.Z + 0.8f }, 0f);
+            for (int i = 0; i < 10; i++)
+            {
+                before.Step(SilverSight.Sim.Input.PlayerCommand.Idle, 1f / 60f);
+            }
+
+            WeaponSlot grenade = before.Weapons.Slots[before.Weapons.SlotOf("grenade")];
+            Assert.Equal(1, grenade.Magazine + grenade.Reserve);
+        }
+
+        Assert.Equal([(StoryChoices.GrenadeKept, kept)], StoryChoices.Made(before));
     }
 
     [Fact]

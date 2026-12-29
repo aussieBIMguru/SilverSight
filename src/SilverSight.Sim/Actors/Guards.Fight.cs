@@ -124,6 +124,11 @@ public sealed partial class Guards
             return;
         }
 
+        if (FightsFromCover(index, player, stepSeconds, events))
+        {
+            return;
+        }
+
         if (!guard.SeesPlayer)
         {
             StopFiring(guard);

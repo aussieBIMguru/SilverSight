@@ -240,7 +240,7 @@ public sealed partial class GameHost
         if (_flow.Screen == FlowScreen.Mission && mission.Outcome == MissionOutcome.Complete)
         {
             _flow.Completed(mission.Stats.Seconds, MissionReport.Lines(_sim), Badges.Earned(_sim.Level.Def, mission), [.. _sim.Devices.Quest], StoryChoices.Made(_sim), HitCount.Of(mission.Stats));
-            StartTheWipe("CASE CLOSED", Paper.StampRed);
+            StartTheWipe(_sim.Level.Def.Mission?.EndStamp ?? "CASE CLOSED", Paper.StampRed);
         }
         else if (_flow.Screen == FlowScreen.Mission && (_sim.PlayerDead || mission.Outcome == MissionOutcome.Failed))
         {

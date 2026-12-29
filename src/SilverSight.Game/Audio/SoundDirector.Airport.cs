@@ -180,7 +180,7 @@ public sealed partial class SoundDirector
 
     private void UpdateAirport(GameSim sim, float frameSeconds)
     {
-        float wanted = PlaneNearness(sim) * PlaneVolume * (_rampShut && sim.Boarded ? PlaneShutIn : 1f);
+        float wanted = MathF.Max(InFlight(sim), PlaneNearness(sim) * PlaneVolume * (_rampShut && sim.Boarded ? PlaneShutIn : 1f));
         _plane += (wanted - _plane) * (1f - MathF.Exp(-LoopEase * frameSeconds));
         _player.SetLoop(Sounds.PlaneEngines, _plane * _duck);
     }

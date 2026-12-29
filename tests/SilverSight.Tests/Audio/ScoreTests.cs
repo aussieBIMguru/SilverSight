@@ -99,7 +99,7 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
     [Fact]
     public void EveryMission_HasATheme_AndTheScoreListsThemInTheCampaignsOrder()
     {
-        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial", "quarry", "mansion", "underworks", Music.SparrowDuelName, "airport"];
+        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial", "quarry", "mansion", "underworks", Music.SparrowDuelName, "airport", "plane"];
         Assert.Equal(campaign, score.Takes.Select(take => take.Theme.Level));
         foreach ((Music.ScoreTheme theme, _, _) in score.Takes)
         {
@@ -315,6 +315,19 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
         Assert.DoesNotContain(airport.Melody[0] % 12, score.Takes.Skip(ActOne).Where(take => take.Theme != airport).Select(take => take.Theme.Melody[0] % 12));
         Assert.DoesNotContain(airport.Tempo, score.Takes.Skip(ActOne).Where(take => take.Theme != airport).Select(take => take.Theme.Tempo));
         Assert.False(Music.HasRiff(airport.Riff, Music.EagletMotif));
+
+        // PLANE's is his in an eleventh, quicker than AIRPORT's, with a drum on every beat even while it is calm (Gavin: "upbeat, action like
+        // theme throughout, doubled notes to drive it"); and what comes in when you are taken is nothing like it: slow, and under it.
+        (Music.ScoreTheme plane, Music.ScoreTake planeCalm, _) = score.Takes.Single(take => take.Theme.Level == "plane");
+        Assert.Equal(Music.RiffOwner.Eaglet, plane.Whose);
+        Assert.False(Music.Carries(plane.Melody, Music.RiffOwner.Sparrow));
+        Assert.DoesNotContain(plane.Melody[0] % 12, score.Takes.Skip(ActOne).Where(take => take.Theme != plane).Select(take => take.Theme.Melody[0] % 12));
+        Assert.DoesNotContain(plane.Tempo, score.Takes.Skip(ActOne).Where(take => take.Theme != plane).Select(take => take.Theme.Tempo));
+        Assert.False(Music.HasRiff(plane.Riff, Music.EagletMotif));
+        Assert.True(plane.Tempo > airport.Tempo);
+        Assert.Equal(1f, planeCalm.DrumBeatShare);
+        Assert.True(Music.PlaneTakenTempo < plane.Tempo / 2f);
+        Assert.InRange(Level(Music.RenderPlaneTaken()), Music.ScoreStealthLevel * (1 - LevelMargin), Music.ScoreStealthLevel * (1 + LevelMargin));
     }
 
     [Fact]

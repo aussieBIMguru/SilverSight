@@ -172,9 +172,11 @@ public sealed class PlatformRigTests(ITestOutputHelper output)
         Level level = Build(out _);
         GameSim sim = Bays.NewSim(level, PlatformRig.Bay, Difficulty.Find(difficulty));
 
-        // Silenced pistol, pistol, knife, one grenade; and the gadgets already in your pockets.
+        // Silenced pistol, pistol, knife, three grenades (as it has always been played, whatever the loadout used to say: D-446); and the gadgets
+        // already in your pockets.
         Assert.Equal(["halden_s", "wren9", "knife", "grenade"], sim.Weapons.Slots.Select(slot => slot.Definition.Id));
-        Assert.Equal(1, sim.Weapons.Slots[3].Definition.MagazineSize);
+        Assert.Equal(3, sim.Weapons.Slots[3].Definition.MagazineSize);
+        Assert.Equal(3, sim.Weapons.Slots[3].Magazine);
         Assert.Equal(sim.Weapons.Slots[0].Definition.MagazineSize, sim.Weapons.Slots[0].Magazine);
         Assert.True(sim.Devices.HasDecoder && sim.Devices.HasCopier && sim.Devices.HasJammer);
         Assert.Equal(1, sim.Devices.Charges);

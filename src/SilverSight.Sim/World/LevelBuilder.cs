@@ -200,6 +200,12 @@ public sealed partial class LevelBuilder
                 float floor = MathF.Max(a.FloorAt(left), b.FloorAt(left + outward * gap));
                 string name = $"door.{roomA}.{roomB}";
 
+                // Two rooms may have more than one way between them (PLANE's two aisles): the second is numbered.
+                for (int nth = 2; _rooms.ContainsKey(name) || _rooms.ContainsKey(name + ".a"); nth++)
+                {
+                    name = $"door.{roomA}.{roomB}.{nth}";
+                }
+
                 RoomDef Slice(string id, float near, float far) => new()
                 {
                     Id = id,
