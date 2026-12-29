@@ -1,6 +1,6 @@
 # R50: UNDERWORKS
 
-*Started 29 Dec 2026 · Milestone M16, Act Two mission 9 ◆ · Unattended · Status: Building · After R49*
+*Started 29 Dec 2026 · Milestone M16, Act Two mission 9 ◆ · Unattended · Status: Play-test · After R49*
 
 ## Goal
 
@@ -56,7 +56,7 @@ AIRPORT and PLANE themselves. Any checkpoint. Unmasking Sparrow.
 | P1 | The ground, walkable from the stair to the ladder | A walk; inside the drawing budget | Done |
 | P2 | People, objectives, radio | Bots do every stretch at each clearance; every objective met | Done |
 | P3 | Dressing, light, themes, voices, the desk | Stills looked at | Done |
-| P4 | Hostile review, fixes, write-up | Findings dealt with | |
+| P4 | Hostile review, fixes, write-up | Findings dealt with | Done |
 
 ## Risks
 
@@ -66,11 +66,11 @@ AIRPORT and PLANE themselves. Any checkpoint. Unmasking Sparrow.
 
 ## Done when
 
-- [ ] Every phase is done; 0 warnings; all tests pass
-- [ ] It can be done from start to end on each clearance
-- [ ] Sparrow can't be killed by anything, and the fight can't stall
-- [ ] Every line has a clip that is found
-- [ ] Seen on screen, or listed as not seen
+- [x] Every phase is done; 0 warnings; all tests pass
+- [x] It can be done from start to end on each clearance
+- [x] Sparrow can't be killed by anything, and the fight can't stall
+- [x] Every line has a clip that is found
+- [x] Seen on screen, or listed as not seen
 
 ## Progress log
 
@@ -98,6 +98,32 @@ AIRPORT and PLANE themselves. Any checkpoint. Unmasking Sparrow.
 
   The whole level in one life is now a test (`UnderworksWholeTests`): last measured at 8 in 16 on Agent (average), 4 in 16 on Secret (good), 10 in 12 on Covert (near-perfect).
 
+- **P4, 29 Dec 2026: the second hostile review (place, story, radio, look and sound).** Fifteen findings, and one of five suspicions borne out. The radio is now tested by the real length of each clip, for somebody who runs all the way (`UnderworksRadioTests`; its first five fail on the code before):
+
+  | Found | Done |
+  |---|---|
+  | Straight from the server to Sparrow, lines ran late, out of order and into the fight | The arena's door opens 17.5 s after the copy, so that the plans and the warped voice are heard first; the scene's clock starts when its first line does. Hask's "Then that has to reach me" is gone: it said nothing the objective doesn't |
+  | "Sparrow, dispatch this nuisance" was always cut off | Each line of the scene begins as the one before ends; it is shorter for it (18.6 s, from 21) |
+  | After the fight Hask was cut or lost, and the shoulder line came on the ladder | Quill, Hask and Sparrow follow each other, and the door in the rock takes 11 s to be wide enough: the shoulder line falls in the corridor |
+  | "Give our special guest the reception they deserve", and the line on the Meridian's money, were lost at a run | They may be said in the next rooms too |
+  | The secret door had a dark outline | Framed in rock, with lips of stone about it like those along the wall |
+  | The work lamps and floodlights looked switched off | Their heads glow |
+  | The way on from the great cavern was dark | A small lamp by it |
+  | The rack "with all the lights on" had none | It has |
+  | The briefing had the stair under MANSION's table; the dossier had a mark in every room; a poster was behind lockers; two comments were untrue | Put right |
+  | A guard left alive could bring the fight's music in over the scene (only suspected; true) | Not while people talk |
+  | The plank bridge is a wall of rock with planks on it | Left: a room's floor goes all the way down in this engine. In the backlog |
+
+- **Gavin, 29 Dec 2026, from a first look:** "the caverns are quite bright in some areas. i don't mind it not being a dark level but somewhat moody lighting at least". The caves have half the light of their own that they had, the lamps stand in pools, and the arena is a cold floodlit stage. The guards see as well as before: at first the gloom hid the player from a man 11 m off (`SensesDef`, D-415).
+
+- **P4, 29 Dec 2026: are the rooms too bare?** (Gavin asked for a reviewer to consider it.) A third reviewer looked at every room: most have enough; the lobby, the second relay's room, the cell block, the servers' back room and the plain rock passages were bare, and the caverns said nothing of building work. Added: a chair, screen, carpet and luggage in the lobby; tape machines, a map and pipes by the relay; pipes, a bench and a clock along the cells; props and pipes in the tunnel; spoil, delivered cases, timber and wall panels in the caves. Put right: a man for the servers' party stood inside a crate (`NobodyIsPutInsideAThing`), a map behind lockers, a board that was a piece of another room's wall, a line in the air over the plant, ivy cut off square. The arena was left as it was, on the reviewer's advice.
+
 ## Feedback
 
 ## Result
+
+Built unattended and reviewed three times (rules and bots; place, story and sound; dressing). `--bay underworks`, or the desk in a Debug build. 4,410 tests pass and one measurement is not run, by design; inside the drawing budget (worst views 2,772 shape and 7,910 flat triangles). Bots that never take cover finish it in one life 7 times in 16 (average, Agent), 4 in 16 (good, Secret) and 9 in 12 (near-perfect, Covert).
+
+- **Seen, in stills:** every room; the scene; Sparrow; a man on a rope and one falling; the bag on and off; the door in the rock shut and open.
+- **Not seen on screen:** anything moving.
+- **Not heard:** both themes, the 29 clips, the warped voice, the scream.

@@ -41,6 +41,21 @@ public sealed class UnderworksTests
         Assert.Equal(Underworks.Chasms.Order(), Def.Rooms.Where(room => room.FloorY <= Underworks.AbyssY).Select(room => room.Id).Order());
     }
 
+    /// <summary>Nobody stands, waits or lands inside a thing, and no pickup lies in one: a man for the servers' party stood in a crate.</summary>
+    [Fact]
+    public void NobodyIsPutInsideAThing()
+    {
+        IEnumerable<(string Id, Vector3 At)> places = [.. Def.Figures.Select(figure => (figure.Id, figure.Position)), .. Def.Pads.Select(pad => (pad.Id, pad.Position))];
+        foreach ((string id, Vector3 at) in places)
+        {
+            foreach (PropDef prop in Def.Props.Where(prop => !prop.Scenery && at.Y + 1.7f > prop.Min.Y && at.Y + 0.35f < prop.Max.Y))
+            {
+                bool inside = at.X > prop.Min.X - 0.2f && at.X < prop.Max.X + 0.2f && at.Z > prop.Min.Z - 0.2f && at.Z < prop.Max.Z + 0.2f;
+                Assert.False(inside, $"{id} at {at} is in {prop.Id}, {prop.Min} to {prop.Max}");
+            }
+        }
+    }
+
     /// <summary>The whole way, in the order it is played; and back up it, which is how the prisoners go.</summary>
     [Theory]
     [InlineData(Underworks.Landing, Underworks.FirstEast)]

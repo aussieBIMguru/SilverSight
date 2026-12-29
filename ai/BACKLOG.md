@@ -386,6 +386,11 @@ Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
 
 - **The target time** (18 minutes) is a guess: bots that never stop to look finish in four to five.
 - **The prisoner in the lab runs the moment the bag is off,** so the face is only seen from the door's side. A second's pause first would show it.
+- **The bridges are walls of rock with planks or concrete on top,** seen from the side: a room's floor goes down to the next room's. A room that hangs over another would need the engine.
+- **The `sandbags` texture reads as a brick wall,** here and in a dozen other levels: one repaint would mend them all, but Gavin has passed those as they are.
+- MANSION's potted plants are drawn as boxes, lids and all, as this level's was: a line in the air over each (`Mansion.Fitter.cs`, `Plant`).
+- **Sparrow is a small figure at the back of a big room** when Hask names them. A slower walk out of real shadow, or a lamp that comes on, might say "from the shadows" better. For Gavin's eye first.
+- **Stroud's welcome is on our own radio,** and is meant for his men; loudspeakers might suit it better.
 - `LairDuelBot` now picks up guns the level has placed, and goes for the nearest it can walk to. LAIR's rows still pass with it.
 
 ## From R49 (MANSION)

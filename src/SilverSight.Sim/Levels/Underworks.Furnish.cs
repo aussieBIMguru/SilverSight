@@ -121,7 +121,31 @@ public static partial class Underworks
         FurnishUpper(b);
         FurnishMachines(b);
         FurnishLower(b);
+        FurnishWorks(b);
         FurnishOutside(b);
+    }
+
+    /// <summary>What says that people are still building here: what has been delivered, what has been dug out, and what runs from one end to the other.</summary>
+    private static void FurnishWorks(LevelBuilder b)
+    {
+        // The next room's walls, in the first cavern; and a case that nobody has opened, under a sheet.
+        new Fitter(b, FirstEast).Solid(46.2f, 15.4f, 48.6f, 16.4f, 1.1f, "shelter_wall", 1.1f);
+        new Fitter(b, "first.nook").Solid(36.6f, 17.5f, 37.9f, 18.9f, 1.4f, "cargo_case", 1.4f).Show(36.5f, 17.4f, 37.98f, 18.95f, 1.4f, 1.48f, "hatch_tarp", 1.4f);
+
+        // The way down: what was cut to make it, and the pipe from the pumps.
+        new Fitter(b, $"{Slope}.top").Solid(143.05f, 34.6f, 144.1f, 36.4f, 0.55f, Stone, 1.6f).Solid(143.05f, 34.9f, 143.7f, 35.9f, 0.85f, Stone, 1.4f, 0.55f).Show(148.6f, 31.4f, 148.95f, 36.9f, 2.75f, 3.05f, "pipes", 1f).Hang(Wall.West, 33f, 0.8f, 1.3f, 2.1f, "sign_danger");
+        new Fitter(b, PumpHole).Show(122.1f, 64.6f, 129.9f, 64.95f, 2.6f, 2.9f, "pipes", 1f).Solid(126.6f, 64.3f, 128.6f, 64.98f, 0.5f, Stone, 1.6f).Solid(127f, 64.5f, 128f, 64.98f, 0.8f, Stone, 1.4f, 0.5f);
+
+        // The tunnel is propped, and the generators' lines go through it.
+        Fitter tunnel = new Fitter(b, Tunnel).Show(174.1f, 62.25f, 181.9f, 62.55f, 2.7f, 3f, "pipes", 1f);
+        foreach (float x in (float[])[175.9f, 179.9f])
+        {
+            tunnel.Show(x, 62f, x + 0.25f, 62.25f, 0f, 3.35f, "slat_timber", 1f).Show(x, 66.75f, x + 0.25f, 67f, 0f, 3.35f, "slat_timber", 1f).Show(x, 62f, x + 0.25f, 67f, 3.35f, 3.6f, "slat_timber", 1f);
+        }
+
+        // On both rims of the great cavern, what came this far and has still to go across, or on.
+        new Fitter(b, GreatNear).Solid(184.6f, 70.2f, 186.2f, 71.6f, 1.4f, "cargo_case", 1.4f).Solid(186.4f, 78.6f, 189.6f, 79.4f, 0.9f, "slat_timber", 1f);
+        new Fitter(b, GreatFar).Solid(222.3f, 72.4f, 223.7f, 73.8f, 1.4f, "cargo_case", 1.4f);
     }
 
     private static void FurnishUpper(LevelBuilder b)
@@ -156,13 +180,14 @@ public static partial class Underworks
 
         // The first relay: the cabinet the device is on the front of, a desk, and somebody's mug.
         new Fitter(b, RelayRoom).Strips(StripLight, 7f, (52.5f, 26f)).Solid(49.02f, 24.8f, 49.95f, 27.2f, 2.3f, "metal_panel", 1.2f).Show(49.95f, 24.84f, 49.97f, 27.16f, 0.08f, 2.26f, "relay_front", 2.2f)
-            .Desk(51.4f, 22.1f, 54.4f, 22.9f).Show(51.8f, 22.12f, 54f, 22.4f, 0.8f, 1.4f, "monitors", 1.1f).Chair(53f, 23.5f, Wall.South).Hang(Wall.South, 52.5f, 1.4f, 1f, 2.2f, "plans_map").Solid(50f, 29.4f, 53f, 29.95f, 1.9f, "lockers", 1.9f);
+            .Desk(51.4f, 22.1f, 54.4f, 22.9f).Show(51.8f, 22.12f, 54f, 22.4f, 0.8f, 1.4f, "monitors", 1.1f).Chair(53f, 23.5f, Wall.South).Hang(Wall.North, 53f, 1.4f, 1.5f, 2.7f, "plans_map").Solid(50f, 29.4f, 53f, 29.95f, 1.9f, "lockers", 1.9f);
 
         new Fitter(b, Growing).Trays(62.6f, 22.8f, 73f, 24f).Trays(62.6f, 25.3f, 71.6f, 26.5f).Trays(64f, 31.5f, 75f, 32.7f).Strips(StripLight * 0.5f, 6f, (69f, 29f), (76f, 27f)).Hang(Wall.East, 23.6f, 1.3f, 1f, 2.4f, "poster_haven")
             .Solid(76.6f, 29.4f, 77.5f, 32.4f, 1.6f, "fuel_tank", 1.6f);
 
         // Cells: a bed, a bucket, and marks on a wall.
-        new Fitter(b, CellBlock).Strips(StripLight * 0.75f, 7f, (122f, 25.5f), (129f, 25.5f), (135f, 25.5f)).Solid(133.4f, 27.3f, 135.4f, 27.95f, 0.76f, "metal_panel", 1f).Hang(Wall.North, 135.6f, 1.1f, 1f, 2.3f, "prison_office");
+        new Fitter(b, CellBlock).Strips(StripLight * 0.75f, 7f, (122f, 25.5f), (129f, 25.5f), (135f, 25.5f)).Solid(133.4f, 27.3f, 135.4f, 27.95f, 0.76f, "metal_panel", 1f).Hang(Wall.North, 135.6f, 1f, 1.1f, 2.1f, "manifest")
+            .Show(118.4f, 27.6f, 137.9f, 27.95f, 2.75f, 3.05f, "pipes", 1f).Solid(120f, 27.5f, 122.6f, 27.95f, 0.45f, "slat_timber", 1f).Hang(Wall.South, 124f, 0.6f, 1.9f, 2.5f, "wall_clock");
         foreach ((string room, float x) in ((string, float)[])[(Cell, 122f), ("cell.empty", 128f)])
         {
             new Fitter(b, room).Strips(StripLight * 0.5f, 5f, (x + 2.5f, 20.4f)).Solid(x + 0.05f, 19.8f, x + 0.95f, 21.8f, 0.5f, "blanket", 1f).Solid(x + 4.3f, 17.7f, x + 4.7f, 18.1f, 0.4f, "metal_panel", 0.5f).Hang(Wall.East, 20.6f, 0.7f, 1.1f, 1.7f, "symbol_scratched");
@@ -208,10 +233,19 @@ public static partial class Underworks
         // Where visitors would be met, if any were expected.
         new Fitter(b, Lobby).Strips(StripLight, 8f, (227.4f, 62f), (227.4f, 70f), (233f, 66f)).Solid(229.4f, 63.6f, 230.4f, 68.4f, 1.05f, "wood_polished", 1.4f).Hang(Wall.East, 64f, 2.2f, 0.7f, 2.9f, "symbol_meridian")
             .Solid(231f, 73.1f, 234f, 73.95f, 0.45f, "cloth_slate", 1f).Show(231f, 73.75f, 234f, 73.95f, 0.45f, 0.95f, "cloth_slate", 1f).Hang(Wall.South, 232.5f, 1.3f, 1.2f, 2.6f, "poster_haven").Hang(Wall.North, 226.6f, 1.3f, 1.1f, 2.5f, "poster_haven")
-            .Solid(224.8f, 58.4f, 225.3f, 58.9f, 0.45f, "marble_dark", 0.6f).Show(224.6f, 58.2f, 225.5f, 59.1f, 0.45f, 1.6f, "fern", 0.9f);
+            .Solid(224.8f, 58.4f, 225.3f, 58.9f, 0.45f, "marble_dark", 0.6f)
+            // Somebody to meet them, the first of their luggage, and a carpet from the door.
+            .Chair(231.2f, 66f, Wall.East).Show(229.9f, 67f, 230.3f, 67.9f, 1.05f, 1.5f, "monitors", 0.9f).Solid(224.5f, 70.2f, 225.3f, 71.6f, 0.9f, "luggage", 0.9f).Show(225.4f, 64.4f, 229f, 67.6f, 0f, 0.015f, "carpet_sea", 1.6f);
+
+        // The plant is two leaves of it crossed: as a box, its lid was drawn too, a line in the air over it.
+        foreach ((string leaf, float yaw) in ((string, float)[])[("a", 35f), ("b", 125f)])
+        {
+            b.Scenery($"lobby.plant.{leaf}", Lobby, new Vector3(224.6f, LowerY + 0.4f, 58.63f), new Vector3(225.5f, LowerY + 1.3f, 58.67f), "fern", 0.9f, yaw);
+        }
 
         new Fitter(b, RelayTwoRoom).Strips(StripLight, 7f, (230f, 53f)).Solid(228.8f, 48.02f, 231.2f, 48.95f, 2.3f, "metal_panel", 1.2f).Show(228.84f, 48.95f, 231.16f, 48.97f, 0.08f, 2.26f, "relay_front", 2.2f)
-            .Desk(224.4f, 51f, 225.2f, 54f).Show(224.42f, 51.4f, 224.7f, 53.6f, 0.8f, 1.4f, "monitors", 1.1f).Chair(225.8f, 52.4f, Wall.East).Solid(234.9f, 50f, 235.95f, 54f, 1.9f, "lockers", 1.9f);
+            .Desk(224.4f, 51f, 225.2f, 54f).Show(224.42f, 51.4f, 224.7f, 53.6f, 0.8f, 1.4f, "monitors", 1.1f).Chair(225.8f, 52.4f, Wall.East).Solid(234.9f, 50f, 235.95f, 54f, 1.9f, "lockers", 1.9f)
+            .Solid(231.9f, 48.05f, 234.3f, 48.7f, 1.9f, "tape_drive", 1.4f).Show(224.35f, 57.3f, 235.9f, 57.65f, 2.9f, 3.2f, "pipes", 1f).Show(228.6f, 49.1f, 231.4f, 50f, 0f, 0.012f, "hazard_stripes", 0.8f).Hang(Wall.West, 55.6f, 1.4f, 1f, 2.2f, "plans_map");
 
         // The planning room: a table with the airport on it, an airliner made of card, and the plans on the wall behind.
         Fitter planning = new Fitter(b, Planning).Strips(StripLight, 8f, (241f, 62f), (241f, 69f), (248f, 62f), (248f, 69f)).Solid(241f, 63.4f, 247f, 66.4f, 0.82f, "wood_polished", 1.4f).Show(241.3f, 63.6f, 245f, 66.2f, 0.82f, 0.84f, "plans_airport", 2.6f)
@@ -236,7 +270,8 @@ public static partial class Underworks
         servers.Strips(StripLight * new Vector3(0.8f, 0.95f, 1.1f), 8f, (254f, 60f), (260f, 66f), (265.6f, 60f), (265.6f, 71f), (254f, 72f)).Racks(255.4f, 64f, 73f).Racks(258.4f, 57.4f, 62.4f).Racks(258.4f, 69f, 73f).Racks(262.05f, 57.4f, 62.4f)
             .Racks(262.05f, 64.4f, 67.6f).Racks(262.05f, 69.6f, 73f).Solid(266.9f, 57f, 267.95f, 63f, 0.78f, "metal_panel", 1f).Show(267.4f, 57.4f, 267.9f, 62.6f, 0.78f, 1.4f, "monitors", 1.1f);
         b.BareLamp("server.glow", Servers, ServerAt + new Vector3(-0.8f, 0.4f, 0f), new Vector3(0.3f, 1.2f, 0.6f), 3.6f);
-        new Fitter(b, ServersBack).Strips(StripLight * 0.6f, 6f, (260f, 79f)).Crate(256.4f, 80.6f, 1.1f, 5f).Crate(262.6f, 80.4f, 1.2f, -8f);
+        new Fitter(b, ServersBack).Strips(StripLight * 0.6f, 6f, (260f, 79f)).Crate(261.1f, 80.7f, 1.1f, 5f).Crate(262.6f, 80.4f, 1.2f, -8f)
+            .Solid(263.1f, 77f, 263.95f, 79.4f, 2.2f, "server_rack", 2.2f).Show(256.05f, 81.6f, 263.95f, 81.95f, 2.9f, 3.2f, "pipes", 1f);
 
         // The last room before Sparrow: what the guards draw their kit from.
         new Fitter(b, Ready).Strips(StripLight, 7.5f, (273f, 63.4f), (273f, 69f)).Solid(271.4f, 60.4f, 277f, 61.4f, 0.93f, "metal_panel", 1f).Hang(Wall.North, 274.2f, 3f, 1.2f, 2.4f, "toolboard", 1.4f).Solid(269.6f, 71.4f, 276.4f, 71.95f, 1.9f, "lockers", 1.9f)
@@ -246,7 +281,7 @@ public static partial class Underworks
     /// <summary>Where the ladder comes up: a wood beyond the mansion's wall, with the sun behind the trees.</summary>
     private static void FurnishOutside(LevelBuilder b)
     {
-        new Fitter(b, Shaft).Show(285.62f, 121.9f, 287f, 121.96f, 3f, 8f, "ivy", 1.4f);
+        new Fitter(b, Shaft).Show(285.62f, 121.9f, 287f, 121.96f, 0f, 8f, "ivy", 1.4f);
         Fitter wood = new(b, Light);
         int trees = 0;
         foreach ((float x, float z, float high) in ((float, float, float)[])[(284f, 125f, 3.4f), (291.6f, 124f, 4.1f), (285.4f, 129.6f, 3.8f), (290.4f, 129f, 3.2f)])
