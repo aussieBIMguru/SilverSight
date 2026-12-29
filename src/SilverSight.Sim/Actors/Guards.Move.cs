@@ -102,7 +102,10 @@ public sealed partial class Guards
 
         // Nor is he shoved off an edge: he gets his footing on the brink. He would have sunk to the bottom of a chasm as if
         // on a lift, and taken with him whatever he carried (UNDERWORKS' only keycard).
-        if (shoved && body.Position.Y - FloorUnder(plan, body.Position.Y, room) > KnockDropMetres)
+        // It is the middle of him that must stay over the floor. Left with only his heels on it he belonged to the chasm, and
+        // walked off into it with his next step.
+        bool overEdge = body.Position.Y - _level.Rooms[room].FloorAt(plan) > KnockDropMetres && body.Position.Y - _level.Rooms[body.Room].FloorAt(from) <= KnockDropMetres;
+        if (shoved && (overEdge || body.Position.Y - FloorUnder(plan, body.Position.Y, room) > KnockDropMetres))
         {
             plan = from;
             room = body.Room;

@@ -279,6 +279,12 @@ public sealed record DeviceDef
     public float FuseSeconds { get; init; } = 6f;
 
     /// <summary>
+    /// For a copier's spot: how long the copy takes, counted down on screen (UNDERWORKS; Gavin, 29 Dec 2026: "make the
+    /// data copier timed"). 0 takes the usual time, and shows no count.
+    /// </summary>
+    public float CopySeconds { get; init; }
+
+    /// <summary>
     /// For a charge's spot: true for a trip charge. Once set it waits, and goes off when anyone hostile
     /// comes near it (or on the detonator, if you would rather choose the moment).
     /// </summary>

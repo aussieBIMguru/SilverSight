@@ -192,7 +192,7 @@ public sealed partial class Devices
                 break;
             case ItemKind.Copier:
                 HasCopier = false;
-                status.Timer = CopierSeconds;
+                status.Timer = def.CopySeconds > 0f ? def.CopySeconds : CopierSeconds;
                 messages.Add("COPYING");
                 break;
             case ItemKind.Camera:
@@ -255,6 +255,20 @@ public sealed partial class Devices
         _guards.CaughtInSpotlight();
         Plant(best, events, messages);
         return true;
+    }
+
+    /// <summary>Whether something is on the plant spot with an id just now.</summary>
+    internal bool IsPlanted(string id)
+    {
+        for (int i = 0; i < _status.Length; i++)
+        {
+            if (_level.Def.Devices[i].Id == id)
+            {
+                return _status[i].Planted;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Whether the device with an id has been opened: a safe, a reader, a lock.</summary>

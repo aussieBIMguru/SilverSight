@@ -158,7 +158,7 @@ public sealed class UnderworksRadioTests
         _sim.Player.Place(Built, before, FacingEast);
         Wait(20f);
         Wait(2.5f, CommandButtons.Use);
-        Wait(Devices.CopierSeconds + 1f);
+        Wait(Underworks.CopySeconds + 1f);
         _said.Clear();
         Wait(2f, CommandButtons.Use, () => _sim.Mission.StateOf("plans") == ObjectiveState.Done);
         Walk((260.6f, 68.6f), (264.6f, 68.6f), (266f, 66f));

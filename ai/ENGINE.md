@@ -364,7 +364,7 @@ Every device has a **state**, an optional **need** (a key item or gadget), a **u
 | **Key items** | Pick up, or take from a guard | Metal keys for old locks; **keycards** in three levels (blue, amber, red), where a higher card opens lower readers. |
 | **Card reader** | Use with the right card | Decoder works too: slower, and it beeps. Shooting it jams the door shut. |
 | **Remote terminal** | Use, then pick from a short menu on its screen | Watch a camera, unlock a door, cut lights, stop an alarm, copy files. You can't see behind you while you're on it. |
-| **Data copier** | Plant on a terminal and wait | You can walk off, but must collect it. |
+| **Data copier** | Plant on a terminal and wait | You can walk off, but must collect it. 20 s; a spot with its own `DeviceDef.CopySeconds` is counted down on screen. |
 | **Safe** | Hold and turn the dial, stop on the clicks | Three numbers, about 10 seconds with a steady hand. A code found elsewhere opens it at once. A charge opens it loudly. |
 | **Bug** | Plant on a phone, lamp or desk | Must be out of sight of everyone. |
 | **Tracker** | Plant on a vehicle or crate | As above. |
@@ -505,7 +505,7 @@ Every command and every tool has tests with no window. Two parts of the rig are 
 
 ### Rules a mission can ask for (R24 to 25 Dec 2026)
 
-- **Parties** (`MissionDef.Parties`, `GameSim.Parties.cs`): men of a wave who appear out of sight and come for the player, when the player stands in a box or an objective is done. `PartyDef.NeedsNotice` makes a box count only while somebody is after the player or the alarm rings, so a level can be crept past it (PRISON).
+- **Parties** (`MissionDef.Parties`, `GameSim.Parties.cs`): men of a wave who appear out of sight and come for the player, when the player stands in a box, an objective is done, or so long after something is planted (`AfterPlanting`: UNDERWORKS' copier). `PartyDef.NeedsNotice` makes a box count only while somebody is after the player or the alarm rings, so a level can be crept past it (PRISON).
 - **A window ambush** (`MissionDef.Breaches`, R40): the reverse of a party. The men of a wave come through windows *when* the player is looking that way: a trigger, a pane and a landing for each, `Difficulty.BreachWarnSeconds` of ropes first. Behind the player it waits 4 s for the turn, then is called off to the next trigger with the same wave. `LevelBuilder.BreachWindow` makes a window that can be come through and not climbed out of. A man on his way in is on a fixed path (rope, swing, flight, roll, up) and is hit where he is drawn throughout.
 - **A steel-cased device** (`DeviceDef.Armoured`): neither a bullet nor a blast breaks it. For the reader on a gate that a fight happens in front of; every other reader still jams its door when shot, and fails what it seals.
 - **A staged end** (`MissionDef.Finale`, `GameSim.Finale.cs`): quiet, the guards give up, the controls go dead, a line, the end. With `FinaleDef.AlliesClose` the allies first walk up to the player, the clock waits for one to arrive in plain sight, and the player is turned to face him (`PlayerBody.TurnTowards`).

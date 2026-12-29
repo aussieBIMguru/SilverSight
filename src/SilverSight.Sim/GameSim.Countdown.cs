@@ -25,12 +25,12 @@ public readonly record struct Countdown(string Label, float Seconds)
 // whose fuse is burning. Levels ask for nothing; a level with neither shows nothing.
 public sealed partial class GameSim
 {
-    /// <summary>What a door on a motor is called while it rises, and a charge while its fuse burns.</summary>
-    public const string ShutterLabel = "SHUTTER", FuseLabel = "CHARGE";
+    /// <summary>What a door on a motor is called while it rises, a charge while its fuse burns, and a copier while it runs.</summary>
+    public const string ShutterLabel = "SHUTTER", FuseLabel = "CHARGE", CopyLabel = "COPYING";
 
     /// <summary>
     /// The shortest wait running just now: a slow door opening (one that takes over
-    /// <see cref="SlowDoorSeconds"/>), or a planted charge on a fuse. Null when there is none.
+    /// <see cref="SlowDoorSeconds"/>), a planted charge on a fuse, or a copy that is timed (<see cref="DeviceDef.CopySeconds"/>). Null when there is none.
     /// </summary>
     public Countdown? Waiting
     {
@@ -97,6 +97,10 @@ public sealed partial class GameSim
                     && status[i].Planted && status[i].State != DeviceState.Broken && status[i].Timer > 0f && status[i].Timer < least)
                 {
                     (least, label) = (status[i].Timer, FuseLabel);
+                }
+                else if (def.CopySeconds > 0f && status[i].Planted && !status[i].Ready && status[i].Timer < least)
+                {
+                    (least, label) = (status[i].Timer, CopyLabel);
                 }
             }
 

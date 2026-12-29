@@ -41,6 +41,9 @@ public static partial class Underworks
     /// <summary>Seconds from the plans being taken to the ready room opening, and to the arena: long enough for what they are, and for the voice in the ready room, to be heard. First guesses.</summary>
     public const float ReadyDoorSeconds = 8f, ArenaDoorSeconds = 17.5f;
 
+    /// <summary>How long the plans take to copy, and how far into it men come from the planning room, and then from the room behind the racks, in seconds (Gavin, 29 Dec 2026).</summary>
+    public const float CopySeconds = 30f, CopyFirstSeconds = 10f, CopySecondSeconds = 20f;
+
     /// <summary>Seconds until there is another gun where one was taken from in the arena. A first guess.</summary>
     public const float SpareGunSeconds = 25f;
 
@@ -61,7 +64,7 @@ public static partial class Underworks
         b.Device(new DeviceDef { Id = Relays[0], Room = RelayRoom, Position = new Vector3(49.98f, UpperY + 1.3f, 26f), Kind = DeviceKind.BreakerBox, Bare = true, Needed = false });
         b.Device(new DeviceDef { Id = Relays[1], Room = RelayTwoRoom, Position = new Vector3(230f, LowerY + 1.3f, 48.98f), Kind = DeviceKind.BreakerBox, Bare = true, Needed = false });
         b.Device(new DeviceDef { Id = "server.reader", Room = GreatFar, Position = new Vector3(223.97f, LowerY + 1.3f, 67.5f), Kind = DeviceKind.CardReader, Card = CardLevel.Amber, Door = ServerBlockDoor, Needed = true, Armoured = true });
-        b.Device(new DeviceDef { Id = Server, Room = Servers, Position = ServerAt, Kind = DeviceKind.PlantSpot, Plant = ItemKind.Copier, Holds = Plans, Needed = true, Armoured = true });
+        b.Device(new DeviceDef { Id = Server, Room = Servers, Position = ServerAt, Kind = DeviceKind.PlantSpot, Plant = ItemKind.Copier, Holds = Plans, CopySeconds = CopySeconds, Needed = true, Armoured = true });
 
         b.Item(BedList, Bunks, new Vector3(73.4f, UpperY + 0.84f, 3.7f), ItemKind.Quest);
 
@@ -142,7 +145,7 @@ public static partial class Underworks
         ],
         Notes =
         [
-            new DossierNote("quill", "A Krieg, two grenades and two stuns. The copier wants twenty seconds on a machine and somebody to stand by it. If you meet a long drop, Mr Pemberton's advice is not to."),
+            new DossierNote("quill", "A Krieg, two grenades and two stuns. The copier wants thirty seconds on a machine and somebody to stand by it. If you meet a long drop, Mr Pemberton's advice is not to."),
             new DossierNote("marsh", "Three of the men who built it have been missed by their wives. If anybody down there is not in uniform, send them back the way you came. O."),
         ],
         Loadout = [new LoadoutItem("crimson8"), new LoadoutItem("krieg"), new LoadoutItem("grenade", 2), new LoadoutItem("stun_grenade", 2), new LoadoutItem("knife")],
@@ -160,7 +163,8 @@ public static partial class Underworks
         [
             new PartyDef(Welcome) { Box = [15f, -3f, 40f, 14f], Heights = [UpperY - 1f, UpperY + 1f] },
             new PartyDef(PumpParty) { Box = [158f, 57f, 174f, 78f], Call = "MORE OF THEM, FROM BEHIND" },
-            new PartyDef(ServerParty) { Box = [258f, 62f, 268f, 70f], Call = "THE DOOR BEHIND THE RACKS" },
+            new PartyDef(CopyFirst) { AfterPlanting = Server, AfterSeconds = CopyFirstSeconds, Call = "TWO OF THEM, FROM THE PLANNING ROOM" },
+            new PartyDef(CopySecond) { AfterPlanting = Server, AfterSeconds = CopySecondSeconds, Call = "THE DOOR BEHIND THE RACKS" },
         ],
         Drops =
         [

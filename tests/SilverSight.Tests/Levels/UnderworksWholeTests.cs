@@ -46,9 +46,17 @@ internal sealed class UnderworksWholeRun
 
     /// <summary>What it had to go on when it stuck: rounds, the copier, and whoever is still up near it.</summary>
     private string State() =>
-        $"{string.Join("+", _sim.Weapons.Slots.Select(slot => $"{slot.Definition.Id}:{slot.Magazine}/{slot.Reserve}"))}, copier {(_sim.Devices.HasCopier ? "held" : "placed")}, "
+        $"{string.Join("+", _sim.Weapons.Slots.Select(slot => $"{slot.Definition.Id}:{slot.Magazine}/{slot.Reserve}"))}, copier {(_sim.Devices.HasCopier ? "held" : "placed")}, card {_sim.Devices.Card}, {Holder()}, "
         + string.Join("; ", _sim.Guards.All.Where(guard => !_sim.Figures.States[guard.Figure].IsDown && !_sim.Figures.States[guard.Figure].Absent && Vector3.Distance(_sim.Figures.States[guard.Figure].Position, _sim.Player.Position) < 45f)
             .Select(guard => $"{guard.Id} {guard.Mind} {guard.Drop} {_sim.Figures.States[guard.Figure].Position:0.0}"));
+
+    /// <summary>Where whoever has the card is, and how they are.</summary>
+    private string Holder()
+    {
+        GuardState holder = _sim.Guards.All.Single(guard => guard.Id == Underworks.CardHolder);
+        FigureState body = _sim.Figures.States[holder.Figure];
+        return $"holder {holder.Mind}{(body.IsDown ? " down" : string.Empty)}{(body.Absent ? " absent" : string.Empty)} at {body.Position:0.0}, card lies {string.Join(",", _sim.Devices.LooseCards.Select(card => card.Position.ToString("0.00", null)))}";
+    }
 
     private void After()
     {
@@ -140,7 +148,7 @@ internal sealed class UnderworksWholeRun
             return false;
         }
 
-        _bot.Hold(21f, () => false);
+        _bot.Hold(Underworks.CopySeconds + 1f, () => false);
         if (_sim.PlayerDead || !Go((260.8f, 66f)) || !Use(Underworks.Server, 1.1f, () => _sim.Mission.StateOf("plans") == ObjectiveState.Done))
         {
             return false;

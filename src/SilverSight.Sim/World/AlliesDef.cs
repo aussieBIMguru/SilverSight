@@ -73,7 +73,10 @@ public sealed record PartyDef(int Wave)
     /// <summary>The id of an objective: they set out once it is done. Null for none.</summary>
     public string? After { get; init; }
 
-    /// <summary>Seconds after <see cref="After"/> is done before they set out.</summary>
+    /// <summary>The id of a plant spot: they set out once something has been put on it, a copier say (UNDERWORKS). Null for none.</summary>
+    public string? AfterPlanting { get; init; }
+
+    /// <summary>Seconds after <see cref="After"/> is done, or <see cref="AfterPlanting"/>, before they set out.</summary>
     public float AfterSeconds { get; init; }
 
     /// <summary>What the screen says as they set out; empty says nothing.</summary>

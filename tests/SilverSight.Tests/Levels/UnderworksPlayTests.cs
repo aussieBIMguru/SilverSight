@@ -160,8 +160,55 @@ public sealed class UnderworksPlayTests
     {
         Vector3 before = Underworks.ServerAt with { X = Underworks.ServerAt.X - 1.1f, Y = Lower };
         UseAt(sim, before, Underworks.ServerAt, 2.5f);
-        Run(sim, Devices.CopierSeconds + 1f);
+        Run(sim, Underworks.CopySeconds + 1f);
         UseAt(sim, before, Underworks.ServerAt, 2f);
+    }
+
+    /// <summary>The copy is counted down on screen, and somebody comes at ten seconds and at twenty, through each of the two doors, and gets there (Gavin, 29 Dec 2026).</summary>
+    [Fact]
+    public void WhileThePlansAreCopied_TwoComeFromEachSide()
+    {
+        GameSim sim = Begin("agent", frozen: false);
+        foreach (GuardState guard in sim.Guards.All.Where(guard => guard.Def.Wave == 0))
+        {
+            PutDown(sim, guard.Id);
+        }
+
+        GuardState[] first = [.. sim.Guards.All.Where(guard => guard.Id.StartsWith("copy.planning", StringComparison.Ordinal))], second = [.. sim.Guards.All.Where(guard => guard.Id.StartsWith("copy.back", StringComparison.Ordinal) && guard.Def.From != "covert")];
+        Assert.Equal((2, 2), (first.Length, second.Length));
+
+        // Nobody comes for somebody who only stands there.
+        Vector3 before = Underworks.ServerAt with { X = Underworks.ServerAt.X - 1.1f, Y = Lower };
+        sim.Player.Place(sim.Level, before, -MathF.PI / 2f);
+        Run(sim, 12f);
+        Assert.Null(sim.Waiting);
+        Assert.All(first.Concat(second), guard => Assert.Equal(GuardMind.Reserve, guard.Mind));
+
+        double planted = 0.0, came = 0.0, cameToo = 0.0, done = 0.0;
+        bool[] near = new bool[2];
+        for (int i = 0; i < 60 * 45 && done == 0.0; i++)
+        {
+            sim.Step(PlayerCommand.Idle with { Buttons = planted == 0.0 ? CommandButtons.Use : CommandButtons.None }, Step);
+            sim.Vitals.Heal(100f);
+            if (planted == 0.0 && sim.Waiting is SilverSight.Sim.Countdown count)
+            {
+                planted = sim.Seconds;
+                Assert.Equal(GameSim.CopyLabel, count.Label);
+                Assert.Equal((int)Underworks.CopySeconds, count.Whole);
+            }
+
+            came = came == 0.0 && first.All(guard => guard.Mind != GuardMind.Reserve) ? sim.Seconds : came;
+            cameToo = cameToo == 0.0 && second.All(guard => guard.Mind != GuardMind.Reserve) ? sim.Seconds : cameToo;
+            near[0] |= first.Any(guard => sim.Figures.States[guard.Figure].Room == sim.Player.Room);
+            near[1] |= second.Any(guard => sim.Figures.States[guard.Figure].Room == sim.Player.Room);
+            done = sim.Messages.Contains("COPY FINISHED") ? sim.Seconds : 0.0;
+        }
+
+        Assert.InRange(came - planted, Underworks.CopyFirstSeconds - 0.1, Underworks.CopyFirstSeconds + 0.3);
+        Assert.InRange(cameToo - planted, Underworks.CopySecondSeconds - 0.1, Underworks.CopySecondSeconds + 0.3);
+        Assert.InRange(done - planted, Underworks.CopySeconds - 0.1, Underworks.CopySeconds + 0.1);
+        Assert.True(near[0] && near[1], $"in the room before it was done: planning {near[0]}, back {near[1]}");
+        Assert.Null(sim.Waiting);
     }
 
     /// <summary>Has a very good shot beat Sparrow, and nothing hurt them while they do.</summary>

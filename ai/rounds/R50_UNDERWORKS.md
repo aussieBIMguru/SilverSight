@@ -135,6 +135,17 @@ AIRPORT and PLANE themselves. Any checkpoint. Unmasking Sparrow.
 
 **The balance, by 48 whole runs each, before and after:** Secret 16 → 19, Agent 21 → 16; Covert 10 → 12 of 12. Sixteen runs were too few to go by, so the test now does 48. **Not heard:** the scream at its new volume. **Not seen:** any of it moving.
 
+**Gavin's second play, 29 Dec 2026:** "ok that was awesome", and one idea:
+
+| He said | Kind | What was done |
+|---|---|---|
+| "maybe make the data copier timed and theres a wave of 2 from the prior room and a wave of 2 from the side room at 10/20 seconds of the 30 second countdown maybe? the rooms a bit dull otherwise" | Design | A 30 s copy, counted down at the top of the screen; two men from the planning room at 10 s and two from behind the racks at 20 s (three on Covert), instead of the men who came as you walked up (D-418, `WhileThePlansAreCopied_TwoComeFromEachSide`) |
+| (found by the bots while testing it) | Bug | A guard who rolled to the edge of a drop could be left with only his heels on it, and walk off into it with his next step. The officer with the amber card did; the card stayed on the ledge. Guards who roll or are knocked now stop at the edge, in every level (`NobodyIsKnockedOverTheEdge`, seen to fail first) |
+
+**The balance after it, same 48 seeds:** Secret 19 → 19, Agent 16 → 10, Covert 12 → 10 of 12. Agent is now exactly at the least the test allows. The bots stand in the open by the server for the whole copy. **Not seen on screen:** the countdown and the two waves.
+
+The two men from the planning room are declared after the prisoners in `Underworks.People.cs`: a voice goes by a person's number, and putting them earlier left all three prisoners without their clips. 4,415 tests pass after this.
+
 ## Result
 
 Built unattended and reviewed three times (rules and bots; place, story and sound; dressing). `--bay underworks`, or the desk in a Debug build. Then played once by Gavin, and changed as he asked. 4,414 tests pass and one measurement is not run, by design; inside the drawing budget (worst views 2,772 shape and 8,186 flat triangles). Bots that never take cover finish it in one life 16 times in 48 (average, Agent), 19 in 48 (good, Secret) and 12 in 12 (near-perfect, Covert).

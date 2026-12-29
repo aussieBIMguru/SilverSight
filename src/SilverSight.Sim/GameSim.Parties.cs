@@ -68,6 +68,13 @@ public sealed partial class GameSim
                 after = Seconds >= _partyDue[i];
             }
 
+            // Or so long after something was planted. It may have been taken off again by then: they come all the same.
+            if (party.AfterPlanting is string spot && (_partyDue[i] > 0.0 || Devices.IsPlanted(spot)))
+            {
+                _partyDue[i] = _partyDue[i] > 0.0 ? _partyDue[i] : Seconds + party.AfterSeconds + 1e-3;
+                after = Seconds >= _partyDue[i];
+            }
+
             // Or a door they are to come through has come up far enough to get under (PartyDef.DoorUp).
             bool doorUp = false;
             if (party.DoorUp.Length == 3)

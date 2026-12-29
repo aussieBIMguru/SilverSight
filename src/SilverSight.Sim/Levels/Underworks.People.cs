@@ -17,8 +17,8 @@ public static partial class Underworks
     public const string CellKeeper = "guardroom.1", CardHolder = "great.officer", CellKey = "underworks.cell_key", CellLock = "cell.lock";
 
     /// <summary>The waves: who follows you in, who comes down where, who comes from behind, and who drops in on Sparrow's side.</summary>
-    private const int Welcome = SiegeDef.FirstWave, FirstRopes = Welcome + 1, RavineRopes = Welcome + 2, PumpParty = Welcome + 3, GreatRopes = Welcome + 4, FarRopes = Welcome + 5, ServerParty = Welcome + 6,
-        SparrowWave = Welcome + 7, SecondRound = Welcome + 8, ThirdRound = Welcome + 9, RavineLate = Welcome + 10;
+    private const int Welcome = SiegeDef.FirstWave, FirstRopes = Welcome + 1, RavineRopes = Welcome + 2, PumpParty = Welcome + 3, GreatRopes = Welcome + 4, FarRopes = Welcome + 5, CopyFirst = Welcome + 6,
+        SparrowWave = Welcome + 7, SecondRound = Welcome + 8, ThirdRound = Welcome + 9, RavineLate = Welcome + 10, CopySecond = Welcome + 11;
 
     private const float FaceNorth = 0f, FaceWest = 90f, FaceSouth = 180f, FaceEast = -90f;
 
@@ -139,7 +139,9 @@ public static partial class Underworks
         Man(b, "planning.1", Planning, 249f, 58.4f, FaceWest);
         Man(b, "planning.2", Planning, 249.4f, 71.6f, FaceWest, new GuardDef() { From = FromSecret });
         Man(b, "servers.1", Servers, 264.4f, 73.4f, FaceNorth, new GuardDef() { Health = EliteHealth }, Elite);
-        Squad(b, "party.servers", ServersBack, 257.4f, 80f, ServerParty, agent, agent, FromCovert);
+
+        // Two from the room at the side while the plans are copied (Gavin, 29 Dec 2026); two come from the room before, below.
+        Squad(b, "copy.back", ServersBack, 257.4f, 80f, CopySecond, agent, agent, FromCovert);
 
         BuildArenaPeople(b);
 
@@ -147,6 +149,9 @@ public static partial class Underworks
         b.Held(Prisoners[0], Stores, new Vector3(72.6f, UpperY, 19.9f), FaceWest, "coat_man", null, shaken with { Name = "THE SURVEYOR", Says = "I only measured it. I only ever measured it." });
         b.Held(Prisoners[1], Cell, new Vector3(124.4f, UpperY, 18.9f), FaceSouth, "crew", null, shaken with { Name = "THE PLUMBER", Says = "Is it over? Which way's up?" });
         b.Held(Prisoners[2], Lab, LabSeat, FaceWest, "prisoner", null, shaken with { Name = "THE ARCHITECT", Says = "Who is that? Oh. Oh, it's light.", UntilFreedWears = "prisoner_hooded" });
+
+        // After the prisoners: somebody's voice goes by their number, and theirs are recorded.
+        Squad(b, "copy.planning", Planning, 249.9f, 62.2f, CopyFirst, agent, agent);
     }
 
     /// <summary>Where the third of them is kept.</summary>

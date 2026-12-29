@@ -63,7 +63,11 @@ public sealed class UnderworksReviewTests
             sim.Figures.Place(figure, brink, 0f, sim.Level.FindRoom(brink + Vector3.UnitY * 0.5f, -1));
             sim.Guards.OnBlast(figure, brink + Vector3.UnitX * 2f, died: false, sim.Events);
             Run(sim, 0.6f);
-            Assert.True(BodyOf(sim, Underworks.CardHolder).Position.Y > Lower - 0.5f, $"he went over, to {BodyOf(sim, Underworks.CardHolder).Position}");
+            FigureState body = BodyOf(sim, Underworks.CardHolder);
+            Assert.True(body.Position.Y > Lower - 0.5f, $"he went over, to {body.Position}");
+
+            // Nor left with his heels on the brink and the rest of him over the drop: his next step took him down it.
+            Assert.DoesNotContain(Built.Rooms[body.Room].Def.Id, Underworks.Chasms);
         }
     }
 
