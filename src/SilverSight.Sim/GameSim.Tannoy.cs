@@ -30,6 +30,7 @@ public sealed partial class GameSim
     private Queue<string>? _radioWaiting;
     private string? _cutsIn;
     private double _cutInAt;
+    private bool _sceneHasAir;
 
     /// <summary>Where the radio takes turns (<see cref="MissionDef.RadioTakesTurns"/>), keeps back what this step put on it until the air is clear, and lets the next one go when it is.</summary>
     /// <param name="from">How many messages there were when the step began.</param>
@@ -56,6 +57,8 @@ public sealed partial class GameSim
             }
         }
 
+        HushForTheScene();
+
         // What has stopped being true while it waited is not said at all.
         while (_radioWaiting.Count > 0 && NoLongerTrue(_radioWaiting.Peek()))
         {
@@ -67,6 +70,46 @@ public sealed partial class GameSim
         {
             Messages.Add(_radioWaiting.Dequeue());
         }
+    }
+
+    /// <summary>
+    /// The air is kept for a duel's scene while it plays: it runs to a clock, and lines still waiting from the rooms before
+    /// pushed its own along until the last of them was said in the middle of the fight (UNDERWORKS, first review).
+    /// </summary>
+    private void HushForTheScene()
+    {
+        if (!DuelScene || _radioWaiting is null)
+        {
+            _sceneHasAir = false;
+            return;
+        }
+
+        // Whoever is speaking as it begins is spoken over at once.
+        _cutInAt = _sceneHasAir ? _cutInAt : Math.Min(_cutInAt, Seconds);
+        _sceneHasAir = true;
+        for (int left = _radioWaiting.Count; left > 0; left--)
+        {
+            string waiting = _radioWaiting.Dequeue();
+            if (OfTheScene(waiting))
+            {
+                _radioWaiting.Enqueue(waiting);
+            }
+        }
+    }
+
+    /// <summary>Whether a line is one of those said in the room the duel is in.</summary>
+    private bool OfTheScene(string waiting)
+    {
+        string[] rooms = Level.Def.Mission?.Duel?.Rooms ?? [];
+        foreach (RadioCueDef cue in Level.Def.Mission?.Cues ?? [])
+        {
+            if (cue.Rooms.Length > 0 && rooms.AsSpan().Contains(cue.Rooms[0]) && waiting.AsSpan(Mission.RadioPrefix.Length).Equals(cue.Line, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Whether a line waiting its turn is a cue that would no longer be given: what it asks for has been done or taken since.</summary>

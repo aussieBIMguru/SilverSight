@@ -7,6 +7,7 @@ using SilverSight.Sim.Input;
 using SilverSight.Sim.Levels;
 using SilverSight.Sim.Missions;
 using SilverSight.Sim.Player;
+using SilverSight.Sim.Weapons;
 using SilverSight.Sim.World;
 using SilverSight.Tests.Support;
 using Xunit.Abstractions;
@@ -137,7 +138,7 @@ public sealed class UnderworksDuelTests(ITestOutputHelper output)
             bool beaten = sim.Mission.StateOf("sparrow") == ObjectiveState.Done;
             Interlocked.Add(ref won, beaten ? 1 : 0);
             Interlocked.Add(ref fromSparrow, aimed);
-            ends[n] = $"{(beaten ? "won" : sim.PlayerDead ? "died" : "ran out of time")} after {sim.Seconds:0} s, round {sim.DuelRound}, health {sim.Vitals.Health:0}+{sim.Vitals.Armour:0}; Sparrow fired {shots}, {aimed} of them to hit";
+            ends[n] = $"{(beaten ? "won" : sim.PlayerDead ? "died" : "ran out of time")} after {sim.Seconds:0} s, round {sim.DuelRound}, health {sim.Vitals.Health:0}+{sim.Vitals.Armour:0}, {sim.Weapons.Slots.Where(slot => slot.Definition.Kind == WeaponKind.Gun).Sum(slot => slot.Magazine + slot.Reserve)} rounds left; Sparrow fired {shots}, {aimed} of them to hit";
         });
 
         output.WriteLine($"{clearance}/{player}: {won} of {fights}\n  {string.Join("\n  ", ends)}");

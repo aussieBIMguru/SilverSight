@@ -111,6 +111,7 @@ public sealed class UnderworksPlayTests
         Assert.True(sim.State.DoorLocked[DoorAt(Underworks.ReadyDoor)]);
         CopyThePlans(sim);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("plans"));
+        Run(sim, Underworks.ReadyDoorSeconds);
         Assert.False(sim.State.DoorLocked[DoorAt(Underworks.ReadyDoor)]);
 
         // A vest before Sparrow, on every clearance (Gavin, 29 Dec 2026), and it is the only one there is on the hardest.

@@ -73,7 +73,7 @@ public static partial class Underworks
 
         // The first cavern.
         Man(b, "first.1", FirstWest, 36.5f, 9f, FaceWest);
-        Man(b, "first.2", FirstEast, 47f, 13f, FaceWest);
+        Man(b, "first.2", FirstEast, 47f, 13f, FaceWest, new GuardDef() { From = FromSecret });
         Man(b, "first.3", FirstEast, 52.4f, 0.5f, FaceWest, new GuardDef() { From = FromCovert });
         Man(b, "shelf.1", FirstShelf, 46f, -7f, FaceWest);
         Squad(b, "rope.first", "first.nook", 32f, 15.6f, FirstRopes, agent, agent, FromCovert);
@@ -83,7 +83,7 @@ public static partial class Underworks
         // The finished rooms.
         Man(b, "hall.1", HallSouth, 58.4f, 23f, FaceNorth, round: [(58.4f, 16f, FaceNorth)]);
         Man(b, "bunks.1", Bunks, 72f, 9.4f, FaceWest);
-        Man(b, "bunks.2", Bunks, 66.6f, 4.4f, FaceWest, new GuardDef() { From = FromSecret });
+        Man(b, "bunks.2", Bunks, 66.6f, 4.4f, FaceWest, new GuardDef() { From = FromCovert });
         Man(b, "stores.1", Stores, 64f, 18f, FaceNorth);
         Man(b, "relay.1", RelayRoom, 53f, 27.4f, FaceEast, pistol);
         Man(b, "growing.1", Growing, 69f, 30.6f, FaceWest);
@@ -104,7 +104,7 @@ public static partial class Underworks
         // Where people are kept.
         Man(b, "block.1", CellBlock, 134f, 25.6f, FaceWest, round: [(124f, 26f, FaceWest)]);
         Man(b, CellKeeper, GuardRoom, 129f, 32.6f, FaceNorth);
-        Man(b, "guardroom.2", GuardRoom, 123f, 31.4f, FaceNorth, new GuardDef() { From = FromSecret });
+        Man(b, "guardroom.2", GuardRoom, 123f, 31.4f, FaceNorth, new GuardDef() { From = FromCovert });
         Man(b, "lab.1", Lab, 145f, 27.8f, FaceWest, officer, Staff);
         b.Carried(CellKey, CellKeeper, ItemKind.Key);
 
@@ -113,17 +113,17 @@ public static partial class Underworks
         Man(b, "pumps.2", Pumps, 152.6f, 69f, FaceNorth);
         Man(b, "generators.1", Generators, 170f, 60.6f, FaceWest);
         Man(b, "generators.2", Generators, 160.4f, 75f, FaceNorth, new GuardDef() { From = FromSecret });
-        Squad(b, "party.pumps", PumpHole, 124f, 62.4f, PumpParty, agent, agent, FromSecret);
+        Squad(b, "party.pumps", PumpHole, 124f, 62.4f, PumpParty, agent, agent, FromCovert);
 
         // The great cavern.
         Man(b, "great.1", GreatNear, 189.4f, 57f, FaceWest);
         Man(b, "great.2", GreatIsland, 206f, 72.6f, FaceWest);
-        Man(b, "great.3", GreatFar, 218.4f, 61f, FaceWest);
-        Man(b, "great.ledge.1", GreatLedge, 203f, 42.8f, FaceSouth, new GuardDef() { From = FromSecret });
+        Man(b, "great.3", GreatFar, 218.4f, 61f, FaceWest, new GuardDef() { From = FromSecret });
+        Man(b, "great.ledge.1", GreatLedge, 203f, 42.8f, FaceSouth, new GuardDef() { From = FromCovert });
         Man(b, "great.ledge.2", GreatLedge, 211f, 42.8f, FaceSouth, new GuardDef() { From = FromCovert });
         Man(b, CardHolder, GreatFar, 221.6f, 76f, FaceWest, officer with { Carries = CardLevel.Amber, Health = EliteHealth }, Elite);
-        Squad(b, "rope.great", "great.landing", 216.7f, 41.4f, GreatRopes, agent, agent, FromSecret, FromCovert);
-        Squad(b, "rope.far", GreatLedge, 206f, 41f, FarRopes, agent, FromSecret, FromCovert);
+        Squad(b, "rope.great", "great.landing", 216.7f, 41.4f, GreatRopes, agent, agent, FromCovert, FromCovert);
+        Squad(b, "rope.far", GreatLedge, 206f, 41f, FarRopes, agent, FromCovert);
         foreach ((string id, string room, float x, float z) in ((string, string, float, float)[])[("great.rope.1", "great.pit.n", 199f, 51f), ("great.rope.2", "great.pit.s", 197f, 82f), ("great.rope.3", "great.pit.n", 211f, 53f), ("great.rope.4", "great.pit.s", 211f, 82f)])
         {
             Pad(b, id, room, x, z, FaceSouth);
@@ -138,7 +138,7 @@ public static partial class Underworks
         Man(b, "planning.1", Planning, 249f, 58.4f, FaceWest);
         Man(b, "planning.2", Planning, 249.4f, 71.6f, FaceWest, new GuardDef() { From = FromSecret });
         Man(b, "servers.1", Servers, 264.4f, 73.4f, FaceNorth, new GuardDef() { Health = EliteHealth }, Elite);
-        Squad(b, "party.servers", ServersBack, 257.4f, 80f, ServerParty, agent, agent, FromSecret, FromCovert);
+        Squad(b, "party.servers", ServersBack, 257.4f, 80f, ServerParty, agent, agent, FromCovert);
 
         BuildArenaPeople(b);
 
@@ -171,16 +171,18 @@ public static partial class Underworks
             Pad(b, SparrowBacks[i], ArenaFar, x + SparrowBlockDeep + 0.7f, z + SparrowBlockWide / 2f, FaceWest);
         }
 
-        Pad(b, SparrowWays[0], AlcoveNorth, 322.6f, 47.6f, FaceWest);
-        Pad(b, SparrowWays[1], AlcoveSouth, 322.6f, 90.4f, FaceWest);
+        // Behind the wall of each alcove, so that nobody on our side of the drop can watch Sparrow stand there.
+        Pad(b, SparrowWays[0], AlcoveNorth, 318.6f, 48.4f, FaceWest);
+        Pad(b, SparrowWays[1], AlcoveSouth, 318.6f, 89.6f, FaceWest);
         Pad(b, "sparrow.enters", ArenaFar, 305.6f, 67.4f, FaceWest);
         b.Guard(Sparrow, ArenaFar, new Vector3(322.8f, LowerY, 67.4f), FaceWest, new GuardDef(GuardKind.Officer, Wave: SparrowWave, Hidden: true) { Gun = "halden_s" }, "sparrow_masked");
 
-        // Whoever drops in on that side: two a round, and more as the clearance rises.
-        Pad(b, "arena.land.1", ArenaFar, 313f, 57.4f, FaceWest);
-        Pad(b, "arena.land.2", ArenaFar, 313f, 79.4f, FaceWest);
-        Pad(b, "arena.land.3", ArenaFar, 316f, 68f, FaceWest);
-        Squad(b, "round.two", AlcoveNorth, 315f, 50f, SecondRound, "agent", "agent", FromSecret, FromCovert);
-        Squad(b, "round.three", AlcoveSouth, 315f, 87.4f, ThirdRound, "agent", "agent", "agent", FromSecret, FromCovert);
+        // Whoever drops in on that side: one in the second round and two in the third, and more as the clearance rises.
+        // They come down at the edge, in front of the blocks: from behind them they never saw anybody who stood back from the drop.
+        Pad(b, "arena.land.1", ArenaFar, 305.3f, 60.6f, FaceWest);
+        Pad(b, "arena.land.2", ArenaFar, 305.3f, 75f, FaceWest);
+        Pad(b, "arena.land.3", ArenaFar, 305.4f, 68f, FaceWest);
+        Squad(b, "round.two", AlcoveNorth, 315f, 47.6f, SecondRound, "agent", FromSecret, FromCovert);
+        Squad(b, "round.three", AlcoveSouth, 315f, 88.4f, ThirdRound, "agent", "agent", FromSecret, FromCovert);
     }
 }

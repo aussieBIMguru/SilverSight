@@ -19,6 +19,9 @@ public sealed partial class Guards
     /// <summary>How quickly a knock from a hit is paid out as movement: this share of what is left, each second.</summary>
     private const float KnockPerSecond = 12f;
 
+    /// <summary>How far down a floor has to be before nobody is shoved, or rolls, over the edge on to it, in metres: more than a crate or a dock is high.</summary>
+    public const float KnockDropMetres = 2f;
+
     /// <summary>The most points of his path he can tick off in one step: they are never that close together in practice.</summary>
     private const int MostPointsAStep = 3;
 
@@ -70,6 +73,7 @@ public sealed partial class Guards
         guard.Knock -= knock;
 
         Vector2 plan = from + velocity * stepSeconds + knock;
+        bool shoved = knock != default;
         if (guard.SqueezeLeft > 0f)
         {
             guard.SqueezeLeft -= stepSeconds;
@@ -81,6 +85,7 @@ public sealed partial class Guards
             // then stood him on the far side of it (SAFEHOUSE's barred street door, first review).
             Vector2 push = KeepApart(guard.Figure, plan) - plan;
             float pushed = push.Length();
+            shoved |= pushed > 0f;
             plan += pushed > MostPushAStep ? push * (MostPushAStep / pushed) : push;
         }
 
@@ -93,6 +98,15 @@ public sealed partial class Guards
             // Never leave the level: stay where he was.
             plan = from;
             room = body.Room;
+        }
+
+        // Nor is he shoved off an edge: he gets his footing on the brink. He would have sunk to the bottom of a chasm as if
+        // on a lift, and taken with him whatever he carried (UNDERWORKS' only keycard).
+        if (shoved && body.Position.Y - FloorUnder(plan, body.Position.Y, room) > KnockDropMetres)
+        {
+            plan = from;
+            room = body.Room;
+            guard.Knock = default;
         }
 
         float y = Approach(body.Position.Y, FloorUnder(plan, body.Position.Y, room), Tuning.ClimbSpeed * stepSeconds);

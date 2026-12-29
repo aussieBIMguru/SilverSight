@@ -232,6 +232,15 @@ public sealed partial class Devices
     private Vector3[] _itemAt = [];
     private int[] _itemCarrier = [];
 
+    /// <summary>When there is another in place of each item taken; 0 for never.</summary>
+    private double[] _itemBackAt = [];
+
+    /// <summary>
+    /// Where each guard last stood on ground that can be stood on: what he had on him lies there, wherever he ends up.
+    /// A card at the bottom of a chasm is no use to anybody.
+    /// </summary>
+    private Vector3[] _footing = [];
+
     /// <summary>True while a guard still has an item on him: it is not in the level to be seen or taken.</summary>
     public bool ItemHeld(int item) => item >= 0 && item < _itemCarrier.Length && _itemCarrier[item] >= 0;
 
@@ -244,6 +253,13 @@ public sealed partial class Devices
         IReadOnlyList<ItemDef> items = _level.Def.Items;
         _itemAt = new Vector3[items.Count];
         _itemCarrier = new int[items.Count];
+        _itemBackAt = new double[items.Count];
+        _footing = new Vector3[_guards.All.Count];
+        for (int g = 0; g < _footing.Length; g++)
+        {
+            _footing[g] = _guards.BodyOf(g).Position;
+        }
+
         for (int i = 0; i < items.Count; i++)
         {
             _itemAt[i] = items[i].Position;
@@ -255,6 +271,19 @@ public sealed partial class Devices
         }
     }
 
+    private bool Deadly(int room) =>
+        room < 0 || (_level.Def.DeadlyFloors is DeadlyFloorDef deadly && Array.IndexOf(deadly.Rooms, _level.Rooms[room].Def.Id) >= 0);
+
+    /// <summary>Notes where everybody stands, but for whoever is over, or down in, a floor that kills.</summary>
+    private void NoteFooting()
+    {
+        for (int g = 0; g < _footing.Length; g++)
+        {
+            FigureState body = _guards.BodyOf(g);
+            _footing[g] = Deadly(body.Room) ? _footing[g] : body.Position;
+        }
+    }
+
     /// <summary>A guard who had something on him and has gone down leaves it lying by him.</summary>
     private void DropItemsOfFallenGuards()
     {
@@ -262,16 +291,30 @@ public sealed partial class Devices
         {
             if (_itemCarrier[i] >= 0 && _guards.All[_itemCarrier[i]].Mind == GuardMind.Down)
             {
-                Vector3 fell = _guards.BodyOf(_itemCarrier[i]).Position;
+                Vector3 fell = _footing[_itemCarrier[i]];
                 _itemAt[i] = fell - DroppedCardOffset with { Y = 0f };
                 _itemCarrier[i] = -1;
             }
         }
     }
 
-    /// <summary>Walking over an item takes it.</summary>
-    private void PickUp(Vector3 feet, List<SimEvent> events, List<string> messages)
+    /// <summary>Another in place of whatever is due back (<see cref="ItemDef.BackAfterSeconds"/>), but never under the player's hand.</summary>
+    private void PutBackItems(Vector3 feet, double seconds)
     {
+        for (int i = 0; i < _itemBackAt.Length; i++)
+        {
+            if (_itemBackAt[i] > 0.0 && seconds >= _itemBackAt[i] && !InPickUpReach(_itemAt[i] - feet))
+            {
+                _itemBackAt[i] = 0.0;
+                _itemTaken[i] = false;
+            }
+        }
+    }
+
+    /// <summary>Walking over an item takes it.</summary>
+    private void PickUp(Vector3 feet, double seconds, List<SimEvent> events, List<string> messages)
+    {
+        NoteFooting();
         DropItemsOfFallenGuards();
         for (int i = 0; i < _itemTaken.Length; i++)
         {
@@ -282,6 +325,7 @@ public sealed partial class Devices
             }
 
             _itemTaken[i] = true;
+            _itemBackAt[i] = item.BackAfterSeconds > 0f ? seconds + item.BackAfterSeconds : 0.0;
             Give(item.Kind, item.Card, item.Kind == ItemKind.Weapon ? item.Weapon : item.Id);
             events.Add(new SimEvent(SimEventKind.ItemPickedUp, i, _itemAt[i], Detail: (int)item.Kind));
             messages.Add(TakenMessage(item));
@@ -338,7 +382,7 @@ public sealed partial class Devices
             if (!_cardDropped[i] && guard.Def.Carries != CardLevel.None && guard.Mind == GuardMind.Down)
             {
                 _cardDropped[i] = true;
-                _looseCards.Add((guard.Def.Carries, _guards.BodyOf(i).Position + DroppedCardOffset));
+                _looseCards.Add((guard.Def.Carries, _footing[i] + DroppedCardOffset));
             }
         }
     }

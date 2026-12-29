@@ -794,7 +794,8 @@
         "Card": "Blue",
         "Weapon": null,
         "CarriedBy": null,
-        "OnEveryClearance": false
+        "OnEveryClearance": false,
+        "BackAfterSeconds": 0
       }
     ],
     "Lasers": [],

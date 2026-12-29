@@ -82,6 +82,19 @@ AIRPORT and PLANE themselves. Any checkpoint. Unmasking Sparrow.
   - **Found on the way:** Quill's line about the airport would have been said in Hask's voice, as the objective had no voice of its own (`Voices.SpokenBy`). One man for the ropes stood outside his room and was silently left out; `UnderworksTests` now looks at the built level's problems too.
   - 4,387 pass, 1 not run by design. Drawing: worst view 3,276 shape and 7,738 flat triangles, inside the budget.
   - **Seen, in stills:** most rooms, the scene, Sparrow's mask, a man on a rope, one falling, the way out, the wood. **Not seen:** the bag coming off, the secret door opening, the level in motion. **Not heard:** any of it, music, voices and scream alike; only measured.
+- **P4, 29 Dec 2026: the first hostile review (rules, bots and fairness).** Seven faults, all fixed, each with a test that fails on the code before it (`UnderworksReviewTests`):
+
+  | Found | Fixed |
+  |---|---|
+  | The officer with the only card could be knocked down the chasm, and the mission with him | Nobody is shoved over a drop; what a guard carried lies where he last stood on safe ground |
+  | Sparrow's helpers saw nobody who stood back from the edge | They land at the edge; one in the second round on Agent, two in the third |
+  | In one life the level was close to unwinnable (8 in 48 on Agent, 3 in 48 on Secret) | Fewer people, rope men aim worse, a vest at the entry post in place of the lobby's |
+  | Going straight in after the copy put the scene's last line in the middle of the fight | The scene has the air to itself, and the door waits 8 s |
+  | Sparrow could be watched standing "gone" in an alcove | A wall of rock across each |
+  | Ropes came down while you were still on the open bridge | They wait for the rock |
+  | You could run dry on Sparrow, with no way to win or lose | Two guns on your side, which come back |
+
+  The whole level in one life is now a test (`UnderworksWholeTests`): last measured at 8 in 16 on Agent (average), 4 in 16 on Secret (good), 10 in 12 on Covert (near-perfect).
 
 ## Feedback
 

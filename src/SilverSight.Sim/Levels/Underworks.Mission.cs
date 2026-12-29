@@ -28,8 +28,14 @@ public static partial class Underworks
     /// <summary>Seconds from Sparrow's going to the door in the rock, and from the door to what is said of it.</summary>
     public const float DoorSeconds = 1.6f, DoorTalkSeconds = 4f;
 
+    /// <summary>Seconds from the plans being taken to the way on opening: long enough for what they are to be heard. A first guess.</summary>
+    public const float ReadyDoorSeconds = 8f;
+
+    /// <summary>Seconds until there is another gun where one was taken from in the arena. A first guess.</summary>
+    public const float SpareGunSeconds = 25f;
+
     /// <summary>What the fight is made of: how many guards Sparrow is worth, and how seldom one of Sparrow's shots is meant to land. First guesses.</summary>
-    public const float SparrowHealthScale = 1.5f, SparrowHitScale = 0.05f, SparrowOutAfterSeconds = 9f;
+    public const float SparrowHealthScale = 1.3f, SparrowHitScale = 0.05f, SparrowOutAfterSeconds = 9f;
 
     private const string PlansFound = "Eaglet, this is bad. Very bad. Their next target is an airport.";
 
@@ -42,10 +48,10 @@ public static partial class Underworks
         b.Device(new DeviceDef { Id = Server, Room = Servers, Position = ServerAt, Kind = DeviceKind.PlantSpot, Plant = ItemKind.Copier, Holds = Plans, Needed = true, Armoured = true });
 
         b.Item(BedList, Bunks, new Vector3(73.4f, UpperY + 0.84f, 3.7f), ItemKind.Quest);
+        b.Item("entry.vest", Entry, new Vector3(19.4f, UpperY, 4.4f), ItemKind.Armour);
         b.Item("stores.vest", Stores, new Vector3(62f, UpperY, 13.4f), ItemKind.Armour);
         b.Item("guardroom.vest", GuardRoom, new Vector3(131f, UpperY, 34.2f), ItemKind.Armour);
         b.Item("generators.vest", Generators, new Vector3(172.8f, LowerY, 76.6f), ItemKind.Armour);
-        b.Item("lobby.vest", Lobby, new Vector3(235.2f, LowerY, 73.2f), ItemKind.Armour);
         b.Weapon("guardroom.rifle", GuardRoom, new Vector3(122.4f, UpperY + 0.8f, 34.4f), "kolt_varga_74");
         b.Weapon("lobby.krieg", Lobby, new Vector3(225.4f, LowerY, 73.2f), "krieg");
 
@@ -53,6 +59,10 @@ public static partial class Underworks
         b.Add(new ItemDef("ready.vest", Ready, new Vector3(272.6f, LowerY + 0.95f, 60.9f), ItemKind.Armour) { OnEveryClearance = true });
         b.Weapon("ready.rifle", Ready, new Vector3(274.4f, LowerY + 0.95f, 60.9f), "kolt_varga_74");
         b.Weapon("ready.krieg", Ready, new Vector3(276f, LowerY + 0.95f, 60.9f), "krieg");
+
+        // And one at either end of our side of the arena, with another after it: a poor shot ran dry in the third round, and could then neither win nor lose.
+        b.Add(new ItemDef("arena.rifle", ArenaNear, new Vector3(281f, LowerY, 54.4f), ItemKind.Weapon, Weapon: "kolt_varga_74") { BackAfterSeconds = SpareGunSeconds });
+        b.Add(new ItemDef("arena.krieg", ArenaNear, new Vector3(281.4f, LowerY, 84f), ItemKind.Weapon, Weapon: "krieg") { BackAfterSeconds = SpareGunSeconds });
     }
 
     private static RadioCueDef Hask(string line) => new(line) { Caption = "HASK" };
@@ -139,13 +149,13 @@ public static partial class Underworks
         Drops =
         [
             new DropDef(FirstRopes, [new DropLine("land.first.1", UpperY + 10.9f), new DropLine("land.first.2", UpperY + 10.9f)]) { Box = [41f, -5f, 56f, 18f], Message = "ROPES!" },
-            new DropDef(RavineRopes, [Hangs("ravine.rope.1", UpperY + 13.9f, UpperY + 0.8f), Hangs("ravine.rope.2", UpperY + 13.9f, UpperY + 1.6f)]) { Box = [93f, 22f, 101f, 32f], Message = "THEY ARE HANGING OVER THE DROP" },
-            new DropDef(RavineLate, [Hangs("ravine.rope.3", UpperY + 13.9f, UpperY + 1.8f), Hangs("ravine.rope.4", UpperY + 13.9f, UpperY + 0.6f)]) { Box = [103f, 22f, 118f, 36f] },
+            new DropDef(RavineRopes, [Hangs("ravine.rope.1", UpperY + 13.9f, UpperY + 0.8f), Hangs("ravine.rope.2", UpperY + 13.9f, UpperY + 1.6f)]) { Box = [94.6f, 22f, 101f, 32f], Message = "THEY ARE HANGING OVER THE DROP" },
+            new DropDef(RavineLate, [Hangs("ravine.rope.3", UpperY + 13.9f, UpperY + 1.8f), Hangs("ravine.rope.4", UpperY + 13.9f, UpperY + 0.6f)]) { Box = [111.6f, 18f, 118f, 36f] },
             new DropDef(GreatRopes, [Hangs("great.rope.1", LowerY + 19.9f, LowerY + 1.4f), Hangs("great.rope.2", LowerY + 19.9f, LowerY + 0.8f), Hangs("great.rope.3", LowerY + 19.9f, LowerY + 2.4f), Hangs("great.rope.4", LowerY + 19.9f, LowerY + 1.4f)])
             {
-                Box = [193f, 57f, 208f, 75f], Message = "THEY ARE HANGING OVER THE DROP",
+                Box = [200.6f, 57f, 208f, 75f], Message = "THEY ARE HANGING OVER THE DROP",
             },
-            new DropDef(FarRopes, [new DropLine("land.far.1", LowerY + 13.9f), new DropLine("land.far.2", LowerY + 13.9f)]) { Box = [209f, 57f, 224f, 84f], Message = "ROPES, ON THE FAR SIDE" },
+            new DropDef(FarRopes, [new DropLine("land.far.1", LowerY + 13.9f), new DropLine("land.far.2", LowerY + 13.9f)]) { Box = [216.6f, 50f, 224f, 84f], Message = "ROPES, ON THE FAR SIDE" },
             ArenaRopes(SecondRound), ArenaRopes(ThirdRound),
         ],
         Duel = new DuelDef(Sparrow)
@@ -163,7 +173,7 @@ public static partial class Underworks
         },
         Unlocks =
         [
-            new UnlockDef("plans", ReadyDoor, LowerY) { Opens = true, Message = "THE FAR DOOR IS OPEN" },
+            new UnlockDef("plans", ReadyDoor, LowerY) { AfterSeconds = ReadyDoorSeconds, Opens = true, Message = "THE FAR DOOR IS OPEN" },
             new UnlockDef("sparrow", SecretDoor, LowerY) { AfterSeconds = DoorSeconds, Opens = true, Message = "THE ROCK ON YOUR RIGHT IS OPENING" },
         ],
         Cues = Cues,

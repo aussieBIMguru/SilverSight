@@ -215,6 +215,10 @@ public static partial class Underworks
             b.Prop($"arena.block.{i + 1}.cap", ArenaFar, new Vector3(x - 0.06f, LowerY + SparrowBlockHigh, z - 0.06f), new Vector3(x + SparrowBlockDeep + 0.06f, LowerY + SparrowBlockHigh + 0.12f, z + SparrowBlockWide + 0.06f), "hazard_stripes", 0.8f);
         }
 
+        // A wall of rock across most of each alcove: in at the far end, and out of sight.
+        b.Prop("arena.alcove.n", AlcoveNorth, new Vector3(314f, LowerY, 51.4f), new Vector3(321.6f, LowerY + 4f, 52f), Stone, 3f);
+        b.Prop("arena.alcove.s", AlcoveSouth, new Vector3(314f, LowerY, 86f), new Vector3(321.6f, LowerY + 4f, 86.6f), Stone, 3f);
+
         Boulder(b, ArenaFar, 311.4f, 59.6f, 1.3f, 1.7f, 1.2f, 10f);
         Boulder(b, ArenaFar, 311.6f, 74.6f, 1.3f, 1.7f, 1.2f, -10f);
         Boulder(b, ArenaFar, 311.2f, 82.6f, 1.3f, 1.7f, 1.2f, 5f);

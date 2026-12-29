@@ -147,7 +147,8 @@ public sealed partial class Devices
         in PlayerSeen player, bool useHeld, bool usePressed, float stepSeconds, double seconds, List<SimEvent> events, List<string> messages)
     {
         _playerRoom = player.Room;
-        PickUp(player.Feet, events, messages);
+        PutBackItems(player.Feet, seconds);
+        PickUp(player.Feet, seconds, events, messages);
         DropCardsOfFallenGuards();
         Watch(player, stepSeconds, seconds, events);
         RestoreBreakers(stepSeconds, messages);

@@ -8443,7 +8443,8 @@
         "Card": "None",
         "Weapon": null,
         "CarriedBy": null,
-        "OnEveryClearance": false
+        "OnEveryClearance": false,
+        "BackAfterSeconds": 0
       },
       {
         "Id": "wing.card.blue",
@@ -8453,7 +8454,8 @@
         "Card": "Blue",
         "Weapon": null,
         "CarriedBy": null,
-        "OnEveryClearance": false
+        "OnEveryClearance": false,
+        "BackAfterSeconds": 0
       },
       {
         "Id": "wing.decoder",
@@ -8463,7 +8465,8 @@
         "Card": "None",
         "Weapon": null,
         "CarriedBy": null,
-        "OnEveryClearance": false
+        "OnEveryClearance": false,
+        "BackAfterSeconds": 0
       },
       {
         "Id": "wing.key.closet",
@@ -8473,7 +8476,8 @@
         "Card": "None",
         "Weapon": null,
         "CarriedBy": null,
-        "OnEveryClearance": false
+        "OnEveryClearance": false,
+        "BackAfterSeconds": 0
       },
       {
         "Id": "wing.card.amber",
@@ -8483,7 +8487,8 @@
         "Card": "Amber",
         "Weapon": null,
         "CarriedBy": null,
-        "OnEveryClearance": false
+        "OnEveryClearance": false,
+        "BackAfterSeconds": 0
       },
       {
         "Id": "wing.card.red",
@@ -8493,7 +8498,8 @@
         "Card": "Red",
         "Weapon": null,
         "CarriedBy": null,
-        "OnEveryClearance": false
+        "OnEveryClearance": false,
+        "BackAfterSeconds": 0
       },
       {
         "Id": "wing.kit.bug",
@@ -8503,7 +8509,8 @@
         "Card": "None",
         "Weapon": null,
         "CarriedBy": null,
-        "OnEveryClearance": false
+        "OnEveryClearance": false,
+        "BackAfterSeconds": 0
       },
       {
         "Id": "wing.kit.tracker",
@@ -8513,7 +8520,8 @@
         "Card": "None",
         "Weapon": null,
         "CarriedBy": null,
-        "OnEveryClearance": false
+        "OnEveryClearance": false,
+        "BackAfterSeconds": 0
       },
       {
         "Id": "wing.kit.copier",
@@ -8523,7 +8531,8 @@
         "Card": "None",
         "Weapon": null,
         "CarriedBy": null,
-        "OnEveryClearance": false
+        "OnEveryClearance": false,
+        "BackAfterSeconds": 0
       },
       {
         "Id": "wing.kit.charge",
@@ -8533,7 +8542,8 @@
         "Card": "None",
         "Weapon": null,
         "CarriedBy": null,
-        "OnEveryClearance": false
+        "OnEveryClearance": false,
+        "BackAfterSeconds": 0
       },
       {
         "Id": "wing.code.safe",
@@ -8543,7 +8553,8 @@
         "Card": "None",
         "Weapon": null,
         "CarriedBy": null,
-        "OnEveryClearance": false
+        "OnEveryClearance": false,
+        "BackAfterSeconds": 0
       }
     ],
     "Lasers": [

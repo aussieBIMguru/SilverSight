@@ -16,6 +16,9 @@ public sealed partial class Guards
     /// <summary>Seconds the next man on a rope waits once the one before him is off it.</summary>
     public const float NextOnRopeSeconds = 1.4f;
 
+    /// <summary>How much of his usual aim a man has, one-handed and turning on a rope. A first guess: at his full aim they cost more than anybody else in the level.</summary>
+    public const float HangingHitScale = 0.4f;
+
     /// <summary>How many men have been killed on a rope over a drop, and have fallen from it.</summary>
     public int LongFalls { get; private set; }
 

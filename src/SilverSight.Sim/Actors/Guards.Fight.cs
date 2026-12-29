@@ -264,6 +264,7 @@ public sealed partial class Guards
         chance *= guard.Speed > StandsBelow ? Tuning.MovingHitScale : 1f;
         chance *= guard.SinceReaction < Tuning.JustHitSeconds ? Tuning.JustHitScale : 1f;
         chance *= Shaken ? Tuning.ShakenHitScale : 1f;
+        chance *= guard.Drop == DropStage.Hanging ? HangingHitScale : 1f;
         chance = index == _duellist ? MathF.Min(DuelMostHitChance, chance * _duelHitScale) : chance;
 
         // The first shot after spotting you always misses: close enough to hear.
