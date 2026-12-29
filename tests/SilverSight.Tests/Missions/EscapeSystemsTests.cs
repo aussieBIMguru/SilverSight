@@ -237,7 +237,7 @@ public sealed class EscapeSystemsTests(ITestOutputHelper output)
             Go(Escape.Drying, new Vector3(12.4f, Escape.ChapelY, 61f), 0f);
         }
 
-        Go(Escape.Chapel, new Vector3(-19f, Escape.ChapelY, 50f), MathF.PI / 2f);
+        Go(Escape.Chapel, new Vector3(-18.6f, Escape.ChapelY, 50f), MathF.PI / 2f);
         Run(sim, 5f, Use, () => sim.Mission.StateOf("override") == ObjectiveState.Done);
         Go(Escape.Shed, new Vector3(-8f, Escape.ShedY, 84.6f), MathF.PI);
         return sim;
@@ -275,5 +275,49 @@ public sealed class EscapeSystemsTests(ITestOutputHelper output)
         Assert.True(sim.Player.Position.X < -100f, $"only got to {sim.Player.Position}");
         Assert.Contains(said, line => line.Contains("A SECRET BETWEEN SPIES, UNTIL THE TIME IS RIGHT.", StringComparison.Ordinal));
         Assert.True(sim.Player.Forward.X < -0.7f, $"looking {sim.Player.Forward}");
+    }
+
+    /// <summary>It is won once you are on: nobody left in the shed can take that back (seen in the first pictures of it, 30 Dec 2026).</summary>
+    [Fact]
+    public void NothingHurts_OnTheWayOut()
+    {
+        GameSim sim = AtTheMachine();
+        Run(sim, 6f);
+        Run(sim, 0.1f, Use);
+        Assert.True(sim.Riding);
+        float health = sim.Vitals.Health;
+        sim.Explode(sim.Player.Position + Vector3.UnitX, 4f, 500f);
+        Run(sim, 1f);
+        Assert.Equal(health, sim.Vitals.Health);
+    }
+
+    /// <summary>Nobody in a cell needs telling that the snow is about to close in; whoever is out on the wall does, once.</summary>
+    [Fact]
+    public void TheWhiteout_IsSpokenOf_OnlyOutOfDoors()
+    {
+        GameSim sim = Start();
+        Run(sim, 60f);
+        Assert.DoesNotContain(GameSim.WhiteoutComing, sim.Messages);
+        sim.Player.Place(sim.Level, new Vector3(54.5f, Escape.WallY, 7.2f), -MathF.PI / 2f);
+        Run(sim, 70f);
+        Assert.Single(sim.Messages, line => line == GameSim.WhiteoutComing);
+    }
+
+    /// <summary>The others burn one at a time, and never take yours with them.</summary>
+    [Fact]
+    public void WreckingOneMachine_LeavesTheRest()
+    {
+        GameSim sim = WithTheDoorsOpen(Difficulty.Find("secret"));
+        string[] all = [Escape.OwnSled, .. Escape.OtherSleds];
+        int[] hulls = [.. all.Select(id => Enumerable.Range(0, sim.Level.Props.Count).Single(i => sim.Level.Props[i].Def.Id == id))];
+        for (int i = 1; i < all.Length; i++)
+        {
+            PropDef box = sim.Level.Props[hulls[i]].Def;
+            sim.Explode((box.Min + box.Max) / 2f + Vector3.UnitY * 0.8f, 1.5f, 500f);
+            Run(sim, 3f);
+            Assert.Equal([.. Enumerable.Range(0, all.Length).Select(k => k > 0 && k <= i)], hulls.Select(hull => sim.State.PropGone[hull]));
+            sim.SnowmobileAt(i, out _, out _, out bool wrecked);
+            Assert.True(wrecked);
+        }
     }
 }

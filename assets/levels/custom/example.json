@@ -668,6 +668,7 @@
           "Nest": null,
           "From": "agent",
           "Health": 1,
+          "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
           "AnswersWithin": 0,

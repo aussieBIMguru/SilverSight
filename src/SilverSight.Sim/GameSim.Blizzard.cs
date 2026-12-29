@@ -9,6 +9,7 @@ namespace SilverSight.Sim;
 public sealed partial class GameSim
 {
     private double _warnedFor = -1.0, _whiteFor = -1.0;
+    private bool _warnedInWords;
 
     /// <summary>What the screen says the first time the wind is heard rising.</summary>
     public const string WhiteoutComing = "THE WIND IS RISING: A WHITEOUT IS COMING";
@@ -52,9 +53,10 @@ public sealed partial class GameSim
         double next = blizzard.NextStart(Seconds);
         if (next - Seconds <= blizzard.WarnSeconds && next > _warnedFor)
         {
-            // Said once in words; after that the wind says it.
-            if (_warnedFor < 0.0)
+            // Said once in words, the first time it matters to somebody out in it; after that the wind says it.
+            if (!_warnedInWords && (blizzard.WarnsIndoors || Player.Room >= 0 && Level.Rooms[Player.Room].Def.OpenSky))
             {
+                _warnedInWords = true;
                 Messages.Add(WhiteoutComing);
             }
 

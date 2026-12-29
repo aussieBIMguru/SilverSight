@@ -97,8 +97,8 @@ Mission 14. Driving the snowmobile yourself. A chase on it. Any checkpoint.
 | # | Phase | Done when | Status |
 |---|---|---|---|
 | P0 | **The unknowns first:** the quiet and the box under the door; every cell opening on a count; a crowd let loose; Sparrow's laser and shots; the ride out | Each has a test | Done |
-| P1 | The ground, walkable from the cell to the shed | A walk; inside the drawing budget | |
-| P2 | People, objectives, radio | Bots finish at each clearance; every objective met | |
+| P1 | The ground, walkable from the cell to the shed | A walk; inside the drawing budget | Done, the budget still to be measured |
+| P2 | People, objectives, radio | Bots finish at each clearance; every objective met | Done |
 | P3 | Dressing, light, the theme, voices, the desk | Stills looked at | |
 | P4 | Two hostile reviews, fixes, write-up | Findings dealt with | |
 
@@ -131,6 +131,12 @@ Mission 14. Driving the snowmobile yourself. A chase on it. Any checkpoint.
   - *Riding out:* `RideOutDef`. Refused with what is left to do, then a scene from the seat which ends the mission. Sitting lower than the floor counted as being in no room, so `PlayerBody.Fly` can now be told how far under a floor is still in it.
   - An open `Board` objective no longer counts among what is still to do before leaving. AIRPORT's tests still pass.
   - Every number is a first guess. **Nothing has been seen on screen yet,** and the snowmobile has no model of its own.
+- **30 Dec 2026, P1 and P2 done, and most of P3's dressing.** The castle is lit and furnished (`Escape.Furnish.cs`, `Escape.Outside.cs`), the snowmobiles have their own model, whole and wrecked, and the garrison has alpine coats and hats. Seen in stills.
+  - *Whole runs by bots* (`EscapeWholeTests`), wins in one life: Agent/average 20 of 24, Secret/good 14 of 24, Covert/near-perfect 28 of 32. Every objective can be met on each clearance. A bot takes about three to four minutes.
+  - *The walls:* a player who keeps moving was shot dead there on the two harder clearances. Those seven men now have an aim of their own (`GuardDef.Aim`), and nobody who keeps moving has died there in 80 runs.
+  - *Found in the first pictures, and fixed with a test each:* a player riding out could still be shot; and the whiteout was announced to somebody locked in a cell. SUMMIT keeps its warning as it was (`BlizzardDef.WarnsIndoors`).
+  - `wood_dark` is a pine wood at night and not dark timber: the castle's oak is a new texture, `oak_beams`.
+  - The full suite: 4,900 tests, none failed, one not run by design.
 
 ## Feedback
 

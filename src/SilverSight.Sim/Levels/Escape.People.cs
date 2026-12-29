@@ -9,7 +9,7 @@ public static partial class Escape
 {
     private const float FaceNorth = 0f, FaceWest = 90f, FaceSouth = 180f, FaceEast = -90f;
 
-    private const string FromSecret = "secret", FromCovert = "covert", Coat = "sentry", Kept = "prisoner";
+    private const string FromSecret = "secret", FromCovert = "covert", Coat = "alpine_guard", OfficersCoat = "alpine_officer", Kept = "prisoner";
 
     /// <summary>The two who walk the block, and are pulled down when it opens. The first has the gun you begin with.</summary>
     public static IReadOnlyList<string> Jailers { get; } = ["jailer.1", "jailer.2"];
@@ -44,7 +44,7 @@ public static partial class Escape
             def = def with { Route = [.. route] };
         }
 
-        b.Guard(id, room, new Vector3(x, y, z), yaw, def, Coat);
+        b.Guard(id, room, new Vector3(x, y, z), yaw, def, def.Kind == GuardKind.Officer ? OfficersCoat : Coat);
     }
 
     private static void BuildPeople(LevelBuilder b)
@@ -71,7 +71,7 @@ public static partial class Escape
         b.Pad(CrowdGoes[1], KitchenYard, new Vector3(37.4f, CellY, -7f), FaceNorth);
 
         // On the walls: nowhere until you are on each, and then coming at you out of the turret ahead, or the keep's door.
-        GuardDef Comes(int wave) => new(Wave: wave, Hidden: true) { NeverYields = true };
+        GuardDef Comes(int wave) => new(Wave: wave, Hidden: true) { NeverYields = true, Aim = WallAim };
         Man(b, Marks[0], TurretNorth, 95f, 4.8f, FaceWest, Comes(NorthParty));
         Man(b, Marks[1], TurretNorth, 95f, 10.2f, FaceWest, Comes(NorthParty));
         Man(b, Marks[2], TurretSouth, 95.2f, 53.6f, FaceNorth, Comes(EastParty));
@@ -110,7 +110,7 @@ public static partial class Escape
 
         // The chapel.
         Man(b, "chapel.1", Chapel, -4f, 45f, FaceEast);
-        Man(b, "chapel.2", Chapel, -9f, 55.4f, FaceEast);
+        Man(b, "chapel.2", Chapel, -10.4f, 55.4f, FaceEast);
         Man(b, "chapel.3", Chapel, -16f, 47f, FaceEast);
         Man(b, "chapel.4", Chapel, -17.6f, 55f, FaceEast, covert);
 

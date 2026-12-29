@@ -31,8 +31,8 @@ public static partial class Escape
         new(-8f, ShedY, 86f), new(-22f, ShedY, 86f), new(-48f, ShedY, 89f), new(-80f, ShedY, 84f), new(-124f, ShedY, 91f), new(-170f, ShedY, 83f), new(-226f, ShedY, 88f),
     ];
 
-    private static readonly RoomLook Panelled = new("wall_panelled", "floor_planks", "slat_timber");
-    private static readonly RoomLook Great = new("wall_ashlar", "marble_dark", "slat_timber");
+    private static readonly RoomLook Panelled = new("wall_panelled", "floor_planks", "oak_beams");
+    private static readonly RoomLook Great = new("wall_ashlar", "limestone_floor", "oak_beams");
     private static readonly RoomLook Plain = new("stucco", "floor_planks", "ceiling_plaster");
     private static readonly RoomLook Garage = new("works_wall", "concrete_floor", "shed_iron");
     private static readonly RoomLook Snowfield = new("rock_snow", "snow_path", "snow_fresh");

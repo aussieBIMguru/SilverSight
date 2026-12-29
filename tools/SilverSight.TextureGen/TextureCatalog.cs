@@ -315,6 +315,13 @@ public static class TextureCatalog
         new("car_paint", Tiling.Across, TowerPainters.CarPaint),
         new("tower_lit", Tiling.Both, TowerPainters.TowerLit),
         new("rock_snow", Tiling.Both, SummitPainters.RockSnow),
+        new("pine_snow", Tiling.None, EscapePainters.PineSnow),
+        new("oak_beams", Tiling.Both, EscapePainters.OakBeams),
+        new("door_oak", Tiling.None, EscapePainters.DoorOak),
+        new("coat_rail", Tiling.None, EscapePainters.CoatRail),
+        new("coat_alpine", Tiling.None, EscapePainters.CoatAlpine),
+        new("cloth_alpine", Tiling.Both, EscapePainters.ClothAlpine),
+        new("cap_alpine", Tiling.None, EscapePainters.CapAlpine),
         new("snow_fresh", Tiling.Both, SummitPainters.SnowFresh),
         new("dome_white", Tiling.Both, SummitPainters.DomeWhite),
 

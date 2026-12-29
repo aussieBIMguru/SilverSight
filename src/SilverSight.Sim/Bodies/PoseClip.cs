@@ -517,6 +517,16 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     {
         Skirt = SkirtLength.Knee, Legs = "cloth_white", HatCloth = "cloth_white",
     };
+
+    /// <summary>One of the Meridian's garrison in the castle (ESCAPE; Gavin, 29 Dec 2026: "in alpine coats and hats"): green wool to the knee with a fleece collar, and a hat with the fleece turned up.</summary>
+    public static Outfit AlpineGuard { get; } = new("alpine_guard", "face_guard_a", "hair_dark", "cap_alpine", "coat_alpine", "cloth_alpine", "skin", "boot")
+    {
+        Skirt = SkirtLength.Knee, Legs = "cloth_grey", HatCloth = "cloth_alpine",
+    };
+
+    /// <summary>Their officer: the same coat, and a peaked grey cap.</summary>
+    public static Outfit AlpineOfficer { get; } = AlpineGuard with { Name = "alpine_officer", Face = "face_guard_b", Head = "hair_brown", Hat = "cap_grey", HatCloth = null };
+
     /// <summary>
     /// A soldier of the volcano's garrison, as CAVES meets them: grey, under a steel helmet. (LOOKS.md gives
     /// the lair's guards a teal of their own, which is not painted yet; this stands in for it.)
@@ -632,7 +642,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         RainCape,
         TowerGuard, TowerResponse, Cleaner, CleanerWoman,
         Contractor, ContractorWoman, ContractorChief, Prisoner, TunnelPatrol, QuarryGuard,
-        SnowSmock,
+        SnowSmock, AlpineGuard, AlpineOfficer,
         Garrison, GarrisonOfficer,
         QuillLook,
         LairWorker, LairForeman, Steward, HouseGuard, Technician, TechnicianWoman, CorvaneLook,

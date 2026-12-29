@@ -29,8 +29,11 @@ public static partial class Escape
     /// <summary>Where the box stops, in the cell.</summary>
     private static readonly Vector3 ParcelAt = new(3.5f, CellY, 8.5f);
 
-    /// <summary>How well they shoot here, against the usual. A first guess, to be set by bots.</summary>
-    public const float GuardsAimScale = 0.5f;
+    /// <summary>
+    /// How well they shoot here, against the usual, with one vest in the place; the hardest clearance has none and its own number. The
+    /// men on the walls, firing into the blizzard at somebody who has been told to keep moving, hit less again. By bots, not yet played.
+    /// </summary>
+    public const float GuardsAimScale = 0.42f, HardestAimScale = 0.44f, WallAim = 0.13f;
 
     private static MoverDef Parcel => new(Box, ParcelSeconds) { From = new Vector3(0f, 0f, 1.9f), AtSeconds = QuietSeconds, BringsDevices = [Earpiece] };
 
@@ -47,17 +50,18 @@ public static partial class Escape
             Id = Override, Room = Chapel, Position = new Vector3(-19.9f, ChapelY + 1.2f, 50f), Kind = DeviceKind.Recorder, UseSeconds = 3f, Armoured = true, Needed = true,
             Says = new DeviceWords("OVERRIDE THE GARAGE DOORS", "OVERRIDDEN", "THE GARAGE DOORS ARE OPENING"),
         });
-        b.Item(Plans, MapRoom, new Vector3(14f, CellY + 0.9f, 53f), ItemKind.Quest);
-        b.Item(SledKey, Drying, new Vector3(12.5f, ChapelY + 0.9f, 61f), ItemKind.Quest);
-        b.Item(OwnGear, Store, new Vector3(27.2f, ChapelY + 0.9f, 67f), ItemKind.Quest);
-        b.Item(Register, GuardRoom, new Vector3(44f, WallY + 0.8f, 51f), ItemKind.Quest);
+        // Each lies toward the edge of its table that is come to, well within reach.
+        b.Item(Plans, MapRoom, new Vector3(14f, CellY + 0.9f, 52.6f), ItemKind.Quest);
+        b.Item(SledKey, Drying, new Vector3(12.2f, ChapelY + 0.9f, 60.7f), ItemKind.Quest);
+        b.Item(OwnGear, Store, new Vector3(26.9f, ChapelY + 0.9f, 67f), ItemKind.Quest);
+        b.Item(Register, GuardRoom, new Vector3(44.3f, WallY + 0.8f, 51f), ItemKind.Quest);
 
         // The one vest, about half way.
         b.Item("bunks.vest", Bunks, new Vector3(3f, ChapelY, 61f), ItemKind.Armour);
 
         // Something better than a jailer's pistol, once Sparrow has left you to it.
         b.Weapon("guardroom.krieg", GuardRoom, new Vector3(51.8f, WallY + 0.8f, 59f), "krieg");
-        b.Weapon("store.crimson", Store, new Vector3(27.2f, ChapelY + 0.8f, 60.4f), "crimson8");
+        b.Weapon("store.crimson", Store, new Vector3(26.9f, ChapelY + 0.8f, 60.4f), "crimson8");
     }
 
     /// <summary>Sparrow, through something that makes it nobody's voice.</summary>
@@ -103,7 +107,7 @@ public static partial class Escape
         RadioAfter = "earpiece",
         RadioTakesTurns = true,
         FullMusicFrom = "earpiece",
-        Senses = new SensesDef { DarkBelow = 0.05f, LitAbove = 0.12f, AimScale = GuardsAimScale },
+        Senses = new SensesDef { DarkBelow = 0.05f, LitAbove = 0.12f, AimScale = GuardsAimScale, HardestAimScale = HardestAimScale },
 
         // Bells from the moment the doors go, and a garrison between you and the way out.
         BadgesNotOffered = [BadgeKind.NeverSeen, BadgeKind.NoKills, BadgeKind.NoAlarm],

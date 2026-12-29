@@ -61,6 +61,8 @@ public sealed partial class GamePresenter : IDisposable
         _level.Helicopters = _helicopters;
         _speedboats = new SpeedboatView(device, sim.Level, textures);
         _level.Speedboats = _speedboats;
+        _snowmobiles = new SnowmobileView(device, sim.Level, textures);
+        _level.Snowmobiles = _snowmobiles;
         _dogs = new DogView(device, sim.Level, textures);
         _level.Dogs = _dogs;
     }
@@ -70,6 +72,7 @@ public sealed partial class GamePresenter : IDisposable
     private readonly TrainView _trains;
     private readonly HelicopterView _helicopters;
     private readonly SpeedboatView _speedboats;
+    private readonly SnowmobileView _snowmobiles;
     private readonly DogView _dogs;
 
     /// <summary>The level view, for what was in view and how much was drawn.</summary>
@@ -349,6 +352,7 @@ public sealed partial class GamePresenter : IDisposable
         _trains.Read(sim);
         _helicopters.Read(sim);
         _speedboats.Read(sim);
+        _snowmobiles.Read(sim);
         _dogs.Read(sim);
         _lights.Headlamps = sim.Headlamps;
         _lights.Off = sim.State.MovingLightOff;
@@ -405,6 +409,7 @@ public sealed partial class GamePresenter : IDisposable
         _trains.Dispose();
         _helicopters.Dispose();
         _speedboats.Dispose();
+        _snowmobiles.Dispose();
         _dogs.Dispose();
         _feed?.Dispose();
     }

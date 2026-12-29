@@ -405,6 +405,9 @@ public sealed record GuardDef(
     /// <summary>What his health is multiplied by, on top of the clearance's own scale: plates and a visor (SIEGE's elite).</summary>
     public float Health { get; init; } = 1f;
 
+    /// <summary>What his chance to hit is multiplied by, on top of the level's and the clearance's own: a man firing into a blizzard (ESCAPE's walls).</summary>
+    public float Aim { get; init; } = 1f;
+
     /// <summary>
     /// True for a man who only watches (TRIAL's Pemberton): unarmed and without a word, he walks his round and goes to
     /// see what a noise was, and seeing the player is told to whoever set the test (<see cref="WatchedDef"/>) and to

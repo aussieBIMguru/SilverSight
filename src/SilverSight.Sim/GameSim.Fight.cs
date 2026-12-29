@@ -193,9 +193,9 @@ public sealed partial class GameSim
             return;
         }
 
-        if (Jumping || CourseClosing)
+        if (Jumping || CourseClosing || Riding)
         {
-            // It is won, and only the last word is still being said (TRIAL).
+            // It is won, and only the last word is still being said (TRIAL, and the ride out of ESCAPE).
             // Over the edge is away: a man shooting down from the parapet must not take that back.
             return;
         }

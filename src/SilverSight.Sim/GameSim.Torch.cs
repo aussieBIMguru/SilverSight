@@ -38,6 +38,13 @@ public sealed partial class GameSim
     public bool TorchBeam(out LightBeam beam)
     {
         beam = default;
+        if (Riding)
+        {
+            // The machine's own lamp, by the same means: it is a light held in front of the player that goes the way they do.
+            beam = RideLamp();
+            return true;
+        }
+
         if (!TorchOn || PlayerDead || Level.Def.Mission?.Torch is not TorchDef torch)
         {
             return false;

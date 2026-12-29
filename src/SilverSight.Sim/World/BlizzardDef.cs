@@ -30,6 +30,15 @@ public sealed record BlizzardDef
     /// <summary>How thick the view is while the wind is rising, as a share of the full whiteout, 0 to 1.</summary>
     public float WarnStrength { get; init; } = 0.45f;
 
+    /// <summary>How many times as thick as usual the snow in the air is between whiteouts, and how many times as hard it is blown (ESCAPE). Only looked at.</summary>
+    public float Flakes { get; init; } = 1f;
+
+    /// <inheritdoc cref="Flakes"/>
+    public float Wind { get; init; } = 1f;
+
+    /// <summary>Whether the first warning is put into words for somebody indoors too; if not, it waits for the first one they are out in.</summary>
+    public bool WarnsIndoors { get; init; } = true;
+
     /// <summary>True where snow is falling the whole time.</summary>
     public bool Snow { get; init; } = true;
 

@@ -64,14 +64,14 @@ public sealed class GearView : IDisposable
             {
                 _panes.Add((i, new MeshBuilder().AddBox(prop.Min.ToXna(), prop.Max.ToXna(), Color.White, 1f).Upload(device)));
             }
+            else if (HelicopterView.Hides(level.Def, prop.Id) || SpeedboatDef.Hides(level.Def, prop.Id) || SnowmobileDef.Hides(level.Def, prop.Id))
+            {
+                // Drawn as what it is (HelicopterView, SpeedboatView, SnowmobileView).
+                continue;
+            }
             else if (prop.Explosive)
             {
                 _drums.Add(i);
-            }
-            else if (HelicopterView.Hides(level.Def, prop.Id) || SpeedboatDef.Hides(level.Def, prop.Id))
-            {
-                // Drawn as what it is (HelicopterView, SpeedboatView).
-                continue;
             }
             else if (prop.Breaks > 0 || PropShape.Turned(prop) || prop.Passing || MoverDef.Any(level.Def, prop.Id) || HelicopterDef.Any(level.Def, prop.Id))
             {

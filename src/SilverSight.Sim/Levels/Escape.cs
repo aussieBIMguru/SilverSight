@@ -25,6 +25,9 @@ public static partial class Escape
     public const string Cell = "cell.own", Block = "block", Wash = "wash", KitchenYard = "kitchen.yard", Linen = "linen", StairFoot = "stair.foot", StairTurn = "stair.turn", StairTop = "stair.top",
         WallNorth = "wall.north", TurretNorth = "turret.north", WallEast = "wall.east", TurretSouth = "turret.south", WallSouth = "wall.south";
 
+    /// <summary>The slit in the player's own wall: a room of its own, too high and too narrow to climb into.</summary>
+    public const string Slit = "cell.slit";
+
     /// <summary>The three stretches of wall walk, in the order they are crossed.</summary>
     public static IReadOnlyList<string> Walls { get; } = [WallNorth, WallEast, WallSouth];
 
@@ -47,11 +50,11 @@ public static partial class Escape
 
     private static readonly RoomLook Dungeon = new("wall_stone", "cobbles", "wall_stone");
     private static readonly RoomLook Tiled = new("wall_tiles", "floor_tiles", "ceiling_plaster");
-    private static readonly RoomLook Ashlar = new("wall_ashlar", "cobbles", "wood_dark");
+    private static readonly RoomLook Ashlar = new("wall_ashlar", "cobbles", "oak_beams");
     private static readonly RoomLook Rampart = new("wall_ashlar", "snow_path", "snow_fresh");
     private static readonly RoomLook Frame = new("wall_ashlar", "cobbles", "wall_ashlar");
 
-    private static readonly DoorDef Oak = new(DoorKind.Swing, "door_wood", OpenSeconds: 0.6f);
+    private static readonly DoorDef Oak = new(DoorKind.Swing, "door_oak", OpenSeconds: 0.6f);
     private static readonly DoorDef Barred = new(DoorKind.Swing, "door_barred", 0.7f, 0f, Locked: true, Window: true);
 
     /// <summary>Old stone with a lamp here and there.</summary>
@@ -73,6 +76,7 @@ public static partial class Escape
         BuildShed(b);
         BuildPeople(b);
         BuildThings(b);
+        Furnish(b);
         b.Mission = Mission();
 
         problems = b.Problems;
@@ -80,7 +84,10 @@ public static partial class Escape
         return built.Armed(soldiers: Weapons.Arsenal.Krieg.Id) with
         {
             Sky = new SkyDef(new Vector3(0.05f, 0.06f, 0.1f), SnowAir, CloudY, "snow", built.Sky.SkyTexture),
-            Blizzard = new BlizzardDef(),
+
+
+            // It closes in, and never so far that a man on the wall ahead, or the light on him, is lost.
+            Blizzard = new BlizzardDef { Flakes = 4f, Wind = 2.4f, SightMetres = 13f, WhiteSeconds = 5f, WarnsIndoors = false },
             Movers = [Parcel],
             Snowmobiles = Snowmobiles,
         };
@@ -102,7 +109,15 @@ public static partial class Escape
         }
 
         // The slit in your own wall, high up, with the snow going by in the dark outside it.
-        b.BreachWindow("cell.window", Cell, LevelBuilder.North, 3.1f, 3.9f, y + 1.35f, y + 2.35f, Frame, Outside);
+        const float sill = y + 1.3f;
+        b.Box(Slit, 2.9f, 4.4f, 4.1f, 5f, sill, y + 2.5f, Frame, room => Outside(room) with { RailEdges = [LevelBuilder.North], RailHeight = 0.02f, RailTexture = "wall_ashlar" });
+        b.Hatch(Cell, Slit, y + 2.35f);
+        for (int bar = 0; bar < 3; bar++)
+        {
+            float x = 3.2f + bar * 0.3f;
+            b.Scenery($"{Slit}.bar.{bar}", Slit, new Vector3(x - 0.015f, sill, 4.62f), new Vector3(x + 0.015f, y + 2.5f, 4.65f), "gun_steel");
+        }
+
         b.Pad(StartPad, Cell, new Vector3(4.6f, y, 7.6f), 28f);
 
         // Out of the block: where everybody else goes on into the kitchen yard, and you go up.

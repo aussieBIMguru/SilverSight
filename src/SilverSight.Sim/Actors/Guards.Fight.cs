@@ -260,7 +260,7 @@ public sealed partial class Guards
         GuardState guard = _guards[index];
         bool officer = guard.Def.Kind == GuardKind.Officer;
 
-        float chance = HitChanceAt(distance) * Tuning.AccuracyScale;
+        float chance = HitChanceAt(distance) * Tuning.AccuracyScale * guard.Def.Aim;
         chance *= officer ? Tuning.OfficerHitScale : 1f;
         chance *= player.Speed > Tuning.RunningAbove ? Tuning.RunningHitScale : player.Speed > 1f ? Tuning.StrafingHitScale : 1f;
         chance *= player.Crouched ? Tuning.CrouchedHitScale : 1f;

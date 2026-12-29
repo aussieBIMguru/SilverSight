@@ -46,6 +46,35 @@ public sealed partial class GameSim
     /// <summary>True once the ride has played out: the mission's <see cref="ObjectiveKind.Board"/> is then done.</summary>
     public bool RideOver { get; private set; }
 
+    /// <summary>The machine's lamp: how far it reaches in metres, half its width in degrees, how far down it points, and how far ahead of the seat it is. First guesses.</summary>
+    private const float LampMetres = 42f, LampDegrees = 24f, LampDown = 0.07f, LampAhead = 1.4f;
+
+    private static readonly Vector3 LampColour = new(1.5f, 1.42f, 1.15f);
+
+    private LightBeam RideLamp()
+    {
+        Vector3 ahead = new(-MathF.Sin(_rideYaw), 0f, -MathF.Cos(_rideYaw));
+        return new LightBeam(Player.Eye + ahead * LampAhead - Vector3.UnitY * 0.45f, Vector3.Normalize(ahead - Vector3.UnitY * LampDown), LampColour, LampMetres, MathF.Cos(LampDegrees * MathF.PI / 180f));
+    }
+
+    /// <summary>The rooms that lamp's light is drawn in: the one it is in, and those open to it and to them.</summary>
+    private void LightTheWay()
+    {
+        TorchRooms.Clear();
+        TorchRooms.Add(Player.Room);
+        for (int i = 0; i < TorchRooms.Count && i < 6; i++)
+        {
+            foreach (int portal in Level.Rooms[TorchRooms[i]].Portals)
+            {
+                int other = Level.Portals[portal].Other(TorchRooms[i]);
+                if (TorchRooms.Count < MostTorchRooms && !TorchRooms.Contains(other))
+                {
+                    TorchRooms.Add(other);
+                }
+            }
+        }
+    }
+
     /// <summary>One step of getting on, and of the ride. Returns true if it took the press of Use.</summary>
     private bool StepRideOut(bool usePressed, float stepSeconds)
     {
@@ -171,6 +200,7 @@ public sealed partial class GameSim
         float on = Smooth(Math.Clamp(RidingSeconds / def.MountSeconds, 0f, 1f));
         Player.Fly(Level, Vector3.Lerp(_rideFrom, seat, on) - Player.Position, belowFloor: SatLowerMetres * 2f);
         Player.TurnTowards(_rideYaw, RidePitch, RideTurnRadians * stepSeconds);
+        LightTheWay();
 
         while (_rideSaid < def.Lines.Length && RidingSeconds >= def.Lines[_rideSaid].At)
         {
