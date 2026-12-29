@@ -11,6 +11,12 @@ public sealed record CrowdDef
     /// <summary>How near a shot or a blast frightens them, in metres.</summary>
     public float FrightMetres { get; init; } = 25f;
 
+    /// <summary>
+    /// True if they only make for a way off that is on the floor they are on: in AIRPORT the passengers go back to the doors they
+    /// came in by, and not down through the staff's rooms to where the shooting is going.
+    /// </summary>
+    public bool KeepsToItsFloor { get; init; }
+
     /// <summary>How fast they run, in metres a second.</summary>
     public float RunSpeed { get; init; } = 4.4f;
 

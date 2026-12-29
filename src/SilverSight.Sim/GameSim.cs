@@ -61,7 +61,7 @@ public sealed partial class GameSim
                 RunStepMetres = guardTuning.RunStepMetres * senses.StepNoiseScale,
                 DarkBelow = senses.DarkBelow > 0f ? senses.DarkBelow : guardTuning.DarkBelow,
                 LitAbove = senses.LitAbove > 0f ? senses.LitAbove : guardTuning.LitAbove,
-                AccuracyScale = guardTuning.AccuracyScale * (Difficulty.ArmourToFind ? senses.AimScale : 1f),
+                AccuracyScale = guardTuning.AccuracyScale * (Difficulty.ArmourToFind ? senses.AimScale : senses.HardestAimScale),
             };
         }
         _quietShotMetres = level.Def.Mission?.Senses?.QuietShotMetres ?? 0f;
@@ -230,7 +230,8 @@ public sealed partial class GameSim
 
         // Once the player is down nothing they press does anything; the world goes on without them.
         // Nor in a mission's staged last moment (GameSim.Finale.cs), nor under a parachute (GameSim.Jump.cs).
-        PlayerCommand input = PlayerDead || FinaleHolds || Jumping ? PlayerCommand.Idle : command;
+        // Nor once they are aboard a plane (GameSim.Boarding.cs).
+        PlayerCommand input = PlayerDead || FinaleHolds || Jumping || Boarded ? PlayerCommand.Idle : command;
         DeadSeconds = PlayerDead ? DeadSeconds + stepSeconds : 0f;
         ShowInventory = input.IsHeld(CommandButtons.Inventory);
         StepBlasts(input, stepSeconds);
@@ -267,13 +268,15 @@ public sealed partial class GameSim
         {
             StepJump(command.Buttons, stepSeconds);
         }
-        else
+        else if (!Boarded)
         {
             Player.Step(Level, State, acted, stepSeconds, Events);
             WatchTheEdge(command.Buttons);
             StepFall();
         }
 
+        // After the player has moved, and in place of their moving once they are aboard.
+        StepBoarding(stepSeconds);
 
         Vitals.Step(stepSeconds);
 
@@ -331,6 +334,8 @@ public sealed partial class GameSim
         bool deviceTookUse = Devices.Step(SeenPlayer(), input.IsHeld(CommandButtons.Use), usePressed, stepSeconds, Seconds, Events, Messages);
 
         StepSteamAndCouplings(input, stepSeconds);
+        deviceTookUse |= StepScreening(usePressed && !deviceTookUse, stepSeconds);
+        StepHunt(input.IsHeld(CommandButtons.Fire), stepSeconds);
         bool ambushTookUse = StepAmbush(usePressed && !deviceTookUse, stepSeconds);
         StepSiege(stepSeconds);
         StepLure(stepSeconds);
@@ -488,7 +493,7 @@ public sealed partial class GameSim
         bool gunUp = Weapons.Phase is WeaponPhase.Ready or WeaponPhase.Firing or WeaponPhase.Changing && Weapons.Current?.Definition.Kind != WeaponKind.Tool;
         return new PlayerSeen(
             Player.Position, ViewEye, Player.Height, Player.Room, new Vector2(velocity.X, velocity.Z).Length(),
-            Player.Crouched, Player.Yaw, Aim.Direction(Player.Yaw, Player.Pitch), gunUp, !Vitals.IsDown && !Jumping, MathF.Abs(Lean) > 0.3f, Weapons.OpeningAGun);
+            Player.Crouched, Player.Yaw, Aim.Direction(Player.Yaw, Player.Pitch), gunUp, !Vitals.IsDown && !Jumping && !Boarded, MathF.Abs(Lean) > 0.3f, Weapons.OpeningAGun);
     }
 
     /// <summary>
@@ -498,7 +503,7 @@ public sealed partial class GameSim
     private void KeepPlayerOffBodies()
     {
         float apart = Player.Tuning.Radius + Figures.BodyRadius;
-        for (int i = 0; i < Figures.States.Count; i++)
+        for (int i = 0; i < Figures.States.Count && !Boarded; i++)
         {
             FigureState figure = Figures.States[i];
             Vector2 offset = new(Player.Position.X - figure.Position.X, Player.Position.Z - figure.Position.Z);

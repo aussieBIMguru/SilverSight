@@ -101,7 +101,17 @@ public static partial class StoryBook
         {
             NotedAt = (0, "Painted on the walls down there, a yard across: a circle, cut by one line."),
         },
-        null, null, null, null, null, null, null,
+        new("AIRPORT",
+            "EAGLET went through customs with a suitcase nobody could see into, and found three couriers in a crowd. Two went quietly. The third ran, and EAGLET ran after him, down through the baggage and up the ramp of his plane.",
+            "They never meant to buy a ticket. The plane was theirs, it was on no board, and it had begun to roll.",
+            "Eaglet is aboard. I am told the ramp shut. I have asked to be told more. H.", false,
+            "Customs have written to thank the Registry. They have also asked how the scanner came to be broken.",
+            "Forty tickets, bought in one morning for a flight that doesn't exist. Every seat is in the same row.",
+            "Somebody had to keep the books on all those tickets, and books are kept in an office. O.")
+        {
+            NotedAt = (0, "On the tail of the plane, as big as a door: a circle, cut by one line."),
+        },
+        null, null, null, null, null, null,
     ];
 
     private static readonly Lazy<IReadOnlyList<StorySheet>> AllSheetsTwo = new(() =>
@@ -125,6 +135,7 @@ public static partial class StoryBook
         7 => Levels.Quarry.Deed,
         8 => Levels.Mansion.PlaceCard,
         9 => Levels.Underworks.BedList,
+        10 => Levels.Airport.Tickets,
         _ => null,
     };
 

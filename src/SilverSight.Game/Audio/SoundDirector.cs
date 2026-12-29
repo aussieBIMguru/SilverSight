@@ -65,6 +65,7 @@ public sealed partial class SoundDirector : IDisposable
         LoadQuarry();
         LoadMansion();
         LoadUnderworks();
+        LoadAirport();
 
         // Music is not a short effect: it is loaded beside them, not among them.
         _player.Load(Music.TitleChord, Synth.Render(Music.TitlePreset));
@@ -400,6 +401,7 @@ public sealed partial class SoundDirector : IDisposable
         HushLair();
         HushSubway();
         HushQuarry();
+        HushAirport();
         HushSpeech();
     }
 
@@ -443,6 +445,7 @@ public sealed partial class SoundDirector : IDisposable
         ApplyQuarryEvents(sim);
         ApplyMansionEvents(sim);
         ApplyUnderworksEvents(sim);
+        ApplyAirportEvents(sim);
         foreach (SimEvent simEvent in sim.Events)
         {
             switch (simEvent.Kind)
@@ -847,6 +850,7 @@ public sealed partial class SoundDirector : IDisposable
         UpdateLair(sim, frameSeconds);
         UpdateSubway(sim, frameSeconds);
         UpdateQuarry(sim, frameSeconds);
+        UpdateAirport(sim, frameSeconds);
         UpdateMusicAndGear(sim, frameSeconds);
         UpdateDestruct(sim, frameSeconds);
         if (!_alarmOn)

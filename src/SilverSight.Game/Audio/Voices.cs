@@ -24,7 +24,7 @@ public readonly record struct VoiceCast(string Model, float Pace, float Pitch);
 /// <c>tools/voicegen/README.md</c>) and treated here to sound like a man heard in a steel room, or a small
 /// radio. A line with no clip falls back to the old wordless murmur, so nothing breaks when a line is added.
 /// </summary>
-public static class Voices
+public static partial class Voices
 {
     /// <summary>The guards' voices: four men, so a room of guards is not one man talking to himself.</summary>
     public static IReadOnlyList<string> Guards { get; } = ["a", "b", "c", "d"];
@@ -326,6 +326,10 @@ public static class Voices
         AddHandlerLines(lines, Underworks.Build());
         AddHeld(lines, Underworks.Build());
         AddRideAndDuel(lines, Underworks.Build());
+        AddHandlerLines(lines, Airport.Build());
+        AddHeld(lines, Airport.Build());
+        AddCustomsAndHunt(lines, Airport.Build());
+        AddSmallTalk(lines, Airport.Build());
         AddSmallTalk(lines, Workshop.Build());
 
         // The ending (R36): every line any version of its three scenes can say.

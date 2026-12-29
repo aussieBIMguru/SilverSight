@@ -30,8 +30,8 @@ What Act Two is, what each mission asks for, and what has to be built. The plot 
 | 7 | **QUARRY** ◆ | An open quarry, relay at the bottom | CAVES' rock, SHIPYARD's steel | [R48](rounds/R48_QUARRY.md) |
 | 8 | **MANSION** ◆ | The Meridian's meeting house | EMBASSY | [R49](rounds/R49_MANSION.md) |
 | 9 | **UNDERWORKS** ◆ | Caves and a half-built shelter beneath it | CAVES, LAIR | [R50](rounds/R50_UNDERWORKS.md) |
-| 10 | **AIRPORT** ◆ | A terminal, then behind the scenes | New hall; SHIPYARD, TOWER | Radar and scanner |
-| 11 | **PLANE** ◆ | An airliner, taken in flight (Gavin, 29 Dec 2026; it was a cargo plane) | TRAIN, FREIGHTER | |
+| 10 | **AIRPORT** ◆ | A terminal, then behind the scenes | New hall; SHIPYARD, TOWER | Radar and scanner. [R51](rounds/R51_AIRPORT.md) |
+| 11 | **PLANE** ◆ | The Meridian's own large cargo plane, in flight (Gavin, 29 Dec 2026, in AIRPORT's brief; for a day it was the airliner) | TRAIN, FREIGHTER | |
 | | **Part 3: The other side** | | | |
 | 12 | **RETREAT** ◆ | A tropical island, a few years ago | CAVES' beach by day, JUNGLE | |
 | 13 | **CELLS** ◆ | The Meridian's prison | PRISON | |
@@ -56,7 +56,7 @@ Each column adds to the ones before it. The tasks are Gavin's; which clearance e
 | 7 | QUARRY | Reach the relay and copy its bearings; destroy it with charges from the old workings (Gavin, 28 Dec 2026); get out | | Bring down a helicopter |
 | 8 | MANSION | Shut off the alarms; take the insider file; open the way below; photograph the long table | Collect three pieces of intel | Never be challenged upstairs |
 | 9 | UNDERWORKS | Copy the plans off the server; beat the assassin; get out | Disable both communication relays | Rescue all three prisoners (all Gavin, 29 Dec 2026) |
-| 10 | AIRPORT | Tag the three couriers, who are the hijackers; board the plane | Harm no travellers | Tag nobody by mistake |
+| 10 | AIRPORT | Get the case through customs; tag the three couriers, who are the hijackers; draw no weapon in public; harm no traveller or staff; board the plane | Tag the couriers' three marked bags | Tag nobody by mistake (all Gavin, 29 Dec 2026) |
 | 11 | PLANE | Reach the flight deck | Search the cold cases | No shot through the hull |
 | 12 | RETREAT | Collect the dead drop; reach the headland | Signal the Registry before they land | Drop the beach party unseen |
 | 13 | CELLS | Get out of the cell block; recover your gear | Free the other prisoners | No alarm before you're armed |
@@ -82,8 +82,8 @@ Gavin's words set each one. "To settle" is what to ask him before its round file
 | 7 QUARRY | Down the benches of the quarry by ramps and ladders, in at the bottom, then the same way up with men roping down and firing from above. Tunnels under the west side hold the charges, and others send men | Settled, and built: [R48](rounds/R48_QUARRY.md). Yes, with something heavy found there |
 | 8 MANSION | **A burglary at night** ◆: over the wall, dogs or patrols in the grounds, a dark house with people asleep and awake in it; a study, the long table, a way down behind something | Settled, and built: [R49](rounds/R49_MANSION.md). Snipers first, dogs that only track, the attic window |
 | 9 UNDERWORKS | Loud from the second room: caves and finished shelter by turns, men on ropes over ravines, the server, then Sparrow across a chasm for three rounds and out by a door nobody admits to opening | Settled: [R50](rounds/R50_UNDERWORKS.md) |
-| 10 AIRPORT | Weapons in the suitcase. Read the crowd with the radar's beep, spend a scan to tag. Three right and the Registry moves in; one runs, and it becomes a chase through baggage to the ramp | Scans: 10, 8 and 6 by clearance |
-| 11 PLANE | The airliner the couriers mean to take, with the cold cases in its hold. The door shuts. Holds, up a ladder, the cabin, the flight-deck door. Radio breaks up and dies. Ends on the voice behind you | Can a shot through the hull hurt you? |
+| 10 AIRPORT | The gun is in the suitcase, and the suitcase has to go through customs while Quill has their scanner blind. Read the crowd with the radar's beep and scan a face to tag it. Two go quietly; the third shoots his way out, and it becomes a chase through baggage to a cargo plane already moving | Settled: [R51](rounds/R51_AIRPORT.md). No count of scans: a wrong one raises suspicion |
+| 11 PLANE | The Meridian's cargo plane, with a cold case in its hold. The ramp has shut. Holds, up a ladder, the cabin, the flight-deck door. Radio breaks up and dies. Ends on the voice behind you | Can a shot through the hull hurt you? |
 | 12 RETREAT | Title card: "A few years ago". A phone call, a dead drop in the villa, then beach, palms and rocks to the headland. Sparrow's own guns: the Wren and the Halden | How much is a holiday before it's a fight? |
 | 13 CELLS | Quiet out of the cell block with Sparrow opening doors, then armed and loud. PRISON's shape, a colder look | Which doors Sparrow opens and which are yours |
 | 14 BASE | Up through the works to the ice. **Drone guns** ◆ guard the ways up until security is disabled; the first is met alone, in a long corridor with cover. ◇ Sparrow talks you through it and understands the plan as you do | One continuous climb, or a hub with three jobs? |
@@ -128,7 +128,7 @@ One new button changes the weapon in your hand: silencer on or off for the Crims
 | **Stun grenade** (4) | STREETS | Everyone within 4.5 m with a clear line goes down, unhurt. A stunned bystander isn't a casualty ◇ | `TrapKind.Dazzle`, the grenade |
 | **Smoke bomb** (1) | RAID | Fills one room for about 8 s, thinning from 5 and gone by 10: a way through, or out of a corner ◆. Nobody sees in, out or through, and guards in it stop and wander | The Kettle's steam |
 | **Night vision goggles** | CHAMBERS | Green, grainy, and you see in the dark. Bright light and flashes white them out | New |
-| **Radar and scanner** | AIRPORT | Beeps faster as a courier gets nearer. Hold on a person to scan: right puts a small mark over them, wrong wastes a charge | New |
+| **Radar and scanner** | AIRPORT | Beeps faster as somebody with metal on them gets nearer, security included. Hold on a face to scan: right tags them, wrong raises suspicion ◆ | New |
 
 Flashbangs are first found in RAID's armoury and issued from QUARRY on ◇. The suitcase gun is first issued in AIRPORT ◆.
 

@@ -131,6 +131,13 @@ public sealed class FigureView : IDisposable
 
     private Fog FogAt(Level level, int room) => RoomFog is null ? level.Rooms[room].Def.Fog.ToFog() : RoomFog(room);
 
+    /// <summary>How far anything of a person may reach from the middle of them, in metres: lying full length, arms out, a long gun in hand.</summary>
+    public const float ReachMetres = 2.6f;
+
+    /// <summary>True if any of somebody standing, lying or hanging at <paramref name="feet"/> could be inside what the camera takes in.</summary>
+    public static bool InSight(BoundingFrustum seen, N.Vector3 feet) =>
+        seen.Intersects(new BoundingSphere((feet + N.Vector3.UnitY * ChestHeight).ToXna(), ReachMetres));
+
     /// <summary>Draws every figure standing in a room that is in view, and returns the triangles drawn.</summary>
     /// <param name="device">The graphics device.</param>
     /// <param name="world">The world shader, with camera and look set.</param>
@@ -141,10 +148,11 @@ public sealed class FigureView : IDisposable
     /// <param name="simSeconds">Sim time: it sets each figure's pose and where moving lights point.</param>
     /// <param name="figures">The figures' state in the sim: pose, hat, hit marks.</param>
     /// <param name="eye">Where it is seen from: in a crowd, those far from it are drawn plainer.</param>
+    /// <param name="seen">What the camera takes in: whoever is wholly outside it is left out.</param>
     /// <param name="magnified">How many times larger a sight makes everything: far off is measured by how it looks, not by the tape.</param>
     public int Draw(
         GraphicsDevice device, WorldEffect world, Level level, LevelState state, PortalView inView,
-        DynamicLights lights, double simSeconds, Figures figures, N.Vector3 eye, float magnified = 1f)
+        DynamicLights lights, double simSeconds, Figures figures, N.Vector3 eye, BoundingFrustum seen, float magnified = 1f)
     {
         Span<ShaderLight> reaching = stackalloc ShaderLight[WorldEffect.MaxLights];
         int triangles = 0, shown = 0;
@@ -191,6 +199,12 @@ public sealed class FigureView : IDisposable
                     _towardsLight[i] = towards;
                     _lit[i] = true;
                 }
+            }
+
+            // A room in view may hold a crowd behind the camera. Their light is kept up above, so nobody changes as the player turns round.
+            if (!carried && !figureState.HatLoose && !InSight(seen, figureState.Position))
+            {
+                continue;
             }
 
             figures.PlaceParts(i, simSeconds, _parts);

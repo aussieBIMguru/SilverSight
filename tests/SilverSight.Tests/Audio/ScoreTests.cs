@@ -99,7 +99,7 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
     [Fact]
     public void EveryMission_HasATheme_AndTheScoreListsThemInTheCampaignsOrder()
     {
-        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial", "quarry", "mansion", "underworks", Music.SparrowDuelName];
+        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial", "quarry", "mansion", "underworks", Music.SparrowDuelName, "airport"];
         Assert.Equal(campaign, score.Takes.Select(take => take.Theme.Level));
         foreach ((Music.ScoreTheme theme, _, _) in score.Takes)
         {
@@ -307,6 +307,14 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
         Assert.All(score.Takes.Skip(ActOne).Where(take => take.Theme != duel), take => Assert.True(take.Theme.Tempo < duel.Tempo, take.Theme.Level));
         Assert.Equal((Music.SparrowDuelCalm, Music.SparrowDuelTense), Music.DuelThemeOf("underworks"));
         Assert.Null(Music.DuelThemeOf("lair"));
+
+        // AIRPORT's is his in a tenth key, and between SUBWAY's pace and SIEGE's or RAID's and never the same as any.
+        (Music.ScoreTheme airport, _, _) = score.Takes.Single(take => take.Theme.Level == "airport");
+        Assert.Equal(Music.RiffOwner.Eaglet, airport.Whose);
+        Assert.False(Music.Carries(airport.Melody, Music.RiffOwner.Sparrow));
+        Assert.DoesNotContain(airport.Melody[0] % 12, score.Takes.Skip(ActOne).Where(take => take.Theme != airport).Select(take => take.Theme.Melody[0] % 12));
+        Assert.DoesNotContain(airport.Tempo, score.Takes.Skip(ActOne).Where(take => take.Theme != airport).Select(take => take.Theme.Tempo));
+        Assert.False(Music.HasRiff(airport.Riff, Music.EagletMotif));
     }
 
     [Fact]

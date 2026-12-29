@@ -139,7 +139,8 @@ public sealed partial class People
         Vector2 velocity = heading * person.Speed;
         // People running from a fright do not wait their turn at a doorway: held apart, a roomful of them
         // jammed in the first one for good.
-        Vector2 plan = person.Fleeing ? from + velocity * stepSeconds : KeepApart(person, from + velocity * stepSeconds, body.Position.Y);
+        // Nor does somebody the story is waiting for: held up by a stranger they could stand there for good.
+        Vector2 plan = person.Fleeing || person.State == PersonState.Told ? from + velocity * stepSeconds : KeepApart(person, from + velocity * stepSeconds, body.Position.Y);
 
         _collider.Gather(_level, _state, plan, body.Position.Y, _shape, body.Room, _shape.Radius + 0.3f);
         plan = _collider.PushOut(_level, plan, body.Position.Y, _shape, ref velocity);

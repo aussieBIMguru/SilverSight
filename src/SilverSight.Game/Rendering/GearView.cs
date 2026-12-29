@@ -32,6 +32,11 @@ public sealed class GearView : IDisposable
     /// <summary>How far the eye is drawn from where the last step left it, while a parachute hangs over it (<see cref="JumpDef"/>); zero otherwise.</summary>
     public N.Vector3 WithTheEye { get; set; }
 
+    /// <summary>Whether a piece of scenery moves with the player just now: the parachute over them, or the plane they are aboard.</summary>
+    private static bool KeepsWithTheEye(MissionDef? mission, string prop) =>
+        (mission?.Jump is JumpDef jump && prop.StartsWith(jump.Canopy, StringComparison.Ordinal))
+        || (mission?.Boarding is BoardingDef plane && (prop.StartsWith(plane.Plane, StringComparison.Ordinal) || prop.StartsWith(plane.Ramp, StringComparison.Ordinal)));
+
     /// <summary>How bright the land going by a moving level is drawn: moonlight on snow.</summary>
     private static readonly Vector3 PassingLight = new(0.2f, 0.23f, 0.3f);
     private readonly int[] _laserRooms;
@@ -375,7 +380,7 @@ public sealed class GearView : IDisposable
 
             // Scenery the sim moves (a car on a line) is drawn where the sim has it now.
             middle += state.PropShift[prop];
-            if (WithTheEye != N.Vector3.Zero && level.Def.Mission?.Jump is JumpDef jump && box.Id.StartsWith(jump.Canopy, StringComparison.Ordinal))
+            if (WithTheEye != N.Vector3.Zero && KeepsWithTheEye(level.Def.Mission, box.Id))
             {
                 // Overhead and moving with the player, it has to keep time with the eye, which is drawn between steps.
                 middle += WithTheEye;
@@ -386,7 +391,9 @@ public sealed class GearView : IDisposable
                 : LightSampler.At(level, state, middle with { Y = box.Max.Y + 0.05f }, N.Vector3.UnitY, room).ToXna();
             if (tiled is not null)
             {
-                world.SetWorld(Matrix.CreateRotationY(box.YawDegrees * MathF.PI / 180f) * Matrix.CreateTranslation(middle.ToXna()));
+                float up = state.PropTilt[prop] != 0f ? middle.Y - state.PropHingeY[prop] : 0f;
+                world.SetWorld(Matrix.CreateRotationY(box.YawDegrees * MathF.PI / 180f) * Matrix.CreateTranslation(0f, up, 0f)
+                    * Matrix.CreateRotationX(state.PropTilt[prop]) * Matrix.CreateTranslation(middle.X, middle.Y - up, middle.Z));
                 world.SetTexture(texture);
                 world.SetTint(light);
                 world.Draw(device, tiled);

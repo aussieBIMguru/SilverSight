@@ -92,6 +92,47 @@ public sealed partial class PlayerWeapons
         return slot;
     }
 
+    private List<WeaponSlot>? _handedOver;
+    private int _handedOverFrom;
+
+    /// <summary>True while everything the player carries is out of their hands (<see cref="HandOver"/>).</summary>
+    public bool HandedOver => _handedOver is not null;
+
+    /// <summary>Gives up everything carried, to have it back as it was with <see cref="TakeBack"/>: what goes in the tray at customs (AIRPORT).</summary>
+    public void HandOver()
+    {
+        if (_handedOver is not null)
+        {
+            return;
+        }
+
+        _handedOver = [.. _slots];
+        _handedOverFrom = CurrentIndex;
+        _slots.Clear();
+        CurrentIndex = 0;
+        _target = NoTarget;
+        _changeAsked = false;
+        ChangingTo = null;
+        OpeningAGun = false;
+        BareHanded = false;
+        Enter(WeaponPhase.Holstered);
+    }
+
+    /// <summary>Has back what was given up, with the same thing coming to hand. Anything taken up meanwhile goes on the end.</summary>
+    public void TakeBack()
+    {
+        if (_handedOver is null)
+        {
+            return;
+        }
+
+        _slots.InsertRange(0, _handedOver);
+        CurrentIndex = Math.Clamp(_handedOverFrom, 0, Math.Max(0, _slots.Count - 1));
+        _handedOver = null;
+        BareHanded = false;
+        Enter(_slots.Count > 0 ? WeaponPhase.Raising : WeaponPhase.Holstered);
+    }
+
     /// <summary>
     /// Sets how many uses a carried tool has in it: the kettle, filled at a tap or emptied; a use that
     /// found nothing to work on, given back. Does nothing if it isn't carried.

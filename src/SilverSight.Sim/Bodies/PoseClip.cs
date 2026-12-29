@@ -589,6 +589,27 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>Somebody held, with a bag over the head (UNDERWORKS's lab).</summary>
     public static Outfit PrisonerHooded { get; } = Prisoner with { Name = "prisoner_hooded", Face = "sack_hood", Head = "sack_hood", Nose = "sack_hood" };
 
+    /// <summary>The airport's own security (AIRPORT): blue, with a cap. They are staff, and nothing they do is a fight.</summary>
+    public static Outfit AirportSecurity { get; } = Registry with { Name = "airport_security", Face = "face_guard_a", Head = "hair_dark" };
+
+    /// <summary>Customs, in white shirts and black caps, and the woman at the end of the belt.</summary>
+    public static Outfit CustomsOfficer { get; } = Waiter with { Name = "customs_officer", Hat = "cap_black", Face = "face_guard_b", Head = "hair_brown" };
+
+    /// <inheritdoc cref="CustomsOfficer"/>
+    public static Outfit CustomsWoman { get; } = CustomsOfficer with { Name = "customs_woman", Build = BodyBuild.Woman, Face = "face_woman_b", Hair = "hair_all_brown" };
+
+    /// <summary>Whoever stands behind a desk or a counter there: teal, bare-headed.</summary>
+    public static Outfit DeskMan { get; } = Traveller with { Name = "desk_man", Chest = "blouse_teal", Cloth = "cloth_teal", Legs = "cloth_grey" };
+
+    /// <inheritdoc cref="DeskMan"/>
+    public static Outfit DeskWoman { get; } = DeskMan with { Name = "desk_woman", Build = BodyBuild.Woman, Face = "face_woman_b", Head = "hair_brown", Hair = "hair_all_brown" };
+
+    /// <summary>A man who loads bags: orange, and a hard hat.</summary>
+    public static Outfit BaggageHandler { get; } = Crew with { Name = "baggage_handler" };
+
+    /// <summary>One of the Meridian's among them, in the yellow of the field crew and the black cap of nobody's.</summary>
+    public static Outfit GroundAgent { get; } = QuarryGuard with { Name = "ground_agent" };
+
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
     [
@@ -606,6 +627,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         HouseGuardWoman,
         HaskLook, MeridianLook, PembertonLook,
         Shadow, ShadowElite,
+        AirportSecurity, CustomsOfficer, CustomsWoman, DeskMan, DeskWoman, BaggageHandler, GroundAgent,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

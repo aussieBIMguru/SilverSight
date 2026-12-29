@@ -19,6 +19,7 @@ public static partial class GunModels
         "trip_bomb" => TripBomb(),
         "anvil" => Anvil(),
         "biscuit" => Biscuit(),
+        "scanner" => Scanner(),
         _ => null,
     };
 
@@ -142,6 +143,32 @@ public static partial class GunModels
         kit.Box(Black, x, y + 0.19f, z, 0.022f, 0.014f, 0.14f, pitch);
         kit.Box(Black, x, y + 0.17f, z - 0.065f, 0.02f, 0.034f, 0.012f, pitch);
         kit.Box(Black, x, y + 0.17f, z + 0.065f, 0.02f, 0.034f, 0.012f, pitch);
+    }
+
+    /// <summary>
+    /// The scanner (R51): a grey box like a pocket radio, tipped so its little green screen faces whoever holds it, with a
+    /// stub of an aerial, a lens at the front and three keys. Nothing about it looks like a gun: that is the point of it.
+    /// </summary>
+    private static GunModel Scanner()
+    {
+        Kit kit = new();
+
+        // Each thing on its face is stood on the slope: up it by so much, and out from it by half its own thickness.
+        kit.Box(Steel, 0f, 0.03f, -0.05f, 0.07f, 0.028f, 0.13f, pitch: 32f);
+        kit.Box(Black, 0f, 0.0545f, -0.0608f, 0.056f, 0.004f, 0.062f, pitch: 32f);
+        kit.Box("hud_green_glow", 0f, 0.0561f, -0.0597f, 0.046f, 0.003f, 0.05f, pitch: 32f);
+        foreach (float x in new[] { -0.02f, 0f, 0.02f })
+        {
+            kit.Box(Black, x, 0.0224f, -0.0076f, 0.012f, 0.006f, 0.012f, pitch: 32f);
+        }
+
+        kit.Box(Black, 0f, 0.066f, -0.1077f, 0.034f, 0.022f, 0.014f, pitch: 32f);
+        kit.Box(Bright, 0f, 0.0708f, -0.1153f, 0.016f, 0.012f, 0.006f, pitch: 32f);
+        kit.Box(Black, 0.026f, 0.105f, -0.1f, 0.005f, 0.08f, 0.005f);
+        kit.Box(Skin, 0.004f, -0.022f, 0.0f, 0.08f, 0.034f, 0.09f);
+        kit.Box(Skin, 0.05f, 0.012f, -0.02f, 0.014f, 0.05f, 0.05f);
+        kit.Box(Sleeve, 0.03f, -0.1f, 0.2f, 0.08f, 0.08f, 0.36f, pitch: -24f, yaw: -6f);
+        return kit.Finish(new Vector3(0f, 0.07f, -0.15f), new Vector3(0.14f, -0.15f, -0.32f), twoHanded: false);
     }
 
     /// <summary>A dog biscuit: a flat bar with a knob at each corner, held up between finger and thumb (R49).</summary>

@@ -138,6 +138,15 @@ public readonly record struct HudState
     /// <summary>How near the most doubtful guard in sight is to seeing through the uniform, 0 to 1.</summary>
     public float Doubt { get; init; }
 
+    /// <summary>True with the scanner in the hand; how near the metal it feels is, 0 to 1; and whether that is straight ahead. What the beeps say, for anybody who can't hear them.</summary>
+    public bool Scanner { get; init; }
+
+    /// <inheritdoc cref="Scanner"/>
+    public float Radar { get; init; }
+
+    /// <inheritdoc cref="Scanner"/>
+    public bool RadarAhead { get; init; }
+
     /// <summary>What the player is doing that gives the uniform away, if anything: said beside the label.</summary>
     public SilverSight.Sim.Actors.DisguiseFault Fault { get; init; }
 
@@ -467,7 +476,8 @@ public sealed class HudDirector
     public HudState Build(GameSim sim, N.Vector2 crosshair, bool scoped)
     {
         Devices gear = sim.Devices;
-        UsePrompt prompt = gear.Prompt.Text.Length > 0 ? gear.Prompt : sim.People.Prompt.Text.Length > 0 ? sim.People.Prompt
+        UsePrompt prompt = gear.Prompt.Text.Length > 0 ? gear.Prompt
+            : sim.TrayPrompt.Text.Length > 0 ? sim.TrayPrompt : sim.ScanPrompt.Text.Length > 0 ? sim.ScanPrompt : sim.People.Prompt.Text.Length > 0 ? sim.People.Prompt
             : sim.AmbushPrompt.Text.Length > 0 ? sim.AmbushPrompt
             : sim.TripPrompt.Text.Length > 0 ? sim.TripPrompt : sim.SitPrompt.Text.Length > 0 ? sim.SitPrompt : sim.ButtonPrompt;
         HudScreen screen = sim.PlayerDead ? HudScreen.None
@@ -535,7 +545,10 @@ public sealed class HudDirector
             Passenger = !gear.HasUniform && sim.Level.Def.Mission?.PassengerCover == true,
             Seated = sim.PlayerSeated,
             CoverLabel = gear.HasUniform ? sim.Level.Def.Mission?.UniformName ?? "IN UNIFORM" : sim.Level.Def.Mission?.CoverName ?? "IN UNIFORM",
-            Doubt = sim.Guards.Doubt,
+            Doubt = MathF.Max(sim.Guards.Doubt, sim.Suspicion),
+            Scanner = sim.ScannerUp && !sim.PlayerDead,
+            Radar = sim.RadarNear,
+            RadarAhead = sim.RadarFaced,
             Fault = sim.Guards.Fault == SilverSight.Sim.Actors.DisguiseFault.Crouching && !sim.Guards.AnyoneSees ? SilverSight.Sim.Actors.DisguiseFault.None : sim.Guards.Fault,
             OutOfSight = sim.Guards.Fault == SilverSight.Sim.Actors.DisguiseFault.Crouching && !sim.Guards.AnyoneSees,
             Seconds = (float)sim.Seconds,

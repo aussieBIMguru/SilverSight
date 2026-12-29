@@ -500,6 +500,10 @@ public sealed partial class LevelBuilder
     public void Host(string id, string room, Vector3 position, float yawDegrees, string outfit) =>
         _figures.Add(new FigureDef(id, room, position, yawDegrees, "idle", outfit) { Role = FigureRole.Civilian, Steady = true });
 
+    /// <summary>Adds somebody standing with their hands up, who goes on doing it (AIRPORT's handlers: a man with a gun has just been through).</summary>
+    public void Surrendered(string id, string room, Vector3 position, float yawDegrees, string outfit) =>
+        _figures.Add(new FigureDef(id, room, position, yawDegrees, "surrender", outfit) { Role = FigureRole.Civilian, Steady = true });
+
     /// <summary>Adds a civilian sitting down: put them on the seat itself, facing the way they sit.</summary>
     public void Seated(string id, string room, Vector3 position, float yawDegrees, string outfit) =>
         _figures.Add(new FigureDef(id, room, position, yawDegrees, "sit", outfit) { Role = FigureRole.Civilian });

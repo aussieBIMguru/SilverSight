@@ -12,7 +12,7 @@ You are **Eaglet**, the agent who came after. The Meridian stops waiting: its sh
 
 Under the mansion you fight a masked assassin, who turns out to be **Sparrow**. Hask tells you Sparrow has defected. ◆ He is lying, and he hates it: Sparrow is the Registry's own double agent, and only the very top knows.
 
-The shelter's own server gives up their next move: an airport, and an airliner to be stolen in mid flight. ◆ You follow the last of the hijackers aboard it, and are taken. Then the story turns back a few years and you play Sparrow, on the island where the Meridian came recruiting. ◆ Back in the present, a warped voice on the radio opens your cell door.
+The shelter's own server gives up their next move: an airport, and an airliner to be stolen in mid flight. ◆ You stop that, follow the last of the hijackers aboard the Meridian's own cargo plane, and are taken. Then the story turns back a few years and you play Sparrow, on the island where the Meridian came recruiting. ◆ Back in the present, a warped voice on the radio opens your cell door.
 
 What the Meridian has been building is a shelter for itself and a plague for everyone else. ◆ You cross the ice to its bunker, make the plague harmless, turn the missiles from their targets, and Sparrow makes a choice in front of you. The right-hand man dies, the bunker goes, and only the man at the head of the table is left.
 
@@ -120,9 +120,11 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 - *Hask:* "You saw what you saw. Write it down as you saw it."
 - **Nobody says who opened the hidden door.** Quill didn't, "nor did Pemberton, he assures me" ◆. The fair clues are the missing shots and the shoulder.
 
-**10. AIRPORT.** ◆ Find three couriers in a crowd before their flights. They are the hijack team, carrying the cold cases aboard an airliner full of people (Gavin, 29 Dec 2026). Two are taken. One runs, and you follow him into its hold.
+**10. AIRPORT.** ◆ Find three couriers in a crowd before their flights. They are the hijack team, carrying the cold cases aboard an airliner full of people. Customs take two away quietly. The third shoots the men who come for him and runs, through the back of the airport and out to a runway, where a large cargo plane is already moving with its ramp down. You go up it after him (Gavin, 29 Dec 2026).
+- *Quill:* "That doesn't appear to be a commercial airline, Eaglet. I guess we foiled their plans for now... board that plane!" ◆
+- *Turn:* the airliner was never the only way out. Theirs was waiting.
 
-**11. PLANE.** ◆ The airliner, taken. The hold shuts with you aboard. Up through it and the cabin to the flight deck, and somebody behind you: "Ah, the beauty of autopilot. Turn around. Slowly."
+**11. PLANE.** ◆ The Meridian's cargo plane. The ramp shuts with you aboard. Up through it and the cabin to the flight deck, and somebody behind you: "Ah, the beauty of autopilot. Turn around. Slowly."
 - *Turn:* you lose. The mission is won and you are taken.
 
 ### Part 3: The other side

@@ -95,5 +95,6 @@ public static partial class Music
         new("mansion", MansionCalm, MansionTense, MansionTempo, MansionBeats, true, false, MansionRiff, MansionMelody, PerformMansion) { Whose = RiffOwner.Eaglet },
         new("underworks", UnderworksCalm, UnderworksTense, UnderworksTempo, UnderworksBeats, false, false, UnderworksRiff, UnderworksMelody, PerformUnderworks) { Whose = RiffOwner.Both },
         new(SparrowDuelName, SparrowDuelCalm, SparrowDuelTense, SparrowDuelTempo, SparrowDuelBeats, false, false, SparrowDuelRiff, SparrowDuelMelody, PerformSparrowDuel) { Whose = RiffOwner.Both },
+        new("airport", AirportCalm, AirportTense, AirportTempo, AirportBeats, false, false, AirportRiff, AirportMelody, PerformAirport) { Whose = RiffOwner.Eaglet },
     ]);
 }

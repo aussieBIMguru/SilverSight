@@ -13,6 +13,24 @@ public sealed partial class People
     /// <inheritdoc cref="FleeSpeed"/>
     public const float FleeAtLeastMetres = 5f;
 
+    /// <summary>How far a panic spreads from where it began, in metres, and how far above or below: not through a floor. First guesses.</summary>
+    public const float PanicMetres = 130f, PanicStoreyMetres = 2.5f;
+
+    /// <summary>Everybody on the same floor takes fright at something at a place, whether or not it was a shot.</summary>
+    public void Panic(Vector3 at)
+    {
+        _talkOver = true;
+        _shotAt = at;
+        for (int i = 0; i < _people.Length; i++)
+        {
+            Vector3 stands = _figures.States[_people[i].Figure].Position;
+            if (MathF.Abs(stands.Y - at.Y) < PanicStoreyMetres && Vector3.DistanceSquared(stands, at) < PanicMetres * PanicMetres)
+            {
+                Frighten(_people[i]);
+            }
+        }
+    }
+
     /// <summary>
     /// Finds someone who has taken fright somewhere to run to: the nearest of the mission's refuges
     /// (<see cref="MissionDef.FleeTo"/>) that is not where they already are and that they can walk to.

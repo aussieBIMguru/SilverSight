@@ -135,6 +135,8 @@ public sealed partial class Mission
                     AvoidRule.Caught => sim.TimesCaught > (_rank < objective.Allowed.Length ? objective.Allowed[_rank] : 0),
                     AvoidRule.Heard => sim.ShotsHeard > 0,
                     AvoidRule.CalledIn => sim.CallIsOut,
+                    AvoidRule.Public => sim.PublicBroken,
+                    AvoidRule.WrongFace => sim.WrongFaces > 0,
 
                     // Never broken here: its clock fails it (Mission.Clock.cs).
                     AvoidRule.OutOfTime => false,
@@ -143,6 +145,12 @@ public sealed partial class Mission
                 if (broken)
                 {
                     return ObjectiveState.Failed;
+                }
+
+                // Kept to, and over with, the moment somebody else fires: what is done next may wait for it.
+                if (objective.Rule is AvoidRule.Public or AvoidRule.WrongFace && sim.PublicIsOver)
+                {
+                    return ObjectiveState.Done;
                 }
 
                 return _until[index] >= 0 && _states[_until[index]] == ObjectiveState.Done ? ObjectiveState.Done : ObjectiveState.Open;
@@ -158,6 +166,15 @@ public sealed partial class Mission
 
             case ObjectiveKind.Station:
                 return All(sim, index, targets, latch: true, static (sim, target) => sim.StationOf(target.Name) == StationStage.Passed);
+
+            case ObjectiveKind.Screened:
+                return sim.Screening == ScreeningStage.Through ? ObjectiveState.Done : ObjectiveState.Open;
+
+            case ObjectiveKind.Tag:
+                return All(sim, index, targets, latch: true, static (sim, target) => sim.IsTagged(target.Name));
+
+            case ObjectiveKind.Board:
+                return sim.BoardingOver ? ObjectiveState.Done : ObjectiveState.Open;
 
             case ObjectiveKind.Eliminate:
                 return objective.DownWillDo
@@ -289,6 +306,7 @@ public sealed partial class Mission
                     ?? In(def.Helicopters, id, helicopter => helicopter.Id, TargetType.Helicopter)
                     ?? In(level.Props, id, prop => prop.Def.Id, TargetType.Prop),
                 ObjectiveKind.Avoid => null,
+                ObjectiveKind.Tag => In(level.Figures, id, figure => figure.Def.Id, TargetType.Figure) ?? In(level.Props, id, prop => prop.Def.Id, TargetType.Prop),
                 ObjectiveKind.Station => (def.Mission?.Course?.Stations ?? []).Any(station => station.Id == id) ? new Target(TargetType.Carried, -1, id) : null,
                 _ => In(level.Figures, id, figure => figure.Def.Id, TargetType.Figure),
             };

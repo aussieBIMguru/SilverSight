@@ -26,6 +26,8 @@ public enum PersonState
     Dead,
     /// <summary>A fighter on the player's side (<c>People.Allies.cs</c>).</summary>
     Ally,
+    /// <summary>Going where the sim has told them to, or standing there (<c>People.Told.cs</c>).</summary>
+    Told,
 }
 
 /// <summary>One civilian or hostage.</summary>
@@ -82,6 +84,11 @@ public sealed class Person
     internal float TalkWait;
     internal float NearSeconds;
     internal int LastLine = -1;
+
+    // Where the sim has told them to go, or face (People.Told.cs).
+    internal Vector3 ToldTo, ToldFacing;
+    internal int ToldRoom = -1;
+    internal float ToldSpeed;
 
     // An ally's orders (People.Allies.cs): where to go, and what to keep a gun on until when.
     internal Vector3 AllyGoal;
@@ -150,7 +157,7 @@ public sealed partial class People
     public const float OffSeatMetres = 0.75f;
 
     /// <summary>How someone with nothing to fear holds themselves: standing, or sat down if the level sat them.</summary>
-    private static PoseClip RestOf(Person person) => person.Awake ? Cower : person.Def.Clip is "sit" or "asleep" ? Poses.Find(person.Def.Clip) : Idle;
+    private static PoseClip RestOf(Person person) => person.Awake ? Cower : person.Def.Clip is "sit" or "asleep" or "surrender" ? Poses.Find(person.Def.Clip) : Idle;
 
     private readonly Level _level;
     private readonly LevelState _state;
@@ -423,6 +430,10 @@ public sealed partial class People
                     ArriveIfSafe(person, body, messages);
                     break;
 
+                case PersonState.Told:
+                    StepTold(person, body, stepSeconds, events);
+                    break;
+
                 case PersonState.Ally:
                     StepAlly(person, body, stepSeconds, seconds, events);
                     break;
@@ -637,7 +648,7 @@ public sealed partial class People
     /// <summary>Drops someone to the floor with their hands over their head. A held hostage is already as low as they can get.</summary>
     private void Frighten(Person person)
     {
-        if (person.Unafraid || person.State is PersonState.Held or PersonState.Safe or PersonState.Dead or PersonState.Ally || _figures.States[person.Figure].IsDown)
+        if (person.Unafraid || person.State is PersonState.Held or PersonState.Safe or PersonState.Dead or PersonState.Ally or PersonState.Told || _figures.States[person.Figure].IsDown)
         {
             return;
         }

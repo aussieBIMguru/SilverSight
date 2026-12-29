@@ -126,6 +126,12 @@ public sealed class FigureState
     /// <summary>True for someone a bullet in the head only hurts as much as its damage says: a mission's one hard man, while he fights.</summary>
     public bool HeadProof { get; internal set; }
 
+    /// <summary>True for somebody nothing brings down, in plates under their coat (AIRPORT's runner): a hit marks them and costs them nothing.</summary>
+    public bool Unhurt { get; internal set; }
+
+    /// <summary>How many hits somebody nothing brings down has shrugged off.</summary>
+    public int Shrugged { get; internal set; }
+
     internal Vector3 HatVelocity;
     internal int NextMark;
     internal PoseClip? Clip;
@@ -379,6 +385,12 @@ public sealed partial class Figures
             return new FigureHit(figure, zone, 0f, false);
         }
 
+        if (state.Unhurt)
+        {
+            state.Shrugged++;
+            return new FigureHit(figure, zone, 0f, false);
+        }
+
         BodyMark mark = new(hit.Part, hit.LocalPoint, hit.LocalNormal);
         if (state.Marks.Count < FigureState.MaxMarks)
         {
@@ -458,7 +470,7 @@ public sealed partial class Figures
     public bool KnockOut(int figure, double seconds, List<SimEvent>? events)
     {
         FigureState state = _states[figure];
-        if (state.IsDown)
+        if (state.IsDown || Shrugs(state))
         {
             return false;
         }
@@ -470,6 +482,13 @@ public sealed partial class Figures
         return true;
     }
 
+    /// <summary>Whether somebody takes a blow and thinks nothing of it (<see cref="FigureState.Unhurt"/>).</summary>
+    private static bool Shrugs(FigureState state)
+    {
+        state.Shrugged += state.Unhurt ? 1 : 0;
+        return state.Unhurt;
+    }
+
     /// <summary>Where a blow lands on a standing figure: about the side of the head.</summary>
     public Vector3 StrikePoint(int figure) => _states[figure].Position + Vector3.UnitY * StrikeHeight;
 
@@ -477,7 +496,7 @@ public sealed partial class Figures
     public bool Hurt(int figure, float damage, double seconds, List<SimEvent>? events)
     {
         FigureState state = _states[figure];
-        if (state.IsDown)
+        if (state.IsDown || Shrugs(state))
         {
             return false;
         }

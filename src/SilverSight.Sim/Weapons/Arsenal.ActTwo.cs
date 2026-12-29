@@ -194,6 +194,29 @@ public static partial class Arsenal
         FlashRadius = 9f,
     };
 
+    /// <summary>
+    /// The scanner: a grey thing the size of a pocket telephone that feels metal and knows faces (AIRPORT;
+    /// <c>GameSim.Hunt.cs</c>). It is no weapon and nobody looks twice at it. The trigger is held on a face, which the
+    /// hunt reads for itself.
+    /// </summary>
+    public static WeaponDefinition Scanner { get; } = new()
+    {
+        Id = "scanner",
+        Name = "SCANNER",
+        Kind = WeaponKind.Tool,
+        Inert = true,
+        MagazineSize = 1,
+        ShotsPerSecond = 1f,
+        Damage = 0f,
+        ReloadSeconds = 0f,
+        ReloadClickSeconds = 0f,
+        RaiseSeconds = 0.3f,
+        NoiseMetres = 0f,
+        MaxNoiseMetres = 0f,
+        KickDegrees = 0f,
+        FlashRadius = 0f,
+    };
+
     private static IReadOnlyList<WeaponDefinition>? _actTwo;
 
     /// <summary>What Act Two adds, in the order the armoury bay gives it. A weapon with two forms is here once, as it is issued.</summary>
@@ -219,6 +242,7 @@ public static partial class Arsenal
         "smoke_bomb" => SmokeBomb,
         "trip_bomb" => TripBomb,
         "anvil" => Launcher,
+        "scanner" => Scanner,
         _ => null,
     };
 }

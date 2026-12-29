@@ -68,6 +68,11 @@ public sealed partial class People
                 }
 
                 Vector3 way = pad.Position - body.Position;
+                if (Crowd is { KeepsToItsFloor: true } && MathF.Abs(way.Y) > PanicStoreyMetres)
+                {
+                    continue;
+                }
+
                 float metres = way.Length();
                 bool past = toShot.LengthSquared() < metres * metres && Vector3.Dot(way, toShot) > 0.7f * metres * toShot.Length();
                 float cost = metres + (past ? PastTheShotMetres : 0f);

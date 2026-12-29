@@ -35,6 +35,12 @@ public enum ObjectiveKind
     Duel,
     /// <summary>Done when the mission's test of that name is passed (<see cref="StationDef"/>). Its target is the test.</summary>
     Station,
+    /// <summary>Done when the player has been through customs and has their case again (<see cref="ScreeningDef"/>).</summary>
+    Screened,
+    /// <summary>Done when every target has been scanned and known: people wanted, or their marked bags (<see cref="HuntDef"/>).</summary>
+    Tag,
+    /// <summary>Done when the player is aboard the plane and it is away (<see cref="BoardingDef"/>). It ends the mission.</summary>
+    Board,
 }
 
 /// <summary>What an <see cref="ObjectiveKind.Avoid"/> objective forbids.</summary>
@@ -104,6 +110,12 @@ public enum AvoidRule
 
     /// <summary>No call about you may get out by radio (<see cref="CallDef"/>). Being seen is not enough to break it.</summary>
     CalledIn,
+
+    /// <summary>The public must not be frightened by you, nor security sure of you, while you are among them (<see cref="HuntDef"/>).</summary>
+    Public,
+
+    /// <summary>Nobody may be scanned who was not wanted (<see cref="HuntDef"/>).</summary>
+    WrongFace,
 }
 
 /// <summary>
@@ -527,6 +539,15 @@ public sealed record MissionDef(string Title)
     /// <summary>A fight with one man that ends in a choice, or null (LAIR).</summary>
     public DuelDef? Duel { get; init; }
 
+    /// <summary>Customs the player has to get their case through (AIRPORT); null for none.</summary>
+    public ScreeningDef? Screening { get; init; }
+
+    /// <summary>People to be found in a crowd, and the one who runs (AIRPORT); null for none.</summary>
+    public HuntDef? Hunt { get; init; }
+
+    /// <summary>A moving plane to get aboard at the end (AIRPORT); null for none.</summary>
+    public BoardingDef? Boarding { get; init; }
+
     /// <summary>Something carried that opens a card's door without the card, or null (LAIR's Tie Clip).</summary>
     public BypassDef? Bypass { get; init; }
 
@@ -674,6 +695,9 @@ public sealed record SensesDef
     /// about than it was balanced for (UNDERWORKS). The hardest clearance has none to miss, and is left as it is.
     /// </summary>
     public float AimScale { get; init; } = 1f;
+
+    /// <summary>The same for the hardest clearance, for a level that gives the player less to fight with than usual (AIRPORT, out of a suitcase).</summary>
+    public float HardestAimScale { get; init; } = 1f;
 
     /// <summary>How far they see, in metres; 0 for the usual.</summary>
     public float SightMetres { get; init; }

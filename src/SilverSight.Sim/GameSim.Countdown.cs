@@ -54,6 +54,12 @@ public sealed partial class GameSim
                 return taken;
             }
 
+            // Then a scanner that is blind for a moment (GameSim.Screening.cs), and a plane about to go (GameSim.Boarding.cs).
+            if ((ScreeningShown ?? BoardingShown) is Countdown airport)
+            {
+                return airport;
+            }
+
             float least = float.MaxValue;
             string label = string.Empty;
 

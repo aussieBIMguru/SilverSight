@@ -251,6 +251,16 @@ public enum SimEventKind
     DogFed,
     /// <summary>A man killed on a rope over a drop falls, screaming (<c>DropLine.HangsAtY</c>). Subject is his figure; Position where from; Amount the seconds until he is at the bottom.</summary>
     FallScream,
+    /// <summary>A tray has gone onto the belt at customs, or been stopped on it (<c>ScreeningDef</c>). Position where; Amount 1 if it was stopped.</summary>
+    TrayMoved,
+    /// <summary>The scanner's radar has beeped (<c>HuntDef</c>). Amount is how near the metal is, 0 to 1; Detail 1 if the player faces it.</summary>
+    RadarBeep,
+    /// <summary>A face has been scanned. Subject is the figure, or −1 for a bag; Position where; Amount 1 if it was wanted.</summary>
+    FaceScanned,
+    /// <summary>The public has been frightened by the player, or by the one who runs. Position where from.</summary>
+    CrowdPanicked,
+    /// <summary>The plane has started to move, been reached, left the ground, and shut its ramp (<c>BoardingDef</c>). Detail 0 to 3; Position the ramp's foot.</summary>
+    PlaneMoved,
 }
 
 /// <summary>One event.</summary>

@@ -155,6 +155,11 @@ public sealed partial class HudRenderer
             }
         }
 
+        if (state.Scanner && state.Screen == HudScreen.None)
+        {
+            DrawRadar(canvas, state.Radar, state.RadarAhead);
+        }
+
         if (state.Waiting is not null && state.Screen == HudScreen.None)
         {
             // The wait: top middle, minutes and seconds, redder and beating in its last ten seconds.
@@ -384,6 +389,26 @@ public sealed partial class HudRenderer
         canvas.Rect(x + gap + 1, y, tick, 1, CrosshairColour);
         canvas.Rect(x, y - gap - tick, 1, tick, CrosshairColour);
         canvas.Rect(x, y + gap + 1, 1, tick, CrosshairColour);
+    }
+
+    /// <summary>Steps in the scanner's bar, and the size of one, in pixels.</summary>
+    private const int RadarSteps = 10, RadarStepWidth = 4, RadarStepHeight = 7;
+
+    /// <summary>What the scanner beeps, drawn: steps that light as metal gets nearer, and a word over them for when it is straight ahead.</summary>
+    private void DrawRadar(HudCanvas canvas, float near, bool ahead)
+    {
+        int left = canvas.Width - Margin - RadarSteps * (RadarStepWidth + 1) + 1, top = canvas.Height - Margin - PixelFont.GlyphHeight * 2 - RadarStepHeight - 8;
+        int lit = near > 0f ? Math.Clamp((int)MathF.Ceiling(near * RadarSteps), 1, RadarSteps) : 0;
+        Color colour = ahead ? HitColour : Ink;
+        for (int i = 0; i < RadarSteps; i++)
+        {
+            canvas.Rect(left + i * (RadarStepWidth + 1), top, RadarStepWidth, RadarStepHeight, i < lit ? colour : Unlit);
+        }
+
+        _text.Clear().Append(lit == 0 ? "NO METAL" : ahead ? "METAL AHEAD" : "METAL NEAR");
+        int x = canvas.Width - Margin - HudCanvas.TextWidth(_text.Length), y = top - PixelFont.LineHeight;
+        canvas.Text(_text, x + 1, y + 1, Shadow);
+        canvas.Text(_text, x, y, lit == 0 ? Ink * 0.6f : colour);
     }
 
     /// <summary>Magazine (large) and reserve (small) at lower right, with a round drawn beside them.</summary>
