@@ -92,7 +92,7 @@ public sealed partial class GameSim
                 continue;
             }
 
-            if (hitFigure && SnatchSpares(figure))
+            if (hitFigure && (SnatchSpares(figure) || PartnerSpares(figure)))
             {
                 // The one they came to take: a round of theirs that finds him is no accident they are let have.
                 continue;
@@ -195,9 +195,10 @@ public sealed partial class GameSim
             return;
         }
 
-        if (Jumping || CourseClosing || Riding || RopingIn)
+        if (Jumping || CourseClosing || Riding || RopingIn || Captive || RampSpares || LastWordsBeingSaid)
         {
-            // It is won, and only the last word is still being said (TRIAL, and the ride out of ESCAPE).
+            // It is won or lost, and only the last word is still being said (TRIAL, the ride out of ESCAPE, HAVEN's first count), or
+            // the player has no hands to do anything about it.
             // Over the edge is away: a man shooting down from the parapet must not take that back.
             return;
         }

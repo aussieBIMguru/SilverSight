@@ -156,7 +156,8 @@ public sealed partial class GameSim
         if (gun.Stage == DroneGunStage.Hidden)
         {
             // It comes out for the player, whichever side it is on: a friend that comes out for nobody is a friend nobody sees.
-            if ((gun.Friend || !def.OnlyAsFriend) && !PlayerDead && DroneGunSees(index, def, def.Pivot, ViewEye))
+            bool awake = (gun.Friend || !def.OnlyAsFriend) && (def.WakesAfter is not string wakes || Mission.StateOf(wakes) == ObjectiveState.Done);
+            if (awake && !PlayerDead && DroneGunSees(index, def, def.Pivot, ViewEye))
             {
                 SetDroneGun(gun, DroneGunStage.Emerging);
                 Events.Add(new SimEvent(SimEventKind.DroneGunComesOut, index, def.Pivot, def.EmergeSeconds));
@@ -339,7 +340,7 @@ public sealed partial class GameSim
         {
             HurtPlayer(def.Damage * Difficulty.DamageToYou, -along, muzzle + along * at, cause: DeathCauses.DroneGun);
         }
-        else if (hitFigure && !(StandoffSpares(figure) || CourseSpares(figure) || JailbreakSpares(figure) || SnatchSpares(figure)))
+        else if (hitFigure && !(StandoffSpares(figure) || CourseSpares(figure) || JailbreakSpares(figure) || SnatchSpares(figure) || PartnerSpares(figure)))
         {
             // Nobody's kill but the gun's.
             Vector3 point = muzzle + along * bodyHit.Distance;

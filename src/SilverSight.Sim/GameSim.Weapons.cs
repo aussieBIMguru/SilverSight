@@ -204,7 +204,9 @@ public sealed partial class GameSim
         {
             bool hitWorld = Level.RayCast(State, origin, direction, ShotRange - travelled, room, out RayHit worldHit);
             float reach = hitWorld ? worldHit.Distance : ShotRange - travelled;
-            bool struck = Figures.RayCast(origin, direction, reach, Seconds, out int figure, out BodyHit bodyHit);
+
+            // The player's rounds go by whoever is fighting beside them: a partner is never in the way.
+            bool struck = Figures.RayCast(origin, direction, reach, Seconds, out int figure, out BodyHit bodyHit, except: PartnerFigure);
 
             // Clear of every wall as far as him, and yet no line of sight: the round went out of the
             // rooms on the way. Where the level says so, it is gone.
@@ -333,7 +335,7 @@ public sealed partial class GameSim
         float reachMetres = slash ? KnifeReach : MeleeReach;
         Vector3 eye = Player.Eye;
         int eyeRoom = Level.FindRoom(eye, Player.Room);
-        int figure = Figures.FindInReach(eye, Player.Yaw, reachMetres, MeleeConeCosine);
+        int figure = Figures.FindInReach(eye, Player.Yaw, reachMetres, MeleeConeCosine, except: PartnerFigure);
         if (figure >= 0)
         {
             Vector3 point = Figures.StrikePoint(figure);

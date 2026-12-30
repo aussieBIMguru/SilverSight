@@ -108,9 +108,14 @@ public sealed partial class GameSim
     private bool ForThisClearance(UnlockDef unlock) =>
         Mission.RankOf(unlock.From) <= Mission.RankOf(Difficulty.Name) && Mission.RankOf(Difficulty.Name) <= Mission.RankOf(unlock.Upto);
 
-    /// <summary>Whether the door an objective was to be held for has let go (<see cref="UnlockDef.Ends"/>).</summary>
+    /// <summary>Whether the door an objective was to be held for has let go (<see cref="UnlockDef.Ends"/>), or what else it waited for has happened: a scene, or a partner's work.</summary>
     public bool HeldOut(string objective)
     {
+        if (_heldOutByScene.Contains(objective))
+        {
+            return true;
+        }
+
         UnlockDef[] unlocks = Level.Def.Mission?.Unlocks ?? [];
         for (int i = 0; _unlocked is not null && i < unlocks.Length; i++)
         {

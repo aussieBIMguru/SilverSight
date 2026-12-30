@@ -114,6 +114,12 @@ public sealed partial class People
         {
             person.Path.Clear();
             Walk(person, body, 0f, stepSeconds, events);
+            if (person.AllyFacing is float facing)
+            {
+                float turn = MathF.IEEERemainder(facing - body.Yaw, MathF.Tau), most = TurnRadiansPerSecond * stepSeconds;
+                _figures.Place(person.Figure, body.Position, body.Yaw + Math.Clamp(turn, -most, most), body.Room);
+            }
+
             return;
         }
 
@@ -127,6 +133,6 @@ public sealed partial class People
             }
         }
 
-        Walk(person, body, RunSpeed, stepSeconds, events);
+        Walk(person, body, person.AllySpeed, stepSeconds, events);
     }
 }

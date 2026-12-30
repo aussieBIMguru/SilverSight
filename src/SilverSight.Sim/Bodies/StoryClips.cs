@@ -54,8 +54,27 @@ public static class StoryClips
     /// <summary>A hand held out to be shaken (RETREAT).</summary>
     public static PoseClip OfferHand { get; } = PoseClip.Held("offer_hand", HandOut);
 
+    // Both hands up at an open panel, chest high, the head down to it; and the same with the hands crossed over.
+    private static readonly Pose HandsAtPanel = new Pose()
+        .Turn(BodyPart.Torso, pitch: -8f).Turn(BodyPart.Head, pitch: -8f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 48f, roll: 8f).Turn(BodyPart.LowerArmLeft, pitch: 52f)
+        .Turn(BodyPart.UpperArmRight, pitch: 54f, roll: -10f).Turn(BodyPart.LowerArmRight, pitch: 40f);
+
+    private static readonly Pose HandsBusy = new Pose()
+        .Turn(BodyPart.Torso, pitch: -11f, yaw: 5f).Turn(BodyPart.Head, pitch: -11f, yaw: -7f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 58f, roll: 14f).Turn(BodyPart.LowerArmLeft, pitch: 36f)
+        .Turn(BodyPart.UpperArmRight, pitch: 44f, roll: -4f).Turn(BodyPart.LowerArmRight, pitch: 62f);
+
+    /// <summary>Working at a panel in a wall, in a hurry (HAVEN).</summary>
+    public static PoseClip AtPanel { get; } = new("at_panel", 0.9f, loops: true, (0f, HandsAtPanel), (0.45f, HandsBusy));
+
+    /// <summary>The arms of somebody shot in the left one, who holds it in the other hand (HAVEN). Laid over whatever else they do.</summary>
+    public static Pose HoldsArm { get; } = new Pose()
+        .Turn(BodyPart.UpperArmLeft, pitch: 12f, roll: -4f).Turn(BodyPart.LowerArmLeft, pitch: 62f)
+        .Turn(BodyPart.UpperArmRight, pitch: 40f, roll: 34f).Turn(BodyPart.LowerArmRight, pitch: 74f);
+
     /// <summary>Every clip here.</summary>
-    public static IReadOnlyList<PoseClip> All { get; } = [Microphone, Telephone, TelephoneDead, OfferHand];
+    public static IReadOnlyList<PoseClip> All { get; } = [Microphone, Telephone, TelephoneDead, OfferHand, AtPanel];
 
     /// <summary>The clip with a name, or null if there is none here.</summary>
     public static PoseClip? Find(string name)

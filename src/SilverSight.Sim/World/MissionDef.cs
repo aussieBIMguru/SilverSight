@@ -583,6 +583,18 @@ public sealed record MissionDef(string Title)
     /// <summary>A machine the player rides out on, from their own eyes, at the end (ESCAPE). Null for none.</summary>
     public RideOutDef? RideOut { get; init; }
 
+    /// <summary>Somebody who fights beside the player (HAVEN). Null for nobody.</summary>
+    public PartnerDef? Partner { get; init; }
+
+    /// <summary>A scene in which the player is held at gunpoint and freed (HAVEN). Null for none.</summary>
+    public CaptureDef? Capture { get; init; }
+
+    /// <summary>Somebody who keeps ahead of the player from room to room (HAVEN). Null for nobody.</summary>
+    public FugitiveDef? Fugitive { get; init; }
+
+    /// <summary>The back of a plane, held until it goes (HAVEN). Null for none.</summary>
+    public RampDef? Ramp { get; init; }
+
     /// <summary>A start in a helicopter, and down a rope (SURFACE). Null for a mission that starts on its feet.</summary>
     public RopeInDef? RopeIn { get; init; }
 

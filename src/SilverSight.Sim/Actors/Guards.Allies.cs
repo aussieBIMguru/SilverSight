@@ -18,6 +18,9 @@ public sealed partial class Guards
         _guards[guard].AllyUntil = untilSeconds;
     }
 
+    /// <summary>Tells a guard off to deal with the player's partner before the player, or takes that back.</summary>
+    public void SetAllyFirst(int guard, bool first) => _guards[guard].AllyFirst = first;
+
     /// <summary>Whether a guard is in a state to fight anyone: on his feet, on duty, armed, hands down.</summary>
     public bool CanFight(int guard)
     {
@@ -66,7 +69,7 @@ public sealed partial class Guards
     private bool HoldsOnAlly(int index)
     {
         GuardState guard = _guards[index];
-        if (_now >= guard.AllyUntil || guard.SeesPlayer || !CanFight(index))
+        if (_now >= guard.AllyUntil || (guard.SeesPlayer && !guard.AllyFirst) || !CanFight(index))
         {
             return false;
         }

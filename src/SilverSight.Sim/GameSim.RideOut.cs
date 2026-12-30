@@ -138,7 +138,7 @@ public sealed partial class GameSim
         Riding = Boarded = true;
         _rideFrom = Player.Position;
         _rideYaw = SledYaw(hull);
-        MeasureWay(def);
+        MeasureWay(def.Way);
         OpenTheWay();
         Devices.LeaveScreen();
         Weapons.StartHolstered();
@@ -207,9 +207,8 @@ public sealed partial class GameSim
     }
 
     /// <summary>The way as a smooth line, and how far along it each point of that is.</summary>
-    private void MeasureWay(RideOutDef def)
+    private void MeasureWay(Vector3[] way)
     {
-        Vector3[] way = def.Way;
         List<Vector3> line = [way[0]];
         for (int i = 0; i + 1 < way.Length; i++)
         {

@@ -164,6 +164,13 @@ public sealed partial class GameSim
                 }
             }
 
+            // Once a clock has run out with last words of its own, nothing else is said.
+            bool lastWord = cue.WhenClockOut is string ranOut && ClockPhaseOf(ranOut) == ClockPhase.RanOut;
+            if (lastWord ? cue.AfterSeconds > 0f && !ClockOutFor(cue.WhenClockOut!, cue.AfterSeconds) : cue.WhenClockOut is not null || LastWordsBeingSaid)
+            {
+                continue;
+            }
+
             if (cue.IntoLineBefore > 0f && (i == 0 || i - 1 != _cueLast || Seconds < _cueLastAt + cue.IntoLineBefore))
             {
                 continue;
@@ -192,13 +199,18 @@ public sealed partial class GameSim
             }
 
             bool inBox = cue.Box.Length == 4 && Player.Position.X >= cue.Box[0] && Player.Position.Z >= cue.Box[1] && Player.Position.X <= cue.Box[2] && Player.Position.Z <= cue.Box[3];
-            bool now = cue.Follows ? i > 0 && _cueSaid[i - 1] : cue.WhenHelicopterDown is string fell ? HelicopterIndex(fell) is >= 0 and int down && HelicopterDoing(down) is HelicopterStage.Sinking or HelicopterStage.Down : cue.WhenPlaneRolls ? PlaneRolling : cue.WhenFallen ? FellBefore(cue.AfterSeconds) : cue.WhenHelicopterFights is string fights ? HelicopterIndex(fights) is >= 0 and int fighting && HelicopterDoing(fighting) == HelicopterStage.Attacking : cue.WhenHelicopter is string craft ? HelicopterIndex(craft) is >= 0 and int flight && HelicopterDoing(flight) != HelicopterStage.Waiting : cue.WhileHelicopter ? HelicopterWorthARocket : cue.WhenTaken is string picked ? IsTaken(picked) : cue.WhenHarmed ? Mission.Stats.CiviliansHarmed > 0 : cue.WhenDone is string finished ? HasReached(finished, cue.DoneCount) :cue.WhenDown is string who ? IsDown(who) : inBox || Array.IndexOf(cue.Rooms, room) >= 0;
+            bool now = lastWord || (cue.Follows ? i > 0 && _cueSaid[i - 1] : cue.WhenHelicopterDown is string fell ? HelicopterIndex(fell) is >= 0 and int down && HelicopterDoing(down) is HelicopterStage.Sinking or HelicopterStage.Down : cue.WhenPlaneRolls ? PlaneRolling : cue.WhenFallen ? FellBefore(cue.AfterSeconds) : cue.WhenHelicopterFights is string fights ? HelicopterIndex(fights) is >= 0 and int fighting && HelicopterDoing(fighting) == HelicopterStage.Attacking : cue.WhenHelicopter is string craft ? HelicopterIndex(craft) is >= 0 and int flight && HelicopterDoing(flight) != HelicopterStage.Waiting : cue.WhileHelicopter ? HelicopterWorthARocket : cue.WhenTaken is string picked ? IsTaken(picked) : cue.WhenHarmed ? Mission.Stats.CiviliansHarmed > 0 : cue.WhenDone is string finished ? HasReached(finished, cue.DoneCount) :cue.WhenDown is string who ? IsDown(who) : inBox || Array.IndexOf(cue.Rooms, room) >= 0);
             if (!now || Seconds < cue.NotBefore || (!cue.Seen && !Mission.RadioUp && cue.Voice is null))
             {
                 continue;
             }
 
             _cueSaid[i] = true;
+            if (lastWord)
+            {
+                _radioWaiting?.Clear();
+            }
+
             if (cue.LosesRadio)
             {
                 Mission.LoseTheRadio();
@@ -241,6 +253,15 @@ public sealed partial class GameSim
 
     /// <summary>Seconds a line of the story takes to read: how long it stays on the screen, and how long before another may take its place.</summary>
     public static float ReadingSeconds(int letters) => Math.Clamp(ReadLeadSeconds + letters / ReadLettersPerSecond, ReadLeastSeconds, ReadMostSeconds);
+
+    private double _clockOutAt;
+
+    /// <summary>Whether a clock ran out at least so many seconds ago: counted from when it was first asked about after it had.</summary>
+    private bool ClockOutFor(string clock, float seconds)
+    {
+        _clockOutAt = _clockOutAt == 0.0 && ClockPhaseOf(clock) == ClockPhase.RanOut ? Seconds : _clockOutAt;
+        return _clockOutAt > 0.0 && Seconds - _clockOutAt >= seconds;
+    }
 
     /// <summary>Whether an item, by id, is no longer lying where the level put it: taken, or lost.</summary>
     private bool IsTaken(string id)

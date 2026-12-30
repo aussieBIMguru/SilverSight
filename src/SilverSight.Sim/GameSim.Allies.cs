@@ -221,8 +221,9 @@ public sealed partial class GameSim
         float reach = hitWorld ? worldHit.Distance : GuardShotRange;
         bool hitFigure = Figures.RayCast(muzzle, aim, reach, Seconds, out int figure, out BodyHit bodyHit) && figure != ally.Figure;
 
-        // He holds his fire with the player in the lane, or anyone who is not one of the enemy.
-        if ((!PlayerDead && RayHitsPlayer(muzzle, aim, distance + 6f, out _)) || (hitFigure && Guards.GuardOf(figure) < 0))
+        // He holds his fire with the player in the lane, or anyone who is not one of the enemy. A partner, who is behind the
+        // player for most of a mission, shoots past them: held back, they would hardly fire in any corridor.
+        if ((!PlayerDead && ally.Figure != PartnerFigure && RayHitsPlayer(muzzle, aim, distance + 6f, out _)) || (hitFigure && Guards.GuardOf(figure) < 0))
         {
             return;
         }

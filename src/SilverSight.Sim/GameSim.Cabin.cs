@@ -308,23 +308,20 @@ public sealed partial class GameSim
     private const float TakenWalk = 0.5f, TakenThereMetres = 0.12f;
 
     /// <summary>What the body does once the player has come in to be taken, in place of what they press: walks to the spot, and stands.</summary>
-    private PlayerCommand WalkedIn()
+    private PlayerCommand WalkedIn() => Taken || Level.Def.Mission?.Taken is not TakenDef def ? PlayerCommand.Idle : WalkedTo(def.Stand);
+
+    /// <summary>Shuts a door behind the player as soon as they are out of the doorway, not to be opened again.</summary>
+    private void ShutAndLock(Vector2 at)
     {
-        if (Taken || Level.Def.Mission?.Taken is not TakenDef def)
+        int door = Gear.Devices.DoorNear(Level, at, Player.Position.Y);
+        if (door >= 0)
         {
-            return PlayerCommand.Idle;
+            State.DoorLocked[door] = true;
+            if (Doors.Phase(door) == DoorPhase.Open)
+            {
+                Doors.Use(door, Events);
+            }
         }
-
-        Vector2 to = def.Stand - new Vector2(Player.Position.X, Player.Position.Z);
-        if (to.Length() < TakenThereMetres)
-        {
-            return PlayerCommand.Idle;
-        }
-
-        // Turned from the world's directions to the player's own: right, and ahead.
-        to = Vector2.Normalize(to) * TakenWalk;
-        (float sin, float cos) = MathF.SinCos(Player.Yaw);
-        return PlayerCommand.Idle with { Move = new Vector2(to.X * cos - to.Y * sin, -to.X * sin - to.Y * cos) };
     }
 
     private void StepTaken(float stepSeconds)
@@ -369,16 +366,7 @@ public sealed partial class GameSim
         // Eyes front from the moment they are in: whoever is behind them is never seen.
         TurnPlayerTo(def.LooksAt, TakenTurnDegreesPerSecond, stepSeconds);
 
-        // Shut as soon as the player is out of the doorway, and not to be opened again.
-        int door = Gear.Devices.DoorNear(Level, def.Door, Player.Position.Y);
-        if (door >= 0)
-        {
-            State.DoorLocked[door] = true;
-            if (Doors.Phase(door) == DoorPhase.Open)
-            {
-                Doors.Use(door, Events);
-            }
-        }
+        ShutAndLock(def.Door);
 
         if (!Taken && TakenSeconds >= def.HoldsSeconds)
         {
@@ -390,9 +378,9 @@ public sealed partial class GameSim
 
         while (_takenLine < def.Lines.Length && TakenSeconds >= def.Lines[_takenLine].At)
         {
-            SayTaken(def, def.Lines[_takenLine++]);
+            SayTaken(def.Lines[_takenLine++]);
         }
 
-        TakenOver = def.Offer is OfferDef offer ? StepOffer(def, offer, stepSeconds) : TakenSeconds >= def.EndSeconds;
+        TakenOver = def.Offer is OfferDef offer ? StepOffer(offer, stepSeconds) : TakenSeconds >= def.EndSeconds;
     }
 }

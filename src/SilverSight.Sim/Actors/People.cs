@@ -95,6 +95,10 @@ public sealed class Person
     internal int AllyGoalRoom = -1;
     internal Vector3 AllyAim;
     internal double AllyAimUntil;
+
+    // How fast an ally goes there, and which way they face once they have, if it matters.
+    internal float AllySpeed = People.RunSpeed;
+    internal float? AllyFacing;
     internal readonly RoutePath Path = new();
 }
 

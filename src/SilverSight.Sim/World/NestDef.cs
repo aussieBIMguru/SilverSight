@@ -304,6 +304,12 @@ public sealed record RadioCueDef(string Line)
     /// <summary>Who the subtitle says is speaking, in capitals, where it is not the player's own radio; null for "RADIO".</summary>
     public string? Caption { get; init; }
 
+    /// <summary>
+    /// The id of a clock (<see cref="ClockDef"/>): said once it has run out, over everything, whatever else was being said (HAVEN's last
+    /// words). A clock with any of these is not a time to be shot in: the player is not hurt from then on. Null for none.
+    /// </summary>
+    public string? WhenClockOut { get; init; }
+
     /// <summary>True to say it when the player first harms a bystander (STREETS), wherever they are.</summary>
     public bool WhenHarmed { get; init; }
 

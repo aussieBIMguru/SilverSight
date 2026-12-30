@@ -1,0 +1,253 @@
+using System.Numerics;
+using SilverSight.Sim.Actors;
+using SilverSight.Sim.Bodies;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Gear;
+using SilverSight.Sim.Input;
+using SilverSight.Sim.Missions;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim;
+
+// Held at gunpoint, and freed (CaptureDef; HAVEN, R57), and the man who runs from it (FugitiveDef). Walking the cast to their marks
+// is shared with being taken for good (GameSim.Offer.cs).
+public sealed partial class GameSim
+{
+    /// <summary>Above this speed somebody going to a mark runs, in metres a second.</summary>
+    private const float MarkRunsAbove = 2.6f;
+
+    /// <summary>How fast the player is turned to whoever matters, in degrees a second. A first guess.</summary>
+    private const float CaptureTurnDegreesPerSecond = 160f;
+
+    private int[]? _captureCast;
+    private bool[] _captureThere = [];
+    private int _captureLine, _captureShot, _fugitive = -2, _fugitiveRun, _fugitiveLeg, _fugitiveLine;
+    private bool _fugitiveRunning;
+    private double _fugitiveSince;
+
+    /// <summary>True while the player is held.</summary>
+    public bool Captive { get; private set; }
+
+    /// <summary>True once they have been, and it is over.</summary>
+    public bool CaptureOver { get; private set; }
+
+    /// <summary>Seconds since it began.</summary>
+    public float CaptureSeconds { get; private set; }
+
+    /// <summary>How many of their runs the fugitive has begun.</summary>
+    public int FugitiveRuns { get; private set; }
+
+    /// <summary>What the body does while the controls are not the player's: walks to a spot, and stands.</summary>
+    private PlayerCommand WalkedTo(Vector2 stand)
+    {
+        Vector2 to = stand - Flat(Player.Position);
+        if (to.Length() < TakenThereMetres)
+        {
+            return PlayerCommand.Idle;
+        }
+
+        // Turned from the world's directions to the player's own: right, and ahead.
+        to = Vector2.Normalize(to) * TakenWalk;
+        (float sin, float cos) = MathF.SinCos(Player.Yaw);
+        return PlayerCommand.Idle with { Move = new Vector2(to.X * cos - to.Y * sin, -to.X * sin - to.Y * cos) };
+    }
+
+    private void StepCapture(float stepSeconds)
+    {
+        if (Level.Def.Mission?.Capture is not CaptureDef def || CaptureOver)
+        {
+            return;
+        }
+
+        if (_captureCast is null)
+        {
+            _captureCast = [.. def.Cast.Select(one => FigureIndex(one.Who))];
+            _captureThere = new bool[_captureCast.Length];
+            foreach (int figure in _captureCast)
+            {
+                if (figure >= 0)
+                {
+                    Figures.States[figure].Absent = true;
+                }
+            }
+        }
+
+        if (!Captive)
+        {
+            if (PlayerDead || !PlayerIn(def.Room) || (def.Box.Length == 4 && !PlayerWithin(def.Box, [])) || Mission.StateOf(def.After) != ObjectiveState.Done)
+            {
+                return;
+            }
+
+            Captive = true;
+            ClearTheLevel();
+            Weapons.StartHolstered();
+            Events.Add(new SimEvent(SimEventKind.TakenBegan, -1, Player.Position));
+            for (int i = 0; i < _captureCast.Length; i++)
+            {
+                BringOn(_captureCast[i], def.Cast[i].Gun);
+            }
+        }
+
+        CaptureSeconds += stepSeconds;
+        ShutAndLock(def.Door);
+        for (int i = 0; i < _captureCast.Length; i++)
+        {
+            int figure = _captureCast[i];
+            TakenCast one = def.Cast[i];
+            if (figure < 0 || CaptureSeconds < one.At || Figures.States[figure].IsDown || (figure == _fugitive && FugitiveRuns > 0))
+            {
+                continue;
+            }
+
+            RememberStill(figure);
+            float yaw = YawTo(Figures.States[figure].Position, Player.Position);
+            _captureThere[i] = _captureThere[i] || WalkToMark(figure, one.Mark, CastWalkSpeed, one.Gun is null ? null : yaw, stepSeconds);
+
+            // Once the shooting has begun, whoever is doing it has something better to look at than the player.
+            if (_captureThere[i] && _captureShot == 0)
+            {
+                TurnFigure(figure, yaw, stepSeconds);
+            }
+        }
+
+        foreach (CaptureDoor one in def.Opens)
+        {
+            if (CaptureSeconds >= one.At && CaptureSeconds < one.At + 1f && Gear.Devices.DoorNear(Level, one.Door, Player.Position.Y) is >= 0 and int door && Doors.Phase(door) == DoorPhase.Closed)
+            {
+                Doors.Use(door, Events);
+            }
+        }
+
+        int look = Array.FindLastIndex(def.Looks, one => CaptureSeconds >= one.At);
+        if (look >= 0 && FigureIndex(def.Looks[look].Who) is >= 0 and int whom)
+        {
+            TurnPlayerTo(Figures.States[whom].Position + Vector3.UnitY * CastMouth, CaptureTurnDegreesPerSecond, stepSeconds);
+        }
+
+        while (_captureLine < def.Lines.Length && CaptureSeconds >= def.Lines[_captureLine].At)
+        {
+            SayTaken(def.Lines[_captureLine++]);
+        }
+
+        while (_captureShot < def.Shots.Length && CaptureSeconds >= def.Shots[_captureShot].At)
+        {
+            CaptureShot shot = def.Shots[_captureShot++];
+            if (FigureIndex(shot.By) is >= 0 and int by && FigureIndex(shot.Hits) is >= 0 and int hit)
+            {
+                SureShot(by, hit, shot.Kills);
+                if (!shot.Kills)
+                {
+                    Figures.SetArms(hit, StoryClips.HoldsArm);
+                }
+            }
+        }
+
+        if (CaptureSeconds >= def.EndSeconds)
+        {
+            (Captive, CaptureOver) = (false, true);
+            _heldOutByScene.Add(def.Objective);
+            Weapons.DrawAgain();
+        }
+    }
+
+    /// <summary>Somebody who has neither a guard's mind nor a person's has nobody else to note where they were a step ago.</summary>
+    private void RememberStill(int figure)
+    {
+        if (People.PersonOf(figure) is null && Guards.GuardOf(figure) < 0)
+        {
+            Figures.RememberPlace(figure);
+        }
+    }
+
+    /// <summary>
+    /// One step of somebody's walk to a mark, straight there. True once they are on it. With no facing given they look where they
+    /// are going; with one, a gun stays on somebody all the way.
+    /// </summary>
+    private bool WalkToMark(int figure, Vector2 mark, float speed, float? facing, float stepSeconds)
+    {
+        FigureState body = Figures.States[figure];
+        Vector2 at = Flat(body.Position), to = mark - at;
+        float left = to.Length();
+        if (left <= CastThereMetres)
+        {
+            Figures.Play(figure, Poses.Find("idle"), CastStopBlend);
+            return true;
+        }
+
+        Vector2 next = at + to / left * MathF.Min(left, speed * stepSeconds);
+        Gait gait = speed > MarkRunsAbove ? GuardClips.Run : GuardClips.Walk;
+        Figures.Play(figure, gait.Clip, CastStepOffBlend, restart: false);
+        Figures.SetClipRate(figure, speed / gait.StrideMetres * gait.Clip.Length);
+        Figures.Place(figure, new Vector3(next.X, body.Position.Y, next.Y), facing ?? MathF.Atan2(-to.X, -to.Y), Level.FindRoom(new Vector3(next.X, body.Position.Y + 0.5f, next.Y), body.Room));
+        return false;
+    }
+
+    private void TurnFigure(int figure, float yaw, float stepSeconds)
+    {
+        FigureState body = Figures.States[figure];
+        float turn = MathF.IEEERemainder(yaw - body.Yaw, MathF.Tau), most = CastTurnSpeed * stepSeconds;
+        Figures.Place(figure, body.Position, body.Yaw + Math.Clamp(turn, -most, most), body.Room);
+    }
+
+    private void StepFugitive(float stepSeconds)
+    {
+        if (Level.Def.Mission?.Fugitive is not FugitiveDef def)
+        {
+            return;
+        }
+
+        _fugitive = _fugitive == -2 ? FigureIndex(def.Who) : _fugitive;
+        if (_fugitive < 0)
+        {
+            return;
+        }
+
+        FigureState body = Figures.States[_fugitive];
+        if (body.IsDown)
+        {
+            return;
+        }
+
+        body.Unhurt = Mission.StateOf(def.HurtAfter) != ObjectiveState.Done;
+        if (FugitiveRuns == 0 && !RunDue(def.Runs[0]))
+        {
+            return;
+        }
+
+        RememberStill(_fugitive);
+        if (!_fugitiveRunning && _fugitiveRun < def.Runs.Length && RunDue(def.Runs[_fugitiveRun]))
+        {
+            (_fugitiveRunning, _fugitiveLeg) = (true, 0);
+            FugitiveRuns++;
+        }
+
+        if (_fugitiveRunning)
+        {
+            Vector2[] way = def.Runs[_fugitiveRun].Way;
+            if (_fugitiveLeg > 0 && def.Runs[_fugitiveRun].Shuts is Vector2 behind)
+            {
+                ShutAndLock(behind);
+            }
+
+            if (WalkToMark(_fugitive, way[_fugitiveLeg], def.Speed, null, stepSeconds) && ++_fugitiveLeg >= way.Length)
+            {
+                _fugitiveRunning = false;
+                _fugitiveRun++;
+                _fugitiveLine = 0;
+                _fugitiveSince = Seconds;
+            }
+
+            return;
+        }
+
+        TurnFigure(_fugitive, YawTo(body.Position, Player.Position), stepSeconds);
+        TakenLine[] lines = def.Runs[_fugitiveRun - 1].Lines;
+        while (_fugitiveLine < lines.Length && Seconds - _fugitiveSince >= lines[_fugitiveLine].At)
+        {
+            SayTaken(lines[_fugitiveLine++]);
+        }
+    }
+
+    private bool RunDue(FugitiveRun run) => run.After is string after ? ObjectiveDoneFor(after, run.AfterSeconds) : (Captive || CaptureOver) && CaptureSeconds >= run.AfterSeconds;
+}

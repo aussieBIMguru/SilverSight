@@ -331,6 +331,9 @@ public sealed class GuardState
     internal Vector3 AllyAt;
     internal double AllyUntil;
 
+    /// <summary>True for one told off to deal with the player's partner, who does so though he can see the player (<see cref="PartnerDef"/>).</summary>
+    internal bool AllyFirst;
+
     /// <summary>True while he has turned on the hostage he holds and is counting down. Set and cleared by <see cref="People"/>.</summary>
     public bool TurnedOnHostage { get; internal set; }
 

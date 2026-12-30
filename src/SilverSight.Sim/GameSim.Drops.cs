@@ -43,8 +43,10 @@ public sealed partial class GameSim
     {
         // Cleared here, not where they are hung: the player may have a rope of their own (GameSim.RopeIn.cs) in a mission with no other.
         DropRopes.Clear();
-        if (Level.Def.Mission is not { Drops: { Length: > 0 } drops })
+        if (Level.Def.Mission?.Drops is not { Length: > 0 } drops)
         {
+            // None of its own, but a partner's work may have brought some down (GameSim.Partner.cs).
+            HangRopes();
             return;
         }
 

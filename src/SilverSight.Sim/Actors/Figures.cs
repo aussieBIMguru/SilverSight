@@ -319,8 +319,8 @@ public sealed partial class Figures
     /// <summary>A figure's build: its body and what hangs from its hips.</summary>
     public Skeleton SkeletonOf(int figure) => _skeletons[figure];
 
-    /// <summary>The nearest figure a ray strikes, and where on it.</summary>
-    public bool RayCast(Vector3 origin, Vector3 direction, float maxDistance, double seconds, out int figure, out BodyHit hit)
+    /// <summary>The nearest figure a ray strikes, and where on it. One figure may be passed over as if they were not there.</summary>
+    public bool RayCast(Vector3 origin, Vector3 direction, float maxDistance, double seconds, out int figure, out BodyHit hit, int except = -1)
     {
         figure = -1;
         hit = default;
@@ -328,7 +328,7 @@ public sealed partial class Figures
         for (int i = 0; i < _states.Length; i++)
         {
             // Skip figures the ray passes nowhere near; posing one costs sixteen matrices.
-            if (_states[i].Absent)
+            if (_states[i].Absent || i == except)
             {
                 continue;
             }
@@ -439,7 +439,8 @@ public sealed partial class Figures
     /// <param name="yaw">Which way the striker faces.</param>
     /// <param name="reach">How far a strike reaches, in metres, measured across the floor.</param>
     /// <param name="coneCosine">How far off the centre line the figure may be, as a cosine.</param>
-    public int FindInReach(Vector3 from, float yaw, float reach, float coneCosine)
+    /// <param name="except">A figure to pass over, or −1.</param>
+    public int FindInReach(Vector3 from, float yaw, float reach, float coneCosine, int except = -1)
     {
         Vector2 forward = new(-MathF.Sin(yaw), -MathF.Cos(yaw));
         int nearest = -1;
@@ -453,7 +454,7 @@ public sealed partial class Figures
             // A step up or down still counts; a figure on the floor above or below doesn't.
             bool sameFloor = MathF.Abs(position.Y + StrikeHeight - from.Y) < 1.2f;
             bool ahead = distance < 0.2f || Vector2.Dot(to / distance, forward) >= coneCosine;
-            if (!_states[i].IsDown && sameFloor && ahead && distance < best)
+            if (!_states[i].IsDown && i != except && sameFloor && ahead && distance < best)
             {
                 best = distance;
                 nearest = i;

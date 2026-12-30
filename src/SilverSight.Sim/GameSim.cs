@@ -245,7 +245,9 @@ public sealed partial class GameSim
         // Nor on the way in by helicopter, and down its rope (GameSim.RopeIn.cs).
         BeginRopeIn();
         NoteUse(command);
-        PlayerCommand input = PlayerDead || FinaleHolds || Jumping || Boarded || RopingIn ? PlayerCommand.Idle : TakenBegun ? WalkedIn() : command;
+        // Nor while they are held at gunpoint, or run to a plane (GameSim.Capture.cs, GameSim.Ramp.cs).
+        PlayerCommand input = PlayerDead || FinaleHolds || Jumping || Boarded || RopingIn || RampStage == RampStage.Running ? PlayerCommand.Idle
+            : Captive ? WalkedTo(Level.Def.Mission!.Capture!.Stand) : TakenBegun ? WalkedIn() : command;
         DeadSeconds = PlayerDead ? DeadSeconds + stepSeconds : 0f;
         ShowInventory = input.IsHeld(CommandButtons.Inventory);
         StepBlasts(input, stepSeconds);
@@ -286,7 +288,7 @@ public sealed partial class GameSim
         {
             Player.Look(command.LookYaw, command.LookPitch);
         }
-        else if (!Boarded)
+        else if (!Boarded && !CarriedOnRamp)
         {
             Player.Step(Level, State, acted, stepSeconds, Events);
             WatchTheEdge(command.Buttons);
@@ -295,6 +297,7 @@ public sealed partial class GameSim
 
         // After the player has moved, and in place of their moving once they are aboard.
         StepBoarding(stepSeconds);
+        StepRamp(acted, stepSeconds);
 
         Vitals.Step(stepSeconds);
 
@@ -362,7 +365,10 @@ public sealed partial class GameSim
         StepHandovers();
         StepFinale(stepSeconds);
         StepCabin(stepSeconds);
+        StepCapture(stepSeconds);
+        StepFugitive(stepSeconds);
         StepAllies(stepSeconds);
+        StepPartner(stepSeconds);
         StepStormDoors(stepSeconds);
         StepParties(stepSeconds);
         StepReinforcements(stepSeconds);
@@ -529,7 +535,7 @@ public sealed partial class GameSim
         bool gunUp = Weapons.Phase is WeaponPhase.Ready or WeaponPhase.Firing or WeaponPhase.Changing && Weapons.Current?.Definition.Kind != WeaponKind.Tool;
         return new PlayerSeen(
             Player.Position, ViewEye, Player.Height, Player.Room, new Vector2(velocity.X, velocity.Z).Length(),
-            Player.Crouched, Player.Yaw, Aim.Direction(Player.Yaw, Player.Pitch), gunUp, !Vitals.IsDown && !Jumping && !Boarded && !RopingIn, MathF.Abs(Lean) > 0.3f, Weapons.OpeningAGun);
+            Player.Crouched, Player.Yaw, Aim.Direction(Player.Yaw, Player.Pitch), gunUp, !Vitals.IsDown && !Jumping && !Boarded && !RopingIn && !Captive && RampStage is not (RampStage.Running or RampStage.Landed or RampStage.Over), MathF.Abs(Lean) > 0.3f, Weapons.OpeningAGun);
     }
 
     /// <summary>
@@ -539,7 +545,7 @@ public sealed partial class GameSim
     private void KeepPlayerOffBodies()
     {
         float apart = Player.Tuning.Radius + Figures.BodyRadius;
-        for (int i = 0; i < Figures.States.Count && !Boarded; i++)
+        for (int i = 0; i < Figures.States.Count && !Boarded && !CarriedOnRamp; i++)
         {
             FigureState figure = Figures.States[i];
             Vector2 offset = new(Player.Position.X - figure.Position.X, Player.Position.Z - figure.Position.Z);

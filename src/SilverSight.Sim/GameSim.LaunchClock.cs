@@ -85,6 +85,24 @@ public sealed partial class GameSim
         return false;
     }
 
+    /// <summary>Whether a clock with last words of its own (<see cref="RadioCueDef.WhenClockOut"/>) has run out: all that is left is to hear them.</summary>
+    private bool LastWordsBeingSaid
+    {
+        get
+        {
+            RadioCueDef[] cues = _failsAt < double.MaxValue ? Level.Def.Mission?.Cues ?? [] : [];
+            for (int i = 0; i < cues.Length; i++)
+            {
+                if (cues[i].WhenClockOut is string clock && ClockPhaseOf(clock) == ClockPhase.RanOut)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
     private int ClockIndex(string id)
     {
         ClockDef[] clocks = Level.Def.Mission?.Clocks ?? [];
@@ -102,14 +120,20 @@ public sealed partial class GameSim
     private void StepClocks(float stepSeconds)
     {
         ClockDef[] clocks = Level.Def.Mission?.Clocks ?? [];
-        if (clocks.Length == 0 || PlayerDead || Mission.Outcome != MissionOutcome.Playing)
+        if (PlayerDead || Mission.Outcome != MissionOutcome.Playing)
         {
             return;
         }
 
+        // A clock's doing, or the loss of a partner (GameSim.Partner.cs).
         if (Seconds >= _failsAt)
         {
             Mission.EndFailed(_failsFor);
+            return;
+        }
+
+        if (clocks.Length == 0)
+        {
             return;
         }
 
@@ -228,7 +252,8 @@ public sealed partial class GameSim
                 }
             }
 
-            _clockLeft[i] -= stepSeconds;
+            // Stood still while the player is in no position to do anything about it (GameSim.Ramp.cs).
+            _clockLeft[i] -= _clockHeld ? 0f : stepSeconds;
             if (_clockWarned![i] < clock.WarnAt.Length && _clockLeft[i] <= clock.WarnAt[_clockWarned[i]])
             {
                 // Only the nearest warning is said, when several are passed at once.

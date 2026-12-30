@@ -60,6 +60,16 @@ public sealed partial class PlayerWeapons
         _changeAsked = false;
     }
 
+    /// <summary>Brings up whatever was put away by <see cref="StartHolstered"/>: the scene is over, and the player has their hands again.</summary>
+    public void DrawAgain()
+    {
+        if (Phase == WeaponPhase.Holstered && _slots.Count > 0)
+        {
+            _target = NoTarget;
+            Enter(WeaponPhase.Raising);
+        }
+    }
+
     /// <summary>The guns carried, in number-key order.</summary>
     public IReadOnlyList<WeaponSlot> Slots => _slots;
 

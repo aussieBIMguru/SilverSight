@@ -65,10 +65,13 @@ public sealed record SceneChangeDef(string After)
     /// <summary>How hard the whole place shudders as it begins, 0 to 1: felt and heard everywhere. 0 for not at all.</summary>
     public float Rumble { get; init; }
 
-    /// <summary>How far along its travel something is, 0 to 1, a time after it set out: eased at both ends, as a winch starts and stops.</summary>
+    /// <summary>True for what goes faster and faster and never slows: a missile leaving its shaft (HAVEN).</summary>
+    public bool Quickens { get; init; }
+
+    /// <summary>How far along its travel something is, 0 to 1, a time after it set out: eased at both ends, as a winch starts and stops, unless it <see cref="Quickens"/>.</summary>
     public float TravelShare(float seconds)
     {
         float share = TravelSeconds <= 0f ? 1f : Math.Clamp(seconds / TravelSeconds, 0f, 1f);
-        return share * share * (3f - 2f * share);
+        return Quickens ? share * share : share * share * (3f - 2f * share);
     }
 }

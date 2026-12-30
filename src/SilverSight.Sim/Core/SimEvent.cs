@@ -291,6 +291,10 @@ public enum SimEventKind
     Geyser,
     /// <summary>A snowmobile with men on it goes on to what it does next (<c>SledDef</c>). Subject is its place in the level's list; Position where it is; Detail the <c>SledStage</c>.</summary>
     Sled,
+    /// <summary>What the last clock counted to has come down behind the plane (<c>RampDef</c>). Position where; Amount how far off, in metres.</summary>
+    MissileLanded,
+    /// <summary>The wave of it has caught the plane up. Position the player; Amount the seconds it shakes for.</summary>
+    BlastWave,
 }
 
 /// <summary>One event.</summary>

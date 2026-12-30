@@ -78,6 +78,9 @@ public sealed record DroneGunDef(string Id, string Room, Vector3 Pivot)
     /// <summary>True for one that nobody meets as an enemy: it stays hidden until it is a friend.</summary>
     public bool OnlyAsFriend { get; init; }
 
+    /// <summary>The id of an objective before which it stays hidden whoever comes near; null for one that is ready from the start (HAVEN).</summary>
+    public string? WakesAfter { get; init; }
+
     /// <summary>What each of its rounds does to a guard, once it is a friend.</summary>
     public float DamageToGuards { get; init; } = 9f;
 

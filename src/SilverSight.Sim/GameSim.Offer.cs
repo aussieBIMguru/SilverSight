@@ -79,6 +79,16 @@ public sealed partial class GameSim
             return;
         }
 
+        ClearTheLevel();
+        for (int i = 0; i < _castFigures.Length; i++)
+        {
+            BringOn(_castFigures[i], def.Cast[i].Gun);
+        }
+    }
+
+    /// <summary>For a scene: nobody who came with a fight is left on their feet, and nothing of it is still in the air.</summary>
+    private void ClearTheLevel()
+    {
         for (int g = 0; g < Guards.All.Count; g++)
         {
             GuardState guard = Guards.All[g];
@@ -99,15 +109,17 @@ public sealed partial class GameSim
         }
 
         Devices.LeaveScreen();
-        for (int i = 0; i < _castFigures.Length; i++)
+    }
+
+    /// <summary>One of a scene's cast is there, stood where the level put them, with a gun up if they have one.</summary>
+    private void BringOn(int figure, string? gun)
+    {
+        if (figure >= 0)
         {
-            if (_castFigures[i] is >= 0 and int figure)
-            {
-                Figures.States[figure].Absent = false;
-                Figures.SetGun(figure, def.Cast[i].Gun);
-                Figures.SetArms(figure, def.Cast[i].Gun is null ? null : GuardClips.AimArms);
-                Figures.Play(figure, Poses.Find("idle"), 0f);
-            }
+            Figures.States[figure].Absent = false;
+            Figures.SetGun(figure, gun);
+            Figures.SetArms(figure, gun is null ? null : GuardClips.AimArms);
+            Figures.Play(figure, Poses.Find("idle"), 0f);
         }
     }
 
@@ -122,35 +134,21 @@ public sealed partial class GameSim
             }
 
             int figure = _castFigures[i];
-            FigureState body = Figures.States[figure];
-            Vector2 at = new(body.Position.X, body.Position.Z), to = one.Mark - at;
-            float left = to.Length(), yaw = YawTo(body.Position, Player.Position);
-            if (!_castThere![i] && left > CastThereMetres)
-            {
-                // A gun stays on the player all the way; anybody else looks where they are going.
-                Vector2 next = at + to / left * MathF.Min(left, CastWalkSpeed * stepSeconds);
-                Figures.Play(figure, GuardClips.Walk.Clip, CastStepOffBlend, restart: false);
-                Figures.SetClipRate(figure, CastWalkSpeed / GuardClips.Walk.StrideMetres * GuardClips.Walk.Clip.Length);
-                yaw = one.Gun is null ? MathF.Atan2(-to.X, -to.Y) : yaw;
-                Figures.Place(figure, new Vector3(next.X, body.Position.Y, next.Y), yaw, Level.FindRoom(new Vector3(next.X, body.Position.Y + 0.5f, next.Y), body.Room));
-                continue;
-            }
+            float yaw = YawTo(Figures.States[figure].Position, Player.Position);
 
-            if (!_castThere[i])
+            // A gun stays on the player all the way; anybody else looks where they are going.
+            _castThere![i] = _castThere[i] || WalkToMark(figure, one.Mark, CastWalkSpeed, one.Gun is null ? null : yaw, stepSeconds);
+            if (_castThere[i])
             {
-                _castThere[i] = true;
-                Figures.Play(figure, Poses.Find("idle"), CastStopBlend);
+                TurnFigure(figure, yaw, stepSeconds);
             }
-
-            float turn = MathF.IEEERemainder(yaw - body.Yaw, MathF.Tau), most = CastTurnSpeed * stepSeconds;
-            Figures.Place(figure, body.Position, body.Yaw + Math.Clamp(turn, -most, most), body.Room);
         }
     }
 
     private static float YawTo(Vector3 from, Vector3 to) => MathF.Atan2(-(to.X - from.X), -(to.Z - from.Z));
 
     /// <summary>Says a line: out of the mouth of whoever says it, or in the player's ear; or only shows it.</summary>
-    private void SayTaken(TakenDef def, TakenLine line)
+    private void SayTaken(TakenLine line)
     {
         if (line.Seen)
         {
@@ -173,7 +171,7 @@ public sealed partial class GameSim
     }
 
     /// <summary>One step of the hand. Returns true once it is all over.</summary>
-    private bool StepOffer(TakenDef taken, OfferDef def, float stepSeconds)
+    private bool StepOffer(OfferDef def, float stepSeconds)
     {
         OfferPrompt = UsePrompt.None;
         if (TakenSeconds < def.AskAt)
@@ -199,7 +197,7 @@ public sealed partial class GameSim
             if (!_waitingSaid && _askedFor >= def.WaitingSeconds && def.Waiting.Length > 0)
             {
                 _waitingSaid = true;
-                SayTaken(taken, new TakenLine(0f, def.Waiting) { Who = def.Who });
+                SayTaken(new TakenLine(0f, def.Waiting) { Who = def.Who });
             }
 
             MoveArm(def, _shake > 0f, stepSeconds);
@@ -225,7 +223,7 @@ public sealed partial class GameSim
 
         while (_offerLine < def.Then.Length && ShakenSeconds >= def.Then[_offerLine].At)
         {
-            SayTaken(taken, def.Then[_offerLine++]);
+            SayTaken(def.Then[_offerLine++]);
         }
 
         return ShakenSeconds >= def.EndSeconds;
