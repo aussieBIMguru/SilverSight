@@ -23,8 +23,10 @@ public enum HelicopterStage
     Falling,
     /// <summary>Flown off, for good.</summary>
     Left,
-    /// <summary>On the ground, in pieces.</summary>
+    /// <summary>On the ground, in pieces; or at the bottom, and blown up there.</summary>
     Down,
+    /// <summary>Through the ice, and going under (GameSim.Ice.cs).</summary>
+    Sinking,
 }
 
 // Helicopters that bring men (HelicopterDef; QUARRY, R48). Here is where each one is and what it is doing;
@@ -48,6 +50,9 @@ public sealed partial class GameSim
     private int[][]? _heliProps, _heliWreck;
     private int[]? _heliBody;
     private HelicopterCrew[]? _heliCrew;
+
+    /// <summary>One that comes down of itself, for a picture (<see cref="WorkForPicture"/>); −1 for none.</summary>
+    private int _fallsForPicture = -1;
 
     /// <summary>How many helicopters have been brought down.</summary>
     public int HelicoptersDowned { get; private set; }
@@ -84,7 +89,8 @@ public sealed partial class GameSim
         for (int h = 0; h < count; h++)
         {
             List<int> parts = [], wreck = [];
-            _heliCrew[h] = new HelicopterCrew { GunnersLeft = all[h].Gunners };
+            _heliCrew[h] = new HelicopterCrew { GunnersLeft = GunnersOf(h), TankHealth = all[h].TankHealth, CrashAt = all[h].CrashAt };
+            HideTheHoles(all[h]);
             _heliBody[h] = PropIndex(all[h].Body);
             _heliShift[h] = all[h].From;
             for (int p = 0; p < Level.Props.Count; p++)
@@ -149,16 +155,22 @@ public sealed partial class GameSim
                 case HelicopterStage.Hovering:
                     float t = _heliClock[h] * SwayRate;
                     _heliShift![h] = new Vector3(MathF.Sin(t), 0.4f * MathF.Sin(t * 1.7f), MathF.Sin(t * 0.6f)) * SwayMetres;
-                    if (_heliClock[h] >= def.HoverSeconds && !MenOnRopesOf(h))
+                    if (_heliClock[h] >= def.HoverSeconds && !MenOnRopesOf(h) && !(RopingIn && BringsThePlayer(h)))
                     {
                         CutRopesOf(h);
                         _heliHitAt![h] = _heliShift[h];
-                        Turn(h, def.Gunners > 0 ? HelicopterStage.Attacking : HelicopterStage.Leaving);
+                        Turn(h, GunnersOf(h) > 0 ? HelicopterStage.Attacking : HelicopterStage.Leaving);
                     }
 
                     break;
 
                 case HelicopterStage.Attacking:
+                    if (h == _fallsForPicture)
+                    {
+                        BringDown(h);
+                        break;
+                    }
+
                     StepAttack(h, def, stepSeconds);
                     break;
 
@@ -176,6 +188,10 @@ public sealed partial class GameSim
                 case HelicopterStage.Falling:
                     StepFall(h, def);
                     break;
+
+                case HelicopterStage.Sinking:
+                    StepSinking(h);
+                    break;
             }
 
             if (_heliStage[h] is not (HelicopterStage.Waiting or HelicopterStage.Left or HelicopterStage.Down))
@@ -189,9 +205,22 @@ public sealed partial class GameSim
         }
     }
 
+    /// <summary>How many men there are for a helicopter's gun at this clearance: none for one that only brings men here (<see cref="HelicopterDef.FightsFrom"/>).</summary>
+    public int GunnersOf(int index) =>
+        Mission.RankOf(Level.Def.Helicopters[index].FightsFrom) <= Mission.RankOf(Difficulty.Name) ? Level.Def.Helicopters[index].Gunners : 0;
+
+    /// <summary>Whether an objective has got far enough: so many of its devices dealt with, or done if no number is asked for.</summary>
+    private bool HasReached(string objective, int count) =>
+        count > 0 ? Mission.DevicesDealtWith(this, objective) >= count : Mission.StateOf(objective) == ObjectiveState.Done;
+
     private bool HelicopterCalled(int index, HelicopterDef def)
     {
-        if (PlayerDead || Guards.Frozen || FinaleBegun || (Mission.StateOf(def.After) != ObjectiveState.Done && !(def.OnAlarm && Guards.AlarmOn)))
+        if (BringsThePlayer(index))
+        {
+            return RopingIn;
+        }
+
+        if (PlayerDead || Guards.Frozen || FinaleBegun || (!HasReached(def.After, def.AfterCount) && !(def.OnAlarm && Guards.AlarmOn)))
         {
             return false;
         }
@@ -218,7 +247,7 @@ public sealed partial class GameSim
     public bool HelicopterDowned(string id)
     {
         int index = HelicopterIndex(id);
-        return index >= 0 && _heliStage is not null && _heliStage[index] is HelicopterStage.Falling or HelicopterStage.Down;
+        return index >= 0 && _heliStage is not null && _heliStage[index] is HelicopterStage.Falling or HelicopterStage.Sinking or HelicopterStage.Down;
     }
 
     private int HelicopterIndex(string id)
@@ -249,7 +278,7 @@ public sealed partial class GameSim
             PropDef body = Level.Props[_heliBody[h]].Def;
             Vector3 half = (body.Max - body.Min) / 2f;
             ToHelicopter(h, from, direction, out Vector3 near, out Vector3 along);
-            if (HullMet(near, along, half, Level.Def.Helicopters[h].Gunners > 0, HelicopterHitMargin, distance, out float at))
+            if (HullMet(near, along, half, GunnersOf(h) > 0, HelicopterHitMargin, distance, out float at))
             {
                 (struck, distance) = (h, at);
             }
@@ -300,6 +329,7 @@ public sealed partial class GameSim
 
         CutRopesOf(index);
         _heliHitAt![index] = _heliShift![index];
+        ChooseTheIce(index);
         Turn(index, HelicopterStage.Falling);
     }
 
@@ -307,7 +337,7 @@ public sealed partial class GameSim
     {
         // It keeps going the way the ground is, and gathers speed.
         PropDef body = Level.Props[_heliBody![index]].Def;
-        Vector3 to = def.CrashAt - new Vector3((body.Min.X + body.Max.X) / 2f, body.Min.Y, (body.Min.Z + body.Max.Z) / 2f);
+        Vector3 crash = _heliCrew![index].CrashAt, to = crash - new Vector3((body.Min.X + body.Max.X) / 2f, body.Min.Y, (body.Min.Z + body.Max.Z) / 2f);
         // Further to fall takes longer.
         float t = MathF.Min(1f, _heliClock![index] / MathF.Max(MathF.Max(0.1f, def.FallSeconds), Vector3.Distance(_heliHitAt![index], to) / FallMetresPerSecond));
         Vector3 plan = Vector3.Lerp(_heliHitAt![index], to, t);
@@ -317,10 +347,16 @@ public sealed partial class GameSim
             return;
         }
 
+        if (_heliCrew[index].Ice is IceSiteDef ice)
+        {
+            GoThroughTheIce(index, ice);
+            return;
+        }
+
         Show(_heliProps![index], false);
         Show(_heliWreck![index], true);
         Turn(index, HelicopterStage.Down);
-        Explode(def.CrashAt + Vector3.UnitY * 0.5f, CrashRadius, CrashDamage);
+        Explode(crash + Vector3.UnitY * 0.5f, CrashRadius, CrashDamage);
     }
 
     /// <summary>Moves one on to what it does next, and tells the sound of it.</summary>

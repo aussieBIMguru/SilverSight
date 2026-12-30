@@ -10,6 +10,9 @@ namespace SilverSight.Sim.World;
 /// <param name="Waves">The <see cref="GuardDef.Wave"/> of the men at each place, held in reserve until they are due.</param>
 public sealed record ReinforcementsDef(string After, int[] Waves)
 {
+    /// <summary>With <see cref="After"/>, for an objective about several devices: it starts once this many are dealt with (SURFACE's outposts). 0 waits for the objective to be done.</summary>
+    public int AfterCount { get; init; }
+
     /// <summary>With this, it does not start until the player has also come into one of these rooms. Empty for at once.</summary>
     public string[] FromRooms { get; init; } = [];
 

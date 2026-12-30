@@ -582,6 +582,9 @@ public sealed record SkyDef(Vector3 Zenith, Vector3 Horizon, float SeaLevel, str
 
     /// <summary>How the sea leans and lifts as seen from a ship that rolls in it, or null for a sea that lies level (<see cref="SeaSwayDef"/>).</summary>
     public SeaSwayDef? SeaSway { get; init; }
+
+    /// <summary>The colour of an aurora's curtains across the north of the sky, at their brightest, 0..1 per channel; or null for none (SURFACE, R56).</summary>
+    public Vector3? Aurora { get; init; }
 }
 
 /// <summary>A whole level as data.</summary>
@@ -618,6 +621,13 @@ public sealed record LevelDef
     /// every level, and is on only where it was found.
     /// </summary>
     public bool RoundsLeave { get; init; }
+
+    /// <summary>
+    /// Whether, in a room with more in it than a way can be found round (<see cref="RoutePlanner.MaxBlockers"/>), what would stop a body is
+    /// counted before what is only looked at (SURFACE). Better everywhere, but it changes how men come at the player, and the missions before
+    /// it were balanced without it: on only where it is asked for.
+    /// </summary>
+    public bool WaysRoundSolidFirst { get; init; }
 
     /// <summary>Places to sit.</summary>
     public IReadOnlyList<SeatDef> Seats { get; init; } = [];
@@ -707,6 +717,9 @@ public sealed record LevelDef
 
     /// <summary>Props that are snowmobiles (<see cref="SnowmobileDef"/>). Empty for none.</summary>
     public IReadOnlyList<SnowmobileDef> Snowmobiles { get; init; } = [];
+
+    /// <summary>Snowmobiles with men on them who fight from them (<see cref="SledDef"/>). Empty for none.</summary>
+    public IReadOnlyList<SledDef> Sleds { get; init; } = [];
 
     /// <summary>
     /// The id of the gun this level's soldiers carry, and its officers: the rifle and the small pistol

@@ -24,6 +24,9 @@ public static class DeathCauses
     /// <summary>Something heavy coming down, and a gantry over a moving train.</summary>
     public const string Crushed = "CRUSHED", Gantry = "GANTRY";
 
+    /// <summary>A snowmobile with somebody else on it.</summary>
+    public const string RunDown = "SNOWMOBILE";
+
     /// <summary>A gun that works itself.</summary>
     public const string DroneGun = "DRONE GUN";
 

@@ -43,6 +43,7 @@ public sealed class SkyView : IDisposable
     private readonly System.Numerics.Vector2 _seaFlow;
     private readonly Vector3 _seaTint;
     private readonly SeaSwayDef? _sway;
+    private readonly AuroraView? _aurora;
 
     /// <summary>Builds the dome and sea for a level.</summary>
     public SkyView(GraphicsDevice device, SkyDef sky, TextureSet textures)
@@ -54,6 +55,7 @@ public sealed class SkyView : IDisposable
         _seaFlow = sky.SeaFlow;
         _seaTint = new Vector3(sky.SeaTint.X, sky.SeaTint.Y, sky.SeaTint.Z);
         _sway = sky.SeaSway;
+        _aurora = sky.Aurora is System.Numerics.Vector3 light ? new AuroraView(device, light.ToXna()) : null;
 
         MeshBuilder dome = new();
         for (int ring = 0; ring + 1 < Rings.Length; ring++)
@@ -83,7 +85,7 @@ public sealed class SkyView : IDisposable
     }
 
     /// <summary>Triangles drawn by <see cref="Draw"/>.</summary>
-    public int TriangleCount => _dome.TriangleCount + _sea.TriangleCount;
+    public int TriangleCount => _dome.TriangleCount + _sea.TriangleCount + (_aurora?.TriangleCount ?? 0);
 
     /// <summary>Draws the sky, then the sea. Leaves the effect's world matrix at identity and its fog changed.</summary>
     /// <param name="world">The world shader, with camera and look already set.</param>
@@ -114,6 +116,7 @@ public sealed class SkyView : IDisposable
         world.SetWorld(roll == 0f ? Matrix.CreateTranslation(eye) : Matrix.CreateRotationX(-roll) * Matrix.CreateTranslation(eye));
         world.SetTexture(_clouds);
         world.Draw(_device, _dome);
+        _aurora?.Draw(_device, world, eye, seconds);
         _device.DepthStencilState = DepthStencilState.Default;
 
         // The sea slides under the eye in whole texture repeats, so it never seems to move.
@@ -138,6 +141,7 @@ public sealed class SkyView : IDisposable
     {
         _dome.Dispose();
         _sea.Dispose();
+        _aurora?.Dispose();
     }
 
     private static Vector3 OnDome(int side, float elevationDegrees)
@@ -148,7 +152,7 @@ public sealed class SkyView : IDisposable
     }
 
     /// <summary>Adds a triangle with a colour per corner, wound to face the middle of the dome.</summary>
-    private static void AddInward(
+    internal static void AddInward(
         MeshBuilder builder, Vector3 a, Vector3 b, Vector3 c, Vector2 uvA, Vector2 uvB, Vector2 uvC,
         Color colourA, Color colourB, Color colourC)
     {

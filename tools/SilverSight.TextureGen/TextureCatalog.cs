@@ -322,6 +322,13 @@ public static class TextureCatalog
         new("coat_alpine", Tiling.None, EscapePainters.CoatAlpine),
         new("cloth_alpine", Tiling.Both, EscapePainters.ClothAlpine),
         new("cap_alpine", Tiling.None, EscapePainters.CapAlpine),
+        new("ice_lake", Tiling.Both, SurfacePainters.IceLake),
+        new("ice_wall", Tiling.Both, SurfacePainters.IceWall),
+        new("coat_arctic", Tiling.None, SurfacePainters.CoatArctic),
+        new("cloth_arctic", Tiling.Both, SurfacePainters.ClothArctic),
+        new("cap_arctic", Tiling.None, SurfacePainters.CapArctic),
+        new("fur_pale", Tiling.Both, SurfacePainters.FurPale),
+        new("face_arctic", Tiling.None, SurfacePainters.FaceArctic),
         new("snow_fresh", Tiling.Both, SummitPainters.SnowFresh),
         new("dome_white", Tiling.Both, SummitPainters.DomeWhite),
 

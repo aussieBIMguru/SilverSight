@@ -34,17 +34,17 @@
 - **Covert Agent also photographs the runway:** each clearance keeps the ones below it, as everywhere.
 - **The mission ends** at the bunker's open doors. On Agent they open once the last helicopter is down; on Secret and Covert after the last stand.
 - **A helicopter that isn't a boss** lets its men down and leaves, and can't be shot down.
-- **One vest,** in an outpost. **No checkpoint.**
+- ~~One vest~~ **Two vests,** in the west and east outposts (D-521). **No checkpoint.**
 - Hidden evidence and the Meridian's mark, one of each.
 
 ## Phases
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | **The unknowns first:** the start on a rope; a helicopter with tanks that goes through the ice; snowmobiles with a driver and a gunner; waves that go by how many outposts are done | Each has a test | |
-| P1 | The ground: the snowfield, three outposts, the bunker, the runway | A walk to everything; inside the drawing budget | |
-| P2 | People, objectives, radio | Bots finish at each clearance; every objective met, in more than one order | |
-| P3 | Dressing, sky, sound, theme, voices, the desk | Stills looked at | |
+| P0 | **The unknowns first:** the start on a rope; a helicopter with tanks that goes through the ice; snowmobiles with a driver and a gunner; waves that go by how many outposts are done | Each has a test | Done |
+| P1 | The ground: the snowfield, three outposts, the bunker, the runway | A walk to everything; inside the drawing budget | Done; over the triangle budget in three views, inside the time in all (D-526) |
+| P2 | People, objectives, radio | Bots finish at each clearance; every objective met, in more than one order | Done |
+| P3 | Dressing, sky, sound, theme, voices, the desk | Stills looked at | Done; nothing heard |
 | P4 | Two hostile reviews, fixes, write-up | Findings dealt with | |
 
 ## Risks
@@ -69,6 +69,19 @@
 ## Progress log
 
 - **30 Dec 2026.** Planned from Gavin's brief and four answers.
+- **30 Dec 2026, P0: the unknowns.** Each is a rule any level can use, with its tests in `SurfaceRulesTests`:
+  - A start in a helicopter and down a rope (`RopeInDef`, `GameSim.RopeIn.cs`). A press of Use, Jump or Fire hurries it.
+  - Fuel tanks and a pilot's mark on a helicopter (`HelicopterDef.TankHealth`, `PilotMark`, `GunScale`, `FightsFrom`), and ice it goes through (`IceSiteDef`, `GameSim.Ice.cs`): the hole, the sinking, the blast underneath and the geyser.
+  - Snowmobiles with a driver and a man who shoots (`SledDef`, `GameSim.Sleds.cs`, `.SledWay.cs`, `Guards.Ride.cs`): stopped by the machine, or by the driver, when it goes straight on until it hits something.
+  - Everything that comes can go by how many of an objective's devices are done (`AfterCount`), and the last of a set of devices has words of its own (`LastSays`): the QuillWorm.
+- **30 Dec 2026, P1 and P2: the ground, the people, the mission.** Six builder files, `Levels/Surface*.cs`. Bots do everything in all six orders, and fight it through in one life at all three clearances (`SurfaceWholeTests`). What the bots found:
+  - The great doors shut themselves again after four seconds. They stay open now.
+  - Men and bots got in among the broken ice and never out. Each hole is a closed ring, and guards here count solid things first when they look for a way round (D-524).
+  - With no launcher, rifles ran dry under a helicopter: cartridge boxes by the doors (D-522), and a second vest (D-521).
+- **30 Dec 2026, P3: how it looks and sounds.** Aurora (`SkyDef.Aurora`, `AuroraView`), light snow, peaks, dressed roofs, parked planes with the Meridian's mark; the theme (`Music.Surface.cs`); 19 voice clips; the desk, the folder's page and the photograph. What the first pictures showed:
+  - **The ride in started off the edge of the land,** where the player can't be carried, so they stood on the snow for three seconds. It now sweeps in over the field with its open door to the bunker, and the level check refuses such a start.
+  - The men's navy coats came out black in this light. The cloth is painted lighter.
+  - Indoors was too dark, and the relays' signs were cut off.
 
 ## Feedback
 

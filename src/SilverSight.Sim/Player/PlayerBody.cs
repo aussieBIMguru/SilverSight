@@ -116,6 +116,21 @@ public sealed class PlayerBody
         return true;
     }
 
+    /// <summary>Puts the feet on the floor after a <see cref="Fly"/>, stood still.</summary>
+    public void Land(float floorY)
+    {
+        Position = Position with { Y = floorY };
+        Velocity = Vector3.Zero;
+        Grounded = true;
+    }
+
+    /// <summary>Looks about without moving: for somebody carried along by something (<see cref="RopeInDef"/>).</summary>
+    public void Look(float yaw, float pitch)
+    {
+        Yaw = MathF.IEEERemainder(Yaw + yaw, MathF.Tau);
+        Pitch = Math.Clamp(Pitch + pitch, -_tuning.MaxPitch, _tuning.MaxPitch);
+    }
+
     /// <summary>
     /// Turns the view towards a facing and a tilt, by no more than <paramref name="mostRadians"/>: for a
     /// staged moment in which the player's hands are off the controls and they are turned to look at

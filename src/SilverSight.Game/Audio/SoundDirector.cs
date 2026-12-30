@@ -70,6 +70,7 @@ public sealed partial class SoundDirector : IDisposable
         LoadRetreat();
         LoadEscape();
         LoadFortress();
+        LoadSurface();
 
         // Music is not a short effect: it is loaded beside them, not among them.
         _player.Load(Music.TitleChord, Synth.Render(Music.TitlePreset));
@@ -412,6 +413,7 @@ public sealed partial class SoundDirector : IDisposable
         HushRetreat();
         HushEscape();
         HushFortress();
+        HushSurface();
         HushSpeech();
     }
 
@@ -460,6 +462,7 @@ public sealed partial class SoundDirector : IDisposable
         ApplyRetreatEvents(sim);
         ApplyEscapeEvents(sim);
         ApplyFortressEvents(sim);
+        ApplySurfaceEvents(sim);
         foreach (SimEvent simEvent in sim.Events)
         {
             switch (simEvent.Kind)
@@ -846,6 +849,7 @@ public sealed partial class SoundDirector : IDisposable
         HushRetreat();
         HushEscape();
         HushFortress();
+        HushSurface();
 
         // A new place: its theme from the top, calm.
         LevelMusic(false);
@@ -872,6 +876,7 @@ public sealed partial class SoundDirector : IDisposable
         UpdateRetreat(sim, frameSeconds);
         UpdateEscape(sim, frameSeconds);
         UpdateFortress(sim, frameSeconds);
+        UpdateSurface(sim, frameSeconds);
         UpdateMusicAndGear(sim, frameSeconds);
         UpdateDestruct(sim, frameSeconds);
         if (!_alarmOn)

@@ -176,6 +176,7 @@ public sealed partial class GameSim
 
         BlastTanks(blast);
         BlastDroneGuns(blast);
+        BlastSleds(blast);
         for (int i = 0; i < Level.Props.Count; i++)
         {
             PropDef prop = Level.Props[i].Def;

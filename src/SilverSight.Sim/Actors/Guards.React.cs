@@ -123,7 +123,7 @@ public sealed partial class Guards
         }
 
         guard.Knock += push * (big ? Tuning.BigKnockMetres : Tuning.KnockMetres);
-        if (guard.Drop == DropStage.Hanging)
+        if (guard.Drop == DropStage.Hanging || guard.Ride != RideSeat.None)
         {
             // He is not on his legs, and his gun is on its strap: a hit only holds his fire (Guards.Hang.cs).
             return;
@@ -320,7 +320,7 @@ public sealed partial class Guards
         // A guard hit in the middle of a burst stops firing.
         StopFiring(guard);
         guard.LastReaction = (int)kind * 2 + version;
-        PoseClip clip = guard.Drop == DropStage.Hanging ? BreachClips.RopeHit : versions[version];
+        PoseClip clip = guard.Drop == DropStage.Hanging ? BreachClips.RopeHit : guard.Ride != RideSeat.None ? RideClips.Hit : versions[version];
         guard.ReactionLeft = clip.Length;
         guard.ReactionWeight = weight;
         guard.SinceReaction = 0f;

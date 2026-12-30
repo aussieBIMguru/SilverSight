@@ -75,6 +75,7 @@ public static class Bays
             : bay == Retreat.Bay ? Retreat.Build(out builderProblems)
             : bay == Escape.Bay ? Escape.Build(out builderProblems)
             : bay == Fortress.Bay ? Fortress.Build(out builderProblems)
+            : bay == Surface.Bay ? Surface.Build(out builderProblems)
             : bay == ArmouryBay.Bay ? ArmouryBay.Build(out builderProblems)
             : bay == TracksBay.Bay ? TracksBay.Build(out builderProblems)
             : bay == BlackoutBay.Bay ? BlackoutBay.Build(out builderProblems)

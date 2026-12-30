@@ -41,11 +41,17 @@ public sealed record HelicopterDef(string Id, string Props, string Body)
     /// <summary>The least time it hangs there, in seconds. It never leaves with a man still on a rope.</summary>
     public float HoverSeconds { get; init; } = 9f;
 
+    /// <summary>Which way its nose points as it hangs there, in degrees: 0 north, −90 east. Its door is on its left.</summary>
+    public float HoverYaw { get; init; }
+
     /// <summary>
     /// How many men there are for the gun in its door: with any, it stays once its men are down and fights, until it is brought
     /// down or nobody is left to fire. 0 for one that only brings men and goes.
     /// </summary>
     public int Gunners { get; init; }
+
+    /// <summary>What a round from its door gun does, against the usual: less for a level with one after another of them.</summary>
+    public float GunScale { get; init; } = 1f;
 
     /// <summary>The middle of the open ground it fights over, in the level: it hangs between there and the player.</summary>
     public Vector3 Round { get; init; }
@@ -61,6 +67,21 @@ public sealed record HelicopterDef(string Id, string Props, string Body)
 
     /// <summary>The start of the ids of the props that are its wreck: not there until it has fallen. Empty for none.</summary>
     public string Wreck { get; init; } = string.Empty;
+
+    /// <summary>With <see cref="After"/>, for an objective about several devices: it is called once this many are dealt with (SURFACE's outposts, in any order). 0 waits for the objective to be done.</summary>
+    public int AfterCount { get; init; }
+
+    /// <summary>The easiest clearance it stays to fight at, by id (SURFACE: one on Agent, all three on Covert). Below that it only brings its men, whatever <see cref="Gunners"/> says.</summary>
+    public string FightsFrom { get; init; } = "agent";
+
+    /// <summary>What the two fuel tanks under its wings take between them before one goes up and brings it down; 0 for one with none. Only one that fights has them.</summary>
+    public float TankHealth { get; init; }
+
+    /// <summary>How big a mark its pilot makes, in metres; 0 for the usual.</summary>
+    public float PilotMark { get; init; }
+
+    /// <summary>Ice it may come down through, instead of at <see cref="CrashAt"/>: the nearest that isn't on top of the player and hasn't been broken. Empty for none.</summary>
+    public IceSiteDef[] Ice { get; init; } = [];
 
     /// <summary>What the screen says as it comes in; empty for nothing.</summary>
     public string Message { get; init; } = string.Empty;

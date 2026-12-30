@@ -49,6 +49,7 @@ public sealed class ViewShake
     public static float For(in SimEvent simEvent, N.Vector3 eye) => simEvent.Kind switch
     {
         SimEventKind.Explosion => ForBlast(N.Vector3.Distance(simEvent.Position, eye), simEvent.Amount),
+        SimEventKind.IceBroken or SimEventKind.Geyser => ForBlast(N.Vector3.Distance(simEvent.Position, eye), simEvent.Amount * 2f),
         SimEventKind.PlayerHurt => ForHit(simEvent.Amount),
         SimEventKind.RockFell => ForBlast(N.Vector3.Distance(simEvent.Position, eye), LandingRadius),
         SimEventKind.Rumble => Math.Clamp(simEvent.Amount, 0f, 1f),

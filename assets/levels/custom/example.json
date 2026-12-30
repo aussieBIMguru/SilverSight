@@ -9,7 +9,8 @@
       "SkyTexture": "sky",
       "SeaFlow": [0, 0],
       "SeaTint": [1, 1, 1],
-      "SeaSway": null
+      "SeaSway": null,
+      "Aurora": null
     },
     "Id": "example",
     "Rooms": [
@@ -612,6 +613,7 @@
     ],
     "Ladders": [],
     "RoundsLeave": false,
+    "WaysRoundSolidFirst": false,
     "Seats": [],
     "Lamps": [
       {
@@ -717,6 +719,9 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "Set": null,
+        "LastSays": null,
+        "LastUseSeconds": 0,
         "Bare": false,
         "Needed": false,
         "Armoured": false,
@@ -752,6 +757,9 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "Set": null,
+        "LastSays": null,
+        "LastUseSeconds": 0,
         "Bare": false,
         "Needed": false,
         "Armoured": false,
@@ -789,6 +797,9 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "Set": null,
+        "LastSays": null,
+        "LastUseSeconds": 0,
         "Bare": false,
         "Needed": false,
         "Armoured": false,
@@ -833,6 +844,7 @@
     "Movers": [],
     "Speedboats": [],
     "Snowmobiles": [],
+    "Sleds": [],
     "SoldierGun": "kolt_varga_74",
     "OfficerGun": "wren9"
   }

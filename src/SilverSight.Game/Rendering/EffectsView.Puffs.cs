@@ -16,7 +16,7 @@ public sealed partial class EffectsView
     public const int MaxFire = 64;
 
     /// <inheritdoc cref="MaxFire"/>
-    public const int MaxSmoke = 48;
+    public const int MaxSmoke = 96;
 
     /// <summary>Pieces of fire and of smoke an explosion throws out.</summary>
     public const int FirePerBlast = 6;

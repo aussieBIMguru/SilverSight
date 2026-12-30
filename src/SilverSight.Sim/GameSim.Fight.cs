@@ -69,7 +69,7 @@ public sealed partial class GameSim
             bool hitWorld = Level.RayCast(State, shot.Origin, shot.Direction, GuardShotRange, room, out RayHit worldHit);
             float reach = hitWorld ? worldHit.Distance : GuardShotRange;
 
-            bool hitFigure = Figures.RayCast(shot.Origin, shot.Direction, reach, Seconds, out int figure, out BodyHit bodyHit) && figure != shooter;
+            bool hitFigure = Figures.RayCast(shot.Origin, shot.Direction, reach, Seconds, out int figure, out BodyHit bodyHit) && figure != shooter && !Guards.RidesWith(shot.Guard, figure);
             if (hitFigure)
             {
                 reach = bodyHit.Distance;
@@ -195,7 +195,7 @@ public sealed partial class GameSim
             return;
         }
 
-        if (Jumping || CourseClosing || Riding)
+        if (Jumping || CourseClosing || Riding || RopingIn)
         {
             // It is won, and only the last word is still being said (TRIAL, and the ride out of ESCAPE).
             // Over the edge is away: a man shooting down from the parapet must not take that back.

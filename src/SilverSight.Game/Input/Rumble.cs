@@ -23,6 +23,9 @@ public sealed class Rumble
     /// <summary>An explosion closer than this many times its radius is felt.</summary>
     public const float BlastReach = 4f;
 
+    /// <summary>How many times further ice breaking is felt than a blast the size of the hole. A first guess.</summary>
+    public const float IceCarries = 3f;
+
     /// <summary>The heavy motor's strength now, 0 to 1.</summary>
     public float Low { get; private set; }
 
@@ -51,6 +54,11 @@ public sealed class Rumble
 
                 case SimEventKind.Explosion:
                     Low = MathF.Max(Low, BlastShare(N.Vector3.Distance(simEvent.Position, sim.Player.Eye), simEvent.Amount));
+                    break;
+
+                case SimEventKind.IceBroken or SimEventKind.Geyser:
+                    // As far as the ice itself carries it, which is further than air would.
+                    Low = MathF.Max(Low, BlastShare(N.Vector3.Distance(simEvent.Position, sim.Player.Eye), simEvent.Amount * IceCarries));
                     break;
 
                 case SimEventKind.MeleeHit:

@@ -172,7 +172,7 @@ public sealed partial class Mission
                 return _until[index] >= 0 && _states[_until[index]] == ObjectiveState.Done ? ObjectiveState.Done : ObjectiveState.Open;
 
             case ObjectiveKind.Hold:
-                return sim.SiegeOver ? ObjectiveState.Done : ObjectiveState.Open;
+                return sim.SiegeOver || sim.HeldOut(objective.Id) ? ObjectiveState.Done : ObjectiveState.Open;
 
             case ObjectiveKind.Finale:
                 return sim.FinaleOver ? ObjectiveState.Done : ObjectiveState.Open;
@@ -277,7 +277,7 @@ public sealed partial class Mission
         for (int i = 0; i < targets.Length; i++)
         {
             HelicopterStage stage = sim.HelicopterDoing(targets[i].Index);
-            if (stage is HelicopterStage.Falling or HelicopterStage.Down)
+            if (stage is HelicopterStage.Falling or HelicopterStage.Sinking or HelicopterStage.Down)
             {
                 return ObjectiveState.Done;
             }

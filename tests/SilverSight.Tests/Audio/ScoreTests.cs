@@ -99,7 +99,7 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
     [Fact]
     public void EveryMission_HasATheme_AndTheScoreListsThemInTheCampaignsOrder()
     {
-        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial", "quarry", "mansion", "underworks", Music.SparrowDuelName, "airport", "plane", "retreat", "escape", "fortress"];
+        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial", "quarry", "mansion", "underworks", Music.SparrowDuelName, "airport", "plane", "retreat", "escape", "fortress", "surface"];
         Assert.Equal(campaign, score.Takes.Select(take => take.Theme.Level));
         foreach ((Music.ScoreTheme theme, _, _) in score.Takes)
         {
@@ -351,6 +351,14 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
         Assert.DoesNotContain(fortress.Tempo, score.Takes.Where(take => take.Theme != fortress).Select(take => take.Theme.Tempo));
         Assert.False(Music.HasRiff(fortress.Riff, Music.EagletMotif));
         Assert.Equal(1f, fortressCalm.DrumBeatShare);
+
+        // SURFACE's is Eaglet's, at a pace no other theme has, and its hook isn't the riff.
+        (Music.ScoreTheme surface, Music.ScoreTake surfaceCalm, _) = score.Takes.Single(take => take.Theme.Level == "surface");
+        Assert.Equal(Music.RiffOwner.Eaglet, surface.Whose);
+        Assert.False(Music.Carries(surface.Melody, Music.RiffOwner.Sparrow));
+        Assert.DoesNotContain(surface.Tempo, score.Takes.Where(take => take.Theme != surface).Select(take => take.Theme.Tempo));
+        Assert.False(Music.HasRiff(surface.Riff, Music.EagletMotif));
+        Assert.Equal(1f, surfaceCalm.DrumBeatShare);
         Assert.All((short[][])[Music.RenderRetreatTaken(), Music.RenderRetreatWireless()], loop => Assert.InRange(Level(loop), Music.ScoreStealthLevel * (1 - LevelMargin), Music.ScoreStealthLevel * (1 + LevelMargin)));
     }
 

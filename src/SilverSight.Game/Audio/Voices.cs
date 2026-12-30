@@ -352,6 +352,8 @@ public static partial class Voices
         AddHeld(lines, Escape.Build());
         AddHandlerLines(lines, Fortress.Build());
         AddHeld(lines, Fortress.Build());
+        AddHandlerLines(lines, Surface.Build());
+        AddHeld(lines, Surface.Build());
         AddSmallTalk(lines, Workshop.Build());
 
         // The ending (R36): every line any version of its three scenes can say.

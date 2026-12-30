@@ -30,6 +30,14 @@ public sealed class HelicopterCrew
     /// <summary>Rounds fired from its door so far, for tests.</summary>
     public int Shots { get; internal set; }
 
+    /// <summary>What its two fuel tanks can still take between them (<see cref="HelicopterDef.TankHealth"/>).</summary>
+    public float TankHealth { get; internal set; }
+
+    /// <summary>Which tank was last hit: −1 the left, 1 the right, 0 neither.</summary>
+    public int TankHit { get; internal set; }
+
+    internal IceSiteDef? Ice;
+    internal Vector3 CrashAt;
     internal float PilotHealth = GameSim.PilotHealth, GunnerHealth = GameSim.GunnerHealth;
     internal float ReliefIn, NextShotIn = GameSim.DoorGunFirstSeconds, Orbit;
     internal int BurstLeft;
@@ -222,7 +230,7 @@ public sealed partial class GameSim
         Vector3 aim = Vector3.Normalize(along + right * miss.X + above * miss.Y);
         Events.Add(new SimEvent(SimEventKind.GuardFired, -1, muzzle, 1f, aim, DoorGunShot));
         // The same at every clearance: the men on the ground already hit harder on the higher ones.
-        FireFromTheSky(muzzle, aim, DoorGunDamage);
+        FireFromTheSky(muzzle, aim, DoorGunDamage * Level.Def.Helicopters[index].GunScale);
     }
 
     /// <summary>A round from somewhere that may be over the top of the level: it comes in where it first is in a room.</summary>
@@ -288,7 +296,15 @@ public sealed partial class GameSim
             return;
         }
 
-        float yaw = 0f, pitch = 0f, roll = 0f;
+        if (stage == HelicopterStage.Sinking)
+        {
+            // Nose first, with the tail coming up out of the water after it.
+            crew.Pitch += (-1.05f - crew.Pitch) * MathF.Min(1f, 0.9f * stepSeconds);
+            crew.Roll += (0.22f - crew.Roll) * MathF.Min(1f, 1.2f * stepSeconds);
+            return;
+        }
+
+        float hangs = def.HoverYaw * MathF.PI / 180f, yaw = hangs, pitch = 0f, roll = 0f;
         if (stage == HelicopterStage.Attacking)
         {
             // Its left side, where the door is, to the player; leaning that way so the gun looks down at them.
@@ -303,7 +319,7 @@ public sealed partial class GameSim
             // Nose down and coming on, then up as it slows, and round to the way its ropes hang.
             float left = 1f - MathF.Min(1f, clock / fly);
             float heading = MathF.Atan2(def.From.X, def.From.Z);
-            yaw = MathF.IEEERemainder(heading, MathF.Tau) * MathF.Min(1f, left * 3f);
+            yaw = hangs + MathF.IEEERemainder(heading - hangs, MathF.Tau) * MathF.Min(1f, left * 3f);
             pitch = left > 0.4f ? -0.22f : 0.2f * MathF.Min(1f, left * 4f);
             crew.Yaw = clock < 0.1f ? yaw : crew.Yaw;
         }
@@ -336,9 +352,10 @@ public sealed partial class GameSim
 
             // The two men first, from the side they can be seen from: the open door and window on the left, or the glass ahead.
             // From below, behind or the far side there is a hull in the way.
-            bool manned = Level.Def.Helicopters[h].Gunners > 0;
+            bool manned = GunnersOf(h) > 0;
             bool side = along.X > SeenFrom, ahead = along.Z > SeenFrom && near.Z < PilotSeat.Z;
-            bool pilot = manned && (side || ahead) && Meets(near, along, PilotSeat, PilotRadius, reach, out float toPilot);
+            float mark = Level.Def.Helicopters[h].PilotMark > 0f ? Level.Def.Helicopters[h].PilotMark : PilotRadius;
+            bool pilot = manned && (side || ahead) && Meets(near, along, PilotSeat, mark, reach, out float toPilot);
             bool gunner = manned && side && crew.GunnerUp && Meets(near, along, GunnerPlace, GunnerRadius, reach, out float toGunner);
             toPilot = pilot ? Vector3.Dot(PilotSeat - near, along) : reach;
             toGunner = gunner ? Vector3.Dot(GunnerPlace - near, along) : reach;
@@ -366,7 +383,17 @@ public sealed partial class GameSim
                 return true;
             }
 
-            if (HullMet(near, along, half, manned, 0f, reach, out float hull))
+            bool met = HullMet(near, along, half, manned, 0f, reach, out float hull);
+            if (TankMet(h, near, along, met ? hull : reach, out int which, out float tank))
+            {
+                reach = tank;
+                _boardHit = true;
+                Events.Add(new SimEvent(SimEventKind.BulletHit, -1, from + direction * tank, tank, -direction, (int)SurfaceKind.Metal));
+                HurtTank(h, which, damage);
+                return true;
+            }
+
+            if (met)
             {
                 reach = hull;
                 Events.Add(new SimEvent(SimEventKind.BulletHit, -1, from + direction * hull, hull, -direction, (int)SurfaceKind.Metal));

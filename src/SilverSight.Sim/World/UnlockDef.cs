@@ -48,6 +48,18 @@ public sealed record UnlockDef(string After, Vector2 Door, float Y)
     public string Label { get; init; } = string.Empty;
 
     /// <summary>
+    /// The clearances this one is for, by id: the easiest and the hardest. Two for one door, with different waits, let a harder clearance
+    /// hold out for it (SURFACE, where the bunker opens at once on Agent).
+    /// </summary>
+    public string From { get; init; } = "agent";
+
+    /// <inheritdoc cref="From"/>
+    public string Upto { get; init; } = "covert";
+
+    /// <summary>The id of an <see cref="ObjectiveKind.Hold"/> objective that is done as this lets go, or null: hold out until the doors open.</summary>
+    public string? Ends { get; init; }
+
+    /// <summary>
     /// True for a door that also waits until nothing is left to do but leave (RAID's stage off the roof):
     /// there is no way back from the far side of it. Come up to it sooner and the screen says what is left.
     /// </summary>

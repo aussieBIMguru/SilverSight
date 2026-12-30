@@ -219,6 +219,12 @@ public sealed partial class GameSim
                 return travelled + craft;
             }
 
+            float sled = struck ? bodyHit.Distance : reach;
+            if (StrikeSled(origin, direction, gun.DamageAt(travelled + sled) * keeps, ref sled))
+            {
+                return travelled + sled;
+            }
+
             float board = struck ? bodyHit.Distance : reach;
             if (_boardProps.Length > 0 && StrikeBoard(origin, direction, ref board))
             {

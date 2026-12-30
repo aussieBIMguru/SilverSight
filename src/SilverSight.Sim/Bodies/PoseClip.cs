@@ -265,6 +265,14 @@ public static class Poses
             }
         }
 
+        for (int i = 0; i < RideClips.All.Count; i++)
+        {
+            if (string.Equals(RideClips.All[i].Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return RideClips.All[i];
+            }
+        }
+
         for (int i = 0; i < ReactionClips.All.Count; i++)
         {
             if (string.Equals(ReactionClips.All[i].Name, name, StringComparison.OrdinalIgnoreCase))
@@ -527,6 +535,15 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>Their officer: the same coat, and a peaked grey cap.</summary>
     public static Outfit AlpineOfficer { get; } = AlpineGuard with { Name = "alpine_officer", Face = "face_guard_b", Head = "hair_brown", Hat = "cap_grey", HatCloth = null };
 
+    /// <summary>One of the Meridian's garrison on the ice (SURFACE; Gavin, 30 Dec 2026: "wearing arctic jackets and furs when outside"): a navy parka to the knee with a ruff of pale fur, and a fur hat.</summary>
+    public static Outfit ArcticGuard { get; } = new("arctic_guard", "face_guard_b", "hair_brown", "cap_arctic", "coat_arctic", "cloth_arctic", "skin", "boot")
+    {
+        Skirt = SkirtLength.Knee, Legs = "cloth_slate", HatCloth = "fur_pale",
+    };
+
+    /// <summary>The same with his hood drawn in, a scarf up and snow glasses on: those who ride, and those who come down ropes.</summary>
+    public static Outfit ArcticRider { get; } = ArcticGuard with { Name = "arctic_rider", Face = "face_arctic", Head = "fur_pale" };
+
     /// <summary>
     /// A soldier of the volcano's garrison, as CAVES meets them: grey, under a steel helmet. (LOOKS.md gives
     /// the lair's guards a teal of their own, which is not painted yet; this stands in for it.)
@@ -648,7 +665,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         RainCape,
         TowerGuard, TowerResponse, Cleaner, CleanerWoman,
         Contractor, ContractorWoman, ContractorChief, Prisoner, TunnelPatrol, QuarryGuard,
-        SnowSmock, AlpineGuard, AlpineOfficer,
+        SnowSmock, AlpineGuard, AlpineOfficer, ArcticGuard, ArcticRider,
         Garrison, GarrisonOfficer,
         QuillLook,
         LairWorker, LairForeman, Steward, HouseGuard, Technician, TechnicianWoman, CorvaneLook,

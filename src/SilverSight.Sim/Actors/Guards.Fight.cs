@@ -270,7 +270,7 @@ public sealed partial class Guards
         chance *= guard.Speed > StandsBelow ? Tuning.MovingHitScale : 1f;
         chance *= guard.SinceReaction < Tuning.JustHitSeconds ? Tuning.JustHitScale : 1f;
         chance *= Shaken ? Tuning.ShakenHitScale : 1f;
-        chance *= guard.Drop == DropStage.Hanging ? HangingHitScale : 1f;
+        chance *= guard.Drop == DropStage.Hanging ? HangingHitScale : guard.Ride != RideSeat.None ? RidingHitScale : 1f;
         chance = index == _duellist ? MathF.Min(DuelMostHitChance, chance * _duelHitScale) : chance;
 
         // The first shot after spotting you always misses: close enough to hear.
@@ -315,7 +315,7 @@ public sealed partial class Guards
         for (int i = 0; i < all.Count; i++)
         {
             FigureState other = all[i];
-            if (i == _guards[index].Figure || !other.Solid || GuardOf(i) < 0 || MathF.Abs(other.Position.Y - body.Position.Y) > 1.2f)
+            if (i == _guards[index].Figure || !other.Solid || GuardOf(i) < 0 || RidesWith(index, i) || MathF.Abs(other.Position.Y - body.Position.Y) > 1.2f)
             {
                 continue;
             }

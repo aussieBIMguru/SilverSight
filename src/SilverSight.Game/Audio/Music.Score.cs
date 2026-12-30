@@ -100,5 +100,6 @@ public static partial class Music
         new("retreat", RetreatCalm, RetreatTense, RetreatTempo, RetreatBeats, false, false, RetreatRiff, RetreatMelody, PerformRetreat) { Whose = RiffOwner.Sparrow },
         new("escape", EscapeCalm, EscapeTense, EscapeTempo, EscapeBeats, false, false, EscapeRiff, EscapeMelody, PerformEscape) { Whose = RiffOwner.Both },
         new("fortress", FortressCalm, FortressTense, FortressTempo, FortressBeats, false, false, FortressRiff, FortressMelody, PerformFortress) { Whose = RiffOwner.Eaglet },
+        new("surface", SurfaceCalm, SurfaceTense, SurfaceTempo, SurfaceBeats, false, false, SurfaceRiff, SurfaceMelody, PerformSurface) { Whose = RiffOwner.Eaglet },
     ]);
 }

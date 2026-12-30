@@ -27,10 +27,10 @@ public sealed class HelicopterView : IDisposable
 
     private readonly record struct Part(Texture2D Texture, Mesh Mesh);
 
-    private readonly record struct Now(HelicopterStage Stage, Vector3 At, Quaternion Turn, bool Pilot, bool Gunner, Vector3 Crash);
+    private readonly record struct Now(HelicopterStage Stage, Vector3 At, Quaternion Turn, bool Pilot, bool Gunner, Vector3 Crash, bool Tanks, bool Sinks, bool WithTheEye);
 
     private readonly Now[] _now;
-    private readonly Part[] _body, _gunner, _pilot, _rotor;
+    private readonly Part[] _body, _gunner, _pilot, _rotor, _tanks;
     private readonly Part _glow;
 
     /// <summary>Builds the one model. A level with no helicopters draws nothing.</summary>
@@ -42,6 +42,7 @@ public sealed class HelicopterView : IDisposable
         _gunner = Made(Gunner());
         _pilot = Made(Pilot());
         _rotor = Made(Rotor());
+        _tanks = Made(Tanks());
         _glow = new Part(textures.Get("gun_steel"), new MeshBuilder().AddBox(new Vector3(-1.02f, -0.62f, 2.32f), new Vector3(-0.72f, -0.3f, 2.4f), Color.White)
             .AddBox(new Vector3(0.72f, -0.62f, 2.32f), new Vector3(1.02f, -0.3f, 2.4f), Color.White).Upload(device));
     }
@@ -60,6 +61,9 @@ public sealed class HelicopterView : IDisposable
         return false;
     }
 
+    /// <summary>How far the eye is drawn from where the last step left it, for the one the player is in; see <see cref="GearView.WithTheEye"/>.</summary>
+    public N.Vector3 WithTheEye { get; set; }
+
     /// <summary>Takes from the sim where each is. Called before every redraw.</summary>
     public void Read(GameSim sim)
     {
@@ -67,7 +71,7 @@ public sealed class HelicopterView : IDisposable
         {
             HelicopterCrew? crew = sim.CrewOf(i);
             _now[i] = crew is null ? default : new Now(sim.HelicopterDoing(i), sim.HelicopterAt(i).ToXna(), Quaternion.CreateFromYawPitchRoll(crew.Yaw, crew.Pitch, crew.Roll),
-                crew.PilotUp, crew.GunnerUp && sim.Level.Def.Helicopters[i].Gunners > 0, sim.Level.Def.Helicopters[i].CrashAt.ToXna());
+                crew.PilotUp, crew.GunnerUp && sim.GunnersOf(i) > 0, sim.HelicopterCrash(i).ToXna(), sim.HasTanks(i), sim.HelicopterSinks(i), sim.CarriesThePlayer(i));
         }
     }
 
@@ -79,14 +83,14 @@ public sealed class HelicopterView : IDisposable
         {
             Now now = _now[i];
             bool down = now.Stage == HelicopterStage.Down;
-            if (now.Stage is HelicopterStage.Waiting or HelicopterStage.Left || Vector3.Distance(now.At, eye.ToXna()) > SeenMetres)
+            if (now.Stage is HelicopterStage.Waiting or HelicopterStage.Left || (down && now.Sinks) ||Vector3.Distance(now.At, eye.ToXna()) > SeenMetres)
             {
                 continue;
             }
 
             Matrix placed = down
                 ? Matrix.CreateFromYawPitchRoll(0.7f + i * 1.9f, -0.14f, 0.38f) * Matrix.CreateTranslation(now.Crash + Vector3.Up * 0.75f)
-                : Matrix.CreateFromQuaternion(now.Turn) * Matrix.CreateTranslation(now.At);
+                : Matrix.CreateFromQuaternion(now.Turn) * Matrix.CreateTranslation(now.WithTheEye ? now.At + WithTheEye.ToXna() : now.At);
             world.SetFog(fog);
             world.SetFacingLight(TowardsSun, 0.85f);
             Vector3 tint = down ? Burnt : Paint;
@@ -101,8 +105,13 @@ public sealed class HelicopterView : IDisposable
                 triangles += Draw(device, world, _gunner, placed, tint);
             }
 
+            if (!down && now.Tanks)
+            {
+                triangles += Draw(device, world, _tanks, placed, tint);
+            }
+
             // The rotor: fast, or labouring, or bent and still.
-            bool dying = now.Stage == HelicopterStage.Falling;
+            bool dying = now.Stage is HelicopterStage.Falling or HelicopterStage.Sinking;
             float spin = down ? 0.6f : (float)(simSeconds * (dying ? DyingRotorRate : RotorRate) % MathHelper.TwoPi);
             triangles += Draw(device, world, _rotor, Matrix.CreateRotationY(spin) * (down || dying ? Matrix.CreateRotationZ(0.12f) : Matrix.Identity) * Matrix.CreateTranslation(0f, 1.62f, 0.2f) * placed, tint * 0.8f);
             triangles += Draw(device, world, _rotor, Matrix.CreateScale(0.17f, 1f, 0.17f) * Matrix.CreateRotationY(spin * 1.7f) * Matrix.CreateRotationZ(MathHelper.PiOver2) * Matrix.CreateTranslation(0.24f, 0.95f, 7.5f) * placed, tint * 0.8f);
@@ -142,7 +151,7 @@ public sealed class HelicopterView : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
-        foreach (Part part in (Part[])[.. _body, .. _gunner, .. _pilot, .. _rotor, _glow])
+        foreach (Part part in (Part[])[.. _body, .. _gunner, .. _pilot, .. _rotor, .. _tanks, _glow])
         {
             part.Mesh.Dispose();
         }
@@ -202,6 +211,9 @@ public sealed class HelicopterView : IDisposable
             .AddQuadFacing(new(0.35f, 0.85f, -0.74f), new(0.35f, -0.9f, -0.74f), new(0.35f, -0.9f, 0.94f), new(0.35f, 0.85f, 0.94f), Color.White, -Vector3.UnitX, 1f)
             .AddQuadFacing(new(-1.08f, 0.6f, 0.9f), new(-1.08f, -0.8f, 0.9f), new(0.35f, -0.8f, 0.9f), new(0.35f, 0.6f, 0.9f), Color.White, -Vector3.UnitZ, 1f)
             .AddQuadFacing(new(-1.08f, 0.6f, -0.7f), new(-1.08f, -0.8f, -0.7f), new(0.35f, -0.8f, -0.7f), new(0.35f, 0.6f, -0.7f), Color.White, Vector3.UnitZ, 1f);
+
+        // And a roof, which the player rides in under (RopeInDef): the hull has no inside, and without it the door had no top.
+        model.In(Dark).AddQuadFacing(new(-1.1f, 0.6f, -0.7f), new(-1.1f, 0.6f, 0.9f), new(0.35f, 0.6f, 0.9f), new(0.35f, 0.6f, -0.7f), Color.White, -Vector3.UnitY, 1f);
         model.In(Steel).AddQuadFacing(new(-1.1f, -0.76f, -0.7f), new(-1.1f, -0.76f, 0.9f), new(0.35f, -0.76f, 0.9f), new(0.35f, -0.76f, -0.7f), Color.White, Vector3.UnitY, 1f);
         model.Box(Dark, -1f, -0.82f, -3.1f, 0.1f, -0.42f, -2.05f);
 
@@ -260,6 +272,48 @@ public sealed class HelicopterView : IDisposable
         model.Box("gun_silver", x - 0.18f, y + 0.14f, z - 0.15f, x + 0.18f, y + 0.4f, z + 0.2f);
         return model;
     }
+
+    /// <summary>
+    /// The two tanks under the wings of one that has come to fight (<see cref="GameSim.TankPlace"/>): eight-sided, pointed at the front and
+    /// red with a yellow band, because they are there to be shot at. What is drawn is what is struck.
+    /// </summary>
+    private static VehicleModel Tanks()
+    {
+        const int sides = 8;
+        VehicleModel model = new();
+        N.Vector3 half = GameSim.TankHalf;
+        foreach (float side in (float[])[-1f, 1f])
+        {
+            Vector3 middle = new(GameSim.TankPlace.X * side, GameSim.TankPlace.Y, GameSim.TankPlace.Z);
+            Vector3 Rim(int k, float along, float wide)
+            {
+                float turn = (k + 0.5f) * MathHelper.TwoPi / sides;
+                return middle + new Vector3(MathF.Cos(turn) * half.X * wide, MathF.Sin(turn) * half.Y * wide, along);
+            }
+
+            (float From, float Wide, float To, float Then, string Of)[] rings =
+            [
+                (-half.Z, 0.12f, -half.Z * 0.72f, 0.75f, TankPaint), (-half.Z * 0.72f, 0.75f, -half.Z * 0.45f, 1f, TankPaint), (-half.Z * 0.45f, 1f, -half.Z * 0.2f, 1f, TankBand),
+                (-half.Z * 0.2f, 1f, half.Z * 0.6f, 1f, TankPaint), (half.Z * 0.6f, 1f, half.Z, 0.35f, TankPaint),
+            ];
+            foreach ((float from, float wide, float to, float then, string of) in rings)
+            {
+                for (int k = 0; k < sides; k++)
+                {
+                    Vector3 a = Rim(k + 1, from, wide), b = Rim(k, from, wide), c = Rim(k, to, then), d = Rim(k + 1, to, then);
+                    model.In(of).AddQuadFacing(a, b, c, d, Color.White, (a + b + c + d) / 4f - middle with { Z = middle.Z + (from + to) / 2f }, 1f);
+                }
+            }
+
+            // Shut at both ends, and hung from the wing.
+            model.Box(TankPaint, middle.X - 0.09f, middle.Y - 0.09f, middle.Z + half.Z - 0.04f, middle.X + 0.09f, middle.Y + 0.09f, middle.Z + half.Z);
+            model.Box(Steel, middle.X - 0.05f, middle.Y + half.Y - 0.06f, middle.Z - 0.1f, middle.X + 0.05f, 0.62f, middle.Z + 0.9f);
+        }
+
+        return model;
+    }
+
+    private const string TankPaint = "cloth_red", TankBand = "cloth_yellow";
 
     /// <summary>Four blades and a hub, flat, about its own middle.</summary>
     private static VehicleModel Rotor()

@@ -60,6 +60,14 @@ public sealed partial class GameSim
             return true;
         }
 
+        // A helicopter comes down as soon as it stays to fight ("heli.1.falls"): its own name is its objective's.
+        const string falls = ".falls";
+        if (device.EndsWith(falls, StringComparison.Ordinal) && HelicopterIndex(device[..^falls.Length]) is >= 0 and int helicopter)
+        {
+            _fallsForPicture = helicopter;
+            return true;
+        }
+
         // Something that can be wrecked, such as a snowmobile, goes up.
         for (int i = 0; i < Level.Props.Count; i++)
         {

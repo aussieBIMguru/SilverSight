@@ -157,7 +157,7 @@ public sealed partial class GameSim
             {
                 // Counted from the step its objective was first seen done, whoever else is on the air.
                 _cueDue ??= new double[cues.Length];
-                _cueDue[i] = _cueDue[i] == 0.0 && Mission.StateOf(waitsOn) == ObjectiveState.Done ? Seconds + cue.AfterSeconds : _cueDue[i];
+                _cueDue[i] = _cueDue[i] == 0.0 && HasReached(waitsOn, cue.WhenDone is null ? 0 : cue.DoneCount) ? Seconds + cue.AfterSeconds : _cueDue[i];
                 if (_cueDue[i] == 0.0 || Seconds < _cueDue[i])
                 {
                     continue;
@@ -185,7 +185,7 @@ public sealed partial class GameSim
             }
 
             bool inBox = cue.Box.Length == 4 && Player.Position.X >= cue.Box[0] && Player.Position.Z >= cue.Box[1] && Player.Position.X <= cue.Box[2] && Player.Position.Z <= cue.Box[3];
-            bool now = cue.WhenPlaneRolls ? PlaneRolling : cue.WhenFallen ? FellBefore(cue.AfterSeconds) : cue.WhenHelicopterFights is string fights ? HelicopterIndex(fights) is >= 0 and int fighting && HelicopterDoing(fighting) == HelicopterStage.Attacking : cue.WhenHelicopter is string craft ? HelicopterIndex(craft) is >= 0 and int flight && HelicopterDoing(flight) != HelicopterStage.Waiting : cue.WhileHelicopter ? HelicopterWorthARocket : cue.WhenTaken is string picked ? IsTaken(picked) : cue.WhenHarmed ? Mission.Stats.CiviliansHarmed > 0 : cue.WhenDone is string finished ? Mission.StateOf(finished) == ObjectiveState.Done : cue.WhenDown is string who ? IsDown(who) : inBox || Array.IndexOf(cue.Rooms, room) >= 0;
+            bool now = cue.WhenPlaneRolls ? PlaneRolling : cue.WhenFallen ? FellBefore(cue.AfterSeconds) : cue.WhenHelicopterFights is string fights ? HelicopterIndex(fights) is >= 0 and int fighting && HelicopterDoing(fighting) == HelicopterStage.Attacking : cue.WhenHelicopter is string craft ? HelicopterIndex(craft) is >= 0 and int flight && HelicopterDoing(flight) != HelicopterStage.Waiting : cue.WhileHelicopter ? HelicopterWorthARocket : cue.WhenTaken is string picked ? IsTaken(picked) : cue.WhenHarmed ? Mission.Stats.CiviliansHarmed > 0 : cue.WhenDone is string finished ? HasReached(finished, cue.DoneCount) :cue.WhenDown is string who ? IsDown(who) : inBox || Array.IndexOf(cue.Rooms, room) >= 0;
             if (!now || Seconds < cue.NotBefore || (!cue.Seen && !Mission.RadioUp && cue.Voice is null))
             {
                 continue;

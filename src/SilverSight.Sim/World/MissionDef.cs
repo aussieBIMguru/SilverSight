@@ -225,6 +225,9 @@ public sealed record ObjectiveDef(string Id, ObjectiveKind Kind, string Text)
     /// <summary>The id of an objective that must be done before this one is given, or null. Until then it isn't shown.</summary>
     public string? After { get; init; }
 
+    /// <summary>With <see cref="After"/>, for one about several devices: it is given once this many are dealt with (SURFACE's helicopters, one for each outpost). 0 waits for all of it.</summary>
+    public int AfterCount { get; init; }
+
     /// <summary>
     /// For a rule: the id of an objective that lifts it when done, or null to last the whole mission. "No
     /// alarm before the safe"; "kill nobody until you are cleared to".
@@ -579,6 +582,9 @@ public sealed record MissionDef(string Title)
 
     /// <summary>A machine the player rides out on, from their own eyes, at the end (ESCAPE). Null for none.</summary>
     public RideOutDef? RideOut { get; init; }
+
+    /// <summary>A start in a helicopter, and down a rope (SURFACE). Null for a mission that starts on its feet.</summary>
+    public RopeInDef? RopeIn { get; init; }
 
     /// <summary>What is stamped across the last view, and heads the report, when the mission is completed. Null for the usual words.</summary>
     public string? EndStamp { get; init; }

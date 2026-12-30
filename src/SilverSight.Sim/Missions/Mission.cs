@@ -428,7 +428,7 @@ public sealed partial class Mission
                     continue;
                 }
 
-                if (_states[i] == ObjectiveState.Waiting && _states[_after[i]] == ObjectiveState.Done)
+                if (_states[i] == ObjectiveState.Waiting && (_states[_after[i]] == ObjectiveState.Done || (_objectives[i].AfterCount > 0 && DevicesDealtWith(sim, _objectives[i].After!) >= _objectives[i].AfterCount)))
                 {
                     _states[i] = ObjectiveState.Open;
                     sim.Messages.Add("NEW OBJECTIVE: " + _objectives[i].Text.ToUpperInvariant());

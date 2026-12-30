@@ -411,9 +411,9 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         else if (!_toggles.FlyCamera)
         {
             // In a mission the casualty form says you are down; the test bays' line about pressing a key is theirs.
-            // On the way down from the roof there is nothing to aim, count or be told: only the picture.
+            // On the way down from a roof, or on a rope, there is nothing to aim, count or be told: only the picture.
             HudState playing = _hud.Build(_sim, crosshair, _presenter.Weapon.Scoped);
-            playing = (_sim.Jumping ? default : playing) with { Calm = !Settings.Flashes };
+            playing = (_sim.Jumping ? default : _sim.RopingIn ? new HudState { Message = playing.Message, MessageAlpha = playing.MessageAlpha } : playing) with { Calm = !Settings.Flashes };
             _hudRenderer.Draw(_hudCanvas, _flowOwnsTheMission && _sim.PlayerDead ? playing with { Message = null } : playing);
 
             // Arriving: out of black, with the case, the place and the hour at the lower left.

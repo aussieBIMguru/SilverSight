@@ -313,6 +313,13 @@ public sealed partial class LevelBuilder
     public void Staged(string id, string room, Vector3 min, Vector3 max, string texture, float textureMetres = 1f) =>
         _props.Add(new PropDef(id, room, min, max, texture, textureMetres, Scenery: true, Breaks: BarrierShots));
 
+    /// <summary>
+    /// Adds something turned that the sim takes away or brings in (<see cref="IceSiteDef"/>): drawn each frame and not built into its
+    /// room, as <see cref="Staged"/> is, and with <paramref name="solid"/> walked round as well. Only a blast of the player's shifts it.
+    /// </summary>
+    public void Shifts(string id, string room, Vector3 min, Vector3 max, string texture, float textureMetres, float yawDegrees, bool solid) =>
+        _props.Add(new PropDef(id, room, min, max, texture, textureMetres, Scenery: !solid, Breaks: BarrierShots, YawDegrees: yawDegrees));
+
     /// <summary>Adds a fighter on the player's side (<see cref="AlliesDef"/>).</summary>
     public void Ally(string id, string room, Vector3 position, float yawDegrees, string outfit) =>
         _figures.Add(new FigureDef(id, room, position, yawDegrees, "idle", outfit) { Role = FigureRole.Ally });

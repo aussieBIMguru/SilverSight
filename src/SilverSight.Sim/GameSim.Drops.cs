@@ -41,6 +41,8 @@ public sealed partial class GameSim
 
     private void StepDrops()
     {
+        // Cleared here, not where they are hung: the player may have a rope of their own (GameSim.RopeIn.cs) in a mission with no other.
+        DropRopes.Clear();
         if (Level.Def.Mission is not { Drops: { Length: > 0 } drops })
         {
             return;
@@ -165,7 +167,6 @@ public sealed partial class GameSim
     /// <summary>Moves every rope that is out to where it hangs now, and tells the men on it.</summary>
     private void HangRopes()
     {
-        DropRopes.Clear();
         for (int i = 0; i < _ropesOut.Count; i++)
         {
             RopeOut rope = _ropesOut[i];

@@ -38,7 +38,7 @@ public sealed partial class GameSim
                 lowest = Math.Min(lowest, wave);
             }
 
-            if (_reinforceOver[i] || Mission.StateOf(def.After) != ObjectiveState.Done)
+            if (_reinforceOver[i] || !HasReached(def.After, def.AfterCount))
             {
                 continue;
             }

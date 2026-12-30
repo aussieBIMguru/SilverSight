@@ -174,6 +174,11 @@ public sealed partial class Guards
                     FallFromDrop(i, stepSeconds, events);
                 }
 
+                if (guard.Ride != RideSeat.None)
+                {
+                    FallFromRide(i, stepSeconds);
+                }
+
                 continue;
             }
 
@@ -191,6 +196,12 @@ public sealed partial class Guards
             if (guard.Drop != DropStage.None)
             {
                 StepDrop(i, player, stepSeconds, events);
+                continue;
+            }
+
+            if (guard.Ride != RideSeat.None)
+            {
+                StepRide(i, player, stepSeconds, events);
                 continue;
             }
 

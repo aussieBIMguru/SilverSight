@@ -269,6 +269,14 @@ public sealed class GuardState
     // The height he hangs at, on a rope that he does not leave; null on any other.
     internal float? DropHangY;
 
+    /// <summary>Where he is on a machine that carries him about, if he is on one (Guards.Ride.cs).</summary>
+    public RideSeat Ride { get; internal set; }
+
+    // Where his seat is, which way the machine points and how fast it goes; and how he falls if he is killed on it.
+    internal Vector3 RideAt, RideGoing;
+    internal float RideYaw, RideFall;
+    internal int RideRoom;
+
     /// <summary>True while he is getting out of a train's way (Guards.Trains.cs).</summary>
     public bool SteppingAside { get; internal set; }
 

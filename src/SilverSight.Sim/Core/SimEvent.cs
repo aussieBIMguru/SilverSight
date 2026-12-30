@@ -285,6 +285,12 @@ public enum SimEventKind
     DroneGunBroken,
     /// <summary>A friend has taken a drone gun over. Subject is which; Position the gun.</summary>
     DroneGunJoined,
+    /// <summary>A helicopter has gone through the ice (<c>IceSiteDef</c>). Subject is which; Position the middle of the hole; Amount how far out it goes.</summary>
+    IceBroken,
+    /// <summary>It has blown up at the bottom, and the water comes up. Subject is which; Position the hole; Amount how far out it goes.</summary>
+    Geyser,
+    /// <summary>A snowmobile with men on it goes on to what it does next (<c>SledDef</c>). Subject is its place in the level's list; Position where it is; Detail the <c>SledStage</c>.</summary>
+    Sled,
 }
 
 /// <summary>One event.</summary>

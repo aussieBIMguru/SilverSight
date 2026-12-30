@@ -61,6 +61,7 @@ public static class LevelCheck
         Reachable(level, built, problems);
         PeopleAndMission(level, built, problems);
         BlockedDoorways(built, problems);
+        MachineCheck.Problems(level, built, problems);
         problems.Sort((a, b) => a.Severity.CompareTo(b.Severity));
         return problems;
     }

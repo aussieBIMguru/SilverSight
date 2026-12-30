@@ -505,6 +505,7 @@ public sealed partial class Devices
             case DeviceKind.Recorder:
                 return status.Opened ? (def.Says?.Done ?? "TAPES WIPED", 0f, UseAnswer.Nothing)
                     : def.Wants is string wanted && !Quest.Contains(wanted) ? (def.WantsPrompt, 0f, UseAnswer.Lacking)
+                    : LastOfItsSet(index) && def.LastSays is DeviceWords last ? (last.Prompt, def.LastUseSeconds > 0f ? def.LastUseSeconds : def.UseSeconds, UseAnswer.Possible)
                     : (def.Says?.Prompt ?? "WIPE THE TAPES", def.UseSeconds > 0f ? def.UseSeconds : WipeSeconds, UseAnswer.Possible);
 
             case DeviceKind.Tap:
@@ -624,10 +625,11 @@ public sealed partial class Devices
                 break;
 
             case DeviceKind.Recorder:
+                DeviceWords? words = LastOfItsSet(index) && def.LastSays is not null ? def.LastSays : def.Says;
                 status.Opened = true;
-                if (def.Says is not { Message.Length: 0 })
+                if (words is not { Message.Length: 0 })
                 {
-                    messages.Add(def.Says?.Message ?? "THE TAPES ARE WIPED: TONIGHT WAS NEVER RECORDED");
+                    messages.Add(words?.Message ?? "THE TAPES ARE WIPED: TONIGHT WAS NEVER RECORDED");
                 }
 
                 break;
@@ -645,6 +647,25 @@ public sealed partial class Devices
                 SetTrap(def, status, messages);
                 break;
         }
+    }
+
+    /// <summary>Whether every other device of the same set has been worked (<see cref="DeviceDef.Set"/>), so that this one is the last.</summary>
+    public bool LastOfItsSet(int index)
+    {
+        if (_level.Def.Devices[index].Set is not string set)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < _status.Length; i++)
+        {
+            if (i != index && _level.Def.Devices[i].Set == set && !_status[i].Opened)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Seconds of holding Use to wipe a recorder's tapes, where the device does not say. A first guess.</summary>

@@ -148,6 +148,14 @@ public sealed partial class GamePresenter : IDisposable
                     _effects.AddExplosion(sim.Level, sim.State, simEvent.Position, simEvent.Amount);
                     break;
 
+                case SimEventKind.IceBroken:
+                    _effects.AddIceBreak(simEvent.Position, simEvent.Amount);
+                    break;
+
+                case SimEventKind.Geyser:
+                    _effects.AddGeyser(simEvent.Position, simEvent.Amount);
+                    break;
+
                 case SimEventKind.GuardFired:
                     // A guard's shot: a flash at his muzzle. Its streak comes with the round's own event.
                     _lights.AddFlash(sim.Level, sim.State, simEvent.Position, GuardFlashRadius);
@@ -229,6 +237,7 @@ public sealed partial class GamePresenter : IDisposable
         }
 
         _trail = 0f;
+        Powder(sim);
         foreach (ThrownThing thing in sim.Thrown)
         {
             if (thing.Kind == SilverSight.Sim.Weapons.WeaponKind.Rocket)
@@ -244,9 +253,37 @@ public sealed partial class GamePresenter : IDisposable
             {
                 _effects.AddSmoke(sim.HelicopterPoint(i, new N.Vector3(0f, 1.1f, 1.6f)), 2.6f, 2f, new Color(44, 40, 38), burning: true);
             }
-            else if (stage == HelicopterStage.Down && sim.Level.Def.Helicopters[i].Gunners > 0 && (int)(sim.Seconds * 4.0) != (int)((sim.Seconds - TrailSeconds) * 4.0))
+            else if (stage == HelicopterStage.Sinking)
+            {
+                // Steam, where what was burning meets the water.
+                _effects.AddSmoke(sim.HelicopterCrash(i) + N.Vector3.UnitY * 0.8f, 3f, 1.6f, new Color(206, 214, 222), burning: false);
+            }
+            else if (sim.TankBurns(i) && stage is HelicopterStage.Attacking or HelicopterStage.Hovering)
+            {
+                N.Vector3 tank = SilverSight.Sim.GameSim.TankPlace;
+                _effects.AddSmoke(sim.HelicopterPoint(i, tank with { X = tank.X * sim.CrewOf(i)!.TankHit, Z = tank.Z + 1f }), 1.4f, 1.3f, new Color(52, 48, 46), burning: true);
+            }
+            else if (stage == HelicopterStage.Down && !sim.HelicopterSinks(i) && sim.Level.Def.Helicopters[i].Gunners > 0 && (int)(sim.Seconds * 4.0) != (int)((sim.Seconds - TrailSeconds) * 4.0))
             {
                 _effects.AddSmoke(sim.Level.Def.Helicopters[i].CrashAt + N.Vector3.UnitY * 1.4f, 2.4f, 3.4f, new Color(40, 36, 34), burning: true);
+            }
+        }
+    }
+
+    /// <summary>What a snowmobile with men on it throws up behind it, and what a wrecked one gives off.</summary>
+    private void Powder(GameSim sim)
+    {
+        for (int i = 0; i < sim.Level.Def.Sleds.Count; i++)
+        {
+            SledSeen sled = sim.SledAt(i);
+            N.Vector3 forward = new(-MathF.Sin(sled.Yaw), 0f, -MathF.Cos(sled.Yaw));
+            if (sled.Speed > 3f)
+            {
+                _effects.AddPowder(sled.At - forward * 1.5f + N.Vector3.UnitY * 0.2f, forward * sled.Speed);
+            }
+            else if (sled.Stage == SledStage.Wrecked && (int)(sim.Seconds * 3.0) != (int)((sim.Seconds - TrailSeconds) * 3.0))
+            {
+                _effects.AddSmoke(sled.At + N.Vector3.UnitY * 0.6f, 1.3f, 2.4f, new Color(44, 40, 38), burning: true);
             }
         }
     }
@@ -365,8 +402,8 @@ public sealed partial class GamePresenter : IDisposable
         _level.Whiteout = sim.WhiteoutStrength;
         _level.NightVision = request.FirstPerson ? sim.GogglesDown : 0f;
         DrawFeed(sim, request.Look);
-        _level.WithTheEye = (sim.Jumping || sim.Boarded) && request.FirstPerson ? camera.Eye - sim.ViewEye : N.Vector3.Zero;
-        _snowmobiles.WithTheEye = _level.WithTheEye;
+        _level.WithTheEye = (sim.Jumping || sim.Boarded || sim.RopingIn) && request.FirstPerson ? camera.Eye - sim.ViewEye : N.Vector3.Zero;
+        _snowmobiles.WithTheEye = _helicopters.WithTheEye = _level.WithTheEye;
         _level.Draw(target, camera, request.Look, _lights, sim.Seconds, sim.Figures, _effects, fieldOfView, sim.Guards, sim.Devices, sim.Thrown, sim.Weapons);
         int triangles = _level.TriangleCount;
 
@@ -383,7 +420,7 @@ public sealed partial class GamePresenter : IDisposable
 
         _lines.Draw(_level.View, _level.Projection);
 
-        if (request.FirstPerson && !sim.Jumping && !sim.Boarded)
+        if (request.FirstPerson && !sim.Jumping && !sim.Boarded && !sim.RopingIn)
         {
             // The gun takes the light where the player stands: the room's, plus any beam he is caught in.
             N.Vector3 light = LightSampler.ForCharacter(sim.Level, sim.State, camera.Eye, camera.Room, out N.Vector3 towards);

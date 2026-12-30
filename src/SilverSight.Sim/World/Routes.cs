@@ -68,8 +68,12 @@ public sealed class RoutePlanner
     /// <summary>How far clear of a portal's jambs a crossing point stays, beyond the walker's radius.</summary>
     public const float JambMargin = 0.08f;
 
-    // Thirty-two came with BARRACKS' dressed huts: two tiers of bunks down both walls is two dozen boxes in one room.
-    private const int MaxBlockers = 48;
+    /// <summary>
+    /// How many things in one room a way is found round: the first there are, or the solid ones first (<see cref="LevelDef.WaysRoundSolidFirst"/>).
+    /// Any more are walked into. (Thirty-two came with BARRACKS' dressed huts: two tiers of bunks down both walls is two dozen boxes in one room.)
+    /// </summary>
+    public const int MaxBlockers = 48;
+
     private const int MaxNodes = 2 + MaxBlockers * 4;
 
     private readonly Level _level;
@@ -396,15 +400,23 @@ public sealed class RoutePlanner
         float floor = room.FloorAt(from);
         float grow = _shape.Radius + PropMargin;
         int blockers = 0;
-        foreach (int index in room.Props)
+
+        // In a level that asks for it, what would stop a body first, and what is only looked at with whatever count is left: walked round
+        // where it can be, for the look of it. (Taken as they came, SURFACE's scenery left no count for the ice, and men stood pressed
+        // against it.) Not everywhere: it changes how men come in any crowded room, and the missions before it were balanced as they were.
+        bool solidFirst = _level.Def.WaysRoundSolidFirst;
+        for (int pass = solidFirst ? 0 : 1; pass < 2; pass++)
         {
-            PropDef prop = _level.Props[index].Def;
-            bool inTheWay = prop.Max.Y > floor + _shape.StepUp && prop.Min.Y < floor + _shape.Height;
-            if (inTheWay && blockers < MaxBlockers)
+            foreach (int index in room.Props)
             {
-                // A turned box is walked round by the box on the axes that holds it: wider than need be, never too narrow.
-                (Vector2 low, Vector2 high) = PropShape.Bounds(prop);
-                _blockers[blockers++] = (low - new Vector2(grow), high + new Vector2(grow));
+                PropDef prop = _level.Props[index].Def;
+                bool inTheWay = (!solidFirst || prop.Scenery == (pass == 1)) && prop.Max.Y > floor + _shape.StepUp && prop.Min.Y < floor + _shape.Height;
+                if (inTheWay && blockers < MaxBlockers)
+                {
+                    // A turned box is walked round by the box on the axes that holds it: wider than need be, never too narrow.
+                    (Vector2 low, Vector2 high) = PropShape.Bounds(prop);
+                    _blockers[blockers++] = (low - new Vector2(grow), high + new Vector2(grow));
+                }
             }
         }
 

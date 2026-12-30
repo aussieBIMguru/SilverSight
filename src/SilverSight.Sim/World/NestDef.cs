@@ -244,6 +244,9 @@ public sealed record RadioCueDef(string Line)
     /// <summary>The id of an objective: said once it is done, wherever the player is. Null for none.</summary>
     public string? WhenDone { get; init; }
 
+    /// <summary>With <see cref="WhenDone"/>, for an objective about several devices: said once this many are dealt with. 0 waits for all of it.</summary>
+    public int DoneCount { get; init; }
+
     /// <summary>The id of an item: said once it has been taken. Null for none.</summary>
     public string? WhenTaken { get; init; }
 

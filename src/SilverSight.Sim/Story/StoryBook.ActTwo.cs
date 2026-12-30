@@ -151,7 +151,17 @@ public static partial class StoryBook
         {
             NotedAt = (0, "Nowhere in the villa. On the first wall one sees underneath it: a circle, cut by one line."),
         },
-        null, null,
+        new("SURFACE",
+            "The haven is a bunker on the ice, inside the Arctic Circle, as big as a village. EAGLET went down to it on a rope and put out three relays, one after another, with everything they had coming over the snow.",
+            "There are planes on their runway. They came in full, and none of them has left. We think that this is where the Meridian mean to wait for the plague to finish.",
+            "The doors are open. Nobody else can get there before EAGLET goes in. I have stopped looking at the clock. H.", false,
+            "Three of their helicopters were sent up that day. Quill would like it noted that one worm opened the doors.",
+            "A list of berths from an outpost's radio room. It has forty names on it in one hand, and two are crossed out.",
+            "Somebody has to be told who is sleeping where. One would look by the radio, under the ice or as near to it as makes no difference. O.")
+        {
+            NotedAt = (0, "Cut into the ice of a wall, a long way under: a circle, cut by one line."),
+        },
+        null,
     ];
 
     private static readonly Lazy<IReadOnlyList<StorySheet>> AllSheetsTwo = new(() =>
@@ -180,6 +190,7 @@ public static partial class StoryBook
         12 => Levels.Retreat.HouseLog,
         13 => Levels.Escape.Register,
         14 => Levels.Fortress.StandingOrder,
+        15 => Levels.Surface.Berths,
         _ => null,
     };
 

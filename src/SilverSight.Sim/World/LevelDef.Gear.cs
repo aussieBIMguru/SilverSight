@@ -315,6 +315,18 @@ public sealed record DeviceDef
     /// <inheritdoc cref="Wants"/>
     public string WantsPrompt { get; init; } = string.Empty;
 
+    /// <summary>
+    /// For a recorder: the name of a set of them that may be worked in any order, or null; and what the last one left is called and how long
+    /// it takes, where that is another job (SURFACE: the last relay takes the QuillWorm, whichever it is).
+    /// </summary>
+    public string? Set { get; init; }
+
+    /// <inheritdoc cref="Set"/>
+    public DeviceWords? LastSays { get; init; }
+
+    /// <inheritdoc cref="Set"/>
+    public float LastUseSeconds { get; init; }
+
     /// <summary>True for a thing the level draws for itself, where the usual box on the wall would be wrong: a doorbell, a loose panel of tiles.</summary>
     public bool Bare { get; init; }
 

@@ -105,6 +105,24 @@ public sealed partial class GameSim
         Guards.Planner.Shut(Level.Portals[Level.Doors[door]], held);
     }
 
+    private bool ForThisClearance(UnlockDef unlock) =>
+        Mission.RankOf(unlock.From) <= Mission.RankOf(Difficulty.Name) && Mission.RankOf(Difficulty.Name) <= Mission.RankOf(unlock.Upto);
+
+    /// <summary>Whether the door an objective was to be held for has let go (<see cref="UnlockDef.Ends"/>).</summary>
+    public bool HeldOut(string objective)
+    {
+        UnlockDef[] unlocks = Level.Def.Mission?.Unlocks ?? [];
+        for (int i = 0; _unlocked is not null && i < unlocks.Length; i++)
+        {
+            if (_unlocked[i] && unlocks[i].Ends == objective)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private void StepUnlocks()
     {
         UnlockDef[] unlocks = Level.Def.Mission?.Unlocks ?? [];
@@ -142,6 +160,11 @@ public sealed partial class GameSim
                     ShutBehind(i, unlock, behind, unlocks.Length);
                 }
 
+                continue;
+            }
+
+            if (!ForThisClearance(unlock))
+            {
                 continue;
             }
 

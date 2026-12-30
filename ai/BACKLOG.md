@@ -384,6 +384,11 @@ Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
 - **COUNTDOWN:** the count on the walls is a still picture (03:59, while Agent starts at 3:00); no men seen on other gantries (needs an opening through a floor); the missile leaves without flame; falling roof has no dust; a grenade over a rail lies in the air; the three 14 s waits at gates want playing.
 - **Engine:** a railed room edge with an opening is drawn as a wall; one stretch of a room's side holds only one opening (no window over a door).
 
+## From R56 (SURFACE)
+
+- **Guards in crowded rooms, everywhere.** They look for a way round the first 48 things in a room, scenery included, and walk into the rest. `LevelDef.WaysRoundSolidFirst` counts solid things first. It is better, but only SURFACE has it, because it makes UNDERWORKS, AIRPORT and QUARRY harder than they were passed at (D-524). Turning it on elsewhere means balancing those again.
+- **Voice clips are named by a line's first letters.** A line changed after that point keeps the old clip and nothing notices: delete the clip when a line changes.
+
 ## From R55 (FORTRESS)
 
 - **Walls that flickered under emergency light** (Gavin, 30 Dec 2026): never reproduced. Two likely causes were mended; if it is seen again, note the room and which way you faced.
