@@ -89,8 +89,8 @@ public static partial class Siege
             new DossierNote("marsh", "If this has come out of its envelope then I am late home and cross about it. The torch is on the hook. Bring it back. O."),
         ],
 
-        // A first guess: eleven minutes for someone who fights the whole way and does not stop to look.
-        TargetSeconds = 660f,
+        // Gavin's own time and a quarter more, as every mission's in Act Two is (D-585).
+        TargetSeconds = 330f,
 
         // A house taken back by force, with men coming through its windows at you.
         BadgesNotOffered = [BadgeKind.NeverSeen, BadgeKind.NoKills],

@@ -131,6 +131,9 @@ public static partial class PlatformRig
 
             // A first guess: nobody has played it.
             TargetSeconds = 600f,
+
+            // Small rooms with two and three men in them, one with a card on him, and the crew's guards facing the crew.
+            BadgesNotOffered = [SilverSight.Sim.Missions.BadgeKind.NeverSeen, SilverSight.Sim.Missions.BadgeKind.NoKills],
             Objectives =
             [
                 new ObjectiveDef("files", ObjectiveKind.Collect, "Copy the shipping files") { Targets = ["platform.files"] },

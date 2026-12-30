@@ -23,10 +23,10 @@ internal static partial class ReelPainter
         }
 
         // The far bank, rising the whole time.
-        for (int cloud = 0; cloud < 46; cloud++)
+        for (int cloud = 0; cloud < FarClouds; cloud++)
         {
-            float rise = filled * filled * 330f * (0.7f + 0.5f * Scatter(cloud, 103)), size = 16f + 26f * Scatter(cloud, 104);
-            Virus(canvas, new Vector2(Scatter(cloud, 105) * width, height + size - rise), size, beats * 0.3f + cloud, cloud % 2 == 0 ? Deep : Slate);
+            (Vector2 at, float size) = FarCloud(cloud, filled, width, height);
+            Virus(canvas, at, size, beats * 0.3f + cloud, cloud % 2 == 0 ? Deep : Slate);
         }
 
         ReadOnlySpan<float> pads = [-104f, 96f, -20f, 132f, -138f, 48f, -64f];
@@ -59,10 +59,10 @@ internal static partial class ReelPainter
         }
 
         // The near bank, which takes the last of it.
-        for (int cloud = 0; cloud < 40; cloud++)
+        for (int cloud = 0; cloud < NearClouds; cloud++)
         {
-            float share = Math.Clamp((filled - 0.25f) / 0.75f, 0f, 1f), rise = share * share * 400f * (0.75f + 0.5f * Scatter(cloud, 106)), size = 20f + 34f * Scatter(cloud, 107);
-            Virus(canvas, new Vector2(Scatter(cloud, 108) * width, height + size * 1.4f - rise), size, -beats * 0.4f + cloud, cloud % 3 == 0 ? Frost : cloud % 3 == 1 ? Ice : new Color(190, 222, 238));
+            (Vector2 at, float size) = NearCloud(cloud, filled, width, height);
+            Virus(canvas, at, size, -beats * 0.4f + cloud, cloud % 3 == 0 ? Frost : cloud % 3 == 1 ? Ice : new Color(190, 222, 238));
         }
 
         float shut = beats - (part.Beats - 2f);
@@ -82,6 +82,26 @@ internal static partial class ReelPainter
         }
 
         Sweep(canvas, part, beats, Frost);
+    }
+
+    /// <summary>How many there are in each bank. First guesses: enough to fill the picture when they have all come to rest.</summary>
+    internal const int FarClouds = 46, NearClouds = 66;
+
+    /// <summary>Where one of the far bank is, and how big: up from under the picture to a height of its own, where it stays. They fill it from the bottom, and nothing rises off the top.</summary>
+    internal static (Vector2 At, float Size) FarCloud(int cloud, float filled, int width, int height)
+    {
+        float size = 16f + 26f * Scatter(cloud, 104), rise = MathF.Min(filled * filled * 330f * (0.7f + 0.5f * Scatter(cloud, 103)), size + Scatter(cloud, 109) * height);
+        return (new Vector2(Scatter(cloud, 105) * width, height + size - rise), size);
+    }
+
+    /// <summary>The same for the near bank, which starts later: laid out in rows and columns, a little out of true, so that there is no hole left in it.</summary>
+    internal static (Vector2 At, float Size) NearCloud(int cloud, float filled, int width, int height)
+    {
+        const int across = 11, rows = NearClouds / across;
+        float share = Math.Clamp((filled - 0.25f) / 0.6f, 0f, 1f), size = 28f + 26f * Scatter(cloud, 107);
+        float rest = (cloud / across + 0.9f * Scatter(cloud, 109)) / rows * height, column = (cloud % across + 0.5f + 0.7f * (Scatter(cloud, 108) - 0.5f)) / across;
+        float rise = MathF.Min(share * share * 400f * (0.75f + 0.5f * Scatter(cloud, 106)), size * 1.4f + rest);
+        return (new Vector2(column * width, height + size * 1.4f - rise), size);
     }
 
     /// <summary>A credit on a leaning bar just long enough for it, slid in from one side.</summary>

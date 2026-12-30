@@ -228,11 +228,8 @@ public sealed partial class HudRenderer
             _whole.Clear().Append('"').Append(state.Subtitle).Append('"');
             _whole.Replace('"', '\'');
             int most = Math.Max(8, (canvas.Width - 2 * Margin) / PixelFont.Advance);
-            int rows = 0;
-            for (int at = 0; at < _whole.Length; rows++)
-            {
-                at = WrapNext(_whole, WrapEnd(_whole, at, most));
-            }
+            int rows = RowsOf(_whole, most);
+            most = EvenRows(_whole, most);
 
             int y = canvas.Height - Margin - PixelFont.GlyphHeight - SubtitleRise(state) - (rows - 1) * PixelFont.LineHeight;
             Color ink = (state.SubtitleShout ? ShoutInk : SpeechInk) * state.SubtitleAlpha;
@@ -272,6 +269,30 @@ public sealed partial class HudRenderer
         }
 
         return start + most;
+    }
+
+    /// <summary>How many rows a text takes when no row is longer than <paramref name="most"/> letters.</summary>
+    public static int RowsOf(StringBuilder text, int most)
+    {
+        int rows = 0;
+        for (int at = 0; at < text.Length; rows++)
+        {
+            at = WrapNext(text, WrapEnd(text, at, most));
+        }
+
+        return rows;
+    }
+
+    /// <summary>The shortest limit that takes no more rows than <paramref name="most"/> does: the rows come out about even, and no word is left on one by itself.</summary>
+    public static int EvenRows(StringBuilder text, int most)
+    {
+        int rows = RowsOf(text, most), least = most;
+        while (rows > 1 && least > 8 && RowsOf(text, least - 1) == rows)
+        {
+            least--;
+        }
+
+        return least;
     }
 
     /// <summary>Where the next row starts after one that ended at <paramref name="end"/>: past the space it was broken at.</summary>

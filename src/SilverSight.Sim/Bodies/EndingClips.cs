@@ -56,14 +56,14 @@ public static class EndingClips
     /// <summary>Standing and waving with the right arm.</summary>
     public static PoseClip Wave { get; } = new("wave", 1f, loops: true, (0f, Waving(30f)), (0.5f, Waving(78f)));
 
-    // Act Two's (R59). Leaning in over the table to say something, the right hand out to what has just been passed.
+    // Act Two's (R59). Leaning in over the table to say something, the left hand out to what is being passed.
     private static readonly Pose LeaningIn = Sat(-24f, 25f)
-        .Turn(BodyPart.UpperArmLeft, pitch: 52f, roll: -4f).Turn(BodyPart.LowerArmLeft, pitch: 60f)
-        .Turn(BodyPart.UpperArmRight, pitch: 66f, roll: 4f).Turn(BodyPart.LowerArmRight, pitch: 42f);
+        .Turn(BodyPart.UpperArmRight, pitch: 52f, roll: 4f).Turn(BodyPart.LowerArmRight, pitch: 60f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 66f, roll: -4f).Turn(BodyPart.LowerArmLeft, pitch: 42f);
 
     private static readonly Pose LeaningInStill = Sat(-25f, 24f, 3f)
-        .Turn(BodyPart.UpperArmLeft, pitch: 52f, roll: -4f).Turn(BodyPart.LowerArmLeft, pitch: 61f)
-        .Turn(BodyPart.UpperArmRight, pitch: 66f, roll: 4f).Turn(BodyPart.LowerArmRight, pitch: 43f);
+        .Turn(BodyPart.UpperArmRight, pitch: 52f, roll: 4f).Turn(BodyPart.LowerArmRight, pitch: 61f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 66f, roll: -4f).Turn(BodyPart.LowerArmLeft, pitch: 43f);
 
     // At a rostrum, a hand on each side of it; and the same with the head turned along the rows.
     private static Pose AtTheRostrum(float yaw, float nod) => new Pose()
@@ -110,11 +110,24 @@ public static class EndingClips
     /// <summary>Getting up the nerve to say something, and then looking up to say it (R59). Plays once.</summary>
     public static PoseClip TimidLook { get; } = new("timid", 3f, loops: false, (0f, Timid(-26f, -4f)), (1.4f, Timid(-22f, 6f)), (2.2f, Timid(-1f, 2f)), (3f, Timid(1f, 0f)));
 
-    /// <summary>Shaking hands (R59).</summary>
-    public static PoseClip Handshake { get; } = new("handshake", 1.1f, loops: true, (0f, HandShaken(0f)), (0.55f, HandShaken(5f)));
+    /// <summary>Shaking hands: up and down twice, and then held (R59). Plays once.</summary>
+    public static PoseClip Handshake { get; } = new("handshake", 2.4f, loops: false, (0f, HandShaken(0f)), (0.4f, HandShaken(6f)), (0.9f, HandShaken(-1f)), (1.4f, HandShaken(5f)), (2f, HandShaken(1f)), (2.4f, HandShaken(1f)));
+
+    // On their feet and turned from the waist, arms clear of the sides: from the side, somebody standing square is a post with a head on it.
+    private static Pose TurnedTo(float yaw, float shift) => new Pose()
+        .Turn(BodyPart.Torso, pitch: shift, yaw: yaw).Turn(BodyPart.Head, yaw: -yaw * 0.55f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 4f, roll: -13f).Turn(BodyPart.LowerArmLeft, pitch: 14f)
+        .Turn(BodyPart.UpperArmRight, pitch: 4f, roll: 13f).Turn(BodyPart.LowerArmRight, pitch: 14f)
+        .Turn(BodyPart.UpperLegLeft, roll: -5f).Turn(BodyPart.UpperLegRight, roll: 5f);
+
+    /// <summary>Standing, turned from the waist to one's own right, or left (R59).</summary>
+    public static PoseClip TurnedRight { get; } = new("turned_right", 4f, loops: true, (0f, TurnedTo(-42f, 0f)), (2f, TurnedTo(-40f, -2f)));
+
+    /// <inheritdoc cref="TurnedRight"/>
+    public static PoseClip TurnedLeft { get; } = new("turned_left", 4.6f, loops: true, (0f, TurnedTo(42f, 0f)), (2.3f, TurnedTo(40f, -2f)));
 
     /// <summary>Every clip here.</summary>
-    public static IReadOnlyList<PoseClip> All { get; } = [SitTable, SitRead, SitDesk, SitWrite, Wave, SitLean, Rostrum, RostrumClose, TryArm, TimidLook, Handshake];
+    public static IReadOnlyList<PoseClip> All { get; } = [SitTable, SitRead, SitDesk, SitWrite, Wave, SitLean, Rostrum, RostrumClose, TryArm, TimidLook, Handshake, TurnedRight, TurnedLeft];
 
     /// <summary>The clip with a name, or null if there is none here.</summary>
     public static PoseClip? Find(string name)

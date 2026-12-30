@@ -150,7 +150,7 @@ public static partial class Underworks
         ],
         Loadout = [new LoadoutItem("crimson8"), new LoadoutItem("krieg"), new LoadoutItem("grenade", 2), new LoadoutItem("stun_grenade", 2), new LoadoutItem("knife")],
         Kit = [ItemKind.Copier],
-        TargetSeconds = 1080f,
+        TargetSeconds = 510f,
         SafeRooms = [Landing],
 
         // The gloom is for the eye: down here they know you are coming, and the dark between two lamps hides nobody from them.

@@ -386,6 +386,10 @@ Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
 
 ## From R59 (EPILOGUE)
 
+- **From its second review, not done:** the news at 4:3 shows one of the two question marks and the edge of the other; the shade of Hask's lamp is darker than its light; the pen's stroke touches the E. Three credits have little joke in them ("Waterfall plumbing by", "Helmets that don't help", "Clouds by").
+- **Act One's times to beat are still guesses,** most of them. Act Two's were set from Gavin's own times (D-585); a list of theirs for Act One would do the same.
+- **The clouds' scene has not been timed.** The bench measures levels, not the reel. It has the most to draw of any of them; if it stutters, `NearClouds` in `ReelPainter.Fire.cs` is the number.
+
 - **The drawer has room for one CREDITS entry,** so it plays Act Two's once that is finished; Act One's are then reached through its story folder (D-570). A choice of the two would want a longer label.
 - **The credits' music and timing want a pass by ear and eye,** as Act One's did. If every hit is early or late by the same amount, it is the offset in `GameHost.Credits.cs`, for both reels.
 
@@ -442,12 +446,10 @@ Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
 - **The halls are over the shapes budget** (D-428). They hold their frame time here; the bench has never been run on a laptop.
 - **The terminal is lost to the far plane at 400 m,** about when the ramp starts to come up. It reads as fading away; a few lamps drawn past that would show the airport for longer.
 - **Somebody who stands in the plane's road** is taken aboard when the ramp reaches them, from under it. It takes trying.
-- **The target time** (13 minutes) is a guess: bots that never look about finish in three to four.
 - **The notices about wires, shelves and privacy are Quill's own jokes** and hang in other levels too, where they may not belong either.
 
 ## From R50 (UNDERWORKS)
 
-- **The target time** (18 minutes) is a guess: bots that never stop to look finish in four to five.
 - **The prisoner in the lab runs the moment the bag is off,** so the face is only seen from the door's side. A second's pause first would show it.
 - **The bridges are walls of rock with planks or concrete on top,** seen from the side: a room's floor goes down to the next room's. A room that hangs over another would need the engine.
 - **The `sandbags` texture reads as a brick wall,** here and in a dozen other levels: one repaint would mend them all, but Gavin has passed those as they are.

@@ -121,7 +121,7 @@ public static partial class Retreat
             new DossierNote("marsh", "I have told the switchboard you are at the dentist. Do bring me a shell. O."),
         ],
         StartsUnarmed = true,
-        TargetSeconds = 900f,
+        TargetSeconds = 405f,
         RadioTakesTurns = true,
         FreedTakeTurns = true,
         FullMusicFrom = "sit",

@@ -127,7 +127,7 @@ public static partial class Chambers
             new DossierNote("marsh", "If one of them sees you in there you have a few seconds before he says so. Use them. O."),
         ],
         Loadout = [new LoadoutItem("crimson8"), new LoadoutItem("knife", 2)],
-        TargetSeconds = 780f,
+        TargetSeconds = 300f,
         Goggles = new GogglesDef { Item = Goggles },
         PowerCuts = [new PowerCutDef("building") { After = "power", Keeps = [LeftGlow, RightGlow], Message = "THE LIGHTS ARE OUT" }],
         Feed = new LiveFeedDef(Lens, Leader)

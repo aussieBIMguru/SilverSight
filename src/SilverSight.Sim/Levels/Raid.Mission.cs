@@ -135,7 +135,7 @@ public static partial class Raid
             ],
             Loadout = [new LoadoutItem("crimson8"), new LoadoutItem("krieg"), new LoadoutItem("smoke_bomb", 1), new LoadoutItem("stun_grenade", 1)],
             Kit = [ItemKind.Copier],
-            TargetSeconds = 720f,
+            TargetSeconds = 570f,
             BadgesNotOffered = [BadgeKind.NeverSeen, BadgeKind.NoKills],
             Lift = TheLift(),
             Call = new CallDef(BelowRooms) { Lines = CallLines },

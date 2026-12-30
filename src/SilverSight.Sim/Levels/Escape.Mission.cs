@@ -124,7 +124,7 @@ public static partial class Escape
         NoOrder = true,
         Scratched = true,
         StartsUnarmed = true,
-        TargetSeconds = 780f,
+        TargetSeconds = 225f,
         SafeRooms = [Cell],
         RadioAfter = "earpiece",
         RadioTakesTurns = true,

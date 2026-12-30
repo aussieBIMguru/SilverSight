@@ -208,6 +208,39 @@ public sealed record AmbushDef(string Victim, string Shooter)
 
     /// <summary>Seconds between the word being given and the shot. A first guess.</summary>
     public float ShotAfterSeconds { get; init; } = 2f;
+
+    /// <summary>How the shooter comes, passes the time and goes, or null for one who is simply there at the shot and gone <see cref="ShooterLeavesSeconds"/> after it.</summary>
+    public ShooterStrollDef? Stroll { get; init; }
+}
+
+/// <summary>
+/// A shooter in plain sight (VIENNA; Gavin, 31 Dec 2026: "ideally he strolls by then runs off"). Out of a door once the player
+/// has the word, to and fro along the far side like anybody out for the air; on the word he stops at his mark, which is where
+/// the level stands him, turns, fires, tips his hat to the player and runs back to the door. Nothing the player does hurts him.
+/// </summary>
+/// <param name="Door">Where he comes from and goes back to: against a door, so that he is not seen to appear.</param>
+/// <param name="From">One end of his stroll.</param>
+/// <param name="To">The other end.</param>
+/// <remarks>All in a straight line with his mark: he walks by no planner. Every number is a first guess until played.</remarks>
+public sealed record ShooterStrollDef(System.Numerics.Vector3 Door, System.Numerics.Vector3 From, System.Numerics.Vector3 To)
+{
+    /// <summary>How fast he strolls, and how fast he runs, in metres a second.</summary>
+    public float StrollSpeed { get; init; } = 1.3f;
+
+    /// <inheritdoc cref="StrollSpeed"/>
+    public float RunSpeed { get; init; } = 4.6f;
+
+    /// <summary>Seconds he has the gun up before he fires, and seconds from the shot to the hat.</summary>
+    public float AimSeconds { get; init; } = 0.9f;
+
+    /// <inheritdoc cref="AimSeconds"/>
+    public float LowerSeconds { get; init; } = 0.8f;
+
+    /// <summary>The id of the gun in his hand for the shot.</summary>
+    public string Gun { get; init; } = "opus_magnum";
+
+    /// <summary>What the screen says as he tips his hat.</summary>
+    public string HatMessage { get; init; } = string.Empty;
 }
 
 /// <summary>One objective, as data.</summary>

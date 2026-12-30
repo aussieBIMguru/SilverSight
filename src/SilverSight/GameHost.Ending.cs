@@ -89,10 +89,9 @@ public sealed partial class GameHost
         script.Heard(_endingHeard, seconds, _endingSounds);
         foreach (string sound in _endingSounds)
         {
-            bool spoken = sound.StartsWith("say_", StringComparison.Ordinal);
-            if (_sounds is not null && _sounds.Player.Has(sound) && (!spoken || _sounds.SpokenWords))
+            if (_sounds is not null)
             {
-                _sounds.Ui(sound);
+                SilverSight.Game.Audio.SoundDirector.PlayEndingSound(_sounds.Player, sound, _sounds.SpokenWords);
             }
         }
 

@@ -1,6 +1,6 @@
 # R59: EPILOGUE
 
-*Started 31 Dec 2026 · Act Two's ending and its credits ◆ · Unattended · Status: Building · After HAVEN (R57); RESCUE (R58) may come before or after*
+*Started 31 Dec 2026 · Act Two's ending and its credits ◆ · Unattended · Status: Done, waiting for Gavin's play · After HAVEN (R57); RESCUE (R58) may come before or after*
 
 ◆ is Gavin's. ◇ is a default of Claude's, for Gavin to strike or keep.
 
@@ -71,7 +71,7 @@ From the back of the plane to the last title card: a news report that blames us,
 ## Defaults, unless Gavin says otherwise
 
 1. **The news pictures of Haven:** played by the game's own figures in Haven, small, in a frame beside him ◇. The first act's ending was scenes built the same way.
-2. **Whose faces are shown:** Hask, Marsh, Quill and Ellery ◇. Pemberton with his good arm up ◇.
+2. **Whose faces are shown:** Hask, Marsh, Quill and Ellery ◇. Pemberton stands as the rest do ◇ (he had an arm up until the second review).
 3. **Sparrow is still never "he" or "she"** ◇.
 4. **Is he given a name on the news?** No: "the councillor", and a caption with his office only ◇.
 5. **Does finding all 16 pieces of evidence still change something?** The old plan had it. Keep it as a photograph in the HELIOS file ◇.
@@ -100,21 +100,45 @@ RESCUE (R58). Act Three. Anything in Act One's ending or its reel.
 | P2 | The second reel: timeline and pictures | Every scene of it looked at | Done |
 | P3 | Its music, on both riffs | Struck on every hit; both riffs are in it, last at once | Done, unheard |
 | P4 | Documents, full suite | Green; plot documents agree | Done |
-| P5 | Two hostile reviews, and what they find | Fixed or logged | |
+| P5 | Two hostile reviews, and what they find | Fixed or logged | Done |
 
 ## Done when
 
-- [ ] Every phase is done
-- [ ] Closing HAVEN at any clearance leads to the news, the four scenes, the credits and the desk; and it can be seen again from Act Two's story folder and the drawer
-- [ ] 0 warnings, all tests pass
-- [ ] Every scene seen in stills; what was not seen moving or heard is listed
-- [ ] HANDOVER, DECISIONS and BACKLOG are current
+- [x] Every phase is done
+- [x] Closing HAVEN at any clearance leads to the news, the four scenes, the credits and the desk; the scenes can be seen again from Act Two's story folder, and the credits from the drawer
+- [x] 0 warnings, all tests pass
+- [x] Every scene seen in stills; what was not seen moving or heard is listed
+- [x] HANDOVER, DECISIONS and BACKLOG are current
 
 ## Progress log
 
 - **31 Dec 2026, P0 to P4.** Five sets, the film (three scenes of the raid, four or five faces, and the two with none), their scripts, fifteen textures, sixteen new lines spoken, four pieces of music and three sounds; the reel's eleven scenes and its music. Every scene looked at in stills. Changed after looking: the studio, the hall, the film and the workshop were too dark; the film had run its course before anybody could see it (a picture taken part way in was run twice over); the camera stays on the film for as long as somebody new is on it; the pen struck three letters off EAGLET where it should strike one.
 - **Lines of Claude's to check:** Quill's two and the councillor's at the table (D-574), and all thirty-six silly credits (`CreditsReel.Scenes.cs`).
 
+- **31 Dec 2026, P5.** Two reviews by somebody told to break it.
+
+  *The code:* a line went on being heard over the next scene if a key was pressed in the middle of it (it is played as speech now, and cut off); the drawer could play Act Two's credits in a game that does not show Act Two; `LevelDef.Feed` was written into level files; the workshop opened on static with no noise; the reel cut up its last credit at every frame. All fixed.
+
+  *What is seen:* three of Gavin's serious credits had lost their first line (black on black); the clouds went off the top and left the picture empty where they should fill it; the question marks missed the faces; a crate looked like dynamite; Pemberton waved over WANTED; the new arm looked like planks; nobody was seen to give it to him; they shook hands for eleven seconds, and could not be told apart; the running was over before the camera got to it; HELIOS slid in by itself, and he was a head with no body. All fixed, and looked at again. Also the councillor's suit by day, the order of the faces, two credits out of step with the beach, the rope in among the words, and rows of subtitles that come out even (everywhere in the game). What was left is in the backlog.
+
 ## Feedback
 
+Play-test of finished missions, 31 Dec 2026, while the reviews ran. Gavin's words, and what was done.
+
+| What | Done |
+|---|---|
+| "i think for most missions we will drop the None harmed achievement", then "ok nevermind none harmed is ok" | Nothing changed |
+| "i question if these are fair or logically possible": No kills in SHIPYARD; No kills and Never seen in PLATFORM and QUARRY; Never seen in MANSION | All six taken off (D-584). QUARRY has only "On time" left, so no SilverSight badge either |
+| "time goals need review", with a clear time for each of Act Two's sixteen | Each target is Gavin's time and a quarter more (D-585). TRIAL's was near enough and is Sparrow's, so it stays. Act One's are not touched |
+| BARRACKS: "it didnt work on barracks though, and i didnt shoot anyone"; "it was the radio tech, it feels weird having to copy the code book but not harm him" | Putting the radio clerk to sleep is no harm now. Shooting them still is (D-576) |
+| "its a bit unintuitve having the telegram guy be a civilian as well at the end of the cart" | Read as TRAIN's guard, at the desk the telegram is on: the same rule (D-576) |
+| BARRACKS: "the blue keycard guard is hard to stealth, mayb e sit him at a desk with his back to tbhe door by default" | He sits at it, back to the door, and stays there. Tested in the coat and out of it (D-577) |
+| VIENNA: "the contact should drop the file vs it being at their feet from tehe start"; "maybe its eomewhere else" | The key and the note are carried, and fall when the contact does (D-578) |
+| VIENNA: "we should see the bowler hat look and hat tip from the assasin vs a generic hguy just appear out of nowhere, ideally he strolls by then runs off" | Corvane, in a bowler, strolls the far bank from before you meet the contact, comes to the lamp, fires, tips the hat, and runs. The bank comes out in a landing so that he can be seen (D-579) |
+| VIENNA: "but we need the key to get to the dead drop" | It isn't needed: the gate on the arcade street is open. The locked doors now say so (D-580) |
+
+**Not seen moving by Claude:** the stroll, the shot and the run. Stills of each were looked at.
+
 ## Result
+
+Done, 31 Dec 2026. HAVEN's report leads to five scenes and two minutes of credits. **Not seen by Claude:** anything moving. **Not heard:** any of it.

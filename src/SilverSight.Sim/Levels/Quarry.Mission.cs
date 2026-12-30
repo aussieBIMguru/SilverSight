@@ -76,7 +76,10 @@ public static partial class Quarry
             new DossierNote("marsh", "The new owners kept the blasting store stocked. I can't think what for. O."),
         ],
         Loadout = [new LoadoutItem("crimson8"), new LoadoutItem("krieg"), new LoadoutItem("flashbang", 2)],
-        TargetSeconds = 540f,
+        TargetSeconds = 375f,
+
+        // Copying the bearings rings the alarm, whoever does it; and the way back up is through men sent to stop it.
+        BadgesNotOffered = [BadgeKind.NeverSeen, BadgeKind.NoKills],
         RadioTakesTurns = true,
         FullMusicFrom = "bearings",
         Hack = Hack,

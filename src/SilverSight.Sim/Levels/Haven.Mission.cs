@@ -79,7 +79,7 @@ public static partial class Haven
             new DossierNote("marsh", "I have not booked your return. I should like it understood that this is an oversight and not an opinion. O."),
         ],
         Loadout = [new LoadoutItem("crimson8"), new LoadoutItem("krieg"), new LoadoutItem("grenade", 3)],
-        TargetSeconds = 960f,
+        TargetSeconds = 540f,
         RadioTakesTurns = true,
         BadgesNotOffered = [BadgeKind.NeverSeen, BadgeKind.NoKills, BadgeKind.NoAlarm],
         Senses = new SensesDef { AimScale = GuardsAimScale, HardestAimScale = HardestAimScale },

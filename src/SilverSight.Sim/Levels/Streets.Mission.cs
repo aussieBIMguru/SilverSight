@@ -79,8 +79,7 @@ public static partial class Streets
             Kit = [ItemKind.Charge, ItemKind.Charge, ItemKind.Charge],
             PartiesPressFrom = PursuitDef.Wave,
 
-            // A first guess: eight minutes for someone who stops for the vans and does not stop to look.
-            TargetSeconds = 480f,
+            TargetSeconds = 210f,
 
             // They know you from the first street and never stop coming: nobody does this unseen, or without a shot.
             BadgesNotOffered = [BadgeKind.NeverSeen, BadgeKind.NoKills],

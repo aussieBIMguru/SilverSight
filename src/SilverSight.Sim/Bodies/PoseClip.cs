@@ -315,6 +315,12 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>The crown of the hat, when it isn't the cloth: a hard hat's shell. Null for the cloth.</summary>
     public string? HatCloth { get; init; }
 
+    /// <summary>True for a bowler: a round crown and a brim all the way round, in place of a cap and its peak. Only looked at: a shot is tested against the same block.</summary>
+    public bool Bowler { get; init; }
+
+    /// <summary>A hood pushed back off the head, in this texture: a roll of cloth that lies behind the neck and on the shoulders. Null for none.</summary>
+    public string? HoodDown { get; init; }
+
     /// <summary>Hair worn long: a shaped piece on the back of the head, in this texture. Null for cropped hair.</summary>
     public string? Hair { get; init; }
 
@@ -584,7 +590,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     public static Outfit TechnicianWoman { get; } = CoatWoman with { Name = "technician_woman" };
 
     /// <summary>Lukas Corvane: a dark evening suit and a dark hat (STORY: "polite, tidy, expensive").</summary>
-    public static Outfit CorvaneLook { get; } = Guest with { Name = "corvane", Hat = "hat_bush", HatCloth = "cloth_black" };
+    public static Outfit CorvaneLook { get; } = Guest with { Name = "corvane", Hat = "cloth_black", HatCloth = "cloth_black", Bowler = true };
 
     /// <summary>
     /// Control Officer Hask behind a desk (the ending, R36): the head he has in PRISON and SHIPYARD, in a
@@ -677,7 +683,10 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// Sparrow with the hood down and the mask off, turned from the light (the epilogue, R59; Gavin: "face kept in shadow"): the slate coat, and a face
     /// that is a shape and no more. Still nobody's, and still neither he nor she.
     /// </summary>
-    public static Outfit SparrowShaded { get; } = SparrowMasked with { Name = "sparrow_shaded", Face = "face_shade", Head = "hair_shade", Nose = "face_shade" };
+    public static Outfit SparrowShaded { get; } = SparrowMasked with { Name = "sparrow_shaded", Face = "face_shade", Head = "hair_shade", Nose = "face_shade", HoodDown = "cloth_slate" };
+
+    /// <summary>The councillor by day, speaking for the world (R59): the same man in a charcoal suit. The dinner jacket is for the table.</summary>
+    public static Outfit CouncillorByDay { get; } = MeridianLook with { Name = "meridian_day", Chest = "suit_charcoal", Cloth = "cloth_charcoal" };
 
     /// <summary>The player, seen for the first time and not much of them (R59): black fatigues, black gloves, and the same shadow for a face.</summary>
     public static Outfit Eaglet { get; } = new("eaglet", "face_shade", "hair_shade", null, "uniform_black", "cloth_black", "cloth_black", "boot") { Nose = "face_shade" };
@@ -704,7 +713,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         Shadow, ShadowElite, ShoreParty, SuitMasked, SuitMaskedGrey,
         AirportSecurity, CustomsOfficer, CustomsWoman, DeskMan, DeskWoman, BaggageHandler, GroundAgent,
         NightGuard, Hazmat,
-        PembertonMended, SparrowShaded, Eaglet, Newsreader,
+        PembertonMended, SparrowShaded, Eaglet, Newsreader, CouncillorByDay,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

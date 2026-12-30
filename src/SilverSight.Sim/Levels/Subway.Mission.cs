@@ -88,7 +88,7 @@ public static partial class Subway
             new DossierNote("marsh", "They have a drawing of somebody's workbench with them. I should look where their officer sits. O."),
         ],
         Loadout = [new LoadoutItem("crimson8"), new LoadoutItem("knife"), new LoadoutItem("stun_grenade", 2)],
-        TargetSeconds = 600f,
+        TargetSeconds = 330f,
         Goggles = new GogglesDef(),
         RadioTakesTurns = true,
         FullMusicFrom = "bell",

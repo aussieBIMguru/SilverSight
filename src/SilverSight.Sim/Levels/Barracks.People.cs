@@ -16,6 +16,9 @@ public static partial class Barracks
     /// </summary>
     public const float HallPostX = 97.4f;
 
+    /// <summary>The duty officer's chair, at his desk on the wall across from the door.</summary>
+    public static readonly Vector3 DutyChair = new(96.83f, 0f, 55.83f);
+
     private static void BuildPeople(Site s)
     {
         LevelBuilder b = s.Builder;
@@ -90,12 +93,14 @@ public static partial class Barracks
         b.Guard("soldier.mess.b", "mess", new Vector3(84.4f, 0f, 25f), 0f, Soldier(Post("post.mess.b", 84.4f, 25f, 0f, "mess"), Post("post.mess.stove", 93.4f, 29f, -90f, "mess")) with { ChatsWith = "soldier.mess.a" }, "soldier");
         b.Person("cook", "mess", new Vector3(93.6f, 0f, 31.4f), -90f, "coat_man", FigureRole.Civilian);
 
-        // The radio hut: the clerk, who is no soldier.
-        b.Person("clerk", s.Cabins["radio"].Room, s.Cabins["radio"].Point(-1f, -2.2f), s.Cabins["radio"].Facing(0f), "clerk", FigureRole.Civilian);
+        // The radio hut: the clerk, who is no soldier, and stands at the elbow of whoever copies the code book. Putting them to
+        // sleep for it is fair (Gavin, 31 Dec 2026: "it feels weird having to copy the code book but not harm him").
+        b.Person("clerk", s.Cabins["radio"].Room, s.Cabins["radio"].Point(-1f, -2.2f), s.Cabins["radio"].Facing(0f), "clerk", FigureRole.Civilian, mayBeStunned: true);
 
-        // The headquarters. The duty officer has the only card for the office door; one man stands in
-        // the hall, one walks the corridor upstairs; and the commandant is asleep.
-        b.Guard("officer.duty", "hq.duty", new Vector3(98f, 0f, 56.4f), 180f, Officer(Post("post.duty.desk", 98f, 56.4f, 180f, "hq.duty"), Post("post.duty.door", 100f, 58.6f, 180f, "hq.duty")) with { Carries = CardLevel.Blue });
+        // The headquarters. The duty officer has the only card for the office door, and sits at his desk with his back to the room's
+        // own (Gavin, 31 Dec 2026: "the blue keycard guard is hard to stealth, maybe sit him at a desk with his back to the door");
+        // one man stands in the hall, one walks the corridor upstairs; and the commandant is asleep.
+        b.Guard("officer.duty", "hq.duty", DutyChair, 0f, Officer(Post("post.duty.desk", 98f, 56.4f, 0f, "hq.duty")) with { Carries = CardLevel.Blue, Seated = true });
 
         // The hall man is the front door's: he stands a few steps inside it, facing it, and the hall is
         // no place for a soldier (see the mission's restricted rooms). Whoever comes in by the front

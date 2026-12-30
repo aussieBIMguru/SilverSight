@@ -384,7 +384,7 @@ public sealed partial class LevelBuilder
     public void Item(string id, string room, Vector3 position, ItemKind kind, CardLevel card = CardLevel.None) =>
         _items.Add(new ItemDef(id, room, position, kind, card));
 
-    /// <summary>Gives a guard something that falls where he does: a uniform, a key.</summary>
+    /// <summary>Gives somebody, guard or not, something that falls where they do: a uniform, a key.</summary>
     public void Carried(string id, string guard, ItemKind kind)
     {
         FigureDef? who = _figures.Find(figure => figure.Id == guard);
@@ -499,10 +499,11 @@ public sealed partial class LevelBuilder
     /// <param name="role">Civilian or hostage.</param>
     /// <param name="captor">For a hostage: the id of the guard holding them, or null.</param>
     /// <param name="follows">For a hostage: true to follow once freed, false to run for the exit alone.</param>
-    public void Person(string id, string room, Vector3 position, float yawDegrees, string outfit, FigureRole role, string? captor = null, bool follows = true) =>
+    /// <param name="mayBeStunned">True for one whom it is no harm to knock out (<see cref="FigureDef.MayBeStunned"/>).</param>
+    public void Person(string id, string room, Vector3 position, float yawDegrees, string outfit, FigureRole role, string? captor = null, bool follows = true, bool mayBeStunned = false) =>
         _figures.Add(new FigureDef(id, room, position, yawDegrees, role == FigureRole.Hostage ? "held" : "idle", outfit)
         {
-            Role = role, Captor = captor, Follows = follows,
+            Role = role, Captor = captor, Follows = follows, MayBeStunned = mayBeStunned,
         });
 
     /// <summary>Adds a civilian who walks a round of pads, standing a while at each: a waiter, a guest taking a turn.</summary>
@@ -518,8 +519,8 @@ public sealed partial class LevelBuilder
         _figures.Add(new FigureDef(id, room, position, yawDegrees, "surrender", outfit) { Role = FigureRole.Civilian, Steady = true });
 
     /// <summary>Adds a civilian sitting down: put them on the seat itself, facing the way they sit.</summary>
-    public void Seated(string id, string room, Vector3 position, float yawDegrees, string outfit) =>
-        _figures.Add(new FigureDef(id, room, position, yawDegrees, "sit", outfit) { Role = FigureRole.Civilian });
+    public void Seated(string id, string room, Vector3 position, float yawDegrees, string outfit, bool mayBeStunned = false) =>
+        _figures.Add(new FigureDef(id, room, position, yawDegrees, "sit", outfit) { Role = FigureRole.Civilian, MayBeStunned = mayBeStunned });
 
     /// <summary>Adds a civilian lying asleep: put them on the bed itself, at its height. A fright gets them up.</summary>
     public void Asleep(string id, string room, Vector3 position, float yawDegrees, string outfit) =>

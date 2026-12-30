@@ -31,9 +31,9 @@ public sealed partial class ScreenFlow
 
     /// <summary>
     /// The act whose credits the drawer plays: the last one any card in it has finished. There is room on the label for one entry only, and
-    /// Act One's are still there to be seen after its ending, from its story's folder.
+    /// Act One's are still there to be seen after its ending, from its story's folder. Never Act Two's in a game that does not show Act Two.
     /// </summary>
-    public int DrawerCreditsAct => _cards.Any(card => card is not null && Cases.Finished(card, 2)) ? 2 : 1;
+    public int DrawerCreditsAct => (ShowsActTwo || _actTwoPretend) && _cards.Any(card => card is not null && Cases.Finished(card, 2)) ? 2 : 1;
 
     /// <summary>What is written on the drawer's label, under the three cards.</summary>
     public IReadOnlyList<string> DrawerLabels => CreditsEarned

@@ -73,8 +73,22 @@ public static class StoryClips
         .Turn(BodyPart.UpperArmLeft, pitch: 12f, roll: -4f).Turn(BodyPart.LowerArmLeft, pitch: 62f)
         .Turn(BodyPart.UpperArmRight, pitch: 40f, roll: 34f).Turn(BodyPart.LowerArmRight, pitch: 74f);
 
+    // The right hand to the brim; and the hat brought forward off the brow with a bow of the head under it.
+    private static readonly Pose HandToBrim = new Pose()
+        .Turn(BodyPart.UpperArmLeft, roll: -5f).Turn(BodyPart.LowerArmLeft, pitch: 8f)
+        .Turn(BodyPart.UpperArmRight, pitch: 82f, roll: -12f).Turn(BodyPart.LowerArmRight, pitch: 122f);
+
+    private static readonly Pose HatTipped = new Pose()
+        .Turn(BodyPart.Torso, pitch: -10f).Turn(BodyPart.Head, pitch: -12f).Turn(BodyPart.Hat, pitch: -28f)
+        .Turn(BodyPart.UpperArmLeft, roll: -5f).Turn(BodyPart.LowerArmLeft, pitch: 10f)
+        .Turn(BodyPart.UpperArmRight, pitch: 88f, roll: -12f).Turn(BodyPart.LowerArmRight, pitch: 108f);
+
+    /// <summary>A hat tipped to somebody, without hurry (VIENNA).</summary>
+    public static PoseClip TipHat { get; } = new(
+        "tip_hat", 2.4f, loops: false, (0f, Poses.Stand), (0.5f, HandToBrim), (0.9f, HatTipped), (1.5f, HatTipped), (1.9f, HandToBrim), (2.4f, Poses.Stand));
+
     /// <summary>Every clip here.</summary>
-    public static IReadOnlyList<PoseClip> All { get; } = [Microphone, Telephone, TelephoneDead, OfferHand, AtPanel];
+    public static IReadOnlyList<PoseClip> All { get; } = [Microphone, Telephone, TelephoneDead, OfferHand, AtPanel, TipHat];
 
     /// <summary>The clip with a name, or null if there is none here.</summary>
     public static PoseClip? Find(string name)

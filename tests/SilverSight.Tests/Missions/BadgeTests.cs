@@ -236,11 +236,50 @@ public sealed class BadgeTests : IDisposable
     [InlineData(Streets.Bay, "ht")]
     [InlineData(Raid.Bay, "ht")]
     [InlineData(Chambers.Bay, "aht")]
+
+    // Gavin, 31 Dec 2026: "i question if these are fair or logically possible".
+    [InlineData(PlatformRig.Bay, "aht")]
+    [InlineData(Mansion.Bay, "aht")]
     public void AMission_OffersTheBadgesThatSuitIt(string bay, string letters)
     {
-        CaseEntry entry = Cases.WithLevel(bay)!;
+        CaseEntry entry = Cases.WithLevel(bay) ?? Cases.Rig;
         IEnumerable<BadgeKind> wanted = letters.Select(letter => Badges.Plain["skaht".IndexOf(letter)]);
         Assert.Equal([.. wanted, BadgeKind.SilverSight], Badges.OnOffer(Cases.LevelOf(entry, null)!));
+    }
+
+    /// <summary>The same words, of two whose other badges are not at issue.</summary>
+    [Fact]
+    public void ShipyardAndQuarry_AskForNothingThatTheyDoNotAllow()
+    {
+        Assert.DoesNotContain(BadgeKind.NoKills, Badges.OnOffer(Cases.LevelOf(Cases.WithLevel(Shipyard.Bay)!, null)!));
+        Assert.Contains(BadgeKind.NeverSeen, Badges.OnOffer(Cases.LevelOf(Cases.WithLevel(Shipyard.Bay)!, null)!));
+        Assert.Empty(Badges.OnOffer(Cases.LevelOf(Cases.WithLevel(Quarry.Bay)!, null)!).Intersect([BadgeKind.NoKills, BadgeKind.NeverSeen]));
+    }
+
+    /// <summary>
+    /// Gavin's own times for Act Two on Secret Agent, 31 Dec 2026, some of them "blitzed": "they should indicate lower level of posible time to hit, some are very
+    /// large vs these". Each target is one that they beat, and not by much.
+    /// </summary>
+    [Fact]
+    public void ActTwosTimesToBeat_AreALittleOverGavinsOwn()
+    {
+        int[] his = [260, 165, 456, 236, 260, 202, 293, 273, 400, 188, 132, 324, 175, 467, 287, 426];
+        CaseEntry[] cases = [.. Cases.ActTwo.Take(his.Length)];
+        Assert.All(cases.Zip(his), pair =>
+        {
+            float target = Cases.LevelOf(pair.First, null)!.Mission!.TargetSeconds;
+            Assert.True(target >= pair.Second * 1.2f && target <= pair.Second * 1.36f, $"{pair.First.Title}:{target} s against {pair.Second}.");
+        });
+    }
+
+    /// <summary>An alarm loses "Never seen", so a mission that rings one itself cannot offer it (QUARRY did).</summary>
+    [Theory]
+    [MemberData(nameof(BuiltLevels))]
+    public void AMissionThatRingsItsOwnAlarm_DoesNotOfferNeverSeen(string bay)
+    {
+        CaseEntry entry = Cases.Campaign.Concat(Cases.ActTwo).FirstOrDefault(found => found.Level == bay) ?? Cases.Rig;
+        LevelDef level = Cases.LevelOf(entry, null)!;
+        Assert.True(level.Mission!.Hack?.AlarmAfter is null || !Badges.OnOffer(level).Contains(BadgeKind.NeverSeen));
     }
 
     [Theory]

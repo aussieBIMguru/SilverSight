@@ -112,7 +112,7 @@ public sealed partial class EndingScript
         float ends = find.At + find.Seconds + 0.9f, zoom = hunt.At + hunt.Seconds - 0.6f;
 
         // The view is on the film for as long as there is somebody new on it, and then on him.
-        float film = over + 5f, him = hunt.At + 4.2f;
+        float film = over + 1.6f, him = hunt.At + 4.2f;
         return new EndingScript(EndingScene.News, facts)
         {
             Seconds = ends,
@@ -125,8 +125,8 @@ public sealed partial class EndingScript
             ],
             Camera =
             [
-                EndingKey.Look(0f, new N.Vector3(34.6f, 1.42f, 3.95f), new N.Vector3(34.66f, 1.36f, 1.5f)),
-                EndingKey.Look(over, new N.Vector3(34.55f, 1.4f, 3.55f), new N.Vector3(34.62f, 1.36f, 1.5f)),
+                EndingKey.Look(0f, new N.Vector3(34.5f, 1.4f, 3.3f), new N.Vector3(34.5f, 1.38f, 1.5f)),
+                EndingKey.Look(over, new N.Vector3(34.42f, 1.38f, 2.95f), new N.Vector3(34.42f, 1.36f, 1.5f)),
 
                 // The hall from among the rows, and then the screen, with him going on over it.
                 EndingKey.Look(over, new N.Vector3(1f, 2.1f, 10.4f), new N.Vector3(0.8f, 2.55f, 1.5f), cut: true),
@@ -135,8 +135,8 @@ public sealed partial class EndingScript
                 EndingKey.Look(him, new N.Vector3(3.36f, 2.66f, 4.7f), screen + new N.Vector3(-0.06f, -0.24f, 0f)),
 
                 // Him, with the edge of it beside him; and in, and in.
-                EndingKey.Look(him, new N.Vector3(-0.3f, 1.95f, 6.1f), new N.Vector3(-0.55f, 1.95f, 2f), cut: true),
-                EndingKey.Look(zoom, new N.Vector3(-0.5f, 1.92f, 5.7f), new N.Vector3(-0.8f, 1.9f, 2f)),
+                EndingKey.Look(him, new N.Vector3(-0.3f, 1.95f, 6.1f), new N.Vector3(-0.2f, 1.95f, 2f), cut: true),
+                EndingKey.Look(zoom, new N.Vector3(-0.5f, 1.92f, 5.7f), new N.Vector3(-0.5f, 1.9f, 2f)),
                 EndingKey.Look(find.At + 0.4f, face + new N.Vector3(0.12f, 0.02f, 1.25f), face + new N.Vector3(0f, -0.02f, 0f)),
                 EndingKey.Look(ends, face + new N.Vector3(0.08f, 0.01f, 1.02f), face + new N.Vector3(0f, -0.01f, 0f)),
             ],
@@ -163,11 +163,13 @@ public sealed partial class EndingScript
         float close = mostly.At + mostly.Seconds + 0.4f, throat = close + 1.3f;
         EndingLine thanks = new(throat + 1.5f, PembertonName, Voices.PembertonVoice, ThankYouLine);
         float quillLooks = thanks.At + thanks.Seconds + 0.3f, ends = quillLooks + 3f;
-        List<EndingCue> cues = [new EndingCue(fitted, EndingCueKind.Sound, Sounds.TripClamp), new EndingCue(throat, EndingCueKind.Sound, Sounds.ThroatClear)];
+        List<EndingCue> cues = [new EndingCue(0f, EndingCueKind.Sound, Sounds.TvStatic), new EndingCue(fitted,EndingCueKind.Sound, Sounds.TripClamp), new EndingCue(throat, EndingCueKind.Sound, Sounds.ThroatClear)];
         cues.AddRange(Ending.ArmPieces.Select(piece => new EndingCue(fitted, EndingCueKind.Hide, piece)));
         cues.Add(new EndingCue(fitted, EndingCueKind.Hide, Ending.ArmPemberton));
         cues.Add(new EndingCue(fitted, EndingCueKind.Show, Ending.ArmMended));
-        cues.Add(new EndingCue(fitted, EndingCueKind.Pose, Ending.ArmQuill) { Clip = "idle" });
+
+        // Quill's hands are still on it as the picture changes, or nobody would seem to have given it to him.
+        cues.Add(new EndingCue(fitted + 1.6f, EndingCueKind.Pose, Ending.ArmQuill) { Clip = "idle", Seconds = 0.7f });
         cues.Add(new EndingCue(close, EndingCueKind.Pose, Ending.ArmMended) { Clip = "timid" });
         cues.Sort((a, b) => a.At.CompareTo(b.At));
         return new EndingScript(EndingScene.Workshop, facts)
@@ -226,30 +228,30 @@ public sealed partial class EndingScript
     {
         N.Vector3 hands = Ending.HandsMeet;
         EndingLine team = new(2.4f, SparrowName, Voices.SparrowVoice, TeamLine), together = After(team, 0.7f, SparrowName, Voices.SparrowVoice, TogetherLine), welcome = After(together, 1f, SparrowName, Voices.SparrowVoice, WelcomeLine);
-        float parts = together.At + together.Seconds, ends = welcome.At + welcome.Seconds + 2.6f;
+        float parts = team.At + team.Seconds + 0.2f, back = together.At + together.Seconds, ends = welcome.At + welcome.Seconds + 2.6f;
         return new EndingScript(EndingScene.Handshake, facts)
         {
             Seconds = ends,
             Camera =
             [
                 EndingKey.Look(0f, hands + new N.Vector3(0f, 0.12f, 0.95f), hands), EndingKey.Look(2.6f, hands + new N.Vector3(0f, 0.12f, 1.05f), hands),
-                EndingKey.Look(parts, new N.Vector3(7f, 1.3f, 7.4f), new N.Vector3(7f, 1.42f, 4f)), EndingKey.Look(ends, new N.Vector3(7f, 1.24f, 9.4f), new N.Vector3(7f, 1.7f, 4f)),
+                EndingKey.Look(back, new N.Vector3(7f, 1.3f, 7.4f), new N.Vector3(7f, 1.42f, 4f)), EndingKey.Look(ends, new N.Vector3(7f, 1.24f, 9.4f), new N.Vector3(7f, 1.7f, 4f)),
             ],
             Lines = [team, together, welcome],
-            Cues = [new EndingCue(parts, EndingCueKind.Pose, Ending.HangarSparrow) { Clip = "idle", Seconds = 0.8f }, new EndingCue(parts, EndingCueKind.Pose, Ending.HangarEagle) { Clip = "idle", Seconds = 0.8f }],
+            Cues = [new EndingCue(parts, EndingCueKind.Pose, Ending.HangarSparrow) { Clip = "turned_right", Seconds = 0.9f }, new EndingCue(parts, EndingCueKind.Pose, Ending.HangarEagle) { Clip = "turned_left", Seconds = 0.9f }],
             Music = Audio.Music.EndingHandshake,
         };
     }
 
     /// <summary>
-    /// The long table, looked down as it was before, with empty chairs at it. Two files with their marks, and a new one passed across. Then he
-    /// leans into the light, and is seen, and says one thing.
+    /// The long table, looked down as it was before, with empty chairs at it. Two files with their marks. Then he leans into the light, and is seen,
+    /// and passes a new one across; and says one thing.
     /// </summary>
     private static EndingScript Table(EndingFacts facts)
     {
         N.Vector3 haven = Ending.HavenPlace, old = Ending.OldFilePlace, helios = Ending.HeliosPlace, face = new(11.62f, 1.22f, 3.5f);
-        const float files = 7.5f, firstStamp = 9f, secondStamp = 11.2f, passed = 13.2f, leans = 17.6f;
-        EndingLine sun = new(leans + 2f, CouncillorName, Voices.CouncillorVoice, SunLine);
+        const float files = 7.5f, firstStamp = 9f, secondStamp = 11.2f, leans = 12.6f, passed = 14.2f, read = passed + 1.6f, speaks = 17.9f;
+        EndingLine sun = new(speaks + 1.7f, CouncillorName, Voices.CouncillorVoice, SunLine);
         float ends = sun.At + sun.Seconds + 3.2f;
         List<EndingCue> cues =
         [
@@ -263,7 +265,8 @@ public sealed partial class EndingScript
         }
 
         cues.Add(new EndingCue(leans, EndingCueKind.Light, Ending.FaceLight));
-        cues.Add(new EndingCue(leans, EndingCueKind.Pose, Ending.GreyMan) { Clip = "sit_lean", Seconds = 1.8f });
+        cues.Add(new EndingCue(leans, EndingCueKind.Pose, Ending.GreyMan) { Clip = "sit_lean", Seconds = 1.5f });
+        cues.Sort((a, b) => a.At.CompareTo(b.At));
         N.Vector3 over = new(0.02f, 0.5f, 0.42f);
         return new EndingScript(EndingScene.Table, facts)
         {
@@ -272,9 +275,12 @@ public sealed partial class EndingScript
             [
                 new EndingKey(0f, new N.Vector3(2.3f, 1.27f, 3.5f), 270f, -3f), new EndingKey(files, new N.Vector3(4.6f, 1.2f, 3.5f), 270f, -3f),
                 EndingKey.Look(files, haven + over, haven, cut: true), EndingKey.Look(firstStamp + 0.8f, haven + over, haven),
-                EndingKey.Look(secondStamp - 0.4f, old + over, old), EndingKey.Look(secondStamp + 0.9f, old + over, old),
-                EndingKey.Look(passed + 1.2f, helios + over, helios), EndingKey.Look(leans, helios + over + new N.Vector3(0f, -0.06f, -0.04f), helios),
-                EndingKey.Look(leans, face + new N.Vector3(-1.5f, 0.02f, 0.45f), face, cut: true), EndingKey.Look(sun.At, face + new N.Vector3(-1.2f, 0.03f, 0.36f), face),
+                EndingKey.Look(secondStamp - 0.4f, old + over, old), EndingKey.Look(leans, old + over, old),
+
+                // From the table's side of the files: him, his arm, and what comes from under his hand.
+                EndingKey.Look(leans, new N.Vector3(9.95f, 1.3f, 4.2f), new N.Vector3(11.5f, 1f, 3.55f), cut: true), EndingKey.Look(read, new N.Vector3(9.98f, 1.24f, 4.16f), new N.Vector3(11.4f, 0.96f, 3.6f)),
+                EndingKey.Look(read, helios + over, helios, cut: true), EndingKey.Look(speaks, helios + over + new N.Vector3(0f, -0.06f, -0.04f), helios),
+                EndingKey.Look(speaks, face + new N.Vector3(-1.5f, 0.02f, 0.45f), face, cut: true), EndingKey.Look(sun.At, face + new N.Vector3(-1.2f, 0.03f, 0.36f), face),
 
                 // In as he speaks, and there by the end of it: the last of the picture goes to black with nothing else in it.
                 EndingKey.Look(sun.At + sun.Seconds, face + new N.Vector3(-0.56f, 0.03f, 0.15f), face), EndingKey.Look(ends, face + new N.Vector3(-0.5f, 0.03f, 0.13f), face),

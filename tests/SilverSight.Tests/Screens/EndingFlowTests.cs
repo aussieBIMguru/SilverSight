@@ -287,13 +287,18 @@ public sealed class EndingFlowTests : IDisposable
     {
         FileCabinet cabinet = new(_folder);
         Assert.True(cabinet.Save(0, new PersonnelFile().WithClosed(ScreenFlow.LastCaseId, 0, 60f), out _));
-        ScreenFlow flow = new(cabinet, null);
+        ScreenFlow flow = new(cabinet, null) { ShowsActTwo = true };
         Assert.True(flow.JumpTo("files"));
         Assert.Equal(1, Played(flow));
 
         Assert.True(cabinet.Save(1, new PersonnelFile().WithClosed(ScreenFlow.LastCaseId, 0, 60f).WithClosed(Cases.ActTwo[^1].Id, 0, 60f), out _));
         Assert.True(flow.JumpTo("files"));
         Assert.Equal(2, Played(flow));
+
+        // A game that does not show Act Two gives nothing of it away, whatever is in its cards.
+        ScreenFlow without = new(cabinet, null);
+        Assert.True(without.JumpTo("files"));
+        Assert.Equal(1, Played(without));
 
         static int Played(ScreenFlow flow)
         {

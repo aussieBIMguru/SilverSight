@@ -78,6 +78,64 @@ public sealed class BarracksSideDoorTests(ITestOutputHelper output)
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
+    public void TheDutyOfficer_SitsWithHisBackToTheDoor_AndCanBeWalkedUpBehind_InTheCoatOrOutOfIt(bool coat)
+    {
+        // Fails with him on his feet: he faced the door, and walked to it and back (Gavin, 31 Dec 2026: "hard to stealth").
+        Level level = Build();
+        Vector3 door = new(100f, 0f, 59f);
+        GameSim sim = coat ? InUniform(level, door, 0f) : Bays.NewSimAt(level, Barracks.Bay, Difficulty.CovertAgent, door, 0f);
+        GuardState man = sim.Guards.All.Single(guard => guard.Id == "officer.duty");
+        FigureState body = sim.Figures.States[man.Figure];
+        Assert.True(man.Seated);
+
+        // Ten seconds in the doorway first: he is not on a round that turns him to it.
+        float most = 0f;
+        for (int i = 0; i < 60 * 25; i++)
+        {
+            Vector3 to = body.Position - sim.Player.Position;
+            float turn = MathF.IEEERemainder(MathF.Atan2(-to.X, -to.Z) - sim.Player.Yaw, MathF.Tau);
+            bool go = i > 600 && new Vector2(to.X, to.Z).Length() > 1f;
+            sim.Step(PlayerCommand.Idle with { LookYaw = turn, Move = new Vector2(0f, go ? 1f : 0f), Buttons = coat ? CommandButtons.Walk : CommandButtons.Crouch }, Step);
+            most = MathF.Max(most, man.Notice);
+        }
+
+        output.WriteLine($"Notice reached {most:0.00}; player at {sim.Player.Position}.");
+        Assert.True(Vector2.Distance(new Vector2(body.Position.X, body.Position.Z), new Vector2(sim.Player.Position.X, sim.Player.Position.Z)) < 1.3f, $"Stopped at {sim.Player.Position}.");
+        Assert.True(man.Seated && !man.HasSpotted, $"Notice reached {most:0.00}.");
+
+        // Struck there he slumps in the chair, and the card is within reach of whoever did it.
+        sim.Figures.KnockOut(man.Figure, sim.Seconds, sim.Events);
+        for (int i = 0; i < 120; i++)
+        {
+            Vector3 to = body.Position - sim.Player.Position;
+            sim.Step(PlayerCommand.Idle with { LookYaw = MathF.IEEERemainder(MathF.Atan2(-to.X, -to.Z) - sim.Player.Yaw, MathF.Tau), Move = new Vector2(0f, 1f) }, Step);
+        }
+
+        Assert.Equal(CardLevel.Blue, sim.Devices.Card);
+    }
+
+    [Fact]
+    public void PuttingTheRadioClerkToSleep_IsNoHarm_ButShootingThemIs_AndTheCookIsStillNobodysToTouch()
+    {
+        Level level = Build();
+        int Figure(string id) => Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == id);
+        int Harmed(Action<GameSim> act)
+        {
+            GameSim sim = Bays.NewSim(level, Barracks.Bay, Difficulty.Agent);
+            sim.Step(PlayerCommand.Idle, Step);
+            act(sim);
+            sim.Step(PlayerCommand.Idle, Step);
+            return sim.Mission.Stats.CiviliansHarmed;
+        }
+
+        Assert.Equal(0, Harmed(sim => sim.Figures.KnockOut(Figure("clerk"), sim.Seconds, sim.Events)));
+        Assert.Equal(1, Harmed(sim => sim.Figures.Hurt(Figure("clerk"), 1000f, sim.Seconds, sim.Events)));
+        Assert.Equal(1, Harmed(sim => sim.Figures.KnockOut(Figure("cook"), sim.Seconds, sim.Events)));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
     public void InByTheSideDoorAndTheCorridor_YouReachTheDutyRoomsDoorBehindHisBack_IfYouWalk(bool walking)
     {
         Level level = Build();

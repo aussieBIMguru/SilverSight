@@ -496,6 +496,9 @@ public sealed record FigureDef(
 
     /// <summary>True for a bystander whom neither guns nor shots frighten: they go on standing as they were (Quill, R46).</summary>
     public bool Steady { get; init; }
+
+    /// <summary>True for a bystander whom it is no harm to knock out, because the job is done at their elbow (BARRACKS' clerk, TRAIN's guard). To shoot them still is.</summary>
+    public bool MayBeStunned { get; init; }
 }
 
 /// <summary>What a wall button does when used. Stand-ins for the test bays until devices arrive (M5).</summary>
@@ -685,6 +688,7 @@ public sealed record LevelDef
     public LiveFeedDef? Film { get; init; }
 
     /// <summary>The live picture on this level's screens, whoever has it; null for none.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
     public LiveFeedDef? Feed => Mission?.Feed ?? Film;
 
     /// <summary>How the land goes by, for a level meant to be moving; null for one that stands still.</summary>

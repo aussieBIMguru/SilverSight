@@ -78,8 +78,8 @@ public sealed partial class CreditsReel
         ]),
         (ReelScene.Holiday, 8, [0f, 8f, 12f, 16f, 20f, 24f, 28f],
         [
-            new("HOLIDAY CUT SHORT BY", "HELICOPTERS"), new("AND THEN BY", "BOATS"),
             new("SUN CREAM", "UNOPENED"), new("SPARROW'S ANNUAL LEAVE", "STILL OWED"),
+            new("HOLIDAY CUT SHORT BY", "HELICOPTERS"), new("AND THEN BY", "BOATS"),
             new("DECKCHAIRS HARMED", "ONE"), new("WATERFALL PLUMBING BY", Claude),
             new("OUT OF OFFICE REPLY BY", "SPARROW"), new("HOLIDAY REFUNDED TO", "GAVIN'S WALLET"),
         ]),
@@ -102,7 +102,7 @@ public sealed partial class CreditsReel
         (ReelScene.Blast, 8, [0f, 8f, 16f, 24f],
         [
             new("PILOT", "SPARROW"), new("PILOT'S LICENCE", "EXPIRED"),
-            new("EXPLOSIONS BY", Claude), new("MUCH LARGER EXPLOSIONS BY", "ALSO CLAUDE CODE"),
+            new("SUDDEN SUNRISE BY", Claude), new("THAT SUN CREAM", "NOW OPENED"),
             new("REAR RAMP LEFT OPEN BY", "EAGLE"), new("NOT LOOKING BACK AT IT", "SPARROW"),
             new("WRITING 5,300 TESTS", Claude), new("READING 5,300 TESTS", "STILL NOBODY"),
         ]),

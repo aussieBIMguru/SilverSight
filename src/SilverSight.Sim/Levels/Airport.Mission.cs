@@ -192,7 +192,7 @@ public static partial class Airport
         Loadout = [new LoadoutItem("suitcase"), new LoadoutItem("scanner")],
         PassengerCover = true,
         CoverName = "PASSENGER",
-        TargetSeconds = 780f,
+        TargetSeconds = 240f,
         RadioTakesTurns = true,
         FullMusicFrom = "public",
         Senses = new SensesDef { AimScale = GuardsAimScale, HardestAimScale = HardestAimScale },

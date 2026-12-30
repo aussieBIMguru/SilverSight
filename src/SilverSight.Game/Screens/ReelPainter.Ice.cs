@@ -71,7 +71,7 @@ internal static partial class ReelPainter
         int width = canvas.Width, height = canvas.Height, pair = Math.Min(2, (int)(beats / 8f));
         float middle = width / 2f, since = beats - pair * 8f;
         bool night = pair == 2;
-        Color sky = night ? Black : Frost, ink = night ? Frost : Black, far = night ? Deep : Ice;
+        Color sky = BirdsGround(night, 0), ink = BirdsGround(night, 1), far = night ? Deep : Ice;
         Fill(canvas, sky);
         canvas.Disc(new Vector2(middle - 70f + pair * 70f, 92f), 50f + 3f * Pulse(beats), far);
 
@@ -104,7 +104,7 @@ internal static partial class ReelPainter
         {
             if (CreditsReel.CreditAt(part, beats, slot, out float up) is ReelCredit credit)
             {
-                Credit(canvas, credit, up, slot == 0 ? new Vector2(middle - 150f, 12f) : new Vector2(middle + 150f, 204f), slot, ink, slot == 0 ? ink : sky, new Vector2(slot == 0 ? -260f : 260f, 0f));
+                Credit(canvas, credit, up, slot == 0 ? new Vector2(middle - 150f, 12f) : new Vector2(middle + 150f, 204f), slot, BirdsInk(night, slot), BirdsInk(night, slot), new Vector2(slot == 0 ? -260f : 260f, 0f));
             }
         }
 
@@ -118,6 +118,12 @@ internal static partial class ReelPainter
 
         Sweep(canvas, part, beats, Deep);
     }
+
+    /// <summary>What a credit over the two birds lies on: the sky for the upper one, and for the lower the ground, which is the sky's opposite.</summary>
+    internal static Color BirdsGround(bool night, int slot) => night == (slot == 0) ? Black : Frost;
+
+    /// <summary>What both its lines are written in, so that they show on it.</summary>
+    internal static Color BirdsInk(bool night, int slot) => night == (slot == 0) ? Frost : Black;
 
     /// <summary>An eagle on the wing, from the side: a heavier body than a sparrow's, a hooked beak, and long wings that end in fingers.</summary>
     /// <param name="canvas">The HUD's picture.</param>
@@ -421,7 +427,7 @@ internal static partial class ReelPainter
         if (leave < 0f)
         {
             Idle.Sample(beats * part.BeatSeconds, Posed);
-            Figure(canvas, Posed, new Vector2(centre + 14f, sill), 58f, gone < 0f ? 0 : -1, Slate);
+            Figure(canvas, Posed, new Vector2(centre - 18f, sill), 58f, gone < 0f ? 0 : -1, Slate);
         }
 
         if (gone < 0f)
@@ -448,15 +454,16 @@ internal static partial class ReelPainter
         float down = Arrive((beats - 4f) / 5f), swing = MathF.Sin(beats * 0.9f) * 5f * down;
         if (leave < 0f)
         {
-            Vector2 hangs = new(centre - 22f + swing, -40f + 116f * down);
-            canvas.Line(new Vector2(centre - 22f, 0f), hangs, 2f, Frost);
+            // (To the right of the window's middle, or the gun is in among the words.)
+            Vector2 hangs = new(centre + 14f + swing, -40f + 116f * down);
+            canvas.Line(new Vector2(centre + 14f, 0f), hangs, 2f, Frost);
             Pose.Blend(Poses.Stand, Poses.Aim, gone < 0f ? 0.25f : 1f, Posed);
             Figure(canvas, Posed, hangs, 48f, 1, Frost, MathF.PI, armed: true);
         }
         else
         {
-            // Out, both of them, on one line across the whole picture.
-            Vector2 high = new(width + 20f, 34f), low = new(-20f, 176f);
+            // Out, both of them, on one line across the whole picture, over the top of the words.
+            Vector2 high = new(width + 20f, -6f), low = new(-20f, 32f);
             canvas.Line(high, low, 2f, Frost);
             for (int one = 0; one < 2; one++)
             {
@@ -498,7 +505,7 @@ internal static partial class ReelPainter
             if (CreditsReel.CreditAt(part, beats, slot, out float up) is ReelCredit credit)
             {
                 // A little of the night behind it, so that no snow falls through the letters.
-                Vector2 at = new(middle - 152f, slot == 0 ? 84f : 136f);
+                Vector2 at = new(middle - 152f, slot == 0 ? 104f : 152f);
                 float wideWords = MathF.Max(HudCanvas.TextWidth(credit.Role.Length), HudCanvas.TextWidth(credit.Name.Length, 2));
                 canvas.Rect((int)(at.X - 260f * (1f - Arrive(up * 2.5f))) - 5, (int)at.Y - 4, (int)wideWords + 10, 34, Deep);
                 Credit(canvas, credit, up, at, 0f, Ice, Frost, new Vector2(-260f, 0f));

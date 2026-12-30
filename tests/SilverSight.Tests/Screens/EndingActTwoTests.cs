@@ -75,7 +75,8 @@ public sealed class EndingActTwoTests
         List<EndingLine> his = [.. EndingScript.EveryLine().Where(line => line.Speaker == EndingScript.CouncillorName)];
         Assert.Equal(5, his.Count);
         Assert.All(his, line => Assert.Equal(Voices.CouncillorVoice, line.Voice));
-        Assert.Equal(Outfit.MeridianLook.Name, Assert.Single(Ending.Build(EndingScene.News, Nothing).Figures, figure => figure.Id == Ending.Councillor).Outfit);
+        Outfit byDay = Outfit.Find(Assert.Single(Ending.Build(EndingScene.News, Nothing).Figures, figure => figure.Id == Ending.Councillor).Outfit);
+        Assert.Equal((Outfit.MeridianLook.Face, Outfit.MeridianLook.Head), (byDay.Face, byDay.Head));
         Assert.Equal(Outfit.MeridianLook.Name, Assert.Single(Ending.Build(EndingScene.Table, Nothing).Figures, figure => figure.Id == Ending.GreyMan).Outfit);
     }
 
@@ -102,6 +103,22 @@ public sealed class EndingActTwoTests
         Assert.True(wrong.Count == 0, string.Join("\n", wrong));
     }
 
+    /// <summary>A key moves a scene on in the middle of a line: played as any other sound is, the voice went on over the next scene.</summary>
+    [Fact]
+    public void ALineOfAnEnding_IsPlayedAsSpeech_SoThatItCanBeCutOff()
+    {
+        using SilverSight.Engine.Audio.SoundPlayer player = new();
+        EndingLine line = EndingScript.For(EndingScene.News, Nothing).Lines[0];
+        string clip = Voices.Name(line.Voice, line.Text);
+        SoundDirector.PlayEndingSound(player, clip, spokenWords: false);
+        Assert.Null(player.Speech);
+        SoundDirector.PlayEndingSound(player, clip, spokenWords: true);
+        SoundDirector.PlayEndingSound(player, Sounds.TvStatic, spokenWords: true);
+        Assert.Equal(clip, player.Speech);
+        player.CutSpeech();
+        Assert.Null(player.Speech);
+    }
+
     // ---- The news -----------------------------------------------------------------------------------
 
     /// <summary>"Cut in via static cut, and out via static cut to the next scene maybe" (Gavin, 31 Dec 2026).</summary>
@@ -112,8 +129,12 @@ public sealed class EndingActTwoTests
         Assert.Equal(1f, news.BlackAt(0f));
         Assert.True(news.StaticAt(EndingScript.NewsBlackSeconds + 0.01f) && news.BlackAt(EndingScript.NewsBlackSeconds + 0.01f) == 0f, "It does not break in out of black.");
         Assert.True(news.StaticAt(news.Seconds - 0.05f));
-        Assert.True(EndingScript.For(EndingScene.Workshop, Nothing).StaticAt(0f), "The static stops at the cut.");
-        Assert.All(news.Statics, burst => Assert.Contains(news.Cues, cue => cue.Kind == EndingCueKind.Sound && cue.Target == Sounds.TvStatic && MathF.Abs(cue.At - burst.At) < 0.01f));
+        EndingScript workshop = EndingScript.For(EndingScene.Workshop, Nothing);
+        Assert.True(workshop.StaticAt(0f), "The static stops at the cut.");
+        foreach (EndingScript script in new[] { news, workshop })
+        {
+            Assert.All(script.Statics, burst => Assert.Contains(script.Cues, cue => cue.Kind == EndingCueKind.Sound && cue.Target == Sounds.TvStatic && MathF.Abs(cue.At - burst.At) < 0.01f));
+        }
 
         // Nobody is cut off by one.
         Assert.All(news.Lines, line => Assert.DoesNotContain(news.Statics, burst => burst.At < line.At + line.Seconds && burst.At + burst.Seconds > line.At));
@@ -128,7 +149,7 @@ public sealed class EndingActTwoTests
     {
         EndingFacts facts = Nothing with { ElleryAlive = elleryAlive };
         LiveFeedDef film = Ending.Build(EndingScene.News, facts).Film!;
-        string[] faces = elleryAlive ? ["face.hask", "face.marsh", "face.quill", "face.ellery", "face.pemberton"] : ["face.hask", "face.marsh", "face.quill", "face.pemberton"];
+        string[] faces = elleryAlive ? ["face.hask", "face.marsh", "face.ellery", "face.pemberton", "face.quill"] : ["face.hask", "face.marsh", "face.pemberton", "face.quill"];
         Assert.Equal(["run", "fight", "rocket", .. faces, "unknown"], film.Cuts.Select(cut => cut.Id));
 
         // Each is a set of its own with no way in, and the raid is all over before the councillor has finished.
@@ -212,6 +233,17 @@ public sealed class EndingActTwoTests
         Assert.False(sim.State.PropGone[Prop(sim, Ending.CardStroke)]);
     }
 
+    /// <summary>They shook hands for eleven seconds, up and down all the time.</summary>
+    [Fact]
+    public void TheyShakeHandsTwice_AndLetGo_OnceSparrowHasSaidIt()
+    {
+        PoseClip clip = EndingClips.Handshake;
+        Assert.False(clip.Loops);
+        EndingScript script = EndingScript.For(EndingScene.Handshake, Nothing);
+        Assert.Equal(2, script.Cues.Count(cue => cue.Kind == EndingCueKind.Pose));
+        Assert.All(script.Cues.Where(cue => cue.Kind == EndingCueKind.Pose), cue => Assert.InRange(cue.At, script.Lines[0].At + script.Lines[0].Seconds, script.Lines[1].At));
+    }
+
     /// <summary>Gavin's answer, 31 Dec 2026: "Face kept in shadow".</summary>
     [Fact]
     public void AtTheHandshake_SparrowsFace_IsNeverSeen()
@@ -230,7 +262,7 @@ public sealed class EndingActTwoTests
         EndingScript script = EndingScript.For(EndingScene.Table, Nothing);
         Assert.Equal(["file_haven", "file_sparrow", "file_helios"], ((string[])[Ending.HavenFile, Ending.OldFile, Ending.HeliosFile]).Select(id => sim.Level.Props[Prop(sim, id)].Def.Texture));
         float haven = Shown(Ending.HavenClosed), sparrow = Shown(Ending.OldFileStamp), helios = Assert.Single(script.Cues, cue => cue.Target == Ending.HeliosFile).At, lit = Assert.Single(script.Cues, cue => cue.Kind == EndingCueKind.Light).At;
-        Assert.True(haven < sparrow && sparrow < helios && helios < lit && lit < Assert.Single(script.Lines).At);
+        Assert.True(haven < sparrow && sparrow < lit && lit < helios && helios < Assert.Single(script.Lines).At, "He is not there to pass it.");
 
         // Seen whatever was found (Gavin: "the councillor is seen actively this time"), where in Act One it took every piece of the evidence.
         script.Apply(sim, lit - 0.1f);

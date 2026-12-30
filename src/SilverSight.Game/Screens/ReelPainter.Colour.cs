@@ -331,6 +331,16 @@ internal static partial class ReelPainter
     /// </summary>
     private static void DrawEverything(HudCanvas canvas, ReelPart part, float beats)
     {
+        const string rest = "EVERYTHING";
+        if (!ReferenceEquals(_everythingOf, part))
+        {
+            // Cut up once, not at every frame.
+            (string all, string by) = (part.Credits[0].Role, part.Credits[0].Name);
+            _everythingRole = all[..(all.IndexOf(rest, StringComparison.Ordinal) - 1)];
+            _everythingBy = (by[..by.IndexOf(' ')], by[(by.IndexOf(' ') + 1)..]);
+            _everythingOf = part;
+        }
+
         Fill(canvas, Black);
         Vector2 middle = new(canvas.Width / 2f, canvas.Height / 2f);
         Color heat = beats < 3f ? Color.Lerp(Yellow, Red, beats / 3f) : Color.Lerp(Red, White, Math.Clamp((beats - 3f) / 3f, 0f, 1f));
@@ -339,8 +349,7 @@ internal static partial class ReelPainter
 
         // The words cut the circle where they cross it.
         int x = (int)middle.X, gap = 9;
-        const string rest = "EVERYTHING";
-        string role = part.Credits[0].Role[..(part.Credits[0].Role.IndexOf(rest, StringComparison.Ordinal) - 1)];
+        string role = _everythingRole;
         canvas.Rect(x - gap - HudCanvas.TextWidth(role.Length, 2) - 6, 84, HudCanvas.TextWidth(role.Length, 2) + 10, 22, Black);
         canvas.Rect(x + gap - 4, 84, HudCanvas.TextWidth(rest.Length, 2) + 10, 22, Black);
         Line(canvas, role, x - gap - HudCanvas.TextWidth(role.Length, 2), 88f, White, 2);
@@ -353,14 +362,16 @@ internal static partial class ReelPainter
 
         canvas.Rect(x - 12, 108, 24, 13, Black);
         Line(canvas, "BY", x - 5f, 111f, White);
-        string who = part.Credits[0].Name;
-        int space = who.IndexOf(' ');
-        int wide = HudCanvas.TextWidth(space, 3);
+        int wide = HudCanvas.TextWidth(_everythingBy.First.Length, 3);
         canvas.Rect(x - gap - wide - 6, 123, wide + 10, 30, Black);
         float slide = 160f * (1f - Arrive(name * 1.5f));
-        Line(canvas, who[..space], x - gap - wide - slide, 128f, White, 3);
-        Line(canvas, who[(space + 1)..], x + gap + slide, 128f, White, 3);
+        Line(canvas, _everythingBy.First, x - gap - wide - slide, 128f, White, 3);
+        Line(canvas, _everythingBy.Last, x + gap + slide, 128f, White, 3);
     }
+
+    private static ReelPart? _everythingOf;
+    private static string _everythingRole = string.Empty;
+    private static (string First, string Last) _everythingBy = (string.Empty, string.Empty);
 
     /// <summary>What it is all a homage to, over the boat home and the dawn.</summary>
     private static void DrawHomage(HudCanvas canvas, ReelPart part, float beats)

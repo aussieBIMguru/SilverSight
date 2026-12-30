@@ -687,7 +687,8 @@
         "Follows": true,
         "Held": null,
         "Round": [],
-        "Steady": false
+        "Steady": false,
+        "MayBeStunned": false
       }
     ],
     "Buttons": [],
@@ -826,7 +827,6 @@
     "Lasers": [],
     "Mission": null,
     "Film": null,
-    "Feed": null,
     "Passing": null,
     "NoFallDamage": false,
     "HazeMetres": 0,

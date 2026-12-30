@@ -89,8 +89,48 @@ public sealed class CreditsReelTests
         Assert.Equal(two.Count, two.Select(credit => credit.Role).Distinct().Count());
         Assert.Equal("THE REGISTRY WILL RETURN IN ACT 3", CreditsReel.ActTwo.LastLine);
 
-        // One is kept on purpose, since its other half is new.
-        Assert.Equal(["EXPLOSIONS BY"], two.Skip(10).Select(credit => credit.Role).Intersect(All.Select(credit => credit.Role)));
+        // No joke is told twice.
+        Assert.Empty(two.Skip(10).Select(credit => credit.Role).Intersect(All.Select(credit => credit.Role)));
+    }
+
+    /// <summary>Half of the first six were a name with nothing over it: black on black by day, and white on white by night.</summary>
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(false, 1)]
+    [InlineData(true, 0)]
+    [InlineData(true, 1)]
+    public void OverTheTwoBirds_EveryCreditShowsOnWhatItLiesOn(bool night, int slot)
+    {
+        Microsoft.Xna.Framework.Color ground = ReelPainter.BirdsGround(night, slot), ink = ReelPainter.BirdsInk(night, slot);
+        Assert.True(Math.Abs(ground.R - ink.R) > 150 && Math.Abs(ground.G - ink.G) > 150, $"{ink} on {ground}");
+    }
+
+    /// <summary>"viral clouds behind that fill the screen" (Gavin): they went off the top, and the end of the scene was empty.</summary>
+    [Theory]
+    [InlineData(320)]
+    [InlineData(426)]
+    public void TheClouds_FillThePicture_AndStay(int width)
+    {
+        const int height = 240, cell = 10;
+        foreach (float filled in (float[])[0.88f, 1f])
+        {
+            List<(Microsoft.Xna.Framework.Vector2 At, float Size)> clouds =
+            [
+                .. Enumerable.Range(0, ReelPainter.FarClouds).Select(i => ReelPainter.FarCloud(i, filled, width, height)),
+                .. Enumerable.Range(0, ReelPainter.NearClouds).Select(i => ReelPainter.NearCloud(i, filled, width, height)),
+            ];
+            int cells = 0, covered = 0;
+            for (int x = cell / 2; x < width; x += cell)
+            {
+                for (int y = cell / 2; y < height; y += cell)
+                {
+                    cells++;
+                    covered += clouds.Any(cloud => Microsoft.Xna.Framework.Vector2.Distance(cloud.At, new(x, y)) < cloud.Size * 0.8f) ? 1 : 0;
+                }
+            }
+
+            Assert.True(covered > cells * 0.95f, $"{covered} of {cells} covered at {filled}.");
+        }
     }
 
     [Fact]

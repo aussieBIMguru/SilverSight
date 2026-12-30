@@ -36,7 +36,7 @@ public static partial class Ending
         {
             Ambient = new Vector3(0.46f, 0.48f, 0.55f), Fog = Indoors, TextureMetres = 1.6f, LightCell = 0.5f,
         });
-        Fitted(b, studio, "studio.backdrop", new Vector3(30.6f, 0.5f, 0.03f), new Vector3(37.4f, 3.4f, 0.08f), "news_backdrop");
+        Fitted(b, studio, "studio.backdrop", new Vector3(30.6f, 0.02f, 0.03f), new Vector3(37.4f, 2.92f, 0.08f), "news_backdrop");
         Fitted(b, studio, "studio.picture", new Vector3(34.75f, 1.3f, 0.5f), new Vector3(36.35f, 2.2f, 0.56f), "news_ice");
         b.Prop("studio.picture.frame", studio, new Vector3(34.7f, 1.25f, 0.42f), new Vector3(36.4f, 2.25f, 0.49f), "gun_steel", 1f);
         b.Figure(Reader, studio, ReaderSeat, FaceSouth, "sit_desk", "newsreader");
@@ -49,7 +49,7 @@ public static partial class Ending
         Lies(b, studio, "studio.papers", 34f, 2.26f, 0.22f, 0.31f, TableY, "paper", 3f, 0.02f);
         b.Prop("studio.glass", studio, new Vector3(34.55f, TableY, 2.2f), new Vector3(34.62f, TableY + 0.12f, 2.27f), "glass", 0.3f);
 
-        b.BareLamp("studio.key", studio, new Vector3(32.9f, 2.7f, 3.9f), new Vector3(1.15f, 1.08f, 0.98f), 5.6f);
+        b.BareLamp("studio.key", studio, new Vector3(33.4f, 2.2f, 3.6f), new Vector3(1.6f, 1.5f, 1.36f), 5.6f);
         b.BareLamp("studio.fill", studio, new Vector3(35.6f, 2.3f, 3.7f), new Vector3(0.55f, 0.6f, 0.72f), 5f);
         b.BareLamp("studio.back", studio, new Vector3(34f, 2.2f, 0.75f), new Vector3(0.35f, 0.5f, 0.85f), 4.4f);
     }
@@ -83,7 +83,7 @@ public static partial class Ending
             b.Prop($"rostrum.mic.{(side < 0f ? "w" : "e")}.head", hall, new Vector3(middle + side - 0.018f, 1.55f, 2.98f), new Vector3(middle + side + 0.018f, 1.59f, 3.05f), "gun_black", 1f);
         }
 
-        b.Figure(Councillor, hall, RostrumStands, FaceSouth, "rostrum", "meridian");
+        b.Figure(Councillor, hall, RostrumStands, FaceSouth, "rostrum", "meridian_day");
 
         // The screen, in a black frame on a stand of its own.
         float half = HallScreenWide / 2f, high = HallScreenWide * 9f / 32f;

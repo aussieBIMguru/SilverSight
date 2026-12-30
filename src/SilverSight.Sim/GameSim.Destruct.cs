@@ -54,6 +54,13 @@ public sealed partial class GameSim
             return true;
         }
 
+        // A word somebody gives whoever sits beside them (VIENNA's) is never lying in the level.
+        if (Level.Def.Seats.Any(seat => seat.Gives == device))
+        {
+            Devices.Give(ItemKind.Quest, key: device);
+            return true;
+        }
+
         if (FigureIndex(device) is >= 0 and int figure && Level.Figures[figure].Def.Guard is not null)
         {
             (Figures.States[figure].Absent, Figures.States[figure].Health, Figures.States[figure].Position) = (true, 0f, new System.Numerics.Vector3(0f, -100f, 0f));

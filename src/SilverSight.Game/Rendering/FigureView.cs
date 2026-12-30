@@ -56,6 +56,12 @@ public sealed class FigureView : IDisposable
     private const float PeakLength = 0.075f;
     private const float PeakThickness = 0.018f;
 
+    // A bowler, in metres: how far its brim stands out, how high the side of the crown goes, and the round of it above that.
+    private const float BowlerBrim = 0.055f, BowlerSide = 0.075f, BowlerDome = 0.045f;
+
+    /// <summary>How far a hood that is down stands up over the shoulders, and out behind the back, in metres. First guesses.</summary>
+    private const float HoodRise = 0.09f, HoodDepth = 0.09f;
+
     /// <summary>In a crowd of this many or more, whoever stands further off than <see cref="PlainMetres"/> is drawn with square corners and no nose: there, they are a few pixels wide (CHAMBERS, R44).</summary>
     public const int CrowdOf = 16;
 
@@ -492,6 +498,16 @@ public sealed class FigureView : IDisposable
                     PartShapes.Add(bone, chest, back);
                     parts.Add((bone.Part, outfit.Chest, chest));
                     parts.Add((bone.Part, outfit.Cloth, back));
+                    if (outfit.HoodDown is not null)
+                    {
+                        // A thick roll behind the neck, and a lower one on each shoulder.
+                        MeshBuilder hood = new();
+                        hood.AddBox(new Vector3(min.X * 0.72f, max.Y - 0.05f, max.Z - 0.06f), new Vector3(max.X * 0.72f, max.Y + HoodRise, max.Z + HoodDepth), Color.White, ClothMetres);
+                        hood.AddBox(new Vector3(min.X * 0.78f, max.Y - 0.04f, min.Z * 0.5f), new Vector3(min.X * 0.42f, max.Y + HoodRise * 0.6f, max.Z), Color.White, ClothMetres);
+                        hood.AddBox(new Vector3(max.X * 0.42f, max.Y - 0.04f, min.Z * 0.5f), new Vector3(max.X * 0.78f, max.Y + HoodRise * 0.6f, max.Z), Color.White, ClothMetres);
+                        parts.Add((bone.Part, outfit.HoodDown, hood));
+                    }
+
                     break;
                 }
 
@@ -504,6 +520,19 @@ public sealed class FigureView : IDisposable
 
                     // The crown, with the badge on its front, and a peak sticking forward from its brim.
                     MeshBuilder badge = new(), crown = new();
+                    if (outfit.Bowler)
+                    {
+                        // Two tiers for the round of the crown, and a thin brim that stands out all round.
+                        Vector3 brim = new(BowlerBrim, 0f, BowlerBrim);
+                        float shoulder = min.Y + BowlerSide;
+                        PartShapes.Add(bone with { BoxMax = new N.Vector3(max.X, shoulder, max.Z), TopScale = 0.96f, BottomScale = 1f }, badge, crown);
+                        PartShapes.Add(bone with { BoxMin = new N.Vector3(min.X, shoulder, min.Z), BoxMax = new N.Vector3(max.X, shoulder + BowlerDome, max.Z), TopScale = 0.55f, BottomScale = 0.96f }, badge, crown);
+                        PartShapes.Add(bone with { BoxMin = (min - brim).ToNumerics(), BoxMax = new N.Vector3(max.X + BowlerBrim, min.Y + PeakThickness, max.Z + BowlerBrim), TopScale = 1f, BottomScale = 0.94f }, badge, crown);
+                        parts.Add((bone.Part, outfit.Hat, badge));
+                        parts.Add((bone.Part, outfit.HatCloth ?? outfit.Cloth, crown));
+                        break;
+                    }
+
                     PartShapes.Add(bone, badge, crown);
                     crown.AddBox(
                         new Vector3(min.X * 0.8f, 0f, min.Z - PeakLength), new Vector3(max.X * 0.8f, PeakThickness, min.Z + 0.02f),

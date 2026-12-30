@@ -245,6 +245,9 @@ public sealed partial class Devices
     private Vector3[] _itemAt = [];
     private int[] _itemCarrier = [];
 
+    // The same for somebody who is no guard (VIENNA's contact), by figure: what they had on them lay at their feet from the start.
+    private int[] _itemBearer = [];
+
     /// <summary>When there is another in place of each item taken; 0 for never.</summary>
     private double[] _itemBackAt = [];
 
@@ -254,8 +257,8 @@ public sealed partial class Devices
     /// </summary>
     private Vector3[] _footing = [];
 
-    /// <summary>True while a guard still has an item on him: it is not in the level to be seen or taken.</summary>
-    public bool ItemHeld(int item) => item >= 0 && item < _itemCarrier.Length && _itemCarrier[item] >= 0;
+    /// <summary>True while somebody still has an item on them: it is not in the level to be seen or taken.</summary>
+    public bool ItemHeld(int item) => item >= 0 && item < _itemCarrier.Length && (_itemCarrier[item] >= 0 || _itemBearer[item] >= 0);
 
     /// <summary>Where an item lies: where the level put it, or beside the guard who dropped it.</summary>
     public Vector3 ItemPosition(int item) => item >= 0 && item < _itemAt.Length ? _itemAt[item] : _level.Def.Items[item].Position;
@@ -266,6 +269,7 @@ public sealed partial class Devices
         IReadOnlyList<ItemDef> items = _level.Def.Items;
         _itemAt = new Vector3[items.Count];
         _itemCarrier = new int[items.Count];
+        _itemBearer = new int[items.Count];
         _itemBackAt = new double[items.Count];
         _footing = new Vector3[_guards.All.Count];
         for (int g = 0; g < _footing.Length; g++)
@@ -276,10 +280,15 @@ public sealed partial class Devices
         for (int i = 0; i < items.Count; i++)
         {
             _itemAt[i] = items[i].Position;
-            _itemCarrier[i] = -1;
+            _itemCarrier[i] = _itemBearer[i] = -1;
             for (int g = 0; g < _guards.All.Count && items[i].CarriedBy is not null; g++)
             {
                 _itemCarrier[i] = _guards.All[g].Id == items[i].CarriedBy ? g : _itemCarrier[i];
+            }
+
+            for (int f = 0; f < _level.Figures.Count && _itemCarrier[i] < 0 && items[i].CarriedBy is not null; f++)
+            {
+                _itemBearer[i] = _level.Figures[f].Def.Id == items[i].CarriedBy ? f : _itemBearer[i];
             }
         }
     }
@@ -297,11 +306,26 @@ public sealed partial class Devices
         }
     }
 
-    /// <summary>A guard who had something on him and has gone down leaves it lying by him.</summary>
-    private void DropItemsOfFallenGuards()
+    /// <summary>How far apart the things one body drops lie, in metres, so that a key does not hide in a paper.</summary>
+    private const float DroppedApartMetres = 0.3f;
+
+    /// <summary>Anybody who had something on them and has gone down leaves it lying by them.</summary>
+    private void DropItemsOfTheFallen()
     {
         for (int i = 0; i < _itemCarrier.Length; i++)
         {
+            if (_itemBearer[i] >= 0 && _guards.FigureAt(_itemBearer[i]) is { IsDown: true } body)
+            {
+                int before = 0;
+                for (int other = 0; other < i; other++)
+                {
+                    before += _level.Def.Items[other].CarriedBy == _level.Def.Items[i].CarriedBy ? 1 : 0;
+                }
+
+                _itemAt[i] = body.Position + (DroppedCardOffset with { Y = 0f }) + Vector3.UnitZ * (before * DroppedApartMetres);
+                _itemBearer[i] = -1;
+            }
+
             if (_itemCarrier[i] >= 0 && _guards.All[_itemCarrier[i]].Mind == GuardMind.Down)
             {
                 Vector3 fell = _footing[_itemCarrier[i]];
@@ -328,11 +352,11 @@ public sealed partial class Devices
     private void PickUp(Vector3 feet, double seconds, List<SimEvent> events, List<string> messages)
     {
         NoteFooting();
-        DropItemsOfFallenGuards();
+        DropItemsOfTheFallen();
         for (int i = 0; i < _itemTaken.Length; i++)
         {
             ItemDef item = _level.Def.Items[i];
-            if (_itemTaken[i] || _itemCarrier[i] >= 0 || !CanTake(_itemAt[i], feet))
+            if (_itemTaken[i] || ItemHeld(i) || !CanTake(_itemAt[i], feet))
             {
                 continue;
             }

@@ -152,6 +152,9 @@ public static partial class Shipyard
 
         // A guess: ten minutes for someone who waits for the thunder.
         TargetSeconds = 600f,
+
+        // Every gate's pass is on a man in a nest over it, and a rifle is what there is to reach them with.
+        BadgesNotOffered = [SilverSight.Sim.Missions.BadgeKind.NoKills],
         Cues =
         [
             new RadioCueDef("Sparrow, it is Ellery. Tonight you have me on the radio.") { Rooms = [WarehouseRoof] },

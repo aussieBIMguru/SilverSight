@@ -151,7 +151,7 @@ public static partial class Plane
         ],
         Loadout = grenade ? [new LoadoutItem("crimson8"), new LoadoutItem("suitcase"), new LoadoutItem("grenade", 1)] : [new LoadoutItem("crimson8"), new LoadoutItem("suitcase")],
         Kit = [ItemKind.Camera, ItemKind.Copier],
-        TargetSeconds = 780f,
+        TargetSeconds = 165f,
         RadioTakesTurns = true,
         FullMusicFrom = "up",
         EndStamp = "MISSING IN ACTION",

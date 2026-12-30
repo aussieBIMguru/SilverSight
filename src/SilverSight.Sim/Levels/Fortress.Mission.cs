@@ -190,7 +190,7 @@ public static partial class Fortress
             new DossierNote("marsh", "The household has guns in its walls. I mean that exactly. Our man was the gardener, and he left in a hurry. O."),
         ],
         Loadout = [new LoadoutItem("crimson8"), new LoadoutItem("krieg"), new LoadoutItem("stun_grenade", 2)],
-        TargetSeconds = 1080f,
+        TargetSeconds = 585f,
 
         // The laboratory is as bright as they come, before and after.
         Goggles = new GogglesDef { TooBrightIn = WithDoorways(LabRooms, rooms) },

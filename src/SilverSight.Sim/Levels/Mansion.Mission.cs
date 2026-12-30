@@ -132,7 +132,10 @@ public static partial class Mansion
         ],
         Loadout = [new LoadoutItem("crimson8"), new LoadoutItem("longacre_s"), new LoadoutItem("biscuit"), new LoadoutItem("camera")],
         Kit = [ItemKind.Camera],
-        TargetSeconds = 900f,
+        TargetSeconds = 345f,
+
+        // Rifles, torches and dogs outside, and a watch on three floors: Covert asks it of the upper floor alone, which is enough.
+        BadgesNotOffered = [SilverSight.Sim.Missions.BadgeKind.NeverSeen],
         Senses = new SensesDef { SightMetres = NightSightMetres, QuietShotMetres = 35f, DarkBelow = SeenDarkBelow, LitAbove = SeenLitAbove },
         RadioTakesTurns = true,
         AlarmSeconds = 60f,

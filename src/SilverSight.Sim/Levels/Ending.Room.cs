@@ -119,12 +119,14 @@ public static partial class Ending
         }
 
         // The lamp that finds his face: dark until the script lights it, and only ever lit if all the evidence was found.
-        Vector3 from = new(TableLamp.X + 0.3f, 1.62f, TableLamp.Z + 0.2f), to = GreyFace - from;
+        // Where he is to be seen it takes in his chest as well, or he would be a head with nothing under it.
+        bool seen = faceLight > 1f;
+        Vector3 from = new(TableLamp.X + 0.3f, 1.62f, TableLamp.Z + 0.2f), to = GreyFace + (seen ? new Vector3(0f, -0.2f, 0f) : Vector3.Zero) - from;
         b.MovingLight(new MovingLightDef
         {
             Id = FaceLight, Room = room, Position = from, Kind = MovingLightKind.Sweep, SweepDegrees = 0f, PeriodSeconds = 60f,
             YawDegrees = MathF.Atan2(-to.X, -to.Z) * 180f / MathF.PI, PitchDegrees = MathF.Atan2(to.Y, MathF.Sqrt(to.X * to.X + to.Z * to.Z)) * 180f / MathF.PI,
-            ConeDegrees = 46f, Range = 3.4f, Colour = new Vector3(1.25f, 1.05f, 0.78f) * faceLight,
+            ConeDegrees = seen ? 84f : 46f, Range = 3.4f, Colour = new Vector3(1.25f, 1.05f, 0.78f) * faceLight,
         });
 
         // What else is in the room: a sideboard, a tall clock, and water for nine.

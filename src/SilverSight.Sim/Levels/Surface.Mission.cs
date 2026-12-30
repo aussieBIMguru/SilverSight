@@ -163,7 +163,7 @@ public static partial class Surface
             ],
             Loadout = [new LoadoutItem("crimson8"), new LoadoutItem("krieg"), new LoadoutItem("grenade", 3)],
             Kit = [ItemKind.Camera],
-            TargetSeconds = 900f,
+            TargetSeconds = 360f,
             RopeIn = new RopeInDef(Ours) { Message = "USE, JUMP OR FIRE TO GO SOONER" },
             RadioTakesTurns = true,
             FullMusicFrom = Relays,

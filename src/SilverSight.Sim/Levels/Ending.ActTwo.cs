@@ -19,7 +19,7 @@ public static partial class Ending
     public static readonly Vector3 ArmBench = new(3f, 0.92f, 1.55f), ArmQuillStands = new(2.45f, 0f, 2.75f), ArmPembertonStands = new(3.5f, 0f, 2.75f);
 
     /// <summary>The arm's pieces, each a prop of its own so that they can be gone together.</summary>
-    public static IReadOnlyList<string> ArmPieces { get; } = [ArmPrefix + "cuff", ArmPrefix + "fore", ArmPrefix + "wrist", ArmPrefix + "hand", ArmPrefix + "thumb"];
+    public static IReadOnlyList<string> ArmPieces { get; } = [ArmPrefix + "cuff", ArmPrefix + "fore", ArmPrefix + "wrist", ArmPrefix + "hand", ArmPrefix + "thumb", ArmPrefix + "finger.1", ArmPrefix + "finger.2", ArmPrefix + "finger.3", ArmPrefix + "elbow"];
 
     private static void BuildWorkshop(LevelBuilder b, string bay)
     {
@@ -43,14 +43,20 @@ public static partial class Ending
         b.Prop("shelf", room, new Vector3(0.05f, 0f, 2f), new Vector3(0.5f, 2.1f, 4.4f), "shelf_stores", 2.1f);
         b.Prop("lathe", room, new Vector3(5.5f, 0f, 2.4f), new Vector3(6.3f, 1.3f, 4.2f), "lathe_iron", 1.4f);
 
-        // The arm: a cuff, a forearm in two plates, a wrist, and a hand with its thumb out.
+        // The arm, in the clean steel he will be wearing: a socket for the stump, an elbow, a forearm, a wrist, and a hand with three fingers and a thumb.
         void Piece(int which, float x0, float x1, float y0, float y1, float z0, float z1, string texture) =>
-            b.Staged(ArmPieces[which], room, ArmBench + new Vector3(x0, y0, z0), ArmBench + new Vector3(x1, y1, z1), texture, 0.4f);
-        Piece(0, -0.3f, -0.21f, 0.008f, 0.13f, -0.06f, 0.06f, "brass");
-        Piece(1, -0.21f, 0.06f, 0.012f, 0.11f, -0.048f, 0.048f, "metal_arm");
-        Piece(2, 0.06f, 0.1f, 0.02f, 0.09f, -0.034f, 0.034f, "gun_black");
-        Piece(3, 0.1f, 0.27f, 0.014f, 0.08f, -0.045f, 0.045f, "metal_arm");
-        Piece(4, 0.12f, 0.2f, 0.02f, 0.06f, 0.045f, 0.085f, "metal_arm");
+            b.Staged(ArmPieces[which], room, ArmBench + new Vector3(x0, y0, z0), ArmBench + new Vector3(x1, y1, z1), texture, 0.8f);
+        Piece(0, -0.34f, -0.23f, 0.006f, 0.132f, -0.063f, 0.063f, "gun_steel");
+        Piece(8, -0.23f, -0.18f, 0.024f, 0.112f, -0.042f, 0.042f, "gun_black");
+        Piece(1, -0.18f, 0.08f, 0.012f, 0.108f, -0.048f, 0.048f, "gun_steel");
+        Piece(2, 0.08f, 0.11f, 0.026f, 0.086f, -0.032f, 0.032f, "gun_black");
+        Piece(3, 0.11f, 0.2f, 0.016f, 0.078f, -0.047f, 0.047f, "gun_steel");
+        Piece(4, 0.13f, 0.185f, 0.02f, 0.054f, 0.055f, 0.1f, "gun_steel");
+        for (int finger = 0; finger < 3; finger++)
+        {
+            float z = -0.047f + finger * 0.034f;
+            Piece(5 + finger, 0.206f, 0.29f + (finger == 1 ? 0.014f : 0f), 0.022f, 0.054f, z, z + 0.026f, "gun_steel");
+        }
 
         b.Figure(ArmQuill, room, ArmQuillStands, FaceEast, "at_panel", "quill");
         b.Figure(ArmPemberton, room, ArmPembertonStands, FaceWest, "idle", "pemberton");
@@ -126,7 +132,7 @@ public static partial class Ending
         b.Prop("hangar.jamb.e", room, new Vector3(11.5f, 0f, 0.02f), new Vector3(12.1f, 4.8f, 0.4f), "gun_steel", 1.4f);
         b.Prop("hangar.lintel", room, new Vector3(1.9f, 4.5f, 0.02f), new Vector3(12.1f, 5f, 0.4f), "hazard_stripes", 1f);
         b.Prop("hangar.crates", room, new Vector3(0.6f, 0f, 2.4f), new Vector3(2.4f, 1.5f, 4.2f), "crate_metal", 1.2f);
-        b.Prop("hangar.drums", room, new Vector3(12.2f, 0f, 2.8f), new Vector3(13.4f, 1.1f, 4f), "drum", 1f);
+        b.Prop("hangar.crate.e", room, new Vector3(12.2f, 0f, 2.8f), new Vector3(13.4f, 1.1f, 4f), "crate_metal", 1.2f);
 
         // Each has the right hand out, so each stands a little to their own left of the line between them.
         b.Figure(HangarSparrow, room, new Vector3(HandsMeet.X - HandsReach, 0f, HandsMeet.Z - HandsAside), FaceEast, "handshake", "sparrow_shaded");
@@ -142,13 +148,13 @@ public static partial class Ending
     public const string HavenFile = "file.haven", HavenClosed = "file.haven.stamp", OldFile = "file.sparrow", OldFileStamp = "file.sparrow.stamp", HeliosFile = "file.helios", HeliosPhoto = "file.helios.photo";
 
     /// <summary>Where each lies; and how far back towards him the new one starts.</summary>
-    public static readonly Vector3 HavenPlace = new(10.24f, TableY, 3.27f), OldFilePlace = new(10.96f, TableY, 3.29f), HeliosPlace = new(10.6f, TableY, 3.79f), HeliosFrom = new(0.95f, 0f, -0.05f);
+    public static readonly Vector3 HavenPlace = new(10.24f, TableY, 3.27f), OldFilePlace = new(10.96f, TableY, 3.29f), HeliosPlace = new(10.6f, TableY, 3.79f), HeliosFrom = new(0.72f, 0f, -0.06f);
 
     /// <summary>Which of the eight are not there any more: Stroud's is the nearest to the head on the north side, and nobody is across from it either.</summary>
     private static readonly int[] EmptyChairs = [1, 3, 7];
 
     /// <summary>How much stronger the light he leans into is than the one he was glimpsed by. A first guess.</summary>
-    private const float HeadLight = 1.8f;
+    private const float HeadLight = 1.5f;
 
     private static void BuildTable(LevelBuilder b, string bay, EndingFacts facts)
     {
