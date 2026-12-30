@@ -1,6 +1,6 @@
 # R55: FORTRESS
 
-*Written 30 Dec 2026 · Milestone M17, Act Two mission 14 ◆ (planned as BASE, then "the assault") · Unattended · Status: Play-test (played once; the fixes since are not) · After R54*
+*Written 30 Dec 2026 · Milestone M17, Act Two mission 14 ◆ (planned as BASE, then "the assault") · Unattended · Status: Play-test (played twice, "almost perfect"; the last two fixes are not) · After R54*
 
 ## Goal
 
@@ -161,6 +161,13 @@ SURFACE and the last mission. A squad you command. Any checkpoint.
 | 9 | The main laboratory's door shuts on the worm for about half a minute, "THE DOOR HAS SHUT ON YOU", until Quill lets it go; the men on the way back take their places meanwhile | Tests |
 | 10 | "Watch it" is said only by men hit by their own side, on every level | A test |
 | 11 | The caption is VOICE | A test |
+
+**30 Dec 2026, played again:** "almost perfect, two fixes".
+
+| Gavin's words | What was done | Known by |
+|---|---|---|
+| "in the video footage a guard walks through the tanks in two of the three clips" | The trolleys never moved: they were plain scenery, which is drawn into its room, so the crew walked on through them. They are staged now, and go along with the crew | Seen, on the screen itself; a test |
+| "the speedboat is garbled on the front, same happens in the retreat level as a result" | A mesh's quads take their third corner from the other three, so every plate that narrows was skewed. The hull, deck and windscreen have their true corners now (`VehicleModel.Plate`), in both levels | Seen in both; a test |
 
 ### The two reviews
 

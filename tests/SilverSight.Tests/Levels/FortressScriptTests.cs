@@ -72,6 +72,8 @@ public sealed class FortressScriptTests
         LiveFeedDef film = Def.Feed!;
         Assert.Equal(3, film.Cuts.Length);
         Assert.All(film.Cuts, cut => Assert.DoesNotContain(level.Portals, portal => portal.RoomA == level.FindRoom(cut.Lens) || portal.RoomB == level.FindRoom(cut.Lens)));
+        // Plain scenery is drawn into its room, and stays there whatever the sim says: the crew walked through a tank that never moved.
+        Assert.All(level.Props.Where(prop => film.Cuts.Any(cut => cut.Moves is string moves && prop.Def.Id.StartsWith(moves, StringComparison.Ordinal))), prop => Assert.True(prop.Def.Breaks > 0, prop.Def.Id));
         int glass = Enumerable.Range(0, level.Props.Count).Single(i => level.Props[i].Def.Id == film.Cuts[0].Moves + "glass");
         int porter = Enumerable.Range(0, level.Figures.Count).Single(i => level.Figures[i].Def.Id == film.Cuts[0].Moves + "1");
         int prisoner = Enumerable.Range(0, level.Figures.Count).Single(i => level.Figures[i].Def.Id == film.Cuts[1].Falls[0].Figure), ward = level.FindRoom(film.Cuts[1].Lens);

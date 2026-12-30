@@ -132,7 +132,8 @@ public sealed class SpeedboatView : IDisposable
     /// <summary>Where the open well for the men begins and ends, half how wide it is, and its floor.</summary>
     private const float WellFront = -0.2f, WellBack = 2.45f, WellHalf = 0.88f, WellFloor = 0.02f;
 
-    private static VehicleModel Boat()
+    /// <summary>The boat itself, with nobody in it.</summary>
+    internal static VehicleModel Boat()
     {
         VehicleModel model = new();
         for (int i = 0; i + 1 < Hull.Length; i++)
@@ -146,16 +147,16 @@ public sealed class SpeedboatView : IDisposable
                 float Wide(Rib rib, float up) => rib.Chine + (rib.Rail - rib.Chine) * up;
 
                 // The bottom, the side, and one stripe along it.
-                model.In(Dark).AddQuadFacing(At(front, front.Chine, front.ChineY), At(front, 0f, front.Keel), At(back, 0f, back.Keel), At(back, back.Chine, back.ChineY), Color.White, new Vector3(side, -1f, 0f), 1.4f);
+                model.Plate(Dark, At(front, front.Chine, front.ChineY), At(front, 0f, front.Keel), At(back, 0f, back.Keel), At(back, back.Chine, back.ChineY), new Vector3(side, -1f, 0f));
                 foreach ((string texture, float low, float high) in ((string, float, float)[])[(Side, 0f, 0.55f), (Stripe, 0.55f, 0.74f), (Side, 0.74f, 1f)])
                 {
-                    model.In(texture).AddQuadFacing(At(front, Wide(front, high), Mid(front, high)), At(front, Wide(front, low), Mid(front, low)), At(back, Wide(back, low), Mid(back, low)), At(back, Wide(back, high), Mid(back, high)), Color.White, outward, 1.4f);
+                    model.Plate(texture, At(front, Wide(front, high), Mid(front, high)), At(front, Wide(front, low), Mid(front, low)), At(back, Wide(back, low), Mid(back, low)), At(back, Wide(back, high), Mid(back, high)), outward);
                 }
 
                 // The deck: whole as far back as the well, and a strip down each side of it.
                 bool open = back.Z > WellFront;
                 float inFront = open ? WellHalf : 0f, inBack = open ? WellHalf : 0f;
-                model.In(Deck).AddQuadFacing(At(front, inFront, front.RailY + (open ? 0f : 0.09f)), At(front, front.Rail, front.RailY), At(back, back.Rail, back.RailY), At(back, inBack, back.RailY + (open ? 0f : 0.09f)), Color.White, Vector3.UnitY, 1.4f);
+                model.Plate(Deck, At(front, inFront, front.RailY + (open ? 0f : 0.09f)), At(front, front.Rail, front.RailY), At(back, back.Rail, back.RailY), At(back, inBack, back.RailY + (open ? 0f : 0.09f)), Vector3.UnitY);
             }
         }
 
@@ -165,12 +166,12 @@ public sealed class SpeedboatView : IDisposable
         model.In(Dark).AddQuadFacing(new(-WellHalf, 0.66f, WellFront), new(-WellHalf, WellFloor, WellFront), new(WellHalf, WellFloor, WellFront), new(WellHalf, 0.66f, WellFront), Color.White, Vector3.UnitZ, 1f);
         foreach (float side in (float[])[-1f, 1f])
         {
-            model.In(Deck).AddQuadFacing(new(side * WellHalf, rail, WellFront), new(side * WellHalf, WellFloor, WellFront), new(side * WellHalf, WellFloor, WellBack), new(side * WellHalf, rail - 0.04f, WellBack), Color.White, new Vector3(-side, 0f, 0f), 1.4f);
+            model.Plate(Deck, new(side * WellHalf, rail, WellFront), new(side * WellHalf, WellFloor, WellFront), new(side * WellHalf, WellFloor, WellBack), new(side * WellHalf, rail - 0.04f, WellBack), new Vector3(-side, 0f, 0f));
         }
 
         // The stern: a transom, and a shelf the engines hang from.
         Rib stern = Hull[^1];
-        model.In(Side).AddQuadFacing(new(-stern.Rail, stern.RailY, stern.Z), new(-stern.Chine, stern.ChineY, stern.Z), new(stern.Chine, stern.ChineY, stern.Z), new(stern.Rail, stern.RailY, stern.Z), Color.White, Vector3.UnitZ, 1.4f);
+        model.Plate(Side, new(-stern.Rail, stern.RailY, stern.Z), new(-stern.Chine, stern.ChineY, stern.Z), new(stern.Chine, stern.ChineY, stern.Z), new(stern.Rail, stern.RailY, stern.Z), Vector3.UnitZ);
         model.In(Dark).AddTriangle(new(-stern.Chine, stern.ChineY, stern.Z), new(0f, stern.Keel, stern.Z), new(stern.Chine, stern.ChineY, stern.Z), Vector2.Zero, Vector2.UnitY, Vector2.One, Color.White);
         model.Box(Deck, -1.1f, 0.3f, WellBack, 1.1f, 0.51f, stern.Z);
 
@@ -179,8 +180,8 @@ public sealed class SpeedboatView : IDisposable
         foreach (float side in (float[])[-1f, 1f])
         {
             Vector3 S(Vector3 at) => at with { X = at.X * side };
-            model.Sheet(Glass, S(highMid), S(lowMid), S(lowSide), S(highSide));
-            model.Sheet(Glass, S(highSide), S(lowSide), S(lowEnd), S(highEnd));
+            model.Skin(Glass, S(highMid), S(lowMid), S(lowSide), S(highSide), 1.6f);
+            model.Skin(Glass, S(highSide), S(lowSide), S(lowEnd), S(highEnd), 1.6f);
             model.Sheet(Steel, S(highMid) + Vector3.UnitY * 0.05f, S(highMid), S(highSide), S(highSide) + Vector3.UnitY * 0.05f);
         }
 
@@ -243,7 +244,7 @@ public sealed class SpeedboatView : IDisposable
         foreach (float side in (float[])[-1f, 1f])
         {
             Vector3 P(float x, float up, float z) => new(side * x, y + up, z);
-            model.Sheet(foam, P(1.5f, 0.55f, 0.2f), P(0.5f, 0f, -1.6f), P(1.05f, 0f, 2.6f), P(2.5f, 0.12f, 3f));
+            model.Skin(foam, P(1.5f, 0.55f, 0.2f), P(0.5f, 0f, -1.6f), P(1.05f, 0f, 2.6f), P(2.5f, 0.12f, 3f));
             model.Sheet(foam, P(1f, 0.02f, 2.4f), P(3.9f, 0.02f, 16f), P(5.4f, 0.02f, 16f), P(2.4f, 0.02f, 2.4f));
         }
 

@@ -133,11 +133,14 @@ public static partial class Fortress
         b.Figure("film.hangar.guard.2", FilmHangar, new Vector3(-108.4f, y, -2.6f), FaceEast, "idle", "night_guard");
     }
 
-    /// <summary>A tank on a trolley: everything of it is named so as to be moved together.</summary>
+    /// <summary>
+    /// A tank on a trolley: everything of it is named so as to be moved together. Staged, since plain scenery is drawn as part of its room and
+    /// stays where it was built, whatever the sim says: the crew walked on through it.
+    /// </summary>
     private static void Trolley(LevelBuilder b, string id, string room, float x, float y, float z)
     {
         void Part(string part, float x0, float x1, float y0, float y1, float z0, float z1, string texture, float metres = 1f) =>
-            b.Scenery(id + part, room, new Vector3(x + x0, y + y0, z + z0), new Vector3(x + x1, y + y1, z + z1), texture, metres);
+            b.Staged(id + part, room, new Vector3(x + x0, y + y0, z + z0), new Vector3(x + x1, y + y1, z + z1), texture, metres);
         Part("bed", -0.8f, 0.8f, 0.26f, 0.36f, -0.55f, 0.55f, "metal_panel");
         Part("glass", -0.45f, 0.45f, 0.5f, 1.7f, -0.45f, 0.45f, "tank_cyan_glow", 0.9f);
         Part("foot", -0.52f, 0.52f, 0.36f, 0.5f, -0.52f, 0.52f, "metal_panel");

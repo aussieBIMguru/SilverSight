@@ -394,7 +394,7 @@ Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
 
 - Raised by the as-played review and left, since Gavin liked it as it is (D-492): the walls ask only that you keep going; most bots that die do it in the shed; Sparrow can say "now the keys" to somebody who has them.
 - On Secret and Covert Agent nothing is said if you have no way left to wreck the snowmobiles.
-- The planes and other vehicles still take the last corner of a flat piece from the other three (`VehicleModel.Sheet`), which can leave slits. `Skin` doesn't; the snowmobile uses it.
+- The planes and other vehicles still take the last corner of a flat piece from the other three (`VehicleModel.Sheet`), which can leave slits. `Skin` and `Plate` don't; the snowmobile and (since 30 Dec 2026) the speedboat use them.
 - Men who follow late come through rooms already cleared. The screen warns of them.
 
 ## From R53 (RETREAT)
