@@ -77,7 +77,8 @@ Planned 27 Dec 2026 ([`ACT2.md`](ACT2.md), [`ACT2_STORY.md`](ACT2_STORY.md)). Re
 | **[R55](rounds/R55_FORTRESS.md)** | Act Two 14: FORTRESS ◆ (planned as BASE). Terraces and drone guns, a villa in the dark, a laboratory, and back to the boat | Opus | Built 30 Dec 2026 to Gavin's own brief, unattended, and reviewed twice; played by him once ("generally decent"), and his eleven points dealt with since |
 | **[R56](rounds/R56_SURFACE.md)** | Act Two 15: SURFACE ◆. A snowfield, three outposts in any order, helicopters through the ice, and the bunker's doors | Opus | Building since 30 Dec 2026 to Gavin's own brief, unattended |
 | R57 | BUNKER (likely to be called HAVEN) | Fable | From Gavin's answers to "To settle" in `ACT2.md` §2 |
-| R58 on | FLEDGLING, the epilogue, the second credits, balance, release 2.0.0 | | |
+| **[R58](rounds/R58_RESCUE.md)** | Act Two's bonus: RESCUE ◆ (planned as FLEDGLING). ESCAPE through Sparrow's eyes | Fable | Draft brief, 30 Dec 2026, from Gavin's own words. Settle its ten questions first |
+| R59 on | The epilogue, the second credits, balance, release 2.0.0 | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
 

@@ -39,7 +39,7 @@ What Act Two is, what each mission asks for, and what has to be built. The plot 
 | 15 | **SURFACE** ◆ | A wide Arctic snowfield in polar twilight, three outposts round it and the bunker beyond | QUARRY's helicopters, ESCAPE's snow and snowmobile | [R56](rounds/R56_SURFACE.md) |
 | 16 | **BUNKER** ◆ (likely to be called **HAVEN**: Gavin, 30 Dec 2026) | A sleek modern shelter, down to master control | COUNTDOWN's stack; new look | |
 | | **Bonus** | | | |
-| | **FLEDGLING** ◆ (name ◇) | A jungle training course, years earlier | JUNGLE | |
+| | **RESCUE** ◆ (planned as FLEDGLING) | ESCAPE's castle on the same night, as Sparrow | ESCAPE | Draft: [R58](rounds/R58_RESCUE.md) |
 
 ### Objectives
 
@@ -63,7 +63,7 @@ Each column adds to the ones before it. The tasks are Gavin's; which clearance e
 | 14 | FORTRESS | Cut the power; clear the way for the assault team; find the way down; hack the main lab; keep the tanks whole; get back to the boat | Take a sealed sample | Free the test prisoners (all Gavin, 30 Dec 2026) |
 | 15 | SURFACE | Put out the three relays, the QuillWorm at the last; bring down the last helicopter; enter the bunker | The last two helicopters; hold out while the worm works; photograph the planes on the runway | All three helicopters; blow up their fuel dump (all Gavin, 30 Dec 2026) |
 | 16 | BUNKER | Protect the device; neutralise the weapons; turn the missiles; escape | Wipe the shelter's register | Save every city: no missile lands |
-| ★ | FLEDGLING | Steal the pretend intel; finish undetected (caught twice at most) | Hit every target; caught once at most | Never seen, and nobody knocked out |
+| ★ | RESCUE (draft ◇) | Collect the radio; break in over the cells; get the box to Eaglet; open the cells; clear the walls; get back to your quarters | Get the rifle from the cache; let nobody reach Eaglet on the walls | Get both guns from the cache; reach the cells unseen |
 
 **Taking Sparrow alive** (9) can't be failed: nothing kills Sparrow, who goes by the hidden way after three rounds, whatever hits them ◇.
 
@@ -92,9 +92,7 @@ Gavin's words set each one. "To settle" is what to ask him before its round file
 
 **16 is the longest mission in the game and has no checkpoint** ◆: die in the escape and you start again. So the escape must be hard to lose by surprise: a generous clock on Agent, nothing that kills without a warning, and the whole mission kept near fifteen minutes. The bot's runs in R57 measure both.
 
-**Two courses, told apart ◇:** TRIAL is indoors, a joke, and ends in a fight against the clock. FLEDGLING is silent, outdoors and against being seen.
-
-**FLEDGLING** ◆: a jungle course in stages: a wire crawl, huts, a river, a watchtower. Instructors with paint guns walk it; the strike knocks them out and nothing may kill. Boards to shoot at with a practice pistol. The pretend intel is in the last hut, and you carry it back out. Being caught walks you back to the last flag (ARCHIVE's `EscortDef`). Opens when BUNKER is closed.
+**RESCUE** ◆ (Gavin, 30 Dec 2026; it takes FLEDGLING's place, D-520): ESCAPE through Sparrow's eyes. The Meridian's own table, the castle unseen, a box pushed under a door between one guard's boots and the next, every cell opened, the walls cleared with the Longacre, and a window with a snowmobile going away below it. Its draft brief, what must line up with ESCAPE, and what to settle are in [R58](rounds/R58_RESCUE.md). Opens when BUNKER is closed ◇.
 
 ## 3. Weapons and gadgets
 
@@ -184,7 +182,7 @@ Ordered by when it is first needed. "Has" is what Act One already built.
 | A hostage held at gunpoint | CHAMBERS | The captor's clock | A count of three and one shot at a screen; hostages who run; live pictures on the screens |
 | Leaving by parachute | RAID | The ending's scripted camera | A jump off the edge and a short scene |
 | Trains you must avoid | SUBWAY | LAIR's works car kills on the rail | Two lines, a warning, nooks |
-| A course of tests and pop-up targets | TRIAL (built, R47); FLEDGLING may use it | Range figures, clocks | `CourseDef`, painted boards |
+| A course of tests and pop-up targets | TRIAL (built, R47) | Range figures, clocks | `CourseDef`, painted boards |
 | Window ambush | R40, then SIEGE | Parties; panes that break | Men on ropes, a window that can be come through, the somersault. **Two things work the other way today:** a party waits until you are *not* looking, and TOWER's windows are rails painted as glass that nothing breaks |
 | Men down ropes from above | SUBWAY, then QUARRY | The window ambush's ropes | A long straight drop from a vent or a moving point; can be shot on it (Gavin, 28 Dec 2026) |
 | Helicopters that bring them | QUARRY | STREETS' helicopter, movers; SUBWAY's rope drop | Coming in, hovering, leaving |
@@ -222,7 +220,6 @@ People, on top of [`LOOKS.md`](LOOKS.md) ◆ ("more guard and NPC/civilian looks
 | **Aircrew, ground crew, travellers** | 10, 11 | |
 | **Arctic troops** | 14 to 16 | White hood, dark goggles, not SUMMIT's smock |
 | **Bunker staff** | 16 | White and pale grey, a sleek collar |
-| **Instructors** | Bonus | Khaki, whistle, paint gun |
 | **Stroud, Sparrow (masked; hooded), Eaglet's hands** | as the story | Eaglet's gloves differ from Sparrow's |
 
 **New texture and shape sets:** city streets and shop fronts (2), a council chamber (4), tiled station and tunnel (5), quarry rock and plant (7), airport hall and signs (10), aircraft interior (11), sunlit beach (12), ice (15), and the bunker's clean white and glass (16). SIEGE needs damage over what exists: scorch, plaster dust, broken glass, red emergency lamps.
@@ -232,7 +229,7 @@ People, on top of [`LOOKS.md`](LOOKS.md) ◆ ("more guard and NPC/civilian looks
 - **An act is a tab on the dossier** ◆: ACT TWO to the right of ACT ONE, with room for a third. Left and right go between them. It appears once COUNTDOWN is closed, with its own sixteen folders and bonus ◇.
 - **Its own ladder.** `CaseLadder` already works from any list. SIEGE is open at every clearance.
 - **Ids are `act2.siege` and so on**, never `case.17`: an id is kept in save files and never changes (D-185).
-- **FLEDGLING** is sealed until BUNKER is closed. PLATFORM stays as it is.
+- **RESCUE** (the desk still says Fledgling until R58) is sealed until BUNKER is closed. PLATFORM stays as it is.
 - **The story folder:** `StoryProgress.Missions` is a constant 16 and every gate is a mission number, so a second act needs an act in the gate or a second book. Settle in R45; a second book is the default ◇.
 - **Act One's saves must open unchanged.** Test it with a file from 1.0.0.
 
@@ -243,7 +240,7 @@ People, on top of [`LOOKS.md`](LOOKS.md) ◆ ("more guard and NPC/civilian looks
 | **M14** Armoury | R39 guards (already planned), R40 | The new guns and thrown things feel right in a test bay; Gavin has heard Eaglet's riff |
 | **M15** Part 1 | R41 to R44, R45 | SIEGE, STREETS, RAID and CHAMBERS played by Gavin, reviewed, and on the desk behind a switch |
 | **M16** Part 2 | R46 to R52 | SUBWAY to PLANE |
-| **M17** Part 3 and the bonus | R53 to R57, then FLEDGLING | RETREAT to BUNKER, FLEDGLING |
+| **M17** Part 3 and the bonus | R53 to R57, then R58 | RETREAT to BUNKER, RESCUE |
 | **M18** Finish | after | Epilogue, credits, balance over the act, Act One's last line changed, version 2.0.0 |
 
 One mission a round, in order, as Act One settled into. **R39 comes first ◇:** it changes how every guard behaves, and levels balanced before it would need balancing twice.
@@ -292,5 +289,5 @@ One mission a round, in order, as Act One settled into. **R39 comes first ◇:**
 | # | Question | Default |
 |---|---|---|
 | 1 | Do Act One's choices (Ellery, Corvane) show in Act Two? | Ellery alive: it's her statement they came for in SIEGE. Corvane spared: one postcard. Nothing that affects play |
-| 2 | The bonus mission's one-word name | FLEDGLING |
+| 2 | The bonus mission's one-word name | Settled: RESCUE (Gavin, 30 Dec 2026). Its own questions are in [R58](rounds/R58_RESCUE.md) |
 | 3 | Missions 5 to 16 | The "To settle" column in §2, asked before each round |

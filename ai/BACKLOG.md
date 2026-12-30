@@ -244,6 +244,8 @@ Planned in `ACT2.md`; its open questions are in §8 there. Kept here so they are
 - BUNKER has no checkpoint (Gavin, 27 Dec 2026). If playing it says otherwise, COUNTDOWN's escape wants the same rule ("Left by R36").
 - Guards who throw flashbangs, and guards who spot a trip bomb on Covert: not in R40.
 - A third act, ENDGAME, is what Act Two's last scene sets up: see below.
+- **RESCUE** has taken FLEDGLING's place as the bonus mission (Gavin, 30 Dec 2026; D-520). Its draft brief is `rounds/R58_RESCUE.md`. The desk's sealed folder is still called Fledgling in the code. With it, ESCAPE changes too: Sparrow seen upside down on a rope in the cell across, and the gantry over the cells (Gavin, 30 Dec 2026).
+- FLEDGLING's idea, if another bonus is ever wanted: Eaglet's first training, a stealth course in the jungle in stages (a wire crawl, huts, a river, a watchtower), instructors with paint guns, nothing that kills, pretend intelligence to carry back out, and a walk back to the last flag when caught.
 
 ## Act Three, ENDGAME: first ideas (27 Dec 2026)
 

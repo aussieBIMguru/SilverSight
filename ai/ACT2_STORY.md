@@ -36,7 +36,7 @@ You come home and are given a name of your own: **Eagle**. ◆ He opens a file m
 
 **Eaglet, later Eagle (you).** ◆ Quick, keen, less dry than Sparrow and more easily annoyed. Gavin writes *he*. Never seen: gloved hands, and a dossier photograph with a black bar. **The callsign is Eaglet on every page, radio line and subtitle until the epilogue.** "Eagle" appears nowhere before that.
 
-**Sparrow.** Seen for the first time, and never properly: a mask in UNDERWORKS, a warped voice in ESCAPE, a hood and goggles in BUNKER. Still written without "he" or "she", so whoever played Act One keeps their own. Never unmasked, not even once home. ◆
+**Sparrow.** Seen for the first time, and never properly: a mask in UNDERWORKS, a warped voice in ESCAPE (and, once RESCUE is built, a shape hanging upside down in the cell across ◆), a hood and goggles in BUNKER. Still written without "he" or "she", so whoever played Act One keeps their own. Never unmasked, not even once home. ◆
 
 **Edmund Hask, Chief.** Still in the chair he hates. He is your voice on the radio, and he is now the one who keeps something from an agent for that agent's good. It is what Ellery did, and he knows it.
 
@@ -156,8 +156,10 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 
 ### Bonus
 
-**FLEDGLING.** ◆ Years earlier: Eaglet's first training, a stealth course in the jungle. Steal the pretend intelligence, don't be seen, knock out who you must, and hit some targets on the way.
-- *Turn:* the folder at the end has one sheet in it. "If you can read this you were seen at the second hut. Go round again. H." ◇
+**RESCUE.** ◆ ESCAPE's night again, as Sparrow. The Meridian sit at a table in a part of the castle not seen before, talking over Haven, and what is to be got out of Eaglet the next day. Sparrow is excused, and the door shuts. (Gavin's brief, 30 Dec 2026, in [R58](rounds/R58_RESCUE.md), a draft; it replaces FLEDGLING.)
+- *Sparrow, under the breath:* "Time to rescue the kid. I can't finish this without him." ◆
+- *Turn:* the box, the voice, the rifle on the walls and the last words on the radio were all this. It ends at a window in Sparrow's quarters, with a snowmobile going away into the snow below. ◆
+- Stroud asks what is happening. In pursuit, says Sparrow, but Eaglet has got ahead. ◆ How Sparrow's cover outlives the night is still to settle: BUNKER needs it to.
 
 ## 5. The ending
 
@@ -213,11 +215,11 @@ A second reel, built as the first was ([`rounds/R37_CREDITS.md`](rounds/R37_CRED
 | 14 FORTRESS | **Eaglet's** | Low and held back up the terraces, full once the doors are blown, thin and cold in the laboratory, and at its fullest on the way back to the boat |
 | 15 SURFACE | **Eaglet's** | At its hardest: nobody is helping |
 | 16 BUNKER | **Both** | Eaglet's down to the stand-off; Sparrow's alone, thin, while the gun is on you; both in full from the moment Sparrow turns |
-| FLEDGLING | **Eaglet's** | Unfinished: he hasn't earned the last two notes until the course is done |
+| RESCUE | **Both** | ESCAPE turned about: Sparrow's, low and plucked, until the cells open; then the full band, Sparrow's leading and Eaglet's answering |
 | Epilogue | **Both**, then the Meridian's four notes | |
 | Credits | **Both** | §6 |
 
-- **Quiet missions stay quiet while calm** (CHAMBERS, MANSION, AIRPORT until the chase, FLEDGLING): his riff on a muted string, low. The guitars arrive when you are seen. ◇
+- **Quiet missions stay quiet while calm** (CHAMBERS, MANSION, AIRPORT until the chase): his riff on a muted string, low. The guitars arrive when you are seen. ◇
 - **The Meridian's four piano notes** carry over unchanged.
 - **Two themes on one riff can still sound the same,** which Gavin has warned about before. The riff is shared; the hook, key, pace and lead instrument may not be.
 - Our own tunes, and no echo of any film, game or band.
