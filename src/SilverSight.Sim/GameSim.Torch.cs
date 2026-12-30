@@ -38,10 +38,10 @@ public sealed partial class GameSim
     public bool TorchBeam(out LightBeam beam)
     {
         beam = default;
-        if (Riding)
+        if (Riding || SceneSledHull >= 0)
         {
-            // The machine's own lamp, by the same means: it is a light held in front of the player that goes the way they do.
-            beam = RideLamp();
+            // The machine's own lamp, by the same means: it is a light held in front of whoever is on it, that goes the way they do.
+            beam = RideLamp(Riding ? Player.Eye : AlongWay(_rideAlong) + Vector3.UnitY * SatEyeMetres);
             return true;
         }
 

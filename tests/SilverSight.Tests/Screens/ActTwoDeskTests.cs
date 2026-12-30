@@ -92,7 +92,7 @@ public sealed class ActTwoDeskTests : IDisposable
         Assert.Equal(Cases.ActTwo[13], Cases.WithLevel(Fortress.Bay));
         Assert.Equal(Cases.ActTwo[14], Cases.WithLevel(Surface.Bay));
         Assert.Equal(Cases.ActTwo[15], Cases.WithLevel(Haven.Bay));
-        Assert.False(Cases.Fledgling.Built);
+        Assert.False(Cases.Rescue.Built);
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public sealed class ActTwoDeskTests : IDisposable
         flow = AtTheDesk(Finished(0));
         Assert.Equal(2, flow.Acts);
         Assert.All(new[] { 0, 1, 2 }, clearance => Assert.Equal(CaseState.Open, Cases.StateOf(Cases.ActTwo[0], clearance, flow.File)));
-        Assert.All(Cases.ActTwo.Skip(1).Append(Cases.Fledgling), entry => Assert.Equal(CaseState.Sealed, Cases.StateOf(entry, 0, flow.File)));
+        Assert.All(Cases.ActTwo.Skip(1).Append(Cases.Rescue), entry => Assert.Equal(CaseState.Sealed, Cases.StateOf(entry, 0, flow.File)));
     }
 
     [Fact]
@@ -164,7 +164,7 @@ public sealed class ActTwoDeskTests : IDisposable
         flow.Press(FlowKey.Down);
         Assert.Equal(default, flow.Press(FlowKey.Confirm));
         Assert.Equal("SEALED. CLOSE CASE 01 AT THIS CLEARANCE FIRST.", flow.Note);
-        Pick(flow, Cases.Fledgling);
+        Pick(flow, Cases.Rescue);
         Assert.Equal(default, flow.Press(FlowKey.Confirm));
         Assert.Equal(Cases.BonusSealedNote, flow.Note);
 
@@ -326,7 +326,7 @@ public sealed class ActTwoDeskTests : IDisposable
         Assert.Equal((FlowScreen.Cases, 2, Cases.ActTwo[15].Id), (flow.Screen, flow.Act, flow.JustClosed));
 
         // The bonus is still a placeholder.
-        Pick(flow, Cases.Fledgling);
+        Pick(flow, Cases.Rescue);
         Assert.Equal(default, flow.Press(FlowKey.Confirm));
         Assert.Equal(FlowScreen.Cases, flow.Screen);
         Assert.Contains("ISN'T BUILT", flow.Note, StringComparison.Ordinal);

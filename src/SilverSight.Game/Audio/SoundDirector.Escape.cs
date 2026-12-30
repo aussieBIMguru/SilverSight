@@ -79,7 +79,10 @@ public sealed partial class SoundDirector
     /// <summary>How far people running are heard, in metres, and how loud they and the engine are. First guesses.</summary>
     public const float RunnersMetres = 26f, RunnersVolume = 0.55f, SnowmobileVolume = 0.6f;
 
-    private float _crowd, _idling, _running, _hornIn;
+    /// <summary>How far a snowmobile is heard from a window, in metres. A first guess.</summary>
+    public const float SledHeardMetres = 130f;
+
+    private float _crowd, _idling, _running, _hornIn, _engineFar;
     private bool _cellsWereOpen, _boxWasMoving;
 
     private void LoadEscape()
@@ -148,6 +151,15 @@ public sealed partial class SoundDirector
 
         float fast = sim.Riding && sim.Level.Def.Mission?.RideOut is RideOutDef ride ? Math.Clamp(sim.RideSpeed / ride.Speed, 0f, 1f) : 0f;
         bool engine = sim.Riding && sim.RidingSeconds > 0.8f;
+        if (sim.SceneSledHull >= 0)
+        {
+            // Heard from a window, a long way up: as loud as it is near.
+            sim.SnowmobileAt(0, out N.Vector3 sled, out _, out _);
+            _engineFar += (Nearness(N.Vector3.Distance(sled, sim.Player.Eye), SledHeardMetres) - _engineFar) * ease;
+            _player.SetLoop(Sounds.SnowmobileRun, _engineFar * SnowmobileVolume * _duck);
+            return;
+        }
+
         _idling += ((engine ? 1f - fast * 0.8f : 0f) - _idling) * ease;
         _running += ((engine ? MathF.Min(1f, fast * 1.4f) : 0f) - _running) * ease;
         _player.SetLoop(Sounds.SnowmobileIdle, _idling * SnowmobileVolume * _duck);
@@ -182,7 +194,7 @@ public sealed partial class SoundDirector
 
     private void HushEscape()
     {
-        _crowd = _idling = _running = _hornIn = 0f;
+        _crowd = _idling = _running = _hornIn = _engineFar = 0f;
         _cellsWereOpen = _boxWasMoving = false;
         _player.SetLoop(Sounds.Crowd, 0f);
         _player.SetLoop(Sounds.SnowmobileIdle, 0f);

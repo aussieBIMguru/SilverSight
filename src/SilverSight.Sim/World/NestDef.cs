@@ -301,6 +301,12 @@ public sealed record RadioCueDef(string Line)
     /// </summary>
     public float IntoLineBefore { get; init; }
 
+    /// <summary>
+    /// The id of a scene (<see cref="SceneDef"/>): said <see cref="AfterSeconds"/> into it, and at no other time. It waits for nobody: the
+    /// scene's own clock keeps its lines apart. Null for none.
+    /// </summary>
+    public string? InScene { get; init; }
+
     /// <summary>Who the subtitle says is speaking, in capitals, where it is not the player's own radio; null for "RADIO".</summary>
     public string? Caption { get; init; }
 

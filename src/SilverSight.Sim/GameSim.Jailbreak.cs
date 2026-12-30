@@ -45,7 +45,7 @@ public sealed partial class GameSim
         if (!CellsOpen)
         {
             CellsOpen = true;
-            Guards.RaiseAlarmAt(Player.Position, Player.Room, Events);
+            Guards.RaiseAlarmAt(def.AlarmAt ?? Player.Position, def.AlarmAt is Vector3 at ? Level.FindRoom(at + Vector3.UnitY * 0.5f) : Player.Room, Events);
             People.Panic(Player.Position);
         }
 

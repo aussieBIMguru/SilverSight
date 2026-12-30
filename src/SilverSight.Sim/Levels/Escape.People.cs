@@ -7,9 +7,9 @@ namespace SilverSight.Sim.Levels;
 // Every number is a first guess.
 public static partial class Escape
 {
-    private const float FaceNorth = 0f, FaceWest = 90f, FaceSouth = 180f, FaceEast = -90f;
+    internal const float FaceNorth = 0f, FaceWest = 90f, FaceSouth = 180f, FaceEast = -90f;
 
-    private const string FromSecret = "secret", FromCovert = "covert", Coat = "alpine_guard", OfficersCoat = "alpine_officer", Kept = "prisoner";
+    internal const string FromSecret = "secret", FromCovert = "covert", Coat = "alpine_guard", OfficersCoat = "alpine_officer", Kept = "prisoner";
 
     /// <summary>The two who walk the block, and are pulled down when it opens. The first has the gun you begin with.</summary>
     public static IReadOnlyList<string> Jailers { get; } = ["jailer.1", "jailer.2"];
@@ -18,15 +18,15 @@ public static partial class Escape
     public static IReadOnlyList<string> Prisoners { get; } = [.. Enumerable.Range(1, 7).SelectMany(cell => (string[])[$"kept.{cell}a", $"kept.{cell}b"])];
 
     /// <summary>The waves: who comes at you on each of the three walls, who follows you into the hall, who comes to the shed, and who meets you in the guard room.</summary>
-    private const int NorthParty = SiegeDef.FirstWave, EastParty = NorthParty + 1, SouthParty = NorthParty + 2, HallParty = NorthParty + 3, ShedParty = NorthParty + 4, KeepParty = NorthParty + 5;
+    internal const int NorthParty = SiegeDef.FirstWave, EastParty = NorthParty + 1, SouthParty = NorthParty + 2, HallParty = NorthParty + 3, ShedParty = NorthParty + 4, KeepParty = NorthParty + 5;
 
     /// <summary>The men on the walls, in the order they are looked at: two on the first, three on the second, two on the last.</summary>
     public static IReadOnlyList<string> Marks { get; } = ["wall.1", "wall.2", "wall.3", "wall.4", "wall.5", "wall.6", "wall.7"];
 
     /// <summary>How far off a noise can be for the garrison to leave where it stands, in metres: the whole castle is not in one room.</summary>
-    private const float Hears = 24f;
+    internal const float Hears = 24f;
 
-    private static void Man(LevelBuilder b, string id, string room, float x, float z, float yaw, GuardDef? guard = null, params (float X, float Z, float Yaw)[] round)
+    internal static void Man(LevelBuilder b, string id, string room, float x, float z, float yaw, GuardDef? guard = null, params (float X, float Z, float Yaw)[] round)
     {
         float y = b.RoomOf(room)?.FloorY ?? 0f;
         GuardDef def = guard ?? new GuardDef();
@@ -51,7 +51,7 @@ public static partial class Escape
     /// The jailers, up and down past the doors. They mind nothing until the doors go, and then it is too late. The box goes across between
     /// them, so the first has just been past yours, and the second has his back to it, when it does; RESCUE's walk the same round.
     /// </summary>
-    private static void BuildJailers(LevelBuilder b)
+    internal static void BuildJailers(LevelBuilder b)
     {
         GuardDef jailer = new() { Performs = true, Gun = "wren9" };
         Man(b, Jailers[0], Block, 12f, 11.4f, FaceWest, jailer, (2.4f, 11.4f, FaceEast));
@@ -59,7 +59,7 @@ public static partial class Escape
     }
 
     /// <summary>Everybody else's cells: two in each. Those across from you stand at the back, out of the way of the rope.</summary>
-    private static void BuildKept(LevelBuilder b)
+    internal static void BuildKept(LevelBuilder b)
     {
         for (int i = 0; i < OtherCells.Count; i++)
         {
@@ -72,7 +72,7 @@ public static partial class Escape
         }
     }
 
-    private static void BuildPeople(LevelBuilder b)
+    internal static void BuildPeople(LevelBuilder b)
     {
         BuildJailers(b);
         BuildKept(b);
@@ -98,7 +98,7 @@ public static partial class Escape
     /// <summary>The pads the prisoners run for.</summary>
     public static IReadOnlyList<string> CrowdGoes { get; } = ["crowd.1", "crowd.2"];
 
-    private static void BuildGarrison(LevelBuilder b)
+    internal static void BuildGarrison(LevelBuilder b)
     {
         GuardDef officer = new(GuardKind.Officer), secret = new() { From = FromSecret }, covert = new() { From = FromCovert };
 

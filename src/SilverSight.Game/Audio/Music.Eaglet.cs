@@ -11,7 +11,7 @@ namespace SilverSight.Game.Audio;
 //   Surge   hammer's own rhythm, three, three and two, knocking; one leap to the octave and then only down, and it breathes on the last beat.
 //   Charge  the same without the breath: quavers from end to end.
 // Each is two bars of four over D minor and A, so that Sparrow's can answer it or be played on top of it, and
-// each is left hanging without its last two notes, which FLEDGLING needs. Ours; they quote nobody's music.
+// each is left hanging without its last two notes, so that something may be left unfinished. Ours; they quote nobody's music.
 public static partial class Music
 {
     /// <summary>Whose riff a theme's tune carries.</summary>

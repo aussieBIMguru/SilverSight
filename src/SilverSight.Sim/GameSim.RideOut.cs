@@ -58,17 +58,20 @@ public sealed partial class GameSim
 
     private static readonly Vector3 LampColour = new(1.5f, 1.42f, 1.15f);
 
-    private LightBeam RideLamp()
+    /// <summary>How high somebody's eyes are on the machine, in metres: its lamp is measured from them. A first guess.</summary>
+    private const float SatEyeMetres = 1.25f;
+
+    private LightBeam RideLamp(Vector3 eye)
     {
         Vector3 ahead = new(-MathF.Sin(_rideYaw), 0f, -MathF.Cos(_rideYaw));
-        return new LightBeam(Player.Eye + ahead * LampAhead - Vector3.UnitY * 0.45f, Vector3.Normalize(ahead - Vector3.UnitY * LampDown), LampColour, LampMetres, MathF.Cos(LampDegrees * MathF.PI / 180f));
+        return new LightBeam(eye + ahead * LampAhead - Vector3.UnitY * 0.45f, Vector3.Normalize(ahead - Vector3.UnitY * LampDown), LampColour, LampMetres, MathF.Cos(LampDegrees * MathF.PI / 180f));
     }
 
     /// <summary>The rooms that lamp's light is drawn in: the one it is in, and those open to it and to them.</summary>
-    private void LightTheWay()
+    private void LightTheWay(int from)
     {
         TorchRooms.Clear();
-        TorchRooms.Add(Player.Room);
+        TorchRooms.Add(from);
         for (int i = 0; i < TorchRooms.Count && i < 6; i++)
         {
             foreach (int portal in Level.Rooms[TorchRooms[i]].Portals)
@@ -240,6 +243,16 @@ public sealed partial class GameSim
         return Vector3.Lerp(_wayLine[next - 1], _wayLine[next], length > 1e-4f ? Math.Clamp((metres - _wayMetres[next - 1]) / length, 0f, 1f) : 0f);
     }
 
+    /// <summary>Puts a machine where it has got to along the way, nose to where it is going. Returns the ground under its middle.</summary>
+    private Vector3 MoveSled(int hull)
+    {
+        Vector3 at = AlongWay(_rideAlong), ahead = AlongWay(_rideAlong + LooksAheadMetres) - at;
+        _rideYaw = MathF.Atan2(-ahead.X, -ahead.Z);
+        PropDef box = Level.Props[hull].Def;
+        State.PropShift[hull] = at - new Vector3((box.Min.X + box.Max.X) / 2f, box.Min.Y, (box.Min.Z + box.Max.Z) / 2f);
+        return at;
+    }
+
     private void RideOn(RideOutDef def, float stepSeconds)
     {
         RidingSeconds += stepSeconds;
@@ -250,18 +263,13 @@ public sealed partial class GameSim
             _rideAlong = MathF.Min(most, _rideAlong + _rideSpeed * stepSeconds);
         }
 
-        Vector3 at = AlongWay(_rideAlong), ahead = AlongWay(_rideAlong + LooksAheadMetres) - at;
-        _rideYaw = MathF.Atan2(-ahead.X, -ahead.Z);
-        int hull = PropNamed(def.Hull);
-        PropDef box = Level.Props[hull].Def;
-        State.PropShift[hull] = at - new Vector3((box.Min.X + box.Max.X) / 2f, box.Min.Y, (box.Min.Z + box.Max.Z) / 2f);
-
+        Vector3 at = MoveSled(PropNamed(def.Hull));
         Vector3 seat = at + new Vector3(MathF.Sin(_rideYaw), 0f, MathF.Cos(_rideYaw)) * SatBackMetres - Vector3.UnitY * SatLowerMetres;
         float on = Smooth(Math.Clamp(RidingSeconds / def.MountSeconds, 0f, 1f));
         Player.Fly(Level, Vector3.Lerp(_rideFrom, seat, on) - Player.Position, belowFloor: SatLowerMetres * 2f, straighten: StraightensSpeed * stepSeconds);
         RunDown(at);
         Player.TurnTowards(_rideYaw, RidePitch, RideTurnRadians * stepSeconds);
-        LightTheWay();
+        LightTheWay(Player.Room);
 
         while (_rideSaid < def.Lines.Length && RidingSeconds >= def.Lines[_rideSaid].At)
         {
@@ -289,6 +297,6 @@ public sealed partial class GameSim
         PropDef box = Level.Props[prop].Def;
         foot = new Vector3((box.Min.X + box.Max.X) / 2f, box.Min.Y, (box.Min.Z + box.Max.Z) / 2f) + State.PropShift[prop];
         wrecked = State.PropGone[prop];
-        yaw = Riding && box.Id == Level.Def.Mission?.RideOut?.Hull ? _rideYaw : yaw;
+        yaw = prop == SceneSledHull || (Riding && box.Id == Level.Def.Mission?.RideOut?.Hull) ? _rideYaw : yaw;
     }
 }

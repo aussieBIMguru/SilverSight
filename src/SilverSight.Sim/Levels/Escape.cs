@@ -34,6 +34,12 @@ public static partial class Escape
     /// <summary>The gantry's floor, and the roof over it and the passage; and how far back the open part of the cell across goes.</summary>
     public const float GantryY = 3.9f, GantryHead = 7f, WellZ = 16f;
 
+    /// <summary>A point in plan on the door at the gantry's west end, and how wide it is. Shut here, and only looked at.</summary>
+    public static readonly Vector2 GantryIn = new(0.35f, 16.6f);
+
+    /// <inheritdoc cref="GantryIn"/>
+    public const float GantryInWide = 1f;
+
     /// <summary>The three stretches of wall walk, in the order they are crossed.</summary>
     public static IReadOnlyList<string> Walls { get; } = [WallNorth, WallEast, WallSouth];
 
@@ -52,26 +58,26 @@ public static partial class Escape
     /// <summary>The light on a wall at night with snow on it, the snow in the air, and the light of a lamp and of a fire. First guesses.</summary>
     public static readonly Vector3 Night = new(0.25f, 0.29f, 0.39f);
 
-    private static readonly Vector3 SnowAir = new(0.1f, 0.12f, 0.17f), OldLamp = new(1.15f, 0.82f, 0.46f), ColdLamp = new(0.75f, 0.9f, 1.05f), FireLight = new(1.5f, 0.75f, 0.3f);
+    internal static readonly Vector3 SnowAir = new(0.1f, 0.12f, 0.17f), OldLamp = new(1.15f, 0.82f, 0.46f), ColdLamp = new(0.75f, 0.9f, 1.05f), FireLight = new(1.5f, 0.75f, 0.3f);
 
-    private static readonly RoomLook Dungeon = new("wall_stone", "cobbles", "wall_stone");
-    private static readonly RoomLook Works = new("wall_stone", "grating", "wall_stone");
-    private static readonly RoomLook Tiled = new("wall_tiles", "floor_tiles", "ceiling_plaster");
-    private static readonly RoomLook Ashlar = new("wall_ashlar", "cobbles", "oak_beams");
-    private static readonly RoomLook Rampart = new("wall_ashlar", "snow_path", "snow_fresh");
-    private static readonly RoomLook Frame = new("wall_ashlar", "cobbles", "wall_ashlar");
+    internal static readonly RoomLook Dungeon = new("wall_stone", "cobbles", "wall_stone");
+    internal static readonly RoomLook Works = new("wall_stone", "grating", "wall_stone");
+    internal static readonly RoomLook Tiled = new("wall_tiles", "floor_tiles", "ceiling_plaster");
+    internal static readonly RoomLook Ashlar = new("wall_ashlar", "cobbles", "oak_beams");
+    internal static readonly RoomLook Rampart = new("wall_ashlar", "snow_path", "snow_fresh");
+    internal static readonly RoomLook Frame = new("wall_ashlar", "cobbles", "wall_ashlar");
 
-    private static readonly DoorDef Oak = new(DoorKind.Swing, "door_oak", OpenSeconds: 0.6f);
-    private static readonly DoorDef Barred = new(DoorKind.Swing, "door_barred", 0.7f, 0f, Locked: true, Window: true);
+    internal static readonly DoorDef Oak = new(DoorKind.Swing, "door_oak", OpenSeconds: 0.6f);
+    internal static readonly DoorDef Barred = new(DoorKind.Swing, "door_barred", 0.7f, 0f, Locked: true, Window: true);
 
     /// <summary>Old stone with a lamp here and there.</summary>
-    private static RoomDef Indoors(RoomDef room) => room with
+    internal static RoomDef Indoors(RoomDef room) => room with
     {
         Ambient = new Vector3(0.17f, 0.17f, 0.2f), Fog = new FogDef(new Vector3(0.04f, 0.04f, 0.05f), 14f, 70f), TextureMetres = 2.6f, LightCell = 1.5f, Echo = 0.6f,
     };
 
     /// <summary>Under the sky, in the blizzard.</summary>
-    private static RoomDef Outside(RoomDef room) => room with { OpenSky = true, Ambient = Night, Fog = new FogDef(SnowAir, 6f, 48f), LightCell = 2f, SceneryCell = 6f, TextureMetres = 3f };
+    internal static RoomDef Outside(RoomDef room) => room with { OpenSky = true, Ambient = Night, Fog = new FogDef(SnowAir, 6f, 48f), LightCell = 2f, SceneryCell = 6f, TextureMetres = 3f };
 
     /// <summary>Builds the level. Any trouble the builder had is in <paramref name="problems"/>.</summary>
     public static LevelDef Build(out IReadOnlyList<string> problems)
@@ -107,7 +113,7 @@ public static partial class Escape
     /// <summary>Builds the level.</summary>
     public static LevelDef Build() => Build(out _);
 
-    private static void BuildCells(LevelBuilder b)
+    internal static void BuildCells(LevelBuilder b)
     {
         const float y = CellY, head = CellY + 3.2f;
         b.Box(Block, 0f, 10f, 30f, 14f, y, GantryHead, Dungeon, Indoors);
@@ -163,7 +169,7 @@ public static partial class Escape
     /// The gantry over the cells on the south side, open to the passage below it, and to the front of the cell across from yours. Nobody gets up to it
     /// here. RESCUE is played from it (R58).
     /// </summary>
-    private static void BuildGantry(LevelBuilder b)
+    internal static void BuildGantry(LevelBuilder b)
     {
         Func<RoomDef, RoomDef> railed = room => Indoors(room) with { RailTexture = "railing", RailHeight = 1.05f };
         b.Box(GantryWest, 1f, WellZ, 6f, 19f, GantryY, GantryHead, Works, railed);
@@ -178,7 +184,7 @@ public static partial class Escape
         b.Link(CellAcross, Gantry, fence: true);
     }
 
-    private static void BuildWalls(LevelBuilder b)
+    internal static void BuildWalls(LevelBuilder b)
     {
         const float y = WallY;
 
@@ -220,5 +226,5 @@ public static partial class Escape
     }
 
     /// <summary>The teeth along the walls: how wide, deep and high, and from the start of one to the next, in metres; and how high those on the side of the yard are.</summary>
-    private const float ToothWide = 1.2f, ToothDeep = 0.5f, ToothHigh = 1.85f, ToothGap = 2.5f, InnerToothHigh = 1.4f;
+    internal const float ToothWide = 1.2f, ToothDeep = 0.5f, ToothHigh = 1.85f, ToothGap = 2.5f, InnerToothHigh = 1.4f;
 }

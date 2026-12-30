@@ -622,6 +622,15 @@ public sealed record MissionDef(string Title)
     /// <summary>A machine the player rides out on, from their own eyes, at the end (ESCAPE). Null for none.</summary>
     public RideOutDef? RideOut { get; init; }
 
+    /// <summary>Scenes played from the player's own eyes, with the controls taken from them (RESCUE). Empty for none.</summary>
+    public SceneDef[] Scenes { get; init; } = [];
+
+    /// <summary>Somebody who runs for it while the player clears the way with a rifle (RESCUE). Null for nobody.</summary>
+    public WallRunDef? WallRun { get; init; }
+
+    /// <summary>For a mission in which nobody may live to say who the player is (RESCUE). Null for none.</summary>
+    public WitnessDef? Witness { get; init; }
+
     /// <summary>Somebody who fights beside the player (HAVEN). Null for nobody.</summary>
     public PartnerDef? Partner { get; init; }
 

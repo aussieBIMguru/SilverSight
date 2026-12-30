@@ -22,6 +22,9 @@ public sealed record JailbreakDef(string After, float AfterSeconds)
 
     /// <summary>Seconds after which he is down however far they have got: a crowd in a doorway must not leave an unarmed player to face him. A first guess.</summary>
     public float SurelySeconds { get; init; } = 4.5f;
+
+    /// <summary>Where the alarm sends everybody, or null for wherever the player is: nobody knows who it was at the board (RESCUE).</summary>
+    public Vector3? AlarmAt { get; init; }
 }
 
 /// <summary>One guard set upon by prisoners. Make him <see cref="GuardDef.Performs"/>, so that he minds nothing until it happens.</summary>

@@ -337,6 +337,12 @@ public sealed partial class GamePresenter : IDisposable
     public CameraPose PlayerCamera(GameSim sim, float alpha, float pendingYaw, float pendingPitch, out N.Vector2 crosshair)
     {
         crosshair = N.Vector2.Zero;
+        if (sim.InScene)
+        {
+            // Not theirs to turn: a look would be there for a moment, and gone at the next step.
+            pendingYaw = pendingPitch = 0f;
+        }
+
         if (sim.Aim.Aiming && sim.Weapons.Current is WeaponSlot slot)
         {
             (crosshair, pendingYaw, pendingPitch) = PlayerAim.ApplyLook(
@@ -357,6 +363,7 @@ public sealed partial class GamePresenter : IDisposable
             Eye = camera.Eye + sim.LeanOffset + sim.SeatOffset - N.Vector3.UnitY * (DeathDropMetres * fallen),
             Yaw = camera.Yaw + joltYaw,
             Pitch = camera.Pitch + _weapon.CameraKickRadians + DeathTipRadians * fallen + joltPitch,
+            Roll = sim.PreviousViewRoll + (sim.ViewRoll - sim.PreviousViewRoll) * alpha,
         };
     }
 
@@ -423,7 +430,7 @@ public sealed partial class GamePresenter : IDisposable
 
         _lines.Draw(_level.View, _level.Projection);
 
-        if (request.FirstPerson && !sim.Jumping && !sim.Boarded && !sim.RopingIn)
+        if (request.FirstPerson && !sim.Jumping && !sim.Boarded && !sim.RopingIn && !sim.InScene)
         {
             // The gun takes the light where the player stands: the room's, plus any beam he is caught in.
             N.Vector3 light = LightSampler.ForCharacter(sim.Level, sim.State, camera.Eye, camera.Room, out N.Vector3 towards);

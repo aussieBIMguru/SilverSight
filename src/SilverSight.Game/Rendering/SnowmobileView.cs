@@ -59,6 +59,7 @@ public sealed class SnowmobileView : IDisposable
     /// <summary>Takes from the sim where each is. Called before every redraw.</summary>
     public void Read(GameSim sim)
     {
+        string? sentOff = sim.SceneSledHull >= 0 ? sim.Level.Props[sim.SceneSledHull].Def.Id : null;
         for (int i = _standing; i < _now.Length; i++)
         {
             SledSeen sled = sim.SledAt(i - _standing);
@@ -68,7 +69,7 @@ public sealed class SnowmobileView : IDisposable
         for (int i = 0; i < _standing; i++)
         {
             sim.SnowmobileAt(i, out N.Vector3 foot, out float yaw, out bool wrecked);
-            _now[i] = new Now(foot, yaw, wrecked, sim.Riding && sim.RideSpeed > 0f && sim.Level.Def.Snowmobiles[i].Hull == sim.Level.Def.Mission?.RideOut?.Hull);
+            _now[i] = new Now(foot, yaw, wrecked, sim.Riding && sim.RideSpeed > 0f && sim.Level.Def.Snowmobiles[i].Hull == sim.Level.Def.Mission?.RideOut?.Hull, Shakes: sentOff == sim.Level.Def.Snowmobiles[i].Hull);
         }
     }
 

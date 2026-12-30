@@ -13,7 +13,25 @@ namespace SilverSight.Game.Rendering;
 /// <param name="Yaw">Turn in radians; positive is left, 0 faces −Z.</param>
 /// <param name="Pitch">Tilt in radians; positive is up.</param>
 /// <param name="Room">The room the eye is in, or −1 outside the level.</param>
-public readonly record struct CameraPose(N.Vector3 Eye, float Yaw, float Pitch, int Room);
+/// <param name="Roll">How far over on its side it is, in radians: half a turn is upside down (RESCUE).</param>
+public readonly record struct CameraPose(N.Vector3 Eye, float Yaw, float Pitch, int Room, float Roll = 0f)
+{
+    /// <summary>Which way is up in the picture.</summary>
+    public N.Vector3 Up
+    {
+        get
+        {
+            if (Roll == 0f)
+            {
+                return N.Vector3.UnitY;
+            }
+
+            N.Vector3 right = new(MathF.Cos(Yaw), 0f, -MathF.Sin(Yaw));
+            N.Vector3 up = N.Vector3.Cross(right, Sim.Player.Spectator.Forward(Yaw, Pitch));
+            return up * MathF.Cos(Roll) + right * MathF.Sin(Roll);
+        }
+    }
+}
 
 /// <summary>
 /// Draws a level: builds each room's mesh from the level data with its light baked in, then each redraw
@@ -324,7 +342,7 @@ public sealed class LevelView : IDisposable
     {
         Span<ShaderLight> reaching = stackalloc ShaderLight[WorldEffect.MaxLights];
         N.Vector3 forward = Sim.Player.Spectator.Forward(camera.Yaw, camera.Pitch);
-        N.Matrix4x4 view = N.Matrix4x4.CreateLookAt(camera.Eye, camera.Eye + forward, N.Vector3.UnitY);
+        N.Matrix4x4 view = N.Matrix4x4.CreateLookAt(camera.Eye, camera.Eye + forward, camera.Up);
         N.Matrix4x4 projection = N.Matrix4x4.CreatePerspectiveFieldOfView(
             MathHelper.ToRadians(Math.Clamp(fieldOfViewDegrees, 2f, 120f)), target.Aspect, NearPlane, FarPlane);
         View = view.ToXna();

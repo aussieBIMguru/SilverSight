@@ -21,7 +21,7 @@ public static partial class Cases
 #endif
 
     /// <summary>Act Two's bonus file, sealed until its last case is closed.</summary>
-    public const string FledglingId = "act2.fledgling";
+    public const string RescueId = "act2.rescue";
 
     /// <summary>
     /// Act Two, in order. Its ids are names and never numbers, so they hold whatever the order becomes
@@ -47,8 +47,8 @@ public static partial class Cases
         Second(16, "Haven", "The last door") with { Level = Haven.Bay },
     ];
 
-    /// <summary>Act Two's bonus file. Not built.</summary>
-    public static CaseEntry Fledgling { get; } = new(FledglingId, CaseSource.Campaign, 0, "Fledgling", "Before any of it") { Act = 2 };
+    /// <summary>Act Two's bonus file: ESCAPE's night again, from the other side of the door (R58).</summary>
+    public static CaseEntry Rescue { get; } = new(RescueId, CaseSource.Campaign, 0, "Rescue", "The same castle, the same night") { Act = 2 };
 
     /// <summary>Act Two's story so far: a folder that is read, not played.</summary>
     public static CaseEntry StoryTwo { get; } = new("act2.story", CaseSource.Story, 0, "The Story", "What is known so far") { Act = 2 };

@@ -164,6 +164,12 @@ public sealed partial class GameSim
                 }
             }
 
+            bool inScene = cue.InScene is not null && Scene?.Id == cue.InScene && SceneSeconds >= cue.AfterSeconds;
+            if (cue.InScene is not null && !inScene)
+            {
+                continue;
+            }
+
             // Once a clock has run out with last words of its own, nothing else is said.
             bool lastWord = cue.WhenClockOut is string ranOut && ClockPhaseOf(ranOut) == ClockPhase.RanOut;
             if (lastWord ? cue.AfterSeconds > 0f && !ClockOutFor(cue.WhenClockOut!, cue.AfterSeconds) : cue.WhenClockOut is not null || LastWordsBeingSaid)
@@ -193,13 +199,13 @@ public sealed partial class GameSim
             }
 
             // A loudspeaker doesn't wait for everything there is to be said, but it does let whoever is speaking finish.
-            if ((lastWord && !LastWordsMayBeSaid()) || (cue.Loudspeaker ? SomebodyIsSpeaking(cues) : Seconds < _cueQuietUntil && !cue.CutsIn && !cue.Follows && !lastWord))
+            if ((lastWord && !LastWordsMayBeSaid()) || (cue.Loudspeaker ? SomebodyIsSpeaking(cues) : Seconds < _cueQuietUntil && !cue.CutsIn && !cue.Follows && !inScene && !lastWord))
             {
                 continue;
             }
 
             bool inBox = cue.Box.Length == 4 && Player.Position.X >= cue.Box[0] && Player.Position.Z >= cue.Box[1] && Player.Position.X <= cue.Box[2] && Player.Position.Z <= cue.Box[3];
-            bool now = lastWord || (cue.WhenClockLeft is string counting ? ClockPhaseOf(counting) == ClockPhase.Running && ClockLeft(counting) <= cue.ClockSeconds : cue.Follows ? i > 0 && _cueSaid[i - 1] : cue.WhenHelicopterDown is string fell ? HelicopterIndex(fell) is >= 0 and int down && HelicopterDoing(down) is HelicopterStage.Sinking or HelicopterStage.Down : cue.WhenPlaneRolls ? PlaneRolling : cue.WhenFallen ? FellBefore(cue.AfterSeconds) : cue.WhenHelicopterFights is string fights ? HelicopterIndex(fights) is >= 0 and int fighting && HelicopterDoing(fighting) == HelicopterStage.Attacking : cue.WhenHelicopter is string craft ? HelicopterIndex(craft) is >= 0 and int flight && HelicopterDoing(flight) != HelicopterStage.Waiting : cue.WhileHelicopter ? HelicopterWorthARocket : cue.WhenTaken is string picked ? IsTaken(picked) : cue.WhenHarmed ? Mission.Stats.CiviliansHarmed > 0 : cue.WhenDone is string finished ? HasReached(finished, cue.DoneCount) :cue.WhenDown is string who ? IsDown(who) : inBox || Array.IndexOf(cue.Rooms, room) >= 0);
+            bool now = lastWord || inScene || (cue.WhenClockLeft is string counting ? ClockPhaseOf(counting) == ClockPhase.Running && ClockLeft(counting) <= cue.ClockSeconds : cue.Follows ? i > 0 && _cueSaid[i - 1] : cue.WhenHelicopterDown is string fell ? HelicopterIndex(fell) is >= 0 and int down && HelicopterDoing(down) is HelicopterStage.Sinking or HelicopterStage.Down : cue.WhenPlaneRolls ? PlaneRolling : cue.WhenFallen ? FellBefore(cue.AfterSeconds) : cue.WhenHelicopterFights is string fights ? HelicopterIndex(fights) is >= 0 and int fighting && HelicopterDoing(fighting) == HelicopterStage.Attacking : cue.WhenHelicopter is string craft ? HelicopterIndex(craft) is >= 0 and int flight && HelicopterDoing(flight) != HelicopterStage.Waiting : cue.WhileHelicopter ? HelicopterWorthARocket : cue.WhenTaken is string picked ? IsTaken(picked) : cue.WhenHarmed ? Mission.Stats.CiviliansHarmed > 0 : cue.WhenDone is string finished ? HasReached(finished, cue.DoneCount) :cue.WhenDown is string who ? IsDown(who) : inBox || Array.IndexOf(cue.Rooms, room) >= 0);
             if (!now || Seconds < cue.NotBefore || (!cue.Seen && !Mission.RadioUp && cue.Voice is null))
             {
                 continue;

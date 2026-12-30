@@ -32,7 +32,7 @@ public sealed record CaseEntry(string Id, CaseSource Source, int Number, string 
     public int Act { get; init; } = 1;
 
     /// <summary>True for an act's bonus file, sealed until the act's last case is closed.</summary>
-    public bool Bonus => Id is Cases.RigId or Cases.FledglingId;
+    public bool Bonus => Id is Cases.RigId or Cases.RescueId;
 
     /// <summary>True if there is a level to play.</summary>
     public bool Built => Source != CaseSource.Campaign || Level is not null;
@@ -107,7 +107,7 @@ public static partial class Cases
     {
         if (act == 2)
         {
-            return [.. ActTwo, Fledgling, StoryTwo];
+            return [.. ActTwo, Rescue, StoryTwo];
         }
 
         List<CaseEntry> all = [.. Campaign, Rig, Story];

@@ -23,28 +23,34 @@ public static partial class Escape
     /// <summary>How long, wide and high one is.</summary>
     private const float SledLong = 2.8f, SledWide = 1.1f, SledHigh = 1.1f;
 
-    private static SnowmobileDef[] Snowmobiles => [.. ((string[])[OwnSled, .. OtherSleds]).Select(hull => new SnowmobileDef(hull, FaceWest))];
+    internal static SnowmobileDef[] Snowmobiles => [.. ((string[])[OwnSled, .. OtherSleds]).Select(hull => new SnowmobileDef(hull, FaceWest))];
 
     /// <summary>The way out: through the big door, across the forecourt, and off down the road. A first guess.</summary>
-    private static Vector3[] WayOut { get; } =
+    internal static Vector3[] WayOut { get; } =
     [
         new(-8f, ShedY, 86f), new(-22f, ShedY, 86f), new(-48f, ShedY, 89f), new(-80f, ShedY, 84f), new(-124f, ShedY, 91f), new(-170f, ShedY, 83f), new(-226f, ShedY, 88f),
     ];
 
-    private static readonly RoomLook Panelled = new("wall_panelled", "floor_planks", "oak_beams");
-    private static readonly RoomLook Great = new("wall_ashlar", "limestone_floor", "oak_beams");
-    private static readonly RoomLook Plain = new("stucco", "floor_planks", "ceiling_plaster");
-    private static readonly RoomLook Garage = new("works_wall", "concrete_floor", "shed_iron");
-    private static readonly RoomLook Snowfield = new("rock_snow", "snow_path", "snow_fresh");
+    internal static readonly RoomLook Panelled = new("wall_panelled", "floor_planks", "oak_beams");
+    internal static readonly RoomLook Great = new("wall_ashlar", "limestone_floor", "oak_beams");
+    internal static readonly RoomLook Plain = new("stucco", "floor_planks", "ceiling_plaster");
+    internal static readonly RoomLook Garage = new("works_wall", "concrete_floor", "shed_iron");
+    internal static readonly RoomLook Snowfield = new("rock_snow", "snow_path", "snow_fresh");
 
-    private static void BuildKeep(LevelBuilder b)
+    /// <summary>The guard room straight off the last of the walls: two of the men on it come out of there, in RESCUE as well.</summary>
+    internal static void BuildGuardRoom(LevelBuilder b)
+    {
+        b.Box(GuardRoom, 43f, 50f, 53f, 60f, WallY, WallY + 3.4f, Panelled, Indoors);
+        b.Doorway(WallSouth, GuardRoom, KeepDoor, 1.6f, 2.4f, Frame, Oak);
+    }
+
+    internal static void BuildKeep(LevelBuilder b)
     {
         const float up = WallY, down = CellY, low = ChapelY;
 
-        // The upper floor: a guard room straight off the wall, and a gallery the length of the keep.
-        b.Box(GuardRoom, 43f, 50f, 53f, 60f, up, up + 3.4f, Panelled, Indoors);
+        // The upper floor: the guard room, and a gallery the length of the keep.
+        BuildGuardRoom(b);
         b.Box(Gallery, 37f, 24f, 42.7f, 60f, up, up + 4.2f, Panelled, Indoors);
-        b.Doorway(WallSouth, GuardRoom, KeepDoor, 1.6f, 2.4f, Frame, Oak);
         b.Doorway(GuardRoom, Gallery, new Vector2(42.85f, 57f), 1.8f, 2.5f, Frame, Oak);
 
         // Down into the great hall by its own stair.
@@ -76,7 +82,7 @@ public static partial class Escape
         b.Doorway(StoreWay, Store, new Vector2(20.15f, 64.2f), 1.4f, 2.3f, Frame, Oak);
     }
 
-    private static void BuildShed(LevelBuilder b)
+    internal static void BuildShed(LevelBuilder b)
     {
         const float y = ShedY;
         IReadOnlyList<string> stair = b.Steps("shed.stair", new Vector2(6f, 70.3f), Vector2.UnitY, Vector2.UnitX, 3f, 20, 0.3f, ChapelY, -0.2f, ChapelY + 3f, Ashlar, Indoors);
@@ -84,10 +90,8 @@ public static partial class Escape
         b.Doorway(Drying, stair[0], new Vector2(7.5f, 70.15f), 1.6f, 2.4f, Frame, Oak);
         b.Doorway(stair[^1], Shed, new Vector2(7.5f, 76.45f), 2f, 2.6f, Frame);
 
-        b.Box(Forecourt, -60f, 70f, -16.3f, 102f, y, y + 7f, Snowfield, Outside);
-        b.Box(Road, -244f, 74f, -60f, 98f, y, y + 7f, Snowfield, room => Outside(room) with { LightCell = 6f });
+        BuildRoad(b);
         b.Doorway(Shed, Forecourt, GarageDoor, 5f, 3.4f, Frame, new DoorDef(DoorKind.Lift, "hazard_door", 3f, 0f, Locked: true));
-        b.Link(Forecourt, Road);
 
         // Four of them, well apart: one going up must not take the next with it. Yours is the one with a clear run at the door.
         Sled(b, OwnSled, -8f, 86f, burns: false);
@@ -96,6 +100,14 @@ public static partial class Escape
         Sled(b, OtherSleds[2], 6f, 91f, burns: true);
     }
 
-    private static void Sled(LevelBuilder b, string id, float x, float z, bool burns) =>
+    /// <summary>The forecourt, and the road away from it. RESCUE looks down on both from a window.</summary>
+    internal static void BuildRoad(LevelBuilder b)
+    {
+        b.Box(Forecourt, -60f, 70f, -16.3f, 102f, ShedY, ShedY + 7f, Snowfield, Outside);
+        b.Box(Road, -244f, 74f, -60f, 98f, ShedY, ShedY + 7f, Snowfield, room => Outside(room) with { LightCell = 6f });
+        b.Link(Forecourt, Road);
+    }
+
+    internal static void Sled(LevelBuilder b, string id, float x, float z, bool burns) =>
         b.Add(new PropDef(id, Shed, new Vector3(x - SledLong / 2f, ShedY, z - SledWide / 2f), new Vector3(x + SledLong / 2f, ShedY + SledHigh, z + SledWide / 2f), "plant_yellow", 1f, Explosive: burns));
 }

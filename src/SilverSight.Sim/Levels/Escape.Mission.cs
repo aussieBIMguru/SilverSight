@@ -42,7 +42,7 @@ public static partial class Escape
     /// Sparrow, let down head first behind the window across from yours for whoever is looking (R58): there first at the height of the window, then down at the
     /// slot when the box goes under, and drawn up again; at the board over the cells while they are opened; and gone along the gantry.
     /// </summary>
-    private static HangingDef Hanging => new(OnRope, new Vector2(CellDoor.X, 15.05f), [new(8f, 5f), new(10f, HeadAtWindow), new(14.5f, HeadAtWindow), new(16f, HeadAtSlot), new(QuietSeconds + 0.7f, HeadAtSlot), new(QuietSeconds + 2.7f, 5f)])
+    internal static HangingDef Hanging => new(OnRope, new Vector2(CellDoor.X, 15.05f), [new(8f, 5f), new(10f, HeadAtWindow), new(14.5f, HeadAtWindow), new(16f, HeadAtSlot), new(QuietSeconds + 0.7f, HeadAtSlot), new(QuietSeconds + 2.7f, 5f)])
     {
         Rope = Rope, YawDegrees = FaceNorth, Board = new Vector3(BoardAt.X, GantryY, BoardAt.Y + 0.6f), BoardYawDegrees = FaceNorth,
         Way = [new(29f, 17f), new(32.2f, 17f), new(32.6f, 18f)],
@@ -55,7 +55,7 @@ public static partial class Escape
     public static readonly Vector2 BoardAt = new(12.5f, 14.4f);
 
     /// <summary>Where the box stops, in the cell.</summary>
-    private static readonly Vector3 ParcelAt = new(3.5f, CellY, 8.5f);
+    internal static readonly Vector3 ParcelAt = new(3.5f, CellY, 8.5f);
 
     /// <summary>
     /// How well they shoot here, against the usual, with one vest in the place; the hardest clearance has none and its own number. The
@@ -63,9 +63,9 @@ public static partial class Escape
     /// </summary>
     public const float GuardsAimScale = 0.42f, HardestAimScale = 0.54f, WallAim = 0.13f;
 
-    private static MoverDef Parcel => new(Box, ParcelSeconds) { From = new Vector3(0f, 0f, 6.1f), AtSeconds = QuietSeconds, BringsDevices = [Earpiece] };
+    internal static MoverDef Parcel => new(Box, ParcelSeconds) { From = new Vector3(0f, 0f, 6.1f), AtSeconds = QuietSeconds, BringsDevices = [Earpiece] };
 
-    private static void BuildThings(LevelBuilder b)
+    internal static void BuildThings(LevelBuilder b)
     {
         b.Scenery(Box + ".tin", Cell, ParcelAt + new Vector3(-0.17f, 0f, -0.12f), ParcelAt + new Vector3(0.17f, 0.1f, 0.12f), "gun_silver", 0.5f);
         b.Device(new DeviceDef
@@ -93,28 +93,28 @@ public static partial class Escape
     }
 
     /// <summary>Sparrow, through something that makes it nobody's voice.</summary>
-    private static RadioCueDef Sparrow(string line) => new(line) { Voice = Underworks.SparrowRadio, Caption = "SPARROW" };
+    internal static RadioCueDef Sparrow(string line) => new(line) { Voice = Underworks.SparrowRadio, Caption = "SPARROW" };
 
     /// <summary>What you see for yourself: words on the screen, and nobody's voice.</summary>
-    private static RadioCueDef Seen(string line) => new(line) { Seen = true };
+    internal static RadioCueDef Seen(string line) => new(line) { Seen = true };
 
     /// <summary>What is said before there is a name to put to it.</summary>
-    private static RadioCueDef Unknown(string line) => Sparrow(line) with { Caption = "UNKNOWN" };
+    internal static RadioCueDef Unknown(string line) => Sparrow(line) with { Caption = "UNKNOWN" };
 
     /// <summary>
     /// A word for each mark on the walls, in the order they are made. None names a man or a place, since who is next depends on the player.
     /// Whole sentences: the speech program babbles for seconds over one or two words on their own.
     /// </summary>
-    private static readonly string[] MarkLines =
+    internal static readonly string[] MarkLines =
     [
         "There's a mark on the first one.", "And a mark on the next.", "I've put a mark on another one.", "That one is marked as well.",
         "Another mark, so keep going.", "I've marked one more for you.", "That's a mark on the last of them.",
     ];
 
-    private const string PlansTaken = "Take those. It's where they run the whole thing from. Somebody at home will want the address.", DoorsUp = "That's the doors. Now the keys, and don't be long about it.",
+    internal const string PlansTaken = "Take those. It's where they run the whole thing from. Somebody at home will want the address.", DoorsUp = "That's the doors. Now the keys, and don't be long about it.",
         SledsDone = "Good, nobody follows a fire very far.", NobodyKnows = "They think I'm one of theirs. Leave it that way, even at home.", Secret = "A secret between spies, until the time is right.";
 
-    private static RadioCueDef[] Cues =>
+    internal static RadioCueDef[] Cues =>
     [
         // For whoever was at the window, or asleep.
         Seen("SOMETHING HAS COME UNDER THE DOOR") with { Rooms = [Cell], NotBefore = QuietSeconds + ParcelSeconds + UnseenSeconds, UnlessDone = "earpiece" },
@@ -135,7 +135,7 @@ public static partial class Escape
         .. ((string[])[.. MarkLines, PlansTaken, DoorsUp, SledsDone, NobodyKnows, Secret]).Distinct().Select(Sparrow),
     ];
 
-    private static MissionDef Mission() => new("Escape")
+    internal static MissionDef Mission() => new("Escape")
     {
         Place = "A Meridian site, whereabouts unknown",
         When = "Present day. 0210 hours",

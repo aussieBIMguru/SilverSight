@@ -7,7 +7,7 @@ namespace SilverSight.Sim.Levels;
 public static partial class Escape
 {
     /// <summary>Puts things in one room: places are the world's own X and Z, heights above its floor.</summary>
-    private sealed class Fitter(LevelBuilder b, string room)
+    internal sealed class Fitter(LevelBuilder b, string room)
     {
         private readonly RoomDef _room = b.RoomOf(room) ?? throw new InvalidOperationException($"no room '{room}' to furnish");
         private int _count;
@@ -118,16 +118,22 @@ public static partial class Escape
         }
     }
 
-    private static void Furnish(LevelBuilder b)
+    internal static void Furnish(LevelBuilder b)
     {
         FurnishCells(b);
+
+        // The rope is put where it is while whoever is on it has no height at all, and is drawn by itself, since it comes and goes. And the
+        // two doors at the ends of the gantry, which nobody comes to here: RESCUE goes in by one and out by the other.
+        b.Staged(Rope, CellAcross, new Vector3(CellDoor.X - 0.02f, 1.75f, 15.03f), new Vector3(CellDoor.X + 0.02f, 7f, 15.07f), "gun_black", 0.5f);
+        new Fitter(b, GantryWest).Hang(LevelBuilder.West, GantryIn.Y, GantryInWide, 0f, 2.2f, "door_oak", 2.2f);
+        new Fitter(b, GantryOut).Hang(LevelBuilder.East, 16.4f, 1.6f, 0f, 2.3f, "door_frame", 2.3f);
         FurnishWalls(b);
         FurnishKeep(b);
         FurnishBelow(b);
         FurnishOutside(b);
     }
 
-    private static void FurnishCells(LevelBuilder b)
+    internal static void FurnishCells(LevelBuilder b)
     {
         // Yours: a cot, a bucket, somebody else's scratches on the wall, and what light comes in with the snow.
         new Fitter(b, Cell).Solid(1.02f, 6f, 1.95f, 8f, 0.42f, "blanket", 1f).Show(1.1f, 6.06f, 1.86f, 6.44f, 0.42f, 0.52f, "cloth_white", 0.6f).Solid(5.35f, 5.15f, 5.7f, 5.5f, 0.32f, "gun_steel", 0.5f)
@@ -162,19 +168,16 @@ public static partial class Escape
     }
 
     /// <summary>The gantry: its rails, the board that works the cells, and light enough to see who is on it.</summary>
-    private static void FurnishGantry(LevelBuilder b)
+    internal static void FurnishGantry(LevelBuilder b)
     {
         new Fitter(b, Gantry).Show(6f, 13.9f, 30f, 14.02f, -0.35f, 0f, "metal_panel", 1f).Solid(BoardAt.X - 0.9f, 14.1f, BoardAt.X + 0.9f, 14.6f, 1f, "console", 1f).Show(BoardAt.X - 0.75f, 14.25f, BoardAt.X - 0.6f, 14.35f, 1f, 1.06f, "lamp_red_glow", 0.4f)
             .Show(BoardAt.X + 0.6f, 14.25f, BoardAt.X + 0.75f, 14.35f, 1f, 1.06f, "lamp_red_glow", 0.4f).Glow(BoardAt.X, 1.6f, 15.4f, new Vector3(0.55f, 0.75f, 0.6f), 4f).HungLamp(OldLamp, 6.5f, 2.5f, (9f, 16.8f), (21f, 16.8f), (28f, 16.8f))
             .Solid(17f, 18.2f, 19.4f, 18.98f, 1.9f, "lockers", 1.9f).Solid(24f, 18.3f, 25.2f, 18.98f, 0.9f, "crate_metal", 0.9f);
         new Fitter(b, GantryWest).Show(1f, WellZ - 0.1f, 6f, WellZ + 0.02f, -0.6f, 0f, "metal_panel", 1f).Solid(1.1f, 17.2f, 1.9f, 18.8f, 1.1f, "crate_metal", 1.1f).HungLamp(OldLamp, 5f, 2.5f, (3.4f, 17.6f));
         new Fitter(b, GantryOut).HungLamp(OldLamp, 5f, 2.5f, (32f, 16.4f));
-
-        // The rope is put where it is while whoever is on it has no height at all, and is drawn by itself, since it comes and goes.
-        b.Staged(Rope, CellAcross, new Vector3(CellDoor.X - 0.02f, 1.75f, 15.03f), new Vector3(CellDoor.X + 0.02f, 7f, 15.07f), "gun_black", 0.5f);
     }
 
-    private static void FurnishWalls(LevelBuilder b)
+    internal static void FurnishWalls(LevelBuilder b)
     {
         // A lantern over each way in and out, which is what you run from and to.
         new Fitter(b, WallNorth).Glow(54.2f, 2.7f, 7.2f, OldLamp, 8f).Hang(LevelBuilder.West, 7.2f, 0.26f, 2.6f, 2.95f, "lamp_glow").Glow(92.4f, 3.1f, 7.2f, OldLamp, 10f).Hang(LevelBuilder.East, 7.2f, 0.26f, 3f, 3.35f, "lamp_glow");
@@ -188,7 +191,7 @@ public static partial class Escape
     private static readonly string[] Folded = ["cloth_white", "blanket", "cloth_white", "cloth_grey"];
 
     /// <summary>A long shelf of folded sheets and blankets against a wall, facing north or south.</summary>
-    private static void LinenShelf(Fitter room, float x0, float x1, float z0, float z1, bool facesSouth)
+    internal static void LinenShelf(Fitter room, float x0, float x1, float z0, float z1, bool facesSouth)
     {
         const float board = 0.55f, deep = 0.12f;
         room.Solid(x0, facesSouth ? z0 : z0 + deep, x1, facesSouth ? z1 - deep : z1, 2.2f, "oak_beams", 1.4f);
@@ -205,7 +208,7 @@ public static partial class Escape
         }
     }
 
-    private static void FurnishKeep(LevelBuilder b)
+    internal static void FurnishKeep(LevelBuilder b)
     {
         // The guard room: a fire, a table with a hand of something left on it, and the register nobody meant you to see.
         new Fitter(b, GuardRoom).Show(46.6f, 50f, 49.4f, 50.3f, 0f, 1.9f, "wall_stone", 1.4f).Show(47.2f, 50.3f, 48.8f, 50.34f, 0.1f, 1.2f, "flame_glow", 1.2f).Glow(48f, 1f, 51f, FireLight, 9f).Table(45.6f, 53.2f, 48.2f, 54.4f, "papers_loose")
@@ -248,7 +251,7 @@ public static partial class Escape
             .Lamp(OldLamp, 8f, (14f, 53f)).Show(13f, 52.9f, 15f, 53.1f, 1.9f, 2.02f, "lamp_glow", 1f).Glow(14f, 1.75f, 53f, new Vector3(1.1f, 0.9f, 0.6f), 4.5f).Beacon(10f, 3.3f, 49f);
     }
 
-    private static void FurnishBelow(LevelBuilder b)
+    internal static void FurnishBelow(LevelBuilder b)
     {
         // The chapel: racks where the pews were, and the desk that works the doors where the altar was.
         Fitter chapel = new Fitter(b, Chapel).Rack(-7f, 43.4f, 48f).Rack(-12.9f, 43.4f, 48f).Rack(-7f, 52.8f, 57f).Rack(-16.4f, 51.6f, 54f).Solid(-19.98f, 47.4f, -19.1f, 52.6f, 0.95f, "console", 1f).Show(-19.96f, 47.6f, -19.9f, 49.2f, 1.3f, 2.3f, "monitors", 1.6f)

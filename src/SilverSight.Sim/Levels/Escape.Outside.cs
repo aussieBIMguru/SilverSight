@@ -7,9 +7,20 @@ namespace SilverSight.Sim.Levels;
 public static partial class Escape
 {
     /// <summary>The bottom of the yard inside the walls, and how high the keep stands over it.</summary>
-    private const float YardY = -9f, KeepTop = 21f;
+    internal const float YardY = -9f, KeepTop = 21f;
 
-    private static void FurnishOutside(LevelBuilder b)
+    internal static void FurnishOutside(LevelBuilder b)
+    {
+        FurnishYard(b);
+        FurnishKeepFace(b);
+
+        // The parapet nobody has a light on. That is where it is done from.
+        FurnishParapet(b);
+        FurnishRoad(b);
+    }
+
+    /// <summary>What the walls stand on, the yard they go round, and the turrets at its corners.</summary>
+    internal static void FurnishYard(LevelBuilder b)
     {
         int count = 0;
         void Block(string room, float x0, float z0, float x1, float z1, float y0, float y1, string texture, float metres = 3f) =>
@@ -39,8 +50,15 @@ public static partial class Escape
             Block(walk, x0 + 0.8f, z0 + 0.8f, x1 - 0.8f, z1 - 0.8f, top + 2.8f, top + 5f, "roof_slate");
             Block(walk, x0 + 2.4f, z0 + 2.4f, x1 - 2.4f, z1 - 2.4f, top + 5f, top + 7f, "roof_slate");
         }
+    }
 
-        // The keep, whose face is the west side of the yard: some of its windows lit, and nobody looking out of them.
+    /// <summary>The keep, whose face is the west side of the yard: some of its windows lit, and nobody looking out of them. RESCUE stands on it, and sees none of it.</summary>
+    internal static void FurnishKeepFace(LevelBuilder b)
+    {
+        int count = 0;
+        void Block(string room, float x0, float z0, float x1, float z1, float y0, float y1, string texture, float metres = 3f) =>
+            b.Scenery($"keep.face.{++count}", room, new Vector3(x0, y0, z0), new Vector3(x1, y1, z1), texture, metres);
+
         Block(WallNorth, 53.02f, 9.1f, 53.26f, 54.1f, YardY, KeepTop, "wall_ashlar", 4f);
         Block(WallNorth, 53.02f, 2f, 53.26f, 9.1f, WallY + 5.02f, KeepTop, "wall_ashlar", 4f);
         Block(WallSouth, 53.02f, 54.1f, 53.26f, 62f, WallY + 5.02f, KeepTop, "wall_ashlar", 4f);
@@ -55,20 +73,16 @@ public static partial class Escape
                 Block(WallNorth, 53.26f, z - 0.15f, 53.5f, z + 1.05f, y - 0.16f, y, "snow_fresh", 1f);
             }
         }
-
-        // The parapet nobody has a light on. That is where it is done from.
-        FurnishParapet(b);
-        FurnishRoad(b);
     }
 
     /// <summary>Where the parapet runs along the keep's face, and where the middle of it comes further out, along Z.</summary>
     public const float ParapetNorth = 16f, ParapetSouth = 48f, NestNorth = 29f, NestSouth = 35f;
 
     /// <summary>How thick the stone round the parapet is, and how high it stands: low enough at the middle to shoot over.</summary>
-    private const float ParapetThick = 0.35f, ParapetHigh = 1.05f;
+    internal const float ParapetThick = 0.35f, ParapetHigh = 1.05f;
 
     /// <summary>The parapet as it is seen from below: its floor, what holds it up, and the stone round it. What stands on it is RESCUE's.</summary>
-    private static void FurnishParapet(LevelBuilder b)
+    internal static void FurnishParapet(LevelBuilder b)
     {
         int count = 0;
         void Stone(float x0, float z0, float x1, float z1, float from, float to, string texture = "wall_ashlar") =>
@@ -102,7 +116,7 @@ public static partial class Escape
     }
 
     /// <summary>The way out: a lamp over the shed's door, posts with reflectors down both sides, and trees standing in the snow.</summary>
-    private static void FurnishRoad(LevelBuilder b)
+    internal static void FurnishRoad(LevelBuilder b)
     {
         new Fitter(b, Forecourt).Glow(-18f, 4f, 86f, ColdLamp, 13f).Show(-16.7f, 85.6f, -16.3f, 86.4f, 3.8f, 4.1f, "lamp_white_glow", 0.8f).Solid(-24f, 76f, -21.6f, 78f, 1.2f, "snow_fresh", 2f).Solid(-34f, 95f, -30.6f, 98f, 1.4f, "snow_fresh", 2f);
         int count = 0;
