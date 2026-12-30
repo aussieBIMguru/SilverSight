@@ -198,7 +198,7 @@ public sealed partial class GameSim
     {
         for (int i = 0; i < DroneGunDefs.Length; i++)
         {
-            if (Array.IndexOf(job.DroneGuns, DroneGunDefs[i].Id) >= 0 && DroneGuns[i].Stage != DroneGunStage.Broken)
+            if (Array.IndexOf(job.DroneGuns, DroneGunDefs[i].Id) >= 0 && DroneGunIsThere(DroneGunDefs[i]) && DroneGuns[i].Stage != DroneGunStage.Broken)
             {
                 return false;
             }
@@ -316,6 +316,10 @@ public sealed partial class GameSim
         {
             PartnerWorking = false;
             _heldOutByScene.Add(job.Objective);
+            if (Level.Def.Mission!.Partner!.Mends)
+            {
+                Figures.States[_partnerFigure].Health = Level.Def.Mission.Partner.Health;
+            }
         }
     }
 

@@ -37,6 +37,9 @@ public sealed record PartnerDef(string Who, string After)
     /// <summary>What they can take, where they can be hurt.</summary>
     public float Health { get; init; } = 420f;
 
+    /// <summary>Whether they get their breath back as each of their jobs is done, so that a bad time at one is not carried into the next.</summary>
+    public bool Mends { get; init; }
+
     /// <summary>What the mission says it failed for when they are lost, in capitals.</summary>
     public string LostWhy { get; init; } = string.Empty;
 

@@ -105,7 +105,8 @@ public static partial class Haven
         string[] booths = [BoothOne, BoothTwo, BoothThree];
         for (int i = 0; i < booths.Length; i++)
         {
-            b.Doorway(Well, booths[i], BlastDoors[i], 3.4f, 2.9f, Frame, Hazard with { OpenSeconds = 2.2f });
+            // The first stands open: it is where he is waiting.
+            b.Doorway(Well, booths[i], BlastDoors[i], 3.4f, 2.9f, Frame, Hazard with { OpenSeconds = 2.2f, StartsOpen = i == 0, Locked = i > 0 });
         }
 
         b.Box(ReadyNorth, -2.8f, -16.8f, 1.3f, -near, Bottom, top, Raw, Rough);

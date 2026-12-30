@@ -625,6 +625,18 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         Nose = "mask_plain", Legs = "cloth_black",
     };
 
+    /// <summary>
+    /// The same Sparrow with no mask and still no face (HAVEN; Gavin: a balaclava and night vision goggles, so that nobody can say who
+    /// it is): a black hood, and goggles over what it leaves.
+    /// </summary>
+    public static Outfit SparrowHooded { get; } = SparrowMasked with { Name = "sparrow_hooded", Face = "face_goggles", Nose = "gun_black" };
+
+    /// <summary>
+    /// Stroud, seen at last (HAVEN; Gavin, 30 Dec 2026: "Immaculate, sixties"): thin, silver hair combed back, a charcoal suit with its
+    /// waistcoat, and black gloves.
+    /// </summary>
+    public static Outfit Stroud { get; } = MeridianLook with { Name = "stroud", Face = "face_stroud", Head = "hair_silver", Chest = "suit_charcoal", Cloth = "cloth_charcoal", Skin = "cloth_black", Nose = "skin" };
+
     /// <summary>Somebody held, with a bag over the head (UNDERWORKS's lab).</summary>
     public static Outfit PrisonerHooded { get; } = Prisoner with { Name = "prisoner_hooded", Face = "sack_hood", Head = "sack_hood", Nose = "sack_hood" };
 
@@ -658,7 +670,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
     [
-        SparrowMasked, PrisonerHooded,
+        SparrowMasked, SparrowHooded, Stroud, PrisonerHooded,
         Guard, Officer, BareHeaded, Crew, CrewWoman, CoatWoman, CoatMan, EveningDress, Sentry, OfficerCoat, Soldier, Commandant, Clerk, Traveller, TravellerWoman,
         Police, Plainclothes, LongCoat, CommuterMac, CommuterRust, CommuterSky, CommuterBerry, Hired, HiredHat, Guest, GuestDark, EveningDressRed, Waiter, Security, Registry, RegistryWoman, MarshLook, ChiefLook,
         JungleSoldier, JungleCrew, JungleOfficer, Commando,

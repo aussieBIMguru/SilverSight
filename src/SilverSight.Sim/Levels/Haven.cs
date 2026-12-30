@@ -112,6 +112,13 @@ public static partial class Haven
         BuildCorridors(b);
         BuildCylinders(b);
         BuildAirfield(b);
+        Furnish(b);
+        BuildHatches(b);
+        BuildWreck(b);
+        DroneGunDef[] guns = BuildGuns(b);
+        BuildPeople(b);
+        BuildThings(b);
+        b.Mission = Mission(b, guns);
         b.Pad(StartPad, Lock, new Vector3(27.4f, 0f, -12f), FaceWest);
 
         problems = b.Problems;

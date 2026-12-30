@@ -27,6 +27,9 @@ public sealed partial class GameSim
     /// <summary>How fast a line on the radio is taken to be read by somebody waiting to cut in on it, in letters a second: about what the clips are, so that they start on its last words. A first guess.</summary>
     public const float CutInLettersPerSecond = 13f;
 
+    /// <summary>Seconds after being held at gunpoint before the radio is heard again. A first guess.</summary>
+    private const float CaptiveHushSeconds = 3f;
+
     private Queue<string>? _radioWaiting;
     private string? _cutsIn;
     private double _cutInAt;
@@ -64,6 +67,12 @@ public sealed partial class GameSim
         }
 
         HushForTheScene();
+        if (Captive)
+        {
+            // Whoever has a gun on the player has the floor, and for a breath after: what is still true by then is said then.
+            _airClearAt = Math.Max(_airClearAt, Seconds + CaptiveHushSeconds);
+            return;
+        }
 
         // What has stopped being true while it waited is not said at all.
         while (_radioWaiting.Count > 0 && NoLongerTrue(_radioWaiting.Peek()))

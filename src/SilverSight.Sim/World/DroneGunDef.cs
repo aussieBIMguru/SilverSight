@@ -81,6 +81,9 @@ public sealed record DroneGunDef(string Id, string Room, Vector3 Pivot)
     /// <summary>The id of an objective before which it stays hidden whoever comes near; null for one that is ready from the start (HAVEN).</summary>
     public string? WakesAfter { get; init; }
 
+    /// <summary>The easiest clearance it is there at; below that its panel never opens (HAVEN).</summary>
+    public string From { get; init; } = "agent";
+
     /// <summary>What each of its rounds does to a guard, once it is a friend.</summary>
     public float DamageToGuards { get; init; } = 9f;
 

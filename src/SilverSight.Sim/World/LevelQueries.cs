@@ -192,7 +192,15 @@ public sealed partial class Level
                 }
 
                 float t = Vector2.Dot(edge.A - origin2, edge.InwardNormal) / heading;
-                if (t < exit && t >= entered - 1e-3f)
+                if (t < entered - 1e-3f)
+                {
+                    continue;
+                }
+
+                // A straight wall may be several edges end to end, and the ray meets the line of all of them at once: it leaves by
+                // the one it is really in front of. (HAVEN: nobody could be shot in the last booth.)
+                bool same = exitEdge >= 0 && MathF.Abs(t - exit) < 1e-3f;
+                if (same ? !InFrontOf(room.Edges[exitEdge], origin2 + direction2 * exit) && InFrontOf(edge, origin2 + direction2 * t) : t < exit)
                 {
                     exit = t;
                     exitEdge = i;
@@ -281,6 +289,13 @@ public sealed partial class Level
 
         left = true;
         return false;
+    }
+
+    /// <summary>Whether a point on an edge's line is between its two ends.</summary>
+    private static bool InFrontOf(in RoomEdge edge, Vector2 point)
+    {
+        float along = Vector2.Dot(point - edge.A, edge.Direction);
+        return along >= 0f && along <= Vector2.Dot(edge.B - edge.A, edge.Direction);
     }
 
     /// <summary>How far along a ray the first train on its way through is; the largest number if it meets none. One it starts inside is passed over.</summary>

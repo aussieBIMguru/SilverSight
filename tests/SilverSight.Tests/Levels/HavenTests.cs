@@ -80,6 +80,18 @@ public sealed class HavenTests
         Assert.True(solid <= RoutePlanner.MaxBlockers, $"{room.Def.Id} has {solid} things in it");
     });
 
+    /// <summary>With the last blast door open, he can be seen and shot from in front of it.</summary>
+    [Fact]
+    public void StroudCanBeSeenInTheLastBooth()
+    {
+        GameSim sim = new(World, new Vector3(-9.6f, Haven.Bottom, -6.7f), MathF.PI / 2f);
+        int door = Enumerable.Range(0, World.Doors.Count).Single(one => Vector2.Distance((World.Portals[World.Doors[one]].A + World.Portals[World.Doors[one]].B) / 2f, Haven.BlastDoors[2]) < 1f);
+        sim.State.DoorOpen[door] = 1f;
+        Vector3 from = sim.ViewEye, to = new(-14.6f, Haven.Bottom + 1.2f, -6.7f);
+        bool hit = World.RayCast(sim.State, from, Vector3.Normalize(to - from), Vector3.Distance(from, to), sim.Player.Room, out RayHit what);
+        Assert.True(!hit && World.HasLineOfSight(sim.State, from, to, sim.Player.Room), $"{what.Kind} at {what.Point} {(what.Kind == RayHitKind.Prop ? World.Props[what.Index].Def.Id : what.Index.ToString())} in {World.Rooms[Math.Max(0, what.Room)].Def.Id}");
+    }
+
     /// <summary>A climb down each of the two ladders in the second cylinder, with the feet and not the planner.</summary>
     [Fact]
     public void TheLaddersGoDown()

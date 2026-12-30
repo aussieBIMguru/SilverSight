@@ -715,6 +715,12 @@ public static class TextureCatalog
         new("face_hazmat", Tiling.None, PeoplePainters.FaceHazmat),
         new("suit_hazmat", Tiling.None, PeoplePainters.SuitHazmat),
         new("cloth_hazmat", Tiling.Both, PeoplePainters.ClothHazmat),
+
+        // HAVEN (R57)
+        new("face_stroud", Tiling.None, PeoplePainters.FaceStroud),
+        new("hair_silver", Tiling.Across, PeoplePainters.HairSilver),
+        new("suit_charcoal", Tiling.None, PeoplePainters.SuitCharcoal),
+        new("cloth_charcoal", Tiling.Both, PeoplePainters.ClothCharcoal),
     ];
 }
 

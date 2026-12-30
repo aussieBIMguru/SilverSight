@@ -1,0 +1,77 @@
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim.Levels;
+
+// What is said in HAVEN over the radio and the loudspeakers. Stroud has no name on the screen until he has given it. Each line is short
+// enough for one breath: a clip is eight seconds at most.
+public static partial class Haven
+{
+    private const string OneIn = "That's New York's. The door beside you will take you back in, one floor down.", TwoIn = "Beijing's. One more, Eaglet, and it's the deepest.", ThreeIn = "That's all three! Nothing in them now but water.",
+        HoldThem = "Keep them off that ramp until it goes.", Rolling = "We're rolling. Hold on to something.";
+
+    private static readonly float[] Anywhere = [-60f, -60f, 100f, 60f];
+
+    private static RadioCueDef Hask(string line) => new(line) { Caption = "HASK" };
+
+    private static RadioCueDef Quill(string line) => new(line) { Voice = Raid.QuillVoice, Caption = "QUILL" };
+
+    private static RadioCueDef Bird(string line) => new(line) { Voice = Underworks.SparrowRadio, Caption = "SPARROW" };
+
+    /// <summary>Stroud on the loudspeakers, before he has said who he is and after.</summary>
+    private static RadioCueDef Voice(string line) => new(line) { Voice = Chambers.StroudVoice, Loudspeaker = true, Caption = "VOICE" };
+
+    /// <inheritdoc cref="Voice"/>
+    private static RadioCueDef Himself(string line) => Voice(line) with { Caption = "STROUD" };
+
+    /// <summary>The shelter's own voice.</summary>
+    private static RadioCueDef Computer(string line) => new(line) { Voice = "x", Loudspeaker = true };
+
+    private static RadioCueDef[] Cues() =>
+    [
+        // The first count has run out. Gavin's own, word for word: what Hask says, and how it is put right.
+        Hask("God save us all. There'll be a lot less of us by morning.") with { WhenClockOut = LaunchClock },
+        Voice("'Fewer', Mr Hask. Farewell, Eaglet. A valiant effort, but the Meridian is inevitable.") with { WhenClockOut = LaunchClock },
+
+        // At the door.
+        Hask("Quill's worm has found their targets, Eaglet. New York. Beijing. Singapore.") with { Box = Anywhere, NotBefore = 1.5f, UnlessDone = DoseOne },
+        Hask("Every airport in the world is one change from those three. There'd be nobody left but the people in there.") with { Follows = true, UnlessDone = DoseOne },
+        Quill("My compound has to go in at the core of each one. There's a hatch in the side. Three doses, three hatches.") with { Follows = true, UnlessDone = DoseOne },
+        Quill("They've begun counting, so do please run.") with { Follows = true, UnlessDone = DoseOne },
+
+        // Down. Stroud's first is Gavin's in substance.
+        Voice("You are too late. The Meridian remembers its enemies.") with { Rooms = [HallOne] },
+        Voice("It will remember them with great care in the new world. Should you dare to live in it.") with { Follows = true },
+        Quill("There it is. That one is for New York. The hatch is at the bottom of the stair.") with { Rooms = [Gantry(1, "e")], UnlessDone = DoseOne },
+        Voice("There are four hundred beds in this house, Eaglet. None of them was ever meant for you.") with { Rooms = [HallTwo] },
+        Quill("Beijing's. Two ladders, and mind the gap in the middle.") with { Rooms = [Gantry(2, "s")], UnlessDone = DoseTwo },
+        Voice("You do keep on. I had thought that somebody would have told you it was over.") with { Rooms = [HallThree] },
+        Quill("Singapore's. The way down is through the concrete, on the far side.") with { Rooms = [Gantry(3, "w")], UnlessDone = DoseThree },
+
+        // All three fly. It is Quill who has to say what that means.
+        Computer("Launch authorised. All silos.") with { WhenDone = DoseThree, AfterSeconds = 2.2f },
+        Hask("They've fired all three. Quill, is that nothing?") with { WhenDone = DoseThree, AfterSeconds = 7f },
+        Quill("There's no plague in them, sir. But each would flatten a city like a nuclear one.") with { Follows = true, UnlessDone = Freed },
+        Hask("Then we're not out of the woods. Get to the bottom, Eaglet.") with { Follows = true, UnlessDone = Freed },
+
+        // The lowest chamber.
+        Quill("Eaglet, the doses. I can talk to them. Give me a few minutes and I might turn those things round.") with { WhenDone = Freed, AfterSeconds = 5f },
+        Himself("So Sparrow sings after all. I blame myself. I have always been sentimental about birds.") with { WhenDone = Freed, AfterSeconds = 16f, UnlessDone = DoorOne },
+        Himself("Open what you like. There will be no locks in the new world. There will be nobody to keep out.") with { WhenDone = DoorOne, AfterSeconds = 3f, UnlessDone = DoorTwo },
+        Himself("There will be gardens, and silence. I have so looked forward to the silence.") with { WhenDone = DoorOne, AfterSeconds = 18f, UnlessDone = DoorTwo },
+        Himself("You suppose that somebody will thank you for this. Who did you think would be left to do it?") with { WhenDone = DoorTwo, AfterSeconds = 3f, UnlessDone = DoorThree },
+
+        // And out of it. The second line is Gavin's own.
+        Quill("I've done it! All three, turned round. They're bound for the middle of the ocean.") with { WhenDone = Finished, AfterSeconds = 2.6f },
+        Computer("Operation cleanup triggered. Evacuate.") with { WhenDone = Finished, AfterSeconds = EvacuateAfter },
+        Quill("One of them has locked on to somewhere new, and I've lost it. Eaglet, it's Haven. It's coming to you.") with { Follows = true },
+        Hask("Out of there, both of you. Back the way you came, and don't stop.") with { Follows = true },
+        Bird("That side's gone. Through the bedrooms, on the left.") with { Rooms = [CornerThree], OnlyAfter = Finished },
+        Bird("Two more floors. Keep up, Eaglet.") with { Rooms = [CornerTwo], OnlyAfter = Finished },
+        Bird("Front doors. There's a plane out there with its tail down.") with { Rooms = [TerraceEast], OnlyAfter = Finished },
+
+        new RadioCueDef("A CARD ON THE PILLOW: 'GOOD EVENING. WELCOME HOME.'") { WhenTaken = PillowCard, Seen = true },
+
+        // Said by the objectives as they are done, and at the plane. Listed for whose voice and name they have.
+        .. ((string[])[OneIn, TwoIn, ThreeIn]).Select(Quill), Hask(HoldThem), Bird(Rolling),
+    ];
+}
