@@ -378,6 +378,7 @@ public sealed partial class GameSim
         StepAlarmRunsOut(stepSeconds);
         StepReception();
         StepChanges();
+        StepSlides();
         StepPower();
         StepTide(stepSeconds);
         StepStorm();

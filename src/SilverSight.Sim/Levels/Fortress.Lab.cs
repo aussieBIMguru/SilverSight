@@ -42,7 +42,9 @@ public static partial class Fortress
 
     private static readonly DoorDef Sliding = new(DoorKind.Slide, "door_metal", OpenSeconds: 0.5f);
     private static readonly DoorDef Sealed = new(DoorKind.Slide, "door_metal", OpenSeconds: 0.9f, HoldSeconds: 2.5f, Window: true);
-    private static readonly DoorDef CellDoor = new(DoorKind.Swing, "door_barred", 0.7f, 0f, Locked: true, Window: true);
+
+    /// <summary>Bolted on the outside, which is the side that matters: anybody can let them out, on any clearance.</summary>
+    private static readonly DoorDef CellDoor = new(DoorKind.Swing, "door_barred", 0.7f, 0f, Window: true);
 
     private static readonly Vector3 StripLight = new(1.1f, 1.16f, 1.2f), TankLight = new(0.1f, 0.95f, 1.05f);
 

@@ -23,6 +23,12 @@ public sealed record UnlockDef(string After, Vector2 Door, float Y)
     /// </summary>
     public int Wave { get; init; }
 
+    /// <summary>
+    /// True for a door that is shut to guards as well until then (FORTRESS's gates, held by the power): a lock is nothing to them, and the
+    /// men above came down through the gates and left them standing open for a player who had not cut the power.
+    /// </summary>
+    public bool HoldsGuards { get; init; }
+
     /// <summary>True for a door that opens by itself as it lets go (COUNTDOWN's shutters): nobody has to try it to find out.</summary>
     public bool Opens { get; init; }
 

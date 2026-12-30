@@ -12,10 +12,22 @@ public sealed class FortressTests
     private static readonly LevelDef Def = Fortress.Build(out IReadOnlyList<string> _);
     private static readonly Level World = Level.Build(Def);
 
+    /// <summary>As near the middle of a room as there is room to stand.</summary>
     private static Vector3 MiddleOf(string room)
     {
         Room place = World.Rooms[World.RoomIndex(room)];
-        return new Vector3(place.Centre.X, place.FloorAt(place.Centre), place.Centre.Y);
+        Vector3 middle = new(place.Centre.X, place.FloorAt(place.Centre), place.Centre.Y);
+        for (int i = 0; i < 400; i++)
+        {
+            float turn = i * 0.7f, far = i * 0.02f;
+            Vector3 at = middle + new Vector3(MathF.Cos(turn) * far, 0f, MathF.Sin(turn) * far);
+            if (Def.Props.All(prop => prop.Scenery || at.Y + 1.7f < prop.Min.Y || at.Y + 0.3f > prop.Max.Y || at.X < prop.Min.X - 0.45f || at.X > prop.Max.X + 0.45f || at.Z < prop.Min.Z - 0.45f || at.Z > prop.Max.Z + 0.45f))
+            {
+                return at;
+            }
+        }
+
+        return middle;
     }
 
     private static bool CanWalk(string from, string to)
@@ -83,14 +95,16 @@ public sealed class FortressTests
     [Fact]
     public void TheLiftIsTheOnlyWayDown() => Assert.False(CanWalk(Fortress.Music, Fortress.Reception));
 
-    /// <summary>The gates want the power off, the panel wants the drawing, the lift wants the panel, and the cells want letting go.</summary>
+    /// <summary>The gates want the power off, the panel wants the drawing, and the lift wants the panel. The cells are bolted on the outside, for anybody to open.</summary>
     [Fact]
     public void WhatIsShut_IsShut()
     {
-        foreach (Vector2 at in (Vector2[])[Fortress.WestGate, Fortress.EastGate, Fortress.PanelDoor, Fortress.LiftDoor, .. Fortress.CellDoors])
+        foreach (Vector2 at in (Vector2[])[Fortress.WestGate, Fortress.EastGate, Fortress.PanelDoor, Fortress.LiftDoor])
         {
             Assert.True(DoorAt(at).Def.Door!.Locked, $"the door at {at} is not locked");
         }
+
+        Assert.All(Fortress.CellDoors, at => Assert.False(DoorAt(at).Def.Door!.Locked));
     }
 
     /// <summary>The player is moved from one car to the other with the doors shut, and must not be able to tell.</summary>
@@ -101,6 +115,26 @@ public sealed class FortressTests
         Assert.Equal(top.Outline, low.Outline);
         Assert.Equal(top.CeilingY - top.FloorY, low.CeilingY - low.FloorY, 3);
         Assert.Equal((top.Look, top.Ambient), (low.Look, low.Ambient));
+    }
+
+    /// <summary>To lose for a tank, a shot must have been careless: from the door the player comes in by, nobody posted has one right behind him.</summary>
+    [Theory]
+    [InlineData(Fortress.LabOne, 28.85f, -6f)]
+    [InlineData(Fortress.LabTwo, 9.85f, -2f)]
+    [InlineData(Fortress.MainLab, -8.15f, -6f)]
+    public void NobodyIsPostedInFrontOfATank(string room, float doorX, float doorZ)
+    {
+        Vector2 door = new(doorX, doorZ);
+        foreach (FigureDef man in Def.Figures.Where(man => man.Room == room && man.Guard is { Hidden: false }))
+        {
+            Vector2 along = Vector2.Normalize(new Vector2(man.Position.X, man.Position.Z) - door);
+            foreach ((string id, _, float x, float z) in Fortress.Tanks.Where(tank => tank.Room == room))
+            {
+                Vector2 to = new Vector2(x, z) - door;
+                float far = Vector2.Dot(to, along);
+                Assert.True(far < 0f || (to - along * far).Length() > 1f, $"{id} is behind {man.Id} from the door");
+            }
+        }
     }
 
     /// <summary>No tank stands where a shot through a doorway towards the player's way in would find it.</summary>

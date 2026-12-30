@@ -48,7 +48,7 @@ public sealed partial class GameSim
 
             if (_changeBegan[i] < 0f)
             {
-                if (!ObjectiveDoneFor(change.After, change.AfterSeconds) &&!IsGone(change.WhenGone) && !DeviceWorked(change.WhenWorked))
+                if (!ObjectiveDoneFor(change.After, change.AfterSeconds) && !IsGone(change.WhenGone) && !DeviceWorked(change.WhenWorked))
                 {
                     continue;
                 }

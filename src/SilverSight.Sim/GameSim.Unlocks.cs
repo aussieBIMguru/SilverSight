@@ -91,6 +91,13 @@ public sealed partial class GameSim
         }
     }
 
+    /// <summary>Bars a door to everybody and takes it out of every way a guard plans, or gives it back.</summary>
+    private void HoldAgainstGuards(int door, bool held)
+    {
+        State.DoorBarred[door] = held;
+        Guards.Planner.Shut(Level.Portals[Level.Doors[door]], held);
+    }
+
     private void StepUnlocks()
     {
         UnlockDef[] unlocks = Level.Def.Mission?.Unlocks ?? [];
@@ -99,7 +106,18 @@ public sealed partial class GameSim
             return;
         }
 
-        _unlocked ??= new bool[unlocks.Length];
+        if (_unlocked is null)
+        {
+            _unlocked = new bool[unlocks.Length];
+            foreach (UnlockDef held in unlocks)
+            {
+                if (held.HoldsGuards && Devices.DoorNear(Level, held.Door, held.Y) is >= 0 and int shut)
+                {
+                    HoldAgainstGuards(shut, held: true);
+                }
+            }
+        }
+
         for (int i = 0; i < unlocks.Length; i++)
         {
             UnlockDef unlock = unlocks[i];
@@ -163,6 +181,11 @@ public sealed partial class GameSim
             }
 
             State.DoorLocked[door] = false;
+            if (unlock.HoldsGuards)
+            {
+                HoldAgainstGuards(door, held: false);
+            }
+
             DoorsLetGo++;
             if (unlock.Opens && Doors.Phase(door) is DoorPhase.Closed or DoorPhase.Closing)
             {

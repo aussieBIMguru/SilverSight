@@ -532,6 +532,9 @@ public sealed record MissionDef(string Title)
     /// <summary>Things in the level that are taken away or brought in when an objective is done (FREIGHTER's boat, lowered). Empty for none.</summary>
     public SceneChangeDef[] Changes { get; init; } = [];
 
+    /// <summary>Screens that go from one picture to the next (<see cref="SlidesDef"/>). Empty for none.</summary>
+    public SlidesDef[] Slides { get; init; } = [];
+
     /// <summary>A ride in a car while the land goes by, or null (LAIR).</summary>
     public RideDef? Ride { get; init; }
 

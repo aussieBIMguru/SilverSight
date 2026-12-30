@@ -183,6 +183,16 @@ public sealed class RoutePlanner
         return false;
     }
 
+    /// <summary>
+    /// Shuts a portal to every way planned from now on, or gives it back (<see cref="UnlockDef.HoldsGuards"/>): somebody on the far side of
+    /// a gate that nothing opens has no way through it, and fights from where they are and does not go and stand at it.
+    /// </summary>
+    public void Shut(Portal portal, bool shut)
+    {
+        _passable[Node(portal.Index, portal.RoomA)] = !shut && CanCross(portal, portal.RoomA);
+        _passable[Node(portal.Index, portal.RoomB)] = !shut && CanCross(portal, portal.RoomB);
+    }
+
     /// <summary>Whether this walker can go through a portal, starting from one of its two rooms.</summary>
     public bool CanCross(Portal portal, int fromRoom)
     {

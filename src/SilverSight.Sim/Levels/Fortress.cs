@@ -72,11 +72,19 @@ public static partial class Fortress
         BuildTerraces(b);
         BuildVilla(b);
         BuildLab(b);
+        string[] litWindows = FurnishOutside(b);
+        FurnishHouse(b);
+        FurnishLab(b);
+        BuildEmergencyLamps(b);
+        BuildThings(b);
+        BuildPeople(b);
+        DroneGunDef[] guns = BuildGuns(b);
 
         problems = b.Problems;
         LevelDef built = b.Build();
         return built.Armed(soldiers: Weapons.Arsenal.Krieg.Id) with
         {
+            Mission = Mission(guns, litWindows),
             Sky = new SkyDef(new Vector3(0.025f, 0.035f, 0.085f), NightAir, SeaY, "sea", built.Sky.SkyTexture) { SeaTint = new Vector3(0.2f, 0.25f, 0.4f) },
         };
     }

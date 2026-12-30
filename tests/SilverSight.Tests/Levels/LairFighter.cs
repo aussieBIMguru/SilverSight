@@ -54,6 +54,9 @@ internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed, int we
     /// <summary>If given, it fights only while this is so: somebody sneaking leaves a man alone who has not noticed them.</summary>
     public Func<bool>? FightsWhen { get; init; }
 
+    /// <summary>Whether it steps aside when something it can't see round (an open door's leaf) is in its way, as anybody would. The older missions' numbers were measured without.</summary>
+    public bool SidestepsWhenStuck { get; init; }
+
     /// <summary>Called after every step it takes, for a test that wants to watch.</summary>
     public Action? AfterStep { get; init; }
 
@@ -110,6 +113,12 @@ internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed, int we
             next = next with { Buttons = next.Buttons & ~CommandButtons.Fire };
         }
 
+        if (HoldsFireWhen?.Invoke() == true)
+        {
+            HeldFireSeconds += Step;
+            next = next with { Buttons = next.Buttons & ~CommandButtons.Fire };
+        }
+
         if (PullsTheTrigger && _steps % TriggerSteps != 0 && sim.Weapons.Current is { Definition.Mode: not SilverSight.Sim.Weapons.FireMode.Automatic })
         {
             next = next with { Buttons = next.Buttons & ~CommandButtons.Fire };
@@ -128,6 +137,9 @@ internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed, int we
 
     /// <summary>Whether it holds its fire while a bystander is near the line it is aiming along.</summary>
     public bool MindsBystanders { get; init; }
+
+    /// <summary>If given, it does not pull the trigger while this is so: something behind him that must not be hit (FORTRESS's tanks).</summary>
+    public Func<bool>? HoldsFireWhen { get; init; }
 
     /// <summary>Seconds it has held its fire for one.</summary>
     public float HeldFireSeconds { get; private set; }
@@ -280,6 +292,11 @@ internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed, int we
                 else if (still > StuckSeconds)
                 {
                     Tick(new PlayerCommand(new Vector2(0f, 1f), Math.Clamp(off, -0.2f, 0.2f), -sim.Player.Pitch, buttons | CommandButtons.Jump));
+                    for (int i = 0; SidestepsWhenStuck && i < 24 && !Over; i++, left -= Step)
+                    {
+                        Tick(new PlayerCommand(new Vector2(plans % 2 == 0 ? 1f : -1f, -0.3f), 0f, 0f, CommandButtons.None));
+                    }
+
                     break;
                 }
 
