@@ -1,8 +1,8 @@
 # R57: HAVEN
 
-*Draft, 30 Dec 2026 · Act Two, mission 16, the last ◆ · Status: Draft brief, not started · After SURFACE (R56)*
+*30 Dec 2026 · Milestone M17, Act Two mission 16, the last ◆ · Unattended · Status: Building · After SURFACE (R56)*
 
-◆ is Gavin's. ◇ is a default of Claude's, for Gavin to strike or keep. Nothing here is built. Its four main questions are settled. **The name is HAVEN** ◆: "confirming it is HAVEN, if i ay bunker it is a mistake" (30 Dec 2026). Where the brief below says "bunker", read HAVEN.
+◆ is Gavin's. ◇ is a default of Claude's, for Gavin to strike or keep. **The name is HAVEN** ◆: "confirming it is HAVEN, if i ay bunker it is a mistake" (30 Dec 2026). Where the brief below says "bunker", read HAVEN.
 
 ## Goal
 
@@ -88,6 +88,36 @@ Sparrow is still never "he" or "she" in the game's own words ([`ACT2_STORY.md`](
 | What sets off the launch? | **The third dose,** however much time is left |
 | Can Sparrow be hurt in the lowest chamber and on the way up? | **Only on Covert Agent,** where losing Sparrow fails the mission |
 | Hask's slip, if the first count runs out | **"Less" for "fewer".** *Hask:* "God save us all. There'll be a lot less of us by morning." *Stroud:* "'Fewer', Mr Hask. Farewell, Eaglet. A valiant effort, but the Meridian is inevitable." |
+| How is it run? | **Unattended** to the end, then two hostile reviews, of the code and as played, with fixes. On Opus |
+| What does Stroud look like, seen at last? | **Immaculate, in his sixties:** thin, silver hair combed back, a charcoal three-piece suit, black gloves. A civil servant at the end of the world |
+| What is the inside of Haven like? | **White and glass:** a clean, expensive shelter for the few, with planted trees and warm lamps round the atrium; raw concrete and old steel in the shafts |
+| Which way is the climb? | **The same atrium, wrecked** by the launch: alarms, fires, fallen gantries that force new ways across, some blast doors shut and others open |
+
+## Phases
+
+| # | Phase | Done when | Status |
+|---|---|---|---|
+| P0 | **The unknowns first:** Sparrow beside you (goes to a panel, works, is interrupted, follows, shoots); being taken and freed; a ramp held on a plane that begins to roll; two counts, and a failure with its own words | Each has a test | |
+| P1 | The ground: the atrium, three cylinders, the lowest chamber, the airfield; whole, and wrecked | A walk to everything, down and up; inside the time a frame has | |
+| P2 | People, objectives, radio, scenes | Bots finish at each clearance, and lose to each count | |
+| P3 | Look, Stroud, sky, sound, theme, voices, the desk | Stills looked at | |
+| P4 | Two hostile reviews, fixes, write-up | Findings dealt with | |
+
+## Done when
+
+- [ ] Every phase is done; 0 warnings; all tests pass
+- [ ] It can be done from start to end on each clearance (by bots)
+- [ ] No stage can be skipped, and none can stick, however slow or quick the player or Sparrow is
+- [ ] The third dose launches all three; the first count running out plays its own ending, word for word
+- [ ] Stroud can be killed, knocked out, or left to Sparrow, and the mission goes on from each
+- [ ] Sparrow can't be hurt on Agent and Secret Agent; on Covert Agent losing Sparrow fails it
+- [ ] Every line has a clip that is found
+- [ ] Seen on screen, or listed as not seen
+- [ ] HANDOVER, DECISIONS, BACKLOG, ACT2 and ACT2_STORY are current
+
+## Progress log
+
+- **30 Dec 2026.** Started, with four more answers from Gavin.
 
 ## Defaults unless Gavin says otherwise ◇
 
