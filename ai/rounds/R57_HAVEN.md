@@ -153,6 +153,12 @@ Sparrow is still never "he" or "she" in the game's own words ([`ACT2_STORY.md`](
 | "Add a door to the back that sparrow goes through story wise to get the plane started" | A sliding door at the front of the hold, with a dark way forward and lit switches behind it. Sparrow runs through as you arrive, you see them go, and it shuts (D-566) |
 | "and maybe he calls in Quill for asistance whilst were hoilding down at the end" | Sparrow: "Quill. I can fly it. How do I start it?" Quill: "Pumps on, then the starters over your head, left to right. There are four." "There are five." "Then don't touch the fifth!" It is over before the plane rolls, by the length of the clips |
 
+**Gavin, later the same day** ◆
+
+| His words | What was done |
+|---|---|
+| "awesome last vewry small change, as the plane flies away and as we walk away from the base the alarm quitens until we cant hear it,its in the base, not the plane" | The alarm was one volume everywhere. It now fades with the distance from the front doors: about two fifths in the hold, and nothing before the wheels leave the ground (`SoundDirector.DestructHeard`; its reach, 130 metres, is a first guess). Not heard by Claude. The climb's music has a siren of its own, which is left |
+
 **Found on the way:** a bot stood in the last climb until its time ran out. It was the bot, not the level: it never corrected its aim, and put a hundred rounds into the same furniture. HAVEN's bots now aim afresh every two seconds.
 
 **Proven:** the fixes for the count's line, Sparrow's aim, the swing, the door and the talk with Quill were each undone, and a test caught each.

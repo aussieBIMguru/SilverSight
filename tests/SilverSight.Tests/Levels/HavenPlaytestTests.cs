@@ -109,6 +109,33 @@ public sealed class HavenPlaytestTests
             && prop.Def.Min.X < at.X + 0.35f && prop.Def.Max.X > at.X - 0.35f && prop.Def.Min.Z < at.Z + 0.35f && prop.Def.Max.Z > at.Z - 0.35f);
     }
 
+    /// <summary>"as the plane flies away and as we walk away from the base the alarm quitens until we cant hear it,its in the base, not the plane"</summary>
+    [Fact]
+    public void TheAlarm_IsLeftBehindWithTheBase()
+    {
+        GameSim sim = At(new Vector3(9f, Haven.Bottom, -8f), "agent", [.. Doses, Haven.Freed, .. Doors, Haven.Finished]);
+        Assert.True(Until(sim, 60f, () => sim.DestructRunning));
+        Assert.Equal(1f, SoundDirector.DestructHeard(sim));
+
+        sim.Player.Place(sim.Level, new Vector3(28f, 0f, -11.6f), 0f);
+        Assert.True(Until(sim, 5f, () => sim.RampStage == RampStage.Running));
+        float last = 1f;
+        void NeverLouder()
+        {
+            float now = SoundDirector.DestructHeard(sim);
+
+            // A step or two about the hold is neither here nor there.
+            Assert.True(now <= last + 0.01f, $"{last:0.00} then {now:0.00}, {sim.RampStage}");
+            last = now;
+        }
+
+        Assert.True(Until(sim, 30f, () => sim.RampStage == RampStage.Held, NeverLouder));
+        Assert.InRange(last, 0.2f, 0.6f);
+        Assert.True(Until(sim, 70f, () => sim.RampStage == RampStage.Rolling, NeverLouder));
+        Assert.True(Until(sim, 30f, () => sim.RampOffset.Y > 0f, NeverLouder));
+        Assert.Equal(0f, last);
+    }
+
     /// <summary>"Add a door to the back that sparrow goes through story wise to get the plane started, and maybe he calls in Quill for asistance"</summary>
     [Fact]
     public void SparrowGoesThroughTheDoorToTheFront_AndAsksQuillHowToStartIt_BeforeItRolls()
