@@ -632,6 +632,12 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>One of the Meridian's among them, in the yellow of the field crew and the black cap of nobody's.</summary>
     public static Outfit GroundAgent { get; } = QuarryGuard with { Name = "ground_agent" };
 
+    /// <summary>The villa's own guard (FORTRESS): a balaclava with night glasses over it, a black vest and slate grey. He has thought of the dark.</summary>
+    public static Outfit NightGuard { get; } = Shadow with { Name = "night_guard", Face = "face_goggles", Cloth = "cloth_slate", Nose = "gun_black" };
+
+    /// <summary>A guard of the laboratory under it: a sealed blue suit and hood, a window for his face, and black gloves.</summary>
+    public static Outfit Hazmat { get; } = new("hazmat", "face_hazmat", "cloth_hazmat", null, "suit_hazmat", "cloth_hazmat", "cloth_black", "boot") { Nose = "gun_black" };
+
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
     [
@@ -650,6 +656,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         HaskLook, MeridianLook, PembertonLook,
         Shadow, ShadowElite, ShoreParty, SuitMasked, SuitMaskedGrey,
         AirportSecurity, CustomsOfficer, CustomsWoman, DeskMan, DeskWoman, BaggageHandler, GroundAgent,
+        NightGuard, Hazmat,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

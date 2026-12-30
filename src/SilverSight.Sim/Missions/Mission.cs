@@ -536,6 +536,7 @@ public sealed partial class Mission
             {
                 ObjectiveKind.Use or ObjectiveKind.Open => ": IT WAS DESTROYED",
                 ObjectiveKind.Rescue or ObjectiveKind.Protect or ObjectiveKind.Capture => WhoIsDead(sim, index),
+                ObjectiveKind.Avoid when objective.Rule == AvoidRule.Tanks => ": TANKS COMPROMISED",
                 ObjectiveKind.Avoid => calledIn ? ": THE CALL GOT OUT" : ": THE RULE WAS BROKEN",
                 _ => ": IT CANNOT BE DONE NOW",
             });

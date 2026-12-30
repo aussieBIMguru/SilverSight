@@ -46,6 +46,7 @@ public sealed class SetPieceView : IDisposable
         _box = new MeshBuilder().AddBox(new Vector3(-0.5f), new Vector3(0.5f), Color.White, 1f).Upload(device);
         _screen = ScreenFace(device);
         _screens = level.Def.Mission?.Feed?.Screens ?? [];
+        _screenGlow = level.Def.Mission?.Feed?.Glow ?? 1f;
         _screenRooms = [.. _screens.Select(screen => level.RoomIndex(screen.Room))];
         _panes = [.. _screens.Select(screen => Enumerable.Range(0, level.Props.Count).Where(i => level.Props[i].Def.Id == screen.Pane).DefaultIfEmpty(-1).First())];
         _unpowered = new bool[_screens.Length];
@@ -68,8 +69,7 @@ public sealed class SetPieceView : IDisposable
     /// <summary>What the live screens show (<see cref="LiveFeedDef"/>); null and they are dark, as they are in their own picture.</summary>
     public Texture2D? Feed { get; set; }
 
-    /// <summary>How brightly a screen shows its picture: it is the light in a dark hall. A first guess.</summary>
-    public const float ScreenGlow = 1.7f;
+    private readonly float _screenGlow;
 
     /// <summary>Whether any live screen hangs in a room in view.</summary>
     public bool ScreenInView(PortalView inView)
@@ -101,7 +101,7 @@ public sealed class SetPieceView : IDisposable
         int triangles = Draw(device, world, _dark, Matrix.CreateScale(screen.Width + 0.16f, height + 0.16f, 0.06f) * placed, new Vector3(0.3f));
         world.SetWorld(Matrix.CreateScale(screen.Width, height, 1f) * Matrix.CreateTranslation(0f, 0f, 0.04f) * placed);
         world.SetTexture(feed ?? _dark);
-        world.SetTint(new Vector3(feed is null ? 0.2f : ScreenGlow));
+        world.SetTint(new Vector3(feed is null ? 0.2f : _screenGlow));
         world.Draw(device, _screen);
         return triangles + _screen.TriangleCount;
     }

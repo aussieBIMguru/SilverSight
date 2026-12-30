@@ -1,5 +1,6 @@
 using System.Numerics;
 using SilverSight.Game;
+using SilverSight.Game.Rendering;
 using SilverSight.Sim;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Input;
@@ -58,23 +59,64 @@ public sealed class FortressScriptTests
         Assert.True(before > 10 && after > 10, $"asked {before} times before and {after} after");
     }
 
-    /// <summary>The screen shows one of its three scenes, never two and never none, and each of them in turn.</summary>
+    /// <summary>
+    /// The screen cuts between its three scenes, each filmed in a set that nobody can walk into: the trolleys go along, the prisoners go down
+    /// as the gas comes up, and the second time round it all happens again from the start.
+    /// </summary>
     [Fact]
-    public void TheScreen_ShowsOneSceneAtATime()
+    public void TheScreen_ShowsThreeScenesInTurn_FilmedInRoomsWithNoWayIn_AndEachStartsAfresh()
     {
         Level level = FortressWholeRun.Built;
         GameSim sim = Bays.NewSim(level, Fortress.Bay, Difficulty.Find("agent"), seed: 3u);
         sim.Guards.Frozen = true;
-        int[] scenes = [.. Fortress.Scenes.Select(id => Enumerable.Range(0, level.Props.Count).Single(prop => level.Props[prop].Def.Id == id))];
-        HashSet<int> seen = [];
-        for (int i = 0; i < 60 * 13; i++)
+        LiveFeedDef film = Def.Feed!;
+        Assert.Equal(3, film.Cuts.Length);
+        Assert.All(film.Cuts, cut => Assert.DoesNotContain(level.Portals, portal => portal.RoomA == level.FindRoom(cut.Lens) || portal.RoomB == level.FindRoom(cut.Lens)));
+        int glass = Enumerable.Range(0, level.Props.Count).Single(i => level.Props[i].Def.Id == film.Cuts[0].Moves + "glass");
+        int porter = Enumerable.Range(0, level.Figures.Count).Single(i => level.Figures[i].Def.Id == film.Cuts[0].Moves + "1");
+        int prisoner = Enumerable.Range(0, level.Figures.Count).Single(i => level.Figures[i].Def.Id == film.Cuts[1].Falls[0].Figure), ward = level.FindRoom(film.Cuts[1].Lens);
+        for (int round = 0; round < 2; round++)
         {
-            sim.Step(PlayerCommand.Idle, 1f / 60f);
-            sim.Events.Clear();
-            seen.Add(Assert.Single(scenes, scene => !sim.State.PropGone[scene]));
+            for (int cut = 0; cut < film.Cuts.Length; cut++)
+            {
+                Run(sim, 0.2f);
+                Assert.Equal(cut, sim.FilmCut);
+                Assert.True(GamePresenter.FeedPose(sim, film, out CameraPose pose));
+                Assert.Equal(film.Cuts[cut].Lens, pose.Eye);
+                if (cut == 0)
+                {
+                    Assert.True(sim.State.PropShift[glass].Length() < 0.4f && Vector3.Distance(sim.Figures.States[porter].Position, level.Figures[porter].Def.Position) < 0.4f, "not back at the start");
+                }
+                else if (cut == 1)
+                {
+                    Assert.Equal("idle", sim.Figures.States[prisoner].ClipName);
+                }
+
+                Run(sim, film.CutSeconds - 0.4f);
+                Assert.Equal(cut, sim.FilmCut);
+                if (cut == 0)
+                {
+                    Assert.InRange(sim.State.PropShift[glass].X, 5f, 5.6f);
+                    Assert.Equal(sim.State.PropShift[glass].X, sim.Figures.States[porter].Position.X - level.Figures[porter].Def.Position.X, 3);
+                }
+                else if (cut == 1)
+                {
+                    Assert.True(sim.Figures.States[prisoner].ClipFinished, "still on their feet");
+                    Assert.Equal(film.Cuts[1].Gas, sim.State.Gas[ward], 3);
+                }
+
+                Run(sim, 0.2f);
+            }
         }
 
-        Assert.Equal(scenes.Length, seen.Count);
+        static void Run(GameSim sim, float seconds)
+        {
+            for (int i = 0; i < (int)MathF.Round(seconds * 60f); i++)
+            {
+                sim.Step(PlayerCommand.Idle, 1f / 60f);
+                sim.Events.Clear();
+            }
+        }
     }
 
     /// <summary>Quill says the shields are going up before they do, Stroud waits for them, and the bells, the men and the guns each follow the line about them.</summary>

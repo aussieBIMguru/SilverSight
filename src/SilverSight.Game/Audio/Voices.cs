@@ -350,6 +350,8 @@ public static partial class Voices
         AddOffer(lines, Retreat.Build());
         AddHandlerLines(lines, Escape.Build());
         AddHeld(lines, Escape.Build());
+        AddHandlerLines(lines, Fortress.Build());
+        AddHeld(lines, Fortress.Build());
         AddSmallTalk(lines, Workshop.Build());
 
         // The ending (R36): every line any version of its three scenes can say.

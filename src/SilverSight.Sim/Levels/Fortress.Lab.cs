@@ -36,15 +36,15 @@ public static partial class Fortress
 
     private const float LabHigh = 3.2f, MainHigh = 5f;
 
-    private static readonly RoomLook White = new("dome_white", "terrazzo", "ceiling_panels");
+    private static readonly RoomLook White = new("dome_white", "lab_floor", "ceiling_panels");
     private static readonly RoomLook Tiled = new("wall_tiles", "floor_tiles", "ceiling_panels");
-    private static readonly RoomLook Clean = new("metal_panel", "terrazzo", "metal_panel");
+    private static readonly RoomLook Clean = new("metal_panel", "lab_floor", "metal_panel");
 
     private static readonly DoorDef Sliding = new(DoorKind.Slide, "door_metal", OpenSeconds: 0.5f);
     private static readonly DoorDef Sealed = new(DoorKind.Slide, "door_metal", OpenSeconds: 0.9f, HoldSeconds: 2.5f, Window: true);
 
     /// <summary>Bolted on the outside, which is the side that matters: anybody can let them out, on any clearance.</summary>
-    private static readonly DoorDef CellDoor = new(DoorKind.Swing, "door_barred", 0.7f, 0f, Window: true);
+    private static readonly DoorDef CellDoor = new(DoorKind.Swing, "cell_bars", 0.7f, 0f, Window: true);
 
     private static readonly Vector3 StripLight = new(1.1f, 1.16f, 1.2f), TankLight = new(0.1f, 0.95f, 1.05f);
 
@@ -92,7 +92,7 @@ public static partial class Fortress
         {
             const float half = TankWide / 2f;
             b.Prop(id + ".foot", room, new Vector3(x - half - 0.1f, y, z - half - 0.1f), new Vector3(x + half + 0.1f, y + TankFoot, z + half + 0.1f), "metal_panel");
-            b.Barrier(id, room, new Vector3(x - half, y + TankFoot, z - half), new Vector3(x + half, y + TankTop, z + half), "terminal_glow", TankWide);
+            b.Barrier(id, room, new Vector3(x - half, y + TankFoot, z - half), new Vector3(x + half, y + TankTop, z + half), "tank_cyan_glow", TankWide);
             b.Scenery(id + ".cap", room, new Vector3(x - half - 0.1f, y + TankTop, z - half - 0.1f), new Vector3(x + half + 0.1f, y + TankTop + 0.3f, z + half + 0.1f), "metal_panel");
             b.BareLamp(id + ".light", room, new Vector3(x, y + 1.5f, z), TankLight, 4.5f);
         }

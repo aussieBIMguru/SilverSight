@@ -10,9 +10,6 @@ namespace SilverSight.Game.Rendering;
 // where its television camera stands.
 public sealed partial class GamePresenter
 {
-    /// <summary>The live picture's size, in its own pixels: coarse, as such a screen was.</summary>
-    public const int FeedWidth = 144, FeedHeight = 81;
-
     /// <summary>The live picture is drawn afresh once in this many redraws: about fifteen a second at sixty.</summary>
     public const int FeedEvery = 4;
 
@@ -35,7 +32,7 @@ public sealed partial class GamePresenter
         }
 
         _feedIn = FeedEvery;
-        _feed ??= new RetroTarget(_device, FeedWidth, FeedHeight);
+        _feed ??= new RetroTarget(_device, feed.PixelsWide, feed.PixelsWide * 9 / 16);
 
         // A picture can't be drawn with itself in it: the screens are dark on it.
         _setPieces.Feed = null;
@@ -52,17 +49,32 @@ public sealed partial class GamePresenter
     public static bool FeedPose(GameSim sim, LiveFeedDef feed, out CameraPose pose)
     {
         pose = default;
+        if (feed.Cuts.Length > 0)
+        {
+            // It cuts between scenes, each with a camera of its own that doesn't turn.
+            FeedCutDef cut = feed.Cuts[Math.Max(0, sim.FilmCut)];
+            int set = sim.Level.FindRoom(cut.Lens);
+            pose = Turned(cut.Lens, cut.LooksAt, set);
+            return set >= 0;
+        }
+
         int room = sim.Level.FindRoom(feed.Lens);
         for (int i = 0; i < sim.Level.Figures.Count && room >= 0; i++)
         {
             if (sim.Level.Figures[i].Def.Id == feed.Subject)
             {
-                N.Vector3 to = sim.Figures.States[i].Position + N.Vector3.UnitY * feed.AimHeight - feed.Lens;
-                pose = new CameraPose(feed.Lens, MathF.Atan2(-to.X, -to.Z), MathF.Atan2(to.Y, new N.Vector2(to.X, to.Z).Length()), room);
+                pose = Turned(feed.Lens, sim.Figures.States[i].Position + N.Vector3.UnitY * feed.AimHeight, room);
                 return true;
             }
         }
 
         return false;
+    }
+
+    /// <summary>A camera at a point, turned on another.</summary>
+    private static CameraPose Turned(N.Vector3 lens, N.Vector3 on, int room)
+    {
+        N.Vector3 to = on - lens;
+        return new CameraPose(lens, MathF.Atan2(-to.X, -to.Z), MathF.Atan2(to.Y, new N.Vector2(to.X, to.Z).Length()), room);
     }
 }

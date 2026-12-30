@@ -141,7 +141,17 @@ public static partial class StoryBook
         {
             NotedAt = (0, "Over the fire in the great hall, where somebody's arms used to be: a circle, cut by one line."),
         },
-        null, null, null,
+        new("FORTRESS",
+            "A villa on an island, with guns in its garden walls and a laboratory under its music room. EAGLET put out the lights, and we took the house.",
+            "What they make there is a plague. It has been tried on prisoners. It goes by air to the haven, their main base, inside the Arctic Circle.",
+            "We could not destroy it. We have shut it in and set a guard on it. I am told that is a victory. H.", false,
+            "The tanks had blast shields, and all of them were down. Quill says nobody is so careless, unless they are expecting company.",
+            "A standing order from the guard room, signed the day before we came: leave the shields down.",
+            "Their guards are told things in writing, like anybody's. One would look where they put their feet up. O.")
+        {
+            NotedAt = (0, "Nowhere in the villa. On the first wall one sees underneath it: a circle, cut by one line."),
+        },
+        null, null,
     ];
 
     private static readonly Lazy<IReadOnlyList<StorySheet>> AllSheetsTwo = new(() =>
@@ -169,6 +179,7 @@ public static partial class StoryBook
         11 => Levels.Plane.PassengerList,
         12 => Levels.Retreat.HouseLog,
         13 => Levels.Escape.Register,
+        14 => Levels.Fortress.StandingOrder,
         _ => null,
     };
 

@@ -71,7 +71,7 @@ internal sealed class RoomFitter(LevelBuilder b, string room)
     public RoomFitter Lantern(float x, float z, Vector3 colour, float reach)
     {
         // A lamp with its own fitting, so that it goes dark with the power, and when it is shot.
-        Solid(x - 0.14f, z - 0.14f, x + 0.14f, z + 0.14f, 0.9f, "limestone", 0.8f).Show(x - 0.05f, z - 0.05f, x + 0.05f, z + 0.05f, 0.9f, 2.3f, "gun_black");
+        Solid(x - 0.14f, z - 0.14f, x + 0.14f, z + 0.14f, 0.9f, "sandstone_blocks", 1.2f).Show(x - 0.05f, z - 0.05f, x + 0.05f, z + 0.05f, 0.9f, 2.3f, "gun_black");
         b.Lamp($"{room}.lamp.{++_count}", room, new Vector3(x, _room.FloorY + 2.36f, z), colour, reach);
         return this;
     }

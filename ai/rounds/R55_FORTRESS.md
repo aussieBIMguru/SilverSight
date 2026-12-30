@@ -96,9 +96,9 @@ SURFACE and the last mission. A squad you command. Any checkpoint.
 | # | Phase | Done when | Status |
 |---|---|---|---|
 | P0 | **The unknowns first:** drone guns (hidden, spin-up, burst, reload, broken, changing sides); tanks, gas and shields; reinforcements at intervals; the breach | Each has a test | Done |
-| P1 | The ground, walkable from the boat to the main lab and back | A walk; inside the drawing budget | Walked; budget to check with the stills |
+| P1 | The ground, walkable from the boat to the main lab and back | A walk; inside the drawing budget | Done; one view 116 triangles over |
 | P2 | People, objectives, radio | Bots finish at each clearance; every objective met | Done |
-| P3 | Dressing, light, the screen, the theme, voices, the desk | Stills looked at | |
+| P3 | Dressing, light, the screen, the theme, voices, the desk | Stills looked at | Done |
 | P4 | Two hostile reviews, fixes, write-up | Findings dealt with | |
 
 ## Risks
@@ -126,7 +126,13 @@ SURFACE and the last mission. A squad you command. Any checkpoint.
 - **30 Dec 2026.** Planned from Gavin's brief and four answers.
 - **P0, 30 Dec 2026.** Built and tested, each rule in a small level of its own: drone guns (`DroneGunDef`), tanks and gas (`TanksDef`), men who keep coming (`ReinforcementsDef`), doors blown in by a team (`StormDoorsDef`), a lift that comes back (`LiftDef.ReturnsAfter`), emergency lights (`EmergencyDef`), an alarm nobody presses (`BellDef`), men with night vision (`GuardDef.NightEyes`). Found by the lift's test: going down in a lift counted as a fall, and killed. The whole suite passes. **Not seen on screen or heard yet:** the drone gun, its sounds, the gas. The suite takes 4½ minutes in Release against 20 in Debug, with the same answers, so this round runs it in Release.
 - **P1 and P2, 30 Dec 2026.** The whole place is laid out and furnished, and the mission can be finished on all three clearances: by a bot with nobody shooting back, and in one life with everybody shooting (24 runs each; the test wants 10, 8 and 8 won). It took these changes to get there, all by bots and none played: the court's guns see less far, so they are met one at a time, and a round from one does 1.8; the guards' aim is 0.27 of the usual, 0.42 on the hardest clearance; **two vests** and not one (the generators, the guard room), because everything is walked twice. Faults found by the fights and fixed, each with a test: men on the villa's terrace came down through the locked gates and left them open, so the generators could be skipped (`UnlockDef.HoldsGuards`, which also takes the gate out of the guards' ways); a man on the steps with his hands up was never "clear"; two radio lines could never be heard. The whole suite passes (4,984). **Not seen on screen yet:** any of it.
+- **P3, 30 Dec 2026.** Dressed, lit and looked at, in some forty stills. The first ones showed terraces like cave rock, a yard too dark to read, green computer screens for tanks, boarded-up cell doors and emergency lamps that lit nothing: all changed (sandstone blocks and flags, a white floor, cyan tanks, barred doors, stronger red lamps). New outfits: `night_guard` and `hazmat`. The theme (`Music.Fortress.cs`), 25 voice clips, the desk entry, story page and photograph are in. A broken tank now gives "TANKS COMPROMISED" as the mission's reason as well as the cause of death.
+  - **The three-scene screen is filmed, not painted.** Gavin saw the painted ones: "those video shots looked very cartoony, ideally theyre more like ingam look/fell". They are now three real rooms west of the laboratory, with no way in, filmed live by the camera that CHAMBERS' screens use, which can now cut between scenes (`LiveFeedDef.Cuts`, `Fortress.Film.cs`): suits wheel a tank down a passage, gas fills a ward and the prisoners in it go down, and a tank goes up an aeroplane's ramp.
+  - **Drawing:** worst p99 3.7 ms of 16.7 on this machine; 16,398 flat triangles of 20,000, and 5,116 shape triangles of 5,000 in one view, up the steps from the jetty. Left (D-468 went further).
+  - **Not heard:** the theme, the guns, the voices.
 
 ## Feedback
+
+- **30 Dec 2026, of the screen's stills:** "those video shots looked very cartoony, ideally theyre more like ingam look/fell". Done in P3: filmed in the game itself.
 
 ## Result

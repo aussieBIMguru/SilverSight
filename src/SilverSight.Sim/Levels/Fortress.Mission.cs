@@ -16,9 +16,6 @@ public static partial class Fortress
     /// <summary>The two power cuts: out of doors, where there is still a sky, and in the house, where there is nothing.</summary>
     public const string CutOutside = "compound", CutHouse = "house";
 
-    /// <summary>What the main lab's screen shows, over and over.</summary>
-    public static IReadOnlyList<string> Scenes { get; } = ["screen.tanks", "screen.ward", "screen.plane"];
-
     /// <summary>
     /// How it goes once the worm is in, in seconds: the shields, the bells, the men, and the guns that Quill turns round. Set by how long
     /// the lines take, and held to them by a test.
@@ -76,7 +73,7 @@ public static partial class Fortress
         for (int i = 0; i < EmergencyLamps.Length; i++)
         {
             (string room, float x, float z) = EmergencyLamps[i];
-            b.Lamp(EmergencyId(i), room, new Vector3(x, b.RoomOf(room)!.CeilingY - 0.15f, z), RedLight, 8f, breakable: false);
+            b.Lamp(EmergencyId(i), room, new Vector3(x, b.RoomOf(room)!.CeilingY - 0.15f, z), RedLight, 11f, breakable: false);
         }
     }
 
@@ -85,7 +82,7 @@ public static partial class Fortress
     private static RadioCueDef Quill(string line) => new(line) { Voice = Raid.QuillVoice, Caption = "QUILL" };
 
     private const string LightsOut = "Lights out. Goggles on. They'll have thought of that, so don't expect them to be blind.",
-        FrontClear = "That's the front clear. The team is coming up behind you. Stand away from those doors.",
+        FrontClear = "That's the front clear. The team is right behind you. Keep away from those doors.",
         ShaftFound = "There's a shaft on that drawing with no door to it. The music room, east wall. You've walked past it.",
         WallMoved = "It moved, didn't it? One does wish they would simply buy a door.",
         SampleTaken = "Is it sealed? Good. Keep it sealed. I can't make a cure for something I have never met.",
@@ -93,13 +90,13 @@ public static partial class Fortress
 
     private static RadioCueDef[] Cues =>
     [
-        Hask("The team is ten minutes behind you, Eaglet. They need the lights out and the front steps clear.") with { Rooms = [Landing, Garden], NotBefore = 2.5f, UnlessDone = "power" },
+        Hask("The team is ten minutes behind you, Eaglet. They need the lights out and the steps clear.") with { Rooms = [Landing, Garden], NotBefore = 2.5f, UnlessDone = "power" },
         Quill("That wall is moving. Walls oughtn't. They fire for three seconds, and then they have to reload. Go then.") with { Rooms = [GateCourt], UnlessDone = "power" },
         Hask("The generators are off the end of this terrace. Those gates won't open until they stop.") with { Rooms = [Middle], UnlessDone = "power" },
-        Hask("Leave them to it, Eaglet. There's a way down somewhere in that house. Find out where.") with { Rooms = [Hall, FrontDoorway], UnlessDone = "drawing" },
+        Hask("Leave them to it, Eaglet. There's a way down in that house. Find it.") with { Rooms = [Hall, FrontDoorway], UnlessDone = "drawing" },
         Hask("The study is in the far wing. If anybody kept a drawing of the place, it'll be in there.") with { Rooms = [Dining], UnlessDone = "drawing" },
         Hask("Whatever they make down there, they dress for it. Mind what you touch.") with { Rooms = [Reception], UnlessDone = "hack" },
-        Hask("Those tanks. I don't know what's in them, and I don't want to find out. Keep your fire off them.") with { Rooms = [Airlock], UnlessDone = "hack" },
+        Hask("I don't know what's in those tanks, and I don't want to. Keep your fire off them.") with { Rooms = [Airlock], UnlessDone = "hack" },
         Hask("It's gone very quiet in there, and I don't like it. Pick your shots.") with { Rooms = [PassageTwo], UnlessDone = "hack" },
 
         // The worm is in: what it finds, what Quill does about it, and who was listening.
@@ -109,8 +106,8 @@ public static partial class Fortress
         new RadioCueDef("Clever little bird, but we're one step ahead of you as always.") { Voice = Chambers.StroudVoice, Caption = "STROUD", WhenDone = "hack", AfterSeconds = 29f },
         Hask("Get out of there, Eaglet.") with { WhenDone = "hack", AfterSeconds = 34.5f },
         Quill("I have their guns. Do keep to the middle of the path.") with { WhenDone = "hack", AfterSeconds = 37f },
-        Hask("We can't destroy it. We can shut it in. The teams are on their way. Get back to the boat.") with { WhenDone = "hack", AfterSeconds = 41f },
-        Hask("The hall is ours. The gardens aren't. Straight down to the water, and don't stop to argue.") with { Rooms = [Hall], OnlyAfter = "hack" },
+        Hask("We can't destroy it. We can shut it in. The teams are coming. Get to the boat.") with { WhenDone = "hack", AfterSeconds = 41f },
+        Hask("The hall is ours. The gardens aren't. Straight down to the water, Eaglet.") with { Rooms = [Hall], OnlyAfter = "hack" },
 
         new RadioCueDef("SIGNED YESTERDAY: LEAVE THE TANK SHIELDS DOWN") { WhenTaken = StandingOrder, Seen = true },
 
@@ -155,7 +152,7 @@ public static partial class Fortress
             new PowerCutDef(CutHouse)
             {
                 After = "power", Rooms = HouseRooms, AmbientShare = 0.08f,
-                Emergency = new EmergencyDef("drawing", [.. EmergencyLamps.Select((_, i) => EmergencyId(i))]) { Rooms = HouseRooms, Message = "EMERGENCY LIGHTING" },
+                Emergency = new EmergencyDef("drawing", [.. EmergencyLamps.Select((_, i) => EmergencyId(i))]) { Rooms = HouseRooms, AmbientShare = 0.6f, Message = "EMERGENCY LIGHTING" },
             },
         ],
         Bells = [new BellDef("drawing", 2.5f), new BellDef("hack", BellSeconds)],
@@ -178,7 +175,7 @@ public static partial class Fortress
             new SceneChangeDef("power") { Hides = litWindows },
             new SceneChangeDef("hack") { AfterSeconds = ShieldSeconds, Moves = [.. Tanks.Select(tank => ShieldOf(tank.Id))], Travel = new Vector3(0f, ShieldHigh, 0f), TravelSeconds = 1.6f, Message = "BLAST SHIELDS UP" },
         ],
-        Slides = [new SlidesDef([.. Scenes], 4f)],
+        Feed = Film,
         Unlocks =
         [
             new UnlockDef("power", WestGate, MiddleY) { Opens = true, HoldsGuards = true, Wave = GateWave, Message = "THE GATES HAVE LET GO" },

@@ -97,13 +97,8 @@ public static partial class Fortress
 
             // The console under the screen.
             .Solid(-29.8f, -8f, -28.9f, -4f, 0.95f, "console", 1f).Show(-29.8f, -8f, -29.3f, -4f, 0.95f, 1.3f, "monitors", 0.7f)
-            .Show(-30f, -10.2f, -29.95f, -1.8f, 1.5f, 4.8f, "gun_black").Show(-29f, -17.4f, -9f, -17.2f, 3.6f, 3.8f, "pipes").Show(-29f, 5.2f, -9f, 5.4f, 3.6f, 3.8f, "pipes")
+            .Show(-29f, -17.4f, -9f, -17.2f, 3.6f, 3.8f, "pipes").Show(-29f, 5.2f, -9f, 5.4f, 3.6f, 3.8f, "pipes")
             .Lamp(StripLight, 10f, (-12f, -13f), (-12f, 1f), (-19f, -6f), (-26f, -13f), (-26f, 1f)).Beacon(-20f, 4.7f, -12f).Beacon(-20f, 4.7f, 1f).Glow(-28.4f, 2.8f, -6f, new Vector3(0.35f, 0.5f, 0.6f), 7f);
         main.Show(-9.8f, -13.6f, -8.32f, -11.6f, 4.9f, 4.95f, "metal_panel").Hang(LevelBuilder.East, -12.4f, 2.2f, 1f, 3.2f, "symbol_meridian");
-
-        foreach (string scene in Scenes)
-        {
-            b.Staged(scene, MainLab, new Vector3(-29.95f, LabY + 1.65f, -9.9f), new Vector3(-29.9f, LabY + 4.65f, -2.1f), scene.Replace('.', '_') + "_glow", 7.8f);
-        }
     }
 }

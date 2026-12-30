@@ -30,15 +30,15 @@ public static partial class Fortress
 
         // What the terraces stand on.
         const float foot = SeaY - 1f, clear = 0.02f;
-        Block(Landing, 11.7f, 111.7f, 28.3f, 122.3f, foot, JettyY - clear, "limestone");
-        Block(Garden, -0.3f, GardenNorth, 40.3f, GardenSouth + 0.3f, foot, GardenY - clear, "limestone");
+        Block(Landing, 11.7f, 111.7f, 28.3f, 122.3f, foot, JettyY - clear, "sandstone_blocks");
+        Block(Garden, -0.3f, GardenNorth, 40.3f, GardenSouth + 0.3f, foot, GardenY - clear, "sandstone_blocks");
         Block(Landing, 10f, 107.4f, 16.98f, 111.98f, foot, JettyY + 1.4f, "rock_wet", 4f);
         Block(Landing, 23.02f, 107.4f, 30f, 111.98f, foot, JettyY + 1.4f, "rock_wet", 4f);
         Block(Garden, 0f, CourtSouth + 0.3f, 31.9f, GardenNorth - 0.02f, foot, CourtY - 0.1f, "lawn");
-        Block(Garden, 0f, CourtSouth, 31.9f, CourtSouth + 0.3f, CourtY, CourtTop, "limestone");
-        Block(Garden, 36.1f, CourtSouth, 40.3f, CourtSouth + 0.3f, GardenY, CourtTop, "limestone");
-        Block(Middle, -0.3f, MiddleNorth, 40.3f, MiddleSouth, foot, MiddleY - clear, "limestone");
-        Block(Upper, -0.3f, 0f, 40.3f, UpperSouth, foot, VillaY - clear, "limestone");
+        Block(Garden, 0f, CourtSouth, 31.9f, CourtSouth + 0.3f, CourtY, CourtTop, "sandstone_blocks");
+        Block(Garden, 36.1f, CourtSouth, 40.3f, CourtSouth + 0.3f, GardenY, CourtTop, "sandstone_blocks");
+        Block(Middle, -0.3f, MiddleNorth, 40.3f, MiddleSouth, foot, MiddleY - clear, "sandstone_blocks");
+        Block(Upper, -0.3f, 0f, 40.3f, UpperSouth, foot, VillaY - clear, "sandstone_blocks");
         for (float x = 1f; x < 31f; x += 3.1f)
         {
             Block(Garden, x, CourtSouth + 1.2f, x + 2.2f, CourtSouth + 2.4f, CourtY - 0.1f, CourtY + 1.1f + (x * 7f % 5f) * 0.14f, "hedge", 1.6f);
@@ -51,18 +51,25 @@ public static partial class Fortress
         }
 
         const float roof = MiddleY + 3.6f;
-        Block(Middle, 40.02f, 43.7f, 51.3f, 48.2f, foot, roof, "limestone");
-        Block(Middle, 40.02f, 49.8f, 51.3f, 54.3f, foot, roof, "limestone");
-        Block(Middle, 40.02f, 48.2f, 40.28f, 49.8f, MiddleY + 2.32f, roof, "limestone");
+        Block(Middle, 40.02f, 43.7f, 51.3f, 48.2f, foot, roof, "sandstone_blocks");
+        Block(Middle, 40.02f, 49.8f, 51.3f, 54.3f, foot, roof, "sandstone_blocks");
+        Block(Middle, 40.02f, 48.2f, 40.28f, 49.8f, MiddleY + 2.32f, roof, "sandstone_blocks");
         Block(Middle, 39.8f, 43.5f, 51.5f, 54.5f, roof, roof + 0.25f, "marble_wall");
-        Block(Middle, 47f, 45f, 48f, 46f, roof, roof + 2.4f, "limestone");
+        Block(Middle, 47f, 45f, 48f, 46f, roof, roof + 2.4f, "sandstone_blocks");
 
         // The mainland, from the south-east round to the north; nothing at all the other way.
         void Far(string id, string room, Vector3 min, Vector3 max, string texture, float metres) => b.Scenery($"far.{id}", room, min, max, texture, metres);
         foreach ((string tag, string room) in ((string, string)[])[("landing", Landing), ("garden", Garden), ("middle", Middle), ("upper", Upper)])
         {
             Far($"{tag}.shore", room, new Vector3(180f, SeaY + 0.1f, -120f), new Vector3(180.5f, SeaY + 13f, 190f), "town_far_glow", 13f);
-            Far($"{tag}.hills", room, new Vector3(196f, SeaY, -140f), new Vector3(197f, SeaY + 26f, 60f), "tunnel_dark", 12f);
+
+
+            // Hills behind the town, up in steps and down again, so that nothing stops dead against the sky.
+            float[] high = [15f, 19f, 24f, 30f, 27f, 33f, 28f, 22f, 18f, 15f];
+            for (int i = 0; i < high.Length; i++)
+            {
+                Far($"{tag}.hills.{i + 1}", room, new Vector3(196f, SeaY, -150f + i * 34f), new Vector3(197f, SeaY + high[i], -116f + i * 34f), "tunnel_dark", 12f);
+            }
         }
 
         // The boat that brought you, alongside.
@@ -152,10 +159,10 @@ public static partial class Fortress
             .Solid(17.6f, 89.6f, 22.4f, 94.4f, 0.55f, "marble_wall", 1.6f).Show(17.9f, 89.9f, 22.1f, 94.1f, 0.55f, 0.57f, "cave_water", 2f).Solid(19.6f, 91.6f, 20.4f, 92.4f, 2.1f, "marble_wall", 1.2f, 0.55f).Show(19f, 91f, 21f, 93f, 1.5f, 1.66f, "marble_wall", 1.2f)
             .Rug(17f, 95.4f, 23f, 107f, "gravel", 2f).Rug(23f, 95.4f, 36f, 98f, "gravel", 2f).Rug(32f, 86.1f, 36f, 95.4f, "gravel", 2f);
 
-        new RoomFitter(b, GateCourt).Column(32.2f, 77.4f, 5f).Column(36f, 77.4f, 5f).Lamp(LampLight, 10f, (38.8f, 80f), (29.2f, 80f)).Hang(LevelBuilder.East, 76.5f, 2f, 1f, 3f, "ivy", 2f);
+        new RoomFitter(b, GateCourt).Column(32.2f, 77.4f, 5f).Column(36f, 77.4f, 5f).Lantern(39.2f, 80.4f, LampLight, 11f).Lantern(28.8f, 80.4f, LampLight, 11f).Hang(LevelBuilder.East, 76.5f, 2f, 1f, 3f, "ivy", 2f);
         new RoomFitter(b, GunCourt).Column(23.4f, 72.4f, 5f).Column(23.4f, 67.4f, 5f).Column(18.4f, 74.6f, 5f).Column(18.4f, 66.4f, 5f).Column(12.8f, 73.6f, 5f).Column(8.6f, 77f, 5f).Column(8.8f, 69.6f, 5f)
             .Solid(20f, 70.2f, 21.6f, 71f, 1.1f, "marble_dark", 1.2f).Solid(11f, 69f, 11.8f, 70.6f, 1.1f, "marble_dark", 1.2f)
-            .Lamp(LampLight, 10f, (26f, 78.6f), (15f, 80f), (4f, 79f), (26f, 66f), (9.6f, 65f));
+            .Lantern(27f, 78.8f, LampLight, 11f).Lantern(15f, 80.4f, LampLight, 11f).Lantern(3f, 80.2f, LampLight, 11f).Lantern(27f, 65f, LampLight, 11f).Lantern(10.4f, 64.7f, LampLight, 11f);
 
         new RoomFitter(b, Middle).Solid(17f, 46.6f, 23f, 49.6f, 0.5f, "marble_wall", 1.6f).Show(17.3f, 46.9f, 22.7f, 49.3f, 0.5f, 0.52f, "cave_water", 2f)
             .Hedge(14.4f, 54f, 19f, 55.1f, 1.15f).Hedge(22f, 53f, 26f, 54.1f, 1.15f).Hedge(33f, 46.6f, 35.4f, 47.7f, 1.15f).Hedge(7f, 47f, 11f, 48.1f, 1.15f).Hedge(1.6f, 51f, 3.4f, 55f, 1.15f).Hedge(26f, 41.2f, 30f, 42.2f, 1.15f)

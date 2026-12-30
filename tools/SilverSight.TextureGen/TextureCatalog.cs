@@ -682,6 +682,16 @@ public static class TextureCatalog
         new("notice_side_door", Tiling.None, () => SubwaySigns.Notice("SIDE DOOR", "KEEP BACK", "OF THIS WALL")),
         new("notice_no_entry", Tiling.None, () => SubwaySigns.Notice("PRIVATE", "NO ENTRY")),
         new("notice_clear", Tiling.None, () => SubwaySigns.Notice("KEEP THIS", "PASSAGE", "CLEAR")),
+
+        // FORTRESS (R55)
+        new("sandstone_blocks", Tiling.Both, FortressStone.Blocks),
+        new("sandstone_flags", Tiling.Both, FortressStone.Flags),
+        new("lab_floor", Tiling.Both, FortressStone.LabFloor),
+        new("tank_cyan_glow", Tiling.None, FortressStone.Tank),
+        new("face_goggles", Tiling.None, PeoplePainters.FaceGoggles),
+        new("face_hazmat", Tiling.None, PeoplePainters.FaceHazmat),
+        new("suit_hazmat", Tiling.None, PeoplePainters.SuitHazmat),
+        new("cloth_hazmat", Tiling.Both, PeoplePainters.ClothHazmat),
     ];
 }
 

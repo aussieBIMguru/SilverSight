@@ -14,6 +14,18 @@ public sealed record LiveFeedDef(Vector3 Lens, string Subject)
     /// <summary>The screens it is shown on.</summary>
     public LiveScreenDef[] Screens { get; init; } = [];
 
+    /// <summary>Scenes to go between in turn, in place of the one lens and its subject. Empty for a camera kept on somebody.</summary>
+    public FeedCutDef[] Cuts { get; init; } = [];
+
+    /// <summary>How long each of <see cref="Cuts"/> is up. A first guess.</summary>
+    public float CutSeconds { get; init; } = 5f;
+
+    /// <summary>The picture's size in its own pixels, across: coarse, as such a screen was, and finer where one is meant to walk up to it. Its height follows, at sixteen to nine.</summary>
+    public int PixelsWide { get; init; } = 144;
+
+    /// <summary>How brightly the screens show it: the light in a dark hall, or less in a white room. First guesses.</summary>
+    public float Glow { get; init; } = 1.7f;
+
     /// <summary>How much it takes in from top to bottom, in degrees: head and shoulders to a whole stage. A first guess.</summary>
     public float ViewDegrees { get; init; } = 34f;
 

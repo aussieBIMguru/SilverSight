@@ -42,24 +42,24 @@ public static partial class Fortress
     private const float JettyNorth = 112f, GardenSouth = JettyNorth - FlightLong, GardenNorth = 86f, CourtSouth = GardenNorth - FlightLong, CourtNorth = 64f,
         MiddleSouth = CourtNorth - FlightLong, MiddleNorth = 40f, UpperSouth = MiddleNorth - FlightLong, VillaFront = 18f;
 
-    private static readonly RoomLook Quay = new("limestone", "limestone_floor", "limestone");
-    private static readonly RoomLook Paved = new("limestone", "limestone_floor", "limestone");
+    private static readonly RoomLook Quay = new("sandstone_blocks", "sandstone_flags", "sandstone_blocks");
+    private static readonly RoomLook Paved = new("sandstone_blocks", "sandstone_flags", "sandstone_blocks");
     private static readonly RoomLook Court = new("marble_wall", "floor_marble", "marble_wall");
     private static readonly RoomLook Plant = new("concrete_wall", "concrete_floor", "ceiling_panels");
-    private static readonly RoomLook Stone = new("limestone", "limestone_floor", "limestone");
+    private static readonly RoomLook Stone = new("sandstone_blocks", "sandstone_flags", "sandstone_blocks");
 
     private static readonly DoorDef Gate = new(DoorKind.Swing, "gate_iron", 0.9f, 0f, Locked: true, Window: true);
     private static readonly DoorDef Steel = new(DoorKind.Swing, "door_metal", OpenSeconds: 0.6f);
 
     /// <summary>The light on pale stone on a warm clear night, and what the distance fades to. First guesses.</summary>
-    public static readonly Vector3 Night = new(0.2f, 0.215f, 0.3f);
+    public static readonly Vector3 Night = new(0.32f, 0.34f, 0.46f);
 
-    private static readonly Vector3 NightAir = new(0.045f, 0.055f, 0.1f), LampLight = new(1.25f, 0.9f, 0.5f), WorkLight = new(0.95f, 1.0f, 0.9f), RedLight = new(1.5f, 0.16f, 0.1f);
+    private static readonly Vector3 NightAir = new(0.045f, 0.055f, 0.1f), LampLight = new(1.25f, 0.9f, 0.5f), WorkLight = new(0.95f, 1.0f, 0.9f), RedLight = new(3.2f, 0.42f, 0.24f);
 
     /// <summary>Under the sky.</summary>
     private static RoomDef Outside(RoomDef room) => room with
     {
-        OpenSky = true, Ambient = Night, Fog = new FogDef(NightAir, 40f, 190f), LightCell = 2.4f, SceneryCell = 8f, TextureMetres = 3f, RailTexture = "balustrade", RailHeight = 1.05f, SeenFromAbove = true,
+        OpenSky = true, Ambient = Night, Fog = new FogDef(NightAir, 60f, 620f), LightCell = 2.4f, SceneryCell = 8f, TextureMetres = 3f, RailTexture = "balustrade", RailHeight = 1.05f, SeenFromAbove = true,
     };
 
     /// <summary>Under the sky, with a balustrade along some sides.</summary>
@@ -75,6 +75,7 @@ public static partial class Fortress
         string[] litWindows = FurnishOutside(b);
         FurnishHouse(b);
         FurnishLab(b);
+        BuildFilmSets(b);
         BuildEmergencyLamps(b);
         BuildThings(b);
         BuildPeople(b);

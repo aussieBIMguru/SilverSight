@@ -99,7 +99,7 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
     [Fact]
     public void EveryMission_HasATheme_AndTheScoreListsThemInTheCampaignsOrder()
     {
-        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial", "quarry", "mansion", "underworks", Music.SparrowDuelName, "airport", "plane", "retreat", "escape"];
+        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial", "quarry", "mansion", "underworks", Music.SparrowDuelName, "airport", "plane", "retreat", "escape", "fortress"];
         Assert.Equal(campaign, score.Takes.Select(take => take.Theme.Level));
         foreach ((Music.ScoreTheme theme, _, _) in score.Takes)
         {
@@ -342,6 +342,15 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
         Assert.DoesNotContain(escape.Tempo, score.Takes.Where(take => take.Theme != escape).Select(take => take.Theme.Tempo));
         Assert.False(Music.HasRiff(escape.Riff, Music.Motif) || Music.HasRiff(escape.Riff, Music.EagletMotif));
         Assert.Equal(1f, escapeCalm.DrumBeatShare);
+
+        // FORTRESS's is Eaglet's, in a key and at a pace no other theme of the act has, with a drum on every beat of it.
+        (Music.ScoreTheme fortress, Music.ScoreTake fortressCalm, _) = score.Takes.Single(take => take.Theme.Level == "fortress");
+        Assert.Equal(Music.RiffOwner.Eaglet, fortress.Whose);
+        Assert.False(Music.Carries(fortress.Melody, Music.RiffOwner.Sparrow));
+        Assert.DoesNotContain(fortress.Melody[0] % 12, score.Takes.Skip(ActOne).Where(take => take.Theme != fortress && take.Theme.Whose == Music.RiffOwner.Eaglet).Select(take => take.Theme.Melody[0] % 12));
+        Assert.DoesNotContain(fortress.Tempo, score.Takes.Where(take => take.Theme != fortress).Select(take => take.Theme.Tempo));
+        Assert.False(Music.HasRiff(fortress.Riff, Music.EagletMotif));
+        Assert.Equal(1f, fortressCalm.DrumBeatShare);
         Assert.All((short[][])[Music.RenderRetreatTaken(), Music.RenderRetreatWireless()], loop => Assert.InRange(Level(loop), Music.ScoreStealthLevel * (1 - LevelMargin), Music.ScoreStealthLevel * (1 + LevelMargin)));
     }
 
