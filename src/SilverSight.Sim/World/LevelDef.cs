@@ -239,6 +239,31 @@ public sealed record PropDef(
 
     /// <summary>True for scenery the sim turns about its foot (a range's boards): no ray meets it where the level put it, as whatever turns it looks for hits where it is.</summary>
     public bool Swung { get; init; }
+
+    /// <summary>
+    /// The name of a model drawn in its place (<see cref="PropModels"/>), its foot at the middle of the box's; null to draw the box. To
+    /// everything but the eye it is still the box.
+    /// </summary>
+    public string? Model { get; init; }
+}
+
+/// <summary>The models a prop may be drawn as (<see cref="PropDef.Model"/>). What each looks like is the game's.</summary>
+public static class PropModels
+{
+    /// <summary>One of the Meridian's transports, parked: nose to −Z, wheels on its foot, 44 m long.</summary>
+    public const string Transport = "transport";
+
+    /// <summary>The top of a missile, <see cref="MissileHigh"/> from its foot to its tip.</summary>
+    public const string MissileTop = "missile_top";
+
+    /// <summary>Nothing at all: a box that only stops things, inside something drawn by another.</summary>
+    public const string Unseen = "unseen";
+
+    /// <summary>How tall <see cref="MissileTop"/> is, in metres.</summary>
+    public const float MissileHigh = 12f;
+
+    /// <summary>All of them.</summary>
+    public static IReadOnlyList<string> All { get; } = [Transport, MissileTop, Unseen];
 }
 
 /// <summary>

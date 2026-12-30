@@ -535,10 +535,10 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>Their officer: the same coat, and a peaked grey cap.</summary>
     public static Outfit AlpineOfficer { get; } = AlpineGuard with { Name = "alpine_officer", Face = "face_guard_b", Head = "hair_brown", Hat = "cap_grey", HatCloth = null };
 
-    /// <summary>One of the Meridian's garrison on the ice (SURFACE; Gavin, 30 Dec 2026: "wearing arctic jackets and furs when outside"): a navy parka to the knee with a ruff of pale fur, and a fur hat.</summary>
+    /// <summary>One of the Meridian's garrison on the ice (SURFACE; Gavin, 30 Dec 2026: "wearing arctic jackets and furs when outside"): a blue parka over the hips with a ruff of pale fur, and a fur hat. To the knee it read as a greatcoat.</summary>
     public static Outfit ArcticGuard { get; } = new("arctic_guard", "face_guard_b", "hair_brown", "cap_arctic", "coat_arctic", "cloth_arctic", "skin", "boot")
     {
-        Skirt = SkirtLength.Knee, Legs = "cloth_slate", HatCloth = "fur_pale",
+        Skirt = SkirtLength.Hip, Legs = "cloth_slate", HatCloth = "fur_pale",
     };
 
     /// <summary>The same with his hood drawn in, a scarf up and snow glasses on: those who ride, and those who come down ropes.</summary>

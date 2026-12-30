@@ -48,11 +48,10 @@ public static partial class Surface
             }
         }
 
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < Machines; i++)
         {
-            string from = i == 2 ? FromSecret : FromAgent;
-            Out(field, $"sled.{i + 1}.driver", 2.4f + i * 1.6f, -30f, FaceSouth, new GuardDef(Wave: FirstSledWave + i, Hidden: true) { From = from, NeverYields = true }, Hooded);
-            Out(field, $"sled.{i + 1}.gun", 2.4f + i * 1.6f, -28f, FaceSouth, new GuardDef(Wave: FirstSledWave + i, Hidden: true) { From = from, NeverYields = true }, Hooded);
+            Out(field, $"sled.{i + 1}.driver", 2.2f + i * 1.3f, -30f, FaceSouth, new GuardDef(Wave: FirstSledWave + i, Hidden: true) { NeverYields = true }, Hooded);
+            Out(field, $"sled.{i + 1}.gun", 2.2f + i * 1.3f, -28f, FaceSouth, new GuardDef(Wave: FirstSledWave + i, Hidden: true) { NeverYields = true }, Hooded);
         }
 
         BuildGarrisons(b);
@@ -75,31 +74,31 @@ public static partial class Surface
         GuardDef officer = new(GuardKind.Officer) { AnswersWithin = Hears };
 
         // West: off their bunks and up from their dinners.
-        In(b, "one.1", OneCorridor, 13f, 55f, FaceEast);
+        In(b, "one.1", OneCorridor, 14.6f, 55f, FaceEast);
         In(b, "one.2", OneBunks, 24f, 46.4f, FaceSouth);
-        In(b, "one.3", OneMess, 12.6f, 50.4f, FaceSouth);
+        In(b, "one.3", OneMess, 17.2f, 51f, FaceSouth);
         In(b, "one.4", OnePlant, 17.6f, 59f, FaceNorth);
         In(b, "one.5", OneStores, 26.6f, 61.4f, FaceNorth, FromSecret);
-        In(b, "one.6", OneRelay, 5.4f, 52.4f, FaceEast);
-        In(b, "one.7", OneRelay, 6f, 58f, FaceEast, FromCovert);
+        In(b, "one.6", GantryOf(OneRelay, "n"), 6.4f, 51.2f, FaceEast);
+        In(b, "one.7", GantryOf(OneRelay, "s"), 6.4f, 58.8f, FaceEast, FromCovert);
 
         // East: the control room and the men who look after it.
         In(b, "two.1", TwoCorridor, 129.6f, 54.4f, FaceWest);
         In(b, "two.2", TwoQuarters, 125f, 46.4f, FaceSouth);
         In(b, "two.3", TwoLockers, 123.6f, 63f, FaceNorth, FromSecret);
         In(b, "two.4", TwoControl, 134f, 58f, FaceWest);
-        In(b, "two.5", TwoControl, 137.6f, 50.4f, FaceWest, FromCovert);
+        In(b, "two.5", TwoControl, 136f, 51f, FaceWest, FromCovert);
         In(b, "two.6", TwoGallery, 147f, 55f, FaceEast);
-        In(b, "two.officer", TwoRelay, 145f, 63.4f, FaceNorth, guard: officer);
+        In(b, "two.officer", GantryOf(TwoRelay, "w"), 140.2f, 64.1f, FaceNorth, guard: officer);
 
         // South: the workshop, and those under the ice.
         In(b, "three.1", ThreeWorkshop, 70f, 104f, FaceEast);
         In(b, "three.2", ThreeRadio, 83f, 102.4f, FaceWest);
         In(b, "three.3", ThreeCross, 84.4f, 107.7f, FaceWest);
         In(b, "three.4", ThreeGenerator, 67f, 116f, FaceNorth, FromSecret);
-        In(b, "three.5", ThreeRelay, 84f, 115f, FaceWest);
-        In(b, "three.6", ThreeRelay, 88.6f, 118f, FaceWest, FromCovert);
-        In(b, "three.officer", ThreeRelay, 88.6f, 116f, FaceWest, guard: officer);
+        In(b, "three.5", GantryOf(ThreeRelay, "w"), 79.8f, 119.1f, FaceNorth);
+        In(b, "three.6", GantryOf(ThreeRelay, "e"), 87.2f, 119.1f, FaceNorth, FromCovert);
+        In(b, "three.officer", ThreeRelay, 81.4f, 122.6f, FaceNorth, guard: officer);
     }
 
     private static void Out(Field field, string id, float x, float z, float yaw, GuardDef guard, string outfit = Parka) =>

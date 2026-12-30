@@ -53,8 +53,8 @@ public sealed class SurfaceTests
         List<string> wrong = [];
         IEnumerable<(string Id, Vector3 At)> places =
         [
-            .. Def.Figures.Select(figure => (figure.Id, figure.Position)), .. Def.Pads.Select(pad => (pad.Id, pad.Position)), ("one", new Vector3(3.4f, 0f, 55f)), ("two", new Vector3(145.5f, 0f, 65.4f)),
-            ("the window", new Vector3(148.6f, 0f, 51f)), ("three", new Vector3(88.4f, Surface.ChamberY, 116.2f)), ("the tunnel", new Vector3(75f, 0f, -50f)),
+            .. Def.Figures.Select(figure => (figure.Id, figure.Position)), .. Def.Pads.Select(pad => (pad.Id, pad.Position)), ("one", new Vector3(3.2f, 0f, 55f)), ("two", new Vector3(143.9f, 0f, 67.7f)),
+            ("the window", new Vector3(148.6f, 0f, 51f)), ("three", new Vector3(83.5f, Surface.ChamberY, 122.7f)), ("the tunnel", new Vector3(75f, 0f, -62f)),
         ];
         foreach ((string id, Vector3 at) in places)
         {
@@ -261,6 +261,69 @@ public sealed class SurfaceTests
         Assert.All(driven, metres => Assert.True(metres > 200f, $"One went only {metres:0} m."));
     }
 
+    /// <summary>Two after the first outpost and two more after the second, on every clearance.</summary>
+    [Fact]
+    public void SnowmobilesComeInPairs()
+    {
+        Assert.Equal(Surface.Machines, Def.Sleds.Count);
+        Assert.Equal([1, 1, 2, 2], Def.Sleds.Select(sled => sled.AfterCount));
+        Assert.All(Def.Sleds, sled => Assert.Equal("agent", sled.From));
+    }
+
+    /// <summary>
+    /// Gavin: "Snowmobiules should try to close in on your as they sort of hang out in zones currently". Wherever the player stands on the
+    /// snow, each comes by them again and again, and goes back to its round when they are indoors.
+    /// </summary>
+    [Theory]
+    [InlineData(42f, 25f)]
+    [InlineData(108f, 80f)]
+    [InlineData(75f, 90f)]
+    [InlineData(75f, 24f)]
+    [InlineData(32f, 40f)]
+    public void TheSnowmobilesComeAfterThePlayer(float x, float z)
+    {
+        GameSim sim = AllRelaysOut();
+        Vector3 stand = new(x, World.Rooms[World.FindRoom(new Vector3(x, 3f, z))].FloorAt(new Vector2(x, z)) + 0.05f, z);
+        int[] passes = new int[Def.Sleds.Count];
+        bool[] near = new bool[passes.Length];
+        float[] still = new float[passes.Length], stillest = new float[passes.Length];
+        for (float t = 0f; t < 100f; t += 1f / 60f)
+        {
+            sim.Vitals.Heal(100f);
+            sim.Player.Place(World, stand, 0f);
+            sim.Step(PlayerCommand.Idle, 1f / 60f);
+            sim.Events.Clear();
+            sim.Messages.Clear();
+            for (int i = 0; i < passes.Length; i++)
+            {
+                SledSeen sled = sim.SledAt(i);
+                float metres = Vector2.Distance(new Vector2(sled.At.X, sled.At.Z), new Vector2(x, z));
+                bool by = sled.Stage == SledStage.Running && metres < 9f;
+                passes[i] += by && !near[i] ? 1 : 0;
+                near[i] = by || (near[i] && metres < 11f);
+                still[i] = sled.Stage == SledStage.Running && sled.Speed < 1f ? still[i] + 1f / 60f : 0f;
+                stillest[i] = MathF.Max(stillest[i], still[i]);
+
+                // Nor does it go along with its nose in the face of an outpost or a cliff.
+                Vector3 nose = sled.At + new Vector3(-MathF.Sin(sled.Yaw), 0f, -MathF.Cos(sled.Yaw)) * 0.9f;
+                Assert.True(sled.Stage != SledStage.Running || (World.FindRoom(nose with { Y = 3f }) is >= 0 and int room && World.Rooms[room].Def.OpenSky), $"{Def.Sleds[i].Id} has its nose in something at {sled.At:0.0}.");
+            }
+        }
+
+        string all = $"Passes: {string.Join(", ", passes)}; still for {string.Join(", ", stillest.Select(seconds => $"{seconds:0.0}"))} s";
+        Assert.All(passes, count => Assert.True(count >= 4, all));
+        Assert.All(stillest, seconds => Assert.True(seconds < 0.5f, all));
+    }
+
+    /// <summary>Gavin's line about Haven begins for anybody who crosses the gallery, by the straightest way from its door to the relay's, and not only at the window.</summary>
+    [Fact]
+    public void NobodyCrossesTheGallery_WithoutHearingOfHaven()
+    {
+        Vector2 from = new(138.4f, 50f), to = new(143.9f, 57.8f);
+        float[] box = Surface.RunwayInView;
+        Assert.Contains(Enumerable.Range(0, 100).Select(i => Vector2.Lerp(from, to, i / 100f)), at => at.X > box[0] + 0.5f && at.X < box[2] && at.Y > box[1] && at.Y < box[3]);
+    }
+
     /// <summary>However fast the relays go out, the helicopters come and fight one at a time, and each goes through ice of its own.</summary>
     [Fact]
     public void WithEveryRelayOutAtOnce_TheHelicoptersTakeTurns()
@@ -283,6 +346,82 @@ public sealed class SurfaceTests
 
         Assert.Equal(3, holes.Distinct().Count());
         Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("stand"));
+    }
+
+    private static void PutOut(GameSim sim, int relay) => sim.Devices.Status[Def.Devices.ToList().FindIndex(device => device.Id == Surface.RelayDevices[relay])].Opened = true;
+
+    private static int Prop(string id) => Def.Props.ToList().FindIndex(prop => prop.Id == id);
+
+    /// <summary>
+    /// Gavin's silos: shut after one relay, whichever it is; at the second all three part, over the gantry and under it, and only then does a
+    /// missile come up in each, to a notice on the loudspeakers and what Hask says to that.
+    /// </summary>
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(2, 0)]
+    [InlineData(1, 2)]
+    public void TheSecondRelay_OpensEverySilo_AndUpComeTheMissiles(int first, int second)
+    {
+        GameSim sim = new(World, Start, 0f, difficulty: Difficulty.Find("covert"));
+        Until(sim, () => sim.Seconds > 1.0 && !sim.RopingIn, 20f);
+        string[] shafts = [.. ((string[])[Surface.OneRelay, Surface.TwoRelay, Surface.ThreeRelay]).Select(Surface.ShaftOf)];
+        int[] leaves = [.. shafts.SelectMany(shaft => (int[])[Prop($"silo.leaf.w.{shaft}.down"), Prop($"silo.leaf.w.{shaft}.up"), Prop($"silo.leaf.e.{shaft}.down"), Prop($"silo.leaf.e.{shaft}.up")])];
+        int[] rising = [.. shafts.Select(shaft => Prop($"silo.rising.{shaft}.1.90"))], risen = [.. shafts.Select(shaft => Prop($"silo.risen.{shaft}.1.90"))];
+        Assert.DoesNotContain(-1, leaves.Concat(rising).Concat(risen));
+
+        PutOut(sim, first);
+        Until(sim, () => false, 12f);
+        Assert.All(leaves.Concat(rising), prop => Assert.Equal(Vector3.Zero, sim.State.PropShift[prop]));
+        Assert.All(risen, prop => Assert.True(sim.State.PropGone[prop]));
+
+        PutOut(sim, second);
+        List<string> said = [];
+        float stepped = 0f;
+        for (; stepped < 45f; stepped += 1f / 60f)
+        {
+            sim.Vitals.Heal(100f);
+            sim.Step(PlayerCommand.Idle, 1f / 60f);
+            said.AddRange(sim.Messages.Where(line => line.StartsWith(Mission.RadioPrefix, StringComparison.Ordinal) || line.StartsWith(Mission.SpeakerPrefix, StringComparison.Ordinal)));
+            sim.Events.Clear();
+            sim.Messages.Clear();
+            if (rising.Any(prop => sim.State.PropShift[prop].Y > 0f))
+            {
+                // Nothing comes up through a door that is still shut.
+                Assert.All(leaves, prop => Assert.Equal(Surface.SiloIn, MathF.Abs(sim.State.PropShift[prop].X), 0.01f));
+            }
+        }
+
+        Assert.All(risen, prop => Assert.False(sim.State.PropGone[prop]));
+        Assert.All(rising, prop => Assert.True(sim.State.PropGone[prop]));
+        for (int i = 0; i < shafts.Length; i++)
+        {
+            Assert.Equal(Surface.Silos[i].Y + Surface.MissileShows, Def.Props[risen[i]].Max.Y, 0.01f);
+        }
+
+        int notice = said.FindIndex(line => line.StartsWith(Mission.SpeakerPrefix + "LAUNCH SILOS OPEN", StringComparison.Ordinal)), hask = said.FindIndex(line => line.Contains("DISARM THESE MISSILES", StringComparison.Ordinal));
+        Assert.True(notice >= 0 && hask == notice + 1, string.Join("\n", said));
+    }
+
+    /// <summary>The missile is under shut doors until then: its tip starts below them, and its shaft is as wide as it needs.</summary>
+    [Fact]
+    public void AMissileWaitsUnderShutDoors()
+    {
+        foreach ((string relay, int i) in ((string, int)[])[(Surface.OneRelay, 0), (Surface.TwoRelay, 1), (Surface.ThreeRelay, 2)])
+        {
+            string shaft = Surface.ShaftOf(relay);
+            float under = Def.Props[Prop($"silo.leaf.w.{shaft}.down")].Min.Y;
+            Assert.All(Def.Props.Where(prop => prop.Id.StartsWith("silo.rising." + shaft, StringComparison.Ordinal)), prop => Assert.True(prop.Max.Y < under));
+
+            // The gantry goes all the way round it, and nobody can step off it.
+            Vector3 at = Surface.Silos[i];
+            const float round = (Surface.SiloIn + Surface.SiloOut) / 2f - 0.3f;
+            Vector3[] sides = [at + new Vector3(0f, 0f, -round), at + new Vector3(round, 0f, 0f), at + new Vector3(0f, 0f, round), at + new Vector3(-round, 0f, 0f)];
+            for (int side = 0; side < sides.Length; side++)
+            {
+                Assert.True(CanWalk(sides[side], sides[(side + 1) % 4]), $"{relay}: no way round from side {side}");
+                Assert.False(CanWalk(sides[side], at), $"{relay}: a way into the shaft from side {side}");
+            }
+        }
     }
 
     private static IEnumerable<PropDef> Solid => Def.Props.Where(prop => !prop.Scenery);

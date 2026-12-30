@@ -1,0 +1,125 @@
+# R57: HAVEN
+
+*Draft, 30 Dec 2026 · Act Two, mission 16, the last ◆ · Status: Draft brief, not started · After SURFACE (R56)*
+
+◆ is Gavin's. ◇ is a default of Claude's, for Gavin to strike or keep. Nothing here is built. Its four main questions are settled. **The name is HAVEN** ◆: "confirming it is HAVEN, if i ay bunker it is a mistake" (30 Dec 2026). Where the brief below says "bunker", read HAVEN.
+
+## Goal
+
+Down the middle of Haven to three missiles, making each one harmless before it flies; Stroud, and Sparrow with a gun on you; then all the way back up against a second clock, and out on the back of a plane.
+
+## Gavin's brief, 30 Dec 2026, in his words
+
+- "For bunker, we will be working our way down a central atria stack, with corridors off it and gantries and ladders fujhrther down, each containing a missile primed to attack a location. We begin with Hask exclaiming his worm has determined their targets; New York, Beijing and Singapore, enough to cover most of the world when the transport hubs pick up the agent, it would likely be a global extinction event for all but those prepared, this is end of the world type stuff"
+- "Quill chimes in that his anti viral compound needs to be installed at the core of each missile, and a timer begins for launch. We fight our way down a corridor at a time to the launch cylinder up to the sky, where each one has a level we go down further to, and the point to open a hatch and administer the anti viral agent sits. As we make our way down, Stroud begins grandstanding that we're too late and Meridian will rememnbver its enemies carefully in the new world should we even dare to survive in Haven with them."
+- "Once we administer the third anti viral compound, the three rockets launch from the silos, Quill explains that whislst virally inert, they still carry explosive payloads into populated cities, and their blast radius is calculated at a nuclear scale, we're not out of the woods"
+- "If we fall below the timer before launch, the mission is lost, and Hask exclaims something dramatic like 'God save us all', something grmaatically flawed that the right hand corrects one last time, then 'Farewell, Eaglet. A valiant effort, but the Meridian is inevitable', wipe to failure screen"
+- "We reach the lowest level/chamber at this point, where there are blast shielded chambers with drone gun installations onthe front that we need to take out in three phases, but first we get a cutscene where we're taken hostage at the hands of guards and the right hand emerges and introduces himself as Stroud. He's not aware we've disarmed the viral agents and pontificates briefly, and announces Sparrow into the room, ordering him to put this little bird out of its future misery, there's no room in the new world for weakness. At the last moment, Sparrow rapidly crackshots the two guards that have us at gunpoint, and gets a shot on the right hand, who runs to one of the three blast doored rooms, each with a panel next to it. Sparrow goes to each one at a time and says cover me, and we have to take down guards who rapel from above in hatches, or come in thrugh side doors in a few waves each time. As the hatches open, the Stroud runs to the next, pontificating about his new world"
+- "The last booth he remains in when opened, leaves it opened, and he curses Sparrow and refuses to beg for mercy, do what we must, it's too late anyway. We can kill or knock him out - it makes no difference. If we take too long, Sparrow executes him and exclaims that 'he's been waiting a long time to do that'."
+- "Quill chimes in that he's been rerouting the missiles via his anti viral packages and they're all bound for the ocean, but right on cue, a female compter voice echoes; 'Operation cleanup triggered. Evacuate', and another timer begins. Quill warns us that one of the missiles has locked onto a new target and he's lost control - Haven. We have to fight our way back up and out with Sparrow, so there can be a good amnount of resistance. When we get to the top, a cutscene plays of us running out to the airfield and up the ramp of one of the planes facing downthe runway, and Sparrow exclaims 'I know how to fly this, so you lay down cover fire'. They go into the plane itself, and we have to hold down the plane from the back as guards advance on us, with about 20 seconds left on the timer the plane begins taking off, and as we're making distance we see the missile land and nuke the site as we speed off. As the blast wave hits, the plane shakes, and the dust settles to a fallout cloud, mission completed"
+- "After this we can design the outro sequence and credits, but that's the mission playbook"
+- "Secret and covert just make the mission harder I think"
+- *Later the same day:* "also it gboes without saying but the music for HAVEN (aka bunker) should be balls to the wall action/driving"
+
+**From SURFACE's brief, the same day:** the silos under the three outposts are "repurosed shafts that are circularly set as launch silos below, we will be working our way down/up and across these in the final mission in haven" ◆.
+
+**Read as:** "his worm" is Quill's, reported by Hask. "Fall below the timer" is the count reaching nothing before all three are done. The "hatches" that open as Stroud runs on are the blast doors Sparrow has been working at.
+
+## How it runs
+
+| # | Stage | What happens |
+|---|---|---|
+| 1 | **In** ◆ | SURFACE's doors behind you. Hask with the three targets; Quill with the compound and where it goes. **The first count starts** |
+| 2 | **The stack** ◆ | A central atrium, storey over storey, with a corridor off it at each: fight along the corridor to a launch cylinder open to the sky, down its gantries and ladders to a hatch in the missile, and put the compound in |
+| 3 | **Twice more** ◆ | A storey lower each time: New York, Beijing, Singapore. Stroud on the loudspeakers all the way down |
+| 4 | **They fly** ◆ | As the third goes in, all three launch. Quill: harmless as a plague, and still three very large bombs |
+| 5 | **The lowest chamber** ◆ | A scene: two guards with guns on you, Stroud in person, and Sparrow called in to finish it. Two shots for the guards, one that catches Stroud, and he runs |
+| 6 | **Three blast doors** ◆ | Drone guns on the front of each, and a panel beside it. Sparrow: "Cover me." Men down ropes from hatches above and in at side doors, a few waves to a door. Each door opens on Stroud leaving for the next |
+| 7 | **The last booth** ◆ | He stays in it. Kill him or knock him out; wait too long and Sparrow does it |
+| 8 | **"Operation cleanup triggered. Evacuate."** ◆ | Quill had all three bound for the ocean, and has lost one: it is coming here. **The second count** |
+| 9 | **Back up** ◆ | The whole stack again from the bottom, with Sparrow beside you and plenty in the way |
+| 10 | **The ramp** ◆ | A scene: out over the airfield and up into a plane. Sparrow flies; you hold the ramp. At about 20 seconds left it starts to roll |
+| 11 | **Away** ◆ | The missile lands behind you, the wave shakes the plane, and there is a cloud where Haven was. Mission complete |
+
+**Lost on the first count** ◆: Hask says something dramatic with a slip of grammar in it, Stroud corrects it one last time, then: "Farewell, Eaglet. A valiant effort, but the Meridian is inevitable." Wipe to the failure screen.
+
+## Objectives ◇
+
+| Agent | + Secret Agent | + Covert Agent |
+|---|---|---|
+| Put the compound in all three missiles before they launch · Open the three blast doors · Deal with Stroud · Get out of Haven · Hold the ramp | None of its own ◆: harder | None of its own ◆: harder |
+
+"Harder" ◇: shorter counts, more men, more drone guns to a door, less armour lying about. These drop what `ACT2.md` had pencilled in: wiping the register, and "no missile lands".
+
+## The words
+
+**Gavin's, to be said as written** ◆: "Farewell, Eaglet. A valiant effort, but the Meridian is inevitable." · "Operation cleanup triggered. Evacuate." (a woman's voice, a computer's) · "Cover me." · "I know how to fly this, so you lay down cover fire."
+
+**Gavin's in substance, first drafts** ◇:
+- *Stroud, on the way down:* "You are too late. The Meridian remembers its enemies, and it will remember them with great care in the new world. Should you dare to live in it."
+- *Stroud, with Sparrow in the doorway:* "Put this little bird out of its future misery. There is no room in the new world for weakness."
+- *Sparrow, if you wait:* "I've been waiting a long time to do that."
+
+Sparrow is still never "he" or "she" in the game's own words ([`ACT2_STORY.md`](../ACT2_STORY.md) §2), though Gavin writes "he". The plague stays a threat and not a subject (§8 there): the compound goes in, and nobody explains it.
+
+## What it changes in what was written before
+
+| Before | Now ◆ |
+|---|---|
+| Master control held at three doors while a device works | Three doors held while **Sparrow** works, after the missiles and not before |
+| You go back up to turn each missile yourself | **Quill** turns them, through what you put in |
+| The stand-off comes last; Stroud bites on something and is gone | It comes in the middle; Stroud runs, and is shot, knocked out, or shot by Sparrow |
+| A self-destruct | One of their own missiles, coming home |
+| The bunker seen going up from a helicopter, with fumes over the ice | Seen from the ramp of a plane |
+
+## What SURFACE already sets up
+
+- **Three silos,** one under each outpost, open to the sky since the second relay, with a missile's top standing in each. The three cylinders here come up under those three places, and the hatches you look up at are SURFACE's.
+- **The count.** The loudspeakers gave fifteen minutes at the second relay, and ten if you were slow. Nothing in SURFACE fails on it.
+- **Hask doesn't yet know the targets** there, and does here.
+- **The planes** on the runway: one of the four has to face down it with its ramp open.
+- **Stroud isn't named to Eaglet** before he introduces himself here (D-509).
+
+## Settled with Gavin ◆
+
+| Question | Answer (30 Dec 2026) |
+|---|---|
+| A checkpoint, now that it is so long? | **None.** One life for the whole of it |
+| What sets off the launch? | **The third dose,** however much time is left |
+| Can Sparrow be hurt in the lowest chamber and on the way up? | **Only on Covert Agent,** where losing Sparrow fails the mission |
+| Hask's slip, if the first count runs out | **"Less" for "fewer".** *Hask:* "God save us all. There'll be a lot less of us by morning." *Stroud:* "'Fewer', Mr Hask. Farewell, Eaglet. A valiant effort, but the Meridian is inevitable." |
+
+## Defaults unless Gavin says otherwise ◇
+
+| # | Question | Default |
+|---|---|---|
+| 1 | How long are the two counts? | First: 10, 8½ and 7 minutes by clearance. Second: 4, 3½ and 3. The bot's runs decide |
+| 2 | Any order for the three, as in SURFACE? | No: one below another, so down is always on |
+| 3 | Do men stop Sparrow's work at a panel? | Yes, on every clearance, by firing or getting close: covering has to matter where Sparrow can't be hurt |
+| 4 | "A shot on the right hand": where is Stroud hit? | The arm. He holds it for the rest of the scene |
+| 5 | Does knocking Stroud out leave him to the missile? | Yes, and nobody remarks on it |
+| 6 | Does Stroud's scene take your guns? | Yes, and Sparrow kicks one back to you |
+| 7 | How does Sparrow come to be trusted here, after ESCAPE? | The mask in RESCUE ([R58](R58_RESCUE.md), question 1) |
+| 8 | The hidden evidence and the mark | One of each, on the way down, as everywhere |
+
+## New to build
+
+- A deep atrium seen from top to bottom, and the same way walked both down and up. COUNTDOWN's stack is the start; the look is new: clean white and glass.
+- Launch cylinders: SURFACE's missile at full length, a hatch in its side, and three launches seen from below.
+- Two counts on the screen, and a failure with words of its own over it.
+- A scene taken prisoner (RETREAT's long room is the nearest), and Stroud, seen for the first time.
+- **Sparrow as somebody beside you:** goes to a panel, works, is interrupted, follows you up and shoots straight. The biggest new piece.
+- Doors with a group of drone guns on the front.
+- The ramp: shooting from the back of something that begins to move, then a scene of the blast, the wave and the cloud. PLANE and ESCAPE's ride are the nearest.
+- **Music:** flat out and driving from the first step ◆, the hardest theme in the game. Eaglet's riff on the way down; it drops to Sparrow's alone, thin, only while the gun is on you ◇; both together from Sparrow's first shot ◇; and another gear for the climb and the ramp ◇. It must still not be SURFACE's theme again.
+
+## Risks
+
+- **Length.** Three missiles, three doors and a climb, on one life. Keep it near fifteen minutes; the missiles must not feel like the same errand three times, so each cylinder gets a different way down.
+- **Going back up** must not be the same rooms emptied: by then lights, doors and fires have changed.
+- **An ally who gets in the way** is worse than none. Sparrow never blocks a doorway and is never waited for.
+- **The last twenty seconds** come after everything else, so the ramp has to be hard to lose by surprise.
+
+## Not in this round ◆
+
+The outro and the credits are designed after it.

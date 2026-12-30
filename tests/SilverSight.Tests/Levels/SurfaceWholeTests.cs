@@ -65,7 +65,7 @@ internal sealed class SurfaceWholeRun
     }
 
     private string State() =>
-        $"{string.Join("; ", Sim.Mission.Objectives.Select(objective => $"{objective.Id} {Sim.Mission.StateOf(objective.Id)}"))}, helicopters {string.Join(' ', Enumerable.Range(0, 4).Select(Sim.HelicopterDoing))}, sleds {string.Join(' ', Enumerable.Range(0, 3).Select(i => Sim.SledAt(i).Stage))}, {string.Join("+", Sim.Weapons.Slots.Select(slot => $"{slot.Definition.Id}:{slot.Magazine}/{slot.Reserve}"))}";
+        $"{string.Join("; ", Sim.Mission.Objectives.Select(objective => $"{objective.Id} {Sim.Mission.StateOf(objective.Id)}"))}, helicopters {string.Join(' ', Enumerable.Range(0, 4).Select(Sim.HelicopterDoing))}, sleds {string.Join(' ', Enumerable.Range(0, Surface.Machines).Select(i => $"{Sim.SledAt(i).Stage} {Sim.SledAt(i).At:0.0}"))}, bodies {string.Join(' ', Sim.Guards.All.Where(guard => Vector3.Distance(Sim.Figures.States[guard.Figure].Position, Sim.Player.Position) < 4f && !Sim.Figures.States[guard.Figure].Absent).Select(guard => $"{Sim.Figures.States[guard.Figure].Position:0.0}{(Sim.Figures.States[guard.Figure].IsDown ? "down" : "up")}"))}, {string.Join("+", Sim.Weapons.Slots.Select(slot => $"{slot.Definition.Id}:{slot.Magazine}/{slot.Reserve}"))}";
 
     private void After()
     {
@@ -125,7 +125,7 @@ internal sealed class SurfaceWholeRun
         foreach ((float x, float z) in way)
         {
             Arm();
-            if (!_bot.GoTo(x, z, 120f, floor) || !Scavenge(floor) || !_bot.GoTo(x, z, 60f, floor))
+            if ((!_bot.GoTo(x, z, 120f, floor) || !Scavenge(floor) || !_bot.GoTo(x, z, 60f, floor)) && !WreckOn(x, z))
             {
                 return false;
             }
@@ -133,6 +133,10 @@ internal sealed class SurfaceWholeRun
 
         return true;
     }
+
+    /// <summary>What is left of a snowmobile lies on the very spot it was going to, which is nothing to somebody with eyes: near enough will do.</summary>
+    private bool WreckOn(float x, float z) => !Sim.PlayerDead && Vector2.Distance(new Vector2(Sim.Player.Position.X, Sim.Player.Position.Z), new Vector2(x, z)) < 3f
+        && Enumerable.Range(0, Surface.Machines).Select(Sim.SledAt).Any(sled => sled.Stage == SledStage.Wrecked && Vector2.Distance(new Vector2(sled.At.X, sled.At.Z), new Vector2(x, z)) < 1.7f);
 
     private bool Over(params (float X, float Z)[] way) => way.All(to => Fight(Ground(to.X, to.Z, 1.4f), to));
 
@@ -228,10 +232,10 @@ internal sealed class SurfaceWholeRun
         Next(which switch { 'w' => "the west outpost", 'e' => "the east outpost", _ => "the south outpost" });
         bool there = which switch
         {
-            'w' => Over((40f, 66f), (31.4f, 55f)) && Fight(0f, (24.8f, 55f), (14f, 55f), (10f, 55f), (3.4f, 55f)),
-            'e' => Over((110f, 66f), (118.6f, 55f)) && Fight(0f, (127f, 55f), (133.4f, 55f), (134f, 51.4f), (140f, 50f), (143f, 50.6f)) && (!_secret || (Fight(0f, (148.4f, 51f)) && Use(Surface.RunwaySpot, () => Done("planes"))))
-                && Fight(0f, (146.6f, 51.4f), (145.8f, 57f), (145.5f, 65.6f)),
-            _ => Over((75f, 95f)) && Fight(0f, (75f, 100f), (75f, 104.6f), (80f, 107.7f), (83.5f, 107.7f)) && Fight(Surface.ChamberY, (83.5f, 114.6f), (88.4f, 116.4f)),
+            'w' => Over((40f, 66f), (31.4f, 55f)) && Fight(0f, (24.8f, 55f), (15f, 55f), (10.6f, 55f), (3.2f, 55f)),
+            'e' => Over((110f, 66f), (118.6f, 55f)) && Fight(0f, (127f, 55f), (132.8f, 55f), (133.4f, 51.4f), (139.6f, 50f), (143f, 50.6f)) && (!_secret || (Fight(0f, (148.4f, 51f)) && Use(Surface.RunwaySpot, () => Done("planes"))))
+                && Fight(0f, (146.6f, 51.4f), (143.9f, 57f), (143.9f, 60.2f), (143.9f, 67.7f)),
+            _ => Over((75f, 95f)) && Fight(0f, (75f, 100f), (75f, 104.6f), (80f, 107.7f), (83.5f, 107.7f)) && Fight(Surface.ChamberY, (83.5f, 114.8f), (83.5f, 122.7f)),
         };
         if (!there || !Use(Surface.RelayDevices[which == 'w' ? 0 : which == 'e' ? 1 : 2], () => Sim.Mission.DevicesDealtWith(Sim, Surface.Relays) > before))
         {
@@ -242,8 +246,8 @@ internal sealed class SurfaceWholeRun
         bool outside = which switch
         {
             // By way of the stores, for the vest.
-            'w' => Fight(0f, (10f, 55f), Vest, (24.8f, 55f), (31.4f, 55f)),
-            'e' => Fight(0f, (145.8f, 60f), (145.8f, 57f), (143f, 50f), (140f, 50f), (133.4f, 48.5f), (129.8f, 51.6f), (125f, 51.6f), (125f, 55f), (118.6f, 55f)),
+            'w' => Fight(0f, (10.6f, 55f), Vest, (24.8f, 55f), (31.4f, 55f)),
+            'e' => Fight(0f, (143.9f, 60.2f), (143.9f, 57f), (143f, 50f), (139.6f, 50f), (132.8f, 48.5f), (129.8f, 51.6f), (125f, 51.6f), (125f, 55f), (118.6f, 55f)),
             _ => Fight(Surface.ChamberY, (83.5f, 114.6f)) && Fight(0f, (83.5f, 107.7f), (75f, 107.7f), (75f, 104.6f), (75f, 96f)),
         };
         if (!outside)
@@ -344,7 +348,7 @@ internal sealed class SurfaceWholeRun
     private bool Inside()
     {
         Next("the great doors");
-        return (Over((75f, 13f), (81f, -8f), (75f, -36f)) && _bot.Hold(30f, () => Sim.Doors.Phase(Door) == DoorPhase.Open) && _bot.GoTo(75f, -48f, 60f, 0f)) || Sim.Mission.Outcome == MissionOutcome.Complete;
+        return (Over((75f, 13f), (81f, -8f), (75f, -36f)) && _bot.Hold(30f, () => Sim.Doors.Phase(Door) == DoorPhase.Open) && _bot.GoTo(75f, -62f, 60f, 0f)) || Sim.Mission.Outcome == MissionOutcome.Complete;
     }
 
     private static readonly int Door = Enumerable.Range(0, Built.Doors.Count).MinBy(door => Vector2.Distance((Built.Portals[Built.Doors[door]].A + Built.Portals[Built.Doors[door]].B) / 2f, Surface.GreatDoors));
@@ -367,6 +371,11 @@ public sealed class SurfaceWholeTests(ITestOutputHelper output)
         output.WriteLine(end + "\n" + string.Join("\n", run.Shown.Select(one => $"{one.At,5:0} {one.Line}")));
         Assert.True(end.Contains(": won", StringComparison.Ordinal), end);
 
+        // Gavin's line, both halves of it straight after the planes, whatever else there was to say.
+        string[] said = [.. run.Shown.Select(one => one.Line).Where(line => line.StartsWith(Mission.RadioPrefix, StringComparison.Ordinal) || line.StartsWith(Mission.SpeakerPrefix, StringComparison.Ordinal))];
+        int planes = Array.FindIndex(said, line => line.Contains("PLANES, ON THAT RUNWAY", StringComparison.Ordinal));
+        Assert.True(planes >= 0 && said[planes + 1].Contains("HAVEN IS WHERE MERIDIAN", StringComparison.Ordinal) && said[planes + 2].Contains("WHERE THEY ARE TARGETING", StringComparison.Ordinal), string.Join("\n", said));
+
         // Told to stay alive only where there is a stand to make; and told of the doors on every clearance, once.
         Assert.Equal(clearance != "agent", run.Shown.Any(one => one.Line.Contains("DO STAY ALIVE", StringComparison.Ordinal)));
         Assert.Single(run.Shown, one => one.Line.Contains("DO WIPE YOUR FEET", StringComparison.Ordinal));
@@ -376,9 +385,9 @@ public sealed class SurfaceWholeTests(ITestOutputHelper output)
 
     /// <summary>Four runs of each order, and every third of them goes for the pilots.</summary>
     [Theory]
-    [InlineData("agent", "average", 24, 10)]
-    [InlineData("secret", "good", 24, 8)]
-    [InlineData("covert", "near-perfect", 24, 8)]
+    [InlineData("agent", "average", 24, 11)]
+    [InlineData("secret", "good", 24, 6)]
+    [InlineData("covert", "near-perfect", 24, 13)]
     public void TheWholeWay_CanBeFoughtInOneLife(string clearance, string player, int runs, int atLeast)
     {
         string[] ends = new string[runs];

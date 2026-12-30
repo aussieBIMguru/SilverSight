@@ -180,6 +180,8 @@ public sealed partial class GameSim
             Player.Nudge(Level, State, new Vector2(way.X, way.Z) * (clear - metres));
         }
 
+        TakeWrecks(ice.At, ice.Metres + SledWreckMetres);
+
         for (int i = 0; i < Figures.States.Count; i++)
         {
             FigureState body = Figures.States[i];

@@ -1,4 +1,5 @@
 using System.Numerics;
+using SilverSight.Sim.World;
 
 namespace SilverSight.Sim.Levels;
 
@@ -9,14 +10,16 @@ public static partial class Surface
     /// <summary>The runway's west and east edges, beyond the stand the planes are on.</summary>
     private const float RunwayWest = 226f, RunwayEast = 250f;
 
-    /// <summary>The planes, side on to the window and their marks to it: the middle of each, and how far north its tail is.</summary>
-    private static readonly Vector2[] Parked = [new(186f, 22f), new(192f, 72f), new(207f, -30f), new(212f, 118f)];
+    /// <summary>The planes: the middle of each.</summary>
+    private static readonly Vector2[] Parked = [new(186f, 30f), new(192f, 82f), new(196f, -24f), new(200f, 134f)];
 
     private static void FurnishOutside(Field field)
     {
         BuildBunkerFront(field);
         BuildRunway(field);
         BuildRoofs(field);
+        BuildSiloHeads(field);
+        BreakTheCliffs(field);
 
         // Peaks, each a heap of turned blocks, further off than anybody can walk.
         (float X, float Z, float Wide, float High)[] peaks =
@@ -33,6 +36,29 @@ public static partial class Surface
                 float share = 1f - step / (float)steps, half = peaks[i].Wide * share * (0.35f + 0.65f * share) * 0.5f, from = PlainY - 1f + peaks[i].High * step / steps, to = PlainY + peaks[i].High * (step + 1) / steps;
                 float x = peaks[i].X + (step * 7 % 5 - 2) * 1.1f, z = peaks[i].Z + (step * 11 % 5 - 2) * 1.1f;
                 field.Builder.Scenery($"peak.{i + 1}.{step + 1}", field.Far, new Vector3(x - half, from, z - half), new Vector3(x + half, to, z + half), step >= steps - 5 ? "snow" : "rock_snow", 24f, 20f + i * 37f + step * 31f);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Takes the ruler out of the ice cliffs: blocks of all heights standing up behind their long faces, with snow on them, and others that
+    /// have come down and lean against the foot. Those are only looked at, and none reaches further out than somebody's shoulder would.
+    /// </summary>
+    private static void BreakTheCliffs(Field field)
+    {
+        (float From, float To, float Face, float Back)[] faces = [(LaneWide, LakeWest, 0f, -1f), (LakeEast, LandX - LaneWide, 0f, -1f), (LaneWide, LakeWest, 98f, 1f), (LakeEast, LandX - LaneWide, 98f, 1f)];
+        int block = 0;
+        foreach ((float from, float to, float face, float back) in faces)
+        {
+            for (float x = from + 3f; x < to - 2f; x += 5.2f)
+            {
+                block++;
+                float half = 2.4f + block * 7 % 5 * 0.35f, deep = 2f + block * 3 % 4 * 0.5f, top = WallTop + 1.7f + block * 11 % 7 * 0.42f, z = face + back * (deep + 1.1f), yaw = (block * 13 % 9 - 4) * 4f;
+                field.Builder.Scenery($"cliff.top.{block}", field.Far, new Vector3(x - half, WallTop - 1f, z - deep), new Vector3(x + half, top, z + deep), "ice_cliff", 4f, yaw);
+                field.Builder.Scenery($"cliff.snow.{block}", field.Far, new Vector3(x - half - 0.1f, top, z - deep - 0.1f), new Vector3(x + half + 0.1f, top + 0.3f, z + deep + 0.1f), "snow_fresh", 4f, yaw);
+
+                float at = x + 1.6f, high = 0.8f + block * 5 % 6 * 0.35f, wide = 0.7f + block * 3 % 4 * 0.25f, foot = field.Y(at, face - back * 0.3f);
+                field.Builder.Scenery($"cliff.fallen.{block}", field.At(at, face - back * 0.3f, "fallen ice"), new Vector3(at - wide, foot - 0.5f, face - 0.38f), new Vector3(at + wide, foot + high, face + 0.38f), "ice_cliff", 3f, (block * 17 % 7 - 3) * 6f);
             }
         }
     }
@@ -90,12 +116,20 @@ public static partial class Surface
         void Show(float x0, float x1, float y0, float y1, float z0, float z1, string texture, float metres = 2f, float yaw = 0f) =>
             field.Builder.Scenery($"roof.{++count}", field.Far, new Vector3(x0, y0, z0), new Vector3(x1, y1, z1), texture, metres, yaw);
 
-        (float X0, float Z0, float X1, float Z1)[] sheds = [(0f, LakeNorth, OutpostDeep, LakeSouth), (LandX - OutpostDeep, LakeNorth, LandX, LakeSouth), (LakeWest, 98f, LakeEast, LandZ)];
-        foreach ((float x0, float z0, float x1, float z1) in sheds)
+        // Each wall goes up as far as the ground before it does, and the snow lies on top of that and not across the middle of it.
+        const float west = WallTop + WestSwell, east = WallTop + EastSwell;
+        (float X0, float Z0, float X1, float Z1, float Top)[] sheds =
+            [(0f, LakeNorth, OutpostDeep, LakeSouth, west), (LandX - OutpostDeep, LakeNorth, LandX, LakeSouth, east), (LakeWest, 98f, LakeEast, LandZ, WallTop)];
+        foreach ((float x0, float z0, float x1, float z1, float top) in sheds)
         {
-            Show(x0 - 0.3f, x1 + 0.3f, WallTop - 0.1f, WallTop + 0.28f, z0 - 0.3f, z1 + 0.3f, "snow_fresh", 4f);
-            Show(x0 + 6f, x1 - 6f, WallTop + 0.28f, WallTop + 0.8f, z0 + 5f, z1 - 5f, "snow_fresh", 4f);
+            Show(x0 - 0.3f, x1 + 0.3f, top - 0.12f, top + 0.3f, z0 - 0.3f, z1 + 0.3f, "snow_fresh", 4f);
+            Show(x0 + 6f, x1 - 6f, top + 0.3f, top + 0.8f, z0 + 5f, z1 - 5f, "snow_fresh", 4f);
         }
+
+        // Its number, by each door.
+        Show(OutpostDeep, OutpostDeep + 0.06f, 1.75f, 3.15f, 51.8f, 53.2f, "sign_outpost_1", 1.4f);
+        Show(LandX - OutpostDeep - 0.06f, LandX - OutpostDeep, 1.75f, 3.15f, 51.8f, 53.2f, "sign_outpost_2", 1.4f);
+        Show(71.8f, 73.2f, 1.75f, 3.15f, 97.94f, 98f, "sign_outpost_3", 1.4f);
 
         // Windows along each face, either side of its door, and a hood over the door.
         foreach (float z in (float[])[43f, 48f, 60.4f, 65.4f])
@@ -114,16 +148,29 @@ public static partial class Surface
         Show(73.4f, 76.6f, 3.2f, 3.4f, 96.9f, 98f, "metal_panel");
 
         // West: the mast, with a dish at its foot.
-        Show(11.4f, 12.6f, WallTop, 19f, 54.4f, 55.6f, "mast_lattice", 1.2f);
+        Show(11.4f, 12.6f, west, 19f, 54.4f, 55.6f, "mast_lattice", 1.2f);
         Show(11.7f, 12.3f, 19f, 19.6f, 54.7f, 55.3f, "lamp_red_glow", 0.6f);
-        Show(16f, 19.6f, WallTop + 0.8f, WallTop + 4.2f, 47.6f, 48f, "dome_white", 2f, 24f);
+
+        // The dish: a deep ring of eight sides on edge, with its back to the bunker and its horn standing out of the middle.
+        const float dishX = 19f, dishZ = 47f, dishY = west + 3.4f;
+        Show(dishX - 0.25f, dishX + 0.25f, west, dishY, dishZ - 0.25f, dishZ + 0.25f, "gun_steel");
+        for (int ring = 0; ring < 3; ring++)
+        {
+            float half = 2.2f - ring * 0.6f, cut = half * 0.42f, at = dishX + 0.6f - ring * 0.18f;
+            Show(at, at + 0.18f, dishY - half, dishY + half, dishZ - cut, dishZ + cut, "dome_white", 2f);
+            Show(at, at + 0.18f, dishY - cut, dishY + cut, dishZ - half, dishZ + half, "dome_white", 2f);
+            Show(at, at + 0.18f, dishY - half * 0.74f, dishY + half * 0.74f, dishZ - half * 0.74f, dishZ + half * 0.74f, "dome_white", 2f);
+        }
+
+        Show(dishX + 0.6f, dishX + 1.9f, dishY - 0.08f, dishY + 0.08f, dishZ - 0.08f, dishZ + 0.08f, "gun_steel");
+        Show(dishX + 1.8f, dishX + 2.1f, dishY - 0.2f, dishY + 0.2f, dishZ - 0.2f, dishZ + 0.2f, "metal_panel");
 
         // East: a glazed cabin over the control room.
-        Show(133f, 141f, WallTop, WallTop + 1.4f, 50f, 60f, "hull_plate");
-        Show(132.8f, 141.2f, WallTop + 1.4f, WallTop + 3f, 49.8f, 60.2f, "glass_wall", 3f);
-        Show(132.4f, 141.6f, WallTop + 3f, WallTop + 3.4f, 49.4f, 60.6f, "snow_fresh", 3f);
-        Show(136.8f, 137.2f, WallTop + 3.4f, WallTop + 7f, 54.8f, 55.2f, "gun_steel");
-        Show(136.7f, 137.3f, WallTop + 7f, WallTop + 7.5f, 54.7f, 55.3f, "lamp_red_glow", 0.6f);
+        Show(133f, 141f, east, east + 1.4f, 50f, 60f, "hull_plate");
+        Show(132.8f, 141.2f, east + 1.4f, east + 3f, 49.8f, 60.2f, "glass_wall", 3f);
+        Show(132.4f, 141.6f, east + 3f, east + 3.4f, 49.4f, 60.6f, "snow_fresh", 3f);
+        Show(136.8f, 137.2f, east + 3.4f, east + 7f, 54.8f, 55.2f, "gun_steel");
+        Show(136.7f, 137.3f, east + 7f, east + 7.5f, 54.7f, 55.3f, "lamp_red_glow", 0.6f);
 
         // South: two domes, each three boxes turned over one another.
         foreach (float x in (float[])[65.4f, 84.6f])
@@ -159,53 +206,21 @@ public static partial class Surface
             Park(field, i + 1, x, z);
 
             // Wheels chocked, a tug left where it stopped, what came off them in a row, and covers on the engines: they aren't going anywhere.
-            Show(x - 7f, x - 4.6f, 0f, 1.7f, z + 28f, z + 31.4f, "plant_yellow", 1.4f);
-            Show(x - 15f, x - 12.6f, 0f, 2.4f, z - 3f, z + 3f, i % 2 == 0 ? "container_red" : "container_green", 2.4f);
-            Show(x - 15f, x - 12.6f, 0f, 2.4f, z + 4f, z + 10f, "container_blue", 2.4f);
+            Show(x - 23f, x - 20.4f, 0f, 1.5f, z + 16f, z + 19.4f, "plant_yellow", 1.4f);
+            Show(x + 2f, x + 4.4f, 0f, 2.4f, z + 22f, z + 28f, i % 2 == 0 ? "container_red" : "container_green", 2.4f);
+            Show(x - 2f, x + 0.4f, 0f, 2.4f, z + 24f, z + 30f, "container_blue", 2.4f);
 
             // A floodlight on a mast by each, which is what they are seen by.
-            Show(x - 16.2f, x - 16f, 0f, 11f, z + 14f, z + 14.2f, "gun_steel");
-            Show(x - 16.4f, x - 15.8f, 11f, 11.6f, z + 13.2f, z + 15f, "lamp_white_glow", 1f);
-            field.Builder.BareLamp($"runway.flood.{i + 1}", field.Far, new Vector3(x - 14f, PlainY + 10f, z + 14f), new Vector3(2.4f, 2.1f, 1.6f), 40f);
+            Show(x - 12.2f, x - 12f, 0f, 11f, z + 27f, z + 27.2f, "gun_steel");
+            Show(x - 12.4f, x - 11.8f, 11f, 11.6f, z + 26.2f, z + 28f, "lamp_white_glow", 1f);
+            field.Builder.BareLamp($"runway.flood.{i + 1}", field.Far, new Vector3(x - 12f, PlainY + 13f, z + 12f), new Vector3(4f, 3.6f, 2.9f), 50f);
         }
     }
 
-    /// <summary>One of the Meridian's planes, as AIRPORT had it, standing nose to the south with its ramp shut and covers over its engines.</summary>
-    private static void Park(Field field, int number, float across, float from)
-    {
-        int count = 0;
-        const float hold = 1.7f, tall = 2.9f, longWays = 36.6f, outer = 2.1f;
+    /// <summary>Which way they all stand, in degrees: noses in towards the window, a little to the south, so that each is seen from its front corner.</summary>
+    private const float ParkedYaw = 128f;
 
-        // From the tail's end of the hold: metres either side of the middle, up from its floor, and on towards the nose.
-        void Part(float x0, float x1, float y0, float y1, float z0, float z1, string texture, float metres = 5f) => field.Builder.Scenery(
-            $"parked.{number}.{++count}", field.Far, new Vector3(across + x0, PlainY + hold + y0, from + z0), new Vector3(across + x1, PlainY + hold + y1, from + z1), texture, metres);
-        void Both(float x0, float x1, float y0, float y1, float z0, float z1, string texture, float metres = 5f)
-        {
-            Part(x0, x1, y0, y1, z0, z1, texture, metres);
-            Part(-x1, -x0, y0, y1, z0, z1, texture, metres);
-        }
-
-        const string skin = "plane_skin";
-        Part(-outer, outer, -0.7f, tall + 0.75f, 0f, 30f, skin);
-        Part(-outer - 0.3f, outer + 0.3f, 0.2f, 2.5f, 0f, 30f, skin);
-        Part(-outer, outer, -0.5f, 3.2f, 30f, 33.4f, skin);
-        Part(-1.5f, 1.5f, -0.3f, 2.4f, 33.4f, 35.4f, skin);
-        Part(-0.9f, 0.9f, 0f, 1.6f, 35.4f, longWays, "metal_panel");
-        Part(-1.7f, 1.7f, 2f, 3f, 33.35f, 33.55f, "glass_dark", 1.2f);
-        Part(-1.5f, 1.5f, tall + 0.3f, tall + 2f, -7f, 5f, skin);
-        Part(-1.1f, 1.1f, tall + 1.3f, tall + 2.5f, -12f, -7f, skin);
-        Part(-0.28f, 0.28f, tall + 2f, tall + 9.4f, -12f, -6.4f, skin);
-        Part(-0.32f, 0.32f, tall + 5f, tall + 7.6f, -11f, -8.4f, "symbol_meridian", 2.6f);
-        Both(0f, 7.4f, tall + 2.3f, tall + 2.6f, -12.4f, -9.2f, skin);
-        Part(-20f, 20f, tall + 0.7f, tall + 1.15f, 13f, 18.4f, skin);
-        Part(-20f, 20f, tall + 1.15f, tall + 1.27f, 13.2f, 18.2f, "snow_fresh");
-        foreach (float along in (float[])[6.6f, 13f])
-        {
-            Both(along - 0.75f, along + 0.75f, tall - 0.6f, tall + 0.85f, 14f, 20.1f, "cloth_orange", 2f);
-        }
-
-        Both(outer + 0.1f, outer + 1.1f, -0.9f, 0.5f, 12f, 19f, skin);
-        Both(outer + 0.2f, outer + 0.8f, -hold, -0.5f, 12.8f, 17.6f, "tyre", 1.2f);
-        Both(0.1f, 0.5f, -hold, -0.4f, 31f, 32f, "tyre", 1f);
-    }
+    /// <summary>One of the Meridian's transports. The box is only where its body is; what it looks like is a model (<see cref="PropModels.Transport"/>).</summary>
+    private static void Park(Field field, int number, float x, float z) => field.Builder.Add(new PropDef(
+        $"parked.{number}", field.Far, new Vector3(x - 2.6f, PlainY + 0.05f, z - 22f), new Vector3(x + 2.6f, PlainY + 7f, z + 22f), "plane_skin", 3f, Scenery: true, YawDegrees: ParkedYaw) { Model = PropModels.Transport });
 }

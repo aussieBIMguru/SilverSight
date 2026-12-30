@@ -59,6 +59,12 @@ public sealed record SceneChangeDef(string After)
     /// <summary>Seconds after the objective is done before it begins (FORTRESS: shields that go up when somebody says so). What <see cref="WhenGone"/> and <see cref="WhenWorked"/> bring about never waits.</summary>
     public float AfterSeconds { get; init; }
 
+    /// <summary>How many of the objective's devices are enough, or 0 for the whole of it done (SURFACE: every silo opens at the second relay of three, whichever that is).</summary>
+    public int AfterCount { get; init; }
+
+    /// <summary>How hard the whole place shudders as it begins, 0 to 1: felt and heard everywhere. 0 for not at all.</summary>
+    public float Rumble { get; init; }
+
     /// <summary>How far along its travel something is, 0 to 1, a time after it set out: eased at both ends, as a winch starts and stops.</summary>
     public float TravelShare(float seconds)
     {

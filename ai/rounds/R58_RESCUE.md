@@ -1,6 +1,6 @@
 # R58: RESCUE
 
-*Draft, 30 Dec 2026 · Act Two's bonus mission ◆ (planned as FLEDGLING) · Status: Draft brief, not started · After BUNKER (R57)*
+*Draft, 30 Dec 2026 · Act Two's bonus mission ◆ (planned as FLEDGLING) · Status: Draft brief, not started · After HAVEN (R57)*
 
 ◆ is Gavin's. ◇ is a default of Claude's, for him to strike or keep. Nothing here is built. Settle "To settle" before the round starts.
 
@@ -89,16 +89,16 @@ One set of numbers should drive both: rooms from `Escape.cs`, men, marks, lines 
 
 | # | Question | Default ◇ |
 |---|---|---|
-| 1 | **How does Sparrow's cover survive it?** Whoever sees Sparrow open the cells, or is shot at in the upper rooms, could say so, and BUNKER needs the Meridian to trust Sparrow to the end | The mask from UNDERWORKS goes on before the gantry. Until the cells open, being recognised at an alarm loses the mission; after it, nobody knows who is under the mask |
-| 2 | Who is at the table, and are faces seen? Stroud's face is only seen in BUNKER (D-460), and the grey-haired man is never named | Stroud, the grey-haired man and four others, by firelight, faces in shadow |
-| 3 | Is Stroud named on screen? He is VOICE elsewhere (D-509) | Named: this opens only after BUNKER |
+| 1 | **How does Sparrow's cover survive it?** Whoever sees Sparrow open the cells, or is shot at in the upper rooms, could say so, and HAVEN needs the Meridian to trust Sparrow to the end | The mask from UNDERWORKS goes on before the gantry. Until the cells open, being recognised at an alarm loses the mission; after it, nobody knows who is under the mask |
+| 2 | Who is at the table, and are faces seen? Stroud's face is only seen in HAVEN (D-460), and the grey-haired man is never named | Stroud, the grey-haired man and four others, by firelight, faces in shadow |
+| 3 | Is Stroud named on screen? He is VOICE elsewhere (D-509) | Named: this opens only after HAVEN |
 | 4 | Eaglet has never been seen. Here they run along a wall under your scope | A far figure in prison clothes with the hood up, never close |
 | 5 | Can Eaglet be lost on the walls? | Yes: a man you leave too long reaches them, and that ends it |
 | 6 | Must the walls be shot in ESCAPE's order? | No. Same men, same places, your order |
 | 7 | A checkpoint, since the box can end it at once? | None, as elsewhere, but the way to the box is kept short on Agent |
 | 8 | Which pistol? | Sparrow's own from Act One, the silenced Halden |
 | 9 | Hidden evidence? | None: all sixteen pieces are in the campaign and change the ending. One Meridian mark |
-| 10 | What does it open on? | Closing BUNKER, as FLEDGLING did |
+| 10 | What does it open on? | Closing HAVEN, as FLEDGLING did |
 
 Sparrow is still never "he" or "she" in the game's own words ([`ACT2_STORY.md`](../ACT2_STORY.md) §2), though Gavin writes "he".
 

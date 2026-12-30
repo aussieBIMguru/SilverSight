@@ -14,6 +14,9 @@ namespace SilverSight.Sim.World;
 /// <param name="Body">The id of the prop that a rocket has to strike.</param>
 public sealed record HelicopterDef(string Id, string Props, string Body)
 {
+    /// <summary>The texture its body is painted in.</summary>
+    public string Skin { get; init; } = "heli_skin";
+
     /// <summary>The id of the objective that calls it when done.</summary>
     public required string After { get; init; }
 

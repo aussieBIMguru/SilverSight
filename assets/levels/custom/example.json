@@ -571,7 +571,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "prop.2",
@@ -587,7 +588,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       }
     ],
     "Panels": [],

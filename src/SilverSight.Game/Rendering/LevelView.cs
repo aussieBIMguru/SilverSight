@@ -40,6 +40,7 @@ public sealed class LevelView : IDisposable
     private readonly FigureView _figures;
     private readonly BoundingFrustum _seen = new(Matrix.Identity);
     private readonly GearView _gear;
+    private readonly ModelView _models;
     private readonly List<(Texture2D Texture, Mesh Mesh)>[] _rooms;
     private readonly List<(Texture2D Texture, Mesh Mesh)>[] _scenery;
     private readonly bool[] _sceneryDrawn;
@@ -90,6 +91,7 @@ public sealed class LevelView : IDisposable
         _sky = new SkyView(device, level.Def.Sky, textures) { WhiteoutColour = new Color((level.Def.Blizzard?.White ?? N.Vector3.One).ToXna()) };
         _figures = new FigureView(device, level, textures);
         _gear = new GearView(device, level, textures);
+        _models = new ModelView(device, level, textures);
         _water = new WaterView(device, level, state, textures);
 
         // People and things out of doors are in the same weather as the ground they stand on.
@@ -485,6 +487,7 @@ public sealed class LevelView : IDisposable
             triangles += _gear.Draw(_device, _world, _level, _state, _portals, gear, simSeconds, carried);
         }
 
+        triangles += _models.Draw(_device, _world, _level, _state, _portals, _seen, RoomFog);
         triangles += SetPieces?.Draw(_device, _world, _level, _state, _portals, RoomFog) ?? 0;
         triangles += Armoury?.Draw(_device, _world, _level, _state, _portals, RoomFog, simSeconds) ?? 0;
         triangles += Helicopters?.Draw(_device, _world, _level, _portals, eyeFog, camera.Eye, simSeconds) ?? 0;
@@ -551,6 +554,7 @@ public sealed class LevelView : IDisposable
         _water.Dispose();
         _figures.Dispose();
         _gear.Dispose();
+        _models.Dispose();
     }
 
     /// <summary>Colour of a room full of steam, and how close it closes in, in metres.</summary>

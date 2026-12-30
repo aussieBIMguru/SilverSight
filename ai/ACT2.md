@@ -37,7 +37,7 @@ What Act Two is, what each mission asks for, and what has to be built. The plot 
 | 13 | **ESCAPE** ◆ (planned as CELLS) | An old castle in the Swiss Alps, at night, in a blizzard | PRISON's cells, SUMMIT's snow | [R54](rounds/R54_ESCAPE.md) |
 | 14 | **FORTRESS** ◆ (planned as BASE) | A walled villa on a private Italian island, at night, and the laboratory under it | MANSION, CHAMBERS' dark; new look below | Night vision. [R55](rounds/R55_FORTRESS.md) |
 | 15 | **SURFACE** ◆ | A wide Arctic snowfield in polar twilight, three outposts round it and the bunker beyond | QUARRY's helicopters, ESCAPE's snow and snowmobile | [R56](rounds/R56_SURFACE.md) |
-| 16 | **BUNKER** ◆ (likely to be called **HAVEN**: Gavin, 30 Dec 2026) | A sleek modern shelter, down to master control | COUNTDOWN's stack; new look | |
+| 16 | **HAVEN** ◆ (planned under another name: D-527) | Haven: a deep atrium, three launch cylinders off it, and a chamber at the bottom | COUNTDOWN's stack; new look | Draft: [R57](rounds/R57_HAVEN.md) |
 | | **Bonus** | | | |
 | | **RESCUE** ◆ (planned as FLEDGLING) | ESCAPE's castle on the same night, as Sparrow | ESCAPE | Draft: [R58](rounds/R58_RESCUE.md) |
 
@@ -62,7 +62,7 @@ Each column adds to the ones before it. The tasks are Gavin's; which clearance e
 | 13 | ESCAPE | The earpiece; the parapets; take the haven plans; override the garage doors; find the keys; ride out | Wreck the other snowmobiles | Recover your own gear (all Gavin, 29 Dec 2026) |
 | 14 | FORTRESS | Cut the power; clear the way for the assault team; find the way down; hack the main lab; keep the tanks whole; get back to the boat | Take a sealed sample | Free the test prisoners (all Gavin, 30 Dec 2026) |
 | 15 | SURFACE | Put out the three relays, the QuillWorm at the last; bring down the last helicopter; enter the bunker | The last two helicopters; hold out while the worm works; photograph the planes on the runway | All three helicopters; blow up their fuel dump (all Gavin, 30 Dec 2026) |
-| 16 | BUNKER | Protect the device; neutralise the weapons; turn the missiles; escape | Wipe the shelter's register | Save every city: no missile lands |
+| 16 | HAVEN (draft) | Put Quill's compound in all three missiles before they launch; open the three blast doors; deal with Stroud; get out of Haven; hold the ramp | The same, harder ◆ | The same, harder ◆ (Gavin, 30 Dec 2026) |
 | ★ | RESCUE (draft ◇) | Collect the radio; break in over the cells; get the box to Eaglet; open the cells; clear the walls; get back to your quarters | Get the rifle from the cache; let nobody reach Eaglet on the walls | Get both guns from the cache; reach the cells unseen |
 
 **Taking Sparrow alive** (9) can't be failed: nothing kills Sparrow, who goes by the hidden way after three rounds, whatever hits them ◇.
@@ -87,12 +87,12 @@ Gavin's words set each one. "To settle" is what to ask him before its round file
 | 12 RETREAT | Built ([R53](rounds/R53_RETREAT.md)) to Gavin's own brief of 29 Dec 2026. A deck chair and a wireless; the run home unarmed; Sparrow's Wren and two of Quill's coconuts; falls, a rope bridge, caves; three helicopters that put men down and go; the house behind the water and the rooms in it; an offer at gunpoint | Settled: the holiday lasts until the music breaks up |
 | 13 ESCAPE | Built ([R54](rounds/R54_ESCAPE.md)) to Gavin's own brief of 29 Dec 2026. Nothing for a while, then a box under the door and a voice; every cell open at once; the parapets, with Sparrow's rifle clearing them; down through the castle for the plans, the override and the keys; out on a snowmobile | Settled |
 | 14 FORTRESS | Built ([R55](rounds/R55_FORTRESS.md)) to Gavin's own brief of 30 Dec 2026. Up the terraces past guards and hidden **drone guns** ◆, the power cut, an assault team through the front doors, a hidden lift, a laboratory of glowing tanks that must not be hit, and back out to the boat with the drone guns on our side | Settled. Hask and Quill are on the radio |
-| 15 SURFACE | Down a rope into a running fight on open ice; three outposts in any order, and each time you come back out there are more men, snowmobiles and a helicopter; the last one is shot down through the ice, and the bunker's doors open | Settled: [R56](rounds/R56_SURFACE.md) |
-| 16 BUNKER | Down the stack, past **drone guns** ◆ in groups, each with a panel ◇; hold master control at three doors while a device works; make the canisters inert; back up to turn each missile; the stand-off; a run out against a self-destruct clock | Missiles: three or five? |
+| 15 SURFACE | Built ([R56](rounds/R56_SURFACE.md)) to Gavin's own brief of 30 Dec 2026. Down a rope into a running fight on open ice; three outposts in any order, and each time you come back out there are more men, snowmobiles that hunt you and a helicopter; the second relay opens a missile silo under each outpost; the last helicopter is shot down through the ice, and the bunker's doors open | Settled |
+| 16 HAVEN | Gavin's own brief of 30 Dec 2026. Down the stack against a count, making three missiles harmless; taken at the bottom, until Sparrow turns; three blast doors behind **drone guns** ◆, held while Sparrow opens each; Stroud; back up against a second count; out on the ramp of a plane | Draft: [R57](rounds/R57_HAVEN.md). Three missiles, no checkpoint, and Sparrow can be lost only on Covert ◆ |
 
 **16 is the longest mission in the game and has no checkpoint** ◆: die in the escape and you start again. So the escape must be hard to lose by surprise: a generous clock on Agent, nothing that kills without a warning, and the whole mission kept near fifteen minutes. The bot's runs in R57 measure both.
 
-**RESCUE** ◆ (Gavin, 30 Dec 2026; it takes FLEDGLING's place, D-520): ESCAPE through Sparrow's eyes. The Meridian's own table, the castle unseen, a box pushed under a door between one guard's boots and the next, every cell opened, the walls cleared with the Longacre, and a window with a snowmobile going away below it. Its draft brief, what must line up with ESCAPE, and what to settle are in [R58](rounds/R58_RESCUE.md). Opens when BUNKER is closed ◇.
+**RESCUE** ◆ (Gavin, 30 Dec 2026; it takes FLEDGLING's place, D-520): ESCAPE through Sparrow's eyes. The Meridian's own table, the castle unseen, a box pushed under a door between one guard's boots and the next, every cell opened, the walls cleared with the Longacre, and a window with a snowmobile going away below it. Its draft brief, what must line up with ESCAPE, and what to settle are in [R58](rounds/R58_RESCUE.md). Opens when HAVEN is closed ◇.
 
 ## 3. Weapons and gadgets
 
@@ -148,7 +148,7 @@ The crash is one of the game's big sounds: its own recipe, louder than a pane sh
 
 ### Drone guns ◆
 
-An automatic gun on a ceiling mount or a floor tripod. If you are near enough and it can see you, it turns, aims and hits you. **A few shots blow it up.** First met in FORTRESS, thick on the ground in BUNKER.
+An automatic gun on a ceiling mount or a floor tripod. If you are near enough and it can see you, it turns, aims and hits you. **A few shots blow it up.** First met in FORTRESS, thick on the ground in HAVEN.
 
 | Part | How it works ◇ |
 |---|---|
@@ -158,7 +158,7 @@ An automatic gun on a ceiling mount or a floor tripod. If you are near enough an
 | **Breaks** | About five shots ◆: 135 health at 28 each from the Crimson 8. It goes up with a small bang that hurts anyone within 1.5 m, and is heard |
 | **Can't be fooled by** | The dark, a flashbang, a stun grenade, the suitcase |
 | **Can be fooled by** | Smoke, staying out of its arc, going under its line |
-| **Switched off** | FORTRESS's can't be; on the way out Quill turns the ones still hidden on the guards ◆. BUNKER's come in groups, each with a panel |
+| **Switched off** | FORTRESS's can't be; on the way out Quill turns the ones still hidden on the guards ◆. HAVEN's come in groups, each with a panel |
 | **Fairness** | You always see or hear one before it can see you. Never two covering the same doorway below Covert |
 
 Meridian men walk past them freely. In Act Three they can be turned on their owners ([`BACKLOG.md`](BACKLOG.md)), so keep whose side one is on as data.
@@ -195,11 +195,12 @@ Ordered by when it is first needed. "Has" is what Act One already built.
 | Doors opened for you | ESCAPE | Unlocks on an objective | Every cell at once, on a count |
 | Somebody else's rifle | ESCAPE | SHIPYARD's nests, allies' shots | A laser that marks each man as you come near him, then the shot |
 | Riding out | ESCAPE | AIRPORT's boarding, RAID's jump | A snowmobile, from your own eyes |
-| Turning missiles | BUNKER | Launch terminals that buy time | A count for each missile |
+| Sparrow beside you | HAVEN | RAID's and FORTRESS's allies | Works a panel while covered, follows, never in the way |
+| Three missiles made harmless | HAVEN | Launch terminals that buy time; SURFACE's missile tops | One count over all three, and a launch seen from below |
 | Two acts on the desk | R45 | `Cases`, `CaseLadder`, saves | §6 |
 | A second reel and epilogue | R58 on | `CreditsReel`, `Ending` | Content |
 
-**Biggest risks:** the crowd and the drawing cost of STREETS (large, open, many people); the dark in CHAMBERS (baked light has never been dropped across a whole building); BUNKER's length.
+**Biggest risks:** the crowd and the drawing cost of STREETS (large, open, many people); the dark in CHAMBERS (baked light has never been dropped across a whole building); HAVEN's length.
 
 **The engine can't open a hole in a floor.** No skylight drops and no holes blown downward: every way down is a stair, a ladder or a ramp.
 
@@ -229,7 +230,7 @@ People, on top of [`LOOKS.md`](LOOKS.md) ◆ ("more guard and NPC/civilian looks
 - **An act is a tab on the dossier** ◆: ACT TWO to the right of ACT ONE, with room for a third. Left and right go between them. It appears once COUNTDOWN is closed, with its own sixteen folders and bonus ◇.
 - **Its own ladder.** `CaseLadder` already works from any list. SIEGE is open at every clearance.
 - **Ids are `act2.siege` and so on**, never `case.17`: an id is kept in save files and never changes (D-185).
-- **RESCUE** (the desk still says Fledgling until R58) is sealed until BUNKER is closed. PLATFORM stays as it is.
+- **RESCUE** (the desk still says Fledgling until R58) is sealed until HAVEN is closed. PLATFORM stays as it is.
 - **The story folder:** `StoryProgress.Missions` is a constant 16 and every gate is a mission number, so a second act needs an act in the gate or a second book. Settle in R45; a second book is the default ◇.
 - **Act One's saves must open unchanged.** Test it with a file from 1.0.0.
 
@@ -240,7 +241,7 @@ People, on top of [`LOOKS.md`](LOOKS.md) ◆ ("more guard and NPC/civilian looks
 | **M14** Armoury | R39 guards (already planned), R40 | The new guns and thrown things feel right in a test bay; Gavin has heard Eaglet's riff |
 | **M15** Part 1 | R41 to R44, R45 | SIEGE, STREETS, RAID and CHAMBERS played by Gavin, reviewed, and on the desk behind a switch |
 | **M16** Part 2 | R46 to R52 | SUBWAY to PLANE |
-| **M17** Part 3 and the bonus | R53 to R57, then R58 | RETREAT to BUNKER, RESCUE |
+| **M17** Part 3 and the bonus | R53 to R57, then R58 | RETREAT to HAVEN, RESCUE |
 | **M18** Finish | after | Epilogue, credits, balance over the act, Act One's last line changed, version 2.0.0 |
 
 One mission a round, in order, as Act One settled into. **R39 comes first ◇:** it changes how every guard behaves, and levels balanced before it would need balancing twice.
@@ -266,7 +267,7 @@ One mission a round, in order, as Act One settled into. **R39 comes first ◇:**
 | When is Act Two set? | Three years after Act One |
 | Is Sparrow unmasked? | Never |
 | What becomes of Sparrow? | Comes home, and is in the office scene |
-| The right hand | Aurel Stroud, heard early, seen only in BUNKER |
+| The right hand | Aurel Stroud, heard early, seen only in HAVEN |
 | SIEGE: Hask, once freed | Goes to the roof and runs the radio |
 | SIEGE: does the surveillance matter? | Yes. Restarted, you surprise the last of them; not, they are waiting |
 | SIEGE: hostages lost | Two, one and none by clearance. Hask, Marsh or Quill always fails it |
@@ -278,9 +279,9 @@ One mission a round, in order, as Act One settled into. **R39 comes first ◇:**
 | CHAMBERS | Gavin's own route of 28 Dec 2026 (R44): in by the back, the power from below, the snipers, the rows, and one shot at a screen on a count. A man who sees you starts a clock, a short one on Covert |
 | TRIAL | Gavin's brief of 28 Dec 2026 (R47): only the rescue has a time limit; Sparrow's time is one to beat |
 | MANSION | A burglar, at night |
-| BUNKER | No checkpoint |
+| HAVEN | No checkpoint |
 | Release | Whole, as 2.0.0 |
-| Drone guns | First met on our side, in TRIAL (D-363). As enemies in FORTRESS and BUNKER. Aim at you and hit you when you're visible and near; a few shots blow one up |
+| Drone guns | First met on our side, in TRIAL (D-363). As enemies in FORTRESS and HAVEN. Aim at you and hit you when you're visible and near; a few shots blow one up |
 | Window ambush | Men on ropes crash in through the glass and somersault, in groups, as an ambush when you reach a room |
 | Music | Eaglet has his own riff: faster, more guitar. Both riffs where Sparrow is involved, Sparrow's alone in RETREAT, and the credits play between them |
 

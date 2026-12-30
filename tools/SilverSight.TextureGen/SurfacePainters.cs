@@ -3,11 +3,11 @@ using static SilverSight.TextureGen.Paints;
 namespace SilverSight.TextureGen;
 
 /// <summary>SURFACE (R56): the Arctic in polar twilight. Lake ice, a wall cut in ice, and what the garrison wears out of doors.</summary>
-internal static class SurfacePainters
+internal static partial class SurfacePainters
 {
     private const int S = 64;
 
-    private static readonly Rgba Navy = C(0x5472A4), Fur = C(0xE6D8B8); // Lighter than the cloth is: this light leaves a third of it, and true navy came out black.
+    private static readonly Rgba Navy = C(0x7C94B8), Fur = C(0xF0E4C8); // Far lighter than navy is: this light leaves a third of it, and true navy came out black.
 
     /// <summary>A frozen lake with the wind on it: dark blue ice, long white cracks that fork, and thin snow blown across it. Tiles both ways.</summary>
     public static Canvas IceLake()

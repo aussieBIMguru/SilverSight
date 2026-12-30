@@ -39,6 +39,8 @@ public static partial class Surface
         // West, before the first outpost, and east, before the second.
         field.Stand("west.box", 42f, 45.4f, 2.4f, 5f, 2.4f, "container_blue", 2.4f);
         Crates(field, "west.1", 42.4f, 63.6f, 22f);
+        Drift(field, "west.drift", 42f, 59f, 84f);
+        Drift(field, "east.drift", 106.2f, 59f, -84f);
         field.Stand("west.bags.n", 32.4f, 50.8f, 0.8f, 2.8f, 1.05f, "sandbags", 1f);
         field.Stand("west.bags.s", 32.4f, 59.2f, 0.8f, 2.8f, 1.05f, "sandbags", 1f);
         field.Stand("east.box", 108f, 45.4f, 2.4f, 5f, 2.4f, "container_red", 2.4f);
@@ -142,7 +144,8 @@ public static partial class Surface
         b.Drum("dump.drum.2", room, new Vector3(x - 2.4f, 0f, z + 0.1f));
         b.Drum("dump.drum.3", room, new Vector3(x - 2.2f, 0f, z + 1.6f));
         b.Drum("dump.drum.4", room, new Vector3(x + 0.6f, 0f, z + 4.1f));
-        field.Stand("dump.sign", x - 5f, z + 1f, 0.12f, 1.2f, 1.9f, "sign_danger", 1.2f);
+        field.Stand("dump.sign.post", x - 5f, z + 1f, 0.1f, 0.1f, 1.3f, "gun_steel");
+        b.Scenery("dump.sign", room, new Vector3(x - 5.09f, 1.1f, z + 0.4f), new Vector3(x - 5.05f, 2.3f, z + 1.6f), "sign_danger", 1.2f);
         field.Stand("dump.bags", x - 6f, z - 3f, 0.8f, 3f, 1.05f, "sandbags", 1f);
         b.Lamp("dump.lamp", room, new Vector3(x - 1.8f, 3.6f, z), RedLight, 10f, breakable: false);
         b.Scenery("dump.post", room, new Vector3(x - 1.86f, 0f, z - 0.06f), new Vector3(x - 1.74f, 3.5f, z + 0.06f), "gun_steel");
@@ -154,16 +157,22 @@ public static partial class Surface
         FurnishTwo(b);
         FurnishThree(b);
 
-        RoomFitter tunnel = new(b, Tunnel);
-        tunnel.Lamp(ColdLight, 14f, (75f, -50f), (75f, -60f), (75f, -69f)).Hang(LevelBuilder.North, 75f, 5f, 0.6f, 5.6f, "symbol_meridian")
-            .Show(67.02f, -71f, 67.1f, -45f, 0.9f, 1.05f, "lamp_white_glow", 1f).Show(82.9f, -71f, 82.98f, -45f, 0.9f, 1.05f, "lamp_white_glow", 1f)
-            .Solid(68.4f, -58f, 71f, -54f, 1.3f, "crate_stencil", 1.3f).Solid(79f, -66f, 81.6f, -62f, 1.3f, "crate_stencil", 1.3f);
+        FurnishSilo(b, OneRelay, Silos[0], "w");
+        FurnishSilo(b, TwoRelay, Silos[1], "s");
+        FurnishSilo(b, ThreeRelay, Silos[2], "s");
+        new RoomFitter(b, GantryOf(ThreeRelay, "w")).Hang(LevelBuilder.West, 120.9f, 0.8f, 1.1f, 1.9f, "symbol_scratched");
+
+        new RoomFitter(b, Mouth).Lamp(ColdLight, 14f, (75f, -50f)).Show(67.02f, TunnelFrom, 67.1f, -45f, 0.9f, 1.05f, "lamp_white_glow", 1f).Show(82.9f, TunnelFrom, 82.98f, -45f, 0.9f, 1.05f, "lamp_white_glow", 1f)
+            .Solid(68.4f, -57.4f, 71f, -53.4f, 1.3f, "crate_stencil", 1.3f);
+        new RoomFitter(b, Tunnel).Lamp(ColdLight, 14f, (75f, -62f), (75f, -73f), (75f, -83f)).Hang(LevelBuilder.North, 75f, 5f, 0.6f, 5.6f, "symbol_meridian")
+            .Show(67.02f, -85f, 67.1f, TunnelFrom, 0.9f, 1.05f, "lamp_white_glow", 1f).Show(82.9f, -85f, 82.98f, TunnelFrom, 0.9f, 1.05f, "lamp_white_glow", 1f)
+            .Solid(79f, -72f, 81.6f, -68f, 1.3f, "crate_stencil", 1.3f);
     }
 
     /// <summary>West: where the garrison sleeps and eats.</summary>
     private static void FurnishOne(LevelBuilder b)
     {
-        new RoomFitter(b, OneCorridor).Lamp(ColdLight, 7f, (26.5f, 55f), (19f, 55f), (12f, 55f)).Hang(LevelBuilder.North, 21.4f, 3f, 1.8f, 2.1f, "pipes").Hang(LevelBuilder.South, 18.4f, 1f, 0.8f, 2f, "notice_board");
+        new RoomFitter(b, OneCorridor).Lamp(ColdLight, 7f, (26.5f, 55f), (20.5f, 55f), (14.6f, 55f)).Hang(LevelBuilder.North, 21.4f, 3f, 1.8f, 2.1f, "pipes").Hang(LevelBuilder.South, 18.4f, 1f, 0.8f, 2f, "notice_board");
         RoomFitter bunks = new(b, OneBunks);
         bunks.Lamp(WorkLight, 8f, (24.8f, 49f)).Hang(LevelBuilder.North, 26f, 1.2f, 1f, 2f, "poster_haven").Solid(20.2f, 48.6f, 20.8f, 51.4f, 1.9f, "lockers", 1.9f);
         for (int i = 0; i < 3; i++)
@@ -172,13 +181,11 @@ public static partial class Surface
             bunks.Solid(27.5f, z, 29.5f, z + 0.95f, 0.5f, "blanket", 1f).Solid(27.5f, z, 29.5f, z + 0.95f, 1.6f, "blanket", 1f, 1.4f).Show(27.42f, z, 27.5f, z + 0.08f, 0f, 1.75f, "gun_steel").Show(27.42f, z + 0.87f, 27.5f, z + 0.95f, 0f, 1.75f, "gun_steel");
         }
 
-        new RoomFitter(b, OneMess).Lamp(WorkLight, 8f, (11.8f, 48.4f), (17f, 48.4f)).Table(11.4f, 47f, 16.4f, 48.2f, "wood_polished").Chair(12.4f, 46.4f, LevelBuilder.North).Chair(15.2f, 46.4f, LevelBuilder.North).Chair(13.6f, 48.9f, LevelBuilder.South)
-            .Solid(9.1f, 49.4f, 9.9f, 53f, 0.95f, "metal_panel", 1f).Show(9.2f, 50f, 9.8f, 51f, 0.95f, 1.5f, "shelf_goods", 0.8f).Hang(LevelBuilder.North, 14f, 3f, 1f, 2.1f, "window_lit");
-        new RoomFitter(b, OneStores).Lamp(WorkLight, 8f, (24.8f, 61f)).Solid(20.2f, 57f, 20.9f, 61.4f, 2f, "shelf_goods", 1.4f).Solid(28.9f, 58f, 29.5f, 65f, 2f, "shelf_goods", 1.4f).Solid(23.4f, 63.4f, 26.6f, 64.8f, 1.2f, "crate_wood", 1.2f)
+        new RoomFitter(b, OneMess).Lamp(WorkLight, 8f, (14.6f, 48.4f), (17.8f, 48.4f)).Table(14.4f, 47f, 18f, 48.2f, "wood_polished").Chair(15.2f, 46.4f, LevelBuilder.North, "cloth_slate").Chair(17.2f, 46.4f, LevelBuilder.North, "cloth_slate").Chair(16f, 48.9f, LevelBuilder.South, "cloth_slate")
+            .Solid(13f, 49.4f, 13.8f, 53f, 0.95f, "metal_panel", 1f).Show(13.1f, 50f, 13.7f, 51.2f, 0.95f, 1.6f, "shelf_stores", 1.2f).Hang(LevelBuilder.North, 16.3f, 1.4f, 0.9f, 2.1f, "notice_board");
+        new RoomFitter(b, OneStores).Lamp(WorkLight, 8f, (24.8f, 61f)).Solid(20.2f, 57f, 20.9f, 61.4f, 2f, "shelf_stores", 2f).Solid(28.9f, 58f, 29.5f, 65f, 2f, "shelf_stores", 2f).Solid(23.4f, 63.4f, 26.6f, 64.8f, 1.2f, "crate_wood", 1.2f)
             .Hang(LevelBuilder.South, 22f, 2f, 0.3f, 2.1f, "coat_rail");
-        new RoomFitter(b, OnePlant).Lamp(ColdLight, 8f, (14.4f, 61.2f)).Solid(11.4f, 61f, 16.6f, 63.4f, 1.6f, "engine", 1.6f).Show(12f, 61.6f, 12.4f, 62f, 1.6f, 3f, "pipes", 1f).Hang(LevelBuilder.West, 60f, 1.4f, 0.7f, 2f, "junction_box").Hang(LevelBuilder.South, 14f, 5f, 2.1f, 2.6f, "pipes");
-        new RoomFitter(b, OneRelay).Lamp(ColdLight, 9f, (5f, 51f), (5f, 59f)).Solid(1.02f, 53.4f, 1.8f, 56.6f, 2.3f, "relay_front", 2.3f).Show(1.8f, 54.2f, 1.84f, 55.8f, 2.4f, 3.02f, "sign_relay_glow", 1.6f)
-            .Solid(1.02f, 48.4f, 1.8f, 52.6f, 2f, "server_rack", 2f).Solid(1.02f, 57.4f, 1.8f, 61.6f, 2f, "server_rack", 2f).Solid(4f, 49f, 6.4f, 50.2f, 0.95f, "console", 1.2f).Solid(4f, 59.8f, 6.4f, 61f, 0.95f, "console", 1.2f);
+        new RoomFitter(b, OnePlant).Lamp(ColdLight, 8f, (16.3f, 60.4f)).Solid(14.6f, 61f, 17.8f, 63.4f, 1.6f, "engine", 1.6f).Show(15f, 61.6f, 15.2f, 61.8f, 1.6f, 3f, "gun_steel", 1f).Hang(LevelBuilder.West, 59.4f, 1.3f, 0.7f, 2f, "junction_box").Hang(LevelBuilder.South, 16.3f, 5f, 2.1f, 2.6f, "pipes");
     }
 
     /// <summary>East: the runway's control, with nothing to control.</summary>
@@ -189,24 +196,22 @@ public static partial class Surface
             .Table(126f, 48.6f, 128.4f, 49.8f, "wood_polished").Chair(127f, 50.4f, LevelBuilder.South).Hang(LevelBuilder.West, 51f, 1.2f, 1f, 2f, "poster_haven");
         new RoomFitter(b, TwoLockers).Lamp(WorkLight, 8f, (126f, 61.4f)).Solid(121.2f, 57f, 121.8f, 65f, 1.9f, "lockers", 1.9f).Solid(125f, 60.6f, 128f, 61.2f, 0.45f, "wood_polished", 1f).Hang(LevelBuilder.South, 126f, 3f, 0.3f, 2.1f, "coat_rail")
             .Table(128.6f, 64.4f, 131.4f, 65.8f, "metal_panel", "crate_wood", 0.85f);
-        new RoomFitter(b, TwoControl).Lamp(ColdLight, 9f, (134.5f, 49f), (138.6f, 55f), (134.5f, 61f)).Solid(135.4f, 47.4f, 139.4f, 48.6f, 1f, "console", 1.4f).Show(135.6f, 47.5f, 139.2f, 47.7f, 1f, 1.6f, "monitors", 1.2f)
-            .Solid(135.4f, 53.8f, 139.4f, 55f, 1f, "console", 1.4f).Show(135.6f, 53.9f, 139.2f, 54.1f, 1f, 1.6f, "monitors_dark", 1.2f).Solid(135.4f, 60.2f, 139.4f, 61.4f, 1f, "console", 1.4f).Show(135.6f, 60.3f, 139.2f, 60.5f, 1f, 1.6f, "monitors", 1.2f)
-            .Hang(LevelBuilder.North, 136.5f, 5f, 0.9f, 2.9f, "monitors").Hang(LevelBuilder.South, 136.5f, 4f, 0.9f, 2.7f, "monitors_dark");
-        new RoomFitter(b, TwoGallery).Lamp(RedLight * 0.5f, 7f, (145.5f, 46f), (145.5f, 55f)).Solid(144f, 47.6f, 145.2f, 50f, 0.85f, "wood_polished", 1.2f).Solid(144f, 53f, 145.2f, 55f, 0.95f, "console", 1.2f).Glow(148.8f, 1.8f, 51f, new Vector3(0.45f, 0.5f, 0.7f), 7f);
-        new RoomFitter(b, TwoRelay).Lamp(ColdLight, 9f, (145.5f, 63f)).Solid(143.9f, 67.2f, 147.1f, 67.98f, 2.3f, "relay_front", 2.3f).Show(144.7f, 67.16f, 146.3f, 67.2f, 2.4f, 3.02f, "sign_relay_glow", 1.6f)
-            .Solid(141.32f, 60f, 142.1f, 66f, 2f, "server_rack", 2f).Solid(148.9f, 60f, 149.68f, 66f, 2f, "server_rack", 2f);
-    }
+        RoomFitter control = new(b, TwoControl);
+        control.Lamp(ColdLight, 9f, (134.5f, 49f), (134.5f, 55f), (134.5f, 61f)).Hang(LevelBuilder.North, 133.6f, 2f, 0.8f, 2.8f, "board_no_departures").Hang(LevelBuilder.North, 136.2f, 2.6f, 1f, 2.6f, "monitors").Hang(LevelBuilder.South, 134.9f, 4f, 0.9f, 2.7f, "monitors_dark");
+        for (int i = 0; i < 3; i++)
+        {
+            float z = 47.4f + i * 6.4f;
+            control.Solid(133.8f, z, 136.4f, z + 1.2f, 1f, "console", 1.4f).Show(133.9f, z + 0.1f, 136.3f, z + 0.3f, 1f, 1.6f, i == 1 ? "monitors_dark" : "monitors", 1.2f).Chair(135.1f, z + 1.75f, LevelBuilder.South, "cloth_slate");
+        }
+
+        new RoomFitter(b, TwoGallery).Lamp(RedLight * 0.5f, 7f, (145.5f, 46f), (145.5f, 55f)).Solid(144f, 47.6f, 145.2f, 50f, 0.85f, "wood_polished", 1.2f).Solid(144f, 53f, 145.2f, 55f, 0.95f, "console", 1.2f).Glow(148.8f, 1.8f, 51f, new Vector3(0.45f, 0.5f, 0.7f), 7f);    }
 
     /// <summary>South: a workshop on top, and a chamber sawn out of the ice underneath, where the machines keep cool.</summary>
     private static void FurnishThree(LevelBuilder b)
     {
-        new RoomFitter(b, ThreeHall).Lamp(ColdLight, 7f, (75f, 100f), (75f, 104.4f));
-        new RoomFitter(b, ThreeWorkshop).Lamp(WorkLight, 9f, (66.5f, 102.4f)).Solid(64f, 101.4f, 68.4f, 103f, 0.9f, "crate_wood", 1.2f).Show(64.4f, 101.7f, 66.4f, 102.7f, 0.9f, 1.3f, "engine", 0.8f).Solid(60.2f, 99.4f, 60.9f, 104.6f, 1.9f, "shelf_goods", 1.4f).Hang(LevelBuilder.North, 67f, 4f, 0.9f, 2f, "shelf_goods");
+        new RoomFitter(b, ThreeHall).Lamp(ColdLight, 7f, (75f, 100f), (75f, 104.4f)).Hang(LevelBuilder.West, 100.2f, 2f, 0.3f, 2.1f, "coat_rail").Hang(LevelBuilder.East, 100f, 1.2f, 1f, 2f, "notice_board");
+        new RoomFitter(b, ThreeWorkshop).Lamp(WorkLight, 9f, (66.5f, 102.4f)).Solid(64f, 101.4f, 68.4f, 103f, 0.9f, "crate_wood", 1.2f).Show(64.4f, 101.7f, 66.4f, 102.7f, 0.9f, 1.3f, "engine", 0.8f).Solid(60.2f, 99.4f, 60.9f, 104.6f, 2f, "shelf_stores", 2f).Hang(LevelBuilder.North, 67f, 4f, 0.6f, 2.6f, "shelf_stores", 2f, 0.4f);
         new RoomFitter(b, ThreeRadio).Lamp(WorkLight, 8f, (83.4f, 102.4f)).Solid(80f, 99.1f, 86f, 100f, 0.85f, "console", 1.3f).Show(80.4f, 99.15f, 85.6f, 99.3f, 0.85f, 1.7f, "monitors_dark", 1.3f).Chair(83f, 100.8f, LevelBuilder.South).Table(86.6f, 103f, 89.4f, 104.2f, "terminal_glow", "metal_panel").Solid(77.2f, 104.8f, 80.6f, 105.6f, 0.5f, "blanket", 1f);
         new RoomFitter(b, ThreeCross).Lamp(ColdLight, 8f, (64.5f, 107.7f), (75f, 107.7f), (86.6f, 107.7f)).Hang(LevelBuilder.South, 71.4f, 2.4f, 1.8f, 2.1f, "pipes");
-        new RoomFitter(b, ThreeGenerator).Lamp(ColdLight, 9f, (67f, 111.4f), (67f, 117f)).Solid(62f, 112.6f, 65f, 117f, 1.7f, "engine", 1.7f).Solid(69f, 112.6f, 72f, 117f, 1.7f, "engine", 1.7f).Hang(LevelBuilder.South, 67f, 3f, 0.6f, 2.2f, "junction_box").Hang(LevelBuilder.West, 114f, 6f, 2.4f, 2.9f, "pipes");
-        new RoomFitter(b, ThreeRelay).Lamp(new Vector3(0.6f, 0.95f, 1.2f), 9f, (79.5f, 116.5f), (87f, 116.5f)).Solid(90.2f, 114.9f, 90.98f, 118.1f, 2.3f, "relay_front", 2.3f).Show(90.16f, 115.7f, 90.2f, 117.3f, 2.4f, 3.02f, "sign_relay_glow", 1.6f)
-            .Solid(79f, 118.8f, 84f, 119.6f, 2f, "server_rack", 2f).Solid(85.4f, 113.4f, 88.8f, 114.1f, 2f, "server_rack", 2f).Solid(80.4f, 115.4f, 82f, 117f, 1.4f, "ice_wall", 1.6f).Solid(85.6f, 116.6f, 87.2f, 118f, 1.4f, "ice_wall", 1.6f)
-            .Hang(LevelBuilder.West, 118.4f, 0.8f, 1.1f, 1.9f, "symbol_scratched");
-    }
+        new RoomFitter(b, ThreeGenerator).Lamp(ColdLight, 9f, (67f, 111.4f), (67f, 117f)).Solid(62f, 112.6f, 65f, 117f, 1.7f, "engine", 1.7f).Solid(69f, 112.6f, 72f, 117f, 1.7f, "engine", 1.7f).Hang(LevelBuilder.South, 67f, 3f, 0.6f, 2.2f, "junction_box").Hang(LevelBuilder.West, 114f, 6f, 2.4f, 2.9f, "pipes");    }
 }

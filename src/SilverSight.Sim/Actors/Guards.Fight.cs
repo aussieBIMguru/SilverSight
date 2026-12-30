@@ -315,7 +315,7 @@ public sealed partial class Guards
         for (int i = 0; i < all.Count; i++)
         {
             FigureState other = all[i];
-            if (i == _guards[index].Figure || !other.Solid || GuardOf(i) < 0 || RidesWith(index, i) || MathF.Abs(other.Position.Y - body.Position.Y) > 1.2f)
+            if (i == _guards[index].Figure || !other.Solid || GuardOf(i) < 0 || FiredPast(i) || MathF.Abs(other.Position.Y - body.Position.Y) > 1.2f)
             {
                 continue;
             }

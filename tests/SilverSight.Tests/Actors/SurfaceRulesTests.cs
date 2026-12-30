@@ -17,7 +17,7 @@ public sealed class SurfaceRulesTests
     private const float HoverY = 12f;
 
     /// <summary>Open snow, 100 m by 80, with two relays on its west side, a hut behind a door to the north, a helicopter over it and a way for a snowmobile.</summary>
-    private static Level Field(HelicopterDef? helicopter = null, SledDef? sled = null, MissionDef? mission = null, bool wall = false)
+    private static Level Field(HelicopterDef? helicopter = null, SledDef? sled = null, MissionDef? mission = null, bool wall = false, Action<LevelBuilder>? more = null)
     {
         LevelBuilder b = new("snow-field");
         b.Box("field", 0f, 0f, 100f, 80f, 0f, 4f, Look, r => r with { Ambient = Lit, OpenSky = true });
@@ -26,6 +26,7 @@ public sealed class SurfaceRulesTests
         b.Scenery("heli.body", "field", new Vector3(48.5f, HoverY, 37f), new Vector3(51.5f, HoverY + 2f, 43f), "steel");
         b.Shifts("ice.1.slab", "field", new Vector3(68f, 0f, 38f), new Vector3(72f, 0.1f, 42f), "steel", 2f, 0f, solid: false);
         b.Scenery("ice.2.slab", "field", new Vector3(18f, 0f, 38f), new Vector3(22f, 0.1f, 42f), "steel");
+        more?.Invoke(b);
         if (wall)
         {
             b.Prop("wall", "field", new Vector3(60f, 0f, 10f), new Vector3(62f, 2f, 70f), "steel");
@@ -200,6 +201,23 @@ public sealed class SurfaceRulesTests
         Assert.False(sim.State.PropGone[First("ice.1.slab")]);
     }
 
+    /// <summary>What is left of a snowmobile goes down with the ice it lies on, and isn't left standing on the water.</summary>
+    [Fact]
+    public void AWreckOnTheIce_GoesDownWithIt()
+    {
+        SledDef sled = Sled() with { Way = [new(30f, 20f), new(70f, 20f), new(70f, 40f), new(70f, 60f), new(30f, 60f), new(25f, 40f)] };
+        GameSim sim = At(Field(Boss(), sled), new Vector3(30f, 0f, 40f));
+        Work(sim, "relay.1");
+        RunHealed(sim, () => Vector3.Distance(sim.SledAt(0).At, new Vector3(70f, 0f, 40f)) < 2f, 30f);
+        sim.Explode(sim.SledAt(0).At + Vector3.UnitY * 0.5f, 3f, 900f);
+        Assert.Equal(SledStage.Wrecked, sim.SledAt(0).Stage);
+        RunHealed(sim, () => sim.HelicopterDoing(0) == HelicopterStage.Attacking, 10f);
+        Hit(sim, GameSim.TankPlace, new Vector3(8f, 0f, 0f), 500f);
+        RunHealed(sim, () => sim.HelicopterDoing(0) == HelicopterStage.Sinking, 8f);
+        Assert.Equal(new Vector3(70f, 0f, 40f), sim.HelicopterCrash(0));
+        Assert.Equal(SledStage.Gone, sim.SledAt(0).Stage);
+    }
+
     [Fact]
     public void WhoeverIsWhereItLands_IsHurt_AndPutClearOfTheHole()
     {
@@ -341,6 +359,39 @@ public sealed class SurfaceRulesTests
 
         Assert.Equal(SledStage.Wrecked, sim.SledAt(0).Stage);
         Assert.True(Body(sim, 0).IsDown && Body(sim, 1).IsDown);
+    }
+
+    /// <summary>
+    /// A wreck is gone round, except where that would shut the player in: one with them pinned against a bank lets them by, and one in a
+    /// doorway stops nobody. A bot was held for good between a wreck and a snowdrift.
+    /// </summary>
+    [Theory]
+    [InlineData(20f, 20.9f, false, 22.6f, false)]
+    [InlineData(20f, 20.85f, true, 18f, true)]
+    [InlineData(1f, 3.2f, false, 0.7f, true)]
+    public void AWreck_IsInTheWay_ButNeverShutsAnybodyIn(float line, float from, bool bank, float to, bool through)
+    {
+        SledDef sled = Sled() with { Way = [new(20f, line), new(35f, line), new(50f, line), new(65f, line), new(80f, line + 4f), new(80f, line + 30f), new(20f, line + 30f), new(5f, line)], Enters = [new(4f, line), new(12f, line)] };
+        GameSim sim = At(Field(sled: sled, more: b =>
+        {
+            if (bank)
+            {
+                b.Prop("bank", "field", new Vector3(30f, 0f, line + 1.2f), new Vector3(70f, 2f, line + 3f), "steel");
+            }
+        }), new Vector3(50f, 0f, 78f));
+        Work(sim, "relay.1");
+        RunHealed(sim, () => sim.SledAt(0).At.X > 50f, 14f);
+        sim.Explode(sim.SledAt(0).At + Vector3.UnitY * 0.5f, 3f, 900f);
+        Assert.Equal(SledStage.Wrecked, sim.SledAt(0).Stage);
+        Vector3 wreck = sim.SledAt(0).At;
+        Assert.InRange(wreck.X, 49.5f, 50.5f);
+        Assert.InRange(wreck.Z, line - 0.1f, line + 0.1f);
+
+        // Straight at it, southward or northward, and never to one side.
+        float start = through ? from : from + 2f;
+        sim.Player.Place(sim.Level, new Vector3(wreck.X, 0f, start), 0f);
+        Run(sim, 3f, PlayerCommand.Idle with { Move = Vector2.UnitY });
+        Assert.True(through ? sim.Player.Position.Z < to : sim.Player.Position.Z is > 21f and < 22.9f, $"From {start} it came to {sim.Player.Position}, the wreck at {wreck}.");
     }
 
     [Fact]

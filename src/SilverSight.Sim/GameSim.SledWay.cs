@@ -19,6 +19,27 @@ public sealed partial class GameSim
         public double Due;
         public bool Boxed, GoingOut;
 
+        /// <summary>For one that hunts (GameSim.SledHunt.cs): that it has left the line it came in on; that it is after the player just now; that it is past them; that it has had them in front of it since it last was; and that it is making for its way out.</summary>
+        public bool Hunting, After, Past, Ahead, Homing;
+
+        /// <summary>How it is turning, in radians a second; the share of its speed it wants; which side of the player it goes by; seconds since it was past them; and until it thinks again.</summary>
+        public float Turning, SpeedShare = 1f, PassSide = 1f, PassClock, PickIn;
+
+        /// <summary>Cornered, the way it is getting out by, in radians, and how much further it keeps to that.</summary>
+        public float OutYaw, OutMetres;
+
+        /// <summary>For a wreck: whether it lies in a doorway, whether it is letting the player by, and how long it has had them pinned, in seconds.</summary>
+        public bool InADoorway, GivesWay;
+
+        /// <inheritdoc cref="InADoorway"/>
+        public float Pins;
+
+        /// <summary>How far off the line it went out by it still is.</summary>
+        public Vector2 Off;
+
+        /// <summary>Where it can go.</summary>
+        public SledGround? Ground;
+
         private Vector2[] _line = [];
         private float[] _metres = [];
 
@@ -73,6 +94,22 @@ public sealed partial class GameSim
 
         /// <summary>A distance along the way, with every round after the first put back into it.</summary>
         public float Wrap(float metres) => metres < WholeMetres ? metres : LoopStart + (metres - WholeMetres) % MathF.Max(1f, WholeMetres - LoopStart);
+
+        /// <summary>How far along the round the nearest place on it is.</summary>
+        public float NearestOnRound(Vector2 at)
+        {
+            float best = float.MaxValue, along = LoopStart;
+            for (int i = 0; i < _line.Length; i++)
+            {
+                float far = Vector2.DistanceSquared(_line[i], at);
+                if (_metres[i] >= LoopStart && far < best)
+                {
+                    (best, along) = (far, _metres[i]);
+                }
+            }
+
+            return along;
+        }
 
         public Vector2 Point(float metres)
         {

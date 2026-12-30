@@ -25,6 +25,9 @@ public static partial class Surface
     /// <summary>How high the ice stands round it, and how far below it all the plain is.</summary>
     public const float WallTop = 4.6f, PlainY = -9f;
 
+    /// <summary>How high the long swells before the west outpost and the east one are.</summary>
+    private const float WestSwell = 1.3f, EastSwell = 1.5f;
+
     /// <summary>How wide the four lanes at the corners are, and how far in from the west and the east the outposts stand.</summary>
     public const float LaneWide = 8f, OutpostDeep = 30f;
 
@@ -43,8 +46,11 @@ public static partial class Surface
     /// <summary>Those of the south outpost, which goes down into the ice.</summary>
     public const string ThreeHall = "three.hall", ThreeCross = "three.cross", ThreeWorkshop = "three.workshop", ThreeRadio = "three.radio", ThreeGenerator = "three.generator", ThreeStair = "three.stair", ThreeRelay = "three.relay";
 
-    /// <summary>Just inside the bunker's great doors.</summary>
-    public const string Tunnel = "bunker.tunnel";
+    /// <summary>Just inside the bunker's great doors; and further down, where the mission ends.</summary>
+    public const string Mouth = "bunker.mouth", Tunnel = "bunker.tunnel";
+
+    /// <summary>How far north the first gives way to the second: a dozen strides in, so that the end is not on the doorstep.</summary>
+    public const float TunnelFrom = -58f;
 
     /// <summary>How far down the ice chamber under the south outpost is.</summary>
     public const float ChamberY = -2.8f;
@@ -65,10 +71,10 @@ public static partial class Surface
 
     private static readonly Vector3 Zenith = new(0.05f, 0.08f, 0.2f), Horizon = new(0.5f, 0.36f, 0.34f), Haze = new(0.3f, 0.3f, 0.4f), WorkLight = new(1.55f, 1.28f, 0.88f), ColdLight = new(0.85f, 1.04f, 1.22f), RedLight = new(1.25f, 0.2f, 0.12f);
 
-    private static readonly RoomLook Snowfield = new("rock_snow", "snow_fresh", "snow_fresh"), Quarters = new("cabin_board", "ship_lino", "cabin_roof"), Works = new("hull_plate", "deck_plate", "cabin_roof"),
+    private static readonly RoomLook Snowfield = new("ice_cliff", "snow_fresh", "snow_fresh"), Quarters = new("hut_boards", "ship_lino", "cabin_roof"), Works = new("hull_plate", "deck_plate", "cabin_roof"),
         Ice = new("ice_wall", "ice_lake", "ice_wall"), Frame = new("door_frame", "deck_plate", "door_frame"), Concrete = new("lair_wall", "lair_floor", "lair_wall");
 
-    private static readonly DoorDef Inner = new(DoorKind.Swing, "door_side", OpenSeconds: 0.5f), Outer = new(DoorKind.Slide, "hatch_steel", OpenSeconds: 0.7f, HoldSeconds: 5f), Great = new(DoorKind.Lift, "door_blast", OpenSeconds: 5f, HoldSeconds: 0f, Locked: true);
+    private static readonly DoorDef Inner = new(DoorKind.Swing, "door_side", OpenSeconds: 0.5f), Outer = new(DoorKind.Slide, "hatch_outpost", OpenSeconds: 0.7f, HoldSeconds: 5f), Great = new(DoorKind.Lift, "door_blast", OpenSeconds: 5f, HoldSeconds: 0f, Locked: true);
 
     private static RoomDef Indoors(RoomDef room) => room with
     {
@@ -121,22 +127,24 @@ public static partial class Surface
             Ambient = Twilight, Fog = new FogDef(Haze, 40f, 300f), LightCell = 3f, SceneryCell = 8f, TextureMetres = 4f,
         })
         {
-            EdgeTexture = "rock_snow",
+            EdgeTexture = "ice_cliff",
         };
 
         yard.Solid("bunker", 0f, BunkerFace - 6f, LandX, BunkerFace, "concrete_wall");
-        yard.Solid("cliff.nw", LaneWide, BunkerFace, LakeWest, 0f, "rock_snow");
-        yard.Solid("cliff.ne", LakeEast, BunkerFace, LandX - LaneWide, 0f, "rock_snow");
-        yard.Solid("cliff.sw", LaneWide, 98f, LakeWest, LandZ, "rock_snow");
-        yard.Solid("cliff.se", LakeEast, 98f, LandX - LaneWide, LandZ, "rock_snow");
-        yard.Solid("one", 0f, LakeNorth, OutpostDeep, LakeSouth, "container_blue");
-        yard.Solid("two", LandX - OutpostDeep, LakeNorth, LandX, LakeSouth, "container_blue");
-        yard.Solid("three", LakeWest, 98f, LakeEast, LandZ, "container_blue");
+        yard.Solid("cliff.nw", LaneWide, BunkerFace, LakeWest, 0f, "ice_cliff");
+        yard.Solid("cliff.ne", LakeEast, BunkerFace, LandX - LaneWide, 0f, "ice_cliff");
+        yard.Solid("cliff.sw", LaneWide, 98f, LakeWest, LandZ, "ice_cliff");
+        yard.Solid("cliff.se", LakeEast, 98f, LandX - LaneWide, LandZ, "ice_cliff");
 
-        yard.RiseAlongX(OutpostDeep, 38f, 1.3f);
-        yard.RiseAlongX(46f, LakeWest, -1.3f);
-        yard.RiseAlongX(LakeEast, 102f, 1.5f);
-        yard.RiseAlongX(110f, LandX - OutpostDeep, -1.5f);
+        // A colour each, so that "the red one" is enough said.
+        yard.Solid("one", 0f, LakeNorth, OutpostDeep, LakeSouth, "outpost_red");
+        yard.Solid("two", LandX - OutpostDeep, LakeNorth, LandX, LakeSouth, "outpost_ochre");
+        yard.Solid("three", LakeWest, 98f, LakeEast, LandZ, "outpost_green");
+
+        yard.RiseAlongX(OutpostDeep, 38f, WestSwell);
+        yard.RiseAlongX(46f, LakeWest, -WestSwell);
+        yard.RiseAlongX(LakeEast, 102f, EastSwell);
+        yard.RiseAlongX(110f, LandX - OutpostDeep, -EastSwell);
         yard.RiseAlongZ(14f, 22f, 1.2f);
         yard.RiseAlongZ(30f, LakeNorth, -1.2f);
         yard.RiseAlongZ(LakeSouth, 78f, 1.4f);
@@ -174,37 +182,40 @@ public static partial class Surface
         LevelBuilder b = field.Builder;
         const float head = 3f, low = 2.7f;
 
-        // West: the garrison's own. Rooms both sides of a corridor, each pair joined behind, and the relay across its end.
-        b.Box(OneCorridor, 9f, 53.6f, 29.7f, 56.4f, 0f, head, Works, Indoors);
+        // Each ends in a round room over a silo, with its relay across the shaft from the way in (Surface.Silos.cs).
+        BuildSilo(b, OneRelay, Silos[0], "w", Works, Indoors);
+        BuildSilo(b, TwoRelay, Silos[1], "s", Works, Indoors);
+        BuildSilo(b, ThreeRelay, Silos[2], "s", Ice, Frozen);
+
+        // West: the garrison's own. Rooms both sides of a corridor, each pair joined behind, and the relay at its end.
+        b.Box(OneCorridor, 12.9f, 53.6f, 29.7f, 56.4f, 0f, head, Works, Indoors);
         b.Box(OneBunks, 20f, 44f, 29.7f, 53.3f, 0f, low, Quarters, Indoors);
-        b.Box(OneMess, 9f, 44f, 19.7f, 53.3f, 0f, low, Quarters, Indoors);
+        b.Box(OneMess, 12.9f, 44f, 19.7f, 53.3f, 0f, low, Quarters, Indoors);
         b.Box(OneStores, 20f, 56.7f, 29.7f, 66f, 0f, low, Works, Indoors);
-        b.Box(OnePlant, 9f, 56.7f, 19.7f, 66f, 0f, head, Works, room => Indoors(room) with { Hum = 0.6f });
-        b.Box(OneRelay, 1f, 48f, 8.7f, 62f, 0f, 3.6f, Works, room => Indoors(room) with { Hum = 0.3f });
+        b.Box(OnePlant, 12.9f, 56.7f, 19.7f, 66f, 0f, head, Works, room => Indoors(room) with { Hum = 0.6f });
         b.Doorway(field.At(31f, 55f, "door one"), OneCorridor, DoorOne, 1.8f, 2.3f, Frame, Outer);
         b.Doorway(OneCorridor, OneBunks, new Vector2(24.8f, 53.45f), 1.2f, 2.2f, Frame, Inner);
-        b.Doorway(OneCorridor, OneMess, new Vector2(14f, 53.45f), 1.2f, 2.2f, Frame, Inner);
+        b.Doorway(OneCorridor, OneMess, new Vector2(16.5f, 53.45f), 1.2f, 2.2f, Frame, Inner);
         b.Doorway(OneCorridor, OneStores, new Vector2(24.8f, 56.55f), 1.2f, 2.2f, Frame, Inner);
-        b.Doorway(OneCorridor, OnePlant, new Vector2(14f, 56.55f), 1.2f, 2.2f, Frame, Inner);
+        b.Doorway(OneCorridor, OnePlant, new Vector2(16.5f, 56.55f), 1.2f, 2.2f, Frame, Inner);
         b.Doorway(OneBunks, OneMess, new Vector2(19.85f, 46.5f), 1.2f, 2.2f, Frame);
         b.Doorway(OneStores, OnePlant, new Vector2(19.85f, 63f), 1.2f, 2.2f, Frame);
-        b.Doorway(OneCorridor, OneRelay, new Vector2(8.85f, 55f), 1.5f, 2.3f, Frame, Inner);
+        b.Doorway(OneCorridor, GantryOf(OneRelay, "e"), new Vector2(12.75f, 55f), 1.5f, 2.3f, Frame, Inner);
 
         // East: a short corridor into the control room, then the gallery over the runway, and the relay past that.
         b.Box(TwoCorridor, 120.3f, 53.6f, 131.7f, 56.4f, 0f, head, Works, Indoors);
         b.Box(TwoQuarters, 121f, 44f, 131.7f, 53.3f, 0f, low, Quarters, Indoors);
         b.Box(TwoLockers, 121f, 56.7f, 131.7f, 66f, 0f, low, Works, Indoors);
-        b.Box(TwoControl, 132f, 45f, 141f, 65f, 0f, 3.4f, Works, room => Indoors(room) with { Hum = 0.25f });
-        b.Box(TwoGallery, 141.3f, 44f, 149.7f, 58f, 0f, 3.2f, Works, Indoors);
-        b.Box(TwoRelay, 141.3f, 58.3f, 149.7f, 68f, 0f, 3.2f, Works, room => Indoors(room) with { Hum = 0.3f });
+        b.Box(TwoControl, 132f, 45f, 137.8f, 65f, 0f, 3.4f, Works, room => Indoors(room) with { Hum = 0.25f });
+        b.Box(TwoGallery, 138.1f, 44f, 149.7f, 58f, 0f, 3.2f, Works, Indoors);
         b.Doorway(field.At(119f, 55f, "door two"), TwoCorridor, DoorTwo, 1.8f, 2.3f, Frame, Outer);
         b.Doorway(TwoCorridor, TwoQuarters, new Vector2(125f, 53.45f), 1.2f, 2.2f, Frame, Inner);
         b.Doorway(TwoCorridor, TwoLockers, new Vector2(127f, 56.55f), 1.2f, 2.2f, Frame, Inner);
         b.Doorway(TwoCorridor, TwoControl, new Vector2(131.85f, 55f), 1.5f, 2.3f, Frame, Inner);
         b.Doorway(TwoQuarters, TwoControl, new Vector2(131.85f, 48.5f), 1.2f, 2.2f, Frame);
         b.Doorway(TwoLockers, TwoControl, new Vector2(131.85f, 62f), 1.2f, 2.2f, Frame);
-        b.Doorway(TwoControl, TwoGallery, new Vector2(141.15f, 50f), 1.5f, 2.3f, Frame, Inner);
-        b.Doorway(TwoGallery, TwoRelay, new Vector2(145.5f, 58.15f), 1.3f, 2.2f, Frame, Inner);
+        b.Doorway(TwoControl, TwoGallery, new Vector2(137.95f, 50f), 1.5f, 2.3f, Frame, Inner);
+        b.Doorway(TwoGallery, GantryOf(TwoRelay, "n"), new Vector2(Silos[1].X, 58.15f), 1.3f, 2.2f, Frame, Inner);
         b.BreachWindow("two.window", TwoGallery, LevelBuilder.East, 45.4f, 56.6f, 0.95f, 2.6f, Frame, room => room with { Ambient = Twilight, Fog = new FogDef(Haze, 60f, 420f) });
 
         // South: in from the north, left and right along a cross passage, and down a stair cut in the ice.
@@ -222,16 +233,17 @@ public static partial class Surface
         b.Doorway(ThreeCross, ThreeGenerator, new Vector2(67f, 109.25f), 1.5f, 2.3f, Frame, Inner);
         IReadOnlyList<string> down = b.Steps(ThreeStair, new Vector2(82.4f, 109.1f), Vector2.UnitY, Vector2.UnitX, 2.2f, 14, 0.3f, 0f, ChamberY / 14f, head, Ice, Frozen);
         b.Link(ThreeCross, down[0]);
-        b.Box(ThreeRelay, 76f, 113.3f, 91f, 119.7f, ChamberY, 0.2f, Ice, Frozen);
-        b.Link(down[^1], ThreeRelay);
+        b.Link(down[^1], GantryOf(ThreeRelay, "n"));
     }
 
     /// <summary>The bunker's doors, and as much of it as is ever stood in. How it looks from outside is in <c>Surface.Outside.cs</c>.</summary>
     private static void BuildBunker(Field field)
     {
         LevelBuilder b = field.Builder;
-        b.Box(Tunnel, 67f, -72f, 83f, BunkerFace - 0.3f, 0f, 6.4f, Concrete, room => Indoors(room) with { Echo = 0.8f });
-        b.Doorway(field.At(75f, -43f, "the great doors"), Tunnel, GreatDoors, 9f, 4.3f, new RoomLook("hazard_stripes", "lair_floor", "door_frame"), Great);
+        b.Box(Mouth, 67f, TunnelFrom, 83f, BunkerFace - 0.3f, 0f, 6.4f, Concrete, room => Indoors(room) with { Echo = 0.8f });
+        b.Box(Tunnel, 67f, -86f, 83f, TunnelFrom, 0f, 6.4f, Concrete, room => Indoors(room) with { Echo = 0.8f });
+        b.Link(Mouth, Tunnel);
+        b.Doorway(field.At(75f, -43f, "the great doors"), Mouth, GreatDoors, 9f, 4.3f, new RoomLook("hazard_stripes", "lair_floor", "door_frame"), Great);
     }
 
     /// <summary>What the level's builders share: the level, its ground, and the list of trouble.</summary>

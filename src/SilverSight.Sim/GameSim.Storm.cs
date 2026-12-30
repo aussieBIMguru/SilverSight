@@ -169,7 +169,8 @@ public sealed partial class GameSim
                 continue;
             }
 
-            if (cue.Upto is string hardest && Mission.RankOf(Difficulty.Name) > Mission.RankOf(hardest))
+            int rank = Mission.RankOf(Difficulty.Name);
+            if (rank < Mission.RankOf(cue.From) || (cue.Upto is string hardest && rank > Mission.RankOf(hardest)))
             {
                 continue;
             }
@@ -184,13 +185,14 @@ public sealed partial class GameSim
                 continue;
             }
 
-            if (Seconds < _cueQuietUntil && !cue.CutsIn)
+            // A loudspeaker doesn't wait for everything there is to be said, but it does let whoever is speaking finish.
+            if (cue.Loudspeaker ? SomebodyIsSpeaking(cues) : Seconds < _cueQuietUntil && !cue.CutsIn && !cue.Follows)
             {
                 continue;
             }
 
             bool inBox = cue.Box.Length == 4 && Player.Position.X >= cue.Box[0] && Player.Position.Z >= cue.Box[1] && Player.Position.X <= cue.Box[2] && Player.Position.Z <= cue.Box[3];
-            bool now = cue.WhenPlaneRolls ? PlaneRolling : cue.WhenFallen ? FellBefore(cue.AfterSeconds) : cue.WhenHelicopterFights is string fights ? HelicopterIndex(fights) is >= 0 and int fighting && HelicopterDoing(fighting) == HelicopterStage.Attacking : cue.WhenHelicopter is string craft ? HelicopterIndex(craft) is >= 0 and int flight && HelicopterDoing(flight) != HelicopterStage.Waiting : cue.WhileHelicopter ? HelicopterWorthARocket : cue.WhenTaken is string picked ? IsTaken(picked) : cue.WhenHarmed ? Mission.Stats.CiviliansHarmed > 0 : cue.WhenDone is string finished ? HasReached(finished, cue.DoneCount) :cue.WhenDown is string who ? IsDown(who) : inBox || Array.IndexOf(cue.Rooms, room) >= 0;
+            bool now = cue.Follows ? i > 0 && _cueSaid[i - 1] : cue.WhenHelicopterDown is string fell ? HelicopterIndex(fell) is >= 0 and int down && HelicopterDoing(down) is HelicopterStage.Sinking or HelicopterStage.Down : cue.WhenPlaneRolls ? PlaneRolling : cue.WhenFallen ? FellBefore(cue.AfterSeconds) : cue.WhenHelicopterFights is string fights ? HelicopterIndex(fights) is >= 0 and int fighting && HelicopterDoing(fighting) == HelicopterStage.Attacking : cue.WhenHelicopter is string craft ? HelicopterIndex(craft) is >= 0 and int flight && HelicopterDoing(flight) != HelicopterStage.Waiting : cue.WhileHelicopter ? HelicopterWorthARocket : cue.WhenTaken is string picked ? IsTaken(picked) : cue.WhenHarmed ? Mission.Stats.CiviliansHarmed > 0 : cue.WhenDone is string finished ? HasReached(finished, cue.DoneCount) :cue.WhenDown is string who ? IsDown(who) : inBox || Array.IndexOf(cue.Rooms, room) >= 0;
             if (!now || Seconds < cue.NotBefore || (!cue.Seen && !Mission.RadioUp && cue.Voice is null))
             {
                 continue;
@@ -221,8 +223,9 @@ public sealed partial class GameSim
             }
 
             // Something noticed is put on screen as it stands; anything else is said over the radio.
-            _cutsIn = cue.CutsIn ? Mission.RadioPrefix + cue.Line.ToUpperInvariant() : _cutsIn;
-            Messages.Add(cue.Seen ? cue.Line.ToUpperInvariant() : Mission.RadioPrefix + cue.Line.ToUpperInvariant());
+            _goesAfter = cue.Follows ? cues[i - 1].Line : null;
+            _cutsIn = cue.CutsIn ?Mission.RadioPrefix + cue.Line.ToUpperInvariant() : _cutsIn;
+            Messages.Add(cue.Seen ? cue.Line.ToUpperInvariant() : (cue.Loudspeaker ? Mission.SpeakerPrefix : Mission.RadioPrefix) + cue.Line.ToUpperInvariant());
 
             _cueLast = i;
             _cueLastAt = Seconds;

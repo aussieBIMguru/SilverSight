@@ -30,15 +30,30 @@ public sealed class HelicopterView : IDisposable
     private readonly record struct Now(HelicopterStage Stage, Vector3 At, Quaternion Turn, bool Pilot, bool Gunner, Vector3 Crash, bool Tanks, bool Sinks, bool WithTheEye);
 
     private readonly Now[] _now;
-    private readonly Part[] _body, _gunner, _pilot, _rotor, _tanks;
+    private readonly Part[] _gunner, _pilot, _rotor, _tanks;
     private readonly Part _glow;
+
+    // One body for each paint there is in the level, and which of them each helicopter has.
+    private readonly Dictionary<string, Part[]> _bodies = [];
+    private readonly Part[][] _bodyOf;
 
     /// <summary>Builds the one model. A level with no helicopters draws nothing.</summary>
     public HelicopterView(GraphicsDevice device, Level level, TextureSet textures)
     {
         _now = new Now[level.Def.Helicopters.Count];
-        Part[] Made(VehicleModel model) => [.. model.Builders.Select(pair => new Part(textures.Get(pair.Key), pair.Value.Upload(device)))];
-        _body = Made(Body());
+        Part[] Made(VehicleModel model, string skin = Skin) => [.. model.Builders.Select(pair => new Part(textures.Get(pair.Key == Skin ? skin : pair.Key), pair.Value.Upload(device)))];
+        _bodyOf = new Part[_now.Length][];
+        for (int i = 0; i < _now.Length; i++)
+        {
+            string skin = level.Def.Helicopters[i].Skin;
+            if (!_bodies.TryGetValue(skin, out Part[]? body))
+            {
+                _bodies.Add(skin, body = Made(Body(), skin));
+            }
+
+            _bodyOf[i] = body;
+        }
+
         _gunner = Made(Gunner());
         _pilot = Made(Pilot());
         _rotor = Made(Rotor());
@@ -94,7 +109,7 @@ public sealed class HelicopterView : IDisposable
             world.SetFog(fog);
             world.SetFacingLight(TowardsSun, 0.85f);
             Vector3 tint = down ? Burnt : Paint;
-            triangles += Draw(device, world, _body, placed, tint);
+            triangles += Draw(device, world, _bodyOf[i], placed, tint);
             if (!down && now.Pilot)
             {
                 triangles += Draw(device, world, _pilot, placed, tint);
@@ -151,7 +166,7 @@ public sealed class HelicopterView : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
-        foreach (Part part in (Part[])[.. _body, .. _gunner, .. _pilot, .. _rotor, .. _tanks, _glow])
+        foreach (Part part in (Part[])[.. _bodies.Values.SelectMany(body => body), .. _gunner, .. _pilot, .. _rotor, .. _tanks, _glow])
         {
             part.Mesh.Dispose();
         }

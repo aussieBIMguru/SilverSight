@@ -5085,7 +5085,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "corridor.sign.stairs",
@@ -5101,7 +5102,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "control.window",
@@ -5117,7 +5119,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "store.crate.1",
@@ -5133,7 +5136,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "store.crate.2",
@@ -5149,7 +5153,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "store.crate.3",
@@ -5165,7 +5170,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "store.crate.4",
@@ -5181,7 +5187,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "store.crate.5",
@@ -5197,7 +5204,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "control.desk.1",
@@ -5213,7 +5221,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "control.desk.2",
@@ -5229,7 +5238,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "mess.table.1",
@@ -5245,7 +5255,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "mess.table.2",
@@ -5261,7 +5272,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "pump.tank.1",
@@ -5277,7 +5289,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "pump.tank.2",
@@ -5293,7 +5306,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "landing.launch",
@@ -5309,7 +5323,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "landing.launch.cabin",
@@ -5325,7 +5340,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "landing.crate.1",
@@ -5341,7 +5357,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "landing.crate.2",
@@ -5357,7 +5374,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "landing.drum",
@@ -5373,7 +5391,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "move.box.step",
@@ -5389,7 +5408,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "move.box.jump",
@@ -5405,7 +5425,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "move.box.high",
@@ -5421,7 +5442,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "move.gap.near",
@@ -5437,7 +5459,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "move.gap.far",
@@ -5453,7 +5476,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "deck.container",
@@ -5469,7 +5493,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "deck.crate.1",
@@ -5485,7 +5510,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "deck.crate.2",
@@ -5501,7 +5527,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "deck.crate.3",
@@ -5517,7 +5544,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "deck.pipes",
@@ -5533,7 +5561,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "deck.drum.1",
@@ -5549,7 +5578,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "deck.drum.2",
@@ -5565,7 +5595,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "deck.screen",
@@ -5581,7 +5612,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "deck.ramp.paint",
@@ -5597,7 +5629,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "light.pillar",
@@ -5613,7 +5646,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "light.crate",
@@ -5629,7 +5663,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "light.drum",
@@ -5645,7 +5680,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "deck.mast",
@@ -5661,7 +5697,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "range.bench",
@@ -5677,7 +5714,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "range.board.3",
@@ -5693,7 +5731,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "range.board.8",
@@ -5709,7 +5748,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "range.board.15",
@@ -5725,7 +5765,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "range.board.30",
@@ -5741,7 +5782,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "range.panel.concrete_wall",
@@ -5757,7 +5799,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "range.panel.hull_plate",
@@ -5773,7 +5816,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "range.panel.crate_wood",
@@ -5789,7 +5833,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "range.panel.glass",
@@ -5805,7 +5850,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "dummy.crate",
@@ -5821,7 +5867,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "wing.lobby.crate",
@@ -5837,7 +5884,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "wing.office.desk",
@@ -5853,7 +5901,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "wing.office.screen",
@@ -5869,7 +5918,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "wing.vault.crate",
@@ -5885,7 +5935,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "wing.generator.body",
@@ -5901,7 +5952,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "wing.drum.1",
@@ -5917,7 +5969,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "wing.drum.2",
@@ -5933,7 +5986,8 @@
         "YawDegrees": 0,
         "Passing": false,
         "OneWay": false,
-        "Swung": false
+        "Swung": false,
+        "Model": null
       }
     ],
     "Panels": [],

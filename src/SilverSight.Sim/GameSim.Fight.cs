@@ -69,7 +69,7 @@ public sealed partial class GameSim
             bool hitWorld = Level.RayCast(State, shot.Origin, shot.Direction, GuardShotRange, room, out RayHit worldHit);
             float reach = hitWorld ? worldHit.Distance : GuardShotRange;
 
-            bool hitFigure = Figures.RayCast(shot.Origin, shot.Direction, reach, Seconds, out int figure, out BodyHit bodyHit) && figure != shooter && !Guards.RidesWith(shot.Guard, figure);
+            bool hitFigure = Figures.RayCast(shot.Origin, shot.Direction, reach, Seconds, out int figure, out BodyHit bodyHit) && figure != shooter && !Guards.FiredPast(figure);
             if (hitFigure)
             {
                 reach = bodyHit.Distance;

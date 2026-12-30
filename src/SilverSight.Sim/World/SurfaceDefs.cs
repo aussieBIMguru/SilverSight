@@ -72,6 +72,13 @@ public sealed record SledDef(string Id, string Driver, Vector2[] Way)
     /// <summary>Rectangles in plan, each as west, north, east, south: the player must have entered one of them as well. Empty for none.</summary>
     public float[][] Boxes { get; init; } = [];
 
+    /// <summary>
+    /// The open ground it hunts the player over, as west, north, east, south (Gavin, 30 Dec 2026: "Snowmobiules should try to close in on
+    /// your as they sort of hang out in zones currently"): while they are out on it, it leaves its round and makes one pass by them after
+    /// another. Empty for one that only goes round. Everything solid on that ground it steers round, and it never goes on ice that may break.
+    /// </summary>
+    public float[] Hunts { get; init; } = [];
+
     /// <summary>The easiest clearance it comes at, by id.</summary>
     public string From { get; init; } = "agent";
 

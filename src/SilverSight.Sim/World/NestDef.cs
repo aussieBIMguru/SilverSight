@@ -217,6 +217,24 @@ public sealed record RadioCueDef(string Line)
     /// <summary>The hardest clearance it is said at, or null for all of them: something only the easier ones see happen (SURFACE's doors, on Agent).</summary>
     public string? Upto { get; init; }
 
+    /// <summary>The easiest clearance it is said at.</summary>
+    public string From { get; init; } = "agent";
+
+    /// <summary>
+    /// True for the second breath of a line too long for one: said next after the line listed before this one, wherever the player has gone
+    /// meanwhile. Whoever breaks in may still come between. With nothing said before it, it is never said.
+    /// </summary>
+    public bool Follows { get; init; }
+
+    /// <summary>
+    /// True for what the place's own loudspeakers say, and not the radio (SURFACE's launch notice). It waits for nobody, and whoever is on the
+    /// radio waits for it. Give it the base's voice as its <see cref="Voice"/>, so that a clip is made.
+    /// </summary>
+    public bool Loudspeaker { get; init; }
+
+    /// <summary>The id of a helicopter: said when it has gone through the ice, or come down. Null for none.</summary>
+    public string? WhenHelicopterDown { get; init; }
+
     /// <summary>The id of an item that must still be lying there for the line to be said, or null: no word of a key already in the pocket, or a book gone up with its van.</summary>
     public string? UnlessTaken { get; init; }
 

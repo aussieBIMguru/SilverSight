@@ -64,9 +64,9 @@ public sealed class GearView : IDisposable
             {
                 _panes.Add((i, new MeshBuilder().AddBox(prop.Min.ToXna(), prop.Max.ToXna(), Color.White, 1f).Upload(device)));
             }
-            else if (HelicopterView.Hides(level.Def, prop.Id) || SpeedboatDef.Hides(level.Def, prop.Id) || SnowmobileDef.Hides(level.Def, prop.Id))
+            else if (prop.Model is not null || HelicopterView.Hides(level.Def, prop.Id) || SpeedboatDef.Hides(level.Def, prop.Id) || SnowmobileDef.Hides(level.Def, prop.Id))
             {
-                // Drawn as what it is (HelicopterView, SpeedboatView, SnowmobileView).
+                // Drawn as what it is (ModelView, HelicopterView, SpeedboatView, SnowmobileView).
                 continue;
             }
             else if (prop.Explosive)

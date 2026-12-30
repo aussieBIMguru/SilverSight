@@ -1,6 +1,6 @@
 # R56: SURFACE
 
-*Written 30 Dec 2026 · Milestone M17, Act Two mission 15 ◆ · Unattended · Status: Building · After R55*
+*Written 30 Dec 2026 · Milestone M17, Act Two mission 15 ◆ · Unattended · Status: Play-test · After R55*
 
 ## Goal
 
@@ -45,7 +45,7 @@
 | P1 | The ground: the snowfield, three outposts, the bunker, the runway | A walk to everything; inside the drawing budget | Done; over the triangle budget in three views, inside the time in all (D-526) |
 | P2 | People, objectives, radio | Bots finish at each clearance; every objective met, in more than one order | Done |
 | P3 | Dressing, sky, sound, theme, voices, the desk | Stills looked at | Done; nothing heard |
-| P4 | Two hostile reviews, fixes, write-up | Findings dealt with | |
+| P4 | Two hostile reviews, fixes, write-up | Findings dealt with | Done, and a third of the late code |
 
 ## Risks
 
@@ -57,14 +57,14 @@
 
 ## Done when
 
-- [ ] Every phase is done; 0 warnings; all tests pass
-- [ ] It can be done from start to end on each clearance, and in every order of outposts (by bots)
-- [ ] No stage can be skipped, and none can stick
-- [ ] Each boss can be brought down by its tanks and by its pilot
-- [ ] A snowmobile can be stopped by the machine and by its driver
-- [ ] Every line has a clip that is found
-- [ ] Seen on screen, or listed as not seen
-- [ ] HANDOVER, DECISIONS, BACKLOG, ACT2 and ACT2_STORY are current
+- [x] Every phase is done; 0 warnings; all tests pass (5,195, and one skipped by design)
+- [x] It can be done from start to end on each clearance, and in every order of outposts (by bots)
+- [x] No stage can be skipped, and none can stick, as far as bots and three reviews could find
+- [x] Each boss can be brought down by its tanks and by its pilot
+- [x] A snowmobile can be stopped by the machine and by its driver
+- [x] Every line has a clip that is found
+- [x] Seen on screen, or listed as not seen
+- [x] HANDOVER, DECISIONS, BACKLOG, ACT2 and ACT2_STORY are current
 
 ## Progress log
 
@@ -82,7 +82,68 @@
   - **The ride in started off the edge of the land,** where the player can't be carried, so they stood on the snow for three seconds. It now sweeps in over the field with its open door to the bunker, and the level check refuses such a start.
   - The men's navy coats came out black in this light. The cloth is painted lighter.
   - Indoors was too dark, and the relays' signs were cut off.
+- **30 Dec 2026, P4: two hostile reviews, and Gavin's own play.** What they found and what was done is under "Feedback". The silos, hunting snowmobiles, and the planes' and missiles' models were made here.
 
 ## Feedback
 
+**Gavin, 30 Dec 2026, while the reviews' fixes were being made** ◆
+
+- "sorry a narrative update, can each relay end be a circular room with a hatch that biparts at the top and bottom with a gantry around it, they stay closed until station 2, when they all open at top/bottom and the topof a missile pokes its head out from below. theyre repurosed shafts that are circularly set as launch silos below, we will be working our way down/up and across these in the final mission in haven"
+- "like the missiles move up after the hatch opens with a PA notice of launch silos opened, missile launch in 5 minus 15 minutes and counting. Hask comes over the PA, 'christ Eaglet, we're going to have to disarm these missiles'"
+
+**Gavin, 30 Dec 2026, having played it as it was before those fixes** ◆
+
+- "it actually played out quite well.Snowmobiules should try to close in on your as they sort of hang out in zones currently and onyl aggro if you get close. Can we do two snowmobiles in wave 2 vs 1. The general map is fine otherwise so far. The planes might need a bit of work"
+
+How it is read ◇: wave 2 is the field after the first outpost, as in the brief's "phase 2 and 3".
+
+How the silos are read ◇: "5 minus" is "T minus". The second relay to go out opens every shaft, whichever outpost it is in, so the player always sees one open in front of them. The count is said and not shown, and running out of it does not fail SURFACE.
+
+| Gavin's words | What was done | Known by |
+|---|---|---|
+| "each relay end be a circular room with a hatch that biparts at the top and bottom with a gantry around it" | An eight-sided room at the end of each outpost, with a railed gantry round the shaft, and doors in two halves above and below | Seen, shut and open; tests |
+| "they stay closed until station 2, when they all open … the topof a missile pokes its head out" | The second relay to go out opens all three. The doors go first and the missile comes up after, to a shudder | Seen; tests in every order |
+| "with a PA notice", then Hask | Over the loudspeakers, and Hask straight after it, whatever else was waiting to be said | A test |
+| "Snowmobiules should try to close in on your" | They hunt you over the whole field: at you, past you, round again. Each comes close at least four times in 100 seconds, from five places on the field, and none stands still | Tests |
+| "two snowmobiles in wave 2 vs 1" | Two after the first outpost, and two more after the second | A test |
+| "The planes might need a bit of work" | Drawn afresh: round bodies, swept T-tails, high wings, four covered engines, snow on the wings | Seen, from the window and beside them |
+
+### The reviews
+
+One read the code, one judged it as played by its bots, stills and script. What they found, and what was done:
+
+- **Snowmobiles** jumped to the start of their round when the gunner was shot on the way in; a blast beside a hole took the hole away; Agent was told to survive a stand it doesn't have. Mended.
+- **Gavin's Haven line** was split up, or its second half lost. Its halves now follow one another wherever you are, after a line about the planes that every clearance hears at the window.
+- **Lines** praised a helicopter going "through the ice" while it was in the air, and let you in at shut doors. They wait for the thing itself.
+- **The outposts** were three alike in blue container steel, every door marked 13. Each has a colour, a number, a snowed roof and a dish; the quarters are plain panel; the helicopters are in arctic paint.
+- **The mission ended on the doorstep.** It ends well inside.
+- **"Watch it"** was on screen in five fight pictures of six: once in 25 seconds now, on every level.
+- **The last helicopter** took too long for how little it showed: its tanks take 340 and not 460.
+
+Found while mending those: a wrecked snowmobile could hold you for good against a snowdrift, or shut you in an outpost by lying in its door. It lets you by now.
+
+A third review read only the code written after Gavin's own play. All seven of its findings are mended:
+
+- **Gavin's Haven line** could be missed by walking straight through to the relay, and the launch notice could cut it off half way. It now begins for anybody who crosses the gallery, and the notice lets Hask finish (D-541).
+- **The hunting snowmobiles** still hung about: one circled off away from you for ever, and one with its nose in a corner stood for up to four seconds. In a test from five places on the field, one machine never came by in 100 seconds. Now each comes by at least four times, and none stands still.
+- **They drove their noses into walls** along the edges of the field, and through wrecks. They keep clear of both.
+- **A wreck** was left standing on open water. It goes down with the ice (D-542).
+
 ## Result
+
+SURFACE is playable from start to end: `--bay surface`, or the desk. `--worked relay.one,relay.two` begins with the silos open.
+
+- **Bots that never take cover** finish it in one life 18 times in 24 (average, Agent), 9 in 24 (good, Secret) and 20 in 24 (near-perfect, Covert). None is ever stuck, in any of the six orders.
+- **Drawing:** over both triangle budgets; at worst 4.8 ms of the 16.7 a frame has (D-526, D-540).
+- **Looked at in stills:** the ride in, the field and lake, the three outposts, the silos shut and open, the missile, the planes from the window and from beside them, the control room, a helicopter, a snowmobile chase from a distance.
+- **Not seen:** anything moving; a snowmobile close up; the hole in the ice after a helicopter goes through; a parka close up.
+- **Not heard:** any of it: the theme, the voices, the geyser.
+- **Every feel number is a first guess.**
+
+Worth judging by feel:
+
+1. The snowmobiles: do four of them coming at you frighten, or only annoy?
+2. The last helicopter, and the crash through the ice.
+3. The silos opening, and whether the notice and Hask land.
+4. The ride in and the rope.
+5. Secret Agent, which is the hardest for the bots.

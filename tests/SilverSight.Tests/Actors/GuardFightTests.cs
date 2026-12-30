@@ -306,6 +306,12 @@ public sealed class GuardFightTests
         Assert.Contains(sim.Events, e => e.Kind == SimEventKind.FigureFlinched && e.Subject == sim.Guards.All[1].Figure);
         Assert.Contains(sim.Guards.Spoken, line => GuardLines.WatchIt.Contains(line.Text));
 
+        // Struck again straight away, nobody says it twice (R56: a field full of men said nothing else).
+        sim.Guards.Spoken.Clear();
+        sim.Guards.Shots.Add(new GuardShot(0, muzzle, Vector3.Normalize(new Vector3(9f, 1.2f, 5f) - muzzle), 7f, "kolt_varga_74"));
+        sim.Step(PlayerCommand.Idle, Step);
+        Assert.DoesNotContain(sim.Guards.Spoken, line => GuardLines.WatchIt.Contains(line.Text));
+
         // Nobody takes it for the enemy: he doesn't go hunting.
         Run(sim, 2f);
         Assert.Contains(sim.Guards.All[1].Mind, new[] { GuardMind.Post, GuardMind.Patrol });

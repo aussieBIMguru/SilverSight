@@ -70,6 +70,9 @@ public sealed partial class GameSim
     /// <summary>How quickly it gathers speed, in metres a second squared; how fast it turns, in radians a second; how far ahead along the way it steers, in metres.</summary>
     private const float SledQuickens = 9f, SledTurns = 3f, SledSteersAhead = 3f;
 
+    /// <summary>How much of what one is off the line out goes in a second.</summary>
+    private const float SledOffGoes = 2f;
+
     /// <summary>Where the two sit, from its middle, in metres: how high, and how far back.</summary>
     private const float SledSeatHeight = 0.24f, SledDriverBack = 0.22f, SledPassengerBack = 0.74f;
 
@@ -140,7 +143,7 @@ public sealed partial class GameSim
             }
             else if (sled.Stage == SledStage.Wrecked)
             {
-                KeepOffTheWreck(sled);
+                KeepOffTheWreck(sled, stepSeconds);
             }
         }
     }
@@ -235,6 +238,12 @@ public sealed partial class GameSim
             TurnSled(index, sled, SledStage.Leaving);
         }
 
+        if (!sled.GoingOut && sled.Def.Hunts.Length == 4 && (sled.Hunting || (sled.HasWayIn && sled.Along >= sled.LoopStart)))
+        {
+            DriveAtWill(index, sled, stepSeconds);
+            return;
+        }
+
         float to = sled.Along + sled.Speed * stepSeconds;
         if (sled.Stage == SledStage.Leaving && sled.HasWayIn)
         {
@@ -264,7 +273,8 @@ public sealed partial class GameSim
             sled.Yaw += Math.Clamp(turn, -SledTurns * stepSeconds, SledTurns * stepSeconds);
         }
 
-        if (!Settle(sled, at))
+        sled.Off *= MathF.Max(0f, 1f - SledOffGoes * stepSeconds);
+        if (!Settle(sled, at + sled.Off))
         {
             Crash(index, sled);
         }
@@ -328,6 +338,7 @@ public sealed partial class GameSim
     private void Crash(int index, Sled sled, bool byPlayer = false)
     {
         sled.Speed = 0f;
+        sled.InADoorway = LiesInADoorway(sled.At);
         TurnSled(index, sled, SledStage.Wrecked);
         foreach (int guard in (ReadOnlySpan<int>)[sled.Driver, sled.Passenger])
         {
@@ -382,17 +393,6 @@ public sealed partial class GameSim
         sled.RamIn = SledRamAgain;
         HurtPlayer(SledRamDamage, -forward, Player.Position + Vector3.UnitY * 0.6f, cause: DeathCauses.RunDown);
         Player.Shove((across * (side < 0f ? -1f : 1f) + way * 0.5f) * SledRamShove);
-    }
-
-    private void KeepOffTheWreck(Sled sled)
-    {
-        Vector3 off = Player.Position - sled.At;
-        Vector2 to = new(off.X, off.Z);
-        float clear = SledWreckMetres + Player.Tuning.Radius, metres = to.Length();
-        if (metres < clear && MathF.Abs(off.Y) < 1f)
-        {
-            Player.Nudge(Level, State, (metres > 0.05f ? to / metres : Vector2.UnitY) * (clear - metres));
-        }
     }
 
     /// <summary>A round against the machines: the nearest it meets, if that is nearer than what it would otherwise strike.</summary>

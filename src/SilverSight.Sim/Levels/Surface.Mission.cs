@@ -23,11 +23,11 @@ public static partial class Surface
     /// <summary>Seconds of holding Use for a relay, and for the last of them, which takes the QuillWorm. First guesses.</summary>
     public const float RelaySeconds = 2.4f, WormSeconds = 3.2f;
 
-    /// <summary>Seconds from the last helicopter going down to the doors: at once, near enough, on Agent; and as long as the worm needs on the other two. First guesses.</summary>
-    public const float DoorsSoonSeconds = 7f, WormWorksSeconds = 75f;
+    /// <summary>Seconds from the last helicopter going down to the doors: once it has gone up under the ice, on Agent; and as long as the worm needs on the other two. First guesses.</summary>
+    public const float DoorsSoonSeconds = 12f, WormWorksSeconds = 60f;
 
     /// <summary>How well they shoot, against the usual, and on the hardest clearance. Open ground, so less than most places. First guesses.</summary>
-    public const float GuardsAimScale = 0.16f, HardestAimScale = 0.27f;
+    public const float GuardsAimScale = 0.085f, HardestAimScale = 0.18f;
 
     /// <summary>
     /// The cartridges on the wall by each outpost's door, out in the open: a helicopter takes a lot of rounds, there is no launcher, and nobody
@@ -45,8 +45,8 @@ public static partial class Surface
         }
 
         Relay(b, RelayDevices[0], OneRelay, new Vector3(1.95f, 1.25f, 55f));
-        Relay(b, RelayDevices[1], TwoRelay, new Vector3(145.5f, 1.25f, 67.05f));
-        Relay(b, RelayDevices[2], ThreeRelay, new Vector3(90.05f, ChamberY + 1.25f, 116.5f));
+        Relay(b, RelayDevices[1], TwoRelay, Silos[1] + new Vector3(0f, 1.25f, SiloOut - 0.95f));
+        Relay(b, RelayDevices[2], ThreeRelay, Silos[2] + new Vector3(0f, 1.25f, SiloOut - 0.95f));
 
         b.Device(new DeviceDef
         {
@@ -72,7 +72,7 @@ public static partial class Surface
         LastSays = new DeviceWords("INSTALL THE QUILLWORM", "QUILLWORM INSTALLED", "QUILLWORM INSTALLED"), LastUseSeconds = WormSeconds,
     });
 
-    private const string WormIn = "It's in. The relay is off, and the worm has gone to see about those doors.", PhotoTaken = "Every one of those is full, I'd say, and nobody is packing to go home.",
+    private const string WormIn = "It's in. The relay is off, and the worm has gone to see about those doors.", PhotoTaken = "I have the photograph. That is a great many seats, and not one return ticket.", InYouGo = "Whatever fires those missiles is in there. In you go, Eaglet.",
         DumpGone = "I saw that from here. They won't be flying far on what's left.", HeliOneDown = "That's one of them under the ice.", HeliTwoDown = "Through the ice, tail and all. Good shooting.",
         HeliThreeDown = "That was the last of them. The sky is yours, Eaglet.", DoorsOpen = "There we are. Front doors. Do wipe your feet.";
 
@@ -80,18 +80,36 @@ public static partial class Surface
 
     private static RadioCueDef Quill(string line) => new(line) { Voice = Raid.QuillVoice, Caption = "QUILL" };
 
-    private static RadioCueDef[] Cues(Field field) =>
+    /// <summary>The bunker's own voice, over the loudspeakers in all three outposts and on the masts outside.</summary>
+    private static RadioCueDef Speakers(string line) => new(line) { Voice = "x", Loudspeaker = true };
+
+    private static RadioCueDef[] Cues() =>
     [
-        Hask("Three outposts, and a relay in each. Put all three out, and those doors are ours.") with { Rooms = field.Ground, NotBefore = 12f, UnlessDone = Relays },
-        Hask("Take them in any order you like. There's one to the west, one to the east, and one behind you.") with { Rooms = field.Ground, NotBefore = 19f, UnlessDone = Relays },
+        // On the way in, while there is nothing to do but listen.
+        Hask("Three outposts, and a relay in each. Put all three out, and those doors are ours.") with { Box = Everywhere, NotBefore = 2f, UnlessDone = Relays },
+        Hask("Take them in any order you like. One west, one east, and one to the south, behind you.") with { Follows = true, UnlessDone = Relays },
 
-        // Gavin's own line, word for word, in the two breaths it takes.
-        Hask("Eaglet, it looks like Haven is where Meridian will wait out the virus.") with { Rooms = [TwoGallery] },
-        Hask("We don't yet know where they are targeting, but this is looking like high stakes already.") with { Rooms = [TwoGallery] },
+        // At the window. What is to be seen, and then Gavin's own line, word for word, in the two breaths it takes. First in the list of
+        // all that may be waiting to be said: the second half was once lost, or came after the photograph. Nobody crosses the gallery to the
+        // relay without coming into this, whether they go up to the window or not.
+        Hask("Planes, on that runway. They've landed, and not one of them looks like leaving.") with { Box = RunwayInView },
+        Hask("Eaglet, it looks like Haven is where Meridian will wait out the virus.") with { Follows = true },
+        Hask("We don't yet know where they are targeting, but this is looking like high stakes already.") with { Follows = true },
 
-        Hask("That's one relay gone, and they've noticed. Expect company when you go back out.") with { WhenDone = Relays, DoneCount = 1, AfterSeconds = 1f },
-        Quill("Two. The last one is where my worm goes in, whichever it happens to be.") with { WhenDone = Relays, DoneCount = 2, AfterSeconds = 1f },
-        Hask("That isn't one of ours. Get to some cover.") with { WhenHelicopter = FirstHeli, CutsIn = true },
+        // Each is as true outside as in, because by the time the air is clear the player may be either.
+        Hask("That's one relay gone, and they've noticed. There's company coming.") with { WhenDone = Relays, DoneCount = 1, AfterSeconds = 1f },
+
+        // The second opens the shafts under all three (Surface.Silos.cs), and the notice comes as the missiles do. Hask's line is Gavin's own.
+        Speakers("Launch silos open. Missile launch in T minus fifteen minutes, and counting.") with { WhenDone = Relays, DoneCount = AfterTwo, AfterSeconds = SiloOpenAfter + SiloDoorSeconds + 0.5f },
+        Hask("Christ, Eaglet, we're going to have to disarm these missiles.") with { Follows = true },
+        Quill("The last relay is where my worm goes in. After that, whoever is counting has to open the door to us.") with { Follows = true, UnlessDone = Relays },
+        Speakers("Missile launch in T minus ten minutes.") with { WhenDone = Relays, DoneCount = AfterTwo, AfterSeconds = SiloOpenAfter + SiloDoorSeconds + 300.5f },
+        Hask(PhotoTaken) with { WhenDone = "planes" },
+        Hask("Their fuel is to the north-east, by the red lamp. Shoot the drums, and the tank goes too.") with { Box = Everywhere, NotBefore = 26f, UnlessDone = "dump", From = FromCovert },
+
+        // The first only stays to fight on the hardest clearance. Nothing brings it down where it doesn't, and somebody has to say so.
+        Hask("That isn't one of ours. Save your rounds, it's only dropping men.") with { WhenHelicopter = FirstHeli, CutsIn = true, Upto = FromSecret },
+        Hask("That isn't one of ours. Get to some cover.") with { WhenHelicopter = FirstHeli, CutsIn = true, From = FromCovert },
 
         Hask("It isn't leaving. There's a fuel tank on each side of it, Eaglet.") with { WhenHelicopterFights = FirstHeli, CutsIn = true },
         Hask("That one is staying to fight. Go for the tanks, or for the pilot if you're sure of the shot.") with { WhenHelicopterFights = SecondHeli, CutsIn = true },
@@ -100,13 +118,27 @@ public static partial class Surface
         // Where there is a stand to make; on Agent there is none, and what the stand's end says is said as the doors go.
         Quill("The worm is at their front door now. Do stay alive until it opens.") with { WhenDone = ThirdHeli, AfterSeconds = 4f, UnlessDone = "stand" },
         Quill(DoorsOpen) with { WhenDone = ThirdHeli, AfterSeconds = DoorsSoonSeconds, Upto = FromAgent },
-        Hask("Whatever they're waiting for, they mean to wait for it in there. In you go, Eaglet.") with { Box = [56f, BunkerFace, 94f, -12f], OnlyAfter = ThirdHeli },
+
+        // As each goes through the ice, and not as it is hit.
+        Hask(HeliOneDown) with { WhenHelicopterDown = FirstHeli },
+        Hask(HeliTwoDown) with { WhenHelicopterDown = SecondHeli },
+        Hask(HeliThreeDown) with { WhenHelicopterDown = ThirdHeli },
+
+        // Once the doors are open, and never at shut ones.
+        Hask(InYouGo) with { Box = Apron, OnlyAfter = "stand" },
+        Hask(InYouGo) with { Box = Apron, OnlyAfter = ThirdHeli, AfterSeconds = DoorsSoonSeconds + 1f, Upto = FromAgent },
 
         new RadioCueDef("FORTY BERTHS IN HAVEN, ALL IN ONE HAND. TWO CROSSED OUT") { WhenTaken = Berths, Seen = true },
 
         // Said by the objectives as they are done. Listed for whose voice and name they have.
-        .. ((string[])[PhotoTaken, DumpGone, HeliOneDown, HeliTwoDown, HeliThreeDown]).Select(Hask), .. ((string[])[WormIn, DoorsOpen]).Select(Quill),
+        Hask(DumpGone), .. ((string[])[WormIn, DoorsOpen]).Select(Quill),
     ];
+
+    /// <summary>The part of the gallery from which the planes are seen: all but the first few steps of it.</summary>
+    public static readonly float[] RunwayInView = [141f, 44f, LandX, 58f];
+
+    /// <summary>The whole of the land, the bunker's mouth and the air over it; and the ground before the great doors.</summary>
+    private static readonly float[] Everywhere = [0f, BunkerFace - 30f, LandX, LandZ], Apron = [56f, BunkerFace, 94f, -12f];
 
     private static MissionDef Mission(Field field)
     {
@@ -132,7 +164,7 @@ public static partial class Surface
             Loadout = [new LoadoutItem("crimson8"), new LoadoutItem("krieg"), new LoadoutItem("grenade", 3)],
             Kit = [ItemKind.Camera],
             TargetSeconds = 900f,
-            RopeIn = new RopeInDef(Ours),
+            RopeIn = new RopeInDef(Ours) { Message = "USE, JUMP OR FIRE TO GO SOONER" },
             RadioTakesTurns = true,
             FullMusicFrom = Relays,
 
@@ -157,17 +189,18 @@ public static partial class Surface
                     Opens = true, HoldsGuards = true, AfterSeconds = WormWorksSeconds, From = FromSecret, Label = "QUILLWORM AT THE DOORS", Ends = "stand", Message = "THE BUNKER'S DOORS ARE OPENING",
                 },
             ],
-            Cues = Cues(field),
+            Cues = Cues(),
+            Changes = SilosOpen(field),
             Objectives =
             [
                 new ObjectiveDef(Relays, ObjectiveKind.Use, "Put out the relays in the three outposts") { Targets = [.. RelayDevices], Radio = WormIn },
-                new ObjectiveDef("planes", ObjectiveKind.Collect, "Photograph the planes on the runway") { Targets = [RunwayPhoto], From = FromSecret, Radio = PhotoTaken },
+                new ObjectiveDef("planes", ObjectiveKind.Collect, "Photograph the planes on the runway") { Targets = [RunwayPhoto], From = FromSecret },
                 new ObjectiveDef("dump", ObjectiveKind.Destroy, "Blow up the helicopters' fuel") { Targets = [FuelTank], From = FromCovert, Radio = DumpGone },
-                new ObjectiveDef(FirstHeli, ObjectiveKind.Destroy, "Bring down the first helicopter") { Targets = [FirstHeli], From = FromCovert, After = Relays, AfterCount = AfterOne, Radio = HeliOneDown },
-                new ObjectiveDef(SecondHeli, ObjectiveKind.Destroy, "Bring down the second helicopter") { Targets = [SecondHeli], From = FromSecret, After = Relays, AfterCount = AfterTwo, Radio = HeliTwoDown },
-                new ObjectiveDef(ThirdHeli, ObjectiveKind.Destroy, "Bring down the last helicopter") { Targets = [ThirdHeli], After = Relays, Radio = HeliThreeDown },
+                new ObjectiveDef(FirstHeli, ObjectiveKind.Destroy, "Bring down the first helicopter") { Targets = [FirstHeli], From = FromCovert, After = Relays, AfterCount = AfterOne },
+                new ObjectiveDef(SecondHeli, ObjectiveKind.Destroy, "Bring down the second helicopter") { Targets = [SecondHeli], From = FromSecret, After = Relays, AfterCount = AfterTwo },
+                new ObjectiveDef(ThirdHeli, ObjectiveKind.Destroy, "Bring down the last helicopter") { Targets = [ThirdHeli], After = Relays },
                 new ObjectiveDef("stand", ObjectiveKind.Hold, "Hold out while the QuillWorm works") { From = FromSecret, After = ThirdHeli, Radio = DoorsOpen },
-                new ObjectiveDef("in", ObjectiveKind.Escape, "Get inside the bunker") { Targets = [Tunnel], After = ThirdHeli },
+                new ObjectiveDef("in", ObjectiveKind.Escape, "Get inside the bunker") { Targets = [Tunnel], After = "stand" },
             ],
         };
     }

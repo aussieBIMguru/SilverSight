@@ -241,7 +241,7 @@ Each level's round file has the table of what was done ("Feedback"). What was no
 Planned in `ACT2.md`; its open questions are in §8 there. Kept here so they aren't lost:
 
 - Act One's last credits line changes from "SPARROW WILL BE BACK, TOKENS PERMITTING." to "ACT 2 UNLOCKED" (Gavin). Only when Act Two ships (R45's constant).
-- BUNKER has no checkpoint (Gavin, 27 Dec 2026). If playing it says otherwise, COUNTDOWN's escape wants the same rule ("Left by R36").
+- HAVEN has no checkpoint (Gavin, 27 Dec 2026). If playing it says otherwise, COUNTDOWN's escape wants the same rule ("Left by R36").
 - Guards who throw flashbangs, and guards who spot a trip bomb on Covert: not in R40.
 - A third act, ENDGAME, is what Act Two's last scene sets up: see below.
 - **RESCUE** has taken FLEDGLING's place as the bonus mission (Gavin, 30 Dec 2026; D-520). Its draft brief is `rounds/R58_RESCUE.md`. The desk's sealed folder is still called Fledgling in the code. With it, ESCAPE changes too: Sparrow seen upside down on a rope in the cell across, and the gantry over the cells (Gavin, 30 Dec 2026).
@@ -267,7 +267,7 @@ Nothing is agreed beyond Gavin's lines, and nothing is to be built. Spoilers for
   - *Racket:* he starts a fight at the front, and your route empties towards it.
   - *Window:* he comes in through the glass himself (Act Two's window ambush, on your side for once). Once in the act.
 - **The contrast is the point.** Sparrow's help takes things away (light, cameras, locks) and nobody knows. Eagle's adds things (bullets, smoke, noise) and everybody does. So Sparrow's missions ask *when* to break the quiet, and Eagle's ask *what* to switch off first.
-- **Drone guns** are met first as plain enemies, in Act Two's FORTRESS and BUNKER (Gavin; `ACT2.md` §3), so that hacking one means something.
+- **Drone guns** are met first as plain enemies, in Act Two's FORTRESS and HAVEN (Gavin; `ACT2.md` §3), so that hacking one means something.
 - **The other way round.** One mission has you as Sparrow on the roof, covering Eagle through the windows.
 - **Two rules.** The partner never finishes an objective for you, and can't die by accident.
 - **Music.** The other one's riff comes in just before the help lands.
@@ -388,6 +388,10 @@ Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
 
 - **Guards in crowded rooms, everywhere.** They look for a way round the first 48 things in a room, scenery included, and walk into the rest. `LevelDef.WaysRoundSolidFirst` counts solid things first. It is better, but only SURFACE has it, because it makes UNDERWORKS, AIRPORT and QUARRY harder than they were passed at (D-524). Turning it on elsewhere means balancing those again.
 - **Voice clips are named by a line's first letters.** A line changed after that point keeps the old clip and nothing notices: delete the clip when a line changes.
+- **A checkpoint in SURFACE** after the third relay was the play review's advice. There is none, as elsewhere; Gavin's call.
+- **A real clock for the missiles** in SURFACE, if the spoken count wants teeth (D-534).
+- **Dressing the play review asked for and that was left:** the four corner lanes are bare; the lake's edge is ruler-straight; the control room has no map of the runway.
+- **SURFACE's drawing** is over both triangle budgets (D-526, D-540). If a laptop struggles, plainer planes for far off come first.
 
 ## From R55 (FORTRESS)
 

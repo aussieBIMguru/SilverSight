@@ -14,7 +14,7 @@ Under the mansion you fight a masked assassin, who turns out to be **Sparrow**. 
 
 The shelter's own server gives up their next move: an airport, and an airliner to be stolen in mid flight. ◆ You stop that, follow the last of the hijackers aboard the Meridian's own cargo plane, and are taken. Then the story turns back a few years and you play Sparrow, on the island where the Meridian came recruiting. ◆ Back in the present, a warped voice on the radio opens your cell door.
 
-What the Meridian has been building is a shelter for itself and a plague for everyone else. ◆ You cross the ice to its bunker, make the plague harmless, turn the missiles from their targets, and Sparrow makes a choice in front of you. The right-hand man dies, the bunker goes, and only the man at the head of the table is left.
+What the Meridian has been building is a shelter for itself and a plague for everyone else. ◆ You cross the ice to its bunker and make the plague harmless, missile by missile; Quill turns them from their targets, and Sparrow makes a choice in front of you. The right-hand man is finished, one of the missiles comes home to the bunker, and only the man at the head of the table is left.
 
 You come home and are given a name of your own: **Eagle**. ◆ He opens a file marked ENDGAME. ◆
 
@@ -36,7 +36,7 @@ You come home and are given a name of your own: **Eagle**. ◆ He opens a file m
 
 **Eaglet, later Eagle (you).** ◆ Quick, keen, less dry than Sparrow and more easily annoyed. Gavin writes *he*. Never seen: gloved hands, and a dossier photograph with a black bar. **The callsign is Eaglet on every page, radio line and subtitle until the epilogue.** "Eagle" appears nowhere before that.
 
-**Sparrow.** Seen for the first time, and never properly: a mask in UNDERWORKS, a warped voice in ESCAPE (and, once RESCUE is built, a shape hanging upside down in the cell across ◆), a hood and goggles in BUNKER. Still written without "he" or "she", so whoever played Act One keeps their own. Never unmasked, not even once home. ◆
+**Sparrow.** Seen for the first time, and never properly: a mask in UNDERWORKS, a warped voice in ESCAPE (and, once RESCUE is built, a shape hanging upside down in the cell across ◆), a hood and goggles in HAVEN. Still written without "he" or "she", so whoever played Act One keeps their own. Never unmasked, not even once home. ◆
 
 **Edmund Hask, Chief.** Still in the chair he hates. He is your voice on the radio, and he is now the one who keeps something from an agent for that agent's good. It is what Ellery did, and he knows it.
 
@@ -44,7 +44,7 @@ You come home and are given a name of your own: **Eagle**. ◆ He opens a file m
 
 **Barnaby Quill.** His workshop is gone after SIEGE, so he goes to ground. ◆ Until SUBWAY his gadgets come by post with no return address ◇, and he is on the radio only in RAID ◆.
 
-**Aurel Stroud, the right hand.** ◆ The man who does what the table decides. Soft-spoken, exact, never hurried; he corrects people's grammar while threatening them. Heard before he is seen: on a captured radio in SIEGE, over the loudspeakers in CHAMBERS, on your own radio in MANSION, behind you in PLANE. He is seen only in BUNKER. ◆
+**Aurel Stroud, the right hand.** ◆ The man who does what the table decides. Soft-spoken, exact, never hurried; he corrects people's grammar while threatening them. Heard before he is seen: on a captured radio in SIEGE, over the loudspeakers in CHAMBERS, on your own radio in MANSION, behind you in PLANE. He is seen only in HAVEN. ◆
 
 **The grey-haired man.** The head of the Meridian. ◆ Never named. Calm, kindly, sounds like somebody's favourite uncle.
 
@@ -149,21 +149,24 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 **15. SURFACE.** ◆ The Arctic, in polar twilight. Down a rope into a fight; a great bunker on the horizon, shut, and three outposts round it whose relays hold its doors. (Gavin's brief, 30 Dec 2026, in [R56](rounds/R56_SURFACE.md).)
 - *Turn:* from one outpost you see their runway. Planes have landed, and none is leaving. ◆ *Hask:* "Eaglet, it looks like Haven is where Meridian will wait out the virus. We don't yet know where they are targeting, but this is looking like high stakes already." ◆
 
-**16. BUNKER** (likely to be called **HAVEN**: Gavin, 30 Dec 2026). ◆ Down through the shelter to master control. Hold it while the device works. Make the plague inert. The missiles fly anyway, so turn each one away. Then Stroud, with a squad, and Sparrow with a gun on you.
-- *Stroud:* "Ah, our Sparrow. A fitting end for the agency's new plaything, don't you agree?"
-- Sparrow aims at you, turns, and drops the squad. Only Stroud is left. "We should have known better than to think we could turn you. You're on the losing side, you know. The Meridian's grip is absolute." He has already bitten down on something, and is gone before anyone can reach him. *(Kept off the picture: he turns away.)*
-- The self-destruct starts. You run, and Sparrow runs with you. ◆
+- *Turn:* the second relay to go out opens three old shafts, one under each outpost, and a missile rises in each: "Launch silos open. Missile launch in T minus fifteen minutes, and counting." ◆ *Hask:* "Christ, Eaglet, we're going to have to disarm these missiles." ◆
+
+**16. HAVEN.** ◆ Down inside it. Quill's worm has the targets: New York, Beijing and Singapore, and from there everywhere. Down a deep atrium to each missile in turn, to put Quill's compound in it before the count runs out. The third goes in, and all three fly: harmless as a plague, and still three very large bombs. (Gavin's brief, 30 Dec 2026, in [R57](rounds/R57_HAVEN.md), a draft; it replaces master control, the poison and the self-destruct.)
+- *Turn:* at the bottom you are taken. Stroud introduces himself, and calls in Sparrow to finish you. Sparrow shoots the two guards instead, and hits Stroud, who runs. ◆
+- Three blast doors, each opened by Sparrow while you hold the room. In the last Stroud curses Sparrow and won't beg. You may kill him or knock him out; wait, and Sparrow does it, having waited a long time to. ◆
+- *Turn:* Quill has turned all three to the ocean, and loses one. "Operation cleanup triggered. Evacuate." It is coming to Haven. You run, and Sparrow runs with you: up the whole of it, over the airfield and into one of their planes. Sparrow flies; you hold the ramp. ◆
+- *Too late for the first count:* Hask, with a slip of grammar; Stroud, putting it right one last time; and "Farewell, Eaglet. A valiant effort, but the Meridian is inevitable." ◆
 
 ### Bonus
 
 **RESCUE.** ◆ ESCAPE's night again, as Sparrow. The Meridian sit at a table in a part of the castle not seen before, talking over Haven, and what is to be got out of Eaglet the next day. Sparrow is excused, and the door shuts. (Gavin's brief, 30 Dec 2026, in [R58](rounds/R58_RESCUE.md), a draft; it replaces FLEDGLING.)
 - *Sparrow, under the breath:* "Time to rescue the kid. I can't finish this without him." ◆
 - *Turn:* the box, the voice, the rifle on the walls and the last words on the radio were all this. It ends at a window in Sparrow's quarters, with a snowmobile going away into the snow below. ◆
-- Stroud asks what is happening. In pursuit, says Sparrow, but Eaglet has got ahead. ◆ How Sparrow's cover outlives the night is still to settle: BUNKER needs it to.
+- Stroud asks what is happening. In pursuit, says Sparrow, but Eaglet has got ahead. ◆ How Sparrow's cover outlives the night is still to settle: HAVEN needs it to.
 
 ## 5. The ending
 
-1. **The way out.** Viral fumes venting over the ice, then the bunker going up, seen from a helicopter. ◆
+1. **The way out.** The missile coming down on Haven, the wave, and the cloud, seen from the ramp of the plane. ◆ It is the end of HAVEN itself; the rest of this is to be designed after it ◆ (Gavin, 30 Dec 2026; it was fumes over the ice, seen from a helicopter).
 2. **The office.** ◆ Hask, Marsh, Quill, and **Sparrow, home**: at the window, back to us, coat still on. ◆ Hask has had the DEFECTED stamp on the file crossed out in pencil. ◇ A commendation nobody is allowed to keep. He strikes one letter off the name on your card: **EAGLET** becomes **EAGLE**.
 3. **The table.** ◆ Fewer people than last time; the man at the head is still there. He strikes out Sparrow's file as he did Varrick's, though Sparrow is alive: written off, not dead. He sighs, and takes out another: **ENDGAME**.
 
@@ -214,7 +217,7 @@ A second reel, built as the first was ([`rounds/R37_CREDITS.md`](rounds/R37_CRED
 | 13 ESCAPE | **Both** | Nothing but wind until the cells open; then the full band at once ◆, Eaglet's riff with Sparrow's answering it |
 | 14 FORTRESS | **Eaglet's** | Low and held back up the terraces, full once the doors are blown, thin and cold in the laboratory, and at its fullest on the way back to the boat |
 | 15 SURFACE | **Eaglet's** | At its hardest: nobody is helping |
-| 16 BUNKER | **Both** | Eaglet's down to the stand-off; Sparrow's alone, thin, while the gun is on you; both in full from the moment Sparrow turns |
+| 16 HAVEN | **Both** | Flat out and driving throughout ◆ (Gavin, 30 Dec 2026). Eaglet's down to the stand-off; Sparrow's alone, thin, while the gun is on you; both in full from the moment Sparrow turns |
 | RESCUE | **Both** | ESCAPE turned about: Sparrow's, low and plucked, until the cells open; then the full band, Sparrow's leading and Eaglet's answering |
 | Epilogue | **Both**, then the Meridian's four notes | |
 | Credits | **Both** | §6 |
@@ -230,7 +233,7 @@ Everything in `STORY.md` §6 stands. As well:
 
 - **Hask** may be evasive, never false (§3).
 - **Stroud** never raises his voice and never swears. One correction of somebody's grammar a mission, at most (CHAMBERS has two, at Gavin's asking).
-- **Sparrow** on the radio is short and practical. No warmth until BUNKER.
+- **Sparrow** on the radio is short and practical. No warmth until HAVEN.
 - **Eaglet** talks a little more than Sparrow did, and Marsh still wins.
 - **The plague is a threat, not a subject.** Nobody explains what it is, how it was made or how it works. On screen it is steel canisters and a word.
 - **The United Nations** is named because Gavin named it. Its emblem is not used: draw one of our own.

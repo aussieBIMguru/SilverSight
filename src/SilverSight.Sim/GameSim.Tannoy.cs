@@ -57,6 +57,12 @@ public sealed partial class GameSim
             }
         }
 
+        if (_goesAfter is string before)
+        {
+            _goesAfter = null;
+            MoveUpBehind(before);
+        }
+
         HushForTheScene();
 
         // What has stopped being true while it waited is not said at all.
@@ -71,12 +77,67 @@ public sealed partial class GameSim
             return;
         }
 
+        for (int i = from; i < Messages.Count; i++)
+        {
+            if (Messages[i].StartsWith(Mission.SpeakerPrefix, StringComparison.Ordinal))
+            {
+                // The loudspeakers have just begun.
+                return;
+            }
+        }
+
         // Somebody breaking in doesn't wait for the other to finish, and nor does whatever is ahead of them in the queue.
         if (_radioWaiting.Count > 0 && Seconds >= (_cutsIn is not null && _radioWaiting.Contains(_cutsIn) ? _cutInAt : _airClearAt))
         {
             _sceneOnAir |= DuelScene;
             Messages.Add(_radioWaiting.Dequeue());
         }
+    }
+
+    /// <summary>
+    /// Whether somebody on the radio is in the middle of something: of a line, or of several that follow on from one another
+    /// (<see cref="RadioCueDef.Follows"/>). SURFACE's launch notice cut Hask off half way through the point of the mission.
+    /// </summary>
+    private bool SomebodyIsSpeaking(RadioCueDef[] cues)
+    {
+        if (Seconds < _airClearAt)
+        {
+            return true;
+        }
+
+        foreach (string waiting in _radioWaiting ?? [])
+        {
+            foreach (RadioCueDef cue in cues)
+            {
+                if (cue.Follows && waiting.AsSpan(Mission.RadioPrefix.Length).Equals(cue.Line, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private string? _goesAfter;
+
+    /// <summary>
+    /// Moves the last line waiting up behind the one it follows on from (<see cref="RadioCueDef.Follows"/>), or to the front if that has been
+    /// said: SURFACE's word about a fuel dump got in between a launch notice and what Hask had to say to it.
+    /// </summary>
+    private void MoveUpBehind(string line)
+    {
+        if (_radioWaiting is not { Count: > 1 } waiting)
+        {
+            return;
+        }
+
+        List<string> all = [.. waiting];
+        string last = all[^1];
+        all.RemoveAt(all.Count - 1);
+        all.Insert(all.FindIndex(one => one.AsSpan(Mission.RadioPrefix.Length).Equals(line, StringComparison.OrdinalIgnoreCase)) + 1, last);
+        waiting.Clear();
+        all.ForEach(waiting.Enqueue);
     }
 
     /// <summary>The breath between one who has been let go and the next to speak, in seconds. A first guess.</summary>

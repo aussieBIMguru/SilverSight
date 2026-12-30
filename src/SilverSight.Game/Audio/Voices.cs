@@ -543,7 +543,8 @@ public static partial class Voices
 
         foreach (RadioCueDef cue in level.Mission?.Cues ?? [])
         {
-            if (cue.Voice is string voice)
+            // One line may be said at one time on one clearance and at another on the next: it is still one clip.
+            if (cue.Voice is string voice && !lines.Exists(line => line.Voice == voice && line.Text == cue.Line))
             {
                 lines.Add(new VoiceLine(voice, cue.Line, false));
             }

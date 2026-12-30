@@ -83,7 +83,7 @@ public sealed partial class Mission
         for (int i = 0; i < _objectives.Length; i++)
         {
             ObjectiveDef objective = _objectives[i];
-            _after[i] = IndexOf(objective.After);
+            _after[i] = IndexOf(OfferedBefore(objective.After));
             _until[i] = IndexOf(objective.Until);
             if (objective.After is not null && _after[i] < 0 && !(Def?.Objectives ?? []).Any(other => other.Id == objective.After))
             {
@@ -129,6 +129,27 @@ public sealed partial class Mission
         }
 
         SetUpMade(level);
+    }
+
+    /// <summary>
+    /// What an objective really waits for at this clearance: one that is only given on a harder one is passed over for whatever that itself
+    /// waits for. SURFACE's way in waits for the last stand, and on Agent, where there is none, for the helicopter before it.
+    /// </summary>
+    private string? OfferedBefore(string? id)
+    {
+        ObjectiveDef[] all = Def?.Objectives ?? [];
+        for (int hops = 0; id is not null && hops < all.Length; hops++)
+        {
+            ObjectiveDef? named = Array.Find(all, one => one.Id == id);
+            if (named is null || RankOf(named.From) <= _rank)
+            {
+                return id;
+            }
+
+            id = named.After;
+        }
+
+        return id;
     }
 
     /// <summary>The rooms that are the way out at this difficulty: where a hostage is safe. Empty if there is none.</summary>

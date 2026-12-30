@@ -1,4 +1,5 @@
 using System.Numerics;
+using SilverSight.Sim.Core;
 using SilverSight.Sim.Missions;
 using SilverSight.Sim.World;
 
@@ -48,13 +49,17 @@ public sealed partial class GameSim
 
             if (_changeBegan[i] < 0f)
             {
-                if (!ObjectiveDoneFor(change.After, change.AfterSeconds) && !IsGone(change.WhenGone) && !DeviceWorked(change.WhenWorked))
+                if (!ChangeIsDue(i, change) && !IsGone(change.WhenGone) && !DeviceWorked(change.WhenWorked))
                 {
                     continue;
                 }
 
                 _changeBegan[i] = (float)Seconds;
                 ChangesUnderWay++;
+                if (change.Rumble > 0f)
+                {
+                    Events.Add(new SimEvent(SimEventKind.Rumble, -1, Player.Position, change.Rumble));
+                }
             }
 
             // What travels is drawn part of the way there, and the rest waits for it to arrive.
@@ -93,6 +98,27 @@ public sealed partial class GameSim
             }
         }
     }
+
+    /// <summary>Whether a change's objective has been done, or enough of its devices have, for as long as the change waits.</summary>
+    private bool ChangeIsDue(int index, SceneChangeDef change)
+    {
+        if (change.AfterCount <= 0)
+        {
+            return ObjectiveDoneFor(change.After, change.AfterSeconds);
+        }
+
+        if (!HasReached(change.After, change.AfterCount))
+        {
+            return false;
+        }
+
+        // Counted from the step it was first seen to be enough.
+        _changeReached ??= new double[Level.Def.Mission!.Changes.Length];
+        _changeReached[index] = _changeReached[index] > 0.0 ? _changeReached[index] : Math.Max(Seconds, 1e-3);
+        return Seconds - _changeReached[index] >= change.AfterSeconds;
+    }
+
+    private double[]? _changeReached;
 
     /// <summary>Whether a prop, by id, is gone. Null, or a name the level has no prop for, is not.</summary>
     private bool IsGone(string? prop)

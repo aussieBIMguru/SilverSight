@@ -20,6 +20,10 @@ public sealed partial class Guards
     /// <summary>How heavy a reaction a bullet in the head that didn't kill is: nothing interrupts it.</summary>
     internal const int StaggerWeight = 4;
 
+    /// <summary>The least time between one man complaining of being shot by his own side and the next who does, in seconds: in a crowd it was all that was ever said.</summary>
+    public const double ComplaintGapSeconds = 25.0;
+
+    private double _nextComplaint;
     private readonly PoseClip[] _falls = new PoseClip[8];
     private int _lastFall = -1;
 
@@ -87,8 +91,9 @@ public sealed partial class Guards
             return;
         }
 
-        if (ownSide)
+        if (ownSide && _now >= _nextComplaint)
         {
+            _nextComplaint = _now + ComplaintGapSeconds;
             Say(index, Pick(GuardLines.WatchIt), shout: true);
         }
 

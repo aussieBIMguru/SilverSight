@@ -21,7 +21,7 @@ public enum RideSeat
 public sealed partial class Guards
 {
     /// <summary>How much of his usual aim a man has on the back of one.</summary>
-    public const float RidingHitScale = 0.5f;
+    public const float RidingHitScale = 0.32f;
 
     /// <summary>How far round from straight ahead he can turn to fire, in degrees: not back past his own shoulder.</summary>
     public const float RideTurnDegrees = 120f;
@@ -45,12 +45,14 @@ public sealed partial class Guards
         _figures.SetArms(guard.Figure, seat == RideSeat.Passenger && guard.Armed ? GuardClips.AimArms : null);
     }
 
-    /// <summary>Whether a figure is the man sharing a guard's machine: he fires past him, and never into him.</summary>
-    internal bool RidesWith(int index, int figure)
+    /// <summary>
+    /// Whether a figure is a man on a machine: his own side fire past him, and never into him. It was only so for the two sharing one, until
+    /// the machines came after the player: then they crossed every other man's line, and most of their drivers were shot by a friend.
+    /// </summary>
+    internal bool FiredPast(int figure)
     {
         int other = GuardOf(figure);
-        return other >= 0 && other != index && _guards[index].Ride != RideSeat.None && _guards[other].Ride != RideSeat.None
-            && Vector3.DistanceSquared(_guards[index].RideAt, _guards[other].RideAt) < 1f;
+        return other >= 0 && _guards[other].Ride != RideSeat.None;
     }
 
     /// <summary>Tells a man on a machine where his seat is now.</summary>
