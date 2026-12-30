@@ -198,7 +198,7 @@ Ordered by when it is first needed. "Has" is what Act One already built.
 | Sparrow beside you | HAVEN | RAID's and FORTRESS's allies | Works a panel while covered, follows, never in the way |
 | Three missiles made harmless | HAVEN | Launch terminals that buy time; SURFACE's missile tops | One count over all three, and a launch seen from below |
 | Two acts on the desk | R45 | `Cases`, `CaseLadder`, saves | §6 |
-| A second reel and epilogue | R58 on | `CreditsReel`, `Ending` | Content |
+| A second reel and epilogue | R59 | `CreditsReel`, `Ending` | Built in R59: five scenes, a filmed news report, a reel to an act |
 
 **Biggest risks:** the crowd and the drawing cost of STREETS (large, open, many people); the dark in CHAMBERS (baked light has never been dropped across a whole building); HAVEN's length.
 
@@ -242,7 +242,7 @@ People, on top of [`LOOKS.md`](LOOKS.md) ◆ ("more guard and NPC/civilian looks
 | **M15** Part 1 | R41 to R44, R45 | SIEGE, STREETS, RAID and CHAMBERS played by Gavin, reviewed, and on the desk behind a switch |
 | **M16** Part 2 | R46 to R52 | SUBWAY to PLANE |
 | **M17** Part 3 and the bonus | R53 to R57, then R58 | RETREAT to HAVEN, RESCUE |
-| **M18** Finish | after | Epilogue, credits, balance over the act, Act One's last line changed, version 2.0.0 |
+| **M18** Finish | R59, then after | Epilogue and credits (R59), balance over the act, Act One's last line changed, version 2.0.0 |
 
 One mission a round, in order, as Act One settled into. **R39 comes first ◇:** it changes how every guard behaves, and levels balanced before it would need balancing twice.
 

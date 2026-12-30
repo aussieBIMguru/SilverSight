@@ -20,7 +20,7 @@ public sealed partial class GamePresenter
     /// <summary>Draws the live picture when it is due and a screen of it was in view at the last redraw.</summary>
     private void DrawFeed(GameSim sim, WorldLook look)
     {
-        if (sim.Level.Def.Mission?.Feed is not LiveFeedDef feed || (_feedDrawn && !_setPieces.ScreenInView(_level.Portals)))
+        if (sim.Level.Def.Feed is not LiveFeedDef feed || (_feedDrawn && !_setPieces.ScreenInView(_level.Portals)))
         {
             return;
         }

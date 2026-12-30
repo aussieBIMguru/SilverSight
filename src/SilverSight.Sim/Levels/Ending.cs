@@ -3,7 +3,7 @@ using SilverSight.Sim.World;
 
 namespace SilverSight.Sim.Levels;
 
-/// <summary>The ending's three scenes (STORY §5), in the order they are shown.</summary>
+/// <summary>The scenes the acts end with, in the order they are shown: Act One's three (STORY §5), and Act Two's five.</summary>
 public enum EndingScene
 {
     /// <summary>A boat at dawn, the volcano behind.</summary>
@@ -12,6 +12,19 @@ public enum EndingScene
     Office,
     /// <summary>Shadowed figures at a long table.</summary>
     Room,
+
+    // Act Two's (R59; ACT2_STORY §5).
+
+    /// <summary>The news, and the councillor at the United Nations.</summary>
+    News,
+    /// <summary>Pemberton's new arm.</summary>
+    Workshop,
+    /// <summary>Hask, and a card with one letter struck out.</summary>
+    Promotion,
+    /// <summary>Sparrow and Eagle shake hands.</summary>
+    Handshake,
+    /// <summary>The same long table, and he leans into the light.</summary>
+    Table,
 }
 
 /// <summary>What the player did that the ending shows (STORY §5, "One ending, with details that change").</summary>
@@ -26,7 +39,7 @@ public readonly record struct EndingFacts(bool ElleryAlive, bool CorvaneSpared, 
 /// office with Hask behind her desk, and a plain room down the corridor; and a long table in the dark.
 /// What the player did changes what stands in them (<see cref="EndingFacts"/>), and only that.
 /// </summary>
-/// <remarks>The office is in <c>Ending.Office.cs</c> and the room in <c>Ending.Room.cs</c>.</remarks>
+/// <remarks>The office is in <c>Ending.Office.cs</c> and the room in <c>Ending.Room.cs</c>; Act Two's are in <c>Ending.News.cs</c>, its film in <c>Ending.Film.cs</c>, and the rest in <c>Ending.ActTwo.cs</c>.</remarks>
 public static partial class Ending
 {
     /// <summary>The bays the three scenes are built for, before anything the player did is added (<see cref="BayOf"/>).</summary>
@@ -37,10 +50,22 @@ public static partial class Ending
     /// <summary>Facings, in degrees: 0 faces −Z, positive turns left.</summary>
     private const float FaceNorth = 0f, FaceWest = 90f, FaceSouth = 180f, FaceEast = 270f;
 
+    /// <summary>An act's scenes, in the order they are shown.</summary>
+    /// <param name="act">The act, from 1.</param>
+    public static IReadOnlyList<EndingScene> ScenesOf(int act) => act == 2 ? ActTwoScenes : ActOneScenes;
+
+    /// <summary>The act a scene ends.</summary>
+    public static int ActOf(EndingScene scene) => scene >= EndingScene.News ? 2 : 1;
+
+    private static readonly EndingScene[] ActOneScenes = [EndingScene.Escape, EndingScene.Office, EndingScene.Room],
+        ActTwoScenes = [EndingScene.News, EndingScene.Workshop, EndingScene.Promotion, EndingScene.Handshake, EndingScene.Table];
+
+    /// <summary>A scene's name in a bay and on the command line: "ending.escape".</summary>
+    public static string NameOf(EndingScene scene) => "ending." + scene.ToString().ToLowerInvariant();
+
     /// <summary>The bay a scene is built for with what the player did: its name, and a mark for each thing done.</summary>
     public static string BayOf(EndingScene scene, EndingFacts facts) =>
-        (scene switch { EndingScene.Escape => EscapeBay, EndingScene.Office => OfficeBay, _ => RoomBay })
-        + (facts.ElleryAlive ? ElleryMark : string.Empty) + (facts.CorvaneSpared ? CorvaneMark : string.Empty) + (facts.AllEvidence ? EvidenceMark : string.Empty);
+        NameOf(scene) + (facts.ElleryAlive ? ElleryMark : string.Empty) + (facts.CorvaneSpared ? CorvaneMark : string.Empty) + (facts.AllEvidence ? EvidenceMark : string.Empty);
 
     /// <summary>Reads a bay's name back into its scene and what the player did. False for any other bay.</summary>
     public static bool TryParse(string? bay, out EndingScene scene, out EndingFacts facts)
@@ -53,12 +78,13 @@ public static partial class Ending
         }
 
         string[] parts = bay.Split('+');
-        if (parts[0] != EscapeBay && parts[0] != OfficeBay && parts[0] != RoomBay)
+        int found = Array.FindIndex(Enum.GetValues<EndingScene>(), one => NameOf(one) == parts[0]);
+        if (found < 0)
         {
             return false;
         }
 
-        scene = parts[0] == EscapeBay ? EndingScene.Escape : parts[0] == OfficeBay ? EndingScene.Office : EndingScene.Room;
+        scene = (EndingScene)found;
         facts = new EndingFacts(bay.Contains(ElleryMark, StringComparison.Ordinal), bay.Contains(CorvaneMark, StringComparison.Ordinal), bay.Contains(EvidenceMark, StringComparison.Ordinal));
         return true;
     }
@@ -69,7 +95,7 @@ public static partial class Ending
     /// <param name="problems">What the builder could not do.</param>
     public static LevelDef Build(EndingScene scene, EndingFacts facts, out IReadOnlyList<string> problems)
     {
-        LevelBuilder b = new(scene switch { EndingScene.Escape => "ending_escape", EndingScene.Office => "ending_office", _ => "ending_room" });
+        LevelBuilder b = new(NameOf(scene).Replace('.', '_'));
         string bay = BayOf(scene, facts);
         LevelDef built;
         switch (scene)
@@ -85,6 +111,31 @@ public static partial class Ending
 
             case EndingScene.Office:
                 BuildOffice(b, bay, facts);
+                built = b.Build();
+                break;
+
+            case EndingScene.News:
+                BuildNews(b, bay, facts);
+                built = b.Build() with { Film = NewsFilm(facts) };
+                break;
+
+            case EndingScene.Workshop:
+                BuildWorkshop(b, bay);
+                built = b.Build();
+                break;
+
+            case EndingScene.Promotion:
+                BuildPromotion(b, bay);
+                built = b.Build();
+                break;
+
+            case EndingScene.Handshake:
+                BuildHandshake(b, bay);
+                built = b.Build();
+                break;
+
+            case EndingScene.Table:
+                BuildTable(b, bay, facts);
                 built = b.Build();
                 break;
 

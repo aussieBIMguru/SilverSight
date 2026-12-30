@@ -2,6 +2,7 @@ using SilverSight.Game.Audio;
 using SilverSight.Game.Design;
 using SilverSight.Game.Hud;
 using SilverSight.Sim;
+using SilverSight.Sim.Bodies;
 using SilverSight.Sim.Levels;
 using SilverSight.Sim.Story;
 using SilverSight.Sim.World;
@@ -45,14 +46,16 @@ public enum EndingCueKind
 {
     /// <summary>Plays a sound, by name.</summary>
     Sound,
-    /// <summary>A prop that is not there until now.</summary>
+    /// <summary>A prop, or a figure, that is not there until now.</summary>
     Show,
-    /// <summary>A prop that is gone from now on.</summary>
+    /// <summary>A prop, or a figure, that is gone from now on.</summary>
     Hide,
     /// <summary>A prop that lies <see cref="EndingCue.From"/> away from its place until now, and is slid into it over <see cref="EndingCue.Seconds"/>.</summary>
     Slide,
     /// <summary>A moving light that is dark until now.</summary>
     Light,
+    /// <summary>A figure that is held by <see cref="EndingCue.Clip"/> from now on, and comes to it over <see cref="EndingCue.Seconds"/>.</summary>
+    Pose,
 }
 
 /// <summary>Something that happens at a moment of a scene.</summary>
@@ -64,8 +67,11 @@ public readonly record struct EndingCue(float At, EndingCueKind Kind, string Tar
     /// <summary>For a slide: how far from its place the prop starts.</summary>
     public N.Vector3 From { get; init; }
 
-    /// <summary>For a slide: how long it takes.</summary>
+    /// <summary>For a slide, and for a pose: how long it takes.</summary>
     public float Seconds { get; init; }
+
+    /// <summary>For a pose: the clip's name.</summary>
+    public string Clip { get; init; } = string.Empty;
 }
 
 /// <summary>
@@ -75,7 +81,7 @@ public readonly record struct EndingCue(float At, EndingCueKind Kind, string Tar
 /// (<see cref="Ending.Build(EndingScene, EndingFacts)"/>), asks this where the camera is and what the
 /// set should look like now, and draws that. Every time in it is a first guess, never yet seen running.
 /// </summary>
-public sealed class EndingScript
+public sealed partial class EndingScript
 {
     /// <summary>Seconds of black a scene comes out of, and goes into. First guesses.</summary>
     public const float FadeInSeconds = 1.2f, FadeOutSeconds = 1.3f;
@@ -129,7 +135,10 @@ public sealed class EndingScript
     public N.Vector3 RecedesBy { get; private init; }
 
     /// <summary>What the player did, from the save file: the two choices as the latest runs made them, and whether all sixteen pieces of evidence are on file.</summary>
-    public static EndingFacts FactsOf(PersonnelFile file, LevelFiles? custom)
+    /// <param name="file">The file.</param>
+    /// <param name="custom">Gavin's own versions of levels, or null.</param>
+    /// <param name="act">The act that is ending: the evidence is that act's own. The two choices were made in Act One, and hold.</param>
+    public static EndingFacts FactsOf(PersonnelFile file, LevelFiles? custom, int act = 1)
     {
         string summit = string.Empty, lair = string.Empty;
         foreach (CaseEntry entry in Cases.Campaign)
@@ -140,7 +149,7 @@ public sealed class EndingScript
 
         return new EndingFacts(
             file.HasFound(summit, StoryChoices.ElleryAlive), file.HasFound(lair, StoryChoices.CorvaneSpared),
-            Cases.StoryProgressOf(file, custom).Evidence.Count >= StoryProgress.Missions);
+            Cases.StoryProgressOf(file, custom, act).Evidence.Count >= StoryProgress.Missions);
     }
 
     /// <summary>Every way the player's doings can stand: two choices and the evidence, each yes or no.</summary>
@@ -175,6 +184,11 @@ public sealed class EndingScript
     {
         EndingScene.Escape => Escape(facts),
         EndingScene.Office => Office(facts),
+        EndingScene.News => News(facts),
+        EndingScene.Workshop => Workshop(facts),
+        EndingScene.Promotion => Promotion(facts),
+        EndingScene.Handshake => Handshake(facts),
+        EndingScene.Table => Table(facts),
         _ => Room(facts),
     };
 
@@ -354,8 +368,11 @@ public sealed class EndingScript
     }
 
     /// <summary>How black the picture is at a moment, 0 to 1: out of black at the start and into it at the end.</summary>
-    public float BlackAt(float seconds) =>
-        Math.Clamp(MathF.Max(1f - seconds / FadeInSeconds, (seconds - (Seconds - FadeOutSeconds)) / FadeOutSeconds), 0f, 1f);
+    public float BlackAt(float seconds)
+    {
+        float rising = FadesIn ? 1f - seconds / FadeInSeconds : seconds < BlackFor ? 1f : 0f, falling = FadesOut ? (seconds - (Seconds - FadeOutSeconds)) / FadeOutSeconds : 0f;
+        return Math.Clamp(MathF.Max(rising, falling), 0f, 1f);
+    }
 
     /// <summary>
     /// The sounds, and the clips of the lines, whose moments lie after one time and up to another: what to
@@ -427,6 +444,35 @@ public sealed class EndingScript
 
             state.PropGone[prop] = gone;
             state.PropShift[prop] = shift;
+        }
+
+        for (int figure = 0; figure < level.Figures.Count; figure++)
+        {
+            string id = level.Figures[figure].Def.Id;
+            bool gone = false;
+            for (int i = 0; i < Cues.Count; i++)
+            {
+                EndingCue cue = Cues[i];
+                if (cue.Target != id)
+                {
+                    continue;
+                }
+
+                if (cue.Kind is EndingCueKind.Show or EndingCueKind.Hide)
+                {
+                    gone = cue.Kind == EndingCueKind.Show ? seconds < cue.At : seconds >= cue.At;
+                }
+                else if (cue.Kind == EndingCueKind.Pose && seconds >= cue.At)
+                {
+                    sim.Figures.Play(figure, Poses.Find(cue.Clip), cue.Seconds, restart: false);
+                }
+            }
+
+            // Only whoever a cue names: nobody else on a set is ever sent away.
+            if (gone != sim.Figures.States[figure].Absent)
+            {
+                sim.Figures.SetAbsent(figure, gone);
+            }
         }
 
         // Every moving light on an ending's set is dark until its cue.

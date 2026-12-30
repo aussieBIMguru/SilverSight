@@ -52,6 +52,31 @@ public static partial class Ending
     /// </summary>
     private static void BuildRoom(LevelBuilder b, string bay, EndingFacts facts)
     {
+        string room = BuildLongTable(b, bay, away: []);
+
+        // Varrick's file, the stamp's mark, and the file slid over: closed, and then open at a page.
+        Lies(b, room, VarrickFile, FilePlace.X, FilePlace.Z, 0.3f, 0.4f, TableY, "file_varrick", 4f);
+        Lies(b, room, WrittenOff, FilePlace.X + 0.01f, FilePlace.Z + 0.06f, 0.26f, 0.26f, TableY + 0.013f, "stamp_written_off", 14f, 0.003f);
+        Lies(b, room, NextFile, NextFilePlace.X, NextFilePlace.Z, 0.3f, 0.4f, TableY, NextFileTexture(facts), -5f);
+        if (facts.AllEvidence)
+        {
+            // Only this version ever opens it.
+            Lies(b, room, NextFileOpen, NextFilePlace.X - 0.31f, NextFilePlace.Z + 0.02f, 0.3f, 0.4f, TableY, "file_inside", -9f, 0.006f);
+            Lies(b, room, NextFilePage, NextFilePlace.X, NextFilePlace.Z, 0.28f, 0.38f, TableY + 0.008f, "file_page", -5f, 0.006f);
+        }
+
+        // His hand where the lamp falls on it (a figure is lit all over as his chest is, and his is in the
+        // dark), his cuff, and the link in it: a circle cut by a line.
+        b.Scenery("hand", room, Wrist + new Vector3(-0.142f, -0.058f, -0.05f), Wrist + new Vector3(-0.03f, 0.056f, 0.05f), "skin", 0.3f, 2f);
+        b.Scenery("cuff", room, Wrist + new Vector3(-0.03f, -0.062f, -0.064f), Wrist + new Vector3(0.035f, 0.062f, 0.064f), "cloth_white", 0.2f, 2f);
+        b.Scenery(Cufflink, room, Wrist + new Vector3(-0.027f, -0.03f, 0.064f), Wrist + new Vector3(0.027f, 0.03f, 0.074f), "cufflink", 0.06f, 2f);
+    }
+
+    /// <summary>The room itself with its people, for both acts: every chair is there, and some may have nobody in them.</summary>
+    /// <param name="away">Which of the eight down the sides are not there, from 0: four along the north, then four along the south.</param>
+    /// <param name="faceLight">How much stronger than Act One's the lamp that finds his face is: there he is glimpsed, and in Act Two he is to be seen.</param>
+    private static string BuildLongTable(LevelBuilder b, string bay, int[] away, float faceLight = 1f)
+    {
         RoomLook look = new("wall_panelled", "carpet_grey", "ceiling_plaster");
         string room = b.Box(Boardroom, 0f, 0f, 14f, 7f, 0f, 3.4f, look, def => def with
         {
@@ -70,7 +95,10 @@ public static partial class Ending
             bool north = i < 4;
             float x = 4.4f + (i % 4) * 1.9f, z = north ? 2.55f : 4.45f;
             Chair(b, room, $"chair.{i + 1}", x, z, north ? FaceSouth : FaceNorth, "carpet_red", 1.2f);
-            b.Figure(MemberPrefix + (i + 1), room, new Vector3(x, 0f, z), north ? FaceSouth : FaceNorth, clips[i], outfits[i]);
+            if (!away.Contains(i))
+            {
+                b.Figure(MemberPrefix + (i + 1), room, new Vector3(x, 0f, z), north ? FaceSouth : FaceNorth, clips[i], outfits[i]);
+            }
         }
 
         // Three lamps hang along the table, the one at its head the brightest.
@@ -96,25 +124,8 @@ public static partial class Ending
         {
             Id = FaceLight, Room = room, Position = from, Kind = MovingLightKind.Sweep, SweepDegrees = 0f, PeriodSeconds = 60f,
             YawDegrees = MathF.Atan2(-to.X, -to.Z) * 180f / MathF.PI, PitchDegrees = MathF.Atan2(to.Y, MathF.Sqrt(to.X * to.X + to.Z * to.Z)) * 180f / MathF.PI,
-            ConeDegrees = 46f, Range = 3.4f, Colour = new Vector3(1.25f, 1.05f, 0.78f),
+            ConeDegrees = 46f, Range = 3.4f, Colour = new Vector3(1.25f, 1.05f, 0.78f) * faceLight,
         });
-
-        // Varrick's file, the stamp's mark, and the file slid over: closed, and then open at a page.
-        Lies(b, room, VarrickFile, FilePlace.X, FilePlace.Z, 0.3f, 0.4f, TableY, "file_varrick", 4f);
-        Lies(b, room, WrittenOff, FilePlace.X + 0.01f, FilePlace.Z + 0.06f, 0.26f, 0.26f, TableY + 0.013f, "stamp_written_off", 14f, 0.003f);
-        Lies(b, room, NextFile, NextFilePlace.X, NextFilePlace.Z, 0.3f, 0.4f, TableY, NextFileTexture(facts), -5f);
-        if (facts.AllEvidence)
-        {
-            // Only this version ever opens it.
-            Lies(b, room, NextFileOpen, NextFilePlace.X - 0.31f, NextFilePlace.Z + 0.02f, 0.3f, 0.4f, TableY, "file_inside", -9f, 0.006f);
-            Lies(b, room, NextFilePage, NextFilePlace.X, NextFilePlace.Z, 0.28f, 0.38f, TableY + 0.008f, "file_page", -5f, 0.006f);
-        }
-
-        // His hand where the lamp falls on it (a figure is lit all over as his chest is, and his is in the
-        // dark), his cuff, and the link in it: a circle cut by a line.
-        b.Scenery("hand", room, Wrist + new Vector3(-0.142f, -0.058f, -0.05f), Wrist + new Vector3(-0.03f, 0.056f, 0.05f), "skin", 0.3f, 2f);
-        b.Scenery("cuff", room, Wrist + new Vector3(-0.03f, -0.062f, -0.064f), Wrist + new Vector3(0.035f, 0.062f, 0.064f), "cloth_white", 0.2f, 2f);
-        b.Scenery(Cufflink, room, Wrist + new Vector3(-0.027f, -0.03f, 0.064f), Wrist + new Vector3(0.027f, 0.03f, 0.074f), "cufflink", 0.06f, 2f);
 
         // What else is in the room: a sideboard, a tall clock, and water for nine.
         b.Prop("sideboard", room, new Vector3(4f, 0f, 0.1f), new Vector3(8f, 0.9f, 0.6f), "wood_polished", 1.4f);
@@ -124,6 +135,8 @@ public static partial class Ending
             float x = 4.9f + i * 1.9f;
             b.Prop($"glass.{i + 1}", room, new Vector3(x, TableY, 3.46f), new Vector3(x + 0.07f, TableY + 0.12f, 3.53f), "glass", 0.3f);
         }
+
+        return room;
     }
 
     /// <summary>

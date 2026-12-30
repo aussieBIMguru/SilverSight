@@ -247,6 +247,9 @@ public sealed partial class Figures
     /// <summary>Puts a gun in a figure's hand, or takes it away.</summary>
     public void SetGun(int figure, string? gunId) => _states[figure].Gun = gunId;
 
+    /// <summary>Takes a posed figure out of a scene, or brings it into one (the epilogue, R59). Not for anybody with a part to play.</summary>
+    public void SetAbsent(int figure, bool absent) => _states[figure].Absent = absent;
+
     /// <summary>Moves a figure. For whoever walks it about; a posed figure is never moved.</summary>
     public void Place(int figure, Vector3 position, float yaw, int room)
     {

@@ -243,13 +243,13 @@ Planned in `ACT2.md`; its open questions are in §8 there. Kept here so they are
 - Act One's last credits line changes from "SPARROW WILL BE BACK, TOKENS PERMITTING." to "ACT 2 UNLOCKED" (Gavin). Only when Act Two ships (R45's constant).
 - HAVEN has no checkpoint (Gavin, 27 Dec 2026). If playing it says otherwise, COUNTDOWN's escape wants the same rule ("Left by R36").
 - Guards who throw flashbangs, and guards who spot a trip bomb on Covert: not in R40.
-- A third act, ENDGAME, is what Act Two's last scene sets up: see below.
+- A third act is what Act Two's last scene sets up, with a file marked HELIOS (Gavin, 30 Dec 2026; it was to be ENDGAME): see below.
 - **RESCUE** has taken FLEDGLING's place as the bonus mission (Gavin, 30 Dec 2026; D-520). Its draft brief is `rounds/R58_RESCUE.md`. The desk's sealed folder is still called Fledgling in the code. With it, ESCAPE changes too: Sparrow seen upside down on a rope in the cell across, and the gantry over the cells (Gavin, 30 Dec 2026).
 - FLEDGLING's idea, if another bonus is ever wanted: Eaglet's first training, a stealth course in the jungle in stages (a wire crawl, huts, a river, a watchtower), instructors with paint guns, nothing that kills, pretend intelligence to carry back out, and a walk back to the last flag when caught.
 
-## Act Three, ENDGAME: first ideas (27 Dec 2026)
+## Act Three: first ideas (27 Dec 2026)
 
-Nothing is agreed beyond Gavin's lines, and nothing is to be built. Spoilers for Act Two.
+Nothing is agreed beyond Gavin's lines, and nothing is to be built. Spoilers for Act Two. Its file is marked **HELIOS** (it was ENDGAME when these were written), and the epilogue leaves three things to pick up: the world is hunting the Registry, Sparrow is written off as decommissioned, and the councillor says the sun will be up soon (R59).
 
 **Gavin's:**
 - The last act. You play as both Eagle and Sparrow, one of them to a mission.
@@ -383,6 +383,11 @@ Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
 - **LAIR:** the whole stretch comes to the first shot; the works car kills some of the garrison; a strafing player can fall into the lava; the tubes' roof is stepped; Corvane says "on the sideboard" of a letter on a small table; Quill's note does not mention vests or padlocks; the duel is lenient for a good player who arrives fresh.
 - **COUNTDOWN:** the count on the walls is a still picture (03:59, while Agent starts at 3:00); no men seen on other gantries (needs an opening through a floor); the missile leaves without flame; falling roof has no dust; a grenade over a rail lies in the air; the three 14 s waits at gates want playing.
 - **Engine:** a railed room edge with an opening is drawn as a wall; one stretch of a room's side holds only one opening (no window over a door).
+
+## From R59 (EPILOGUE)
+
+- **The drawer has room for one CREDITS entry,** so it plays Act Two's once that is finished; Act One's are then reached through its story folder (D-570). A choice of the two would want a longer label.
+- **The credits' music and timing want a pass by ear and eye,** as Act One's did. If every hit is early or late by the same amount, it is the offset in `GameHost.Credits.cs`, for both reels.
 
 ## From R57 (HAVEN)
 

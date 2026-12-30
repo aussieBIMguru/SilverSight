@@ -825,6 +825,8 @@
     ],
     "Lasers": [],
     "Mission": null,
+    "Film": null,
+    "Feed": null,
     "Passing": null,
     "NoFallDamage": false,
     "HazeMetres": 0,

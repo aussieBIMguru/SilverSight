@@ -85,9 +85,6 @@ public static partial class Voices
     /// <summary>Whoever reads the weather on the wireless (RETREAT): the third guard's speaker, unhurried, treated as the radio's is.</summary>
     public const string WirelessVoice = Retreat.ForecastVoice;
 
-    /// <summary>The man who wishes people a good evening: one of those held at the United Nations (CHAMBERS), whose turn gave him the fourth guard's voice, and he must have it wherever he is met.</summary>
-    public const string GoodEveningVoice = "d";
-
     /// <summary>Quill on the radio (RAID): the voice Quill has had since WORKSHOP, the fourth guard's, treated as the radio's is.</summary>
     public const string QuillRadio = Raid.QuillVoice;
 
@@ -96,6 +93,13 @@ public static partial class Voices
 
     /// <summary>Sparrow (UNDERWORKS), in a room and over the radio: a voice put through something, so that it is nobody's (<see cref="VoiceEffects.Warped"/>).</summary>
     public const string SparrowVoice = "sp", SparrowRadio = "spr";
+
+    /// <summary>
+    /// Act Two's ending (R59): the head of the Meridian, unhurried and kindly; whoever reads the news; Quill in a room, as in WORKSHOP; and
+    /// Pemberton, of whom three words are heard in the whole game. The councillor has one voice wherever he is met, from CHAMBERS on, since it is
+    /// the only thing that says he is the same man: he had the fourth guard's, which is also Quill's, until he had more to say than two words.
+    /// </summary>
+    public const string CouncillorVoice = "co", NewsVoice = "nr", QuillVoice = "d", PembertonVoice = "pe";
 
     /// <summary>
     /// Whose clip of a radio line is played when the mission's own voice has none, in the order they are
@@ -149,6 +153,9 @@ public static partial class Voices
         MarshRadio => new VoiceCast("en_US-kristin-medium", 1.04f, 1f),
         WirelessVoice => new VoiceCast("en_US-bryce-medium", 1.08f, 1.03f),
         DrayVoice => new VoiceCast("en_US-bryce-medium", 1.12f, 1.09f),
+        CouncillorVoice => new VoiceCast("en_US-norman-medium", 1.2f, 0.9f),
+        NewsVoice => new VoiceCast("en_US-kristin-medium", 0.92f, 1.01f),
+        PembertonVoice => new VoiceCast("en_US-bryce-medium", 1.4f, 1.15f),
         BaseVoice => new VoiceCast("en_US-kristin-medium", 1.2f, 0.88f),
         SparrowVoice or SparrowRadio => new VoiceCast("en_US-norman-medium", 1.06f, 1.08f),
         _ => new VoiceCast("en_US-bryce-medium", 1.08f, 0.93f),
@@ -188,7 +195,7 @@ public static partial class Voices
         : id == Archive.TheChief || id == Summit.Ellery ? ChiefVoice
         : id == Chambers.Leader ? DrayVoice
         : id == Plane.VoiceBehind || id == Retreat.Talker || id == Haven.Stroud ? StroudVoice
-        : id == Retreat.Behind ? GoodEveningVoice
+        : id == Retreat.Behind || outfit == SilverSight.Sim.Bodies.Outfit.MeridianLook.Name ? CouncillorVoice
         : outfit == SilverSight.Sim.Bodies.Outfit.SparrowMasked.Name || outfit == SilverSight.Sim.Bodies.Outfit.SparrowHooded.Name ? SparrowVoice
         : id == Lair.Corvane || id == Lair.CorvaneRiding ? CorvaneVoice
         : SilverSight.Sim.Bodies.Outfit.Find(outfit).Build == SilverSight.Sim.Bodies.BodyBuild.Woman ? Woman

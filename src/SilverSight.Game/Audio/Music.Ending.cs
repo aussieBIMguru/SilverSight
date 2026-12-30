@@ -39,12 +39,19 @@ public static partial class Music
     /// <summary>The names of the ending's own pieces.</summary>
     public static IReadOnlyList<string> EndingPieces { get; } = [EndingEscape, EndingRoom, EndingRoomLong];
 
+    /// <summary>An act's own pieces: they are only rendered when that act's ending is reached.</summary>
+    public static IReadOnlyList<string> EndingPiecesWith(string piece) => EndingPieces.Contains(piece) ? EndingPieces : EpiloguePieces.Contains(piece) ? EpiloguePieces : [];
+
     /// <summary>Renders one of the ending's pieces by name; an empty piece for any other name.</summary>
     public static short[] RenderEnding(string name, int sampleRate = Synth.DefaultSampleRate) => name switch
     {
         EndingEscape => RenderEndingEscape(sampleRate),
         EndingRoom => RenderEndingRoom(3, sampleRate),
         EndingRoomLong => RenderEndingRoom(4, sampleRate),
+        EndingNews => RenderEndingNews(sampleRate),
+        EndingWorkshop => RenderEndingWorkshop(sampleRate),
+        EndingHandshake => RenderEndingHandshake(sampleRate),
+        EndingTable => RenderEndingTable(sampleRate),
         _ => [],
     };
 

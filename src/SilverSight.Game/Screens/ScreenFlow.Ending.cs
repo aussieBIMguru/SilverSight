@@ -29,6 +29,12 @@ public sealed partial class ScreenFlow
     /// <summary>True once any card in the drawer has closed the last case, or it is pretended: the credits can be watched from the drawer (R37).</summary>
     public bool CreditsEarned => EndingPretend is not null || _cards.Any(card => card is not null && card.BestOf(LastCaseId) != CaseLadder.Never);
 
+    /// <summary>
+    /// The act whose credits the drawer plays: the last one any card in it has finished. There is room on the label for one entry only, and
+    /// Act One's are still there to be seen after its ending, from its story's folder.
+    /// </summary>
+    public int DrawerCreditsAct => _cards.Any(card => card is not null && Cases.Finished(card, 2)) ? 2 : 1;
+
     /// <summary>What is written on the drawer's label, under the three cards.</summary>
     public IReadOnlyList<string> DrawerLabels => CreditsEarned
         ? ["SHRED A FILE", "LEVEL DESIGNER", "SETTINGS", "CREDITS", "QUIT"]
@@ -67,8 +73,11 @@ public sealed partial class ScreenFlow
     /// </summary>
     public EndingFacts? EndingPretend { get; set; }
 
-    /// <summary>True once the open file has closed the last case at any clearance: the ending can be seen again.</summary>
-    public bool EndingEarned => File.BestOf(LastCaseId) != CaseLadder.Never;
+    /// <summary>True once the open file has closed the last case of the act on the desk at any clearance: that act's ending can be seen again.</summary>
+    public bool EndingEarned => Cases.Finished(File, Act);
+
+    /// <summary>The act that ends when a case is closed; 0 for a case that ends none.</summary>
+    private static int ActEndedBy(CaseEntry? entry) => entry is null ? 0 : entry.Id == LastCaseId ? 1 : entry.Id == Cases.ActTwo[^1].Id ? 2 : 0;
 
     /// <summary>Starts the ending at a scene: the first, unless a picture of a later one is wanted.</summary>
     /// <param name="back">The folder the desk is opened on afterwards.</param>
@@ -78,7 +87,7 @@ public sealed partial class ScreenFlow
     {
         _endingBack = back;
         _endingClosed = closed;
-        _ending = EndingScript.For(scene, EndingPretend ?? EndingScript.FactsOf(File, _custom));
+        _ending = EndingScript.For(scene, EndingPretend ?? EndingScript.FactsOf(File, _custom, Ending.ActOf(scene)));
         Go(FlowScreen.Ending);
     }
 
@@ -89,7 +98,7 @@ public sealed partial class ScreenFlow
         {
             NextEndingScene();
         }
-        else if (Screen == FlowScreen.EndCredits && _clock >= CreditsReel.Seconds)
+        else if (Screen == FlowScreen.EndCredits && _clock >= CreditsReel.Of(CreditsAct).Seconds)
         {
             LeaveTheEnding();
         }
@@ -124,9 +133,13 @@ public sealed partial class ScreenFlow
         }
     }
 
-    /// <summary>The credits, from their first beat.</summary>
-    private void BeginCredits(bool fromTheDrawer)
+    /// <summary>The act whose credits are showing, or were last.</summary>
+    public int CreditsAct { get; private set; } = 1;
+
+    /// <summary>An act's credits, from their first beat.</summary>
+    private void BeginCredits(bool fromTheDrawer, int act)
     {
+        CreditsAct = act;
         _creditsFromTheDrawer = fromTheDrawer;
         _skipAskedAt = float.MinValue;
         Go(FlowScreen.EndCredits);
@@ -134,9 +147,10 @@ public sealed partial class ScreenFlow
 
     private void NextEndingScene()
     {
-        if (_ending is null || _ending.Scene == EndingScene.Room)
+        int act = _ending is null ? CreditsAct : Ending.ActOf(_ending.Scene);
+        if (_ending is null || _ending.Scene == Ending.ScenesOf(act)[^1])
         {
-            BeginCredits(fromTheDrawer: false);
+            BeginCredits(fromTheDrawer: false, act);
             return;
         }
 
@@ -163,10 +177,10 @@ public sealed partial class ScreenFlow
     }
 
     /// <summary>
-    /// Opens on a scene of the ending, or its credits, for a picture: <c>ending.escape</c>,
-    /// <c>ending.office</c>, <c>ending.room</c>, <c>ending.credits</c>, or <c>ending</c> for the whole of it
-    /// from the start; <c>ending.skip</c> is the credits with the question of skipping them already up.
-    /// False for any other name.
+    /// Opens on a scene of an act's ending, or its credits, for a picture: <c>ending.escape</c> or any other
+    /// scene by name (<see cref="Ending.NameOf"/>), <c>ending.credits</c>, or <c>ending</c> for the whole of it
+    /// from the start; <c>ending.skip</c> is the credits with the question of skipping them already up. Act
+    /// Two's whole, credits and question are asked for with <see cref="ActTwoPrefix"/>. False for any other name.
     /// </summary>
     private bool JumpToEnding(string screen)
     {
@@ -175,19 +189,22 @@ public sealed partial class ScreenFlow
             return false;
         }
 
-        string part = screen.Length > 7 ? screen[7..] : "escape";
-        if (part is not ("escape" or "office" or "room" or "credits" or "skip"))
+        string part = screen.Length > 7 ? screen[7..] : string.Empty;
+        int found = Array.FindIndex(Enum.GetValues<EndingScene>(), one => Ending.NameOf(one) == screen);
+        if (found < 0 && part is not ("" or "credits" or "skip"))
         {
             return false;
         }
 
+        EndingScene scene = found >= 0 ? (EndingScene)found : Ending.ScenesOf(_actTwoPretend ? 2 : 1)[0];
+        int act = Ending.ActOf(scene);
         Slot = 0;
         File = _cabinet.Load(0, out _) ?? new PersonnelFile();
         Clearance = File.LastClearance;
-        BeginEnding(Cases.Campaign[^1], closed: false, part switch { "office" => EndingScene.Office, "room" => EndingScene.Room, _ => EndingScene.Escape });
+        BeginEnding(Cases.CasesOf(act)[^1], closed: false, scene);
         if (part is "credits" or "skip")
         {
-            BeginCredits(fromTheDrawer: false);
+            BeginCredits(fromTheDrawer: false, act);
             _skipAskedAt = part == "skip" ? 0f : float.MinValue;
         }
 

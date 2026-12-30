@@ -65,7 +65,7 @@ public sealed class EndingFlowTests : IDisposable
         Assert.Equal("case.countdown", ScreenFlow.LastCaseId);
         flow.Press(FlowKey.Confirm);
 
-        foreach (EndingScene scene in Enum.GetValues<EndingScene>())
+        foreach (EndingScene scene in Ending.ScenesOf(1))
         {
             Assert.Equal(FlowScreen.Ending, flow.Screen);
             EndingScript script = flow.EndingNow!;
@@ -77,7 +77,7 @@ public sealed class EndingFlowTests : IDisposable
 
         Assert.Equal(FlowScreen.EndCredits, flow.Screen);
         Assert.Null(flow.EndingNow);
-        Wait(flow, CreditsReel.Seconds - 0.5f);
+        Wait(flow, CreditsReel.ActOne.Seconds - 0.5f);
         Assert.Equal(FlowScreen.EndCredits, flow.Screen);
         Wait(flow, 0.7f);
         Assert.Equal(FlowScreen.Cases, flow.Screen);
@@ -159,7 +159,7 @@ public sealed class EndingFlowTests : IDisposable
         int picked = flow.Picked;
         flow.Press(FlowKey.Confirm);
         Assert.Equal(FlowScreen.EndCredits, flow.Screen);
-        Wait(flow, CreditsReel.Seconds + 0.1f);
+        Wait(flow, CreditsReel.ActOne.Seconds + 0.1f);
         Assert.Equal((FlowScreen.Files, picked), (flow.Screen, flow.Picked));
 
         // Quit is still quit, one further along.
@@ -220,6 +220,105 @@ public sealed class EndingFlowTests : IDisposable
         Assert.Equal(FlowScreen.Cases, flow.Screen);
         Assert.Equal(Cases.Story, flow.Desk[flow.Picked]);
         Assert.Null(flow.JustClosed);
+    }
+
+    /// <summary>A desk with every case of both acts closed but HAVEN, or with that closed too.</summary>
+    private ScreenFlow ActTwoDesk(bool finished, CaseEntry on)
+    {
+        FileCabinet cabinet = new(_folder);
+        PersonnelFile file = new();
+        foreach (CaseEntry entry in Cases.Campaign.Concat(Cases.ActTwo).Where(entry => finished || entry != Cases.ActTwo[^1]))
+        {
+            file = file.WithClosed(entry.Id, 1, 60f);
+        }
+
+        Assert.True(cabinet.Save(0, file, out _));
+        ScreenFlow flow = new(cabinet, null) { ShowsActTwo = true };
+        Assert.True(flow.JumpTo("act2.cases"));
+        for (int i = 0; i < flow.Desk.Count && flow.Desk[flow.Picked] != on; i++)
+        {
+            flow.Press(FlowKey.Down);
+        }
+
+        Assert.Equal(on, flow.Desk[flow.Picked]);
+        return flow;
+    }
+
+    /// <summary>R59: HAVEN's report is followed by Act Two's five scenes and its own credits, and never by Act One's.</summary>
+    [Fact]
+    public void ClosingHaven_GoesToItsFiveScenes_ItsOwnCredits_AndThenTheDesk()
+    {
+        ScreenFlow flow = ActTwoDesk(finished: false, Cases.ActTwo[^1]);
+        Assert.Equal(FlowAction.StartMission, flow.Press(FlowKey.Start).Action);
+        flow.Completed(900f, ["TIME 15:00"]);
+        flow.Press(FlowKey.Confirm);
+        foreach (EndingScene scene in (EndingScene[])[EndingScene.News, EndingScene.Workshop, EndingScene.Promotion, EndingScene.Handshake, EndingScene.Table])
+        {
+            Assert.Equal((FlowScreen.Ending, scene), (flow.Screen, flow.EndingNow?.Scene));
+            Wait(flow, flow.EndingNow!.Seconds + 0.1f - flow.Clock);
+        }
+
+        Assert.Equal((FlowScreen.EndCredits, 2), (flow.Screen, flow.CreditsAct));
+
+        // As long as its own reel, which is longer than the other.
+        Wait(flow, 119f);
+        Assert.Equal(FlowScreen.EndCredits, flow.Screen);
+        Wait(flow, 1.5f);
+        Assert.Equal((FlowScreen.Cases, 2, Cases.ActTwo[^1].Id), (flow.Screen, flow.Act, flow.JustClosed));
+    }
+
+    [Fact]
+    public void ActTwosStoryFolder_PlaysActTwosEndingAgain_OnlyOnceItIsEarned()
+    {
+        ScreenFlow flow = ActTwoDesk(finished: false, Cases.StoryTwo);
+        Assert.False(flow.EndingEarned);
+        flow.Press(FlowKey.Confirm);
+        flow.Press(FlowKey.Start);
+        Assert.Equal(FlowScreen.Story, flow.Screen);
+
+        flow = ActTwoDesk(finished: true, Cases.StoryTwo);
+        flow.Press(FlowKey.Confirm);
+        flow.Press(FlowKey.Start);
+        Assert.Equal((FlowScreen.Ending, EndingScene.News), (flow.Screen, flow.EndingNow?.Scene));
+    }
+
+    [Fact]
+    public void TheDrawersCredits_AreActTwos_OnceACardHasFinishedIt()
+    {
+        FileCabinet cabinet = new(_folder);
+        Assert.True(cabinet.Save(0, new PersonnelFile().WithClosed(ScreenFlow.LastCaseId, 0, 60f), out _));
+        ScreenFlow flow = new(cabinet, null);
+        Assert.True(flow.JumpTo("files"));
+        Assert.Equal(1, Played(flow));
+
+        Assert.True(cabinet.Save(1, new PersonnelFile().WithClosed(ScreenFlow.LastCaseId, 0, 60f).WithClosed(Cases.ActTwo[^1].Id, 0, 60f), out _));
+        Assert.True(flow.JumpTo("files"));
+        Assert.Equal(2, Played(flow));
+
+        static int Played(ScreenFlow flow)
+        {
+            for (int i = 0; i < 12 && flow.View().Lines[flow.Picked] != "CREDITS"; i++)
+            {
+                flow.Press(FlowKey.Down);
+            }
+
+            flow.Press(FlowKey.Confirm);
+            Assert.Equal(FlowScreen.EndCredits, flow.Screen);
+            return flow.CreditsAct;
+        }
+    }
+
+    [Theory]
+    [InlineData("act2.ending", EndingScene.News, 0)]
+    [InlineData("ending.table", EndingScene.Table, 0)]
+    [InlineData("act2.ending.credits", null, 2)]
+    [InlineData("ending.credits", null, 1)]
+    public void ActTwosScenes_AndCredits_CanBeOpenedByName(string name, EndingScene? scene, int credits)
+    {
+        ScreenFlow flow = new(new FileCabinet(_folder), null);
+        Assert.True(flow.JumpTo(name));
+        Assert.Equal(scene, flow.EndingNow?.Scene);
+        Assert.True(credits == 0 || (flow.Screen == FlowScreen.EndCredits && flow.CreditsAct == credits));
     }
 
     [Theory]

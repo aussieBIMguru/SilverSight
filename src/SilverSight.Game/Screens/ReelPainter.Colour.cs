@@ -265,7 +265,7 @@ internal static partial class ReelPainter
         for (int rock = 0; rock < 90; rock++)
         {
             bool big = rock >= 30;
-            float time = big ? since * CreditsReel.BeatSeconds : (Scatter(rock, 61) + beats * 0.31f) % 1f * 1.5f;
+            float time = big ? since * part.BeatSeconds : (Scatter(rock, 61) + beats * 0.31f) % 1f * 1.5f;
             if (time > 3f)
             {
                 continue;
@@ -301,7 +301,7 @@ internal static partial class ReelPainter
         }
 
         float down = beats / part.Beats, feet = crater.Y + 8f + down * 132f;
-        GuardClips.Run.Clip.Sample(beats * CreditsReel.BeatSeconds * 1.6f, Posed);
+        GuardClips.Run.Clip.Sample(beats * part.BeatSeconds * 1.6f, Posed);
         Figure(canvas, Posed, new Vector2(crater.X + SlopeAt(feet) + 3f, feet), 17f, 1, Black);
 
         for (int slot = 0; slot < 2; slot++)
@@ -339,7 +339,8 @@ internal static partial class ReelPainter
 
         // The words cut the circle where they cross it.
         int x = (int)middle.X, gap = 9;
-        const string role = "PRETTY MUCH", rest = "EVERYTHING";
+        const string rest = "EVERYTHING";
+        string role = part.Credits[0].Role[..(part.Credits[0].Role.IndexOf(rest, StringComparison.Ordinal) - 1)];
         canvas.Rect(x - gap - HudCanvas.TextWidth(role.Length, 2) - 6, 84, HudCanvas.TextWidth(role.Length, 2) + 10, 22, Black);
         canvas.Rect(x + gap - 4, 84, HudCanvas.TextWidth(rest.Length, 2) + 10, 22, Black);
         Line(canvas, role, x - gap - HudCanvas.TextWidth(role.Length, 2), 88f, White, 2);
@@ -362,7 +363,7 @@ internal static partial class ReelPainter
     }
 
     /// <summary>What it is all a homage to, over the boat home and the dawn.</summary>
-    private static void DrawHomage(HudCanvas canvas, float beats)
+    private static void DrawHomage(HudCanvas canvas, ReelPart part, float beats)
     {
         int width = canvas.Width, height = canvas.Height;
         float middle = width / 2f, rise = beats * 0.9f;
@@ -391,7 +392,7 @@ internal static partial class ReelPainter
 
         // The boat, riding along the skyline so that it is black on the sun, and the one in it.
         float bob = MathF.Sin(beats * 1.1f) * 1.2f, boat = middle - 12f + beats * 1.4f;
-        Idle.Sample(beats * CreditsReel.BeatSeconds, Posed);
+        Idle.Sample(beats * part.BeatSeconds, Posed);
         Figure(canvas, Posed, new Vector2(boat - 6f, sea - 5f + bob), 17f, 1, Black);
         canvas.FillHull([new(boat - 26f, sea - 9f + bob), new(boat + 34f, sea - 12f + bob), new(boat + 22f, sea + 2f), new(boat - 22f, sea + 2f)], Black);
         for (int bird = 0; bird < 5; bird++)
@@ -399,19 +400,27 @@ internal static partial class ReelPainter
             Bird(canvas, new Vector2(middle + 60f + bird * 17f + beats * 3f, 150f - (bird % 3) * 8f), 5f, MathF.Sin(beats * 6f + bird), 1, Black);
         }
 
+        HomageWords(canvas, beats, CreditsReel.ActOne.ThanksBeat);
+        ToBlack(canvas, part, beats);
+    }
+
+    /// <summary>What the game is a homage to, and then, from a beat, whose those things are: the same words in both reels.</summary>
+    private static void HomageWords(HudCanvas canvas, float beats, float thanksBeat)
+    {
+        float middle = canvas.Width / 2f;
         ReadOnlySpan<(float At, float Y, int Scale)> set = [(0f, 14f, 1), (0.5f, 28f, 2), (1f, 48f, 1), (3f, 64f, 3), (4f, 90f, 1), (5f, 102f, 3)];
         for (int i = 0; i < set.Length; i++)
         {
             string words = CreditsReel.Homage[i];
             float up = beats - set[i].At;
-            if (up > 0f && beats < CreditsReel.ThanksBeat)
+            if (up > 0f && beats < thanksBeat)
             {
                 Centred(words, set[i].Y, (set[i].Scale == 3 ? Yellow : i == 0 ? Orange : White) * Arrive(up), set[i].Scale);
             }
         }
 
         // Whose they are, a beat apart, and that this is nothing to do with them.
-        float thanks = beats - CreditsReel.ThanksBeat;
+        float thanks = beats - thanksBeat;
         if (thanks > 0f)
         {
             Centred("WITH THANKS TO", 8f, Orange * Arrive(thanks), 1);
@@ -433,9 +442,12 @@ internal static partial class ReelPainter
 
         void Centred(string words, float y, Color ink, int scale) =>
             Line(canvas, words, middle - HudCanvas.TextWidth(words.Length, scale) / 2f, y, ink, scale);
+    }
 
-        // Down to the black the name comes out of.
-        float end = beats - (CreditsReel.PartOf(ReelScene.Homage).Beats - 1f);
+    /// <summary>Down, over a part's last beat, to the black the name comes out of.</summary>
+    private static void ToBlack(HudCanvas canvas, ReelPart part, float beats)
+    {
+        float end = beats - (part.Beats - 1f);
         if (end > 0f)
         {
             Fill(canvas, Color.Black * Math.Min(1f, end));

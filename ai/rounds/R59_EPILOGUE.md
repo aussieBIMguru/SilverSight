@@ -1,8 +1,8 @@
 # R59: EPILOGUE
 
-*Draft, 30 Dec 2026 · Act Two's ending and its credits ◆ · Status: Draft brief, not started ("Add for later") · After HAVEN (R57); RESCUE (R58) may come before or after*
+*Started 31 Dec 2026 · Act Two's ending and its credits ◆ · Unattended · Status: Building · After HAVEN (R57); RESCUE (R58) may come before or after*
 
-◆ is Gavin's. ◇ is a default of Claude's, for Gavin to strike or keep. Nothing here is built. The questions that were Gavin's are settled below; the rest have defaults.
+◆ is Gavin's. ◇ is a default of Claude's, for Gavin to strike or keep.
 
 ## Goal
 
@@ -48,7 +48,7 @@ From the back of the plane to the last title card: a news report that blames us,
 
 ## What this replaces in the plot
 
-`ACT2_STORY.md` §5 and §6 were written before it. When the round starts, change them:
+`ACT2_STORY.md` §5 and §6 were written before it, and now say what was built:
 
 - The last file was to be ENDGAME. It is **HELIOS** ◆.
 - The office with Hask, Marsh and Quill together becomes scenes 3 to 5 ◆.
@@ -77,8 +77,44 @@ From the back of the plane to the last title card: a news report that blames us,
 5. **Does finding all 16 pieces of evidence still change something?** The old plan had it. Keep it as a photograph in the HELIOS file ◇.
 6. **Can any of it be skipped?** The same as Act One's ending ◇.
 7. **Order with RESCUE:** the epilogue follows HAVEN whether or not RESCUE has been played ◇.
-8. **His line at the table** ◇: "Three years, and one good chair. Well. We shall need the sun." To be bettered when it is written.
+8. **His line at the table** ◇: "So much for the ice. Never mind. The sun will be up soon."
+
+**While it was being built, 31 Dec 2026** ◆: "should go without saying but the news report should look like ingame characters and somewhat suited to the game style, not comical and silly. Cut in via static cut, and out via static cut to the next scene maybe"
+
+## How it is built
+
+- Each scene is a small level that nobody plays, with a script for the camera, the words and what moves, as Act One's ending is (R36). `EndingScene` gains News, Workshop, Promotion, Handshake and Table; each act has its own list.
+- The pictures beside him are a real live feed (`LiveFeedDef`, as FORTRESS's screen is): small sets with the game's own figures in them, drawn a second time. A set may have a feed with no mission round it.
+- The reel is a timeline of its own beside Act One's, read by both the picture and the music.
+
+## Out of scope
+
+RESCUE (R58). Act Three. Anything in Act One's ending or its reel.
+
+## Phases
+
+| # | Phase | Done when | Status |
+|---|---|---|---|
+| P0 | The flow, the five sets, their scripts, textures and voices | HAVEN's report leads through five scenes; each looked at | Done |
+| P1 | The scenes' music and sounds | Each scene has a piece of its own at its level | Done, unheard |
+| P2 | The second reel: timeline and pictures | Every scene of it looked at | Done |
+| P3 | Its music, on both riffs | Struck on every hit; both riffs are in it, last at once | Done, unheard |
+| P4 | Documents, full suite | Green; plot documents agree | Done |
+| P5 | Two hostile reviews, and what they find | Fixed or logged | |
 
 ## Done when
 
-Written when the round starts, from `_TEMPLATE.md`.
+- [ ] Every phase is done
+- [ ] Closing HAVEN at any clearance leads to the news, the four scenes, the credits and the desk; and it can be seen again from Act Two's story folder and the drawer
+- [ ] 0 warnings, all tests pass
+- [ ] Every scene seen in stills; what was not seen moving or heard is listed
+- [ ] HANDOVER, DECISIONS and BACKLOG are current
+
+## Progress log
+
+- **31 Dec 2026, P0 to P4.** Five sets, the film (three scenes of the raid, four or five faces, and the two with none), their scripts, fifteen textures, sixteen new lines spoken, four pieces of music and three sounds; the reel's eleven scenes and its music. Every scene looked at in stills. Changed after looking: the studio, the hall, the film and the workshop were too dark; the film had run its course before anybody could see it (a picture taken part way in was run twice over); the camera stays on the film for as long as somebody new is on it; the pen struck three letters off EAGLET where it should strike one.
+- **Lines of Claude's to check:** Quill's two and the councillor's at the table (D-574), and all thirty-six silly credits (`CreditsReel.Scenes.cs`).
+
+## Feedback
+
+## Result

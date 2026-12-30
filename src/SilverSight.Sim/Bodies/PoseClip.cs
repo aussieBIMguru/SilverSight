@@ -328,6 +328,9 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// </summary>
     public bool EmptySleeve { get; init; }
 
+    /// <summary>What the left forearm and hand are made of, when they are not the ones they were born with: Pemberton's new arm (R59). Null for the sleeve and the skin.</summary>
+    public string? NewArm { get; init; }
+
     /// <summary>The skeleton this outfit is worn on.</summary>
     public Skeleton Skeleton => Skeleton.For(Build, Skirt);
 
@@ -598,6 +601,9 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// </summary>
     public static Outfit PembertonLook { get; } = CoatMan with { Name = "pemberton", EmptySleeve = true, Chest = "coat_singed", Cloth = "cloth_singed" };
 
+    /// <summary>Pemberton with the arm Quill has made for him (the epilogue, R59).</summary>
+    public static Outfit PembertonMended { get; } = PembertonLook with { Name = "pemberton_mended", EmptySleeve = false, NewArm = "metal_arm" };
+
     /// <summary>One of the Meridian's shadow operatives (ACT2_STORY §2): black, a balaclava, gloves, and no badge.</summary>
     public static Outfit Shadow { get; } = new("shadow", "face_balaclava", "balaclava", null, "shadow_smock", "cloth_black", "balaclava", "boot");
 
@@ -667,6 +673,18 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>A guard of the laboratory under it: a sealed blue suit and hood, a window for his face, and black gloves.</summary>
     public static Outfit Hazmat { get; } = new("hazmat", "face_hazmat", "cloth_hazmat", null, "suit_hazmat", "cloth_hazmat", "cloth_black", "boot") { Nose = "gun_black" };
 
+    /// <summary>
+    /// Sparrow with the hood down and the mask off, turned from the light (the epilogue, R59; Gavin: "face kept in shadow"): the slate coat, and a face
+    /// that is a shape and no more. Still nobody's, and still neither he nor she.
+    /// </summary>
+    public static Outfit SparrowShaded { get; } = SparrowMasked with { Name = "sparrow_shaded", Face = "face_shade", Head = "hair_shade", Nose = "face_shade" };
+
+    /// <summary>The player, seen for the first time and not much of them (R59): black fatigues, black gloves, and the same shadow for a face.</summary>
+    public static Outfit Eaglet { get; } = new("eaglet", "face_shade", "hair_shade", null, "uniform_black", "cloth_black", "cloth_black", "boot") { Nose = "face_shade" };
+
+    /// <summary>Whoever reads the news (R59): a blue jacket over grey, and her hair in a bob.</summary>
+    public static Outfit Newsreader { get; } = DeskWoman with { Name = "newsreader", Chest = "coat_sky", Cloth = "cloth_sky" };
+
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
     [
@@ -686,6 +704,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         Shadow, ShadowElite, ShoreParty, SuitMasked, SuitMaskedGrey,
         AirportSecurity, CustomsOfficer, CustomsWoman, DeskMan, DeskWoman, BaggageHandler, GroundAgent,
         NightGuard, Hazmat,
+        PembertonMended, SparrowShaded, Eaglet, Newsreader,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

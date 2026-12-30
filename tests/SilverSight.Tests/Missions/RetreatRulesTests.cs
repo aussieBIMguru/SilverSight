@@ -325,7 +325,7 @@ public sealed class RetreatRulesTests
             foreach (SpokenLine line in sim.Guards.Spoken.Where(line => line.Story))
             {
                 // By the way the game itself finds a voice, from the number the line was spoken under.
-                Assert.Equal(line.Text == "Good evening." ? Voices.GoodEveningVoice : Voices.StroudVoice, Voices.OfSpeaker(sim.Level, sim.Guards.All, line.Guard));
+                Assert.Equal(line.Text == "Good evening." ? Voices.CouncillorVoice : Voices.StroudVoice, Voices.OfSpeaker(sim.Level, sim.Guards.All, line.Guard));
             }
 
             shown.AddRange(sim.Messages);

@@ -45,8 +45,8 @@ public sealed class SetPieceView : IDisposable
     {
         _box = new MeshBuilder().AddBox(new Vector3(-0.5f), new Vector3(0.5f), Color.White, 1f).Upload(device);
         _screen = ScreenFace(device);
-        _screens = level.Def.Mission?.Feed?.Screens ?? [];
-        _screenGlow = level.Def.Mission?.Feed?.Glow ?? 1f;
+        _screens = level.Def.Feed?.Screens ?? [];
+        _screenGlow = level.Def.Feed?.Glow ?? 1f;
         _screenRooms = [.. _screens.Select(screen => level.RoomIndex(screen.Room))];
         _panes = [.. _screens.Select(screen => Enumerable.Range(0, level.Props.Count).Where(i => level.Props[i].Def.Id == screen.Pane).DefaultIfEmpty(-1).First())];
         _unpowered = new bool[_screens.Length];

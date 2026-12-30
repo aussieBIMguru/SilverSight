@@ -474,7 +474,7 @@ public sealed class FigureView : IDisposable
                 {
                     MeshBuilder arm = new();
                     PartShapes.Add(bone, arm, arm);
-                    parts.Add((bone.Part, outfit.Arms ?? outfit.Cloth, arm));
+                    parts.Add((bone.Part, (bone.Part == BodyPart.LowerArmLeft ? outfit.NewArm : null) ?? outfit.Arms ?? outfit.Cloth, arm));
                     break;
                 }
 
@@ -514,7 +514,7 @@ public sealed class FigureView : IDisposable
                 }
 
                 case BodyPart.HandLeft or BodyPart.HandRight:
-                    parts.Add((bone.Part, outfit.Skin, new MeshBuilder().AddBox(min, max, Color.White, ClothMetres)));
+                    parts.Add((bone.Part, (bone.Part == BodyPart.HandLeft ? outfit.NewArm : null) ?? outfit.Skin, new MeshBuilder().AddBox(min, max, Color.White, ClothMetres)));
                     break;
 
                 case BodyPart.FootLeft or BodyPart.FootRight:

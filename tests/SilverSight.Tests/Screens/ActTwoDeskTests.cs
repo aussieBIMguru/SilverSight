@@ -313,6 +313,18 @@ public sealed class ActTwoDeskTests : IDisposable
         Assert.NotEqual("MISSING", Sparrow().Stamp);
         flow.Press(FlowKey.Confirm);
 
+        // Act Two's ending and its credits come before the desk (R59): a key a scene, and two for the credits.
+        for (int i = 0; i <= Ending.ScenesOf(2).Count; i++)
+        {
+            Assert.Equal(i < Ending.ScenesOf(2).Count ? FlowScreen.Ending : FlowScreen.EndCredits, flow.Screen);
+            flow.Advance(1.1f);
+            flow.Press(FlowKey.Confirm);
+        }
+
+        flow.Advance(0.5f);
+        flow.Press(FlowKey.Confirm);
+        Assert.Equal((FlowScreen.Cases, 2, Cases.ActTwo[15].Id), (flow.Screen, flow.Act, flow.JustClosed));
+
         // The bonus is still a placeholder.
         Pick(flow, Cases.Fledgling);
         Assert.Equal(default, flow.Press(FlowKey.Confirm));

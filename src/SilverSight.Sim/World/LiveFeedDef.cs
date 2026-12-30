@@ -20,6 +20,12 @@ public sealed record LiveFeedDef(Vector3 Lens, string Subject)
     /// <summary>How long each of <see cref="Cuts"/> is up. A first guess.</summary>
     public float CutSeconds { get; init; } = 5f;
 
+    /// <summary>When the first of <see cref="Cuts"/> goes up, in seconds of the level's own time. Until then it is waiting to begin.</summary>
+    public float CutsFrom { get; init; }
+
+    /// <summary>True for a film that is shown once and stays on its last scene, rather than going round.</summary>
+    public bool Once { get; init; }
+
     /// <summary>The picture's size in its own pixels, across: coarse, as such a screen was, and finer where one is meant to walk up to it. Its height follows, at sixteen to nine.</summary>
     public int PixelsWide { get; init; } = 144;
 

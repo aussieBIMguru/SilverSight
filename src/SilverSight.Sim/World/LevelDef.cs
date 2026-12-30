@@ -681,6 +681,12 @@ public sealed record LevelDef
     /// <summary>What there is to do here, or null for a level that is only a place.</summary>
     public MissionDef? Mission { get; init; }
 
+    /// <summary>A live picture in a level with no mission to have one: the news at the end of Act Two (R59).</summary>
+    public LiveFeedDef? Film { get; init; }
+
+    /// <summary>The live picture on this level's screens, whoever has it; null for none.</summary>
+    public LiveFeedDef? Feed => Mission?.Feed ?? Film;
+
     /// <summary>How the land goes by, for a level meant to be moving; null for one that stands still.</summary>
     public PassingDef? Passing { get; init; }
 

@@ -1,4 +1,5 @@
 using SilverSight.Game.Design;
+using SilverSight.Sim.Levels;
 using SilverSight.Sim.Missions;
 using SilverSight.Sim.Story;
 using SilverSight.Sim.World;
@@ -428,10 +429,10 @@ public sealed partial class ScreenFlow
                 return PressCasualty(key);
 
             case FlowScreen.Report:
-                // The last case: the ending first, and the desk and its stamp after the credits (R36).
-                if (Case?.Id == LastCaseId)
+                // An act's last case: its ending first, and the desk and its stamp after the credits (R36, R59).
+                if (ActEndedBy(Case) is int ended and > 0)
                 {
-                    BeginEnding(Case, closed: true);
+                    BeginEnding(Case, closed: true, Ending.ScenesOf(ended)[0]);
                     break;
                 }
 
@@ -676,7 +677,7 @@ public sealed partial class ScreenFlow
         }
         else if (credits && _picked == DrawerCredits)
         {
-            BeginCredits(fromTheDrawer: true);
+            BeginCredits(fromTheDrawer: true, DrawerCreditsAct);
         }
         else if (_picked == shred)
         {
@@ -861,9 +862,9 @@ public sealed partial class ScreenFlow
         int count = Story.Spreads.Count;
         switch (key)
         {
-            // Once the last case is closed, Start plays the ending again (R36).
-            case FlowKey.Start when EndingEarned && Act == 1:
-                BeginEnding(Cases.Story, closed: false);
+            // Once the act's last case is closed, Start plays its ending again (R36, R59).
+            case FlowKey.Start when EndingEarned:
+                BeginEnding(Cases.StoryOf(Act), closed: false, Ending.ScenesOf(Act)[0]);
                 break;
 
             case FlowKey.Back:

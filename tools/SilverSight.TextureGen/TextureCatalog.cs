@@ -444,6 +444,23 @@ public static class TextureCatalog
         new("face_grey", Tiling.None, PeoplePainters.FaceGrey),
         new("hair_grey", Tiling.Across, PeoplePainters.HairGrey),
 
+        // Act Two's ending (R59)
+        new("news_backdrop", Tiling.None, EndingPainters.NewsBackdrop),
+        new("news_ice", Tiling.None, EndingPainters.NewsIce),
+        new("news_wanted", Tiling.None, EndingPainters.NewsWanted),
+        new("question_glow", Tiling.None, EndingPainters.Question),
+        new("metal_arm", Tiling.None, EndingPainters.MetalArm),
+        new("card_eaglet", Tiling.None, EndingPainters.CardEaglet),
+        new("card_stroke", Tiling.None, EndingPainters.CardStroke),
+        new("dawn_glow", Tiling.None, EndingPainters.Dawn),
+        new("file_haven", Tiling.None, EndingPainters.FileHaven),
+        new("file_helios", Tiling.None, EndingPainters.FileHelios),
+        new("stamp_closed", Tiling.None, EndingPainters.StampClosed),
+        new("stamp_decommissioned", Tiling.None, EndingPainters.StampDecommissioned),
+        new("photo_rescue", Tiling.None, EndingPainters.PhotoRescue),
+        new("face_shade", Tiling.None, PeoplePainters.FaceShade),
+        new("hair_shade", Tiling.None, PeoplePainters.HairShade),
+
         // SIEGE (R41)
         new("rubble", Tiling.Both, SiegePainters.Rubble),
         new("door_barred", Tiling.None, SiegePainters.DoorBarred),

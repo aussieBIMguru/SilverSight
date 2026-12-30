@@ -16,7 +16,7 @@ The shelter's own server gives up their next move: an airport, and an airliner t
 
 What the Meridian has been building is a shelter for itself and a plague for everyone else. ◆ You cross the ice to its bunker and make the plague harmless, missile by missile; Quill turns them from their targets, and Sparrow makes a choice in front of you. The right-hand man is finished, one of the missiles comes home to the bunker, and only the man at the head of the table is left.
 
-You come home and are given a name of your own: **Eagle**. ◆ He opens a file marked ENDGAME. ◆
+The world is told that the Registry did it, by the man who did. ◆ You come home and are given a name of your own: **Eagle**. ◆ He passes over a file marked HELIOS. ◆
 
 ### What was really going on
 
@@ -166,35 +166,39 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 
 ## 5. The ending
 
-**Gavin has since written his own (30 Dec 2026): [R59](rounds/R59_EPILOGUE.md), a draft.** Where it differs from 2 and 3 below and from §6 (the last file is HELIOS, the last card is "The Registry will return in Act 3"), it is right and these are old.
+Gavin's own (30 Dec 2026), built in [R59](rounds/R59_EPILOGUE.md), where his brief is word for word. It replaces an office with everybody in it and a file marked ENDGAME.
 
-1. **The way out.** The missile coming down on Haven, the wave, and the cloud, seen from the ramp of the plane. ◆ It is the end of HAVEN itself; the rest of this is to be designed after it ◆ (Gavin, 30 Dec 2026; it was fumes over the ice, seen from a helicopter).
-2. **The office.** ◆ Hask, Marsh, Quill, and **Sparrow, home**: at the window, back to us, coat still on. ◆ Hask has had the DEFECTED stamp on the file crossed out in pencil. ◇ A commendation nobody is allowed to keep. He strikes one letter off the name on your card: **EAGLET** becomes **EAGLE**.
-3. **The table.** ◆ Fewer people than last time; the man at the head is still there. He strikes out Sparrow's file as he did Varrick's, though Sparrow is alive: written off, not dead. He sighs, and takes out another: **ENDGAME**.
+1. **The way out.** The missile coming down on Haven, the wave, and the cloud, seen from the ramp of the plane. ◆ It is the end of HAVEN itself.
+2. **The news.** ◆ Static, and a newsreader; then over to the United Nations, where the councillor from CHAMBERS, who is the head of the Meridian, gives evil a name: the Registry. Beside him, film of two figures in Haven running, shooting and at a missile; then our people's faces, and two dark shapes with question marks. A pause, the view closes in: "We will find you, and we will stop you." Static. He is captioned by his office and nothing else ◇.
+3. **The workshop.** ◆ Quill has a new arm for Pemberton, and a quip. Pemberton clears his throat: "Thank... you... Quill." They are the first words anybody has heard him say.
+4. **The promotion.** ◆ Hask, at night, passes a card over and strikes one letter off the name on it: **EAGLET** becomes **EAGLE**. "For now, we operate in the shadows. This is only just beginning."
+5. **The handshake.** ◆ A hangar door at dawn, two shapes against it. Sparrow's hood is down and the mask is off, and the face stays in shadow. "Welcome to the shadows, Eagle." Nobody has said the name before that.
+6. **The table.** ◆ As at the end of Act One, with fewer at it: Stroud's chair is one of the empty ones. HAVEN is stamped CLOSED, SPARROW is stamped DECOMMISSIONED, and a new file is passed across: **HELIOS**. This time he leans into the light, and speaks.
 
 | You did | What changes ◇ |
 |---|---|
-| **Found all 16 pieces of evidence** | He opens ENDGAME, and the first page is a photograph from CHAMBERS: him, being led to safety, by you |
-| **Found fewer** | The file stays shut |
+| **Took Ellery alive** (Act One) | Hers is one of the faces on the news |
+| **Found all 16 of Act Two's pieces of evidence** | A photograph from CHAMBERS is clipped to HELIOS: him, being led to safety, by you |
 
-**Then the credits** (§6), and Act Two ends on the same title card as Act One.
+**Then the credits** (§6), and Act Two ends on the same title card as Act One, with a line of its own.
 
 ## 6. The credits ◆
 
-A second reel, built as the first was ([`rounds/R37_CREDITS.md`](rounds/R37_CREDITS.md)): one timeline for picture and music, credits that get sillier. **The music plays between the two riffs** (§7) ◆: they trade scenes, then lines, then bars, and only at "The mark again" are they played together ◇. Themes: eagles, sparrows, double-crossing, and the Meridian's mark in time with the music.
+A second reel, built in [R59](rounds/R59_EPILOGUE.md) as the first was ([`rounds/R37_CREDITS.md`](rounds/R37_CREDITS.md)): one timeline for picture and music, two minutes long, the same ten serious credits first and then silly ones of its own. **Ice, then fire** ◆: black, white and icy blue until the plane is off the ground, and red and orange from the blast on. **The music plays between the two riffs** (§7) ◆: they trade scenes, then bars, and are played at once when it goes off ◇.
 
 | Scene | What it shows |
 |---|---|
-| Mark | The circle and its line, ticking like a clock |
-| Two birds | An eagle's shadow over a sparrow; the sparrow casts the bigger one |
-| Cards | Playing cards that change sides as they turn |
-| The table | Chairs emptying, one a beat |
-| Trains, streets | Credits on platform signs and shop fronts |
-| Suitcase | Opens on each beat: papers, then a sandwich, then the gun |
-| Fumes | The first colour: a sick green |
-| Ice | The Arctic bunker, and it going up |
-| The mark again | Both riffs at once. "PRETTY MUCH EVERYTHING BY" once more |
-| The name | The same last picture as the first reel, with a line in the same spirit: "EAGLE WILL BE BACK, TOKENS PENDING." |
+| Frost | The circle drawn in frost, and cracked by its line |
+| Two birds | An eagle and a sparrow crossing over the ice |
+| Cards | The agency's own cards, dealt face up |
+| The table | Chairs emptying, one a bar. Stroud's grammar |
+| Holiday ◆ | A deck chair and a palm, then helicopters and boats |
+| Prison ◆ | A barred window, somebody upside down outside it, and a way out along a rope |
+| Clouds ◆ | Rockets leaving, and the clouds behind them filling the picture |
+| Blast ◆ | The plane taking off, and what goes off behind it: the first red |
+| Together | Both agents' marks as one. "LITERALLY EVERYTHING BY" ◆ |
+| Dawn | What the game is a homage to, as in Act One ◆, over the plane going home |
+| The name | The same last picture as the first reel: "THE REGISTRY WILL RETURN IN ACT 3" ◆ |
 
 **Act One's own last line** ("SPARROW WILL BE BACK, TOKENS PERMITTING.") becomes **"ACT 2 UNLOCKED"**. ◆ Change it when Act Two ships and not before.
 
@@ -221,7 +225,7 @@ A second reel, built as the first was ([`rounds/R37_CREDITS.md`](rounds/R37_CRED
 | 15 SURFACE | **Eaglet's** | At its hardest: nobody is helping |
 | 16 HAVEN | **Both** | Flat out and driving throughout ◆ (Gavin, 30 Dec 2026). Eaglet's down to the stand-off; Sparrow's alone, thin, while the gun is on you; both in full from the moment Sparrow turns |
 | RESCUE | **Both** | ESCAPE turned about: Sparrow's, low and plucked, until the cells open; then the full band, Sparrow's leading and Eaglet's answering |
-| Epilogue | **Both**, then the Meridian's four notes | |
+| Epilogue | **Both**, then the Meridian's four notes | A piece to a scene: the news on low strings, the workshop light and plucked, both riffs quietly at the handshake, and the four notes at the table |
 | Credits | **Both** | §6 |
 
 - **Quiet missions stay quiet while calm** (CHAMBERS, MANSION, AIRPORT until the chase): his riff on a muted string, low. The guitars arrive when you are seen. ◇

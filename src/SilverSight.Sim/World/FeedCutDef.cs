@@ -26,7 +26,19 @@ public sealed record FeedCutDef(string Id, Vector3 Lens, Vector3 LooksAt)
 
     /// <inheritdoc cref="Gas"/>
     public float GasSeconds { get; init; } = 3f;
+
+    /// <summary>How long this one is up; 0 for as long as the rest of them (<see cref="LiveFeedDef.CutSeconds"/>).</summary>
+    public float Seconds { get; init; }
+
+    /// <summary>Who has a gun in hand in it (the epilogue, R59).</summary>
+    public FeedGunDef[] Guns { get; init; } = [];
 }
+
+/// <summary>Somebody with a gun in a <see cref="FeedCutDef"/>: a flash and a streak from it at each of its shots, and nobody hit by them (<see cref="FeedFallDef"/> says who goes down).</summary>
+/// <param name="Figure">The figure's id: one with no part to play but its pose.</param>
+/// <param name="Gun">The gun's id.</param>
+/// <param name="Shots">How long the scene has been up at each shot. With none, the gun is only carried.</param>
+public sealed record FeedGunDef(string Figure, string Gun, params float[] Shots);
 
 /// <summary>Somebody going down in a <see cref="FeedCutDef"/>.</summary>
 /// <param name="Figure">The figure's id: one with no part to play but its pose.</param>

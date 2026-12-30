@@ -44,7 +44,7 @@ public sealed partial class GameHost
         };
         if (_options.Screen is string screen && !_flow.JumpTo(screen, _options.Bay))
         {
-            Console.WriteLine($"There is no screen '{screen}': credits, spy, title, files, clearance, cases, dossier, story, act2.cases, act2.dossier, act2.story, death, failed, report, ending, ending.escape, ending.office, ending.room, ending.credits or ending.skip.");
+            Console.WriteLine($"There is no screen '{screen}': credits, spy, title, files, clearance, cases, dossier, story, act2.cases, act2.dossier, act2.story, death, failed, report, ending, ending.escape, ending.office, ending.room, ending.credits, ending.skip, act2.ending, ending.news, ending.workshop, ending.promotion, ending.handshake, ending.table, act2.ending.credits or act2.ending.skip.");
         }
         else if (_options.NoIntro)
         {
